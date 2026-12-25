@@ -48,7 +48,7 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   plus the banner width ratios): the old banner-only solve had left sky-staring ground cameras over
   531-546. S15 boardYaw/yaw and the 516 dolly are locked by eye in fitLock; the 510/513 fly-by boxes
   are accepted as clipped-box bias (5.5/6.9%). fit-t02.mjs can now lock boardOff per frame (box/boy/boz).
-- [~] **T03d Stand-in proportions for the size gate.** The size line of `check` fails on the stand-ins: board
+- [x] **T03d Stand-in proportions for the size gate.** (met via T03d2: size line PASSes at 93%, place line PASSes; the residual per-shot rider reads live in T03d3, optional) The size line of `check` fails on the stand-ins: board
   too flat side-on (ends not turned up), head/body/snowman/banner boxes outside x0.75-x1.33 in S01-S08.
   Rescale or reshape the stand-ins (board tips up, head 45%, banner cloth) until 90% of the 370 measured
   boxes are within x0.75-x1.33, re-fitting any shot whose places move.
@@ -99,7 +99,7 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   locked); 498-525 cameras and keys untouched, compare numbers identical there; S15 place 1.6 -> 1.5,
   place line still median 0.6 / p90 2.4. The 493-495 post sliver at the left edge is accepted (see
   decisions).
-- [ ] **T03f Camera pitch of S15 and S16, skyline of S09 to S11.** (added from outside the loop by Claude, who set it up) `check` has a
+- [~] **T03f Camera pitch of S15 and S16, skyline of S09 to S11.** (added from outside the loop by Claude, who set it up) `check` has a
   new line, `horizon`: it was measured in `keys.json` but the tool did not look at it. S01 to S14 pass. In S15 at
   498-525 and in S16 at 531 the camera is pitched wrong by up to 1.2 picture heights and nods up and down between the
   keys, because only the places were fitted. In the original the camera of S15 stays nearly level (horizon 0.45 to
