@@ -68,6 +68,10 @@ export default {
     // head box, level (the tilt the gate reads) and looking where the original's looks
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
     // T09: sheet f51 both arms open; f54 the right arm raises; f60-72 the left arm reaches
     // toward the gift while the right stays behind the body; f77 both open leaving
     // T09 session 29 zoom: the face is front-on at 51/54 (goggles symmetric), so headTurn ~0;

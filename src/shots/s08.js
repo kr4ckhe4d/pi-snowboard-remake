@@ -45,6 +45,10 @@ export default {
     // head box, level (the tilt the gate reads) and looking where the original's looks
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
     // T09: the right arm reaches out and touches the stocking cuff (222-234), the left
     // arm balances out left; both open again at 239
     // T09 session 28: 212/239 the right mitten is folded at the chest (pitch ~-0.9), 222/231 it

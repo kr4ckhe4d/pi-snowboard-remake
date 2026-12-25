@@ -1273,3 +1273,13 @@ Session 7 (T03a finish, strips S09-S11):
 - S09 dip shape: the handoff's "0.85 flat" overshot the later keys (258/264 boxes x0.63-0.72 after the
   refit); the OLD ramp 0.75-1.0 fits the new build's proportions (body 1.36*0.75/0.85=1.20 in range),
   plus headScale +6-8% at 240-264 for the three head boxes at x0.72-0.74. Size back to 87.9%.
+- Session 73 (T15g1): the crouch got a HIP FOLD (CROUCH_FOLD 0.45 rad/unit, pivot compensated at
+  the hips) because a pure 0.10 drop read as "standing lower", not crouching (S12 426-454 sheets);
+  fold is in main.js + fit-t02.mjs only (fit-t10c/t10d replicas are board-centric, not mirrored -
+  noted in handoff). S12 crouch drops stayed small (0.5-1.1) because the original's head there is
+  already at 1.0-1.2 head sizes: a deeper drop breaks posture faster than it improves the fold.
+  170 S07 / 507 S15 posture misses LEFT unfixed on purpose: they are size/distance reads (remake
+  head x1.29-1.59 of the original's) owned by T19/T20; fixing them needs headScale dips + another
+  head-solve cycle and the size line is external anyway. S10 360 landing read (reclined torso,
+  white bib gap) left as the known residual - pose is T20, and the hem/pad build fix would move
+  the body box on every frame for one non-done-when sheet.

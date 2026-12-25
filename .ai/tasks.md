@@ -678,7 +678,7 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
   Done when: `object bell` shows the original's slender flared silhouette and small holly beside the
   close-ups; the bell boxes at 264-300 stay within a few px of the originals on `compare S09 S10`;
   `check` place/size/things do not regress.
-- [~] **T15g1 The rider's build and the posture** (split of T15g session 70: the build/crouch/posture
+- [x] **T15g1 The rider's build and the posture** (split of T15g session 70: the build/crouch/posture
   half; the slope and hip-hang half is T15g2). Rebuild src/models/capybara.js to the original's build
   (reference/objects/capybara.jpg frames 471/507/330): head about half the body box, very short legs,
   the hem of the flared jacket right above the boots with a sliver of cream trouser; add a crouch
@@ -702,6 +702,20 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
   Done when: `check` passes posture and no line that passed at session start fails; on
   `compare S02 S05 S12 --zoom rider` the rider has the original's build (head half the body, hem at
   the boots, crouches where the original crouches).
+  NOTE session 73 DONE: the crouch channel now FOLDS the torso at the hips (new shared
+  CROUCH_FOLD 0.45 rad/unit in capybara.js, pivot compensated in main.js applyShot and mirrored in
+  scripts/fit-t02.mjs) on top of the drop; s12 crouch 0.5-1.1 at 426-454 with the arms wrapped in
+  front (-0.25 spread, -0.9 pitch) - the sheet now reads the original's crouch; s07/s14 single-key
+  clamps fixed (the jump/rise beats were parked at 0.6), s10 landing 357-360 extends (0.2), s10
+  spin tucks (0.6/0.7), s04 114 and s13 come back down. Head solve re-run three times (once per
+  crouch change; 85 frames, 0 predicted fails) and typed. check out/check-t15g1-s73-final2.log:
+  posture PASS 2/67 median 1.30 (misses only 170 S07 / 507 S15 - size/distance reads owned by
+  T19/T20), face 85/85, boots 259/259, size 88% (run6 87.9), every line that passed at session
+  start still passes; the ten fails are the external set. Done-when sheets S02/S05/S12 --zoom rider
+  looked at: build reads (head ~half body, hem at the boots with the cream sliver), S12 crouches
+  where the original crouches. Residuals handed on: 357 S10 posture 0.40 and 204 S07 0.39 and 498
+  S15 0.40 are borderline passes; S10 360 landing read (reclined torso + white bib gap between
+  boots) is the known build/pose residual (T20; hem-raise/pad-shrink fix idea in the handoff).
 - [ ] **T15g2 The big jump and the hanging hips** (split of T15g session 70).
   - In S02, S04, S05, S12 and S13 the hips hang up to 1.4 times the length of the upper body in front
     of or behind the boots, seen from the camera. Enlarging the body about the camera until both are
