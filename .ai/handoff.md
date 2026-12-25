@@ -3,76 +3,92 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-Session 127: **T15s3 [x] DONE.** src/models/tree.js rebuilt from tier-cones to BOUGHS: flat drooping
-needle tongues (one per bough) with one thick round snow pillow half sunk on the outer two thirds,
-~9 rows x 10..4 boughs half a step off, a lobed needle body frustum per row (skipped on the top
-row), needle fringe below the pillows, slender white tip cone with no discs, 4-6 #8c1d26 balls
-under bough tips, needles in the #454b3e..#565348 band. `spruce` gate PASS 0.42 / 0.12 / 98%
-(was 0.46 / 0.35 / 0.68); trees PASS (2 misses inside the allowance: S01 12.8 vs 14.6, S03 10.8 vs
-11.2); forest PASS (2 misses S10 0.67, S15 0.62); black 4/117; seen 6/259; colour 11.4 (unchanged,
-pre-existing fail); place p50 1.1 / p90 2.6; size 98%; between 6/313; player 60; errors none.
-13 of 50 fail: ground, lean, build, rider, extra, map, face, backdrop, alike, portrait, sharp,
-furrow, colour - ALL pre-existing at HEAD (see below), none of them owned by the tree work.
-Logs: out/check-t15s3-s127f.log (final), -s127c/-s127d/-s127e (density iterations). Commit e31afe8.
+Session 128: **T15v [~] PARTIAL - the board lying on the snow (`lean` gate).** Baseline check run
+(out/check-t15v-s128-base.log): 13 fails = ground, lean, build, rider, extra, map, face, backdrop,
+alike, portrait, sharp, furrow, colour (all pre-existing; lean 26/60 misses, ground 8/242 with the
+board rolled 42-50 deg at S07 202 / S08 232 / S10 332 and key 204 edge 50). **scripts/solve-lean.mjs
+is WRITTEN but the final version has NOT been run yet.** Phase 1 ran once with a first draft
+(out/solve-lean-measure.json = the 60 measured frames: A, B, uY, wY, see, edge, flip, qw per frame;
+board long axis confirmed local x, extents X 0.44 / Z 0.131). The final script adds: a scan for a
+feasible turn when neither exact branch stays within edge 35, a per-shot greedy branch chain
+(shortest arc), and phase 2 (`--type`) that rebuilds the boardRoll/boardYaw/boardPitch tracks.
+Nothing in src/ has been changed yet - the tree of src/ is byte-identical to e31afe8/82e4de1.
 
-- **MID-SESSION EXTERNAL COMMIT 5b106ae (07:07:49)** added the `lean` and `portrait` checks,
-  tightened ground/build/rider/face, added tasks T15v/T15w/T15x and updated reference/keys.json
-  (git-ignored, so no diff). The s126b baseline log predates it: the ground/lean/build/rider/
-  face/portrait FAILS in this session's checks are PRE-EXISTING at HEAD and owned by T15v/T15w/
-  T15x (tree.js cannot touch rider geometry). Do not chase them inside a tree task; they are the
-  first [ ] tasks in file order after T15v's dependencies.
-- **The trees/forest density coupling (keep):** the trees gate counts only L<42 above the horizon
-  and the forest gate fires fir cells at >=12% of a 40px cell; both live or die with the canopy's
-  dark needle area. Measured: body frustum 0.5Rt + thin inner tongue -> trees 4 misses AND forest
-  S10 0.51 (fails); 0.8Rt + needle fringe + fir tint #808c82 (~13% under the old #93a096, because
-  the SUNLIT row side was L45-55 and does not count as dark) -> both pass. The dark look (S01/S12
-  walls) has its own tint and is unaffected by the fir tint change.
-- **Spruce gate traps (keep):** no geometry may reach into the top sixth (y > 1.67 of a 2.0 tree):
-  the top row's body frustum once reached y 1.79 and dropped the top-sixth snow fraction to 35%.
-  The tip is a bare slender cone; no pillows, no discs, no frustum near it.
-
-## Next step (session 128)
-1. **T15v (first [ ] task whose deps are [x]: board lying on the snow)** then T15w, T15x - added
-   from outside the loop by the same commit that added lean+portrait. Their numbers are in the
-   check FAIL lines (ground: board rolled 42-46 deg at S07 202 / S08 232 / S10 332; lean: 26 of 60
-   key frames show the deck from the wrong side; build: mittens 0.31 wide vs 0.13-0.23; rider/
-   face/portrait as printed). Read the task texts in .ai/tasks.md first.
-2. Then T15s4 (close-range spruce polish, split this session), T15s2b, T15r/T15t/T15n, T05c
+## Next step (session 129) - finish T15v
+1. `node scripts/solve-lean.mjs` (phase 1, ~1 min, one eval). Read the table: predicted lean misses
+   must be <= 8 (err > 15 counts); check the per-shot chains - the run between consecutive see frames
+   (shortest arc, `arc()` in the script) should stay calm; the tight spots are S10 345->348 (spin
+   window 346-360 allows 45 deg/frame) and S13 459->463 (the chain -159.6 -> -156.9 -> 179.4 works
+   by the wrap: 179.4 == -180.6, run -23.7 deg over 4 frames). If a chain runs hot, override the
+   branch at that frame in the script (the choice is per-frame freedom).
+2. `node scripts/solve-lean.mjs --type` rewrites the three board tracks of s02-s15 (s01/s03/s16/s17
+   have no roll channel and no see frames - untouched). Smoke: `node tools/film.mjs eval` a seek at
+   f90/f204/f348/f463 (no errors), then the FULL `node tools/film.mjs check` (~7 min).
+3. Verify Done-when: `check` passes lean, ground, side, slope, steady, boots, deck; and NO line that
+   passed at baseline fails (place, size, between, shape, stance, posture, legs, chest, hands, neck,
+   seen, front, cloth, goggles, skin, things, black, trees, forest, labels, glow, texts, snow,
+   repeat, cuts, contract, horizon, player, errors - baseline log above). Then `compare S04 S07 S10
+   --zoom rider` looked at: f90, f204, f342, f348 the board lies on the snow the way the original's
+   does. Tick T15v [x], rewrite handoff, commit.
+4. Watch (risks, all measurable by the check):
+   - **Flip toggling**: the flip (unifyRider's A_FLIP half turn) depends on the toe direction (board
+     col 2), which the roll changes. Phase 1 recorded flip per frame; if after typing some see frame
+     lands on the wrong see, the flip state moved - re-run phase 1 (it re-measures flip) and re-type.
+   - chest/stance/hands/legs coupling: unifyRider derives the body from the boots and the toe; a big
+     roll change can move them. They PASS at baseline - if one fails, the fix is in the branch choice
+     (smaller turns), not in the rig.
+   - place/size: the board's projected box changes with roll (foreshortening) - matching `see` should
+     move it TOWARDS the original's box; if size regresses, look at the board rows only.
+   - ground: edge is capped at 35 in the solve and ramped at the boundaries, so the 42-50 deg frames
+     must disappear; ground only measures EVEN frames (f += 2) - odd frames (169, 333, 463) are
+     invisible to it but lean sees the key frames.
+5. After T15v: T15w (head/portrait/face - owns the face/portrait/rider fails and "the head may look
+   a little elsewhere after the lean fix"), then T15x, then T15s4, T15s2b, T15r/T15t/T15n, T05c
    (BLOCKED on T19-21 - do not start), T17-T22.
-3. After ANY tree-model change: re-run the forest loop (scripts/cam-proj2.py + forest-loop.py) on
-   S04/S07/S10/S11/S15 and keep trees/forest/black/seen no worse; `node tools/film.mjs check` is
-   the arbiter (~7 min).
 
-## Gate semantics that decide the tree work (verified s123-s127 by reading tools/film.mjs)
-- **spruce**: stages the tree at yaw 0/60/120, measures the TOP SIXTH of the silhouette: wide=W/H
-  in [0.4,0.62]; top=widest-row-in-top-sixth / W <= 0.3; snow=bright(L>62) fraction in the top
-  sixth >= 0.75. Fast replica: scripts/spruce-probe.js via `node tools/film.mjs eval "$(cat ...)"`.
-- **forest**: per key frame (skip S02/S16/S17) both pictures in 40px cells; fir green when Lab
-  matches `(L<46 && |a|<16) || (L<60 && a<-5 && b>-4)`. Per shot u=ha/a, v=hb/b, k=2uv/(u+v).
-  Miss when k<0.7. PASS when <=3 misses AND every miss >=0.5. Maps in out/check.json "forest".
-- **trees**: per-shot median dark% (Lab L<42 above horizon) >= 0.5*original on >=11/13.
-- **seen**: body >=75% / board >=50% visible in >=96% of 259 frames; trees IN FRONT (larger z)
+## The lean solve, as built (scripts/solve-lean.mjs - reuse, do not rebuild)
+- Gate semantics (verified by reading tools/film.mjs): `see` = asin(dot(boardUp_hat, cam-dir_hat)) in
+  deg (+ onto the top, - onto the underside; boardUp = col 1 of board.matrixWorld); `side` = sign of
+  the same dot (top/underside - sign-consistent with see in keys.json, verified); `edge` = asin(|col2.y|)
+  (roll off the snow; ground refuses > 40, only on EVEN frames 0..516 step 2); `slope`/`end` read the
+  length-axis endpoints - INVARIANT under a roll about the length axis (they sit on the axis);
+  `lean` = |see - keys.see| <= 15 on >= 52 of 60 key frames; `steady` = turned() <= 20 deg/frame
+  (45 in 346-360 and 193-206), per-shot totals vs TURN{S01 90 ... S10 850 ...}, cross-shot steps
+  skipped (shot cuts are free).
+- Solve: sin(see_new) = A cos d + B sin d, A = dot(u_hat, c_hat), B = dot(w_hat, c_hat), R = hypot(A,B);
+  exact branches d = atan2(B,A) +/- acos(sin target / R); edge_new = asin(|cos d wY - sin d uY|);
+  feasible = |edge_new| <= 35. No feasible exact branch -> scan d in 0.25 deg steps for the feasible
+  turn nearest the target. Channel conversion: C_new = C_old x Rx(sigma d), sigma = -1 on flip frames
+  (F Rx(d) F^-1 = Rx(-d) for F = A_FLIP = Ry(pi)); decompose YXZ, take the Euler branch nearer the
+  previous frame; boardYaw channel = local y + bodyTurn (applyShot sets rotation.y = boardYaw - bt).
+- Turn runs: eps(f) linear between see frames by the SHORTEST ARC (d is an angle mod 360 - the f463
+  chain only works with the wrap), ramped linearly from 0 (old roll) over the frames outside a shot's
+  see range (S05 121-134, S06 135-155, S08 213-239, S09 265-272, S12 393-398, S15 488-491 + 514-525).
+  Frames outside the ramp keep the old values. Shot modules import cleanly in Node (they import only
+  timeline.js, which is pure) - the script reads the old channels and bodyTurn that way.
+- Measured facts (out/solve-lean-measure.json): 13 frames need the scan (90, 170, 273, 315, 321, 361,
+  372, 384, 392, 426, 477, 483, 487); flip frames: 156, 162, 169, 180, 291, 300, 348, 351, 354, 360,
+  399, 426, 444, 492; current edges over 40 at key 204 (50.2), 169 (43.7), 333 (44.8) - the ground
+  fails are the even neighbours/interpolations of those.
+
+## Gate semantics that decide other work (verified in earlier sessions by reading tools/film.mjs)
+- **spruce**: stages the tree at yaw 0/60/120, measures the TOP SIXTH: wide=W/H in [0.4,0.62];
+  top=widest-row-in-top-sixth / W <= 0.3; snow=bright(L>62) fraction >= 0.75. Fast replica:
+  scripts/spruce-probe.js via `node tools/film.mjs eval "$(cat ...)"`.
+- **forest**: per key frame (skip S02/S16/S17) 40px cells; fir green when Lab matches
+  `(L<46 && |a|<16) || (L<60 && a<-5 && b>-4)`. Per shot k = 2uv/(u+v); miss when k<0.7; PASS when
+  <= 3 misses AND every miss >= 0.5. Maps in out/check.json "forest".
+- **trees**: per-shot median dark% (Lab L<42 above horizon) >= 0.5*original on >= 11/13.
+- **seen**: body >= 75% / board >= 50% visible in >= 96% of 259 frames; trees IN FRONT (larger z)
   hide; behind is safe.
-- **backdrop**: >=80% of 359 sky/snow sample places within 10 Lab; a tree or its SHADOW moving
-  onto a sample point adds a fail place (nosh clears the shadow one).
-- **black**: nearly-black frames where ours exceeds the original by >4 points; now 4/117.
-
-## Known residual (accepted, log if chased)
-- **things is AT the 12-row cap (PASS 12/12, zero headroom)** - partly the external keys.json
-  update (stocking extra #7e0522 44%), partly the new #8c1d26 balls. Any new cluster fails the
-  line; if it must change, re-measure before touching materials.
-- backdrop 117/359 (+1 vs s126b: one tree-on-sample place from the new silhouettes). face 10/85
-  style residuals owned by T15w; seen 6/259; rider 1/85; S02 head-turn (T15w/T19); S05 upright
-  (T19); S15 517-525 furrow (T16+T21); bell 327/333 "not in the picture" pre-existing (2 place
-  misses >10%, at the allowance).
-- Close-range spruce: f90 needle median L20 vs original L36, tongues read paddle-like at extreme
-  close range -> T15s4.
-- S12 f450/454 far-right band and S15 525 horizon row as before (see T15s2 notes below).
+- **backdrop**: >= 80% of 359 sky/snow sample places within 10 Lab; a tree or its SHADOW moving onto
+  a sample point adds a fail place (nosh clears the shadow one).
+- **black**: nearly-black frames where ours exceeds the original by > 4 points; now 4/117.
+- **things** is AT the 12-row cap (PASS 12/12, zero headroom) - any new cluster fails the line.
 
 ## Probe workflow (BUILT + VERIFIED - reuse, do not rebuild)
-0. **Spruce gate fast probe:** scripts/spruce-probe.js through `node tools/film.mjs eval` (~30 s,
-   reproduces the gate's three numbers per yaw). **things loop (arbiter for board/rider-side
-   edits):** `DBG_TAG=<tag> node scripts/dbg-film.mjs check` -> scripts/things-groups.py ->
+0. **Spruce gate fast probe:** scripts/spruce-probe.js through `node tools/film.mjs eval` (~30 s).
+   **things loop:** `DBG_TAG=<tag> node scripts/dbg-film.mjs check` -> scripts/things-groups.py ->
    dbg-margin.py -> o-density map -> dbg-diff.py.
 1. **Screen boxes / world pos:** scripts/probe-t15q.mjs. **Bell seating:** scripts/probe-t15u-bell.mjs.
 2. **Pixel work:** `node tools/film.mjs still f264 --samples 4` writes shots/still/NNNN.jpg (4-digit,
@@ -92,8 +108,8 @@ the word is clearly darker; (c) MeshStandardMaterial labels need an emissive dri
 the halo from geometry. boundingBox SETS the material colour to `unlit` at every unlit frame and
 RE-PARENTS the mesh - re-add it under its parent after.
 
-## Measured numbers (s127 full check, out/check-t15s3-s127f.log)
-- place p50 1.1 / p90 2.6, 2 misses (bell 327/333); between 6/313; seen 6/259; front 0; size 98%;
+## Measured numbers (s128 baseline, out/check-t15v-s128-base.log)
+- place p50 1.1 / p90 2.6 (2 misses bell 327/333); between 6/313; seen 6/259; front 0; size 98%;
   shape 0/139; things 12 rows (cap); cloth PASS; skin PASS; forest PASS 2 misses (S10 0.67,
   S15 0.62); trees PASS 2 misses (S01 12.8, S03 10.8); spruce 0.42/0.12/98; black 4/117;
   colour mean 11.4 / worst 22.1 (pre-existing fail); backdrop 117/359; player 60; errors none.
@@ -108,7 +124,7 @@ RE-PARENTS the mesh - re-add it under its parent after.
   windows: gift 50-76, snowman 88-104, bauble 134-156, stocking 183-239, bell 260-281, wreath
   312-331, beanie 360-402, house 424-453, banner2026 0-20.
 - **snow/grain gate**: crop (20,1000)-(700,1240) 1:1, stddev of luma minus 8x box-blur, median,
-  wanted x0.4-2.5 (now x1.43).
+  wanted x0.4-2.5 (now x1.41).
 - **trees gate**: per-shot median dark% (Lab L<42 above horizon) >= 0.5*original on >=11/13.
 - **forest gate**: per-shot Dice of 40px fir-green cells >=0.7, <=3 misses, none <0.5.
 - **spruce gate**: top-sixth wide [0.4,0.62], top <=0.3, snow(bright) >=0.75.
@@ -122,7 +138,8 @@ RE-PARENTS the mesh - re-add it under its parent after.
 - **posture** headOver with BOARD box second point; |ours-orig| <=0.4 head sizes on >=85%. **hands**
   >=85% within 0.35 head-widths; **neck** reach()[3] within 12% of median all but 5; **legs** <=5/517;
   **stance** <=26/517 crossed. **deck** board tip bend <=38 deg, rise 0.06-0.135.
-- **lean** (new s127): deck view angle within 15 deg on >=52/60 key frames - FAILING (26/60), T15v.
+- **lean**: deck view angle within 15 deg on >=52/60 key frames (LIMIT.lean 15, leanMiss 8).
+- **ground**: low in [-0.1, 0.02] on snow, tilt <=7, edge <=40, >=97% of 242 even frames; sunk <=2.
 - **compressed course (~13.5 m vs ~30 m)**: per-thing scale ramps + banner z + scaleRoot. **FPS = 30**.
 - **shade fill (src/shadefill.js)**: full-shade luminance IS fillT; emissive = material colour x k,
   k = fillT/lum (K_MAX 10); vertex colours do NOT affect emissive. ACES toe exaggerates chroma below
@@ -132,11 +149,19 @@ RE-PARENTS the mesh - re-add it under its parent after.
   #7e0522.
 
 ## Gotchas (carry forward every one that still applies)
-- **T15s3 s127 (NEW)**: trees/forest live on canopy DARK area: body frustum radius and needle
-  fringe count/length are the knobs; fir tint #808c82 keeps the sunlit row side under L42. The
-  top row must NOT carry a body frustum (spruce top sixth). Never squeeze a tree (sx 0.5-0.66 =
-  pillars); the original's are 0.42-0.5 wide:high, uniform scale. A tree's SHADOW on open snow
-  counts for the backdrop gate - nosh:true clears it. samples-2 local k runs ~0.03 above check.
+- **T15v s128 (NEW)**: `see`/`side`/`edge` are pure matrixWorld functions of the board (col 1 / col 2
+  + camera) - no vertex walk needed to probe them; `slope`/`end`/boots-in-board-space are INVARIANT
+  under a roll about the length axis. d is an angle mod 360 - always interpolate by the shortest
+  arc. The flip (A_FLIP = Ry(pi) on the board's local quaternion inside unifyRider) mirrors the roll
+  sign: channel delta = -d on flip frames; a typed channel that forgets this renders -d. FitLock is
+  OFFLINE-ONLY (not read by main.js). Shot modules are Node-importable (only timeline.js). Ground
+  measures EVEN frames only. After typing new rolls the flip state can move (toe = board col 2
+  changes with the roll) - re-measure flip if see lands wrong.
+- **T15s3 s127**: trees/forest live on canopy DARK area: body frustum radius and needle fringe count/
+  length are the knobs; fir tint #808c82 keeps the sunlit row side under L42. The top row must NOT
+  carry a body frustum (spruce top sixth). Never squeeze a tree (sx 0.5-0.66 = pillars); the
+  original's are 0.42-0.5 wide:high, uniform scale. A tree's SHADOW on open snow counts for the
+  backdrop gate - nosh:true clears it. samples-2 local k runs ~0.03 above check.
 - **T15s2 s126**: decor `d.f:[f0,f1]` windows zero the instance matrices outside - the tool for
   per-frame tree placement in a static-camera shot; pops at window edges between gated keys on
   blurred background are the accepted trade. Distant trees (>45 m) sit on the 12% fir threshold
@@ -165,6 +190,7 @@ RE-PARENTS the mesh - re-add it under its parent after.
 - **ALWAYS seek per frame in an in-page solver.** Page smoke test after ANY typing change.
 - **Re-run the head solve after ANY change to bodyTurn/yaw/lean or that moves the head origin**
   (EXCEPTION: a LEG_LEN change does NOT move the head's screen place but DOES move its depth).
+  (The lean roll changes move M and the toe - expect the head to look a little elsewhere; T15w owns it.)
 - **The stance sign trap**: stance' = folded(boardYaw - bt). fitLock in src/shots is OFFLINE-ONLY.
 - Start Chrome only through `tools/film.mjs`; NEVER two in parallel; never pkill.
 - **Vector3.invert() is component-wise** - use Matrix4.invert().
@@ -182,8 +208,8 @@ RE-PARENTS the mesh - re-add it under its parent after.
 - side gate: 102 S04 is a miss (1/46) - watch it. S12 residual views 393/399.
 
 ## Known problems / blockers
-- **T15v/T15w/T15x (new, external commit 5b106ae)** own the ground/lean/build/rider/face/portrait
-  fails; they are the next tasks. T15s4 (close-range spruce polish) split from T15s3.
+- **T15w/T15x (next after T15v)** own the face/portrait/rider/build fails and the head-after-lean
+  residuals. T15s4 (close-range spruce polish) and T15s2b (S12 shade bands) follow.
 - **T15i/T15g2 residuals (accepted)**: 264 sliver; 272 size; S10 339-347/353; S05 upright; S12 393/399.
 - Hands near-branch residuals (accepted): S12 405, S07 170/174, S15 507.
 - T05c (pre-existing): colour mean owned by T19/T20/T21 EXCEPT S02.

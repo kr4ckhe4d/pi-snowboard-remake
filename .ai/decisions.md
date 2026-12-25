@@ -2335,3 +2335,21 @@ final fix commit).
 - scripts/spruce-probe.js: in-page replica of the check's fir() metric (stage at yaw 0/60/120,
   Lab rows) - iterate the spruce gate in ~30 s instead of a full check. Verified to reproduce the
   gate's numbers (0.46/0.35/0.68 baseline vs gate 0.46/0.35/0.68).
+
+## Session 128 (T15v, lean solve)
+- Branch choice when both exact turns are feasible within edge 35: per-shot greedy chain from the
+  first see frame (feasible, calmest edge, then smallest turn), each next the feasible branch nearest
+  the previous by the SHORTEST ARC - d is an angle mod 360, and the S13 459->463 chain
+  (-156.9 -> 179.4 == -180.6, run -23.7 deg) only works with the wrap. When neither exact branch is
+  feasible: scan d in 0.25 deg steps for the feasible turn nearest the target (13 frames need it:
+  90, 170, 273, 315, 321, 361, 372, 384, 392, 426, 477, 483, 487).
+- Boundary handling (task says non-see key frames keep their roll, but a step at the first/last see
+  frame would break `steady`): eps ramps linearly from 0 (old roll) over the frames outside a shot's
+  see range (S05 121-134, S06 135-155, S08 213-239, S09 265-272, S12 393-398, S15 488-491+514-525);
+  inside the range the turn runs linearly between see frames, so a non-see key frame inside gets the
+  run's value (its old roll yields to linearity - logged as a deviation).
+- EDGE_MAX 35 respected exactly as the task says (ground refuses > 40; the ramp only lowers edge).
+- Flip handling derived from the rig: unifyRider multiplies A_FLIP = Ry(pi) into the board's local
+  quaternion, so the channel turn is -d on flip frames (F Rx(d) F^-1 = Rx(-d)); phase 1 records flip
+  per frame, phase 2 applies the sign. If the flip state moves after typing (toe = board col 2
+  changes with the roll), phase 1 is re-run - it re-measures.

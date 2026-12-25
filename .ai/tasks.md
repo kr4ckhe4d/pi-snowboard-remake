@@ -1282,8 +1282,16 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   applied here. Done-when re-verified without a new run: the working tree is byte-identical to the
   checked code (e9e9b09; zero diff in src/ tools/ index.html) and out/check-t15u-s122.log already
   shows face/skin/boots/things/place all PASS plus the looked-at sheets.
-- [ ] **T15v How the board lies on the snow.** (added from outside the loop by Claude; T15v, T15w and T15x come before T15s3 and
-  everything below) The user's one wish for this film: the board must not look as if it floats. In 26 of 60 key frames we see
+- [~] **T15v How the board lies on the snow.** (added from outside the loop by Claude; T15v, T15w and T15x come before T15s3 and
+  everything below) NOTE session 128 PARTIAL: baseline check run (out/check-t15v-s128-base.log: the 13 pre-existing
+  fails, lean 26/60, ground 8/242 with edge 42-50 at S07 202 / S08 232 / S10 332 + key 204). scripts/solve-lean.mjs
+  WRITTEN (phase 1 measure+solve, phase 2 --type) but NOT yet run with the final version: phase 1 ran once with the
+  first draft (out/solve-lean-measure.json holds the 60 measured frames: A, B, uY, wY, see, edge, flip, qw; long
+  axis confirmed local x, extents 0.44/0.131) and showed 13 frames with no exact branch inside edge 35 (90, 170,
+  273, 315, 321, 361, 372, 384, 392, 426, 477, 483, 487 -> the scan) and flip frames 156/162/169/180/291/300/348/
+  351/354/360/399/426/444/492. The final version adds the scan + per-shot greedy chain (shortest arc) + the typing
+  phase; NEXT: run it, inspect, type, probe, full check. Everything below is the task as given.
+  The user's one wish for this film: the board must not look as if it floats. In 26 of 60 key frames we see
   it from another side than in the original. There it lies flat and we look onto its top; yours is rolled 30 to 50 degrees onto
   its far edge and shows us its whole underside (f90, f204, f339 to f351), so it seems to stand in the air. New line `lean`: the
   angle at which we see the deck, + onto its top, - onto its underside, for 60 key frames (`see` in `reference/keys.json`;
