@@ -503,3 +503,12 @@ Session 7 (T03a finish, strips S09-S11):
   sweeps past the lens as a big blur while the remake's stays at rider distance (board place track,
   T10/T15); S07 boots do not tilt with the tilted board (rig has no ankles); S04 108 head still y-86
   high; S04 114 headScale 1.4 reads hunched.
+- Session 30 (T10): the S10 fitter pose values (yaw sign, boardPitch -1.23, lean 0.7 on upright keys,
+  boardOff x floats) were replaced by sheet reads + measured-box geometry instead of re-running the
+  offline fitter: the measured board boxes are wide flat slabs at every ground key, which no vertical
+  or end-on orientation can produce, and the fitter's numbers compensated the wrong orientation.
+- Session 30 (T10): S09 got a per-key riderScale (0.75-1.0) because the original rider there is
+  stubbier and farther than the rig; without it the spread arms pushed body size to x1.79.
+- Session 30 (T10): S09 240 body size stays x1.34 (gate edge) - the original body box there has its
+  top 34 px below its head box top, an unreliable measurement; same value as session start, so no
+  regression.
