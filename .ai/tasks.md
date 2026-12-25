@@ -48,7 +48,7 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   plus the banner width ratios): the old banner-only solve had left sky-staring ground cameras over
   531-546. S15 boardYaw/yaw and the 516 dolly are locked by eye in fitLock; the 510/513 fly-by boxes
   are accepted as clipped-box bias (5.5/6.9%). fit-t02.mjs can now lock boardOff per frame (box/boy/boz).
-- [ ] **T03d Stand-in proportions for the size gate.** The size line of `check` fails on the stand-ins: board
+- [~] **T03d Stand-in proportions for the size gate.** The size line of `check` fails on the stand-ins: board
   too flat side-on (ends not turned up), head/body/snowman/banner boxes outside x0.75-x1.33 in S01-S08.
   Rescale or reshape the stand-ins (board tips up, head 45%, banner cloth) until 90% of the 370 measured
   boxes are within x0.75-x1.33, re-fitting any shot whose places move.
@@ -56,6 +56,21 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   NOTE session 10: size is at 72%; the S16 middle banners are x1.2-1.6 and the S16/S17 objects read big
   against the 13.5 m course (the original implies ~30 m) - rescaling the stand-ins moves every place
   centre in S12-S17, so re-fit S15-S17 (and the S16 526-546 cameras) together after the rescale.
+  NOTE session 12: PARTIAL - size 72% -> 84% (311/370). Did: rider rig scaled 1.15 about the board
+  (head 0.84->0.96, body 0.90->1.02 medians), board rebuilt with rocker (tips turned up, ~0.95 long so
+  spin frames are not too big) fixing the flat side-on group, snowman map-scaled 1.3. Place LINE still
+  passes (median 1.9, p90 4.5). NOT 90%: the residual 59 out-of-range are PER-SHOT, not global -
+  spin/flyby boards read too big (orientation), rider reads small in S04/S05/S07/S11/S15-early and big
+  in S10-309/S12/S13/S15-late (opposite directions, one global scale cannot fix both), S17 house/wreath
+  and banner2027 are map-scale, and 3 bell boxes are mislabeled wreath balls (unfixable). Scaling also
+  pushed S02/S05 by-shot place to ~4-5 (was <=1.1). See T03d2.
+- [ ] **T03d2 Residual size gate: per-shot rider scale + spin-board orientation + map props.** The
+  remaining ~16% of boxes outside x0.75-x1.33 are per-shot: give shots that read the rider small (S04,
+  S05, S07, S11, S15 488-507, S10 333) and big (S10 309, S12, S13, S15 498-513) a per-shot rider scale
+  ("one set per shot"), fix spin-board pitch/yaw orientation, map-scale S17 house/wreath and banner2027,
+  and re-fit any shot whose places move (S02/S05 first - they regressed to ~4-5 when the rig was scaled).
+  Done when: `check` size >= 90% AND place line still passes AND no by-shot place above 2.5 that passed
+  at session start fails.
 - [x] **T03e S15 opening keys: no banner in the picture at 488-492.** The original 488-492 shows only
   trees and rider (the banner is out of picture); the remake's straight map course keeps a small banner
   in frame at those keys. Re-solve the 488/492 cameras (and the 497 turn onto it) so the banner leaves

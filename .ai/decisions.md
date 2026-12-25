@@ -190,3 +190,17 @@ Session 7 (T03a finish, strips S09-S11):
 - Session 11: accepted the 493-495 banner-post sliver at the left picture edge (the original shows no
   banner at 493 either): it is 2-3 frames inside the 492->498 whip, the done-when names only 488/492,
   and holding the yaw longer would have pushed the 497 banner off the top band the keys.json box wants.
+
+## Session 12 (T03d, partial)
+- Rider rig scaled 1.15 about the board: head/body medians 0.84/0.90 -> 0.96/1.02. Chosen over per-part
+  edits because head and body read small together (same ratio), so one rig scale fixes both centred.
+- Board rebuilt with rocker (tips turned up, deck 0.55 + rotated tips, ~0.95 long): the flat side-on group
+  (scH ~0.3) needed height; slightly shorter so spin frames are not too big. Fixed 20 flat boards.
+- Snowman map-scaled 1.3 (3->6 in range). House/wreath scaling REVERTED: uniform scale broke shots where
+  they were already right (house 2->7 out, wreath net 0) - the original is not one consistent world, so
+  those need per-shot scale (T03d2), not a global one.
+- Size 72->84%, place line still passes (1.9/4.5). 90% not reachable globally: residual is per-shot
+  (spin-board orientation, rider small/big in opposite shot groups, map props, 3 mislabeled bell boxes).
+  Split the residual into T03d2 rather than guess a global value that trades one cluster for another.
+- Scaling raised the head above the snow-pinned root, regressing S02/S05 by-shot place to ~4-5; a track
+  re-fit cannot lower it (board stays on snow), so S02/S05 need per-shot scale or camera work in T03d2.

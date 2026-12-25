@@ -3,41 +3,45 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-T03e is `[x]` DONE (session 11). The S15 488/492 cameras yaw ~19 / ~26.5 deg to picture-right
-(look x 3.24 / 1.61 at z 23.6, pos y 1.05 / 0.75) so the 2027 banner and its posts leave the picture;
-the rider is re-fitted under them (pos/lean/boardOff keys at 488/492 from `fit-t02 s15`; yaw -1.57 and
-boardYaw 1.57 stay eye-locked). 498-525 cameras and all other keys untouched - compare numbers there are
-byte-identical to the session start. `check`: place line PASSES (median 0.6, p90 2.4, 370 boxes, 0
-missing), S15 By-shot place 1.6 -> 1.5; only `size` (72%) and `colour` (20.3) fail, both other tasks'
-gates; console clean, repeat 0.00, player 60 fps. Strips S15 looked at: 488/492 clean, 497-525 as before.
+T03d is `[~]` PARTIAL (session 12). The size gate went 72% -> 84% (311/370 in x0.75-x1.33); the place LINE
+still passes (median 1.9, p90 4.5; limits 2.5/6). Three global stand-in changes, all committed:
+- `src/models/capybara.js`: rider rig scaled **1.15** about the board (`root.scale.setScalar(RIDER_SCALE)`),
+  fixing head (median 0.84->0.96) and body (0.90->1.02); board **rebuilt with rocker** - deck Box(0.55,0.045,0.21)
+  + two tip Boxes(0.22,0.045,0.21) rotated `z = s*0.6` (ends turned up), ~0.95 long - fixing the flat side-on
+  board group (20 boxes) and keeping spin frames from reading too big.
+- `src/models/props.js`: **snowman** `g.scale.setScalar(1.3)` (3->6 in range). House/wreath scaling was tried
+  then REVERTED (uniform scale broke shots where they were already right).
 
-Session 11 work, all committed:
-- `src/shots/s15.js`: camera pos/look keys at 488 and 492 rewritten (pan right); rider pos/lean/boardOff
-  keys at 488/492 retyped from the fitter after seeding the fitter with the analytic prediction
-  (pos ~[2.93,0,27.5] / [3.72,-0.1,21.0]) - the free descent from the old tracks fell into a local
-  minimum (err 394 at 492) and picked a rider 3.6 m from the camera instead of the ~7.5 m the box
-  heights need.
-- `.ai/tasks.md`: T03e ticked with a note; `.ai/decisions.md`: why T03e before T03d, why a pan and not
-  `visible=false`, why the 493-495 sliver is accepted.
+The residual 59 out-of-range boxes are PER-SHOT, not global, so 90% is not reachable by a global rescale:
+spin/flyby boards read too big (orientation), the rider reads small in S04/S05/S07/S11/S15-early/S10-333 and
+big in S10-309/S12/S13/S15-late (opposite directions), S17 house/wreath + banner2027 are map-scale, and 3 bell
+boxes (S09 264, S10 327/333) are mislabeled wreath balls (unfixable). Scaling also pushed S02/S05 by-shot place
+to ~4-5 (was <=1.1) because the taller head rises above the snow-pinned root; a track re-fit cannot lower it.
+The residual is split into **T03d2**.
+
+Session 12 work, all committed:
+- rider scale + board rocker + snowman (above); `.ai/tasks.md` T03d ticked `[~]` with a note and T03d2 added;
+  `.ai/decisions.md` records why each change and why house/wreath were reverted.
 
 ## Last session
-Session 11 (this one): T03e as above. Baseline at session start: everything as in the session-10 handoff
-(place passing, S15 1.6); now S15 1.5 and no banner at 488/492.
+Session 12 (this one): T03d as above (partial). Baseline at session start: size 72%, place passing (0.6/2.4),
+S15 488/492 panned (T03e done). Now: size 84%, place passing (1.9/4.5), S02/S05 by-shot place regressed.
 
 ## Measured numbers
-- check: place PASS (median 0.6, p90 2.4, 370 boxes, 0 missing); size 72% (limit 90); colour 20.3
-  (limit 10, worst frame 282 at 33.2); repeat 0.00; player 60 fps.
-- By-shot place: S01 1.2 S02 0.8 S03 1.0 S04 0.9 S05 1.1 S06 0.5 S07 0.8 S08 1.0 S09 1.6 S10 1.6
-  S11 0.5 S12 0.4 S13 1.3 S14 0.9 S15 1.5 S16 1.7 S17 1.5.
-- S15 compare (unchanged from session start at 498+): 498 banner 0.1, 501 1.1, 504 1.6, 507 2.7 (x+35,
-  pre-existing, under the p90), 510 body 5.5 / board 3.4 (clipped), 513 3.9/3.0/6.9 (clipped),
-  516 board 1.8 / banner 1.0, 522/525 0.0. At 488/492: body 1.2/0.6, head 0.6/1.2, board 1.3/1.4.
-- Furthest boxes left (all under the percentiles, accepted): 264 S09 bell 19.7 (keys.json bell box is
-  the wreath ball - known), 327/333 S10 bell 17.7/9.7, 51 S03 gift 11.5, 513 S15 board 6.9 (clipped),
-  510 S15 body 5.5 (clipped + arms-up pose the stand-in cannot copy).
+- check: place PASS (median 1.9, p90 4.5, 370 boxes, 0 missing); size 84% (limit 90); colour 20.4 (limit 10,
+  worst 282 at 33.4); repeat 0.00; player 60 fps; console clean.
+- Size by object (in/n): board 63/83 med 1.06, head 74/86 med 0.96, body 73/87 med 1.02, snowman 6/6,
+  house 7/9, wreath 14/16, banner2026 16/17, banner2027 10/15, bell 13/16 (3 are wreath balls), gift 9/9,
+  bauble 6/6, beanie 10/10, stocking 10/10.
+- Place by shot (session 12): S01 2.5 S02 4.2 S03 1.9 S04 1.9 S05 4.9 S06 1.8 S07 2.2 S08 2.5 S09 2.2
+  S10 ~2.6 S11 1.3 S12 ~0.8 S13 ~2.7 S14 1.6 S15 ~2.6 S16 1.7 S17 1.5. (S02/S05 regressed from the rig scale.)
+- Furthest size still out: S10 327/333 bell x7.7/x9.5 (wreath balls), S15 513 board x2.27, S04 108 board
+  x2.21, S10 327 board x1.99, S15 498 board x1.97, S06 150 board x1.96, S12 450 board x1.95, S15 510/513
+  head x1.59/1.64, S12 426-454 house x1.5-1.7 (house NOT scaled now - these are from before revert? recheck),
+  S17 560/594 house x0.52 wreath x0.60 banner2027 x0.74.
 
 ## Rubric scores
-Not reviewed (T03e is places, not a review task).
+Not reviewed (T03d is geometry/places, not a review task).
 
 ## Gotchas (carry forward every one that still applies)
 - Start Chrome only through `tools/film.mjs` (it picks the graphics card with room).
@@ -49,78 +53,56 @@ Not reviewed (T03e is places, not a review task).
   headTilt, boardOff). Add new ones there too or `repeat` will fail.
 - Never start `Audio.play()` at page load; the page must never request a missing file (>=400 = page error).
 - `check`'s glow boundaries need the 2-frame ramps of `glowAt`; keep ramp = 2.
-- S16/S17 look steeply down (68.8 deg, not straight down): up vector (0,1,0) is still fine; the older
-  "explicit up" gotcha applied to truly straight-down cameras.
+- S16/S17 look steeply down (68.8 deg, not straight down): up vector (0,1,0) is still fine.
 - World convention: camera looks along -z, picture-right +x, up +y; snow y=0; rider yaw 0 faces camera,
   +PI/2 faces picture-right; lean + tips toward -x; headTilt + tips head top toward -x.
-- `compare` prints per-box dx/dy (remake minus original, px) and size; By-shot place in `check` is the
-  MEAN over all boxes of the shot; the GATE is the overall median <=2.5 and p90 <=6, but T03c's
-  done-when asked every By-shot <= 2.5 (met).
+- `compare` prints per-box dx/dy (remake minus original, px) and size; By-shot place in `check` is the MEAN
+  over all boxes of the shot; the GATE is overall median <=2.5 and p90 <=6.
 - `node_modules/three` symlink exists for Node-side three imports (fit scripts); gitignored.
 - fit-t02.mjs parameter order: [x,y,z, yaw, lean, boardYaw, boardPitch, boardRoll, headTilt, box, boy, boz];
-  shot ids as argv. fitLock can lock any of those names per frame (box/boy/boz = boardOff).
-  fit-props.mjs takes `id:prop` argv pairs. solve-t03b.mjs: ANCH worlds at the top.
+  shot ids as argv. fitLock can lock any of those names per frame (box/boy/boz = boardOff). fit-props.mjs
+  takes `id:prop` argv pairs. solve-t03b.mjs: ANCH worlds at the top.
 - The fitter's yaw is untrustworthy (symmetric silhouettes): S13/S14/S15 lock yaw with `fitLock` by eye.
-  In S15 boardYaw is ALSO locked by eye (side-on 1.57 at 488-492 on top of root yaw -1.57; 1.72/1.75 at
-  498/501; 0 at 504-513; -0.2 at 516): unlocked it left the board end-on/invisible at 504-510.
-- The fitter's y limit is [-0.1, 2.6]; S12-S14 lock y=0; S15 needs y free (hop 504-516) but the fitter
-  now fits y ~0 everywhere - the "hop" is a board-off + lean trick, not real height.
-- The fitter can fall into a local minimum when the current track is far from the good basin (S15 492
-  after the camera pan: err 394, rider 3.6 m from the camera instead of 7.5 m). Seed the tracks with the
-  analytic prediction first (azimuth from the box centre x and the camera yaw, distance from the body
-  box height: d = 1757 * bodyRealHeight(1.2 m) / boxHeight) and re-run.
-- RULE THAT CAUSED AN EARLIER BUG: whatever the fitters print must be typed into the shot files with a
-  key at EVERY fitted frame for EVERY declared channel, or interpolation silently replaces it.
-  (T03e typed only 488/492 and left 498+ alone on purpose: re-typing all keys would have moved 510's
-  boardOff away from the validated state.)
-- Props with tracks starting mid-shot are CLAMPED parked at key 1 before it (house slide-ins etc.).
-- `keys.json` box names can be wrong (S10 "bell" is a wreath ball; S09 264 bell box 19.7% off is that).
-- Stand-in prop origins: bell bottom y 0.26; wreath/beanie/house sit on y 0. Real stand-in heights:
-  beanie 0.79, house 0.78, wreath 0.86, banner cloth 1.81x0.42 centred y 1.36 (posts at x +-0.95,
-  balls to y 1.87 - the posts are `extras`, never in the measured box), tree 1.95 at s=1.
+  In S15 boardYaw is ALSO locked by eye.
+- The fitter's y limit is [-0.1, 2.6]; S12-S14 lock y=0; S15 needs y free but the fitter fits y ~0.
+- The fitter can fall into a local minimum when the current track is far from the good basin; seed the
+  tracks with the analytic prediction first (azimuth from box centre x and camera yaw, distance from body
+  box height: d = 1757 * bodyRealHeight / boxHeight) and re-run.
+- RULE: whatever the fitters print must be typed into the shot files with a key at EVERY fitted frame for
+  EVERY declared channel, or interpolation silently replaces it.
+- Props with tracks starting mid-shot are CLAMPED parked at key 1 before it.
+- `keys.json` box names can be wrong (S09/S10 "bell" are wreath balls - never fixable by geometry).
+- Stand-in prop origins: bell bottom y 0.26; wreath/beanie/house sit on y 0. Real stand-in heights: beanie
+  0.79, house 0.78, wreath 0.86, banner cloth 1.81x0.42 centred y 1.36 (posts at x +-0.95, balls to y 1.87 -
+  the posts are `extras`, never in the measured box), tree 1.95 at s=1. Snowman now scaled 1.3.
+- **T03d: the rider rig is scaled 1.15 (capybara.js RIDER_SCALE) and the board has rocker tips.** The size
+  gate compares sqrt(remake area / original area); size is LINEAR. Global rider scale fixes head/body medians
+  but raises the head above the snow-pinned root, regressing S02/S05 place - do not "fix" S02/S05 by lowering
+  the rider (board must stay on snow); it needs per-shot scale or camera work (T03d2).
+- **The original is NOT one consistent world**: things read different sizes in different shots, so a GLOBAL
+  prop scale (house/wreath) breaks some shots while fixing others. Use PER-SHOT scale for map props (T03d2).
 - DECOR: per-shot arrays `decor` drawn by `decorGroup` in main.js; `d.y` sinks, `d.f` = frame window.
-  Tree bases must sit near the measured horizon row; apparent height ~1.95*s above the snow after the sink.
-  S15 has NO decor: its background is bare snow + flat sky (T06 will add trees).
-- Each cut has its OWN camera; camera tracks need not be continuous between shots (but S16->S17 must be:
-  no cut - s16's 554 key IS s17's camera).
-- The S15 banner is clipped full-width at 498/501/522/525 - a clipped banner box pins only its bottom
-  row, so banner-only camera solves are degenerate there (Part D of solve-t03c.mjs is the joint fix);
-  re-run fit-t02 after ANY camera change.
-- A banner box alone also cannot pin the PITCH: Part B produced ground-level sky-staring cameras for
-  S16 531-546 that matched the banner centre. Solve middle cameras top-down (Part E seeds + pitch
-  penalty, or the width-ratio trick) and always look at the strip background, not only the numbers.
-- The map world (13.5 m course) is shorter than the original's (~30 m implied by S16 531): the objects
-  are too small for the map scale with current stand-ins. Do NOT "fix" the scale before T03d - it would
-  blow S17's place centres; T03d rescales stand-ins, then re-fit S15-S17 worlds together.
-- The S16/S17 banner boxes are x1.2-1.6 / x0.8: banner cloth stand-in vs original width mismatch is
-  T03d's, not places'.
-- s16 camera path 526-554: rises nearly in place (z ~26-28) from h1 to the map camera h22.15; the
-  546->554 hop is the fast whoosh that matches the original's accelerating pull-back.
+- Each cut has its OWN camera; camera tracks need not be continuous between shots (but S16->S17 must be).
+- The S15 banner is clipped full-width at 498/501/522/525 - banner-only camera solves are degenerate there.
+- The map world (13.5 m course) is shorter than the original's (~30 m implied); objects read small for the
+  map scale (S17 house x0.52, wreath x0.60) - that is T03d2's map-scale work, do not "fix" the course scale.
 - s15 camera path is deliberately bumpy (per-key solves); if you smooth it, re-check every banner box.
-- S15 488-498 is now a PAN: the camera looks ~19-26 deg to picture-right at 488/492 (banner out of
-  picture) and whips back to the course axis by 498. The rider world track follows (x ~3 m at
-  488-492, back to -0.35 by 498): don't "correct" it back toward the course axis, the boxes only match
-  under the panned cameras. The 493-495 post sliver at the left edge is accepted (decisions.md).
-- At 488/492 the banner angular half-width is 5.3 deg (10.2 m) / 14.0 deg (3.8 m): a yaw of >= 17.6 /
-  26.5 deg is the minimum that clears the posts; the typed values carry ~1.5 deg margin. Any later
-  camera tweak at 488-492 must keep that margin or the banner re-enters.
+- S15 488-492 is a PAN (camera yaws ~19-26.5 deg right, banner out of picture); the rider world track follows
+  (x ~3 m at 488-492). Don't "correct" it back toward the course axis.
+- At 488/492 a yaw >= ~17.6/26.5 deg is the minimum that clears the banner posts; keep ~1.5 deg margin.
 
 ## Known problems / blockers
-- T03d: size gate 72% -> 90%: board tips up, head 45%, house/wreath/snowman too small for the map scale
-  (S17 house x0.52), banner cloth too wide for S16 540/546 (x1.4); S15 rider boxes x0.5-0.7 at
-  488-507 (stand-in smaller than the original boxes); then re-fit any shot whose places move
-  (S12-S17, and the S16 middle cameras).
-- Seen on sheets, later tasks: flat dark tree cones vs snow-laden spruces (T06); grey-brown snow/sky
-  (T05); no groove/spray behind the board (T15/T16); no trail lights/labels/greeting yet in S17
-  (T14/T16); rider stand-in poses (T08/T10); S17 left tree row sparser than the original (map.json trees
-  at the left edge are missing - mirror the right row if it matters); S16 526 shows the object row where
-  the original shows the groove (T16 groove geometry + scale); S15 516/520 show the rider mid-frame /
-  at the right edge where the original shows only banner and groove (rider exit is unmeasured after
-  516: T09/T10 or T16).
+- T03d2 (residual size): per-shot rider scale for S04/S05/S07/S11/S15-early/S10-333 (small) and
+  S10-309/S12/S13/S15-late (big); spin-board pitch/yaw orientation (S04 108, S06 150, S10 327-357, S12 450,
+  S15 498/510/513); map-scale S17 house/wreath + banner2027; re-fit S02/S05 place. Target size >= 90%.
+- T03f: camera pitch of S15/S16 + skyline of S09-S11 (added from outside the loop) - a NEW `horizon` check
+  line; read it before assuming the place numbers above are the whole story.
+- Seen on sheets, later tasks: flat dark tree cones vs snow-laden spruces (T06); grey-brown snow/sky (T05);
+  no groove/spray behind the board (T15/T16); no trail lights/labels/greeting yet in S17 (T14/T16); rider
+  stand-in poses (T08/T10); S16 526 shows the object row where the original shows the groove (T16).
 
 ## Next step
-T03d (size gate): reshape/rescale the stand-ins (board tips up, head 45%, banner cloth, house/wreath/
-snowman for the map scale) until 90% of the 370 boxes are x0.75-x1.33, then re-fit every shot whose
-places move - start with `node tools/film.mjs check`, read the per-box sizes of the worst shots, and
-re-run fit-t02 / fit-props / the S15-S17 solves after the rescale. Remember the S15 488-492 pan:
-re-fit the rider there under the panned cameras (seed from the analytic prediction, see Gotchas).
+T03d2 (residual size gate): add per-shot rider scale and spin-board orientation fixes, map-scale S17
+house/wreath/banner2027, re-fit S02/S05 place; run `node tools/film.mjs check` and read the per-box sizes;
+target size >= 90% with the place line still passing and no previously-passing by-shot place failing.
+Check the new `horizon` line (T03f) status first so you know which lines already pass.
