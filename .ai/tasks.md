@@ -1321,13 +1321,22 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   sharp furrow colour) - no new failing line. smoke-lean-s130-run1: 2/60 misses as predicted. Sheets moments-
   rider-1.jpg (f90/f204/f342/f348) looked: board on the snow (f348 in the jump window) with its top deck showing,
   never the underside standing in the air. Solver and typed tracks committed.
-- [ ] **T15v2 The last lean misses and the S07 edge frames.** (added session 130) T15v passes every gate but two key
+- [~] **T15v2 The last lean misses and the S07 edge frames.** (added session 130) T15v passes every gate but two key
   frames still miss `lean` and S07 keeps three `ground` edge misses: f90 (S04, err 16 - remake +12, original +28,
   one degree over the limit) and f348 (S10, err 35 - remake -16, original +19; inside the jump window 346-360 where
   the raw-rate cap is 45, so a bigger roll is legally possible), plus ground edge 40-69 at f198/f200/f202 (S07, the
   baseline's own 42-48 region the minimal-turn roll cannot reach). Budgets: 8 of 60 lean, 7 of 242 ground; now 2 and 5.
   Done when: `check` still passes lean/ground/side/slope/steady/boots/deck with lean misses <= 1 of 60 and ground
   misses <= 3 of 242, no new failing line, and the f90/f348 sheets show the deck at the original's angle.
+  NOTE session 131 PARTIAL: solver upgraded and the new solve VERIFIED OFFLINE (--solve-only):
+  lean misses 0/60 (f90 d=56 err 8.2 via BOOST {90:11} - the exact 68.5 would risk legs, reach probe
+  reads q2 65.5 at f105 vs limit 70; f348 d=-59 err 2.2 via BOOST {348:20} + the jump-free-band
+  edge exemption + the legRateOK window-cap fix), ground misses 2/242 (S07 DIP -6 hold..202 on
+  leg 192->204 fixes 198/200/202 - no linear node pair inside +-100 can; S08 232/234 are
+  baseline-own, left), S07 total 409/480 fast 3 max step 54 (was 459/4 fast 76), S10 801/850
+  fast 2, composed fast frames 9/15. NOT DONE: --type into src/shots, the reach probe at
+  f84-120/f345-351/f197-204 (legs q2 headroom), smoke-lean, full check vs
+  out/check-t15v-s130-run1.log, and the f90/f348 + S07 sheets (the done-when's last clause).
 - [ ] **T15w The head: his face, its size and where he looks.** (added from outside the loop by Claude) The eye goes to his face
   first and nothing measured it until now. New line `portrait`: the head is scaled to its own box and compared with the
   original's cell by cell; you have 13.4, the trial 10.3, wanted 11.2. `face` is stricter (the T within 0.13 of the head box, 15
