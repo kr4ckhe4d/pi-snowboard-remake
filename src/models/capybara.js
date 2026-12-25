@@ -593,6 +593,9 @@ export function makeCapybara() {
 export const ARM_REACH = 0.235;
 const _av = new THREE.Vector3(), _ad = new THREE.Vector3(), _ao = new THREE.Vector3(), _as = new THREE.Vector3(), _am = new THREE.Vector3(), _at = new THREE.Vector3(), _af = new THREE.Vector3(), _az = new THREE.Vector3();
 const A_DOWN = new THREE.Vector3(0, -1, 0), A_FLIP = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
+// T15m fix 2: the same half turn as a matrix - boardPre = boardPost * FLIP_M undoes the flip the
+// chest rule applied to the board (Ry(180) is its own inverse, and the board's scale is uniform)
+const FLIP_M = new THREE.Matrix4().makeRotationY(Math.PI);
 
 function headVertexCache(rider) {
   const ud = rider.head.userData;
@@ -796,6 +799,7 @@ export function unifyRider(rider, camPos, chestDeg) {
   // and turned() reads it as no turn); still apart after that (pre-flip angle inside 80..100),
   // the chest turns up to 28 deg towards the toes.
   let qBody = _uq, turned = false;
+  ud.flip = false; // T15m fix 2: did the half turn fire this frame? bridgeLegs' tuck reads it
   if (chestDeg !== undefined && chestDeg !== null) {
     const ch = _w14.subVectors(camPos, O);
     ch.addScaledVector(u, -ch.dot(u));
@@ -807,6 +811,7 @@ export function unifyRider(rider, camPos, chestDeg) {
       const toe = _w16.setFromMatrixColumn(rider.board.matrixWorld, 2).normalize();
       const phi = Math.acos(Math.max(-1, Math.min(1, zNew.dot(toe))));
       if (phi > TOE_MAX) {
+        ud.flip = true;
         rider.board.quaternion.multiply(A_FLIP);
         rider.board.updateWorldMatrix(true, false);
         toe.negate();
@@ -862,10 +867,18 @@ export function bridgeLegs(rider, useBase) {
     _bm.compose(ud.basePos, ud.baseQuat, _bs.set(rk, rk, rk));
     _bw.multiplyMatrices(rider.root.matrixWorld, _bm);
     _bi.copy(_bw).invert();
+    // T15m fix 2: the tuck measures the boot tops as the boot line had them - before the chest
+    // rule's half turn moved them sideways in world - so the tuck (and with it the body, the hem
+    // and the legs' q2) keeps its baseline value at the flip frames too. The trouser below still
+    // aims at the LIVE top: the leg really does reach the boot the board now carries.
+    rider.board.updateWorldMatrix(true, false);
+    _bb.copy(rider.board.matrixWorld);
+    if (ud.flip) _bb.multiply(FLIP_M);
     for (const name of ["legL", "legR"]) {
       const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
       const hx = name === "legL" ? -0.11 : 0.11;
-      boot.localToWorld(_bv.set(0, 0.185, 0)).applyMatrix4(_bi);
+      _bv.set(0, 0.185, 0).applyMatrix4(boot.matrix); // the boot top in board-local coordinates
+      _bv.applyMatrix4(_bb).applyMatrix4(_bi);        // ... through the pre-flip board into the base frame
       const dy = _bv.y - HIP_Y, L = _bd.set(_bv.x - hx, dy, _bv.z).length() || 1e-6;
       if (L > LMAX) tuckY = Math.min(tuckY, (dy / L) * (L - LMAX));
     }

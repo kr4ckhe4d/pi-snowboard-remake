@@ -1704,3 +1704,16 @@ Session 7 (T03a finish, strips S09-S11):
   the chest yaw cannot expose them). The first bridgeLegs call and the non-chest path keep the old
   behaviour (optional argument), so the offline fitters and every shot without a chest key are
   untouched.
+
+## Session 96 - T15m legs fix 2 (pre-flip tuck) + cap decision
+- Legs fix 2 (candidate a): bridgeLegs' base branch now computes the TUCK from the PRE-FLIP boot
+  tops (unifyRider sets ud.flip; boardPre = boardW * Ry(180) when flipped), while the trouser AIM
+  keeps the LIVE (post-flip) boot top. Result: the tuck (and body Y, hem, q2) returns to baseline at
+  the flip frames. Probe q2 (limit 70): 107 56.4 / 108 61.9 / 169 62.8 / 196 68.0 all OK (were
+  77.7/82.4/71.4/83.4 with fix 1); remaining fails 194 71.3, 195 73.0, 273 72.0, 357 80.9 = 4 of
+  517 (baseline 3: 195/273/357; 194 is a fix-1 borderline residual, 1.3 over). Within the <=5 limit.
+- Cap decision: ACCEPT the gap at flip frames (do NOT raise the stretch cap). Looked at stills
+  f108 (deep crouch, legs hidden by jacket), f169 (air, legs short/hidden), f195 + f196 (legs hidden
+  in the spray cloud) - the trouser-to-boot gap (~0.06) is not visible at any flip frame. Raising the
+  cap to 0.30 would stretch the trouser 0.24 sideways at flip frames and could grow the body box at
+  key frames 108/357 (size gate) for no visible gain. Left cap at LMAX*1.02.
