@@ -1523,3 +1523,11 @@ Session 7 (T03a finish, strips S09-S11):
   follows the rim (top 0.11-0.126 above the T, matching the original's 0.32 head-widths rim top).
 - Colour mean drifted 11.9 -> 12.0 with the face/muzzle/boot changes (S05 improved 21.9 -> 21.0): a
   pre-existing failing line owned by T19-T21; accepted, not chased here.
+
+## Session 86
+- T15j TICKED [x]: the fresh check (out/check-t15j-s86-base.log) is gate-identical to session 85's run5 on
+  all five done-when gates (things 11/12, skin, labels, glow, black) and the done-when compare sheet was
+  re-looked (moments-1/2.jpg). Its only blocker was the external skin fail, fixed by T15l.
+- Session plan: with T15j closed, take T15h (S12/S16 cameras + map) as this session's main task, per the
+  session-85 handoff Next step: it owns four of the eight remaining fails (horizon, place, between, shape
+  and the S16 share of size).
