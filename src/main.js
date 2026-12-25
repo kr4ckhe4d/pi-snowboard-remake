@@ -539,7 +539,11 @@ function applyShot(mod, t) {
   // T15k: the body is derived from the board - boots on the board, head on its line of sight, the
   // jacket's axis along the way from the boots to the head - so the rider is one piece in every
   // frame (the legs gate); the legs are bridged again in the new body frame after it
-  if (rider.root.visible) unifyRider(rider, camera.position, chestAt(mod.id, tf));
+  // T15v2/T15w: in the S10 air spin (346-360) the body's axis follows the board's roll (the rider
+  // is glued to the board in the air), so the board can roll to show its top deck at f348 without
+  // spiking the legs gate's q2; 0 everywhere else - every other frame keeps the camera-ray axis
+  const follow = mod.id === "S10" && tf >= 346 && tf <= 360 ? 1 : 0;
+  if (rider.root.visible) unifyRider(rider, camera.position, chestAt(mod.id, tf), follow);
   // T15m: the legs keep the boot-line frame the body had before the chest turned it - the jacket,
   // arms and head turn over the hips, the trouser anchors stay on the boots (the legs gate)
   bridgeLegs(rider, true);

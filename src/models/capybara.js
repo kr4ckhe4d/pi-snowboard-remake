@@ -912,7 +912,7 @@ const _uq = new THREE.Quaternion(), _uq2 = new THREE.Quaternion(), _uq3 = new TH
 // T15m: the toe limit (80 deg) and the chest turn it allows towards the toes (28 deg, inside the
 // 45 the chest gate allows)
 const TOE_MAX = 80 * Math.PI / 180, TOE_FIX = 28 * Math.PI / 180;
-export function unifyRider(rider, camPos, chestDeg) {
+export function unifyRider(rider, camPos, chestDeg, follow) {
   const ud = rider.root.userData;
   if (!ud.cHead) {
     ud.cHead = centreLocal(rider.head);
@@ -958,6 +958,22 @@ export function unifyRider(rider, camPos, chestDeg) {
   else { leg = legMax; X = _w7.copy(P); } // legs straight, head as close as the ray gets
   const u = _w8.subVectors(X, M);
   if (u.lengthSq() < 1e-10) u.set(0, 1, 0); else u.normalize();
+  // T15v2/T15w: in the air spins the rider is glued to the board - the jacket's axis follows the
+  // board's deck normal (boardY) instead of staying on the camera ray, so the legs gate's q2
+  // (hem->boots vs board upright) does not spike when the board rolls to show its top deck (f348).
+  // follow (0..1) is 1 only inside the spin window; every other frame keeps the camera-ray axis.
+  // The head stays on its line of sight (its place in the picture does not move); only the jacket
+  // tilts, the neck taking up the difference.
+  if (follow > 0) {
+    rider.board.updateWorldMatrix(true, false);
+    const bu = _w13.setFromMatrixColumn(rider.board.matrixWorld, 1).normalize();
+    const ang = Math.acos(Math.max(-1, Math.min(1, u.dot(bu))));
+    const ax = _w14.crossVectors(u, bu);
+    if (ang > 1e-6 && ax.lengthSq() > 1e-12) {
+      _uq.setFromAxisAngle(ax.normalize(), follow * ang);
+      u.applyQuaternion(_uq);
+    }
+  }
   // the jacket's left-right axis along the boot line, perpendicular to the jacket's axis
   const x = _w9.subVectors(midR, midL);
   x.addScaledVector(u, -x.dot(u));
