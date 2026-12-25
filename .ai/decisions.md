@@ -851,3 +851,13 @@ Session 7 (T03a finish, strips S09-S11):
   texts (board turn-rate/length; label material albedos). They are NOT T15 regressions and are left to their tasks.
 - T15 left open, deliberately: S10 cloud ~half as dense as the original at 357-360 (the done-when asks place and
   size, which now match); S02 long rider shadow (T19); S03/S04 spray a touch softer/taller (accepted session 46).
+
+## Session 48 (T10d)
+- T10d approach: offline replica of the steady gate (scripts/steady-t10d.mjs) + per-key feasible-orientation
+  enumeration + DP chain (scripts/fit-t10d.mjs), per the task's method; boardScale := riderScale for the length
+  gate (the task's trial configuration); root yaw stays as fitted (the pose/place fit owns it) and boardYaw cancels
+  it, with dense keys where the root yaw runs fast (its Hermite S-curves peak at 54 deg/f in the S10 spin).
+- Shots S01/S02/S05/S11/S13 keep their orientation (steady totals already pass, no fast frames) - only their
+  boardScale/riderScale ratios need fixing; retyping them would risk regressions for no gate gain.
+- The three failing END frames (393/498/501) are inside the slope allowance (3 <= 7): fixing them is a bonus,
+  the gate already passes; the retype must not make any END frame worse than the allowance.
