@@ -13,6 +13,8 @@ export default {
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
   lens: 0.02,
+  sky: { top: "#536f84" },
+  snow: 0.99,
   cam: {
     // T03e: 488/492 yaw ~19/26.5 deg to picture-right so the 2027 banner and its posts leave
     // the picture (the original shows none there); the rider is re-fitted under these cameras.

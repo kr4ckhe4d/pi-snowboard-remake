@@ -16,6 +16,8 @@ export default {
   // The gift stands ~1.2 m nearer than the rider's head: focus between the two keeps both sharp
   // while the trees behind and the snow in front go soft, as in the original.
   lens: 0.012,
+  sky: { top: "#9ba3b1", hor: "#d6cec6" },
+  snow: 1.02,
   focus: (tf, cam) => {
     const g = gift(tf), r = riderPos(tf);
     const mx = (g[0] + r[0]) / 2, my = (0.5 + r[1] + 0.95) / 2, mz = (g[2] + r[2]) / 2;

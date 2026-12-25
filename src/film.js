@@ -168,6 +168,10 @@ export function makeFilm(renderer, scene, camera, { sun, sky, getFocus }) {
   // focused plane stays exactly where it was; wobble both lights around the focus point.
   // mod.focus / mod.lens (number or track in frames) override the per-shot depth of field.
   function lens(s, mod, tf, aperture = 0.05) {
+    // T05: shots may move the sun (S02 stands it in the picture), so the wobble base follows
+    // the light rig as applyShot left it
+    baseSun.copy(sun.position).normalize();
+    baseSky.copy(sky.position).normalize();
     getFocus(center);
     const d = Math.min(Math.max(camera.position.distanceTo(center), 0.5), 150);
     let fd = d, A = aperture;

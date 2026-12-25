@@ -9,6 +9,15 @@ export default {
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
   lens: 0.05,
+  sky: { top: "#777b96", hor: "#d8aebc", cloud: "#e8cdd4", cloudAmt: 0.35, sunDir: [0.42, 0.10, -0.90], sunCol: "#ffc090", sunAmt: 1 },
+  snow: 1.0,
+  // T05: the sunset shot: the sun stands low right, behind a tree; pink and purple everywhere
+  light: {
+    sunColor: "#ffa088", sunInt: 8.0, sunPos: [0.42, 0.14, -0.90],
+    hemiColor: "#b0a0c8", hemiGround: "#7d7ba3", hemiInt: 0.95,
+    skyColor: "#8a86c0", skyInt: 0.85, fillColor: "#c090a0", fillInt: 0.55,
+    ambColor: "#b0a0b8", ambInt: 0.26,
+  },
   cam: {
     pos: track([[32, [0, 0.2, 0]], [40, [-0.04, 0.2, -0.25]], [49, [-0.05, 0.2, -0.45]]]),
     look: track([[32, [0, 0.52, -9.99]], [40, [-0.04, 0.57, -10.25]], [49, [-0.05, 0.57, -10.45]]]),

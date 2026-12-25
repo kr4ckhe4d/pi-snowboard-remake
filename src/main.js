@@ -3,7 +3,9 @@
 // seek(t, {samples}) and measures window.__film. Without it the page is the player.
 import * as THREE from "three";
 import { FPS, DURATION, shotAt, clamp } from "./timeline.js";
-import { buildScene } from "./scene.js";
+import { buildScene, SNOW_COLOR } from "./scene.js";
+import { makeSky } from "./sky.js";
+import { makeSnow } from "./snow.js";
 import { makeCapybara } from "./models/capybara.js";
 import { makeTree } from "./models/props.js";
 import {
@@ -28,8 +30,60 @@ renderer.setPixelRatio(1);
 renderer.setSize(W, H, false);
 if (filmMode) document.body.classList.add("film");
 
-const { scene, sun, sky } = buildScene();
+const { scene, sun, sky, hemi, fill, amb, ground } = buildScene();
 const camera = new THREE.PerspectiveCamera(34, W / H, 0.1, 600);
+// T05: the sky dome and the air/surface snow live in the main scene; the stage has its own light
+const skyDome = makeSky();
+scene.add(skyDome.mesh);
+const snowAir = makeSnow();
+scene.add(snowAir.group);
+
+// T05: per-shot light. Every frame the rig is written from mod.light (or the defaults in
+// scene.js), so nothing leaks from one shot to the next; mod.sky feeds the dome (src/sky.js).
+function applyLight(mod) {
+  const L = mod.light || {};
+  sun.color.set(L.sunColor || "#ffe2c0");
+  sun.intensity = L.sunInt ?? 6.7;
+  sun.position.set(...(L.sunPos || [-6, 2.2, 3.5]));
+  sky.color.set(L.skyColor || "#8fb0e0");
+  sky.intensity = L.skyInt ?? 0.8;
+  hemi.color.set(L.hemiColor || "#9fb4d4");
+  hemi.groundColor.set(L.hemiGround || "#8f9bb7");
+  hemi.intensity = L.hemiInt ?? 0.85;
+  fill.color.set(L.fillColor || "#b0c4e0");
+  fill.intensity = L.fillInt ?? 0.5;
+  amb.color.set(L.ambColor || "#cfd8e8");
+  amb.intensity = L.ambInt ?? 0.15;
+  // T05: the original's snow reads different bright in different shots (keys.json snowLit runs
+  // from 185 in S13 to 229 in S16), so each shot may scale the snow albedo
+  ground.material.color.set(SNOW_COLOR).multiplyScalar(mod.snow ?? 1);
+  skyDome.setShot(mod);
+}
+
+// T05: the blue shadow bands of trees outside the picture. mod.shade lists low stand-in firs
+// placed just outside the frame of the shot; they are never seen, but their shadows cross the
+// snow as the soft blue bands of the original (the sun wobble in film.js gives them soft edges).
+const shadeCache = new Map();
+function shadeGroup(mod) {
+  if (shadeCache.has(mod.id)) return shadeCache.get(mod.id);
+  const g = new THREE.Group();
+  for (const s of mod.shade || []) {
+    const h = s.h ?? 2.6, r = s.r ?? 1.5;
+    const m = new THREE.Mesh(
+      new THREE.ConeGeometry(r, h, 8),
+      new THREE.MeshStandardMaterial({ color: "#2c4a3e", roughness: 1 })
+    );
+    m.position.set(s.p[0], h / 2 - 0.2, s.p[1]);
+    if (s.yaw) m.rotation.y = s.yaw;
+    if (s.w) m.scale.x = (s.w / 2) / r; // a wall of firs: the band it casts is as wide as w
+    m.castShadow = true;
+    m.receiveShadow = false;
+    g.add(m);
+  }
+  scene.add(g);
+  shadeCache.set(mod.id, g);
+  return g;
+}
 
 // ---- the cast: one rider rig and one group per thing; shots switch visibility and places
 const rider = makeCapybara();
@@ -92,7 +146,12 @@ function decorGroup(mod) {
   for (const d of mod.decor || []) {
     if (d.t === "tree") {
       const t = makeTree();
-      if (d.dark) t.traverse(o => { if (o.isMesh) o.material = new THREE.MeshStandardMaterial({ color: d.c || "#25443b", roughness: 0.95 }); });
+      // T05: the stand-in cone reads as a snow-laden spruce from a distance (pale grey-green);
+      // T06 replaces the geometry. `dark` keeps the shaded dark firs of S01.
+      t.traverse(o => {
+        if (o.isMesh && o.geometry.type === "ConeGeometry")
+          o.material = new THREE.MeshStandardMaterial({ color: d.c || (d.dark ? "#25443b" : "#a9bcae"), roughness: 0.95 });
+      });
       // d.s = height scale, d.sx = width scale: the stand-in cone is too stubby for a spruce
       // (width/height 0.56), the original's are slender (~0.35), so the two are set apart
       const sw = d.sx ?? 1;
@@ -107,7 +166,7 @@ function decorGroup(mod) {
       const top = d.top ?? 1;
       const b = new THREE.Mesh(
         new THREE.BoxGeometry(1, 1, 1),
-        new THREE.MeshStandardMaterial({ color: "#e7e0e1", roughness: 1 })
+        new THREE.MeshStandardMaterial({ color: new THREE.Color(SNOW_COLOR).multiplyScalar(mod.snow ?? 1), roughness: 1 })
       );
       b.scale.set(d.w ?? 60, top + 2, d.d ?? 12);
       b.position.set(d.p[0], (top - 2) / 2, d.p[1]);
@@ -117,7 +176,7 @@ function decorGroup(mod) {
     } else if (d.t === "hill") {
       const h = new THREE.Mesh(
         new THREE.SphereGeometry(1, 24, 16),
-        new THREE.MeshStandardMaterial({ color: "#e7e0e1", roughness: 1 })
+        new THREE.MeshStandardMaterial({ color: new THREE.Color(SNOW_COLOR).multiplyScalar(mod.snow ?? 1), roughness: 1 })
       );
       const sy = d.sy || 0.55;
       h.scale.set(d.s, d.s * sy, d.s * 0.8);
@@ -216,9 +275,13 @@ function applyShot(mod, t) {
   rider.head.scale.setScalar(r.headScale ? r.headScale(tf) : 1);
   const bo = r.boardOff ? r.boardOff(tf) : [0, 0, 0];
   rider.board.position.set(bo[0], bo[1], bo[2]);
+  applyLight(mod);
   for (const [id, g] of decorCache) g.visible = id === mod.id;
+  for (const [id, g] of shadeCache) g.visible = id === mod.id;
+  shadeGroup(mod);
   const dec = decorGroup(mod);
   dec.visible = true;
+  snowAir.update(t, camera);
   for (const w of dec.userData.win) w.o.visible = tf >= w.f0 && tf <= w.f1;
   for (const name of Object.keys(objects)) if (!mod.place?.[name]) objects[name].position.set(0, 0, 0);
   applyGlow(t);

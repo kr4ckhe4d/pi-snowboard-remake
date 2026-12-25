@@ -9,6 +9,9 @@ export default {
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
   lens: 0.015,
+  sky: { top: "#96a3b0" },
+  snow: 1.03,
+  shade: [{ p: [-4.6, 2.1], h: 2.6, w: 16, yaw: -1.044 }],
   cam: {
     pos: track([[120, [0, 0.75, 0]], [134, [0, 0.75, 0]]]),
     look: track([[120, [0, 0.75, -10]], [134, [0, 0.7, -10]]]),

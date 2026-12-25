@@ -13,6 +13,8 @@ export default {
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
   lens: 0.06,
+  sky: { top: "#5f7890" },
+  snow: 1.02,
   cam: {
     // T03f: 531 re-solved by scripts/solve-t03f.mjs with the horizon fixed at 0.13 (15.4 deg
     // down, camera 2.5 m up): the old 4.5 m / 41 deg camera stared at the snow and hid the

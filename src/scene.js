@@ -1,29 +1,116 @@
-// The world every shot stands in: a plain snow field, a pale sky, a soft low sun.
-// T02 adds hills and trees behind, T04/T05 the real light and shadow.
+// The world every shot stands in: the snow field, the light rig and the snow surface.
+// T05: the light is balanced so that sunlit snow renders near keys.json snowLit (#ded5d7..#e6dedb)
+// and shade (only sky and ambient light) near snowShade (#8f9bb7..#9aa2b7); the sun is strong and
+// low, everything else is cool. The snow surface gets soft lumps at three sizes (a periodic
+// normal map), a faint warm/cool mottle and, per shot, the blue shadow bands of the trees that
+// stand outside the picture (src/shots/*.js `shade`, drawn in main.js).
 import * as THREE from "three";
+import { makeRng } from "./rng.js";
+
+// ---- the snow surface: periodic value noise -> a normal map (soft lumps) and a mottle map
+function noiseField(size, cells, seed) {
+  const rng = makeRng(seed);
+  const lat = new Float32Array(cells * cells);
+  for (let i = 0; i < lat.length; i++) lat[i] = rng.next();
+  return (x, y) => {
+    const fx = x * cells, fy = y * cells;
+    const x0 = Math.floor(fx), y0 = Math.floor(fy);
+    const tx = fx - x0, ty = fy - y0;
+    const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+    const i00 = lat[(y0 % cells) * cells + (x0 % cells)], i10 = lat[(y0 % cells) * cells + ((x0 + 1) % cells)];
+    const i01 = lat[((y0 + 1) % cells) * cells + (x0 % cells)], i11 = lat[((y0 + 1) % cells) * cells + ((x0 + 1) % cells)];
+    return (i00 * (1 - sx) + i10 * sx) * (1 - sy) + (i01 * (1 - sx) + i11 * sx) * sy;
+  };
+}
+
+export function makeSnowSurface() {
+  const S = 256;
+  const n1 = noiseField(S, 4, 11), n2 = noiseField(S, 9, 22), n3 = noiseField(S, 19, 33);
+  const h = (x, y) => 0.55 * n1(x, y) + 0.3 * n2(x, y) + 0.15 * n3(x, y);
+  const hcv = document.createElement("canvas");
+  hcv.width = hcv.height = S;
+  const hctx = hcv.getContext("2d");
+  const himg = hctx.createImageData(S, S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const i = (y * S + x) * 4, v = h(x / S, y / S);
+    himg.data[i] = himg.data[i + 1] = himg.data[i + 2] = v * 255; himg.data[i + 3] = 255;
+  }
+  hctx.putImageData(himg, 0, 0);
+  // normal map from the height gradient (wrap-around differences)
+  const ncv = document.createElement("canvas");
+  ncv.width = ncv.height = S;
+  const nctx = ncv.getContext("2d");
+  const nimg = nctx.createImageData(S, S);
+  const at = (x, y) => h(((x % S) + S) % S / S, ((y % S) + S) % S / S);
+  const strength = 2.2;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const dx = (at(x + 1, y) - at(x - 1, y)) * strength;
+    const dy = (at(x, y + 1) - at(x, y - 1)) * strength;
+    const l = Math.hypot(dx, dy, 1);
+    const i = (y * S + x) * 4;
+    nimg.data[i] = (-dx / l * 0.5 + 0.5) * 255;
+    nimg.data[i + 1] = (-dy / l * 0.5 + 0.5) * 255;
+    nimg.data[i + 2] = (1 / l * 0.5 + 0.5) * 255;
+    nimg.data[i + 3] = 255;
+  }
+  nctx.putImageData(nimg, 0, 0);
+  // faint warm/cool mottle so big areas are not one flat colour
+  const m1 = noiseField(S, 3, 44), m2 = noiseField(S, 7, 55);
+  const mcv = document.createElement("canvas");
+  mcv.width = mcv.height = S;
+  const mctx = mcv.getContext("2d");
+  const mimg = mctx.createImageData(S, S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const w = (m1(x / S, y / S) - 0.5) * 0.06 + (m2(x / S, y / S) - 0.5) * 0.04; // + warm, - cool
+    const i = (y * S + x) * 4;
+    mimg.data[i] = (1 + w) * 255;
+    mimg.data[i + 1] = (1 + w * 0.5) * 255;
+    mimg.data[i + 2] = (1 - w) * 255;
+    mimg.data[i + 3] = 255;
+  }
+  mctx.putImageData(mimg, 0, 0);
+  const tex = (cv, rep) => {
+    const t = new THREE.CanvasTexture(cv);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(rep, rep);
+    t.anisotropy = 4;
+    return t;
+  };
+  return {
+    normalMap: tex(ncv, 70),   // one tile ~11 m: lumps of 0.6, 1.2 and 3 m
+    map: tex(mcv, 9),          // one tile ~85 m of warm/cool patches
+  };
+}
+
+export const SNOW_COLOR = "#ded5d7";
 
 export function buildScene() {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color("#a2b8c9");
 
-  const hemi = new THREE.HemisphereLight("#dfe6f0", "#8f9bb7", 0.9);
-  const sun = new THREE.DirectionalLight("#ffe2c0", 2.4);
+  // T05: the rig. The sun carries almost all the light on the snow; hemi, ambient, the bluish
+  // sky light and the fill only set the shade. Values calibrated against keys.json (see handoff).
+  const hemi = new THREE.HemisphereLight("#9fb4d4", "#8f9bb7", 0.85);
+  const sun = new THREE.DirectionalLight("#ffe2c0", 6.7);
   sun.position.set(-6, 2.2, 3.5); // low, from the left
-  // T04: the sky light. Bluish, from above, and it casts shadows too (film.js): things block
-  // it, so the snow under and beside them darkens softly. T05 gives it per-shot values.
-  const sky = new THREE.DirectionalLight("#9fb6d9", 0.75);
+  const sky = new THREE.DirectionalLight("#8fb0e0", 0.8);
   sky.position.set(2.5, 9, -2);
-  const fill = new THREE.DirectionalLight("#bcd0e8", 0.5);
+  const fill = new THREE.DirectionalLight("#b0c4e0", 0.5);
   fill.position.set(5, 3, -2);
-  scene.add(hemi, sun, sky, fill, new THREE.AmbientLight("#ffffff", 0.22));
+  const amb = new THREE.AmbientLight("#cfd8e8", 0.15);
+  scene.add(hemi, sun, sky, fill, amb);
 
+  const surf = makeSnowSurface();
   const ground = new THREE.Mesh(
     new THREE.CircleGeometry(400, 64),
-    new THREE.MeshStandardMaterial({ color: "#ded5d7", roughness: 1 })
+    new THREE.MeshStandardMaterial({
+      color: SNOW_COLOR, roughness: 1,
+      normalMap: surf.normalMap, normalScale: new THREE.Vector2(0.55, 0.55),
+      map: surf.map,
+    })
   );
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
 
-  return { scene, sun, hemi, sky, ground };
+  return { scene, sun, hemi, sky, fill, amb, ground };
 }
