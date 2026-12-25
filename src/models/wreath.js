@@ -57,7 +57,9 @@ export function makeWreath() {
   const N = 1200;
   const sprigs = new THREE.InstancedMesh(
     new THREE.ConeGeometry(0.015, 0.075, 5),
-    mat("#3a4234", 0.9),
+    // T15j batch 2: the fir read #51553a at only 10-12% vs the original's #5b543b at 30% - the
+    // sprigs were lifting into the snow cluster; a darker neutral fir keeps its own dark cluster.
+    mat("#333b2e", 0.9),
     N,
   );
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler();

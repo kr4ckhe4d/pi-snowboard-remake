@@ -10,7 +10,9 @@ import { makeCanvas, toTexture, drawSnowflake, knitCanvas } from "./canvas.js";
 
 // T15d round 6: stocking reads a touch too light at the gate (#905e64 vs #854256); CRIMSON
 // darkened rho (0.9,0.8,0.9) in linear. The cuff was PINK - the original's cuff is the warm
-// cream the T14b note measured on the sunlit part (#cdb5ac), with the dark-crimson name on it
+// cream the T15j note measured on the sunlit part (#cdb5ac), with the dark-crimson name on it
+// T15j batch 2 round 2: the stocking is FULLY LIT in S07/S08 (no shaded part at the fill floor),
+// so a lighter albedo only brightens the single cluster; back to the batch-1 value.
 const CRIMSON = "#3d0012";
 const CUFF = "#cdb5ac";
 

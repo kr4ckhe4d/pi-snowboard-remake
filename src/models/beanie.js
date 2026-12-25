@@ -10,7 +10,10 @@ import { knitCanvas, textCanvas, toTexture } from "./canvas.js";
 // glyphs need a clearly darker background; tempered rho (beanie G=0.407 was very strong)
 // T15d round 6: beanie still reads a touch too light at the gate (#81484f vs #812c40); all four
 // knit colours darkened rho (0.95,0.85,0.95) in linear (G channel does most of the work)
-const RED = "#3d010a";
+// T15j batch 2: the crown rendered one bright cluster #9f0411 against the original's dark
+// #560017 + lit #880021; a darker base + deeper rib shadows (ribs 1.3 -> 1.6) give the tonal
+// spread the gate reads as two crimson clusters.
+const RED = "#2a0006";
 // T15j: the brim and the pompom are CREAM in the original (#e4d4cb rendered) - they were crimson
 // here, so the gate never saw the cream cluster; the crown knit gets a red rib highlight so the
 // shade fill stays crimson (a white highlight lifts the map mean and reads pink).
@@ -38,7 +41,7 @@ export function makeBeanie() {
   g.add(rimT, rimB);
 
   // the ribbed crimson crown: a soft dome rising out of the brim
-  const crownTex = toTexture(knitCanvas(12, { base: RED, ribs: 1.3, hi: "255,60,80" }));
+  const crownTex = toTexture(knitCanvas(12, { base: RED, ribs: 1.6, hi: "255,60,80" }));
   const crown = new THREE.Mesh(
     new THREE.SphereGeometry(0.325, 30, 18, 0, Math.PI * 2, 0, Math.PI / 2),
     new THREE.MeshStandardMaterial({ map: crownTex, roughness: 0.95, bumpMap: crownTex, bumpScale: 0.6 }),

@@ -777,7 +777,17 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
     about its own axis until hips and boots point the same way, then solve the head.
   Done when: `check` passes legs, stance, face, steady, boots, ground, slope, side and posture, and no other line gets worse; on
   `compare S04 S07 S10 S14 --zoom rider` trousers join the jacket to both boots.
-- [~] **T15j Every part in its own colour.** NOTE session 78 PARTIAL: built the offline gate replica (scripts/things-gate.py + scripts/things-boxes.mjs; 2 s per round vs a full check) - baseline 32 gate / 28 replica; batch-1 albedo retune of 9 model files (crimson family G->0-2 and darker, jacket indigo, board crimson + roughness, bell pale bronze, wreath fir/bows/balls, beanie cream brim+pompom, snowman neutral balls + white stripes, house wall/roof/snow, bauble olive) + knitCanvas hi/stripe params: replica 28 -> 18, body/gift/wreath-extras/board-extras fixed; left: stocking/beanie/banner single-cluster spread, bauble olive too light, snowman crimson share, board 3 lacks, bell ribbon; see handoff Next step. Full check NOT re-run since the edits. (added from outside the loop by Claude) `things` used to compare only the mean
+- [~] **T15j Every part in its own colour.** NOTE session 78 PARTIAL: built the offline gate replica (scripts/things-gate.py + scripts/things-boxes.mjs; 2 s per round vs a full check) - baseline 32 gate / 28 replica; batch-1 albedo retune of 9 model files (crimson family G->0-2 and darker, jacket indigo, board crimson + roughness, bell pale bronze, wreath fir/bows/balls, beanie cream brim+pompom, snowman neutral balls + white stripes, house wall/roof/snow, bauble olive) + knitCanvas hi/stripe params: replica 28 -> 18, body/gift/wreath-extras/board-extras fixed; left: stocking/beanie/banner single-cluster spread, bauble olive too light, snowman crimson share, board 3 lacks, bell ribbon; see handoff Next step. NOTE session 79 PARTIAL: batch-2 albedo pass + the FIRST full check since batch-1
+(out/check-t15j-s79.log): things 32 -> 16, colour 12.6 -> 12.1; the bell now passes its gate, the banner
+tan clusters lifted (2026 10%, 2027 8%), snowman improved; stocking mid-albedo and bauble dark-olive were
+REVERTED (they regressed at the gate). The remaining 16 are BLOCKED BY THE LIGHTING RIG, not albedo: the
+crimson things (stocking 3, beanie 2, snowman 1) and the glass bauble (3) are FULLY LIT with no shaded
+side, so fill+sun give one uniform bright cluster (#8e0320/#90020d/#8f8a50) instead of the original's
+dark-valley + sky-lit-mauve spread (#4e0015/#873857), and the banner cloth is fill-floored (cannot be
+darkened by albedo). The skin/legs/goggles fails are PRE-EXISTING/external (this session's diff is 7
+thing-model files only; capybara/main/scene untouched). Closing T15j needs a rig change that gives the
+crimson family a shaded side + sky-lit mauve (per-object fill reduction, or more sky on lit sides) -
+see handoff Next step. (added from outside the loop by Claude) `things` used to compare only the mean
   colour of a box, and T15d met it by tinting whole things: the snowman is pink, brim and pompom of the beanie are red, the
   banners are purple, the jacket is a glaring blue. The line now takes the main colours of each thing over all its key
   frames and says which of the original's are missing in yours and which of yours the original does not have (now 30, at

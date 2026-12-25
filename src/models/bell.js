@@ -13,9 +13,12 @@ import { TEXTS } from "../labels.js";
 import { mat, withLabel } from "./props.js";
 import { makeCanvas, toTexture } from "./canvas.js";
 
-const BOW = "#25040c";
+// T15j batch 2: the bow/ribbon albedos were near-black (#25040c/#330407, almost no blue) so the
+// render read #881533 against the original's #711629; lifting them toward a true crimson (more
+// blue) lands the ribbon cluster on the original's.
+const BOW = "#360a16";
 // T14b: deepen the ribbon crimson so it does not read orange-red when the label lights.
-const RIBBON = "#330407";
+const RIBBON = "#450a1a";
 const HOLLY = "#276e2f";
 
 // Gold with the engraved bands: a row of little engraved bells and leaves low on the flare and

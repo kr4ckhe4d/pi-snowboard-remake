@@ -9,6 +9,8 @@ import { makeCanvas, toTexture, drawSnowflake, drawSprig, textCanvas } from "./c
 
 // T15d: albedo retune (things gate): the bands were too light
 const CRIMSON = "#480328";
+// T15j batch 2 round 2: the bauble is glass (clearcoat) - reflections lift the whole ball, so a
+// darker olive only widened the extra (#8f8a50); back to the batch-1 green.
 const GREEN = "#4a7a48";
 const GOLD = "#985a52";
 

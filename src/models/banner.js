@@ -14,7 +14,9 @@ import { textCanvas, toTexture } from "./canvas.js";
 // so each year carries its own crimson to land on its own measured median
 const CRIMSON26 = "#300011";
 const CRIMSON27 = "#200008";
-const GOLD = "#c29f33";
+// T15j batch 2 round 2: the original's digits/line blurred over the cloth read a DESATURATED
+// tan-rose (#b1665f / #a16d53), not saturated yellow-gold; the gold is desaturated toward that.
+const GOLD = "#c99b7e";
 const WOOD = "#6b4a2c";
 
 function digitMesh(year) {
@@ -23,7 +25,7 @@ function digitMesh(year) {
   const tex = toTexture(c);
   const m = new THREE.MeshStandardMaterial({
     map: tex, transparent: true, depthWrite: false,
-    color: "#ceb16e", metalness: 0.3, roughness: 0.45,
+    color: "#d6a793", metalness: 0.2, roughness: 0.45,
     bumpMap: tex, bumpScale: 0.7,
   });
   // plane height is the canvas height; the glyph fills ~62% of it, so use 0.44 for a glyph
@@ -35,7 +37,7 @@ function digitMesh(year) {
 
 export function makeBanner(year) {
   const g = new THREE.Group();
-  const cloth = new THREE.Mesh(new THREE.BoxGeometry(1.81, 0.42, 0.04), mat(year === 2026 ? CRIMSON26 : CRIMSON27, 0.62));
+  const cloth = new THREE.Mesh(new THREE.BoxGeometry(1.81, 0.42, 0.04), mat(year === 2026 ? CRIMSON26 : CRIMSON27, 0.85));
   cloth.position.y = 1.36;
   g.add(cloth);
 
@@ -60,7 +62,9 @@ export function makeBanner(year) {
   digits.position.set(0, 1.36, 0.026);
   g.add(digits);
   g.userData.clothParts = [cloth, digits];
-  return withLabel(g, digits, "#ceb16e");
+  // T15j batch 2: withLabel sets the material colour to this unlit value at every unlit frame,
+  // so the digit gold is lifted here as well as in digitMesh.
+  return withLabel(g, digits, "#d6a793");
 }
 
 export function makeBannerPosts() {

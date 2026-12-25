@@ -1395,3 +1395,16 @@ Session 7 (T03a finish, strips S09-S11):
 - Batch 1 verified on the replica only (28 -> 18); the full check is owed to session 79 together with
   batch 2. The external commit 3d88b17 (new `legs` gate, T15k) landed mid-session: its FAIL on the next
   check is expected and not a T15j regression.
+
+## Session 79 (T15j)
+- Batch-2 albedo pass verified against the full check: things 32->16, colour 12.6->12.1. Kept: bell
+  ribbon/bow lift (bell now passes), banner digit/line desaturated tan-rose + cloth roughness 0.85 (tan
+  clusters lifted), snowman thinner stripe + less-green hi (2->1 miss). REVERTED stocking mid-albedo and
+  bauble dark-olive (both regressed at the gate).
+- Decided NOT to keep grinding albedo on the crimson/glass family: the stocking/beanie/snowman-hat/bauble
+  are fully lit with no shaded side, so fill+sun yield one uniform bright cluster instead of the original's
+  dark-valley + sky-lit-mauve spread; albedo is uniform and cannot create shading. Verified empirically
+  (lighter stocking -> one brighter cluster; darker bauble -> wider extra). Closing T15j needs a rig change
+  (per-object fill reduction or more sky on lit sides) - handed to session 80.
+- skin/legs/goggles fails are pre-existing/external (diff is 7 thing-model files; capybara/main/scene
+  untouched), not regressions of this session.
