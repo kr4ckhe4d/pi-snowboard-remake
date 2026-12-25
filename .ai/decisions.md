@@ -861,3 +861,19 @@ Session 7 (T03a finish, strips S09-S11):
   boardScale/riderScale ratios need fixing; retyping them would risk regressions for no gate gain.
 - The three failing END frames (393/498/501) are inside the slope allowance (3 <= 7): fixing them is a bonus,
   the gate already passes; the retype must not make any END frame worse than the allowance.
+
+## Session 49 (T10d)
+- Board chain weights fixed at --wl 10 --wroll 0.1 --srate 24: sweeps showed wl 6/16 and wroll 0.4 make S07
+  worse, srate 26 pushes S10 over 700; at these weights 9/10 chains are within TURN (out/t10d-run3.log).
+- S03's 72->77 roll flip accepted as geometrically forced: f72 has no positive-roll candidate (slope/side
+  filters reject all) and f77 none with negative roll (box filters); the typed path crosses roll 0 at
+  ~11 deg/frame, chain total 80 <= 90. quickScore box cutoffs relaxed to the gate's own limits (centre 32 px,
+  size 0.75-1.33) after the tighter 24 px cutoff was shown to be what killed the negative rolls.
+- S10's spin is forced by a rate-target leg cost (3*(rate-24)^2) inside 345-360 because turned() counts a
+  180-deg upright flip as zero turn, so any calm-cost DP hides the spin; the typed lift takes the lift closest
+  to 24 deg/frame, giving a monotonic 0->420-deg ramp at 24-34 deg/frame (gate spin limit 45).
+- Prefilter relaxation ladder (LV levels + last-resort current pose) added after S12 f426 produced an empty
+  feasible set at the working margin while the baseline pose passes the real gates there.
+- Dense boardYaw typing (every frame of the shot) chosen over the handoff's "only where root yaw is fast"
+  rule: theta(f) then equals the chain target exactly at every integer frame the gate samples, with no
+  reliance on Hermite tangents between sparse keys.
