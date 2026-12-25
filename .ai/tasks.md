@@ -271,7 +271,6 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
 - [~] **T10 Poses, S09 to S15.** The same, with the full spin of S10, the carve round the beanie, the hop under the
   banner and the smiling eyes at the end.
   Done when: `compare S09` to `S15` with `--zoom rider` show the same pose at every key frame, the strips move alike;
-  Done when: `compare S09` to `S15` with `--zoom rider` show the same pose at every key frame, the strips move alike;
   NOTE session 30: PARTIAL - pose keys typed for all seven shots (arms per sheet; S10 rebuilt: ground yaw
   picture-LEFT, board flat per the measured boxes, lean upright 300-327, board under the boots, spin arms
   one-up; S09 per-key riderScale; S15 hop boardOff y fixed). S09 and S10 verified on compare --zoom rider
