@@ -208,13 +208,16 @@ const emit = (pc, i, x, y, z, s, a) => {
 export function makeEffects() {
   const group = new THREE.Group();
   const spray = pointCloud(900, softTex(), false, "#ffffff");
+  // T15f: the original's spray is GRAINS at the cutting edge (reference/objects/spray.jpg), not
+  // a soft cloud: crisp small dots in their own pool, a few soft puffs right at the edge
+  const sprayGrain = pointCloud(600, grainTex(), false, "#ffffff");
   const crumb = pointCloud(240, softTex(), false, "#fbfcfe");
   const mist = pointCloud(180, softTex(), false, "#f2f5fa");
   // T15: the S10 cloud is round white grains (the original shows no star shapes there),
   // normal blending so the dots stay white against the sky and fade into the snow
   const glitter = pointCloud(1600, grainTex(), false, "#ffffff");
   const spark = pointCloud(96, starTex(), true, "#ffe9c2");
-  group.add(mist.pts, spray.pts, crumb.pts, glitter.pts, spark.pts);
+  group.add(mist.pts, spray.pts, sprayGrain.pts, crumb.pts, glitter.pts, spark.pts);
 
   // ---- the groove ribbon
   const M = 26;
@@ -293,16 +296,18 @@ export function makeEffects() {
     const { tf, mod, camera, anchor, vel, samplePath, labels, riderVisible, goggle, pathAt } = ctx;
     const fx = mod.fx || {};
     const fscale = 640 / Math.tan((camera.fov * Math.PI) / 360);
-    for (const pc of [spray, crumb, mist, glitter, spark]) { pc.used = 0; pc.mat.uniforms.uScale.value = fscale; }
+    for (const pc of [spray, sprayGrain, crumb, mist, glitter, spark]) { pc.used = 0; pc.mat.uniforms.uScale.value = fscale; }
 
     if (riderVisible && anchor) {
       for (const w of fx.spray || []) {
-        for (let i = 0; i < (w.n ?? 120); i++) flight(spray, w, i, w.seed ?? 101, tf, anchor, vel, pathAt);
-        // a spray window also throws fine grains: small fast dots around the plume
-        if (w.grains !== false) {
-          const gw = { ...w, size: (w.size ?? 0.3) * 0.3, push: (w.push ?? 1.2) * 1.7, lift: (w.lift ?? 1.4) * 1.5, lat: (w.lat ?? 0.5) * 1.6, life: w.life * 0.7, n: (w.n ?? 120) >> 1, op: (w.op ?? 0.5) * 1.1, seed: (w.seed ?? 101) + 57 };
-          for (let i = 0; i < gw.n; i++) flight(spray, gw, i, gw.seed, tf, anchor, vel, pathAt);
-        }
+        // T15f: low, short, grainy - the original's spray sits at the cutting edge and is gone
+        // in 5-8 frames. Soft puffs (few, small, falling) plus a field of crisp grains pushed
+        // back along the board line; lift is small and gravity high so nothing climbs over the
+        // rider (the seen line failed while the old cloud did)
+        const pw = { ...w, n: Math.min(w.n ?? 120, 90), size: Math.min(w.size ?? 0.12, 0.14), lift: Math.min(w.lift ?? 0.4, 0.5), grav: w.grav ?? 4.2, push: w.push ?? 1.4, lat: w.lat ?? 0.5, turb: w.turb ?? 0.7, op: Math.min(w.op ?? 0.3, 0.32), grow: 0.5, life: Math.min(w.life ?? 8, 9) };
+        for (let i = 0; i < pw.n; i++) flight(spray, pw, i, w.seed ?? 101, tf, anchor, vel, pathAt);
+        const gw = { ...w, n: w.n ?? 120, size: 0.055, push: (w.push ?? 1.4) * 1.3, lift: 0.55, grav: 5.5, lat: (w.lat ?? 0.5) * 1.5, turb: 0.9, op: 0.85, life: Math.min((w.life ?? 8) + 2, 10), grow: 0.15 };
+        for (let i = 0; i < gw.n; i++) flight(sprayGrain, gw, i, (w.seed ?? 101) + 57, tf, anchor, vel, pathAt);
       }
       for (const w of fx.burst || []) {
         for (let i = 0; i < (w.n ?? 90); i++) flight(spray, { ...w, burst: true }, i, w.seed ?? 202, tf, anchor, vel, pathAt);
@@ -375,7 +380,7 @@ export function makeEffects() {
       }
     }
 
-    for (const pc of [spray, crumb, mist, glitter, spark]) {
+    for (const pc of [spray, sprayGrain, crumb, mist, glitter, spark]) {
       pc.geo.setDrawRange(0, pc.used);
       if (pc.used) {
         pc.geo.attributes.position.needsUpdate = true;
@@ -448,5 +453,5 @@ export function makeEffects() {
     } else glint.visible = false;
   }
 
-  return { group, update, dbg: { gmesh, spray, glitter, crumb, mist, spark, glint } };
+  return { group, update, dbg: { gmesh, spray, sprayGrain, glitter, crumb, mist, spark, glint } };
 }

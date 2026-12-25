@@ -10,8 +10,9 @@ export default {
   id: "S11",
   // T15: the landing of the S10 spin bursts the snow at 361
   fx: {
-    burst: [{ f: 361, n: 120, life: 26, size: 0.32, push: 1.5, lift: 1.7, op: 0.5, seed: 111 }],
-    spray: [{ f0: 362, f1: 372, n: 90, life: 22, size: 0.24, push: 1.1, lift: 1.1, op: 0.4, seed: 112 }],
+    // T15f: burst and spray gone by +10/+8 frames so 374-384 show no cloud over the rider (seen)
+    burst: [{ f: 361, n: 120, life: 10, size: 0.26, push: 1.5, lift: 1.2, op: 0.45, seed: 111 }],
+    spray: [{ f0: 362, f1: 372, n: 90, life: 8, size: 0.12, push: 1.4, lift: 0.4, grav: 4.2, op: 0.3, seed: 112 }],
   },
   cast: ["rider", "beanie"],
   fov: 34,

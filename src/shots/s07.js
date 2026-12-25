@@ -7,8 +7,10 @@ export default {
   id: "S07",
   // T15: landing burst at 184 and a short spray while it rides out of the jump
   fx: {
-    burst: [{ f: 184, n: 120, life: 26, size: 0.32, push: 1.4, lift: 1.6, op: 0.5, seed: 71 }],
-    spray: [{ f0: 186, f1: 196, n: 90, life: 22, size: 0.26, push: 1.2, lift: 1.2, op: 0.4, seed: 72 }],
+    // T15f: the landing burst is gone by +10 frames and the carve spray is low grains (life 8),
+    // so nothing floats over the rider at 194-196 (seen)
+    burst: [{ f: 184, n: 120, life: 10, size: 0.26, push: 1.4, lift: 1.2, op: 0.45, seed: 71 }],
+    spray: [{ f0: 186, f1: 196, n: 90, life: 8, size: 0.12, push: 1.4, lift: 0.4, grav: 4.2, op: 0.3, seed: 72 }],
   },
   cast: ["rider", "stocking"],
   fov: 38,

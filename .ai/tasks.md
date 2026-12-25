@@ -1097,7 +1097,18 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     Yours is twice as strong and made of squares. "Happy Holidays!" has thicker strokes in a deep crimson, all one colour.
   Done when: `check` passes `map`, colour in S16 and S17 is lower than before and no other line gets worse; `compare S17` shows
   the same picture as the original six times.
-- [ ] **T15f Snow and spray.** `snow`: the fine texture of the snow in front is x0.23 as strong as the original's. It has
+- [~] **T15f Snow and spray.** NOTE session 101 PARTIAL (UNVERIFIED - no check run yet): diagnosis done
+(seen 31 fails = S09/S10 bell heaps in front of the sight line + spray clouds too big/soft/long;
+snow x0.23 = no fine grain in the ground material). Landed in src/: s09/s10 bell heaps replaced by
+small windowed rises + bell rims re-seated on the snow (s09 bell y 0.12/0.10/0.05/0.10, s10
+0.12/0.11/0.10/0.09); effects.js spray = few low soft puffs (n<=90, size<=0.14, life<=9) + a new
+crisp grain pool (sprayGrain, grainTex, size 0.055, life<=10, op 0.85); s07/s11 burst life 26->10,
+spray life 22->8 with low lift. Page smoke-tested (seek f110/194/266/306/380 clean). NOT done:
+verification (seen probe, compare S09/S10 place, full check), the snow fine grain in scene.js
+(recipe in handoff Next step), the groove (S12 direction, S15 spikes/delay), the done-when strips.
+Watch: the re-seated bells move their boxes DOWN (~5% S09 272, ~6-7% S10 273-291) - compare S09 S10
+must stay passing (place p90 <=6, <=3 places >10%); if it breaks, raise the bell y back partway and
+re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture of the snow in front is x0.23 as strong as the original's. It has
   grains and small lumps, tiny glints, broad soft bluish shadow bands, and colours between warm white and pale blue; yours
   is one flat beige. Add fine grain in two or three sizes that fades with distance, so that nothing flickers.
   Spray: yours stands as a white cloud that hides the rider or half the picture (f108-114, f197-205, f426-450) or drifts

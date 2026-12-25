@@ -1810,3 +1810,15 @@ Session 7 (T03a finish, strips S09-S11):
   darkening must not push it to 13; if it does, reduce bauble-box background green first.
 - The two remaining keep-out damage points (S01 f31 (380,336), S09 f264 (284,264)) are tree-on-calm-
   sky patches on the already-failing backdrop line (T15n-owned); net backdrop still improved 121->115.
+
+## Session 101 (T15f partial)
+- The bell snow heaps of S09/S10 (s 1.8 domes, tops 0.31-0.47) stood BETWEEN the camera and the
+  rider's board at the seen-failing frames and hid it (board 0-16%). The original (frames 266, 282)
+  shows flat snow there with the bell standing on it, so the heaps are replaced by small windowed
+  rises under the bell's own place and the bell rims re-seated at the snow. The original bell box
+  bottom sits ~0.25 world above the flat snow plane at the bell's depth (measured from keys.json +
+  the projection factor), i.e. the original bell is sunk in a low rise or stands on one - a rim
+  exactly at y 0 would put the box ~17 px high vs the original; 0.09-0.12 splits the difference.
+- In-page probes MUST call cam.updateMatrixWorld(true) before project() (the tool's MEASURE does);
+  a bare Vector3.project(F.camera) after seek projects with a stale inverse (my first bell probe was
+  4x off because of it). tools/film.mjs compare is the authority for boxes.
