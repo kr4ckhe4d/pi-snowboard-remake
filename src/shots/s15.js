@@ -141,16 +141,44 @@ export default {
     if (f === 516 && (ch === "box" || ch === "boy" || ch === "boz")) return 0;
     return undefined;
   },
-  // T06 session 23: the original shows trees and rider at 488-492 (banner out of picture) and a
-  // small tree row at the horizon from 498 on; this shot had no trees at all. Two groups: an arc
-  // front-right at 22-30 m for the yawed 488/492 cameras (out of frame once they face the
-  // banner), and a far row at 50-65 m along -z that reads as the horizon row from 498 to 525
+  // T15s2 session 124: the forest gate's maps (out/check.json "forest") say where the original's
+  // firs stand: at 488/492 (cameras yawed right) a tall cluster on the RIGHT (cols 9-17 rows 2-13
+  // at 488, cols 13-17 rows 9-15 + cols 7-10 rows 12-14 at 492); from 498 on, rows on BOTH sides
+  // of the course (left cols 0-5 rows 11-16, middle-right cols 13-17 rows 12-15) and, at 522,
+  // a far row along the whole top of the horizon; at 525 the original shows none. Three windowed
+  // groups (main.js zeroes the instance matrices outside d.f): R only for the yawed open, L/M/F
+  // from the first measured key 498 to 523 so nothing stands where the original has none at 525.
+  // Placed with scripts/cam-proj.py against the s15 cameras; checked with scripts/forest-loop.py.
   decor: [
-    { t: "tree", p: [5, 10], s: 1.5, y: -0.4, nosh: true }, { t: "tree", p: [7, 5], s: 1.6, y: -0.4, nosh: true },
-    { t: "tree", p: [9, 0], s: 1.7, y: -0.4, nosh: true }, { t: "tree", p: [4, 6], s: 1.4, y: -0.4, nosh: true },
-    { t: "tree", p: [6, 1], s: 1.5, y: -0.4, nosh: true }, { t: "tree", p: [11, -4], s: 1.8, y: -0.4, nosh: true },
-    { t: "tree", p: [8, -6], s: 1.9, y: -0.4, nosh: true },
-    { t: "tree", p: [-4, -30], s: 2.0, y: -0.4, nosh: true }, { t: "tree", p: [0, -34], s: 2.2, y: -0.4, nosh: true },
-    { t: "tree", p: [4, -30], s: 2.0, y: -0.4, nosh: true }, { t: "tree", p: [-8, -26], s: 1.8, y: -0.4, nosh: true },
+    // R: the right cluster of the opening (488-496)
+    { t: "tree", p: [7, 19], s: 2.4, y: -0.4, nosh: true, f: [486, 496] },
+    { t: "tree", p: [9, 15], s: 2.6, y: -0.4, nosh: true, f: [486, 496] },
+    { t: "tree", p: [10, 12], s: 2.6, y: -0.4, nosh: true, f: [486, 496] },
+    { t: "tree", p: [7.4, 20.9], s: 2.4, y: -0.4, nosh: true, f: [486, 496] },
+    { t: "tree", p: [8.3, 15.1], s: 1.8, y: -0.4, nosh: true, f: [486, 496] },
+    { t: "tree", p: [8.5, 5.2], s: 1.45, y: -0.4, nosh: true, f: [486, 496] },
+    { t: "tree", p: [6, 9], s: 1.5, y: -0.4, nosh: true, f: [486, 496] },
+    { t: "tree", p: [10, 2], s: 1.5, y: -0.4, nosh: true, f: [486, 496] },
+    // L: the left row beside the course (498-523)
+    { t: "tree", p: [-5, -3], s: 1.7, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [-5.5, -9], s: 1.8, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [-5, -16], s: 1.8, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [-6, -24], s: 1.9, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [-4.5, -32], s: 2.0, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [-6, -40], s: 2.0, y: -0.4, nosh: true, f: [498, 523] },
+    // M: the middle-right row beside the course (498-523)
+    { t: "tree", p: [5, -6], s: 1.7, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [6, -12], s: 1.8, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [5, -20], s: 1.8, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [6, -28], s: 1.9, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [4, -36], s: 2.0, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [6, -44], s: 2.0, y: -0.4, nosh: true, f: [498, 523] },
+    // F: the far row along the horizon at the closing keys (498-523), sides first
+    { t: "tree", p: [-12, -48], s: 2.2, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [-9, -44], s: 2.2, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [9, -44], s: 2.2, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [12, -48], s: 2.2, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [-1, -46], s: 2.2, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [2, -46], s: 2.2, y: -0.4, nosh: true, f: [498, 523] },
   ],
 };
