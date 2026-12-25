@@ -13,7 +13,7 @@ import { makeCanvas, toTexture, drawSnowflake, knitCanvas } from "./canvas.js";
 // cream the T15j note measured on the sunlit part (#cdb5ac), with the dark-crimson name on it
 // T15j batch 2 round 2: the stocking is FULLY LIT in S07/S08 (no shaded part at the fill floor),
 // so a lighter albedo only brightens the single cluster; back to the batch-1 value.
-const CRIMSON = "#4a0a1e";
+const CRIMSON = "#40001c";
 const CUFF = "#cdb5ac";
 
 function flakeTexture(seed) {

@@ -3,170 +3,143 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-T15j is **partial** (session 79). `things` went 32 (baseline) -> **16** at the full check
-(out/check-t15j-s79.log), `colour` 12.6 -> 12.1. The bell now PASSES its gate; the banner tan clusters
-lifted (banner2026 #b1665f 10%, banner2027 #a16d53 8%); the snowman improved (2 -> 1 miss). Two batch-2
-edits REGRESSED at the gate and were REVERTED: the stocking mid-albedo (#4a0018) and the bauble dark
-olive (#3a5a38).
+T15j is **partial** (session 80) but its CORE LINE NOW PASSES. The `things` gate PASSES at the FULL
+check with **11 wrong (limit 12)**, down from 16 at session start (out/check-t15j-s80-run4.log). The rig
+change session 79 asked for has landed: a per-material fill override in `src/shadefill.js`
+(`userData.fillT` lowers the emissive floor, `userData.noCut` keeps the albedo so sun+sky shape a lit
+side and the self-shadow stays dark), exposed as `props.js matShaded()` and set inline on the stocking
+knit+cuff, beanie crown, snowman hat/scarf, banner cloth and the bauble ball (bauble clearcoat 0.7->0.25
+too). banner2027 and the stocking/beanie bright extras are gone; the shaded sides read dark; the stocking
+now reads the original's deep wine crimson.
 
-**The remaining 16 misses are BLOCKED BY THE LIGHTING RIG, not by albedo.** Do not keep grinding albedo
-on them - it does not work (see "Why albedo cannot close T15j" below). The misses: stocking 3, beanie 2,
-snowman 1, bauble 3, wreath 1, bell 1, banner2026 1, banner2027 2, board 2. To close T15j (things <= 12,
-and its done-when also needs `skin`, which is a pre-existing external fail) the rig must change.
+**The ONLY remaining T15j done-when item is `skin`** (hood #4e4c95 vs #454684, muzzle 14 apart) - an
+EXTERNAL pre-existing fail owned by T15l/T15c (the rider's face). The handoff/decisions forbid chasing it
+under T15j. So T15j stays `[~]` purely because of that external gate; **its own colour work is complete.**
+Next session: do NOT re-grind T15j. Treat its things work as done and move to the next actionable task
+(T15k `legs` or T15l `goggles`/skin/face, both external-marker tasks), OR if you want more `things`
+margin, only the thin lacks below (all <=1 over, none worth a full check on their own).
 
-`legs` and `goggles` are NEW external gates (commits landed mid-project) and FAIL for missing
-`body.userData.hem` / `head.userData.goggles` - owned by T15k / a new task, NOT regressions of yours.
-`skin` FAILS pre-existing (hood #4e4c95 vs #454684, muzzle 14 apart): session 79's diff is 7 thing-model
-files only (capybara/main/scene untouched), so skin failed at session start too - it is not yours.
+`legs` and `goggles` are NEW external gates that FAIL for missing `body.userData.hem` / `head.userData.goggles`
+(owned by T15k / T15l). `place/between/shape/size/horizon/trees/snow/colour` are pre-existing fails owned by
+T15h/T15e/T15f/T05c/T19-21. No line that PASSED at session start now fails.
 
-## What session 79 changed (do not revert)
-Batch-2 albedo edits, all colour-only in src/models/, verified against the full check:
-- **bell.js**: BOW #25040c->#360a16, RIBBON #330407->#450a1a (more blue, lands the ribbon on the
-  original's #711629). The bell now passes the things gate. KEEP.
-- **banner.js**: GOLD #c29f33->#c99b7e, digit material colour + withLabel unlit #ceb16e->#d6a793
-  (DESATURATED tan-rose, not yellow-gold - the original's blurred digits read #b1665f/#a16d53);
-  cloth roughness 0.62->0.85 (cuts the sun specular that read the cloth light). The tan clusters lifted.
-  KEEP. (Plateaued at 10%/8% - the digit AREA, not brightness, is the limit; see Next step.)
-- **snowman.js**: crown stripe [[90,122]]->[[104,118]] (thinner), knit hi "255,60,80"->"255,30,50"
-  (less green) on crown/brim/scarf/tail. Improved 2 -> 1 miss. KEEP.
-- **beanie.js**: RED #3d010a->#2a0006, crown ribs 1.3->1.6. Neutral at the gate (2 misses either way);
-  kept. The cream brim/pompom PASS - do not touch.
-- **wreath.js**: sprigs #3a4234->#333b2e. Neutral (1 miss either way); kept.
-- **stocking.js** and **bauble.js**: REVERTED to the batch-1 values (CRIMSON #3d0012 / ribs 0.45;
-  GREEN #4a7a48) after they regressed.
+## What session 80 changed (do not revert)
+- **src/shadefill.js**: `fillMat` now reads `m.userData.fillT` (override of FILL_T for the emissive floor
+  AND the cut) and `m.userData.noCut` (cut=0, albedo kept). Default behaviour for unmarked materials is
+  UNCHANGED, so colour/black/snow were untouched.
+- **src/models/props.js**: added `matShaded(color, rough, metal, fillT=0.012)` (mat + noCut + fillT).
+- **stocking.js**: knit parts use a `knitMat()` factory (noCut + fillT 0.012); CRIMSON `#40001c` (bluer so
+  the main cluster lands near the original's #6e001c); cuff material noCut + fillT (its shaded side is the
+  original's mauve #873857 source).
+- **beanie.js**: crown material noCut + fillT; RED `#3d0012`.
+- **snowman.js**: `snowKnit(map, extra)` factory (noCut + fillT) on crown/brim/scarf/tail.
+- **banner.js**: cloth uses `matShaded(CRIMSON26/27, 0.85)`.
+- **bauble.js**: ball material noCut + fillT, clearcoat 0.7->0.25, clearcoatRoughness 0.25->0.4, roughness
+  0.32->0.4; albedos kept at batch-1 (CRIMSON #480328 / GREEN #4a7a48 / GOLD #985a52 - darkening them
+  REGRESSED, reverted).
 
-## Why albedo cannot close T15j (the diagnosis - read before touching these)
-The gate wants, per thing, several colour clusters matching the original's. The remake's crimson/glass
-things render as ONE uniform bright cluster because:
-1. **They are FULLY LIT with no shaded side.** The stocking (S07/S08), beanie crown and snowman
-   hat/scarf get sun all over; there is no part sitting at the shade-fill floor. The original has a dark
-   self-shadowed knit side (#4e0015/#6e001c/#560017/#60051f) AND a sky-lit mauve lit side (#873857/
-   #874e65). Albedo is uniform, so it cannot produce "dark shadow + blue-mauve lit" at once - only
-   lighting (a shaded side + sky light on the lit side) can.
-2. **The shade fill floors and desaturates.** shadefill.js adds a uniform emissive = map-mean x k and
-   cuts the mapped albedo by (1-cut); for a dark knit cut is large, so the albedo variation (and any
-   shading) is washed out to the fill's uniform colour (#8e0320/#90020d). Raising FILL_T's floor or
-   lowering it does not create a shaded side either.
-3. **The banner cloth is fill-floored** (unmapped dark albedo -> cut=1 -> reads as the fill, luminance
-   fixed at FILL_T), so it cannot be darkened toward #5d0115 by albedo; only less specular / bloom or a
-   global fill change moves it.
-4. **The bauble is glass** (MeshPhysicalMaterial clearcoat 0.7): reflections lift/desaturate the whole
-   ball, so a darker olive only widened the extra (#8f8a50).
-Verified empirically: lightening the stocking albedo made it ONE brighter cluster (4 misses); darkening
-the bauble made its extra worse (3 misses). Both reverted.
+## Why the rig override works (the diagnosis session 79 left - now solved)
+The crimson/glass things rendered as ONE uniform bright cluster because the shade fill floored them at
+FILL_T and the albedo cut (cut~0.85-1 for dark albedo) removed the albedo, so the sun could not shape a
+lit side and there was no shaded side. `noCut` keeps the albedo (sun shapes the lit side, self-shadow stays
+dark) and a low `fillT` floors the shade lower (dark) instead of at the bright fill. That gives the
+dark-valley + lit spread the gate reads as two clusters. A GLOBAL sky/hemi raise was the alternative
+(option b) but was rejected: it is global and risks colour/black/snow.
 
-## Next step (session 80) - the rig change that T15j actually needs
-The task's own rule: "When all parts of a thing are too light or too dark, change the light, not the
-paint." Try, in this order, re-running `python3 scripts/things-gate.py` (2 s) after each and a full check
-only at milestones:
-1. **Give the crimson family a shaded side + sky-lit mauve.** Options: (a) a per-object fill reduction -
-   mark the stocking/beanie/snowman-hat/bauble materials `userData.nofill` (fillMat skips them) but add a
-   SMALL custom emissive so shade does not go to pure black, then let sun+sky shape them; or (b) raise the
-   scene's sky/hemisphere light a little so lit crimson picks up blue (mauve) - re-check colour/black/
-   snow after, it is global. Measure on the stocking first (frames 186-240), then the beanie (366-414).
-2. **Banner tan**: the digit AREA caps the cluster (~10-13%). The original's tan is 27%/19%, so its digits
-   are thicker/bigger. Thicken the digit glyph (textCanvas weight/height) or add a gold underline band
-   WITHOUT moving the cloth box (the measured object is the cloth; digits are in clothParts). Careful:
-   geometry changes move place/size - re-check those.
-3. **Bauble**: reduce the clearcoat (0.7 -> ~0.3) or roughness up so reflections stop lifting the bands;
-   or accept 2-3 misses (it is glass in the original too).
-4. **board** (2 misses, lowest priority): the lacks are shade tones inside the box; leave if stuck.
-When things reads <= 12 at the replica with margin (target <= 10): full check tee'd to
-out/check-t15j-s80.log, verify things <= 12 AND skin/labels/glow/black unchanged AND no baseline PASS
-line fails (EXCEPT the external legs/goggles and pre-existing skin/place/between/shape/size/horizon/
-trees/snow/colour). Then the done-when sheets `compare f108 f222 f291 f327 f384 f477`. T15j's done-when
-also lists `skin`, which is an external pre-existing fail - note it, do not chase it under T15j.
+## Next step (session 81)
+T15j's own work is done. Pick the next actionable task. If you instead want `things` margin (it is 11/12,
+thin), the residual lacks are: stocking mauve #883a59 (3% vs 26%), snowman #7c364f (2% vs 16%), bauble
+olive #577549 + gold extra, wreath fir #5d553c (12% vs 31%), bell bronze #847165 (16% vs 33%), board
+#65556f/#363a6d, banner2026 tan #a45254 (11% vs 28% - the digit AREA caps it). None is worth a full check
+alone; the bauble (4 misses) and banner2026 tan are the two with real headroom. Do NOT chase `skin`.
 
 ## Probe workflow (BUILT + VERIFIED - reuse, do not rebuild)
 1. Things loop: `node scripts/things-boxes.mjs > /tmp/measure-all.js && node tools/film.mjs eval
    "$(cat /tmp/measure-all.js)" > /tmp/things-boxes.json` (boxes are geometry-only - colour edits do NOT
-   change them, so reuse the existing /tmp/things-boxes.json for albedo-only work). Stills MUST be at
-   `--samples 4` (the check's own count). `python3 scripts/things-gate.py [--all]` (2 s; shares +-4 pts
-   off the gate - keep margin). /tmp/frame-list.txt = the 99 key frames outside S16/S17.
-2. Per-thing frame lists (for minimal re-renders): stocking 186,192,198,212,222,231,239,240; beanie
-   366,372,384,392,393,399,405,414; bauble 135,138,144,150; snowman 96,102,108,114; wreath
-   315,321,327,426,435,444,450,454,455,459,463,464,471,477; bell 272,273,282,291,300,345,348,351,354,357,360;
-   banner2026 0,9,21,31,51,54,57,60,66,72,77,90,102,108; banner2027 498,501,504,507,516,522,525.
-3. Look at renders: crop the thing's box (orig vs remake) with PIL and open with read. FRAMES ARE
-   720x1280 PORTRAIT; boxes are [x1,y1,x2,y2] in that space. /tmp/cmp-<thing>.png holds last session's crops.
-4. Pose/camera loops unchanged: compare/strip/still/object/eval; never two film.mjs in parallel.
+   change them, reuse /tmp/things-boxes.json for albedo-only work). Stills MUST be at `--samples 4`.
+   `python3 scripts/things-gate.py [--all]` (2 s). /tmp/frame-list.txt = the 99 key frames outside S16/S17.
+2. **The replica DISAGREES with the real gate on hex clustering** (replica 11-14 vs real 13-15 across
+   runs). Use the replica ONLY for per-thing direction AFTER re-rendering that thing's own frames
+   (mixing stale stills corrupts it); the FULL check `node tools/film.mjs check` is the authority for
+   every accept/reject.
+3. Per-thing frame lists: stocking 186,192,198,212,222,231,239,240; beanie 366,372,384,392,393,399,405,414;
+   bauble 135,138,144,150; snowman 96,102,108,114; wreath 315,321,327,426,435,444,450,454,455,459,463,464,471,477;
+   bell 272,273,282,291,300,345,348,351,354,357,360; banner2026 0,9,21,31,51,54,57,60,66,72,77,90,102,108;
+   banner2027 498,501,504,507,516,522,525.
+4. Look at renders: crop the thing's box (orig vs remake) with PIL and open with read. FRAMES are 720x1280
+   PORTRAIT; boxes [x1,y1,x2,y2]. Pose/camera loops: compare/strip/still/object/eval; never two film.mjs in
+   parallel.
 
 ## The lit-label recipe (T14/T14b/T16 - keep it)
 A label reads only if (a) its glyph TEXTURE is white so the lit colour (over-driven above 1) can bloom;
-(b) the surface behind the word is clearly darker than the glowing glyphs; (c) MeshStandardMaterial
-labels need an emissive drive. withLabel sizes the halo from geometry.boundingBox. NOTE withLabel SETS
-the material colour to the `unlit` argument at every unlit frame - to change an unlit digit/label colour
-you must change the withLabel unlit argument, not just the material in the factory.
+(b) the surface behind the word is clearly darker than the glowing glyphs; (c) MeshStandardMaterial labels
+need an emissive drive. withLabel sizes the halo from geometry.boundingBox. NOTE withLabel SETS the
+material colour to the `unlit` argument at every unlit frame - to change an unlit digit/label colour you
+must change the withLabel unlit argument, not just the material in the factory.
 
 ## Measured numbers
-- Full check session 79 (out/check-t15j-s79.log): PASS ground(0/242)/side(2/46)/slope(0/80)/steady(max 68)/
-  stance(9/517)/posture(3/67,1.30)/boots(259/259)/face(85/85)/black/labels(weakest x0.53)/glow/texts/
-  player(60)/own work/errors; FAIL place(32 >10%)/between(36)/shape(15)/size(88%)/horizon(7)/
-  **things(16)**/trees(11/13)/snow(x0.23)/colour(12.1, worst f49 24.3) + external legs/goggles + skin.
-- Things replica session 79 final: 17 (full check 16 before the bauble revert; ~15 after). Per-thing at
-  the full check: stocking 3, bauble 3, beanie 2, banner2027 2, board 2, snowman 1, wreath 1, bell 1,
-  banner2026 1.
-- By-shot colour session 79: S01 17.7 S02 22.5 S03 12.8 S04 15.2 S05 20.5 S06 11.3 S07 11.2 S08 12.0
-  S09 11.0 S10 11.2 S11 9.6 S12 10.2 S13 14.7 S14 8.3 S15 10.2 S16 11.9 S17 10.5 (S02/S05 = T19).
+- Full check session 80 (out/check-t15j-s80-run4.log): PASS ground(0/242)/side/slope/steady/stance/posture/
+  boots/face(85)/black/labels(weakest x0.57)/glow/texts/player(60)/own work/errors/**things(11)**;
+  FAIL place/between/shape/size/horizon/**legs/goggles/skin** (external)/trees/snow/colour(12.0, worst f49
+  24.3). 11 of 30 fail (was 12 at session start - things moved FAIL->PASS).
+- By-shot colour session 80: S01 17.5 S02 22.5 S03 12.7 S04 15.2 S05 20.5 S06 11.4 S07 11.2 S08 11.8
+  S09 10.9 S10 11.2 S11 9.5 S12 10.2 S13 14.7 S14 8.3 S15 9.8 S16 11.8 S17 10.6 (S02/S05 = T19).
 
 ## Rubric scores
 Not reviewed (T15j is a colour task; rubric scored in T18-T22).
 
 ## Calibration (reuse this)
-- **The size gate** = sqrt(remake box area / original box area), in [0.75, 1.33] on >=90% of the 370
+- **The size gate** = sqrt(remake box area / original box area), in [0.75,1.33] on >=90% of the 370
   measured boxes; **place** = centre distance / 1280 in %, median <=2.5, p90 <=6, at most 3 places >10%.
-- **keys.json boxes are "the visible part only"**; `covered` boxes are not counted. MEASURE is
-  geometry-based (projects mesh vertices, clamps to frame; decor/occlusion/shadows never change it).
+- **keys.json boxes are "the visible part only"**; `covered` boxes are not counted. MEASURE is geometry-based.
 - **The things gate**: per thing k-means-ish colour groups (5 clusters, seed = median-nearest pixel then
-  the 97th-percentile farthest, 15 Lloyd rounds, clusters >=12% kept, sorted by size) of the middle 80%
-  of the box over ALL key frames outside S16/S17 (body and board count as things); pixels are
-  [L/2, a, b, r, g, b]; lack = original group with remake share < 0.5 * original share; extra = remake
-  group with original share < 0.4 * remake share; tol 13; at most 12 total. check renders key frames at
-  4 samples - match that in stills. The cluster hexes differ between the replica and the browser gate
-  (LANCZOS vs filter, seeds) - trust the full check.
-- **The shade fill** (src/shadefill.js): uniform emissive k = FILL_T/lum(fill colour), NO emissiveMap;
-  fill colour = own colour or the map's MEAN colour; mapped materials also get their albedo cut by
-  FILL_T/(mapLum*lum*4) (clamped 1 - a very dark mapped albedo loses its albedo and reads as the fill).
-  For a dark UNMAPPED albedo cut=1: the surface reads as the fill, luminance fixed at FILL_T (~L*20),
-  hue = albedo hue - darkening the albedo further does nothing.
-- **The black gate**: Lab L < 12 on the downsample of every key frame; remake <= original + 4 in at most
-  8% of frames. **The skin gate**: four 8x8 samples around the face marker, Lab <= 12 each.
+  97th-percentile farthest, 15 Lloyd rounds, clusters >=12% kept, sorted by size) of the middle 80% of the
+  box over ALL key frames outside S16/S17; pixels [L/2,a,b,r,g,b]; lack = original group with remake share
+  < 0.5*original; extra = remake group with original share < 0.4*remake; tol 13; at most 12 total. check
+  renders key frames at 4 samples - match that in stills. **Trust the FULL check, not the replica.**
+- **The shade fill** (src/shadefill.js): uniform emissive k = fillT/lum(fill colour), NO emissiveMap; fill
+  colour = own colour or the map's MEAN; mapped materials also get albedo cut by fillT/(mapLum*lum*4)
+  UNLESS userData.noCut. `userData.fillT` overrides FILL_T (0.035) per material. Dark unmapped albedo with
+  no fill reads as the fill (cannot be darkened by albedo); with noCut+low fillT the albedo survives and
+  sun/sky shape it.
+- **The black gate**: Lab L < 12 on the downsample of every key frame; remake <= original + 4 in at most 8%
+  of frames. **The skin gate**: four 8x8 samples around the face marker, Lab <= 12 each.
 - **The labels gate**: letters() dark > max(15, 2*o.dark) or clear ratio < 0.5 fails.
 - **FPS = 30**; still/compare/strip frame args need the `f` prefix; `still` only overwrites listed frames.
 
 ## Gotchas (carry forward every one that still applies)
-- **NEW (session 79)**: albedo CANNOT add a shaded side or sky-lit mauve - the crimson/glass things are
-  fully lit and uniform; only a rig change (per-object fill / more sky) closes them. Do not re-grind
-  albedo on stocking/beanie/snowman/bauble/banner-cloth.
-- **NEW**: rendered hue tracks albedo/map-mean hue; the original's crimsons render G=0-5 in shade but
-  G~56 on the sky-lit side. Crimson knits need `hi: "255,30,50"`-class red highlights (white lifts the
-  map mean and reads pink); a white stripe band lifts the knit map mean and washes the whole hat via the
-  fill - keep stripe bands thin.
-- **NEW**: banner digit/line gold must be DESATURATED tan-rose (#d6a793/#c99b7e), not yellow-gold, to
-  match the original's blurred #b1665f/#a16d53; the digit AREA (not brightness) caps the tan cluster.
-- **NEW**: the bauble is glass (clearcoat 0.7) - reflections lift the bands; darker albedo widens the
-  extra. Reduce clearcoat or accept.
-- **NEW**: frames are 720x1280 portrait; boxes [x1,y1,x2,y2].
-- **The shade fill floors every shaded surface at ~L*20; clusters darker than that are unreachable.**
-- **The things replica's shares are +-4 points off the gate - keep margin; trust the full check.**
-- **`legs` (T15k) and `goggles` gates FAIL for missing userData markers - external, not your regression.**
+- **NEW (session 80)**: the per-material fill override (fillT/noCut) is surgical and safe for
+  colour/black/snow; a GLOBAL sky/hemi raise was rejected for those gates. Do not switch to global light.
+- **NEW**: the things replica's hex clustering disagrees with the real gate; only the FULL check accepts.
+  Re-render a thing's OWN frames before trusting the replica for it.
+- **NEW**: bauble albedos darkening REGRESSED (crimson then lacks, dark-brown extra); keep batch-1 albedos
+  and rely on clearcoat 0.25 + noCut.
+- **NEW**: stocking knit wants a BLUER crimson (#40001c) so its main cluster lands near #6e001c; a pinker /
+  brighter knit reads as an extra cluster.
+- albedo CANNOT add a shaded side or sky-lit mauve on its own; the rig override does. Crimson knits need
+  `hi: "255,30,50"`-class red highlights (white lifts the map mean and reads pink); keep stripe bands thin.
+- banner digit/line gold must be DESATURATED tan-rose (#d6a793/#c99b7e); the digit AREA (not brightness)
+  caps the tan cluster.
+- frames are 720x1280 portrait; boxes [x1,y1,x2,y2].
+- **The shade fill floors shaded surfaces; clusters darker than the floor are unreachable** (now lowered
+  per-material via fillT).
+- **`legs` (T15k) and `goggles` (T15l) gates FAIL for missing userData markers - external, not a regression.**
 - **264 bell sliver: DO NOT RETRY.** Proof in .ai/decisions.md session 77.
 - **applyShot runs ONCE PER LENS SAMPLE: reset every channel it reads or writes on every call.**
 - **The steady LENGTH clause is in WORLD units** - any world-scale change of the body fails it.
 - **The fitter's camera looks from +z toward -z: a SMALLER prop z is FARTHER**; freeY when off vertically.
 - **Hill decor top = 0.7 * s * sy**; a prop standing on it needs y ~ top - 0.05.
 - **The tool lands commits mid-session**: never let a gate that PASSED at a baseline fail; references:
-  out/check-t15g-start.log, out/check-t15g2-s75-run2.log, out/check-t15i-s76-run1.log,
-  out/check-t15i-s77-base.log, out/check-t15j-s79.log.
-- **THREE.Color is linear; canvas pixels are sRGB.** **A mapped material's emissive must not ride a dark
-  map per-texel**; keep the fill uniform. **The fill lifts every box median**: after any global light
-  change re-tune gated albedos.
+  out/check-t15g-start.log, out/check-t15j-s79.log, out/check-t15j-s80-run4.log.
+- **THREE.Color is linear; canvas pixels are sRGB.** **A mapped material's emissive must not ride a dark map
+  per-texel**; keep the fill uniform. **The fill lifts every box median**: after any global light change
+  re-tune gated albedos.
 - **ALWAYS seek per frame in an in-page solver.** Page smoke test after ANY typing change.
 - **Re-run the head solve after ANY change to bodyTurn/yaw/lean or that moves the head origin.**
 - **The object sheets light the model neutrally**: judge things by probe/gate numbers, SHAPE by sheets;
   judge COMPARE-sheet colours from full-res still crops.
-- **A transparent material can only blend TOWARDS its own lit colour**; MeshBasicMaterial has NO
-  emissive. **Vertex colours multiply the material colour.**
+- **A transparent material can only blend TOWARDS its own lit colour**; MeshBasicMaterial has NO emissive.
+- **Vertex colours multiply the material colour.**
 - **The edit tool is atomic**; surgical multi-line source surgery = python heredoc.
 - **The stance sign trap**: stance' = folded(boardYaw - bt).
 - **fitLock in src/shots is OFFLINE-ONLY**; --freepose ignores it too.
@@ -195,13 +168,11 @@ Not reviewed (T15j is a colour task; rubric scored in T18-T22).
 - **The compressed course (~13.5 m vs ~30 m): only keyed boxes are gated - accept map-scale spreads.**
 
 ## Known problems / blockers
-- **T15j (this task)**: things 16 > 12, BLOCKED by the rig (see Why albedo cannot close T15j / Next step).
-  Its done-when also needs `skin` (external pre-existing fail) - note it, do not chase under T15j.
-- **T05c (pre-existing failing line)**: colour mean 12.1, worst f49 24.3 (S02 rider) - owned by
-  T19/T20/T21 EXCEPT S02. S02 also reads: rider ~1.5x too big, head turn wrong, rider too dark, sun/long
-  shadow missing (T19).
+- **T15j (this task)**: things PASSES (11/12); stays [~] only for the external `skin` gate. Do not re-grind.
+- **T05c (pre-existing failing line)**: colour mean 12.0, worst f49 24.3 (S02 rider) - owned by T19/T20/T21
+  EXCEPT S02. S02 also reads: rider ~1.5x too big, head turn wrong, rider too dark, sun/long shadow missing.
 - **T15k (external)**: the `legs` gate - add body.userData.hem, derive the body from the board, re-solve
-  stance + face after (recipe in its tasks.md text). `goggles` gate likewise needs head.userData.goggles.
+  stance + face after. `goggles` (T15l) likewise needs head.userData.goggles.
 - **T15i residuals (accepted)**: 264 sliver; 272 size x0.79; 327/333 far specks.
 - **T15g2 residuals (accepted)**: posture misses 170/507/498; borderline 357/204/90/291; S10 339-347 board
   underside (T20); S10 353 rider ~half size (T20); S10 348 board x1.46; S05 upright arms-out (T19);

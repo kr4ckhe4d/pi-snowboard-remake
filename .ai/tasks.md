@@ -787,7 +787,16 @@ dark-valley + sky-lit-mauve spread (#4e0015/#873857), and the banner cloth is fi
 darkened by albedo). The skin/legs/goggles fails are PRE-EXISTING/external (this session's diff is 7
 thing-model files only; capybara/main/scene untouched). Closing T15j needs a rig change that gives the
 crimson family a shaded side + sky-lit mauve (per-object fill reduction, or more sky on lit sides) -
-see handoff Next step. (added from outside the loop by Claude) `things` used to compare only the mean
+see handoff Next step. NOTE session 80: the rig change LANDED - shadefill.js gained a per-material
+override (userData.fillT lowers the emissive floor, userData.noCut keeps the albedo) applied via a new
+props.js matShaded() + inline userData to the stocking knit/cuff, beanie crown, snowman hat/scarf,
+banner cloth and the bauble ball (clearcoat 0.7->0.25 too). The FULL check `things` now PASSES at 11
+(limit 12), down from 16: banner2027 and the stocking/beanie bright extras are gone, the shaded sides
+read dark. out/check-t15j-s80-run4.log. The only remaining done-when item is `skin` (hood/muzzle), an
+EXTERNAL pre-existing fail owned by T15l/T15c - do NOT chase it under T15j. Residual things lacks (all
+thin, <=1 over): stocking mauve #883a59, snowman #7c364f, bauble olive/gold, wreath fir, bell bronze,
+board, banner2026 tan digit AREA. T15j stays [~] only because skin is external; its own colour work is
+done. (added from outside the loop by Claude) `things` used to compare only the mean
   colour of a box, and T15d met it by tinting whole things: the snowman is pink, brim and pompom of the beanie are red, the
   banners are purple, the jacket is a glaring blue. The line now takes the main colours of each thing over all its key
   frames and says which of the original's are missing in yours and which of yours the original does not have (now 30, at

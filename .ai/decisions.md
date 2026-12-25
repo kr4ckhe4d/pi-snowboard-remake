@@ -1408,3 +1408,20 @@ Session 7 (T03a finish, strips S09-S11):
   (per-object fill reduction or more sky on lit sides) - handed to session 80.
 - skin/legs/goggles fails are pre-existing/external (diff is 7 thing-model files; capybara/main/scene
   untouched), not regressions of this session.
+
+## Session 80 (T15j)
+- Chose rig option (a): a per-material fill override in shadefill.js (userData.fillT lowers the emissive
+  floor; userData.noCut keeps the albedo so sun+sky shape a lit side and self-shadow stays dark), exposed
+  as props.js matShaded() and set inline on the stocking knit/cuff, beanie crown, snowman hat/scarf, banner
+  cloth and the bauble ball (plus bauble clearcoat 0.7->0.25). This is surgical (default behaviour
+  unchanged for unmarked materials) unlike the global sky/hemi raise, so colour/black/snow are untouched.
+- Result: the FULL check `things` PASSES at 11 (limit 12), from 16 at session start; banner2027 and the
+  stocking/beanie bright extras are gone; black/labels/glow still pass; no line that passed at session
+  start now fails. Log out/check-t15j-s80-run4.log.
+- The offline replica (scripts/things-gate.py) DISAGREED with the real gate on hex clustering (replica 11-14
+  vs real 13-15 across runs); per the handoff the FULL check is the authority and was used for every
+  accept/reject. The replica is still useful for per-thing direction only after re-rendering that thing's
+  own frames (mixing stale stills corrupts it).
+- Did NOT chase `skin` (hood #4e4c95 vs #454684, muzzle 14 apart): it is an external pre-existing fail
+  owned by T15l/T15c (the rider's face), and the handoff forbids chasing it under T15j. T15j therefore
+  stays [~] even though its own colour work (things) is complete.

@@ -15,7 +15,7 @@ import { knitCanvas, textCanvas, toTexture } from "./canvas.js";
 // spread the gate reads as two crimson clusters.
 // T15j: a medium crimson so the sunlit side reaches the original's #890023 while noCut+low fill
 // keeps the shaded side dark (#570017); the old #2a0006 was too dark for either cluster.
-const RED = "#56001a";
+const RED = "#3d0012";
 // T15j: the brim and the pompom are CREAM in the original (#e4d4cb rendered) - they were crimson
 // here, so the gate never saw the cream cluster; the crown knit gets a red rib highlight so the
 // shade fill stays crimson (a white highlight lifts the map mean and reads pink).

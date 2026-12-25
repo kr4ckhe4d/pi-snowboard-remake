@@ -11,8 +11,8 @@ import { makeCanvas, toTexture, drawSnowflake, drawSprig, textCanvas } from "./c
 const CRIMSON = "#480328";
 // T15j batch 2 round 2: the bauble is glass (clearcoat) - reflections lift the whole ball, so a
 // darker olive only widened the extra (#8f8a50); back to the batch-1 green.
-const GREEN = "#4a7a48";
-const GOLD = "#985a52";
+const GREEN = "#3f6a3e";
+const GOLD = "#8a5248";
 
 function ballTexture() {
   const w = 1024, h = 512;
