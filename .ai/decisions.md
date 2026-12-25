@@ -116,3 +116,24 @@ Session 3 (T02 continued):
   and the ~2-4% residual is accepted; S09 f264 bell (95 px at 24 m vs 202 px at 11 m eight frames later)
   is inconsistent with any stationary bell: kept stationary at the 272 fit, residual accepted (shot mean
   1.6% passes the gate).
+
+Session 7 (T03a finish, strips S09-S11):
+- The three strips were looked at one by one (twice each for S09/S10/S11 plus a full-size still at f258).
+  Motion paths (rider tracks, wreath/beanie sweeps, air spin) already matched; the biggest visible
+  difference was the missing skyline: S09-S11 decor put trees at x +-4-6.5, z +2..+6 (outside the narrow
+  frame) and hills at z -6..-8 (mid-picture). Rewrote the three decor arrays: two spruce rows per shot at
+  the distances that put the tree bases on the measured horizon (S09 D 20-31 m, S10 D 26-42, S11 D 26-44),
+  trees sunk by 0.45*s so the fir reaches the snow (new optional d.y), varied scales for a broken skyline
+  with sky gaps, hills pushed to z -42..-85 so they peek above it.
+- Added an optional d.f [f0,f1] frame window to decor (main.js decorGroup + applyShot): the S10 jump
+  (346-360) tilts up and the original shows plain sky there, so the whole S10 skyline is windowed to
+  273-345. Pure function of t, so repeat still passes.
+- S09 background row (snowman/banner/gift/bauble, unmeasured in S09) re-unprojected from the 258 sheet so
+  the left-to-right order matches (snowman 0.10, banner 0.49, gift 0.64, bauble 0.94 of the width). The
+  original's row pops/teleports between its own frames (nothing at 240-249, bauble right at 258 then left
+  at 264, banner gone at 272): no static placement can match every frame, so the row is static at the 258
+  solve and the pop-in mismatch at 240-249 is accepted.
+- Left to later tasks, seen on the strips: bell bow balls float above the cone (makeBell b1/b2 at y 1.12
+  vs cone top 0.9) - T12, touching it would move the fitted bell boxes; flat dark tree material vs the
+  original's snow-laden spruces - T06; banner cloth 2x wide - T13/T03d; rider poses/board - T08/T10;
+  spray/glitter - T15; flat snow/sky colours - T05.

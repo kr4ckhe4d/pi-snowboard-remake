@@ -63,12 +63,14 @@ const decorCache = new Map();
 function decorGroup(mod) {
   if (decorCache.has(mod.id)) return decorCache.get(mod.id);
   const g = new THREE.Group();
+  const win = [];
   for (const d of mod.decor || []) {
     if (d.t === "tree") {
       const t = makeTree();
       if (d.dark) t.traverse(o => { if (o.isMesh) o.material = new THREE.MeshStandardMaterial({ color: d.c || "#25443b", roughness: 0.95 }); });
       t.scale.setScalar(d.s || 1);
-      t.position.set(d.p[0], 0, d.p[1]);
+      t.position.set(d.p[0], d.y || 0, d.p[1]); // d.y < 0 sinks the trunk so the fir reaches the snow
+      if (d.f) win.push({ o: t, f0: d.f[0], f1: d.f[1] }); // d.f: only inside these frames
       g.add(t);
     } else if (d.t === "hill") {
       const h = new THREE.Mesh(
@@ -78,9 +80,11 @@ function decorGroup(mod) {
       const sy = d.sy || 0.55;
       h.scale.set(d.s, d.s * sy, d.s * 0.8);
       h.position.set(d.p[0], -d.s * sy * 0.3, d.p[1]);
+      if (d.f) win.push({ o: h, f0: d.f[0], f1: d.f[1] });
       g.add(h);
     }
   }
+  g.userData.win = win;
   scene.add(g);
   decorCache.set(mod.id, g);
   return g;
@@ -142,7 +146,9 @@ function applyShot(mod, t) {
   const bo = r.boardOff ? r.boardOff(tf) : [0, 0, 0];
   rider.board.position.set(bo[0], bo[1], bo[2]);
   for (const [id, g] of decorCache) g.visible = id === mod.id;
-  decorGroup(mod).visible = true;
+  const dec = decorGroup(mod);
+  dec.visible = true;
+  for (const w of dec.userData.win) w.o.visible = tf >= w.f0 && tf <= w.f1;
   for (const name of Object.keys(objects)) if (!mod.place?.[name]) objects[name].position.set(0, 0, 0);
   applyGlow(t);
 }
