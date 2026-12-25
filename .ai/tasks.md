@@ -1116,7 +1116,18 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     Yours is twice as strong and made of squares. "Happy Holidays!" has thicker strokes in a deep crimson, all one colour.
   Done when: `check` passes `map`, colour in S16 and S17 is lower than before and no other line gets worse; `compare S17` shows
   the same picture as the original six times.
-- [~] **T15f Snow and spray.** NOTE session 102 PARTIAL (check run1 = out/check-t15f-s102-run1.log): seen PASS 7/259, snow PASS x1.43, things back to 12 PASS (bell raised on the taller windowed rise per the session-101 variant + boots albedo #263c5f), place p90 3.2, cloth boots clause within 13. Failing set is now external only (build rider front extra lens cloth deck map backdrop colour). NOT done: the groove (S12 direction runs toward the camera instead of back-right up the hill; S15 groove end = white spikes in front of the rider f498-530, covers the board at f502, original is a smooth furrow with crumbly edges seen from f507) and the done-when strips S04/S07/S10/S12/S15. Groove stills rendered (shots/still/0426 0444 0498 0502 0510 0522, samples 4); the A-B sheet /tmp/groove-ab.png was NOT looked at. New seen residual S10 294 (rise A top 0.35 clips the board at 294; line passes 7<=10; shrink rise A window to [273,292] if chasing). NOTE session 101 PARTIAL (UNVERIFIED - no check run yet): diagnosis done
+- [~] **T15f Snow and spray.** NOTE session 103 PARTIAL: the groove half is DONE and sheet-verified:
+the f498-530 white spike fan was root-caused to the trail.js MAP groove visible from 496 at point-blank
+range (probe: gmesh invisible, no Points near the board) - windowed to 507 + opacity fade 508-512;
+transient groove got window support, 0.25 m min centre spacing (degenerate quads fanned), smooth width
+undulation, softer rounder crumbs and an optional world-offset curve; s12 groove now runs back-right up
+the hill via curve f0 420 (as in reference 426/444); trail groove close-range colour softened per-pixel
+by view depth (map look untouched). Stills 426/444/498/502/510/518/522 + A-B sheet /tmp/groove-ab.png +
+strip S04-S07-S10 LOOKED at: spikes gone, spray low and grainy, no cloud over the rider. NOT done: the
+strips S12/S15 looked at (shots/strip/S12-S15.jpg rendered but UNLOOKED), the compare sheets, and the
+FULL check (baseline out/check-t15f-s102-run1.log). Accepted residual: S15 517-525 furrow runs
+crosswise vs the original's receding furrow (camera azimuth T21 / map trail T16; proven the 522 band is
+the trail groove, /tmp/522-notransient.jpg). NOTE session 102 PARTIAL (check run1 = out/check-t15f-s102-run1.log): seen PASS 7/259, snow PASS x1.43, things back to 12 PASS (bell raised on the taller windowed rise per the session-101 variant + boots albedo #263c5f), place p90 3.2, cloth boots clause within 13. Failing set is now external only (build rider front extra lens cloth deck map backdrop colour). NOT done: the groove (S12 direction runs toward the camera instead of back-right up the hill; S15 groove end = white spikes in front of the rider f498-530, covers the board at f502, original is a smooth furrow with crumbly edges seen from f507) and the done-when strips S04/S07/S10/S12/S15. Groove stills rendered (shots/still/0426 0444 0498 0502 0510 0522, samples 4); the A-B sheet /tmp/groove-ab.png was NOT looked at. New seen residual S10 294 (rise A top 0.35 clips the board at 294; line passes 7<=10; shrink rise A window to [273,292] if chasing). NOTE session 101 PARTIAL (UNVERIFIED - no check run yet): diagnosis done
 (seen 31 fails = S09/S10 bell heaps in front of the sight line + spray clouds too big/soft/long;
 snow x0.23 = no fine grain in the ground material). Landed in src/: s09/s10 bell heaps replaced by
 small windowed rises + bell rims re-seated on the snow (s09 bell y 0.12/0.10/0.05/0.10, s10
