@@ -681,3 +681,27 @@ Session 7 (T03a finish, strips S09-S11):
 - Banner digits: withLabel(group, mesh, unlit) OVERWRITES mesh.material.color with its third
   argument, so the digits rendered as the GOLD line colour; the unlit argument is now the digits'
   own champagne #ceb16e. Gotcha carried forward.
+
+## Session 41 (T10c, partial)
+- T10c: the board's Euler order is now YXZ (src/models/capybara.js, matrix = Ry*Rx*Rz). Reason:
+  with the default XYZ the channels cannot express "flat board + arbitrary yaw + carve roll" at
+  the same time (roll tilted the long axis out of the horizontal unless yaw ~ 0/180, so the
+  underside frames with slope 22-44 deg were unreachable); YXZ keeps the long axis horizontal at
+  pitch 0 for any yaw/roll and makes rotation.x a true carve about the length. Consequence: every
+  boardYaw/boardRoll/boardPitch value typed before session 41 means something else now - they were
+  all re-fitted, not translated.
+- T10c fitter (scripts/fit-t10c.mjs) scores slope (mod 180, the tool's own formula incl. its
+  x*720 / -y*1280 scaling, which equals the true pixel angle), side, the clipped projected board
+  box (centre+size), the body box with boots, tilt <= ~5 deg, in-air low >= 0.06, and a weak
+  orientation prior where keys.json gives no target. The head/body terms are dominated by
+  PRE-EXISTING box residuals (S04 f108 head y-86, S10 f339 head y-121, S02 body ~70 px): they are
+  constant in the board pose, so they inflate the printed err but do not bias the search - do not
+  chase a high err number alone, read the per-term --dbg output.
+- Pitch limit for non-jump keys is +/-0.125 rad: the ground gate fails on tilt > 7 ROUNDED
+  degrees; 0.125 = 7.17 deg rounds to 7 (passes), 0.13 = 7.45 is the last that rounds to 7 but
+  leaves no margin for interpolated frames. f120 needed 0.12 + roll 0.63 to reach slope +42.
+- boardOff is typed from the fitter too (it searched it jointly to centre the board box); the
+  separate fit-t02 --recenter pass is then optional polish, run only if check's place regresses.
+- fitLock maps in s02/s04/s15 still carry the OLD XYZ-semantics boardYaw/boardPitch values; they
+  must be updated to the fitted values when the keys are typed, or a later fit-t02 run would
+  override the typed tracks with values that mean something else now.

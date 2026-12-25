@@ -346,7 +346,7 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   `__film.objects.bootL` and `bootR`; the tool counts them to the body, not to the board.
   Done when: `check` passes `ground` and `boots` and no other line gets worse; on the sheets of S01, S02, S05, S08 and
   S12 the board lies on the snow, its shadow touches it and both boots stand on it; legs without gaps in every pose.
-- [ ] **T10c The board lies along the snow and points the right way.** (added from outside the loop by Claude, for the
+- [~] **T10c The board lies along the snow and points the right way.** (added from outside the loop by Claude, for the
   person who ordered the film) T10b put the lowest point of the board on the snow; in S06, S07, S08, S11 and S14 that
   is one end, and the rest hangs in the air (up to 45 degrees steep). In 22 of 68 key frames the board also runs the
   other way across the picture (f120, 134, 156, 192, 231, 239, 399-414, 454-464, 477, 483), and in 18 of 46 its wrong
@@ -365,6 +365,15 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   stands on stilts; crouching bends the knees.
   Done when: `check` passes `ground`, `slope`, `side` and `boots`, and still `place` and `size`; on the sheets of S05,
   S06, S07, S08, S12 and S14 the board lies on the snow like the original's; their strips show it turning smoothly.
+  NOTE session 41: PARTIAL - the board's Euler order is now YXZ (capybara.js) so yaw/roll/pitch mean
+  yaw-about-vertical / carve-about-length / nose-up; scripts/fit-t10c.mjs fits all 83 board-box key
+  frames (slope mod 180 + side + clipped box + body-with-boots + tilt + in-air low, weak prior where
+  untargeted) and the fit is in out/fit-t10c-run2.txt: ALL 68 slope frames within the 20 deg gate
+  (worst f212 +17), ALL 46 sides match, no non-jump tilt > 7, only f198 size x0.72 (points-at-camera
+  box, one of 370). NOT DONE: the fitted values are not typed into the shot files yet, the s02/s04/s15
+  fitLock maps still hold old-semantics values, and check has not been re-run since the order change
+  (the page now draws the OLD channel values under the NEW order - boards will look wrong until the
+  keys are typed; do not judge the order change by a check run before typing).
 
 ## Part 4: the things
 

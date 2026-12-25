@@ -131,6 +131,13 @@ export function makeCapybara() {
 
   // ---- board (T08): parametric crimson slab, rocker tips, patterned top
   const board = makeBoard();
+  // T10c: Euler order YXZ (matrix = Ry*Rx*Rz) so the three channels mean what the sheets need:
+  // rotation.y is the yaw about the vertical and the long axis stays horizontal while pitch is 0,
+  // rotation.x is the roll about the board's own length (the carve: one edge in the snow, the deck
+  // turned towards the camera or away from it), rotation.z the pitch (nose up - only in the jumps
+  // and the few degrees a few keys need). With the default XYZ the roll tilted the long axis out
+  // of the horizontal instead, so no yaw+roll could lie flat AND carve at the same time.
+  board.rotation.order = "YXZ";
   root.add(board);
 
   // ---- body: the rider without the board, head included
