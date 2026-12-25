@@ -1042,6 +1042,16 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   area with a straight edge.
   Done when: `check` passes trees and black, no line that passed fails; `object tree` holds up beside the reference.
 - [~] **T15p The rider's build and size.** (added from outside the loop by Claude)
+  NOTE session 115 PARTIAL - goggles only, as a SEARCH. goal_complete needs `check --final` to
+  exit 0, which includes goggles, so s114's "accept and close" route is rejected (it blocks the
+  project forever). Built scripts/search-goggles.mjs (in-page, replicates gogglesSay exactly,
+  including the rim mesh inside the measured head box) + scripts/score-goggles.py: a 6-param
+  rigid-rim grid (SY/Y0/WR/Z0/SB/TL) over the 14 goggles frames. A stable 3-miss basin exists
+  {SY 0.70, Y0 -0.02, Z0 0.011, SB 1.15, TL 0.15} (residuals 134/357/471 = head-box/pose frames),
+  but TYPED it and the REAL mesh probes 5 misses: the search's control-point model omits the tube
+  radius (+2 px/side), flipping 9/471 over the height ceiling. lens 0/14 with the new rim.
+  src REVERTED to the s114 baseline; tools kept. Next: re-run the search with the tube margin
+  inflated into the scored rim box, type the max-min-margin n<=3 combo, probe, full check.
   NOTE session 114 PARTIAL - FACE+SKIN RESOLVED TOGETHER: moving the T (tBar/tStem), the faceMark
   AND the muzzle (position.y -0.05->-0.08) down together 0.03 takes face 18->10/85 PASS and keeps
   skin PASS (the muzzle drops out from under the anchor-relative cheek spot, leaving it on the fixed

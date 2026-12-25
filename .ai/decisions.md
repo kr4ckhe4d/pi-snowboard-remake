@@ -2096,3 +2096,28 @@ final fix commit).
   Everything else in its done-when (build rider lens cloth neck skin face hands chest stance steady
   legs posture place between size) PASSES. The next session should either build the deforming rim or
   accept goggles and close T15p.
+
+## Session 115: goggles parametric search (T15p)
+- goal_complete requires `check --final` exit 0, which includes the goggles line: accepting the
+  goggles miss FOREVER (handoff s114 "route 1") would block the project, so route 1 is rejected.
+  The only honest routes are a rim geometry that passes, or leaving T15p [~] indefinitely.
+- Built scripts/search-goggles.mjs: in-page parametric search over RIGID rim geometry (SY height
+  scale, Y0 shift, WR side-depth wrap, Z0 standoff, SB lower-lobe scale, TL plane tilt), rebuilding
+  the rim curve and projecting it at the 14 goggles key frames against keys.json, replicating
+  gogglesSay exactly (incl. the rim mesh inside the measured head box, re-unioned per combo).
+  Three bugs found and fixed while validating it against the probe: per-frame camera must be
+  captured (vp matrix) not the parked one; head.matrixWorld.elements is a LIVE reference (slice it);
+  the near-plane test is `z <= -near` in CAMERA space (inverted/world version collected nothing).
+- Result: a stable 3-miss basin (budget is 3): {SY 0.70, Y0 -0.02, WR 0, Z0 0.011-0.014,
+  SB 1.15, TL 0.05-0.25}; residuals 134:o, 357:h+o, 471:h are the head-box/pose mismatch frames.
+  Max-min margin over passing frames is only ~1.001 (one frame always within 1% of a limit).
+- Typed the basin into capybara.js and probed the REAL mesh: 5 misses (9 h1.36, 126 o0.12,
+  134 o0.19, 357 h0.71+o0.22, 471 h1.46) - the search's control-point model omits the tube radius
+  (~+2 px per side), which flips the tall frames over the height ceiling. lens 0/14 with the new
+  rim (the tilt/standoff do not break it). REVERTED src to the session-114 baseline (5 misses
+  there too, but fully check-verified); the search tool and score-goggles.py are kept.
+- Next step for the goggles gate: re-run the search with the tube margin INFLATED into the scored
+  rim box (b +- t per side, t = 0.004 * rimw_px / 0.31), take the max-min-margin combo among
+  n<=3, type it, probe goggles+lens on the real mesh, then a full check. If no combo passes on the
+  real mesh, the rigid rim is proven structurally incapable and the project-level decision is
+  whether T15p stays [~] (goal_complete blocked) or the gate's keys are re-examined.
