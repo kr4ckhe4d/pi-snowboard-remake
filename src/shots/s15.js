@@ -102,4 +102,16 @@ export default {
     if (f === 516 && (ch === "box" || ch === "boy" || ch === "boz")) return 0;
     return undefined;
   },
+  // T06 session 23: the original shows trees and rider at 488-492 (banner out of picture) and a
+  // small tree row at the horizon from 498 on; this shot had no trees at all. Two groups: an arc
+  // front-right at 22-30 m for the yawed 488/492 cameras (out of frame once they face the
+  // banner), and a far row at 50-65 m along -z that reads as the horizon row from 498 to 525
+  decor: [
+    { t: "tree", p: [5, 10], s: 1.5, y: -0.4, nosh: true }, { t: "tree", p: [7, 5], s: 1.6, y: -0.4, nosh: true },
+    { t: "tree", p: [9, 0], s: 1.7, y: -0.4, nosh: true }, { t: "tree", p: [4, 6], s: 1.4, y: -0.4, nosh: true },
+    { t: "tree", p: [6, 1], s: 1.5, y: -0.4, nosh: true }, { t: "tree", p: [11, -4], s: 1.8, y: -0.4, nosh: true },
+    { t: "tree", p: [8, -6], s: 1.9, y: -0.4, nosh: true },
+    { t: "tree", p: [-4, -30], s: 2.0, y: -0.4, nosh: true }, { t: "tree", p: [0, -34], s: 2.2, y: -0.4, nosh: true },
+    { t: "tree", p: [4, -30], s: 2.0, y: -0.4, nosh: true }, { t: "tree", p: [-8, -26], s: 1.8, y: -0.4, nosh: true },
+  ],
 };

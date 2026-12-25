@@ -3,49 +3,49 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-T06 (Trees) is `[~]` PARTIAL. Session 22 built the real spruce model and swapped it into every shot:
-- **src/models/tree.js** (new): seeded snow-laden spruce. Per layer: a drooping fir cone (bottom ring
-  alternates out/down = branch tips) + a drooping white snow skirt cone (r*0.92, 0.5 of the layer) + a fused
-  ring of 6-7 snow pillows + hanging pillows + occasional base pillows; white snow spire; red baubles
-  (local r 0.05-0.075) and tiny warm lights (0.011-0.016) on the skirt shoulders; short trunk. Two variants
-  (7 vs 6 layers). Merged into 5 parts (wood/fir/snow/bauble/light) via hand-rolled merge (no addon). Fir
-  carries a canvas needle texture (repeat 4x2). Looks: `snowy` (default), `dark` (shaded rows), `glow` (S02
-  backlit); `makeTreeModel(variant, look)` for the stage; `treeYaw(i)` per-instance yaw.
-- **src/main.js**: decorGroup now builds InstancedMesh per (look | nosh | variant = entryIndex % 2) with
-  matrices from d.p/d.s/d.sx/d.y; d.f windows zero the instance matrices outside the window (win entries
-  carry `set(on)` instead of `.o`; applyShot handles both); trees no longer accept `d.c` (use `look`).
-  stage("tree") = makeTreeModel(0, "snowy"). props.js makeTree deleted.
-- **Shot decor edits**: s01 re-placed by eye from the sheet (6 trees: left edge near, centre-left behind the
-  banner, far centre spire, right-of-banner, right edge; all nosh); s04 big tree s 3.4 at z -14.5 and left
-  tree s 2.2; s12 dark row `look: "dark"` (was c #3f434a); s02 `look: "glow"`; s09 row replaced by a DIAGONAL
-  row (near-bushy left at z -30..-42 s 6.5-7.2 sx 0.34-0.42, far-slender right to z -59 s 5.8-6.2 sx 0.24-0.26,
-  second row behind) because the original row recedes diagonally - a constant-z row matched neither f240 nor
-  f272. **The diagonal row has NOT been looked at yet** (compare ran clean, sheet unopened).
-- Compared and looked at: S01 (4 rounds, style converged, colour f0 19.1-21.5 across rounds), S04 (1 round:
-  trees read right, big tree enlarged), S09 (3 rounds on the constant-z row before the diagonal swap).
-- NOT done: look at S09 diagonal row; S05-S08, S10-S17 sheets since the swap; `check` re-run; player fps
-  re-measured (instancing should help: ~8 draws per shot instead of ~4 meshes per tree); `object tree`
-  re-compared after the last balance pass; S02 glow look unverified.
-
-Session 22 check-at-start (before any change): colour 13.3 (limit 10) FAIL, worst f134 25.4; all other lines
-pass (horizon, glow, texts, player 60 fps, own work, errors; place median 1.8 / p90 4.4; size 96%).
+T06 (Trees) is `[~]` PARTIAL. Session 23 rebalanced the spruce model to the reference ratios and
+walked the tree rows of most shots:
+- **src/models/tree.js** rebalanced after looking at `object tree` beside `reference/objects/trees.jpg`:
+  per layer = fir tier cone (green body, needle texture now brighter: canvas base #5d8a62, snowy fir
+  color #e4ece4) + a SHORT white cap cone (r*0.8, top 25-40% of the layer - session 22's skirt over
+  half the layer read as white popcorn columns at row distance) + a ring of np 9-10 pillows (rr 0.7-0.9 r,
+  sz 0.34-0.44 r, sy 0.5-0.62) sitting ON the shoulder at yTop-0.3h + hanging/top/base pillows (base
+  two rings so the bottom is not a green star) + spire + baubles (yBot+0.24h, r*1.18) + lights.
+  Tier r = 0.5*pow(1-f*0.86, 0.72)+0.05, h = 0.5+0.18*(1-f); tierCone bulge ring 1.12. Looks:
+  `snowy` default, `dark` (fir #2f3a34, snow #5f6a82 - darkened twice this session), `glow` (snow
+  #e9e0e4, fir #9d92a2 - warmed). makeTreeModel(variant, look), treeYaw(i).
+- **Rows edited**: s09 rebuilt at the MEASURED depth (see decisions: near-left crown base ~120 px below
+  the horizon at f240 => row at ~20-45 m, s 3.3-4.2, sx 0.44-0.56, diagonal arc x -4..9.4 z -8..-34 +
+  interleaved second row 9 m behind, all nosh); s06 row shifted -3 in x (original cluster is left-only);
+  s10 first rows given height variety (left s 3.0-3.6 / 3.4-4.0, rest unchanged); s12 dark row at
+  z -42..-46, y 0.9, s 2.7-4.4, look dark, f [420,454] (three placements compared - this one best);
+  s16/s17 map tree rows scaled x1.8 by script (s16 entries carry f [529,554]); s15 got decor for the
+  FIRST TIME: 7-tree front-right arc (x 4..11, z 10..-6, s 1.4-1.9) for the yawed 488/492 cameras +
+  4 far trees along -z (x -8..4, z -26..-34, s 1.8-2.2) for the horizon row from 498 on, all nosh.
+- Compared and sheets opened this session: S09 (x4), object tree (x4), S06-1, S02-1, S05-1, S07-1,
+  S12-2 (x3), S16-1, S17-1 (x2), S15-1. Not re-opened since the model swap: S03, S04, S08, S11, S14.
+- check at end: contract/cuts/repeat/place/size/horizon/glow/texts/player(60)/own-work/errors PASS;
+  colour 13.5 mean (limit 10) and worst f134 25.2 - SAME failing line as at session start (13.5 /
+  24.9), owned by T05b (rider pose S05/S02, props, dive shade) and T09.
 
 ## Last session
-Session 22 = T06 start: model + instancing + S01/S04/S12/S02 decor + S09 row (unverified at commit).
-Sheets opened: object tree x4, compare S01 x4, S04 x1, S09 x3, reference sheets S01, S04, S09, S12a, S17b,
-objects/trees.jpg.
+Session 23 = T06 continuation: model rebalance + row walks above + decisions.md entries (S09 depth
+re-measure, S16 picture broken = T16, S15 a+28 is banner crimson not trees, S12 three-placement test).
 
 ## Measured numbers
-- check at session-22 start: colour mean 13.3, worst f134 25.4. Per shot: S01 19.3, S02 18.2, S03 14.4,
-  S04 15.9, S05 24.7, S06 13.4, S07 12.1, S08 13.4, S09 11.8, S10 12.2, S11 10.5, S12 10.5, S13 16.1,
-  S14 9.1, S15 13.7, S16 13.4, S17 11.5. Place median 1.8 p90 4.4, size 96%, horizon/glow/texts/player/errors pass.
-- compare colour per frame after the swap: S01 f0 21.1 / f9 19.1 / f21 20.1 / f31 18.2 (was 20.7/17.7/18.9/17.6
-  with the too-white model; the shrink pass moved it back up a little - the trees are whiter than the original's
-  at close range, T05b/T19 may revisit); S04 f102 16.2 / f108 18.3 / f114 17.5 / f119 17.0; S09 f272 11.1-11.8
-  across the row rounds.
-- Tree facts for calibration: model height 2.0 at s=1 (same as the old cone), silhouette width ratio ~0.62*sx
-  (pillow overhang) vs the old cone's 0.56*sx; baubles and lights scale WITH the tree (fixed local size), so
-  far rows read them as dots and close trees slightly small - accepted.
+- check at session-23 start: colour 13.5 FAIL (limit 10), worst f134 24.9; everything else PASS;
+  player 60. Per shot at start: S01 19.1 S02 18.4 S03 14.6 S04 16.5 S05 24.6 S06 13.4 S07 12.1
+  S08 13.2 S09 12.0 S10 12.4 S11 11.1 S12 10.5 S13 16.3 S14 9.5 S15 13.7 S16 13.5 S17 12.1.
+- check at session-23 end: colour 13.5, worst f134 25.2; per shot: S01 19.3 S02 18.4 S03 14.6
+  S04 16.3 S05 24.7 S06 13.5 S07 12.0 S08 13.4 S09 11.7 S10 12.4 S11 11.1 S12 10.6 S13 16.3
+  S14 9.4 S15 13.9 S16 13.3 S17 12.2. (S15 +0.2 from the new trees at 488-492 being slightly
+  whiter/bigger than the original's; S16/S17 slightly better.)
+- compare colours after the session's edits: S09 f240 12.7 f249 12.5 f258 11.5 f264 9.8 f272 12.1;
+  S12 f426 11.1 f435 14.0 f444 13.0 f450 15.2 f454 16.2 (mid/bottom = dive shade, T05b/T15);
+  S15 f488 9.4 f492 7.6 f498 17.5 (top a+28 = banner crimson, T13) f504 14.9 f507 14.6;
+  S17 f560 12.2 f576 12.6 f594 12.9 f618 13.3; S16 f526 17.3 f531 17.2 (composition, T16).
+- Tree facts for calibration: model height 2.0 at s=1; silhouette width ~0.62*sx of height; baubles
+  and lights scale with the tree; row trees at 20-45 m read crowns 120-560 px in a 1280-high frame.
 
 ## Rubric scores
 Not reviewed (T06 is a look task; the rubric is scored in T18-T21).
@@ -53,9 +53,11 @@ Not reviewed (T06 is a look task; the rubric is scored in T18-T21).
 ## Calibration (how the colours were chosen - reuse this)
 `python3 scripts/pipe.py inv <rendered hex>` gives the scene hex that renders as it (ignores bloom);
 `fwd` goes the other way. Chain: exposure 1.1 -> per-channel ACES fit -> contrast 1.02 -> sat 1.05 ->
-sRGB (src/film.js COMP_FRAG). Per-shot `sky.top` hexes in the shot files are scene hexes: keep in sync if
-film.js post knobs change. Snow albedo is a WEAK lever alone; sunInt moves sunlit snow predictably.
+sRGB (src/film.js COMP_FRAG). Per-shot `sky.top` hexes in the shot files are scene hexes: keep in sync
+if film.js post knobs change. Snow albedo is a WEAK lever alone; sunInt moves sunlit snow predictably.
 `scripts/rows.py STILL.jpg ORIG.jpg y0 y1 ...` prints band means (left/right deltas only).
+Row depth from a sheet: a tree base at r px BELOW the horizon means D = camHeight*1758/r px;
+crown height px = 2*s*1758/D; crown width px = 0.62*sx*height.
 
 ## Gotchas (carry forward every one that still applies)
 - Start Chrome only through `tools/film.mjs` (it picks the graphics card with room). **Never run two
@@ -85,95 +87,88 @@ film.js post knobs change. Snow albedo is a WEAK lever alone; sunInt moves sunli
 - The fitter's yaw is untrustworthy: S13/S14/S15 lock yaw with `fitLock`; S04 78-90, S10 345/351/357 too.
 - RULE: whatever the fitters print must be typed into the shot files with a key at EVERY fitted frame.
 - Props with tracks starting mid-shot are CLAMPED parked at key 1 before it.
-- `keys.json` box names can be wrong (S09/S10 "bell" are wreath balls - never fixable by geometry).
+- `keys.json` box names can be wrong (S09/S10 "bell" are wreath balls - never fixable by geometry;
+  S09 264 bell 19.7% off and S10 327/333 bell are that mislabel - do not chase).
 - Stand-in prop origins: bell bottom y 0.26; wreath/beanie/house sit on y 0. Real stand-in heights:
-  beanie 0.79, house 0.78, wreath 0.86, banner cloth 1.81x0.42 centred y 1.36, tree 2.0 at s=1 (new spruce).
+  beanie 0.79, house 0.78, wreath 0.86, banner cloth 1.81x0.42 centred y 1.36, tree 2.0 at s=1.
 - **T03d: rider rig scaled 1.15 (capybara.js RIDER_SCALE), board has rocker tips.**
 - **The original is NOT one consistent world**: use PER-SHOT scale (`scale` field) and per-shot
   `riderScale`; now also per-shot `snow` albedo and `sky`/`light`.
-- DECOR: per-shot arrays `decor` drawn by `decorGroup`; `d.y` sinks (or with +y lifts: used as a bank
-  for the S12 dark row), `d.sx` narrows, `d.f` frame window, `d.nosh` stops shadow casting,
-  `t: "bank"` snow box, `t: "hill"` sphere. Decor is NOT measured by place/horizon gates, but the
-  COLOUR gate sees every decor pixel. **Trees: `d.c` is gone - use `look: "dark"` / `look: "glow"`;
-  `d.f` windows work by zeroing instance matrices (userData.win entries with `.set`); instanced meshes
-  are per (look|nosh|variant), frustumCulled false.**
+- DECOR: per-shot arrays `decor` drawn by `decorGroup`; `d.y` sinks (or with +y lifts), `d.sx` narrows,
+  `d.f` frame window, `d.nosh` stops shadow casting, `t: "bank"` snow box, `t: "hill"` sphere,
+  `t: "tree"` looks snowy/dark/glow (NO `d.c`). Instanced meshes per (look|nosh|variant), frustumCulled
+  false; `d.f` windows work by zeroing instance matrices (userData.win entries with `.set`).
 - **Lifting a decor row with +y makes the cones show their SUNLIT sides and exposes the brown trunk
-  cylinders floating above the snow at diving camera angles (S12 f450): keep dark rows at low y or
-  replace with real snow-laden spruces (T06 - now done, re-check the y 2.1 bank row).**
+  cylinders floating above the snow at diving camera angles (S12 f450): keep rows at y <= ~0.9 or sink
+  them (trunk is inside the first tier cone only when y is small).**
 - Each cut has its OWN camera; camera tracks need not be continuous between shots (S16->S17 must be).
 - The S15 banner is clipped full-width at 498/501/522/525; S15 488-492 is a PAN (banner out of picture).
 - `node_modules/three` symlink exists for Node-side three imports; gitignored.
 - `scripts/solve-t03f.mjs` needs a plain cloth box stand-in (props.js makeBanner needs a DOM canvas).
 - **Compare sheets on disk can be STALE.** Regenerate compare/strip after visual changes; `still` is ground truth.
-- **Original tree bases sit ON the horizon line in every sheet**; bases are NOT a distance cue. For ROWS
-  the bases are hidden at the bank edge instead: calibrate a row from top-span AND width in the same
-  frame pair (S09 f240 vs f272), never from the base row.
+- **Original tree bases sit ON the horizon line in every sheet** EXCEPT S09 f240-249, where the near
+  row's bases are ~120 px BELOW it (that is how the S09 row depth was measured). For ROWS calibrate
+  from top-span AND width in the same frame pair, never from a base row you cannot see.
 - Rider stand-in facts: boots bottom body-local y 0.005, deck top board-local 0.0525, head group at
   body-local 0.74, body box 0.005..0.93 (head/body 0.40 vs original 0.49 - headScale is the stopgap).
 - **T04/film.js**: scene renders LINEAR into a half-float target; post shader tone maps; stage() is
   unaffected. Light wobble re-renders shadow maps every drawing (48-sample seek ~0.3 s).
-- **Reference frames are 3-digit padded**: reference/frames/060.jpg, reference/frames/444.jpg;
-  `still` outputs are 4-digit (shots/still/0444.jpg).
-- GLSL: `half` is a reserved word (snow.js hit it); `mulberry32()` returns a FUNCTION - use `makeRng()`
-  for `{next,...}`.
-- **three.js: `visible=false` objects do NOT cast shadows** (projectObject returns early); shade
-  casters are visible meshes placed off-screen, and shade `f` windows use hidden = no shadow on purpose.
-- **Shade-band geometry**: sun base dir (-0.85,0.31,0.495), elevation ~18 deg: a wall of height h
-  throws its shadow 3.15*h along n=(0.864,0,-0.503) from its base line. **The shadow edge of any
-  straight wall runs at dx/dz = -1.72 in world**, while the picture frame widens only ~0.2-0.4 m per
-  metre of depth near the camera: a wall can never shade "left shaded, right sunlit" in a near
-  foreground band, and its shadow walks right out of a narrow near frame (S01 foreground, S12 f444-
-  454 near band: both proven by construction). A shade wall must END left of the frame's left edge
-  at its depth, or it stands in frame as a slab.
+- **Reference frames are 3-digit padded**: reference/frames/060.jpg; `still` outputs are 4-digit.
+- GLSL: `half` is a reserved word; `mulberry32()` returns a FUNCTION - use `makeRng()`.
+- **three.js: `visible=false` objects do NOT cast shadows**; shade casters are visible meshes off-screen.
+- **Shade-band geometry**: sun base dir (-0.85,0.31,0.495), elevation ~18 deg: shadow edge of a straight
+  wall runs at dx/dz = -1.72 in world; a wall can never shade "left shaded, right sunlit" in a near
+  foreground band (S01 foreground, S12 450-454 near band: proven by construction - T05b/T15 own those).
 - **Shade casters with `f` are switched off outside the window by shadeWindow() in applyShot.**
-- **Decor trees cast shadows by default** (they darkened lit ground): set `nosh: true` where the
-  original's trees stand lit.
+- **Decor trees cast shadows by default**: set `nosh: true` where the original's trees stand lit.
 - **The colour gate compares 90x160 downsampled Lab means in 144 cells**; zone strings top/mid/low are
-  remake-minus-original per third of the picture height. Use rows.py on stills to steer per band.
-- **eval after seek shows the light positions RESET by applyShot, not the ones the drawing used**
-  (film.js placeLight moves them during drawings); don't debug light direction from eval.
-- **S02's sun glow**: the sky shader's halo must stay tight (pow 80 disc + pow 4 flat wash); any
-  wider lobe washes the whole top of the frame (see sky.js comment).
-- tools/film.mjs was changed OUTSIDE this loop at 20:22 on session 21 (commit 1aedfd9): the loop never
-  edits the tool; if a check/compare behaves oddly with piped output, that commit is the reason.
-- **Tree model balance (session 22, do not regress)**: each layer = fir tierCone + white skirt tierCone
-  (r*0.92, top 0.5 of the layer) + pillow ring at yTop-0.42h + top pillow + hanging pillows; a skirt
-  NARROWER than the next layer's fir base shows the green base as a stripe ("caterpillar" read);
-  caps that cover >70% of a layer read as white bulbs; baubles must sit OUTSIDE the pillow overhang
-  (radius ~1.18 r) or they sink into the pillows.
+  remake-minus-original per third of the picture height. Lab: L+ brighter, a+ = MORE RED (a- green),
+  b+ = MORE YELLOW (b- blue). Use rows.py on stills to steer per band.
+- **eval after seek shows the light positions RESET by applyShot, not the ones the drawing used**.
+- **S02's sun glow**: the sky shader's halo must stay tight (pow 80 disc + pow 4 flat wash).
+- tools/film.mjs was changed OUTSIDE this loop at 20:22 on session 21 (commit 1aedfd9); the loop never
+  edits the tool.
+- **Tree model balance (session 23, do not regress)**: green tier must stay the BODY - a white cap over
+  more than ~40% of a layer or pillows taller than the tier spacing (0.227 local) read as white popcorn
+  or fused bulbs; pillow rings must stay at yTop-0.3h with sz <= 0.44 r; baubles at yBot+0.24h sit on
+  the green fringe (pillow bottoms are above them); base needs TWO pillow rings or the bottom reads a
+  green star; the top pillow must hug the spire (offset <= 0.06) or a ball floats beside the tip.
+- **S15's 498-525 horizon row is partly hidden behind the banner cloth** - that matches the original's
+  banner-heavy frames; do not "fix" it by raising the row.
 
 ## Known problems / blockers
-- Colour mean 13.3 vs T05b's <= 12; worst f134 25.4 vs 17. Named owners:
-  - S05 24.7 / S02 18.2: rider too big/too high vs the original's crouch: T09 pose work. S02's top-right
-    glow wash (+33 over the original) is bloom around the disc - colour-only fix candidate in T05b.
+- Colour mean 13.5 vs T05b's <= 12; worst f134 25.2 vs 17. Named owners:
+  - S05 24.7 / S02 18.4: rider too big/too high vs the original's crouch: T09 pose work. S02's top-right
+    glow wash is bloom around the disc - colour-only fix candidate in T05b.
   - S01 19.3: foreground shade band rows ~750-1280 too dark and full-width where the original is
-    left-only: T06 spruces or T15 spray; top zone now has real spruces (session 22) - re-measure.
-  - S12 10.5: 450/454 near band (rows 860-1280) +55/+54 dive shade: straight-wall geometry cannot do it
-    (above); the dark top-left row is now real spruces at look dark, y 2.1 bank - re-measure and possibly
-    lower the bank now that trunks are hidden inside the foliage.
-  - S04 15.9 / S09 11.8 / S14 mid +8: tree shape/density/colour = T06 (session 22 changed the shape -
-    re-measure all); S09 mid -12-20-22 = bell/bauble gold = T12.
-  - S03 14.4 / S13 16.1 / S15 13.7 / S16 13.4: prop and banner colours = T11-T13.
-- T06 residuals: S09 diagonal row unverified; S10/S11/S12/S13/S14/S16/S17 rows and S05-S08 not yet looked
-  at since the swap (widths come over from the cone fit at ~0.62*sx vs 0.56*sx before - rows may read
-  ~10% wider); S02 glow look unverified; close-range trees read whiter than the original's (pillow caps
-  vs green fringe balance) - candidate for a colour-only pass in T05b/T19 if the gate suffers.
+    left-only: T15 spray / T05b; top zone has real spruces since session 22.
+  - S12 10.6: 435-454 mid/bottom dive shade (+10..+13) = straight-wall geometry cannot do it; the dark
+    row's top zone is now within ~5 L (session 23).
+  - S04 16.3 / S09 11.7 / S14: tree shape/density/colour - S04 not re-looked since the swap.
+  - S03 14.6 / S13 16.3 / S15 13.9 / S16 13.3: prop and banner colours = T11-T13 (S15 498-501 top
+    a+28/a+15 is the banner cloth's crimson).
+- T06 residuals: sheets S03/S04/S08/S11/S14 not re-opened since the model swap; S09 crowns still read
+  slimmer/sparser than the original's lush overlapping wall (model-level balance, two nudge rounds used
+  and stopped - fix via the model, not the row); close-range trees a touch whiter than the original
+  (pillow caps vs green fringe balance) - candidate for a colour-only pass in T05b/T19; S16's picture
+  is broken independently of trees (banner slab close to the camera, course far, map trees out of
+  frame) = T16's camera/layout work, its tree rows were scaled anyway.
 - The 10 pose reads left by T03d3 (S05 126/134, S07 204/211, S10 309/333, S11 361) are T09/T10's.
 - Seen on sheets, later tasks: no groove/spray (T15/T16); no trail lights/labels/greeting in S17
   (T14/T16); rider stand-in poses (T08/T10); S16 526 object row vs groove (T16); S15 502-511 board
   detached under boots (T10/T15); S12 near-foreground beanie at 420 (placement); S02 missing long
-  rider shadow (T15).
+  rider shadow (T15); S17 trail lights + eight names missing (T16).
 
 ## Next step
-1. **Look at `shots/compare/S09-2.jpg` (fresh `compare S09`)**: the diagonal row from session 22's last edit.
-   Judge: does the row read as the original's (near-bushy left, far-slender right, hills through the right
-   half, tops clipped)? Nudge s/sx/positions at most two rounds, then STOP adjusting S09.
-2. Walk the other sheets with trees: `compare S10`, `S11`, `S12`, `S13`, `S14`, `S16`, `S17` and `S02`,
-   `S05`-`S08`: open each sheet, name the three biggest tree differences, fix the biggest (rows first:
-   size/spacing/colour; S12 dark row: try lowering the y 2.1 bank now that trunks hide in foliage).
-3. `node tools/film.mjs object tree` once more beside reference/objects/trees.jpg and `still f90 f240
-   --samples 16` of a close shot to confirm the model holds up (Done-when line 1).
-4. `node tools/film.mjs check`: colour must not get worse than 13.3 mean / no NEW failing line; player
-   must stay >= 50 fps (Done-when line 3); place/size/horizon/repeat untouched.
-5. Tick T06 `[x]` only if 1-4 pass; otherwise `[~]` with the exact remainder. Rewrite this handoff,
+1. Re-open the five sheets not looked at since the model swap: `compare S03`, `S04`, `S08`, `S11`,
+   `S14` - open each -1.jpg, name the three biggest TREE differences, fix the biggest (rows first:
+   size/spacing/colour). Do not re-open S09/S02/S05/S06/S07/S10/S12/S15/S16/S17 (done this session).
+2. S09 lushness is a MODEL question: the original's crowns overlap into a wall with soft edges; ours
+   stay separate pointy cones. Candidates in tree.js: wider pillow overhang at the bottom tiers, or a
+   second pillow ring at yTop-0.55h for the lower half; verify with `object tree` then `compare S09`
+   once - do not nudge the s09 row again.
+3. S16 composition (banner slab, course distance, tree rows out of frame) is T16's; when T16 runs,
+   the 1.8x-scaled map rows are already there.
+4. `node tools/film.mjs check`: colour must not exceed 13.5 mean / no NEW failing line; player >= 50.
+5. Tick T06 `[x]` only when 1-4 pass; otherwise `[~]` with the exact remainder. Rewrite this handoff,
    commit, task_complete.

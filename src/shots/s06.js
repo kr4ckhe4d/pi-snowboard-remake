@@ -26,8 +26,10 @@ export default {
     boardOff: track([[144, [0.05, -0.01, -0.42]], [150, [-0.15, -0.05, -0.45]], [156, [-0.25, -0.1, -0.01]], [162, [0.1, -0.04, 0.15]], [169, [0.18, 0, 0]]])
   },
   decor: [
-    { t: "tree", p: [-4.5, -11], s: 1.4 }, { t: "tree", p: [-2.5, -13], s: 1.2 }, { t: "tree", p: [0.5, -14], s: 1.5 },
-    { t: "tree", p: [2.8, -12], s: 1.3 }, { t: "tree", p: [4.6, -14], s: 1.2 },
+    // T06 session 23: the original's cluster sits LEFT of the props at every key; the row was
+    // centred on x 0 and put trees at the picture-right where the original has open snow
+    { t: "tree", p: [-7.5, -11], s: 1.4 }, { t: "tree", p: [-5.5, -13], s: 1.2 }, { t: "tree", p: [-2.5, -14], s: 1.5 },
+    { t: "tree", p: [-0.2, -12], s: 1.3 }, { t: "tree", p: [1.6, -14], s: 1.2 },
     { t: "hill", p: [6, -26], s: 5 }, { t: "hill", p: [-6, -30], s: 4 },
   ],
 };

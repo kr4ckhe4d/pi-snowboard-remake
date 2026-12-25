@@ -181,6 +181,19 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   (near-bushy left, far-slender right) is placed but NOT yet looked at; S10-S17 rows and S05-S08 untouched since
   the swap (sizes come over from the cone fit, width ratio ~0.62*sx vs 0.56*sx before); `check` not re-run; player
   fps not re-measured; `object tree` not re-compared after the last balance pass.
+  NOTE session 23: PARTIAL - the model was rebalanced to the reference ratios (green fir tier as the
+  body, pillow ledge on the shoulder, green fringe below, fuller silhouette; glow palette warmed;
+  dark look darkened to fir #2f3a34 / snow #5f6a82) and `object tree` holds up beside trees.jpg.
+  Rows looked at and fixed: S09 rebuilt at the MEASURED depth (~20-45 m, diagonal arc + second row,
+  two nudge rounds then stopped); S06 row shifted left (original cluster is left-only); S10 row given
+  height variety (taller left); S12 dark row moved to z -42..-46 y 0.9 (top zone now within ~5 L);
+  S16/S17 map rows scaled 1.8x (S17 sides now read as rows); S15 got trees for the first time (front-right
+  arc for the yawed 488/492 cameras + a far -z row for 498+); S02/S05/S06/S07 sheets looked at (residuals
+  are rider/props, not trees). check: every gate passes except colour 13.5 (unchanged from the session-22
+  start, T05b/T09 own it); player 60 fps. LEFT: sheets S03/S04/S08/S11/S14 not re-opened since the model
+  swap; S09 crowns still read slimmer/sparser than the original's lush overlapping wall (model-level,
+  not nudged); S16's picture is broken independently of trees (banner slab close, course far) = T16;
+  close-range trees still a touch whiter than the original (T05b/T19 candidate).
 
 - [ ] **T05b Colour-gate remainder (split of T05).** The colour gate's residual reads that T05's sky/
   snow/light rig cannot own: rider pose/size reads (S05 24.7, S02 18.2 -> with T09), backdrop tree

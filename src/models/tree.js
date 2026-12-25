@@ -196,13 +196,13 @@ export function lookMaterials(look) {
   let mats;
   if (look === "dark") {
     mats = {
-      wood: std("#3a2c22", 0.95), fir: std("#5c6a60", 0.95, tex), snow: std("#a7b1c6", 0.9),
+      wood: std("#3a2c22", 0.95), fir: std("#2f3a34", 0.95, tex), snow: std("#5f6a82", 0.9),
       bauble: std("#4a1420", 0.4), light: std("#2c4a3e", 0.9),
     };
   } else if (look === "glow") {
     mats = {
-      wood: std("#6b5a66", 0.95), fir: std("#9a8fa6", 0.95, tex), snow: std("#d9d0e0", 0.9),
-      bauble: std("#6e2438", 0.4), light: std("#b8a8b0", 0.9),
+      wood: std("#6b5a66", 0.95), fir: std("#9d92a2", 0.95, tex), snow: std("#e9e0e4", 0.9),
+      bauble: std("#7a2438", 0.4), light: std("#c0b0b6", 0.9),
     };
   } else {
     mats = {

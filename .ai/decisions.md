@@ -348,3 +348,20 @@ Session 7 (T03a finish, strips S09-S11):
   hidden at the bank edge, so base rows carry no distance information).
 - Baubles/lights keep a fixed local size (scale with the tree): one geometry serves close and far shots;
   far rows read them as dots (as the original does), close trees slightly small (accepted, logged).
+
+## Session 23 (T06 trees)
+- S09 row depth re-measured from f240: the near-left crown's base sits ~120 px BELOW the horizon,
+  so the row stands ~20-45 m out (s 3.3-4.2), not 40-60 m as session 22 assumed; rebuilt as a
+  diagonal arc near-left to far-right with an interleaved second row. Two nudge rounds, then stopped.
+- The tree model was rebalanced to reference/objects/trees.jpg ratios: green fir tier as the body,
+  a pillow ledge ON the shoulder of each tier, green fringe below (session 22's white skirt over
+  half the layer read as popcorn columns at row distance). Silhouette fattened (r exponent 0.72,
+  bulge 1.12, pillows rr 0.7-0.9 r).
+- S16's picture is broken independently of trees (banner slab close to camera, course far): logged
+  as T16's; the map tree rows were scaled 1.8x anyway since they are the same set.
+- S15 498-501 top-zone a+28/a+15 is the banner cloth's crimson vs the original's (T13), NOT trees:
+  identical numbers before and after the S15 tree row was changed.
+- S12 dark row: three placements compared (z -32..-38 y 2.1 session 22; z -56..-64 y -0.6;
+  z -40..-46 y 0.9); the middle one (z -42..-46, y 0.9, s 2.7-4.4) measured best (426 11.1 vs
+  12.6/10.8) and its top zone is now within ~5 L of the original; the 435-454 mid/bottom residual
+  is the dive shade band owned by T05b/T15.

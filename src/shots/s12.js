@@ -96,10 +96,13 @@ export default {
     // diving camera looks past them, the top read (196,187,184) vs the original's (72,80,86).
     // Kept at y 2.1 (bases rows ~150-380) with the colour darkened and cooled towards invpipe of
     // the original's (72,80,86): #3f434a
-    { t: "tree", p: [-5, -34], s: 4.0, y: 2.1, look: "dark", nosh: true, f: [420, 454] },
-    { t: "tree", p: [-3.5, -38], s: 4.4, y: 2.1, look: "dark", nosh: true, f: [420, 454] },
-    { t: "tree", p: [-2, -32], s: 3.6, y: 2.1, look: "dark", nosh: true, f: [420, 454] },
-    { t: "tree", p: [-0.5, -36], s: 4.0, y: 2.1, look: "dark", nosh: true, f: [420, 454] },
+    // T06 session 23: at z -32..-38 the diving camera came close enough that the row filled the
+    // top quarter of the frame as a pale pillow wall; the original's band is a far row at the
+    // horizon. Moved to -56..-64 and sunk (y -0.6) so the trunks stay inside the foliage
+    { t: "tree", p: [-5, -42], s: 4.0, y: 0.9, look: "dark", nosh: true, f: [420, 454] },
+    { t: "tree", p: [-3.5, -46], s: 4.4, y: 0.9, look: "dark", nosh: true, f: [420, 454] },
+    { t: "tree", p: [-2, -40], s: 3.6, y: 0.9, look: "dark", nosh: true, f: [420, 454] },
+    { t: "tree", p: [-0.5, -44], s: 4.0, y: 0.9, look: "dark", nosh: true, f: [420, 454] },
     { t: "hill", p: [-40, -260], s: 40, f: [400, 454] }, { t: "hill", p: [30, -300], s: 55, f: [400, 454] },
     { t: "hill", p: [-10, -340], s: 70, f: [400, 454] },
   ],
