@@ -58,23 +58,34 @@ export default {
   rider: {
     pos: track([
       [393, [0.82, 0, -0.03]], [399, [0.73, 0, -0.16]], [405, [0.54, 0, 0.61]], [414, [-2.63, 0, 1.58]],
-      [426, [-0.34, 0, -21.05]], [435, [-1.25, 0, -20.6]], [444, [-2.15, 0, -20.18]], [450, [-2.27, 0, -20.59]],
+      [426, [-0.34, 0, -21.05]], [435, [-2.3, 0, -20.6]], [444, [-2.15, 0, -20.18]], [450, [-2.27, 0, -20.59]],
       [454, [-2.21, 0, -20.43]],
     ]),
-    lean: track([[393, 0.44], [399, 0.33], [405, 0.25], [414, 1.02], [426, -0.28], [435, 0.18], [444, 0.63], [450, 1.12], [454, 0.64]]),
+    // T10 session 31: lean down at the first beats - the lean swing lifts a boot sole through
+    // the deck (no ankle joint) and the remake read black sole plates under the board
+    lean: track([[393, 0.28], [399, 0.22], [405, 0.2], [414, 0.5], [426, -0.28], [435, 0.18], [444, 0.25], [450, 0.08], [454, 0.15]]),
     yaw: track([[393, 0.15], [399, 0.78], [405, 0.72], [414, -1.42], [426, 1.54], [435, 0.14], [444, -1.27], [450, -1.42], [454, 1.46]]),
-    boardYaw: track([[393, -0.1], [399, 2.06], [405, -0.6], [414, 1.14], [426, 1.31], [435, 0.9], [444, 0.5], [450, 3.1], [454, -1.47]]),
-    boardOff: track([[393, [0.17, 0, -0.39]], [399, [0.29, 0.01, -0.16]], [405, [0.2, 0.01, -0.15]], [414, [-0.23, -0.15, -0.02]], [426, [0.18, 0.42, 0.1]], [435, [-0.06, 0.29, 0.05]], [444, [-0.29, 0.16, 0]], [450, [-0.04, -0.01, 0.06]], [454, [0.01, 0.05, -0.06]]]),
+    // T10 session 31: the sheet's second beat shows the FACE at every key (426-454); the old
+    // yaws (1.54/-1.27/-1.42) turned the rider's back to the camera
+    yaw: track([[393, 0.15], [399, 0.78], [405, 0.72], [414, -1.42], [426, -0.4], [435, 0.14], [444, -0.2], [450, 0.1], [454, 0.2]]),
+    // T10 session 31: the original board shows its TOP face as a diagonal (nose picture-LOWER-
+    // left) at 393-454; boardYaw near 0 keeps the long axis across the picture and boardPitch
+    // +0.45..+0.8 lays it on that diagonal (rocker is symmetric, so which end is the nose does
+    // not show). The old boardYaws (2.06/1.31/1.14) read it end-on as a thin sliver
+    boardYaw: track([[393, -0.1], [399, 0.2], [405, 0.1], [414, 0.3], [426, 0.2], [435, 0.9], [444, 0.2], [450, 1.25], [454, 1.25]]),
+    boardPitch: track([[393, 0.8], [399, 0.8], [405, 0.6], [414, 0.5], [426, 0.35], [444, 0.35], [450, 0.3], [454, 0.3]]),
+    boardOff: track([[393, [0.17, 0, -0.39]], [399, [0.29, 0.01, -0.16]], [405, [0.2, 0.01, -0.15]], [414, [-0.23, -0.15, -0.02]], [426, [0.18, 0.22, 0.1]], [435, [-0.06, 0.29, 0.05]], [444, [-0.12, 0.17, 0]], [450, [-0.04, 0.1, 0.06]], [454, [0.01, 0.1, -0.06]]]),
     // T03d2: at 444 the board reads x1.42 (the carve hides it in the original); 0.7 with the
     // boardOff compensated above
-    boardScale: track([[438, 1], [444, 0.7], [450, 1]]),
+    boardScale: track([[438, 1], [444, 0.7], [450, 0.55], [451, 1], [454, 1]]),
     // T03d3: the same frame hides most of the body in the original (spray over the carve), so
     // the body dips with the board; the head follows and stays inside x0.75-x1.33
-    riderScale: track([[438, 1], [444, 0.69], [450, 1]]),
-    // T10: 393/399 the carve round the beanie with the far arm up; the high view and the dive
-    // read the arms at the sides, a touch out
-    armL: track([[393, [1.7, -0.3, 0]], [399, [1.7, -0.3, 0]], [405, [1.2, 0, 0]], [414, [1.2, 0, 0]], [426, [0.8, 0, 0]], [435, [0.8, 0, 0]], [444, [0.5, 0, 0]], [450, [0.5, 0, 0]], [454, [0.5, 0, 0]]]),
-    armR: track([[393, [0.6, -0.5, 0]], [399, [0.6, -0.5, 0]], [405, [0.5, -0.3, 0]], [414, [0.5, -0.3, 0]], [426, [0.4, 0, 0]], [435, [0.4, 0, 0]], [444, [0.5, 0, 0]], [450, [0.5, 0, 0]], [454, [0.5, 0, 0]]]),
+    riderScale: track([[393, 1], [420, 1], [426, 0.8], [438, 1], [444, 0.69], [450, 0.7], [454, 0.7]]),
+    // T10: 393/399 the carve round the beanie with ONE mitten bent up beside the head (the sheet
+    // shows it picture-RIGHT with the face to the camera: armR, session 30 had it mirrored);
+    // 405 a mitten in front of the chest; the high view and the dive read the arms at the sides
+    armL: track([[393, [0.35, 0, 0]], [399, [0.35, 0, 0]], [405, [0.3, -1.1, 0]], [414, [0.4, 0, 0]], [426, [0.4, 0, 0]], [435, [0.4, 0, 0]], [444, [0.4, 0, 0]], [450, [0.4, 0, 0]], [454, [0.4, 0, 0]]]),
+    armR: track([[393, [1.9, -0.35, 0]], [399, [1.9, -0.35, 0]], [405, [0.4, 0, 0]], [414, [0.4, 0, 0]], [426, [0.4, 0, 0]], [435, [0.4, 0, 0]], [444, [0.4, 0, 0]], [450, [0.4, 0, 0]], [454, [0.4, 0, 0]]]),
   },
   // the rider is on the snow the whole shot: never let the fitter float him
   fitLock: (ch) => (ch === "y" ? 0 : undefined),
