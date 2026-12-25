@@ -1042,6 +1042,18 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   area with a straight edge.
   Done when: `check` passes trees and black, no line that passed fails; `object tree` holds up beside the reference.
 - [~] **T15p The rider's build and size.** (added from outside the loop by Claude)
+  NOTE session 116 PARTIAL - GOGGLES SOLVED, but `things` regressed 12->13. The search tool was
+  fixed (tube margin inflated 1.6x, calibrated against the real-mesh probe of combo C1: per-side
+  diffs 0..+2 px, under-prediction ~0.5*t) and it now predicts the real miss set exactly. The wide
+  grid (SY 0.60-0.78, Y0 +-0.03, WR 0-0.06, SB 1.0-1.3, TL -0.2-0.3, Z0 0.004-0.016) has NO combo
+  with <=2 predicted misses: the rigid-rim floor is 3 = the budget, residuals always {134 off,
+  357 h+off, 471 h}. Typed T1 {SY 0.72, SB 1.05, Y0 -0.02, Z0 0.016, TL -0.15}: REAL probe 3/14
+  (PASS), lens 0 misses (max 0.054 < 0.07), full check: goggles flips to PASS, every T15p done-when
+  line passes - BUT `things` went 12/12 -> 13/13 (new "board: not in the original #202b6b 14%"),
+  violating "no line that passed may fail". The board box cannot change from the rim (MEASURE walks
+  only the board mesh), so board-box PIXELS changed - diagnosis in handoff Next step (diff render of
+  the 81 board key frames vs /tmp/still-old). NOT done: the things fix, the done-when sheets
+  S02/S05/S10/S15 --zoom rider, object capybara, removing the TEMP __DIAG stash.
   NOTE session 115 PARTIAL - goggles only, as a SEARCH. goal_complete needs `check --final` to
   exit 0, which includes goggles, so s114's "accept and close" route is rejected (it blocks the
   project forever). Built scripts/search-goggles.mjs (in-page, replicates gogglesSay exactly,

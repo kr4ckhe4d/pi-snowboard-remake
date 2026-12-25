@@ -2121,3 +2121,26 @@ final fix commit).
   n<=3, type it, probe goggles+lens on the real mesh, then a full check. If no combo passes on the
   real mesh, the rigid rim is proven structurally incapable and the project-level decision is
   whether T15p stays [~] (goal_complete blocked) or the gate's keys are re-examined.
+
+## Session 116 (T15p): goggles SOLVED by the calibrated search; things regression opened
+- The s115 search under-predicted rim height by ~0.5*t per side (curve overshoot beyond the
+  control points + the tube's near-side perspective). Calibrated the scored inflation to
+  TUBE_K = 1.6 * t (t = 0.004 * rimw_px / 0.31): against the real-mesh probe of combo C1 the
+  calibrated boxes are conservative (bigger than real) on 13/14 frames (222 bottom off by 1 px)
+  and the calibrated miss set matches the real one EXACTLY (C1: 4 = {9,134,357,471}).
+- Calibrated wide grid (SY 0.60-0.78/0.02, Y0 -0.03..+0.03/0.005, WR 0-0.06/0.015, SB 1.0-1.3/0.05,
+  TL -0.2..0.3/0.05, Z0 0.004-0.016/0.003 = 250k combos, ~4 s in-page): NO combo with <=2 predicted
+  misses exists - the rigid-rim floor is 3 = the gate budget, and every 3-miss combo has residuals
+  {134 off ~0.19, 357 h ~0.67 + off ~0.23, 471 h ~1.40} with worst passing margin <=1.025. The
+  134/357/471 residuals are the known head-box/pose/T-anchor mismatches, not rim placement.
+- Typed T1 {SY 0.72, SB 1.05, Y0 -0.02, Z0 0.016, TL -0.15, WR 0} (top of the calibrated grid):
+  REAL goggles probe 3/14 (budget 3) -> the goggles line PASSES in the full check (confirmed in
+  out/check-t15p-s116-run1.log). lens 0/14 (max stick-out 0.054 < 0.07). rider 0 misses.
+- REGRESSION: `things` 12/12 (at the cap, PASS) -> 13 (FAIL): new cluster "board: not in the
+  original #202b6b 14%" (dark indigo = boots #1d2d53 / shaded jacket family). The board box cannot
+  change from the rim (MEASURE's board walk excludes the rim and the boots), so board-box PIXELS
+  changed; the `extra` filter is relative (original share < 0.4 x remake share, clusters kept at
+  >=12%), so a ~2-3% growth of the dark cluster inside the board boxes crosses the line. Baseline
+  stills (pre-rim) are in /tmp/still-old for the diff render. NOT yet root-caused - next session.
+- Rejected: accepting things 13 (hard rule: no line that passed may fail); re-examining the gate's
+  keys (not ours); a deforming rim (conflicts with lens + look, s114 analysis stands).

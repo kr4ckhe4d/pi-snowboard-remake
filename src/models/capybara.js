@@ -600,20 +600,18 @@ export function makeCapybara() {
     [0.145, 0.02], [0.105, -0.002], [0.06, 0.008], [0.03, 0.03], [0, 0.038],
     [-0.03, 0.03], [-0.06, 0.008], [-0.105, -0.002], [-0.145, 0.02],
   ];
-  // T15p s112: the rim read too HIGH in the front views (the goggle gate); the outline is scaled
-  // about its own vertical centre (y 0.062, so the rim box centre and the width do not move) and
-  // the surface is re-read at the scaled y so the rim still hugs the face. s109 tuned 0.71 at the
-  // pre-headLift head depth (3 misses); headLift (s110) and LEG_LEN (s112) changed the head depth
-  // and with it the rim/head parallax, so the scale was re-probed: 0.62 brings the yawed too-tall
-  // f450/f477 inside (7 -> 5 misses). The residual 5 are structural, not scale: f9/f471 stay tall
-  // (the flat rim's height does not foreshorten with yaw the way the original's band does), f126/
-  // f134 read low on the close-up deep-head frames (the head box is small there - the same root
-  // cause as the rider miss at f126, coupled to the build fix), f357 is the permanent below-view
-  // miss. Lowering RIM_SY further flips f222/f498/f507 (0.79-0.83) under the 0.769 floor.
-  const RIM_SY = 0.62, RIM_CY = 0.062;
+  // T15p s112 had RIM_SY 0.62 alone (5 misses, structural); s116 replaced it with the searched
+  // six-parameter rim below (see scripts/search-goggles.mjs and .ai/decisions.md).
+  // T15p s116: the rim parameters come from the tube-margin-inflated parametric search
+  // (scripts/search-goggles.mjs, validated against the real-mesh probe): SY height scale about
+  // RIM_CY, SB deeper lower lobes below RIM_CY, Y0 vertical shift, Z0 standoff, TL tilt of the rim
+  // plane about x (z -= TL*(y-RIM_CY)); the side wrap WR came out 0. C1 of the s116 grid.
+  const RIM_SY = 0.72, RIM_CY = 0.062, RIM_SB = 1.05, RIM_Y0 = -0.02, RIM_Z0 = 0.016, RIM_TL = -0.15;
   const rimPts = rimOutline.map(([x, y0]) => {
-    const y = RIM_CY + (y0 - RIM_CY) * RIM_SY;
-    return new THREE.Vector3(x, y, surfZ(x, y) + 0.008);
+    let y = RIM_CY + (y0 - RIM_CY) * RIM_SY;
+    if (y < RIM_CY) y = RIM_CY + (y - RIM_CY) * RIM_SB;
+    y += RIM_Y0;
+    return new THREE.Vector3(x, y, surfZ(x, y) + RIM_Z0 - RIM_TL * (y - RIM_CY));
   });
   // centripetal: no overshoot kinks where the outline turns at the cups
   const rimCurve = new THREE.CatmullRomCurve3(rimPts, true, "centripetal");
