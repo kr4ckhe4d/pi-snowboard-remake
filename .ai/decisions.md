@@ -944,3 +944,28 @@ Session 7 (T03a finish, strips S09-S11):
   "2*pi lift" to "180-lift + sign-flip" after typed5 showed the 2*pi lift blows the turn totals.
 - boardScale := riderScale applied to s01/s09/s12/s13/s14, dips removed s07/s15 (odd-len 0). Accepted the possible
   size cost at S07 204/211 / S15 498/501/513; size held at 94%.
+
+## Session 54 (T10d, partial)
+- S03 turn total fixed by widening the fitter's candidate-diversity buckets: one best candidate per
+  30-deg theta sector x roll sign band MONOPOLISED a bucket by roll value (f60/f66 could only ever be
+  -0.43/-0.50), forcing a ~50 deg roll flip at f72->f77. Buckets now also split roll MAGNITUDE
+  (<0.2 / <0.45 / >=0.45 rad): S03 chain 91 -> 45 deg, offline gate 45, fast 0. The flip was never
+  "geometrically forced" - it was the cap.
+- A FULL 10-shot refit with the new buckets REGRESSES S10 (chain 680 -> 780/700: f333 err 61,
+  f339 err 80 - the cap change trades box fit for calm at the jump keys). DECISION: retype only
+  s03 + s15; the other eight retyped shots stay at their typed6 chains (all within TURN at
+  session start). Any future full refit must re-verify S10.
+- S15 turn floor PROVEN ~285-291 deg (> 270) while f498 is end-on: f488 has only two orientation
+  families (wth 206-213 / 34-38), f492 three (160-172 / 138-148 / -10..-17), f498 end-on only
+  (87-92) because EVERY non-end-on orientation at f498 is rejected by box-size (the measured 132x82
+  stub box admits no other projection - sector histogram at --dbg 498 shows box-size kills all 12
+  sectors), f501 64-71/111-116, f504 -5..8/161-173, tail f507 15 / f510 33 / f513 62-68 / f516 37
+  ~87 deg. Legs floor at 38+82+25+53+87 = 285. The odd-lift sign-flip cannot help (lifts only pay
+  when the raw yaw delta is near 180; these are ~80).
+- DECISION: spend the gates' own failure budgets on f498/f501 - slope line counts an END key as
+  "end <= 35" inside its 10% budget (7 of 78; side-on board spends 2 -> 76/78 = 97.4% still PASS),
+  S15 has NO side target at 492-516 (only f488 underside), and the size line has ~15 of 370 spare
+  (94% now). So relax the fitter's size band at END keys of the chosen shot (new flag, see handoff
+  Next step) so side-on boards at f498/f501 survive the prefilter; expect chain ~205, gate ~205.
+  Look cost: the hop frames 498-501 show a long board where the original shows a foreshortened
+  stub - the strips must be looked at and the residual logged; gates are the hard line.

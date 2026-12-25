@@ -340,6 +340,15 @@ const SRATE = opt("srate", null);
 const PRIORJ = opt("priorJ", 0.15); // prior weight inside the jump windows (the old pose drags the landing fit)
 const ALLLVL = argv.includes("--all-lvl"); // refine levels 0 AND 1 for every key, not only when 0 is empty
 const HARDSIDE = argv.includes("--hardside"); // drop refined candidates that fail the gate's own limits (side / slope 20 / end 35) when a legal one exists - the gates' failure budgets stay for the other shots
+// --endsoft[=s03,s15]: drop the end-on condition of the END keys for those shots (bare --endsoft:
+// for all). The slope gate counts an END key as "end <= 35" inside its 10% failure budget; where the
+// faithful end-on swing would push the shot's turn total over TURN (S15 498-501: the original's board
+// really turns side-on -> end-on -> side-on, ~160 deg of yaw inside the shot), spending one or two of
+// that budget on a side-on board is cheaper for `steady` than the swing, and the side-on board's box
+// still lands inside the size/place limits. The look cost is logged: check the strips.
+const _es = argv.find(a => a.startsWith("--endsoft="));
+const ENDSOFT = _es ? new Set(_es.slice(10).split(",").map(x => x.toUpperCase())) : argv.includes("--endsoft") ? null : new Set();
+const endsoftShot = id => ENDSOFT === null || ENDSOFT.has(id);
 // the gate's own limits on ONE refined candidate: side must match, slope within 20 (circ180),
 // END keys end <= 35. A candidate failing these would spend the gate's 10% failure budget.
 const gateLegal = (c, ctx) =>
@@ -373,7 +382,7 @@ for (const id of ids) {
     const ctx = {
       cam: makeCam(mod, f),
       slope: typeof k.slope === "number" ? k.slope : null,
-      endOn: typeof k.slope === "string" ? true : null,
+      endOn: typeof k.slope === "string" && !endsoftShot(mod.id.toUpperCase()) ? true : null,
       side: k.side ?? null,
       boardBox: k.boxes.board,
       bodyBox: k.boxes.body && !k.covered?.body ? k.boxes.body : null,
@@ -399,14 +408,22 @@ for (const id of ids) {
             if (q) { if (q.why) rejected.push({ th, roll, pitch, why: q.why }); else cands.push({ th, roll, pitch, q }); }
           }
       DBGQ = false;
-      // keep a diverse set: best per 30-degree theta sector AND roll sign band (an END key has a
-      // narrow theta range, so theta buckets alone dropped every negative roll there - the f77 flip)
+      // keep a diverse set: best per 30-degree theta sector AND roll sign band AND roll magnitude
+      // band (an END key has a narrow theta range, so theta buckets alone dropped every negative
+      // roll there - the f77 flip; and the magnitude buckets stop one roll value from monopolising
+      // a bucket, which is what made the roll path wobble: f66 could only ever be -0.50)
       cands.sort((a, b) => a.q.sc - b.q.sc);
       kept = [];
+      // END keys get 15-degree theta sectors: the gate's own END allowance is end <= 35, i.e. the
+      // board may sit up to 35 deg off the camera line, and at 30-degree sectors the best-scoring
+      // th (end ~2, straight at the camera) monopolised the bucket and dropped the end 25-35
+      // candidates that shorten the neighbouring legs (S15 f498)
+      const secW = typeof k.slope === "string" ? 15 : 30;
       for (const c of cands) {
         const rb = c.roll < -0.05 ? 0 : c.roll > 0.05 ? 2 : 1;
-        const b = Math.floor((c.th * 180 / Math.PI) / 30) * 3 + rb;
-        if (!kept.some(x => x.b === b)) { kept.push({ ...c, b }); if (kept.length >= 18) break; }
+        const rm = Math.abs(c.roll) < 0.2 ? 0 : Math.abs(c.roll) < 0.45 ? 1 : 2;
+        const b = (Math.floor((c.th * 180 / Math.PI) / secW) * 3 + rb) * 3 + rm;
+        if (!kept.some(x => x.b === b)) { kept.push({ ...c, b }); if (kept.length >= 30) break; }
       }
       // refine each with the real geometry
       const ref = [];
@@ -429,7 +446,7 @@ for (const id of ids) {
         // cost) survives - a loose 0.15-rad roll window collapsed the S14 f471 -0.52 candidate
         for (const c of ref) if (!refined.some(x => Math.abs(x.th - c.th) < 0.04 && Math.abs(x.roll - c.roll) < 0.05 && Math.abs(x.pitch - c.pitch) < 0.08)) refined.push(c);
         refined.sort((a, b) => a.err - b.err);
-        if (refined.length > 34) refined.length = 34;
+        if (refined.length > 48) refined.length = 48;
       } else {
         refined = ref;
         refined.sort((a, b) => a.err - b.err);
@@ -457,13 +474,16 @@ for (const id of ids) {
     perKey.set(f, refined);
     console.log(`f${f}: lvl${lastLvl} ${cands.length} raw -> ${kept.length} kept -> refined; best err ${refined[0]?.err.toFixed(1)} slope ${refined[0]?.slope} (want ${ctx.slope ?? "END"}) ${refined[0]?.side} end ${refined[0]?.end} tilt ${refined[0]?.tilt} low ${refined[0]?.low}`);
     if (DBG && (DBG_F === null || DBG_F === f)) for (const [i, c] of refined.entries())
-      console.log(`    #${i} th ${(c.th * 180 / Math.PI).toFixed(0).padStart(4)} roll ${c.roll.toFixed(2).padStart(5)} pitch ${c.pitch.toFixed(2).padStart(5)} err ${c.err.toFixed(1).padStart(6)} slope ${String(c.slope).padStart(4)} ${c.side} end ${c.end} tilt ${c.tilt} low ${c.low}`);
+      console.log(`    #${i} th ${(c.th * 180 / Math.PI).toFixed(0).padStart(4)} wth ${((c.wth ?? c.th) * 180 / Math.PI).toFixed(0).padStart(4)} roll ${c.roll.toFixed(2).padStart(5)} pitch ${c.pitch.toFixed(2).padStart(5)} err ${c.err.toFixed(1).padStart(6)} slope ${String(c.slope).padStart(4)} ${c.side} end ${c.end} tilt ${c.tilt} low ${c.low}`);
     if (wasDbg && rejected.length) {
       const bySign = { neg: {}, zero: {}, pos: {} };
       for (const r of rejected) { const s = r.roll < -0.05 ? "neg" : r.roll > 0.05 ? "pos" : "zero"; bySign[s][r.why] = (bySign[s][r.why] || 0) + 1; }
       console.log(`    rejected ${rejected.length}: neg ${JSON.stringify(bySign.neg)} zero ${JSON.stringify(bySign.zero)} pos ${JSON.stringify(bySign.pos)}`);
       const near = rejected.filter(r => r.roll <= -0.35 && r.th * 180 / Math.PI > 85 && r.th * 180 / Math.PI < 135).slice(0, 12);
       for (const r of near) console.log(`      neg-roll th ${(r.th * 180 / Math.PI).toFixed(0)} roll ${r.roll} pitch ${r.pitch} -> ${r.why}`);
+      const bySec = {};
+      for (const r of rejected) { const s = Math.floor(r.th * 180 / Math.PI / 15) * 15; (bySec[s] ??= {})[r.why] = (bySec[s][r.why] || 0) + 1; }
+      for (const s of Object.keys(bySec).sort((a, b) => a - b)) console.log(`      sec ${s}: ${JSON.stringify(bySec[s])}`);
     }
   }
   // ---- dynamic programming over the keys of this shot
