@@ -261,7 +261,10 @@ export function makeEffects() {
   // one flight of powder/crumbs: window w, particle i, pool pc
   function flight(pc, w, i, seed0, tf, anchor, vel, pathAt) {
     const span = w.f1 - w.f0;
-    const te = w.f0 + (w.burst ? (hash1(seed0 + i) - 0.5) * 4 : span * hash1(seed0 + i));
+    // T15f: a burst window names its centre `f`, a spray window its start `f0`; reading w.f0
+    // for a burst made every te NaN and silently killed all four landing bursts
+    const f0 = w.burst ? (w.f ?? w.f0) : w.f0;
+    const te = f0 + (w.burst ? (hash1(seed0 + i) - 0.5) * 4 : span * hash1(seed0 + i));
     const age = tf - te;
     if (age < 0 || age > w.life) return;
     const u = age / w.life;
@@ -310,7 +313,16 @@ export function makeEffects() {
         for (let i = 0; i < gw.n; i++) flight(sprayGrain, gw, i, (w.seed ?? 101) + 57, tf, anchor, vel, pathAt);
       }
       for (const w of fx.burst || []) {
+        // T15f: three passes - soft haze (spray), bumpy grainTex powder (the original's cloud
+        // is scalloped, not smooth) and crisp grains. Pure white dots on white snow carry no
+        // contrast on their own; the scalloped powder mass is what reads as texture.
         for (let i = 0; i < (w.n ?? 90); i++) flight(spray, { ...w, burst: true }, i, w.seed ?? 202, tf, anchor, vel, pathAt);
+        const pw = { ...w, burst: true, size: 0.045, op: 0.7, grow: 0.3, life: Math.min(w.life ?? 10, 10) };
+        for (let i = 0; i < (w.n ?? 90); i++) flight(sprayGrain, pw, i, (w.seed ?? 202) + 31, tf, anchor, vel, pathAt);
+        // the grains scatter WIDER than the powder so dots land on the snow outside the mass:
+        // white dots inside an opaque white mass carry no contrast
+        const gb = { ...w, burst: true, size: 0.022, edge: (w.edge ?? 0.7) * 1.8, push: (w.push ?? 1.4) * 1.3, lift: 0.55, grav: 5.5, lat: (w.lat ?? 0.5) * 2.2, turb: 1.4, op: 0.85, grow: 0.15, life: Math.min(w.life ?? 10, 10) };
+        for (let i = 0; i < (w.ng ?? (w.n ?? 90) * 2); i++) flight(sprayGrain, gb, i, (w.seed ?? 202) + 57, tf, anchor, vel, pathAt);
       }
       for (const w of fx.crumbs || []) {
         for (let i = 0; i < (w.n ?? 60); i++) flight(crumb, w, i, w.seed ?? 303, tf, anchor, vel, pathAt);
@@ -351,13 +363,14 @@ export function makeEffects() {
           const d1 = hash1(i * 7 + 1) * Math.PI * 2;
           const rr = (0.12 + 1.5 * u) * (0.35 + 0.65 * hash1(i * 7 + 3)) * (w.spread ?? 0.55) * 2;
           const colH = w.colH ?? 2.6;
-          const px = ax + rr * Math.cos(d1);
-          const py = 0.05 + colH * (0.15 + 0.85 * hash1(i * 7 + 2)) * (0.3 + 0.7 * u);
+          const lean = w.lean ?? 0;
+          const px = ax + rr * Math.cos(d1) + lean * u * u;
+          const py = 0.05 + colH * (0.15 + 0.85 * hash1(i * 7 + 2)) * (0.55 + 0.45 * u * u);
           const pz = az + rr * Math.sin(d1);
           const ph = hash1(i * 7 + 4) * 6.283;
           const tw = 0.75 + 0.25 * Math.pow(Math.max(Math.sin(tf * 0.21 + ph * 3), 0), 1.5);
           const h5 = hash1(i * 7 + 5);
-          const big = h5 > 0.86 ? 2.6 : 1; // a few soft blobs, like the original's near grains
+          const big = h5 > 0.86 ? 1.7 : 1; // a few larger grains, like the original's near ones
           emit(glitter, glitter.used, px, py, pz, (w.size ?? 0.07) * (0.6 + 0.9 * h5) * big,
             (w.op ?? 0.9) * tw * smooth01(u / 0.1) * (1 - smooth01((u - 0.7) / 0.3)));
           glitter.used++;

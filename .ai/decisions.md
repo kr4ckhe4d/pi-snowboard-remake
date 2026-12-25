@@ -1854,3 +1854,27 @@ Session 7 (T03a finish, strips S09-S11):
   where the original's furrow recedes under the banner (camera azimuth vs course axis; the 522-525
   rut was assigned to T16 geometry by T15 note 47, azimuth to T21). Proven the 522 band is the
   trail groove, not the transient one (/tmp/522-notransient.jpg identical with s15 groove f0 600).
+
+## Session 104 (T15f spray/burst)
+- Burst windows name their centre `f:`; flight() read `w.f0` -> te NaN -> all four landing bursts dead.
+  Fixed by `w.f ?? w.f0` for bursts. Chose to keep the windows as typed (one-line fix in effects.js)
+  rather than retype four shot files.
+- Burst reads as three passes (soft haze + grainTex powder mass + crisp grains). White grains on white
+  snow carry no contrast; the scalloped powder mass is what reads as texture (verified on still f344:
+  single smooth blob with 180 grains inside it = invisible grains; grains scattered 1.8x wider than the
+  mass show as dots on the snow).
+- S10 glitter `at` was [-7.55,-36.93] (~45 m deep): the column read as a faint smudge. The original's
+  take-off column stands ~9 m out at the picture's left edge (grains 4-10 px, 3-4.5 m tall). Moved to
+  [-2.6,-1.0], f0 344 (original 346 is burst-only, column from 348), life 26, spread 0.8, colH 6.0,
+  size 0.04, big 1.7, lean 1.0, height curve 0.55+0.45u^2. Residual: at 349/351 our column is younger
+  and weaker than the original's; accepted for now (event is 0.5 s, no gate measures it).
+- Spray `push` 2.0 on a turning rider = straight-line extrapolation -> a 4 m soft band across the snow
+  (seen fails S04 110/114, S06 152/154, S10 330/332). push 0.9 + lower op keeps the spray at the tail.
+- S15 crumbs needed `ground: true`: without it they extrapolated backwards from the airborne fly-past
+  anchor and stood as white dots in the sky at 511-516.
+- S10 bell rises: the low near rise kept its [273,295]+[296,304] windows (things gate seats the bell on
+  them - the dome at 295 vs the original's flat snow is the accepted compromise), but the window now
+  ends at 304 (the flat lens stood alone at 306-312 after the bell left), and the five far-bell rises
+  are windowed per bell key instead of one shared [346,360] (all five stood at once; at 354 two lens
+  lumps framed the bell where the original has flat snow). Bell mesh boxes are unaffected by rise
+  windows, so things cannot move.

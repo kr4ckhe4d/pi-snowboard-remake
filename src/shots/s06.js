@@ -7,8 +7,10 @@ export default {
   // T15: spray at the carve (150) and a burst as it pops off the snow (167)
   fx: {
     groove: { w: 0.5 },
-    spray: [{ f0: 146, f1: 158, n: 300, life: 18, size: 0.16, push: 2.0, lift: 0.9, grav: 2.6, lat: 0.8, turb: 1.3, op: 0.32, seed: 61 }],
-    burst: [{ f: 167, n: 90, life: 22, size: 0.3, push: 1.2, lift: 2.0, op: 0.5, ground: true, seed: 62 }],
+    // T15f: push 0.9 not 2.0 - the straight-line extrapolation of a carving rider laid a soft
+    // band over the board (seen: board 31% at 152/154); the landing burst stays low and short
+    spray: [{ f0: 146, f1: 158, n: 300, life: 18, size: 0.16, push: 0.9, lift: 0.9, grav: 2.6, lat: 0.8, turb: 1.3, op: 0.24, seed: 61 }],
+    burst: [{ f: 167, n: 90, life: 10, size: 0.24, push: 1.2, lift: 1.2, grav: 4.5, op: 0.4, ground: true, seed: 62 }],
   },
   cast: ["rider", "bauble"],
   fov: 36,

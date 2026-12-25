@@ -1116,7 +1116,19 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     Yours is twice as strong and made of squares. "Happy Holidays!" has thicker strokes in a deep crimson, all one colour.
   Done when: `check` passes `map`, colour in S16 and S17 is lower than before and no other line gets worse; `compare S17` shows
   the same picture as the original six times.
-- [~] **T15f Snow and spray.** NOTE session 103 PARTIAL: the groove half is DONE and sheet-verified:
+- [~] **T15f Snow and spray.** NOTE session 104 PARTIAL: spray/burst half fixed in src but NOT check-verified:
+flight() read w.f0 for burst windows that name their centre `f`, so all four landing bursts (s06 167,
+s07 184, s10 342, s11 361) emitted NaN and were dead - fixed (w.f); burst now three passes (soft haze +
+grainTex powder + crisp grains, grains scattered WIDER than the mass - white dots inside an opaque white
+mass carry no contrast); s10 glitter column re-placed at [-2.6,-1.0] (~9 m deep, was 45 m) with f0 344,
+life 26, spread 0.8, colH 6.0, size 0.04, lean 1.0 - now a grain column at the picture's left edge;
+s10 spray push 2.0->0.9 op->0.22 and s04/s06 the same (the straight-line extrapolation of a carving rider
+laid a 4 m band over the board = seen 110/114, 152/154, 330/332); s15 crumbs ground:true (they extrapolated
+from the AIRBORNE anchor and stood as dots in the sky at 511-516); s10 decor: low bell rise window ends
+304 (flat white lens stood alone at 306-312), the five far-bell rises windowed per bell key (all five stood
+at once, two lens lumps framed the bell at 354). Strips re-rendered and S10 + S12 looked at; NOT done:
+look at stills 0309/0330/0516/0349 + strips S04/S07/S15, and the FULL check (seen risk from the now-live
+bursts). NOTE session 103 PARTIAL: the groove half is DONE and sheet-verified:
 the f498-530 white spike fan was root-caused to the trail.js MAP groove visible from 496 at point-blank
 range (probe: gmesh invisible, no Points near the board) - windowed to 507 + opacity fade 508-512;
 transient groove got window support, 0.25 m min centre spacing (degenerate quads fanned), smooth width

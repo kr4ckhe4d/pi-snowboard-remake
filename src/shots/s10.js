@@ -10,9 +10,18 @@ export default {
   // T15: spray at the turn (327), the take-off burst (345) and the glittering cloud of the spin
   fx: {
     groove: { w: 0.5 },
-    spray: [{ f0: 324, f1: 334, n: 280, life: 18, size: 0.16, push: 2.0, lift: 0.9, grav: 2.6, lat: 0.8, turb: 1.3, op: 0.32, seed: 101 }],
-    burst: [{ f: 345, n: 150, life: 12, size: 0.2, push: 1.0, lift: 1.6, op: 0.5, ground: true, seed: 102 }],
-    glitter: [{ f0: 348, f1: 360, n: 1500, life: 24, spread: 1.3, colH: 5.0, size: 0.07, op: 1.0, at: [-7.55, -36.93], seed: 103 }],
+    // T15f: push 0.9 not 2.0 - at push 2.0 the straight-line extrapolation of a turning
+    // rider laid a 4 m soft band across the snow (seen: board 28-31% at 330/332); the
+    // original's turn spray is a few grains at the tail of the board
+    spray: [{ f0: 324, f1: 334, n: 280, life: 18, size: 0.16, push: 0.9, lift: 0.9, grav: 2.6, lat: 0.8, turb: 1.3, op: 0.22, seed: 101 }],
+    // T15f: f 343 not 345 - the original's scrub cloud is up at 342; push 1.6 and op 0.35 keep
+    // it behind and below the board so the seen line (board >= 50%) keeps passing at 344/346
+    burst: [{ f: 342, n: 180, ng: 320, life: 10, size: 0.2, edge: 1.6, push: 1.6, lift: 1.2, grav: 4.5, op: 0.28, ground: true, seed: 102 }],
+    // T15f: the original's take-off column stands from 344 on, is narrow and leans; f0 348
+    // spread 1.3 left a faint low smudge at the picture edge instead of the dense grain column.
+    // at [-2.6,-1.0]: the old [-7.55,-36.93] sat ~45 m deep, so the column read as a smudge;
+    // the original's stands ~9 m out at the picture's left edge (grains 4-10 px, ~4 m tall)
+    glitter: [{ f0: 344, f1: 360, n: 1500, life: 26, spread: 0.8, colH: 6.0, size: 0.04, op: 1.0, lean: 1.0, at: [-2.6, -1.0], seed: 103 }],
   },
   cast: ["rider", "bell", "wreath"],
   fov: 36,
@@ -123,14 +132,19 @@ export default {
     // close bell at its old height, the low one the bell at 300; both clear the sight line to the
     // board at 296-312 (the old s 1.8 dome spanned the whole corridor and hid the board)
     { t: "hill", p: [0.25, 1.6], s: 0.9, sy: 0.55, f: [273, 295] },
-    { t: "hill", p: [0.3, 1.5], s: 0.8, sy: 0.3, f: [296, 312] },
+    // T15f: window ends at 304 - past that the bell has left and the flat lens of the rise
+    // stood alone on the snow as a smooth white ellipse at 306-312 (the original is flat there)
+    { t: "hill", p: [0.3, 1.5], s: 0.8, sy: 0.3, f: [296, 304] },
     // T15i: small rises under the far bell during the spin (windowed to the air time), at the
     // re-fitted bell places with their tops (0.7*s*sy) ~5 cm under the bell's rim
-    { t: "hill", p: [2.3, -14.91], s: 0.9, sy: 0.15, nosh: true, f: [346, 360] },
-    { t: "hill", p: [1.3, -15.36], s: 1.3, sy: 0.78, nosh: true, f: [346, 360] },
-    { t: "hill", p: [-0.81, -13.33], s: 1.1, sy: 0.75, nosh: true, f: [346, 360] },
-    { t: "hill", p: [-1.22, -15.07], s: 1.4, sy: 0.83, nosh: true, f: [346, 360] },
-    { t: "hill", p: [-1.31, -11.33], s: 0.9, sy: 0.38, nosh: true, f: [346, 360] },
+    // T15f: each rise sits under ONE bell key frame - with the shared window [346,360] all five
+    // stood at once, so at 354 two lens-shaped lumps framed the bell where the original has
+    // flat snow; the bell keeps its seat at every measured key
+    { t: "hill", p: [2.3, -14.91], s: 0.9, sy: 0.15, nosh: true, f: [347, 349] },
+    { t: "hill", p: [1.3, -15.36], s: 1.3, sy: 0.78, nosh: true, f: [350, 352] },
+    { t: "hill", p: [-0.81, -13.33], s: 1.1, sy: 0.75, nosh: true, f: [353, 355] },
+    { t: "hill", p: [-1.22, -15.07], s: 1.4, sy: 0.83, nosh: true, f: [356, 358] },
+    { t: "hill", p: [-1.31, -11.33], s: 0.9, sy: 0.38, nosh: true, f: [359, 360] },
     // T06 session 23: the original's row is not uniform - taller spruces at the left, smaller
     // to the right; the flat s 2.5-2.9 read as a picket fence
     { t: "tree", p: [-8.0, -29], s: 3.3, sx: 0.75, y: -1.3, f: [273, 345] }, { t: "tree", p: [-6.3, -31], s: 3.6, sx: 0.75, y: -1.45, f: [273, 345] },
