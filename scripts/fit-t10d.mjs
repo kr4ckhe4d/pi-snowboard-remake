@@ -307,7 +307,12 @@ function quickScore(theta, roll, pitch, off, ctx, mod, f, lvl = 0) {
   else if (!inJumpWin(f)) { if (Math.abs(h) > L.height) return rej("height"); }
   const dxc = cx * cx + cy * cy;
   if (dxc > L.centre * L.centre) return rej("box-centre"); // the place gate's median limit (2.5% of 1280)
-  if (sz < L.sizeLo || sz > L.sizeHi) return rej("box-size"); // the size gate's own limits
+  // END-key size relax (T10d): at an END key of an endsoft shot a side-on board projects sz ~1.5-1.7,
+  // outside every level's band, so it was rejected and the chain had to pay the end-on swing. Widen
+  // the band here and let err()'s box penalties (30*log(s)^2 + the 0.75/1.33 range term) and the size
+  // gate's own failure budget decide; the centre limit stays so the board still lands on the box.
+  const sizeLo = ctx.endSoft ? 0.55 : L.sizeLo, sizeHi = ctx.endSoft ? 1.8 : L.sizeHi;
+  if (sz < sizeLo || sz > sizeHi) return rej("box-size"); // the size gate's own limits
   sc += dxc / 100 + 30 * Math.log(sz) ** 2 + 100 * Math.max(0, 0.75 / sz - 1) ** 2 + 100 * Math.max(0, sz / 1.33 - 1) ** 2;
   return { sc, slope, side, end, tilt, h, sz, cx: Math.round(cx), cy: Math.round(cy) };
 }
@@ -383,6 +388,10 @@ for (const id of ids) {
       cam: makeCam(mod, f),
       slope: typeof k.slope === "number" ? k.slope : null,
       endOn: typeof k.slope === "string" && !endsoftShot(mod.id.toUpperCase()) ? true : null,
+      // an END key of an endsoft shot: no end constraint anywhere (endOn null), and quickScore
+      // widens its size band so a side-on board (sz ~1.5-1.7) can be the chain's choice instead of
+      // the expensive end-on swing (T10d S15 f498/f501)
+      endSoft: typeof k.slope === "string" && endsoftShot(mod.id.toUpperCase()),
       side: k.side ?? null,
       boardBox: k.boxes.board,
       bodyBox: k.boxes.body && !k.covered?.body ? k.boxes.body : null,

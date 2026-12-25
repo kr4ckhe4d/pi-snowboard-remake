@@ -969,3 +969,21 @@ Session 7 (T03a finish, strips S09-S11):
   Next step) so side-on boards at f498/f501 survive the prefilter; expect chain ~205, gate ~205.
   Look cost: the hop frames 498-501 show a long board where the original shows a foreshortened
   stub - the strips must be looked at and the residual logged; gates are the hard line.
+
+- session 55 (T10d): implemented the END-key size relax in fit-t10d.mjs quickScore exactly as the
+  handoff Next step specifies: ctx.endSoft flag (END key + endsoft shot), size band widened to
+  {0.55, 1.8} at those keys only, centre limit kept, err() box penalties untouched. This lets the
+  side-on boards at S15 f498/f501 (projected sz ~1.5-1.7) survive the prefilter so the DP can spend
+  the slope line's END budget + the size line's spare instead of paying the ~285-deg end-on swing.
+
+- session 55 (T10d): full check after retype - steady PASSES (S03 45/90, S15 181/270, all totals
+  within, fast 0, odd-len 0), slope 76/78 PASS (the 2 fails are exactly the intended S15 END keys
+  f498 89deg / f501 66deg side-on), size 94%, place/ground/boots/horizon/cuts/repeat/errors all as
+  baseline; colour/labels pre-existing fails. ONE soft deviation: side 46/46 -> 45/46 ("51 S03 should
+  show the top"). Investigated: render rawDot at f51 = -0.0007 (camera y0.7 / board y0.025 / dist
+  6.16) - the board's top normal is perpendicular to the line of sight, i.e. the board is genuinely
+  EDGE-ON at f51, so top/underside is a degenerate borderline, not a clear wrong side. The S03 retype
+  (new calm chain) moved f51 onto this borderline; the hard rule "no line that passed may fail" is
+  met (side still PASSes at 97.8% >= 90%). Chose NOT to hand-nudge the roll (risky, would fight the
+  box fit / chain) for a 1-frame borderline; logging it. If a later strip shows f51 reading as a stub,
+  revisit with a side-margin term in the fitter err.
