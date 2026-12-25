@@ -46,6 +46,8 @@ export default {
     bauble: track([[240, [3.32, 0, -1.8]], [272, [3.32, 0, -1.8]]]),
   },
   rider: {
+    // T15m: neck channel scales the body where the sight line passes the boots (reach back to median)
+    neck: track([[242, 1.0], [243, 1.29], [244, 1.3], [245, 1.31], [246, 1.31], [247, 1.32], [248, 1.32], [249, 1.33], [250, 1.31], [251, 1.0]]),
     // ground points from the board box bottom rays x the camera height of each key
     // T10b session 38: recenter pass (fit-t02 --recenter, all boxes measured at 240-264);
     // 272 is covered (rider behind the bell) and untouched

@@ -39,6 +39,9 @@ export default {
   // the fitter cannot resolve yaw at f54 (the gift hides the body): keep it between the keys
   fitLock: (ch, f) => (ch === "yaw" && f === 54 ? 0.49 : undefined),
   rider: {
+    // T15m: the neck channel scales the body where the line of sight passes the boots farther than
+    // the rig reaches, bringing reach()[3] back to its median (and the small head up with it)
+    neck: track([[53, 1.0], [54, 1.47], [55, 1.38], [56, 1.31], [57, 1.0], [64, 1.0], [65, 1.29], [66, 1.3], [67, 1.3], [68, 1.3], [69, 1.0]]),
     pos: riderPos,
     yaw: track([[51, 0.15], [54, 0.1], [60, 0.05], [66, -0.05], [72, -0.1], [77, -0.25]]),
     // T09 session 29 zoom: the original's nose tip is the NEAR end at picture-left at 51, so the

@@ -68,6 +68,8 @@ export default {
   },
   // rider tracks from scripts/fit-t02.mjs (y locked to 0); 435 is covered, interpolated
   rider: {
+    // T15m: neck channel scales the body where the sight line passes the boots (reach back to median)
+    neck: track([[392, 1.0], [393, 1.34], [394, 1.32], [395, 1.29], [396, 1.0]]),
     pos: track([[393, [0.74, 0.07, -1.12]], [399, [0.67, 0.13, -0.73]], [405, [0.62, -0.1, -0.42]], [414, [-2.61, 0.05, 2.96]], [426, [-0.3, -0.1, -22.69]], [435, [-2.3, 0, -20.6]], [444, [-2.21, 0.18, -20.34]], [450, [-2.31, -0.07, -20.62]], [454, [-2.25, -0.02, -20.34]]]),
     // T10 session 31: lean down at the first beats - the lean swing lifts a boot sole through
     // the deck (no ankle joint) and the remake read black sole plates under the board

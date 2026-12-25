@@ -22,6 +22,8 @@ export default {
   // face-on close-up: the yaw search lands on back-facing local optima; keep it face-on
   fitLock: (ch, f) => (ch === "yaw" ? { 120: -0.1, 126: 0.05, 134: 0.2 }[f] : undefined),
   rider: {
+    // T15m: neck channel scales the body where the sight line passes the boots (reach back to median)
+    neck: track([[120, 1.0], [121, 1.29], [122, 1.32], [123, 1.34], [124, 1.36], [125, 1.37], [126, 1.37], [127, 1.36], [128, 1.32], [129, 1.0]]),
     pos: track([[120, [-0.01, 0.02, -3.51]], [126, [0.00, -0.00, -4.03]], [134, [0.16, 0.04, -3.84]]]),
     yaw: track([[120, -0.1], [126, 0.05], [134, 0.2]]),
     // T10c fit (out/fit-t10c-run2.txt, YXZ order): flat on the snow, top showing, running +34..+42

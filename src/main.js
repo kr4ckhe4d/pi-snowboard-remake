@@ -471,8 +471,11 @@ function applyShot(mod, t) {
   // T03d2: the rocker tips give the side-on board real silhouette height; in the air spins the
   // original board reads flat and thin, so spin frames scale the board down. riderScale scales the
   // body about body-local y 0.5 (the body box centre), so the body centre does not move
-  rider.board.scale.setScalar(r.boardScale ? r.boardScale(tf) : 1);
   const rk = (r.riderScale ? r.riderScale(tf) : 1) * (r.neck ? r.neck(tf) : 1);
+  // T15m: the neck channel stretches the body, and the steady clause (board length beside the
+  // rider, in WORLD units) fails on any body world-scale change - so the board scales with the
+  // neck too and the board-to-rider length ratio never moves (the T10d boardScale:=riderScale idea)
+  rider.board.scale.setScalar((r.boardScale ? r.boardScale(tf) : 1) * (r.neck ? r.neck(tf) : 1));
   rider.body.scale.setScalar(rk);
   // T15g1: crouch brings the whole upper body (jacket, head, arms) down toward the boots - the
   // original crouches at 102-114, 273-291, 333-345, 426-454, 483; the legs bridge compresses

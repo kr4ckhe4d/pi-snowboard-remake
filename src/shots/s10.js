@@ -59,6 +59,8 @@ export default {
     ]),
   },
   rider: {
+    // T15m: neck channel scales the body where the sight line passes the boots (reach back to median)
+    neck: track([[272, 1.0], [273, 1.33], [274, 1.35], [275, 1.37], [276, 1.39], [277, 1.42], [278, 1.44], [279, 1.55], [280, 1.58], [281, 1.61], [282, 1.64], [283, 1.64], [284, 1.56], [285, 1.52], [286, 1.49], [287, 1.42], [288, 1.35], [289, 1.0]]),
     // T15g2: 340-345 the board lies UNDER the hips again (boardOff z brought to ~0), so the root
     // carries the old board world z; without it the hips hang 0.45 m in front of the boots and the
     // trouser bridge (LMAX 0.185) cannot span it (the float seen on the 342 sheet)

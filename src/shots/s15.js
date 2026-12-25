@@ -48,6 +48,8 @@ export default {
   // rider tracks from scripts/fit-t02.mjs at every fitted key (the hop at 504-510 and the
   // fly-past 513-516 need y free); 525 is the exit, extended by hand
   rider: {
+    // T15m: neck channel scales the body where the sight line passes the boots (reach back to median)
+    neck: track([[496, 1.0], [497, 1.31], [498, 1.36], [499, 1.36], [500, 1.32], [501, 1.0], [502, 1.32], [503, 1.37], [504, 1.35], [505, 1.35], [506, 1.34], [507, 1.33], [508, 1.34], [509, 1.35], [510, 1.34], [511, 1.33], [512, 1.32], [513, 1.32], [514, 1.32], [515, 1.3], [516, 1.29], [517, 1.0]]),
     // T03f: at the standing keys the fitter sank root and board together (boardOff y -0.13);
     // the board middle then hides under the snow plane and only the rocker tips show. The board
     // sits ON the snow here (boardOff y -0.02), the hop keys 501-513 stay as fitted (airborne)

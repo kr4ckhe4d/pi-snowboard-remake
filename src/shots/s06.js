@@ -23,6 +23,8 @@ export default {
   },
   place: { bauble: track([[135, [-0.3, 0, -4.85]], [156, [-0.3, 0, -4.85]], [165, [2.6, 0, -4.6]]]) },
   rider: {
+    // T15m: neck channel scales the body where the sight line passes the boots (reach back to median)
+    neck: track([[149, 1.0], [150, 1.3], [151, 1.0]]),
     // T09 session 28: pos re-centred under the new lean (lean rotates the body about the root,
     // so +lean slides the head picture-right; the root moves back by ~0.53 rad * 0.74)
     // T10b session 38: recenter pass (fit-t02 --recenter, board boxes measured at 144-169):
