@@ -502,23 +502,48 @@ export function makeCapybara() {
 
   // muzzle: a soft pear-shaped bulge, 0.42 of the head box wide, whose rim fades to the face
   // colour so it runs into the cheeks without an edge; carved T (bar + stem) in a darker tone
-  const muzzleGeo = new THREE.SphereGeometry(0.095, 18, 14);
+  // rounded-box SDF of the two T strokes in head-local coords (bar y -0.03, stem y -0.075)
+  const rbox = (px, py, cx, cy, hx, hy) => {
+    const dx = Math.abs(px) - hx, dy = Math.abs(py - cy) - hy;
+    return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0);
+  };
+  // T15u: the T is a GROOVE pressed into the muzzle, not a raised dark-red tube (the reference
+  // close-up: a shallow channel with a darker floor, no protruding silhouette). The sphere gets
+  // the segments to carry the channel (36x28) and every vertex inside the T footprint (the old
+  // capsule dimensions, plus a 6 mm rounded falloff) is pushed 10 mm in along its radial and
+  // darkened a shade, so the walls read as a pressed edge.
+  const muzzleGeo = new THREE.SphereGeometry(0.095, 36, 28);
   {
     const p = muzzleGeo.attributes.position, col = new Float32Array(p.count * 3);
     for (let i = 0; i < p.count; i++) {
       let x = p.getX(i), y = p.getY(i);
+      const z = p.getZ(i);
       // pear: the upper half tapers inwards
       if (y > 0) x *= 1 - 0.28 * (y / 0.095);
-      p.setX(i, x);
       const rh = Math.sqrt(x * x + y * y) / 0.095;
       const w = Math.min(1, Math.max(0, (rh - 0.7) / 0.3));
       const sm2 = w * w * (3 - 2 * w);
-      // at the rim the vertex colour becomes the face albedo over the muzzle albedo
-      col[i * 3] = 1 - sm2 * 0.458;
-      col[i * 3 + 1] = 1 - sm2 * 0.481;
-      col[i * 3 + 2] = 1 - sm2 * 0.342;
+      // T15u groove: head-local = mesh local through the muzzle scale/position (0.895,1,0.6)+(0,-0.08,0.15)
+      const hx = x * 0.895, hy = y - 0.08;
+      const d = Math.min(rbox(hx, hy, 0, -0.03, 0.041, 0.011), rbox(hx, hy, 0, -0.075, 0.011, 0.046));
+      let gw = 1 - Math.min(1, Math.max(0, d / 0.006));
+      gw = gw * gw * (3 - 2 * gw);
+      if (gw > 0) {
+        const rl = Math.hypot(x, y, z) || 1;
+        const push = 0.010 * gw;
+        p.setXYZ(i, x - (x / rl) * push, y - (y / rl) * push, z - (z / rl) * push);
+      } else {
+        p.setX(i, x);
+      }
+      // at the rim the vertex colour becomes the face albedo over the muzzle albedo;
+      // the groove walls get a shade of AO
+      const g = 1 - 0.4 * gw;
+      col[i * 3] = (1 - sm2 * 0.458) * g;
+      col[i * 3 + 1] = (1 - sm2 * 0.481) * g;
+      col[i * 3 + 2] = (1 - sm2 * 0.342) * g;
     }
     muzzleGeo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    muzzleGeo.computeVertexNormals();
   }
   const muzzleMat = mat(C.muzzle, 0.9);
   muzzleMat.vertexColors = true;
@@ -534,15 +559,42 @@ export function makeCapybara() {
   // T15l: the carved T is a groove in the original, dark in sun AND shade; the global shade fill
   // (emissive = own colour x FILL_T/lum) would render any dark albedo at the fill luminance, so
   // the T - and the eye dashes - carry a low fillT floor (the T15j per-material override)
+  // T15u: the dark floor of the groove - a shell of the same sphere 3.5 mm inside it, kept only
+  // over the T footprint (+5 mm so the edge hides where the pressed wall crosses it), so it
+  // follows the muzzle's curvature: no protruding silhouette, no broken stem. Same albedo and
+  // fillT floor as the old tube (dark in sun AND shade; the skin gate reads this patch).
   const carveMat = mat(C.carve, 0.9);
   carveMat.userData.fillT = 0.018;
-  const tBar = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.06, 4, 8), carveMat);
-  tBar.rotation.z = Math.PI / 2;
-  tBar.position.set(0, -0.03, 0.198);
-  head.add(tBar);
-  const tStem = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.07, 4, 8), carveMat);
-  tStem.position.set(0, -0.075, 0.205);
-  head.add(tStem);
+  const shellGeo = new THREE.SphereGeometry(0.0915, 72, 56).toNonIndexed();
+  {
+    const p = shellGeo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      let x = p.getX(i), y = p.getY(i);
+      if (y > 0) x *= 1 - 0.28 * (y / 0.095);
+      p.setX(i, x);
+    }
+    const keep = [];
+    for (let t = 0; t < p.count; t += 3) {
+      let ok = true;
+      for (let i = t; i < t + 3; i++) {
+        const d = Math.min(rbox(p.getX(i) * 0.895, p.getY(i) - 0.08, 0, -0.03, 0.041, 0.011),
+          rbox(p.getX(i) * 0.895, p.getY(i) - 0.08, 0, -0.075, 0.011, 0.046));
+        if (d > 0.005) ok = false;
+      }
+      if (ok) keep.push(t, t + 1, t + 2);
+    }
+    const pos = new Float32Array(keep.length * 3);
+    for (let i = 0; i < keep.length; i++) {
+      pos[i * 3] = p.getX(keep[i]); pos[i * 3 + 1] = p.getY(keep[i]); pos[i * 3 + 2] = p.getZ(keep[i]);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.computeVertexNormals();
+    const shell = new THREE.Mesh(g, carveMat);
+    shell.scale.set(0.895, 1.0, 0.6);
+    shell.position.set(0, -0.08, 0.15);
+    head.add(shell);
+  }
 
   // T15b: the marker the face gate measures - an Object3D at the crossbar of the carved T, its
   // own axes the head's (+z out of the face, +y to the top of the head). The head's rotation

@@ -66,8 +66,11 @@ export default {
       // pops the bell forward-right as it exits (at 299 its box clears the body by 2 px). The
       // between midpoint 296 (pair 291-300) stays ~7% - no new flag. Lateral-only alternatives
       // (x -0.40/-0.75) would cost a between flag at 296 (~19%) - do not use them.
-      [273, [0.25, 0.31, 1.84]], [282, [0.23, 0.32, 1.71]], [291, [0.17, 0.31, 1.78]],
-      [293, [-0.2, 0.27, -0.55]], [294, [-0.25, 0.25, -0.6]], [298, [-0.2, 0.15, -0.7]], [300, [0.24, 0.1, 0.96]],
+      // T15u: the close bell STANDS ON THE FLAT SNOW (rim y 0) at the solved snow points, and the
+      // mod.scale bell track (s' = D'/D) keeps the screen place and size of the old raised track;
+      // the windowed white dome under it is gone (the original has flat snow, frame 282).
+      [273, [-0.01, 0, -0.75]], [282, [-0.05, 0, -1.1]], [291, [-0.03, 0, -1.2]],
+      [293, [-0.4, 0, -3.92]], [294, [-0.37, 0, -3.64]], [298, [-0.07, 0, -2.3]], [300, [0.39, 0, 0.16]],
       [315, [8, 0.3, 6]], [327, [9, 0, 4]],
       [333, [9, 0, 4]], [345, [4.19, 0.14, -20.07]], [348, [2.3, 0.09, -14.91]], [351, [1.3, 0.76, -15.36]],
       [354, [-0.81, 0.63, -13.33]], [357, [-1.22, 0.86, -15.07]], [360, [-1.31, 0.29, -11.33]],
@@ -132,23 +135,19 @@ export default {
     armL: track([[273, [0.5, -0.5, 0]], [282, [0.5, -0.5, 0]], [291, [0.5, -0.5, 0]], [300, [0.15, -1.15, 0]], [309, [0.15, -1.1, 0]], [315, [0.15, -1.1, 0]], [321, [0.15, -1.1, 0]], [327, [0.15, -1.1, 0]], [333, [0.9, -0.2, 0]], [339, [0.15, -1.1, 0]], [345, [1.1, -0.1, 0]], [348, [0.35, -0.9, 0]], [351, [1.0, 0.2, 0]], [354, [1.0, 0.2, 0]], [357, [0.9, 0.2, 0]], [360, [0.7, 0.3, 0]]]),
     armR: track([[273, [1.25, 0, 0]], [282, [1.25, 0, 0]], [291, [1.6, -0.3, 0]], [300, [0.15, -1.15, 0]], [309, [0.15, -1.1, 0]], [315, [0.15, -1.1, 0]], [321, [0.15, -1.1, 0]], [327, [0.15, -1.1, 0]], [333, [0.3, -0.9, 0]], [339, [0.15, -1.1, 0]], [345, [1.1, -0.1, 0]], [348, [0.35, -0.9, 0]], [351, [2.3, -0.3, 0]], [354, [0.4, -2.2, 0]], [357, [1.9, -0.5, 0]], [360, [1.7, -0.4, 0]]]),
   },
+  // T15u: per-key bell scale = distance ratio of the seated solve; 1 from 315 on (the far bell
+  // during the spin keeps its old size and its windowed rises)
+  scale: { bell: trackLinear([[273, 1.508], [282, 1.525], [291, 1.492], [293, 1.401], [294, 1.36], [298, 1.188], [300, 1.118], [315, 1]]) },
   fitLock: (ch, f) => (ch === "yaw" ? { 273: -0.7, 282: -0.6, 291: -0.5, 300: -0.15, 309: -1.1, 315: -0.7, 321: -0.4, 327: -0.2, 333: -0.3, 339: 0.6, 345: 0, 348: 2.2, 351: 3.14, 354: 4.71, 357: 5.6, 360: 6.28 }[f] : undefined),
   // skyline (T03f): like S09 but the camera is lower and nearer the tree line: the original's
   // spruces stand ~36-45 m out, bases just under the horizon (0.38-0.42), tops at ~0.25-0.30,
   // slender. The jump (346-360) looks up past the tree line: plain sky, so the skyline is
   // windowed to 273-345 (d.f)
   decor: [
-    // T15f: the old s 1.8 heap at z 2.0 stood between the camera and the rider's board at
-    // 296-312 (seen: board 0-16%). The original shows flat snow there (frame 282) with the bell
-    // standing on it; a small windowed rise under the bell's own place keeps it seated and is
-    // clear of every sight line to the board (checked per frame by hand geometry)
-    // T15f session 102: two small windowed rises (the handoff variant): the taller one seats the
-    // close bell at its old height, the low one the bell at 300; both clear the sight line to the
-    // board at 296-312 (the old s 1.8 dome spanned the whole corridor and hid the board)
-    { t: "hill", p: [0.25, 1.6], s: 0.9, sy: 0.55, f: [273, 295] },
-    // T15f: window ends at 304 - past that the bell has left and the flat lens of the rise
-    // stood alone on the snow as a smooth white ellipse at 306-312 (the original is flat there)
-    { t: "hill", p: [0.3, 1.5], s: 0.8, sy: 0.3, f: [296, 304] },
+    // T15f/T15u: the old s 1.8 heap at z 2.0 stood between the camera and the rider's board at
+    // 296-312 (seen: board 0-16%); the small windowed rises that replaced it read as a smooth
+    // white dome under the bell (frame 282: the original has flat snow). T15u seats the close
+    // bell on the flat snow instead (place.bell + scale.bell); the far bell's rises below stay.
     // T15i: small rises under the far bell during the spin (windowed to the air time), at the
     // re-fitted bell places with their tops (0.7*s*sy) ~5 cm under the bell's rim
     // T15f: each rise sits under ONE bell key frame - with the shared window [346,360] all five

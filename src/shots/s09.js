@@ -34,13 +34,11 @@ export default {
   },
   place: {
     stocking: track([[240, [0, 0, 0]], [272, [0, 0, 0]]]),
-    // T15i: re-fit to the reshaped bell (fit-props s09:bell:1, free y): the entry at 264 is a
-    // small sliver at the right edge (the original's is far, on a rise), and by 272 it stands
-    // sunk in the snow heap here
-    // T15f: the bell seats on the snow (rim at ~0.05-0.12), as the original's stands (frame 266:
-    // rim on the snow, contact shadow); the old y 0.2-0.45 sat it on the big heap that covered
-    // the rider's board from the camera at 262-272 (the seen line)
-    bell: track([[240, [2.18, 0.12, -0.33]], [258, [2.4, 0.1, -0.2]], [264, [3.33, 0.05, 2.25]], [272, [2.13, 0.1, 0.45]]]),
+    // T15u: the bell STANDS ON THE FLAT SNOW (rim y 0), seated by solving each key's snow point
+    // so the rim keeps the screen place the old raised track had (scripts/probe-t15u-bell.mjs);
+    // the mod.scale bell track keeps the screen size (s' = D'/D). The old white dome under it is
+    // gone - the original has flat snow there.
+    bell: track([[240, [2.4, 0, -1.6]], [258, [2.49, 0, -0.89]], [264, [3.38, 0, 2.02]], [272, [2.15, 0, -0.04]]]),
     // the row behind, unprojected from the 258 sheet (screen 0.10/0.49/0.64/0.94 of the width at
     // depths 14/16/15/13 m): snowman left, then banner, gift, bauble left to right (not measured)
     snowman: track([[240, [-1.31, 0, -2.8]], [272, [-1.31, 0, -2.8]]]),
@@ -94,17 +92,17 @@ export default {
     boardRoll: track([[240, -0.652], [241, -0.610], [242, -0.567], [243, -0.525], [244, -0.482], [245, -0.440], [246, -0.397], [247, -0.355], [248, -0.312], [249, -0.270], [250, -0.231], [251, -0.192], [252, -0.153], [253, -0.114], [254, -0.074], [255, -0.035], [256, 0.004], [257, 0.043], [258, 0.082], [259, 0.085], [260, 0.087], [261, 0.090], [262, 0.093], [263, 0.095], [264, 0.098], [265, 0.098], [266, 0.098], [267, 0.098], [268, 0.098], [269, 0.098], [270, 0.098], [271, 0.098], [272, 0.098]]),
     boardPitch: track([[240, -0.120], [241, -0.116], [242, -0.112], [243, -0.109], [244, -0.105], [245, -0.101], [246, -0.097], [247, -0.094], [248, -0.090], [249, -0.086], [250, -0.087], [251, -0.087], [252, -0.088], [253, -0.089], [254, -0.089], [255, -0.090], [256, -0.091], [257, -0.091], [258, -0.092], [259, -0.092], [260, -0.092], [261, -0.092], [262, -0.092], [263, -0.092], [264, -0.092], [265, -0.092], [266, -0.092], [267, -0.092], [268, -0.092], [269, -0.092], [270, -0.092], [271, -0.092], [272, -0.092]]),
   },
+  // T15u: per-key bell scale = distance ratio of the seated solve (screen size stays as fitted)
+  scale: { bell: trackLinear([[240, 1.098], [258, 1.06], [264, 1.027], [272, 1.051]]) },
   // read ONLY by the offline fitters: the yaw is set by eye from the sheet
   fitLock: (ch, f) => (ch === "yaw" ? { 240: -0.3, 249: -0.1, 258: 0, 264: 0.3, 272: 0.5 }[f] : undefined),
   // skyline (T03f): the original's spruces stand 40-60 m out with their bases at the measured
   // horizon (0.30-0.39) and their tops clipped or near the top edge: tall (12-16 m) and slender
   // (sx ~0.4 of the stubby stand-in cone). Two rows; hills peek through the gaps behind them.
   decor: [
-    // T15f: the old s 1.8 heap (top 0.47) stood IN FRONT of the rider's sight line at 262-272 and
-    // hid the board (seen). The original (frame 266) shows flat snow there with the bell standing
-    // on it; only small windowed rises remain, under the bell's own place, clear of the line of
-    // sight to the board (checked per frame: the rider passes left/behind them)
-    { t: "hill", p: [2.3, -0.25], s: 0.9, sy: 0.3, f: [240, 258] },
+    // T15f/T15u: the old s 1.8 heap (top 0.47) stood IN FRONT of the rider's sight line at
+    // 262-272 and hid the board (seen); the small windowed rise that replaced it read as a white
+    // dome under the bell. T15u seats the bell on the flat snow instead (see place.bell).
     { t: "bank", p: [0, -46], w: 80, d: 12, top: 1.9 },
     // T06: the original row runs diagonally - near and bushy at the left (f240: trees ~0.55 of
     // the picture height at ~25 m), far and slender at the right (f272: spires at ~55 m) with the
