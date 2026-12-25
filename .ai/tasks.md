@@ -1225,7 +1225,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
      and boots a lower fill of their own (0.02 and 0.03 in the trial).
   Done when: `check` passes build, rider, lens, cloth, neck, goggles, skin, face, hands, chest, stance, steady, legs, posture,
   place, between and size, and no other line gets worse; `compare S02 S05 S10 S15 --zoom rider` shows the same figure.
-- [~] **T15q Boots, board, face and the finish.** (added from outside the loop by Claude) New lines: `deck`, `front`.
+- [x] **T15q Boots, board, face and the finish.** (added from outside the loop by Claude) New lines: `deck`, `front`.
   NOTE session 120 PARTIAL: `deck` DONE - the board rock in src/models/capybara.js makeBoard() is
   now a C1 blend (parabola into a straight 28 deg ramp from |x| 0.24, tip rise ~0.096) and the
   live DECK replica measures [28, 0.096] (limit <=38 / 0.06-0.135); NOT yet re-run: the things
@@ -1235,6 +1235,13 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   t15q.mjs (new) gives the screen boxes they were derived from. Left: type the three tracks,
   run the things loop + full check (deck+front PASS, nothing worse), look at compare S06 S10 S14
   S15 --zoom rider, then tick.
+  NOTE session 121 DONE: deck verified (things loop clean, no board rows; full check deck PASS 28 deg / 0.10)
+  and the three front place-tracks typed exactly as designed (s06 bauble behind-right 160-166, s10 bell
+  behind-left 294-298 plus one extra 293 key so the sampled frame 292 is clear, s15 banner2027 behind the
+  rider 513-516). Full check (out/check-t15q-s121-front.log): front PASS 0 misses, deck PASS, seen 7/259,
+  between 6/313, place/size/things unchanged; only the 9 external fails remain. Done-when sheets
+  compare S06 S10 S14 S15 --zoom rider + stills f160/f294/f296/f514 looked at. Residual VISUAL bullets
+  (bell snow mound, nose-T groove form) are not gated and not in the Done-when -> new task T15u.
   - Boots (`reference/objects/board.jpg`, `capybara.jpg`): one sturdy shoe 0.6 hw long, 0.37 wide, 0.33 high, round toe, thick
     dark tread sole with a thin light line above it, two light straps with small silver buckles over the instep; the trouser
     leg goes straight into it. Yours are two balls with white sticks standing out at the sides on long black slabs.
@@ -1251,6 +1258,14 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     the bell (yours stands before him, at f294 he cannot be seen at all), from f332 on in front of the wreath. The white mound
     under the bell goes away, the original has flat snow there.
   Done when: `check` passes `deck` and `front` and no other line gets worse; `compare S06 S10 S14 S15 --zoom rider` looked at.
+- [ ] **T15u T15q residual polish: the bell snow mound and the nose-T groove.** (found session 121) Two
+  visual items the T15q body lists but its Done-when does not gate and no line measures: (1) the smooth
+  white dome under the bell in S09/S10 (the windowed rise that seats the bell) reads as a mound where the
+  original has flat snow - flatten it but keep the bell seated on the snow line; (2) the nose T is a raised
+  dark-red tube, the reference wants a shallow groove pressed into the muzzle with a floor a little darker
+  than the muzzle (the size is already right, 0.19 hw wide x 0.24 high, stroke 0.055 - do not resize).
+  Done when: `check` shows no line worse (face, skin, boots, things, place all still pass) and
+  `compare S10 --zoom rider` plus a face close-up show flat snow under the bell and a grooved T.
 - [ ] **T15s The spruces, second pass.** (added from outside the loop by Claude) `trees` passes, but beside the original the
   trees look wrong, and some stand where it has none. New lines in `check`: `forest` (the picture in cells of 40 pixels: is
   there fir green where the original has it; both maps of every key frame are in `out/check.json` under "forest") and

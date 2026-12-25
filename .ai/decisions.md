@@ -2219,3 +2219,25 @@ final fix commit).
 - Rejected: fixing cloth by lowering fillT under #3f4250 (the b error is hue-driven, not luminance-
   driven; a lower ft also weakens the toe escape that homogenised the shade cloud); #363a6d (sparse
   corner, measured); accepting things 13 or cloth 14 (hard rules).
+
+## Session 121 (T15q finish: deck verify + front type)
+- Typed the three front place-tracks exactly as designed in s120 (s06 bauble 160/162/166, s10 bell
+  294/298, s15 banner2027 513-516), then added ONE key the design did not have: s10 bell
+  `[293,[-0.2,0.27,-0.55]]`. Reason: frame 292 is sampled by front/seen (every 2nd frame) and with
+  only 291->294 the bell was still IN FRONT at 292 (probe: z 1.18 vs body -0.38, box right edge 341
+  vs body left 325 = a 16 px sliver over the rider). The 293 key puts the bell behind at 293 and
+  shrinks/moves it left at 292 (probe: box right 330, z 0.65; 5 px sliver, and the bell silhouette
+  at its right edge is thin), while touching NO verified value: 294/296/298 (behind, as designed)
+  and the original key frames 273/282/291/300 are unchanged, and the between pair (291,300)->296
+  interpolates 294->298 so 293 does not move it. Verified: probe + full check (front PASS 0 misses,
+  seen 7/259 and between 6/313 unchanged).
+- Ticked T15q [x]: its Done-when is exactly "check passes deck and front and no other line gets
+  worse; compare S06 S10 S14 S15 --zoom rider looked at". Deck PASS (28 deg / 0.10), front PASS
+  ("nothing stands in front of the rider where the original has nothing there"), no line worse (only
+  the 9 external fails remain: extra, map, backdrop, forest, alike, sharp, furrow, spruce, colour),
+  all four rider sheets + stills f160/f294/f296/f514 looked at (bauble behind-right, bell
+  behind-left, banner behind rider all read like the original).
+- The T15q body's remaining VISUAL bullets are NOT in its Done-when and are not gated: the white
+  snow dome under the bell (original has flat snow) and the nose-T form (raised dark-red tube vs a
+  shallow groove, size already right per the s121 external correction). Left as new task T15u so
+  they are not lost; doing them now would risk the passing face/skin/boots gates for no gate gain.
