@@ -512,3 +512,14 @@ Session 7 (T03a finish, strips S09-S11):
 - Session 30 (T10): S09 240 body size stays x1.34 (gate edge) - the original body box there has its
   top 34 px below its head box top, an unreliable measurement; same value as session start, so no
   regression.
+
+## Session 31 (T10 finish)
+- S11: accepted residuals after the round-1 pose fix (lean 0.62/0.7/0.6/0.5/0.48, root y onto the
+  snow, boardOff y 0.02, armL 1.6 at 361, boardScale 1.12, headScale 0.94 at 372-392): (a) boots do
+  not tilt with a leaning body or a tilted deck (no ankle joint, T08 residual class) - visible as a
+  boot/deck gap at 361-392 where the original's ankles bend; a rig change (boot group + channel)
+  was considered and rejected: it would touch the nine sheet-verified shots of T09 for a residual
+  T08 already accepted. (b) head reads 33-41 px high at 372-392 with the body matched: the original
+  tucks the head into the shoulders; there is no head-position channel and headScale moves the
+  centre not the height. (c) board dy -26..-32 at 384/392: the diagonal board's box centre rides
+  above a flat board's; fitter residual class.

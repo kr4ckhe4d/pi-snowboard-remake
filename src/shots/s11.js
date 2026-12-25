@@ -32,19 +32,29 @@ export default {
   },
   rider: {
     pos: track([
-      [361, [-0.12, 0.39, -2.58]], [366, [-0.2, 0.25, -1.9]], [372, [-0.28, 0.14, -1.23]],
-      [384, [-0.3, 0.05, -0.94]], [392, [-0.29, 0.07, -0.67]],
+      [361, [-0.12, 0.16, -2.58]], [366, [-0.2, 0.1, -1.9]], [372, [-0.28, 0.05, -1.23]],
+      [384, [-0.3, 0.0, -0.94]], [392, [-0.29, 0.0, -0.67]],
     ]),
-    lean: track([[361, 0.83], [366, 0.85], [372, 0.8], [384, 0.6], [392, 0.55]]),
+    // T10 session 31: the sheet's lean is ~35 deg at the landing and ~30 from 372 on; the old
+    // 0.83/0.8 read as near-horizontal with the legs swinging out
+    lean: track([[361, 0.62], [366, 0.7], [372, 0.6], [384, 0.5], [392, 0.48]]),
     // face towards the camera from 372 on, front-left at the landing; locked for the fitter
     yaw: track([[361, -0.6], [366, -0.3], [372, 0.1], [384, 0.1], [392, 0.1]]),
     boardYaw: track([[361, 0.22], [366, 0.4], [372, 0.57], [384, -0.18], [392, -0.18]]),
     boardPitch: track([[361, 0.18], [366, 0], [372, -0.18], [384, -0.18], [392, -0.18]]),
-    boardOff: track([[361, [0.25, -0.15, 0.45]], [366, [0.1, 0, 0.3]], [372, [-0.05, 0, 0.18]], [384, [0.14, -0.01, -0.42]], [392, [0.15, -0.05, -0.45]]]),
+    // T10 session 31: boardOff y 0.02 = the sole on the deck and the deck on the snow (the old
+    // -0.15..0 floated the board 25-30 px above the snow with the boots in the air)
+    boardOff: track([[361, [0.25, 0.02, 0.45]], [366, [0.1, -0.02, 0.3]], [372, [-0.05, 0.02, 0.18]], [384, [0.14, 0.02, -0.42]], [392, [0.15, 0.02, -0.45]]]),
+    // T03d2 pattern: the S11 board reads x0.78-1.03, a touch small side-on
+    boardScale: track([[361, 1.12], [392, 1.12]]),
+    // T10 session 31: the head reads x1.05-1.11 at 372-392; scaled about its own centre
+    headScale: track([[361, 1], [372, 0.94], [392, 0.94]]),
     // T10: the sheet shows the landing with one arm out and one up, and from 372 on the raised
-    // arm beside the beanie (the near arm up, the far arm down towards the hat)
-    armL: track([[361, [1.2, 0, 0]], [366, [0.8, 0, 0]], [372, [0.7, -0.4, 0]], [384, [0.7, -0.4, 0]], [392, [0.7, -0.4, 0]]]),
-    armR: track([[361, [1.9, -0.3, 0]], [366, [1.5, -0.2, 0]], [372, [1.9, -0.3, 0]], [384, [1.9, -0.3, 0]], [392, [1.9, -0.3, 0]]]),
+    // arm beside the beanie (the near arm up, the far arm down towards the hat). Session 31:
+    // with lean ~0.6 the body tips the left arm down ~35 deg, so its spread has to open to ~1.6
+    // to read out-and-slightly-below-horizontal like the original; the right arm up ~1.75
+    armL: track([[361, [1.6, 0, 0]], [366, [0.8, 0, 0]], [372, [0.7, -0.4, 0]], [384, [0.7, -0.4, 0]], [392, [0.7, -0.4, 0]]]),
+    armR: track([[361, [1.75, -0.3, 0]], [366, [1.5, -0.2, 0]], [372, [1.9, -0.3, 0]], [384, [1.9, -0.3, 0]], [392, [1.9, -0.3, 0]]]),
   },
   fitLock: (ch, f) => (ch === "yaw" ? { 361: -0.6, 366: -0.3, 372: 0.1, 384: 0.1, 392: 0.1 }[f] : undefined),
   // skyline (T03f): the original's spruces cluster at the right, bases at the horizon (0.385),
