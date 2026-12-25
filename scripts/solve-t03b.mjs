@@ -17,9 +17,9 @@ const HZ = {
   S13: {}, S14: {},
 };
 const ANCH = {
-  S12: { beanie: [0, 0], house: [-1.6, -0.3] }, // world of the anchor things, typed by hand
-  S13: { house: [-1.6, -0.3] }, // wreath implied from this camera
-  S14: { wreath: [0, -18.7] },
+  S12: { beanie: [0, 0], house: [-1.6, -20] }, // world of the anchor things, typed by hand
+  S13: { house: [-1.6, -20] }, // wreath implied from this camera
+  S14: { wreath: [0, -38.3] },
 };
 
 function horizonOf(id, keys) {

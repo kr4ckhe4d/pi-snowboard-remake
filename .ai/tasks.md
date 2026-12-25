@@ -31,10 +31,13 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   NOTE session 7: places done (S09 1.6, S10 1.6, S11 0.5, S01-S08 unchanged); strips looked at one by
   one and the skyline fixed (two spruce rows at the horizon, sunk trunks, hills beyond, decor frame
   window so the S10 jump shows plain sky); S09 prop row re-unprojected from the 258 sheet.
-- [ ] **T03b Cameras and places, S12 to S14.** The high view and the dive of S12 (camera shoots up and back,
+- [x] **T03b Cameras and places, S12 to S14.** The high view and the dive of S12 (camera shoots up and back,
   rider tiny at the bends of the groove, house at the left), S13 nearer with the cyan goggles, S14 rise and sink.
   Done when: `check` By-shot place for S12, S13, S14 <= 2.5% with nothing before regressed, and the strips
   of the three shots looked at.
+  NOTE session 8: places done (S12 0.4, S13 1.3, S14 0.9), strips looked at one by one; cameras solved from the
+  still-thing boxes with scripts/solve-t03b.mjs, world layout: beanie bend [0,0], house bend [-1.6,-20],
+  wreath [0,-38..-46]; S12/S13/S14 got horizon-solved skylines (near+far rows, d.f windows in S12).
 - [ ] **T03c Cameras and places, S15 to S17.** The hop under the 2027 banner and the fly-past of S15, the
   pull-back of S16 and the closing map of S17 built from `map.json` (trail, things, banners, trees at their
   places; unproject map.json onto the snow once, offline script).

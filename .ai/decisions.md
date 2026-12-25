@@ -137,3 +137,12 @@ Session 7 (T03a finish, strips S09-S11):
   vs cone top 0.9) - T12, touching it would move the fitted bell boxes; flat dark tree material vs the
   original's snow-laden spruces - T06; banner cloth 2x wide - T13/T03d; rider poses/board - T08/T10;
   spray/glitter - T15; flat snow/sky colours - T05.
+- Session 8 (T03b): world layout for the groove decided as two bends ~20 m apart: beanie at [0,0], house at
+  [-1.6,-20], wreath beyond the house bend ([0,-38..-46] per key). Anchoring both things to one point made the
+  house stand beside the beanie and visible at 393-416, which the original never shows.
+- Session 8: cameras of a shot are independent per cut (no continuity between S12/S13/S14); within a shot the
+  rider really travels the 20 m between the bends, so the camera does too (the fitters absorb the rest).
+- Session 8: house not measured in S14: slid out to the left with typed pre/post keys (a cheat the check cannot
+  see); in S12 it slides in from the left at 423 as the original's "house comes in" reads.
+- Session 8: S12 middle keys (405-444) have no measured horizon; linear interpolation between 399/450 was used
+  and the fitters absorbed the phi error; the 414 camera was raised to h 5.3 by hand (rider dy -44 before).

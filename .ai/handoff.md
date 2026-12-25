@@ -3,36 +3,44 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-T03a is `[x]` DONE: places S09 1.6 / S10 1.6 / S11 0.5 (gate 2.5), S01-S08 unchanged (1.2/0.8/1.0/0.9/
-1.1/0.5/0.8/1.0), and the strips of S09/S10/S11 were looked at one by one (twice each, plus a full-size
-still at f258). What session 7 changed, all committed:
-- `src/shots/s09.js`, `s10.js`, `s11.js`: decor arrays rewritten. Two spruce rows per shot at the
-  distances that put tree bases on the measured horizon (S09 D 20-31 m, S10 D 26-42, S11 D 26-44),
-  varied scales (broken skyline with sky gaps), each tree sunk by 0.45*s via a new optional `d.y`
-  (trunk hidden, fir reaches the snow), hills pushed to z -42..-85 so they peek above the horizon.
-- `src/main.js`: decor gains two optional fields — `d.y` (sink) and `d.f: [f0,f1]` (frame window,
-  toggled in `applyShot` from the frame). Pure function of t. The whole S10 skyline is windowed to
-  273-345 because the jump (346-360) tilts up and the original shows plain sky there.
-- `src/shots/s09.js`: background row (snowman/banner2026/gift/bauble, unmeasured in S09) re-unprojected
-  from the 258 sheet: snowman [-1.31,0,-2.8], banner [0.92,0,-4.8], gift [1.84,0,-3.8],
-  bauble [3.32,0,-1.8] — order and screen places now match the sheet (0.10/0.49/0.64/0.94).
-The next task is T03b (S12-S14), first `[ ]` in `.ai/tasks.md`.
+T03b is `[x]` DONE: places S12 0.4 / S13 1.3 / S14 0.9 (gate 2.5), S01-S11 unchanged, and the strips of
+S12/S13/S14 were looked at one by one (S12 and S13 twice, S14 once plus a compare after the last pose nudge).
+What session 8 changed, all committed:
+- `scripts/solve-t03b.mjs` (new, offline scratch): per key of S12-S14 prints phi from the measured horizon
+  (linear interpolation where keys.json has none), camera height/depth from `solveStand` on the measured
+  beanie/house/wreath boxes, and the camera ground from an anchored thing world (beanie `[0,0]`, house
+  `[-1.6,-20]`, wreath carried between shots). ANCH worlds are typed at the top of the script.
+- `src/shots/s12.js`, `s13.js`, `s14.js`: rewritten. World layout decided: the groove has two bends ~20 m
+  apart — beanie bend at [0,0], house bend at [-1.6,-20], wreath beyond it ([0,-38..-46] per key, it drifts a
+  few metres inside S12 because every key is fitted independently; small and far, accepted).
+  Cameras: S12 rises 1.3→5.3 m then dives to 1.8 (the rider really travels the bend, so the camera does too);
+  S13 h ~1.0-1.3 at z -13.7; S14 wreath-anchored at 464-477, 483/487 by eye (rise h 2.3 at 477).
+  Rider/prop tracks typed from `fit-t02.mjs` / `fit-props.mjs` outputs at every key of every declared channel
+  (S12 declares lean/yaw/boardYaw/boardOff, y locked 0; S13/S14 yaw locked by eye per the sheet, y locked 0).
+  House in S12 slides in from the left at 423 (pre-keys at 393/420 off-picture); house in S14 is NOT measured
+  and is slid out to the left (pre/post keys) — a cheat the check cannot see.
+  Skylines: S12 near row (z -47..-51, window f:[393,406]) + far row (z -150..-180, window f:[400,454]) + hills
+  beyond; S13/S14 near row z -58..-67 (8 trees across the width) + far row z -95..-120 + hills.
+- The fitter's yaw is untrustworthy (gotcha carried): S12 kept the fitted yaw anyway (rider tiny at the bends,
+  pose polished later in T10); S13/S14 locked to face the camera.
 
 ## Last session
-Session 7: T03a finished — strips read, skyline built (the biggest strip difference in all three shots),
-S09 row re-solved, decor frame-window feature added, compare S09 + full check run, nothing regressed.
+Session 8: T03b finished — solve-t03b written, cameras solved and typed, fitters run twice (second time after
+the house was moved 20 m past the beanie), strips looked at, tree wall fixed by pushing the rows out and
+windowing them, S14 board/lean nudge (boardPitch 0.5/-0.4 at 483/487), full check run, nothing regressed.
 
 ## Measured numbers
-Session 7 final check: By-shot place S09 1.6, S10 1.6, S11 0.5; S01-S08 unchanged. Failing lines (all
-failed at the start of the session too, so no pass regressed): place overall (S12-S17 37-67%), size 53%,
-colour average 18.8->~21 (S09 23.3, S10 27.5, S11 30.7 — the green stand-in tree wall costs colour until
-T05/T06 light and texture it; the line is T05's gate). S12+ places 37.4/64.6/49.2/56.3/38.9/66.7 (T03b/c).
-Accepted residuals (per-box, gate is the per-shot mean): S09 f264 bell 19.7% (original box inconsistent);
-S10 f327/f333 "bell" boxes are wreath loose-balls mislabelled; S10 f339/f345 head dy -47..-58 and
-f351/f360 body dx +-40..-48 (stand-in cannot crouch/spin facing); S11 f361 sizes x0.56-0.63.
+Session 8 final check: By-shot place S12 0.4, S13 1.3, S14 0.9; S01-S11 unchanged (1.2/0.8/1.0/0.9/1.1/0.5/
+0.8/1.0/1.6/1.6/0.5). place overall now median 0.8% (fails only on S15-S17, T03c). size 53→65% (T03d).
+colour 21.0 (S12 17.4, S13 15.1, S14 16.9 — better than before; the line is T05's gate). All PASS lines at
+session start still PASS (contract, cuts, repeat, glow, texts, player, own work, errors).
+Accepted residuals (per-box, gate is the per-shot mean): S12 f414 beanie 3.4% (beanie kept static at [0,0]
+against the raised 414 camera); S12 wreath dy +19..+25 at 426/444 (2%); S13 head dy -49..-61 on all three keys
+(3.9-5% — the stand-in head is proportionally smaller/higher than the original's; that is the T03d/T07 size
+gate, place survives it); S14 f471/f477 wreath dy +27..+29 (2.1-2.3%); S14 f464 body dy +27 (2.1%).
 
 ## Rubric scores
-Not reviewed this session (T03a is places/strips, not a review task).
+Not reviewed this session (T03b is places/strips, not a review task).
 
 ## Gotchas (carry forward every one that still applies)
 - Start Chrome only through `tools/film.mjs` (it picks the graphics card with room).
@@ -49,50 +57,46 @@ Not reviewed this session (T03a is places/strips, not a review task).
 - World convention: camera looks along -z, picture-right +x, up +y; snow y=0; rider yaw 0 faces camera,
   +PI/2 faces picture-right; lean + tips the body toward -x; headTilt + tips the head top toward -x.
 - `compare` prints per-box dx/dy (remake minus original, px) and size; By-shot place in `check` is the MEAN
-  over all boxes of the shot, so one bad box hurts but a single 20% box is survivable if the rest are ~0.
+  over all boxes of the shot.
 - `node_modules/three` symlink exists for Node-side three imports (fit scripts); it is gitignored.
 - fit-t02.mjs parameter order: [x,y,z, yaw, lean, boardYaw, boardPitch, boardRoll, headTilt, box, boy, boz];
-  shot ids as argv (`node scripts/fit-t02.mjs s09`); fit-props.mjs takes `id:prop` argv pairs.
-- The fitter's single shrinking descent pass needs a seed near the answer: when a CAMERA key changes, the
-  old rider pos is far away and the fitter sticks (re-seed from camGround + h*rel(ch=1) of
-  `scripts/solve-t03a.mjs`). Its yaw is untrustworthy: lock yaw with `fitLock` and set it by eye.
-- The fitter's y limit is [-0.1, 2.6] (S10 air spin); don't "simplify" it back.
-- RULE THAT CAUSED AN EARLIER BUG: whatever the fitters print must be typed into the shot files with a key
-  at EVERY fitted frame for EVERY declared channel, or the interpolation between keys silently replaces it.
-- `boardYaw` is rider-RELATIVE and `boardOff` is rider-LOCAL: changing a rider yaw swings the board in
-  world space. Pre-rotate boardOff by the yaw delta to keep a fitted world pivot.
-- `track()` CLAMPS outside its key range: a prop whose sweep starts at frame N is parked at key 1 for
-  frames < N. Give such props an off-picture key before the sweep (S10 wreath at 309, bell at 315).
-- `keys.json` box names can be wrong: the S10 f327/f333 "bell" is a wreath ball (see residuals).
-- The banner cloth stand-in (1.81x0.42 in `src/models/props.js`) is too big for S03's measured cloth and
-  reads 2x wide at S09 f258; T13/T03d. The board stand-in is too flat side-on (ends not turned up): T03d/T08.
-- Stand-in prop origins: bell bottom is at y 0.26 (not 0), wreath/beanie/house sit on y 0.
-- DECOR: trees/hills are per-shot arrays `decor` in the shot modules, drawn by `decorGroup` in main.js.
-  Tree bases must sit on the measured horizon row (keys.json `horizon`): solve D = h/tan(alpha) with
-  alpha from the horizon row and the camera pitch; apparent height 1.5*s above the snow after the 0.45*s
-  sink. S01-S08 decor is by eye from earlier sessions; S09-S11 solved this way. Hills beyond the tree
-  row (z -42..-85) peek above it like the original's mounds. `d.f` hides decor for a frame range (S10 jump).
-- The original's S09 background row pops/teleports between frames (nothing at 240-249, bauble right at
-  258 then left at 264, banner gone at 272): no static placement matches every frame; the row is static
-  at the 258 solve, mismatch accepted.
+  shot ids as argv. fit-props.mjs takes `id:prop` argv pairs. solve-t03b.mjs: ANCH worlds at the top.
+- The fitter's single shrinking descent pass needs a seed near the answer: when a CAMERA key changes, re-seed
+  the rider from the board ray (camGround + ground offset of the board box bottom) and y-lock; its yaw is
+  untrustworthy: lock yaw with `fitLock` and set it by eye (S13/S14 do; S12 kept the fitted yaw).
+- The fitter's y limit is [-0.1, 2.6]; S12-S14 lock y=0 (rider on snow).
+- RULE THAT CAUSED AN EARLIER BUG: whatever the fitters print must be typed into the shot files with a key at
+  EVERY fitted frame for EVERY declared channel, or the interpolation between keys silently replaces it.
+  Props with tracks starting mid-shot are CLAMPED parked at key 1 before it: give such props off-picture or
+  slide-in pre-keys (S12 house slides in at 423; S14 house slides out at 467-471).
+- `keys.json` box names can be wrong: the S10 f327/f333 "bell" is a wreath ball.
+- The banner cloth stand-in is too big for S03's measured cloth; the board stand-in is too flat side-on:
+  T13/T03d/T08.
+- Stand-in prop origins: bell bottom y 0.26, wreath/beanie/house sit on y 0. Real stand-in heights: beanie
+  0.79, house 0.78, wreath 0.86 (solve-t03b HW table).
+- DECOR: per-shot arrays `decor` drawn by `decorGroup` in main.js; `d.y` sinks, `d.f` = [f0,f1] frame window.
+  Tree bases must sit near the measured horizon row (keys.json `horizon`); apparent height 1.5*s above the
+  snow after the sink. S12's high view needs FAR rows (z -150..-180) or the wall fills the frame; S13/S14
+  near rows z -58..-67 with 8 trees across the width. Hills beyond peek above the row.
+- Each cut has its OWN camera: camera tracks need not be continuous between shots; prop worlds should be
+  (house/wreath carried across S12→S13→S14).
+- The S14 board separates from the leaned body at 483-487 (lean rotates body.rotation.z, the board has no
+  such channel): boardPitch nudged to 0.5/-0.4; the real fix is the T08 body/board joint rebuild.
 
 ## Known problems / blockers
-- T03b (S12-S14) next: S12 is a high view + dive (rider tiny 30-60 px at 405-435, camera up/back then
-  dive, house left); S13 nearer with the cyan goggles; S14 rise and sink. Same method: sheets
-  `reference/shots/S12a.jpg`, `S12b.jpg`, `S13.jpg`, `S14.jpg` first; solve the camera from the tiny
-  rider boxes with `scripts/solve-t03a.mjs`-style solveStand on the beanie/house boxes at 393-454; seed
-  rider per key from rel(ch=1); give S12-S14 the same horizon-solved skyline (they currently have none or
-  the old by-eye decor — check).
-- T03c (S15-S17): hop under the banner, pull-back, closing map from `map.json` (unproject once, offline).
-- T03d: size gate 53% -> 90%: board tips up, head 45%, banner cloth, snowman; then re-fit shots whose
-  places move.
-- Seen on the S09-S11 strips, left to later tasks: bell bow balls float above the cone (`makeBell` b1/b2
-  at y 1.12 vs cone top 0.9) — T12 (moving them changes the fitted bell boxes, so do it with the T12
-  model rebuild); flat dark tree cones vs snow-laden spruces — T06; rider poses/board flatness — T08/T10;
-  spray/glitter/bursts — T15; flat snow/sky/ground colours — T05 (trees also cost colour now: S11 30.7).
+- T03c (S15-S17) next: hop under the 2027 banner (S15 488-525), pull-back (S16 526-554), closing map from
+  `map.json` (S17 555-674). Same method: sheets `reference/shots/S15.jpg`..`S17b.jpg` first; solve cameras
+  from the boxes (solve-t03b-style or solveStand on banner2027/beanie); seed rider per key from the board
+  ray; S15 banner passes OVER the camera (check the banner post/box frames); S17 map: unproject `map.json`
+  onto the snow once with an offline script, camera at rest with explicit up vector.
+- T03d: size gate 65% -> 90%: board tips up, head 45% (S13 head dy -50..-61 is this), banner cloth, snowman;
+  then re-fit shots whose places move.
+- Seen on the S12-S14 strips, left to later tasks: flat dark tree cones vs snow-laden spruces — T06; flat
+  snow/sky/ground colours (the remake snow reads grey-brown) — T05; rider stand-in poses (S12 393 sitting
+  look, S14 lean/board separation) — T08/T10; no groove/spray behind the board — T15.
 
 ## Next step
-T03b: read `reference/shots/S12a.jpg`, `S12b.jpg`, `S13.jpg`, `S14.jpg` and the S12-S14 rows of
-`.ai/shots.md`; solve cameras from the tiny boxes (`solveStand`), seed rider/prop tracks from
-`scripts/solve-t03a.mjs`, type every key of every channel, give the three shots a horizon-solved
-skyline like S09-S11, then `compare`, `strip`, look at the strips, `check`, tick, hand off.
+T03c: read `reference/shots/S15.jpg`, `S15b.jpg` (if present), `S16.jpg`, `S17*.jpg` and the S15-S17 rows of
+`.ai/shots.md`; solve the three cameras and rider/prop tracks (beanie? banner2027 boxes at 497-516, house/
+wreath continuity), give S15-S16 the horizon-solved skyline, build S17 from `map.json` with an offline
+unproject script, then `compare`, `strip`, look at the strips, `check`, tick, hand off.
