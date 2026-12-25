@@ -131,11 +131,18 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   gift and rider on S03; auto-focus is the rider head. 48-sample stills of f60/f138/f258/f510 look like the
   original's depth of field and shadows; 1 vs 48 samples differ by <=0.7/255; repeat 0.00; player 60 fps; colour
   gate improved 18.3 -> 15.8 (still T05's).
-- [ ] **T05 Snow, sky and light.** Snow material (soft lumps at two or three sizes, blue shade, warm sunlit side,
+- [~] **T05 Snow, sky and light.** Snow material (soft lumps at two or three sizes, blue shade, warm sunlit side,
   glints that twinkle), sky gradient and pinkish clouds, sun and sky light per shot, round hills, blue shadow bands of
   trees outside the picture, falling flakes. S02 gets its own sunset light with the sun behind a tree.
   Done when: average colour difference in `check` <= 12, and on the sheets of S01, S02, S04, S09, S12 and S14 the
   snow has the same colours in light and shade as the original (name them in the handoff).
+  NOTE session 18: PARTIAL - colour 15.8 -> 14.15 (limit 10), worst f134 26.2 (limit 17). Done: sky dome per shot
+  (src/sky.js), re-balanced light rig (strong low sun + cool shade, calibrated with the pipe inverse), snow surface
+  (periodic normal-map lumps + mottle), per-shot snow albedo / sky / light, S02 sunset, shade-band casters
+  (mod.shade), falling flakes + glints (src/snow.js), repeat leak fixed. Left: the last ~2 points of colour
+  (S05 24.9, S01 21.6, S02 17.9, S13 17.3 worst), the shade bands do not land in frame where the original has
+  them (S01 foreground band falls below the picture at f0-f9), and the six done-when sheets are not yet
+  compared with named snow colours.
 - [ ] **T06 Trees.** Spruce models in several sizes (layers of drooping branches with fir texture, pillow-like snow
   clumps, red baubles, tiny warm lights), instanced; the right trees at the right places and sizes behind every shot
   (compare against the background of each sheet), the big one of S04, the dark ones of S01, the rows of S17.
