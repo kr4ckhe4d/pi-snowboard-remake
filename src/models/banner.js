@@ -21,16 +21,16 @@ const WOOD = "#6b4a2c";
 
 function digitMesh(year) {
   // white-on-transparent canvas used as map + bump so the glyphs read as raised (bevelled) gold
-  const c = textCanvas(String(year), { aspect: 3.4, color: "#ffffff", weight: 800, height: 160 });
+  const c = textCanvas(String(year), { aspect: 3.4, color: "#ffffff", weight: 800, height: 160, fill: 0.75 });
   const tex = toTexture(c);
   const m = new THREE.MeshStandardMaterial({
     map: tex, transparent: true, depthWrite: false,
     color: "#d6a793", metalness: 0.2, roughness: 0.45,
     bumpMap: tex, bumpScale: 0.7,
   });
-  // plane height is the canvas height; the glyph fills ~62% of it, so use 0.44 for a glyph
-  // ~0.27 tall (most of the 0.42 cloth) like the reference
-  const size = 0.44;
+  // T15h4: the plane is the cloth's own height (0.42) so the measured box is the cloth, not the
+  // transparent digit plane; the glyph fills ~64% of it, like the reference's ~70%
+  const size = 0.42;
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size * (c.width / c.height), size), m);
   return mesh;
 }
@@ -43,35 +43,37 @@ export function makeBanner(year) {
   cloth.position.y = 1.36;
   g.add(cloth);
 
-  // thin gold lines top and bottom, and a row of small gold studs
+  // T15h4: the trim, studs and digits are CHILDREN of the cloth (local positions about the cloth
+  // centre), so the clothParts scale on the map - which the map needs to be able to grow the cloth
+  // vertically (mod.clothY fy) for the leaning diorama - carries them with it: the gold lines stay
+  // at the cloth edges and the digits keep filling the cloth at every fy. Before, the trim sat at
+  // fixed positions and pinned the measured box below fy ~1 while the cloth shrank away from it.
   const lineGeo = new THREE.BoxGeometry(1.81, 0.014, 0.046);
-  const trimParts = [];
   for (const dy of [0.203, -0.203]) {
     const line = new THREE.Mesh(lineGeo, mat(GOLD, 0.4, 0.35));
-    line.position.set(0, 1.36 + dy, 0);
-    g.add(line);
-    // T15h1: the lines and studs scale with the cloth on the map (they span its full width);
-    // each scales about its own centre, so the measured box centre does not move
-    trimParts.push(line);
+    line.position.set(0, dy, 0);
+    cloth.add(line);
   }
   // a few gold studs near the ends, clear of the digits
   const studGeo = new THREE.SphereGeometry(0.013, 8, 6);
   for (const x of [-0.85, -0.62, 0.62, 0.85]) {
     for (const dy of [0.17, -0.17]) {
       const s = new THREE.Mesh(studGeo, mat(GOLD, 0.35, 0.4));
-      s.position.set(x, 1.36 + dy, 0.024);
-      g.add(s);
-      trimParts.push(s);
+      s.position.set(x, dy, 0.024);
+      cloth.add(s);
     }
   }
 
   const digits = digitMesh(year);
-  digits.position.set(0, 1.36, 0.026);
-  g.add(digits);
-  g.userData.clothParts = [cloth, digits, ...trimParts];
   // T15j batch 2: withLabel sets the material colour to this unlit value at every unlit frame,
-  // so the digit gold is lifted here as well as in digitMesh.
-  return withLabel(g, digits, "#d6a793");
+  // so the digit gold is lifted here as well as in digitMesh; it re-parents the mesh into the
+  // group, so the digits go back under the cloth afterwards (their local place rides its scale)
+  withLabel(g, digits, "#d6a793");
+  digits.position.set(0, 0, 0.026);
+  cloth.add(digits);
+  // the cloth alone is the measured part; its children ride its scale
+  g.userData.clothParts = [cloth];
+  return g;
 }
 
 export function makeBannerPosts() {

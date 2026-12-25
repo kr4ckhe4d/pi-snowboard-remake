@@ -902,7 +902,18 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   camera. Done when: `check` size improves with the S16+S17 banner boxes inside x0.75-1.33 (or the
   out-of-band count drops) and place/between/shape do not regress; `compare S17` shows both banners at
   the original's size with readable digits.
-- [ ] **T15h4 The banner cloth's proportions (banner.js geometry).** (discovered session 92, residual of T15h3)
+- [x] **T15h4 The banner cloth's proportions (banner.js geometry).** (discovered session 92, residual of T15h3)
+  NOTE session 93 DONE - banner.js re-parented (trim/studs/digits children of the cloth, clothParts
+  = [cloth]) so mod.clothY fy grows the whole banner with its trim at the cloth edges; digit plane
+  = cloth height and glyphs enlarged (textCanvas `fill` 0.75 for the banner only). solve-t15h3.mjs
+  rewritten (matrixWorld walk, q on width + fy on height) and re-typed: s16 scaleRoot+clothY
+  tracks, s17 ramps 555->560 from the 554 join values. Every S16/S17 banner box now matches the
+  original in width AND height (sizeX 1.00-1.01; resting cloth height ratio 24/24 = 1.00, was
+  0.82-0.91); 526 clipped box sizeX 0.81 in band. World banners unmoved (S01 boxes identical,
+  S15 4% shorter = closer to original). Full check out/check-t15h4-s93-run1.log: failing set
+  identical to the session-92 baseline (the 9 external lines), place p50 1.2/p90 2.9, between
+  6/313, shape 139, size 95%, labels/things/glow PASS unchanged; compare S17 + S16-2 sheets and
+  4x crops reviewed: resting cloth as tall as the original's, digits filling it and crisp.
   The measured banner box height is pinned by the gold trim lines while the cloth hangs at
   0.44*fy: the screen aspect is 4.92 vs the original's 3.875, so the resting cloth reads ~20% shorter
   than the original's (box height ratio 0.82-0.94 at S17) and its digits sit in a thin band; the

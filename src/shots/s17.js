@@ -12,9 +12,18 @@ export default {
   // (which also lifts their centres onto the measured ones), the 2027 cloth about its centre
   scale: { house: 1.9, wreath: 1.65 },
   // T15h3: the map shrink of the resting banners is a ROOT scale about the base (the clothParts
-  // scale only pinned the box at the studs); q from scripts/solve-t15h3.mjs, the 554 join values
-  // of s16.js, base on the snow (place y 0)
-  scaleRoot: { banner2026: 0.71, banner2027: 0.59 },
+  // scale only pinned the box at the studs); base on the snow (place y 0).
+  // T15h4: q and the cloth height (fy) re-solved by scripts/solve-t15h3.mjs against the original's
+  // box width AND height; the camera settles over 555-560 (the original's banner grows 18->24 px
+  // there), so both ramp from the 554 join values of s16.js to the 560 solved values and hold.
+  scaleRoot: {
+    banner2026: track([[555, 0.6838], [560, 0.7392]]),
+    banner2027: track([[555, 0.5582], [560, 0.6228]]),
+  },
+  clothY: {
+    banner2026: track([[555, 0.8942], [560, 1.1046]]),
+    banner2027: track([[555, 1.4005], [560, 1.3608]]),
+  },
   // T15h1: the map diorama lean (see main.js) + the cloths standing taller, so every front face
   // is seen from ~30 deg above the original's slope as in the reference map
   lean: { banner2026: 28.1, banner2027: 28.8, wreath: 6.3, stocking: 13.8, snowman: 16.1 },

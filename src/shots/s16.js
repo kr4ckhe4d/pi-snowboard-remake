@@ -36,9 +36,19 @@ export default {
   // read at the original's size; the 554 keys carry the S17 join values (0.71 / 0.59) so the
   // 554->555 join (no cut between S16 and S17) stays seamless. 1 at 526-543 for 2026 = its first
   // measured key is 546.
+  // T15h4: re-solved with the new banner.js (trim/studs/digits children of the cloth) by
+  // scripts/solve-t15h3.mjs, now fitting width AND height: q on width, clothY fy on height. The
+  // 554 keys carry the S17 join values (s17 ramps from them), the 554->555 join stays seamless.
   scaleRoot: {
-    banner2026: track([[526, 1], [531, 1], [543, 1], [546, 0.765], [550, 0.765], [554, 0.71]]),
-    banner2027: track([[526, 1.056], [531, 0.9], [534, 0.95], [537, 0.75], [540, 0.78], [543, 0.64], [546, 0.557], [550, 0.585], [554, 0.59]]),
+    banner2026: track([[526, 1], [531, 1], [543, 1], [546, 0.7654], [550, 0.7654], [554, 0.6838]]),
+    banner2027: track([[526, 1.1998], [531, 0.9894], [534, 0.9717], [537, 0.7406], [540, 0.7793], [543, 0.6328], [546, 0.5574], [550, 0.5852], [554, 0.5582]]),
+  },
+  // T15h4: the cloth height on the map (fy on the cloth, children ride it): the leaning diorama
+  // foreshortens the cloth, so the map wants taller cloth than the world shots; solved per key
+  // against the original's box height. 1 before the first measured key of each banner.
+  clothY: {
+    banner2026: track([[526, 1], [543, 1], [546, 1.0802], [550, 0.9758], [554, 0.8942]]),
+    banner2027: track([[526, 1], [531, 1], [534, 0.9735], [537, 0.9165], [540, 1.2138], [543, 1.0634], [546, 1.1773], [550, 1.0772], [554, 1.4005]]),
   },
   // T16: the pull-back is a deep-focus map shot - the original's whole course reads sharp;
   // focusing at the look point left every object 10-25 m away soft. T15h3: a rack focus down to

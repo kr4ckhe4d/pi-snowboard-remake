@@ -1632,3 +1632,27 @@ Session 7 (T03a finish, strips S09-S11):
   compressed 13.5 m course), S16 534 beanie/banner2027 dx up to -66 px (pre-existing solve
   residual, inside the place budget), banner2027 cloth height short (gold trim pins it; the
   original's cloth is proportionally taller) -> new task T15h4 for a banner.js geometry change.
+
+## Session 93 (T15h4)
+- The cloth/trim proportion fix went through banner.js GEOMETRY as the task said, but the lever
+  that makes it work is re-parenting: the gold trim, studs and digits became CHILDREN of the cloth
+  (clothParts = [cloth] only), so the existing mod.clothY fy (which used to pin the box at the
+  studs and was removed from the map in session 91) can now grow the whole banner vertically with
+  its trim at the cloth edges and the digits filling the cloth. without this, any fy>1 leaves the
+  trim floating inside a taller cloth and any fy<1 pins the box at the stud span.
+- The map solves q (width, scaleRoot about the base) AND fy (height, clothY) per key with the
+  rewritten scripts/solve-t15h3.mjs (matrixWorld walk of the live objects, two bisections); every
+  S16/S17 banner box now matches the original in both dimensions (sizeX 1.00-1.01 at 531-594).
+  s17 ramps q and fy from the 554 join values to the 560 solved values over 555-560 because the
+  camera settles there (the original's own banner grows 18->24 px between 554 and 560) - the
+  554/555 join stays equal by typing (0.6838/0.5582 q, 0.8942/1.4005 fy).
+- 526 (clipped box) keeps the height-fit q 1.1998: the remake's box runs off the top of the frame
+  (visible 720x203 vs the original's 720x307, sizeX 0.81 - inside the band) and its centre is 8%
+  off; the place line still passes (p50 1.2 / p90 2.9, 2 >10%). The old clipped-branch fit is
+  knowingly imperfect; not chased because the gate passes and 526 is one frame of a 2-frame clip.
+- Digit glyphs enlarged via a new `fill` option on textCanvas (0.62 default kept for every other
+  label; banner digits 0.75) so the digits fill the taller cloth like the reference's ~70%; the
+  digit PLANE is the cloth height (0.42) so the transparent plane no longer pins the measured box
+  (it did at 0.44). World-shot banners did not move: S01 boxes byte-identical, S15 4% shorter
+  (157->151 at 504, 218->209 at 522 - closer to the original's 150/209), glyphs slightly bigger
+  (the things gate's banner2026 tan share improved 11->12%).
