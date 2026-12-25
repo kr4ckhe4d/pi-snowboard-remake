@@ -64,15 +64,21 @@ export default {
     pos: track([[393, [0.74, 0.07, -1.12]], [399, [0.67, 0.13, -0.73]], [405, [0.59, -0.04, -0.54]], [414, [-2.73, 0.01, 1.57]], [426, [-0.37, 0.06, -21.75]], [435, [-2.3, 0, -20.6]], [444, [-2.17, 0.09, -20.07]], [450, [-2.31, -0.07, -20.62]], [454, [-2.25, -0.02, -20.34]]]),
     // T10 session 31: lean down at the first beats - the lean swing lifts a boot sole through
     // the deck (no ankle joint) and the remake read black sole plates under the board
-    // T15g1: the crouch of the dive (original up 0.99-1.18 at 426-454)
-    crouch: track([[426, 0.6], [444, 0.7], [450, 0.8], [454, 0.8]]),
+    // T15g1: the crouch of the dive (original up 0.99-1.18 at 426-454). Session 73: the fold
+    // (CROUCH_FOLD) carries the read; the drops stay inside the posture budget (the original's
+    // head is already at 1.0-1.2 head sizes there, the remake matched) so the crouch values only
+    // rise a little; 393-414 were clamped at the first key's 0.6 - the original rides those
+    // beats near upright (405 folds over the board with the mitten at the chest)
+    crouch: track([[393, 0.15], [399, 0.15], [405, 0.5], [414, 0.2], [426, 0.5], [444, 0.9], [450, 1.1], [454, 0.9]]),
     lean: track([[393, 0.25], [399, 0.15], [405, 0.15], [414, -0.07], [426, 0.06], [435, 0.18], [444, 0.30], [450, 0.04], [454, 0.08]]),
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[393, -0.0069], [399, 0.098], [405, 0.1905], [414, 0.4286], [444, 0.4938], [450, 0.3114], [454, 0.4345]]),
-    headTurn: track([[393, -0.2049], [399, -0.0744], [405, 0.1375], [414, 0.9148], [444, 1.215], [450, 0.3522], [454, 0.4339]]),
-    headTilt: track([[393, -0.06], [399, -0.06], [405, -0.06], [414, -0.06], [444, -0.1], [450, -0.04], [454, 0.02]]),
+    headNod: track([[393, -0.0678], [399, 0.0325], [405, -0.0203], [414, 0.4036], [444, 0.3682], [450, -0.1598], [454, 0.0606]]),
+    headTurn: track([[393, -0.1947], [399, -0.0586], [405, 0.1953], [414, 0.9165], [444, 1.1673], [450, 0.364], [454, 0.4325]]),
+    headTilt: track([[393, -0.04], [399, -0.04], [405, -0.04], [414, -0.04], [444, -0.5], [450, -0.22], [454, -0.14]]),
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
     // face frames of keys.json, so the face marker sits where the original's T sits in the
@@ -104,8 +110,11 @@ export default {
     // T10: 393/399 the carve round the beanie with ONE mitten bent up beside the head (the sheet
     // shows it picture-RIGHT with the face to the camera: armR, session 30 had it mirrored);
     // 405 a mitten in front of the chest; the high view and the dive read the arms at the sides
-    armL: track([[393, [0.35, 0, 0]], [399, [0.35, 0, 0]], [405, [0.3, -1.1, 0]], [414, [0.4, 0, 0]], [426, [0.4, 0, 0]], [435, [0.4, 0, 0]], [444, [0.4, 0, 0]], [450, [0.4, 0, 0]], [454, [0.4, 0, 0]]]),
-    armR: track([[393, [1.9, -0.35, 0]], [399, [1.9, -0.35, 0]], [405, [0.4, 0, 0]], [414, [0.4, 0, 0]], [426, [0.4, 0, 0]], [435, [0.4, 0, 0]], [444, [0.4, 0, 0]], [450, [0.4, 0, 0]], [454, [0.4, 0, 0]]]),
+    // T15g1 session 73: the crouch of 426-454 wraps the arms in front over the knees (the
+    // original's mittens sit at the chest/knees there; the old 0.4 spread read as arms at the
+    // sides on a standing rider)
+    armL: track([[393, [0.35, 0, 0]], [399, [0.35, 0, 0]], [405, [0.3, -1.1, 0]], [414, [0.4, 0, 0]], [426, [-0.25, -0.9, 0]], [435, [-0.25, -0.9, 0]], [444, [-0.25, -0.9, 0]], [450, [-0.25, -0.9, 0]], [454, [-0.25, -0.9, 0]]]),
+    armR: track([[393, [1.9, -0.35, 0]], [399, [1.9, -0.35, 0]], [405, [0.4, 0, 0]], [414, [0.4, 0, 0]], [426, [-0.25, -0.9, 0]], [435, [-0.25, -0.9, 0]], [444, [-0.25, -0.9, 0]], [450, [-0.25, -0.9, 0]], [454, [-0.25, -0.9, 0]]]),
   },
   // the rider is on the snow the whole shot: never let the fitter float him
   fitLock: (ch) => (ch === "y" ? 0 : undefined),

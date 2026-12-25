@@ -5,7 +5,7 @@
 // reference/keys.json. A channel listed in the shot's `fitLock` stays at the locked value.
 // Prints fitted keys to type into src/shots/s0X.js. Offline only: reads reference/, never shipped.
 import * as THREE from "three";
-import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, bridgeLegs } from "../src/models/capybara.js";
+import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, bridgeLegs } from "../src/models/capybara.js";
 import { W, H } from "../src/solve.js";
 import { readFileSync } from "node:fs";
 
@@ -82,6 +82,9 @@ function setPose(p) {
   rider.root.position.set(p[0], p[1], p[2]);
   rider.root.rotation.y = p[3] + bt;
   rider.body.rotation.z = p[4];
+  // T15g1 session 73: mirror the crouch fold (pivot at the hips) of src/main.js applyShot
+  const fold = CROUCH_FOLD * cr;
+  rider.body.rotation.x = fold;
   rider.board.rotation.y = p[5] - bt;
   rider.board.rotation.z = p[6];
   rider.board.rotation.x = p[7];
@@ -98,7 +101,8 @@ function setPose(p) {
   // frame have to be part of the pose or the boxes the fitter measures are not the drawn ones
   const rk = r.riderScale ? r.riderScale(t) : 1;
   rider.body.scale.setScalar(rk);
-  rider.body.position.y = 0.07 + BODY_CEN * (1 - rk) - CROUCH_DROP * cr;
+  rider.body.position.y = 0.07 + BODY_CEN * (1 - rk) - CROUCH_DROP * cr + HIP_Y * (1 - Math.cos(fold));
+  rider.body.position.z = -HIP_Y * Math.sin(fold);
   rider.head.scale.setScalar(r.headScale ? r.headScale(t) : 1);
   rider.board.scale.setScalar(r.boardScale ? r.boardScale(t) : 1);
   rider.root.updateMatrixWorld(true);

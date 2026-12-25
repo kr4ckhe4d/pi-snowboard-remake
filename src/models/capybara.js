@@ -40,6 +40,10 @@ export const BODY_CEN = 0.40;
 // T15g1: how far the crouch channel drops the upper body (body-local units); shared with main.js
 // and the offline fitters so the pose they fit is the pose the page draws
 export const CROUCH_DROP = 0.10;
+// T15g1 session 73: how far the crouch channel FOLDS the torso at the hips (radians per unit).
+// A drop alone reads as standing lower; the original's crouch folds the jacket over the board
+// with the arms wrapped in front (compare S12 426-454). Shared with main.js and fit-t02.mjs.
+export const CROUCH_FOLD = 0.45;
 
 // ---- board: parametric slab with rocker tips and rounded plan ends. Cross-section is a
 // rounded rectangle (flat top/bottom, rounded corners); v runs around it so one canvas texture

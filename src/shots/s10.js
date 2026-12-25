@@ -60,14 +60,18 @@ export default {
     // T10: the sheet shows 273/282 deep into the lean, 291 medium and 300-333 UPRIGHT (the old
     // 0.7/0.49/0.47 were fitter garbage: they slid the body box centre off the board centre)
     // T15g1: the low crouch beside the bell and the pre-jump tuck (original up 1.0-1.2 there)
-    crouch: track([[273, 0.9], [282, 0.9], [291, 0.8], [333, 0.8], [339, 0.6], [345, 0.5], [354, 0.3]]),
+    // T15g1 session 73: the spin tucks in the air (original 351/354 up 1.34/1.02 vs the remake's
+    // 1.43/1.43): 351-354 fold in with the tuck; 333-345 keep the bell/pre-jump crouch
+    crouch: track([[273, 0.9], [282, 0.9], [291, 0.8], [333, 0.8], [339, 0.6], [345, 0.5], [351, 0.6], [354, 0.7]]),
     lean: track([[273, 0.55], [282, 0.64], [291, 0.23], [300, -0.06], [309, 0.07], [315, 0.48], [321, 0.21], [327, -0.07], [333, -0.06], [339, -0.65], [342, -0.17], [345, 0.20], [348, -0.30], [351, -0.18], [354, -0.01], [357, 0.21], [360, -0.50]]),
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[273, 0.2876], [282, 0.1204], [291, 0.0985], [300, 0.1853], [309, 0.1583], [315, 0.588], [321, 0.4416], [327, 0.1947], [333, 0.05], [339, -0.1447], [342, 0.1189], [345, 0.3745], [348, 0.1965], [351, 0.1965], [354, 0.0577], [357, -0.1326], [360, 0.4796]]),
-    headTurn: track([[273, 0.2015], [282, 0.015], [291, 0.7035], [300, 0.3881], [309, 0.3778], [315, 0.5615], [321, 0.7148], [327, 0.614], [333, 1.3254], [339, 0.8806], [342, 1.1491], [345, 1.5166], [348, 0.0418], [351, 0.0584], [354, -0.5685], [357, -0.7061], [360, -1.9852]]),
-    headTilt: track([[273, -0.24], [282, -0.24], [291, 0.26], [300, 0.08], [309, 0.02], [315, -0.56], [321, -0.38], [327, -0.02], [333, 0.02], [339, 0.54], [342, 0.54], [345, 0.54], [348, 0.54], [351, 0.54], [354, 0], [357, 0], [360, -0.08]]),
+    headNod: track([[273, -0.0364], [282, -0.2048], [291, -0.1593], [300, -0.1294], [309, -0.1747], [315, 0.3544], [321, 0.2008], [327, -0.0732], [333, -0.0453], [339, -0.2856], [342, 0.0105], [345, 0.3499], [348, -0.0219], [351, -0.0219], [354, -0.2152], [357, -0.3821], [360, 0.5921]]),
+    headTurn: track([[273, 0.42], [282, 0.2588], [291, 0.8369], [300, 0.3708], [309, 0.4144], [315, 0.6306], [321, 0.7219], [327, 0.5931], [333, 1.2971], [339, 0.7385], [342, 1.0651], [345, 1.4299], [348, -0.0557], [351, -0.0616], [354, -0.5883], [357, -0.7106], [360, -2.0048]]),
+    headTilt: track([[273, -0.32], [282, -0.32], [291, 0.04], [300, -0.08], [309, -0.12], [315, -0.66], [321, -0.62], [327, -0.22], [333, -0.22], [339, 0.56], [342, 0.4], [345, 0.3], [348, 0.3], [351, 0.3], [354, 0.22], [357, 0.22], [360, 0.2]]),
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
     // face frames of keys.json, so the face marker sits where the original's T sits in the

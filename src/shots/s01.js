@@ -70,6 +70,8 @@ export default {
     // head box, level (the tilt the gate reads) and looking where the original's looks
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
     // T09: the start-gate rider reads ~1.25x the measured world height (the original starts
     // small under the banner); scale the body per shot and lift the board to keep the boots on
     riderScale: track([[0, 0.85], [31, 0.85]]),

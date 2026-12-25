@@ -69,11 +69,15 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[78, 0.1054], [84, 0.1247], [90, 0.2571], [102, 0.6519], [108, 0.438], [114, -0.1236], [119, -0.0848]]),
-    headTurn: track([[78, -0.1516], [84, -0.1107], [90, 0.1127], [102, 0.3506], [108, 0.8282], [114, 0.5008], [119, 0.9309]]),
-    headTilt: track([[78, -0.12], [84, -0.12], [90, -0.12], [102, 0.06], [108, 0.52], [114, 0.52], [119, 0.4]]),
+    headNod: track([[78, -0.2081], [84, -0.1871], [90, -0.0387], [102, 0.3714], [108, 0.1779], [114, -0.2344], [119, -0.1752]]),
+    headTurn: track([[78, -0.1347], [84, -0.082], [90, 0.1079], [102, 0.2671], [108, 0.6476], [114, 0.4043], [119, 0.8962]]),
+    headTilt: track([[78, -0.08], [84, -0.08], [90, -0.18], [102, -0.06], [108, 0.26], [114, 0.34], [119, 0.28]]),
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
     // T15g1: the carve folds the rider down over the board (original head/body 0.65-0.73 there)
-    crouch: track([[102, 0.7], [108, 0.75], [114, 0.6]]),
+    // T15g1 session 73: 114 swings UP out of the carve (original head 0.87 vs the remake's
+    // 0.72) - the fold now carries the carve, so 114 drops back to a light crouch
+    crouch: track([[102, 0.7], [108, 0.75], [114, 0.35]]),
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
     // face frames of keys.json, so the face marker sits where the original's T sits in the

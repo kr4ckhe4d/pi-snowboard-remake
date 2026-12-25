@@ -43,9 +43,11 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[144, -0.024], [150, -0.0737], [156, -0.2435], [162, 0.4085], [169, -0.164]]),
-    headTurn: track([[144, -1.1737], [150, -0.4764], [156, -1.3097], [162, -0.7175], [169, -2.1387]]),
-    headTilt: track([[144, -0.08], [150, -0.5], [156, -0.14], [162, -0.58], [169, 0.22]]),
+    headNod: track([[144, -0.024], [150, -0.0737], [156, -0.2435], [162, 0.4049], [169, -0.164]]),
+    headTurn: track([[144, -1.1737], [150, -0.4764], [156, -1.3097], [162, -0.707], [169, -2.1387]]),
+    headTilt: track([[144, -0.08], [150, -0.5], [156, -0.14], [162, -0.56], [169, 0.22]]),
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
     // face frames of keys.json, so the face marker sits where the original's T sits in the

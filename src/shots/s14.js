@@ -39,14 +39,18 @@ export default {
     // compensated the old 1.07): kept at 1.07/0.63 - place gates over the tilt read; the sheet's
     // ~30 deg tilt is partly the leg swing the no-knee rig cannot make
     // T15g1: the deep lean of 483 folds the rider down (original up 1.03)
-    crouch: track([[483, 0.6]]),
+    // T15g1 session 73: the old single key clamped 464-482 at 0.6; the original's 471/477 read
+    // the remake's head 0.11-0.20 HIGH - a light fold through the rise, the 483 hop folds more
+    crouch: track([[464, 0.25], [477, 0.35], [483, 0.6]]),
     lean: track([[464, -0.12], [471, 0.11], [477, 0.21], [483, 1.04], [487, 0.58]]),
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[471, 0.144], [477, 0.3595], [483, -0.1754], [487, -0.2127]]),
-    headTurn: track([[471, 0.1337], [477, -0.244], [483, -0.587], [487, -0.8173]]),
-    headTilt: track([[471, -0.04], [477, -0.1], [483, -0.66], [487, -0.4]]),
+    headNod: track([[471, 0.0312], [477, 0.2154], [483, -0.2954], [487, -0.3603]]),
+    headTurn: track([[471, 0.1426], [477, -0.2075], [483, -0.3751], [487, -0.7317]]),
+    headTilt: track([[471, -0.06], [477, -0.06], [483, -0.66], [487, -0.24]]),
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
     // face frames of keys.json, so the face marker sits where the original's T sits in the

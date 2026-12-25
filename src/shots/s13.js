@@ -27,14 +27,18 @@ export default {
     // root drops 0.15 with riderScale 0.75 and boardOff y lifts the deck to the soles
     pos: track([[455, [-2.11, -0.02, -19.61]], [459, [-2.12, -0.01, -19.31]], [463, [-0.69, -0.04, -17.59]]]),
     // T15g1: the original's head sits low at the house (up 1.19-1.26)
-    crouch: track([[455, 0.7], [459, 0.5]]),
+    // T15g1 session 73: the remake read the head 0.1-0.12 LOW here before the fold; the fold
+    // drops it further, so the drops come back down
+    crouch: track([[455, 0.4], [459, 0.3]]),
     lean: track([[455, 0.11], [459, -0.03], [463, 0.14]]),
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[455, 0.2938], [459, 0.2124], [463, 0.3946]]),
-    headTurn: track([[455, 0.4943], [459, 0.5484], [463, 0.7153]]),
-    headTilt: track([[455, 0.02], [459, 0.1], [463, 0.1]]),
+    headNod: track([[455, 0.1526], [459, 0.1123], [463, 0.2994]]),
+    headTurn: track([[455, 0.4968], [459, 0.5415], [463, 0.711]]),
+    headTilt: track([[455, -0.1], [459, 0.04], [463, 0.04]]),
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
     // face frames of keys.json, so the face marker sits where the original's T sits in the

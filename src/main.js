@@ -9,7 +9,7 @@ import { makeSnow } from "./snow.js";
 import { makeEffects } from "./effects.js";
 import { makeTrail, trailShare } from "./trail.js";
 import { makeGreeting } from "./greeting.js";
-import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, bridgeLegs } from "./models/capybara.js";
+import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, bridgeLegs } from "./models/capybara.js";
 import { makeTreeModel, lookMaterials, treeGeometry, treeYaw, PARTS as TREE_PARTS } from "./models/tree.js";
 import { makeGift } from "./models/gift.js";
 import { makeSnowman } from "./models/snowman.js";
@@ -413,7 +413,13 @@ function applyShot(mod, t) {
   // T15g1: crouch brings the whole upper body (jacket, head, arms) down toward the boots - the
   // original crouches at 102-114, 273-291, 333-345, 426-454, 483; the legs bridge compresses
   const cr = r.crouch ? r.crouch(tf) : 0;
-  rider.body.position.y = 0.07 + BODY_CEN * (1 - rk) - CROUCH_DROP * cr;
+  // T15g1 session 73: the crouch also FOLDS the torso at the hips (the original's crouch is a
+  // fold over the board, not a stand lowered). The rotation pivots at the hips, not at the body
+  // origin: rotate about the origin, then shift so the hip point stays where it was
+  const fold = CROUCH_FOLD * cr;
+  rider.body.rotation.x = fold;
+  rider.body.position.y = 0.07 + BODY_CEN * (1 - rk) - CROUCH_DROP * cr + HIP_Y * (1 - Math.cos(fold));
+  rider.body.position.z = -HIP_Y * Math.sin(fold);
   rider.body.rotation.z = r.lean ? r.lean(tf) : 0;
   rider.head.rotation.z = r.headTilt ? r.headTilt(tf) : 0;
   // T15b: headNod pitches the head about its own x (the head rotation order is YXZ: turn = y,
