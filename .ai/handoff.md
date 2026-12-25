@@ -147,6 +147,9 @@ left/right DELTAS: for per-half means use inline PIL crops (see session 21 measu
   (film.js placeLight moves them during drawings); don't debug light direction from eval.
 - **S02's sun glow**: the sky shader's halo must stay tight (pow 80 disc + pow 4 flat wash); any
   wider lobe washes the whole top of the frame (see sky.js comment).
+- tools/film.mjs was changed OUTSIDE this loop at 20:22 on session 21 (commit 1aedfd9, "ends when
+  its output is cut off by head"): the loop never edits the tool; if a check/compare behaves oddly
+  with piped output, that commit is the reason.
 
 ## Known problems / blockers
 - Colour mean 13.3 vs T05b's <= 12; worst f134 25.4 vs 17. Named owners:
