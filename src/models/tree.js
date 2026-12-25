@@ -193,16 +193,25 @@ export function treeGeometry(variant, lightsOut = false) {
     put("bauble", new THREE.SphereGeometry(1, 7, 5), Math.cos(a) * t.r * 1.18, t.yBot + t.h * 0.24, Math.sin(a) * t.r * 1.18, sz, sz, sz);
   }
   // tiny warm lights
-  const nl = variant ? 9 : 16;
-  for (let l = 0; l < nl; l++) {
-    const t = tiers[rng.int(0, T - 1)];
-    const a = rng.next() * Math.PI * 2;
-    if (lightsOut) {
-      // out past the snow pillows (they reach ~1.05 r) so the dots read at map distance
-      const sz = rng.range(0.024, 0.034);
-      const rr = t.r * rng.range(1.12, 1.24);
-      put("light", new THREE.SphereGeometry(1, 5, 3), Math.cos(a) * rr, t.yBot + t.h * 0.34, Math.sin(a) * rr, sz, sz, sz);
-    } else {
+  if (lightsOut) {
+    // the closing map's trees carry a GARLAND: a ring of warm dots along every tier shoulder
+    // (reference/objects/map-lights.jpg f618 crop). Out past the snow pillows (they reach
+    // ~1.05 r) and big enough (~2-3 px at map depth) to read as a string of fairy lights
+    for (let i = 0; i < T; i++) {
+      const t = tiers[i];
+      const n = 8 + (i % 3);
+      for (let q = 0; q < n; q++) {
+        const a = (q / n) * Math.PI * 2 + rng.range(-0.35, 0.35);
+        const sz = rng.range(0.05, 0.07);
+        const rr = t.r * rng.range(1.05, 1.16);
+        put("light", new THREE.SphereGeometry(1, 5, 3), Math.cos(a) * rr, t.yBot + t.h * 0.3, Math.sin(a) * rr, sz, sz, sz);
+      }
+    }
+  } else {
+    const nl = variant ? 9 : 16;
+    for (let l = 0; l < nl; l++) {
+      const t = tiers[rng.int(0, T - 1)];
+      const a = rng.next() * Math.PI * 2;
       const sz = rng.range(0.011, 0.016);
       put("light", new THREE.SphereGeometry(1, 5, 3), Math.cos(a) * t.r * 0.92, t.yBot + t.h * 0.3, Math.sin(a) * t.r * 0.92, sz, sz, sz);
     }
@@ -231,9 +240,19 @@ export function lookMaterials(look) {
       wood: std("#6b5a66", 0.95), fir: std("#9d92a2", 0.95, tex), snow: std("#e9e0e4", 0.9),
       bauble: std("#7a2438", 0.4), light: std("#c0b0b6", 0.9),
     };
+  } else if (look === "lit") {
+    // "lit" (T16, the closing map): snowy bodies, but the garland dots drive harder so they
+    // survive the closing map's defocus as the original's warm bokeh spots
+    mats = {
+      wood: std("#6a4630", 0.95), fir: std("#aab4ad", 0.95, tex), snow: std("#dbe2e9", 0.85),
+      // driven hard (above the bloom threshold by a wide margin) so the closing map's
+      // defocus leaves them as the original's warm bokeh spots instead of a faint tint
+      // ~2.7 linear: bright as the original's dots (peak ~230 sRGB) without the top of the
+      // tree band reading +12 L over it; the defocus's bokeh discs get their punch from
+      // film.js uBokeh instead
+      bauble: std("#5e0f33", 0.22), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 1.4, 0.8) }),
+    };
   } else {
-    // "lit" (T16, the closing map) shares the snowy materials: the lights are already warm and
-    // over-driven above 1, the look only differs in the geometry (treeGeometry lightsOut)
     mats = {
       // session 24: fir tint e4ece4 -> c9dcd0; at giant/row scale the green bands read too
       // bright next to trees.jpg f90/f102's deep grey-green needles

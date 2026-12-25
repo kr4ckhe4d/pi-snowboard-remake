@@ -34,7 +34,7 @@ const LABELS = [
 ];
 const FADE_OUT = [628, 634];
 
-function trailShare(tf) {
+export function trailShare(tf) {
   if (tf <= TRAIL_LIGHT[0][0]) return 0;
   const L = TRAIL_LIGHT[TRAIL_LIGHT.length - 1];
   if (tf >= L[0]) return 1;
@@ -101,22 +101,28 @@ function buildPath() {
 
 // ---- cross-section of the groove: a rut under each edge, a raised berm outside it, a soft
 // ridge down the middle; all heights >= 0 so nothing sinks under the opaque snow plane
-// (lateral m, height m): the band is ~0.9 m wide like the original's; the berms stand ~8 cm
-// up and the ruts sit a touch lower, so the low sun shades the ruts blue against the white
-// packed snow of the berms and the ridge
+// (lateral m, height m): the band is ~0.5 m wide like the original's (the first pass was
+// 0.9 m and read as a fat white snake at map distance); the berms stand ~8 cm up and the
+// ruts sit a touch lower, so the low sun shades the ruts blue against the packed snow of
+// the berms and the ridge
 const HALF_PROF = [
-  [0.0, 0.067], [0.039, 0.048], [0.0845, 0.035], [0.13, 0.024], [0.1755, 0.022],
-  [0.221, 0.032], [0.2795, 0.048], [0.338, 0.08], [0.39, 0.045], [0.442, 0.006],
+  [0.0, 0.07], [0.021, 0.05], [0.046, 0.034], [0.072, 0.02], [0.097, 0.018],
+  [0.122, 0.034], [0.154, 0.055], [0.186, 0.115], [0.215, 0.05], [0.243, 0.005],
 ];
 const PROF = [];
 for (let i = HALF_PROF.length - 1; i > 0; i--) PROF.push([-HALF_PROF[i][0], HALF_PROF[i][1]]);
 for (const [a, h] of HALF_PROF) PROF.push([a, h]);
 // vertex colour per column: the ruts read a touch darker and bluer, the berms white snow
+// vertex colors are MULTIPLIERS on the groove base, which is the field snow albedo (#ded5d7):
+// the first pass used a white base at 1.08-1.3 and the groove read as a 48%-brighter white
+// tube instead of a carved line. The ruts go blue-dark so the low sun shades them
 function profColor(a) {
   const m = Math.abs(a);
-  if (m < 0.06) return [1.05, 1.05, 1.08];
-  if (m < 0.24) return [0.75, 0.8, 0.9];
-  return [1.3, 1.3, 1.35];
+  if (m < 0.035) return [1.2, 1.2, 1.24];
+  if (m < 0.16) return [0.66, 0.73, 0.9];
+  // the original's unlit groove at map distance (f546) is a dark line ~-70 with +15 bright
+  // shoulders; packed snow a touch brighter than the field, ruts blue-dark in the sun's shadow
+  return [1.14, 1.14, 1.18];
 }
 
 function buildGroove(path) {
@@ -132,13 +138,13 @@ function buildGroove(path) {
     tx /= tl; tz /= tl;
     const px = -tz, pz = tx; // lateral
     // crumbly edges: per-sample lateral shift (wavy banks) and noise on the berm crests
-    const lj = (rng.next() - 0.5) * 0.07;
+    const lj = (rng.next() - 0.5) * 0.05;
     const bj = (rng.next() - 0.5) * 0.05;
     for (let c = 0; c < C; c++) {
       const [a0f, h0] = PROF[c];
-      const wE = Math.min(1, Math.max(0, (Math.abs(a0f) - 0.13) / 0.3));
+      const wE = Math.min(1, Math.max(0, (Math.abs(a0f) - 0.07) / 0.16));
       const a = a0f + lj * wE;
-      const h = h0 + (Math.abs(a0f) >= 0.215 ? bj : 0);
+      const h = h0 + (Math.abs(a0f) >= 0.12 ? bj : 0);
       const o = (i * C + c) * 3;
       pos[o] = pts[i].x + px * a;
       pos[o + 1] = h;
@@ -158,7 +164,7 @@ function buildGroove(path) {
   g.setAttribute("color", new THREE.BufferAttribute(col, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
+  const m = new THREE.MeshStandardMaterial({ color: "#ded5d7", vertexColors: true, roughness: 0.95 });
   const mesh = new THREE.Mesh(g, m);
   mesh.receiveShadow = true;
   mesh.castShadow = false;
@@ -252,6 +258,21 @@ void main() {
   gl_FragColor = vec4(uColor * a, 1.0);
 }
 `;
+// the original's lit trail carries four-point star flares (reference 576-618): a round
+// sprite cannot read as a star, so the star cloud uses its own cross-flare fragment
+const STAR_FRAG = `
+uniform vec3 uColor; varying float vA;
+void main() {
+  vec2 p = (gl_PointCoord - 0.5) * 2.0;
+  float r = length(p);
+  float core = exp(-r * 5.0);
+  float flare = exp(-abs(p.x) * 9.0) * exp(-abs(p.y) * 2.2)
+              + exp(-abs(p.y) * 9.0) * exp(-abs(p.x) * 2.2);
+  float a = (core + 0.8 * flare) * vA;
+  if (a < 0.004) discard;
+  gl_FragColor = vec4(uColor * a, 1.0);
+}
+`;
 
 function pointCloud(positions, aS, aPhase, aSize, color, alphaExpr, order) {
   const g = new THREE.BufferGeometry();
@@ -278,12 +299,48 @@ function buildBulbs(path) {
   const P = [], S = [], PH = [], SZ = [];
   const rng = makeRng(4545);
   for (let i = 0; i < pts.length; i += 3) { // every ~0.3 m
-    P.push(pts[i].x, 0.08, pts[i].z);
+    P.push(pts[i].x, 0.1, pts[i].z);
     S.push(i / (pts.length - 1));
     PH.push(rng.next() * Math.PI * 2);
-    SZ.push(0.07 * (0.8 + 0.4 * rng.next()));
+    SZ.push(0.1 * (0.9 + 0.2 * rng.next()));
   }
-  return pointCloud(P, S, PH, SZ, [2.5, 2.0, 1.375], "0.7 + 0.3 * sin(uTime * 6.0 + aPhase)", 4);
+  return pointCloud(P, S, PH, SZ, [2.8, 2.2, 1.5], "0.7 + 0.3 * sin(uTime * 6.0 + aPhase)", 4);
+}
+
+function buildStars(path) {
+  const { pts } = path;
+  const P = [], S = [], PH = [], SZ = [];
+  const rng = makeRng(3131);
+  for (let i = 0; i < 64; i++) {
+    const s = rng.next();
+    const idx = Math.min(pts.length - 1, Math.round(s * (pts.length - 1)));
+    const a0 = pts[Math.max(0, idx - 1)], a1 = pts[Math.min(pts.length - 1, idx + 1)];
+    let tx = a1.x - a0.x, tz = a1.z - a0.z;
+    const tl = Math.hypot(tx, tz) || 1e-6;
+    tx /= tl; tz /= tl;
+    const lat = (rng.next() - 0.5) * 0.9;
+    P.push(pts[idx].x - tz * lat, 0.12 + rng.next() * 0.1, pts[idx].z + tx * lat);
+    S.push(s);
+    PH.push(rng.next() * Math.PI * 2);
+    SZ.push(0.22 + rng.next() * 0.1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute("aS", new THREE.Float32BufferAttribute(S, 1));
+  g.setAttribute("aPhase", new THREE.Float32BufferAttribute(PH, 1));
+  g.setAttribute("aSize", new THREE.Float32BufferAttribute(SZ, 1));
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: PT_VERT("pow(max(0.0, sin(uTime * 2.2 + aPhase)), 6.0)"), fragmentShader: STAR_FRAG,
+    uniforms: {
+      uShare: { value: 0 }, uTime: { value: 0 }, uFocal: { value: 1719 },
+      uColor: { value: new THREE.Color(3.2, 2.6, 1.8) },
+    },
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  });
+  const pts2 = new THREE.Points(g, mat);
+  pts2.frustumCulled = false;
+  pts2.renderOrder = 4;
+  return pts2;
 }
 
 function buildGlitter(path) {
@@ -307,7 +364,7 @@ function buildGlitter(path) {
     const big = rng.next() < 0.08;
     SZ.push(big ? 0.09 : 0.02 + rng.next() * 0.03);
   }
-  return pointCloud(P, S, PH, SZ, [1.8, 1.7, 1.6],
+  return pointCloud(P, S, PH, SZ, [2.0, 1.7, 1.35],
     "0.35 + 0.65 * pow(max(0.0, sin(uTime * 3.0 + aPhase)), 3.0)", 4);
 }
 
@@ -363,6 +420,9 @@ function buildLabels() {
       new THREE.PlaneGeometry(worldW, worldH),
       new THREE.MeshBasicMaterial({
         map: labelTexture(L.text), transparent: true, opacity: 0,
+        // warm over-drive: the original's names are pale gold (232,214,190), clearly warmer
+        // and brighter than the snow they sit on; a neutral #ffeed2 washed out to grey
+        color: new THREE.Color(1.9, 1.5, 1.05),
         toneMapped: false, depthWrite: false, side: THREE.DoubleSide,
       }),
     );
@@ -379,13 +439,14 @@ export function makeTrail() {
   const path = buildPath();
   const group = new THREE.Group();
   const groove = buildGroove(path);
-  // the original's lit trail is a thin bright core (~8 px at map depth) inside a warm halo,
-  // not a fat white tube: the core is narrow and over-driven, the glow wide and faint
-  const core = litRibbon(path, 0.06, 0.075, [1, 0.82, 0.6].map(c => c * 1.8), 1.2, 3);
-  const glow = litRibbon(path, 0.2, 0.085, [1, 0.82, 0.6].map(c => c * 0.5), 1.6, 3);
+  // the original's lit trail is a thin bright core (~5-8 px at map depth) inside a warm halo,
+  // not a fat white tube: narrow over-driven warm core, wide faint glow
+  const core = litRibbon(path, 0.055, 0.06, [1, 0.72, 0.45].map(c => c * 2.2), 0.8, 3);
+  const glow = litRibbon(path, 0.16, 0.07, [1, 0.66, 0.36].map(c => c * 0.8), 0.8, 3);
   const bulbs = buildBulbs(path);
   const glitter = buildGlitter(path);
-  group.add(groove, core, glow, bulbs, glitter);
+  const stars = buildStars(path);
+  group.add(groove, core, glow, bulbs, glitter, stars);
   group.visible = false;
   let labels = null;
   const labelGroup = new THREE.Group();
@@ -397,7 +458,7 @@ export function makeTrail() {
     const share = trailShare(tf);
     const focal = (H / 2) / Math.tan((camera.fov * Math.PI) / 360);
     for (const m of [core, glow]) m.material.uniforms.uShare.value = share;
-    for (const p of [bulbs, glitter]) {
+    for (const p of [bulbs, glitter, stars]) {
       p.material.uniforms.uShare.value = share;
       p.material.uniforms.uTime.value = tf / 30;
       p.material.uniforms.uFocal.value = focal;

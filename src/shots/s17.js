@@ -19,8 +19,9 @@ export default {
   focus: 60,
   sky: { top: "#6f8b9c" },
   snow: 1.0,
-  // T16: the map blurs into soft light spots 633-639 (track clamps past the last key)
-  blur: track([[633, 0], [639, 1]]),
+  // T16: the map blurs into soft light spots; the original is only half-blurred at 639 and
+  // fully soft by 645, so the ramp runs 633-645 (track clamps past the last key)
+  blur: track([[633, 0], [645, 1]]),
   cam: {
     pos: track([[555, [0, 22.15, 26.5]], [674, [0, 22.15, 26.5]]]),
     look: track([[555, [0, 12.83, 22.88]], [674, [0, 12.83, 22.88]]]),

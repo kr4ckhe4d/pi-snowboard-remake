@@ -7,7 +7,7 @@ import { buildScene, SNOW_COLOR } from "./scene.js";
 import { makeSky } from "./sky.js";
 import { makeSnow } from "./snow.js";
 import { makeEffects } from "./effects.js";
-import { makeTrail } from "./trail.js";
+import { makeTrail, trailShare } from "./trail.js";
 import { makeGreeting } from "./greeting.js";
 import { makeCapybara, HIP_Y, LEG_LEN } from "./models/capybara.js";
 import { makeTreeModel, lookMaterials, treeGeometry, treeYaw, PARTS as TREE_PARTS } from "./models/tree.js";
@@ -464,6 +464,11 @@ function applyShot(mod, t) {
   dec.visible = true;
   snowAir.update(t, camera);
   trail.update(tf0, camera);
+  // T16: the map trees' garlands brighten with the trail's light schedule (the original's
+  // tree dots are faint at 560 and strung bright by 618): k lifts the "lit" look's dots from
+  // near-dark to full; at 546-554 (share 0) the trees show baubles only, like the original
+  const k = 0.18 + 0.82 * trailShare(tf0);
+  lookMaterials("lit").light.color.setRGB(2.0 * k, 1.4 * k, 0.8 * k);
   greet.update(tf0);
   for (const w of dec.userData.win) {
     const on = tf >= w.f0 && tf <= w.f1;

@@ -1044,3 +1044,21 @@ Session 7 (T03a finish, strips S09-S11):
   0.2 gain 0.5 still read a fat WHITE snake at f600 vs the original's thin warm rope with
   distinct bulb dots; next session narrow the core (~0.045), drop the glow gain (~0.35), and
   raise the bulbs (size ~0.09-0.1, y above the glow, brighter) so they read as the dots.
+
+## Session 60 (T16 tuning)
+- The groove's white-band read at f600 was an ALBEDO bug, not a width bug: the groove mesh had
+  a white base with vertex colors 1.05-1.3 (up to +48% over the field snow #ded5d7). The base
+  is now #ded5d7 and the vertex colors are multipliers around 1 (ridge 1.2, ruts 0.66-0.9 blue,
+  berms 1.14); width went 0.9 m -> 0.5 m (HALF_PROF x0.55) and berms 8 -> 11.5 cm so the grazing
+  526/531 cameras still see the carved band. A red-vertex-color render proved the groove geometry
+  covers the whole frame at 526; what is left there is a visibility residual, not a bug.
+- The tree garlands fade in with the trail light schedule (main.js: k = 0.18+0.82*trailShare,
+  lit-look light color 2.0*k,1.4*k,0.8*k): the original's tree dots are faint at 560 and strung
+  bright by 618; a constant over-driven garland put the whole tree band +10..+12 L over the
+  original (S17 colour 10.5 -> 14.0) and the fade brought it back to 10.3-11.8.
+- The closing defocus needs a DISC kernel on the bright pass, not a cascaded gaussian: a gaussian
+  spreads a 2-3 px fairy light into an invisible tint (the original's 645-674 shows warm bokeh
+  discs). film.js now adds bright-pass -> quarter-res 5x5 tap disc (tBokeh) times uBlur*uBokeh(2.5).
+  A 3x3 at 2-texel steps checkered (sub-pixel dots alias); 5x5 at 1 texel is smooth.
+- The blur ramp runs 633-645, not 633-639: the original is only half-blurred at 639 and fully
+  soft by 645 (map.json's [633,639] reads as "when the blur starts").

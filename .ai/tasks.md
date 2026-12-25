@@ -603,7 +603,16 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
   Done when: `check` passes `snow` and no line that passed fails; strips of S04, S07, S10, S12 and S15 show spray and
   groove as in the original.
 
-- [~] **T16 Closing map and greeting.** NOTE session 58: PARTIAL - every T16 system is now BUILT
+- [~] **T16 Closing map and greeting.** NOTE session 60: TUNED + verified in part - groove
+  albedo/width fixed (base #ded5d7, 0.5 m band, 11.5 cm berms), lit rope = narrow warm core +
+  wide glow + bulb dots + a new 64-star flare cloud, map labels over-driven warm (project within
+  2 px of the eight measured boxes at f618, limit 10 px), tree garlands fade in with trailShare
+  (S17 colour back to 10.3-11.8 per frame, structure 0.30-0.37), blur ramp 633-645 and a
+  bright-pass 5x5-disc bokeh term in film.js (the original's warm bokeh spots at 645-674).
+  LEFT: full `check` re-run after the last gain change (the mid-session external commit 2b723da
+  added 7 gates owned by T15b-T15f + a stricter ground: those fails are NOT T16's), compare
+  S16-2/S17-2/S17-3 sheets re-looked with the final gains, and the 526/531 grazing-camera groove
+  residual accepted or fixed. NOTE session 58: PARTIAL - every T16 system is now BUILT
   and wired: src/trail.js (groove geometry with two ruts/berms/crumbly edges, lit ribbon +
   bulbs + glitter on the trailLight schedule, the eight map labels at their pixel boxes),
   src/greeting.js (sharp ortho overlay after compose), film.js defocus chain + uBlur,

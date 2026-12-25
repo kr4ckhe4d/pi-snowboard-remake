@@ -46,9 +46,23 @@ void main() {
 }
 `;
 
+// T16: the bokeh-disc kernel: a 3x3 grid of taps at uStep. A cascaded gaussian spreads a
+// 2-3 px fairy light into a faint tint; a disc kernel keeps the peak (the lens turns a point
+// source into a disc of its own brightness), which is what the original's 645-674 shows
+const BOKEH_FRAG = `
+uniform sampler2D tSrc; uniform vec2 uStep; varying vec2 vUv;
+void main() {
+  vec3 c = vec3(0.0);
+  for (int y = -2; y <= 2; y++)
+    for (int x = -2; x <= 2; x++)
+      c += texture2D(tSrc, vUv + vec2(float(x), float(y)) * uStep).rgb;
+  gl_FragColor = vec4(c / 25.0, 1.0);
+}
+`;
+
 const COMP_FRAG = `
-uniform sampler2D tScene, tB1, tB2, tBlur;
-uniform float uExposure, uB1, uB2, uSat, uCon, uBlur;
+uniform sampler2D tScene, tB1, tB2, tBlur, tBokeh;
+uniform float uExposure, uB1, uB2, uSat, uCon, uBlur, uBokeh;
 varying vec2 vUv;
 vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 vec3 srgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c)); }
@@ -56,6 +70,9 @@ void main() {
   // T16: the closing map defocuses into soft light spots (633-639); the blurred image stands
   // in for the sharp one BEFORE the bloom is added, so the halos stay on top of the spots
   vec3 c = mix(texture2D(tScene, vUv).rgb, texture2D(tBlur, vUv).rgb, uBlur);
+  // T16: the defocus turns the fairy lights into the original's bokeh discs: a gaussian over
+  // small bright dots leaves a faint tint, so the blurred bright pass is added back on top
+  c += texture2D(tBokeh, vUv).rgb * (uBokeh * uBlur);
   c += texture2D(tB1, vUv).rgb * uB1 + texture2D(tB2, vUv).rgb * uB2;
   c *= uExposure;
   c = aces(c);
@@ -74,9 +91,12 @@ export function makeFilm(renderer, scene, camera, { sun, sky, getFocus }) {
   const b1b = new THREE.WebGLRenderTarget(W >> 2, H >> 2, opts);
   const b2a = new THREE.WebGLRenderTarget(W >> 3, H >> 3, opts);
   const b2b = new THREE.WebGLRenderTarget(W >> 3, H >> 3, opts);
-  // T16: the defocus pair for the closing map's blur-into-light-spots
+  // T16: the defocus pair for the closing map's blur-into-light-spots, plus a quarter-res
+  // pair for the blurred bright pass (the bokeh discs the defocus leaves on the lights)
   const d1a = new THREE.WebGLRenderTarget(W >> 2, H >> 2, opts);
   const d1b = new THREE.WebGLRenderTarget(W >> 2, H >> 2, opts);
+  const d2a = new THREE.WebGLRenderTarget(W >> 2, H >> 2, opts);
+  const d2b = new THREE.WebGLRenderTarget(W >> 2, H >> 2, opts);
 
   // ---- soft shadows: the sun casts, and so does a bluish sky light, so things darken the
   // snow under and beside them. Both directions wobble a little on every drawing, which is
@@ -130,12 +150,20 @@ export function makeFilm(renderer, scene, camera, { sun, sky, getFocus }) {
     uniforms: { tSrc: { value: null }, uStep: { value: new THREE.Vector2() } },
     depthTest: false, depthWrite: false,
   });
+  // the bokeh disc at quarter res: a 5x5 tap average, taps 1 texel apart = a ~10 px
+  // full-res disc whose peak survives a sub-pixel bright dot (a 3x3 at 2 texels checkered)
+  const bokehMat = new THREE.ShaderMaterial({
+    vertexShader: VERT, fragmentShader: BOKEH_FRAG,
+    uniforms: { tSrc: { value: null }, uStep: { value: new THREE.Vector2(1 / (W >> 2), 1 / (H >> 2)) } },
+    depthTest: false, depthWrite: false,
+  });
   const compMat = new THREE.ShaderMaterial({
     vertexShader: VERT, fragmentShader: COMP_FRAG,
     uniforms: {
       tScene: { value: null }, tB1: { value: null }, tB2: { value: null }, tBlur: { value: null },
+      tBokeh: { value: null },
       uExposure: { value: 1.1 }, uB1: { value: 0.3 }, uB2: { value: 0.22 },
-      uSat: { value: 1.05 }, uCon: { value: 1.02 }, uBlur: { value: 0 },
+      uSat: { value: 1.05 }, uCon: { value: 1.02 }, uBlur: { value: 0 }, uBokeh: { value: 2.5 },
     },
     depthTest: false, depthWrite: false,
   });
@@ -228,6 +256,14 @@ export function makeFilm(renderer, scene, camera, { sun, sky, getFocus }) {
     // image (step 2 px), the rest run at 1/4 res with step 1 - step 2 at 1/4 res was twice the
     // radius of the original's and washed the object colours out of the blurred map
     blur(accum, d1a, 2, 0); blur(d1a, d1b, 0, 1); blur(d1b, d1a, 1, 0); blur(d1a, d1b, 0, 1);
+    // T16: the bokeh discs: bright pass over the sharp image, then a wider quarter-res blur
+    if (compMat.uniforms.uBlur.value > 0.001) {
+      brightMat.uniforms.tSrc.value = accum.texture;
+      pass(brightMat, d2a);
+      bokehMat.uniforms.tSrc.value = d2a.texture;
+      pass(bokehMat, d2b);
+    }
+    compMat.uniforms.tBokeh.value = d2b.texture;
     compMat.uniforms.tScene.value = accum.texture;
     compMat.uniforms.tB1.value = b1a.texture;
     compMat.uniforms.tB2.value = b2b.texture;
