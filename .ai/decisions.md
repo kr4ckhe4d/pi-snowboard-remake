@@ -2168,3 +2168,25 @@ final fix commit).
   scripts/mix-replay.mjs (in-page replay of the check's own mixAdd/mixSay) cannot fetch
   /reference/* from the film page (403 by the stolen-guard - correct behaviour, kept); a
   remake-side-only variant is the way if attribution is needed.
+
+## Session 118 (T15p, things board-extra fix)
+- Fix A (lens fan shrink 0.87) REJECTED with data: changed only 16 board-box samples (all f426,
+  +/-1-3 RGB), cluster verdict identical to T1 (o5%/r14%, extra on). The 202 base-vs-T1 board-box
+  samples are RIM-driven (the s116 rim moved; the rim is locked at its 3/14 goggles edge). Lens
+  reverted to filling the rim outline exactly; the mechanism comment stays in capybara.js.
+- Fix B v1 (boot fillT 0.02->0.028, brightness only) REJECTED: centroid [10.478,19.831,-38.635]
+  -> [12.026,18.892,-39.671]: L/2 +1.55 (good) but b -1.04 (WRONG way - the boot emissive is its
+  own very blue #1d2d53), o 1845->1819, r 14->15%: extra still on (5 < 6.0).
+- Added `fillCol` per-material override to src/shadefill.js (emissive hue independent of albedo
+  hue; emissive luminance stays fillT via k = ft/lum(fillCol); albedo cut unchanged -> lit side
+  calibration holds). Kept in src (mechanism is sound; the VALUE chosen was wrong).
+- fillCol #363a6d (the original's dark-cluster hue) REJECTED: rendered centroid [11.762,21.832,
+  -40.110], o 1465 (4%): #363a6d is MORE magenta/blue in Lab (a 13.6/b -30.3) than the boot
+  albedo #1d2d53 (a 7.0/b -25.2) - the opposite of the required sample-space move (a -6, b +10).
+  Root insight: the ball core is ACES toe-crushed near-black (1,8,80 -> Lab a 28/b -43, exaggerated
+  chroma); a LUMINANCE lift escapes the toe and converges a/b toward the emissive's true hue - that
+  is the direction the fix needs; the fillCol must be NEUTRALER than #1d2d53 to help, not bluer.
+- Next candidate: fillT ~0.04-0.05 (toe escape) + fillCol a neutral dark slate (#3f4250..#44475a);
+  cloth headroom exists (a neutral fillCol pulls the too-magenta lit render #404178 a 15.3 toward
+  the target #314373 a 8.4). Verify each with DBG_TAG + scripts/dbg-simB-hue.py + dbg-margin.py;
+  the gate verdict in the dbg log is the arbiter.

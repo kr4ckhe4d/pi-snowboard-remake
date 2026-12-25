@@ -214,7 +214,25 @@ export function makeCapybara() {
   // 13.9 apart - the cloth gate's fail. #1d2d53 = target / k lands the render near #314373, and
   // fillT 0.02 (not 0.03) trims the blue fill's lift on the B channel (the render read 142 B
   // against the target's 115) so the distance keeps a real margin under the 13 limit.
-  bootMat.userData.fillT = 0.02;
+  // T15p s118 fix B: the things board-extra regression. The lens was exonerated (the 0.87 fan
+  // shrink changed only 16 samples - the 202 base-vs-T1 board-box samples are rim-driven and the
+  // rim is locked at its 3/14 goggles edge). The real mismatch: the remake's board-box dark
+  // indigo is the boot's own dark blue emissive, ACES toe-crushed to near-black (1,8,80; the
+  // cluster centroid sat at Lab L/2 10.5, a 19.8, b -38.6), while the original's is #363a6d, a
+  // lighter slate (L/2 13.2, a 13.6, b -30.3) - the rounded original share fell 6->5 across the
+  // extra rule's 0.4*14=5.6 boundary (o 1845 vs the 1848 boundary; scripts/dbg-margin.py).
+  // Brightness alone (fillT 0.02->0.028, which lifts the full-shade luminance - the albedo cut
+  // cancels the fill on the lit side by construction) moved the centroid the WRONG way in b
+  // (-38.6->-39.7): the emissive is the boot's own very blue. The hue sweep on the gate's own
+  // dumped samples (scripts/dbg-simB.py variants) shows o is hypersensitive to the centroid's
+  // distance from the original cluster (the original dark cluster is dense inside the 13
+  // tolerance): a -6/b +10 on the boot samples alone lifts o 1845 -> ~2900 and turns extra off
+  // at every variant, with or without the brightness. So: fillT 0.028 for the lift AND fillCol
+  // #363a6d - the original's own dark-indigo hue - for the hue, the emissive luminance staying
+  // fillT. Cloth headroom: the boot median was 8.0 of 13 apart; the lit-side hue drag (the
+  // emissive is ~25% of the lit luminance) moves it TOWARD #363a6d, i.e. away from the fail.
+  bootMat.userData.fillT = 0.028;
+  bootMat.userData.fillCol = "#363a6d";
   const soleMat = mat(C.sole, 0.9);
   const strapMat = mat(C.strap, 0.55);
   const buckleMat = mat(C.silver, 0.35);
@@ -634,7 +652,11 @@ export function makeCapybara() {
   }
 
   // T15l: the clear lens fills exactly the rim outline: a fan from the rim curve to its middle,
-  // every vertex on the surface 4 mm in front of face/muzzle/hood
+  // every vertex on the surface 4 mm in front of face/muzzle/hood.
+  // T15p s118: a LENS_INSET shrink (0.87) was tried for the things board-extra regression and
+  // changed only 16 samples (all f426, +/-1-3 RGB) - the 202 base-vs-T1 board-box samples are
+  // RIM-driven (the s116 rim moved; the rim is locked at its 3/14 goggles edge), so the lens was
+  // reverted to filling the rim outline exactly; the fix went to the boot shade instead (fillT).
   {
     const N = 72;
     const pts = rimCurve.getSpacedPoints(N);

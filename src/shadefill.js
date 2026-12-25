@@ -75,6 +75,13 @@ function fillMat(m) {
   // dark instead of the uniform fill colour); `noCut` keeps the full albedo so the sun and sky
   // shape the lit side instead of it being cancelled by the cut. Together they let the crimson
   // family show a shaded side + a sky-lit side the things gate can read as two clusters.
+  // T15p s118: `fillCol` overrides the fill's COLOUR (the emissive hue) while the emissive
+  // luminance stays fillT (k = ft / luminance(fillCol)) and the albedo cut still cancels the fill
+  // on the lit side. The boot's own dark blue (#1d2d53) rendered its shade as a near-black blue
+  // (1,8,80 - ACES toe-crushed) while the original's board-box dark indigo is #363a6d, a lighter
+  // slate; the things board-extra row only flips once the shade's HUE moves toward it (the hue
+  // sweep on the gate's own dumped samples: a -6/b +10 on the boot samples halves the centroid-
+  // to-original-cluster distance and o rises 1845 -> ~2900, extra off at every variant).
   const ft = m.userData.fillT !== undefined ? m.userData.fillT : FILL_T;
   const noCut = !!m.userData.noCut;
   const col = m.color;
@@ -83,8 +90,19 @@ function fillMat(m) {
   // white and carries the hue in the map - the map's mean colour. Uniform across the surface
   // (never an emissiveMap: a dark map per-texel would sink the shade back to black)
   const avg = m.map ? mapAvg(m.map) : null;
-  const fr = avg ? avg[0] : col.r, fg = avg ? avg[1] : col.g, fb = avg ? avg[2] : col.b;
-  const flum = avg ? 0.2126 * fr + 0.7152 * fg + 0.0722 * fb : lum;
+  const fc = m.userData.fillCol;
+  let fr, fg, fb, flum;
+  if (fc) {
+    const c = fc.isColor ? fc : new THREE.Color(fc);
+    fr = c.r; fg = c.g; fb = c.b;
+    flum = lumLin(fr, fg, fb);
+  } else if (avg) {
+    fr = avg[0]; fg = avg[1]; fb = avg[2];
+    flum = 0.2126 * fr + 0.7152 * fg + 0.0722 * fb;
+  } else {
+    fr = col.r; fg = col.g; fb = col.b;
+    flum = lum;
+  }
   // k = T / luminance: the fill adds the same scene-linear luminance to every colour in shade
   const k = Math.min(K_MAX, ft / Math.max(flum, 1e-4));
   m.userData.fillK = k;
