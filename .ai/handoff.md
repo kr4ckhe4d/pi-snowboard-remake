@@ -3,48 +3,52 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-T10b (board on the snow, boots on the board) is **PARTIAL** as of session 37. The CORE is done and verified:
-boots hang on the board (`bootL`/`bootR` groups at board-local x +/-0.12, y 0.044, soles sunk 0.005 into the
-deck whose top is y 0.049), legs are bridge groups (hip anchor body-local y 0.30, rest length 0.226) stretched
-from hip to boot every `applyShot`, and the ground trick scales the whole rider about the CAMERA by
-k = (H - a)/(H - h) (H camera height, h board-mesh lowest point, a = 0 on snow / the track's own height inside
-the three jump windows, smooth ramp over the tool's exempt +-2 frame edges, guard k outside (0.3,3) -> 1).
-`check` at session 37 mid: **ground PASS (all 242 frames), boots PASS (all 259)**, place p50 2.1 / p90 5.6 PASS,
-size 93% PASS, horizon/glow/texts/player/errors PASS; colour still the pre-existing FAIL (mean 13.2, worst 26.2
-at f134 vs start 25.3 - the boot move added +0.9 to the worst, mean unchanged; T05b/T19 own it).
-S02 was recentered with the new fitter mode and VERIFIED on compare: head 6-8% -> 0.9-1.4%, board 4% -> 0.5%,
-body dy -47..-72 -> -4..+3, colour 17.7/19/20.2 -> 16/16.3/17.3. The recenter pass for the OTHER shots is
-analysed but NOT typed (per-shot read in Next step), and the Done-when sheets (S01, S02, S05, S08, S12) have
-NOT been re-looked since the boot/ground change. Committed as 91599c6 (core + S02 + fitter).
+T10b is **DONE** as of session 38 (commit 5972208). The whole rig: boots hang on the board (`bootL`/`bootR`
+groups at board-local x +/-0.12, y 0.044, soles sunk 0.005 into the deck whose top is y 0.049), legs are bridge
+groups (hip anchor body-local y 0.30, rest length 0.226) stretched hip-to-boot every `applyShot`, the ground
+trick scales the whole rider about the CAMERA by k = (H - a)/(H - h) (H camera height, h board-mesh lowest point,
+a = 0 on snow / the track's own height inside the three jump windows, guard k outside (0.3,3) -> 1). Session 38
+added: (1) the recenter typed for **S06, S09, S11** (pos+boardOff at every fitted key; place 2.5->1.1, 2.5->1.6,
+1.7->0.4); (2) proof that **S03 f54 is pre-existing**, not a T10b regression (git worktree at 5e96c27 measures the
+same head 10.9% y-135 / body 7.5% x1.38 there); (3) the **leg-bridge anchor moved to boot top** (boot-local y
+0.185 in main.js AND fit-t02.mjs setPose) because the cap at y 0.1 swallowed the whole boot body (sole plates
+with a blue sliver on the S02 zoom); (4) all five Done-when sheets (S01, S02, S05, S08, S12) re-looked with the
+final geometry: board on the snow with its shadow touching, both boots strapped on, legs bridged without gaps,
+no new occlusion surprises. End `check`: ground PASS 242/242, boots PASS 259/259, place p50 1.8 / p90 5.4,
+size 93%, horizon/glow/texts/player/errors/repeat PASS; colour still the pre-existing FAIL (mean 13.2, worst 26.0
+at f134 - improved from 26.2; T05b/T19 own it).
 
 ## Last session
-Session 37 = T10b. Order: baseline check (ground 144/242 FAIL, boots missing, colour pre-existing) -> eval of
-per-frame board-low vs camera height (k spans 0.76-2.01 on checked frames; every h >= H frame is inside a jump
-window) -> capybara.js boots-on-board + leg groups, main.js bridge + ground trick + bootL/bootR getters ->
-smoke eval exposed the scale-accumulation bug (seek draws twice; root.scale must reset per call) -> full check:
-ground+boots PASS -> compare S02 showed body-box regression (dy -25px worse) -> git-stash compare proved the
-pre-change numbers -> extended scripts/fit-t02.mjs (--recenter, tool-identical box measurement, canvas shim) ->
-typed S02 keys, compare verified the big win -> ran --recenter over s01..s15 and read the err columns ->
-context full, wrapped partial.
+Session 38 = finish T10b. Order: baseline check (matches session-37 handoff exactly) -> `fit-t02.mjs --recenter
+s06 s09 s11` (same err columns as session 37) -> read the shot files + keys.json covered status (board boxes
+measured at every fitted key of the three shots) -> typed pos+boardOff (S11's covered midpoint 366 kept as the
+midpoint of the new endpoints; S06 135 / S09 272 covered keys untouched) -> compare S06/S09/S11 + sheets (all
+rider boxes <=2.2%, boards on snow, boots on, legs bridged) -> S03 f54 suspicion -> git worktree at 5e96c27 +
+compare S03 there: head 10.9% identical pre-T10b => pre-existing, no hand-fix, logged for T19 -> S02 zoom sheet
+showed the swallowed boots -> bridge anchor 0.1 -> 0.185 in main.js + fitter -> S02 zoom re-looked (boots with
+straps read, hem rests on boot top) -> Done-when sheets S05, S08, S12, S01 re-looked -> full check -> decisions +
+tasks tick + this handoff + commit.
 
 ## Measured numbers
-- check37 mid (after core, before S02 type): ground PASS 242/242, boots PASS 259/259, place p50 2.1 p90 5.6,
-  size 93%, colour 13.2 worst 26.2 (pre-existing fail). By-shot place: S01 2.2, S02 6.2, S03 2.7, S04 3.0,
-  S05 5.8, S06 2.5, S07 3.7, S08 2.6, S09 2.5, S10 6.2, S11 1.7, S12 1.8, S13 1.1, S14 1.8, S15 1.9, S16 1.7,
-  S17 1.4. Furthest off after the core: S02 f39 body 8.6% x1.2 and S03 f54 body 8.4% x1.35 (the two new body
-  outliers; S02 fixed by the type, S03 f54 still open - its board box is COVERED so nothing constrains it).
-- compare S02 after the type: f32 body 5.7% x1.18 head 0.9% board 0.4%; f39 body 6.1% x1.15 head 1.3% board
-  0.5%; f49 body 7.2% x1.18 head 1.4% board 0.9%; board lowest 0 on all, boots on the board on all.
-- Ground-trick k on checked frames: 0.76..2.01 (S02 f32-49 ~1.6-1.9 because the camera sits at y 0.2); jump
-  frames keep their track heights (174 0.421, 351 1.154, 510 0.569); S15 500/502 lifted from -0.178.
-- Recenter err columns (fitter, per key): S01 0.0-0.9 BUT boardOff z -0.42 with the board box COVERED at every
-  S01 key = unphysical (board 0.45 behind the boots) - do not type as-is; S03 0.5-5.5 except f54 (bo.y 0.45,
-  board covered); S04 2.4-30.7 stuck (head -24..-53 px); S05 9.1-52.1 stuck; S06 2.1-4.9 physical (board box
-  measured); S07 0.9-15.6 (f204 15.6); S08 6.1-26.8 (f222 26.8 board x1.55); S09 0.3-1.4 physical; S10 mixed
-  (273 1.8, 348 3.3, 354 2.4, 357 6.4, 360 6.0 good; 282 21.8, 291 13.8, 315 17.2, 321 16.0, 333 60.9,
-  339 97.7, 345 112 bad); S11 0.6-2.7 physical; S12 mixed (399 2.9, 405 0.2, 414 0.3, 426 1.0 good; 393 20.7,
-  454 6.7 bad); S13 8.3-61.3 bad; S14 mixed (464 3.3, 477 4.9, 483 3.2 good; 471 16.3, 487 5.7); S15 mixed
-  (492 1.3, 501 0.6, 504 0.1, 507 0.4, 516 0.0 good; 488 3.2, 498 19.8, 510 3.4, 513 7.2).
+- check at session 38 end: ground PASS 242/242, boots PASS 259/259, place p50 1.8 p90 5.4 (2 not in picture =
+  the mislabeled wreath-ball "bell" boxes at 327/333), size 93%, colour 13.2 worst 26.0 (pre-existing fail).
+  By-shot place: S01 2.2, S02 2.7, S03 2.7, S04 3.0, S05 5.8, S06 1.1, S07 3.7, S08 2.6, S09 1.6, S10 6.2,
+  S11 0.4, S12 1.8, S13 1.1, S14 1.8, S15 1.9, S16 1.7, S17 1.4.
+- Recenter typed: S06 pos/boardOff at 144/150/156/162/169 (err 4.0/4.9/2.8/2.1/3.9); S09 at 240/249/258/264
+  (err 0.4/1.4/0.3/0.3); S11 at 361/372/384/392 + midpoint 366 (err 2.7/1.7/0.6/1.5). Compare after: S06 rider
+  boxes <=2.2% (body x1.05-1.12 sizes), S09 <=0.7%, S11 <=1.2% + beanie <=0.2%.
+- S02 after its session-37 type (unchanged by session 38): f32 body 5.7% x1.18 head 0.9% board 0.4%; f39 body
+  6.1% x1.15 head 1.3%; f49 body 7.2% x1.18 head 1.4% board 0.9% (the body x-offset is the known S02 residual).
+- S03 f54 pre-existing proof: worktree 5e96c27 gives head 10.9% (x+32 y-135) x1 and body 7.5% (x+57 y-76) x1.38;
+  current gives head 10.9% (x+32 y-135) x1 and body 8.4% (x+63 y-88) x1.35.
+- Ground-trick k on checked frames: 0.76..2.01 (S02 ~1.6-1.9 because the camera sits at y 0.2); jump frames keep
+  their track heights (174 0.421, 351 1.154, 510 0.569); S15 500/502 lifted from -0.178.
+- Recenter err columns for the shots NOT typed (mixed/stuck, from session 37, unchanged): S04 2.4-30.7 stuck
+  (head -24..-53 px); S05 9.1-52.1 stuck; S07 0.9-15.6; S08 6.1-26.8; S10 mixed (273 1.8, 348 3.3, 354 2.4, 357
+  6.4, 360 6.0 good; 282 21.8, 291 13.8, 315 17.2, 321 16.0, 333 60.9, 339 97.7, 345 112 bad); S12 mixed (399
+  2.9, 405 0.2, 414 0.3, 426 1.0 good; 393 20.7, 454 6.7 bad); S13 8.3-61.3 bad; S14 mixed (464 3.3, 477 4.9,
+  483 3.2 good; 471 16.3, 487 5.7); S15 mixed (492 1.3, 501 0.6, 504 0.1, 507 0.4, 516 0.0 good; 488 3.2, 498
+  19.8, 510 3.4, 513 7.2).
 
 ## Rubric scores
 Not reviewed (T10b is a rig task; rubric scored in T18-T22).
@@ -87,7 +91,7 @@ a flat plane, and curved text needs textCanvas(text, {aspect: arc/height}).
   armR picture-RIGHT-near; at yaw ~pi (BACK to camera) the original's raised arm at picture-LEFT is
   armR (local +x maps to picture-left at yaw pi). When the original shows an arm out on one side,
   project local +/-x through the yaw before assigning the channel.
-- **The rig has NO elbow and NO ankle and NO knee** (T10b: legs are one stretched capsule each - the
+- **The rig has NO elbow and NO ankle and NO knee** (legs are one stretched capsule each - the
   bridge - and boots are rigid on the board): bent arms are approximated by spread+pitch; a CROUCHED
   rider cannot be represented at all - riderScale pivots at the body centre. Straight T-pose arms read
   x1.4-1.7 and blow the size gate.
@@ -100,12 +104,10 @@ a flat plane, and curved text needs textCanvas(text, {aspect: arc/height}).
 - **boardOff is root-local**: re-rotate by -(new-old) yaw when yaw changes - BUT when the yaw change is
   a fix, keeping the board under the (rotated) boots matters more than the old world pivot.
 - **T10b: boardOff.y no longer carries the boots** - the soles sit on the deck by construction (boot group
-  y 0.044, sole bottom 0). boardOff.y now only places the board vertically; the old formula
-  0.521-0.508*rk that kept soles on the deck is OBSOLETE. boardOff.z must stay ~0 under the boots.
-- **boardOff.y = 0.521 - 0.508*riderScale keeps the boot soles on the deck** (OBSOLETE since T10b - kept
-  here so old shot-file comments make sense); **boardOff.z must stay ~0 under the boots**; a board with
-  negative boardOff y sinks under the snow plane (the ground trick now fixes snow contact by scaling about
-  the camera, projection untouched).
+  y 0.044, sole bottom 0). boardOff.y now only places the board vertically; the ground trick fixes snow
+  contact by scaling about the camera (projection untouched). **boardOff.z must stay ~0 under the boots**
+  is OBSOLETE since the boots ride the board - boardOff now moves board+boots together and the leg bridge
+  follows (but a board parked far from the body still reads wrong - see the covered-board gotcha above).
 - **boardPitch alone reads the board EDGE-ON on a screen diagonal**; wide top-face carves also need
   boardRoll; any board orientation change must be checked against the compare size line (end-on reads
   x0.49-0.7, wide diagonals x1.4, gate x0.75-x1.33).
@@ -120,17 +122,19 @@ a flat plane, and curved text needs textCanvas(text, {aspect: arc/height}).
   centres (S15 banner cloth at z 23.6 vs the fly-past root). The ground trick changes the rider's DISTANCE
   (k up to 2 in S02) without moving its picture - check occlusion order and shadow contact on sheets.
 - `compare` prints per-box dx/dy and size; By-shot place in `check` is the MEAN over the shot's boxes.
-  dx/dy sign: negative = remake HIGHER/LEFT of the original.
+  dx/dy sign: negative = remake HIGHER/LEFT of the original. Compare sheet panels are HALF the sheet width:
+  measure positions inside a panel, not across the sheet (session 38 misread the S09 bell twice this way).
 - **The size gate and the horizon gate sample ONLY the keys.json key frames**; horizon is geometric.
 - **Scaling a group about its own origin does not move its projected box centre** (headScale).
-- **riderScale moves the boots whenever rk != 1** (pre-T10b; since T10b the boots ride the board and the
-  leg bridge follows the hips); headScale does not.
+- **riderScale moves the boots whenever rk != 1** (the boots ride the board and the leg bridge follows
+  the hips); headScale does not.
 - **The fitter will use any free channel to fake sizes.** Lock pose channels you have set by eye in fitLock.
   `--recenter` is the safe mode: only root pos + boardOff move, every pose channel stays.
 - The fitter's yaw/lean are untrustworthy: read facing from the sheets - goggle/muzzle visibility decides.
 - RULE: whatever the fitters print must be typed into the shot files with a key at EVERY fitted frame.
   For the recenter: type a shot's pos+boardOff at ALL its fitted keys or NONE - the track interpolates, so
-  typing some keys of a shot drags the un-typed ones.
+  typing some keys of a shot drags the un-typed ones. Covered midpoint keys (S11 366) may be re-typed as the
+  midpoint of the new endpoints; covered keys that are track endpoints (S06 135, S09 272) stay as they are.
 - Props with tracks starting mid-shot are CLAMPED parked at key 1 before it.
 - `keys.json` box names can be wrong (S09/S10 "bell" at 327/333 are wreath balls - never fixable by
   geometry; the 264/300/345 bell boxes are clipped at x2=720 and biased).
@@ -192,32 +196,39 @@ a flat plane, and curved text needs textCanvas(text, {aspect: arc/height}).
   `ribs: <alpha mult>`. Bell gold texture: engraved row at canvas y 0.62-0.71 (lathe v 0.29-0.38, just
   above the rim flare); ribbon ends are ExtrudeGeometry swallowtails at band height y 0.37, rotation.y
   0.55 / PI-0.55 - do NOT add a z tilt to them; the gold crown between band and bow is in the ORIGINAL
-  too (frame 276) - do not "close" it.
+  too (frame 276) - do NOT "close" it.
 - **The measured boxes, not the project.md size table, decide model scale** (T11 snowman/bauble and
   T12 bell/wreath all landed smaller than the table's numbers). A reshape that shortens a model's
   envelope moves every gated box's centre DOWN (dy) and its size down with it - re-derive track y and
   inner scale from the compare deltas, don't trust the file dimensions.
-- **The tool grew ground/boots lines at commit 16da2f2 (outside the loop)**: `compare` prints
-  "board: lowest point ..." and "boots: ..." per frame. T10b session 37 made both lines PASS.
-- **T10b new gotchas**: (1) the ground trick is NOT idempotent - seek() calls applyShot several times per
+- **T10b gotchas (carry all)**: (1) the ground trick is NOT idempotent - seek() calls applyShot several times per
   frame, so rider.root.scale must be reset to RIDER_BASE with the other channel resets or it accumulates;
-  (2) the fitter measures the body WITH the boots and the board WITHOUT them now (bodyBox()/pixelBox
-  skipBoots) and applies riderScale/headScale/boardScale + the leg bridge in setPose - keep it that way or
-  its fits stop matching the tool; (3) fit-t02.mjs needs its no-op canvas shim to run on Node (the board
-  texture draws on a canvas); (4) LIM y is [-0.1, 2.6] and binds on S04/S05/S07/S08 recenter (raise it if
-  you ever need lower roots - the ground trick makes low roots safe); (5) S02's camera sits at y 0.2 so its
-  k is ~1.6-1.9: the rider stands ~2x further away than the track says while keeping the same picture.
+  (2) the fitter measures the body WITH the boots and the board WITHOUT them (bodyBox()/pixelBox skipBoots)
+  and applies riderScale/headScale/boardScale + the leg bridge in setPose - keep it that way or its fits stop
+  matching the tool; (3) fit-t02.mjs needs its no-op canvas shim to run on Node (the board texture draws on
+  a canvas); (4) LIM y is [-0.1, 2.6] and binds on S04/S05/S07/S08 recenter (raise it if you ever need lower
+  roots - the ground trick makes low roots safe); (5) S02's camera sits at y 0.2 so its k is ~1.6-1.9: the
+  rider stands ~2x further away than the track says while keeping the same picture; (6) SESSION 38: the leg
+  bridge's end cap is as wide as the trouser - the anchor MUST stay at boot top (boot-local y 0.185) in BOTH
+  main.js and fit-t02.mjs or the cap swallows the boot body (sole plates with a blue sliver); a stretched leg
+  (boardOff far from the body, sy up to ~2) still covers part of the boot top - accepted, check the sheets;
+  (7) before "fixing" an outlier, test whether it is pre-existing: `git worktree add /tmp/x <pre-commit>`,
+  symlink reference/ and node_modules/ into it, run compare there (worktree has no reference/ by design).
 
 ## Known problems / blockers
-- Colour mean 13.2 vs limit 10 (tool), worst f134 26.2 vs 17 (start 25.3; +0.9 from the boot move, T05b/T19
-  own the band): T05b's. Named owners: S05 25.5 (close-up in the original, full body here = camera framing),
-  S02 19.1 (framing + missing sun disc + rider shadow), S01 18.9 (foreground shade band), S04 15.5 (top
-  canopy), S03/S13/S15/S16 prop and banner colours (T13), S12 10.5 dive shade. T05b note from outside: the
-  remainder is MATERIALS (face #b47969->#c38247 too orange, banner reds #7c0027/#580011->#ce042e too bright,
-  trees 25-45 too bright) - change materials and the tree model, not lights/shade/sky.
-- T10b residuals open (this task's left-over): S03 f54 body 8.4% x1.35 (covered board box, nothing
-  constrains it); S07/S09/S11/S12 by-shot place drifted +0.2-0.4 (all inside the passing gates); the recenter
-  not typed for S06/S09/S11 (converged) and the mixed shots; Done-when sheets not re-looked.
+- Colour mean 13.2 vs limit 10 (tool), worst f134 26.0 vs 17 (limit; start of session 26.2) - T05b/T19 own the
+  band: named owners S05 25.4 (close-up in the original, full body here = camera framing), S02 16.7 (framing +
+  missing sun disc + rider shadow), S01 19.0 (foreground shade band), S04 15.4 (top canopy), S03/S13/S15/S16
+  prop and banner colours (T13), S12 10.5 dive shade. T05b note from outside: the remainder is MATERIALS
+  (face #b47969->#c38247 too orange, banner reds #7c0027/#580011->#ce042e too bright, trees 25-45 too bright)
+  - change materials and the tree model, not lights/shade/sky.
+- T10b residuals open (handed to later tasks): S03 f54 root y 0.32 puts the rider ~0.3 m too high in frame
+  (head 10.9% y-135, body 8.4% x1.35; PRE-EXISTING, gift hides most of the body there) -> T19 with a root-y
+  nudge from the compare dy; S11 361 board floats 0.133 above the snow (excluded from the ground gate as a
+  jump-boundary frame; lowering the root would worsen the head/body which already read low) -> accept or T21;
+  S06 169 board reads edge-on/vertical where the original shows a tilted plank (orientation channels locked
+  since T09) -> T19/T21 glance; stretched legs cover part of the boot top at big boardOff (S06 144/150) ->
+  accept; S07/S12 by-shot place drifted +0.2-0.4 in session 37 (all inside the passing gates).
 - T12 residuals accepted (DONE task, these stay): stocking sizes 0.87-0.92 with dy +6..+19; wreath S10
   315-327 dy +13..+23 and S12 dy +1..+32, S17 560 size 0.73 dy+23; bell far keys 345-360 dy +6..+43;
   264/300/345 clipped-box misses and 327/333 mislabeled balls pre-existing.
@@ -229,31 +240,23 @@ a flat plane, and curved text needs textCanvas(text, {aspect: arc/height}).
   498 head/body y-55/-62, 513 board off-feet; S10 333 upright vs forward lean + spin board dark middle
   at 345-351 (T20).
 - T08 residuals (accepted): board tip curl banana-like front-on; knee-pad ribs ladder-like at close range.
-- T06 residuals (accepted): S09 crowns not the original's lush wall; S04 giant pillow rolls; S03 row
-  residual; S16 framing = T16; close-range trees a touch whiter.
+- T06 residuals (accepted): S09 crowns not the original's lush wall (and the remake's prop row is visible at
+  240-272 where the original frames only the bell - camera/prop framing, T20); S04 giant pillow rolls;
+  S03 row residual; S16 framing = T16; close-range trees a touch whiter.
 - Seen on sheets, later tasks: no groove/spray (T15/T16); no trail lights/labels/greeting in S17
-  (T14/T16); S16 526 object row vs groove (T16); S12 near-foreground beanie at 420 (placement).
+  (T14/T16); S16 526 object row vs groove (T16); S12 near-foreground beanie at 420 (placement); S12 grey
+  band with a hard straight edge at 444-454 (T21); S08/S05 boots read as round balls with one buckle band at
+  close range (T08 style, T19 glance); S02 missing long rider shadow (T15).
 
 ## Next step
-0. **Order after this handoff**: finish T10b (recenter pass + Done-when sheets), then T13 (beanie, house,
-   banners), then T05b with the material note.
-1. **Finish T10b**:
-   a. `node tools/film.mjs check` first (state after the S02 type is unverified end-to-end; expect ground/
-      boots PASS and S02 by-shot place down from 6.2).
-   b. Type the recenter for the converged, physical shots: **S06, S09, S11** (err <= 4.9 / 1.4 / 2.7, board
-      boxes measured or boardOff physical). Regenerate with `node scripts/fit-t02.mjs --recenter s06 s09 s11`
-      and type pos+boardOff at EVERY fitted key of each shot (the track interpolates: never type some keys
-      of a shot). Verify each with `compare s06` etc.
-   c. Mixed shots (S10, S12, S14, S15, S03, S07, S08, S04, S05, S13): do NOT type wholesale. If a single key
-      regressed badly (S03 f54 body x1.35), hand-fix that key only: set boardOff.y so the sole sits where the
-      old boots-on-body sole was (old sole root-local y = 0.57 - 0.508*rk, new sole = root.y + boardOff.y +
-      0.039) and nudge root y from the compare dy; verify on compare.
-   d. Done-when sheets: `compare S01`, `S02`, `S05`, `S08`, `S12` - look at each sheet: board lying on the
-      snow with its shadow touching, both boots on the board, legs without gaps in every pose, and (the trick
-      changes distance) no new occlusion surprises. Fix what the eyes find, re-check.
-   e. When ground+boots still PASS and nothing else is worse: tick T10b.
-2. Then T13 (beanie, house, banners; bevelled digits, posts + snow heaps), then T05b (colour-only material
-   fixes).
-3. Residual polish only where it meets a later task: S15 hop board (T15), S12 first-beat board (T21),
-   S14 483 + rise band (T21), S10 333 + spin board face (T20), S04 gift f78 track (T19), S12 wreath
-   dy (T21 glance).
+1. **T13 - beanie, house, banners** (the only [ ] task left before T05b): real models for beanie (rib-knit
+   red hat, white pompom + brim, dark-brown text), gingerbread house (brown walls, icing scallops, snowy
+   tiled roof, brick chimney, lit windows, door wreath, crimson sign), and both banners (crimson cloth on
+   two wooden posts with gold balls, thin gold line + studs, BEVELLED gold digits, snow heaps at the posts).
+   Done when: `object beanie/house/banner2026/banner2027` hold up beside reference/objects/*.jpg and the texts
+   read on stills f369, f456, f24, f504. Remember the measured boxes decide scale (handoff gotcha), the S16/17
+   banners use `scale` tracks + clothParts, and T14 owns the lighting of the digits (not T13).
+2. Then T05b (colour-only material fixes, per the outside note: materials and tree model, not lights).
+3. Residual polish only where it meets a later task: S15 hop board (T15), S12 first-beat board + grey band
+   (T21), S14 483 + rise band (T21), S10 333 + spin board face (T20), S04 gift f78 (T19), S12 wreath dy
+   (T21 glance), S03 f54 root-y nudge (T19).
