@@ -2280,3 +2280,18 @@ final fix commit).
   right cluster ([486,496]) vs its side/far rows ([498,523]): the original shows trees at 525 nowhere.
 - s124: forest-loop.py replica verified against the stored original maps before trusting it; its
   samples-2 k runs ~0.03 above check's, so placements target >=0.73 local for a safe check pass.
+- s125 T15s2: S15 forest placement done (local aggregate k 0.72 -> 0.79; check forest PASS with
+  3 misses S04 0.62 / S07 0.67 / S12 0.65). The middle-row tall tree at 488 ([9.9,6.6,3.4] f
+  [486,490]) stands on one backdrop "snow far" sample point (f488 x344 y568: the original shows
+  snow hill there, ours shows tree fir) -> backdrop 118 -> 119 of 359 places on a line that fails
+  either way; removing the tree costs 0.07 of forest k and does NOT clear the point (the neighbour
+  [9.6,7.4] covers it too), and a snow mound at the row base is new geometry outside T15s2.
+  Accepted residual; a later pass may add base mounds (would also fix the visible tree bases that
+  the original hides behind hills).
+- s125: the S15 middle row needs two windowed trees ([9.9,6.6,3.4] f [486,490] for 488 cols 9-11
+  rows 7-13; [9.1,8,1.4] f [491,496] for 492 cols 7-9 rows 12-14): one tree cannot serve both
+  cameras (the yaw change moves a tree ~2 cols and the depth change ~4 rows on screen). The
+  490->491 swap pops between gated keys on blurred background - accepted trade, as for S05.
+- s125: micro-round rejected - windowing [7.2,8.2,2.0] to 491+ and moving [8.6,7.4] to 9.6 lost
+  forest hits at 488/492 (f488 0.93->0.85) without clearing the backdrop point; reverted to the
+  state out/check-t15s2-s125.log measured (commit b3ea516).

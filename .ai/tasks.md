@@ -1316,6 +1316,13 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   forest 4 misses (S04 0.62, S07 0.67, S12 0.65, S15 0.69 - all >=0.5, allowance 3), trees/black/
   seen still PASS, same 9 external fails as baseline. LEFT: S15 +0.01 (f492 middle-left row and
   f504/507 right near tree), S04 big tree wall, S07 middle tree, S12 top-edge band + shade bands.
+  NOTE session 125 PARTIAL: S15 decor rebuilt against the maps (R wall + windowed middle row +
+  L/M rows brought in and right + F horizon row to 50-70 m); local forest k 0.72 -> 0.79 and
+  `check` forest now PASSES (3 misses S04 0.62 / S07 0.67 / S12 0.65; out/check-t15s2-s125.log,
+  8 of 48 fails, forest off the list). Residuals: the S04 spruce wall, the S07 middle tree, the
+  S12 top-edge band and the S12 soft shade bands (body items, no gate requires them any more),
+  and one accepted backdrop place (119 vs 118 at f488 x344 y568 - the middle row stands where the
+  original has a snow hill; decisions.md). compare S04/S12/S15 looked at beside the original.
   Work with the maps in `out/check.json` under "forest" (18x32 cells of 40px, `original` vs `yours`):
   S15 f488-on the row must move to the RIGHT (original cols 10-17 rows 2-13; mine reads left-middle-
   low) - MANDATORY, S15 k=0.28 is below the 0.5 floor so forest fails until it is fixed. S04 f90 needs
