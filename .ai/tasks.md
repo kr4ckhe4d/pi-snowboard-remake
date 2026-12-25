@@ -299,7 +299,14 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   Residuals handed on: S10 333 upright vs the original's forward lean (head place 7.9% already)
   and the spin board's dark middle at 345-351 -> T20; S14 tree band at top during the 476-481
   rise -> T21; S13 arms horizontal vs the original's ~45 deg droop -> T21 glance.
-- [ ] **T10b Board on the snow, boots on the board.** (added from outside the loop by Claude, who set it up; the person
+- [~] **T10b Board on the snow, boots on the board.** NOTE session 37: CORE DONE and verified - boots hang on
+  the board (bootL/bootR groups, soles on the deck), legs bridged hip-to-boot every applyShot, ground trick
+  scales the rider about the camera (k = (H-a)/(H-h), a = own track in the jumps): `check` ground PASS (all 242
+  frames) and boots PASS (all 259), place p50 2.1/p90 5.6, size 93%, no other line worse (colour pre-existing
+  13.2/26.2). S02 recentered via `scripts/fit-t02.mjs --recenter` and verified on compare (head 1%, board 0.5%,
+  colour 16-17). LEFT: the recenter pass for the other shots (per-shot read in the handoff Next step), and the
+  Done-when sheets S01/S02/S05/S08/S12 not yet re-looked after the boot/ground change.
+  (added from outside the loop by Claude, who set it up; the person
   who ordered the film asked for it) The board floats: outside the three jumps its lowest point is up to 0.35 above the
   snow, and it touches the snow in only 4 of 10 frames. The boots belong to the body, so they slide off as soon as the
   board turns or the body leans (S01, S02, S05: they stand beside it). `check` has two new lines, `ground` and `boots`,

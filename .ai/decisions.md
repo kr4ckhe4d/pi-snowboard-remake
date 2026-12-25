@@ -624,3 +624,14 @@ Session 7 (T03a finish, strips S09-S11):
   as in frame 276) and the ribbon ends rebuilt as horizontal swallowtail flags at band height (the
   boxes read as tabs standing above the band, the original's ends lie flat). Mirrored flags rotate
   via rotation.y only (0.55 / PI-0.55): a z tilt goes opposite ways on the two under Euler order.
+- Session 37 (T10b): boots hung on the board + legs bridged hip-to-boot in applyShot instead of re-fitting
+  poses: the boxes that regressed (body incl. boots) are fixed by moving root+boardOff only, so the
+  sheet-verified pose channels never move. Recenter runs `scripts/fit-t02.mjs --recenter` (frees pos+boardOff,
+  measures body WITH boots and board WITHOUT them like the tool, applies riderScale/headScale/boardScale and
+  the leg bridge in setPose). Type a shot's recenter only where every fitted key converged (err < ~6) AND the
+  board position stays physical (board under the body, or the board box measured in keys); S01/S03-f54-like
+  covered-board keys let the fitter park the board 0.45 behind the boots - boxes match but the eye does not.
+- Session 37 (T10b): ground trick k = (H-a)/(H-h) about the CAMERA preserves every projected box; the root
+  scale must be reset to RIDER_BASE at the top of every applyShot call or seek()'s double draw accumulates it.
+  a = 0 outside the three jump windows, a = h inside (ramp over the tool's exempt +-2 frame edges), guard
+  k outside (0.3, 3) -> 1 (S02 f40 pre-fix had h > H and went negative).
