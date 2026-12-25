@@ -7,7 +7,7 @@
 // yaw about the vertical keeps the long axis horizontal, roll about the length is the carve.
 // Prints fitted keys to type into src/shots/s0X.js. Offline only: reads reference/, never shipped.
 import * as THREE from "three";
-import { makeCapybara, HIP_Y, LEG_LEN } from "../src/models/capybara.js";
+import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, bridgeLegs } from "../src/models/capybara.js";
 import { W, H } from "../src/solve.js";
 import { readFileSync } from "node:fs";
 
@@ -113,7 +113,7 @@ function setPose(p, mod, f) {
   rider.board.scale.setScalar(r.boardScale ? r.boardScale(t) : 1);
   const rk = r.riderScale ? r.riderScale(t) : 1;
   rider.body.scale.setScalar(rk);
-  rider.body.position.y = 0.57 - 0.5 * rk;
+  rider.body.position.y = 0.07 + BODY_CEN * (1 - rk);
   rider.body.rotation.z = r.lean ? r.lean(t) : 0;
   rider.head.rotation.z = r.headTilt ? r.headTilt(t) : 0;
   rider.head.rotation.y = r.headTurn ? r.headTurn(t) : 0;
@@ -124,19 +124,7 @@ function setPose(p, mod, f) {
     arm.rotation.set(a[1] ?? 0, a[2] ?? 0, s * (a[0] ?? 0.16));
   }
   rider.root.updateMatrixWorld(true);
-  const v = new THREE.Vector3(), d = new THREE.Vector3();
-  for (const name of ["legL", "legR"]) {
-    const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
-    const lg = rider.legs[name];
-    const hx = name === "legL" ? -0.11 : 0.11;
-    boot.localToWorld(v.set(0, 0.185, 0));
-    rider.body.worldToLocal(v);
-    d.set(v.x - hx, v.y - HIP_Y, v.z);
-    const L = d.length() || 1e-6;
-    lg.position.set(hx, HIP_Y, 0);
-    lg.quaternion.setFromUnitVectors(DOWN, d.multiplyScalar(1 / L));
-    lg.scale.set(1, L / LEG_LEN, 1);
-  }
+  bridgeLegs(rider);
   rider.root.updateMatrixWorld(true);
 }
 

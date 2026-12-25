@@ -5,7 +5,7 @@
 // reference/keys.json. A channel listed in the shot's `fitLock` stays at the locked value.
 // Prints fitted keys to type into src/shots/s0X.js. Offline only: reads reference/, never shipped.
 import * as THREE from "three";
-import { makeCapybara, HIP_Y, LEG_LEN } from "../src/models/capybara.js";
+import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, bridgeLegs } from "../src/models/capybara.js";
 import { W, H } from "../src/solve.js";
 import { readFileSync } from "node:fs";
 
@@ -79,23 +79,11 @@ function setPose(p) {
   const r = FOCUS.mod?.rider || {}, t = FOCUS.t;
   const rk = r.riderScale ? r.riderScale(t) : 1;
   rider.body.scale.setScalar(rk);
-  rider.body.position.y = 0.57 - 0.5 * rk;
+  rider.body.position.y = 0.07 + BODY_CEN * (1 - rk);
   rider.head.scale.setScalar(r.headScale ? r.headScale(t) : 1);
   rider.board.scale.setScalar(r.boardScale ? r.boardScale(t) : 1);
   rider.root.updateMatrixWorld(true);
-  const v = new THREE.Vector3(), d = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
-  for (const name of ["legL", "legR"]) {
-    const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
-    const lg = rider.legs[name];
-    const hx = name === "legL" ? -0.11 : 0.11;
-    boot.localToWorld(v.set(0, 0.185, 0)); // T10b: anchor at the boot top, as main.js
-    rider.body.worldToLocal(v);
-    d.set(v.x - hx, v.y - HIP_Y, v.z);
-    const L = d.length() || 1e-6;
-    lg.position.set(hx, HIP_Y, 0);
-    lg.quaternion.setFromUnitVectors(DOWN, d.multiplyScalar(1 / L));
-    lg.scale.set(1, L / LEG_LEN, 1);
-  }
+  bridgeLegs(rider);
   rider.root.updateMatrixWorld(true);
 }
 

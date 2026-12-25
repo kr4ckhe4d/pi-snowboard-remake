@@ -66,6 +66,8 @@ export default {
     // -1.32 swung the head a full metre right of the boots while the original's head sits only a
     // little off them: the carve lean is shallower than the fitted value
     lean: track([[78, 0], [96, 0], [102, -0.8], [108, -0.5], [114, -0.7], [119, -0.45]]),
+    // T15g1: the carve folds the rider down over the board (original head/body 0.65-0.73 there)
+    crouch: track([[102, 0.7], [108, 0.75], [114, 0.6]]),
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks

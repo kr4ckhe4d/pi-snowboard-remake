@@ -5,7 +5,7 @@
 //        node scripts/probe-t10d.mjs --typed 222 231 ...           board channels from the typed file
 //        node scripts/probe-t10d.mjs --all                        every 2nd frame 0..516, violations only
 import * as THREE from "three";
-import { makeCapybara } from "../src/models/capybara.js";
+import { makeCapybara, BODY_CEN, bridgeLegs } from "../src/models/capybara.js";
 import { SHOTS, shotOf } from "../src/timeline.js";
 import { readFileSync } from "node:fs";
 
@@ -47,7 +47,7 @@ function setPose(mod, f, board) {
   rider.board.scale.setScalar(r.boardScale ? r.boardScale(f) : 1);
   const rk = r.riderScale ? r.riderScale(f) : 1;
   rider.body.scale.setScalar(rk);
-  rider.body.position.y = 0.57 - 0.5 * rk;
+  rider.body.position.y = 0.07 + BODY_CEN * (1 - rk);
   rider.body.rotation.z = r.lean ? r.lean(f) : 0;
   rider.head.rotation.z = r.headTilt ? r.headTilt(f) : 0;
   rider.head.rotation.y = r.headTurn ? r.headTurn(f) : 0;
@@ -57,20 +57,7 @@ function setPose(mod, f, board) {
     const arm = rider.arms[name];
     arm.rotation.set(a[1] ?? 0, a[2] ?? 0, s * (a[0] ?? 0.16));
   }
-  rider.root.updateMatrixWorld(true);
-  const v = new THREE.Vector3(), d = new THREE.Vector3();
-  for (const name of ["legL", "legR"]) {
-    const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
-    const lg = rider.legs[name];
-    const hx = name === "legL" ? -0.11 : 0.11;
-    boot.localToWorld(v.set(0, 0.185, 0));
-    rider.body.worldToLocal(v);
-    d.set(v.x - hx, v.y - 0.57, v.z);
-    const L = d.length() || 1e-6;
-    lg.position.set(hx, 0.57, 0);
-    lg.quaternion.setFromUnitVectors(DOWN, d.multiplyScalar(1 / L));
-    lg.scale.set(1, L / 0.62, 1);
-  }
+  bridgeLegs(rider);
   rider.root.updateMatrixWorld(true);
 }
 

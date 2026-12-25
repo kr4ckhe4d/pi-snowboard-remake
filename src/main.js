@@ -9,7 +9,7 @@ import { makeSnow } from "./snow.js";
 import { makeEffects } from "./effects.js";
 import { makeTrail, trailShare } from "./trail.js";
 import { makeGreeting } from "./greeting.js";
-import { makeCapybara, HIP_Y, LEG_LEN } from "./models/capybara.js";
+import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, bridgeLegs } from "./models/capybara.js";
 import { makeTreeModel, lookMaterials, treeGeometry, treeYaw, PARTS as TREE_PARTS } from "./models/tree.js";
 import { makeGift } from "./models/gift.js";
 import { makeSnowman } from "./models/snowman.js";
@@ -137,6 +137,8 @@ scene.add(rider.root);
 const RIDER_BASE = rider.root.scale.x;
 const DOWN = new THREE.Vector3(0, -1, 0);
 const _v = new THREE.Vector3(), _d = new THREE.Vector3();
+// T15g1: how far the crouch channel drops the upper body (body-local units)
+const CROUCH_DROP = 0.10;
 // T10b ground: the three jumps of the clip (tools/film.mjs); outside them the board lies on the
 // snow, inside them it keeps the height its own track gives it
 const JUMP_FRAMES = [[167, 184], [346, 360], [503, 516]];
@@ -409,7 +411,10 @@ function applyShot(mod, t) {
   rider.board.scale.setScalar(r.boardScale ? r.boardScale(tf) : 1);
   const rk = r.riderScale ? r.riderScale(tf) : 1;
   rider.body.scale.setScalar(rk);
-  rider.body.position.y = 0.57 - 0.5 * rk;
+  // T15g1: crouch brings the whole upper body (jacket, head, arms) down toward the boots - the
+  // original crouches at 102-114, 273-291, 333-345, 426-454, 483; the legs bridge compresses
+  const cr = r.crouch ? r.crouch(tf) : 0;
+  rider.body.position.y = 0.07 + BODY_CEN * (1 - rk) - CROUCH_DROP * cr;
   rider.body.rotation.z = r.lean ? r.lean(tf) : 0;
   rider.head.rotation.z = r.headTilt ? r.headTilt(tf) : 0;
   // T15b: headNod pitches the head about its own x (the head rotation order is YXZ: turn = y,
@@ -433,24 +438,9 @@ function applyShot(mod, t) {
   const bo = r.boardOff ? r.boardOff(tf) : [0, 0, 0];
   rider.board.position.set(bo[0], bo[1], bo[2]);
   // T10b: the boots hang on the board, so the legs must reach from the hips (body space) down to
-  // the boots (board space): each leg group is placed at its hip and stretched to the boot
-  rider.root.updateMatrixWorld(true);
-  for (const name of ["legL", "legR"]) {
-    const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
-    const lg = rider.legs[name];
-    const hx = name === "legL" ? -0.11 : 0.11;
-    // T10b session 38: the anchor sits at the BOOT TOP (boot-local y 0.185), not mid-boot: the
-    // bridge's round end cap is as wide as the trouser, so an anchor inside the boot swallowed
-    // the whole boot body (only the sole plate read). At the top the cap lands on the boot like
-    // the trouser hem resting on it, no gap
-    boot.localToWorld(_v.set(0, 0.185, 0));
-    rider.body.worldToLocal(_v);
-    _d.set(_v.x - hx, _v.y - HIP_Y, _v.z);
-    const L = _d.length() || 1e-6;
-    lg.position.set(hx, HIP_Y, 0);
-    lg.quaternion.setFromUnitVectors(DOWN, _d.multiplyScalar(1 / L));
-    lg.scale.set(1, L / LEG_LEN, 1);
-  }
+  // the boots (board space). T15g1: the bridge (with its tuck when a span grows past the trouser)
+  // lives in capybara.js so the offline fitters pose it identically
+  bridgeLegs(rider);
   // T10b ground: enlarging the whole rider about the CAMERA by k = (H - a) / (H - h) leaves every
   // projected box untouched (the points only slide along their view rays) but brings the board's
   // lowest point h down to a: 0 on the snow, its own track height inside the jumps

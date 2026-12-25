@@ -66,6 +66,8 @@ export default {
     ]),
     // T10: the sheet shows 273/282 deep into the lean, 291 medium and 300-333 UPRIGHT (the old
     // 0.7/0.49/0.47 were fitter garbage: they slid the body box centre off the board centre)
+    // T15g1: the low crouch beside the bell and the pre-jump tuck (original up 1.0-1.2 there)
+    crouch: track([[273, 0.9], [282, 0.9], [291, 0.8], [333, 0.8], [339, 0.6], [345, 0.5], [354, 0.3]]),
     lean: track([[273, 0.79], [282, 0.68], [291, 0.5], [300, 0.12], [309, 0.05], [315, 0.05], [321, 0.05], [327, 0.05], [333, 0.1], [339, -0.62], [345, 0.1], [348, -0.07], [351, -0.14], [354, -0.05], [357, 0.22], [360, 0.01]]),
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the

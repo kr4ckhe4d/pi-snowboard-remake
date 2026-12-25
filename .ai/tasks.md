@@ -678,22 +678,29 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
   Done when: `object bell` shows the original's slender flared silhouette and small holly beside the
   close-ups; the bell boxes at 264-300 stay within a few px of the originals on `compare S09 S10`;
   `check` place/size/things do not regress.
-- [ ] **T15g The rider's build, and the big jump.** (added from outside the loop by Claude, like T15h)
-  - `posture`: where the middle of the head is above the middle of the board, in head sizes. Original: 1.4 (median), 1.0 to
-    1.2 when the rider crouches (f333, f345, f450), and the whole rider is two head sizes tall. Yours: 1.8, and 2.0 to 2.4 where
-    it should crouch: the head is too small, legs and jacket too long, it never bends its knees. Give the model the
-    original's build (bigger head, very short legs, the hem of the jacket right above the boots), let the upper body come
-    down for a crouch, then fit the poses again. The upper body leans along the line from the boots to the head, so
-    that the hem always points at the boots; no leg gets longer than when standing (f352, f360: stretched like rubber).
-  - In S02, S04, S05, S12 and S13 the hips hang up to 1.4 times the length of the upper body in front of or behind the
-    boots, seen from the camera. Enlarging the body about the camera until both are equally far away leaves the picture as
-    it is (tried: no line gets worse).
-  - S10: from f340 to f347 the board turns its nose to the camera and stands upright. The original's lies flat and
-    side-on until it leaves the snow at f346 (`slope` now knows f342 and f345). At f360 rider and board are on the wrong
-    sides of each other (board 28% off). S15: at f498 and f501 the board has to point at the camera; `steady` now
-    allows 330 degrees in S15, and `slope` only 2 misses in all.
-  Done when: `check` passes posture, slope, steady, stance, boots, ground, side and face, and no other line gets worse; on
-  `compare S02 S05 S12 --zoom rider` and `strip f336 f360` the rider has the build and the movement of the original's.
+- [~] **T15g1 The rider's build and the posture** (split of T15g session 70: the build/crouch/posture
+  half; the slope and hip-hang half is T15g2). Rebuild src/models/capybara.js to the original's build
+  (reference/objects/capybara.jpg frames 471/507/330): head about half the body box, very short legs,
+  the hem of the flared jacket right above the boots with a sliver of cream trouser; add a crouch
+  channel that brings the upper body down at the crouch frames (the original's head/body height ratio
+  is 0.55-0.73 there, the remake's 0.29-0.49) and a leg tuck so no leg stretches past standing
+  (f352/f360); then refit every shot's poses (fit-t02.mjs + solve-head.mjs) and retune or remove the
+  per-shot riderScale/headScale dips that compensated the wrong build. The upper body leans along the
+  line from the boots to the head, so the hem always points at the boots.
+  Done when: `check` passes posture and no line that passed at session start fails; on
+  `compare S02 S05 S12 --zoom rider` the rider has the original's build (head half the body, hem at
+  the boots, crouches where the original crouches).
+- [ ] **T15g2 The big jump and the hanging hips** (split of T15g session 70).
+  - In S02, S04, S05, S12 and S13 the hips hang up to 1.4 times the length of the upper body in front
+    of or behind the boots, seen from the camera. Enlarging the body about the camera until both are
+    equally far away leaves the picture as it is (tried: no line gets worse).
+  - S10: from f340 to f347 the board turns its nose to the camera and stands upright. The original's
+    lies flat and side-on until it leaves the snow at f346 (`slope` now knows f342 and f345). At f360
+    rider and board are on the wrong sides of each other (board 28% off). S15: at f498 and f501 the
+    board has to point at the camera; `steady` now allows 330 degrees in S15, and `slope` only 2
+    misses in all.
+  Done when: `check` passes slope, steady, stance, boots, ground, side and face, and no other line
+  gets worse; on `strip f336 f360` the rider and board move like the original's through the jump.
 - [ ] **T15h The camera in S12 and on the way to the map.**
   - `horizon` can now be "above": the camera looks down so steeply that snow and trees reach the top edge (S12 from f405 to
     f444, S16 from f534, S17). In S12 yours shows sky and white hills there. The original shows the slope the rider came

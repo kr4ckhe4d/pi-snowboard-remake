@@ -26,6 +26,8 @@ export default {
     // T10 session 31: the original crouches over the board (head top ~house-sign height); the
     // root drops 0.15 with riderScale 0.75 and boardOff y lifts the deck to the soles
     pos: track([[455, [-2.1, -0.15, -19.18]], [459, [-2.1, -0.15, -19.29]], [463, [-0.63, -0.15, -17.58]]]),
+    // T15g1: the original's head sits low at the house (up 1.19-1.26)
+    crouch: track([[455, 0.7], [459, 0.5]]),
     lean: track([[455, 0.03], [459, -0.01], [463, 0.22]]),
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the

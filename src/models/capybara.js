@@ -29,9 +29,14 @@ const mat = (color, rough = 0.75) => new THREE.MeshStandardMaterial({ color, rou
 // scale the whole rig up about the board so head/body/board centred nearer 1.0.
 const RIDER_SCALE = 1.15;
 // T10b: the leg bridge (hip anchor to boot anchor) lives in main.js applyShot; the hip anchors
-// are body-local, LEG_LEN the rest length of the trouser capsule between them
-export const HIP_Y = 0.30;
-export const LEG_LEN = 0.226;
+// are body-local, LEG_LEN the rest length of the trouser capsule between them.
+// T15g1: the original's build (reference/objects/capybara.jpg frames 471/507/330) is a head about
+// half the body box over VERY short legs with the jacket hem at the boots: the hips sit low, inside
+// the jacket, and the trouser is a sliver between hem and boot top.
+export const HIP_Y = 0.225;
+export const LEG_LEN = 0.165;
+// the body box centre (boot soles to tuft top) of the standing build, for the riderScale pivot
+export const BODY_CEN = 0.40;
 
 // ---- board: parametric slab with rocker tips and rounded plan ends. Cross-section is a
 // rounded rectangle (flat top/bottom, rounded corners); v runs around it so one canvas texture
@@ -198,19 +203,20 @@ export function makeCapybara() {
 
   // ---- legs (T08, T10b): cream puffy trouser with a quilted knee pad, in a group per side whose
   // origin is the hip anchor; applyShot reaches each group from the hip down to its boot, so the
-  // legs follow the board however it turns and the body however it leans
+  // legs follow the board however it turns and the body however it leans. T15g1: the trouser is a
+  // sliver - the hip sits just above the boot top, inside the jacket
   const legs = {};
   for (const s of [-1, 1]) {
     const lg = new THREE.Group();
     lg.position.set(s * 0.11, HIP_Y, 0);
-    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, LEG_LEN - 0.15, 4, 12), pantsMat);
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, LEG_LEN - 0.14, 4, 12), pantsMat);
     leg.position.y = -LEG_LEN / 2;
     lg.add(leg);
-    const pad = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), mat(C.pad, 0.9));
+    const pad = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), mat(C.pad, 0.9));
     pad.scale.set(0.95, 1.2, 0.5);
-    pad.position.set(s * 0.01, -0.115, 0.052);
+    pad.position.set(s * 0.01, -0.075, 0.05);
     lg.add(pad);
-    for (const ry of [0.14, 0.115, 0.09]) {
+    for (const ry of [0.104, 0.088, 0.072]) {
       const rib = new THREE.Mesh(new THREE.CapsuleGeometry(0.0045, 0.075, 3, 6), mat(C.rib, 0.9));
       rib.rotation.z = Math.PI / 2;
       rib.position.set(s * 0.01, -ry, 0.082);
@@ -220,22 +226,24 @@ export function makeCapybara() {
     legs[s < 0 ? "legL" : "legR"] = lg;
   }
 
-  // ---- jacket (T08): puffy lathe body, hem band, collar, silver zip, drawcords, pocket zips
+  // ---- jacket (T08, T15g1): puffy lathe body, hem band, collar, silver zip, drawcords, pocket
+  // zips. The original's jacket is a short flared coat: hem right above the boots, collar just
+  // under the chin - the whole torso is half as long as it was
   const prof = [
-    [0.150, 0.27], [0.172, 0.29], [0.180, 0.35], [0.185, 0.43], [0.180, 0.50],
-    [0.162, 0.56], [0.130, 0.60], [0.095, 0.63], [0.060, 0.645],
+    [0.170, 0.185], [0.182, 0.210], [0.188, 0.260], [0.186, 0.320], [0.178, 0.375],
+    [0.158, 0.425], [0.126, 0.462], [0.092, 0.487], [0.060, 0.500],
   ].map(p => new THREE.Vector2(p[0], p[1]));
   const jacket = new THREE.Mesh(new THREE.LatheGeometry(prof, 24), jacketMat);
   jacket.scale.set(1.0, 1.0, 0.92);
   body.add(jacket);
-  const hem = new THREE.Mesh(new THREE.TorusGeometry(0.158, 0.024, 8, 24), mat(C.jacketDark, 0.85));
+  const hem = new THREE.Mesh(new THREE.TorusGeometry(0.168, 0.024, 8, 24), mat(C.jacketDark, 0.85));
   hem.rotation.x = Math.PI / 2;
-  hem.position.y = 0.285;
+  hem.position.y = 0.195;
   hem.scale.set(1.0, 0.92, 1.0);
   body.add(hem);
   const collar = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 8, 20), mat(C.hood, 0.85));
   collar.rotation.x = Math.PI / 2;
-  collar.position.y = 0.625;
+  collar.position.y = 0.487;
   body.add(collar);
 
   // silver zip: tube following the front surface, plus a pull at the top
@@ -249,28 +257,28 @@ export function makeCapybara() {
     return prof[prof.length - 1].x;
   };
   const zipPts = [];
-  for (let y = 0.30; y <= 0.60; y += 0.05) zipPts.push(new THREE.Vector3(0, y, zipR(y) * 0.92 - 0.004));
+  for (let y = 0.21; y <= 0.465; y += 0.05) zipPts.push(new THREE.Vector3(0, y, zipR(y) * 0.92 - 0.004));
   const zip = new THREE.Mesh(
     new THREE.TubeGeometry(new THREE.CatmullRomCurve3(zipPts), 12, 0.0065, 6), mat(C.zip, 0.35));
   body.add(zip);
   const pull = new THREE.Mesh(new THREE.BoxGeometry(0.013, 0.032, 0.009), mat(C.silver, 0.35));
-  pull.position.set(0, 0.585, zipR(0.585) * 0.92 + 0.002);
+  pull.position.set(0, 0.452, zipR(0.452) * 0.92 + 0.002);
   body.add(pull);
   // white drawcords hanging from the collar
   for (const s of [-1, 1]) {
     const cord = new THREE.Mesh(new THREE.CapsuleGeometry(0.006, 0.06, 3, 6), mat(C.white, 0.8));
-    cord.position.set(s * 0.045, 0.545, 0.148);
+    cord.position.set(s * 0.045, 0.415, 0.142);
     cord.rotation.z = s * 0.12;
     cord.rotation.x = -0.12;
     body.add(cord);
     const tip = new THREE.Mesh(new THREE.SphereGeometry(0.009, 8, 6), mat(C.white, 0.8));
-    tip.position.set(s * 0.041, 0.512, 0.144);
+    tip.position.set(s * 0.041, 0.382, 0.138);
     body.add(tip);
   }
   // slanted zip pockets
   for (const s of [-1, 1]) {
     const pz = new THREE.Mesh(new THREE.CapsuleGeometry(0.006, 0.07, 3, 6), mat(C.zip, 0.5));
-    pz.position.set(s * 0.095, 0.365, 0.148);
+    pz.position.set(s * 0.095, 0.285, 0.142);
     pz.rotation.z = s * 0.5;
     body.add(pz);
   }
@@ -280,29 +288,30 @@ export function makeCapybara() {
   const arms = {};
   for (const [name, s] of [["armL", -1], ["armR", 1]]) {
     const arm = new THREE.Group();
-    arm.position.set(s * 0.17, 0.54, 0);
-    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 12), jacketMat);
+    arm.position.set(s * 0.17, 0.405, 0);
+    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.072, 14, 12), jacketMat);
     shoulder.position.set(s * -0.01, 0.01, 0);
     arm.add(shoulder);
-    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.058, 0.20, 4, 12), jacketMat);
-    upper.position.y = -0.13;
+    // T15g1: short plump arms - the mitten ends at the jacket hem, as in the clip
+    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.15, 4, 12), jacketMat);
+    upper.position.y = -0.10;
     arm.add(upper);
-    for (const sy of [-0.05, -0.082]) {
-      const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.057, 0.007, 6, 16), mat(C.white, 0.8));
+    for (const sy of [-0.042, -0.068]) {
+      const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.007, 6, 16), mat(C.white, 0.8));
       stripe.rotation.x = Math.PI / 2;
       stripe.position.y = sy;
       arm.add(stripe);
     }
-    const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.011, 6, 14), mat(C.jacketDark, 0.85));
+    const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.011, 6, 14), mat(C.jacketDark, 0.85));
     cuff.rotation.x = Math.PI / 2;
-    cuff.position.y = -0.235;
+    cuff.position.y = -0.185;
     arm.add(cuff);
-    const mitten = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), mat(C.jacketDark, 0.8));
+    const mitten = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 10), mat(C.jacketDark, 0.8));
     mitten.scale.set(1, 1.15, 1);
-    mitten.position.y = -0.30;
+    mitten.position.y = -0.235;
     arm.add(mitten);
-    const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), mat(C.jacketDark, 0.8));
-    thumb.position.set(s * 0.05, -0.285, 0.02);
+    const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.027, 8, 6), mat(C.jacketDark, 0.8));
+    thumb.position.set(s * 0.048, -0.222, 0.02);
     arm.add(thumb);
     arm.rotation.z = s * 0.16; // arms hang close to the body, as in the clip
     body.add(arm);
@@ -312,7 +321,9 @@ export function makeCapybara() {
   // ---- head (T07): hood dome + rim, clay face, big rounded muzzle with carved T,
   // dash eyes, round ears, 3-finger tuft, silver cups with cyan rings, transparent goggles.
   const head = new THREE.Group();
-  head.position.y = 0.74;
+  // T15g1: the head sits half as high again down the short torso - its box is now about half the
+  // body box, as in the original (the geometry itself is untouched, so the face solve holds)
+  head.position.y = 0.58;
   body.add(head);
 
   const hoodMat = mat(C.hood, 0.85);
@@ -450,4 +461,39 @@ export function makeCapybara() {
   head.add(gRim);
 
   return { root, head, body, board, arms, boots, legs, goggleMat, goggleRimMat, ringMat };
+}
+
+// T10b/T15g1: the leg bridge - each trouser reaches from its hip anchor down to the boot top the
+// board carries - lives here so main.js and the offline fitters pose it identically. T15g1: when a
+// hip-to-boot span grows past the trouser's rest length (the air spins of S10) the hip slides down
+// toward the boot instead: a tuck, the knees bending, and the jacket and head come down with it, so
+// no leg ever stretches like rubber past standing.
+const _bv = new THREE.Vector3(), _bd = new THREE.Vector3(), _DOWN = new THREE.Vector3(0, -1, 0);
+export function bridgeLegs(rider) {
+  const LMAX = LEG_LEN * 1.12;
+  rider.root.updateMatrixWorld(true);
+  let tuckY = 0;
+  for (const name of ["legL", "legR"]) {
+    const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
+    const hx = name === "legL" ? -0.11 : 0.11;
+    boot.localToWorld(_bv.set(0, 0.185, 0));
+    rider.body.worldToLocal(_bv);
+    const dy = _bv.y - HIP_Y, L = _bd.set(_bv.x - hx, dy, _bv.z).length() || 1e-6;
+    if (L > LMAX) tuckY = Math.min(tuckY, (dy / L) * (L - LMAX));
+  }
+  for (const name of ["legL", "legR"]) {
+    const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
+    const lg = rider.legs[name];
+    const hx = name === "legL" ? -0.11 : 0.11;
+    boot.localToWorld(_bv.set(0, 0.185, 0));
+    rider.body.worldToLocal(_bv);
+    _bd.set(_bv.x - hx, _bv.y - (HIP_Y + tuckY), _bv.z);
+    const L = _bd.length() || 1e-6;
+    lg.position.set(hx, HIP_Y + tuckY, 0);
+    lg.quaternion.setFromUnitVectors(_DOWN, _bd.multiplyScalar(1 / L));
+    lg.scale.set(1, Math.min(L, LMAX * 1.02) / LEG_LEN, 1);
+  }
+  rider.body.position.y += tuckY;
+  rider.root.updateMatrixWorld(true);
+  return tuckY;
 }

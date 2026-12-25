@@ -1227,3 +1227,24 @@ Session 7 (T03a finish, strips S09-S11):
   are mauve by design because the original's gated frames 96-114 are cool-lit to #9d6f7c - the probe
   scores it 7.6, the best of the ten); what the sheets expose beyond that is geometry on measured
   boxes (bell T15i; wreath bows lumpy; gift ribbon/tag hue) - accepted, the gates pass.
+
+## Session 70 (T15g)
+- T15g picked over T15i even though T15i sits earlier in file order: session 69's handoff explicitly
+  prioritised it ("T15g/T15h own the seven failing geometry lines - fixing them is the biggest visible
+  win left"), and posture (33/67 fail) + slope (4/80) are failing gates while T15i polishes a thing
+  that already passes. T15i stays open after.
+- T15g SPLIT in two, because its done-when spans a whole-model rebuild plus every shot's pose refit
+  AND an independent board-orientation fix: T15g1 = the rider's build (bigger head over a much shorter
+  body, jacket hem at the boots, very short legs), the crouch and the posture refit; T15g2 = the slope
+  line (S10 340-347/360, S15 498/501) and the hip-hang polish of S02/S04/S05/S12/S13. T15g1 is this
+  session's task; T15g2 is added to tasks.md and left for the next session.
+- Diagnosis that drives the rebuild (out/check-t15g-start.log + /tmp/posture-cmp.py over keys.json and
+  check.json): the remake's head box is the right ABSOLUTE size (sizeH median 0.95) but the body box is
+  1.16x too tall (median), so the head sits 25-86 px above the original's at every posture frame and
+  the median posture is 1.76 vs 1.38 head sizes; at the crouch frames (333/450/454/414/204/102) the
+  original's head/body height ratio is 0.55-0.73 and the remake's 0.29-0.49 - it never bends. The
+  original (reference/objects/capybara.jpg frames 471/507/330) is a big head (~half the body box), a
+  short flared jacket whose hem sits at the boots and a sliver of cream trouser; the remake had a long
+  torso with the hem a third of the body up. Fix = model proportions + a crouch channel + refit; the
+  per-shot riderScale/headScale dips (S09/S12/S13/S14, S04/S05/S11/S15) were compensating the wrong
+  build and get retuned or removed once the build is right.

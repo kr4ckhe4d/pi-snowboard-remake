@@ -41,6 +41,8 @@ export default {
     // T10 session 31: lean 0.55 at 483 moved the fitted head/body 68/96 px (the fitter's root
     // compensated the old 1.07): kept at 1.07/0.63 - place gates over the tilt read; the sheet's
     // ~30 deg tilt is partly the leg swing the no-knee rig cannot make
+    // T15g1: the deep lean of 483 folds the rider down (original up 1.03)
+    crouch: track([[483, 0.6]]),
     lean: track([[464, 0.03], [471, 0.09], [477, 0.31], [483, 1.07], [487, 0.63]]),
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the

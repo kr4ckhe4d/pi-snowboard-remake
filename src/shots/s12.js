@@ -68,6 +68,8 @@ export default {
     ]),
     // T10 session 31: lean down at the first beats - the lean swing lifts a boot sole through
     // the deck (no ankle joint) and the remake read black sole plates under the board
+    // T15g1: the crouch of the dive (original up 0.99-1.18 at 426-454)
+    crouch: track([[426, 0.6], [444, 0.7], [450, 0.8], [454, 0.8]]),
     lean: track([[393, 0.28], [399, 0.22], [405, 0.2], [414, 0.5], [426, -0.28], [435, 0.18], [444, 0.25], [450, 0.08], [454, 0.15]]),
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
