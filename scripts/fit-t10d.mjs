@@ -29,6 +29,11 @@ const RIDER_BASE = rider.root.scale.x;
 const JUMPS = [[167, 184], [346, 360], [503, 516]];
 const inJumpWin = f => JUMPS.some(([a, b]) => f >= a - 2 && f <= b + 2);
 const inAir = f => JUMPS.some(([a, b]) => f >= a + 4 && f <= b - 3);
+// the ground gate samples every 2nd frame and reads tilt = asin(|sin(pitch)*cos(roll)|) on the
+// snow (<= 7 deg); a jump-window key whose +-1 frame is on the snow must keep a flat pitch or
+// the interpolation steepens the board over an onSnow frame (S15 f500: pitch -0.38 -> 15 deg)
+const onSnowF = f => f >= 0 && f < 501 && !inJumpWin(f);
+const nearSnow = f => onSnowF(f - 1) || onSnowF(f + 1);
 const circ180 = d => { const m = Math.abs(d) % 180; return m > 90 ? 180 - m : m; };
 const TURN = { S01: 90, S02: 90, S03: 90, S04: 300, S05: 90, S06: 220, S07: 350, S08: 180, S09: 100, S10: 700, S11: 90, S12: 270, S13: 90, S14: 100, S15: 270 };
 
@@ -308,7 +313,7 @@ function quickScore(theta, roll, pitch, off, ctx, mod, f, lvl = 0) {
 // ---- descent on the real geometry, from a candidate seed
 const RANGE = { 0: [-7, 7], 1: [-1.1, 1.1], 3: [-0.5, 0.5], 4: [-0.3, 0.5], 5: [-0.5, 0.5] };
 function descend(start, ctx, mod, f) {
-  const pitchLim = inJumpWin(f) ? [-2.6, 2.6] : [-0.12, 0.12];
+  const pitchLim = inJumpWin(f) ? (nearSnow(f) ? [-0.12, 0.12] : [-2.6, 2.6]) : [-0.12, 0.12];
   const lo = i => (i === 2 ? pitchLim[0] : RANGE[i][0]);
   const hi = i => (i === 2 ? pitchLim[1] : RANGE[i][1]);
   let best = start.slice(), be = err(best, ctx, mod, f);
@@ -332,7 +337,7 @@ const WROLL = opt("wroll", 0.25);
 const SRATE = opt("srate", null);
 const PRIORJ = opt("priorJ", 0.15); // prior weight inside the jump windows (the old pose drags the landing fit)
 const ALLLVL = argv.includes("--all-lvl"); // refine levels 0 AND 1 for every key, not only when 0 is empty
-const HARDSIDE = argv.includes("--hardside"); // drop refined candidates whose side misses the target (the side gate's budget stays for the other shots)
+const HARDSIDE = argv.includes("--hardside"); // drop refined candidates that fail the gate's own limits (side / slope 20 / end 35) when a legal one exists - the gates' failure budgets stay for the other shots
 const DBG = argv.includes("--dbg");
 const DBG_F = (() => { const i = argv.indexOf("--dbg"); const n = i >= 0 ? argv[i + 1] : null; return n && /^\d+$/.test(n) ? +n : null; })();
 // the one full spin of the original (346-360): the board must turn with the rider, so the legs
@@ -400,9 +405,15 @@ for (const id of ids) {
         const cc = contact(ctx.cam);
         ref.push({ th: c.th, roll: p[1], pitch: p[2], off: p.slice(3), err: e, slope: cc.slope, side: cc.side, end: cc.end, tilt: cc.tilt, low: +cc.low.toFixed(2) });
       }
-      if (HARDSIDE && ctx.side !== null) {
-        const ok = ref.filter(c => c.side === ctx.side);
-        if (ok.length) ref.length = 0, ref.push(...ok); // else keep them: a wrong side beats no candidate
+      if (HARDSIDE) {
+        // the gate's own limits: side must match, slope within 20 (circ180), END keys end <= 35.
+        // A key whose whole set fails (S08 f222: the tall box fits no slope steeper than -12)
+        // keeps its best candidate and spends one unit of the gate's 10% budget instead
+        const ok = ref.filter(c =>
+          (ctx.side === null || c.side === ctx.side) &&
+          (ctx.slope === null || Math.min(Math.abs(c.slope - ctx.slope) % 180, 180 - (Math.abs(c.slope - ctx.slope) % 180)) <= 20) &&
+          (ctx.endOn === null || c.end <= 35));
+        if (ok.length) ref.length = 0, ref.push(...ok);
       }
       if (ALLLVL) {
         // merge with the other level's refined set, dropping near-duplicates
@@ -520,13 +531,26 @@ for (const id of ids) {
   const dense = [];
   for (let f = Math.min(shot.from, typed[0][0]); f <= Math.min(shot.to, 516); f++)
     dense.push([f, thetaAt(f) - rootYawAt(f)]);
+  // roll/pitch/off keyed at EVERY frame too, linearly between the chain keys: the Hermite of a
+  // sparse track peaks at 1.5x the leg average mid-leg, which is what pushes the per-frame turn
+  // over the 20 deg gate between keys; linear keeps every frame at or below the leg's average
+  const denseRoll = [], densePitch = [], denseOff = [];
+  for (let f = Math.min(shot.from, chain[0].f); f <= Math.min(shot.to, 516); f++) {
+    let i = 0; while (i < chain.length - 1 && chain[i + 1].f <= f) i++;
+    const a = chain[i], b = chain[Math.min(i + 1, chain.length - 1)];
+    const u = f <= a.f || b.f === a.f ? 0 : f >= b.f ? 1 : (f - a.f) / (b.f - a.f);
+    const mix = (x, y) => x + (y - x) * u;
+    denseRoll.push([f, mix(a.c.roll, b.c.roll)]);
+    densePitch.push([f, mix(a.c.pitch, b.c.pitch)]);
+    denseOff.push([f, a.c.off.map((v, j) => mix(v, b.c.off[j]))]);
+  }
   console.log("  typed theta: " + typed.map(([f, t]) => `f${f}:${(t * 180 / Math.PI).toFixed(0)}`).join(" "));
   const num = v => Array.isArray(v) ? `[${v.map(x => (+x).toFixed(3)).join(", ")}]` : (+v).toFixed(3);
   const fmt = (ch, vals) => `${ch}: track([${vals.map(([f, v]) => `[${f}, ${num(v)}]`).join(", ")}]),`;
   outLines.push(`// ===== ${mod.id.toUpperCase()}`);
   outLines.push("    " + fmt("boardYaw", dense));
-  outLines.push("    " + fmt("boardRoll", chain.map(({ f, c }) => [f, c.roll])));
-  outLines.push("    " + fmt("boardPitch", chain.map(({ f, c }) => [f, c.pitch])));
-  outLines.push("    " + fmt("boardOff", chain.map(({ f, c }) => [f, c.off])));
+  outLines.push("    " + fmt("boardRoll", denseRoll));
+  outLines.push("    " + fmt("boardPitch", densePitch));
+  outLines.push("    " + fmt("boardOff", denseOff));
 }
 if (TYPE) { writeFileSync(TYPE, outLines.join("\n") + "\n"); console.log(`-> ${TYPE}`); }

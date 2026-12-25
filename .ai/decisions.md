@@ -877,3 +877,35 @@ Session 7 (T03a finish, strips S09-S11):
 - Dense boardYaw typing (every frame of the shot) chosen over the handoff's "only where root yaw is fast"
   rule: theta(f) then equals the chain target exactly at every integer frame the gate samples, with no
   reliance on Hermite tangents between sparse keys.
+
+## Session 50 (T10d continued)
+- T10d fitter: `--all-lvl` merges level 0 AND 1 candidates for every key (the ladder only relaxed
+  when a key was EMPTY, so S07 f192/f204 kept a starved set; level 1 uses the gate's own slope 20 /
+  end 35 limits). Minimum-total S07 chain fell 390 -> 181-209.
+- `--hardside` extended (this session's last edit, NOT yet re-run): drop refined candidates that
+  fail the gate's own side / slope-20 / end-35 limits when a legal one exists; a key whose whole
+  set fails (S08 f222: the tall box fits no slope steeper than ~-12) keeps its best and spends one
+  unit of the gate's 10% budget. Rationale: the gates pass with budget to spare, but the DP was
+  trading a correct side (S08 f212 candidate #0: top, slope -23, err 25) for leg savings.
+- `--priorJ 0.05`: weaker prior inside jump windows (the old T10c pose dragged the landing fits).
+- Dense typing extended to boardRoll/boardPitch/boardOff (LINEAR between chain keys): track()'s
+  monotone Hermite peaks at 1.5x the leg average mid-leg, which is what pushes per-frame turns
+  over 20 between keys; linear keeps every frame at or below the leg's average (max leg now
+  ~12.5 deg/frame, spin legs ~32 < 45). boardOff typed as [x,y,z] arrays (the old sparse print
+  was NaN - a latent bug in the run3 typed file, never typed into src).
+- nearSnow pitch clamp: a jump-window key whose +-1 frame is on the snow gets pitch limited to
+  +-0.12 (the ground gate reads tilt = asin(|sin(pitch)*cos(roll)|) <= 7 on every 2nd frame;
+  S15 f500 with the run5 chain's pitch -0.38 would have read ~15 deg). Fixed S15 f501 to -0.06.
+  NOT yet covering legs that cross onSnow frames between keys - S07 run6's 180->192 leg may read
+  ~7.8 deg at f188 (pitch -0.147, roll -0.39): the probe --all will tell; if it fails, extend the
+  clamp to keys whose leg to the next key crosses onSnow frames (clamp pitch at 180 too, or accept
+  the fallback pose there - all f180 candidates are err ~54 anyway, the box is simply hard).
+- Gate budget after the new chains (run6): the three baseline slope fails (393/498/501) are FIXED
+  by the new END candidates (end 13/2/25 <= 35), so the slope line has 3 units of budget; only
+  S08 f222 (off 26) spends one -> slope passes. Side: S08 f212 underside-vs-top spends one of four
+  (the extended hardside should remove it on the re-run) -> side passes.
+- scripts/probe-t10d.mjs added: poses the rider at any frame from src (or --typed from the typed
+  file) and prints tilt/low/k; --all scans every 2nd frame 0..516 for tilt > 7, air-low, k outside
+  (0.3,3]. Its `low` is PRE-trick and approximate - the gate measures post-trick (the trick puts
+  the lowest point on the snow whenever k is in clamp); tilt is trick-invariant, so tilt and the
+  k-clamp are what the probe really checks.

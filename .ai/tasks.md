@@ -400,7 +400,7 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   enters the camera-facing band; verified on full-res stills f34-40, the regenerated S02 strip and
   a full check identical to session start (out/check-t10c-s02fix.log: ground 0/242, slope 0/68,
   side 0/46, boots 259/259, place p50 1.1 p90 4.6, size 94%, colour pre-existing 12.2/24.2).
-- [~] **T10d The board turns calmly.** (session 49: fitter v2 with relaxation ladder + spin-rate DP + dense typing; best weights wl=10 wroll=0.1 srate=24 put 9/10 chains within TURN (out/t10d-run3.log, tracks in out/t10d-typed.txt); S07 398>350 left; NOTHING typed into src/shots yet, boardScale fixes and the check/strip verification all remain) (added from outside the loop by Claude, for the person who ordered the film)
+- [~] **T10d The board turns calmly.** (session 50: fitter --all-lvl/--hardside(gate limits)/--priorJ + nearSnow pitch clamp + DENSE roll/pitch/off (linear) put all 10 chains within TURN (S07 398->202, S14 95, S10 685/700, S12 257/270; out/t10d-run6.log, dense tracks out/t10d-typed2.txt); the hardside slope/end extension landed after run6 and needs a re-run (S08 f212 side); probe-t10d.mjs added (tilt/k verifier, S07 f188 risk); NOTHING typed into src/shots yet, boardScale fixes, fitLock updates, replica/check/strip verification all remain) (added from outside the loop by Claude, for the person who ordered the film)
   T10c fitted every key frame by itself. Each has 50 to 1000 fitting pairs of yaw and roll, and the ones typed in jump
   from one solution to another, so between the keys the board flips back and forth: 2345 degrees of turning in S10
   alone, and in 152 of 517 frames more than 20 degrees from one frame to the next (96 at f359). Your strips did not
