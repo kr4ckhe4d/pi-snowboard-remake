@@ -1,0 +1,268 @@
+#!/usr/bin/env node
+// Film tool: draws moments of index.html in headless Chrome, lays them beside the original clip and measures the difference.
+// No dependencies (Node >= 22, Chrome, ffmpeg). Moments are seconds (2.0), frames (f60) or a shot (S03 = its key frames).
+//
+//   node tools/film.mjs still 2.0 f66             full-size pictures               -> shots/still/0060.jpg
+//   node tools/film.mjs compare S03               original left, remake right      -> shots/compare/S03-1.jpg, -2.jpg ...
+//   node tools/film.mjs compare f60 f66 --boxes   --boxes draws the measured places (yellow head, cyan body, pink board)
+//   node tools/film.mjs strip S10 [--n 9]         motion: original above, remake below (also: strip f300 f345)
+//   node tools/film.mjs object gift [--yaw 0,45]  one model alone from four sides, beside close-ups from the clip
+//   node tools/film.mjs eval "<js>" [--t 2.0]     a value from inside the page, after seek(t)
+//   node tools/film.mjs check [--final]           every number of the acceptance checks; exit 1 if one fails; -> out/check.json
+//   node tools/film.mjs render [--draft] [--side] the whole film -> out/remake.mp4 (sound from audio/music.wav);
+//                                                 --draft = every 3rd frame, 1 sample -> out/draft.mp4; --side = also out/side-by-side.mp4
+//   options: --samples N (sub-frames averaged per picture), --query "a=1&b=2" (extra URL parameters)
+//
+// What the page must offer is described in .ai/project.md under "Test contract" (window.__film).
+import { spawn, execFileSync } from "node:child_process";
+import { createServer } from "node:http";
+import { readFile, writeFile, mkdir, mkdtemp, rm, readdir } from "node:fs/promises";
+import { existsSync, readFileSync } from "node:fs";
+import { join, extname, resolve, dirname } from "node:path";
+import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const argv = process.argv.slice(2), cmd = argv[0];
+const opt = (k, d) => { const i = argv.indexOf(`--${k}`); return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : d; };
+const has = k => argv.includes(`--${k}`);
+const VALUED = ["--samples", "--query", "--n", "--yaw", "--pitch", "--t"];
+const words = argv.slice(1).filter((a, i, l) => !a.startsWith("--") && !VALUED.includes(l[i - 1]));
+const usage = () => { console.log(readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1).filter((l, i, a) => a.slice(0, i + 1).every(x => x.startsWith("//"))).map(l => l.replace(/^\/\/ ?/, "")).join("\n")); process.exit(2); };
+if (!["still", "compare", "strip", "object", "eval", "check", "render"].includes(cmd)) usage();
+
+const W = 720, H = 1280, FPS = 30, FRAMES = 675;
+const REF = join(ROOT, "reference");
+if (!existsSync(join(REF, "keys.json"))) { console.error("reference/ is missing: this tool compares with the original clip, which is kept only on the machine the project was made on."); process.exit(2); }
+const KEYS = JSON.parse(readFileSync(join(REF, "keys.json"), "utf8"));
+const TEXTS = { gift: "Qwen3.5", snowman: "Qwen3.6", bauble: "Qwen3.7", stocking: "Qwen3.8-Max", bell: "Qwen3.8-27B", wreath: "Qwen3.8-Flash", beanie: "Qwen4-Max", house: "Qwen4-35B-A3B",
+  banner2026: "2026", banner2027: "2027", greeting: "Happy Holidays!", subtitle: "New year. New peaks." };
+const OBJECTS = ["head", "body", "board", "gift", "snowman", "bauble", "stocking", "bell", "wreath", "beanie", "house", "banner2026", "banner2027"];
+const LIMIT = { placeMedian: 2.5, placeP90: 6, sizeLow: 0.75, sizeHigh: 1.33, sizeShare: 0.9, colourMean: 10, colourWorst: 17, same: 0.8, fps: 50 };
+const SAMPLES = { still: 16, compare: 8, strip: 4, object: 8, eval: 1, check: 4, render: has("draft") ? 1 : 48 };
+const samples = +opt("samples", SAMPLES[cmd]);
+const pad = n => String(n).padStart(4, "0");
+const shotOf = f => KEYS.shots.find(s => f >= s.from && f <= s.to)?.id;
+const frameOf = w => { const f = /^f\d+$/i.test(w) ? +w.slice(1) : Math.round(parseFloat(w) * FPS); if (!Number.isFinite(f) || f < 0 || f >= FRAMES) { console.error(`not a moment of the film: ${w} (0 to 22.46 seconds, f0 to f674, or S01 to S17)`); process.exit(2); } return f; };
+const expand = ws => ws.flatMap(w => { if (/^s\d+$/i.test(w)) { const s = KEYS.shots.find(s => s.id === w.toUpperCase()); if (!s) usage(); return s.keys; } return [frameOf(w)]; });
+
+// ---- web server: the project, plus pictures taken in this run under /__shot/
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+  ".webp": "image/webp", ".svg": "image/svg+xml", ".hdr": "application/octet-stream", ".glb": "model/gltf-binary", ".wasm": "application/wasm", ".wav": "audio/wav", ".mp3": "audio/mpeg", ".woff2": "font/woff2", ".ttf": "font/ttf", ".otf": "font/otf" };
+const pictures = new Map(), stolen = new Set();
+const server = createServer(async (req, res) => {
+  const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  if (path === "/__bench") { res.writeHead(200, { "content-type": "text/html" }).end("<!doctype html><title>bench</title>"); return; }
+  if (path.startsWith("/__shot/")) { const b = pictures.get(path.slice(8)); res.writeHead(b ? 200 : 404, { "content-type": "image/jpeg" }).end(b); return; }
+  if (path.startsWith("/reference/") && !String(req.headers.referer).endsWith("/__bench")) { stolen.add(path); res.writeHead(403).end("the film must not use files of the original"); return; }
+  const p = join(ROOT, path); if (!p.startsWith(ROOT)) { res.writeHead(403).end(); return; }
+  let body = null; try { body = await readFile(p); } catch { /* not there */ }
+  if (body) res.writeHead(200, { "content-type": MIME[extname(p)] || "application/octet-stream", "cache-control": "no-store" }).end(body); else res.writeHead(404).end("not found");
+});
+await new Promise(r => server.listen(0, "127.0.0.1", r));
+const BASE = `http://127.0.0.1:${server.address().port}`;
+
+// ---- Chrome, on the graphics card with room (the other one is full while the language model is loaded)
+const gpuEnv = () => {
+  if (process.env.FILM_GPU) return { MESA_VK_DEVICE_SELECT: process.env.FILM_GPU };
+  try { for (const c of ["card0", "card1", "card2"]) { const d = `/sys/class/drm/${c}/device`; if (existsSync(`${d}/device`) && readFileSync(`${d}/device`, "utf8").trim() === "0x7551") return { MESA_VK_DEVICE_SELECT: "1002:7551!" }; } } catch { /* one card */ }
+  return {};
+};
+const profile = await mkdtemp(join(tmpdir(), "film-chrome-"));
+const chrome = spawn(process.env.CHROME || "google-chrome-stable", ["--headless=new", "--no-sandbox", "--no-first-run", "--hide-scrollbars", "--mute-audio", "--autoplay-policy=no-user-gesture-required", "--enable-gpu",
+  "--ignore-gpu-blocklist", "--use-angle=vulkan", "--enable-unsafe-swiftshader", `--user-data-dir=${profile}`, `--window-size=${W},${H}`, "--remote-debugging-port=0", "about:blank"], { stdio: ["ignore", "ignore", "pipe"], env: { ...process.env, ...gpuEnv() } });
+let over = false;
+const finish = async code => { if (over) return; over = true; try { ws?.close(); } catch { /* closed */ } chrome.kill(); server.close(); await new Promise(r => setTimeout(r, 150)); await rm(profile, { recursive: true, force: true }).catch(() => {}); process.exit(code); };
+const fail = async msg => { console.error(msg); await finish(1); };
+process.on("SIGINT", () => finish(130)); process.on("SIGTERM", () => finish(143));
+let ws;
+const wsUrl = await new Promise((ok, bad) => { let buf = ""; const t = setTimeout(() => bad(new Error("chrome did not start")), 30000); chrome.stderr.on("data", d => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) { clearTimeout(t); ok(m[1]); } }); }).catch(e => fail(e.message));
+ws = new WebSocket(wsUrl); await new Promise(r => ws.addEventListener("open", r));
+let id = 0; const pending = new Map(), listeners = [];
+ws.addEventListener("message", e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { const { ok, bad } = pending.get(m.id); pending.delete(m.id); m.error ? bad(new Error(m.error.message)) : ok(m.result); } else listeners.forEach(f => f(m)); });
+const send = (method, params = {}, sessionId) => new Promise((ok, bad) => { const i = ++id; pending.set(i, { ok, bad }); ws.send(JSON.stringify({ id: i, method, params, sessionId })); });
+
+async function open(url, w = W, h = H) {
+  const { targetId } = await send("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
+  const errors = [];
+  listeners.push(m => {
+    if (m.sessionId !== sessionId) return;
+    if (m.method === "Runtime.consoleAPICalled" && ["error", "assert"].includes(m.params.type)) errors.push("console.error: " + m.params.args.map(a => a.value ?? a.description ?? "").join(" ").slice(0, 900));
+    else if (m.method === "Runtime.exceptionThrown") { const d = m.params.exceptionDetails; errors.push(`exception: ${(d.exception?.description || d.text).slice(0, 900)}`); }
+    else if (m.method === "Network.responseReceived" && m.params.response.status >= 400 && !m.params.response.url.endsWith("/favicon.ico")) errors.push(`HTTP ${m.params.response.status}: ${m.params.response.url.replace(BASE, "")}`);
+    else if (m.method === "Network.loadingFailed" && !m.params.canceled) errors.push(`request failed: ${m.params.errorText}`);
+  });
+  for (const d of ["Runtime", "Network", "Page"]) await send(`${d}.enable`, {}, sessionId);
+  await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false }, sessionId);
+  await send("Page.navigate", { url: BASE + url }, sessionId);
+  const run = async (expression, ms = 180000) => {
+    const r = await Promise.race([send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }, sessionId), new Promise((_, bad) => setTimeout(() => bad(new Error(`no answer from the page within ${ms / 1000} s`)), ms).unref?.())]);
+    if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception?.description || r.exceptionDetails.text).slice(0, 1200)); return r.result.value;
+  };
+  return { sessionId, targetId, errors, run };
+}
+
+// ---- the film page
+async function openFilm() {
+  const q = opt("query", ""); const pg = await open(`/index.html?film=1${q ? "&" + q : ""}`); const t0 = Date.now();
+  while (Date.now() - t0 < 90000) {
+    const s = await pg.run("window.__film ? (window.__film.ready ? 'ready' : 'loading') : 'missing'").catch(() => "missing"); if (s === "ready") return pg;
+    if (pg.errors.length && Date.now() - t0 > 4000) await fail(`The page has errors and never set window.__film.ready:\n- ${[...new Set(pg.errors)].slice(0, 6).join("\n- ")}`);
+    await new Promise(r => setTimeout(r, 100));
+  }
+  await fail("window.__film.ready was not true after 90 s (see .ai/project.md, Test contract)" + (pg.errors.length ? `\n- ${pg.errors.slice(0, 6).join("\n- ")}` : ""));
+}
+const settle = "new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))";
+async function shoot(pg, f, n = samples, quality = 95) {
+  await pg.run(`(async () => { await window.__film.seek(${f / FPS}, { samples: ${n} }); await ${settle}; })()`);
+  const { data } = await send("Page.captureScreenshot", { format: "jpeg", quality }, pg.sessionId); return Buffer.from(data, "base64");
+}
+// The places are measured here, from the vertices of the objects and the camera of the last seek, not reported by the page.
+const MEASURE = `(() => { const F = window.__film, cam = F.camera; if (!cam || !cam.isPerspectiveCamera) return { error: "__film.camera is not a PerspectiveCamera" };
+  cam.updateMatrixWorld(true); const inv = cam.matrixWorld.clone().invert(), out = {}, missing = [];
+  for (const name of ${JSON.stringify(OBJECTS)}) { const root = F.objects?.[name]; if (!root || !root.isObject3D) { missing.push(name); continue; }
+    let seen = true, top = root; for (let p = root; p; p = p.parent) { if (!p.visible) seen = false; top = p; } if (!seen || !top.isScene) { out[name] = null; continue; }
+    root.updateWorldMatrix(true, true); let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9; const v = root.position.clone(), im = root.matrixWorld.clone();
+    const drawn = o => [].concat(o.material).some(m => m && m.visible && m.colorWrite && !(m.transparent && m.opacity < .1)); const walk = o => { if (!o.visible) return; if (o.isMesh && drawn(o) && o.geometry?.attributes.position) { const n = o.geometry.attributes.position.count, inst = o.isInstancedMesh ? o.count : 1, step = Math.max(1, Math.floor(n * inst / 4000)), is = Math.max(1, Math.floor(inst / 400));
+        for (let k = 0; k < inst; k += is) { if (o.isInstancedMesh) o.getMatrixAt(k, im); for (let i = 0; i < n; i += Math.min(step, Math.max(1, Math.floor(n / 24)))) { if (o.getVertexPosition) o.getVertexPosition(i, v); else v.fromBufferAttribute(o.geometry.attributes.position, i);
+            if (o.isInstancedMesh) v.applyMatrix4(im); v.applyMatrix4(o.matrixWorld).applyMatrix4(inv); if (v.z > -cam.near) continue; v.applyMatrix4(cam.projectionMatrix); const x = (v.x + 1) / 2 * ${W}, y = (1 - v.y) / 2 * ${H}; if (x < x1) x1 = x; if (x > x2) x2 = x; if (y < y1) y1 = y; if (y > y2) y2 = y; } } }
+      for (const c of o.children) walk(c); }; walk(root);
+    x1 = Math.max(0, x1); y1 = Math.max(0, y1); x2 = Math.min(${W}, x2); y2 = Math.min(${H}, y2); out[name] = x2 - x1 > 1 && y2 - y1 > 1 ? [x1, y1, x2, y2].map(Math.round) : null; }
+  return { boxes: out, missing }; })()`;
+
+// ---- a second page that compares pictures and lays out sheets
+const BENCH = `window.load = async u => createImageBitmap(await (await fetch(u)).blob());
+window.small = (im, w, h) => { const c = new OffscreenCanvas(w, h), g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, w, h); return g.getImageData(0, 0, w, h).data; };
+window.lab = (r, g, b) => { const f = v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; const R = f(r), G = f(g), B = f(b); const h = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+  const x = h((.4124 * R + .3576 * G + .1805 * B) / .95047), y = h(.2126 * R + .7152 * G + .0722 * B), z = h((.0193 * R + .1192 * G + .9505 * B) / 1.08883); return [116 * y - 16, 500 * (x - y), 200 * (y - z)]; };
+window.cmp = async (ua, ub) => { const [A, B] = await Promise.all([load(ua), load(ub)]), w = 90, h = 160, a = small(A, w, h), b = small(B, w, h), zone = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]; let sum = 0, worst = 0, at = "";
+  for (let cy = 0; cy < 16; cy++) for (let cx = 0; cx < 9; cx++) { const m = [0, 0, 0, 0, 0, 0]; for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) { const i = ((cy * 10 + y) * w + cx * 10 + x) * 4; for (let k = 0; k < 3; k++) { m[k] += a[i + k]; m[k + 3] += b[i + k]; } }
+    const p = lab(m[0] / 100, m[1] / 100, m[2] / 100), q = lab(m[3] / 100, m[4] / 100, m[5] / 100), d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], e = Math.hypot(...d); sum += e; if (e > worst) { worst = e; at = "x" + (cx * 80 + 40) + " y" + (cy * 80 + 40); } const z = zone[cy < 5 ? 0 : cy < 10 ? 1 : 2]; for (let k = 0; k < 3; k++) z[k] += d[k]; z[3]++; }
+  const L = d => { const o = new Float32Array(w * h); for (let i = 0; i < w * h; i++) o[i] = .299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2]; return o; }, x = L(a), y = L(b); let ss = 0, n = 0;
+  for (let oy = 0; oy + 8 <= h; oy += 4) for (let ox = 0; ox + 8 <= w; ox += 4) { let mx = 0, my = 0, xx = 0, yy = 0, xy = 0; for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const k = (oy + j) * w + ox + i; mx += x[k]; my += y[k]; xx += x[k] * x[k]; yy += y[k] * y[k]; xy += x[k] * y[k]; }
+    mx /= 64; my /= 64; const vx = xx / 64 - mx * mx, vy = yy / 64 - my * my, c = xy / 64 - mx * my; ss += (2 * mx * my + 6.5) * (2 * c + 58.5) / ((mx * mx + my * my + 6.5) * (vx + vy + 58.5)); n++; }
+  const t = z => z.slice(0, 3).map((v, i) => "Lab"[i] + (v / z[3] >= 0 ? "+" : "") + (v / z[3]).toFixed(0)).join(" "); return { colour: +(sum / 144).toFixed(1), worst: +worst.toFixed(1), at, top: t(zone[0]), mid: t(zone[1]), low: t(zone[2]), structure: +(ss / n).toFixed(2) }; };
+window.diff = async (ua, ub) => { const [A, B] = await Promise.all([load(ua), load(ub)]), a = small(A, 360, 640), b = small(B, 360, 640); let s = 0; for (let i = 0; i < a.length; i += 4) s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); return s / (a.length / 4 * 3); };
+window.COL = { head: "#ff0", body: "#0ff", board: "#f0f" };
+window.sheet = async ({ w, h, bg, items }) => { const c = new OffscreenCanvas(w, h), g = c.getContext("2d"); g.fillStyle = bg || "#1c1c1c"; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = "high";
+  for (const o of items) { if (o.src) { const im = await load(o.src), s = o.crop || [0, 0, im.width, im.height]; let dw = o.w, dh = o.h; if (o.fit) { const k = Math.min(o.w / s[2], o.h / s[3]); dw = s[2] * k; dh = s[3] * k; } g.drawImage(im, ...s, o.x, o.y, dw, dh); }
+    for (const [n, b] of Object.entries(o.boxes || {})) if (b) { const kx = o.w / ${W}, ky = o.h / ${H}; g.strokeStyle = COL[n] || "#f80"; g.lineWidth = 2; g.strokeRect(o.x + b[0] * kx, o.y + b[1] * ky, (b[2] - b[0]) * kx, (b[3] - b[1]) * ky); }
+    if (o.text) { g.font = (o.size || 17) + "px sans-serif"; g.textBaseline = "top"; if (o.tag) { g.fillStyle = "#000"; g.fillRect(o.x, o.y, g.measureText(o.text).width + 10, (o.size || 17) + 8); } g.fillStyle = o.color || "#fff"; g.fillText(o.text, o.x + 5, o.y + 4); } }
+  const b = await c.convertToBlob({ type: "image/jpeg", quality: .92 }), u = new Uint8Array(await b.arrayBuffer()); let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };`;
+const bench = await open("/__bench", 400, 300); await new Promise(r => setTimeout(r, 200)); await bench.run(BENCH + "; 1");
+const keep = (name, buf) => { pictures.set(name, buf); return `/__shot/${name}`; };
+const layout = async (spec, file) => { await mkdir(dirname(join(ROOT, file)), { recursive: true }); await writeFile(join(ROOT, file), Buffer.from(await bench.run(`sheet(${JSON.stringify(spec)})`), "base64")); return file; };
+const ref = f => `/reference/frames/${String(f).padStart(3, "0")}.jpg`;
+
+// ---- numbers for one key frame
+const centre = b => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
+function places(f, boxes) {
+  const key = KEYS.keys[f]; if (!key) return [];
+  return Object.entries(key.boxes).map(([n, r]) => { const m = boxes[n]; if (!m) return { f, n, missing: true, place: 100, size: 0 }; const [a, b] = [centre(r), centre(m)];
+    return { f, n, place: +(Math.hypot(a[0] - b[0], a[1] - b[1]) / H * 100).toFixed(1), dx: Math.round(b[0] - a[0]), dy: Math.round(b[1] - a[1]), size: +Math.sqrt((m[2] - m[0]) * (m[3] - m[1]) / ((r[2] - r[0]) * (r[3] - r[1]))).toFixed(2) }; });
+}
+const say = p => p.missing ? `${p.n}: not in the picture` : `${p.n}: ${p.place}% off (x${p.dx >= 0 ? "+" : ""}${p.dx} y${p.dy >= 0 ? "+" : ""}${p.dy} px), size x${p.size}`;
+async function look(pg, f, n = samples) {
+  const buf = await shoot(pg, f, n), m = await pg.run(MEASURE); if (m.error) await fail(m.error);
+  const src = keep(`${pad(f)}-${n}`, buf), c = await bench.run(`cmp(${JSON.stringify(ref(f))}, ${JSON.stringify(src)})`);
+  return { f, buf, src, boxes: m.boxes, missingObjects: m.missing, ...c, places: places(f, m.boxes) };
+}
+const errorsOut = pg => { if (pg.errors.length) { console.log(`\nERRORS in the page (${pg.errors.length}):\n- ${[...new Set(pg.errors)].slice(0, 8).join("\n- ")}`); return true; } return false; };
+const sorted = a => [...a].sort((x, y) => x - y), pct = (a, p) => { const s = sorted(a); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : NaN; };
+
+try {
+  if (cmd === "still") {
+    if (!words.length) usage(); const pg = await openFilm(); await mkdir(join(ROOT, "shots/still"), { recursive: true });
+    for (const f of expand(words)) { const buf = await shoot(pg, f); await writeFile(join(ROOT, `shots/still/${pad(f)}.jpg`), buf); console.log(`shots/still/${pad(f)}.jpg  frame ${f}, ${(f / FPS).toFixed(2)} s, ${shotOf(f)}`); }
+    await finish(errorsOut(pg) ? 1 : 0);
+  }
+
+  if (cmd === "compare") {
+    if (!words.length) usage(); const pg = await openFilm(), all = expand(words[0] === "all" ? KEYS.shots.map(s => s.id) : words), name = words.length === 1 ? words[0].toUpperCase() : "moments", groups = {};
+    for (const f of all) (groups[words[0] === "all" ? shotOf(f) : name] ??= []).push(f);
+    for (const [g, fs] of Object.entries(groups)) for (let i = 0; i < fs.length; i += 4) {
+      const part = fs.slice(i, i + 4), items = [], cols = part.length > 1 ? 2 : 1, rows = Math.ceil(part.length / 2);
+      for (const [k, f] of part.entries()) {
+        const r = await look(pg, f), x = (k % 2) * 732, y = Math.floor(k / 2) * 672, b = has("boxes");
+        items.push({ src: ref(f), x, y: y + 28, w: 360, h: 640, boxes: b ? KEYS.keys[f]?.boxes : null }, { src: r.src, x: x + 364, y: y + 28, w: 360, h: 640, boxes: b ? Object.fromEntries(Object.entries(r.boxes).filter(([n]) => !KEYS.keys[f] || KEYS.keys[f].boxes[n])) : null },
+          { text: `frame ${f}  ${(f / FPS).toFixed(2)} s   original | remake   colour ${r.colour}`, x, y, w: 1, h: 1 });
+        console.log(`frame ${f} (${(f / FPS).toFixed(2)} s, ${shotOf(f)})  colour ${r.colour} (worst cell ${r.worst} at ${r.at})  remake minus original: top ${r.top} | middle ${r.mid} | bottom ${r.low}  structure ${r.structure}`);
+        for (const p of r.places) console.log(`    ${say(p)}`);
+      }
+      console.log("->", await layout({ w: cols * 732 - 8, h: rows * 672, items }, `shots/compare/${g}-${i / 4 + 1}.jpg`));
+    }
+    await finish(errorsOut(pg) ? 1 : 0);
+  }
+
+  if (cmd === "strip") {
+    if (!words.length) usage(); let a, b; if (/^s\d+$/i.test(words[0])) { const s = KEYS.shots.find(s => s.id === words[0].toUpperCase()); [a, b] = [s.from, s.to]; } else { if (words.length < 2) usage(); [a, b] = [frameOf(words[0]), frameOf(words[1])]; }
+    const pg = await openFilm(), n = Math.min(12, Math.max(2, Math.min(+opt("n", 9), b - a + 1))), w = Math.floor(1900 / n) - 4, h = Math.round(w * 16 / 9), items = [];
+    for (let i = 0; i < n; i++) { const f = Math.round(a + (b - a) * i / (n - 1)), src = keep(`s${f}`, await shoot(pg, f)), x = i * (w + 4); items.push({ src: ref(f), x, y: 0, w, h, text: String(f), tag: true }, { src, x, y: h + 4, w, h }); }
+    console.log("->", await layout({ w: n * (w + 4) - 4, h: 2 * h + 4, items }, `shots/strip/${words.join("-")}.jpg`), "(original above, remake below)"); await finish(errorsOut(pg) ? 1 : 0);
+  }
+
+  if (cmd === "object") {
+    const name = words[0]; if (!name) usage(); const pg = await openFilm(); if (!await pg.run("typeof window.__film.stage === 'function'")) await fail("window.__film.stage(name, yaw, pitch) is missing (see .ai/project.md, Test contract)");
+    const file = ["capybara", "board", "gift", "snowman", "bauble", "stocking", "bell", "wreath", "beanie", "house"].includes(name) ? name : /^banner/.test(name) ? "banner" : /tree/.test(name) ? "trees" : null, yaws = opt("yaw", "0,45,90,180").split(",").map(Number).slice(0, 6), pitch = +opt("pitch", 8), items = [], left = file ? 960 : 0;
+    if (file) items.push({ src: `/reference/objects/${file}.jpg`, x: 0, y: 0, w: 950, h: 1270, fit: true });
+    for (const [i, y] of yaws.entries()) { await pg.run(`(async () => { await window.__film.stage(${JSON.stringify(name)}, ${y}, ${pitch}); await ${settle}; })()`); const { data } = await send("Page.captureScreenshot", { format: "jpeg", quality: 95 }, pg.sessionId);
+      const src = keep(`o${i}`, Buffer.from(data, "base64")); items.push({ src, crop: [0, 280, 720, 720], x: left + (i % 2) * 484, y: Math.floor(i / 2) * 484, w: 480, h: 480 }, { text: `remake, turned ${y}°`, tag: true, x: left + (i % 2) * 484, y: Math.floor(i / 2) * 484, w: 1, h: 1 }); }
+    console.log("->", await layout({ w: left + 964, h: Math.max(file ? 1270 : 0, Math.ceil(yaws.length / 2) * 484), items }, `shots/object/${name}.jpg`), file ? "(original left, remake right)" : ""); await finish(errorsOut(pg) ? 1 : 0);
+  }
+
+  if (cmd === "eval") {
+    if (!words.length) usage(); const pg = await openFilm(); if (opt("t", null) !== null) await pg.run(`window.__film.seek(${frameOf(opt("t")) / FPS}, { samples: ${samples} })`);
+    let v, bad = false; try { v = await pg.run(`(async () => (${words[0]}))()`); } catch (e) { bad = true; v = `ERROR ${e.message.split("\n")[0]}`; } console.log(typeof v === "string" ? v : JSON.stringify(v, null, 1)); await finish(errorsOut(pg) || bad ? 1 : 0);
+  }
+
+  if (cmd === "render") {
+    const draft = has("draft"), step = draft ? 3 : 1, pg = await openFilm(), wav = join(ROOT, "audio/music.wav"), sound = existsSync(wav), out = join(ROOT, draft ? "out/draft.mp4" : "out/remake.mp4"); await mkdir(join(ROOT, "out"), { recursive: true });
+    const ff = spawn("ffmpeg", ["-v", "error", "-y", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", String(FPS / step), "-i", "-", ...(sound ? ["-i", wav] : []), "-map", "0:v", ...(sound ? ["-map", "1:a", "-c:a", "aac", "-b:a", "192k"] : []),
+      "-vf", "scale=in_range=full:out_range=tv:out_color_matrix=bt709", "-c:v", "libx264", "-preset", draft ? "veryfast" : "slow", "-crf", draft ? "23" : "16", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-t", "22.5", "-movflags", "+faststart", out], { stdio: ["pipe", "inherit", "inherit"] });
+    const t0 = Date.now(); let n = 0; for (let f = 0; f < FRAMES; f += step) { const buf = await shoot(pg, f, samples, 98); if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once("drain", r)); if (++n % 100 === 0) console.log(`${n} of ${Math.ceil(FRAMES / step)} frames, ${((Date.now() - t0) / 1000).toFixed(0)} s`); }
+    ff.stdin.end(); const code = await new Promise(r => ff.on("close", r)); console.log(`-> ${out.replace(ROOT + "/", "")}  ${n} frames, ${samples} samples, ${((Date.now() - t0) / 1000).toFixed(0)} s, ${sound ? "with sound" : "NO SOUND (audio/music.wav does not exist)"}`);
+    if (has("side") && !draft && !code) { execFileSync("ffmpeg", ["-v", "error", "-y", "-i", join(REF, "clip.mp4"), "-i", out, "-filter_complex", "[0:v]setpts=PTS-STARTPTS[a];[1:v]setpts=PTS-STARTPTS[b];[a][b]hstack=inputs=2[v]", "-map", "[v]", ...(sound ? ["-map", "1:a", "-c:a", "copy"] : []), "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", join(ROOT, "out/side-by-side.mp4")]); console.log("-> out/side-by-side.mp4 (original left, remake right)"); }
+    await finish(errorsOut(pg) || code ? 1 : 0);
+  }
+
+  if (cmd === "check") {
+    const pg = await openFilm(), res = [], lines = [], rule = (name, ok, text) => { lines.push({ name, ok, text }); console.log(`${ok ? "PASS" : "FAIL"}  ${name.padEnd(8)} ${text}`); };
+    const frames = KEYS.shots.flatMap(s => s.keys), glow = [], texts = {}; let miss = [];
+    for (const f of frames) { const r = await look(pg, f); r.info = await pg.run("(() => { try { return JSON.parse(JSON.stringify(window.__film.info())); } catch (e) { return { error: String(e) }; } })()"); delete r.buf; res.push(r); miss = r.missingObjects; }
+    const info = res[0].info || {};
+    rule("contract", !miss.length && !info.error && info.shot && info.glow && info.texts, miss.length ? `__film.objects has no ${miss.join(", ")}` : info.error ? `info(): ${info.error}` : !(info.shot && info.glow && info.texts) ? "info() must return { shot, glow, texts }" : "all objects are there, info() answers");
+    // the shots change on the same frames
+    const wrong = []; for (const s of KEYS.shots) for (const f of [s.from, s.to]) { await pg.run(`window.__film.seek(${f / FPS}, { samples: 1 })`); const id = await pg.run("window.__film.info()?.shot").catch(() => null); if (id !== s.id) wrong.push(`frame ${f} is ${id}, should be ${s.id}`); }
+    rule("cuts", !wrong.length, wrong.length ? wrong.slice(0, 5).join("; ") + (wrong.length > 5 ? ` and ${wrong.length - 5} more` : "") : "all 17 shots start and end on the right frame");
+    // the same moment gives the same picture, whatever came before
+    const probe = [60, 351, 510, 600]; const first = {}; for (const f of probe) first[f] = keep(`a${f}`, await shoot(pg, f, 2)); let same = 0; for (const f of [...probe].reverse()) { const u = keep(`b${f}`, await shoot(pg, f, 2)); same = Math.max(same, await bench.run(`diff("${first[f]}", "${u}")`)); }
+    rule("repeat", same < LIMIT.same, `the same moment twice differs by ${same.toFixed(2)} of 255 (limit ${LIMIT.same})`);
+    const P = res.flatMap(r => r.places), hit = P.filter(p => !p.missing), pm = pct(P.map(p => p.place), .5), p90 = pct(P.map(p => p.place), .9), okSize = P.filter(p => !p.missing && p.size >= LIMIT.sizeLow && p.size <= LIMIT.sizeHigh).length / P.length;
+    rule("place", pm <= LIMIT.placeMedian && p90 <= LIMIT.placeP90, `half of the ${P.length} places within ${pm}% of the picture height (limit ${LIMIT.placeMedian}), nine of ten within ${p90}% (limit ${LIMIT.placeP90}); ${P.length - hit.length} not in the picture at all`);
+    rule("size", okSize >= LIMIT.sizeShare, `${Math.round(okSize * 100)}% of the sizes between x${LIMIT.sizeLow} and x${LIMIT.sizeHigh} (limit ${LIMIT.sizeShare * 100}%)`);
+    const cm = res.reduce((s, r) => s + r.colour, 0) / res.length, cw = res.reduce((a, r) => r.colour > a.colour ? r : a); rule("colour", cm <= LIMIT.colourMean && cw.colour <= LIMIT.colourWorst, `average difference ${cm.toFixed(1)} (limit ${LIMIT.colourMean}), worst frame ${cw.f} with ${cw.colour} (limit ${LIMIT.colourWorst})`);
+    for (const r of res) for (const [n, [a, b]] of Object.entries(KEYS.lit)) { if (n !== "goggles" && !KEYS.keys[r.f].boxes[n]) continue; const g = r.info?.glow?.[n]; if (r.f >= a + 3 && r.f <= b - 2 && !(g >= .6)) glow.push(`${n} should glow at frame ${r.f} (is ${g})`); if ((r.f < a - 1 || (r.f > b + 3 && (n === "stocking" || n === "banner2027"))) && !(g <= .3)) glow.push(`${n} should not glow at frame ${r.f} (is ${g})`); }
+    rule("glow", !glow.length, glow.length ? glow.slice(0, 4).join("; ") + (glow.length > 4 ? ` and ${glow.length - 4} more` : "") : "every label lights up and goes out on time");
+    const tx = info.texts || {}, bad = Object.entries(TEXTS).filter(([k, v]) => tx[k] !== v).map(([k, v]) => `${k}: "${tx[k]}" should be "${v}"`); rule("texts", !bad.length, bad.length ? bad.slice(0, 5).join("; ") : "all 12 texts are right");
+    // the player: runs by itself, in real time
+    const live = await open("/index.html?autoplay=1"); await new Promise(r => setTimeout(r, 6000)); const t1 = await live.run("window.__film?.time?.() ?? null").catch(() => null);
+    const fps = await live.run("new Promise(r => { let n = 0; const t0 = performance.now(); (function f() { n++; performance.now() - t0 < 4000 ? requestAnimationFrame(f) : r(n * 1000 / (performance.now() - t0)); })(); })").catch(() => 0), t2 = await live.run("window.__film?.time?.() ?? null").catch(() => null), runs = t1 !== null && t2 !== null && t1 !== t2;
+    rule("player", fps >= LIMIT.fps && runs && !live.errors.length, `${fps.toFixed(0)} pictures a second (limit ${LIMIT.fps}), film time ${t1 === null ? "unknown: __film.time() is missing" : `went from ${(+t1).toFixed(1)} to ${(+t2).toFixed(1)} s in 4 s`}${live.errors.length ? `, errors: ${live.errors[0]}` : ""}`);
+    rule("own work", !stolen.size, stolen.size ? `the page loads files of the original: ${[...stolen].slice(0, 3).join(", ")}` : "the page uses nothing from reference/");
+    rule("errors", !pg.errors.length, pg.errors.length ? [...new Set(pg.errors)].slice(0, 3).join(" | ") : "none on the console");
+    if (has("final")) {
+      const f = join(ROOT, "out/remake.mp4"); if (!existsSync(f)) rule("video", false, "out/remake.mp4 does not exist: run render");
+      else { const j = JSON.parse(execFileSync("ffprobe", ["-v", "error", "-count_packets", "-show_entries", "stream=codec_type,codec_name,width,height,nb_read_packets,duration,r_frame_rate", "-of", "json", f], { encoding: "utf8" })), v = j.streams.find(s => s.codec_type === "video"), a = j.streams.find(s => s.codec_type === "audio");
+        rule("video", v?.width === W && v?.height === H && +v?.nb_read_packets === FRAMES && v?.r_frame_rate === "30/1", `${v?.width}x${v?.height}, ${v?.nb_read_packets} frames, ${v?.r_frame_rate}`);
+        const vol = spawnText("ffmpeg", ["-i", f, "-vn", "-af", "volumedetect", "-f", "null", "-"]), mean = +(vol.match(/mean_volume: (-?[\d.]+)/)?.[1] ?? NaN), max = +(vol.match(/max_volume: (-?[\d.]+)/)?.[1] ?? NaN);
+        rule("sound", !!a && Math.abs(+a.duration - 22.5) < .1 && mean > -26 && mean < -10 && max <= -.5, a ? `${(+a.duration).toFixed(2)} s, average ${mean} dB, peak ${max} dB (wanted: 22.5 s, -26 to -10 dB, peak below -0.5 dB)` : "no sound track"); }
+    }
+    const byShot = KEYS.shots.map(s => { const r = res.filter(x => shotOf(x.f) === s.id), p = r.flatMap(x => x.places); return `${s.id}  colour ${(r.reduce((q, x) => q + x.colour, 0) / r.length).toFixed(1).padStart(5)}  structure ${(r.reduce((q, x) => q + x.structure, 0) / r.length).toFixed(2)}  place ${p.length ? (p.reduce((q, x) => q + x.place, 0) / p.length).toFixed(1).padStart(5) + "%" : "     -"}`; });
+    console.log("\nBy shot (averages):\n" + byShot.join("\n"));
+    const far = [...P].sort((a, b) => b.place - a.place).slice(0, 10).filter(p => p.place > LIMIT.placeP90); if (far.length) console.log("\nFurthest off:\n" + far.map(p => `frame ${p.f} ${shotOf(p.f)}  ${say(p)}`).join("\n"));
+    await mkdir(join(ROOT, "out"), { recursive: true }); await writeFile(join(ROOT, "out/check.json"), JSON.stringify({ when: new Date().toISOString(), lines, frames: res.map(({ src, ...r }) => r) }, null, 1));
+    const bads = lines.filter(l => !l.ok); console.log(`\n${bads.length ? `${bads.length} of ${lines.length} checks fail: ${bads.map(l => l.name).join(", ")}` : `all ${lines.length} checks pass`} (details in out/check.json)`); await finish(bads.length ? 1 : 0);
+  }
+} catch (e) { await fail(`film.mjs ${cmd}: ${e.message}`); }
+function spawnText(c, a) { try { return execFileSync("sh", ["-c", `${c} ${a.map(x => `'${x.replaceAll("'", "'\\''")}'`).join(" ")} 2>&1`], { encoding: "utf8" }); } catch (e) { return String(e.stdout || ""); } }

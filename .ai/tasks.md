@@ -1,0 +1,116 @@
+# Tasks
+
+Status: `[ ]` todo, `[~]` partial (finish first), `[x]` done. One task per session.
+Each task must meet its **Done when** before it is ticked. Add new tasks at the right place when you find
+work that is missing; split tasks that are too big (T05 -> T05a, T05b).
+All tasks also require: `node tools/film.mjs check` shows no error in the page, and no line that passed before fails.
+
+## Part 1: the film as an animatic (right places, right moments, simple shapes)
+
+- [ ] **T01 Scaffold and contract.** `index.html` with an import map for `vendor/three/`, `src/main.js` (renderer,
+  `?film=1`, `window.__film` with every field of the test contract), `src/timeline.js` (the 17 shots with their exact
+  frames, key-frame helper with smooth joining), `src/rng.js`, one file per shot in `src/shots/`, simple coloured
+  stand-ins for all 13 objects, the player (click or `?autoplay=1`, space, scrub bar, sound if `audio/music.wav`
+  exists, loop). Choose and download the two fonts (a ribbon-like brush script close to
+  `reference/objects/greeting.jpg`, a bold sans close to the labels), OFL only, into `assets/fonts/`, credits in
+  `assets/CREDITS.md`.
+  Done when: `check` passes contract, cuts, repeat, texts, player, own work and errors.
+- [ ] **T02 Cameras and places, S01 to S08.** For every shot a camera path and the paths of rider, board and things
+  so that the stand-ins cover the measured boxes, with the method in project.md (put it into one helper, e.g.
+  `src/solve.js`). Stand-ins get the right real sizes; the rider's stand-in has head, body, arms and board and can
+  lean. Things stand on the snow, paths are smooth. A plain ground, a simple sky, cones as trees and spheres as hills
+  at the right places behind.
+  Done when: in the "By shot" list of `check` S01 to S08 have place <= 2.5%, and the strips of all eight shots
+  (looked at one by one) move like the original.
+- [ ] **T03 Cameras and places, S09 to S17.** The same for the other shots, including the jump in S10, the high view
+  and the dive in S12, the hop in S15, the pull-back of S16 and the closing map of S17 built from `map.json` (trail,
+  things, banners, trees at their places).
+  Done when: `check` passes place and size for the whole film; strips of S09 to S17 looked at.
+
+## Part 2: light and landscape
+
+- [ ] **T04 Film renderer.** `src/film.js`: averaging of N drawings with sub-pixel shift, lens, motion blur, soft sun
+  and sky shadow, bloom, tone mapping, grading, as described in project.md. `samples: 1` stays fast for the player.
+  Focus distance and lens size per shot.
+  Done when: `still f60 f138 f258 f510 --samples 48` show smooth edges, blurred fore- and background, soft shadow
+  edges and darkening under the things; 1 and 48 samples have the same brightness; repeat and player still pass.
+- [ ] **T05 Snow, sky and light.** Snow material (soft lumps at two or three sizes, blue shade, warm sunlit side,
+  glints that twinkle), sky gradient and pinkish clouds, sun and sky light per shot, round hills, blue shadow bands of
+  trees outside the picture, falling flakes. S02 gets its own sunset light with the sun behind a tree.
+  Done when: average colour difference in `check` <= 12, and on the sheets of S01, S02, S04, S09, S12 and S14 the
+  snow has the same colours in light and shade as the original (name them in the handoff).
+- [ ] **T06 Trees.** Spruce models in several sizes (layers of drooping branches with fir texture, pillow-like snow
+  clumps, red baubles, tiny warm lights), instanced; the right trees at the right places and sizes behind every shot
+  (compare against the background of each sheet), the big one of S04, the dark ones of S01, the rows of S17.
+  Done when: `object tree` stands comparison with `reference/objects/trees.jpg`, all sheets show trees where the
+  original has them, player >= 50.
+
+## Part 3: the rider
+
+- [ ] **T07 Head.** Face, muzzle with the carved T, eyes, hood, ears, hair tuft, headphones, goggles (transparent,
+  pale rim, reflections, glow value). Everything round and clay-like.
+  Done when: `object head` (add `head` to `stage`) and `still f125 f40 f195 --samples 48` beside
+  `reference/objects/capybara-close.jpg` show the same character from front, side and back.
+- [ ] **T08 Body and board.** Jacket with zip, drawcords, pockets and sleeve stripes, mittens, trousers with knee pads,
+  boots with buckles, snowboard with its pattern; the group tree with pose values; joints that stay closed when it
+  leans, crouches and stretches.
+  Done when: `object capybara --yaw 0,45,90,180` and `object board` hold up against the close-ups; four extreme poses
+  (deep carve f108, crouch f339, spin f351, arms up f510) show no gaps and no parts cutting through each other.
+- [ ] **T09 Poses, S01 to S08.** Pose keys for every shot: arms, lean, twist, look direction, board edge; weight and
+  follow-through between them.
+  Done when: strips and sheets of S01 to S08 show the same pose as the original at every key frame; place and size
+  still pass.
+- [ ] **T10 Poses, S09 to S15.** The same, with the full spin of S10, the carve round the beanie, the hop under the
+  banner and the smiling eyes at the end.
+  Done when: strips and sheets of S09 to S15 show the same pose at every key frame; place and size pass.
+
+## Part 4: the things
+
+- [ ] **T11 Gift, snowman, bauble.** Models with all details of the table, texts exact.
+  Done when: `object gift`, `object snowman`, `object bauble` beside their close-ups: same shape, colours, pattern and
+  lettering; read the texts on `still f60 f105 f138 --samples 48`.
+- [ ] **T12 Stocking, bell, wreath.** As above.
+  Done when: `object stocking`, `object bell`, `object wreath` as above; texts readable on f189, f276, f324.
+- [ ] **T13 Beanie, house, banners.** As above, bevelled digits, the posts and their heaps of snow.
+  Done when: `object beanie`, `object house`, `object banner2026`, `object banner2027` as above; texts readable on
+  f369, f456, f24, f504.
+- [ ] **T14 Labels that light up.** Switch from the unlit to the lit look within 2 to 3 frames at the moments in
+  `keys.json`, with halo and a little light on the surroundings; goggles and headphones cyan in 450 to 463.
+  Done when: `check` passes glow; sheets of S03, S08, S10 and S13 show the same halo.
+
+## Part 5: effects, closing, sound
+
+- [ ] **T15 Snow effects.** Groove behind the board with crumbly edges, spray from the cutting edge, bursts at take-off
+  and landing, the glittering cloud of S10, the fan of S12, crumbs of the hop in S15, star glint on the goggles in
+  S02, sparkles around lit labels. All computed from `t`.
+  Done when: sheets of S03, S04, S06, S10, S12 and S15 show spray at the same place and size as the original; repeat
+  passes.
+- [ ] **T16 Closing map and greeting.** S16 and S17: the groove with two ruts as geometry, lights running down it on the
+  measured schedule (`trailLight`), glitter, lights on the trees, the eight names at their places and times, fade-out,
+  blur into light spots, both lines of the greeting in the right fonts, sizes and places.
+  Done when: `compare S16 S17` looks like the original picture by picture, texts within 10 px of the measured boxes.
+- [ ] **T17 Music.** `audio/make-music.mjs` (or Python with numpy) writes `audio/music.wav`, 48 kHz stereo, 22.5 s: your
+  own melody and harmony (bells, plucked strings or music box, soft bass, light percussion, sleigh bells), notes on
+  the pulse of `sound.json`, accents when the labels light up, the rising run at 18.6 to 20.0 s, the final chord at
+  21.2 s; reverb; soft limiting. Small sounds of the ride (carving, jumps, landings) quietly under it. The original's
+  melody is not used.
+  Done when: `render --draft` has sound; a script of yours shows onsets within 40 ms of the eight accents, a peak
+  below -1 dB and an average between -22 and -14 dB.
+
+## Part 6: make it good
+
+- [ ] **T18 First full film.** `render --draft`, then strips of all 17 shots and the joins between them; score the
+  rubric honestly; list the ten most visible differences to the original with frame numbers in the handoff and fix as
+  many as fit, the biggest first. Turn the rest into tasks here (T18a, T18b ...), each with a Done when.
+  Done when: scores and list are in the handoff, `check` passes everything except video and sound.
+- [ ] **T19 Review S01 to S06.** Shot by shot: `compare`, `strip`, `still --samples 48` of the best and the worst
+  frame; fix what keeps the shot below 4 in any line of the rubric.
+  Done when: every line of the rubric is >= 4 for these shots, with the reason written down.
+- [ ] **T20 Review S07 to S11.** As T19.
+  Done when: as T19.
+- [ ] **T21 Review S12 to S17.** As T19.
+  Done when: as T19.
+- [ ] **T22 Final review.** README.md, credits, `render --samples 48 --side` from the last commit, every acceptance
+  check of project.md, all shots and models looked at once more, each element of the table mapped to a frame that
+  shows it in the handoff.
+  Done when: all acceptance checks pass this session; then call `goal_complete`.

@@ -1,0 +1,8 @@
+node_modules/
+/shots/
+.ai/STOP
+.ai/loop-log.tsv
+.ai/GOAL_MET
+# the original clip and everything cut out of it: for looking at only, never published
+/reference/
+/out/
