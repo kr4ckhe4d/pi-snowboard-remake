@@ -268,9 +268,14 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   5.4 PASS, size 93% PASS, colour 13.4 FAIL unchanged (pre-existing), no new failing line, player 60.
   Residuals logged in decisions.md (S03 57-64 head size = camera path; S07 186 board fly-by = place
   track; boots do not tilt with a tilted board = no ankle joint; S04 108 head y-86, 114 hunched).
-- [ ] **T10 Poses, S09 to S15.** The same, with the full spin of S10, the carve round the beanie, the hop under the
+- [~] **T10 Poses, S09 to S15.** The same, with the full spin of S10, the carve round the beanie, the hop under the
   banner and the smiling eyes at the end.
   Done when: `compare S09` to `S15` with `--zoom rider` show the same pose at every key frame, the strips move alike;
+  Done when: `compare S09` to `S15` with `--zoom rider` show the same pose at every key frame, the strips move alike;
+  NOTE session 30: PARTIAL - pose keys typed for all seven shots (arms per sheet; S10 rebuilt: ground yaw
+  picture-LEFT, board flat per the measured boxes, lean upright 300-327, board under the boots, spin arms
+  one-up; S09 per-key riderScale; S15 hop boardOff y fixed). S09 and S10 verified on compare --zoom rider
+  sheets; S11-S15 NOT yet verified on sheets and the full check NOT re-run after the edits. See handoff.
   place and size pass.
 
 ## Part 4: the things
