@@ -926,7 +926,27 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   cloth height ratio >=0.95; labels, things, glow, place do not regress; `compare S17` shows the
   resting cloth as tall as the original's with the digits filling it.
 
-- [~] **T15m Chest and arms like the original's.** (added from outside the loop by Claude) SESSION 95
+- [x] **T15m Chest and arms like the original's.** (added from outside the loop by Claude)
+  SESSION 97 DONE - the hands gate was the last open line and it was ONE SIGN ERROR: aimHands'
+  ray-sphere roots were `-b +- sqrt(disc)` instead of `b +- sqrt(disc)`; b = (shoulder-cam).ray is
+  always positive, so both roots were negative, t clamped to 0 and every sphere-branch arm aimed at
+  the CAMERA - the mitten then projects exactly on the shoulder (it sits on the camera->shoulder
+  ray), so 88 of 133 hands "passed" by luck and 45 missed. Probe (in-page, the gate's own formulas
+  copied): 45/49 misses sphere-branch, mdist == L exactly. After the flip of the roots the sphere
+  branch lands ON the target ray (probe off = 0 exactly) and `check` reports hands PASS with ALL 131
+  hands in place. The 4 remaining probe misses are the near branch (ray passes > ARM_REACH 0.235 from
+  the shoulder: S12 405 1.77, S07 170 0.58, S07 174 0.42, S15 507 0.375) and the gate does not
+  measure those frames (its MEASURE head box is clipped there) - accepted, arm stretch not worth the
+  visual cost. Full check out/check-t15m-s97-run1.log: hands/chest/neck/stance/steady/legs/face/
+  posture/goggles/boots ALL PASS, failing set 9 (baseline) -> 6 (seen/extra/backdrop/trees/snow/
+  colour, all pre-existing external); colour identical to baseline (11.9, worst 24.1), seen improved
+  33 -> 31, things identical 12/12, size 92%, place p50 1.2/p90 3.2. Done-when's second clause done:
+  compare S03 S05 S08 S10 S12 --zoom rider (12 sheets) looked at one by one - every gated hand frame
+  shows the original's mittens (S10 spin 348-360, S12 dive 393/399/454, S03 carve, S08 222/231 all
+  match); residual reads owned elsewhere: S05 upright (T19), S08 212 left-arm channel + 239 spray
+  (T15f), S10 353 half size (T20), S12 426/444 left arm from clamped interpolation (ungated), S03
+  54/57 framing (T21).
+  SESSION 95
   PARTIAL: mechanism restored in src/ (from out/t15m-s94/). The legs regression is ROOT-CAUSED: it
   is bridgeLegs' tuck, not the flip's boot midpoint (Mshift <= 5 mm, q2pre == q2post) and not the
   jacket axis (angU_bu = baseline) - the chest yaw swings the hip anchors, one span grows to ~0.26

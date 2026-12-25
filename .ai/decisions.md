@@ -1731,3 +1731,30 @@ Session 7 (T03a finish, strips S09-S11):
   steady PASS, face 3/85, posture 8/68, goggles 1/14, boots 259/259, ground/slope/side/place PASS,
   size 92%. OPEN: hands 38/131 (need <=19). colour 11.9 pre-existing (T05c). External seen/extra/
   backdrop/trees/snow pre-existing (T15f/T15n/T15e).
+
+## Session 97 - T15m hands: the sign error, and the four misses left alone
+- The hands gate (38/131) was ONE SIGN ERROR in aimHands (src/models/capybara.js): the ray-sphere
+  intersection solved t = -b +- sqrt(disc) where the quadratic |t*av - (as-cam)|^2 = L^2 gives
+  t = b +- sqrt(disc). b = (shoulder-cam).(ray) is positive for any visible shoulder, so both roots
+  were negative, `Math.max(0, ...)` clamped t to 0, _at became the CAMERA position and the arm
+  aimed from the shoulder at the camera. A point on the camera->shoulder ray projects exactly on the
+  shoulder, so the mitten sat on the shoulder: 88 of the 133 hands "passed" only because the
+  original mitten happened to be within 0.35 head widths of the remake shoulder's projection, and
+  45 missed with off 0.36-0.57. In-page probe (the gate's HANDS/handsSay formulas + the aim geometry
+  copied verbatim, /tmp/probe-hands-gen.mjs): 45/49 misses sphere-branch with mdist == L exactly;
+  the near branch (disc < 0, tStar = max(0, b)) was already correct. Decision: flip the roots to
+  b +- sqrt(disc) (three occurrences). Probe after: sphere-branch off = 0 exactly on all 133; check
+  reports hands PASS, all 131 hands in place. Chosen over re-aiming or re-mapping because the probe
+  localised the error to the root sign alone (mdist == L proved the aim point was reached, just not
+  the one intended).
+- The 4 remaining probe misses are all near-branch (ray passes farther than ARM_REACH 0.235 from the
+  shoulder: S12 405 first 1.77, S07 170 first 0.58, S07 174 first 0.42, S15 507 second 0.375) and
+  the gate does NOT measure them (its MEASURE head box is clipped at those frames; it counts 131
+  hands, the probe's own uncut filter counts 160). Decision: leave them - closing them needs the arm
+  stretched past its built length (ARM_REACH ~0.5+ for S12 405, i.e. mittens hanging half a rider
+  tall in every frame) which would wreck the pose reads everywhere for frames no gate measures.
+- Compare-sheet residuals seen in the done-when sheets, all owned elsewhere (not T15m): S05 upright
+  vs the original's lean (T19), S08 212 left-arm channel pose + 239 spray covering the rider (T15f),
+  S10 353 rider ~half size (T20), S12 426/444 left arm extended from the clamped interpolation of
+  the 393 key (the gate has no hands key there), S03 54/57 camera framing (T21), S10 273/282 torso
+  read bulkier than the original though the chest gate passes every frame.
