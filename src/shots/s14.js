@@ -42,6 +42,9 @@ export default {
     yaw: track([[464, -0.2], [471, 0.1], [477, 0.3], [483, 0.4], [487, 0.5]]),
     boardPitch: track([[464, 0.45], [471, -0.48], [477, 0.6], [483, 0.5], [487, -0.4]]),
     boardOff: track([[464, [0.1, 0.09, 0.18]], [471, [0.07, 0.06, -0.03]], [477, [-0.01, 0.17, 0.16]], [483, [-0.39, -0.04, 0.43]], [487, [-0.1, -0.09, 0.09]]]),
+    // T10: the sheet shows both arms out to the sides, ~40 deg below horizontal, all keys
+    armL: track([[464, [1.0, 0, 0]], [471, [1.0, 0, 0]], [477, [1.0, 0, 0]], [483, [1.0, 0, 0]], [487, [1.0, 0, 0]]]),
+    armR: track([[464, [1.0, 0, 0]], [471, [1.0, 0, 0]], [477, [1.0, 0, 0]], [483, [1.0, 0, 0]], [487, [1.0, 0, 0]]]),
   },
   // face towards the camera (the sheet shows the front); the fitter's yaw is untrustworthy
   fitLock: (ch, f) => (ch === "yaw" ? { 464: -0.2, 471: 0.1, 477: 0.3, 483: 0.4, 487: 0.5 }[f] : ch === "y" ? 0 : undefined),

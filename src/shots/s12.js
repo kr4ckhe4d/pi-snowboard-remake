@@ -71,6 +71,10 @@ export default {
     // T03d3: the same frame hides most of the body in the original (spray over the carve), so
     // the body dips with the board; the head follows and stays inside x0.75-x1.33
     riderScale: track([[438, 1], [444, 0.69], [450, 1]]),
+    // T10: 393/399 the carve round the beanie with the far arm up; the high view and the dive
+    // read the arms at the sides, a touch out
+    armL: track([[393, [1.7, -0.3, 0]], [399, [1.7, -0.3, 0]], [405, [1.2, 0, 0]], [414, [1.2, 0, 0]], [426, [0.8, 0, 0]], [435, [0.8, 0, 0]], [444, [0.5, 0, 0]], [450, [0.5, 0, 0]], [454, [0.5, 0, 0]]]),
+    armR: track([[393, [0.6, -0.5, 0]], [399, [0.6, -0.5, 0]], [405, [0.5, -0.3, 0]], [414, [0.5, -0.3, 0]], [426, [0.4, 0, 0]], [435, [0.4, 0, 0]], [444, [0.5, 0, 0]], [450, [0.5, 0, 0]], [454, [0.5, 0, 0]]]),
   },
   // the rider is on the snow the whole shot: never let the fitter float him
   fitLock: (ch) => (ch === "y" ? 0 : undefined),

@@ -41,6 +41,10 @@ export default {
     boardYaw: track([[361, 0.22], [366, 0.4], [372, 0.57], [384, -0.18], [392, -0.18]]),
     boardPitch: track([[361, 0.18], [366, 0], [372, -0.18], [384, -0.18], [392, -0.18]]),
     boardOff: track([[361, [0.25, -0.15, 0.45]], [366, [0.1, 0, 0.3]], [372, [-0.05, 0, 0.18]], [384, [0.14, -0.01, -0.42]], [392, [0.15, -0.05, -0.45]]]),
+    // T10: the sheet shows the landing with one arm out and one up, and from 372 on the raised
+    // arm beside the beanie (the near arm up, the far arm down towards the hat)
+    armL: track([[361, [1.2, 0, 0]], [366, [0.8, 0, 0]], [372, [0.7, -0.4, 0]], [384, [0.7, -0.4, 0]], [392, [0.7, -0.4, 0]]]),
+    armR: track([[361, [1.9, -0.3, 0]], [366, [1.5, -0.2, 0]], [372, [1.9, -0.3, 0]], [384, [1.9, -0.3, 0]], [392, [1.9, -0.3, 0]]]),
   },
   fitLock: (ch, f) => (ch === "yaw" ? { 361: -0.6, 366: -0.3, 372: 0.1, 384: 0.1, 392: 0.1 }[f] : undefined),
   // skyline (T03f): the original's spruces cluster at the right, bases at the horizon (0.385),

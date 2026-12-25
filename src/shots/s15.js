@@ -71,8 +71,10 @@ export default {
     boardOff: track([
       [488, [0.15, -0.02, 0.02]], [492, [0.15, -0.02, 0.04]], [495, [0.15, -0.02, 0.03]],
       [497, [0.05, -0.02, 0.2]], [498, [0.06, -0.02, 0.45]],
-      [501, [-0.04, -0.15, -0.14]], [504, [0.17, -0.15, 0.02]], [507, [0.2, -0.15, 0.07]],
-      [510, [0, -0.14, 0.09]], [513, [0.02, -0.01, -0.34]], [516, [0, 0, 0]],
+      // T10: the hop keys had boardOff y -0.15: the deck sank below the boot soles and the board
+      // read detached under the feet (T08/T09 residual); the soles sit on the deck at y ~0.02
+      [501, [-0.04, -0.05, -0.14]], [504, [0.17, 0.02, 0.02]], [507, [0.2, 0.02, 0.07]],
+      [510, [0, 0.02, 0.09]], [513, [0.02, 0.0, -0.34]], [516, [0, 0, 0]],
       [525, [0, 0, 0]],
     ]),
     // T03f: under the re-solved cameras the 498/501/513 boards still read x1.36-1.81 (the
@@ -86,6 +88,18 @@ export default {
     // the body, leaving a big head); scaling the head about its own centre keeps its place and
     // grows the body box ~7%, which is what 504/507/510 need. The fly-past at 513 masks the drop
     headScale: track([[488, 1.35], [510, 1.35], [513, 1]]),
+    // T10: the sheet shows mittens in front of the chest while riding in at 488-501 (side view
+    // then face-on), one arm out under the banner at 504-507 and both arms up in the fly-past
+    armL: track([
+      [488, [0.15, -1.2, 0]], [492, [0.15, -1.2, 0]], [495, [0.15, -1.2, 0]], [497, [0.2, -1.0, 0]],
+      [498, [0.15, -1.15, 0]], [501, [0.15, -1.15, 0]], [504, [1.2, 0, 0]], [507, [1.2, 0, 0]],
+      [510, [1.6, -0.3, 0]], [513, [1.7, -0.3, 0]], [516, [1.5, -0.2, 0]], [525, [0, 0, 0]],
+    ]),
+    armR: track([
+      [488, [0.15, -1.2, 0]], [492, [0.15, -1.2, 0]], [495, [0.15, -1.2, 0]], [497, [0.2, -1.0, 0]],
+      [498, [0.15, -1.15, 0]], [501, [0.15, -1.15, 0]], [504, [1.5, -0.5, 0]], [507, [1.4, -0.4, 0]],
+      [510, [1.7, -0.3, 0]], [513, [0.8, 0, 0]], [516, [0.6, 0, 0]], [525, [0, 0, 0]],
+    ]),
   },
   fitLock: (ch, f) => {
     if (ch === "yaw") return { 488: -1.57, 492: -1.57, 498: 0, 501: 0, 504: 0, 507: 0, 510: 0, 513: 0, 516: 0.2, 525: 0.2 }[f];

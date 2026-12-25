@@ -53,6 +53,12 @@ export default {
     // cannot see facing, so it is locked (fitLock) and typed by eye
     yaw: track([[240, -0.3], [249, -0.1], [258, 0], [264, 0.3], [272, 0.5]]),
     boardOff: track([[240, [0.01, 0.13, 0]], [249, [0, 0.09, 0.34]], [258, [0.07, 0, -0.4]], [264, [0, -0.03, -0.07]], [272, [0, 0, 0]]]),
+    // T10: the sheet shows the arms out to the sides for balance (240 the near arm raised and
+    // bent, the far arm out; 249-258 both horizontal; 264 out with the lean; 272 the far arm out
+    // behind the bell), and the board diagonal nose-near at 240, crossing flat after
+    armL: track([[240, [1.8, -0.3, 0]], [249, [1.25, 0, 0]], [258, [1.2, 0, 0]], [264, [1.2, 0, 0]], [272, [0.4, 0, 0]]]),
+    armR: track([[240, [1.1, 0, 0]], [249, [1.25, 0, 0]], [258, [1.2, 0, 0]], [264, [1.0, 0.15, 0]], [272, [1.1, 0, 0]]]),
+    boardYaw: track([[240, 0.75], [249, -0.1], [258, -0.1], [264, -0.55], [272, -0.6]]),
   },
   // read ONLY by the offline fitters: the yaw is set by eye from the sheet
   fitLock: (ch, f) => (ch === "yaw" ? { 240: -0.3, 249: -0.1, 258: 0, 264: 0.3, 272: 0.5 }[f] : undefined),
