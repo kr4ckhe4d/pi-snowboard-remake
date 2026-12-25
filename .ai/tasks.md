@@ -1041,6 +1041,62 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   S12 rows along the left edge and at the top right instead of the dark lump, and soft shadow bands instead of the grey
   area with a straight edge.
   Done when: `check` passes trees and black, no line that passed fails; `object tree` holds up beside the reference.
+- [ ] **T15p The rider's build and size.** (added from outside the loop by Claude) Beside the original the rider is built
+  differently, and he swells and shrinks: his head is x1.78 as large as the original's at f507, x0.59 at f354. Step 5 of T15m
+  ("make the body larger by just this factor") was my mistake: it hid the real cause, his proportions. New lines in `check`:
+  `build`, `rider`, `lens`, `cloth`. In a trial copy all four passed together with everything that passes now, made like this
+  (hw = width of the head box from cup to cup):
+  1. Take the channels `neck` and `headScale` out again, in every shot. One build for the whole film, no part is ever scaled
+     alone.
+  2. Proportions: the middle of the head 1.15 hw above the hem (yours 1.01, the head is sunk into the jacket), the hem 0.70 hw
+     above the soles with straight legs (yours 0.59), the boots 0.33 hw high (yours 0.52: the shafts go away). In your rig: head
+     0.06 higher, legs 0.085 longer, top of the boots at 0.125 instead of 0.185, everywhere where this height is used. Then the
+     cream trousers are seen between jacket and boots as in the original.
+  3. One channel for the size of the whole rider, body, head, board and boots together, on top of `riderScale` and
+     `boardScale`. Frame and factor, straight lines in between, 1 where nothing is given:
+     S02 32 .80, 39 1 | S03 51 1, 54 1.46, 60 1 | S04 84 1, 90 .90, 102 1.31, 108 1, 114 1.16, 119 1.11 | S05 120 1.24, 126
+     1.38, 134 1.36 | S07 170 .75, 174 .92, 180 1, 198 1, 204 1.42, 211 1.23 | S08 212 1.09, 222 1 | S09 240 1.24, 249 1.09,
+     258 1.16, 264 1.21 | S10 273 1.08, 279 1.11, 285 1.11, 294 1, 327 1, 333 1.44, 339 1.20, 342 1.25, 345 1.10, 348 1,
+     351 1, 354 1.55, 357 1 | S14 483 1, 487 1.14 | S15 488 1.09, 492 1.12, 498 1.08, 501 1.15, 504 1.10, 507 1.
+  4. Goggles: seen from the side the rim stands up to 0.14 hw in front of the head. The reason is the height of the surface it
+     follows: outside its own outline each bulge (face, muzzle, hood) still counts with the height of its base, so at the ends
+     the muzzle's 0.15 wins. A bulge may count only inside its outline; the ring of the hood is a fourth one. Then the ends
+     of the rim 0.03 lower and the whole outline 8% less high, so that `goggles` passes too.
+  5. Colours: the jacket is the same navy as the hood (yours reads #4f4075, original #2c2f6e), the boots a muted blue (#3b4aa9,
+     original #314373), the trousers cream. A darker colour alone changes little because the shade fill lifts it: give jacket
+     and boots a lower fill of their own (0.02 and 0.03 in the trial).
+  Done when: `check` passes build, rider, lens, cloth, neck, goggles, skin, face, hands, chest, stance, steady, legs, posture,
+  place, between and size, and no other line gets worse; `compare S02 S05 S10 S15 --zoom rider` shows the same figure.
+- [ ] **T15q Boots, board, face and the finish.** (added from outside the loop by Claude) New lines: `deck`, `front`.
+  - Boots (`reference/objects/board.jpg`, `capybara.jpg`): one sturdy shoe 0.6 hw long, 0.37 wide, 0.33 high, round toe, thick
+    dark tread sole with a thin light line above it, two light straps with small silver buckles over the instep; the trouser
+    leg goes straight into it. Yours are two balls with white sticks standing out at the sides on long black slabs.
+  - Board: flat over the middle, then each end is a straight ramp of about 28 degrees, its tip 0.10 of the length above the
+    middle; yours curl up to 47 degrees. On top white snowflakes half as wide as the board and groups of three or four short
+    stripes beside the boots, a thin golden line along the whole edge, the underside plain crimson.
+  - Face: the T of the nose is a fine groove, 0.14 hw wide, 0.16 high, the stroke 0.025 (yours 0.05), dark brown #5a2429; the
+    muzzle hardly darker than the cheeks, without an edge. The ears are small and half in the hood, the tuft is three short
+    hairs. The mitten is the rounded end of the sleeve, as thick as the sleeve, with a small thumb; no ball on a stick.
+  - Finish: he rides in front of the 2027 banner and its posts, never behind them (now the banner hides his head at f503 and
+    him at f514); from f515 on he has left the picture. Before f497 there is no banner and no post.
+  Done when: `check` passes `deck` and `front` and no other line gets worse; `compare S06 S10 S14 S15 --zoom rider` looked at.
+- [ ] **T15r The closing map beside the original.** (added from outside the loop by Claude) These are the last four seconds, and
+  they look very different. New line `map`, all numbers are measured in f560, f618 and f660:
+  - Things: the original shows the front of each one, 15 to 35 degrees from above: house with door, windows and snow on the
+    roof, hat with its lettering, box, bauble, bell. Yours are seen from 55 to 75 degrees above: the house is only a roof, the hat
+    a disc. Lean each thing back towards the camera while the camera rises (`lean`, as for the banners), foot at its place.
+    The snowman is half transparent, the bell stands on a white mound: neither is so in the original.
+  - Shade: hard blue shadows lie on 26% of the open snow, in the original 12%: soft, violet grey, they reach in from the trees
+    at the left edge; each thing has one short soft shadow to the right. The snow is a little rose (#d8cccc).
+  - Trail before the lights: one faint line about 8 px wide, only a little darker than the snow (6 in L, yours 25), not three
+    rails with blue walls. The deep groove belongs to the low cameras; let it become flat while the camera rises.
+  - Trail with the lights: a thin line, core 5 px, almost white (#fef7e9), around it a warm glow about 12 px to each side, and
+    many tiny golden sparks up to 30 px beside it, a few four-pointed golden stars near the names. Yours is a white band 20 px
+    wide. The names are golden (yellow 14, yours 8) with a soft glow.
+  - Blur behind the greeting: light, all things can still be recognised, and every spark becomes a small round golden spot.
+    Yours is twice as strong and made of squares. "Happy Holidays!" has thicker strokes in a deep crimson, all one colour.
+  Done when: `check` passes `map`, colour in S16 and S17 is lower than before and no other line gets worse; `compare S17` shows
+  the same picture as the original six times.
 - [ ] **T15f Snow and spray.** `snow`: the fine texture of the snow in front is x0.23 as strong as the original's. It has
   grains and small lumps, tiny glints, broad soft bluish shadow bands, and colours between warm white and pale blue; yours
   is one flat beige. Add fine grain in two or three sizes that fades with distance, so that nothing flickers.
