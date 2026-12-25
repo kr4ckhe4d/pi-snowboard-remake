@@ -1898,3 +1898,27 @@ Session 7 (T03a finish, strips S09-S11):
 - Check run2 (out/check-t15f-s105-run2.log) line set identical to baseline run1 + the two external
   gates (forest/spruce, commit cb257e0). T15f done-when met: snow x1.43 PASS, seen PASS, strips
   S04/S07/S10/S12/S15 all looked at.
+
+## Session 106 - T15p (rider build and size)
+- Build channel semantics: the task's factor list ("Frame and factor, straight lines in
+  between, 1 where nothing is given") is implemented as a LINEAR track that returns 1
+  outside its key range (not endpoint-clamped). The only place the two readings differ
+  is S09 265-272 (last key 264 = 1.21): "1 where nothing is given" gives 1 there, which
+  is also the safe reading (the rider gate measures 272; clamping would grow its head
+  21% over a value that currently passes). New `trackLinear` in timeline.js.
+- Boots: instead of rebuilding the boot meshes (T15q's job) the boot GROUP gets
+  scale.y = 0.632 (box height 0.211 -> 0.133 = 0.33 hw, the gate's target) about the
+  sole-bottom origin (the boots gate's sole-on-deck read is untouched) and the trouser
+  anchor in bridgeLegs moves 0.185 -> 0.125 boot-local (cuff top after scale 0.133).
+- Proportions per the task: head +0.06 (0.58 -> 0.638, new HEAD_Y export), legs +0.085
+  (LEG_LEN 0.165 -> 0.25), boot top 0.185 -> 0.125. Hem->head then measures 1.15 hw,
+  soles->hem 0.73 hw (band 0.6-0.85, target 0.70), boots 0.33 hw.
+- Goggles lens fix: each surfZ bulge (face/muzzle/hood) counts only INSIDE its own xy
+  outline (the base height leaked outside it - the muzzle's 0.15 won at the rim ends,
+  0.09-0.14 hw past the head hull); the hood rim torus is added as a fourth bulge.
+  Rim outline adjustments (ends 0.03 lower, 8% less high) only if the goggles gate
+  needs them after the masking - probe first.
+- Colours: jacket albedo = hood navy #242955 with its own fillT 0.02; boots fillT 0.03
+  with a muted-blue albedo; trousers stay cream (the 43-apart read was the sample point
+  landing on the jacket hem - the old hem sat 0.056 above the boot top; the new build
+  puts 0.21 hw of trouser between them).
