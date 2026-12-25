@@ -13,7 +13,8 @@ export default {
   // T15h1: the map diorama lean (see main.js): target (pitch - tilt) per thing, from the shape
   // gate's x at the resting camera; the cloths also stand taller on the map (clothY)
   lean: { banner2026: 28.1, banner2027: 28.8, wreath: 6.3, stocking: 13.8, snowman: 16.1 },
-  clothY: { banner2026: track([[531, 1], [536, 1.3]]), banner2027: track([[531, 1], [536, 1]]) },
+  // T15h3: the clothParts scale is gone (it only pinned the box at the studs); the map shrink
+  // is mod.scaleRoot about the base below, with the banner base on the snow (place y 0)
   // T15h1: on the map the cloths are smaller than in the world shots (the original map is ~30 m
   // across, our course 13.5 m): the scale ramps down with the pull-back, and the place y lifts
   // the cloth centre back onto the measured boxes (the cloth hangs at y 1.36 * scale)
@@ -23,17 +24,22 @@ export default {
   // The snowman ramp is corrected from the session-88 solve's size ratios (x1.34 at 537, x1.42
   // at 550 -> ~x1.27 each); house/gift/bauble/bell were in band with the provisional ramps.
   scale: {
-    banner2026: track([[531, 1], [536, 0.795]]), banner2027: track([[531, 1.35], [536, 0.82]]),
     snowman: track([[534, 0.67], [537, 0.68], [540, 0.77], [543, 0.82], [546, 0.84], [550, 0.835], [554, 1]]),
     house: track([[534, 1.65], [554, 1.9]]),
     gift: track([[534, 0.85], [554, 1]]), bauble: track([[534, 0.85], [554, 1]]),
     bell: track([[534, 0.92], [554, 1]]),
   },
-  // T15h1: the banner2027 cloth shrink the S16 solve fitted (fit-t16h1.mjs bs per key) is a ROOT
+  // T15h1: the banner cloth shrink the S16 solve fitted (fit-t16h1.mjs bs per key) is a ROOT
   // scale, not a clothParts one: the cloth's own-centre scale leaves the corner studs outside the
-  // shrinking cloth (the measured box would stay pinned at the stud span). 1 at 531 and 554 =
-  // the S17 state, so the join stays seamless.
-  scaleRoot: { banner2027: track([[531, 1], [534, 0.75], [537, 0.69], [540, 0.71], [543, 0.61], [546, 0.56], [550, 0.56], [554, 1]]) },
+  // shrinking cloth (the measured box would stay pinned at the stud span).
+  // T15h3: q re-solved per key (scripts/solve-t15h3.mjs) at base-on-snow so the resting S17 boxes
+  // read at the original's size; the 554 keys carry the S17 join values (0.71 / 0.59) so the
+  // 554->555 join (no cut between S16 and S17) stays seamless. 1 at 526-543 for 2026 = its first
+  // measured key is 546.
+  scaleRoot: {
+    banner2026: track([[526, 1], [531, 1], [543, 1], [546, 0.765], [550, 0.765], [554, 0.71]]),
+    banner2027: track([[526, 1.056], [531, 0.9], [534, 0.95], [537, 0.75], [540, 0.78], [543, 0.64], [546, 0.557], [550, 0.585], [554, 0.59]]),
+  },
   // T16: the pull-back is a deep-focus map shot - the original's whole course reads sharp;
   // focusing at the look point left every object 10-25 m away soft
   focus: 60,
@@ -62,7 +68,7 @@ export default {
     ]),
   },
   place: {
-    banner2026: track([[526, [-0.31, 0, 10.13]], [531, [-0.31, 0, 10.13]], [536, [-0.31, 0.28, 10.13]], [554, [-0.31, 0.28, 10.13]]]),
+    banner2026: track([[526, [-0.31, 0, 10.13]], [554, [-0.31, 0, 10.13]]]),
     gift: track([[526, [0.12, 0, 11.24]], [554, [0.12, 0, 11.24]]]),
     snowman: track([[526, [-0.97, 0, 12.74]], [554, [-0.97, 0, 12.74]]]),
     bauble: track([[526, [0.63, 0, 14.16]], [554, [0.63, 0, 14.16]]]),
@@ -76,9 +82,9 @@ export default {
     // lands at the frame bottom like the original's. The y at 534 is the old spline's value
     // (0.4666) - the solve captured it; the old 536 key is gone so z never dips.
     banner2027: track([[526, [-0.29, 0, 23.6]], [531, [-0.29, 0, 23.6]],
-      [534, [-0.29, 0.4666, 26.12]], [537, [-0.29, 0.72, 24.7]], [540, [-0.29, 0.72, 25.28]],
-      [543, [-0.29, 0.72, 24.97]], [546, [-0.29, 0.72, 25.38]], [550, [-0.29, 0.72, 24.82]],
-      [554, [-0.29, 0.72, 23.6]]]),
+      [534, [-0.29, 0, 26.12]], [537, [-0.29, 0, 24.7]], [540, [-0.29, 0, 25.28]],
+      [543, [-0.29, 0, 24.97]], [546, [-0.29, 0, 25.38]], [550, [-0.29, 0, 24.82]],
+      [554, [-0.29, 0, 23.6]]]),
   },
   decor: [
     // T12: the low snow heap the bell stands sunk in (invisible from the map cameras)

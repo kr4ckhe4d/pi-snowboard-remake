@@ -10,11 +10,14 @@ export default {
   // T03d2: the closing map reads the house at x0.52 and the wreath at x0.60 (the original map is
   // ~30 m across, our course 13.5 m): per-shot map scale; house and wreath grow from their base
   // (which also lifts their centres onto the measured ones), the 2027 cloth about its centre
-  scale: { house: 1.9, wreath: 1.65, banner2026: 0.795, banner2027: 0.82 },
+  scale: { house: 1.9, wreath: 1.65 },
+  // T15h3: the map shrink of the resting banners is a ROOT scale about the base (the clothParts
+  // scale only pinned the box at the studs); q from scripts/solve-t15h3.mjs, the 554 join values
+  // of s16.js, base on the snow (place y 0)
+  scaleRoot: { banner2026: 0.71, banner2027: 0.59 },
   // T15h1: the map diorama lean (see main.js) + the cloths standing taller, so every front face
   // is seen from ~30 deg above the original's slope as in the reference map
   lean: { banner2026: 28.1, banner2027: 28.8, wreath: 6.3, stocking: 13.8, snowman: 16.1 },
-  clothY: { banner2026: 1.3, banner2027: 1 },
   fov: 40.85,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
@@ -31,7 +34,7 @@ export default {
     look: track([[555, [0, 12.83, 22.88]], [674, [0, 12.83, 22.88]]]),
   },
   place: {
-    banner2026: track([[555, [-0.31, 0.28, 10.13]], [674, [-0.31, 0.28, 10.13]]]),
+    banner2026: track([[555, [-0.31, 0, 10.13]], [674, [-0.31, 0, 10.13]]]),
     gift: track([[555, [0.12, 0, 11.24]], [674, [0.12, 0, 11.24]]]),
     snowman: track([[555, [-0.97, 0, 12.74]], [674, [-0.97, 0, 12.74]]]),
     bauble: track([[555, [0.63, 0, 14.16]], [674, [0.63, 0, 14.16]]]),
@@ -40,7 +43,7 @@ export default {
     wreath: track([[555, [-1.88, 0, 18.42]], [674, [-1.88, 0, 18.42]]]),
     beanie: track([[555, [1.61, 0, 19.68]], [674, [1.61, 0, 19.68]]]),
     house: track([[555, [-2.05, 0, 20.86]], [674, [-2.05, 0, 20.86]]]),
-    banner2027: track([[555, [-0.29, 0.72, 23.6]], [674, [-0.29, 0.72, 23.6]]]),
+    banner2027: track([[555, [-0.29, 0, 23.6]], [674, [-0.29, 0, 23.6]]]),
   },
   decor: [
     // T12: the low snow heap the bell stands sunk in (invisible from the map cameras)

@@ -873,7 +873,18 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   course fills the frame, gift at y 71, banner2027 at y 1100), horizon above at 534-550; the S17
   resting camera (h 22.15, pitch 68.8) stays. Done when: `check` passes shape, between and the S16
   part of place/horizon/size, and `compare S17` shows every thing on the map recognised at a glance.
-- [ ] **T15h3 The closing-map banners: resting size and crisp digits.** (discovered session 89)
+- [~] **T15h3 The closing-map banners: resting size and crisp digits.** (discovered session 89)
+  NOTE session 91 PARTIAL: built scripts/solve-t15h3.mjs (in-page analytic solver: per key
+  scaleRoot q vs the keys.json boxes, model validated exact against MEASURE on the cur state).
+  Typed: s16/s17 banner clothParts scale + clothY REMOVED (they only pinned the box at the
+  studs), map shrink now mod.scaleRoot about the base with the base on the snow (place y 0):
+  S16 scaleRoot tracks per key (2026 1->0.765@546/550, 0.71@554; 2027 1.056@526 ... 0.59@554),
+  S17 constants 0.71/0.59 = the 554 join values (seamless 554->555). Probe (banner-boxes.mjs,
+  /tmp pattern): all 16 banner boxes in x0.75-1.33 (was 1.33-1.60 at 554/560/594), centres
+  <= 76 px (5.9% at 537, the place gate's 6% band). LEFT: full check (baseline
+  out/check-t15h2-s90-run2.log), compare S16+S17 sheets (digits readable at the resting camera =
+  done-when), a look at the 554/555 join, optional z-slide polish at 534-550 (centres +30..+76 px
+  low there; z-leverage sane at those cameras, dead at 554/560), then tick.
   The resting (S17) banners read ~1.4x the original's boxes (banner2027 x1.42 at 560/594, banner2026
   x1.33 at the limit; at the 554 join x1.58/x1.6 because the original's boxes are smaller there) - the
   original map is ~30 m across, our course 13.5 m. Shrink the map banner scales (s16/s17 cloth scale +
