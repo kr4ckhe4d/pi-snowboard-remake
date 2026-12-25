@@ -257,7 +257,9 @@ function quickScore(theta, roll, pitch, off, ctx, mod, f, lvl = 0) {
   const rk = r.riderScale ? r.riderScale(f) : 1;
   const rootYaw = r.yaw ? r.yaw(f) : 0;
   const pos = r.pos ? r.pos(f) : [0, 0, 0];
-  _R.makeRotationFromEuler(new THREE.Euler(roll, theta, pitch, "YXZ"));
+  // session 53 fix (a): the refine seeds boardYaw = theta - rootYaw, so the seeded WORLD yaw is
+  // theta; evaluate the prefilter at the same world yaw (was rootYaw + theta, a mismatch)
+  _R.makeRotationFromEuler(new THREE.Euler(roll, theta - rootYaw, pitch, "YXZ"));
   // board world (no ground trick) = T(pos) Ry(rootYaw) S(BASE) T(off) R S(rk)
   const root = new THREE.Matrix4().makeRotationY(rootYaw);
   root.scale(new THREE.Vector3(RIDER_BASE, RIDER_BASE, RIDER_BASE));
@@ -344,6 +346,9 @@ const gateLegal = (c, ctx) =>
   (ctx.side === null || c.side === ctx.side) &&
   (ctx.slope === null || Math.min(Math.abs(c.slope - ctx.slope) % 180, 180 - (Math.abs(c.slope - ctx.slope) % 180)) <= 20) &&
   (ctx.endOn === null || c.end <= 35);
+// session 53 fix (b): the refined WORLD yaw of a candidate (rootYaw + descended boardYaw). The
+// grid `th` is only the seed; the typed orientation must run through `wth`, not `th`.
+const wOf = c => c.wth ?? c.th;
 const DBG = argv.includes("--dbg");
 const DBG_F = (() => { const i = argv.indexOf("--dbg"); const n = i >= 0 ? argv[i + 1] : null; return n && /^\d+$/.test(n) ? +n : null; })();
 // the one full spin of the original (346-360): the board must turn with the rider, so the legs
@@ -446,7 +451,7 @@ for (const id of ids) {
       const cur = [(curByaw(f) + rootYawAt(f)) % Math.PI, r.boardRoll ? r.boardRoll(f) : 0, r.boardPitch ? r.boardPitch(f) : 0, ...curOff(f)];
       const [p, e] = descend(cur, ctx, mod, f);
       const cc = contact(ctx.cam);
-      refined = [{ th: ((curByaw(f) + rootYawAt(f)) % Math.PI + Math.PI) % Math.PI, roll: p[1], pitch: p[2], off: p.slice(3), err: e, slope: cc.slope, side: cc.side, end: cc.end, tilt: cc.tilt, low: +cc.low.toFixed(2) }];
+      refined = [{ th: ((curByaw(f) + rootYawAt(f)) % Math.PI + Math.PI) % Math.PI, wth: rootYawAt(f) + p[0], roll: p[1], pitch: p[2], off: p.slice(3), err: e, slope: cc.slope, side: cc.side, end: cc.end, tilt: cc.tilt, low: +cc.low.toFixed(2) }];
       console.log(`f${f}: NO CANDIDATES at any level - fell back to the current pose (err ${e.toFixed(1)})`);
     }
     perKey.set(f, refined);
@@ -475,8 +480,15 @@ for (const id of ids) {
     const isSpin = !!(sp && f1 >= sp.a && f2 <= sp.b);
     const target = isSpin ? sp.rate * (f2 - f1) * Math.PI / 180 : 0;
     let best = d, bd = Infinity;
-    for (let k = -2; k <= 2; k++) { const v = d + k * Math.PI, e = Math.abs(v - target); if (e < bd) { bd = e; best = v; } }
-    return { delta: best, isSpin, rate: Math.abs(best) * 180 / Math.PI / (f2 - f1) };
+    // session 53: lift by the multiple of 180 closest to the target advance, then correct the
+    // side. An ODD multiple of 180 flips the board's SIDE (side is not invariant to a 180 yaw
+    // flip when roll != 0), but the equivalence Euler(roll, yaw, pitch) ~ Euler(-roll, yaw+180,
+    // -pitch) is the SAME physical board, so an odd lift is made side-safe by negating that
+    // leg's roll AND pitch (flagged via `flip`); the DP's leg cost and the typed roll/pitch then
+    // both use the flipped values, and the gate's mod-180 turn stays small.
+    for (let k = -3; k <= 3; k++) { const v = d + k * Math.PI, e = Math.abs(v - target); if (e < bd) { bd = e; best = v; } }
+    const flip = ((Math.round(best / Math.PI) % 2) + 2) % 2 === 1;
+    return { delta: best, isSpin, flip, rate: Math.abs(best) * 180 / Math.PI / (f2 - f1) };
   };
   const dp = kf.map(f => perKey.get(f).map(c => c.err));
   const back = kf.map(() => []);
@@ -485,9 +497,9 @@ for (const id of ids) {
     dp[i] = dp[i].map((e, j) => {
       let best = Infinity, bi = 0;
       for (let m = 0; m < dp[i - 1].length; m++) {
-        const a = turnedOP(perKey.get(kf[i - 1])[m].th, perKey.get(kf[i - 1])[m].roll, perKey.get(kf[i - 1])[m].pitch,
-          perKey.get(kf[i])[j].th, perKey.get(kf[i])[j].roll, perKey.get(kf[i])[j].pitch);
-        const { isSpin, rate } = legDelta(perKey.get(kf[i - 1])[m].th, perKey.get(kf[i])[j].th, kf[i - 1], kf[i]);
+        const a = turnedOP(wOf(perKey.get(kf[i - 1])[m]), perKey.get(kf[i - 1])[m].roll, perKey.get(kf[i - 1])[m].pitch,
+          wOf(perKey.get(kf[i])[j]), perKey.get(kf[i])[j].roll, perKey.get(kf[i])[j].pitch);
+        const { isSpin, rate } = legDelta(wOf(perKey.get(kf[i - 1])[m]), wOf(perKey.get(kf[i])[j]), kf[i - 1], kf[i]);
         // roll is the carve edge: flipping its sign mid-shot is what the gate reads as the board
         // turning back and forth, so legs are also costed by the roll they change
         const droll = Math.abs(perKey.get(kf[i])[j].roll - perKey.get(kf[i - 1])[m].roll) * 57.29578;
@@ -515,7 +527,7 @@ for (const id of ids) {
   let total = 0;
   for (let i = 0; i < chain.length; i++) {
     const { f, c } = chain[i];
-    const leg = i ? turnedOP(chain[i - 1].c.th, chain[i - 1].c.roll, chain[i - 1].c.pitch, c.th, c.roll, c.pitch) : 0;
+    const leg = i ? turnedOP(wOf(chain[i - 1].c), chain[i - 1].c.roll, chain[i - 1].c.pitch, wOf(c), c.roll, c.pitch) : 0;
     total += leg;
     console.log(`  f${f}  th ${(c.th * 180 / Math.PI).toFixed(0).padStart(4)}  wth ${((c.wth ?? c.th) * 180 / Math.PI).toFixed(0).padStart(4)}  rootYaw ${(rootYawAt(f) * 180 / Math.PI).toFixed(0).padStart(4)}  roll ${c.roll.toFixed(2).padStart(5)}  pitch ${c.pitch.toFixed(2).padStart(5)}  off [${c.off.map(v => v.toFixed(2)).join(", ")}]  leg ${leg.toFixed(0).padStart(3)} (${(leg / (i ? f - chain[i - 1].f : 1)).toFixed(1)}/f)  err ${c.err.toFixed(1)}  slope ${c.slope} ${c.side} end ${c.end} tilt ${c.tilt} low ${c.low}`);
   }
@@ -526,17 +538,21 @@ for (const id of ids) {
   // is keyed at EVERY frame of the shot, so theta(f) equals the calm target exactly at every
   // measured frame (the root yaw's S-curves are cancelled by construction, not by the Hermite)
   const typed = [];
+  const typedSign = []; // physical branch of each chain key: +1 / -1 (TH == wth mod 360 / mod 180)
   let TH = (() => {
     const cur = curByaw(kf[0]) + rootYawAt(kf[0]);
-    let best = chain[0].c.th, bd = Infinity;
-    for (let k = -3; k <= 3; k++) { const v = chain[0].c.th + k * Math.PI, e = Math.abs(v - cur); if (e < bd) { bd = e; best = v; } }
+    const w0 = wOf(chain[0].c);
+    let best = w0, bd = Infinity;
+    for (let k = -3; k <= 3; k++) { const v = w0 + k * Math.PI, e = Math.abs(v - cur); if (e < bd) { bd = e; best = v; } }
     return best;
   })();
   typed.push([kf[0], TH]);
+  typedSign.push(((Math.round((TH - wOf(chain[0].c)) / Math.PI) % 2) + 2) % 2 === 0 ? 1 : -1);
   for (let i = 1; i < chain.length; i++) {
-    const { delta } = legDelta(chain[i - 1].c.th, chain[i].c.th, chain[i - 1].f, chain[i].f);
+    const { delta } = legDelta(wOf(chain[i - 1].c), wOf(chain[i].c), chain[i - 1].f, chain[i].f);
     TH += delta;
     typed.push([chain[i].f, TH]);
+    typedSign.push(((Math.round((TH - wOf(chain[i].c)) / Math.PI) % 2) + 2) % 2 === 0 ? 1 : -1);
   }
   const thetaAt = f => {
     if (f <= typed[0][0]) return typed[0][1];
@@ -551,15 +567,19 @@ for (const id of ids) {
     dense.push([f, thetaAt(f) - rootYawAt(f)]);
   // roll/pitch/off keyed at EVERY frame too, linearly between the chain keys: the Hermite of a
   // sparse track peaks at 1.5x the leg average mid-leg, which is what pushes the per-frame turn
-  // over the 20 deg gate between keys; linear keeps every frame at or below the leg's average
+  // over the 20 deg gate between keys; linear keeps every frame at or below the leg's average.
+  // Each chain key carries the physical branch sign (typedSign): an odd-180 lift is made
+  // side-safe by negating that key's roll AND pitch, so the interpolation runs in the same
+  // physical branch on both sides of the leg.
   const denseRoll = [], densePitch = [], denseOff = [];
   for (let f = Math.min(shot.from, chain[0].f); f <= Math.min(shot.to, 516); f++) {
     let i = 0; while (i < chain.length - 1 && chain[i + 1].f <= f) i++;
     const a = chain[i], b = chain[Math.min(i + 1, chain.length - 1)];
+    const sa = typedSign[i], sb = typedSign[Math.min(i + 1, chain.length - 1)];
     const u = f <= a.f || b.f === a.f ? 0 : f >= b.f ? 1 : (f - a.f) / (b.f - a.f);
     const mix = (x, y) => x + (y - x) * u;
-    denseRoll.push([f, mix(a.c.roll, b.c.roll)]);
-    densePitch.push([f, mix(a.c.pitch, b.c.pitch)]);
+    denseRoll.push([f, mix(sa * a.c.roll, sb * b.c.roll)]);
+    densePitch.push([f, mix(sa * a.c.pitch, sb * b.c.pitch)]);
     denseOff.push([f, a.c.off.map((v, j) => mix(v, b.c.off[j]))]);
   }
   console.log("  typed theta: " + typed.map(([f, t]) => `f${f}:${(t * 180 / Math.PI).toFixed(0)}`).join(" "));
