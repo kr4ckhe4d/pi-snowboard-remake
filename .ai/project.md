@@ -111,6 +111,7 @@ The tool measures the places itself, from the vertices of `objects` and `camera`
 
 1. `node tools/film.mjs check --final` exits 0. It covers: contract; cuts on the exact frames; same moment = same
    picture; places (half within 2.5% of the picture height, nine of ten within 6%); sizes (90% between x0.75 and x1.33);
+   horizon (within 0.06 of the picture height in every key frame that shows one);
    colours (average difference <= 10, no key frame above 17; the original shifted by 2% scores 5, flat blocks in the
    right colours 13); glow on time; texts; player >= 50 pictures a second; nothing loaded from `reference/`; no errors;
    `out/remake.mp4` with 675 frames at 720x1280 and 30/s; 22.5 s of sound at a sensible level.

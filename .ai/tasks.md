@@ -67,6 +67,16 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   locked); 498-525 cameras and keys untouched, compare numbers identical there; S15 place 1.6 -> 1.5,
   place line still median 0.6 / p90 2.4. The 493-495 post sliver at the left edge is accepted (see
   decisions).
+- [ ] **T03f Camera pitch of S15 and S16, skyline of S09 to S11.** (added by the human who set this up) `check` has a
+  new line, `horizon`: it was measured in `keys.json` but the tool did not look at it. S01 to S14 pass. In S15 at
+  498-525 and in S16 at 531 the camera is pitched wrong by up to 1.2 picture heights and nods up and down between the
+  keys, because only the places were fitted. In the original the camera of S15 stays nearly level (horizon 0.45 to
+  0.51 until 516, then 0.385 at 522 and 0.345 at 525), and S16 still shows trees, hills and sky at the top at 531.
+  Re-solve these cameras with the horizon as a fixed condition and refit rider and banner under them. "In place" does
+  not mean visible: at f507 the board is under the snow. The spruce rows of S09 to S11 are about three times too tall
+  (f282, f330, f384 fill the sky with green).
+  Done when: `check` passes horizon and place, `strip S15` and `strip S16` move like the original without nodding, the
+  board is visible wherever the original shows it, and the sheets of S09 to S11 show trees of the original's size.
 
 ## Part 2: light and landscape
 

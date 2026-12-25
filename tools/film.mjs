@@ -39,7 +39,7 @@ const KEYS = JSON.parse(readFileSync(join(REF, "keys.json"), "utf8"));
 const TEXTS = { gift: "Qwen3.5", snowman: "Qwen3.6", bauble: "Qwen3.7", stocking: "Qwen3.8-Max", bell: "Qwen3.8-27B", wreath: "Qwen3.8-Flash", beanie: "Qwen4-Max", house: "Qwen4-35B-A3B",
   banner2026: "2026", banner2027: "2027", greeting: "Happy Holidays!", subtitle: "New year. New peaks." };
 const OBJECTS = ["head", "body", "board", "gift", "snowman", "bauble", "stocking", "bell", "wreath", "beanie", "house", "banner2026", "banner2027"];
-const LIMIT = { placeMedian: 2.5, placeP90: 6, sizeLow: 0.75, sizeHigh: 1.33, sizeShare: 0.9, colourMean: 10, colourWorst: 17, same: 0.8, fps: 50 };
+const LIMIT = { horizon: 0.06, placeMedian: 2.5, placeP90: 6, sizeLow: 0.75, sizeHigh: 1.33, sizeShare: 0.9, colourMean: 10, colourWorst: 17, same: 0.8, fps: 50 };
 const SAMPLES = { still: 16, compare: 8, strip: 4, object: 8, eval: 1, check: 4, render: has("draft") ? 1 : 48 };
 const samples = +opt("samples", SAMPLES[cmd]);
 const pad = n => String(n).padStart(4, "0");
@@ -130,7 +130,7 @@ async function shoot(pg, f, n = samples, quality = 95) {
 }
 // The places are measured here, from the vertices of the objects and the camera of the last seek, not reported by the page.
 const MEASURE = `(() => { const F = window.__film, cam = F.camera; if (!cam || !cam.isPerspectiveCamera) return { error: "__film.camera is not a PerspectiveCamera" };
-  cam.updateMatrixWorld(true); const inv = cam.matrixWorld.clone().invert(), out = {}, missing = [];
+  cam.updateMatrixWorld(true); const inv = cam.matrixWorld.clone().invert(), out = {}, missing = [], root0 = cam.position.clone();
   for (const name of ${JSON.stringify(OBJECTS)}) { const root = F.objects?.[name]; if (!root || !root.isObject3D) { missing.push(name); continue; }
     let seen = true, top = root; for (let p = root; p; p = p.parent) { if (!p.visible) seen = false; top = p; } if (!seen || !top.isScene) { out[name] = null; continue; }
     root.updateWorldMatrix(true, true); let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9; const v = root.position.clone(), im = root.matrixWorld.clone();
@@ -139,7 +139,9 @@ const MEASURE = `(() => { const F = window.__film, cam = F.camera; if (!cam || !
             if (o.isInstancedMesh) v.applyMatrix4(im); v.applyMatrix4(o.matrixWorld).applyMatrix4(inv); if (v.z > -cam.near) continue; v.applyMatrix4(cam.projectionMatrix); const x = (v.x + 1) / 2 * ${W}, y = (1 - v.y) / 2 * ${H}; if (x < x1) x1 = x; if (x > x2) x2 = x; if (y < y1) y1 = y; if (y > y2) y2 = y; } } }
       for (const c of o.children) walk(c); }; walk(root);
     x1 = Math.max(0, x1); y1 = Math.max(0, y1); x2 = Math.min(${W}, x2); y2 = Math.min(${H}, y2); out[name] = x2 - x1 > 1 && y2 - y1 > 1 ? [x1, y1, x2, y2].map(Math.round) : null; }
-  return { boxes: out, missing }; })()`;
+  // where the flat snow plane would end: the direction straight ahead, level with the ground
+  const d = root0.set(0, 0, -1).transformDirection(cam.matrixWorld); d.y = 0; let horizon = null; if (d.length() > 1e-3) { const at = d.clone().setFromMatrixPosition(cam.matrixWorld); d.normalize().multiplyScalar(1e5).add(at).applyMatrix4(inv).applyMatrix4(cam.projectionMatrix); horizon = +((1 - d.y) / 2).toFixed(3); }
+  return { boxes: out, missing, horizon }; })()`;
 
 // ---- a second page that compares pictures and lays out sheets
 const BENCH = `window.load = async u => createImageBitmap(await (await fetch(u)).blob());
@@ -176,7 +178,7 @@ const say = p => p.missing ? `${p.n}: not in the picture` : `${p.n}: ${p.place}%
 async function look(pg, f, n = samples) {
   const buf = await shoot(pg, f, n), m = await pg.run(MEASURE); if (m.error) await fail(m.error);
   const src = keep(`${pad(f)}-${n}`, buf), c = await bench.run(`cmp(${JSON.stringify(ref(f))}, ${JSON.stringify(src)})`);
-  return { f, buf, src, boxes: m.boxes, missingObjects: m.missing, ...c, places: places(f, m.boxes) };
+  return { f, buf, src, boxes: m.boxes, missingObjects: m.missing, horizon: m.horizon, ...c, places: places(f, m.boxes) };
 }
 const errorsOut = pg => { if (pg.errors.length) { console.log(`\nERRORS in the page (${pg.errors.length}):\n- ${[...new Set(pg.errors)].slice(0, 8).join("\n- ")}`); return true; } return false; };
 const sorted = a => [...a].sort((x, y) => x - y), pct = (a, p) => { const s = sorted(a); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : NaN; };
@@ -207,6 +209,7 @@ try {
         items.push({ src: ref(f), x, y: y + 28, w: 360, h: 640, boxes: b ? KEYS.keys[f]?.boxes : null }, { src: r.src, x: x + 364, y: y + 28, w: 360, h: 640, boxes: b ? Object.fromEntries(Object.entries(r.boxes).filter(([n]) => !KEYS.keys[f] || KEYS.keys[f].boxes[n])) : null },
           { text: `frame ${f}  ${(f / FPS).toFixed(2)} s   original | remake   colour ${r.colour}`, x, y, w: 1, h: 1 });
         console.log(`frame ${f} (${(f / FPS).toFixed(2)} s, ${shotOf(f)})  colour ${r.colour} (worst cell ${r.worst} at ${r.at})  remake minus original: top ${r.top} | middle ${r.mid} | bottom ${r.low}  structure ${r.structure}`);
+        if (KEYS.keys[f]?.horizon !== undefined) console.log(`    horizon: at ${r.horizon} of the picture height, original ${KEYS.keys[f].horizon}${Math.abs(r.horizon - KEYS.keys[f].horizon) > LIMIT.horizon ? "  <<< the camera is pitched wrong" : ""}`);
         for (const p of r.places) console.log(`    ${say(p)}`);
       }
       console.log("->", await layout({ w: cols * (zoom ? 972 : 732) - 8, h: rows * (zoom ? 512 : 672), items }, `shots/compare/${g}${zoom ? "-" + zoom : ""}-${i / 4 + 1}.jpg`));
@@ -260,6 +263,8 @@ try {
     const P = res.flatMap(r => r.places), hit = P.filter(p => !p.missing), pm = pct(P.map(p => p.place), .5), p90 = pct(P.map(p => p.place), .9), okSize = P.filter(p => !p.missing && p.size >= LIMIT.sizeLow && p.size <= LIMIT.sizeHigh).length / P.length;
     rule("place", pm <= LIMIT.placeMedian && p90 <= LIMIT.placeP90, `half of the ${P.length} places within ${pm}% of the picture height (limit ${LIMIT.placeMedian}), nine of ten within ${p90}% (limit ${LIMIT.placeP90}); ${P.length - hit.length} not in the picture at all`);
     rule("size", okSize >= LIMIT.sizeShare, `${Math.round(okSize * 100)}% of the sizes between x${LIMIT.sizeLow} and x${LIMIT.sizeHigh} (limit ${LIMIT.sizeShare * 100}%)`);
+    const hz = res.filter(r => KEYS.keys[r.f].horizon !== undefined).map(r => ({ f: r.f, want: KEYS.keys[r.f].horizon, is: r.horizon, off: r.horizon === null ? 9 : Math.abs(r.horizon - KEYS.keys[r.f].horizon) })), hb = hz.filter(h => h.off > LIMIT.horizon).sort((a, b) => b.off - a.off);
+    rule("horizon", !hb.length, hb.length ? `the camera is pitched wrong in ${hb.length} of ${hz.length} key frames: ${hb.slice(0, 8).map(h => `${h.f} ${shotOf(h.f)} ${h.is} instead of ${h.want}`).join("; ")}` : `the snow field ends at the right height in all ${hz.length} key frames that show it (within ${LIMIT.horizon})`);
     const cm = res.reduce((s, r) => s + r.colour, 0) / res.length, cw = res.reduce((a, r) => r.colour > a.colour ? r : a); rule("colour", cm <= LIMIT.colourMean && cw.colour <= LIMIT.colourWorst, `average difference ${cm.toFixed(1)} (limit ${LIMIT.colourMean}), worst frame ${cw.f} with ${cw.colour} (limit ${LIMIT.colourWorst})`);
     for (const r of res) for (const [n, [a, b]] of Object.entries(KEYS.lit)) { if (n !== "goggles" && !KEYS.keys[r.f].boxes[n]) continue; const g = r.info?.glow?.[n]; if (r.f >= a + 3 && r.f <= b - 2 && !(g >= .6)) glow.push(`${n} should glow at frame ${r.f} (is ${g})`); if ((r.f < a - 1 || (r.f > b + 3 && (n === "stocking" || n === "banner2027"))) && !(g <= .3)) glow.push(`${n} should not glow at frame ${r.f} (is ${g})`); }
     rule("glow", !glow.length, glow.length ? glow.slice(0, 4).join("; ") + (glow.length > 4 ? ` and ${glow.length - 4} more` : "") : "every label lights up and goes out on time");
