@@ -2190,3 +2190,32 @@ final fix commit).
   cloth headroom exists (a neutral fillCol pulls the too-magenta lit render #404178 a 15.3 toward
   the target #314373 a 8.4). Verify each with DBG_TAG + scripts/dbg-simB-hue.py + dbg-margin.py;
   the gate verdict in the dbg log is the arbiter.
+
+## Session 119 (T15p closed: the things board-extra fix)
+- Ran the s118 next-step sweep (fillCol VALUE + fillT) with two dbg checks (out/check-t15p-s119-fixd.log,
+  -fixe.log, ~3.5 min each) instead of the single predicted candidate:
+  - fixd = fillT 0.045 + fillCol #3f4250 (neutral slate, the handoff's candidate 1): things PASS with
+    a landslide (dark centroid [19.182 6.465 -14.514], o 6121 = 18.22% vs the 10.8% boundary at r27;
+    board lack [] extra []) BUT cloth FAILS (boots #4d5372, 14 apart, limit 13): the neutral hue
+    drags the lit render to L 35.9/a 5.6/b -18.5 vs target 29.2/8.4/-29.9 (b +11.4 too yellow).
+    Body rows stable [(15,7)] extra [].
+  - The o-DENSITY MAP (count of original board-box samples within 13 Lab of a candidate centroid,
+    on out/dbg-mix-board-fixd.json) is the new instrument: the original sample mass sits in the
+    MID-Lab region ([15-19, 6-13, -14..-27]: o 4700-6100); the dark-indigo corner where t1/fixc
+    rendered ([10.5 19.8 -38.6] o 1845, [11.8 21.8 -40.1] o 1465) and the #363a6d-hue toe-
+    exaggerated corner ([18.3 17.9 -36.0] o 2373) are SPARSE. So #363a6d at any fillT was rejected
+    before a run, and the fix hue must land mid-Lab.
+  - fixe = fillT 0.045 kept + fillCol #3a3f5e (handoff candidate 2's bluer option; Lab a 6.5 ~= the
+    albedo's 7.0 so no a-drag on the lit side, b -19.1 pulls the lit b back): things PASS 11/12 with
+    NO board rows (dark centroid [13.196 17.743 -35.144] dist 6.36 from the original cluster,
+    o 2745 = 8.17% vs the 2016 boundary at r15; brighter cluster [21.95 6.49 -16.36] o 6098 vs
+    2419) AND cloth PASS (boots #4b5081, unflagged). Predicted-vs-measured: centroid [18.9 10.8
+    -24.8] predicted o 5064, measured dark cluster o 2745 at r15 (the cloud split into two kept
+    clusters; both pass). Body rows stable [(15,7)] extra [].
+- Full check on the final src (out/check-t15p-s119-final.log): 11 of 48 fail = exactly the external
+  set (front, extra, deck, map, backdrop, forest, alike, sharp, furrow, spruce, colour); errors
+  PASS; every T15p done-when line PASS. Done-when sheets looked at: compare S02 S05 S10 S15
+  --zoom rider + object capybara (same figure; residuals as documented). TEMP __DIAG stash removed.
+- Rejected: fixing cloth by lowering fillT under #3f4250 (the b error is hue-driven, not luminance-
+  driven; a lower ft also weakens the toe escape that homogenised the shade cloud); #363a6d (sparse
+  corner, measured); accepting things 13 or cloth 14 (hard rules).

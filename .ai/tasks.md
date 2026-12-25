@@ -1041,7 +1041,27 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   S12 rows along the left edge and at the top right instead of the dark lump, and soft shadow bands instead of the grey
   area with a straight edge.
   Done when: `check` passes trees and black, no line that passed fails; `object tree` holds up beside the reference.
-- [~] **T15p The rider's build and size.** (added from outside the loop by Claude)
+- [x] **T15p The rider's build and size.** (added from outside the loop by Claude)
+  NOTE session 119 DONE - the things board-extra fix LANDED and T15p is closed. The fix space was
+  the boot's fillCol VALUE + fillT (the s118 mechanism). fixd (fillT 0.045 + neutral #3f4250):
+  things PASS with a landslide (dark centroid [19.2 6.5 -14.5], o 6121 = 18.2% vs the 10.8%
+  boundary) BUT cloth FAILS (boots #4d5372, 14 apart - the neutral hue drags the lit render to
+  b -18.5 vs the target's -29.9). The o-DENSITY MAP of the gate's own dump (scripts one-liner:
+  count original samples within 13 of a candidate centroid) showed WHY the dark-indigo corner is
+  unfixable by hue: the original board-box sample mass sits in the MID-Lab region; t1/fixc's
+  rendered centroids ([10.5 19.8 -38.6] / [11.8 21.8 -40.1]) land in a sparse corner (o 1845 /
+  1465). fixe (fillT 0.045 kept, fillCol #3a3f5e - the handoff's "back toward blue" candidate,
+  a 6.5 ~= the albedo's 7.0, b -19.1): things PASS 11/12 with NO board rows (dark centroid
+  [13.2 17.7 -35.1] dist 6.36 from the original cluster, o 2745 vs the 2016 boundary at r15;
+  the brighter cluster o 6098 vs 2419) AND cloth PASS (boots #4b5081). #363a6d at this fillT was
+  rejected by the density map before a run (its toe-exaggerated centroid [18.3 17.9 -36.0] lands
+  in the sparse corner, o only 2373). Full check out/check-t15p-s119-final.log: 11 of 48 fail =
+  exactly the external set (front, extra, deck, map, backdrop, forest, alike, sharp, furrow,
+  spruce, colour); every T15p line PASS (build, rider, lens, cloth, neck, goggles, skin, face,
+  hands, chest, stance, steady, legs, posture, place, between, size) + things/black PASS. TEMP
+  __DIAG stash REMOVED (src/models/capybara.js). Done-when sheets looked at: compare S02 S05 S10
+  S15 --zoom rider (same figure; S05 head-back/legs-up and S02 head-turn are the documented
+  T19/T05c residuals, untouched) and object capybara (same character at 0/45/90/180).
   NOTE session 118 PARTIAL - the things board-extra fix is STILL open but the fix space is now
   narrow and measured. Fix A (lens fan shrink 0.87) rejected: 16 samples changed, verdict identical
   to T1 - the 202 base-vs-T1 board-box samples are RIM-driven and the rim is locked. Fix B v1

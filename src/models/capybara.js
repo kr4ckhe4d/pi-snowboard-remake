@@ -231,8 +231,25 @@ export function makeCapybara() {
   // #363a6d - the original's own dark-indigo hue - for the hue, the emissive luminance staying
   // fillT. Cloth headroom: the boot median was 8.0 of 13 apart; the lit-side hue drag (the
   // emissive is ~25% of the lit luminance) moves it TOWARD #363a6d, i.e. away from the fail.
-  bootMat.userData.fillT = 0.028;
-  bootMat.userData.fillCol = "#363a6d";
+  // T15p s119: fillCol VALUE sweep. #363a6d (s118 fixc) is MORE magenta/blue in Lab than the
+  // boot albedo (a 13.6/b -30.3 vs a 7.0/b -25.2) - the wrong direction; the needed sample-space
+  // move is (dL/2 +0..0.5, a -6, b +10) on the darkest (boot-dominated) cluster members. A
+  // NEUTRAL dark slate (#3f4250: Lab a ~2-4, b ~-8..-12) with a higher fillT (0.045) lets the
+  // ACES toe escape do the a/b convergence toward the emissive's true hue without the hue
+  // fighting it; the albedo cut keeps the lit-side calibration (and pulls the too-magenta lit
+  // render toward the cloth target).
+  // s119 fixd measured: fillT 0.045 + #3f4250 -> things PASS with a landslide (dark centroid
+  // [19.2 6.5 -14.5], o 6121 = 18.2% vs the 10.8% boundary; the original board-box sample mass
+  // sits in the MID-Lab region, the dark-indigo corner is sparse there) BUT cloth FAILS (boots
+  // 14 apart: the neutral hue drags the lit render to L 35.9/a 5.6/b -18.5 vs target 29.2/8.4/
+  // -29.9 - b +11.4 too yellow). #363a6d at this fillT is rejected by the o-density map (its
+  // toe-exaggerated centroid [18.3 17.9 -36.0] lands in the sparse corner, o only 2373). The
+  // handoff's "back toward blue" candidate #3a3f5e (a 6.5 ~ the albedo's 7.0, b -19.1) keeps
+  // the fillT that homogenised the shade cloud and pulls the lit render's b back: predicted
+  // centroid [18.9 10.8 -24.8] -> o 5064 (15.1%, robust at every r), predicted lit render
+  // ~(33.9, 10.2, -24.0) -> ~8 from the cloth target.
+  bootMat.userData.fillT = 0.045;
+  bootMat.userData.fillCol = "#3a3f5e";
   const soleMat = mat(C.sole, 0.9);
   const strapMat = mat(C.strap, 0.55);
   const buckleMat = mat(C.silver, 0.35);
@@ -953,8 +970,6 @@ export function unifyRider(rider, camPos, chestDeg) {
   }
   // the head keeps its own rotation (the channels' nod/turn/tilt); only its place moves, so the
   // middle of the head lands on X
-  // TEMP diag stash (T15p s111, removed after the build fix): rig numbers for in-page probes
-  if (window.__DIAG) window.__diag = { M: _w3.clone(), X: X.clone(), Xh: _w4.clone(), hip: _w11.clone(), u: _w8.clone(), D, Lmin, Lmax, leg, torsoW, sW, tuck: ud.tuck || 0 };
   const hp = _w2.copy(ud.cHead).multiplyScalar(rider.head.scale.x).applyQuaternion(rider.head.quaternion);
   rider.head.position.copy(rider.body.worldToLocal(_w3.copy(X)).sub(hp));
   rider.root.updateMatrixWorld(true);
