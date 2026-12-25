@@ -69,7 +69,10 @@ export default {
     // T06: placed from the S01 sheet: a near tree at the left edge (rows 0-750 at f0), a
     // medium one centre-left behind the banner, two at the right (one a sliver at the edge),
     // one far centre for f21-31 where the camera has pulled back
-    { t: "tree", p: [-1.9, -6.0], s: 1.3, nosh: true }, { t: "tree", p: [-0.5, -9.5], s: 1.3, sx: 0.85, nosh: true },
+    { t: "tree", p: [-1.9, -6.0], s: 1.3, nosh: true },
+    // T09 session 28 strip: at z -9.5 this tree stood IN FRONT of the far rider (z -10.7) and hid
+    // him at f0-4; the original's centre-left spruce is BEHIND the rider. Pushed past his path.
+    { t: "tree", p: [-0.5, -12.5], s: 1.3, sx: 0.85, nosh: true },
     { t: "tree", p: [-0.7, -15.5], s: 1.6, sx: 0.55, nosh: true }, { t: "tree", p: [0.7, -11.0], s: 1.25, sx: 0.7, nosh: true },
     { t: "tree", p: [1.7, -8.5], s: 1.4, sx: 0.6, nosh: true },
     { t: "hill", p: [6, -24], s: 5.5 }, { t: "hill", p: [-7, -28], s: 4.5 }, { t: "hill", p: [0, -40], s: 7 },

@@ -46,9 +46,14 @@ export default {
     lean: track([[78, 0], [96, 0], [102, -0.85], [108, -1.32], [114, -0.2], [119, -0.48]]),
     // T09: 78-96 arms folded in front of the chest; 102-108 the carve with one hand on the
     // snow and the other arm back for balance; 114 one arm up, 119 both open
-    armL: track([[78, [0.3, -1.2, -0.3]], [84, [0.22, -1.2, -0.3]], [90, [0.12, -1.25, -0.3]], [96, [0.12, -1.25, -0.3]], [102, [0.5, 0.5, 0]], [108, [0.5, 0.5, 0]], [114, [1.9, -0.3, 0]], [119, [1.4, 0, 0]]]),
-    armR: track([[78, [0.3, -1.2, 0.3]], [84, [0.22, -1.2, 0.3]], [90, [0.12, -1.25, 0.3]], [96, [0.12, -1.25, 0.3]], [102, [0.85, 0.25, 0]], [108, [0.9, 0.25, 0]], [114, [0.8, 0.2, 0]], [119, [1.3, -0.2, 0]]]),
-    headTurn: track([[78, 0], [96, 0], [102, -0.2], [108, -0.2], [114, 0.2], [119, 0.1]]),
+    // T09 session 28 strip: 78-96 the original's arms are FOLDED across the chest - with one
+    // arm segment that means a NEGATIVE spread (the mitten crosses inboard of the shoulder);
+    // 114 both arms open wide as on the sheet.
+    armL: track([[78, [-0.35, -1.25, -0.2]], [84, [-0.3, -1.25, -0.2]], [90, [-0.2, -1.25, -0.3]], [96, [-0.2, -1.25, -0.3]], [102, [0.5, 0.5, 0]], [108, [0.5, 0.5, 0]], [114, [1.5, -0.2, 0]], [119, [1.4, 0, 0]]]),
+    armR: track([[78, [-0.35, -1.15, 0.2]], [84, [-0.3, -1.15, 0.2]], [90, [-0.2, -1.2, 0.3]], [96, [-0.2, -1.2, 0.3]], [102, [0.85, 0.25, 0]], [108, [0.9, 0.25, 0]], [114, [1.5, -0.2, 0]], [119, [1.3, -0.2, 0]]]),
+    // T09 session 28: at 78-96 the head looks LEFT (picture-left profile over a body that faces
+    // camera); headTurn 0 left it front-on on the strip.
+    headTurn: track([[78, -0.5], [84, -0.5], [90, -0.5], [96, -0.5], [102, -0.2], [108, -0.2], [114, 0.2], [119, 0.1]]),
     // T09: the body yaw changed (face to camera), so the local board offsets are re-rotated by
     // -(new-old) yaw to keep the same WORLD pivot the fitter matched
     boardOff: track([[78, [0.16, 0.01, 0.42]], [90, [0.2, 0.14, 0.39]], [102, [-0.04, -0.03, 0.15]], [108, [0.43, -0.14, 0.36]], [114, [-0.14, 0.13, -0.4]], [119, [-0.45, -0.03, -0.03]]]),

@@ -452,3 +452,29 @@ Session 7 (T03a finish, strips S09-S11):
   acceptable, logged.
 - S02 headTurn ~0.95-1.15 (head turned picture-right, body faces camera) matches the sheet; the S02
   body x+84..92 px / size 1.2-1.25 read is a CAMERA framing residual (rider too close), not pose.
+
+## Session 28 (T09 poses S01-S08, strip pass)
+- S01 arms: the S01 camera looks DOWN on the chest, so a forward-swinged arm (pitch ~-1.1) projects
+  down-and-OUT on screen (mittens outside the torso, as two sheet passes showed). The original's
+  mittens overlap the torso inside the silhouette, so the single arm segment angles IN: spread slightly
+  NEGATIVE with pitch ~-1.1. Verified on the compare sheet; body size read went x1.17-1.23 -> x0.98-1.02.
+- S01 boardYaw: -PI/2 puts the nose at the lens (a round lump); the original's board is ~25-30 deg off
+  front-on nose-picture-left => -PI/2-0.26..-0.30 (0.5 read too side-on: a flat horizontal slab).
+- S01 decor tree (-0.5,-9.5) moved to z -12.5: the strip showed it IN FRONT of the far rider (z -10.7)
+  hiding him at f0-4; the original's centre-left spruce is behind the rider.
+- S04 folded arms at 78-96 = NEGATIVE spread (-0.2..-0.35) + pitch ~-1.2: with one arm segment a fold
+  crosses the mitten inboard of the shoulder; positive spread reads as arms at the sides. headTurn -0.5
+  at 78-96 (head left over a body that faces camera).
+- S03 lean 54: fitter's 1.15 laid the body horizontal (the gift hides the body box there so nothing
+  pulled it back); set 0.55. armR 54 spread 1.7 was a horizontal stick; set 1.2/-0.6 (raised diagonal).
+- S05 board: no board box is gated in S05, so board orientation was set by eye from the strip (flat
+  under the boots, boardPitch ~0): the old 0.35-0.6 nose-up read as a vertical fin. Snowman sweep
+  re-timed (120/124/128) to match the original's right-to-left crossing (no snowman box gated here).
+- S07 jump 170-177: shots.md says plain crimson UNDERSIDE towards camera with the nose up ~45 deg and
+  the rider in left profile: yaw -1.45..-1.55, boardYaw 3.7, boardRoll -0.6, boardPitch 0.7, boardOff
+  centred under the boots (the fitter's pivot was matched to the wrong front-on board box). The 192-211
+  spin was already right and was left alone.
+- S08: yaw -0.8..-1.0 with headTurn 0 (the old +0.2..+0.4 headTurn cancelled the yaw and read front-on);
+  boardOff pre-rotated by -(new-old) yaw twice.
+- Fit coupling rule confirmed again: changing lean at a key slides the fitted head/body ~0.74*Δlean
+  world units; root pos was re-centred by hand at S06 144/150/156 from the compare deltas.

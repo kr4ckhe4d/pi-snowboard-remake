@@ -40,7 +40,9 @@ export default {
     // T09 session 28: shots.md - the PLAIN CRIMSON UNDERSIDE is towards the camera at 170-174:
     // roll the board so its top faces away and the low camera looks at the underside.
     boardRoll: track([[170, -0.6], [174, -0.6], [177, -0.3], [180, 0]]),
-    boardPitch: track([[170, 1.37], [174, 1.05], [177, 0.7], [180, 0.28], [184, -0.3], [188, -0.2], [192, -0.15], [198, -0.3], [204, -0.05], [211, 0.0]]),
+    // T09 session 28 strip, second pass: 1.37 of nose-up stood the board vertical beside the
+    // rider; the original carries it under the boots at ~40 deg nose-up-left.
+    boardPitch: track([[170, 0.7], [174, 0.6], [177, 0.4], [180, 0.28], [184, -0.3], [188, -0.2], [192, -0.15], [198, -0.3], [204, -0.05], [211, 0.0]]),
     lean: track([[170, 0.08], [174, 0.17], [177, 0.35], [180, 0.55], [184, 0.1], [188, -0.3], [192, -0.57], [198, 0.11], [204, -0.18], [211, 0.03]]),
     // T09: in the air the arms tuck; at 174 one hand reaches the board; at the landing both
     // open; through the spin they stay open for balance
@@ -50,7 +52,10 @@ export default {
     headTilt: track([[170, 0.8], [174, 0.74], [177, 0.4], [180, 0.01], [184, 0.05], [188, 0.1], [192, 0.12], [198, 0.77], [204, 0.16], [211, 0.8]]),
     // boardOff is local to the rider: from 184 on it is pre-rotated by the yaw change so the
     // WORLD pivot of the board stays where the fitter matched it (old Ry(yaw) * old bo)
-    boardOff: track([[170, [-0.3, 0.27, -0.08]], [174, [-0.13, 0.27, -0.05]], [177, [-0.22, 0.2, -0.01]], [180, [-0.16, -0.08, -0.26]], [184, [0.0, 0.0, -0.29]], [188, [0.18, 0.0, -0.3]], [192, [0.22, 0.01, -0.36]], [198, [0.14, 0.07, -0.1]], [204, [-0.28, 0.15, 0.0]], [211, [0.08, 0.01, -0.13]]]),
+    // T09 session 28 strip, second pass: the old offsets (matched to the wrong front-on board
+    // box) put the board behind-right of the rider in profile; centre it under the boots at
+    // 170-177 where the original carries it.
+    boardOff: track([[170, [0.0, 0.12, 0.05]], [174, [0.0, 0.12, 0.05]], [177, [0.0, 0.05, 0.0]], [180, [-0.16, -0.08, -0.26]], [184, [0.0, 0.0, -0.29]], [188, [0.18, 0.0, -0.3]], [192, [0.22, 0.01, -0.36]], [198, [0.14, 0.07, -0.1]], [204, [-0.28, 0.15, 0.0]], [211, [0.08, 0.01, -0.13]]]),
     // T03d2: at 204/211 the whole rider reads x0.66-0.72 but the original board there is long
     // (326 px against a 232 px body); scaling the board 1.4 about its centre fixes the board
     // boxes without moving any centre

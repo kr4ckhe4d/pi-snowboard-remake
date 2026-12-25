@@ -16,14 +16,18 @@ export default {
     pos: track([[120, [0, 0.75, 0]], [134, [0, 0.75, 0]]]),
     look: track([[120, [0, 0.75, -10]], [134, [0, 0.7, -10]]]),
   },
-  place: { snowman: track([[120, [1.6, 0, -4.5]], [126, [0, 0, -4.5]], [134, [-1.8, 0, -4.5]]]) },
+  // T09 session 28 strip: the original snowman crosses right-to-left by f124-126 (the remake's
+  // 120/126/134 linear sweep was ~4 frames late behind the rider). No snowman box is gated here.
+  place: { snowman: track([[120, [1.6, 0, -4.5]], [124, [-0.9, 0, -4.5]], [128, [-1.9, 0, -4.5]], [134, [-1.9, 0, -4.5]]]) },
   // face-on close-up: the yaw search lands on back-facing local optima; keep it face-on
   fitLock: (ch, f) => (ch === "yaw" ? { 120: -0.1, 126: 0.05, 134: 0.2 }[f] : undefined),
   rider: {
     pos: track([[120, [0.0, -0.04, -3.3]], [126, [0.01, -0.07, -3.67]], [134, [0.15, -0.05, -3.73]]]),
     yaw: track([[120, -0.1], [126, 0.05], [134, 0.2]]),
     boardYaw: track([[120, -2.15], [126, -1.4], [134, -2.06]]),
-    boardPitch: track([[120, -0.1], [126, 0.35], [134, 0.6]]),
+    // T09 session 28 strip: 0.35-0.6 of nose-up pitch turned the board into a vertical fin in
+    // front of the boots; the original board lies flat at the lower left, top surface showing.
+    boardPitch: track([[120, -0.1], [126, 0.05], [134, 0.1]]),
     lean: track([[120, -0.02], [126, -0.04], [134, 0.21]]),
     // T09: arms spread level to the sides in the face-on close-up (sheet f120-134)
     armL: track([[120, [1.45, 0, 0]], [126, [1.5, 0, 0]], [134, [1.5, -0.1, 0]]]),
@@ -33,7 +37,9 @@ export default {
     // half the body height); grow it about its own centre like the S04 110-119 read
     headScale: track([[120, 1.15], [126, 1.25], [134, 1.25]]),
     headTilt: track([[120, 0.52], [126, 0.22], [134, -0.13]]),
-    boardOff: track([[120, [0.03, 0.14, 0.25]], [126, [-0.05, -0.08, -0.08]], [134, [-0.04, 0.05, 0.4]]])
+    // T09 session 28: the board stays under the boots (y ~0) and only slides left/forward as on
+    // the sheet; the old +0.14/+0.4 lifted it into the frame as a red slab in front of the legs.
+    boardOff: track([[120, [0.03, 0.0, 0.2]], [126, [-0.05, 0.0, -0.05]], [134, [-0.12, -0.01, 0.08]]])
   },
   decor: [
     { t: "tree", p: [-2.5, -11], s: 1.4 }, { t: "tree", p: [1, -12], s: 1.5 }, { t: "tree", p: [3, -14], s: 1.2 },

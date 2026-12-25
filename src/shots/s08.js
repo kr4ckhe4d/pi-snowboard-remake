@@ -23,7 +23,7 @@ export default {
     // T09 session 28 sheet: the original is three-quarter LEFT at every key (muzzle and goggles
     // angled left, never front-on); the old headTurn +0.2..+0.4 turned the face back to the
     // right and cancelled the yaw, which is why the remake read front-on.
-    yaw: track([[212, -0.5], [222, -0.7], [231, -0.6], [239, -0.5]]),
+    yaw: track([[212, -0.8], [222, -1.0], [231, -0.9], [239, -0.8]]),
     // board on its edge, nose down-left about 35 deg (the sheet), easing to flatter at 239
     boardPitch: track([[212, -0.45], [222, -0.6], [231, -0.6], [239, -0.3]]),
     // board on its edge, nose down-LEFT and ~60 deg off side-on (compact box on the sheet):
@@ -41,7 +41,7 @@ export default {
     headTilt: track([[212, -0.04], [222, 0.07], [231, 0.15], [239, 0.1]]),
     // boardOff is local: pre-rotated so the WORLD pivot sits at the measured board-box centre
     // (left of the body centre at 222/231, level at 239)
-    boardOff: track([[212, [-0.09, 0.04, -0.07]], [222, [-0.31, 0, -0.12]], [231, [-0.37, 0, -0.38]], [239, [-0.06, 0.04, -0.15]]])
+    boardOff: track([[212, [-0.11, 0.04, -0.04]], [222, [-0.33, 0, -0.02]], [231, [-0.47, 0, -0.25]], [239, [-0.10, 0.04, -0.13]]])
   },
   decor: [
     // session 24: the original keeps ALL its trees at the left (a pair of tall spruces at the
