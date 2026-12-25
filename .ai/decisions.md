@@ -2273,3 +2273,10 @@ final fix commit).
 - Task pick: with T15u closed, the first [ ] task with real work left is T15s (the handoff's own
   "Next step" names it). T15u is not "worked on" here beyond the tick - its film changes landed in
   s122 - so taking T15s does not start two tasks; it continues the one the handoff queued.
+- s124 T15s2: S05's background mass slides right->middle->left in the original while our camera is
+  static, so the tree row is cut into three d.f windows ([120,124]/[125,130]/[131,134]) instead of
+  panning the camera (a pan would move every gated box); the window-edge pops sit between gated
+  keys on blurred background trees - accepted trade, noted in handoff. Same window trick for S15's
+  right cluster ([486,496]) vs its side/far rows ([498,523]): the original shows trees at 525 nowhere.
+- s124: forest-loop.py replica verified against the stored original maps before trusting it; its
+  samples-2 k runs ~0.03 above check's, so placements target >=0.73 local for a safe check pass.

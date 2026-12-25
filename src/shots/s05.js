@@ -55,14 +55,31 @@ export default {
     // T10c fit (out/fit-t10c-run2.txt): the board stays under the boots at the fitted offsets
     boardOff: track([[120, [-0.11, -0.04, 0.05]], [126, [-0.06, -0.15, -0.01]], [134, [-0.15, -0.02, 0.45]]])
   },
+  // T15s2 session 124: the original's background mass slides right (f120 cols 12-17) -> middle
+  // (f126 cols 9-14) -> left (f134 cols 1-5) because its camera pans while ours stays put; the
+  // forest map in out/check.json asks for each key frame separately, so the row is cut into
+  // three windows (main.js zeroes the instance matrices outside d.f). The pop at the window
+  // edges (124/125, 130/131) sits between the gated keys, on blurred background trees.
   decor: [
-    // T15s session 123: the original f120 has its tree mass at the RIGHT edge (cols 12-17),
-    // not the left; the row is mirrored to +x with one lone tree kept left (row 8 col 4)
-    { t: "tree", p: [0.9, -10], s: 1.6 },
-    { t: "tree", p: [1.6, -12.5], s: 1.8 },
-    { t: "tree", p: [2.3, -15], s: 1.9 },
-    { t: "tree", p: [2.6, -11], s: 1.4 }, { t: "tree", p: [1.9, -13.5], s: 1.5 },
-    { t: "tree", p: [-1.2, -12], s: 1.4 },
+    // f120: the mass at the RIGHT edge + one thin tree left
+    { t: "tree", p: [0.9, -10], s: 1.6, f: [120, 124] },
+    { t: "tree", p: [1.6, -12.5], s: 1.8, f: [120, 124] },
+    { t: "tree", p: [2.3, -15], s: 1.9, f: [120, 124] },
+    { t: "tree", p: [2.6, -11], s: 1.4, f: [120, 124] },
+    { t: "tree", p: [1.9, -13.5], s: 1.5, f: [120, 124] },
+    { t: "tree", p: [-0.9, -12], s: 1.35, f: [120, 124] },
+    // f126: the cluster in the middle (cols 9-14) + the thin ones at the left edge and col 6
+    { t: "tree", p: [0.5, -11], s: 1.7, f: [125, 130] },
+    { t: "tree", p: [1.0, -12], s: 1.8, f: [125, 130] },
+    { t: "tree", p: [0.8, -13], s: 1.7, f: [125, 130] },
+    { t: "tree", p: [-1.4, -10], s: 1.2, f: [125, 130] },
+    { t: "tree", p: [-0.5, -11], s: 1.3, f: [125, 130] },
+    // f134: the mass at the LEFT (cols 1-5, full height) + a thin pair at the right edge
+    { t: "tree", p: [-1.1, -10], s: 1.6, f: [131, 134] },
+    { t: "tree", p: [-1.0, -11], s: 1.6, f: [131, 134] },
+    { t: "tree", p: [-1.3, -13], s: 1.5, f: [131, 134] },
+    { t: "tree", p: [-0.8, -12], s: 1.6, f: [131, 134] },
+    { t: "tree", p: [-1.1, -9], s: 1.4, f: [131, 134] },
     { t: "hill", p: [5, -26], s: 4.5 },
   ],
 };

@@ -1309,7 +1309,13 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   left, S07 middle tree, S12 top-edge row, S12 soft shade bands); T15s3 = the spruce MODEL bough
   rebuild + spruce gate. forest cannot pass until S15 is fixed (a miss below 0.5 fails the line
   regardless of the 3-miss allowance).
-- [ ] **T15s2 Forest placement: S15, S04, S07, S12 top edge + S12 shade.** (split of T15s session 123)
+- [~] **T15s2 Forest placement: S15, S04, S07, S12 top edge + S12 shade.** (split of T15s session 123)
+  NOTE session 124 PARTIAL: S15 decor rebuilt as three windowed groups (cam-proj.py placement,
+  forest-loop.py feedback): k 0.28 -> 0.69 in check (0.72 at samples 2), f525 clean; S05 decor cut
+  into three per-key windows: 0.61 -> off the miss list. Full check out/check-t15s2-s124.log:
+  forest 4 misses (S04 0.62, S07 0.67, S12 0.65, S15 0.69 - all >=0.5, allowance 3), trees/black/
+  seen still PASS, same 9 external fails as baseline. LEFT: S15 +0.01 (f492 middle-left row and
+  f504/507 right near tree), S04 big tree wall, S07 middle tree, S12 top-edge band + shade bands.
   Work with the maps in `out/check.json` under "forest" (18x32 cells of 40px, `original` vs `yours`):
   S15 f488-on the row must move to the RIGHT (original cols 10-17 rows 2-13; mine reads left-middle-
   low) - MANDATORY, S15 k=0.28 is below the 0.5 floor so forest fails until it is fixed. S04 f90 needs
