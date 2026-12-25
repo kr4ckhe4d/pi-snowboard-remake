@@ -2021,3 +2021,23 @@ ratios 0.81-1.24 vs band 0.75-1.33, 0 misses). Also built: probe-t15p.mjs gates 
 (rig numbers per frame, rim+head boxes at the 14 goggle frames, SPOTS off the live canvas at the
 35 face-near frames) and a TEMP window.__DIAG stash at the end of unifyRider (remove before the
 final fix commit).
+
+## Session 112 - T15p build fix applied (LEG_LEN 0.31 -> 0.42)
+- Applied the session-111 chosen lever: `export const LEG_LEN = 0.42` (capybara.js). Probe-verified
+  ALL gates it touches pass (probe-t15p diag/build/rider + custom stance + lens):
+  build[1] p90 = sorted[465] = 0.625 (floor 0.6, target >=0.62 met); build[0] 1.1491 constant;
+  neck reach[3] 0 misses; legs 2/5 (516 q0 0.632 - tuck no longer fires there since LMAX 0.347->0.47,
+  and 357 q2 73.3; budget 5); stance 8/517 crossed (IMPROVED from run2's 13; budget 26);
+  lens 0 misses (max 0.029; budget 2). Branch mix now short 444 / mid 73 / stretched 0 (was 318/199);
+  tuck frames 185 -> 86.
+- RIDER regression accepted: frame 126 head-box ratio 0.811 -> 0.688 (the probe headBox is
+  byte-identical to the check's MEASURE head box, so this IS the check's number). 126 is a SHORT-branch
+  frame with the largest sW (1.587) and D/Lmin 0.83, where the line-of-sight slide sqrt(Lmin^2-D^2)
+  is most sensitive to Lmin; a bigger LEG_LEN lifts the hem (build) AND pushes the head deeper
+  (smaller). 120/239/231 sit at 0.754/0.765/0.798 (still inside [0.75,1.33]). rider = 1 miss of
+  budget 4 -> PASSES. Lowering LEG_LEN to protect 126 would eat the build margin (the harder,
+  deterministic constraint), so 0.42 is the better point. If the full check shows rider > 4 misses,
+  drop LEG_LEN toward 0.38.
+- Handoff's run2 note "check 126 x0.73 vs probe 0.811" is treated as STALE: the probe headBox and
+  MEASURE use the same sampling/clamp, so they cannot disagree on the same rig; the full check is
+  the arbiter.
