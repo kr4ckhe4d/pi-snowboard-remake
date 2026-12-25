@@ -1758,3 +1758,18 @@ Session 7 (T03a finish, strips S09-S11):
   S10 353 rider ~half size (T20), S12 426/444 left arm extended from the clamped interpolation of
   the 393 key (the gate has no hands key there), S03 54/57 camera framing (T21), S10 273/282 torso
   read bulkier than the original though the chest gate passes every frame.
+
+## Session 98 (T15e spruces)
+- S12 left at 14.9% dark vs the 15.2% need (1 miss of the 2 allowed): the gate passes at 12/13;
+  two extra close-left trees at 446-454 were tried and made it WORSE (their white pillows cover the
+  dark column behind) and were reverted. Do not retry that pair; if S12 is ever closed, add DARK
+  cone area (look:"dark" beyond the column), not pillows.
+- Fir keeps the rig-default shade fill (no fillT override): fillT 0.014 put shaded needles at
+  L 5-10 and failed `black` in 10 frames; the default (shade L ~22) is still < 42 so the trees
+  gate keeps its dark share.
+- Placement is driven by scripts/probe-t15e.py (the gate's dark% replica + keep-out flag) and
+  scripts/proj-t15e.mjs (screen silhouette); 71 stills at samples 2 render in ~5 s, so each
+  placement round costs ~10 s.
+- The calm spots above every horizon are SKY in the original: trees must miss their 48x48 patches
+  in BOTH directions (a pillow on sky hurts backdrop as much as a dark tree); the probe flag only
+  catches dark-on-pale, the full check is the authority.

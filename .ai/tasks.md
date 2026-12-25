@@ -1023,7 +1023,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   - `place` now also fails when more than 3 places are off by more than 10%.
   Done when: `check` passes horizon, place, between, shape and size, and no other line gets worse; `strip S12`, `strip S16` and
   `compare S17` show the same views as the original, and every thing on the map is recognised at a glance.
-- [ ] **T15e Spruces.** See `reference/objects/trees.jpg`: dark grey-green needles cover more than half of every tree; on the
+- [~] **T15e Spruces.** SESSION 98 PARTIAL: model rebuilt (no white cap, few small pillows on the drooping tips, dark needle texture, slender cone) + per-shot placement; `trees` gate met on the replica probe (12/13, S12 14.9 vs 15.2 = the allowed miss) and in check run1 (trees: enough in all 13 shots); fir fillT revert fixes black per-frame (max +2.8 of +4). OPEN: seen 31->69 (edge trees cover the rider S01/S03/S04), things 12->24 + labels snowman (trees behind measured boxes), skin cheek 16 apart (cause unknown), backdrop 116->128, S04 keep-out (476,392)/(488,396) unidentified; full check + object tree + compare sheets owed. See handoff Next step. See `reference/objects/trees.jpg`: dark grey-green needles cover more than half of every tree; on the
   tips of drooping branches lie many single round pillows of snow of different sizes, needles hang out below each;
   slender, pointed, with balls and tiny lights. Yours is a stack of white plates, and white boulders when it is close
   (S04). Rebuild it from branches, then put the trees where the original has them: `trees` measures the dark green behind
