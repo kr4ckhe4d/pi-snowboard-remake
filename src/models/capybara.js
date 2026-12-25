@@ -89,8 +89,17 @@ function makeBoard() {
   const sec = sectionPoints();
   const M = sec.length, N = 40;
   const pos = [], uv = [], idx = [];
-  // strong rocker like the old rotated tips: the measured side-on board boxes need the height
-  const rock = x => { const t = Math.max(0, Math.abs(x) - 0.26); return 4.0 * t * t; };
+  // T15q deck: the original's ends are a straight ramp of ~28 deg whose tip rises ~0.10 of the
+  // length (gate: <=38 deg bend, rise 0.06-0.135). The old quadratic (4.0*t*t from 0.26) measured
+  // 47 deg / 0.13. Now a C1 blend - parabola into a straight ramp from 0.24, full slope 0.53
+  // (28 deg) at 0.30 - so the gate's tip bands (0.78-0.88 and 0.93-1.0 of the half length) both
+  // sit on the straight part: ~28 deg, rise ~0.096. The flat middle (boots deck, ground low)
+  // is untouched; the tip height drops from 0.13 to ~0.10 of the length.
+  const rock = x => {
+    const t = Math.max(0, Math.abs(x) - 0.24), w = 0.06, A = 0.53;
+    if (t <= 0) return 0;
+    return t <= w ? (A * t * t) / (2 * w) : Math.min(A * (t - w / 2), 0.092);
+  };
   for (let i = 0; i <= N; i++) {
     const x = -x2 + (2 * x2 * i) / N;
     const u = Math.min(1, Math.max(0, (Math.abs(x) - x1) / (x2 - x1)));

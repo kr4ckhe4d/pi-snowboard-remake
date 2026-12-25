@@ -1225,7 +1225,16 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
      and boots a lower fill of their own (0.02 and 0.03 in the trial).
   Done when: `check` passes build, rider, lens, cloth, neck, goggles, skin, face, hands, chest, stance, steady, legs, posture,
   place, between and size, and no other line gets worse; `compare S02 S05 S10 S15 --zoom rider` shows the same figure.
-- [ ] **T15q Boots, board, face and the finish.** (added from outside the loop by Claude) New lines: `deck`, `front`.
+- [~] **T15q Boots, board, face and the finish.** (added from outside the loop by Claude) New lines: `deck`, `front`.
+  NOTE session 120 PARTIAL: `deck` DONE - the board rock in src/models/capybara.js makeBoard() is
+  now a C1 blend (parabola into a straight 28 deg ramp from |x| 0.24, tip rise ~0.096) and the
+  live DECK replica measures [28, 0.096] (limit <=38 / 0.06-0.135); NOT yet re-run: the things
+  loop + full check after the board change. `front` DESIGNED, NOT typed: the three place-track
+  edits (s06 bauble keys 160/162/166, s10 bell keys 294/298, s15 banner2027 keys 513-516) with
+  exact values and the gate-by-gate reasoning are in .ai/handoff.md "Next step"; scripts/probe-
+  t15q.mjs (new) gives the screen boxes they were derived from. Left: type the three tracks,
+  run the things loop + full check (deck+front PASS, nothing worse), look at compare S06 S10 S14
+  S15 --zoom rider, then tick.
   - Boots (`reference/objects/board.jpg`, `capybara.jpg`): one sturdy shoe 0.6 hw long, 0.37 wide, 0.33 high, round toe, thick
     dark tread sole with a thin light line above it, two light straps with small silver buckles over the instep; the trouser
     leg goes straight into it. Yours are two balls with white sticks standing out at the sides on long black slabs.
