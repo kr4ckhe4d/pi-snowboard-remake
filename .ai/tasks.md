@@ -1337,6 +1337,18 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   fast 2, composed fast frames 9/15. NOT DONE: --type into src/shots, the reach probe at
   f84-120/f345-351/f197-204 (legs q2 headroom), smoke-lean, full check vs
   out/check-t15v-s130-run1.log, and the f90/f348 + S07 sheets (the done-when's last clause).
+  NOTE session 132 PARTIAL: found and fixed the TYPING bug - --type reads the current file's
+  boardRoll as the old roll, but the solve's d is relative to the PRE-LEAN baseline bc44908 (not
+  session-130), so --type must run after `git checkout bc44908 -- src/shots` or the roll is applied
+  twice (f90 edge 15->62, q2 27.7->115). Typed on bc44908 and measured the rendered q2 (legs metric):
+  f90 fix GOOD at d=47 (BOOST {90:2}; see=14 err 14 lean PASS, edge 17, q2 26.7, S04 band f86-124
+  peak q2 68.4 all < 70; d=56/BOOST 11 FAILS legs, f96-108 q2 to 93.5). S07 dip GOOD (f197 q2
+  75.4->49.8, ground 198/200/202 fixed). BLOCKER: the new S10 spin rolls break LEGS - f348 (d=-59)
+  q2 103/106/101/71 at f347-350 and f361-364 q2 79-85 = 8 frames + f516 = 9 > legsMiss 8 (a new
+  failing line). f348 top-deck (see>0) needs |d|>41 -> q2>81, likely incompatible with the legs gate
+  under the current rig (body does not follow the board's spin roll - a T15w matter). src/shots
+  reverted to HEAD (session-130, known-good). NOT DONE: land f90+S07 without S10 (handoff option a:
+  type on bc44908 then `git checkout HEAD -- src/shots/s10.js`), verify, then resolve f348 top-deck.
 - [ ] **T15w The head: his face, its size and where he looks.** (added from outside the loop by Claude) The eye goes to his face
   first and nothing measured it until now. New line `portrait`: the head is scaled to its own box and compared with the
   original's cell by cell; you have 13.4, the trial 10.3, wanted 11.2. `face` is stricter (the T within 0.13 of the head box, 15

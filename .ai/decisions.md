@@ -2437,3 +2437,38 @@ final fix commit).
 - Scan-grid pick changed from "ok(err<=12) OR top-24" to "top-24 UNION ok" - at f348 every
   low-err candidate was edge-illegal along its legs and the ok-only filter dropped the one
   chain-legal (high-err) candidate, making S10 chain-less.
+
+## Session 132 - T15v2 typing bug found and fixed approach
+
+- **Double-application bug**: `scripts/solve-lean.mjs --type` (phase 2) reads the CURRENT src/shots
+  `boardRoll` as "oldRoll" and multiplies `Rx(eps)` on top. The solve's `d` is relative to the
+  PRE-LEAN baseline (cols.json baseline see at f90 = -20.1, NOT session-130's see=12). src/shots
+  held session-130's already-typed tracks (commit 696c686), so running --type directly double-applied
+  the roll (f90 edge 15 -> 62, q2 27.7 -> 115 - broken). FIX: `git checkout bc44908 -- src/shots`
+  (the pre-lean baseline; bc44908..HEAD diff is ONLY the three board channels in s02-s15) BEFORE
+  --type. Verified eulYXZ both branches reconstruct qn (|dot|=1.0) and main.js:479-481 applies
+  Ry(yaw-bt)*Rx(roll)*Rz(pitch) = chanQuat, so the math is sound once typed on the true baseline.
+
+## Session 132 - the S10 f348 lean fix breaks the LEGS gate (blocker, not typed)
+
+- Typed the BOOST {90:2, 348:20} solve on the TRUE baseline (bc44908) and measured the rendered
+  q2 (the legs gate metric: angle hem->boots vs board normal, limit 70) with eval probes:
+  - **f90 fix is GOOD**: d=47 -> see=14 (err 14, lean PASS), edge=17, side=top, q2=26.7. The whole
+    S04 band f86-124 stays under 70 (peak 68.4 at f108). d=56 (BOOST 11) FAILS legs (f96-108 q2 up
+    to 93.5, ~13 frames over) - the carve's q2 sensitivity to board roll is steep/nonlinear near the
+    perpendicular. So BOOST {90:2} is the maximum safe f90 roll.
+  - **S07 dip is GOOD**: f197 q2 75.4 -> 49.8 (the dip fixes the leg miss too) and ground
+    198/200/202; S07 total 409/480 fast 3.
+  - **BLOCKER - S10**: the new solve's S10 spin rolls spike q2. f348 (flip, d=-59) gives q2
+    103/106/101/71 at f347/348/349/350, and f361-364 give 79-85 (post-spin, from the new solve's
+    f360 flip d=21 + f361 d=31 see frames - NOT only f348). That is 8 frames + f516 = 9 > legsMiss
+    8, so the legs LINE would FAIL (a new failing line - forbidden). session-130 (HEAD) S10 had legs
+    OK (f348 see=-16, d~ -25); the new solve's larger S10 rolls are the regression.
+  - Geometry: f348 q2 = 25.8 at d=0, ~106 at d=-59. Showing the TOP deck at f348 (see>0) needs
+    |d| > ~41, which puts q2 > ~81 (a leg miss). f348 top-deck may be INCOMPATIBLE with the legs
+    gate under the current rig (the body derived from the boots does not follow the board's spin
+    roll) - possibly a T15w body-derivation issue, not a lean-solve issue.
+- DECISION: do NOT type the new S10. src/shots reverted to HEAD (session-130, the known-good
+  committed state: lean 2/60, ground 5/242, legs 2/517, all gates pass). The f90 + S07 fixes are
+  real and verified but are NOT on disk yet; they are reproducible (solver + --solve-only). Next
+  session lands them without the S10 regression (see handoff Next step, option a).

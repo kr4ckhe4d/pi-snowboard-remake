@@ -66,7 +66,7 @@ const TURN = { S01: 90, S02: 90, S03: 100, S04: 300, S05: 90, S06: 220, S07: 480
 const stepLim = f => ((f >= 346 && f <= 360) || (f >= 193 && f <= 206)) ? 45 : 20;
 // T15v2: per-frame extra roll allowance on top of CAP (exact branches AND the scan grid), for the
 // frames whose lean miss cannot be fixed inside CAP (see the header). Everything else keeps CAP.
-const BOOST = { 90: 11, 348: 20 };
+const BOOST = { 90: 2, 348: 20 };
 // the ground gate's own frame set (tools/film.mjs): edge is refused only on onSnow frames - the
 // jump windows +-2 (165-186, 344-362) and everything from 501 on are free, so the solver must not
 // constrain the roll there either (T15v2: f348's exact -61.3 is only legal with 346-347 exempt)
