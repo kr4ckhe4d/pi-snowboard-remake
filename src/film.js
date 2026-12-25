@@ -47,13 +47,15 @@ void main() {
 `;
 
 const COMP_FRAG = `
-uniform sampler2D tScene, tB1, tB2;
-uniform float uExposure, uB1, uB2, uSat, uCon;
+uniform sampler2D tScene, tB1, tB2, tBlur;
+uniform float uExposure, uB1, uB2, uSat, uCon, uBlur;
 varying vec2 vUv;
 vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 vec3 srgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c)); }
 void main() {
-  vec3 c = texture2D(tScene, vUv).rgb;
+  // T16: the closing map defocuses into soft light spots (633-639); the blurred image stands
+  // in for the sharp one BEFORE the bloom is added, so the halos stay on top of the spots
+  vec3 c = mix(texture2D(tScene, vUv).rgb, texture2D(tBlur, vUv).rgb, uBlur);
   c += texture2D(tB1, vUv).rgb * uB1 + texture2D(tB2, vUv).rgb * uB2;
   c *= uExposure;
   c = aces(c);
@@ -72,6 +74,9 @@ export function makeFilm(renderer, scene, camera, { sun, sky, getFocus }) {
   const b1b = new THREE.WebGLRenderTarget(W >> 2, H >> 2, opts);
   const b2a = new THREE.WebGLRenderTarget(W >> 3, H >> 3, opts);
   const b2b = new THREE.WebGLRenderTarget(W >> 3, H >> 3, opts);
+  // T16: the defocus pair for the closing map's blur-into-light-spots
+  const d1a = new THREE.WebGLRenderTarget(W >> 2, H >> 2, opts);
+  const d1b = new THREE.WebGLRenderTarget(W >> 2, H >> 2, opts);
 
   // ---- soft shadows: the sun casts, and so does a bluish sky light, so things darken the
   // snow under and beside them. Both directions wobble a little on every drawing, which is
@@ -128,9 +133,9 @@ export function makeFilm(renderer, scene, camera, { sun, sky, getFocus }) {
   const compMat = new THREE.ShaderMaterial({
     vertexShader: VERT, fragmentShader: COMP_FRAG,
     uniforms: {
-      tScene: { value: null }, tB1: { value: null }, tB2: { value: null },
+      tScene: { value: null }, tB1: { value: null }, tB2: { value: null }, tBlur: { value: null },
       uExposure: { value: 1.1 }, uB1: { value: 0.3 }, uB2: { value: 0.22 },
-      uSat: { value: 1.05 }, uCon: { value: 1.02 },
+      uSat: { value: 1.05 }, uCon: { value: 1.02 }, uBlur: { value: 0 },
     },
     depthTest: false, depthWrite: false,
   });
@@ -219,9 +224,14 @@ export function makeFilm(renderer, scene, camera, { sun, sky, getFocus }) {
     pass(brightMat, b1a);
     blur(b1a, b1b, 1, 0); blur(b1b, b1a, 0, 1);
     blur(b1a, b2a, 1, 0); blur(b2a, b2b, 0, 1);
+    // T16: the defocus chain the closing map melts into. The first pass samples the full-res
+    // image (step 2 px), the rest run at 1/4 res with step 1 - step 2 at 1/4 res was twice the
+    // radius of the original's and washed the object colours out of the blurred map
+    blur(accum, d1a, 2, 0); blur(d1a, d1b, 0, 1); blur(d1b, d1a, 1, 0); blur(d1a, d1b, 0, 1);
     compMat.uniforms.tScene.value = accum.texture;
     compMat.uniforms.tB1.value = b1a.texture;
     compMat.uniforms.tB2.value = b2b.texture;
+    compMat.uniforms.tBlur.value = d1b.texture;
     pass(compMat, null);
   }
 

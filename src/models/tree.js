@@ -100,8 +100,12 @@ export const PARTS = ["wood", "fir", "snow", "bauble", "light"];
 
 // one variant of the spruce, merged into its five parts. Height 2.0 like the old stand-in,
 // so the shots' `s` scale keeps its meaning; widest low like a real spruce.
-export function treeGeometry(variant) {
-  if (GEO_CACHE.has(variant)) return GEO_CACHE.get(variant);
+// lightsOut (T16, the closing map): the warm lights hang ON the canopy surface a little
+// further out and bigger, so at map distance they read as the string of fairy lights of the
+// original's closing shot
+export function treeGeometry(variant, lightsOut = false) {
+  const key = `${variant}|${lightsOut ? 1 : 0}`;
+  if (GEO_CACHE.has(key)) return GEO_CACHE.get(key);
   const rng = makeRng(variant ? 41 : 17);
   const parts = { wood: [], fir: [], snow: [], bauble: [], light: [] };
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3();
@@ -193,12 +197,19 @@ export function treeGeometry(variant) {
   for (let l = 0; l < nl; l++) {
     const t = tiers[rng.int(0, T - 1)];
     const a = rng.next() * Math.PI * 2;
-    const sz = rng.range(0.011, 0.016);
-    put("light", new THREE.SphereGeometry(1, 5, 3), Math.cos(a) * t.r * 0.92, t.yBot + t.h * 0.3, Math.sin(a) * t.r * 0.92, sz, sz, sz);
+    if (lightsOut) {
+      // out past the snow pillows (they reach ~1.05 r) so the dots read at map distance
+      const sz = rng.range(0.024, 0.034);
+      const rr = t.r * rng.range(1.12, 1.24);
+      put("light", new THREE.SphereGeometry(1, 5, 3), Math.cos(a) * rr, t.yBot + t.h * 0.34, Math.sin(a) * rr, sz, sz, sz);
+    } else {
+      const sz = rng.range(0.011, 0.016);
+      put("light", new THREE.SphereGeometry(1, 5, 3), Math.cos(a) * t.r * 0.92, t.yBot + t.h * 0.3, Math.sin(a) * t.r * 0.92, sz, sz, sz);
+    }
   }
   const out = {};
   for (const p of PARTS) out[p] = mergeParts(parts[p]);
-  GEO_CACHE.set(variant, out);
+  GEO_CACHE.set(key, out);
   return out;
 }
 
@@ -221,6 +232,8 @@ export function lookMaterials(look) {
       bauble: std("#7a2438", 0.4), light: std("#c0b0b6", 0.9),
     };
   } else {
+    // "lit" (T16, the closing map) shares the snowy materials: the lights are already warm and
+    // over-driven above 1, the look only differs in the geometry (treeGeometry lightsOut)
     mats = {
       // session 24: fir tint e4ece4 -> c9dcd0; at giant/row scale the green bands read too
       // bright next to trees.jpg f90/f102's deep grey-green needles

@@ -1028,3 +1028,19 @@ Session 7 (T03a finish, strips S09-S11):
   T15's transient ribbon owns the groove (the original shows no trail ahead of the rider, f60).
 - banner2027 on the map reads a 154x10 px sliver vs the original's readable 83x22 (gate passes,
   size x0.92): tilting the cloth would move the S15 498-525 boxes -> left to T21.
+
+## T16 (session 58)
+- The groove ribbon was invisible from every map camera: its triangles were wound clockwise
+  seen from above, so FrontSide backface-culled the whole mesh (the camera looks DOWN on the
+  map; the additive ribbons use DoubleSide and did show). Reversed the index winding; the
+  groove now reads at 526-554. Gotcha for any future hand-built ribbon: wind it counter-
+  clockwise seen from the side the camera is on, or set DoubleSide.
+- S16/S17 got `focus: 60` (deep focus): the old focus-at-look-point left every object of the
+  map shot soft while the original's whole course reads sharp. lens kept 0.06.
+- The film.js defocus chain runs step 2 only on the full-res->1/4 pass; step 2 at 1/4 res was
+  twice the original's blur radius and washed the object colours out of the blurred map
+  (first 645 test). Step 1 on the quarter-res passes pending re-look at 639-660.
+- The lit trail is tuned in steps (session 58 stills): core halfW 0.06 gain 1.8, glow halfW
+  0.2 gain 0.5 still read a fat WHITE snake at f600 vs the original's thin warm rope with
+  distinct bulb dots; next session narrow the core (~0.045), drop the glow gain (~0.35), and
+  raise the bulbs (size ~0.09-0.1, y above the glow, brighter) so they read as the dots.

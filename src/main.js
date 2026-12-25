@@ -7,6 +7,8 @@ import { buildScene, SNOW_COLOR } from "./scene.js";
 import { makeSky } from "./sky.js";
 import { makeSnow } from "./snow.js";
 import { makeEffects } from "./effects.js";
+import { makeTrail } from "./trail.js";
+import { makeGreeting } from "./greeting.js";
 import { makeCapybara, HIP_Y, LEG_LEN } from "./models/capybara.js";
 import { makeTreeModel, lookMaterials, treeGeometry, treeYaw, PARTS as TREE_PARTS } from "./models/tree.js";
 import { makeGift } from "./models/gift.js";
@@ -47,6 +49,12 @@ scene.add(snowAir.group);
 const effects = makeEffects();
 scene.add(effects.group);
 window.__fx = effects; // debug handle for the tool's eval
+// T16: the closing map's carved trail with its fairy lights and names, and the greeting that
+// is drawn sharp over the defocused map (its own ortho pixel scene, rendered after compose)
+const trail = makeTrail();
+scene.add(trail.group);
+const greet = makeGreeting();
+window.__trail = trail; // debug handle for the tool's eval
 
 // T05: per-shot light. Every frame the rig is written from mod.light (or the defaults in
 // scene.js), so nothing leaks from one shot to the next; mod.sky feeds the dome (src/sky.js).
@@ -234,7 +242,7 @@ function decorGroup(mod) {
   const ZERO_M = new THREE.Matrix4().makeScale(0, 0, 0);
   for (const [key, list] of byKey) {
     const [look, nosh, v] = key.split("|");
-    const geos = treeGeometry(+v);
+    const geos = treeGeometry(+v, look === "lit");
     const mats = lookMaterials(look);
     for (const p of TREE_PARTS) {
       const im = new THREE.InstancedMesh(geos[p], mats[p], list.length);
@@ -455,6 +463,8 @@ function applyShot(mod, t) {
   const dec = decorGroup(mod);
   dec.visible = true;
   snowAir.update(t, camera);
+  trail.update(tf0, camera);
+  greet.update(tf0);
   for (const w of dec.userData.win) {
     const on = tf >= w.f0 && tf <= w.f1;
     if (w.set) w.set(on); else w.o.visible = on;
@@ -522,7 +532,15 @@ async function seek(t, { samples = 1 } = {}) {
     film.draw(n);
   }
   applyShot(mod, t);
+  film.compMat.uniforms.uBlur.value = mod.blur ? mod.blur(t * FPS) : 0;
   film.compose();
+  // T16: the greeting stays sharp over the blurred map: drawn after the post pass, no clear
+  if (greet.group.visible) {
+    renderer.setRenderTarget(null);
+    renderer.autoClear = false;
+    renderer.render(greet.scene, greet.cam);
+    renderer.autoClear = true;
+  }
   lastT = t;
 }
 
