@@ -104,14 +104,39 @@ export function buildScene() {
   scene.add(hemi, sun, sky, fill, amb, rim);
 
   const surf = makeSnowSurface();
-  const ground = new THREE.Mesh(
-    new THREE.CircleGeometry(400, 64),
-    new THREE.MeshStandardMaterial({
-      color: SNOW_COLOR, roughness: 1, userData: { nofill: true },
-      normalMap: surf.normalMap, normalScale: new THREE.Vector2(0.55, 0.55),
-      map: surf.map,
-    })
-  );
+  const groundMat = new THREE.MeshStandardMaterial({
+    color: SNOW_COLOR, roughness: 1, userData: { nofill: true },
+    normalMap: surf.normalMap, normalScale: new THREE.Vector2(0.55, 0.55),
+    map: surf.map,
+  });
+  // T15f: fine snow grain in the foreground - the normal-map lumps are 0.6-3 m, the original's
+  // snow in front reads as grains and small lumps (the `snow` gate: fine texture x0.23 of the
+  // original's). World-anchored value noise at ~2.4 cm / ~9 cm / ~32 cm, each faded out with
+  // distance so nothing sparkles far away; a pure function of world position, so the film stays
+  // a pure function of time
+  groundMat.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos = (modelMatrix * vec4(position, 1.0)).xyz;");
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", `#include <common>
+varying vec3 vWPos;
+float h21(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
+float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
+`)
+      .replace("#include <map_fragment>", `#include <map_fragment>
+  {
+    float d = length(cameraPosition - vWPos);
+    float g = (vnoise(vWPos.xz * 180.0) - 0.5) * 0.20 * (1.0 - smoothstep(3.0, 10.0, d))
+            + (vnoise(vWPos.xz * 90.0) - 0.5) * 0.25 * (1.0 - smoothstep(5.0, 18.0, d))
+            + (vnoise(vWPos.xz * 42.0) - 0.5) * 0.22 * (1.0 - smoothstep(6.0, 26.0, d))
+            + (vnoise(vWPos.xz * 11.0) - 0.5) * 0.08 * (1.0 - smoothstep(10.0, 40.0, d))
+            + (vnoise(vWPos.xz * 3.1) - 0.5) * 0.06 * (1.0 - smoothstep(18.0, 60.0, d));
+    diffuseColor.rgb *= 1.0 + g;
+  }`);
+  };
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(400, 64), groundMat);
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);

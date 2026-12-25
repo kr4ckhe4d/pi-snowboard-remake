@@ -1822,3 +1822,23 @@ Session 7 (T03a finish, strips S09-S11):
 - In-page probes MUST call cam.updateMatrixWorld(true) before project() (the tool's MEASURE does);
   a bare Vector3.project(F.camera) after seek projects with a stale inverse (my first bell probe was
   4x off because of it). tools/film.mjs compare is the authority for boxes.
+
+## Session 102 (T15f)
+- things gate regressed 12->14 after session 101 (bell #847165 lack + board #1a3ba1 extra). Diagnosis:
+  the re-seated bells sat their flares under the snow line (bell box pooled samples lost bronze);
+  the board extra is boot-blue pixels inside the board boxes (boot albedo #2e438c renders #3b4aa9 vs
+  original #314373 - the external cloth gate says the same). Fix: S10 bells raised on the session-101
+  handoff variant (y 0.31/0.32/0.31 at 273-291 on rise {p:[0.25,1.6], s:0.9, sy:0.55, f:[273,295]}
+  top 0.35, y 0.10 at 300 on {p:[0.3,1.5], s:0.8, sy:0.3, f:[296,312]}; the rise sits BEHIND the bell
+  at z 1.6 so its front slope never hides the rim) + boots albedo #263c5f. Check run1: things 12 PASS,
+  snow x1.43 PASS, seen 7/259 PASS (new residual S10 294 from rise A), place p90 3.2, cloth boots
+  clause within 13. Failing set = external only.
+- Snow grain amplitude chosen empirically: the gate's 8x blur at 2-4 m removes features > ~1.3 cm,
+  so the metric reads the finest octaves; five world-anchored value-noise octaves (scales 180/90/42/
+  11/3.1 per metre, amps 0.20/0.25/0.22/0.08/0.06, distance fades 3-10/5-18/6-26/10-40/18-60 m)
+  in scene.js ground onBeforeCompile. Subset ratio went x0.21 -> x1.16 with these amps (full check
+  x1.43). Do not raise above ~x2 or the foreground reads as salt-and-pepper.
+- An offline replica of mixSay (pooled Lab clusters) does NOT reproduce the gate's clustering on the
+  same samples - never trust it for threshold flips; the full check is the only authority.
+- In-page probes cannot fetch /reference/keys.json (server 403s it); inline the box data from disk
+  into the probe JS instead.

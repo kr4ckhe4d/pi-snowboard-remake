@@ -48,9 +48,10 @@ export default {
       // T15i: re-fit to the reshaped bell (fit-props s10:bell:1, free y, every keyed frame
       // within 1 px): the close bell sits a touch higher on its heap (y 0.34-0.37) and the far
       // bell stands on the windowed rises at y 0.63-0.86 during the spin
-      // T15f: rim at the snow (0.09-0.12) as the original stands it (frame 282); the old
-      // 0.32-0.37 sat on the big heap that covered the board at 296-312 (seen)
-      [273, [0.25, 0.12, 1.84]], [282, [0.23, 0.11, 1.71]], [291, [0.17, 0.1, 1.78]], [300, [0.24, 0.09, 0.96]],
+      // T15f session 102: the rim sits ON the windowed rise (top 0.35 at 273-295), as the
+      // original stands it above the snow; the re-seat at 0.09-0.12 put the flare under the
+      // snow line and the things gate lost the bell's bronze cluster (16% instead of 33%)
+      [273, [0.25, 0.31, 1.84]], [282, [0.23, 0.32, 1.71]], [291, [0.17, 0.31, 1.78]], [300, [0.24, 0.1, 0.96]],
       [315, [8, 0.3, 6]], [327, [9, 0, 4]],
       [333, [9, 0, 4]], [345, [4.19, 0.14, -20.07]], [348, [2.3, 0.09, -14.91]], [351, [1.3, 0.76, -15.36]],
       [354, [-0.81, 0.63, -13.33]], [357, [-1.22, 0.86, -15.07]], [360, [-1.31, 0.29, -11.33]],
@@ -118,7 +119,11 @@ export default {
     // 296-312 (seen: board 0-16%). The original shows flat snow there (frame 282) with the bell
     // standing on it; a small windowed rise under the bell's own place keeps it seated and is
     // clear of every sight line to the board (checked per frame by hand geometry)
-    { t: "hill", p: [0.3, 1.5], s: 0.8, sy: 0.3, f: [273, 312] },
+    // T15f session 102: two small windowed rises (the handoff variant): the taller one seats the
+    // close bell at its old height, the low one the bell at 300; both clear the sight line to the
+    // board at 296-312 (the old s 1.8 dome spanned the whole corridor and hid the board)
+    { t: "hill", p: [0.25, 1.6], s: 0.9, sy: 0.55, f: [273, 295] },
+    { t: "hill", p: [0.3, 1.5], s: 0.8, sy: 0.3, f: [296, 312] },
     // T15i: small rises under the far bell during the spin (windowed to the air time), at the
     // re-fitted bell places with their tops (0.7*s*sy) ~5 cm under the bell's rim
     { t: "hill", p: [2.3, -14.91], s: 0.9, sy: 0.15, nosh: true, f: [346, 360] },
