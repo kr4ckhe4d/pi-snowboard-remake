@@ -1,5 +1,8 @@
 import { track } from "../timeline.js";
 
+// T15g1: the baseline auto-focus distances (camera to the old rider head) per key - see focus
+const focusDist = track([[361, 7.57], [372, 6.44], [384, 6.07], [392, 5.94]]);
+
 // S11 361-392: lands leaning about 40 degrees; the beanie sweeps in from the right (363-366),
 // then stands left with the rider right of it, one arm raised; the camera hardly moves.
 // Camera solved from the beanie boxes at 372/384/392 (h 0.86-0.95, D 5.4-6.0), beanie at [-1.1,-0.2].
@@ -15,6 +18,13 @@ export default {
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
   lens: 0.035,
+  // T15g1: autofocus follows the rider's head; the pose refit moved the rider ~1 m back at
+  // 384/392, so the beanie sat 1.2 m in front of the focal plane (0.27 m at baseline) and the
+  // rib blur deepened the word's local-contrast ring until the labels gate read dark lettering.
+  // The track pins the focus to the baseline's auto distances (measured at the old rider head),
+  // so the beanie renders as it did when labels passed; the rider sits ~1 m off the plane, a
+  // ~1 px blur at this lens.
+  focus: tf => focusDist(tf),
   // T05 session 20: #5e708d is the calibrated skyTop of f361 (#6e8cb1) but f366-392 read
   // #7892b3..#839bb6; #677891 renders near the mean (#7c96b4) and lifts the top zone L-5..-8
   sky: { top: "#677891" },
