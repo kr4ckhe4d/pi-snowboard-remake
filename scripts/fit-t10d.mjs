@@ -10,7 +10,9 @@
 // The board's world orientation is Ry(rootYaw) * Euler YXZ(roll, yaw, pitch); rootYaw is fixed
 // (the pose fit owns it), so boardYaw = theta - rootYaw at the keys and on dense frames where the
 // root yaw runs fast. Offline only: reads reference/, never shipped.
-// Usage: node scripts/fit-t10d.mjs [s03 s04 ...] [--wq 1] [--wl 2] [--type out/t10d-typed.txt]
+// Usage: node scripts/fit-t10d.mjs [s03 s04 ...] [--wq 1] [--wl 2] [--type out/t10d-typed.txt] [--dbg [f]]
+// --dbg prints every refined candidate of every key (or of one frame when a number follows),
+// without the diversity cap, to see what a key could have taken.
 import * as THREE from "three";
 import { makeCapybara, HIP_Y, LEG_LEN } from "../src/models/capybara.js";
 import { W, H } from "../src/solve.js";
@@ -235,7 +237,17 @@ function err(p, ctx, mod, f) {
 // ---- the analytic pre-filter: slope / side / end / tilt / height / box from the orientation
 // alone (no vertex walk), so the grid stays cheap. theta in radians mod pi, roll, pitch, off.
 const _R = new THREE.Matrix4();
-function quickScore(theta, roll, pitch, off, ctx, mod, f) {
+let DBGQ = false; // when true, rejected candidates carry the first failed filter as `why`
+const rej = w => (DBGQ ? { sc: 1e9, why: w } : null);
+// prefilter strictness ladder: level 0 is the working margin, 1/2 loosen slope/height/box limits
+// until a key whose feasible set looks empty (f426: the far camera makes the board 82x33 px)
+// still yields candidates to refine; the real gates are only re-checked by err() and the check
+const LV = [
+  { slope: 14, slopeJ: 20, end: 25, side: true, tilt: 5.5, height: 0.35, centre: 32, sizeLo: 0.75, sizeHi: 1.33 },
+  { slope: 20, slopeJ: 26, end: 35, side: true, tilt: 8, height: 0.5, centre: 48, sizeLo: 0.7, sizeHi: 1.45 },
+  { slope: 90, slopeJ: 90, end: 90, side: false, tilt: 12, height: 0.8, centre: 1e9, sizeLo: 0.6, sizeHi: 1.6 },
+];
+function quickScore(theta, roll, pitch, off, ctx, mod, f, lvl = 0) {
   const r = mod.rider || {};
   const rk = r.riderScale ? r.riderScale(f) : 1;
   const rootYaw = r.yaw ? r.yaw(f) : 0;
@@ -278,16 +290,18 @@ function quickScore(theta, roll, pitch, off, ctx, mod, f) {
   const cx = (x1 + x2) / 2 - (rb[0] + rb[2]) / 2, cy = (y1 + y2) / 2 - (rb[1] + rb[3]) / 2;
   const sz = Math.sqrt((x2 - x1) * (y2 - y1) / ((rb[2] - rb[0]) * (rb[3] - rb[1])));
   let sc = 0;
-  if (ctx.slope !== null) { const d = circ180(slope - ctx.slope); if (d > 14) return null; sc += 0.02 * d * d; }
-  if (ctx.endOn !== null) { if (end > 25) return null; sc += 0.02 * (end - 25) ** 2; }
-  if (ctx.side !== null && side !== ctx.side) return null;
-  if (!inJumpWin(f) && tilt > 5.5) return null;
-  if (inAir(f)) { if (h < 0.05) return null; }
-  else if (!inJumpWin(f)) { if (Math.abs(h) > 0.35) return null; }
+  const L = LV[lvl];
+  const sl = inJumpWin(f) ? L.slopeJ : L.slope;
+  if (ctx.slope !== null) { const d = circ180(slope - ctx.slope); if (d > sl) return rej("slope"); sc += 0.02 * d * d; }
+  if (ctx.endOn !== null) { if (end > L.end) return rej("end"); sc += 0.02 * (end - 25) ** 2; }
+  if (ctx.side !== null && side !== ctx.side && L.side) return rej("side");
+  if (!inJumpWin(f) && tilt > L.tilt) return rej("tilt");
+  if (inAir(f)) { if (h < 0.05) return rej("air-low"); }
+  else if (!inJumpWin(f)) { if (Math.abs(h) > L.height) return rej("height"); }
   const dxc = cx * cx + cy * cy;
-  if (dxc > 24 * 24) return null;
-  if (sz < 0.78 || sz > 1.28) return null;
-  sc += dxc / 100 + 30 * Math.log(sz) ** 2 + 100 * Math.max(0, 0.78 / sz - 1) ** 2 + 100 * Math.max(0, sz / 1.28 - 1) ** 2;
+  if (dxc > L.centre * L.centre) return rej("box-centre"); // the place gate's median limit (2.5% of 1280)
+  if (sz < L.sizeLo || sz > L.sizeHi) return rej("box-size"); // the size gate's own limits
+  sc += dxc / 100 + 30 * Math.log(sz) ** 2 + 100 * Math.max(0, 0.75 / sz - 1) ** 2 + 100 * Math.max(0, sz / 1.33 - 1) ** 2;
   return { sc, slope, side, end, tilt, h, sz, cx: Math.round(cx), cy: Math.round(cy) };
 }
 
@@ -313,8 +327,16 @@ function descend(start, ctx, mod, f) {
 // ---- run
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf("--" + n); return i >= 0 ? +argv[i + 1] : d; };
-const WQ = opt("wq", 1), WL = opt("wl", 2), TYPE = argv.includes("--type") ? argv[argv.indexOf("--type") + 1] : null;
-const SHOTS = argv.filter(a => !a.startsWith("--") && !/^\d+(\.\d+)?$/.test(a));
+const WQ = opt("wq", 1), WL = opt("wl", 3), TYPE = argv.includes("--type") ? argv[argv.indexOf("--type") + 1] : null;
+const WROLL = opt("wroll", 0.25);
+const SRATE = opt("srate", null);
+const DBG = argv.includes("--dbg");
+const DBG_F = (() => { const i = argv.indexOf("--dbg"); const n = i >= 0 ? argv[i + 1] : null; return n && /^\d+$/.test(n) ? +n : null; })();
+// the one full spin of the original (346-360): the board must turn with the rider, so the legs
+// inside the window are asked for ~28 deg/frame instead of the calmest 0 (a 180 deg jump about
+// the upright costs the gate nothing per key, but reads as no spin at all on the strip)
+const SPIN = { S10: { a: 345, b: 360, rate: 28 } };
+const SHOTS = argv.filter(a => /^s\d{2}$/i.test(a) && !(DBG && a.toLowerCase() === String(DBG_F)));
 const ids = SHOTS.length ? SHOTS : ["s03", "s04", "s06", "s07", "s08", "s09", "s10", "s12", "s14", "s15"];
 const outLines = [];
 for (const id of ids) {
@@ -338,40 +360,83 @@ for (const id of ids) {
       bodyBox: k.boxes.body && !k.covered?.body ? k.boxes.body : null,
       headBox: k.boxes.head && !k.covered?.head ? k.boxes.head : null,
     };
+    const rejected = [];
     setPose([curByaw(f), r.boardRoll ? r.boardRoll(f) : 0, r.boardPitch ? r.boardPitch(f) : 0, ...curOff(f)], mod, f);
     ctx.priorQ = new THREE.Quaternion().setFromRotationMatrix(rider.board.matrixWorld);
     ctx.priorW = k.slope === undefined ? 0.4 : 0.15;
     const cands = [];
-    const pitches = inJumpWin(f) ? [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4] : [0];
-    for (let th = 0; th < Math.PI; th += Math.PI / 90)
-      for (const roll of [-1.0, -0.55, -0.2, 0, 0.2, 0.55, 1.0])
-        for (const pitch of pitches) {
-          const q = quickScore(th, roll, pitch, curOff(f), ctx, mod, f);
-          if (q) cands.push({ th, roll, pitch, q });
-        }
-    // keep a diverse set: best per 15-degree theta bucket, at most 12
-    cands.sort((a, b) => a.q.sc - b.q.sc);
-    const kept = [];
-    for (const c of cands) {
-      const b = Math.floor((c.th * 180 / Math.PI) / 15);
-      if (!kept.some(x => x.b === b)) { kept.push({ ...c, b }); if (kept.length >= 12) break; }
+    const wasDbg = DBG && (DBG_F === null || DBG_F === f);
+    let refined = [], kept = [], lastLvl = 0;
+    for (let lvl = 0; lvl < LV.length; lvl++) {
+      lastLvl = lvl;
+      cands.length = 0; rejected.length = 0;
+      DBGQ = wasDbg;
+      const pitches = inJumpWin(f) ? [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4] : [0];
+      for (let th = 0; th < Math.PI; th += Math.PI / 90)
+        for (const roll of [-0.9, -0.6, -0.35, -0.12, 0, 0.12, 0.35, 0.6, 0.9])
+          for (const pitch of pitches) {
+            const q = quickScore(th, roll, pitch, curOff(f), ctx, mod, f, lvl);
+            if (q) { if (q.why) rejected.push({ th, roll, pitch, why: q.why }); else cands.push({ th, roll, pitch, q }); }
+          }
+      DBGQ = false;
+      // keep a diverse set: best per 30-degree theta sector AND roll sign band (an END key has a
+      // narrow theta range, so theta buckets alone dropped every negative roll there - the f77 flip)
+      cands.sort((a, b) => a.q.sc - b.q.sc);
+      kept = [];
+      for (const c of cands) {
+        const rb = c.roll < -0.05 ? 0 : c.roll > 0.05 ? 2 : 1;
+        const b = Math.floor((c.th * 180 / Math.PI) / 30) * 3 + rb;
+        if (!kept.some(x => x.b === b)) { kept.push({ ...c, b }); if (kept.length >= 18) break; }
+      }
+      // refine each with the real geometry
+      refined = [];
+      for (const c of kept) {
+        const byaw = c.th - rootYawAt(f); // lift handled later; err is lift-invariant except the prior
+        const [p, e] = descend([byaw, c.roll, c.pitch, ...curOff(f)], ctx, mod, f);
+        const cc = contact(ctx.cam);
+        refined.push({ th: c.th, roll: p[1], pitch: p[2], off: p.slice(3), err: e, slope: cc.slope, side: cc.side, end: cc.end, tilt: cc.tilt, low: +cc.low.toFixed(2) });
+      }
+      refined.sort((a, b) => a.err - b.err);
+      if (refined.length || lvl === LV.length - 1) break;
     }
-    // refine each with the real geometry
-    const refined = [];
-    for (const c of kept) {
-      const byaw = c.th - rootYawAt(f); // lift handled later; err is lift-invariant except the prior
-      const [p, e] = descend([byaw, c.roll, c.pitch, ...curOff(f)], ctx, mod, f);
+    if (!refined.length) {
+      // last resort: the currently typed pose, which passes the real gates by construction of
+      // the baseline, refined from itself (keeps the chain alive instead of crashing)
+      const cur = [(curByaw(f) + rootYawAt(f)) % Math.PI, r.boardRoll ? r.boardRoll(f) : 0, r.boardPitch ? r.boardPitch(f) : 0, ...curOff(f)];
+      const [p, e] = descend(cur, ctx, mod, f);
       const cc = contact(ctx.cam);
-      refined.push({ th: c.th, roll: p[1], pitch: p[2], off: p.slice(3), err: e, slope: cc.slope, side: cc.side, end: cc.end, tilt: cc.tilt, low: +cc.low.toFixed(2) });
+      refined = [{ th: ((curByaw(f) + rootYawAt(f)) % Math.PI + Math.PI) % Math.PI, roll: p[1], pitch: p[2], off: p.slice(3), err: e, slope: cc.slope, side: cc.side, end: cc.end, tilt: cc.tilt, low: +cc.low.toFixed(2) }];
+      console.log(`f${f}: NO CANDIDATES at any level - fell back to the current pose (err ${e.toFixed(1)})`);
     }
-    refined.sort((a, b) => a.err - b.err);
     perKey.set(f, refined);
-    console.log(`f${f}: ${cands.length} raw -> ${kept.length} kept -> refined; best err ${refined[0]?.err.toFixed(1)} slope ${refined[0]?.slope} (want ${ctx.slope ?? "END"}) ${refined[0]?.side} end ${refined[0]?.end} tilt ${refined[0]?.tilt} low ${refined[0]?.low}`);
+    console.log(`f${f}: lvl${lastLvl} ${cands.length} raw -> ${kept.length} kept -> refined; best err ${refined[0]?.err.toFixed(1)} slope ${refined[0]?.slope} (want ${ctx.slope ?? "END"}) ${refined[0]?.side} end ${refined[0]?.end} tilt ${refined[0]?.tilt} low ${refined[0]?.low}`);
+    if (DBG && (DBG_F === null || DBG_F === f)) for (const [i, c] of refined.entries())
+      console.log(`    #${i} th ${(c.th * 180 / Math.PI).toFixed(0).padStart(4)} roll ${c.roll.toFixed(2).padStart(5)} pitch ${c.pitch.toFixed(2).padStart(5)} err ${c.err.toFixed(1).padStart(6)} slope ${String(c.slope).padStart(4)} ${c.side} end ${c.end} tilt ${c.tilt} low ${c.low}`);
+    if (wasDbg && rejected.length) {
+      const bySign = { neg: {}, zero: {}, pos: {} };
+      for (const r of rejected) { const s = r.roll < -0.05 ? "neg" : r.roll > 0.05 ? "pos" : "zero"; bySign[s][r.why] = (bySign[s][r.why] || 0) + 1; }
+      console.log(`    rejected ${rejected.length}: neg ${JSON.stringify(bySign.neg)} zero ${JSON.stringify(bySign.zero)} pos ${JSON.stringify(bySign.pos)}`);
+      const near = rejected.filter(r => r.roll <= -0.35 && r.th * 180 / Math.PI > 85 && r.th * 180 / Math.PI < 135).slice(0, 12);
+      for (const r of near) console.log(`      neg-roll th ${(r.th * 180 / Math.PI).toFixed(0)} roll ${r.roll} pitch ${r.pitch} -> ${r.why}`);
+    }
   }
   // ---- dynamic programming over the keys of this shot
   const kf = [...perKey.keys()].sort((a, b) => a - b);
   if (!kf.length) { console.log(`// ${mod.id}: no board-box keys, nothing to fit`); continue; }
   const N = kf.length;
+  const sp = SPIN[mod.id.toUpperCase()] ? (SRATE ? { ...SPIN[mod.id.toUpperCase()], rate: SRATE } : SPIN[mod.id.toUpperCase()]) : null;
+  // the lift of (th2 - th1) mod 180 that the typing will use: the one closest to the target
+  // advance (0 for a calm leg, the spin rate inside the jump window). Spin legs are costed by
+  // how far their per-frame RATE misses the target - a 180 deg upright flip is no turn to the
+  // gate but reads as no spin at all, and the plain (angle/frames)^2 term would hide it
+  const legDelta = (th1, th2, f1, f2) => {
+    const d = th2 - th1;
+    const isSpin = !!(sp && f1 >= sp.a && f2 <= sp.b);
+    const target = isSpin ? sp.rate * (f2 - f1) * Math.PI / 180 : 0;
+    let best = d, bd = Infinity;
+    for (let k = -2; k <= 2; k++) { const v = d + k * Math.PI, e = Math.abs(v - target); if (e < bd) { bd = e; best = v; } }
+    return { delta: best, isSpin, rate: Math.abs(best) * 180 / Math.PI / (f2 - f1) };
+  };
   const dp = kf.map(f => perKey.get(f).map(c => c.err));
   const back = kf.map(() => []);
   for (let i = 1; i < N; i++) {
@@ -381,7 +446,11 @@ for (const id of ids) {
       for (let m = 0; m < dp[i - 1].length; m++) {
         const a = turnedOP(perKey.get(kf[i - 1])[m].th, perKey.get(kf[i - 1])[m].roll, perKey.get(kf[i - 1])[m].pitch,
           perKey.get(kf[i])[j].th, perKey.get(kf[i])[j].roll, perKey.get(kf[i])[j].pitch);
-        const c = dp[i - 1][m] + WQ * (a / df) ** 2 + WL * a;
+        const { isSpin, rate } = legDelta(perKey.get(kf[i - 1])[m].th, perKey.get(kf[i])[j].th, kf[i - 1], kf[i]);
+        // roll is the carve edge: flipping its sign mid-shot is what the gate reads as the board
+        // turning back and forth, so legs are also costed by the roll they change
+        const droll = Math.abs(perKey.get(kf[i])[j].roll - perKey.get(kf[i - 1])[m].roll) * 57.29578;
+        const c = dp[i - 1][m] + (isSpin ? 3 * (rate - sp.rate) ** 2 : WQ * (a / df) ** 2 + WL * a + WROLL * droll * droll);
         if (c < best) { best = c; bi = m; }
       }
       back[i][j] = bi;
@@ -404,21 +473,39 @@ for (const id of ids) {
     console.log(`  f${f}  th ${(c.th * 180 / Math.PI).toFixed(0).padStart(4)}  roll ${c.roll.toFixed(2).padStart(5)}  pitch ${c.pitch.toFixed(2).padStart(5)}  off [${c.off.map(v => v.toFixed(2)).join(", ")}]  leg ${leg.toFixed(0).padStart(3)} (${(leg / (i ? f - chain[i - 1].f : 1)).toFixed(1)}/f)  err ${c.err.toFixed(1)}  slope ${c.slope} ${c.side} end ${c.end} tilt ${c.tilt} low ${c.low}`);
   }
   console.log(`  chain total ${total.toFixed(0)} deg (limit ${TURN[mod.id.toUpperCase()]})`);
-  // typed values: boardYaw = theta - rootYaw, lifted to run on from the previous typed value
+  // typed values: the chain thetas lifted to run on continuously (first key closest to the
+  // current board's world theta, then each leg by the same lift rule the DP cost used); the
+  // theta_target is the piecewise-linear path through them and boardYaw = theta_target - rootYaw
+  // is keyed at EVERY frame of the shot, so theta(f) equals the calm target exactly at every
+  // measured frame (the root yaw's S-curves are cancelled by construction, not by the Hermite)
   const typed = [];
-  let prev = curByaw(kf[0]);
-  for (const { f, c } of chain) {
-    let best = null;
-    for (const lift of [0, Math.PI, -Math.PI, 2 * Math.PI, -2 * Math.PI]) {
-      const v = c.th + lift - rootYawAt(f);
-      if (best === null || Math.abs(v - prev) < Math.abs(best - prev)) best = v;
-    }
-    typed.push([f, best]);
-    prev = best;
+  let TH = (() => {
+    const cur = curByaw(kf[0]) + rootYawAt(kf[0]);
+    let best = chain[0].c.th, bd = Infinity;
+    for (let k = -3; k <= 3; k++) { const v = chain[0].c.th + k * Math.PI, e = Math.abs(v - cur); if (e < bd) { bd = e; best = v; } }
+    return best;
+  })();
+  typed.push([kf[0], TH]);
+  for (let i = 1; i < chain.length; i++) {
+    const { delta } = legDelta(chain[i - 1].c.th, chain[i].c.th, chain[i - 1].f, chain[i].f);
+    TH += delta;
+    typed.push([chain[i].f, TH]);
   }
+  const thetaAt = f => {
+    if (f <= typed[0][0]) return typed[0][1];
+    for (let i = 1; i < typed.length; i++) if (f <= typed[i][0]) {
+      const [f0, t0] = typed[i - 1], [f1, t1] = typed[i];
+      return t0 + (t1 - t0) * (f - f0) / (f1 - f0);
+    }
+    return typed[typed.length - 1][1];
+  };
+  const dense = [];
+  for (let f = Math.min(shot.from, typed[0][0]); f <= Math.min(shot.to, 516); f++)
+    dense.push([f, thetaAt(f) - rootYawAt(f)]);
+  console.log("  typed theta: " + typed.map(([f, t]) => `f${f}:${(t * 180 / Math.PI).toFixed(0)}`).join(" "));
   const fmt = (ch, vals) => `${ch}: track([${vals.map(([f, v]) => `[${f}, ${(+v).toFixed(3)}]`).join(", ")}]),`;
   outLines.push(`// ===== ${mod.id.toUpperCase()}`);
-  outLines.push("    " + fmt("boardYaw", typed));
+  outLines.push("    " + fmt("boardYaw", dense));
   outLines.push("    " + fmt("boardRoll", chain.map(({ f, c }) => [f, c.roll])));
   outLines.push("    " + fmt("boardPitch", chain.map(({ f, c }) => [f, c.pitch])));
   outLines.push("    " + fmt("boardOff", chain.map(({ f, c }) => [f, c.off])));
