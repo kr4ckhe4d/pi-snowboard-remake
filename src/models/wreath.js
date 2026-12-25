@@ -76,7 +76,7 @@ export function makeWreath() {
   g.add(sprigs);
 
   // gold balls on the ring: matte champagne, small enough to sit in the needles
-  const gold = mat("#cfa548", 0.42, 0.55);
+  const gold = mat("#baa486", 0.45, 0.3);
   const balls = [[0.55, 0.05], [1.35, -0.02], [2.35, 0.06], [3.05, 0.0], [4.05, 0.05], [4.85, -0.03], [5.65, 0.04], [1.85, 0.08]];
   for (const [a, dz] of balls) {
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 10), gold);
@@ -123,7 +123,7 @@ export function makeWreath() {
 // The loose gold balls on the snow around the wreath: not part of the measured box.
 export function makeWreathLoose() {
   const g = new THREE.Group();
-  const gold = mat("#cfa548", 0.42, 0.55);
+  const gold = mat("#baa486", 0.45, 0.3);
   const spots = [[-0.60, 0.15, 0.048], [-0.52, -0.10, 0.042], [0.58, 0.12, 0.046], [0.50, -0.16, 0.040], [0.16, 0.34, 0.044], [-0.20, 0.36, 0.040]];
   for (const [x, z, r] of spots) {
     const b = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), gold);

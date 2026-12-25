@@ -9,7 +9,7 @@ import { TEXTS } from "../labels.js";
 import { mat, withLabel } from "./props.js";
 import { makeCanvas, toTexture } from "./canvas.js";
 
-const BOW = "#8c1226";
+const BOW = "#510f2b";
 const RIBBON = "#a01828";
 const HOLLY = "#2e7d36";
 
@@ -19,10 +19,12 @@ function goldTexture() {
   const c = makeCanvas(512, 512);
   const g = c.getContext("2d");
   const grad = g.createLinearGradient(0, 0, 0, 512);
-  grad.addColorStop(0, "#f8dc78");
-  grad.addColorStop(0.45, "#e8b840");
-  grad.addColorStop(0.8, "#d0a030");
-  grad.addColorStop(1, "#c09028");
+  // T05b: the original's brass reads #b99d76 in sun AND stays warm in shade; the old stops
+  // rendered #d09d17 sunlit and #8a5f0e in shade (metal too high), so desaturate + metal down
+  grad.addColorStop(0, "#d8cdb4");
+  grad.addColorStop(0.45, "#c2b771");
+  grad.addColorStop(0.8, "#ae9f57");
+  grad.addColorStop(1, "#a08f4a");
   g.fillStyle = grad;
   g.fillRect(0, 0, 512, 512);
   g.strokeStyle = "rgba(110,74,10,0.85)";
@@ -101,7 +103,7 @@ export function makeBell() {
   // original's); the stubby body alone is too small against them
   inner.scale.setScalar(0.88);
   g.add(inner);
-  const gold = new THREE.MeshStandardMaterial({ map: goldTexture(), roughness: 0.32, metalness: 0.7 });
+  const gold = new THREE.MeshStandardMaterial({ map: goldTexture(), roughness: 0.4, metalness: 0.3 });
 
   // the body: a lathed bell - wide flared skirt, rounded lip, short dome (the original is
   // wider than it is tall below the bow: gold w/h ~1.2)

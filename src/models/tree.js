@@ -71,10 +71,12 @@ function needleTexture() {
   const S = 128, cv = document.createElement("canvas");
   cv.width = cv.height = S;
   const ctx = cv.getContext("2d");
-  ctx.fillStyle = "#5d8a62";
+  ctx.fillStyle = "#56685c";
   ctx.fillRect(0, 0, S, S);
   const rng = makeRng(77);
-  const cols = ["#4a744e", "#7fa883", "#3f6a48", "#93b995", "#55805c"];
+  // T05b: the original's needles read as a desaturated grey-green (#494f40 at f258, #29392c in
+  // shade), not the saturated mid-green the old dashes gave (#59894e); same hue, less chroma
+  const cols = ["#425847", "#6b7f70", "#364c3b", "#7c8d80", "#47644e"];
   for (let i = 0; i < 900; i++) {
     const x = rng.next() * S, y = rng.next() * S;
     const a = Math.PI / 2 + rng.range(-0.6, 0.6);
@@ -210,8 +212,8 @@ export function lookMaterials(look) {
   let mats;
   if (look === "dark") {
     mats = {
-      wood: std("#3a2c22", 0.95), fir: std("#2f3a34", 0.95, tex), snow: std("#5f6a82", 0.9),
-      bauble: std("#4a1420", 0.4), light: std("#2c4a3e", 0.9),
+      wood: std("#2a2018", 0.95), fir: std("#24291e", 0.95, tex), snow: std("#4b4e52", 0.9),
+      bauble: std("#360d16", 0.4), light: std("#1f352c", 0.9),
     };
   } else if (look === "glow") {
     mats = {
@@ -222,8 +224,8 @@ export function lookMaterials(look) {
     mats = {
       // session 24: fir tint e4ece4 -> c9dcd0; at giant/row scale the green bands read too
       // bright next to trees.jpg f90/f102's deep grey-green needles
-      wood: std("#6a4630", 0.95), fir: std("#c9dcd0", 0.95, tex), snow: std("#eef2f7", 0.85),
-      bauble: std("#a8143a", 0.22), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 0.95) }),
+      wood: std("#6a4630", 0.95), fir: std("#aab4ad", 0.95, tex), snow: std("#dbe2e9", 0.85),
+      bauble: std("#5e0f33", 0.22), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 0.95) }),
     };
   }
   MAT_CACHE.set(look, mats);

@@ -8,7 +8,7 @@ import { TEXTS } from "../labels.js";
 import { mat, withLabel } from "./props.js";
 import { makeCanvas, toTexture, drawSnowflake, knitCanvas } from "./canvas.js";
 
-const CRIMSON = "#96122a";
+const CRIMSON = "#570f30";
 const CUFF = "#efe8da";
 
 function flakeTexture(seed) {

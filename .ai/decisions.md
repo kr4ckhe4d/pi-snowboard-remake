@@ -660,3 +660,24 @@ Session 7 (T03a finish, strips S09-S11):
   with the text canvas as map+bump (bevel read) at plane size 0.44 so the glyph fills most of the cloth; posts,
   gold balls and snow heaps stay in makeBannerPosts (extras, never in the measured cloth box). f456 house text
   is partly occluded by the rider (pre-existing S13 framing) - noted for T21, not a T13 change.
+
+## Session 40 (T05b, colour-only material fixes)
+- T05b split: the colour-only half is done (T05b [x]); the remainder of its old done-when
+  (mean <= 12, no key frame > 17) becomes T05c, owned by T15/T19/T20/T21's work (pose, decor
+  density, shade bands, shadows). Reason: the task text itself maps every remaining >17 frame to
+  another owner (S05 pose -> T09/T19, tree walls -> T06/T19-T20, S01 band -> T06/T15, S02 rider
+  -> T19), and the outside note forbids touching lights/shade/sky to chase them.
+- Material corrections chosen by the pipe.py inverse ratio of measured render pairs
+  (new_albedo = l2s(lin(albedo) * lin(inv(target_render)) / lin(inv(current_render)))), then
+  verified by re-render + the check's own 90x160 10x10-cell Lab diff, not by threshold masks
+  (masks bias once a surface darkens: fewer pixels pass R>110 etc.).
+- Trees stopped at fir #aab4ad tint / needle base #56685c: f258 fir renders #4e623a vs the
+  original's #494f40; the last of the gap is crown shape and shade (T06/T19), and darker albedo
+  would muddy the sunlit trees. S01's trees read #606d47 vs #29392c because the original's stand
+  in shade there - a shade-band/sky matter the note forbids.
+- S04 f96/f108 over 17 is a MISSING background spruce wall (the original's frame is full of
+  snow-laden spruces; the remake has the giant + two small ones), not a colour read: logged into
+  T19, not fixed here (decor placement, and the check's place/size gates do not cover decor).
+- Banner digits: withLabel(group, mesh, unlit) OVERWRITES mesh.material.color with its third
+  argument, so the digits rendered as the GOLD line colour; the unlit argument is now the digits'
+  own champagne #ceb16e. Gotcha carried forward.

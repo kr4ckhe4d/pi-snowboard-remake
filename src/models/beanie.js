@@ -6,7 +6,7 @@ import { TEXTS } from "../labels.js";
 import { mat, withLabel } from "./props.js";
 import { knitCanvas, textCanvas, toTexture } from "./canvas.js";
 
-const RED = "#b81430";
+const RED = "#6c1036";
 const WHITE = "#f1ede6";
 const BROWN = "#4a2a18";
 

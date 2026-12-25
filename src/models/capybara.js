@@ -6,10 +6,14 @@
 import * as THREE from "three";
 
 const C = {
-  hood: "#47509f", jacket: "#3d4a9e", jacketDark: "#36418f", face: "#b98a68", muzzle: "#976649",
-  pants: "#efe6d8", pad: "#f6efe3", rib: "#d9ceba", boots: "#3c58ab", bootLite: "#6c86c9",
-  sole: "#23262c", board: "#bc1e4e", gold: "#d8a94e", silver: "#dfe3e9", zip: "#cfd6dd",
-  white: "#f2f4f6", ear: "#8a5a3c", tuft: "#6e4530", goggle: "#eef3f8", lens: "#dfe9f2",
+  // T05b: the finished picture reads these albedos through sun + ACES; the originals of every
+  // named surface are deeper and less saturated than the old values (face #b47969 not #c38247,
+  // jacket #2f3170 not #343b90, board top #7a1a42 not #a10637), so each was pulled back by the
+  // pipe.py inverse ratio of the measured render pairs (see .ai/handoff.md calibration).
+  hood: "#272a69", jacket: "#212668", jacketDark: "#1c215e", face: "#9e7366", muzzle: "#a87369",
+  pants: "#efe6d8", pad: "#f6efe3", rib: "#d9ceba", boots: "#2e438c", bootLite: "#5467a5",
+  sole: "#23262c", board: "#952355", gold: "#c9a468", silver: "#dfe3e9", zip: "#cfd6dd",
+  white: "#f2f4f6", ear: "#80533b", tuft: "#663f2f", goggle: "#eef3f8", lens: "#dfe9f2",
   dash: "#4a3a30", carve: "#6e4531", cyan: "#35e0e8",
 };
 const mat = (color, rough = 0.75) => new THREE.MeshStandardMaterial({ color, roughness: rough });

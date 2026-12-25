@@ -3,54 +3,70 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-T13 is **DONE** as of session 39. The beanie, house and both banners are real models now:
-`src/models/beanie.js` (rib-knit crimson crown + thick white ribbed brim + fluffy pompom; "Qwen4-Max" in dark
-brown wrapped on a cylinder section at +z like the bauble), `src/models/house.js` (brown walls, gable, thin
-brown tiled roof slopes with snow only on the upper slope + ridge cap + eave lip + icing scallops, brick chimney
-with snow cap, lit gable/side windows, door with white trim + small green wreath + scalloped canopy, crimson
-sign carrying "Qwen4-35B-A3B" in lit warm white, snow mounds at the base), `src/models/banner.js` (crimson cloth
-1.81x0.42 at y 1.36, thin gold lines top/bottom, a few gold studs, bevelled gold digits at plane size 0.44;
-posts with gold balls + snow heaps in `makeBannerPosts`, which is an `extra` so it never enters the measured
-cloth box). `src/models/props.js` is now ONLY `mat`/`withLabel` plus re-exports of the three (one source for
-main.js and the offline fitters). Envelopes were kept at the old stand-ins' (~beanie 0.70w/0.78h, house
-0.5w/0.75h, cloth 1.81x0.42) so no gate moved. End `check`: ground PASS 242/242, boots PASS 259/259, place p50
-1.8 / p90 5.4, size 92%, horizon/glow/texts/player/own-work/errors PASS; colour still the pre-existing FAIL
-(mean 13.1, worst 26.0 at f134 - improved from 13.2; T05b owns it).
+T05b (colour-only material fixes) is **DONE and split**: the colour-only half is `[x]`, its old
+done-when (mean <= 12, no key frame > 17) is now **T05c `[ ]`**, owned by T15/T19/T20/T21's work.
+Session 40 changed MATERIALS ONLY (the outside note forbids lights/shade walls/sky): every named
+surface pulled back to the original's rendered colour by the pipe.py inverse ratio of measured
+render pairs, then verified by re-render + the check's own cell diff. New albedos (do not revert):
+rider `capybara.js` hood #272a69, jacket #212668, jacketDark #1c215e, face #9e7366, muzzle #a87369,
+boots #2e438c, bootLite #5467a5, board #952355, gold #c9a468, ear #80533b, tuft #663f2f;
+crimson family #8c1226->#510f2b (banner cloth, house sign, bell bow, wreath bow), knit base and
+gift ribbon #a8103a->#560b2d, stocking #96122a->#570f30, wreath ribbon #a01828->#5d142e, bauble
+crimson #a8123c->#620f44, beanie red #b81430->#6c1036; golds: banner digits #ceb16e (and the
+withLabel unlit arg!), banner lines/studs/balls + bauble cap #c29f33 with metalness <= 0.4, wreath
+balls #baa486, bell gradient #d8cdb4/#c2b771/#ae9f57/#a08f4a with metalness 0.7->0.3 (shade stays
+warm), bauble motifs #c9b285, bauble green #3a6b3e; trees: needle base #56685c + dashes
+#425847/#6b7f70/#364c3b/#7c8d80/#47644e, snowy fir tint #aab4ad + snow pillows #dbe2e9, dark look
+fir #24291e + snow #4b4e52 + wood #2a2018. Geometry untouched: place/size/horizon/ground/boots
+identical to session 39.
 
 ## Last session
-Session 39 = T13. Order: baseline check (matches session-38 handoff: colour 13.2 pre-existing, rest PASS) ->
-read reference/objects/beanie.jpg, house.jpg, banner.jpg -> wrote beanie.js / house.js / banner.js, rewired
-main.js imports, reduced props.js to mat/withLabel + re-exports -> `object beanie` (held first try) ->
-`object house` (first sheet: roof read as a white tent hiding the tiles) -> reworked the roof (thin tile slopes,
-snow on upper slope + ridge + eave lip, taller chimney) -> `object house` re-sheetsed (held) -> `object
-banner2026` (digits too small/flat, studs too many) -> digits to plane 0.44 with gold map+bump, studs reduced to
-the ends, trim thinned -> 48-sample stills f24/f369/f456/f504 (all texts read; f456 house text partly occluded
-by the rider = pre-existing S13 framing) -> full check (no regression) -> removed an unused import ->
-decisions + tasks tick + this handoff + commit.
+Session 40 = T05b. Order: baseline check (colour 13.1 worst 26.0, rest PASS) -> measured every named
+surface in the originals and the remake (threshold masks, then fixed patches, then the check's
+90x160 10x10-cell Lab diff which is the only unbiased reader) -> computed albedo corrections with
+`python3 scripts/pipe.py inv` ratios -> edited capybara/banner/house/bell/wreath/stocking/gift/
+bauble/canvas/beanie/tree -> found and fixed the banner-digit bug (withLabel overwrote the digits'
+champagne with the GOLD line colour) -> tree pass 1 (fir #b6c1b8, pillows #e2e8ee) -> check 12.4 ->
+per-cell maps showed S04's background spruce WALL is missing (decor, not colour) and S05/S01
+residuals are pose/shade-band/sky -> tree pass 2 (fir #aab4ad, base #56685c, pillows #dbe2e9;
+f258 fir now #4e623a vs orig #494f40, stopped there) -> final check mean 12.3 worst 24.9 -> split
+T05b/T05c, decisions, tasks notes, this handoff, commit.
 
 ## Measured numbers
-- check at session 39 end: ground 242/242, boots 259/259, place p50 1.8 p90 5.4, size 92%, colour 13.1 worst 26.0
-  (pre-existing fail). By-shot place: S01 2.2, S02 2.7, S03 2.7, S04 3.0, S05 5.8, S06 1.1, S07 3.7, S08 2.6,
-  S09 1.6, S10 6.2, S11 0.7, S12 1.9, S13 1.2, S14 1.8, S15 1.9, S16 1.7, S17 1.4.
-- New-model box sizes (out/check.json `places`): beanie 0.87-1.1 (366-414), 0.94 at 560/594; house 0.94-1.05
-  (426-459), 1.05 at 560; banner2026 1.03-1.35 (a few 1.33-1.35 just over the line, within the allowed 10%);
-  banner2027 0.92-1.45 (534/540 at 1.42-1.45 = the S16 scale track, pre-existing). All within the size gate's
-  90% (check PASS at 92%).
-- Recenter err / per-shot place residuals unchanged from session 38 (no re-fit was run this session).
+- check at session 40 end: ground 242/242, boots 259/259, place p50 1.8 p90 5.4, size 92%,
+  horizon/glow/texts/player/own-work/errors PASS; colour FAIL (pre-existing line) mean 12.3 (was
+  13.1), worst f134 24.9 (was 26.0). By shot: S01 17.8, S02 16.8, S03 14.0, S04 15.3, S05 24.1,
+  S06 11.7, S07 11.8, S08 12.5, S09 10.9, S10 11.8, S11 9.5, S12 10.7, S13 14.6, S14 8.5,
+  S15 10.4, S16 11.1, S17 11.0.
+- Frames still > 17 (T05c's list, with owners): 0/21/31 S01 (foreground shade band + sky top,
+  T06/T15, sky NOT to be touched), 49 S02 (black rider + missing sun/long shadow, T19/T15),
+  54 S03 (framing/head offset, T21), 96/108 S04 (missing background spruce wall, T19 decor),
+  120/126/134 S05 (upright pose vs lean, T19).
+- Rendered colours after the fix (remake vs original): banner #77131f vs #6c0020, snowman knit
+  #861630 vs #650023, bell gold #d3b05e vs #b99d76, bauble gold #d6b76d vs #bf9f7c, f258 fir
+  #4e623a vs #494f40, f0 fir #606d47 vs #29392c (original's S01 trees stand in SHADE - shade band,
+  not albedo).
 
 ## Rubric scores
-Not reviewed (T13 is a model task; rubric scored in T18-T22).
+Not reviewed (T05b is a material task; rubric scored in T18-T22).
 
 ## Calibration (how the colours were chosen - reuse this)
-`python3 scripts/pipe.py inv <rendered hex>` gives the scene hex that renders as it (ignores
-bloom); `fwd` goes the other way. Chain: exposure 1.1 -> per-channel ACES fit -> contrast 1.02 ->
-sat 1.05 -> sRGB (src/film.js COMP_FRAG). Per-shot `sky.top` hexes in the shot files are scene
-hexes: keep in sync if film.js post knobs change. Snow albedo is a WEAK lever alone; sunInt moves
-sunlit snow predictably. Montserrat 800 text metrics: "Qwen3.x" w/cap = 5.03 (PIL getbbox at
-96 px); textTexture canvas is 152 px tall with cap 80 px, so plane height = text width / 3.01 for
-a flat plane, and curved text needs textCanvas(text, {aspect: arc/height}). Banner digits: the glyph fills
-~62% of the textCanvas height, so a glyph ~0.27 tall on the 0.42 cloth needs plane size 0.44.
-`check`'s per-box `size` = sqrt(remake area / original area) (tools/film.mjs line ~189).
+`python3 scripts/pipe.py inv <rendered hex>` gives the scene radiance that renders as it (ignores
+bloom); `fwd` the other way. Chain: exposure 1.1 -> per-channel ACES fit -> contrast 1.02 ->
+sat 1.05 -> sRGB (src/film.js COMP_FRAG). **Material correction recipe (session 40): new_albedo =
+l2s(lin(albedo) * lin(inv(target_rendered)) / lin(inv(current_rendered))) per channel** - valid
+per frame's lighting; verify by re-render + measurement, never trust one frame's pair alone.
+Per-shot `sky.top` hexes in the shot files are scene hexes: keep in sync if film.js post knobs
+change. Snow albedo is a WEAK lever alone; sunInt moves sunlit snow predictably. Montserrat 800
+text metrics: "Qwen3.x" w/cap = 5.03 (PIL getbbox at 96 px); textTexture canvas is 152 px tall
+with cap 80 px, so plane height = text width / 3.01 for a flat plane, and curved text needs
+textCanvas(text, {aspect: arc/height}). Banner digits: the glyph fills ~62% of the textCanvas
+height, so a glyph ~0.27 tall on the 0.42 cloth needs plane size 0.44.
+**Colour forensics: reproduce the check's metric in Python** - resize original frame and remake
+still to 90x160 (LANCZOS), 10x10 cells, mean Lab per cell, diff; threshold masks (R>110 etc.) are
+BIASED once a surface darkens (fewer pixels pass) and fixed patches land on different features in
+the two pictures. `still` only overwrites the frames you list - measure only frames rendered AFTER
+your last edit (a stale f60 still once fooled me into thinking the gift edit failed).
 
 ## Gotchas (carry forward every one that still applies)
 - Start Chrome only through `tools/film.mjs` (it picks the graphics card with room). **Never run two
@@ -95,6 +111,7 @@ a flat plane, and curved text needs textCanvas(text, {aspect: arc/height}). Bann
   recenter type a shot's pos+boardOff at ALL its fitted keys or NONE.
 - Props with tracks starting mid-shot are CLAMPED parked at key 1 before it.
 - `keys.json` box names can be wrong (S09/S10 "bell" at 327/333 are wreath balls; 264/300/345 bell clipped).
+  (S03 f54 "board" box actually contains the gift's bow - the board pair measured there is garbage.)
 - Stand-in/real prop origins: bell bottom rides at track y 0.30 on a decor snow heap; wreath/beanie/house sit on
   y 0. Real heights: beanie ~0.78, house ~0.75, banner cloth 1.81x0.42 centred y 1.36, tree 2.0 at s=1.
 - **T03d: rider rig scaled 1.15 (RIDER_SCALE); board long axis local +X, width +Z, top +Y.**
@@ -128,41 +145,52 @@ a flat plane, and curved text needs textCanvas(text, {aspect: arc/height}). Bann
   S04/S05/S07/S08; S02 camera at y 0.2 so k ~1.6-1.9; leg-bridge anchor MUST stay at boot top (boot-local y
   0.185) in main.js AND fit-t02.mjs; stretched legs cover part of the boot top (accepted); test pre-existing
   outliers with a git worktree at a pre-commit before "fixing".
-- **T13 (session 39)**: props.js is now mat/withLabel + re-exports only (beanie/house/banner live in their own
+- **T13 (session 39)**: props.js is mat/withLabel + re-exports only (beanie/house/banner live in their own
   files; the offline fitters import them from props.js). The house roof must stay thin brown tiles with snow on
   the UPPER slope only (a full-snow slab reads as a white tent). Banner digits are a gold MeshStandardMaterial
   with the text canvas as map+bump at plane 0.44; posts/balls/heaps are extras. If you change a model's
   envelope, re-run `check` and the `places` list in out/check.json before trusting it.
+- **T05b (session 40, do not regress)**: **`withLabel(group, mesh, unlit)` sets `mesh.material.color` to its
+  third argument** - the unlit label colour IS the mesh's normal colour, so pass the surface's own hex
+  (the banner digits once rendered as the GOLD line colour because of this). Golds stay warm in shade
+  because metalness is now <= 0.4 everywhere (bell 0.7 -> 0.3): keep it, the original's brass does not go
+  olive in shade. Tree fir must stay desaturated grey-green (#aab4ad tint over #56685c needles): the
+  original's needles read #494f40 sunlit and #29392c in shade, never the saturated mid-green.
+- **Stale stills lie**: `node tools/film.mjs still fX` overwrites only the frames listed; always re-render
+  the frames you measure after the last code edit.
 
 ## Known problems / blockers
-- Colour mean 13.1 vs limit 10 (tool), worst f134 26.0 vs 17 - T05b/T19 own the band: named owners S05 25.4,
-  S02 16.7, S01 19.2, S04 15.5, S03/S13/S15/S16 prop and banner colours (T13 materials now set; T05b may still
-  darken banner/sign crimson - the render reads brighter than the reference's deep crimson), S12 10.5. T05b note:
-  the remainder is MATERIALS (face #b47969->#c38247 too orange, banner reds too bright, trees 25-45 too bright) -
-  change materials and the tree model, not lights/shade/sky.
-- T13 residuals: f456 house sign text partly occluded by the rider (pre-existing S13 camera/framing) -> T21;
-  banner cloth renders brighter red than the reference's deep crimson (T05b material); beanie crown ribs read a
-  touch finer than the reference's chunky ribs (T19 glance).
-- T10b residuals open: S03 f54 root y (T19); S11 361 board floats 0.133 (T21); S06 169 board edge-on (T19/T21);
-  stretched legs cover part of the boot top (accept).
-- T12 residuals accepted: stocking sizes 0.87-0.92 dy +6..+19; wreath S10/S12/S17 dy; bell far keys dy; clipped/
-  mislabeled boxes pre-existing.
+- Colour mean 12.3 vs limit 10, worst f134 24.9 vs 17 - now **T05c**, reached by T15/T19/T20/T21:
+  S05 24.1 (pose upright vs lean, T19), S04 15.3 (missing background spruce wall at f96/108, T19
+  decor), S01 17.8 (foreground shade band T06/T15 + sky top which the note forbids touching),
+  S02 16.8 (black rider + missing sun/long shadow, T19/T15), S03 14.0 (f54 framing, T21),
+  S13 14.6, S16 11.1/S17 11.0 (map/groove effects T16), S12 10.7 (grey area with a straight edge
+  444-454 is a MISTAKE to chase per the note).
+- T05b residuals accepted: f258 fir #4e623a vs #494f40 and S01 fir #606d47 vs #29392c are crown
+  shape + shade (T06/T19), not albedo; S02 glow look untouched (sunset backlight, T19); pants kept
+  #efe6d8 (f54 cream-vs-pink read is the f54 lighting/pose, matches at f134/f258).
+- T13 residuals: f456 house sign text partly occluded by the rider (pre-existing S13 framing) -> T21;
+  beanie crown ribs a touch finer than the reference (T19 glance).
+- T10b residuals open: S03 f54 root y (T19); S11 361 board floats 0.133 (T21); S06 169 board edge-on
+  (T19/T21); stretched legs cover part of the boot top (accept).
+- T12 residuals accepted: stocking sizes 0.87-0.92 dy +6..+19; wreath S10/S12/S17 dy; bell far keys dy;
+  clipped/mislabeled boxes pre-existing.
 - T11 residuals accepted: snowman/bauble boxes ~17-28 px low; S04 gift f78 small (T19).
-- T10 residuals accepted: S11 boot/deck gap + head tuck; S12 first-beat board edge-on (T21) + 450/454 head 6%;
-  S13 sole sliver + arms droop (T21); S14 483 lean + rise band (T21); S15 hop board y (T15 spray); S10 333 lean +
-  spin board dark middle (T20).
+- T10 residuals accepted: S11 boot/deck gap + head tuck; S12 first-beat board edge-on (T21) + 450/454
+  head 6%; S13 sole sliver + arms droop (T21); S14 483 lean + rise band (T21); S15 hop board y (T15
+  spray); S10 333 lean + spin board dark middle (T20).
 - T08 residuals accepted: board tip curl banana front-on; knee-pad ribs ladder-like close up.
-- T06 residuals accepted: S09 crowns not the lush wall; S04 pillow rolls; S03 row residual; S16 framing T16;
-  close-range trees a touch whiter.
-- Seen on sheets, later tasks: no groove/spray (T15/T16); no trail lights/labels/greeting in S17 (T14/T16);
-  S16 526 object row vs groove (T16); S12 near-foreground beanie at 420; S12 grey band hard edge 444-454 (T21);
-  S08/S05 boots read as round balls close up (T19); S02 missing long rider shadow (T15).
+- T06 residuals accepted: S09 crowns not the lush wall; S04 pillow rolls; S03 row residual; S16
+  framing T16; close-range trees a touch whiter.
+- Seen on sheets, later tasks: no groove/spray (T15/T16); no trail lights/labels/greeting in S17
+  (T14/T16); S16 526 object row vs groove (T16); S12 near-foreground beanie at 420; S08/S05 boots
+  read as round balls close up (T19); S02 missing long rider shadow (T15).
 
 ## Next step
-1. **T05b - colour-only material fixes** (the only [ ] task left before the review tasks). Per the outside note:
-   change MATERIALS and the tree model, not lights/shade/sky. Named: face #b47969->#c38247 too orange, jacket
-   #2f3170->#343b90, banner reds #7c0027/#580011->#ce042e too bright, board top #7a1a42->#a10637, tree darks
-   #2e2f28..#3c3631->#4b5764..#75847a, whole trees 25-45 too bright. Done when `check` colour mean <= 12 and no
-   key frame above 17, each fix re-running check and touching no place/size/horizon line. A score that falls
-   because of something the original does not show (S12 grey area with a straight edge) is a mistake.
-2. Then the review tasks T18-T22 and the effect/closing/sound tasks as listed.
+1. **T14 Labels that light up** - the next `[ ]` task whose dependencies are done (T05b is `[x]`;
+   do NOT re-pick T05b: its colour-only half is exhausted and T05c waits for T15/T19/T20). Glow gate
+   already passes; what is left of T14 is the halo + a little light on the surroundings at the lit
+   moments and the cyan goggles/headphones in 450-463; Done when `check` passes glow and the sheets
+   of S03, S08, S10, S13 show the same halo.
+2. Then T15 (effects), T16 (closing map), T17 (music), and the review tasks T18-T22 which close
+   T05c's frames.

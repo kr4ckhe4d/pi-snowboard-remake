@@ -9,7 +9,7 @@ import { TEXTS } from "../labels.js";
 import { mat, withLabel } from "./props.js";
 import { makeCanvas, toTexture, scatterFlakes } from "./canvas.js";
 
-const RIBBON = "#a8103a";
+const RIBBON = "#560b2d";
 
 function paperTexture(seed, base, flakes, rmin, rmax) {
   const c = makeCanvas(512, 512);

@@ -7,8 +7,10 @@ import { TEXTS } from "../labels.js";
 import { mat, withLabel } from "./props.js";
 import { textCanvas, toTexture } from "./canvas.js";
 
-const CRIMSON = "#8c1226";
-const GOLD = "#d8a018";
+// T05b: deep crimson like the original's cloth (#680020 rendered, not #bd0708) and brass-gold
+// lines/balls (#cb9f78 rendered, not #d7a004); metalness down so shade stays warm
+const CRIMSON = "#510f2b";
+const GOLD = "#c29f33";
 const WOOD = "#8a6a42";
 
 function digitMesh(year) {
@@ -17,7 +19,7 @@ function digitMesh(year) {
   const tex = toTexture(c);
   const m = new THREE.MeshStandardMaterial({
     map: tex, transparent: true, depthWrite: false,
-    color: "#e6b23a", metalness: 0.35, roughness: 0.4,
+    color: "#ceb16e", metalness: 0.3, roughness: 0.45,
     bumpMap: tex, bumpScale: 2.0,
   });
   // plane height is the canvas height; the glyph fills ~62% of it, so use 0.44 for a glyph
@@ -36,7 +38,7 @@ export function makeBanner(year) {
   // thin gold lines top and bottom, and a row of small gold studs
   const lineGeo = new THREE.BoxGeometry(1.81, 0.014, 0.046);
   for (const dy of [0.203, -0.203]) {
-    const line = new THREE.Mesh(lineGeo, mat(GOLD, 0.35, 0.7));
+    const line = new THREE.Mesh(lineGeo, mat(GOLD, 0.4, 0.35));
     line.position.set(0, 1.36 + dy, 0);
     g.add(line);
   }
@@ -44,7 +46,7 @@ export function makeBanner(year) {
   const studGeo = new THREE.SphereGeometry(0.013, 8, 6);
   for (const x of [-0.85, -0.62, 0.62, 0.85]) {
     for (const dy of [0.17, -0.17]) {
-      const s = new THREE.Mesh(studGeo, mat(GOLD, 0.3, 0.8));
+      const s = new THREE.Mesh(studGeo, mat(GOLD, 0.35, 0.4));
       s.position.set(x, 1.36 + dy, 0.024);
       g.add(s);
     }
@@ -54,7 +56,7 @@ export function makeBanner(year) {
   digits.position.set(0, 1.36, 0.026);
   g.add(digits);
   g.userData.clothParts = [cloth, digits];
-  return withLabel(g, digits, GOLD);
+  return withLabel(g, digits, "#ceb16e");
 }
 
 export function makeBannerPosts() {
@@ -63,7 +65,7 @@ export function makeBannerPosts() {
   for (const s of [-1, 1]) {
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 1.78, 10), wood);
     post.position.set(s * 0.95, 0.89, 0);
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), mat(GOLD, 0.3, 0.75));
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), mat(GOLD, 0.4, 0.35));
     ball.position.set(s * 0.95, 1.82, 0);
     // a little heap of snow at the foot of each post
     const heap = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 8), mat("#f4f1ea", 0.96));

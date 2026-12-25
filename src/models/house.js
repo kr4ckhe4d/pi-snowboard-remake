@@ -13,7 +13,7 @@ const GABLE = "#7c4a2e";
 const ROOF = "#6e4128";
 const SNOW = "#f4f1ea";
 const BRICK = "#8a4632";
-const CRIMSON = "#8c1226";
+const CRIMSON = "#510f2b";
 const LITW = "#ffd27a";
 
 function litWindow(w, h) {

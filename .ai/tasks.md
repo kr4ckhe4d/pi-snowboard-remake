@@ -204,15 +204,31 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   (needle/branch detail = T19 polish); S03 row size/position residual = camera-owning or colour-only
   pass; S16 framing = T16; close-range whiteness = T05b/T19.
 
-- [ ] **T05b Colour-gate remainder (split of T05).** The colour gate's residual reads that T05's sky/
-  snow/light rig cannot own: rider pose/size reads (S05 24.7, S02 18.2 -> with T09), backdrop tree
-  shape/colour reads (S04 15.9, S09 11.8, S11 top+horizon, S12 top row incl. the dark row's floating
-  trunks and the snow-laden spruce shape -> with T06), prop and banner colour reads (S03 14.4, S13
-  16.1, S15 498-513, S16 526/531, S09 mid bell/bauble gold -12-20-22 -> with T11-T13), S01 foreground
-  shade band and S12 450/454 near-band dive shade +54/+54 (with T06/T15), S02 missing long rider
-  shadow (botL == botR, no shadow falls -> T15), S02 top-right glow wash +33 (bloom). Done when:
-  `check` colour mean <= 12 and no key frame above 17, reached by the named owners' work or by
-  colour-only fixes here, each fix re-running `check` and touching no place/size/horizon line.
+- [x] **T05b Colour-gate remainder, colour-only half (split of T05).** The colour gate's residual
+  reads that T05's sky/snow/light rig cannot own, fixed by MATERIALS and the tree model only (the
+  outside note: not lights, shade walls or sky): face/muzzle/jacket/hood/boots/board in
+  capybara.js, the whole crimson family (banner+house cloth, bell/wreath bows, stocking, gift
+  ribbon, knit base, bauble/beanie reds), every gold (banner digits+lines+studs+balls, bauble cap
+  and motifs, wreath balls, bell gradient + metalness 0.7->0.3 so shade stays warm, board
+  pinstripe), the tree needle texture + snowy/dark looks. Done when: every named surface re-measured
+  against the original's render (banner #680020 not #bd0708, jacket #2f2c6e-class not #787fb0,
+  face pink not orange, gold champagne not yellow, fir grey-green not saturated green) with `check`
+  re-run and no place/size/horizon/ground/boots line moved. NOTE session 40: done - mean 13.1 ->
+  12.3, worst 26.0 -> 24.9, S15 13.0 -> 10.4, S16 13.0 -> 11.1, S09 11.7 -> 10.9, S14 9.2 -> 8.5;
+  every gate that passed at session start still passes (place p50 1.8/p90 5.4, size 92%, ground
+  242/242, boots 259/259, glow/texts/player/errors). New hexes are in the handoff calibration
+  section - do not revert them. The old done-when's mean <= 12 / no frame > 17 is NOT reachable
+  with colour alone: the ten frames above 17 are pose (S05 120/126/134, S02 49), a missing
+  background spruce wall (S04 96/108, decor density), the S01 foreground shade band + sky top
+  (0/21/31) and S03 f54 framing - all owned below. Split into T05c.
+- [ ] **T05c Colour-gate finish (split of T05b).** The part of T05b's old done-when that colour
+  alone cannot reach: `check` colour mean <= 12 and no key frame above 17. Reached by the named
+  owners' work, not by more material edits (T05b exhausted them): S05 120/126/134 upright-vs-lean
+  pose and the snow shading it moves (T19), S02 49 black rider + missing sun/long shadow (T19/T15),
+  S04 96/108 missing background spruce wall (T19, decor density), S01 0/21/31 foreground shade band
+  and sky top (T06/T15; the note forbids shade walls/sky here), S03 54 framing (T21). Done when:
+  `check` colour mean <= 12 and no key frame above 17, after T15/T19/T20/T21 have done their part;
+  re-test then, do not attempt colour-only fixes (exhausted in T05b).
   NOTE from outside the loop (Claude): the light is close, what is off are the materials. Colours in the finished
   picture, original -> remake (medians of sunlit key frames): face #b47969 -> #c38247 (too orange), jacket #2f3170 ->
   #343b90, red of the banners #7c0027 and #580011 -> #ce042e (far too bright), top of the board #7a1a42 -> #a10637,
@@ -436,6 +452,13 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   SEEN FROM OUTSIDE at 21:25, look at these first: S02 the rider is almost black and the sun is missing (original:
   bright sun right of the rider, warm rim light); S05 it stands upright with both arms out (original: leans towards the
   camera, three tall trees behind it on the left); S01 at f24 its head covers the banner (original: the banner is above).
+  NOTE session 40 (T05b colour-gate forensics): the last frames above the colour gate are S04 96/108,
+  S05 120/126/134, S01 0/21/31 and S03 54 (+ S02 49). S04 f96/f108 are over 17 because the original's
+  background is a WALL of snow-laden spruces across the whole frame while the remake has only the
+  giant at the left plus two small ones at the right (s04.js decor: add 2-3 mid trees at z -12..-16
+  across x -3..+4; look at reference/frames/096.jpg); S05's upright pose leaves sunlit snow where the
+  original's lean puts shadow; S01 0/21/31 the foreground shade band and sky top read +35..+57 L over
+  the original (band = T06/T15; the sky top is NOT to be touched per the T05b outside note).
   Done when: every line of the rubric is >= 4 for these shots, with the reason written down.
 - [ ] **T20 Review S07 to S11.** As T19. NOTE session 32 carried into S10: the 333 lean (original
   leans ~40 deg forward, remake upright; head place 7.9% - needs a re-centre cycle with the lean

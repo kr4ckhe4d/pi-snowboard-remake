@@ -7,9 +7,9 @@ import { TEXTS } from "../labels.js";
 import { mat, withLabel } from "./props.js";
 import { makeCanvas, toTexture, drawSnowflake, drawSprig, textCanvas } from "./canvas.js";
 
-const CRIMSON = "#a8123c";
-const GREEN = "#4aa75c";
-const GOLD = "#d9b365";
+const CRIMSON = "#620f44";
+const GREEN = "#3a6b3e";
+const GOLD = "#c9b285";
 
 function ballTexture() {
   const w = 1024, h = 512;
@@ -84,7 +84,7 @@ export function makeBauble() {
   ball.position.y = 0.38;
   p.add(ball);
 
-  const gold = mat("#d8a018", 0.32, 0.75);
+  const gold = mat("#c29f33", 0.4, 0.4);
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.1, 0.11, 12), gold.clone());
   cap.material.flatShading = true;
   cap.position.y = 0.8;
