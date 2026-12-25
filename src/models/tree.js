@@ -244,13 +244,17 @@ export function lookMaterials(look) {
     // "lit" (T16, the closing map): snowy bodies, but the garland dots drive harder so they
     // survive the closing map's defocus as the original's warm bokeh spots
     mats = {
-      wood: std("#6a4630", 0.95), fir: std("#aab4ad", 0.95, tex), snow: std("#dbe2e9", 0.85),
+      // session 61: the lit look's bodies sit ~5-8 L over the original's tree band at every
+      // S17 frame (worst cell x40 y600); a touch darker snow and fir close most of it
+      wood: std("#6a4630", 0.95), fir: std("#a2aca6", 0.95, tex), snow: std("#ced5dc", 0.85),
       // driven hard (above the bloom threshold by a wide margin) so the closing map's
       // defocus leaves them as the original's warm bokeh spots instead of a faint tint
       // ~2.7 linear: bright as the original's dots (peak ~230 sRGB) without the top of the
       // tree band reading +12 L over it; the defocus's bokeh discs get their punch from
       // film.js uBokeh instead
-      bauble: std("#5e0f33", 0.22), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 1.4, 0.8) }),
+      // transparent so main.js can fade the garland dots in with the trail schedule (opacity
+      // 0 early hides them entirely; the colour scale alone left tan dots at 560-576)
+      bauble: std("#5e0f33", 0.22), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 1.4, 0.8), transparent: true }),
     };
   } else {
     mats = {

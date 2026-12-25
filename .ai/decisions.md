@@ -1062,3 +1062,28 @@ Session 7 (T03a finish, strips S09-S11):
   A 3x3 at 2-texel steps checkered (sub-pixel dots alias); 5x5 at 1 texel is smooth.
 - The blur ramp runs 633-645, not 633-639: the original is only half-blurred at 639 and fully
   soft by 645 (map.json's [633,639] reads as "when the blur starts").
+
+## Session 61 (T16 closing)
+- 526/531 grazing groove residual: ACCEPTED with a note, after one cheap attempt. The rut
+  albedo went deeper (0.55-0.82 blue-dark) which helps the carved read at both distances, but
+  the height lever pulls opposite ways: taller berms self-shadow stronger at the grazing
+  cameras yet re-create the pipe-like shadow sides at map distance (which the session-61 albedo
+  fix had just removed). 2 of 29 S16 frames, place/size pass, structure at baseline.
+- S16 546 framing (course compressed into the bottom band): accepted as the known compressed-
+  course residual (banner2027 box exact, place/size pass); not a T16 regression.
+- Greeting fade finishes at 639 (was 636-642): the original's line 1 is already full purple
+  (137,51,98) at 639; a smoothstep to 642 left it at half opacity (pale pink). The purple ->
+  crimson colour ramp 639-648 is unchanged.
+- Tree garlands fade by OPACITY on top of the colour scale (main.js + tree.js "lit" light
+  material transparent): with colour scaling alone the k-floor left visible tan dots at
+  560-576 where the original's tree band is plain white until ~590.
+- The bokeh disc add in COMP_FRAG runs warm (x vec3(1,0.82,0.62)) and uBokeh 2.5 -> 3.5: a
+  neutral add over the white snow clips to white discs; the original's 645-674 spots are gold.
+- "lit" look tree bodies darkened (snow #dbe2e9 -> #ced5dc, fir #aab4ad -> #a2aca6): the tree
+  band read +5..+8 L over the original at every S17 frame (worst cell x40 y600); S17 per-frame
+  colour 10.3-11.7 -> 10.1-11.4.
+- Banner posts reading as thick bright gold and the digits saturated at S16/S17 (unlit window):
+  LEFT to T15d (its task text owns "banner posts are thin brown wood with a gold ball").
+- Ornaments losing chroma in the full blur at 660-674 (the original keeps coloured lumps):
+  accepted residual of the gaussian mix; not worth a global saturation change with the colour
+  gate already owned by T05c.

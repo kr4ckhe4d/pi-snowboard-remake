@@ -3,14 +3,17 @@
 // the words stay sharp while the map under them defocuses. The textures are drawn white and
 // tinted by the material colour: line 1 "Happy Holidays!" in the brush script goes from the
 // first purple to crimson between 639 and 648, line 2 "New year. New peaks." in bold green
-// sans. Both fade in 636-642 and stay to the end. Each plane is sized from the cropped ink of
+// sans. Both fade in 636-639 and stay to the end. Each plane is sized from the cropped ink of
 // its canvas so the ink lands on the measured box of reference/map.json.
 import * as THREE from "three";
 import { FONT_SCRIPT, FONT_SANS } from "./text.js";
 
 const LINE1 = { text: "Happy Holidays!", box: [42, 552, 672, 670], font: `400 150px ${FONT_SCRIPT}` };
 const LINE2 = { text: "New year. New peaks.", box: [170, 676, 548, 716], font: `700 76px ${FONT_SANS}` };
-const FROM = 636, TO = 642;
+// session 61: the fade finishes by 639, not 642 - the original's line 1 is already at full
+// purple (137,51,98) at 639; a smoothstep over 636-642 left it at half opacity there (pale pink).
+// The colour ramp purple->crimson 639-648 is unchanged.
+const FROM = 636, TO = 639;
 const CRIMSON = new THREE.Color("#90003f"), PURPLE = new THREE.Color("#893362");
 const GREEN = new THREE.Color("#2e7d64");
 

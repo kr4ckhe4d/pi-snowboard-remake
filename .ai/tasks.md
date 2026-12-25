@@ -603,7 +603,16 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
   Done when: `check` passes `snow` and no line that passed fails; strips of S04, S07, S10, S12 and S15 show spray and
   groove as in the original.
 
-- [~] **T16 Closing map and greeting.** NOTE session 60: TUNED + verified in part - groove
+- [x] **T16 Closing map and greeting.** NOTE session 61: DONE - closing verification + five
+  cheap fixes: groove vertex multipliers neutralised (ridge 1.2->1.04, berms 1.14->0.97, ruts
+  0.66->0.55 blue-dark) so the band reads as a carved line at map distance instead of a white
+  pipe; greeting fade finishes at 639 (original is full purple there); tree garlands fade by
+  opacity (dots hidden before ~590 like the original); bokeh disc add runs warm + uBokeh 3.5
+  (gold spots at 645-674); "lit" look tree bodies darkened (S17 per-frame colour 10.3-11.7 ->
+  10.1-11.4). Full check (out/check-t16-s61-final.log): fails = colour 12.3/24.2 (pre-existing)
+  + the 8 external gates (T15b-T15f); every line that passed at session-60 start still passes;
+  S16 12.0 / S17 10.6; sheets S16-1/2 + S17-1/2/3 looked at; 526/531 grazing groove residual
+  ACCEPTED with a note (decisions.md). NOTE session 60: TUNED + verified in part - groove
   albedo/width fixed (base #ded5d7, 0.5 m band, 11.5 cm berms), lit rope = narrow warm core +
   wide glow + bulb dots + a new 64-star flare cloud, map labels over-driven warm (project within
   2 px of the eight measured boxes at f618, limit 10 px), tree garlands fade in with trailShare

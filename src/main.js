@@ -469,6 +469,10 @@ function applyShot(mod, t) {
   // near-dark to full; at 546-554 (share 0) the trees show baubles only, like the original
   const k = 0.18 + 0.82 * trailShare(tf0);
   lookMaterials("lit").light.color.setRGB(2.0 * k, 1.4 * k, 0.8 * k);
+  // session 61: the colour scale alone left visible tan dots at 560-576 (the original's tree
+  // band is plain white until ~590); the opacity fade hides the dots entirely early and is 1
+  // by the time the original strings them up (share ~0.7)
+  lookMaterials("lit").light.opacity = Math.min(1, k * 1.2);
   greet.update(tf0);
   for (const w of dec.userData.win) {
     const on = tf >= w.f0 && tf <= w.f1;

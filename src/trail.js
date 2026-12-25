@@ -118,11 +118,14 @@ for (const [a, h] of HALF_PROF) PROF.push([a, h]);
 // tube instead of a carved line. The ruts go blue-dark so the low sun shades them
 function profColor(a) {
   const m = Math.abs(a);
-  if (m < 0.035) return [1.2, 1.2, 1.24];
-  if (m < 0.16) return [0.66, 0.73, 0.9];
-  // the original's unlit groove at map distance (f546) is a dark line ~-70 with +15 bright
-  // shoulders; packed snow a touch brighter than the field, ruts blue-dark in the sun's shadow
-  return [1.14, 1.14, 1.18];
+  // session 61: the ridge and berms came down to the field albedo (was 1.2 / 1.14): at map
+  // distance a brighter-than-field ridge + berms read as a raised white pipe around every
+  // ornament (S16 534-554, S17 560-618) where the original is a modest carved band. The ruts
+  // go deeper blue-dark so the low sun still shades them into carved lines at the grazing
+  // 526/531 cameras (the original's dark line ~-70 with bright shoulders at f546).
+  if (m < 0.035) return [1.04, 1.04, 1.08];
+  if (m < 0.16) return [0.55, 0.62, 0.82];
+  return [0.97, 0.97, 1.0];
 }
 
 function buildGroove(path) {

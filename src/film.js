@@ -72,7 +72,9 @@ void main() {
   vec3 c = mix(texture2D(tScene, vUv).rgb, texture2D(tBlur, vUv).rgb, uBlur);
   // T16: the defocus turns the fairy lights into the original's bokeh discs: a gaussian over
   // small bright dots leaves a faint tint, so the blurred bright pass is added back on top
-  c += texture2D(tBokeh, vUv).rgb * (uBokeh * uBlur);
+  // session 61: the disc add runs warm - averaged with the white snow a neutral add clips to
+  // white discs, while the original's 645-674 spots are gold
+  c += texture2D(tBokeh, vUv).rgb * vec3(1.0, 0.82, 0.62) * (uBokeh * uBlur);
   c += texture2D(tB1, vUv).rgb * uB1 + texture2D(tB2, vUv).rgb * uB2;
   c *= uExposure;
   c = aces(c);
@@ -163,7 +165,7 @@ export function makeFilm(renderer, scene, camera, { sun, sky, getFocus }) {
       tScene: { value: null }, tB1: { value: null }, tB2: { value: null }, tBlur: { value: null },
       tBokeh: { value: null },
       uExposure: { value: 1.1 }, uB1: { value: 0.3 }, uB2: { value: 0.22 },
-      uSat: { value: 1.05 }, uCon: { value: 1.02 }, uBlur: { value: 0 }, uBokeh: { value: 2.5 },
+      uSat: { value: 1.05 }, uCon: { value: 1.02 }, uBlur: { value: 0 }, uBokeh: { value: 3.5 },
     },
     depthTest: false, depthWrite: false,
   });
