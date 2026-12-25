@@ -63,7 +63,8 @@ const server = createServer(async (req, res) => {
 await new Promise(r => server.listen(0, "127.0.0.1", r));
 const BASE = `http://127.0.0.1:${server.address().port}`;
 
-// ---- Chrome, on the graphics card with room (the other one is full while the language model is loaded)
+// ---- Chrome, on the graphics card with room (the other one is full while the language model is loaded).
+// nodcc: with the driver's colour compression about 1 picture in 100 came back with damaged blocks; without it 0 of 5,400
 const gpuEnv = () => {
   if (process.env.FILM_GPU) return { MESA_VK_DEVICE_SELECT: process.env.FILM_GPU };
   try { for (const c of ["card0", "card1", "card2"]) { const d = `/sys/class/drm/${c}/device`; if (existsSync(`${d}/device`) && readFileSync(`${d}/device`, "utf8").trim() === "0x7551") return { MESA_VK_DEVICE_SELECT: "1002:7551!" }; } } catch { /* one card */ }
@@ -77,7 +78,7 @@ for (const d of await readdir(tmpdir())) {
 }
 const profile = await mkdtemp(join(tmpdir(), `film-chrome-${process.pid}-`));
 const chrome = spawn(process.env.CHROME || "google-chrome-stable", ["--headless=new", "--no-sandbox", "--no-first-run", "--hide-scrollbars", "--mute-audio", "--autoplay-policy=no-user-gesture-required", "--enable-gpu",
-  "--ignore-gpu-blocklist", "--use-angle=vulkan", "--enable-unsafe-swiftshader", `--user-data-dir=${profile}`, `--window-size=${W},${H}`, "--remote-debugging-port=0", "about:blank"], { stdio: ["ignore", "ignore", "pipe"], env: { ...process.env, ...gpuEnv() } });
+  "--ignore-gpu-blocklist", "--use-angle=vulkan", "--enable-unsafe-swiftshader", `--user-data-dir=${profile}`, `--window-size=${W},${H}`, "--remote-debugging-port=0", "about:blank"], { stdio: ["ignore", "ignore", "pipe"], env: { ...process.env, ...gpuEnv(), RADV_DEBUG: [process.env.RADV_DEBUG, "nodcc"].filter(Boolean).join(",") } });
 let over = false;
 const finish = async code => { if (over) return; over = true; try { ws?.close(); } catch { /* closed */ } chrome.kill(); server.close(); await new Promise(r => setTimeout(r, 150)); await rm(profile, { recursive: true, force: true }).catch(() => {}); process.exit(code); };
 const fail = async msg => { console.error(msg); await finish(1); };
