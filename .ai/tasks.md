@@ -486,6 +486,21 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
 
 ## Part 5: effects, closing, sound
 
+- [ ] **T14b Names you can read.** (added from outside the loop by Claude, for the person who ordered the film) The
+  names on the ornaments are what the clip is about. `glow` only trusts what `info()` says; the new line `labels` of
+  `check` measures the lettering in the picture, in 14 key frames with a lit name (`label` in `keys.json`). Four fail:
+  - gift (f66, f72): pale letters on a pale card, x0.2 as clear as the original's. There only the letters are white
+    (#fffee6); the card behind them is a dull tan (#dbc3af, yours #f1ead9).
+  - stocking (f222, f231): the same on the sunlit part of the cuff, x0.25 (original #cdb5ac, yours #ece4d2).
+  - snowman (f108, f114): the word is taller than the scarf, so its lower half lies on the white belly. The original's
+    scarf is a thick band about one and a half times as high as the word.
+  - beanie (f384, f392): the letters stay brown although `info()` says that they glow.
+  Not measured, but seen: in "Qwen3.8-27B" on the bell the middle letters are cut up by something in front of them
+  (f291); the ribbons of bell and wreath turn orange-red when lit (#d53729, #d65830; the wreath's original is
+  #6a001d); the digits of the 2027 banner are doubled at f522. Look at every name large: `compare f66 --zoom gift`.
+  Done when: `check` passes `labels` and no other line gets worse; on the enlarged sheets of all nine names every
+  letter is whole and stands out as in the original.
+
 - [~] **T15 Snow effects.** Groove behind the board with crumbly edges, spray from the cutting edge, bursts at take-off
   and landing, the glittering cloud of S10, the fan of S12, crumbs of the hop in S15, star glint on the goggles in
   S02, sparkles around lit labels. All computed from `t`.
