@@ -3,49 +3,48 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-T06 (Trees) is `[~]` PARTIAL. Session 23 rebalanced the spruce model to the reference ratios and
-walked the tree rows of most shots:
-- **src/models/tree.js** rebalanced after looking at `object tree` beside `reference/objects/trees.jpg`:
-  per layer = fir tier cone (green body, needle texture now brighter: canvas base #5d8a62, snowy fir
-  color #e4ece4) + a SHORT white cap cone (r*0.8, top 25-40% of the layer - session 22's skirt over
-  half the layer read as white popcorn columns at row distance) + a ring of np 9-10 pillows (rr 0.7-0.9 r,
-  sz 0.34-0.44 r, sy 0.5-0.62) sitting ON the shoulder at yTop-0.3h + hanging/top/base pillows (base
-  two rings so the bottom is not a green star) + spire + baubles (yBot+0.24h, r*1.18) + lights.
-  Tier r = 0.5*pow(1-f*0.86, 0.72)+0.05, h = 0.5+0.18*(1-f); tierCone bulge ring 1.12. Looks:
-  `snowy` default, `dark` (fir #2f3a34, snow #5f6a82 - darkened twice this session), `glow` (snow
-  #e9e0e4, fir #9d92a2 - warmed). makeTreeModel(variant, look), treeYaw(i).
-- **Rows edited**: s09 rebuilt at the MEASURED depth (see decisions: near-left crown base ~120 px below
-  the horizon at f240 => row at ~20-45 m, s 3.3-4.2, sx 0.44-0.56, diagonal arc x -4..9.4 z -8..-34 +
-  interleaved second row 9 m behind, all nosh); s06 row shifted -3 in x (original cluster is left-only);
-  s10 first rows given height variety (left s 3.0-3.6 / 3.4-4.0, rest unchanged); s12 dark row at
-  z -42..-46, y 0.9, s 2.7-4.4, look dark, f [420,454] (three placements compared - this one best);
-  s16/s17 map tree rows scaled x1.8 by script (s16 entries carry f [529,554]); s15 got decor for the
-  FIRST TIME: 7-tree front-right arc (x 4..11, z 10..-6, s 1.4-1.9) for the yawed 488/492 cameras +
-  4 far trees along -z (x -8..4, z -26..-34, s 1.8-2.2) for the horizon row from 498 on, all nosh.
-- Compared and sheets opened this session: S09 (x4), object tree (x4), S06-1, S02-1, S05-1, S07-1,
-  S12-2 (x3), S16-1, S17-1 (x2), S15-1. Not re-opened since the model swap: S03, S04, S08, S11, S14.
-- check at end: contract/cuts/repeat/place/size/horizon/glow/texts/player(60)/own-work/errors PASS;
-  colour 13.5 mean (limit 10) and worst f134 25.2 - SAME failing line as at session start (13.5 /
-  24.9), owned by T05b (rider pose S05/S02, props, dive shade) and T09.
+T06 (Trees) is `[x]` DONE (session 24). What stands in the repo now:
+- **src/models/tree.js** final balance: per layer = fir tier cone (needle canvas texture, fir tint
+  #c9dcd0) + white cap cone r*0.85 over the top 45% of the layer (i=0: 50%) + a ring of 9-10 pillows
+  (rr 0.7-0.9 r, sz 0.26-0.34 r) ON the shoulder at yTop-0.3h + a second pillow ring (7-8, sz 0.2-0.28 r,
+  rr 0.82 r) at yTop-0.55h on the LOWER HALF only (i<=2) + hanging pillow + base two rings (0.36-0.48 /
+  0.3-0.4 r) + spire + 9/14 baubles (sz 0.045-0.07, yBot+0.24h, r*1.18) + lights. Tier r =
+  0.5*pow(1-f*0.86, 0.72)+0.05, h = 0.5+0.18*(1-f); tierCone bulge ring 1.12. Looks `snowy`/`dark`/
+  `glow` unchanged; makeTreeModel(variant, look), treeYaw(i).
+- **Rows**: S09 sx widened to 0.9 near / 0.7 far (crowns overlap like the original wall); S04 giant at
+  [-1.6,-14.5] s 3.4 + left spruce [-5,-13] s 1.8; S08 left pair [-3.2,-10] s 2.0 / [-2.0,-11.5] s 1.7 +
+  medium [-0.6,-13] s 1.2, RIGHT blobs deleted (original has hill there); S11 row x -12..6 (whole row
+  shifted 2.5 m left at session end), sx 0.6, s 2.4-5.0, 13 trees + bank; S14 front row 8 trees
+  z -46..-51 s 4.3-4.5 y -1.3/-1.4 (interleaved trees removed - dense version read as a white wall) +
+  back row 5 trees z -105..-118; S03 row = SESSION-23 VALUES (bigger row reverted, see decisions).
+  S01/S02/S05/S06/S07/S10/S12/S15/S16/S17 rows unchanged since session 23.
+- check at end of session 24: contract/cuts/repeat/place(1.8/4.4)/size(96%)/horizon/glow/texts/
+  player(60)/own-work/errors PASS; colour 13.4 mean (limit 10), worst f134 25.0 - the SAME failing
+  line as at session start (13.5 / 25.2), owned by T05b (rider S05/S02, dive shade S01/S12, glow S02)
+  and T09. Per-shot see Measured numbers.
 
 ## Last session
-Session 23 = T06 continuation: model rebalance + row walks above + decisions.md entries (S09 depth
-re-measure, S16 picture broken = T16, S15 a+28 is banner crimson not trees, S12 three-placement test).
+Session 24 = T06 finish: re-opened the five sheets not looked at since the session-23 model swap
+(S03/S04/S08/S11/S14), named three tree differences each, fixed the biggest per shot (model round +
+rows above), re-compared S09 three times and object tree three times, ran check twice (start and end),
+wrote decisions.md entries (model rounds incl. the failed 62% cap, S03 revert, S09 sx, S14 thinning,
+S11 shift, S08 accept) and ticked T06.
 
 ## Measured numbers
-- check at session-23 start: colour 13.5 FAIL (limit 10), worst f134 24.9; everything else PASS;
-  player 60. Per shot at start: S01 19.1 S02 18.4 S03 14.6 S04 16.5 S05 24.6 S06 13.4 S07 12.1
-  S08 13.2 S09 12.0 S10 12.4 S11 11.1 S12 10.5 S13 16.3 S14 9.5 S15 13.7 S16 13.5 S17 12.1.
-- check at session-23 end: colour 13.5, worst f134 25.2; per shot: S01 19.3 S02 18.4 S03 14.6
-  S04 16.3 S05 24.7 S06 13.5 S07 12.0 S08 13.4 S09 11.7 S10 12.4 S11 11.1 S12 10.6 S13 16.3
-  S14 9.4 S15 13.9 S16 13.3 S17 12.2. (S15 +0.2 from the new trees at 488-492 being slightly
-  whiter/bigger than the original's; S16/S17 slightly better.)
-- compare colours after the session's edits: S09 f240 12.7 f249 12.5 f258 11.5 f264 9.8 f272 12.1;
-  S12 f426 11.1 f435 14.0 f444 13.0 f450 15.2 f454 16.2 (mid/bottom = dive shade, T05b/T15);
-  S15 f488 9.4 f492 7.6 f498 17.5 (top a+28 = banner crimson, T13) f504 14.9 f507 14.6;
-  S17 f560 12.2 f576 12.6 f594 12.9 f618 13.3; S16 f526 17.3 f531 17.2 (composition, T16).
-- Tree facts for calibration: model height 2.0 at s=1; silhouette width ~0.62*sx of height; baubles
-  and lights scale with the tree; row trees at 20-45 m read crowns 120-560 px in a 1280-high frame.
+- check at session-24 start: colour 13.5 FAIL (limit 10), worst f134 25.2; everything else PASS.
+  Per shot: S01 19.3 S02 18.4 S03 14.6 S04 16.3 S05 24.6 S06 13.4 S07 12.1 S08 13.2 S09 12.0
+  S10 12.4 S11 11.1 S12 10.5 S13 16.3 S14 9.5 S15 13.7 S16 13.5 S17 12.1.
+- check at session-24 end: colour 13.4, worst f134 25.0. Per shot: S01 19.2 S02 18.4 S03 14.7
+  S04 15.8 S05 24.7 S06 13.5 S07 12.1 S08 13.3 S09 11.9 S10 12.4 S11 10.3 S12 10.6 S13 16.5
+  S14 9.5 S15 13.7 S16 13.2 S17 11.8. (S04 -0.5, S11 -0.8, S17 -0.4 better; S03 +0.1, S09 +0.2,
+  S13 +0.2, S14 +0.1 model-wide noise; mean 13.5 -> 13.4.)
+- Per-frame colours seen this session: S09 f240-272 12.5/12.4/11.9/10.0/12.5; S11 f361-392
+  9.5/10.5/10.4/10.4/10.7; S14 f464-487 12.2/9.9/8.7/8.7/8.1 (after thinning); S04 f78-119
+  11.8/12.1/16.3/18.3/16.6/18.1/16.4/16.7 (top L+9..12 = the white canopy vs the original's darker
+  forest - colour-only candidate T05b/T19); S08 f212-239 14.7/13.6/12.8/12.1; S03 f51-77
+  14.5/23.9/15.8/13.6/11.9/11.9/11.0 (f54 = the entering gift, pre-existing, T11).
+- Tree facts: model height 2.0 at s=1; silhouette width ~0.62*sx of height; row trees at 20-50 m read
+  crowns 120-560 px in a 1280-high frame; original crowns measure width/height ~0.5-0.6.
 
 ## Rubric scores
 Not reviewed (T06 is a look task; the rubric is scored in T18-T21).
@@ -128,31 +127,40 @@ crown height px = 2*s*1758/D; crown width px = 0.62*sx*height.
 - **S02's sun glow**: the sky shader's halo must stay tight (pow 80 disc + pow 4 flat wash).
 - tools/film.mjs was changed OUTSIDE this loop at 20:22 on session 21 (commit 1aedfd9); the loop never
   edits the tool.
-- **Tree model balance (session 23, do not regress)**: green tier must stay the BODY - a white cap over
-  more than ~40% of a layer or pillows taller than the tier spacing (0.227 local) read as white popcorn
-  or fused bulbs; pillow rings must stay at yTop-0.3h with sz <= 0.44 r; baubles at yBot+0.24h sit on
-  the green fringe (pillow bottoms are above them); base needs TWO pillow rings or the bottom reads a
-  green star; the top pillow must hug the spire (offset <= 0.06) or a ball floats beside the tip.
+- **Tree model balance (session 24, do not regress)**: cap = 45% of the layer (i=0: 50%) at r*0.85 -
+  25-40% read too GREEN at row distance and a 62% wide-rim cap read as stacked hats with clean green
+  bands on the stage; shoulder pillows 0.26-0.34 r (0.44 fused into marshmallow columns at close
+  range); second ring only on i<=2 at yTop-0.55h; baubles 0.045-0.07 (more/finer: the original shows
+  red dots at 20-40 m); fir tint #c9dcd0 over the #5d8a62 needle canvas.
+- **S03: do NOT enlarge or close the S03 tree row** - the sheet-matched bigger row cost colour
+  14.6 -> 15.7 (f54 25.4): the white canopy fills zones where the original has bare snow. Session-23
+  values stand; the size/position residual needs a camera-owning or colour-only pass.
+- **S14: one row of 8 trees at z -46..-51 s 4.3-4.5** - interleaved/close trees made a solid white
+  wall at f487 (top L+13..16). **S11 row x -12..6**; **S09 sx 0.7-0.9** (0.44-0.56 = picket fence).
+- **The original's tree look changes with distance**: close (trees.jpg f90/f240) green-dominant with
+  caps ON branches; far (f471/f345) white spires with green fringe. One model must sit between: the
+  45% cap + shoulder pillow is the compromise; do not "fix" it toward either extreme again.
 - **S15's 498-525 horizon row is partly hidden behind the banner cloth** - that matches the original's
   banner-heavy frames; do not "fix" it by raising the row.
 
 ## Known problems / blockers
-- Colour mean 13.5 vs T05b's <= 12; worst f134 25.2 vs 17. Named owners:
+- Colour mean 13.4 vs T05b's <= 12; worst f134 25.0 vs 17. Named owners:
   - S05 24.7 / S02 18.4: rider too big/too high vs the original's crouch: T09 pose work. S02's top-right
     glow wash is bloom around the disc - colour-only fix candidate in T05b.
-  - S01 19.3: foreground shade band rows ~750-1280 too dark and full-width where the original is
+  - S01 19.2: foreground shade band rows ~750-1280 too dark and full-width where the original is
     left-only: T15 spray / T05b; top zone has real spruces since session 22.
+  - S04 15.8: top L+9..12 = the white canopy vs the original's darker forest at f90-119 (colour-only
+    candidate) + the giant reads as pillow rolls at extreme close range (needle/branch detail, T19).
   - S12 10.6: 435-454 mid/bottom dive shade (+10..+13) = straight-wall geometry cannot do it; the dark
-    row's top zone is now within ~5 L (session 23).
-  - S04 16.3 / S09 11.7 / S14: tree shape/density/colour - S04 not re-looked since the swap.
-  - S03 14.6 / S13 16.3 / S15 13.9 / S16 13.3: prop and banner colours = T11-T13 (S15 498-501 top
-    a+28/a+15 is the banner cloth's crimson).
-- T06 residuals: sheets S03/S04/S08/S11/S14 not re-opened since the model swap; S09 crowns still read
-  slimmer/sparser than the original's lush overlapping wall (model-level balance, two nudge rounds used
-  and stopped - fix via the model, not the row); close-range trees a touch whiter than the original
-  (pillow caps vs green fringe balance) - candidate for a colour-only pass in T05b/T19; S16's picture
-  is broken independently of trees (banner slab close to the camera, course far, map trees out of
-  frame) = T16's camera/layout work, its tree rows were scaled anyway.
+    row's top zone is within ~5 L (session 23).
+  - S13 16.5: props/banner colours = T11-T13 (+0.2 model noise this session).
+  - S03 14.7: f54 23.9 = entering gift (T11); row size/position residual = camera-owning pass.
+- T06 residuals (accepted, other tasks): S09 crowns still not the original's soft lush wall and the
+  S04 giant reads as pillow rolls at extreme close range - both need needle/branch geometry or a
+  normal-map detail pass (T19 polish); S03 row size/position (see above); S16's picture is broken
+  independently of trees (banner slab close to the camera, course far, map trees out of frame) = T16's
+  camera/layout work, its 1.8x-scaled map rows are already there; close-range trees a touch whiter
+  than the original = T05b/T19 colour-only candidate.
 - The 10 pose reads left by T03d3 (S05 126/134, S07 204/211, S10 309/333, S11 361) are T09/T10's.
 - Seen on sheets, later tasks: no groove/spray (T15/T16); no trail lights/labels/greeting in S17
   (T14/T16); rider stand-in poses (T08/T10); S16 526 object row vs groove (T16); S15 502-511 board
@@ -160,15 +168,11 @@ crown height px = 2*s*1758/D; crown width px = 0.62*sx*height.
   rider shadow (T15); S17 trail lights + eight names missing (T16).
 
 ## Next step
-1. Re-open the five sheets not looked at since the model swap: `compare S03`, `S04`, `S08`, `S11`,
-   `S14` - open each -1.jpg, name the three biggest TREE differences, fix the biggest (rows first:
-   size/spacing/colour). Do not re-open S09/S02/S05/S06/S07/S10/S12/S15/S16/S17 (done this session).
-2. S09 lushness is a MODEL question: the original's crowns overlap into a wall with soft edges; ours
-   stay separate pointy cones. Candidates in tree.js: wider pillow overhang at the bottom tiers, or a
-   second pillow ring at yTop-0.55h for the lower half; verify with `object tree` then `compare S09`
-   once - do not nudge the s09 row again.
-3. S16 composition (banner slab, course distance, tree rows out of frame) is T16's; when T16 runs,
-   the 1.8x-scaled map rows are already there.
-4. `node tools/film.mjs check`: colour must not exceed 13.5 mean / no NEW failing line; player >= 50.
-5. Tick T06 `[x]` only when 1-4 pass; otherwise `[~]` with the exact remainder. Rewrite this handoff,
-   commit, task_complete.
+1. T06 is done; pick the next `[ ]` task in `.ai/tasks.md` whose deps are `[x]`: that is **T05b**
+   (colour remainder: S05/S02 rider reads with T09, S02 glow wash, S01 band with T15, S04 top canopy,
+   S12 dive shade, prop/banner reads with T11-T13) or **T07** (head) if you prefer to start on the rider.
+   T05b is the only line standing between the film and a passing colour gate.
+2. Whatever the task: run `node tools/film.mjs check` at start and end; colour must not exceed 13.4
+   mean and no NEW failing line; player >= 50.
+3. If a tree sheet must be re-opened, remember the session-24 balance and the S03/S14/S11 row states
+   above before touching anything; the model is at its fourth round - stop at four.

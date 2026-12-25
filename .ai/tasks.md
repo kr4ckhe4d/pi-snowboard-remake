@@ -167,7 +167,7 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   (S05 24.9, S01 21.6, S02 17.9, S13 17.3 worst), the shade bands do not land in frame where the original has
   them (S01 foreground band falls below the picture at f0-f9), and the six done-when sheets are not yet
   compared with named snow colours.
-- [~] **T06 Trees.** Spruce models in several sizes (layers of drooping branches with fir texture, pillow-like snow
+- [x] **T06 Trees.** Spruce models in several sizes (layers of drooping branches with fir texture, pillow-like snow
   clumps, red baubles, tiny warm lights), instanced; the right trees at the right places and sizes behind every shot
   (compare against the background of each sheet), the big one of S04, the dark ones of S01, the rows of S17.
   Done when: `object tree` stands comparison with `reference/objects/trees.jpg`, all sheets show trees where the
@@ -190,10 +190,19 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   S16/S17 map rows scaled 1.8x (S17 sides now read as rows); S15 got trees for the first time (front-right
   arc for the yawed 488/492 cameras + a far -z row for 498+); S02/S05/S06/S07 sheets looked at (residuals
   are rider/props, not trees). check: every gate passes except colour 13.5 (unchanged from the session-22
-  start, T05b/T09 own it); player 60 fps. LEFT: sheets S03/S04/S08/S11/S14 not re-opened since the model
-  swap; S09 crowns still read slimmer/sparser than the original's lush overlapping wall (model-level,
-  not nudged); S16's picture is broken independently of trees (banner slab close, course far) = T16;
-  close-range trees still a touch whiter than the original (T05b/T19 candidate).
+  start, T05b/T09 own it); player 60 fps.
+  NOTE session 24: DONE - the five sheets not looked at since the session-23 model swap were re-opened
+  (S03/S04/S08/S11/S14) and their biggest tree differences fixed: model round (smaller shoulder pillows
+  + lower-half second ring, more/finer baubles, fir tint c9dcd0, cap kept 45% after trying 25-40 and
+  62); S09 row widened (sx 0.7-0.9, crowns overlap like the original wall); S04 giant shifted left +
+  left spruce added; S08 right blobs removed, left pair grown; S11 row shrunk/widened/left-centre trees
+  added then shifted 2.5 m left; S14 row brought to ~44-51 m and thinned to 8 trees (the dense version
+  read as a white wall); S03's bigger row REVERTED because the colour gate regressed (14.6 -> 15.7,
+  f54 25.4) - residual logged. object tree re-compared three times; check: colour 13.4 (start 13.5),
+  worst f134 25.0 (start 25.2), every other gate PASS, player 60. LEFT (other tasks): S09 crowns still
+  not the original's soft lush wall and the S04 giant reads as pillow rolls at extreme close range
+  (needle/branch detail = T19 polish); S03 row size/position residual = camera-owning or colour-only
+  pass; S16 framing = T16; close-range whiteness = T05b/T19.
 
 - [ ] **T05b Colour-gate remainder (split of T05).** The colour gate's residual reads that T05's sky/
   snow/light rig cannot own: rider pose/size reads (S05 24.7, S02 18.2 -> with T09), backdrop tree

@@ -47,12 +47,17 @@ export default {
   // tops at 0.07-0.25, slender, ~45-60 m out; a few small ones at the left. Two rows.
   decor: [
     { t: "bank", p: [0, -50], w: 80, d: 12, top: 0.6 },
-    { t: "tree", p: [-8.5, -44], s: 3.2, sx: 0.45, y: -0.4 }, { t: "tree", p: [-6.0, -45], s: 2.8, sx: 0.45, y: -0.2 },
-    { t: "tree", p: [2.5, -44.5], s: 5.0, sx: 0.45, y: -0.9 }, { t: "tree", p: [4.5, -46], s: 5.6, sx: 0.45, y: -1.1 },
-    { t: "tree", p: [6.5, -44.5], s: 6.0, sx: 0.45, y: -1.2 }, { t: "tree", p: [8.5, -45.5], s: 5.6, sx: 0.45, y: -1.1 },
-    { t: "tree", p: [10.5, -44], s: 5.2, sx: 0.45, y: -1.0 },
-    { t: "tree", p: [4.0, -52], s: 7.2, sx: 0.45, y: -1.6 }, { t: "tree", p: [7.0, -53.5], s: 7.8, sx: 0.45, y: -1.7 },
-    { t: "tree", p: [10.0, -52.5], s: 7.4, sx: 0.45, y: -1.6 }, { t: "tree", p: [13.0, -53.5], s: 7.0, sx: 0.45, y: -1.5 },
+    // session 24: the original S11 row spans the WHOLE width at medium-small size (f361-384);
+    // the remake had two thin cones left, a gap centre-left and an oversized blob cluster right.
+    // Row shifted left, shrunk ~30%, widened (sx 0.6), left/centre-left trees added;
+    // session 24 end: whole row another 2.5 m left (original f392 cluster sits centre-frame)
+    { t: "tree", p: [-12.0, -44], s: 2.6, sx: 0.6, y: -0.4 }, { t: "tree", p: [-9.5, -45], s: 2.4, sx: 0.6, y: -0.2 },
+    { t: "tree", p: [-7.0, -45], s: 3.0, sx: 0.6, y: -0.5 }, { t: "tree", p: [-5.0, -46.5], s: 2.7, sx: 0.6, y: -0.4 },
+    { t: "tree", p: [-2.0, -44.5], s: 3.6, sx: 0.6, y: -0.9 }, { t: "tree", p: [0.0, -46], s: 3.9, sx: 0.6, y: -1.1 },
+    { t: "tree", p: [2.0, -44.5], s: 4.1, sx: 0.6, y: -1.2 }, { t: "tree", p: [4.0, -45.5], s: 3.9, sx: 0.6, y: -1.1 },
+    { t: "tree", p: [6.0, -44], s: 3.6, sx: 0.6, y: -1.0 },
+    { t: "tree", p: [0.5, -52], s: 4.6, sx: 0.6, y: -1.6 }, { t: "tree", p: [3.0, -53.5], s: 5.0, sx: 0.6, y: -1.7 },
+    { t: "tree", p: [5.5, -52.5], s: 4.7, sx: 0.6, y: -1.6 }, { t: "tree", p: [8.0, -53.5], s: 4.4, sx: 0.6, y: -1.5 },
     { t: "hill", p: [-6, -70], s: 14 }, { t: "hill", p: [5, -80], s: 18 }, { t: "hill", p: [0, -95], s: 22 },
   ],
 };

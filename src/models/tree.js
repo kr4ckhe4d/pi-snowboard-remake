@@ -128,18 +128,30 @@ export function treeGeometry(variant) {
     const yBot = yTop - h;
     tiers.push({ yTop, yBot, r, h });
     put("fir", tierCone(r, yTop, yBot, 14, rng), 0, 0, 0, 1, 1, 1);
-    // the snow cap: a short white cone over the TOP THIRD of the layer only. The reference
-    // (objects/trees.jpg) shows the green tier as the body with a ledge of pillows on its
-    // shoulder and a long green fringe below; a skirt over half the layer read as white popcorn
-    put("snow", tierCone(r * 0.8, yTop + 0.02, yTop - h * (i === 0 ? 0.4 : 0.25), 12, rng), 0, 0, 0, 1, 1, 1);
-    // the pillow ledge: a ring of fat pillows sitting ON the shoulder of the layer (top of the
-    // green fringe), fused so the ring reads as snow ledges, plus a couple hanging below
+    // the snow cap: a short white cone over the TOP ~45% of the layer. Session 24 tried 25-40%
+    // (too green at row distance) and a 62% wide-rim cap (read as stacked hats with clean green
+    // bands on the stage); 45% with the shoulder pillow ledge below was the best balance on the
+    // S09/S04 sheets - green tier body, white cap on top, pillows hugging the shoulder
+    put("snow", tierCone(r * 0.85, yTop + 0.02, yTop - h * (i === 0 ? 0.5 : 0.45), 12, rng), 0, 0, 0, 1, 1, 1);
+    // the pillow ledge: a ring of pillows sitting ON the shoulder of the layer (top of the
+    // green fringe), fused so the ring reads as snow ledges; smaller than session 23's 0.34-0.44
+    // r, which fused into marshmallow columns at close range (S04 giant, S14 row)
     const np = variant ? 9 : 10;
     for (let p = 0; p < np; p++) {
       const a = (p / np) * Math.PI * 2 + rng.range(-0.22, 0.22);
       const rr = r * rng.range(0.7, 0.9);
-      const sz = r * rng.range(0.34, 0.44);
+      const sz = r * rng.range(0.26, 0.34);
       pillow(Math.cos(a) * rr, yTop - h * 0.3 + sz * 0.1, Math.sin(a) * rr, sz, a);
+    }
+    // second ring lower on the LOWER HALF (handoff next-step 2): snow mass hanging below the
+    // shoulder ring so the bottom tiers read lush and overlapping like trees.jpg f240
+    if (i <= 2) {
+      const nq = variant ? 7 : 8;
+      for (let q = 0; q < nq; q++) {
+        const a = (q / nq) * Math.PI * 2 + rng.range(-0.25, 0.25);
+        const sz = r * rng.range(0.2, 0.28);
+        pillow(Math.cos(a) * r * 0.82, yTop - h * 0.55, Math.sin(a) * r * 0.82, sz, a);
+      }
     }
     pillow(rng.range(-0.06, 0.06), yTop - 0.06, rng.range(-0.06, 0.06), Math.max(r * 0.5, 0.12), rng.next() * 6);
     if (rng.next() < 0.7) {
@@ -151,12 +163,12 @@ export function treeGeometry(variant) {
       // the lowest layer reaches the snow: two pillow rings so the base is not a green star
       for (let p = 0; p < 6; p++) {
         const a = (p / 6) * Math.PI * 2 + rng.range(-0.3, 0.3);
-        const sz = r * rng.range(0.4, 0.55);
+        const sz = r * rng.range(0.36, 0.48);
         pillow(Math.cos(a) * r * 0.75, yBot + 0.1, Math.sin(a) * r * 0.75, sz, a);
       }
       for (let p = 0; p < 5; p++) {
         const a = (p / 5) * Math.PI * 2 + rng.range(-0.3, 0.3);
-        const sz = r * rng.range(0.35, 0.45);
+        const sz = r * rng.range(0.3, 0.4);
         pillow(Math.cos(a) * r * 0.8, yBot + h * 0.35, Math.sin(a) * r * 0.8, sz, a);
       }
     }
@@ -165,11 +177,13 @@ export function treeGeometry(variant) {
   // white spires); variant 1 a tier shorter than variant 0
   put("snow", new THREE.ConeGeometry(0.12, variant ? 0.26 : 0.34, 9), 0, variant ? 1.8 : 1.83, 0, 1, 1, 1);
   // baubles nestled on the skirt shoulders
-  const nb = variant ? 6 : 10;
+  // baubles: more and a touch bigger (session 24) - the reference shows red dots on trees at
+  // 20-40 m (trees.jpg f471, S03 f66); at 6-10 small ones the mid-distance rows read bare
+  const nb = variant ? 9 : 14;
   for (let b = 0; b < nb; b++) {
     const t = tiers[rng.int(1, T - 2)];
     const a = rng.next() * Math.PI * 2;
-    const sz = rng.range(0.05, 0.075);
+    const sz = rng.range(0.045, 0.07);
     put("bauble", new THREE.SphereGeometry(1, 7, 5), Math.cos(a) * t.r * 1.18, t.yBot + t.h * 0.24, Math.sin(a) * t.r * 1.18, sz, sz, sz);
   }
   // tiny warm lights
@@ -206,7 +220,9 @@ export function lookMaterials(look) {
     };
   } else {
     mats = {
-      wood: std("#6a4630", 0.95), fir: std("#e4ece4", 0.95, tex), snow: std("#eef2f7", 0.85),
+      // session 24: fir tint e4ece4 -> c9dcd0; at giant/row scale the green bands read too
+      // bright next to trees.jpg f90/f102's deep grey-green needles
+      wood: std("#6a4630", 0.95), fir: std("#c9dcd0", 0.95, tex), snow: std("#eef2f7", 0.85),
       bauble: std("#a8143a", 0.22), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 0.95) }),
     };
   }

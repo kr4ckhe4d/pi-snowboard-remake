@@ -365,3 +365,27 @@ Session 7 (T03a finish, strips S09-S11):
   z -40..-46 y 0.9); the middle one (z -42..-46, y 0.9, s 2.7-4.4) measured best (426 11.1 vs
   12.6/10.8) and its top zone is now within ~5 L of the original; the 435-454 mid/bottom residual
   is the dive shade band owned by T05b/T15.
+
+## Session 24 (T06 continuation)
+
+- Tree model round: shoulder pillows 0.34-0.44 r -> 0.26-0.34 r (at 0.44 r they fused into
+  marshmallow columns at close range: S04 giant, S14 row); a second pillow ring added on the
+  LOWER HALF at yTop-0.55 h (handoff next-step 2, lushness); baubles more and finer (nb 9/14,
+  sz 0.045-0.07 - the original shows red dots at 20-40 m, ours read bare); fir tint
+  #e4ece4 -> #c9dcd0 (green bands read too bright beside trees.jpg f90/f102's grey-green).
+- Cap coverage: tried 25-40% (session 23: too GREEN at row distance), then a 62% wide-rim cap
+  (stage read as stacked hats with clean green bands), settled back on 45% + shoulder pillow -
+  the state that measured/looked best on the S09/S04 sheets. Model work stopped at four rounds;
+  the needle-density detail the reference has at close range is T19 polish, not a session here.
+- S03 row: bigger/closer trees matched the sheet's original sizes but the colour gate went
+  14.6 -> 15.7 (f54 25.4: the extra white canopy fills zones where the original has bare snow).
+  REVERTED to the session-23 row; the size/position residual is logged for a camera-owning or
+  colour-only pass. Measured gate beats sheet impression.
+- S09 row sx 0.44-0.56 -> 0.7-0.9 near/far: original crowns measure width/height ~0.5-0.6 and
+  OVERLAP into a wall; at 0.27-0.35 the row read as a picket fence of slender spires.
+- S14 row: first close dense version (z -44..-51, s 4.8-5.0 + two interleaved trees) read as a
+  solid white wall at f487 (top L+13..16); thinned to one row of 8 at s 4.3-4.5 (9.8 -> 9.5).
+- S11 row: whole row a further 2.5 m left at session end (original f392 cluster sits centre-frame,
+  remake had it right-of-centre).
+- S08: the right-centre blob trees are gone (the original has a plain hill there); the left pair
+  still reads slimmer than the original's two crowns - no gate pressure, accepted.

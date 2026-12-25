@@ -34,8 +34,11 @@ export default {
     boardOff: track([[212, [-0.06, 0.04, -0.1]], [222, [-0.3, 0, -0.15]], [231, [-0.29, 0, -0.45]], [239, [0.02, 0.04, -0.16]]])
   },
   decor: [
-    { t: "tree", p: [-3.6, -9], s: 1.3 }, { t: "tree", p: [-2, -11], s: 1.2 },
-    { t: "tree", p: [1.2, -11], s: 1.2 }, { t: "tree", p: [2.8, -13], s: 1.3 },
+    // session 24: the original keeps ALL its trees at the left (a pair of tall spruces at the
+    // edge + a medium one, f212-239) and a round hill at the right; the old right-centre pair
+    // read as blob trees where the original has plain hill
+    { t: "tree", p: [-3.2, -10], s: 2.0 }, { t: "tree", p: [-2.0, -11.5], s: 1.7 },
+    { t: "tree", p: [-0.6, -13], s: 1.2 },
     { t: "hill", p: [5, -24], s: 4.5 },
   ],
 };

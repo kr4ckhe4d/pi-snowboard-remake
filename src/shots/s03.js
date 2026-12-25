@@ -42,6 +42,10 @@ export default {
     boardOff: track([[51, [0.0, 0.01, 0.0]], [54, [0.0, -0.01, 0.0]], [60, [0.0, -0.06, 0.0]], [66, [0.01, 0.0, 0.45]], [72, [-0.09, -0.01, -0.4]], [77, [-0.16, -0.03, -0.22]]])
   },
   decor: [
+    // session 24 tried bigger/closer trees matching the sheet's original sizes, but the colour
+    // gate went 14.6 -> 15.7 (f54 25.4): the extra white canopy fills zones where the original
+    // has bare snow. REVERTED to the session-23 row; the size/position residual stays for a
+    // camera-owning or colour-only pass (see decisions.md)
     { t: "tree", p: [-4.5, -10], s: 1.6 }, { t: "tree", p: [-2, -13], s: 1.2 },
     { t: "tree", p: [3.5, -11], s: 1.7 }, { t: "tree", p: [1.5, -15], s: 1.2 },
     { t: "hill", p: [5, -26], s: 5 }, { t: "hill", p: [-5, -30], s: 4.5 },
