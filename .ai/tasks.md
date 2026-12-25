@@ -834,7 +834,20 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     toes to the side where the chest faces. Yours look like striped Christmas balls on black blocks.
   Done when: `check` passes goggles, skin, face and legs, and no other line gets worse; on `object capybara` and `compare S05
   S14 S15 --zoom rider` goggles, eyes, nose, hood and boots are the same things as in the original.
-- [~] **T15h1 The closing map: S16 cameras and the leaning things.** (session 88 PARTIAL: the solve
+- [x] **T15h1 The closing map: S16 cameras and the leaning things.** SESSION 89 DONE - fresh full check
+  out/check-t15h1-s89-base.log (pre-fix) and -run1.log (post-fix, gate-identical): shape PASS, between
+  PASS (6/313), place PASS (p50 1.1 / p90 3%, only the 2 accepted S10 bells >10%), size PASS 94% (was
+  87%), horizon S16 543/546 fixed (remaining horizon fails are S12 405-444 only = T15h2); the new
+  external gates chest/hands/neck/seen/extra/backdrop fail with NO S16/S17 involvement (baseline
+  recorded in these logs, owners T15m/T15n/T15f). compare S16 sheets + strip S16 + full-res stills:
+  course reads steeply from above at 543-550, all 8 things recognisable, no lurch in the banner z-slide,
+  no floating studs. compare S17 sheet: all 10 things present/placed/coloured, both banners readable,
+  labels light up - recognisable at a glance. FIXED this session: the banner2027 posts (extras) now
+  scale with scaleRoot (main.js `extras[name].scale.setScalar(s * srv)`) so at 534-550 they no longer
+  tower over the shrunken cloth as bare poles (posts are not measured -> zero gate impact, verified by
+  gate-identical check). Residuals accepted/documented in handoff: banner2027 digits smudge at the steep
+  camera, resting banners ~1.4x the original (map-scale, T15h3), 550/554 banner size misses.
+  (session 88 PARTIAL: the solve
   is TYPED into s16.js - cameras 534-550 from out/s16-cams.json run3, banner2027 per-key place z
   (bz slide) + a NEW main.js `scaleRoot` mechanism for the banner shrink (the clothParts scale
   cannot shrink the measured box below ~x0.95: the corner studs stay at their places and pin it),
@@ -860,6 +873,14 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   course fills the frame, gift at y 71, banner2027 at y 1100), horizon above at 534-550; the S17
   resting camera (h 22.15, pitch 68.8) stays. Done when: `check` passes shape, between and the S16
   part of place/horizon/size, and `compare S17` shows every thing on the map recognised at a glance.
+- [ ] **T15h3 The closing-map banners: resting size and crisp digits.** (discovered session 89)
+  The resting (S17) banners read ~1.4x the original's boxes (banner2027 x1.42 at 560/594, banner2026
+  x1.33 at the limit; at the 554 join x1.58/x1.6 because the original's boxes are smaller there) - the
+  original map is ~30 m across, our course 13.5 m. Shrink the map banner scales (s16/s17 cloth scale +
+  re-solve place/lean after shrinking so centres hold) and check the digits read crisply at the resting
+  camera. Done when: `check` size improves with the S16+S17 banner boxes inside x0.75-1.33 (or the
+  out-of-band count drops) and place/between/shape do not regress; `compare S17` shows both banners at
+  the original's size with readable digits.
 - [ ] **T15m Chest and arms like the original's.** (added from outside the loop by Claude) The rider is one piece now, but
   the front of the jacket faces another way than in the original in 276 of 517 frames: in S01, S06, S08, S10, S12 and S15 we
   see its back or side while the face looks at us, and the arms hang where the original's are not. There the zip is nearly

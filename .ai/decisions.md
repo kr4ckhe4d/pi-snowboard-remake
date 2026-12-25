@@ -1574,3 +1574,24 @@ Session 7 (T03a finish, strips S09-S11):
   state; the script's printed "scale" line is misleading - it assumes capS 0.82 and ignores the
   typed root scale). The typed absolute values are in src/shots/s16.js; run3's box tables are in
   out/fit-t16h1-s87-run3.txt.
+
+## Session 89 (T15h1 finish + banner post fix)
+- **Ticked T15h1 [x].** Verified against a fresh full check (out/check-t15h1-s89-base.log pre-fix,
+  -run1.log post-fix): shape/between/place/size all PASS (size 87%->94%), horizon S16 543/546 fixed
+  (remaining horizon fails are S12 405-444 = T15h2), compare S16 + strip + compare S17 sheets all
+  confirm the done-when. The new external gates (chest/hands/neck/seen/extra/backdrop) fail with no
+  S16/S17 involvement - they are pose-model/backdrop work owned by T15m/T15n/T15f; this session
+  recorded them as the new baseline (they have no earlier baseline).
+- **Skipped the optional s88 improvement round** (relative-solve conversion). The typed state is in
+  band everywhere and every done-when gate passes; converting the relative bz/bs to absolute keys is
+  fiddly and gate-critical value is zero. Decision: leave the typed cameras as they are.
+- **Fixed the S16 banner2027 bare-poles look** (the biggest visible S16 difference on the sheets):
+  main.js line ~402 now scales the banner POSTS (extras, unmeasured) by `s * srv` (cloth scale x
+  scaleRoot) instead of `s` alone. Before, at scaleRoot 0.56-0.75 (534-550) the cloth shrank but the
+  posts stayed full height -> the cloth floated as a thin band between two bare flagpoles; after, the
+  post:cloth proportions match the resting state (posts scale about their y=0 base so feet stay on the
+  snow, and the lean lever 0.9*extras.scale.y then equals the post centre height like the cloth's
+  1.36*g.scale.y, so they stay joined). srv=1 for every other shot/thing (scaleRoot only defined for
+  s16 banner2027), and posts are not in any measured box, so the full check is gate-identical
+  (verified: base vs run1 PASS/FAIL lines identical). Added T15h3 for the separate resting-banner
+  map-scale residual (banner2027 x1.42 at S17, pre-existing).

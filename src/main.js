@@ -399,13 +399,18 @@ function applyShot(mod, t) {
       const cy = mod.clothY?.[name];
       const fy = cy === undefined ? 1 : (typeof cy === "function" ? cy(tf0) : cy);
       if (name !== "wreath") for (const m of g.userData.clothParts) m.scale.set(s, s * fy, s);
-      if (extras[name]) extras[name].scale.setScalar(s);
       // T15h1: the cloth's own-centre scale leaves the corner studs at their places, so below
       // about x0.95 the measured box is pinned by the studs and cannot shrink; mod.scaleRoot
       // scales the WHOLE banner about its base instead (what the S16 solve fitted: the studs
       // move in with the cloth, the lean lever scales with it). Reset every frame like the rest.
       const sr = sroot[name];
-      g.scale.setScalar(sr === undefined ? 1 : (typeof sr === "function" ? sr(tf0) : sr));
+      const srv = sr === undefined ? 1 : (typeof sr === "function" ? sr(tf0) : sr);
+      g.scale.setScalar(srv);
+      // T15h1 (session 89): the posts (extras, not measured) must shrink WITH the cloth. Left at
+      // s alone, at scaleRoot < 1 (S16 534-550) they tower over the shrunken cloth as bare poles
+      // with the cloth floating between them; scaling by s*srv makes the post:cloth proportions
+      // match the resting state (srv=1 everywhere else, so only S16 banner2027 changes).
+      if (extras[name]) extras[name].scale.setScalar(s * srv);
     } else {
       g.scale.setScalar((BASE_SCALE[name] || 1) * s);
     }
