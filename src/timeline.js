@@ -31,6 +31,22 @@ export function shotAt(time) {
 }
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
+// T15p: a LINEAR key track with a default of 1 outside its keys - the rider's build channel:
+// "frame and factor, straight lines in between, 1 where nothing is given". Unlike track()
+// (a Hermite spline) the joins are straight, and a frame before the first key or after the
+// last one reads 1, not the endpoint value.
+export function trackLinear(keys) {
+  const n = keys.length;
+  if (!n) return () => 1;
+  return t => {
+    if (t < keys[0][0] || t > keys[n - 1][0]) return 1;
+    let i = 0;
+    while (i < n - 2 && t > keys[i + 1][0]) i++;
+    const [ta, va] = keys[i], [tb, vb] = keys[i + 1];
+    return va + (vb - va) * (t - ta) / (tb - ta);
+  };
+}
+
 const slope = (dv, dt) => (dt === 0 ? 0 : dv / dt);
 
 // A key-frame track: keys are [time, value] with value a number or an array of numbers.

@@ -1,4 +1,4 @@
-import { track } from "../timeline.js";
+import { track, trackLinear } from "../timeline.js";
 
 // S14 464-487: rider rides right and towards us, the house leaves left; the camera rises
 // (474-480: nothing but snow behind) and sinks again; the rider leans more and more.
@@ -34,6 +34,10 @@ export default {
   },
   // rider tracks from scripts/fit-t02.mjs (yaw locked to the sheet, y 0)
   rider: {
+    // T15p: the size of the whole rider - body, head, board and boots together -
+    // on top of riderScale/boardScale; straight lines between the keys, 1 where
+    // nothing is given (the neck and headScale channels are gone, T15p step 1)
+    build: trackLinear([[483, 1], [487, 1.14]]),
     pos: track([[464, [-3.85, 0.17, -10.48]], [471, [-0.71, 0.08, -13.62]], [477, [2.60, 0.13, -13.42]], [483, [4.14, 0.01, -13.41]], [487, [4.94, 0.07, -14.42]]]),
     // T10 session 31: lean 0.55 at 483 moved the fitted head/body 68/96 px (the fitter's root
     // compensated the old 1.07): kept at 1.07/0.63 - place gates over the tilt read; the sheet's

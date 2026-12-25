@@ -1,4 +1,4 @@
-import { track } from "../timeline.js";
+import { track, trackLinear } from "../timeline.js";
 
 // S04 78-119: gift and banner slide out right past a huge tree; the snowman sweeps in from the
 // left front and stands right; the rider drops into a carve (102-111), then swings up heading
@@ -44,8 +44,10 @@ export default {
     return { 114: { yaw: 1.2, lean: -0.2 }, 119: { yaw: 1.4 } }[f]?.[ch];
   },
   rider: {
-    // T15m: neck channel scales the body where the sight line passes the boots (reach back to median)
-    neck: track([[101, 1.0], [102, 1.39], [103, 1.35], [104, 1.3], [105, 1.0], [110, 1.0], [111, 1.3], [112, 1.32], [113, 1.31], [114, 1.0]]),
+    // T15p: the size of the whole rider - body, head, board and boots together -
+    // on top of riderScale/boardScale; straight lines between the keys, 1 where
+    // nothing is given (the neck and headScale channels are gone, T15p step 1)
+    build: trackLinear([[84, 1], [90, 0.9], [102, 1.31], [108, 1], [114, 1.16], [119, 1.11]]),
     pos: track([[78, [0.97, 0.06, -8.91]], [84, [0.89, 0.08, -7.71]], [90, [0.55, 0.10, -7.91]], [96, [-0.45, 0, -7.4]], [102, [-0.35, 0.09, -9.00]], [108, [-0.53, 0.03, -6.37]], [114, [-0.59, -0.01, -7.41]], [119, [-0.59, 0.04, -6.85]]]),
     yaw: track([[78, -0.55], [84, -0.6], [90, -0.65], [96, -0.65], [102, -0.2], [108, -0.1], [114, 0.25], [119, -0.2]]),
     // T09: the face is towards the camera at 78-96 (the sheet shows goggle and muzzle), the
@@ -95,9 +97,6 @@ export default {
     // the boots at 114/119; recentre under the boots (the original carries it centred)
     // T10c fit (out/fit-t10c-run2.txt); the offsets re-centre the board box under the new pose
     boardOff: track([[78, [0.17, -0.02, 0.20]], [79, [0.170, -0.013, 0.227]], [80, [0.170, -0.007, 0.253]], [81, [0.170, 0.000, 0.280]], [82, [0.170, 0.007, 0.307]], [83, [0.170, 0.013, 0.333]], [84, [0.17, 0.02, 0.36]], [85, [0.215, 0.022, 0.383]], [86, [0.260, 0.023, 0.407]], [87, [0.305, 0.025, 0.430]], [88, [0.350, 0.027, 0.453]], [89, [0.395, 0.028, 0.477]], [90, [0.44, 0.03, 0.50]], [91, [0.366, 0.020, 0.459]], [92, [0.292, 0.010, 0.418]], [93, [0.217, 0.000, 0.378]], [94, [0.143, -0.010, 0.337]], [95, [0.069, -0.020, 0.296]], [96, [-0.005, -0.030, 0.255]], [97, [-0.079, -0.040, 0.214]], [98, [-0.153, -0.050, 0.173]], [99, [-0.227, -0.060, 0.133]], [100, [-0.302, -0.070, 0.092]], [101, [-0.376, -0.080, 0.051]], [102, [-0.45, -0.09, 0.01]], [103, [-0.427, -0.073, -0.027]], [104, [-0.403, -0.057, -0.063]], [105, [-0.380, -0.040, -0.100]], [106, [-0.357, -0.023, -0.137]], [107, [-0.333, -0.007, -0.173]], [108, [-0.31, 0.01, -0.21]], [109, [-0.295, 0.013, -0.167]], [110, [-0.280, 0.017, -0.123]], [111, [-0.265, 0.020, -0.080]], [112, [-0.250, 0.023, -0.037]], [113, [-0.235, 0.027, 0.007]], [114, [-0.22, 0.03, 0.05]], [115, [-0.180, 0.008, 0.086]], [116, [-0.140, -0.014, 0.122]], [117, [-0.100, -0.036, 0.158]], [118, [-0.060, -0.058, 0.194]], [119, [-0.02, -0.08, 0.23]]]),
-    // T03d3: between the carve (108) and the swing-up (114) the original head grows ~x1.7 in the
-    // picture (pose change the stand-in cannot pose); the head scales with it about its own centre
-    headScale: track([[110, 1], [114, 1.4], [119, 1.35]]),
   },
   decor: [
     // T15e session 99: behind the gift (-12.5), the rider (-6.4..-9) and the banner sign

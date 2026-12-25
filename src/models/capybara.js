@@ -17,8 +17,8 @@ const C = {
   // does not depend on each shot's light.
   // T15d: hood and muzzle albedos retuned with the skin probe's rho (the shade fill lifted
   // them past the gate: hood Lab 21.2, muzzle 15.2); face #7a514c untouched (lens/cheek pass)
-  hood: "#242955", jacket: "#2e2c48", jacketDark: "#262440", face: "#7a514c", muzzle: "#422a32",
-  pants: "#efe6d8", pad: "#f6efe3", rib: "#d9ceba", boots: "#263c5f", bootLite: "#5467a5",
+  hood: "#242955", jacket: "#242955", jacketDark: "#262440", face: "#7a514c", muzzle: "#422a32",
+  pants: "#efe6d8", pad: "#f6efe3", rib: "#d9ceba", boots: "#2e4070", bootLite: "#5467a5",
   sole: "#23262c", board: "#6e1743", gold: "#c9a468", silver: "#dfe3e9", zip: "#cfd6dd",
   white: "#f2f4f6", ear: "#3f271e", tuft: "#38211a", goggle: "#eef3f8", lens: "#4a4452",
   dash: "#4a3a30", carve: "#38161c", cyan: "#35e0e8",
@@ -36,7 +36,21 @@ const RIDER_SCALE = 1.15;
 // half the body box over VERY short legs with the jacket hem at the boots: the hips sit low, inside
 // the jacket, and the trouser is a sliver between hem and boot top.
 export const HIP_Y = 0.225;
-export const LEG_LEN = 0.165;
+// T15p: the build gate measured the hem-to-head line at 1.01 head widths (wanted 1.05-1.3) and
+// the soles-to-hem line at 0.59 (wanted 0.6-0.85): the legs were 0.085 too short and the head
+// 0.06 too low. LEG_LEN 0.165 -> 0.25 and HEAD_Y 0.58 -> 0.638 give 1.15 and ~0.73 head
+// widths - the original's proportions (the boots drop to 0.33 hw with them, see BOOT_SCALE).
+export const LEG_LEN = 0.25;
+// T15p: the middle of the head (hood centre + the box centre offset) sits HEAD_Y above the body
+// origin; shared with main.js (the reset of the derived head place) and the torso constant of
+// unifyRider
+export const HEAD_Y = 0.638;
+// T15p: the boots were 0.52 head widths high (wanted 0.24-0.42) - the shafts went away. The boot
+// group is scaled 0.632 about its sole-bottom origin (the box 0.211 -> 0.133 = 0.33 hw; the sole
+// bottom stays at the deck, so the boots gate holds) and the trouser anchor in bridgeLegs moves
+// to the scaled cuff (0.125 boot-local). T15q rebuilds the boot meshes inside this envelope.
+export const BOOT_SCALE = 0.632;
+export const BOOT_TOP = 0.125;
 // the body box centre (boot soles to tuft top) of the standing build, for the riderScale pivot
 export const BODY_CEN = 0.40;
 // T15g1: how far the crouch channel drops the upper body (body-local units); shared with main.js
@@ -172,6 +186,10 @@ export function makeCapybara() {
   root.add(body);
 
   const jacketMat = mat(C.jacket, 0.8);
+  // T15p: the jacket is the same navy as the hood and carries a lower fill of its own (0.02 vs
+  // the global 0.035): the shade fill lifted the old #2e2c48 to a #4f4075 read against the
+  // original's #2c2f6e, and a darker albedo alone changes little under the fill
+  jacketMat.userData.fillT = 0.02;
   const pantsMat = mat(C.pants, 0.9);
 
   // ---- boots (T08, T10b): blue mass, black sole, two silver buckle straps. T10b: the boots are
@@ -183,6 +201,10 @@ export function makeCapybara() {
   // front and a thick dark lugged sole. ~0.3 of the board's length heel-to-toe, 0.2 high;
   // the group origin stays at the sole bottom so the boots gate (sole on the deck) holds.
   const bootMat = mat(C.boots, 0.65);
+  // T15p: the boots get a lower fill of their own (the global shade fill lifted the muted blue
+  // past the original's #314373); the jacket navy reads #4f4075 against the original #2c2f6e for
+  // the same reason - see the fillT on jacketMat below
+  bootMat.userData.fillT = 0.03;
   const soleMat = mat(C.sole, 0.9);
   const strapMat = mat(C.strap, 0.55);
   const buckleMat = mat(C.silver, 0.35);
@@ -194,6 +216,8 @@ export function makeCapybara() {
     // chest gate's toe rule gives the board then leaves the middle of the boots - and the legs
     // gate's hem-to-boots line - exactly where it was
     bg.position.set(s * 0.12, 0.044, -0.0098);
+    // T15p: 0.33 head widths high (the box 0.211 -> 0.133), scaled about the sole bottom
+    bg.scale.set(1, BOOT_SCALE, 1);
     // thick dark sole with a lug rim around it, kept thin enough that the side view reads a
     // sole line under the shoe and not a black slab on the deck
     const sole = new THREE.Mesh(new THREE.BoxGeometry(0.112, 0.024, 0.235), soleMat);
@@ -371,7 +395,9 @@ export function makeCapybara() {
   const head = new THREE.Group();
   // T15g1: the head sits half as high again down the short torso - its box is now about half the
   // body box, as in the original (the geometry itself is untouched, so the face solve holds)
-  head.position.y = 0.58;
+  // T15p: HEAD_Y 0.638 - the head centre 1.15 head widths above the hem (was 1.01, wanted
+  // 1.05-1.3); the cream trousers now show between jacket and boots as in the original
+  head.position.y = HEAD_Y;
   body.add(head);
 
   const hoodMat = mat(C.hood, 0.85);
@@ -524,11 +550,24 @@ export function makeCapybara() {
   // T15l: one surface function for face, muzzle and hood; the rim and the lens ride 12 mm and
   // 4 mm in front of whichever bulges out, so the sides wrap to the cups instead of hanging in
   // the air in front of the face (f174-184)
+  // T15p: each bulge counts ONLY inside its own xy outline. Before, a bulge kept its base height
+  // outside its outline too, so at the rim's ends (x +-0.155) the muzzle's 0.15 base won over the
+  // hood surface (0.03) and the rim stood 0.09-0.14 head widths in front of the head in every
+  // side view (the lens gate). The hood's rim torus is the fourth bulge (the ring around the face
+  // opening, front surface 0.075 + the tube profile over the annulus 0.106..0.158).
   const surfZ = (x, y) => {
-    const f = 0.055 + 0.1275 * Math.sqrt(Math.max(0, 1 - (x / 0.1305) ** 2 - ((y + 0.005) / 0.15) ** 2));
-    const m = 0.15 + 0.057 * Math.sqrt(Math.max(0, 1 - (x / 0.085) ** 2 - ((y + 0.05) / 0.095) ** 2));
-    const h = -0.03 + 0.1715 * Math.sqrt(Math.max(0, 1 - (x / 0.175) ** 2 - ((y - 0.005) / 0.1785) ** 2));
-    return Math.max(f, m, h);
+    const bulge = (bx, by, rx, ry, bz, rz) => {
+      const q = 1 - ((x - bx) / rx) ** 2 - ((y - by) / ry) ** 2;
+      return q <= 0 ? 0 : bz + rz * Math.sqrt(q);
+    };
+    const rho = Math.hypot(x, y + 0.005);
+    const ring = rho >= 0.106 && rho <= 0.158
+      ? 0.075 + Math.sqrt(Math.max(0, 0.026 ** 2 - (rho - 0.132) ** 2)) : 0;
+    return Math.max(
+      bulge(0, -0.005, 0.1305, 0.15, 0.055, 0.1275),
+      bulge(0, -0.05, 0.085, 0.095, 0.15, 0.057),
+      bulge(0, 0.005, 0.175, 0.1785, -0.03, 0.1715),
+      ring);
   };
   // T15l: the outline the original shows: the upper edge dips in the middle between two rounded
   // humps over the eyes; the lower edge hangs in two round lobes and arches up over the nose;
@@ -745,7 +784,7 @@ export function unifyRider(rider, camPos, chestDeg) {
     ud.cHead = centreLocal(rider.head);
     ud.cBL = centreLocal(rider.boots.bootL);
     ud.cBR = centreLocal(rider.boots.bootR);
-    ud.torso = 0.58 - HIP_Y + ud.cHead.y; // hips to the middle of the head, body units
+    ud.torso = HEAD_Y - HIP_Y + ud.cHead.y; // hips to the middle of the head, body units
   }
   rider.root.updateMatrixWorld(true);
   const sW = RIDER_SCALE * rider.body.scale.x;
@@ -880,7 +919,7 @@ export function bridgeLegs(rider, useBase) {
     for (const name of ["legL", "legR"]) {
       const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
       const hx = name === "legL" ? -0.11 : 0.11;
-      _bv.set(0, 0.185, 0).applyMatrix4(boot.matrix); // the boot top in board-local coordinates
+      _bv.set(0, BOOT_TOP, 0).applyMatrix4(boot.matrix); // the boot top in board-local coordinates (T15p: the scaled cuff, was 0.185)
       _bv.applyMatrix4(_bb).applyMatrix4(_bi);        // ... through the pre-flip board into the base frame
       const dy = _bv.y - HIP_Y, L = _bd.set(_bv.x - hx, dy, _bv.z).length() || 1e-6;
       if (L > LMAX) tuckY = Math.min(tuckY, (dy / L) * (L - LMAX));
@@ -889,7 +928,7 @@ export function bridgeLegs(rider, useBase) {
     for (const name of ["legL", "legR"]) {
       const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
       const hx = name === "legL" ? -0.11 : 0.11;
-      boot.localToWorld(_bv.set(0, 0.185, 0));
+      boot.localToWorld(_bv.set(0, BOOT_TOP, 0));
       rider.body.worldToLocal(_bv);
       const dy = _bv.y - HIP_Y, L = _bd.set(_bv.x - hx, dy, _bv.z).length() || 1e-6;
       if (L > LMAX) tuckY = Math.min(tuckY, (dy / L) * (L - LMAX));
@@ -899,7 +938,7 @@ export function bridgeLegs(rider, useBase) {
     const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
     const lg = rider.legs[name];
     const hx = name === "legL" ? -0.11 : 0.11;
-    boot.localToWorld(_bv.set(0, 0.185, 0));
+    boot.localToWorld(_bv.set(0, BOOT_TOP, 0));
     if (base) {
       // the anchor stays on the boot line; the trouser reaches from there to the boot top, both
       // expressed in the CURRENT body frame (the leg group hangs off the body)

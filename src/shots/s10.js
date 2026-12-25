@@ -1,4 +1,4 @@
-import { track } from "../timeline.js";
+import { track, trackLinear } from "../timeline.js";
 
 // S10 273-360: bell at the left, rider very low to the right of it; rides left upright (300-312);
 // the wreath sweeps in from the left front (315-319) and stands while the rider passes behind it;
@@ -71,8 +71,10 @@ export default {
     ]),
   },
   rider: {
-    // T15m: neck channel scales the body where the sight line passes the boots (reach back to median)
-    neck: track([[272, 1.0], [273, 1.33], [274, 1.35], [275, 1.37], [276, 1.39], [277, 1.42], [278, 1.44], [279, 1.55], [280, 1.58], [281, 1.61], [282, 1.64], [283, 1.64], [284, 1.56], [285, 1.52], [286, 1.49], [287, 1.42], [288, 1.35], [289, 1.0]]),
+    // T15p: the size of the whole rider - body, head, board and boots together -
+    // on top of riderScale/boardScale; straight lines between the keys, 1 where
+    // nothing is given (the neck and headScale channels are gone, T15p step 1)
+    build: trackLinear([[273, 1.08], [279, 1.11], [285, 1.11], [294, 1], [327, 1], [333, 1.44], [339, 1.2], [342, 1.25], [345, 1.1], [348, 1], [351, 1], [354, 1.55], [357, 1]]),
     // T15g2: 340-345 the board lies UNDER the hips again (boardOff z brought to ~0), so the root
     // carries the old board world z; without it the hips hang 0.45 m in front of the boots and the
     // trouser bridge (LMAX 0.185) cannot span it (the float seen on the 342 sheet)

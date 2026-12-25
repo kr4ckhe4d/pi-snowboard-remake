@@ -80,8 +80,6 @@ export default {
     boardOff: track([[361, [0.28, -0.15, 0.28]], [366, [0.18, 0.02, 0.2]], [372, [0.08, -0.05, -0.07]], [384, [0.15, -0.06, -0.01]], [392, [0.13, -0.07, -0.03]]]),
     // T03d2 pattern: the S11 board reads x0.78-1.03, a touch small side-on
     boardScale: track([[361, 1.12], [392, 1.12]]),
-    // T10 session 31: the head reads x1.05-1.11 at 372-392; scaled about its own centre
-    headScale: track([[361, 1], [372, 0.94], [392, 0.94]]),
     // T10: the sheet shows the landing with one arm out and one up, and from 372 on the raised
     // arm beside the beanie (the near arm up, the far arm down towards the hat). Session 31:
     // with lean ~0.6 the body tips the left arm down ~35 deg, so its spread has to open to ~1.6

@@ -1041,7 +1041,27 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   S12 rows along the left edge and at the top right instead of the dark lump, and soft shadow bands instead of the grey
   area with a straight edge.
   Done when: `check` passes trees and black, no line that passed fails; `object tree` holds up beside the reference.
-- [ ] **T15p The rider's build and size.** (added from outside the loop by Claude) Beside the original the rider is built
+- [~] **T15p The rider's build and size.** (added from outside the loop by Claude)
+  NOTE session 106 PARTIAL - the mechanism and all five steps are IN SRC but NOTHING is
+  gate-verified yet (no check run, no probes, no compare sheets; the page smoke-seeks clean at
+  32/54/114/204/264/282/354/507 with no errors). Done: (1) neck + headScale channels removed
+  (main.js rk/board/head.scale; the tracks are gone from s03-s06/s09-s12/s15); (2) proportions:
+  HEAD_Y 0.638 (was 0.58), LEG_LEN 0.25 (was 0.165), boot group scale.y 0.632 (box 0.211->0.133
+  = 0.33 hw) + the bridgeLegs trouser anchor 0.185->0.125 (BOOT_TOP) - new exports in
+  capybara.js, unifyRider's torso constant reads HEAD_Y; (3) the `build` channel: trackLinear in
+  timeline.js (linear, 1 OUTSIDE its key range - decisions.md), typed in s02/s03/s04/s05/s07/s08/
+  s09/s10/s14/s15 with the task's factor list; main.js scales rider.root by RIDER_BASE*bd (and
+  *bd*k in the ground trick); (4) goggles: surfZ bulges count only inside their own xy outline
+  (the muzzle's 0.15 base leaked outside it = the 0.09-0.14 hw stick-out) + the hood ring torus
+  as a fourth bulge; (5) colours: jacket albedo = hood navy #242955 + fillT 0.02, boots #2e4070 +
+  fillT 0.03. NEXT: probe the gates in-page (build()[0..3], rider hx, OUT lens, CLOTH), adjust
+  the rim outline only if `goggles` needs it (task hint: ends 0.03 lower, outline 8% less high),
+  iterate albedos, FULL check vs baseline out/check-t15f-s105-run2.log (12 external fails), then
+  the compare S02 S05 S10 S15 --zoom rider sheets. Watch: place (head +0.06 world ~0.07, build
+  factors move box centres up to ~2-3% at 1.38-1.55), seen (8/259 limit 10), size 92%, face keys
+  solved against the old head height, s09 265-272 reads build 1 (clamping would give 1.21).
+  The offline fitters (fit-t02/fit-t10c/fit-props/solve-head/make-t15m-data) still mirror the OLD
+  rig constants - update them before re-running any fit. Beside the original the rider is built
   differently, and he swells and shrinks: his head is x1.78 as large as the original's at f507, x0.59 at f354. Step 5 of T15m
   ("make the body larger by just this factor") was my mistake: it hid the real cause, his proportions. New lines in `check`:
   `build`, `rider`, `lens`, `cloth`. In a trial copy all four passed together with everything that passes now, made like this

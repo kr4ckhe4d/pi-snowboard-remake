@@ -1,4 +1,4 @@
-import { track } from "../timeline.js";
+import { track, trackLinear } from "../timeline.js";
 
 // S15 488-525: the rider at the right edge, side view facing left; it rides left, turns towards
 // us (497) while the 2027 banner passes over the camera; it hops under the banner (504-507) and
@@ -53,8 +53,10 @@ export default {
   // rider tracks from scripts/fit-t02.mjs at every fitted key (the hop at 504-510 and the
   // fly-past 513-516 need y free); 525 is the exit, extended by hand
   rider: {
-    // T15m: neck channel scales the body where the sight line passes the boots (reach back to median)
-    neck: track([[496, 1.0], [497, 1.31], [498, 1.36], [499, 1.36], [500, 1.32], [501, 1.0], [502, 1.32], [503, 1.37], [504, 1.35], [505, 1.35], [506, 1.34], [507, 1.33], [508, 1.34], [509, 1.35], [510, 1.34], [511, 1.33], [512, 1.32], [513, 1.32], [514, 1.32], [515, 1.3], [516, 1.29], [517, 1.0]]),
+    // T15p: the size of the whole rider - body, head, board and boots together -
+    // on top of riderScale/boardScale; straight lines between the keys, 1 where
+    // nothing is given (the neck and headScale channels are gone, T15p step 1)
+    build: trackLinear([[488, 1.09], [492, 1.12], [498, 1.08], [501, 1.15], [504, 1.1], [507, 1]]),
     // T03f: at the standing keys the fitter sank root and board together (boardOff y -0.13);
     // the board middle then hides under the snow plane and only the rocker tips show. The board
     // sits ON the snow here (boardOff y -0.02), the hop keys 501-513 stay as fitted (airborne)
@@ -97,8 +99,6 @@ export default {
     // T03d3: the head reads small at the side-view keys and under the banner (the original tucks
     // the body, leaving a big head); scaling the head about its own centre keeps its place and
     // grows the body box ~7%, which is what 504/507/510 need. The fly-past at 513 masks the drop
-    // T10 session 31: head read x1.36 at 498 (over the 1.33 gate); dipped to 1.2 at 498 only
-    headScale: track([[488, 1.35], [498, 1.2], [501, 1.35], [510, 1.35], [513, 1]]),
     // T10: the sheet shows mittens in front of the chest while riding in at 488-501 (side view
     // then face-on); the hop under the banner raises BOTH arms into a V (f507/510/511: mittens
     // ~45 deg above horizontal, open) - session 32 strip/frames showed the old one-out-horizontal

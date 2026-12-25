@@ -1,4 +1,4 @@
-import { track } from "../timeline.js";
+import { track, trackLinear } from "../timeline.js";
 
 // S05 120-134: face-on close-up, arms out, board nose at the lower left; the blurred snowman
 // passes from right to left behind. The rider leans ~20 degrees.
@@ -22,8 +22,10 @@ export default {
   // face-on close-up: the yaw search lands on back-facing local optima; keep it face-on
   fitLock: (ch, f) => (ch === "yaw" ? { 120: -0.1, 126: 0.05, 134: 0.2 }[f] : undefined),
   rider: {
-    // T15m: neck channel scales the body where the sight line passes the boots (reach back to median)
-    neck: track([[120, 1.0], [121, 1.29], [122, 1.32], [123, 1.34], [124, 1.36], [125, 1.37], [126, 1.37], [127, 1.36], [128, 1.32], [129, 1.0]]),
+    // T15p: the size of the whole rider - body, head, board and boots together -
+    // on top of riderScale/boardScale; straight lines between the keys, 1 where
+    // nothing is given (the neck and headScale channels are gone, T15p step 1)
+    build: trackLinear([[120, 1.24], [126, 1.38], [134, 1.36]]),
     pos: track([[120, [-0.01, 0.02, -3.51]], [126, [0.00, -0.00, -4.03]], [134, [0.16, 0.04, -3.84]]]),
     yaw: track([[120, -0.1], [126, 0.05], [134, 0.2]]),
     // T10c fit (out/fit-t10c-run2.txt, YXZ order): flat on the snow, top showing, running +34..+42
@@ -45,7 +47,6 @@ export default {
     armR: track([[120, [1.45, 0, 0]], [126, [1.5, -0.1, 0]], [134, [1.55, -0.1, 0]]]),
     // T09: the close-up head reads x0.68-0.78 against the measured box (the original head is
     // half the body height); grow it about its own centre like the S04 110-119 read
-    headScale: track([[120, 1.15], [126, 1.25], [134, 1.25]]),
     // T10c fit (out/fit-t10c-run2.txt): the board stays under the boots at the fitted offsets
     boardOff: track([[120, [-0.11, -0.04, 0.05]], [126, [-0.06, -0.15, -0.01]], [134, [-0.15, -0.02, 0.45]]])
   },

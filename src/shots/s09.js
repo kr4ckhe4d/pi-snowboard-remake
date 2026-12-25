@@ -1,4 +1,4 @@
-import { track } from "../timeline.js";
+import { track, trackLinear } from "../timeline.js";
 
 // S09 240-272: wide and high, following the rider to the right; the rider passes in front of the
 // stocking, the row of things (2026 banner, gift, snowman, bauble) lies behind, the bell comes in
@@ -49,8 +49,10 @@ export default {
     bauble: track([[240, [3.32, 0, -1.8]], [272, [3.32, 0, -1.8]]]),
   },
   rider: {
-    // T15m: neck channel scales the body where the sight line passes the boots (reach back to median)
-    neck: track([[242, 1.0], [243, 1.29], [244, 1.3], [245, 1.31], [246, 1.31], [247, 1.32], [248, 1.32], [249, 1.33], [250, 1.31], [251, 1.0]]),
+    // T15p: the size of the whole rider - body, head, board and boots together -
+    // on top of riderScale/boardScale; straight lines between the keys, 1 where
+    // nothing is given (the neck and headScale channels are gone, T15p step 1)
+    build: trackLinear([[240, 1.24], [249, 1.09], [258, 1.16], [264, 1.21]]),
     // ground points from the board box bottom rays x the camera height of each key
     // T10b session 38: recenter pass (fit-t02 --recenter, all boxes measured at 240-264);
     // 272 is covered (rider behind the bell) and untouched
@@ -75,10 +77,6 @@ export default {
     riderScale: track([[240, 0.75], [249, 0.83], [258, 0.88], [264, 0.97], [272, 1]]),
     // T10d: boardScale := riderScale so the steady gate's length ratio is 1 (was 1.33)
     boardScale: track([[240, 0.75], [249, 0.83], [258, 0.88], [264, 0.97], [272, 1]]),
-    // T15g1 session 72: with the ramp the body/board land but the new build's head box reads
-    // x0.72-0.74 at 240-264 (just under the 0.75 limit); a +6-8% head scale about its own
-    // centre brings the three heads in without moving the posture (centre fixed)
-    headScale: track([[240, 1.06], [249, 1.05], [258, 1.06], [264, 1.08], [272, 1]]),
     // T10: the sheet shows the arms out to the sides for balance (240 the near arm raised and
     // bent, the far arm out; 249-258 both horizontal; 264 out with the lean; 272 the far arm out
     // behind the bell), and the board diagonal nose-near at 240, crossing flat after

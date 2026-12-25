@@ -9,7 +9,7 @@ import { makeSnow } from "./snow.js";
 import { makeEffects } from "./effects.js";
 import { makeTrail, trailShare } from "./trail.js";
 import { makeGreeting } from "./greeting.js";
-import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, bridgeLegs, unifyRider, aimHands } from "./models/capybara.js";
+import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_Y, bridgeLegs, unifyRider, aimHands } from "./models/capybara.js";
 import { chestAt, handsAt } from "./riderdata.js";
 import { makeTreeModel, lookMaterials, treeGeometry, treeYaw, PARTS as TREE_PARTS } from "./models/tree.js";
 import { makeGift } from "./models/gift.js";
@@ -455,11 +455,16 @@ function applyShot(mod, t) {
   // every pose channel is written every time, so nothing leaks from one shot to the next
   const r = mod.rider || {};
   const tf = t * FPS; // the shot tracks are keyed in frames
+  // T15p: the size of the WHOLE rider - body, head, board and boots together - on top of
+  // riderScale and boardScale. The neck and headScale channels are gone: they scaled one part
+  // alone (the build gate reads the head/body ratio, the rider gate the head size in the
+  // picture); one build for the whole film, the factor track is linear, 1 where nothing is given
+  const bd = r.build ? r.build(tf) : 1;
   const v = r.pos ? r.pos(tf) : [0, 0, 0];
   rider.root.position.set(v[0], v[1], v[2]);
   // T10b: the ground trick below scales the root about the camera; seek() draws several times,
   // so the rest scale is reset with every other channel or the scale would accumulate
-  rider.root.scale.setScalar(RIDER_BASE);
+  rider.root.scale.setScalar(RIDER_BASE * bd);
   // T15b: bodyTurn turns the BODY after the board - root yaw gains it, the board's local yaw
   // loses it - so the board's world orientation (slope, side, size, steady, boots) does not move
   // at all while the hips and shoulders swing round over the boots and the legs uncross
@@ -471,11 +476,10 @@ function applyShot(mod, t) {
   // T03d2: the rocker tips give the side-on board real silhouette height; in the air spins the
   // original board reads flat and thin, so spin frames scale the board down. riderScale scales the
   // body about body-local y 0.5 (the body box centre), so the body centre does not move
-  const rk = (r.riderScale ? r.riderScale(tf) : 1) * (r.neck ? r.neck(tf) : 1);
-  // T15m: the neck channel stretches the body, and the steady clause (board length beside the
-  // rider, in WORLD units) fails on any body world-scale change - so the board scales with the
-  // neck too and the board-to-rider length ratio never moves (the T10d boardScale:=riderScale idea)
-  rider.board.scale.setScalar((r.boardScale ? r.boardScale(tf) : 1) * (r.neck ? r.neck(tf) : 1));
+  // T15p: the neck channel is gone - the build (HEAD_Y, LEG_LEN, BOOT_SCALE) and the per-shot
+  // build channel carry the size; the board no longer scales with a neck
+  const rk = r.riderScale ? r.riderScale(tf) : 1;
+  rider.board.scale.setScalar(r.boardScale ? r.boardScale(tf) : 1);
   rider.body.scale.setScalar(rk);
   // T15g1: crouch brings the whole upper body (jacket, head, arms) down toward the boots - the
   // original crouches at 102-114, 273-291, 333-345, 426-454, 483; the legs bridge compresses
@@ -511,11 +515,10 @@ function applyShot(mod, t) {
     const arm = rider.arms[name];
     arm.rotation.set(a[1] ?? 0, a[2] ?? 0, s * (a[0] ?? 0.16));
   }
-  // T03d3: headScale scales the head group about its own origin (the hood centre), so the head
-  // box grows or shrinks without moving its centre; the body box grows with it (the head is the
-  // top of the body), which is what the frames where the head reads small need. Feet and board
-  // are untouched, unlike riderScale (which pivots at the body centre and moves the boots).
-  rider.head.scale.setScalar(r.headScale ? r.headScale(tf) : 1);
+  // T03d3/T15p: headScale is gone - the head scales with the body like every other part (the
+  // build gate reads the head/body ratio and fails when one part scales alone); the whole rider
+  // scales with the build channel above. Reset to 1 every call like every other channel
+  rider.head.scale.setScalar(1);
   const bo = r.boardOff ? r.boardOff(tf) : [0, 0, 0];
   rider.board.position.set(bo[0], bo[1], bo[2]);
   // T10b: the boots hang on the board, so the legs must reach from the hips (body space) down to
@@ -525,7 +528,7 @@ function applyShot(mod, t) {
   // line of sight gives - so reset it to the build position every call or the next call would read
   // the last seek's derived head place as the channels' pose and the derivation would feed on
   // itself (the repeat and place gates caught exactly that)
-  rider.head.position.set(0, 0.58, 0);
+  rider.head.position.set(0, HEAD_Y, 0);
   bridgeLegs(rider);
   // T15k: the body is derived from the board - boots on the board, head on its line of sight, the
   // jacket's axis along the way from the boots to the head - so the rider is one piece in every
@@ -566,7 +569,7 @@ function applyShot(mod, t) {
     if (k !== 1) {
       const C = camera.position;
       rider.root.position.sub(C).multiplyScalar(k).add(C);
-      rider.root.scale.setScalar(RIDER_BASE * k);
+      rider.root.scale.setScalar(RIDER_BASE * bd * k);
     }
   }
   applyLight(mod);

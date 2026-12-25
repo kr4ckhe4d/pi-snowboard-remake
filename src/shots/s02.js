@@ -1,4 +1,4 @@
-import { track } from "../timeline.js";
+import { track, trackLinear } from "../timeline.js";
 
 // S02 32-49: low close-up from the side, slowly pushing in; rider faces picture-right, chest out.
 // The camera stands nearly on the snow and creeps toward the rider.
@@ -46,6 +46,10 @@ export default {
   // board offset
   fitLock: (ch, f) => (ch === "yaw" ? 0 : ch === "boardYaw" ? { 32: -0.85, 39: 0.02, 49: 0.03 }[f] : undefined),
   rider: {
+    // T15p: the size of the whole rider - body, head, board and boots together -
+    // on top of riderScale/boardScale; straight lines between the keys, 1 where
+    // nothing is given (the neck and headScale channels are gone, T15p step 1)
+    build: trackLinear([[32, 0.8], [39, 1]]),
     // T10b recenter: root dropped and pushed out with the boots on the board (fit-t02 --recenter,
     // boxes measured like the tool: body with boots, board without)
     pos: track([[32, [-0.13, -0.07, -2.80]], [39, [-0.17, -0.04, -2.93]], [49, [-0.10, -0.10, -2.61]]]),
