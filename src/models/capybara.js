@@ -921,6 +921,8 @@ export function unifyRider(rider, camPos, chestDeg) {
   }
   // the head keeps its own rotation (the channels' nod/turn/tilt); only its place moves, so the
   // middle of the head lands on X
+  // TEMP diag stash (T15p s111, removed after the build fix): rig numbers for in-page probes
+  if (window.__DIAG) window.__diag = { M: _w3.clone(), X: X.clone(), Xh: _w4.clone(), hip: _w11.clone(), u: _w8.clone(), D, Lmin, Lmax, leg, torsoW, sW, tuck: ud.tuck || 0 };
   const hp = _w2.copy(ud.cHead).multiplyScalar(rider.head.scale.x).applyQuaternion(rider.head.quaternion);
   rider.head.position.copy(rider.body.worldToLocal(_w3.copy(X)).sub(hp));
   rider.root.updateMatrixWorld(true);

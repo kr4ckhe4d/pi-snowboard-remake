@@ -1042,6 +1042,16 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   area with a straight edge.
   Done when: `check` passes trees and black, no line that passed fails; `object tree` holds up beside the reference.
 - [~] **T15p The rider's build and size.** (added from outside the loop by Claude)
+  NOTE session 111 PARTIAL - build root-caused, fix chosen, NOT yet applied: p90 = 0.598 fails by
+  one frame (s[465]; 466 frames < 0.6, need <= 465); 318/517 frames sit in the SHORT branch
+  (leg = legMin floor, [1] p50 0.466) because headLift shrank D. CHOSEN lever: LEG_LEN 0.31 ->
+  ~0.42 (raises the short-branch floor +0.136 in [1], continuous at the branch boundary, head
+  screen place untouched, k0/neck/build[0] invariant, q0 short 0.27->0.39, tuck reduced via LMAX).
+  Rejected with reasons in .ai/decisions.md (leg floor/offset, HEAD_Y lower, ray-slide). Built:
+  probe-t15p.mjs gates diag/goggles/skin + TEMP __DIAG stash in unifyRider (remove before the final
+  commit). Next: apply LEG_LEN, probe build/reach, then goggles (RIM_SY ~0.71 thin-margined) and
+  skin (face albedo/vertex colour vs cheek, muzzle albedo #422a32 -> ~#482c29), full check, done-when
+  sheets S02 S05 S10 S15.
   NOTE session 110 PARTIAL - head-place mechanism BUILT and SOLVED: new `headLift` channel
   (main.js: rider.head.position.y = HEAD_Y - hl; tracks typed in s01-s15, solved in-page per head
   key frame) puts all 87 head key frames within 12 px of the measured centre; full check

@@ -1998,3 +1998,26 @@ Session 7 (T03a finish, strips S09-S11):
   (2/14 -> 5/14: parallax between the forward rim and the deep head-box centre changed with the
   head's depth) and skin (face 12 too light, muzzle 12 too dark: the view angle on the face
   changed). The three need their own fixes; reverting headLift would un-pass four lines.
+
+Session 111 (T15p build root-cause + lever choice): build [1] p90 = 0.598 fails by ONE frame
+(p90 = s[floor(0.9*517)] = s[465]; 466 frames < 0.6, need <= 465). Root cause: headLift shrank D
+(head-to-boot-centre ray distance) so 318 of 517 frames (62%) fell into the SHORT branch where
+leg = legMin = 0.5*LEG_LEN*sW - the hem sits at a fixed low floor ([1] p50 0.466 there vs 0.552
+mid). Rejected levers, with reasons: (a) per-frame leg floor / uniform leg offset - the [0] band
+[1.05,1.3] (median) + neck 12%-of-median cap any short-branch lift at 0.099*hw, and 318 frames
+would still sit below 0.6 (p90 unmoved); (b) HEAD_Y lower - lifts mid-branch [1] but raises q0 by
++9.4% -> q0 max 0.596 (frames 512-516, 32) crosses the 0.6 legs limit (legs 1/5 now); (c) sliding
+the head further along the ray with leg = |X-M| - torsoW - keeps k0/neck/[0] but tilts the jacket
+axis u = (X-M)/|X-M| by atan(delta-slide/D) = 2-6 deg on short-branch frames (visible lean change).
+CHOSEN: LEG_LEN 0.31 -> ~0.42 - raises the short-branch floor (legMin +0.055*sW -> [1] +0.136 ->
+p50 ~0.60), continuous at the branch boundary (slide = 0 at D = Lmin in both branches), head screen
+place untouched (head screen place = Xh projection in every branch - place/between/posture/headLift
+tracks stay valid), k0 = (HEAD_Y + cHead.y - 0.195)*sW has no LEG_LEN (build[0] 1.149 and neck
+0/517 invariant), q0 short-branch 0.269 -> ~0.39 (limit 0.6), mid q0 max unchanged, and LMAX =
+LEG_LEN*1.12 = 0.347 -> 0.47 reduces the tuck pull-down (185 tuck frames, min -0.26, partially
+cancel any hem lift). Re-probe legs q2 (357 at 75.4 already misses; tilt grows it), stance, and the
+jacket tilt on the done-when sheets; rider head-box depth changes ~1% (margin verified: probe
+ratios 0.81-1.24 vs band 0.75-1.33, 0 misses). Also built: probe-t15p.mjs gates diag/goggles/skin
+(rig numbers per frame, rim+head boxes at the 14 goggle frames, SPOTS off the live canvas at the
+35 face-near frames) and a TEMP window.__DIAG stash at the end of unifyRider (remove before the
+final fix commit).

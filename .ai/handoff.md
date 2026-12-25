@@ -3,88 +3,117 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-Session 110: **T15p PARTIAL — the head-place mechanism is BUILT, SOLVED and GATE-VERIFIED for the
-four lines it owns: place, between, posture and things (13->10) now PASS** (full check
-out/check-t15p-s110-run2.log: 14 of 48 fail = build, front, extra, goggles, deck, map, skin,
-backdrop, forest, alike, sharp, furrow, spruce, colour; run1 out/check-t15p-s110-run1.log had
-15 incl. goggles — goggles PASSED at run1 with RIM_SY 0.71, 2/14). Committed this session:
-- **headLift channel** (src/main.js applyShot: `const hl = r.headLift ? r.headLift(tf) : 0;` then
-  `rider.head.position.set(0, HEAD_Y - hl, 0)`; unifyRider overwrites head.position later, so the
-  channel only shifts the PRE-UNIFY head centre = the camera ray = the head's screen place and,
-  through D = |P - M|, the leg (mid branch leg = D - torsoW), the hips and the jacket axis. The
-  board and the body's anchor on the boots do not move. head/face/hands/goggles-relative gates are
-  head-box-relative and do NOT move with it).
-- **Tracks typed in s01-s15** (`headLift: trackLinear([...])` inside each `rider: {}`, values in
-  the files; head/tail keys hold the first/last solved value to the shot bounds because
-  trackLinear returns 1 outside its key range). Solved in-page per head key frame: seek, read the
-  stashed pre-unify head centre, project (Xh + base*L), bisect L; then SECANT-CORRECTED on the
-  typed map for 5 frames (126 0.2422, 204 0.2069, 342 0.3003, 414 0.1058, 426 0.0819) because the
-  typed-lift -> screen-y map is NOT affine (the body rotation follows D, so the base vector moves
-  with the lift). Verified: all 87 head key frames |dy| <= 12 px (/tmp/measure-dy.js probe).
-- **The temporary `window.__diag` stash in unifyRider is REMOVED** (capybara.js is back to HEAD
-  state); re-add it (clone Xh/P/M/X/D/Lmin/Lmax/leg/torsoW/sW/tuck/u/hip at the end of unifyRider)
-  if you need rig numbers again.
-- **THREE regressions from the same head-depth change own the remainder** (see Next step): build
-  (soles->hem p90 0.82 -> 0.60, band [0.6,0.85], gate statistic at(1,.9) = p90 over ALL frames),
-  goggles (2/14 -> 5/14: 9 x1.31 high, 126 0.12 hw too low, 134 0.24 too low, 357 x0.71 + 0.11 too
-  high, 471 x1.46 — parallax between the forward rim and the deep head-box centre changed with the
-  head's depth; RIM_SY 0.71 was thin-margined to begin with), skin (face behind lens #a27679 vs
-  #895860 12 too light, muzzle #7e444d vs #8a473f 12 too dark — the view angle on the face changed
-  when the head moved along the ray).
-- **things 13 -> 10 PASS** with headLift (cluster shares moved); do not revert headLift for things.
-- Done-when sheets STILL owed: `compare S02 S05 S10 S15 --zoom rider` looked at AFTER the three
-  fixes (S05 was looked at this session and showed the stretched figure; it should now read compact
-  like the original — re-render and confirm).
+Session 111: **T15p PARTIAL — build [1] ROOT-CAUSED and the fix CHOSEN but NOT YET APPLIED.**
+The session produced the analysis + fast probe infrastructure (committed); no rendering change yet
+(src differs from 1a039d6 only by a flag-gated diag stash in unifyRider + the new probe gates —
+`window.__DIAG` is unset in normal runs, the page renders identically to session 110 run2).
 
-## Next step (session 111)
-1. **Fix build [1] (soles->hem p90 0.60, wanted > 0.6, was 0.82 before headLift).** The mid-branch
-   leg = D - torsoW shrinks with the lift, so the hem sits lower above the soles on most frames.
-   Candidates, in order of safety: (a) raise LEG_LEN 0.31 -> ~0.33-0.34 (legMin/Lmin/legMax rise;
-   BUT s108 proved LEG_LEN double-edged: legs q0, neck, build[0] all move — re-probe legs/neck/
-   build after); (b) lower HIP_Y 0.225 -> ~0.21 (hem - M = leg + 0.195 - HIP_Y, so the hem rises;
-   but HIP_Y is the bridgeLegs anchor, the tuck reference and the fold pivot — re-probe legs q0 and
-   stance); (c) floor the mid-branch leg at legMin*k for small hl (rig-semantics change — last
-   resort). The gate statistic is p90 over all 517 frames (TURNS runs every frame), so a handful of
-   compressed frames does not move it — find WHICH frames sit at 0.60 with the build probe
-   (scripts/probe-t15p.mjs build) before choosing.
-2. **Fix goggles (5/14, budget 3).** The rim is a child of the head; the gate compares rim box vs
-   head box in head widths against keys.json. The head's DEPTH changed with headLift (branch
-   switch / slide along the ray), so the parallax between the forward rim and the deep head-box
-   centre moved. Options: re-tune RIM_SY (capybara.js ~line 596, was 0.71, thin-margined: every
-   uniform scale gave exactly 3 misses at the old depth) and/or move the rim outline's z/y again
-   after measuring the new 14-frame ratios with the /tmp/gog.js probe pattern (it seeks the 14
-   goggle frames and returns rim box + head box; score against the keys.json ratios in Calibration).
-   The lens gate (rim vertices outside the head hull, limit 0.07, 2 misses) passed at run2 — keep
-   watching it with any rim change.
-3. **Fix skin (face 12 too light, muzzle 12 too dark).** The face patch shading changed with the
-   head's new view angle. Nudge the face/muzzle albedos a little (face slightly darker/rosier,
-   muzzle slightly lighter) and re-probe skin (the gate medians over 32 key frames, at most 12
-   apart); the skin probe is in scripts/probe-t15p.mjs? no — skin runs inside check only; use
-   `still` crops or the in-page sample. Do not touch the hood albedo (hood passes).
-4. **Re-run the FULL check** after each fix (never while editing src/; ~3 min). Target: the run2
-   fail set minus build/goggles/skin (the rest are external: front/deck/map/backdrop/forest/
-   alike/sharp/furrow/spruce/colour — alike is T15t's new line, front/deck T15q, map/sharp/furrow
-   T15r/T16, backdrop/extra T15n, forest/spruce T15s, colour T05c/T19-21).
-5. **Done-when sheets**: compare S02 S05 S10 S15 --zoom rider, rendered and LOOKED at (head ~half
-   the body, hem at the boots with the cream sliver, boots muted blue, no swells). Then T15p can be
-   ticked if every done-when line passes: build rider lens cloth neck goggles skin face hands
-   chest stance steady legs posture place between size.
-6. S15 495 between-misses (body/board/head 27-28%, whole-rider pos-track interpolation between the
-   492 and 498 keys) are NOT headLift's: they need a pos-track fix (mechanism (b) of session 109);
-   between passes anyway (6-7 misses <= 9) so leave unless a later line demands it.
+**The build [1] analysis (all measured with /tmp/p-diag.json, 517 frames):**
+- Gate statistic: p90 = s[floor(0.9*517)] = s[465] (0-indexed) of build()[1] over frames 0..516.
+  Current s[465] = 0.598 < 0.6. **466 frames are < 0.6; the gate needs <= 465 — it fails by ONE
+  frame.** [1] distribution: p10 0.453, p50 0.471, p90 0.598, p95 0.650, max 0.827.
+- **Branch mix: 318 SHORT (D < Lmin, leg = legMin = 0.5*LEG_LEN*sW), 199 MID (leg = D - torsoW),
+  0 STRETCHED.** headLift shrank D (min 0.412, p50 0.655, max 0.925 vs Lmin ~0.60-0.75) so 62% of
+  frames fell to the short-branch floor: short [1] p50 0.466 / p90 0.473 (a tight cluster), mid
+  p50 0.552 / p90 0.673. The p90 = 0.598 is set by a MID frame.
+- build[0] = 1.1491 CONSTANT on every frame (k0 = torsoW + (HIP_Y-0.195)*sW = (HEAD_Y + cHead.y -
+  0.195)*sW = 0.464*sW; both branches give k = k0). reach[3] (neck) = the same constant / sW ->
+  **neck 0 misses at LEG_LEN 0.31** (run2 said 2/5 — stale; the headLift re-solve removed the
+  stretched frames that missed). **legs is 1/517** (357 q2 75.4 > 70; the handoff's "4/5: 66,67,
+  357,493" is STALE — 66/67/493 pass now). q0 = reach[0]: p50 0.269, p90 0.389, **max 0.596**
+  (frames 515 .596, 516 .593, 513 .582, 514 .581, 512 .549, 32 .522 — all MID branch); limit 0.6.
+- Identity: **[1] ≈ 1.149*q0 + m**, m = (M-S)·u/hw ≈ bootHw/2 ≈ 0.165 (verified: q0 p50 0.269 ->
+  0.474 vs [1] p50 0.471). So build[1] and the legs q0 limit fight over the SAME hem height.
+- **tuck != 0 on 185 frames (111 short, 74 mid; min -0.260, short p50 -0.047)** — bridgeLegs pulls
+  the body (and hem) DOWN when the hip-to-boot-top span > LMAX = LEG_LEN*1.12 = 0.347. tuck frames
+  are the lowest [1] (357 .377, 54 .401, 195/194/196 .41, 55 .412...). Any hem lift is partially
+  cancelled by tuck deepening (hip rises -> span grows -> |tuckY| grows).
+- Rider gate head-box ratios (probe /tmp/p-rider.json, stride-sampled): range 0.811 (126) - 1.24
+  (49), **0 misses** vs band [0.75, 1.33] (check's "126 x0.73" is its exact-box clipping bias).
+  ~7-8% margin at both ends -> a ~1% head-depth change is safe.
 
-Known risks, in order: build [1] sits exactly at the band edge (0.60 vs 0.6 — any fix must raise
-p90, and LEG_LEN/HIP_Y changes move legs q0 (4/5 misses now: 66,67,357,493), neck (2/5: 281,282)
-and build[0] (1.15, band [1.05,1.3])); the goggles rim is thin-margined at every scale; skin albedo
-nudges feed the cloth/skin gates at once; headLift tracks are typed at 87 frames — any rig constant
-change invalidates them (re-solve with the secant recipe below).
+**Rejected build levers (full reasoning in .ai/decisions.md session 111):**
+- per-frame leg floor / uniform leg offset (mid OR short): [0] band [1.05,1.3] (median) caps the
+  short-branch lift at 0.099*hw, and the neck 12%-of-median clause caps a branch-SPLIT lift too
+  (bimodal reach[3]: mid frames would sit +9-15% off the short-branch median). 318 frames stay
+  < 0.6 -> p90 unmoved. DEAD END.
+- HEAD_Y lower (lifts mid [1], k0/neck uniform): raises q0 +9.4% everywhere -> q0 max 0.596 ->
+  ~0.65 crosses the 0.6 legs limit on 512-516 + 32 (legs 1 -> 6/5 FAIL). Also moves Xh on crouch
+  frames (fold pivot HIP_Y*(1-cos fold)) -> headLift tracks need re-solving. REJECTED.
+- slide the head further along the ray with leg = |X-M| - torsoW (k0-preserving, head screen place
+  untouched): tilts the jacket axis u = (X-M)/|X-M| by atan(delta-slide/D) = 2-6 deg on short-branch
+  frames (visible lean change vs the original on the sheets). REJECTED (keep as fallback if LEG_LEN
+  shows a worse side effect).
+- **CHOSEN: LEG_LEN 0.31 -> ~0.42** (capybara.js line 43, "TEMP T15p test" comment). Effects:
+  legMin = 0.5*LEG_LEN*sW rises 0.155 -> 0.21 (*sW) -> short [1] += 0.136 -> p50 ~0.60; Lmin rises
+  with it (more frames short, all at the higher floor — continuous: slide = 0 at D = Lmin in BOTH
+  branches, and leg is continuous there too); **head screen place = Xh projection in every branch
+  -> place/between/posture/headLift tracks stay VALID (no re-solve)**; k0 has no LEG_LEN -> build[0]
+  1.149 and neck 0/517 invariant; q0 short 0.269 -> ~0.39 (limit 0.6), mid q0 max 0.596 unchanged;
+  LMAX = LEG_LEN*1.12 = 0.347 -> 0.47 -> tuck fires less/deeper-less (further [1] lift on the 185
+  tuck frames); head depth on short frames changes ~1% (rider margin verified above).
+  RISKS to re-probe after: legs q2 (357 at 75.4 already misses, tilt grows it; frames near 70 may
+  cross), stance, the jacket tilt (+2-6 deg short-branch — LOOK at the done-when sheets), knee-pad/
+  rib compression (lg.scale.y = L/LEG_LEN shrinks ~1.35x: pads at -0.075*scale sit closer to the
+  hip), and whether 0.42 is enough (iterate 0.38-0.46 by probe; target p90 >= 0.62 for margin).
+  NOTE: the offline fitters still carry OLD rig constants (head 0.58 / LEG_LEN 0.165 / boot top
+  0.185) — update before any re-fit (not needed for this fix).
+
+**Session 111 also built (committed, reusable):**
+- `scripts/probe-t15p.mjs` gates: **diag** (per-frame __diag rig numbers + reach() + build() for
+  0..516 — needs the stash), **goggles** (rim box + head box + face anchor at the 14 goggle frames;
+  score offline against keys.json per gogglesSay: width ratio m[2]/o[2] in [1/1.2, 1.2], height
+  m[3]/o[3] in [1/1.3, 1.3], centre <= 0.12 hw, 3 misses of 14), **skin** (SPOTS sampled off the
+  live canvas at the 35 face-near frames — the remake side of the skin gate).
+- TEMP `window.__DIAG` stash at the end of unifyRider (src/models/capybara.js, just before the
+  `const hp =` line): { M, X, Xh, hip, u, D, Lmin, Lmax, leg, torsoW, sW, tuck } — **REMOVE before
+  the final fix commit** (it is flag-gated and harmless, but the handoff recipe says keep src clean).
+
+## Next step (session 112)
+1. **Apply the build fix**: `export const LEG_LEN = 0.42;` (capybara.js ~line 43; update the
+   comment). Then `node scripts/probe-t15p.mjs diag > /tmp/p-diag.js && node tools/film.mjs eval
+   "$(cat /tmp/p-diag.js)" > /tmp/p-diag.json` (~2 s) and check: build()[1] p90 >= 0.62 (target
+   ~0.65-0.70; s[465] >= 0.6 is the hard line), reach[0] max <= 0.6, build()[0] median in
+   [1.05, 1.3] (should stay 1.149), reach[3] misses <= 5 (should stay 0), tuck count down. Iterate
+   LEG_LEN (0.38/0.42/0.46) by probe — it is a one-constant change. Also run the `rider` probe
+   (head-box ratios must stay 0 misses) and `lens` (rim outside hull, 0.07/2 misses).
+2. **Goggles (5/14, budget 3).** `node scripts/probe-t15p.mjs goggles > /tmp/p-gog.js && node
+   tools/film.mjs eval "$(cat /tmp/p-gog.js)" > /tmp/p-gog.json`, score the 14 frames against the
+   keys.json ratios (original rim h/w and w/w per frame, in the handoff "Measured numbers"). Run2
+   fails: 9 x1.31 too high; 126 0.12 hw too low; 134 0.24 too low; 357 x0.71 + 0.11 too high; 471
+   x1.46. The rim is a child of the head; the head's DEPTH changed with headLift -> parallax
+   between the forward rim and the deep head-box centre moved. RIM_SY = 0.71 (capybara.js ~line
+   601, rim outline scaled 0.71 about y 0.062) was thin-margined (3/3 at the OLD depth): re-tune
+   RIM_SY and/or the rim outline z/y with the probe; the lens gate passed at run2 — keep watching.
+3. **Skin (face 12 too light, muzzle 12 too dark).** `node scripts/probe-t15p.mjs skin > /tmp/p-skin.js
+   && node tools/film.mjs eval "$(cat /tmp/p-skin.js)" > /tmp/p-skin.json`; compare medians to the
+   original (run2): hood #454684, face-behind-lens #895860, cheek #c07e67, muzzle #8a473f, T #5a2429
+   (Lab distance <= 12 each). Remake now: face #a27679, muzzle #7e444d, cheek #b87b6a (passes, ~8.5
+   — do NOT darken it away), hood #4e4b95 (passes), T #5c191c (passes). Face albedo C.face #7a514c
+   and muzzle C.muzzle #422a32 (capybara.js line 20); the face carries a vertex-colour brow ramp
+   (~lines 433-445) and the muzzle a rim-fade vertex colour — the face spot is behind the lens
+   (lens blends toward its own colour) and the cheek shares the face albedo, so prefer vertex-colour
+   / lens tweaks over a uniform face-albedo change. Muzzle render needs ~+12 R, -14 B -> albedo
+   ~#482c29 as a first guess. The view angle on the face changed with the headLift depth change —
+   that is why run1 (pre-headLift) passed.
+4. **FULL check** after the three fixes (never while editing src/; ~3 min): target = run2 fail set
+   minus build/goggles/skin (the rest are external: front/deck/map/backdrop/forest/alike/sharp/
+   furrow/spruce/colour).
+5. **Done-when sheets**: `compare S02 S05 S10 S15 --zoom rider`, rendered and LOOKED at (head ~half
+   the body, hem at the boots with the cream sliver, boots muted blue, no swells — AND check the
+   jacket tilt after the LEG_LEN change). Then T15p can be ticked if every done-when line passes:
+   build rider lens cloth neck goggles skin face hands chest stance steady legs posture place
+   between size.
+6. **Remove the TEMP __DIAG stash** from unifyRider before the final commit (recipe in handoff
+   "Probe workflow" if a later session needs it again).
+7. S15 495 between-misses (27-28%) are pos-track interpolation (session 109 mechanism (b)); between
+   passes anyway (6-7 <= 9) — leave.
 
 ## Known residual (accepted, log if chased)
 - **S15 517-525 furrow direction**: owner family T16 + T21. Do NOT re-bisect (proof /tmp/522-notransient.jpg).
-- **neck 2 misses (f281/f282, +13%)**: the S10 crouch peak; the original genuinely folds over a
-  slid-out board (reference 282). Inside the 5-miss budget. Do NOT chase without re-testing legs q0.
-- **goggles f357**: permanent miss family (view-dependent stretch our flat rim cannot reproduce);
-  at run1 it was the only permanent one plus f471 borderline.
+- **neck**: 0 misses at LEG_LEN 0.31 post-headLift (the 281/282 S10-crouch misses of the old handoff
+  are gone — no stretched frames left). If a fix reintroduces stretched frames, re-check.
+- **goggles f357**: permanent miss family (view-dependent stretch our flat rim cannot reproduce).
 - **seen 6/259**: S04 110, S06 152 154, S10 294 332, S11 366. Limit 10.
 - **S10 glitter at 349/351 weaker/younger**; **S10 bell dome at 273-295** smooth dome (things-gate
   compromise); **S10 rise A top 0.35 clips the board at 294**; **S15 511-516 hop grains scattered**;
@@ -96,19 +125,19 @@ change invalidates them (re-solve with the secant recipe below).
 - **S15 495 whole-rider between misses (27-28%)**: pos-track interpolation; between passes anyway.
 
 ## Probe workflow (BUILT + VERIFIED - reuse, do not rebuild)
-0. **headLift solve recipe (session 110)**: re-add the __diag stash in unifyRider; probe seeks each
-   head key frame and computes y(L) = projection(Xh + base*L) where base = head.localToWorld(0,-1,0)
-   - head.localToWorld(0,0,0), Xh = stashed pre-unify head centre AT THE CURRENT TYPED lift (anchor
-   Xh0 = Xh - base*Lcur); bisect L; then TYPE and SECANT-correct on the typed map (the map is not
-   affine). /tmp/measure-dy.js measures dy = proj(X).y - keys head centre y over the 87 head frames
-   (KEEP: it is the fast head-place readout); /tmp/diag-tpl.js + /tmp/diag2.js dump rig numbers.
-   keys.json is 403 in-page - inline the boxes.
-1. **T15p gate probes**: `node scripts/probe-t15p.mjs <build|rider|lens|cloth|reach> > /tmp/p-X.js`
-   then `node tools/film.mjs eval "$(cat /tmp/p-X.js)" > /tmp/p-X.json`. camera =
+0. **headLift solve recipe (session 110)**: re-add the __diag stash in unifyRider (session 111 put
+   it back — see Current state); probe seeks each head key frame and computes y(L) = projection(Xh +
+   base*L) where base = head.localToWorld(0,-1,0) - head.localToWorld(0,0,0), Xh = stashed
+   pre-unify head centre AT THE CURRENT TYPED lift (anchor Xh0 = Xh - base*Lcur); bisect L; then
+   TYPE and SECANT-correct on the typed map (the map is not affine). /tmp/measure-dy.js measures
+   dy = proj(X).y - keys head centre y over the 87 head frames (KEEP). keys.json is 403 in-page -
+   inline the boxes (probe-t15p.mjs reads it offline and injects what a probe needs).
+   **The chosen LEG_LEN fix does NOT need a re-solve (head screen place is rig-independent).**
+1. **T15p gate probes**: `node scripts/probe-t15p.mjs <build|rider|lens|cloth|reach|diag|goggles|skin>
+   > /tmp/p-X.js` then `node tools/film.mjs eval "$(cat /tmp/p-X.js)" > /tmp/p-X.json`. camera =
    `window.__film.camera` (NOT parented); `cam.updateMatrixWorld(true)` before project();
    `await window.__film.seek(t/30,{samples:1})` first; `import('three')` works in-page.
-   GOGGLES probe pattern: /tmp/gog.js (session 109) seeks the 14 goggle frames and returns rim box
-   + head box; score against the keys.json ratios in Calibration.
+   The `diag` gate needs `window.__DIAG = true` (it sets it itself) + the stash in unifyRider.
 2. Trees dark%: stills --samples 4 then `python3 scripts/probe-t15e.py`.
 3. Things loop: `node scripts/things-boxes.mjs > /tmp/measure-all.js && node tools/film.mjs eval
    "$(cat /tmp/measure-all.js)" > /tmp/things-boxes.json`, then `python3 scripts/things-gate.py`.
@@ -131,21 +160,21 @@ material colour to the `unlit` argument at every unlit frame; it also RE-PARENTS
 group - re-add it under its intended parent afterwards.
 
 ## Measured numbers
-- **Session-110 run2 (out/check-t15p-s110-run2.log, headLift typed):** PASS place between posture
-  things(10/12) shape size horizon ground side slope steady stance legs chest hands neck build-FAIL
-  ... i.e. FAIL(14) build front extra goggles deck map skin backdrop forest alike sharp furrow
-  spruce colour; PASS rider seen lens cloth boots face black trees snow labels glow texts player
-  own work errors. build says soles->hem p90 0.60 (wanted 0.6-0.85). goggles 5/14 (9 x1.31, 126
-  0.12 low, 134 0.24 low, 357 x0.71+0.11 high, 471 x1.46). skin face #a27679 (12 light), muzzle
-  #7e444d (12 dark).
-- **Session-110 run1 (out/check-t15p-s110-run1.log, before headLift):** PASS goggles(2/14: 357
-  x0.54, 471 x1.35) + everything at session start except the new alike line; FAIL(15) place
-  between posture front extra deck map backdrop things forest alike sharp furrow spruce colour.
-  place far-list: bell 327/333 (accepted), head 126 18.3%, 120 13.7%, 134 12.4%, 342 10.5%.
-  posture 12/67 (all "up" too high, median 1.52 vs 1.38).
-- Session-108 run1 / session-109 iso107 / session-105 baseline: see git history of out/ logs and
-  the tasks.md notes (baseline FAIL(12) = build rider front extra lens cloth deck map backdrop
-  forest spruce colour; place/between/posture PASSED at baseline before T15p broke them).
+- **Session-111 diag (/tmp/p-diag.json, LEG_LEN 0.31 + headLift typed):** branches short 318 / mid
+  199 / stretched 0; D min 0.412 p50 0.655 max 0.925; sW min 0.862 p50 1.150 max 1.782; tuck != 0
+  on 185 (min -0.260); build[0] 1.1491 everywhere; [1] p10 0.453 p50 0.471 p90 0.598 p95 0.650 max
+  0.827; q0 p50 0.269 p90 0.389 max 0.596 (515/516/513/514/512/32); q1 max < 0.35; q2 > 70: only
+  357 (75.4); reach[3] median 0.4640, 0 misses; rider ratios 0.811-1.24, 0 misses.
+- **Session-110 run2 (out/check-t15p-s110-run2.log):** FAIL(14) build front extra goggles deck map
+  skin backdrop forest alike sharp furrow spruce colour; PASS the rest (place between posture
+  things(10/12) rider seen lens cloth boots face black trees snow labels glow texts player own work
+  errors, legs 1/517, neck PASS, stance 13/517). build says soles->hem p90 0.60. goggles 5/14 (9
+  x1.31, 126 0.12 low, 134 0.24 low, 357 x0.71+0.11 high, 471 x1.46). skin face #a27679 (12 light),
+  muzzle #7e444d (12 dark).
+- Session-110 run1 (before headLift): FAIL(15) incl. place/between/posture; goggles 2/14 (357 x0.54,
+  471 x1.35). Session-108 run1 / session-109 iso107 / session-105 baseline: see git history of out/
+  logs (baseline FAIL(12) = build rider front extra lens cloth deck map backdrop forest spruce
+  colour).
 - **goggles ratios (keys.json original, head-width units):** rim h/w and w/w per frame -
   9: 0.295/0.750, 66: 0.369/0.766, 126: 0.305/0.797, 134: 0.337/0.809, 180: 0.299/0.753, 222:
   0.326/0.724, 357: 0.490/0.859, 450: 0.313/0.727, 471: 0.300/0.769, 477: 0.338/0.768, 483:
@@ -178,18 +207,20 @@ Not reviewed since session 104 (T15f is a gates task; rubric scored in T18-T22).
 - **FPS = 30**; still/compare/strip frame args need the `f` prefix; still only overwrites listed frames.
 - **chest** linear interpolation gate 45 deg/90%; **hands** >=85% within 0.35 head-widths (targets
   are head-box RELATIVE in both gate and aimHands - head moves do not break it); **neck**
-  reach()[3] within 12% of its median in all but 5 frames - reach()[3] is hem->head over the BODY
-  world scale; with the T15p build + LEG_LEN 0.31 the constant is ~0.4640; stretched frames
-  (D>Lmax) give D/sW - LEG_LEN + 0.03. **legs** <=5 of 517 (q0 0.6, q1 0.35, q2 70); **stance**
+  reach()[3] within 12% of its median in all but 5 frames - reach()[3] = k/sW = HEAD_Y + cHead.y -
+  0.195 = 0.4640 (a CONSTANT at LEG_LEN 0.31 post-headLift: k0 has no LEG_LEN and no frame is
+  stretched; only a rig change to HEAD_Y/cHead.y/0.195 moves it, or a branch-split leg lift which
+  makes it bimodal); **legs** <=5 of 517 (q0 0.6, q1 0.35, q2 70; now 1/517 = 357 q2 75.4); **stance**
   <=26 crossed.
 - **build gate** (film.mjs BUILD probe): [c.dist(H)/hw, H.dist(S)/hw, bootBoxH*sc/hw, sc(head)/
   sc(body), headPx]; hw = head LOCAL box width x sc(body); kit() caches the head/boot LOCAL boxes
-  once per page. Gate statistics: [0] median in [1.05,1.3] (neckHw), [1] **p90** in [0.6,0.85]
-  (legHw) over ALL frames with a build (TURNS runs 0..516), [2] median in [0.24,0.42], [3] within 5%
-  of its median in all but 5 frames. **boxOf(bootL) cancels bootL's own matrixWorld - put boot
-  scale on an inner group.**
-- **rider gate**: head box area-ratio sqrt in [0.75,1.33] at the 85 uncut key frames (4 misses);
-  between keys, headPx vs the GEOMETRIC interpolation of the key headPx within x1.2 (8 misses).
+  once per page. Gate statistics: [0] median in [1.05,1.3] (neckHw, now constant 1.149), [1] **p90 =
+  s[floor(0.9*517)] = s[465]** in [0.6,0.85] (legHw) over ALL frames (TURNS runs 0..516), [2] median
+  in [0.24,0.42] (0.33), [3] within 5% of its median in all but 5 frames (1.000 everywhere).
+  **boxOf(bootL) cancels bootL's own matrixWorld - put boot scale on an inner group.**
+- **rider gate**: head box area-ratio sqrt in [0.75,1.33] at the 85 uncut key frames (4 misses; probe
+  shows 0 misses, ratios 0.811-1.24); between keys, headPx vs the GEOMETRIC interpolation of the key
+  headPx within x1.2 (8 misses).
 - **lens gate**: rim vertices' max signed distance OUTSIDE the head-mesh screen hull, in hull
   widths, at the 14 side views (limit 0.07, 2 misses). Head hull excludes the rim and transparent
   materials.
@@ -201,27 +232,40 @@ Not reviewed since session 104 (T15f is a gates task; rubric scored in T18-T22).
 - **posture gate**: headOver = [(cx_h-cx_b)/s, (cy_b-cy_h)/s] with the BOARD box as the second
   point (film.mjs line ~301: headOver uses b.head and b.board), s = sqrt(head box area);
   |ours - original| <= 0.4 head sizes on >=85% of the 67 frames (<=10 misses).
-- **skin gate**: medians of hood/face-behind-lens/cheek/muzzle/T over 32 key frames, at most 12
-  apart from the original (run2: face #a27679 vs #895860, muzzle #7e444d vs #8a473f fail).
+- **skin gate**: medians of hood/face-behind-lens/cheek/muzzle/T over the face-near key frames
+  (SPOTS at head-box-relative [.04,-.53], [.04,-.27], [-.2,0], [-.09,.1], [0,.13] from the face
+  anchor; 8x8 mean of a 2r box, r = max(3, .03*headW)), at most 12 Lab apart from the original
+  (run2: face #a27679 vs #895860, muzzle #7e444d vs #8a473f fail; originals: hood #454684, face
+  #895860, cheek #c07e67, muzzle #8a473f, T #5a2429).
 
 ## Gotchas (carry forward every one that still applies)
-- **T15p s110 (NEW)**: **headLift's typed-lift -> screen-y map is NOT affine** (the body rotation
+- **T15p s111 (NEW)**: **build [1] p90 = s[465] — the gate fails by ONE frame (466 < 0.6, need
+  <= 465)**, and **[1] ≈ 1.149*q0 + 0.165** — the build gate and the legs q0 limit fight over the
+  same hem height; q0 max is 0.596 (frames 512-516, 32, all MID branch). **62% of frames are in the
+  SHORT branch** (leg = legMin floor) because headLift shrank D — the short cluster ([1] ~0.47) is
+  what keeps p90 down. **k0 = (HEAD_Y + cHead.y - 0.195)*sW = 0.464*sW has no LEG_LEN** — build[0]
+  and neck are LEG_LEN-invariant while no frame is stretched. **tuck (185 frames, min -0.26) pulls
+  the hem down and partially cancels any lift**; LMAX = LEG_LEN*1.12 so a bigger LEG_LEN also
+  reduces tuck. **The head's screen place = Xh's projection in EVERY branch** (mid/stretched X = P,
+  short X slides ALONG the ray through Xh) — rig changes that only move leg/hem do NOT invalidate
+  the typed headLift tracks; changes that move Xh (HEAD_Y, crouch fold pivot HIP_Y) do.
+- **T15p s110**: **headLift's typed-lift -> screen-y map is NOT affine** (the body rotation
   follows D, so the base vector moves with the lift): solve in-page on the stashed Xh, then
-  SECANT-CORRECT on the typed values (two typed rounds + one secant step got all 87 frames to
+  SECANT-correct on the typed values (two typed rounds + one secant step got all 87 frames to
   <=12 px). **The head's screen place is rig-derived** - unifyRider puts the head middle on the
   camera ray through the pre-unify head place; headLift shifts that ray; the mid-branch leg
-  (= D - torsoW), hips and jacket axis follow, the board does not. **Rig-constant changes (LEG_LEN,
-  HIP_Y, HEAD_Y) invalidate the typed headLift tracks** - re-solve after any of them.
+  (= D - torsoW), hips and jacket axis follow, the board does not. **Rig-constant changes that move
+  Xh (HEAD_Y, HIP_Y via the fold pivot) invalidate the typed headLift tracks** - re-solve after.
 - **T15p s109**: **goggles RIM_SY is thin-margined (3/3 at every uniform scale at the old head
   depth)**; f357 is a permanent miss. **Isolation recipe works**: checkout the older src, full
   check, diff logs, restore.
-- **T15p s108**: **LEG_LEN is double-edged** - raising it lowers reach on stretched frames (neck
-  good) but moves the hem UP (legs q0) and raises posture/things misses. The hem marker
-  (body.userData.hem at body-local 0.195) is the gate's reference - do NOT move it. The build
-  channel scales rider.root; unifyRider's sW reads rider.root.scale.x; boot scale lives on an
-  INNER group under the exported bootL; the CLOTH trouser sample point moves with the boot box
-  top; surfZ bulges are inside-only; the offline fitters still carry OLD rig constants (head 0.58 /
-  LEG_LEN 0.165 / boot top 0.185) - update before re-fitting.
+- **T15p s108**: **LEG_LEN is double-edged** (pre-headLift context: stretched frames existed then;
+  now there are none) - the hem marker (body.userData.hem at body-local 0.195) is the gate's
+  reference - do NOT move it. The build channel scales rider.root; unifyRider's sW reads
+  rider.root.scale.x; boot scale lives on an INNER group under the exported bootL; the CLOTH
+  trouser sample point moves with the boot box top; surfZ bulges are inside-only; the offline
+  fitters still carry OLD rig constants (head 0.58 / LEG_LEN 0.165 / boot top 0.185) - update
+  before re-fitting.
 - **T15p s107**: boot scale on inner group; boots albedo #1d2d53 + fillT 0.02 (cloth 8.0);
   unifyRider sW reads root.scale; jacket #242955 + fillT 0.02 (cloth 6.9); trousers cream #efe6d8
   (cloth 11.9 tight). The skin gate (hood #454684 etc.) is separate - do not touch the hood albedo
@@ -238,8 +282,8 @@ Not reviewed since session 104 (T15f is a gates task; rubric scored in T18-T22).
 - **Boots albedo history**: #263c5f -> #2e4070 (too bright) -> #1d2d53 (pass). bootLite #5467a5 UNUSED.
 - **Snow grain**: five octaves in scene.js ground onBeforeCompile; amps give x1.40.
 - **In-page probes**: always `cam.updateMatrixWorld(true)` before project(); camera = __film.camera
-  (not in the scene graph); keys.json is 403 in-page - inline it; `import('three')` works in-page;
-  canvas.toDataURL() after an awaited seek gives a frame for a/b sheets.
+  (not in the scene graph); keys.json is 403 in-page - inline it (probe-t15p.mjs injects it);
+  `import('three')` works in-page; canvas.toDataURL() after an awaited seek gives a frame for a/b sheets.
 - **T15e model (pass 6)**: needles dominate, pillows accents; needle fringe on MIDDLE tiers only;
   T 8/9; fir has NO fillT override; do NOT starve the dark share with white pillows.
 - **things at the 10-12 zone**: do not add background green behind a thing box.
@@ -284,14 +328,8 @@ Not reviewed since session 104 (T15f is a gates task; rubric scored in T18-T22).
   change re-tune gated albedos.
 - **ALWAYS seek per frame in an in-page solver.** Page smoke test after ANY typing change.
 - **Re-run the head solve after ANY change to bodyTurn/yaw/lean or that moves the head origin** -
-  EXCEPTION: the T15m head compensation keeps the head's world transform EXACTLY. (T15p DID move
-  the head origin +0.06 - the face gate may drift; budget is 12 misses, currently 3.)
-- The object sheets light the model neutrally: judge things by probe/gate numbers, SHAPE by sheets;
-  judge COMPARE-sheet colours from full-res still crops.
-- **A transparent material can only blend TOWARDS its own lit colour**; MeshBasicMaterial has NO
-  emissive. Vertex colours multiply the material colour. The edit tool is atomic; surgical multi-line
-  source surgery = python heredoc (or write the script to a file and run it - heredocs inside a
-  combined command silently failed once in session 110).
+  EXCEPTION: the T15m head compensation keeps the head's world transform EXACTLY; and (session 111)
+  a LEG_LEN change does NOT move the head's screen place at all.
 - **The stance sign trap**: stance' = folded(boardYaw - bt). **fitLock in src/shots is OFFLINE-ONLY**.
 - **Hand-built ribbons: wind counter-clockwise seen from the camera's side.** Small bright dots do not
   survive a cascaded gaussian; COMP_FRAG add tinted warm.
@@ -324,9 +362,10 @@ Not reviewed since session 104 (T15f is a gates task; rubric scored in T18-T22).
 - **shots/still is re-rendered each session; re-render before the next probe after ANY model change.**
 
 ## Known problems / blockers
-- **T15p's remaining blockers: build [1] p90 at the band edge (0.60), goggles 5/14 (parallax after
-  the head-depth change), skin face/muzzle 12 apart - all three caused by the headLift depth change
-  (see Next step 1-3). Everything else in T15p's done-when passes.**
+- **T15p's remaining blockers: build [1] (fix chosen: LEG_LEN ~0.42, NOT yet applied), goggles
+  5/14 (parallax after the head-depth change; RIM_SY ~0.71 thin-margined), skin face/muzzle 12
+  apart (view angle on the face changed with the headLift depth change).** Everything else in
+  T15p's done-when passes.
 - **External failing gates** (NOT T15p's to own): front/deck + S15 504/514 banner-in-front (T15q),
   map/sharp/furrow (T15r/T16), backdrop/extra (T15n), forest/spruce (T15s), alike (T15t), colour
   mean (T05c/T19-21).
