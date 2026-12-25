@@ -3,52 +3,71 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-T15g1 ("The rider's build and the posture") is **DONE** (session 73, commit db730f6).
-`check` out/check-t15g1-s73-final2.log: PASS contract/cuts/repeat/ground(2/242)/side(2/46)/steady/
-stance(9/517)/**posture(2/67, median 1.30)**/boots(259/259)/**face(85/85)**/skin/black/**labels**
-(weakest x0.52)/glow/texts/player/own work/errors. FAIL place/between/shape/size(88%)/horizon/
-slope/things(32)/trees/snow/colour - ALL external owners (T15h/T15g2/T15j/T15e/T15f/T05c/T19-21);
-the PASS set is identical to the session-73 baseline (out/check-t15g1-s73-base.log, whose `tail -60`
-cut only the first `contract` line). Posture misses are now ONLY 170 S07 and 507 S15 - size/
-distance reads (remake head x1.59/x1.29 of the original's) owned by T19/T20.
+T15g2 ("The big jump and the hanging hips") is **PARTIAL** (session 74, commit after this note):
+the SLOPE half is done and verified; the HIP-HANG half (the task's first bullet) is NOT started.
+`check` out/check-t15g2-s74-run1.log: PASS contract/cuts/repeat/**ground(0/242, was 2/242)**/side(2/46)/
+**slope(0/80, was 4/80)**/steady(max step 68)/stance(9/517)/posture(3/67, median 1.30)/boots(259/259)/
+face(85/85)/skin/black/labels(weakest x0.52)/glow/texts/player/own work/errors.
+FAIL place(median 1.3, p90 5.3, 33 >10% - S16/S17 map + bell 327/333 external set)/between/shape/
+size(88%, unchanged from baseline)/horizon/things(32)/trees/snow/colour - ALL external owners
+(T15h/T15g2-hiphang? no: T15h/T15j/T15e/T15f/T05c/T19-21); posture went 2->3 misses (498 S15) but
+stays PASS. **run1 is the new "no line that passed may fail" baseline.**
 
-## What session 73 changed (do not revert)
-1. **The crouch folds**: new `CROUCH_FOLD = 0.45` (rad per unit) exported from src/models/capybara.js
-   next to CROUCH_DROP. main.js applyShot sets `rider.body.rotation.x = fold` and compensates the
-   pivot at the HIPS: `body.position.y = 0.07 + BODY_CEN*(1-rk) - CROUCH_DROP*cr + HIP_Y*(1-cos fold)`,
-   `body.position.z = -HIP_Y*sin fold` (rotate about the origin then shift so the hip point stays).
-   Mirrored in scripts/fit-t02.mjs setPose. **fit-t10c.mjs / fit-t10d.mjs replicas are NOT mirrored**
-   (board-centric fits; their body box is now slightly stale if re-run - re-check before trusting).
-   bridgeLegs re-aims the legs in body space so the bridge survives the fold automatically.
-2. **s12.js**: crouch `[[393,0.15],[399,0.15],[405,0.5],[414,0.2],[426,0.5],[444,0.9],[450,1.1],[454,0.9]]`
-   (the old single key clamped 393-425 at 0.6; the drops stay small because the original's head at
-   426-454 is already 1.0-1.2 head sizes - a deeper drop breaks posture before the fold reads);
-   armL/armR wrapped in front at 426-454 `[-0.25,-0.9,0]` (the old 0.4 spread read as arms at the
-   sides on a standing rider). riderScale=boardScale 0.85 flat 426-454 KEPT (session 72).
-3. **Clamp fixes**: s07 crouch `[[165,0.1],[186,0.15],[204,0.6]]` (the jump beats were parked at
-   0.6); s14 crouch `[[464,0.6],[477,0.6],[483,0.6]]` (an attempt at 0.25-0.35 RAISED the head above
-   baseline at 471/477 - the fold carries the drop, values stay); s10 crouch adds `[351,0.6],[354,0.7]`
-   (spin tuck) and `[357,0.2],[360,0.2]` (the landing EXTENDS, original up 1.26); s04 114 crouch
-   0.6->0.35 (swing-up); s13 crouch `[[455,0.4],[459,0.3]]` (remake read the head low there).
-4. **Head solve re-run three times** (after each crouch change; scripts/solve-head.mjs -> out/solve-
-   head.json, scripts/type-head.mjs): 85 frames, 0 predicted fails, clamps f192 20.3px / f204 7.9px /
-   f211 1.9px / f348 18.3px. face 85/85 throughout.
-5. Logs: out/check-t15g1-s73-base.log (session start), -run2.log (first fold, tail only),
-   -final.log, -final2.log (final, after the s14 revert + solve).
+## What session 74 changed (do not revert)
+1. **src/shots/s10.js, frames 339-348** (the pre-jump board was nose-to-camera and standing on one
+   end; slope f342/f345 and the ground tilt at 342 were the complaint, and boardOff z 0.45-0.49 made
+   the hips hang 0.45 m in front of the boots - the float on the 342 sheet):
+   - boardYaw: 339 -1.000, 340 -0.670, 341 -0.520, 342 -0.350, 343 -0.170, 344 0.040, 345 0.350,
+     346 -0.473, 347 -1.297, 348 -2.700 (was -3.093). World yaw = rider yaw + boardYaw stays
+     -17..+20 deg over 340-347 (flat side-on like the original); the spin re-starts at 348 (world
+     -34 deg, slope -18 vs the original's -23) and the 347->348 step is 44 deg, inside the 45 deg
+     jump budget. 349+ untouched.
+   - boardPitch: 340-345 all 0.050 (was a ramp to 0.974), 346/347 0.450 (take-off nose-up), 348 0.418.
+   - boardOff z: 340 0.100, 341 0.080, 342 0.060, 343 0.040, 344 0.020, 345 0.000 (x/y kept);
+     pos gains keys 340 [-0.41,-0.10,1.70], 341 [-0.49,-0.10,1.67], 343 [-0.65,-0.06,1.95],
+     344 [-0.74,-0.04,2.29] and 345 z 2.42->2.64 so the board keeps its old world z (boxes hold:
+     342 board place 2.4% size 0.93, 345 2.8% size 1.21).
+   - boardRoll UNCHANGED (negative = underside at 339-347 where the original shows the deck): flipping
+     the sign would break the spin roll chain (348+ carries the side keys 354/360). Accepted residual
+     for T20 (decisions.md).
+2. **src/shots/s15.js**: boardYaw 498 1.170, 499 1.130, 500 1.090, 501 1.050, 502 0.600, 503 0.150
+   (was 6.281..5.993 = side-on): world yaw = boardYaw here (rider yaw 0, bodyTurn clamped at 0.16
+   cancels) so the board POINTS AT THE CAMERA at 498/501 (end <= 35, slope string keys pass) and is
+   back side-on by 504 (slope +9). fitLock boardYaw 498/501 updated to 1.170/1.050. Costs 4 fast
+   steady frames (497->498 68 deg; 501->502->503->504 ~26/26/22 deg) inside the 15-frame budget;
+   the S15 turn total stays under TURN 330. Consequence accepted: posture 498 flips to a miss
+   (1.4 up vs 1.8) because the end-on board box is smaller; posture still PASS 3/67.
+3. Logs: out/check-t15g2-s74-base.log (session start, = session-73 final2), -run1.log (final, both
+   edits in). Still/strip/compare outputs for 342/345/347/498/501/504 and strip f336-f360 on disk.
 
-## Next step (session 74)
-**T15g2** ("The big jump and the hanging hips"), the next `[ ]` task:
-- slope: S10 340-347 (board nose-to-camera/upright until f346; gate names 342/345) and S15 498/501
-  (board must point at the camera; steady allows 330 in S15, slope only 2 misses); S10 360 rider/
-  board sides wrong (board 28% off).
-- hip-hang: S02/S04/S05/S12/S13 hips hang up to 1.4x the upper-body length in front of/behind the
-  boots. **The S12 393/399 case seen on the sheet: the remake's body FLOATS above the board** -
-  boardOff z 0.45 at 399 pushes the board 0.45 m forward of the hips and the trouser bridge (LMAX
-  0.185) cannot span it, so jacket/hem hang with a gap. Enlarging the body about the camera until
-  hips and boots are equally far leaves the picture unchanged (tried upstream: no line worse).
-- Then `node tools/film.mjs check`: posture must stay PASS (currently 2/67, budget 10; borderline
-  rows 357 S10 0.40, 204 S07 0.39, 498 S15 0.40, 90 S04 0.39, 291 S10 0.39 can flip - watch them),
-  labels/face/size must not move off final2, no line that passed in run2/final2 fails.
+## Next step (session 75)
+**Finish T15g2: the hip-hang** (task's first bullet; NOT gated, but listed):
+- In S02 (32/39/49 boardOff z -0.29/-0.50/-0.39), S04 (84-90 z 0.36-0.50), S05 (134 z 0.45),
+  S12 (393-404 ramp to 0.45 at 399), S13 (463 z 0.28) the hips hang up to 1.4x the upper-body length
+  in front of/behind the boots in DEPTH; the trouser bridge (LMAX = LEG_LEN*1.12 = 0.185) cannot span
+  it, so jacket/hem hang with a gap (the S12 393/399 float seen on the sheet).
+- Prescribed fix (task text): **enlarge/shrink the BODY about the CAMERA until hips and boots are
+  equally far - the picture cannot change** (points only slide along their view rays). Recipe:
+  in src/main.js applyShot, BETWEEN `rider.board.position.set(bo...)` and `bridgeLegs(rider)`:
+  `rider.root.updateMatrixWorld(true)`; hip world = rider.body.localToWorld(0, HIP_Y, 0) into a
+  scratch Vector3; dHip = |hip - camera.position|; boots mid = mean of bootL/bootR
+  matrixWorld positions; dBoot = |mid - camera.position|; kh = dBoot/dHip clamped to (0.8, 1.25),
+  1 when outside; if kh != 1: c = camera.position transformed by rider.root.worldToLocal; then
+  `rider.body.position.multiplyScalar(kh).addScaledVector(c, 1 - kh)` and
+  `rider.body.scale.setScalar(rk * kh)` (rk is the riderScale value already in scope; the scale was
+  set earlier in applyShot). bridgeLegs then sees hips at boot depth: span = the lateral on-screen
+  offset only, tuck shrinks, the hem reaches the boots.
+- VERIFY (do not skip): compare S02 S04 S05 S12 S13 (per-key place/size/posture rows) + stills
+  f399 f393 f90 f134 f39 + strip f393 f405; then FULL `node tools/film.mjs check > log 2>&1`.
+  WATCH ROWS: posture misses 170/507/498 now, borderline 357 S10 0.40, 204 S07 0.39, 90 S04 0.39,
+  291 S10 0.39, 102 0.36, 333 0.35, 444 0.32 (budget 10 misses); place median must not exceed 1.3;
+  size must not drop below 88%; no line that passed in run1 fails. The equalisation changes bridgeLegs'
+  tuck, and tuck moves body.position.y ON SCREEN - if place/size regress at the hip-hang frames,
+  the fallback is the S10 340-345 treatment per shot (boardOff z to ~0 + pos keys compensating the old
+  board world z), which moves board boxes and needs the place re-read; or accept and note.
+- Then tick T15g2 [x] (Done-when gates already pass in run1; the strip was looked at this session).
+- Also cheap and worth a look if time: S10 353 the remake rider reads about half the original's size
+  in strip f336-f360 (pre-existing, pos track 351/354; place gate has no key at 353) = T20 note.
 
 ## Probe workflow (BUILT + VERIFIED - reuse, do not rebuild)
 1. Render the frame set (78 frames, samples 4): `node tools/film.mjs still f0 f9 f21 f31 f51 f54 f57
@@ -79,34 +98,44 @@ geometry.boundingBox. The uniform halo sprite stays faint (0.1). The warm label 
 label regresses, check the shot's focus before touching materials.
 
 ## Measured numbers
-- final2: PASS contract/cuts/repeat/ground(2/242)/side(2/46)/steady/stance(9/517)/
-  **posture(2/67, median 1.30)**/boots(259/259)/**face(85/85)**/skin/black/**labels**/glow/texts/
-  player/own work/errors; FAIL place(median 1.2 within 1%, p90 5.3, 33 >10% - S16/S17 map + bell
-  327/333 external set)/between/shape/size(88%)/horizon(7/108)/slope(4/80)/things(32 - T15j, wobbles
-  30-32 between runs)/trees(11/13)/snow(x0.23)/colour(12.6, worst f49 31.9 - S02 rider, T19/T05c).
-- Posture row budget (dist, 0.4 fails): 170 0.54, 507 0.43 (misses); 357 0.40, 498 0.40, 204 0.39,
-  90 0.39, 291 0.39, 102 0.36, 333 0.35, 444 0.32 (borderline passes).
+- run1 (= new baseline): PASS contract/cuts/repeat/ground(0/242)/side(2/46)/slope(0/80)/steady/
+  stance(9/517)/posture(3/67, median 1.30)/boots(259/259)/face(85/85)/skin/black/labels/glow/texts/
+  player/own work/errors; FAIL place(median 1.3 within 1.3%, p90 5.3, 33 >10% - S16/S17 map + bell
+  327/333)/between(37/313)/shape(15/133)/size(88%)/horizon(7/108)/things(32)/trees(11/13)/snow(x0.23)/
+  colour(12.6, worst f49 31.9 - S02 rider, T19/T05c).
+- Posture row budget (dist, 0.4 fails): misses 170 S07 0.54, 507 S15 0.43, 498 S15 0.40; borderline
+  passes 357 S10 0.40, 204 S07 0.39, 90 S04 0.39, 291 S10 0.39, 102 S04 0.36, 333 S10 0.35,
+  444 S12 0.32.
+- Steady: max step 68 deg (S15 497->498); fast frames (>20 deg, >45 in 346-360) budget 15 of 517 -
+  S15 now spends ~4 (497->498, 501->502, 502->503, 503->504), S10 347->348 is 44 (under 45).
 - Fill constants: FILL_T 0.035, FILL_LIT 4.0, K_MAX 10 (src/shadefill.js). Black gate margin depends
   on FILL_T - do not lower it globally without re-checking black. Gate vs probe: probe <= 13.
 
 ## Rubric scores
-Not reviewed (T15g1 is a build/posture task; rubric scored in T18-T22).
+Not reviewed (T15g2 is a build/pose task; rubric scored in T18-T22).
 
 ## Calibration (reuse this)
 - **The posture gate**: headOver = head-box centre minus board-box centre, divided by sqrt(head box
   area), per key frame with both boxes uncut; >=85% within 0.4 head sizes. Original median 1.36.
-  The remake's median is now 1.30. The body box INCLUDES the head (body top == head top); the board
-  box excludes the boots.
+  Remake median 1.30. The body box INCLUDES the head (body top == head top); the board box excludes
+  the boots. An END-ON board box is small, so its centre moves headOver - expect flips at end-on keys.
+- **The slope gate**: numeric `slope` in keys.json = the board's screen angle (deg, + down-to-the-right,
+  mod 180); a string "points at the camera" passes when `end` (board length axis vs the camera line of
+  sight, horizontal) <= 35 deg. `side` = which face we see (top/underside) at 46 keys. `end` and `side`
+  are what the boardYaw/roll/pitch solve; world board yaw = rider yaw + boardYaw (bodyTurn cancels).
+- **The steady gate**: per-frame board orientation step <= 20 deg (45 in 346-360), at most 3% of 517
+  frames over; per-shot turn total <= TURN {S10 700, S15 330, ...}; board length vs body length within
+  x0.86-1.16. turned() uses the trace with the (x,z)->(-x,-z) flip, so a half turn about the board's
+  own normal counts as no turn - chain boardYaw in mod-180 terms.
 - **The crouch**: CROUCH_DROP 0.10 body-local per unit + CROUCH_FOLD 0.45 rad/unit hip pivot
-  (session 73). Head drop per unit ~0.115 m (drop) + ~0.1 m (fold at 0.45 rad). At S12 distances
-  that is ~0.3-0.4 head sizes per unit - posture budget is the binding constraint, the fold is what
-  makes it READ.
+  (session 73). Head drop per unit ~0.115 m (drop) + ~0.1 m (fold). Posture budget is the binding
+  constraint; the fold is what makes it READ.
 - **The labels gate**: per lit label frame, `letters()` on the word box: bright = min of the two
-  halves' 92nd percentile of the high-pass (L - two box blurs, R = 0.45*h), dark = -max of the two
-  8th percentiles; bad when dark > max(15, 2*o.dark) ("dark lettering") or clear = bright ratio < 0.5.
+  halves' 92nd percentile of the high-pass; dark = -max of the two 8th percentiles; bad when
+  dark > max(15, 2*o.dark) or clear = bright ratio < 0.5.
 - **The skin gate**: four 8x8 samples as parts of the measured head box around the face marker -
-  hood [.04,-.53], "face behind the lens" [.04,-.27], cheek [-.2,0], muzzle [-.03,.13]; radius
-  max(3,.03*w); 32 near frames; medians, Lab <= 12 each.
+  hood [.04,-.53], "face behind the lens" [.04,-.27], cheek [-.2,0], muzzle [-.03,.13];
+  radius max(3,.03*w); 32 near frames; medians, Lab <= 12 each.
 - **The things gate (T15j)**: per thing, Lab pixels of the middle 80% of the ORIGINAL and the remake
   box over all key frames (S16/S17 excluded), k-means-ish groups; lack = original groups with remake
   share < 0.5x, extra = remake groups with original share < 0.4x; at most 12 total. Owned by T15j.
@@ -120,7 +149,8 @@ Not reviewed (T15g1 is a build/posture task; rubric scored in T18-T22).
 - **The face gate**: head.userData.face Object3D at (0,0,0.198); head rotation order YXZ (turn y,
   nod x, tilt z); headNod/yaw/tilt tracks keyed AT the 84+1 face frames only. solve-head.mjs +
   type-head.mjs re-solve them; type-head is idempotent. **A crouch/fold change on a face frame moves
-  the head's world orientation -> RE-RUN the solve** (session 73 did it three times).
+  the head's world orientation -> RE-RUN the solve** (session 73 rule). A camera-about-body scale
+  (hip-hang equalisation, ground trick) does NOT move projected boxes or orientations - no re-solve.
 - **The bodyTurn smoothing rule**: outlier = |bt - median(neighbours +-5 excl. self)| > 1.0;
   contiguous runs linearly interpolated.
 - **The stance/ground/steady/slope/side/size gates**: as in session-64 handoff; board Euler order
@@ -136,8 +166,9 @@ Not reviewed (T15g1 is a build/posture task; rubric scored in T18-T22).
 
 ## Gotchas (carry forward every one that still applies)
 - **The tool lands commits mid-session**: never let a gate that PASSED at a baseline fail; the
-  references: out/check-t15g-start.log (session-70 baseline, OLD things gate), run2/final2 logs.
-  The things gate failing is T15j's, not a regression (it wobbles 30-32 between runs).
+  references: out/check-t15g-start.log (session-70 baseline, OLD things gate), out/check-t15g1-s73-
+  final2.log, out/check-t15g2-s74-run1.log (current baseline). The things gate failing is T15j's,
+  not a regression (it wobbles 30-32 between runs).
 - **THREE.Color is linear; canvas pixels are sRGB**.
 - **A mapped material's emissive must not ride a dark map per-texel**; keep the fill uniform.
 - **The fill lifts every box-median**: after any global light change, re-tune gated albedos.
@@ -163,7 +194,7 @@ Not reviewed (T15g1 is a build/posture task; rubric scored in T18-T22).
 - Screen-y reasoning about ground position is unreliable when the camera tilts up: unproject.
 - effects read `mod.fx` and the rider tracks; Point sizes need uScale per frame. Goggle spray anchor
   is head.localToWorld. Shot tracks keyed in FRAMES; every rider pose channel reset every applyShot
-  (including `crouch` and now body.rotation.x/z); applyLight/applyGlow reset every light they touch.
+  (including `crouch` and body.rotation.x/z); applyLight/applyGlow reset every light they touch.
   With `?film=1` the page must not run its own drawing loop. Never start Audio.play() at page load.
 - World convention: camera looks along -z, picture-right +x, up +y; snow y=0; rider yaw 0 faces
   camera; lean + tips toward -x; rider's LEFT is +x; the board's length axis is body-local x, the
@@ -198,19 +229,23 @@ Not reviewed (T15g1 is a build/posture task; rubric scored in T18-T22).
   baseline auto-focus distances (`focusDist` track); RE-MEASURE them if the s11 rider pos moves.
 - **A crouch track's values are bounded by the posture budget, not by the sheet**: session 73's
   first instinct (deep drops at S12) would have broken posture; the fold is the visual lever.
+- **fit-t10c.mjs / fit-t10d.mjs replicas are NOT mirrored** (board-centric fits); if the hip-hang
+  equalisation lands in applyShot, mirror it there too or re-check before trusting their numbers.
+- **boardOff z is root-local and the root is yawed**: a z offset is not a world-z offset; compensate
+  with pos keys when you change it (session 74, s10 340-345).
 
 ## Known problems / blockers
 - **T05c (pre-existing failing line)**: colour mean 12.6, worst f49 31.9 (S02 rider) - owned by
   T19/T20/T21 EXCEPT S02 (S02-only light/material work). S02 also reads: rider ~1.5x too big on
   screen, head turn wrong, rider too dark (T19), sun/long shadow missing (T19).
-- **T15g1 residuals (accepted)**: posture misses 170 S07 / 507 S15 (size/distance reads, T19/T20);
-  borderline posture rows 357/498/204/90/291 at 0.39-0.40; S10 360 landing read (reclined torso +
-  white bib gap between the boots - the known trouser-sliver/knee-pad build note; fix idea: raise the
-  hem a touch or shrink the pads, they are extras - pose itself is T20); S05 upright arms-out (T19);
-  S12 393/399 body floats above the board (boardOff span > leg LMAX - T15g2 hip-hang).
-- **The new-tool geometry gates**: T15g2 (slope S10 340-347/360 + S15 498/501 + hip-hang), T15h
-  (horizon above S12 405-444 + S16 534-550, S16 camera drift = between/shape map failures), T15j
-  (things share gate, 32 wrong).
+- **T15g2 residuals (accepted)**: posture misses 170 S07 / 507 S15 / 498 S15 (498 = the end-on board
+  box, budget 10); borderline posture rows 357/204/90/291 at 0.39-0.40; S10 339-347 board shows its
+  UNDERSIDE where the original shows the deck (roll sign vs the spin chain - T20); S10 353 rider
+  reads ~half size in strip f336-f360 (no key at 353, T20); S10 348 board size x1.46 (miss family
+  of the spin frames, size line already failing at baseline); S05 upright arms-out (T19);
+  S12 393/399 body floats above the board (hip-hang - session 75).
+- **The new-tool geometry gates**: T15h (horizon above S12 405-444 + S16 534-550, S16 camera drift =
+  between/shape map failures), T15j (things share gate, 32 wrong).
 - **The remaining external gates**: trees 11/13 (T15e), snow x0.23 (T15f), S12 fan spray blow-out at
   426/444 (T15f), S04 carve arms not hand-on-snow (T09/T19).
 - **T15i**: the bell's shape (slender flared rim, small holly, flat bow) - geometry moves the measured
@@ -222,4 +257,4 @@ Not reviewed (T15g1 is a build/posture task; rubric scored in T18-T22).
 - T15 residuals (accepted): S10 cloud ~half as dense at 357-360; S03/S04 spray softer/taller; S02
   long rider shadow missing (T19).
 - **Owed offline-only**: s04 fitLock O-map boardYaw at 78/84/90 (page never reads it).
-- side gate: 102 S04 is a miss (2/46, PASS at the 90% limit) - watch it in T15g2.
+- side gate: 102 S04 is a miss (2/46, PASS at the 90% limit) - watch it in later work.

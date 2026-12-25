@@ -1283,3 +1283,21 @@ Session 7 (T03a finish, strips S09-S11):
   head-solve cycle and the size line is external anyway. S10 360 landing read (reclined torso,
   white bib gap) left as the known residual - pose is T20, and the hem/pad build fix would move
   the body box on every frame for one non-done-when sheet.
+
+## Session 74 (T15g2, partial)
+- S10 340-347: board laid FLAT and SIDE-ON (boardPitch 0.05, boardYaw re-chained so world yaw stays
+  -17..+20 deg, boardOff z brought to ~0 with root-pos compensation) instead of the old nose-to-camera
+  sweep: slope f342/f345 and the ground tilt at 342 were the gate's complaint, and the old chain made the
+  hips hang 0.45 m in front of the boots (the float on the 342 sheet). The spin re-starts at 348 (boardYaw
+  -2.700, world -34 deg) so the 347->348 step stays inside the 45 deg jump budget.
+- S15 498/501: boardYaw re-chained to 1.170/1.050 rad (world 67/60 deg) so the board POINTS AT THE CAMERA
+  (end <= 35) as the original does; back to side-on by 504 (slope +9). Costs 4 fast steady frames
+  (497->498 68 deg, 501->504 ~25 deg x3) inside the 15-frame budget; S15 turn total stays under 330.
+- ACCEPTED: posture 498 S15 flips from borderline pass (0.40) to miss (1.4 vs 1.8 up) because the end-on
+  board box is smaller; posture still PASSes 3/67 (budget 10). Not chased: the head box is right, the
+  board box centre moved under the end-on orientation.
+- ACCEPTED (residual, T20): the board shows its UNDERSIDE at S10 339-347 where the original shows the deck:
+  flipping the roll sign would break the spin's roll chain continuity (348+ carries the side keys 354/360);
+  left as-is, slope/side/size gates unaffected.
+- DEFERRED to session 75: the hip-hang equalisation (scale body about camera until hips and boots are
+  equally far) in main.js applyShot - recipe in the handoff Next step; not gated, so the task stays [~].

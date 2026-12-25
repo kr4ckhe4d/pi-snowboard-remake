@@ -716,7 +716,15 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
   where the original crouches. Residuals handed on: 357 S10 posture 0.40 and 204 S07 0.39 and 498
   S15 0.40 are borderline passes; S10 360 landing read (reclined torso + white bib gap between
   boots) is the known build/pose residual (T20; hem-raise/pad-shrink fix idea in the handoff).
-- [ ] **T15g2 The big jump and the hanging hips** (split of T15g session 70).
+- [~] **T15g2 The big jump and the hanging hips** (split of T15g session 70).
+  NOTE session 74 PARTIAL: the slope half is DONE and verified (out/check-t15g2-s74-run1.log): slope
+  0/80 PASS (was 4/80), ground 0/242 PASS (was 2/242), steady/stance/boots/face/side PASS, posture PASS
+  3/67 (498 S15 flipped to a miss, budget 10), size 88% unchanged, every other line identical to the
+  session-74 baseline; `strip f336 f360` looked at: flat side-on pre-jump then the spin, like the
+  original. S10 340-347 board flat+side-on under the hips (boardOff z ~0 + pos compensation), spin
+  re-starts at 348; S15 498/501 board points at the camera (boardYaw 1.170/1.050), side-on by 504.
+  LEFT: the hip-hang equalisation (the task's first bullet; not gated) - recipe in the handoff Next
+  step - then re-run the full check (posture/place/size watch rows listed there) before ticking.
   - In S02, S04, S05, S12 and S13 the hips hang up to 1.4 times the length of the upper body in front
     of or behind the boots, seen from the camera. Enlarging the body about the camera until both are
     equally far away leaves the picture as it is (tried: no line gets worse).

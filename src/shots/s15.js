@@ -87,7 +87,10 @@ export default {
     // T10c fit (out/fit-t10c-run2.txt, YXZ order): the side-on ride in at 488-492, the turn to
     // the camera at 498-501, the hop and the fly-past; 495/497 keep their old values as the
     // waypoints of the turn, 525 the exit
-    boardYaw: track([[488, 8.313], [489, 8.165], [490, 8.017], [491, 7.869], [492, 7.721], [493, 7.742], [494, 7.764], [495, 7.786], [496, 7.402], [497, 6.759], [498, 6.281], [499, 6.147], [500, 6.014], [501, 5.881], [502, 5.937], [503, 5.993], [504, 6.049], [505, 6.010], [506, 5.971], [507, 5.931], [508, 5.884], [509, 5.837], [510, 5.789], [511, 5.605], [512, 5.421], [513, 5.237], [514, 5.209], [515, 5.136], [516, 5.108]]),
+    // T15g2: at 498/501 the original's board POINTS AT THE CAMERA (slope "points at the camera",
+    // end <= 35 deg); the old chain kept it side-on (end 89/66). World yaw = boardYaw here (rider
+    // yaw 0, bodyTurn clamped); 67 deg at 498, 60 at 501, then back to side-on by 504 (slope +9)
+    boardYaw: track([[488, 8.313], [489, 8.165], [490, 8.017], [491, 7.869], [492, 7.721], [493, 7.742], [494, 7.764], [495, 7.786], [496, 7.402], [497, 6.759], [498, 1.170], [499, 1.130], [500, 1.090], [501, 1.050], [502, 0.600], [503, 0.150], [504, 6.049], [505, 6.010], [506, 5.971], [507, 5.931], [508, 5.884], [509, 5.837], [510, 5.789], [511, 5.605], [512, 5.421], [513, 5.237], [514, 5.209], [515, 5.136], [516, 5.108]]),
     boardRoll: track([[488, -0.520], [489, -0.520], [490, -0.521], [491, -0.522], [492, -0.522], [493, -0.465], [494, -0.407], [495, -0.350], [496, -0.293], [497, -0.235], [498, -0.178], [499, -0.031], [500, 0.117], [501, 0.264], [502, 0.143], [503, 0.021], [504, -0.100], [505, -0.172], [506, -0.244], [507, -0.316], [508, -0.393], [509, -0.471], [510, -0.548], [511, -0.533], [512, -0.517], [513, -0.502], [514, -0.489], [515, -0.475], [516, -0.462]]),
     // T10c fit (out/fit-t10c-run2.txt): the hop under the banner tilts the board towards the
     // camera (501 pitch 0.40, board h 169 px); the fit replaces the old by-eye values
@@ -123,7 +126,7 @@ export default {
     // the board is side-on at 488-492 and turns to the camera at 498-501; the T10c fit (YXZ
     // order: yaw about the vertical) is locked here so a later fit-t02 run cannot override the
     // typed tracks with old-order values
-    if (ch === "boardYaw") return { 488: 5.171, 492: 4.579, 498: 3.139, 501: 2.739, 504: 2.907, 507: 2.789, 510: 2.647, 513: 2.095, 516: 1.966, 525: 1.966 }[f];
+    if (ch === "boardYaw") return { 488: 5.171, 492: 4.579, 498: 1.170, 501: 1.050, 504: 2.907, 507: 2.789, 510: 2.647, 513: 2.095, 516: 1.966, 525: 1.966 }[f];
     // T10c fit: boardPitch locked at the hop tilt; the free fitter used pitch to fake board sizes
     // before (session 55: re-locked to the typed7 calm chain)
     if (ch === "boardPitch") return { 501: -0.05 }[f] ?? 0;
