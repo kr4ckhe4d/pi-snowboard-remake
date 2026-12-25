@@ -1241,8 +1241,9 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   - Board: flat over the middle, then each end is a straight ramp of about 28 degrees, its tip 0.10 of the length above the
     middle; yours curl up to 47 degrees. On top white snowflakes half as wide as the board and groups of three or four short
     stripes beside the boots, a thin golden line along the whole edge, the underside plain crimson.
-  - Face: the T of the nose is a fine groove, 0.14 hw wide, 0.16 high, the stroke 0.025 (yours 0.05), dark brown #5a2429; the
-    muzzle hardly darker than the cheeks, without an edge. The ears are small and half in the hood, the tuft is three short
+  - Face: CORRECTED by Claude, my first numbers were wrong: the T of the nose is 0.19 hw wide, 0.24 high, the stroke 0.055, that is
+    the size it has now, leave it. Only its form is wrong: it is a shallow groove pressed into the muzzle, its floor a little
+    darker than the muzzle, not a raised dark red tube. The muzzle hardly darker than the cheeks, without an edge. The ears are small and half in the hood, the tuft is three short
     hairs. The mitten is the rounded end of the sleeve, as thick as the sleeve, with a small thumb; no ball on a stick.
   - Finish: he rides in front of the 2027 banner and its posts, never behind them (now the banner hides his head at f503 and
     him at f514); from f515 on he has left the picture. Before f497 there is no banner and no post.
