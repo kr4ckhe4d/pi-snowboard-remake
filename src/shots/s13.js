@@ -23,11 +23,15 @@ export default {
   },
   // rider tracks from scripts/fit-t02.mjs (yaw locked to the sheet, y 0)
   rider: {
-    pos: track([[455, [-2.1, 0, -19.18]], [459, [-2.1, 0, -19.29]], [463, [-0.63, 0, -17.58]]]),
+    // T10 session 31: the original crouches over the board (head top ~house-sign height); the
+    // root drops 0.15 with riderScale 0.75 and boardOff y lifts the deck to the soles
+    pos: track([[455, [-2.1, -0.15, -19.18]], [459, [-2.1, -0.15, -19.29]], [463, [-0.63, -0.15, -17.58]]]),
     lean: track([[455, 0.03], [459, -0.01], [463, 0.22]]),
     yaw: track([[455, 0.1], [459, 0.1], [463, 0.2]]),
     boardYaw: track([[455, 0.16], [459, 0.07], [463, -0.4]]),
-    boardOff: track([[455, [0, 0.14, -0.39]], [459, [0.01, 0.14, -0.45]], [463, [-0.08, 0.13, -0.17]]]),
+    // T10 session 31: the old boardOff z -0.39..-0.45 parked the board 40 cm BEHIND the boots
+    // (black sole plates read under the board); the board sits under the feet, deck at the soles
+    boardOff: track([[455, [0, 0.17, -0.1]], [459, [0.01, 0.17, -0.1]], [463, [-0.08, 0.17, 0]]]),
     // T03d3: the original rider reads ~25% small beside the house here (one set per shot), so
     // the body scales down about the body centre; boardOff y follows so the boots stay on the deck
     riderScale: track([[455, 0.75]]),

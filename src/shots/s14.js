@@ -38,13 +38,20 @@ export default {
       [464, [-3.85, 0, -10.86]], [471, [-0.71, 0, -13.35]], [477, [2.71, 0, -13.18]], [483, [4.19, 0, -12.96]],
       [487, [4.97, 0, -13.92]],
     ]),
+    // T10 session 31: lean 0.55 at 483 moved the fitted head/body 68/96 px (the fitter's root
+    // compensated the old 1.07): kept at 1.07/0.63 - place gates over the tilt read; the sheet's
+    // ~30 deg tilt is partly the leg swing the no-knee rig cannot make
     lean: track([[464, 0.03], [471, 0.09], [477, 0.31], [483, 1.07], [487, 0.63]]),
     yaw: track([[464, -0.2], [471, 0.1], [477, 0.3], [483, 0.4], [487, 0.5]]),
-    boardPitch: track([[464, 0.45], [471, -0.48], [477, 0.6], [483, 0.5], [487, -0.4]]),
-    boardOff: track([[464, [0.1, 0.09, 0.18]], [471, [0.07, 0.06, -0.03]], [477, [-0.01, 0.17, 0.16]], [483, [-0.39, -0.04, 0.43]], [487, [-0.1, -0.09, 0.09]]]),
+    // T10 session 31: the original board is a GENTLE diagonal (15-20 deg) at every key
+    boardPitch: track([[464, 0.3], [471, -0.3], [477, 0.35], [483, 0.3], [487, -0.25]]),
+    // T10 session 31: boardOff y follows riderScale (0.521-0.508*rk) so the soles stay on the deck
+    boardOff: track([[464, [0.1, 0.09, 0.18]], [471, [0.07, 0.054, -0.03]], [477, [-0.01, 0.054, 0.16]], [483, [-0.39, -0.04, 0.43]], [487, [-0.1, -0.09, 0.09]]]),
+    riderScale: track([[464, 1], [471, 0.92], [477, 0.92], [483, 1], [487, 1]]),
     // T10: the sheet shows both arms out to the sides, ~40 deg below horizontal, all keys
-    armL: track([[464, [1.0, 0, 0]], [471, [1.0, 0, 0]], [477, [1.0, 0, 0]], [483, [1.0, 0, 0]], [487, [1.0, 0, 0]]]),
-    armR: track([[464, [1.0, 0, 0]], [471, [1.0, 0, 0]], [477, [1.0, 0, 0]], [483, [1.0, 0, 0]], [487, [1.0, 0, 0]]]),
+    // T10 session 31: the sheet's arms hang ~45 deg below horizontal beside the body, not a T
+    armL: track([[464, [0.8, 0, 0]], [471, [0.8, 0, 0]], [477, [0.8, 0, 0]], [483, [0.8, 0, 0]], [487, [0.8, 0, 0]]]),
+    armR: track([[464, [0.8, 0, 0]], [471, [0.8, 0, 0]], [477, [0.8, 0, 0]], [483, [0.8, 0, 0]], [487, [0.8, 0, 0]]]),
   },
   // face towards the camera (the sheet shows the front); the fitter's yaw is untrustworthy
   fitLock: (ch, f) => (ch === "yaw" ? { 464: -0.2, 471: 0.1, 477: 0.3, 483: 0.4, 487: 0.5 }[f] : ch === "y" ? 0 : undefined),
