@@ -1,0 +1,125 @@
+// T12: the wreath - a bushy upright fir ring standing in the snow, gold balls on it, two
+// dark-red bows (top and bottom), a crimson ribbon with folded ends across the middle carrying
+// "Qwen3.8-Flash" in cream. The loose gold balls on the snow live in makeWreathLoose: they are
+// NOT part of the measured wreath box.
+import * as THREE from "three";
+import { textMesh } from "../text.js";
+import { TEXTS } from "../labels.js";
+import { mat, withLabel } from "./props.js";
+import { makeRng } from "../rng.js";
+
+const R = 0.285, TUBE = 0.115, CY = 0.40;
+const BOW = "#8c1226";
+const RIBBON = "#a01828";
+
+function bow(scale) {
+  const g = new THREE.Group();
+  const m = mat(BOW, 0.62);
+  for (const s of [-1, 1]) {
+    const loop = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), m);
+    loop.scale.set(0.10, 0.075, 0.05);
+    loop.position.set(s * 0.085, 0.02, 0);
+    loop.rotation.set(0, 0, s * 0.5);
+    g.add(loop);
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.11, 0.015), m);
+    tail.position.set(s * 0.06, -0.085, -0.005);
+    tail.rotation.set(0, 0, s * 0.8);
+    g.add(tail);
+  }
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 8), m);
+  knot.scale.set(1.1, 1, 0.9);
+  g.add(knot);
+  g.scale.setScalar(scale);
+  return g;
+}
+
+export function makeWreath() {
+  const g = new THREE.Group();
+  const rng = makeRng(77);
+
+  // the base ring: a dark green torus, then a fringe of needle sprigs so the silhouette reads
+  // bushy from front and side
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(R, TUBE * 0.82, 10, 36), mat("#2c5c28", 0.95));
+  ring.position.y = CY;
+  g.add(ring);
+  const N = 700;
+  const sprigs = new THREE.InstancedMesh(
+    new THREE.ConeGeometry(0.018, 0.09, 5),
+    mat("#55a447", 0.9),
+    N,
+  );
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler();
+  const up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3(), pos = new THREE.Vector3(), sc = new THREE.Vector3();
+  for (let i = 0; i < N; i++) {
+    const a = rng.range(0, Math.PI * 2);
+    const tilt = rng.range(-0.9, 1.1); // mostly towards the viewer, some away
+    const rr = R + rng.range(-TUBE * 0.85, TUBE * 0.85);
+    dir.set(Math.cos(a) * Math.cos(tilt), Math.sin(a) * Math.cos(tilt), Math.sin(tilt)).normalize();
+    Q.setFromUnitVectors(up, dir);
+    pos.set(Math.cos(a) * rr, CY + Math.sin(a) * rr, rng.range(-TUBE * 0.7, TUBE * 1.0));
+    sc.setScalar(rng.range(0.75, 1.3));
+    E.set(0, 0, rng.range(-0.4, 0.4));
+    Q.multiply(new THREE.Quaternion().setFromEuler(E));
+    M.compose(pos, Q, sc);
+    sprigs.setMatrixAt(i, M);
+  }
+  sprigs.instanceMatrix.needsUpdate = true;
+  g.add(sprigs);
+
+  // gold balls on the ring
+  const gold = mat("#d8a018", 0.3, 0.75);
+  const balls = [[0.55, 0.05], [1.35, -0.02], [2.35, 0.06], [3.05, 0.0], [4.05, 0.05], [4.85, -0.03], [5.65, 0.04], [1.85, 0.08]];
+  for (const [a, dz] of balls) {
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.046, 12, 10), gold);
+    b.position.set(Math.cos(a) * R, CY + Math.sin(a) * R, TUBE * 0.75 + dz);
+    g.add(b);
+  }
+
+  // two bows: top and bottom of the ring, both tails hanging down and out
+  const top = bow(1.0);
+  top.position.set(0, CY + R - 0.03, TUBE * 0.8);
+  const bottom = bow(0.92);
+  bottom.position.set(0, CY - R + 0.05, TUBE * 0.8);
+  g.add(top, bottom);
+
+  // the ribbon across the middle: a wide shallow arc with notched flags at the ends
+  const ribbon = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.15, 1.15, 0.15, 32, 1, true, -0.42, 0.84),
+    new THREE.MeshStandardMaterial({ color: RIBBON, roughness: 0.66, side: THREE.DoubleSide }),
+  );
+  ribbon.position.set(0, CY + 0.03, -1.15 + 0.14);
+  ribbon.rotation.z = -0.05;
+  g.add(ribbon);
+  const flagShape = new THREE.Shape();
+  flagShape.moveTo(0, -0.075);
+  flagShape.lineTo(0.11, -0.068);
+  flagShape.lineTo(0.065, 0);
+  flagShape.lineTo(0.11, 0.068);
+  flagShape.lineTo(0, 0.075);
+  flagShape.lineTo(0, -0.075);
+  const flagGeo = new THREE.ExtrudeGeometry(flagShape, { depth: 0.012, bevelEnabled: false });
+  for (const s of [-1, 1]) {
+    const flag = new THREE.Mesh(flagGeo, mat(RIBBON, 0.66));
+    flag.position.set(s * 0.455, CY + 0.03, 0.02);
+    flag.rotation.set(0, -s * 0.42, 0);
+    if (s < 0) flag.scale.x = -1;
+    g.add(flag);
+  }
+  const tag = textMesh(TEXTS.wreath, { color: "#ffffff", size: 0.17 });
+  tag.position.set(0.004, CY + 0.035, 0.155);
+  tag.rotation.z = -0.05;
+  return withLabel(g, tag, "#f3e2c0");
+}
+
+// The loose gold balls on the snow around the wreath: not part of the measured box.
+export function makeWreathLoose() {
+  const g = new THREE.Group();
+  const gold = mat("#d8a018", 0.3, 0.75);
+  const spots = [[-0.60, 0.15, 0.048], [-0.52, -0.10, 0.042], [0.58, 0.12, 0.046], [0.50, -0.16, 0.040], [0.16, 0.34, 0.044], [-0.20, 0.36, 0.040]];
+  for (const [x, z, r] of spots) {
+    const b = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), gold);
+    b.position.set(x, r, z);
+    g.add(b);
+  }
+  return g;
+}

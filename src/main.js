@@ -11,9 +11,11 @@ import { makeTreeModel, lookMaterials, treeGeometry, treeYaw, PARTS as TREE_PART
 import { makeGift } from "./models/gift.js";
 import { makeSnowman } from "./models/snowman.js";
 import { makeBauble } from "./models/bauble.js";
+import { makeStocking } from "./models/stocking.js";
+import { makeBell } from "./models/bell.js";
+import { makeWreath, makeWreathLoose } from "./models/wreath.js";
 import {
-  makeStocking, makeBell,
-  makeWreath, makeBeanie, makeHouse, makeBanner, makeBannerPosts,
+  makeBeanie, makeHouse, makeBanner, makeBannerPosts,
 } from "./models/props.js";
 import { loadFonts } from "./text.js";
 import { TEXTS, GLOW_NAMES, glowAt } from "./labels.js";
@@ -125,13 +127,20 @@ for (const [name, make] of Object.entries(factories)) {
   scene.add(g);
   objects[name] = g;
 }
-// the banner posts are drawn with the cloth but are not part of the measured object
+// the banner posts and the wreath's loose snow balls are drawn with their thing but are not
+// part of the measured object
 const extras = {};
 for (const name of ["banner2026", "banner2027"]) {
   const p = makeBannerPosts();
   p.visible = false;
   scene.add(p);
   extras[name] = p;
+}
+{
+  const p = makeWreathLoose();
+  p.visible = false;
+  scene.add(p);
+  extras.wreath = p;
 }
 const modules = new Map(SHOT_MODULES.map(m => [m.id, m]));
 
@@ -290,7 +299,7 @@ function applyShot(mod, t) {
     objects[name].position.set(v[0], v[1], v[2]);
     if (extras[name]) extras[name].position.set(v[0], v[1], v[2]);
   }
-  for (const name of ["banner2026", "banner2027"]) {
+  for (const name of ["banner2026", "banner2027", "wreath"]) {
     extras[name].visible = cast.has(name);
     if (extras[name].visible && !mod.place?.[name]) extras[name].position.set(0, 0, 0);
   }
@@ -302,8 +311,8 @@ function applyShot(mod, t) {
   for (const [name, g] of Object.entries(objects)) {
     const raw = scl[name];
     const s = typeof raw === "function" ? raw(tf0) : (raw ?? 1);
-    if (name === "banner2026" || name === "banner2027") {
-      for (const m of g.userData.clothParts) m.scale.setScalar(s);
+    if (name === "banner2026" || name === "banner2027" || name === "wreath") {
+      if (name !== "wreath") for (const m of g.userData.clothParts) m.scale.setScalar(s);
       if (extras[name]) extras[name].scale.setScalar(s);
     } else {
       g.scale.setScalar((BASE_SCALE[name] || 1) * s);

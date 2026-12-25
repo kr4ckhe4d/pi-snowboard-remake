@@ -32,9 +32,12 @@ export default {
     // the bell stands at the origin while the rider is beside it; from 345 on the sheet shows it
     // small and far below during the air time, so the track carries it away out of the close set
     bell: track([
-      [273, [0.2, 0, 2.0]], [300, [0.2, 0, 2.0]], [315, [8, 0, 6]], [327, [0, 0, -0.7]],
-      [333, [0, 0, -0.7]], [345, [2.9, 0, -11.3]], [348, [2.3, 0, -14.6]], [351, [2.0, 0, -23.7]],
-      [354, [-0.8, 0, -20.1]], [357, [-1.4, 0, -22.9]], [360, [-1.3, 0, -10.7]],
+      // T12: the bell stands sunk into a snow heap at the left while the rider is beside it;
+      // from 315 it leaves the set to the right, and from 345 on it is the small bell far below
+      // during the air time (the track carries it away at the distances the sheet shows)
+      [273, [0.2, 0.25, 2.0]], [300, [0.2, 0.25, 2.0]], [315, [8, 0.25, 6]], [327, [9, 0, 4]],
+      [333, [9, 0, 4]], [345, [4.2, 0, -18.5]], [348, [2.3, 0, -14.6]], [351, [1.3, 0, -15.9]],
+      [354, [-0.77, 0, -11.9]], [357, [-1.18, 0, -15.8]], [360, [-1.3, 0, -10.7]],
     ]),
     wreath: track([
       [309, [-6, 0, 6]], [313, [-2, 0, 4.5]], [315, [-0.74, 0, 3.62]], [321, [0.37, 0, 2.35]],
@@ -76,6 +79,8 @@ export default {
   // slender. The jump (346-360) looks up past the tree line: plain sky, so the skyline is
   // windowed to 273-345 (d.f)
   decor: [
+    // T12: the snow heap the bell stands sunk in while it is beside the rider
+    { t: "hill", p: [0.2, 2.0], s: 1.0, sy: 0.47, f: [273, 312] },
     // T06 session 23: the original's row is not uniform - taller spruces at the left, smaller
     // to the right; the flat s 2.5-2.9 read as a picket fence
     { t: "tree", p: [-8.0, -29], s: 3.3, sx: 0.75, y: -1.3, f: [273, 345] }, { t: "tree", p: [-6.3, -31], s: 3.6, sx: 0.75, y: -1.45, f: [273, 345] },

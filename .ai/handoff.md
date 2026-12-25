@@ -3,50 +3,51 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-T11 (gift, snowman, bauble models) is `[x]` DONE as of session 33. New model files
-`src/models/gift.js`, `src/models/snowman.js`, `src/models/bauble.js` + shared `src/models/canvas.js`
-(code-drawn patterns: snowflakes, fir sprigs, knit ribs/stripes, matched-aspect text canvases);
-`src/models/props.js` keeps the other stand-ins plus the exported `mat`/`withLabel` helpers;
-`src/main.js` imports the three from their own files. Verified: `object gift/snowman/bauble`
-sheets beside the close-ups over three rounds (gift: beige-gold paper + white snowflakes + lid +
-crimson ribbon with solid-loop bow + cream tag "Qwen3.5" crimson; snowman: stubby three-ball, striped
-knit hat + pompom, carrot, coal eyes/smile/4 buttons, twig arms, knitted scarf + fringed tail,
-"Qwen3.6" gold round the wrap; bauble: banded glass ball, gold motifs, faceted cap + ring,
-"Qwen3.7" gold on a cylinder section at +z); texts read on `still f60 f105 f138 --samples 48`.
-Envelope fix measured with eval (Box3 + project): the stand-in envelope rendered x1.34 (snowman f96)
-and x1.23 (bauble f138) against keys.json, so both models got inner groups at 0.72 / 0.83;
-now f96 x1.04/1.01, f138 x1.0/0.97, gift f60 x1.02/1.03. End check: EVERY line PASS except the
-pre-existing colour (13.3 vs start 13.4; worst f134 25.3 vs 25.2, S05 rider = T05b); place p50 within
-2%, p90 5.4, size 93% (same as start), horizon 94/94, glow/texts/player/own-work/repeat/cuts/
-contract/errors PASS.
-NEXT TASK: T12 (stocking, bell, wreath models, texts exact) - same method as T11.
+T12 (stocking, bell, wreath models) is `[~]` PARTIAL as of session 34. New files
+`src/models/stocking.js`, `src/models/bell.js`, `src/models/wreath.js` are WRITTEN and WIRED:
+main.js imports them from their own files (props.js now only keeps beanie/house/banners + the
+shared `mat`/`withLabel` helpers); the wreath's loose gold balls are `makeWreathLoose()` in
+wreath.js and live in `extras.wreath` (main.js: extras list now includes "wreath", so they follow
+the place track and the per-shot scale but are NOT in the measured box, like the banner posts).
+The bell model carries an inner group at 0.75 (envelope ~0.69 w x 0.94 h incl. bow+holly); the
+stocking envelope is ~0.78 x 0.72 (toe to picture-LEFT, label on the cuff front); the wreath ring
+is R 0.285 / tube 0.115 at y 0.40 with a 700-sprig needle shell, ribbon arc + notched flags,
+two unflipped bows, gold balls.
+Shot tracks changed: S09 bell y 0.25 + decor hill at [2.18,-0.33]; S10 bell track rebuilt
+(y 0.25 at 273-315, parked at [9,0,4] for 327-333 instead of mid-scene, far keys re-distance:
+345 [4.2,0,-18.5], 351 [1.3,0,-15.9], 354 [-0.77,0,-11.9], 357 [-1.18,0,-15.8]) + decor hill at
+[0.2,2.0] f [273,312]; S16/S17 bell y 0.25 + decor hill at [1.15,17.05].
+Sheet rounds: stocking x2 (cuff slab + knit repeat 3, flat foot, smaller ankle/fillet, toe flake
+on a sphere patch), bell x2 (rounder dome, bigger bow loops lower on the dome, ribbon band moved
+up to the shoulder y 0.55 with wider ends + folds + smaller text, stronger engraving),
+wreath x2 (smaller ring, notched ribbon flags, unflipped bottom bow, 700 sprigs brighter green).
+THE LAST EDITS (bell bow/ends/text size, wreath sprig density) ARE ON DISK BUT NOT RE-SHEETED.
+NOT DONE: `check` re-run since the models landed; eval box measurements vs keys.json; the
+per-box re-centre (dx/dy) the new envelopes need; stills f189/f276/f324 texts; the size/place
+gates have not been looked at since the swap.
 
 ## Last session
-Session 33 = T11. Order: start check (colour 13.4 FAIL pre-existing, rest PASS) -> read the three
-object close-ups -> wrote the three models + canvas.js, wired main.js -> stage sheets x3 rounds with
-fixes (bow loops torus->solid spheres; hat stripe position; snowman stubbier + base r 0.32 + buttons
-on the base surface + tail clear of it; bauble motifs/crimson/ring/text size) -> stills f60/f105/
-f138 (texts read) -> check: size dipped 92% and compare showed snowman x1.34 -> eval-measured the
-rendered boxes -> inner-group scales 0.72/0.83 -> re-check all PASS, size back to 93% -> compare
-S04/S06 sheets looked at (f96 snowman and f138 bauble read like the original; the S04 gift at f78 is
-much smaller than the original's close gift but that track is ungated and was so before) ->
-decisions.md, tasks.md tick, handoff.
+Session 34 = T12 start. Order: read handoff/project/shots + the three object close-ups ->
+baseline `check` (colour 13.3 FAIL pre-existing, rest PASS) -> `compare S07/S08/S09/S10/S12`
+for the stand-in per-box baseline -> eval box dump (/tmp/mb.js, saved /tmp/base.json) ->
+wrote the three models + knitCanvas `cables` option -> wired main.js/props.js/shots ->
+sheet rounds with the fixes above -> page-load smoke eval OK. Context ran out before re-sheeting
+the last bell/wreath tweaks and before any gate run.
 
 ## Measured numbers
-- check session-33 END: colour 13.3 FAIL (worst f134 25.3, pre-existing S05 rider); place half within
-  2%, nine of ten within 5.4%, 0 missing; size 93%; horizon 94/94; glow/texts/player 60/errors/
-  own-work/repeat/cuts/contract PASS.
-- By-shot place/colour: S03 2.7/14.7, S04 2.9/15.5, S06 2.5/12.7 (was 13.2), S05 6.3/24.6,
-  S02 5.8/18.8, S01 2.4/18.8 (the colour owners are T05b/T15/T19, not pose).
-- Model boxes after the inner scales: snowman f96 size 1.04/1.01 centre (-7,+24); f102-114 size
-  0.89/0.84/0.89, place +21..+28 px (the remake sits ~25 px low: the box bottom includes the base
-  sphere sinking below the snow plane; within the 32 px half-gate); bauble f135-150 size 0.87-0.91,
-  place +17..+28; gift f60 1.02/1.03 centre (-10,+19), f51 8.6% (was 11.5%).
-- S17 map boxes for the three are ratio-tight (keys 41x63 / 43x54 vs model 0.86 / 0.79 w/h): if a
-  later check flags them, the arms/band proportions are the trade, not a scale error.
+- Stand-in baseline (session 34, /tmp/base.json + compare): stocking size x0.80-0.89 at
+  S07/S08/S09/S17 with centres +5..+11 px x, +4..+19 px y; bell x0.95 at 272, x1.12-1.52 at
+  273/282/291, x2.60 at 300 and x1.80 at 345 (both keys boxes CLIPPED at x2=720, pre-existing
+  misses), x0.75-0.80 at 351/354/357, x1.05-1.24 at 348/360; wreath x1.00-1.07 at 321/327,
+  x1.55 at 315 (clipped), x0.76-0.89 at 426-477, x1.16 at 560.
+- Predicted for the new envelopes (unverified): stocking ~x1.0-1.2 at S07/S08/S09/S17 with
+  centres improved ~-6 px y; bell ~x1.05-1.26 at 272-291, ~x0.9-1.0 at 348/360 and at the
+  re-distanced 351/354/357; wreath ~x1.0-1.1 at 321/327, ~x0.86-0.95 at 426-477, ~x1.2 at 560.
+- check session-34 START: colour 13.3 FAIL (worst f134 25.3, pre-existing S05), every other line
+  PASS. Nothing re-run since.
 
 ## Rubric scores
-Not reviewed (T11 is a model task; the rubric is scored in T18-T21).
+Not reviewed (T12 is a model task; the rubric is scored in T18-T21).
 
 ## Calibration (how the colours were chosen - reuse this)
 `python3 scripts/pipe.py inv <rendered hex>` gives the scene hex that renders as it (ignores bloom);
@@ -121,17 +122,19 @@ needs textCanvas(text, {aspect: arc/height}) which sizes the font to fill 88% of
 - The fitter's yaw/lean are untrustworthy: read facing from the sheets - goggle/muzzle visibility decides.
 - RULE: whatever the fitters print must be typed into the shot files with a key at EVERY fitted frame.
 - Props with tracks starting mid-shot are CLAMPED parked at key 1 before it.
-- `keys.json` box names can be wrong (S09/S10 "bell" are wreath balls - never fixable by geometry).
-- Stand-in prop origins: bell bottom y 0.26; wreath/beanie/house sit on y 0. Real stand-in heights:
-  beanie 0.79, house 0.78, wreath 0.86, banner cloth 1.81x0.42 centred y 1.36, tree 2.0 at s=1.
+- `keys.json` box names can be wrong (S09/S10 "bell" at 327/333 are wreath balls - never fixable by
+  geometry; the 264/300/345 bell boxes are clipped at x2=720 and biased).
+- Stand-in prop origins: bell bottom y 0.26 (now: the real bell rides at track y 0.25 on a decor
+  snow heap); wreath/beanie/house sit on y 0. Real stand-in heights: beanie 0.79, house 0.78,
+  wreath 0.86, banner cloth 1.81x0.42 centred y 1.36, tree 2.0 at s=1.
 - **T03d: rider rig scaled 1.15 (capybara.js RIDER_SCALE); board has rocker tips; board long axis is
   local +X, width local +Z, top face +Y (makeBoard/sectionPoints).**
 - **The original is NOT one consistent world**: use PER-SHOT scale (`scale` field) and per-shot
   `riderScale`/`headScale`; per-shot `snow` albedo and `sky`/`light`.
 - DECOR: per-shot arrays `decor` drawn by `decorGroup`; `d.y` sinks (or with +y lifts), `d.sx` narrows,
-  `d.f` frame window, `d.nosh` stops shadow casting, `t: "bank"` snow box, `t: "hill"` sphere,
-  `t: "tree"` looks snowy/dark/glow (NO `d.c`). Instanced meshes per (look|nosh|variant),
-  frustumCulled false; `d.f` windows work by zeroing instance matrices.
+  `d.f` frame window, `d.nosh` stops shadow casting, `t: "bank"` snow box, `t: "hill"` sphere
+  (crest = 0.7*s*sy), `t: "tree"` looks snowy/dark/glow (NO `d.c`). Instanced meshes per
+  (look|nosh|variant), frustumCulled false; `d.f` windows work by zeroing instance matrices.
 - **A decor tree between the camera and the rider hides the rider at far keys** (S01, fixed session 28).
 - **Lifting a decor row with +y makes the cones show their SUNLIT sides and exposes the brown trunk
   cylinders floating above the snow at diving camera angles (S12 f450): keep rows at y <= ~0.9.**
@@ -186,7 +189,19 @@ needs textCanvas(text, {aspect: arc/height}) which sizes the font to fill 88% of
   flattened spheres (torus loops read as a hollow handle). Bauble/snowman names are cylinder-section
   meshes at +z with textCanvas aspect = arc/height.
 - **eval can import three in the page**: `(async()=>{ const THREE = await import('three'); ... })()`
-  works in `film.mjs eval` for measuring boxes (used for the T11 envelope fix).
+  works in `film.mjs eval` for measuring boxes (used for the T11 envelope fix; /tmp/mb.js is the
+  session-34 dump script - it may be gone, rewrite it: seek each gated frame, Box3 of the object,
+  project 8 corners, compare with keys.json boxes).
+- **T12 (session 34, do not regress)**: the original's bell STANDS SUNK IN A SNOW HEAP at its depth
+  (frame 273: the foreground drift crest crosses the bell at the measured box bottom, ~0.3 world
+  above our flat snow): the bell model therefore starts at y 0 and the SHOT tracks lift it to
+  y 0.25 (S09/S10 near, S16/S17 map) where a decor `hill` (s 1.0, sy 0.47 -> crest 0.33) swallows
+  the rim; far S10 keys (345-360) keep y 0 on flat snow. The wreath's loose balls are NOT in the
+  measured box: they live in extras.wreath (makeWreathLoose), which follows the place track and the
+  per-shot scale but never the object box. The stocking toe points picture-LEFT (-x) with the label
+  on the cuff front (+z); knitCanvas now takes `cables: [u,...]` for the stocking's braids.
+- **The measured boxes, not the project.md size table, decide model scale** (T11 snowman/bauble and
+  T12 bell/wreath all landed smaller than the table's numbers).
 
 ## Known problems / blockers
 - Colour mean 13.3 vs T05b's <= 12; worst f134 25.3 vs 17. Named owners:
@@ -195,11 +210,16 @@ needs textCanvas(text, {aspect: arc/height}) which sizes the font to fill 88% of
   - S02 18.8: rider reads x+84..92 px / size 1.2-1.25 = camera too close (framing); missing sun disc
     (T05b); missing long rider shadow (T15); top-right glow wash = bloom (T05b).
   - S01 18.8: foreground shade band rows ~750-1280 too dark/full-width (T15 spray / T05b).
-  - S04 15.8: top L+9..12 white canopy vs original darker forest (colour-only T05b) + giant pillow
+  - S04 15.4: top L+9..12 white canopy vs original darker forest (colour-only T05b) + giant pillow
     rolls (T19).
-  - S03 14.7 / S13 15.7 / S15 13.6 / S16 13.2: prop and banner colours - T12/T13 own stocking/bell/
-    wreath and beanie/house/banners; S03's gift is now modelled, its residual is mostly lid/box tone.
+  - S03 14.7 / S13 15.7 / S15 13.6 / S16 13.0: prop and banner colours - T12/T13 own stocking/bell/
+    wreath and beanie/house/banners; S03's gift is modelled, its residual is mostly lid/box tone.
   - S12 10.5: 435-454 dive shade (T05b/T15).
+- T12 residuals to verify next session: the new envelopes change ~35 gated boxes (stocking 8,
+  bell 12, wreath 15); predicted inside the gate but UNVERIFIED. The bell's far keys 351/354/357
+  were re-distanced by hand (see tracks) - verify sizes ~0.9-1.0 and that the bell stays out of
+  picture at 327-333 (parked at [9,0,4]). The wreath at S17 560 predicts x1.2 (wide but inside).
+  S10 315/264 and S09 264 bell boxes are clipped/pre-existing misses.
 - T11 residuals (accepted): snowman/bauble boxes sit ~17-28 px low (box bottom includes the sink below
   the snow); S17 map boxes for the three are ratio-tight; the S04 gift track at f78 is much smaller
   than the original's close gift (ungated, pre-existing) -> T19; gift box tone slightly paler than the
@@ -217,17 +237,15 @@ needs textCanvas(text, {aspect: arc/height}) which sizes the font to fill 88% of
   (T14/T16); S16 526 object row vs groove (T16); S12 near-foreground beanie at 420 (placement).
 
 ## Next step
-1. **T12 (stocking, bell, wreath)**: same method as T11 - look first at `reference/objects/stocking.jpg`,
-   `bell.jpg`, `wreath.jpg`; build `src/models/stocking.js`, `bell.js`, `wreath.js` with every detail of
-   project.md's table (stocking: crimson cable-knit standing in snow, thick white cuff, three white
-   snowflakes, "Qwen3.8-Max" in crimson on the cuff; bell: gold bell with engraved ornament, dark-red
-   bow and holly on top, crimson ribbon with folded ends, "Qwen3.8-27B"; wreath: bushy upright fir ring,
-   gold balls, two dark-red bows top+bottom, crimson ribbon across the middle, loose gold balls on the
-   snow - loose balls are NOT in the measured box, bell includes bow and holly, wreath includes ribbon);
-   verify with `object stocking/bell/wreath` and `still f189 f276 f324 --samples 48`; measure the
-   rendered box with eval before trusting the stand-in envelope (the snowman/bauble lesson); keep
-   `makeBell`'s contract: `bell` group includes bow+holly, `wreath` group excludes the loose balls.
-   The stand-ins in props.js are what S07-S10/S12 draw today - replace looks without moving places.
+1. **Finish T12**: re-run `object bell` and `object wreath` (the last tweaks are unverified) and
+   `object stocking`; look at the sheets and fix what the eyes catch (bell: bow loops vs original's
+   wide butterfly wings, ribbon ends now wider with folds; wreath: needle density/green). Then
+   `still f189 f276 f324 --samples 48` and READ the three texts. Then eval-measure the boxes
+   (rewrite /tmp/mb.js pattern) and compare with keys.json; re-centre by hand (track y/x or an inner
+   group offset) wherever a centre sits >~25 px off; then `node tools/film.mjs check`: every line
+   that passed at session-34 start (all but colour 13.3) must still pass - watch the size line
+   (was 93%) and By-shot place for S07/S08/S09/S10/S12/S16/S17. Tick T12 only when the Done-when
+   holds (sheets beside close-ups + texts readable).
 2. Then T13 (beanie, house, banners; bevelled digits, posts + snow heaps) and then T05b can close the
    colour remainder (<= 12 mean, no key above 17) with colour-only fixes (rows.py + pipe.py).
 3. Do not start T05b before T11-T13 land: its done-when is unreachable while S05/S02 framing and the

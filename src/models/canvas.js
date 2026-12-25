@@ -88,8 +88,9 @@ export function scatterFlakes(g, w, h, n, seed, color, { rmin = 8, rmax = 26, y0
   return placed;
 }
 
-// Knit look: vertical ribs plus optional horizontal white stripes (the snowman's hat and scarf).
-export function knitCanvas(seed, { base = "#a8103a", stripes = [] } = {}) {
+// Knit look: vertical ribs plus optional horizontal white stripes (the snowman's hat and scarf)
+// and optional vertical cable braids (the stocking's front: T12).
+export function knitCanvas(seed, { base = "#a8103a", stripes = [], cables = [] } = {}) {
   const c = makeCanvas(256, 256);
   const g = c.getContext("2d");
   const rng = makeRng(seed);
@@ -116,6 +117,34 @@ export function knitCanvas(seed, { base = "#a8103a", stripes = [] } = {}) {
       g.beginPath();
       g.moveTo(x, y + rng.range(-1, 1));
       g.lineTo(x + 4, y + 3 + rng.range(-1, 1));
+      g.stroke();
+    }
+  }
+  // cable braids: two interleaved slanted strokes with rungs between, like a knitted rope
+  for (const u of cables) {
+    const x0 = u * 256;
+    g.strokeStyle = "rgba(0,0,0,0.20)";
+    g.lineWidth = 26;
+    g.beginPath();
+    g.moveTo(x0, 0);
+    g.lineTo(x0, 256);
+    g.stroke();
+    g.strokeStyle = "rgba(255,255,255,0.14)";
+    g.lineWidth = 7;
+    for (const ph of [0, Math.PI]) {
+      g.beginPath();
+      for (let y = 0; y <= 256; y += 4) {
+        const x = x0 + Math.sin(y / 16 + ph) * 7;
+        y === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+    g.strokeStyle = "rgba(0,0,0,0.16)";
+    g.lineWidth = 2;
+    for (let y = 6; y < 256; y += 12) {
+      g.beginPath();
+      g.moveTo(x0 - 8, y);
+      g.lineTo(x0 + 8, y + 5);
       g.stroke();
     }
   }

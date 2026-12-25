@@ -330,8 +330,15 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   0.72 / 0.83 after measuring the stand-in envelope 1.34x / 1.23x too big on keys; f96 snowman now
   x1.04/1.01, f138 bauble x1.0/0.97, gift x1.02/1.03. Texts read on the three 48-sample stills;
   check: every line PASS except the pre-existing colour (13.3 vs start 13.4), size back to 93%.
-- [ ] **T12 Stocking, bell, wreath.** As above.
+- [~] **T12 Stocking, bell, wreath.** As above.
   Done when: `object stocking`, `object bell`, `object wreath` as above; texts readable on f189, f276, f324.
+  NOTE session 34: PARTIAL - src/models/stocking.js / bell.js / wreath.js written and wired (main.js
+  imports them, props.js keeps only beanie/house/banners + mat/withLabel; wreath loose balls are
+  extras.wreath; bell lifted to y 0.25 on a decor snow heap in S09/S10/S16/S17 tracks). Two sheet
+  rounds looked at; last bell/wreath tweaks (bigger bow loops, notched ribbon flags, 700-sprig
+  needle shell) are ON DISK BUT NOT RE-SHEETED. NOT DONE: `check` re-run, eval box measurements vs
+  keys (stocking should land ~1.0-1.2 after the envelope change; bell far keys 351/354/357 need the
+  new track distances verified), stills f189/f276/f324 texts, per-box re-centre.
 - [ ] **T13 Beanie, house, banners.** As above, bevelled digits, the posts and their heaps of snow.
   Done when: `object beanie`, `object house`, `object banner2026`, `object banner2027` as above; texts readable on
   f369, f456, f24, f504.

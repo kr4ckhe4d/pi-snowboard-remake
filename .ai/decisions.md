@@ -597,3 +597,9 @@ Session 7 (T03a finish, strips S09-S11):
   stretch; the bauble bands live in the sphere canvas (rotationally symmetric, no seam risk).
 - NOT fixed (not gated, pre-existing): the S04 gift track at f78 is much smaller than the original's
   close gift (matches at 84/90) -> T19; S05/S02 rider framing stays T05b.
+- T12 (session 34): model sizes come from the measured keys.json boxes, not the project.md size
+  table (bell ~0.94 h incl. bow, wreath ring D 0.80 + ribbon 0.95, stocking H 0.72); the original's
+  bell stands sunk in a snow heap at its depth (frame 273 drift crest = box bottom ~0.3 above our
+  flat snow), so shot tracks lift the bell to y 0.25 with a decor hill under it instead of floating
+  it; the wreath's loose snow balls are extras.wreath (like banner posts) because the contract
+  measures the wreath box without them.
