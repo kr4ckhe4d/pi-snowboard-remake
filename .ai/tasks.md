@@ -618,7 +618,14 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
   - No neck: the chin sits in the collar. Arms short and plump. Trousers short and wide, reaching into the boots; boots with
     shaft, toe, dark sole and two buckled straps, not striped balls.
   Done when: `check` passes `skin` and no line that passed fails; on those sheets it is the same character at a glance.
-- [~] **T15d Light in the shade, colours of the things.** NOTE session 66 PARTIAL - the shade fill
+- [~] **T15d Light in the shade, colours of the things.** NOTE session 67 PARTIAL - baseline triage DONE
+  (checkout-swap check at a0f7ea8: place/between/shape/size/horizon/slope/posture byte-identical -> T15g/T15h;
+  skin+labels are my fill's regressions, things was already failing 8/10 at baseline, S02 16.9->23.8 is my
+  rig). Probe tooling built+verified (scripts/probe-things.py replicates the gate; MEASURE clamp gotcha).
+  Albedo retune plan computed (.ai/t15d-albedo-plan.txt), NOT applied. LEFT: apply+iterate things albedos
+  (9 over 14), skin hood 21.2/muzzle 15.2, labels beanie 392/banner2027 513 via background darkening,
+  S02 colour (rimInt 2.4->~1.2 first), shape notes + object bell/wreath/gift/snowman sheets.
+  NOTE session 66 PARTIAL - the shade fill
   (src/shadefill.js: emissive = own colour x FILL_T/luminance, albedo cut keeps the lit side;
   snow and already-emissive materials excluded) makes `black` PASS (all 18 formerly failing frames
   0.0-4.2%); S02 got its sun in picture right + warm rim light (rim on its own layer, rider only).
