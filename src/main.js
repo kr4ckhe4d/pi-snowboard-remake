@@ -57,6 +57,10 @@ for (const name of ["banner2026", "banner2027"]) {
 }
 const modules = new Map(SHOT_MODULES.map(m => [m.id, m]));
 
+// T03d: the snowman stand-in reads 1.3 of the measured box in the world shots; main.js owns the
+// base scale so a shot's `scale` field can multiply it (the original is not one consistent world).
+const BASE_SCALE = { snowman: 1.3 };
+
 // ---- backdrop per shot: cone trees and sphere hills at the places the sheets show them.
 // T06 replaces these with real spruces; for now they give every shot its skyline.
 const decorCache = new Map();
@@ -132,6 +136,21 @@ function applyShot(mod, t) {
     extras[name].visible = cast.has(name);
     if (extras[name].visible && !mod.place?.[name]) extras[name].position.set(0, 0, 0);
   }
+  // T03d2: per-shot prop scale. The map props (S16/S17 house, wreath, banners) read at another
+  // scale than the world shots; every frame every object gets its scale back from the shot, so
+  // nothing leaks. Banner cloths scale about their own centre (userData.clothParts) so the
+  // measured box centre does not move; the posts follow from the ground.
+  const scl = mod.scale || {};
+  for (const [name, g] of Object.entries(objects)) {
+    const raw = scl[name];
+    const s = typeof raw === "function" ? raw(tf0) : (raw ?? 1);
+    if (name === "banner2026" || name === "banner2027") {
+      for (const m of g.userData.clothParts) m.scale.setScalar(s);
+      if (extras[name]) extras[name].scale.setScalar(s);
+    } else {
+      g.scale.setScalar((BASE_SCALE[name] || 1) * s);
+    }
+  }
   // every pose channel is written every time, so nothing leaks from one shot to the next
   const r = mod.rider || {};
   const tf = t * FPS; // the shot tracks are keyed in frames
@@ -141,6 +160,13 @@ function applyShot(mod, t) {
   rider.board.rotation.x = r.boardRoll ? r.boardRoll(tf) : 0;
   rider.board.rotation.y = r.boardYaw ? r.boardYaw(tf) : 0;
   rider.board.rotation.z = r.boardPitch ? r.boardPitch(tf) : 0;
+  // T03d2: the rocker tips give the side-on board real silhouette height; in the air spins the
+  // original board reads flat and thin, so spin frames scale the board down. riderScale scales the
+  // body about body-local y 0.5 (the body box centre), so the body centre does not move
+  rider.board.scale.setScalar(r.boardScale ? r.boardScale(tf) : 1);
+  const rk = r.riderScale ? r.riderScale(tf) : 1;
+  rider.body.scale.setScalar(rk);
+  rider.body.position.y = 0.57 - 0.5 * rk;
   rider.body.rotation.z = r.lean ? r.lean(tf) : 0;
   rider.head.rotation.z = r.headTilt ? r.headTilt(tf) : 0;
   const bo = r.boardOff ? r.boardOff(tf) : [0, 0, 0];

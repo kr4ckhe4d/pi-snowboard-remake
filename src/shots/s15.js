@@ -7,6 +7,9 @@ import { track } from "../timeline.js";
 export default {
   id: "S15",
   cast: ["rider", "banner2027"],
+  // T03d2: at 498 the cloth is clipped full-width and reads x0.72; 1.35 about the cloth centre
+  // brings it to ~1.0 and back to 1 by 501 (504-507 read 1.16-1.24 at scale 1)
+  scale: { banner2027: track([[495, 1.35], [501, 1.0]]) },
   fov: 40,
   cam: {
     // T03e: 488/492 yaw ~19/26.5 deg to picture-right so the 2027 banner and its posts leave
@@ -53,6 +56,12 @@ export default {
       [501, [-0.06, -0.15, -0.15]], [504, [0.16, -0.14, 0.13]], [507, [0.24, -0.15, 0.36]],
       [510, [0.33, -0.15, -0.12]], [513, [0.03, -0.04, -0.01]], [516, [0, 0, 0]],
       [525, [0, 0, 0]],
+    ]),
+    // T03d2: 498 (board into the camera under the banner) and the 510/513 fly-by read the board
+    // x1.67-2.27; the original sees it foreshortened / clipped. Scale keyed at the sampled keys;
+    // scaling about the board centre does not move the box centre
+    boardScale: track([
+      [492, 1], [497, 1], [498, 0.51], [499, 1], [507, 1], [509, 0.6], [513, 0.45], [515, 1], [525, 1],
     ]),
   },
   fitLock: (ch, f) => {

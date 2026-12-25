@@ -29,7 +29,11 @@ export default {
     headTilt: track([[170, 0.8], [174, 0.74], [177, 0.4], [180, 0.01], [184, 0.05], [188, 0.1], [192, 0.12], [198, 0.77], [204, 0.16], [211, 0.8]]),
     // boardOff is local to the rider: from 184 on it is pre-rotated by the yaw change so the
     // WORLD pivot of the board stays where the fitter matched it (old Ry(yaw) * old bo)
-    boardOff: track([[170, [-0.08, 0.27, -0.3]], [174, [0.11, 0.27, -0.09]], [177, [-0.1, 0.2, -0.2]], [180, [-0.29, -0.08, -0.09]], [184, [-0.15, 0.0, -0.25]], [188, [0.18, 0.0, -0.3]], [192, [0.22, 0.01, -0.36]], [198, [0.14, 0.07, -0.1]], [204, [-0.28, 0.15, 0.0]], [211, [0.08, 0.01, -0.13]]])
+    boardOff: track([[170, [-0.08, 0.27, -0.3]], [174, [0.11, 0.27, -0.09]], [177, [-0.1, 0.2, -0.2]], [180, [-0.29, -0.08, -0.09]], [184, [-0.15, 0.0, -0.25]], [188, [0.18, 0.0, -0.3]], [192, [0.22, 0.01, -0.36]], [198, [0.14, 0.07, -0.1]], [204, [-0.28, 0.15, 0.0]], [211, [0.08, 0.01, -0.13]]]),
+    // T03d2: at 204/211 the whole rider reads x0.66-0.72 but the original board there is long
+    // (326 px against a 232 px body); scaling the board 1.4 about its centre fixes the board
+    // boxes without moving any centre
+    boardScale: track([[198, 1], [204, 1.4], [211, 1.4]])
   },
   decor: [
     { t: "tree", p: [-4, -9], s: 1.2 }, { t: "tree", p: [-2, -11], s: 1.1 },

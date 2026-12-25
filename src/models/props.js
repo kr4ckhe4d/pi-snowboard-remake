@@ -45,7 +45,8 @@ export function makeSnowman() {
   g.add(b, m, h, hat, nose);
   const tag = textMesh(TEXTS.snowman, { color: "#d8a018", size: 0.11 });
   tag.position.set(0, 0.52, 0.185);
-  g.scale.setScalar(1.3); // T03d: read 0.75 of the measured box; map-scale up
+  // T03d: read 0.75 of the measured box; the 1.3 map scale lives in main.js BASE_SCALE now, so a
+  // per-shot scale field can multiply it without overwriting it.
   return withLabel(g, tag, "#d8a018");
 }
 
@@ -152,6 +153,9 @@ export function makeBanner(year) {
   g.add(cloth);
   const digits = textMesh(String(year), { color: "#e4b62c", size: 0.3 });
   digits.position.set(0, 1.36, 0.03);
+  // T03d2: per-shot scale of the cloth alone, about its own centre, so the measured box centre
+  // (the cloth) does not move when a shot reads the banner big or small
+  g.userData.clothParts = [cloth, digits];
   return withLabel(g, digits, "#e4b62c");
 }
 

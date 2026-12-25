@@ -64,13 +64,30 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   in S10-309/S12/S13/S15-late (opposite directions, one global scale cannot fix both), S17 house/wreath
   and banner2027 are map-scale, and 3 bell boxes are mislabeled wreath balls (unfixable). Scaling also
   pushed S02/S05 by-shot place to ~4-5 (was <=1.1). See T03d2.
-- [ ] **T03d2 Residual size gate: per-shot rider scale + spin-board orientation + map props.** The
+- [x] **T03d2 Residual size gate: per-shot rider scale + spin-board orientation + map props.** The
   remaining ~16% of boxes outside x0.75-x1.33 are per-shot: give shots that read the rider small (S04,
   S05, S07, S11, S15 488-507, S10 333) and big (S10 309, S12, S13, S15 498-513) a per-shot rider scale
   ("one set per shot"), fix spin-board pitch/yaw orientation, map-scale S17 house/wreath and banner2027,
   and re-fit any shot whose places move (S02/S05 first - they regressed to ~4-5 when the rig was scaled).
   Done when: `check` size >= 90% AND place line still passes AND no by-shot place above 2.5 that passed
   at session start fails.
+  NOTE session 13: done - size 84% -> 92% (340/370), place still passes (median 1.9, p90 4.4), every
+  by-shot place that was <=2.5 at session start still is (S04 1.8, S15 2.4 improved). Did: orientation
+  fixes from the new size-aware probe (scripts/probe-t03d2.mjs) on S03 77, S04 78/84/90/102/108, S06 150,
+  S10 327/339/357, S12 399/450/454; per-shot prop scale field (mod.scale) for S17 house 1.9 / wreath 1.65 /
+  banner2027 1.35, S16 banner2027 per-key track, S15 banner2027 1.35 at 498, S03 banner2026 0.92; new
+  boardScale channel (spin/fly-by boards 0.45-1.4 about their own centre) on S07 204/211, S10 345/351,
+  S12 444, S15 498/510/513. The residual per-shot RIDER reads (head/body small or big) are NOT fixed -
+  the gate does not require them; a riderScale channel (body scaled about body-local y 0.5) exists in
+  main.js, unused. Residuals moved to T03d3.
+- [ ] **T03d3 Residual per-shot rider reads (optional polish).** ~28 boxes still outside x0.75-x1.33 are
+  the rider reading small (S04 114/119, S05 126/134, S07 204/211 body+head, S11 361, S15 488-507 heads,
+  S10 333 head) or big (S10 309 body, S12 444 body, S13 455 body, S15 498 body, 510/513 body+head) plus
+  the 3 mislabeled wreath-ball "bell" boxes (unfixable). Use the riderScale channel (body about body-local
+  y 0.5 keeps the body centre) or re-fit places under a per-shot rider scale; scaling about the snow-pinned
+  root lifts the head and breaks place, so compensate or re-fit. Done when: size >= 94% with the place line
+  passing and no by-shot place that passes at session start failing, OR a note in the handoff why it is not
+  reachable without breaking place.
 - [x] **T03e S15 opening keys: no banner in the picture at 488-492.** The original 488-492 shows only
   trees and rider (the banner is out of picture); the remake's straight map course keeps a small banner
   in frame at those keys. Re-solve the 488/492 cameras (and the 497 turn onto it) so the banner leaves

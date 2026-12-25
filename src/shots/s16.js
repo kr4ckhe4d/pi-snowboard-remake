@@ -6,6 +6,9 @@ import { track } from "../timeline.js";
 export default {
   id: "S16",
   cast: ["gift", "snowman", "bauble", "stocking", "bell", "wreath", "beanie", "house", "banner2026", "banner2027"],
+  // T03d2: the 2027 cloth reads x1.4-1.56 at 534/540 in the pull-back but x0.83-1.07 at 526/531
+  // and 554: per-key scale about the cloth centre (centres do not move)
+  scale: { banner2027: track([[526, 1.0], [531, 1.0], [534, 0.8], [540, 0.9], [546, 1.0], [554, 1.0]]) },
   fov: 40.85,
   cam: {
     pos: track([

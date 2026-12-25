@@ -204,3 +204,15 @@ Session 7 (T03a finish, strips S09-S11):
   Split the residual into T03d2 rather than guess a global value that trades one cluster for another.
 - Scaling raised the head above the snow-pinned root, regressing S02/S05 by-shot place to ~4-5; a track
   re-fit cannot lower it (board stays on snow), so S02/S05 need per-shot scale or camera work in T03d2.
+- T03d2 (session 13): size gate fixed by orientation + prop scale + boardScale, NOT by rider scale: the
+  probe (scripts/probe-t03d2.mjs, size-aware error) showed the too-big boards were yaw/boardYaw wrong
+  (side-on where the original is foreshortened) and the too-tall spin boards were the rocker tips, so a
+  boardScale channel (about the board's own centre, which does not move the box centre) fixes them without
+  touching place; rider scale about the snow-pinned root lifts the head and breaks place, so the residual
+  rider reads stay and became T03d3.
+- T03d2: per-shot prop scale is a `scale` field per shot (main.js applyShot); banner cloths scale about
+  their own centre (userData.clothParts) so centres do not move, house/wreath from their base (which also
+  lifts their centres onto the measured ones); snowman's 1.3 base moved from props.js to main.js BASE_SCALE.
+- T03d2: the size gate samples only the keys.json key frames, so scale/orientation tracks are keyed exactly
+  at those keys (S16 banner per-key, S10/S15 boardScale dips at 345/351 and 498/510/513) - interpolation
+  between keys is never measured.

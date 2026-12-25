@@ -7,6 +7,10 @@ import { track } from "../timeline.js";
 export default {
   id: "S17",
   cast: ["gift", "snowman", "bauble", "stocking", "bell", "wreath", "beanie", "house", "banner2026", "banner2027"],
+  // T03d2: the closing map reads the house at x0.52 and the wreath at x0.60 (the original map is
+  // ~30 m across, our course 13.5 m): per-shot map scale; house and wreath grow from their base
+  // (which also lifts their centres onto the measured ones), the 2027 cloth about its centre
+  scale: { house: 1.9, wreath: 1.65, banner2027: 1.35 },
   fov: 40.85,
   cam: {
     pos: track([[555, [0, 22.15, 26.5]], [674, [0, 22.15, 26.5]]]),
