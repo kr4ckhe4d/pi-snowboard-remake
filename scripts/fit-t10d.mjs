@@ -338,6 +338,12 @@ const SRATE = opt("srate", null);
 const PRIORJ = opt("priorJ", 0.15); // prior weight inside the jump windows (the old pose drags the landing fit)
 const ALLLVL = argv.includes("--all-lvl"); // refine levels 0 AND 1 for every key, not only when 0 is empty
 const HARDSIDE = argv.includes("--hardside"); // drop refined candidates that fail the gate's own limits (side / slope 20 / end 35) when a legal one exists - the gates' failure budgets stay for the other shots
+// the gate's own limits on ONE refined candidate: side must match, slope within 20 (circ180),
+// END keys end <= 35. A candidate failing these would spend the gate's 10% failure budget.
+const gateLegal = (c, ctx) =>
+  (ctx.side === null || c.side === ctx.side) &&
+  (ctx.slope === null || Math.min(Math.abs(c.slope - ctx.slope) % 180, 180 - (Math.abs(c.slope - ctx.slope) % 180)) <= 20) &&
+  (ctx.endOn === null || c.end <= 35);
 const DBG = argv.includes("--dbg");
 const DBG_F = (() => { const i = argv.indexOf("--dbg"); const n = i >= 0 ? argv[i + 1] : null; return n && /^\d+$/.test(n) ? +n : null; })();
 // the one full spin of the original (346-360): the board must turn with the rider, so the legs
@@ -409,10 +415,7 @@ for (const id of ids) {
         // the gate's own limits: side must match, slope within 20 (circ180), END keys end <= 35.
         // A key whose whole set fails (S08 f222: the tall box fits no slope steeper than -12)
         // keeps its best candidate and spends one unit of the gate's 10% budget instead
-        const ok = ref.filter(c =>
-          (ctx.side === null || c.side === ctx.side) &&
-          (ctx.slope === null || Math.min(Math.abs(c.slope - ctx.slope) % 180, 180 - (Math.abs(c.slope - ctx.slope) % 180)) <= 20) &&
-          (ctx.endOn === null || c.end <= 35));
+        const ok = ref.filter(c => gateLegal(c, ctx));
         if (ok.length) ref.length = 0, ref.push(...ok);
       }
       if (ALLLVL) {
@@ -427,6 +430,15 @@ for (const id of ids) {
         refined.sort((a, b) => a.err - b.err);
         if (refined.length || lvl === LV.length - 1) break;
       }
+    }
+    // post-merge hardside: the --all-lvl merge can RECOMBINE an illegal candidate from a level where
+    // no legal one existed at that strictness (S08 f212: the underside th 128 from level 0, while
+    // level 1 holds a legal top th 88). The per-level filter above cannot see that; drop it now that
+    // the whole set is known - a legal candidate exists, so the illegal one must go, or the DP
+    // trades side correctness for a calmer leg (th 128->118 is 10 deg, th 88->118 is 30).
+    if (HARDSIDE && refined.length > 1) {
+      const okAll = refined.filter(c => gateLegal(c, ctx));
+      if (okAll.length) refined = okAll;
     }
     if (!refined.length) {
       // last resort: the currently typed pose, which passes the real gates by construction of
