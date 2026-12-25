@@ -834,7 +834,16 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     toes to the side where the chest faces. Yours look like striped Christmas balls on black blocks.
   Done when: `check` passes goggles, skin, face and legs, and no other line gets worse; on `object capybara` and `compare S05
   S14 S15 --zoom rider` goggles, eyes, nose, hood and boots are the same things as in the original.
-- [~] **T15h1 The closing map: S16 cameras and the leaning things.** (session 87 PARTIAL: the lean
+- [~] **T15h1 The closing map: S16 cameras and the leaning things.** (session 88 PARTIAL: the solve
+  is TYPED into s16.js - cameras 534-550 from out/s16-cams.json run3, banner2027 per-key place z
+  (bz slide) + a NEW main.js `scaleRoot` mechanism for the banner shrink (the clothParts scale
+  cannot shrink the measured box below ~x0.95: the corner studs stay at their places and pin it),
+  corrected snowman ramp (session 87's fix was backwards - ratios are remake/original, shrink).
+  The verification solver re-run (out/fit-t16h1-s88-run1.txt) reproduces f534 exactly and puts
+  every size in band at every key. LEFT: compare S16 + stills + full check + the compare S17
+  done-when sheet; optional single-round improvement from the s88 relative solve (handoff Next
+  step - s16-cams.json is now RELATIVE, conversions fiddly, typed state already in band).)
+  (session 87 PARTIAL: the lean
   mechanism + map values are in (main.js lean/clothY, banner clothParts, s16/s17 fields) - shape
   PASSes since session 86. The S16 middle cameras are SOLVED (scripts/fit-t16h1.mjs v3,
   out/s16-cams.json + out/fit-t16h1-s87-run3.txt: 6 keys 534-550, residuals d <= 88 px, sizes in

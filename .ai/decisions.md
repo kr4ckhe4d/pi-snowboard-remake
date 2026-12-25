@@ -1544,3 +1544,33 @@ Session 7 (T03a finish, strips S09-S11):
 - Per-thing S16 scale ramps (snowman/house/gift/bauble/bell) instead of camera distance: the size
   mismatches are per-thing (snowman 1.5x, house 0.6x at the same camera), so no single camera can
   fix them; ramps to the S17 scales by 554 avoid a size pop at the 554/555 boundary.
+
+## Session 88 (T15h1 typing)
+- **scaleRoot mechanism for banner2027 instead of typing bs into the clothParts scale track.**
+  The clothParts scale scales each part about its OWN origin, so the 8 corner studs (children at
+  x +-0.62/+-0.85) stay at their places while the cloth shrinks - below ~x0.95 scale the measured
+  box is pinned by the studs (probe: page-faithful model gave boxes 1/bs wider, studs floating
+  outside the cloth). main.js gained `mod.scaleRoot` (banner/wreath branch): scales the WHOLE
+  banner about its base - exactly the solver's model (vertices*q, lean lever ly*q), studs move in
+  with the cloth. Only s16.js uses it; every other shot gets root scale 1 (the previous default,
+  never set) so S03/S15/S17 are untouched; reset every frame like all channels. The 554/555 join
+  is seamless (root 1 at 554 = S17 state, verified on the page).
+- **The handoff's snowman ramp "fix" was backwards** (it raised the scale at 550, but x1.42 =
+  remake TOO BIG; ratios are remake/original). Corrected by scaling the ramp DOWN per key by
+  target/achieved (target ~1.27): [[534,0.67],[537,0.68],[540,0.77],[543,0.82],[546,0.84],
+  [550,0.835],[554,1]] -> solve ratios 1.34->1.19 (537), 1.31->1.28 (546), 1.42->1.26 (550),
+  all in band with margin. Note the solver's captured snowman scale includes BASE_SCALE 1.3
+  (main.js); corrections apply to the ramp value (BASE_SCALE cancels in the ratio).
+- **banner2027 place y at 534 typed as 0.4666** (the old spline's value the solve captured;
+  typing 0.72 there would lift the box ~80 px and break place). The old 536 place key is removed
+  so z never dips between 534 and 537.
+- **Solver re-run after typing (session 88, out/fit-t16h1-s88-run1.txt): VERIFIED.** f534
+  reproduces run3's boxes exactly (bz 0, bs 1, camera unchanged). All sizes in band at every key
+  under the typed state (run3 boxes + linear snowman-ramp correction). The re-run offers a MODEST
+  improvement round (537 cost 106->49 with camera h 8.789/dz 5.935/pitch 45.03 + banner root
+  0.7245/z 24.21-ish; 546 h 14.23/dz 7.05/root 0.532/z 25.17; 550 cx -0.07/root 0.5264) - NOT
+  gate-critical (typed state is in band everywhere); optional, one round, then STOP.
+  WARNING: out/s16-cams.json now holds the s88 RELATIVE solve (bz/bs relative to the typed
+  state; the script's printed "scale" line is misleading - it assumes capS 0.82 and ignores the
+  typed root scale). The typed absolute values are in src/shots/s16.js; run3's box tables are in
+  out/fit-t16h1-s87-run3.txt.

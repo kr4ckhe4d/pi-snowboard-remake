@@ -18,14 +18,22 @@ export default {
   // across, our course 13.5 m): the scale ramps down with the pull-back, and the place y lifts
   // the cloth centre back onto the measured boxes (the cloth hangs at y 1.36 * scale)
   // T15h1: the compressed course reads the snowman/house/gift/bauble/bell at another size than
-  // the resting map (their boxes at 534-550 want 0.67-1.65 of the S17 scale); provisional values
-  // while the cameras are re-solved, ramped back to the S17 scales by 554 for a seamless join
+  // the resting map (their boxes at 534-550 want 0.67-1.65 of the S17 scale); the ramps restore
+  // the S17 scales by 554 so the 554->555 join (no cut between S16 and S17) stays seamless.
+  // The snowman ramp is corrected from the session-88 solve's size ratios (x1.34 at 537, x1.42
+  // at 550 -> ~x1.27 each); house/gift/bauble/bell were in band with the provisional ramps.
   scale: {
     banner2026: track([[531, 1], [536, 0.795]]), banner2027: track([[531, 1.35], [536, 0.82]]),
-    snowman: track([[534, 0.67], [554, 1]]), house: track([[534, 1.65], [554, 1.9]]),
+    snowman: track([[534, 0.67], [537, 0.68], [540, 0.77], [543, 0.82], [546, 0.84], [550, 0.835], [554, 1]]),
+    house: track([[534, 1.65], [554, 1.9]]),
     gift: track([[534, 0.85], [554, 1]]), bauble: track([[534, 0.85], [554, 1]]),
     bell: track([[534, 0.92], [554, 1]]),
   },
+  // T15h1: the banner2027 cloth shrink the S16 solve fitted (fit-t16h1.mjs bs per key) is a ROOT
+  // scale, not a clothParts one: the cloth's own-centre scale leaves the corner studs outside the
+  // shrinking cloth (the measured box would stay pinned at the stud span). 1 at 531 and 554 =
+  // the S17 state, so the join stays seamless.
+  scaleRoot: { banner2027: track([[531, 1], [534, 0.75], [537, 0.69], [540, 0.71], [543, 0.61], [546, 0.56], [550, 0.56], [554, 1]]) },
   // T16: the pull-back is a deep-focus map shot - the original's whole course reads sharp;
   // focusing at the look point left every object 10-25 m away soft
   focus: 60,
@@ -35,17 +43,22 @@ export default {
     // T03f: 531 re-solved by scripts/solve-t03f.mjs with the horizon fixed at 0.13 (15.4 deg
     // down, camera 2.5 m up): the old 4.5 m / 41 deg camera stared at the snow and hid the
     // trees, hills and sky the original shows at the top of the frame
-    // T16: 534/540/546 re-solved by scripts/fit-t16-cam.mjs (banner2027 box exact, the whole
-    // course in frame above it): the old Part-E cameras stared at the snow and left the course
-    // above the top of the frame. The 546 camera swings wide behind the banner (the original's
-    // fast pull-back) and settles into the resting map camera at 554.
+    // T15h1: 534-550 re-solved by scripts/fit-t16h1.mjs (session 87, out/s16-cams.json) onto the
+    // standing box centres + exact drawn-box fit: pitches 35.8-58.0 (all >= 22 -> horizon
+    // "above" holds), the old 543/546 sky-staring cameras (pitch 18.1/11.8, z 37.6/47.7) gone.
+    // pos = [cx, h, 23.6+dz], look = [cx+lx, h - dz*tan(pitch), 23.6]; 554 stays the S17
+    // resting camera (no cut between the two shots).
     pos: track([
-      [526, [-0.29, 1.0, 26.7]], [531, [-0.29, 2.53, 27.52]], [534, [-0.24, 6.63, 27.64]],
-      [540, [-0.24, 8.97, 27.41]], [546, [-0.04, 13.66, 47.69]], [554, [0, 22.15, 26.5]],
+      [526, [-0.29, 1.0, 26.7]], [531, [-0.29, 2.53, 27.52]],
+      [534, [-0.03, 6.23, 30.57]], [537, [-0.18, 8.289, 28.675]], [540, [-0.15, 11.5, 29.44]],
+      [543, [-0.15, 13.91, 29.35]], [546, [-0.09, 14.45, 30.92]], [550, [-0.15, 18.26, 30.04]],
+      [554, [0, 22.15, 26.5]],
     ]),
     look: track([
-      [526, [-0.29, 0.6, 23.6]], [531, [-0.29, -0.13, 17.88]], [534, [-0.24, 3.07, 23.6]],
-      [540, [-0.24, 4.55, 23.6]], [546, [-0.04, 8.65, 23.6]], [554, [0, 12.83, 22.88]],
+      [526, [-0.29, 0.6, 23.6]], [531, [-0.29, -0.13, 17.88]],
+      [534, [-0.03, 1.199, 23.6]], [537, [-0.18, 3.243, 23.6]], [540, [-0.15, 4.092, 23.6]],
+      [543, [-0.15, 5.704, 23.6]], [546, [-0.09, 5.244, 23.6]], [550, [-0.1, 7.958, 23.6]],
+      [554, [0, 12.83, 22.88]],
     ]),
   },
   place: {
@@ -58,7 +71,14 @@ export default {
     wreath: track([[526, [-1.88, 0, 18.42]], [554, [-1.88, 0, 18.42]]]),
     beanie: track([[526, [1.61, 0, 19.68]], [554, [1.61, 0, 19.68]]]),
     house: track([[526, [-2.05, 0, 20.86]], [554, [-2.05, 0, 20.86]]]),
-    banner2027: track([[526, [-0.29, 0, 23.6]], [531, [-0.29, 0, 23.6]], [536, [-0.29, 0.72, 23.6]], [554, [-0.29, 0.72, 23.6]]]),
+    // T15h1: the compressed course leaves the house->banner2027 gap too short: the solve slides
+    // the banner toward the camera at 534-550 (z = 23.6 + bz, back to 23.6 by 554) so its box
+    // lands at the frame bottom like the original's. The y at 534 is the old spline's value
+    // (0.4666) - the solve captured it; the old 536 key is gone so z never dips.
+    banner2027: track([[526, [-0.29, 0, 23.6]], [531, [-0.29, 0, 23.6]],
+      [534, [-0.29, 0.4666, 26.12]], [537, [-0.29, 0.72, 24.7]], [540, [-0.29, 0.72, 25.28]],
+      [543, [-0.29, 0.72, 24.97]], [546, [-0.29, 0.72, 25.38]], [550, [-0.29, 0.72, 24.82]],
+      [554, [-0.29, 0.72, 23.6]]]),
   },
   decor: [
     // T12: the low snow heap the bell stands sunk in (invisible from the map cameras)

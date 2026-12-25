@@ -388,6 +388,7 @@ function applyShot(mod, t) {
   // nothing leaks. Banner cloths scale about their own centre (userData.clothParts) so the
   // measured box centre does not move; the posts follow from the ground.
   const scl = mod.scale || {};
+  const sroot = mod.scaleRoot || {};
   for (const [name, g] of Object.entries(objects)) {
     const raw = scl[name];
     const s = typeof raw === "function" ? raw(tf0) : (raw ?? 1);
@@ -399,6 +400,12 @@ function applyShot(mod, t) {
       const fy = cy === undefined ? 1 : (typeof cy === "function" ? cy(tf0) : cy);
       if (name !== "wreath") for (const m of g.userData.clothParts) m.scale.set(s, s * fy, s);
       if (extras[name]) extras[name].scale.setScalar(s);
+      // T15h1: the cloth's own-centre scale leaves the corner studs at their places, so below
+      // about x0.95 the measured box is pinned by the studs and cannot shrink; mod.scaleRoot
+      // scales the WHOLE banner about its base instead (what the S16 solve fitted: the studs
+      // move in with the cloth, the lean lever scales with it). Reset every frame like the rest.
+      const sr = sroot[name];
+      g.scale.setScalar(sr === undefined ? 1 : (typeof sr === "function" ? sr(tf0) : sr));
     } else {
       g.scale.setScalar((BASE_SCALE[name] || 1) * s);
     }

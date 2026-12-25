@@ -3,72 +3,83 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-Session 87: **T15h1 still [~]** - the S16 middle-camera solve is BUILT and RUN (scripts/fit-t16h1.mjs
-v3; results in out/s16-cams.json + out/fit-t16h1-s87-run3.txt) but **NOT typed into src/shots/s16.js**.
-The provisional per-thing scale ramps (snowman/house/gift/bauble/bell, 534->554) ARE typed in s16.js
-and the page was smoke-tested by the solver run (exit 0, no page errors). Baseline fails (session-86
-log out/check-t15h1-s86-run1.log, gate-identical at session start): place p50 1.3 p90 4.8/5.6,
-32>10%; between 37; size 87%; horizon 7 (405/414/426/435/444 S12 + 543/546 S16); trees; snow;
-colour 12.0/24.2. shape PASSes (since session 86's lean). PASS lines: contract/cuts/repeat/ground/
-side/slope/steady/stance/posture/legs/boots/goggles/face/skin/things/black/labels/glow/texts/
-player/own-work/errors.
+Session 88: **T15h1 [~]** - the S16 solve is TYPED into src/shots/s16.js (cameras 534-550, banner2027
+per-key place z + scaleRoot shrink, corrected snowman ramp) and the main.js `scaleRoot` mechanism is
+BUILT and page-smoke-tested. The verification solver re-run (out/fit-t16h1-s88-run1.txt) CONFIRMS the
+typed state: f534 reproduces run3's boxes exactly (bz 0, bs 1, camera unchanged); every size is in
+band at every key (snowman 1.34->1.19 at 537, 1.31->1.28 at 546, 1.42->1.26 at 550; all others
+unchanged from run3, in band). REMAINING: the visual/gate verification (compare S16 + stills + full
+check) and the compare S17 done-when sheet. Baseline for regression checks: out/check-t15h1-s86-run1.log
+(gate-identical at session-87 start): fails = place p50 1.4 p90 5.6 + 32>10%; between 37; size 87%;
+horizon 7 (405/414/426/435/444 S12 + 543/546 S16); trees; snow; colour 12.0/24.2. PASS lines:
+contract/cuts/repeat/shape/ground/side/slope/steady/stance/posture/legs/boots/goggles/face/skin/
+things/black/labels/glow/texts/player/own-work/errors.
 
-## What session 87 changed (do not revert)
-- scripts/fit-t16h1.mjs (new): in-page two-tier camera solver. Tier 1: multi-start grid + coordinate
-  descent of the camera (cx, h, dz, pitch, lx) onto the STANDING 3D box centres (standing = lean
-  compensation undone; captured per frame from the page). Tier 2: exact fit on the DRAWN boxes -
-  lean re-applied exactly as applyShot does (rotation.x = -phi about base + centre-keeping shift,
-  phi = max(0, pitch - lean[name])), vertices projected with the gate's own walk (drawn rule +
-  stride), cost = centre min((d/22)^2, 60) + size 3*(max(0,|log r|-0.06)/0.10)^2 + shape 2*(...)
-  + pitch floor 40*(22-pitch)^2. banner2027 gets two extra unknowns per key: bz (z offset, slides
-  the cloth toward the camera so its box lands at the frame bottom like the original's) and bs
-  (scale multiplier on the captured 0.82, about the base). LESSON: the centre cap MUST be ~60 -
-  a cap of 12 made the solver trade a 650 px banner centre error for a perfect size (round 2).
-  Run: node scripts/fit-t16h1.mjs (writes out/s16-cams.json, prints per-key boxes vs keys).
-- out/s16-cams.json + out/fit-t16h1-s87-run3.txt: the solved cameras (534/537/540/543/546/550).
-  Residuals: every thing d <= 88 px (beanie 534 x88 is the worst; the original's beanie is clipped
-  at the right edge - compressed-course residual, 6.9% < the 10% cutoff), sizes in [0.75,1.33]
-  except snowman x1.34 (537) and x1.42 (550). banner2027: bz 1.1-2.5 (z 24.7-26.1), bs 0.56-0.75
-  (scale 0.46-0.62). Pitches 35.8-58.0 (all >= 22 -> horizon "above" holds; the horizon metric is
-  camera-only: is = (1 - tan(pitch)/tan(fov/2))/2, "above" needs is <= 0.02 -> pitch >= ~19.7 deg).
-- src/shots/s16.js: PROVISIONAL scale ramps (typed this session, page-smoke-tested):
-  `scale: { banner2026: track([[531,1],[536,0.795]]), banner2027: track([[531,1.35],[536,0.82]]),
-  snowman: track([[534,0.67],[554,1]]), house: track([[534,1.65],[554,1.9]]),
-  gift: track([[534,0.85],[554,1]]), bauble: track([[534,0.85],[554,1]]),
-  bell: track([[534,0.92],[554,1]]) }`. The ramps exist because the compressed course (13.5 m vs
-  the original's ~30 m) forces a closer camera at 534-550 than the original's effective one, so
-  the things read 1.1-1.7x too big there; the ramps restore the S17 scales by 554 so the 554->555
-  join (no cut between S16 and S17) stays seamless. Do NOT replace them with constants without
-  re-checking the 554/555 join.
+## What session 88 changed (do not revert)
+- src/main.js: `mod.scaleRoot` in the banner/wreath scale branch - `g.scale.setScalar(sr ? sr(tf0) : 1)`
+  on the banner/wreath ROOT every frame (reset like all channels). WHY: the clothParts scale scales
+  each part about its OWN origin, so the 8 corner studs (children at x +-0.62/+-0.85, y 1.19/1.53)
+  stay at their places while the cloth shrinks - below ~x0.95 scale the measured box (studs ARE
+  clothParts, the gate's MEASURE walks all children via matrixWorld) is pinned by the stud span
+  (probe: page-faithful model gave boxes 1/bs wider, studs floating outside the cloth). scaleRoot
+  scales the WHOLE banner about its base = exactly the solver's model (vertices*q, lean lever
+  ly*q). Only s16.js defines it; every other shot gets root scale 1 = the previous never-set
+  default, so S03/S15/S17/S02 are untouched; the 554/555 join verified identical on the page
+  (root 1, cloth 0.82, camera at rest). The wreath root stays scale 1 (the dead knob - do not use).
+- src/shots/s16.js typed (all from out/s16-cams.json run3 `best` = [cx,h,dz,pitch,lx,bz,bs];
+  pos = [cx,h,23.6+dz], look = [cx+lx, h-dz*tan(pitch deg), 23.6]):
+  - cam.pos/look: keys 534 [-0.03,6.23,30.57]/[-0.03,1.199,23.6]; 537 [-0.18,8.289,28.675]/
+    [-0.18,3.243,23.6]; 540 [-0.15,11.5,29.44]/[-0.15,4.092,23.6]; 543 [-0.15,13.91,29.35]/
+    [-0.15,5.704,23.6]; 546 [-0.09,14.45,30.92]/[-0.09,5.244,23.6]; 550 [-0.15,18.26,30.04]/
+    [-0.1,7.958,23.6]. Pitches 35.8-58.0 (all >= 22 -> horizon "above" holds). 526/531 and 554
+    (S17 resting camera) untouched.
+  - place.banner2027: [[526,y0,z23.6],[531,y0,23.6],[534,[-0.29,0.4666,26.12]],[537,[-0.29,0.72,24.7]],
+    [540,[-0.29,0.72,25.28]],[543,[-0.29,0.72,24.97]],[546,[-0.29,0.72,25.38]],[550,[-0.29,0.72,24.82]],
+    [554,[-0.29,0.72,23.6]]]. The y 0.4666 at 534 is the OLD spline's captured value - the solve
+    assumed it; typing 0.72 there would lift the box ~80 px and break place. The old 536 key is
+    REMOVED (z must never dip between 534 and 537). The z slide (23.6 -> 26.12 -> ... -> 24.82 ->
+    23.6) is the solve's bz: LOOK at compare S16 for a visible lurch; accepted at map distance
+    unless the sheet says otherwise (handoff session 87).
+  - scaleRoot.banner2027: track([[531,1],[534,0.75],[537,0.69],[540,0.71],[543,0.61],[546,0.56],
+    [550,0.56],[554,1]]) = the solve's bs per key. scale.banner2027 (clothParts) STAYS
+    [[531,1.35],[536,0.82]] - the solve's captured capS; total banner scale = cloth * root.
+  - scale.snowman corrected ramp: [[534,0.67],[537,0.68],[540,0.77],[543,0.82],[546,0.84],
+    [550,0.835],[554,1]] (session 87's handoff "fix" was BACKWARDS - it raised the scale at 550
+    but x1.42 = remake TOO BIG; ratios are remake/original, so shrink: new = old * target/achieved,
+    target ~1.27). The solver's captured snowman scale includes BASE_SCALE 1.3 (main.js line ~212);
+    corrections apply to the ramp value (BASE_SCALE cancels in the ratio).
+  - house/gift/bauble/bell ramps and banner2026 tracks: unchanged (run3 sizes in band).
+- out/fit-t16h1-s88-run1.txt: the verification re-run. f534 cost 91.33 EXACT reproduction
+  (bz 0 bs 1); 537 cost 106->49.25, 540 30.22, 543 27.84, 546 53.9->48.37, 550 51.9->36.9.
+  Full box tables there.
+- .ai/decisions.md: session-88 entry (scaleRoot rationale, snowman direction fix, y 0.4666,
+  the optional improvement round).
 
-## Next step (session 88) - T15h1 finish, in order
-1. TYPE the solve into src/shots/s16.js (all values in out/s16-cams.json, `best` = [cx,h,dz,pitch,
-   lx,bz,bs]; pos = [cx, h, 23.6+dz], look = [cx+lx, h - dz*tan(pitch deg), 23.6]):
-   - cam.pos / cam.look tracks: insert keys at 534/537/540/543/546/550 between the existing 531 and
-     554 keys; KEEP 526/531 (banner close-up, passing) and 554 (the S17 resting camera [0,22.15,
-     26.5] / [0,12.83,22.88] - the join is seamless, do not touch).
-   - place.banner2027: per-key z = 23.6 + bz at 534-550 (keep y 0.72 there; the existing track is
-     [[526,[-0.29,0,23.6]],[531,[-0.29,0,23.6]],[536,[-0.29,0.72,23.6]],[554,[-0.29,0.72,23.6]]] -
-     insert the six keys with their z, y 0.72, x -0.29; 526/531 stay y 0 z 23.6, 554 stays).
-     The banner physically slides ~1-2.5 m toward the camera over 534-550 and back by 554 - LOOK at
-     compare S16 for a visible lurch; it reads as part of the pull-back at map distance (accepted
-     unless the sheet says otherwise).
-   - scale.banner2027: track [[531,1.35],[534,0.82*bs534],[537,...],[540,...],[543,...],[546,...],
-     [550,0.82*bs550],[554,0.82]] (bs per key; 0.82*bs = 0.46-0.62).
-   - snowman ramp fix for the two size misses: change to track([[534,0.67],[550,0.97],[554,1]])
-     (at 550 scale 0.97 -> x1.42 becomes ~1.32; 537 stays ~1.33 borderline - accept it if so).
-   - house/gift/bauble/bell ramps: run3 sizes were in band with them - keep as typed.
-2. Re-run the solver ONCE after typing (it captures the typed state, so it verifies the typed
-   tracks reproduce the boxes; expect the same numbers, cost < ~110 per key). If a key drifts,
-   re-type from the new solve (one round only).
-3. Verify: `node tools/film.mjs compare S16` (place/size/horizon lines per frame), stills
-   `still f546 f550 --samples 4` + look at them and at `compare S16` sheets; then the FULL check.
-   Expect: place/between/horizon(S16 part)/size(S16 part) PASS; remaining fails = trees, snow,
-   colour, S12 horizon 405-444 (T15h2), and the 2 bells S10 place residuals (accepted, T15i).
-   Size must land >= 90% (was 87%; the ~24 S16 misses mostly go away).
-4. Done-when sheet: `compare S17` + stills f560 f600 - every thing on the map recognised at a
-   glance (fronts showing, like reference/shots/S17a.jpg). Then tick T15h1 [x].
-5. T15h2 (S12 cameras 405-444 + trail/shadow) is the next task, as its own session.
+## Next step (session 89) - T15h1 finish, in order
+1. OPTIONAL improvement round (skip if unsure - the typed state is in band everywhere): the s88
+   re-run offers a better 537 camera (h 8.789, dz 5.935, pitch 45.026, look y 2.85; banner root
+   0.69*1.05 = 0.7245, world z ~24.2), 546 (h 14.23, dz 7.05, root 0.532, z ~25.17) and 550
+   (cx -0.07, root 0.5264). WARNING: out/s16-cams.json NOW HOLDS THE s88 RELATIVE solve (bz/bs
+   relative to the typed state - the script's printed "scale" line is misleading, it assumes
+   capS 0.82 and ignores the typed root scale). Converting relative->absolute keys is fiddly;
+   the typed state already passes every size by arithmetic. If you do it, convert carefully, then
+   re-run fit-t16h1.mjs ONCE to verify - one round only, then STOP.
+2. Verify: `node tools/film.mjs compare S16` (per-frame place/size/horizon), stills
+   `still f534 f543 f546 f550 --samples 4` - LOOK at the sheets (banner studs must sit at the cloth
+   corners, no floating studs; the banner z-slide must not lurch; the course must read steeply from
+   above at 543-550). Then the FULL check (~1-3 min, background + poll; never edit src/ mid-check).
+   Baseline out/check-t15h1-s86-run1.log: expect place/between/horizon(S16 543/546)/size(S16 part)
+   to PASS or improve; size must land >= 90% (was 87%); remaining fails = trees, snow, colour,
+   S12 horizon 405-444 (T15h2), the 2 bells S10 (accepted, T15i). Watch: beanie 534 d=88px (6.9%,
+   the original's beanie is clipped at the right edge - accepted, but it is the worst non-bell
+   place; a THIRD >10% place anywhere would tip the place gate) and the banner2027 boxes at the
+   between frames 533/536/552 (the new scaleRoot/z-slide interpolation is unsolved there - if a
+   between miss appears at 533/536, add a scaleRoot/place key at that frame; if at 552, the z
+   slide-back 24.82->23.6 is the suspect).
+3. Done-when sheet: `compare S17` + stills f560 f600 - every thing on the map recognised at a
+   glance (fronts showing, like reference/shots/S17a.jpg); the S17 banner2027 box unchanged from
+   baseline (scaleRoot is 1 there). Then tick T15h1 [x].
+4. T15h2 (S12 cameras 405-444 + trail/shadow) is the next task, as its own session.
 
 ## Probe workflow (BUILT + VERIFIED - reuse, do not rebuild)
 1. Things loop: `node scripts/things-boxes.mjs > /tmp/measure-all.js && node tools/film.mjs eval
@@ -81,15 +92,16 @@ player/own-work/errors.
    rider sheets land in shots/compare/<shot>-rider-N.jpg. Pose/camera loops: compare/strip/still/
    object/eval; never two film.mjs in parallel.
 4. `check` opens its player page at the END of the run (a fresh fetch of src/): never edit src/ while a
-   check is running; .ai/ files and scripts/ are safe. A check run takes ~1-3 min (background + poll).
+   check is running; .ai/ files and scripts/ are safe.
 5. Purity probes: snapshot scene state with COPIED values (live o.matrixWorld references alias and
    fake purity). Pixel probes: in-page same-task `canvas.toDataURL()` right after seek() works.
 6. git stash / checkout one file for bisects is safe (remember to restore).
 7. The fit-t16h1.mjs payload is the template for any in-page hypothesis probe: seek once, capture
    per-object standing state (base = position - lean compensation, phi = -rotation.x, ly =
    leanY*scale.y), then re-pose/project per hypothesis WITHOUT re-seeking (objects do not depend on
-   the camera except through lean, which is a pure function of pitchDeg = the hypothesis pitch).
-   Restore the typed state at the end (the next seek re-derives anyway).
+   the camera except through lean, a pure function of pitchDeg). Restore the typed state at the end.
+   NOTE: the capture bakes in g.scale.x (root scale) AND each part's own scale via o.matrix - so a
+   typed scaleRoot IS included in the capture; a re-run solves bs ~ 1 on top of it (self-correcting).
 
 ## The lit-label recipe (T14/T14b/T16 - keep it)
 A label reads only if (a) its glyph TEXTURE is white so the lit colour (over-driven above 1) can bloom;
@@ -99,19 +111,27 @@ the material colour to the `unlit` argument at every unlit frame - to change an 
 you must change the withLabel unlit argument, not just the material in the factory.
 
 ## Measured numbers
-- Session-87 solve (out/fit-t16h1-s87-run3.txt): 534 cost 91 (cx -0.03 h 6.23 dz 6.97 pitch 35.82
-  bz 2.52 bs 0.75); 537 cost 106 (cx -0.18 h 8.29 dz 5.08 pitch 44.84 bz 1.10 bs 0.69); 540 cost 30
-  (cx -0.15 h 11.50 dz 5.84 pitch 51.75 bz 1.68 bs 0.71); 543 cost 28 (cx -0.15 h 13.91 dz 5.75
-  pitch 54.98 bz 1.37 bs 0.61); 546 cost 54 (cx -0.09 h 14.45 dz 7.32 pitch 51.51 bz 1.78 bs 0.56);
-  550 cost 52 (cx -0.15 h 18.26 dz 6.44 pitch 57.99 lx 0.05 bz 1.22 bs 0.56). Full box tables in
-  the txt; machine-readable in out/s16-cams.json.
+- Session-88 re-run (out/fit-t16h1-s88-run1.txt, boxes UNDER the typed state where bz/bs ~ typed):
+  534 cost 91.33 (exact reproduction: bz 0 bs 1, banner d 67 x0.91, beanie d 88 x1.16); 537 cost
+  49.25 (NEW camera h 8.789 dz 5.935 pitch 45.03, root 0.7245, banner d 15 x1.05, snowman x1.19,
+  all d <= 43); 540 cost 30.22 (camera unchanged, root 0.7455, banner d 11 x1.00); 543 cost 27.84
+  (unchanged, root 0.5795, banner d 4 x1.01); 546 cost 48.37 (h 14.23 dz 7.05, root 0.532, z 25.17,
+  gift d 51, snowman x1.28, all sizes in band); 550 cost 36.9 (cx -0.07, root 0.5264, snowman x1.26,
+  banner2026 d 17 x1.10). Typed-state sizes (run3 boxes + snowman correction): every box in
+  [0.75,1.33] at 534-550.
 - keys.json S16 keys: 526/531/534/537/540/543/546/550/554; between midpoints: 529/533/536/539/
   542/545/548/552. Original banner2027 box y: 534 934-1024, 537 1048-1099, 540 1082-1133, 543
-  1103-1133, 546 1097-1124, 550 1083-1105, 554 ~1090-1112, 560 ~1093-1117 (stays at the frame
-  bottom while the course recedes - that is what the bz slide reproduces).
+  1103-1133, 546 1097-1124, 550 1083-1105, 554 1069-1091 (stays at the frame bottom while the
+  course recedes - that is what the bz slide reproduces). banner2027 at 526 [0,51,720,358], 531
+  [0,589,720,762] (full-width close-ups - unchanged mechanism at 531: root 1, cloth 1.35).
 - keys.json map boxes (560/594): gift 41x52, snowman 41x63, bauble 43x54, stocking 54x63, bell 52x64,
   wreath 79x72, beanie 57x66, house 92x107, banner2026 90x24, banner2027 93x24 - both banners
   equally wide = no perspective on the map.
+- banner2027 structure: 12 clothParts children of the root - cloth [0,1.36,0] (bbox x +-0.905,
+  y +-0.21), gold line [0,1.563,0], bottom line [0,1.157,0], 8 corner studs at x +-0.62/+-0.85
+  (y 1.19/1.53, r 0.013), face [0,1.36,0.026]. leanY 1.36, root scale normally 1. The gate's
+  MEASURE walks all children (studs measured); its stride = the solver's (all these geoms are
+  small, every vertex sampled).
 
 ## Rubric scores
 Not reviewed (T15h1 is a camera/model task; rubric scored in T18-T22).
@@ -119,6 +139,9 @@ Not reviewed (T15h1 is a camera/model task; rubric scored in T18-T22).
 ## Calibration (reuse this)
 - **The size gate** = sqrt(remake box area / original box area), in [0.75,1.33] on >=90% of the 370
   measured boxes; **place** = centre distance / 1280 in %, median <=2.5, p90 <=6, at most 3 places >10%.
+  **between** = at the midpoint frame of every key pair with >1 frame between, the remake centre
+  must be within 9% of frame height (115 px) of the straight line between the two original centres,
+  at most 9 of ~313 may miss (only CENTRES - sizes are not measured between keys).
 - **The shape gate** = width-to-height of each thing box beside the original's, wanted x0.69-1.45,
   at most 2 of ~133 may miss.
 - **keys.json boxes are "the visible part only"**; `covered` boxes are not counted. MEASURE is geometry-based.
@@ -147,9 +170,21 @@ Not reviewed (T15h1 is a camera/model task; rubric scored in T18-T22).
 - **The compressed course (~13.5 m vs ~30 m)**: a single camera per key can match the 8-thing box
   CENTRES at 534-550 (the solve does, d <= 88 px) but NOT their sizes - the things read 1.1-1.7x
   big at the needed closer camera; the per-thing scale ramps in s16.js fix that (and the banner
-  needs its own z offset + scale shrink). Do not try to fix map sizes with camera distance alone.
+  needs its own z offset + root-level shrink). Do not try to fix map sizes with camera distance alone.
 
 ## Gotchas (carry forward every one that still applies)
+- **banner scale below ~x0.95 MUST go through mod.scaleRoot (root), never the clothParts scale
+  track**: clothParts scales each part about its own origin, leaving the corner studs at +-0.85 -
+  the measured box stays pinned by the stud span and the studs float outside the cloth. scaleRoot
+  (banner/wreath root, reset every frame, default 1) scales the whole banner about its base.
+- **out/s16-cams.json holds the s88 RELATIVE solve** (bz/bs relative to the typed state; the
+  script's printed "scale" line assumes capS 0.82 and ignores the typed root - misleading).
+  Absolute typed values: src/shots/s16.js; run3 box tables: out/fit-t16h1-s87-run3.txt.
+- **Size ratios are remake/original** - a too-big thing needs its scale DOWN. (Session 87's
+  handoff had the snowman fix backwards.)
+- **banner2027 place y at 534 is 0.4666** (the value the solve captured from the old spline);
+  changing it moves the box ~170 px per metre. The old 536 place key is gone - do not re-add it
+  (z would dip between 534 and 537).
 - Head keys change the rider SILHOUETTE against every measured box it passes: after ANY head reshape/
   solve/typing, watch things and place, not just face/legs.
 - The offline things replica cannot reproduce the gate's clustering; bisect by full check.
@@ -181,13 +216,14 @@ Not reviewed (T15h1 is a camera/model task; rubric scored in T18-T22).
 - **Hill decor top = 0.7 * s * sy**; a prop standing on it needs y ~ top - 0.05.
 - **The tool lands commits mid-session**: never let a gate that PASSED at a baseline fail; references:
   out/check-t15g-start.log, out/check-t15j-s80-run4.log, out/check-t15k-s84-base.log,
-  out/check-t15l-s85-base.log, out/check-t15l-s85-run5.log, out/check-t15j-s86-base.log.
+  out/check-t15l-s85-base.log, out/check-t15l-s85-run5.log, out/check-t15j-s86-base.log,
+  out/check-t15h1-s86-run1.log (the current T15h1 baseline).
 - **THREE.Color is linear; canvas pixels are sRGB.** A mapped material's emissive must not ride a dark
   map per-texel; keep the fill uniform. The fill lifts every box median: after any global light change
   re-tune gated albedos.
 - **ALWAYS seek per frame in an in-page solver.** Page smoke test after ANY typing change.
-- **Re-run the head solve after ANY change to bodyTurn/yaw/lean or that moves the head origin** (and
-  after any unifyRider change) - and re-check things/place after typing.
+- **Re-run the head solve after ANY change to bodyTurn/yaw/lean or that moves the head origin**
+  (and after any unifyRider change) - and re-check things/place after typing.
 - **The object sheets light the model neutrally**: judge things by probe/gate numbers, SHAPE by sheets;
   judge COMPARE-sheet colours from full-res still crops.
 - **A transparent material can only blend TOWARDS its own lit colour**; MeshBasicMaterial has NO emissive.
@@ -205,7 +241,8 @@ Not reviewed (T15h1 is a camera/model task; rubric scored in T18-T22).
   lean + tips toward -x; rider's LEFT is +x; board length axis body-local x; rider faces +z.
 - **bridgeLegs() adds the tuck to rider.body.position.y - nothing may set body.position.y after.**
 - **s03's rider pos is the module-level `const riderPos`**. **Dense pos/lean/boardOff tracks are linearly
-  re-interpolated between new fitted keys.**
+  re-interpolated between new fitted keys.** NOTE: track() is a Hermite spline with tangents (NOT
+  linear) - values BETWEEN keys are not simple lerps; probe the page for exact captured values.
 - **boardOff z is root-local and the root is yawed** - compensate with pos keys.
 - **The T15 transient groove needs riderVisible AND a path point in front of the camera.**
 - The map lean keeps the 3D centre, not the screen centre: the +z compensation shift moves the
@@ -215,25 +252,24 @@ Not reviewed (T15h1 is a camera/model task; rubric scored in T18-T22).
   normal at the resting 68.8 deg camera (reference/shots/S17a.jpg); in our flat world that means each
   thing leans back 40-62 deg (lean `a` = pitch - tilt, 6-29 deg for these things).
 - **The wreath root scale knob is DEAD**: main.js scales only extras.wreath (loose balls) for the
-  wreath (`if (name !== "wreath")` guard on clothParts), so S17's `wreath: 1.65` never scales the
-  measured wreath - that is why it reads x0.73 at 560/594 (a pre-existing S17 miss). S16 wreath
-  sizes are fine WITHOUT it (solve ratios ~0.94-1.14). Do not "fix" the knob blindly: scaling the
-  wreath root in S17 changes leanY*scale and the lean compensation -> place moves; it needs its own
-  solve/task.
+  wreath, so S17's `wreath: 1.65` never scales the measured wreath - that is why it reads x0.73 at
+  560/594 (a pre-existing S17 miss). Do not "fix" the knob blindly: scaling the wreath root changes
+  leanY*scale and the lean compensation -> place moves; it needs its own solve/task. (The new
+  scaleRoot line sets the wreath root to 1 every frame - the same dead value as before, no change.)
 - **banner2027 in S16 is special**: per-key place z (bz slide toward the camera, 24.7-26.1 at
-  534-550, back to 23.6 at 554) + per-key scale (0.46-0.62, back to 0.82 at 554). All meshes under
-  the banner root ARE clothParts, so a root-level scale equals mod.scale behaviour.
+  534-550, back to 23.6 at 554) + scaleRoot shrink (0.56-0.75, back to 1 at 554) on top of the
+  clothParts 0.82. All meshes under the banner root ARE clothParts (plus the 8 studs).
 
 ## Known problems / blockers
-- **T15h1 [~]**: see Next step - the solve is done, typing + verification + the compare S17 sheet
-  remain. out/fit-t16h1-s87-run3.txt has the full box tables.
+- **T15h1 [~]**: see Next step - typing + solver verification DONE; compare S16/stills/full check +
+  the compare S17 done-when sheet remain. The optional s88 improvement round is listed there.
 - **T05c (pre-existing)**: colour mean 12.0, worst 24.2 - owned by T19/T20/T21 EXCEPT S02 (S02 also
   reads: rider ~1.5x too big, head turn wrong, rider too dark, sun/long shadow missing).
 - **T15h2 / T15e / T15f (external)**: S12 horizon 405-444, trees shares, snow grain and spray reads.
 - **T15i residuals (accepted)**: 264 sliver; 272 size x0.79; 327/333 far specks (the 2 bells in the
   place >10% count - the place gate cannot pass while they count; a third >10% place anywhere else
-  would tip it, so keep every other place quiet - the session-87 solve keeps the worst non-bell at
-  6.9% (beanie 534), watch it).
+  would tip it, so keep every other place quiet - the session-88 typed state keeps the worst
+  non-bell at 6.9% (beanie 534), watch it).
 - **T15g2 residuals (accepted)**: S10 339-347 board underside (T20); S10 353 rider ~half size (T20);
   S05 upright arms-out (T19); S12 393/399 torso floats left of the boots (T19/T20).
 - **Camera framing residuals**: f333 wreath clips (T20); f459 arm covers house sign (T21); f513
