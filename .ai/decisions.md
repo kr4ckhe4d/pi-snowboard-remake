@@ -1467,3 +1467,25 @@ Session 7 (T03a finish, strips S09-S11):
   seek orders and sample counts afterwards. A smaller repeat leak (2.86) remains - handed over.
 - Stopped here: context nearly full. The head solve (face 70/85, stale keys) is owed to session 82
   together with the crouch-drop fix; re-running it before the pose read is final would waste a round.
+
+## Session 82 (T15k continued)
+- The remaining repeat leak (2.86) was FOUND and FIXED: unifyRider writes body.quaternion (the derived
+  jacket axis carries its own yaw); three.js syncs body.rotation back from it; applyShot reset only
+  rotation.x/.z, so rotation.y carried the PREVIOUS seek's derived yaw into the next call's head line
+  of sight (Xh) - the derivation fed on itself. Fix: `rider.body.rotation.y = 0` next to the x/.z reset
+  in applyShot. Repeat now 0.00 (pixel-identical across seek orders and sample counts, verified with an
+  in-page toDataURL diff probe). This also repaired posture (18/67 -> 8/68 PASS) and part of place.
+- The legs gate's q2 misses were NOT the crouch-drop case session 81 expected. Measured (dbg stash in
+  unifyRider, since removed): 365-369 (S11) are middle/straight-branch frames whose CHANNEL head is low
+  and far left (lean 0.7 at 366 tips the head 0.37 m sideways), so the camera ray through it passes the
+  boots horizontally and the jacket axis comes out horizontal (q2 90). 426-435 (S12) are slide-branch
+  frames where sliding the head AWAY from the camera laid the axis flat. Fixes: (1) slide branch now
+  picks the ray side that keeps angle(M->head, boardUp) small: side = sign(d.boardUp), since
+  cos = [(cam-M).bu + s*(d.bu)]/Lmin and |X-M| = Lmin on both sides; (2) s11 lean 366 key 0.7 -> 0.35
+  (post-unify lean is ONLY the head-ray knob - the jacket axis is derived - so retuning it moves the
+  head, not the body box). legs now 2 of 517 (195 70.6, 357 84.2): both are frames where the ORIGINAL
+  also leans the head opposite the board's roll (seen on reference frames 195/357); accepted misses,
+  limit 5. The crouch-drop idea was NOT needed and was not used.
+- face is still 72/85 (stale head keys against the derived body aim): the head solve
+  (scripts/solve-head.mjs + type-head.mjs) is the last T15k done-when item; re-sweep q2 after it, since
+  head.rotation moves the head's middle and with it the ray.

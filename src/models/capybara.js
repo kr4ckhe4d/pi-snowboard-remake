@@ -509,7 +509,7 @@ function centreLocal(group) {
 // boot line, so hips and boots point the same way. Runs between the two bridgeLegs() calls of
 // applyShot, before the ground trick (which scales the rider about the camera and leaves every
 // line of sight and every ratio of lengths alone).
-const _w1 = new THREE.Vector3(), _w2 = new THREE.Vector3(), _w3 = new THREE.Vector3(), _w4 = new THREE.Vector3(), _w5 = new THREE.Vector3(), _w6 = new THREE.Vector3(), _w7 = new THREE.Vector3(), _w8 = new THREE.Vector3(), _w9 = new THREE.Vector3(), _w10 = new THREE.Vector3(), _w11 = new THREE.Vector3(), _w12 = new THREE.Vector3();
+const _w1 = new THREE.Vector3(), _w2 = new THREE.Vector3(), _w3 = new THREE.Vector3(), _w4 = new THREE.Vector3(), _w5 = new THREE.Vector3(), _w6 = new THREE.Vector3(), _w7 = new THREE.Vector3(), _w8 = new THREE.Vector3(), _w9 = new THREE.Vector3(), _w10 = new THREE.Vector3(), _w11 = new THREE.Vector3(), _w12 = new THREE.Vector3(), _w13 = new THREE.Vector3();
 const _uq = new THREE.Quaternion(), _uq2 = new THREE.Quaternion(), _uq3 = new THREE.Quaternion(), _um = new THREE.Matrix4();
 export function unifyRider(rider, camPos) {
   const ud = rider.root.userData;
@@ -536,11 +536,17 @@ export function unifyRider(rider, camPos) {
   const Lmin = legMin + torsoW, Lmax = legMax + torsoW;
   let leg, X;
   if (D < Lmin) {
-    // even half-length legs are too short: slide the head along its own line of sight, on the
-    // side of P it is already on, until the length fits
+    // even half-length legs are too short: slide the head along its own line of sight until the
+    // length fits. The ray has two sides; take the one that keeps the jacket's axis (M->head)
+    // closer to the board's upright, so a ray that passes the boots sideways does not lay the
+    // jacket flat (the legs gate's q2). |X-M| is Lmin on both sides, so comparing the dots of
+    // (X-M) with boardUp is comparing the angles: (cam-M).bu + s*(d.bu), and s differs by the
+    // slide on the sign of d.bu alone.
     leg = legMin;
-    const s = s0 + Math.sign(1 - s0 || 1) * Math.sqrt(Math.max(0, Lmin * Lmin - D * D) / dd);
-    X = _w7.copy(camPos).addScaledVector(d, s);
+    const bu = _w13.setFromMatrixColumn(rider.board.matrixWorld, 1).normalize();
+    const side = d.dot(bu) >= 0 ? 1 : -1;
+    const s = s0 + side * Math.sqrt(Math.max(0, Lmin * Lmin - D * D) / dd);
+    X = _w7.copy(camPos).addScaledVector(d, Math.max(0, s));
   } else if (D < Lmax) { leg = D - torsoW; X = _w7.copy(P); }
   else { leg = legMax; X = _w7.copy(P); } // legs straight, head as close as the ray gets
   const u = _w8.subVectors(X, M);

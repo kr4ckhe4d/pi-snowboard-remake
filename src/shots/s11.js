@@ -51,7 +51,10 @@ export default {
     pos: track([[361, [-0.33, 0.51, -1.45]], [366, [-0.29, 0.08, -1.6]], [372, [-0.44, 0.10, -1.33]], [384, [-0.39, 0.01, -2.01]], [392, [-0.38, 0.03, -1.64]]]),
     // T10 session 31: the sheet's lean is ~35 deg at the landing and ~30 from 372 on; the old
     // 0.83/0.8 read as near-horizontal with the legs swinging out
-    lean: track([[361, 0.48], [366, 0.7], [372, 0.58], [384, 0.51], [392, 0.40]]),
+    // T15k: post-unify the lean is only the head's line of sight (the jacket's axis is derived
+    // from M->head), and 0.7 at 366 aimed the head sideways past the boots, laying the jacket
+    // flat (legs gate q2 90 at 365-369); 0.35 keeps the head above the boots as the original does
+    lean: track([[361, 0.48], [366, 0.35], [372, 0.58], [384, 0.51], [392, 0.40]]),
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks

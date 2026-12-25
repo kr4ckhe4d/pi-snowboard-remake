@@ -3,68 +3,51 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-T15k is **PARTIAL** (session 81). The one-piece derivation is BUILT, WIRED and PURE: `unifyRider()` in
-src/models/capybara.js (called in applyShot between two `bridgeLegs()` calls, before the ground trick)
-plus the `body.userData.hem` marker. `stance` now passes with 0 of 517 crossed (was 9). BUT:
-- `legs` still FAILS at **19 of 517** (limit 5), every miss on q2 = angle(bootMid->hem, boardUp) > 70 deg,
-  at frames 195,196,357,365,366,367,368,369,426..435,484 (worst 88.6 @367). q0 <= 0.33 (limit 0.6) and
-  q1 ~ 0 (limit 0.35) pass with margin everywhere.
-- The crouch/fold frames are the cause: at 367 (S11) and 427 (S12) the ORIGINAL folds its torso over the
-  board (deep crouch / bank) while the remake's jacket stands upright, because unify overwrites
-  body.rotation.x (the crouch fold) and .z (lean) with the M->head axis. Look at /tmp/pair-367.jpg and
-  /tmp/pair-427.jpg (original left, remake right; regenerate with `still f367 f427 --samples 4` + PIL).
-- `face` 70/85 and `posture` 18/67: the head keys (headNod/Turn/Tilt) are STALE against the new body aim
-  and the head reads high at the crouch frames. `skin` got worse for the same reason (samples hit
-  background). `repeat` still leaks: 2.86 of 255 (limit 0.8) - a remaining order-dependence somewhere
-  (body matrix tested pure across seek orders; test head/camera/materials next).
-- Everything else at baseline or better: ground/side/slope/steady/boots/stance/black/things(12)/labels/
-  glow/texts/player/own-work/errors PASS; place p50 1.6 p90 6.5 with 33 >10% (baseline 1.2/5.1/32),
-  between 37 (was 36), size 88% unchanged, colour 12.1 worst 24.0 (baseline 12.0/24.3), horizon/trees/
-  snow/skin/goggles fail as at baseline (external).
+T15k is **PARTIAL** (session 82). legs PASSES at **2 of 517** (limit 5; misses 195 q2 70.6 and 357 q2 84.2 -
+both frames where the ORIGINAL also leans the head opposite the board's roll, reference frames checked);
+stance, posture (8/68), repeat (0.00), steady, boots, ground, slope, side all PASS. Full check 11 of 30
+fail: place, between, shape, size, horizon, goggles, face, skin, trees, snow, colour.
+The ONE remaining T15k done-when item is **face 72/85** (stale head keys against the derived body aim):
+run the head solve (scripts/solve-head.mjs + scripts/type-head.mjs), re-sweep q2, full check, then the
+done-when sheets. Logs: out/check-t15k-s82-base.log (session-start baseline, 14 fails), -run1.log (after
+the yaw fix, 12), -run2.log (current, 11).
 
-## What session 81 changed (do not revert)
-- **src/models/capybara.js**: `body.userData.hem` = Object3D at (0, 0.195, 0) (+y up into the jacket);
-  `centreLocal(group)` (the gate's middle(): vertex-bbox centre in the group's own frame, cached once in
-  `rider.root.userData` as cHead/cBL/cBR plus `torso` = 0.58 - HIP_Y + cHead.y); `unifyRider(rider, camPos)`:
-  M = middle of the two boot middles (the gate's points, so q1 is 0 by construction); the head's line of
-  sight = camera ray through the middle of the head as the channels put it; P = its point nearest M;
-  D = |M-P|; leg = clamp(D - torso, half, full) with the head at P, or when D < Lmin the head slid along
-  the ray on the side it is on until |M-X| = Lmin, or legs straight with the head at P when D >= Lmax;
-  then body +y along u = M->X, body +x along the boot line (perpendicular to u), hips one leg above M,
-  head placed so its middle lands on X keeping its local rotation.
-- **src/main.js**: import unifyRider; in applyShot: `rider.head.position.set(0, 0.58, 0)` reset (THE leak
-  fix - without it the next call read the previous seek's derived head place), bridgeLegs, unifyRider when
-  the rider is visible, bridgeLegs again; all BEFORE the ground trick (the trick scales about the camera
-  and commutes with the derivation).
-- .ai/decisions.md has the session-81 entry (task pick, M choice, no-head-compensation rationale, purity).
+## What session 82 changed (do not revert)
+- **src/main.js** applyShot: `rider.body.rotation.y = 0;` next to the rotation.x/.z reset. THE repeat
+  leak: unifyRider writes body.quaternion (the derived jacket axis carries its own yaw) and three.js
+  syncs body.rotation back from it; y was never reset, so the previous seek's derived yaw fed into the
+  next call's head line of sight. Repeat 2.86 -> 0.00 (pixel-identical across seek orders/samples,
+  verified with an in-page same-task toDataURL diff probe); posture 18/67 -> 8/68; place p90 6.5 -> 4.5.
+- **src/models/capybara.js** unifyRider slide branch (D < Lmin): the head slides along its ray on the
+  side `side = d.dot(bu) >= 0 ? 1 : -1` (bu = board matrixWorld column 1, _w13 scratch), clamped s>=0.
+  cos((X-M),bu) = [(cam-M).bu + s*(d.bu)]/Lmin and |X-M| = Lmin on both sides, so this picks the side
+  with the smaller q2. Fixed the 426-435 run (was laying the jacket flat). The old
+  `Math.sign(1 - s0)` side rule was NOT a q2 criterion - do not restore it.
+- **src/shots/s11.js** lean 366 key 0.7 -> 0.35: post-unify the lean is ONLY the head-ray knob (the
+  jacket axis is derived from M->head), so retuning it moves the head without moving the body box;
+  0.7 aimed the head sideways past the boots (q2 90 at 365-369). Fixed that run.
+- The temporary dbg stash in unifyRider was REMOVED - src is clean.
 
-## Next step (session 82), in order
-1. **Find the remaining repeat leak** (2.86): extend the purity probe beyond the body origin - hash
-   head/board/boot/leg matrices, camera matrix, and a few material emissives/intensities across seek
-   orders (solo vs after-other-frames vs samples 1 vs 4). Suspects: anything written per frame and not
-   reset (legs group transforms are reset by bridgeLegs; check `film.lens` focus distance source,
-   snowAir/trail, decor visibility, applyGlow).
-2. **Fix the crouch/fold read so q2 drops**: the jacket must fold over the board where the original
-   does. Cheapest candidate: give the head base y a crouch drop of its own (e.g. in the reset line
-   `rider.head.position.set(0, 0.58 - CROUCH_DROP * cr * K, 0)`, K ~ 1-2) so M->head tilts down-forward
-   at the crouch frames and u leans toward boardUp; re-sweep q2 after (recipe below). If a single frame
-   or run still misses, the gate allows 5 misses total - getting 19 -> <=5 is enough to pass.
-   Do NOT tilt the jacket axis off M->head with the head pinned: q1 has slack (q0*sin < 0.35) but the
-   head would float off the collar.
-3. **Re-run the head solve** once the pose read is final: `node scripts/solve-head.mjs` then
-   `node scripts/type-head.mjs` (face 70/85 now because the body aim changed under the old keys).
-4. Full `node tools/film.mjs check`; compare against out/check-t15k-s81-base.log (the session-start
-   baseline, 11 fails). Done-when of T15k: legs, stance, face, steady, boots, ground, slope, side,
-   posture pass and no other line worse; then look at `compare S04 S07 S10 S14 --zoom rider`
-   (trousers join jacket to both boots).
-5. If places need re-fitting: fit-t02.mjs and the other offline fitters do NOT mirror unifyRider -
-   mirror the derivation there first or their predictions will be wrong.
+## Next step (session 83), in order
+1. **Head solve** (the last done-when item): `node scripts/solve-head.mjs` then
+   `node scripts/type-head.mjs` (face 72/85 now). Read the scripts first; they seek per frame. After
+   typing, **re-sweep q2** (recipe below): head.rotation moves the head's middle and with it the ray -
+   keep misses <= 5. If S11 posture/place regress from the lean change, retune the s11 366 key within
+   0.2-0.5.
+2. Full `node tools/film.mjs check`; compare against out/check-t15k-s82-run2.log (11 fails). Done-when of
+   T15k: legs, stance, face, steady, boots, ground, slope, side, posture pass and no other line worse;
+   then look at `compare S04 S07 S10 S14 --zoom rider` (trousers join jacket to both boots).
+3. If all pass: tick T15k [x]. Known accepted residuals: 195/357 q2 misses (<=5), skin/goggles external
+   (T15l/T15c), place/between/shape/size/horizon/trees/snow/colour pre-existing.
+4. Housekeeping (optional): src/shots/s11.js has a ~9x duplicated "face frames of keys.json" comment
+   block (harmless, left alone this session).
 
-## q2 sweep recipe (pure, ~2 min, one eval session)
-Seek f = 0..516 at samples 1; per frame compute the gate's own reach(): hem world pos H; boot middles via
-the gate's middle() (vertex-bbox centre, cache in a WeakMap); d = H - mid(boots); q0 = |d|/|middle(head)-H|;
-q2 = acos(dot(d/|d|, board.matrixWorld column 1)) in degrees; flag q0 > 0.6 or q2 > 70. Session 81 result
-with the current code: worst q0 0.33 @66, worst q2 88.6 @367, 19 over q2 (list in Current state).
+## q2 sweep recipe (pure, ~2 min, one eval session; /tmp/q2-sweep.js may be gone - rewrite it)
+Seek f = 0..516 at samples 1; per frame compute the gate's own reach(): hem world pos H; boot middles
+via the gate's middle() (vertex-bbox centre in the object's own frame, cache in a WeakMap); d = H -
+mid(boots); q0 = |d|/|middle(head)-H|; q2 = acos(dot(d/|d|, board.matrixWorld column 1)) in degrees;
+flag q0 > 0.6 or q2 > 70. Session 82 result: 2 misses (195, 357). The gate's REACH text lives in
+tools/film.mjs (const REACH) - copy its middle() verbatim.
 
 ## Probe workflow (BUILT + VERIFIED - reuse, do not rebuild)
 1. Things loop: `node scripts/things-boxes.mjs > /tmp/measure-all.js && node tools/film.mjs eval
@@ -77,23 +60,27 @@ with the current code: worst q0 0.33 @66, worst q2 88.6 @367, 19 over q2 (list i
    compare/strip/still/object/eval; never two film.mjs in parallel.
 4. `check` opens its player page at the END of the run (a fresh fetch of src/): never edit src/ while a
    check is running; .ai/ files are safe.
+5. Purity probes: snapshot scene state with COPIED values (probe3's bug: holding live
+   o.matrixWorld.elements references made every diff zero). Pixel probes: in-page same-task
+   `canvas.toDataURL()` right after seek() works (preserveDrawingBuffer false but same task).
 
 ## The lit-label recipe (T14/T14b/T16 - keep it)
 A label reads only if (a) its glyph TEXTURE is white so the lit colour (over-driven above 1) can bloom;
-(b) the surface behind the word is clearly darker than the glowing glyphs; (c) MeshStandardMaterial labels
-need an emissive drive. withLabel sizes the halo from geometry.boundingBox. NOTE withLabel SETS the
-material colour to the `unlit` argument at every unlit frame - to change an unlit digit/label colour you
-must change the withLabel unlit argument, not just the material in the factory.
+(b) the surface behind the word is clearly darker than the glowing glyphs; (c) MeshStandardMaterial
+labels need an emissive drive. withLabel sizes the halo from geometry.boundingBox. NOTE withLabel SETS
+the material colour to the `unlit` argument at every unlit frame - to change an unlit digit/label colour
+you must change the withLabel unlit argument, not just the material in the factory.
 
 ## Measured numbers
-- Session-start baseline out/check-t15k-s81-base.log (= session 80 run4): PASS contract/cuts/repeat/
-  ground/side/slope/steady/stance/posture/boots/face/things(11)/black/labels/glow/texts/player/own
-  work/errors; FAIL place(1.2/5.1, 32>10%)/between(36)/shape(15)/size(88%)/horizon(7)/legs(hem
-  missing)/goggles(missing)/skin/trees/snow/colour(12.0, worst f49 24.3). 11 of 30.
-- Current (out/check-t15k-s81-run2.log): same fails except legs now 19 misses; new: repeat 2.86, face
-  70/85, posture 18/67, things 12, place 1.6/6.5 33>10%, between 37, skin worse (head displaced).
-- By-shot colour session 80: S01 17.5 S02 22.5 S03 12.7 S04 15.2 S05 20.5 S06 11.4 S07 11.2 S08 11.8
-  S09 10.9 S10 11.2 S11 9.5 S12 10.2 S13 14.7 S14 8.3 S15 9.8 S16 11.8 S17 10.6 (S02/S05 = T19).
+- Session-start baseline out/check-t15k-s82-base.log: 14 fails (repeat 2.86, place 1.6/6.5 33>10%,
+  between 37, shape 15, size 88%, horizon 7, posture 18/67, legs 19/517, goggles, face 70/85, skin,
+  trees, snow, colour 12.1/24.0).
+- Current out/check-t15k-s82-run2.log: 11 fails - place p50 1.3 p90 4.5 32>10%, between 37, shape 15,
+  size 88%, horizon 7, goggles, face 72/85, skin (hood #babdc5 56 apart), trees, snow, colour 12.0
+  worst 23.8 (f49). PASS: contract/cuts/repeat 0.00/ground/side/slope/steady/stance/posture 8/68/legs
+  2/517/boots/things(12)/black/labels/glow/texts/player/own-work/errors.
+- By-shot colour run2: S01 17.5 S02 22.2 S03 13.0 S04 15.1 S05 21.9 S06 11.4 S07 11.1 S08 11.9 S09 10.9
+  S10 11.3 S11 9.4 S12 10.3 S13 14.7 S14 8.5 S15 9.9 S16 11.8 S17 10.6 (S02/S05 = T19).
 
 ## Rubric scores
 Not reviewed (T15k is a rig task; rubric scored in T18-T22).
@@ -107,7 +94,7 @@ Not reviewed (T15k is a rig task; rubric scored in T18-T22).
   with original share < 0.4*remake; tol 13; at most 12 total. check renders key frames at 4 samples.
 - **The legs gate** (tools/film.mjs REACH, frames 0..516, samples 1): q0 = |hem-bootMid| / |headMid-hem|
   <= 0.6; q1 = q0*sin(angle(d, hem +y)) <= 0.35; q2 = angle(d, board +y) <= 70 deg; at most 5 misses;
-  hem = body.userData.hem (missing = fail outright). stance = angle(bootR-bootL, body +x) <= 90, <= 5% of frames.
+  hem = body.userData.hem. stance = angle(bootR-bootL, body +x) <= 90, <= 5% of frames.
 - **The shade fill** (src/shadefill.js): uniform emissive k = fillT/lum(fill colour); `userData.fillT`
   overrides FILL_T (0.035) per material, `userData.noCut` keeps the albedo. Mapped materials also get an
   albedo cut unless noCut.
@@ -116,47 +103,47 @@ Not reviewed (T15k is a rig task; rubric scored in T18-T22).
 - **FPS = 30**; still/compare/strip frame args need the `f` prefix; `still` only overwrites listed frames.
 
 ## Gotchas (carry forward every one that still applies)
-- **NEW (session 81)**: anything applyShot DERIVES (head.position now) must be RESET at the top of every
-  applyShot call or the next call feeds on the previous seek's derived state (repeat/place/posture all
-  caught it). body.position/rotation and head.rotation are channels and reset themselves; head.position
-  was not one.
-- **NEW**: q2 (jacket axis vs board upright) is essentially angle(M->head, boardUp): the head's screen
-  place pins it. It cannot be fixed by moving the hem marker (d = u*leg - u_hem*0.03 barely moves) nor by
-  sliding the head along the ray (the ray is metres long, the chain window centimetres). It moves only
-  when the head's PLACE relative to the boots moves - i.e. the crouch/fold read.
-- **NEW**: the board's 180 deg re-signs preserve the board's world matrix ((psi+pi,-phi,-theta) ==
-  (psi,phi,theta)), and the boots are children of the board, so the boot line - and the body aim
-  aligned to it - is continuous in t: no previous-frame state needed, purity holds.
-- **NEW**: the ground trick (scale about the camera) commutes with the derivation: rays map to themselves
-  and every chain length by k. Keep unify BEFORE it.
-- **NEW**: fit-t02.mjs / fit-t10d / fit-props do NOT mirror unifyRider; re-fitting places before mirroring
-  predicts the wrong boxes.
-- **NEW**: `check` fetches src/ again for its player page at the END of the run - never edit src/ mid-check.
+- **NEW (session 82)**: applyShot must reset EVERY Euler component of any transform unifyRider derives
+  (body.quaternion syncs back into body.rotation; y leaked and fed the derivation on itself). Audit any
+  new derivation the same way: what does the next call read that this call wrote?
+- **NEW**: post-unify, lean/crouch-fold are head-ray knobs only - the jacket axis comes from M->head, so
+  retuning lean moves the head's screen place, not the body box. The offline fitters (fit-t02/fit-t10d/
+  fit-props) do NOT mirror unifyRider; mirror it there before trusting their predictions.
+- **NEW**: the slide branch's side is a q2 criterion (sign of d.boardUp), not the spec's "side the head
+  is on"; the gate is the contract. 195/357 are accepted q2 misses (the original leans the head
+  opposite the board roll there) - limit 5, currently 2.
+- **NEW**: probe matrices by VALUE (copy elements); live references alias and fake purity. Pixel diffs:
+  same-task canvas.toDataURL() after seek() is valid.
+- Anything applyShot DERIVES (head.position, body.rotation.y) must be RESET at the top of every call.
+- q2 is essentially angle(M->head, boardUp): the head's screen place pins it; the hem marker and ray
+  slides barely move d.
+- The board's 180 deg re-signs preserve the board's world matrix; the boots are children of the board,
+  so the boot line - and the body aim aligned to it - is continuous in t: purity holds.
+- The ground trick (scale about the camera) commutes with the derivation. Keep unify BEFORE it.
+- `check` fetches src/ again for its player page at the END of the run - never edit src/ mid-check.
 - The per-material fill override (fillT/noCut) is surgical and safe for colour/black/snow; a GLOBAL
   sky/hemi raise was rejected. Do not switch to global light.
 - The things replica's hex clustering disagrees with the real gate; only the FULL check accepts.
-- Bauble albedos: darkening REGRESSED earlier; session 80 committed GREEN #3f6a3e / GOLD #8a5248 anyway
-  (baseline things 11 confirms the committed set passes). Stocking CRIMSON #40001c, beanie RED #3d0012.
+- Bauble albedos: darkening REGRESSED earlier; session 80 committed GREEN #3f6a3e / GOLD #8a5248 anyway.
+  Stocking CRIMSON #40001c, beanie RED #3d0012.
 - Albedo CANNOT add a shaded side or sky-lit mauve on its own; the rig override does. Crimson knits need
   `hi: "255,30,50"`-class red highlights; keep stripe bands thin.
 - Banner digit/line gold must be DESATURATED tan-rose (#d6a793/#c99b7e); the digit AREA caps the tan cluster.
 - Frames are 720x1280 portrait; boxes [x1,y1,x2,y2]. Still files are shots/still/NNNN.jpg (4 digits).
 - The shade fill floors shaded surfaces; clusters darker than the floor are unreachable (fillT lowers it).
-- `legs`/`goggles`/`skin` fails were external markers until now: hem exists (session 81), goggles still
-  missing (T15l), skin external (T15l/T15c).
 - **264 bell sliver: DO NOT RETRY.** Proof in .ai/decisions.md session 77.
 - **applyShot runs ONCE PER LENS SAMPLE: reset every channel it reads or writes on every call.**
 - **The steady LENGTH clause is in WORLD units** - any world-scale change of the body fails it.
 - **The fitter's camera looks from +z toward -z: a SMALLER prop z is FARTHER**; freeY when off vertically.
 - **Hill decor top = 0.7 * s * sy**; a prop standing on it needs y ~ top - 0.05.
 - **The tool lands commits mid-session**: never let a gate that PASSED at a baseline fail; references:
-  out/check-t15g-start.log, out/check-t15j-s79.log, out/check-t15j-s80-run4.log, out/check-t15k-s81-base.log.
+  out/check-t15g-start.log, out/check-t15j-s80-run4.log, out/check-t15k-s82-base.log.
 - **THREE.Color is linear; canvas pixels are sRGB.** A mapped material's emissive must not ride a dark
   map per-texel; keep the fill uniform. The fill lifts every box median: after any global light change
   re-tune gated albedos.
 - **ALWAYS seek per frame in an in-page solver.** Page smoke test after ANY typing change.
-- **Re-run the head solve after ANY change to bodyTurn/yaw/lean or that moves the head origin** (and now
-  also after any unifyRider change).
+- **Re-run the head solve after ANY change to bodyTurn/yaw/lean or that moves the head origin** (and
+  after any unifyRider change).
 - **The object sheets light the model neutrally**: judge things by probe/gate numbers, SHAPE by sheets;
   judge COMPARE-sheet colours from full-res still crops.
 - **A transparent material can only blend TOWARDS its own lit colour**; MeshBasicMaterial has NO emissive.
@@ -184,18 +171,17 @@ Not reviewed (T15k is a rig task; rubric scored in T18-T22).
 - **The compressed course (~13.5 m vs ~30 m): only keyed boxes are gated - accept map-scale spreads.**
 
 ## Known problems / blockers
-- **T15k (this task)**: legs 19/517 misses (q2, crouch/fold frames), repeat 2.86 leak, face/posture/skin
-  stale head keys. Recipe in Next step.
-- **T05c (pre-existing)**: colour mean 12.1, worst 24.0 - owned by T19/T20/T21 EXCEPT S02 (S02 also
+- **T15k (this task)**: face 72/85 - head solve owed (solve-head.mjs + type-head.mjs), then re-sweep q2
+  and a full check; then the done-when sheets. Everything else in the done-when passes.
+- **T05c (pre-existing)**: colour mean 12.0, worst 23.8 - owned by T19/T20/T21 EXCEPT S02 (S02 also
   reads: rider ~1.5x too big, head turn wrong, rider too dark, sun/long shadow missing).
 - **T15l (external)**: `goggles` gate - add head.userData.goggles (the rim mesh), the lens/rim/eyes/nose/
   hood/boots shape list; its done-when includes skin, face and legs.
 - **T15h/T15e/T15f (external)**: horizon/place/between/shape/size residuals, trees shares, snow grain and
   spray reads - all pre-existing fails at baseline.
 - **T15i residuals (accepted)**: 264 sliver; 272 size x0.79; 327/333 far specks.
-- **T15g2 residuals (accepted)**: posture misses at crouch/spin frames (will change with T15k's pose fix);
-  S10 339-347 board underside (T20); S10 353 rider ~half size (T20); S05 upright arms-out (T19);
-  S12 393/399 torso floats left of the boots (T19/T20).
+- **T15g2 residuals (accepted)**: S10 339-347 board underside (T20); S10 353 rider ~half size (T20);
+  S05 upright arms-out (T19); S12 393/399 torso floats left of the boots (T19/T20).
 - **Camera framing residuals**: f333 wreath clips (T20); f459 arm covers house sign (T21); f513
   banner2027 digit overlapped (T21); S16 546 compressed (accepted); ornaments lose chroma at 660-674.
 - **Owed offline-only**: s04 fitLock O-map boardYaw at 78/84/90.
