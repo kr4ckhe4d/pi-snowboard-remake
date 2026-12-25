@@ -48,18 +48,20 @@ export default {
       [333, [-0.9, -0.1, 0.74]], [339, [-0.33, -0.1, 1.81]], [345, [-0.84, -0.1, 2.96]], [348, [-0.72, 0.67, 3.45]],
       [351, [-0.42, 1.16, 3.09]], [354, [-0.55, 1.35, 2.44]], [357, [-0.61, 1.24, 2.27]], [360, [-0.53, 0.72, 3.1]],
     ]),
-    lean: track([[273, 0.79], [282, 0.68], [291, 0.09], [300, 0.12], [309, 0.7], [315, 0.49], [321, 0.47], [327, -0.14], [333, -0.13], [339, -0.62], [345, 0.1], [348, -0.07], [351, -0.14], [354, -0.05], [357, 0.22], [360, 0.01]]),
+    // T10: the sheet shows 273/282 deep into the lean, 291 medium and 300-333 UPRIGHT (the old
+    // 0.7/0.49/0.47 were fitter garbage: they slid the body box centre off the board centre)
+    lean: track([[273, 0.79], [282, 0.68], [291, 0.5], [300, 0.12], [309, 0.05], [315, 0.05], [321, 0.05], [327, 0.05], [333, 0.1], [339, -0.62], [345, 0.1], [348, -0.07], [351, -0.14], [354, -0.05], [357, 0.22], [360, 0.01]]),
     // T10: the sheet shows the ground part facing picture-LEFT (the old fitter yaw faced right and
     // the board stood vertical: boardPitch was fitter garbage, the measured board boxes are wide
     // flat slabs at every ground key). One continuous increasing turn in the air.
     yaw: track([[273, -0.7], [282, -0.6], [291, -0.5], [300, -0.15], [309, -1.1], [315, -0.7], [321, -0.4], [327, -0.2], [333, -0.3], [339, 0.6], [345, 0], [348, 2.2], [351, 3.14], [354, 4.71], [357, 5.6], [360, 6.28]]),
     // board world span angle = yaw + boardYaw; the targets are the sheet's screen angles (flat on
     // the snow on the ground, transverse across the picture in the spin)
-    boardYaw: track([[273, 0.35], [282, -0.3], [291, 0.15], [300, 0.1], [309, 1.0], [315, 0.6], [321, 0.2], [327, -0.7], [333, 0.1], [339, -0.75], [345, -0.1], [348, -2.5], [351, -3.34], [354, -4.71], [357, 0.43], [360, -0.2]]),
+    boardYaw: track([[273, 0.35], [282, -0.3], [291, 0.15], [300, 0.1], [309, 1.0], [315, 0.6], [321, 0.2], [327, -1.37], [333, 0.1], [339, -0.75], [345, -0.1], [348, -2.5], [351, -3.34], [354, -4.71], [357, 0.43], [360, -0.2]]),
     boardPitch: track([[273, 0], [345, 0], [348, 0.2], [351, 0.15], [354, 0.3], [357, 0.25], [360, 0.25]]),
     // T10: the board stays under the boots at every key (the old x offsets floated it beside the
     // feet in the spin); y keeps the boot soles on the deck
-    boardOff: track([[273, [0.05, 0, 0]], [282, [0.05, 0, 0]], [291, [0.05, 0, 0]], [300, [0.05, 0, 0]], [309, [0.05, 0, 0]], [315, [0.05, 0, 0]], [321, [0.05, 0, 0]], [327, [0.05, 0, 0]], [333, [0.05, 0, 0]], [339, [0.05, 0, 0]], [345, [0, 0.02, 0]], [348, [0, 0.02, 0]], [351, [0, 0.02, 0]], [354, [0, 0.02, 0]], [357, [0, 0.02, 0]], [360, [0, 0.02, 0]]]),
+    boardOff: track([[273, [0.2, 0, 0]], [282, [0.25, 0, 0]], [291, [0.1, 0, 0]], [300, [0.05, 0, 0]], [309, [0.05, 0, 0]], [315, [0.05, 0, 0]], [321, [0.0, 0, 0]], [327, [0.0, 0, 0]], [333, [0.0, 0, 0]], [339, [0.0, 0, 0]], [345, [0, 0.02, 0]], [348, [0.1, 0.02, 0]], [351, [0.2, 0.02, 0]], [354, [0, 0.02, 0]], [357, [0.3, 0.02, 0]], [360, [0.25, 0.02, 0]]]),
     // T10: arms - 273/282 the far arm out for balance and the near arm down to the snow, 291 one
     // bent up; 300-327 mittens in front of the chest; 339 crouch folded; 345 both out; the spin
     // balances with arms out and one arm up (351 the near arm bent up, 354-360 the leading arm up)
