@@ -109,6 +109,18 @@ export default {
     { t: "tree", p: [-1.6, -13.5], s: 2.0, sx: 0.55, nosh: true },
     { t: "tree", p: [-2.2, -16.5], s: 2.3, sx: 0.6, nosh: true },
     { t: "tree", p: [2.9, -14], s: 1.6, sx: 0.5, nosh: true },     // right edge sliver
+    // T15s2 s126: the original f78-102 is a DENSE snowy spruce wall left-of-middle (crowns cut
+    // at row 0, bodies to the horizon): a row of big trees at x -1.2..1.4, z -13.5..-15.5 behind
+    // the gift (-12.5) and the rider (-7.7..-9), plus a right spruce for the f90 cols 14-16 mass
+    // behind the 2026 banner (placed with scripts/cam-proj2.py, checked with forest-loop.py)
+    // round 2: the f78/84 crown is a separate slender tree (the wide centre one covered the sky
+    // sample at f78 x308 y72); the centre tree only exists 86-100; the right spruce moved to
+    // x 3.2 s 1.5 so it leaves the picture by f108 instead of standing on the sky sample at
+    // f108 x680 y360
+    { t: "tree", p: [-1.2, -13.5], s: 2.2 }, { t: "tree", p: [-0.4, -14.5], s: 2.6 },
+    { t: "tree", p: [-0.9, -14], s: 1.7, f: [78, 86] },
+    { t: "tree", p: [0.6, -15.5], s: 2.8, f: [86, 100] }, { t: "tree", p: [1.4, -14], s: 2.4 },
+    { t: "tree", p: [3.2, -17.5], s: 1.5, nosh: true },  // behind the 2026 banner (it stands in front of it)
     // session 24: giant shifted left (original f78 has it cut off at the left edge, f90-96
     // centre-left) and a medium spruce added at the left edge for f90-96 where the original
     // shows one there and the remake had bare snow

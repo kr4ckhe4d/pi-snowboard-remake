@@ -144,13 +144,15 @@ export default {
     { t: "tree", p: [6, -18], s: 3.6, nosh: true, f: [446, 454] },   // T15e right mass 446-454
     { t: "tree", p: [9, -24], s: 4.0, nosh: true, f: [446, 454] },
     { t: "tree", p: [3.5, -16], s: 3.2, nosh: true, f: [446, 454] },
-    { t: "tree", p: [-4, -30], s: 4.0, f: [405, 419] },   // mid row for f405
-    { t: "tree", p: [0, -32], s: 4.2, f: [405, 419] },
-    { t: "tree", p: [4, -30], s: 4.0, f: [405, 419] },
+    // T15s2 s126 round 2: the mid row sat left of the original's f405/414 right mass: shifted right
+    { t: "tree", p: [0, -30], s: 4.0, f: [405, 419] },
+    { t: "tree", p: [4, -30], s: 4.2, f: [405, 419] },
+    { t: "tree", p: [8, -30], s: 4.0, f: [405, 419] },
     // T15h2: the first beats keep a horizon row (grown - the original's 393/399 trees are big)
-    { t: "tree", p: [-5, -38], s: 4.2, y: -0.9, f: [393, 404] }, { t: "tree", p: [-2.6, -41], s: 4.5, y: -1.0, f: [393, 404] },
-    { t: "tree", p: [-0.2, -38.5], s: 4.3, y: -0.95, f: [393, 404] }, { t: "tree", p: [2.2, -42], s: 4.6, y: -1.05, f: [393, 404] },
-    { t: "tree", p: [4.6, -39], s: 4.2, y: -0.9, f: [393, 404] },
+    // T15s2 s126 round 2: the 393-404 horizon row's outer pair and [2.2,-42] fired where the
+    // original has sky (f393 cols 0-3/13-17, f399 cols 10-11): the row is the middle three now
+    { t: "tree", p: [-2.6, -41], s: 4.5, y: -1.0, f: [393, 404] },
+    { t: "tree", p: [-0.2, -38.5], s: 4.3, y: -0.95, f: [393, 404] },
     // T15h2: the top band of the steep view - a right cluster for 400-419 (the original 405/414
     // cut trees at the top right) and a near-left row for the whole steep view: its crowns cut
     // by the top/left edge as the original's band, and (no nosh) its shadows reach in from the
@@ -161,10 +163,26 @@ export default {
     // TOP-RIGHT row {1.5,-20}/{4,-24}/{7.5,-30} f420-454, NOT this dark row (render identical
     // with the window gated to 432); the window stays as T15h2 verified it. The 426 board sliver
     // is a residual of the top-right row for T15f/seen.
-    { t: "tree", p: [-6.8, -17], s: 4.2, y: 0, look: "dark", f: [414, 444] },
-    { t: "tree", p: [-8, -24], s: 4.6, y: 0, look: "dark", f: [414, 454] }, { t: "tree", p: [-11, -32], s: 5.2, y: 0, look: "dark", f: [414, 454] },
-    { t: "tree", p: [-14, -42], s: 5.6, y: 0, look: "dark", f: [414, 454] }, { t: "tree", p: [-9, -52], s: 5.0, y: 0, look: "dark", f: [414, 454] },
-    { t: "tree", p: [-13, -62], s: 5.4, y: 0, look: "dark", f: [414, 454] },
+    // T15s2 s126: the crest wall of 426-454 - trees beyond the slope crest with their crowns cut
+    // by the top edge (steep cameras, pitch ~-21 deg), dark like the original's band (it reads
+    // (94,93,95)-(72,80,86) and feeds the trees-gate dark share). The old dark row below filled
+    // rows 1-8 at f414 where the original shows only the top row: its window starts at 420.
+    // round 3: at 450/454 the diving camera looks PAST the crest: the wall stood mid-frame over
+    // the rider (rows 4-7 cols 6-12 extras) - its window ends at 446, where the original's band
+    // is still on the top edge
+    { t: "tree", p: [-2, -28], s: 4.0, y: 0, look: "dark", nosh: true, f: [420, 446] },
+    { t: "tree", p: [-4.5, -26], s: 4.2, y: 0, look: "dark", nosh: true, f: [420, 446] },
+    { t: "tree", p: [-7, -30], s: 4.4, y: 0, look: "dark", nosh: true, f: [420, 446] },
+    // the top band's right half (the original's row 0-1 cols 10-17 at 426/450-454): far and big so
+    // only the crowns read at the top edge
+    { t: "tree", p: [3.5, -70], s: 6.0, y: -1.5, look: "dark", nosh: true, f: [414, 454] },
+    { t: "tree", p: [6.5, -80], s: 6.5, y: -1.5, look: "dark", nosh: true, f: [414, 454] },
+    { t: "tree", p: [-6.8, -17], s: 4.2, y: 0, look: "dark", f: [420, 444] },
+    { t: "tree", p: [-8, -24], s: 4.6, y: 0, look: "dark", f: [420, 454] }, { t: "tree", p: [-11, -32], s: 5.2, y: 0, look: "dark", f: [420, 454] },
+    // T15s2 s126 round 2: the far dark row's shadow landed on the backdrop's snow-far sample at
+    // f450 x248 y228 - nosh, its fir stays, the shadow goes
+    { t: "tree", p: [-14, -42], s: 5.6, y: 0, look: "dark", f: [420, 454] }, { t: "tree", p: [-9, -52], s: 5.0, y: 0, look: "dark", nosh: true, f: [420, 454] },
+    { t: "tree", p: [-13, -62], s: 5.4, y: 0, look: "dark", nosh: true, f: [420, 454] },
     // T15h2: the far row only where the original has a top band (400-419 the climb, 446-454 the
     // dive); at 420-445 it floated as a row in mid-picture over plain snow
     { t: "tree", p: [-7, -150], s: 6.5, y: -2.9, f: [400, 419] }, { t: "tree", p: [-4, -170], s: 7.0, y: -3.1, f: [400, 419] },

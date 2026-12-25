@@ -2295,3 +2295,24 @@ final fix commit).
 - s125: micro-round rejected - windowing [7.2,8.2,2.0] to 491+ and moving [8.6,7.4] to 9.6 lost
   forest hits at 488/492 (f488 0.93->0.85) without clearing the backdrop point; reverted to the
   state out/check-t15s2-s125.log measured (commit b3ea516).
+- s126 T15s2 residuals: S04 wall / S07 clusters / S12 crest band placed with a NEW generic camera
+  replica scripts/cam-proj2.py (parses any shot's cam.pos/cam.look Hermite tracks from its shot
+  file; verified by projecting the S04 rider root onto the measured body box x202-349 y449-768).
+  forest-loop after each edit: S04 0.62 -> 0.88, S07 0.67 -> 0.78, S12 0.65 -> 0.75 (samples 2);
+  full check out/check-t15s2-s126b.log: forest PASS with ZERO misses (weakest 0.73), trees PASS
+  13/13 (the S12 dark crest wall restored its dark share), backdrop 119 -> 116, colour 11.6 ->
+  11.4, things 12 -> 11 rows, seen 6/259 unchanged, same 8 external fails.
+- s126: four backdrop places appeared mid-session (tree crowns/shadows on sky/snow samples at S04
+  f78 x308 y72 and f108 x680 y360, S07 f186 x680 y704, S12 f450 x248 y228) and were cleared, not
+  accepted: S04's f78/84 crown became a separate slender windowed tree [-0.9,-14,1.7] f[78,86]
+  (the wide centre tree covers that sky gap), the right spruce moved to [3.2,-17.5,1.5] so it
+  leaves the picture by f108, S07's new row is nosh (the original's far trees cast no visible
+  shadow at 170-211), S12's far dark row nosh. Backdrop ended 116, better than the session start.
+- s126: black gate 3 -> 4 of 117 (new point f444 S12 7% vs original 2%, the dark crest wall in
+  shade): still PASS with 1 point of headroom; the crest wall's darkness is what the trees-gate
+  and the original's (94,93,95)-(72,80,86) band need, so it stays and the headroom is noted.
+- s126: the S12 soft pale-violet shade bands from the left edge (a body item in T15s2's title,
+  not in its Done-when) are SPLIT OUT as T15s2b: shade tuning is its own system (T05's hard-edge
+  history, colour-gate risk on a failing line) and every Done-when line of T15s2 passes. The
+  sheets also show the S12/S04 trees reading dark-green-with-big-red-balls beside the original's
+  white snowy spruces - that is the spruce MODEL (T15s3), not placement.

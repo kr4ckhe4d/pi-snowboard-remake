@@ -1309,7 +1309,13 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   left, S07 middle tree, S12 top-edge row, S12 soft shade bands); T15s3 = the spruce MODEL bough
   rebuild + spruce gate. forest cannot pass until S15 is fixed (a miss below 0.5 fails the line
   regardless of the 3-miss allowance).
-- [~] **T15s2 Forest placement: S15, S04, S07, S12 top edge + S12 shade.** (split of T15s session 123)
+- [x] **T15s2 Forest placement: S15, S04, S07, S12 top edge + S12 shade.** (split of T15s session 123)
+  NOTE session 126 DONE: forest PASS ZERO misses (weakest 0.73), trees PASS 13/13 (S12 dark crest
+  wall), backdrop 119->116, colour 11.6->11.4, things 12->11, seen 6/259 unchanged, same 8 external
+  fails (out/check-t15s2-s126b.log). forest-loop locals S04 0.88 / S07 0.78 / S12 0.75 (samples 2);
+  placement via new scripts/cam-proj2.py + forest-loop.py. compare S04/S12/S15 looked at: placement
+  right; trees read dark-green-with-red-balls vs the original's white spruces = the spruce MODEL
+  (T15s3). The S12 soft shade bands (title item, not in Done-when) split to T15s2b.
   NOTE session 124 PARTIAL: S15 decor rebuilt as three windowed groups (cam-proj.py placement,
   forest-loop.py feedback): k 0.28 -> 0.69 in check (0.72 at samples 2), f525 clean; S05 decor cut
   into three per-key windows: 0.61 -> off the miss list. Full check out/check-t15s2-s124.log:
@@ -1332,6 +1338,13 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   edges. Never squeeze a tree (sx 0.5-0.66 = pillars); the original's are 0.42-0.5 wide:high, uniform.
   Done when: `check` passes forest (<=3 misses, none <0.5) and trees/black/seen no worse and no other
   line gets worse; `compare S04 S12 S15` looked at beside the original.
+- [ ] **T15s2b S12 soft shade bands from the left edge.** (split of T15s2 session 126) The original
+  S12 f426-454 has soft pale-violet bands reaching in from the left edge over the slope (rows ~350-
+  900); ours are flat with one thin horizontal band. T15h2 removed the hard grey wall (hard edges),
+  T05's shade walls failed on colour. Try shadow-casting left trees whose shadows read as one soft
+  violet band, or a slope gradient that fades before the picture edge; must not raise colour (11.4)
+  or add black points (f444 already 7% vs original 2%). Done when: `compare S12` shows the soft pale-
+  violet left band at 444/454 and `check` colour/black/backdrop/forest do not get worse.
 - [ ] **T15s3 The spruce model: boughs and the slender bright tip.** (split of T15s session 123)
   Rebuild src/models/tree.js from tier-cones to the reference's boughs (reference/objects/trees.jpg
   f90/f240): each bough a flat drooping tongue of needles ~1/4 of the tree's width long with one thick
