@@ -687,6 +687,18 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
   (f352/f360); then refit every shot's poses (fit-t02.mjs + solve-head.mjs) and retune or remove the
   per-shot riderScale/headScale dips that compensated the wrong build. The upper body leans along the
   line from the boots to the head, so the hem always points at the boots.
+  NOTE session 72 PARTIAL: labels regression FIXED (not occlusion/shadow: the rider refit moved the
+  rider ~1 m back at 384/392, autofocus followed the head, the beanie rib blur deepened the word's
+  local-contrast ring past the gate; s11 now pins focus to the baseline auto-focus distances -
+  dark 13.5->11.9/11.6 vs threshold 15, labels PASS weakest x0.52). Head solve re-run after the lean
+  refit and typed: face 85/85. size 86% -> 87.9% (~baseline 88%) via partial dips (s09 ramp
+  0.75-1.0 + headScale 1.06-1.08 at 240-264, s12 0.85 flat 426-454, s13 0.9, s14 0.95 471/477,
+  riderScale=boardScale) + freepose runs 3-5 typed. posture PASS 5/67 median 1.32 (misses now 170
+  S07, 102 S04, 507 S15, 354 S10, 333 S10). Done-when sheets S02/S05/S12 --zoom rider looked at:
+  the build reads (head ~half body, hem at boots, cream sliver); LEFT: crouch tuning (s12 444/450
+  stand upright where the original crouches; 333/354 head too high, 170/507 too low) - re-run the
+  head solve after, it moves the head origin - then tick. Residual pose/spray reads on those sheets
+  (S05 upright arms-out, S02 head turn, S12 fan blow-out at 426/444) belong to T19/T15f.
   Done when: `check` passes posture and no line that passed at session start fails; on
   `compare S02 S05 S12 --zoom rider` the rider has the original's build (head half the body, hem at
   the boots, crouches where the original crouches).

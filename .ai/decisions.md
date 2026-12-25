@@ -1259,3 +1259,17 @@ Session 7 (T03a finish, strips S09-S11):
   (type-freepose.py): the old per-frame values were fitted against the old build and would zigzag.
 - riderScale/boardScale dips removed on s09/s12/s13/s14 (posture) but size fell 88->86%: next session
   re-adds PARTIAL dips (0.85-0.95) + re-fits, checking size and posture together.
+
+## session 72 (T15g1)
+- labels beanie 384 regression: proven NOT occlusion (rider clear of the word box on the sheet) and
+  NOT a rider shadow (sun at [-6,2.2,3.5] puts shadows away from the beanie). Mechanism: the freepose
+  refit moved the rider ~1 m back; autofocus follows the rider head, so the focal plane moved with it
+  and the beanie sat 1.2 m in front of it (0.27 m at baseline); the extra rib blur deepened the word's
+  negative local-contrast ring (the gate's `dark`) from 11.9 to 13.5-13.7, crossing the 15 threshold in
+  check's render. Fix: s11 pins focus to the baseline auto distances (track 7.57/6.44/6.07/5.94 at
+  361/372/384/392) via the mod.focus function knob. A per-label emissive drive knob was tried first
+  (beanie 0.5) and REVERTED: the glyphs clip at ~253 either way, so the metric barely moved (13.3) and
+  the lit-label recipe stays as T14b tuned it.
+- S09 dip shape: the handoff's "0.85 flat" overshot the later keys (258/264 boxes x0.63-0.72 after the
+  refit); the OLD ramp 0.75-1.0 fits the new build's proportions (body 1.36*0.75/0.85=1.20 in range),
+  plus headScale +6-8% at 240-264 for the three head boxes at x0.72-0.74. Size back to 87.9%.
