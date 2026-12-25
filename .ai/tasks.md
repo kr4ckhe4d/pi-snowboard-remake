@@ -7,7 +7,7 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
 
 ## Part 1: the film as an animatic (right places, right moments, simple shapes)
 
-- [ ] **T01 Scaffold and contract.** `index.html` with an import map for `vendor/three/`, `src/main.js` (renderer,
+- [x] **T01 Scaffold and contract.** `index.html` with an import map for `vendor/three/`, `src/main.js` (renderer,
   `?film=1`, `window.__film` with every field of the test contract), `src/timeline.js` (the 17 shots with their exact
   frames, key-frame helper with smooth joining), `src/rng.js`, one file per shot in `src/shots/`, simple coloured
   stand-ins for all 13 objects, the player (click or `?autoplay=1`, space, scrub bar, sound if `audio/music.wav`

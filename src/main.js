@@ -1,0 +1,274 @@
+// main.js: the renderer, the test contract (window.__film) and the browser player.
+// With ?film=1 the page is only a 720x1280 canvas that never draws by itself; the tool calls
+// seek(t, {samples}) and measures window.__film. Without it the page is the player.
+import * as THREE from "three";
+import { FPS, DURATION, shotAt, clamp } from "./timeline.js";
+import { halton } from "./rng.js";
+import { buildScene } from "./scene.js";
+import { makeCapybara } from "./models/capybara.js";
+import {
+  makeGift, makeSnowman, makeBauble, makeStocking, makeBell,
+  makeWreath, makeBeanie, makeHouse, makeBanner,
+} from "./models/props.js";
+import { loadFonts } from "./text.js";
+import { TEXTS, GLOW_NAMES, glowAt } from "./labels.js";
+import SHOT_MODULES from "./shots/index.js";
+
+const W = 720, H = 1280;
+const params = new URLSearchParams(location.search);
+const filmMode = params.has("film");
+window.__dbg = [];
+addEventListener("error", e => { const s = "err: " + (e.error?.stack || e.message); window.__dbg.push(s); console.error(s); });
+addEventListener("unhandledrejection", e => { const s = "rej: " + (e.reason?.stack || String(e.reason)); window.__dbg.push(s); console.error(s); });
+
+const canvas = document.getElementById("film");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H, false);
+if (filmMode) document.body.classList.add("film");
+
+const { scene } = buildScene();
+const camera = new THREE.PerspectiveCamera(34, W / H, 0.1, 600);
+
+// ---- the cast: one rider rig and one group per thing; shots switch visibility and places
+const rider = makeCapybara();
+scene.add(rider.root);
+
+const factories = {
+  gift: makeGift, snowman: makeSnowman, bauble: makeBauble, stocking: makeStocking,
+  bell: makeBell, wreath: makeWreath, beanie: makeBeanie, house: makeHouse,
+  banner2026: () => makeBanner(2026), banner2027: () => makeBanner(2027),
+};
+const objects = {};
+for (const [name, make] of Object.entries(factories)) {
+  const g = make();
+  g.visible = false;
+  scene.add(g);
+  objects[name] = g;
+}
+const modules = new Map(SHOT_MODULES.map(m => [m.id, m]));
+
+const CYAN = new THREE.Color("#35e0e8");
+const GOGGLE_BASE = new THREE.Color("#e8f0f8");
+
+function applyGlow(t) {
+  for (const name of GLOW_NAMES) {
+    const g = glowAt(name, t);
+    if (name === "goggles") {
+      rider.goggleMat.color.copy(GOGGLE_BASE).lerp(CYAN, g);
+      rider.goggleMat.emissive.set("#35e0e8").multiplyScalar(g * 0.8);
+    } else {
+      const L = objects[name]?.userData.label;
+      if (L) L.mat.color.copy(L.unlit).lerp(L.lit, g);
+    }
+  }
+}
+
+function applyShot(mod, t) {
+  const cam = mod.cam;
+  const tf0 = t * FPS;
+  const p = cam.pos(tf0), l = cam.look(tf0);
+  camera.fov = mod.fov;
+  camera.aspect = W / H;
+  camera.position.set(p[0], p[1], p[2]);
+  camera.up.set(0, 1, 0);
+  camera.lookAt(l[0], l[1], l[2]);
+  if (cam.roll) camera.rotateZ(cam.roll(t));
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld(true);
+
+  const cast = new Set(mod.cast);
+  rider.root.visible = cast.has("rider");
+  for (const [name, g] of Object.entries(objects)) g.visible = cast.has(name);
+
+  if (mod.place) for (const [name, tr] of Object.entries(mod.place)) {
+    const v = tr(tf0);
+    objects[name].position.set(v[0], v[1], v[2]);
+  }
+  // every pose channel is written every time, so nothing leaks from one shot to the next
+  const r = mod.rider || {};
+  const tf = t * FPS; // the shot tracks are keyed in frames
+  const v = r.pos ? r.pos(tf) : [0, 0, 0];
+  rider.root.position.set(v[0], v[1], v[2]);
+  rider.root.rotation.y = r.yaw ? r.yaw(tf) : 0;
+  rider.board.rotation.x = r.boardRoll ? r.boardRoll(tf) : 0;
+  rider.body.rotation.z = r.lean ? r.lean(tf) : 0;
+  for (const name of Object.keys(objects)) if (!mod.place?.[name]) objects[name].position.set(0, 0, 0);
+  applyGlow(t);
+}
+
+let lastT = 0;
+
+// seek(t, {samples}): the moment t as the average of `samples` drawings. Each drawing sits at
+// a Halton sub-time within 1/60 s of t, never across a cut; the last drawing is the exact
+// moment, so what is measured is always t itself.
+async function seek(t, { samples = 1 } = {}) {
+  t = clamp(t, 0, DURATION - 1e-6);
+  const shot = shotAt(t);
+  const mod = modules.get(shot.id);
+  const a = shot.from / FPS + 1e-4, b = (shot.to + 1) / FPS - 1e-4;
+  for (let i = 0; i < samples; i++) {
+    const off = (halton(i + 1, 2) - 0.5) / 60;
+    applyShot(mod, clamp(t + off, a, b));
+    renderer.render(scene, camera);
+  }
+  applyShot(mod, t);
+  renderer.render(scene, camera);
+  lastT = t;
+}
+
+function info() {
+  const glow = {};
+  for (const n of GLOW_NAMES) glow[n] = +glowAt(n, lastT).toFixed(3);
+  return { shot: shotAt(lastT).id, glow, texts: { ...TEXTS } };
+}
+
+// ---- stage(name, yaw, pitch): one model alone in neutral light, filling rows 280-1000
+let stageScene = null, stageCam = null;
+function ensureStage() {
+  if (stageScene) return;
+  stageScene = new THREE.Scene();
+  stageScene.background = new THREE.Color("#dfe3e6");
+  stageScene.add(new THREE.HemisphereLight("#ffffff", "#9aa2b7", 1.1));
+  const d1 = new THREE.DirectionalLight("#ffffff", 1.5); d1.position.set(2, 3, 4);
+  const d2 = new THREE.DirectionalLight("#bcd0e8", 0.6); d2.position.set(-3, 1, -2);
+  stageScene.add(d1, d2);
+  stageCam = new THREE.PerspectiveCamera(30, W / H, 0.05, 200);
+}
+async function stage(name, yaw = 0, pitch = 8) {
+  ensureStage();
+  for (const c of [...stageScene.children]) if (c.userData.isStageModel) stageScene.remove(c);
+  let model;
+  if (name === "capybara") model = makeCapybara().root;
+  else if (name === "tree") model = (await import("./models/props.js")).makeTree();
+  else if (name === "board") model = makeCapybara().board;
+  else if (name === "head") model = makeCapybara().head;
+  else if (name === "body") model = makeCapybara().body;
+  else model = factories[name]();
+  if (!model) throw new Error(`stage: no model named ${name}`);
+  model.userData.isStageModel = true;
+  model.rotation.y = (yaw * Math.PI) / 180;
+  stageScene.add(model);
+  model.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(model);
+  const center = box.getCenter(new THREE.Vector3());
+  const sphere = box.getBoundingSphere(new THREE.Sphere());
+  const r = Math.max(sphere.radius, 0.15);
+  const el = (pitch * Math.PI) / 180;
+  const corners = [];
+  for (let i = 0; i < 8; i++)
+    corners.push(new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z));
+  let d = r * 2.6;
+  for (let it = 0; it < 4; it++) {
+    stageCam.position.set(center.x, center.y + Math.sin(el) * d, center.z + Math.cos(el) * d);
+    stageCam.lookAt(center);
+    stageCam.updateMatrixWorld(true);
+    stageCam.updateProjectionMatrix();
+    let ex = 0, ey = 0;
+    const v = new THREE.Vector3();
+    for (const c of corners) { v.copy(c).project(stageCam); ex = Math.max(ex, Math.abs(v.x)); ey = Math.max(ey, Math.abs(v.y)); }
+    const s = 0.94 / Math.max(ex, ey / 0.5625);
+    d = Math.max(d / s, r * 1.15);
+  }
+  stageCam.position.set(center.x, center.y + Math.sin(el) * d, center.z + Math.cos(el) * d);
+  stageCam.lookAt(center);
+  stageCam.updateMatrixWorld(true);
+  stageCam.updateProjectionMatrix();
+  renderer.render(stageScene, stageCam);
+}
+
+// ---- the player
+function startPlayer() {
+  document.body.classList.add("player");
+  const playBtn = document.getElementById("play");
+  const scrub = document.getElementById("scrub");
+  const hint = document.getElementById("hint");
+  // Sound waits for the first user gesture: in headless Chrome with two pages open, starting
+  // playback at load raises an uncaught backend exception, and a real browser's autoplay policy
+  // would block audio without a gesture anyway. ?autoplay=1 starts the picture; the first
+  // click or space brings the music in.
+  let audio = null;
+  const snd = {
+    play() {
+      if (!audio) { audio = new Audio("audio/music.wav"); audio.loop = true; }
+      try { const p = audio.play(); if (p && p.catch) p.catch(() => {}); } catch { /* no sound device */ }
+    },
+    pause() { audio?.pause(); },
+    sync(t) { if (audio && Math.abs(audio.currentTime - t) > 0.25) audio.currentTime = t; },
+  };
+  let t = 0, playing = false, last = performance.now();
+
+  function size() {
+    const h = innerHeight, w = Math.round((h * W) / H);
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+  }
+  size();
+  addEventListener("resize", size);
+
+  let gestured = false;
+  function gesture() { gestured = true; }
+  function setPlaying(p) {
+    playing = p;
+    document.body.classList.toggle("playing", p);
+    playBtn.textContent = p ? "❚❚" : "▶";
+    if (p && gestured) snd.play(); else snd.pause();
+  }
+  playBtn.addEventListener("click", e => { e.stopPropagation(); gesture(); setPlaying(!playing); });
+  hint.addEventListener("click", () => { gesture(); setPlaying(true); });
+  canvas.addEventListener("click", () => { gesture(); setPlaying(!playing); });
+  addEventListener("keydown", e => {
+    if (e.code === "Space") { e.preventDefault(); gesture(); setPlaying(!playing); }
+  });
+  scrub.addEventListener("input", () => {
+    gesture();
+    t = +scrub.value;
+    seek(t, { samples: 1 });
+  });
+
+  function frame(now) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (playing) {
+      t = (t + dt) % DURATION;
+      scrub.value = String(t);
+      snd.sync(t);
+      seek(t, { samples: 1 });
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  if (params.has("autoplay")) setPlaying(true);
+  return { time: () => t };
+}
+
+let player = null;
+
+(async function init() {
+  await loadFonts();
+  applyShot(modules.get("S01"), 0);
+  renderer.render(scene, camera);
+  player = startPlayerIfPlayer();
+  window.__film = {
+    ready: false,
+    seek,
+    camera,
+    objects: {
+      get head() { return rider.head; },
+      get body() { return rider.body; },
+      get board() { return rider.board; },
+      gift: objects.gift, snowman: objects.snowman, bauble: objects.bauble,
+      stocking: objects.stocking, bell: objects.bell, wreath: objects.wreath,
+      beanie: objects.beanie, house: objects.house,
+      banner2026: objects.banner2026, banner2027: objects.banner2027,
+    },
+    info,
+    stage,
+    time: () => (player ? player.time() : lastT),
+  };
+  window.__film.ready = true;
+})().catch(e => console.error("init failed:", e));
+
+function startPlayerIfPlayer() {
+  return filmMode ? null : startPlayer();
+}

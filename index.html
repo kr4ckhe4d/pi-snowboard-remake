@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capybara Snowboarder — a remake</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0e14; overflow: hidden; }
+  #film { display: block; position: fixed; left: 0; top: 0; background: #0b0e14; }
+  body.player #film { left: 50%; top: 0; transform: translateX(-50%); }
+  #ui { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+        display: flex; align-items: center; gap: 10px; width: min(92vw, 720px);
+        background: rgba(10, 12, 18, .55); border-radius: 12px; padding: 8px 12px;
+        backdrop-filter: blur(4px); }
+  body.film #ui { display: none; }
+  #play { font: 600 15px Montserrat, sans-serif; color: #fff; background: #b0173c;
+          border: 0; border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+  #scrub { flex: 1; accent-color: #b0173c; }
+  #hint { position: fixed; inset: 0; display: grid; place-items: center; cursor: pointer;
+          color: #fff; font: 600 20px Montserrat, sans-serif; background: rgba(8, 10, 16, .35); }
+  body.film #hint, body.playing #hint { display: none; }
+</style>
+<style>
+  @font-face { font-family: "Kaushan Script"; src: url("assets/fonts/KaushanScript-Regular.ttf") format("truetype"); }
+  @font-face { font-family: "Montserrat"; src: url("assets/fonts/Montserrat.ttf") format("truetype"); font-weight: 100 900; }
+</style>
+<script type="importmap">
+  { "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="film"></canvas>
+<div id="ui"><button id="play" aria-label="play or pause">▶</button><input id="scrub" type="range" min="0" max="22.5" step="0.001" value="0"></div>
+<div id="hint">click to play</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
