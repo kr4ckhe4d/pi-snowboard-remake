@@ -1080,6 +1080,25 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   - Finish: he rides in front of the 2027 banner and its posts, never behind them (now the banner hides his head at f503 and
     him at f514); from f515 on he has left the picture. Before f497 there is no banner and no post.
   Done when: `check` passes `deck` and `front` and no other line gets worse; `compare S06 S10 S14 S15 --zoom rider` looked at.
+- [ ] **T15s The spruces, second pass.** (added from outside the loop by Claude) `trees` passes, but beside the original the
+  trees look wrong, and some stand where it has none. New lines in `check`: `forest` (the picture in cells of 40 pixels: is
+  there fir green where the original has it; both maps of every key frame are in `out/check.json` under "forest") and
+  `spruce` (the model alone). `forest` agrees in 8 of 14 shots, not in S04, S05, S07, S08, S12 and S15.
+  - Place: S12 has two huge trees in the middle of the empty slope, right in front of the rider (f420 to 454): away with them;
+    the original has trees only at the top left corner and along the top edge. S04 needs its big tree left of the middle (f90:
+    x 40 to 640, y 0 to 640), S05 trees at the right edge instead of the left, S15 the row at the right from f488 on.
+    Work with the maps: put a tree, read both maps, move it.
+  - Never squeeze a tree: `sx` 0.5 to 0.66 makes them pillars and their balls ovals. The original's are 0.42 to 0.5 as wide as
+    high, all with the same scale in all directions. If a tree hides the rider or a thing, move it back or aside.
+  - Model (`reference/objects/trees.jpg`, frames 90 and 240): no smooth green cone with white discs floating around it. The
+    tree is made of boughs: each one a flat drooping tongue of needles, about a quarter of the tree's width long, with one
+    thick round pillow of snow lying on its outer two thirds, half sunk in, needles hanging out below it. About 9 rows,
+    10 boughs at the bottom, 4 at the top, each row turned by half a step, so that they overlap like roof tiles and nothing
+    of the inside is seen. The outline is a row of bough tips, not a straight line. The tip: a slender cone, white with
+    snow, no discs under it. 4 to 6 balls to a tree, dark red (#8c1d26, not pink), 0.07 of the tree's width, hanging under bough tips.
+    Needles grey green #454b3e to #565348.
+  Done when: `check` passes forest, spruce, trees, black and seen (or seen no worse), and no other line gets worse; `object tree`
+  and `compare S01 S04 S09 S12` looked at beside the original.
 - [ ] **T15r The closing map beside the original.** (added from outside the loop by Claude) These are the last four seconds, and
   they look very different. New line `map`, all numbers are measured in f560, f618 and f660:
   - Things: the original shows the front of each one, 15 to 35 degrees from above: house with door, windows and snow on the
