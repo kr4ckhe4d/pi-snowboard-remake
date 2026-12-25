@@ -39,8 +39,12 @@ export function withLabel(group, mesh, unlit) {
     blending: THREE.AdditiveBlending, depthWrite: false,
   }));
   halo.position.z = 0.02; // in front of the glyph plane, so it is never z-fought away
-  const gp = mesh.geometry.parameters;
-  halo.scale.set(gp.width * 1.25, gp.height * 1.7, 1);
+  // T14b: size the halo from the geometry's bounding box, not parameters.width/height - the
+  // snowman/beanie/bell tags are cylinder sections whose parameters have no width/height, so the
+  // old code gave them a NaN (invisible) halo and they never glowed.
+  mesh.geometry.computeBoundingBox();
+  const bb = mesh.geometry.boundingBox;
+  halo.scale.set((bb.max.x - bb.min.x) * 1.25, (bb.max.y - bb.min.y) * 1.7, 1);
   mesh.add(halo);
   // T14: the mesh rides along so applyGlow can stand the label's light at its world position
   group.userData.label = { mat: mesh.material, unlit: new THREE.Color(unlit), lit: new THREE.Color(LIT), mesh, halo };

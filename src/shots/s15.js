@@ -10,7 +10,9 @@ export default {
   fx: {
     groove: { w: 0.5 },
     crumbs: [{ f0: 503, f1: 508, n: 80, life: 20, size: 0.05, push: 1.0, lift: 1.8, grav: 7, op: 0.9, grow: 0.2, seed: 151 }],
-    spray: [{ f0: 507, f1: 516, n: 120, life: 20, size: 0.24, push: 1.8, lift: 0.7, grav: 2.6, lat: 0.7, op: 0.35, seed: 152 }],
+    // T14b: the fly-past veil used to climb over the 2027 digits and wash them (the label gate
+    // reads f513); keep it a low, thinner puff that stays below the banner.
+    spray: [{ f0: 507, f1: 516, n: 70, life: 20, size: 0.18, push: 1.8, lift: 0.3, grav: 2.6, lat: 0.7, op: 0.16, seed: 152 }],
   },
   cast: ["rider", "banner2027"],
   // T03f: with the cameras re-solved under the measured horizons the cloth reads x1.0 at every

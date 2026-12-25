@@ -69,9 +69,10 @@ export function makeSnowman() {
 
   // scarf: a thick knitted wrap plus a fringed end hanging to the picture-right with a snowflake
   const knit = new THREE.MeshStandardMaterial({ map: toTexture(knitCanvas(41)), roughness: 0.92 });
-  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.075, 12, 28), knit);
+  // T14b: the original's scarf is a THICK band about 1.5x as high as the word so the whole name
+  // sits on crimson, not half on the white belly (a pale lower half reads as no contrast).
+  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.12, 12, 28), knit);
   scarf.rotation.x = Math.PI / 2;
-  scarf.scale.set(1, 1, 0.8);
   scarf.position.y = 0.6;
   p.add(scarf);
   const tc = makeCanvas(128, 256);
@@ -122,7 +123,7 @@ export function makeSnowman() {
     map: toTexture(textCanvas(TEXTS.snowman, { aspect: (0.225 * 2) / 0.14, color: "#ffffff" })),
     transparent: true, toneMapped: false, depthWrite: false, side: THREE.FrontSide,
   });
-  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.225, 0.225, 0.14, 24, 1, true, -1, 2), tagMat);
+  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.13, 24, 1, true, -1, 2), tagMat);
   tag.position.y = 0.6;
   // T03d: the 1.3 map scale lives in main.js BASE_SCALE, so a per-shot scale field can
   // multiply it without overwriting it.

@@ -987,3 +987,32 @@ Session 7 (T03a finish, strips S09-S11):
   met (side still PASSes at 97.8% >= 90%). Chose NOT to hand-nudge the roll (risky, would fight the
   box fit / chain) for a 1-frame borderline; logging it. If a later strip shows f51 reading as a stub,
   revisit with a side-margin term in the fitter err.
+
+- session 56 (T14b): the `labels` gate measures the local (horizontal high-pass) contrast of the lit
+  lettering against its immediate background, in the weaker half of the word (>= x0.5 of the
+  original), and flags letters that stay DARK when info() glows. So a label reads only if (a) its
+  glyph texture is white so applyGlow's lit colour can over-drive it above 1 (bloom), and (b) the
+  surface behind the word is clearly darker than the glowing glyphs. Four failures and their causes:
+  beanie drew its glyph texture in BROWN (so lit = bright*brown = still brown); gift's card and
+  beanie's brim were near-white so the glow had nothing to contrast against; snowman's word was
+  taller than its thin scarf so the lower half sat on the white belly; banner2027's digits are a
+  MeshStandardMaterial (sun-lit gold) that the colour alone cannot make glow, and the fly-past spray
+  veil climbed over the digits at f513.
+- session 56 (T14b): withLabel sized the halo sprite from geometry.parameters.width/height, which is
+  undefined for the cylinder-section tags (snowman/beanie/bell) -> NaN scale -> no halo. Now sized
+  from geometry.boundingBox. Separately the strong uniform halo sprite (0.25) washed the card/brim
+  and flattened the letters, so it is reduced to 0.1 and the bloom of the over-driven glyphs carries
+  the localized glow of the original.
+- session 56 (T14b): chose per-label background/contrast fixes over global lighting: gift card
+  #c9b096 + bigger glyphs, beanie brim #d2c9ba deeper ribs + taller glyphs, snowman scarf thickened
+  to a 1.5x word band with the word on a larger-radius cylinder clear of it, banner digits given an
+  emissive drive when lit + bumpScale 2.0->0.7 (the doubling at 522), S15 fly-past spray kept low and
+  thin so it stays below the banner at 508-516. Verified with compare per name; full check: labels
+  PASS (weakest x0.51), colour 12.3->12.2 (improved), no line that passed at baseline fails.
+- session 56 (T14b): the bell's middle letters were cut by the ribbon cone (widening downward, front
+  z up to ~0.35) poking through the tag near the middle; the tag is hung clear at z 0.36. The bell/
+  wreath ribbons read orange-red when lit: the warm label PointLight at 0.28 m was strong (0.1),
+  halved to 0.05, and the ribbon albedos deepened to the original's crimson (bell #8a1220, wreath
+  #6d0d1e). Residual (camera, not labels): at f333 the remake wreath sits right of the original's box
+  so the word clips at the frame edge, and at f459 the rider's arm covers the left of the house sign
+  - both are S10/S13 framing, owned by T20/T21.

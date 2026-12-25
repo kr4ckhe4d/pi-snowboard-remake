@@ -13,8 +13,10 @@ const BROWN = "#4a2a18";
 export function makeBeanie() {
   const g = new THREE.Group();
 
-  // the thick white ribbed brim, sitting on the snow
-  const brimTex = toTexture(knitCanvas(11, { base: WHITE, ribs: 1.25 }));
+  // the thick white ribbed brim, sitting on the snow. T14b: the brim is a shade warmer/darker
+  // than pure white and the ribs deeper, so the glowing letters read against it (the original's
+  // brim sits in soft shadow); a blinding white brim swallows the glow.
+  const brimTex = toTexture(knitCanvas(11, { base: "#d2c9ba", ribs: 1.9 }));
   const brimMat = new THREE.MeshStandardMaterial({
     map: brimTex, roughness: 0.96, bumpMap: brimTex, bumpScale: 0.6,
   });
@@ -44,12 +46,14 @@ export function makeBeanie() {
   pom.position.y = 0.68;
   g.add(pom);
 
-  // "Qwen4-Max" in dark brown, wrapped round the front of the brim
+  // "Qwen4-Max" wrapped round the front of the brim. T14b: the glyph texture must be WHITE so
+  // applyGlow's lit colour (multiplied by the material colour) can actually make it glow; the
+  // dark-brown unlit look comes from withLabel's unlit colour, not from the texture.
   const tagMat = new THREE.MeshBasicMaterial({
-    map: toTexture(textCanvas(TEXTS.beanie, { aspect: (0.35 * 1.7) / 0.15, color: BROWN, weight: 800 })),
+    map: toTexture(textCanvas(TEXTS.beanie, { aspect: (0.35 * 1.7) / 0.15, color: "#ffffff", weight: 800 })),
     transparent: true, toneMapped: false, depthWrite: false, side: THREE.FrontSide,
   });
-  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.352, 0.362, 0.15, 28, 1, true, -0.85, 1.7), tagMat);
+  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.352, 0.362, 0.16, 28, 1, true, -0.85, 1.7), tagMat);
   tag.position.y = 0.13;
   g.add(tag);
 

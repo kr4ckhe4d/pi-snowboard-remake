@@ -486,7 +486,17 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
 
 ## Part 5: effects, closing, sound
 
-- [ ] **T14b Names you can read.** (added from outside the loop by Claude, for the person who ordered the film) The
+- [x] **T14b Names you can read.** (added from outside the loop by Claude, for the person who ordered the film)
+  NOTE session 56: DONE - `check` labels PASSES (weakest x0.51), colour improved 12.3->12.2, no line
+  that passed at baseline fails. Fixed: beanie glyph texture was brown (now white so the lit colour
+  over-drives it) + brim deepened; gift card darkened to a dull tan + bigger glyphs; snowman scarf
+  thickened to a ~1.5x-word band with the word on a larger cylinder clear of it; banner digits get an
+  emissive drive when lit + bumpScale 0.7 (the 522 doubling gone) and the S15 fly-past spray kept low
+  so it stays below the banner at 513; withLabel halo sized from boundingBox (cylinder tags had a NaN
+  halo) and the uniform halo wash reduced to 0.1 so bloom carries the glow; bell tag hung clear of the
+  ribbon cone (middle letters were cut); bell/wreath ribbon albedos deepened + label light halved so
+  ribbons stop reading orange-red when lit. Looked at all nine names enlarged; residuals are camera
+  framing (wreath clips at the frame edge at 333, rider covers the house sign left at 459) = T20/T21. The
   names on the ornaments are what the clip is about. `glow` only trusts what `info()` says; the new line `labels` of
   `check` measures the lettering in the picture, in 14 key frames with a lit name (`label` in `keys.json`). Four fail:
   - gift (f66, f72): pale letters on a pale card, x0.2 as clear as the original's. There only the letters are white

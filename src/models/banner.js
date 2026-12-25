@@ -20,7 +20,7 @@ function digitMesh(year) {
   const m = new THREE.MeshStandardMaterial({
     map: tex, transparent: true, depthWrite: false,
     color: "#ceb16e", metalness: 0.3, roughness: 0.45,
-    bumpMap: tex, bumpScale: 2.0,
+    bumpMap: tex, bumpScale: 0.7,
   });
   // plane height is the canvas height; the glyph fills ~62% of it, so use 0.44 for a glyph
   // ~0.27 tall (most of the 0.42 cloth) like the reference

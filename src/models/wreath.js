@@ -10,7 +10,9 @@ import { makeRng } from "../rng.js";
 
 const R = 0.285, TUBE = 0.115, CY = 0.40;
 const BOW = "#8c1226";
-const RIBBON = "#a01828";
+// T14b: the original's wreath ribbon is a deep crimson (#6a001d); #a01828 read orange-red in the
+// sun and when the label lit, so drop it to the original's depth.
+const RIBBON = "#6d0d1e";
 
 function bow(scale, tailLen = 0.15) {
   const g = new THREE.Group();

@@ -76,9 +76,11 @@ export function makeGift() {
   // the tag: cream card with a thin border and a hole, hung on a cord from the knot
   const c = makeCanvas(256, 140);
   const tg = c.getContext("2d");
-  tg.fillStyle = "#f2e9d8";
+  // T14b: the card is a DULL TAN like the original's (#dbc3af rendered), not a near-white cream -
+  // the glowing white letters only read against a card that is clearly darker than they are.
+  tg.fillStyle = "#c9b096";
   tg.fillRect(0, 0, 256, 140);
-  tg.strokeStyle = "#c8b28e";
+  tg.strokeStyle = "#a98f6c";
   tg.lineWidth = 3;
   tg.strokeRect(9, 9, 238, 122);
   tg.fillStyle = "#6b5233";
@@ -92,7 +94,7 @@ export function makeGift() {
   card.position.set(0.012, 0.29, 0.312);
   card.rotation.set(-0.05, 0, 0.02);
   g.add(card);
-  const tag = textMesh(TEXTS.gift, { color: "#ffffff", size: 0.174 });
+  const tag = textMesh(TEXTS.gift, { color: "#ffffff", size: 0.185 });
   tag.position.set(0.012, 0.283, 0.321);
   tag.rotation.set(-0.05, 0, 0.02);
   g.add(tag);

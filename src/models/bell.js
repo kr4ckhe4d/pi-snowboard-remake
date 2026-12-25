@@ -10,7 +10,8 @@ import { mat, withLabel } from "./props.js";
 import { makeCanvas, toTexture } from "./canvas.js";
 
 const BOW = "#510f2b";
-const RIBBON = "#a01828";
+// T14b: deepen the ribbon crimson so it does not read orange-red when the label lights.
+const RIBBON = "#8a1220";
 const HOLLY = "#2e7d36";
 
 // Gold with the engraved bands: a row of little engraved bells and leaves low on the skirt and
@@ -183,7 +184,9 @@ export function makeBell() {
     inner.add(fold);
   }
   const tag = textMesh(TEXTS.bell, { color: "#ffffff", size: 0.12 });
-  tag.position.set(0, 0.38, 0.29);
+  // T14b: the band is a cone widening downward (front z up to ~0.35 at its bottom) and used to
+  // poke through the tag near the middle, cutting the word; hang the tag clear in front of it.
+  tag.position.set(0, 0.38, 0.36);
   const grp = withLabel(g, tag, "#f3e2c0");
   inner.add(tag); // the label rides with the ribbon, inside the inner group
   return grp;

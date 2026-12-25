@@ -299,7 +299,14 @@ function applyGlow(t) {
       const L = objects[name]?.userData.label;
       if (L) {
         L.mat.color.copy(L.unlit).lerp(L.lit, g).multiplyScalar(1 + 1.4 * g);
-        L.halo.material.opacity = 0.25 * g;
+        // T14b: the banner digits are a MeshStandardMaterial (gold, lit by the sun) so the colour
+        // alone cannot make them glow; drive their emissive with the glow so they light up like
+        // the other names (the flat glyph materials are already over-driven above 1).
+        if (L.mat.emissive) L.mat.emissive.copy(L.lit).multiplyScalar(0.7 * g);
+        // T14b: a strong uniform halo sprite washed the card/brim and flattened the letters' local
+        // contrast; the bloom of the over-driven glyphs is the localized glow of the original, so
+        // the sprite stays a faint warm breath rather than a veil over the whole label.
+        L.halo.material.opacity = 0.1 * g;
         const slot = labelSlots[GLOW_NAMES.indexOf(name)];
         slot.g = g;
         L.mesh.getWorldPosition(slot.pos);
@@ -309,7 +316,9 @@ function applyGlow(t) {
           // would blow the board out (I/d^2 at 0.03 m), so it hangs 0.22 m towards the camera
           // and lights the board, the ribbon and the snow in front of it
           labelLight.position.copy(camera.position).sub(_gv).normalize().multiplyScalar(0.28).add(_gv);
-          labelLight.intensity = 0.1 * g;
+          // T14b: at 0.1 the warm point light at 0.28 m turned the crimson ribbons of the bell and
+          // wreath orange-red when lit; half as much still warms the board and snow without it.
+          labelLight.intensity = 0.05 * g;
         }
       }
     }
