@@ -3,131 +3,119 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-T16 ("Closing map and greeting") is **PARTIAL** (session 57). Done so far: baseline check
-(out/check-t16-base.log: only colour FAIL 12.2, worst f134 24.2; S16 structure 0.32 / S17 0.30 are
-the T16 residuals); the S16 middle cameras re-solved and typed; src/trailPath.js written. Everything
-else of T16 is NOT built yet: the trail groove geometry, the trail lights, glitter, map labels, tree
-lights, the blur into light spots and the greeting. The full recipe is in "Next step" below - build
-it, verify with `compare S16 S17` + a full `check`, then tick.
+T16 ("Closing map and greeting") is **PARTIAL** (session 58). EVERY system of T16 is now built
+and wired (commit 704e2e9): src/trail.js (groove geometry, lit ribbon, bulbs, glitter, the eight
+map labels), src/greeting.js (sharp overlay), film.js defocus + uBlur, s17 `blur` track, tree.js
+`lightsOut` + "lit" look on s16/s17 decor trees, main.js wiring. Stills verified: the groove
+reads as a carved trail at 526-554 (after the backface winding fix), the lit trail + labels +
+greeting + blur all render at 557-660. What is LEFT is tuning + verification (Next step below):
+the lit ribbon is still a fat WHITE snake at f600 vs the original's thin warm rope with distinct
+bulb dots; the tree warm lights do not read at map distance; the map labels are faint; the blur
+radius needs a re-look after the step change; and NO compare sheet or full `check` has been run
+since the wiring.
 
-## Last session (57)
-1. Baseline `node tools/film.mjs check`: 1 of 18 fail (colour 12.2). S16/S17 structure low.
-2. Looked at reference 526/534/540/546/554/600/650/674 and the remake compare sheets
-   (out/cmp-t16-s16-base.log, out/cmp-t16-s17-base.log, shots/compare/S16-1.jpg, S17-1/2.jpg):
-   the remake map has NO carved trail, no trail lights, no glitter, no map labels, no tree lights,
-   no blur, no greeting; and the S16 middle cameras (534/540/546) stared at snow with the whole
-   course above the top of the frame (the old solve-t03c Part E "pitch >= 38 deg" penalty).
-3. Wrote scripts/fit-t16-cam.mjs (re-solve of the S16 middle cameras: banner2027 box exact +
-   objects kept in frame; the original spread is NOT reproducible on our compressed course - proved
-   geometrically, logged in decisions.md). Typed 534/540/546 into src/shots/s16.js, removed the
-   banner2027 scale track (solver assumes scale 1). Smoke-tested: stills f534/f546 render without
-   errors and the course is in frame above the banner at 534.
-4. Generated src/trailPath.js: the 181 trail pixel points of reference/map.json typed into code.
+## Last session (58)
+1. Read the S16/S17 reference sheets + objects/map-lights.jpg + greeting.jpg; wrote src/trail.js
+   and src/greeting.js per the session-57 recipe; edited film.js (defocus pair + uBlur in
+   COMP_FRAG, mix BEFORE bloom), s17.js (blur track + focus 60), s16.js (focus 60), tree.js
+   (treeGeometry(variant, lightsOut), "lit" look = snowy mats), s16/s17 decor trees `look:"lit"`
+   (sed), main.js (trail+greeting imports, scene.add, applyShot calls, uBlur + overlay render
+   after compose, window.__trail handle).
+2. Smoke: unprojected trail lands EXACTLY on the placed banners (at2027 [-0.29,23.6], at2026
+   [-0.31,10.14]) - the map unprojection is consistent with the place tracks.
+3. Still rounds: (a) first round showed groove INVISIBLE - the groove triangles were wound
+   clockwise from above and FrontSide culled them (the ribbons use DoubleSide and did show);
+   fixed the winding. (b) S16/S17 were soft: added `focus: 60` (deep focus, the original's map
+   is sharp). (c) the first 645 blur washed the object colours out: the quarter-res passes at
+   step 2 were twice the original's radius - now step 1 there, step 2 only on the full-res pass.
+   (d) f600 lit ribbon still too fat/white (core 0.06/1.8 + glow 0.2/0.5) and no bulb dots;
+   tree lights invisible; labels faint. These are the next session's tuning list.
 
 ## What is done / what is half-done
-DONE: T14b labels; T16 partial (S16 middle cameras, trailPath.js).
-HALF/OWED (all T16, see Next step): trail.js, film blur, greeting overlay, tree "lit" look, wiring.
-Also owned elsewhere: colour gate (T05c/T19-T21); wreath f333 / house f459 camera framing (T20/T21);
-s04 fitLock O-map boardYaw 78/84/90 (offline-only).
+DONE: T14b labels; T16 systems (this session); groove visibility; deep focus; blur step fix.
+HALF (all T16, see Next step): lit-ribbon/bulb look, tree lights readability, label contrast,
+blur re-look, compare/check/10px verification.
+Also owned elsewhere: colour gate (T05c/T19-T21); wreath f333 / house f459 camera framing
+(T20/T21); s04 fitLock O-map boardYaw 78/84/90 (offline-only).
 
 ## Next step (the ONLY task next session: finish T16)
-Build, in this order (all numbers below; map.json schedules: labels from/to 558/562, 566/570,
-574/579, 580/585, 587/591, 595/600, 602/606, 608/612, fadeOut 628-634, blur 633-639, greeting
-636-642; trailLight 557:0 -> 603:1 every 2 frames, linear between; greeting boxes line1
-[42,552,672,670] line2 [170,676,548,716]; label boxes in map.json `labels`):
-
-1. **src/trail.js** (new). One group added to the scene; `update(tf, t)` called from applyShot.
-   - Unproject TRAIL_PX onto y=0 with the S17 camera (pos [0,22.15,26.5], look [0,12.83,22.88],
-     fov 40.85, aspect 720/1280; focal = 1280/(2*tan(fov/2)) = 1719). Catmull-Rom smooth, resample
-     ~0.1 m, keep arc fraction s per sample.
-   - **Groove**: ribbon mesh, cross-section profile (lateral a, height h): [-0.34,0], [-0.26,0.05],
-     [-0.17,-0.005]->+0.02, [-0.10,0.015 rut], [-0.03,0.03], [0,0.042 centre ridge], mirror. All
-     heights >= 0 (the ground plane is y=0 and opaque). Crumbly edges: per-sample noise on the berm
-     crest (+-0.02) and lateral jitter (fixed-seed makeRng at build time is fine). MeshStandard
-     Material, snow albedo, vertexColors: ruts slightly darker/bluer (#dfe6ee), berms white.
-     receiveShadow true, castShadow false. Visible from tf >= 496 (covers S15 516-525, S16, S17).
-   - **Lit ribbon**: two flat additive ribbons along the path at y +0.05/-0.06, widths ~0.22 (core)
-     and ~0.8 (glow, alpha *0.3); ShaderMaterial with attributes aS (arc fraction), aSide (-1..1);
-     uniform uShare; alpha = (1 - smoothstep(uShare-0.03, uShare+0.03, aS)) * crossFall(aSide);
-     core colour warm white over-driven (1,0.82,0.6)*2.2 so bloom makes the halo of the original.
-   - **Bulbs**: Points every ~0.45 m, y +0.06; per-point aS; alpha = lit(aS) * twinkle; point size
-     0.05 m via uFocal/-mv.z; round soft sprite, additive warm (1,0.8,0.55)*2.5.
-   - **Glitter**: ~700 Points, s uniform, lateral gaussian sigma 0.3 clamped +-0.8, y 0.02-0.15;
-     alpha = lit(aS) * (0.35+0.65*max(0,sin(t*3+phase))^3); sizes 0.02-0.05 (8% at 0.09); white
-     warm *1.8 additive. All pure functions of t through uniforms uShare/uTime.
-   - **Map labels**: the eight names, thin pale-gold sans (Montserrat 600, #f6e7c6 - sampled stroke
-     (255,238,210)). For each: ray from the S17 camera through the box centre pixel; place a
-     camera-facing plane at y = 0.30 on that ray (projects exactly on the box centre); size
-     worldH = boxH*depth/1719, worldW = boxW*depth/1719 (depth = view-space distance of the point);
-     crop the canvas ink bbox to the plane so ink fills it. Opacity: 0 before `from`, ramp to 1 by
-     `to` (4-5 frames), ramp to 0 over 628-634. castShadow false, depthWrite false, toneMapped false.
-2. **src/greeting.js** (new): overlay scene + ortho pixel camera (left 0, right 720, top 0, bottom
-   1280). line1 "Happy Holidays!" in Kaushan Script, line2 "New year. New peaks." in Montserrat 700
-   green (#2e7d64; sampled (62,113,96)); line1 colour lerp purple #893362 (at 636-639) to crimson
-   #90003f by ~648. Both fade in 636-642, stay to the end. Size each plane from the cropped canvas
-   ink bbox so the ink lands on the map.json boxes (within 10 px). Rendered AFTER film.compose() in
-   seek with renderer.autoClear=false (sharp over the blurred map).
-3. **src/film.js**: add defocus targets d1a/d1b (W>>2,H>>2); in compose() after the bloom chain:
-   blur(accum->d1a, step 2,0), (d1a->d1b, 0,2), (d1b->d1a, 2,0), (d1a->d1b, 0,2); COMP_FRAG gets
-   tBlur + uBlur: c = mix(texture(tScene), texture(tBlur), uBlur) BEFORE adding bloom. seek() in
-   main.js sets uBlur = mod.blur ? mod.blur(tf0) : 0.
-4. **src/shots/s17.js**: add `blur: track([[633, 0], [639, 1]])` (track clamps past the last key).
-5. **Tree lights**: src/models/tree.js - treeGeometry(variant, lightsOut): the "light" spheres at
-   t.r*1.05-1.1 and size 0.02-0.028 when lightsOut (cache key includes it); the snowy look's light
-   material is already warm over-driven MeshBasic (2.4,1.7,0.95). main.js decorGroup: pass
-   lightsOut = (e.d.look === "lit"), add a "lit" look (same mats as snowy). s16.js + s17.js decor
-   trees get look: "lit".
-6. **main.js**: import makeTrail/makeOverlay; scene.add both groups; applyShot: trail.update(tf0, t),
-   overlay opacity/colour from t; after film.compose(): renderer.setRenderTarget(null),
-   autoClear=false, render(overlayScene, overlayCam), restore autoClear.
-7. Verify: `compare S16` + `compare S17` sheets looked at (groove visible 526-554 unlit; lights run
-   down 558-600; labels in place; blur 633-639; greeting sharp 636+); `still f560 f600 f650 --samples
-   24`; texts within 10 px of the map.json label boxes (eval-project the label meshes); full
-   `check` - no line that passed at the session-57 baseline fails (colour 12.2 is the only fail).
+1. **Lit ribbon look** (src/trail.js): at f600 the lit trail reads a fat white snake; the
+   original (objects/map-lights.jpg) is a ~6-10 px warm cream core + soft halo + DISTINCT bright
+   bulb dots + star sparkles. Tune: core halfW ~0.045 gain ~2.0 with a WARMER hue (1,0.72,0.45);
+   glow halfW ~0.14 gain ~0.3; bulbs every ~0.3 m, size 0.09-0.11, y 0.10 (above the glow),
+   colour ~(2.8,2.2,1.5). Verify with `still f600` + `compare S17` against the original rope.
+2. **Tree lights**: the over-driven warm spheres (tree.js lightsOut, 0.024-0.034 at 1.12-1.24 r)
+   do not read at map distance in the 546/600 stills (trees show only red baubles). Options:
+   bigger (0.04-0.05) and/or a few more; check with `still f546` and the lower-left tree crop of
+   map-lights.jpg (strings of warm dots along the tiers).
+3. **Map labels** (trail.js buildLabels): faint at f600 vs the original's readable pale gold.
+   Try weight 700 and/or fillStyle (255,238,210) exact, and compare a crop against
+   reference/frames/0594.jpg before changing the font size (the boxes gate the 10 px rule).
+4. **Blur re-look**: `still f639 f645 f660` - the original keeps the trail a warm band and the
+   objects coloured blobs with ~15 px bokeh on the tree lights; adjust the film.js pass steps
+   (currently 2 then 1,1,1) if too weak/strong.
+5. **Verification** (the Done-when): `compare S16` + `compare S17` sheets OPENED AND LOOKED AT
+   (groove 526-554 unlit; lights run down 558-600; labels in place; blur 633-639; greeting sharp
+   636+, line1 purple->crimson); `eval` the label meshes projected at f618 within 10 px of the
+   map.json boxes (window.__trail.labels[].mesh, project corners like LABELBOX does);
+   `still f560 f600 f650 --samples 24`; full `check` - no line that passed at the session-57
+   baseline fails (baseline out/check-t16-base.log: only colour FAIL 12.2, worst f134 24.2;
+   S16 structure 0.32 / S17 0.30 were the T16 residuals - the new content should raise them).
+   Then tick T16.
+6. Watch the gates while tuning: the groove/labels must not move any object box (they are not in
+   `objects`); the overlay render happens only when greet.group.visible; keep `repeat` clean
+   (everything is a pure function of t).
 
 ## The lit-label recipe (T14/T14b - keep it)
-A label reads only if (a) its glyph TEXTURE is white so applyGlow's lit colour (MeshBasic, over-driven
-above 1) can bloom, never a coloured texture; (b) the surface behind the word is clearly darker than
-the glowing glyphs; (c) MeshStandardMaterial labels need an emissive drive. withLabel sizes the halo
-from geometry.boundingBox. The uniform halo sprite stays faint (0.1). The warm label PointLight stays
-at 0.05.
+A label reads only if (a) its glyph TEXTURE is white so applyGlow's lit colour (MeshBasic,
+over-driven above 1) can bloom, never a coloured texture; (b) the surface behind the word is
+clearly darker than the glowing glyphs; (c) MeshStandardMaterial labels need an emissive drive.
+withLabel sizes the halo from geometry.boundingBox. The uniform halo sprite stays faint (0.1).
+The warm label PointLight stays at 0.05.
 
 ## Measured numbers
-- Session-57 baseline (out/check-t16-base.log): contract/cuts/repeat/place/size/horizon/ground/side/
-  slope/steady/boots/labels/glow/texts/player/own-work/errors PASS; colour FAIL 12.2 (limit 10,
-  worst f134 24.2). By-shot: S16 colour 11.2 structure 0.32 place 1.7; S17 11.0 / 0.30 / 1.4.
-- S16 solved cameras (typed): 534 pos [-0.24,6.63,27.64] look [-0.24,3.07,23.6]; 540 pos
-  [-0.24,8.97,27.41] look [-0.24,4.55,23.6]; 546 pos [-0.04,13.66,47.69] look [-0.04,8.65,23.6].
-  526/531 unchanged. keys.json S16 boxes: 531 banner2027 [0,589,720,762], 534 [119,934,594,1024],
+- Session-57 baseline (out/check-t16-base.log): everything PASS except colour FAIL 12.2 (limit
+  10, worst f134 24.2). By-shot: S16 colour 11.2 structure 0.32 place 1.7; S17 11.0 / 0.30 / 1.4.
+- S16 solved cameras (typed in s16.js): 534 pos [-0.24,6.63,27.64] look [-0.24,3.07,23.6];
+  540 pos [-0.24,8.97,27.41] look [-0.24,4.55,23.6]; 546 pos [-0.04,13.66,47.69] look
+  [-0.04,8.65,23.6]. keys.json S16 boxes: 531 banner2027 [0,589,720,762], 534 [119,934,594,1024],
   540 [234,1082,461,1133], 546 [282,1097,405,1124], 554 [302,1069,385,1091].
-- Banner2027 cloth world width 1.88 m, centre y ~1.36. S17 camera focal 1719 px.
-- Sampled colours: map label stroke (255,238,210); lit trail (235,217,195)-(255,238,210) warm white;
+- S17 rest camera: pos [0,22.15,26.5], look [0,12.83,22.88], fov 40.85, focal 1719 px. The
+  unprojected trail passes exactly through the placed banner2026/2027 positions.
+- map.json schedules (typed in trail.js/greeting.js): trailLight 557:0 -> 603:1; labels from/to
+  558/562, 566/570, 574/579, 580/585, 587/591, 595/600, 602/606, 608/612; fadeOut 628-634;
+  blur 633-639; greeting 636-642, boxes line1 [42,552,672,670] line2 [170,676,548,716].
+- Sampled colours: map label stroke (255,238,210); lit trail warm white (235,217,195)-(255,238,210);
   greeting line1 (137,51,98) at 639 -> (144,0,63) at 645+; line2 (62,113,96).
 
 ## Rubric scores
 Not reviewed (T16 is a scene-content task; rubric scored in T18-T22).
 
 ## Calibration (reuse this)
-- **The labels gate** (tools/film.mjs `letters`): local horizontal high-pass contrast of lit glyphs
-  vs background in the weaker half, >= x0.5; letters must not stay dark when info() glows.
+- **The labels gate** (tools/film.mjs `letters`): local horizontal high-pass contrast of lit
+  glyphs vs background in the weaker half, >= x0.5; letters must not stay dark when info() glows.
+  (Map labels are NOT gated - only the object labels in keys.json are.)
 - **The steady gate**: TURNS reads board+body matrixWorld; 180-deg turn about the board upright = 0.
 - **The ground gate**: onSnow(f) = f < 501 && not in a jump window (+-2); low within [-0.1,+0.02],
   tilt <= 7; >=97% of 242.
 - **The slope/side/size gates**: as before (size 90% of 370 boxes within x0.75-x1.33).
-- Dense typing rule, glow recipes, fit notes, board Euler order YXZ, boardOff root-local, tracks keyed
-  in FRAMES, track() monotone-clamped Hermite, applyShot resets every pose channel: unchanged from
-  session 55 (git history of this file).
+- Dense typing rule, glow recipes, fit notes, board Euler order YXZ, boardOff root-local, tracks
+  keyed in FRAMES, track() monotone-clamped Hermite, applyShot resets every pose channel:
+  unchanged from session 55 (git history of this file).
 - **Node-side canvas stub** for importing src/models (fit-t16-cam.mjs pattern): the 2d stub needs
   measureText/fillText/fillRect/beginPath/moveTo/lineTo/stroke/save/restore/translate/rotate/
-  createRadialGradient/createLinearGradient (props.js haloTexture needs the gradients).
-- Camera solves for S16: scripts/fit-t16-cam.mjs (banner box exact + in-frame objects; per-pitch
-  (h,dz,ly) descent with constructed seeds). Re-run it if the cameras move.
+  createRadialGradient/createLinearGradient. trail.js/greeting.js are browser-only (lazy canvas
+  builds on first update, after loadFonts) - do NOT import them from offline fitters.
+- Camera solves for S16: scripts/fit-t16-cam.mjs. Re-run it if the cameras move.
 
 ## Gotchas (carry forward every one that still applies)
-- **A label's glyph texture must be WHITE**; withLabel halo needs geometry.boundingBox; uniform halo
-  sprite faint 0.1; label PointLight 0.05; MeshStandard labels need emissive.
-- **External commits land mid-session**: a gate that did not exist at your baseline is that gate's
-  task's work, but never let a gate that PASSED at baseline fail. `out/` is gitignored.
+- **Hand-built ribbons: wind them counter-clockwise seen from the camera's side** (the map
+  cameras look DOWN): the first groove was FrontSide-culled invisible from above (fixed 704e2e9).
+  DoubleSide hides the bug but lights it wrong.
+- **A label's glyph texture must be WHITE**; withLabel halo needs geometry.boundingBox; uniform
+  halo sprite faint 0.1; label PointLight 0.05; MeshStandard labels need emissive.
+- **External commits land mid-session**: a gate that did not exist at your baseline is that
+  gate's task's work, but never let a gate that PASSED at baseline fail. `out/` is gitignored.
 - Start Chrome only through `tools/film.mjs`; NEVER two film.mjs commands in parallel; never pkill.
 - The offline fitters need the no-op document stub for the board canvas texture.
 - **Vector3.invert() is component-wise** - use Matrix4.invert() for camera inverses.
@@ -138,33 +126,33 @@ Not reviewed (T16 is a scene-content task; rubric scored in T18-T22).
   start Audio.play() at page load.
 - World convention: camera looks along -z, picture-right +x, up +y; snow y=0; rider yaw 0 faces
   camera; lean + tips toward -x. No elbow/ankle/knee.
-- Props with tracks starting mid-shot are CLAMPED parked at key 1. keys.json box names can be wrong
-  (S09/S10 "bell" at 327/333 are wreath balls).
+- Props with tracks starting mid-shot are CLAMPED parked at key 1. keys.json box names can be
+  wrong (S09/S10 "bell" at 327/333 are wreath balls).
 - Decor: per-shot `decor` arrays; d.f windows; nosh stops shadow casting; each cut has its OWN
   camera (S16->S17 must stay continuous); the S15 banner is clipped full-width at 498/501/522/525.
-- Stale stills lie; compare panels are HALF the sheet width; size/horizon gates sample ONLY keys.json
-  key frames; `still` only overwrites listed frames; `strip` = evenly spaced frames, ONE SHOT PER RUN.
+- Stale stills lie; compare panels are HALF the sheet width; size/horizon gates sample ONLY
+  keys.json key frames; `still` only overwrites listed frames; `strip` = evenly spaced frames,
+  ONE SHOT PER RUN.
 - The edit tool is atomic: one non-matching oldText applies NOTHING.
-- `tools/film.mjs eval "<js>"` - a bare `const` at top level is a SyntaxError: wrap in an IIFE. The
-  rider's board is `window.__film.objects.board`; the camera is `window.__film.camera`.
+- `tools/film.mjs eval "<js>"` - a bare `const` at top level is a SyntaxError: wrap in an IIFE.
 - HEAD notes: goggle visor in FRONT of the face opacity ~0.16 depthWrite false; T11 inner groups
-  0.72/0.83; T12 bell sunk in a snow heap (track y 0.30); T13 house roof snow on UPPER slope, banner
-  digits gold MeshStandard; T05b golds warm because metalness <= 0.4.
+  0.72/0.83; T12 bell sunk in a snow heap (track y 0.30); T13 house roof snow on UPPER slope,
+  banner digits gold MeshStandard; T05b golds warm because metalness <= 0.4.
 - **S16->S17 the camera must be continuous** (the track ends exactly on the S17 rest camera).
-- The compressed course (~13.5 m vs the original's ~30 m) means map-scale object spreads differ from
-  the original's at non-map cameras; only the keyed boxes are gated.
+- The compressed course (~13.5 m vs the original's ~30 m) means map-scale object spreads differ
+  from the original's at non-map cameras; only the keyed boxes are gated.
+- The T15 transient groove (effects.js) needs riderVisible AND a path point in front of the
+  camera; at S15 522-525 it is off (rider behind camera), so the geometry groove owns that
+  stretch with no double-groove. At 496-516 both exist - checked clean on the 57 baseline sheets.
 
 ## Known problems / blockers
 - **T05c (the only failing check line)**: colour mean 12.2 vs limit 10, worst f134 24.2 - owned by
   T19/T20/T21. Do not attempt colour-only fixes.
-- Camera framing residuals seen on label sheets: f333 wreath clips at the frame edge (T20); f459 the
-  rider's arm covers the house sign (T21). banner2027 on the map reads a 154x10 px sliver vs the
-  original's readable 83x22 (gate passes x0.92) - tilting the cloth would move the S15 boxes, T21.
-- T15 residuals (accepted): S10 cloud ~half as dense at 357-360; S03/S04 spray softer/taller; S02
-  long rider shadow missing (T19); S15 522-525 carved rut = T16's groove (built this session's
-  trailPath.js + next session's groove geometry).
+- Camera framing residuals seen on label sheets: f333 wreath clips at the frame edge (T20);
+  f459 the rider's arm covers the house sign (T21). banner2027 on the map reads a 154x10 px
+  sliver vs the original's readable 83x22 (gate passes x0.92) - T21.
+- T15 residuals (accepted): S10 cloud ~half as dense at 357-360; S03/S04 spray softer/taller;
+  S02 long rider shadow missing (T19).
 - T10c/T10 residuals accepted: see tasks.md notes (S04 wobble, S02 deck-on read, boot sole pads,
   S08 stocking near-black, S12 tree band, S15 side-on hop at 498-501).
 - **Owed offline-only**: s04 fitLock O-map boardYaw at 78/84/90 (page never reads it).
-- Seen on sheets: no trail lights/labels/greeting in S17 until T16 finishes; S16 526 object row vs
-  groove; S12 near-foreground beanie at 420; inter-key nose swaps invisible at scale - accepted.

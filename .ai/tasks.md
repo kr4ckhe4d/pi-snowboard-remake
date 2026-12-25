@@ -541,7 +541,17 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   done-when sheets re-looked with the final code (S03 strip, S04-2, S06-2, S10-4, S12 strip + f446/f454 stills,
   S15-3). LEFT: S10 cloud still ~half as dense as the original at 357-360; S15 522-525 carved rut is T16's geometry;
   S02 long shadow (T19); S03/S04 spray a touch softer/taller (accepted).
-- [~] **T16 Closing map and greeting.** NOTE session 57: PARTIAL - baseline confirmed (only colour
+- [~] **T16 Closing map and greeting.** NOTE session 58: PARTIAL - every T16 system is now BUILT
+  and wired: src/trail.js (groove geometry with two ruts/berms/crumbly edges, lit ribbon +
+  bulbs + glitter on the trailLight schedule, the eight map labels at their pixel boxes),
+  src/greeting.js (sharp ortho overlay after compose), film.js defocus chain + uBlur,
+  s17 blur track, tree.js lightsOut + "lit" look on the s16/s17 decor trees, main.js wiring.
+  The groove was invisible from the map cameras until the backface winding fix (commit 704e2e9);
+  it now reads at 526-554, the greeting + blur + labels render at 636-660. LEFT (handoff Next
+  step): lit ribbon still a fat white snake at f600 (narrow core, drop glow gain, raise bulbs),
+  tree warm lights not reading at map distance, map labels faint, blur radius re-look at
+  639-660 after the step change, compare S16/S17 sheets + full check + the 10 px texts eval.
+  NOTE session 57: PARTIAL - baseline confirmed (only colour
   fails 12.2); S16 middle cameras (534/540/546) re-solved by the new scripts/fit-t16-cam.mjs and
   typed into s16.js (banner2027 box exact, course in frame above it; the banner2027 scale track
   removed; smoke-tested stills 534/546); src/trailPath.js written (the 181 trail pixels typed).
