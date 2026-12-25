@@ -39,11 +39,23 @@ export default {
   rider: {
     pos: track([[0, [-0.12, 0, -10.7]], [9, [-0.18, 0, -8.2]], [21, [-0.17, 0, -5.7]], [31, [-0.1, 0, -3.6]]]),
     yaw: track([[0, 0], [31, 0]]),
-    boardYaw: track([[0, -Math.PI / 2], [31, -Math.PI / 2]]),
-    // T09: the original's arms are BENT (no elbow in the rig): upper arm out ~40 deg and the
-    // mitten forward at the hip, so spread stays low and pitch carries the forearm forward
-    armL: track([[0, [0.3, -0.9, 0]], [9, [0.32, -0.95, 0]], [21, [0.35, -1.0, 0]], [31, [0.35, -1.0, 0]]]),
-    armR: track([[0, [0.3, -0.9, 0]], [9, [0.34, -0.95, 0]], [21, [0.37, -1.0, 0]], [31, [0.37, -1.0, 0]]]),
+    // T09 session 28: the original's board nose points at the camera but rotated ~28 deg to
+    // picture-left in every key (the top surface reads as a parallelogram, not a nose cap):
+    // yaw -PI/2 puts the nose straight at the lens (a round lump); -PI/2-0.5 angles it left.
+    // session 28, second pass: 0.5 rad read too side-on (a flat horizontal slab); the original's
+    // nose-to-tail screen diagonal is ~35-40 deg, which is a much smaller yaw off front-on.
+    boardYaw: track([[0, -Math.PI / 2 - 0.3], [9, -Math.PI / 2 - 0.28], [21, -Math.PI / 2 - 0.26], [31, -Math.PI / 2 - 0.27]]),
+    // T09: the original's arms are BENT (no elbow in the rig): elbows out a little, the mittens
+    // held IN FRONT of the chest/waist, overlapping the torso. Spread only tilts the shoulder;
+    // the forward swing (pitch ~-1.1) is what brings the mittens over the torso in front view.
+    // Session 28 sheet: f0 right mitten at the chest (more pitch), left at the waist; f9-31 both
+    // at the waist-chest, elbows slightly out.
+    // session 28, third pass: the S01 camera looks DOWN on the chest, so a forward-swung arm
+    // projects down-and-out on screen (mittens outside the torso, as on the sheet). The original's
+    // mittens overlap the torso INSIDE the silhouette, so the one arm segment has to angle in:
+    // spread slightly NEGATIVE (shoulder->mitten down-inward) plus a strong forward pitch.
+    armL: track([[0, [-0.12, -1.0, 0]], [9, [-0.15, -1.1, 0]], [21, [-0.16, -1.15, 0]], [31, [-0.16, -1.1, 0]]]),
+    armR: track([[0, [-0.12, -1.3, 0]], [9, [-0.14, -1.2, 0]], [21, [-0.16, -1.15, 0]], [31, [-0.18, -1.2, 0]]]),
     headTurn: track([[0, 0], [31, 0]]),
     // T09: the start-gate rider reads ~1.25x the measured world height (the original starts
     // small under the banner); scale the body per shot and lift the board to keep the boots on

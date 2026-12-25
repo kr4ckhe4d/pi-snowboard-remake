@@ -20,7 +20,10 @@ export default {
     pos: track([[212, [-0.52, 0, -6.37]], [222, [-0.55, 0, -5.45]], [231, [-0.48, 0.01, -5.21]], [239, [-0.42, 0, -4.99]]]),
     // face towards the camera on the sheet (front at 212/239, front-left three-quarter at
     // 222-231 while the arm reaches right): the fitter's +0.7..+1.4 put the face right, mirrored
-    yaw: track([[212, -0.15], [222, -0.6], [231, -0.4], [239, 0.0]]),
+    // T09 session 28 sheet: the original is three-quarter LEFT at every key (muzzle and goggles
+    // angled left, never front-on); the old headTurn +0.2..+0.4 turned the face back to the
+    // right and cancelled the yaw, which is why the remake read front-on.
+    yaw: track([[212, -0.5], [222, -0.7], [231, -0.6], [239, -0.5]]),
     // board on its edge, nose down-left about 35 deg (the sheet), easing to flatter at 239
     boardPitch: track([[212, -0.45], [222, -0.6], [231, -0.6], [239, -0.3]]),
     // board on its edge, nose down-LEFT and ~60 deg off side-on (compact box on the sheet):
@@ -30,13 +33,15 @@ export default {
     lean: track([[212, 0.05], [222, -0.15], [231, 0.01], [239, -0.01]]),
     // T09: the right arm reaches out and touches the stocking cuff (222-234), the left
     // arm balances out left; both open again at 239
-    armL: track([[212, [0.5, -0.7, 0]], [222, [0.9, 0.1, 0]], [231, [0.9, 0.1, 0]], [239, [1.35, 0, 0]]]),
-    armR: track([[212, [0.5, -0.7, 0]], [222, [1.6, -0.25, 0]], [231, [1.6, -0.2, 0]], [239, [1.35, 0, 0]]]),
-    headTurn: track([[212, 0.2], [222, 0.3], [231, 0.4], [239, 0.1]]),
+    // T09 session 28: 212/239 the right mitten is folded at the chest (pitch ~-0.9), 222/231 it
+    // reaches right to the cuff; the left arm balances out left at 231-239.
+    armL: track([[212, [0.4, -0.6, 0]], [222, [0.9, 0.1, 0]], [231, [0.9, 0.1, 0]], [239, [1.1, -0.2, 0]]]),
+    armR: track([[212, [0.5, -0.9, 0]], [222, [1.5, -0.25, 0]], [231, [1.5, -0.2, 0]], [239, [0.6, -0.9, 0]]]),
+    headTurn: track([[212, 0], [222, 0], [231, 0.1], [239, 0]]),
     headTilt: track([[212, -0.04], [222, 0.07], [231, 0.15], [239, 0.1]]),
     // boardOff is local: pre-rotated so the WORLD pivot sits at the measured board-box centre
     // (left of the body centre at 222/231, level at 239)
-    boardOff: track([[212, [-0.06, 0.04, -0.1]], [222, [-0.3, 0, -0.15]], [231, [-0.29, 0, -0.45]], [239, [0.02, 0.04, -0.16]]])
+    boardOff: track([[212, [-0.09, 0.04, -0.07]], [222, [-0.31, 0, -0.12]], [231, [-0.37, 0, -0.38]], [239, [-0.06, 0.04, -0.15]]])
   },
   decor: [
     // session 24: the original keeps ALL its trees at the left (a pair of tall spruces at the

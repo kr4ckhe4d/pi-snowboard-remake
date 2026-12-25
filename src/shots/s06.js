@@ -17,18 +17,27 @@ export default {
   },
   place: { bauble: track([[135, [-0.3, 0, -4.85]], [156, [-0.3, 0, -4.85]], [165, [2.6, 0, -4.6]]]) },
   rider: {
-    pos: track([[135, [0.3, 0, -5.6]], [144, [0.44, 0.01, -5.38]], [150, [0.52, 0.01, -4.54]], [156, [0.8, 0.14, -4.91]], [162, [0.55, 0.15, -5.1]], [169, [0.35, 0.9, -4.98]]]),
+    // T09 session 28: pos re-centred under the new lean (lean rotates the body about the root,
+    // so +lean slides the head picture-right; the root moves back by ~0.53 rad * 0.74)
+    pos: track([[135, [0.3, 0, -5.6]], [144, [0.4, 0.01, -5.38]], [150, [0.47, 0.01, -4.54]], [156, [0.6, 0.02, -4.91]], [162, [0.55, 0.15, -5.1]], [169, [0.35, 0.9, -4.98]]]),
     yaw: track([[135, 0], [144, -0.11], [150, -0.67], [156, 0.47], [162, -0.42], [169, 1.42]]),
     boardYaw: track([[135, -0.46], [144, -0.73], [150, -1.0], [156, -0.7], [162, -2.0], [169, -2.42]]),
     boardPitch: track([[144, 0.22], [150, 0.62], [156, -0.22], [162, -0.08], [169, 0.67]]),
-    lean: track([[135, 0.1], [144, 0.45], [150, 0.49], [156, 0.68], [162, 0.01], [169, 0.2]]),
+    // T09 session 28 sheet: 144/150 lean harder onto the bauble (the original's torso is ~35 deg
+    // over); 156 is the upright ride-left again (old 0.68 tilted the whole body into the pop).
+    lean: track([[135, 0.1], [144, 0.52], [150, 0.56], [156, 0.4], [162, 0.01], [169, 0.2]]),
     // T09: 135-150 lean on the bauble with the left arm reaching and the right raised;
     // 156-169 arms folded in front while riding left and popping off the snow
     armL: track([[135, [0.8, 0, 0]], [144, [1.0, -0.5, 0]], [150, [1.0, -0.5, 0]], [156, [0.15, -1.25, -0.3]], [162, [0.15, -1.25, -0.3]], [169, [0.15, -1.25, -0.3]]]),
-    armR: track([[135, [1.2, -0.4, 0]], [144, [1.2, -0.5, 0]], [150, [1.2, -0.5, 0]], [156, [0.15, -1.25, 0.3]], [162, [0.15, -1.25, 0.3]], [169, [0.15, -1.25, 0.3]]]),
+    // T09 session 28 sheet: 144 the right arm reaches DOWN-out to the hip (old 1.2/-0.5 read as a
+    // horizontal stick); 150 the original raises it with the mitten beside the head (forward swing
+    // lifts the apparent mitten in this camera); 156-169 folds tighten as before.
+    armR: track([[135, [1.2, -0.4, 0]], [144, [1.0, -0.3, 0]], [150, [0.9, -0.9, 0]], [156, [0.15, -1.25, 0.3]], [162, [0.15, -1.25, 0.3]], [169, [0.15, -1.25, 0.3]]]),
     headTurn: track([[135, 0.2], [144, -0.1], [150, -0.1], [156, 0], [162, 0], [169, 0.2]]),
-    headTilt: track([[135, 0], [144, -0.08], [150, -0.08], [156, -0.62], [162, 0.47], [169, 0.48]]),
-    boardOff: track([[144, [0.05, -0.01, -0.42]], [150, [-0.15, -0.05, -0.45]], [156, [-0.25, -0.1, -0.01]], [162, [0.1, -0.04, 0.15]], [169, [0.18, 0, 0]]])
+    headTilt: track([[135, 0], [144, -0.08], [150, -0.08], [156, -0.3], [162, 0.47], [169, 0.48]]),
+    // T09 session 28 sheet: at 156 the old [-0.25,-0.1,-0.01] left the board detached under and
+    // right of the boots; the original's board sits centred under them on the snow.
+    boardOff: track([[144, [0.05, -0.01, -0.42]], [150, [-0.15, -0.05, -0.45]], [156, [-0.25, 0, -0.01]], [162, [0.1, -0.04, 0.15]], [169, [0.18, 0, 0]]])
   },
   decor: [
     // T06 session 23: the original's cluster sits LEFT of the props at every key; the row was

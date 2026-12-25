@@ -25,10 +25,21 @@ export default {
     // facing right at 204, right-front at 211. Unwrapped, decreasing throughout (~13 deg/frame
     // 192-204, easing out after). The fitter's raw yaw at 204/211 (0.18/-2.83) was a local
     // optimum: it put the rider face-on and back-left, a 330 deg wobble in 7 frames.
-    yaw: track([[170, -0.4], [174, 0.58], [177, -0.5], [180, -1.65], [184, -1.9], [188, -1.7], [192, -1.6], [198, -3.2], [204, -4.6], [211, -5.4]]),
+    // T09 session 28: 170-177 are the airborne jump: the original is a LEFT PROFILE with the
+    // muzzle to the left and the goggles edge-on (yaw ~-1.5), not the front-on read the old
+    // -0.4/0.58 gave; 180 lands three-quarter to the camera-left (muzzle and goggles visible).
+    yaw: track([[170, -1.45], [174, -1.5], [177, -1.55], [180, -0.95], [184, -1.35], [188, -1.7], [192, -1.6], [198, -3.2], [204, -4.6], [211, -5.4]]),
     // board rides with the body: relative yaw +90 deg puts its world axis at facing + 90 deg
     // (side-on and wide at 204/211, three-quarter at 192/198, as on the sheet)
-    boardYaw: track([[170, -0.76], [174, -0.02], [177, 1.57], [180, 1.57], [184, 1.57], [188, 1.57], [192, 1.57], [198, 1.57], [204, 1.57], [211, 1.57]]),
+    // T09 session 28: with the profile yaw the board has to carry +2.4..2.6 of its own yaw so the
+    // span runs across the flight path (the old -0.76 pointed the nose at the lens: a vertical
+    // slab under the boots on the sheet).
+    // T09 session 28, second pass: 2.4-2.6 mirrored the span (nose up-RIGHT on the sheet); the
+    // original's nose is up-LEFT and away, i.e. world span angle ~2.2-2.4 rad.
+    boardYaw: track([[170, 3.7], [174, 3.7], [177, 2.6], [180, 1.57], [184, 1.57], [188, 1.57], [192, 1.57], [198, 1.57], [204, 1.57], [211, 1.57]]),
+    // T09 session 28: shots.md - the PLAIN CRIMSON UNDERSIDE is towards the camera at 170-174:
+    // roll the board so its top faces away and the low camera looks at the underside.
+    boardRoll: track([[170, -0.6], [174, -0.6], [177, -0.3], [180, 0]]),
     boardPitch: track([[170, 1.37], [174, 1.05], [177, 0.7], [180, 0.28], [184, -0.3], [188, -0.2], [192, -0.15], [198, -0.3], [204, -0.05], [211, 0.0]]),
     lean: track([[170, 0.08], [174, 0.17], [177, 0.35], [180, 0.55], [184, 0.1], [188, -0.3], [192, -0.57], [198, 0.11], [204, -0.18], [211, 0.03]]),
     // T09: in the air the arms tuck; at 174 one hand reaches the board; at the landing both
@@ -39,7 +50,7 @@ export default {
     headTilt: track([[170, 0.8], [174, 0.74], [177, 0.4], [180, 0.01], [184, 0.05], [188, 0.1], [192, 0.12], [198, 0.77], [204, 0.16], [211, 0.8]]),
     // boardOff is local to the rider: from 184 on it is pre-rotated by the yaw change so the
     // WORLD pivot of the board stays where the fitter matched it (old Ry(yaw) * old bo)
-    boardOff: track([[170, [-0.08, 0.27, -0.3]], [174, [0.11, 0.27, -0.09]], [177, [-0.1, 0.2, -0.2]], [180, [-0.29, -0.08, -0.09]], [184, [-0.15, 0.0, -0.25]], [188, [0.18, 0.0, -0.3]], [192, [0.22, 0.01, -0.36]], [198, [0.14, 0.07, -0.1]], [204, [-0.28, 0.15, 0.0]], [211, [0.08, 0.01, -0.13]]]),
+    boardOff: track([[170, [-0.3, 0.27, -0.08]], [174, [-0.13, 0.27, -0.05]], [177, [-0.22, 0.2, -0.01]], [180, [-0.16, -0.08, -0.26]], [184, [0.0, 0.0, -0.29]], [188, [0.18, 0.0, -0.3]], [192, [0.22, 0.01, -0.36]], [198, [0.14, 0.07, -0.1]], [204, [-0.28, 0.15, 0.0]], [211, [0.08, 0.01, -0.13]]]),
     // T03d2: at 204/211 the whole rider reads x0.66-0.72 but the original board there is long
     // (326 px against a 232 px body); scaling the board 1.4 about its centre fixes the board
     // boxes without moving any centre
