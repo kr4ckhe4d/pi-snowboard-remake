@@ -80,10 +80,12 @@ const profile = await mkdtemp(join(tmpdir(), `film-chrome-${process.pid}-`));
 const chrome = spawn(process.env.CHROME || "google-chrome-stable", ["--headless=new", "--no-sandbox", "--no-first-run", "--hide-scrollbars", "--mute-audio", "--autoplay-policy=no-user-gesture-required", "--enable-gpu",
   "--ignore-gpu-blocklist", "--use-angle=vulkan", "--enable-unsafe-swiftshader", `--user-data-dir=${profile}`, `--window-size=${W},${H}`, "--remote-debugging-port=0", "about:blank"], { stdio: ["ignore", "ignore", "pipe"], env: { ...process.env, ...gpuEnv(), RADV_DEBUG: [process.env.RADV_DEBUG, "nodcc"].filter(Boolean).join(",") } });
 let over = false;
-const finish = async code => { if (over) return; over = true; try { ws?.close(); } catch { /* closed */ } chrome.kill(); server.close(); await new Promise(r => setTimeout(r, 150)); await rm(profile, { recursive: true, force: true }).catch(() => {}); process.exit(code); };
+const finish = async code => { if (over) return; over = true; setTimeout(() => process.exit(code), 5000).unref(); try { ws?.close(); } catch { /* closed */ } chrome.kill(); server.close(); await new Promise(r => setTimeout(r, 150)); await rm(profile, { recursive: true, force: true }).catch(() => {}); process.exit(code); };
 const fail = async msg => { console.error(msg); await finish(1); };
 for (const [s, c] of [["SIGINT", 130], ["SIGTERM", 143], ["SIGHUP", 129]]) process.on(s, () => finish(c));
-for (const e of ["uncaughtException", "unhandledRejection"]) process.on(e, x => { console.error(`film.mjs: ${x?.stack || x}`); finish(1); });
+// "| head" closes the pipe early: that is no error, stop quietly (printing about it would fail again, endlessly)
+for (const o of [process.stdout, process.stderr]) o.on("error", () => finish(0));
+for (const e of ["uncaughtException", "unhandledRejection"]) process.on(e, x => { if (over) return; if (x?.code !== "EPIPE") console.error(`film.mjs: ${x?.stack || x}`); finish(x?.code === "EPIPE" ? 0 : 1); });
 process.on("exit", () => { try { chrome.kill("SIGKILL"); } catch { /* already closed */ } });
 let ws;
 const wsUrl = await new Promise((ok, bad) => { let buf = ""; const t = setTimeout(() => bad(new Error("chrome did not start")), 30000); chrome.stderr.on("data", d => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) { clearTimeout(t); ok(m[1]); } }); }).catch(e => fail(e.message));
