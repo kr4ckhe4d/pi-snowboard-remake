@@ -33,9 +33,18 @@ f258 fir now #4e623a vs orig #494f40, stopped there) -> final check mean 12.3 wo
 T05b/T05c, decisions, tasks notes, this handoff, commit.
 
 ## Measured numbers
-- check at session 40 end: ground 242/242, boots 259/259, place p50 1.8 p90 5.4, size 92%,
-  horizon/glow/texts/player/own-work/errors PASS; colour FAIL (pre-existing line) mean 12.3 (was
-  13.1), worst f134 24.9 (was 26.0). By shot: S01 17.8, S02 16.8, S03 14.0, S04 15.3, S05 24.1,
+- check at session 40 end, OLD tool (the gates below are from it): ground 242/242, boots 259/259,
+  place p50 1.8 p90 5.4, size 92%, horizon/glow/texts/player/own-work/errors PASS; colour FAIL
+  (pre-existing line) mean 12.3 (was 13.1), worst f134 24.9 (was 26.0).
+- **MID-SESSION EXTERNAL COMMIT 61d196b** (Claude) changed tools/film.mjs: new `slope` and `side`
+  lines, `ground` now also forbids >7 deg tilt along the board, keys.json gained `slope`/`side`,
+  and task **T10c** was added. A check with the NEW tool at session 40 end (after the material
+  edits, geometry untouched by them): place/size/horizon/boots/colour as above, but
+  **ground FAIL 55/242** (worst S08 222 45 deg steep, S06 150 36, S14 478 20, S07 198 17,
+  S15 500 11, S11 372 10), **side FAIL 18/46**, **slope FAIL 22/68** (454 -51 vs +42, 169 -56 vs
+  +22, 231 -34 vs +40, 120 -26 vs +42, 134 -23 vs +34, ...). These are the PRE-EXISTING pose state
+  T10c was written for (its frame list matches); they are NOT caused by the material edits and are
+  not T05b's. T10c owns them; until then every `check` run exits 1 on four lines. By shot: S01 17.8, S02 16.8, S03 14.0, S04 15.3, S05 24.1,
   S06 11.7, S07 11.8, S08 12.5, S09 10.9, S10 11.8, S11 9.5, S12 10.7, S13 14.6, S14 8.5,
   S15 10.4, S16 11.1, S17 11.0.
 - Frames still > 17 (T05c's list, with owners): 0/21/31 S01 (foreground shade band + sky top,
@@ -158,6 +167,10 @@ your last edit (a stale f60 still once fooled me into thinking the gift edit fai
   original's needles read #494f40 sunlit and #29392c in shade, never the saturated mid-green.
 - **Stale stills lie**: `node tools/film.mjs still fX` overwrites only the frames listed; always re-render
   the frames you measure after the last code edit.
+- **The tool changed mid-session-40 (external commit 61d196b)**: `check` now has `slope` and `side`
+  lines and `ground` forbids >7 deg tilt; they FAIL on the pre-existing pose (T10c's baseline). A
+  FAIL on those three is expected until T10c runs - do not "fix" it inside another task, and do not
+  read it as a regression from material work.
 
 ## Known problems / blockers
 - Colour mean 12.3 vs limit 10, worst f134 24.9 vs 17 - now **T05c**, reached by T15/T19/T20/T21:
@@ -187,10 +200,13 @@ your last edit (a stale f60 still once fooled me into thinking the gift edit fai
   read as round balls close up (T19); S02 missing long rider shadow (T15).
 
 ## Next step
-1. **T14 Labels that light up** - the next `[ ]` task whose dependencies are done (T05b is `[x]`;
-   do NOT re-pick T05b: its colour-only half is exhausted and T05c waits for T15/T19/T20). Glow gate
-   already passes; what is left of T14 is the halo + a little light on the surroundings at the lit
-   moments and the cyan goggles/headphones in 450-463; Done when `check` passes glow and the sheets
-   of S03, S08, S10, S13 show the same halo.
-2. Then T15 (effects), T16 (closing map), T17 (music), and the review tasks T18-T22 which close
-   T05c's frames.
+1. **T10c board slope/side/ground** (external request, first `[ ]` in file order): fit yaw+roll per
+   key so the board lies flat, runs the measured way and shows the measured side; the baseline
+   numbers above are the starting state (55/242 ground, 18/46 side, 22/68 slope off). Its done-when:
+   `check` passes ground, slope, side, boots, place, size. The task text carries the trial method
+   (search yaw 0-180 x roll -60..60 against slope/side/size; f120 needs 6 deg pitch; boardPitch only
+   for jumps; boardScale/strong rocker no longer needed).
+2. Then **T14 labels that light up** (glow gate passes; left: halo + light on the surroundings at the
+   lit moments, cyan goggles/headphones 450-463; Done when check passes glow and S03/S08/S10/S13
+   sheets show the same halo), then T15 (effects), T16 (closing map), T17 (music), and the reviews
+   T18-T22 which close T05c's colour frames. Do NOT re-pick T05b: its colour-only half is exhausted.
