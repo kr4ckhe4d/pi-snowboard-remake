@@ -3,51 +3,41 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-T06 (Trees) is `[x]` DONE (session 24). What stands in the repo now:
-- **src/models/tree.js** final balance: per layer = fir tier cone (needle canvas texture, fir tint
-  #c9dcd0) + white cap cone r*0.85 over the top 45% of the layer (i=0: 50%) + a ring of 9-10 pillows
-  (rr 0.7-0.9 r, sz 0.26-0.34 r) ON the shoulder at yTop-0.3h + a second pillow ring (7-8, sz 0.2-0.28 r,
-  rr 0.82 r) at yTop-0.55h on the LOWER HALF only (i<=2) + hanging pillow + base two rings (0.36-0.48 /
-  0.3-0.4 r) + spire + 9/14 baubles (sz 0.045-0.07, yBot+0.24h, r*1.18) + lights. Tier r =
-  0.5*pow(1-f*0.86, 0.72)+0.05, h = 0.5+0.18*(1-f); tierCone bulge ring 1.12. Looks `snowy`/`dark`/
-  `glow` unchanged; makeTreeModel(variant, look), treeYaw(i).
-- **Rows**: S09 sx widened to 0.9 near / 0.7 far (crowns overlap like the original wall); S04 giant at
-  [-1.6,-14.5] s 3.4 + left spruce [-5,-13] s 1.8; S08 left pair [-3.2,-10] s 2.0 / [-2.0,-11.5] s 1.7 +
-  medium [-0.6,-13] s 1.2, RIGHT blobs deleted (original has hill there); S11 row x -12..6 (whole row
-  shifted 2.5 m left at session end), sx 0.6, s 2.4-5.0, 13 trees + bank; S14 front row 8 trees
-  z -46..-51 s 4.3-4.5 y -1.3/-1.4 (interleaved trees removed - dense version read as a white wall) +
-  back row 5 trees z -105..-118; S03 row = SESSION-23 VALUES (bigger row reverted, see decisions).
-  S01/S02/S05/S06/S07/S10/S12/S15/S16/S17 rows unchanged since session 23.
-- check at end of session 24: contract/cuts/repeat/place(1.8/4.4)/size(96%)/horizon/glow/texts/
-  player(60)/own-work/errors PASS; colour 13.4 mean (limit 10), worst f134 25.0 - the SAME failing
-  line as at session start (13.5 / 25.2), owned by T05b (rider S05/S02, dive shade S01/S12, glow S02)
-  and T09. Per-shot see Measured numbers.
+T07 (Head) is `[x]` DONE (session 25). The rider head in **src/models/capybara.js** is now the clay character:
+indigo hood dome (#47509f) + a torus rim at the face opening (no CSG hole; the face sphere protrudes through and
+the rim hides the seam), warm-tan face (#b98a68), a big rounded darker muzzle (#976649) with a carved T (two dark
+capsules #6e4531), two small dark dash eyes (#3a2d25), round brown ears (#8a5a3c), a 3-finger tuft (#6e4530),
+silver headphone cups (#dfe3e9) with a pale-cyan emissive ring (base emissiveIntensity 0.25 so it reads pale-cyan
+like f125; the strong cyan glow at 450-463 stays T14), and a transparent goggle visor (opacity 0.16, depthWrite
+false) with a pale bent rim. The back is a plain indigo dome. `stage("head")` already existed (main.js ~402).
+The head bounding envelope was kept within ~5% of the old stand-in (top 0.19->0.216 for the tuft) so place/size do
+not move: size 96->97%, place p90 4.4->4.6, both still pass. Everything else (body/board stand-in, rows, light,
+snow, sky) is unchanged from session 24. check at end of session 25: contract/cuts/repeat/place/size/horizon/glow/
+texts/player/own-work/errors PASS; colour 13.4 mean (limit 10), worst f134 25.3 - the SAME failing line as at
+session start (13.4 / 25.0), owned by T05b (rider S05/S02, dive shade S01/S12, glow S02) and T09.
 
 ## Last session
-Session 24 = T06 finish: re-opened the five sheets not looked at since the session-23 model swap
-(S03/S04/S08/S11/S14), named three tree differences each, fixed the biggest per shot (model round +
-rows above), re-compared S09 three times and object tree three times, ran check twice (start and end),
-wrote decisions.md entries (model rounds incl. the failed 62% cap, S03 revert, S09 sx, S14 thinning,
-S11 shift, S08 accept) and ticked T06.
+Session 25 = T07: picked T07 over T05b (T05b's done-when is unreachable by colour-only work while the worst frames
+are rider POSE geometry owned by T09/T11-T13; its deps are not [x]; T07 is self-contained and starts the rider
+block). Rebuilt the head in capybara.js over three balance rounds on `object head` (fixed: muzzle ball->smaller
+rounded mass, goggle rim halo->eye-band visor, hood-rim hole widened so the face fills the opening, eyes thinner/
+darker, transparent lens never tangents the face), removed a tried goggle strap (reference back views are plain),
+then verified `object head`, `object capybara --yaw 0,90` and `still f125 f40 f195 --samples 48` (front/side/back),
+ran check at start (13.4/25.0) and end (13.4/25.3), wrote decisions.md, ticked T07.
 
 ## Measured numbers
-- check at session-24 start: colour 13.5 FAIL (limit 10), worst f134 25.2; everything else PASS.
-  Per shot: S01 19.3 S02 18.4 S03 14.6 S04 16.3 S05 24.6 S06 13.4 S07 12.1 S08 13.2 S09 12.0
-  S10 12.4 S11 11.1 S12 10.5 S13 16.3 S14 9.5 S15 13.7 S16 13.5 S17 12.1.
-- check at session-24 end: colour 13.4, worst f134 25.0. Per shot: S01 19.2 S02 18.4 S03 14.7
-  S04 15.8 S05 24.7 S06 13.5 S07 12.1 S08 13.3 S09 11.9 S10 12.4 S11 10.3 S12 10.6 S13 16.5
-  S14 9.5 S15 13.7 S16 13.2 S17 11.8. (S04 -0.5, S11 -0.8, S17 -0.4 better; S03 +0.1, S09 +0.2,
-  S13 +0.2, S14 +0.1 model-wide noise; mean 13.5 -> 13.4.)
-- Per-frame colours seen this session: S09 f240-272 12.5/12.4/11.9/10.0/12.5; S11 f361-392
-  9.5/10.5/10.4/10.4/10.7; S14 f464-487 12.2/9.9/8.7/8.7/8.1 (after thinning); S04 f78-119
-  11.8/12.1/16.3/18.3/16.6/18.1/16.4/16.7 (top L+9..12 = the white canopy vs the original's darker
-  forest - colour-only candidate T05b/T19); S08 f212-239 14.7/13.6/12.8/12.1; S03 f51-77
-  14.5/23.9/15.8/13.6/11.9/11.9/11.0 (f54 = the entering gift, pre-existing, T11).
-- Tree facts: model height 2.0 at s=1; silhouette width ~0.62*sx of height; row trees at 20-50 m read
-  crowns 120-560 px in a 1280-high frame; original crowns measure width/height ~0.5-0.6.
+- check at session-25 start: colour 13.4 FAIL (limit 10), worst f134 25.0; everything else PASS (place p50 1.8 /
+  p90 4.4, size 96%, horizon, glow, texts, player 60).
+- check at session-25 end: colour 13.4, worst f134 25.3 (same line, +0.3 from the S05 head close-up covering a
+  slightly different area; the S05 residual is the rider-framing mismatch - original f125 is an extreme face
+  close-up, my camera shows the full body = T09 - not head colour). Per shot: S01 19.3 S02 18.2 S03 14.7 S04 15.8
+  S05 25.0 S06 13.5 S07 12.1 S08 13.3 S09 11.9 S10 12.4 S11 10.4 S12 10.5 S13 16.5 S14 9.6 S15 13.8 S16 13.2
+  S17 11.8. place p50 1.8 / p90 4.6; size 97%.
+- S05 f125 face is LIT in the remake but shaded in the original close-up (camera/light = T09); do not "fix" face
+  brightness here to chase it.
 
 ## Rubric scores
-Not reviewed (T06 is a look task; the rubric is scored in T18-T21).
+Not reviewed (T07 is a look task; the rubric is scored in T18-T21).
 
 ## Calibration (how the colours were chosen - reuse this)
 `python3 scripts/pipe.py inv <rendered hex>` gives the scene hex that renders as it (ignores bloom);
@@ -142,19 +132,27 @@ crown height px = 2*s*1758/D; crown width px = 0.62*sx*height.
   45% cap + shoulder pillow is the compromise; do not "fix" it toward either extreme again.
 - **S15's 498-525 horizon row is partly hidden behind the banner cloth** - that matches the original's
   banner-heavy frames; do not "fix" it by raising the row.
+- **HEAD (session 25, do not regress)**: the goggle lens must stay a shallow eye-band visor clearly in FRONT
+  of the face (a lens that tangents the face patches it with white polygons); keep opacity ~0.16 + depthWrite
+  false. The hood rim hole (torus major 0.12, tube 0.026) is wide so the face fills the opening; a narrow hole
+  reads as a slit. There is NO strap over the crown (reference back views are plain; the side "band" is the lens
+  edge). The carved T is two dark capsules (bar + stem) on the muzzle; eyes are thin dark dashes (r 0.006).
 
 ## Known problems / blockers
-- Colour mean 13.4 vs T05b's <= 12; worst f134 25.0 vs 17. Named owners:
-  - S05 24.7 / S02 18.4: rider too big/too high vs the original's crouch: T09 pose work. S02's top-right
-    glow wash is bloom around the disc - colour-only fix candidate in T05b.
-  - S01 19.2: foreground shade band rows ~750-1280 too dark and full-width where the original is
+- Colour mean 13.4 vs T05b's <= 12; worst f134 25.3 vs 17. Named owners:
+  - S05 25.0 / S02 18.2: rider reads wrong vs the original (S05 is a close-up in the original, full body here =
+    camera/pose = T09; S02 top-right glow wash is bloom = colour-only T05b). The session-25 head change moved
+    S05 +0.3 (head covers a slightly different area of a frame whose residual is framing, not colour).
+  - S01 19.3: foreground shade band rows ~750-1280 too dark and full-width where the original is
     left-only: T15 spray / T05b; top zone has real spruces since session 22.
   - S04 15.8: top L+9..12 = the white canopy vs the original's darker forest at f90-119 (colour-only
     candidate) + the giant reads as pillow rolls at extreme close range (needle/branch detail, T19).
-  - S12 10.6: 435-454 mid/bottom dive shade (+10..+13) = straight-wall geometry cannot do it; the dark
-    row's top zone is within ~5 L (session 23).
-  - S13 16.5: props/banner colours = T11-T13 (+0.2 model noise this session).
+  - S12 10.5: 435-454 mid/bottom dive shade (+10..+13) = straight-wall geometry cannot do it.
+  - S13 16.5: props/banner colours = T11-T13.
   - S03 14.7: f54 23.9 = entering gift (T11); row size/position residual = camera-owning pass.
+- T07 residuals (accepted, other tasks): the head is a clean clay stand-in but the FACE is small relative to the
+  hood opening at some angles and the muzzle is rounder than the reference's squarish muzzle - both are within the
+  done-when but a T08/T19 pass can refine; the body/board/arms are still the plain stand-in (T08).
 - T06 residuals (accepted, other tasks): S09 crowns still not the original's soft lush wall and the
   S04 giant reads as pillow rolls at extreme close range - both need needle/branch geometry or a
   normal-map detail pass (T19 polish); S03 row size/position (see above); S16's picture is broken
@@ -168,11 +166,10 @@ crown height px = 2*s*1758/D; crown width px = 0.62*sx*height.
   rider shadow (T15); S17 trail lights + eight names missing (T16).
 
 ## Next step
-1. T06 is done; pick the next `[ ]` task in `.ai/tasks.md` whose deps are `[x]`: that is **T05b**
-   (colour remainder: S05/S02 rider reads with T09, S02 glow wash, S01 band with T15, S04 top canopy,
-   S12 dive shade, prop/banner reads with T11-T13) or **T07** (head) if you prefer to start on the rider.
-   T05b is the only line standing between the film and a passing colour gate.
+1. T07 is done; pick the next `[ ]` task in `.ai/tasks.md` whose deps are `[x]`: that is **T08** (body and
+   board: jacket/zip/stripes/mittens/trousers/knee pads/boots/board pattern, joint closure) - it is the natural
+   continuation of the rider and its deps (T07 head, T03d rig) are [x]. T05b stays blocked on T09/T11-T13/T15.
 2. Whatever the task: run `node tools/film.mjs check` at start and end; colour must not exceed 13.4
    mean and no NEW failing line; player >= 50.
-3. If a tree sheet must be re-opened, remember the session-24 balance and the S03/S14/S11 row states
-   above before touching anything; the model is at its fourth round - stop at four.
+3. If you touch the head again, remember the session-25 balance above (visor in front of the face, wide hood-rim
+   hole, no crown strap) before changing anything.

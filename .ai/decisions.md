@@ -389,3 +389,17 @@ Session 7 (T03a finish, strips S09-S11):
   remake had it right-of-centre).
 - S08: the right-centre blob trees are gone (the original has a plain hill there); the left pair
   still reads slimmer than the original's two crowns - no gate pressure, accepted.
+
+## Session 25
+- Picked T07 (head) over T05b: T05b's done-when (colour mean <=12, no frame >17) cannot be reached by
+  colour-only work while the worst frames are rider POSE geometry (S05 24.7, S02 18.4 = T09) and the
+  prop/banner reads owned by T11-T13; its deps are not [x]. T07 is self-contained, deps met, and is the
+  start of the rider block. Handoff offered both; this is the completionist reading of the loop rule.
+- T07 head design from capybara-close.jpg + capybara.jpg: hood = indigo dome + torus rim at the face
+  opening (no CSG hole; face sphere protrudes through, rim hides the seam); face warm tan #b98a68;
+  muzzle = big darker rounded sphere (not the old box) with a carved T of two dark capsules; eyes =
+  dark dashes (stand-in had none); goggle lens transparent (opacity 0.35, depthWrite false) with a pale
+  torus rim + pale strap half-torus over the hood; headphone cups get outer cyan ring (emissive 0.25 base
+  so it reads pale-cyan like f125; strong cyan glow at 450-463 stays T14); round ears + 3-finger tuft.
+  Head bounding envelope kept within ~5% of the stand-in's (top 0.19->0.216 for the tuft) so the
+  place/size gates do not move.

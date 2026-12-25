@@ -216,10 +216,18 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
 
 ## Part 3: the rider
 
-- [ ] **T07 Head.** Face, muzzle with the carved T, eyes, hood, ears, hair tuft, headphones, goggles (transparent,
+- [x] **T07 Head.** Face, muzzle with the carved T, eyes, hood, ears, hair tuft, headphones, goggles (transparent,
   pale rim, reflections, glow value). Everything round and clay-like.
   Done when: `object head` (add `head` to `stage`) and `still f125 f40 f195 --samples 48` beside
   `reference/objects/capybara-close.jpg` show the same character from front, side and back.
+  NOTE session 25: done - rebuilt the head in src/models/capybara.js: indigo hood dome + torus rim at the face
+  opening, warm-tan clay face, big rounded darker muzzle with a carved T (two dark capsules), two dark dash
+  eyes, round brown ears, 3-finger tuft, silver headphone cups with a pale-cyan emissive ring, transparent
+  goggle visor (opacity 0.16, depthWrite false) with a pale bent rim; back is a plain indigo dome. stage('head')
+  already existed. Head bounding envelope kept within ~5% of the stand-in so place/size do not move (size 96->97%,
+  place p90 4.4->4.6 both still pass). check: colour mean 13.4 (unchanged), worst f134 25.3 (was 25.0; same
+  pre-existing S05 rider-framing residual, T09), no new failing line. The goggle STRAP over the crown was tried and
+  removed (reference back views are plain; the side 'band' is the lens edge).
 - [ ] **T08 Body and board.** Jacket with zip, drawcords, pockets and sleeve stripes, mittens, trousers with knee pads,
   boots with buckles, snowboard with its pattern; the group tree with pose values; joints that stay closed when it
   leans, crouches and stretches.

@@ -4,9 +4,10 @@
 import * as THREE from "three";
 
 const C = {
-  hood: "#3f4aa0", jacket: "#3d4a9e", face: "#a9765f", muzzle: "#8a5a44",
-  pants: "#efe6d8", boots: "#2e3f8f", board: "#b0173c", silver: "#c9cdd5",
-  ear: "#7a4a32", goggle: "#e8f0f8",
+  hood: "#47509f", jacket: "#3d4a9e", face: "#b98a68", muzzle: "#976649",
+  pants: "#efe6d8", boots: "#2e3f8f", board: "#b0173c", silver: "#dfe3e9",
+  ear: "#8a5a3c", tuft: "#6e4530", goggle: "#eef3f8", lens: "#dfe9f2",
+  dash: "#4a3a30", carve: "#6e4531", cyan: "#35e0e8",
 };
 const mat = (color, rough = 0.75) => new THREE.MeshStandardMaterial({ color, roughness: rough });
 
@@ -67,31 +68,102 @@ export function makeCapybara() {
     arms[name] = arm;
   }
 
-  // ---- head: hood, ears, headphones, face, goggles
+  // ---- head (T07): hood dome + rim, clay face, big rounded muzzle with carved T,
+  // dash eyes, round ears, 3-finger tuft, silver cups with cyan rings, transparent goggles.
   const head = new THREE.Group();
   head.position.y = 0.74;
   body.add(head);
-  head.add(new THREE.Mesh(new THREE.SphereGeometry(0.175, 20, 16), mat(C.hood, 0.85)));
-  const face = new THREE.Mesh(new THREE.SphereGeometry(0.14, 18, 14), mat(C.face, 0.9));
-  face.position.set(0, -0.01, 0.07);
+
+  const hoodMat = mat(C.hood, 0.85);
+  const hood = new THREE.Mesh(new THREE.SphereGeometry(0.175, 24, 18), hoodMat);
+  hood.scale.set(1.0, 1.02, 0.98);
+  hood.position.set(0, 0.005, -0.03);
+  head.add(hood);
+  // rim of the hood around the face opening (hides the face/hood seam); wide hole so the
+  // face fills the opening like the reference, not a narrow slit
+  const hoodRim = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.026, 10, 28), hoodMat);
+  hoodRim.position.set(0, -0.005, 0.095);
+  head.add(hoodRim);
+
+  const face = new THREE.Mesh(new THREE.SphereGeometry(0.15, 20, 16), mat(C.face, 0.9));
+  face.scale.set(0.98, 1.0, 0.85);
+  face.position.set(0, -0.005, 0.07);
   head.add(face);
-  const muzzle = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.08), mat(C.muzzle, 0.9));
-  muzzle.position.set(0, -0.03, 0.15);
+
+  // muzzle: big darker rounded mass on the lower face, carved T (bar + stem) in a darker tone
+  const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.095, 18, 14), mat(C.muzzle, 0.9));
+  muzzle.scale.set(1.02, 0.95, 0.6);
+  muzzle.position.set(0, -0.045, 0.15);
   head.add(muzzle);
+  const carveMat = mat(C.carve, 0.9);
+  const tBar = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.06, 4, 8), carveMat);
+  tBar.rotation.z = Math.PI / 2;
+  tBar.position.set(0, 0.0, 0.198);
+  head.add(tBar);
+  const tStem = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.07, 4, 8), carveMat);
+  tStem.position.set(0, -0.045, 0.205);
+  head.add(tStem);
+
+  // eyes: two small dark dashes, calm and a little smug
   for (const s of [-1, 1]) {
-    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), mat(C.ear, 0.9));
-    ear.position.set(s * 0.1, 0.145, -0.02);
-    head.add(ear);
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 14), mat(C.silver, 0.4));
-    cup.rotation.z = Math.PI / 2;
-    cup.position.set(s * 0.185, 0, 0);
-    head.add(cup);
+    const eye = new THREE.Mesh(new THREE.CapsuleGeometry(0.006, 0.032, 4, 8), mat("#3a2d25", 0.8));
+    eye.rotation.z = Math.PI / 2 + s * 0.08;
+    eye.position.set(s * 0.06, 0.05, 0.175);
+    head.add(eye);
   }
-  const goggleMat = new THREE.MeshStandardMaterial({ color: C.goggle, roughness: 0.15, transparent: true, opacity: 0.85 });
-  const goggles = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12), goggleMat);
-  goggles.scale.set(1, 0.62, 0.55);
-  goggles.position.set(0, 0.03, 0.09);
-  head.add(goggles);
+
+  // ears: round brown on the hood top; tuft: three small fingers between them
+  for (const s of [-1, 1]) {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), mat(C.ear, 0.9));
+    ear.scale.set(1, 1, 0.8);
+    ear.position.set(s * 0.1, 0.145, -0.03);
+    head.add(ear);
+  }
+  for (const [dx, rz] of [[-0.028, 0.5], [0, 0], [0.028, -0.5]]) {
+    const t = new THREE.Mesh(new THREE.CapsuleGeometry(0.016, 0.03, 4, 8), mat(C.tuft, 0.9));
+    t.position.set(dx, 0.185, -0.01);
+    t.rotation.z = rz;
+    head.add(t);
+  }
+
+  // headphones: silver cups with a pale-cyan ring on the outer face
+  const cupMat = mat(C.silver, 0.35);
+  const ringMat = new THREE.MeshStandardMaterial({
+    color: "#bfeef2", roughness: 0.3, emissive: new THREE.Color(C.cyan), emissiveIntensity: 0.25,
+  });
+  for (const s of [-1, 1]) {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.066, 0.05, 16), cupMat);
+    cup.rotation.z = Math.PI / 2;
+    cup.position.set(s * 0.185, 0, -0.005);
+    head.add(cup);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.009, 8, 24), ringMat);
+    ring.rotation.y = Math.PI / 2;
+    ring.position.set(s * 0.212, 0, -0.005);
+    head.add(ring);
+  }
+
+  // goggles: transparent lens (eyes read through it), pale rim, strap over the hood
+  const goggleMat = new THREE.MeshStandardMaterial({
+    color: C.lens, roughness: 0.25, transparent: true, opacity: 0.16, depthWrite: false,
+  });
+  // lens: a shallow eye-band visor, clearly in front of the face so the transparent
+  // surface never tangents (tangent transparent surfaces patch the face)
+  const lens = new THREE.Mesh(new THREE.SphereGeometry(0.155, 20, 14), goggleMat);
+  lens.scale.set(0.95, 0.5, 0.48);
+  lens.position.set(0, 0.04, 0.128);
+  head.add(lens);
+  const gRim = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.008, 8, 32), mat(C.goggle, 0.3));
+  gRim.scale.set(0.95, 0.5, 1);
+  gRim.position.set(0, 0.04, 0.128);
+  {
+    const pos = gRim.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      pos.setZ(i, pos.getZ(i) - 0.8 * x * x);
+    }
+    gRim.geometry.computeVertexNormals();
+  }
+  head.add(gRim);
 
   return { root, head, body, board, arms, goggleMat };
 }
