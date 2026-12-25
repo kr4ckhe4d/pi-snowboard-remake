@@ -1177,3 +1177,21 @@ Session 7 (T03a finish, strips S09-S11):
   backlit tree + a warm rim DirectionalLight on layer 1 that only the rider carries - the task asks
   for "the sun itself, right of the rider, and its warm rim light"; a light on its own layer keeps
   the snow out of it.
+
+## Session 67 (T15d remainder, partial)
+- Baseline triage of the new-tool gates done by checkout-swap (git checkout a0f7ea8 -- src/, full check,
+  restore): place/between/shape/size/horizon/slope/posture are BYTE-IDENTICAL to the a0f7ea8 baseline ->
+  100% new-tool baseline (keys.json gained f534-550 boxes + stricter sampling), owned by T15g (posture,
+  S10 342/345 + S15 498/501 slope) and T15h (S12/S16 horizon "above", S16 543-550 camera drift = the
+  y+800 place failures, between/shape on the map). My session-66 diff touches none of them. Baseline
+  also proves: skin and labels PASSED at baseline (my fill broke them - mine to fix), things failed at
+  baseline too (8/10; fill made it 9/10), black failed at baseline (fill fixed it), S02 colour 16.9 at
+  baseline (23.8 now = my sun/rim rig). Log: out/check-t15d-baseline.json + the checkout-swap run.
+- probe-things.py had to replicate MEASURE's frame-edge clamp (x1=max(0,..), x2=min(720,..), null when
+  degenerate) before it reproduced the gate's medians (gift 21.1 vs gate 21, bell 17.9 vs 18); without
+  the clamp the clipped S03 entrance frames (gift 51/54) sampled off-screen and the probe read 12.7.
+- Albedo retune uses the linear-ratio recipe rho = lin(pipe_inv(target_median)) / lin(pipe_inv(current_median)),
+  new albedo = encode(lin(old) x rho); valid because the shade fill's emissive is scale-invariant (the lit
+  side scales exactly by rho, the shade side stays at the fill level). First guesses in .ai/t15d-albedo-plan.txt;
+  bell/snowman/beanie rho are strong (0.4-0.6) - temper toward hue-safe values and iterate with the probe,
+  the full-rho bell gradient goes greenish (#d2edca), brass must stay champagne.

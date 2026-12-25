@@ -1,0 +1,47 @@
+== per-thing Lab error breakdown (remake - original) and linear albedo scale rho ==
+gift        rho=(0.786,0.497,0.641)  dL=-17.4 da=+11.2 db=-4.2
+snowman     rho=(0.564,0.457,0.569)  dL=-22.6 da=+14.1 db=-5.5
+bauble      rho=(0.752,0.586,0.673)  dL=-16.3 da=+13.0 db=-1.9
+stocking    rho=(0.926,0.702,0.837)  dL=-8.5 da=+12.2 db=-2.5
+bell        rho=(0.936,1.386,1.295)  dL=+7.4 da=-15.7 db=-3.6
+wreath      rho=(0.576,0.573,0.813)  dL=-18.7 da=+7.1 db=-15.6
+beanie      rho=(0.656,0.407,0.484)  dL=-23.0 da=+17.4 db=+5.7
+house       rho=(0.619,0.592,0.772)  dL=-17.0 da=+8.1 db=-10.5
+banner2027  rho=(0.510,0.785,0.793)  dL=-13.3 da=-13.3 db=-7.5
+banner2026  rho=(0.822,0.882,0.871)  dL=-4.8 da=-2.7 db=-0.1
+
+== skin ==
+hood    rho=(0.855,0.952,0.636)  dL=-4.7 da=-13.1 db=+16.1
+muzzle  rho=(0.670,0.797,0.651)  dL=-10.2 da=-9.5 db=+6.1
+lens    rho=(0.895,1.011,1.094)  dL=-0.9 da=-3.5 db=-6.3
+cheek   rho=(0.970,1.011,0.968)  dL=-0.1 da=-1.7 db=+1.6
+
+== new albedo hexes (encode(lin(old) x rho), clamp 0..1) ==
+gift.js body paper                               #d8c092 -> #c28c77
+gift.js lid paper                                #e3d0a5 -> #cc9887
+snowman.js snow balls                            #f5f3ef -> #beabba
+snowman.js pompom                                #f2ede4 -> #bca7b1
+canvas.js knitCanvas default base (snowman only) #560b2d -> #410521
+bauble.js CRIMSON                                #620f44 -> #550938
+bauble.js GREEN                                  #3a6b3e -> #325332
+bauble.js GOLD                                   #c9b285 -> #b18c6f
+stocking.js CRIMSON                              #570f30 -> #540b2c
+stocking.js CUFF                                 #efe8da -> #e7c6c9
+bell.js grad stop 0                              #d8cdb4 -> #d2edca
+bell.js grad stop .45                            #c2b771 -> #bcd47f
+bell.js grad stop .8                             #ae9f57 -> #a9b862
+bell.js grad stop 1                              #a08f4a -> #9ba654
+wreath.js ring                                   #47853f -> #366739
+wreath.js sprigs                                 #74c25e -> #599755
+beanie.js RED                                    #6c1036 -> #580724
+beanie.js brim base                              #d2c9ba -> #ae8686
+beanie.js WHITE (rims)                           #f1ede6 -> #c89fa6
+beanie.js pompom                                 #f6f2ea -> #cca2a9
+house.js WALL                                    #8a5636 -> #6e422f
+house.js GABLE                                   #7c4a2e -> #633928
+house.js ROOF                                    #6e4128 -> #583222
+house.js SNOW (roof snow)                        #f4f1ea -> #c5bfd1
+house.js BRICK                                   #8a4632 -> #6e362b
+banner.js CRIMSON cloth (shared 2026+2027)       #510f2b -> #3a0c26
+capybara.js C.hood                               #272a69 -> #242955
+capybara.js C.muzzle                             #50303f -> #422a32
