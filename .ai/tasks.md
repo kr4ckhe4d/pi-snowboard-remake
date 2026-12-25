@@ -851,6 +851,34 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   course fills the frame, gift at y 71, banner2027 at y 1100), horizon above at 534-550; the S17
   resting camera (h 22.15, pitch 68.8) stays. Done when: `check` passes shape, between and the S16
   part of place/horizon/size, and `compare S17` shows every thing on the map recognised at a glance.
+- [ ] **T15m Chest and arms like the original's.** (added from outside the loop by Claude) The rider is one piece now, but
+  the front of the jacket faces another way than in the original in 276 of 517 frames: in S01, S06, S08, S10, S12 and S15 we
+  see its back or side while the face looks at us, and the arms hang where the original's are not. There the zip is nearly
+  always turned towards us, one arm stretched out in front, one behind. New in `keys.json`: `chest` (where the front of the
+  jacket faces, in degrees) and `hands` (the middle of both mittens). New lines in `check`: `chest` (every frame, against the
+  straight way between the key frames), `hands` and `neck`; `compare` prints wanted and actual values. All three passed in a
+  trial copy together with everything that passes now, made like this:
+  1. Turn of the body: no longer from the line of the boots but from a channel with the `chest` angles. The body's +z is the
+     direction to the camera, made square to the jacket's axis and turned about that axis by the angle (+ = to the right in
+     the picture). The jacket's axis, the hips and the head's line of sight stay as `unifyRider` has them.
+  2. The head keeps the direction it has now: take its world rotation from before the body is turned and give it the local
+     rotation that results in the same one. Then `face` stays as it is and no head has to be solved again.
+  3. Toes: at most about 80 degrees off the chest, else the legs cross. Where they point away, turn board and boots half round
+     about the board's own upright axis; both ends look alike, so `slope` and `side` stay: all of S01, all of S06, and S15 up
+     to f498 (running out until f504). In S07 the original turns through its back from f180 to f211 (chest -60, -120, -220,
+     -325, -355), in S10 once round from f345 to f360 (0, 80, 170, 260, 305, 325): board and body go round together. Where
+     chest and toes are still further apart (f169, f180, f291, f426, f444, f492) turn the chest up to 28 degrees towards the
+     toes; 45 are allowed.
+  4. Arms: aim each mitten at its place. The place in `hands`, taken from the middle of the head box in widths of the head box
+     and set at your own head, gives a line from the camera; the arm has a fixed length from the shoulder, so the mitten sits
+     where this line meets the sphere around the shoulder (of the two points the one in front of the chest and on the arm's
+     own side; if the line passes by, the point nearest to it). Between key frames move the direction smoothly; a hidden hand
+     (null) keeps the direction of its neighbours. In the trial all 133 hands were within 0.42 head widths, half within 0.14.
+  5. Neck: where the way from the boots to the line of sight is longer than the rig, the head comes off the jacket (f54 x1.26,
+     f102 x1.22, f126 x1.19, f249 x1.16, f282 x1.33, f499 x1.19). The rider is too small there as well (head x0.63 at f54,
+     x0.73 at f126): make the body larger by just this factor, that cures both.
+  Done when: `check` passes chest, hands, neck, stance, steady, legs, face, posture, goggles and boots, and no other line gets
+  worse; `compare S03 S05 S08 S10 S12 --zoom rider` shows the same poses as the original.
 - [ ] **T15h2 The camera in S12.** (split of T15h session 86: the S12 half + trail/shadow polish)
   horizon "above" at 405-444 (re-solve the five cameras steeply pitched so no sky shows, near-left/
   right trees cut by the top edge as the original's band, re-fit rider under them, re-run the head
@@ -892,7 +920,11 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   to the right and up the hill, past the things.
   In S15 the end of the groove stands in front of the rider as a row of white spikes (f498 to f530); the original's is a
   smooth furrow with crumbly edges that comes towards the camera and is seen from f507 on.
-  Done when: `check` passes `snow` and no line that passed fails; strips of S04, S07, S10, S12 and S15 show spray and
+  (added from outside the loop by Claude) The new line `seen` measures how much of the rider we see past snow, spray and
+  trees, every second frame: too little in 34 of 259. Spray: f110-114, f152, f194-204, f232-238, f330, f374-384, f444. A white
+  mound in the foreground of S09 and S10 covers board and legs from f262 to f312: the original has flat snow there, take it
+  away. In S15 the end of the groove covers the board (f502).
+  Done when: `check` passes `snow` and `seen` and no line that passed fails; strips of S04, S07, S10, S12 and S15 show spray and
   groove as in the original.
 
 - [x] **T16 Closing map and greeting.** NOTE session 61: DONE - closing verification + five
@@ -939,6 +971,27 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   522-525 when the camera looks back along the course; T15's transient ribbon cannot draw it (the camera-plane cut is
   correct there and the ribbon sinks into the snow lumps at close range) - the geometry groove must cover that
   stretch of the course too.
+- [ ] **T15n Sky, light and things beside the original.** (added from outside the loop by Claude) Three new or known lines:
+  - `backdrop` compares calm patches of sky and snow at the same place of the picture in all key frames (`calm` in
+    `keys.json`) and names frame, place and both colours. 118 of 359 are more than 10 apart. Give each shot its own sky (colour
+    at the top, in the middle, above the hills) and its own light on the snow. S02 is furthest off: mauve blue at the top
+    (#8696b7), rose above the hills (#c6adb3), the low sun at x645 y245 with a wide warm glow, pale pink snow (#dbbfcc);
+    yours is grey-white above and dark violet below. S07 is too dark (#6488a2 instead of #86a3b3), S10 and S15 go from deep
+    blue at the top (#698daf, #5b8aa6) to pale blue above the hills (#96b3c1), S13 lies in soft shade (snow #b2aebc). Thin
+    pale clouds in S01, S03 and S04.
+  - `extra`: things in the picture that the original does not show there: the gift in S04 from f90; in S09 snowman and bell
+    (f240 to 258), stocking (from f258), the 2026 banner and the bauble around the rider: he rides alone there; the 2027
+    banner before f497 (at f494 to 496 its post stands right in front of the rider: hide banner and posts until f497).
+  - Things, dark / middle / bright tone of the same part, yours first: gift paper #bf8a75 #c79687 #d3be9f, original #ad8b6c
+    #c3a47d #dcc3b0 (kraft paper, no pink); gift ribbon #740036 #7c003b, original #60001a #820028 (crimson, no purple); bell
+    #957954 #d3bd92 #eadcba, original #75573c #b09979 #f0e1bc (polished gold with dark and bright reflections, not cream);
+    wreath needles #253718 #45542f #5e6d42, original #223e13 #3d6627 #789c5f (fresh green), its bows #7d002c #92003d #a73955,
+    original #49000f #620018 #7b122e (dark crimson velvet, not pink); bauble's green stripes in the middle #637f52, original
+    #4f7644; stocking #360000 #3b0001, original #420012 #4f0016 #620023 with a knitted pattern that can be seen. Snowman: at f96
+    his lower ball is dark grey, the original's is white in the shade too (#aba3b2 at the darkest); arms are brown twigs, not
+    yellow lines; he smiles with five small coals; the cap is knitted, with snow on it.
+  Done when: `check` passes backdrop, extra, things, skin and black, `colour` is lower than before, and no other line gets
+  worse; `compare S02 S09 S10 S13` shows the same light as the original.
 - [ ] **T17 Music.** `audio/make-music.mjs` (or Python with numpy) writes `audio/music.wav`, 48 kHz stereo, 22.5 s: your
   own melody and harmony (bells, plucked strings or music box, soft bass, light percussion, sleigh bells), notes on
   the pulse of `sound.json`, accents when the labels light up, the rising run at 18.6 to 20.0 s, the final chord at
