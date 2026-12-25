@@ -52,3 +52,27 @@ Session 3 (T02 continued):
   the solver's body places, hidden frames interpolated gently.
 - node_modules/three is a local symlink to vendor/three/build so Node scripts can import three;
   gitignored, never shipped.
+
+## Session 4 (T02 finish pass)
+- Wrote a second offline fitter, `scripts/fit-props.mjs` (place of gift/banner/stocking per key):
+  the rider fitter only touches rider channels. It clips its projected box like the tool does,
+  falls back to the unclipped centre when the prop is fully outside the picture (otherwise the
+  error is flat 1e6 and the descent never starts), repeats the shrinking-step passes (one pass
+  cannot travel far) and penalises size outside the check limits (area 0.56..1.78). Node needs a
+  tiny `document` stub because the label texts draw on canvas.
+- The written rider tracks of the last session did NOT equal the fitter's output at the keys
+  (channels missing at some keys, old values), which is why compare disagreed with the fitter's
+  diagnostics. Rule now: every declared channel gets a key at every fitted frame.
+- Accepted residuals (place gate is the per-shot MEAN, these are single boxes): S03 gift f51
+  11.5% / f54 4.7% (the original gift is tilted/flying in there; the place track has no tilt);
+  S04 f114 head 3.5/body 2.6 (fitter cannot resolve under the old yaw/lean locks); S05 f126
+  body 3.2% (our body is narrower than the original's, so the clipped measured box biases left);
+  S03 banner size x1.33-1.34 (the cloth stand-in 1.81x0.42 is bigger than S03's measured cloth;
+  resizing the shared model belongs to T13).
+- S03 banner place track has a per-key zig-zag z: it lands every measured box at ~0 px but the
+  depth is not physical. Kept because place is the gate; smooth it in T13/T18 if the strip pulses.
+- Yaw locks added where the fitter's periodic search lands on back-facing optima: s03 f54 (gift
+  hides the body) and s05 (face-on close-up). s07 keeps free yaw but the unwrapped sequence
+  (-3.07 -> -6.1 -> -9.11) is a hand continuation: the raw fits are the same pose mod 2 pi.
+- S04 gift has no measured boxes at all; its slide was by eye wrong in the strip (missing at 78,
+  huge at 84), so it now slides far background left->centre->right at z -12.5.
