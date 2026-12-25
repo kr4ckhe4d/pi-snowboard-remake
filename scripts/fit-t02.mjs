@@ -104,8 +104,12 @@ for (const id of SHOTS) {
     ];
     ["x", "y", "z"].forEach((ch, i) => { const lv = lockOf(ch); if (lv !== undefined) cur[i] = lv; });
     CH.forEach((ch, i) => { const lv = lockOf(ch); if (lv !== undefined) cur[3 + i] = lv; });
-    const free = [0, 1, 2, 9, 10, 11].filter(i => lockOf(["x", "y", "z"][i]) === undefined);
-    CH.forEach((ch, i) => { if (has(ch) && lockOf(ch) === undefined) free.push(3 + i); });
+    const free = [];
+    const NAME = ["x", "y", "z", "yaw", "lean", "boardYaw", "boardPitch", "boardRoll", "headTilt", "box", "boy", "boz"];
+    for (let i = 0; i < 12; i++) {
+      if (i >= 3 && i <= 8 && !has(NAME[i])) continue; // pose channels only when the shot declares them
+      if (lockOf(NAME[i]) === undefined) free.push(i);
+    }
     const steps = [0.8, 0.4, 0.15, 0.05, 0.015];
     const descend = start => {
       let best = start.slice(), be = err(best, ref, mod, f);

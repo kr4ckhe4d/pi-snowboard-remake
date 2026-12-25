@@ -247,3 +247,33 @@ for (const [id, frames] of [["S15", [498, 501, 504, 507, 516, 522, 525]], ["S16"
     console.log(`  f${f} box[${box}] -> h=${best[0].toFixed(2)} dz=${best[1].toFixed(2)} ly=${best[2].toFixed(2)} err=${be.toFixed(1)} proj[${m.map(v => Math.round(v))}]`);
   }
 }
+// ---------- Part E: the S16 middle cameras from top-down seeds ----------
+// Part B's descent fell into ground-level cameras staring up at the sky: the banner box alone
+// does not pin the pitch. Same unknowns [h, dz, ly], but a penalty unless the view looks down
+// by at least 38 deg (the original 531-547 is a high pull-back over the course) and high seeds.
+function topDownCamErr(box, bw, fov) {
+  const base = bannerCamErr(box, bw, fov);
+  return p => {
+    const [h, dz, ly] = p;
+    if (!(h > 0.5 && dz > 0.5 && ly > -6 && ly < h)) return 1e9;
+    const pitch = Math.atan2(h - ly, dz) * 180 / Math.PI;
+    return base(p) + 0.4 * Math.max(0, 38 - pitch) ** 2;
+  };
+}
+console.log("===== E S16 top-down middle cameras");
+for (const f of [531, 534, 540, 546]) {
+  const box = K.keys[String(f)].boxes.banner2027;
+  if (!box) continue;
+  const fe = topDownCamErr(box, WORLD.banner2027, WORLD_FOV);
+  let best = null, be = 1e18;
+  for (const seed of [[3, 3, 0.8], [6, 5, 1.5], [10, 7, 3], [14, 9, 5], [18, 11, 7]]) {
+    const [b2, e2] = descend(fe, seed, [0.8, 2, 0.5, 0.2, 0.1]);
+    if (e2 < be) { be = e2; best = b2; }
+  }
+  const cam = makeCam(WORLD_FOV, [WORLD.banner2027[0], best[0], WORLD.banner2027[2] + best[1]], [WORLD.banner2027[0], best[2], WORLD.banner2027[2]]);
+  const g = ORN.banner2027();
+  g.position.set(WORLD.banner2027[0], 0, WORLD.banner2027[2]);
+  g.updateMatrixWorld(true);
+  const m = pixelBox(g, cam);
+  console.log(`  f${f} box[${box.map(v => Math.round(v))}] -> h=${best[0].toFixed(2)} dz=${best[1].toFixed(2)} ly=${best[2].toFixed(2)} err=${be.toFixed(1)} proj[${m.map(v => Math.round(v))}]`);
+}

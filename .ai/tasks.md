@@ -38,20 +38,30 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   NOTE session 8: places done (S12 0.4, S13 1.3, S14 0.9), strips looked at one by one; cameras solved from the
   still-thing boxes with scripts/solve-t03b.mjs, world layout: beanie bend [0,0], house bend [-1.6,-20],
   wreath [0,-38..-46]; S12/S13/S14 got horizon-solved skylines (near+far rows, d.f windows in S12).
-- [~] **T03c Cameras and places, S15 to S17.** The hop under the 2027 banner and the fly-past of S15, the
+- [x] **T03c Cameras and places, S15 to S17.** The hop under the 2027 banner and the fly-past of S15, the
   pull-back of S16 and the closing map of S17 built from `map.json` (trail, things, banners, trees at their
   places; unproject map.json onto the snow once, offline script).
   Done when: `check` passes the whole place line (every By-shot place <= 2.5%), and the strips of S15 to S17
   looked at.
-  NOTE session 9: S16 (1.2%) and S17 (1.5%) place gates met and compared; scripts/solve-t03c.mjs does the
-  map unprojection (Part A), per-key banner cameras (B), the tree decor (C) and the joint S15 solve (D).
-  S15 has the D cameras + rider seeds typed; fit-t02 not re-run on them yet, compare not clean, strips not
-  looked at, full check not re-run. Finish: fit-t02 s15, type keys, compare S15, strips, check, tick.
+  NOTE session 10: done - place line PASSES (median 0.6, p90 2.4, 0 missing), By-shot S15 1.6 S16 1.7
+  S17 1.5; strips S15/S16/S17 looked at. S16's middle cameras were re-solved top-down (solve-t03c Part E
+  plus the banner width ratios): the old banner-only solve had left sky-staring ground cameras over
+  531-546. S15 boardYaw/yaw and the 516 dolly are locked by eye in fitLock; the 510/513 fly-by boxes
+  are accepted as clipped-box bias (5.5/6.9%). fit-t02.mjs can now lock boardOff per frame (box/boy/boz).
 - [ ] **T03d Stand-in proportions for the size gate.** The size line of `check` fails on the stand-ins: board
   too flat side-on (ends not turned up), head/body/snowman/banner boxes outside x0.75-x1.33 in S01-S08.
   Rescale or reshape the stand-ins (board tips up, head 45%, banner cloth) until 90% of the 370 measured
   boxes are within x0.75-x1.33, re-fitting any shot whose places move.
   Done when: `check` passes the whole size line and the place line still passes.
+  NOTE session 10: size is at 72%; the S16 middle banners are x1.2-1.6 and the S16/S17 objects read big
+  against the 13.5 m course (the original implies ~30 m) - rescaling the stand-ins moves every place
+  centre in S12-S17, so re-fit S15-S17 (and the S16 526-546 cameras) together after the rescale.
+- [ ] **T03e S15 opening keys: no banner in the picture at 488-492.** The original 488-492 shows only
+  trees and rider (the banner is out of picture); the remake's straight map course keeps a small banner
+  in frame at those keys. Re-solve the 488/492 cameras (and the 497 turn onto it) so the banner leaves
+  the picture - behind or above the frame - while 498-525 keep their measured banner boxes.
+  Done when: `compare S15` shows no banner band in the remake at 488/492, the 498-525 banner boxes stay
+  <=2.5%, and the place line still passes.
 
 ## Part 2: light and landscape
 

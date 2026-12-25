@@ -157,3 +157,24 @@ Session 7 (T03a finish, strips S09-S11):
   first, smoothing later. Rider yaw locked by eye (side view at 488-492, face-on from 497) via fitLock.
 - Session 9: fit-t02.mjs gained a null-guard in its diagnostic print and a coarser first descent step
   (0.8) so locked-yaw keys can escape bad basins; both are offline script changes, not the tool.
+- Session 10 (T03c finish): the S16 "pull-back" was never a pull-back: Part B's banner-only solve had
+  left ground-level cameras staring at sky over 531-546 (the banner BOX still matched because a low
+  camera puts the banner on the same pixels; only the background was wrong). The original banner widths
+  (475/227/123/83 px at 534/540/546/554) imply distances ~3.7->21 m with z staying ~26-28: the camera
+  RISES nearly in place. Part E of solve-t03c.mjs re-solves from high seeds with a >=38 deg pitch-down
+  penalty; 540/546 still stuck on the size guard, so those two cameras were typed from the width ratios
+  (531 h4.5 dz3.4 ly1.5 from Part E; 534 h4.6 z25.7 ly2.5; 540 h8.2 z26.9 ly4.3; 546 h14.9 z27.8 ly8.2).
+  Result: every S16 centre <=2.7%, mean 1.7%, and the strip now reads like the original's rise.
+- Session 10: S15 rider boardYaw locked by eye via fitLock: side-on at 488-492 (root yaw -1.57 + 1.57),
+  foreshortened 1.72/1.75 at 498/501 (the free fitter's values; my 1.1/1.3 eye-estimate broke 498),
+  side-on 0 at 504-513, -0.2 at 516. Unlocked, the fitter left the board end-on (invisible) at 504-510.
+- Session 10: S15 camera 516 is a parallel dolly +0.22 m in x (pos AND look x -0.07): with look left
+  centred on the banner the aim cancels a pure dolly and the banner centre stayed +73 px off. Now
+  banner 1.0%, board 1.8%. fit-t02.mjs gained per-frame boardOff locks (box/boy/boz in fitLock) so the
+  board at 516 cannot be detached from the body to pin the frame corner (that left the body mid-frame
+  where the original shows nothing).
+- Session 10: tried an upright lean (-0.05) at 510: body/head boxes swung -191/-154 px (at ~2 m lean is
+  a strong lateral lever; the fitter's -0.43 was balancing them). Reverted. The 510/513 fly-by boxes
+  (every one clipped at the picture edge in keys.json, arms-up pose the stand-in cannot copy) are
+  accepted as clipped-box bias per the handoff budget: 510 body 5.5% and 513 board 6.9% remain, while
+  the place p90 stays 2.4% - one box over 6 out of 370 does not move the percentile.
