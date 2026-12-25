@@ -324,6 +324,16 @@ function applyShot(mod, t) {
   rider.body.position.y = 0.57 - 0.5 * rk;
   rider.body.rotation.z = r.lean ? r.lean(tf) : 0;
   rider.head.rotation.z = r.headTilt ? r.headTilt(tf) : 0;
+  // T09: look direction and the arms. headTurn rotates the head about y (the face turns);
+  // each arm channel is [spread, pitch, twist]: spread opens the arm away from the body
+  // (rotation.z = s*spread), pitch swings it forward (-) or back (+) (rotation.x), twist
+  // rotates about the arm's own axis. The rest hang is spread 0.16, pitch 0, twist 0.
+  rider.head.rotation.y = r.headTurn ? r.headTurn(tf) : 0;
+  for (const [name, s] of [["armL", -1], ["armR", 1]]) {
+    const a = r[name] ? r[name](tf) : [0.16, 0, 0];
+    const arm = rider.arms[name];
+    arm.rotation.set(a[1] ?? 0, a[2] ?? 0, s * (a[0] ?? 0.16));
+  }
   // T03d3: headScale scales the head group about its own origin (the hood centre), so the head
   // box grows or shrinks without moving its centre; the body box grows with it (the head is the
   // top of the body), which is what the frames where the head reads small need. Feet and board

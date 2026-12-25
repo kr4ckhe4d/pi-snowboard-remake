@@ -28,6 +28,11 @@ export default {
     boardYaw: track([[212, 4.39], [222, 4.84], [231, 4.64], [239, 4.24]]),
     boardRoll: track([[212, 0.13], [222, 0.18], [231, -0.12], [239, -0.14]]),
     lean: track([[212, 0.05], [222, -0.15], [231, 0.01], [239, -0.01]]),
+    // T09: the right arm reaches out and touches the stocking cuff (222-234), the left
+    // arm balances out left; both open again at 239
+    armL: track([[212, [0.5, -0.7, 0]], [222, [1.2, 0, 0]], [231, [1.2, 0.1, 0]], [239, [1.35, 0, 0]]]),
+    armR: track([[212, [0.5, -0.7, 0]], [222, [1.6, -0.25, 0]], [231, [1.6, -0.2, 0]], [239, [1.35, 0, 0]]]),
+    headTurn: track([[212, 0.2], [222, 0.3], [231, 0.4], [239, 0.1]]),
     headTilt: track([[212, -0.04], [222, 0.07], [231, 0.62], [239, 0.57]]),
     // boardOff is local: pre-rotated so the WORLD pivot sits at the measured board-box centre
     // (left of the body centre at 222/231, level at 239)

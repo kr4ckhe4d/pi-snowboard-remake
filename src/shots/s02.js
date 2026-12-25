@@ -38,6 +38,11 @@ export default {
     yaw: track([[32, 0], [49, 0]]),
     boardYaw: track([[32, 0], [49, 0]]),
     lean: track([[32, 0.07], [39, 0.07], [49, 0.14]]),
+    // T09: body faces the camera, head turned to picture-right (the look direction),
+    // arms spread level to the sides as in the sheet
+    headTurn: track([[32, 0.95], [39, 1.05], [49, 1.15]]),
+    armL: track([[32, [1.35, 0, 0]], [39, [1.4, 0, 0]], [49, [1.45, 0, 0]]]),
+    armR: track([[32, [1.3, 0, 0]], [39, [1.35, 0, 0]], [49, [1.4, 0, 0]]]),
     headTilt: track([[32, 0.45], [39, 0.45], [49, 0.45]]),
     boardOff: track([[32, [0.1, 0.05, -0.45]], [39, [0.1, 0.07, -0.43]], [49, [0.08, 0.04, -0.45]]])
   },

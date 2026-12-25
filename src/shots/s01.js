@@ -40,6 +40,11 @@ export default {
     pos: track([[0, [-0.12, 0, -10.7]], [9, [-0.18, 0, -8.2]], [21, [-0.17, 0, -5.7]], [31, [-0.1, 0, -3.6]]]),
     yaw: track([[0, 0], [31, 0]]),
     boardYaw: track([[0, -Math.PI / 2], [31, -Math.PI / 2]]),
+    // T09: the original's arms are BENT (no elbow in the rig): upper arm out ~40 deg and the
+    // mitten forward at the hip, so spread stays low and pitch carries the forearm forward
+    armL: track([[0, [0.3, -0.9, 0]], [9, [0.32, -0.95, 0]], [21, [0.35, -1.0, 0]], [31, [0.35, -1.0, 0]]]),
+    armR: track([[0, [0.3, -0.9, 0]], [9, [0.34, -0.95, 0]], [21, [0.37, -1.0, 0]], [31, [0.37, -1.0, 0]]]),
+    headTurn: track([[0, 0], [31, 0]]),
     headTilt: track([[0, 0], [31, 0]])
   },
   decor: [
