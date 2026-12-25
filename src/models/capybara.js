@@ -248,6 +248,12 @@ export function makeCapybara() {
   hem.position.y = 0.195;
   hem.scale.set(1.0, 0.92, 1.0);
   body.add(hem);
+  // T15k: the marker the legs gate measures - an Object3D at the middle of the opening of the
+  // jacket's hem, +y up into the jacket (the jacket's own axis)
+  const hemMark = new THREE.Object3D();
+  hemMark.position.set(0, 0.195, 0);
+  body.add(hemMark);
+  body.userData.hem = hemMark;
   const collar = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 8, 20), mat(C.hood, 0.85));
   collar.rotation.x = Math.PI / 2;
   collar.position.y = 0.487;
@@ -476,6 +482,91 @@ export function makeCapybara() {
 // toward the boot instead: a tuck, the knees bending, and the jacket and head come down with it, so
 // no leg ever stretches like rubber past standing.
 const _bv = new THREE.Vector3(), _bd = new THREE.Vector3(), _DOWN = new THREE.Vector3(0, -1, 0);
+
+// T15k: the middle the legs gate reads for an object: the world transform of the centre of the
+// bounding box of its meshes' vertices, in the object's own frame. The geometry is static in each
+// group's own frame (a group's own scale drops out of the gate's walk), so the three centres the
+// rider needs - head, left boot, right boot - are constants, computed once.
+function centreLocal(group) {
+  group.updateWorldMatrix(true, true);
+  const inv = group.matrixWorld.clone().invert();
+  const v = new THREE.Vector3(), a = new THREE.Vector3(Infinity, Infinity, Infinity), z = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+  group.traverse(m => {
+    const p = m.isMesh && m.visible && m.geometry?.attributes.position;
+    if (!p) return;
+    const T = inv.clone().multiply(m.matrixWorld);
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(T); a.min(v); z.max(v); }
+  });
+  return a.add(z).multiplyScalar(0.5);
+}
+
+// T15k: the rider is one piece. The board keeps the place the place/slope/side/ground gates like it
+// and the boots stay strapped to it; the head keeps its line of sight - the camera ray through the
+// middle of the head the channels put it at - so its place in the picture does not move; and the
+// way from the middle of the boots over the hips to the head is the rig's own length, the legs
+// (straight, or crouched to half) plus the hips-to-head. The hips lie on that line one leg away
+// from the boots, the jacket's axis lies along it, and the body's own left-right axis follows the
+// boot line, so hips and boots point the same way. Runs between the two bridgeLegs() calls of
+// applyShot, before the ground trick (which scales the rider about the camera and leaves every
+// line of sight and every ratio of lengths alone).
+const _w1 = new THREE.Vector3(), _w2 = new THREE.Vector3(), _w3 = new THREE.Vector3(), _w4 = new THREE.Vector3(), _w5 = new THREE.Vector3(), _w6 = new THREE.Vector3(), _w7 = new THREE.Vector3(), _w8 = new THREE.Vector3(), _w9 = new THREE.Vector3(), _w10 = new THREE.Vector3(), _w11 = new THREE.Vector3(), _w12 = new THREE.Vector3();
+const _uq = new THREE.Quaternion(), _uq2 = new THREE.Quaternion(), _uq3 = new THREE.Quaternion(), _um = new THREE.Matrix4();
+export function unifyRider(rider, camPos) {
+  const ud = rider.root.userData;
+  if (!ud.cHead) {
+    ud.cHead = centreLocal(rider.head);
+    ud.cBL = centreLocal(rider.boots.bootL);
+    ud.cBR = centreLocal(rider.boots.bootR);
+    ud.torso = 0.58 - HIP_Y + ud.cHead.y; // hips to the middle of the head, body units
+  }
+  rider.root.updateMatrixWorld(true);
+  const sW = RIDER_SCALE * rider.body.scale.x;
+  const torsoW = ud.torso * sW, legMax = LEG_LEN * sW, legMin = legMax * 0.5;
+  const midL = _w1.copy(ud.cBL); rider.boots.bootL.localToWorld(midL);
+  const midR = _w2.copy(ud.cBR); rider.boots.bootR.localToWorld(midR);
+  const M = _w3.addVectors(midL, midR).multiplyScalar(0.5);
+  const Xh = _w4.copy(ud.cHead); rider.head.localToWorld(Xh);
+  // the line of sight and its point P nearest the middle of the boots
+  const d = _w5.subVectors(Xh, camPos);
+  const dd = d.lengthSq() || 1e-9;
+  const sp = _w6.subVectors(M, camPos).dot(d) / dd;
+  const s0 = Math.max(0, sp);
+  const P = _w6.copy(camPos).addScaledVector(d, s0);
+  const D = P.distanceTo(M);
+  const Lmin = legMin + torsoW, Lmax = legMax + torsoW;
+  let leg, X;
+  if (D < Lmin) {
+    // even half-length legs are too short: slide the head along its own line of sight, on the
+    // side of P it is already on, until the length fits
+    leg = legMin;
+    const s = s0 + Math.sign(1 - s0 || 1) * Math.sqrt(Math.max(0, Lmin * Lmin - D * D) / dd);
+    X = _w7.copy(camPos).addScaledVector(d, s);
+  } else if (D < Lmax) { leg = D - torsoW; X = _w7.copy(P); }
+  else { leg = legMax; X = _w7.copy(P); } // legs straight, head as close as the ray gets
+  const u = _w8.subVectors(X, M);
+  if (u.lengthSq() < 1e-10) u.set(0, 1, 0); else u.normalize();
+  // the jacket's left-right axis along the boot line, perpendicular to the jacket's axis
+  const x = _w9.subVectors(midR, midL);
+  x.addScaledVector(u, -x.dot(u));
+  if (x.lengthSq() < 1e-8) { x.set(1, 0, 0); if (Math.abs(x.dot(u)) > 0.99) x.set(0, 0, 1); x.addScaledVector(u, -x.dot(u)); }
+  if (x.lengthSq() < 1e-8) return;
+  x.normalize();
+  const zc = _w10.crossVectors(x, u);
+  _um.makeBasis(x, u, zc);
+  _uq.setFromRotationMatrix(_um);
+  // the hips one leg above the middle of the boots; the body origin HIP_Y below them along the axis
+  const hip = _w11.copy(M).addScaledVector(u, leg);
+  const O = _w12.copy(hip).addScaledVector(u, -HIP_Y * sW);
+  rider.root.getWorldQuaternion(_uq2);
+  rider.body.position.copy(rider.root.worldToLocal(_w1.copy(O)));
+  rider.body.quaternion.copy(_uq3.copy(_uq2).invert().multiply(_uq));
+  rider.root.updateMatrixWorld(true);
+  // the head keeps its own rotation (the channels' nod/turn/tilt); only its place moves, so the
+  // middle of the head lands on X
+  const hp = _w2.copy(ud.cHead).multiplyScalar(rider.head.scale.x).applyQuaternion(rider.head.quaternion);
+  rider.head.position.copy(rider.body.worldToLocal(_w3.copy(X)).sub(hp));
+  rider.root.updateMatrixWorld(true);
+}
 export function bridgeLegs(rider) {
   const LMAX = LEG_LEN * 1.12;
   rider.root.updateMatrixWorld(true);

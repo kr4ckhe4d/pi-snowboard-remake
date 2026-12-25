@@ -9,7 +9,7 @@ import { makeSnow } from "./snow.js";
 import { makeEffects } from "./effects.js";
 import { makeTrail, trailShare } from "./trail.js";
 import { makeGreeting } from "./greeting.js";
-import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, bridgeLegs } from "./models/capybara.js";
+import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, bridgeLegs, unifyRider } from "./models/capybara.js";
 import { makeTreeModel, lookMaterials, treeGeometry, treeYaw, PARTS as TREE_PARTS } from "./models/tree.js";
 import { makeGift } from "./models/gift.js";
 import { makeSnowman } from "./models/snowman.js";
@@ -449,6 +449,16 @@ function applyShot(mod, t) {
   // T10b: the boots hang on the board, so the legs must reach from the hips (body space) down to
   // the boots (board space). T15g1: the bridge (with its tuck when a span grows past the trouser)
   // lives in capybara.js so the offline fitters pose it identically
+  // T15k: the head's place is DERIVED - unifyRider puts the middle of the head on the point its
+  // line of sight gives - so reset it to the build position every call or the next call would read
+  // the last seek's derived head place as the channels' pose and the derivation would feed on
+  // itself (the repeat and place gates caught exactly that)
+  rider.head.position.set(0, 0.58, 0);
+  bridgeLegs(rider);
+  // T15k: the body is derived from the board - boots on the board, head on its line of sight, the
+  // jacket's axis along the way from the boots to the head - so the rider is one piece in every
+  // frame (the legs gate); the legs are bridged again in the new body frame after it
+  if (rider.root.visible) unifyRider(rider, camera.position);
   bridgeLegs(rider);
   // T10b ground: enlarging the whole rider about the CAMERA by k = (H - a) / (H - h) leaves every
   // projected box untouched (the points only slide along their view rays) but brings the board's

@@ -1425,3 +1425,45 @@ Session 7 (T03a finish, strips S09-S11):
 - Did NOT chase `skin` (hood #4e4c95 vs #454684, muzzle 14 apart): it is an external pre-existing fail
   owned by T15l/T15c (the rider's face), and the handoff forbids chasing it under T15j. T15j therefore
   stays [~] even though its own colour work (things) is complete.
+
+## Session 81 (T15k)
+- Task picked: T15k (the rider is one piece). T15j is [~] but its own colour work is complete and its
+  remaining `skin` gate is an external pre-existing fail owned by T15l/T15c (handoff forbids re-grinding
+  it under T15j); T15k is the first [ ] task whose dependencies are all [x], and T15l's done-when
+  includes T15k's `legs` gate, so T15k first.
+- Fresh full baseline on HEAD (out/check-t15k-s81-base.log) instead of reusing out/check-t15j-s80-run4.log:
+  commit 3390834 bundled three albedo edits (bauble GREEN/GOLD, beanie RED, stocking CRIMSON) one minute
+  AFTER the run4 log was written, so it is ambiguous whether run4 measured them. The check opens its
+  player page at the END of the run (a fresh fetch of src/), so no src/ edit is allowed while it runs.
+- legs-solve design (task step 3/4 read literally, with two deliberate calls):
+  - M = the middle of the GATE's boot middles (middle(bootL)+middle(bootR))/2, not "tops of the boots"
+    from the task text: the gate measures hem->middle(boots), so using the same points makes the
+    lateral term q[1] zero by construction and the solver's chain exactly what the gate reads.
+  - The head's world direction is NOT compensated in-page (option B): the head keeps its local channel
+    rotation and rides the new body aim; the head keys are then re-solved by scripts/solve-head.mjs,
+    which measures in-page under the post-derivation body. In-page compensation (option A) would make
+    the render draw bodyOld*local while the solver verified bodyNew*local - the face gate could never
+    agree with the solve.
+  - No previous-frame state for the body yaw branch: the board's 180 deg re-signs preserve the board's
+    world matrix ((psi+pi,-phi,-theta) == (psi,phi,theta), the T10c equivalence), the boots are children
+    of the board, so the boot line - and the body aim aligned to it - is continuous in t. Purity holds.
+  - The derivation runs between two bridgeLegs() calls and BEFORE the ground trick: the trick scales
+    the rider uniformly about the camera, which maps the head's line of sight to itself and every
+    chain length by k, so the derivation commutes with it.
+  - lean/fold/crouch channels still place the head (Xh = middle of the head as the channels put it);
+    the derivation only re-aims the jacket axis along M->head and sets the leg length (crouch) and,
+    when even half-length legs are too short, slides the head along its own line of sight.
+- Session 81 result: the derivation landed but `legs` still fails at 19/517 on q2 (jacket axis vs board
+  upright > 70 deg) at the crouch/fold frames (195-196, 357, 365-369, 426-435, 484): the original folds
+  its torso over the board there while the remake's jacket stands upright, because unifyRider overwrites
+  body.rotation.x (fold) and .z (lean). Analysis: q2 ~ angle(M->head, boardUp); moving the hem marker or
+  sliding the head along the ray cannot fix it (d = u*leg - u_hem*0.03 barely moves; the ray is metres
+  long while the chain window is centimetres) - only the head's place relative to the boots moves it.
+  Chosen next fix (handed over): give the head base y its own crouch drop so M->head tilts into the
+  fold; the gate allows 5 misses, so <=5 of the 19 is enough to pass.
+- The first version fed on the previous seek's derived head place (head.position was not reset per
+  applyShot): repeat 7.88, place p90 21.5, posture 34/67, face 68/82, skin hood #b0b6c1. Fixed with
+  `rider.head.position.set(0, 0.58, 0)` at the top of the derivation block; pose verified pure across
+  seek orders and sample counts afterwards. A smaller repeat leak (2.86) remains - handed over.
+- Stopped here: context nearly full. The head solve (face 70/85, stale keys) is owed to session 82
+  together with the crouch-drop fix; re-running it before the pose read is final would waste a round.
