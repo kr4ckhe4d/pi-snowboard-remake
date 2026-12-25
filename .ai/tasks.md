@@ -701,6 +701,18 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
     misses in all.
   Done when: `check` passes slope, steady, stance, boots, ground, side and face, and no other line
   gets worse; on `strip f336 f360` the rider and board move like the original's through the jump.
+- [ ] **T15j Every part in its own colour.** (added from outside the loop by Claude) `things` used to compare only the mean
+  colour of a box, and T15d met it by tinting whole things: the snowman is pink, brim and pompom of the beanie are red, the
+  banners are purple, the jacket is a glaring blue. The line now takes the main colours of each thing over all its key
+  frames and says which of the original's are missing in yours and which of yours the original does not have (now 30, at
+  most 12).
+  - The original: snowman white with faintly violet shade (#c4b7c0), hat and scarf dark crimson; beanie crimson knit with a cream
+    brim and a cream pompom (#e4d4cc); banner cloth dark crimson (#5b0015 to #840b33); stocking the same crimson, cream cuff;
+    jacket dark indigo (#323370, shade #5f557b), not #2a2aa0; bell pale bronze (#c2a483, #917766); wreath dark fir green
+    (#5b553b seen from afar) with crimson bows (#771333); bauble crimson with an olive green band (#577749).
+  - When all parts of a thing are too light or too dark, change the light, not the paint. The lit names stay as they are.
+  Done when: `check` passes things, skin, labels, glow and black, and no other line gets worse; on `compare f108 f222 f291 f327
+  f384 f477` every part of every thing has the colour of the same part in the original.
 - [ ] **T15h The camera in S12 and on the way to the map.**
   - `horizon` can now be "above": the camera looks down so steeply that snow and trees reach the top edge (S12 from f405 to
     f444, S16 from f534, S17). In S12 yours shows sky and white hills there. The original shows the slope the rider came

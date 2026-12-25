@@ -119,7 +119,7 @@ The tool measures the places itself, from the vertices of `objects` and `camera`
    turns calmly from frame to frame and keeps its length (`steady`);
    the lit names on the ornaments can be read (`labels`: at least half as clear as the original's);
    the head looks where the original's looks and is as upright (`face`, 85% of the key frames), the legs are not crossed
-   (`stance`); face, hood and the things have the original's colours (`skin`, `things`); no large black areas (`black`);
+   (`stance`); face and hood have the original's colours (`skin`), every thing has its main colours and no others (`things`); no large black areas (`black`);
    dark fir green behind every shot (`trees`); snow with fine texture (`snow`);
    colours (average difference <= 10, no key frame above 17; the original shifted by 2% scores 5, flat blocks in the
    right colours 13); glow on time; texts; player >= 50 pictures a second; nothing loaded from `reference/`; no errors;
