@@ -3,49 +3,37 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-T10c (board lies along the snow, points the right way, shows the right side) is **PARTIAL - sheet
-pass round 1 done, strip re-verification left**. Session 43: re-ran the full check after the S07
-184/188 removal (ground improved to 2/242, log out/check-t10c-sheets.log); looked at all six
-Done-when compare --zoom rider sheets (S05/S06/S07/S08/S12/S14) and all twelve strips; fixed the
-board texture inversion (capybara.js boardTexture now `tex.flipY = false` - the snowflake band was
-on the geometric BOTTOM, the plain face on the deck the boots stand on, opposite of the original's
-snowflake top and of project.md's table; verified with `object board`: stripe groups now at both
-ends of the deck); added flat pitch waypoints s06 [164, 0.03] and s15 [500, 0.1] (the last two
-ground-gate failures were interpolation between fitted keys); re-signed the S05 345-deg yaw wrap
-(120/126 by +2pi) and tried nose re-signs (+-pi) in s02/s03/s04/s09/s11 - **a +-pi boardYaw swap is
-NOT render-preserving once roll/pitch tilt the board** (the horizontal part of the face normal
-flips against the view): it moved the side gate at 66 S03 / 102 S04 / 264 S09 and the slope gate at
-90 S04 / 66 S03, so those five values were REVERTED to the fit; the re-signs were kept only where
-check stayed at 0/46 side and 0/68 slope: s03 77, s04 119, s11 384, s02 39/49 (+ holds 35/44),
-s05 120/126. End check (out/check-t10c-sheets3.log): ground 0/242, slope 0/68, side 0/46, boots
-259/259, place p50 1.1/p90 4.6, size 94% (95% at session start - the texture flip moved a box or
-two, still PASS), horizon/glow/texts/player/own-work/errors PASS, colour the pre-existing FAIL
-12.2/24.2 (T05c owns it). NOT DONE: the strips on disk for S02/S03/S04/S05/S09/S11 predate the last
-reverts - re-run those six strips and look (confirm the stubs are gone and no new artifact); then
-T10c can be ticked [x] unless the strips show a new problem.
+T10c is **DONE ([x])**. Session 44 finished it: the six strips the old handoff listed (S02/S03/
+S04/S05/S09/S11) were re-run and looked at - S03/S05/S09/S11 turn smoothly with the board on the
+snow and no artifact from the session-43 re-signs (S05 shows the board at the lower left at
+120-134 like the original; S11's 384 re-sign is clean); S04's known roll wobble at 83-88/97-101
+is unchanged and was left as a logged residual (between keys, not a stub sweep, its slope/side
+keys pass; T19 owns S04). The one real stub left, S02 at 36-38, was FIXED: the whole 39-49
+boardYaw leg was re-signed to the far end of the same line (39/44/49 -> +0.02/+0.03/+0.03,
+fitLock 39 matched) so the 35->39 leg runs the COMPLEMENT arc of the board line (m = yaw mod pi
+goes 2.29 -> pi -> 0 -> 0.02, ~27 deg of turn) and never enters the camera-facing band
+(m in (0.64,1.74)). Verified on full-res stills f34/36/38/40 (crops out/look/s02c*.jpg), the
+regenerated strip, and a full check identical to session start (out/check-t10c-s02fix.log).
+**The next task is T14 (labels that light up).** Do NOT re-pick T05b (colour-only half exhausted)
+and do not re-open T10c.
 
 ## Last session
-Session 43 = T10c sheet pass. Order: check (start state) -> compare --zoom rider on the six
-Done-when shots (log out/compare-t10c-sheets.log) -> opened every sheet and named the differences
-(board face inversion everywhere; black boot-sole pads on the deck; bright-pink board vs the
-original's deep crimson; pose/upright reads = T19/T20/T21) -> `object board` settled the texture
-inversion -> flipY=false -> flat waypoints -> per-shot strips of all twelve shots looked at ->
-yaw-wrap scan over every shot's boardYaw track -> nose re-sign experiment -> check (side/slope
-regressions found) -> reverts of the five gate-breaking values -> check all green -> decisions,
-tasks note, this handoff. The strip scan method and the k~0.06 grazing-camera model for S02 are in
-decisions.md (session 43 entry) - read it before touching boardYaw again.
+Session 44 = T10c finish. Order: read handoff/tasks/decisions -> start check (identical to
+session 43 end) -> re-ran the six strips one run each and looked at every one -> diagnosed the S02
+stub with the mod-pi line argument (decisions.md session 44 entry: the stub is one band of
+boardYaw mod pi; with keys 35 and 39 on their lines no path avoids it, so the 39-49 leg must move
+to the far end of its line) -> edited src/shots/s02.js (boardYaw track + fitLock + comment) ->
+stills f34/36/38/40 + crops -> stub gone, continuous turn -> strip S02 regenerated and looked at
+-> full check green and identical to start -> decisions, tasks tick, this handoff.
 
 ## Measured numbers
-- Check at session 43 end (out/check-t10c-sheets3.log): ground 0/242 (was 3 at session start),
-  slope 0/68, side 0/46, boots 259/259, place p50 1.1/p90 4.6, size 94%, horizon 94/94, colour
-  FAIL 12.2 worst f134 24.2 (pre-existing, T05c), glow/texts/player(60fps)/own-work/errors PASS.
-- Mid-session check with the bad re-signs (out/check-t10c-sheets2.log): side 3/46, slope 2/68 -
-  kept as the record of why those values were reverted.
+- Check at session 44 end (out/check-t10c-s02fix.log): ground 0/242, slope 0/68, side 0/46,
+  boots 259/259, place p50 1.1/p90 4.6 (2 not in picture), size 94%, horizon 94/94, glow/texts/
+  player 60fps/own-work/errors PASS, colour the pre-existing FAIL 12.2 mean / 24.2 worst f134
+  (T05c). By-shot: S02 colour 16.9 place 2.5, S05 22.5/3.6, S10 11.5/5.4 - the colour owners.
+- Start check of session 44 (out/check-t10c-strips.log) identical line for line: nothing moved.
 - Baseline at session 41 start (what T10c had to beat): ground FAIL 55/242, side FAIL 18/46,
   slope FAIL 22/68, colour 12.3/24.9, place p50 1.8 p90 5.4, size 92%.
-- The fit (out/fit-t10c-run2.txt, regenerates identically): per frame boardYaw/boardRoll/
-  boardPitch/boardOff. Slope offsets of note: f212 +17, f455 +12 (inside the 20 deg gate); f198
-  board x0.72 (points-at-camera box); boardOff hit its search range on f170/f192/f354/f507/f426.
 
 ## Rubric scores
 Not reviewed (T10c is a geometry/pose task; rubric scored in T18-T22).
@@ -54,15 +42,22 @@ Not reviewed (T10c is a geometry/pose task; rubric scored in T18-T22).
 - `node scripts/fit-t10c.mjs [shots...]` re-fits (25 s for all 15, deterministic); `--dbg <frame>`
   prints per-term errors. `--tracks` is HALF-WIRED (do not use). The err totals are inflated by
   pre-existing head/body residuals - read the per-term --dbg breakdown, never the total.
-- The fit determines boardYaw only mod pi (the board's ends are alike): consecutive fitted keys can
-  carry opposite nose assignments. Pitch limit +/-0.125 rad on non-jump keys; tilt ROUNDED by the
-  tool, fails at > 7; roll reduces tilt. Side physics: with the board in front of the camera the
-  -cos(yaw)*sin(roll)*dz term dominates.
+- The fit determines boardYaw only mod pi (the board's ends are alike). **The rendered board LINE
+  is m = boardYaw mod pi; the camera-facing stub is one band of m** (in S02 that band is
+  (0.64,1.74), located by the stub frames of the old sweep). To route a leg away from a stub,
+  send it through the COMPLEMENT arc: from a value y1 run to the far end (+-pi) of the target
+  line, i.e. change the whole target leg, not one key. A +-pi swap is render-preserving only
+  while roll/pitch stay small (S02 roll 0.11-0.19: fine; big carve rolls: it moves side/slope -
+  session 43 lesson).
+- Pitch limit +/-0.125 rad on non-jump keys; tilt ROUNDED by the tool, fails at > 7; roll reduces
+  tilt. Side physics: with the board in front of the camera the -cos(yaw)*sin(roll)*dz term
+  dominates.
 - The ground trick makes `low` irrelevant outside the jumps; in the jumps the posed low counts.
 - Tool gate details (tools/film.mjs): onSnow = f < 501 && outside JUMPS [[167,184],[346,360],
-  [503,516]] +-2; ground samples EVERY 2ND frame 0..516; slope/side sample only keys.json key
-  frames; the ground gate allows 3% off. In S02's grazing camera (y 0.2) the board's screen line is
-  compressed (k ~0.06): only yaw near +-90 deg (board pointing at the camera) reads as a stub.
+  [503,516]] +-2; ground samples EVERY 2ND frame 0..516 and is YAW-INVARIANT (rotation about the
+  vertical preserves heights); slope/side sample only keys.json key frames; S02 has NO side target
+  (keys 32/39/49 carry slope only) and the ground gate allows 3% off. In S02's grazing camera
+  (y 0.2) the board's screen line is compressed (k ~0.06).
 - Older calibration (still valid): `python3 scripts/pipe.py inv/fwd` for colour; material
   correction recipe new_albedo = l2s(lin(albedo) * lin(inv(target)) / lin(inv(current)));
   Montserrat 800 text metrics; the check's 90x160 10x10-cell Lab diff is the only unbiased colour
@@ -71,12 +66,12 @@ Not reviewed (T10c is a geometry/pose task; rubric scored in T18-T22).
   showing only the first shot's frames).
 
 ## Gotchas (carry forward every one that still applies)
-- **T10c (sessions 41-43, do not regress): the board's rotation order is YXZ; ALL board channel
-  values in s02-s15 are the session-41 fit typed in session 42, plus the session-43 waypoints and
-  the kept re-signs (s03 77, s04 119, s11 384, s02 39/49+holds, s05 120/126). A +-pi boardYaw
-  re-sign is NOT render-preserving when roll/pitch tilt the board - it moves the side/slope gates;
-  any re-sign must be verified with a check run before keeping. The fitLocks of s02/s04/s15 hold
-  the fit's values for the offline fitter only.**
+- **T10c (sessions 41-44, do not regress): the board's rotation order is YXZ; all board channel
+  values in s02-s15 are the session-41/42 fit plus the session-43 waypoints and kept re-signs
+  (s03 77, s04 119, s11 384, s02 32/35 hold + the session-44 39/44/49 -> +0.02/+0.03/+0.03,
+  s05 120/126). Any boardYaw re-sign must be verified with a check run before keeping; route legs
+  around stubs through the complement arc (see Calibration), not by nudging one key. The fitLocks
+  of s02/s04/s15 hold the track's values for the offline fitter only (s02 fitLock 39 is now 0.02).**
 - **The board canvas texture needs `tex.flipY = false` (capybara.js boardTexture): the pattern band
   is drawn at canvas rows 128-221 and with the default flipY lands on the geometric BOTTOM. The
   geometric TOP (where the boots stand) must carry the snowflakes/stripes like the original.**
@@ -157,19 +152,17 @@ Not reviewed (T10c is a geometry/pose task; rubric scored in T18-T22).
 - **riderScale moves the boots whenever rk != 1**; headScale does not.
 
 ## Known problems / blockers
-- T10c residuals (for the next session's sheet/strip pass): S04 board tilt wobble at 83-88 and
-  97-101 (the kept fit yaws sweep there; fixing needs a check-verified re-sign or added waypoints);
-  S02 stub at 36-38 (shortened by the holds, the path still crosses +-90 deg fast); S06 165-166
-  pop-onset foreshortening (accepted, inside the jump approach); boot SOLE PADS read as black
-  rectangles on the deck wherever the deck is seen from above (S07 204/211, S08 all, S12 393-450,
-  S14 all) - the sole box (0.132 x 0.20) is wider than the boot sphere at its waist: T19 (already
-  owns "boots read as round balls close up"); board reads BRIGHT pink vs the original's deep crimson
-  in sunlight (S07 204/211, S08, S12, S14) - colour, T05c; S08 stocking reads near-black at 219-229
-  while the original's lit crimson is bright there (label light window / shade) - T14/T20; S15 497
-  shows the banner at the top where the original has none and 516 puts the rider at the RIGHT edge
-  where the original shows only the board tip at the LEFT - T21; S12 tree mass + hard shade band at
-  424-454 - T19/T21; inter-key nose swaps in s06 144-150, s12 393-454, s10 ground keys are
-  invisible at those shots' scale - accepted.
+- T10c residuals accepted (for the review tasks, not for T10c): S04 board tilt wobble at 83-88 and
+  97-101 (between-key roll flash; keys pass; T19); S02 board reads more deck-on than the original's
+  side profile at 32-40 (fit yaw -0.85 at the hold; slope gate passes; colour did not move);
+  boot SOLE PADS read as black rectangles on the deck wherever the deck is seen from above
+  (S07 204/211, S08 all, S12 393-450, S14 all, S02 36-40) - T19 (owns "boots read as round balls
+  close up"); board reads BRIGHT pink vs the original's deep crimson in sunlight (S07 204/211, S08,
+  S12, S14) - colour, T05c; S08 stocking reads near-black at 219-229 while the original's lit
+  crimson is bright there - T14/T20; S15 497 shows the banner at the top where the original has
+  none and 516 puts the rider at the RIGHT edge where the original shows only the board tip at the
+  LEFT - T21; S12 tree mass + hard shade band at 424-454 - T19/T21; inter-key nose swaps in
+  s06 144-150, s12 393-454, s10 ground keys are invisible at those shots' scale - accepted.
 - Colour mean 12.2 vs limit 10, worst f134 24.2 vs 17 - T05c, reached by T15/T19/T20/T21.
 - T05b residuals accepted: f258 fir #4e623a vs #494f40, S01 fir #606d47 vs #29392c; S02 glow look
   untouched (T19); pants kept #efe6d8.
@@ -185,17 +178,12 @@ Not reviewed (T10c is a geometry/pose task; rubric scored in T18-T22).
   long rider shadow (T15).
 
 ## Next step
-1. **T10c finish (the only work left)**:
-   a. `node tools/film.mjs strip S02`, then S03, S04, S05, S09, S11 (one run each) - OPEN each and
-      look: the board must turn smoothly with no edge-on stub sweep between keys and still lie on
-      the snow; the S05 strip (the combined one on disk is stale) must show the board at the lower
-      left at 120-134 like the original.
-   b. If a stub sweep remains in a shot whose gates have slack, fix with ADDED WAYPOINTS at yaw
-      values that keep the path away from +-90 deg (mod 2pi), or a +-pi re-sign - then run the full
-      check and confirm side stays 0/46 and slope 0/68 before keeping it (session 43 lesson).
-   c. Then tick T10c [x] in .ai/tasks.md, rewrite this handoff, commit, task_complete.
-2. After T10c: **T14 labels that light up** (glow gate passes; left: halo + light on the
-   surroundings at the lit moments, cyan goggles/headphones 450-463; Done when check passes glow
-   and S03/S08/S10/S13 sheets show the same halo), then T15 (effects), T16 (closing map), T17
-   (music), and the reviews T18-T22 which close T05c's colour frames. Do NOT re-pick T05b: its
-   colour-only half is exhausted.
+1. **T14 labels that light up**: switch from the unlit to the lit look within 2 to 3 frames at the
+   moments in `keys.json` (`lit` first/last), with halo and a little light on the surroundings;
+   goggles and headphones cyan in 450-463. Done when: `check` passes glow (it already does - keep
+   it passing) and the sheets of S03, S08, S10 and S13 show the same halo as the original. Read
+   `reference/keys.json` `lit` for the exact windows; the glow gate in tools/film.mjs reads
+   `__film.info().glow` with the 2-frame ramps of `glowAt` (keep ramp = 2). Compare against
+   `reference/shots/S03.jpg` etc. and `reference/objects/` close-ups for the halo look.
+2. After T14: T15 (effects), T16 (closing map), T17 (music), then the reviews T18-T22 which close
+   T05c's colour frames.

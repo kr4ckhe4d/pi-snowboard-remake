@@ -757,3 +757,29 @@ Session 7 (T03a finish, strips S09-S11):
 - S02 geometry: camera at y 0.2 compresses the board's screen line (k ~0.06), so only yaw near
   +-90 deg (board pointing at the camera) is visible as a stub; the fix there is holds plus
   re-signs so the path crosses +-90 deg fast or not at all.
+
+## Session 44 (T10c finish: strip re-verification + the S02 stub fix)
+- Re-ran and looked at the six strips the handoff listed (S02/S03/S04/S05/S09/S11, one run each).
+  S03/S05/S09/S11: board turns smoothly, lies on the snow, no stub, no new artifact from the
+  session-43 re-signs (S05 shows the board at the lower left at 120-134 like the original; S11's
+  384 re-sign clean). S04: the known between-key tilt wobble at 83-88/97-101 is unchanged (deck
+  flashes wide at 83, blob at 93) - it is a ROLL wobble between keys, not a stub sweep (the board
+  line never collapses), all its slope/side keys pass, so left as the logged residual for T19;
+  session-43's 119 re-sign is clean.
+- S02 stub at 36-38 FIXED and verified. Topology: the board line is m = boardYaw mod pi (ends
+  alike); the camera-facing stub is one band of m, s in (0.64, 1.74) (located by the stub frames
+  of the old sweep). The 35->39 leg (-0.85 -> -3.12) ran m straight through s. With keys 35 and
+  39 fixed on their lines NO path avoids s, so the 39-49 leg was re-signed to the far end of the
+  SAME line (39: -3.12 -> +0.02, 44/49: -3.11 -> +0.03; fitLock 39 updated to match): the
+  35->39 leg then runs the complement arc m 2.29 -> pi -> 0 -> 0.02 (~27 deg of turn, no slow
+  sweep) and never enters s. Gate slack proven before editing: S02 has NO side target in
+  keys.json, the slope keys 32/39/49 keep their line (m unchanged), and ground is yaw-invariant
+  (rotation about vertical preserves heights); roll here is 0.11-0.19 so the +-pi face flip is
+  the small-roll case session 43 called render-preserving-ish. Verified: stills f34/36/38/40
+  (full-res crops out/look/s02c*.jpg) show a full slab with no stub/sliver, the regenerated strip
+  shows one continuous turn 32->49, and the full check (out/check-t10c-s02fix.log) is identical
+  to session start: ground 0/242, slope 0/68, side 0/46, boots 259/259, place p50 1.1 p90 4.6,
+  size 94%, colour 12.2/24.2 pre-existing (S02 colour 16.9 unchanged - the face flip did not move it).
+- T10c ticked [x]: Done-when met - check passes ground/slope/side/boots plus place/size; the six
+  Done-when sheets (S05/S06/S07/S08/S12/S14) were looked at in session 43 and their strips
+  re-verified here; the board turns smoothly on all twelve strips.

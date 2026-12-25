@@ -33,7 +33,7 @@ export default {
   // fitLock: the chest faces the camera; boardYaw is the T10c fit (YXZ order: yaw about the
   // vertical); the fitter (scripts/fit-t02.mjs) keeps these channels and moves only root and
   // board offset
-  fitLock: (ch, f) => (ch === "yaw" ? 0 : ch === "boardYaw" ? { 32: -0.85, 39: 3.16, 49: 0.03 }[f] : undefined),
+  fitLock: (ch, f) => (ch === "yaw" ? 0 : ch === "boardYaw" ? { 32: -0.85, 39: 0.02, 49: 0.03 }[f] : undefined),
   rider: {
     // T10b recenter: root dropped and pushed out with the boots on the board (fit-t02 --recenter,
     // boxes measured like the tool: body with boots, board without)
@@ -42,10 +42,14 @@ export default {
     // T10c fit (out/fit-t10c-run2.txt, YXZ order): yaw about the vertical, roll the carve about
     // the length, pitch the nose; the board lies flat on the snow running the measured way
     // T10c sheet pass: the grazing camera (y 0.2) compresses the board's screen line (k ~0.06),
-    // so only the stub orientations near +/-90 deg are visible; hold at 32-35 and re-sign 39/49
-    // by -pi (render-preserving) so the path never crosses a stub slowly: the raw track swept
-    // through +90 deg at 36-38 and +92 deg at 45 (the edge-on blips on the strip)
-    boardYaw: track([[32, -0.85], [35, -0.85], [39, -3.12], [44, -3.11], [49, -3.11]]),
+    // so only the stub orientations near the camera-facing angle are visible. Session 44: the
+    // stub at 36-38 survived the holds because the 35->39 leg (-0.85 -> -3.12) still swept the
+    // camera-facing band (line m mod pi went 2.29 -> 0.02 straight through it). Re-signing the
+    // WHOLE 39-49 leg to the far end of the same line (+0.02, m 0.02) makes the 35->39 leg run
+    // the COMPLEMENT arc (m 2.29 -> pi -> 0 -> 0.02, ~27 deg of turn) which never enters the
+    // stub band; S02 has no side target and the slope keys keep their line, so no gate moves.
+    // (A +-pi re-sign is only render-preserving while roll/pitch stay small - roll here 0.11-0.19.)
+    boardYaw: track([[32, -0.85], [35, -0.85], [39, 0.02], [44, 0.03], [49, 0.03]]),
     boardRoll: track([[32, 0.11], [39, 0.19], [49, 0.01]]),
     boardPitch: track([[32, 0.02], [39, 0], [49, 0.02]]),
     lean: track([[32, 0.07], [39, 0.07], [49, 0.14]]),

@@ -346,7 +346,7 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   `__film.objects.bootL` and `bootR`; the tool counts them to the body, not to the board.
   Done when: `check` passes `ground` and `boots` and no other line gets worse; on the sheets of S01, S02, S05, S08 and
   S12 the board lies on the snow, its shadow touches it and both boots stand on it; legs without gaps in every pose.
-- [~] **T10c The board lies along the snow and points the right way.** (added from outside the loop by Claude, for the
+- [x] **T10c The board lies along the snow and points the right way.** (added from outside the loop by Claude, for the
   person who ordered the film) T10b put the lowest point of the board on the snow; in S06, S07, S08, S11 and S14 that
   is one end, and the rest hangs in the air (up to 45 degrees steep). In 22 of 68 key frames the board also runs the
   other way across the picture (f120, 134, 156, 192, 231, 239, 399-414, 454-464, 477, 483), and in 18 of 46 its wrong
@@ -391,6 +391,15 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   LEFT: re-run the strips of S02/S03/S04/S05/S09/S11 to confirm the re-signs removed the stubs and
   added no new artifact (the strips on disk predate the last reverts); optional residuals logged
   in the handoff (S04 wobble 83-88/97-101, S02 stub 36-38, boot sole pads -> T19).
+  NOTE session 44: DONE - the six strips re-run and looked at: S03/S05/S09/S11 smooth with the
+  board on the snow and no artifact from the re-signs (S05 board at the lower left 120-134 like
+  the original), S04's known roll wobble 83-88/97-101 unchanged (between keys, not a stub sweep,
+  keys pass - left for T19); the S02 stub at 36-38 was still there and is FIXED by re-signing the
+  whole 39-49 leg to the far end of the same line (boardYaw 39/44/49 -> +0.02/+0.03/+0.03, fitLock
+  39 matched) so the 35->39 leg runs the complement arc of the board line (m mod pi) and never
+  enters the camera-facing band; verified on full-res stills f34-40, the regenerated S02 strip and
+  a full check identical to session start (out/check-t10c-s02fix.log: ground 0/242, slope 0/68,
+  side 0/46, boots 259/259, place p50 1.1 p90 4.6, size 94%, colour pre-existing 12.2/24.2).
 
 ## Part 4: the things
 
