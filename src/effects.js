@@ -1,0 +1,373 @@
+// effects.js: T15 - the snow the board throws. A groove with crumbly edges behind the board,
+// spray from the cutting edge, bursts at take-off and landing, the glittering cloud of S10,
+// the fan of S12, the crumbs of the S15 hop, powder mist behind S01, the star glint on the
+// goggles of S02 and sparkles around the lit labels. Everything is a pure function of t:
+// particle i of a window has a fixed seed (hash1), its emission time and its flight are
+// computed from (t - te) and the rider's track, never simulated, so seek(t) gives the same
+// picture every time.
+import * as THREE from "three";
+import { hash1 } from "./rng.js";
+
+// the three jumps of the clip (same windows as main.js / tools): the groove stops at their
+// edges and the trick that pins the board to the snow is off inside them
+const JUMPS = [[167, 184], [346, 360], [503, 516]];
+const inJump = f => JUMPS.some(([a, b]) => f >= a - 2 && f <= b + 2);
+const smooth01 = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+
+function canvasTex(size, draw) {
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  draw(c.getContext("2d"), size);
+  const t = new THREE.CanvasTexture(c);
+  return t;
+}
+
+// soft round powder sprite
+const softTex = () => canvasTex(128, (g, s) => {
+  const r = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  r.addColorStop(0, "rgba(255,255,255,0.95)");
+  r.addColorStop(0.45, "rgba(255,255,255,0.5)");
+  r.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = r;
+  g.fillRect(0, 0, s, s);
+});
+
+// four-point star flare: bright core + two thin beams
+const starTex = () => canvasTex(128, (g, s) => {
+  const c = s / 2;
+  const core = g.createRadialGradient(c, c, 0, c, c, c * 0.45);
+  core.addColorStop(0, "rgba(255,255,255,1)");
+  core.addColorStop(0.35, "rgba(255,255,255,0.55)");
+  core.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = core;
+  g.fillRect(0, 0, s, s);
+  const beam = (horiz) => {
+    const grad = horiz ? g.createLinearGradient(0, 0, s, 0) : g.createLinearGradient(0, 0, 0, s);
+    grad.addColorStop(0, "rgba(255,255,255,0)");
+    grad.addColorStop(0.5, "rgba(255,255,255,0.85)");
+    grad.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = grad;
+    const w = s * 0.055;
+    if (horiz) g.fillRect(0, c - w / 2, s, w);
+    else g.fillRect(c - w / 2, 0, w, s);
+  };
+  beam(true);
+  beam(false);
+});
+
+// the groove: a shadowed centre band with crumbly white crumbs along both edges, fading out
+// towards the tail (u = 0 is at the board)
+function grooveTex() {
+  const w = 512, h = 128;
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  const grad = g.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, "rgba(108,120,146,0)");
+  grad.addColorStop(0.25, "rgba(108,120,146,0.62)");
+  grad.addColorStop(0.5, "rgba(88,99,126,0.85)");
+  grad.addColorStop(0.75, "rgba(108,120,146,0.62)");
+  grad.addColorStop(1, "rgba(108,120,146,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, w, h);
+  // crumbly white edges: bumps along both borders, subtle - the band is the read, the crumbs
+  // only break its edge
+  for (let i = 0; i < 130; i++) {
+    const u = hash1(i * 2 + 11);
+    const side = hash1(i * 2 + 12) < 0.5 ? 0.2 : 0.8;
+    const r = 2 + hash1(i * 7 + 13) * 5;
+    g.fillStyle = `rgba(255,255,255,${0.18 + 0.3 * hash1(i * 5 + 14)})`;
+    g.beginPath();
+    g.ellipse(u * w, (side + (hash1(i * 11 + 15) - 0.5) * 0.12) * h, r * 1.7, r, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+  // a few crumbs inside the band
+  for (let i = 0; i < 30; i++) {
+    const r = 1.2 + hash1(i * 3 + 31) * 2.5;
+    g.fillStyle = `rgba(255,255,255,${0.12 + 0.2 * hash1(i * 3 + 32)})`;
+    g.beginPath();
+    g.ellipse(hash1(i * 3 + 33) * w, (0.35 + 0.3 * hash1(i * 3 + 34)) * h, r * 1.5, r, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+  // fade towards the tail (destination-in multiplies the alpha along u)
+  g.globalCompositeOperation = "destination-in";
+  const f2 = g.createLinearGradient(0, 0, w, 0);
+  f2.addColorStop(0, "rgba(0,0,0,1)");
+  f2.addColorStop(0.55, "rgba(0,0,0,0.85)");
+  f2.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = f2;
+  g.fillRect(0, 0, w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// a pool of points with per-particle size and alpha, drawn with a sprite texture
+function pointCloud(max, tex, additive, color) {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(max * 3);
+  const size = new Float32Array(max);
+  const alpha = new Float32Array(max);
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+  geo.setAttribute("aSize", new THREE.BufferAttribute(size, 1).setUsage(THREE.DynamicDrawUsage));
+  geo.setAttribute("aAlpha", new THREE.BufferAttribute(alpha, 1).setUsage(THREE.DynamicDrawUsage));
+  geo.setDrawRange(0, 0);
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+    uniforms: {
+      uMap: { value: tex },
+      uScale: { value: 2093 },
+      uColor: { value: new THREE.Color(color) },
+      uAdd: { value: additive ? 1 : 0 },
+    },
+    vertexShader: `
+      attribute float aSize;
+      attribute float aAlpha;
+      uniform float uScale;
+      varying float vA;
+      void main() {
+        vA = aAlpha;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = clamp(aSize * uScale / -mv.z, 0.0, 320.0);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      uniform sampler2D uMap;
+      uniform vec3 uColor;
+      uniform float uAdd;
+      varying float vA;
+      void main() {
+        float a = texture2D(uMap, gl_PointCoord).a * vA;
+        if (a < 0.004) discard;
+        vec3 col = uColor * mix(1.0, a, uAdd);
+        gl_FragColor = vec4(col, a);
+      }`,
+  });
+  const pts = new THREE.Points(geo, mat);
+  pts.frustumCulled = false;
+  return { pts, geo, pos, size, alpha, mat, n: 0 };
+}
+
+const emit = (pc, i, x, y, z, s, a) => {
+  pc.pos[i * 3] = x; pc.pos[i * 3 + 1] = y; pc.pos[i * 3 + 2] = z;
+  pc.size[i] = s; pc.alpha[i] = a;
+};
+
+export function makeEffects() {
+  const group = new THREE.Group();
+  const spray = pointCloud(900, softTex(), false, "#ffffff");
+  const crumb = pointCloud(240, softTex(), false, "#fbfcfe");
+  const mist = pointCloud(180, softTex(), false, "#f2f5fa");
+  const glitter = pointCloud(640, starTex(), true, "#fff3da");
+  const spark = pointCloud(96, starTex(), true, "#ffe9c2");
+  group.add(mist.pts, spray.pts, crumb.pts, glitter.pts, spark.pts);
+
+  // ---- the groove ribbon
+  const M = 26;
+  const ggeo = new THREE.BufferGeometry();
+  const gpos = new Float32Array((M + 1) * 2 * 3);
+  const guv = new Float32Array((M + 1) * 2 * 2);
+  for (let k = 0; k <= M; k++) {
+    guv[k * 4] = k / M; guv[k * 4 + 1] = 0;
+    guv[k * 4 + 2] = k / M; guv[k * 4 + 3] = 1;
+  }
+  const idx = [];
+  for (let k = 0; k < M; k++) {
+    const a = k * 2;
+    idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+  }
+  ggeo.setAttribute("position", new THREE.BufferAttribute(gpos, 3).setUsage(THREE.DynamicDrawUsage));
+  ggeo.setAttribute("uv", new THREE.BufferAttribute(guv, 2));
+  ggeo.setIndex(idx);
+  ggeo.setDrawRange(0, 0);
+  const gmap = grooveTex();
+  const gmesh = new THREE.Mesh(ggeo, new THREE.MeshBasicMaterial({
+    map: gmap, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  }));
+  gmesh.frustumCulled = false;
+  gmesh.renderOrder = 2;
+  gmesh.visible = false;
+  group.add(gmesh);
+
+  // ---- the star glint of S02, standing on the goggle lens
+  const glint = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: starTex(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true,
+    color: "#fff4dc",
+  }));
+  glint.visible = false;
+  group.add(glint);
+
+  const centers = new Float32Array((M + 1) * 2);
+
+  // one flight of powder/crumbs: window w, particle i, pool pc
+  function flight(pc, w, i, seed0, tf, anchor, vel, pathAt) {
+    const span = w.f1 - w.f0;
+    const te = w.f0 + (w.burst ? (hash1(seed0 + i) - 0.5) * 4 : span * hash1(seed0 + i));
+    const age = tf - te;
+    if (age < 0 || age > w.life) return;
+    const u = age / w.life;
+    const aSec = age / 30;
+    // where the board was when this particle was cut: for a ground event the track is asked
+    // directly (the velocity reverses in the air, so extrapolating it lands in the wrong place)
+    let ax, ay, az;
+    const pp = w.ground && pathAt ? pathAt(te) : null;
+    if (pp) { ax = pp[0]; az = pp[2]; ay = 0.06; }
+    else { ax = anchor.x - vel.x * aSec; ay = anchor.y - vel.y * aSec; az = anchor.z - vel.z * aSec; }
+    const vl = Math.hypot(vel.x, vel.z) || 1e-6;
+    const hx = vel.x / vl, hz = vel.z / vl;
+    const j1 = hash1(seed0 + i * 3 + 1) - 0.5, j2 = hash1(seed0 + i * 3 + 2) - 0.5;
+    // the spray is cut by the whole cutting edge, not one point: emit along the board line
+    const edge = (hash1(seed0 + i + 5) - 0.5) * (w.edge ?? 0.7);
+    // backward against the travel, up, and a lateral spread
+    const push = (w.push ?? 1.2) * (0.6 + 0.8 * hash1(seed0 + i + 7));
+    const lift = (w.lift ?? 1.4) * (0.5 + hash1(seed0 + i + 9));
+    const lat = (w.lat ?? 0.5);
+    const turb = w.turb ?? 0.5;
+    const j3 = hash1(seed0 + i + 17) - 0.5;
+    const px = ax + hx * edge - hx * push * aSec - hz * j2 * lat * aSec + j3 * turb * aSec;
+    const pz = az + hz * edge - hz * push * aSec + hx * j2 * lat * aSec + (j1 + j3) * turb * 0.6 * aSec;
+    const py = ay + lift * aSec - (w.grav ?? 2.2) * aSec * aSec * 0.5 + j1 * 0.08 * aSec + j3 * turb * 0.4 * aSec;
+    const size = (w.size ?? 0.3) * (0.6 + 0.9 * hash1(seed0 + i + 8)) * (1 + (w.grow ?? 1.2) * u);
+    const a = (w.op ?? 0.5) * smooth01(u / 0.12) * (1 - smooth01((u - 0.55) / 0.45));
+    emit(pc, pc.used, px, py, pz, size, a);
+    pc.used++;
+  }
+
+  function update(ctx) {
+    const { tf, mod, camera, anchor, vel, samplePath, labels, riderVisible, goggle, pathAt } = ctx;
+    const fx = mod.fx || {};
+    const fscale = 640 / Math.tan((camera.fov * Math.PI) / 360);
+    for (const pc of [spray, crumb, mist, glitter, spark]) { pc.used = 0; pc.mat.uniforms.uScale.value = fscale; }
+
+    if (riderVisible && anchor) {
+      for (const w of fx.spray || []) {
+        for (let i = 0; i < (w.n ?? 120); i++) flight(spray, w, i, w.seed ?? 101, tf, anchor, vel, pathAt);
+        // a spray window also throws fine grains: small fast dots around the plume
+        if (w.grains !== false) {
+          const gw = { ...w, size: (w.size ?? 0.3) * 0.3, push: (w.push ?? 1.2) * 1.7, lift: (w.lift ?? 1.4) * 1.5, lat: (w.lat ?? 0.5) * 1.6, life: w.life * 0.7, n: (w.n ?? 120) >> 1, op: (w.op ?? 0.5) * 1.1, seed: (w.seed ?? 101) + 57 };
+          for (let i = 0; i < gw.n; i++) flight(spray, gw, i, gw.seed, tf, anchor, vel, pathAt);
+        }
+      }
+      for (const w of fx.burst || []) {
+        for (let i = 0; i < (w.n ?? 90); i++) flight(spray, { ...w, burst: true }, i, w.seed ?? 202, tf, anchor, vel, pathAt);
+      }
+      for (const w of fx.crumbs || []) {
+        for (let i = 0; i < (w.n ?? 60); i++) flight(crumb, w, i, w.seed ?? 303, tf, anchor, vel, pathAt);
+      }
+      for (const w of fx.mist || []) {
+        const span = w.f1 - w.f0;
+        for (let i = 0; i < (w.n ?? 50); i++) {
+          const te = w.f0 + span * hash1((w.seed ?? 404) + i);
+          const age = tf - te;
+          if (age < 0 || age > w.life) continue;
+          const u = age / w.life;
+          const aSec = age / 30;
+          const vl = Math.hypot(vel.x, vel.z) || 1e-6;
+          const j1 = hash1(i * 5 + 1) - 0.5, j2 = hash1(i * 5 + 2) - 0.5;
+          const px = anchor.x - vel.x * aSec * 0.7 - (vel.z / vl) * j2 * 0.5 - (vel.x / vl) * j1 * 0.3;
+          const pz = anchor.z - vel.z * aSec * 0.7 + (vel.x / vl) * j2 * 0.5 - (vel.z / vl) * j1 * 0.3;
+          const py = anchor.y + 0.12 + (w.rise ?? 0.35) * aSec;
+          emit(mist, mist.used, px, py, pz, (w.size ?? 0.7) * (1 + u), (w.op ?? 0.13) * smooth01(u / 0.2) * (1 - smooth01((u - 0.5) / 0.5)));
+          mist.used++;
+        }
+      }
+      // glittering clouds (S10): a dense narrow column of bright twinkling stars standing on
+      // the take-off point, rising as the spin goes by
+      for (const w of fx.glitter || []) {
+        const span = w.f1 - w.f0;
+        for (let i = 0; i < (w.n ?? 220); i++) {
+          const te = w.f0 + span * hash1((w.seed ?? 505) + i);
+          const age = tf - te;
+          if (age < 0 || age > w.life) continue;
+          const u = age / w.life;
+          const pp = pathAt ? pathAt(te) : null;
+          const off = w.off || [0, 0];
+          const ax = (pp ? pp[0] : anchor.x - vel.x * (age / 30)) + off[0];
+          const az = (pp ? pp[2] : anchor.z - vel.z * (age / 30)) + off[1];
+          const d1 = hash1(i * 7 + 1) * Math.PI * 2;
+          const rr = (0.15 + 0.85 * hash1(i * 7 + 3)) * (w.spread ?? 0.55);
+          const colH = w.colH ?? 2.6;
+          const px = ax + rr * Math.cos(d1);
+          const py = 0.05 + colH * Math.pow(hash1(i * 7 + 2), 1.3) * (0.25 + 0.75 * u);
+          const pz = az + rr * Math.sin(d1);
+          const ph = hash1(i * 7 + 4) * 6.283;
+          const tw = 0.55 + 0.45 * Math.pow(Math.max(Math.sin(tf * 0.21 + ph * 3), 0), 1.5);
+          emit(glitter, glitter.used, px, py, pz, (w.size ?? 0.07) * (0.7 + 0.6 * hash1(i * 7 + 5)),
+            (w.op ?? 0.9) * tw * smooth01(u / 0.1) * (1 - smooth01((u - 0.6) / 0.4)));
+          glitter.used++;
+        }
+      }
+    }
+
+    // sparkles around the lit labels (the T14 glow windows)
+    for (const l of labels || []) {
+      if (l.g < 0.12) continue;
+      for (let j = 0; j < 7; j++) {
+        const ph = hash1(l.seed * 13 + j) * 6.283;
+        const rr = 0.16 + 0.2 * hash1(l.seed * 13 + j + 1);
+        const px = l.pos.x + rr * Math.cos(ph + tf * 0.02);
+        const py = l.pos.y + rr * Math.sin(ph) * 0.7 + 0.05;
+        const pz = l.pos.z + rr * Math.sin(ph + tf * 0.02) * 0.4;
+        const tw = 0.2 + 0.8 * Math.pow(Math.max(Math.sin(tf * 0.19 + ph * 5), 0), 6);
+        emit(spark, spark.used, px, py, pz, 0.05 + 0.05 * hash1(j + l.seed * 3), l.g * tw * 0.9);
+        spark.used++;
+      }
+    }
+
+    for (const pc of [spray, crumb, mist, glitter, spark]) {
+      pc.geo.setDrawRange(0, pc.used);
+      if (pc.used) {
+        pc.geo.attributes.position.needsUpdate = true;
+        pc.geo.attributes.aSize.needsUpdate = true;
+        pc.geo.attributes.aAlpha.needsUpdate = true;
+      }
+    }
+
+    // ---- the groove
+    const G = fx.groove;
+    if (riderVisible && G && samplePath) {
+      let n = 0;
+      for (let k = 0; k <= M; k++) {
+        const s = samplePath(tf - k * (G.step ?? 2.4));
+        if (!s) break;
+        centers[k * 2] = s[0];
+        centers[k * 2 + 1] = s[1];
+        n = k + 1;
+      }
+      if (n >= 3) {
+        const w0 = G.w ?? 0.3;
+        for (let k = 0; k < n; k++) {
+          const x = centers[k * 2], z = centers[k * 2 + 1];
+          const k2 = Math.min(n - 1, k + 1), k1 = Math.max(0, k - 1);
+          let dx = centers[k2 * 2] - centers[k1 * 2], dz = centers[k2 * 2 + 1] - centers[k1 * 2 + 1];
+          const dl = Math.hypot(dx, dz) || 1e-6;
+          dx /= dl; dz /= dl;
+          const px = -dz, pz = dx;
+          const wk = w0 * (1 + 0.7 * (k / M)) * (1 + 0.35 * (hash1(k * 13 + 1) - 0.5));
+          const j0 = (hash1(k * 7 + 2) - 0.5) * 0.12, j1 = (hash1(k * 7 + 3) - 0.5) * 0.12;
+          const y = 0.015;
+          gpos[k * 6] = x + px * (wk / 2 + j0); gpos[k * 6 + 1] = y; gpos[k * 6 + 2] = z + pz * (wk / 2 + j0);
+          gpos[k * 6 + 3] = x - px * (wk / 2 + j1); gpos[k * 6 + 4] = y; gpos[k * 6 + 5] = z - pz * (wk / 2 + j1);
+        }
+        ggeo.attributes.position.needsUpdate = true;
+        ggeo.setDrawRange(0, (n - 1) * 6);
+        gmesh.visible = true;
+      } else gmesh.visible = false;
+    } else gmesh.visible = false;
+
+    // ---- the star glint (S02)
+    const gl = fx.glint;
+    if (gl && goggle && tf >= gl.f0 - 2 && tf <= gl.f1 + 2) {
+      glint.visible = true;
+      glint.position.copy(goggle);
+      const e = smooth01((tf - (gl.f0 - 2)) / 3) * (1 - smooth01((tf - gl.f1) / 3));
+      const s = (gl.s ?? 0.16) * (1 + 0.12 * Math.sin(tf * 0.5));
+      glint.scale.set(s, s, 1);
+      glint.material.opacity = e * (gl.op ?? 0.9);
+    } else glint.visible = false;
+  }
+
+  return { group, update, dbg: { gmesh, spray, glitter, crumb, mist, spark, glint } };
+}

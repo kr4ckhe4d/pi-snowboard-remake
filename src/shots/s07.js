@@ -5,6 +5,11 @@ import { track } from "../timeline.js";
 // facing right by 211.
 export default {
   id: "S07",
+  // T15: landing burst at 184 and a short spray while it rides out of the jump
+  fx: {
+    burst: [{ f: 184, n: 120, life: 26, size: 0.32, push: 1.4, lift: 1.6, op: 0.5, seed: 71 }],
+    spray: [{ f0: 186, f1: 196, n: 90, life: 22, size: 0.26, push: 1.2, lift: 1.2, op: 0.4, seed: 72 }],
+  },
   cast: ["rider", "stocking"],
   fov: 38,
   // T04: lens radius in world units at the focused plane: small for the close shots so the

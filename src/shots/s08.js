@@ -4,6 +4,10 @@ import { track } from "../timeline.js";
 // touches the cuff of the stocking (222-234); the camera eases back.
 export default {
   id: "S08",
+  // T15: board on its edge throwing spray while it reaches for the stocking cuff
+  fx: {
+    spray: [{ f0: 212, f1: 228, n: 150, life: 24, size: 0.28, push: 1.6, lift: 1.6, lat: 0.8, op: 0.5, seed: 81 }],
+  },
   cast: ["rider", "stocking"],
   fov: 32,
   // T04: lens radius in world units at the focused plane: small for the close shots so the

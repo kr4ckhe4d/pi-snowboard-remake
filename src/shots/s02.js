@@ -4,6 +4,8 @@ import { track } from "../timeline.js";
 // The camera stands nearly on the snow and creeps toward the rider.
 export default {
   id: "S02",
+  // T15: the star glint on the goggles and a light groove under the gliding board
+  fx: { glint: { f0: 32, f1: 49, s: 0.15 }, groove: { w: 0.26, step: 2.0 } },
   cast: ["rider"],
   fov: 30,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
@@ -17,7 +19,7 @@ export default {
   // The original's snow reads (185,165,186) and its sky (154,156,184): the pink lives around the
   // glow, the rest stays blue-purple, so the fill/ambient are lavender, not rose.
   light: {
-    sunColor: "#ffcbba", sunInt: 6.4, sunPos: [0.75, 0.16, -0.65],
+    sunColor: "#ffcbba", sunInt: 6.4, sunPos: [0.75, 0.3, -0.65],
     // T05 session 21: hemiInt 0.62 / ambInt 0.14 tried to deepen the original's long rider
     // shadow (rows 950-1250 left (179,163,187)): the remake has NO shadow there at all (botL ==
     // botR) - it is a shape/spray miss (T15), and the weaker shade light only darkened the

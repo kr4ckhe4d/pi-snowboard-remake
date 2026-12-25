@@ -5,6 +5,11 @@ import { track } from "../timeline.js";
 // right in front of the snowman.
 export default {
   id: "S04",
+  // T15: the carve behind the board (hand on the snow, body flat) throws a big plume 100-113
+  fx: {
+    groove: { w: 0.55 },
+    spray: [{ f0: 100, f1: 113, n: 340, life: 18, size: 0.16, push: 2.0, lift: 0.9, grav: 2.6, lat: 0.9, turb: 1.3, op: 0.34, seed: 41 }],
+  },
   cast: ["rider", "gift", "snowman", "banner2026"],
   fov: 36,
   // T04: lens radius in world units at the focused plane: small for the close shots so the

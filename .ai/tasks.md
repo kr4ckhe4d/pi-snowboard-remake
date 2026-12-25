@@ -486,11 +486,21 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
 
 ## Part 5: effects, closing, sound
 
-- [ ] **T15 Snow effects.** Groove behind the board with crumbly edges, spray from the cutting edge, bursts at take-off
+- [~] **T15 Snow effects.** Groove behind the board with crumbly edges, spray from the cutting edge, bursts at take-off
   and landing, the glittering cloud of S10, the fan of S12, crumbs of the hop in S15, star glint on the goggles in
   S02, sparkles around lit labels. All computed from `t`.
   Done when: sheets of S03, S04, S06, S10, S12 and S15 show spray at the same place and size as the original; repeat
   passes.
+  NOTE session 46: PARTIAL - built src/effects.js (groove ribbon w/ crumbly canvas texture, spray/burst/crumb/mist
+  particle pools, glitter column, label sparkles, goggle star sprite; all from t via hash1 seeds + the rider tracks,
+  ground events ask pathAt(te) for the take-off point because the velocity reverses in the air); wired in main.js
+  (anchor = post-trick board world pos, vel from the pos track, samplePath re-runs the ground trick for the groove);
+  fx windows in s01-s15. Sheets looked at: S03/S04/S06 spray at the right place/size, S15 veil+crumbs good, S02 glint
+  on the lens, S12 fan present (f405). LEFT: (1) S10 glitter column still too sparse vs the original at 351-360 -
+  just tuned (n 900, tw floor 0.55, size 0.12, off -0.4) but NOT re-sheetsed; (2) S02 sunPos y 0.16->0.30 (long-shadow
+  attempt) NOT verified against the colour gate; (3) full `check` NOT re-run since the effects wiring (baseline
+  out/check-t15-base.log: colour pre-existing 12.2/24.2, rest PASS); (4) S02 long rider shadow still missing -
+  diagnose the shadow camera at the low sun (see handoff).
 - [ ] **T16 Closing map and greeting.** S16 and S17: the groove with two ruts as geometry, lights running down it on the
   measured schedule (`trailLight`), glitter, lights on the trees, the eight names at their places and times, fade-out,
   blur into light spots, both lines of the greeting in the right fonts, sizes and places.

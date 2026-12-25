@@ -809,3 +809,16 @@ Session 7 (T03a finish, strips S09-S11):
   colour pre-existing FAIL 12.2/24.2, everything else PASS); compare sheets S03-2, S08-1, S10-2,
   S13-1 looked at - gift tag, stocking cuff, bell/wreath ribbon glyphs and the house sign glow with
   a warm halo, unlit frames (212/239/309) unchanged.
+
+## Session 46 (T15 snow effects)
+- Spray/groove/glitter are a pure function of t in src/effects.js: particles get fixed hash1 seeds, emission time
+  inside the window, flight from (t - te); no simulation, so repeat stays a function of time.
+- Ground events (take-off bursts, S10 glitter column) use pathAt(te) (the rider pos track at the emission frame),
+  NOT extrapolation of the current velocity: the velocity reverses during the jump, extrapolation landed the column
+  under the rider instead of at the take-off point.
+- The glitter column sits on the take-off point with a small picture-left offset (off [-0.4, 0]) because the remake's
+  S10 jump is a more in-place spin than the original's traveling jump (the original's cloud reads further left).
+- S02 sunPos y raised 0.16 -> 0.30 to test whether the missing long rider shadow is a grazing-angle shadow-camera
+  problem; UNVERIFIED against the colour gate - next session must check.
+- Groove ribbon y = 0.015 over the flat ground (normal-map lumps only); the red-material test proved it draws; the
+  read is a -35 L band, close to the original's subtlety.

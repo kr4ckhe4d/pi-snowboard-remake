@@ -7,6 +7,11 @@ const riderPos = track([[51, [-0.34, 0.08, -8.18]], [54, [-0.02, 0.32, -8.44]], 
 
 export default {
   id: "S03",
+  // T15: groove + spray from the cutting edge while the board carves round the gift
+  fx: {
+    groove: { w: 0.5 },
+    spray: [{ f0: 56, f1: 77, n: 320, life: 18, size: 0.16, push: 2.0, lift: 0.9, grav: 2.6, lat: 0.8, turb: 1.3, op: 0.32, seed: 31 }],
+  },
   cast: ["rider", "gift", "banner2026"],
   // T03d2: the 2026 cloth reads x1.34 at 51; 0.92 about the cloth centre brings 51/77/102/108 in
   scale: { banner2026: 0.92 },

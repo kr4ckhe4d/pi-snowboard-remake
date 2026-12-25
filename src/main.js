@@ -6,6 +6,7 @@ import { FPS, DURATION, shotAt, clamp } from "./timeline.js";
 import { buildScene, SNOW_COLOR } from "./scene.js";
 import { makeSky } from "./sky.js";
 import { makeSnow } from "./snow.js";
+import { makeEffects } from "./effects.js";
 import { makeCapybara, HIP_Y, LEG_LEN } from "./models/capybara.js";
 import { makeTreeModel, lookMaterials, treeGeometry, treeYaw, PARTS as TREE_PARTS } from "./models/tree.js";
 import { makeGift } from "./models/gift.js";
@@ -42,6 +43,10 @@ const skyDome = makeSky();
 scene.add(skyDome.mesh);
 const snowAir = makeSnow();
 scene.add(snowAir.group);
+// T15: groove, spray, bursts, glitter, crumbs, mist, glint and label sparkles
+const effects = makeEffects();
+scene.add(effects.group);
+window.__fx = effects; // debug handle for the tool's eval
 
 // T05: per-shot light. Every frame the rig is written from mod.light (or the defaults in
 // scene.js), so nothing leaks from one shot to the next; mod.sky feeds the dome (src/sky.js).
@@ -278,6 +283,8 @@ const GOGGLE_BASE = new THREE.Color("#e8f0f8");
 const labelLight = new THREE.PointLight("#ffdfb0", 0, 2.2, 2);
 scene.add(labelLight);
 const _gv = new THREE.Vector3();
+// T15: the lit labels hand their world position to the sparkle system
+const labelSlots = GLOW_NAMES.map(n => ({ name: n, pos: new THREE.Vector3(), g: 0, seed: GLOW_NAMES.indexOf(n) + 1 }));
 
 function applyGlow(t) {
   labelLight.intensity = 0;
@@ -293,6 +300,9 @@ function applyGlow(t) {
       if (L) {
         L.mat.color.copy(L.unlit).lerp(L.lit, g).multiplyScalar(1 + 1.4 * g);
         L.halo.material.opacity = 0.25 * g;
+        const slot = labelSlots[GLOW_NAMES.indexOf(name)];
+        slot.g = g;
+        L.mesh.getWorldPosition(slot.pos);
         if (g > 0.02) {
           L.mesh.getWorldPosition(_gv);
           // the tag board sits ~1 cm behind the glyph plane: standing the light ON the tag
@@ -442,7 +452,42 @@ function applyShot(mod, t) {
   }
   for (const name of Object.keys(objects)) if (!mod.place?.[name]) objects[name].position.set(0, 0, 0);
   applyGlow(t);
+  // T15: the snow effects. The anchor is the board's true (post-trick) world position; the
+  // groove path re-runs the same trick per past frame so it stays under the board on screen.
+  {
+    const riderOn = rider.root.visible;
+    let anchor = null, goggle = null;
+    const vel = _vel;
+    vel.set(0, 0, 0);
+    if (riderOn) {
+      rider.root.updateMatrixWorld(true);
+      anchor = rider.board.localToWorld(_anchor.set(0, 0, 0));
+      if (r.pos) {
+        const p0 = r.pos(tf - 1.5), p1 = r.pos(tf + 1.5);
+        vel.set((p1[0] - p0[0]) / 0.1, (p1[1] - p0[1]) / 0.1, (p1[2] - p0[2]) / 0.1);
+      }
+      goggle = rider.head.localToWorld(_goggle.set(0.09, 0.03, 0.17));
+    }
+    const C = camera.position;
+    const samplePath = fk => {
+      const rr = mod.rider || {};
+      if (!rr.pos) return null;
+      for (const [A, B] of JUMP_FRAMES) if (fk >= A - 2 && fk <= B + 2) return null;
+      const p = rr.pos(fk);
+      const off = rr.boardOff ? rr.boardOff(fk) : null;
+      const h = Math.max(0.01, p[1] + (off ? off[1] : 0) - 0.03);
+      const H = C.y;
+      let k = H / (H - h);
+      if (!(k > 0.3) || k > 3) k = 1;
+      return [C.x + (p[0] - C.x) * k, C.z + (p[2] - C.z) * k];
+    };
+    const pathAt = fk => (mod.rider?.pos ? mod.rider.pos(fk) : null);
+    effects.update({ tf, mod, camera, anchor, vel, samplePath, labels: labelSlots, riderVisible: riderOn, goggle, pathAt });
+  }
 }
+const _vel = new THREE.Vector3();
+const _anchor = new THREE.Vector3();
+const _goggle = new THREE.Vector3();
 
 let lastT = 0;
 

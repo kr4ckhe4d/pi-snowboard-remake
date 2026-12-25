@@ -6,6 +6,12 @@ import { track } from "../timeline.js";
 // (scripts/solve-t03c.mjs); the camera creeps up to it from the course side.
 export default {
   id: "S15",
+  // T15: crumbs of the hop under the banner and the low veil of the fly-past
+  fx: {
+    groove: { w: 0.5 },
+    crumbs: [{ f0: 503, f1: 508, n: 80, life: 20, size: 0.05, push: 1.0, lift: 1.8, grav: 7, op: 0.9, grow: 0.2, seed: 151 }],
+    spray: [{ f0: 507, f1: 516, n: 120, life: 20, size: 0.24, push: 1.8, lift: 0.7, grav: 2.6, lat: 0.7, op: 0.35, seed: 152 }],
+  },
   cast: ["rider", "banner2027"],
   // T03f: with the cameras re-solved under the measured horizons the cloth reads x1.0 at every
   // key, so the T03d2 scale track (1.35 at 498) is gone - scale 1 everywhere

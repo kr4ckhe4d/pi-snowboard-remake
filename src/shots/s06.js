@@ -4,6 +4,12 @@ import { track } from "../timeline.js";
 // it rides left upright, the bauble leaves right (165) and it pops off the snow at 167-169.
 export default {
   id: "S06",
+  // T15: spray at the carve (150) and a burst as it pops off the snow (167)
+  fx: {
+    groove: { w: 0.5 },
+    spray: [{ f0: 146, f1: 158, n: 300, life: 18, size: 0.16, push: 2.0, lift: 0.9, grav: 2.6, lat: 0.8, turb: 1.3, op: 0.32, seed: 61 }],
+    burst: [{ f: 167, n: 90, life: 22, size: 0.3, push: 1.2, lift: 2.0, op: 0.5, ground: true, seed: 62 }],
+  },
   cast: ["rider", "bauble"],
   fov: 36,
   // T04: lens radius in world units at the focused plane: small for the close shots so the

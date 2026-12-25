@@ -5,6 +5,11 @@ import { track } from "../timeline.js";
 // Camera solved from the beanie boxes at 372/384/392 (h 0.86-0.95, D 5.4-6.0), beanie at [-1.1,-0.2].
 export default {
   id: "S11",
+  // T15: the landing of the S10 spin bursts the snow at 361
+  fx: {
+    burst: [{ f: 361, n: 120, life: 26, size: 0.32, push: 1.5, lift: 1.7, op: 0.5, seed: 111 }],
+    spray: [{ f0: 362, f1: 372, n: 90, life: 22, size: 0.24, push: 1.1, lift: 1.1, op: 0.4, seed: 112 }],
+  },
   cast: ["rider", "beanie"],
   fov: 34,
   // T04: lens radius in world units at the focused plane: small for the close shots so the

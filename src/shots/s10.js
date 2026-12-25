@@ -7,6 +7,13 @@ import { track } from "../timeline.js";
 // box at 273 (h 0.92, D 7.0), low, tilting up with the jump.
 export default {
   id: "S10",
+  // T15: spray at the turn (327), the take-off burst (345) and the glittering cloud of the spin
+  fx: {
+    groove: { w: 0.5 },
+    spray: [{ f0: 324, f1: 334, n: 280, life: 18, size: 0.16, push: 2.0, lift: 0.9, grav: 2.6, lat: 0.8, turb: 1.3, op: 0.32, seed: 101 }],
+    burst: [{ f: 345, n: 150, life: 30, size: 0.34, push: 1.6, lift: 2.4, op: 0.55, ground: true, seed: 102 }],
+    glitter: [{ f0: 344, f1: 360, n: 900, life: 34, spread: 0.55, rise: 0.5, colH: 3.0, size: 0.12, op: 0.95, off: [-0.4, 0], seed: 103 }],
+  },
   cast: ["rider", "bell", "wreath"],
   fov: 36,
   // T04: lens radius in world units at the focused plane: small for the close shots so the

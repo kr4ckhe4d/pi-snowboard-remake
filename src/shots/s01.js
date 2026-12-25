@@ -5,6 +5,8 @@ import { track } from "../timeline.js";
 // World: the camera looks along -z, picture-right is +x, the snow is y = 0 (src/solve.js).
 export default {
   id: "S01",
+  // T15: powder mist behind the rider as it comes out of the gate
+  fx: { mist: [{ f0: -6, f1: 31, n: 70, life: 45, size: 0.8, op: 0.12, rise: 0.45, seed: 11 }] },
   cast: ["rider", "banner2026"],
   fov: 34,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
