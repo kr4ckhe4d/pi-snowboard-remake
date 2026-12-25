@@ -409,7 +409,7 @@ for (const id of ids) {
         const byaw = c.th - rootYawAt(f); // lift handled later; err is lift-invariant except the prior
         const [p, e] = descend([byaw, c.roll, c.pitch, ...curOff(f)], ctx, mod, f);
         const cc = contact(ctx.cam);
-        ref.push({ th: c.th, roll: p[1], pitch: p[2], off: p.slice(3), err: e, slope: cc.slope, side: cc.side, end: cc.end, tilt: cc.tilt, low: +cc.low.toFixed(2) });
+        ref.push({ th: c.th, wth: rootYawAt(f) + p[0], roll: p[1], pitch: p[2], off: p.slice(3), err: e, slope: cc.slope, side: cc.side, end: cc.end, tilt: cc.tilt, low: +cc.low.toFixed(2) });
       }
       if (HARDSIDE) {
         // the gate's own limits: side must match, slope within 20 (circ180), END keys end <= 35.
@@ -517,7 +517,7 @@ for (const id of ids) {
     const { f, c } = chain[i];
     const leg = i ? turnedOP(chain[i - 1].c.th, chain[i - 1].c.roll, chain[i - 1].c.pitch, c.th, c.roll, c.pitch) : 0;
     total += leg;
-    console.log(`  f${f}  th ${(c.th * 180 / Math.PI).toFixed(0).padStart(4)}  roll ${c.roll.toFixed(2).padStart(5)}  pitch ${c.pitch.toFixed(2).padStart(5)}  off [${c.off.map(v => v.toFixed(2)).join(", ")}]  leg ${leg.toFixed(0).padStart(3)} (${(leg / (i ? f - chain[i - 1].f : 1)).toFixed(1)}/f)  err ${c.err.toFixed(1)}  slope ${c.slope} ${c.side} end ${c.end} tilt ${c.tilt} low ${c.low}`);
+    console.log(`  f${f}  th ${(c.th * 180 / Math.PI).toFixed(0).padStart(4)}  wth ${((c.wth ?? c.th) * 180 / Math.PI).toFixed(0).padStart(4)}  rootYaw ${(rootYawAt(f) * 180 / Math.PI).toFixed(0).padStart(4)}  roll ${c.roll.toFixed(2).padStart(5)}  pitch ${c.pitch.toFixed(2).padStart(5)}  off [${c.off.map(v => v.toFixed(2)).join(", ")}]  leg ${leg.toFixed(0).padStart(3)} (${(leg / (i ? f - chain[i - 1].f : 1)).toFixed(1)}/f)  err ${c.err.toFixed(1)}  slope ${c.slope} ${c.side} end ${c.end} tilt ${c.tilt} low ${c.low}`);
   }
   console.log(`  chain total ${total.toFixed(0)} deg (limit ${TURN[mod.id.toUpperCase()]})`);
   // typed values: the chain thetas lifted to run on continuously (first key closest to the
