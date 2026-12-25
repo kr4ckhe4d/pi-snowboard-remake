@@ -136,6 +136,14 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   trees outside the picture, falling flakes. S02 gets its own sunset light with the sun behind a tree.
   Done when: average colour difference in `check` <= 12, and on the sheets of S01, S02, S04, S09, S12 and S14 the
   snow has the same colours in light and shade as the original (name them in the handoff).
+  NOTE session 19: PARTIAL - colour 14.15 -> 13.7 (limit 10), worst f134 25.4 (limit 17). Sky
+  gradient steepened (smoothstep 0->0.12) + clouds shrunk + glow re-tuned: top-zone L+ fixed across
+  S03/S04/S07/S08/S12/S13/S14 (S08 16.2->13.4, S14 11.0->10.0, S12 14.1->12.2, S13 17.3->16.1,
+  S07 13.8->12.1). S01 21.6->18.7 (two x-wall shade casters, band now lands but too dark/wide and
+  static where the original's disappears by f31); S12 late dive shaded walls + dark tree row work;
+  S02 regressed 17.9->20.1 (rider size/height = T09 + glow still wide); S11 10.2->11.4 (check).
+  Left: mean 13.7 vs 12 - the residual is S05 24.7 (pose, T09), S02 20.1 (T09), trees S04/S09/T06,
+  props S03/S13; the six done-when sheets with named snow colours still not done.
   NOTE session 18: PARTIAL - colour 15.8 -> 14.15 (limit 10), worst f134 26.2 (limit 17). Done: sky dome per shot
   (src/sky.js), re-balanced light rig (strong low sun + cool shade, calibrated with the pipe inverse), snow surface
   (periodic normal-map lumps + mottle), per-shot snow albedo / sky / light, S02 sunset, shade-band casters

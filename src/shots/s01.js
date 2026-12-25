@@ -12,10 +12,13 @@ export default {
   lens: 0.045,
   sky: { top: "#7a94a8" },
   snow: 1.0,
-  // T05: firs outside the picture cast the blue bands across the foreground snow
+  // T05: firs outside the picture cast the blue bands across the foreground snow. Measured on the
+  // original f9: the band is a near-horizontal strip at rows ~870-1280 (world z -2..-7), the trees
+  // behind it stay lit. Two low walls along x to the left: their shadow strips (along the sun,
+  // (0.86,0,-0.5)) cover that strip without reaching the trees at z -7..-12.
   shade: [
-    { p: [-9.1, 2.1], h: 2.6, w: 18, yaw: -1.044 },
-    { p: [-7, -6], h: 3, w: 14, yaw: -1.044 },
+    { p: [-9.9, -2.2], h: 3.2, w: 7, yaw: 0, box: true },
+    { p: [-7, -0.5], h: 3.2, w: 10, yaw: 0, box: true },
   ],
   cam: {
     pos: track([[0, [0.04, 1.23, -1.22]], [9, [-0.03, 0.92, -0.46]], [21, [-0.03, 0.85, 0.14]], [31, [0.03, 0.84, 1.54]]]),

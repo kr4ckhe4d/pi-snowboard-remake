@@ -14,9 +14,17 @@ export default {
   lens: 0.006,
   sky: { top: "#6f8b9c" },
   snow: 0.99,
+  // T05: the dive's shade is less blue than the global rig's (keys S12 snowShade #9298af,
+  // B-R 29 vs 40 elsewhere): a calmer sky/hemi light for the shaded slope
+  light: {
+    hemiColor: "#a8aab8", hemiGround: "#9c9aa8", skyColor: "#98a4c0", fillColor: "#babcd4",
+  },
+  // T05: from 420 on the camera dives into the shade of the left tree row: two low walls outside
+  // the picture cast the wide soft band over the whole slope (the original's snow there reads
+  // (150,145,170), not sunlit 220). f = frame window: before 420 the same ground is sunlit.
   shade: [
-    { p: [-9, -20], h: 3, w: 16, yaw: -1.044 },
-    { p: [-11, -8], h: 2.6, w: 14, yaw: -1.044 },
+    { p: [-8, -17], h: 12, w: 30, yaw: -1.044, box: true, f: [420, 454] },
+    { p: [-7, -12], h: 6, w: 30, yaw: -1.044, box: true, f: [420, 454] },
   ],
   cam: {
     pos: track([
@@ -65,6 +73,10 @@ export default {
     { t: "tree", p: [-7, -150], s: 6.5, y: -2.9, f: [400, 454] }, { t: "tree", p: [-4, -170], s: 7.0, y: -3.1, f: [400, 454] },
     { t: "tree", p: [-1, -155], s: 6.6, y: -2.9, f: [400, 454] }, { t: "tree", p: [2, -175], s: 7.2, y: -3.2, f: [400, 454] },
     { t: "tree", p: [5, -160], s: 6.7, y: -3.0, f: [400, 454] }, { t: "tree", p: [8, -180], s: 7.0, y: -3.1, f: [400, 454] },
+    // T05: the dark shaded spruces of the dive's top band (original f444-454 rows 0-300 read
+    // (94,93,95)); along the left of the course, only inside the dive
+    { t: "tree", p: [-5, -34], s: 4.5, c: "#414b52", f: [420, 454] }, { t: "tree", p: [-7, -44], s: 5.0, c: "#414b52", f: [420, 454] },
+    { t: "tree", p: [-3.5, -32], s: 4.0, c: "#4a545c", f: [420, 454] }, { t: "tree", p: [-5.5, -38], s: 4.5, c: "#414b52", f: [420, 454] },
     { t: "hill", p: [-40, -260], s: 40, f: [400, 454] }, { t: "hill", p: [30, -300], s: 55, f: [400, 454] },
     { t: "hill", p: [-10, -340], s: 70, f: [400, 454] },
   ],

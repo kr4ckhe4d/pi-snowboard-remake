@@ -3,45 +3,52 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-T05 (snow, sky and light) is `[~]` PARTIAL after session 18. The colour gate went 15.8 -> 14.15
-(limit 10; worst frame f134 26.2, limit 17). Everything else passes: contract, cuts, repeat 0.00,
-place median 1.8 / p90 4.4, size 96%, horizon 94/94, glow, texts, player 60 fps, own work, errors.
+T05 (snow, sky and light) is `[~]` PARTIAL after session 19. The colour gate went 14.15 -> 13.7
+(limit 10; worst frame f134 25.4, limit 17). Everything else passes: contract, cuts, repeat 0.00,
+place 1.8/4.4 0 missing, size 96%, horizon, glow, texts, player 60 fps, own work, errors.
+Per shot (session 19 end): S05 24.7, S02 20.1, S01 18.7, S13 16.1, S04 15.9, S03 14.4, S15 13.7,
+S06 13.4, S08 13.4, S16 13.4, S09 13.0, S10 12.2, S12 12.2, S07 12.1, S17 11.5, S11 11.4, S14 10.0.
+The done-when mean <= 12 is NOT reached and the six done-when sheets (S01 S02 S04 S09 S12 S14 with
+the snow light/shade colours named) are NOT yet compared - see "Next step".
 
-Session 18 built, all committed (see `git log` for the two wip commits):
-- **src/sky.js** (new): sky dome (BackSide sphere r 480, renderOrder -10, depthWrite false):
-  gradient hor->top by smoothstep(0, 0.28, dir.y), five small static cloud puffs, optional sun
-  glow (pow(s,60)*1.6 + pow(s,8)*0.35). `setShot(mod)` reads `mod.sky = {top, hor, cloud,
-  cloudAmt, sunDir, sunCol, sunAmt}`; defaults in DEFAULTS. Colours are invpipe-calibrated (see
-  "Calibration" below) so the rendered sky equals keys.json skyTop.
-- **src/scene.js**: light rig re-balanced (sun #ffe2c0 6.7 from (-6,2.2,3.5); hemi #9fb4d4/
-  #8f9bb7 0.85; sky light #8fb0e0 0.8 from (2.5,9,-2); fill #b0c4e0 0.5; amb #cfd8e8 0.15) so
-  sunlit snow renders (222,214,214) and shade (sky-only) (150,160,186). `makeSnowSurface()`:
-  periodic value-noise normal map (3 octaves, tile ~11 m at repeat 70) + warm/cool mottle map
-  (repeat 9) on the ground; exports SNOW_COLOR "#ded5d7".
-- **src/snow.js** (new): falling flakes (240 points wrapped in a 26x9x26 box around the camera)
-  and glints (700 additive twinkle points over +-55 m), both pure functions of t via uniforms.
-- **src/main.js**: `applyLight(mod)` writes every light + `ground.material.color` (mod.snow scalar)
-  + skyDome.setShot each applyShot; `shadeGroup(mod)` builds per-shot off-screen shadow casters
-  from `mod.shade = [{p:[x,z], h, w, yaw}]` (cones, castShadow, never in frame); decor bank/hill
-  and cone-tree materials follow mod.snow / the pale snow-laden colour #8ba093 (`dark` keeps #25443b).
-- **src/film.js**: lens() re-derives baseSun/baseSky from the light positions each drawing.
-- **src/shots/s01..s17.js**: every shot got `sky:` and `snow:` (albedo scalar); S02 also `light:`
-  (sunset) ; S01/S04/S05/S09/S12/S14 got `shade:` casters; S01 edge trees enlarged (s 2.4-4.2).
+Session 19 changes (all committed):
+- **src/sky.js**: gradient now `mix(uHor, uTop, smoothstep(0.0, 0.12, d.y))` (was 0.28): the old
+  curve kept blending the pale horizon colour up to ~16 deg elevation so the frame top never reached
+  the calibrated `sky.top` hex - that was the systematic top-zone L+11..14 of S03/S04/S07/S08/S12/
+  S13/S14. Cloud puffs shrunk (blob radii 0.10/0.075/0.11, extra puffs 0.35/0.3), DEFAULTS cloudAmt
+  0.25, hor #c9c2c1. Sun glow now `pow(s,40)*1.6 + pow(s,5)*0.5`.
+- **src/main.js**: `shadeGroup` supports `s.box` (BoxGeometry(w, h, 0.6) wall, `s.w` = length,
+  yaw rotates it) and `s.f` frame windows; new `shadeWindow(mod, tf0)` called from applyShot hides
+  casters outside their window (hidden mesh casts no shadow - intended for windows). Defaults
+  hemiInt 0.95 (was 0.85), ambInt 0.18 (was 0.15) to lift the shade bands a little.
+- **src/shots/s01.js**: shade = two walls along x: `{p:[-9.9,-2.2], h:3.2, w:7, yaw:0, box:true}`
+  and `{p:[-7,-0.5], h:3.2, w:10, yaw:0, box:true}`. Measured on original f9: the band is a
+  near-horizontal strip rows ~870-1280 (world z -2..-7), trees behind lit.
+- **src/shots/s02.js**: sky top #778bae, sunDir [0.24,0.09,-0.97], sunAmt 1.2; light sunColor
+  #ffcbba 6.4, hemi #a49ac6/#7f7da6 0.8, sky #8a86c0 0.85, fill #a89cc4 0.5, amb #a6a2c0 0.22;
+  snow 0.92; decor trees `c:"#b0a6b8"` (backlit, not dark fir).
+- **src/shots/s12.js**: shade = two gated walls `{p:[-8,-17], h:12, w:30, yaw:-1.044, box:true,
+  f:[420,454]}` and `{p:[-7,-12], h:6, w:30, yaw:-1.044, box:true, f:[420,454]}` (the dive's slope
+  is shaded in the original, f426-454); dark shaded spruce row `c:"#414b52"/"#4a545c"` at
+  [-5,-34] s4.5, [-7,-44] s5, [-3.5,-32] s4, [-5.5,-38] s4.5, f [420,454]; per-shot light
+  (hemi #a8aab8/#9c9aa8, sky #98a4c0, fill #babcd4) because keys S12 snowShade is less blue.
+  Effect: f444 20.4->17.4, f450 22.8->15.1, f454 22.5->15.9.
 
 ## Last session
-Session 18 = T05 partial as above. Measured: check mean colour 14.15, per shot: S05 24.9, S01 21.6,
-S02 17.9, S13 17.3, S08 16.2, S04 16.0, S03 14.5, S12 14.1, S15 14.1, S16 13.5, S06 13.5, S09 13.0,
-S07 13.8, S10 12.3, S17 11.2, S14 11.0, S11 10.2.
+Session 19 = T05 partial as above. Measured at end: check mean 13.7, worst f134 25.4; per shot list
+above. No visual sheet review was done after the last edits except stills f9/f21/f40/f222/f444/f450
+(pixel-row measurements, see "Measured numbers").
 
 ## Measured numbers
-- check (end of session): place PASS 1.8/4.4 0 missing; (the check ran while the flake/glint
-  points were still disabled by a failed bisect restore - they are re-enabled now and repeat
-  was re-verified 0.00; they are sparse additive sprites, colour impact negligible); size 96%; horizon PASS; repeat 0.00;
-  player 60 fps; console clean; colour FAIL 14.15 (limit 10) worst f134 26.2 (limit 17).
-- Target snow colours from keys.json (rendered sRGB): sunlit 216-231 (S13 reads 185-200, S09/S14
-  ~211, S16 ~229), shade #8f9bb7..#9aa2b7 (143-160,155-185). My sunlit snow now (221,212,212).
-- Zone error mass is still: top zone (sky/trees) and, in S05/S12, the middle/bottom snow where the
-  original has wide blue shade bands and snow-laden spruces and mine has pale cones + flat snow.
+- check (end of session): all lines PASS except colour 13.7 (limit 10), worst f134 25.4 (limit 17).
+- Pixel rows (remake minus original, per 140-row band) after session 19 edits, from stills:
+  f9: rows 700-1280 band too dark/wide (-23..-69 R): the walls land but cover the full width and
+  f21/f31 too (original band: f9 rows 870-1280 left+full, f21 rows 700-1000, f31 none).
+  f444/450/454: rows 0-140 good, rows 140-420 the dark tree row overshoots (-60..-119: original is
+  mid-bright lit snow-laden spruce there), rows 560-1280 now slightly too dark/blue (-14..-45, b-8).
+- Target snow colours from keys.json (rendered sRGB): sunlit 216-231, shade #8f9bb7..#9aa2b7
+  (143-160,155-185) in S01, but S12 shade #9298af (146,152,175) and S05 "snowShade" #221f4b is the
+  dark board/boots region, NOT snow. My sunlit snow (222,213,214); my shade band (137,154,184).
 
 ## Rubric scores
 Not reviewed (T05 is a pipeline/look task; the rubric is scored in T18-T21).
@@ -50,9 +57,10 @@ Not reviewed (T05 is a pipeline/look task; the rubric is scored in T18-T21).
 `invpipe(t)` inverts the post pass (exposure 1.1 -> ACES -> contrast 1.02 -> sat 1.05 -> sRGB) and
 gives the scene-linear colour that renders as target t; the scene hex is l2s(invpipe(t)). Verified
 pairs: skyTop (134,172,194) -> linear (0.155,0.254,0.354); snowLit (222,214,214) -> (0.652,0.539,
-0.539); snowShade (150,160,186) -> (0.189,0.215,0.311); S02 skyTop (148,154,185) -> (0.183,0.198,
-0.305). The per-shot `sky.top` hexes in the shot files are these values; keep them in sync if the
-post-pass knobs in film.js compMat change.
+0.539); snowShade (150,160,186) -> (0.189,0.215,0.311). The per-shot `sky.top` hexes in the shot
+files are these values; keep them in sync if the post-pass knobs in film.js compMat change. NOTE
+session 19: with the gradient now smoothstep(0,0.12,d.y) the frame-top rows are ~pure uTop, so the
+hexes land where they were calibrated; the horizon band (#c9c2c1 default) now lives below ~7 deg.
 
 ## Gotchas (carry forward every one that still applies)
 - Start Chrome only through `tools/film.mjs` (it picks the graphics card with room). **Never run two
@@ -89,8 +97,9 @@ post-pass knobs in film.js compMat change.
 - **The original is NOT one consistent world**: use PER-SHOT scale (`scale` field) and per-shot
   `riderScale`; now also per-shot `snow` albedo and `sky`/`light`.
 - DECOR: per-shot arrays `decor` drawn by `decorGroup`; `d.y` sinks, `d.sx` narrows the fir, `d.f` frame
-  window, `t: "bank"` snow box, `t: "hill"` sphere. Decor is NOT measured by place/horizon gates, but
-  the COLOUR gate sees every decor pixel - skyline changes are NOT gate-safe for colour any more.
+  window, `t: "bank"` snow box, `t: "hill"` sphere, `d.c` overrides the fir colour. Decor is NOT measured
+  by place/horizon gates, but the COLOUR gate sees every decor pixel - skyline changes are NOT gate-safe
+  for colour any more.
 - Each cut has its OWN camera; camera tracks need not be continuous between shots (S16->S17 must be).
 - The S15 banner is clipped full-width at 498/501/522/525; S15 488-492 is a PAN (banner out of picture).
 - `node_modules/three` symlink exists for Node-side three imports; gitignored.
@@ -104,30 +113,36 @@ post-pass knobs in film.js compMat change.
 - **Reference frames are 3-digit padded**: reference/frames/060.jpg.
 - GLSL: `half` is a reserved word (snow.js hit it); `mulberry32()` returns a FUNCTION - use `makeRng()`
   for `{next,...}`.
-- **three.js: `visible=false` objects do NOT cast shadows** (projectObject returns early), so the
-  shade casters are visible meshes placed off-screen instead.
-- **Shade-band geometry**: sun base dir (-0.82,0.30,0.48); a caster of height h throws its shadow
-  (7.1,-4.1)*(h/2.6) away from the sun, i.e. toward +x,-z; the band runs along (0.483,0,0.829).
-  Casters must stay within +-16 m of the focus (the sun shadow camera) and their bands must not fall
-  below the picture bottom: at S01 f0-f9 (camera y ~1, looking slightly down) a band centre closer
-  than ~4 m in front of the camera is OUT of frame - use band centre z ~ -6 (caster p [-9.1,-1.9]).
+- **three.js: `visible=false` objects do NOT cast shadows** (projectObject returns early); shade
+  casters are visible meshes placed off-screen, and shade `f` windows use hidden = no shadow on purpose.
+- **Shade-band geometry**: sun base dir (-0.82,0.30,0.48), elevation ~17.6 deg: a wall of height h
+  throws its shadow 3.15*h along n=(0.865,0,-0.5) from its base line; a wall along x at z0 shades
+  z0..z0-1.57*h (plus wobble penumbra). A wall along L=(0.48,0,0.83) (yaw -1.044) shades a diagonal
+  strip whose far end reaches the decor trees - avoid unless the trees may be shaded.
+- **Shade casters with `f` are switched off outside the window by shadeWindow() in applyShot.**
 - The colour gate compares 90x160 downsampled Lab means in 144 cells; zone strings top/mid/low are
   remake-minus-original per third of the picture height. Use them (and per-shot means) to steer.
+- **The original S01 foreground band is frame-dependent** (present f0/f9, partial f21, gone f31):
+  a static world shadow cannot match all of them; gate the walls or accept a residual at f21/f31.
 
 ## Known problems / blockers
-- T05 left: colour 14.15 vs 10. Worst contributors and what is left:
-  - S05 24.9: mid zone L+16..21 - my snow/pale cones too bright where the original has shade and
-    snow-laden spruces; the dark right-bottom of f134 in the original is board+boots (pose, T09/T10).
-  - S01 21.6: low zone L+8..15 b+6..13 - the foreground shade band still does not land in frame at
-    f0/f9/f21 (move caster to p [-9.1,-1.9], w 26 and re-measure); top zone now matches (trees fixed).
-  - S02 17.9: sunset reads too pink/saturated and the sky pink spreads over the whole lower sky
-    (original keeps blue-purple with pink only around the sun glow): soften sunColor toward #ffb49a
-    was tried; next try hor #a89ab8 kept but glow radius larger, and check snow pink (keys 218,193,206).
-  - S13 17.3: snow albedo 0.9 applied; remaining is house/goggles region (low zone 25.7) - prop look, T13.
-  - S12 14.1 (f444/450/454 L+26..28): whole frame too bright vs original's shaded snow + dark tree
-    row at top: check whether the S12 shade bands actually render at 444-454 (still f450 was being
-    looked at when context ran out) and consider a darker top tree row or a band across the mid snow.
-  - S03 f54 23.6: gift stand-in too bright/yellow where the original is a blurred beige gift - prop colour, T11.
+- T05 left: colour 13.7 vs 12. Worst contributors and what is left:
+  - S05 24.7 (3 frames): the original rider is CROUCHED, wide and low (head top ~1.08 world vs 1.30
+    of the stand-in) so my mid zone is bright snow where the original is dark jacket. riderScale is
+    the wrong lever (lifts the head, worsens place). This is T09 pose work - do not redo it in T05.
+  - S02 20.1 (3 frames): same rider-too-big/too-high problem (place y-44..-95); mid L-2..-6 b-6.
+    The glow is moderate now (sunAmt 1.2); try sunAmt 1.0 if the top L+3..9 persists. T09 again.
+  - S01 18.7: band lands (rows ~750-1280) but too dark (137,154,184 vs original band mean
+    (165,170,196); keys snowShade (145,156,185) says full shade IS darker - the original band is
+    partly sunlit, so make the coverage partial or the walls shorter) and static over f0-f31 where
+    the original's disappears: gate the walls f [0,15] or [0,24] and re-measure rows 850-1150 L/R.
+  - S12 12.2: good now; the dark tree row overshoots rows 140-420 at 444-454 (L-60..-119): shrink
+    it (s ~3-3.5, z -45..-60) or drop it and let the walls + a lit pale row do the top.
+  - S13 16.1 / S03 14.4: prop colour (house/goggles, gift beige) = T11/T13.
+  - S04 15.9 / S09 13.0 / S16 13.4: tree shape/density = T06 (my cones are too small/sparse where
+    the original has snow-laden spruces filling the top).
+  - S11 11.4 was 10.2 before session 19: check its zones after the gradient change (only regression
+    besides S02).
 - T06 skyline residuals: S09/S12/S17 rows are bare pale cones (colour ok now, shape not); S10 360
   window ends at 345; original trees are snow-laden spruces with baubles and lights.
 - The 10 pose reads left by T03d3 (S05 126/134, S07 204/211, S10 309/333, S11 361) are T09/T10's.
@@ -136,11 +151,20 @@ post-pass knobs in film.js compMat change.
   detached under boots (T10/T15); S12 near-foreground beanie at 420 (placement).
 
 ## Next step
-Finish T05: (1) move the S01 shade caster to p [-9.1,-1.9] w 26 and verify the foreground band lands
-in frame at f0/9/21 (measure rows y850-1150 left vs right against the original: orig f9 left
-(147-157,158-165,186-192) shade, right sunlit); (2) look at still f450 and make the S12 bands render
-or darken the S12 top row; (3) soften S02 pink; (4) re-run `check` until mean <= 12 and worst <= 17;
-(5) regenerate compare sheets of S01, S02, S04, S09, S12, S14 and NAME the snow light/shade colours
-in this handoff (done-when list); (6) then tick T05, commit, task_complete. If the gate stalls above
-12 because of prop/rider/prop-colour detail (gift beige, snowman, house), say so in the handoff and
-consider asking for a split task (T05b) rather than doing T11-T13 work inside T05.
+Finish T05, in this order:
+1. S01: add `f: [0, 15]` (try [0,24]) to the two shade walls; render stills f0 f9 f21 and measure
+   rows 850-1150 left vs right against the original (orig f9 left (154,161,189) right (180,179,200);
+   orig f21 rows 1120-1280 sunlit (197,192,207)). If the band still reads too dark, shorten wall B
+   (w 6) so the band covers only part of the strip.
+2. S12: shrink the dark row (s 3-3.5, move to z -45..-60) or delete it; re-measure f444/450 rows
+   140-420 (want (140,141,152)-(183,179,190), currently (36,43,65)-(83,93,114)).
+3. S11: read its per-frame zones in out/check.json; if the gradient change caused the 10.2->11.4,
+   nudge its sky.top or hor.
+4. S02: try sunAmt 1.0; keep everything else (its mid error is T09's rider).
+5. Re-run `check` until mean <= 12. If the residual is S05/S02 rider pose and T06 trees only, say so
+   in the handoff and split T05b (the colour gate's prop/tree/rider remainder) instead of doing
+   T06/T09/T11-T13 work inside T05.
+6. Then the done-when sheets: `compare S01 S02 S04 S09 S12 S14`, look at them, and NAME the snow
+   light/shade colours per shot in this handoff (e.g. "S01 sunlit (222,213,214) / shade (150,160,186)
+   vs original (...)").
+7. Tick T05, commit, task_complete.

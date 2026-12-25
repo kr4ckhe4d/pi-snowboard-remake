@@ -292,3 +292,19 @@ Session 7 (T03a finish, strips S09-S11):
   rendered sky equals keys.json skyTop after exposure 1.1 + ACES + grade + sRGB.
 - applyLight must reset sky.position as well as sun.position: film.js lens() re-derives the wobble
   base from the light positions each drawing, and the sky light drifted between shots (repeat 1.7).
+
+## Session 19 (T05 colour continue)
+- Sky gradient steepened to smoothstep(0,0.12,d.y): the old 0.28 kept blending the pale horizon
+  colour up to ~16 deg elevation, so the frame-top never reached the calibrated sky.top hex; this
+  was the systematic top-zone L+11..14 of S03/S04/S07/S08/S12/S13/S14. Fixed in one line.
+- Cloud puffs shrunk (radii 0.10/0.075/0.11, cloudAmt default 0.25): they covered whole shot tops.
+- S01 shade modelled as two low walls along x (not one wall along L): measured on original f9 the
+  band is a near-horizontal strip at rows ~870-1280 (world z -2..-7) with the trees behind lit.
+  A wall along L (0.48,0,0.83) puts its strip diagonally over the trees (they rendered dark) and
+  cannot leave the f21/f31 foreground sunlit: the original band is frame-dependent, so the walls
+  still need an f window (next session) and even then f21 keeps a residual.
+- S05 rider: uniform riderScale is the WRONG lever - the original S05 rider is crouched, wide and
+  low (head top ~1.08 world vs 1.30 of the stand-in); scaling lifts the head and worsens place.
+  Left to T09 poses. Same for S02 mid-zone darkness (rider too big/high there).
+- S12 late dive: two gated shade walls (f 420-454) + a dark shaded spruce row reproduce the
+  original's shaded slope and dark top band; the dark row still overshoots rows 140-420.

@@ -52,11 +52,11 @@ function applyLight(mod) {
   sky.position.set(...(L.skyPos || [2.5, 9, -2]));
   hemi.color.set(L.hemiColor || "#9fb4d4");
   hemi.groundColor.set(L.hemiGround || "#8f9bb7");
-  hemi.intensity = L.hemiInt ?? 0.85;
+  hemi.intensity = L.hemiInt ?? 0.95;
   fill.color.set(L.fillColor || "#b0c4e0");
   fill.intensity = L.fillInt ?? 0.5;
   amb.color.set(L.ambColor || "#cfd8e8");
-  amb.intensity = L.ambInt ?? 0.15;
+  amb.intensity = L.ambInt ?? 0.18;
   // T05: the original's snow reads different bright in different shots (keys.json snowLit runs
   // from 185 in S13 to 229 in S16), so each shot may scale the snow albedo
   ground.material.color.set(SNOW_COLOR).multiplyScalar(mod.snow ?? 1);
@@ -72,20 +72,38 @@ function shadeGroup(mod) {
   const g = new THREE.Group();
   for (const s of mod.shade || []) {
     const h = s.h ?? 2.6, r = s.r ?? 1.5;
+    // s.box: a long low wall of firs outside the picture (scale it along its own x): its shadow
+    // is a clean wide band across the snow, the blue band of the original
     const m = new THREE.Mesh(
-      new THREE.ConeGeometry(r, h, 8),
+      s.box ? new THREE.BoxGeometry(1, 1, 1) : new THREE.ConeGeometry(r, h, 8),
       new THREE.MeshStandardMaterial({ color: "#2c4a3e", roughness: 1 })
     );
-    m.position.set(s.p[0], h / 2 - 0.2, s.p[1]);
+    if (s.box) {
+      m.scale.set(s.w ?? 20, h, 0.6);
+      m.position.set(s.p[0], h / 2 - 0.2, s.p[1]);
+    } else {
+      m.position.set(s.p[0], h / 2 - 0.2, s.p[1]);
+      if (s.w) m.scale.x = (s.w / 2) / r; // a wall of firs: the band it casts is as wide as w
+    }
     if (s.yaw) m.rotation.y = s.yaw;
-    if (s.w) m.scale.x = (s.w / 2) / r; // a wall of firs: the band it casts is as wide as w
     m.castShadow = true;
     m.receiveShadow = false;
+    m.userData.f = s.f; // frame window: outside it the caster is hidden and casts no shadow
     g.add(m);
   }
   scene.add(g);
   shadeCache.set(mod.id, g);
   return g;
+}
+
+// T05: shade casters with a frame window are switched off outside it (a hidden mesh casts no
+// shadow, which is what the window wants: the band appears when the camera dives into it)
+function shadeWindow(mod, tf0) {
+  const g = shadeGroup(mod);
+  for (const m of g.children) {
+    const f = m.userData.f;
+    m.visible = !f || (tf0 >= f[0] && tf0 <= f[1]);
+  }
 }
 
 // ---- the cast: one rider rig and one group per thing; shots switch visibility and places
@@ -281,7 +299,7 @@ function applyShot(mod, t) {
   applyLight(mod);
   for (const [id, g] of decorCache) g.visible = id === mod.id;
   for (const [id, g] of shadeCache) g.visible = id === mod.id;
-  shadeGroup(mod);
+  shadeWindow(mod, tf0);
   const dec = decorGroup(mod);
   dec.visible = true;
   snowAir.update(t, camera);

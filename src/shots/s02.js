@@ -9,14 +9,16 @@ export default {
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
   lens: 0.05,
-  sky: { top: "#777b96", hor: "#a89ab8", cloud: "#d8bcc8", cloudAmt: 0.3, sunDir: [0.55, 0.10, -0.83], sunCol: "#ffcf9e", sunAmt: 1.4 },
-  snow: 1.0,
-  // T05: the sunset shot: the sun stands low right, behind a tree; pink and purple everywhere
+  sky: { top: "#778bae", hor: "#a89ab8", cloud: "#d8bcc8", cloudAmt: 0.25, sunDir: [0.24, 0.09, -0.97], sunCol: "#ffcf9e", sunAmt: 1.2 },
+  snow: 0.92,
+  // T05: the sunset shot: the sun stands low right, behind a tree; pink and purple everywhere.
+  // The original's snow reads (185,165,186) and its sky (154,156,184): the pink lives around the
+  // glow, the rest stays blue-purple, so the fill/ambient are lavender, not rose.
   light: {
-    sunColor: "#ffb49a", sunInt: 7.0, sunPos: [0.75, 0.16, -0.65],
-    hemiColor: "#b0a0c8", hemiGround: "#7d7ba3", hemiInt: 0.8,
-    skyColor: "#8a86c0", skyInt: 0.85, fillColor: "#c090a0", fillInt: 0.55,
-    ambColor: "#b0a0b8", ambInt: 0.26,
+    sunColor: "#ffcbba", sunInt: 6.4, sunPos: [0.75, 0.16, -0.65],
+    hemiColor: "#a49ac6", hemiGround: "#7f7da6", hemiInt: 0.8,
+    skyColor: "#8a86c0", skyInt: 0.85, fillColor: "#a89cc4", fillInt: 0.5,
+    ambColor: "#a6a2c0", ambInt: 0.22,
   },
   cam: {
     pos: track([[32, [0, 0.2, 0]], [40, [-0.04, 0.2, -0.25]], [49, [-0.05, 0.2, -0.45]]]),
@@ -34,7 +36,8 @@ export default {
     boardOff: track([[32, [0.1, 0.05, -0.45]], [39, [0.1, 0.07, -0.43]], [49, [0.08, 0.04, -0.45]]])
   },
   decor: [
-    { t: "tree", p: [-3.5, -9], s: 1.2 }, { t: "tree", p: [2.8, -10], s: 1.4 }, { t: "tree", p: [0.5, -13], s: 1.0 },
+    // T05: the sunset trees stand in the glow: backlit snow, pale lavender, not dark fir
+    { t: "tree", p: [-3.5, -9], s: 1.2, c: "#b0a6b8" }, { t: "tree", p: [2.8, -10], s: 1.4, c: "#b0a6b8" }, { t: "tree", p: [0.5, -13], s: 1.0, c: "#b0a6b8" },
     { t: "hill", p: [5, -20], s: 4 }, { t: "hill", p: [-4, -24], s: 3.5 },
   ],
 };
