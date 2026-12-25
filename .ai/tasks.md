@@ -339,6 +339,16 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   needle shell) are ON DISK BUT NOT RE-SHEETED. NOT DONE: `check` re-run, eval box measurements vs
   keys (stocking should land ~1.0-1.2 after the envelope change; bell far keys 351/354/357 need the
   new track distances verified), stills f189/f276/f324 texts, per-box re-centre.
+  NOTE session 35: PARTIAL - stocking rebuilt and sheet-verified (wide leg, one-mass foot, cuff
+  forward; text crisp on f189); bell rebuilt and sheet-verified 3 rounds (stubby body, big bow, mid-
+  skirt ribbon with connected flags, engraved band at the lathe's v 0.4-0.5, holly fan); wreath
+  sheet-verified 2 rounds (brighter 1200-sprig needles, flat-wing bows with notched tails, taller
+  ribbon, white text; f324 text crisp); texts read on all three 48-sample stills (f276 soft from the
+  rider-focused DoF, accepted); one full check run mid-session (all PASS but pre-existing
+  ground/boots/colour, place p90 5.5, size 91%). LAST bell envelope fix (inner 0.75 -> 0.88, holly
+  to y 0.72, track y 0.30 in S09/S10/S16/S17, S10 x-nudge 273-291, far bell 351-357 on windowed
+  hills) is ON DISK with only an eval smoke - `check` and `object bell` NOT re-run since; predicted
+  bell numbers are in the handoff Next step 1.
 - [ ] **T13 Beanie, house, banners.** As above, bevelled digits, the posts and their heaps of snow.
   Done when: `object beanie`, `object house`, `object banner2026`, `object banner2027` as above; texts readable on
   f369, f456, f24, f504.

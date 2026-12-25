@@ -603,3 +603,18 @@ Session 7 (T03a finish, strips S09-S11):
   flat snow), so shot tracks lift the bell to y 0.25 with a decor hill under it instead of floating
   it; the wreath's loose snow balls are extras.wreath (like banner posts) because the contract
   measures the wreath box without them.
+
+## Session 35 (T12 continuation)
+- Stocking: rebuilt leg/foot instead of nudging - the original's leg is ~0.75 of the cuff width and
+  the foot is one tall mass (0.4 of total height); the old thin cylinder + flat donut read wrong at
+  every angle. Cuff moved to z -0.02 so the leg column can never cut the label from the front.
+- Bell: kept the envelope's AREA and centre but fixed its ASPECT (original boxes read w/h 0.77-0.79;
+  the first stubby rebuild read 0.88 and shrank every gated box: dy +58..+76). Fix = inner 0.75->0.88
+  + holly raised to y 0.72 + track y 0.25->0.30, not per-key scales (S09 and S10 need different
+  scales; one model scale + track y keeps both).
+- Decided NOT to chase: S09 bell 272 size (0.63-0.75 borderline against a non-clipped box but the
+  only lever, z, drags dy +16), the 264/300/345 clipped-box misses, wreath dy +13..+32 at 10-45 m
+  (parallax/rise, unfixable by scale), far-bell dy after the lift (+12..+30), f276 text softness
+  (focus is on the rider by design; the original keeps both sharp - lens task, not model).
+- Wreath top bow sunken (CY+R-0.05, tailLen 0.05): the original shows no tails between the top bow
+  and the ribbon; the bottom bow keeps long notched tails like frame 324.
