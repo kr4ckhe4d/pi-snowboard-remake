@@ -64,14 +64,19 @@ export default {
     // T06: the original row runs diagonally - near and bushy at the left (f240: trees ~0.55 of
     // the picture height at ~25 m), far and slender at the right (f272: spires at ~55 m) with the
     // hills peeking through the right half; a constant-z row never matches both frames
-    { t: "tree", p: [-10.0, -30], s: 6.5, sx: 0.42, y: -0.6 }, { t: "tree", p: [-7.6, -34], s: 6.8, sx: 0.42, y: -0.6 },
-    { t: "tree", p: [-5.2, -38], s: 7.0, sx: 0.4, y: -0.6 }, { t: "tree", p: [-2.8, -42], s: 7.2, sx: 0.38, y: -0.6 },
-    { t: "tree", p: [-0.4, -46], s: 7.0, sx: 0.34, y: -0.6 }, { t: "tree", p: [2.0, -50], s: 6.6, sx: 0.3, y: -0.6 },
-    { t: "tree", p: [4.4, -53], s: 6.2, sx: 0.26, y: -0.6 }, { t: "tree", p: [6.8, -56], s: 6.0, sx: 0.24, y: -0.6 },
-    { t: "tree", p: [9.2, -59], s: 5.8, sx: 0.24, y: -0.6 },
-    { t: "tree", p: [-8.8, -44], s: 7.4, sx: 0.45, y: -0.7 }, { t: "tree", p: [-6.4, -47], s: 7.4, sx: 0.42, y: -0.7 },
-    { t: "tree", p: [-4.0, -50], s: 7.2, sx: 0.38, y: -0.7 }, { t: "tree", p: [-1.6, -53], s: 7.0, sx: 0.34, y: -0.7 },
-    { t: "tree", p: [0.8, -56], s: 6.6, sx: 0.3, y: -0.7 }, { t: "tree", p: [3.2, -59], s: 6.2, sx: 0.26, y: -0.7 },
+    // T06 session 23: measured from f240 - the near-left crown is ~560 px tall with its base
+    // ~120 px BELOW the horizon, so the row stands ~20 m out (not 40-60) and runs diagonally
+    // from (x -4, z -8) near-left to (x 9, z -34) far-right; s 3.4-4.8, sx 0.55-0.45. A second
+    // row interleaved 6 m behind fills the gaps. nosh: the tuned shade walls own the snow bands
+    { t: "tree", p: [-4.0, -8], s: 3.3, sx: 0.56, y: -0.6, nosh: true }, { t: "tree", p: [-2.6, -11], s: 3.5, sx: 0.55, y: -0.6, nosh: true },
+    { t: "tree", p: [-1.2, -14], s: 3.4, sx: 0.54, y: -0.6, nosh: true }, { t: "tree", p: [0.4, -17], s: 3.3, sx: 0.52, y: -0.6, nosh: true },
+    { t: "tree", p: [2.0, -20], s: 3.6, sx: 0.5, y: -0.6, nosh: true }, { t: "tree", p: [3.8, -23], s: 3.9, sx: 0.48, y: -0.6, nosh: true },
+    { t: "tree", p: [5.6, -26], s: 4.1, sx: 0.46, y: -0.6, nosh: true }, { t: "tree", p: [7.6, -29.5], s: 4.2, sx: 0.45, y: -0.6, nosh: true },
+    { t: "tree", p: [9.4, -33], s: 4.2, sx: 0.44, y: -0.6, nosh: true },
+    { t: "tree", p: [-2.8, -17], s: 3.0, sx: 0.54, y: -0.7, nosh: true }, { t: "tree", p: [-1.2, -20], s: 3.2, sx: 0.52, y: -0.7, nosh: true },
+    { t: "tree", p: [0.6, -23], s: 3.1, sx: 0.5, y: -0.7, nosh: true }, { t: "tree", p: [2.4, -26], s: 3.3, sx: 0.48, y: -0.7, nosh: true },
+    { t: "tree", p: [4.4, -29], s: 3.5, sx: 0.46, y: -0.7, nosh: true }, { t: "tree", p: [6.4, -32], s: 3.6, sx: 0.45, y: -0.7, nosh: true },
+    { t: "tree", p: [8.4, -35], s: 3.6, sx: 0.44, y: -0.7, nosh: true },
     { t: "hill", p: [-8, -70], s: 18 }, { t: "hill", p: [6, -80], s: 22 }, { t: "hill", p: [-1, -95], s: 26 },
     { t: "hill", p: [12, -65], s: 14 },
   ],

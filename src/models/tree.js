@@ -54,7 +54,7 @@ function tierCone(r, yTop, yBot, segs, rng) {
       v.x *= s; v.z *= s;
       v.y -= alt ? 0.07 * (r / 0.45) : 0.02;
     } else if (t < 0.4) {
-      const s = 1.07;
+      const s = 1.12;
       v.x *= s; v.z *= s;
     }
     pos.setXYZ(i, v.x, v.y, v.z);
@@ -71,10 +71,10 @@ function needleTexture() {
   const S = 128, cv = document.createElement("canvas");
   cv.width = cv.height = S;
   const ctx = cv.getContext("2d");
-  ctx.fillStyle = "#4a744e";
+  ctx.fillStyle = "#5d8a62";
   ctx.fillRect(0, 0, S, S);
   const rng = makeRng(77);
-  const cols = ["#38603e", "#5d8a5c", "#2f5236", "#6f9a6c", "#40684a"];
+  const cols = ["#4a744e", "#7fa883", "#3f6a48", "#93b995", "#55805c"];
   for (let i = 0; i < 900; i++) {
     const x = rng.next() * S, y = rng.next() * S;
     const a = Math.PI / 2 + rng.range(-0.6, 0.6);
@@ -112,7 +112,7 @@ export function treeGeometry(variant) {
   };
   const pillow = (x, y, z, sz, a) => {
     put("snow", new THREE.SphereGeometry(1, 8, 5), x, y, z,
-      sz, sz * (0.55 + 0.15 * rng.next()), sz * (0.8 + 0.2 * rng.next()), [rng.range(-0.25, 0.25), a, rng.range(-0.25, 0.25)]);
+      sz, sz * (0.5 + 0.12 * rng.next()), sz * (0.8 + 0.2 * rng.next()), [rng.range(-0.25, 0.25), a, rng.range(-0.25, 0.25)]);
   };
 
   // trunk
@@ -123,36 +123,41 @@ export function treeGeometry(variant) {
   for (let i = 0; i < T; i++) {
     const f = i / (T - 1);
     const yTop = 0.42 + f * 1.36;
-    const r = 0.54 * Math.pow(1 - f * 0.9, 0.8) + 0.05;
-    const h = 0.42 + 0.16 * (1 - f);
+    const r = 0.5 * Math.pow(1 - f * 0.86, 0.72) + 0.05;
+    const h = 0.5 + 0.18 * (1 - f);
     const yBot = yTop - h;
     tiers.push({ yTop, yBot, r, h });
     put("fir", tierCone(r, yTop, yBot, 14, rng), 0, 0, 0, 1, 1, 1);
-    // the snow skirt: a drooping white cone over the top 70% of the layer, a touch wider than
-    // the fir cone, so the next layer's green base never peeks out from under it (that read as
-    // stripes); the green shows only as a short fringe of tips below the skirt
-    put("snow", tierCone(r * 0.92, yTop + 0.02, yTop - h * (i === 0 ? 0.65 : 0.5), 12, rng), 0, 0, 0, 1, 1, 1);
-    // pillows fused around the skirt edge into a continuous ring (the reference shows no green
-    // gaps inside a ring) and a couple hanging on the skirt
-    const np = variant ? 6 : 7;
+    // the snow cap: a short white cone over the TOP THIRD of the layer only. The reference
+    // (objects/trees.jpg) shows the green tier as the body with a ledge of pillows on its
+    // shoulder and a long green fringe below; a skirt over half the layer read as white popcorn
+    put("snow", tierCone(r * 0.8, yTop + 0.02, yTop - h * (i === 0 ? 0.4 : 0.25), 12, rng), 0, 0, 0, 1, 1, 1);
+    // the pillow ledge: a ring of fat pillows sitting ON the shoulder of the layer (top of the
+    // green fringe), fused so the ring reads as snow ledges, plus a couple hanging below
+    const np = variant ? 9 : 10;
     for (let p = 0; p < np; p++) {
       const a = (p / np) * Math.PI * 2 + rng.range(-0.22, 0.22);
-      const rr = r * rng.range(0.6, 0.8);
-      const sz = r * rng.range(0.34, 0.46);
-      pillow(Math.cos(a) * rr, yTop - h * 0.42 + sz * 0.1, Math.sin(a) * rr, sz, a);
+      const rr = r * rng.range(0.7, 0.9);
+      const sz = r * rng.range(0.34, 0.44);
+      pillow(Math.cos(a) * rr, yTop - h * 0.3 + sz * 0.1, Math.sin(a) * rr, sz, a);
     }
-    pillow(rng.range(-0.2, 0.2), yTop - 0.02, rng.range(-0.2, 0.2), r * 0.42, rng.next() * 6);
+    pillow(rng.range(-0.06, 0.06), yTop - 0.06, rng.range(-0.06, 0.06), Math.max(r * 0.5, 0.12), rng.next() * 6);
     if (rng.next() < 0.7) {
       const a = rng.next() * Math.PI * 2;
       const sz = r * rng.range(0.28, 0.38);
       pillow(Math.cos(a) * r * 0.95, yBot + 0.06, Math.sin(a) * r * 0.95, sz, a);
     }
     if (i === 0) {
-      // the lowest layer reaches the snow: pillows all round it so the base is not a green star
-      for (let p = 0; p < 4; p++) {
-        const a = (p / 4) * Math.PI * 2 + rng.range(-0.3, 0.3);
-        const sz = r * rng.range(0.34, 0.44);
-        pillow(Math.cos(a) * r * 0.8, yBot + 0.12, Math.sin(a) * r * 0.8, sz, a);
+      // the lowest layer reaches the snow: two pillow rings so the base is not a green star
+      for (let p = 0; p < 6; p++) {
+        const a = (p / 6) * Math.PI * 2 + rng.range(-0.3, 0.3);
+        const sz = r * rng.range(0.4, 0.55);
+        pillow(Math.cos(a) * r * 0.75, yBot + 0.1, Math.sin(a) * r * 0.75, sz, a);
+      }
+      for (let p = 0; p < 5; p++) {
+        const a = (p / 5) * Math.PI * 2 + rng.range(-0.3, 0.3);
+        const sz = r * rng.range(0.35, 0.45);
+        pillow(Math.cos(a) * r * 0.8, yBot + h * 0.35, Math.sin(a) * r * 0.8, sz, a);
       }
     }
   }
@@ -165,7 +170,7 @@ export function treeGeometry(variant) {
     const t = tiers[rng.int(1, T - 2)];
     const a = rng.next() * Math.PI * 2;
     const sz = rng.range(0.05, 0.075);
-    put("bauble", new THREE.SphereGeometry(1, 7, 5), Math.cos(a) * t.r * 1.18, t.yBot + t.h * 0.3, Math.sin(a) * t.r * 1.18, sz, sz, sz);
+    put("bauble", new THREE.SphereGeometry(1, 7, 5), Math.cos(a) * t.r * 1.18, t.yBot + t.h * 0.24, Math.sin(a) * t.r * 1.18, sz, sz, sz);
   }
   // tiny warm lights
   const nl = variant ? 9 : 16;
@@ -201,7 +206,7 @@ export function lookMaterials(look) {
     };
   } else {
     mats = {
-      wood: std("#6a4630", 0.95), fir: std("#c9d6c9", 0.95, tex), snow: std("#eef2f7", 0.85),
+      wood: std("#6a4630", 0.95), fir: std("#e4ece4", 0.95, tex), snow: std("#eef2f7", 0.85),
       bauble: std("#a8143a", 0.22), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 0.95) }),
     };
   }
