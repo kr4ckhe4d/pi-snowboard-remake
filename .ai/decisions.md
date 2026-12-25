@@ -403,3 +403,29 @@ Session 7 (T03a finish, strips S09-S11):
   so it reads pale-cyan like f125; strong cyan glow at 450-463 stays T14); round ears + 3-finger tuft.
   Head bounding envelope kept within ~5% of the stand-in's (top 0.19->0.216 for the tuft) so the
   place/size gates do not move.
+
+## Session 26
+- Picked T08 (body and board): next [ ] task whose deps are [x] (T07 head, T03d rig). T05b stays
+  blocked on T09/T11-T13/T15 pose+prop work.
+- T08 body from capybara.jpg/board.jpg: jacket = lathe puffy profile (hem 0.27 -> neck 0.645) with
+  hem/collar tori, silver zip = TubeGeometry following the lathe front radius, white drawcord
+  capsules + tips, slanted pocket-zip capsules, shoulder balls so the arm joint stays closed when
+  the arm turns; sleeves with two white stripe tori + cuff + rounded mitten with thumb. Trousers =
+  cream capsules with quilted knee pads (flattened sphere + three rib capsules). Boots = blue
+  ellipsoid mass + thin dark sole + two silver torus straps scaled per-height to hug the boot
+  cross-section + white buckles. Group tree and all pose channels unchanged (no new channels).
+- T08 board: parametric slab (40 length rings x 22-point rounded-rect cross-section) with rocker;
+  ONE canvas texture carries the patterned top (white snowflakes + stripe groups), plain crimson
+  bottom and gold pinstripes at the top/rim edges (v bands: bottom [0,8/22), rim [8/22,11/22),
+  top [11/22,19/22), rim [19/22,1); seam on the plain bottom). Dimensions were chosen to match the
+  OLD stand-in's measured silhouette (span 0.88, side-on height ~0.145 via rock = 4.0*(|x|-0.26)^2,
+  width 0.22): the first attempt (gentle rocker, W 0.26) dropped the size gate to 88% because the
+  measured side-on board boxes need the old tip-curl height; with the matched dimensions size is
+  95% (start 97%).
+- Boot soles sink only 3 mm below the old boot bottom (sole bottom body-local -0.008 vs old 0.005
+  was +0.005): keeps the body box within ~1.5% of the old one so place/size barely move, while the
+  sole still touches the deck top (board mesh y 0.032, deck top root 0.049).
+- f351/f510 board-detached-under-boots verified PRE-EXISTING (old stand-in renders the same split
+  at 351): it is the boardOff/boardScale pose fit (boardOff x +0.25 at 351, hop keys at 510), owned
+  by T10/T15 - not a body-joint gap; T08's extreme-pose check covers joints (shoulders/hips/knees
+  closed at f108/f339/f351/f510).

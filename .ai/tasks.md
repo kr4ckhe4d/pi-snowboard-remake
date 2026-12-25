@@ -228,11 +228,19 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   place p90 4.4->4.6 both still pass). check: colour mean 13.4 (unchanged), worst f134 25.3 (was 25.0; same
   pre-existing S05 rider-framing residual, T09), no new failing line. The goggle STRAP over the crown was tried and
   removed (reference back views are plain; the side 'band' is the lens edge).
-- [ ] **T08 Body and board.** Jacket with zip, drawcords, pockets and sleeve stripes, mittens, trousers with knee pads,
+- [x] **T08 Body and board.** Jacket with zip, drawcords, pockets and sleeve stripes, mittens, trousers with knee pads,
   boots with buckles, snowboard with its pattern; the group tree with pose values; joints that stay closed when it
   leans, crouches and stretches.
   Done when: `object capybara --yaw 0,45,90,180` and `object board` hold up against the close-ups; four extreme poses
   (deep carve f108, crouch f339, spin f351, arms up f510) show no gaps and no parts cutting through each other.
+  NOTE session 26: done - src/models/capybara.js rebuilt: jacket = puffy lathe + hem/collar tori + silver zip tube
+  following the lathe radius + drawcords + slanted pocket zips + shoulder balls + sleeve stripe/cuff/mitten-with-thumb;
+  cream quilted trousers with knee pads and ribs; blue boots with thin dark soles, hugging silver strap tori and
+  buckles; board = parametric slab (rocker, rounded plan, one canvas texture: patterned top, plain bottom, gold
+  pinstripes) sized to the old measured silhouette (span 0.88, side height ~0.145, W 0.22). check: size 95% PASS
+  (start 97%), place p50 1.9/p90 4.7 PASS, colour 13.4 unchanged (pre-existing fail, worst f120 24.5 < start 25.0),
+  player 60, all other lines PASS. f351/f510 board-off-feet is the pre-existing boardOff/boardScale fit (verified
+  on the old stand-in) = T10/T15; body joints closed in all four poses.
 - [ ] **T09 Poses, S01 to S08.** Pose keys for every shot: arms, lean, twist, look direction, board edge; weight and
   follow-through between them.
   Done when: `compare S01` to `S08` with `--zoom rider` show the same pose as the original at every key frame, the

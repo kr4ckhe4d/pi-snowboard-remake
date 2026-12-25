@@ -1,12 +1,15 @@
-// The rider as a stand-in: a tree of groups (root -> board, body -> head, arms) with the
-// right proportions, so shots can pose it and T07/T08 can replace the shapes one by one.
-// Standing upright on the board it is about 1.0 tall, the head about 45% of that.
+// The rider: a tree of groups (root -> board, body -> head, arms) with the right proportions,
+// so shots can pose it. T07 gave it the clay head, T08 the body and board: puffy indigo jacket
+// with zip, drawcords, pocket zips and sleeve stripes, mittens, cream quilted trousers with knee
+// pads, blue boots with black soles and buckle straps, and a crimson board with rocker tips, a
+// gold edge line and a white snowflake/stripes top pattern.
 import * as THREE from "three";
 
 const C = {
-  hood: "#47509f", jacket: "#3d4a9e", face: "#b98a68", muzzle: "#976649",
-  pants: "#efe6d8", boots: "#2e3f8f", board: "#b0173c", silver: "#dfe3e9",
-  ear: "#8a5a3c", tuft: "#6e4530", goggle: "#eef3f8", lens: "#dfe9f2",
+  hood: "#47509f", jacket: "#3d4a9e", jacketDark: "#36418f", face: "#b98a68", muzzle: "#976649",
+  pants: "#efe6d8", pad: "#f6efe3", rib: "#d9ceba", boots: "#3c58ab", bootLite: "#6c86c9",
+  sole: "#23262c", board: "#bc1e4e", gold: "#d8a94e", silver: "#dfe3e9", zip: "#cfd6dd",
+  white: "#f2f4f6", ear: "#8a5a3c", tuft: "#6e4530", goggle: "#eef3f8", lens: "#dfe9f2",
   dash: "#4a3a30", carve: "#6e4531", cyan: "#35e0e8",
 };
 const mat = (color, rough = 0.75) => new THREE.MeshStandardMaterial({ color, roughness: rough });
@@ -15,23 +18,111 @@ const mat = (color, rough = 0.75) => new THREE.MeshStandardMaterial({ color, rou
 // scale the whole rig up about the board so head/body/board centred nearer 1.0.
 const RIDER_SCALE = 1.15;
 
+// ---- board: parametric slab with rocker tips and rounded plan ends. Cross-section is a
+// rounded rectangle (flat top/bottom, rounded corners); v runs around it so one canvas texture
+// can carry the patterned top, the plain bottom and the gold pinstripe on the sides.
+// Cross-section order (seam on the plain bottom): bottom 8, right rim 3, top 8, left rim 3.
+function sectionPoints() {
+  const a = 0.11, b = 0.017;
+  const pts = [];
+  const push = (z, y) => pts.push([z, y]);
+  for (let i = 0; i < 8; i++) push(-a * 0.86 + (1.72 * a * i) / 7, -b);            // bottom -a..+a
+  push(a * 0.97, -b * 0.55); push(a, 0); push(a * 0.97, b * 0.55);                  // right rim
+  for (let i = 0; i < 8; i++) push(a * 0.86 - (1.72 * a * i) / 7, b);               // top +a..-a
+  push(-a * 0.97, b * 0.55); push(-a, 0); push(-a * 0.97, -b * 0.55);               // left rim
+  return pts; // 8+3+8+3 = 22
+}
+
+function makeBoard() {
+  const group = new THREE.Group();
+  // dimensions match the old stand-in's measured silhouette (span 0.88, side-on height ~0.14,
+  // width 0.22) so the size gate keeps passing; the shape itself is smooth now
+  const L = 0.88, x1 = 0.32, x2 = L / 2;
+  const sec = sectionPoints();
+  const M = sec.length, N = 40;
+  const pos = [], uv = [], idx = [];
+  // strong rocker like the old rotated tips: the measured side-on board boxes need the height
+  const rock = x => { const t = Math.max(0, Math.abs(x) - 0.26); return 4.0 * t * t; };
+  for (let i = 0; i <= N; i++) {
+    const x = -x2 + (2 * x2 * i) / N;
+    const u = Math.min(1, Math.max(0, (Math.abs(x) - x1) / (x2 - x1)));
+    const s = Math.max(0.05, Math.sqrt(Math.max(0, 1 - u * u)));
+    const sb = 0.5 + 0.5 * s;
+    const y = rock(x);
+    for (let j = 0; j < M; j++) {
+      pos.push(x, y + sec[j][1] * sb, sec[j][0] * s);
+      uv.push(i / N, j / M);
+    }
+  }
+  for (let i = 0; i < N; i++) {
+    for (let j = 0; j < M; j++) {
+      const j2 = (j + 1) % M;
+      const p = i * M + j, q = i * M + j2, r = (i + 1) * M + j, t2 = (i + 1) * M + j2;
+      idx.push(p, r, q, q, r, t2);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: boardTexture(), roughness: 0.5 }));
+  m.position.y = 0.032;
+  group.add(m);
+  return group;
+}
+
+// top canvas: crimson, white snowflakes and stripe groups; plain crimson bottom; gold pinstripe
+// on the sides at the top/side edge. v bands from sectionPoints: bottom [0,8/22), rim [8/22,11/22),
+// top [11/22,19/22), rim [19/22,1)
+function boardTexture() {
+  const cv = document.createElement("canvas");
+  cv.width = 512; cv.height = 256;
+  const cx = cv.getContext("2d");
+  const crimson = C.board;
+  cx.fillStyle = crimson; cx.fillRect(0, 0, 512, 256);
+  const topY = (11 / 22) * 256, topH = (8 / 22) * 256;
+  // rim pinstripes (adjacent to the top band)
+  cx.fillStyle = C.gold;
+  cx.fillRect(0, topY - 5, 512, 5);
+  cx.fillRect(0, topY + topH - 5, 512, 5);
+  // snowflake: six spokes with a tick
+  const flake = (x, y, r) => {
+    cx.strokeStyle = C.white; cx.lineWidth = Math.max(2, r * 0.22); cx.lineCap = "round";
+    for (let k = 0; k < 6; k++) {
+      const an = (k / 6) * Math.PI * 2;
+      const dx = Math.cos(an), dy = Math.sin(an);
+      cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x + dx * r, y + dy * r); cx.stroke();
+      cx.beginPath();
+      cx.moveTo(x + dx * r * 0.62 - dy * r * 0.22, y + dy * r * 0.62 + dx * r * 0.22);
+      cx.lineTo(x + dx * r * 0.62, y + dy * r * 0.62);
+      cx.lineTo(x + dx * r * 0.62 + dy * r * 0.22, y + dy * r * 0.62 - dx * r * 0.22);
+      cx.stroke();
+    }
+  };
+  const stripes = (x, y) => {
+    cx.strokeStyle = C.white; cx.lineWidth = 8; cx.lineCap = "round";
+    for (let k = 0; k < 4; k++) {
+      cx.beginPath(); cx.moveTo(x + k * 18, y + 32); cx.lineTo(x + k * 18 + 20, y - 28); cx.stroke();
+    }
+  };
+  // pattern lives in the top band (rows topY..topY+topH), u along the length
+  const my = topY + topH / 2;
+  stripes(38, my); flake(150, my - 6, 16); flake(215, my + 10, 10);
+  flake(300, my - 2, 13); flake(365, my + 8, 9);
+  stripes(420, my);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
 export function makeCapybara() {
   const root = new THREE.Group();
   root.scale.setScalar(RIDER_SCALE);
 
-  // ---- board: crimson, both ends turned up (rocker) so the side-on silhouette has real height
-  // like the original; a touch shorter than 1.0 so spin frames don't read too big.
-  const board = new THREE.Group();
-  const deckMat = mat(C.board, 0.45);
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.045, 0.21), deckMat);
-  deck.position.y = 0.03;
-  board.add(deck);
-  for (const s of [-1, 1]) {
-    const tip = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.045, 0.21), deckMat);
-    tip.position.set(s * 0.33, 0.075, 0);
-    tip.rotation.z = s * 0.6; // ends turn up
-    board.add(tip);
-  }
+  // ---- board (T08): parametric crimson slab, rocker tips, patterned top
+  const board = makeBoard();
   root.add(board);
 
   // ---- body: the rider without the board, head included
@@ -39,30 +130,135 @@ export function makeCapybara() {
   body.position.y = 0.07;
   root.add(body);
 
-  const bootMat = mat(C.boots, 0.6);
-  for (const s of [-1, 1]) {
-    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.11, 0.2), bootMat);
-    boot.position.set(s * 0.12, 0.06, 0);
-    body.add(boot);
-    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.12, 4, 10), mat(C.pants, 0.9));
-    leg.position.set(s * 0.12, 0.22, 0);
-    body.add(leg);
-  }
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.18, 6, 14), mat(C.jacket, 0.8));
-  torso.position.y = 0.45;
-  body.add(torso);
+  const jacketMat = mat(C.jacket, 0.8);
+  const pantsMat = mat(C.pants, 0.9);
 
-  const armMat = mat(C.jacket, 0.8);
+  // ---- boots (T08): blue mass, black sole sunk into the deck, two silver buckle straps
+  const bootMat = mat(C.boots, 0.65);
+  const soleMat = mat(C.sole, 0.9);
+  for (const s of [-1, 1]) {
+    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.132, 0.026, 0.20), soleMat);
+    sole.position.set(s * 0.12, 0.005, 0);
+    body.add(sole);
+    const boot = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 12), bootMat);
+    boot.scale.set(0.85, 0.95, 1.3);
+    boot.position.set(s * 0.12, 0.085, 0);
+    body.add(boot);
+    const vamp = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), mat(C.bootLite, 0.7));
+    vamp.scale.set(0.85, 0.6, 0.7);
+    vamp.position.set(s * 0.12, 0.115, 0.08);
+    body.add(vamp);
+    // two buckle straps hugging the boot's elliptical cross-section at each height
+    for (const [by, sx, sz] of [[0.06, 0.78, 1.23], [0.10, 0.81, 1.28]]) {
+      const strap = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.008, 6, 18), mat(C.silver, 0.4));
+      strap.rotation.x = Math.PI / 2;
+      strap.scale.set(sx, sz, 1);
+      strap.position.set(s * 0.12, by, 0);
+      body.add(strap);
+      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.024, 0.014), mat(C.white, 0.35));
+      buckle.position.set(s * 0.12, by, 0.096);
+      body.add(buckle);
+    }
+    // ---- leg (T08): cream puffy trouser with a quilted knee pad
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.12, 4, 12), pantsMat);
+    leg.position.set(s * 0.12, 0.20, 0);
+    body.add(leg);
+    const pad = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), mat(C.pad, 0.9));
+    pad.scale.set(0.95, 1.2, 0.5);
+    pad.position.set(s * 0.12, 0.185, 0.052);
+    body.add(pad);
+    for (const ry of [0.16, 0.185, 0.21]) {
+      const rib = new THREE.Mesh(new THREE.CapsuleGeometry(0.0045, 0.075, 3, 6), mat(C.rib, 0.9));
+      rib.rotation.z = Math.PI / 2;
+      rib.position.set(s * 0.12, ry, 0.082);
+      body.add(rib);
+    }
+  }
+
+  // ---- jacket (T08): puffy lathe body, hem band, collar, silver zip, drawcords, pocket zips
+  const prof = [
+    [0.150, 0.27], [0.172, 0.29], [0.180, 0.35], [0.185, 0.43], [0.180, 0.50],
+    [0.162, 0.56], [0.130, 0.60], [0.095, 0.63], [0.060, 0.645],
+  ].map(p => new THREE.Vector2(p[0], p[1]));
+  const jacket = new THREE.Mesh(new THREE.LatheGeometry(prof, 24), jacketMat);
+  jacket.scale.set(1.0, 1.0, 0.92);
+  body.add(jacket);
+  const hem = new THREE.Mesh(new THREE.TorusGeometry(0.158, 0.024, 8, 24), mat(C.jacketDark, 0.85));
+  hem.rotation.x = Math.PI / 2;
+  hem.position.y = 0.285;
+  hem.scale.set(1.0, 0.92, 1.0);
+  body.add(hem);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 8, 20), mat(C.hood, 0.85));
+  collar.rotation.x = Math.PI / 2;
+  collar.position.y = 0.625;
+  body.add(collar);
+
+  // silver zip: tube following the front surface, plus a pull at the top
+  const zipR = y => {
+    for (let i = 1; i < prof.length; i++) {
+      if (y <= prof[i].y) {
+        const t = (y - prof[i - 1].y) / (prof[i].y - prof[i - 1].y);
+        return prof[i - 1].x + (prof[i].x - prof[i - 1].x) * t;
+      }
+    }
+    return prof[prof.length - 1].x;
+  };
+  const zipPts = [];
+  for (let y = 0.30; y <= 0.60; y += 0.05) zipPts.push(new THREE.Vector3(0, y, zipR(y) * 0.92 - 0.004));
+  const zip = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(zipPts), 12, 0.0065, 6), mat(C.zip, 0.35));
+  body.add(zip);
+  const pull = new THREE.Mesh(new THREE.BoxGeometry(0.013, 0.032, 0.009), mat(C.silver, 0.35));
+  pull.position.set(0, 0.585, zipR(0.585) * 0.92 + 0.002);
+  body.add(pull);
+  // white drawcords hanging from the collar
+  for (const s of [-1, 1]) {
+    const cord = new THREE.Mesh(new THREE.CapsuleGeometry(0.006, 0.06, 3, 6), mat(C.white, 0.8));
+    cord.position.set(s * 0.045, 0.545, 0.148);
+    cord.rotation.z = s * 0.12;
+    cord.rotation.x = -0.12;
+    body.add(cord);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.009, 8, 6), mat(C.white, 0.8));
+    tip.position.set(s * 0.041, 0.512, 0.144);
+    body.add(tip);
+  }
+  // slanted zip pockets
+  for (const s of [-1, 1]) {
+    const pz = new THREE.Mesh(new THREE.CapsuleGeometry(0.006, 0.07, 3, 6), mat(C.zip, 0.5));
+    pz.position.set(s * 0.095, 0.365, 0.148);
+    pz.rotation.z = s * 0.5;
+    body.add(pz);
+  }
+
+  // ---- arms (T08): shoulder ball keeps the joint closed when the arm turns; sleeve with two
+  // white stripes, cuff and a rounded mitten
   const arms = {};
   for (const [name, s] of [["armL", -1], ["armR", 1]]) {
     const arm = new THREE.Group();
     arm.position.set(s * 0.17, 0.54, 0);
-    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.22, 4, 10), armMat);
-    upper.position.y = -0.14;
+    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 12), jacketMat);
+    shoulder.position.set(s * -0.01, 0.01, 0);
+    arm.add(shoulder);
+    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.058, 0.20, 4, 12), jacketMat);
+    upper.position.y = -0.13;
     arm.add(upper);
-    const mitten = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), mat(C.boots, 0.8));
-    mitten.position.y = -0.3;
+    for (const sy of [-0.05, -0.082]) {
+      const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.057, 0.007, 6, 16), mat(C.white, 0.8));
+      stripe.rotation.x = Math.PI / 2;
+      stripe.position.y = sy;
+      arm.add(stripe);
+    }
+    const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.011, 6, 14), mat(C.jacketDark, 0.85));
+    cuff.rotation.x = Math.PI / 2;
+    cuff.position.y = -0.235;
+    arm.add(cuff);
+    const mitten = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), mat(C.jacketDark, 0.8));
+    mitten.scale.set(1, 1.15, 1);
+    mitten.position.y = -0.30;
     arm.add(mitten);
+    const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), mat(C.jacketDark, 0.8));
+    thumb.position.set(s * 0.05, -0.285, 0.02);
+    arm.add(thumb);
     arm.rotation.z = s * 0.16; // arms hang close to the body, as in the clip
     body.add(arm);
     arms[name] = arm;
