@@ -1042,6 +1042,15 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   area with a straight edge.
   Done when: `check` passes trees and black, no line that passed fails; `object tree` holds up beside the reference.
 - [~] **T15p The rider's build and size.** (added from outside the loop by Claude)
+  NOTE session 117 PARTIAL - the `things` regression is ROOT-CAUSED with the gate's own dumped
+  samples (scripts/dbg-film.mjs + scripts/things-groups.py): the rim's 202 changed board-box
+  samples move the dark-indigo cluster centroid <1 Lab and the ROUNDED original share falls 6->5
+  across the extra rule's 0.4*14=5.6 boundary (base passes at 6). Board-box pixels otherwise change
+  by only 674 px; the s116 "baseline" stills/boxes on /tmp are stale (older pose state) and were
+  discarded - baseline re-rendered in the current env (out/still-base). Fix NOT applied yet:
+  candidate A = shrink the lens fan so it leaves the board boxes (restores base clustering),
+  candidate B = brighten the boot shade toward the original's #363a6d; then full check, the
+  done-when sheets and the __DIAG stash removal remain. Handoff has the full recipe.
   NOTE session 116 PARTIAL - GOGGLES SOLVED, but `things` regressed 12->13. The search tool was
   fixed (tube margin inflated 1.6x, calibrated against the real-mesh probe of combo C1: per-side
   diffs 0..+2 px, under-prediction ~0.5*t) and it now predicts the real miss set exactly. The wide
