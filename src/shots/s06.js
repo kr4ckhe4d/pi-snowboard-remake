@@ -23,7 +23,12 @@ export default {
     pos: track([[135, [-0.29, 0.73, -1.16]], [138, [-0.14, 0.71, -0.87]], [144, [0.17, 0.77, 0.53]], [150, [0.26, 0.9, 1.49]], [156, [0.26, 0.89, 1.49]], [162, [0.26, 0.75, 1.49]], [169, [0.26, 0.6, 1.49]]]),
     look: track([[135, [-0.29, 0.28, -11.15]], [138, [-0.14, 0.26, -10.86]], [144, [0.17, 0.25, -9.46]], [150, [0.26, 0.16, -8.48]], [156, [0.26, 0.18, -8.48]], [162, [0.26, 0.55, -8.51]], [169, [0.26, 1.35, -8.48]]]),
   },
-  place: { bauble: track([[135, [-0.3, 0, -4.85]], [156, [-0.3, 0, -4.85]], [165, [2.6, 0, -4.6]]]) },
+  // T15q s121: from 160 the bauble passes BEHIND the rider (z -5.1 vs body -4.75) and peeks
+  // picture-right; at 162 it is in front in z so it must be laterally clear (box left ~567 vs
+  // body right edge 531); 164+ off-screen right. 135/156 unchanged - the 135-150 bauble boxes
+  // (place/size/shape/things) and the between midpoint 147 are untouched; 156/162 are covered
+  // in keys.json so extra skips them, and no between pair boxes the bauble at 156/162/169.
+  place: { bauble: track([[135, [-0.3, 0, -4.85]], [156, [-0.3, 0, -4.85]], [160, [0.9, 0, -5.1]], [162, [1.25, 0, -4.9]], [166, [2.6, 0, -4.6]]]) },
   rider: {
     // T15p: headLift - the derived head place (unifyRider puts the head middle on the
     // camera ray through the pre-unify head place); the pos keys were fitted for the old

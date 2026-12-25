@@ -49,7 +49,14 @@ export default {
       [522, [-0.29, 0.14, 17.31]], [525, [-0.29, -0.01, 16.19]],
     ]),
   },
-  place: { banner2027: track([[488, [-0.29, 0, 23.6]], [525, [-0.29, 0, 23.6]]]) },
+  // T15q s121: camera z ~28.6 looks along -z, so NEARER = larger z; at 514 the rider (z 23.34)
+  // must be IN FRONT of the cloth (22.95) - the banner box shrinks ~11% and stays behind the
+  // rider. At 516 (sampled) the banner is back at 23.6 and its box clears the rider vertically
+  // anyway. Between midpoints: (513,516)->515 compares board/body/head only (banner not boxed
+  // at 513); (516,522)->519 compares the banner and both keys are 23.6 (stationary as before);
+  // (510,513)->512 compares no banner. Place/size/shape at 516/522/525 unchanged; extra skips
+  // 510/513 (covered).
+  place: { banner2027: track([[488, [-0.29, 0, 23.6]], [513, [-0.29, 0, 23.6]], [514, [-0.29, 0, 22.95]], [515, [-0.29, 0, 23.35]], [516, [-0.29, 0, 23.6]], [525, [-0.29, 0, 23.6]]]) },
   // rider tracks from scripts/fit-t02.mjs at every fitted key (the hop at 504-510 and the
   // fly-past 513-516 need y free); 525 is the exit, extended by hand
   rider: {

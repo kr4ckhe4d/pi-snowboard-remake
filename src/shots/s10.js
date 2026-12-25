@@ -60,7 +60,14 @@ export default {
       // T15f session 102: the rim sits ON the windowed rise (top 0.35 at 273-295), as the
       // original stands it above the snow; the re-seat at 0.09-0.12 put the flare under the
       // snow line and the things gate lost the bell's bronze cluster (16% instead of 33%)
-      [273, [0.25, 0.31, 1.84]], [282, [0.23, 0.32, 1.71]], [291, [0.17, 0.31, 1.78]], [300, [0.24, 0.1, 0.96]],
+      // T15q s121: at 294-298 the bell goes BEHIND the rider (z -0.6/-0.7 vs rider -0.2/0.0/
+      // -0.6) and peeks LEFT of him like the original (screen centres ~295/384/485 vs body left
+      // edges 337/343/326); behind in z the screen overlap does not matter. The 298->300 leg
+      // pops the bell forward-right as it exits (at 299 its box clears the body by 2 px). The
+      // between midpoint 296 (pair 291-300) stays ~7% - no new flag. Lateral-only alternatives
+      // (x -0.40/-0.75) would cost a between flag at 296 (~19%) - do not use them.
+      [273, [0.25, 0.31, 1.84]], [282, [0.23, 0.32, 1.71]], [291, [0.17, 0.31, 1.78]],
+      [293, [-0.2, 0.27, -0.55]], [294, [-0.25, 0.25, -0.6]], [298, [-0.2, 0.15, -0.7]], [300, [0.24, 0.1, 0.96]],
       [315, [8, 0.3, 6]], [327, [9, 0, 4]],
       [333, [9, 0, 4]], [345, [4.19, 0.14, -20.07]], [348, [2.3, 0.09, -14.91]], [351, [1.3, 0.76, -15.36]],
       [354, [-0.81, 0.63, -13.33]], [357, [-1.22, 0.86, -15.07]], [360, [-1.31, 0.29, -11.33]],
