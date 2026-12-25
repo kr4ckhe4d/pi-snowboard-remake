@@ -276,6 +276,14 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   picture-LEFT, board flat per the measured boxes, lean upright 300-327, board under the boots, spin arms
   one-up; S09 per-key riderScale; S15 hop boardOff y fixed). S09 and S10 verified on compare --zoom rider
   sheets; S11-S15 NOT yet verified on sheets and the full check NOT re-run after the edits. See handoff.
+  NOTE session 31: PARTIAL - S11-S15 verified on compare --zoom rider sheets and fixed (S11 lean/arms/
+  root-on-snow; S12 face-to-camera yaw at 426-454, end-on board at 450/454, one mitten up at 393/399,
+  crouch approx at 426/450/454, first-beat board reverted to the gate-passing session-30 yaw; S13 root
+  drop + board under the boots; S14 arms hang + gentle board diagonal + riderScale 0.92 at 471/477,
+  lean kept fitted; S15 498 headScale dip + 513 fly-past root re-push). Full check at end: every line
+  PASS except the pre-existing colour 13.4; place median 2.0 p90 5.5; size 93%; by-shot place S11 1.5
+  S12 1.7 S13 1.1 S14 1.8 S15 1.9. LEFT: the strips of S09-S15 not yet looked at (the last Done-when
+  item), plus the accepted residuals listed in the handoff.
 
 ## Part 4: the things
 

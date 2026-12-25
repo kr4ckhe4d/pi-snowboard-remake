@@ -535,3 +535,12 @@ Session 7 (T03a finish, strips S09-S11):
   over a flat board). The rig has no knee bend and riderScale pivots at the body centre, so the
   closest read is riderScale 0.7 with root y 0: head still reads ~50-77 px high (place 6.0/6.1%,
   inside the p90 6% budget because ten boxes above 7.9% already exist). Accepted residual.
+- S14 483: lean read ~0.55 from the sheet but the fitted root compensated the old 1.07: at 0.55
+  the head/body read 68/96 px off (place 9-11%). REVERTED to 1.07/0.63: place gates over the
+  tilt read; the original's ~30 deg tilt is partly leg bend the no-knee rig cannot make.
+- S15 504-510 hop: head/body place fits at the airborne roots but the original's board sits
+  59-71 px lower (longer legs / different crouch); lowering boardOff that far sinks the board
+  under the snow plane. Accepted residual (place 4.6-5.6%, inside the p90 6% budget); T15 owns
+  the spray that would mask it.
+- S15 513 fly-past: root pushed from z 24.88 to 23.8 / x 0.36 / y 0.63 with boardOff compensating
+  (-0.26, -0.17, +0.74): body x-100 size 1.5 -> x-54 size 1.15.

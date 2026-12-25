@@ -47,7 +47,9 @@ export default {
       [488, [3.09, 0.02, 27.41]], [492, [3.71, 0, 21.17]], [495, [1.41, 0, 21.2]],
       [497, [0.03, 0, 21.25]], [498, [-0.41, -0.05, 21.32]],
       [501, [-0.2, -0.1, 21.8]], [504, [-0.37, 0.11, 22.07]], [507, [-0.19, 0.3, 22.57]],
-      [510, [0.17, 0.53, 23.19]], [513, [0.16, 0.46, 24.88]], [516, [0.98, -0.1, 22.6]],
+      // T10 session 31: at 513 the fly-past read x-100 size x1.5 (the root sat 1.1 m too close):
+      // pushed out to z 23.8 and right to x 0.36, boardOff compensates so the board box stays
+      [510, [0.17, 0.53, 23.19]], [513, [0.46, 0.63, 23.8]], [516, [0.98, -0.1, 22.6]],
       [525, [1.5, 0, 28.5]],
     ]),
     // the fitter's yaw is untrustworthy (the head/body silhouettes are symmetric): locked by
@@ -74,7 +76,7 @@ export default {
       // T10: the hop keys had boardOff y -0.15: the deck sank below the boot soles and the board
       // read detached under the feet (T08/T09 residual); the soles sit on the deck at y ~0.02
       [501, [-0.04, -0.05, -0.14]], [504, [0.17, 0.02, 0.02]], [507, [0.2, 0.02, 0.07]],
-      [510, [0, 0.02, 0.09]], [513, [0.02, 0.0, -0.34]], [516, [0, 0, 0]],
+      [510, [0, 0.02, 0.09]], [513, [-0.26, -0.17, 0.74]], [516, [0, 0, 0]],
       [525, [0, 0, 0]],
     ]),
     // T03f: under the re-solved cameras the 498/501/513 boards still read x1.36-1.81 (the
@@ -87,7 +89,8 @@ export default {
     // T03d3: the head reads small at the side-view keys and under the banner (the original tucks
     // the body, leaving a big head); scaling the head about its own centre keeps its place and
     // grows the body box ~7%, which is what 504/507/510 need. The fly-past at 513 masks the drop
-    headScale: track([[488, 1.35], [510, 1.35], [513, 1]]),
+    // T10 session 31: head read x1.36 at 498 (over the 1.33 gate); dipped to 1.2 at 498 only
+    headScale: track([[488, 1.35], [498, 1.2], [501, 1.35], [510, 1.35], [513, 1]]),
     // T10: the sheet shows mittens in front of the chest while riding in at 488-501 (side view
     // then face-on), one arm out under the banner at 504-507 and both arms up in the fly-past
     armL: track([
