@@ -1042,6 +1042,15 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   area with a straight edge.
   Done when: `check` passes trees and black, no line that passed fails; `object tree` holds up beside the reference.
 - [~] **T15p The rider's build and size.** (added from outside the loop by Claude)
+  NOTE session 112 PARTIAL - BUILD FIXED: LEG_LEN 0.31->0.42 (capybara.js:43) makes build PASS
+  (check out/check-t15p-s112-run1.log: soles->hem p90 0.63, hem->head 1.15, boots 0.33) plus rider
+  (1 miss, 126 x0.69), legs 2/5, neck, stance 8/517, lens, cloth all PASS. Goggles rim RIM_SY
+  0.71->0.62 (re-probed for the new head depth): 7->5 misses, still >3 (structural: f9/f471 yaw
+  height, f126/f134 close-up deep-head centre, f357 permanent). BUT face REGRESSED to 23/85 (was
+  PASS at run2) - LEG_LEN 0.42 moved the head; and skin still FAILS (muzzle #7d454e 13 too dark;
+  the in-page skin probe's Lab math was WRONG, trust the check). NEXT: try LEG_LEN 0.36 (build was
+  0.618 there, head moves less - face may come back), then muzzle albedo, then goggles. Do NOT
+  trust scripts/probe-t15p.mjs skin Lab numbers; the check is the arbiter.
   NOTE session 111 PARTIAL - build root-caused, fix chosen, NOT yet applied: p90 = 0.598 fails by
   one frame (s[465]; 466 frames < 0.6, need <= 465); 318/517 frames sit in the SHORT branch
   (leg = legMin floor, [1] p50 0.466) because headLift shrank D. CHOSEN lever: LEG_LEN 0.31 ->
