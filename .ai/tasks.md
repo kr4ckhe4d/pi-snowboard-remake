@@ -15,7 +15,7 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   `reference/objects/greeting.jpg`, a bold sans close to the labels), OFL only, into `assets/fonts/`, credits in
   `assets/CREDITS.md`.
   Done when: `check` passes contract, cuts, repeat, texts, player, own work and errors.
-- [ ] **T02 Cameras and places, S01 to S08.** For every shot a camera path and the paths of rider, board and things
+- [~] **T02 Cameras and places, S01 to S08.** (half-done: solve.js + scripts/solve-t02.mjs solve the cameras/places, stand-ins rescaled, s01-s08 rewritten with solved tracks and decor, page error-free; LEFT: iterate place/size/pose per shot with compare and the eight strips until place <= 2.5%, check not re-run yet) For every shot a camera path and the paths of rider, board and things
   so that the stand-ins cover the measured boxes, with the method in project.md (put it into one helper, e.g.
   `src/solve.js`). Stand-ins get the right real sizes; the rider's stand-in has head, body, arms and board and can
   lean. Things stand on the snow, paths are smooth. A plain ground, a simple sky, cones as trees and spheres as hills

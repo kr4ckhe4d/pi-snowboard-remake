@@ -6,6 +6,7 @@ import { FPS, DURATION, shotAt, clamp } from "./timeline.js";
 import { halton } from "./rng.js";
 import { buildScene } from "./scene.js";
 import { makeCapybara } from "./models/capybara.js";
+import { makeTree } from "./models/props.js";
 import {
   makeGift, makeSnowman, makeBauble, makeStocking, makeBell,
   makeWreath, makeBeanie, makeHouse, makeBanner,
@@ -47,6 +48,35 @@ for (const [name, make] of Object.entries(factories)) {
   objects[name] = g;
 }
 const modules = new Map(SHOT_MODULES.map(m => [m.id, m]));
+
+// ---- backdrop per shot: cone trees and sphere hills at the places the sheets show them.
+// T06 replaces these with real spruces; for now they give every shot its skyline.
+const decorCache = new Map();
+function decorGroup(mod) {
+  if (decorCache.has(mod.id)) return decorCache.get(mod.id);
+  const g = new THREE.Group();
+  for (const d of mod.decor || []) {
+    if (d.t === "tree") {
+      const t = makeTree();
+      if (d.dark) t.traverse(o => { if (o.isMesh) o.material = new THREE.MeshStandardMaterial({ color: d.c || "#25443b", roughness: 0.95 }); });
+      t.scale.setScalar(d.s || 1);
+      t.position.set(d.p[0], 0, d.p[1]);
+      g.add(t);
+    } else if (d.t === "hill") {
+      const h = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 24, 16),
+        new THREE.MeshStandardMaterial({ color: "#e7e0e1", roughness: 1 })
+      );
+      const sy = d.sy || 0.55;
+      h.scale.set(d.s, d.s * sy, d.s * 0.8);
+      h.position.set(d.p[0], -d.s * sy * 0.3, d.p[1]);
+      g.add(h);
+    }
+  }
+  scene.add(g);
+  decorCache.set(mod.id, g);
+  return g;
+}
 
 const CYAN = new THREE.Color("#35e0e8");
 const GOGGLE_BASE = new THREE.Color("#e8f0f8");
@@ -92,7 +122,11 @@ function applyShot(mod, t) {
   rider.root.position.set(v[0], v[1], v[2]);
   rider.root.rotation.y = r.yaw ? r.yaw(tf) : 0;
   rider.board.rotation.x = r.boardRoll ? r.boardRoll(tf) : 0;
+  rider.board.rotation.y = r.boardYaw ? r.boardYaw(tf) : 0;
+  rider.board.rotation.z = r.boardPitch ? r.boardPitch(tf) : 0;
   rider.body.rotation.z = r.lean ? r.lean(tf) : 0;
+  for (const [id, g] of decorCache) g.visible = id === mod.id;
+  decorGroup(mod).visible = true;
   for (const name of Object.keys(objects)) if (!mod.place?.[name]) objects[name].position.set(0, 0, 0);
   applyGlow(t);
 }

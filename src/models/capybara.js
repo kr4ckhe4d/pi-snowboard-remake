@@ -13,15 +13,15 @@ const mat = (color, rough = 0.75) => new THREE.MeshStandardMaterial({ color, rou
 export function makeCapybara() {
   const root = new THREE.Group();
 
-  // ---- board: rounded rectangle in plan, crimson
+  // ---- board: rounded rectangle in plan, crimson; 1.0 long like the rider is tall
   const board = new THREE.Group();
   const deckMat = mat(C.board, 0.45);
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.05, 0.26), deckMat);
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.05, 0.26), deckMat);
   deck.position.y = 0.035;
   board.add(deck);
   for (const s of [-1, 1]) {
     const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.05, 20), deckMat);
-    tip.position.set(s * 0.38, 0.035, 0);
+    tip.position.set(s * 0.37, 0.035, 0);
     board.add(tip);
   }
   root.add(board);
