@@ -1379,3 +1379,19 @@ Session 7 (T03a finish, strips S09-S11):
   bell heap where the original carves upright with spray; boxes pass (body 0.5% x0.85, posture 1.25 vs
   1.15) so it is a pose-orientation read, not a gate miss. Also the known "row 2-3x too big at 258"
   (T20's outside note) is visible on the sheet.
+
+## Session 78 (T15j, the things gate)
+- Built an offline replica of the things gate (scripts/things-gate.py, 2 s/round) instead of iterating on
+  full checks (~15 min): it reproduces mixAdd/mixSay exactly (seeds, Lloyd rounds, tol, rounding, S16/S17
+  exclusion, body+board as things); shares land +-4 points off the gate, so batch-2 target is <=10.
+- Root cause of most of the 32: rendered hue tracks albedo hue and every remake crimson carried G 6-40
+  where the original renders G 0-5; plus white rib highlights in knitCanvas lifting the map mean and with
+  it the shade fill's hue (dark crimson knits read pink). Fixed by G->0-2 albedos + a `hi` red-highlight
+  parameter for crimson knits.
+- Beanie brim/rims/pompom were CRIMSON in the remake although the original's are cream (#e4d4cb) - that
+  single mistake hid the whole cream cluster; now cream.
+- Hood albedo left untouched on purpose: the skin gate passes on it and the body gate's lack is
+  jacket-dominated.
+- Batch 1 verified on the replica only (28 -> 18); the full check is owed to session 79 together with
+  batch 2. The external commit 3d88b17 (new `legs` gate, T15k) landed mid-session: its FAIL on the next
+  check is expected and not a T15j regression.
