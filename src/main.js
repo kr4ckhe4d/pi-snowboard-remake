@@ -282,7 +282,7 @@ function decorGroup(mod) {
 }
 
 const CYAN = new THREE.Color("#35e0e8");
-const GOGGLE_BASE = new THREE.Color("#e8f0f8");
+const GOGGLE_BASE = new THREE.Color("#4a4452"); // T15c: the clear lens's constant tint
 
 // T14: one warm light stands where the label that is lit now stands (the windows in
 // reference/keys.json never overlap), so the board, ribbon and snow around it pick up a
@@ -299,8 +299,9 @@ function applyGlow(t) {
   for (const name of GLOW_NAMES) {
     const g = glowAt(name, t);
     if (name === "goggles") {
+      // T15c: the lens is a MeshBasicMaterial (no emissive); its tint lerps to cyan while the
+      // rim and the headphone rings carry the glow
       rider.goggleMat.color.copy(GOGGLE_BASE).lerp(CYAN, g);
-      rider.goggleMat.emissive.set("#35e0e8").multiplyScalar(g * 0.8);
       rider.goggleRimMat.emissiveIntensity = g * 2.6;
       rider.ringMat.emissiveIntensity = 0.25 + g * 2.4;
     } else {

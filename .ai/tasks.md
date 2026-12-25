@@ -596,7 +596,18 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
   - `ground`: the board dives into the snow at take-off and landing (f344-346 up to 0.41, f502-504, f516).
   Done when: `check` passes face, stance and ground, and no line that passed fails; on `compare S04 S08 S12 S14 --zoom
   rider` the head is upright and looks where the original's looks, and both legs are straight under the hips.
-- [ ] **T15c The same face.** `compare f31 f126 f222 f498 --zoom head` beside `reference/objects/capybara-close.jpg`:
+- [x] **T15c The same face.** NOTE session 65 DONE - `check` passes `skin` (out/check-t15c-final.log:
+  hood #41377f / lens #7b4248 / cheek #bb715b / muzzle #6d2a30, none more than 12 apart from
+  #454684/#895860/#c07e67/#673032) and every line that passed at baseline still passes. Did: face
+  albedo #7a514c, muzzle #50303f, carved T #4a2430; brow shading baked as vertex colours on the
+  face sphere (light-independent, full by y 0.10); visor an unlit MeshBasic tint (a lit lens can
+  only add light, the original's lens region is darker than the cheek) over a narrow eye band;
+  rim rebuilt as one thin pale tube (r 0.0045, opacity 0.55) on a closed centripetal curve hugging
+  the face, lobes over the eyes, dipping over the muzzle, sides to the cups; ears smaller with a
+  hollow, red-brown; headphones flat discs with thin cyan rings. Residuals on the sheet: the rim
+  still reads brighter/thicker than the original's faint line, ears sun-tan at f31/f222, f126 arms
+  horizontal (pose = T19/T20). Residual black 17->18 (S05 +2%, darker face albedo) is T15d's.
+  `compare f31 f126 f222 f498 --zoom head` beside `reference/objects/capybara-close.jpg`:
   - Lens: yours is a milky film that hides the face. The original's is clear: behind it the face is a little darker and
     more violet (#895860), never lighter. Its rim is one thin pale line around two rounded lobes, from headphone to
     headphone, wavy, dipping over the muzzle, bent around the face; yours is two arcs at the top.

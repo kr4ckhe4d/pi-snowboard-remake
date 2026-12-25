@@ -10,11 +10,16 @@ const C = {
   // named surface are deeper and less saturated than the old values (face #b47969 not #c38247,
   // jacket #2f3170 not #343b90, board top #7a1a42 not #a10637), so each was pulled back by the
   // pipe.py inverse ratio of the measured render pairs (see .ai/handoff.md calibration).
-  hood: "#272a69", jacket: "#212668", jacketDark: "#1c215e", face: "#9e7366", muzzle: "#a87369",
+  // T15c: the skin gate reads the face much darker than T05b left it - the original's cheek is
+  // #c07e67 and the muzzle a dark maroon #673032, with the brow behind the lens a shade darker
+  // and more violet (#895860) because the hood rim shadows it. The albedos below are the pipe
+  // inverse of those renders; the brow shading is baked into the face's vertex colours so it
+  // does not depend on each shot's light.
+  hood: "#272a69", jacket: "#212668", jacketDark: "#1c215e", face: "#7a514c", muzzle: "#50303f",
   pants: "#efe6d8", pad: "#f6efe3", rib: "#d9ceba", boots: "#2e438c", bootLite: "#5467a5",
   sole: "#23262c", board: "#952355", gold: "#c9a468", silver: "#dfe3e9", zip: "#cfd6dd",
-  white: "#f2f4f6", ear: "#80533b", tuft: "#663f2f", goggle: "#eef3f8", lens: "#dfe9f2",
-  dash: "#4a3a30", carve: "#6e4531", cyan: "#35e0e8",
+  white: "#f2f4f6", ear: "#3f271e", tuft: "#38211a", goggle: "#eef3f8", lens: "#4a4452",
+  dash: "#4a3a30", carve: "#4a2430", cyan: "#35e0e8",
 };
 const mat = (color, rough = 0.75) => new THREE.MeshStandardMaterial({ color, roughness: rough });
 
@@ -319,7 +324,25 @@ export function makeCapybara() {
   hoodRim.position.set(0, -0.005, 0.095);
   head.add(hoodRim);
 
-  const face = new THREE.Mesh(new THREE.SphereGeometry(0.15, 20, 16), mat(C.face, 0.9));
+  // T15c: the brow behind the lens is shaded in the original (the hood rim's shadow): bake it
+  // into vertex colours (multiplied over the albedo, light-independent) - a violet-darkening
+  // ramp over the upper front of the face sphere, full albedo on the cheeks and jaw.
+  const faceGeo = new THREE.SphereGeometry(0.15, 20, 16);
+  {
+    const p = faceGeo.attributes.position, col = new Float32Array(p.count * 3);
+    const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    for (let i = 0; i < p.count; i++) {
+      const y = p.getY(i), z = p.getZ(i);
+      const w = sm(0.0, 0.1, y) * Math.min(1, Math.max(0, z / 0.15));
+      col[i * 3] = 1 - w * 0.746;
+      col[i * 3 + 1] = 1 - w * 0.708;
+      col[i * 3 + 2] = 1 - w * 0.246;
+    }
+    faceGeo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  }
+  const faceMat = mat(C.face, 0.9);
+  faceMat.vertexColors = true;
+  const face = new THREE.Mesh(faceGeo, faceMat);
   face.scale.set(0.98, 1.0, 0.85);
   face.position.set(0, -0.005, 0.07);
   head.add(face);
@@ -355,12 +378,16 @@ export function makeCapybara() {
     head.add(eye);
   }
 
-  // ears: round brown on the hood top; tuft: three small fingers between them
+  // ears: small red-brown on the hood top with a darker hollow in front; tuft: three fingers
   for (const s of [-1, 1]) {
-    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), mat(C.ear, 0.9));
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.037, 12, 10), mat(C.ear, 0.9));
     ear.scale.set(1, 1, 0.8);
-    ear.position.set(s * 0.1, 0.145, -0.03);
+    ear.position.set(s * 0.095, 0.14, -0.03);
     head.add(ear);
+    const hollow = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8), mat("#54352a", 0.9));
+    hollow.scale.set(1, 1.2, 0.35);
+    hollow.position.set(s * 0.095, 0.142, 0.006);
+    head.add(hollow);
   }
   for (const [dx, rz] of [[-0.028, 0.5], [0, 0], [0.028, -0.5]]) {
     const t = new THREE.Mesh(new THREE.CapsuleGeometry(0.016, 0.03, 4, 8), mat(C.tuft, 0.9));
@@ -375,42 +402,49 @@ export function makeCapybara() {
     color: "#bfeef2", roughness: 0.3, emissive: new THREE.Color(C.cyan), emissiveIntensity: 0.25,
   });
   for (const s of [-1, 1]) {
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.066, 0.05, 16), cupMat);
+    // T15c: flat discs close to the hood, not drums
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.058, 0.028, 16), cupMat);
     cup.rotation.z = Math.PI / 2;
-    cup.position.set(s * 0.185, 0, -0.005);
+    cup.position.set(s * 0.178, 0, -0.005);
     head.add(cup);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.009, 8, 24), ringMat);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.006, 8, 24), ringMat);
     ring.rotation.y = Math.PI / 2;
-    ring.position.set(s * 0.212, 0, -0.005);
+    ring.position.set(s * 0.196, 0, -0.005);
     head.add(ring);
   }
 
-  // goggles: transparent lens (eyes read through it), pale rim, strap over the hood
-  const goggleMat = new THREE.MeshStandardMaterial({
-    color: C.lens, roughness: 0.25, transparent: true, opacity: 0.16, depthWrite: false,
+  // goggles (T15c): the original's lens is CLEAR - a faint violet tint that only ever darkens,
+  // never a milky film - so the lens is an unlit constant tint (MeshBasicMaterial; light it
+  // cannot catch, so it cannot veil the face) over a narrow eye band. The rim is one thin pale
+  // line hugging the face: two rounded lobes over the eyes, dipping over the muzzle, bent
+  // around to the cups.
+  const goggleMat = new THREE.MeshBasicMaterial({
+    color: C.lens, transparent: true, opacity: 0.12, depthWrite: false,
   });
-  // lens: a shallow eye-band visor, clearly in front of the face so the transparent
-  // surface never tangents (tangent transparent surfaces patch the face)
   const lens = new THREE.Mesh(new THREE.SphereGeometry(0.155, 20, 14), goggleMat);
-  lens.scale.set(0.95, 0.5, 0.48);
-  lens.position.set(0, 0.04, 0.128);
+  lens.scale.set(0.92, 0.35, 0.47);
+  lens.position.set(0, 0.05, 0.14);
   head.add(lens);
   // T14: the rim carries a cyan emissive that is dark until frames 450-463, when it lights up
   // next to the headphone rings (applyGlow in main.js raises emissiveIntensity there)
+  // T15c: the rim is one THIN soft pale line (the original's reads faint, not a bright pipe)
   const goggleRimMat = new THREE.MeshStandardMaterial({
-    color: C.goggle, roughness: 0.3, emissive: new THREE.Color(C.cyan), emissiveIntensity: 0,
+    color: "#dfe6ee", roughness: 0.45, transparent: true, opacity: 0.55, emissive: new THREE.Color(C.cyan), emissiveIntensity: 0,
   });
-  const gRim = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.008, 8, 32), goggleRimMat);
-  gRim.scale.set(0.95, 0.5, 1);
-  gRim.position.set(0, 0.04, 0.128);
-  {
-    const pos = gRim.geometry.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      pos.setZ(i, pos.getZ(i) - 0.8 * x * x);
-    }
-    gRim.geometry.computeVertexNormals();
-  }
+  // the face and the muzzle are spheres; the rim rides 12 mm in front of whichever bulges out
+  const surfZ = (x, y) => {
+    const f = 0.07 + 0.1275 * Math.sqrt(Math.max(0.04, 1 - (x / 0.147) ** 2 - ((y + 0.005) / 0.15) ** 2));
+    const m = 0.15 + 0.057 * Math.sqrt(Math.max(0.04, 1 - (x / 0.097) ** 2 - ((y + 0.045) / 0.09) ** 2));
+    return Math.max(f, m) + 0.012;
+  };
+  const rimPts = [
+    [0, 0.065], [0.07, 0.075], [0.13, 0.05], [0.15, 0.0], [0.12, 0.028],
+    [0.07, 0.032], [0, 0.022], [-0.07, 0.032], [-0.12, 0.028], [-0.15, 0.0],
+    [-0.13, 0.05], [-0.07, 0.075],
+  ].map(([x, y]) => new THREE.Vector3(x, y, surfZ(x, y)));
+  // centripetal: no overshoot kinks where the outline turns at the cups
+  const gRim = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPts, true, "centripetal"), 96, 0.0045, 8, true), goggleRimMat);
   head.add(gRim);
 
   return { root, head, body, board, arms, boots, legs, goggleMat, goggleRimMat, ringMat };

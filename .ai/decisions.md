@@ -1153,3 +1153,18 @@ Session 7 (T03a finish, strips S09-S11):
 - Accepted residual: at unmeasured spin frames (S10 353-360) the body keeps a smooth positive
   bodyTurn plateau; whether its twist matches the original's body rotation is pose fidelity no gate
   reads - left for the T20 review, not for T15b.
+
+## Session 65 (T15c)
+- Skin gate solved by MATERIALS + baked shading, not light: face albedo #9e7366->#7a514c, muzzle
+  #a87369->#50303f, carve #4a2430, ears/tuft darkened; the brow behind the lens (the gate's "face
+  behind the lens" spot, head y ~+0.11-0.14) is darkened by VERTEX COLOURS on the face sphere
+  (violet ramp, full by y 0.10) so it is shot-independent; the old milky MeshStandard visor
+  became an unlit MeshBasicMaterial tint (opacity 0.12) - a lit lens can only ADD light, and the
+  original's lens region is darker than the cheek.
+- The visor rim was rebuilt as one thin pale tube (r 0.0045, opacity 0.55) on a closed centripetal
+  curve hugging the face/muzzle spheres; the OLD rim's white tube sat inside the lens spot's sample
+  (biased it light) and inside the cheek spot's (biased it pale) - both spots now sit on clean skin.
+- Headphones became flat discs, ears smaller with a hollow; head box ~4-8% narrower (flatter cups):
+  size/place/face/stance all re-verified PASS.
+- black gate 17->18 frames (S05 120/126/134 8%->10%): the darker face albedo sinks shaded head
+  pixels below L12. black was FAILING at baseline and is owned by T15d (shade fill); accepted, noted.
