@@ -1349,6 +1349,27 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   under the current rig (body does not follow the board's spin roll - a T15w matter). src/shots
   reverted to HEAD (session-130, known-good). NOT DONE: land f90+S07 without S10 (handoff option a:
   type on bc44908 then `git checkout HEAD -- src/shots/s10.js`), verify, then resolve f348 top-deck.
+  NOTE session 133 PARTIAL (gates LANDED and VERIFIED, f348 sheet clause open): option (a) executed
+  exactly - `git checkout bc44908 -- src/shots`, `solve-lean.mjs --type` (typed 13 shots; the new solve
+  matches session-130 for every shot except S04/S07/S10), then `git checkout HEAD -- src/shots/s10.js`
+  so S10 stays session-130. Only s04 (f90 band f85-108) and s07 (dip f193-203) differ from HEAD now.
+  Full check out/check-t15v2-s133-run1.log: lean PASS **1/60** (f348 only; f90 fixed - see 13.5 side top
+  q2 26.7), ground PASS **2/242** (232/234; S07 dip fixed 198/200/202), legs PASS **1/517** (f516; the dip
+  fixed f197 q2 75.4->49.8), side/slope/steady/stance/boots/deck PASS, steady max step 68 (was 76);
+  the 11 fails are EXACTLY the baseline set (build rider extra map face backdrop alike portrait sharp
+  furrow colour) - no new failing line. Reach probes confirm q2<70: S04 band f86-124 peak 68.4 at f108,
+  S07 dip f192-206 peak 61.6 at f196, S10 f340-364 peak 68.6 at f357 (session-130 profile, f348 q2 33.5).
+  smoke-lean: 60 frames, lean misses 1 (f348 -16), f90 see 13.5; "flip moved 2" (f309/f315) is a FALSE
+  ALARM - ud.flip is runtime chest-turn (capybara.js ~996), S10 is session-130 so its flip is HEAD's, and
+  the smoke compares against the bc44908 baseline scan. ALL HARD DONE-WHEN CLAUSES MET (lean<=1, ground<=3,
+  no new failing line, f90 top deck). OPEN: the f348 sheet clause (top deck). CONFIRMED FROM THE CODE this
+  session: unifyRider (capybara.js:915) sets the body's up-axis u = normalize(X-M) with the head X placed
+  on the CAMERA ray, so u does NOT follow the board's spin roll - any roll that shows f348's top deck
+  (|d|>41) spikes q2>81 at f347-350 (and f360/f361 add more), over the legs budget. This is a rig-level
+  body-follows-board fix, NOT a lean-solve one; it is T15w's scope (its done-when already includes lean and
+  legs and it edits unifyRider). Next session: do T15w's body-derivation work (head/chin + body-follows-board
+  during 346-360), which resolves f348 and lets T15v2 be ticked [x]; do NOT re-run --type (S10 must stay
+  session-130 until the body follows the board).
 - [ ] **T15w The head: his face, its size and where he looks.** (added from outside the loop by Claude) The eye goes to his face
   first and nothing measured it until now. New line `portrait`: the head is scaled to its own box and compared with the
   original's cell by cell; you have 13.4, the trial 10.3, wanted 11.2. `face` is stricter (the T within 0.13 of the head box, 15
@@ -1373,6 +1394,11 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     a fifth of their length instead of a half.
   Done when: `check` passes `portrait`, `face`, `rider`, `goggles`, `lens`, `skin`, `legs`, `posture`, `stance`, `place`, `size` and `lean`;
   `compare S05 S06 S10 S13 --zoom rider` looked at: his whole face can be seen, no jacket over the chin.
+  NOTE session 133: this task also owns the f348 body-follows-board fix (T15v2's last open clause). The S10
+  spin (346-360) needs the body's up-axis to follow the board's roll so f348 can show its top deck without
+  spiking the legs q2 (see T15v2 session-133 note and handoff). Until then S10 stays session-130 (f348 is
+  the 1 lean miss). Do the unifyRider body-derivation change here, then re-probe q2 at f347-350/f361-364 and
+  re-type S10's spin rolls (solve-lean --type needs the bc44908 baseline for S10's board channels).
 - [ ] **T15x Mittens, boots and the top of the board.** (added from outside the loop by Claude) These bullets of T15q had no number
   and were left out. hw = the head's width.
   - Mittens: the rounded ends of the sleeves in the jacket's own colour, 0.17 hw wide (`build` measures them now: 0.13 to 0.23; yours

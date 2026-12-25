@@ -2472,3 +2472,43 @@ final fix commit).
   committed state: lean 2/60, ground 5/242, legs 2/517, all gates pass). The f90 + S07 fixes are
   real and verified but are NOT on disk yet; they are reproducible (solver + --solve-only). Next
   session lands them without the S10 regression (see handoff Next step, option a).
+
+## Session 133 - T15v2 option (a) landed and verified; f348 top-deck deferred to the body-derivation fix
+
+- LANDED option (a) exactly as the session-132 handoff prescribed: `git checkout bc44908 -- src/shots`
+  (the true pre-lean baseline the solve's d is relative to), `node scripts/solve-lean.mjs --type`
+  (typed 13 shots), then `git checkout HEAD -- src/shots/s10.js` so S10 stays session-130. The new
+  solve matched session-130 for every shot EXCEPT s04/s07/s10, so after the S10 revert only **s04**
+  (f90 carve band f85-108) and **s07** (dip f193-203) differ from HEAD. This is the cleanest possible
+  landing: two shots changed, both verified last session.
+- Full check `out/check-t15v2-s133-run1.log` (vs baseline `out/check-t15v-s130-run1.log`):
+  lean PASS **1/60** (was 2; f90 fixed, f348 the single miss), ground PASS **2/242** (was 5; S07 dip
+  fixed 198/200/202, 232/234 S08 baseline-own), legs PASS **1/517** (was 2; the dip fixed f197
+  q2 75.4->49.8, f516 remains), side 1/46, slope, steady (max step 68, was 76), stance 17/517, boots,
+  deck all PASS. The 11 fails are EXACTLY the baseline set (build rider extra map face backdrop alike
+  portrait sharp furrow colour) - **no new failing line**. Every HARD done-when clause is met
+  (lean<=1, ground<=3, no new failing line, f90 top deck side=top see 13.5 q2 26.7).
+- Verified by probes, not just the check: reach q2<70 everywhere it matters - S04 band f86-124 peak
+  68.4 at f108, S07 dip f192-206 peak 61.6 at f196, S10 f340-364 peak 68.6 at f357 (session-130
+  profile, f348 q2 33.5). smoke-lean: 60 frames, 1 lean miss (f348 -16), f90 see 13.5.
+- smoke-lean's "flip moved 2" (f309/f315) is a FALSE ALARM and was NOT treated as a regression:
+  `ud.flip` is a runtime chest-turn flag set in capybara.js (~line 996, `phi > TOE_MAX`), not a typed
+  channel. S10 is session-130, so its flip state is exactly HEAD's (which passes), while the smoke
+  compares against the bc44908 baseline flip scan - a different baseline for S10. see/edge are
+  flip-invariant anyway, so the lean gate is unaffected.
+- DECISION on f348 (the done-when's last open clause, the top-deck sheet): DEFER to the rig-level
+  body-follows-board fix, which is T15w's scope. Reason (confirmed from the code this session, not
+  guessed): `unifyRider` (capybara.js:915) builds the body's up-axis as `u = normalize(X - M)` with
+  the head X placed on the CAMERA ray (the portrait/face requirement), so u does NOT follow the
+  board's spin roll. Any roll big enough to show f348's top deck (|d|>41) therefore spikes
+  q2 = angle(u, boardY) past 70 at f347-350, and the neighbouring spin frames f360/f361 add more -
+  over the legs budget of 8 (session-132 measured 9). It is not a lean-solve defect; typing a bigger
+  S10 roll trades a lean miss for a NEW failing legs line, which is forbidden. T15w's done-when
+  already includes `lean` and `legs` and it edits unifyRider (the head/chin fix), so the
+  body-follows-board change belongs there. Until it lands, S10 stays session-130 and f348 is the one
+  allowed lean miss. A NOTE was added to T15w and T15v2 accordingly; T15v2 is ticked [~] (gates met,
+  f348 sheet clause open).
+- GOTCHA carried forward: do NOT re-run `solve-lean.mjs --type` on S10 until the body follows the
+  board - --type reads the current boardRoll as the old roll and would double-apply on top of
+  session-130 (the session-132 bug). S10's board channels must be typed only from the bc44908
+  baseline, and only after the rig fix makes the spin rolls legs-legal.
