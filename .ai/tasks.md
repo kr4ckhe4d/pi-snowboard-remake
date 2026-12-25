@@ -56,12 +56,17 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   NOTE session 10: size is at 72%; the S16 middle banners are x1.2-1.6 and the S16/S17 objects read big
   against the 13.5 m course (the original implies ~30 m) - rescaling the stand-ins moves every place
   centre in S12-S17, so re-fit S15-S17 (and the S16 526-546 cameras) together after the rescale.
-- [ ] **T03e S15 opening keys: no banner in the picture at 488-492.** The original 488-492 shows only
+- [x] **T03e S15 opening keys: no banner in the picture at 488-492.** The original 488-492 shows only
   trees and rider (the banner is out of picture); the remake's straight map course keeps a small banner
   in frame at those keys. Re-solve the 488/492 cameras (and the 497 turn onto it) so the banner leaves
   the picture - behind or above the frame - while 498-525 keep their measured banner boxes.
   Done when: `compare S15` shows no banner band in the remake at 488/492, the 498-525 banner boxes stay
   <=2.5%, and the place line still passes.
+  NOTE session 11: done - the 488/492 cameras yaw ~19/~26.5 deg to picture-right (look x 3.24/1.61) and
+  the rider is re-fitted under them (pos/lean/boardOff at 488/492 from fit-t02, yaw/boardYaw stay
+  locked); 498-525 cameras and keys untouched, compare numbers identical there; S15 place 1.6 -> 1.5,
+  place line still median 0.6 / p90 2.4. The 493-495 post sliver at the left edge is accepted (see
+  decisions).
 
 ## Part 2: light and landscape
 

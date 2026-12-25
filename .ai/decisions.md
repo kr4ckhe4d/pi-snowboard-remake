@@ -178,3 +178,15 @@ Session 7 (T03a finish, strips S09-S11):
   (every one clipped at the picture edge in keys.json, arms-up pose the stand-in cannot copy) are
   accepted as clipped-box bias per the handoff budget: 510 body 5.5% and 513 board 6.9% remain, while
   the place p90 stays 2.4% - one box over 6 out of 370 does not move the percentile.
+- Session 11: T03e done BEFORE T03d (the handoff asked it): the S15 488/492 camera fix is two keys
+  and T03d's re-fit of S15 should happen once, after the cameras are final.
+- Session 11: T03e by camera pan, not a visibility cheat. Geometry: with the rider boxes pinned the
+  banner cannot leave the picture vertically (rider and cloth sit within a few degrees of each other
+  from any camera height that keeps the rider framed), so the 488/492 cameras yaw ~19 / ~26.5 deg to
+  picture-right and the rider is re-fitted under them (world x jumps to ~3 m: the rider stands to the
+  right of the course end while the camera looks across it, then the camera whips back to the course
+  by 498 where the banner box is measured again). Hiding banner2027 with visible=false at 488-495
+  would have been a one-line fudge but would pop, not slide; the pan matches the original's whip.
+- Session 11: accepted the 493-495 banner-post sliver at the left picture edge (the original shows no
+  banner at 493 either): it is 2-3 frames inside the 492->498 whip, the done-when names only 488/492,
+  and holding the yaw longer would have pushed the 497 banner off the top band the keys.json box wants.
