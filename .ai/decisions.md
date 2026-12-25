@@ -1878,3 +1878,23 @@ Session 7 (T03a finish, strips S09-S11):
   are windowed per bell key instead of one shared [346,360] (all five stood at once; at 354 two lens
   lumps framed the bell where the original has flat snow). Bell mesh boxes are unaffected by rise
   windows, so things cannot move.
+
+## Session 105 (T15f close-out)
+- Trail groove crumbly edges were PER-SAMPLE independent jitter (trail.js buildGroove): at 0.1 m
+  samples the berm crests zigzagged +-2.5 cm and at the S15 point-blank views (511-525) read as a
+  row of white fins (strip S15, still 0518). Replaced with smoothstep-correlated value noise,
+  control points every 8 samples (0.8 m), same amplitude: fins gone, crumbly banks kept at map
+  distance (0560 still reads as the carved band; between/shape/backdrop unchanged).
+- Trail groove fade-in moved 508-512 -> 517-521: reference 511/516 are smooth snow (516 = hop spray
+  column), the furrow reads clearly only at 520-525. At 511-516 the old window put a lobed ribbon
+  across mid-frame where the original is smooth. 520+ keeps the groove (crosswise direction at
+  517-525 stays the accepted T16/T21 residual).
+- s07 (184) and s11 (361) landing bursts: the original shows NO puff over the board at those frames
+  (reference 186/191/196 and 361/364/368 are clean snow), but the now-alive bursts hid the board
+  (seen run1: S07 184-194 board 25%, S11 364 body 51% -> 12/259 FAIL). Both windows now
+  ground:true, op 0.2, size 0.16, life 7, push 1.8 (faint trace, as on s06/s10 pattern). seen back
+  to PASS 8/259 (baseline 7; the +1 is S11 366 board 22%, the burst tail - inside the 10 limit,
+  accepted with the S04 110/114 and S10 294 residuals).
+- Check run2 (out/check-t15f-s105-run2.log) line set identical to baseline run1 + the two external
+  gates (forest/spruce, commit cb257e0). T15f done-when met: snow x1.43 PASS, seen PASS, strips
+  S04/S07/S10/S12/S15 all looked at.

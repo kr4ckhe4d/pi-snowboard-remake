@@ -3,81 +3,68 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-Session 104: **T15f PARTIAL - the spray/burst fixes are in src and smoke-rendered, but the FULL check
-has NOT been run since them.** Landed this session (commit e5acda5):
-- **Burst bug (root cause, effects.js `flight`)**: burst windows name their centre `f:` but flight()
-  read `w.f0` -> `te` NaN -> `age` NaN passed both guards -> 150 NaN particles per burst = ALL FOUR
-  landing bursts (s06 167, s07 184, s10 342, s11 361) were silently dead since forever. Fixed with
-  `const f0 = w.burst ? (w.f ?? w.f0) : w.f0`.
-- **Burst now three passes** (effects.js): soft haze (spray pool, w.n), bumpy grainTex powder mass
-  (sprayGrain, size 0.045, op 0.7) and crisp grains (sprayGrain, size 0.022, `w.ng` count, scattered
-  1.8x WIDER than the mass: edge*1.8, lat*2.2, turb 1.4). Reason: white grains inside an opaque white
-  mass carry no contrast - verified on still f344 (single smooth blob, 180 invisible grains inside it).
-- **s10.js fx**: spray push 2.0->0.9, op 0.32->0.22 (the straight-line extrapolation of a turning rider
-  laid a 4 m soft band over the board = seen 330/332); burst `{ f: 342, n: 180, ng: 320, life: 10,
-  size: 0.2, edge: 1.6, push: 1.6, lift: 1.2, grav: 4.5, op: 0.28, ground: true }` (f 342 not 345:
-  the original's scrub cloud is up at 342; push keeps it behind the board so seen holds); glitter
-  `{ f0: 344, f1: 360, n: 1500, life: 26, spread: 0.8, colH: 6.0, size: 0.04, op: 1.0, lean: 1.0,
-  at: [-2.6, -1.0] }` - the old `at [-7.55,-36.93]` sat ~45 m deep so the column was a faint smudge;
-  the original's take-off column stands ~9 m out at the picture's left edge (grains 4-10 px, 3-4.5 m
-  tall, from 348 on; original 346 is burst-only).
-- **effects.js glitter**: height curve now `(0.55 + 0.45*u*u)`, `lean * u*u` x-offset, `big` blob
-  factor 2.6->1.7.
-- **s04.js / s06.js spray**: push 2.0->0.9, op ->0.24 (same band; seen 110/114 and 152/154). s06 burst
-  life 22->10, lift 2.0->1.2, grav 4.5, op 0.4, size 0.24 (now that it is alive it must stay low).
-- **s15.js crumbs**: `ground: true` - without it they extrapolated backwards from the AIRBORNE
-  fly-past anchor and stood as white dots in the sky at 511-516 (probe: 75 of 80 above 1.2 m).
-- **s10.js decor rises**: the low near bell rise window now [296,304] (its flat lens stood alone on
-  the snow at 306-312 after the bell left - the smooth white ellipse at 309); the five far-bell rises
-  are windowed per bell key ([347,349],[350,352],[353,355],[356,358],[359,360]) instead of one shared
-  [346,360] (all five stood at once; at 354 two lens lumps framed the bell where the original has flat
-  snow). Bell MESH boxes do not depend on rise windows, so things cannot move.
-- **Verified by re-rendered stills (samples 4)**: 0342/0344/0346/0348/0354/0357 (burst low and behind
-  the board with grains on the snow at 344; glitter column tall and crisp at the left edge at 354/357),
-  0309/0330/0516 (rendered but NOT yet looked at), 0349 (rendered, NOT looked at).
-- **Strips**: `strip S12 S15` renders ONLY S12 (the tool takes words[0] for the range) - S12-S15.jpg is
-  an S12 sheet; it and the fresh S10.jpg were LOOKED at: no cloud over the rider, spray low, groove
-  fine, one mound under the far bell at 354 (was two), glitter column present. S04/S07/S15.jpg
-  re-rendered, NOT looked at. S12 is unaffected by today's edits (no burst/glitter/curve changes touch
-  S12 windows), so the session-103 look stands.
+Session 105: **T15f DONE and ticked [x]** (commit follows). The spray/burst/groove task is closed:
+full check out/check-t15f-s105-run2.log has a line set IDENTICAL to the session-102 baseline plus
+the two external gates (forest/spruce, commit cb257e0) - snow x1.43 PASS, seen PASS 8/259 (limit 10),
+things 12/12, place p90 3.2, size 92%, repeat 0.00, player 60, errors none. What landed this session
+on top of session 104's spray/burst fixes:
+- **trail.js crumbly edges**: buildGroove's per-sample INDEPENDENT jitter (lj/bj +-2.5 cm on 0.1 m
+  samples) made the berm crests a sawtooth; at the S15 point-blank views (511-525) they read as a
+  row of white fins (strip S15, still 0518). Now smoothstep-correlated value noise, control points
+  every CTRL=8 samples (0.8 m), same amplitude (tabL/tabB + noiseAt()). Fins gone; the map-distance
+  carve is unchanged (still 0560 checked; between/shape/backdrop identical).
+- **trail.js groove fade-in 508-512 -> 517-521** (`smooth01((tf - 517) / 4)`): reference 511/516 are
+  smooth snow (516 = hop spray column), the furrow reads clearly only at 520-525. group.visible stays
+  tf >= 507 (lit ribbon/bulbs are share-gated from 557 anyway).
+- **s07.js / s11.js landing bursts** (f 184 / f 361): the original shows NO puff over the board at
+  those frames (reference 186/191/196, 361/364/368 clean snow) but the now-alive bursts hid the
+  board (seen run1 12/259 FAIL: S07 184-194 board 25%, S11 364 body 51%). Both now
+  `{ f, n: 100, life: 7, size: 0.16, push: 1.8, lift: 1.2, grav: 4.5, op: 0.2, ground: true }`.
+  seen back to PASS; the +1 frame vs baseline is S11 366 (board 22%, burst tail) - accepted.
+- Looked at this session: stills 0309 (flat ellipse gone), 0330 (band gone, spray at tail),
+  0516 (smooth snow + hop grains; sky dots gone), 0349 (glitter column present, weaker than the
+  original's - accepted residual), 0518/0522 post-fix, 0186/0364 post-burst-fix, 0560 map groove;
+  strips S15 (post-fix), S04, S07. S10/S12 strips were looked at in session 104 and are unaffected
+  by this session's edits (trail group only visible from 507; bursts only s07/s11).
 
-## Next step (session 105) - in order
-1. Look at shots/still/0309.jpg (flat ellipse gone), 0330.jpg (band gone, spray at the tail),
-   0516.jpg (no sky dots), 0349.jpg (glitter column vs original reference/frames/349.jpg), then strips
-   shots/strip/S04.jpg, S07.jpg, S15.jpg (one by one). Fix only what they show biggest within T15f
-   (spray/groove/snow); framing/pose residuals are other tasks'.
-2. FULL `node tools/film.mjs check` (~3 min, never in parallel, never edit src/ while it runs).
-   Baseline = out/check-t15f-s102-run1.log PLUS the external set: build rider front extra lens cloth
-   deck map backdrop colour forest spruce (commit cb257e0 added forest/spruce; they have NEVER passed
-   and are NOT T15f's). Everything else passed at baseline and must keep passing: seen (7/259 at
-   baseline: S04 110 114, S06 152 154, S10 294 330 332 - limit 10; WATCH: the four bursts are now ALIVE
-   at s06 165-177, s07 182-194, s10 340-352, s11 359-371 and s04/s06/s10 spray shrank - seen should
-   improve or hold, if it worsens lower burst op/size or push), things (12 of 12, AT THE LIMIT - rise
-   windows do not move bell meshes, expect no change), snow x1.43, place p90 3.2, size 92%, ground,
-   slope, side, steady, stance, boots, legs, chest, hands, neck, posture, face, skin, black, trees,
-   labels, glow, texts, player, errors.
-3. If the check is gate-identical to baseline (+ the external set) and step 1's sheets are acceptable:
-   tick T15f `[x]` in .ai/tasks.md, rewrite this handoff, commit, task_complete done. The done-when
-   strips S04/S07/S10/S12/S15 are then all looked at (S10/S12 this session or 103, S04/S07/S15 step 1).
+## Next step (session 106)
+T15f is closed; the next task by dependency order is whichever [ ] task's deps are [x]:
+**T15n** (sky/light/things colours + backdrop/extra), **T15p** (rider build/size - gates build/rider/
+lens/cloth), **T15q** (boots/board/face/front/deck), **T15r** (closing map), **T15s** (spruces second
+pass - forest/spruce gates), or Part 6 (T18-T22) once the Part 5 gates close. Per AGENTS.md pick the
+first [ ] task whose dependencies are [x] and do ONE task. The failing gate set is now exactly the
+external set: build rider front extra lens cloth deck map backdrop colour forest spruce (12 lines).
+Owners: build/rider/lens/cloth = T15p; front/deck (+ the S15 504/514 banner-in-front) = T15q;
+map = T15r; backdrop/extra/things-colour = T15n; forest/spruce = T15s; colour mean = T05c/T19-21.
+Start by running `node tools/film.mjs check` once before changing anything (baseline =
+out/check-t15f-s105-run2.log).
 
 ## Known residual (accepted, log if chased)
-- **S15 517-525 furrow direction**: our map trail runs crosswise in the 522 view; the original's
-  furrow recedes under the banner. Owner family: T16 + T21. Do NOT re-bisect (proof: /tmp/522-notransient.jpg).
+- **S15 517-525 furrow direction**: our map trail runs crosswise in the 520-525 views; the original's
+  furrow recedes under the banner. Owner family: T16 + T21. Do NOT re-bisect (proof:
+  /tmp/522-notransient.jpg). The fade now starts 517 so 511-516 match the original's smooth snow.
+- **seen 8/259**: S04 110 114, S06 152 154, S10 294 330 332 (baseline seven) + S11 366 (burst tail,
+  board 22%). Limit 10 - two frames of headroom; do not add occluders at the hop/landing frames.
 - **S10 glitter at 349/351 weaker/younger than the original's column** (original 346 burst-only,
   348 already tall; our curve grows over u). If chased: raise the early height (curve constant term)
   or start f0 at 346 with a fast ramp - but do NOT make the column tall at 344-346 (original has none).
 - **S10 bell dome at 273-295**: the windowed rise under the near bell reads as a smooth dome where the
-  original has flat snow; it is the things-gate compromise (session 102: re-seating the bell lost the
-  bronze cluster 33%->16%). Do not remove without re-testing things.
-- S10 rise A top 0.35 clips the board at 294 (seen residual, line passes 7<=10).
+  original has flat snow; things-gate compromise (session 102: re-seating the bell lost the bronze
+  cluster 33%->16%). Do not remove without re-testing things.
+- S10 rise A top 0.35 clips the board at 294 (seen residual, line passes).
+- S15 511-516 hop grains read as scattered dots where the original 516 has a cohesive spray column
+  (our crumb sprites are soft round dots, on the snow, no gate measures them).
 - S06 144/150 head keys are deliberate pre-solve; S12 426 seen (+1); S04 f108 backdrop.
 
 ## Probe workflow (BUILT + VERIFIED - reuse, do not rebuild)
-0. In-page probes: `node tools/film.mjs eval "<js>"`; ANY projection probe calls
-   `cam.updateMatrixWorld(true)` first; the camera is NOT parented into the scene (walk up from
-   `__film.objects.board`); keys.json is 403 in-page - inline it. `window.__fx.dbg` exposes the particle
-   pools `{ gmesh, spray, sprayGrain, glitter, crumb, mist, spark, glint }` with `.used/.pos/.size/.alpha`
-   - probe counts there before touching shot files (this session's burst NaN and crumb-sky findings).
+0. In-page probes: `node tools/film.mjs eval "<js>"`; the camera is `window.__film.camera`
+   (NOT parented into the scene); call `cam.updateMatrixWorld(true)` before any project();
+   `await window.__film.seek(t/30, {samples:1})` first; `import('three')` works in-page (the
+   import map resolves it; /vendor/three/three.module.js is 404). keys.json is 403 in-page - inline it.
+   `window.__fx.dbg` exposes the particle pools `{ gmesh, spray, sprayGrain, glitter, crumb, mist,
+   spark, glint }` with `.used/.pos/.size/.alpha`; `window.__trail.group` is the map trail (the
+   groove mesh = the child with a `color` attribute). Canvas capture: `canvas.toDataURL()` right
+   after an awaited seek works (preserveDrawingBuffer not needed) - used for hide-a/bisect sheets.
 1. Trees dark%: stills --samples 4 then `python3 scripts/probe-t15e.py`.
 2. Things loop: `node scripts/things-boxes.mjs > /tmp/measure-all.js && node tools/film.mjs eval
    "$(cat /tmp/measure-all.js)" > /tmp/things-boxes.json`, then `python3 scripts/things-gate.py`.
@@ -97,13 +84,13 @@ boundingBox and SETS the material colour to the `unlit` argument at every unlit 
 RE-PARENTS the mesh into the group - re-add it under its intended parent afterwards.
 
 ## Measured numbers
-- Session-102 check run1 (out/check-t15f-s102-run1.log): PASS = contract cuts repeat place between
+- Session-105 check run2 (out/check-t15f-s105-run2.log): PASS = contract cuts repeat place between
   shape size horizon ground side slope steady stance legs chest hands neck seen goggles boots face
-  skin things black trees snow labels glow texts player own work errors. FAIL (external) = build
-  rider front extra lens cloth deck map backdrop colour (11.7 mean, worst f49 22.3).
+  skin things black trees snow labels glow texts player own work errors. FAIL (external, 12) =
+  build rider front extra lens cloth deck map backdrop colour forest spruce.
 - By-shot place: S01 1.0 S02 2.4 S03 1.6 S04 1.3 S05 3.0 S06 1.6 S07 1.1 S08 1.2 S09 1.0 S10 5.2
   S11 1.6 S12 0.9 S13 0.4 S14 1.3 S15 2.3 S16 2.0 S17 1.3.
-- seen failing frames at baseline: S04 110 114; S06 152 154; S10 294 330 332 (7 of 259, at most 10).
+- seen failing frames now: S04 110 114; S06 152 154; S10 294 330 332; S11 366 (8 of 259, limit 10).
 - snow gate x1.43 (93 key frames). things 12 of 12 at the limit - never add background green behind
   a thing box.
 - keys.json S12 "above" keys: 405/414/426/435/444. Lit windows (keys `lit`): gift 62-87, snowman
@@ -113,7 +100,7 @@ RE-PARENTS the mesh into the group - re-add it under its intended parent afterwa
 - Original tree needles #333b36..#46483f, Lab L p10/p50/p90 = 12/25/38.
 
 ## Rubric scores
-Not reviewed this session (T15f is a gates task; rubric scored in T18-T22).
+Not reviewed since session 104 (T15f is a gates task; rubric scored in T18-T22).
 
 ## Calibration (reuse this)
 - **seen gate**: body >=75% and board >=50% of pixels visible in >=96% of 259 every-2nd frames;
@@ -129,11 +116,16 @@ Not reviewed this session (T15f is a gates task; rubric scored in T18-T22).
 - **chest** linear interpolation gate 45 deg/90%; **hands** >=85% within 0.35 head-widths; **neck** reach()[3] within 12% of median 0.4063 in all but 5 frames; **legs** <=5 of 517 (q0 0.6, q1 0.35, q2 70); **stance** <=9 crossed of 517.
 
 ## Gotchas (carry forward every one that still applies)
+- **T15f session 105**: trail groove jitter must stay CORRELATED (smoothstep value noise, 0.8 m
+  wavelength) - per-sample independent jitter = white fins at point-blank views; the groove fade-in
+  window is 517-521 (reference 511/516 smooth snow, furrow clear 520-525); s07/s11 bursts are faint
+  traces (op 0.2, life 7, ground:true) because the original shows no puff over the board there.
 - **T15f session 104**: burst windows use `f:` - any NEW emitter window must name its centre like the
   loop it joins (`flight` reads `w.f ?? w.f0` for bursts only); white grains need the grainTex powder
   mass + wider scatter to read on white snow; glitter `at` is a WORLD point - check its depth against
-  the original's grain size before trusting it (45 m vs 9 m was the whole bug).
-- **T15f session 103**: trail.js group window is 507 (NOT 496); groove opacity fades 508-512; the
+  the original's grain size before trusting it (45 m vs 9 m was the whole bug). Bursts without
+  `ground: true` rise in front of the board (seen fails).
+- **T15f session 103**: trail.js group window is 507 (NOT 496); groove opacity fades 517-521; the
   groove material's uSoft mix is per-pixel via onBeforeCompile (vD varying from project_vertex) and
   leaves map distance untouched.
 - **effects.js groove**: min centre spacing 0.25 m prevents degenerate quad fans; `G.curve` offsets
@@ -143,8 +135,9 @@ Not reviewed this session (T15f is a gates task; rubric scored in T18-T22).
   must stay ~0.31 at 273-291: lower flares lose the things bronze cluster.
 - **Boots albedo #263c5f**; the cloth gate still fails on jacket/trousers = external T15q/T05c.
 - **Snow grain**: five octaves in scene.js ground onBeforeCompile; amps give x1.43.
-- **In-page probes**: always `cam.updateMatrixWorld(true)` before project(); camera is NOT in the scene
-  graph; keys.json is 403 in-page - inline it. `window.__fx.dbg` for particle pools.
+- **In-page probes**: always `cam.updateMatrixWorld(true)` before project(); camera = __film.camera
+  (not in the scene graph); keys.json is 403 in-page - inline it; `import('three')` works in-page;
+  canvas.toDataURL() after an awaited seek gives a frame for a/b sheets.
 - **T15e model (pass 6)**: needles dominate, pillows accents; needle fringe on MIDDLE tiers only;
   T 8/9; fir has NO fillT override; do NOT starve the dark share with white pillows.
 - **things at the 12 limit**: do not add background green behind a thing box.
@@ -235,9 +228,9 @@ Not reviewed this session (T15f is a gates task; rubric scored in T18-T22).
 - **shots/still is re-rendered each session; re-render before the next probe after ANY model change.**
 
 ## Known problems / blockers
-- **External failing gates** (NOT T15f): build/rider/lens/cloth/deck/front/map (T15p/T15q/T15r,
-  commit 363d819), extra 17 / backdrop 115 (T15n), colour 11.7 (T05c/T19-21), forest/spruce (T15s,
-  commit cb257e0).
+- **External failing gates** (NOT T15f): build/rider/lens/cloth (T15p), front/deck + S15 504/514
+  banner-in-front (T15q), map (T15r), backdrop/extra/things-colour (T15n), forest/spruce (T15s),
+  colour mean 11.7/22.4 (T05c/T19-21).
 - **things at the 12 limit** - watch it.
 - **T05c (pre-existing)**: colour mean owned by T19/T20/T21 EXCEPT S02.
 - **T15i residuals (accepted)**: 264 sliver; 272 size x0.79; 327/333 far specks; S12 trail thin.

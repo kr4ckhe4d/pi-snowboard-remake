@@ -1116,7 +1116,15 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     Yours is twice as strong and made of squares. "Happy Holidays!" has thicker strokes in a deep crimson, all one colour.
   Done when: `check` passes `map`, colour in S16 and S17 is lower than before and no other line gets worse; `compare S17` shows
   the same picture as the original six times.
-- [~] **T15f Snow and spray.** NOTE session 104 PARTIAL: spray/burst half fixed in src but NOT check-verified:
+- [x] **T15f Snow and spray.** NOTE session 105 DONE: trail groove crumbly edges were per-sample
+independent jitter = white fins at the S15 point-blank views; now smoothstep-correlated noise at
+0.8 m wavelength (fins gone, map-distance carve kept, 0560 checked). Trail fade-in 508-512 ->
+517-521 (reference 511/516 smooth snow, furrow clear only 520-525). s07/s11 landing bursts the
+original does not show over the board: ground:true, op 0.2, size 0.16, life 7, push 1.8 (seen run1
+12/259 FAIL -> run2 PASS 8/259; the +1 vs baseline is S11 366 board 22%, inside the limit).
+Full check out/check-t15f-s105-run2.log line set identical to baseline + external forest/spruce;
+snow x1.43, seen PASS; done-when strips S04/S07/S10/S12/S15 all looked at (S04/S07/S15 this
+session, S10/S12 session 104, unaffected since). NOTE session 104 PARTIAL: spray/burst half fixed in src but NOT check-verified:
 flight() read w.f0 for burst windows that name their centre `f`, so all four landing bursts (s06 167,
 s07 184, s10 342, s11 361) emitted NaN and were dead - fixed (w.f); burst now three passes (soft haze +
 grainTex powder + crisp grains, grains scattered WIDER than the mass - white dots inside an opaque white

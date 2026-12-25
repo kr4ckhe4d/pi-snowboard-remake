@@ -132,6 +132,21 @@ function buildGroove(path) {
   const { pts } = path;
   const N = pts.length, C = PROF.length;
   const rng = makeRng(1616);
+  // crumbly edges as CORRELATED noise (T15f session 105): control points every CTRL samples
+  // (0.8 m), smoothstep-interpolated. The old per-sample independent jitter made the berm
+  // crests a 10 cm sawtooth; at the S15 point-blank views (511-525) the crests read as a row
+  // of white fins in the snow. Correlated noise keeps the crumbly banks at map distance and a
+  // soft edge up close.
+  const CTRL = 8;
+  const tabL = [], tabB = [];
+  for (let i = 0; i <= Math.ceil(N / CTRL) + 1; i++) {
+    tabL.push((rng.next() - 0.5) * 0.05);
+    tabB.push((rng.next() - 0.5) * 0.05);
+  }
+  const noiseAt = (tab, i) => {
+    const x = i / CTRL, i0 = Math.floor(x), f = x - i0, s = f * f * (3 - 2 * f);
+    return tab[i0] * (1 - s) + tab[i0 + 1] * s;
+  };
   const pos = new Float32Array(N * C * 3), col = new Float32Array(N * C * 3);
   const idx = [];
   for (let i = 0; i < N; i++) {
@@ -140,9 +155,9 @@ function buildGroove(path) {
     const tl = Math.hypot(tx, tz) || 1e-6;
     tx /= tl; tz /= tl;
     const px = -tz, pz = tx; // lateral
-    // crumbly edges: per-sample lateral shift (wavy banks) and noise on the berm crests
-    const lj = (rng.next() - 0.5) * 0.05;
-    const bj = (rng.next() - 0.5) * 0.05;
+    // crumbly edges: smooth lateral shift (wavy banks) and smooth noise on the berm crests
+    const lj = noiseAt(tabL, i);
+    const bj = noiseAt(tabB, i);
     for (let c = 0; c < C; c++) {
       const [a0f, h0] = PROF[c];
       const wE = Math.min(1, Math.max(0, (Math.abs(a0f) - 0.07) / 0.16));
@@ -470,13 +485,14 @@ export function makeTrail() {
 
   function update(tf, camera) {
     // T15f: the original's S15 snow is smooth until the camera turns back along the course
-    // (the furrow is seen from ~507 on, clearly at 512-525); with the group on from 496 the
-    // berms stood at point-blank range in front of the rider as white spikes (f498-502).
-    // The groove fades in over 508-512 so the turn does not pop.
+    // (reference 511/516 are smooth snow with the hop spray, the furrow reads clearly at
+    // 520-525); with the group on from 496 the berms stood at point-blank range in front of
+    // the rider as white spikes (f498-502). The groove fades in over 517-521 so the smooth
+    // stretch matches the original and the turn does not pop (session 105).
     group.visible = tf >= 507;
     if (!group.visible) return;
     groove.material.transparent = true;
-    groove.material.opacity = smooth01((tf - 508) / 4);
+    groove.material.opacity = smooth01((tf - 517) / 4);
     const share = trailShare(tf);
     const focal = (H / 2) / Math.tan((camera.fov * Math.PI) / 360);
     for (const m of [core, glow]) m.material.uniforms.uShare.value = share;
