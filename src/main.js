@@ -36,7 +36,7 @@ const camera = new THREE.PerspectiveCamera(34, W / H, 0.1, 600);
 const skyDome = makeSky();
 scene.add(skyDome.mesh);
 const snowAir = makeSnow();
-scene.add(snowAir.group);
+// scene.add(snowAir.group); // BISECT
 
 // T05: per-shot light. Every frame the rig is written from mod.light (or the defaults in
 // scene.js), so nothing leaks from one shot to the next; mod.sky feeds the dome (src/sky.js).
@@ -47,6 +47,9 @@ function applyLight(mod) {
   sun.position.set(...(L.sunPos || [-6, 2.2, 3.5]));
   sky.color.set(L.skyColor || "#8fb0e0");
   sky.intensity = L.skyInt ?? 0.8;
+  // film.js re-derives the sky-light wobble base from sky.position on every drawing, so the
+  // base direction has to be reset here like the sun's or it drifts with the previous shot
+  sky.position.set(...(L.skyPos || [2.5, 9, -2]));
   hemi.color.set(L.hemiColor || "#9fb4d4");
   hemi.groundColor.set(L.hemiGround || "#8f9bb7");
   hemi.intensity = L.hemiInt ?? 0.85;
@@ -150,7 +153,7 @@ function decorGroup(mod) {
       // T06 replaces the geometry. `dark` keeps the shaded dark firs of S01.
       t.traverse(o => {
         if (o.isMesh && o.geometry.type === "ConeGeometry")
-          o.material = new THREE.MeshStandardMaterial({ color: d.c || (d.dark ? "#25443b" : "#a9bcae"), roughness: 0.95 });
+          o.material = new THREE.MeshStandardMaterial({ color: d.c || (d.dark ? "#25443b" : "#8ba093"), roughness: 0.95 });
       });
       // d.s = height scale, d.sx = width scale: the stand-in cone is too stubby for a spruce
       // (width/height 0.56), the original's are slender (~0.35), so the two are set apart

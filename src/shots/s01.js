@@ -14,7 +14,7 @@ export default {
   snow: 1.0,
   // T05: firs outside the picture cast the blue bands across the foreground snow
   shade: [
-    { p: [-8.1, 1.1], h: 2.6, w: 16, yaw: -1.044 },
+    { p: [-9.1, 2.1], h: 2.6, w: 18, yaw: -1.044 },
     { p: [-7, -6], h: 3, w: 14, yaw: -1.044 },
   ],
   cam: {

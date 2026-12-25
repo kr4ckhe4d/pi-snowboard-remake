@@ -278,3 +278,17 @@ Session 7 (T03a finish, strips S09-S11):
 - T04: tone mapping is ACES (Narkowicz) at exposure 1.1 in the post pass only (the scene still
   renders linear HDR into a half-float target, stage() untouched). It improved the colour gate
   18.3 -> 15.8 by itself; the rest of the colour gap is snow/sky hue and light, which is T05.
+
+## Session 18 (T05 snow, sky and light)
+- T05 scope stretched slightly: the colour gate sees the decor stand-in cones, so the dark-green
+  fir material became a pale snow-laden grey-green (#8ba093, S01 keeps `dark`) and S01's edge
+  trees were enlarged. The real spruce models stay T06; this is a colour-only stopgap.
+- Shade bands are real shadows from low stand-in firs placed just outside each frame (`mod.shade`),
+  not painted quads: soft edges come free from the sun wobble in film.js. `visible=false` does not
+  cast in three.js, so the casters are visible meshes that happen to be off-screen.
+- Per-shot snow albedo (`mod.snow`) because keys.json snowLit runs 185 (S13) to 229 (S16); a global
+  exposure cannot follow it (it would break the sky, which is calibrated separately).
+- The sky dome (src/sky.js) replaces scene.background; its colours are invpipe-calibrated so the
+  rendered sky equals keys.json skyTop after exposure 1.1 + ACES + grade + sRGB.
+- applyLight must reset sky.position as well as sun.position: film.js lens() re-derives the wobble
+  base from the light positions each drawing, and the sky light drifted between shots (repeat 1.7).
