@@ -2155,11 +2155,14 @@ final fix commit).
   (out/still-base = baseline capybara + current env, shots/still = T1 + current env).
 - /tmp/things-boxes.json (s116, 04:16) is stale for the same reason: 40 board boxes differ from a
   fresh baseline measurement. The fresh baseline and T1 board boxes are IDENTICAL (0 changed).
-- Pixel diff of the 84 board key-frame boxes, baseline vs T1 stills in the current env: ZERO
-  changed pixels (|d|>12). The rim/lens never enters a board box, so the s116 "board extra
-  #202b6b 14%" cannot be a pixel change inside the board boxes in a deterministic env - the
-  regression is either check-run state drift or something in the check's own measurement; being
-  established by running the check in this session (T1 first, then baseline capybara).
+- Pixel diff of the 84 board key-frame boxes, baseline vs T1 stills in the current env: 674
+  changed pixels (|d|>12; f134 615 in the top strip y901-983, f174 34, f192 24, f309 1), i.e. a
+  +/-3-level shading speckle plus the rim/lens overlap. (An earlier "ZERO" reading of this diff
+  was a procedure bug: shots/still had been overwritten by the baseline render before the copy.)
+  The gate flip is NOT a population change: the gate's own dumped samples (dbg-film.mjs) differ in
+  only 202 of 33600 remake samples and the dark-indigo population is 24.4% on both sides; the
+  kept #202b6b cluster's ROUNDED original share falls 6->5 and the extra rule (o < 0.4*r = 5.6)
+  fires only in T1 - a knife-edge centroid/rounding flip, proven in scripts/things-groups.py.
 - scripts/things-gate.py (PIL LANCZOS replica) does NOT reproduce the check's numbers on either
   side (Chrome canvas resampling + knife-edge k-means): discarded as an absolute instrument.
   scripts/mix-replay.mjs (in-page replay of the check's own mixAdd/mixSay) cannot fetch
