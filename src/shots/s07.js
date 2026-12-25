@@ -59,9 +59,11 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[170, 0.2146], [174, 0.1136], [180, 0.4259], [192, 0.526], [198, 0.526], [204, 0.2427], [211, 0.1713]]),
-    headTurn: track([[170, 0.7774], [174, 0.9998], [180, 1.0695], [192, 0.2485], [198, 0.2584], [204, 0.3963], [211, 0.7562]]),
-    headTilt: track([[170, 0.04], [174, 0.04], [180, -0.12], [192, -0.12], [198, -0.12], [204, -0.12], [211, 0.16]]),
+    headNod: track([[170, -0.0026], [174, -0.2818], [180, -0.2136], [192, 0.5465], [198, 0.5465], [204, 0.2688], [211, 0.1326]]),
+    headTurn: track([[170, 0.7102], [174, 0.8426], [180, 1.1197], [192, -0.1835], [198, -0.1816], [204, 0.35], [211, 0.8294]]),
+    headTilt: track([[170, 0.22], [174, 0.36], [180, 0.2], [192, 0.2], [198, 0.2], [204, 0.2], [211, 0.2]]),
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
     // T09: in the air the arms tuck; at 174 one hand reaches the board; at the landing both

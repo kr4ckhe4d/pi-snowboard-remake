@@ -66,14 +66,16 @@ export default {
     // -1.32 swung the head a full metre right of the boots while the original's head sits only a
     // little off them: the carve lean is shallower than the fitted value
     lean: track([[78, 0.08], [84, 0.04], [90, -0.04], [96, 0], [102, -0.09], [108, -0.26], [114, -0.61], [119, -0.36]]),
-    // T15g1: the carve folds the rider down over the board (original head/body 0.65-0.73 there)
-    crouch: track([[102, 0.7], [108, 0.75], [114, 0.6]]),
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[78, 0.1467], [84, 0.1529], [90, 0.2882], [102, 0.3068], [108, 0.309], [114, -0.0551], [119, -0.0861]]),
-    headTurn: track([[78, -0.0211], [84, 0.0399], [90, 0.2088], [102, 0.6883], [108, 0.8259], [114, 0.3469], [119, 0.7732]]),
-    headTilt: track([[78, -0.04], [84, -0.04], [90, -0.14], [102, 0.66], [108, 0.66], [114, 0.64], [119, 0.46]]),
+    headNod: track([[78, 0.1054], [84, 0.1247], [90, 0.2571], [102, 0.6519], [108, 0.438], [114, -0.1236], [119, -0.0848]]),
+    headTurn: track([[78, -0.1516], [84, -0.1107], [90, 0.1127], [102, 0.3506], [108, 0.8282], [114, 0.5008], [119, 0.9309]]),
+    headTilt: track([[78, -0.12], [84, -0.12], [90, -0.12], [102, 0.06], [108, 0.52], [114, 0.52], [119, 0.4]]),
+    // T15g1: the carve folds the rider down over the board (original head/body 0.65-0.73 there)
+    crouch: track([[102, 0.7], [108, 0.75], [114, 0.6]]),
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
     // T09: 78-96 arms folded in front of the chest; 102-108 the carve with one hand on the

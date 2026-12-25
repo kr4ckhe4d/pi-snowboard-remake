@@ -65,9 +65,11 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[273, 0.3795], [282, 0.1872], [291, 0.3127], [300, 0.2774], [309, 0.1677], [315, 0.3547], [321, 0.3709], [327, 0.2705], [333, 0.2217], [339, -0.0613], [345, 0.2599], [348, 0.2102], [351, 0.2102], [354, 0.1055], [357, -0.1236], [360, 0.0404]]),
-    headTurn: track([[273, 0.188], [282, 0.0823], [291, 0.7844], [300, 0.525], [309, 0.5157], [315, 0.6785], [321, 0.743], [327, 0.6382], [333, 1.1612], [339, 0.7601], [345, 1.3512], [348, 0.0139], [351, 0.0184], [354, -0.4427], [357, -0.7242], [360, -1.9307]]),
-    headTilt: track([[273, -0.48], [282, -0.38], [291, 0.06], [300, -0.06], [309, -0.06], [315, -0.2], [321, -0.2], [327, -0.1], [333, -0.06], [339, 0.6], [345, 0.38], [348, 0.38], [351, 0.38], [354, -0.02], [357, -0.02], [360, 0.04]]),
+    headNod: track([[273, 0.2876], [282, 0.1204], [291, 0.0985], [300, 0.1853], [309, 0.1583], [315, 0.588], [321, 0.4416], [327, 0.1947], [333, 0.05], [339, -0.1447], [342, 0.1189], [345, 0.3745], [348, 0.1965], [351, 0.1965], [354, 0.0577], [357, -0.1326], [360, 0.4796]]),
+    headTurn: track([[273, 0.2015], [282, 0.015], [291, 0.7035], [300, 0.3881], [309, 0.3778], [315, 0.5615], [321, 0.7148], [327, 0.614], [333, 1.3254], [339, 0.8806], [342, 1.1491], [345, 1.5166], [348, 0.0418], [351, 0.0584], [354, -0.5685], [357, -0.7061], [360, -1.9852]]),
+    headTilt: track([[273, -0.24], [282, -0.24], [291, 0.26], [300, 0.08], [309, 0.02], [315, -0.56], [321, -0.38], [327, -0.02], [333, 0.02], [339, 0.54], [342, 0.54], [345, 0.54], [348, 0.54], [351, 0.54], [354, 0], [357, 0], [360, -0.08]]),
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
     // face frames of keys.json, so the face marker sits where the original's T sits in the

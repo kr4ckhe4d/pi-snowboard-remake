@@ -43,9 +43,11 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[144, -0.2134], [150, 0.0385], [156, -0.2135], [162, 0.4224], [169, -0.1238]]),
-    headTurn: track([[144, -1.0724], [150, -0.3679], [156, -1.1312], [162, -0.557], [169, -1.9847]]),
-    headTilt: track([[144, -0.12], [150, -0.4], [156, -0.2], [162, -0.38], [169, 0.16]]),
+    headNod: track([[144, -0.024], [150, -0.0737], [156, -0.2435], [162, 0.4085], [169, -0.164]]),
+    headTurn: track([[144, -1.1737], [150, -0.4764], [156, -1.3097], [162, -0.7175], [169, -2.1387]]),
+    headTilt: track([[144, -0.08], [150, -0.5], [156, -0.14], [162, -0.58], [169, 0.22]]),
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
     // T09: 135-150 lean on the bauble with the left arm reaching and the right raised;
