@@ -241,7 +241,7 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   (start 97%), place p50 1.9/p90 4.7 PASS, colour 13.4 unchanged (pre-existing fail, worst f120 24.5 < start 25.0),
   player 60, all other lines PASS. f351/f510 board-off-feet is the pre-existing boardOff/boardScale fit (verified
   on the old stand-in) = T10/T15; body joints closed in all four poses.
-- [~] **T09 Poses, S01 to S08.** Pose keys for every shot: arms, lean, twist, look direction, board edge; weight and
+- [x] **T09 Poses, S01 to S08.** Pose keys for every shot: arms, lean, twist, look direction, board edge; weight and
   follow-through between them.
   Done when: `compare S01` to `S08` with `--zoom rider` show the same pose as the original at every key frame, the
   strips move alike; place and size still pass.
@@ -255,6 +255,19 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   colour worst 25.5 -> 25.2. LEFT: strip S03/S07 and compare S04 not re-looked after their last single-
   key edits; S04 carve angle / 114-119 reads, S06 board orientation at 144/150, S05 board small at
   127-134 accepted or next session.
+  NOTE session 29: DONE - the unverified sheets were regenerated and looked at, and what they showed
+  was fixed: S03 arms front-of-chest (spread <=0.25 + pitch -1.2; the lean rotated spread 0.3 into
+  sticks), boardYaw sign flipped at 51 (nose near-left), yaw/headTurn front-on at 51/54; S07 jump board
+  re-solved with a Node probe of the rotation order (span (-0.72,+0.69) on screen, PLAIN face =
+  geometric TOP towards camera - the texture UV bands land inverted: by 4.1 roll 0.75 pitch 1.5; the
+  180 landing flips to the patterned face inside 3 frames; boardOff probed under the boots), headTilt
+  0.8 -> 0.15-0.3, arms at 180 bent; S04 78-119 yaws were front-on/BACK-on vs the original's visible
+  face at every key: yaw -0.55..-0.65 / ~0 with boardYaw 1.07 / 2.3-2.9, then boxes re-centred by hand
+  (pos x/y, lean magnitudes, boardOff x): 108 head 20.2 -> 7.9%, S04 place 5.2 -> 2.9. Verified: compare
+  --zoom rider S03/S04/S07, stills f170/174/177/180/119, strips S03/S04/S07; check at end: place p90
+  5.4 PASS, size 93% PASS, colour 13.4 FAIL unchanged (pre-existing), no new failing line, player 60.
+  Residuals logged in decisions.md (S03 57-64 head size = camera path; S07 186 board fly-by = place
+  track; boots do not tilt with a tilted board = no ankle joint; S04 108 head y-86, 114 hunched).
 - [ ] **T10 Poses, S09 to S15.** The same, with the full spin of S10, the carve round the beanie, the hop under the
   banner and the smiling eyes at the end.
   Done when: `compare S09` to `S15` with `--zoom rider` show the same pose at every key frame, the strips move alike;

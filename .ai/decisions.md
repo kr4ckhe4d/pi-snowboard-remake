@@ -478,3 +478,28 @@ Session 7 (T03a finish, strips S09-S11):
   boardOff pre-rotated by -(new-old) yaw twice.
 - Fit coupling rule confirmed again: changing lean at a key slides the fitted head/body ~0.74*Δlean
   world units; root pos was re-centred by hand at S06 144/150/156 from the compare deltas.
+
+## Session 29 (T09 finish)
+- S07 jump board solved with a Node probe of the three.js rotation order (node_modules/three symlink,
+  script written in the repo dir so the import resolves, deleted after): the original 170/174 read is
+  span on screen (-0.72,+0.69,~0) with the PLAIN face to the camera. DISCOVERY: the boardTexture UV
+  bands land INVERTED vs the code comment - the snowflakes/gold stripes are on the geometric BOTTOM,
+  the plain face is the geometric TOP. So "underside towards camera" = geometric top towards camera:
+  boardYaw 4.1, boardRoll 0.75, boardPitch 1.5 at 170-177; the 180 landing (patterned face, snowflakes)
+  is by 4.1, roll -0.75, pitch -0.25; the face flip happens inside 177-180 (3 frames) as in the
+  original. boardOff = boot soles minus the rotated deck offset, probed per key. The old 3.7/-0.6/0.7
+  pointed the span AWAY from the camera = the vertical crimson sliver on the strips.
+- S04 78-119: the old yaws (-0.25..-0.35 / -0.95 / -1.54 / 1.2 / 1.4) read front-on or BACK-on the
+  zoom sheet and full stills while the original shows the face (goggles) at every one of them: new yaw
+  -0.55..-0.65 at 78-96 (face left three-quarter with headTurn -0.35) and ~-0.2..0.25 at 102-119 with
+  the carve carried by lean; boardYaw 1.07 at 78-96 (oblique, nose picture-left, right end farther)
+  and 2.3-2.9 at 102-119. The fitter's old numbers had been compensating for the wrong orientation, so
+  after the fix the boxes were re-centred by hand (riderPos x/y at 102-119, lean magnitudes, boardOff x):
+  108 head 20.2% -> 7.9% off, S04 by-shot place 5.2 -> 2.9, place line p90 5.4 still PASS.
+- S03 arms: with lean 0.5 even spread 0.3 rotates into tilted sticks on screen; spread <= 0.25 with
+  pitch -1.05..-1.2 keeps the mittens in front of the chest like the original.
+- Accepted residuals (not pose): S03 57-64 the remake head reads ~2x the original because the camera
+  path closes on the rider between 54 and 60 (camera-owner, like S05); S07 186 the original's board
+  sweeps past the lens as a big blur while the remake's stays at rider distance (board place track,
+  T10/T15); S07 boots do not tilt with the tilted board (rig has no ankles); S04 108 head still y-86
+  high; S04 114 headScale 1.4 reads hunched.

@@ -35,18 +35,25 @@ export default {
   fitLock: (ch, f) => (ch === "yaw" && f === 54 ? 0.49 : undefined),
   rider: {
     pos: riderPos,
-    yaw: track([[51, 0.35], [54, 0.4], [60, 0.05], [66, -0.05], [72, -0.1], [77, -0.25]]),
-    boardYaw: track([[51, -0.68], [54, -0.56], [60, -0.9], [66, -0.38], [72, -0.37], [77, 2.41]]),
+    yaw: track([[51, 0.15], [54, 0.1], [60, 0.05], [66, -0.05], [72, -0.1], [77, -0.25]]),
+    // T09 session 29 zoom: the original's nose tip is the NEAR end at picture-left at 51, so the
+    // board yaw sign flips there (session-28's -0.68 put the nose near-right); 60+ was right.
+    boardYaw: track([[51, 0.68], [54, 0.4], [60, -0.9], [66, -0.38], [72, -0.37], [77, 2.41]]),
     // T09 session 28 strip: the fitter's 1.15 at 54 laid the body horizontal (the gift hides the
     // body box there, so nothing pulled it back); the original rides an upright ~30 deg lean.
     lean: track([[51, 0.5], [54, 0.55], [60, 0.65], [66, 0.56], [72, 0.36], [77, 0.45]]),
     // T09: sheet f51 both arms open; f54 the right arm raises; f60-72 the left arm reaches
     // toward the gift while the right stays behind the body; f77 both open leaving
-    headTurn: track([[51, 0.1], [54, 0.2], [60, -0.15], [66, -0.1], [72, -0.05], [77, 0.05]]),
-    armL: track([[51, [0.6, -0.7, 0]], [54, [0.7, -0.7, 0]], [60, [0.8, -0.7, 0]], [66, [0.8, -0.7, 0]], [72, [0.8, -0.7, 0]], [77, [0.7, -0.7, 0]]]),
-    // T09 session 28 strip: spread 1.7 at 54 was a horizontal stick (the strip read as a lying
-    // body); the original raises the right arm diagonally up-right at ~45 deg there.
-    armR: track([[51, [0.6, -0.7, 0]], [54, [1.2, -0.6, 0]], [60, [0.55, -1.15, 0.4]], [66, [0.55, -1.15, 0.4]], [72, [0.55, -1.15, 0.4]], [77, [0.6, -1.1, 0.3]]]),
+    // T09 session 29 zoom: the face is front-on at 51/54 (goggles symmetric), so headTurn ~0;
+    // it turns toward the gift (picture-left) only from 60 on
+    headTurn: track([[51, 0], [54, 0], [60, -0.2], [66, -0.15], [72, -0.05], [77, 0.05]]),
+    // T09 session 29 zoom: the original's mittens sit IN FRONT of the chest (bent look = small
+    // spread + strong forward pitch), not out to the sides; with lean 0.5 even spread 0.3 read as
+    // tilted sticks, so the spread stays under 0.25 until 77
+    armL: track([[51, [0.15, -1.2, 0]], [54, [0.15, -1.2, 0]], [60, [0.2, -1.15, 0]], [66, [0.2, -1.15, 0]], [72, [0.25, -1.05, 0]], [77, [0.35, -1.0, 0]]]),
+    // T09 session 28/29: the right arm stays in front of the chest too; the twist that raised it
+    // to a horizontal stick is gone
+    armR: track([[51, [0.15, -1.2, 0]], [54, [0.2, -1.25, 0]], [60, [0.2, -1.15, 0]], [66, [0.2, -1.15, 0]], [72, [0.25, -1.05, 0]], [77, [0.35, -1.0, 0.2]]]),
     headTilt: track([[51, -0.17], [54, -0.2], [60, 0.25], [66, 0.3], [72, 0.25], [77, 0.15]]),
     // T09: head tilts TOWARD the gift (picture-left = positive), and the board sits right of
     // the boots at 72/77 with the nose down-right

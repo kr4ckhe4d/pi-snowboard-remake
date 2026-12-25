@@ -37,13 +37,20 @@ export default {
     return { 114: { yaw: 1.2, lean: -0.2 }, 119: { yaw: 1.4 } }[f]?.[ch];
   },
   rider: {
-    pos: track([[78, [1.0, -0.03, -9.3]], [84, [0.89, 0.0, -8.2]], [90, [0.55, 0.01, -7.95]], [96, [-0.45, 0, -7.4]], [102, [-0.63, 0.11, -8.37]], [108, [-0.4, 0.33, -5.31]], [114, [-0.36, -0.1, -7.3]], [119, [-0.47, 0.0, -6.79]]]),
-    yaw: track([[78, -0.25], [84, -0.3], [90, -0.35], [96, -0.5], [102, -0.95], [108, -1.54], [114, 1.2], [119, 1.4]]),
+    pos: track([[78, [1.0, -0.03, -9.3]], [84, [0.89, 0.0, -8.2]], [90, [0.55, 0.01, -7.95]], [96, [-0.45, 0, -7.4]], [102, [-0.75, 0.11, -8.37]], [108, [-0.62, 0.02, -5.31]], [114, [-0.62, -0.1, -7.3]], [119, [-0.62, 0.0, -6.79]]]),
+    yaw: track([[78, -0.55], [84, -0.6], [90, -0.65], [96, -0.65], [102, -0.2], [108, -0.1], [114, 0.25], [119, -0.2]]),
     // T09: the face is towards the camera at 78-96 (the sheet shows goggle and muzzle), the
-    // board lies side-on: body yaw small, boardYaw ~-90 deg; the old fit had body and board
-    // swapped (side-on body, face away)
-    boardYaw: track([[78, 3.0], [84, 3.0], [90, 3.0], [96, 3.0], [102, -0.4], [108, 3.2], [114, -1.44], [119, -0.47]]),
-    lean: track([[78, 0], [96, 0], [102, -0.85], [108, -1.32], [114, -0.2], [119, -0.48]]),
+    // board lies oblique with its nose to picture-LEFT and the right end farther: body yaw ~-0.6
+    // with boardYaw ~1.07 puts the world span at ~2.5 rad (left-far). The old 3.0 read as a
+    // symmetric front-on banana. T09 session 29: 102-119 the old yaws (-0.95/-1.54/1.2/1.4) read
+    // as BACK views on the zoom sheet and full stills; the original shows the face (goggles) at
+    // every one of them, so the body turns back to ~0 while lean/headTurn carry the carve.
+    boardYaw: track([[78, 1.07], [84, 1.07], [90, 1.07], [96, 1.07], [102, 2.5], [108, 2.31], [114, 2.65], [119, 2.9]]),
+    // T09 session 29: 114 is still the deep carve of the original (body ~50 deg off vertical,
+    // one hand on the snow); the old -0.2 stood it upright on the zoom sheet. But the old 108
+    // -1.32 swung the head a full metre right of the boots while the original's head sits only a
+    // little off them: the carve lean is shallower than the fitted value
+    lean: track([[78, 0], [96, 0], [102, -0.8], [108, -0.5], [114, -0.7], [119, -0.45]]),
     // T09: 78-96 arms folded in front of the chest; 102-108 the carve with one hand on the
     // snow and the other arm back for balance; 114 one arm up, 119 both open
     // T09 session 28 strip: 78-96 the original's arms are FOLDED across the chest - with one
@@ -51,12 +58,14 @@ export default {
     // 114 both arms open wide as on the sheet.
     armL: track([[78, [-0.35, -1.25, -0.2]], [84, [-0.3, -1.25, -0.2]], [90, [-0.2, -1.25, -0.3]], [96, [-0.2, -1.25, -0.3]], [102, [0.5, 0.5, 0]], [108, [0.5, 0.5, 0]], [114, [1.5, -0.2, 0]], [119, [1.4, 0, 0]]]),
     armR: track([[78, [-0.35, -1.15, 0.2]], [84, [-0.3, -1.15, 0.2]], [90, [-0.2, -1.2, 0.3]], [96, [-0.2, -1.2, 0.3]], [102, [0.85, 0.25, 0]], [108, [0.9, 0.25, 0]], [114, [1.5, -0.2, 0]], [119, [1.3, -0.2, 0]]]),
-    // T09 session 28: at 78-96 the head looks LEFT (picture-left profile over a body that faces
-    // camera); headTurn 0 left it front-on on the strip.
-    headTurn: track([[78, -0.5], [84, -0.5], [90, -0.5], [96, -0.5], [102, -0.2], [108, -0.2], [114, 0.2], [119, 0.1]]),
+    // T09 session 29: with the body yaw now ~-0.6 the head needs only -0.35 to put the face at
+    // the original's left three-quarter (yaw + headTurn ~ -0.95)
+    headTurn: track([[78, -0.35], [84, -0.35], [90, -0.35], [96, -0.35], [102, -0.2], [108, -0.2], [114, 0.2], [119, 0.1]]),
     // T09: the body yaw changed (face to camera), so the local board offsets are re-rotated by
     // -(new-old) yaw to keep the same WORLD pivot the fitter matched
-    boardOff: track([[78, [0.16, 0.01, 0.42]], [90, [0.2, 0.14, 0.39]], [102, [-0.04, -0.03, 0.15]], [108, [0.43, -0.14, 0.36]], [114, [-0.14, 0.13, -0.4]], [119, [-0.45, -0.03, -0.03]]]),
+    // T09 session 29: with the new yaws the old pre-rotated offsets threw the board to the left of
+    // the boots at 114/119; recentre under the boots (the original carries it centred)
+    boardOff: track([[78, [0.16, 0.01, 0.42]], [90, [0.2, 0.14, 0.39]], [102, [-0.2, -0.03, 0.1]], [108, [-0.2, -0.05, 0.2]], [114, [0.0, 0.0, -0.1]], [119, [0.0, 0.0, -0.1]]]),
     headTilt: track([[78, -0.07], [90, -0.07], [102, -0.41], [108, -0.22], [114, 0.22], [119, -0.02]]),
     // T03d3: between the carve (108) and the swing-up (114) the original head grows ~x1.7 in the
     // picture (pose change the stand-in cannot pose); the head scales with it about its own centre

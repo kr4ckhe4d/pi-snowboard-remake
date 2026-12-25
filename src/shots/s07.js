@@ -36,26 +36,36 @@ export default {
     // slab under the boots on the sheet).
     // T09 session 28, second pass: 2.4-2.6 mirrored the span (nose up-RIGHT on the sheet); the
     // original's nose is up-LEFT and away, i.e. world span angle ~2.2-2.4 rad.
-    boardYaw: track([[170, 3.7], [174, 3.7], [177, 2.6], [180, 1.57], [184, 1.57], [188, 1.57], [192, 1.57], [198, 1.57], [204, 1.57], [211, 1.57]]),
-    // T09 session 28: shots.md - the PLAIN CRIMSON UNDERSIDE is towards the camera at 170-174:
-    // roll the board so its top faces away and the low camera looks at the underside.
-    boardRoll: track([[170, -0.6], [174, -0.6], [177, -0.3], [180, 0]]),
-    // T09 session 28 strip, second pass: 1.37 of nose-up stood the board vertical beside the
-    // rider; the original carries it under the boots at ~40 deg nose-up-left.
-    boardPitch: track([[170, 0.7], [174, 0.6], [177, 0.4], [180, 0.28], [184, -0.3], [188, -0.2], [192, -0.15], [198, -0.3], [204, -0.05], [211, 0.0]]),
-    lean: track([[170, 0.08], [174, 0.17], [177, 0.35], [180, 0.55], [184, 0.1], [188, -0.3], [192, -0.57], [198, 0.11], [204, -0.18], [211, 0.03]]),
+    // T09 session 29, third pass (reference sheet 170/174 looked at full size): the board is a
+    // slab at ~40 deg nose-up-LEFT with the PLAIN face to the camera and the boots peeking over
+    // its upper-right edge. Solved with a three.js probe of the rotation order: span on screen
+    // (-0.72,+0.69,~0) with the geometric TOP (plain face - the UV bands land inverted, the
+    // snowflakes are on the geometric bottom) normal toward camera: by 4.1 roll 0.75 pitch 1.5.
+    // The old 3.7 pointed the span AWAY: the vertical crimson sliver on the strip.
+    boardYaw: track([[170, 4.1], [174, 4.1], [177, 4.1], [180, 4.1], [184, 1.57], [188, 1.57], [192, 1.57], [198, 1.57], [204, 1.57], [211, 1.57]]),
+    // T09 session 29: the flip to the landing (patterned face to the camera, snowflakes at 180)
+    // happens inside 177-180 in the original, so the roll swings through zero
+    boardRoll: track([[170, 0.75], [174, 0.75], [177, 0], [180, -0.75], [184, -0.2], [188, 0]]),
+    // T09 session 29, third pass: 1.37 of nose-up stood the board vertical beside the rider; the
+    // probe values carry it at ~40 deg nose-up-left until the 180 landing snaps it flatter
+    boardPitch: track([[170, 1.5], [174, 1.5], [177, 0.6], [180, -0.25], [184, -0.3], [188, -0.2], [192, -0.15], [198, -0.3], [204, -0.05], [211, 0.0]]),
+    lean: track([[170, 0.08], [174, 0.17], [177, 0.2], [180, 0.25], [184, 0.1], [188, -0.3], [192, -0.57], [198, 0.11], [204, -0.18], [211, 0.03]]),
     // T09: in the air the arms tuck; at 174 one hand reaches the board; at the landing both
     // open; through the spin they stay open for balance
-    armL: track([[170, [0.35, 0.2, 0]], [174, [0.5, 0.2, 0]], [177, [0.7, -0.2, 0]], [180, [1.1, -0.3, 0]], [184, [0.9, 0, 0]], [188, [0.9, 0, 0]], [192, [1.1, -0.3, 0]], [198, [0.7, 0.1, 0]], [204, [1.2, -0.2, 0]], [211, [1.3, -0.2, 0]]]),
-    armR: track([[170, [0.35, 0.2, 0]], [174, [0.45, -0.9, 0]], [177, [0.7, -0.2, 0]], [180, [1.1, -0.3, 0]], [184, [0.9, 0, 0]], [188, [0.9, 0, 0]], [192, [1.1, -0.3, 0]], [198, [0.7, 0.1, 0]], [204, [1.2, -0.2, 0]], [211, [1.3, -0.2, 0]]]),
+    armL: track([[170, [0.35, -0.8, 0]], [174, [0.35, -0.6, 0]], [177, [0.7, -0.2, 0]], [180, [0.6, -0.8, 0]], [184, [0.9, 0, 0]], [188, [0.9, 0, 0]], [192, [1.1, -0.3, 0]], [198, [0.7, 0.1, 0]], [204, [1.2, -0.2, 0]], [211, [1.3, -0.2, 0]]]),
+    armR: track([[170, [0.35, -0.8, 0]], [174, [0.45, -0.9, 0]], [177, [0.7, -0.2, 0]], [180, [0.6, -0.8, 0]], [184, [0.9, 0, 0]], [188, [0.9, 0, 0]], [192, [1.1, -0.3, 0]], [198, [0.7, 0.1, 0]], [204, [1.2, -0.2, 0]], [211, [1.3, -0.2, 0]]]),
     headTurn: track([[170, 0.3], [174, 0.2], [180, 0], [192, 0], [204, -0.2], [211, 0.2]]),
-    headTilt: track([[170, 0.8], [174, 0.74], [177, 0.4], [180, 0.01], [184, 0.05], [188, 0.1], [192, 0.12], [198, 0.77], [204, 0.16], [211, 0.8]]),
+    // T09 session 29: the reference head is upright in the air (0.8 rad of roll made the remake
+    // head read as a tilted ball); the tilt only re-appears through the spin
+    headTilt: track([[170, 0.15], [174, 0.2], [177, 0.3], [180, 0.01], [184, 0.05], [188, 0.1], [192, 0.12], [198, 0.77], [204, 0.16], [211, 0.8]]),
     // boardOff is local to the rider: from 184 on it is pre-rotated by the yaw change so the
     // WORLD pivot of the board stays where the fitter matched it (old Ry(yaw) * old bo)
     // T09 session 28 strip, second pass: the old offsets (matched to the wrong front-on board
     // box) put the board behind-right of the rider in profile; centre it under the boots at
     // 170-177 where the original carries it.
-    boardOff: track([[170, [0.0, 0.12, 0.05]], [174, [0.0, 0.12, 0.05]], [177, [0.0, 0.05, 0.0]], [180, [-0.16, -0.08, -0.26]], [184, [0.0, 0.0, -0.29]], [188, [0.18, 0.0, -0.3]], [192, [0.22, 0.01, -0.36]], [198, [0.14, 0.07, -0.1]], [204, [-0.28, 0.15, 0.0]], [211, [0.08, 0.01, -0.13]]]),
+    // T09 session 29: boardOff = boot soles minus the rotated deck offset (probed), so the boots
+    // sit ON the deck with the board at the new orientation
+    boardOff: track([[170, [-0.028, -0.01, 0.027]], [174, [-0.028, -0.01, 0.027]], [177, [-0.016, -0.02, 0.023]], [180, [0.007, -0.021, 0.025]], [184, [0.0, 0.0, -0.29]], [188, [0.18, 0.0, -0.3]], [192, [0.22, 0.01, -0.36]], [198, [0.14, 0.07, -0.1]], [204, [-0.28, 0.15, 0.0]], [211, [0.08, 0.01, -0.13]]]),
     // T03d2: at 204/211 the whole rider reads x0.66-0.72 but the original board there is long
     // (326 px against a 232 px body); scaling the board 1.4 about its centre fixes the board
     // boxes without moving any centre
