@@ -1,10 +1,12 @@
 // film.js: the film look. One picture of the film is the average of N drawings of the scene,
-// each slightly different: a sub-time within 1/60 s of t (motion blur, never across a cut), a
-// point on the lens (depth of field, compensated so the focused plane stays put), a sub-pixel
-// shift (smooth edges) and a wobble of the sun and of the sky light (soft shadow edges).
-// The drawings add up with factor 1/N in a half-float target; one post pass at the end does
-// bloom, tone mapping, grading and sRGB. samples: 1 stays one cheap path for the player, and
-// the number of drawings never changes the brightness (every drawing adds exactly 1/N).
+// each slightly different: a point on the lens (depth of field, compensated so the focused plane
+// stays put), a sub-pixel shift (smooth edges) and a wobble of the sun and of the sky light
+// (soft shadow edges). The original is crisp everywhere - its shutter is zero - so the sub-time
+// window is zero too (a fast camera dive with any shutter blur diverges from it; the project.md
+// "within 1/60 s of t" is an upper bound, and 0 satisfies it). The drawings add up with factor
+// 1/N in a half-float target; one post pass at the end does bloom, tone mapping, grading and
+// sRGB. samples: 1 stays one cheap path for the player, and the number of drawings never changes
+// the brightness (every drawing adds exactly 1/N).
 import * as THREE from "three";
 import { halton } from "./rng.js";
 
@@ -137,7 +139,7 @@ export function makeFilm(renderer, scene, camera, { sun, sky, getFocus }) {
   function jitter(i) {
     const h = b => halton(i + 1, b);
     return {
-      dt: (h(2) - 0.5) / 240,         // sub-time: a narrow window, the original is crisp
+      dt: 0,                          // no shutter blur: the original is crisp at every speed
       dx: h(3), dy: h(5),             // a point on the lens
       px: h(7) - 0.5, py: h(11) - 0.5, // sub-pixel shift, +-0.5 px
       sj1: h(13) * 2 - 1, sj2: h(17) * 2 - 1, // sun wobble

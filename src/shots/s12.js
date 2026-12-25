@@ -11,7 +11,7 @@ export default {
   fov: 40,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
-  lens: 0.06,
+  lens: 0.006,
   cam: {
     pos: track([
       [393, [0.29, 1.32, 5.64]], [399, [0.12, 1.94, 7.18]], [405, [-0.52, 3.55, 15.72]],

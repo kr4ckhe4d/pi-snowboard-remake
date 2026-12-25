@@ -230,9 +230,9 @@ let lastT = 0;
 // a Halton sub-time within 1/60 s of t, never across a cut; the last drawing is the exact
 // moment, so what is measured is always t itself.
 // seek(t, {samples}): the moment t as the average of `samples` drawings (film.js): each drawing
-// sits at a Halton sub-time within 1/60 s of t, never across a cut, on a point of the lens and
-// with the sun and sky light wobbling; the last state is the exact moment, no shift, because the
-// tool measures with it.
+// sits on a point of the lens and with the sun and sky light wobbling, all at the exact moment
+// (the original has no shutter blur); the last state is the exact moment with no shift at all,
+// because the tool measures with it.
 async function seek(t, { samples = 1 } = {}) {
   t = clamp(t, 0, DURATION - 1e-6);
   const shot = shotAt(t);

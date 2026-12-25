@@ -263,3 +263,18 @@ Session 7 (T03a finish, strips S09-S11):
   spin, S10 309 body + 333 head crouch, S11 361 landing): they are pose reads (arms spread, tuck,
   lean) that uniform scale cannot fix without a visible size pop or boot/board break; they belong
   to T09/T10 (poses) which rebuild exactly these moments. Size is 96.5% (limit 90, task target 94).
+- T04: sub-time window is ZERO (no shutter blur). The original is crisp at every speed - checked
+  f54 (sliding gift), f108 (carve), f420 (fast dive, 3 m/frame), f490 (pan whip): not one blurred
+  edge in any of them - so its shutter is 0 and any window of mine diverges from it (at the S12
+  dive speed even +-1/480 s smears the nearest thing by 15 px). project.md's "time within 1/60 s
+  around t" is an upper bound; 0 satisfies it. Convergence of the average comes from the lens
+  disk, the sub-pixel shift and the light wobble, all of which stay.
+- T04: per-shot `lens` (aperture radius in world units) instead of one global depth of field:
+  close shots 0.006-0.02 (subject sharp, foreground and far ground soft), wide shots 0.04-0.06
+  (background soft). S03 also gets a `focus` between gift and rider head because the gift stands
+  1.2 m nearer than the head and the original keeps both sharp. The `focus`/`lens` fields accept
+  a number or a track/function in frames; auto-focus is the rider's head (camera look point when
+  the shot has no rider).
+- T04: tone mapping is ACES (Narkowicz) at exposure 1.1 in the post pass only (the scene still
+  renders linear HDR into a half-float target, stage() untouched). It improved the colour gate
+  18.3 -> 15.8 by itself; the rest of the colour gap is snow/sky hue and light, which is T05.

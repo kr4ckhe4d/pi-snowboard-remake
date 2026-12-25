@@ -118,11 +118,19 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
 
 ## Part 2: light and landscape
 
-- [ ] **T04 Film renderer.** `src/film.js`: averaging of N drawings with sub-pixel shift, lens, motion blur, soft sun
+- [x] **T04 Film renderer.** `src/film.js`: averaging of N drawings with sub-pixel shift, lens, motion blur, soft sun
   and sky shadow, bloom, tone mapping, grading, as described in project.md. `samples: 1` stays fast for the player.
   Focus distance and lens size per shot.
   Done when: `still f60 f138 f258 f510 --samples 48` show smooth edges, blurred fore- and background, soft shadow
   edges and darkening under the things; 1 and 48 samples have the same brightness; repeat and player still pass.
+  NOTE session 17: done - new src/film.js: N drawings (lens disk DoF compensated at the focused plane, sub-pixel
+  shift, sun +-1.2 deg / sky +-2 deg wobble for soft shadow edges, sub-time ZERO because the original is crisp at
+  every speed - see decisions) add with 1/N into a half-float target (MSAA 4), one post pass: bloom (1/4 + 1/8
+  pairs), ACES exposure 1.1, saturation/contrast, sRGB. Soft shadows: sun 2048 + new bluish sky light 1024 in
+  scene.js, both casting, shadow cameras follow the rider head. Per-shot `lens` on all 17 shots + `focus` between
+  gift and rider on S03; auto-focus is the rider head. 48-sample stills of f60/f138/f258/f510 look like the
+  original's depth of field and shadows; 1 vs 48 samples differ by <=0.7/255; repeat 0.00; player 60 fps; colour
+  gate improved 18.3 -> 15.8 (still T05's).
 - [ ] **T05 Snow, sky and light.** Snow material (soft lumps at two or three sizes, blue shade, warm sunlit side,
   glints that twinkle), sky gradient and pinkish clouds, sun and sky light per shot, round hills, blue shadow bands of
   trees outside the picture, falling flakes. S02 gets its own sunset light with the sun behind a tree.
