@@ -12,6 +12,16 @@ const LIT = "#ffcf80";
 
 export const mat = (color, rough = 0.8, metal = 0) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
 
+// T15j: a shaded material - lowered fill floor + kept albedo (noCut) so the sun and sky shape a
+// lit side and the self-shadow stays dark, instead of the uniform bright fill cluster the things
+// gate reads as one missing-colour. fillT defaults low so the shade does not sink to black.
+export const matShaded = (color, rough = 0.8, metal = 0, fillT = 0.012) => {
+  const m = mat(color, rough, metal);
+  m.userData.noCut = true;
+  m.userData.fillT = fillT;
+  return m;
+};
+
 // T14: the soft warm halo of the original, a radial gradient on an additive sprite that hangs
 // in front of the tag and fades in with the glow (bloom alone cannot carry it: the threshold)
 let _haloTex = null;

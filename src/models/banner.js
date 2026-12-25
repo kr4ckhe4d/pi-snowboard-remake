@@ -4,7 +4,7 @@
 // snow heaps live in makeBannerPosts (extras) so they never enter the measured box.
 import * as THREE from "three";
 import { TEXTS } from "../labels.js";
-import { mat, withLabel } from "./props.js";
+import { mat, matShaded, withLabel } from "./props.js";
 import { textCanvas, toTexture } from "./canvas.js";
 
 // T05b: deep crimson like the original's cloth (#680020 rendered, not #bd0708) and brass-gold
@@ -37,7 +37,9 @@ function digitMesh(year) {
 
 export function makeBanner(year) {
   const g = new THREE.Group();
-  const cloth = new THREE.Mesh(new THREE.BoxGeometry(1.81, 0.42, 0.04), mat(year === 2026 ? CRIMSON26 : CRIMSON27, 0.85));
+  // T15j: the cloth is fill-floored (unmapped dark albedo -> cut=1 -> reads as the fill). A lowered
+  // fill floor + kept albedo lets the sun shape it toward the original's #5d0115/#760123.
+  const cloth = new THREE.Mesh(new THREE.BoxGeometry(1.81, 0.42, 0.04), matShaded(year === 2026 ? CRIMSON26 : CRIMSON27, 0.85));
   cloth.position.y = 1.36;
   g.add(cloth);
 

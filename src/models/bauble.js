@@ -80,10 +80,12 @@ export function makeBauble() {
   const p = new THREE.Group();
   p.scale.setScalar(0.83);
   g.add(p);
-  const ball = new THREE.Mesh(
-    new THREE.SphereGeometry(0.38, 40, 28),
-    new THREE.MeshPhysicalMaterial({ map: ballTexture(), roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.25 }),
-  );
+  const ballMat = new THREE.MeshPhysicalMaterial({ map: ballTexture(), roughness: 0.4, clearcoat: 0.25, clearcoatRoughness: 0.4 });
+  // T15j: keep the band albedo (noCut) with a low fill floor so the crimson/olive bands read under
+  // sun and shade instead of being lifted to one bright cluster by the fill + clearcoat.
+  ballMat.userData.noCut = true;
+  ballMat.userData.fillT = 0.012;
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.38, 40, 28), ballMat);
   ball.position.y = 0.38;
   p.add(ball);
 

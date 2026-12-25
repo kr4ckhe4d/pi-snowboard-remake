@@ -13,7 +13,9 @@ import { knitCanvas, textCanvas, toTexture } from "./canvas.js";
 // T15j batch 2: the crown rendered one bright cluster #9f0411 against the original's dark
 // #560017 + lit #880021; a darker base + deeper rib shadows (ribs 1.3 -> 1.6) give the tonal
 // spread the gate reads as two crimson clusters.
-const RED = "#2a0006";
+// T15j: a medium crimson so the sunlit side reaches the original's #890023 while noCut+low fill
+// keeps the shaded side dark (#570017); the old #2a0006 was too dark for either cluster.
+const RED = "#56001a";
 // T15j: the brim and the pompom are CREAM in the original (#e4d4cb rendered) - they were crimson
 // here, so the gate never saw the cream cluster; the crown knit gets a red rib highlight so the
 // shade fill stays crimson (a white highlight lifts the map mean and reads pink).
@@ -42,9 +44,14 @@ export function makeBeanie() {
 
   // the ribbed crimson crown: a soft dome rising out of the brim
   const crownTex = toTexture(knitCanvas(12, { base: RED, ribs: 1.6, hi: "255,60,80" }));
+  // T15j: lowered fill floor + kept albedo so the crown shows a dark shaded side and a lit side
+  // (the original's #560017 + #880021) instead of one bright fill cluster.
+  const crownMat = new THREE.MeshStandardMaterial({ map: crownTex, roughness: 0.95, bumpMap: crownTex, bumpScale: 0.6 });
+  crownMat.userData.noCut = true;
+  crownMat.userData.fillT = 0.012;
   const crown = new THREE.Mesh(
     new THREE.SphereGeometry(0.325, 30, 18, 0, Math.PI * 2, 0, Math.PI / 2),
-    new THREE.MeshStandardMaterial({ map: crownTex, roughness: 0.95, bumpMap: crownTex, bumpScale: 0.6 }),
+    crownMat,
   );
   crown.scale.set(1, 1.32, 1);
   crown.position.y = 0.24;

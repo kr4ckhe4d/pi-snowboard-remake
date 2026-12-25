@@ -57,15 +57,23 @@ export function makeSnowman() {
   // T15j batch 2: the white stripe band lifted the knit map's mean colour, and the shade fill
   // (uniform, = the map's mean) then washed the whole hat/scarf light (#901d2e vs the original's
   // #60051f). A thinner stripe keeps the look but drops the mean; the rib highlight drops its green.
+  // T15j: the knit gets a lowered fill floor + kept albedo so the hat/scarf show a dark shaded
+  // side (#60051f) and a lit side instead of one bright fill cluster.
+  const snowKnit = (map, extra) => {
+    const m = new THREE.MeshStandardMaterial(Object.assign({ map, roughness: 0.92 }, extra));
+    m.userData.noCut = true;
+    m.userData.fillT = 0.012;
+    return m;
+  };
   const crown = new THREE.Mesh(
     new THREE.SphereGeometry(0.18, 24, 16),
-    new THREE.MeshStandardMaterial({ map: toTexture(knitCanvas(31, { stripes: [[104, 118]], hi: "255,30,50", stripe: "#e8e0d6" })), roughness: 0.92 }),
+    snowKnit(toTexture(knitCanvas(31, { stripes: [[104, 118]], hi: "255,30,50", stripe: "#e8e0d6" }))),
   );
   crown.scale.set(1.05, 0.72, 1.05);
   crown.position.y = 0.9;
   const brim = new THREE.Mesh(
     new THREE.CylinderGeometry(0.185, 0.192, 0.09, 24, 1, true),
-    new THREE.MeshStandardMaterial({ map: toTexture(knitCanvas(37, { hi: "255,30,50" })), roughness: 0.92, side: THREE.DoubleSide }),
+    snowKnit(toTexture(knitCanvas(37, { hi: "255,30,50" })), { side: THREE.DoubleSide }),
   );
   brim.position.y = 0.875;
   const pom = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), mat("#e0d7cf", 1));
@@ -73,7 +81,7 @@ export function makeSnowman() {
   p.add(crown, brim, pom);
 
   // scarf: a thick knitted wrap plus a fringed end hanging to the picture-right with a snowflake
-  const knit = new THREE.MeshStandardMaterial({ map: toTexture(knitCanvas(41, { hi: "255,30,50" })), roughness: 0.92 });
+  const knit = snowKnit(toTexture(knitCanvas(41, { hi: "255,30,50" })));
   // T14b: the original's scarf is a THICK band about 1.5x as high as the word so the whole name
   // sits on crimson, not half on the white belly (a pale lower half reads as no contrast).
   const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.12, 12, 28), knit);
@@ -86,7 +94,7 @@ export function makeSnowman() {
   drawSnowflake(tg, 64, 84, 32, "rgba(255,255,255,0.9)");
   const tail = new THREE.Mesh(
     new THREE.BoxGeometry(0.11, 0.3, 0.018),
-    new THREE.MeshStandardMaterial({ map: toTexture(tc), roughness: 0.92 }),
+    snowKnit(toTexture(tc)),
   );
   tail.position.set(0.14, 0.38, 0.26);
   tail.rotation.set(-0.25, 0, 0.1);

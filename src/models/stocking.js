@@ -13,7 +13,7 @@ import { makeCanvas, toTexture, drawSnowflake, knitCanvas } from "./canvas.js";
 // cream the T15j note measured on the sunlit part (#cdb5ac), with the dark-crimson name on it
 // T15j batch 2 round 2: the stocking is FULLY LIT in S07/S08 (no shaded part at the fill floor),
 // so a lighter albedo only brightens the single cluster; back to the batch-1 value.
-const CRIMSON = "#3d0012";
+const CRIMSON = "#4a0a1e";
 const CUFF = "#cdb5ac";
 
 function flakeTexture(seed) {
@@ -66,31 +66,45 @@ export function makeStocking() {
   shape.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
   shape.lineTo(-w / 2, -h / 2 + r);
   shape.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+  // T15j: the cuff's shaded side reads as the original's mauve #873857 - keep its albedo (noCut)
+  // with a low fill floor so the sky light tints the shade mauve instead of the bright fill.
+  const cuffMat = new THREE.MeshStandardMaterial({ map: cuffKnit, roughness: 0.92 });
+  cuffMat.userData.noCut = true;
+  cuffMat.userData.fillT = 0.012;
   const cuff = new THREE.Mesh(
     new THREE.ExtrudeGeometry(shape, { depth: 0.20, bevelEnabled: true, bevelSize: 0.016, bevelThickness: 0.016, bevelSegments: 3, curveSegments: 10 }),
-    new THREE.MeshStandardMaterial({ map: cuffKnit, roughness: 0.92 }),
+    cuffMat,
   );
   cuff.position.set(0, 0.62, -0.02);
   g.add(cuff);
 
   // the leg: a wide rounded column from the cuff into the foot, shallow enough to stay behind
   // the cuff's front face so the label is never cut by red
-  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.275, 0.38, 22), new THREE.MeshStandardMaterial({ map: knit, roughness: 0.9 }));
+  // T15j: the crimson knit gets a lowered fill floor + kept albedo (noCut) so the sun and sky
+  // shape a lit side and the self-shadow stays dark - the things gate reads that spread as the
+  // original's dark #4e0015 + mauve #873857 instead of one uniform fill cluster.
+  const knitMat = () => {
+    const m = new THREE.MeshStandardMaterial({ map: knit, roughness: 0.9 });
+    m.userData.noCut = true;
+    m.userData.fillT = 0.012;
+    return m;
+  };
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.275, 0.38, 22), knitMat());
   leg.scale.set(1, 1, 0.62);
   leg.position.set(0.08, 0.45, 0);
   g.add(leg);
 
   // the foot: one tall toe-to-heel mass, an ankle blend filling the L and a heel bulge
-  const foot = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshStandardMaterial({ map: knit, roughness: 0.9 }));
+  const foot = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), knitMat());
   foot.scale.set(...FOOT.s);
   foot.position.set(...FOOT.p);
-  const ankle = new THREE.Mesh(new THREE.SphereGeometry(0.155, 16, 12), new THREE.MeshStandardMaterial({ map: knit, roughness: 0.9 }));
+  const ankle = new THREE.Mesh(new THREE.SphereGeometry(0.155, 16, 12), knitMat());
   ankle.scale.set(1.05, 1.25, 1.0);
   ankle.position.set(0.08, 0.3, 0);
-  const heel = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), new THREE.MeshStandardMaterial({ map: knit, roughness: 0.9 }));
+  const heel = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), knitMat());
   heel.scale.set(0.9, 1.1, 0.95);
   heel.position.set(0.22, 0.2, 0);
-  const fillet = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), new THREE.MeshStandardMaterial({ map: knit, roughness: 0.9 }));
+  const fillet = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), knitMat());
   fillet.scale.set(1.1, 1.0, 0.95);
   fillet.position.set(-0.06, 0.3, 0);
   g.add(foot, ankle, heel, fillet);

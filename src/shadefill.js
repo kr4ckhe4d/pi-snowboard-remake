@@ -71,6 +71,12 @@ function fillMat(m) {
   // materials that already glow (lit windows, goggle rims and rings, the house sign) keep their own light
   if (m.emissive && m.emissive.r + m.emissive.g + m.emissive.b > 1e-4) return;
   m.userData.fillDone = true;
+  // T15j: per-material fill override. `fillT` lowers the emissive floor (so a shaded side reads
+  // dark instead of the uniform fill colour); `noCut` keeps the full albedo so the sun and sky
+  // shape the lit side instead of it being cancelled by the cut. Together they let the crimson
+  // family show a shaded side + a sky-lit side the things gate can read as two clusters.
+  const ft = m.userData.fillT !== undefined ? m.userData.fillT : FILL_T;
+  const noCut = !!m.userData.noCut;
   const col = m.color;
   const lum = lumLin(col.r, col.g, col.b);
   // the fill colour: the material's own colour, or - for a mapped material whose colour is
@@ -80,12 +86,12 @@ function fillMat(m) {
   const fr = avg ? avg[0] : col.r, fg = avg ? avg[1] : col.g, fb = avg ? avg[2] : col.b;
   const flum = avg ? 0.2126 * fr + 0.7152 * fg + 0.0722 * fb : lum;
   // k = T / luminance: the fill adds the same scene-linear luminance to every colour in shade
-  const k = Math.min(K_MAX, FILL_T / Math.max(flum, 1e-4));
+  const k = Math.min(K_MAX, ft / Math.max(flum, 1e-4));
   m.userData.fillK = k;
   m.emissive.setRGB(fr * k, fg * k, fb * k);
   // the sunlit side back to where it was: the albedo cut that cancels the fill there; a material
   // whose albedo is darker than the fill loses its albedo entirely (it then reads as the fill)
-  const cut = Math.min(1, FILL_T / (mapLum(m.map) * Math.max(lum, 1e-4) * FILL_LIT));
+  const cut = noCut ? 0 : Math.min(1, ft / (mapLum(m.map) * Math.max(lum, 1e-4) * FILL_LIT));
   col.multiplyScalar(1 - cut);
   m.needsUpdate = true;
 }
