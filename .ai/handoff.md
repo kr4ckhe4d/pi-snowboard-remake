@@ -14,6 +14,12 @@ check) and the compare S17 done-when sheet. Baseline for regression checks: out/
 horizon 7 (405/414/426/435/444 S12 + 543/546 S16); trees; snow; colour 12.0/24.2. PASS lines:
 contract/cuts/repeat/shape/ground/side/slope/steady/stance/posture/legs/boots/goggles/face/skin/
 things/black/labels/glow/texts/player/own-work/errors.
+WARNING - external commit 44499de landed MID-session-88: tools/film.mjs gained new gates (`chest`,
+`hands`, `neck`, `seen`, sky/snow colour reads) and .ai/tasks.md gained T15m/T15n (rider chest/arms,
+external). The session-86 baseline log PREDATES them - the new gates have no baseline and will fail
+(owned by T15m/T15n, NOT by T15h1: this session touched no rider code). Session 89 must FIRST run a
+fresh full check to record the new-gate baseline, then apply "no line that passed may fail" to the
+OLD gates only; the new gates must not get worse either (they are pose-model work, untouched here).
 
 ## What session 88 changed (do not revert)
 - src/main.js: `mod.scaleRoot` in the banner/wreath scale branch - `g.scale.setScalar(sr ? sr(tf0) : 1)`
@@ -64,11 +70,12 @@ things/black/labels/glow/texts/player/own-work/errors.
    capS 0.82 and ignores the typed root scale). Converting relative->absolute keys is fiddly;
    the typed state already passes every size by arithmetic. If you do it, convert carefully, then
    re-run fit-t16h1.mjs ONCE to verify - one round only, then STOP.
-2. Verify: `node tools/film.mjs compare S16` (per-frame place/size/horizon), stills
+2. Verify: run the FULL check FIRST (~1-3 min, background + poll; never edit src/ mid-check) to get
+   the NEW-gate baseline (see the WARNING above - chest/hands/neck/seen/sky-snow will fail, owned by
+   T15m/T15n). Then `node tools/film.mjs compare S16` (per-frame place/size/horizon), stills
    `still f534 f543 f546 f550 --samples 4` - LOOK at the sheets (banner studs must sit at the cloth
    corners, no floating studs; the banner z-slide must not lurch; the course must read steeply from
-   above at 543-550). Then the FULL check (~1-3 min, background + poll; never edit src/ mid-check).
-   Baseline out/check-t15h1-s86-run1.log: expect place/between/horizon(S16 543/546)/size(S16 part)
+   above at 543-550). Baseline out/check-t15h1-s86-run1.log (old gates): expect place/between/horizon(S16 543/546)/size(S16 part)
    to PASS or improve; size must land >= 90% (was 87%); remaining fails = trees, snow, colour,
    S12 horizon 405-444 (T15h2), the 2 bells S10 (accepted, T15i). Watch: beanie 534 d=88px (6.9%,
    the original's beanie is clipped at the right edge - accepted, but it is the worst non-bell
