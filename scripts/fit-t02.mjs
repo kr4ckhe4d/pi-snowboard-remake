@@ -88,7 +88,7 @@ function setPose(p) {
     const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
     const lg = rider.legs[name];
     const hx = name === "legL" ? -0.11 : 0.11;
-    boot.localToWorld(v.set(0, 0.1, 0));
+    boot.localToWorld(v.set(0, 0.185, 0)); // T10b: anchor at the boot top, as main.js
     rider.body.worldToLocal(v);
     d.set(v.x - hx, v.y - HIP_Y, v.z);
     const L = d.length() || 1e-6;

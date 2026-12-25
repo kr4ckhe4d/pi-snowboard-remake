@@ -31,9 +31,11 @@ export default {
     ]),
   },
   rider: {
+    // T10b session 38: recenter pass (fit-t02 --recenter, all boxes measured at 361/372/384/392);
+    // 366 is covered and keeps its role as the midpoint waypoint of the new endpoints
     pos: track([
-      [361, [-0.12, 0.16, -2.58]], [366, [-0.2, 0.1, -1.9]], [372, [-0.28, 0.05, -1.23]],
-      [384, [-0.3, 0.0, -0.94]], [392, [-0.29, 0.0, -0.67]],
+      [361, [-0.21, 0.2, -2.14]], [366, [-0.29, 0.08, -1.6]], [372, [-0.36, -0.04, -1.07]],
+      [384, [-0.33, -0.1, -1.05]], [392, [-0.29, -0.1, -0.83]],
     ]),
     // T10 session 31: the sheet's lean is ~35 deg at the landing and ~30 from 372 on; the old
     // 0.83/0.8 read as near-horizontal with the legs swinging out
@@ -44,7 +46,8 @@ export default {
     boardPitch: track([[361, 0.18], [366, 0], [372, -0.18], [384, -0.18], [392, -0.18]]),
     // T10 session 31: boardOff y 0.02 = the sole on the deck and the deck on the snow (the old
     // -0.15..0 floated the board 25-30 px above the snow with the boots in the air)
-    boardOff: track([[361, [0.25, 0.02, 0.45]], [366, [0.1, -0.02, 0.3]], [372, [-0.05, 0.02, 0.18]], [384, [0.14, 0.02, -0.42]], [392, [0.15, 0.02, -0.45]]]),
+    // T10b session 38: recenter pass (boots ride the board; 366 = midpoint of the new 361/372)
+    boardOff: track([[361, [0.32, -0.02, 0.45]], [366, [0.18, 0.02, 0.2]], [372, [0.03, 0.06, -0.06]], [384, [0.13, 0.02, -0.42]], [392, [0.11, 0.01, -0.43]]]),
     // T03d2 pattern: the S11 board reads x0.78-1.03, a touch small side-on
     boardScale: track([[361, 1.12], [392, 1.12]]),
     // T10 session 31: the head reads x1.05-1.11 at 372-392; scaled about its own centre

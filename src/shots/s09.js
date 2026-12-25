@@ -44,15 +44,18 @@ export default {
   },
   rider: {
     // ground points from the board box bottom rays x the camera height of each key
+    // T10b session 38: recenter pass (fit-t02 --recenter, all boxes measured at 240-264);
+    // 272 is covered (rider behind the bell) and untouched
     pos: track([
-      [240, [-0.82, 0, 0.79]], [249, [-0.18, -0.07, 0.59]], [258, [0.95, 0, 1.97]],
-      [264, [2.05, 0.09, 0.34]], [272, [2.3, 0, -0.5]],
+      [240, [-0.81, -0.09, 0.59]], [249, [-0.17, -0.1, 1.11]], [258, [0.94, -0.09, 2.23]],
+      [264, [2.09, -0.07, 0.04]], [272, [2.3, 0, -0.5]],
     ]),
     lean: track([[240, 0], [249, 0.22], [258, 0.2], [264, 0.58], [272, 0.3]]),
     // face towards the camera on the sheet at every key (front, front-right at 264): the fitter
     // cannot see facing, so it is locked (fitLock) and typed by eye
     yaw: track([[240, -0.3], [249, -0.1], [258, 0], [264, 0.3], [272, 0.5]]),
-    boardOff: track([[240, [0.01, 0.14, 0]], [249, [0, 0.1, 0.34]], [258, [0.07, 0.07, -0.4]], [264, [0, 0.03, -0.07]], [272, [0, 0.01, 0]]]),
+    // T10b session 38: recenter pass (boots ride the board; the ground trick owns the height)
+    boardOff: track([[240, [0.01, 0.12, 0.07]], [249, [-0.01, 0.11, 0.15]], [258, [0.06, 0.06, -0.42]], [264, [-0.04, 0.03, 0]], [272, [0, 0.01, 0]]]),
     // T10: the original rider is stubbier and farther than ours at 240-258 (body read x1.34-1.79
     // with the spread arms); a per-key riderScale brings the boxes in, boardOff y follows the
     // 0.521-0.508*rk sole-on-deck relation

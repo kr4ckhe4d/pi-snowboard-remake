@@ -19,7 +19,9 @@ export default {
   rider: {
     // T09 session 28: pos re-centred under the new lean (lean rotates the body about the root,
     // so +lean slides the head picture-right; the root moves back by ~0.53 rad * 0.74)
-    pos: track([[135, [0.3, 0, -5.6]], [144, [0.4, 0.01, -5.38]], [150, [0.47, 0.01, -4.54]], [156, [0.6, 0.02, -4.91]], [162, [0.55, 0.15, -5.1]], [169, [0.35, 0.9, -4.98]]]),
+    // T10b session 38: recenter pass (fit-t02 --recenter, board boxes measured at 144-169):
+    // root pos + boardOff only, every pose channel stays; 135 is covered and untouched
+    pos: track([[135, [0.3, 0, -5.6]], [144, [0.53, -0.09, -5.74]], [150, [0.6, -0.1, -5.65]], [156, [0.73, -0.09, -5.59]], [162, [0.55, 0.06, -5.18]], [169, [0.38, 0.92, -5.51]]]),
     yaw: track([[135, 0], [144, -0.11], [150, -0.67], [156, 0.47], [162, -0.42], [169, 1.42]]),
     boardYaw: track([[135, -0.46], [144, -0.73], [150, -1.0], [156, -0.7], [162, -2.0], [169, -2.42]]),
     boardPitch: track([[144, 0.22], [150, 0.62], [156, -0.22], [162, -0.08], [169, 0.67]]),
@@ -37,7 +39,9 @@ export default {
     headTilt: track([[135, 0], [144, -0.08], [150, -0.08], [156, -0.3], [162, 0.47], [169, 0.48]]),
     // T09 session 28 sheet: at 156 the old [-0.25,-0.1,-0.01] left the board detached under and
     // right of the boots; the original's board sits centred under them on the snow.
-    boardOff: track([[144, [0.05, -0.01, -0.42]], [150, [-0.15, -0.05, -0.45]], [156, [-0.25, 0, -0.01]], [162, [0.1, -0.04, 0.15]], [169, [0.18, 0, 0]]])
+    // T10b session 38: recenter pass (boots ride the board since T10b, so boardOff moves board+boots
+    // together and the leg bridge follows; y is corrected by the ground trick, not here)
+    boardOff: track([[144, [-0.02, -0.03, -0.45]], [150, [-0.21, -0.15, -0.44]], [156, [-0.36, 0.04, 0.37]], [162, [0.1, -0.01, 0.14]], [169, [0.41, -0.05, -0.03]]])
   },
   decor: [
     // T06 session 23: the original's cluster sits LEFT of the props at every key; the row was

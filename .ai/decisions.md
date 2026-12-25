@@ -635,3 +635,18 @@ Session 7 (T03a finish, strips S09-S11):
   scale must be reset to RIDER_BASE at the top of every applyShot call or seek()'s double draw accumulates it.
   a = 0 outside the three jump windows, a = h inside (ramp over the tool's exempt +-2 frame edges), guard
   k outside (0.3, 3) -> 1 (S02 f40 pre-fix had h > H and went negative).
+- Session 38 (T10b finish): recenter typed for S06/S09/S11 only (every fitted key converged, err <= 4.9/1.4/2.7,
+  board boxes measured at all fitted keys). S11's covered midpoint key 366 kept as the midpoint of the new
+  endpoints (it was a midpoint waypoint before); S06 135 and S09 272 (covered) left untouched. Mixed shots
+  (S03/S04/S05/S07/S08/S10/S12/S13/S14/S15) NOT typed: their fitter err columns show stuck/bad keys whose
+  wholesale type would drag un-typed keys.
+- Session 38 (T10b): S03 f54 (head 10.9% y-135, body 8.4% x1.35) is NOT a T10b regression - a git worktree at
+  5e96c27 (pre-T10b core) measures the same head 10.9% (x+32 y-135) and body 7.5% x1.38 there; the body's +0.9%
+  is the boot-membership change (boots now in the body box), not the pose. The track's root y 0.32 at 54 puts the
+  rider ~0.3 m too high in frame (the gift hides most of the body); left for T19 with a root-y nudge as the fix.
+- Session 38 (T10b): the leg bridge's round end cap is as wide as the trouser, so an anchor inside the boot
+  (boot-local y 0.1) swallowed the whole boot body - the S02 zoom sheet showed sole plates with a blue sliver.
+  Anchor moved to boot-local y 0.185 (boot top) in main.js AND fit-t02.mjs setPose: the cap then lands on the
+  boot top like a trouser hem resting on it (overlap 0.027, no gap) and the boot body + both buckle straps read.
+  Boot vertices do not move, so every measured box and all typed fits stay valid. Stretched legs (boardOff far
+  from the body) still cover part of the boot top (cap grows with the y-stretch) - accepted, sheets checked.

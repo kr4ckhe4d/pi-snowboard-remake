@@ -371,7 +371,11 @@ function applyShot(mod, t) {
     const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
     const lg = rider.legs[name];
     const hx = name === "legL" ? -0.11 : 0.11;
-    boot.localToWorld(_v.set(0, 0.1, 0));
+    // T10b session 38: the anchor sits at the BOOT TOP (boot-local y 0.185), not mid-boot: the
+    // bridge's round end cap is as wide as the trouser, so an anchor inside the boot swallowed
+    // the whole boot body (only the sole plate read). At the top the cap lands on the boot like
+    // the trouser hem resting on it, no gap
+    boot.localToWorld(_v.set(0, 0.185, 0));
     rider.body.worldToLocal(_v);
     _d.set(_v.x - hx, _v.y - HIP_Y, _v.z);
     const L = _d.length() || 1e-6;
