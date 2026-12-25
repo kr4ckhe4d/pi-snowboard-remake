@@ -3,73 +3,72 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-Session 106: **T15p PARTIAL - all five steps are in src/ but NOTHING is gate-verified.** No check
-run, no gate probes, no compare sheets yet; the page smoke-seeks clean (no console errors) at
-f 32/54/114/204/264/282/354/507 - the frames the build factors bite on. What landed (commit
-follows this handoff):
-- **Step 1 - neck/headScale channels GONE**: main.js `rk = riderScale` only, board.scale =
-  boardScale only, `rider.head.scale.setScalar(1)` every call; the `neck:`/`headScale:` tracks
-  (and their comments) are deleted from s03/s04/s05/s06/s09/s10/s11/s12/s15. The neck channel was
-  the head-size bug at S10 273-289 (up to 1.64) and headScale the build-gate "head changes size
-  beside the body" fails (S04 x1.40@114, S05 x1.25@126, S09 x1.08@264, S11 x0.94@372,
-  S15 x1.35@488).
-- **Step 2 - proportions** (capybara.js new exports): `HEAD_Y = 0.638` (was 0.58; head centre
-  1.15 hw above the hem, was 1.01), `LEG_LEN = 0.25` (was 0.165; soles-to-hem ~0.73 hw, was
-  0.59), `BOOT_SCALE = 0.632` (boot group scale.y about the sole-bottom origin; box 0.211 ->
-  0.133 = 0.33 hw, was 0.52) and `BOOT_TOP = 0.125` (the bridgeLegs trouser anchor, was 0.185,
-  three places). `unifyRider`'s torso constant now reads HEAD_Y; main.js resets
-  `head.position.set(0, HEAD_Y, 0)`. Expected: hem->head 1.15 (band 1.05-1.3), soles->hem p90
-  ~0.73 (band 0.6-0.85), boots 0.33 (band 0.24-0.42), head/body ratio constant (no lone frames).
-- **Step 3 - the `build` channel**: `trackLinear` in timeline.js (linear between keys, **1
-  outside its key range** - see decisions.md; the only frame where the readings differ is S09
-  265-272). Typed with the task's factor list in s02/s03/s04/s05/s07/s08/s09/s10/s14/s15
-  (e.g. S10 354 = 1.55, S03 54 = 1.46, S07 204 = 1.42, S05 126 = 1.38, S02 32 = 0.80).
-  main.js: `bd = r.build(tf)`; `rider.root.scale.setScalar(RIDER_BASE * bd)` and the ground
-  trick `RIDER_BASE * bd * k` - the WHOLE rider (body, head, board, boots) scales together, on
-  top of riderScale/boardScale (those tracks are untouched).
-- **Step 4 - goggles/lens**: surfZ rewritten - each bulge (face/muzzle/hood) counts ONLY inside
-  its own xy outline (before, the base height leaked outside it and the muzzle's 0.15 won at the
-  rim ends = 0.09-0.14 hw past the head hull in all 14 side views); the hood rim torus is the
-  fourth bulge (annulus 0.106..0.158 around (0,-0.005), front z 0.075 + tube profile). Rim ends
-  now sit at z ~0.033 instead of 0.158. NOT yet probed - the goggles gate may need the task's
-  hint (ends 0.03 lower, whole outline 8% less high).
-- **Step 5 - colours**: jacket albedo = hood navy `#242955` + `jacketMat.userData.fillT = 0.02`;
-  boots `#2e4070` + `bootMat.userData.fillT = 0.03`; trousers stay cream #efe6d8 (the 43-apart
-  read was the sample point landing on the jacket hem - the old hem sat 0.056 above the boot top;
-  the new build puts ~0.5 hw of trouser between them). Gate baselines: jacket #4f4075 vs
-  #2c2f6e, trousers #544679 vs #a39393 (43, the fail), boots #324a83 vs #314373, limit 13.
+Session 107: **T15p PARTIAL - three fixes landed and gate-probed in-page; build/rider/lens/cloth/legs
+now PASS, but NECK still fails (14 frames >12% off, limit 5) and the FULL check has NOT been run.**
+Committed this session (commit follows this handoff):
+- **Fix 1 - boot scale made visible to the build gate** (capybara.js boot loop): `bg.scale.set(1,
+  BOOT_SCALE, 1)` was on `bg` = the exported `bootL` itself, but the gate's `boxOf(bootL)` cancels
+  bootL's own matrixWorld and `sc(bootL)` reads only the x-column - so the boot's y-scale was
+  invisible and bootHw read the OLD 0.52 (fail, band 0.24-0.42). Moved the scale to an INNER group
+  `bg` (child of a new unscaled `bgOuter`; `bgOuter.position` carries the old `bg.position`,
+  `board.add(bgOuter)`, `boots.bootL/R = bgOuter`). World-space boot, sole-on-deck and sc() are
+  provably identical; only `boxOf(bootL)` changes 0.211 -> 0.133. **build gate now PASSES**:
+  hem->head p50 1.1491, soles->hem p90 0.6973, bootHw p50 0.3301, head/body lone 0. (Re-probe with
+  `scripts/probe-t15p.mjs build`.)
+- **Fix 2 - boots cloth colour**: albedo `#2e4070` (= the #314373 target itself) rendered #4f5f9c,
+  13.9 apart - the cloth gate's fail (the lift is ~x1.4-1.7). Set `C.boots = "#1d2d53"` (target / k)
+  and `bootMat.userData.fillT = 0.02` (was 0.03 - trims the blue fill's B-channel lift). Boots now
+  render #394682, **8.0 apart (PASS)**. Cloth all-pass: jacket 6.9, trousers 11.9, boots 8.0.
+  (Trousers 11.9 is tight - margin 1.1; the handoff-mandated cream albedo #efe6d8 stays, the old 43
+  was the sample-point artifact the new build fixed. Watch it in the full check.)
+- **Fix 3 - unifyRider sW scale-consistency** (capybara.js ~line 802): `const sW = RIDER_SCALE *
+  rider.body.scale.x` -> `rider.root.scale.x * rider.body.scale.x`. RIDER_SCALE = RIDER_BASE = 1.15,
+  so at bd=1 this is identical (no baseline change); with the build channel root.scale = 1.15*bd and
+  the old constant missed bd, so torsoW/legMax were short by bd and unifyRider placed the head off
+  the hem. This was the neck/legs breakage on every build frame. **Result (in-page reach probe):
+  neck 71 -> 14 frames off, legs 10 -> 1 torn (PASS), reach[0] max 0.69 -> 0.47.**
+- **NEW TOOL `scripts/probe-t15p.mjs`** (committed): emits in-page probes that replicate the gates in
+  seconds. `node scripts/probe-t15p.mjs <build|rider|lens|cloth|reach> > /tmp/p-X.js && node tools/
+  film.mjs eval "$(cat /tmp/p-X.js)"`. It extracts REACH/BUILD/OUT/CLOTH verbatim from tools/film.mjs
+  (read-only) and inlines the keys.json head/cloth frames. `/tmp/clothgate.py` scores the cloth probe
+  against the original JPGs (Lab medians, limit 13). REUSE THESE - do not rebuild.
 
-## Next step (session 107)
-T15p verification, in this order:
-1. **Probe the gates in-page before a full check** (2 s rounds, reuse the eval workflow below):
-   replicate BUILD (film.mjs line ~236: [hem->head/hw, soles->hem/hw, bootHw, sc(head)/sc(body),
-   headPx] over all 517 frames), the rider head-size ratios at the 84 key frames (hx list), OUT
-   (the 14 side views: 39 49 84 90 162 204 309 345 348 351 492 504 507 510; limit 0.07 hw, 2
-   misses) and CLOTH (the 18 cloth frames' jacket/trousers/boots pixels - sample the rendered
-   canvas and compare medians to the keys.json cloth dots in Python, or just read the check line).
-2. Fix what misses: rim outline only if `goggles` regressed (ends 0.03 lower / 8% less high per
-   the task); albedos/fillT if cloth is off (jacket wants darker+bluer = lower fillT or darker
-   albedo; boots already passed at baseline, keep within 13 of #314373); build factors only if
-   the rider gate still misses a key frame (the list is the trial's - trust it first).
-3. FULL `node tools/film.mjs check` (~3 min) vs baseline **out/check-t15f-s105-run2.log** (12
-   external fails: build rider front extra lens cloth deck map backdrop forest spruce colour;
-   colour mean 11.7 worst 22.4). Target: build/rider/lens/cloth PASS; front/deck/map/backdrop/
-   forest/spruce/colour stay at their baseline fail counts (front 2, extra 6 - do NOT make them
-   worse); everything that passed stays passed. Watch rows: place (p50 ~1.0-1.2, p90 3.2 now -
-   the head sits +0.07 world higher and the build factors move box centres up to ~2-3% at
-   1.38-1.55), seen (8/259, limit 10), size (92%, limit 90%), face (keys solved against the old
-   head height - the line-of-sight anchor moved 0.058 up), legs/stance/posture/neck (rig
-   geometry changed), steady (build scales the root - board/body ratio invariant, should hold).
-4. Done-when sheets: `compare S02 S05 S10 S15 --zoom rider` rendered and LOOKED at (same figure:
-   head ~half the body, hem at the boots with the cream sliver, no swells between keys).
-5. Then tick T15p, rewrite this file, commit, task_complete.
+## Next step (session 108)
+1. **The neck gate is the blocker: 14 frames >12% off reach()[3] (median 0.4640), limit 5.** The
+   cluster is the **S10 crouch 278-286** (+13% to +20.5%, 9 frames) plus 5 marginal frames just over
+   the line (S05 125-126 +12.7/+12.9, S15 498-499 +12.1/+12.5, S15 503 +13.1). The crouch frames are
+   the T15g1 fold: `rider.body.rotation.x = CROUCH_FOLD*cr` and `body.position.y -= CROUCH_DROP*cr`
+   move the hem down while unifyRider still pins the head at its line-of-sight point X, stretching
+   |X - hem|. At baseline (HEAD_Y 0.58, LEG_LEN 0.165) the crouch sat inside 12%; the T15p
+   proportions (HEAD_Y 0.638, LEG_LEN 0.25) pushed it out. This is a T15p-proportion x crouch
+   interaction, NOT the build (sW fix already removed the build term). Ideas, in order: (a) check
+   whether the crouch frames were among baseline's 5 allowed neck misses (git stash the capybara.js
+   changes is NOT enough - baseline is commit 44bca1b; measure reach()[3] there if worth it);
+   (b) the marginal S05/S15 frames may fall inside if the median or the crouch term moves a little -
+   do NOT hand-tune per frame; (c) if the crouch fold is the cause, the honest fix is in the crouch
+   geometry (CROUCH_DROP/CROUCH_FOLD or how the hem follows the fold), but that is pose territory -
+   if it risks the legs/stance/posture lines, log it as a T19/T20 residual and get T15p ticked on the
+   strength of build/rider/lens/cloth + the rest, per the split rule. DECIDE and log in decisions.md.
+2. **Run the FULL `node tools/film.mjs check`** (~3 min) - never run while editing src/. vs baseline
+   **out/check-t15f-s105-run2.log** (12 external fails: build rider front extra lens cloth deck map
+   backdrop forest spruce colour). Target: build/rider/lens/cloth/neck/legs PASS; front/deck/map/
+   backdrop/forest/spruce/colour stay at baseline fail counts (front 2, extra 6 - do NOT make worse);
+   everything that passed stays passed. **Unverified since the sW fix - re-probe or let the check
+   tell you: rider (head size - sW moves head POSITION not size, expected still 0/85), lens (rim vs
+   head hull - both move together, expected still 0/14), cloth (sW shifts hem/trouser sample points a
+   little - jacket 6.9/trousers 11.9/boots 8.0 had margin), and the watch rows: place (head +0.06
+   world + build factors move box centres), seen (8/259 limit 10), size 92%, stance, posture, face
+   (keys solved against the old head height).**
+3. Done-when sheets: `compare S02 S05 S10 S15 --zoom rider` rendered and LOOKED at (same figure: head
+   ~half the body, hem at the boots with the cream sliver, boots muted blue not black, no swells
+   between keys). The boot albedo #1d2d53 is darker than the old #2e4070 - confirm the boots still
+   read as the original's muted blue on the sheet, not near-black.
+4. Then tick T15p (if neck is resolved OR logged as an accepted T19/T20 residual per the split rule),
+   rewrite this file, commit, task_complete.
 
-Known risks, in the order they will bite: place at the extreme-factor frames (S10 354, S03 54,
-S07 204, S05 126); S09 265-272 (build 1 there by the literal reading - if the head reads small
-at 272, extend the s09 key to [272, 1.21] and re-probe); the offline fitters
-(scripts/fit-t02.mjs, fit-t10c, fit-props, solve-head, make-t15m-data) still mirror the OLD rig
-constants (head 0.58, LEG_LEN 0.165, boot top 0.185) - update them BEFORE re-running any fit;
-s13's boardOff/pos were fitted under the old leg length (check the S13 boxes).
+Known risks, in order: the neck crouch cluster (above); cloth trousers 11.9 margin 1.1; the sW fix is
+probed only on reach - rider/lens/cloth/stance/posture/place/seen/size are NOT yet re-verified after
+it (the full check is the first true test of the whole tree this session).
 
 ## Known residual (accepted, log if chased)
 - **S15 517-525 furrow direction**: our map trail runs crosswise in the 520-525 views; the
@@ -87,16 +86,22 @@ s13's boardOff/pos were fitted under the old leg length (check the S13 boxes).
 - S10 rise A top 0.35 clips the board at 294 (seen residual, line passes).
 - S15 511-516 hop grains read as scattered dots where the original 516 has a cohesive spray column.
 - S06 144/150 head keys are deliberate pre-solve; S12 426 seen (+1); S04 f108 backdrop.
+- **S10 f357 legs tear** (reach[2] 73.4, hem below the board): the one torn frame after the sW fix,
+  inside the 346-360 spin - almost certainly the accepted S10-353-half-size / spin pose residual
+  (T20), and 1 of 5 allowed. Do not chase unless the count grows.
 
 ## Probe workflow (BUILT + VERIFIED - reuse, do not rebuild)
-0. In-page probes: `node tools/film.mjs eval "<js>"`; the camera is `window.__film.camera`
-   (NOT parented into the scene); call `cam.updateMatrixWorld(true)` before any project();
-   `await window.__film.seek(t/30, {samples:1})` first; `import('three')` works in-page. keys.json
-   is 403 in-page - inline it. `window.__fx.dbg` exposes the particle pools; `window.__trail.group`
-   is the map trail. Canvas capture: `canvas.toDataURL()` right after an awaited seek works.
-   The gate probes themselves are strings in tools/film.mjs (READ-only there): BUILD (~line 236),
-   REACH (~234), OUT (~247), CLOTH (~238), GOGGLES, MEASURE (~134), TURNS (~274) - copy them into
-   an eval to replicate a gate round in seconds instead of a 3-min check.
+0. **T15p gate probes**: `node scripts/probe-t15p.mjs <build|rider|lens|cloth|reach> > /tmp/p-X.js`
+   then `node tools/film.mjs eval "$(cat /tmp/p-X.js)" > /tmp/p-X.json`. build = build() over all 517
+   frames; rider = head-box area ratio at the 87 keys.json head frames (uncut both sides, k in
+   0.75-1.33, <=4 miss); lens = the 14 side views (limit 0.07 hw, 2 miss); cloth = remake canvas dots
+   (score with /tmp/clothgate.py against the JPGs); reach = reach() over 517 frames (legs q0<=0.6
+   q1<=0.35 q2<=70 <=5 torn; neck q3 within 12% of median <=5). The gate strings themselves are in
+   tools/film.mjs (READ-only there): BUILD ~236, REACH ~234, OUT ~247, CLOTH ~238, CLOTH dots/lab in
+   the BENCH block ~151/174. camera = `window.__film.camera` (NOT parented); call
+   `cam.updateMatrixWorld(true)` before project(); `await window.__film.seek(t/30,{samples:1})` first;
+   `import('three')` works in-page. keys.json is 403 in-page - the generator inlines it. Canvas
+   capture: `canvas.toDataURL()` right after an awaited seek works. A 517-frame eval round is ~1-2 s.
 1. Trees dark%: stills --samples 4 then `python3 scripts/probe-t15e.py`.
 2. Things loop: `node scripts/things-boxes.mjs > /tmp/measure-all.js && node tools/film.mjs eval
    "$(cat /tmp/measure-all.js)" > /tmp/things-boxes.json`, then `python3 scripts/things-gate.py`.
@@ -122,12 +127,14 @@ RE-PARENTS the mesh into the group - re-add it under its intended parent afterwa
   rider front extra lens cloth deck map backdrop forest spruce colour (mean 11.7 worst 22.4).
 - By-shot place (baseline): S01 1.0 S02 2.4 S03 1.6 S04 1.3 S05 3.0 S06 1.6 S07 1.1 S08 1.2
   S09 1.0 S10 5.2 S11 1.6 S12 0.9 S13 0.4 S14 1.3 S15 2.3 S16 2.0 S17 1.3.
-- Build gate fails at baseline: hem->head 1.01 (want 1.05-1.3), soles->hem 0.59 (want 0.6-0.85),
-  boots 0.52 (want 0.24-0.42), head/body ratio changes in 102 frames. Rider gate: 12 of 84 key
-  frames out (32 x1.39, 66 x1.35, 170 x1.46, 204 x0.65, 211 x0.75, 282 x1.45, 333 x0.70,
-  342 x0.73, 354 x0.59, 498 x1.63, 504 x1.50, 507 x1.78) + 19 pop frames (limit 8). Lens: 14/14
-  side views 0.09-0.14 out (limit 0.07, 2 misses). Cloth: trousers 43 apart (fail), jacket and
-  boots within 13.
+- **T15p in-page probe results (session 107, after the three fixes)**: build PASS (hem->head p50
+  1.1491, soles->hem p90 0.6973, bootHw p50 0.3301, lone 0). rider PASS (0 of 85 key frames out).
+  lens PASS (0 of 14 side views, max 0.026 hw). cloth PASS (jacket 6.9 #3f3a80, trousers 11.9
+  #b8b3b2, boots 8.0 #394682). legs PASS (1 torn: f357). **neck FAIL (14 of 517 >12% off median
+  0.4640: S10 278-286 crouch +13..+20.5%, S05 125-126, S15 498-499/503 marginal +12..+13%).**
+- Baseline build-gate fails (for reference): hem->head 1.01, soles->hem 0.59, boots 0.52, head/body
+  ratio changes in 102 frames. Rider gate: 12 of 84 out + 19 pop. Lens: 14/14 0.09-0.14. Cloth:
+  trousers 43 (fail). All four now fixed.
 - snow gate x1.43 (93 key frames). things 12 of 12 at the limit - never add background green
   behind a thing box.
 - keys.json S12 "above" keys: 405/414/426/435/444. Lit windows (keys `lit`): gift 62-87, snowman
@@ -146,25 +153,53 @@ Not reviewed since session 104 (T15f is a gates task; rubric scored in T18-T22).
   things are EXCLUDED as occluders (layers.mask 0) - only snow, spray, trees/decor hide him.
 - **snow/grain gate**: crop (20,1000)-(700,1240) at 1:1, stddev of luma minus its 8x box-blur,
   remake/original, median, wanted x0.4-2.5 (/tmp/grainmeas.py reproduces it).
-- **trees gate**: per shot median dark% (Lab L<42 above horizon, skip measured boxes) >= 0.5*original on >=11 of 13 shots.
-- **size gate** sqrt(area ratio) in [0.75,1.33] on >=90% of ~370 boxes; **place** centre dist/1280 in %, median <=2.5, p90 <=6, at most 3 places >10%; **between** midpoint centres <=9% of frame height, <=9 of ~313 miss; **shape** width/height ratio x0.69-1.45, <=2 of ~133 miss.
-- **things gate**: per-thing colour clusters over all key frames outside S16/S17, at most 12 total. AT THE LIMIT (12).
+- **trees gate**: per shot median dark% (Lab L<42 above horizon, skip measured boxes) >= 0.5*original
+  on >=11 of 13 shots.
+- **size gate** sqrt(area ratio) in [0.75,1.33] on >=90% of ~370 boxes; **place** centre dist/1280 in
+  %, median <=2.5, p90 <=6, at most 3 places >10%; **between** midpoint centres <=9% of frame height,
+  <=9 of ~313 miss; **shape** width/height ratio x0.69-1.45, <=2 of ~133 miss.
+- **things gate**: per-thing colour clusters over all key frames outside S16/S17, at most 12 total.
+  AT THE LIMIT (12).
 - **horizon above** = camera-only; **black gate** per key frame L<12 share <= original + 4 points.
-- **The compressed course (~13.5 m vs ~30 m)**: per-thing scale ramps + banner z offset + scaleRoot map sizes; do not fix map sizes with camera distance alone.
-- **FPS = 30**; still/compare/strip frame args need the `f` prefix; still only overwrites listed frames. Lens CoC at rest lens 0.06: ~3 px on the 22.1 m cloth at focus 60.
-- **chest** linear interpolation gate 45 deg/90%; **hands** >=85% within 0.35 head-widths; **neck** reach()[3] within 12% of median 0.4063 in all but 5 frames (NOTE: reach()[3] is hem->head over the BODY world scale - the neck channel never changed it; with the new build the constant is ~0.4645 body-local); **legs** <=5 of 517 (q0 0.6, q1 0.35, q2 70); **stance** <=9 crossed of 517.
-- **build gate** (film.mjs BUILD probe): [c.dist(H)/hw, H.dist(S)/hw, bootBoxH*sc/hw, sc(head)/sc(body), headPx]; hw = head LOCAL box width x sc(body); kit() caches the head/boot LOCAL boxes once per page. Medians: [0] in 1.05-1.3, [1] p90 in 0.6-0.85, [2] in 0.24-0.42; [3] within 5% of its median in all but 5 frames.
-- **rider gate**: head box area-ratio sqrt in [0.75,1.33] at the 84 uncut key frames (4 misses); between keys, headPx vs the GEOMETRIC interpolation of the key headPx within x1.2 (8 misses).
-- **lens gate**: rim vertices' max signed distance OUTSIDE the head-mesh screen hull, in hull widths, at the 14 side views (limit 0.07, 2 misses). Head hull excludes the rim and transparent materials (opacity < 0.6).
+- **The compressed course (~13.5 m vs ~30 m)**: per-thing scale ramps + banner z offset + scaleRoot
+  map sizes; do not fix map sizes with camera distance alone.
+- **FPS = 30**; still/compare/strip frame args need the `f` prefix; still only overwrites listed
+  frames. Lens CoC at rest lens 0.06: ~3 px on the 22.1 m cloth at focus 60.
+- **chest** linear interpolation gate 45 deg/90%; **hands** >=85% within 0.35 head-widths; **neck**
+  reach()[3] within 12% of its median in all but 5 frames - reach()[3] is hem->head over the BODY
+  world scale, a body-local proportion; with the T15p build the constant is ~0.4640 (was 0.4063).
+  **legs** <=5 of 517 (q0 0.6, q1 0.35, q2 70); **stance** <=9 crossed of 517.
+- **build gate** (film.mjs BUILD probe): [c.dist(H)/hw, H.dist(S)/hw, bootBoxH*sc/hw, sc(head)/
+  sc(body), headPx]; hw = head LOCAL box width x sc(body); kit() caches the head/boot LOCAL boxes
+  once per page. Medians: [0] in 1.05-1.3, [1] p90 in 0.6-0.85, [2] in 0.24-0.42; [3] within 5% of
+  its median in all but 5 frames. **boxOf(bootL) cancels bootL's own matrixWorld - a scale on the
+  exported boot group is invisible; put it on an inner group (Fix 1).**
+- **rider gate**: head box area-ratio sqrt in [0.75,1.33] at the 84 uncut key frames (4 misses);
+  between keys, headPx vs the GEOMETRIC interpolation of the key headPx within x1.2 (8 misses).
+- **lens gate**: rim vertices' max signed distance OUTSIDE the head-mesh screen hull, in hull
+  widths, at the 14 side views (limit 0.07, 2 misses). Head hull excludes the rim and transparent
+  materials (opacity < 0.6).
+- **cloth gate**: jacket/trousers/boots Lab-median distance <= 13 at the 18 cloth frames; the remake
+  dots are sampled from the rendered canvas, the original's from the JPGs at keys.json cloth dots.
+  A material's render is ~x1.4-1.7 ABOVE its albedo (sun/sky + shade fill), so a gated albedo sits
+  BELOW its target render hex (jacket #242955 for #2c2f6e, boots #1d2d53 for #314373); fillT lowers
+  the shade floor further.
 
 ## Gotchas (carry forward every one that still applies)
-- **T15p session 106 (NEW)**: the build channel scales rider.root (everything) - the ground trick
+- **T15p session 107 (NEW)**: the build channel scales rider.root (everything) - the ground trick
   must multiply bd too (RIDER_BASE*bd*k); trackLinear returns 1 OUTSIDE its key range (S09
-  265-272 = 1, not 1.21 - decision logged); boot scale.y is about the boot GROUP origin (sole
-  bottom) so the boots gate's sole-on-deck read is untouched; the CLOTH trouser sample point moves
-  with the boot box top (it is dynamic - do not hard-code); surfZ bulges are inside-only now -
-  do not "restore" the base heights outside the outlines; the offline fitters still carry the OLD
-  rig constants (head 0.58 / LEG_LEN 0.165 / boot top 0.185) - update before re-fitting.
+  265-272 = 1, not 1.21 - decision logged); **unifyRider's sW must read rider.root.scale.x (the
+  build), NOT the constant RIDER_SCALE, or every build frame throws the head off the hem (neck/legs
+  fail)** - fixed this session; the boot scale must live on an INNER group under the exported bootL
+  or boxOf(bootL) misses it; boot scale.y is about the sole-bottom origin so the boots gate's
+  sole-on-deck read is untouched; the CLOTH trouser sample point moves with the boot box top (it is
+  dynamic - do not hard-code); surfZ bulges are inside-only now - do not "restore" the base heights
+  outside the outlines; the offline fitters still carry the OLD rig constants (head 0.58 / LEG_LEN
+  0.165 / boot top 0.185) - update before re-fitting.
+- **T15p colours (session 107, verified)**: jacket #242955 + fillT 0.02 (renders #3f3a80, cloth 6.9),
+  boots #1d2d53 + fillT 0.02 (renders #394682, cloth 8.0), trousers cream #efe6d8 (renders #b8b3b2,
+  cloth 11.9 - tight, do not darken without cause). The skin gate (hood #454684 etc.) is separate -
+  do not touch the hood albedo for the jacket's sake.
 - **T15f session 105**: trail groove jitter must stay CORRELATED (smoothstep value noise, 0.8 m
   wavelength) - per-sample independent jitter = white fins at point-blank views; the groove fade-in
   window is 517-521; s07/s11 bursts are faint traces (op 0.2, life 7, ground:true).
@@ -178,9 +213,8 @@ Not reviewed since session 104 (T15f is a gates task; rubric scored in T18-T22).
   are in the shot's world axes at solve time; the curve blends in over 8 frames from cv.f0.
 - **T15f session 102**: the S10 rise A at z 1.6 sits BEHIND the bell - do not move it in front.
   Bell y must stay ~0.31 at 273-291: lower flares lose the things bronze cluster.
-- **T15p colours**: jacket #242955 + fillT 0.02, boots #2e4070 + fillT 0.03 (unverified). The
-  skin gate (hood #454684 etc.) is separate - do not touch the hood albedo for the jacket's sake.
-- **Boots albedo was #263c5f** (T15f session 102 fix) - now #2e4070 under T15p step 5.
+- **Boots albedo history**: #263c5f (T15f s102) -> #2e4070 (T15p s106, rendered too bright, cloth
+  13.9 fail) -> #1d2d53 (T15p s107, cloth 8.0 pass). bootLite #5467a5 is UNUSED.
 - **Snow grain**: five octaves in scene.js ground onBeforeCompile; amps give x1.43.
 - **In-page probes**: always `cam.updateMatrixWorld(true)` before project(); camera = __film.camera
   (not in the scene graph); keys.json is 403 in-page - inline it; `import('three')` works in-page;
@@ -194,11 +228,13 @@ Not reviewed since session 104 (T15f is a gates task; rubric scored in T18-T22).
 - **T15m mechanism**: unifyRider(rider, camPos, chestDeg); headQ' = qBody^-1 * qOld * headQ keeps
   world head rotation exact; qOld from the UN-flipped boot line; flip (board Ry180) moves boot tops
   0.24 sideways; bridgeLegs base branch tucks from PRE-FLIP boot tops; stretch cap LMAX*1.02.
-  T15p (this session) WITHDRAWS "step 5 of T15m" (neck-scaled body) - do not re-add neck/headScale.
+  T15p WITHDREW "step 5 of T15m" (neck-scaled body) - do not re-add neck/headScale. unifyRider also
+  SETS head.position (the head centre lands on the line-of-sight point X) - the head is NOT rigidly
+  at HEAD_Y after unify; that is why reach()[3] is not trivially constant.
 - **Neck channel + board scale**: GONE with T15p - the board scales by boardScale only; the build
   channel scales the root so the steady LENGTH clause (world units) is untouched.
 - **applyShot resets head/body Euler every call**; any NEW derived transform needs the same audit.
-- **Boot bbox z-centre ~ +0.0098-0.0125**: snapshot carries bg.position.z = -0.0098; keep it.
+- **Boot bbox z-centre ~ +0.0098-0.0125**: bgOuter.position.z = -0.0098; keep it.
 - **aimHands runs after the second bridgeLegs and before the ground trick**.
 - **riderdata.js is GENERATED** - edit scripts/make-t15m-data.mjs; the page must never import/load
   reference/ (own work gate).
@@ -209,10 +245,6 @@ Not reviewed since session 104 (T15f is a gates task; rubric scored in T18-T22).
 - **S06 144/150 head keys are deliberate pre-solve**; type-head.mjs re-types ALL shots - restore
   those two keys after any full head re-type.
 - **S12 wreath world moved ~6 m nearer at 426-444**; do not "fix" the 444->450 jump without the cut.
-- **effects.js groove material swap is per-frame state**; trail spark emission re-sets the draw
-  range AFTER the pool loop.
-- **Banner posts (extras) scale by s*srv** (main.js ~402). out/s16-cams.json holds the s88 RELATIVE
-  solve (misleading); absolute values in src/shots/s16.js.
 - **Size ratios are remake/original** - a too-big thing needs its scale DOWN.
 - **Head keys change the rider SILHOUETTE against every measured box**: after ANY head reshape,
   watch things and place. (T15p moved the head +0.06 world - place/seen/size are the watch rows.)
@@ -277,9 +309,10 @@ Not reviewed since session 104 (T15f is a gates task; rubric scored in T18-T22).
 - **shots/still is re-rendered each session; re-render before the next probe after ANY model change.**
 
 ## Known problems / blockers
-- **External failing gates** (NOT T15p's to own, except build/rider/lens/cloth which ARE T15p):
-  front/deck + S15 504/514 banner-in-front (T15q), map (T15r), backdrop/extra/things-colour
-  (T15n), forest/spruce (T15s), colour mean 11.7/22.4 (T05c/T19-21).
+- **T15p's own remaining blocker: the neck gate (14 > 5), the S10 crouch cluster - see Next step 1.**
+- **External failing gates** (NOT T15p's to own): front/deck + S15 504/514 banner-in-front (T15q),
+  map (T15r), backdrop/extra/things-colour (T15n), forest/spruce (T15s), colour mean 11.7/22.4
+  (T05c/T19-21).
 - **things at the 12 limit** - watch it.
 - **T05c (pre-existing)**: colour mean owned by T19/T20/T21 EXCEPT S02.
 - **T15i residuals (accepted)**: 264 sliver; 272 size x0.79; 327/333 far specks; S12 trail thin.

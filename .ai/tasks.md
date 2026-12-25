@@ -1042,6 +1042,15 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   area with a straight edge.
   Done when: `check` passes trees and black, no line that passed fails; `object tree` holds up beside the reference.
 - [~] **T15p The rider's build and size.** (added from outside the loop by Claude)
+  NOTE session 107 PARTIAL - three fixes landed + gate-probed in-page (new tool
+  `scripts/probe-t15p.mjs`): (1) boot scale moved to an INNER group under the exported bootL so the
+  build gate's boxOf sees it - **build PASSES** (bootHw 0.52->0.33); (2) boots albedo #2e4070->
+  #1d2d53 + fillT 0.02 - **cloth PASSES** (boots 13.9->8.0; jacket 6.9, trousers 11.9); (3)
+  unifyRider sW reads rider.root.scale.x (the build) not the constant RIDER_SCALE - **legs PASSES**
+  (10->1 torn) and neck 71->14. rider 0/85 and lens 0/14 also PASS. **REMAINING: neck gate 14 > 5
+  (S10 crouch 278-286 cluster + marginal S05/S15), and the FULL check has NOT been run** - see
+  handoff Next step. rider/lens/cloth/stance/posture/place/seen/size are NOT re-verified after the
+  sW fix (the full check is the first true test of the tree this session).
   NOTE session 106 PARTIAL - the mechanism and all five steps are IN SRC but NOTHING is
   gate-verified yet (no check run, no probes, no compare sheets; the page smoke-seeks clean at
   32/54/114/204/264/282/354/507 with no errors). Done: (1) neck + headScale channels removed

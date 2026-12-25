@@ -18,7 +18,7 @@ const C = {
   // T15d: hood and muzzle albedos retuned with the skin probe's rho (the shade fill lifted
   // them past the gate: hood Lab 21.2, muzzle 15.2); face #7a514c untouched (lens/cheek pass)
   hood: "#242955", jacket: "#242955", jacketDark: "#262440", face: "#7a514c", muzzle: "#422a32",
-  pants: "#efe6d8", pad: "#f6efe3", rib: "#d9ceba", boots: "#2e4070", bootLite: "#5467a5",
+  pants: "#efe6d8", pad: "#f6efe3", rib: "#d9ceba", boots: "#1d2d53", bootLite: "#5467a5",
   sole: "#23262c", board: "#6e1743", gold: "#c9a468", silver: "#dfe3e9", zip: "#cfd6dd",
   white: "#f2f4f6", ear: "#3f271e", tuft: "#38211a", goggle: "#eef3f8", lens: "#4a4452",
   dash: "#4a3a30", carve: "#38161c", cyan: "#35e0e8",
@@ -203,21 +203,33 @@ export function makeCapybara() {
   const bootMat = mat(C.boots, 0.65);
   // T15p: the boots get a lower fill of their own (the global shade fill lifted the muted blue
   // past the original's #314373); the jacket navy reads #4f4075 against the original #2c2f6e for
-  // the same reason - see the fillT on jacketMat below
-  bootMat.userData.fillT = 0.03;
+  // the same reason - see the fillT on jacketMat below. The albedo sits BELOW the target render
+  // #314373 because the sun/sky + fill lift it by ~x1.4-1.7 (the same reason the jacket albedo
+  // #242955 is darker than its #2c2f6e target); #2e4070 (the target itself) rendered #4f5f9c,
+  // 13.9 apart - the cloth gate's fail. #1d2d53 = target / k lands the render near #314373, and
+  // fillT 0.02 (not 0.03) trims the blue fill's lift on the B channel (the render read 142 B
+  // against the target's 115) so the distance keeps a real margin under the 13 limit.
+  bootMat.userData.fillT = 0.02;
   const soleMat = mat(C.sole, 0.9);
   const strapMat = mat(C.strap, 0.55);
   const buckleMat = mat(C.silver, 0.35);
   const boots = {};
   for (const s of [-1, 1]) {
+    const bgOuter = new THREE.Group();
     const bg = new THREE.Group();
     // T15m: the group sits 9.8 mm behind the deck centre so the boot's bounding box is
     // symmetric in z (the toe sphere reaches +0.1425, the lower strap -0.123): the half-turn the
     // chest gate's toe rule gives the board then leaves the middle of the boots - and the legs
     // gate's hem-to-boots line - exactly where it was
-    bg.position.set(s * 0.12, 0.044, -0.0098);
-    // T15p: 0.33 head widths high (the box 0.211 -> 0.133), scaled about the sole bottom
+    bgOuter.position.set(s * 0.12, 0.044, -0.0098);
+    // T15p: 0.33 head widths high (the box 0.211 -> 0.133), scaled about the sole bottom. The
+    // scale lives on this INNER group, not on the exported bootL (= bgOuter): the build gate's
+    // boxOf(bootL) cancels bootL's own matrixWorld, so a scale on bootL itself is invisible to it
+    // (it read the old 0.52). On the inner group the box reads 0.133 = 0.33 hw, the world-space
+    // boot, the sole-on-deck and sc() are untouched, and BOOT_TOP 0.125 really is 0.125 above
+    // the sole origin (the scaled cuff sits at 0.133) for bridgeLegs' trouser anchor.
     bg.scale.set(1, BOOT_SCALE, 1);
+    bgOuter.add(bg);
     // thick dark sole with a lug rim around it, kept thin enough that the side view reads a
     // sole line under the shoe and not a black slab on the deck
     const sole = new THREE.Mesh(new THREE.BoxGeometry(0.112, 0.024, 0.235), soleMat);
@@ -258,8 +270,8 @@ export function makeCapybara() {
       buckle.position.set(0, by, bz + sr * ssz + 0.003);
       bg.add(buckle);
     }
-    board.add(bg);
-    boots[s < 0 ? "bootL" : "bootR"] = bg;
+    board.add(bgOuter);
+    boots[s < 0 ? "bootL" : "bootR"] = bgOuter;
   }
 
   // ---- legs (T08, T10b): cream puffy trouser with a quilted knee pad, in a group per side whose
@@ -787,7 +799,13 @@ export function unifyRider(rider, camPos, chestDeg) {
     ud.torso = HEAD_Y - HIP_Y + ud.cHead.y; // hips to the middle of the head, body units
   }
   rider.root.updateMatrixWorld(true);
-  const sW = RIDER_SCALE * rider.body.scale.x;
+  // T15p: sW is the body's TRUE world scale - root.scale (RIDER_BASE * bd, the build channel) times
+  // body.scale (riderScale). It read the constant RIDER_SCALE before, which equals root.scale only
+  // when bd = 1; with a build != 1 the torso/leg lengths were short by bd, unifyRider placed the
+  // head off the hem and reach()[3] (the neck gate) swung +-35% on every build frame. root.scale.x
+  // is RIDER_BASE * bd at this point (the ground trick's k is applied after unifyRider and cancels
+  // in reach()[3] anyway), so this is scale-consistent and identical to the old value at bd = 1.
+  const sW = rider.root.scale.x * rider.body.scale.x;
   const torsoW = ud.torso * sW, legMax = LEG_LEN * sW, legMin = legMax * 0.5;
   const midL = _w1.copy(ud.cBL); rider.boots.bootL.localToWorld(midL);
   const midR = _w2.copy(ud.cBR); rider.boots.bootR.localToWorld(midR);

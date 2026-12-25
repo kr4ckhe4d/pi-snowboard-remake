@@ -1922,3 +1922,23 @@ Session 7 (T03a finish, strips S09-S11):
   with a muted-blue albedo; trousers stay cream (the 43-apart read was the sample point
   landing on the jacket hem - the old hem sat 0.056 above the boot top; the new build
   puts 0.21 hw of trouser between them).
+
+## Session 107 (T15p verification)
+- Boot scale on an INNER group (bgOuter > bg(scale) > meshes), bootL = bgOuter: the build gate's
+  boxOf(bootL) cancels bootL's own matrixWorld, so a scale on the exported boot group is invisible
+  (bootHw read the old 0.52). World boot, sole-on-deck and sc() are identical; only boxOf changes.
+  Chosen over rebuilding the boot geometry shorter (less invasive, same world result).
+- Boots albedo #1d2d53 + fillT 0.02: a gated material renders ~x1.4-1.7 above its albedo, so the
+  albedo sits BELOW the #314373 target (same pattern as jacket #242955 for #2c2f6e). #2e4070 (the
+  target itself) rendered #4f5f9c = 13.9 (fail); #1d2d53 renders #394682 = 8.0 (pass, margin 5).
+- unifyRider sW = rider.root.scale.x * rider.body.scale.x (was RIDER_SCALE * body.scale.x):
+  RIDER_SCALE = RIDER_BASE = 1.15, identical at bd=1, but the build channel sets root.scale =
+  1.15*bd and the constant missed bd - torsoW/legMax were short by bd, the head landed off the hem,
+  neck swung +-35% and legs tore on every build frame. This was session 106's unverified breakage,
+  not the boot fix. Fix drops neck 71->14, legs 10->1.
+- Neck REMAINS at 14 > 5: the S10 crouch 278-286 cluster (+13..+20.5%) - the T15g1 fold moves the
+  hem while unifyRider pins the head at its line-of-sight point; the T15p proportions (HEAD_Y 0.638,
+  LEG_LEN 0.25) pushed it past 12%. Left for session 108: fix the crouch geometry OR (split rule)
+  log as a T19/T20 pose residual and tick T15p on build/rider/lens/cloth + the rest. DECIDE there.
+- Trousers cloth 11.9 (margin 1.1) left as-is: the cream albedo #efe6d8 is handoff-mandated and the
+  old 43 was the sample-point artifact the new build fixed; do not darken without cause.
