@@ -3,47 +3,49 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-T15k is **PARTIAL** with ONE trivial remainder (session 83). All nine done-when gates PASS in
-out/check-t15k-s83-run2.log: legs 1/517 (miss 357 q2 82.3, accepted), stance 0/517, face 3/85 (f108
-tilt + the two s06 keys below), steady, boots 259/259, ground 242/242, slope 0/80, side 2/46,
-posture 6/68. things back to PASS 12. The 10 fails are the pre-existing set: place (p90 4.8, 32>10%),
-between 37, shape 15, size 88%, horizon 7, goggles, skin (now ONE component: T #7b2d3f 14 apart),
-trees, snow, colour 11.9/23.7. The ONLY remainder: open the two already-rendered done-when sheets
-shots/compare/S10-rider-1.jpg and shots/compare/S14-rider-2.jpg (the other nine - S04-rider-1/2,
-S07-rider-1/2, S10-rider-2/3/4/5, S14-rider-1 - were looked at: trousers join the jacket to both boots
-in every frame, spins read smooth); if the join holds, tick T15k [x] with a one-line note, commit, and
-move on. Nothing else is owed under T15k.
+T15k is **DONE** (session 84). All nine done-when gates PASS in out/check-t15k-s84-base.log
+(legs 1/517 miss 357 accepted, stance 0/517, face 3/85 (f108 tilt + the two s06 keys), steady,
+boots 259/259, ground 242/242, slope 0/80, side 2/46, posture 6/68) and the last two done-when
+sheets were opened and looked right (trousers join the jacket to both boots in every frame).
+The 10 fails are the pre-existing set: place (p50 1.3, p90 4.8, 32>10%), between 37, shape 15,
+size 88%, horizon 7, goggles (head.userData.goggles MISSING), skin (ONE component: the carved T
+#7b2d3f vs original #5a2429, 14 apart), trees, snow, colour 11.9/23.7. things PASS 12.
+The next real task is **T15l** (face, goggles and boots).
 
-## What session 83 changed (do not revert)
-- **Head solve re-run + typed** (scripts/solve-head.mjs -> out/solve-head.json -> type-head.mjs) against
-  the now-final derived body aim: 85 face frames, predicted gate fails 1 (f108 tilt 27 vs 4). Typed into
-  src/shots/s01-s15. face 72/85 -> 1/85; legs 2/517 -> 1/517 (new keys pulled f195 inside); posture
-  8/68 -> 6/68; q2 re-sweep 1 miss (357).
-- **scripts/type-head.mjs**: the strip regex now removes the block comment's TWO continuation lines as
-  well (every past re-run had left 8 orphan comment lines per shot file; they are gone).
-- **src/shots/s06.js MERGE**: the 144/150 headNod/Turn/Tilt keys stay at their PRE-solve values
-  ([[144, -0.024], [150, -0.0737]] / [[144, -1.1737], [150, -0.4764]] / [[144, -0.08], [150, -0.5]]),
-  156/162/169 keep the solved gaze. Reason (bisect-proven): at 135-150 the rider LEANS ON the bauble
-  (T09 pose) and the solved gaze turns the face mass into the right-edge band of the remake's bauble
-  middle-80% window; the remake's bauble box is 0.88x the original's, so the face became a >=12% extra
-  colour cluster (things 12 -> 13, FAIL). With the merge things is 12 (PASS) and face costs 2 frames
-  inside the 12-fail budget. A comment in s06.js records this - do not "fix" the 144/150 keys back to
-  the solved values without re-running things.
-- Logs: out/check-t15k-s83-base.log (session-start baseline, gate-identical to s82-run2, 11 fails),
-  -run1.log (all-new keys, 11 fails incl. things 13), -bisect-s06.log (s06 reverted, 10 fails,
-  things 12), -run2.log (current, 10 fails, all nine gates PASS).
+## What session 84 changed (do not revert)
+- Nothing in src/. Opened the two remaining done-when sheets (shots/compare/S10-rider-1.jpg,
+  S14-rider-2.jpg), ticked T15k [x], ran a fresh full check (out/check-t15k-s84-base.log,
+  gate-identical to s83-run2) to confirm the session-start state.
 
-## Next step (session 84), in order
-1. Read the two sheets (above). If the join holds: tick T15k [x] in .ai/tasks.md (replace the session-83
-   NOTE's REMAINING sentence), rewrite this file, commit, task_complete. If a gap shows at those frames:
-   the legs recipe (unifyRider slide branch side rule / lean retune like s11 366) - but the legs gate
-   says 1/517 so a gap there would be a sheet-only read; weigh it against the gates before acting.
-2. THEN the next real task is **T15l** (goggles, skin, face/legs close-ups: `head.userData.goggles` rim
-   mesh + the lens/rim/eyes/nose/hood/boots shape list; its done-when includes skin which is external to
-   T15j). Do NOT redo colour work under T15j ([~]): its only open item is the external skin gate that
-   T15l owns; its own colour work is done (session 80).
-3. Housekeeping carried: none left except the s11 duplicate-comment fragments - GONE (session 83 strip
-   fix cleaned all 15 files).
+## Next step (session 85): T15l - face, goggles and boots
+1. **goggles gate** (currently "head.userData.goggles is missing"): add `head.userData.goggles` -
+   the rim MESH (a closed line around the lens) - in src/models/capybara.js. The gate (tools/film.mjs
+   GOGGLES/gogglesSay) projects the rim's world bbox into the picture on the 14 key frames with
+   `goggles` in keys.json and compares, in head-box widths: centre offset from the face T <= 0.12,
+   width <= x1.2, height <= x1.3 of the original's, at most 3 misses. Shape spec in .ai/tasks.md:
+   one large clear lens, thin closed rim (~0.02 of head width thick), 0.78 wide x 0.32 high, upper
+   edge dips in the middle, lower edge two round lobes arching up over the nose; rim close to the
+   face, behind the muzzle tip; from the side (f174-184) it must NOT hang in front of the face.
+   NOTE session 83's rim is already "one thin pale tube on a closed centripetal curve hugging the
+   face" - the gate may mostly need the userData export + size/shape tuning against keys.json
+   goggles boxes (read them first: KEYS.keys[f].goggles is a box like the others).
+2. **skin gate**: ONE component off - the carved T #7b2d3f vs #5a2429 (14 apart, too light). Darken
+   the T (it is "engraved and darker than the muzzle", muzzle #8a473f pear-shaped bulge 0.42 of head
+   width running into the cheeks; hood opening tight around the face, no brown ring with blue
+   splinters).
+3. **face + legs gates already PASS** (3/85, 1/517): do not regress. Any head reshape moves the
+   silhouette => re-run the head solve + re-check things/place (session-83 gotcha).
+4. **boots**: currently read "striped Christmas balls on black blocks" (visible on the S10/S14
+   rider sheets). Reshape to: blue shoe, rounded toe, short shaft, two light-grey straps with silver
+   buckles across the front, thick dark lugged sole; ~0.3 of board length heel-to-toe, 0.2 high;
+   stand across the board, toes toward the side the chest faces. Boots sit on MEASURED boxes
+   (size/boots gates) - keep the bounding envelope.
+5. Done-when sheets: `object capybara` + `compare S05 S14 S15 --zoom rider` (goggles, eyes, nose,
+   hood, boots same things as the original); reference/objects/capybara.jpg frames 125/471/507/40.
+6. Eyes spec (task text): two thick dark dashes #4a3a40, 0.11 of head width long x 0.045 thick,
+   0.22 left/right of the T and 0.17 above it, inner ends 15 deg lower (yours thin and level).
+NOTE: T15j [~] is blocked ONLY by the external skin gate which T15l owns; do NOT redo T15j colour
+work (its own colour work is done, session 80).
 
 ## q2 sweep recipe (pure, ~2 min, one eval session; /tmp/q2-sweep.js exists but may be gone - rewrite)
 Seek f = 0..516 at samples 1; per frame compute the gate's own reach(): hem world pos H; boot middles
@@ -56,10 +58,8 @@ tools/film.mjs const REACH - copy middle() verbatim). Session 83 result: 1 miss 
 1. Things loop: `node scripts/things-boxes.mjs > /tmp/measure-all.js && node tools/film.mjs eval
    "$(cat /tmp/measure-all.js)" > /tmp/things-boxes.json`. Stills MUST be at `--samples 4`.
    `python3 scripts/things-gate.py [--all]` (2 s). /tmp/frame-list.txt = the 99 key frames outside S16/S17.
-2. **The replica DISAGREES with the real gate on hex clustering** (session 83: a faithful python
-   re-implementation of mixAdd/mixSay gave entirely different clusters - Lanczos vs browser smoothing +
-   tie-breaks). Use it ONLY for per-thing direction; the FULL check is the authority for accept/reject;
-   bisect by full check (revert one shot's keys) is the reliable attribution signal.
+2. **The replica DISAGREES with the real gate on hex clustering**. Use it ONLY for per-thing direction;
+   the FULL check is the authority for accept/reject; bisect by full check (revert one shot's keys).
 3. Look at renders: crop boxes (orig vs remake) with PIL and open with read. FRAMES are 720x1280
    PORTRAIT; boxes [x1,y1,x2,y2]; stills are saved as shots/still/NNNN.jpg (4-digit). compare --zoom
    rider sheets land in shots/compare/<shot>-rider-N.jpg. Pose/camera loops: compare/strip/still/
@@ -68,7 +68,7 @@ tools/film.mjs const REACH - copy middle() verbatim). Session 83 result: 1 miss 
    check is running; .ai/ files and scripts/ are safe. A check run takes ~3 min (background + poll).
 5. Purity probes: snapshot scene state with COPIED values (live o.matrixWorld references alias and fake
    purity). Pixel probes: in-page same-task `canvas.toDataURL()` right after seek() works.
-6. git stash / checkout one file for bisects is safe and was used in session 83 (remember to restore).
+6. git stash / checkout one file for bisects is safe (remember to restore).
 
 ## The lit-label recipe (T14/T14b/T16 - keep it)
 A label reads only if (a) its glyph TEXTURE is white so the lit colour (over-driven above 1) can bloom;
@@ -78,15 +78,13 @@ the material colour to the `unlit` argument at every unlit frame - to change an 
 you must change the withLabel unlit argument, not just the material in the factory.
 
 ## Measured numbers
-- Session-start baseline out/check-t15k-s83-base.log: 11 fails (place 1.3/4.5 32>10%, between 37, shape
-  15, size 88%, horizon 7, goggles, face 72/85, skin 5 components apart, trees, snow, colour 12.0/23.8).
-- Current out/check-t15k-s83-run2.log: 10 fails - place p50 1.3 p90 4.8 32>10% (p90 wobble from the head
-  keys, limit 6, fail cause unchanged), between 37, shape 15, size 88%, horizon 7, goggles, skin ONE
-  component (T 14 apart; hood/lens/cheek/muzzle now within 12), trees, snow, colour 11.9 worst 23.7.
+- Session-start baseline out/check-t15k-s84-base.log (= s83-run2, gate-identical): 10 fails - place
+  p50 1.3 p90 4.8 32>10%, between 37, shape 15, size 88%, horizon 7, goggles (missing userData),
+  skin ONE component (T 14 apart), trees, snow, colour 11.9 worst 23.7.
   PASS: contract/cuts/repeat 0.00/ground/side/slope/steady/stance/posture 6/68/legs 1/517/boots/
   things(12)/black/face 3/85/labels/glow/texts/player/own-work/errors.
-- By-shot colour run2: S01 17.5 S02 22.2 S03 12.9 S04 15.1 S05 21.9 S06 11.3 S07 11.1 S08 11.9 S09 10.9
-  S10 11.3 S11 9.4 S12 10.2 S13 14.8 S14 8.3 S15 9.9 S16 11.8 S17 10.6 (S02/S05 = T19).
+- By-shot colour (s83 run2): S01 17.5 S02 22.2 S03 12.9 S04 15.1 S05 21.9 S06 11.3 S07 11.1 S08 11.9
+  S09 10.9 S10 11.3 S11 9.4 S12 10.2 S13 14.8 S14 8.3 S15 9.9 S16 11.8 S17 10.6 (S02/S05 = T19).
 
 ## Rubric scores
 Not reviewed (T15k is a rig task; rubric scored in T18-T22).
@@ -103,6 +101,8 @@ Not reviewed (T15k is a rig task; rubric scored in T18-T22).
   deg; at most 5 misses; hem = body.userData.hem. stance = angle(bootR-bootL, body +x) <= 90, <= 5%.
 - **The face gate**: T within 0.2 of the head box, tilt within 20 deg, front >= -0.25 (side frames -0.8);
   at most 12 of 85 fail.
+- **The goggles gate**: rim = head.userData.goggles; projected bbox centre from the face T <= 0.12 head
+  widths, width <= x1.2, height <= x1.3 of the original's, at most 3 of the 14 `goggles` key frames miss.
 - **The shade fill** (src/shadefill.js): uniform emissive k = fillT/lum(fill colour); `userData.fillT`
   overrides FILL_T (0.035) per material, `userData.noCut` keeps the albedo. Mapped materials also get an
   albedo cut unless noCut.
@@ -112,16 +112,16 @@ Not reviewed (T15k is a rig task; rubric scored in T18-T22).
   check saves stills only for some key frames (render the rest yourself at --samples 4).
 
 ## Gotchas (carry forward every one that still applies)
-- **NEW (session 83)**: head keys change the rider SILHOUETTE against every measured box it passes: the
-  solved face mass became an extra colour cluster inside the bauble's middle-80% window at S06 135-150
-  (things 12 -> 13). After ANY head solve/typing, watch things and place, not just face/legs.
-- **NEW**: the offline things replica cannot reproduce the gate's clustering; bisect by full check.
-- **NEW**: applyShot must reset EVERY Euler component of any transform unifyRider derives
-  (body.quaternion syncs back into body.rotation; y leaked and fed the derivation on itself). Audit any
-  new derivation the same way: what does the next call read that this call wrote?
-- Post-unify, lean/crouch-fold are head-ray knobs only - the jacket axis comes from M->head, so
-  retuning lean moves the head's screen place, not the body box. The offline fitters (fit-t02/fit-t10d/
-  fit-props) do NOT mirror unifyRider; mirror it there before trusting their predictions.
+- Head keys change the rider SILHOUETTE against every measured box it passes: the solved face mass
+  became an extra colour cluster inside the bauble's middle-80% window at S06 135-150 (things 12 -> 13).
+  After ANY head reshape/solve/typing, watch things and place, not just face/legs.
+- The offline things replica cannot reproduce the gate's clustering; bisect by full check.
+- applyShot must reset EVERY Euler component of any transform unifyRider derives (body.quaternion syncs
+  back into body.rotation; y leaked and fed the derivation on itself). Audit any new derivation the same
+  way: what does the next call read that this call wrote?
+- Post-unify, lean/crouch-fold are head-ray knobs only - the jacket axis comes from M->head, so retuning
+  lean moves the head's screen place, not the body box. The offline fitters (fit-t02/fit-t10d/fit-props)
+  do NOT mirror unifyRider; mirror it there before trusting their predictions.
 - The slide branch's side is a q2 criterion (sign of d.boardUp), not the spec's "side the head is on";
   the gate is the contract. 357 is an accepted q2 miss (the original leans the head opposite the board
   roll there) - limit 5, currently 1.
@@ -150,7 +150,7 @@ Not reviewed (T15k is a rig task; rubric scored in T18-T22).
 - **Hill decor top = 0.7 * s * sy**; a prop standing on it needs y ~ top - 0.05.
 - **The tool lands commits mid-session**: never let a gate that PASSED at a baseline fail; references:
   out/check-t15g-start.log, out/check-t15j-s80-run4.log, out/check-t15k-s82-base.log,
-  out/check-t15k-s83-base.log.
+  out/check-t15k-s83-base.log, out/check-t15k-s84-base.log.
 - **THREE.Color is linear; canvas pixels are sRGB.** A mapped material's emissive must not ride a dark
   map per-texel; keep the fill uniform. The fill lifts every box median: after any global light change
   re-tune gated albedos.
@@ -184,14 +184,11 @@ Not reviewed (T15k is a rig task; rubric scored in T18-T22).
 - **The compressed course (~13.5 m vs ~30 m): only keyed boxes are gated - accept map-scale spreads.**
 
 ## Known problems / blockers
-- **T15k (this task)**: only the two unviewed sheets remain (above).
-- **T15j [~]**: blocked ONLY by the external skin gate (owned by T15l); its colour work is done - do not
-  redo albedos under it.
+- **T15l (next real task)**: goggles (userData missing + rim shape), skin (T too light, one component),
+  eyes/nose/hood/boots shapes. Its done-when also includes face and legs which PASS now - keep them.
+- **T15j [~]**: blocked ONLY by the external skin gate (owned by T15l); its colour work is done.
 - **T05c (pre-existing)**: colour mean 11.9, worst 23.7 - owned by T19/T20/T21 EXCEPT S02 (S02 also
   reads: rider ~1.5x too big, head turn wrong, rider too dark, sun/long shadow missing).
-- **T15l (next real task)**: `goggles` gate - add head.userData.goggles (the rim mesh), the lens/rim/
-  eyes/nose/hood/boots shape list; its done-when includes skin, face and legs. Skin currently fails on
-  ONE component (the carved T #7b2d3f vs #5a2429, 14 apart).
 - **T15h/T15e/T15f (external)**: horizon/place/between/shape/size residuals, trees shares, snow grain
   and spray reads - all pre-existing fails at baseline.
 - **T15i residuals (accepted)**: 264 sliver; 272 size x0.79; 327/333 far specks.
