@@ -39,7 +39,7 @@ const KEYS = JSON.parse(readFileSync(join(REF, "keys.json"), "utf8"));
 const TEXTS = { gift: "Qwen3.5", snowman: "Qwen3.6", bauble: "Qwen3.7", stocking: "Qwen3.8-Max", bell: "Qwen3.8-27B", wreath: "Qwen3.8-Flash", beanie: "Qwen4-Max", house: "Qwen4-35B-A3B",
   banner2026: "2026", banner2027: "2027", greeting: "Happy Holidays!", subtitle: "New year. New peaks." };
 const OBJECTS = ["head", "body", "board", "gift", "snowman", "bauble", "stocking", "bell", "wreath", "beanie", "house", "banner2026", "banner2027"];
-const LIMIT = { horizon: 0.06, placeMedian: 2.5, placeP90: 6, sizeLow: 0.75, sizeHigh: 1.33, sizeShare: 0.9, colourMean: 10, colourWorst: 17, same: 0.8, fps: 50 };
+const LIMIT = { groundHigh: 0.02, groundLow: -0.1, boots: 0.03, contactShare: 0.97, horizon: 0.06, placeMedian: 2.5, placeP90: 6, sizeLow: 0.75, sizeHigh: 1.33, sizeShare: 0.9, colourMean: 10, colourWorst: 17, same: 0.8, fps: 50 };
 const SAMPLES = { still: 16, compare: 8, strip: 4, object: 8, eval: 1, check: 4, render: has("draft") ? 1 : 48 };
 const samples = +opt("samples", SAMPLES[cmd]);
 const pad = n => String(n).padStart(4, "0");
@@ -136,10 +136,10 @@ const MEASURE = `(() => { const F = window.__film, cam = F.camera; if (!cam || !
   for (const name of ${JSON.stringify(OBJECTS)}) { const root = F.objects?.[name]; if (!root || !root.isObject3D) { missing.push(name); continue; }
     let seen = true, top = root; for (let p = root; p; p = p.parent) { if (!p.visible) seen = false; top = p; } if (!seen || !top.isScene) { out[name] = null; continue; }
     root.updateWorldMatrix(true, true); let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9; const v = root.position.clone(), im = root.matrixWorld.clone();
-    const drawn = o => [].concat(o.material).some(m => m && m.visible && m.colorWrite && !(m.transparent && m.opacity < .1)); const walk = o => { if (!o.visible) return; if (o.isMesh && drawn(o) && o.geometry?.attributes.position) { const n = o.geometry.attributes.position.count, inst = o.isInstancedMesh ? o.count : 1, step = Math.max(1, Math.floor(n * inst / 4000)), is = Math.max(1, Math.floor(inst / 400));
+    const drawn = o => [].concat(o.material).some(m => m && m.visible && m.colorWrite && !(m.transparent && m.opacity < .1)); const boots = [F.objects.bootL, F.objects.bootR].filter(o => o?.isObject3D), walk = o => { if (!o.visible || (name === "board" && boots.includes(o))) return; if (o.isMesh && drawn(o) && o.geometry?.attributes.position) { const n = o.geometry.attributes.position.count, inst = o.isInstancedMesh ? o.count : 1, step = Math.max(1, Math.floor(n * inst / 4000)), is = Math.max(1, Math.floor(inst / 400));
         for (let k = 0; k < inst; k += is) { if (o.isInstancedMesh) o.getMatrixAt(k, im); for (let i = 0; i < n; i += Math.min(step, Math.max(1, Math.floor(n / 24)))) { if (o.getVertexPosition) o.getVertexPosition(i, v); else v.fromBufferAttribute(o.geometry.attributes.position, i);
             if (o.isInstancedMesh) v.applyMatrix4(im); v.applyMatrix4(o.matrixWorld).applyMatrix4(inv); if (v.z > -cam.near) continue; v.applyMatrix4(cam.projectionMatrix); const x = (v.x + 1) / 2 * ${W}, y = (1 - v.y) / 2 * ${H}; if (x < x1) x1 = x; if (x > x2) x2 = x; if (y < y1) y1 = y; if (y > y2) y2 = y; } } }
-      for (const c of o.children) walk(c); }; walk(root);
+      for (const c of o.children) walk(c); }; walk(root); if (name === "body") for (const o of boots) { o.updateWorldMatrix(true, true); walk(o); }
     x1 = Math.max(0, x1); y1 = Math.max(0, y1); x2 = Math.min(${W}, x2); y2 = Math.min(${H}, y2); out[name] = x2 - x1 > 1 && y2 - y1 > 1 ? [x1, y1, x2, y2].map(Math.round) : null; }
   // where the flat snow plane would end: the direction straight ahead, level with the ground
   const d = root0.set(0, 0, -1).transformDirection(cam.matrixWorld); d.y = 0; let horizon = null; if (d.length() > 1e-3) { const at = d.clone().setFromMatrixPosition(cam.matrixWorld); d.normalize().multiplyScalar(1e5).add(at).applyMatrix4(inv).applyMatrix4(cam.projectionMatrix); horizon = +((1 - d.y) / 2).toFixed(3); }
@@ -171,6 +171,18 @@ const ref = f => `/reference/frames/${String(f).padStart(3, "0")}.jpg`;
 
 // ---- numbers for one key frame
 const centre = b => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
+// Does the board touch the snow, do the boots stand on the board? Heights are in the units of the scene (the rider is about 1 tall), the snow is y = 0.
+const CONTACT = `(() => { const F = window.__film, O = F.objects || {}, b = O.board; if (!b?.isObject3D) return null; for (let p = b; p; p = p.parent) if (!p.visible) return null; b.updateWorldMatrix(true, true);
+  const v = b.position.clone(), inv = b.matrixWorld.clone().invert(), each = (o, inBoard, fn) => { const walk = m => { if (m !== o && (m === O.bootL || m === O.bootR)) return; const p = m.isMesh && m.visible && m.geometry?.attributes.position; if (p) for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); if (inBoard) v.applyMatrix4(inv); fn(v); } for (const c of m.children) walk(c); }; walk(o); };
+  let low = 1e9; each(b, false, q => { if (q.y < low) low = q.y; }); const out = { low: +low.toFixed(3) }; if (!O.bootL?.isObject3D || !O.bootR?.isObject3D) return { ...out, boots: "missing" };
+  // in the board's own space: x and z along and across it, y up; the deck is its top near the middle
+  let X = 0, Z = 0; each(b, true, q => { X = Math.max(X, Math.abs(q.x)); Z = Math.max(Z, Math.abs(q.z)); }); const L = X > Z ? "x" : "z", C = X > Z ? "z" : "x", hl = Math.max(X, Z), hw = Math.min(X, Z); let deck = -1e9; each(b, true, q => { if (Math.abs(q[L]) < .3 * hl) deck = Math.max(deck, q.y); });
+  const k = v.setFromMatrixScale(b.matrixWorld).y, ft = ["bootL", "bootR"].map(n => { O[n].updateWorldMatrix(true, true); let a = [1e9, 1e9, 1e9], z = [-1e9, -1e9]; each(O[n], true, q => { a = [Math.min(a[0], q.y), Math.min(a[1], q[L]), Math.min(a[2], q[C])]; z = [Math.max(z[0], q[L]), Math.max(z[1], q[C])]; }); return { gap: (a[0] - deck) * k, along: (a[1] + z[0]) / 2 / hl, across: (a[2] + z[1]) / 2 / hw }; });
+  const say = []; ft.forEach((q, i) => { const n = i ? "right" : "left"; if (Math.abs(q.gap) > ${LIMIT.boots}) say.push(n + " sole " + Math.abs(q.gap).toFixed(2) + (q.gap > 0 ? " above" : " below") + " the deck"); if (Math.abs(q.across) > .8) say.push(n + " boot beside the board"); if (Math.abs(q.along) > .75) say.push(n + " boot on the tip"); }); if (ft[0].along * ft[1].along > 0) say.push("both boots on the same side of the middle");
+  return { ...out, boots: say.join(", ") }; })()`;
+// The original (see shots.md): the board is on the snow except in 167-184, 346-360 and 503-516; two frames at both ends of a jump are free, and the rider is gone after 516.
+const JUMPS = [[167, 184], [346, 360], [503, 516]], onSnow = f => f < 501 && !JUMPS.some(([a, b]) => f >= a - 2 && f <= b + 2), inAir = f => JUMPS.some(([a, b]) => f >= a + 4 && f <= b - 3);
+const snowSays = (f, c) => !c ? "" : onSnow(f) && c.low > LIMIT.groundHigh ? "floats" : onSnow(f) && c.low < LIMIT.groundLow ? "is sunk" : inAir(f) && c.low < .05 ? "should be in the air" : "";
 function places(f, boxes) {
   const key = KEYS.keys[f]; if (!key) return [];
   return Object.entries(key.boxes).map(([n, r]) => { const m = boxes[n]; if (!m) return { f, n, missing: true, place: 100, size: 0 }; const [a, b] = [centre(r), centre(m)];
@@ -180,7 +192,7 @@ const say = p => p.missing ? `${p.n}: not in the picture` : `${p.n}: ${p.place}%
 async function look(pg, f, n = samples) {
   const buf = await shoot(pg, f, n), m = await pg.run(MEASURE); if (m.error) await fail(m.error);
   const src = keep(`${pad(f)}-${n}`, buf), c = await bench.run(`cmp(${JSON.stringify(ref(f))}, ${JSON.stringify(src)})`);
-  return { f, buf, src, boxes: m.boxes, missingObjects: m.missing, horizon: m.horizon, ...c, places: places(f, m.boxes) };
+  return { f, buf, src, boxes: m.boxes, missingObjects: m.missing, horizon: m.horizon, contact: await pg.run(CONTACT), ...c, places: places(f, m.boxes) };
 }
 const errorsOut = pg => { if (pg.errors.length) { console.log(`\nERRORS in the page (${pg.errors.length}):\n- ${[...new Set(pg.errors)].slice(0, 8).join("\n- ")}`); return true; } return false; };
 const sorted = a => [...a].sort((x, y) => x - y), pct = (a, p) => { const s = sorted(a); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : NaN; };
@@ -212,6 +224,7 @@ try {
           { text: `frame ${f}  ${(f / FPS).toFixed(2)} s   original | remake   colour ${r.colour}`, x, y, w: 1, h: 1 });
         console.log(`frame ${f} (${(f / FPS).toFixed(2)} s, ${shotOf(f)})  colour ${r.colour} (worst cell ${r.worst} at ${r.at})  remake minus original: top ${r.top} | middle ${r.mid} | bottom ${r.low}  structure ${r.structure}`);
         if (KEYS.keys[f]?.horizon !== undefined) console.log(`    horizon: at ${r.horizon} of the picture height, original ${KEYS.keys[f].horizon}${Math.abs(r.horizon - KEYS.keys[f].horizon) > LIMIT.horizon ? "  <<< the camera is pitched wrong" : ""}`);
+        if (r.contact && f <= 516) console.log(`    board: lowest point ${Math.abs(r.contact.low)} ${r.contact.low < 0 ? "below" : "above"} the snow${snowSays(f, r.contact) ? `  <<< it ${snowSays(f, r.contact)}` : ""}; boots: ${r.contact.boots === "missing" ? "not measured, __film.objects has no bootL and bootR" : r.contact.boots ? `${r.contact.boots}  <<<` : "on the board"}`);
         for (const p of r.places) console.log(`    ${say(p)}`);
       }
       console.log("->", await layout({ w: cols * (zoom ? 972 : 732) - 8, h: rows * (zoom ? 512 : 672), items }, `shots/compare/${g}${zoom ? "-" + zoom : ""}-${i / 4 + 1}.jpg`));
@@ -267,6 +280,11 @@ try {
     rule("size", okSize >= LIMIT.sizeShare, `${Math.round(okSize * 100)}% of the sizes between x${LIMIT.sizeLow} and x${LIMIT.sizeHigh} (limit ${LIMIT.sizeShare * 100}%)`);
     const hz = res.filter(r => KEYS.keys[r.f].horizon !== undefined).map(r => ({ f: r.f, want: KEYS.keys[r.f].horizon, is: r.horizon, off: r.horizon === null ? 9 : Math.abs(r.horizon - KEYS.keys[r.f].horizon) })), hb = hz.filter(h => h.off > LIMIT.horizon).sort((a, b) => b.off - a.off);
     rule("horizon", !hb.length, hb.length ? `the camera is pitched wrong in ${hb.length} of ${hz.length} key frames: ${hb.slice(0, 8).map(h => `${h.f} ${shotOf(h.f)} ${h.is} instead of ${h.want}`).join("; ")}` : `the snow field ends at the right height in all ${hz.length} key frames that show it (within ${LIMIT.horizon})`);
+    const touch = await pg.run(`(async () => { const out = []; for (let f = 0; f <= 516; f += 2) { await window.__film.seek(f / ${FPS}, { samples: 1 }); out.push([f, ${CONTACT}]); } return out; })()`), seen = touch.filter(([, c]) => c), worst = l => Object.entries(l.reduce((o, [f, c]) => { const s = shotOf(f); if (!o[s] || Math.abs(c.low) > Math.abs(o[s][1].low)) o[s] = [f, c]; return o; }, {}));
+    const need = seen.filter(([f]) => onSnow(f) || inAir(f)), off = need.filter(([f, c]) => snowSays(f, c)), gl = LIMIT.contactShare;
+    rule("ground", need.length > 200 && off.length <= (1 - gl) * need.length, need.length <= 200 ? `the board is there in only ${need.length} of the frames measured` : off.length ? `the board is not where the snow is in ${off.length} of ${need.length} frames (at least ${gl * 100}% must fit: lowest point from ${-LIMIT.groundLow} below to ${LIMIT.groundHigh} above the snow, higher only in the jumps); worst of each shot: ${worst(off).map(([s, [f, c]]) => `${s} ${c.low > 0 ? "+" : ""}${c.low} at ${f}`).join(", ")}` : `the board touches the snow in all ${need.length} frames measured, and is in the air in the three jumps`);
+    const bare = seen.some(([, c]) => c.boots === "missing"), loose = seen.filter(([, c]) => c.boots), by = {}; for (const [f, c] of loose) by[shotOf(f)] ??= `${shotOf(f)} ${c.boots} (${f})`;
+    rule("boots", !bare && loose.length <= (1 - gl) * seen.length, bare ? "__film.objects has no bootL and bootR (the two boots with their soles)" : loose.length ? `the boots do not stand on the board in ${loose.length} of ${seen.length} frames (at least ${gl * 100}% must fit): ${Object.values(by).join("; ")}` : `both boots stand on the board in all ${seen.length} frames measured`);
     const cm = res.reduce((s, r) => s + r.colour, 0) / res.length, cw = res.reduce((a, r) => r.colour > a.colour ? r : a); rule("colour", cm <= LIMIT.colourMean && cw.colour <= LIMIT.colourWorst, `average difference ${cm.toFixed(1)} (limit ${LIMIT.colourMean}), worst frame ${cw.f} with ${cw.colour} (limit ${LIMIT.colourWorst})`);
     for (const r of res) for (const [n, [a, b]] of Object.entries(KEYS.lit)) { if (n !== "goggles" && !KEYS.keys[r.f].boxes[n]) continue; const g = r.info?.glow?.[n]; if (r.f >= a + 3 && r.f <= b - 2 && !(g >= .6)) glow.push(`${n} should glow at frame ${r.f} (is ${g})`); if ((r.f < a - 1 || (r.f > b + 3 && (n === "stocking" || n === "banner2027"))) && !(g <= .3)) glow.push(`${n} should not glow at frame ${r.f} (is ${g})`); }
     rule("glow", !glow.length, glow.length ? glow.slice(0, 4).join("; ") + (glow.length > 4 ? ` and ${glow.length - 4} more` : "") : "every label lights up and goes out on time");

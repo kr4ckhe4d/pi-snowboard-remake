@@ -96,7 +96,7 @@ the check that a pose is right.
 | `ready` | `true` once fonts, textures and models are loaded and one picture is drawn (within 90 s) |
 | `seek(t, { samples })` | async; draws the moment `t` (0 to 22.5 s) as the average of `samples` drawings |
 | `camera` | the `PerspectiveCamera` of the last `seek`, exact moment, no shift |
-| `objects` | the drawn groups of the current shot: `head` (hood, ears, headphones, face), `body` (the whole rider without the board, head included), `board`, `gift`, `snowman`, `bauble`, `stocking`, `bell` (with bow and holly), `wreath` (with ribbon, without the loose balls), `beanie`, `house`, `banner2026`, `banner2027` (the cloth alone). All 13 names always exist; one that is not in the shot has `visible = false` (or a parent that has). They are the real things, not stand-ins kept for the measurement. Getters are fine if every shot has its own copies |
+| `objects` | the drawn groups of the current shot: `head` (hood, ears, headphones, face), `body` (the whole rider without the board, head included), `board`, `gift`, `snowman`, `bauble`, `stocking`, `bell` (with bow and holly), `wreath` (with ribbon, without the loose balls), `beanie`, `house`, `banner2026`, `banner2027` (the cloth alone), `bootL`, `bootR` (each boot with its sole, wherever it hangs). All 15 names always exist; one that is not in the shot has `visible = false` (or a parent that has). They are the real things, not stand-ins kept for the measurement. Getters are fine if every shot has its own copies |
 | `info()` | `{ shot: "S03", glow: { gift, snowman, bauble, stocking, bell, wreath, beanie, house, banner2027, goggles }, texts: { gift, snowman, bauble, stocking, bell, wreath, beanie, house, banner2026, banner2027, greeting, subtitle } }`; `glow` 0 to 1 is the real brightness value the material uses at that moment, `texts` the exact strings that are drawn |
 | `stage(name, yaw, pitch)` | async; shows one model alone in neutral light, turned by `yaw` degrees, seen from `pitch` degrees above, filling the middle square (rows 280 to 1000) of the picture. Names as above plus `capybara` (with board) and `tree` |
 | `time()` | film time of the player in seconds (page without `film=1`) |
@@ -111,7 +111,8 @@ The tool measures the places itself, from the vertices of `objects` and `camera`
 
 1. `node tools/film.mjs check --final` exits 0. It covers: contract; cuts on the exact frames; same moment = same
    picture; places (half within 2.5% of the picture height, nine of ten within 6%); sizes (90% between x0.75 and x1.33);
-   horizon (within 0.06 of the picture height in every key frame that shows one);
+   horizon (within 0.06 of the picture height in every key frame that shows one); board on the snow outside the three
+   jumps and both boots on the board (97% of the frames);
    colours (average difference <= 10, no key frame above 17; the original shifted by 2% scores 5, flat blocks in the
    right colours 13); glow on time; texts; player >= 50 pictures a second; nothing loaded from `reference/`; no errors;
    `out/remake.mp4` with 675 frames at 720x1280 and 30/s; 22.5 s of sound at a sensible level.

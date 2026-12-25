@@ -213,6 +213,12 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   shadow (botL == botR, no shadow falls -> T15), S02 top-right glow wash +33 (bloom). Done when:
   `check` colour mean <= 12 and no key frame above 17, reached by the named owners' work or by
   colour-only fixes here, each fix re-running `check` and touching no place/size/horizon line.
+  NOTE from outside the loop (Claude): the light is close, what is off are the materials. Colours in the finished
+  picture, original -> remake (medians of sunlit key frames): face #b47969 -> #c38247 (too orange), jacket #2f3170 ->
+  #343b90, red of the banners #7c0027 and #580011 -> #ce042e (far too bright), top of the board #7a1a42 -> #a10637,
+  dark parts of the trees #2e2f28 to #3c3631 -> #4b5764 to #75847a, whole trees 25 to 45 of 255 too bright. Change the
+  materials and the tree model, not lights, shade walls or the sky. A score that falls because of something the original
+  does not show (the grey area with a straight edge in S12) is a mistake, not progress.
 
 ## Part 3: the rider
 
@@ -293,6 +299,22 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   Residuals handed on: S10 333 upright vs the original's forward lean (head place 7.9% already)
   and the spin board's dark middle at 345-351 -> T20; S14 tree band at top during the 476-481
   rise -> T21; S13 arms horizontal vs the original's ~45 deg droop -> T21 glance.
+- [ ] **T10b Board on the snow, boots on the board.** (added from outside the loop by Claude, who set it up; the person
+  who ordered the film asked for it) The board floats: outside the three jumps its lowest point is up to 0.35 above the
+  snow, and it touches the snow in only 4 of 10 frames. The boots belong to the body, so they slide off as soon as the
+  board turns or the body leans (S01, S02, S05: they stand beside it). `check` has two new lines, `ground` and `boots`,
+  and `compare` prints both for every frame. A quick trial of the two hints below passed both lines, with `place` and
+  `size` as before.
+  Ground: enlarging the whole rider, board included, about the camera by k = (H - a) / (H - h) does not change its
+  picture at all, so every measured box stays. H is the height of the camera, h the height of the board's lowest point
+  as the keys place it, a the height it should have: 0 on the snow, your own track in the jumps. Do it for every moment
+  in `applyShot`, not with typed numbers per key. It changes the distance (k is 0.8 to 1.2 in most frames, up to 2 in
+  S02 and at f54), so look at the sheets: who stands in front of whom, and does the shadow touch the board?
+  Boots: they are strapped to the board. Hang both on the board's group, one on each side of its middle, let the legs
+  reach from the hips to the boots, and let hips and chest lean and twist above them. Export them as
+  `__film.objects.bootL` and `bootR`; the tool counts them to the body, not to the board.
+  Done when: `check` passes `ground` and `boots` and no other line gets worse; on the sheets of S01, S02, S05, S08 and
+  S12 the board lies on the snow, its shadow touches it and both boots stand on it; legs without gaps in every pose.
 
 ## Part 4: the things
 
@@ -344,15 +366,22 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   Done when: scores and list are in the handoff, `check` passes everything except video and sound.
 - [ ] **T19 Review S01 to S06.** Shot by shot: `compare`, `strip`, `still --samples 48` of the best and the worst
   frame; fix what keeps the shot below 4 in any line of the rubric.
+  SEEN FROM OUTSIDE at 21:25, look at these first: S02 the rider is almost black and the sun is missing (original:
+  bright sun right of the rider, warm rim light); S05 it stands upright with both arms out (original: leans towards the
+  camera, three tall trees behind it on the left); S01 at f24 its head covers the banner (original: the banner is above).
   Done when: every line of the rubric is >= 4 for these shots, with the reason written down.
 - [ ] **T20 Review S07 to S11.** As T19. NOTE session 32 carried into S10: the 333 lean (original
   leans ~40 deg forward, remake upright; head place 7.9% - needs a re-centre cycle with the lean
   change) and the spin board's dark middle at 345-351 (face/roll orientation in the back phase).
+  SEEN FROM OUTSIDE at 21:25: S09 at f258 the forest is a wall close behind the rider, and snowman, gift, bell and
+  banner are two to three times too big (original: small, far away, white hills and a few single trees behind them).
   Done when: as T19.
 - [ ] **T21 Review S12 to S17.** As T19. NOTE session 32 carried in: S14 keeps the tree-row band at
   the top of the picture during the 476-481 camera rise where the original is pure snow; S13 arms
   read horizontal where the original hangs them ~45 deg lower; S15 hop board y-59..-65 at 504/507
   and the 513 board-off-feet stay until T15's spray masks them.
+  SEEN FROM OUTSIDE at 21:25: S12 at f426-454 the grey area has a hard straight edge (original: soft bands of tree
+  shadows); S15 at f503-507 the head is behind the 2027 banner (original: in front of it, the banner is further away).
   Done when: as T19.
 - [ ] **T22 Final review.** README.md, credits, `render --samples 48 --side` from the last commit, every acceptance
   check of project.md, all shots and models looked at once more, each element of the table mapped to a frame that
