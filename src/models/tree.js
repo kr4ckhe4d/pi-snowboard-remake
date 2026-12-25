@@ -48,13 +48,15 @@ function tierCone(r, yTop, yBot, segs, rng) {
     const t = (v.y + h / 2) / h; // 0 at the bottom ring, 1 at the apex
     const a = Math.atan2(v.z, v.x);
     const k = Math.round((((a + Math.PI * 2 + j0) % (Math.PI * 2)) / (Math.PI * 2)) * segs);
+    // T15e session 100: stronger droop + bulge so the tier silhouette is LOBED (drooping tips)
+    // like the reference's dense canopy instead of a smooth triangle
     if (t < 0.02) {
       const alt = k % 2;
-      const s = alt ? 1.1 : 0.96;
+      const s = alt ? 1.12 : 0.94;
       v.x *= s; v.z *= s;
-      v.y -= alt ? 0.07 * (r / 0.45) : 0.02;
+      v.y -= alt ? 0.12 * (r / 0.45) : 0.03;
     } else if (t < 0.4) {
-      const s = 1.12;
+      const s = 1.16;
       v.x *= s; v.z *= s;
     }
     pos.setXYZ(i, v.x, v.y, v.z);
@@ -134,7 +136,7 @@ export function treeGeometry(variant, lightsOut = false) {
   // hang out below each), bigger low and smaller high so far trees read white-tipped with a
   // green lower half (f471/f345) while close ones read needle-dominant (f90/f240). Slender:
   // max width/height ~0.40 like the original's far trees (0.36-0.43), pointed, white spire.
-  const T = variant ? 7 : 8;
+  const T = variant ? 8 : 9;
   const tiers = [];
   for (let i = 0; i < T; i++) {
     const f = i / (T - 1);
@@ -154,6 +156,9 @@ export function treeGeometry(variant, lightsOut = false) {
     // pass 3 covered ~60% of the canopy and the trees gate (dark needles above the horizon)
     // and the sky calm spots both paid for it; the reference's mid-distance trees (S01 f9)
     // read green-dominant with white blobs on the tips
+    // T15e session 100: the reference is NEEDLE-dominant ("dark grey-green needles cover more
+    // than half of every tree"); pass-5 white pillows made it white-dominant and starved the
+    // trees-gate dark share. Pillows back to pass-4 accents; the density now comes from green.
     const np = variant ? 5 : 6;
     for (let p = 0; p < np; p++) {
       const a = (p / np) * Math.PI * 2 + rng.range(-0.3, 0.3);
@@ -167,6 +172,20 @@ export function treeGeometry(variant, lightsOut = false) {
       const a = (q / nq) * Math.PI * 2 + rng.range(-0.35, 0.35) + 0.4;
       const sz = r * rng.range(0.16, 0.24) * (0.7 + 0.9 * f);
       pillow(Math.cos(a) * r * 0.68, yTop - h * 0.22, Math.sin(a) * r * 0.68, sz, a);
+    }
+    // T15e session 100: needle fringe - a ring of short DOWNWARD fir sprigs at each tier's
+    // drooping tips so needles hang BELOW the snow pillows (reference: "needles hang out below
+    // each blob") and the canopy reads as dense dark foliage instead of blobs on a smooth cone.
+    // The extra dark green also restores the trees-gate dark share the white pillows took.
+    const nf = variant ? 9 : 11;
+    if (i >= 1 && i < T - 1) {
+      for (let q = 0; q < nf; q++) {
+        const a = (q / nf) * Math.PI * 2 + rng.range(-0.2, 0.2);
+        const len = r * rng.range(0.5, 0.75);
+        put("fir", new THREE.ConeGeometry(rng.range(0.02, 0.04), len, 5),
+          Math.cos(a) * r * 0.9, yBot + len * 0.1, Math.sin(a) * r * 0.9,
+          1, 1, 1, [Math.PI + rng.range(-0.25, 0.25), a, rng.range(-0.25, 0.25)]);
+      }
     }
     if (i <= 1 && rng.next() < 0.6) {
       const a = rng.next() * Math.PI * 2;

@@ -1793,3 +1793,20 @@ Session 7 (T03a finish, strips S09-S11):
 - Backdrop 121 (baseline 116, session-98 128): net improved; the +5 vs baseline are S04 f108
   (164,132) crimson bauble on the giant (exposed by the thinner pillows) and pillow/sky edges -
   T15n-owned external gate.
+
+## Session 100 (T15e visual half: canopy density the RIGHT way)
+- The handoff's "grow np/nq/sz" (pass 5, bigger WHITE pillows) was the wrong lever: white pillows
+  starve the trees gate's dark share (probe went 13/13 -> 9/13, S01/S03/S08/S12 FAIL) and push the
+  canopy further from the reference, whose text says "dark grey-green needles cover MORE THAN HALF
+  of every tree" with pillows only as accents on the drooping tips. Reverted pillows to pass-4
+  accents and added GREEN instead: (a) needle fringe = a ring of short DOWNWARD fir sprigs on the
+  middle tiers (1<=i<=T-2) so needles hang below each blob; (b) stronger droop + bulge in tierCone
+  (lobed silhouette); (c) T 7/8 -> 8/9 for tier overlap. Fringe limited to middle tiers: full-tier
+  fringe added base thorns (i==0) and top-tier fringe put a tree on two calm SKY spots (backdrop
+  keep-out damage). Result: probe 13/13 with margin, full check trees "enough in all 13" (was
+  1-of-13 miss), seen 32->31, backdrop 121->115, no passing line regressed.
+- things 11 -> 12 (limit 12): the denser/darker trees now leak green clusters (#3e4836/#789347) into
+  the bauble's middle-80% box as "not in the original". Still PASS but AT the limit - a later tree
+  darkening must not push it to 13; if it does, reduce bauble-box background green first.
+- The two remaining keep-out damage points (S01 f31 (380,336), S09 f264 (284,264)) are tree-on-calm-
+  sky patches on the already-failing backdrop line (T15n-owned); net backdrop still improved 121->115.
