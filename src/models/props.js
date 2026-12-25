@@ -172,16 +172,4 @@ export function makeBannerPosts() {
   return g;
 }
 
-export function makeTree() {
-  const g = new THREE.Group();
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.5, 8), mat("#6a4630", 0.95));
-  trunk.position.y = 0.25;
-  g.add(trunk);
-  const fir = mat("#2e5b3f", 0.95);
-  for (const [r, h, y] of [[0.55, 0.8, 0.7], [0.42, 0.7, 1.2], [0.28, 0.6, 1.65]]) {
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 12), fir);
-    cone.position.y = y;
-    g.add(cone);
-  }
-  return g;
-}
+// T06: the tree moved to src/models/tree.js (snow-laden spruce, instanced).

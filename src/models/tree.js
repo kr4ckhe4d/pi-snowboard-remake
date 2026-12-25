@@ -1,0 +1,222 @@
+// T06: the snow-laden spruce. Layers of drooping branch cones with a fir needle texture,
+// pillow-like snow clumps hugging the shoulder of every layer, red baubles and tiny warm
+// lights, a short brown trunk and a snow spire. Built as merged geometries in five parts
+// (wood, fir, snow, bauble, light) so a whole shot's trees become a handful of InstancedMesh
+// draws (main.js decorGroup), and in a plain Group (makeTreeModel) for the stage. Everything is
+// seeded: the film is a pure function of time. Reference: reference/objects/trees.jpg.
+import * as THREE from "three";
+import { makeRng, hash1 } from "../rng.js";
+
+// ---- merging: concatenation of non-indexed position/normal/uv, no addon needed
+function pushParts(list, geo) {
+  const g = geo.index ? geo.toNonIndexed() : geo;
+  if (!g.getAttribute("uv")) {
+    const n = g.getAttribute("position").count;
+    g.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(n * 2), 2));
+  }
+  list.push(g);
+}
+function mergeParts(list) {
+  let n = 0;
+  for (const g of list) n += g.getAttribute("position").count;
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2);
+  let o = 0;
+  for (const g of list) {
+    const c = g.getAttribute("position").count;
+    pos.set(g.getAttribute("position").array, o * 3);
+    nor.set(g.getAttribute("normal").array, o * 3);
+    uv.set(g.getAttribute("uv").array, o * 2);
+    o += c;
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  out.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+  out.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  return out;
+}
+
+// one branch layer: a closed cone whose bottom ring alternates outward and downward (the
+// drooping tips), with a slight bulge on the lower middle ring so it is not a plain cone
+function tierCone(r, yTop, yBot, segs, rng) {
+  const h = yTop - yBot;
+  const g = new THREE.ConeGeometry(r, h, segs, 3, false);
+  const pos = g.getAttribute("position");
+  const v = new THREE.Vector3();
+  const j0 = rng.next() * Math.PI * 2;
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const t = (v.y + h / 2) / h; // 0 at the bottom ring, 1 at the apex
+    const a = Math.atan2(v.z, v.x);
+    const k = Math.round((((a + Math.PI * 2 + j0) % (Math.PI * 2)) / (Math.PI * 2)) * segs);
+    if (t < 0.02) {
+      const alt = k % 2;
+      const s = alt ? 1.1 : 0.96;
+      v.x *= s; v.z *= s;
+      v.y -= alt ? 0.07 * (r / 0.45) : 0.02;
+    } else if (t < 0.4) {
+      const s = 1.07;
+      v.x *= s; v.z *= s;
+    }
+    pos.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals();
+  g.translate(0, (yTop + yBot) / 2, 0);
+  return g;
+}
+
+// fir needle texture: a canvas of short green dashes, tiled on the layer cones
+let firTex = null;
+function needleTexture() {
+  if (firTex) return firTex;
+  const S = 128, cv = document.createElement("canvas");
+  cv.width = cv.height = S;
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = "#567c58";
+  ctx.fillRect(0, 0, S, S);
+  const rng = makeRng(77);
+  const cols = ["#3f6b46", "#6d9a6c", "#35593c", "#7fa878", "#4a7a50"];
+  for (let i = 0; i < 900; i++) {
+    const x = rng.next() * S, y = rng.next() * S;
+    const a = Math.PI / 2 + rng.range(-0.6, 0.6);
+    const l = rng.range(3, 8);
+    ctx.strokeStyle = cols[rng.int(0, cols.length - 1)];
+    ctx.lineWidth = rng.range(1, 1.8);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
+    ctx.stroke();
+  }
+  firTex = new THREE.CanvasTexture(cv);
+  firTex.colorSpace = THREE.SRGBColorSpace;
+  firTex.wrapS = firTex.wrapT = THREE.RepeatWrapping;
+  firTex.repeat.set(4, 2);
+  return firTex;
+}
+
+const GEO_CACHE = new Map();
+export const PARTS = ["wood", "fir", "snow", "bauble", "light"];
+
+// one variant of the spruce, merged into its five parts. Height 2.0 like the old stand-in,
+// so the shots' `s` scale keeps its meaning; widest low like a real spruce.
+export function treeGeometry(variant) {
+  if (GEO_CACHE.has(variant)) return GEO_CACHE.get(variant);
+  const rng = makeRng(variant ? 41 : 17);
+  const parts = { wood: [], fir: [], snow: [], bauble: [], light: [] };
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3();
+  const put = (part, geo, x, y, z, sx, sy, sz, rot) => {
+    E.set(rot ? rot[0] : 0, rot ? rot[1] : 0, rot ? rot[2] : 0);
+    Q.setFromEuler(E);
+    M.compose(V.set(x, y, z), Q, S.set(sx, sy, sz));
+    geo.applyMatrix4(M);
+    pushParts(parts[part], geo);
+  };
+  const pillow = (x, y, z, sz, a) => {
+    put("snow", new THREE.SphereGeometry(1, 8, 5), x, y, z,
+      sz, sz * (0.55 + 0.15 * rng.next()), sz * (0.8 + 0.2 * rng.next()), [rng.range(-0.25, 0.25), a, rng.range(-0.25, 0.25)]);
+  };
+
+  // trunk
+  put("wood", new THREE.CylinderGeometry(0.06, 0.1, 0.42, 8), 0, 0.2, 0, 1, 1, 1);
+
+  const T = variant ? 6 : 7;
+  const tiers = [];
+  for (let i = 0; i < T; i++) {
+    const f = i / (T - 1);
+    const yTop = 0.42 + f * 1.36;
+    const r = 0.46 * Math.pow(1 - f * 0.9, 0.8) + 0.05;
+    const h = 0.42 + 0.16 * (1 - f);
+    const yBot = yTop - h;
+    tiers.push({ yTop, yBot, r, h });
+    put("fir", tierCone(r, yTop, yBot, 14, rng), 0, 0, 0, 1, 1, 1);
+    // the snow cap: a cone over the top 80% of the layer, so from above every layer reads
+    // white and from the side only a thin fringe of tips shows under the cap
+    put("snow", new THREE.ConeGeometry(r * 0.95, h * 0.85, 12), 0, yTop - h * 0.425 + 0.01, 0, 1, 1, 1);
+    // pillows fused around the cap edge into a continuous ring (the reference shows no green
+    // gaps inside a ring) and a couple hanging on the skirt
+    const np = variant ? 7 : 8;
+    for (let p = 0; p < np; p++) {
+      const a = (p / np) * Math.PI * 2 + rng.range(-0.22, 0.22);
+      const rr = r * rng.range(0.62, 0.78);
+      const sz = r * rng.range(0.42, 0.56);
+      pillow(Math.cos(a) * rr, yTop - h * 0.55 + sz * 0.1, Math.sin(a) * rr, sz, a);
+    }
+    pillow(rng.range(-0.2, 0.2), yTop - 0.02, rng.range(-0.2, 0.2), r * 0.55, rng.next() * 6);
+    if (rng.next() < 0.8) {
+      const a = rng.next() * Math.PI * 2;
+      const sz = r * rng.range(0.3, 0.4);
+      pillow(Math.cos(a) * r * 0.95, yBot + 0.06, Math.sin(a) * r * 0.95, sz, a);
+    }
+  }
+  // spire: variant 0 a white snow spike rising out of the top pillows, variant 1 a green tip
+  if (variant) {
+    put("fir", new THREE.ConeGeometry(0.1, 0.3, 9), 0, 1.85, 0, 1, 1, 1);
+    pillow(0.03, 1.78, 0.04, 0.1, 1);
+  } else {
+    put("snow", new THREE.ConeGeometry(0.12, 0.34, 9), 0, 1.83, 0, 1, 1, 1);
+  }
+  // baubles nestled on the skirt shoulders
+  const nb = variant ? 5 : 8;
+  for (let b = 0; b < nb; b++) {
+    const t = tiers[rng.int(1, T - 2)];
+    const a = rng.next() * Math.PI * 2;
+    const sz = rng.range(0.058, 0.082);
+    put("bauble", new THREE.SphereGeometry(1, 7, 5), Math.cos(a) * t.r * 0.98, t.yBot + t.h * 0.22, Math.sin(a) * t.r * 0.98, sz, sz, sz);
+  }
+  // tiny warm lights
+  const nl = variant ? 9 : 16;
+  for (let l = 0; l < nl; l++) {
+    const t = tiers[rng.int(0, T - 1)];
+    const a = rng.next() * Math.PI * 2;
+    const sz = rng.range(0.013, 0.019);
+    put("light", new THREE.SphereGeometry(1, 5, 3), Math.cos(a) * t.r * 0.92, t.yBot + t.h * 0.3, Math.sin(a) * t.r * 0.92, sz, sz, sz);
+  }
+  const out = {};
+  for (const p of PARTS) out[p] = mergeParts(parts[p]);
+  GEO_CACHE.set(variant, out);
+  return out;
+}
+
+// ---- materials per look: snowy (the default lit spruce), dark (shaded rows, S01/S12),
+// glow (backlit in the S02 sunset). The fir carries the needle texture; the look tints it.
+const MAT_CACHE = new Map();
+export function lookMaterials(look) {
+  if (MAT_CACHE.has(look)) return MAT_CACHE.get(look);
+  const tex = needleTexture();
+  const std = (color, rough, map) => new THREE.MeshStandardMaterial({ color, roughness: rough, map: map || null });
+  let mats;
+  if (look === "dark") {
+    mats = {
+      wood: std("#3a2c22", 0.95), fir: std("#5c6a60", 0.95, tex), snow: std("#a7b1c6", 0.9),
+      bauble: std("#4a1420", 0.4), light: std("#2c4a3e", 0.9),
+    };
+  } else if (look === "glow") {
+    mats = {
+      wood: std("#6b5a66", 0.95), fir: std("#9a8fa6", 0.95, tex), snow: std("#d9d0e0", 0.9),
+      bauble: std("#6e2438", 0.4), light: std("#b8a8b0", 0.9),
+    };
+  } else {
+    mats = {
+      wood: std("#6a4630", 0.95), fir: std("#ffffff", 0.95, tex), snow: std("#eef2f7", 0.85),
+      bauble: std("#a8143a", 0.22), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 0.95) }),
+    };
+  }
+  MAT_CACHE.set(look, mats);
+  return mats;
+}
+
+// the model alone (stage): five meshes in a group
+export function makeTreeModel(variant = 0, look = "snowy") {
+  const geos = treeGeometry(variant);
+  const mats = lookMaterials(look);
+  const g = new THREE.Group();
+  for (const p of PARTS) {
+    const m = new THREE.Mesh(geos[p], mats[p]);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    g.add(m);
+  }
+  return g;
+}
+
+// per-instance yaw so rows do not look stamped
+export function treeYaw(i) { return hash1(i * 7 + 3) * Math.PI * 2; }

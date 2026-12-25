@@ -7,7 +7,7 @@ import { buildScene, SNOW_COLOR } from "./scene.js";
 import { makeSky } from "./sky.js";
 import { makeSnow } from "./snow.js";
 import { makeCapybara } from "./models/capybara.js";
-import { makeTree } from "./models/props.js";
+import { makeTreeModel, lookMaterials, treeGeometry, treeYaw, PARTS as TREE_PARTS } from "./models/tree.js";
 import {
   makeGift, makeSnowman, makeBauble, makeStocking, makeBell,
   makeWreath, makeBeanie, makeHouse, makeBanner, makeBannerPosts,
@@ -164,24 +164,10 @@ function decorGroup(mod) {
   if (decorCache.has(mod.id)) return decorCache.get(mod.id);
   const g = new THREE.Group();
   const win = [];
+  const treeEntries = [];
   for (const d of mod.decor || []) {
     if (d.t === "tree") {
-      const t = makeTree();
-      // T05: the stand-in cone reads as a snow-laden spruce from a distance (pale grey-green);
-      // T06 replaces the geometry. `dark` keeps the shaded dark firs of S01.
-      t.traverse(o => {
-        if (o.isMesh && o.geometry.type === "ConeGeometry")
-          o.material = new THREE.MeshStandardMaterial({ color: d.c || (d.dark ? "#25443b" : "#8ba093"), roughness: 0.95 });
-      });
-      // d.s = height scale, d.sx = width scale: the stand-in cone is too stubby for a spruce
-      // (width/height 0.56), the original's are slender (~0.35), so the two are set apart
-      const sw = d.sx ?? 1;
-      t.scale.set((d.s || 1) * sw, d.s || 1, (d.s || 1) * sw);
-      t.position.set(d.p[0], d.y || 0, d.p[1]); // d.y < 0 sinks the trunk so the fir reaches the snow
-      // d.nosh: the original's trees stand lit with lit ground behind them (S01): no shadow cast
-      t.traverse(o => { if (o.isMesh) { o.castShadow = !d.nosh; o.receiveShadow = true; } });
-      if (d.f) win.push({ o: t, f0: d.f[0], f1: d.f[1] }); // d.f: only inside these frames
-      g.add(t);
+      treeEntries.push({ d });
     } else if (d.t === "bank") {
       // T03f: a low wide box behind the object row: its top edge is the mid-ground snow line the
       // original's spruces stand on (their bases project on it, trunks stay hidden inside it)
@@ -207,6 +193,54 @@ function decorGroup(mod) {
       if (d.f) win.push({ o: h, f0: d.f[0], f1: d.f[1] });
       g.add(h);
     }
+  }
+  // T06: every tree of the shot becomes instanced draws: one InstancedMesh per part per
+  // (look, shadow casting, variant). d.f windows zero the instance matrices outside the window
+  // (a hidden mesh casts no shadow, which is what the window wants, see shadeWindow)
+  const byKey = new Map();
+  treeEntries.forEach((e, i) => {
+    e.i = i;
+    const key = `${e.d.look || (e.d.dark ? "dark" : "snowy")}|${e.d.nosh ? 1 : 0}|${i % 2}`;
+    if (!byKey.has(key)) byKey.set(key, []);
+    byKey.get(key).push(e);
+  });
+  const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler();
+  const tmpV = new THREE.Vector3(), tmpS = new THREE.Vector3();
+  const ZERO_M = new THREE.Matrix4().makeScale(0, 0, 0);
+  for (const [key, list] of byKey) {
+    const [look, nosh, v] = key.split("|");
+    const geos = treeGeometry(+v);
+    const mats = lookMaterials(look);
+    for (const p of TREE_PARTS) {
+      const im = new THREE.InstancedMesh(geos[p], mats[p], list.length);
+      im.castShadow = nosh === "0";
+      im.receiveShadow = true;
+      im.frustumCulled = false; // the instances span the shot, the geometry's own bound does not
+      list.forEach((e, k) => {
+        const sc = e.d.s || 1, sw = e.d.sx ?? 1;
+        tmpE.set(0, treeYaw(e.i), 0);
+        tmpQ.setFromEuler(tmpE);
+        tmpM.compose(tmpV.set(e.d.p[0], e.d.y || 0, e.d.p[1]), tmpQ, tmpS.set(sc * sw, sc, sc * sw));
+        im.setMatrixAt(k, tmpM);
+        if (e.d.f) (e.win = e.win || []).push({ im, k, base: tmpM.clone() });
+      });
+      im.instanceMatrix.needsUpdate = true;
+      g.add(im);
+    }
+  }
+  for (const e of treeEntries) {
+    if (!e.win) continue;
+    const wins = e.win;
+    win.push({
+      f0: e.d.f[0], f1: e.d.f[1],
+      set: on => {
+        const seen = new Set();
+        for (const w of wins) {
+          w.im.setMatrixAt(w.k, on ? w.base : ZERO_M);
+          if (!seen.has(w.im)) { seen.add(w.im); w.im.instanceMatrix.needsUpdate = true; }
+        }
+      },
+    });
   }
   g.userData.win = win;
   scene.add(g);
@@ -304,7 +338,10 @@ function applyShot(mod, t) {
   const dec = decorGroup(mod);
   dec.visible = true;
   snowAir.update(t, camera);
-  for (const w of dec.userData.win) w.o.visible = tf >= w.f0 && tf <= w.f1;
+  for (const w of dec.userData.win) {
+    const on = tf >= w.f0 && tf <= w.f1;
+    if (w.set) w.set(on); else w.o.visible = on;
+  }
   for (const name of Object.keys(objects)) if (!mod.place?.[name]) objects[name].position.set(0, 0, 0);
   applyGlow(t);
 }
@@ -360,7 +397,7 @@ async function stage(name, yaw = 0, pitch = 8) {
   for (const c of [...stageScene.children]) if (c.userData.isStageModel) stageScene.remove(c);
   let model;
   if (name === "capybara") model = makeCapybara().root;
-  else if (name === "tree") model = (await import("./models/props.js")).makeTree();
+  else if (name === "tree") model = makeTreeModel(0, "snowy");
   else if (name === "board") model = makeCapybara().board;
   else if (name === "head") model = makeCapybara().head;
   else if (name === "body") model = makeCapybara().body;

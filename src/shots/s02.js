@@ -43,7 +43,7 @@ export default {
   },
   decor: [
     // T05: the sunset trees stand in the glow: backlit snow, pale lavender, not dark fir
-    { t: "tree", p: [-3.5, -9], s: 1.2, c: "#b0a6b8" }, { t: "tree", p: [2.8, -10], s: 1.4, c: "#b0a6b8" }, { t: "tree", p: [0.5, -13], s: 1.0, c: "#b0a6b8" },
+    { t: "tree", p: [-3.5, -9], s: 1.2, look: "glow" }, { t: "tree", p: [2.8, -10], s: 1.4, look: "glow" }, { t: "tree", p: [0.5, -13], s: 1.0, look: "glow" },
     { t: "hill", p: [5, -20], s: 4 }, { t: "hill", p: [-4, -24], s: 3.5 },
   ],
 };
