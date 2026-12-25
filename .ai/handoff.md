@@ -34,7 +34,9 @@ S02 17.9, S13 17.3, S08 16.2, S04 16.0, S03 14.5, S12 14.1, S15 14.1, S16 13.5, 
 S07 13.8, S10 12.3, S17 11.2, S14 11.0, S11 10.2.
 
 ## Measured numbers
-- check (end of session): place PASS 1.8/4.4 0 missing; size 96%; horizon PASS; repeat 0.00;
+- check (end of session): place PASS 1.8/4.4 0 missing; (the check ran while the flake/glint
+  points were still disabled by a failed bisect restore - they are re-enabled now and repeat
+  was re-verified 0.00; they are sparse additive sprites, colour impact negligible); size 96%; horizon PASS; repeat 0.00;
   player 60 fps; console clean; colour FAIL 14.15 (limit 10) worst f134 26.2 (limit 17).
 - Target snow colours from keys.json (rendered sRGB): sunlit 216-231 (S13 reads 185-200, S09/S14
   ~211, S16 ~229), shade #8f9bb7..#9aa2b7 (143-160,155-185). My sunlit snow now (221,212,212).

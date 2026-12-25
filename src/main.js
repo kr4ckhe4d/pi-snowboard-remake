@@ -36,7 +36,7 @@ const camera = new THREE.PerspectiveCamera(34, W / H, 0.1, 600);
 const skyDome = makeSky();
 scene.add(skyDome.mesh);
 const snowAir = makeSnow();
-// scene.add(snowAir.group); // BISECT
+scene.add(snowAir.group);
 
 // T05: per-shot light. Every frame the rig is written from mod.light (or the defaults in
 // scene.js), so nothing leaks from one shot to the next; mod.sky feeds the dome (src/sky.js).
