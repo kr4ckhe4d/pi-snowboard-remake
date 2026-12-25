@@ -1328,3 +1328,25 @@ Session 7 (T03a finish, strips S09-S11):
   face 85/85, posture 3/67) and strip f336 f360 was looked at in session 74 on identical S10 code.
 - Next task for session 76: T15i (first unblocked [ ] in file order; T05c is blocked until T19-T21 do
   their part; T15j/T15h/T15e/T15f are the other unblocked ones).
+
+## Session 76 (T15i, the bell's shape)
+- Reshaped bell.js to the original's silhouette (reference/objects/bell.jpg 273/276/288 + row scans
+  of reference/frames/273.jpg): rim-driven envelope 0.70 x 0.88 world (aspect 0.80; the old bow was
+  WIDER than the rim, 0.81 x 0.88, aspect 0.91), slender lathed dome over a wide flare with a thin
+  lip, flat wide bow wings (~0.78 of rim) with notched tails over the shoulders, 3-leaf holly at
+  ~2/3 of the old fan, name band at ~69% of box height now WRAPPING (full cone, frame 560 shows it
+  round the sides), engraved row on the flare at canvas y 343-384 (v 0.25-0.33 of the 13-point
+  profile).
+- Re-fit: scripts/fit-props.mjs gained a 3rd CLI field for freeY, a tighter size band (area
+  0.62-1.62; at the check's own 0.56-1.78 the descent stopped at centre matches with the bell 20%
+  small), a SEEDS table, fixed stale model imports (gift/snowman/stocking/wreath/bauble live in
+  their own files since T13) and extended the canvas stub; with CLI specs the hardcoded SPECS list
+  is skipped. s09:bell:1 + s10:bell:1 fitted every keyed frame to err ~0 (boxes within 1 px) except
+  the 327/333 far specks (left untouched, same miss as baseline).
+- 264 ACCEPTED AS A RESIDUAL: the original's 45x95 sliver is a bell FAR on a rise; a position-only
+  fit can match its centre (0.3%, x+4 y-2) but not its height (remake sliver h183, size x1.27 -
+  both inside the gates). Far+lifted seeds stall in a local minimum; closing it needs an occluding
+  ridge decor at the S09 right edge. Not retried; gates pass.
+- Heaps: s09 bell heap sy 0.25->0.37 (the 272 bell stands at y 0.45); s10 heap stays 0.25 (at 0.37
+  the dome would bury the engraved row - 273 shows the bell on open snow); the three old windowed
+  rises became five at the new far-bell places with tops 0.7*s*sy ~5 cm under the rims.

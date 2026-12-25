@@ -10,11 +10,24 @@ const ctx2d = {
   font: "", fillStyle: "", textAlign: "", textBaseline: "",
   measureText: t => ({ width: String(t).length * 55 }),
   fillText: () => {},
+  fillRect: () => {}, beginPath: () => {}, moveTo: () => {}, lineTo: () => {}, stroke: () => {},
+  closePath: () => {}, fill: () => {}, quadraticCurveTo: () => {}, arc: () => {},
+  save: () => {}, restore: () => {}, translate: () => {}, rotate: () => {},
+  createRadialGradient: () => ({ addColorStop: () => {} }),
+  createLinearGradient: () => ({ addColorStop: () => {} }),
 };
 globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx2d }) };
 
 import * as THREE from "three";
-import { makeGift, makeStocking, makeBanner, makeSnowman, makeBell, makeWreath, makeBeanie, makeHouse, makeBauble } from "../src/models/props.js";
+import { makeBanner } from "../src/models/banner.js";
+import { makeGift } from "../src/models/gift.js";
+import { makeSnowman } from "../src/models/snowman.js";
+import { makeStocking } from "../src/models/stocking.js";
+import { makeBell } from "../src/models/bell.js";
+import { makeWreath } from "../src/models/wreath.js";
+import { makeBeanie } from "../src/models/beanie.js";
+import { makeHouse } from "../src/models/house.js";
+import { makeBauble } from "../src/models/bauble.js";
 import { W, H } from "../src/solve.js";
 import { readFileSync } from "node:fs";
 
@@ -70,13 +83,28 @@ function makeCam(fov, pos, look, roll) {
 }
 
 // specs: shot module id, prop name, key frames, whether y (height above snow) is free
+// session 76 (T15i): starts for frames where the descent from the typed track stalls - the
+// clipped entry box at 264 wants the bell FAR (the original's is a small sliver at the edge)
+// and 272 wants it closer still
+const SEEDS = {
+  "s09:bell": {
+    264: [[3.05, 0.3, -3], [3.05, 0.3, -6], [4.5, 0.3, -4], [2.0, 0.3, -8], [5, 0.3, -3], [3.05, 0.3, 3.86]],
+    272: [[2.16, 0.3, 0.5], [2.16, 0.3, 1], [1.6, 0.3, 0.7], [2.16, 0.3, -0.11]],
+  },
+};
+// session 76 (T15i): with CLI specs the hardcoded list above is skipped - refitting the old
+// props is not the point and their canvases need stubs the bell does not
+const ARGS = process.argv.slice(2);
 const SPECS = [
-  { id: "s03", prop: "gift", keys: [51, 54], freeY: true, seeds: { 51: [[0.8, 0, -4.6], [0.4, 0, -4.4], [1.2, 0, -4.2], [0.8, 0, -5.0], [1.6, 0, -3.9]] } },
-  { id: "s03", prop: "banner2026", keys: [51, 54, 57, 60, 66, 72, 77] },
-  { id: "s04", prop: "banner2026", keys: [90, 102, 108] },
-  { id: "s07", prop: "stocking", keys: [186], freeY: true },
-  ...(process.argv.slice(2).length ? process.argv.slice(2).map(s => { const [id, prop] = s.split(":"); return { id, prop, keys: KEYS.shots.find(x => x.id === id.toUpperCase()).keys.filter(k => KEYS.keys[String(k)].boxes[prop] && !(KEYS.keys[String(k)].covered || {})[prop]) }; }) : []),
+  ...(ARGS.length ? [] : [
+    { id: "s03", prop: "gift", keys: [51, 54], freeY: true, seeds: { 51: [[0.8, 0, -4.6], [0.4, 0, -4.4], [1.2, 0, -4.2], [0.8, 0, -5.0], [1.6, 0, -3.9]] } },
+    { id: "s03", prop: "banner2026", keys: [51, 54, 57, 60, 66, 72, 77] },
+    { id: "s04", prop: "banner2026", keys: [90, 102, 108] },
+    { id: "s07", prop: "stocking", keys: [186], freeY: true },
+  ]),
+  ...ARGS.map(s => { const [id, prop, fy] = s.split(":"); return { id, prop, freeY: !!fy, seeds: SEEDS[`${id}:${prop}`], keys: KEYS.shots.find(x => x.id === id.toUpperCase()).keys.filter(k => KEYS.keys[String(k)].boxes[prop] && !(KEYS.keys[String(k)].covered || {})[prop]) }; }),
 ];
+
 
 for (const spec of SPECS) {
   const mod = (await import(`../src/shots/${spec.id}.js`)).default;
@@ -104,8 +132,11 @@ for (const spec of SPECS) {
       if (!cl) { const [cx, cy] = c(m); return 50 + ((cx - rx) ** 2 + (cy - ry) ** 2) / 100; }
       const [cx, cy] = c(cl);
       const ar = (cl[2] - cl[0]) * (cl[3] - cl[1]) / ((r[2] - r[0]) * (r[3] - r[1]));
-      // penalise outside the size limits of the check (x0.75..x1.33 in area => 0.56..1.78)
-      return ((cx - rx) ** 2 + (cy - ry) ** 2) / 100 + (ar < 0.56 || ar > 1.78 ? 30 * Math.log(Math.sqrt(ar)) ** 2 : 0);
+      // session 76 (T15i): the band is TIGHTER than the check's (x0.75..x1.33 in area =>
+      // 0.56..1.78): at the check's own limits a bell 20% small still scores err ~0 and the
+      // descent stops at a centre match. 0.62..1.62 in area keeps every gated frame inside
+      // the check with margin and gives the descent a gradient all the way to size ~1
+      return ((cx - rx) ** 2 + (cy - ry) ** 2) / 100 + (ar < 0.62 || ar > 1.62 ? 30 * Math.log(Math.sqrt(ar)) ** 2 : 0);
     };
     // coordinate descent with repeated passes and extra seeds: one shrinking pass alone
     // cannot travel far, and a clipped box far outside the picture has a flat error

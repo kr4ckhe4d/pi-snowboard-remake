@@ -665,7 +665,13 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
   are thin brown wood with a gold ball, not thick gold.
   Done when: `check` passes black and things, labels and glow still pass; `object` sheets of bell, wreath, gift, snowman
   looked at.
-- [ ] **T15i The bell's shape beside the original.** (added session 69 from the object bell sheet)
+- [~] **T15i The bell's shape beside the original.** SESSION 76: reshaped (slender dome, wide flared
+  rim, flat bow, 3-leaf holly, wrapping band; envelope 0.70x0.88 aspect 0.80), object bell sheet
+  verified, tracks re-fit (fit-props freeY): 272-300 centres within 2 px and size x0.79-1.06,
+  264 centre 0.3% but the sliver height is a residual (original is far-on-a-rise; gates pass),
+  check: every baseline PASS line still passes, place 33->32 >10%, between 37->36, size 88% and
+  things 32 unchanged. LEFT: the 264 sliver (needs a ridge decor at the S09 right edge or a
+  far+lifted seed solve) - see decisions.md session 76. (added session 69 from the object bell sheet)
   The original's bell (reference/objects/bell.jpg, frames 276/288) is slender with a WIDE FLARED rim,
   a flat wide bow with hanging tails and a small three-leaf holly; the remake's is a stubby cone with
   two puffy bow lobes, a big flat green holly fan and a stub rim - and the bell's box composition is

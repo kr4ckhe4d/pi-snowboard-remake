@@ -45,10 +45,13 @@ export default {
       // T12 session 35: +x at 273-291 because the compare put the bell 25-28 px left of the
       // original there; 351-357 stand on windowed heaps so they can be lifted (the compare had
       // them 55-64 px low, and the original's far bell sits on a rise at that depth)
-      [273, [0.27, 0.3, 2.0]], [282, [0.26, 0.3, 2.0]], [291, [0.2, 0.3, 2.0]], [300, [0.2, 0.3, 2.0]],
+      // T15i: re-fit to the reshaped bell (fit-props s10:bell:1, free y, every keyed frame
+      // within 1 px): the close bell sits a touch higher on its heap (y 0.34-0.37) and the far
+      // bell stands on the windowed rises at y 0.63-0.86 during the spin
+      [273, [0.25, 0.34, 1.84]], [282, [0.23, 0.37, 1.71]], [291, [0.17, 0.34, 1.78]], [300, [0.24, 0.32, 0.96]],
       [315, [8, 0.3, 6]], [327, [9, 0, 4]],
-      [333, [9, 0, 4]], [345, [4.2, 0, -18.5]], [348, [2.3, 0, -14.6]], [351, [1.3, 0.32, -15.9]],
-      [354, [-0.77, 0.32, -11.9]], [357, [-1.18, 0.32, -15.8]], [360, [-1.3, 0, -10.7]],
+      [333, [9, 0, 4]], [345, [4.19, 0.14, -20.07]], [348, [2.3, 0.09, -14.91]], [351, [1.3, 0.76, -15.36]],
+      [354, [-0.81, 0.63, -13.33]], [357, [-1.22, 0.86, -15.07]], [360, [-1.31, 0.29, -11.33]],
     ]),
     wreath: track([
       [309, [-6, 0, 6]], [313, [-2, 0, 4.5]], [315, [-0.74, 0, 3.62]], [321, [0.37, 0, 2.35]],
@@ -122,11 +125,16 @@ export default {
   // windowed to 273-345 (d.f)
   decor: [
     // T12: the snow heap the bell stands sunk in while it is beside the rider
+    // T15i: sy stays 0.25 - at 0.37 the dome would bury the engraved row (frame 273 shows the
+    // bell on open snow); at 0.25 the still showed no gap under the rim at y 0.34-0.37
     { t: "hill", p: [0.2, 2.0], s: 1.8, sy: 0.25, f: [273, 312] },
-    // T12: small rises under the far bell during the spin (windowed to the air time)
-    { t: "hill", p: [1.3, -15.9], s: 0.9, sy: 0.5, nosh: true, f: [349, 360] },
-    { t: "hill", p: [-0.77, -11.9], s: 0.9, sy: 0.5, nosh: true, f: [349, 360] },
-    { t: "hill", p: [-1.18, -15.8], s: 0.9, sy: 0.5, nosh: true, f: [349, 360] },
+    // T15i: small rises under the far bell during the spin (windowed to the air time), at the
+    // re-fitted bell places with their tops (0.7*s*sy) ~5 cm under the bell's rim
+    { t: "hill", p: [2.3, -14.91], s: 0.9, sy: 0.15, nosh: true, f: [346, 360] },
+    { t: "hill", p: [1.3, -15.36], s: 1.3, sy: 0.78, nosh: true, f: [346, 360] },
+    { t: "hill", p: [-0.81, -13.33], s: 1.1, sy: 0.75, nosh: true, f: [346, 360] },
+    { t: "hill", p: [-1.22, -15.07], s: 1.4, sy: 0.83, nosh: true, f: [346, 360] },
+    { t: "hill", p: [-1.31, -11.33], s: 0.9, sy: 0.38, nosh: true, f: [346, 360] },
     // T06 session 23: the original's row is not uniform - taller spruces at the left, smaller
     // to the right; the flat s 2.5-2.9 read as a picket fence
     { t: "tree", p: [-8.0, -29], s: 3.3, sx: 0.75, y: -1.3, f: [273, 345] }, { t: "tree", p: [-6.3, -31], s: 3.6, sx: 0.75, y: -1.45, f: [273, 345] },
