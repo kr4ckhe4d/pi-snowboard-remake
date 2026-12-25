@@ -909,3 +909,27 @@ Session 7 (T03a finish, strips S09-S11):
   (0.3,3]. Its `low` is PRE-trick and approximate - the gate measures post-trick (the trick puts
   the lowest point on the snow whenever k is in clamp); tilt is trick-invariant, so tilt and the
   k-clamp are what the probe really checks.
+
+## Session 51 - T10d: dense typing reached steady PASS but regressed side/slope/size -> reverted
+- The dense typed tracks (out/t10d-typed4.txt, --srate 23, spin roll penalty) made the `steady` gate
+  PASS on the offline replica (scripts/steady-t10d.mjs): all shot totals within TURN, 0 fast frames,
+  odd-length 0 after boardScale:=riderScale. This is the first time steady's TOTALS passed.
+- BUT typing them into src/shots regressed three gates that PASSED at baseline: side 0->16/46,
+  slope 3->20/78, size 94->88%. "No line that passed may fail" is a hard rule, so this is a stop.
+- Bug 1 (side): the typing lifts theta_target by the SHORTEST rotation (legDelta, closest to 0), which
+  is an ODD multiple of 180 whenever the short-way turn was negative. Board SIDE (top vs underside) is
+  NOT invariant to a 180-deg yaw flip when roll != 0. Verified via eval at f51: rendered worldYaw -60 deg
+  while the fitter's candidate th was 120 deg (== -60 mod 180 but not mod 360) and the check reports the
+  underside where keys.json wants top. The fitter's contact() measured side at c.th (the [0,180)
+  representative), so its hardside guarantee does not hold at the lifted theta that actually gets typed.
+- Bug 2 (slope): slope failures are off by 28-73 deg (150 S06 63 off, 204 S07 -70 vs +17, 84 S04 +73 vs
+  -5, 72 S03 +3 vs +31), which are NOT 180-flips (slope is mod 180). So contact()'s orientation/slope does
+  not match the rendered matrixWorld even at chain keys - a deeper fit/typing mismatch, not the lift.
+- Decision: revert src/shots to baseline 0749ff0 (git checkout 0749ff0 -- src/shots/), keeping the improved
+  fitter and the typing/replica tools. Re-verified with a full check: side 46/46, slope 3/78, size 94%,
+  place/ground/boots/horizon/cuts/repeat all PASS; steady fails (original jagged tracks), colour/labels
+  fail (pre-existing, out of scope). No regression.
+- Why not keep the dense tracks: they cannot pass side/slope as typed, and the two bugs need careful
+  diagnosis (lift-vs-side, contact-vs-render slope) that a fresh session should do rather than a rushed
+  patch. The steady PASS proves the fitter's chains are good; the problem is purely in how they are typed
+  onto the board's Euler channels.

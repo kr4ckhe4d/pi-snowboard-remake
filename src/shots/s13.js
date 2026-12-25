@@ -37,8 +37,6 @@ export default {
     // T03d3: the original rider reads ~25% small beside the house here (one set per shot), so
     // the body scales down about the body centre; boardOff y follows so the boots stay on the deck
     riderScale: track([[455, 0.75]]),
-    // T10d: boardScale := riderScale (the odd-length gate wants one board/rider length ratio)
-    boardScale: track([[455, 0.75]]),
     // T10: the sheet shows both arms out to the sides, ~40 deg below horizontal
     armL: track([[455, [0.95, 0, 0]], [459, [0.95, 0, 0]], [463, [0.95, 0, 0]]]),
     armR: track([[455, [0.95, 0, 0]], [459, [0.95, 0, 0]], [463, [0.95, 0, 0]]]),
