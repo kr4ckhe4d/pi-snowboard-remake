@@ -28,7 +28,7 @@ export default {
   fitLock: (ch, f) => {
     if (f <= 90) {
       const P = { 78: [1.0, -9.3], 84: [0.89, -8.2], 90: [0.55, -7.95] }[f];
-      const O = { 78: [-1.57, 0, 1.08], 84: [-1.67, 0, -0.32], 90: [-1.6, 0, 0.8] }[f];
+      const O = { 78: [-1.57, 0, 3.73], 84: [-1.67, 0, 2.61], 90: [-1.6, 0, 2.72] }[f];
       if (P && ch === "x") return P[0];
       if (P && ch === "z") return P[1];
       if (O) return { yaw: O[0], lean: O[1], boardYaw: O[2] }[ch];
@@ -45,7 +45,11 @@ export default {
     // symmetric front-on banana. T09 session 29: 102-119 the old yaws (-0.95/-1.54/1.2/1.4) read
     // as BACK views on the zoom sheet and full stills; the original shows the face (goggles) at
     // every one of them, so the body turns back to ~0 while lean/headTurn carry the carve.
-    boardYaw: track([[78, 1.07], [84, 1.07], [90, 1.07], [96, 1.07], [102, 2.5], [108, 2.31], [114, 2.65], [119, 2.9]]),
+    // T10c fit (out/fit-t10c-run2.txt, YXZ order): the board lies flat on the snow running the
+    // measured way; 96 has no board box and keeps its old value as the waypoint
+    boardYaw: track([[78, -0.06], [84, -0.62], [90, 2.64], [96, 1.07], [102, 4.63], [108, 1.68], [114, 2.19], [119, 6.14]]),
+    boardRoll: track([[78, -0.69], [84, -0.85], [90, 0.82], [102, -0.83], [108, 0.05], [114, 0.31], [119, 0.78]]),
+    boardPitch: track([[78, 0.13], [84, 0.13], [90, -0.13], [102, -0.03], [108, -0.09], [114, 0.09], [119, -0.1]]),
     // T09 session 29: 114 is still the deep carve of the original (body ~50 deg off vertical,
     // one hand on the snow); the old -0.2 stood it upright on the zoom sheet. But the old 108
     // -1.32 swung the head a full metre right of the boots while the original's head sits only a
@@ -65,7 +69,8 @@ export default {
     // -(new-old) yaw to keep the same WORLD pivot the fitter matched
     // T09 session 29: with the new yaws the old pre-rotated offsets threw the board to the left of
     // the boots at 114/119; recentre under the boots (the original carries it centred)
-    boardOff: track([[78, [0.16, 0.01, 0.42]], [90, [0.2, 0.14, 0.39]], [102, [-0.2, -0.03, 0.1]], [108, [-0.2, -0.05, 0.2]], [114, [0.0, 0.0, -0.1]], [119, [0.0, 0.0, -0.1]]]),
+    // T10c fit (out/fit-t10c-run2.txt); the offsets re-centre the board box under the new pose
+    boardOff: track([[78, [0.16, 0.01, 0.21]], [84, [0.19, 0.06, 0.42]], [90, [0.4, 0.1, 0.5]], [102, [-0.2, -0.06, -0.39]], [108, [-0.23, 0.01, -0.43]], [114, [-0.12, 0.03, -0.36]], [119, [0.08, -0.05, 0.23]]]),
     headTilt: track([[78, -0.07], [90, -0.07], [102, -0.41], [108, -0.22], [114, 0.22], [119, -0.02]]),
     // T03d3: between the carve (108) and the swing-up (114) the original head grows ~x1.7 in the
     // picture (pose change the stand-in cannot pose); the head scales with it about its own centre

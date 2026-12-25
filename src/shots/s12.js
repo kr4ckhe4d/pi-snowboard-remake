@@ -72,8 +72,12 @@ export default {
     // nose towards the camera); the first beat keeps the session-30 boardYaw: the original's
     // steep top-face diagonal there was NOT solved (three orientation attempts, see decisions)
     // and the session-30 values are the ones that pass the size gate
-    boardYaw: track([[393, -0.1], [399, 2.06], [405, -0.6], [414, 1.14], [426, 0.2], [435, 0.9], [444, 0.2], [450, 1.25], [454, 1.25]]),
-    boardOff: track([[393, [0.17, 0, -0.39]], [399, [0.29, 0.01, -0.16]], [405, [0.2, 0.01, -0.15]], [414, [-0.23, -0.15, -0.02]], [426, [0.18, 0.22, 0.1]], [435, [-0.06, 0.29, 0.05]], [444, [-0.12, 0.17, 0]], [450, [-0.04, 0.1, 0.06]], [454, [0.01, 0.1, -0.06]]]),
+    // T10c fit (out/fit-t10c-run2.txt, YXZ order): flat on the snow running the measured way;
+    // 435 is covered and keeps its old values as the waypoints
+    boardYaw: track([[393, -1.12], [399, 3.59], [405, 0.31], [414, 2.27], [426, -1.87], [435, 0.9], [444, 1.06], [450, 1.21], [454, 1.75]]),
+    boardRoll: track([[393, 0.72], [399, -0.69], [405, 0.69], [414, 0.69], [426, -0.11], [444, 0.53], [450, 0.29], [454, -0.78]]),
+    boardPitch: track([[393, 0.13], [399, -0.13], [405, 0.13], [414, 0.13], [426, 0.01], [444, -0.02], [450, 0.07], [454, 0]]),
+    boardOff: track([[393, [0.17, 0, -0.2]], [399, [0.23, -0.04, -0.15]], [405, [0.13, -0.01, -0.14]], [414, [-0.24, -0.18, 0.05]], [426, [0.18, 0.39, 0.15]], [435, [-0.06, 0.29, 0.05]], [444, [-0.12, 0.17, -0.12]], [450, [-0.04, 0.1, 0.44]], [454, [-0.04, 0.1, 0.25]]]),
     // T03d2: at 444 the board reads x1.42 (the carve hides it in the original); 0.7 with the
     // boardOff compensated above
     boardScale: track([[438, 1], [444, 0.7], [450, 0.55], [451, 1], [454, 1]]),

@@ -23,8 +23,11 @@ export default {
     // root pos + boardOff only, every pose channel stays; 135 is covered and untouched
     pos: track([[135, [0.3, 0, -5.6]], [144, [0.53, -0.09, -5.74]], [150, [0.6, -0.1, -5.65]], [156, [0.73, -0.09, -5.59]], [162, [0.55, 0.06, -5.18]], [169, [0.38, 0.92, -5.51]]]),
     yaw: track([[135, 0], [144, -0.11], [150, -0.67], [156, 0.47], [162, -0.42], [169, 1.42]]),
-    boardYaw: track([[135, -0.46], [144, -0.73], [150, -1.0], [156, -0.7], [162, -2.0], [169, -2.42]]),
-    boardPitch: track([[144, 0.22], [150, 0.62], [156, -0.22], [162, -0.08], [169, 0.67]]),
+    // T10c fit (out/fit-t10c-run2.txt, YXZ order); 135 is covered and keeps its old yaw as the
+    // waypoint; 169 is the pop off the snow (the fit lifts it with pitch 0.41)
+    boardYaw: track([[135, -0.46], [144, 2.3], [150, -0.88], [156, -2.97], [162, 0.74], [169, 1.51]]),
+    boardRoll: track([[144, 0.25], [150, -0.21], [156, 0.41], [162, -0.37], [169, 0.28]]),
+    boardPitch: track([[144, 0.1], [150, -0.1], [156, -0.1], [162, 0.06], [169, 0.41]]),
     // T09 session 28 sheet: 144/150 lean harder onto the bauble (the original's torso is ~35 deg
     // over); 156 is the upright ride-left again (old 0.68 tilted the whole body into the pop).
     lean: track([[135, 0.1], [144, 0.52], [150, 0.56], [156, 0.4], [162, 0.01], [169, 0.2]]),
@@ -41,7 +44,8 @@ export default {
     // right of the boots; the original's board sits centred under them on the snow.
     // T10b session 38: recenter pass (boots ride the board since T10b, so boardOff moves board+boots
     // together and the leg bridge follows; y is corrected by the ground trick, not here)
-    boardOff: track([[144, [-0.02, -0.03, -0.45]], [150, [-0.21, -0.15, -0.44]], [156, [-0.36, 0.04, 0.37]], [162, [0.1, -0.01, 0.14]], [169, [0.41, -0.05, -0.03]]])
+    // T10c fit (out/fit-t10c-run2.txt): the board centred under the boots at the fitted offsets
+    boardOff: track([[144, [-0.04, 0.0, -0.34]], [150, [-0.17, -0.12, -0.34]], [156, [-0.33, 0.05, 0.5]], [162, [0.12, -0.01, 0.11]], [169, [-0.44, -0.08, -0.02]]])
   },
   decor: [
     // T06 session 23: the original's cluster sits LEFT of the props at every key; the row was

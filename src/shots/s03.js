@@ -38,7 +38,11 @@ export default {
     yaw: track([[51, 0.15], [54, 0.1], [60, 0.05], [66, -0.05], [72, -0.1], [77, -0.25]]),
     // T09 session 29 zoom: the original's nose tip is the NEAR end at picture-left at 51, so the
     // board yaw sign flips there (session-28's -0.68 put the nose near-right); 60+ was right.
-    boardYaw: track([[51, 0.68], [54, 0.4], [60, -0.9], [66, -0.38], [72, -0.37], [77, 2.41]]),
+    // T10c fit (out/fit-t10c-run2.txt, YXZ order); 54 has no board box (the gift hides it) and
+    // keeps its old value as the interpolation waypoint
+    boardYaw: track([[51, -0.98], [54, 0.4], [60, -1.2], [66, 1.89], [72, -1.26], [77, 1.96]]),
+    boardRoll: track([[51, 0.71], [60, 0.46], [66, -0.53], [72, 0.59], [77, 0.38]]),
+    boardPitch: track([[51, -0.13], [60, -0.1], [66, 0.09], [72, -0.11], [77, -0.09]]),
     // T09 session 28 strip: the fitter's 1.15 at 54 laid the body horizontal (the gift hides the
     // body box there, so nothing pulled it back); the original rides an upright ~30 deg lean.
     lean: track([[51, 0.5], [54, 0.55], [60, 0.65], [66, 0.56], [72, 0.36], [77, 0.45]]),
@@ -57,7 +61,8 @@ export default {
     headTilt: track([[51, -0.17], [54, -0.2], [60, 0.25], [66, 0.3], [72, 0.25], [77, 0.15]]),
     // T09: head tilts TOWARD the gift (picture-left = positive), and the board sits right of
     // the boots at 72/77 with the nose down-right
-    boardOff: track([[51, [0.0, 0.01, 0.0]], [54, [0.0, -0.01, 0.0]], [60, [0.0, -0.06, 0.0]], [66, [0.01, 0.0, 0.45]], [72, [0.09, -0.01, -0.4]], [77, [0.02, -0.03, -0.22]]])
+    // T10c fit (out/fit-t10c-run2.txt); 54 keeps its old offset (no board box there)
+    boardOff: track([[51, [0.0, 0.01, 0.25]], [54, [0.0, -0.01, 0.0]], [60, [0.0, -0.06, 0.27]], [66, [0.06, -0.02, 0.44]], [72, [0.22, -0.04, -0.2]], [77, [0.03, -0.02, -0.04]]])
   },
   decor: [
     // session 24 tried bigger/closer trees matching the sheet's original sizes, but the colour

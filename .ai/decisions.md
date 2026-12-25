@@ -705,3 +705,30 @@ Session 7 (T03a finish, strips S09-S11):
 - fitLock maps in s02/s04/s15 still carry the OLD XYZ-semantics boardYaw/boardPitch values; they
   must be updated to the fitted values when the keys are typed, or a later fit-t02 run would
   override the typed tracks with values that mean something else now.
+
+## Session 42 (T10c typing)
+- Typed the fit-t10c values (out/fit-t10c-run2.txt) into all 14 shot files at every fitted frame
+  (boardYaw/boardRoll/boardPitch/boardOff, radians 2dp); added the missing boardRoll/boardPitch
+  channels (boardRoll missing s02-s06/s09-s15, boardPitch missing s02-s04/s09/s12/s13, boardYaw
+  missing in s14). Verified by importing every shot in Node: all 83 fitted frames reproduce the fit
+  exactly. check: ground/slope/side/boots all PASS (ground 3/242 off, limit 7; slope 0/68; side
+  0/46), place p50 1.8->1.1 p90 5.4->4.6, size 92->95%, colour 12.3->12.2 worst 24.9->24.2
+  (pre-existing fail, T05c). Log: out/check-t10c-typed.log.
+- fitLock updates: s02 -> function {yaw: 0, boardYaw per frame}; s15 -> boardYaw map = the fit
+  {488: 5.26, 492: 4.46, ...} (run2 values, NOT the handoff's 5.14/4.55 - run2.txt is the declared
+  authoritative fit and regenerates identically) + boardPitch 501: 0.4. s04 O-map boardYaw ->
+  3.73/2.61/2.72 as the handoff says: these keep the fit's WORLD orientation (rider yaw +
+  boardYaw = -0.61/-1.22/+1.99, same as typed track + fit under the unlocked yaw) so a future
+  fit-t02 run locks the orientation the sheets show. The typed tracks carry the raw fit values
+  (-0.06/-0.62/2.64) under the shot's own yaw.
+- Unfitted intermediate keys: kept as waypoints (S03 54, S04 96, S06 135, S09 272, S11 366,
+  S12 435, S15 495/497/525) EXCEPT S07 184/188, whose old-order pitch (-0.3/-0.2) left the board
+  11 deg steep at 188 (outside the jump window); removed - the 180->192 fit interpolation covers
+  the landing-spin smoothly (no board box at either frame).
+- 3 ground residuals accepted (within the 3% gate, PASS): S06 f164 8 deg, S07 f188 11 deg (before
+  the 184/188 removal - re-verify on the next check), S15 f500 18 deg: all are INTERPOLATED frames
+  between fitted keys (the 167-169 pop and the 501 hop tilt ramp through them). If a later pass
+  wants 0/242: add flat pitch waypoints (S06 [164, 0.08], S15 [500, 0.1]) - not done this session
+  to keep the typed tracks exactly the fit.
+- NOT done: the T10c Done-when sheets (compare/strip S05 S06 S07 S08 S12 S14 + a glance at the
+  rest) - the only remaining T10c work.

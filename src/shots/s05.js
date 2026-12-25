@@ -24,10 +24,10 @@ export default {
   rider: {
     pos: track([[120, [0.0, -0.04, -3.3]], [126, [0.01, -0.07, -3.67]], [134, [0.15, -0.05, -3.73]]]),
     yaw: track([[120, -0.1], [126, 0.05], [134, 0.2]]),
-    boardYaw: track([[120, -2.15], [126, -1.4], [134, -2.06]]),
-    // T09 session 28 strip: 0.35-0.6 of nose-up pitch turned the board into a vertical fin in
-    // front of the boots; the original board lies flat at the lower left, top surface showing.
-    boardPitch: track([[120, -0.1], [126, 0.05], [134, 0.1]]),
+    // T10c fit (out/fit-t10c-run2.txt, YXZ order): flat on the snow, top showing, running +34..+42
+    boardYaw: track([[120, -4.14], [126, -4.22], [134, 1.81]]),
+    boardRoll: track([[120, 0.63], [126, 0.26], [134, 0.39]]),
+    boardPitch: track([[120, 0.12], [126, 0.1], [134, 0.1]]),
     lean: track([[120, -0.02], [126, -0.04], [134, 0.21]]),
     // T09: arms spread level to the sides in the face-on close-up (sheet f120-134)
     armL: track([[120, [1.45, 0, 0]], [126, [1.5, 0, 0]], [134, [1.5, -0.1, 0]]]),
@@ -37,9 +37,8 @@ export default {
     // half the body height); grow it about its own centre like the S04 110-119 read
     headScale: track([[120, 1.15], [126, 1.25], [134, 1.25]]),
     headTilt: track([[120, 0.52], [126, 0.22], [134, -0.13]]),
-    // T09 session 28: the board stays under the boots (y ~0) and only slides left/forward as on
-    // the sheet; the old +0.14/+0.4 lifted it into the frame as a red slab in front of the legs.
-    boardOff: track([[120, [0.03, 0.0, 0.2]], [126, [-0.05, 0.0, -0.05]], [134, [-0.12, -0.01, 0.08]]])
+    // T10c fit (out/fit-t10c-run2.txt): the board stays under the boots at the fitted offsets
+    boardOff: track([[120, [-0.1, 0.02, 0.13]], [126, [-0.06, -0.24, -0.47]], [134, [-0.13, 0.0, 0.4]]])
   },
   decor: [
     { t: "tree", p: [-2.5, -11], s: 1.4 }, { t: "tree", p: [1, -12], s: 1.5 }, { t: "tree", p: [3, -14], s: 1.2 },

@@ -43,10 +43,14 @@ export default {
     // ~30 deg tilt is partly the leg swing the no-knee rig cannot make
     lean: track([[464, 0.03], [471, 0.09], [477, 0.31], [483, 1.07], [487, 0.63]]),
     yaw: track([[464, -0.2], [471, 0.1], [477, 0.3], [483, 0.4], [487, 0.5]]),
-    // T10 session 31: the original board is a GENTLE diagonal (15-20 deg) at every key
-    boardPitch: track([[464, 0.3], [471, -0.3], [477, 0.35], [483, 0.3], [487, -0.25]]),
-    // T10 session 31: boardOff y follows riderScale (0.521-0.508*rk) so the soles stay on the deck
-    boardOff: track([[464, [0.1, 0.09, 0.18]], [471, [0.07, 0.054, -0.03]], [477, [-0.01, 0.054, 0.16]], [483, [-0.39, -0.04, 0.43]], [487, [-0.1, -0.09, 0.09]]]),
+    // T10c fit (out/fit-t10c-run2.txt, YXZ order): flat on the snow, a gentle diagonal, top
+    // showing; the shot had no boardYaw track before (the order change gave it one)
+    boardYaw: track([[464, 2.71], [471, -1.07], [477, -1.21], [483, -1.07], [487, -1.44]]),
+    boardRoll: track([[464, 0.69], [471, 0.71], [477, 0.17], [483, 0.7], [487, 0.69]]),
+    boardPitch: track([[464, 0.13], [471, -0.13], [477, -0.1], [483, -0.13], [487, -0.13]]),
+    // T10c fit (out/fit-t10c-run2.txt); boardOff y follows riderScale (0.521-0.508*rk) so the
+    // soles stay on the deck
+    boardOff: track([[464, [0.1, 0.09, 0.45]], [471, [0.09, 0.06, 0.12]], [477, [-0.01, 0.07, 0.1]], [483, [-0.36, -0.03, 0.44]], [487, [-0.16, -0.06, 0.27]]]),
     riderScale: track([[464, 1], [471, 0.92], [477, 0.92], [483, 1], [487, 1]]),
     // T10: the sheet shows both arms out to the sides, ~40 deg below horizontal, all keys
     // T10 session 31: the sheet's arms hang ~45 deg below horizontal beside the body, not a T

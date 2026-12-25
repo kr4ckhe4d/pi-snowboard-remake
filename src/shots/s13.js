@@ -28,10 +28,12 @@ export default {
     pos: track([[455, [-2.1, -0.15, -19.18]], [459, [-2.1, -0.15, -19.29]], [463, [-0.63, -0.15, -17.58]]]),
     lean: track([[455, 0.03], [459, -0.01], [463, 0.22]]),
     yaw: track([[455, 0.1], [459, 0.1], [463, 0.2]]),
-    boardYaw: track([[455, 0.16], [459, 0.07], [463, -0.4]]),
-    // T10 session 31: the old boardOff z -0.39..-0.45 parked the board 40 cm BEHIND the boots
-    // (black sole plates read under the board); the board sits under the feet, deck at the soles
-    boardOff: track([[455, [0, 0.17, -0.1]], [459, [0.01, 0.17, -0.1]], [463, [-0.08, 0.17, 0]]]),
+    // T10c fit (out/fit-t10c-run2.txt, YXZ order): flat on the snow, the underside showing
+    boardYaw: track([[455, -0.66], [459, -0.6], [463, -1.08]]),
+    boardRoll: track([[455, -0.27], [459, -0.27], [463, 0.35]]),
+    boardPitch: track([[455, -0.01], [459, -0.02], [463, 0.05]]),
+    // T10c fit (out/fit-t10c-run2.txt): the board under the feet at the fitted offsets
+    boardOff: track([[455, [-0.03, 0.17, -0.45]], [459, [-0.02, 0.17, -0.1]], [463, [-0.08, 0.17, 0.15]]]),
     // T03d3: the original rider reads ~25% small beside the house here (one set per shot), so
     // the body scales down about the body centre; boardOff y follows so the boots stay on the deck
     riderScale: track([[455, 0.75]]),

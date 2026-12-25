@@ -374,6 +374,12 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   fitLock maps still hold old-semantics values, and check has not been re-run since the order change
   (the page now draws the OLD channel values under the NEW order - boards will look wrong until the
   keys are typed; do not judge the order change by a check run before typing).
+  NOTE session 42: TYPED - all 83 fitted frames of out/fit-t10c-run2.txt are in s02-s15 (the
+  missing boardRoll/boardPitch channels added, boardYaw added to s14, fitLocks of s02/s04/s15
+  updated to the fit; S07's stale 184/188 waypoints removed). check: ground 3/242 PASS, slope 0/68
+  PASS, side 0/46 PASS, boots PASS, place p50 1.1/p90 4.6, size 95%, colour pre-existing 12.2/24.2
+  (log out/check-t10c-typed.log). DONE-WHEN GATES MET; only the Done-when sheets (compare/strip
+  S05/S06/S07/S08/S12/S14 + glance S01-S04/S09-S11/S13/S15) remain.
 
 ## Part 4: the things
 

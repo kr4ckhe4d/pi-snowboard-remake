@@ -42,13 +42,12 @@ export default {
     // (-0.72,+0.69,~0) with the geometric TOP (plain face - the UV bands land inverted, the
     // snowflakes are on the geometric bottom) normal toward camera: by 4.1 roll 0.75 pitch 1.5.
     // The old 3.7 pointed the span AWAY: the vertical crimson sliver on the strip.
-    boardYaw: track([[170, 4.1], [174, 4.1], [177, 4.1], [180, 4.1], [184, 1.57], [188, 1.57], [192, 1.57], [198, 1.57], [204, 1.57], [211, 1.57]]),
-    // T09 session 29: the flip to the landing (patterned face to the camera, snowflakes at 180)
-    // happens inside 177-180 in the original, so the roll swings through zero
-    boardRoll: track([[170, 0.75], [174, 0.75], [177, 0], [180, -0.75], [184, -0.2], [188, 0]]),
-    // T09 session 29, third pass: 1.37 of nose-up stood the board vertical beside the rider; the
-    // probe values carry it at ~40 deg nose-up-left until the 180 landing snaps it flatter
-    boardPitch: track([[170, 1.5], [174, 1.5], [177, 0.6], [180, -0.25], [184, -0.3], [188, -0.2], [192, -0.15], [198, -0.3], [204, -0.05], [211, 0.0]]),
+    // T10c fit (out/fit-t10c-run2.txt, YXZ order); 177 keeps its old value as a waypoint (no
+    // board box); the old 184/188 waypoints are gone - they carried old-order pitch and left the
+    // board 11 deg steep at 188, just outside the jump window
+    boardYaw: track([[170, 5.81], [174, 5.94], [177, 4.1], [180, 3.68], [192, 2.71], [198, 1.62], [204, 0.6], [211, 1.41]]),
+    boardRoll: track([[170, 0.56], [174, 0.47], [177, 0], [180, -1.08], [192, 0.71], [198, -0.69], [204, -0.73], [211, 0.49]]),
+    boardPitch: track([[170, 0.46], [174, 0.38], [177, 0.6], [180, -0.23], [192, 0.13], [198, -0.13], [204, 0.13], [211, 0.03]]),
     lean: track([[170, 0.08], [174, 0.17], [177, 0.2], [180, 0.25], [184, 0.1], [188, -0.3], [192, -0.57], [198, 0.11], [204, -0.18], [211, 0.03]]),
     // T09: in the air the arms tuck; at 174 one hand reaches the board; at the landing both
     // open; through the spin they stay open for balance
@@ -65,8 +64,8 @@ export default {
     // 170-177 where the original carries it.
     // T09 session 29: boardOff = boot soles minus the rotated deck offset (probed), so the boots
     // sit ON the deck with the board at the new orientation
-    boardOff: track([[170, [-0.028, -0.01, 0.027]], [174, [-0.028, -0.01, 0.027]], [177, [-0.016, -0.02, 0.023]], [180, [0.007, -0.021, 0.025]], [184, [0.0, 0.0, -0.29]], [188, [0.18, 0.0, -0.3]], [192, [0.22, 0.01, -0.36]], [198, [0.14, 0.07, -0.1]], [204, [-0.28, 0.15, 0.0]], [211, [0.08, 0.01, -0.13]]]),
-    // T03d2: at 204/211 the whole rider reads x0.66-0.72 but the original board there is long
+    // T10c fit (out/fit-t10c-run2.txt); 184/188 keep their old offsets (no board box there)
+    boardOff: track([[170, [0.5, 0.07, -0.01]], [174, [0.37, 0.07, -0.04]], [177, [-0.016, -0.02, 0.023]], [180, [0.43, -0.06, 0.04]], [184, [0.0, 0.0, -0.29]], [188, [0.18, 0.0, -0.3]], [192, [0.45, -0.01, -0.06]], [198, [0.11, 0.07, -0.41]], [204, [-0.48, 0.09, -0.02]], [211, [-0.2, -0.05, 0.04]]]),    // T03d2: at 204/211 the whole rider reads x0.66-0.72 but the original board there is long
     // (326 px against a 232 px body); scaling the board 1.4 about its centre fixes the board
     // boxes without moving any centre
     boardScale: track([[198, 1], [204, 1.4], [211, 1.4]])

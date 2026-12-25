@@ -30,15 +30,20 @@ export default {
     pos: track([[32, [0, 0.2, 0]], [40, [-0.04, 0.2, -0.25]], [49, [-0.05, 0.2, -0.45]]]),
     look: track([[32, [0, 0.52, -9.99]], [40, [-0.04, 0.57, -10.25]], [49, [-0.05, 0.57, -10.45]]]),
   },
-  // fitLock: the chest faces the camera and the board lies side-on; the fitter (scripts/fit-t02.mjs)
-  // keeps these channels at these values and moves only root, lean and board offset
-  fitLock: { yaw: 0, boardYaw: 0 },
+  // fitLock: the chest faces the camera; boardYaw is the T10c fit (YXZ order: yaw about the
+  // vertical); the fitter (scripts/fit-t02.mjs) keeps these channels and moves only root and
+  // board offset
+  fitLock: (ch, f) => (ch === "yaw" ? 0 : ch === "boardYaw" ? { 32: -0.85, 39: 3.16, 49: 0.03 }[f] : undefined),
   rider: {
     // T10b recenter: root dropped and pushed out with the boots on the board (fit-t02 --recenter,
     // boxes measured like the tool: body with boots, board without)
     pos: track([[32, [-0.17, -0.1, -3.64]], [39, [-0.18, -0.1, -3.66]], [49, [-0.15, -0.1, -3.42]]]),
     yaw: track([[32, 0], [49, 0]]),
-    boardYaw: track([[32, 0], [49, 0]]),
+    // T10c fit (out/fit-t10c-run2.txt, YXZ order): yaw about the vertical, roll the carve about
+    // the length, pitch the nose; the board lies flat on the snow running the measured way
+    boardYaw: track([[32, -0.85], [39, 3.16], [49, 0.03]]),
+    boardRoll: track([[32, 0.11], [39, 0.19], [49, 0.01]]),
+    boardPitch: track([[32, 0.02], [39, 0], [49, 0.02]]),
     lean: track([[32, 0.07], [39, 0.07], [49, 0.14]]),
     // T09: body faces the camera, head turned to picture-right (the look direction),
     // arms spread level to the sides as in the sheet
@@ -46,7 +51,7 @@ export default {
     armL: track([[32, [1.35, 0, 0]], [39, [1.4, 0, 0]], [49, [1.45, 0, 0]]]),
     armR: track([[32, [1.3, 0, 0]], [39, [1.35, 0, 0]], [49, [1.4, 0, 0]]]),
     headTilt: track([[32, 0.45], [39, 0.45], [49, 0.45]]),
-    boardOff: track([[32, [0.07, 0.07, -0.45]], [39, [0.09, 0.08, -0.45]], [49, [0.07, 0.07, -0.33]]])
+    boardOff: track([[32, [0.07, 0.07, -0.46]], [39, [0.09, 0.08, -0.5]], [49, [0.07, 0.07, -0.5]]])
   },
   decor: [
     // T05: the sunset trees stand in the glow: backlit snow, pale lavender, not dark fir

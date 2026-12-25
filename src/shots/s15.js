@@ -66,19 +66,28 @@ export default {
     ]),
     // T03f: under the re-solved cameras the 498 board box (132x82 px) is the board seen END-ON
     // (the rider turns to face us), not side-on; 501 (160x169) is end-on and tilted 21 deg
+    // T10c fit (out/fit-t10c-run2.txt, YXZ order): the side-on ride in at 488-492, the turn to
+    // the camera at 498-501, the hop and the fly-past; 495/497 keep their old values as the
+    // waypoints of the turn, 525 the exit
     boardYaw: track([
-      [488, 1.57], [492, 1.57], [495, 1.57], [497, 0.8], [498, 0.05], [501, 0.15], [504, 0], [507, 0],
-      [510, 0], [513, 0], [516, -0.2], [525, -0.2],
+      [488, 5.26], [492, 4.46], [495, 1.57], [497, 0.8], [498, -0.61], [501, -0.34], [504, 2.96],
+      [507, 2.93], [510, 2.09], [513, 2.67], [516, -1.22], [525, -0.2],
     ]),
-    // T03f: the hop under the banner tilts the board towards the camera (501 board h 169 px)
-    boardPitch: track([[488, 0], [499, 0], [501, 0.37], [504, 0], [525, 0]]),
+    boardRoll: track([
+      [488, 0.39], [492, 0.76], [498, 0.64], [501, 0.06], [504, 0.05], [507, 0.77], [510, -0.71],
+      [513, 0.37], [516, -0.54],
+    ]),
+    // T10c fit (out/fit-t10c-run2.txt): the hop under the banner tilts the board towards the
+    // camera (501 pitch 0.40, board h 169 px); the fit replaces the old by-eye values
+    boardPitch: track([[488, -0.05], [492, -0.13], [498, 0.02], [501, 0.4], [504, 0.16], [507, -0.01], [510, -0.13], [513, -0.02], [516, 0.06], [525, 0]]),
+    // T10c fit (out/fit-t10c-run2.txt); 495/497/525 keep their old offsets (no board box there)
     boardOff: track([
-      [488, [0.15, -0.02, 0.02]], [492, [0.15, -0.02, 0.04]], [495, [0.15, -0.02, 0.03]],
-      [497, [0.05, -0.02, 0.2]], [498, [0.06, -0.02, 0.45]],
+      [488, [0.33, -0.02, 0.03]], [492, [0.27, -0.04, 0.04]], [495, [0.15, -0.02, 0.03]],
+      [497, [0.05, -0.02, 0.2]], [498, [0.08, -0.03, 0.49]],
       // T10: the hop keys had boardOff y -0.15: the deck sank below the boot soles and the board
       // read detached under the feet (T08/T09 residual); the soles sit on the deck at y ~0.02
-      [501, [-0.04, -0.05, -0.14]], [504, [0.17, 0.02, 0.02]], [507, [0.2, 0.02, 0.07]],
-      [510, [0, 0.02, 0.09]], [513, [-0.26, -0.17, 0.74]], [516, [0, 0, 0]],
+      [501, [-0.03, -0.05, 0.31]], [504, [0.15, -0.21, -0.34]], [507, [0.17, -0.07, 0.5]],
+      [510, [-0.05, -0.01, 0.38]], [513, [-0.23, -0.15, 0.5]], [516, [0.01, 0.01, 0.06]],
       [525, [0, 0, 0]],
     ]),
     // T03f: under the re-solved cameras the 498/501/513 boards still read x1.36-1.81 (the
@@ -110,13 +119,13 @@ export default {
   },
   fitLock: (ch, f) => {
     if (ch === "yaw") return { 488: -1.57, 492: -1.57, 498: 0, 501: 0, 504: 0, 507: 0, 510: 0, 513: 0, 516: 0.2, 525: 0.2 }[f];
-    // the board is side-on (long axis across the picture) at every key except the turn at 498-501,
-    // where it points a little towards the camera; the fitter's boardYaw wandered (board ended up
-    // end-on or missing), so it is locked here by eye from the sheets as well
-    if (ch === "boardYaw") return { 488: 1.57, 492: 1.57, 498: 0.05, 501: 0.15, 504: 0, 507: 0, 510: 0, 513: 0, 516: -0.2, 525: -0.2 }[f];
-    // T03f: boardPitch locked by eye (the free fitter used it to fake board sizes, e.g. -1.42 =
-    // board vertical at 504); only the hop under the banner tilts it (501 board h 169 px)
-    if (ch === "boardPitch") return { 501: 0.37 }[f] ?? 0;
+    // the board is side-on at 488-492 and turns to the camera at 498-501; the T10c fit (YXZ
+    // order: yaw about the vertical) is locked here so a later fit-t02 run cannot override the
+    // typed tracks with old-order values
+    if (ch === "boardYaw") return { 488: 5.26, 492: 4.46, 498: -0.61, 501: -0.34, 504: 2.96, 507: 2.93, 510: 2.09, 513: 2.67, 516: -1.22, 525: -0.2 }[f];
+    // T10c fit: boardPitch locked at the fit's hop tilt (501: 0.40); the free fitter used pitch
+    // to fake board sizes before
+    if (ch === "boardPitch") return { 501: 0.4 }[f] ?? 0;
     if (ch === "lean" && f === 510) return -0.05;
     // 516: the rider has left the picture, only the board tip is measured - keep the board under
     // the body (offset 0) so the root goes to the right edge instead of the body staying mid-frame

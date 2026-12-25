@@ -54,8 +54,9 @@ export default {
     // face towards the camera on the sheet at every key (front, front-right at 264): the fitter
     // cannot see facing, so it is locked (fitLock) and typed by eye
     yaw: track([[240, -0.3], [249, -0.1], [258, 0], [264, 0.3], [272, 0.5]]),
-    // T10b session 38: recenter pass (boots ride the board; the ground trick owns the height)
-    boardOff: track([[240, [0.01, 0.12, 0.07]], [249, [-0.01, 0.11, 0.15]], [258, [0.06, 0.06, -0.42]], [264, [-0.04, 0.03, 0]], [272, [0, 0.01, 0]]]),
+    // T10c fit (out/fit-t10c-run2.txt, YXZ order); 272 is covered and keeps its old yaw/off as
+    // the waypoint (the rider is behind the bell there)
+    boardOff: track([[240, [-0.09, 0.15, -0.03]], [249, [-0.02, 0.12, 0.27]], [258, [0.06, 0.06, -0.39]], [264, [-0.06, 0.07, 0.04]], [272, [0, 0.01, 0]]]),
     // T10: the original rider is stubbier and farther than ours at 240-258 (body read x1.34-1.79
     // with the spread arms); a per-key riderScale brings the boxes in, boardOff y follows the
     // 0.521-0.508*rk sole-on-deck relation
@@ -65,7 +66,9 @@ export default {
     // behind the bell), and the board diagonal nose-near at 240, crossing flat after
     armL: track([[240, [1.6, -0.3, 0]], [249, [1.25, 0, 0]], [258, [1.2, 0, 0]], [264, [1.2, 0, 0]], [272, [0.4, 0, 0]]]),
     armR: track([[240, [1.0, 0, 0]], [249, [1.25, 0, 0]], [258, [1.2, 0, 0]], [264, [1.0, 0.15, 0]], [272, [1.1, 0, 0]]]),
-    boardYaw: track([[240, 0.75], [249, -0.1], [258, -0.1], [264, -0.55], [272, -0.6]]),
+    boardYaw: track([[240, -0.63], [249, -0.8], [258, -0.65], [264, 2.5], [272, -0.6]]),
+    boardRoll: track([[240, -0.69], [249, -0.24], [258, 0.06], [264, -0.45]]),
+    boardPitch: track([[240, -0.12], [249, 0], [258, -0.04], [264, 0.1]]),
   },
   // read ONLY by the offline fitters: the yaw is set by eye from the sheet
   fitLock: (ch, f) => (ch === "yaw" ? { 240: -0.3, 249: -0.1, 258: 0, 264: 0.3, 272: 0.5 }[f] : undefined),

@@ -42,12 +42,16 @@ export default {
     lean: track([[361, 0.62], [366, 0.7], [372, 0.6], [384, 0.5], [392, 0.48]]),
     // face towards the camera from 372 on, front-left at the landing; locked for the fitter
     yaw: track([[361, -0.6], [366, -0.3], [372, 0.1], [384, 0.1], [392, 0.1]]),
-    boardYaw: track([[361, 0.22], [366, 0.4], [372, 0.57], [384, -0.18], [392, -0.18]]),
-    boardPitch: track([[361, 0.18], [366, 0], [372, -0.18], [384, -0.18], [392, -0.18]]),
+    // T10c fit (out/fit-t10c-run2.txt, YXZ order); 366 is covered and keeps its old values as
+    // the waypoints
+    boardYaw: track([[361, 0.84], [366, 0.4], [372, -0.9], [384, 2.23], [392, -0.94]]),
+    boardRoll: track([[361, 0.07], [372, 0.04], [384, 0.03], [392, -0.1]]),
+    boardPitch: track([[361, 0.13], [366, 0], [372, -0.09], [384, 0.09], [392, -0.08]]),
     // T10 session 31: boardOff y 0.02 = the sole on the deck and the deck on the snow (the old
     // -0.15..0 floated the board 25-30 px above the snow with the boots in the air)
     // T10b session 38: recenter pass (boots ride the board; 366 = midpoint of the new 361/372)
-    boardOff: track([[361, [0.32, -0.02, 0.45]], [366, [0.18, 0.02, 0.2]], [372, [0.03, 0.06, -0.06]], [384, [0.13, 0.02, -0.42]], [392, [0.11, 0.01, -0.43]]]),
+    // T10c fit (out/fit-t10c-run2.txt); 366 keeps its old offset (covered midpoint waypoint)
+    boardOff: track([[361, [0.32, -0.03, 0.42]], [366, [0.18, 0.02, 0.2]], [372, [0.02, 0.07, -0.11]], [384, [0.12, 0.03, -0.34]], [392, [0.11, 0.01, -0.41]]]),
     // T03d2 pattern: the S11 board reads x0.78-1.03, a touch small side-on
     boardScale: track([[361, 1.12], [392, 1.12]]),
     // T10 session 31: the head reads x1.05-1.11 at 372-392; scaled about its own centre

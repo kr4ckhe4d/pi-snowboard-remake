@@ -24,12 +24,10 @@ export default {
     // angled left, never front-on); the old headTurn +0.2..+0.4 turned the face back to the
     // right and cancelled the yaw, which is why the remake read front-on.
     yaw: track([[212, -0.8], [222, -1.0], [231, -0.9], [239, -0.8]]),
-    // board on its edge, nose down-left about 35 deg (the sheet), easing to flatter at 239
-    boardPitch: track([[212, -0.45], [222, -0.6], [231, -0.6], [239, -0.3]]),
-    // board on its edge, nose down-LEFT and ~60 deg off side-on (compact box on the sheet):
-    // total board yaw = rider yaw + boardYaw ~= pi + 1.1
-    boardYaw: track([[212, 4.39], [222, 4.84], [231, 4.64], [239, 4.24]]),
-    boardRoll: track([[212, 0.13], [222, 0.18], [231, -0.12], [239, -0.14]]),
+    // T10c fit (out/fit-t10c-run2.txt, YXZ order): flat on the snow, the measured way across
+    boardPitch: track([[212, -0.11], [222, -0.08], [231, 0.13], [239, 0.11]]),
+    boardYaw: track([[212, 4.47], [222, 5.43], [231, 2.95], [239, 3.11]]),
+    boardRoll: track([[212, -0.6], [222, 0.55], [231, 0.81], [239, 0.56]]),
     lean: track([[212, 0.05], [222, -0.15], [231, 0.01], [239, -0.01]]),
     // T09: the right arm reaches out and touches the stocking cuff (222-234), the left
     // arm balances out left; both open again at 239
@@ -39,9 +37,8 @@ export default {
     armR: track([[212, [0.5, -0.9, 0]], [222, [1.5, -0.25, 0]], [231, [1.5, -0.2, 0]], [239, [0.6, -0.9, 0]]]),
     headTurn: track([[212, 0], [222, 0], [231, 0.1], [239, 0]]),
     headTilt: track([[212, -0.04], [222, 0.07], [231, 0.15], [239, 0.1]]),
-    // boardOff is local: pre-rotated so the WORLD pivot sits at the measured board-box centre
-    // (left of the body centre at 222/231, level at 239)
-    boardOff: track([[212, [-0.11, 0.04, -0.04]], [222, [-0.33, 0, -0.02]], [231, [-0.47, 0, -0.25]], [239, [-0.10, 0.04, -0.13]]])
+    // T10c fit (out/fit-t10c-run2.txt): the board centred under the boots at the fitted offsets
+    boardOff: track([[212, [-0.02, 0.02, 0.19]], [222, [-0.04, -0.01, -0.03]], [231, [-0.35, 0.0, -0.05]], [239, [-0.02, 0.02, 0.07]]])
   },
   decor: [
     // session 24: the original keeps ALL its trees at the left (a pair of tall spruces at the
