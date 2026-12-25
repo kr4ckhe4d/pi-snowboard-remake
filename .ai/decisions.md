@@ -146,3 +146,14 @@ Session 7 (T03a finish, strips S09-S11):
   see); in S12 it slides in from the left at 423 as the original's "house comes in" reads.
 - Session 8: S12 middle keys (405-444) have no measured horizon; linear interpolation between 399/450 was used
   and the fitters absorbed the phi error; the 414 camera was raised to h 5.3 by hand (rider dy -44 before).
+- Session 9 (T03c): the closing-map worlds are unprojected from reference/map.json onto the snow by
+  scripts/solve-t03c.mjs Part A (map camera h 22.15, cz 26.5, pitch 68.8 deg, fov 40.85, looking along -z,
+  2026 banner far at the top); the course comes out 13.5 m long. The original's S16 early frames imply a
+  ~30 m course (the 2026 banner is ~90 px at frame 531); the mismatch lives in the stand-in proportions
+  (objects too small for the map scale), which is T03d's gate - T03c keeps the current stand-ins and lets
+  the place gate carry S15-S17.
+- Session 9: S15 cameras are solved jointly (banner + rider boxes, Part D of solve-t03c) per key, so the
+  path is bumpy (the banner is clipped full-width at 498/501/522/525 and pins only one equation); gate
+  first, smoothing later. Rider yaw locked by eye (side view at 488-492, face-on from 497) via fitLock.
+- Session 9: fit-t02.mjs gained a null-guard in its diagnostic print and a coarser first descent step
+  (0.8) so locked-yaw keys can escape bad basins; both are offline script changes, not the tool.

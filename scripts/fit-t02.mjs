@@ -106,7 +106,7 @@ for (const id of SHOTS) {
     CH.forEach((ch, i) => { const lv = lockOf(ch); if (lv !== undefined) cur[3 + i] = lv; });
     const free = [0, 1, 2, 9, 10, 11].filter(i => lockOf(["x", "y", "z"][i]) === undefined);
     CH.forEach((ch, i) => { if (has(ch) && lockOf(ch) === undefined) free.push(3 + i); });
-    const steps = [0.4, 0.15, 0.05, 0.015];
+    const steps = [0.8, 0.4, 0.15, 0.05, 0.015];
     const descend = start => {
       let best = start.slice(), be = err(best, ref, mod, f);
       for (const st of steps)
@@ -136,6 +136,7 @@ for (const id of SHOTS) {
       const r = ref[name];
       if (!r) continue;
       const m = pixelBox(name === "head" ? rider.head : name === "body" ? rider.body : rider.board, cam);
+      if (!m) { diag.push(`${name} behind camera`); continue; }
       const dx = Math.round((m[0] + m[2]) / 2 - (r[0] + r[2]) / 2), dy = Math.round((m[1] + m[3]) / 2 - (r[1] + r[3]) / 2);
       const s = +Math.sqrt((m[2] - m[0]) * (m[3] - m[1]) / ((r[2] - r[0]) * (r[3] - r[1]))).toFixed(2);
       diag.push(`${name} ${dx >= 0 ? "+" : ""}${dx},${dy >= 0 ? "+" : ""}${dy} x${s}`);

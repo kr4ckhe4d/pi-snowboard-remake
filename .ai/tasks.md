@@ -38,11 +38,15 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   NOTE session 8: places done (S12 0.4, S13 1.3, S14 0.9), strips looked at one by one; cameras solved from the
   still-thing boxes with scripts/solve-t03b.mjs, world layout: beanie bend [0,0], house bend [-1.6,-20],
   wreath [0,-38..-46]; S12/S13/S14 got horizon-solved skylines (near+far rows, d.f windows in S12).
-- [ ] **T03c Cameras and places, S15 to S17.** The hop under the 2027 banner and the fly-past of S15, the
+- [~] **T03c Cameras and places, S15 to S17.** The hop under the 2027 banner and the fly-past of S15, the
   pull-back of S16 and the closing map of S17 built from `map.json` (trail, things, banners, trees at their
   places; unproject map.json onto the snow once, offline script).
   Done when: `check` passes the whole place line (every By-shot place <= 2.5%), and the strips of S15 to S17
   looked at.
+  NOTE session 9: S16 (1.2%) and S17 (1.5%) place gates met and compared; scripts/solve-t03c.mjs does the
+  map unprojection (Part A), per-key banner cameras (B), the tree decor (C) and the joint S15 solve (D).
+  S15 has the D cameras + rider seeds typed; fit-t02 not re-run on them yet, compare not clean, strips not
+  looked at, full check not re-run. Finish: fit-t02 s15, type keys, compare S15, strips, check, tick.
 - [ ] **T03d Stand-in proportions for the size gate.** The size line of `check` fails on the stand-ins: board
   too flat side-on (ends not turned up), head/body/snowman/banner boxes outside x0.75-x1.33 in S01-S08.
   Rescale or reshape the stand-ins (board tips up, head 45%, banner cloth) until 90% of the 370 measured
