@@ -1942,3 +1942,23 @@ Session 7 (T03a finish, strips S09-S11):
   log as a T19/T20 pose residual and tick T15p on build/rider/lens/cloth + the rest. DECIDE there.
 - Trousers cloth 11.9 (margin 1.1) left as-is: the cream albedo #efe6d8 is handoff-mandated and the
   old 43 was the sample-point artifact the new build fixed; do not darken without cause.
+
+## Session 108 (T15p neck gate)
+- **Root-caused the neck gate (14 misses) before choosing a fix**: reach()[3] = |head-hem|/sc(body); unifyRider
+  puts the head at P (closest point of its line of sight to the boot midpoint M), so stretched frames (D=|P-M|
+  > Lmax) grow reach as D/sW - LEG_LEN + 0.03. Measured in-page (temp window stash, removed): 135 stretched
+  frames, 14 over 12%. S10 278-286 = horizontal (board slid out under the crouch; reference/frames/282.jpg
+  shows the original genuinely folds over a tilted slid-out board); S05 125-126 / S15 498-503 = vertical
+  (upright high-build). Baseline 44bca1b measured 0 misses because the (withdrawn) T15m neck channel scaled
+  the body there - the stretch is real geometry, not a build error.
+- **Fix chosen: LEG_LEN 0.25 -> 0.31** (capybara.js). It raises Lmax and moves hips/hem toward the head on
+  stretched frames only; the head at P is LEG_LEN-independent so head-gates (place/rider/face/lens) are
+  untouched. Verified: neck 14->2, legs 1->4 (limit 5), build/rider/lens/cloth still pass (full check
+  out/check-t15p-s108-run1.log). Rejected alternatives: raise HEAD_Y (moves the head in picture - place/face
+  risk, and build[0] p50 would hit the 1.3 ceiling); reduce boardOff on S10 (board box is fitted - place/
+  size); move the hem marker off the hem torus (gates the marker - cheating); per-frame body scale (the
+  withdrawn neck channel - breaks build).
+- **Logged, not chased**: neck 2 misses (f281/f282 +13%) are the crouch peak, inside the 5-miss budget; the
+  place/between/posture/goggles/things fails in run1 are triaged next session (LEG_LEN does not move the head
+  or thing colours, so goggles/things are session-106/107 residuals; place/posture likely 106/107 head/build,
+  unconfirmed). sharp/furrow/front are new external gates (commit c6ed768), not regressions.

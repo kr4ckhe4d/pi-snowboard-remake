@@ -1042,6 +1042,15 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   area with a straight edge.
   Done when: `check` passes trees and black, no line that passed fails; `object tree` holds up beside the reference.
 - [~] **T15p The rider's build and size.** (added from outside the loop by Claude)
+  NOTE session 108 PARTIAL - the neck blocker is FIXED: root-caused to head-to-boot distance D over rig Lmax
+  on stretched frames (S10 crouch horizontal board-slide, genuine per reference 282; S05/S15 vertical
+  upright-high-build; baseline 44bca1b had 0 misses only via the withdrawn neck channel). Fix LEG_LEN
+  0.25->0.31 (head at P is LEG_LEN-independent): full check out/check-t15p-s108-run1.log now PASSES build /
+  rider / lens / cloth / neck (2/5) / legs (4/5) plus size 98% steady stance chest hands seen skin face black
+  trees snow labels glow texts player own work errors. REMAINING: place/between/posture/goggles/things FAIL
+  and need triage (session-106/107 head/build/goggle/albedo residuals vs LEG_LEN - LEG_LEN does not move the
+  head or thing colours; isolate by checking out 48dab2f src), and the done-when compare sheets
+  S02/S05/S10/S15 --zoom rider are unlooked. See handoff Next step.
   NOTE session 107 PARTIAL - three fixes landed + gate-probed in-page (new tool
   `scripts/probe-t15p.mjs`): (1) boot scale moved to an INNER group under the exported bootL so the
   build gate's boxOf sees it - **build PASSES** (bootHw 0.52->0.33); (2) boots albedo #2e4070->

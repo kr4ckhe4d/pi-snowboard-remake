@@ -40,7 +40,7 @@ export const HIP_Y = 0.225;
 // the soles-to-hem line at 0.59 (wanted 0.6-0.85): the legs were 0.085 too short and the head
 // 0.06 too low. LEG_LEN 0.165 -> 0.25 and HEAD_Y 0.58 -> 0.638 give 1.15 and ~0.73 head
 // widths - the original's proportions (the boots drop to 0.33 hw with them, see BOOT_SCALE).
-export const LEG_LEN = 0.25;
+export const LEG_LEN = 0.31; // TEMP T15p test
 // T15p: the middle of the head (hood centre + the box centre offset) sits HEAD_Y above the body
 // origin; shared with main.js (the reset of the derived head place) and the torso constant of
 // unifyRider
