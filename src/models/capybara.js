@@ -10,18 +10,25 @@ const C = {
 };
 const mat = (color, rough = 0.75) => new THREE.MeshStandardMaterial({ color, roughness: rough });
 
+// T03d: the stand-in read ~15% small against the measured boxes (head 0.84, body 0.90, board 0.80);
+// scale the whole rig up about the board so head/body/board centred nearer 1.0.
+const RIDER_SCALE = 1.15;
+
 export function makeCapybara() {
   const root = new THREE.Group();
+  root.scale.setScalar(RIDER_SCALE);
 
-  // ---- board: rounded rectangle in plan, crimson; 1.0 long like the rider is tall
+  // ---- board: crimson, both ends turned up (rocker) so the side-on silhouette has real height
+  // like the original; a touch shorter than 1.0 so spin frames don't read too big.
   const board = new THREE.Group();
   const deckMat = mat(C.board, 0.45);
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.05, 0.26), deckMat);
-  deck.position.y = 0.035;
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.045, 0.21), deckMat);
+  deck.position.y = 0.03;
   board.add(deck);
   for (const s of [-1, 1]) {
-    const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.05, 20), deckMat);
-    tip.position.set(s * 0.37, 0.035, 0);
+    const tip = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.045, 0.21), deckMat);
+    tip.position.set(s * 0.33, 0.075, 0);
+    tip.rotation.z = s * 0.6; // ends turn up
     board.add(tip);
   }
   root.add(board);

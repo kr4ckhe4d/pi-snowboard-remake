@@ -45,6 +45,7 @@ export function makeSnowman() {
   g.add(b, m, h, hat, nose);
   const tag = textMesh(TEXTS.snowman, { color: "#d8a018", size: 0.11 });
   tag.position.set(0, 0.52, 0.185);
+  g.scale.setScalar(1.3); // T03d: read 0.75 of the measured box; map-scale up
   return withLabel(g, tag, "#d8a018");
 }
 
