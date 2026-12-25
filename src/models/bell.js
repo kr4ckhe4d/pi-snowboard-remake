@@ -1,7 +1,8 @@
 // T12: the bell - a polished gold bell with an engraved ornament band and a crown ornament, a
 // clapper peeking below the rim, a dark-red bow with holly leaves and berries on top, and a
 // crimson ribbon with folded notched ends around the skirt carrying "Qwen3.8-27B" in cream.
-// The envelope is ~0.72 x 0.95 (the bow and holly are part of the measured box).
+// The envelope is ~0.63 x 0.80 (the bow and holly are part of the measured box; the original
+// bell boxes read aspect w/h 0.77-0.79).
 import * as THREE from "three";
 import { textMesh } from "../text.js";
 import { TEXTS } from "../labels.js";
@@ -18,24 +19,31 @@ function goldTexture() {
   const c = makeCanvas(512, 512);
   const g = c.getContext("2d");
   const grad = g.createLinearGradient(0, 0, 0, 512);
-  grad.addColorStop(0, "#f6d468");
-  grad.addColorStop(0.45, "#e0ac34");
-  grad.addColorStop(0.8, "#c8942a");
-  grad.addColorStop(1, "#b5841e");
+  grad.addColorStop(0, "#f8dc78");
+  grad.addColorStop(0.45, "#e8b840");
+  grad.addColorStop(0.8, "#d0a030");
+  grad.addColorStop(1, "#c09028");
   g.fillStyle = grad;
   g.fillRect(0, 0, 512, 512);
-  g.strokeStyle = "rgba(122,84,14,0.7)";
-  g.lineWidth = 4;
-  // engraved band low on the skirt (v ~ 0.78-0.9 of the lathe, canvas y is flipped)
-  for (const y of [512 * 0.80, 512 * 0.90]) {
+  g.strokeStyle = "rgba(110,74,10,0.85)";
+  g.lineWidth = 3;
+  // engraved band low on the skirt. LatheGeometry spreads v evenly over the PROFILE POINTS, and
+  // the rim curve eats the first quarter, so the band lives at v 0.4-0.5 (canvas y = 512*(1-v)).
+  for (const y of [512 * 0.58, 512 * 0.48]) {
     g.beginPath();
     g.moveTo(0, y);
     g.lineTo(512, y);
     g.stroke();
+    g.strokeStyle = "rgba(255,236,170,0.5)";
+    g.beginPath();
+    g.moveTo(0, y + 3);
+    g.lineTo(512, y + 3);
+    g.stroke();
+    g.strokeStyle = "rgba(110,74,10,0.85)";
   }
-  g.fillStyle = "rgba(122,84,14,0.65)";
+  g.fillStyle = "rgba(110,74,10,0.8)";
   for (let x = 16; x < 512; x += 42) {
-    const y = 512 * 0.85;
+    const y = 512 * 0.53;
     // a little engraved bell: body + rim + clapper dot
     g.beginPath();
     g.moveTo(x - 12, y + 8);
@@ -88,15 +96,17 @@ export function makeBell() {
   // the measured envelope is ~0.69 x 0.94 (bow and holly included); the shots lift the bell to
   // y 0.25 where it stands sunk into a snow heap (decor), and set it on the flat snow far away
   const inner = new THREE.Group();
-  inner.scale.setScalar(0.75);
+  // 0.88: the measured boxes want the envelope ~0.72 x 0.92 world (aspect 0.78 like the
+  // original's); the stubby body alone is too small against them
+  inner.scale.setScalar(0.88);
   g.add(inner);
   const gold = new THREE.MeshStandardMaterial({ map: goldTexture(), roughness: 0.32, metalness: 0.7 });
 
-  // the body: a lathed bell - flared skirt, rounded lip, dome top
+  // the body: a lathed bell - wide flared skirt, rounded lip, short dome (the original is
+  // wider than it is tall below the bow: gold w/h ~1.2)
   const prof = [
-    [0.0, 0.3], [0.03, 0.335], [0.07, 0.355], [0.11, 0.35], [0.15, 0.325], [0.2, 0.3],
-    [0.28, 0.27], [0.38, 0.24], [0.5, 0.21], [0.62, 0.185], [0.72, 0.16], [0.8, 0.145],
-    [0.86, 0.115], [0.9, 0.075], [0.92, 0.03], [0.925, 0.0],
+    [0.0, 0.3], [0.02, 0.345], [0.06, 0.375], [0.1, 0.38], [0.16, 0.365], [0.24, 0.33],
+    [0.32, 0.29], [0.4, 0.245], [0.48, 0.2], [0.55, 0.155], [0.6, 0.11], [0.63, 0.06], [0.645, 0.0],
   ].map(([y, r]) => new THREE.Vector2(r, y));
   const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 28), gold);
   inner.add(body);
@@ -106,35 +116,35 @@ export function makeBell() {
   clapper.position.set(0, 0.062, 0.335);
   inner.add(clapper);
 
-  // the bow on top: two solid loops, a knot, two tails over the shoulders
+  // the bow on top: two wide flat wings, a knot, two tails hanging over the shoulders
   const bowMat = mat(BOW, 0.62);
   for (const s of [-1, 1]) {
     const loop = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), bowMat);
-    loop.scale.set(0.20, 0.11, 0.07);
-    loop.position.set(s * 0.16, 0.92, 0.02);
-    loop.rotation.set(-0.12, 0, s * 0.55);
+    loop.scale.set(0.24, 0.12, 0.075);
+    loop.position.set(s * 0.19, 0.60, 0.02);
+    loop.rotation.set(-0.12, 0, s * 0.5);
     inner.add(loop);
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.16, 0.018), bowMat);
-    tail.position.set(s * 0.13, 0.80, 0.08);
-    tail.rotation.set(0.25, 0, s * 0.25);
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.18, 0.018), bowMat);
+    tail.position.set(s * 0.14, 0.48, 0.19);
+    tail.rotation.set(0.25, s * 0.45, s * 0.12);
     inner.add(tail);
   }
-  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), bowMat);
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 10), bowMat);
   knot.scale.set(1.15, 0.95, 0.9);
-  knot.position.set(0, 0.90, 0.05);
+  knot.position.set(0, 0.585, 0.06);
   inner.add(knot);
 
-  // holly: three spiky leaves fanning above the bow, berries at their base
+  // holly: five broad leaves fanning above the bow, berries at their base
   const hollyMat = mat(HOLLY, 0.7);
-  const leaves = [[-1.15, 0.34], [0, 0.38], [1.15, 0.34]];
+  const leaves = [[-1.25, 0.26], [-0.6, 0.29], [0, 0.32], [0.6, 0.29], [1.25, 0.26]];
   for (const [ang, len] of leaves) {
-    const leaf = new THREE.Mesh(hollyLeaf(len, len * 0.42), hollyMat);
-    leaf.position.set(Math.sin(ang) * 0.06, 1.0, -0.02);
-    leaf.rotation.set(-0.45, 0, -ang);
+    const leaf = new THREE.Mesh(hollyLeaf(len, len * 0.45), hollyMat);
+    leaf.position.set(Math.sin(ang) * 0.07, 0.72, -0.06 - Math.abs(ang) * 0.02);
+    leaf.rotation.set(-0.55, 0, -ang);
     inner.add(leaf);
   }
   const berry = mat("#b8123a", 0.4);
-  for (const [x, y] of [[-0.035, 1.0], [0.04, 0.995], [0.0, 1.05]]) {
+  for (const [x, y] of [[-0.035, 0.68], [0.04, 0.675], [0.0, 0.73]]) {
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), berry);
     b.position.set(x, y, 0.07);
     inner.add(b);
@@ -142,23 +152,23 @@ export function makeBell() {
 
   // the ribbon: a band of the skirt with notched, folded ends and the label across the front
   const band = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.185, 0.222, 0.19, 24, 1, true, -0.72, 1.44),
+    new THREE.CylinderGeometry(0.22, 0.35, 0.22, 24, 1, true, -0.72, 1.44),
     new THREE.MeshStandardMaterial({ color: RIBBON, roughness: 0.66, side: THREE.DoubleSide }),
   );
-  band.position.y = 0.55;
+  band.position.y = 0.38;
   inner.add(band);
   for (const s of [-1, 1]) {
-    const end = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.17, 0.016), mat(RIBBON, 0.66));
-    end.position.set(s * 0.30, 0.545, 0.07);
-    end.rotation.set(0, -s * 0.7, 0);
+    const end = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.016), mat(RIBBON, 0.66));
+    end.position.set(s * 0.31, 0.375, 0.26);
+    end.rotation.set(0, -s * 0.55, 0);
     inner.add(end);
-    const fold = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.15, 0.016), mat("#6d0f1c", 0.7));
-    fold.position.set(s * 0.20, 0.545, 0.14);
+    const fold = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, 0.016), mat("#6d0f1c", 0.7));
+    fold.position.set(s * 0.21, 0.375, 0.25);
     fold.rotation.set(0, s * 0.95, 0);
     inner.add(fold);
   }
-  const tag = textMesh(TEXTS.bell, { color: "#ffffff", size: 0.11 });
-  tag.position.set(0, 0.55, 0.21);
+  const tag = textMesh(TEXTS.bell, { color: "#ffffff", size: 0.12 });
+  tag.position.set(0, 0.38, 0.29);
   const grp = withLabel(g, tag, "#f3e2c0");
   inner.add(tag); // the label rides with the ribbon, inside the inner group
   return grp;

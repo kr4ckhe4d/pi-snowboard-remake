@@ -34,7 +34,7 @@ export default {
   },
   place: {
     stocking: track([[240, [0, 0, 0]], [272, [0, 0, 0]]]),
-    bell: track([[240, [2.18, 0.25, -0.33]], [272, [2.18, 0.25, -0.33]]]),
+    bell: track([[240, [2.18, 0.3, -0.33]], [272, [2.18, 0.3, -0.33]]]),
     // the row behind, unprojected from the 258 sheet (screen 0.10/0.49/0.64/0.94 of the width at
     // depths 14/16/15/13 m): snowman left, then banner, gift, bauble left to right (not measured)
     snowman: track([[240, [-1.31, 0, -2.8]], [272, [-1.31, 0, -2.8]]]),

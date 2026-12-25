@@ -35,9 +35,13 @@ export default {
       // T12: the bell stands sunk into a snow heap at the left while the rider is beside it;
       // from 315 it leaves the set to the right, and from 345 on it is the small bell far below
       // during the air time (the track carries it away at the distances the sheet shows)
-      [273, [0.2, 0.25, 2.0]], [300, [0.2, 0.25, 2.0]], [315, [8, 0.25, 6]], [327, [9, 0, 4]],
-      [333, [9, 0, 4]], [345, [4.2, 0, -18.5]], [348, [2.3, 0, -14.6]], [351, [1.3, 0, -15.9]],
-      [354, [-0.77, 0, -11.9]], [357, [-1.18, 0, -15.8]], [360, [-1.3, 0, -10.7]],
+      // T12 session 35: +x at 273-291 because the compare put the bell 25-28 px left of the
+      // original there; 351-357 stand on windowed heaps so they can be lifted (the compare had
+      // them 55-64 px low, and the original's far bell sits on a rise at that depth)
+      [273, [0.27, 0.3, 2.0]], [282, [0.26, 0.3, 2.0]], [291, [0.2, 0.3, 2.0]], [300, [0.2, 0.3, 2.0]],
+      [315, [8, 0.3, 6]], [327, [9, 0, 4]],
+      [333, [9, 0, 4]], [345, [4.2, 0, -18.5]], [348, [2.3, 0, -14.6]], [351, [1.3, 0.32, -15.9]],
+      [354, [-0.77, 0.32, -11.9]], [357, [-1.18, 0.32, -15.8]], [360, [-1.3, 0, -10.7]],
     ]),
     wreath: track([
       [309, [-6, 0, 6]], [313, [-2, 0, 4.5]], [315, [-0.74, 0, 3.62]], [321, [0.37, 0, 2.35]],
@@ -81,6 +85,10 @@ export default {
   decor: [
     // T12: the snow heap the bell stands sunk in while it is beside the rider
     { t: "hill", p: [0.2, 2.0], s: 1.0, sy: 0.47, f: [273, 312] },
+    // T12: small rises under the far bell during the spin (windowed to the air time)
+    { t: "hill", p: [1.3, -15.9], s: 0.9, sy: 0.5, nosh: true, f: [349, 360] },
+    { t: "hill", p: [-0.77, -11.9], s: 0.9, sy: 0.5, nosh: true, f: [349, 360] },
+    { t: "hill", p: [-1.18, -15.8], s: 0.9, sy: 0.5, nosh: true, f: [349, 360] },
     // T06 session 23: the original's row is not uniform - taller spruces at the left, smaller
     // to the right; the flat s 2.5-2.9 read as a picket fence
     { t: "tree", p: [-8.0, -29], s: 3.3, sx: 0.75, y: -1.3, f: [273, 345] }, { t: "tree", p: [-6.3, -31], s: 3.6, sx: 0.75, y: -1.45, f: [273, 345] },
