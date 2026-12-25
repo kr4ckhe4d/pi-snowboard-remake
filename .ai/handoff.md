@@ -3,73 +3,65 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-Session 113: **T15p PARTIAL — skin FIXED, build+rider PASS, face root-caused, goggles structural.**
-Final check `out/check-t15p-s113-final.log` (13 of 48 fail). T15p-owned fails: **face 18/85** and
-**goggles 6/14**. Everything else in T15p PASSES: build (soles->hem p90 0.62), rider (1 miss 126
-x0.71), lens, cloth, neck, stance 10/517, legs 2/5, posture, place, between, size 98%, seen 7/259,
-hands, chest, steady, **skin** (muzzle #874937, all 5 spots within 12).
+Session 114: **T15p PARTIAL — face + skin RESOLVED TOGETHER (both PASS); goggles is the sole remaining
+done-when item and is STRUCTURAL.** Final check `out/check-t15p-s114-run1.log` (12 of 48 fail):
+front, extra, goggles, deck, map, backdrop, forest, alike, sharp, furrow, spruce, colour. **face PASS
+(10/85)** and **skin PASS** (hood #4b4b9b, face #93595b, cheek #ad6f67, muzzle #8b4c3a, T #601a1b, all
+<=12). Failing set went 13 -> 12 (face flipped to PASS); nothing that passed at session start fails.
 
-**What session 113 changed in src/ (committed):**
-- `src/models/capybara.js:22` muzzle albedo `#422a32 -> #482c29`. THIS FIXES SKIN (was FAIL at
-  session start; the render was 13 Lab too dark). Verified by the CHECK's skin line (not the probe).
-- `src/models/capybara.js:48` `LEG_LEN 0.42 -> 0.36`. Keeps build PASS (p90 0.62) with a smaller
-  head-depth slide than 0.42. Measured build p90 by LEG_LEN: 0.31->0.598(fail), 0.32->0.6015,
-  0.34->~0.61, 0.36->0.62, 0.42->0.625.
-- T positions REVERTED to original (tBar y0, tStem y-0.045, faceMark y0) after the T-shift test
-  (see below). The TEMP `window.__DIAG` stash in unifyRider is STILL in src (flag-gated, harmless);
-  remove only in the FINAL commit.
+**What session 114 changed in src/ (committed):** `src/models/capybara.js` — move the carved T, the
+face marker AND the muzzle down together by 0.03: `tBar.position.y 0 -> -0.03`,
+`tStem.position.y -0.045 -> -0.075`, `faceMark.position.y 0 -> -0.03`, `muzzle.position.y -0.05 ->
+-0.08`. Moving the muzzle WITH the T is the fix: the skin spots are anchor-relative, so the cheek spot
+drops with the anchor but the muzzle drops out from under it, leaving the cheek on the FIXED face
+sphere (the s113 T-shift alone left the cheek ON the unmoved muzzle -> skin FAIL). Face 18 -> 10/85
+PASS, skin PASS. The muzzle drop moves the head-box bottom only 0.0015 (muzzle bottom -0.175 vs hood
+-0.1735), so build/rider/size/place are untouched. Verified by full check + face probe + skin probe
+(cheek RGB clearly distinct from muzzle) + done-when sheets S02/S05/S15 looked at (figure reads, T low
+on the muzzle). The TEMP `window.__DIAG` stash in unifyRider is STILL in src (flag-gated, harmless);
+remove only in the FINAL commit.
 
-**THE face problem (root-caused, not yet fixed):** the "T too high" bias is SYSTEMATIC — 11 frames
-(78,102,120,126,134,144,150,240,333,342,360) fail even at run2/LEG_LEN 0.31 (face passed there only
-on the 12-fail budget). Our carved T + faceMark sit at head-local y=0 (~0.5 of the head box); the
-original's T is at ~0.55-0.7 (low on the muzzle, ref `reference/objects/capybara-close.jpg`).
-LEG_LEN 0.36 ADDS 7 marginal fails (169,174,180,231,264,345,357, dy 0.20-0.23) via the short-branch
-line-of-sight slide. **LEG_LEN CANNOT fix face**: build needs >= ~0.32, face <= ~0.31, no overlap.
+**goggles STRUCTURAL (5/14, budget 3), confirmed with raw ratios** (`probe-t15p.mjs goggles` vs
+keys.json): the original's rim-box height o[3] (head-widths) varies 0.29-0.49 across the 14 frames
+(yaw/height parallax on a wrapping 3D rim) while our rigid rim stays 0.25-0.43, and misses fall in
+OPPOSITE directions (9 high x1.33 / 471 x1.44 too TALL; 66 x0.77 / 357 x0.64 too SHORT); position
+misses also conflict (9/471/357 too high, 134 too low). No rigid translate/scale fits; a deforming/
+wrapping rim is the only route to <=3 and conflicts with the lens gate + the look (sessions 109-113).
+This session's head move improved it 6 -> 5. LEFT ACCEPTED; not chased.
 
-**VALIDATED face fix (probe-built, then reverted):** carving the T ~0.03 lower (tBar y 0->-0.03,
-tStem -0.045->-0.075, faceMark y 0->-0.03) takes face 18 -> 10/85 PASS. BUT moving the face anchor
-down drags the skin SPOTS (anchor-relative) down; the cheek spot [-.2,0] (x ~ -0.07 head-local,
-INSIDE the muzzle's x-range) then lands ON the muzzle -> cheek #9a5f5c, 17 too dark, skin FAILS.
-**The T-shift and a passing skin-cheek are INCOMPATIBLE without also moving the muzzle/face geometry
-or the head box.** Left reverted (skin PASS, face 18).
-
-**goggles 6/14** (budget 3): 9 x1.33, 66 x0.77, 134 0.19 low, 357 x0.64+0.28, 471 x1.44. Structural
-(yaw-height parallax f9/f471, deep-head centre f126/f134, permanent f357, + f66). A tilted/wrapping
-rim band is the only route to <=3 and conflicts with the lens gate + the look. Not chased.
-
-## Next step (session 114)
-1. **Resolve face+skin TOGETHER** (the core of T15p). Options, cheapest first:
-   (a) T-shift (carve T 0.03 lower) AND shrink/raise the muzzle so the anchor-relative cheek spot
-   stays off the muzzle (e.g. muzzle scale.y or position.y up, or narrower x); re-probe skin.
-   (b) Keep the anchor at y=0 and raise the head-box TOP (hood taller / tuft) so the T's normalized
-   y drops toward 0.6 WITHOUT moving the anchor (skin spots unaffected); watch rider/size/place.
-   (c) Brighten the lower-left cheek vertex colour / face albedo so the spot reads #c07e67 at the
-   lower anchor. Iterate with the FAST face probe + a skin probe; confirm with the full check.
-2. **goggles** only after 1: structural rim change, or log accepted.
-3. **Done-when sheets** once gates pass: `compare S02 S05 S10 S15 --zoom rider`, rendered and LOOKED
-   at (head ~half the body, hem at the boots with the cream sliver, boots muted blue, no swells).
-4. Remove the TEMP `__DIAG` stash only in the FINAL commit.
+## Next step (session 115)
+T15p's done-when lists goggles, which is not rigidly reachable, so T15p stays [~]. Everything else in
+its done-when (build rider lens cloth neck skin face hands chest stance steady legs posture place
+between size) PASSES. Two routes, decide and log:
+1. **Accept goggles and close T15p**: log the structural proof in decisions (done, s114), tick T15p
+   [x] with a note that goggles is accepted-structural, remove the TEMP `__DIAG` stash in that FINAL
+   commit, and move on to the next task. This is the pragmatic route — 4 sessions of evidence say the
+   rigid rim cannot pass.
+2. **Build the deforming/wrapping rim** (a rim band that tilts/wraps with view so its projected height
+   tracks the original's 0.29-0.49) — high risk, conflicts with the `lens` gate (rim stick-out,
+   currently 0 misses) and the look; only if route 1 is rejected.
+Either way the done-when sheets are essentially done (S02/S05/S15 looked at this session; S10 renders
+but the build is global and reads). After T15p closes, the next open tasks are T15q (boots/board/face/
+finish: deck+front), T15s (spruces), T15r (map), T15t (things/lettering), T15n (sky/light), T17, T18+.
 
 ## Known residual (accepted, log if chased)
-- S15 517-525 furrow direction (T16+T21). goggles f357 permanent; f9/f471 yaw-height; f126/f134
-  deep-head centre. rider f126 x0.71 (1 of budget 4). seen 7/259 (limit 10).
-- External failing gates (NOT T15p's): front/extra/deck (T15q), map/sharp/furrow (T15r/T16),
-  backdrop (T15n), forest/spruce (T15s), alike (T15t), colour (T05c/T19-21). things now PASSES
-  (10 colours). bell 327/330/333 "not in the picture" pre-existing (place/between pass anyway).
-- S10 glitter/bell-dome/rise, S15 hop grains, S06 144/150 head keys deliberate, S12 426 seen,
-  S04 f108 backdrop, S10 f357 legs tear — see prior handoffs.
+- goggles 5/14 structural (see above). face 10/85 residual: 78/120/126/134 (S04/S05 close-up head
+  pose), 102 tilt, 144/150 (S06 deliberate pre-solve head keys), 264/357/360 (T too low) — all inside
+  the 12.75 budget. S15 517-525 furrow direction (T16+T21). rider f126 x0.71 (1 of budget 4). seen
+  7/259 (limit 10). S02 head-turn/pose 32/39/49 (T05c/T19). S05 upright pose (T19).
+- External failing gates (NOT T15p's): front/extra/deck (T15q), map/sharp/furrow (T15r/T16), backdrop
+  (T15n), forest/spruce (T15s), alike (T15t), colour (T05c/T19-21). bell 327/333 "not in the picture"
+  pre-existing (place/between pass anyway).
 
 ## Probe workflow (BUILT + VERIFIED - reuse, do not rebuild)
-0. **FAST face iteration (NEW, session 113):** `node scripts/probe-t15p.mjs face > /tmp/pf.js &&
-   node tools/film.mjs eval "$(cat /tmp/pf.js)" > /tmp/pf.json && node scripts/score-face.mjs
-   /tmp/pf.json`. Replicates faceSays verbatim; the probe headBox/T projection reproduce the check's
-   numbers EXACTLY (validated vs run1/run2). Seconds, not 3 min. The check is still the arbiter for
-   skin Lab, but face geometry via this probe is trustworthy.
-1. **Other gate probes:** `node scripts/probe-t15p.mjs <build|rider|lens|cloth|reach|diag|goggles|skin>
-   > /tmp/p-X.js` then `node tools/film.mjs eval "$(cat /tmp/p-X.js)" > /tmp/p-X.json`. camera =
-   `window.__film.camera`; `cam.updateMatrixWorld(true)` before project(); `await window.__film.seek(t/30,{samples:1})`
-   first. `diag` needs `window.__DIAG=true` + the stash. The `skin` probe's Lab is UNRELIABLE; use
-   the check's skin line. Build p90 = sorted(build[f][1])[465] over 0..516.
+0. **FAST face iteration:** `node scripts/probe-t15p.mjs face > /tmp/pf.js && node tools/film.mjs eval
+   "$(cat /tmp/pf.js)" > /tmp/pf.json && node scripts/score-face.mjs /tmp/pf.json`. Replicates
+   faceSays verbatim; reproduces the check's numbers EXACTLY. Seconds, not 3 min.
+1. **Other gate probes:** `node scripts/probe-t15p.mjs <build|rider|lens|cloth|reach|diag|goggles|skin>`
+   then `node tools/film.mjs eval "$(cat /tmp/p-X.js)" > /tmp/p-X.json`. camera = `window.__film.camera`;
+   `cam.updateMatrixWorld(true)` before project(); `await window.__film.seek(t/30,{samples:1})` first.
+   `diag` needs `window.__DIAG=true` + the stash. The `skin` probe's Lab is UNRELIABLE (use its RGB only
+   for spot-vs-spot comparisons); the check's skin line is the arbiter. Build p90 = sorted(build[f][1])[465].
 2. Trees dark%: stills --samples 4 then `python3 scripts/probe-t15e.py`. Things loop: scripts/
    things-boxes.mjs + things-gate.py.
 3. `check` opens its player page at the END of the run: never edit src/ while a check runs. ~3 min;
@@ -89,13 +81,15 @@ emissive drive. withLabel sizes the halo from geometry. boundingBox SETS the mat
 `unlit` argument at every unlit frame and RE-PARENTS the mesh - re-add it under its parent after.
 
 ## Measured numbers
-- **Session-113 final check (LEG_LEN 0.36 + muzzle #482c29, T reverted):** PASS build(rider 126 x0.71)
-  skin face-FAIL(18) goggles-FAIL(6) + all other T15p gates. 13 of 48 fail.
-- **Session-113 probes:** build p90 by LEG_LEN 0.31->0.598, 0.32->0.6015, 0.36->0.62; face fails by
-  LEG_LEN 0.31->11, 0.32->13, 0.34->15, 0.36->18; with T-shift(0.03) at 0.36 -> 10 (PASS) but skin
-  cheek 17. goggles ratios (keys.json): 9 0.295/0.750, 66 0.369/0.766, 126 0.305/0.797, 134
-  0.337/0.809, 357 0.490/0.859, 471 0.300/0.769. Gate bands h [0.769,1.3], w [0.833,1.2], centre
-  <=0.12 hw, 3 misses of 14.
+- **Session-114 final check (T+muzzle down 0.03):** face PASS 10/85, skin PASS, build p90 0.62, rider
+  1 miss 126 x0.71, lens 0, cloth PASS, neck 0, stance 10/517, legs 2/5, posture 1/67, place p50 1.1
+  p90 2.8, size 98%, seen 7/259, hands/chest/steady/slope/side/ground/boots PASS; goggles 5/14 FAIL;
+  12 of 48 fail (all external except goggles).
+- **goggles ratios (ours vs keys, head-widths):** 9 o.h0.29 m.h0.39 off0.14; 66 o0.37 m0.28 off0.10;
+  126 o0.31 m0.29 off0.11; 134 o0.34 m0.34 off0.19; 180 o0.30 m0.28 off0.04; 222 o0.33 m0.25 off0.10;
+  357 o0.49 m0.31 off0.28; 450 o0.31 m0.38 off0.10; 471 o0.30 m0.43 off0.13; 477 o0.34 m0.42 off0.07;
+  483 o0.34 m0.38 off0.07; 498 o0.32 m0.26 off0.09; 501 o0.32 m0.25 off0.10; 507 o0.30 m0.25 off0.10.
+  Gate bands high [0.769,1.3], wide [0.833,1.2], centre <=0.12 hw, 3 misses of 14.
 - snow gate x1.40. Lit windows: gift 62-87, snowman 102-119, bauble 142-169, stocking 217-234, bell
   284-302, wreath 323-339, beanie 380-406, house 423-465, banner2027 508-525, goggles 450-463.
   Shot ranges: S01 0-31 S02 32-49 S03 50-77 S04 78-119 S05 120-134 S06 135-169 S07 170-211 S08
@@ -132,22 +126,22 @@ Not reviewed since session 104 (T15f is a gates task; rubric scored in T18-T22).
 - **FPS = 30**; still/compare/strip frame args need the `f` prefix.
 
 ## Gotchas (carry forward every one that still applies)
-- **T15p s113 (NEW)**: **the face "T too high" bias is systematic and LEG_LEN cannot fix it** (build
-  vs face windows don't overlap). **The T-shift (carve T 0.03 lower) fixes face but breaks skin
-  cheek** (the anchor-relative cheek spot lands on the muzzle). Resolve face+skin together. **The
-  in-page skin probe's Lab is UNRELIABLE - the check is the arbiter.** The new `face` probe +
-  scripts/score-face.mjs are VALIDATED (reproduce the check exactly) - use them for fast face
-  iteration.
-- **T15p s112**: LEG_LEN 0.42 fixes build but regresses face; RIM_SY 0.62; goggles structural.
-- **T15p s111/s110**: build [1] p90=sorted[465]; [1] ~ 1.149*q0+0.165; headLift channel (do NOT
-  revert - place/between/posture/things depend on it); head screen place = Xh projection (a LEG_LEN
-  change does NOT move it but DOES move head DEPTH - watch face/skin); headLift typed-lift->screen-y
-  map is NOT affine.
+- **T15p s114 (NEW)**: **face+skin are resolved by moving the T + faceMark + MUZZLE down together
+  0.03** (the muzzle must move with the T or the cheek spot lands on it). **goggles is structural**
+  (original rim height varies 0.29-0.49 by view, rigid rim can't match; misses in opposite
+  directions) - accept it or build a deforming rim; do NOT spend another session re-probing it without
+  a new idea. The in-page skin probe's Lab is UNRELIABLE - the check is the arbiter. The `face` probe
+  + score-face.mjs are VALIDATED - use for fast face iteration.
+- **T15p s113**: face "T too high" bias systematic; LEG_LEN cannot fix it (build >=0.32, face <=0.31).
+- **T15p s112**: RIM_SY 0.62; goggles structural.
+- **T15p s111/s110**: build [1] p90=sorted[465]; [1] ~ 1.149*q0+0.165; headLift channel (do NOT revert
+  - place/between/posture/things depend on it); head screen place = Xh projection (a LEG_LEN change
+  does NOT move it but DOES move head DEPTH - watch face/skin).
 - **T15p s108**: hem marker (body.userData.hem) is the gate reference - do NOT move it. The build
   channel scales rider.root; unifyRider sW reads rider.root.scale.x; boot scale on an INNER group;
   offline fitters carry OLD rig constants - update before re-fitting.
 - **T15p s107**: boot scale inner group; boots #1d2d53+fillT 0.02; jacket #242955+fillT 0.02;
-  trousers cream #efe6d8. Skin gate (hood #454684 etc.) separate - don't touch hood for jacket.
+  trousers cream #efe6d8. Skin gate separate - don't touch hood for jacket.
 - **applyShot resets head/body Euler every call**; any NEW derived transform needs the same audit.
 - **aimHands runs after the second bridgeLegs and before the ground trick.**
 - **riderdata.js is GENERATED** - edit scripts/make-t15m-data.mjs; the page must never import/load
@@ -162,8 +156,7 @@ Not reviewed since session 104 (T15f is a gates task; rubric scored in T18-T22).
   dark map; keep the fill uniform. After any global light change re-tune gated albedos.
 - **ALWAYS seek per frame in an in-page solver.** Page smoke test after ANY typing change.
 - **Re-run the head solve after ANY change to bodyTurn/yaw/lean or that moves the head origin**
-  (EXCEPTION: T15m head compensation keeps the world head transform exact; a LEG_LEN change does NOT
-  move the head's screen place but DOES move its depth).
+  (EXCEPTION: a LEG_LEN change does NOT move the head's screen place but DOES move its depth).
 - **The stance sign trap**: stance' = folded(boardYaw - bt). fitLock in src/shots is OFFLINE-ONLY.
 - Start Chrome only through `tools/film.mjs`; NEVER two in parallel; never pkill.
 - **Vector3.invert() is component-wise** - use Matrix4.invert(). Vector3 has no invert().
@@ -180,13 +173,11 @@ Not reviewed since session 104 (T15f is a gates task; rubric scored in T18-T22).
 - **S10 339-347 board underside; S10 353 half size; S05 upright; S12 393/399 torso float** accepted.
 - The mittens are part of the body box: arm/hand changes move every body box slightly.
 - side gate: 102 S04 is a miss (2/46 PASS) - watch it. S12 residual views 393/399.
-- face gate pre-existing: 108 S04 tilt, 144/150 S06 T place (part of the 18/85).
 
 ## Known problems / blockers
-- **T15p's remaining blockers: face 18/85 (systematic T-too-high; T-shift validated but conflicts
-  with skin cheek - resolve together) and goggles 6/14 (structural).** build/rider/lens/cloth/neck/
-  stance/legs/posture/place/between/size/seen/hands/chest/skin all PASS at LEG_LEN 0.36 + muzzle
-  #482c29.
+- **T15p's only blocker: goggles 5/14 (structural, accepted-structural candidate).** Everything else
+  in its done-when PASSES at the current src. build/rider/lens/cloth/neck/stance/legs/posture/
+  place/between/size/seen/hands/chest/steady/skin/face all PASS.
 - **External failing gates** (NOT T15p's): front/extra/deck (T15q), map/sharp/furrow (T15r/T16),
   backdrop (T15n), forest/spruce (T15s), alike (T15t), colour (T05c/T19-21).
 - **T05c (pre-existing)**: colour mean owned by T19/T20/T21 EXCEPT S02.

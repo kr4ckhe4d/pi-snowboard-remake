@@ -2072,3 +2072,27 @@ final fix commit).
   T's normalized y WITHOUT moving the anchor (watch rider/size/place).
 - goggles 6/14 unchanged (structural: f9/f471 yaw-height, f126/f134 deep-head centre, f357
   permanent, + f66). Not chased this session.
+
+## Session 114 (T15p): face+skin RESOLVED together; goggles confirmed structural
+- **THE face+skin fix that WORKS**: move the T (tBar y -0.03, tStem -0.075) AND the faceMark AND
+  **the muzzle (position.y -0.05 -> -0.08)** down together by 0.03. Moving the muzzle WITH the T is
+  the key: the skin spots are anchor-relative, so the cheek spot drops with the anchor, but the
+  muzzle also drops out from under it, leaving the cheek on the FIXED face sphere (the T-shift alone
+  put the cheek ON the unmoved muzzle -> skin FAIL, s113). Result: face 18 -> 10/85 PASS, skin PASS
+  (cheek #ad6f67 vs #c07e67, muzzle #8b4c3a vs #8a473f, T #601a1b, all <=12). Verified by full check
+  (out/check-t15p-s114-run1.log): failing set 13 -> 12, face flipped to PASS, nothing regressed.
+  The muzzle moving down 0.03 is visually correct (ref capybara-close: the muzzle/T sit in the lower
+  half of the face); the head-box bottom moves only 0.0015 (muzzle bottom -0.175 vs hood -0.1735),
+  so build/rider/size/place are untouched.
+- **goggles is STRUCTURAL, confirmed with raw ratios** (probe-t15p goggles vs keys.json): the
+  original's rim-box height (o[3], in head-widths) varies 0.29-0.49 across the 14 frames (yaw/height
+  parallax on a wrapping 3D rim) while our rigid rim stays 0.25-0.43, and the misses fall in OPPOSITE
+  directions (9 high x1.33 / 471 x1.44 too TALL; 66 x0.77 / 357 x0.64 too SHORT). No rigid
+  translate/scale of the rim can satisfy both; the position misses (9/471/357 too high, 134 too low)
+  also conflict. A deforming/wrapping rim is the only route to <=3 and conflicts with the lens gate +
+  the look (sessions 109-113). LEFT ACCEPTED at 5/14 (budget 3); this session's head move actually
+  improved it 6 -> 5. NOT chased further.
+- Consequence: T15p's done-when lists goggles, which is not rigidly reachable, so T15p stays [~].
+  Everything else in its done-when (build rider lens cloth neck skin face hands chest stance steady
+  legs posture place between size) PASSES. The next session should either build the deforming rim or
+  accept goggles and close T15p.

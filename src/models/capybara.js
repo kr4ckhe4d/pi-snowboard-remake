@@ -480,7 +480,12 @@ export function makeCapybara() {
   muzzleMat.vertexColors = true;
   const muzzle = new THREE.Mesh(muzzleGeo, muzzleMat);
   muzzle.scale.set(0.895, 1.0, 0.6);
-  muzzle.position.set(0, -0.05, 0.15);
+  // T15p s114: the whole lower face (muzzle + carved T + face marker) sits 0.03 lower so the T
+  // reads at the original's 0.55-0.7 of the head box (the face gate). The muzzle moves WITH the T
+  // so the anchor-relative skin spots keep their surfaces: the cheek spot drops with the anchor but
+  // the muzzle drops out from under it, leaving the cheek on the fixed face sphere (the T-shift
+  // alone put the cheek spot ON the unmoved muzzle -> skin FAIL).
+  muzzle.position.set(0, -0.08, 0.15);
   head.add(muzzle);
   // T15l: the carved T is a groove in the original, dark in sun AND shade; the global shade fill
   // (emissive = own colour x FILL_T/lum) would render any dark albedo at the fill luminance, so
@@ -489,10 +494,10 @@ export function makeCapybara() {
   carveMat.userData.fillT = 0.018;
   const tBar = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.06, 4, 8), carveMat);
   tBar.rotation.z = Math.PI / 2;
-  tBar.position.set(0, 0.0, 0.198);
+  tBar.position.set(0, -0.03, 0.198);
   head.add(tBar);
   const tStem = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.07, 4, 8), carveMat);
-  tStem.position.set(0, -0.045, 0.205);
+  tStem.position.set(0, -0.075, 0.205);
   head.add(tStem);
 
   // T15b: the marker the face gate measures - an Object3D at the crossbar of the carved T, its
@@ -500,7 +505,7 @@ export function makeCapybara() {
   // order is YXZ so the channels read turn (y), nod (x), tilt (z) about those axes
   head.rotation.order = "YXZ";
   const faceMark = new THREE.Object3D();
-  faceMark.position.set(0, 0, 0.198);
+  faceMark.position.set(0, -0.03, 0.198);
   head.add(faceMark);
   head.userData.face = faceMark;
 

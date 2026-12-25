@@ -1042,6 +1042,16 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   area with a straight edge.
   Done when: `check` passes trees and black, no line that passed fails; `object tree` holds up beside the reference.
 - [~] **T15p The rider's build and size.** (added from outside the loop by Claude)
+  NOTE session 114 PARTIAL - FACE+SKIN RESOLVED TOGETHER: moving the T (tBar/tStem), the faceMark
+  AND the muzzle (position.y -0.05->-0.08) down together 0.03 takes face 18->10/85 PASS and keeps
+  skin PASS (the muzzle drops out from under the anchor-relative cheek spot, leaving it on the fixed
+  face sphere). Full check out/check-t15p-s114-run1.log: failing set 13->12, face flipped to PASS,
+  nothing regressed; done-when sheets S02/S05/S15 looked at (figure reads, T low on muzzle). The
+  ONLY remaining done-when item is goggles (5/14, budget 3) which is STRUCTURAL (original rim height
+  varies 0.29-0.49 by view vs our rigid 0.25-0.43, misses in opposite directions; deforming rim is
+  the only route and conflicts with lens+look). Everything else in the done-when PASSES. Next:
+  build the deforming rim or accept goggles and close T15p. Remove the TEMP __DIAG stash in the
+  final commit.
   NOTE session 113 PARTIAL - SKIN FIXED: muzzle albedo #422a32->#482c29 makes the check's skin line
   pass (muzzle #874937 within 12); skin was FAIL at session start. LEG_LEN 0.42->0.36 keeps build
   PASS (p90 0.62). face root-caused: the "T too high" bias is systematic (11 frames fail even at
