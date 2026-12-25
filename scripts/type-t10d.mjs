@@ -7,7 +7,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 const DRY = process.argv.includes("--dry");
-const typed = readFileSync("out/t10d-typed2.txt", "utf8").split("\n");
+const fileArg = process.argv.find(a => a.endsWith(".txt"));
+const TYPED = fileArg || "out/t10d-typed2.txt";
+const typed = readFileSync(TYPED, "utf8").split("\n");
 
 // --- parse the typed file: shot -> channel -> "track(...)" value
 const byShot = new Map();

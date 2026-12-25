@@ -491,7 +491,13 @@ for (const id of ids) {
         // roll is the carve edge: flipping its sign mid-shot is what the gate reads as the board
         // turning back and forth, so legs are also costed by the roll they change
         const droll = Math.abs(perKey.get(kf[i])[j].roll - perKey.get(kf[i - 1])[m].roll) * 57.29578;
-        const c = dp[i - 1][m] + (isSpin ? 3 * (rate - sp.rate) ** 2 : WQ * (a / df) ** 2 + WL * a + WROLL * droll * droll);
+        // Spin legs were costed by the rate match ONLY, so the spin could tumble: the gate sums the
+        // per-frame 3D path and a wild roll/pitch swing adds ~100 deg on top of the yaw (S10 read
+        // 711 > 700). A snowboard spin is mostly yaw, so cost the spin's roll/pitch change too -
+        // gently (a fifth of the carve weight) so the rate match still leads and the box-fit pitch
+        // (which the jump boxes require) is not fought, only the free roll swings.
+        const c = dp[i - 1][m] + (isSpin ? 3 * (rate - sp.rate) ** 2 + WROLL * 0.2 * (droll * droll)
+          : WQ * (a / df) ** 2 + WL * a + WROLL * droll * droll);
         if (c < best) { best = c; bi = m; }
       }
       back[i][j] = bi;
