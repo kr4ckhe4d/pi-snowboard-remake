@@ -100,3 +100,14 @@ Session 3 (T02 continued):
 - Left for later tasks on purpose: S07 f170 board steeper than the sheet's ~40 deg and S08's
   missing arm reach / carve = T09/T10 pose; stand-in board too short side-on = T08; stocking and
   head sizes = T11/T12; spray = T15.
+
+## Session 6 (T03a)
+- T03 split into T03a (S09-S11), T03b (S12-S14), T03c (S15-S17, place line whole film) and T03d (stand-in
+  proportions so the SIZE line passes; the old T03 Done-when asked for size of the whole film, which cannot
+  pass before the stand-in board/head/banner shapes are fixed). One task per session stays verifiable.
+- S09-S11 camera tracks: anchor keys solved with solve.js (solveStand on the still thing's measured box),
+  the rest of the camera keys interpolated by eye between anchors; rider and props then fitted per key with
+  fit-t02/fit-props and corrected through `compare` dx/dy. World frame per shot chosen from its own sheet:
+  S09 stocking at origin, bell right of it; the original is not one consistent world, so no cross-shot link.
+- S10 air spin yaw by eye from the sheet (0 at 345, ~2.2 at 348, pi at 351, ~4.7 at 354, ~5.6 at 357, 2pi at
+  360: one continuous increasing turn) and locked for the fitter: the fitter cannot see facing (handoff gotcha).

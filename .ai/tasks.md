@@ -22,10 +22,26 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   at the right places behind.
   Done when: in the "By shot" list of `check` S01 to S08 have place <= 2.5%, and the strips of all eight shots
   (looked at one by one) move like the original.
-- [ ] **T03 Cameras and places, S09 to S17.** The same for the other shots, including the jump in S10, the high view
-  and the dive in S12, the hop in S15, the pull-back of S16 and the closing map of S17 built from `map.json` (trail,
-  things, banners, trees at their places).
-  Done when: `check` passes place and size for the whole film; strips of S09 to S17 looked at.
+- [ ] **T03a Cameras and places, S09 to S11.** The same method as T02 (fitters + typed keys + compare/strip):
+  the wide high pan of S09 with the bell coming in, the bell/wreath shot of S10 with the full air spin,
+  the beanie sweep of S11. Extend `scripts/fit-t02.mjs` (SHOTS) and `scripts/fit-props.mjs` (SPECS, add
+  bell/wreath/beanie factories), fit, write every key of every channel, compare and strip.
+  Done when: `check` By-shot place for S09, S10, S11 <= 2.5% with nothing before regressed, and the strips
+  of the three shots looked at one by one.
+- [ ] **T03b Cameras and places, S12 to S14.** The high view and the dive of S12 (camera shoots up and back,
+  rider tiny at the bends of the groove, house at the left), S13 nearer with the cyan goggles, S14 rise and sink.
+  Done when: `check` By-shot place for S12, S13, S14 <= 2.5% with nothing before regressed, and the strips
+  of the three shots looked at.
+- [ ] **T03c Cameras and places, S15 to S17.** The hop under the 2027 banner and the fly-past of S15, the
+  pull-back of S16 and the closing map of S17 built from `map.json` (trail, things, banners, trees at their
+  places; unproject map.json onto the snow once, offline script).
+  Done when: `check` passes the whole place line (every By-shot place <= 2.5%), and the strips of S15 to S17
+  looked at.
+- [ ] **T03d Stand-in proportions for the size gate.** The size line of `check` fails on the stand-ins: board
+  too flat side-on (ends not turned up), head/body/snowman/banner boxes outside x0.75-x1.33 in S01-S08.
+  Rescale or reshape the stand-ins (board tips up, head 45%, banner cloth) until 90% of the 370 measured
+  boxes are within x0.75-x1.33, re-fitting any shot whose places move.
+  Done when: `check` passes the whole size line and the place line still passes.
 
 ## Part 2: light and landscape
 
