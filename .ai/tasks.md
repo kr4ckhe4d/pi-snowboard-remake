@@ -755,6 +755,28 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
     misses in all.
   Done when: `check` passes slope, steady, stance, boots, ground, side and face, and no other line
   gets worse; on `strip f336 f360` the rider and board move like the original's through the jump.
+- [ ] **T15k The rider is one piece.** (added from outside the loop by Claude) The body hangs free in the air: in 341 of 517
+  frames it is so far from the boots that the legs end before they reach them. f180 and f490: a gap under the jacket; f354: the
+  knees hang under the board; f276, f291, f363, f393: bare boots on the board, the jacket beside them. The new line `legs` measures
+  in every frame how far the middle of the jacket's hem is from the middle of the boots. It needs `body.userData.hem` (see
+  Test contract); put it there first.
+  - Cause: body and board are placed apart from each other so that each box fits, and nothing holds them together. Derive the
+    body from the board instead, in every drawing:
+    1. The board stays as it is (place, slope, side and ground are right now), the boots stand on it. M = the middle between
+       the tops of the boots.
+    2. The head stays on its line of sight (from the camera through the middle of the head as it is now), so its place in the
+       picture stays.
+    3. The way from M over the hips to the head has a fixed length: leg plus hips to head. Take the point of the line of sight
+       that is nearest to M. If it is nearer than that length, shorten the legs, down to half (a crouch); if it is still
+       nearer, move the head along its line of sight, away from the camera or towards it (the side it is on now), until the
+       length fits. If it is farther, the legs are straight and the head comes as close as it gets.
+    4. The hips lie on the line from M to the head, one leg away from M; the axis of the jacket lies along that line; the head
+       keeps the direction it has in the world.
+  - Tried in a copy: `legs` passes in all 517 frames, and place, size, slope, side, ground, steady, boots and posture stay as
+    good as they are. Only `stance` (63 frames) and `face` (17 of 85) have to be solved again after it: turn the body
+    about its own axis until hips and boots point the same way, then solve the head.
+  Done when: `check` passes legs, stance, face, steady, boots, ground, slope, side and posture, and no other line gets worse; on
+  `compare S04 S07 S10 S14 --zoom rider` trousers join the jacket to both boots.
 - [ ] **T15j Every part in its own colour.** (added from outside the loop by Claude) `things` used to compare only the mean
   colour of a box, and T15d met it by tinting whole things: the snowman is pink, brim and pompom of the beanie are red, the
   banners are purple, the jacket is a glaring blue. The line now takes the main colours of each thing over all its key
