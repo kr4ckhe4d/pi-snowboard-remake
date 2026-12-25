@@ -45,9 +45,12 @@ export default {
   decor: [
     // nosh: original f9 rows 700-870 (the ground behind the band) reads lit (190,179,193);
     // the cone shadows fell there and made it L-38
-    { t: "tree", p: [-5.5, -7], s: 4.0, nosh: true }, { t: "tree", p: [-3.4, -9.5], s: 3.4, nosh: true },
-    { t: "tree", p: [-0.6, -11], s: 2.4, nosh: true }, { t: "tree", p: [3.4, -9], s: 3.4, nosh: true },
-    { t: "tree", p: [5.5, -12], s: 4.2, nosh: true },
+    // T06: placed from the S01 sheet: a near tree at the left edge (rows 0-750 at f0), a
+    // medium one centre-left behind the banner, two at the right (one a sliver at the edge),
+    // one far centre for f21-31 where the camera has pulled back
+    { t: "tree", p: [-1.25, -5.2], s: 1.5, nosh: true }, { t: "tree", p: [-0.45, -9.0], s: 1.6, sx: 0.85, nosh: true },
+    { t: "tree", p: [-0.7, -15.5], s: 1.9, sx: 0.55, nosh: true }, { t: "tree", p: [0.7, -10.5], s: 1.5, sx: 0.7, nosh: true },
+    { t: "tree", p: [1.6, -8.0], s: 1.7, sx: 0.6, nosh: true },
     { t: "hill", p: [6, -24], s: 5.5 }, { t: "hill", p: [-7, -28], s: 4.5 }, { t: "hill", p: [0, -40], s: 7 },
   ],
 };

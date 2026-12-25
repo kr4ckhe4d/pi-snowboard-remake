@@ -71,10 +71,10 @@ function needleTexture() {
   const S = 128, cv = document.createElement("canvas");
   cv.width = cv.height = S;
   const ctx = cv.getContext("2d");
-  ctx.fillStyle = "#567c58";
+  ctx.fillStyle = "#4a744e";
   ctx.fillRect(0, 0, S, S);
   const rng = makeRng(77);
-  const cols = ["#3f6b46", "#6d9a6c", "#35593c", "#7fa878", "#4a7a50"];
+  const cols = ["#38603e", "#5d8a5c", "#2f5236", "#6f9a6c", "#40684a"];
   for (let i = 0; i < 900; i++) {
     const x = rng.next() * S, y = rng.next() * S;
     const a = Math.PI / 2 + rng.range(-0.6, 0.6);
@@ -123,44 +123,49 @@ export function treeGeometry(variant) {
   for (let i = 0; i < T; i++) {
     const f = i / (T - 1);
     const yTop = 0.42 + f * 1.36;
-    const r = 0.46 * Math.pow(1 - f * 0.9, 0.8) + 0.05;
+    const r = 0.54 * Math.pow(1 - f * 0.9, 0.8) + 0.05;
     const h = 0.42 + 0.16 * (1 - f);
     const yBot = yTop - h;
     tiers.push({ yTop, yBot, r, h });
     put("fir", tierCone(r, yTop, yBot, 14, rng), 0, 0, 0, 1, 1, 1);
-    // the snow cap: a cone over the top 80% of the layer, so from above every layer reads
-    // white and from the side only a thin fringe of tips shows under the cap
-    put("snow", new THREE.ConeGeometry(r * 0.95, h * 0.85, 12), 0, yTop - h * 0.425 + 0.01, 0, 1, 1, 1);
-    // pillows fused around the cap edge into a continuous ring (the reference shows no green
+    // the snow skirt: a drooping white cone over the top 70% of the layer, a touch wider than
+    // the fir cone, so the next layer's green base never peeks out from under it (that read as
+    // stripes); the green shows only as a short fringe of tips below the skirt
+    put("snow", tierCone(r * 0.92, yTop + 0.02, yTop - h * (i === 0 ? 0.65 : 0.5), 12, rng), 0, 0, 0, 1, 1, 1);
+    // pillows fused around the skirt edge into a continuous ring (the reference shows no green
     // gaps inside a ring) and a couple hanging on the skirt
-    const np = variant ? 7 : 8;
+    const np = variant ? 6 : 7;
     for (let p = 0; p < np; p++) {
       const a = (p / np) * Math.PI * 2 + rng.range(-0.22, 0.22);
-      const rr = r * rng.range(0.62, 0.78);
-      const sz = r * rng.range(0.42, 0.56);
-      pillow(Math.cos(a) * rr, yTop - h * 0.55 + sz * 0.1, Math.sin(a) * rr, sz, a);
+      const rr = r * rng.range(0.6, 0.8);
+      const sz = r * rng.range(0.34, 0.46);
+      pillow(Math.cos(a) * rr, yTop - h * 0.42 + sz * 0.1, Math.sin(a) * rr, sz, a);
     }
-    pillow(rng.range(-0.2, 0.2), yTop - 0.02, rng.range(-0.2, 0.2), r * 0.55, rng.next() * 6);
-    if (rng.next() < 0.8) {
+    pillow(rng.range(-0.2, 0.2), yTop - 0.02, rng.range(-0.2, 0.2), r * 0.42, rng.next() * 6);
+    if (rng.next() < 0.7) {
       const a = rng.next() * Math.PI * 2;
-      const sz = r * rng.range(0.3, 0.4);
+      const sz = r * rng.range(0.28, 0.38);
       pillow(Math.cos(a) * r * 0.95, yBot + 0.06, Math.sin(a) * r * 0.95, sz, a);
     }
+    if (i === 0) {
+      // the lowest layer reaches the snow: pillows all round it so the base is not a green star
+      for (let p = 0; p < 4; p++) {
+        const a = (p / 4) * Math.PI * 2 + rng.range(-0.3, 0.3);
+        const sz = r * rng.range(0.34, 0.44);
+        pillow(Math.cos(a) * r * 0.8, yBot + 0.12, Math.sin(a) * r * 0.8, sz, a);
+      }
+    }
   }
-  // spire: variant 0 a white snow spike rising out of the top pillows, variant 1 a green tip
-  if (variant) {
-    put("fir", new THREE.ConeGeometry(0.1, 0.3, 9), 0, 1.85, 0, 1, 1, 1);
-    pillow(0.03, 1.78, 0.04, 0.1, 1);
-  } else {
-    put("snow", new THREE.ConeGeometry(0.12, 0.34, 9), 0, 1.83, 0, 1, 1, 1);
-  }
+  // spire: a white snow spike rising out of the top pillows (the original's far trees are all
+  // white spires); variant 1 a tier shorter than variant 0
+  put("snow", new THREE.ConeGeometry(0.12, variant ? 0.26 : 0.34, 9), 0, variant ? 1.8 : 1.83, 0, 1, 1, 1);
   // baubles nestled on the skirt shoulders
-  const nb = variant ? 5 : 8;
+  const nb = variant ? 6 : 10;
   for (let b = 0; b < nb; b++) {
     const t = tiers[rng.int(1, T - 2)];
     const a = rng.next() * Math.PI * 2;
-    const sz = rng.range(0.058, 0.082);
-    put("bauble", new THREE.SphereGeometry(1, 7, 5), Math.cos(a) * t.r * 0.98, t.yBot + t.h * 0.22, Math.sin(a) * t.r * 0.98, sz, sz, sz);
+    const sz = rng.range(0.06, 0.095);
+    put("bauble", new THREE.SphereGeometry(1, 7, 5), Math.cos(a) * t.r * 1.18, t.yBot + t.h * 0.3, Math.sin(a) * t.r * 1.18, sz, sz, sz);
   }
   // tiny warm lights
   const nl = variant ? 9 : 16;
@@ -196,7 +201,7 @@ export function lookMaterials(look) {
     };
   } else {
     mats = {
-      wood: std("#6a4630", 0.95), fir: std("#ffffff", 0.95, tex), snow: std("#eef2f7", 0.85),
+      wood: std("#6a4630", 0.95), fir: std("#c9d6c9", 0.95, tex), snow: std("#eef2f7", 0.85),
       bauble: std("#a8143a", 0.22), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 0.95) }),
     };
   }
