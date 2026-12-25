@@ -141,6 +141,11 @@ Not reviewed (T15 is an effects task; rubric scored in T18-T22).
   near-foreground beanie at 420; inter-key nose swaps invisible at scale - accepted.
 
 ## Next step
+0. **An external commit aa22cdc landed mid-session-46 and added tool gates `turn`/`spin`/`length`/`endOn`
+   (task T10d, "the board turns calmly") and a new task entry in .ai/tasks.md.** out/check-t15-base.log PREDATES
+   them: the next `check` run will show those lines for the first time; a failing new gate is T10d's work (board
+   turn-rate between frames, board length between frames), not necessarily a T15 regression. T15 [~] is still the
+   task to finish first (partial-first rule), but expect the new lines in every check from now on.
 1. Run `node tools/film.mjs check` FIRST; compare every line to out/check-t15-base.log (colour pre-existing
    12.2/24.2; S02 was 16.9). Fix any regression the effects caused (suspects: S02 sunPos y 0.30, spray whites,
    groove darks, player fps).
