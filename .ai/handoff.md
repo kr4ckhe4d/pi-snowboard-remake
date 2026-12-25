@@ -3,54 +3,43 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-T03f is `[~]` PARTIAL (session 14). The camera half is DONE and verified: `check` horizon line
-PASSES (94/94 keys within 0.06, was 9 fails), place PASS (median 1.7, p90 4.2), size PASS (93%),
-colour still FAIL (T05, not ours). What is NOT done is the second half of T03f: the S09-S11
-skyline (spruce rows ~3x too tall; f282/f330/f384 fill the sky with green).
+T03f is `[x]` DONE (session 15). Both halves: S15/S16 cameras under the measured horizons (session 14)
+and the S09-S11 skyline (this session). `check`: horizon PASS 94/94, place PASS (median 1.8, p90 4.3),
+size 93%, repeat 0.00, player 60 fps, console clean; colour 18.3 still FAILs (limit 10) — it failed at
+the start of the session too (20.2), it is T05's.
 
-Session 14 work, all committed (5597e34):
-- **scripts/solve-t03f.mjs** (new): camera re-solve with the horizon FIXED. Per key: pitch =
-  atan((1-2*horizon)*tan(fov/2)); camera x-offset/y/z solved from the measured banner2027 box
-  (centre row + height; the banner is placed at the shot's `place` position, cloth 1.81x0.42 at
-  y 1.36); prints pos/look/scale. `--covered=510,513` solves only the centre row of a covered box
-  (a covered box is trimmed where the rider hides the cloth - centre x and height are NOT true
-  there); `--dist=510:4.7;513:4.7` fixes the distance (interpolate from solved neighbours, then
-  check the covered LEFT edge, which IS true). argv: shot id then comma frames.
-- **S15 cameras re-solved** (src/shots/s15.js): pos y 0.67-1.11 (was 1.2-2.4), pitch 0-6.4 deg
-  (was up to 40 deg down); keys 498-525 from the solver, 488/492 kept (they passed). 510/513 from
-  the covered boxes at D 4.7. The T03d2 banner scale track (1.35 at 498) is GONE - with correct
-  cameras the cloth reads x1.0 at every key (solver prints scale ~1.0); do not re-add it.
-- **S16 531 re-solved**: pos [-0.29, 2.53, 27.52], look [-0.29, -0.13, 17.88] (15.4 deg down, was
-  41 deg): trees/hills/sky now show at the top like the original frame 531. 526/534/540/546/554
-  untouched (they matched).
-- **Rider re-fitted** under the new cameras (fit-t02 s15, two-pass descent + 0.005 step added to
-  scripts/fit-t02.mjs): all keys typed. boardYaw lock corrected: 498 is END-ON (board 132x82 px),
-  501 end-on + tilted; boardPitch locked by eye (501: 0.37, else 0); boardScale dips 498:0.55,
-  501:0.74, 513:0.58 for the foreshortened/clipped boards. 498 rider err 25.5 accepted (~3% place,
-  one box).
-- **Boots/boards on the snow**: at the standing keys (488-498) root y ~0 and boardOff y -0.02;
-  the fitter's negative boardOff y sank the board middle under the snow plane (only rocker tips
-  visible - see still f493 before the fix).
-- **S15 495/497 keys added** (camera look yaw ~27 deg at 495 whipping to ~5 deg at 497; rider
-  x 1.41 at 495 -> 0.03 at 497) from original frames 493/495/497: the original shows no banner
-  post at 493-495 and the rider left-edge at 495. These frames are NOT keys.json keys - the fitter
-  never touches them and the gate never samples them.
-- Strips S15/S16 looked at: no nodding, banner band and rider track the original, board visible
-  at 488-516 where the original shows it. S16 pull-back tracks. Remaining S15/S16 diffs are
-  T05 (grey snow), T06 (no trees in S15), T10 (rider back at 497/502), T15 (no spray), T16
-  (S16 526 object row).
+Session 15 work, all committed:
+- **src/main.js decorGroup**: trees now scale `(s*sx, s, s*sx)` — new per-decor `sx` width scale
+  (the stand-in cone is w/h 0.56, the original spruces read ~0.35). New decor type **`bank`**: a low
+  wide box (`w`, `d`, `top`, optional `f` window) in snow colour; its top edge is a mid-ground snow
+  line. Only s09/s11 use `bank`; no other shot has `sx`, so S01-S08/S12-S17 renders are bit-identical.
+- **src/shots/s09.js, s10.js, s11.js decor rebuilt**: two FAR SLENDER rows per shot (36-60 m out)
+  instead of the old near stubby 8-11 m cones that filled the sky. S09: near row z -41..-44.5 s
+  9.2-10.4 sx 0.33 y -0.9..-1.2, far row z -48..-50.5 s 10.2-11.6 sx 0.4, bank top 1.9 at z -46;
+  tree y = 1.9 - 0.3*s so the fir bottom sits on the bank top and trunks hide inside. S10: near
+  z -28.5..-32 s 2.5-2.9 sx 0.75, far z -40.5..-44 s 3.1-3.4 sx 0.7, no bank (bases already 0.44),
+  window f [273,345], hills pushed to z -70..-95 s 10/13/16. S11: left two small (s 3.2/2.8), right
+  cluster x 2.5..10.5 s 5.0-6.0 + far row x 4..13 s 7.0-7.8, bank top 0.6 at z -50, y = 0.6 - 0.3*s.
+- Measured bands (non-sky top / tree base) now: S09 240-272 top 0.0-0.11 base 0.30-0.45 vs original
+  0.03-0.24/0.31-0.42; S10 282 [0.29, 0.44] vs original [0.28, 0.45]; S11 392 [0.09, 0.40] vs
+  original [0.07-0.15, 0.38-0.40]. Strips S09/S10/S11 regenerated and looked at: rows stable, no
+  popping, S10 window still leaves plain sky in the jump (the original shows spruces at the right in
+  360 only - left for T06).
+- **scripts/measure-skyline.py** (new): prints green/non-sky band top+bot of compare-sheet halves or
+  stills (`IMG "x0,x1,y0,y1,LABEL" ...`). The `bot` it prints is contaminated by rider/props (dark
+  red board, holly) - read bands by eye on stills, use the numbers only as a cross-check.
 
 ## Last session
-Session 14: T03f camera half as above. Baseline at session start: horizon 9 fails, place 1.9/4.4,
-size 92%. Now: horizon 0 fails, place 1.7/4.2, size 93%.
+Session 15: T03f skyline half as above. Baseline at session start: same check numbers (colour 20.2
+worst f282 33.4); now colour 18.3 worst f272 26.1 (improved; both fail = T05).
 
 ## Measured numbers
-- check (after the final edits): place PASS (median 1.7, p90 4.2, 0 missing); size 93% (limit 90);
-  horizon PASS 94/94; colour 20.2 (limit 10, worst 33.4 f282 - T05); repeat 0.00; player 60 fps;
-  console clean. By-shot place: S15 1.1 (was 2.4), others unchanged (S05 4.9 is the mean of clipped
-  boxes, gate is median/p90).
-- Strips: shots/strip/S15.jpg, S16.jpg regenerated and looked at. A compare S09 sheet exists at
-  shots/compare/S09-2.jpg but was NEVER looked at - start there for the skyline.
+- check (end of session): place PASS median 1.8 p90 4.3, 0 missing; size 93% (limit 90); horizon
+  PASS 94/94; colour 18.3 (limit 10) FAIL = T05; repeat 0.00; player 60 fps; console clean.
+  By-shot place: S05 4.9 (mean of clipped boxes, gate is median/p90), S10 2.9, others as before.
+- Sheets looked at: compare S09-1 (4 pairs), stills f240/264/272/282/333/384/392, strips S10 (and
+  S09/S11 regenerated, not re-looked frame-by-frame). Reference cells o264/o282/o384(=392) cropped to
+  /tmp/refcells (gone now; re-crop with PIL if needed).
 
 ## Rubric scores
 Not reviewed (T03f is a geometry/gate task).
@@ -81,15 +70,12 @@ Not reviewed (T03f is a geometry/gate task).
   tips** (the middle hides at y<=0). Keep boardOff y >= -0.02 wherever the rider stands on snow.
 - **The fitter will use any free channel to fake sizes** (boardPitch went to -1.42 at S15 504). Lock
   pose channels you have set by eye in fitLock; only leave free what you want fitted.
-- **Rider scale about the snow-pinned root lifts the head and breaks place** (S02/S05 regressed that way
-  in session 12). The riderScale channel scales the BODY about body-local y 0.5 (body centre fixed)
+- **Rider scale about the snow-pinned root lifts the head and breaks place** (S02/S05 regressed that
+  way in session 12). The riderScale channel scales the BODY about body-local y 0.5 (body centre fixed)
   instead. Still unused - that is T03d3.
 - The fitter (scripts/fit-t02.mjs) ignores size inside x0.5-x2 - use scripts/probe-t03d2.mjs for anything
-  size-driven; probe argv: `s04 78,84 --pos --lean`. fit-t02 is now a two-pass descent with steps down
-  to 0.005 (added session 14).
-- fit-t02.mjs parameter order: [x,y,z, yaw, lean, boardYaw, boardPitch, boardRoll, headTilt, box, boy, boz];
-  shot ids as argv. fitLock can lock any of those names per frame. fit-props.mjs takes `id:prop` argv pairs.
-  solve-t03b.mjs: ANCH worlds at the top. solve-t03f.mjs: cameras from horizons + banner boxes.
+  size-driven; probe argv: `s04 78,84 --pos --lean`. fit-t02 is a two-pass descent with steps down to
+  0.005. solve-t03b.mjs: ANCH worlds at the top. solve-t03f.mjs: cameras from horizons + banner boxes.
 - The fitter's yaw is untrustworthy (symmetric silhouettes): S13/S14/S15 lock yaw with `fitLock` by eye.
   In S15 boardYaw is ALSO locked by eye. S04 78-90 and S10 345/351/357 yaws are locked too.
 - The fitter's y limit is [-0.1, 2.6]; S12-S14 lock y=0; S15 needs y free but the fitter fits y ~0 at
@@ -102,17 +88,19 @@ Not reviewed (T03f is a geometry/gate task).
   EVERY declared channel, or interpolation silently replaces it.
 - Props with tracks starting mid-shot are CLAMPED parked at key 1 before it.
 - `keys.json` box names can be wrong (S09/S10 "bell" are wreath balls - never fixable by geometry).
-- Stand-in prop origins: bell bottom y 0.26; wreath/beanie/house sit on y 0. Real stand-in heights: beanie
-  0.79, house 0.78, wreath 0.86, banner cloth 1.81x0.42 centred y 1.36 (posts at x +-0.95, balls to
-  y 1.87 - the posts are `extras`, never in the measured box), tree 1.95 at s=1. Snowman base scale 1.3
-  lives in main.js BASE_SCALE now.
+- Stand-in prop origins: bell bottom y 0.26; wreath/beanie/house sit on y 0. Real stand-in heights:
+  beanie 0.79, house 0.78, wreath 0.86, banner cloth 1.81x0.42 centred y 1.36 (posts at x +-0.95, balls
+  to y 1.87 - the posts are `extras`, never in the measured box), tree 1.95 at s=1 (fir bottom at
+  local 0.3, trunk top at 0.5 - the tree CANNOT reach a flat snow plane; see bank). Snowman base scale
+  1.3 lives in main.js BASE_SCALE now.
 - **T03d: the rider rig is scaled 1.15 (capybara.js RIDER_SCALE) and the board has rocker tips.** The
   rocker gives the side-on board real silhouette height but makes air-spin boards read too tall -
   boardScale dips.
 - **The original is NOT one consistent world**: things read different sizes in different shots, so a
   GLOBAL prop scale breaks some shots while fixing others. Use PER-SHOT scale (the `scale` field) for
   map props.
-- DECOR: per-shot arrays `decor` drawn by `decorGroup` in main.js; `d.y` sinks, `d.f` = frame window.
+- DECOR: per-shot arrays `decor` drawn by `decorGroup` in main.js; `d.y` sinks, `d.sx` narrows the
+  fir, `d.f` = frame window, `t: "bank"` = snow-colour box whose top edge is a mid-ground snow line.
   Decor is NOT measured by any gate - skyline changes are gate-safe (only look at sheets/strip).
 - Each cut has its OWN camera; camera tracks need not be continuous between shots (but S16->S17 must be).
 - The S15 banner is clipped full-width at 498/501/522/525 - banner-only camera solves are degenerate
@@ -127,25 +115,28 @@ Not reviewed (T03f is a geometry/gate task).
 - `node_modules/three` symlink exists for Node-side three imports (fit/probe/solve scripts); gitignored.
 - `scripts/solve-t03f.mjs` needs a plain cloth box stand-in (props.js makeBanner needs a DOM canvas);
   the digits sit inside the cloth box so the stand-in is exact.
+- **Compare sheets on disk can be STALE** (session 15 found S10-1..4 showing a remake with no trees
+  at all). After changing anything visual, regenerate compare/strip for the shots you touched and
+  look at the FRESH sheets; `still fNNN` renders are the ground truth for the remake side.
+- **Original tree bases sit ON the horizon line in every sheet** (occlusion by hills/drifts hides the
+  true contact), and original tree tops are clipped or near it: bases are NOT a distance cue. Use the
+  bank (S09/S11) or a near row (S10) to put bases on the horizon; judge sizes by the band top, not the base.
+- `keys.json` `horizon` per key = the original's snow-field top row (flat-plane look-alike); the gate
+  compares the remake's snow top to it within 0.06. Hills/banks do not affect it (they are above it).
 
 ## Known problems / blockers
-- T03f remainder: S09-S11 skyline. decor trees in s09.js (s 4.2-5.9 at z -20..-31), s10.js and s11.js
-  are 8-11 m tall; the original's spruces stand with their bases on the horizon (0.13-0.39) with tops
-  clipped at 240/282 but only filling the top ~0.2-0.3 of the frame at 264/330/384 (see
-  reference/shots/S09.jpg, S10a.jpg, S10b.jpg, S11.jpg). Rescale/re-sink until the sheets match; a
-  compare S09 sheet is waiting at shots/compare/S09-2.jpg (unlooked).
+- T05: colour 18.3 (limit 10), worst f272 26.1 - grey-brown snow/sky, flat light. The bank boxes and
+  hills are snow-coloured (#e7e0e1) while the snow plane is grey-brown: T05 must unify them.
+- T06 skyline residuals seen on the sheets: S09 258/264 have an open middle with hills in FRONT of
+  the row in the original (remake: uniform wall); original tree heights are mixed, remake rows
+  uniform; remake firs are flat dark cones, original are snow-laden spruces with baubles; S10 360
+  shows spruces at the right in the original while the remake window ends at 345.
 - T03d3 (optional): the ~25 residual per-shot rider reads; the riderScale channel is ready and unused.
-- T05: colour 20.2 (limit 10), worst f282 33.4 - grey-brown snow/sky.
-- Seen on sheets, later tasks: flat dark tree cones vs snow-laden spruces (T06); no groove/spray behind
-  the board (T15/T16); no trail lights/labels/greeting yet in S17 (T14/T16); rider stand-in poses
-  (T08/T10 - S15 497/502 show the rider's back); S16 526 shows the object row where the original shows
-  the groove (T16).
+- Seen on sheets, later tasks: no groove/spray behind the board (T15/T16); no trail lights/labels/
+  greeting yet in S17 (T14/T16); rider stand-in poses (T08/T10 - S15 497/502 show the rider's back);
+  S16 526 shows the object row where the original shows the groove (T16).
 
 ## Next step
-Finish T03f: look at shots/compare/S09-2.jpg (and run `compare S10`, `compare S11`), put them beside
-reference/shots/S09.jpg, S10a.jpg, S10b.jpg, S11.jpg; measure the original's green band height per key
-and rescale the decor tree `s` values (and `y` sinks, and possibly push the rows further out) in
-src/shots/s09.js, s10.js, s11.js until the remake's trees match; re-run `compare` on the three shots
-and `strip S09 S10 S11`-per-shot to look; then `check` (only colour may fail), tick T03f `[x]`,
-handoff, commit, task_complete. Decor is not measured by the gate, so places/sizes cannot regress -
-only the player fps and your eyes can object.
+T04 (film renderer) or T05 (snow/sky/light) - both Part 2, independent of each other; T05's colour
+line is the failing gate. Read project.md's film.js section before starting T04. If you touch decor
+again, regenerate compare/strip for the touched shots first (stale-sheet gotcha above).

@@ -79,6 +79,18 @@ function decorGroup(mod) {
       t.position.set(d.p[0], d.y || 0, d.p[1]); // d.y < 0 sinks the trunk so the fir reaches the snow
       if (d.f) win.push({ o: t, f0: d.f[0], f1: d.f[1] }); // d.f: only inside these frames
       g.add(t);
+    } else if (d.t === "bank") {
+      // T03f: a low wide box behind the object row: its top edge is the mid-ground snow line the
+      // original's spruces stand on (their bases project on it, trunks stay hidden inside it)
+      const top = d.top ?? 1;
+      const b = new THREE.Mesh(
+        new THREE.BoxGeometry(1, 1, 1),
+        new THREE.MeshStandardMaterial({ color: "#e7e0e1", roughness: 1 })
+      );
+      b.scale.set(d.w ?? 60, top + 2, d.d ?? 12);
+      b.position.set(d.p[0], (top - 2) / 2, d.p[1]);
+      if (d.f) win.push({ o: b, f0: d.f[0], f1: d.f[1] });
+      g.add(b);
     } else if (d.t === "hill") {
       const h = new THREE.Mesh(
         new THREE.SphereGeometry(1, 24, 16),

@@ -242,3 +242,10 @@ Session 7 (T03a finish, strips S09-S11):
 - The S10 compare sheets on disk were STALE (remake halves showed no trees at all, pre-dating the
   decor window fix); measured the original from them but the remake from fresh `still` renders, and
   regenerated compare S09/S10/S11 at the end of the session.
+- T03f skyline, part 2: the stand-in tree can never reach the flat snow plane (trunk 0.5, fir
+  starts at 0.3 of 1.95), and the original's tree bases sit ON the horizon line in every frame, so
+  S09/S11 got a new decor type `bank`: a low wide box (top y 1.9 / 0.6) behind the object row whose
+  top edge is the mid-ground snow line; the tree rows stand on it (y = top - 0.3*s) so bases project
+  on the horizon and trunks stay hidden inside. S10 needed no bank (its bases already read 0.44-0.45).
+  Residual skyline diffs left for T06 (it re-places trees per sheet anyway): S09 258/264 open middle
+  with hills in front of the row, mixed tree heights vs the uniform wall, snow-laden material.
