@@ -9,7 +9,7 @@ export default {
   id: "S12",
   // T15: the big fan of spray while it carves round the beanie in the high view
   fx: {
-    groove: { w: 0.6 },
+    groove: { w: 0.22, step: 0.8 },
     spray: [{ f0: 398, f1: 426, n: 380, life: 22, size: 0.2, push: 1.8, lift: 1.6, grav: 2.2, lat: 0.8, turb: 1.1, op: 0.35, seed: 121 }],
   },
   cast: ["rider", "beanie", "wreath", "house"],

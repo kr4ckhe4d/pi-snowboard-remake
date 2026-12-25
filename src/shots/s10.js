@@ -11,8 +11,8 @@ export default {
   fx: {
     groove: { w: 0.5 },
     spray: [{ f0: 324, f1: 334, n: 280, life: 18, size: 0.16, push: 2.0, lift: 0.9, grav: 2.6, lat: 0.8, turb: 1.3, op: 0.32, seed: 101 }],
-    burst: [{ f: 345, n: 150, life: 30, size: 0.34, push: 1.6, lift: 2.4, op: 0.55, ground: true, seed: 102 }],
-    glitter: [{ f0: 344, f1: 360, n: 900, life: 34, spread: 0.55, rise: 0.5, colH: 3.0, size: 0.12, op: 0.95, off: [-0.4, 0], seed: 103 }],
+    burst: [{ f: 345, n: 150, life: 12, size: 0.2, push: 1.0, lift: 1.6, op: 0.5, ground: true, seed: 102 }],
+    glitter: [{ f0: 348, f1: 360, n: 1500, life: 24, spread: 1.3, colH: 5.0, size: 0.07, op: 1.0, at: [-7.55, -36.93], seed: 103 }],
   },
   cast: ["rider", "bell", "wreath"],
   fov: 36,

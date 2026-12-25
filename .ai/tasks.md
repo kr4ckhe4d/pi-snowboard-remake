@@ -501,7 +501,7 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   Done when: `check` passes `labels` and no other line gets worse; on the enlarged sheets of all nine names every
   letter is whole and stands out as in the original.
 
-- [~] **T15 Snow effects.** Groove behind the board with crumbly edges, spray from the cutting edge, bursts at take-off
+- [x] **T15 Snow effects.** Groove behind the board with crumbly edges, spray from the cutting edge, bursts at take-off
   and landing, the glittering cloud of S10, the fan of S12, crumbs of the hop in S15, star glint on the goggles in
   S02, sparkles around lit labels. All computed from `t`.
   Done when: sheets of S03, S04, S06, S10, S12 and S15 show spray at the same place and size as the original; repeat
@@ -516,10 +516,29 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   attempt) NOT verified against the colour gate; (3) full `check` NOT re-run since the effects wiring (baseline
   out/check-t15-base.log: colour pre-existing 12.2/24.2, rest PASS); (4) S02 long rider shadow still missing -
   diagnose the shadow camera at the low sun (see handoff).
+  NOTE session 47: DONE - (1) S10 glitter rebuilt after looking at reference 346-360: the original's cloud is a
+  column of CRISP ROUND white grains standing at the picture's LEFT EDGE (~45 m from the camera, the tilted-up
+  camera puts the snow at y~62% there), not stars at the take-off point; the emitter now takes a fixed world point
+  `at` (solved by unprojecting the wanted screen point onto y=0 at f354: [-7.55,-36.93]), crisp grainTex normal-blend
+  white, size 0.07 m so grains read 2-6 px at 45 m, spread widens with u, n 1500 of a 1600 cap, window 348-360 life 24;
+  the 345 burst shortened to life 12/size 0.2 so it stops leaving a soft blob mid-frame at 354-360. (2) S02 sunPos
+  reverted y 0.30 -> 0.16 (the long-shadow attempt regressed S02 colour 16.9 -> 18.0; the shadow is missing at both).
+  (3) The groove ribbon now STOPS AT THE CAMERA PLANE (a segment straddling the camera stretched across the whole
+  screen in S12's high dive) and S12's groove is w 0.22 step 0.8 (the original's S12 trail is a thin short line).
+  (4) Full check twice (out/check-t15-run1.log, -run2.log): repeat 0.00, every line that passed at session start still
+  passes, colour pre-existing FAIL 12.3/24.2 with S02 back at 16.9; the two FAILs that are new gates from external
+  commits that landed mid-session (steady = T10d, labels = T14b) fail on their own lines, not from T15. All six
+  done-when sheets re-looked with the final code (S03 strip, S04-2, S06-2, S10-4, S12 strip + f446/f454 stills,
+  S15-3). LEFT: S10 cloud still ~half as dense as the original at 357-360; S15 522-525 carved rut is T16's geometry;
+  S02 long shadow (T19); S03/S04 spray a touch softer/taller (accepted).
 - [ ] **T16 Closing map and greeting.** S16 and S17: the groove with two ruts as geometry, lights running down it on the
   measured schedule (`trailLight`), glitter, lights on the trees, the eight names at their places and times, fade-out,
   blur into light spots, both lines of the greeting in the right fonts, sizes and places.
   Done when: `compare S16 S17` looks like the original picture by picture, texts within 10 px of the measured boxes.
+  NOTE session 47: the original's carved rut (curved groove with raised snow walls) is ALSO visible in S15 at
+  522-525 when the camera looks back along the course; T15's transient ribbon cannot draw it (the camera-plane cut is
+  correct there and the ribbon sinks into the snow lumps at close range) - the geometry groove must cover that
+  stretch of the course too.
 - [ ] **T17 Music.** `audio/make-music.mjs` (or Python with numpy) writes `audio/music.wav`, 48 kHz stereo, 22.5 s: your
   own melody and harmony (bells, plucked strings or music box, soft bass, light percussion, sleigh bells), notes on
   the pulse of `sound.json`, accents when the labels light up, the rising run at 18.6 to 20.0 s, the final chord at

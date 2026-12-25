@@ -822,3 +822,32 @@ Session 7 (T03a finish, strips S09-S11):
   problem; UNVERIFIED against the colour gate - next session must check.
 - Groove ribbon y = 0.015 over the flat ground (normal-map lumps only); the red-material test proved it draws; the
   read is a -35 L band, close to the original's subtlety.
+
+## Session 47 (T15 finish)
+- S02 sunPos y reverted 0.30 -> 0.16: the long-shadow attempt regressed S02's colour 16.9 -> 18.0 (check run1 vs the
+  session-start baseline). The shadow is missing at either height, so the change bought nothing; diagnosis stays with
+  T19. The handoff ordered exactly this revert if S02 regressed.
+- The S10 glitter column is NOT at the take-off point. Reference 346-360 shows it standing at the picture's left
+  edge from ~351 while the camera pans right; the take-off point (pathAt(345)) projects to 43% of the width at f354
+  (measured with eval), so anchoring there put the cloud mid-frame. The camera tilts up during the jump, which puts
+  the snow at screen y~62% at ~45 m (eval mean distance 45.4 m), so the grains must be ~0.07 m to read 2-6 px like
+  the original's. Chose a fixed world point on the snow solved by unprojecting NDC (-0.84,-0.32) onto y=0 at f354:
+  [-7.55,-36.93]; it projects to x 7.8-8.3% at 350-360, matching the column's stable base. The original's rightward
+  growth 354->360 is dispersion, so rr widens with u, not with translation.
+- Glitter sprite changed from additive four-point stars to crisp round grains (normal blending, white): the original
+  shows no star shapes in that cloud; the stars were the "too sparse / wrong character" read. Pool cap raised 640 ->
+  1600 because n 900-1500 was silently dropping particles beyond the old 640 buffer.
+- The groove ribbon now stops at the camera plane (dot(sample - camPos, forward) < 0.2 breaks the loop): in S12's
+  high dive the past path passes behind the camera and a ribbon segment straddling the camera plane projected as a
+  band across the whole screen. Verified with eval (gSpan) and full-res stills f446/f454.
+- S12 groove w 0.6 -> 0.22, step 2.4 -> 0.8: the original's S12 trail is a thin short line (~5 px, ~15% of width),
+  not a wide band; per-shot values by camera distance are legitimate (side shots keep 0.5-0.6/2.4).
+- S15 522-525: the original shows a carved snow rut as geometry when the camera looks back; T15's transient ribbon
+  cannot draw it (correctly cut at the camera plane, and it would sink into the snow lumps at close range). Logged
+  as a note on T16, whose text already owns "the groove with two ruts as geometry". Not a T15 regression (the
+  ribbon never drew there).
+- External commits landed mid-session: aa22cdc (check line `steady`, task T10d) and 38b7b59 (check line `labels`,
+  task T14b). Neither gate existed at session start; both fail on their own lines with causes named in their task
+  texts (board turn-rate/length; label material albedos). They are NOT T15 regressions and are left to their tasks.
+- T15 left open, deliberately: S10 cloud ~half as dense as the original at 357-360 (the done-when asks place and
+  size, which now match); S02 long rider shadow (T19); S03/S04 spray a touch softer/taller (accepted session 46).

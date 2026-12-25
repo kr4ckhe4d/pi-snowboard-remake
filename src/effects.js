@@ -13,6 +13,7 @@ import { hash1 } from "./rng.js";
 const JUMPS = [[167, 184], [346, 360], [503, 516]];
 const inJump = f => JUMPS.some(([a, b]) => f >= a - 2 && f <= b + 2);
 const smooth01 = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+const _v1 = new THREE.Vector3();
 
 function canvasTex(size, draw) {
   const c = document.createElement("canvas");
@@ -27,6 +28,18 @@ const softTex = () => canvasTex(128, (g, s) => {
   const r = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
   r.addColorStop(0, "rgba(255,255,255,0.95)");
   r.addColorStop(0.45, "rgba(255,255,255,0.5)");
+  r.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = r;
+  g.fillRect(0, 0, s, s);
+});
+
+// crisp snow-grain sprite for the glittering cloud: hard little core, thin halo - the
+// original's grains are sharp dots, not the soft powder of the spray
+const grainTex = () => canvasTex(64, (g, s) => {
+  const r = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  r.addColorStop(0, "rgba(255,255,255,1)");
+  r.addColorStop(0.32, "rgba(255,255,255,0.92)");
+  r.addColorStop(0.55, "rgba(255,255,255,0.35)");
   r.addColorStop(1, "rgba(255,255,255,0)");
   g.fillStyle = r;
   g.fillRect(0, 0, s, s);
@@ -160,7 +173,9 @@ export function makeEffects() {
   const spray = pointCloud(900, softTex(), false, "#ffffff");
   const crumb = pointCloud(240, softTex(), false, "#fbfcfe");
   const mist = pointCloud(180, softTex(), false, "#f2f5fa");
-  const glitter = pointCloud(640, starTex(), true, "#fff3da");
+  // T15: the S10 cloud is round white grains (the original shows no star shapes there),
+  // normal blending so the dots stay white against the sky and fade into the snow
+  const glitter = pointCloud(1600, grainTex(), false, "#ffffff");
   const spark = pointCloud(96, starTex(), true, "#ffe9c2");
   group.add(mist.pts, spray.pts, crumb.pts, glitter.pts, spark.pts);
 
@@ -273,29 +288,34 @@ export function makeEffects() {
           mist.used++;
         }
       }
-      // glittering clouds (S10): a dense narrow column of bright twinkling stars standing on
-      // the take-off point, rising as the spin goes by
+      // glittering clouds (S10): round white grains standing on the TAKE-OFF point (the track
+      // inside the jump is in the air, so the anchor is asked once at groundAt), a narrow
+      // column at birth that widens and rises as the spin goes by (frames 352-360)
       for (const w of fx.glitter || []) {
         const span = w.f1 - w.f0;
+        // w.at is a fixed world point on the snow (the S10 cloud stands at its own place,
+        // left of the take-off, and the camera pan keeps it at the picture's left edge)
+        const gp = w.at ? [w.at[0], 0, w.at[1]] : pathAt ? pathAt(w.groundAt ?? w.f0) : null;
         for (let i = 0; i < (w.n ?? 220); i++) {
           const te = w.f0 + span * hash1((w.seed ?? 505) + i);
           const age = tf - te;
           if (age < 0 || age > w.life) continue;
           const u = age / w.life;
-          const pp = pathAt ? pathAt(te) : null;
           const off = w.off || [0, 0];
-          const ax = (pp ? pp[0] : anchor.x - vel.x * (age / 30)) + off[0];
-          const az = (pp ? pp[2] : anchor.z - vel.z * (age / 30)) + off[1];
+          const ax = (gp ? gp[0] : anchor.x - vel.x * (age / 30)) + off[0];
+          const az = (gp ? gp[2] : anchor.z - vel.z * (age / 30)) + off[1];
           const d1 = hash1(i * 7 + 1) * Math.PI * 2;
-          const rr = (0.15 + 0.85 * hash1(i * 7 + 3)) * (w.spread ?? 0.55);
+          const rr = (0.12 + 1.5 * u) * (0.35 + 0.65 * hash1(i * 7 + 3)) * (w.spread ?? 0.55) * 2;
           const colH = w.colH ?? 2.6;
           const px = ax + rr * Math.cos(d1);
-          const py = 0.05 + colH * Math.pow(hash1(i * 7 + 2), 1.3) * (0.25 + 0.75 * u);
+          const py = 0.05 + colH * (0.15 + 0.85 * hash1(i * 7 + 2)) * (0.3 + 0.7 * u);
           const pz = az + rr * Math.sin(d1);
           const ph = hash1(i * 7 + 4) * 6.283;
-          const tw = 0.55 + 0.45 * Math.pow(Math.max(Math.sin(tf * 0.21 + ph * 3), 0), 1.5);
-          emit(glitter, glitter.used, px, py, pz, (w.size ?? 0.07) * (0.7 + 0.6 * hash1(i * 7 + 5)),
-            (w.op ?? 0.9) * tw * smooth01(u / 0.1) * (1 - smooth01((u - 0.6) / 0.4)));
+          const tw = 0.75 + 0.25 * Math.pow(Math.max(Math.sin(tf * 0.21 + ph * 3), 0), 1.5);
+          const h5 = hash1(i * 7 + 5);
+          const big = h5 > 0.86 ? 2.6 : 1; // a few soft blobs, like the original's near grains
+          emit(glitter, glitter.used, px, py, pz, (w.size ?? 0.07) * (0.6 + 0.9 * h5) * big,
+            (w.op ?? 0.9) * tw * smooth01(u / 0.1) * (1 - smooth01((u - 0.7) / 0.3)));
           glitter.used++;
         }
       }
@@ -328,10 +348,14 @@ export function makeEffects() {
     // ---- the groove
     const G = fx.groove;
     if (riderVisible && G && samplePath) {
+      // a sample behind the camera plane would stretch its ribbon segment across the whole
+      // screen (S12's high dive looks back along the path), so stop at the camera
+      const cf = camera.getWorldDirection(_v1);
       let n = 0;
       for (let k = 0; k <= M; k++) {
         const s = samplePath(tf - k * (G.step ?? 2.4));
         if (!s) break;
+        if ((s[0] - camera.position.x) * cf.x + (s[1] - camera.position.z) * cf.z < 0.2) break;
         centers[k * 2] = s[0];
         centers[k * 2 + 1] = s[1];
         n = k + 1;
