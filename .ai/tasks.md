@@ -630,6 +630,38 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
   are thin brown wood with a gold ball, not thick gold.
   Done when: `check` passes black and things, labels and glow still pass; `object` sheets of bell, wreath, gift, snowman
   looked at.
+- [ ] **T15g The rider's build, and the big jump.** (added from outside the loop by Claude, like T15h)
+  - `posture`: where the middle of the head is above the middle of the board, in head sizes. Original: 1.4 (median), 1.0 to
+    1.2 when the rider crouches (f333, f345, f450), and the whole rider is two head sizes tall. Yours: 1.8, and 2.0 to 2.4 where
+    it should crouch: the head is too small, legs and jacket too long, it never bends its knees. Give the model the
+    original's build (bigger head, very short legs, the hem of the jacket right above the boots), let the upper body come
+    down for a crouch, then fit the poses again. The upper body leans along the line from the boots to the head, so
+    that the hem always points at the boots; no leg gets longer than when standing (f352, f360: stretched like rubber).
+  - In S02, S04, S05, S12 and S13 the hips hang up to 1.4 times the length of the upper body in front of or behind the
+    boots, seen from the camera. Enlarging the body about the camera until both are equally far away leaves the picture as
+    it is (tried: no line gets worse).
+  - S10: from f340 to f347 the board turns its nose to the camera and stands upright. The original's lies flat and
+    side-on until it leaves the snow at f346 (`slope` now knows f342 and f345). At f360 rider and board are on the wrong
+    sides of each other (board 28% off). S15: at f498 and f501 the board has to point at the camera; `steady` now
+    allows 330 degrees in S15, and `slope` only 2 misses in all.
+  Done when: `check` passes posture, slope, steady, stance, boots, ground, side and face, and no other line gets worse; on
+  `compare S02 S05 S12 --zoom rider` and `strip f336 f360` the rider has the build and the movement of the original's.
+- [ ] **T15h The camera in S12 and on the way to the map.**
+  - `horizon` can now be "above": the camera looks down so steeply that snow and trees reach the top edge (S12 from f405 to
+    f444, S16 from f534, S17). In S12 yours shows sky and white hills there. The original shows the slope the rider came
+    down: the groove in wide curves, things small beside it, trees only along one edge.
+  - S16: between f540 and f554 your camera sinks and drifts away; at f546 the course is a small patch at the bottom and
+    there is sky at the top. The original pulls back in one calm movement. `keys.json` now has the boxes of all eight things at
+    f534, 537, 540, 543, 546 and 550, and `between` measures halfway between all key frames.
+  - Map: both banners are equally wide (83 px), so there is no perspective: we look straight at a slope, and everything on
+    it leans back and shows its front. Yours are seen from above (`shape`: the house is a roof, wreath and stocking are flat
+    bars, the 2027 banner a line). One way: lean things and banners back more and more as the camera rises, so that we
+    always see them from about 30 degrees above.
+  - The shadows of the trees lie as hard blue stripes across the whole map; the original has a few soft ones that reach in from
+    the left. The lit trail is a thin warm line with sparks (core about 6 px, glow around it), yours is a broad white tube.
+  - `place` now also fails when more than 3 places are off by more than 10%.
+  Done when: `check` passes horizon, place, between, shape and size, and no other line gets worse; `strip S12`, `strip S16` and
+  `compare S17` show the same views as the original, and every thing on the map is recognised at a glance.
 - [ ] **T15e Spruces.** See `reference/objects/trees.jpg`: dark grey-green needles cover more than half of every tree; on the
   tips of drooping branches lie many single round pillows of snow of different sizes, needles hang out below each;
   slender, pointed, with balls and tiny lights. Yours is a stack of white plates, and white boulders when it is close
@@ -646,6 +678,8 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
   through the sky (f341-347, f512-516). The original's is low, close to the cutting edge, made of grains, gone after 5 to
   8 frames. Groove: in S12 it runs from the rider towards the camera, where nobody has been; the original's runs back
   to the right and up the hill, past the things.
+  In S15 the end of the groove stands in front of the rider as a row of white spikes (f498 to f530); the original's is a
+  smooth furrow with crumbly edges that comes towards the camera and is seen from f507 on.
   Done when: `check` passes `snow` and no line that passed fails; strips of S04, S07, S10, S12 and S15 show spray and
   groove as in the original.
 
@@ -726,7 +760,8 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
   SEEN FROM OUTSIDE at 21:25: S09 at f258 the forest is a wall close behind the rider, and snowman, gift, bell and
   banner are two to three times too big (original: small, far away, white hills and a few single trees behind them).
   Done when: as T19.
-- [ ] **T21 Review S12 to S17.** As T19. NOTE session 32 carried in: S14 keeps the tree-row band at
+- [ ] **T21 Review S12 to S17.** As T19. (Claude: from f504 to f510 the original's head is
+  in front of the 2027 banner, yours is hidden behind it.) NOTE session 32 carried in: S14 keeps the tree-row band at
   the top of the picture during the 476-481 camera rise where the original is pure snow; S13 arms
   read horizontal where the original hangs them ~45 deg lower; S15 hop board y-59..-65 at 504/507
   and the 513 board-off-feet stay until T15's spray masks them.

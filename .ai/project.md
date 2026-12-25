@@ -110,10 +110,12 @@ The tool measures the places itself, from the vertices of `objects` and `camera`
 ## Acceptance checks (all must pass for goal_complete)
 
 1. `node tools/film.mjs check --final` exits 0. It covers: contract; cuts on the exact frames; same moment = same
-   picture; places (half within 2.5% of the picture height, nine of ten within 6%); sizes (90% between x0.75 and x1.33);
+   picture; places (half within 2.5% of the picture height, nine of ten within 6%, at most
+   3 further off than 10%), also halfway between the key frames (`between`); things seen from the same side (`shape`); the
+   head as high above the board as in the original (`posture`); sizes (90% between x0.75 and x1.33);
    horizon (within 0.06 of the picture height in every key frame that shows one); outside the three jumps the board
    lies on the snow, at most 7 degrees steep along its length, and both boots stand on it (97% of the frames); it runs
-   across the picture like the original's (within 20 degrees) and shows the same side (90% of the key frames); it
+   across the picture like the original's (within 20 degrees, 2 misses) and shows the same side (90% of the key frames); it
    turns calmly from frame to frame and keeps its length (`steady`);
    the lit names on the ornaments can be read (`labels`: at least half as clear as the original's);
    the head looks where the original's looks and is as upright (`face`, 85% of the key frames), the legs are not crossed
