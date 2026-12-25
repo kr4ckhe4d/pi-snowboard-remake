@@ -34,6 +34,7 @@ export default {
     // muzzle to the left and the goggles edge-on (yaw ~-1.5), not the front-on read the old
     // -0.4/0.58 gave; 180 lands three-quarter to the camera-left (muzzle and goggles visible).
     yaw: track([[170, -1.45], [174, -1.5], [177, -1.55], [180, -0.95], [184, -1.35], [188, -1.7], [192, -1.6], [198, -3.2], [204, -4.6], [211, -5.4]]),
+    bodyTurn: track([[180, -0.32], [181, -0.22], [197, 0.3], [198, 0.8], [199, 1.2], [200, -1.96], [201, 2.0], [202, -1.16], [203, -0.78], [204, -0.44], [205, -0.34], [206, -0.28], [207, -0.24], [208, -0.22], [209, -0.18], [210, -0.16], [211, -0.12]]),
     // board rides with the body: relative yaw +90 deg puts its world axis at facing + 90 deg
     // (side-on and wide at 204/211, three-quarter at 192/198, as on the sheet)
     // T09 session 28: with the profile yaw the board has to carry +2.4..2.6 of its own yaw so the

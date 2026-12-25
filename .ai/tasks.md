@@ -547,7 +547,14 @@ each: `face`, `stance`, `skin`, `things`, `black`, `trees`, `snow`; `ground` als
 was tried on a copy of this project with quick changes: head, legs and snow passed at once, the others came close, and
 place, size, boots, side, slope and steady kept passing. How you solve them is up to you. Do these before T17 and T18.
 
-- [ ] **T15b Head up, legs apart.**
+- [~] **T15b Head up, legs apart.** NOTE session 62 PARTIAL: stance PASSES (0 of 517 crossed, was
+  219: whole-shot board flip (boardYaw += pi, roll/pitch sign flipped) on S01/S05/S14/S15 + a new
+  `bodyTurn` channel in applyShot (root yaw += bt, board yaw -= bt; board world line untouched)
+  typed dense per frame on S06/S07/S10/S12/S15 by a branch-aware grid solve - model verified exact
+  against the rendered stance). ground PASSES (trick target clamped a = max(w*h, -0.06) in main.js).
+  head.userData.face marker added (capybara.js, at the T crossbar, head.rotation.order YXZ) so the
+  face gate measures: 43 of 84 key frames fail on head ORIENTATION (tilt + T position) - the head
+  still follows the body. LEFT: the head solve (see handoff Next step) + headNod channel.
   - Add `head.userData.face`: an Object3D in the head at the crossbar of the T, +z out of the face, +y to the top of the
     head. The tool measures the head with it.
   - The original's head stays level whatever the body does. `face: [x, y, tilt]` in `keys.json` says for 84 key frames

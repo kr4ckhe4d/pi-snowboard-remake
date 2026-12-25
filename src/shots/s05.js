@@ -28,9 +28,9 @@ export default {
     // T10c fit values re-signed by +2pi on 120/126 (sheet pass): the board is symmetric, so
     // -4.14/-4.22 are the same rotations as 2.14/2.06; typed raw they made the 126->134 gap a
     // 345 deg spin (the strip showed the board edge-on at 129). Short way is -14 deg.
-    boardYaw: track([[120, 2.14], [126, 2.06], [134, 1.81]]),
-    boardRoll: track([[120, 0.63], [126, 0.26], [134, 0.39]]),
-    boardPitch: track([[120, 0.12], [126, 0.1], [134, 0.1]]),
+    boardYaw: track([[120, 5.282], [126, 5.202], [134, 4.952]]),
+    boardRoll: track([[120, -0.630], [126, -0.260], [134, -0.390]]),
+    boardPitch: track([[120, -0.120], [126, -0.100], [134, -0.100]]),
     lean: track([[120, -0.02], [126, -0.04], [134, 0.21]]),
     // T09: arms spread level to the sides in the face-on close-up (sheet f120-134)
     armL: track([[120, [1.45, 0, 0]], [126, [1.5, 0, 0]], [134, [1.5, -0.1, 0]]]),

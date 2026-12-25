@@ -383,9 +383,13 @@ function applyShot(mod, t) {
   // T10b: the ground trick below scales the root about the camera; seek() draws several times,
   // so the rest scale is reset with every other channel or the scale would accumulate
   rider.root.scale.setScalar(RIDER_BASE);
-  rider.root.rotation.y = r.yaw ? r.yaw(tf) : 0;
+  // T15b: bodyTurn turns the BODY after the board - root yaw gains it, the board's local yaw
+  // loses it - so the board's world orientation (slope, side, size, steady, boots) does not move
+  // at all while the hips and shoulders swing round over the boots and the legs uncross
+  const bt = r.bodyTurn ? r.bodyTurn(tf) : 0;
+  rider.root.rotation.y = (r.yaw ? r.yaw(tf) : 0) + bt;
   rider.board.rotation.x = r.boardRoll ? r.boardRoll(tf) : 0;
-  rider.board.rotation.y = r.boardYaw ? r.boardYaw(tf) : 0;
+  rider.board.rotation.y = (r.boardYaw ? r.boardYaw(tf) : 0) - bt;
   rider.board.rotation.z = r.boardPitch ? r.boardPitch(tf) : 0;
   // T03d2: the rocker tips give the side-on board real silhouette height; in the air spins the
   // original board reads flat and thin, so spin frames scale the board down. riderScale scales the
@@ -448,7 +452,12 @@ function applyShot(mod, t) {
     const H = camera.position.y;
     let w = 0;
     for (const [A, B] of JUMP_FRAMES) w = Math.max(w, Math.min(smooth01(tf - (A - 2.5)), 1 - smooth01(tf - (B + 1.5))));
-    let k = (H - w * h) / (H - h);
+    // T15b: at the take-off and landing keys the typed nose-up pitch digs the tail under the
+    // snow; the trick's target never goes below the take-off budget (-0.06) so the board reads
+    // as leaving the snow, not sinking into it (the scale is about the camera: the picture holds)
+    let a = w * h;
+    if (a < -0.06) a = -0.06;
+    let k = (H - a) / (H - h);
     if (!(k > 0.3) || k > 3) k = 1;
     if (k !== 1) {
       const C = camera.position;

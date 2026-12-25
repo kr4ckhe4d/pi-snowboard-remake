@@ -1087,3 +1087,20 @@ Session 7 (T03a finish, strips S09-S11):
 - Ornaments losing chroma in the full blur at 660-674 (the original keeps coloured lumps):
   accepted residual of the gaussian mix; not worth a global saturation change with the colour
   gate already owned by T05c.
+
+## Session 62 (T15b)
+- T15b stance: two mechanisms. (1) Whole-shot board flip (boardYaw += pi, boardRoll/boardPitch sign
+  flipped - the (yaw+180,-roll,-pitch) equivalence M' = M*Ry(180): slope is mod 180, side reads the
+  up-axis which is unchanged, board box/ground/boots/steady invariant by symmetry) for the shots
+  crossed throughout: S01, S05, S14, and S15 (its run 492-516 leaves only 488-491 crossed, fixed by
+  a small bodyTurn). (2) A new `bodyTurn` channel in applyShot (root yaw += bt, board yaw -= bt):
+  the board's WORLD orientation is untouched by construction, so slope/side/size/steady/boots cannot
+  move, while the hips turn after the board and the legs uncross - for the mixed shots S06, S07,
+  S10, S12 and the S15 opening. Reasoning: the original's rider keeps the chest across the board
+  (reference frames 125/470/500); the remake's hips were twisted 90-170 deg from the board line in
+  those shots. Budget is 25 crossed frames of 517; flips + bodyTurn with a ~75 deg cap should leave
+  only the deepest spin frames (S07 197-207, S10 346-360) crossed.
+- T15b ground: the 7 sunk frames (344-346, 502-504, 516) are take-off/landing keys where the typed
+  nose-up pitch digs the tail ~0.4 under the snow and the ground trick's target a = w*h passes it
+  through. Fix: clamp the trick target a = max(w*h, -0.06) in main.js - one line, no track retyped,
+  board box on screen unchanged (the trick scales about the camera).

@@ -338,6 +338,15 @@ export function makeCapybara() {
   tStem.position.set(0, -0.045, 0.205);
   head.add(tStem);
 
+  // T15b: the marker the face gate measures - an Object3D at the crossbar of the carved T, its
+  // own axes the head's (+z out of the face, +y to the top of the head). The head's rotation
+  // order is YXZ so the channels read turn (y), nod (x), tilt (z) about those axes
+  head.rotation.order = "YXZ";
+  const faceMark = new THREE.Object3D();
+  faceMark.position.set(0, 0, 0.198);
+  head.add(faceMark);
+  head.userData.face = faceMark;
+
   // eyes: two small dark dashes, calm and a little smug
   for (const s of [-1, 1]) {
     const eye = new THREE.Mesh(new THREE.CapsuleGeometry(0.006, 0.032, 4, 8), mat("#3a2d25", 0.8));

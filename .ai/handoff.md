@@ -3,63 +3,92 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-T16 ("Closing map and greeting") is **DONE** (session 61). Every T16 system is built, wired and
-tuned: src/trail.js (groove geometry + neutralised vertex multipliers, lit rope core/glow/bulbs/
-star flares, eight map labels over-driven warm), src/greeting.js (sharp ortho overlay, fade
-636-639, purple->crimson 639-648), film.js defocus + warm bokeh-disc term, s17 blur ramp
-633-645, tree.js garlands with an opacity fade, main.js wiring. Final full check
-(out/check-t16-s61-final.log): 9 of 25 fail = colour 12.3/24.2 (pre-existing, T05c) + the 8
-external gates from commit 2b723da (ground-strict, stance, face, skin, things, black, trees, snow
-= T15b-T15f); every line that passed at session-60 start still passes (contract/cuts/repeat/
-place p50 1.1 p90 4.6/size 94%/horizon/side/slope/steady/boots/labels/glow/texts/player/errors/
-own work). S16 by-shot colour 12.0, S17 10.6 (per frame 10.1-11.4). Sheets S16-1/S16-2/S17-1/
-S17-2/S17-3 regenerated and looked at. The 526/531 grazing groove residual is ACCEPTED with a
-note (decisions.md session 61).
+T15b ("Head up, legs apart") is **PARTIAL** (session 62). Done and verified by a full check
+(out/check-t15b-s62.log, kept in /tmp only - out/ is gitignored; the numbers are in "Measured
+numbers" below):
+- **stance PASSES**: 0 of 517 frames crossed (was 219). Two mechanisms, per the task text:
+  (1) whole-shot board flip = boardYaw += pi with boardRoll/boardPitch sign-flipped at every key
+  (the (yaw+180,-roll,-pitch) equivalence M' = M*Ry(180): slope is mod 180, side reads the up-axis
+  which is unchanged, board box/ground/boots/steady invariant by the board's symmetry) on
+  src/shots/s01.js, s05.js, s14.js, s15.js (the shots crossed throughout; S15's flip leaves only
+  488-491 crossed, fixed by a small bodyTurn there);
+  (2) a NEW `bodyTurn` channel wired in src/main.js applyShot: `rider.root.rotation.y = yaw(tf) + bt`
+  and `rider.board.rotation.y = boardYaw(tf) - bt` - the board's WORLD orientation is untouched by
+  construction (slope/side/size/steady/boots cannot move) while the hips turn after the board.
+  Typed dense per frame on s06 (135-169), s07 (180-211), s10 (285-360), s12 (393-450), s15 (488-495)
+  by a branch-aware grid solve: stance(bt) = angle(Ry(th-bt)Rx(r)Rz(p)x_hat, Rz(lean)x_hat), target
+  78 deg, cap 80 deg, pick the min-|bt| branch with stance <= 84. The model was verified EXACT
+  against the rendered stance before typing (reproduce bt=0 cases to 0.1 deg).
+- **ground PASSES**: the 7 sunk frames (344-346 S10, 502-504/516 S15) were take-off/landing keys
+  where the typed nose-up pitch digs the tail ~0.4 under the snow and the trick target a = w*h passed
+  it through. One line in main.js: `a = w*h; if (a < -0.06) a = -0.06;` (the scale is about the
+  camera, so the picture holds).
+- **face marker added**: src/models/capybara.js - `head.rotation.order = "YXZ"`, an Object3D
+  `faceMark` at (0, 0, 0.198) (the T crossbar) added to head, `head.userData.face = faceMark`.
+  The face gate now measures: 43 of 84 key frames fail on head ORIENTATION (tilt and T position in
+  the head box) because the head still follows the body. faceShare needs <= 12 fails.
+- Everything that passed at session start still passes: place p50 1.4 / p90 5.4, size 93%, horizon,
+  side 1/46, slope 2/78 (the intended S15 end-on), steady (max 36 deg), boots 259/259, labels, glow,
+  texts, player, errors, cuts, repeat, contract, own work. Failing: face (43/84), skin (now
+  measurable - colour diffs, T15c), things, black, trees, snow, colour 12.4/24.1 (pre-existing).
 
-## Last session (61)
-1. Confirmed the starting check: 9 fails = colour + the 8 external gates, nothing else (log
-   out/check-t16-s61.log); compared S16-1/2 and S17-1/2/3 sheets from session 60 and named the
-   biggest differences per sheet (groove reading as a white pipe at map distance; garland dots
-   visible at 560-576 where the original is plain; greeting line 1 half-opacity pale pink at 639;
-   white bokeh blobs instead of gold spots at 645-674; tree band +5..+8 L over the original).
-2. Five cheap fixes, each verified on stills/sheets: groove profColor ridge 1.2->1.04, berms
-   1.14->0.97, ruts (0.66,0.73,0.9)->(0.55,0.62,0.82); greeting TO 642->639; garland dots get
-   material.opacity = min(1, k*1.2) with the "lit" light material transparent:true; COMP_FRAG
-   bokeh add multiplied by vec3(1,0.82,0.62) and uBokeh 2.5->3.5; "lit" look snow #dbe2e9->
-   #ced5dc, fir #aab4ad->#a2aca6.
-3. Verified: stills f526/546/560/600/618/633/645/674, compare S16 + S17 (logs
-   out/compare-s16-s61.log, out/compare-s17-s61.log), all five sheets opened, final full check.
-   The 618 vs 633 rope crops proved the lit rope keeps its warmth and sparkles through the fade
-   (the sheet-panel read was a downscale artefact, not a bug).
-4. The white "pads" under props on the map sheets were identified: the bell's designed snow heap
-   (T12 hill decor at [1.15,17.05]) plus the groove ring looping around each ornament - no stray
-   geometry.
+## Last session (62)
+1. Confirmed the starting check (9 fails = ground, stance, face, skin, things, black, trees, snow,
+   colour). Read the new gates in tools/film.mjs: FACE (head.userData.face: +z out of the face,
+   +y to the top; T within 0.2 of the head box, tilt within 20 deg, front >= -0.25 / -0.8 side /
+   <= 0 for "away"; 84 key frames, 2 of them "away" = 198, 351), stance (angle between the
+   bootR-bootL vector and the BODY's world x column; > 90 deg crossed; at most 25 of 517), and the
+   stricter ground (sunk = low < -0.1 outside the jump windows, at most 2 frames).
+2. Probed the rendered stance per frame (/tmp/stance-probe pattern): 219 crossed, in contiguous runs
+   per shot. Looked at the original frames (reference/frames 010/125/140/200/300/320/400/430/470/
+   500) and the remake stills at the same frames: the original keeps the chest ACROSS the board;
+   the remake's hips were twisted 90-170 deg from the board line in the crossed shots.
+3. Derived that the stance angle is independent of the rider's root yaw (it cancels: both vectors
+   rotate with it) and that boardYaw alone carries it; the flip equivalence and the bodyTurn
+   trick both follow. Verified the flip is render-preserving for slope (mod 180), side (up-axis),
+   box (symmetric), steady (turned() tolerates the half turn), boots, ground.
+4. Typed the flips + bodyTurn (two attempts: the first bodyTurn had the sign backwards for negative
+   boardYaw shots - stance' = folded(boardYaw - bt), so bt must take the branch of boardYaw's own
+   sign; the second attempt read contaminated channel values (the page had the wrong bt applied);
+   the third reads boardYaw/roll/pitch/lean from the shot FILES' tracks and solves per frame).
+   Result: 0 crossed, none in 85-90. Full check: stance and ground PASS, nothing regressed.
+5. Wrote the decisions.md entry for session 62. The head solve (the remaining half of T15b) was
+   NOT started: context ran out right after the stance verification.
 
 ## What is done / what is half-done
-DONE: all of T16 (see tasks.md session-61 note). Nothing of T16 is half-done.
-Owned elsewhere (do NOT fix inside a later task's pass): colour gate (T05c); the 8 external gates
-(T15b-T15f); wreath f333 / house f459 / banner2027 sliver framings (T20/T21); s04 fitLock O-map
-boardYaw 78/84/90 (offline-only); banner posts thick gold + saturated digits (T15d); S16 546
-compressed-course framing and the 526/531 grazing groove (accepted residuals).
+DONE: stance (0 crossed), ground (no sunk frames), the face MARKER (gate can measure).
+HALF-DONE: the face gate itself - the head orientation still follows the body (43/84 fail).
+Owned elsewhere (do NOT fix inside a later task's pass): colour gate (T05c); skin/things/black/
+trees/snow gates (T15c-T15f); wreath f333 / house f459 / banner2027 sliver framings (T20/T21);
+s04 fitLock O-map boardYaw 78/84/90 (offline-only); banner posts thick gold + saturated digits
+(T15d); S16 546 compressed-course framing and the 526/531 grazing groove (accepted residuals).
 
 ## Next step (the ONLY task next session)
-T15b "Head up, legs apart" (first [ ] task; T05c is blocked on T15/T19-T21):
-1. Add `head.userData.face`: an Object3D at the crossbar of the carved T, +z out of the face,
-   +y to the top of the head (capybara.js); the `face` gate measures the head with it.
-2. Make the head orientation independent of the body: keys.json `face` gives [x, y, tilt] for 84
-   key frames (tilt never > 22 deg); per key a turn (from x) and a nod (from y) RELATIVE TO THE
-   CAMERA, joined smoothly, then converted into the joint; in the S07/S10 spins it turns through
-   the back. Done-when: `check` passes face and stance, no line that passed fails;
-   `compare S04 S08 S12 S14 --zoom rider` shows an upright head looking where the original's looks.
-3. `stance` (legs crossed in 219/517 frames): a half turn about the board's own upright axis
-   (roll AND pitch change sign) uncrosses shots crossed throughout; elsewhere let the body turn
-   after the board. Mind the T10d lesson: a 180 lift must keep side/slope (lift by 2*pi or flip
-   roll+pitch signs together).
-4. `ground` take-off/landing depth: f344-346 (S10) and f502-504, f516 (S15) sink up to 0.41;
-   the gate wants <= 0.1 outside the jump windows - adjust the jump-window tracks or the board
-   height at those frames.
-Keep every line that passes: place/size/horizon/side/slope/steady/boots/labels/glow/texts/
-player/errors/cuts/repeat/contract.
+Finish T15b = the HEAD SOLVE so `check` passes `face` (<= 12 of the 84 face key frames may fail):
+1. Add the nod channel: in main.js applyShot next to headTurn/headTilt add
+   `rider.head.rotation.x = r.headNod ? r.headNod(tf) : 0;` (head rotation order is now YXZ:
+   turn = y, nod = x, tilt = z about the head's own axes).
+2. Write scripts/solve-head.mjs (offline, one page session): for each of the 84 face frames seek
+   with samples 1, measure the remake head box (copy the MEASURE vertex walk for "head" only),
+   read camera + head matrixWorld; then Newton-solve (nod, turn, tilt) so that faceMark's world
+   position projects to (box[0] + w[0]*(box[2]-box[0]), box[1] + w[1]*(box[3]-box[1])), the screen
+   tilt of faceMark's +y axis equals keys.json face[2] (deg, + = top leans right; 5 frames have
+   null tilt - skip that equation, keep tilt at its neighbour's value), and front = out.dot(cam - c)
+   >= -0.25 (-0.8 where face[0] < 0.03 or > 0.97). The two "away" frames (198, 351) only need
+   front <= -0.3: solve turn for that, keep nod/tilt. Forward kinematics in-page: set
+   head.rotation.set(nod, turn, tilt), head.updateWorldMatrix(true, false), read faceMark.matrixWorld
+   (position = e[12..14], up = e[4..6], out = e[8..10]), project with F.camera. ~4 Newton iterations
+   with finite-difference Jacobians; no re-seek inside a frame (pose is fixed per frame).
+3. Type the solutions: headNod/headTurn/headTilt tracks in s01-s15 keyed AT THE FACE FRAMES ONLY
+   (replace the existing headTurn/headTilt tracks; non-face keys interpolate). Then re-run the face
+   line via `check` (or an eval of the FACE expression per frame) and iterate on outliers; the head
+   box shifts slightly when the head turns - the 0.2 tolerance absorbs it, but re-measure once.
+4. Verify the Done-when sheets: `compare S04 S08 S12 S14 --zoom rider` (head upright, looking where
+   the original's looks, legs straight under the hips) + a full `check`; no line that passed at
+   session-62 start may fail (list in "Measured numbers").
+5. Watch (not gates): S10 by-shot place drifted 5.4 -> 7.3 from bodyTurn rotating the body box at
+   the spin keys (overall place still PASS); ground now reports "2 of 242 off" (S10 342 stands on
+   one end, 24 deg steep - inside the 3% budget). If a later pass touches S10 spin poses, re-look.
 
 ## The lit-label recipe (T14/T14b/T16 - keep it)
 A label reads only if (a) its glyph TEXTURE is white so the lit colour (over-driven above 1) can
@@ -69,67 +98,68 @@ from geometry.boundingBox. The uniform halo sprite stays faint (0.1). The warm l
 stays at 0.05. Map labels (trail.js) additionally carry material.color (1.9,1.5,1.05).
 
 ## Measured numbers
-- Session-61 final check: fails = {ground, stance, face, skin, things, black, trees, snow,
-  colour 12.3/24.2}; passes = the other 16 lines (place p50 1.1 / p90 4.6, size 94%, ground
-  242/242 outside the new take-off rule, boots 259/259, steady, side 1/46, slope 2/78).
-- Session-61 compare: S16 per frame 526 14.8, 531 13.0, 534 10.7, 540 8.7, 546 14.0, 554 10.2;
-  structure 0.28-0.32. S17 per frame 560 10.2, 576 10.5, 594 10.9, 618 11.4, 633 10.9, 639 10.4,
-  645 10.6, 660 10.1, 674 10.1; structure 0.30-0.37.
-- Map label meshes project within 2 px of the map.json boxes at f618 (limit 10) - verified session
-  60; no session-61 edit moves label anchors (boxes/camera fixed in trail.js).
-- Original samples: lit rope f600 row1000 = field 214,202,204 / shoulder 240,220,213 / mid
-  213,177,163 / core 254,254,242 (~8 px); unlit groove f546 = -70 line +15 shoulders; map label
-  stroke (255,238,210); greeting line1 (137,51,98) at 639 -> (144,0,63) at 645+; line2 (62,113,96).
-- S17 rest camera: pos [0,22.15,26.5], look [0,12.83,22.88], fov 40.85, focal 1719 px.
-- map.json schedules (typed): trailLight 557:0 -> 603:1; labels from/to 558/562, 566/570,
-  574/579, 580/585, 587/591, 595/600, 602/606, 608/612; fadeOut 628-634; blur 633-645;
-  greeting 636-639 fade + purple->crimson 639-648, boxes line1 [42,552,672,670] line2
-  [170,676,548,716].
+- Session-62 check (out/check-t15b-s62.log): PASS contract/cuts/repeat/place (p50 1.4, p90 5.4)/
+  size 93%/horizon/ground/side 1/46/slope 2/78/steady/stance 0/517/boots 259/259/labels/glow/texts/
+  player/errors/own work. FAIL face 43/84 (tilt + T-position errors, list in the log), skin (colour
+  diffs), things 8/10, black 17/113, trees 12/13, snow x0.23, colour 12.4 worst 24.1 (f134).
+- By-shot place: S07 3.2, S10 7.3 (was 5.4 - bodyTurn drift, see Next step 5), S12 2.2, rest <= 2.2.
+- Stance model (verified exact at bt=0): stance = acos( (Ry(th-bt)Rx(r)Rz(p)x_hat) . (cos lean,
+  sin lean, 0) / |Ry(th-bt)Rx(r)Rz(p)x_hat| ), th = boardYaw, r = boardRoll, p = boardPitch, all
+  radians, order YXZ; the rider's root yaw cancels.
+- Original face samples: keys.json face = [x, y, tilt] at 84 frames (82 arrays + 2 "away"), x
+  0.01-1.0, y 0.427-0.85, tilt -22..+10 deg, 5 null tilts; away = 198, 351.
+- S15 rest camera and the map.json schedules: unchanged from session 61 (see git history of this file).
 
 ## Rubric scores
-Not reviewed (T16 is a scene-content task; rubric scored in T18-T22).
+Not reviewed (T15b is a rider-rig task; rubric scored in T18-T22).
 
 ## Calibration (reuse this)
-- **The labels gate** (tools/film.mjs `letters`): local horizontal high-pass contrast of lit
-  glyphs vs background in the weaker half, >= x0.5; letters must not stay dark when info() glows.
-  (Map labels are NOT gated - only the object labels in keys.json are.)
-- **The steady gate**: TURNS reads board+body matrixWorld; 180-deg turn about the board upright = 0.
-- **The ground gate**: onSnow(f) = f < 501 && not in a jump window (+-2); low within [-0.1,+0.02],
-  tilt <= 7; >=97% of 242. The external commit (2b723da) tightened take-off/landing depth <= 0.1;
-  the fails there are T15b's.
-- **The slope/side/size gates**: as before (size 90% of 370 boxes within x0.75-x1.33).
+- **The face gate** (tools/film.mjs FACE/faceSays): head.userData.face must be an Object3D; +z out
+  of the face, +y to the top of the head; its world position inside the measured head box within
+  0.2 of keys.json face[0..1] (y unchecked when face[0] < 0.03 or > 0.97 = "side"), screen tilt of
+  +y within 20 deg of face[2] (null = unchecked), front >= -0.25 (-0.8 side, <= 0 for "away");
+  at least 85% of the 84 frames must fit.
+- **The stance gate**: angle(bootR-bootL, body world x column) <= 90 deg in at least 95% of frames
+  0-516 (at most 25). The rider's root yaw cancels; boardYaw/roll/pitch/lean carry it.
+- **The ground gate**: onSnow(f) = f < 501 and outside [165,186],[344,362],[501,518]; low within
+  [-0.1,+0.02], tilt <= 7, >= 97% of 242; PLUS sunk = low < -0.1 at the take-off/landing frames
+  (outside onSnow), at most 2 of them. The trick clamps a = max(w*h, -0.06).
+- **The steady gate**: TURNS reads board+body matrixWorld; 180-deg turn about the board upright = 0
+  (turned() is half-turn tolerant), so the whole-shot flips cost nothing there.
+- **The slope/side/size gates**: as before (size 90% of 370 boxes within x0.75-x1.33); a boardYaw
+  += pi flip is slope-preserving (mod 180) and side-preserving (up-axis unchanged).
 - Dense typing rule, glow recipes, fit notes, board Euler order YXZ, boardOff root-local, tracks
   keyed in FRAMES, track() monotone-clamped Hermite, applyShot resets every pose channel:
   unchanged from session 55 (git history of this file).
 - **Node-side canvas stub** for importing src/models (fit-t16-cam.mjs pattern): the 2d stub needs
   measureText/fillText/fillRect/beginPath/moveTo/lineTo/stroke/save/restore/translate/rotate/
-  createRadialGradient/createLinearGradient. trail.js/greeting.js are browser-only (lazy canvas
-  builds on first update, after loadFonts) - do NOT import them from offline fitters.
-- Camera solves for S16: scripts/fit-t16-cam.mjs. Re-run it if the cameras move.
+  createRadialGradient/createLinearGradient. trail.js/greeting.js are browser-only - do NOT import
+  them from offline fitters.
 - **Screen positions at a frame** (for identifying what a sheet shows): `node tools/film.mjs
   eval` projecting each object's getWorldPosition with camera; window.THREE is NOT exposed - take
   the Vector3 constructor from f.camera.position.constructor.
 
 ## Gotchas (carry forward every one that still applies)
+- **The stance sign trap**: stance' = folded(boardYaw - bt), so a bodyTurn bt must take the branch
+  of boardYaw's OWN sign (for negative boardYaw, bt = th + 78 deg branch, not th - 78). A wrong
+  branch makes the legs cross harder. Solve per frame from the shot FILES' tracks (not from the
+  page while a wrong bt is applied - the page then reads contaminated channels).
+- **fitLock in src/shots is OFFLINE-ONLY** (read by scripts/type-t10d.mjs and fit-t02.mjs, never by
+  the page): editing boardYaw tracks does not need fitLock updates for the gates, but a later
+  offline re-fit will fight the flips.
 - **Hand-built ribbons: wind them counter-clockwise seen from the camera's side** (the map
   cameras look DOWN); DoubleSide hides the bug but lights it wrong.
-- **A mesh's base material colour multiplies its vertex colours**: the groove's "white snake"
-  was a white base at 1.05-1.3 vertex colors over #ded5d7 field snow; session 61 then found
-  ridge/berm multipliers above 1 re-create a white PIPE at map distance - keep ridge/berm at
-  ~1.0 (field albedo) and let the ruts (0.55-0.82) and the berm shadows carry the carved read.
-- **Small bright dots do not survive a cascaded gaussian**: for bokeh discs blur the BRIGHT pass
-  with a disc kernel (5x5 taps at 1 quarter-res texel); 3x3 at 2 texels checkers. The disc add in
-  COMP_FRAG must be tinted warm (x vec3(1,0.82,0.62)) or it clips to white over the snow.
+- **A mesh's base material colour multiplies its vertex colours** (the groove white-pipe bug);
+  keep ridge/berm multipliers at ~1.0 and let ruts/berm shadows carry the carve.
+- **Small bright dots do not survive a cascaded gaussian**: bokeh discs blur the BRIGHT pass with a
+  disc kernel; the COMP_FRAG add must be tinted warm vec3(1,0.82,0.62) or it clips white.
 - **A label's glyph texture must be WHITE**; withLabel halo needs geometry.boundingBox; uniform
   halo sprite faint 0.1; label PointLight 0.05; MeshStandard labels need emissive; over-driven
-  material.color on the label mesh is what makes map names read pale gold.
-- **Fade a bright dot string with opacity, not colour alone**: a k-floor on the colour left
-  visible tan garland dots at 560-576 where the original's tree band is plain white; the "lit"
-  light material is transparent:true and main.js sets opacity = min(1, k*1.2).
-- **The greeting's alpha and its colour are separate ramps**: alpha 1 by 639 (original is full
-  purple there), purple->crimson 639-648.
-- **External commits land mid-session**: a gate that did not exist at your baseline is that
-  gate's task's work, but never let a gate that PASSED at baseline fail. `out/` is gitignored.
+  material.color on the label mesh makes map names read pale gold.
+- **Fade a bright dot string with opacity, not colour alone** (the garland-dot bug).
+- **The greeting's alpha and its colour are separate ramps** (alpha 1 by 639; purple->crimson 639-648).
+- **External commits land mid-session**: a gate that did not exist at your baseline is that gate's
+  task's work, but never let a gate that PASSED at baseline fail. `out/` is gitignored.
 - Start Chrome only through `tools/film.mjs`; NEVER two film.mjs commands in parallel; never pkill.
 - The offline fitters need the no-op document stub for the board canvas texture.
 - **Vector3.invert() is component-wise** - use Matrix4.invert() for camera inverses.
@@ -139,41 +169,41 @@ Not reviewed (T16 is a scene-content task; rubric scored in T18-T22).
   reset every light they touch. With `?film=1` the page must not run its own drawing loop. Never
   start Audio.play() at page load.
 - World convention: camera looks along -z, picture-right +x, up +y; snow y=0; rider yaw 0 faces
-  camera; lean + tips toward -x. No elbow/ankle/knee.
+  camera; lean + tips toward -x; the rider's LEFT is +x (chest +z). No elbow/ankle/knee.
 - Props with tracks starting mid-shot are CLAMPED parked at key 1. keys.json box names can be
   wrong (S09/S10 "bell" at 327/333 are wreath balls).
 - Decor: per-shot `decor` arrays; d.f windows; nosh stops shadow casting; each cut has its OWN
   camera (S16->S17 must stay continuous); the S15 banner is clipped full-width at 498/501/522/525.
-- Stale stills lie; compare panels are HALF the sheet width (a thin rope can read as a white band
-  when downscaled - crop the still before believing a sheet); size/horizon gates sample ONLY
-  keys.json key frames; `still` only overwrites listed frames; `strip` = evenly spaced frames,
-  ONE SHOT PER RUN. Still images land in shots/still/ (4-digit names), compare in shots/compare/.
+- Stale stills lie; compare panels are HALF the sheet width (crop the still before believing a
+  sheet); size/horizon gates sample ONLY keys.json key frames; `still` only overwrites listed
+  frames; `strip` = evenly spaced frames, ONE SHOT PER RUN. Still images land in shots/still/
+  (4-digit names), compare in shots/compare/.
 - The edit tool is atomic: one non-matching oldText applies NOTHING.
-- `tools/film.mjs eval "<js>"` - a bare `const` at top level is a SyntaxError: wrap in an IIFE.
+- `tools/film.mjs eval "<js>"` - the js is ONE argv token: pass it as "$(cat file)" with REAL
+  newlines (JSON.stringify escapes break it); a bare `const` at top level is a SyntaxError: wrap
+  in an IIFE.
 - HEAD notes: goggle visor in FRONT of the face opacity ~0.16 depthWrite false; T11 inner groups
-  0.72/0.83; T12 bell sunk in a snow heap (track y 0.30 + hill decor - the white dome under the
-  bell on the map is designed); T13 house roof snow on UPPER slope, banner digits gold
-  MeshStandard; T05b golds warm because metalness <= 0.4.
+  0.72/0.83; T12 bell sunk in a snow heap (designed); T13 house roof snow on UPPER slope, banner
+  digits gold MeshStandard; T05b golds warm because metalness <= 0.4; head rotation order YXZ with
+  faceMark at (0,0,0.198) = head.userData.face (T15b).
 - **S16->S17 the camera must be continuous** (the track ends exactly on the S17 rest camera).
-- The compressed course (~13.5 m vs the original's ~30 m) means map-scale object spreads differ
-  from the original's at non-map cameras (S16 546 middle L+13, 526 framing); only the keyed
-  boxes are gated - accept these.
-- The T15 transient groove (effects.js) needs riderVisible AND a path point in front of the
-  camera; at S15 522-525 it is off (rider behind camera), so the geometry groove owns that
-  stretch with no double-groove. At 496-516 both exist - checked clean on the 57 baseline sheets.
+- The compressed course (~13.5 m vs the original's ~30 m) means map-scale object spreads differ at
+  non-map cameras; only the keyed boxes are gated - accept these.
+- The T15 transient groove (effects.js) needs riderVisible AND a path point in front of the camera;
+  at S15 522-525 it is off, the geometry groove owns that stretch. At 496-516 both exist - clean.
 - Compare-sheet panel colours: judge a frame from a full-res still crop, never from the downscaled
-  sheet alone (session 61 mis-read the lit rope twice this way).
+  sheet alone.
 
 ## Known problems / blockers
-- **T05c (the only failing pre-existing check line)**: colour mean 12.3 vs limit 10, worst f134
-  24.2 - owned by T19/T20/T21. Do not attempt colour-only fixes.
-- **The 8 external gates** (ground-strict, stance, face, skin, things, black, trees, snow): owned
-  by T15b-T15f (commit 2b723da). T15b is next.
+- **T05c (the only failing pre-existing check line)**: colour mean 12.4 vs limit 10, worst f134
+  24.1 - owned by T19/T20/T21. Do not attempt colour-only fixes.
+- **The remaining external gates**: face (T15b, this task's other half), skin (T15c), things/black
+  (T15d), trees (T15e), snow (T15f).
 - Camera framing residuals: f333 wreath clips at the frame edge (T20); f459 the rider's arm
   covers the house sign (T21); banner2027 on the map reads a sliver vs the original (T21);
-  S16 546 course compressed (accepted); S16 526/531 grazing groove faint (accepted, session 61).
+  S16 546 course compressed (accepted); S16 526/531 grazing groove faint (accepted).
 - Banner posts thick bright gold + digits saturated at S16/S17 (unlit): T15d.
-- Ornaments lose chroma in the full blur at 660-674 (gaussian mix): accepted residual.
+- Ornaments lose chroma in the full blur at 660-674: accepted residual.
 - T15 residuals (accepted): S10 cloud ~half as dense at 357-360; S03/S04 spray softer/taller;
   S02 long rider shadow missing (T19).
 - T10c/T10 residuals accepted: see tasks.md notes.
