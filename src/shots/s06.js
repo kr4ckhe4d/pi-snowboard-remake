@@ -27,7 +27,9 @@ export default {
     // waypoint; 169 is the pop off the snow (the fit lifts it with pitch 0.41)
     boardYaw: track([[135, -0.46], [144, 2.3], [150, -0.88], [156, -2.97], [162, 0.74], [169, 1.51]]),
     boardRoll: track([[144, 0.25], [150, -0.21], [156, 0.41], [162, -0.37], [169, 0.28]]),
-    boardPitch: track([[144, 0.1], [150, -0.1], [156, -0.1], [162, 0.06], [169, 0.41]]),
+    // 164: flat waypoint (T10c sheet pass) - without it the 162->169 pop interpolation stands the
+    // board on one end (8 deg steep) at 164, the last frame the ground gate samples before 165
+    boardPitch: track([[144, 0.1], [150, -0.1], [156, -0.1], [162, 0.06], [164, 0.03], [169, 0.41]]),
     // T09 session 28 sheet: 144/150 lean harder onto the bauble (the original's torso is ~35 deg
     // over); 156 is the upright ride-left again (old 0.68 tilted the whole body into the pop).
     lean: track([[135, 0.1], [144, 0.52], [150, 0.56], [156, 0.4], [162, 0.01], [169, 0.2]]),

@@ -122,6 +122,11 @@ function boardTexture() {
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
+  // T10c: with the default flipY the canvas rows run the other way round the cross-section, so the
+  // snowflake band [11/22,19/22) landed on the geometric BOTTOM and the plain band on the top the
+  // boots stand on - the opposite of the original (top with snowflakes, plain underneath). flipY
+  // false puts the drawn band back on the deck; the pinstripes follow it to the top/side edges.
+  tex.flipY = false;
   return tex;
 }
 

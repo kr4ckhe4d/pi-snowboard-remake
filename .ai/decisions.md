@@ -732,3 +732,28 @@ Session 7 (T03a finish, strips S09-S11):
   to keep the typed tracks exactly the fit.
 - NOT done: the T10c Done-when sheets (compare/strip S05 S06 S07 S08 S12 S14 + a glance at the
   rest) - the only remaining T10c work.
+
+## Session 43 (T10c sheet pass, round 1)
+- Board canvas texture flipY=false in capybara.js boardTexture(): the snowflake/Stripe band drawn
+  at canvas rows 128-221 landed on the geometric BOTTOM with the default flipY (v = 1 - row/256),
+  so the deck the boots stand on was plain and the underside carried the snowflakes - opposite of
+  the original (frames 483/306/507 show a snowflake top) and of project.md's table. flipY false
+  puts the drawn band back on the deck; verified with `object board` (stripe groups now at both
+  ends of the deck). The pinstripes follow to the top/side edges.
+- Flat pitch waypoints s06 [164, 0.03] and s15 [500, 0.1]: the last two ground-gate failures were
+  interpolation between fitted keys (8 deg and 18 deg steep on one end). 164 is the only onSnow
+  frame between 162 and the pop window (165-186 excluded as jump +-2); in S15 everything >=501 is
+  excluded (f < 501), so 500 was the last sampled frame. check now: ground 0/242.
+- Nose re-sign experiment: the T10c fit determines boardYaw only mod pi (the board's ends are
+  alike), so consecutive fitted keys can carry opposite nose assignments and the typed track then
+  sweeps ~180-345 deg between keys - visible on the strips as the board sweeping through the
+  camera-facing stub (S05 129 edge-on sliver, S02 blips at 36-38 and 45, S04 tilt wobble 83/93).
+  Re-signing a key by +-pi (same line, same box) removes the sweep BUT is NOT render-preserving
+  once roll/pitch tilt the board: the horizontal part of the face normal flips against the view,
+  so the side gate moved (66 S03, 102 S04, 264 S09) and the slope gate (90 S04, 66 S03). Those
+  five were reverted to the fit; the re-signs were KEPT only where check stayed at 0/46 and
+  0/68: s03 77, s04 119, s11 384, s02 39/49 (+ holds at 35/44), s05 120/126. RULE for later:
+  any boardYaw re-sign must be verified with a check run before keeping.
+- S02 geometry: camera at y 0.2 compresses the board's screen line (k ~0.06), so only yaw near
+  +-90 deg (board pointing at the camera) is visible as a stub; the fix there is holds plus
+  re-signs so the path crosses +-90 deg fast or not at all.

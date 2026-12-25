@@ -41,7 +41,11 @@ export default {
     yaw: track([[32, 0], [49, 0]]),
     // T10c fit (out/fit-t10c-run2.txt, YXZ order): yaw about the vertical, roll the carve about
     // the length, pitch the nose; the board lies flat on the snow running the measured way
-    boardYaw: track([[32, -0.85], [39, 3.16], [49, 0.03]]),
+    // T10c sheet pass: the grazing camera (y 0.2) compresses the board's screen line (k ~0.06),
+    // so only the stub orientations near +/-90 deg are visible; hold at 32-35 and re-sign 39/49
+    // by -pi (render-preserving) so the path never crosses a stub slowly: the raw track swept
+    // through +90 deg at 36-38 and +92 deg at 45 (the edge-on blips on the strip)
+    boardYaw: track([[32, -0.85], [35, -0.85], [39, -3.12], [44, -3.11], [49, -3.11]]),
     boardRoll: track([[32, 0.11], [39, 0.19], [49, 0.01]]),
     boardPitch: track([[32, 0.02], [39, 0], [49, 0.02]]),
     lean: track([[32, 0.07], [39, 0.07], [49, 0.14]]),

@@ -66,6 +66,9 @@ export default {
     // behind the bell), and the board diagonal nose-near at 240, crossing flat after
     armL: track([[240, [1.6, -0.3, 0]], [249, [1.25, 0, 0]], [258, [1.2, 0, 0]], [264, [1.2, 0, 0]], [272, [0.4, 0, 0]]]),
     armR: track([[240, [1.0, 0, 0]], [249, [1.25, 0, 0]], [258, [1.2, 0, 0]], [264, [1.0, 0.15, 0]], [272, [1.1, 0, 0]]]),
+    // T10c sheet pass: nose re-sign 264 by -pi (render-preserving); the raw ~pi delta swept the
+    // board through the camera-facing stub at 261-262
+    // 264 kept at the fit: the -pi re-sign flipped the side gate (264 should show the top)
     boardYaw: track([[240, -0.63], [249, -0.8], [258, -0.65], [264, 2.5], [272, -0.6]]),
     boardRoll: track([[240, -0.69], [249, -0.24], [258, 0.06], [264, -0.45]]),
     boardPitch: track([[240, -0.12], [249, 0], [258, -0.04], [264, 0.1]]),

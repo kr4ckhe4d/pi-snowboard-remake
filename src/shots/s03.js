@@ -40,7 +40,12 @@ export default {
     // board yaw sign flips there (session-28's -0.68 put the nose near-right); 60+ was right.
     // T10c fit (out/fit-t10c-run2.txt, YXZ order); 54 has no board box (the gift hides it) and
     // keeps its old value as the interpolation waypoint
-    boardYaw: track([[51, -0.98], [54, 0.4], [60, -1.2], [66, 1.89], [72, -1.26], [77, 1.96]]),
+    // T10c sheet pass: nose re-signs 66/77 by -pi (render-preserving at the keys); removes the
+    // ~pi sweeps between keys that showed as a foreshortened board at 53-57/73-76 on the strip
+    // 77 re-signed by -pi (no gate moved); 66 kept at the fit: the -pi re-sign there flipped the
+    // side gate (66 should show the top) - a nose swap is NOT render-preserving when roll/pitch
+    // tilt the normal against the view
+    boardYaw: track([[51, -0.98], [54, 0.4], [60, -1.2], [66, 1.89], [72, -1.26], [77, -1.18]]),
     boardRoll: track([[51, 0.71], [60, 0.46], [66, -0.53], [72, 0.59], [77, 0.38]]),
     boardPitch: track([[51, -0.13], [60, -0.1], [66, 0.09], [72, -0.11], [77, -0.09]]),
     // T09 session 28 strip: the fitter's 1.15 at 54 laid the body horizontal (the gift hides the

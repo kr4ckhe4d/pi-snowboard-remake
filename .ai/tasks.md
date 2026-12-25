@@ -380,6 +380,17 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   PASS, side 0/46 PASS, boots PASS, place p50 1.1/p90 4.6, size 95%, colour pre-existing 12.2/24.2
   (log out/check-t10c-typed.log). DONE-WHEN GATES MET; only the Done-when sheets (compare/strip
   S05/S06/S07/S08/S12/S14 + glance S01-S04/S09-S11/S13/S15) remain.
+  NOTE session 43: SHEET PASS ROUND 1 - all six Done-when sheets (compare --zoom rider) and all
+  twelve strips looked at; board texture flip fixed (flipY=false, pattern back on the deck, the
+  original's top is the snowflake one); flat waypoints s06 [164,0.03] / s15 [500,0.1] -> ground
+  0/242; S05 345-deg wrap re-signed; nose re-signs kept only where check stayed 0/46 and 0/68
+  (s03 77, s04 119, s11 384, s02 39/49+holds, s05 120/126) - a +-pi swap is NOT render-preserving
+  with roll/pitch tilt (it moved side at 66/102/264 and slope at 90/66, those reverted). End
+  check (out/check-t10c-sheets3.log): ground 0/242, slope 0/68, side 0/46, boots 259/259, place
+  p50 1.1/p90 4.6, size 94% (95% at session start, still PASS), colour pre-existing 12.2/24.2.
+  LEFT: re-run the strips of S02/S03/S04/S05/S09/S11 to confirm the re-signs removed the stubs and
+  added no new artifact (the strips on disk predate the last reverts); optional residuals logged
+  in the handoff (S04 wobble 83-88/97-101, S02 stub 36-38, boot sole pads -> T19).
 
 ## Part 4: the things
 

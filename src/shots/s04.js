@@ -47,7 +47,13 @@ export default {
     // every one of them, so the body turns back to ~0 while lean/headTurn carry the carve.
     // T10c fit (out/fit-t10c-run2.txt, YXZ order): the board lies flat on the snow running the
     // measured way; 96 has no board box and keeps its old value as the waypoint
-    boardYaw: track([[78, -0.06], [84, -0.62], [90, 2.64], [96, 1.07], [102, 4.63], [108, 1.68], [114, 2.19], [119, 6.14]]),
+    // T10c sheet pass: nose re-signs (90/102/119 by -pi, the board is symmetric so the rendered
+    // line/side/box at the keys do not move) - the raw fit deltas of ~pi made the board sweep
+    // through the camera-facing stub between keys (the tilt wobble at 83/93 on the strip).
+    // 119 re-signed by -pi (no gate moved); 90/102 kept at the fit: the -pi re-signs moved the
+    // slope gate at 90 (+20 vs -5) and the side gate at 102 - a nose swap is NOT render-preserving
+    // when roll/pitch tilt the normal against the view
+    boardYaw: track([[78, -0.06], [84, -0.62], [90, 2.64], [96, 1.07], [102, 4.63], [108, 1.68], [114, 2.19], [119, 3.0]]),
     boardRoll: track([[78, -0.69], [84, -0.85], [90, 0.82], [102, -0.83], [108, 0.05], [114, 0.31], [119, 0.78]]),
     boardPitch: track([[78, 0.13], [84, 0.13], [90, -0.13], [102, -0.03], [108, -0.09], [114, 0.09], [119, -0.1]]),
     // T09 session 29: 114 is still the deep carve of the original (body ~50 deg off vertical,

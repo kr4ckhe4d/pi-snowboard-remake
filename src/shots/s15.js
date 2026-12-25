@@ -79,7 +79,9 @@ export default {
     ]),
     // T10c fit (out/fit-t10c-run2.txt): the hop under the banner tilts the board towards the
     // camera (501 pitch 0.40, board h 169 px); the fit replaces the old by-eye values
-    boardPitch: track([[488, -0.05], [492, -0.13], [498, 0.02], [501, 0.4], [504, 0.16], [507, -0.01], [510, -0.13], [513, -0.02], [516, 0.06], [525, 0]]),
+    // 500: flat waypoint (T10c sheet pass) - the 498->501 hop tilt interpolated to 18 deg steep at
+    // 500, the last frame the ground gate samples before the jump window; the original is flat there
+    boardPitch: track([[488, -0.05], [492, -0.13], [498, 0.02], [500, 0.1], [501, 0.4], [504, 0.16], [507, -0.01], [510, -0.13], [513, -0.02], [516, 0.06], [525, 0]]),
     // T10c fit (out/fit-t10c-run2.txt); 495/497/525 keep their old offsets (no board box there)
     boardOff: track([
       [488, [0.33, -0.02, 0.03]], [492, [0.27, -0.04, 0.04]], [495, [0.15, -0.02, 0.03]],

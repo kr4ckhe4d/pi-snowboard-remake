@@ -44,7 +44,9 @@ export default {
     yaw: track([[361, -0.6], [366, -0.3], [372, 0.1], [384, 0.1], [392, 0.1]]),
     // T10c fit (out/fit-t10c-run2.txt, YXZ order); 366 is covered and keeps its old values as
     // the waypoints
-    boardYaw: track([[361, 0.84], [366, 0.4], [372, -0.9], [384, 2.23], [392, -0.94]]),
+    // T10c sheet pass: nose re-sign 384 by -pi (render-preserving); the raw ~pi deltas swept the
+    // board through the camera-facing stub at 378-381
+    boardYaw: track([[361, 0.84], [366, 0.4], [372, -0.9], [384, -0.91], [392, -0.94]]),
     boardRoll: track([[361, 0.07], [372, 0.04], [384, 0.03], [392, -0.1]]),
     boardPitch: track([[361, 0.13], [366, 0], [372, -0.09], [384, 0.09], [392, -0.08]]),
     // T10 session 31: boardOff y 0.02 = the sole on the deck and the deck on the snow (the old

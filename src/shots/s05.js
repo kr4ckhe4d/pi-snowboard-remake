@@ -25,7 +25,10 @@ export default {
     pos: track([[120, [0.0, -0.04, -3.3]], [126, [0.01, -0.07, -3.67]], [134, [0.15, -0.05, -3.73]]]),
     yaw: track([[120, -0.1], [126, 0.05], [134, 0.2]]),
     // T10c fit (out/fit-t10c-run2.txt, YXZ order): flat on the snow, top showing, running +34..+42
-    boardYaw: track([[120, -4.14], [126, -4.22], [134, 1.81]]),
+    // T10c fit values re-signed by +2pi on 120/126 (sheet pass): the board is symmetric, so
+    // -4.14/-4.22 are the same rotations as 2.14/2.06; typed raw they made the 126->134 gap a
+    // 345 deg spin (the strip showed the board edge-on at 129). Short way is -14 deg.
+    boardYaw: track([[120, 2.14], [126, 2.06], [134, 1.81]]),
     boardRoll: track([[120, 0.63], [126, 0.26], [134, 0.39]]),
     boardPitch: track([[120, 0.12], [126, 0.1], [134, 0.1]]),
     lean: track([[120, -0.02], [126, -0.04], [134, 0.21]]),
