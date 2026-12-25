@@ -6,7 +6,7 @@ import { FPS, DURATION, shotAt, clamp } from "./timeline.js";
 import { buildScene, SNOW_COLOR } from "./scene.js";
 import { makeSky } from "./sky.js";
 import { makeSnow } from "./snow.js";
-import { makeCapybara } from "./models/capybara.js";
+import { makeCapybara, HIP_Y, LEG_LEN } from "./models/capybara.js";
 import { makeTreeModel, lookMaterials, treeGeometry, treeYaw, PARTS as TREE_PARTS } from "./models/tree.js";
 import { makeGift } from "./models/gift.js";
 import { makeSnowman } from "./models/snowman.js";
@@ -114,6 +114,14 @@ function shadeWindow(mod, tf0) {
 // ---- the cast: one rider rig and one group per thing; shots switch visibility and places
 const rider = makeCapybara();
 scene.add(rider.root);
+// T10b: the rider's rest scale (the rig is built at 1.15); the ground trick multiplies it
+const RIDER_BASE = rider.root.scale.x;
+const DOWN = new THREE.Vector3(0, -1, 0);
+const _v = new THREE.Vector3(), _d = new THREE.Vector3();
+// T10b ground: the three jumps of the clip (tools/film.mjs); outside them the board lies on the
+// snow, inside them it keeps the height its own track gives it
+const JUMP_FRAMES = [[167, 184], [346, 360], [503, 516]];
+const smooth01 = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
 const factories = {
   gift: makeGift, snowman: makeSnowman, bauble: makeBauble, stocking: makeStocking,
@@ -323,6 +331,9 @@ function applyShot(mod, t) {
   const tf = t * FPS; // the shot tracks are keyed in frames
   const v = r.pos ? r.pos(tf) : [0, 0, 0];
   rider.root.position.set(v[0], v[1], v[2]);
+  // T10b: the ground trick below scales the root about the camera; seek() draws several times,
+  // so the rest scale is reset with every other channel or the scale would accumulate
+  rider.root.scale.setScalar(RIDER_BASE);
   rider.root.rotation.y = r.yaw ? r.yaw(tf) : 0;
   rider.board.rotation.x = r.boardRoll ? r.boardRoll(tf) : 0;
   rider.board.rotation.y = r.boardYaw ? r.boardYaw(tf) : 0;
@@ -353,6 +364,45 @@ function applyShot(mod, t) {
   rider.head.scale.setScalar(r.headScale ? r.headScale(tf) : 1);
   const bo = r.boardOff ? r.boardOff(tf) : [0, 0, 0];
   rider.board.position.set(bo[0], bo[1], bo[2]);
+  // T10b: the boots hang on the board, so the legs must reach from the hips (body space) down to
+  // the boots (board space): each leg group is placed at its hip and stretched to the boot
+  rider.root.updateMatrixWorld(true);
+  for (const name of ["legL", "legR"]) {
+    const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
+    const lg = rider.legs[name];
+    const hx = name === "legL" ? -0.11 : 0.11;
+    boot.localToWorld(_v.set(0, 0.1, 0));
+    rider.body.worldToLocal(_v);
+    _d.set(_v.x - hx, _v.y - HIP_Y, _v.z);
+    const L = _d.length() || 1e-6;
+    lg.position.set(hx, HIP_Y, 0);
+    lg.quaternion.setFromUnitVectors(DOWN, _d.multiplyScalar(1 / L));
+    lg.scale.set(1, L / LEG_LEN, 1);
+  }
+  // T10b ground: enlarging the whole rider about the CAMERA by k = (H - a) / (H - h) leaves every
+  // projected box untouched (the points only slide along their view rays) but brings the board's
+  // lowest point h down to a: 0 on the snow, its own track height inside the jumps
+  if (rider.root.visible) {
+    let h = 1e9;
+    const skip = new Set([rider.boots.bootL, rider.boots.bootR]);
+    const walk = m => {
+      if (skip.has(m)) return;
+      const p = m.isMesh && m.visible && m.geometry?.attributes.position;
+      if (p) for (let i = 0; i < p.count; i++) { _v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); if (_v.y < h) h = _v.y; }
+      for (const c of m.children) walk(c);
+    };
+    walk(rider.board);
+    const H = camera.position.y;
+    let w = 0;
+    for (const [A, B] of JUMP_FRAMES) w = Math.max(w, Math.min(smooth01(tf - (A - 2.5)), 1 - smooth01(tf - (B + 1.5))));
+    let k = (H - w * h) / (H - h);
+    if (!(k > 0.3) || k > 3) k = 1;
+    if (k !== 1) {
+      const C = camera.position;
+      rider.root.position.sub(C).multiplyScalar(k).add(C);
+      rider.root.scale.setScalar(RIDER_BASE * k);
+    }
+  }
   applyLight(mod);
   for (const [id, g] of decorCache) g.visible = id === mod.id;
   for (const [id, g] of shadeCache) g.visible = id === mod.id;
@@ -538,6 +588,8 @@ let player = null;
       get head() { return rider.head; },
       get body() { return rider.body; },
       get board() { return rider.board; },
+      get bootL() { return rider.boots.bootL; },
+      get bootR() { return rider.boots.bootR; },
       gift: objects.gift, snowman: objects.snowman, bauble: objects.bauble,
       stocking: objects.stocking, bell: objects.bell, wreath: objects.wreath,
       beanie: objects.beanie, house: objects.house,

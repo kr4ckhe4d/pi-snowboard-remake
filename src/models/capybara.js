@@ -17,6 +17,10 @@ const mat = (color, rough = 0.75) => new THREE.MeshStandardMaterial({ color, rou
 // T03d: the stand-in read ~15% small against the measured boxes (head 0.84, body 0.90, board 0.80);
 // scale the whole rig up about the board so head/body/board centred nearer 1.0.
 const RIDER_SCALE = 1.15;
+// T10b: the leg bridge (hip anchor to boot anchor) lives in main.js applyShot; the hip anchors
+// are body-local, LEG_LEN the rest length of the trouser capsule between them
+export const HIP_Y = 0.30;
+export const LEG_LEN = 0.226;
 
 // ---- board: parametric slab with rocker tips and rounded plan ends. Cross-section is a
 // rounded rectangle (flat top/bottom, rounded corners); v runs around it so one canvas texture
@@ -133,46 +137,64 @@ export function makeCapybara() {
   const jacketMat = mat(C.jacket, 0.8);
   const pantsMat = mat(C.pants, 0.9);
 
-  // ---- boots (T08): blue mass, black sole sunk into the deck, two silver buckle straps
+  // ---- boots (T08, T10b): blue mass, black sole, two silver buckle straps. T10b: the boots are
+  // STRAPPED TO THE BOARD - each hangs in its own group on the board at +/-0.12 along the deck,
+  // the group origin at the sole bottom sunk 0.005 into the deck (deck top is y 0.049 at the
+  // middle); the tool measures the soles against the deck in the board's own space.
   const bootMat = mat(C.boots, 0.65);
   const soleMat = mat(C.sole, 0.9);
+  const boots = {};
   for (const s of [-1, 1]) {
+    const bg = new THREE.Group();
+    bg.position.set(s * 0.12, 0.044, 0);
     const sole = new THREE.Mesh(new THREE.BoxGeometry(0.132, 0.026, 0.20), soleMat);
-    sole.position.set(s * 0.12, 0.005, 0);
-    body.add(sole);
+    sole.position.set(0, 0.013, 0);
+    bg.add(sole);
     const boot = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 12), bootMat);
     boot.scale.set(0.85, 0.95, 1.3);
-    boot.position.set(s * 0.12, 0.085, 0);
-    body.add(boot);
+    boot.position.set(0, 0.093, 0);
+    bg.add(boot);
     const vamp = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), mat(C.bootLite, 0.7));
     vamp.scale.set(0.85, 0.6, 0.7);
-    vamp.position.set(s * 0.12, 0.115, 0.08);
-    body.add(vamp);
+    vamp.position.set(0, 0.123, 0.08);
+    bg.add(vamp);
     // two buckle straps hugging the boot's elliptical cross-section at each height
-    for (const [by, sx, sz] of [[0.06, 0.78, 1.23], [0.10, 0.81, 1.28]]) {
+    for (const [by, sx, sz] of [[0.068, 0.78, 1.23], [0.108, 0.81, 1.28]]) {
       const strap = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.008, 6, 18), mat(C.silver, 0.4));
       strap.rotation.x = Math.PI / 2;
       strap.scale.set(sx, sz, 1);
-      strap.position.set(s * 0.12, by, 0);
-      body.add(strap);
+      strap.position.set(0, by, 0);
+      bg.add(strap);
       const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.024, 0.014), mat(C.white, 0.35));
-      buckle.position.set(s * 0.12, by, 0.096);
-      body.add(buckle);
+      buckle.position.set(0, by, 0.096);
+      bg.add(buckle);
     }
-    // ---- leg (T08): cream puffy trouser with a quilted knee pad
-    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.12, 4, 12), pantsMat);
-    leg.position.set(s * 0.12, 0.20, 0);
-    body.add(leg);
+    board.add(bg);
+    boots[s < 0 ? "bootL" : "bootR"] = bg;
+  }
+
+  // ---- legs (T08, T10b): cream puffy trouser with a quilted knee pad, in a group per side whose
+  // origin is the hip anchor; applyShot reaches each group from the hip down to its boot, so the
+  // legs follow the board however it turns and the body however it leans
+  const legs = {};
+  for (const s of [-1, 1]) {
+    const lg = new THREE.Group();
+    lg.position.set(s * 0.11, HIP_Y, 0);
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, LEG_LEN - 0.15, 4, 12), pantsMat);
+    leg.position.y = -LEG_LEN / 2;
+    lg.add(leg);
     const pad = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), mat(C.pad, 0.9));
     pad.scale.set(0.95, 1.2, 0.5);
-    pad.position.set(s * 0.12, 0.185, 0.052);
-    body.add(pad);
-    for (const ry of [0.16, 0.185, 0.21]) {
+    pad.position.set(s * 0.01, -0.115, 0.052);
+    lg.add(pad);
+    for (const ry of [0.14, 0.115, 0.09]) {
       const rib = new THREE.Mesh(new THREE.CapsuleGeometry(0.0045, 0.075, 3, 6), mat(C.rib, 0.9));
       rib.rotation.z = Math.PI / 2;
-      rib.position.set(s * 0.12, ry, 0.082);
-      body.add(rib);
+      rib.position.set(s * 0.01, -ry, 0.082);
+      lg.add(rib);
     }
+    body.add(lg);
+    legs[s < 0 ? "legL" : "legR"] = lg;
   }
 
   // ---- jacket (T08): puffy lathe body, hem band, collar, silver zip, drawcords, pocket zips
@@ -361,5 +383,5 @@ export function makeCapybara() {
   }
   head.add(gRim);
 
-  return { root, head, body, board, arms, goggleMat };
+  return { root, head, body, board, arms, boots, legs, goggleMat };
 }

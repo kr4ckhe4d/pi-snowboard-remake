@@ -34,7 +34,9 @@ export default {
   // keeps these channels at these values and moves only root, lean and board offset
   fitLock: { yaw: 0, boardYaw: 0 },
   rider: {
-    pos: track([[32, [-0.18, 0, -3.53]], [39, [-0.18, 0, -3.53]], [49, [-0.16, 0.01, -3.37]]]),
+    // T10b recenter: root dropped and pushed out with the boots on the board (fit-t02 --recenter,
+    // boxes measured like the tool: body with boots, board without)
+    pos: track([[32, [-0.17, -0.1, -3.64]], [39, [-0.18, -0.1, -3.66]], [49, [-0.15, -0.1, -3.42]]]),
     yaw: track([[32, 0], [49, 0]]),
     boardYaw: track([[32, 0], [49, 0]]),
     lean: track([[32, 0.07], [39, 0.07], [49, 0.14]]),
@@ -44,7 +46,7 @@ export default {
     armL: track([[32, [1.35, 0, 0]], [39, [1.4, 0, 0]], [49, [1.45, 0, 0]]]),
     armR: track([[32, [1.3, 0, 0]], [39, [1.35, 0, 0]], [49, [1.4, 0, 0]]]),
     headTilt: track([[32, 0.45], [39, 0.45], [49, 0.45]]),
-    boardOff: track([[32, [0.1, 0.05, -0.45]], [39, [0.1, 0.07, -0.43]], [49, [0.08, 0.04, -0.45]]])
+    boardOff: track([[32, [0.07, 0.07, -0.45]], [39, [0.09, 0.08, -0.45]], [49, [0.07, 0.07, -0.33]]])
   },
   decor: [
     // T05: the sunset trees stand in the glow: backlit snow, pale lavender, not dark fir
