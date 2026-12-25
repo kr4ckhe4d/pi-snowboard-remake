@@ -425,6 +425,11 @@ function applyShot(mod, t) {
   // anything wrote it; the base is 0, nothing else ever writes it)
   rider.body.position.x = 0;
   rider.body.rotation.z = r.lean ? r.lean(tf) : 0;
+  // T15k: unifyRider writes body.quaternion (the derived jacket axis carries its own yaw); the
+  // rotation syncs back from it, so y must be reset like x and z or the next call would read the
+  // previous seek's derived yaw as the channels' pose and the head's line of sight would feed on
+  // itself (the repeat gate caught exactly that: 2.86 of 255)
+  rider.body.rotation.y = 0;
   rider.head.rotation.z = r.headTilt ? r.headTilt(tf) : 0;
   // T15b: headNod pitches the head about its own x (the head rotation order is YXZ: turn = y,
   // nod = x, tilt = z), so the face can stay level while the body leans or spins
