@@ -1282,6 +1282,60 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   applied here. Done-when re-verified without a new run: the working tree is byte-identical to the
   checked code (e9e9b09; zero diff in src/ tools/ index.html) and out/check-t15u-s122.log already
   shows face/skin/boots/things/place all PASS plus the looked-at sheets.
+- [ ] **T15v How the board lies on the snow.** (added from outside the loop by Claude; T15v, T15w and T15x come before T15s3 and
+  everything below) The user's one wish for this film: the board must not look as if it floats. In 26 of 60 key frames we see
+  it from another side than in the original. There it lies flat and we look onto its top; yours is rolled 30 to 50 degrees onto
+  its far edge and shows us its whole underside (f90, f204, f339 to f351), so it seems to stand in the air. New line `lean`: the
+  angle at which we see the deck, + onto its top, - onto its underside, for 60 key frames (`see` in `reference/keys.json`;
+  `compare` prints both). `ground` now also refuses a board that is rolled more than 40 degrees off the snow.
+  - Write `scripts/solve-lean.mjs`: at every key frame with `see`, turn the board about its own length (its local x) until we see
+    it at that angle, but never more than 35 degrees off the snow; key frames without `see` keep their roll; between the key
+    frames of a shot the turn runs linearly. Its direction and its place do not change, so `slope`, `place` and `steady` stay.
+  - Take the board's world quaternion from `__film.objects.board`, multiply the turn from the right, take the parent's off and
+    write boardRoll, boardYaw and boardPitch for every frame. The board's rotation order is YXZ; boardYaw gets `bodyTurn` added
+    again; of the two equal sets of angles take the one nearer to the frame before, or the channels jump.
+  - A trial from outside got all 60 right in one go, with `side`, `slope`, `steady`, `ground` and `boots` still passing. The head may
+    look a little elsewhere afterwards and some legs may be short: that belongs to T15w, the next task.
+  Done when: `check` passes `lean`, `ground`, `side`, `slope`, `steady`, `boots` and `deck`; `compare S04 S07 S10 --zoom rider` looked
+  at: at f90, f204, f342 and f348 the board lies on the snow (or in the air) the way the original's does.
+- [ ] **T15w The head: his face, its size and where he looks.** (added from outside the loop by Claude) The eye goes to his face
+  first and nothing measured it until now. New line `portrait`: the head is scaled to its own box and compared with the
+  original's cell by cell; you have 13.4, the trial 10.3, wanted 11.2. `face` is stricter (the T within 0.13 of the head box, 15
+  degrees, at most a third of a shot may miss it) and so is `rider` (x0.86 to x1.16). hw = the head's width from cup to cup.
+  - The face is too narrow, he looks out of a tube. In percent of the head box at f120, x from the left, y from the top: opening of
+    the hood x13-88 y17-99, a rounded square, widest at y50 to 78 (0.72 to 0.75 hw, yours 0.55); the hood is only a thin soft rim
+    around it, x8-93, its top at y7. Muzzle x33-73 y47-97, hardly darker than the cheeks, soft edge. Eyes: dark grey bars (#4f4644)
+    0.10 hw long and 0.035 thick, 0.225 hw left and right of the middle, 0.17 hw above the crossbar of the T (yours 0.07 too high),
+    the inner ends 12 to 15 degrees lower. Ears x14-27 and x73-86 y10-24, lighter inside; tuft x41-59 y1-8.
+  - Goggles x11-91 y29-59: the upper edge dips to y37 in the middle, the lower one rises to y46 over the nose, the ends are round and
+    high (y36 to 52), not pointed; a thin pale rim, the lens almost clear. They follow the wider face.
+  - Where he looks: `scripts/solve-head.mjs` does not fit the new model any more. Nod, turn and tilt are applied before
+    `unifyRider`, so they act in the frame of the boots (`baseQuat` after the root's rotation), not in the turned chest; the T sits
+    at y -0.03 z 0.198, not straight ahead; the head turns about its middle (`cHead`), not about its origin. So he looks up at f120
+    to f134 and to the wrong side at f144 and f150. Correct these three and solve all 85 key frames again: every one fits.
+  - His size and height: at every key frame with a whole head, divide `build` by the head's size beside the original's (`compare`
+    prints it), shift `headLift` by the difference in height, solve the gaze again; after three rounds the size is within 5% and
+    the height within 2% of a head.
+  - The jacket hides his chin in 24 of 84 key frames, in the original never. In `unifyRider`, where head and board are closer than
+    the shortest legs, the head slides along its line of sight to the far side and he leans away from us. Take the near side
+    (towards the camera), unless the jacket would then lean more than 60 degrees from the board's upright; and let the legs fold to
+    a fifth of their length instead of a half.
+  Done when: `check` passes `portrait`, `face`, `rider`, `goggles`, `lens`, `skin`, `legs`, `posture`, `stance`, `place`, `size` and `lean`;
+  `compare S05 S06 S10 S13 --zoom rider` looked at: his whole face can be seen, no jacket over the chin.
+- [ ] **T15x Mittens, boots and the top of the board.** (added from outside the loop by Claude) These bullets of T15q had no number
+  and were left out. hw = the head's width.
+  - Mittens: the rounded ends of the sleeves in the jacket's own colour, 0.17 hw wide (`build` measures them now: 0.13 to 0.23; yours
+    0.31, boxing gloves), each with a small thumb; the sleeve is 0.2 hw thick at the shoulder and narrows evenly to the mitten.
+  - Boots (f32, f49 and f120 show them best): one round shoe 0.6 hw long, 0.37 wide, 0.33 high; the toe is 0.2 hw high and round and
+    rises smoothly to the ankle, where a soft collar closes round the trouser leg; a dark sole 0.06 hw thick with coarse tread
+    follows the outline of the shoe; two pale straps side by side across the instep, 0.06 hw wide, each with a small metal
+    buckle. Yours are a flat pointed slipper with a barrel behind it.
+  - Top of the board: the boots stand on the red deck itself, no black plates under them. From tip to tip: a big white six-armed
+    snowflake (0.6 of the deck's width), three white stripes across, boot, a big snowflake in the middle, boot, three stripes, one
+    big and three or four small snowflakes. A thin golden line along the edge; the underside plain crimson.
+  Done when: `check` passes `build`, `cloth`, `boots`, `deck`, `hands` and `things`; `still f49 f120 f309 f483 --samples 24` looked at beside
+  the original, and the handoff answers each of these with yes or no: round toe and collar, sole with tread, two straps with
+  buckles, no black plates, three big snowflakes and the stripes, mittens no thicker than the end of the sleeve.
 - [~] **T15s The spruces, second pass.** (added from outside the loop by Claude) `trees` passes, but beside the original the
   trees look wrong, and some stand where it has none. New lines in `check`: `forest` (the picture in cells of 40 pixels: is
   there fir green where the original has it; both maps of every key frame are in `out/check.json` under "forest") and
@@ -1484,7 +1538,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
 - [ ] **T15t The eight things and the lettering.** (added from outside the loop by Claude) The things carry the names, the eye
   goes there first, and beside the original they are still plain. New line `alike`: every thing is scaled to its own box and
   compared with the original's cell by cell (small shifts are allowed); it names the worst places with both colours. Today
-  0 of 8 pass; a rough snowman with the proportions below went from 14.2 to 10.7. The numbers are percent of the thing's own
+  0 of 8 pass, 6 of 8 are wanted; a rough snowman with the proportions below went from 14.2 to 10.7. The numbers are percent of the thing's own
   box, x from the left, y from the top. Work thing by thing, one commit each: open `reference/objects/<thing>.jpg` and your
   `object <thing>` sheet together, change the model, look again. Tones alone do not do it, the parts have to be in the right place.
   - Lettering, all names and the digits of both banners: Montserrat 800 is too wide and too fat (`Qwen3.8-Max` 10.4 times as
