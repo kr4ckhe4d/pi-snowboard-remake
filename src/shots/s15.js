@@ -150,35 +150,44 @@ export default {
   // from the first measured key 498 to 523 so nothing stands where the original has none at 525.
   // Placed with scripts/cam-proj.py against the s15 cameras; checked with scripts/forest-loop.py.
   decor: [
-    // R: the right cluster of the opening (488-496)
+    // T15s2 s125: the R cluster rebuilt against the forest maps. The original at 488 is a wall of
+    // tall snowy spruces right (cols 9-17 rows 2-15) with a middle row (cols 9-11 rows 7-13); at
+    // 492 (camera yawed further right and closer) the wall reads cols 13-17 rows 9-15 and the
+    // middle row cols 7-9 rows 12-14. Placed with scripts/cam-proj.py, checked with forest-loop.
+    // R: the right wall of the opening (486-496)
     { t: "tree", p: [7, 19], s: 2.4, y: -0.4, nosh: true, f: [486, 496] },
     { t: "tree", p: [9, 15], s: 2.6, y: -0.4, nosh: true, f: [486, 496] },
     { t: "tree", p: [10, 12], s: 2.6, y: -0.4, nosh: true, f: [486, 496] },
     { t: "tree", p: [7.4, 20.9], s: 2.4, y: -0.4, nosh: true, f: [486, 496] },
     { t: "tree", p: [8.3, 15.1], s: 1.8, y: -0.4, nosh: true, f: [486, 496] },
-    { t: "tree", p: [8.5, 5.2], s: 1.45, y: -0.4, nosh: true, f: [486, 496] },
-    { t: "tree", p: [6, 9], s: 1.5, y: -0.4, nosh: true, f: [486, 496] },
-    { t: "tree", p: [10, 2], s: 1.5, y: -0.4, nosh: true, f: [486, 496] },
-    // L: the left row beside the course (498-523)
-    { t: "tree", p: [-5, -3], s: 1.7, y: -0.4, nosh: true, f: [498, 523] },
-    { t: "tree", p: [-5.5, -9], s: 1.8, y: -0.4, nosh: true, f: [498, 523] },
-    { t: "tree", p: [-5, -16], s: 1.8, y: -0.4, nosh: true, f: [498, 523] },
-    { t: "tree", p: [-6, -24], s: 1.9, y: -0.4, nosh: true, f: [498, 523] },
-    { t: "tree", p: [-4.5, -32], s: 2.0, y: -0.4, nosh: true, f: [498, 523] },
-    { t: "tree", p: [-6, -40], s: 2.0, y: -0.4, nosh: true, f: [498, 523] },
-    // M: the middle-right row beside the course (498-523)
-    { t: "tree", p: [5, -6], s: 1.7, y: -0.4, nosh: true, f: [498, 523] },
-    { t: "tree", p: [6, -12], s: 1.8, y: -0.4, nosh: true, f: [498, 523] },
-    { t: "tree", p: [5, -20], s: 1.8, y: -0.4, nosh: true, f: [498, 523] },
-    { t: "tree", p: [6, -28], s: 1.9, y: -0.4, nosh: true, f: [498, 523] },
-    { t: "tree", p: [4, -36], s: 2.0, y: -0.4, nosh: true, f: [498, 523] },
-    { t: "tree", p: [6, -44], s: 2.0, y: -0.4, nosh: true, f: [498, 523] },
-    // F: the far row along the horizon at the closing keys (498-523), sides first
-    { t: "tree", p: [-12, -48], s: 2.2, y: -0.4, nosh: true, f: [498, 523] },
-    { t: "tree", p: [-9, -44], s: 2.2, y: -0.4, nosh: true, f: [498, 523] },
-    { t: "tree", p: [9, -44], s: 2.2, y: -0.4, nosh: true, f: [498, 523] },
-    { t: "tree", p: [12, -48], s: 2.2, y: -0.4, nosh: true, f: [498, 523] },
-    { t: "tree", p: [-1, -46], s: 2.2, y: -0.4, nosh: true, f: [498, 523] },
-    { t: "tree", p: [2, -46], s: 2.2, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [11.5, 16], s: 3.4, y: -0.4, nosh: true, f: [486, 496] },
+    // Rm: the middle row - tall at 488 (cols 9-11 rows 7-13), the same trees read cols 7-9
+    // rows 12-14 at 492; the low ones fill 492 rows 12-14 and sit in the wall's shadow at 488
+    { t: "tree", p: [9.9, 6.6], s: 3.4, y: -0.4, nosh: true, f: [486, 490] },
+    { t: "tree", p: [9.1, 8, 1.4], s: 1.4, y: -0.4, nosh: true, f: [491, 496] },
+    { t: "tree", p: [8.6, 7.4], s: 2.2, y: -0.4, nosh: true, f: [486, 496] },
+    { t: "tree", p: [7.2, 8.2], s: 2.0, y: -0.4, nosh: true, f: [486, 496] },
+    // L: the left row beside the course (498-523) - brought in from z -3..-40 to -3..-30 and a
+    // touch bigger: at 45-69 m our spruces sit on the 12% fir threshold (0.10-0.14 per cell);
+    // at 31-55 m they fire (the original's horizon trees fire on their dark shaded sides)
+    { t: "tree", p: [-5, -3], s: 1.8, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [-5.5, -9], s: 1.9, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [-5, -16], s: 2.0, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [-6, -24], s: 2.1, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [-4.5, -30], s: 2.2, y: -0.4, nosh: true, f: [498, 523] },
+    // M: the middle-right row beside the course (498-523), shifted ~1.5 m right and in: the
+    // original's right mass is cols 13-17 rows 13-15 at 504/507 (ours read cols 11-15)
+    { t: "tree", p: [6.5, -6], s: 1.8, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [7.5, -12], s: 1.9, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [6.5, -20], s: 2.0, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [7.5, -28], s: 2.1, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [6, -34], s: 2.2, y: -0.4, nosh: true, f: [498, 523] },
+    // F: the far row along the horizon (498-523) at 50-70 m (was 73-77 m, where the blur and the
+    // white pillows left it under the fir threshold); the middle is left empty - the original has
+    // none below the banner at 504-513
+    { t: "tree", p: [-12, -40], s: 2.4, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [-9, -36], s: 2.4, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [9, -36], s: 2.4, y: -0.4, nosh: true, f: [498, 523] },
+    { t: "tree", p: [12, -40], s: 2.4, y: -0.4, nosh: true, f: [498, 523] },
   ],
 };
