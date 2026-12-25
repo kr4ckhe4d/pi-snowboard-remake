@@ -42,8 +42,10 @@ compare sheets and the FULL check are owed.** Landed this session (all verified 
    `compare S04 S07 S10 S12 S15` sheets, LOOKED at one by one: spray low and grainy, groove as in
    the original, no clouds over the rider. Fix what the sheets show biggest.
 2. FULL `node tools/film.mjs check` (~3 min, never in parallel). Baseline =
-   out/check-t15f-s102-run1.log: fails = build rider front extra lens cloth deck map backdrop
-   colour (ALL external, T15p/T15q/T15r/T15n/T05c); EVERY other line passes and must keep passing
+   out/check-t15f-s102-run1.log PLUS the two lines of external commit cb257e0 (landed mid-session
+   103: `forest` and `spruce`, task T15s) which have NEVER passed and are NOT T15f's: fails =
+   build rider front extra lens cloth deck map backdrop colour forest spruce (ALL external,
+   T15p/T15q/T15r/T15n/T05c/T15s); EVERY other line passes and must keep passing
    (seen 7/259, snow x1.43, things 12 of 12, place p90 3.2, size 92%, ground 242/242, slope, side,
    steady, stance, boots 259/259, legs, chest, hands, neck, posture, face, skin, black, trees,
    labels, glow, texts, player, errors). WATCH: things (the S12 curve line passes near the house/
@@ -62,9 +64,12 @@ compare sheets and the FULL check are owed.** Landed this session (all verified 
 
 ## MID-SESSION COMMIT WARNING
 Commit 363d819 (landed by the tool DURING session 101) added the check lines build, rider, lens,
-cloth, deck, front, map + clothes places in keys.json and tasks T15p/T15q/T15r. Those lines have
-NEVER passed and are NOT T15f's: treat their fails as the external set, together with
-extra/backdrop (T15n) and colour (T05c).
+cloth, deck, front, map + clothes places in keys.json and tasks T15p/T15q/T15r. Commit cb257e0
+(landed by the tool DURING session 103, parent of 752d5c5) added the check lines `forest` and
+`spruce` + task T15s (forest compares 40 px cells of both pictures, maps in out/check.json;
+spruce measures stage("tree") width/top-sixth/white share). Those lines have NEVER passed and are
+NOT T15f's: treat their fails as the external set, together with extra/backdrop (T15n) and
+colour (T05c). LIMIT.things is now 13 with thingsMiss 12 - same 12-miss budget as before.
 
 ## Probe workflow (BUILT + VERIFIED - reuse, do not rebuild)
 0. **Seen probe**: copy the SEEN payload out of tools/film.mjs (const SEEN at ~line 236; replace
