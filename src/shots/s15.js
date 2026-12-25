@@ -7,24 +7,26 @@ import { track } from "../timeline.js";
 export default {
   id: "S15",
   cast: ["rider", "banner2027"],
-  // T03d2: at 498 the cloth is clipped full-width and reads x0.72; 1.35 about the cloth centre
-  // brings it to ~1.0 and back to 1 by 501 (504-507 read 1.16-1.24 at scale 1)
-  scale: { banner2027: track([[495, 1.35], [501, 1.0]]) },
+  // T03f: with the cameras re-solved under the measured horizons the cloth reads x1.0 at every
+  // key, so the T03d2 scale track (1.35 at 498) is gone - scale 1 everywhere
   fov: 40,
   cam: {
     // T03e: 488/492 yaw ~19/26.5 deg to picture-right so the 2027 banner and its posts leave
-    // the picture (the original shows none there); the rider is re-fitted under these cameras
+    // the picture (the original shows none there); the rider is re-fitted under these cameras.
+    // T03f: 498-525 re-solved by scripts/solve-t03f.mjs with the horizon of keys.json fixed
+    // (pitch from the horizon row, height/distance from the measured banner boxes): the old
+    // cameras sat 1-1.6 m too high and pitched 20-40 deg down, which is what the horizon line failed on
     pos: track([
-      [488, [-0.29, 1.05, 33.85]], [492, [-0.29, 0.75, 27.4]], [498, [-0.29, 2.4, 28.55]],
-      [501, [-0.29, 1.1, 26.2]], [504, [-0.29, 1.75, 27.25]], [507, [-0.29, 2.2, 27.55]],
-      [510, [-0.29, 2.25, 26.15]], [513, [-0.29, 2.15, 26.05]], [516, [-0.07, 1.2, 28.95]],
-      [522, [-0.29, 1.2, 27.6]], [525, [-0.29, 0.8, 25.7]],
+      [488, [-0.29, 1.05, 33.85]], [492, [-0.29, 0.75, 27.4]], [498, [-0.29, 0.67, 26.34]],
+      [501, [-0.29, 0.84, 27.08]], [504, [-0.23, 0.84, 28.58]], [507, [-0.19, 0.84, 28.55]],
+      [510, [-0.29, 0.97, 28.3]], [513, [-0.29, 0.91, 28.3]], [516, [-0.06, 0.84, 29.18]],
+      [522, [-0.29, 0.97, 27.27]], [525, [-0.29, 1.11, 26.13]],
     ]),
     look: track([
-      [488, [3.24, 0.3, 23.6]], [492, [1.61, 0.64, 23.6]], [498, [-0.29, -0.2, 23.6]],
-      [501, [-0.29, 0.9, 23.6]], [504, [-0.29, 0.9, 23.6]], [507, [-0.29, 0.9, 23.6]],
-      [510, [-0.29, 0.1, 23.6]], [513, [-0.29, 0.1, 23.6]], [516, [-0.07, 0.9, 23.6]],
-      [522, [-0.29, 0.6, 23.6]], [525, [-0.29, 0.9, 23.6]],
+      [488, [3.24, 0.3, 23.6]], [492, [1.61, 0.64, 23.6]], [498, [-0.29, 0.38, 16.34]],
+      [501, [-0.29, 0.48, 17.09]], [504, [-0.23, 0.62, 18.58]], [507, [-0.19, 0.77, 18.55]],
+      [510, [-0.29, 0.9, 18.3]], [513, [-0.29, 0.98, 18.3]], [516, [-0.06, 0.84, 19.18]],
+      [522, [-0.29, 0.14, 17.31]], [525, [-0.29, -0.01, 16.19]],
     ]),
   },
   place: { banner2027: track([[488, [-0.29, 0, 23.6]], [525, [-0.29, 0, 23.6]]]) },
@@ -32,9 +34,9 @@ export default {
   // fly-past 513-516 need y free); 525 is the exit, extended by hand
   rider: {
     pos: track([
-      [488, [3.0, 0.16, 27.45]], [492, [3.72, 0.05, 21.09]], [498, [-0.35, -0.03, 25.13]],
-      [501, [-0.23, 0.03, 21.06]], [504, [-0.4, -0.05, 21.63]], [507, [-0.28, -0.1, 21.73]],
-      [510, [-0.32, 0.09, 24.04]], [513, [0.05, 0.05, 24.02]], [516, [1.01, 0.01, 22.62]],
+      [488, [3.09, 0.1, 27.41]], [492, [3.71, -0.02, 21.17]], [498, [-0.41, -0.1, 21.32]],
+      [501, [-0.2, -0.1, 21.8]], [504, [-0.37, 0.11, 22.07]], [507, [-0.19, 0.3, 22.57]],
+      [510, [0.17, 0.53, 23.19]], [513, [0.16, 0.46, 24.88]], [516, [0.98, -0.1, 22.6]],
       [525, [1.5, 0, 28.5]],
     ]),
     // the fitter's yaw is untrustworthy (the head/body silhouettes are symmetric): locked by
@@ -44,24 +46,29 @@ export default {
       [510, 0], [513, 0], [516, 0.2], [525, 0.2],
     ]),
     lean: track([
-      [488, 0.35], [492, 0.2], [498, 0.2], [501, 0.52], [504, -0.03], [507, -0.04],
-      [510, -0.43], [513, -0.05], [516, 0.2], [525, 0.2],
+      [488, 0.49], [492, 0.32], [498, 0.18], [501, 0.52], [504, -0.03], [507, -0.05],
+      [510, -0.05], [513, -0.1], [516, 0.2], [525, 0.2],
     ]),
+    // T03f: under the re-solved cameras the 498 board box (132x82 px) is the board seen END-ON
+    // (the rider turns to face us), not side-on; 501 (160x169) is end-on and tilted 21 deg
     boardYaw: track([
-      [488, 1.57], [492, 1.57], [498, 1.72], [501, 1.75], [504, 0], [507, 0],
+      [488, 1.57], [492, 1.57], [498, 0.05], [501, 0.15], [504, 0], [507, 0],
       [510, 0], [513, 0], [516, -0.2], [525, -0.2],
     ]),
+    // T03f: the hop under the banner tilts the board towards the camera (501 board h 169 px)
+    boardPitch: track([[488, 0], [499, 0], [501, 0.37], [504, 0], [525, 0]]),
     boardOff: track([
-      [488, [0.24, -0.14, -0.04]], [492, [0.1, -0.1, 0.04]], [498, [0, 0.03, 0.01]],
-      [501, [-0.06, -0.15, -0.15]], [504, [0.16, -0.14, 0.13]], [507, [0.24, -0.15, 0.36]],
-      [510, [0.33, -0.15, -0.12]], [513, [0.03, -0.04, -0.01]], [516, [0, 0, 0]],
+      [488, [0.15, -0.13, 0.02]], [492, [0.15, -0.06, 0.04]], [498, [0.06, -0.03, 0.45]],
+      [501, [-0.04, -0.15, -0.14]], [504, [0.17, -0.15, 0.02]], [507, [0.2, -0.15, 0.07]],
+      [510, [0, -0.14, 0.09]], [513, [0.02, -0.01, -0.34]], [516, [0, 0, 0]],
       [525, [0, 0, 0]],
     ]),
-    // T03d2: 498 (board into the camera under the banner) and the 510/513 fly-by read the board
-    // x1.67-2.27; the original sees it foreshortened / clipped. Scale keyed at the sampled keys;
-    // scaling about the board centre does not move the box centre
+    // T03f: under the re-solved cameras the 498/501/513 boards still read x1.36-1.81 (the
+    // original sees them foreshortened / clipped); scaled about the board centre the box centre
+    // does not move, so place is untouched
     boardScale: track([
-      [492, 1], [497, 1], [498, 0.51], [499, 1], [507, 1], [509, 0.6], [513, 0.45], [515, 1], [525, 1],
+      [492, 1], [497, 1], [498, 0.55], [499, 1], [501, 0.74], [502, 1], [509, 1], [513, 0.58],
+      [515, 1], [525, 1],
     ]),
   },
   fitLock: (ch, f) => {
@@ -69,7 +76,10 @@ export default {
     // the board is side-on (long axis across the picture) at every key except the turn at 498-501,
     // where it points a little towards the camera; the fitter's boardYaw wandered (board ended up
     // end-on or missing), so it is locked here by eye from the sheets as well
-    if (ch === "boardYaw") return { 488: 1.57, 492: 1.57, 498: 1.72, 501: 1.75, 504: 0, 507: 0, 510: 0, 513: 0, 516: -0.2, 525: -0.2 }[f];
+    if (ch === "boardYaw") return { 488: 1.57, 492: 1.57, 498: 0.05, 501: 0.15, 504: 0, 507: 0, 510: 0, 513: 0, 516: -0.2, 525: -0.2 }[f];
+    // T03f: boardPitch locked by eye (the free fitter used it to fake board sizes, e.g. -1.42 =
+    // board vertical at 504); only the hop under the banner tilts it (501 board h 169 px)
+    if (ch === "boardPitch") return { 501: 0.37 }[f] ?? 0;
     if (ch === "lean" && f === 510) return -0.05;
     // 516: the rider has left the picture, only the board tip is measured - keep the board under
     // the body (offset 0) so the root goes to the right edge instead of the body staying mid-frame

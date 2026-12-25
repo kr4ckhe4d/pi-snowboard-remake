@@ -110,19 +110,22 @@ for (const id of SHOTS) {
       if (i >= 3 && i <= 8 && !has(NAME[i])) continue; // pose channels only when the shot declares them
       if (lockOf(NAME[i]) === undefined) free.push(i);
     }
-    const steps = [0.8, 0.4, 0.15, 0.05, 0.015];
+    const steps = [0.8, 0.4, 0.15, 0.05, 0.015, 0.005];
     const descend = start => {
       let best = start.slice(), be = err(best, ref, mod, f);
-      for (const st of steps)
-        for (const i of free) {
-          for (const d of [st, -st]) {
-            const p = best.slice();
-            p[i] += d;
-            if (LIM[i]) p[i] = Math.min(LIM[i][1], Math.max(LIM[i][0], p[i]));
-            const e2 = err(p, ref, mod, f);
-            if (e2 < be) { be = e2; best = p; }
+      // two passes: the coarse pass stalls on coupled channels (lean x boardOff), the fine
+      // pass slides out of those valleys
+      for (let pass = 0; pass < 2; pass++)
+        for (const st of steps)
+          for (const i of free) {
+            for (const d of [st, -st]) {
+              const p = best.slice();
+              p[i] += d;
+              if (LIM[i]) p[i] = Math.min(LIM[i][1], Math.max(LIM[i][0], p[i]));
+              const e2 = err(p, ref, mod, f);
+              if (e2 < be) { be = e2; best = p; }
+            }
           }
-        }
       return [best, be];
     };
     // yaw has a periodic, multi-peak landscape: try seeds and keep the best descent
