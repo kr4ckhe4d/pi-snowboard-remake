@@ -2144,3 +2144,24 @@ final fix commit).
   stills (pre-rim) are in /tmp/still-old for the diff render. NOT yet root-caused - next session.
 - Rejected: accepting things 13 (hard rule: no line that passed may fail); re-examining the gate's
   keys (not ours); a deforming rim (conflicts with lens + look, s114 analysis stands).
+
+## Session 117 (T15p continued)
+- /tmp/still-old (the "baseline-era stills" of the s116 handoff) is NOT the baseline src state: at
+  S05 f120-134 it shows an upright head, while the current environment renders f134 with the head
+  tilted back and legs swung up (the state the base/run1 checks saw - the face-gate residual
+  "134 T at y0.18" matches it). Rendering f134 with af645b7's capybara.js AND with af645b7's whole
+  src in the current env reproduces the tilted pose, so the stills predate a pose/env change, not
+  the rim. They are discarded; the baseline reference is re-rendered in the current env
+  (out/still-base = baseline capybara + current env, shots/still = T1 + current env).
+- /tmp/things-boxes.json (s116, 04:16) is stale for the same reason: 40 board boxes differ from a
+  fresh baseline measurement. The fresh baseline and T1 board boxes are IDENTICAL (0 changed).
+- Pixel diff of the 84 board key-frame boxes, baseline vs T1 stills in the current env: ZERO
+  changed pixels (|d|>12). The rim/lens never enters a board box, so the s116 "board extra
+  #202b6b 14%" cannot be a pixel change inside the board boxes in a deterministic env - the
+  regression is either check-run state drift or something in the check's own measurement; being
+  established by running the check in this session (T1 first, then baseline capybara).
+- scripts/things-gate.py (PIL LANCZOS replica) does NOT reproduce the check's numbers on either
+  side (Chrome canvas resampling + knife-edge k-means): discarded as an absolute instrument.
+  scripts/mix-replay.mjs (in-page replay of the check's own mixAdd/mixSay) cannot fetch
+  /reference/* from the film page (403 by the stolen-guard - correct behaviour, kept); a
+  remake-side-only variant is the way if attribution is needed.
