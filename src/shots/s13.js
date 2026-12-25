@@ -58,6 +58,11 @@ export default {
   // skyline: a nearer spruce row whose tops reach the top of the picture, a farther row and
   // hills beyond (like S09-S11 but farther, the camera is lower here than the S12 high view)
   decor: [
+    { t: "tree", p: [-6, -38], s: 2.8 },   // T15e nearer row
+    { t: "tree", p: [-3, -40], s: 3.0 },
+    { t: "tree", p: [0, -38], s: 2.8 },
+    { t: "tree", p: [3, -40], s: 3.0 },
+    { t: "tree", p: [6, -38], s: 2.8 },
     { t: "tree", p: [-11, -58], s: 3.2, y: -1.4 }, { t: "tree", p: [-8, -64], s: 3.5, y: -1.5 },
     { t: "tree", p: [-5, -60], s: 3.3, y: -1.4 }, { t: "tree", p: [-2, -66], s: 3.6, y: -1.6 },
     { t: "tree", p: [1, -61], s: 3.4, y: -1.5 }, { t: "tree", p: [4, -67], s: 3.6, y: -1.6 },

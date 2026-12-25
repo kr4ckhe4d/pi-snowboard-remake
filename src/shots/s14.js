@@ -73,6 +73,12 @@ export default {
   // skyline: a nearer spruce row whose tops reach the top of the picture, a farther row and
   // hills beyond
   decor: [
+    { t: "tree", p: [-5, -30], s: 3.0 },   // T15e nearer row
+    { t: "tree", p: [-2, -32], s: 3.2 },
+    { t: "tree", p: [1, -30], s: 3.0 },
+    { t: "tree", p: [4, -32], s: 3.2 },
+    { t: "tree", p: [-8, -26], s: 2.8 },   // diagonal upper-left
+    { t: "tree", p: [-10.5, -30], s: 3.0 },
     // session 24: the original S14 row is a CLOSE dense forest edge (crowns 26-40% of frame,
     // cut off at the top at f464/477); at z -58..-67 s 3.2-3.6 ours read ~15% white blobs.
     // Row brought to ~44-51 m and scaled up; session 24 end: first dense version (s 4.8-5.0

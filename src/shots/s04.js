@@ -98,10 +98,14 @@ export default {
     headScale: track([[110, 1], [114, 1.4], [119, 1.35]]),
   },
   decor: [
+    { t: "tree", p: [-1.3, -7], s: 2.2, nosh: true },     // T15e left wall
+    { t: "tree", p: [-2.0, -9], s: 2.4, nosh: true },
+    { t: "tree", p: [-0.8, -9.5], s: 1.9, nosh: true },
+    { t: "tree", p: [1.1, -7.5], s: 2.0, nosh: true },    // right
     // session 24: giant shifted left (original f78 has it cut off at the left edge, f90-96
     // centre-left) and a medium spruce added at the left edge for f90-96 where the original
     // shows one there and the remake had bare snow
-    { t: "tree", p: [-1.6, -14.5], s: 3.4 }, { t: "tree", p: [-5, -13], s: 1.8 }, { t: "tree", p: [-3.5, -12], s: 2.2 }, { t: "tree", p: [-1.5, -15], s: 1.2 },
+    { t: "tree", p: [-2.8, -14.5], s: 3.4 }, { t: "tree", p: [-5, -13], s: 1.8 }, { t: "tree", p: [-3.5, -12], s: 2.2 }, { t: "tree", p: [-1.5, -15], s: 1.2 },
     { t: "tree", p: [3, -13], s: 1.4 }, { t: "tree", p: [4.5, -16], s: 1.6 },
     { t: "hill", p: [-6, -30], s: 5 }, { t: "hill", p: [6, -28], s: 4.5 },
   ],

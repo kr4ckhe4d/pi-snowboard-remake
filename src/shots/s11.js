@@ -90,6 +90,11 @@ export default {
   // skyline (T03f): the original's spruces cluster at the right, bases at the horizon (0.385),
   // tops at 0.07-0.25, slender, ~45-60 m out; a few small ones at the left. Two rows.
   decor: [
+    { t: "tree", p: [-5, -28], s: 2.4, sx: 0.7 },   // T15e nearer row
+    { t: "tree", p: [-2.5, -30], s: 2.6, sx: 0.7 },
+    { t: "tree", p: [0, -28], s: 2.4, sx: 0.7 },
+    { t: "tree", p: [2.5, -30], s: 2.6, sx: 0.7 },
+    { t: "tree", p: [5, -28], s: 2.4, sx: 0.7 },
     { t: "bank", p: [0, -50], w: 80, d: 12, top: 0.6 },
     // session 24: the original S11 row spans the WHOLE width at medium-small size (f361-384);
     // the remake had two thin cones left, a gap centre-left and an oversized blob cluster right.

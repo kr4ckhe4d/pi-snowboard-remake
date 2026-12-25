@@ -71,12 +71,16 @@ function needleTexture() {
   const S = 128, cv = document.createElement("canvas");
   cv.width = cv.height = S;
   const ctx = cv.getContext("2d");
-  ctx.fillStyle = "#56685c";
+  // T15e: the original's needles render DARK grey-green (median #333b36 at f0, #46483f at f258,
+  // Lab L 19-30 - measured on reference/frames); the old base #56685c with mid dashes rendered
+  // as a mid-green plate. Base and dashes all dropped ~2x so the lit side lands at #4a544c and
+  // the shaded side near #2a322c like the original's.
+  ctx.fillStyle = "#39463c";
   ctx.fillRect(0, 0, S, S);
   const rng = makeRng(77);
-  // T05b: the original's needles read as a desaturated grey-green (#494f40 at f258, #29392c in
-  // shade), not the saturated mid-green the old dashes gave (#59894e); same hue, less chroma
-  const cols = ["#425847", "#6b7f70", "#364c3b", "#7c8d80", "#47644e"];
+  // T15e pass 2: a few lighter dashes so the needle texture reads at row distance instead of
+  // one flat dark cone (the original's canopy has sun/shade and needle break-up everywhere)
+  const cols = ["#2e3b30", "#48584b", "#28342a", "#5d6e60", "#334236", "#66776a"];
   for (let i = 0; i < 900; i++) {
     const x = rng.next() * S, y = rng.next() * S;
     const a = Math.PI / 2 + rng.range(-0.6, 0.6);
@@ -124,64 +128,63 @@ export function treeGeometry(variant, lightsOut = false) {
   // trunk
   put("wood", new THREE.CylinderGeometry(0.06, 0.1, 0.42, 8), 0, 0.2, 0, 1, 1, 1);
 
-  const T = variant ? 6 : 7;
+  // T15e rebuild (reference/objects/trees.jpg f90/f240/f471): NO white cap cone any more - the
+  // original has none (the old 45% cap read as "a stack of white plates"). The body is needles
+  // on every tier; snow is INDIVIDUAL round pillows lying ON the drooping branch tips (needles
+  // hang out below each), bigger low and smaller high so far trees read white-tipped with a
+  // green lower half (f471/f345) while close ones read needle-dominant (f90/f240). Slender:
+  // max width/height ~0.40 like the original's far trees (0.36-0.43), pointed, white spire.
+  const T = variant ? 7 : 8;
   const tiers = [];
   for (let i = 0; i < T; i++) {
     const f = i / (T - 1);
-    const yTop = 0.42 + f * 1.36;
-    const r = 0.5 * Math.pow(1 - f * 0.86, 0.72) + 0.05;
-    const h = 0.5 + 0.18 * (1 - f);
+    const yTop = 0.34 + f * 1.42;
+    const r = 0.4 * Math.pow(1 - f * 0.88, 0.75) + 0.035;
+    const h = 0.4 + 0.16 * (1 - f);
     const yBot = yTop - h;
     tiers.push({ yTop, yBot, r, h });
     put("fir", tierCone(r, yTop, yBot, 14, rng), 0, 0, 0, 1, 1, 1);
-    // the snow cap: a short white cone over the TOP ~45% of the layer. Session 24 tried 25-40%
-    // (too green at row distance) and a 62% wide-rim cap (read as stacked hats with clean green
-    // bands on the stage); 45% with the shoulder pillow ledge below was the best balance on the
-    // S09/S04 sheets - green tier body, white cap on top, pillows hugging the shoulder
-    put("snow", tierCone(r * 0.85, yTop + 0.02, yTop - h * (i === 0 ? 0.5 : 0.45), 12, rng), 0, 0, 0, 1, 1, 1);
-    // the pillow ledge: a ring of pillows sitting ON the shoulder of the layer (top of the
-    // green fringe), fused so the ring reads as snow ledges; smaller than session 23's 0.34-0.44
-    // r, which fused into marshmallow columns at close range (S04 giant, S14 row)
-    const np = variant ? 9 : 10;
+    // pillows ON the tips of the drooping ring: the ring's alternating-down tips sit at yBot,
+    // the pillows rest just above them at the tier's widest radius, sizes varied (rng) so the
+    // blobs never fuse into a ledge; needles show below and between
+    // T15e pass 3: FEWER, smaller pillows - the 11+7 rings of pass 2 fused into a smooth white
+    // shell at close range (S03 f51 read as marshmallow hills). The original (trees.jpg f90/f240)
+    // has ~6-7 distinct blobs per visible tier with needles showing between and below them.
+    const np = variant ? 6 : 7;
     for (let p = 0; p < np; p++) {
-      const a = (p / np) * Math.PI * 2 + rng.range(-0.22, 0.22);
-      const rr = r * rng.range(0.7, 0.9);
-      const sz = r * rng.range(0.26, 0.34);
-      pillow(Math.cos(a) * rr, yTop - h * 0.3 + sz * 0.1, Math.sin(a) * rr, sz, a);
+      const a = (p / np) * Math.PI * 2 + rng.range(-0.3, 0.3);
+      const sz = r * rng.range(0.34, 0.46) * (1.15 - 0.35 * f);
+      pillow(Math.cos(a) * r * 0.95, yBot + h * 0.12 + sz * 0.1, Math.sin(a) * r * 0.95, sz, a);
     }
-    // second ring lower on the LOWER HALF (handoff next-step 2): snow mass hanging below the
-    // shoulder ring so the bottom tiers read lush and overlapping like trees.jpg f240
-    if (i <= 2) {
-      const nq = variant ? 7 : 8;
-      for (let q = 0; q < nq; q++) {
-        const a = (q / nq) * Math.PI * 2 + rng.range(-0.25, 0.25);
-        const sz = r * rng.range(0.2, 0.28);
-        pillow(Math.cos(a) * r * 0.82, yTop - h * 0.55, Math.sin(a) * r * 0.82, sz, a);
-      }
+    // a second ring on the tier's UPPER shoulder, growing towards the top so the far trees keep
+    // their white-tipped read (f471/f345) while the lower tiers stay needle-dominant
+    const nq = variant ? 4 : 5;
+    for (let q = 0; q < nq; q++) {
+      const a = (q / nq) * Math.PI * 2 + rng.range(-0.35, 0.35) + 0.4;
+      const sz = r * rng.range(0.2, 0.3) * (0.7 + 0.9 * f);
+      pillow(Math.cos(a) * r * 0.68, yTop - h * 0.22, Math.sin(a) * r * 0.68, sz, a);
     }
-    pillow(rng.range(-0.06, 0.06), yTop - 0.06, rng.range(-0.06, 0.06), Math.max(r * 0.5, 0.12), rng.next() * 6);
-    if (rng.next() < 0.7) {
+    if (i <= 1 && rng.next() < 0.6) {
       const a = rng.next() * Math.PI * 2;
-      const sz = r * rng.range(0.28, 0.38);
-      pillow(Math.cos(a) * r * 0.95, yBot + 0.06, Math.sin(a) * r * 0.95, sz, a);
+      const sz = r * rng.range(0.26, 0.36);
+      pillow(Math.cos(a) * r * 0.8, yBot + h * 0.42, Math.sin(a) * r * 0.8, sz, a);
     }
     if (i === 0) {
-      // the lowest layer reaches the snow: two pillow rings so the base is not a green star
-      for (let p = 0; p < 6; p++) {
-        const a = (p / 6) * Math.PI * 2 + rng.range(-0.3, 0.3);
-        const sz = r * rng.range(0.36, 0.48);
-        pillow(Math.cos(a) * r * 0.75, yBot + 0.1, Math.sin(a) * r * 0.75, sz, a);
-      }
-      for (let p = 0; p < 5; p++) {
-        const a = (p / 5) * Math.PI * 2 + rng.range(-0.3, 0.3);
-        const sz = r * rng.range(0.3, 0.4);
-        pillow(Math.cos(a) * r * 0.8, yBot + h * 0.35, Math.sin(a) * r * 0.8, sz, a);
+      // the lowest tier meets the snow: a few pillows so low the base is not a green star (f240)
+      for (let p = 0; p < 4; p++) {
+        const a = (p / 4) * Math.PI * 2 + rng.range(-0.3, 0.3);
+        const sz = r * rng.range(0.3, 0.42);
+        pillow(Math.cos(a) * r * 0.72, yBot + h * 0.3, Math.sin(a) * r * 0.72, sz, a);
       }
     }
   }
   // spire: a white snow spike rising out of the top pillows (the original's far trees are all
   // white spires); variant 1 a tier shorter than variant 0
-  put("snow", new THREE.ConeGeometry(0.12, variant ? 0.26 : 0.34, 9), 0, variant ? 1.8 : 1.83, 0, 1, 1, 1);
+  put("snow", new THREE.ConeGeometry(0.1, variant ? 0.24 : 0.3, 9), 0, variant ? 1.78 : 1.81, 0, 1, 1, 1);
+  for (let p = 0; p < 3; p++) {
+    const a = (p / 3) * Math.PI * 2 + rng.next();
+    pillow(Math.cos(a) * 0.09, 1.68 + rng.range(0, 0.08), Math.sin(a) * 0.09, 0.13, a);
+  }
   // baubles nestled on the skirt shoulders
   // baubles: more and a touch bigger (session 24) - the reference shows red dots on trees at
   // 20-40 m (trees.jpg f471, S03 f66); at 6-10 small ones the mid-distance rows read bare
@@ -258,11 +261,15 @@ export function lookMaterials(look) {
     };
   } else {
     mats = {
-      // session 24: fir tint e4ece4 -> c9dcd0; at giant/row scale the green bands read too
-      // bright next to trees.jpg f90/f102's deep grey-green needles
-      wood: std("#6a4630", 0.95), fir: std("#aab4ad", 0.95, tex), snow: std("#dbe2e9", 0.85),
+      // T15e: needles dominate and render dark grey-green like the original (#333b36 median at
+      // f0): the texture itself dropped ~2x (see needleTexture) and the tint with it; fillT
+      // 0.014 keeps the shaded side near #2a322c instead of the fill's grey lift
+      wood: std("#6a4630", 0.95), fir: std("#93a096", 0.95, tex), snow: std("#e2e8ee", 0.85),
       bauble: std("#5e0f33", 0.22), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 0.95) }),
     };
+    // T15e: the shade floor stays at the rig default (FILL_T): at fillT 0.014 the shaded
+    // needles sank to L 5-10 and the `black` gate failed in 10 frames; the default keeps
+    // shade at L ~22 (still < 42, so the trees gate keeps its dark share)
   }
   // T15d: the snow pillows on a tree are snow - they keep the sky's light, no shade fill
   mats.snow.userData.nofill = true;

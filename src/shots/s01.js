@@ -72,6 +72,11 @@ export default {
     boardOff: track([[0, [0.05, 0.04, -0.03]], [9, [0.02, 0.05, 0.01]], [21, [0.03, -0.01, -0.02]], [31, [0.03, -0.01, -0.02]]]),
   },
   decor: [
+    { t: "tree", p: [-1.2, -4.6], s: 2.4, nosh: true },   // T15e left edge wall, close
+    { t: "tree", p: [-1.1, -7.0], s: 2.1, nosh: true },
+    { t: "tree", p: [-2.1, -7.5], s: 2.6, nosh: true },
+    { t: "tree", p: [0.95, -5.0], s: 2.0, nosh: true },    // right edge
+    { t: "tree", p: [1.9, -7.5], s: 2.4, nosh: true },
     // nosh: original f9 rows 700-870 (the ground behind the band) reads lit (190,179,193);
     // the cone shadows fell there and made it L-38
     // T06: placed from the S01 sheet: a near tree at the left edge (rows 0-750 at f0), a

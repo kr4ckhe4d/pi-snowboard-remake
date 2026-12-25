@@ -121,6 +121,19 @@ export default {
   // far row for the high view (400-454), both far enough that their tops form the band at the
   // top of the picture; hills beyond. d.f = frame window.
   decor: [
+    { t: "tree", p: [4, -24], s: 3.6, f: [420, 454] },    // T15e top-right row
+    { t: "tree", p: [7.5, -30], s: 4.0, f: [420, 454] },
+    { t: "tree", p: [1.5, -20], s: 3.4, f: [420, 454] },
+    { t: "tree", p: [-4.5, -12], s: 3.4, nosh: true, f: [426, 454] },  // nearer left
+    { t: "tree", p: [-7, -16], s: 3.8, nosh: true, f: [426, 454] },
+    { t: "tree", p: [-8, -40], s: 4.2, f: [393, 404] },    // T15e widen 393-404 row
+    { t: "tree", p: [8, -40], s: 4.2, f: [393, 404] },
+    { t: "tree", p: [6, -18], s: 3.6, nosh: true, f: [446, 454] },   // T15e right mass 446-454
+    { t: "tree", p: [9, -24], s: 4.0, nosh: true, f: [446, 454] },
+    { t: "tree", p: [3.5, -16], s: 3.2, nosh: true, f: [446, 454] },
+    { t: "tree", p: [-4, -30], s: 4.0, f: [405, 419] },   // mid row for f405
+    { t: "tree", p: [0, -32], s: 4.2, f: [405, 419] },
+    { t: "tree", p: [4, -30], s: 4.0, f: [405, 419] },
     // T15h2: the first beats keep a horizon row (grown - the original's 393/399 trees are big)
     { t: "tree", p: [-5, -38], s: 4.2, y: -0.9, f: [393, 404] }, { t: "tree", p: [-2.6, -41], s: 4.5, y: -1.0, f: [393, 404] },
     { t: "tree", p: [-0.2, -38.5], s: 4.3, y: -0.95, f: [393, 404] }, { t: "tree", p: [2.2, -42], s: 4.6, y: -1.05, f: [393, 404] },
