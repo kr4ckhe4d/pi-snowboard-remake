@@ -1,18 +1,43 @@
 import { track } from "../timeline.js";
 
-// S11 361-392: lands leaning; the beanie sweeps in from the right and stands left, rider right
-// of it with one arm raised; the camera hardly moves.
+// S11 361-392: lands leaning about 40 degrees; the beanie sweeps in from the right (363-366),
+// then stands left with the rider right of it, one arm raised; the camera hardly moves.
+// Camera solved from the beanie boxes at 372/384/392 (h 0.86-0.95, D 5.4-6.0), beanie at [-1.1,-0.2].
 export default {
   id: "S11",
   cast: ["rider", "beanie"],
   fov: 34,
   cam: {
-    pos: track([[361, [0, 0.8, 3.6]], [392, [0, 0.8, 3.4]]]),
-    look: track([[361, [0, 0.7, 0]], [392, [0, 0.7, 0]]]),
+    pos: track([
+      [361, [-0.8, 0.85, 5.2]], [366, [-0.79, 0.86, 5.21]], [372, [-0.78, 0.86, 5.22]],
+      [384, [-0.66, 0.94, 5.56]], [392, [-0.62, 0.95, 5.8]],
+    ]),
+    look: track([
+      [361, [-0.8, 0.85, -4.8]], [366, [-0.79, 0.37, -4.78]], [372, [-0.78, 0.3, -4.76]],
+      [384, [-0.66, 0.24, -4.42]], [392, [-0.62, 0.25, -4.18]],
+    ]),
   },
-  place: { beanie: track([[363, [2.4, 0, 0.8]], [366, [-1.1, 0, 0.2]], [392, [-1.2, 0, 0.2]]]) },
+  place: {
+    beanie: track([
+      [361, [3, 0, 2]], [363, [1.5, 0, 2.5]], [366, [-0.49, 0, 0.05]], [372, [-1.1, 0, -0.18]],
+      [384, [-1.1, 0, -0.21]], [392, [-1.11, 0, -0.27]],
+    ]),
+  },
   rider: {
-    pos: track([[361, [0.6, 0, 0.4]], [392, [0.8, 0, 0.3]]]),
-    lean: track([[361, 0.7], [372, 0]]),
+    pos: track([
+      [361, [-0.12, 0.39, -2.58]], [366, [-0.2, 0.25, -1.9]], [372, [-0.28, 0.14, -1.23]],
+      [384, [-0.3, 0.05, -0.94]], [392, [-0.29, 0.07, -0.67]],
+    ]),
+    lean: track([[361, 0.83], [366, 0.85], [372, 0.8], [384, 0.6], [392, 0.55]]),
+    // face towards the camera from 372 on, front-left at the landing; locked for the fitter
+    yaw: track([[361, -0.6], [366, -0.3], [372, 0.1], [384, 0.1], [392, 0.1]]),
+    boardYaw: track([[361, 0.22], [366, 0.4], [372, 0.57], [384, -0.18], [392, -0.18]]),
+    boardPitch: track([[361, 0.18], [366, 0], [372, -0.18], [384, -0.18], [392, -0.18]]),
+    boardOff: track([[361, [0.25, -0.15, 0.45]], [366, [0.1, 0, 0.3]], [372, [-0.05, 0, 0.18]], [384, [0.14, -0.01, -0.42]], [392, [0.15, -0.05, -0.45]]]),
   },
+  fitLock: (ch, f) => (ch === "yaw" ? { 361: -0.6, 366: -0.3, 372: 0.1, 384: 0.1, 392: 0.1 }[f] : undefined),
+  decor: [
+    { t: "tree", p: [-4, 3], s: 1.2 }, { t: "tree", p: [4, 2], s: 1.3 },
+    { t: "hill", p: [0, -6], s: 4 },
+  ],
 };

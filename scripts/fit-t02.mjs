@@ -1,4 +1,4 @@
-// fit-t02.mjs: offline fitter for the rider stand-in of S01..S08.
+// fit-t02.mjs: offline fitter for the rider stand-in of S01..S17 (shot ids as arguments).
 // For every key frame with measured rider boxes it searches the pose channels the shot declares
 // (root x/y/z, yaw, lean, boardYaw, boardPitch, boardRoll, board offset) so that the projected
 // vertex boxes (the same measurement tools/film.mjs makes) land on the boxes of
@@ -44,7 +44,8 @@ function makeCam(fov, pos, look, roll) {
 }
 
 // parameter vector: [x, y, z, yaw, lean, boardYaw, boardPitch, boardRoll, headTilt, box, boy, boz]
-const LIM = { 1: [-0.1, 1.2], 8: [-0.8, 0.8], 9: [-0.45, 0.45], 10: [-0.15, 0.45], 11: [-0.45, 0.45] };
+// y goes to 2.6 for the air spins of S10 (the rider stands ~1.5-2 m above the snow in the air)
+const LIM = { 1: [-0.1, 2.6], 8: [-0.8, 0.8], 9: [-0.45, 0.45], 10: [-0.15, 0.45], 11: [-0.45, 0.45] };
 
 function setPose(p) {
   rider.root.position.set(p[0], p[1], p[2]);
@@ -77,7 +78,7 @@ function err(p, ref, mod, f) {
   return e;
 }
 
-const SHOTS = ["s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08"];
+const SHOTS = (process.argv.slice(2).length ? process.argv.slice(2) : ["s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08"]);
 for (const id of SHOTS) {
   const mod = (await import(`../src/shots/${id}.js`)).default;
   const keys = KEYS.shots.find(s => s.id === mod.id.toUpperCase()).keys;

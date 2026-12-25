@@ -111,3 +111,8 @@ Session 3 (T02 continued):
   S09 stocking at origin, bell right of it; the original is not one consistent world, so no cross-shot link.
 - S10 air spin yaw by eye from the sheet (0 at 345, ~2.2 at 348, pi at 351, ~4.7 at 354, ~5.6 at 357, 2pi at
   360: one continuous increasing turn) and locked for the fitter: the fitter cannot see facing (handoff gotcha).
+- S10 f327/f333 "bell" boxes in keys.json are wreath loose-balls mislabelled (36 px on the snow 7.5 m away
+  = 13 cm): no 1.3 m bell can match them, so the bell is sunk to y -0.7 behind the wreath there (hidden)
+  and the ~2-4% residual is accepted; S09 f264 bell (95 px at 24 m vs 202 px at 11 m eight frames later)
+  is inconsistent with any stationary bell: kept stationary at the 272 fit, residual accepted (shot mean
+  1.6% passes the gate).

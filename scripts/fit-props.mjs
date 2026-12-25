@@ -14,7 +14,7 @@ const ctx2d = {
 globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx2d }) };
 
 import * as THREE from "three";
-import { makeGift, makeStocking, makeBanner, makeSnowman } from "../src/models/props.js";
+import { makeGift, makeStocking, makeBanner, makeSnowman, makeBell, makeWreath, makeBeanie, makeHouse, makeBauble } from "../src/models/props.js";
 import { W, H } from "../src/solve.js";
 import { readFileSync } from "node:fs";
 
@@ -24,6 +24,12 @@ const FACT = {
   snowman: makeSnowman,
   stocking: makeStocking,
   banner2026: () => makeBanner(2026),
+  banner2027: () => makeBanner(2027),
+  bell: makeBell,
+  wreath: makeWreath,
+  beanie: makeBeanie,
+  house: makeHouse,
+  bauble: makeBauble,
 };
 
 function pixelBox(group, cam) {
@@ -69,6 +75,7 @@ const SPECS = [
   { id: "s03", prop: "banner2026", keys: [51, 54, 57, 60, 66, 72, 77] },
   { id: "s04", prop: "banner2026", keys: [90, 102, 108] },
   { id: "s07", prop: "stocking", keys: [186], freeY: true },
+  ...(process.argv.slice(2).length ? process.argv.slice(2).map(s => { const [id, prop] = s.split(":"); return { id, prop, keys: KEYS.shots.find(x => x.id === id.toUpperCase()).keys.filter(k => KEYS.keys[String(k)].boxes[prop] && !(KEYS.keys[String(k)].covered || {})[prop]) }; }) : []),
 ];
 
 for (const spec of SPECS) {

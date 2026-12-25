@@ -22,12 +22,13 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   at the right places behind.
   Done when: in the "By shot" list of `check` S01 to S08 have place <= 2.5%, and the strips of all eight shots
   (looked at one by one) move like the original.
-- [ ] **T03a Cameras and places, S09 to S11.** The same method as T02 (fitters + typed keys + compare/strip):
+- [~] **T03a Cameras and places, S09 to S11.** The same method as T02 (fitters + typed keys + compare/strip):
   the wide high pan of S09 with the bell coming in, the bell/wreath shot of S10 with the full air spin,
   the beanie sweep of S11. Extend `scripts/fit-t02.mjs` (SHOTS) and `scripts/fit-props.mjs` (SPECS, add
   bell/wreath/beanie factories), fit, write every key of every channel, compare and strip.
   Done when: `check` By-shot place for S09, S10, S11 <= 2.5% with nothing before regressed, and the strips
   of the three shots looked at one by one.
+  NOTE session 6: places DONE (S09 1.6, S10 1.6, S11 0.5, S01-S08 unchanged); strips NOT yet looked at.
 - [ ] **T03b Cameras and places, S12 to S14.** The high view and the dive of S12 (camera shoots up and back,
   rider tiny at the bends of the groove, house at the left), S13 nearer with the cyan goggles, S14 rise and sink.
   Done when: `check` By-shot place for S12, S13, S14 <= 2.5% with nothing before regressed, and the strips
