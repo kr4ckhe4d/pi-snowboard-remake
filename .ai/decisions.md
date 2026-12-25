@@ -2412,3 +2412,28 @@ final fix commit).
   for exactly this. Left for T15v2 to improve.
 - Flip movement at f309/f315 (typed roll crossed the flip threshold) accepted: see/side/edge/turned() are
   flip-invariant (s129 gotcha), the deck still faces the same way; only the board graphic spins 180 deg.
+
+## Session 131 (T15v2)
+
+- T15v2 f90: the exact lean branch is d=68.5 deg but the reach probe reads q2=65.5 deg at f105
+  (legs limit 70) - a 68 deg roll at f90 risks the legs gate (run1 broke legs at 94-119 with ~65).
+  Chose BOOST {90: 11} -> the DP takes d=56 (see +19.8, err 8.2, robust margin; edge along the
+  legs stays <= 29, well under 35). Verified: leg 90->114 worst edge 25.2 at d90=56.
+- T15v2 f348: the ground gate does NOT count edge on the jump free band (onSnow false for
+  344-362, 165-186, >=501 - tools/film.mjs line 231), so the solver now exempts those frames from
+  its edge constraints too (genCands/legEval/rampOK/tryDip/gmiss). f348's exact -61.3 was also
+  blocked by a latent bug: legRateOK started at lim=20 and min'ed, so the documented 45-deg
+  jump-window raw cap never applied - f345->f348 (93 deg over 3 frames) could never reach it.
+  Fixed to the min of stepLim over the leg's frames (matches the header comment and the gate).
+  The DP now takes d=-59 (see +16.8, err 2.2; one fast frame at 348, step 81, budget 15 OK).
+- T15v2 S07 198/200/202: no node pair inside +-100 deg saves the even frames linearly (the
+  baseline edge runs 22.6->50.2 along 192-204 while see pins the nodes near +29/+40). Added the
+  DIP: a leg whose linear run puts an even frame's edge over 40 ramps down to a roll legal at
+  every even frame (0.5 deg margin), holds, ramps back - verified rates, composed steps, and that
+  fast/total do not blow up. S07 192->204 dips to -6 hold..202: ground misses 3->0, total
+  459->409/480, fast 4->3, max step 76->54.
+- S08 232/234 left as-is: baseline's own edge (45.6/42.8 at d~0; S08 has no interior see frame,
+  the only see frames 212/240 are its shot ends). Ground total after the fix: 2/242 <= 3.
+- Scan-grid pick changed from "ok(err<=12) OR top-24" to "top-24 UNION ok" - at f348 every
+  low-err candidate was edge-illegal along its legs and the ok-only filter dropped the one
+  chain-legal (high-err) candidate, making S10 chain-less.

@@ -27,6 +27,16 @@
 //   - edge <= EDGE (the gate's number, from the baseline columns),
 //   - the raw turn between see frames runs <= 20 deg/frame (45 in the two jump windows),
 //   - the per-shot composed total stays within the gate's TURN budget.
+// T15v2 adds two targeted relaxations:
+//   - BOOST: a few frames whose exact branch sits beyond CAP get a wider allowance (f90's exact
+//     68.5 deg would break the legs gate - the reach probe reads 65.5 deg at f105 - so f90 takes
+//     d 56 with err 8 instead; f348's exact -61.3 sits inside the jump window 344-349 where the
+//     ground gate does not count the edge at all, and a 1-frame legs miss would stay in budget);
+//   - the DIP: a leg whose LINEAR run would put an even frame's edge over the gate's 40 (the
+//     ground gate counts even frames only) ramps down to a roll that is legal at every even frame
+//     of the leg, holds it, and ramps back up - S07's 192-204 leg, whose baseline edge runs
+//     22.6 -> 50.2 while the see targets pin the nodes near +29/+40 (no node pair inside +-100
+//     saves the even frames linearly; the dip brings 198/200/202 under and lowers the shot total).
 // The COMPOSED 3D turning step (baseline orientation composed with the new roll - computed
 // offline from the per-frame baseline columns, exactly as the gate's turned() does) is tracked
 // per candidate pair: a step over the limit is a "fast" frame (the gate allows 15 of 517) and
@@ -54,6 +64,13 @@ const shotOf = f => (KEYS.shots.find(s => f >= s.from && f <= s.to) || {}).id;
 // two jump windows, turnShare 0.97 -> at most 15 fast frames of 517)
 const TURN = { S01: 90, S02: 90, S03: 100, S04: 300, S05: 90, S06: 220, S07: 480, S08: 180, S09: 130, S10: 850, S11: 130, S12: 270, S13: 90, S14: 100, S15: 330 };
 const stepLim = f => ((f >= 346 && f <= 360) || (f >= 193 && f <= 206)) ? 45 : 20;
+// T15v2: per-frame extra roll allowance on top of CAP (exact branches AND the scan grid), for the
+// frames whose lean miss cannot be fixed inside CAP (see the header). Everything else keeps CAP.
+const BOOST = { 90: 11, 348: 20 };
+// the ground gate's own frame set (tools/film.mjs): edge is refused only on onSnow frames - the
+// jump windows +-2 (165-186, 344-362) and everything from 501 on are free, so the solver must not
+// constrain the roll there either (T15v2: f348's exact -61.3 is only legal with 346-347 exempt)
+const onSnow = f => f < 501 && !((f >= 165 && f <= 186) || (f >= 344 && f <= 362));
 // the gate's turned() on 9-number normalised-column lists, verbatim (tools/film.mjs line 293)
 const turned = (a, b) => { const d = i => a[i] * b[i] + a[i + 1] * b[i + 1] + a[i + 2] * b[i + 2], x = d(0), y = d(3), z = d(6); return Math.acos(Math.max(-1, Math.min(1, (Math.max(x + y + z, y - x - z) - 1) / 2))) * 57.29578; };
 // the baseline board columns (c0 long axis, c1 deck normal, c2 toe; unit) mixed by a roll d about
@@ -139,14 +156,15 @@ if (!process.argv.includes("--type")) {
   const nodeCost = c => 200 * wrapDeg(c.d) + (c.err > 15 ? (c.err - 15) * (c.err - 15) * 1000 + c.err * c.err : c.err * c.err * 0.01);
 
   function genCands(r, EDGE, CAP) {
+    const effCap = Math.min(90, CAP + (BOOST[r.f] || 0));
     const st = Math.sin(r.target * D2R), R = Math.hypot(r.A, r.B);
     const out = [];
     if (Math.abs(st) <= R) {
       const alpha = Math.acos(Math.min(1, Math.max(-1, st / R))), phi0 = Math.atan2(r.B, r.A);
       for (const d of [wrap(phi0 - alpha), wrap(phi0 + alpha)]) {
-        if (wrapDeg(d) > CAP) continue;
+        if (wrapDeg(d) > effCap) continue;
         const en = edgeOf(r, d);
-        if (en > EDGE) continue;
+        if (onSnow(r.f) && en > EDGE) continue;
         out.push({ d, seeNew: seeOf(r, d), edgeNew: en, err: Math.abs(seeOf(r, d) - r.target) });
       }
     }
@@ -154,14 +172,21 @@ if (!process.argv.includes("--type")) {
     // err <= 15 can be a better chain (smaller composed steps at the flip boundaries, less
     // total turning) and the DP's minimal-turn cost makes that trade itself
     const grid = [];
-    for (let dd = -Math.round(CAP); dd <= Math.round(CAP); dd += 1) {
+    for (let dd = -Math.round(effCap); dd <= Math.round(effCap); dd += 1) {
       const d = dd * D2R, en = edgeOf(r, d);
-      if (en > EDGE) continue;
+      if (onSnow(r.f) && en > EDGE) continue;
       grid.push({ d, seeNew: seeOf(r, d), edgeNew: en, err: Math.abs(seeOf(r, d) - r.target), scanned: true });
     }
     if (grid.length) {
+      // the scan grid joins the exact branches (it does not replace them): a smaller roll with
+      // err <= 15 can be a better chain (smaller composed steps at the flip boundaries, less
+      // total turning) and the DP's minimal-turn cost makes that trade itself. The low-err set
+      // joins the 24 smallest-err scanned rolls rather than replacing them - at f348 every
+      // low-err roll is edge-illegal along its legs and only a high-err one keeps a chain
       const ok = grid.filter(c => c.err <= 12);
-      const pick = ok.length ? ok : grid.sort((a, b) => a.err - b.err || Math.abs(a.d) - Math.abs(b.d)).slice(0, 24);
+      const byErr = grid.sort((a, b) => a.err - b.err || Math.abs(a.d) - Math.abs(b.d)).slice(0, 24);
+      const pick = [...byErr];
+      for (const c of ok) if (!pick.some(o => Math.abs(arc(o.d, c.d)) < 1e-6)) pick.push(c);
       for (const c of pick) if (!out.some(o => Math.abs(arc(o.d, c.d)) < 1e-6)) out.push(c);
     }
     if (out.length) return out;
@@ -169,24 +194,79 @@ if (!process.argv.includes("--type")) {
     return [{ d: 0, seeNew: r.see, edgeNew: r.edge, err: Math.abs(r.see - r.target), hold: true }];
   }
 
+  // the d profile of a shot at frame f: linear between see frames (shortest arc), ramped in from
+  // zero at the shot edges, and dipped on legs that carry one (T15v2)
+  const dOf = (mine, chosen, s, f) => {
+    const f0 = mine[0].f, f1 = mine[mine.length - 1].f;
+    if (f >= f0 && f <= f1) {
+      const i = mine.findIndex(x => x.f === f);
+      if (i >= 0) return chosen[i].d;
+      let a = 0, b = 0;
+      for (let k = 0; k < mine.length; k++) { if (mine[k].f <= f) a = k; if (mine[k].f >= f && !b) b = k; }
+      const da = chosen[a].d, db = chosen[b].d;
+      const dip = mine[a].dip;
+      if (dip && f > mine[a].f && f < mine[b].f) {
+        if (f <= dip.rampEnd) return da + arc(da, dip.g) * (f - mine[a].f) / (dip.rampEnd - mine[a].f);
+        if (f <= dip.holdEnd) return dip.g;
+        return dip.g + arc(dip.g, db) * (f - dip.holdEnd) / (mine[b].f - dip.holdEnd);
+      }
+      return da + arc(da, db) * (f - mine[a].f) / (mine[b].f - mine[a].f);
+    }
+    if (f < f0) return chosen[0].d * (f - (s.from - 1)) / (f0 - (s.from - 1));
+    return chosen[chosen.length - 1].d * (s.to + 1 - f) / (s.to + 1 - f1);
+  };
+
+  // T15v2: the dip - a leg whose LINEAR run would put an even frame's edge over the gate's 40 gets
+  // a profile that ramps da down to a roll g legal (with 0.5 deg margin) at every even frame of
+  // the leg, holds g, and ramps back up to db. Returns { rampEnd, g, holdEnd } or null when no
+  // legal roll connects, the rates do not fit, or the composed steps would blow the fast budget.
+  function tryDip(a, da, b, db) {
+    const evens = [];
+    for (let f = a.f; f <= b.f; f++) if (f % 2 === 0) evens.push(f);
+    const linD = f => da + arc(da, db) * (f - a.f) / (b.f - a.f);
+    if (!evens.some(f => onSnow(f) && Math.round(edgeAt(f, linD(f))) > 40)) return null;
+    const inner = evens.filter(f => f !== a.f && f !== b.f);
+    const composed = prof => {
+      let total = 0, fast = 0, prev = mix(cols.get(a.f), da);
+      for (let f = a.f + 1; f <= b.f; f++) {
+        const cur = mix(cols.get(f), prof(f));
+        const st = turned(prev, cur);
+        total += st; if (st > stepLim(f)) fast++;
+        prev = cur;
+      }
+      return { total, fast };
+    };
+    const linC = composed(linD);
+    for (let g = 0; g <= 60; g++) for (const sg of (g ? [g, -g] : [0])) {
+      if (!inner.every(f => !onSnow(f) || Math.round(edgeAt(f, sg * D2R)) <= 39.5)) continue;
+      const span = b.f - a.f;
+      for (let rampN = Math.max(1, Math.floor((span - 2) / 2)); rampN >= 1; rampN--) {
+        const holdEnd = b.f - 2;
+        if (holdEnd <= a.f + rampN) continue;
+        const rampLim = Math.min(...Array.from({ length: rampN }, (_, i) => stepLim(a.f + 1 + i)));
+        const riseLim = Math.min(...Array.from({ length: b.f - holdEnd }, (_, i) => stepLim(holdEnd + 1 + i)));
+        if (wrapDeg(arc(da, sg * D2R)) / rampN > rampLim) continue;
+        if (wrapDeg(arc(sg * D2R, db)) / (b.f - holdEnd) > riseLim) continue;
+        const prof = f => {
+          if (f <= a.f + rampN) return da + arc(da, sg * D2R) * (f - a.f) / rampN;
+          if (f <= holdEnd) return sg * D2R;
+          return sg * D2R + arc(sg * D2R, db) * (f - holdEnd) / (b.f - holdEnd);
+        };
+        if (!evens.every(f => !onSnow(f) || Math.round(edgeAt(f, prof(f))) <= 39.5)) continue;
+        const c = composed(prof);
+        if (c.fast > linC.fast + 2 || c.total > linC.total + 80) continue;
+        return { rampEnd: a.f + rampN, g: sg * D2R, holdEnd };
+      }
+    }
+    return null;
+  }
+
   // the composed metrics of one shot's full d path (ramps + legs), in the gate's own terms
   function pathMetrics(s, mine, chosen) {
-    const f0 = mine[0].f, f1 = mine[mine.length - 1].f;
     let total = 0, fast = 0, maxStep = 0, prev = null;
     const edges = new Map(), fastAt = [];
     for (let f = s.from; f <= s.to; f++) {
-      let d;
-      if (f >= f0 && f <= f1) {
-        const i = mine.findIndex(x => x.f === f);
-        if (i >= 0) d = chosen[i].d;
-        else {
-          let a = 0, b = 0;
-          for (let k = 0; k < mine.length; k++) { if (mine[k].f <= f) a = k; if (mine[k].f >= f && !b) b = k; }
-          d = chosen[a].d + arc(chosen[a].d, chosen[b].d) * (f - mine[a].f) / (mine[b].f - mine[a].f);
-        }
-      } else if (f < f0) d = chosen[0].d * (f - (s.from - 1)) / (f0 - (s.from - 1));
-      else d = chosen[chosen.length - 1].d * (s.to + 1 - f) / (s.to + 1 - f1);
-      const c = mix(cols.get(f), d);
+      const c = mix(cols.get(f), dOf(mine, chosen, s, f));
       edges.set(f, Math.asin(Math.min(1, Math.abs(c[7]))) * R2D);
       if (prev) {
         const st = turned(prev, c);
@@ -202,6 +282,7 @@ if (!process.argv.includes("--type")) {
     const { EDGE, CAP, fastMax } = rung;
     const mine = rows.filter(r => r.f >= s.from && r.f <= s.to);
     if (!mine.length) return { skip: true };
+    mine.forEach(r => delete r.dip);
     const f0 = mine[0].f, f1 = mine[mine.length - 1].f;
     const cands = mine.map(r => genCands(r, EDGE, CAP));
     // the ramp at a shot edge runs over (see frame - shot edge + 1) frames from the old roll (d 0)
@@ -211,7 +292,7 @@ if (!process.argv.includes("--type")) {
       if (wrapDeg(dEnd) / span > 20) return false;
       for (let f = s.from; f <= (head ? f0 : s.to); f++) {
         const d = head ? dEnd * (f - (s.from - 1)) / span : dEnd * (s.to + 1 - f) / span;
-        if (head ? f < f0 : f > f1) { if (edgeAt(f, d) > EDGE) return false; } // the see frame itself is a candidate
+        if (head ? f < f0 : f > f1) { if (onSnow(f) && edgeAt(f, d) > EDGE) return false; } // the see frame itself is a candidate
       }
       return true;
     };
@@ -235,14 +316,17 @@ if (!process.argv.includes("--type")) {
       }
       for (let f = a.f + 1; f < b.f; f++) {
         const d = da + arcD * (f - a.f) / dt;
-        if (edgeAt(f, d) > EDGE) return { ok: false };
+        if (onSnow(f) && edgeAt(f, d) > EDGE) return { ok: false };
       }
       return { ok: true, total, fast };
     };
-    // per-frame raw rate cap inside the leg (20, or 45 only where EVERY frame of the leg is in a window)
+    // per-frame raw rate cap inside the leg: the gate's own limit per frame (20, or 45 where the
+    // frame sits in a jump window) - the min over the leg's frames. (T15v2: the old `let lim = 20`
+    // clamped every leg to 20 and made f348's exact -61.3 - 93 deg over 3 frames, all inside the
+    // 346-360 window where the gate allows 45 - unreachable.)
     const legRateOK = (a, da, b, db) => {
       const dt = b.f - a.f, run = wrapDeg(arc(da, db));
-      let lim = 20; for (let f = a.f + 1; f <= b.f; f++) lim = Math.min(lim, stepLim(f));
+      let lim = Infinity; for (let f = a.f + 1; f <= b.f; f++) lim = Math.min(lim, stepLim(f));
       return run / dt <= lim;
     };
     // candidate-pair legs: composed total + fast count (cached across the DP's k states)
@@ -296,10 +380,16 @@ if (!process.argv.includes("--type")) {
     for (let i = m - 1; i >= 0; i--) { path.unshift(bj); fastPath.unshift(bq); if (i > 0) { const f = from[i][bj][bq]; bj = f[0]; bq = f[1]; } }
     const chosen = mine.map((r, i) => cands[i][path[i]]);
     mine.forEach((r, i) => { r.cand = cands[i]; r.chosen = chosen[i]; });
+    // T15v2: dips on the legs whose linear run would put an even frame's edge over 40
+    const dips = [];
+    for (let i = 1; i < mine.length; i++) {
+      const dip = tryDip(mine[i - 1], chosen[i - 1].d, mine[i], chosen[i].d);
+      if (dip) { mine[i - 1].dip = dip; dips.push(`f${mine[i - 1].f}->f${mine[i].f} dip ${(dip.g * R2D).toFixed(0)} hold..${dip.holdEnd}`); }
+    }
     const met = pathMetrics(s, mine, chosen);
     let gmiss = 0;
-    for (const [f, e] of met.edges) if (f % 2 === 0 && f <= 516 && Math.round(e) > 40) gmiss++;
-    return { ok: true, ...met, gmiss };
+    for (const [f, e] of met.edges) if (f % 2 === 0 && f <= 516 && onSnow(f) && Math.round(e) > 40) gmiss++;
+    return { ok: true, ...met, gmiss, dips };
   }
 
   const fails = [];
@@ -320,7 +410,7 @@ if (!process.argv.includes("--type")) {
       continue;
     }
     const misses = mine.filter(r => Math.abs(Math.round(r.chosen.seeNew) - r.target) > 15).length;
-    console.log(`${s.id}: rung ${rung + 1} (EDGE ${RUNGS[rung].EDGE} CAP ${RUNGS[rung].CAP} fastMax ${RUNGS[rung].fastMax}) total ${solved.total.toFixed(0)}/${TURN[s.id]} fast ${solved.fast}${solved.fastAt.length ? " [" + solved.fastAt.map(([f, st]) => f + ":" + st).join(" ") + "]" : ""} max step ${solved.maxStep.toFixed(1)} lean misses ${misses} ground edge misses ${solved.gmiss}${solved.gmiss ? " (budget 7 global)" : ""}`);
+    console.log(`${s.id}: rung ${rung + 1} (EDGE ${RUNGS[rung].EDGE} CAP ${RUNGS[rung].CAP} fastMax ${RUNGS[rung].fastMax}) total ${solved.total.toFixed(0)}/${TURN[s.id]} fast ${solved.fast}${solved.fastAt.length ? " [" + solved.fastAt.map(([f, st]) => f + ":" + st).join(" ") + "]" : ""} max step ${solved.maxStep.toFixed(1)} lean misses ${misses} ground edge misses ${solved.gmiss}${solved.gmiss ? " (budget 7 global)" : ""}${solved.dips && solved.dips.length ? "  " + solved.dips.join("  ") : ""}`);
   }
   writeFileSync(join(ROOT, "out/solve-lean.json"), JSON.stringify(rows, null, 1));
   console.log(`solved ${rows.length} frames -> out/solve-lean.json`);
@@ -352,17 +442,8 @@ if (!process.argv.includes("--type")) {
     const r = mine.find(x => x.f === f);
     let e;
     if (r) e = r.chosen.edgeNew;
-    else {
-      const f0 = mine[0].f, f1 = mine[mine.length - 1].f;
-      let d;
-      if (f >= f0 && f <= f1) {
-        let a = 0, b = 0;
-        for (let k = 0; k < mine.length; k++) { if (mine[k].f <= f) a = k; if (mine[k].f >= f && !b) b = k; }
-        d = mine[a].chosen.d + arc(mine[a].chosen.d, mine[b].chosen.d) * (f - mine[a].f) / (mine[b].f - mine[a].f);
-      } else if (f < f0) d = mine[0].chosen.d * (f - (s.from - 1)) / (f0 - (s.from - 1));
-      else d = mine[mine.length - 1].chosen.d * (s.to + 1 - f) / (s.to + 1 - f1);
-      e = edgeAt(f, d);
-    }
+    else e = edgeAt(f, dOf(mine, mine.map(x => x.chosen), s, f));
+    if (!onSnow(f)) continue;
     if (Math.round(e) > 40) gmiss.push(f);
   }
   console.log(`predicted ground edge misses (even frames, edge > 40): ${gmiss.length} ${gmiss.join(",")} (at most 7 may miss; baseline had 8)`);
@@ -425,6 +506,12 @@ for (const s of KEYS.shots) {
       for (let k = 0; k < mine.length; k++) { if (mine[k].f <= f) a = k; if (mine[k].f >= f && !b) b = k; }
       if (a === b) return 0;
       const da = mine[a].chosen.d, db = mine[b].chosen.d;
+      const dip = mine[a].dip;
+      if (dip && f > mine[a].f && f < mine[b].f) {
+        if (f <= dip.rampEnd) return da + arc(da, dip.g) * (f - mine[a].f) / (dip.rampEnd - mine[a].f);
+        if (f <= dip.holdEnd) return dip.g;
+        return dip.g + arc(dip.g, db) * (f - dip.holdEnd) / (mine[b].f - dip.holdEnd);
+      }
       return da + arc(da, db) * (f - mine[a].f) / (mine[b].f - mine[a].f);
     }
     // outside the see range: ramp linearly from the old roll (d 0) to the first / last turn
