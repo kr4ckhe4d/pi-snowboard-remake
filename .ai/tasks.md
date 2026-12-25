@@ -665,7 +665,13 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
   are thin brown wood with a gold ball, not thick gold.
   Done when: `check` passes black and things, labels and glow still pass; `object` sheets of bell, wreath, gift, snowman
   looked at.
-- [~] **T15i The bell's shape beside the original.** SESSION 76: reshaped (slender dome, wide flared
+- [x] **T15i The bell's shape beside the original.** SESSION 77: CLOSED - the 264 sliver accepted as a
+  structural residual with a geometric proof (the remake's 264 camera, pinned by the rider boxes +
+  horizon, forces D ~ 9 m at the sliver's base line where the full bell is ~166 px; the original's
+  95 px visible sliver is a far/occluded bell under its own camera; no track position, ridge decor or
+  scale dip can match both edges without breaking other gates or the film) - decisions.md session 77.
+  `object bell` re-looked this session (slender flared silhouette, small holly, wrapping band hold);
+  baseline check gate-identical to session 76 (out/check-t15i-s77-base.log). SESSION 76: reshaped (slender dome, wide flared
   rim, flat bow, 3-leaf holly, wrapping band; envelope 0.70x0.88 aspect 0.80), object bell sheet
   verified, tracks re-fit (fit-props freeY): 272-300 centres within 2 px and size x0.79-1.06,
   264 centre 0.3% but the sliver height is a residual (original is far-on-a-rise; gates pass),

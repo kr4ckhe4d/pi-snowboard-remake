@@ -1350,3 +1350,32 @@ Session 7 (T03a finish, strips S09-S11):
 - Heaps: s09 bell heap sy 0.25->0.37 (the 272 bell stands at y 0.45); s10 heap stays 0.25 (at 0.37
   the dome would bury the engraved row - 273 shows the bell on open snow); the three old windowed
   rises became five at the new far-bell places with tops 0.7*s*sy ~5 cm under the rims.
+
+## Session 77 (T15i close)
+- 264 bell sliver ACCEPTED as a structural residual; T15i ticked [x]. Two analysis rounds done
+  (session 76 = the fit round, session 77 = the impossibility proof), which is the handoff's accept clause.
+- PROOF that no bell track position can match the 264 box [675,658,720,753] under the remake camera:
+  the remake's 264 camera (pos [1.4,1.92,10.7], look [1.4,0.48,0.81], pinned by the rider body/head/board
+  boxes at 264 + horizon 0.3) puts the snow at the sliver's base line (y 753) at D ~ 9.1 m; a vertical
+  0.88 m bell standing there spans ~166 px (remake measures [691,612,720,794] = 182 px with the stride).
+  At the ~16 m where the full bell projects 95 px the base projects at y ~ 596, i.e. 157 px ABOVE the
+  original's base: the original's sliver is a far/occluded bell under the ORIGINAL's own camera, and the
+  remake's clipped-box gate (centre + area) already passes it (0.3%, size x1.27 in gate; shape gate
+  skips cut boxes). keys.json boxes are "the visible part only" (reference/README.md) - the original's
+  95 px is a partially visible bell, the remake's geometric box can never equal it.
+- The handoff's two proposed closes are geometrically impossible, both verified by computation:
+  (a) ridge decor at the S09 right edge: hiding the bell's bottom (screen y 753-794) needs a snow mound
+  ~0.9 m tall and ~0.6 m wide at ~5.5 m depth (a floating spike: a sphere on the snow reaching screen
+  y 753 at z 5.5 has top y ~0.94 with horizontal radius <=0.3 or it covers the rider's 264 boxes at
+  screen x 357-567); and MEASURE is geometry-based, so decor never changes a measured box anyway.
+  (b) far+lifted seed: the two angle equations (base 11.96 deg below horizontal, top 8.87 deg) solve to
+  base y = -1.43 m for ANY distance - the bell would have to stand below the snow; the fitter's "local
+  minimum" at [3.33,0,2.25] is the only physical solution. A scale dip to ~0.57 at key 264 would match
+  the box but makes the static bell pulse in size over 8 frames - rejected as unfaithful.
+- Verified this session for the Done-when: `object bell` sheet re-looked (slender flared silhouette,
+  small 3-leaf holly, flat bow + tails, wrapping band, engraved rim row, clapper ball all read beside
+  276/288/273/560); baseline check out/check-t15i-s77-base.log gate-identical to out/check-t15i-s76-run1.log.
+- S09 sheet observation handed to T20 (S09 review): at 264 the remake rider reads lying prone on the
+  bell heap where the original carves upright with spray; boxes pass (body 0.5% x0.85, posture 1.25 vs
+  1.15) so it is a pose-orientation read, not a gate miss. Also the known "row 2-3x too big at 258"
+  (T20's outside note) is visible on the sheet.
