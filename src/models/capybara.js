@@ -667,15 +667,18 @@ export function aimHands(rider, cam, data) {
     _ad.subVectors(_as, cam.position);
     const b = _ad.dot(_av), c = _ad.lengthSq() - L * L;
     const disc = b * b - c;
-    // of the two hits the one in front of the chest and on the arm's own side; else the nearer one
+    // of the two hits the one in front of the chest and on the arm's own side; else the nearer one.
+    // T15m session 97: the roots of |t*av - _ad|^2 = L^2 are t = b +- sqrt(disc) (the sign of b
+    // was wrong before: with -b both roots were negative, t clamped to 0 and every sphere-branch
+    // arm aimed at the CAMERA, so the mitten projected on the shoulder instead of the target)
     const good = t => {
       _af.copy(cam.position).addScaledVector(_av, t).sub(_ao);
       return _af.dot(_az) > 0 && Math.sign(_af.dot(_am)) === s;
     };
     if (disc >= 0) {
       const sq = Math.sqrt(disc);
-      let t = Math.max(0, -b - sq);
-      if (good(-b + sq) && !good(Math.max(0, -b - sq))) t = Math.max(0, -b + sq);
+      let t = Math.max(0, b - sq);
+      if (good(b + sq) && !good(Math.max(0, b - sq))) t = Math.max(0, b + sq);
       _at.copy(cam.position).addScaledVector(_av, t);
     } else {
       // the ray passes by: the point of the sphere nearest it
