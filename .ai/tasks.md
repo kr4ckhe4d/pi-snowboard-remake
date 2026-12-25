@@ -245,6 +245,16 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   follow-through between them.
   Done when: `compare S01` to `S08` with `--zoom rider` show the same pose as the original at every key frame, the
   strips move alike; place and size still pass.
+  NOTE session 27: added armL/armR/headTurn channels (reset in applyShot), first-pass keys S01-S08,
+  orientation fixes S03/S04/S07/S08, S01 riderScale 0.85, S05 headScale.
+  NOTE session 28: strip pass over S01-S08 (all looked at) + fixes: S01 mittens-over-torso arms
+  (negative spread), boardYaw -PI/2-0.3, decor tree behind the rider; S03 lean 54 1.15->0.55 + armR 54
+  raised diagonal; S04 folded arms (negative spread) + headTurn -0.5 + arms open 114; S05 board flat
+  under the boots + snowman retimed; S06 lean/arms/board-on-snow; S07 jump profile + crimson underside +
+  board under the boots; S08 three-quarter yaw, headTurn 0, reach arms. check: no new failing line,
+  colour worst 25.5 -> 25.2. LEFT: strip S03/S07 and compare S04 not re-looked after their last single-
+  key edits; S04 carve angle / 114-119 reads, S06 board orientation at 144/150, S05 board small at
+  127-134 accepted or next session.
 - [ ] **T10 Poses, S09 to S15.** The same, with the full spin of S10, the carve round the beanie, the hop under the
   banner and the smiling eyes at the end.
   Done when: `compare S09` to `S15` with `--zoom rider` show the same pose at every key frame, the strips move alike;

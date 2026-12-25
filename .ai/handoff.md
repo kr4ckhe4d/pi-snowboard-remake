@@ -3,41 +3,39 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-T09 (Poses S01-S08) is `[~]` PARTIAL (session 27). New pose channels exist and are reset in
-`applyShot` (src/main.js): `armL`/`armR` = [spread, pitch, twist] (spread opens the arm away from the
-body via rotation.z = s*spread; pitch negative swings the arm forward; twist = rotation.y; rest hang =
-[0.16,0,0]) and `headTurn` = head rotation.y (look direction). First-pass keys typed for S01-S08 from
-the sheets, plus orientation corrections: S04 78-96 body faces the camera (yaw -0.25..-0.5) with
-boardYaw 3.0 side-on and boardOff re-rotated (the old fit had body side-on / face away); S03 60-77 yaw
-eased to ~-0.05..-0.35, headTilt flipped to +0.25..+0.3 (old -0.8 tilted the head the wrong way),
-right arm bent with the mitten at the chest; S07 192 yaw -1.6 (left profile, face visible), spin
-unwrapped -1.6/-3.2/-4.6/-5.4, air arms tucked (0.35) after the body read x1.5-1.66; S06 right arm
-bent-raised (1.2,-0.5) not a straight stick, folds tightened; S08 left arm down at 222/231, headTilt
-0.15/0.1 (old 0.62/0.57 tilted the head back); S01 riderScale 0.85 + boardOff y 0.075 (start-gate
-rider read x1.38-1.46); S05 headScale 1.15-1.25 (head read x0.68-0.78). check at end: contract/cuts/
-repeat/place(p50 1.9 p90 4.9)/size 94%/horizon/glow/texts/player/own-work/errors PASS; colour 13.4
-FAIL (same pre-existing line as session start; worst f134 25.5 vs 25.0 start - the S05 headScale
-nicked the already-failing line, logged in decisions.md).
+T09 (Poses S01-S08) is `[~]` PARTIAL (session 28). Session 28 did the strip pass the previous handoff
+asked for and fixed what the strips and sheets showed: S01 (mittens-in-front arms via slightly NEGATIVE
+spread, boardYaw -PI/2-0.3, centre-left decor tree moved to z -12.5 so it stops hiding the far rider at
+f0-4), S03 (lean 54 1.15->0.55: the fitter's value laid the body horizontal; armR 54 spread 1.7->1.2/-0.6),
+S04 (folded arms 78-96 = negative spread + headTurn -0.5, arms open at 114), S05 (board flat under the
+boots instead of a vertical fin: boardPitch ~0, boardOff y ~0; snowman sweep re-timed 120/124/128),
+S06 (lean 144/150 up to 0.52/0.56, 156 down to 0.4 + headTilt -0.3 + boardOff y 0 so the board sits on
+the snow, armR 144 down-out / 150 raised-bent), S07 (jump 170-177: left-profile yaw -1.45..-1.55,
+boardYaw 3.7, boardRoll -0.6, boardPitch 0.7, boardOff centred under the boots; the 192-211 spin was
+already right), S08 (yaw -0.8..-1.0 with headTurn 0, folded/reach arms, boardOff pre-rotated twice).
+Strips S01-S08 all generated and LOOKED AT this session (S01 twice: before/after the tree move; S03 and
+S07 were re-run but their LAST single-key fixes (S03 armR 54, S07 boardOff/pitch second pass) are NOT
+sheet-verified yet). compare --zoom rider looked at for S01 (3 passes), S05, S06 (2 passes), S07 (2),
+S08 (2); S02/S03/S04 were looked at in session 27 and only S03 changed since (lean + armR 54).
+check at end of session 28: contract/cuts/repeat/place(p50 1.9, p90 <5, 0 missing)/size 94%/horizon/
+glow/texts/player/own-work/errors PASS; colour 13.4 FAIL (pre-existing; worst f134 25.2, start of
+session was 25.5 - improved). No new failing line.
 
 ## Last session
-Session 27 = T09 partial: added the arm/headTurn channels, posed S01-S08, fixed four wrong
-orientations the fitter had left (S04 78-96, S03 60-77, S07 spin, S08 headTilt), added S01 riderScale
-and S05 headScale. Verified with compare --zoom rider on S01-S08 (sheets looked at for S01,S02,S03,
-S04,S06,S07,S08) and two full checks. NOT verified yet: the strips (motion), the S01 sheet after the
-last riderScale edit, the last S06/S07/S08 tweaks.
+Session 28 = T09 partial (strip pass + orientation fixes above). Verified with strip S01-S08 and five
+compare --zoom rider sheets; one full check at the end. NOT verified yet: strip S03 and strip S07 after
+their last single-key edits (armR 54; boardOff/boardPitch at 170-177), and a fresh compare S04 (the
+folded arms narrowed the body box - the size line still passes at 94% but a sheet has not been re-looked).
 
 ## Measured numbers
-- check session-27 start: colour 13.4 FAIL worst f120 24.5; place p50 1.9 p90 4.7; size 95%.
-- check session-27 end: colour 13.4 FAIL worst f134 25.5; place p50 1.9 p90 4.9; size 94%.
-  Per shot: S01 19.1 S02 18.8 S03 14.5 S04 15.7 S05 24.7 S06 13.3 S07 12.2 S08 13.4 (S09-S17 unchanged).
-- Size out-of-gate now ~22 boxes (tool line 94%): the 19 known from session 26 (3 mislabeled wreath-
-  ball "bell", heads 126/134/204/361/498, bodies 204/211/309/361/240/315/321, boards 264/405/492/504)
-  plus S07 170/174/192/198 body (airborne/spin framing reads, ~0.05-0.07 from the gate) and S02 body
-  1.2-1.25 (camera framing, in gate). My sqrt-area reproduction of the gate is approximate; trust the
-  tool line only.
-- S02 body x+84..92 px / size 1.2-1.25 and S05 head y-72..-83: CAMERA framing residuals (rider too
-  close / head too high), not pose. S02 place mean went 4.3 -> 5.8 after headTurn (head box centre
-  shifts with the turn); still inside the place line.
+- check session-28 start: colour 13.4 FAIL worst f134 25.5; place p50 1.9 p90 4.9; size 94%.
+- check session-28 end: colour 13.4 FAIL worst f134 25.2; place p50 1.9 (limit 2.5), nine of ten within
+  5% (limit 6), 0 missing; size 94%; player 60. Per-shot colour: S01 18.8 S02 18.8 S03 14.7 S04 15.7
+  S05 24.5 S06 13.2 S07 12.2 S08 13.3 (S09-S17 unchanged).
+- Per-shot place at end: S01 2.4 S02 5.8 S03 2.7 S04 2.1 S05 6.3 S06 2.4 S07 2.9 S08 2.7 (the place
+  LINE is p50/p90 over all boxes and passes; by-shot means are informational).
+- Size out-of-gate ~22 boxes: the 19 known from session 26 plus S07 170/174/192/198 body reads and
+  S02 body 1.2-1.25 (camera framing). Tool line 94% >= 90% PASS.
 
 ## Rubric scores
 Not reviewed (T09 is a pose task; the rubric is scored in T18-T21).
@@ -72,21 +70,34 @@ crown height px = 2*s*1758/D; crown width px = 0.62*sx*height.
   +PI/2 faces picture-right; lean + tips toward -x; headTilt + tips head top toward -x (picture-left);
   headTurn + turns the face toward picture-right; arm pitch negative swings the arm FORWARD.
 - **The rig has NO elbow**: bent arms are approximated by spread+pitch. Measured original body boxes
-  are narrow (w/h 0.46-0.98): straight T-pose arms read x1.4-1.7 and blow the size gate. "Mittens
-  forward at the hip" = spread 0.3-0.75 + pitch -0.8..-1.0; "arms folded in front" = spread 0.12-0.35
-  + pitch -1.2..-1.25 (fold spread >0.3 makes the upper arms tilt out and widen the box).
+  are narrow (w/h 0.46-0.98): straight T-pose arms read x1.4-1.7 and blow the size gate.
+- **Session-28 arm reads (front/three-quarter cameras that look DOWN on the chest)**: a forward-swing
+  arm (pitch ~-1) projects down-and-OUT on screen (mittens outside the torso). Mittens overlapping the
+  torso need spread ~0-0.2 with pitch ~-1.1..-1.3, or NEGATIVE spread (-0.2..-0.35) for arms FOLDED
+  across the chest (the mitten crosses inboard of the shoulder). Spread >~0.9 on a body-facing-camera
+  shot reads as a horizontal stick and widens the body box.
+- **Changing lean at a key slides the fitted head/body ~0.74*Δlean world units** (the body rotates about
+  the root): compensate root pos x by hand from the compare deltas (done for S06 144/150/156).
+- **boardOff is root-local**: re-rotate by -(new-old) yaw when yaw changes. But a pivot fitted against a
+  WRONG board orientation can itself be wrong (S07 170: centred under the boots was better than the old
+  pivot); S01-S08 have NO gated board boxes, so board orientation there is free to set by eye.
+- **fitLock only constrains the offline fitter, never applyShot**: the rendered pose is the track; a
+  fitLock value disagreeing with the track (S04 fitLock yaw -1.57 vs track -0.25) is a trap, not a bug.
 - **Changing a shot's root yaw requires re-rotating the local boardOff by -(new-old) yaw** to keep the
-  world pivot (done for S04 78/90; check S03/S07/S08 if you touch their yaw again).
+  world pivot (done for S04 78/90, S07 170-184, S08 212-239; check S03 if you touch its yaw again).
+- **Strip/compare sheets on disk can be STALE.** Regenerate compare/strip after visual changes; `still`
+  is ground truth. Session 28 read two stale S01 strips before noticing.
 - `compare` prints per-box dx/dy and size; By-shot place in `check` is the MEAN over the shot's boxes.
 - **The size gate and the horizon gate sample ONLY the keys.json key frames**; horizon is computed
   geometrically from the camera (not pixels), so sky/snow/tree colours never affect it.
 - **Scaling a group about its own origin does not move its projected box centre.**
 - **riderScale moves the boots whenever rk != 1** (fix boardOff y to ~0.5275-0.495*rk, i.e. +0.075 at
   rk 0.85); headScale does not.
-- **A board with negative boardOff y sinks under the snow plane.** Keep boardOff y >= -0.02 on snow.
+- **A board with negative boardOff y sinks under the snow plane.** Keep boardOff y >= -0.02 on snow
+  (but a root y > 0 lifts board AND boots: at S06 156 root y 0.14 + boardOff y -0.1 floated the board).
 - **The fitter will use any free channel to fake sizes.** Lock pose channels you have set by eye in fitLock.
-- The fitter's yaw is untrustworthy (S04 78-90 was body/board swapped; S03 60-77 face-away; S07 192):
-  read facing from the sheets - goggle/muzzle visibility decides front vs back.
+- The fitter's yaw/lean are untrustworthy (S04 78-90 body/board swap, S03 60-77 face-away and lean 1.15,
+  S07 192, S08 front-on): read facing from the sheets - goggle/muzzle visibility decides front vs back.
 - RULE: whatever the fitters print must be typed into the shot files with a key at EVERY fitted frame.
 - Props with tracks starting mid-shot are CLAMPED parked at key 1 before it.
 - `keys.json` box names can be wrong (S09/S10 "bell" are wreath balls - never fixable by geometry;
@@ -100,6 +111,8 @@ crown height px = 2*s*1758/D; crown width px = 0.62*sx*height.
   `d.f` frame window, `d.nosh` stops shadow casting, `t: "bank"` snow box, `t: "hill"` sphere,
   `t: "tree"` looks snowy/dark/glow (NO `d.c`). Instanced meshes per (look|nosh|variant), frustumCulled
   false; `d.f` windows work by zeroing instance matrices (userData.win entries with `.set`).
+- **A decor tree between the camera and the rider hides the rider at far keys** (S01 tree at z -9.5 vs
+  rider z -10.7 at f0-4): check decor z against the rider's whole path before re-placing rows.
 - **Lifting a decor row with +y makes the cones show their SUNLIT sides and exposes the brown trunk
   cylinders floating above the snow at diving camera angles (S12 f450): keep rows at y <= ~0.9 or sink
   them (trunk is inside the first tier cone only when y is small).**
@@ -107,12 +120,11 @@ crown height px = 2*s*1758/D; crown width px = 0.62*sx*height.
 - The S15 banner is clipped full-width at 498/501/522/525; S15 488-492 is a PAN (banner out of picture).
 - `node_modules/three` symlink exists for Node-side three imports; gitignored.
 - `scripts/solve-t03f.mjs` needs a plain cloth box stand-in (props.js makeBanner needs a DOM canvas).
-- **Compare sheets on disk can be STALE.** Regenerate compare/strip after visual changes; `still` is ground truth.
 - **Original tree bases sit ON the horizon line in every sheet** EXCEPT S09 f240-249, where the near
   row's bases are ~120 px BELOW it. For ROWS calibrate from top-span AND width in the same frame pair.
 - Rider stand-in facts (T08): boot sole bottom body-local y -0.008 (top of sole 0.018, blue boot mass
   centre 0.085), deck top root 0.049 (board mesh y 0.032), head group at body-local 0.74, jacket lathe
-  hem 0.27 / neck 0.645, arm groups at +-0.17 y 0.54.
+  hem 0.27 / neck 0.645, arm groups at +-0.17 y 0.54; arm segment length to the mitten ~0.33.
 - **T04/film.js**: scene renders LINEAR into a half-float target; post shader tone maps; stage() is
   unaffected. Light wobble re-renders shadow maps every drawing (48-sample seek ~0.3 s).
 - **Reference frames are 3-digit padded**: reference/frames/060.jpg; `still` outputs are 4-digit.
@@ -127,7 +139,9 @@ crown height px = 2*s*1758/D; crown width px = 0.62*sx*height.
   remake-minus-original per third of the picture height. Lab: L+ brighter, a+ = MORE RED (a- green),
   b+ = MORE YELLOW (b- blue). Use rows.py on stills to steer per band.
 - **eval after seek shows the light positions RESET by applyShot, not the ones the drawing used**.
-- **S02's sun glow**: the sky shader's halo must stay tight (pow 80 disc + pow 4 flat wash).
+- **S02's sun glow**: the sky shader's halo must stay tight (pow 80 disc + pow 4 flat wash). NOTE
+  session 28: the S02 strip shows NO sun disc at all in the remake while the original's is bright
+  upper-right - logged for T05b, not fixed.
 - tools/film.mjs was changed OUTSIDE this loop at 20:22 on session 21 (commit 1aedfd9); the loop never
   edits the tool.
 - **Tree model balance (session 24, do not regress)**: cap = 45% of the layer (i=0: 50%) at r*0.85;
@@ -146,25 +160,27 @@ crown height px = 2*s*1758/D; crown width px = 0.62*sx*height.
 - **BOARD (session 26, do not regress)**: span 0.88, width 0.22, rocker `4.0*(|x|-0.26)^2` (~0.145
   side-on height = the measured silhouette). Texture v-bands fixed by sectionPoints() order (bottom 8,
   right rim 3, top 8, left rim 3); repaint bands if the section order changes.
-- **Pose channels (session 27, do not regress)**: armL/armR/headTurn as above; spread>~0.9 on a
-  body-facing-camera shot widens the body box past the size gate unless the original's arms are
-  really extended (S02/S05 are - the original shows horizontal arms there).
+- **Pose channels (session 27/28, do not regress)**: armL/armR/headTurn as above; the session-28 sheet
+  reads (negative spread for folds/overlaps) are in the shot files with comments - keep them.
 
 ## Known problems / blockers
-- Colour mean 13.4 vs T05b's <= 12; worst f134 25.5 vs 17. Named owners:
-  - S05 24.7: close-up in the original, full body here = camera (T09 left the camera alone; a dolly-in
-    would fix head y-72..-83 and size x0.68-0.78 but was NOT done - headScale only partly covers it).
-  - S02 18.8: rider reads x+84..92 px / size 1.2-1.25 = camera too close (framing, T09-adjacent);
-    top-right glow wash = bloom (T05b); missing long rider shadow (T15).
-  - S01 19.1: foreground shade band rows ~750-1280 too dark/full-width (T15 spray / T05b).
+- Colour mean 13.4 vs T05b's <= 12; worst f134 25.2 vs 17. Named owners:
+  - S05 24.5: close-up in the original, full body here = camera (a dolly-in would fix head y-72..-83
+    and size x0.68-0.78 but was NOT done - headScale only partly covers it; handoff "next step" 2).
+  - S02 18.8: rider reads x+84..92 px / size 1.2-1.25 = camera too close (framing); missing sun disc
+    (session 28, T05b); missing long rider shadow (T15); top-right glow wash = bloom (T05b).
+  - S01 18.8: foreground shade band rows ~750-1280 too dark/full-width (T15 spray / T05b).
   - S04 15.7: top L+9..12 white canopy vs original darker forest (colour-only T05b) + giant pillow
     rolls (T19).
   - S12 10.5: 435-454 dive shade (T05b/T15). S13 16.3: props/banner colours (T11-T13).
-  - S03 14.5: f54 entering gift (T11); row size/position residual (camera-owning pass).
-- T09 residuals (accepted, to finish next session): strips S01-S08 not looked at; S01 sheet not
-  re-looked after riderScale 0.85; S06/S07/S08 last arm/yaw tweaks not sheet-verified; S03 body/head
-  x-35..-52 px at 72/77 (~0.1 world, root-position fit residual); S07 170/174/192/198 body and S02
-  body size reads are framing, borderline in gate.
+  - S03 14.7: f54 entering gift (T11); row size/position residual (camera-owning pass).
+- T09 residuals (accepted, to finish next session): strip S03 (armR 54 fix) and strip S07 (board second
+  pass) not re-looked; compare S04 sheet not re-looked after the folded arms; S04 carve 104-109 reads
+  ~50 deg where the original is ~80 (lean was fitted under the place line - flipping the sign would move
+  places); S04 headScale 1.4 at 114 reads hunched and 119 reads back-right; S08 right-arm reach sits at
+  label height, the original's touches the cuff lower; S05 board reads small at 127-134; S06 board
+  orientation at 144/150 (slab behind-right of the boots) and 156 bauble/rider side order read oddly on
+  the strip (numbers say place is fine).
 - T08 residuals (accepted): board-off-feet f351/f510 = T10/T15; board tip curl banana-like front-on;
   knee-pad ribs ladder-like at close range (T19).
 - T06 residuals (accepted): S09 crowns not the original's lush wall; S04 giant pillow rolls; S03 row
@@ -174,12 +190,13 @@ crown height px = 2*s*1758/D; crown width px = 0.62*sx*height.
   S12 near-foreground beanie at 420 (placement).
 
 ## Next step
-1. Finish T09: run `strip S01`..`strip S08` and compare motion with the originals (look at them);
-   re-look `compare S01 --zoom rider` after the riderScale; sheet-verify the last S06/S07/S08 tweaks;
-   fix whatever the strips show (arms snapping, wrong-side faces). Then tick T09.
-2. If S02/S05 framing still reads wrong after strips, a small per-shot camera dolly is the remaining
-   lever (it moves place; re-run check and keep the place line passing).
+1. Finish T09: `strip S03` and `strip S07` (their last single-key fixes are unverified), `compare S04
+   --zoom rider` once (folded arms changed the body box); look at each; fix anything glaring. Then the
+   done-when is met (compare S01-S08 --zoom rider looked at, strips S01-S08 looked at, place and size
+   pass) - tick T09.
+2. If S02/S05 framing still reads wrong, a small per-shot camera dolly is the remaining lever (it moves
+   place; re-run check and keep the place line passing). Not required for T09.
 3. Whatever the task: run `node tools/film.mjs check` at start and end; colour must not exceed 13.4
    mean and no NEW failing line; player >= 50; size >= 90%.
 4. If you touch the board, remember the session-26 dimension tie-in; the head, the session-25 balance;
-   and the pose-channel reset list above.
+   the session-28 arm-read rules and the pose-channel reset list above.
