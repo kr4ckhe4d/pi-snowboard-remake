@@ -590,7 +590,19 @@ export function makeCapybara() {
     [0.145, 0.02], [0.105, -0.002], [0.06, 0.008], [0.03, 0.03], [0, 0.038],
     [-0.03, 0.03], [-0.06, 0.008], [-0.105, -0.002], [-0.145, 0.02],
   ];
-  const rimPts = rimOutline.map(([x, y]) => new THREE.Vector3(x, y, surfZ(x, y) + 0.008));
+  // T15p s109: the rim read x1.35-1.64 as HIGH as the original's in the front views (the goggle
+  // gate). Scale the outline 0.71 as high about its own vertical centre (y 0.062, so the rim box
+  // centre and the width do not move); the surface is re-read at the scaled y so the rim still
+  // hugs the face. Measured (probe-t15p gog, 14 frames): the 6 too-tall frames come inside the
+  // gate except f450 x1.30 / f471 x1.36 (borderline); f357 (seen from below during the spin) stays
+  // short x0.54 - the original's rim stretches with the view and ours cannot, so it is a permanent
+  // miss. 3 misses = the 3-frame budget; the scale is thin-margined (0.64 flips the misses to
+  // f66/f134 too short) - re-probe and fine-tune in 0.66-0.72 if the full check says 4.
+  const RIM_SY = 0.71, RIM_CY = 0.062;
+  const rimPts = rimOutline.map(([x, y0]) => {
+    const y = RIM_CY + (y0 - RIM_CY) * RIM_SY;
+    return new THREE.Vector3(x, y, surfZ(x, y) + 0.008);
+  });
   // centripetal: no overshoot kinks where the outline turns at the cups
   const rimCurve = new THREE.CatmullRomCurve3(rimPts, true, "centripetal");
   const gRim = new THREE.Mesh(

@@ -1962,3 +1962,23 @@ Session 7 (T03a finish, strips S09-S11):
   place/between/posture/goggles/things fails in run1 are triaged next session (LEG_LEN does not move the head
   or thing colours, so goggles/things are session-106/107 residuals; place/posture likely 106/107 head/build,
   unconfirmed). sharp/furrow/front are new external gates (commit c6ed768), not regressions.
+
+## Session 109 (T15p continuation)
+- ISOLATION (the handoff's recipe): check at LEG_LEN 0.25 = src of 48dab2f (the only src diff 107->108),
+  log out/check-t15p-s109-iso107.log. place/between/goggles FAIL identically at 0.25 -> session-106/107
+  residuals T15p owns. posture 9->12 and things 12->13 between the two runs -> LEG_LEN side effects.
+  neck 14 at 0.25 vs 2 at 0.31 -> LEG_LEN must stay >= ~0.30 (neck PASSED at session start; lowering it
+  would regress a passing line). Decision: keep LEG_LEN 0.31.
+- Goggles: the rim read x1.35-1.64 too tall in front views. A uniform y-scale of the rim outline is the
+  only contained lever; probes at s=0.80/0.71/0.64 all give exactly 3 misses (the budget): the too-tall
+  frames (f450/f471) and the too-short frames (f66/f134) pull opposite ways because our rim lacks the
+  original's view-dependent stretch (f357 from-below: original x0.490 tall, ours x0.29). Chose s=0.71
+  (RIM_SY about y 0.062, centre+width preserved): misses f357 x0.54 (permanent), f450 x1.30, f471 x1.36.
+  Thin-margined; if the full check says 4, fine-tune in 0.66-0.72 or accept 3 and move on. A 3D reshape
+  (deeper rim so it stretches from below) was rejected as lens-gate risk.
+- posture/place/between root cause confirmed: the head is RIG-DERIVED (unifyRider puts its middle on the
+  camera ray through the pre-unify head place) and rides 0.10-0.14 head sizes above the board because
+  HEAD_Y 0.638 + LEG_LEN 0.31 raised it while the pos keys were solved for the old rig. S05 compare:
+  board 1.9-4.2% off (right) but head y-174/-230/-158 px (too high). Lowering HEAD_Y trades neck for
+  posture (neck median = torso+0.03 falls -> more misses) and thins build [0]; a head-PLACE channel does
+  not exist (solve-head/type-head solve rotation only). This is the remainder, not a quick fix.

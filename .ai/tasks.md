@@ -1042,6 +1042,15 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   area with a straight edge.
   Done when: `check` passes trees and black, no line that passed fails; `object tree` holds up beside the reference.
 - [~] **T15p The rider's build and size.** (added from outside the loop by Claude)
+  NOTE session 109 PARTIAL - ISOLATION DONE: check at LEG_LEN 0.25 (src of 48dab2f,
+  out/check-t15p-s109-iso107.log) proves place/between/goggles are session-106/107 residuals
+  (fail identically at 0.25) while posture (9->12) and things (12->13) are LEG_LEN side effects;
+  neck needs LEG_LEN >= ~0.30 (14 misses at 0.25) so LEG_LEN stays 0.31 (neck 2/5, legs 4/5, build
+  pass - no regression vs session start). GOGGLES fixed: rim outline scaled 0.71 about y 0.062
+  (capybara.js RIM_SY); probe shows 3 misses = budget (f357 permanent, f450/f471 borderline). NOT
+  done: FULL check not re-run since the goggle edit; posture/place/between remain (head is rig-derived
+  and rides too high - needs a head-place re-solve, no mechanism exists: solve-head only solves
+  rotation); things 13 (pre-existing at session start, albedo pull-back owed).
   NOTE session 108 PARTIAL - the neck blocker is FIXED: root-caused to head-to-boot distance D over rig Lmax
   on stretched frames (S10 crouch horizontal board-slide, genuine per reference 282; S05/S15 vertical
   upright-high-build; baseline 44bca1b had 0 misses only via the withdrawn neck channel). Fix LEG_LEN
