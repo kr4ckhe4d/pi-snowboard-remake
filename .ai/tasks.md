@@ -789,6 +789,25 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
   - When all parts of a thing are too light or too dark, change the light, not the paint. The lit names stay as they are.
   Done when: `check` passes things, skin, labels, glow and black, and no other line gets worse; on `compare f108 f222 f291 f327
   f384 f477` every part of every thing has the colour of the same part in the original.
+- [ ] **T15l Face, goggles and boots.** (added from outside the loop by Claude) In a close-up everybody looks at the face first.
+  Look at `reference/objects/capybara.jpg` (frames 125, 471, 507, 40) and `compare f126 f222 f471 f498 --zoom rider`:
+  - Goggles: one large clear lens with a thin closed rim (the line 0.02 of the head's width thick), 0.78 of the head box's
+    width wide and 0.32 high. The upper edge dips in the middle; the lower edge hangs down in two round lobes and arches up
+    over the nose. Yours is two lines close together, two thirds as high, with pointed ends. The new line `goggles` measures
+    it in 14 key frames; it needs `head.userData.goggles` (see Test contract). The rim lies close to the face, behind the tip
+    of the muzzle; from the side (f174 to f184) yours hangs in the air in front of the face.
+  - Eyes: two thick dark dashes (#4a3a40), 0.11 of the head's width long and 0.045 thick, 0.22 to the left and right of the T
+    and 0.17 above it, the inner ends 15 degrees lower. Yours are thin and level.
+  - Nose: the tool used to measure the colour of the muzzle on the T (corrected now), so you painted the whole muzzle dark. The
+    muzzle is a soft pear-shaped bulge (#8a473f), 0.42 of the head's width wide, that runs into the cheeks without an edge;
+    yours is a flat patch with a ragged outline. The T is engraved and darker than the muzzle (#5a2429), not crimson.
+  - Hood: its opening lies tight around the face. Yours shows a brown ring with blue splinters around the face (two surfaces
+    at nearly the same depth).
+  - Boots: blue shoes with a rounded toe and a short shaft, two light grey straps with silver buckles across the front, a
+    thick dark lugged sole; about 0.3 of the board's length from heel to toe and 0.2 high. They stand across the board, the
+    toes to the side where the chest faces. Yours look like striped Christmas balls on black blocks.
+  Done when: `check` passes goggles, skin, face and legs, and no other line gets worse; on `object capybara` and `compare S05
+  S14 S15 --zoom rider` goggles, eyes, nose, hood and boots are the same things as in the original.
 - [ ] **T15h The camera in S12 and on the way to the map.**
   - `horizon` can now be "above": the camera looks down so steeply that snow and trees reach the top edge (S12 from f405 to
     f444, S16 from f534, S17). In S12 yours shows sky and white hills there. The original shows the slope the rider came
