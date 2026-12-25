@@ -1042,6 +1042,14 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   area with a straight edge.
   Done when: `check` passes trees and black, no line that passed fails; `object tree` holds up beside the reference.
 - [~] **T15p The rider's build and size.** (added from outside the loop by Claude)
+  NOTE session 113 PARTIAL - SKIN FIXED: muzzle albedo #422a32->#482c29 makes the check's skin line
+  pass (muzzle #874937 within 12); skin was FAIL at session start. LEG_LEN 0.42->0.36 keeps build
+  PASS (p90 0.62). face root-caused: the "T too high" bias is systematic (11 frames fail even at
+  0.31); LEG_LEN cannot fix it (build needs >=0.32, face <=0.31). A T-shift (carve the T 0.03 lower)
+  takes face 18->10/85 PASS (probe-validated) BUT drags the skin cheek spot onto the muzzle (cheek
+  17 too dark) - the two conflict; left REVERTED (skin PASS, face 18). goggles 6/14 structural.
+  NEXT: resolve face+skin together (T-shift + muzzle/face-geometry or head-box-top change), then
+  goggles. New tools: scripts/probe-t15p.mjs `face` gate + scripts/score-face.mjs (fast, validated).
   NOTE session 112 PARTIAL - BUILD FIXED: LEG_LEN 0.31->0.42 (capybara.js:43) makes build PASS
   (check out/check-t15p-s112-run1.log: soles->hem p90 0.63, hem->head 1.15, boots 0.33) plus rider
   (1 miss, 126 x0.69), legs 2/5, neck, stance 8/517, lens, cloth all PASS. Goggles rim RIM_SY

@@ -2041,3 +2041,34 @@ final fix commit).
 - Handoff's run2 note "check 126 x0.73 vs probe 0.811" is treated as STALE: the probe headBox and
   MEASURE use the same sampling/clamp, so they cannot disagree on the same rig; the full check is
   the arbiter.
+
+## Session 113 - T15p skin FIXED, face root-caused (T-shift validated but conflicts with skin cheek)
+- **muzzle albedo #422a32 -> #482c29** (capybara.js C.muzzle): the render #7d454e was 13 Lab too
+  dark vs original #8a473f (needs ~+13 R, -15 B); pulled back by the render/albedo ratio
+  (~1.9/1.6/1.6). The check's skin line now reads muzzle #874937 (within 12) and **skin PASSES**
+  (it failed at session start). The in-page skin probe's Lab was NOT used (handoff: unreliable);
+  the check is the arbiter.
+- **LEG_LEN 0.42 -> 0.36**: 0.42 fixed build (p90 0.625) but regressed face to 23/85; 0.36 keeps
+  build (soles->hem p90 0.62, in [0.6,0.85]) with a smaller head-depth slide. Measured build p90:
+  0.31 -> 0.598 (fail), 0.32 -> 0.6015 (razor-thin), 0.34 -> ~0.61, 0.36 -> 0.62, 0.42 -> 0.625.
+- **face root-caused**: the "T too high" bias is SYSTEMATIC (11 frames fail even at run2/LEG_LEN
+  0.31 where face passed only on budget). Our carved T + faceMark sit at head-local y=0 (head
+  middle, ~0.5 of the head box); the original's T is at ~0.55-0.7 (ref capybara-close: the T is low
+  on the muzzle bulge). LEG_LEN 0.36 ADDS 7 marginal fails (169,174,180,231,264,345,357 at dy
+  0.20-0.23) via the short-branch line-of-sight slide (bigger Lmin slides the head deeper). LEG_LEN
+  CANNOT fix face: build needs >= ~0.32, face needs <= ~0.31 - no overlap (0.32 gives build 0.6015
+  but face 13; 0.34 gives 15; 0.36 gives 18).
+- **VALIDATED face fix (probe-built)**: carving the T (tBar y 0 -> -0.03, tStem -0.045 -> -0.075,
+  faceMark y 0 -> -0.03) lower on the muzzle takes face 18 -> 10/85 (PASS). Built scripts/
+  probe-t15p.mjs `face` gate + scripts/score-face.mjs (replicates faceSays verbatim; the probe's
+  headBox/T projection reproduce the check's numbers exactly - validated against run1/run2).
+- **BUT the T-shift breaks skin cheek**: the face anchor (head.userData.face) moving down drags the
+  skin SPOTS (which are anchor-relative) down; the cheek spot [-.2,0] (x ~ -0.07 head-local) then
+  lands ON the muzzle (darker maroon) -> cheek #9a5f5c, 17 too dark, skin FAILS. So the T-shift and
+  a passing skin-cheek are INCOMPATIBLE without also moving the muzzle/face geometry or the head
+  box. LEFT REVERTED (skin PASS, face 18). The next session must resolve face+skin TOGETHER:
+  (a) T-shift + shrink/raise the muzzle so the cheek spot stays off it, or (b) brighten the
+  lower-left cheek vertex colour / albedo, or (c) raise the head box top (hood taller) to lower the
+  T's normalized y WITHOUT moving the anchor (watch rider/size/place).
+- goggles 6/14 unchanged (structural: f9/f471 yaw-height, f126/f134 deep-head centre, f357
+  permanent, + f66). Not chased this session.

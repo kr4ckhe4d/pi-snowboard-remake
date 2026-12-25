@@ -133,6 +133,27 @@ if (gate === "build") {
       const w = h[2] - h[0], hh = h[3] - h[1], cv = [...document.querySelectorAll("canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
       out.push({ f, spots: ${JSON.stringify(spotList)}.map(([x, y]) => sample(cv, at[0] + x * w, at[1] + y * hh, Math.max(3, .03 * w)).map(v => +v.toFixed(1))) }); }
     return out; })()`;
+} else if (gate === "face") {
+  // raw face-gate data at every frame with a face key: original target w, our head box, our T
+  // projection/tilt/front. Scored offline by scripts/score-face.mjs (replicates faceSays verbatim).
+  const faceFrames = Object.keys(keys.keys).map(Number).filter(f => keys.keys[f].face).sort((a, b) => a - b);
+  const faceOf = Object.fromEntries(faceFrames.map(f => [f, keys.keys[f].face]));
+  expr = `(async () => { const F = window.__film, cam = F.camera; ${HEADBOX}
+    const faceOf = ${JSON.stringify(faceOf)};
+    const out = [];
+    for (const f of ${JSON.stringify(faceFrames)}) { await F.seek(f / ${FPS}, { samples: 1 });
+      const h = headBox(), q = F.objects.head.userData.face;
+      if (!q?.isObject3D) { out.push({ f, w: faceOf[f], box: h, q: "missing" }); continue; }
+      q.updateWorldMatrix(true, false);
+      const v = cam.position.clone(), e = q.matrixWorld.elements,
+        c = v.clone().set(e[12], e[13], e[14]),
+        up = v.clone().set(e[4], e[5], e[6]).normalize(),
+        outv = v.clone().set(e[8], e[9], e[10]).normalize(),
+        px = p => { const s = p.project(cam); return [(s.x + 1) * ${W / 2}, (1 - s.y) * ${H / 2}]; },
+        front = outv.dot(v.clone().sub(c).normalize()),
+        bp = px(c.clone().addScaledVector(up, .1)), ap = px(c.clone());
+      out.push({ f, w: faceOf[f], box: h, at: ap.map(Math.round), tilt: Math.round(Math.atan2(bp[0] - ap[0], ap[1] - bp[1]) * 57.29578), front: +front.toFixed(2) }); }
+    return out; })()`;
 } else if (gate === "lens") {
   expr = OUT_EXPR;
 } else if (gate === "cloth") {
@@ -150,6 +171,6 @@ if (gate === "build") {
       out.push({ f, dots: dots && { jacket: sample(cv, dots.jacket), trousers: sample(cv, dots.trousers), boots: sample(cv, dots.boots) } }); }
     return out; })()`;
 } else {
-  console.error("usage: probe-t15p.mjs <build|rider|lens|cloth|reach|diag|goggles|skin>"); process.exit(2);
+  console.error("usage: probe-t15p.mjs <build|rider|lens|cloth|reach|diag|goggles|skin|face>"); process.exit(2);
 }
 console.log(expr);

@@ -17,7 +17,9 @@ const C = {
   // does not depend on each shot's light.
   // T15d: hood and muzzle albedos retuned with the skin probe's rho (the shade fill lifted
   // them past the gate: hood Lab 21.2, muzzle 15.2); face #7a514c untouched (lens/cheek pass)
-  hood: "#242955", jacket: "#242955", jacketDark: "#262440", face: "#7a514c", muzzle: "#422a32",
+  // T15p s113: muzzle render #7d454e was 13 Lab too dark vs original #8a473f (needs ~+13 R, -15 B);
+  // albedo pulled back by the render/albedo ratio (~1.9/1.6/1.6) to #482c29. Verify with the CHECK.
+  hood: "#242955", jacket: "#242955", jacketDark: "#262440", face: "#7a514c", muzzle: "#482c29",
   pants: "#efe6d8", pad: "#f6efe3", rib: "#d9ceba", boots: "#1d2d53", bootLite: "#5467a5",
   sole: "#23262c", board: "#6e1743", gold: "#c9a468", silver: "#dfe3e9", zip: "#cfd6dd",
   white: "#f2f4f6", ear: "#3f271e", tuft: "#38211a", goggle: "#eef3f8", lens: "#4a4452",
@@ -40,7 +42,10 @@ export const HIP_Y = 0.225;
 // the soles-to-hem line at 0.59 (wanted 0.6-0.85): the legs were 0.085 too short and the head
 // 0.06 too low. LEG_LEN 0.165 -> 0.25 and HEAD_Y 0.58 -> 0.638 give 1.15 and ~0.73 head
 // widths - the original's proportions (the boots drop to 0.33 hw with them, see BOOT_SCALE).
-export const LEG_LEN = 0.42; // T15p: short-branch floor lift (build [1] p90); see decisions s111
+// T15p s113: 0.42 fixed build (p90 0.625) but REGRESSED face (23/85) - the short-branch slide moves
+// the head in DEPTH along the camera ray, shifting the T within the head box. 0.36 keeps build
+// (p90 0.618, still >=0.6) with a smaller head move so face can come back; see decisions s113.
+export const LEG_LEN = 0.36; // T15p: short-branch floor lift (build [1] p90); see decisions s111/s113
 // T15p: the middle of the head (hood centre + the box centre offset) sits HEAD_Y above the body
 // origin; shared with main.js (the reset of the derived head place) and the torso constant of
 // unifyRider
