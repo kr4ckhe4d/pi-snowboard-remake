@@ -541,6 +541,68 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   done-when sheets re-looked with the final code (S03 strip, S04-2, S06-2, S10-4, S12 strip + f446/f454 stills,
   S15-3). LEFT: S10 cloud still ~half as dense as the original at 357-360; S15 522-525 carved rut is T16's geometry;
   S02 long shadow (T19); S03/S04 spray a touch softer/taller (accepted).
+What a viewer sees first (T15b to T15f, added from outside the loop by Claude, for the person who ordered the film).
+Beside the original the remake is recognisable, but not yet the same film. `check` now measures the reasons, one line
+each: `face`, `stance`, `skin`, `things`, `black`, `trees`, `snow`; `ground` also covers take-off and landing. Every limit
+was tried on a copy of this project with quick changes: head, legs and snow passed at once, the others came close, and
+place, size, boots, side, slope and steady kept passing. How you solve them is up to you. Do these before T17 and T18.
+
+- [ ] **T15b Head up, legs apart.**
+  - Add `head.userData.face`: an Object3D in the head at the crossbar of the T, +z out of the face, +y to the top of the
+    head. The tool measures the head with it.
+  - The original's head stays level whatever the body does. `face: [x, y, tilt]` in `keys.json` says for 84 key frames
+    where the T sits in the head box and how far the head is tilted (never more than 22 degrees). Yours leans with the
+    body (at f102 it lies on its side) and looks the wrong way in half of the frames (S04, S08, S12, S13). Make its
+    direction independent of the body: per key frame a turn (from x), a nod (from y) and the tilt, relative to the
+    camera, joined smoothly, then converted into the joint. In the spins of S07 and S10 it turns through the back.
+  - `stance`: in 219 of 517 frames the left boot stands under the right hip, so the legs cross. Both ends of the board
+    look alike: a half turn about its own upright axis (then roll and pitch change sign) uncrosses a shot that is
+    crossed throughout; elsewhere let the body turn after the board, the head no longer follows it.
+  - `ground`: the board dives into the snow at take-off and landing (f344-346 up to 0.41, f502-504, f516).
+  Done when: `check` passes face, stance and ground, and no line that passed fails; on `compare S04 S08 S12 S14 --zoom
+  rider` the head is upright and looks where the original's looks, and both legs are straight under the hips.
+- [ ] **T15c The same face.** `compare f31 f126 f222 f498 --zoom head` beside `reference/objects/capybara-close.jpg`:
+  - Lens: yours is a milky film that hides the face. The original's is clear: behind it the face is a little darker and
+    more violet (#895860), never lighter. Its rim is one thin pale line around two rounded lobes, from headphone to
+    headphone, wavy, dipping over the muzzle, bent around the face; yours is two arcs at the top.
+  - Muzzle: much darker than the face (#673032, cheek #c07e67), a big upright rounded box in the lower half. The T is
+    thin and carved, only a little darker than the muzzle. Yours is a pale ball with a thick brown T.
+  - Ears and tuft red-brown like the face, not orange; the ears smaller, with a hollow. Headphones: flat discs close to the
+    hood with a thin cyan ring, not drums.
+  - No neck: the chin sits in the collar. Arms short and plump. Trousers short and wide, reaching into the boots; boots with
+    shaft, toe, dark sole and two buckled straps, not striped balls.
+  Done when: `check` passes `skin` and no line that passed fails; on those sheets it is the same character at a glance.
+- [ ] **T15d Light in the shade, colours of the things.** `black`: the original has almost no black. Its shade is soft and
+  coloured, because sunlit snow throws light back. Yours sinks to black away from the sun: the rider in S02 and S05,
+  the stocking in S08, trees, rider and house in S12. Give everything except the snow light that does not come from the
+  sun (for instance emissive = own colour x a factor, larger for dark colours), then set the sunlit side back to where
+  it was. S02 also needs the sun itself, right of the rider, and its warm rim light.
+  `things` compares the mean colour of each thing: snowman (big crimson hat with knit and wide scarf, the white in
+  shade), wreath (dark fir needles, not neon green), gift (brown kraft paper, not cream), beanie, bell, banner 2027.
+  Shapes, seen beside the original: the bell is slender with a wide flared rim and stands on the snow, not on a mound,
+  with a small holly on top; the wreath is made of needles, its bows and ribbon dark crimson also when lit; banner posts
+  are thin brown wood with a gold ball, not thick gold.
+  Done when: `check` passes black and things, labels and glow still pass; `object` sheets of bell, wreath, gift, snowman
+  looked at.
+- [ ] **T15e Spruces.** See `reference/objects/trees.jpg`: dark grey-green needles cover more than half of every tree; on the
+  tips of drooping branches lie many single round pillows of snow of different sizes, needles hang out below each;
+  slender, pointed, with balls and tiny lights. Yours is a stack of white plates, and white boulders when it is close
+  (S04). Rebuild it from branches, then put the trees where the original has them: `trees` measures the dark green behind
+  each shot, now S01 1% (original 29%), S03 1% (22%), S04 6% (30%), S09 7% (23%), S13 1% (12%), S14 2% (17%). S01 to S05
+  have big trees left and right, cut off by the edges of the picture; S09 single trees and white hills instead of a wall;
+  S12 rows along the left edge and at the top right instead of the dark lump, and soft shadow bands instead of the grey
+  area with a straight edge.
+  Done when: `check` passes trees and black, no line that passed fails; `object tree` holds up beside the reference.
+- [ ] **T15f Snow and spray.** `snow`: the fine texture of the snow in front is x0.23 as strong as the original's. It has
+  grains and small lumps, tiny glints, broad soft bluish shadow bands, and colours between warm white and pale blue; yours
+  is one flat beige. Add fine grain in two or three sizes that fades with distance, so that nothing flickers.
+  Spray: yours stands as a white cloud that hides the rider or half the picture (f108-114, f197-205, f426-450) or drifts
+  through the sky (f341-347, f512-516). The original's is low, close to the cutting edge, made of grains, gone after 5 to
+  8 frames. Groove: in S12 it runs from the rider towards the camera, where nobody has been; the original's runs back
+  to the right and up the hill, past the things.
+  Done when: `check` passes `snow` and no line that passed fails; strips of S04, S07, S10, S12 and S15 show spray and
+  groove as in the original.
+
 - [~] **T16 Closing map and greeting.** NOTE session 58: PARTIAL - every T16 system is now BUILT
   and wired: src/trail.js (groove geometry with two ruts/berms/crumbly edges, lit ribbon +
   bulbs + glitter on the trailLight schedule, the eight map labels at their pixel boxes),
