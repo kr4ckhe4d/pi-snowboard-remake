@@ -6,6 +6,9 @@ export default {
   id: "S02",
   cast: ["rider"],
   fov: 30,
+  // T04: lens radius in world units at the focused plane: small for the close shots so the
+  // subject stays sharp, large for the wide shots so the background goes soft (project.md)
+  lens: 0.05,
   cam: {
     pos: track([[32, [0, 0.2, 0]], [40, [-0.04, 0.2, -0.25]], [49, [-0.05, 0.2, -0.45]]]),
     look: track([[32, [0, 0.52, -9.99]], [40, [-0.04, 0.57, -10.25]], [49, [-0.05, 0.57, -10.45]]]),

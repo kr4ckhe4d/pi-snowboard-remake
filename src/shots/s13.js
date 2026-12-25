@@ -8,6 +8,9 @@ export default {
   id: "S13",
   cast: ["rider", "wreath", "house"],
   fov: 34,
+  // T04: lens radius in world units at the focused plane: small for the close shots so the
+  // subject stays sharp, large for the wide shots so the background goes soft (project.md)
+  lens: 0.015,
   cam: {
     pos: track([[455, [-1.58, 1.32, -13.66]], [459, [-1.54, 1.2, -13.62]], [463, [-0.24, 1.0, -11.99]]]),
     look: track([[455, [-1.58, 0.54, -18.6]], [459, [-1.54, 0.52, -18.57]], [463, [-0.24, 0.43, -16.96]]]),

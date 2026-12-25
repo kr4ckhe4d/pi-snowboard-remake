@@ -9,6 +9,9 @@ export default {
   id: "S09",
   cast: ["rider", "stocking", "bell", "gift", "snowman", "bauble", "banner2026"],
   fov: 40,
+  // T04: lens radius in world units at the focused plane: small for the close shots so the
+  // subject stays sharp, large for the wide shots so the background goes soft (project.md)
+  lens: 0.06,
   cam: {
     pos: track([
       [240, [-0.04, 1.34, 12.58]], [249, [0.4, 1.5, 11.9]], [258, [0.98, 1.76, 11.2]],

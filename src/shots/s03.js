@@ -2,24 +2,37 @@ import { track } from "../timeline.js";
 
 // S03 50-77: the gift sweeps in from the lower right, stands left; the rider leans ~40 deg towards
 // it with the board throwing spray at the lower right. The camera drifts right and back.
+const gift = track([[51, [0.26, 0, -4.2]], [54, [-0.1, 0, -4.0]], [57, [-0.44, 0, -5.47]], [77, [-0.44, 0, -5.47]]]);
+const riderPos = track([[51, [-0.34, 0.08, -8.18]], [54, [-0.02, 0.32, -8.44]], [60, [0.25, 0.15, -7.0]], [66, [0.41, 0.08, -6.35]], [72, [0.34, 0.0, -5.55]], [77, [0.49, 0.05, -4.01]]]);
+
 export default {
   id: "S03",
   cast: ["rider", "gift", "banner2026"],
   // T03d2: the 2026 cloth reads x1.34 at 51; 0.92 about the cloth centre brings 51/77/102/108 in
   scale: { banner2026: 0.92 },
   fov: 36,
+  // T04: lens radius in world units at the focused plane: small for the close shots so the
+  // subject stays sharp, large for the wide shots so the background goes soft (project.md).
+  // The gift stands ~1.2 m nearer than the rider's head: focus between the two keeps both sharp
+  // while the trees behind and the snow in front go soft, as in the original.
+  lens: 0.012,
+  focus: (tf, cam) => {
+    const g = gift(tf), r = riderPos(tf);
+    const mx = (g[0] + r[0]) / 2, my = (0.5 + r[1] + 0.95) / 2, mz = (g[2] + r[2]) / 2;
+    return Math.hypot(cam.position.x - mx, cam.position.y - my, cam.position.z - mz);
+  },
   cam: {
     pos: track([[51, [-0.4, 0.7, -1.94]], [54, [-0.4, 0.65, -1.94]], [57, [-0.4, 0.75, -1.94]], [60, [-0.11, 0.75, -0.92]], [66, [0.07, 0.76, 0.22]], [72, [0.17, 0.72, 1.18]], [77, [0.27, 0.76, 1.46]]]),
     look: track([[51, [-0.4, 0.39, -11.94]], [54, [-0.4, 0.25, -11.93]], [57, [-0.4, 0.44, -11.93]], [60, [-0.11, 0.36, -10.91]], [66, [0.07, 0.31, -9.77]], [72, [0.17, 0.27, -8.81]], [77, [0.27, 0.24, -8.53]]]),
   },
   place: {
-    gift: track([[51, [0.26, 0, -4.2]], [54, [-0.1, 0, -4.0]], [57, [-0.44, 0, -5.47]], [77, [-0.44, 0, -5.47]]]),
+    gift,
     banner2026: track([[51, [-0.55, 0, -12.98]], [54, [-0.79, 0, -14.66]], [57, [-0.95, 0, -13.27]], [60, [-0.96, 0, -13.02]], [66, [-1.03, 0, -12.07]], [72, [-1.39, 0, -8.99]], [77, [-2.25, 0, -10.09]]]),
   },
   // the fitter cannot resolve yaw at f54 (the gift hides the body): keep it between the keys
   fitLock: (ch, f) => (ch === "yaw" && f === 54 ? 0.49 : undefined),
   rider: {
-    pos: track([[51, [-0.34, 0.08, -8.18]], [54, [-0.02, 0.32, -8.44]], [60, [0.25, 0.15, -7.0]], [66, [0.41, 0.08, -6.35]], [72, [0.34, 0.0, -5.55]], [77, [0.49, 0.05, -4.01]]]),
+    pos: riderPos,
     yaw: track([[51, 0.48], [54, 0.49], [60, 0.5], [66, 0.0], [72, -0.84], [77, -1.0]]),
     boardYaw: track([[51, -0.68], [54, -0.56], [60, -0.9], [66, -0.38], [72, -0.37], [77, 2.41]]),
     lean: track([[51, 0.5], [54, 1.15], [60, 0.72], [66, 0.56], [72, 0.36], [77, 0.45]]),

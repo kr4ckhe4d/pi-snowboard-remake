@@ -10,6 +10,9 @@ export default {
   // and 554: per-key scale about the cloth centre (centres do not move)
   scale: { banner2027: track([[526, 1.0], [531, 1.0], [534, 0.8], [540, 0.9], [546, 1.0], [554, 1.0]]) },
   fov: 40.85,
+  // T04: lens radius in world units at the focused plane: small for the close shots so the
+  // subject stays sharp, large for the wide shots so the background goes soft (project.md)
+  lens: 0.06,
   cam: {
     // T03f: 531 re-solved by scripts/solve-t03f.mjs with the horizon fixed at 0.13 (15.4 deg
     // down, camera 2.5 m up): the old 4.5 m / 41 deg camera stared at the snow and hid the

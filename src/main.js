@@ -3,7 +3,6 @@
 // seek(t, {samples}) and measures window.__film. Without it the page is the player.
 import * as THREE from "three";
 import { FPS, DURATION, shotAt, clamp } from "./timeline.js";
-import { halton } from "./rng.js";
 import { buildScene } from "./scene.js";
 import { makeCapybara } from "./models/capybara.js";
 import { makeTree } from "./models/props.js";
@@ -13,6 +12,7 @@ import {
 } from "./models/props.js";
 import { loadFonts } from "./text.js";
 import { TEXTS, GLOW_NAMES, glowAt } from "./labels.js";
+import { makeFilm } from "./film.js";
 import SHOT_MODULES from "./shots/index.js";
 
 const W = 720, H = 1280;
@@ -28,7 +28,7 @@ renderer.setPixelRatio(1);
 renderer.setSize(W, H, false);
 if (filmMode) document.body.classList.add("film");
 
-const { scene } = buildScene();
+const { scene, sun, sky } = buildScene();
 const camera = new THREE.PerspectiveCamera(34, W / H, 0.1, 600);
 
 // ---- the cast: one rider rig and one group per thing; shots switch visibility and places
@@ -57,6 +57,27 @@ for (const name of ["banner2026", "banner2027"]) {
 }
 const modules = new Map(SHOT_MODULES.map(m => [m.id, m]));
 
+// T04: shadows. Everything opaque casts and receives; transparent bits (goggles, label texts)
+// do not cast. The backdrop banks and hills only receive.
+for (const root of [rider.root, ...Object.values(objects), ...Object.values(extras)])
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const m = Array.isArray(o.material) ? o.material[0] : o.material;
+    o.castShadow = !m.transparent;
+    o.receiveShadow = true;
+  });
+
+// the focus point of the lens and of the shadow cameras: the rider's head, or where the
+// camera looks when the shot has no rider in it
+const focusPoint = new THREE.Vector3();
+const lastLook = new THREE.Vector3(0, 0.4, -8);
+function getFocus(out) {
+  if (rider.root.visible) rider.head.getWorldPosition(out);
+  else out.copy(lastLook);
+  return out;
+}
+const film = makeFilm(renderer, scene, camera, { sun, sky, getFocus });
+
 // T03d: the snowman stand-in reads 1.3 of the measured box in the world shots; main.js owns the
 // base scale so a shot's `scale` field can multiply it (the original is not one consistent world).
 const BASE_SCALE = { snowman: 1.3 };
@@ -77,6 +98,7 @@ function decorGroup(mod) {
       const sw = d.sx ?? 1;
       t.scale.set((d.s || 1) * sw, d.s || 1, (d.s || 1) * sw);
       t.position.set(d.p[0], d.y || 0, d.p[1]); // d.y < 0 sinks the trunk so the fir reaches the snow
+      t.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
       if (d.f) win.push({ o: t, f0: d.f[0], f1: d.f[1] }); // d.f: only inside these frames
       g.add(t);
     } else if (d.t === "bank") {
@@ -89,6 +111,7 @@ function decorGroup(mod) {
       );
       b.scale.set(d.w ?? 60, top + 2, d.d ?? 12);
       b.position.set(d.p[0], (top - 2) / 2, d.p[1]);
+      b.receiveShadow = true;
       if (d.f) win.push({ o: b, f0: d.f[0], f1: d.f[1] });
       g.add(b);
     } else if (d.t === "hill") {
@@ -99,6 +122,7 @@ function decorGroup(mod) {
       const sy = d.sy || 0.55;
       h.scale.set(d.s, d.s * sy, d.s * 0.8);
       h.position.set(d.p[0], -d.s * sy * 0.3, d.p[1]);
+      h.receiveShadow = true;
       if (d.f) win.push({ o: h, f0: d.f[0], f1: d.f[1] });
       g.add(h);
     }
@@ -129,6 +153,7 @@ function applyShot(mod, t) {
   const cam = mod.cam;
   const tf0 = t * FPS;
   const p = cam.pos(tf0), l = cam.look(tf0);
+  lastLook.set(l[0], l[1], l[2]);
   camera.fov = mod.fov;
   camera.aspect = W / H;
   camera.position.set(p[0], p[1], p[2]);
@@ -204,18 +229,26 @@ let lastT = 0;
 // seek(t, {samples}): the moment t as the average of `samples` drawings. Each drawing sits at
 // a Halton sub-time within 1/60 s of t, never across a cut; the last drawing is the exact
 // moment, so what is measured is always t itself.
+// seek(t, {samples}): the moment t as the average of `samples` drawings (film.js): each drawing
+// sits at a Halton sub-time within 1/60 s of t, never across a cut, on a point of the lens and
+// with the sun and sky light wobbling; the last state is the exact moment, no shift, because the
+// tool measures with it.
 async function seek(t, { samples = 1 } = {}) {
   t = clamp(t, 0, DURATION - 1e-6);
   const shot = shotAt(t);
   const mod = modules.get(shot.id);
   const a = shot.from / FPS + 1e-4, b = (shot.to + 1) / FPS - 1e-4;
-  for (let i = 0; i < samples; i++) {
-    const off = (halton(i + 1, 2) - 0.5) / 60;
-    applyShot(mod, clamp(t + off, a, b));
-    renderer.render(scene, camera);
+  const n = Math.max(1, samples | 0);
+  film.begin();
+  for (let i = 0; i < n; i++) {
+    const s = film.jitter(i);
+    const ts = clamp(t + s.dt, a, b);
+    applyShot(mod, ts);
+    film.lens(s, mod, ts * FPS);
+    film.draw(n);
   }
   applyShot(mod, t);
-  renderer.render(scene, camera);
+  film.compose();
   lastT = t;
 }
 
@@ -349,7 +382,9 @@ let player = null;
 (async function init() {
   await loadFonts();
   applyShot(modules.get("S01"), 0);
-  renderer.render(scene, camera);
+  film.begin();
+  film.draw(1);
+  film.compose();
   player = startPlayerIfPlayer();
   window.__film = {
     ready: false,

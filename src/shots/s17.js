@@ -12,6 +12,9 @@ export default {
   // (which also lifts their centres onto the measured ones), the 2027 cloth about its centre
   scale: { house: 1.9, wreath: 1.65, banner2027: 1.35 },
   fov: 40.85,
+  // T04: lens radius in world units at the focused plane: small for the close shots so the
+  // subject stays sharp, large for the wide shots so the background goes soft (project.md)
+  lens: 0.06,
   cam: {
     pos: track([[555, [0, 22.15, 26.5]], [674, [0, 22.15, 26.5]]]),
     look: track([[555, [0, 12.83, 22.88]], [674, [0, 12.83, 22.88]]]),
