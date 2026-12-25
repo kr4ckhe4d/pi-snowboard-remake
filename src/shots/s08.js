@@ -13,11 +13,20 @@ export default {
   place: { stocking: track([[212, [0.23, 0, -5.73]], [239, [0.23, 0, -5.73]]]) },
   rider: {
     pos: track([[212, [-0.52, 0, -6.37]], [222, [-0.55, 0, -5.45]], [231, [-0.48, 0.01, -5.21]], [239, [-0.42, 0, -4.99]]]),
-    yaw: track([[212, 0.72], [222, 1.42], [231, 0.52], [239, 0.3]]),
+    // face towards the camera on the sheet (front at 212/239, front-left three-quarter at
+    // 222-231 while the arm reaches right): the fitter's +0.7..+1.4 put the face right, mirrored
+    yaw: track([[212, -0.15], [222, -0.6], [231, -0.4], [239, 0.0]]),
+    // board on its edge, nose down-left about 35 deg (the sheet), easing to flatter at 239
+    boardPitch: track([[212, -0.45], [222, -0.6], [231, -0.6], [239, -0.3]]),
+    // board on its edge, nose down-LEFT and ~60 deg off side-on (compact box on the sheet):
+    // total board yaw = rider yaw + boardYaw ~= pi + 1.1
+    boardYaw: track([[212, 4.39], [222, 4.84], [231, 4.64], [239, 4.24]]),
     boardRoll: track([[212, 0.13], [222, 0.18], [231, -0.12], [239, -0.14]]),
     lean: track([[212, 0.05], [222, -0.15], [231, 0.01], [239, -0.01]]),
     headTilt: track([[212, -0.04], [222, 0.07], [231, 0.62], [239, 0.57]]),
-    boardOff: track([[212, [0.01, 0.04, -0.1]], [222, [0.3, 0, -0.15]], [231, [0.14, 0, -0.45]], [239, [0.05, 0.04, -0.16]]])
+    // boardOff is local: pre-rotated so the WORLD pivot sits at the measured board-box centre
+    // (left of the body centre at 222/231, level at 239)
+    boardOff: track([[212, [-0.06, 0.04, -0.1]], [222, [-0.3, 0, -0.15]], [231, [-0.29, 0, -0.45]], [239, [0.02, 0.04, -0.16]]])
   },
   decor: [
     { t: "tree", p: [-3.6, -9], s: 1.3 }, { t: "tree", p: [-2, -11], s: 1.2 },

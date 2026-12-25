@@ -76,3 +76,27 @@ Session 3 (T02 continued):
   (-3.07 -> -6.1 -> -9.11) is a hand continuation: the raw fits are the same pose mod 2 pi.
 - S04 gift has no measured boxes at all; its slide was by eye wrong in the strip (missing at 78,
   huge at 84), so it now slides far background left->centre->right at z -12.5.
+
+## Session 5 (T02 finish)
+- S07 spin: replaced the hand-unwrapped yaw tail (-3.07/-6.1/-9.11, a 330 deg wobble in 7 frames
+  with the rider face-on then back-left) with one continuous decreasing spin read off the sheet:
+  left profile 192, back ~196-198, facing right 204, right-front 211 (-2.2/-3.6/-4.9/-5.4).
+  The fitter's raw yaw at 204/211 was a periodic local optimum; its head/body box residuals were
+  small but it could not see facing, so eye + sheet decide here.
+- S07/S08 board: boardYaw is rider-RELATIVE and boardOff is rider-LOCAL (main.js applies them in
+  the root frame), so a yaw rewrite silently swings the board. S07: boardYaw +1.57 constant from
+  177 (world axis = facing + 90 deg, board rides with the body) and boardOff pre-rotated by the
+  yaw delta so the world pivot stays on the fitted box centre. S08: board total yaw ~ pi + 1.1
+  (nose down-left, ~60 deg off side-on like the sheet) with boardOff pre-rotated likewise; board
+  boxes went 14.7% -> 1.4% and the shot mean 2.9% -> 1.0%.
+- S07 stocking sweep: the place track clamps before its first key, so the first key at 185 made the
+  stocking sit in picture from 170. Added a 182 key at x -2.8 (off-picture) and moved 185 to
+  [-0.5,0,-4.05] (big at the left edge as on frame 185); rider path shifted left (x -0.62/-0.72 at
+  184-190) and held airborne (y 0.34/0.26/0.10 at 184/188/190) so he is behind the stocking at
+  185-187 as on frames 185/187.
+- S08 yaw: fitter's +0.72..+1.42 put the face right, mirrored vs the sheet (face towards camera,
+  front-left three-quarter at 222-231); set to -0.15/-0.6/-0.4/0.0 by eye. Added boardPitch
+  (-0.45/-0.6/-0.6/-0.3): the original board is on its edge nose down-left, the shot had none.
+- Left for later tasks on purpose: S07 f170 board steeper than the sheet's ~40 deg and S08's
+  missing arm reach / carve = T09/T10 pose; stand-in board too short side-on = T08; stocking and
+  head sizes = T11/T12; spray = T15.
