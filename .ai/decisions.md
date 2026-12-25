@@ -1842,3 +1842,15 @@ Session 7 (T03a finish, strips S09-S11):
   same samples - never trust it for threshold flips; the full check is the only authority.
 - In-page probes cannot fetch /reference/keys.json (server 403s it); inline the box data from disk
   into the probe JS instead.
+
+## Session 103 (T15f groove)
+- The f498-502 "white spike fan in front of the rider" was NEVER the transient groove: probe at
+  16.6 s showed gmesh invisible (s15 groove windowed) and the fan = trail.js map groove berms at
+  point-blank range (group.visible was tf >= 496). Windowed to 507 + opacity fade 508-512. The
+  transient groove got: min centre spacing 0.25 (degenerate quads fanned), smooth width undulation,
+  softer rounder crumbs, window support, and an optional world-offset curve (S12 run back-right up
+  the hill per the original 426/444).
+- S15 517-525 furrow direction residual ACCEPTED: our map trail runs crosswise in the 522 view
+  where the original's furrow recedes under the banner (camera azimuth vs course axis; the 522-525
+  rut was assigned to T16 geometry by T15 note 47, azimuth to T21). Proven the 522 band is the
+  trail groove, not the transient one (/tmp/522-notransient.jpg identical with s15 groove f0 600).
