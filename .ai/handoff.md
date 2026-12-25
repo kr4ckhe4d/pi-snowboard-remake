@@ -25,6 +25,18 @@ THE LAST EDITS (bell bow/ends/text size, wreath sprig density) ARE ON DISK BUT N
 NOT DONE: `check` re-run since the models landed; eval box measurements vs keys.json; the
 per-box re-centre (dx/dy) the new envelopes need; stills f189/f276/f324 texts; the size/place
 gates have not been looked at since the swap.
+OUTSIDE THE LOOP, commit 16da2f2 (21:38, during session 34) changed tools/film.mjs and the docs:
+`check` has two NEW lines, `ground` (board lowest point on the snow, -0.1..+0.02, except the jumps
+167-184/346-360/503-516) and `boots` (both soles on the deck, within 0.03, 97% of frames), and
+`compare` prints them per frame; the contract table now lists `bootL`/`bootR` in `objects` although
+the tool's OBJECTS measure list is still the old 13 names, so the contract line still passes while
+`boots` fails with "missing" until the page exposes the boots. Task **T10b** (new, from outside:
+"the person who ordered the film asked for it") owns those two lines and gives two trial hints:
+scale the whole rider about the camera by k = (H - a)/(H - h) per moment in applyShot (picture
+invariant, fixes float) and move the boots onto the board (they belong to the body today and slide
+off when it leans/turns: S01/S02/S05). The same commit added a T05b note: the colour remainder is
+MATERIALS, not lights (face #b47969->#c38247 too orange, banner reds #7c0027/#580011->#ce042e far
+too bright, trees 25-45/255 too bright; change materials and the tree model, not lights/shade/sky).
 
 ## Last session
 Session 34 = T12 start. Order: read handoff/project/shots + the three object close-ups ->
@@ -202,6 +214,12 @@ needs textCanvas(text, {aspect: arc/height}) which sizes the font to fill 88% of
   on the cuff front (+z); knitCanvas now takes `cables: [u,...]` for the stocking's braids.
 - **The measured boxes, not the project.md size table, decide model scale** (T11 snowman/bauble and
   T12 bell/wreath all landed smaller than the table's numbers).
+- **The tool grew ground/boots lines at commit 16da2f2 (session 34, outside the loop)**: `compare`
+  prints "board: lowest point ..." and "boots: ..." per frame; a plain `check` now FAILS `ground`
+  and `boots` (the board floats; `__film.objects` has no bootL/bootR). Those lines are T10b's;
+  they never passed before, so they do not break "nothing that passed fails" - but every later
+  task's check will show them until T10b lands. The page must expose bootL/bootR (each boot with
+  its sole) for the boots line to measure at all.
 
 ## Known problems / blockers
 - Colour mean 13.3 vs T05b's <= 12; worst f134 25.3 vs 17. Named owners:
@@ -237,6 +255,9 @@ needs textCanvas(text, {aspect: arc/height}) which sizes the font to fill 88% of
   (T14/T16); S16 526 object row vs groove (T16); S12 near-foreground beanie at 420 (placement).
 
 ## Next step
+0. **Order after this handoff**: finish T12 (step 1), then **T10b** (the two new gate lines are real
+   acceptance checks and the trial hints are in tasks.md; self-contained rider work), then T13,
+   then T05b with the material note (materials, not lights).
 1. **Finish T12**: re-run `object bell` and `object wreath` (the last tweaks are unverified) and
    `object stocking`; look at the sheets and fix what the eyes catch (bell: bow loops vs original's
    wide butterfly wings, ribbon ends now wider with folds; wreath: needle density/green). Then
