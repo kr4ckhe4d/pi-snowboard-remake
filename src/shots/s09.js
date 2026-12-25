@@ -13,7 +13,10 @@ export default {
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
   lens: 0.06,
   sky: { top: "#6c8593" },
-  snow: 0.96,
+  // T05 session 21: sunlit foreground read (221,213,214) vs the original's (199,194,203) at
+  // f258 (keys snowLit #d6d0d4): a weaker sun and a touch less albedo bring it down
+  snow: 0.88,
+  light: { sunInt: 5.1 },
   shade: [
     { p: [-11, 14], h: 3, w: 16, yaw: -1.044 },
     { p: [-10, 8], h: 3, w: 16, yaw: -1.044 },

@@ -49,7 +49,10 @@ export function makeSky() {
         cl += blob(d, c2 + vec3(-0.09, 0.03, 0.0), 0.055) * 0.3;
         col = mix(col, uCloud, clamp(cl, 0.0, 1.0) * uCloudAmt * smoothstep(0.0, 0.12, d.y));
         float s = max(dot(d, normalize(uSunDir)), 0.0);
-        col += uSunCol * uSunAmt * (pow(s, 40.0) * 1.6 + pow(s, 5.0) * 0.5);
+        // T05 session 21: the wide halo term pow(s,5) washed the whole top of S02 to white
+        // (top-left corner read (215,209,215) vs the original's (112,133,170)): the original's
+        // glow stays within ~40 deg of the sun, so the wide lobe is narrower now
+        col += uSunCol * uSunAmt * (pow(s, 80.0) * 1.6 + pow(s, 4.0) * 0.12);
         gl_FragColor = vec4(col, 1.0);
       }`,
   });

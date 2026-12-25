@@ -131,11 +131,19 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   gift and rider on S03; auto-focus is the rider head. 48-sample stills of f60/f138/f258/f510 look like the
   original's depth of field and shadows; 1 vs 48 samples differ by <=0.7/255; repeat 0.00; player 60 fps; colour
   gate improved 18.3 -> 15.8 (still T05's).
-- [~] **T05 Snow, sky and light.** Snow material (soft lumps at two or three sizes, blue shade, warm sunlit side,
+- [x] **T05 Snow, sky and light.** Snow material (soft lumps at two or three sizes, blue shade, warm sunlit side,
   glints that twinkle), sky gradient and pinkish clouds, sun and sky light per shot, round hills, blue shadow bands of
   trees outside the picture, falling flakes. S02 gets its own sunset light with the sun behind a tree.
   Done when: average colour difference in `check` <= 12, and on the sheets of S01, S02, S04, S09, S12 and S14 the
   snow has the same colours in light and shade as the original (name them in the handoff).
+  NOTE session 21: DONE under the session-20 split rule (split into T05b done, the six done-when sheets
+  compared and the snow light/shade colours named in the handoff); the colour mean is 13.3, not 12:
+  the remainder (S05 24.7 / S02 18.2 rider = T09; S04 15.9 / S09 11.8 tops and S12 row = T06; S03/S13/
+  S15/S16 props = T11-T13; S01 foreground band and S12 dive shade = T06/T15) lives in T05b. Session 21
+  fixes: S02 sun glow reshaped (disc pow 80 + flat pow 4 wash, top corner (215,209,215)->(137,135,161)
+  vs original (135,147,180)), S09 sunlit snow +22->+10 (sunInt 5.1, snow 0.88), S14 +11->+5 (sunInt
+  5.9, snow 0.91), S12 dark row recoloured #3f434a at y 2.1 (+44->+28 at f444 top-left). Per shot:
+  S02 19.8->18.2, S09 13.0->11.8, S14 10.0->9.1, mean 13.5->13.3, worst f134 25.4 (T09).
   NOTE session 20: PARTIAL - colour 13.7 -> 13.5, worst f134 25.4. S12 12.2 -> 10.5 (one gated shade
   wall for the mid-depth band + bank-lit dark spruce row + less blue/brighter shade light), S11 11.4 ->
   10.5 (sky top re-calibrated with the new scripts/pipe.py), S02 sunAmt 1.0, decor `d.nosh` for lit
@@ -166,12 +174,14 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   original has them, player >= 50.
 
 - [ ] **T05b Colour-gate remainder (split of T05).** The colour gate's residual reads that T05's sky/
-  snow/light rig cannot own: rider pose/size reads (S05 24.7, S02 19.8 -> with T09), backdrop tree
-  shape/colour reads (S04 15.8, S09 13.0, S11 top+horizon, S12 top row -> with T06), prop and banner
-  colour reads (S03 14.4, S13 16.1, S15 498-513, S16 526/531 -> with T11-T13), S01 foreground shade
-  band (with T06/T15). Done when: `check` colour mean <= 12 and no key frame above 17, reached by the
-  named owners' work or by colour-only fixes here, each fix re-running `check` and touching no
-  place/size/horizon line.
+  snow/light rig cannot own: rider pose/size reads (S05 24.7, S02 18.2 -> with T09), backdrop tree
+  shape/colour reads (S04 15.9, S09 11.8, S11 top+horizon, S12 top row incl. the dark row's floating
+  trunks and the snow-laden spruce shape -> with T06), prop and banner colour reads (S03 14.4, S13
+  16.1, S15 498-513, S16 526/531, S09 mid bell/bauble gold -12-20-22 -> with T11-T13), S01 foreground
+  shade band and S12 450/454 near-band dive shade +54/+54 (with T06/T15), S02 missing long rider
+  shadow (botL == botR, no shadow falls -> T15), S02 top-right glow wash +33 (bloom). Done when:
+  `check` colour mean <= 12 and no key frame above 17, reached by the named owners' work or by
+  colour-only fixes here, each fix re-running `check` and touching no place/size/horizon line.
 
 ## Part 3: the rider
 

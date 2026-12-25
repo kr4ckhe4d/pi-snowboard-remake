@@ -9,13 +9,19 @@ export default {
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
   lens: 0.05,
-  sky: { top: "#778bae", hor: "#a89ab8", cloud: "#d8bcc8", cloudAmt: 0.25, sunDir: [0.24, 0.09, -0.97], sunCol: "#ffcf9e", sunAmt: 1.0 },
+  // T05 session 21: top left read (126,129,161) vs the original's (135,147,180) once the wide
+  // halo was narrowed: the top colour goes a shade lighter and bluer
+  sky: { top: "#7f92b4", hor: "#a89ab8", cloud: "#d8bcc8", cloudAmt: 0.25, sunDir: [0.24, 0.09, -0.97], sunCol: "#ffcf9e", sunAmt: 1.0 },
   snow: 0.92,
   // T05: the sunset shot: the sun stands low right, behind a tree; pink and purple everywhere.
   // The original's snow reads (185,165,186) and its sky (154,156,184): the pink lives around the
   // glow, the rest stays blue-purple, so the fill/ambient are lavender, not rose.
   light: {
     sunColor: "#ffcbba", sunInt: 6.4, sunPos: [0.75, 0.16, -0.65],
+    // T05 session 21: hemiInt 0.62 / ambInt 0.14 tried to deepen the original's long rider
+    // shadow (rows 950-1250 left (179,163,187)): the remake has NO shadow there at all (botL ==
+    // botR) - it is a shape/spray miss (T15), and the weaker shade light only darkened the
+    // rider (mid -17 -> -26). Session 20's shade lights are kept
     hemiColor: "#a49ac6", hemiGround: "#7f7da6", hemiInt: 0.8,
     skyColor: "#8a86c0", skyInt: 0.85, fillColor: "#a89cc4", fillInt: 0.5,
     ambColor: "#a6a2c0", ambInt: 0.22,

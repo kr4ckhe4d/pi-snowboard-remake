@@ -91,10 +91,15 @@ export default {
     // (L -49..-68 at rows 420-860). c = invpipe of the original's top-left mass (103,105,110)
     // at f444; the row spans x -5..-0.5 so the dark mass fills the left ~60% of rows 0-250 and
     // the top right stays the pale snow-laden far row, as in the original
-    { t: "tree", p: [-5, -34], s: 4.0, y: 2.1, c: "#595a5d", nosh: true, f: [420, 454] },
-    { t: "tree", p: [-3.5, -38], s: 4.4, y: 2.1, c: "#595a5d", nosh: true, f: [420, 454] },
-    { t: "tree", p: [-2, -32], s: 3.6, y: 2.1, c: "#606164", nosh: true, f: [420, 454] },
-    { t: "tree", p: [-0.5, -36], s: 4.0, y: 2.1, c: "#595a5d", nosh: true, f: [420, 454] },
+    // T05 session 21: bank y 3.0 tried and reverted - lifted, the cones show their SUNLIT sides
+    // (rows 0-250 left went (116,106,107) -> (161,148,143) at f444) and at 450-454, where the
+    // diving camera looks past them, the top read (196,187,184) vs the original's (72,80,86).
+    // Kept at y 2.1 (bases rows ~150-380) with the colour darkened and cooled towards invpipe of
+    // the original's (72,80,86): #3f434a
+    { t: "tree", p: [-5, -34], s: 4.0, y: 2.1, c: "#3f434a", nosh: true, f: [420, 454] },
+    { t: "tree", p: [-3.5, -38], s: 4.4, y: 2.1, c: "#3f434a", nosh: true, f: [420, 454] },
+    { t: "tree", p: [-2, -32], s: 3.6, y: 2.1, c: "#464a50", nosh: true, f: [420, 454] },
+    { t: "tree", p: [-0.5, -36], s: 4.0, y: 2.1, c: "#3f434a", nosh: true, f: [420, 454] },
     { t: "hill", p: [-40, -260], s: 40, f: [400, 454] }, { t: "hill", p: [30, -300], s: 55, f: [400, 454] },
     { t: "hill", p: [-10, -340], s: 70, f: [400, 454] },
   ],

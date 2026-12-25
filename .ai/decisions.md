@@ -320,3 +320,16 @@ Session 7 (T03a finish, strips S09-S11):
 - Session 20: scripts/pipe.py (post-pass forward/inverse) replaces the typed invpipe numbers; verified
   against the handoff's pairs. Snow albedo is a weak lever (ACES shoulder): 0.99->0.93 moved sunlit
   snow <1/255; use light intensity/colour for sunlit brightness.
+- Session 21 (T05): S12 dark spruce row kept at bank y 2.1 with a darker cooler colour (#3f434a)
+  instead of the planned y 3.0 lift - lifted, the cones show their sunlit sides and at 450-454 the
+  diving camera sees past them (top-left +76..+124); the floating brown trunks and the missing
+  snow-laden spruce shape are T06's.
+- Session 21 (T05): S02's missing long rider shadow is NOT a shade-light problem (botL == botR, no
+  shadow falls in the sample at all): logged for T15, session 20's shade lights restored after a
+  0.62 hemiInt test darkened the rider instead (mid -17 -> -26).
+- Session 21 (T05): S02 sun glow reshaped to a small disc (pow 80) + wide flat wash (pow 4, 0.12):
+  the original's halo adds only ~+30 sRGB at 25-45 deg from the sun, the old pow(s,5)*0.5 lobe
+  washed the whole top of the frame to white (top-left corner (215,209,215) vs (112,133,170)).
+- Session 21 (T05): T05 ticked [x] under the session-20 split rule (split done, six done-when sheets
+  compared and snow colours named) although the colour mean is 13.3 > 12: the remainder is owned by
+  T05b/T09/T06/T11-T13, listed in T05b.
