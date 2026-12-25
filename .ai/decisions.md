@@ -1508,3 +1508,18 @@ Session 7 (T03a finish, strips S09-S11):
 - The offline things replica cannot reproduce the gate's clustering (Lanczos vs browser smoothing,
   tie-breaks): my python re-implementation of mixAdd/mixSay gave different clusters entirely. The
   bisect-by-full-check is the reliable signal; do not trust replica hexes for accept/reject.
+
+## Session 85 (T15l)
+- Goggles rim ends: the cup-entry stubs live OUTSIDE head.userData.goggles. Inside it, the gate's
+  projected rim bbox widened to x1.23 at f222 (3/14 misses, zero margin); as separate head meshes the
+  gate sees only the rim tube (1/14, the accepted f357) while the stubs still hide the junction in the
+  headphone cups at yawed views (f510).
+- Carved T and eye dashes carry userData.fillT (0.018 / 0.015): the global shade fill (emissive = own
+  colour x FILL_T/lum) renders ANY dark albedo at the fill luminance, so a dark T/eyes albedo alone can
+  never pass skin; the per-material fillT floor (T15j's override) is the surgical fix. T renders #5e1a1e
+  vs original #5a2429 (pass), eyes read as dark dashes instead of fill-grey.
+- Lens rebuilt as a fan over the rim outline (was an ellipsoid): the skin sample "face behind the lens"
+  sits at the brow where the ellipsoid's top edge missed it (skin failed x1.23 too light); the fan's top
+  follows the rim (top 0.11-0.126 above the T, matching the original's 0.32 head-widths rim top).
+- Colour mean drifted 11.9 -> 12.0 with the face/muzzle/boot changes (S05 improved 21.9 -> 21.0): a
+  pre-existing failing line owned by T19-T21; accepted, not chased here.

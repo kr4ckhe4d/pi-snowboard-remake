@@ -21,7 +21,9 @@ const C = {
   pants: "#efe6d8", pad: "#f6efe3", rib: "#d9ceba", boots: "#2e438c", bootLite: "#5467a5",
   sole: "#23262c", board: "#6e1743", gold: "#c9a468", silver: "#dfe3e9", zip: "#cfd6dd",
   white: "#f2f4f6", ear: "#3f271e", tuft: "#38211a", goggle: "#eef3f8", lens: "#4a4452",
-  dash: "#4a3a30", carve: "#4a2430", cyan: "#35e0e8",
+  dash: "#4a3a30", carve: "#38161c", cyan: "#35e0e8",
+  // T15l: the boot straps read light grey with silver buckles, the sole dark and lugged
+  strap: "#b6bcc2",
 };
 const mat = (color, rough = 0.75) => new THREE.MeshStandardMaterial({ color, roughness: rough });
 
@@ -176,32 +178,56 @@ export function makeCapybara() {
   // STRAPPED TO THE BOARD - each hangs in its own group on the board at +/-0.12 along the deck,
   // the group origin at the sole bottom sunk 0.005 into the deck (deck top is y 0.049 at the
   // middle); the tool measures the soles against the deck in the board's own space.
+  // T15l: a blue shoe, not a ball on a block: rounded toe pointing +z (the side the chest
+  // faces), a short shaft at the heel, two light-grey straps with silver buckles across the
+  // front and a thick dark lugged sole. ~0.3 of the board's length heel-to-toe, 0.2 high;
+  // the group origin stays at the sole bottom so the boots gate (sole on the deck) holds.
   const bootMat = mat(C.boots, 0.65);
   const soleMat = mat(C.sole, 0.9);
+  const strapMat = mat(C.strap, 0.55);
+  const buckleMat = mat(C.silver, 0.35);
   const boots = {};
   for (const s of [-1, 1]) {
     const bg = new THREE.Group();
     bg.position.set(s * 0.12, 0.044, 0);
-    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.132, 0.026, 0.20), soleMat);
-    sole.position.set(0, 0.013, 0);
+    // thick dark sole with a lug rim around it, kept thin enough that the side view reads a
+    // sole line under the shoe and not a black slab on the deck
+    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.112, 0.024, 0.235), soleMat);
+    sole.position.set(0, 0.012, 0.005);
     bg.add(sole);
-    const boot = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 12), bootMat);
-    boot.scale.set(0.85, 0.95, 1.3);
-    boot.position.set(0, 0.093, 0);
-    bg.add(boot);
-    const vamp = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), mat(C.bootLite, 0.7));
-    vamp.scale.set(0.85, 0.6, 0.7);
-    vamp.position.set(0, 0.123, 0.08);
-    bg.add(vamp);
-    // two buckle straps hugging the boot's elliptical cross-section at each height
-    for (const [by, sx, sz] of [[0.068, 0.78, 1.23], [0.108, 0.81, 1.28]]) {
-      const strap = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.008, 6, 18), mat(C.silver, 0.4));
+    const lug = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.012, 0.245), soleMat);
+    lug.position.set(0, 0.008, 0.005);
+    bg.add(lug);
+    for (let i = 0; i < 5; i++) {
+      const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.124, 0.008, 0.018), soleMat);
+      tooth.position.set(0, 0.004, -0.088 + i * 0.046);
+      bg.add(tooth);
+    }
+    // shoe: rounded toe forward, mass over the instep, short shaft at the heel
+    const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.062, 16, 12), bootMat);
+    shoe.scale.set(0.82, 0.95, 1.35);
+    shoe.position.set(0, 0.075, 0.015);
+    bg.add(shoe);
+    const toe = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10), bootMat);
+    toe.scale.set(0.9, 0.8, 1.15);
+    toe.position.set(0, 0.062, 0.085);
+    bg.add(toe);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.054, 0.085, 14), bootMat);
+    shaft.position.set(0, 0.145, -0.035);
+    bg.add(shaft);
+    const cuffTop = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 8), bootMat);
+    cuffTop.scale.set(1, 0.5, 1);
+    cuffTop.position.set(0, 0.187, -0.035);
+    bg.add(cuffTop);
+    // two light-grey straps across the front half, each with a silver buckle
+    for (const [by, sr, ssx, ssz, bz] of [[0.075, 0.062, 0.95, 1.5, 0.005], [0.125, 0.055, 0.95, 1.25, -0.045]]) {
+      const strap = new THREE.Mesh(new THREE.TorusGeometry(sr, 0.0075, 6, 16, Math.PI), strapMat);
       strap.rotation.x = Math.PI / 2;
-      strap.scale.set(sx, sz, 1);
-      strap.position.set(0, by, 0);
+      strap.scale.set(ssx, ssz, 1);
+      strap.position.set(0, by, bz);
       bg.add(strap);
-      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.024, 0.014), mat(C.white, 0.35));
-      buckle.position.set(0, by, 0.096);
+      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.017, 0.01), buckleMat);
+      buckle.position.set(0, by, bz + sr * ssz + 0.003);
       bg.add(buckle);
     }
     board.add(bg);
@@ -346,8 +372,10 @@ export function makeCapybara() {
   head.add(hood);
   // rim of the hood around the face opening (hides the face/hood seam); wide hole so the
   // face fills the opening like the reference, not a narrow slit
-  const hoodRim = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.026, 10, 28), hoodMat);
-  hoodRim.position.set(0, -0.005, 0.095);
+  // T15l: the opening lies TIGHT around the face: the torus sits over the face silhouette so no
+  // face pokes through it (the old narrow ring left a brown ring with blue splinters)
+  const hoodRim = new THREE.Mesh(new THREE.TorusGeometry(0.132, 0.026, 10, 28), hoodMat);
+  hoodRim.position.set(0, -0.005, 0.075);
   head.add(hoodRim);
 
   // T15c: the brow behind the lens is shaded in the original (the hood rim's shadow): bake it
@@ -364,21 +392,49 @@ export function makeCapybara() {
       col[i * 3 + 1] = 1 - w * 0.708;
       col[i * 3 + 2] = 1 - w * 0.246;
     }
+    // T15l: a soft violet shade where the hood rim shadows the brow stays; the muzzle blend is
+    // on the muzzle sphere itself (its rim fades to the face colour), not here
     faceGeo.setAttribute("color", new THREE.BufferAttribute(col, 3));
   }
   const faceMat = mat(C.face, 0.9);
   faceMat.vertexColors = true;
   const face = new THREE.Mesh(faceGeo, faceMat);
-  face.scale.set(0.98, 1.0, 0.85);
-  face.position.set(0, -0.005, 0.07);
+  // T15l: the face is narrower and sits 15 mm deeper so the hood ring covers its silhouette
+  face.scale.set(0.87, 1.0, 0.85);
+  face.position.set(0, -0.005, 0.055);
   head.add(face);
 
-  // muzzle: big darker rounded mass on the lower face, carved T (bar + stem) in a darker tone
-  const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.095, 18, 14), mat(C.muzzle, 0.9));
-  muzzle.scale.set(1.02, 0.95, 0.6);
-  muzzle.position.set(0, -0.045, 0.15);
+  // muzzle: a soft pear-shaped bulge, 0.42 of the head box wide, whose rim fades to the face
+  // colour so it runs into the cheeks without an edge; carved T (bar + stem) in a darker tone
+  const muzzleGeo = new THREE.SphereGeometry(0.095, 18, 14);
+  {
+    const p = muzzleGeo.attributes.position, col = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) {
+      let x = p.getX(i), y = p.getY(i);
+      // pear: the upper half tapers inwards
+      if (y > 0) x *= 1 - 0.28 * (y / 0.095);
+      p.setX(i, x);
+      const rh = Math.sqrt(x * x + y * y) / 0.095;
+      const w = Math.min(1, Math.max(0, (rh - 0.7) / 0.3));
+      const sm2 = w * w * (3 - 2 * w);
+      // at the rim the vertex colour becomes the face albedo over the muzzle albedo
+      col[i * 3] = 1 - sm2 * 0.458;
+      col[i * 3 + 1] = 1 - sm2 * 0.481;
+      col[i * 3 + 2] = 1 - sm2 * 0.342;
+    }
+    muzzleGeo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  }
+  const muzzleMat = mat(C.muzzle, 0.9);
+  muzzleMat.vertexColors = true;
+  const muzzle = new THREE.Mesh(muzzleGeo, muzzleMat);
+  muzzle.scale.set(0.895, 1.0, 0.6);
+  muzzle.position.set(0, -0.05, 0.15);
   head.add(muzzle);
+  // T15l: the carved T is a groove in the original, dark in sun AND shade; the global shade fill
+  // (emissive = own colour x FILL_T/lum) would render any dark albedo at the fill luminance, so
+  // the T - and the eye dashes - carry a low fillT floor (the T15j per-material override)
   const carveMat = mat(C.carve, 0.9);
+  carveMat.userData.fillT = 0.018;
   const tBar = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.06, 4, 8), carveMat);
   tBar.rotation.z = Math.PI / 2;
   tBar.position.set(0, 0.0, 0.198);
@@ -396,11 +452,14 @@ export function makeCapybara() {
   head.add(faceMark);
   head.userData.face = faceMark;
 
-  // eyes: two small dark dashes, calm and a little smug
+  // T15l: eyes - two THICK dark dashes #4a3a40, 0.11 of the head box long and 0.045 thick,
+  // 0.22 left/right of the T and 0.17 above it, inner ends 15 degrees lower
   for (const s of [-1, 1]) {
-    const eye = new THREE.Mesh(new THREE.CapsuleGeometry(0.006, 0.032, 4, 8), mat("#3a2d25", 0.8));
-    eye.rotation.z = Math.PI / 2 + s * 0.08;
-    eye.position.set(s * 0.06, 0.05, 0.175);
+    const eyeMat = mat("#4a3a40", 0.8);
+    eyeMat.userData.fillT = 0.015;
+    const eye = new THREE.Mesh(new THREE.CapsuleGeometry(0.009, 0.0265, 4, 8), eyeMat);
+    eye.rotation.z = Math.PI / 2 + s * 0.26;
+    eye.position.set(s * 0.089, 0.069, 0.13);
     head.add(eye);
   }
 
@@ -445,33 +504,72 @@ export function makeCapybara() {
   // line hugging the face: two rounded lobes over the eyes, dipping over the muzzle, bent
   // around to the cups.
   const goggleMat = new THREE.MeshBasicMaterial({
-    color: C.lens, transparent: true, opacity: 0.12, depthWrite: false,
+    color: C.lens, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide,
   });
-  const lens = new THREE.Mesh(new THREE.SphereGeometry(0.155, 20, 14), goggleMat);
-  lens.scale.set(0.92, 0.35, 0.47);
-  lens.position.set(0, 0.05, 0.14);
-  head.add(lens);
   // T14: the rim carries a cyan emissive that is dark until frames 450-463, when it lights up
   // next to the headphone rings (applyGlow in main.js raises emissiveIntensity there)
   // T15c: the rim is one THIN soft pale line (the original's reads faint, not a bright pipe)
   const goggleRimMat = new THREE.MeshStandardMaterial({
     color: "#dfe6ee", roughness: 0.45, transparent: true, opacity: 0.55, emissive: new THREE.Color(C.cyan), emissiveIntensity: 0,
   });
-  // the face and the muzzle are spheres; the rim rides 12 mm in front of whichever bulges out
+  // T15l: one surface function for face, muzzle and hood; the rim and the lens ride 12 mm and
+  // 4 mm in front of whichever bulges out, so the sides wrap to the cups instead of hanging in
+  // the air in front of the face (f174-184)
   const surfZ = (x, y) => {
-    const f = 0.07 + 0.1275 * Math.sqrt(Math.max(0.04, 1 - (x / 0.147) ** 2 - ((y + 0.005) / 0.15) ** 2));
-    const m = 0.15 + 0.057 * Math.sqrt(Math.max(0.04, 1 - (x / 0.097) ** 2 - ((y + 0.045) / 0.09) ** 2));
-    return Math.max(f, m) + 0.012;
+    const f = 0.055 + 0.1275 * Math.sqrt(Math.max(0, 1 - (x / 0.1305) ** 2 - ((y + 0.005) / 0.15) ** 2));
+    const m = 0.15 + 0.057 * Math.sqrt(Math.max(0, 1 - (x / 0.085) ** 2 - ((y + 0.05) / 0.095) ** 2));
+    const h = -0.03 + 0.1715 * Math.sqrt(Math.max(0, 1 - (x / 0.175) ** 2 - ((y - 0.005) / 0.1785) ** 2));
+    return Math.max(f, m, h);
   };
-  const rimPts = [
-    [0, 0.065], [0.07, 0.075], [0.13, 0.05], [0.15, 0.0], [0.12, 0.028],
-    [0.07, 0.032], [0, 0.022], [-0.07, 0.032], [-0.12, 0.028], [-0.15, 0.0],
-    [-0.13, 0.05], [-0.07, 0.075],
-  ].map(([x, y]) => new THREE.Vector3(x, y, surfZ(x, y)));
+  // T15l: the outline the original shows: the upper edge dips in the middle between two rounded
+  // humps over the eyes; the lower edge hangs in two round lobes and arches up over the nose;
+  // the ends meet the headphone cups. 0.78 of the head box wide, 0.32 high, centre 0.17 above T
+  const rimOutline = [
+    [-0.155, 0.055], [-0.14, 0.098], [-0.08, 0.126], [-0.035, 0.116], [0, 0.11],
+    [0.035, 0.116], [0.08, 0.126], [0.14, 0.098], [0.155, 0.055],
+    [0.145, 0.02], [0.105, -0.002], [0.06, 0.008], [0.03, 0.03], [0, 0.038],
+    [-0.03, 0.03], [-0.06, 0.008], [-0.105, -0.002], [-0.145, 0.02],
+  ];
+  const rimPts = rimOutline.map(([x, y]) => new THREE.Vector3(x, y, surfZ(x, y) + 0.008));
   // centripetal: no overshoot kinks where the outline turns at the cups
+  const rimCurve = new THREE.CatmullRomCurve3(rimPts, true, "centripetal");
   const gRim = new THREE.Mesh(
-    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPts, true, "centripetal"), 96, 0.0045, 8, true), goggleRimMat);
+    new THREE.TubeGeometry(rimCurve, 96, 0.004, 8, true), goggleRimMat);
   head.add(gRim);
+  head.userData.goggles = gRim;
+  // T15l: two short stubs dive from the rim's ends into the headphone cups, so at yawed views
+  // (f510) the rim disappears into the cups instead of poking past the hood silhouette. They
+  // stay OUT of head.userData.goggles: the gate measures the rim's own bbox, and stubs in the
+  // cups widened it past the width limit (f222 x1.23)
+  for (const s of [-1, 1]) {
+    const stub = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+        new THREE.Vector3(s * 0.146, 0.04, surfZ(s * 0.146, 0.04) + 0.008),
+        new THREE.Vector3(s * 0.16, 0.015, 0.03),
+        new THREE.Vector3(s * 0.174, 0.0, 0.0),
+      ]), 8, 0.004, 6, false), goggleRimMat);
+    head.add(stub);
+  }
+
+  // T15l: the clear lens fills exactly the rim outline: a fan from the rim curve to its middle,
+  // every vertex on the surface 4 mm in front of face/muzzle/hood
+  {
+    const N = 72;
+    const pts = rimCurve.getSpacedPoints(N);
+    let cx = 0, cy = 0;
+    for (let i = 0; i < N; i++) { cx += pts[i].x; cy += pts[i].y; }
+    cx /= N; cy /= N;
+    const pos = [];
+    for (let i = 0; i < N; i++) pos.push(pts[i].x, pts[i].y, surfZ(pts[i].x, pts[i].y) + 0.002);
+    pos.push(cx, cy, surfZ(cx, cy) + 0.002);
+    const idx = [];
+    for (let i = 0; i < N; i++) idx.push(i, N, (i + 1) % N);
+    const lensGeo = new THREE.BufferGeometry();
+    lensGeo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    lensGeo.setIndex(idx);
+    lensGeo.computeVertexNormals();
+    head.add(new THREE.Mesh(lensGeo, goggleMat));
+  }
 
   return { root, head, body, board, arms, boots, legs, goggleMat, goggleRimMat, ringMat };
 }
