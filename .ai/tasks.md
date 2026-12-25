@@ -1042,6 +1042,15 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   area with a straight edge.
   Done when: `check` passes trees and black, no line that passed fails; `object tree` holds up beside the reference.
 - [~] **T15p The rider's build and size.** (added from outside the loop by Claude)
+  NOTE session 110 PARTIAL - head-place mechanism BUILT and SOLVED: new `headLift` channel
+  (main.js: rider.head.position.y = HEAD_Y - hl; tracks typed in s01-s15, solved in-page per head
+  key frame) puts all 87 head key frames within 12 px of the measured centre; full check
+  (out/check-t15p-s110-run2.log) now PASSES place, between, posture and things (13->10) plus
+  everything that passed before. THREE regressions from the same depth change remain and own the
+  task: build (soles->hem p90 0.60 vs band [0.6,0.85] - the mid-branch leg = D - torsoW shrinks
+  with the lift), goggles (5/14 - rim/head parallax changed with the head's depth; was 2/14),
+  skin (face 12 too light, muzzle 12 too dark - view angle on the face changed). See handoff
+  Next step for the three fixes; do NOT revert headLift (four lines depend on it).
   NOTE session 109 PARTIAL - ISOLATION DONE: check at LEG_LEN 0.25 (src of 48dab2f,
   out/check-t15p-s109-iso107.log) proves place/between/goggles are session-106/107 residuals
   (fail identically at 0.25) while posture (9->12) and things (12->13) are LEG_LEN side effects;

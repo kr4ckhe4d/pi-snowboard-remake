@@ -1,4 +1,4 @@
-import { track } from "../timeline.js";
+import { track, trackLinear } from "../timeline.js";
 
 // T15g1: the baseline auto-focus distances (camera to the old rider head) per key - see focus
 const focusDist = track([[361, 7.57], [372, 6.44], [384, 6.07], [392, 5.94]]);
@@ -49,6 +49,11 @@ export default {
     ]),
   },
   rider: {
+    // T15p: headLift - the derived head place (unifyRider puts the head middle on the
+    // camera ray through the pre-unify head place); the pos keys were fitted for the old
+    // rig, so the head rode high; these shift the ray (and the figure above the boots)
+    // down to the measured place. Solved in-page per head key frame (session 110).
+    headLift: trackLinear([[361, 0.091], [372, 0.089], [384, 0.054], [392, 0.076], [393, 0.076]]),
     // T10b session 38: recenter pass (fit-t02 --recenter, all boxes measured at 361/372/384/392);
     // 366 is covered and keeps its role as the midpoint waypoint of the new endpoints
     pos: track([[361, [-0.33, 0.51, -1.45]], [366, [-0.29, 0.08, -1.6]], [372, [-0.44, 0.10, -1.33]], [384, [-0.39, 0.01, -2.01]], [392, [-0.38, 0.03, -1.64]]]),

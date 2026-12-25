@@ -1,4 +1,4 @@
-import { track } from "../timeline.js";
+import { track, trackLinear } from "../timeline.js";
 
 // S12 393-454: the camera shoots up into a high view, the rider carves round the beanie; the
 // house comes in at the left; from 441 the camera dives down to them.
@@ -78,6 +78,11 @@ export default {
   },
   // rider tracks from scripts/fit-t02.mjs (y locked to 0); 435 is covered, interpolated
   rider: {
+    // T15p: headLift - the derived head place (unifyRider puts the head middle on the
+    // camera ray through the pre-unify head place); the pos keys were fitted for the old
+    // rig, so the head rode high; these shift the ray (and the figure above the boots)
+    // down to the measured place. Solved in-page per head key frame (session 110).
+    headLift: trackLinear([[393, 0.108], [399, 0.117], [405, 0.147], [414, 0.1058], [426, 0.0819], [444, 0.064], [450, -0.038], [454, 0.015], [455, 0.015]]),
     pos: track([[393, [0.74, 0.07, -1.12]], [399, [0.67, 0.13, -0.73]], [405, [0.62, -0.1, -0.42]], [414, [-2.61, 0.05, 2.96]], [426, [-0.3, -0.1, -22.69]], [435, [-2.3, 0, -20.6]], [444, [-2.21, 0.18, -20.34]], [450, [-2.31, -0.07, -20.62]], [454, [-2.25, -0.02, -20.34]]]),
     // T10 session 31: lean down at the first beats - the lean swing lifts a boot sole through
     // the deck (no ankle joint) and the remake read black sole plates under the board

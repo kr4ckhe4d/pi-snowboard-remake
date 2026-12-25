@@ -1,4 +1,4 @@
-import { track } from "../timeline.js";
+import { track, trackLinear } from "../timeline.js";
 
 // S01 0-31: start gate from the front; the rider comes from under the 2026 banner straight at us,
 // the picture is tilted ~3 deg and levels out while the camera moves back.
@@ -39,6 +39,11 @@ export default {
   },
   place: { banner2026: track([[0, [-0.03, 0, -9.4]], [31, [-0.03, 0, -9.4]]]) },
   rider: {
+    // T15p: headLift - the derived head place (unifyRider puts the head middle on the
+    // camera ray through the pre-unify head place); the pos keys were fitted for the old
+    // rig, so the head rode high; these shift the ray (and the figure above the boots)
+    // down to the measured place. Solved in-page per head key frame (session 110).
+    headLift: trackLinear([[0, 0.026], [9, 0.061], [21, 0.079], [31, 0.071], [32, 0.071]]),
     pos: track([[0, [-0.14, 0.03, -11.26]], [9, [-0.20, 0.03, -8.51]], [21, [-0.18, 0.08, -5.96]], [31, [-0.11, 0.08, -3.86]]]),
     yaw: track([[0, 0], [31, 0]]),
     // T09 session 28: the original's board nose points at the camera but rotated ~28 deg to

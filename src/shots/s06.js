@@ -1,4 +1,4 @@
-import { track } from "../timeline.js";
+import { track, trackLinear } from "../timeline.js";
 
 // S06 135-169: bauble centre front, the rider behind it, then leaning on it as in S03; from 160
 // it rides left upright, the bauble leaves right (165) and it pops off the snow at 167-169.
@@ -25,6 +25,11 @@ export default {
   },
   place: { bauble: track([[135, [-0.3, 0, -4.85]], [156, [-0.3, 0, -4.85]], [165, [2.6, 0, -4.6]]]) },
   rider: {
+    // T15p: headLift - the derived head place (unifyRider puts the head middle on the
+    // camera ray through the pre-unify head place); the pos keys were fitted for the old
+    // rig, so the head rode high; these shift the ray (and the figure above the boots)
+    // down to the measured place. Solved in-page per head key frame (session 110).
+    headLift: trackLinear([[135, 0.07], [144, 0.07], [150, 0.07], [156, -0.019], [162, 0.033], [169, 0.115], [170, 0.115]]),
     // T09 session 28: pos re-centred under the new lean (lean rotates the body about the root,
     // so +lean slides the head picture-right; the root moves back by ~0.53 rad * 0.74)
     // T10b session 38: recenter pass (fit-t02 --recenter, board boxes measured at 144-169):

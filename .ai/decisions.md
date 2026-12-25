@@ -1982,3 +1982,19 @@ Session 7 (T03a finish, strips S09-S11):
   board 1.9-4.2% off (right) but head y-174/-230/-158 px (too high). Lowering HEAD_Y trades neck for
   posture (neck median = torso+0.03 falls -> more misses) and thins build [0]; a head-PLACE channel does
   not exist (solve-head/type-head solve rotation only). This is the remainder, not a quick fix.
+
+## Session 110 (T15p)
+- headLift channel: the head's place is rig-derived (unifyRider puts the head middle on the camera
+  ray through the pre-unify head place), so a per-shot headLift track on rider.head.position.y
+  (HEAD_Y - hl, body space, + = lower) shifts the ray and with it the whole figure above the boots
+  (D, leg = D - torsoW, hips follow); the board and the body's anchor on the boots do not move.
+  Solved per head key frame in-page (projection of the stashed pre-unify head centre Xh plus the
+  body-space base vector, bisection), then secant-corrected on the TYPED map because the typed
+  lift -> screen-y map is NOT affine (the body rotation follows D, so the base vector moves with
+  the lift). All 87 head key frames now within 12 px of the measured head centre. place, between,
+  posture and things (13 -> 10) PASS with it (out/check-t15p-s110-run2.log).
+- Accepted trade: the same depth change that fixes the place regressed build (soles->hem p90
+  0.82 -> 0.60, band [0.6,0.85]: the mid-branch leg = D - torsoW shrinks with the lift), goggles
+  (2/14 -> 5/14: parallax between the forward rim and the deep head-box centre changed with the
+  head's depth) and skin (face 12 too light, muzzle 12 too dark: the view angle on the face
+  changed). The three need their own fixes; reverting headLift would un-pass four lines.

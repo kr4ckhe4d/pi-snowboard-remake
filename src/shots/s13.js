@@ -1,4 +1,4 @@
-import { track } from "../timeline.js";
+import { track, trackLinear } from "../timeline.js";
 
 // S13 455-463: rider at the left of the house, goggles and headphone rings shining cyan;
 // it slides right in front of the house.
@@ -23,6 +23,11 @@ export default {
   },
   // rider tracks from scripts/fit-t02.mjs (yaw locked to the sheet, y 0)
   rider: {
+    // T15p: headLift - the derived head place (unifyRider puts the head middle on the
+    // camera ray through the pre-unify head place); the pos keys were fitted for the old
+    // rig, so the head rode high; these shift the ray (and the figure above the boots)
+    // down to the measured place. Solved in-page per head key frame (session 110).
+    headLift: trackLinear([[455, 0.068], [459, 0.069], [463, 0.062], [464, 0.062]]),
     // T10 session 31: the original crouches over the board (head top ~house-sign height); the
     // root drops 0.15 with riderScale 0.75 and boardOff y lifts the deck to the soles
     pos: track([[455, [-2.11, -0.02, -19.61]], [459, [-2.12, -0.01, -19.31]], [463, [-0.69, -0.04, -17.59]]]),

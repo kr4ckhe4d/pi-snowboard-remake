@@ -46,6 +46,11 @@ export default {
   // board offset
   fitLock: (ch, f) => (ch === "yaw" ? 0 : ch === "boardYaw" ? { 32: -0.85, 39: 0.02, 49: 0.03 }[f] : undefined),
   rider: {
+    // T15p: headLift - the derived head place (unifyRider puts the head middle on the
+    // camera ray through the pre-unify head place); the pos keys were fitted for the old
+    // rig, so the head rode high; these shift the ray (and the figure above the boots)
+    // down to the measured place. Solved in-page per head key frame (session 110).
+    headLift: trackLinear([[32, -0.121], [39, 0.049], [49, 0.04], [50, 0.04]]),
     // T15p: the size of the whole rider - body, head, board and boots together -
     // on top of riderScale/boardScale; straight lines between the keys, 1 where
     // nothing is given (the neck and headScale channels are gone, T15p step 1)

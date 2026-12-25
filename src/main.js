@@ -460,6 +460,12 @@ function applyShot(mod, t) {
   // alone (the build gate reads the head/body ratio, the rider gate the head size in the
   // picture); one build for the whole film, the factor track is linear, 1 where nothing is given
   const bd = r.build ? r.build(tf) : 1;
+  // T15p: headLift - the middle of the head is DERIVED (unifyRider puts it on the camera ray
+  // through the pre-unify head place), so the rig's HEAD_Y sets the head's place in the picture
+  // while the build keeps the proportions. The pos keys were fitted for the old rig; headLift
+  // shifts the ray (and with it the whole figure: D, the leg reach and the hips follow) without
+  // touching the board or the body's anchor on the boots. Body space, positive = head lower.
+  const hl = r.headLift ? r.headLift(tf) : 0;
   const v = r.pos ? r.pos(tf) : [0, 0, 0];
   rider.root.position.set(v[0], v[1], v[2]);
   // T10b: the ground trick below scales the root about the camera; seek() draws several times,
@@ -528,7 +534,7 @@ function applyShot(mod, t) {
   // line of sight gives - so reset it to the build position every call or the next call would read
   // the last seek's derived head place as the channels' pose and the derivation would feed on
   // itself (the repeat and place gates caught exactly that)
-  rider.head.position.set(0, HEAD_Y, 0);
+  rider.head.position.set(0, HEAD_Y - hl, 0);
   bridgeLegs(rider);
   // T15k: the body is derived from the board - boots on the board, head on its line of sight, the
   // jacket's axis along the way from the boots to the head - so the rider is one piece in every

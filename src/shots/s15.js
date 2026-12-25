@@ -53,6 +53,11 @@ export default {
   // rider tracks from scripts/fit-t02.mjs at every fitted key (the hop at 504-510 and the
   // fly-past 513-516 need y free); 525 is the exit, extended by hand
   rider: {
+    // T15p: headLift - the derived head place (unifyRider puts the head middle on the
+    // camera ray through the pre-unify head place); the pos keys were fitted for the old
+    // rig, so the head rode high; these shift the ray (and the figure above the boots)
+    // down to the measured place. Solved in-page per head key frame (session 110).
+    headLift: trackLinear([[488, 0.048], [492, 0.149], [498, 0.11], [501, 0.085], [504, 0.131], [507, 0.121], [510, 0.024], [513, 0.038], [526, 0.038]]),
     // T15p: the size of the whole rider - body, head, board and boots together -
     // on top of riderScale/boardScale; straight lines between the keys, 1 where
     // nothing is given (the neck and headScale channels are gone, T15p step 1)
