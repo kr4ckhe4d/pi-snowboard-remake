@@ -37,3 +37,18 @@ One line of reasoning each; newest at the bottom of the file is fine, keep them 
   because the boot soles sit 0.07 above the snow and the ray overshoots.
 - T02 stand-ins rescaled to the brief's real heights (gift 0.8, snowman 1.05, bauble 0.9, stocking
   0.8, bell 1.3, wreath 0.85, beanie 0.8, house 0.9, banner cloth 1.15-1.57 between posts 1.75).
+
+Session 3 (T02 continued):
+- Banner posts are NOT in the measured banner2026/2027 object (contract says the cloth alone);
+  they are drawn from a separate non-measured extras group in main.js that follows the place track.
+- Rider stand-in rescaled to the measured boxes (body ~0.93 tall, head ~0.36, arms hang close);
+  the old spread-arm proportions made every body box ~1.3x too big.
+- New stand-in channels for placing: headTilt (head.rotation.z) and boardOff (board.position),
+  both reset every applyShot like the other pose channels.
+- Rider tracks for s02..s08 fitted offline with scripts/fit-t02.mjs (projects the real vertices
+  like the tool, coordinate descent, yaw seeds; mod.fitLock, object or (ch,f) function, holds a
+  channel fixed). s04 locks x/z and orientation in the 78-90 phase the fitter could not resolve.
+- S07 jump: the rider was placed BEHIND the camera (z +0.4); the jump is in front (-z), root at
+  the solver's body places, hidden frames interpolated gently.
+- node_modules/three is a local symlink to vendor/three/build so Node scripts can import three;
+  gitignored, never shipped.

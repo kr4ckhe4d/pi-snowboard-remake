@@ -3,40 +3,41 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-T01 done (see git log). T02 is HALF-DONE this session:
-- `src/solve.js` (new): pure helpers of the project.md method — `focal`, `phiFromHorizon`, `rayDir`,
-  `rayGround`, `solveStand` (Newton on camera height + depth from a box's top/bottom rows), `clipped`,
-  `groundOf`. CONVENTION: camera looks along **-z**, picture-right is **+x**, up +y, pitch phi positive
-  down, snow y=0. Rider yaw 0 = facing camera, +PI/2 = facing picture-right. An earlier draft used
-  +z forward where picture-right is -x; everything is now in the -z convention, do not mix.
-- `scripts/solve-t02.mjs` (new, offline): reads `reference/keys.json`, uses solve.js, and prints per
-  key frame: camera pos/look tracks, world places of every measured thing, banner cloth bottom/top.
-  It fixes the camera ground path from a still "anchor" thing per shot (S01 banner, S02 board, S03
-  gift, S04 snowman, S05 body, S06 bauble, S07/S08 stocking). Run `node scripts/solve-t02.mjs` to
-  regenerate the numbers; they are TYPED into the shot files (page never reads reference/).
-- `src/models/props.js`: stand-ins rescaled to the brief's real heights (gift 0.8, snowman 1.05,
-  bauble 0.9, stocking 0.8, bell 1.3, wreath 0.85, beanie 0.8, house 0.9, banner cloth 1.15-1.57,
-  posts 1.75). `src/models/capybara.js`: board exactly 1.0 long.
-- `src/main.js`: `applyShot` now also writes `rider.board.rotation.y` (boardYaw) and
-  `rider.board.rotation.z` (boardPitch), both reset every call; per-shot `decor` groups (cone trees,
-  sphere hills) are built once per shot id and switched with the shot.
-- `src/shots/s01.js ... s08.js`: rewritten with the solved camera tracks (pos/look), world places,
-  rider pos/yaw/boardYaw/lean/boardPitch/boardRoll from the sheets, and a decor list. First render
-  smoke-tested error-free (`still f21 f60`): S01 shows rider facing camera under the 2026 banner
-  with trees and hills behind — the convention works.
-NOT done for T02: the place/size iteration. `check` has NOT been re-run this session; the last
-numbers are from T01 (place median 21.5%, size 30%, colour 21.7). Poses, lean signs, the S07 rider
-z-jump (f184->f192: 0.6 -> -6.95, suspect), S02 yaw/boardYaw and all decor positions are first
-guesses to be tuned with `compare`.
+T01 done. T02 still `[~]`. This session (3) made these changes, ALL unverified by compare/check yet:
+- `src/models/props.js`: `makeBanner(year)` is now the CLOTH+digits only; new `makeBannerPosts()`
+  for the posts. `src/main.js`: `extras` group per banner, positioned with the place track and
+  shown with the cast, so the measured `banner2026/2027` box is the cloth alone (was x2.33 with posts).
+- `src/models/capybara.js`: stand-in rescaled to the measured boxes: body ~0.93 tall, head ~0.36,
+  arms hang close (rotation.z s*0.16), smaller hood/ears/cups. (Was 1.3x too big per box.)
+- New pose channels, reset every `applyShot` in main.js: `headTilt` (rider.head.rotation.z) and
+  `boardOff` (rider.board.position). Shots use them; the fitter below fits them.
+- `scripts/fit-t02.mjs` (new, offline): imports three via the `node_modules/three` symlink
+  (gitignored), rebuilds the rider in Node, projects REAL vertices like tools/film.mjs does, and
+  coordinate-descends the rider channels per key frame against reference/keys.json. Supports
+  `mod.fitLock` (object or function (ch, f)) to hold channels fixed; LIM clamps. Prints fitted
+  keys + per-box dx,dy,size. Rerun it after changing a camera track.
+- `src/shots/s02.js ... s08.js`: rider tracks REPLACED by the fitted values (pos/yaw/lean/
+  boardYaw/boardPitch/boardRoll/headTilt/boardOff). s04 also has `fitLock` locking x/z + yaw/lean/
+  boardYaw for f<=90 (rider far right, upright, facing left) and yaw/lean at 114/119. s05/s07 got
+  boardPitch/lean channels. S07 rider fixed: it was BEHIND the camera (z +0.4, "not in the
+  picture"); the jump is in front at z -4.4..-7.5 with the hidden 184-190 frames interpolated.
+- S01 left as it was: after the banner/rider fixes its compare showed body/head <=1.3%, banner
+  0.8-3.2% — the best shot; do not refit it (fitter yaw drifts at distance).
+- Last verified render: `still f60 f192 --samples 4` error-free after all the edits.
+
+NOT done for T02: no compare/strip/check run since the track rewrite. The fitter's own diagnostics
+say most rider boxes now land within ~10-20 px, but the tool's numbers are what count.
 
 ## Last session
-Session 2: solve.js + offline solver, stand-in rescale, boardYaw/boardPitch/decor channels, s01-s08
-rewritten in the -z convention, smoke test clean. No place/strip iteration yet.
+Session 3: banner posts out of the measured object, rider rescaled, headTilt/boardOff channels,
+fit-t02.mjs fitter, s02-s08 rider tracks fitted and written, s07 jump fixed, smoke test clean.
+No compare/strip/check after the rewrite.
 
 ## Measured numbers
-Last full `check` (T01): contract/cuts/repeat/glow/texts/player/own work/errors pass; place median
-21.5% (limit 2.5), size 30% (limit 90%), colour 21.7 (limit 10). Not re-run since the s01-s08
-rewrite; expect S01-S08 place to drop a lot but not yet <= 2.5.
+Start of session `check`: place median 18.3% (limit 2.5), 66 boxes not in picture; size 39%;
+colour 20.1. By-shot place: S01 3.3, S02 7.0, S03 8.3, S04 19.7, S05 8.2, S06 5.6, S07 43.7,
+S08 2.7. After the banner+rider fixes (before the track rewrite) S01 compare: body/head 0.4-1.3%,
+banner 0.8-3.2%. Everything since is unverified.
 
 ## Rubric scores
 Not reviewed yet.
@@ -44,38 +45,39 @@ Not reviewed yet.
 ## Gotchas (carry forward every one that still applies)
 - Start Chrome only through `tools/film.mjs` (it picks the graphics card with room).
 - With `?film=1` the page must not run a drawing loop of its own, or the pictures of the tool are overdrawn.
-- A `covered` box in `keys.json` is a rough guide and is not counted.
-- Shot tracks in `src/shots/*.js` are keyed in FRAMES; `applyShot` converts seconds to frames. Keep it so.
-- Every rider pose channel is reset on every `applyShot`; if you add one (e.g. head turn), reset it there too or `repeat` will fail. boardYaw/boardPitch are now such channels.
-- Never start `Audio.play()` at page load: in headless Chrome with two pages open it raises an uncaught
-  backend exception that fails the player check. Sound waits for the first gesture (see decisions).
-- The page must never request a file that may not exist: any HTTP >= 400 counts as a page error in check.
-  `audio/music.wav` always exists (silent placeholder until T17).
+- A `covered` box in `keys.json` is a rough guide and is not counted; a CLIPPED box (touching a
+  picture edge) IS counted by check but its centre is biased inward — S02 f39/f49 body, S05
+  f126/f134 body+board, S03 f51 gift, S04 f90 banner. Some place error there is unavoidable;
+  don't chase it below ~2%.
+- Shot tracks in `src/shots/*.js` are keyed in FRAMES; `applyShot` converts seconds to frames.
+- Every rider pose channel is reset on every `applyShot` (yaw, lean, boardRoll, boardYaw,
+  boardPitch, headTilt, boardOff). Add new ones there too or `repeat` will fail.
+- Never start `Audio.play()` at page load. The page must never request a missing file (>=400 = page error).
 - `check`'s glow boundaries need the 2-frame ramps of `glowAt`; keep ramp = 2.
-- S16/S17 look straight down: `camera.lookAt` with up = +y is degenerate; give the map camera an
-  explicit up vector when T03/T16 build it.
-- `window.__dbg` in main.js collects window errors/rejections; it is diagnostics, not part of the film.
-- World convention is -z forward / +x picture-right (src/solve.js header). When you place or move
-  anything by hand, remember rider yaw 0 faces the camera and lean + tips the body toward -x.
-- `compare` prints per-box dx/dy (remake minus original, px) and size: use it to iterate root
-  offsets and lean; a 0.5 m root error at 5 m depth is ~200 px, so trust it over eye-balling.
-- Clipped boxes (touching a picture edge) were excluded from solving; keys with no usable box
-  (S03 f54/f57 rider, S04 f96, S05 f126/f134, S06 f135/f138, S07 f186) got interpolated values.
-- The banner cloth hangs above the horizon: its ground ray is invalid; the solver places it by its
-  own Newton (distance + cloth-bottom height). Cloth bottom ~1.15 (S01) to ~1.4 (S03) is what the
-  sheets give; the model uses 1.15-1.57.
+- S16/S17 look straight down: give the map camera an explicit up vector.
+- World convention: camera looks along -z, picture-right +x, up +y; snow y=0; rider yaw 0 faces
+  camera, +PI/2 faces picture-right; lean + tips the body toward -x (screen left); headTilt + tips
+  the head top toward -x.
+- `compare` prints per-box dx/dy (remake minus original, px) and size; By-shot place in `check` is
+  the MEAN over all boxes of the shot, so one bad box hurts.
+- `node_modules/three` symlink exists for Node-side three imports (fit script); it is gitignored.
+- fit-t02.mjs parameter order: [x,y,z, yaw, lean, boardYaw, boardPitch, boardRoll, headTilt, box, boy, boz].
+- The fitter's yaw search has periodic local optima; trust it only with fitLock or when its per-box
+  dx/dy are small. It ignores clipped boxes? NO - it fits them like any other box (same bias as check).
 
 ## Known problems / blockers
-- S07 rider root z jumps 0.6 -> -6.95 between f184 and f192; the f186-190 frames hide the rider
-  behind the stocking sweep, so interpolate more gently and check with `strip S07`.
-- S02 rider yaw/boardYaw (facing picture-right with the board side-on) is a guess; check `compare S02`.
-- Decor (trees/hills) are placed by eye from the sheets at rough depths; T06 replaces them anyway.
-- Ground/sky are still flat colours; T05 handles the real light and the pinkish clouds.
+- Unverified: the rewritten s02-s08 tracks. First action next session: `compare` S01..S08, read
+  the per-box lines, fix the worst (fitter said: S02 board size x0.6 and body dx -24 at f49;
+  S04 f78 head -17dy, board size x0.4; S05 head/body inversion on clipped boxes; S06 f150 board
+  x1.9; S07 spin continuity 186-211; S08 head dy -11..-14 at 231/239), then `strip` S01..S08 one
+  by one, then `check` until the By-shot list shows S01-S08 <= 2.5%.
+- Board shape is too short side-on (S02 x0.6, S04 x0.4-0.5): the stand-in board is a flat box;
+  real board with turned-up ends is T08; for now place is what matters.
+- Decor (trees/hills) still by eye; T06 replaces them. Ground/sky flat colours until T05.
 
 ## Next step
-Finish **T02**: for S01..S08 run `node tools/film.mjs compare S01` ... `S08` (add `--boxes` where
-useful), read the printed place dx/dy/size per box, adjust the root offsets, lean, yaw and camera
-tracks in `src/shots/s0X.js` (regenerate numbers with `node scripts/solve-t02.mjs` when a camera
-number changes), then look at the eight strips (`strip S01` ... `S08`) one by one and fix motion.
-Done when the "By shot" list of `check` shows S01-S08 place <= 2.5% and the strips move like the
-original; then tick T02 and move to T03.
+Finish T02 exactly as in Known problems: compare S01..S08 (add --boxes where useful), adjust the
+shot tracks (rerun `node scripts/fit-t02.mjs` when a camera changes), look at the eight strips,
+fix motion, then `node tools/film.mjs check` and require By-shot place <= 2.5 for S01-S08 with no
+line that passed before failing. Then tick T02, and T03 (S09-S17) is next — same method, extend
+fit-t02.mjs's SHOTS list.

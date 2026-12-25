@@ -9,7 +9,7 @@ import { makeCapybara } from "./models/capybara.js";
 import { makeTree } from "./models/props.js";
 import {
   makeGift, makeSnowman, makeBauble, makeStocking, makeBell,
-  makeWreath, makeBeanie, makeHouse, makeBanner,
+  makeWreath, makeBeanie, makeHouse, makeBanner, makeBannerPosts,
 } from "./models/props.js";
 import { loadFonts } from "./text.js";
 import { TEXTS, GLOW_NAMES, glowAt } from "./labels.js";
@@ -46,6 +46,14 @@ for (const [name, make] of Object.entries(factories)) {
   g.visible = false;
   scene.add(g);
   objects[name] = g;
+}
+// the banner posts are drawn with the cloth but are not part of the measured object
+const extras = {};
+for (const name of ["banner2026", "banner2027"]) {
+  const p = makeBannerPosts();
+  p.visible = false;
+  scene.add(p);
+  extras[name] = p;
 }
 const modules = new Map(SHOT_MODULES.map(m => [m.id, m]));
 
@@ -114,6 +122,11 @@ function applyShot(mod, t) {
   if (mod.place) for (const [name, tr] of Object.entries(mod.place)) {
     const v = tr(tf0);
     objects[name].position.set(v[0], v[1], v[2]);
+    if (extras[name]) extras[name].position.set(v[0], v[1], v[2]);
+  }
+  for (const name of ["banner2026", "banner2027"]) {
+    extras[name].visible = cast.has(name);
+    if (extras[name].visible && !mod.place?.[name]) extras[name].position.set(0, 0, 0);
   }
   // every pose channel is written every time, so nothing leaks from one shot to the next
   const r = mod.rider || {};
@@ -125,6 +138,9 @@ function applyShot(mod, t) {
   rider.board.rotation.y = r.boardYaw ? r.boardYaw(tf) : 0;
   rider.board.rotation.z = r.boardPitch ? r.boardPitch(tf) : 0;
   rider.body.rotation.z = r.lean ? r.lean(tf) : 0;
+  rider.head.rotation.z = r.headTilt ? r.headTilt(tf) : 0;
+  const bo = r.boardOff ? r.boardOff(tf) : [0, 0, 0];
+  rider.board.position.set(bo[0], bo[1], bo[2]);
   for (const [id, g] of decorCache) g.visible = id === mod.id;
   decorGroup(mod).visible = true;
   for (const name of Object.keys(objects)) if (!mod.place?.[name]) objects[name].position.set(0, 0, 0);

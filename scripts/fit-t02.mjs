@@ -1,0 +1,149 @@
+// fit-t02.mjs: offline fitter for the rider stand-in of S01..S08.
+// For every key frame with measured rider boxes it searches the pose channels the shot declares
+// (root x/y/z, yaw, lean, boardYaw, boardPitch, boardRoll, board offset) so that the projected
+// vertex boxes (the same measurement tools/film.mjs makes) land on the boxes of
+// reference/keys.json. A channel listed in the shot's `fitLock` stays at the locked value.
+// Prints fitted keys to type into src/shots/s0X.js. Offline only: reads reference/, never shipped.
+import * as THREE from "three";
+import { makeCapybara } from "../src/models/capybara.js";
+import { W, H } from "../src/solve.js";
+import { readFileSync } from "node:fs";
+
+const KEYS = JSON.parse(readFileSync(new URL("../reference/keys.json", import.meta.url), "utf8"));
+const rider = makeCapybara();
+
+// the projected pixel box of one group, exactly like the film tool: vertices -> world -> camera -> ndc
+function pixelBox(group, cam) {
+  const inv = new THREE.Matrix4().copy(cam.matrixWorld).invert();
+  const v = new THREE.Vector3();
+  let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9, any = false;
+  group.traverse(o => {
+    if (!o.isMesh || !o.geometry?.attributes?.position) return;
+    const p = o.geometry.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv);
+      if (v.z > -cam.near) continue;
+      v.applyMatrix4(cam.projectionMatrix);
+      const x = ((v.x + 1) / 2) * W, y = ((1 - v.y) / 2) * H;
+      any = true;
+      if (x < x1) x1 = x; if (x > x2) x2 = x; if (y < y1) y1 = y; if (y > y2) y2 = y;
+    }
+  });
+  return any ? [x1, y1, x2, y2] : null;
+}
+
+function makeCam(fov, pos, look, roll) {
+  const c = new THREE.PerspectiveCamera(fov, W / H, 0.1, 600);
+  c.position.set(...pos);
+  c.up.set(0, 1, 0);
+  c.lookAt(...look);
+  if (roll) c.rotateZ(roll);
+  c.updateMatrixWorld(true);
+  c.updateProjectionMatrix();
+  return c;
+}
+
+// parameter vector: [x, y, z, yaw, lean, boardYaw, boardPitch, boardRoll, headTilt, box, boy, boz]
+const LIM = { 1: [-0.1, 1.2], 8: [-0.8, 0.8], 9: [-0.45, 0.45], 10: [-0.15, 0.45], 11: [-0.45, 0.45] };
+
+function setPose(p) {
+  rider.root.position.set(p[0], p[1], p[2]);
+  rider.root.rotation.y = p[3];
+  rider.body.rotation.z = p[4];
+  rider.board.rotation.y = p[5];
+  rider.board.rotation.z = p[6];
+  rider.board.rotation.x = p[7];
+  rider.head.rotation.z = p[8];
+  rider.board.position.set(p[9], p[10], p[11]);
+  rider.root.updateMatrixWorld(true);
+}
+
+// error of one pose: centre distance of every measured box, plus a guard against absurd sizes
+function err(p, ref, mod, f) {
+  setPose(p);
+  const cam = makeCam(mod.fov, mod.cam.pos(f), mod.cam.look(f), mod.cam.roll ? mod.cam.roll(f) : 0);
+  let e = 0;
+  for (const name of ["head", "body", "board"]) {
+    const r = ref[name];
+    if (!r) continue;
+    const m = pixelBox(name === "head" ? rider.head : name === "body" ? rider.body : rider.board, cam);
+    if (!m) { e += 1e6; continue; }
+    const cx = (m[0] + m[2]) / 2, cy = (m[1] + m[3]) / 2;
+    const rx = (r[0] + r[2]) / 2, ry = (r[1] + r[3]) / 2;
+    e += ((cx - rx) ** 2 + (cy - ry) ** 2) / 100; // px / 10; T02 cares about places, shapes come with T08/T09
+    const s = Math.sqrt((m[2] - m[0]) * (m[3] - m[1]) / ((r[2] - r[0]) * (r[3] - r[1])));
+    if (s < 0.5 || s > 2) e += 30 * (Math.log(s) ** 2);
+  }
+  return e;
+}
+
+const SHOTS = ["s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08"];
+for (const id of SHOTS) {
+  const mod = (await import(`../src/shots/${id}.js`)).default;
+  const keys = KEYS.shots.find(s => s.id === mod.id.toUpperCase()).keys;
+  const has = ch => !!mod.rider?.[ch];
+  const CH = ["yaw", "lean", "boardYaw", "boardPitch", "boardRoll", "headTilt"];
+  const out = [];
+  for (const f of keys) {
+    const e = KEYS.keys[f];
+    const ref = {};
+    for (const n of ["head", "body", "board"]) if (e.boxes[n] && !((e.covered || {})[n])) ref[n] = e.boxes[n];
+    if (!Object.keys(ref).length) continue;
+    const t = f;
+    const lockOf = ch => (typeof mod.fitLock === "function" ? mod.fitLock(ch, f) : mod.fitLock?.[ch]);
+    const cur = [
+      mod.rider.pos(t)[0], mod.rider.pos(t)[1], mod.rider.pos(t)[2],
+      mod.rider.yaw ? mod.rider.yaw(t) : 0,
+      mod.rider.lean ? mod.rider.lean(t) : 0,
+      mod.rider.boardYaw ? mod.rider.boardYaw(t) : 0,
+      mod.rider.boardPitch ? mod.rider.boardPitch(t) : 0,
+      mod.rider.boardRoll ? mod.rider.boardRoll(t) : 0,
+      mod.rider.headTilt ? mod.rider.headTilt(t) : 0,
+      ...(mod.rider.boardOff ? mod.rider.boardOff(t) : [0, 0, 0]),
+    ];
+    ["x", "y", "z"].forEach((ch, i) => { const lv = lockOf(ch); if (lv !== undefined) cur[i] = lv; });
+    CH.forEach((ch, i) => { const lv = lockOf(ch); if (lv !== undefined) cur[3 + i] = lv; });
+    const free = [0, 1, 2, 9, 10, 11].filter(i => lockOf(["x", "y", "z"][i]) === undefined);
+    CH.forEach((ch, i) => { if (has(ch) && lockOf(ch) === undefined) free.push(3 + i); });
+    const steps = [0.4, 0.15, 0.05, 0.015];
+    const descend = start => {
+      let best = start.slice(), be = err(best, ref, mod, f);
+      for (const st of steps)
+        for (const i of free) {
+          for (const d of [st, -st]) {
+            const p = best.slice();
+            p[i] += d;
+            if (LIM[i]) p[i] = Math.min(LIM[i][1], Math.max(LIM[i][0], p[i]));
+            const e2 = err(p, ref, mod, f);
+            if (e2 < be) { be = e2; best = p; }
+          }
+        }
+      return [best, be];
+    };
+    // yaw has a periodic, multi-peak landscape: try seeds and keep the best descent
+    let best = null, be = 1e18;
+    for (const seed of has("yaw") && lockOf("yaw") === undefined ? [-2.6, -1.6, -0.8, 0, 0.8, 1.6, 2.6] : [cur[3]]) {
+      const start = cur.slice();
+      start[3] = seed;
+      const [b2, e2] = descend(start);
+      if (e2 < be) { be = e2; best = b2; }
+    }
+    setPose(best);
+    const cam = makeCam(mod.fov, mod.cam.pos(f), mod.cam.look(f), mod.cam.roll ? mod.cam.roll(f) : 0);
+    const diag = [];
+    for (const name of ["head", "body", "board"]) {
+      const r = ref[name];
+      if (!r) continue;
+      const m = pixelBox(name === "head" ? rider.head : name === "body" ? rider.body : rider.board, cam);
+      const dx = Math.round((m[0] + m[2]) / 2 - (r[0] + r[2]) / 2), dy = Math.round((m[1] + m[3]) / 2 - (r[1] + r[3]) / 2);
+      const s = +Math.sqrt((m[2] - m[0]) * (m[3] - m[1]) / ((r[2] - r[0]) * (r[3] - r[1]))).toFixed(2);
+      diag.push(`${name} ${dx >= 0 ? "+" : ""}${dx},${dy >= 0 ? "+" : ""}${dy} x${s}`);
+    }
+    out.push(`f${f}: pos [${best.slice(0, 3).map(v => v.toFixed(2)).join(", ")}]` +
+      CH.map((ch, i) => (has(ch) ? ` ${ch} ${best[3 + i].toFixed(2)}` : "")).join("") +
+      (mod.rider.boardOff || true ? ` boardOff [${best.slice(9, 12).map(v => v.toFixed(2)).join(", ")}]` : "") +
+      `   (err ${be.toFixed(1)}) | ${diag.join(" | ")}`);
+  }
+  console.log(`// ===== ${mod.id.toUpperCase()} fov ${mod.fov}`);
+  for (const l of out) console.log(l);
+}

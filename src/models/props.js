@@ -142,7 +142,19 @@ export function makeHouse() {
   return withLabel(g, tag, "#ffe9c4");
 }
 
+// The measured object is the cloth alone (contract); the posts are a separate group the shots
+// place with it (see main.js extras), so they never enter the measured box.
 export function makeBanner(year) {
+  const g = new THREE.Group();
+  const cloth = new THREE.Mesh(new THREE.BoxGeometry(1.81, 0.42, 0.04), mat("#a5123c", 0.7));
+  cloth.position.y = 1.36;
+  g.add(cloth);
+  const digits = textMesh(String(year), { color: "#e4b62c", size: 0.3 });
+  digits.position.set(0, 1.36, 0.03);
+  return withLabel(g, digits, "#e4b62c");
+}
+
+export function makeBannerPosts() {
   const g = new THREE.Group();
   const wood = mat("#7a5a3a", 0.9);
   for (const s of [-1, 1]) {
@@ -152,12 +164,7 @@ export function makeBanner(year) {
     ball.position.set(s * 0.95, 1.8, 0);
     g.add(post, ball);
   }
-  const cloth = new THREE.Mesh(new THREE.BoxGeometry(1.81, 0.42, 0.04), mat("#a5123c", 0.7));
-  cloth.position.y = 1.36;
-  g.add(cloth);
-  const digits = textMesh(String(year), { color: "#e4b62c", size: 0.3 });
-  digits.position.set(0, 1.36, 0.03);
-  return withLabel(g, digits, "#e4b62c");
+  return g;
 }
 
 export function makeTree() {

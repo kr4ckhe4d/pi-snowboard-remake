@@ -36,54 +36,54 @@ export function makeCapybara() {
     const boot = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.11, 0.2), bootMat);
     boot.position.set(s * 0.12, 0.06, 0);
     body.add(boot);
-    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.14, 4, 10), mat(C.pants, 0.9));
-    leg.position.set(s * 0.12, 0.24, 0);
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.12, 4, 10), mat(C.pants, 0.9));
+    leg.position.set(s * 0.12, 0.22, 0);
     body.add(leg);
   }
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.2, 6, 14), mat(C.jacket, 0.8));
-  torso.position.y = 0.47;
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.18, 6, 14), mat(C.jacket, 0.8));
+  torso.position.y = 0.45;
   body.add(torso);
 
   const armMat = mat(C.jacket, 0.8);
   const arms = {};
   for (const [name, s] of [["armL", -1], ["armR", 1]]) {
     const arm = new THREE.Group();
-    arm.position.set(s * 0.19, 0.56, 0);
+    arm.position.set(s * 0.17, 0.54, 0);
     const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.22, 4, 10), armMat);
     upper.position.y = -0.14;
     arm.add(upper);
-    const mitten = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), mat(C.boots, 0.8));
+    const mitten = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), mat(C.boots, 0.8));
     mitten.position.y = -0.3;
     arm.add(mitten);
-    arm.rotation.z = s * 0.5; // arms a little out, as in the clip
+    arm.rotation.z = s * 0.16; // arms hang close to the body, as in the clip
     body.add(arm);
     arms[name] = arm;
   }
 
   // ---- head: hood, ears, headphones, face, goggles
   const head = new THREE.Group();
-  head.position.y = 0.78;
+  head.position.y = 0.74;
   body.add(head);
-  head.add(new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 16), mat(C.hood, 0.85)));
-  const face = new THREE.Mesh(new THREE.SphereGeometry(0.155, 18, 14), mat(C.face, 0.9));
-  face.position.set(0, -0.01, 0.08);
+  head.add(new THREE.Mesh(new THREE.SphereGeometry(0.175, 20, 16), mat(C.hood, 0.85)));
+  const face = new THREE.Mesh(new THREE.SphereGeometry(0.14, 18, 14), mat(C.face, 0.9));
+  face.position.set(0, -0.01, 0.07);
   head.add(face);
-  const muzzle = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.15, 0.09), mat(C.muzzle, 0.9));
-  muzzle.position.set(0, -0.03, 0.17);
+  const muzzle = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.08), mat(C.muzzle, 0.9));
+  muzzle.position.set(0, -0.03, 0.15);
   head.add(muzzle);
   for (const s of [-1, 1]) {
-    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), mat(C.ear, 0.9));
-    ear.position.set(s * 0.11, 0.17, -0.02);
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), mat(C.ear, 0.9));
+    ear.position.set(s * 0.1, 0.145, -0.02);
     head.add(ear);
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 14), mat(C.silver, 0.4));
     cup.rotation.z = Math.PI / 2;
-    cup.position.set(s * 0.19, 0, 0);
+    cup.position.set(s * 0.185, 0, 0);
     head.add(cup);
   }
   const goggleMat = new THREE.MeshStandardMaterial({ color: C.goggle, roughness: 0.15, transparent: true, opacity: 0.85 });
-  const goggles = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), goggleMat);
+  const goggles = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12), goggleMat);
   goggles.scale.set(1, 0.62, 0.55);
-  goggles.position.set(0, 0.03, 0.1);
+  goggles.position.set(0, 0.03, 0.09);
   head.add(goggles);
 
   return { root, head, body, board, arms, goggleMat };

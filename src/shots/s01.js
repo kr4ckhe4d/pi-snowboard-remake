@@ -17,6 +17,7 @@ export default {
     pos: track([[0, [-0.12, 0, -10.7]], [9, [-0.18, 0, -8.2]], [21, [-0.17, 0, -5.7]], [31, [-0.1, 0, -3.6]]]),
     yaw: track([[0, 0], [31, 0]]),
     boardYaw: track([[0, -Math.PI / 2], [31, -Math.PI / 2]]),
+    headTilt: track([[0, 0], [31, 0]])
   },
   decor: [
     { t: "tree", p: [-5, -7], s: 1.5, dark: true }, { t: "tree", p: [-3.6, -9.5], s: 1.3, dark: true },
