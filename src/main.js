@@ -271,15 +271,37 @@ function decorGroup(mod) {
 const CYAN = new THREE.Color("#35e0e8");
 const GOGGLE_BASE = new THREE.Color("#e8f0f8");
 
+// T14: one warm light stands where the label that is lit now stands (the windows in
+// reference/keys.json never overlap), so the board, ribbon and snow around it pick up a
+// little light while the glyphs glow. The lit glyph colour goes above 1 in linear, which is
+// what film.js's bloom (threshold 1.1) turns into the halo of the original.
+const labelLight = new THREE.PointLight("#ffdfb0", 0, 2.2, 2);
+scene.add(labelLight);
+const _gv = new THREE.Vector3();
+
 function applyGlow(t) {
+  labelLight.intensity = 0;
   for (const name of GLOW_NAMES) {
     const g = glowAt(name, t);
     if (name === "goggles") {
       rider.goggleMat.color.copy(GOGGLE_BASE).lerp(CYAN, g);
       rider.goggleMat.emissive.set("#35e0e8").multiplyScalar(g * 0.8);
+      rider.goggleRimMat.emissiveIntensity = g * 2.6;
+      rider.ringMat.emissiveIntensity = 0.25 + g * 2.4;
     } else {
       const L = objects[name]?.userData.label;
-      if (L) L.mat.color.copy(L.unlit).lerp(L.lit, g);
+      if (L) {
+        L.mat.color.copy(L.unlit).lerp(L.lit, g).multiplyScalar(1 + 1.4 * g);
+        L.halo.material.opacity = 0.25 * g;
+        if (g > 0.02) {
+          L.mesh.getWorldPosition(_gv);
+          // the tag board sits ~1 cm behind the glyph plane: standing the light ON the tag
+          // would blow the board out (I/d^2 at 0.03 m), so it hangs 0.22 m towards the camera
+          // and lights the board, the ribbon and the snow in front of it
+          labelLight.position.copy(camera.position).sub(_gv).normalize().multiplyScalar(0.28).add(_gv);
+          labelLight.intensity = 0.1 * g;
+        }
+      }
     }
   }
 }

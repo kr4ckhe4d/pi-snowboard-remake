@@ -783,3 +783,29 @@ Session 7 (T03a finish, strips S09-S11):
 - T10c ticked [x]: Done-when met - check passes ground/slope/side/boots plus place/size; the six
   Done-when sheets (S05/S06/S07/S08/S12/S14) were looked at in session 43 and their strips
   re-verified here; the board turns smoothly on all twelve strips.
+
+## Session 45 (T14: labels that light up)
+- The lit look is three pieces, all driven by the existing glowAt (ramp 2 kept, glow gate was
+  already passing and still passes): (1) glyph colour = unlit->lit lerp times (1 + 1.4 g), so the
+  lit glyph goes above 1 in linear and film.js bloom (threshold 1.1) adds a halo; LIT changed
+  #fff6dc -> #ffcf80 because ACES desaturates anything above ~2 to white and the original's glow
+  stays cream-yellow; (2) an additive radial-gradient halo sprite per label (props.js withLabel,
+  child of the tag plane at z +0.02, scale w*1.25 / h*1.7, opacity 0.25 g) - bloom alone could not
+  carry the halo the original has around the glyphs and the board edge; (3) ONE shared warm
+  PointLight (#ffdfb0, intensity 0.1 g, distance 2.2) that stands 0.28 m from the lit tag TOWARDS
+  THE CAMERA: standing it ON the tag blew the tag board out (I/d^2 at 0.01-0.03 m; the gift card
+  read as a flat white blob), and the windows in keys.json never overlap so one light suffices.
+- Goggles/headphones cyan 450-463: the goggle rim got its own MeshStandardMaterial with a cyan
+  emissive at intensity 0 (capybara.js exports goggleRimMat + ringMat); applyGlow raises rim
+  emissiveIntensity to 2.6 g and the headphone ring from its pale 0.25 base to 2.65 g. Verified
+  on compare S13 sheets 455/459/463 against reference/shots/S13.jpg: neon cyan rim outline + rings.
+- Measured, not guessed: PIL means on reference/frames vs shots/still - f222 cuff 210 vs original
+  201.5, glyphs 220.7 vs 212.2 (within 9/255); f291 and the wreath ribbon glow warm like the
+  original on the sheets. f66 gift card reads 237.8 vs original 204.8: the REMAKE'S UNLIT card is
+  already ~225 vs the original's ~205 (measured on f54), so most of the +33 is the pre-existing
+  card albedo (T05c/T19 colour territory), not the label light; T14 stopped at "halo present and
+  warm" instead of chasing the albedo here.
+- Done-when verified: check glow PASS (out/check-t14.log, identical to session start otherwise:
+  colour pre-existing FAIL 12.2/24.2, everything else PASS); compare sheets S03-2, S08-1, S10-2,
+  S13-1 looked at - gift tag, stocking cuff, bell/wreath ribbon glyphs and the house sign glow with
+  a warm halo, unlit frames (212/239/309) unchanged.

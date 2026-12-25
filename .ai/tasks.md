@@ -453,9 +453,17 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   balls + snow heaps in extras). props.js reduced to mat/withLabel + re-exports. Envelopes kept at the stand-in's
   so gates held: check place p50 1.8 / size 92% PASS, colour 13.1 pre-existing fail. Texts read on the four
   48-sample stills (f456 house text partly occluded by the rider = pre-existing S13 framing, T21).
-- [ ] **T14 Labels that light up.** Switch from the unlit to the lit look within 2 to 3 frames at the moments in
+- [x] **T14 Labels that light up.** Switch from the unlit to the lit look within 2 to 3 frames at the moments in
   `keys.json`, with halo and a little light on the surroundings; goggles and headphones cyan in 450 to 463.
   Done when: `check` passes glow; sheets of S03, S08, S10 and S13 show the same halo.
+  NOTE session 45: DONE - lit look = glyph colour above 1 in linear (bloom halo) + additive halo
+  sprite per label (props.js withLabel) + one shared warm PointLight standing 0.28 m towards the
+  camera (on the tag it blew the board out); LIT #ffcf80 warm because ACES desaturates highlights;
+  goggle rim + headphone ring cyan emissive raised by the goggles glow (capybara.js exports
+  goggleRimMat/ringMat). check (out/check-t14.log) identical to session start: glow PASS, colour
+  pre-existing 12.2/24.2, no new fail; compare S03/S08/S10/S13 sheets looked at, halo matches;
+  f222 measured within 9/255 of the original; the f66 gift-card +33 is the pre-existing card
+  albedo (unlit card already 225 vs 205) - left for T05c/T19.
 
 ## Part 5: effects, closing, sound
 

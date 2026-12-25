@@ -386,7 +386,12 @@ export function makeCapybara() {
   lens.scale.set(0.95, 0.5, 0.48);
   lens.position.set(0, 0.04, 0.128);
   head.add(lens);
-  const gRim = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.008, 8, 32), mat(C.goggle, 0.3));
+  // T14: the rim carries a cyan emissive that is dark until frames 450-463, when it lights up
+  // next to the headphone rings (applyGlow in main.js raises emissiveIntensity there)
+  const goggleRimMat = new THREE.MeshStandardMaterial({
+    color: C.goggle, roughness: 0.3, emissive: new THREE.Color(C.cyan), emissiveIntensity: 0,
+  });
+  const gRim = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.008, 8, 32), goggleRimMat);
   gRim.scale.set(0.95, 0.5, 1);
   gRim.position.set(0, 0.04, 0.128);
   {
@@ -399,5 +404,5 @@ export function makeCapybara() {
   }
   head.add(gRim);
 
-  return { root, head, body, board, arms, boots, legs, goggleMat };
+  return { root, head, body, board, arms, boots, legs, goggleMat, goggleRimMat, ringMat };
 }
