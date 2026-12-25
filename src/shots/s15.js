@@ -65,9 +65,9 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[488, 0.1613], [492, -0.0231], [498, 0.1033], [501, 0.1375], [504, -0.0851], [507, -0.0965], [510, -0.1925]]),
-    headTurn: track([[488, -1.5339], [492, -0.8911], [498, -1.2177], [501, -1.1092], [504, 0.5406], [507, 0.7847], [510, 1.1074]]),
-    headTilt: track([[488, -0.32], [492, -0.3], [498, -0.26], [501, -0.4], [504, -0.22], [507, -0.22], [510, -0.22]]),
+    headNod: track([[488, 0.1973], [492, -0.0331], [498, 0.1133], [501, 0.153], [504, -0.0876], [507, -0.0936], [510, -0.1891]]),
+    headTurn: track([[488, -1.6048], [492, -0.9084], [498, -1.2232], [501, -1.1379], [504, 0.5494], [507, 0.7698], [510, 1.0812]]),
+    headTilt: track([[488, -0.4], [492, -0.3], [498, -0.28], [501, -0.44], [504, -0.22], [507, -0.22], [510, -0.22]]),
     // T03f: under the re-solved cameras the 498 board box (132x82 px) is the board seen END-ON
     // (the rider turns to face us), not side-on; 501 (160x169) is end-on and tilted 21 deg
     // T10c fit (out/fit-t10c-run2.txt, YXZ order): the side-on ride in at 488-492, the turn to

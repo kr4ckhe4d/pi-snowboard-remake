@@ -3,44 +3,51 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-Session 89: **T15h1 [x] DONE.** The S16 map solve is typed (session 88) and now VERIFIED end to end.
-Fresh full checks: out/check-t15h1-s89-base.log (pre-fix) and -run1.log (post-fix) - PASS/FAIL lines
-identical between them (only the player film-time wobble differs). 10 of 36 fail: horizon (S12
-405/414/426/435/444 ONLY - the S16 543/546 horizon misses are FIXED), chest, hands, neck, seen, extra,
-backdrop (the NEW external gates from commit 44499de - no S16/S17 involvement, owned by T15m/T15n/
-T15f; these logs ARE their baseline), trees, snow, colour (pre-existing). PASS lines: contract/cuts/
-repeat/place/between/shape/size/ground/side/slope/steady/stance/posture/legs/goggles/boots/face/skin/
-things/black/labels/glow/texts/player/own-work/errors. place p50 1.1 / p90 3% with only the 2 accepted
-S10 bells >10%; between 6/313; size 94% (was 87%); shape 138/138. compare S16 sheets + strip S16 +
-full-res stills confirm: course reads steeply from above at 543-550, all 8 things recognisable, no
-lurch in the banner z-slide, no floating studs; compare S17 sheet: all 10 things present/placed/
-coloured, both banners readable, labels light up. Session 89 also FIXED the S16 banner2027 bare-poles
-look (posts now scale with scaleRoot - see below).
+Session 90: **T15h2 [x] DONE and T15h [x] DONE** (T15h superseded, its bullets landed in T15h1/T15h2). The S12 steep re-solve is TYPED and the run1 check
+(out/check-t15h2-s90-run1.log) PASSES horizon (all 108 keys, the five S12 "above" keys now measure
+-0.027..-0.03) with NO line that passed at baseline failing: place p50 1.2 / p90 2.9, between 6/313,
+size 94%, shape 138/138, face 4/85, seen improved 34->33 (S12 444 dropped off its list), colour mean
+11.9 / worst 24.1 (pre-existing fail). strip S12 looked at: the views move like the original (top
+band of cut trees, thin warm trail, soft left shadows, house/rider beats). AFTER run1 one tweak went
+in and is VERIFIED ONLY BY RUN2 (out/check-t15h2-s90-run2.log, started at the end of session 90):
+the near-left decor row switched from the snowy to the "dark" look, because the trees gate read S12
+at 2.5% (original 30.6%) with the bright row - the line failed anyway at baseline (11 of 13 shots)
+so nothing that PASSED broke, but S12 should read much closer to the original with dark spruces.
+RUN2 VERIFIED (out/check-t15h2-s90-run2.log): FAIL list = the nine external/pre-existing gates,
+PASS set identical to run1 plus horizon; trees S12 8.8% (was 2.5% with the bright row, original
+30.6% - the line is T15e's), S12 colour 11.1, place 0.8%. T15h2 and T15h are TICKED [x].
+NEXT SESSION: any task whose deps are [x] - see tasks.md (T15h3 optional polish, T15e/T15f/T15m/
+T15n external gates, T05c colour). No S12 work remains in this loop's camera/decor scope.
 
-## What session 89 changed (do not revert)
-- src/main.js (~line 402): the banner POSTS (`extras[name]`, unmeasured) now scale by `s * srv`
-  (cloth scale x scaleRoot) instead of `s` alone. WHY: at scaleRoot 0.56-0.75 (S16 534-550) the cloth
-  shrank but the posts stayed full height, so the cloth floated as a thin band between two bare
-  flagpoles; scaling the posts by s*srv makes the post:cloth proportions match the resting state.
-  Posts scale about their y=0 base (feet stay on the snow) and the lean lever `0.9*extras.scale.y`
-  then equals the post centre height (like the cloth's `1.36*g.scale.y`), so cloth and posts stay
-  joined. srv=1 everywhere else (scaleRoot only defined for s16 banner2027) and posts are in NO
-  measured box, so the check is gate-identical (verified base vs run1). Do NOT revert this line.
-- .ai/tasks.md: T15h1 ticked [x]; added T15h3 (resting-banner map-scale, discovered session 89).
-- .ai/decisions.md: session-89 entry (tick rationale, skipped improvement round, post fix).
+## What session 90 changed (do not revert)
+- src/shots/s12.js: the five steep cameras (405/414/426/435/444) typed from scripts/solve-t15h2b.mjs
+  (pitch ~21 deg; pos/look tracks; the wreath place track re-solved to [1.82,-39.61]/[2.86,-38.99]/
+  [2.27,-35.70] at 426/435/444 - the old -46/-45.4/-41 worlds were fitted to the shallow cameras and
+  a steep camera implies ~6 m nearer; the house stays at [-1.6,-20] for the S12->S13 cut).
+  Rider pos/lean re-fitted (fit-t02 --freepose) at 405/414/426/444; the dense boardOff track got the
+  per-key deltas blended piecewise-linearly through the intermediate keys (399..450 breakpoints) so
+  no frame-to-frame jump. fx.groove { w: 0.12, warm: true, spark: 26 }; spray window 398-414 life 16
+  (the original shows no plume at 426-444; the old 22-frame life veiled the rider at 444).
+  shade: [] - the hard wall is gone, the left row casts the soft bands. Decor reworked: near horizon
+  row grown/brought to -38..-42 f[393,404]; right cluster f[400,420]; far row f[400,419] + f[446,454];
+  left dark row (look "dark", casting) f[414,454] at x -6.8..-14, z -17..-62; dark row pair moved to
+  x -16..-19, z -50..-58 f[420,454].
+- src/effects.js: warmTrailTex() (thin warm line + glints, fades to tail) and in the groove update a
+  material swap when G.warm plus spark emission along the ribbon (G.spark) re-setting the spark draw
+  range after emission. Only S12 sets warm/spark; other groove shots keep the old band (gmap).
+- All shots' head tracks re-typed from a fresh full head solve (type-head.mjs); S06 144/150 restored
+  to their deliberate pre-solve values afterwards (the bauble-window note - see Gotchas).
+- scripts/solve-t15h2.mjs + solve-t15h2b.mjs (scratch solvers, offline, read keys.json).
 
-## Next step (session 90)
-- **T15h2 The camera in S12** (the S12 half + trail/shadow polish) is the next task, as its own
-  session. horizon "above" at 405-444: re-solve the five cameras steeply pitched so no sky shows,
-  near-left/right trees cut by the top edge as the original's band, re-fit the rider under them,
-  re-run the head solve; the lit trail a thin warm line with sparks (core ~6 px) and a few soft tree
-  shadows from the left instead of hard stripes. Done when: `check` passes horizon and no line that
-  passed fails; `strip S12` shows the same views as the original. NOTE: T15h [~] is SUPERSEDED - its
-  remaining trail/shadow bullets are T15h2's work; tick T15h too once T15h2 lands.
-- Parallel/external failing lines (do NOT chase under T15h2): chest/hands/neck = T15m; extra/
-  backdrop = T15n; seen/snow = T15f; trees = T15e; colour = T05c. T15h3 = resting-banner map-scale
-  (banner2027 x1.42 at S17 560/594, banner2026 x1.33 at the limit; 554 join x1.58/1.6) - optional
-  polish, size gate has headroom (94% vs 90%).
+## Next step (session 91)
+1. Verify run2 (or run a fresh check). Expected FAIL list: chest, hands, neck, seen, extra, backdrop,
+   trees, snow, colour (the nine external/pre-existing gates). PASS must include horizon, place,
+   between, size, shape, ground, boots, slope, side, steady, stance, posture, legs, face, skin,
+   things, black, labels, glow, texts, player, own work, errors.
+2. Residuals accepted this session (owners in tasks.md): S12 393/399 horizon row still reads smaller
+   than the original's; trees S12 8.8% vs 30.6% (T15e - fatten the left dark row if you want the
+   share up); the two shadow bands a touch stronger than the original's; spray SHAPE (white cloud vs
+   grains) stays T15f; chest/neck S12 frames stay T15m; S12 colour 11.1 (T05c).
 
 ## Probe workflow (BUILT + VERIFIED - reuse, do not rebuild)
 1. Things loop: `node scripts/things-boxes.mjs > /tmp/measure-all.js && node tools/film.mjs eval
@@ -56,9 +63,10 @@ look (posts now scale with scaleRoot - see below).
 5. Purity probes: snapshot scene state with COPIED values (live o.matrixWorld references alias and
    fake purity). Pixel probes: in-page same-task `canvas.toDataURL()` right after seek() works.
 6. git stash / checkout one file for bisects is safe (remember to restore).
-7. The fit-t16h1.mjs payload is the template for any in-page hypothesis probe: seek once, capture
-   per-object standing state, then re-pose/project per hypothesis WITHOUT re-seeking. Restore the
-   typed state at the end.
+7. Camera solves for "above" keys: scripts/solve-t15h2b.mjs is the template (least-squares over
+   camera ground/height/yaw/pitch with pitch >= ~20.5 deg, anchor worlds fixed, optional per-thing
+   world offsets with a penalty). fit-t02 --freepose refits the rider under a new camera; type only
+   pos/lean/boardOff and blend boardOff deltas through dense intermediates.
 
 ## The lit-label recipe (T14/T14b/T16 - keep it)
 A label reads only if (a) its glyph TEXTURE is white so the lit colour (over-driven above 1) can bloom;
@@ -68,25 +76,16 @@ the material colour to the `unlit` argument at every unlit frame - to change an 
 you must change the withLabel unlit argument, not just the material in the factory.
 
 ## Measured numbers
-- Session-89 check (out/check-t15h1-s89-run1.log): place p50 1.1 p90 3%, >10% = 2 (bell 327/333 S10);
-  between 6/313; size 94%; horizon 5/108 (S12 only); shape 138/138; colour mean 11.8 worst 24.2 (f49);
-  by-shot place S16 1.6 / S17 1.6. S16 size misses (3 of 60 boxes): banner2026 550 x1.35, banner2027
-  554 x1.58, banner2026 554 x1.6. S17: banner2027 x1.42 at 560/594, banner2026 x1.33 (at the limit).
-- keys.json S16 keys: 526/531/534/537/540/543/546/550/554; between midpoints: 529/533/536/539/
-  542/545/548/552. Original banner2027 box y: 534 934-1024, 537 1048-1099, 540 1082-1133, 543
-  1103-1133, 546 1097-1124, 550 1083-1105, 554 1069-1091. banner2026 box: 550 [293,83,388,106],
-  554 [302,138,385,156], 560/594 [294,133,384,157]. banner2027 box: 550 [290,1083,394,1105],
-  554 [302,1069,385,1091], 560/594 [293,1058,386,1082].
-- keys.json map boxes (560/594): gift 41x52, snowman 41x63, bauble 43x54, stocking 54x63, bell 52x64,
-  wreath 79x72, beanie 57x66, house 92x107, banner2026 90x24, banner2027 93x24 - both banners
-  equally wide = no perspective on the map.
-- banner2027 structure: clothParts = cloth [0,1.36,0] (bbox x +-0.905, y +-0.21), gold line, bottom
-  line, 8 corner studs, face; posts+snow heaps are `extras` (makeBannerPosts, local origin y=0, posts
-  0..1.78, balls 1.82). leanY 1.36 (cloth), 0.9 (posts default). The gate's MEASURE walks only
-  objects[name] (the cloth), NOT extras.
+- Session-90 run1 check: horizon PASS (S12 keys -0.027..-0.03); place p50 1.2 p90 2.9, >10% = 2 (the
+  accepted S10 bells); between 6/313; size 94%; shape 138/138; face 4/85; seen 33/259; colour mean
+  11.9 worst 24.1 (f49); per-shot S12 place 0.8% colour 11.3. trees: S12 2.5% (original 30.6%) with
+  the BRIGHT left row - run2 tests the dark row.
+- keys.json S12 "above" keys: 405/414/426/435/444; measured horizons elsewhere: 393 0.295, 399 0.205,
+  450 0.08, 454 0.14 (remake now 0.294/0.205/0.105/0.161 - within 0.06).
+- horizon "above" needs is <= 0.02; pitch >= ~19.3 deg; solve-t15h2b used 20.5-21 (is ~ -0.014..-0.03).
 
 ## Rubric scores
-Not reviewed (T15h1 is a camera/model task; rubric scored in T18-T22).
+Not reviewed (T15h2 is a camera/decor task; rubric scored in T18-T22).
 
 ## Calibration (reuse this)
 - **The size gate** = sqrt(remake box area / original box area), in [0.75,1.33] on >=90% of the 370
@@ -99,29 +98,32 @@ Not reviewed (T15h1 is a camera/model task; rubric scored in T18-T22).
 - **keys.json boxes are "the visible part only"**; `covered` boxes are not counted. MEASURE is geometry-based.
 - **The things gate**: per thing k-means-ish colour groups of the middle 80% of the box over ALL key
   frames outside S16/S17; at most 12 total. check renders key frames at 4 samples.
-- **horizon "above"** = CAMERA-ONLY metric: is = (1 - tan(pitch)/tan(fov/2))/2; "above" needs is <= 0.02
-  -> pitch >= ~19.7 deg; keep >= 22 for margin. Visually the far scenery must also sit beyond the top
-  ray's ground hit. Sky visible at the top = pitch too shallow.
+- **horizon "above"** = CAMERA-ONLY metric: is = (1 - tan(pitch)/tan(fov/2))/2; "above" needs is <= 0.02.
 - **The compressed course (~13.5 m vs ~30 m)**: a single camera per key can match the 8-thing box
   CENTRES at 534-550 but NOT their sizes - the per-thing scale ramps + banner z offset + scaleRoot fix
   that. Do not try to fix map sizes with camera distance alone.
 - **FPS = 30**; still/compare/strip frame args need the `f` prefix; `still` only overwrites listed frames.
 - **The face/goggles/legs/stance/posture/ground/boots/side/slope/steady gates** as in tools/film.mjs;
-  the NEW external gates chest/hands/neck/seen/extra/backdrop are described in .ai/tasks.md T15m/T15n/T15f.
+  the external gates chest/hands/neck/seen/extra/backdrop are owned by T15m/T15n/T15f.
 
 ## Gotchas (carry forward every one that still applies)
+- **S06 144/150 head keys are deliberate pre-solve** (face mass in the bauble window). type-head.mjs
+  re-types ALL shots from a fresh solve - ALWAYS restore those two keys after any full head re-type
+  (session 90 did).
+- **S12 wreath world moved ~6 m nearer at 426-444** (steep-camera layout). The 450/454 wreath keys are
+  unchanged for the S12->S13 cut; do not "fix" the 444->450 jump without checking the cut.
+- **effects.js groove material swap is per-frame state (gmapWarm)** - a shot that toggles warm mid-shot
+  would swap maps; none does. The trail spark emission re-sets the spark draw range AFTER the pool
+  loop; keep that order if you touch update().
 - **banner posts (extras) scale by s*srv** (main.js ~402): if you change scaleRoot semantics or the
   cloth scale, keep the post scaling consistent or the posts tower over the shrunken cloth again.
 - **banner scale below ~x0.95 MUST go through mod.scaleRoot (root), never the clothParts scale
   track**: clothParts scales each part about its own origin, leaving the corner studs at +-0.85 -
   the measured box stays pinned by the stud span and the studs float outside the cloth.
-- **out/s16-cams.json holds the s88 RELATIVE solve** (bz/bs relative to the typed state; misleading).
-  Absolute typed values: src/shots/s16.js; run3 box tables: out/fit-t16h1-s87-run3.txt.
+- **out/s16-cams.json holds the s88 RELATIVE solve** (misleading). Absolute typed values: src/shots/s16.js.
 - **Size ratios are remake/original** - a too-big thing needs its scale DOWN.
-- **banner2027 place y at 534 is 0.4666** (the value the solve captured); changing it moves the box
-  ~170 px per metre. The old 536 place key is gone - do not re-add it (z would dip 534->537).
-- Head keys change the rider SILHOUETTE against every measured box it passes: after ANY head reshape/
-  solve/typing, watch things and place, not just face/legs.
+- **Head keys change the rider SILHOUETTE against every measured box it passes**: after ANY head
+  reshape/solve/typing, watch things and place, not just face/legs.
 - The offline things replica cannot reproduce the gate's clustering; bisect by full check.
 - applyShot must reset EVERY Euler component of any transform unifyRider derives; audit any new
   derivation. applyShot runs ONCE PER LENS SAMPLE.
@@ -152,8 +154,8 @@ Not reviewed (T15h1 is a camera/model task; rubric scored in T18-T22).
 - **The tool lands commits mid-session**: never let a gate that PASSED at a baseline fail; references:
   out/check-t15g-start.log, out/check-t15j-s80-run4.log, out/check-t15k-s84-base.log,
   out/check-t15l-s85-base.log, out/check-t15l-s85-run5.log, out/check-t15j-s86-base.log,
-  out/check-t15h1-s86-run1.log, out/check-t15h1-s89-base.log (the T15h1 baseline),
-  out/check-t15h1-s89-run1.log (post-post-fix, gate-identical).
+  out/check-t15h1-s86-run1.log, out/check-t15h1-s89-base.log, out/check-t15h1-s89-run1.log,
+  out/check-t15h2-s90-base.log (session-90 baseline), out/check-t15h2-s90-run1.log (post re-solve).
 - **THREE.Color is linear; canvas pixels are sRGB.** A mapped material's emissive must not ride a dark
   map per-texel; keep the fill uniform. The fill lifts every box median: after any global light change
   re-tune gated albedos.
@@ -185,23 +187,19 @@ Not reviewed (T15h1 is a camera/model task; rubric scored in T18-T22).
 - The original map is a tilted diorama: every front face is seen from ~25-30 deg above the face
   normal at the resting 68.8 deg camera; in our flat world each thing leans back 40-62 deg.
 - **The wreath root scale knob is DEAD**: main.js scales only extras.wreath for the wreath, so S17's
-  `wreath: 1.65` never scales the measured wreath (reads x0.73 - a pre-existing S17 miss). Do not
-  "fix" the knob blindly; it needs its own solve/task. (scaleRoot sets the wreath root to 1 every
-  frame - the same dead value as before.)
-- **banner2027 in S16 is special**: per-key place z (bz slide 24.7-26.1 at 534-550, back to 23.6 at
-  554) + scaleRoot shrink (0.56-0.75, back to 1 at 554) on top of the clothParts 0.82; and the posts
-  (extras) now scale by s*srv so they track the cloth.
+  `wreath: 1.65` never scales the measured wreath. Do not "fix" the knob blindly; it needs its own task.
+- **banner2027 in S16 is special**: per-key place z (bz slide) + scaleRoot shrink + posts scale s*srv.
 
 ## Known problems / blockers
-- **T15h2**: S12 horizon 405-444 + trail/shadow polish (next task).
-- **T15h3 (new)**: resting-banner map-scale - banner2027 x1.42 at S17 560/594, banner2026 x1.33 at the
-  limit, 554 join x1.58/1.6; digits smudge at the steep camera. Optional polish (size gate has headroom).
+- **T15h3**: resting-banner map-scale - banner2027 x1.42 at S17 560/594, banner2026 x1.33 at the
+  limit, 554 join x1.58/1.6; digits smudge at the steep camera. Optional polish.
 - **External failing gates** (T15m chest/hands/neck, T15n extra/backdrop, T15f seen/snow, T15e trees):
-  all fail at baseline with no S16/S17 involvement; do not chase under T15h2.
-- **T05c (pre-existing)**: colour mean 11.8, worst 24.2 (f49) - owned by T19/T20/T21 EXCEPT S02 (S02
-  also reads: rider ~1.5x too big, head turn wrong, rider too dark, sun/long shadow missing).
-- **T15i residuals (accepted)**: 264 sliver; 272 size x0.79; 327/333 far specks (the 2 bells in the
-  place >10% count); keep every other place quiet (worst non-bell = beanie 534 at 6.8%).
+  all fail at baseline; do not chase under camera/decor tasks. trees now also lists S12 (2.5% with the
+  bright row; run2 tests the dark row - if run2's S12 share is still ~3%, give the left row more dark
+  foliage or accept it as T15e's).
+- **T05c (pre-existing)**: colour mean ~11.9 - owned by T19/T20/T21 EXCEPT S02.
+- **T15i residuals (accepted)**: 264 sliver; 272 size x0.79; 327/333 far specks; S12 trail now thin -
+  the old broad groove look is gone in S12 only.
 - **T15g2 residuals (accepted)**: S10 339-347 board underside (T20); S10 353 rider ~half size (T20);
   S05 upright arms-out (T19); S12 393/399 torso floats left of the boots (T19/T20).
 - **Camera framing residuals**: f333 wreath clips (T20); f459 arm covers house sign (T21); f513
@@ -209,5 +207,5 @@ Not reviewed (T15h1 is a camera/model task; rubric scored in T18-T22).
 - **Owed offline-only**: s04 fitLock O-map boardYaw at 78/84/90.
 - side gate: 102 S04 is a miss (2/46, PASS at the 90% limit) - watch it.
 - S06 144/150 head gaze is pre-solve on purpose (things merge) - re-test things before touching those keys.
-- S12 444/450: the shaded slope band reads as a flat grey region with a straight top edge (T05c/T15e);
-  the near-left dark tree row at z -40..-46 fills the top left as a mass - that is T15h2's camera/decor work.
+- S12 residual views: 393/399 horizon row smaller than the original's; shadow bands a touch strong;
+  spray shape (grains vs cloud) = T15f.

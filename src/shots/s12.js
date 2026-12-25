@@ -9,8 +9,11 @@ export default {
   id: "S12",
   // T15: the big fan of spray while it carves round the beanie in the high view
   fx: {
-    groove: { w: 0.22, step: 0.8 },
-    spray: [{ f0: 398, f1: 426, n: 380, life: 22, size: 0.2, push: 1.8, lift: 1.6, grav: 2.2, lat: 0.8, turb: 1.1, op: 0.35, seed: 121 }],
+    // T15h2: the lit trail is a thin warm line with sparks (core ~6 px), not a broad white tube
+    groove: { w: 0.12, step: 0.8, warm: true, spark: 26 },
+    // T15h2: the fan belongs to 398-414 (the original's 426-444 show no plume, and the old
+    // 22-frame life left a veil over the rider at 444)
+    spray: [{ f0: 398, f1: 414, n: 300, life: 16, size: 0.2, push: 1.8, lift: 1.6, grav: 2.2, lat: 0.8, turb: 1.1, op: 0.35, seed: 121 }],
   },
   cast: ["rider", "beanie", "wreath", "house"],
   fov: 40,
@@ -39,9 +42,9 @@ export default {
   // f426/435 stay unshaded: the original's slope there is sunlit (session 19 over-shaded it).
   // the wall ends at x -3.5: at f444 the frame's left edge is x -2.69 at that depth, and a wall
   // ending at -2 stood in frame as a green slab across rows 0-900 (session 20 first attempt)
-  shade: [
-    { p: [-18.25, -18], h: 12, w: 29.5, yaw: 0, box: true, f: [441, 454] },
-  ],
+  // T15h2: the hard shade wall is gone - the original's shaded slope comes from soft tree
+  // shadows reaching in from the left (the left row below casts them, sun at [-6, 2.2, 3.5])
+  shade: [],
   cam: {
     // T15h2: the five "above" keys re-solved steeply (scripts/solve-t15h2b.mjs, pitch ~21 deg so
     // no sky shows and the snow reaches the top edge; residuals <=26 px with the wreath world
@@ -78,9 +81,9 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[393, -0.3001], [399, -0.0383], [405, 0.0834], [414, 0.5448], [444, -0.2208], [450, -0.1622], [454, -0.0259]]),
-    headTurn: track([[393, 1.2129], [399, 1.3298], [405, 1.4726], [414, 1.4533], [444, 2.6327], [450, 1.6994], [454, 1.5493]]),
-    headTilt: track([[393, -0.36], [399, -0.36], [405, -0.36], [414, -0.36], [444, -0.36], [450, -0.1], [454, -0.04]]),
+    headNod: track([[393, -0.3024], [399, -0.0113], [405, 0.1697], [414, 0.5576], [444, 0.0101], [450, -0.1309], [454, -0.0249]]),
+    headTurn: track([[393, 1.2044], [399, 1.3097], [405, 1.5386], [414, 1.3612], [444, 2.5804], [450, 1.7052], [454, 1.5673]]),
+    headTilt: track([[393, -0.38], [399, -0.38], [405, -0.38], [414, -0.38], [444, -0.2], [450, -0.06], [454, 0]]),
     bodyTurn: track([[393, -0.72], [394, -0.86], [395, -1], [396, -1.16], [397, -1.28], [398, -1.34], [399, -1.4], [400, -1.46], [401, -1.49], [402, -1.52], [403, -1.54], [404, -1.55], [405, -1.56], [406, -1.43], [407, -1.3], [408, -1.04], [409, -0.74], [410, -0.4], [421, -0.2], [422, -0.32], [423, -0.44], [424, -0.56], [425, -0.66], [426, -0.76], [427, -0.84], [428, -0.92], [429, -1], [430, -1.08], [431, -1.15], [432, -1.22], [433, -1.26], [434, -1.3], [435, -1.3], [436, -1.3], [437, -1.26], [438, -1.21], [439, -1.16], [440, -1.1], [441, -1.04], [442, -1], [443, -0.96], [444, -0.96], [445, -0.78], [446, -0.66], [447, -0.52], [448, -0.4], [449, -0.28], [450, -0.14]]),
     // T10 session 31: the sheet's second beat shows the FACE at every key (426-454); the old
     // yaws (1.54/-1.27/-1.42) turned the rider's back to the camera
@@ -116,12 +119,29 @@ export default {
   // far row for the high view (400-454), both far enough that their tops form the band at the
   // top of the picture; hills beyond. d.f = frame window.
   decor: [
-    { t: "tree", p: [-5, -47], s: 2.0, y: -0.9, f: [393, 406] }, { t: "tree", p: [-2.6, -50], s: 2.2, y: -1.0, f: [393, 406] },
-    { t: "tree", p: [-0.2, -47.5], s: 2.1, y: -0.95, f: [393, 406] }, { t: "tree", p: [2.2, -51], s: 2.3, y: -1.05, f: [393, 406] },
-    { t: "tree", p: [4.6, -48], s: 2.0, y: -0.9, f: [393, 406] },
-    { t: "tree", p: [-7, -150], s: 6.5, y: -2.9, f: [400, 454] }, { t: "tree", p: [-4, -170], s: 7.0, y: -3.1, f: [400, 454] },
-    { t: "tree", p: [-1, -155], s: 6.6, y: -2.9, f: [400, 454] }, { t: "tree", p: [2, -175], s: 7.2, y: -3.2, f: [400, 454] },
-    { t: "tree", p: [5, -160], s: 6.7, y: -3.0, f: [400, 454] }, { t: "tree", p: [8, -180], s: 7.0, y: -3.1, f: [400, 454] },
+    // T15h2: the first beats keep a horizon row (grown - the original's 393/399 trees are big)
+    { t: "tree", p: [-5, -38], s: 4.2, y: -0.9, f: [393, 404] }, { t: "tree", p: [-2.6, -41], s: 4.5, y: -1.0, f: [393, 404] },
+    { t: "tree", p: [-0.2, -38.5], s: 4.3, y: -0.95, f: [393, 404] }, { t: "tree", p: [2.2, -42], s: 4.6, y: -1.05, f: [393, 404] },
+    { t: "tree", p: [4.6, -39], s: 4.2, y: -0.9, f: [393, 404] },
+    // T15h2: the top band of the steep view - a right cluster for 400-419 (the original 405/414
+    // cut trees at the top right) and a near-left row for the whole steep view: its crowns cut
+    // by the top/left edge as the original's band, and (no nosh) its shadows reach in from the
+    // left as the original's soft bands instead of the old hard shade wall
+    { t: "tree", p: [7, -26], s: 4.2, y: 0, f: [400, 420] }, { t: "tree", p: [10, -34], s: 4.6, y: 0, f: [400, 420] },
+    { t: "tree", p: [13, -22], s: 4.0, y: 0, f: [400, 420] }, { t: "tree", p: [9, -46], s: 4.4, y: 0, f: [400, 420] },
+    { t: "tree", p: [-6.8, -17], s: 4.2, y: 0, look: "dark", f: [414, 444] },
+    { t: "tree", p: [-8, -24], s: 4.6, y: 0, look: "dark", f: [414, 454] }, { t: "tree", p: [-11, -32], s: 5.2, y: 0, look: "dark", f: [414, 454] },
+    { t: "tree", p: [-14, -42], s: 5.6, y: 0, look: "dark", f: [414, 454] }, { t: "tree", p: [-9, -52], s: 5.0, y: 0, look: "dark", f: [414, 454] },
+    { t: "tree", p: [-13, -62], s: 5.4, y: 0, look: "dark", f: [414, 454] },
+    // T15h2: the far row only where the original has a top band (400-419 the climb, 446-454 the
+    // dive); at 420-445 it floated as a row in mid-picture over plain snow
+    { t: "tree", p: [-7, -150], s: 6.5, y: -2.9, f: [400, 419] }, { t: "tree", p: [-4, -170], s: 7.0, y: -3.1, f: [400, 419] },
+    { t: "tree", p: [-1, -155], s: 6.6, y: -2.9, f: [400, 419] }, { t: "tree", p: [2, -175], s: 7.2, y: -3.2, f: [400, 419] },
+    { t: "tree", p: [5, -160], s: 6.7, y: -3.0, f: [400, 419] }, { t: "tree", p: [8, -180], s: 7.0, y: -3.1, f: [400, 419] },
+    { t: "tree", p: [2, -60], s: 4.2, y: 0, f: [400, 419] }, { t: "tree", p: [4.5, -70], s: 4.4, y: 0, f: [400, 419] },
+    { t: "tree", p: [-7, -150], s: 6.5, y: -2.9, f: [446, 454] }, { t: "tree", p: [-1, -155], s: 6.6, y: -2.9, f: [446, 454] },
+    { t: "tree", p: [2, -175], s: 7.2, y: -3.2, f: [446, 454] }, { t: "tree", p: [5, -160], s: 6.7, y: -3.0, f: [446, 454] },
+    { t: "tree", p: [8, -180], s: 7.0, y: -3.1, f: [446, 454] },
     // T05: the dark shaded spruces of the dive's top-left (original f426-454 rows 0-250 left read
     // (94,93,95)); session 19 let them stand on y 0 and they filled rows 0-412 (L-60..-119 at
     // 140-420). On a bank at y 2.1 their bases land at rows ~150-370 across the dive instead.
@@ -137,10 +157,10 @@ export default {
     // T06 session 23: at z -32..-38 the diving camera came close enough that the row filled the
     // top quarter of the frame as a pale pillow wall; the original's band is a far row at the
     // horizon. Moved to -56..-64 and sunk (y -0.6) so the trunks stay inside the foliage
-    { t: "tree", p: [-5, -42], s: 4.0, y: 0.9, look: "dark", nosh: true, f: [420, 454] },
-    { t: "tree", p: [-3.5, -46], s: 4.4, y: 0.9, look: "dark", nosh: true, f: [420, 454] },
-    { t: "tree", p: [-2, -40], s: 3.6, y: 0.9, look: "dark", nosh: true, f: [420, 454] },
-    { t: "tree", p: [-0.5, -44], s: 4.0, y: 0.9, look: "dark", nosh: true, f: [420, 454] },
+    // T15h2: the dark row moved further left and back so it reads as the shaded far end of the
+    // left band, not a mass filling the top left (the original 426-444 left band is snowy)
+    { t: "tree", p: [-16, -50], s: 4.4, y: 0.4, look: "dark", nosh: true, f: [420, 454] },
+    { t: "tree", p: [-19, -58], s: 4.8, y: 0.4, look: "dark", nosh: true, f: [420, 454] },
     { t: "hill", p: [-40, -260], s: 40, f: [400, 454] }, { t: "hill", p: [30, -300], s: 55, f: [400, 454] },
     { t: "hill", p: [-10, -340], s: 70, f: [400, 454] },
   ],

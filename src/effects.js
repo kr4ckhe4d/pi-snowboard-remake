@@ -115,6 +115,43 @@ function grooveTex() {
   return t;
 }
 
+// T15h2: the lit trail - a thin warm line (core ~6 px at the S12 distances) with a soft warm
+// glow and the shadow side of the groove, fading towards the tail like the groove
+function warmTrailTex() {
+  const w = 512, h = 128;
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  const grad = g.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, "rgba(255,214,160,0)");
+  grad.addColorStop(0.3, "rgba(255,214,160,0.35)");
+  grad.addColorStop(0.46, "rgba(255,244,224,0.95)");
+  grad.addColorStop(0.54, "rgba(255,236,204,0.9)");
+  grad.addColorStop(0.68, "rgba(196,182,168,0.4)");
+  grad.addColorStop(1, "rgba(150,150,160,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, w, h);
+  // a few brighter glints along the line (the lit snow catching the sun)
+  for (let i = 0; i < 40; i++) {
+    const u = hash1(i * 5 + 61);
+    const r = 2 + hash1(i * 7 + 62) * 4;
+    g.fillStyle = `rgba(255,250,235,${0.25 + 0.4 * hash1(i * 3 + 63)})`;
+    g.beginPath();
+    g.ellipse(u * w, (0.46 + (hash1(i * 11 + 64) - 0.5) * 0.1) * h, r * 2.2, r, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.globalCompositeOperation = "destination-in";
+  const f2 = g.createLinearGradient(0, 0, w, 0);
+  f2.addColorStop(0, "rgba(0,0,0,1)");
+  f2.addColorStop(0.55, "rgba(0,0,0,0.85)");
+  f2.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = f2;
+  g.fillRect(0, 0, w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 // a pool of points with per-particle size and alpha, drawn with a sprite texture
 function pointCloud(max, tex, additive, color) {
   const geo = new THREE.BufferGeometry();
@@ -198,9 +235,11 @@ export function makeEffects() {
   ggeo.setIndex(idx);
   ggeo.setDrawRange(0, 0);
   const gmap = grooveTex();
+  const wmap = warmTrailTex();
   const gmesh = new THREE.Mesh(ggeo, new THREE.MeshBasicMaterial({
     map: gmap, transparent: true, depthWrite: false, side: THREE.DoubleSide,
   }));
+  let gmapWarm = false;
   gmesh.frustumCulled = false;
   gmesh.renderOrder = 2;
   gmesh.visible = false;
@@ -378,6 +417,22 @@ export function makeEffects() {
         ggeo.attributes.position.needsUpdate = true;
         ggeo.setDrawRange(0, (n - 1) * 6);
         gmesh.visible = true;
+        // T15h2: the lit trail - a thin warm line with sparks, not the broad shadowed band
+        if (gmapWarm !== !!G.warm) { gmapWarm = !!G.warm; gmesh.material.map = gmapWarm ? wmap : gmap; gmesh.material.needsUpdate = true; }
+        if (G.spark && spark) {
+          for (let j = 0; j < G.spark; j++) {
+            const k = Math.floor(hash1(j * 17 + 5) * (n - 1));
+            const jx = (hash1(j * 3 + 6) - 0.5) * 0.22, jz = (hash1(j * 3 + 7) - 0.5) * 0.22;
+            const tw = Math.pow(Math.max(Math.sin(tf * 0.33 + j * 2.399), 0), 3);
+            emit(spark, spark.used, centers[k * 2] + jx, 0.05 + 0.03 * hash1(j + 8), centers[k * 2 + 1] + jz,
+              0.05 + 0.04 * hash1(j + 9), 0.55 * tw);
+            spark.used++;
+          }
+          spark.geo.setDrawRange(0, spark.used);
+          spark.geo.attributes.position.needsUpdate = true;
+          spark.geo.attributes.aSize.needsUpdate = true;
+          spark.geo.attributes.aAlpha.needsUpdate = true;
+        }
       } else gmesh.visible = false;
     } else gmesh.visible = false;
 

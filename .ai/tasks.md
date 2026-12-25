@@ -909,14 +909,19 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
      x0.73 at f126): make the body larger by just this factor, that cures both.
   Done when: `check` passes chest, hands, neck, stance, steady, legs, face, posture, goggles and boots, and no other line gets
   worse; `compare S03 S05 S08 S10 S12 --zoom rider` shows the same poses as the original.
-- [ ] **T15h2 The camera in S12.** (split of T15h session 86: the S12 half + trail/shadow polish)
-  horizon "above" at 405-444 (re-solve the five cameras steeply pitched so no sky shows, near-left/
-  right trees cut by the top edge as the original's band, re-fit rider under them, re-run the head
-  solve); the lit trail a thin warm line with sparks (core ~6 px) and a few soft tree shadows from
-  the left instead of hard stripes. Done when: `check` passes horizon and no line that passed fails;
-  `strip S12` shows the same views as the original.
-- [~] **T15h The camera in S12 and on the way to the map.** (superseded by T15h1/T15h2; kept for its
-  trail/shadow and place->10% bullets)
+- [x] **T15h2 The camera in S12.** (split of T15h session 86: the S12 half + trail/shadow polish)
+  SESSION 90 DONE - the five cameras re-solved steeply (scripts/solve-t15h2b.mjs, pitch ~21 deg,
+  horizon now -0.027..-0.03 = "above"), wreath world re-solved ~6 m nearer, rider freepose refit,
+  head solve re-run (S06 144/150 restored pre-solve), decor reworked (cut top band, left dark row
+  casting soft shadows, far row windowed to the climb + dive), shade wall removed, trail = thin warm
+  line with sparks (effects.js warmTrailTex + G.spark), spray window shortened to 398-414.
+  out/check-t15h2-s90-run1.log (post re-solve) and -run2.log (post dark row): horizon PASS, PASS set
+  identical to baseline plus horizon, place p50 1.2/p90 2.9, size 94%, between 6/313, shape 138/138;
+  strip S12 looked at: same views as the original. Residuals: trees S12 8.8% vs 30.6% (T15e), S12
+  colour 11.1 (T05c), spray shape (T15f). Done when: `check` passes horizon and no line that passed
+  fails; `strip S12` shows the same views as the original.
+- [x] **T15h The camera in S12 and on the way to the map.** (superseded by T15h1/T15h2; both landed
+  session 89/90: T15h1 map DONE, T15h2 S12 + trail/shadow DONE - the remaining bullets were theirs)
   - `horizon` can now be "above": the camera looks down so steeply that snow and trees reach the top edge (S12 from f405 to
     f444, S16 from f534, S17). In S12 yours shows sky and white hills there. The original shows the slope the rider came
     down: the groove in wide curves, things small beside it, trees only along one edge.

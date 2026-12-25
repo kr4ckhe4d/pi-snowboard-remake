@@ -61,9 +61,9 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[170, -0.1728], [174, -0.41], [180, 0.004], [192, -0.0546], [198, -0.0546], [204, -0.312], [211, -0.0833]]),
-    headTurn: track([[170, 1.0695], [174, 1.061], [180, 2.4123], [192, 0.703], [198, -0.8616], [204, 1.718], [211, 2.1744]]),
-    headTilt: track([[170, 0.22], [174, 0.22], [180, -0.16], [192, -0.16], [198, -0.16], [204, -0.16], [211, -0.16]]),
+    headNod: track([[170, -0.1597], [174, -0.3964], [180, 0.0095], [192, -0.038], [198, -0.038], [204, -0.2208], [211, -0.042]]),
+    headTurn: track([[170, 1.0983], [174, 1.1345], [180, 2.4088], [192, 0.701], [198, -0.9016], [204, 1.7196], [211, 2.064]]),
+    headTilt: track([[170, 0.2], [174, 0.2], [180, -0.14], [192, -0.14], [198, -0.14], [204, -0.14], [211, 0.36]]),
     // T09: in the air the arms tuck; at 174 one hand reaches the board; at the landing both
     // open; through the spin they stay open for balance
     armL: track([[170, [0.35, -0.8, 0]], [174, [0.35, -0.6, 0]], [177, [0.7, -0.2, 0]], [180, [0.6, -0.8, 0]], [184, [0.9, 0, 0]], [188, [0.9, 0, 0]], [192, [1.1, -0.3, 0]], [198, [0.7, 0.1, 0]], [204, [1.2, -0.2, 0]], [211, [1.3, -0.2, 0]]]),

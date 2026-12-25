@@ -1595,3 +1595,28 @@ Session 7 (T03a finish, strips S09-S11):
   s16 banner2027), and posts are not in any measured box, so the full check is gate-identical
   (verified: base vs run1 PASS/FAIL lines identical). Added T15h3 for the separate resting-banner
   map-scale residual (banner2027 x1.42 at S17, pre-existing).
+
+## Session 90 (T15h2: the camera in S12 + trail/shadow polish)
+- **Re-solved the five "above" S12 cameras steeply** (405/414/426/435/444, pitch ~21 deg, scripts/
+  solve-t15h2b.mjs least-squares over camera ground/height/yaw/pitch): horizon now measures -0.027..
+  -0.03 (gate wants <= 0.02), no sky at the top. Residuals: beanie exact at 405/414; house/wreath
+  centres <= 26 px with the WREATH WORLD pulled ~6 m nearer (426 -39.6, 435 -39.0, 444 -35.7): the
+  typed layout was fitted to the old shallow cameras and a steep camera implies a different one.
+  Chosen over freeing the house world (the house must stay at [-1.6,-20] for the S12->S13 cut) and
+  over pitch 22 deg (fit degrades: wreath y off 40 px).
+- **Re-fitted the rider under the new cameras** (fit-t02 --freepose: pos/lean/boardOff at the four
+  changed keys; the dense boardOff track got the per-key deltas blended piecewise-linearly through
+  the intermediate keys so nothing jumps between frames). Head solve re-run after (type-head typed
+  all shots; S06 144/150 restored to their deliberate pre-solve values - the bauble-window note).
+- **Trail = thin warm line with sparks** (effects.js warmTrailTex + G.warm/G.spark, S12 groove
+  w 0.22 -> 0.12 + spark 26): the original's trail is a ~6 px warm line, ours was a broad white
+  tube. Sparks are emitted into the existing additive spark pool along the ribbon.
+- **Hard shade wall removed, soft tree shadows from the left instead** (the task's wording): the
+  wall's straight shadow edge read as the "hard stripe"; a near-left row (no nosh) now casts soft
+  diagonal bands like the original. Decor windows: right cluster + far row only 400-419/420 (the
+  original's top band during the climb), far row again 446-454 (the dive's top row), left row from
+  414 (the original's 408/410 left edge is plain snow), near horizon row grown and brought to -38..
+  -42 (the original's 393/399 trees are big). S12 spray window shortened to 398-414 life 16: the
+  original shows no plume at 426-444 and the old 22-frame life left a veil over the rider at 444
+  (the seen gate's S12 miss). Spray SHAPE work stays T15f; this is a view-level window change.
+- **T15h [~] can be ticked once T15h2 lands** (its remaining bullets were T15h2's work; T15h1 done).

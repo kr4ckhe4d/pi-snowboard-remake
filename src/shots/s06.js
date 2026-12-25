@@ -43,14 +43,14 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[144, -0.024], [150, -0.0737], [156, -0.0189], [162, 0.3409], [169, -0.0828]]),
+    headTurn: track([[144, -1.1737], [150, -0.4764], [156, -1.4178], [162, -1.6038], [169, -0.7794]]),
+    headTilt: track([[144, -0.08], [150, -0.5], [156, -0.28], [162, -0.6], [169, 0.2]]),
     // T15k session 83: the 144/150 keys stay at their pre-solve values on purpose - the solved
     // gaze turns the face mass into the right-edge band of the bauble's measured middle-80% box at
     // 135-150 (the rider leans ON the bauble here, T09), and the remake's bauble box is 0.88x the
     // original's, so the face became a >=12% extra colour cluster (things 12 -> 13). The two keys
     // cost 2 face frames inside the 12-fail budget; 156-169 keep the solved gaze.
-    headNod: track([[144, -0.024], [150, -0.0737], [156, -0.0368], [162, 0.3387], [169, -0.0825]]),
-    headTurn: track([[144, -1.1737], [150, -0.4764], [156, -1.4425], [162, -1.555], [169, -0.8104]]),
-    headTilt: track([[144, -0.08], [150, -0.5], [156, -0.24], [162, -0.5], [169, 0.22]]),
     // T09: 135-150 lean on the bauble with the left arm reaching and the right raised;
     // 156-169 arms folded in front while riding left and popping off the snow
     armL: track([[135, [0.8, 0, 0]], [144, [1.0, -0.5, 0]], [150, [1.0, -0.5, 0]], [156, [0.15, -1.25, -0.3]], [162, [0.15, -1.25, -0.3]], [169, [0.15, -1.25, -0.3]]]),
