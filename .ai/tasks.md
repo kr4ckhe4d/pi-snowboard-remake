@@ -873,7 +873,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   course fills the frame, gift at y 71, banner2027 at y 1100), horizon above at 534-550; the S17
   resting camera (h 22.15, pitch 68.8) stays. Done when: `check` passes shape, between and the S16
   part of place/horizon/size, and `compare S17` shows every thing on the map recognised at a glance.
-- [~] **T15h3 The closing-map banners: resting size and crisp digits.** (discovered session 89)
+- [x] **T15h3 The closing-map banners: resting size and crisp digits.** (discovered session 89)
   NOTE session 91 PARTIAL: built scripts/solve-t15h3.mjs (in-page analytic solver: per key
   scaleRoot q vs the keys.json boxes, model validated exact against MEASURE on the cur state).
   Typed: s16/s17 banner clothParts scale + clothY REMOVED (they only pinned the box at the
@@ -885,6 +885,16 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   out/check-t15h2-s90-run2.log), compare S16+S17 sheets (digits readable at the resting camera =
   done-when), a look at the 554/555 join, optional z-slide polish at 534-550 (centres +30..+76 px
   low there; z-leverage sane at those cameras, dead at 554/560), then tick.
+  NOTE session 92 DONE: full check twice (out/check-t15h3-s92-run1.log pre-focus, -run2.log post):
+  failing set identical to the session-90 baseline (the 9 external/pre-existing lines only);
+  size 94 -> 95%, all 16 S16/S17 banner boxes inside x0.75-1.33 (546 x0.94/0.98, 550 x0.98/1.04,
+  554 x0.91/1.10, resting x0.91/0.82), place p50 1.2/p90 2.9, between 6/313, shape 139 - no
+  regression. The crisp-digits clause: the resting 2027 digits were a smudge because focus 60 put
+  ~3 px of lens CoC on the 22.1 m near cloth (the map spans 22.1-27 m at rest); fixed with a rack
+  focus - s16 focus track 60@526 -> 24@554, s17 focus 24 (554 equal on both sides, the join has no
+  cut); 4x full-res crops of 2026 and 2027 at 560/594 now read crisp, compare S17 sheet shows both
+  banners at the original's size with readable digits, stills f554/f555 identical (no size or focus
+  pop at the join), f546 mid-pull-back still reads. Residuals accepted into T15h4 / the handoff.
   The resting (S17) banners read ~1.4x the original's boxes (banner2027 x1.42 at 560/594, banner2026
   x1.33 at the limit; at the 554 join x1.58/x1.6 because the original's boxes are smaller there) - the
   original map is ~30 m across, our course 13.5 m. Shrink the map banner scales (s16/s17 cloth scale +
@@ -892,6 +902,19 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   camera. Done when: `check` size improves with the S16+S17 banner boxes inside x0.75-1.33 (or the
   out-of-band count drops) and place/between/shape do not regress; `compare S17` shows both banners at
   the original's size with readable digits.
+- [ ] **T15h4 The banner cloth's proportions (banner.js geometry).** (discovered session 92, residual of T15h3)
+  The measured banner box height is pinned by the gold trim lines while the cloth hangs at
+  0.44*fy: the screen aspect is 4.92 vs the original's 3.875, so the resting cloth reads ~20% shorter
+  than the original's (box height ratio 0.82-0.94 at S17) and its digits sit in a thin band; the
+  original's cloth is proportionally taller, the digits nearly filling it. Change banner.js so the
+  cloth/trim proportion matches the original WITHOUT moving the world-shot banners (S01/S03/S15) or
+  their labels/things reads: re-probe every banner box after the change (scripts/banner-boxes.mjs
+  pattern + the things-gate replica for direction), re-solve the S16/S17 scaleRoot q with
+  scripts/solve-t15h3.mjs if the projection changes, keep the 554/555 join equal in both shot files.
+  Done when: `check` size >=90% with the S16/S17 banner boxes inside x0.75-1.33 and the resting
+  cloth height ratio >=0.95; labels, things, glow, place do not regress; `compare S17` shows the
+  resting cloth as tall as the original's with the digits filling it.
+
 - [ ] **T15m Chest and arms like the original's.** (added from outside the loop by Claude) The rider is one piece now, but
   the front of the jacket faces another way than in the original in 276 of 517 frames: in S01, S06, S08, S10, S12 and S15 we
   see its back or side while the face looks at us, and the arms hang where the original's are not. There the zip is nearly

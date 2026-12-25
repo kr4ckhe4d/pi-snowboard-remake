@@ -1620,3 +1620,15 @@ Session 7 (T03a finish, strips S09-S11):
   original shows no plume at 426-444 and the old 22-frame life left a veil over the rider at 444
   (the seen gate's S12 miss). Spray SHAPE work stays T15f; this is a view-level window change.
 - **T15h [~] can be ticked once T15h2 lands** (its remaining bullets were T15h2's work; T15h1 done).
+
+## Session 92 (T15h3 finish)
+- The resting 2027 banner's digits read as a smudge at focus 60: the resting map spans 22.1-27 m
+  from the camera, so focus 60 put ~3 px of lens CoC on the near cloth (2026 at 27 m ~2 px).
+  Chose a rack focus (S16 track 60@526 -> 24@554, S17 constant 24) over raising scaleRoot q:
+  q only scales digits ~1:1 with the box (width already matched keys.json) while focus fixes the
+  blur; geometry gates are projection-based so sharpness moves no gate (verified: run2 identical).
+  554 must equal S17's constant - the 554->555 join has no cut. Digits now crisp at 560/594.
+- Accepted residuals of T15h3 (documented, not chased): banner2026 centres 12-38 px high (the
+  compressed 13.5 m course), S16 534 beanie/banner2027 dx up to -66 px (pre-existing solve
+  residual, inside the place budget), banner2027 cloth height short (gold trim pins it; the
+  original's cloth is proportionally taller) -> new task T15h4 for a banner.js geometry change.

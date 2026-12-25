@@ -41,8 +41,10 @@ export default {
     banner2027: track([[526, 1.056], [531, 0.9], [534, 0.95], [537, 0.75], [540, 0.78], [543, 0.64], [546, 0.557], [550, 0.585], [554, 0.59]]),
   },
   // T16: the pull-back is a deep-focus map shot - the original's whole course reads sharp;
-  // focusing at the look point left every object 10-25 m away soft
-  focus: 60,
+  // focusing at the look point left every object 10-25 m away soft. T15h3: a rack focus down to
+  // the map centre (22-27 m at rest) by 554 - at focus 60 the resting 2027 banner (22.1 m) carried
+  // ~3 px of lens blur and its digits read as a smudge; 554 must equal S17's constant (the join).
+  focus: track([[526, 60], [534, 45], [546, 30], [550, 26], [554, 24]]),
   sky: { top: "#5f7890" },
   snow: 1.02,
   cam: {

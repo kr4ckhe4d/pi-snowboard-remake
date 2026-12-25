@@ -22,8 +22,10 @@ export default {
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
   lens: 0.06,
-  // T16: the resting map is a deep-focus shot (the original's whole course reads sharp)
-  focus: 60,
+  // T15h3: the resting map spans 22.1-27 m from the camera; focus 60 left the near 2027 banner
+  // ~3 px of lens blur and its digits read as a smudge. Focus at the map centre keeps every
+  // cloth sharp (the geometry gates do not see sharpness; only the eyes do).
+  focus: 24,
   sky: { top: "#6f8b9c" },
   snow: 1.0,
   // T16: the map blurs into soft light spots; the original is only half-blurred at 639 and
