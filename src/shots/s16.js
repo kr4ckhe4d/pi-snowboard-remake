@@ -17,7 +17,15 @@ export default {
   // T15h1: on the map the cloths are smaller than in the world shots (the original map is ~30 m
   // across, our course 13.5 m): the scale ramps down with the pull-back, and the place y lifts
   // the cloth centre back onto the measured boxes (the cloth hangs at y 1.36 * scale)
-  scale: { banner2026: track([[531, 1], [536, 0.795]]), banner2027: track([[531, 1.35], [536, 0.82]]) },
+  // T15h1: the compressed course reads the snowman/house/gift/bauble/bell at another size than
+  // the resting map (their boxes at 534-550 want 0.67-1.65 of the S17 scale); provisional values
+  // while the cameras are re-solved, ramped back to the S17 scales by 554 for a seamless join
+  scale: {
+    banner2026: track([[531, 1], [536, 0.795]]), banner2027: track([[531, 1.35], [536, 0.82]]),
+    snowman: track([[534, 0.67], [554, 1]]), house: track([[534, 1.65], [554, 1.9]]),
+    gift: track([[534, 0.85], [554, 1]]), bauble: track([[534, 0.85], [554, 1]]),
+    bell: track([[534, 0.92], [554, 1]]),
+  },
   // T16: the pull-back is a deep-focus map shot - the original's whole course reads sharp;
   // focusing at the look point left every object 10-25 m away soft
   focus: 60,

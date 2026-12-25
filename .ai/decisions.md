@@ -1531,3 +1531,16 @@ Session 7 (T03a finish, strips S09-S11):
 - Session plan: with T15j closed, take T15h (S12/S16 cameras + map) as this session's main task, per the
   session-85 handoff Next step: it owns four of the eight remaining fails (horizon, place, between, shape
   and the S16 share of size).
+
+## Session 87 (T15h1)
+- S16 middle cameras solved in-page (scripts/fit-t16h1.mjs) instead of offline numpy: the lean makes
+  the drawn box a function of the camera pitch, so an offline pinhole fit would miss it; the in-page
+  probe re-applies the lean exactly and projects with the gate's own walk. Reasoning: one source of
+  truth, and a hypothesis probe needs no re-seek (objects depend on the camera only via pitchDeg).
+- banner2027 gets per-key place z (bz) + scale (bs) in S16 instead of a global fix: the compressed
+  course leaves the house->banner2027 gap ~2x too short for the original's frame-bottom composition,
+  and the cloth reads 1.4-1.7x too big at the needed closer camera; the slide+shrink lands every key
+  (d <= 67 px) and ramps back to the S17 values by 554 so the seamless S16->S17 join holds.
+- Per-thing S16 scale ramps (snowman/house/gift/bauble/bell) instead of camera distance: the size
+  mismatches are per-thing (snowman 1.5x, house 0.6x at the same camera), so no single camera can
+  fix them; ramps to the S17 scales by 554 avoid a size pop at the 554/555 boundary.
