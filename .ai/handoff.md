@@ -3,54 +3,43 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-Session 96: **T15m PARTIAL - legs FIXED, neck TYPED, chest/stance/steady/face/posture/goggles/boots
-all PASS. Only HANDS (38/131, need <=19) and the five compare sheets remain.**
+Session 97: **T15m DONE - hands was the last open line and it was one sign error in aimHands.**
+Everything in T15m's done-when passes: check (out/check-t15m-s97-run1.log) passes chest, hands
+("all 131 hands are where they are in the original"), neck, stance, steady, legs, face, posture,
+goggles, boots; and `compare S03 S05 S08 S10 S12 --zoom rider` (12 sheets) was looked at one by one -
+every gated hand frame shows the original's mittens. Failing set is now 6 of 36: seen, extra,
+backdrop, trees, snow, colour - all pre-existing external gates (T15f/T15n/T15e/T05c).
 
-What session 96 landed (committed):
-- **Legs fix 2** (src/models/capybara.js): `unifyRider` sets `ud.flip` when the chest rule's half
-  turn fires; `bridgeLegs(rider, true)`'s base branch now computes the TUCK from the PRE-FLIP boot
-  tops (`_bb = board.matrixWorld`, `if (ud.flip) _bb.multiply(FLIP_M)` where `FLIP_M = Ry(180)`,
-  boot top taken as `_bb * boot.matrix * (0,0.185,0)` then into the base frame), while the trouser
-  AIM keeps the LIVE (post-flip) top. The stretch cap was LEFT at `LMAX*1.02` (gap accepted): the
-  flip stills f108 (deep crouch), f169 (air), f195/f196 (spray) all hide the legs, no visible gap;
-  raising the cap would stretch the trouser 0.24 sideways and risk the size gate at 108/357.
-  Result: legs 3-4/517 (limit 5) PASS; the flip frames returned to baseline q2.
-- **Neck channel TYPED** into s03/s04/s05/s06/s09/s10/s12/s15 as `neck: track(...)` inside each
-  `rider` object. Factor = the measured reach()[3] ratio per failing run, multiplied by 1.15 (a first
-  pass at x1.0 left 27 peaks over the 1.12 band; x1.15 left 5 at S10 279-283, then a +0.1 bump on
-  S10 279-283 cleared them). Result: neck PASS ("keep their distance in every frame").
-- **main.js: the board now scales with the neck** (`board.scale = boardScale * neck`, computed before
-  `rk = riderScale*neck`). WITHOUT this the neck body-scale broke the `steady` length clause (board
-  fixed while the rider grows: x0.61-0.77 at the neck frames). WITH it steady PASSes again. This is
-  the T10d `boardScale:=riderScale` idea. Side effect: size 95 -> 92% (board boxes grow at neck
-  frames) - still >=90% PASS; a residual owned by the size line, NOT a T15m target regression.
+What session 97 landed (committed 37d9217 + 16234ff):
+- **hands FIX** (src/models/capybara.js aimHands): the ray-sphere roots were `-b +- sqrt(disc)`
+  instead of `b +- sqrt(disc)`. b = (shoulder-cam).(ray) is always positive, so both roots were
+  negative, t clamped to 0, _at = camera position, and every sphere-branch arm aimed from the
+  shoulder AT THE CAMERA - the mitten then projects exactly on the shoulder (a point on the
+  camera->shoulder ray projects on the shoulder). 88 of 133 hands "passed" by luck (target within
+  0.35 head widths of the shoulder projection), 45 missed. The near branch (disc < 0,
+  tStar = max(0, b)) was already correct. Probe before/after in /tmp (see Probe workflow): sphere
+  off went 0.36-0.57 -> 0 exactly on all 133.
+- **The 4 remaining probe misses are near-branch and UNMEASURED by the gate** (its MEASURE head box
+  is clipped at those frames; it counts 131 hands, the probe's own uncut filter 160): S12 405 first
+  1.77, S07 170 first 0.58, S07 174 first 0.42, S15 507 second 0.375. Left alone on purpose: closing
+  them needs the arm stretched past ARM_REACH 0.235 (0.5+ for S12 405 = mittens hanging half a rider
+  tall in every frame) for frames no gate measures.
+- Compare sheets: gated hand frames match everywhere (S10 spin 348/351/354/357/360, S12 393/399/454,
+  S03 60/72/77, S08 222/231, S05 120/126/134). Residual reads owned elsewhere: S05 upright vs lean
+  (T19), S08 212 left-arm channel + 239 spray over rider (T15f), S10 353 half size (T20), S12 426/444
+  left arm from the clamped interpolation of the 393 key (no hands key there), S03 54/57 framing
+  (T21), S10 273/282 torso reads bulkier though chest passes every frame.
 
-Run3 (out/check-t15m-s96-run3.log): neck PASS, legs 3/517, chest PASS every frame, stance 14/517,
-steady PASS, face 3/85, posture 8/68, goggles 1/14, boots 259/259, ground/slope/side/place PASS,
-size 92%. **hands 38/131 FAIL (need <=19).** colour 11.9 pre-existing (T05c). External seen/extra/
-backdrop/trees/snow pre-existing (T15f/T15n/T15e).
-
-## Next step (session 97)
-1. **Hands tuning - the only open T15m gate.** 38/131 miss, need <=19. Worst (run3): 354 S10 second
-   0.58, 90 S04 second 0.54, 192 S07 second 0.54, 204 S07 second 0.53, 282 S10 second 0.52, 357 S10
-   first 0.52, 282 S10 first 0.51, 351 S10 second 0.5, 360 S10 second 0.48, 84 S04 second 0.46,
-   78 S04 second 0.45, 273 S10 second 0.44, 384 S11 second 0.43, 393 S12 second 0.43, 231 S08 second
-   0.42, 372 S11 second 0.42. (Mostly the SECOND mitten, mostly spin/crouch frames.) Probe the aim
-   geometry at the worst frames (354, 90, 192): is it the nearest-point branch (ray passes by the
-   shoulder sphere), a wrong sphere hit, stale target mapping, or ARM_REACH (0.235) too short? The
-   hands gate's own formula is tools/film.mjs ~line 226-234 (REACH/chest/handsSay) - copy into an
-   eval payload. aimHands runs after the second bridgeLegs and before the ground trick. Iterate until
-   <=19/133.
-2. **The five compare sheets** (T15m done-when's second clause): `compare S03 S05 S08 S10 S12 --zoom
-   rider`, looked at one by one - same poses as the original. Not done this session.
-3. Full check judged against out/check-t15h4-s93-run1.log (no passing line may fail), then done-when:
-   check passes chest, hands, neck, stance, steady, legs, face, posture, goggles, boots and no other
-   line gets worse. NOTE size is now 92% (was 95% at baseline) from the neck board-scaling - if a
-   later session wants 95% back it must not break steady/neck; leave it if it passes.
-
-Other open tasks after T15m: T15e (trees), T15f (snow/spray/seen), T15n (backdrop/extra), T17
-(music), T18-T22. Do NOT chase the external fails (seen/extra/backdrop/trees/snow) under other
-tasks; colour mean = T05c/T19-T21.
+## Next step (session 98)
+T15m is closed. The next task in list order whose dependencies are met is **T15e (spruces / trees)**
+- T05c waits for T15/T19/T20/T21 by its own note. T15e: `check` passes `trees` (dark fir green behind
+  each shot; now 0.1-8.8% vs the original's 5.5-30.6% in 12 of 13 shots) and `black`, `object tree`
+  holds up beside reference/objects/trees.jpg, no line that passed fails. Baseline for the trees line
+  is in out/check-t15m-s97-run1.log. Remember the trees gates: `trees` = dark green share above the
+  snow per shot; `seen` (T15f) also counts trees hiding the rider.
+After T15e: T15f (snow grain x0.23 vs wanted 0.4-2.5, spray shapes, seen 31/259), T15n (backdrop
+116/359, extra 17), T17 (music), then T18-T22. Do NOT chase seen/extra/backdrop/snow/colour under
+other tasks; colour mean = T05c/T19-T21.
 
 ## Probe workflow (BUILT + VERIFIED - reuse, do not rebuild)
 1. Things loop: `node scripts/things-boxes.mjs > /tmp/measure-all.js && node tools/film.mjs eval
@@ -65,21 +54,25 @@ tasks; colour mean = T05c/T19-T21.
    are 3-digit zero-padded (024.jpg). compare --zoom rider sheets land in shots/compare/<shot>-rider-N.jpg.
 5. `check` opens its player page at the END of the run (a fresh fetch of src/): never edit src/
    while a check is running; .ai/ files and scripts/ are safe. A check takes ~2.5 min - run it in
-   the background with `& sleep 170` and grep the log.
+   the background with `& sleep 175` and grep the log.
 6. Purity probes: snapshot scene state with COPIED values. Pixel probes: in-page same-task
    `canvas.toDataURL()` right after seek() works.
 7. git stash / checkout one file for bisects is safe (remember to restore).
 8. In-page solvers: seek per frame, recover the live transform chain, project candidates with
    cam.matrixWorld inverse + projectionMatrix, bisect. solve-t15h3.mjs is the template.
 9. Chest/hands/neck/legs probes: the gate's own formulas are in tools/film.mjs lines ~226-234
-   (REACH, chest(), HANDS, handsSay, chestAt) - copy them into an eval payload verbatim. SESSION-95/96
-   TRAPS: the tool's middle() returns the LOCAL bbox centre transformed by o.matrixWorld (forgetting
-   the transform gave reach[3] = 11.5); any angle helper must divide by both lengths;
+   (REACH, chest(), HANDS, handsSay, chestAt) - copy them into an eval payload verbatim.
+   HANDS probe of session 97: /tmp/probe-hands-gen.mjs builds the payload from src/riderdata.js
+   HANDS_Sxx + reference/keys.json head boxes; it imports /src/riderdata.js and /src/models/capybara.js
+   IN THE PAGE (both served; module cache makes them the same instances main.js uses) and reports per
+   hand: off, branch (sphere/near), disc, D (perp distance shoulder->ray), L, mdist, gn/gf, at/to.
+   arms are reachable as `mitten.parent`; __film.objects exposes head/body/board/bootL/bootR only.
+   SESSION-95/96 TRAPS: the tool's middle() returns the LOCAL bbox centre transformed by o.matrixWorld
+   (forgetting the transform gave reach[3] = 11.5); any angle helper must divide by both lengths;
    bootL.matrixWorld can be stale right after the ground trick - call updateWorldMatrix(true, true)
    before reading it; Matrix4 has no transformPoint (use Vector3.applyMatrix4); Vector3 has no invert.
-   NECK probe: /tmp/probe-neck.js loops f 0..516 and returns reach()[3] = |head-mid - hem| /
-   |body col1|; median 0.4063, band 12%, <=5 misses. Legs probe: /tmp/probe-legs.js (q2 = reach()[2],
-   limit 70, <=5 misses).
+   NECK probe: /tmp/probe-neck.js loops f 0..516 and returns reach()[3]; median 0.4063, band 12%,
+   <=5 misses. Legs probe: /tmp/probe-legs.js (q2 = reach()[2], limit 70, <=5 misses).
 
 ## The lit-label recipe (T14/T14b/T16 - keep it)
 A label reads only if (a) its glyph TEXTURE is white so the lit colour (over-driven above 1) can
@@ -91,12 +84,15 @@ not just the material in the factory. NOTE withLabel does group.add(mesh) - it R
 into the group; re-add it under its intended parent afterwards.
 
 ## Measured numbers
-- Session-96 run3 (out/check-t15m-s96-run3.log): neck PASS, legs 3/517 (S07 194-195, S10 357),
-  chest PASS every frame, stance 14/517 (limit 26), steady PASS, face 3/85, posture 8/68, goggles
-  1/14, boots 259/259, ground 242/242, slope 80/80, side 2/46, place p50 1.2/p90 3.1, size 92%,
-  hands 38/131 (FAIL), colour 11.9/23.4 (pre-existing fail).
-- Session-93 baseline (out/check-t15h4-s93-run1.log): legs 3/517, chest/hands/neck FAIL, size 95%,
-  everything else as run3. External gates seen/extra/backdrop/trees/snow fail at baseline.
+- Session-97 run1 (out/check-t15m-s97-run1.log): hands PASS (all 131), chest PASS every frame, neck
+  PASS, legs 3/517 (S07 194-195, S10 357), stance 14/517, steady PASS, face 3/85, posture 8/68,
+  goggles 1/14, boots 259/259, ground 242/242, slope 80/80, side 2/46, place p50 1.2/p90 3.2 (2 far:
+  bells 327/333), between 6/313, shape 139, size 92%, horizon PASS, skin PASS, things 12/12, black
+  PASS, labels/glow/texts/player/own work/errors PASS. FAIL: seen 31/259, extra 17, backdrop 116/359,
+  trees 12/13 shots, snow x0.23, colour 11.9 worst 24.1.
+- Session-96 run3: same but hands 38/131 FAIL, seen 30, things 13 FAIL, colour worst 23.4.
+- Session-93 baseline (out/check-t15h4-s93-run1.log): chest/hands/neck FAIL, seen 33, colour 11.9/24.1,
+  things 12/12 PASS; external seen/extra/backdrop/trees/snow fail at baseline.
 - keys.json S12 "above" keys: 405/414/426/435/444; horizon PASS since session 90.
 - Lit windows (keys.json `lit`): gift 62-87, snowman 102-119, bauble 142-169, stocking 217-234,
   bell 284-302, wreath 323-339, beanie 380-406, house 423-465, banner2027 508-525, goggles 450-463.
@@ -120,7 +116,9 @@ Not reviewed (T15m is a rig/map task; rubric scored in T18-T22).
 - **The hands gate**: body.userData.hands = [mitten on the body's -x side, the other]; at the 84
   hands key frames the projected mittens are compared with the original's pixels mapped through
   the head boxes: to = q + (o - p) * (w_remade / w_orig) (centres p/q, widths w); >= 85% of the
-  ~133 hands within 0.35 head-widths.
+  ~131 hands within 0.35 head-widths. The gate's head box is the tool's MEASURE walk (subsampled
+  vertices, skips invisible subtrees) - headBoxScreen (capybara.js) is a close replica but NOT
+  identical at uncut-borderline frames: the probe's own uncut filter counts 160 hands, the gate 131.
 - **The neck gate**: reach()[3] = |head middle - hem| / |body matrixWorld column 1|, per frame
   0..516; within 12% of its median in all but 5 frames. Scale-invariant in the normal branch; it
   grows only when the line of sight passes the boots farther than straight legs + torso reach (the
@@ -132,7 +130,8 @@ Not reviewed (T15m is a rig/map task; rubric scored in T18-T22).
 - **keys.json boxes are "the visible part only"**; `covered` boxes are not counted. MEASURE is
   geometry-based (sprites excluded, transparent<0.1 excluded, clipped boxes counted as drawn) -
   SHARPNESS/FOCUS MOVES NO GEOMETRIC GATE. MEASURE walks every drawn mesh under the root INCLUDING
-  child meshes and the transparent digit plane (opacity 1 counts); the body box includes the boots.
+  child meshes and the transparent digit plane (opacity 1 counts); the body box includes the boots
+  and the mittens (arms are children of body) - moving a mitten moves the body box.
 - **The things gate**: per thing k-means-ish colour groups of the middle 80% of the box over ALL
   key frames outside S16/S17; at most 12 total. check renders key frames at 4 samples.
 - **horizon "above"** = CAMERA-ONLY metric: is = (1 - tan(pitch)/tan(fov/2))/2; "above" needs is <= 0.02.
@@ -146,15 +145,19 @@ Not reviewed (T15m is a rig/map task; rubric scored in T18-T22).
 - Lens CoC at rest with lens 0.06: ~3 px on the 22.1 m cloth at focus 60, ~0.4 px at focus 24.
 
 ## Gotchas (carry forward every one that still applies)
+- **aimHands ray-sphere (session 97)**: roots are `b +- sqrt(disc)` with b = (shoulder-cam).(ray).
+  The old `-b` version made every sphere-branch arm aim at the camera (mitten on the shoulder); it
+  "passed" 88/133 hands by luck. Do not reintroduce. The near branch (disc < 0) keeps
+  tStar = max(0, b) - that one was right.
 - **T15m mechanism (in src/)**: unifyRider(rider, camPos, chestDeg) builds the chest basis
   z = R_u(chestRad) * c (c = camera dir made square to the jacket axis u), x = u x z; the head
   compensation headQ' = qBody^-1 * qOld * headQ keeps the head's WORLD rotation exact (face 3/85 =
   baseline). qOld MUST be computed from the UN-flipped boot line. The flip (board.quaternion.
   multiply(A_FLIP), local Ry(180): deck normal unchanged, so slope/side/ground/turned() hold) moves
-  each boot top 0.24 sideways IN WORLD. **Fix 2**: ud.flip records the flip; bridgeLegs' base
-  branch tucks from the PRE-FLIP boot tops (boardPre = boardW*Ry180) so q2 keeps its baseline value;
-  the trouser AIM keeps the live top; the stretch cap stays LMAX*1.02 (gap not visible at flip
-  stills - do NOT raise it, it risks the size gate).
+  each boot top 0.24 sideways IN WORLD. bridgeLegs' base branch tucks from the PRE-FLIP boot tops
+  (ud.flip, boardPre = boardW*Ry180) so q2 keeps its baseline value; the trouser AIM keeps the live
+  top; the stretch cap stays LMAX*1.02 (gap not visible at flip stills - do NOT raise it, it risks
+  the size gate).
 - **Neck channel + board scale**: neck (per-shot `neck: track` in rider) scales the body; the BOARD
   must scale by the same factor (main.js board.scale = boardScale*neck) or the steady LENGTH clause
   (world units) fails. Neck factor = the reach()[3] ratio per run (x1.15 works). Scaling the body
@@ -170,8 +173,9 @@ Not reviewed (T15m is a rig/map task; rubric scored in T18-T22).
   carries bg.position.z = -0.0098 so the boot bbox is z-symmetric; keep it.
 - **aimHands runs after the second bridgeLegs and before the ground trick** (the trick scales about
   the camera, so the mitten stays on its ray). headBoxScreen replicates the tool's MEASURE head
-  walk exactly - keep it in sync if MEASURE changes. ARM_REACH = 0.235 may be too short for some
-  hands targets (suspected in the remaining hands misses).
+  walk - NOT exactly (subsampled vertices, invisible subtrees skipped): fine for the aim (off = 0 at
+  every gated frame) but it counts ~29 extra hands at uncut-borderline frames; the gate is the
+  authority.
 - **riderdata.js is GENERATED** - edit scripts/make-t15m-data.mjs, not the js; the page must never
   import from reference/.
 - **The 554->555 join is seamless by typed equality**: s16/s17 scaleRoot + clothY join values and
@@ -213,13 +217,13 @@ Not reviewed (T15m is a rig/map task; rubric scored in T18-T22).
   digits); reference/frames are NNN.jpg (3 digits, zero-padded).
 - The shade fill floors shaded surfaces; clusters darker than the floor are unreachable (fillT lowers it).
 - **264 bell sliver: DO NOT RETRY.** Proof in .ai/decisions.md session 77.
-- **The steady LENGTH clause is in WORLD units** - any world-scale change of the body fails it UNLESS
-  the board scales with it (session 96: board.scale *= neck).
+- **The steady LENGTH clause is in WORLD units** - any world-scale change of the body fails it
+  UNLESS the board scales with it (session 96: board.scale *= neck).
 - **The fitter's camera looks from +z toward -z: a SMALLER prop z is FARTHER**; freeY when off vertically.
 - **Hill decor top = 0.7 * s * sy**; a prop standing on it needs y ~ top - 0.05.
 - **The tool lands commits mid-session**: never let a gate that PASSED at a baseline fail;
-  references: out/check-t15g-start.log ... out/check-t15h4-s93-run1.log (the current baseline),
-  out/check-t15m-s96-run3.log (session 96).
+  references: out/check-t15g-start.log ... out/check-t15h4-s93-run1.log (baseline),
+  out/check-t15m-s96-run3.log, out/check-t15m-s97-run1.log (current).
 - **THREE.Color is linear; canvas pixels are sRGB.** A mapped material's emissive must not ride a
   dark map per-texel; keep the fill uniform. The fill lifts every box median: after any global
   light change re-tune gated albedos.
@@ -261,23 +265,31 @@ Not reviewed (T15m is a rig/map task; rubric scored in T18-T22).
 - **S10 339-347 board underside (T20); S10 353 rider ~half size (T20); S05 upright arms-out (T19);
   S12 393/399 torso floats left of the boots (T19/T20)** - accepted residuals.
 - The S04 crouch fold is pre-existing and deep (angU_bu ~58-63 at 107/108 at baseline too): the
-  compare sheet at 108 shows the remake lying flatter than the original - a T19/T20 pose residual,
-  NOT T15m's; T15m's done-when compare list is S03/S05/S08/S10/S12 (no S04).
+  compare sheet at 108 shows the remake lying flatter than the original - a T19/T20 pose residual.
+- **The mittens are part of the body box** (MEASURE walks body children): any arm/hand change moves
+  every body box slightly - watch place/size/things after hand-pose edits (session 97: place p90
+  3.1->3.2, things 13->12, both still PASS).
 
 ## Known problems / blockers
 - **External failing gates** (T15n extra/backdrop, T15f seen/snow, T15e trees): all fail at
-  baseline; do not chase under other tasks. T15m owns chest/hands/neck/legs - chest DONE, legs DONE,
-  neck DONE, **hands OPEN (38/131, need <=19)**.
-- **T05c (pre-existing)**: colour mean ~11.9 - owned by T19/T20/T21 EXCEPT S02.
+  baseline; do not chase under other tasks. T15m is DONE (chest/hands/neck/legs/stance/steady/face/
+  posture/goggles/boots all PASS).
+- **T05c (pre-existing)**: colour mean ~11.9, worst 24.1 (frame 49) - owned by T19/T20/T21 EXCEPT S02.
 - **T15i residuals (accepted)**: 264 sliver; 272 size x0.79; 327/333 far specks; S12 trail thin.
 - **T15g2 residuals (accepted)**: S10 339-347 board underside (T20); S10 353 rider ~half size (T20);
   S05 upright arms-out (T19); S12 393/399 torso floats left of the boots (T19/T20).
+- **Hands near-branch residuals (accepted, session 97)**: S12 405 first 1.77, S07 170 first 0.58,
+  S07 174 first 0.42, S15 507 second 0.375 probe-only (gate does not measure those frames); the ray
+  passes farther than ARM_REACH 0.235 from the shoulder. Closing them needs arm stretch = visual cost.
+- **Compare-sheet pose residuals (session 97, owned elsewhere)**: S05 upright (T19); S08 212
+  left-arm channel + 239 spray over rider (T15f); S10 353 half size (T20); S12 426/444 left arm from
+  the clamped interpolation of the 393 hand key (ungated); S03 54/57 framing (T21); S10 273/282
+  torso reads bulkier though chest passes.
 - **Camera framing residuals**: f333 wreath clips (T20); f459 arm covers house sign (T21); f513
   banner2027 digit overlapped (T21); S16 546 compressed (accepted); ornaments lose chroma at 660-674.
 - **T15h4 residuals (accepted)**: 526 clipped box sizeX 0.81 + centre 8%; fy zigzag 537-550 chases
   small-box noise; banner2026 centres 12-38 px high; the resting trail reads thicker than the
   original's thin line (S17 - trail shape = T15f family).
-- **Session-96 size residual**: size 95 -> 92% from the neck board-scaling (still PASS >=90%).
 - **Owed offline-only**: s04 fitLock O-map boardYaw at 78/84/90.
 - side gate: 102 S04 is a miss (2/46, PASS at the 90% limit) - watch it.
 - S06 144/150 head gaze is pre-solve on purpose (things merge) - re-test things before touching those keys.
