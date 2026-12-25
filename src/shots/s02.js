@@ -9,7 +9,7 @@ export default {
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
   lens: 0.05,
-  sky: { top: "#778bae", hor: "#a89ab8", cloud: "#d8bcc8", cloudAmt: 0.25, sunDir: [0.24, 0.09, -0.97], sunCol: "#ffcf9e", sunAmt: 1.2 },
+  sky: { top: "#778bae", hor: "#a89ab8", cloud: "#d8bcc8", cloudAmt: 0.25, sunDir: [0.24, 0.09, -0.97], sunCol: "#ffcf9e", sunAmt: 1.0 },
   snow: 0.92,
   // T05: the sunset shot: the sun stands low right, behind a tree; pink and purple everywhere.
   // The original's snow reads (185,165,186) and its sky (154,156,184): the pink lives around the

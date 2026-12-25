@@ -136,6 +136,14 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   trees outside the picture, falling flakes. S02 gets its own sunset light with the sun behind a tree.
   Done when: average colour difference in `check` <= 12, and on the sheets of S01, S02, S04, S09, S12 and S14 the
   snow has the same colours in light and shade as the original (name them in the handoff).
+  NOTE session 20: PARTIAL - colour 13.7 -> 13.5, worst f134 25.4. S12 12.2 -> 10.5 (one gated shade
+  wall for the mid-depth band + bank-lit dark spruce row + less blue/brighter shade light), S11 11.4 ->
+  10.5 (sky top re-calibrated with the new scripts/pipe.py), S02 sunAmt 1.0, decor `d.nosh` for lit
+  backdrop trees, S01 walls gated f [0,24]. Proved the S01 foreground band cannot come from straight
+  shade walls (shadow edge slope fixed at dx/dz -1.72). Left: mean 13.5 vs 12 - remainder is rider pose
+  (S05/S02, T09), tree shape/colour (S04/S09/S11/S12 tops, T06), prop/banner colours (S03/S13/S15/S16,
+  T11-T13) and the S01 band (T06/T15); the six done-when sheets with named snow colours still open.
+  Split T05b for the remainder (handoff "Next step").
   NOTE session 19: PARTIAL - colour 14.15 -> 13.7 (limit 10), worst f134 25.4 (limit 17). Sky
   gradient steepened (smoothstep 0->0.12) + clouds shrunk + glow re-tuned: top-zone L+ fixed across
   S03/S04/S07/S08/S12/S13/S14 (S08 16.2->13.4, S14 11.0->10.0, S12 14.1->12.2, S13 17.3->16.1,
@@ -156,6 +164,14 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   (compare against the background of each sheet), the big one of S04, the dark ones of S01, the rows of S17.
   Done when: `object tree` stands comparison with `reference/objects/trees.jpg`, all sheets show trees where the
   original has them, player >= 50.
+
+- [ ] **T05b Colour-gate remainder (split of T05).** The colour gate's residual reads that T05's sky/
+  snow/light rig cannot own: rider pose/size reads (S05 24.7, S02 19.8 -> with T09), backdrop tree
+  shape/colour reads (S04 15.8, S09 13.0, S11 top+horizon, S12 top row -> with T06), prop and banner
+  colour reads (S03 14.4, S13 16.1, S15 498-513, S16 526/531 -> with T11-T13), S01 foreground shade
+  band (with T06/T15). Done when: `check` colour mean <= 12 and no key frame above 17, reached by the
+  named owners' work or by colour-only fixes here, each fix re-running `check` and touching no
+  place/size/horizon line.
 
 ## Part 3: the rider
 

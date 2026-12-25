@@ -308,3 +308,15 @@ Session 7 (T03a finish, strips S09-S11):
   Left to T09 poses. Same for S02 mid-zone darkness (rider too big/high there).
 - S12 late dive: two gated shade walls (f 420-454) + a dark shaded spruce row reproduce the
   original's shaded slope and dark top band; the dark row still overshoots rows 140-420.
+- Session 20: the S01 foreground shade band is NOT buildable from mod.shade walls - a straight
+  wall's shadow edge runs at dx/dz -1.72 (sun azimuth) while the original's band edge is much
+  shallower (multi-tree shadow), and the foreground frame is only +-1 m wide at z -2..-6, so every
+  placement leaves either the band off-frame or full-width. Kept session 19's walls gated f [0,24]
+  and deferred the band to T06/T15 (proved by construction, three placements rendered and measured).
+- Session 20: S12 shade redesigned to ONE wall at z -18 (mid-depth band rows ~420-870, which is what
+  the original shades) leaving the near band sunlit as at f426/444; the original's near band darkens
+  with the dive at 450/454 (+44/+45 residual) - partial shade across a band is not representable by
+  a hard-edged wall; candidate fix (second wall f [448,454]) left in the handoff, not attempted.
+- Session 20: scripts/pipe.py (post-pass forward/inverse) replaces the typed invpipe numbers; verified
+  against the handoff's pairs. Snow albedo is a weak lever (ACES shoulder): 0.99->0.93 moved sunlit
+  snow <1/255; use light intensity/colour for sunlit brightness.

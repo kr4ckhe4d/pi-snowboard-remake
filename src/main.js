@@ -178,7 +178,8 @@ function decorGroup(mod) {
       const sw = d.sx ?? 1;
       t.scale.set((d.s || 1) * sw, d.s || 1, (d.s || 1) * sw);
       t.position.set(d.p[0], d.y || 0, d.p[1]); // d.y < 0 sinks the trunk so the fir reaches the snow
-      t.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      // d.nosh: the original's trees stand lit with lit ground behind them (S01): no shadow cast
+      t.traverse(o => { if (o.isMesh) { o.castShadow = !d.nosh; o.receiveShadow = true; } });
       if (d.f) win.push({ o: t, f0: d.f[0], f1: d.f[1] }); // d.f: only inside these frames
       g.add(t);
     } else if (d.t === "bank") {

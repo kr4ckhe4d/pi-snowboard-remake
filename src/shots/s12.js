@@ -13,18 +13,29 @@ export default {
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
   lens: 0.006,
   sky: { top: "#6f8b9c" },
-  snow: 0.99,
+  snow: 0.93,
   // T05: the dive's shade is less blue than the global rig's (keys S12 snowShade #9298af,
   // B-R 29 vs 40 elsewhere): a calmer sky/hemi light for the shaded slope
+  // T05 session 20: the dive's shade is less blue than keys (#9298af has B-R 29, my old sky
+  // light #98a4c0 pushed B-R to 47): a greyer sky light
+  // T05 session 20: the dive's shade is less blue and less dark than keys alone suggests
+  // (measured original f444-454 shade bands (150,158,178)/(145,140,159)): a brighter, greyer
+  // sky light lifts the shaded slope without touching the sunlit snow (sun 6.4 dominates it)
   light: {
-    hemiColor: "#a8aab8", hemiGround: "#9c9aa8", skyColor: "#98a4c0", fillColor: "#babcd4",
+    sunColor: "#f6ebe2", sunInt: 6.2,
+    hemiColor: "#a8aab8", hemiGround: "#9c9aa8", skyColor: "#a8aec4", skyInt: 1.0,
+    fillColor: "#b6bacf",
   },
-  // T05: from 420 on the camera dives into the shade of the left tree row: two low walls outside
-  // the picture cast the wide soft band over the whole slope (the original's snow there reads
-  // (150,145,170), not sunlit 220). f = frame window: before 420 the same ground is sunlit.
+  // T05 session 20: the dive's shade is mid depth, NOT the near band: original f444
+  // rows 860-1280 (z -15..-18, near) read sunlit (189,184,195) while rows 420-860 (z -18..-37)
+  // read shaded (150-155,153-158,171-178). One wall at z -18 (left of the frame's edge at its
+  // depth, so it is never seen) casts the band -18..-37. The near band's partial shade and the
+  // far depth's are T06/T15's (a straight wall edge cannot be partial across a band).
+  // f426/435 stay unshaded: the original's slope there is sunlit (session 19 over-shaded it).
+  // the wall ends at x -3.5: at f444 the frame's left edge is x -2.69 at that depth, and a wall
+  // ending at -2 stood in frame as a green slab across rows 0-900 (session 20 first attempt)
   shade: [
-    { p: [-8, -17], h: 12, w: 30, yaw: -1.044, box: true, f: [420, 454] },
-    { p: [-7, -12], h: 6, w: 30, yaw: -1.044, box: true, f: [420, 454] },
+    { p: [-18.25, -18], h: 12, w: 29.5, yaw: 0, box: true, f: [441, 454] },
   ],
   cam: {
     pos: track([
@@ -73,10 +84,17 @@ export default {
     { t: "tree", p: [-7, -150], s: 6.5, y: -2.9, f: [400, 454] }, { t: "tree", p: [-4, -170], s: 7.0, y: -3.1, f: [400, 454] },
     { t: "tree", p: [-1, -155], s: 6.6, y: -2.9, f: [400, 454] }, { t: "tree", p: [2, -175], s: 7.2, y: -3.2, f: [400, 454] },
     { t: "tree", p: [5, -160], s: 6.7, y: -3.0, f: [400, 454] }, { t: "tree", p: [8, -180], s: 7.0, y: -3.1, f: [400, 454] },
-    // T05: the dark shaded spruces of the dive's top band (original f444-454 rows 0-300 read
-    // (94,93,95)); along the left of the course, only inside the dive
-    { t: "tree", p: [-5, -34], s: 4.5, c: "#414b52", f: [420, 454] }, { t: "tree", p: [-7, -44], s: 5.0, c: "#414b52", f: [420, 454] },
-    { t: "tree", p: [-3.5, -32], s: 4.0, c: "#4a545c", f: [420, 454] }, { t: "tree", p: [-5.5, -38], s: 4.5, c: "#414b52", f: [420, 454] },
+    // T05: the dark shaded spruces of the dive's top-left (original f426-454 rows 0-250 left read
+    // (94,93,95)); session 19 let them stand on y 0 and they filled rows 0-412 (L-60..-119 at
+    // 140-420). On a bank at y 2.1 their bases land at rows ~150-370 across the dive instead.
+    // nosh: the original's spruces stand lit; their cone shadows fell across the shaded slope
+    // (L -49..-68 at rows 420-860). c = invpipe of the original's top-left mass (103,105,110)
+    // at f444; the row spans x -5..-0.5 so the dark mass fills the left ~60% of rows 0-250 and
+    // the top right stays the pale snow-laden far row, as in the original
+    { t: "tree", p: [-5, -34], s: 4.0, y: 2.1, c: "#595a5d", nosh: true, f: [420, 454] },
+    { t: "tree", p: [-3.5, -38], s: 4.4, y: 2.1, c: "#595a5d", nosh: true, f: [420, 454] },
+    { t: "tree", p: [-2, -32], s: 3.6, y: 2.1, c: "#606164", nosh: true, f: [420, 454] },
+    { t: "tree", p: [-0.5, -36], s: 4.0, y: 2.1, c: "#595a5d", nosh: true, f: [420, 454] },
     { t: "hill", p: [-40, -260], s: 40, f: [400, 454] }, { t: "hill", p: [30, -300], s: 55, f: [400, 454] },
     { t: "hill", p: [-10, -340], s: 70, f: [400, 454] },
   ],
