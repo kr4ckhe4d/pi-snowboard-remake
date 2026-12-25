@@ -618,12 +618,26 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
   - No neck: the chin sits in the collar. Arms short and plump. Trousers short and wide, reaching into the boots; boots with
     shaft, toe, dark sole and two buckled straps, not striped balls.
   Done when: `check` passes `skin` and no line that passed fails; on those sheets it is the same character at a glance.
-- [~] **T15d Light in the shade, colours of the things.** NOTE session 68 PARTIAL - albedo retune
-  APPLIED + iterated 5 rounds (99159a2): things gate 9 over but the full check reads 3 misses
-  (bell 15, beanie 15, stocking 15; the gate runs ~+1 above probe-things.py - aim probe <= 13);
-  black/skin/labels/glow PASS (labels beanie x2.55, banner2027 x0.52). LEFT: one more round on the
-  three misses + full check, the four object sheets (bell/wreath/gift/snowman), shape polish (banner
-  posts thin brown wood - safe, extras only; bell hill flattening), S02 colour (rimInt already 1.2).
+- [x] **T15d Light in the shade, colours of the things.** NOTE session 69 DONE - `check` passes black,
+  things (2 misses at the gate: stocking 15, bell 15 - the allowance), labels, glow, skin and errors
+  (out/check-t15d-run4.log, identical to run3 after the shape polish). The key fix: the shade fill
+  gave mapped materials (white base colour + map) a UNIFORM GREY emissive, which desaturated every
+  dark mapped thing in shade (the beanie's crimson crown rendered brown-grey #7d464f vs the
+  original's saturated #812c40); src/shadefill.js now fills them with the map's mean colour x k
+  (k = FILL_T/lum(mapAvg), still uniform - never an emissiveMap), which is the task's own rule
+  ("emissive = own colour x a factor"). beanie 14.5->12.8, snowman 10.9->7.6, bauble 12.3->9.2.
+  Round-6 albedos: stocking CRIMSON #4e0625 + CUFF #cdb5ac (the cuff was PINK - the original's cuff
+  is the warm cream T14b measured, with the dark-crimson name on it), bell brass stops lifted x1.12
+  (#e8ddb8/#d1c573/#bbac5a/#ac9b4c), beanie RED #3d010a / brim #7c1a36 / WHITE #902244 / pom #932245.
+  Shapes from the task text, the safe ones: banner posts thinned (0.032/0.040) and darkened to wood
+  #6b4a2c (extras, not in any measured box); the bell's `hill` decor flattened (s09 p[2.18,-0.33],
+  s10 p[0.2,2.0]: sy 0.47->0.25, s 1.0->1.8) so the bell stands on soft snow, not a dome (looked at
+  264/282/291 before and after; probe medians unchanged). The four object sheets (bell/wreath/gift/
+  snowman) looked at: brass/engraving/clapper, dark fir needles + deep-crimson bows, gift paper/
+  tag/snowflakes and the snowman's build all hold up; what is left on them is geometry on MEASURED
+  boxes (bell bow puffy/holly big/skirt stubby, wreath bows lumpy, stocking leg too light lit / too
+  saturated in shade) -> new task T15i for the bell, the rest accepted (gates pass). NOT done (polish,
+  not in done-when): S02 colour 23.3 (failing line at baseline anyway, T05c/T19-21 own the mean).
   NOTE session 67 PARTIAL - baseline triage DONE
   (checkout-swap check at a0f7ea8: place/between/shape/size/horizon/slope/posture byte-identical -> T15g/T15h;
   skin+labels are my fill's regressions, things was already failing 8/10 at baseline, S02 16.9->23.8 is my
@@ -651,6 +665,19 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
   are thin brown wood with a gold ball, not thick gold.
   Done when: `check` passes black and things, labels and glow still pass; `object` sheets of bell, wreath, gift, snowman
   looked at.
+- [ ] **T15i The bell's shape beside the original.** (added session 69 from the object bell sheet)
+  The original's bell (reference/objects/bell.jpg, frames 276/288) is slender with a WIDE FLARED rim,
+  a flat wide bow with hanging tails and a small three-leaf holly; the remake's is a stubby cone with
+  two puffy bow lobes, a big flat green holly fan and a stub rim - and the bell's box composition is
+  why the things gate keeps it as one of its 2 misses (the middle 2/3 of the box reads all-red in the
+  original at 273-291, all-brass-and-ribbon in the remake). Reshape the bell INSIDE its current
+  bounding envelope if possible (slender the dome, flare the rim, flatten the bow loops, shrink the
+  holly to ~2/3), then RE-FIT and re-verify: the bell boxes at 264-300 move with the geometry, so
+  re-run scripts/fit-props.mjs / fit-t02.mjs for the bell track and compare S09/S10 after; the place
+  and size lines must not regress and things must stay <= 2 misses.
+  Done when: `object bell` shows the original's slender flared silhouette and small holly beside the
+  close-ups; the bell boxes at 264-300 stay within a few px of the originals on `compare S09 S10`;
+  `check` place/size/things do not regress.
 - [ ] **T15g The rider's build, and the big jump.** (added from outside the loop by Claude, like T15h)
   - `posture`: where the middle of the head is above the middle of the board, in head sizes. Original: 1.4 (median), 1.0 to
     1.2 when the rider crouches (f333, f345, f450), and the whole rider is two head sizes tall. Yours: 1.8, and 2.0 to 2.4 where

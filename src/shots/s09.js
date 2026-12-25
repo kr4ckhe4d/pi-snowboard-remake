@@ -94,7 +94,7 @@ export default {
   // (sx ~0.4 of the stubby stand-in cone). Two rows; hills peek through the gaps behind them.
   decor: [
     // T12: the bell stands sunk into a low snow heap here, as in the original
-    { t: "hill", p: [2.18, -0.33], s: 1.0, sy: 0.47 },
+    { t: "hill", p: [2.18, -0.33], s: 1.8, sy: 0.25 },
     { t: "bank", p: [0, -46], w: 80, d: 12, top: 1.9 },
     // T06: the original row runs diagonally - near and bushy at the left (f240: trees ~0.55 of
     // the picture height at ~25 m), far and slender at the right (f272: spires at ~55 m) with the

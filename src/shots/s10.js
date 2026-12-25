@@ -108,7 +108,7 @@ export default {
   // windowed to 273-345 (d.f)
   decor: [
     // T12: the snow heap the bell stands sunk in while it is beside the rider
-    { t: "hill", p: [0.2, 2.0], s: 1.0, sy: 0.47, f: [273, 312] },
+    { t: "hill", p: [0.2, 2.0], s: 1.8, sy: 0.25, f: [273, 312] },
     // T12: small rises under the far bell during the spin (windowed to the air time)
     { t: "hill", p: [1.3, -15.9], s: 0.9, sy: 0.5, nosh: true, f: [349, 360] },
     { t: "hill", p: [-0.77, -11.9], s: 0.9, sy: 0.5, nosh: true, f: [349, 360] },

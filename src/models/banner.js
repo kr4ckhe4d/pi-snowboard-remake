@@ -15,7 +15,7 @@ import { textCanvas, toTexture } from "./canvas.js";
 const CRIMSON26 = "#380a20";
 const CRIMSON27 = "#2b091e";
 const GOLD = "#c29f33";
-const WOOD = "#8a6a42";
+const WOOD = "#6b4a2c";
 
 function digitMesh(year) {
   // white-on-transparent canvas used as map + bump so the glyphs read as raised (bevelled) gold
@@ -67,7 +67,8 @@ export function makeBannerPosts() {
   const g = new THREE.Group();
   const wood = mat(WOOD, 0.9);
   for (const s of [-1, 1]) {
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 1.78, 10), wood);
+    // T15d: the original's posts are thin brown wood, not thick gold-class timber
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.040, 1.78, 10), wood);
     post.position.set(s * 0.95, 0.89, 0);
     const ball = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), mat(GOLD, 0.4, 0.35));
     ball.position.set(s * 0.95, 1.82, 0);

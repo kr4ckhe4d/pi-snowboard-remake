@@ -1195,3 +1195,35 @@ Session 7 (T03a finish, strips S09-S11):
   side scales exactly by rho, the shade side stays at the fill level). First guesses in .ai/t15d-albedo-plan.txt;
   bell/snowman/beanie rho are strong (0.4-0.6) - temper toward hue-safe values and iterate with the probe,
   the full-rho bell gradient goes greenish (#d2edca), brass must stay champagne.
+
+## Session 69 (T15d finished)
+- The shade fill for MAPPED materials (white base colour + map) changed from a uniform grey emissive to
+  the map's MEAN COLOUR x k (k = FILL_T/lum(mapAvg), K_MAX cap kept, still one uniform colour per
+  material - never an emissiveMap, the per-texel gotcha still stands). Reason: the task's rule is
+  "emissive = own colour x a factor, larger for dark colours" and a mapped material's own colour is its
+  map's colour; the grey fill added its 0.035 luminance equally to R/G/B and desaturated every dark
+  mapped thing in shade (beanie crown rendered #7d464f brown-grey vs the original's saturated #812c40;
+  the object sheet showed a brown beanie with a red brim). Added luminance is identical, so the black
+  gate's margin is untouched. Effect: beanie 14.5->12.8, snowman 10.9->7.6, bauble 12.3->9.2 (probe).
+- The stocking's cuff was PINK (#e3a3b8 from round 5) - wrong hue: the original's cuff is the warm cream
+  T14b measured on its sunlit part (#cdb5ac) carrying the dark-crimson name. Set CUFF #cdb5ac. The leg
+  still reads too light in lit frames and too saturated in shade frames (mixed-direction per-frame
+  errors) - accepted as one of the things gate's 2 allowed misses (gate 15).
+- The bell is accepted as the second miss (gate 15, too dark): its per-frame errors run BOTH ways
+  (close frames 273/282 too light because the remake's bow/ribbon sit higher in the measured middle
+  2/3 than the original's; far frames 264/360 too dark against the hazy originals) - a box-composition
+  and geometry mismatch (puffy bow, big holly, stubby skirt), not an albedo offset. The handoff rule
+  stands: geometry changes move the MEASURED bell boxes (which match the originals within a few px at
+  272-300), so the reshape is deferred to the new task T15i instead of being attempted here.
+- Shape polish applied where it is safe: banner posts thinned (Cylinder 0.032/0.040) and darkened to
+  wood #6b4a2c (makeBannerPosts extras - not in any measured box, verified by the probe medians not
+  moving); the bell's `hill` decor flattened (s09 p[2.18,-0.33] and s10 p[0.2,2.0] f[273,312]:
+  sy 0.47->0.25, s 1.0->1.8) so the bell stands on soft snow instead of a dome - looked at 264/282/291
+  before and after, the dome is gone and the rim reads as standing on snow at 291.
+- S02 colour left alone (23.3): it is a regression on a line that fails at baseline anyway (12.7 vs 10,
+  worst f134 25) and its mean is owned by T05c/T19-21; T15d's done-when does not include it.
+- The four object sheets (bell/wreath/gift/snowman) were looked at and accepted as they are: on the
+  neutral stage light the gate-tuned albedos read greyer/mauvier than in the film (the snowman's balls
+  are mauve by design because the original's gated frames 96-114 are cool-lit to #9d6f7c - the probe
+  scores it 7.6, the best of the ten); what the sheets expose beyond that is geometry on measured
+  boxes (bell T15i; wreath bows lumpy; gift ribbon/tag hue) - accepted, the gates pass.
