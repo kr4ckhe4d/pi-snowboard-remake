@@ -9,7 +9,8 @@ import { makeSnow } from "./snow.js";
 import { makeEffects } from "./effects.js";
 import { makeTrail, trailShare } from "./trail.js";
 import { makeGreeting } from "./greeting.js";
-import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, bridgeLegs, unifyRider } from "./models/capybara.js";
+import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, bridgeLegs, unifyRider, aimHands } from "./models/capybara.js";
+import { chestAt, handsAt } from "./riderdata.js";
 import { makeTreeModel, lookMaterials, treeGeometry, treeYaw, PARTS as TREE_PARTS } from "./models/tree.js";
 import { makeGift } from "./models/gift.js";
 import { makeSnowman } from "./models/snowman.js";
@@ -471,7 +472,7 @@ function applyShot(mod, t) {
   // original board reads flat and thin, so spin frames scale the board down. riderScale scales the
   // body about body-local y 0.5 (the body box centre), so the body centre does not move
   rider.board.scale.setScalar(r.boardScale ? r.boardScale(tf) : 1);
-  const rk = r.riderScale ? r.riderScale(tf) : 1;
+  const rk = (r.riderScale ? r.riderScale(tf) : 1) * (r.neck ? r.neck(tf) : 1);
   rider.body.scale.setScalar(rk);
   // T15g1: crouch brings the whole upper body (jacket, head, arms) down toward the boots - the
   // original crouches at 102-114, 273-291, 333-345, 426-454, 483; the legs bridge compresses
@@ -526,8 +527,16 @@ function applyShot(mod, t) {
   // T15k: the body is derived from the board - boots on the board, head on its line of sight, the
   // jacket's axis along the way from the boots to the head - so the rider is one piece in every
   // frame (the legs gate); the legs are bridged again in the new body frame after it
-  if (rider.root.visible) unifyRider(rider, camera.position);
-  bridgeLegs(rider);
+  if (rider.root.visible) unifyRider(rider, camera.position, chestAt(mod.id, tf));
+  // T15m: the legs keep the boot-line frame the body had before the chest turned it - the jacket,
+  // arms and head turn over the hips, the trouser anchors stay on the boots (the legs gate)
+  bridgeLegs(rider, true);
+  // T15m: each mitten aims at its place in the original (the hands gate), mapped through the
+  // head box the gate reads; a shot or frame without a target keeps the arm channels' pose
+  if (rider.root.visible) {
+    const hd = handsAt(mod.id, tf);
+    if (hd) aimHands(rider, camera, hd);
+  }
   // T10b ground: enlarging the whole rider about the CAMERA by k = (H - a) / (H - h) leaves every
   // projected box untouched (the points only slide along their view rays) but brings the board's
   // lowest point h down to a: 0 on the snow, its own track height inside the jumps

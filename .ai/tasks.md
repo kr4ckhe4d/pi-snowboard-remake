@@ -926,14 +926,20 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   cloth height ratio >=0.95; labels, things, glow, place do not regress; `compare S17` shows the
   resting cloth as tall as the original's with the digits filling it.
 
-- [~] **T15m Chest and arms like the original's.** (added from outside the loop by Claude) SESSION 94
-  PARTIAL: the mechanism is built and verified but REVERTED to baseline (it regressed `legs`): the
-  snapshot lives in out/t15m-s94/ (main.js + capybara.js), src/riderdata.js + the generator are
-  committed. With the mechanism: chest PASS in EVERY frame, stance PASS 14/517, face 3/85 identical
-  to baseline (head compensation exact - no head re-solve), hands 39/133 (need <=19), neck 67/517
-  (the neck channel is not typed yet), legs 7-8/517 (REGRESSION - the toe flip tips borderline
-  frames over 70 deg; three boot-shift variants inconclusive; probe + bisect next). Logs:
-  out/check-t15m-s94-run1/2/3.log. Restore + finish per the handoff "Next step".
+- [~] **T15m Chest and arms like the original's.** (added from outside the loop by Claude) SESSION 95
+  PARTIAL: mechanism restored in src/ (from out/t15m-s94/). The legs regression is ROOT-CAUSED: it
+  is bridgeLegs' tuck, not the flip's boot midpoint (Mshift <= 5 mm, q2pre == q2post) and not the
+  jacket axis (angU_bu = baseline) - the chest yaw swings the hip anchors, one span grows to ~0.26
+  (> LMAX 0.185), the tuck drops the body 1.4-4.3 cm and the hem-to-boots line tips past 70 deg;
+  the flip adds a boot-top swap in world on top. Fix 1 IN SRC: bridgeLegs(rider, true) keeps the
+  trouser anchors in the pre-chest boot-line frame (ud.basePos/baseQuat) - fixes 393/394/194 but
+  the flip frames (107/108/169/195/196) and 357 still fail because the base-frame tuck sees the
+  post-flip boot tops; ud.tuck exposed for probing. Next: tuck from the PRE-FLIP boot tops (or a
+  q2 guard), then legs <= 5, then neck typing, hands tuning, full check + the five compare sheets.
+  Session 94 state (still true for chest/hands/neck): chest PASS in EVERY frame, stance PASS 14/517,
+  face 3/85 identical to baseline, hands 39/133 (need <=19), neck 67/517 (channel not typed).
+  Logs: out/check-t15m-s94-run1/2/3.log; baseline out/check-t15h4-s93-run1.log. Finish per the
+  handoff "Next step".
   The rider is one piece now, but
   the front of the jacket faces another way than in the original in 276 of 517 frames: in S01, S06, S08, S10, S12 and S15 we
   see its back or side while the face looks at us, and the arms hang where the original's are not. There the zip is nearly

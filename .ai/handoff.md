@@ -3,81 +3,75 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-Session 94: **T15m PARTIAL - mechanism BUILT and verified, then REVERTED to baseline** because it
-regressed `legs` (a line that passed at baseline). The whole T15m mechanism (chest basis + toe
-flip + head compensation + hands aim) lives in `out/t15m-s94/main.js` and
-`out/t15m-s94/capybara.js` - restore with `cp out/t15m-s94/main.js src/main.js && cp
-out/t15m-s94/capybara.js src/models/capybara.js` (src/riderdata.js is already in place and
-generated). What the three check runs with the mechanism showed (out/check-t15m-s94-run1/2/3.log,
-judged against the baseline out/check-t15h4-s93-run1.log):
-- **chest: PASS in EVERY frame** ("the front of the jacket faces the same way as in the original
-  in every frame"). Spot values match exactly: f0 -40, f54 -30, f204 +35 (=-325 wrapped), f351
-  +170, f498 -50. NOTE: the chest gate passes INDEPENDENT of the toe flip (the basis z = R_u(a)*c
-  is flip-independent) - the flip only serves stance/legs.
-- **stance: PASS** 14/517 with the flip (limit 26).
-- **face: 3/85 - IDENTICAL to baseline** (102/108/144/150 are the pre-existing fails): the head
-  compensation (headQ' = qBody^-1 * qOld * headQ) is exact; the head solve does NOT need re-running.
-- **legs: FAIL 7-8/517 (baseline 3: frames 195/273/357)** - THE REGRESSION. New fails: 107/108
-  (S04), 194/195 (S07), 393/394 (S12), all "the hem is beside the board" (reach()[2] > 70 deg,
-  the angle of hem-to-boots vs the board upright). These are flip frames. 273 (baseline fail) got
-  FIXED by the flip. Three boot-bbox z-shift variants (-0.0125 -> 7, -0.0098 -> 8, 0 -> 8) did not
-  settle it: the M-shift theory is inconclusive. NEXT SESSION: probe reach()[2] + flip-active +
-  angle(u, boardUp) at 107/108/194/393 in-page, bisect the baseline with git stash, then fix -
-  candidates: raise TOE_MAX only where angle(u, boardUp) is near 70 (unifyRider has both), make the
-  flip a TYPED per-shot channel (the task lists "all of S01, all of S06, S15 up to f498" as fixed
-  segments - maybe the trial froze flips per shot instead of toggling per frame), or flip about the
-  world vertical. legs must return to <= 5.
-- **hands: FAIL 39-40/133 (need <= 19; 72% within 0.35 head widths)** - mechanism works (all 133
-  measured, no "missing") but ~20 hands are 0.43-0.58 off. Worst: 354/351/357/360 (S10 spin),
-  192/204 (S07 spin), 78/84/90 (S04 crouch, the "second" hand), 393 (S12), 384/372/392 (S11),
-  487 (S14), 231 (S08), 282 (S10). Probe the aim geometry at the worst frames: is the ray missing
-  the shoulder sphere (nearest-point branch off), picking the wrong sphere hit, or is the target
-  mapping (p/w interpolation between hands keys) stale at spin frames? ARM_REACH = 0.235 may be
-  too short for some targets (mitten can only reach the sphere surface).
-- **neck: FAIL 67-70/517 - the `neck` channel is NOT typed yet** (the mechanism only wires it:
-  rk = riderScale * neck). Plan: probe reach()[3] per frame 0..516 in-page (TURNS-style loop), type
-  a `neck` track into s03/s04/s05/s06/s09/s10/s12/s15 over the failing ranges (54-68, 102-113,
-  121-128, 150, 242-250, 273-288, 393-394, 497-516) with factors ~1.15-1.35 (task's numbers: f54
-  1.26, f102 1.22, f126 1.19, f249 1.16, f282 1.33, f499 1.19); scale the body and the head box
-  grows with it ("cures both" the neck ratio and the small-head reads f54 x0.63 / f126 x0.73);
-  iterate until <= 5 misses. The head CENTRE X is re-derived by unifyRider, so watch posture/place
-  after typing.
-- Everything else at baseline: place p50 1.2 / p90 2.9, size 95%, between 6/313, shape 139/139,
-  ground/slope/side/steady/boots/goggles/skin/things/glow/labels/texts/player/errors PASS; the 9
-  external fails (seen/extra/backdrop/trees/snow/colour + chest/hands/neck before) owned by
-  T15m/T15n/T15f/T15e/T05c.
-Commits this session: riderdata.js + generator + decisions + three check logs + snapshots + tick +
-handoff (src reverted - the mechanism is in out/t15m-s94/, NOT in src at the end of session 94).
+Session 95: **T15m PARTIAL - legs regression ROOT-CAUSED and half-fixed**. The mechanism (chest
+basis + head compensation + hands aim) is restored in src/ (was out/t15m-s94/). The legs regression
+was diagnosed with an in-page probe (/tmp/probe-legs.js pattern, rebuilt below): it is NOT the flip
+moving the boot midpoint (Mshift <= 5 mm, q2pre == q2post to 1 deg) and NOT the jacket axis
+(angU_bu identical to baseline at every frame). It is **bridgeLegs' tuck**: the chest basis yaws the
+body about the jacket axis by up to ~100 deg (f107: boot-line -83 -> chest +20), the hip anchors
+(body-local +-0.11, HIP_Y) swing with it, one boot-top-to-anchor span grows to ~0.26 (> LMAX 0.185),
+the tuck drops the body 1.4-4.3 cm, the on-axis hem marker drops with it and the hem-to-boots line
+tips past 70 deg. The flip adds a second effect: it moves each boot top 0.24 sideways in WORLD, so
+even a base-frame anchor sees a blown span at flip frames.
+Fix attempt 1 (IN SRC NOW, committed): `bridgeLegs(rider, true)` - the second call after unifyRider -
+places the hip anchors in the PRE-CHEST boot-line frame that unifyRider stores
+(`ud.basePos`/`ud.baseQuat` = root-local T(body.position before tuck2) * R(rootQuat^-1 * q_u)), so
+the trouser anchors stay with the board while the jacket/arms/head turn with the chest (the T15b
+bodyTurn idea). The trouser reaches from the base anchor to the ACTUAL (post-flip) boot top, both
+expressed in the CURRENT body frame; the tuck is computed in the BASE frame. Result vs baseline
+(q2 = reach()[2], limit 70, baseline fails 195/273/357): 393 64.6->65.3 OK, 394 62.8->63.5 OK,
+194 70.0->71.3 (1.3 over - borderline), 273 70.6->72.0, BUT the flip frames still fail and are
+worse: 107 58.1->77.7, 108 63.4->82.4, 169 62.2->71.4, 195 71.7->87.0, 196 66.0->83.4, and 357
+82.8->114.0 (the tuck STILL fires there: the base frame does not remove the FLIP's boot-top swap -
+the boots moved in world). `ud.tuck = tuckY` is now exposed on rider.root.userData for probing.
+Legs fail count with fix 1: ~8 (same as session 94's 7-8 but different frames). Full check NOT run
+with fix 1. Chest/face/hands/neck unchanged by fix 1 (it only moves body.position.y and the leg
+groups).
 
-## What session 94 changed (do not revert)
-- `src/riderdata.js` (GENERATED, committed): chest keys, hands keys (original mitten pixels + the
-  original head box centre/width the gate maps them through) for S01-S15, plus `chestAt(id, f)`
-  and `handsAt(id, f)` - linear interpolation clamped at the ends (the chest gate's way); a hidden
-  (null) hand follows its neighbours' direction. Regenerate with `node
-  scripts/make-t15m-data.mjs` if keys.json changes; the page must NEVER load reference/.
-- `scripts/make-t15m-data.mjs`: the generator (reads keys.json, writes src/riderdata.js).
-- `out/t15m-s94/main.js` + `out/t15m-s94/capybara.js`: the FULL mechanism (see Next step). NOT in
-  src - restore by copying. The snapshots include the boot-group z-shift -0.0098 (see gotchas).
-- `.ai/decisions.md`: the session-94 design decisions (chest construction, head compensation,
-  flip rule, hands aim, neck plan).
+## What session 95 changed (do not revert)
+- src/main.js + src/models/capybara.js: the T15m mechanism restored from out/t15m-s94/ PLUS fix 1:
+  unifyRider stores ud.basePos/ud.baseQuat (boot-line body frame, pre-tuck2); bridgeLegs takes an
+  optional `useBase` second argument (main.js passes true only on the second call); new temps
+  _ba/_bb/_bm/_bw/_bi/_bs; ud.tuck exposed. Offline fitters call bridgeLegs(rider) with one arg =
+  old behaviour (verified: scripts/fit-*.mjs untouched semantics).
+- .ai/decisions.md: session-95 entry (legs regression diagnosis + the base-anchor design).
+- /tmp probes (rebuild if lost): probe-legs.js = per-frame reach/chest/phi/angU_bu/q2pre/q2post/
+  Mshift/bodyY/spans probe; the middle() it uses MUST apply o.matrixWorld to the local centre
+  (session 95 bug: forgetting it gave reach[3] = 11.5) and the angle helper MUST divide by |a|.
 
-## Next step (session 95)
-1. Restore the mechanism: `cp out/t15m-s94/main.js src/main.js && cp out/t15m-s94/capybara.js
-   src/models/capybara.js`. Smoke: `node tools/film.mjs eval` a seek at f0/f204/f351 and read the
-   chest angle (expect -40 / +35 / +170) and body.userData.hands (two pixels, not "missing").
-2. Fix the legs regression (frames 107/108/194/393, "hem beside the board"): probe in-page at
-   those frames - reach()[2], whether the flip is active (board.quaternion vs the channel Euler),
-   angle(u, boardUp) - and bisect the baseline (git stash) to see what the flip changed there.
-   Fix so legs <= 5 (baseline 3: 195/273/357) with stance still passing (limit 26, was 14 with the
-   flip). The task's own words: "all of S01, all of S06, and S15 up to f498 (running out until
-   f504)" flip - a typed per-shot flip channel is a candidate design.
-3. Type the neck channel (plan above), re-probe reach()[3] until the neck gate passes (<= 5 of
-   517 misses).
-4. Tune the hands aim until <= 19/133 miss (probe the worst frames listed above).
-5. Full check judged against out/check-t15h4-s93-run1.log (no passing line may fail), then
+## Next step (session 96)
+1. Finish the legs fix. The remaining tuck firing at flip frames (107/108/169/195/196) and at 357
+   comes from the FLIP's boot-top swap seen through the base frame. Candidates, in order of liking:
+   (a) compute the tuck with the PRE-FLIP boot tops: unifyRider knows whether it flipped; store
+   ud.flip + the board matrix before the flip (or reconstruct boardPre = boardW * Ry(180) when
+   flipped) and in bridgeLegs' base branch take the boot top as boardPre * (groupPos + (0,0.185,0))
+   instead of the live boot top - then the tuck equals the baseline tuck everywhere (q2 back to
+   baseline 3 fails: 195/273/357). The trouser AIM keeps the live (post-flip) boot top, so at flip
+   frames the trouser stretches ~0.25-0.27 vs the cap 0.1885 - either raise the stretch cap in the
+   base branch only (min(L, ~0.30)/LEG_LEN; the trouser reads as a reaching leg) or accept the gap
+   after LOOKING at stills f108/f195/f357 (the session-95 look at f108 showed the legs hidden in
+   the crouch - no visible gap);
+   (b) or a q2 guard: scale the tuck down until angle(H - bootsMid, boardUp) <= ~66 deg (direct
+   gate protection, tuck partially kept, same gap question);
+   (c) or make the anchors follow the flip (mirror them with the board) - risks exposing the
+   trouser top at the jacket hem; NOT tried.
+   Whatever is chosen: legs must return to <= 5 misses (baseline 3: 195/273/357) with stance still
+   passing (limit 26; was 14 with the flip) and chest/face untouched. Probe with the legs probe
+   first; then ONE full check judged against out/check-t15h4-s93-run1.log.
+2. Type the neck channel (unchanged plan from session 94): probe reach()[3] per frame 0..516 in-page
+   (TURNS-style loop), type a `neck` track into s03/s04/s05/s06/s09/s10/s12/s15 over the failing
+   ranges (54-68, 102-113, 121-128, 150, 242-250, 273-288, 393-394, 497-516) with factors ~1.15-1.35
+   (task's numbers: f54 1.26, f102 1.22, f126 1.19, f249 1.16, f282 1.33, f499 1.19); scale the body
+   and the head box grows with it; iterate until <= 5 misses of 517. NOTE: fix 1 makes body.position.y
+   baseline-like again, so re-probe reach()[3] AFTER the legs fix, not before.
+3. Tune the hands aim until <= 19/133 miss (session 94: 39-40; worst 354/351/357/360 S10 spin,
+   192/204 S07 spin, 78/84/90 S04 crouch second hand, 393 S12, 384/372/392 S11, 487 S14, 231 S08,
+   282 S10). Probe the aim geometry at the worst frames: nearest-point branch, wrong sphere hit, or
+   stale target mapping; ARM_REACH = 0.235 may be too short for some targets.
+4. Full check vs out/check-t15h4-s93-run1.log (no passing line may fail), then
    `compare S03 S05 S08 S10 S12 --zoom rider` sheets looked at one by one (the done-when's second
-   clause). Done when: check passes chest, hands, neck, stance, steady, legs, face, posture,
-   goggles, boots and no other line gets worse; the five compare sheets show the same poses.
+   clause). Done when: check passes chest, hands, neck, stance, steady, legs, face, posture, goggles,
+   boots and no other line gets worse.
 Other open tasks after T15m: T15e (trees), T15f (snow/spray/seen), T15n (backdrop/extra), T17
 (music), T18-T22. Do NOT chase the external fails (seen/extra/backdrop/trees/snow) under other
 tasks; colour mean = T05c/T19-T21.
@@ -102,8 +96,11 @@ tasks; colour mean = T05c/T19-T21.
 8. In-page solvers: seek per frame, recover the live transform chain, project candidates with
    cam.matrixWorld inverse + projectionMatrix, bisect. solve-t15h3.mjs is the template.
 9. Chest/hands/neck probes: the gate's own formulas are in tools/film.mjs lines ~226-234 (REACH,
-   chest(), HANDS, handsSay, chestAt) - copy them into an eval payload verbatim (the
-   banner-boxes.mjs pattern extracts MEASURE from the tool the same way).
+   chest(), HANDS, handsSay, chestAt) - copy them into an eval payload verbatim. SESSION 95 TRAPS:
+   the tool's middle() returns the LOCAL bbox centre transformed by o.matrixWorld (forgetting the
+   transform gave reach[3] = 11.5); any angle helper must divide by both lengths; bootL.matrixWorld
+   can be stale right after the ground trick - call updateWorldMatrix(true, true) before reading it;
+   Matrix4 has no transformPoint (use Vector3.applyMatrix4); Vector3 has no invert.
 
 ## The lit-label recipe (T14/T14b/T16 - keep it)
 A label reads only if (a) its glyph TEXTURE is white so the lit colour (over-driven above 1) can
@@ -115,11 +112,16 @@ not just the material in the factory. NOTE withLabel does group.add(mesh) - it R
 into the group; re-add it under its intended parent afterwards.
 
 ## Measured numbers
-- Session-94 check WITH the mechanism (out/check-t15m-s94-run3.log): chest PASS every frame,
-  stance 14/517, face 3/85 (= baseline), legs 8/517 (regression), hands 39/133, neck 68/517,
-  place p50 1.2/p90 2.9, size 95%, everything else = baseline.
-- Session-93 baseline (out/check-t15h4-s93-run1.log): gate set = the 9 external lines; place
-  p50 1.2 p90 2.9, between 6/313, shape 139/139, size 95%, things 12/12, colour 11.9/24.1.
+- Session-95 legs probe (q2 = reach()[2], limit 70): baseline fails 195 (71.7) / 273 (70.6) /
+  357 (82.8). Mechanism (session 94, no fix): 107 71.6 / 108 77.3 / 169 66.1(run1 only) / 194 75.1 /
+  195 84.0 / 196 71.3 / 357 81.8 / 393 74.7 / 394 72.1 = 7-8 fails. Fix 1 (in src): 107 77.7 /
+  108 82.4 / 169 71.4 / 194 71.3 / 195 87.0 / 196 83.4 / 273 72.0 / 357 114.0 = 8 fails; 393/394
+  fixed (65.3/63.5). bodyY and spans in /tmp/probe-legs-{base,fix}.json.
+- Session-94 check WITH the mechanism (out/check-t15m-s94-run3.log): chest PASS every frame, stance
+  14/517, face 3/85 (= baseline), hands 39/133, neck 68/517, place p50 1.2/p90 2.9, size 95%,
+  everything else = baseline.
+- Session-93 baseline (out/check-t15h4-s93-run1.log): gate set = the 9 external lines; place p50 1.2
+  p90 2.9, between 6/313, shape 139/139, size 95%, things 12/12, colour 11.9/24.1.
 - keys.json S12 "above" keys: 405/414/426/435/444; horizon PASS since session 90.
 - Lit windows (keys.json `lit`): gift 62-87, snowman 102-119, bauble 142-169, stocking 217-234,
   bell 284-302, wreath 323-339, beanie 380-406, house 423-465, banner2027 508-525, goggles 450-463.
@@ -149,6 +151,10 @@ Not reviewed (T15h3/T15h4/T15m are rig/map tasks; rubric scored in T18-T22).
   branch; it grows only when the line of sight passes the boots farther than straight legs +
   torso reach (the D > Lmax branch) - the neck channel (body scale) cures it by lengthening the
   reach.
+- **The legs gate**: reach() = [n/k, n/k*sin(angle d,bodyUp), angle(d, boardUp) deg, k/|body col1|];
+  fail when q[0] > 0.6 ("hem away from boots"), q[1] > 0.35 ("boots beside the jacket axis") or
+  q[2] > 70 ("hem beside/below the board"); at most 5 of 517. d = hem - midpoint(boot bbox centres
+  in world); the tool's middle() caches each object's LOCAL bbox centre once per page (WeakMap).
 - **keys.json boxes are "the visible part only"**; `covered` boxes are not counted. MEASURE is
   geometry-based (sprites excluded, transparent<0.1 excluded, clipped boxes counted as drawn) -
   SHARPNESS/FOCUS MOVES NO GEOMETRIC GATE. MEASURE walks every drawn mesh under the root INCLUDING
@@ -166,23 +172,27 @@ Not reviewed (T15h3/T15h4/T15m are rig/map tasks; rubric scored in T18-T22).
 - Lens CoC at rest with lens 0.06: ~3 px on the 22.1 m cloth at focus 60, ~0.4 px at focus 24.
 
 ## Gotchas (carry forward every one that still applies)
-- **T15m mechanism (out/t15m-s94/)**: unifyRider(rider, camPos, chestDeg) builds the chest basis
+- **T15m mechanism (now in src/)**: unifyRider(rider, camPos, chestDeg) builds the chest basis
   z = R_u(chestRad) * c (c = camera dir made square to the jacket axis u), x = u x z; the head
   compensation headQ' = qBody^-1 * qOld * headQ keeps the head's WORLD rotation exact (face 3/85 =
-  baseline - verified). qOld MUST be computed from the UN-flipped boot line (it is the baseline
-  body orientation the head solve was done against). The flip (board.quaternion.multiply(A_FLIP),
-  local Ry(180): deck normal unchanged, so slope/side/ground/turned() hold) is what regressed
-  legs - see Next step.
+  baseline - verified). qOld MUST be computed from the UN-flipped boot line. The flip
+  (board.quaternion.multiply(A_FLIP), local Ry(180): deck normal unchanged, so slope/side/ground/
+  turned() hold) moves each boot top 0.24 sideways IN WORLD - the legs gate's boot midpoint barely
+  moves (boots are x-symmetric, z-centre ~0 after the bg z-shift) but bridgeLegs' spans, the tuck
+  and any boot-top-based measurement see the swap.
+- **Fix 1 (base anchors)**: ud.basePos/ud.baseQuat = the boot-line body frame before the tuck;
+  bridgeLegs(rider, true) puts the trouser anchors there and aims at the LIVE boot top in the
+  CURRENT body frame. The tuck in the base branch still sees post-flip boot tops - that is the open
+  legs bug (next step 1). ud.tuck exposed on rider.root.userData.
 - **The chest gate is flip-independent**: the basis z faces the chest angle regardless of the
   board. The flip exists only for stance/legs. Do not "simplify" by dropping the basis when the
   flip does not fire.
 - **applyShot resets head.rotation.x/y/z (Euler) every call**, so the compensated head.quaternion
   cannot leak across seeks; body.rotation.x/y/z are reset the same way (x = fold, y = 0, z = lean).
-  Any NEW derived transform needs the same audit (the repeat gate catches leaks).
-- **Boot bbox z-centre ~ +0.0098** (toe sphere +0.1425, lower strap -0.123): relevant to any
-  half-turn-of-the-board work (the boots'-midpoint M shifts by 2*c_z under a local Ry(180) when the
-  bbox is not z-symmetric). The snapshots carry bg.position.z = -0.0098 - keep or remove it per
-  what the legs probe shows.
+  Any NEW derived transform needs the same audit (the repeat gate catches leaks). The leg groups'
+  position/quaternion/scale are fully written by bridgeLegs every call - both calls - no leak.
+- **Boot bbox z-centre ~ +0.0098-0.0125** (toe sphere +0.1425, lower strap ~-0.121): the snapshot
+  carries bg.position.z = -0.0098 so the boot bbox is z-symmetric; keep it.
 - **aimHands runs after the second bridgeLegs and before the ground trick** (the trick scales about
   the camera, so the mitten stays on its ray). headBoxScreen replicates the tool's MEASURE head
   walk exactly (stride 1 under 4000 verts, clamped, rounded) - keep it in sync if MEASURE changes.
@@ -213,7 +223,8 @@ Not reviewed (T15h3/T15h4/T15m are rig/map tasks; rubric scored in T18-T22).
 - The slide branch's side is a q2 criterion; 357 is an accepted q2 miss. Limit 5, now 3.
 - Probe matrices by VALUE (copy elements); live references alias and fake purity. Pixel diffs:
   same-task canvas.toDataURL() after seek() is valid.
-- Anything applyShot DERIVES (head.position, body.rotation.y) must be RESET at the top of every call.
+- Anything applyShot DERIVES (head.position, body.rotation.y) must be RESET at the top of every
+  call.
 - q2 is essentially angle(M->head, boardUp): the head's screen place pins it.
 - The board's 180 deg re-signs preserve the board's world matrix; boots are children of the board.
 - The ground trick (scale about the camera) commutes with the derivation. Keep unify BEFORE it.
@@ -252,7 +263,8 @@ Not reviewed (T15h3/T15h4/T15m are rig/map tasks; rubric scored in T18-T22).
 - **Hand-built ribbons: wind counter-clockwise seen from the camera's side.** Small bright dots do
   not survive a cascaded gaussian; COMP_FRAG add tinted warm.
 - Start Chrome only through `tools/film.mjs`; NEVER two film.mjs commands in parallel; never pkill.
-- **Vector3.invert() is component-wise** - use Matrix4.invert().
+- **Vector3.invert() is component-wise** - use Matrix4.invert(). Matrix4 has no transformPoint -
+  use Vector3.applyMatrix4. Vector3 has no invert().
 - **Props with tracks starting mid-shot are CLAMPED parked at key 1.** keys.json box names can be wrong.
 - **Decor: per-shot `decor` arrays; d.f windows; nosh stops shadow casting; each cut has its OWN camera.**
 - With `?film=1` the page must not run its own drawing loop. Never start Audio.play() at page load.
@@ -272,11 +284,14 @@ Not reviewed (T15h3/T15h4/T15m are rig/map tasks; rubric scored in T18-T22).
 - **The wreath root scale knob is DEAD**: main.js scales only extras.wreath for the wreath, so S17's
   `wreath: 1.65` never scales the measured wreath. Do not "fix" the knob blindly; it needs its own task.
 - **banner2027 in S16 is special**: per-key place z (bz slide) + scaleRoot shrink + clothY fy + posts scale s*srv.
+- **The S04 crouch fold is pre-existing and deep** (angU_bu ~58-63 at 107/108 at baseline too): the
+  compare sheet at 108 shows the remake lying flatter than the original - that is a T19/T20 pose
+  residual, NOT T15m's; T15m's done-when compare list is S03/S05/S08/S10/S12 (no S04).
 
 ## Known problems / blockers
 - **External failing gates** (T15n extra/backdrop, T15f seen/snow, T15e trees): all fail at
-  baseline; do not chase under other tasks. T15m owns chest/hands/neck - chest is DONE in the
-  mechanism (out/t15m-s94/), hands/neck are the open work.
+  baseline; do not chase under other tasks. T15m owns chest/hands/neck/legs - chest is DONE,
+  legs is half-fixed (fix 1), hands/neck are the open work.
 - **T05c (pre-existing)**: colour mean ~11.9 - owned by T19/T20/T21 EXCEPT S02.
 - **T15i residuals (accepted)**: 264 sliver; 272 size x0.79; 327/333 far specks; S12 trail thin.
 - **T15g2 residuals (accepted)**: S10 339-347 board underside (T20); S10 353 rider ~half size (T20);

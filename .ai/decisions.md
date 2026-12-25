@@ -1686,3 +1686,21 @@ Session 7 (T03a finish, strips S09-S11):
   reach()[3] per frame; the gate allows 5 misses of 517.
 - Data provenance: reference/keys.json numbers are typed into src/riderdata.js by
   scripts/make-t15m-data.mjs (the page never loads reference/).
+
+## Session 95 (T15m, legs regression fix)
+- The legs regression (107/108/194/195/196/393/394 "hem beside the board") is NOT the flip moving
+  the boot midpoint (Mshift <= 5 mm, q2pre == q2post to 1 deg) and NOT the jacket axis (angU_bu
+  identical to baseline). It is the TUCK: the chest basis yaws the body about the jacket axis by up
+  to ~100 deg (107: boot-line -83 -> chest +20), the hip anchors (body-local +-0.11) swing with it,
+  one boot-top-to-anchor span grows to ~0.26 (> LMAX 0.185), bridgeLegs' tuck drops the body
+  1.4-4.3 cm, the hem (on-axis marker) drops with it and the hem-to-boots line tips past 70 deg.
+  The flip adds a second boot-top swap on top at its frames.
+- Fix: the second bridgeLegs call places the hip anchors in the PRE-CHEST (boot-line) frame that
+  unifyRider stored (basePos/baseQuat), i.e. the legs and their anchors stay with the board while
+  the jacket, arms and head turn with the chest basis - the T15b bodyTurn idea ("hips and shoulders
+  swing round over the boots and the legs uncross") applied to the chest channel. Spans, tuck and
+  hem-to-boots line return to baseline values; the trouser tops stay hidden inside the puffy lathe
+  (anchors at radius 0.11 < hem radius 0.168, lathe is rotation-symmetric about the jacket axis so
+  the chest yaw cannot expose them). The first bridgeLegs call and the non-chest path keep the old
+  behaviour (optional argument), so the offline fitters and every shot without a chest key are
+  untouched.

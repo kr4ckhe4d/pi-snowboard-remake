@@ -189,7 +189,11 @@ export function makeCapybara() {
   const boots = {};
   for (const s of [-1, 1]) {
     const bg = new THREE.Group();
-    bg.position.set(s * 0.12, 0.044, 0);
+    // T15m: the group sits 9.8 mm behind the deck centre so the boot's bounding box is
+    // symmetric in z (the toe sphere reaches +0.1425, the lower strap -0.123): the half-turn the
+    // chest gate's toe rule gives the board then leaves the middle of the boots - and the legs
+    // gate's hem-to-boots line - exactly where it was
+    bg.position.set(s * 0.12, 0.044, -0.0098);
     // thick dark sole with a lug rim around it, kept thin enough that the side view reads a
     // sole line under the shoe and not a black slab on the deck
     const sole = new THREE.Mesh(new THREE.BoxGeometry(0.112, 0.024, 0.235), soleMat);
@@ -349,6 +353,9 @@ export function makeCapybara() {
     mitten.scale.set(1, 1.15, 1);
     mitten.position.y = -0.235;
     arm.add(mitten);
+    // T15m: the hands gate projects body.userData.hands - the two mittens, first the one on the
+    // body's -x side (armL); the mesh origin IS the mitten's centre
+    arm.userData.mitten = mitten;
     const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.027, 8, 6), mat(C.jacketDark, 0.8));
     thumb.position.set(s * 0.048, -0.222, 0.02);
     arm.add(thumb);
@@ -356,6 +363,8 @@ export function makeCapybara() {
     body.add(arm);
     arms[name] = arm;
   }
+  // T15m: the two mittens the hands gate measures, first the one on the body's -x side
+  body.userData.hands = [arms.armL.userData.mitten, arms.armR.userData.mitten];
 
   // ---- head (T07): hood dome + rim, clay face, big rounded muzzle with carved T,
   // dash eyes, round ears, 3-finger tuft, silver cups with cyan rings, transparent goggles.
@@ -574,12 +583,124 @@ export function makeCapybara() {
   return { root, head, body, board, arms, boots, legs, goggleMat, goggleRimMat, ringMat };
 }
 
+// ---- T15m: the hands. The arm has a fixed length from the shoulder to the mitten (the mitten
+// mesh sits at arm-local y -0.235); the aim puts each mitten where the camera ray through its
+// target pixel meets the sphere of that length about the shoulder - of the two points the one in
+// front of the chest and on the arm's own side, and when the ray passes by the sphere, the point
+// of it nearest the ray. The head box the target is mapped through is the tool's MEASURE walk of
+// the head, replicated here over a cached list of the head's own vertices (stride 1 under 4000
+// vertices, like the walk), so the aim matches the gate at every key frame.
+export const ARM_REACH = 0.235;
+const _av = new THREE.Vector3(), _ad = new THREE.Vector3(), _ao = new THREE.Vector3(), _as = new THREE.Vector3(), _am = new THREE.Vector3(), _at = new THREE.Vector3(), _af = new THREE.Vector3(), _az = new THREE.Vector3();
+const A_DOWN = new THREE.Vector3(0, -1, 0), A_FLIP = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
+
+function headVertexCache(rider) {
+  const ud = rider.head.userData;
+  if (ud.verts) return ud.verts;
+  const head = rider.head;
+  head.updateWorldMatrix(true, true);
+  const inv = head.matrixWorld.clone().invert();
+  const drawn = o => [].concat(o.material).some(m => m && m.visible && m.colorWrite && !(m.transparent && m.opacity < 0.1));
+  const list = [];
+  const v = new THREE.Vector3();
+  head.traverse(o => {
+    if (!o.isMesh || !drawn(o) || !o.geometry?.attributes.position) return;
+    const T = inv.clone().multiply(o.matrixWorld);
+    const p = o.geometry.attributes.position;
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(T); list.push(v.x, v.y, v.z); }
+  });
+  ud.verts = new Float32Array(list);
+  return ud.verts;
+}
+
+// the head box in pixels, exactly the tool's MEASURE walk for the head (every drawn vertex
+// projected, clamped to the frame, rounded)
+export function headBoxScreen(rider, cam) {
+  const verts = headVertexCache(rider);
+  cam.updateMatrixWorld(true);
+  const m = rider.head.matrixWorld, inv = cam.matrixWorldInverse;
+  let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
+  for (let i = 0; i < verts.length; i += 3) {
+    _av.set(verts[i], verts[i + 1], verts[i + 2]).applyMatrix4(m).applyMatrix4(inv);
+    if (_av.z > -cam.near) continue;
+    _av.applyMatrix4(cam.projectionMatrix);
+    const x = (_av.x + 1) * 360, y = (1 - _av.y) * 640;
+    if (x < x1) x1 = x; if (x > x2) x2 = x;
+    if (y < y1) y1 = y; if (y > y2) y2 = y;
+  }
+  if (x2 <= x1) return null;
+  return [Math.max(0, Math.round(x1)), Math.max(0, Math.round(y1)), Math.min(720, Math.round(x2)), Math.min(1280, Math.round(y2))];
+}
+
+// aim both mittens at their original places. data = handsAt(shot, frame): the two original
+// mitten pixels (a null keeps the arm where its channel left it), the original head box centre
+// and width the gate maps them through.
+export function aimHands(rider, cam, data) {
+  const box = headBoxScreen(rider, cam);
+  if (!box) return;
+  const qx = (box[0] + box[2]) / 2, qy = (box[1] + box[3]) / 2, w = box[2] - box[0];
+  if (!(w > 0) || !(data.w > 0)) return;
+  const k = w / data.w;
+  const body = rider.body;
+  body.updateWorldMatrix(true, false);
+  const bm = body.matrixWorld;
+  const sW = Math.hypot(bm.elements[0], bm.elements[1], bm.elements[2]) || 1;
+  const L = ARM_REACH * sW;
+  _ao.setFromMatrixPosition(bm);
+  _am.setFromMatrixColumn(bm, 0).normalize(); // the body's left-right axis
+  _az.setFromMatrixColumn(bm, 2).normalize(); // the body's front (the chest)
+  for (const [name, s] of [["armL", -1], ["armR", 1]]) {
+    const o = data.o[name === "armL" ? 0 : 1];
+    if (!o) continue;
+    const arm = rider.arms[name];
+    // the target pixel, then the ray from the camera through it
+    const tx = qx + (o[0] - data.p[0]) * k, ty = qy + (o[1] - data.p[1]) * k;
+    _av.set(tx / 360 - 1, 1 - ty / 640, 0.5).unproject(cam).sub(cam.position);
+    if (_av.lengthSq() < 1e-12) continue;
+    _av.normalize();
+    // the shoulder, and the sphere of the arm's length about it
+    arm.updateWorldMatrix(true, false);
+    _as.setFromMatrixPosition(arm.matrixWorld);
+    _ad.subVectors(_as, cam.position);
+    const b = _ad.dot(_av), c = _ad.lengthSq() - L * L;
+    const disc = b * b - c;
+    // of the two hits the one in front of the chest and on the arm's own side; else the nearer one
+    const good = t => {
+      _af.copy(cam.position).addScaledVector(_av, t).sub(_ao);
+      return _af.dot(_az) > 0 && Math.sign(_af.dot(_am)) === s;
+    };
+    if (disc >= 0) {
+      const sq = Math.sqrt(disc);
+      let t = Math.max(0, -b - sq);
+      if (good(-b + sq) && !good(Math.max(0, -b - sq))) t = Math.max(0, -b + sq);
+      _at.copy(cam.position).addScaledVector(_av, t);
+    } else {
+      // the ray passes by: the point of the sphere nearest it
+      const tStar = Math.max(0, b);
+      _at.copy(cam.position).addScaledVector(_av, tStar);
+      _ad.subVectors(_at, _as);
+      if (_ad.lengthSq() < 1e-12) _ad.subVectors(cam.position, _as);
+      _at.copy(_as).addScaledVector(_ad.normalize(), L);
+    }
+    // the mitten lands on that point: turn the arm so its -y (where the mitten hangs) points there
+    arm.parent.updateWorldMatrix(true, false);
+    _ad.copy(_at);
+    arm.parent.worldToLocal(_ad);
+    _ad.sub(arm.position);
+    if (_ad.lengthSq() < 1e-12) continue;
+    arm.quaternion.setFromUnitVectors(A_DOWN, _ad.normalize());
+  }
+  rider.root.updateMatrixWorld(true);
+}
+
 // T10b/T15g1: the leg bridge - each trouser reaches from its hip anchor down to the boot top the
 // board carries - lives here so main.js and the offline fitters pose it identically. T15g1: when a
 // hip-to-boot span grows past the trouser's rest length (the air spins of S10) the hip slides down
 // toward the boot instead: a tuck, the knees bending, and the jacket and head come down with it, so
 // no leg ever stretches like rubber past standing.
 const _bv = new THREE.Vector3(), _bd = new THREE.Vector3(), _DOWN = new THREE.Vector3(0, -1, 0);
+const _ba = new THREE.Vector3(), _bs = new THREE.Vector3();
+const _bm = new THREE.Matrix4(), _bw = new THREE.Matrix4(), _bi = new THREE.Matrix4(), _bb = new THREE.Matrix4();
 
 // T15k: the middle the legs gate reads for an object: the world transform of the centre of the
 // bounding box of its meshes' vertices, in the object's own frame. The geometry is static in each
@@ -607,9 +728,12 @@ function centreLocal(group) {
 // boot line, so hips and boots point the same way. Runs between the two bridgeLegs() calls of
 // applyShot, before the ground trick (which scales the rider about the camera and leaves every
 // line of sight and every ratio of lengths alone).
-const _w1 = new THREE.Vector3(), _w2 = new THREE.Vector3(), _w3 = new THREE.Vector3(), _w4 = new THREE.Vector3(), _w5 = new THREE.Vector3(), _w6 = new THREE.Vector3(), _w7 = new THREE.Vector3(), _w8 = new THREE.Vector3(), _w9 = new THREE.Vector3(), _w10 = new THREE.Vector3(), _w11 = new THREE.Vector3(), _w12 = new THREE.Vector3(), _w13 = new THREE.Vector3();
-const _uq = new THREE.Quaternion(), _uq2 = new THREE.Quaternion(), _uq3 = new THREE.Quaternion(), _um = new THREE.Matrix4();
-export function unifyRider(rider, camPos) {
+const _w1 = new THREE.Vector3(), _w2 = new THREE.Vector3(), _w3 = new THREE.Vector3(), _w4 = new THREE.Vector3(), _w5 = new THREE.Vector3(), _w6 = new THREE.Vector3(), _w7 = new THREE.Vector3(), _w8 = new THREE.Vector3(), _w9 = new THREE.Vector3(), _w10 = new THREE.Vector3(), _w11 = new THREE.Vector3(), _w12 = new THREE.Vector3(), _w13 = new THREE.Vector3(), _w14 = new THREE.Vector3(), _w15 = new THREE.Vector3(), _w16 = new THREE.Vector3(), _w17 = new THREE.Vector3();
+const _uq = new THREE.Quaternion(), _uq2 = new THREE.Quaternion(), _uq3 = new THREE.Quaternion(), _uq4 = new THREE.Quaternion(), _uq5 = new THREE.Quaternion(), _uq6 = new THREE.Quaternion(), _um = new THREE.Matrix4(), _um2 = new THREE.Matrix4();
+// T15m: the toe limit (80 deg) and the chest turn it allows towards the toes (28 deg, inside the
+// 45 the chest gate allows)
+const TOE_MAX = 80 * Math.PI / 180, TOE_FIX = 28 * Math.PI / 180;
+export function unifyRider(rider, camPos, chestDeg) {
   const ud = rider.root.userData;
   if (!ud.cHead) {
     ud.cHead = centreLocal(rider.head);
@@ -658,44 +782,130 @@ export function unifyRider(rider, camPos) {
   const zc = _w10.crossVectors(x, u);
   _um.makeBasis(x, u, zc);
   _uq.setFromRotationMatrix(_um);
+  // the old (boot-line) basis in world: the head keeps its world rotation from here
+  _uq4.copy(_uq);
   // the hips one leg above the middle of the boots; the body origin HIP_Y below them along the axis
   const hip = _w11.copy(M).addScaledVector(u, leg);
   const O = _w12.copy(hip).addScaledVector(u, -HIP_Y * sW);
+  // T15m: the chest. The body's +z is the direction to the camera made square to the jacket's
+  // axis and turned about that axis by the chest angle (+ to the right in the picture); the +x
+  // follows (u x z), so jacket, zip and arms turn with it while the jacket's axis, the hips and
+  // the head's line of sight stay where unifyRider had them. Where the toes point more than 80
+  // deg away from the chest the legs would cross: the board and its boots get a half turn about
+  // the board's OWN upright axis (the deck normal does not move - slope, side and ground hold -
+  // and turned() reads it as no turn); still apart after that (pre-flip angle inside 80..100),
+  // the chest turns up to 28 deg towards the toes.
+  let qBody = _uq, turned = false;
+  if (chestDeg !== undefined && chestDeg !== null) {
+    const ch = _w14.subVectors(camPos, O);
+    ch.addScaledVector(u, -ch.dot(u));
+    if (ch.lengthSq() > 1e-10) {
+      ch.normalize();
+      _uq5.setFromAxisAngle(u, chestDeg * Math.PI / 180);
+      const zNew = _w15.copy(ch).applyQuaternion(_uq5);
+      rider.board.updateWorldMatrix(true, false);
+      const toe = _w16.setFromMatrixColumn(rider.board.matrixWorld, 2).normalize();
+      const phi = Math.acos(Math.max(-1, Math.min(1, zNew.dot(toe))));
+      if (phi > TOE_MAX) {
+        rider.board.quaternion.multiply(A_FLIP);
+        rider.board.updateWorldMatrix(true, false);
+        toe.negate();
+        const phi2 = Math.PI - phi;
+        if (phi2 > TOE_MAX) {
+          const delta = Math.min(TOE_FIX, phi2 - TOE_MAX);
+          _w17.crossVectors(zNew, toe);
+          const sig = Math.sign(_w17.dot(u)) || 1;
+          _uq6.setFromAxisAngle(u, sig * delta);
+          zNew.applyQuaternion(_uq6);
+        }
+      }
+      const xNew = _w17.crossVectors(u, zNew).normalize();
+      _um2.makeBasis(xNew, u, zNew);
+      qBody = _uq.setFromRotationMatrix(_um2);
+      turned = true;
+    }
+  }
   rider.root.getWorldQuaternion(_uq2);
   rider.body.position.copy(rider.root.worldToLocal(_w1.copy(O)));
-  rider.body.quaternion.copy(_uq3.copy(_uq2).invert().multiply(_uq));
+  rider.body.quaternion.copy(_uq3.copy(_uq2).invert().multiply(qBody));
+  // T15m: the body as it would stand on the boot line (before the chest turned it): the legs'
+  // hip anchors stay in this frame so the chest yaw cannot swing them off the boots (the tuck and
+  // the hem-to-boots line then keep their baseline values); root-local, scale applied by bridgeLegs
+  if (!ud.basePos) { ud.basePos = new THREE.Vector3(); ud.baseQuat = new THREE.Quaternion(); }
+  ud.basePos.copy(rider.body.position);
+  ud.baseQuat.copy(_uq2).invert().multiply(_uq4);
   rider.root.updateMatrixWorld(true);
+  // T15m: the head keeps the world rotation it had before the body was turned - its local
+  // rotation becomes the difference of the two bases times the channels' nod/turn/tilt - so the
+  // face, the goggles and every head box stay exactly where the head solve put them
+  if (turned) {
+    const hq = _uq5.copy(rider.head.quaternion);
+    rider.head.quaternion.copy(_uq6.copy(qBody).invert().multiply(_uq4).multiply(hq));
+  }
   // the head keeps its own rotation (the channels' nod/turn/tilt); only its place moves, so the
   // middle of the head lands on X
   const hp = _w2.copy(ud.cHead).multiplyScalar(rider.head.scale.x).applyQuaternion(rider.head.quaternion);
   rider.head.position.copy(rider.body.worldToLocal(_w3.copy(X)).sub(hp));
   rider.root.updateMatrixWorld(true);
 }
-export function bridgeLegs(rider) {
+// useBase: place the hip anchors in the boot-line frame unifyRider stored (the legs stay with the
+// board while the chest turns the jacket over them); without it the anchors sit where the body
+// channels put them (the first call of applyShot, and every shot without a chest key)
+export function bridgeLegs(rider, useBase) {
   const LMAX = LEG_LEN * 1.12;
   rider.root.updateMatrixWorld(true);
+  const ud = rider.root.userData;
+  const base = useBase && ud.baseQuat;
   let tuckY = 0;
-  for (const name of ["legL", "legR"]) {
-    const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
-    const hx = name === "legL" ? -0.11 : 0.11;
-    boot.localToWorld(_bv.set(0, 0.185, 0));
-    rider.body.worldToLocal(_bv);
-    const dy = _bv.y - HIP_Y, L = _bd.set(_bv.x - hx, dy, _bv.z).length() || 1e-6;
-    if (L > LMAX) tuckY = Math.min(tuckY, (dy / L) * (L - LMAX));
+  if (base) {
+    const rk = rider.body.scale.x;
+    _bm.compose(ud.basePos, ud.baseQuat, _bs.set(rk, rk, rk));
+    _bw.multiplyMatrices(rider.root.matrixWorld, _bm);
+    _bi.copy(_bw).invert();
+    for (const name of ["legL", "legR"]) {
+      const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
+      const hx = name === "legL" ? -0.11 : 0.11;
+      boot.localToWorld(_bv.set(0, 0.185, 0)).applyMatrix4(_bi);
+      const dy = _bv.y - HIP_Y, L = _bd.set(_bv.x - hx, dy, _bv.z).length() || 1e-6;
+      if (L > LMAX) tuckY = Math.min(tuckY, (dy / L) * (L - LMAX));
+    }
+  } else {
+    for (const name of ["legL", "legR"]) {
+      const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
+      const hx = name === "legL" ? -0.11 : 0.11;
+      boot.localToWorld(_bv.set(0, 0.185, 0));
+      rider.body.worldToLocal(_bv);
+      const dy = _bv.y - HIP_Y, L = _bd.set(_bv.x - hx, dy, _bv.z).length() || 1e-6;
+      if (L > LMAX) tuckY = Math.min(tuckY, (dy / L) * (L - LMAX));
+    }
   }
   for (const name of ["legL", "legR"]) {
     const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
     const lg = rider.legs[name];
     const hx = name === "legL" ? -0.11 : 0.11;
     boot.localToWorld(_bv.set(0, 0.185, 0));
-    rider.body.worldToLocal(_bv);
-    _bd.set(_bv.x - hx, _bv.y - (HIP_Y + tuckY), _bv.z);
-    const L = _bd.length() || 1e-6;
-    lg.position.set(hx, HIP_Y + tuckY, 0);
-    lg.quaternion.setFromUnitVectors(_DOWN, _bd.multiplyScalar(1 / L));
-    lg.scale.set(1, Math.min(L, LMAX * 1.02) / LEG_LEN, 1);
+    if (base) {
+      // the anchor stays on the boot line; the trouser reaches from there to the boot top, both
+      // expressed in the CURRENT body frame (the leg group hangs off the body)
+      _bb.copy(rider.body.matrixWorld).invert();
+      _ba.set(hx, HIP_Y, 0).applyMatrix4(_bw).applyMatrix4(_bb);
+      _bv.applyMatrix4(_bb);
+      _bd.subVectors(_bv, _ba);
+      const L = _bd.length() || 1e-6;
+      lg.position.copy(_ba);
+      lg.quaternion.setFromUnitVectors(_DOWN, _bd.multiplyScalar(1 / L));
+      lg.scale.set(1, Math.min(L, LMAX * 1.02) / LEG_LEN, 1);
+    } else {
+      rider.body.worldToLocal(_bv);
+      _bd.set(_bv.x - hx, _bv.y - (HIP_Y + tuckY), _bv.z);
+      const L = _bd.length() || 1e-6;
+      lg.position.set(hx, HIP_Y + tuckY, 0);
+      lg.quaternion.setFromUnitVectors(_DOWN, _bd.multiplyScalar(1 / L));
+      lg.scale.set(1, Math.min(L, LMAX * 1.02) / LEG_LEN, 1);
+    }
   }
   rider.body.position.y += tuckY;
   rider.root.updateMatrixWorld(true);
+  ud.tuck = tuckY;
   return tuckY;
 }
