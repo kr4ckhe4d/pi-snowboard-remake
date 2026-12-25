@@ -330,6 +330,9 @@ const opt = (n, d) => { const i = argv.indexOf("--" + n); return i >= 0 ? +argv[
 const WQ = opt("wq", 1), WL = opt("wl", 3), TYPE = argv.includes("--type") ? argv[argv.indexOf("--type") + 1] : null;
 const WROLL = opt("wroll", 0.25);
 const SRATE = opt("srate", null);
+const PRIORJ = opt("priorJ", 0.15); // prior weight inside the jump windows (the old pose drags the landing fit)
+const ALLLVL = argv.includes("--all-lvl"); // refine levels 0 AND 1 for every key, not only when 0 is empty
+const HARDSIDE = argv.includes("--hardside"); // drop refined candidates whose side misses the target (the side gate's budget stays for the other shots)
 const DBG = argv.includes("--dbg");
 const DBG_F = (() => { const i = argv.indexOf("--dbg"); const n = i >= 0 ? argv[i + 1] : null; return n && /^\d+$/.test(n) ? +n : null; })();
 // the one full spin of the original (346-360): the board must turn with the rider, so the legs
@@ -363,11 +366,12 @@ for (const id of ids) {
     const rejected = [];
     setPose([curByaw(f), r.boardRoll ? r.boardRoll(f) : 0, r.boardPitch ? r.boardPitch(f) : 0, ...curOff(f)], mod, f);
     ctx.priorQ = new THREE.Quaternion().setFromRotationMatrix(rider.board.matrixWorld);
-    ctx.priorW = k.slope === undefined ? 0.4 : 0.15;
+    ctx.priorW = inJumpWin(f) ? PRIORJ : (k.slope === undefined ? 0.4 : 0.15);
     const cands = [];
     const wasDbg = DBG && (DBG_F === null || DBG_F === f);
     let refined = [], kept = [], lastLvl = 0;
-    for (let lvl = 0; lvl < LV.length; lvl++) {
+    const levels = ALLLVL ? [0, 1] : [0];
+    for (const lvl of levels) {
       lastLvl = lvl;
       cands.length = 0; rejected.length = 0;
       DBGQ = wasDbg;
@@ -389,15 +393,29 @@ for (const id of ids) {
         if (!kept.some(x => x.b === b)) { kept.push({ ...c, b }); if (kept.length >= 18) break; }
       }
       // refine each with the real geometry
-      refined = [];
+      const ref = [];
       for (const c of kept) {
         const byaw = c.th - rootYawAt(f); // lift handled later; err is lift-invariant except the prior
         const [p, e] = descend([byaw, c.roll, c.pitch, ...curOff(f)], ctx, mod, f);
         const cc = contact(ctx.cam);
-        refined.push({ th: c.th, roll: p[1], pitch: p[2], off: p.slice(3), err: e, slope: cc.slope, side: cc.side, end: cc.end, tilt: cc.tilt, low: +cc.low.toFixed(2) });
+        ref.push({ th: c.th, roll: p[1], pitch: p[2], off: p.slice(3), err: e, slope: cc.slope, side: cc.side, end: cc.end, tilt: cc.tilt, low: +cc.low.toFixed(2) });
       }
-      refined.sort((a, b) => a.err - b.err);
-      if (refined.length || lvl === LV.length - 1) break;
+      if (HARDSIDE && ctx.side !== null) {
+        const ok = ref.filter(c => c.side === ctx.side);
+        if (ok.length) ref.length = 0, ref.push(...ok); // else keep them: a wrong side beats no candidate
+      }
+      if (ALLLVL) {
+        // merge with the other level's refined set, dropping near-duplicates
+        // near-duplicate merge: tight enough that a 7-deg roll difference (which the chain legs
+        // cost) survives - a loose 0.15-rad roll window collapsed the S14 f471 -0.52 candidate
+        for (const c of ref) if (!refined.some(x => Math.abs(x.th - c.th) < 0.04 && Math.abs(x.roll - c.roll) < 0.05 && Math.abs(x.pitch - c.pitch) < 0.08)) refined.push(c);
+        refined.sort((a, b) => a.err - b.err);
+        if (refined.length > 34) refined.length = 34;
+      } else {
+        refined = ref;
+        refined.sort((a, b) => a.err - b.err);
+        if (refined.length || lvl === LV.length - 1) break;
+      }
     }
     if (!refined.length) {
       // last resort: the currently typed pose, which passes the real gates by construction of
@@ -503,7 +521,8 @@ for (const id of ids) {
   for (let f = Math.min(shot.from, typed[0][0]); f <= Math.min(shot.to, 516); f++)
     dense.push([f, thetaAt(f) - rootYawAt(f)]);
   console.log("  typed theta: " + typed.map(([f, t]) => `f${f}:${(t * 180 / Math.PI).toFixed(0)}`).join(" "));
-  const fmt = (ch, vals) => `${ch}: track([${vals.map(([f, v]) => `[${f}, ${(+v).toFixed(3)}]`).join(", ")}]),`;
+  const num = v => Array.isArray(v) ? `[${v.map(x => (+x).toFixed(3)).join(", ")}]` : (+v).toFixed(3);
+  const fmt = (ch, vals) => `${ch}: track([${vals.map(([f, v]) => `[${f}, ${num(v)}]`).join(", ")}]),`;
   outLines.push(`// ===== ${mod.id.toUpperCase()}`);
   outLines.push("    " + fmt("boardYaw", dense));
   outLines.push("    " + fmt("boardRoll", chain.map(({ f, c }) => [f, c.roll])));
