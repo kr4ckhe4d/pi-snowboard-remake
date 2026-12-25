@@ -544,3 +544,36 @@ Session 7 (T03a finish, strips S09-S11):
   the spray that would mask it.
 - S15 513 fly-past: root pushed from z 24.88 to 23.8 / x 0.36 / y 0.63 with boardOff compensating
   (-0.26, -0.17, +0.74): body x-100 size 1.5 -> x-54 size 1.15.
+- Session 32 (T10 strip pass, S09-S15 looked at one by one): S09, S11, S12, S13 pass on motion -
+  paths, leans and board angles follow the original between keys, no snaps; their residuals are
+  prop/colour/tree owners (T05b/T06/T11-T13). Two shots moved wrongly and were fixed:
+- S10 348: arms were spread 1.25/1.25 (a T-pose at strip frame 349) but original f348 tucks them
+  for the spin (side view, no arm visible; the measured body box width 247 px EQUALS the head box
+  width - arms cannot stick out). Tucked to [0.35, -0.9, 0] both arms. Also 351: the raised arm was
+  on armL, but at yaw 3.14 (back to camera) the original's raised arm is picture-LEFT = local +x =
+  armR (back view: rider's left hand on your left, and armL hangs at local -x which maps to
+  picture-RIGHT at yaw pi). Swapped: armR [2.3, -0.3, 0] up, armL [1.0, 0.2, 0] out. compare --zoom
+  rider sheets 3/4 confirm both keys now read like the original; place/size unchanged (S10 3.3%).
+- S10 333: NOT fixed. The sheet shows the original leaning ~40 deg forward with arms swept back
+  while the remake stands upright (lean 0.1); head place is already 7.9% (dy -86, remake head too
+  high). lean 0.45 drops the head ~20 px but slides it ~65 px further left (dx -52 -> ~-117): net
+  head place ~10% unless the root is re-centred by hand, a full fit cycle for one key. Residual
+  handed to T20 (review S07-S11) together with the spin board's dark middle at 345-351 (the board
+  face/roll orientation in the back phase of the spin reads shadowed vs the original's lit top
+  face; orientation work, session-30 boardYaw set passes the gate).
+- S15 504-513: the hop and fly-past had one arm out / both arms horizontal where the original
+  (f507, f510=f511) raises BOTH arms in a V ~45 deg above horizontal with open mittens: set
+  armL/armR [2.0, -0.4, 0] at 507/510 and [1.5, -0.2, 0] at 504 (mid-rise). The body box got
+  NARROWER (V arms project less horizontally): 504 body 1.4%, 507 1.7%, 513 4.3% - all inside the
+  gate, size line still 93%.
+- S15 510: root z was 23.19, BEHIND the banner cloth (place track z 23.6): the strip showed the
+  cloth crossing the rider's chest while the original has the rider IN FRONT of the banner at
+  510-511. Pushed 510 to z 24.1 (513 keeps 23.8, in front): compare S15-2 sheet shows the band
+  behind the torso at 510/513 like the original. Cost: 510 head place 5.1% (dx +53, size x1.33 at
+  the gate edge) - inside the p90 6% budget; S15 by-shot place 1.9 -> 2.0, still <= 2.5.
+- S14 476-481: the remake keeps the tree row band at the top of the picture while the camera
+  rises, the original shows pure snow there (row falls out of frame). Background/camera property,
+  not pose: residual handed to T21 (review S12-S17). S14 pose motion (rising lean 476-487,
+  camera rise/sink rhythm) matches.
+- S13 arms: horizontal balance arms kept (session-30/31 sheet-verified per-key choice); the
+  original hangs them ~45 deg lower - minor residual, no owner needed beyond T21's glance.

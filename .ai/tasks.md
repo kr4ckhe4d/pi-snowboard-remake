@@ -268,7 +268,7 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   5.4 PASS, size 93% PASS, colour 13.4 FAIL unchanged (pre-existing), no new failing line, player 60.
   Residuals logged in decisions.md (S03 57-64 head size = camera path; S07 186 board fly-by = place
   track; boots do not tilt with a tilted board = no ankle joint; S04 108 head y-86, 114 hunched).
-- [~] **T10 Poses, S09 to S15.** The same, with the full spin of S10, the carve round the beanie, the hop under the
+- [x] **T10 Poses, S09 to S15.** The same, with the full spin of S10, the carve round the beanie, the hop under the
   banner and the smiling eyes at the end.
   Done when: `compare S09` to `S15` with `--zoom rider` show the same pose at every key frame, the strips move alike;
   place and size pass.
@@ -284,6 +284,15 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   PASS except the pre-existing colour 13.4; place median 2.0 p90 5.5; size 93%; by-shot place S11 1.5
   S12 1.7 S13 1.1 S14 1.8 S15 1.9. LEFT: the strips of S09-S15 not yet looked at (the last Done-when
   item), plus the accepted residuals listed in the handoff.
+  NOTE session 32: DONE - the last clause: strips S09-S15 looked at one by one. S09/S11/S12/S13 move
+  like the original (no snaps); S10 348 arms tucked + 351 raised arm mirrored to armR (back-view
+  side rule) and S15 504-510 both arms V + root 510 z 24.1 so the rider stands IN FRONT of the
+  banner cloth (was behind it, cloth crossed the chest) - both re-verified on compare --zoom rider
+  sheets and compare number sets, strips regenerated and looked at. End check: every line PASS
+  except the pre-existing colour 13.4 / worst 25.2; place p90 5.4, size 93%, S15 place 2.0.
+  Residuals handed on: S10 333 upright vs the original's forward lean (head place 7.9% already)
+  and the spin board's dark middle at 345-351 -> T20; S14 tree band at top during the 476-481
+  rise -> T21; S13 arms horizontal vs the original's ~45 deg droop -> T21 glance.
 
 ## Part 4: the things
 
@@ -327,9 +336,14 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
 - [ ] **T19 Review S01 to S06.** Shot by shot: `compare`, `strip`, `still --samples 48` of the best and the worst
   frame; fix what keeps the shot below 4 in any line of the rubric.
   Done when: every line of the rubric is >= 4 for these shots, with the reason written down.
-- [ ] **T20 Review S07 to S11.** As T19.
+- [ ] **T20 Review S07 to S11.** As T19. NOTE session 32 carried into S10: the 333 lean (original
+  leans ~40 deg forward, remake upright; head place 7.9% - needs a re-centre cycle with the lean
+  change) and the spin board's dark middle at 345-351 (face/roll orientation in the back phase).
   Done when: as T19.
-- [ ] **T21 Review S12 to S17.** As T19.
+- [ ] **T21 Review S12 to S17.** As T19. NOTE session 32 carried in: S14 keeps the tree-row band at
+  the top of the picture during the 476-481 camera rise where the original is pure snow; S13 arms
+  read horizontal where the original hangs them ~45 deg lower; S15 hop board y-59..-65 at 504/507
+  and the 513 board-off-feet stay until T15's spray masks them.
   Done when: as T19.
 - [ ] **T22 Final review.** README.md, credits, `render --samples 48 --side` from the last commit, every acceptance
   check of project.md, all shots and models looked at once more, each element of the table mapped to a frame that

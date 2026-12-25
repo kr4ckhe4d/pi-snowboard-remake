@@ -49,7 +49,9 @@ export default {
       [501, [-0.2, -0.1, 21.8]], [504, [-0.37, 0.11, 22.07]], [507, [-0.19, 0.3, 22.57]],
       // T10 session 31: at 513 the fly-past read x-100 size x1.5 (the root sat 1.1 m too close):
       // pushed out to z 23.8 and right to x 0.36, boardOff compensates so the board box stays
-      [510, [0.17, 0.53, 23.19]], [513, [0.46, 0.63, 23.8]], [516, [0.98, -0.1, 22.6]],
+      // T10 session 32: 510 was z 23.19, BEHIND the banner cloth (z 23.6): the strip showed the
+      // cloth crossing the rider's chest while the original (f510/511) has the rider in front of it
+      [510, [0.17, 0.53, 24.1]], [513, [0.46, 0.63, 23.8]], [516, [0.98, -0.1, 22.6]],
       [525, [1.5, 0, 28.5]],
     ]),
     // the fitter's yaw is untrustworthy (the head/body silhouettes are symmetric): locked by
@@ -92,16 +94,18 @@ export default {
     // T10 session 31: head read x1.36 at 498 (over the 1.33 gate); dipped to 1.2 at 498 only
     headScale: track([[488, 1.35], [498, 1.2], [501, 1.35], [510, 1.35], [513, 1]]),
     // T10: the sheet shows mittens in front of the chest while riding in at 488-501 (side view
-    // then face-on), one arm out under the banner at 504-507 and both arms up in the fly-past
+    // then face-on); the hop under the banner raises BOTH arms into a V (f507/510/511: mittens
+    // ~45 deg above horizontal, open) - session 32 strip/frames showed the old one-out-horizontal
+    // reading as a T against the original's V
     armL: track([
       [488, [0.15, -1.2, 0]], [492, [0.15, -1.2, 0]], [495, [0.15, -1.2, 0]], [497, [0.2, -1.0, 0]],
-      [498, [0.15, -1.15, 0]], [501, [0.15, -1.15, 0]], [504, [1.2, 0, 0]], [507, [1.2, 0, 0]],
-      [510, [1.6, -0.3, 0]], [513, [1.7, -0.3, 0]], [516, [1.5, -0.2, 0]], [525, [0, 0, 0]],
+      [498, [0.15, -1.15, 0]], [501, [0.15, -1.15, 0]], [504, [1.5, -0.2, 0]], [507, [2.0, -0.4, 0]],
+      [510, [2.0, -0.4, 0]], [513, [1.7, -0.3, 0]], [516, [1.5, -0.2, 0]], [525, [0, 0, 0]],
     ]),
     armR: track([
       [488, [0.15, -1.2, 0]], [492, [0.15, -1.2, 0]], [495, [0.15, -1.2, 0]], [497, [0.2, -1.0, 0]],
-      [498, [0.15, -1.15, 0]], [501, [0.15, -1.15, 0]], [504, [1.5, -0.5, 0]], [507, [1.4, -0.4, 0]],
-      [510, [1.7, -0.3, 0]], [513, [0.8, 0, 0]], [516, [0.6, 0, 0]], [525, [0, 0, 0]],
+      [498, [0.15, -1.15, 0]], [501, [0.15, -1.15, 0]], [504, [1.5, -0.2, 0]], [507, [2.0, -0.4, 0]],
+      [510, [2.0, -0.4, 0]], [513, [0.8, 0, 0]], [516, [0.6, 0, 0]], [525, [0, 0, 0]],
     ]),
   },
   fitLock: (ch, f) => {
