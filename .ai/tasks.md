@@ -940,6 +940,13 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   face 3/85 identical to baseline, hands 39/133 (need <=19), neck 67/517 (channel not typed).
   Logs: out/check-t15m-s94-run1/2/3.log; baseline out/check-t15h4-s93-run1.log. Finish per the
   handoff "Next step".
+  SESSION 96 PARTIAL: legs FIX 2 done (bridgeLegs base branch tucks from the PRE-FLIP boot tops,
+  ud.flip + boardPre = boardW*Ry180; trouser keeps the live top; cap kept - gap not visible at the
+  flip stills) -> legs 3-4/517 PASS. Neck channel TYPED (8 shots, body scale = reach ratio x1.15)
+  and the BOARD now scales with the neck (main.js board.scale = boardScale*neck) to hold the steady
+  length clause -> neck PASS, steady PASS, legs 3/517, chest PASS every frame. size 95->92% (board
+  scale at neck frames, still PASS). OUTSTANDING: hands 38/131 (need <=19) and the five compare
+  sheets. Log out/check-t15m-s96-run3.log.
   The rider is one piece now, but
   the front of the jacket faces another way than in the original in 276 of 517 frames: in S01, S06, S08, S10, S12 and S15 we
   see its back or side while the face looks at us, and the arms hang where the original's are not. There the zip is nearly

@@ -1717,3 +1717,17 @@ Session 7 (T03a finish, strips S09-S11):
   in the spray cloud) - the trouser-to-boot gap (~0.06) is not visible at any flip frame. Raising the
   cap to 0.30 would stretch the trouser 0.24 sideways at flip frames and could grow the body box at
   key frames 108/357 (size gate) for no visible gain. Left cap at LMAX*1.02.
+
+## Session 96 - T15m neck channel + board-scales-with-neck
+- Neck channel TYPED into s03/s04/s05/s06/s09/s10/s12/s15 as `neck: track(...)` (factor = the
+  measured reach()[3] ratio per failing run, x1.15 after a first pass at x1.0 left 27 peaks over the
+  1.12 band). Result: neck PASS ("keep their distance in every frame"), and legs improved 4->3/517.
+- The neck body-scale BROKE the steady length clause (board fixed while rider grows: x0.61-0.77 at
+  the neck frames, run2). Fix: main.js now scales the BOARD by the neck factor too
+  (board.scale = boardScale * neck), preserving the board-to-rider length ratio (the T10d
+  boardScale:=riderScale idea). steady PASS again (run3). Side effect: size 95->92% (board boxes grow
+  at neck frames) - still >=90% PASS; noted as a residual, owned by the size line not T15m's target.
+- Run3 (out/check-t15m-s96-run3.log): neck PASS, legs 3/517, chest PASS every frame, stance 14/517,
+  steady PASS, face 3/85, posture 8/68, goggles 1/14, boots 259/259, ground/slope/side/place PASS,
+  size 92%. OPEN: hands 38/131 (need <=19). colour 11.9 pre-existing (T05c). External seen/extra/
+  backdrop/trees/snow pre-existing (T15f/T15n/T15e).
