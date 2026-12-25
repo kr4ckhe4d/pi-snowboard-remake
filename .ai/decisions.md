@@ -523,3 +523,15 @@ Session 7 (T03a finish, strips S09-S11):
   tucks the head into the shoulders; there is no head-position channel and headScale moves the
   centre not the height. (c) board dy -26..-32 at 384/392: the diagonal board's box centre rides
   above a flat board's; fitter residual class.
+- S12 first beat (393-414) board orientation: the original shows a steep top-face diagonal
+  (nose picture-lower-left, wide crimson band). Three attempts failed to reproduce it with the
+  rig's channels: boardPitch alone reads edge-on; boardRoll+pitch by hand-probed rotation order
+  (M = RX*RY*RZ, long axis local +x) put the top face grazing; the session-30 boardYaw set passes
+  the size gate but reads end-on. REVERTED to session-30 boardYaw, no boardRoll/boardPitch on the
+  first beat. Residual handed to T21 (review S12): the top-face visibility is also a camera
+  elevation property (original camera looks down more), and the board there is 10-20% of frame
+  height. 450/454 keep the end-on boardYaw 1.25 + boardScale dip 0.55 at 450 only.
+- S12 450/454: the original rider is CROUCHED (head top at house-roof height, ~0.75 world tall
+  over a flat board). The rig has no knee bend and riderScale pivots at the body centre, so the
+  closest read is riderScale 0.7 with root y 0: head still reads ~50-77 px high (place 6.0/6.1%,
+  inside the p90 6% budget because ten boxes above 7.9% already exist). Accepted residual.

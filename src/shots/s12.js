@@ -68,12 +68,11 @@ export default {
     // T10 session 31: the sheet's second beat shows the FACE at every key (426-454); the old
     // yaws (1.54/-1.27/-1.42) turned the rider's back to the camera
     yaw: track([[393, 0.15], [399, 0.78], [405, 0.72], [414, -1.42], [426, -0.4], [435, 0.14], [444, -0.2], [450, 0.1], [454, 0.2]]),
-    // T10 session 31: the original board shows its TOP face as a diagonal (nose picture-LOWER-
-    // left) at 393-454; boardYaw near 0 keeps the long axis across the picture and boardPitch
-    // +0.45..+0.8 lays it on that diagonal (rocker is symmetric, so which end is the nose does
-    // not show). The old boardYaws (2.06/1.31/1.14) read it end-on as a thin sliver
-    boardYaw: track([[393, -0.1], [399, 0.2], [405, 0.1], [414, 0.3], [426, 0.2], [435, 0.9], [444, 0.2], [450, 1.25], [454, 1.25]]),
-    boardPitch: track([[393, 0.8], [399, 0.8], [405, 0.6], [414, 0.5], [426, 0.35], [444, 0.35], [450, 0.3], [454, 0.3]]),
+    // T10 session 31: 450/454 read the board END-ON as in original frame 450 (narrow strip,
+    // nose towards the camera); the first beat keeps the session-30 boardYaw: the original's
+    // steep top-face diagonal there was NOT solved (three orientation attempts, see decisions)
+    // and the session-30 values are the ones that pass the size gate
+    boardYaw: track([[393, -0.1], [399, 2.06], [405, -0.6], [414, 1.14], [426, 0.2], [435, 0.9], [444, 0.2], [450, 1.25], [454, 1.25]]),
     boardOff: track([[393, [0.17, 0, -0.39]], [399, [0.29, 0.01, -0.16]], [405, [0.2, 0.01, -0.15]], [414, [-0.23, -0.15, -0.02]], [426, [0.18, 0.22, 0.1]], [435, [-0.06, 0.29, 0.05]], [444, [-0.12, 0.17, 0]], [450, [-0.04, 0.1, 0.06]], [454, [0.01, 0.1, -0.06]]]),
     // T03d2: at 444 the board reads x1.42 (the carve hides it in the original); 0.7 with the
     // boardOff compensated above
