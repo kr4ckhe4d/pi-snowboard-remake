@@ -2241,3 +2241,24 @@ final fix commit).
   snow dome under the bell (original has flat snow) and the nose-T form (raised dark-red tube vs a
   shallow groove, size already right per the s121 external correction). Left as new task T15u so
   they are not lost; doing them now would risk the passing face/skin/boots gates for no gate gain.
+
+## Session 122 (T15u: bell snow mound + nose-T groove)
+- Bell seating: the old windowed mounds were plugs for a world-depth choice - the remake bell sat
+  at ~5.4 m raised to y 0.31 while the original's rim sits ~120 px higher on screen than the snow
+  plane at that depth. Lowering the bell to the snow would move its box ~7% (place p90 budget is
+  6% at the 90th percentile but >10% misses cap 3 - too close). Chosen fix: move each close-bell
+  key DEEPER to the depth where the snow plane projects at the old rim screen place, and scale by
+  D'/D via the already-existing per-time mod.scale function (trackLinear). Screen boxes provably
+  unchanged (compare prints bell 0% off; place p90 2.7->2.6). The far bell's windowed rises (347-
+  360) STAY: the original's far bell sits on a rise at that depth (T12, accepted residual).
+- scripts/probe-t15u-bell.mjs: offline camera replica (pos/look tracks -> basis -> project/
+  unproject); validated: snow@(0.23,0,1.71)@282 = [163,866], identical to the in-page eval.
+- Nose T: first attempt (flattened sunken capsules) failed visually - a straight slab cannot sit
+  flush on the curved muzzle over the stem length (ends floated, mid buried); the second attempt
+  (slab below the recess floor) made the stem break into dots. Chosen fix: displaced muzzle
+  recess + a SPHERICAL shell 3.5 mm inside, kept over the footprint (+5 mm margin so the edge
+  hides in the pressed wall) - follows the curvature exactly, no protrusion, no broken stem. The
+  shell keeps carveMat #38161c + fillT 0.018 so the skin gate's T patch (#5e1b1c vs #5a2429) is
+  unchanged. Groove depth is subtle at film scale (head 100-280 px); judged good on f125 crops.
+- Muzzle vertex normals are now recomputed (computeVertexNormals) - the pear taper previously
+  shaded with stale normals; no gate moved (skin/cloth/face unchanged or improved).

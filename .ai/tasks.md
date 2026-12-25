@@ -1266,6 +1266,18 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   than the muzzle (the size is already right, 0.19 hw wide x 0.24 high, stroke 0.055 - do not resize).
   Done when: `check` shows no line worse (face, skin, boots, things, place all still pass) and
   `compare S10 --zoom rider` plus a face close-up show flat snow under the bell and a grooved T.
+  NOTE session 122 DONE: the bell close keys of S09/S10 now STAND on the flat snow - each key's
+  snow point solved (scripts/probe-t15u-bell.mjs, camera replica validated against an in-page
+  projection to the pixel) so the rim keeps the old screen place, and a per-key mod.scale bell
+  track (s' = D'/D) keeps the screen size; the windowed mounds are deleted (the far bell's rises
+  stay - the original's far bell sits on a rise, accepted). The nose T is a pressed groove: the
+  muzzle sphere (36x28) is displaced 10 mm in over the T footprint with a 6 mm falloff and AO-
+  darkened walls, and the floor is a curvature-following shell 3.5 mm inside the sphere kept over
+  the footprint (carveMat + fillT 0.018). Full check out/check-t15u-s122.log: the same 9 external
+  fails, place p90 2.6 (was 2.7), seen 6 (was 7), things 10 rows (was 11), colour worst 22.5 (was
+  25.4), backdrop 116 (was 121), rider 1 (was 4); face 10/85, skin, boots, things, place all
+  PASS. compare S10 --zoom rider + stills f125/f264/f276/f282/f291/f300 looked at: flat snow
+  under the bell, grooved T.
 - [ ] **T15s The spruces, second pass.** (added from outside the loop by Claude) `trees` passes, but beside the original the
   trees look wrong, and some stand where it has none. New lines in `check`: `forest` (the picture in cells of 40 pixels: is
   there fir green where the original has it; both maps of every key frame are in `out/check.json` under "forest") and
