@@ -5,6 +5,7 @@
 //   node tools/film.mjs still 2.0 f66             full-size pictures               -> shots/still/0060.jpg
 //   node tools/film.mjs compare S03               original left, remake right      -> shots/compare/S03-1.jpg, -2.jpg ...
 //   node tools/film.mjs compare f60 f66 --boxes   --boxes draws the measured places (yellow head, cyan body, pink board)
+//   node tools/film.mjs compare S03 --zoom rider  the same cut-out of both, enlarged: rider, head, board, gift, house ...
 //   node tools/film.mjs strip S10 [--n 9]         motion: original above, remake below (also: strip f300 f345)
 //   node tools/film.mjs object gift [--yaw 0,45]  one model alone from four sides, beside close-ups from the clip
 //   node tools/film.mjs eval "<js>" [--t 2.0]     a value from inside the page, after seek(t)
@@ -26,7 +27,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2), cmd = argv[0];
 const opt = (k, d) => { const i = argv.indexOf(`--${k}`); return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : d; };
 const has = k => argv.includes(`--${k}`);
-const VALUED = ["--samples", "--query", "--n", "--yaw", "--pitch", "--t"];
+const VALUED = ["--zoom", "--samples", "--query", "--n", "--yaw", "--pitch", "--t"];
 const words = argv.slice(1).filter((a, i, l) => !a.startsWith("--") && !VALUED.includes(l[i - 1]));
 const usage = () => { console.log(readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1).filter((l, i, a) => a.slice(0, i + 1).every(x => x.startsWith("//"))).map(l => l.replace(/^\/\/ ?/, "")).join("\n")); process.exit(2); };
 if (!["still", "compare", "strip", "object", "eval", "check", "render"].includes(cmd)) usage();
@@ -68,13 +69,21 @@ const gpuEnv = () => {
   try { for (const c of ["card0", "card1", "card2"]) { const d = `/sys/class/drm/${c}/device`; if (existsSync(`${d}/device`) && readFileSync(`${d}/device`, "utf8").trim() === "0x7551") return { MESA_VK_DEVICE_SELECT: "1002:7551!" }; } } catch { /* one card */ }
   return {};
 };
-const profile = await mkdtemp(join(tmpdir(), "film-chrome-"));
+// browsers left behind by runs of this tool that were killed would keep memory on the graphics card: stop them (only those with this tool's own profile folder)
+for (const d of await readdir(tmpdir())) {
+  const m = d.match(/^film-chrome-(\d+)-/); if (!m || existsSync(`/proc/${m[1]}`)) continue; const dir = join(tmpdir(), d);
+  for (const p of await readdir("/proc")) if (/^\d+$/.test(p)) { try { if (readFileSync(`/proc/${p}/cmdline`, "utf8").includes(`--user-data-dir=${dir}`)) process.kill(+p, "SIGKILL"); } catch { /* gone, or not ours */ } }
+  await rm(dir, { recursive: true, force: true }).catch(() => {});
+}
+const profile = await mkdtemp(join(tmpdir(), `film-chrome-${process.pid}-`));
 const chrome = spawn(process.env.CHROME || "google-chrome-stable", ["--headless=new", "--no-sandbox", "--no-first-run", "--hide-scrollbars", "--mute-audio", "--autoplay-policy=no-user-gesture-required", "--enable-gpu",
   "--ignore-gpu-blocklist", "--use-angle=vulkan", "--enable-unsafe-swiftshader", `--user-data-dir=${profile}`, `--window-size=${W},${H}`, "--remote-debugging-port=0", "about:blank"], { stdio: ["ignore", "ignore", "pipe"], env: { ...process.env, ...gpuEnv() } });
 let over = false;
 const finish = async code => { if (over) return; over = true; try { ws?.close(); } catch { /* closed */ } chrome.kill(); server.close(); await new Promise(r => setTimeout(r, 150)); await rm(profile, { recursive: true, force: true }).catch(() => {}); process.exit(code); };
 const fail = async msg => { console.error(msg); await finish(1); };
-process.on("SIGINT", () => finish(130)); process.on("SIGTERM", () => finish(143));
+for (const [s, c] of [["SIGINT", 130], ["SIGTERM", 143], ["SIGHUP", 129]]) process.on(s, () => finish(c));
+for (const e of ["uncaughtException", "unhandledRejection"]) process.on(e, x => { console.error(`film.mjs: ${x?.stack || x}`); finish(1); });
+process.on("exit", () => { try { chrome.kill("SIGKILL"); } catch { /* already closed */ } });
 let ws;
 const wsUrl = await new Promise((ok, bad) => { let buf = ""; const t = setTimeout(() => bad(new Error("chrome did not start")), 30000); chrome.stderr.on("data", d => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) { clearTimeout(t); ok(m[1]); } }); }).catch(e => fail(e.message));
 ws = new WebSocket(wsUrl); await new Promise(r => ws.addEventListener("open", r));
@@ -179,18 +188,27 @@ try {
   }
 
   if (cmd === "compare") {
-    if (!words.length) usage(); const pg = await openFilm(), all = expand(words[0] === "all" ? KEYS.shots.map(s => s.id) : words), name = words.length === 1 ? words[0].toUpperCase() : "moments", groups = {};
-    for (const f of all) (groups[words[0] === "all" ? shotOf(f) : name] ??= []).push(f);
+    if (!words.length) usage(); const pg = await openFilm(), all = expand(words[0] === "all" ? KEYS.shots.map(s => s.id) : words), byShot = words.every(w => w === "all" || /^s\d+$/i.test(w)), zoom = opt("zoom", null), groups = {};
+    if (zoom && zoom !== "rider" && !OBJECTS.includes(zoom)) await fail(`--zoom takes rider or one of: ${OBJECTS.join(", ")}`);
+    // the part of the picture to enlarge: the measured box of the original (nearest key frame of the shot that has one), a square with some air
+    const cut = f => { const ks = KEYS.shots.find(s => f >= s.from && f <= s.to).keys, near = [...ks].sort((a, b) => Math.abs(a - f) - Math.abs(b - f));
+      for (const k of near) { const e = KEYS.keys[k], bs = parts.map(n => e.boxes[n] || e.covered?.[n]).filter(Boolean); if (!bs.length) continue; const x1 = Math.min(...bs.map(b => b[0])), y1 = Math.min(...bs.map(b => b[1])), x2 = Math.max(...bs.map(b => b[2])), y2 = Math.max(...bs.map(b => b[3]));
+        const q = Math.min(W, Math.max(120, 1.25 * Math.max(x2 - x1, y2 - y1))), x = Math.max(0, Math.min(W - q, (x1 + x2) / 2 - q / 2)), y = Math.max(0, Math.min(H - q, (y1 + y2) / 2 - q / 2)); return [x, y, q, q].map(Math.round); } return null; };
+    // a key frame counts only if the thing is in it; other frames take the box of the nearest key frame
+    const parts = zoom === "rider" ? ["body", "board"] : [zoom], shows = f => { const e = KEYS.keys[f]; return !zoom || (e ? parts.some(n => e.boxes[n] || e.covered?.[n]) : cut(f)); };
+    for (const f of all) if (shows(f)) (groups[byShot ? shotOf(f) : "moments"] ??= []).push(f); else console.log(`frame ${f}: the original has no ${zoom} there`);
     for (const [g, fs] of Object.entries(groups)) for (let i = 0; i < fs.length; i += 4) {
       const part = fs.slice(i, i + 4), items = [], cols = part.length > 1 ? 2 : 1, rows = Math.ceil(part.length / 2);
       for (const [k, f] of part.entries()) {
-        const r = await look(pg, f), x = (k % 2) * 732, y = Math.floor(k / 2) * 672, b = has("boxes");
+        const r = await look(pg, f), b = has("boxes"), c = zoom ? cut(f) : null;
+        const x = (k % 2) * (zoom ? 972 : 732), y = Math.floor(k / 2) * (zoom ? 512 : 672);
+        if (zoom) items.push({ src: ref(f), crop: c, x, y: y + 28, w: 480, h: 480 }, { src: r.src, crop: c, x: x + 484, y: y + 28, w: 480, h: 480 }, { text: `frame ${f}   original | remake   (${zoom}, enlarged x${(480 / c[2]).toFixed(1)})`, x, y, w: 1, h: 1 }); else
         items.push({ src: ref(f), x, y: y + 28, w: 360, h: 640, boxes: b ? KEYS.keys[f]?.boxes : null }, { src: r.src, x: x + 364, y: y + 28, w: 360, h: 640, boxes: b ? Object.fromEntries(Object.entries(r.boxes).filter(([n]) => !KEYS.keys[f] || KEYS.keys[f].boxes[n])) : null },
           { text: `frame ${f}  ${(f / FPS).toFixed(2)} s   original | remake   colour ${r.colour}`, x, y, w: 1, h: 1 });
         console.log(`frame ${f} (${(f / FPS).toFixed(2)} s, ${shotOf(f)})  colour ${r.colour} (worst cell ${r.worst} at ${r.at})  remake minus original: top ${r.top} | middle ${r.mid} | bottom ${r.low}  structure ${r.structure}`);
         for (const p of r.places) console.log(`    ${say(p)}`);
       }
-      console.log("->", await layout({ w: cols * 732 - 8, h: rows * 672, items }, `shots/compare/${g}-${i / 4 + 1}.jpg`));
+      console.log("->", await layout({ w: cols * (zoom ? 972 : 732) - 8, h: rows * (zoom ? 512 : 672), items }, `shots/compare/${g}${zoom ? "-" + zoom : ""}-${i / 4 + 1}.jpg`));
     }
     await finish(errorsOut(pg) ? 1 : 0);
   }

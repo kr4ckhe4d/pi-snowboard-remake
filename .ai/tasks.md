@@ -58,11 +58,12 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   (deep carve f108, crouch f339, spin f351, arms up f510) show no gaps and no parts cutting through each other.
 - [ ] **T09 Poses, S01 to S08.** Pose keys for every shot: arms, lean, twist, look direction, board edge; weight and
   follow-through between them.
-  Done when: strips and sheets of S01 to S08 show the same pose as the original at every key frame; place and size
-  still pass.
+  Done when: `compare S01` to `S08` with `--zoom rider` show the same pose as the original at every key frame, the
+  strips move alike; place and size still pass.
 - [ ] **T10 Poses, S09 to S15.** The same, with the full spin of S10, the carve round the beanie, the hop under the
   banner and the smiling eyes at the end.
-  Done when: strips and sheets of S09 to S15 show the same pose at every key frame; place and size pass.
+  Done when: `compare S09` to `S15` with `--zoom rider` show the same pose at every key frame, the strips move alike;
+  place and size pass.
 
 ## Part 4: the things
 

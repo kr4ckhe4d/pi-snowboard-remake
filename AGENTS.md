@@ -21,9 +21,11 @@ call yourself, write the decision in `.ai/decisions.md` with one line of reasoni
 
 - **Look first.** Before building anything, open its reference pictures with the read tool:
   `reference/shots/Sxx*.jpg` for a shot, `reference/objects/<name>.jpg` for a thing. Build what you see there, not
-  what such a thing usually looks like.
+  what such a thing usually looks like. Left and right are easy to mix up in small pictures: the rider leans to the
+  side on which the centre of its `head` box lies, seen from the centre of its `board` box (`reference/keys.json`).
 - **Then compare, again and again.** Make small steps and check each one:
-  `node tools/film.mjs compare S03` (original left, remake right, plus numbers), `strip S03` (motion),
+  `node tools/film.mjs compare S03` (original left, remake right, plus numbers), `compare S03 --zoom rider` (the same
+  cut-out of both, enlarged: use it for poses, faces and texts), `strip S03` (motion),
   `object gift` (one model beside its close-ups), `still f60 --samples 48` (one full-size picture).
   **Open the sheets with the read tool and look at them.** For each sheet name the three most visible differences,
   fix the biggest, compare again. The numbers find a wrong place or a wrong colour; only your eyes find a face that
