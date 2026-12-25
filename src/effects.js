@@ -77,29 +77,29 @@ function grooveTex() {
   const g = c.getContext("2d");
   const grad = g.createLinearGradient(0, 0, 0, h);
   grad.addColorStop(0, "rgba(108,120,146,0)");
-  grad.addColorStop(0.25, "rgba(108,120,146,0.62)");
-  grad.addColorStop(0.5, "rgba(88,99,126,0.85)");
-  grad.addColorStop(0.75, "rgba(108,120,146,0.62)");
+  grad.addColorStop(0.25, "rgba(108,120,146,0.42)");
+  grad.addColorStop(0.5, "rgba(88,99,126,0.5)");
+  grad.addColorStop(0.75, "rgba(108,120,146,0.42)");
   grad.addColorStop(1, "rgba(108,120,146,0)");
   g.fillStyle = grad;
   g.fillRect(0, 0, w, h);
-  // crumbly white edges: bumps along both borders, subtle - the band is the read, the crumbs
-  // only break its edge
+  // crumbly white edges: round bumps along both borders, subtle - the furrow is the read, the
+  // crumbs only break its edge (T15f: elongated ellipses read as white spikes at grazing views)
   for (let i = 0; i < 130; i++) {
     const u = hash1(i * 2 + 11);
     const side = hash1(i * 2 + 12) < 0.5 ? 0.2 : 0.8;
     const r = 2 + hash1(i * 7 + 13) * 5;
-    g.fillStyle = `rgba(255,255,255,${0.18 + 0.3 * hash1(i * 5 + 14)})`;
+    g.fillStyle = `rgba(255,255,255,${0.14 + 0.22 * hash1(i * 5 + 14)})`;
     g.beginPath();
-    g.ellipse(u * w, (side + (hash1(i * 11 + 15) - 0.5) * 0.12) * h, r * 1.7, r, 0, 0, Math.PI * 2);
+    g.ellipse(u * w, (side + (hash1(i * 11 + 15) - 0.5) * 0.12) * h, r * 1.15, r, 0, 0, Math.PI * 2);
     g.fill();
   }
   // a few crumbs inside the band
   for (let i = 0; i < 30; i++) {
     const r = 1.2 + hash1(i * 3 + 31) * 2.5;
-    g.fillStyle = `rgba(255,255,255,${0.12 + 0.2 * hash1(i * 3 + 32)})`;
+    g.fillStyle = `rgba(255,255,255,${0.1 + 0.14 * hash1(i * 3 + 32)})`;
     g.beginPath();
-    g.ellipse(hash1(i * 3 + 33) * w, (0.35 + 0.3 * hash1(i * 3 + 34)) * h, r * 1.5, r, 0, 0, Math.PI * 2);
+    g.ellipse(hash1(i * 3 + 33) * w, (0.35 + 0.3 * hash1(i * 3 + 34)) * h, r * 1.2, r, 0, 0, Math.PI * 2);
     g.fill();
   }
   // fade towards the tail (destination-in multiplies the alpha along u)
@@ -391,18 +391,53 @@ export function makeEffects() {
 
     // ---- the groove
     const G = fx.groove;
-    if (riderVisible && G && samplePath) {
+    if (riderVisible && G && samplePath && tf >= (G.f0 ?? -1e9) && tf <= (G.f1 ?? 1e9)) {
       // a sample behind the camera plane would stretch its ribbon segment across the whole
       // screen (S12's high dive looks back along the path), so stop at the camera
       const cf = camera.getWorldDirection(_v1);
       let n = 0;
+      let lx = NaN, lz = NaN;
       for (let k = 0; k <= M; k++) {
         const s = samplePath(tf - k * (G.step ?? 2.4));
         if (!s) break;
         if ((s[0] - camera.position.x) * cf.x + (s[1] - camera.position.z) * cf.z < 0.2) break;
-        centers[k * 2] = s[0];
-        centers[k * 2 + 1] = s[1];
-        n = k + 1;
+        // slow beats put the samples closer together than the ribbon is wide: the quads then
+        // degenerate into a fan of white spikes under the board (S15 f498), so keep a minimum
+        // spacing between accepted centres (the span along the path is what the ribbon covers)
+        if (!Number.isNaN(lx) && Math.hypot(s[0] - lx, s[1] - lz) < 0.25) continue;
+        centers[n * 2] = s[0];
+        centers[n * 2 + 1] = s[1];
+        lx = s[0]; lz = s[1];
+        n++;
+      }
+      // T15f S12: from the house bend the original's trail runs back to the RIGHT and up the
+      // hill past the things, not down the path behind the board: a hand-authored run of world
+      // offsets from the board (camera looks -z through 426-454, so +x is picture-right and
+      // +z towards the camera), blended in over the dive so the switch does not pop
+      const cv = G.curve && anchor ? G.curve : null;
+      let cw = 0;
+      if (cv) {
+        cw = smooth01((tf - (cv.f0 ?? G.f0 ?? 420)) / 8);
+        if (cw > 0) {
+          const L = cv.p.length - 1;
+          for (let k = 0; k <= M; k++) {
+            const t = (k / M) * L;
+            const i0 = Math.min(L, Math.floor(t)), i1 = Math.min(L, i0 + 1);
+            const f = t - i0;
+            const dx = cv.p[i0][0] + (cv.p[i1][0] - cv.p[i0][0]) * f;
+            const dz = cv.p[i0][1] + (cv.p[i1][1] - cv.p[i0][1]) * f;
+            const cx = anchor.x + dx, cz = anchor.z + dz;
+            if (k < n && cw < 1) {
+              centers[k * 2] += (cx - centers[k * 2]) * cw;
+              centers[k * 2 + 1] += (cz - centers[k * 2 + 1]) * cw;
+            } else if (cw >= 1 || k >= n) {
+              if (cw > 0 || k < n) {
+                centers[k * 2] = cx; centers[k * 2 + 1] = cz;
+                if (k >= n) n = k + 1;
+              }
+            }
+          }
+        }
       }
       if (n >= 3) {
         const w0 = G.w ?? 0.3;
@@ -413,8 +448,11 @@ export function makeEffects() {
           const dl = Math.hypot(dx, dz) || 1e-6;
           dx /= dl; dz /= dl;
           const px = -dz, pz = dx;
-          const wk = w0 * (1 + 0.7 * (k / M)) * (1 + 0.35 * (hash1(k * 13 + 1) - 0.5));
-          const j0 = (hash1(k * 7 + 2) - 0.5) * 0.12, j1 = (hash1(k * 7 + 3) - 0.5) * 0.12;
+          // T15f: a smooth undulation, not per-vertex noise - the hash sawtooth read as a
+          // row of spikes at grazing views (S15 f498-530)
+          const wk = w0 * (1 + 0.5 * (k / M)) * (1 + 0.12 * Math.sin(k * 0.9 + 1.7) + 0.08 * (hash1(k * 13 + 1) - 0.5));
+          const j0 = (Math.sin(k * 1.7 + 0.6) * 0.6 + (hash1(k * 7 + 2) - 0.5) * 0.4) * 0.05;
+          const j1 = (Math.sin(k * 1.3 + 2.1) * 0.6 + (hash1(k * 7 + 3) - 0.5) * 0.4) * 0.05;
           const y = 0.015;
           gpos[k * 6] = x + px * (wk / 2 + j0); gpos[k * 6 + 1] = y; gpos[k * 6 + 2] = z + pz * (wk / 2 + j0);
           gpos[k * 6 + 3] = x - px * (wk / 2 + j1); gpos[k * 6 + 4] = y; gpos[k * 6 + 5] = z - pz * (wk / 2 + j1);

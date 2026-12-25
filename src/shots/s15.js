@@ -8,7 +8,9 @@ export default {
   id: "S15",
   // T15: crumbs of the hop under the banner and the low veil of the fly-past
   fx: {
-    groove: { w: 0.5 },
+    // T15f: the original's furrow is only seen from f507 on (smooth snow before); the ribbon
+    // used to stand in front of the rider as white spikes from f498 and cover the board at 502
+    groove: { w: 0.5, f0: 507 },
     crumbs: [{ f0: 503, f1: 508, n: 80, life: 20, size: 0.05, push: 1.0, lift: 1.8, grav: 7, op: 0.9, grow: 0.2, seed: 151 }],
     // T14b: the fly-past veil used to climb over the 2027 digits and wash them (the label gate
     // reads f513); keep it a low, thinner puff that stays below the banner.

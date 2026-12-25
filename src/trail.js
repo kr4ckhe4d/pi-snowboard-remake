@@ -169,6 +169,18 @@ function buildGroove(path) {
   g.computeVertexNormals();
   // the groove is snow: no shade fill (T15d)
   const m = new THREE.MeshStandardMaterial({ color: "#ded5d7", vertexColors: true, roughness: 0.95, userData: { nofill: true } });
+  // T15f: at map distance (vD 22-27 m) the rut/berm vertex colours read as the original's
+  // carved line; at the S15 close views (518-525, vD < 8 m) the same colours read as a deep
+  // blue wave, where the original's furrow is a smooth channel with a soft shade side. Mix
+  // towards a soft grey-blue by view depth: surgical, the map look is untouched.
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying float vD;")
+      .replace("#include <project_vertex>", "#include <project_vertex>\nvD = -mvPosition.z;");
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying float vD;")
+      .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.88, 0.95), (1.0 - smoothstep(6.0, 12.0, vD)) * 0.75);");
+  };
   const mesh = new THREE.Mesh(g, m);
   mesh.receiveShadow = true;
   mesh.castShadow = false;
@@ -457,8 +469,14 @@ export function makeTrail() {
   group.add(labelGroup);
 
   function update(tf, camera) {
-    group.visible = tf >= 496;
+    // T15f: the original's S15 snow is smooth until the camera turns back along the course
+    // (the furrow is seen from ~507 on, clearly at 512-525); with the group on from 496 the
+    // berms stood at point-blank range in front of the rider as white spikes (f498-502).
+    // The groove fades in over 508-512 so the turn does not pop.
+    group.visible = tf >= 507;
     if (!group.visible) return;
+    groove.material.transparent = true;
+    groove.material.opacity = smooth01((tf - 508) / 4);
     const share = trailShare(tf);
     const focal = (H / 2) / Math.tan((camera.fov * Math.PI) / 360);
     for (const m of [core, glow]) m.material.uniforms.uShare.value = share;

@@ -10,7 +10,17 @@ export default {
   // T15: the big fan of spray while it carves round the beanie in the high view
   fx: {
     // T15h2: the lit trail is a thin warm line with sparks (core ~6 px), not a broad white tube
-    groove: { w: 0.12, step: 0.8, warm: true, spark: 26 },
+    // T15f: from 420 (the house bend) the original's trail runs back to the RIGHT and up the
+    // hill past the things, not down the path behind the board: a hand-authored run of world
+    // offsets from the board (camera looks -z here, +x picture-right, +z towards it), blended
+    // in over the dive; before that the carve loop behind the board is the path trail
+    groove: {
+      w: 0.12, step: 0.8, warm: true, spark: 26,
+      curve: {
+        f0: 420,
+        p: [[0, 0], [1.6, 0.45], [3.0, 0.8], [4.2, 0.95], [5.2, 0.9], [6.0, 0.75], [6.6, 0.35], [7.0, -0.3]],
+      },
+    },
     // T15h2: the fan belongs to 398-414 (the original's 426-444 show no plume, and the old
     // 22-frame life left a veil over the rider at 444)
     spray: [{ f0: 398, f1: 414, n: 300, life: 16, size: 0.2, push: 1.8, lift: 1.6, grav: 2.2, lat: 0.8, turb: 1.1, op: 0.35, seed: 121 }],
