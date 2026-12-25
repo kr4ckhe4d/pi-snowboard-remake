@@ -24,10 +24,12 @@ function goldTexture() {
   // rendered #d09d17 sunlit and #8a5f0e in shade (metal too high), so desaturate + metal down
   // T15d round 2: the brass goes back to champagne (round 1's rho turned it green) with a slight
   // lift; the reds that dominated the box median are darkened to the original's deep crimson
-  grad.addColorStop(0, "#ddd2af");
-  grad.addColorStop(0.45, "#c7bb6d");
-  grad.addColorStop(0.8, "#b2a355");
-  grad.addColorStop(1, "#a39348");
+  // T15d round 6: the brass was a touch too dark at the gate (#a2705c vs #ae907e); the four
+  // stops lifted x1.12 in linear (uniform, so G stays <= R); the reds are NOT touched
+  grad.addColorStop(0, "#e8ddb8");
+  grad.addColorStop(0.45, "#d1c573");
+  grad.addColorStop(0.8, "#bbac5a");
+  grad.addColorStop(1, "#ac9b4c");
   g.fillStyle = grad;
   g.fillRect(0, 0, 512, 512);
   g.strokeStyle = "rgba(110,74,10,0.85)";

@@ -21,17 +21,19 @@ const K_MAX = 10;
 const lin = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 // canvas bytes are sRGB; THREE.Color components are already linear - the two must not be
 // decoded with the same function (double-decoding a dark colour makes it 12x darker and the
-// fill explodes): lumSrgb for texture pixels, lumLin for material colours
-const lumSrgb = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+// fill explodes); lin() decodes texture pixels, lumLin reads material colours
 const lumLin = (r, g, b) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 
 let _cv = null;
-// the mean linear luminance of a texture's VISIBLE pixels (alpha-weighted: a needle texture
-// on a transparent canvas would otherwise average towards black and over-fill the material)
-function mapLum(tex) {
-  if (!tex) return 1;
-  if (tex.userData.fillLum !== undefined) return tex.userData.fillLum;
-  let lum = 1;
+// the mean linear colour of a texture's VISIBLE pixels (alpha-weighted: a needle texture
+// on a transparent canvas would otherwise average towards black and over-fill the material).
+// T15d round 6: the mean COLOUR, not just its luminance - a mapped material's fill must carry
+// the map's hue (the task's "emissive = own colour x a factor"), else the uniform grey fill
+// desaturates every dark mapped thing in shade (the beanie's crimson crown read brown-grey)
+function mapAvg(tex) {
+  if (!tex) return null;
+  if (tex.userData.fillAvg !== undefined) return tex.userData.fillAvg;
+  let avg = null;
   const img = tex.image;
   if (img && img.width && img.height) {
     try {
@@ -40,18 +42,27 @@ function mapLum(tex) {
       const g = _cv.getContext("2d", { willReadFrequently: true });
       g.drawImage(img, 0, 0, 32, 32);
       const d = g.getImageData(0, 0, 32, 32).data;
-      let w = 0, s = 0;
+      let w = 0, r = 0, gg = 0, b = 0;
       for (let i = 0; i < d.length; i += 4) {
         const a = d[i + 3] / 255;
         if (a < 0.05) continue;
         w += a;
-        s += a * lumSrgb(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255);
+        r += a * lin(d[i] / 255);
+        gg += a * lin(d[i + 1] / 255);
+        b += a * lin(d[i + 2] / 255);
       }
-      if (w > 0) lum = Math.max(1e-4, s / w);
-    } catch (e) { /* a texture without pixels keeps lum 1 */ }
+      if (w > 0) avg = [r / w, gg / w, b / w];
+    } catch (e) { /* a texture without pixels keeps no fill colour */ }
   }
-  tex.userData.fillLum = lum;
-  return lum;
+  tex.userData.fillAvg = avg;
+  return avg;
+}
+
+// the mean linear luminance of a texture's VISIBLE pixels (alpha-weighted)
+function mapLum(tex) {
+  const avg = mapAvg(tex);
+  if (!avg) return 1;
+  return Math.max(1e-4, 0.2126 * avg[0] + 0.7152 * avg[1] + 0.0722 * avg[2]);
 }
 
 function fillMat(m) {
@@ -62,10 +73,16 @@ function fillMat(m) {
   m.userData.fillDone = true;
   const col = m.color;
   const lum = lumLin(col.r, col.g, col.b);
+  // the fill colour: the material's own colour, or - for a mapped material whose colour is
+  // white and carries the hue in the map - the map's mean colour. Uniform across the surface
+  // (never an emissiveMap: a dark map per-texel would sink the shade back to black)
+  const avg = m.map ? mapAvg(m.map) : null;
+  const fr = avg ? avg[0] : col.r, fg = avg ? avg[1] : col.g, fb = avg ? avg[2] : col.b;
+  const flum = avg ? 0.2126 * fr + 0.7152 * fg + 0.0722 * fb : lum;
   // k = T / luminance: the fill adds the same scene-linear luminance to every colour in shade
-  const k = Math.min(K_MAX, FILL_T / Math.max(lum, 1e-4));
+  const k = Math.min(K_MAX, FILL_T / Math.max(flum, 1e-4));
   m.userData.fillK = k;
-  m.emissive.copy(col).multiplyScalar(k);
+  m.emissive.setRGB(fr * k, fg * k, fb * k);
   // the sunlit side back to where it was: the albedo cut that cancels the fill there; a material
   // whose albedo is darker than the fill loses its albedo entirely (it then reads as the fill)
   const cut = Math.min(1, FILL_T / (mapLum(m.map) * Math.max(lum, 1e-4) * FILL_LIT));

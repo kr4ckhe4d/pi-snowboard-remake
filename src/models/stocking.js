@@ -8,9 +8,11 @@ import { TEXTS } from "../labels.js";
 import { mat, withLabel } from "./props.js";
 import { makeCanvas, toTexture, drawSnowflake, knitCanvas } from "./canvas.js";
 
-// T15d: albedo retune (things gate): a touch too light
-const CRIMSON = "#520727";
-const CUFF = "#e3a3b8";
+// T15d round 6: stocking reads a touch too light at the gate (#905e64 vs #854256); CRIMSON
+// darkened rho (0.9,0.8,0.9) in linear. The cuff was PINK - the original's cuff is the warm
+// cream the T14b note measured on the sunlit part (#cdb5ac), with the dark-crimson name on it
+const CRIMSON = "#4e0625";
+const CUFF = "#cdb5ac";
 
 function flakeTexture(seed) {
   const c = makeCanvas(128, 128);
