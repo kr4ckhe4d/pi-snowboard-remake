@@ -834,7 +834,23 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     toes to the side where the chest faces. Yours look like striped Christmas balls on black blocks.
   Done when: `check` passes goggles, skin, face and legs, and no other line gets worse; on `object capybara` and `compare S05
   S14 S15 --zoom rider` goggles, eyes, nose, hood and boots are the same things as in the original.
-- [ ] **T15h The camera in S12 and on the way to the map.**
+- [ ] **T15h1 The closing map: S16 cameras and the leaning things.** (split of T15h session 86: the
+  map half - shape 15 misses, place/between 37, horizon 543/546, most of the size misses at 534-550)
+  Lean all ten map things back by (camera pitch - ~33 deg) as the camera rises, so every front face
+  is seen from ~30 deg above like the original's (shape: banner2027 x4.47, wreath x2.41, stocking
+  x1.81, snowman x1.54, banner2026 x1.50 at 560/594); re-solve the S16 cameras at 534-554 from the
+  eight thing boxes + banner boxes in keys.json (the 546 camera must not sink and drift back: the
+  course fills the frame, gift at y 71, banner2027 at y 1100), horizon above at 534-550; the S17
+  resting camera (h 22.15, pitch 68.8) stays. Done when: `check` passes shape, between and the S16
+  part of place/horizon/size, and `compare S17` shows every thing on the map recognised at a glance.
+- [ ] **T15h2 The camera in S12.** (split of T15h session 86: the S12 half + trail/shadow polish)
+  horizon "above" at 405-444 (re-solve the five cameras steeply pitched so no sky shows, near-left/
+  right trees cut by the top edge as the original's band, re-fit rider under them, re-run the head
+  solve); the lit trail a thin warm line with sparks (core ~6 px) and a few soft tree shadows from
+  the left instead of hard stripes. Done when: `check` passes horizon and no line that passed fails;
+  `strip S12` shows the same views as the original.
+- [~] **T15h The camera in S12 and on the way to the map.** (superseded by T15h1/T15h2; kept for its
+  trail/shadow and place->10% bullets)
   - `horizon` can now be "above": the camera looks down so steeply that snow and trees reach the top edge (S12 from f405 to
     f444, S16 from f534, S17). In S12 yours shows sky and white hills there. The original shows the slope the rider came
     down: the groove in wide curves, things small beside it, trees only along one edge.
