@@ -1656,3 +1656,33 @@ Session 7 (T03a finish, strips S09-S11):
   (it did at 0.44). World-shot banners did not move: S01 boxes byte-identical, S15 4% shorter
   (157->151 at 504, 218->209 at 522 - closer to the original's 150/209), glyphs slightly bigger
   (the things gate's banner2026 tan share improved 11->12%).
+
+## Session 94 - T15m (chest/hands/neck) design decisions
+- Chest channel: body +z = (camera dir made square to the jacket axis u) rotated about u by the
+  keys.json `chest` angle (linear interpolation like the gate's chestAt, clamped at shot ends).
+  Body x = u x z (right-handed). Shots without chest keys (S16/S17) keep the old boot-line basis.
+- Head: world rotation preserved exactly via headQ' = q_new^-1 * q_old * headQ (q = body world
+  basis quaternion). Head centre X and axis u are unchanged by the chest basis, so the head solve,
+  face, goggles, posture and all head boxes do not move - no head re-solve needed.
+- Toes/flip: when the angle between the chest direction and the board's toe direction (board +z
+  in world) exceeds 80 deg, the board + boots get a half turn about the board's OWN upright axis
+  (post-multiply the board quaternion by Ry(180) - deck normal unchanged, so slope/side/ground are
+  untouched and turned() reads it as no turn). Where still > 80 deg after the flip (pre-flip angle
+  in (80,100)), the chest is turned up to 28 deg towards the toes (within the 45 deg chest budget).
+  Probe per frame first; if S07/S10 spins toggle the flip, freeze it per shot there.
+- Hands: body.userData.hands = [armL mitten, armR mitten] (armL on body -x first, per the gate).
+  Aim: target pixel from keys.json hands mapped through the head-box similarity the gate uses
+  (to = q + (o-p)*w/w0); ray from the camera through it meets the sphere of the arm's fixed length
+  (0.235 body units * world scale) about the shoulder; take the hit in front of the chest and on
+  the arm's own side, else the nearest point. Head box computed at runtime from a cached list of
+  head-local vertices (exact replica of the tool's MEASURE walk, stride 1 under 4000 verts) so the
+  aim cannot go stale when the neck scale or cameras move. Interpolate target data linearly
+  between the hands keys; a hidden (null) hand follows its neighbours' direction.
+- Neck: the failing frames are the D > Lmax branch (line of sight passes the boots farther than
+  straight legs + torso reach) where the torso stretches. Fix = scale the body (jacket+head+arms,
+  about the body origin unifyRider derives) by the measured ratio factor, typed as a `neck`
+  channel multiplying riderScale in the 8 affected shots; the head centre X is re-derived by
+  unifyRider so the head box grows with the body ("cures both"). Tune g per range by probing
+  reach()[3] per frame; the gate allows 5 misses of 517.
+- Data provenance: reference/keys.json numbers are typed into src/riderdata.js by
+  scripts/make-t15m-data.mjs (the page never loads reference/).

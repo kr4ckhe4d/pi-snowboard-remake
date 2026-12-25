@@ -3,83 +3,107 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-Session 93: **T15h4 DONE** (banner cloth proportions). banner.js re-parented - the gold trim lines,
-studs and digit mesh are now CHILDREN of the cloth (userData.clothParts = [cloth] only), so the
-existing mod.clothY fy can grow the whole banner vertically with its trim at the cloth edges and
-the digits filling the cloth; the digit plane is the cloth height (0.42, was 0.44 and pinned the
-measured box) and the glyphs were enlarged via a new `fill` option on textCanvas (0.75 for the
-banner digits, default 0.62 kept for every other label). scripts/solve-t15h3.mjs was rewritten
-(matrixWorld walk of the live objects; q bisected on width, fy on height) and re-typed: s16
-scaleRoot + new clothY tracks, s17 ramps q and fy from the 554 join values to the 560 solved
-values over 555-560 (the camera settles there; the original's own banner grows 18->24 px between
-554 and 560). Result: EVERY S16/S17 banner box now matches the original in width AND height
-(sizeX 1.00-1.01 at 531-594; resting cloth height ratio 24/24 = 1.00, was 0.82-0.91; 554 18/18
-and 22/22). World banners unmoved: S01 boxes byte-identical, S15 4% shorter (157->151 at 504,
-218->209 at 522 = closer to the original's 150/209), glyphs slightly bigger (things gate
-banner2026 tan share 11->12%). Full check out/check-t15h4-s93-run1.log: failing set IDENTICAL to
-the session-92 baseline out/check-t15h3-s92-run2.log (the 9 external lines only), place p50 1.2 /
-p90 2.9 (2 >10% = accepted S10 bells), between 6/313, shape 139/139, size 95%, things 12/12,
-labels weakest x0.51 unchanged, colour 11.9/24.1 unchanged. Looked at: compare S17 sheet (resting
-cloth as tall as the original's, digits filling it), compare S16-2 (mid pull-back 540-550: cloth
-and digits read, trim on the cloth, no float), 4x crops of both banners at 560, world stills f24/
-f54 crops. 526 clipped box: sizeX 0.81 (in band), centre 8% off - accepted, see decisions.
-Commits this session: banner.js/canvas.js/solve/shot files + check log + tick + handoff.
+Session 94: **T15m PARTIAL - mechanism BUILT and verified, then REVERTED to baseline** because it
+regressed `legs` (a line that passed at baseline). The whole T15m mechanism (chest basis + toe
+flip + head compensation + hands aim) lives in `out/t15m-s94/main.js` and
+`out/t15m-s94/capybara.js` - restore with `cp out/t15m-s94/main.js src/main.js && cp
+out/t15m-s94/capybara.js src/models/capybara.js` (src/riderdata.js is already in place and
+generated). What the three check runs with the mechanism showed (out/check-t15m-s94-run1/2/3.log,
+judged against the baseline out/check-t15h4-s93-run1.log):
+- **chest: PASS in EVERY frame** ("the front of the jacket faces the same way as in the original
+  in every frame"). Spot values match exactly: f0 -40, f54 -30, f204 +35 (=-325 wrapped), f351
+  +170, f498 -50. NOTE: the chest gate passes INDEPENDENT of the toe flip (the basis z = R_u(a)*c
+  is flip-independent) - the flip only serves stance/legs.
+- **stance: PASS** 14/517 with the flip (limit 26).
+- **face: 3/85 - IDENTICAL to baseline** (102/108/144/150 are the pre-existing fails): the head
+  compensation (headQ' = qBody^-1 * qOld * headQ) is exact; the head solve does NOT need re-running.
+- **legs: FAIL 7-8/517 (baseline 3: frames 195/273/357)** - THE REGRESSION. New fails: 107/108
+  (S04), 194/195 (S07), 393/394 (S12), all "the hem is beside the board" (reach()[2] > 70 deg,
+  the angle of hem-to-boots vs the board upright). These are flip frames. 273 (baseline fail) got
+  FIXED by the flip. Three boot-bbox z-shift variants (-0.0125 -> 7, -0.0098 -> 8, 0 -> 8) did not
+  settle it: the M-shift theory is inconclusive. NEXT SESSION: probe reach()[2] + flip-active +
+  angle(u, boardUp) at 107/108/194/393 in-page, bisect the baseline with git stash, then fix -
+  candidates: raise TOE_MAX only where angle(u, boardUp) is near 70 (unifyRider has both), make the
+  flip a TYPED per-shot channel (the task lists "all of S01, all of S06, S15 up to f498" as fixed
+  segments - maybe the trial froze flips per shot instead of toggling per frame), or flip about the
+  world vertical. legs must return to <= 5.
+- **hands: FAIL 39-40/133 (need <= 19; 72% within 0.35 head widths)** - mechanism works (all 133
+  measured, no "missing") but ~20 hands are 0.43-0.58 off. Worst: 354/351/357/360 (S10 spin),
+  192/204 (S07 spin), 78/84/90 (S04 crouch, the "second" hand), 393 (S12), 384/372/392 (S11),
+  487 (S14), 231 (S08), 282 (S10). Probe the aim geometry at the worst frames: is the ray missing
+  the shoulder sphere (nearest-point branch off), picking the wrong sphere hit, or is the target
+  mapping (p/w interpolation between hands keys) stale at spin frames? ARM_REACH = 0.235 may be
+  too short for some targets (mitten can only reach the sphere surface).
+- **neck: FAIL 67-70/517 - the `neck` channel is NOT typed yet** (the mechanism only wires it:
+  rk = riderScale * neck). Plan: probe reach()[3] per frame 0..516 in-page (TURNS-style loop), type
+  a `neck` track into s03/s04/s05/s06/s09/s10/s12/s15 over the failing ranges (54-68, 102-113,
+  121-128, 150, 242-250, 273-288, 393-394, 497-516) with factors ~1.15-1.35 (task's numbers: f54
+  1.26, f102 1.22, f126 1.19, f249 1.16, f282 1.33, f499 1.19); scale the body and the head box
+  grows with it ("cures both" the neck ratio and the small-head reads f54 x0.63 / f126 x0.73);
+  iterate until <= 5 misses. The head CENTRE X is re-derived by unifyRider, so watch posture/place
+  after typing.
+- Everything else at baseline: place p50 1.2 / p90 2.9, size 95%, between 6/313, shape 139/139,
+  ground/slope/side/steady/boots/goggles/skin/things/glow/labels/texts/player/errors PASS; the 9
+  external fails (seen/extra/backdrop/trees/snow/colour + chest/hands/neck before) owned by
+  T15m/T15n/T15f/T15e/T05c.
+Commits this session: riderdata.js + generator + decisions + three check logs + snapshots + tick +
+handoff (src reverted - the mechanism is in out/t15m-s94/, NOT in src at the end of session 94).
 
-## What session 93 changed (do not revert)
-- `src/models/banner.js`: trim/studs/digits children of the cloth; clothParts = [cloth]; digit
-  plane 0.42; withLabel called BEFORE re-parenting the digits under the cloth (withLabel does
-  group.add(mesh) - it re-parents!).
-- `src/models/canvas.js`: textCanvas gained `fill` (default 0.62 - every other label unchanged).
-- `scripts/solve-t15h3.mjs`: rewritten (matrixWorld walk, q+fy bisections; clipped boxes still fit
-  height - imperfect at 526, accepted).
-- `scripts/banner-boxes.mjs`: frames now passable as argv (world probes pass their own frames).
-- `src/shots/s16.js`: scaleRoot re-solved (2026 ... 546 0.7654 / 550 0.7654 / 554 0.6838; 2027
-  526 1.1998 ... 554 0.5582) + NEW clothY tracks (2026 546 1.0802 / 550 0.9758 / 554 0.8942;
-  2027 534 0.9735 / 537 0.9165 / 540 1.2138 / 543 1.0634 / 546 1.1773 / 550 1.0772 / 554 1.4005).
-- `src/shots/s17.js`: scaleRoot tracks [[555,0.6838],[560,0.7392]] / [[555,0.5582],[560,0.6228]]
-  and clothY tracks [[555,0.8942],[560,1.1046]] / [[555,1.4005],[560,1.3608]] (were constants
-  0.71/0.59). The 554/555 join values are EQUAL in both files - keep them equal in any edit.
-- The rack-focus tracks/constants from session 92 (s16 focus track 60@526->24@554, s17 focus 24)
-  are UNCHANGED - focus does not move geometry.
+## What session 94 changed (do not revert)
+- `src/riderdata.js` (GENERATED, committed): chest keys, hands keys (original mitten pixels + the
+  original head box centre/width the gate maps them through) for S01-S15, plus `chestAt(id, f)`
+  and `handsAt(id, f)` - linear interpolation clamped at the ends (the chest gate's way); a hidden
+  (null) hand follows its neighbours' direction. Regenerate with `node
+  scripts/make-t15m-data.mjs` if keys.json changes; the page must NEVER load reference/.
+- `scripts/make-t15m-data.mjs`: the generator (reads keys.json, writes src/riderdata.js).
+- `out/t15m-s94/main.js` + `out/t15m-s94/capybara.js`: the FULL mechanism (see Next step). NOT in
+  src - restore by copying. The snapshots include the boot-group z-shift -0.0098 (see gotchas).
+- `.ai/decisions.md`: the session-94 design decisions (chest construction, head compensation,
+  flip rule, hands aim, neck plan).
 
-## Next step (session 94)
-Next task: **T15m** (chest/hands/neck; the first open task whose deps are met - T05c's deps are
-not). It is a long task with an external recipe in tasks.md (body turn from a `chest` channel,
-mittens aimed at `hands`, neck length factor; keys.json has chest/hands). It moves the rider
-rig, so after typing: re-run the head solve (scripts/solve-head.mjs + type-head.mjs) ONLY if head
-origin/aim moves, watch things/place/legs/stance/face, and finish with a full check judged against
-out/check-t15h4-s93-run1.log. Other open tasks: T15e (trees), T15f (snow/spray/seen), T15n
-(backdrop/extra), T17 (music), T18-T22. Do NOT chase the 9 external fails under other tasks.
-Optional polish still open from T15h4 (NOT done-when, accept or hand on): the 526 clipped box
-(sizeX 0.81, centre 8% - the solver's clipped-branch fit); the fy zigzag at 537-550 chases small-
-box measurement noise (cloth height wobbles a little mid pull-back); banner2026 centres 12-38 px
-high and S16 534 dx residuals (pre-existing, inside budget).
+## Next step (session 95)
+1. Restore the mechanism: `cp out/t15m-s94/main.js src/main.js && cp out/t15m-s94/capybara.js
+   src/models/capybara.js`. Smoke: `node tools/film.mjs eval` a seek at f0/f204/f351 and read the
+   chest angle (expect -40 / +35 / +170) and body.userData.hands (two pixels, not "missing").
+2. Fix the legs regression (frames 107/108/194/393, "hem beside the board"): probe in-page at
+   those frames - reach()[2], whether the flip is active (board.quaternion vs the channel Euler),
+   angle(u, boardUp) - and bisect the baseline (git stash) to see what the flip changed there.
+   Fix so legs <= 5 (baseline 3: 195/273/357) with stance still passing (limit 26, was 14 with the
+   flip). The task's own words: "all of S01, all of S06, and S15 up to f498 (running out until
+   f504)" flip - a typed per-shot flip channel is a candidate design.
+3. Type the neck channel (plan above), re-probe reach()[3] until the neck gate passes (<= 5 of
+   517 misses).
+4. Tune the hands aim until <= 19/133 miss (probe the worst frames listed above).
+5. Full check judged against out/check-t15h4-s93-run1.log (no passing line may fail), then
+   `compare S03 S05 S08 S10 S12 --zoom rider` sheets looked at one by one (the done-when's second
+   clause). Done when: check passes chest, hands, neck, stance, steady, legs, face, posture,
+   goggles, boots and no other line gets worse; the five compare sheets show the same poses.
+Other open tasks after T15m: T15e (trees), T15f (snow/spray/seen), T15n (backdrop/extra), T17
+(music), T18-T22. Do NOT chase the external fails (seen/extra/backdrop/trees/snow) under other
+tasks; colour mean = T05c/T19-T21.
 
 ## Probe workflow (BUILT + VERIFIED - reuse, do not rebuild)
 1. Things loop: `node scripts/things-boxes.mjs > /tmp/measure-all.js && node tools/film.mjs eval
    "$(cat /tmp/measure-all.js)" > /tmp/things-boxes.json`. Stills MUST be at `--samples 4`.
    `python3 scripts/things-gate.py [--all]` (2 s). /tmp/frame-list.txt = the 99 key frames outside S16/S17.
 2. Banner boxes: `node scripts/banner-boxes.mjs [frames...] > /tmp/banner-boxes.js && node tools/film.mjs
-   eval "$(cat /tmp/banner-boxes.js)" > /tmp/banner-boxes2.json` (samples 1, geometric boxes only;
-   frames optional since session 93 - world probes pass e.g. `24 31 504 519 522`).
+   eval "$(cat /tmp/banner-boxes.js)" > /tmp/banner-boxes2.json` (samples 1, geometric boxes only).
 3. **The replica DISAGREES with the real gate on hex clustering**. Use it ONLY for per-thing
    direction; the FULL check is the authority for accept/reject; bisect by full check.
 4. Look at renders: crop boxes (orig vs remake) with PIL and open with read. FRAMES are 720x1280
    PORTRAIT; boxes [x1,y1,x2,y2]; stills saved as shots/still/NNNN.jpg (4-digit). reference/frames
    are 3-digit zero-padded (024.jpg). compare --zoom rider sheets land in shots/compare/<shot>-rider-N.jpg.
-   For digit readability crop [250,95,430,195] (2026) / [250,1015,430,1125] (2027) at 4x from
-   shots/still/NNNN.jpg vs reference/frames/NNN.jpg - the session-92/93 recipe.
 5. `check` opens its player page at the END of the run (a fresh fetch of src/): never edit src/
-   while a check is running; .ai/ files and scripts/ are safe.
-6. Purity probes: snapshot scene state with COPIED values (live o.matrixWorld references alias and
-   fake purity). Pixel probes: in-page same-task `canvas.toDataURL()` right after seek() works.
+   while a check is running; .ai/ files and scripts/ are safe. A check takes ~2.5 min - run it in
+   the background with `& sleep 150` and grep the log.
+6. Purity probes: snapshot scene state with COPIED values. Pixel probes: in-page same-task
+   `canvas.toDataURL()` right after seek() works.
 7. git stash / checkout one file for bisects is safe (remember to restore).
-8. In-page solvers: seek per frame, recover the live transform chain from the page, project
-   candidates with cam.matrixWorld inverse + projectionMatrix, bisect. solve-t15h3.mjs is the
-   template (now matrixWorld-based: set candidate state on the live objects, updateWorldMatrix,
-   walk with o.matrixWorld).
-9. Distances for focus/CoC work: eval probe of `F.camera.position.distanceTo(obj.getWorldPosition())`
-   per object per frame. Resting S17: 2026 27.0 m, 2027 22.1 m, things 22.9-26.9 m, constant over 554-674.
+8. In-page solvers: seek per frame, recover the live transform chain, project candidates with
+   cam.matrixWorld inverse + projectionMatrix, bisect. solve-t15h3.mjs is the template.
+9. Chest/hands/neck probes: the gate's own formulas are in tools/film.mjs lines ~226-234 (REACH,
+   chest(), HANDS, handsSay, chestAt) - copy them into an eval payload verbatim (the
+   banner-boxes.mjs pattern extracts MEASURE from the tool the same way).
 
 ## The lit-label recipe (T14/T14b/T16 - keep it)
 A label reads only if (a) its glyph TEXTURE is white so the lit colour (over-driven above 1) can
@@ -88,23 +112,21 @@ MeshStandardMaterial labels need an emissive drive. withLabel sizes the halo fro
 geometry.boundingBox. NOTE withLabel SETS the material colour to the `unlit` argument at every
 unlit frame - to change an unlit digit/label colour you must change the withLabel unlit argument,
 not just the material in the factory. NOTE withLabel does group.add(mesh) - it RE-PARENTS the mesh
-into the group; re-add it under its intended parent afterwards (session 93 bug).
+into the group; re-add it under its intended parent afterwards.
 
 ## Measured numbers
-- Session-93 check (out/check-t15h4-s93-run1.log): gate set identical to session-92 baseline;
-  place p50 1.2 p90 2.9, >10% = 2 (S10 bells), between 6/313, shape 139/139, size 95%, things 12/12,
-  colour mean 11.9 worst 24.1 (pre-existing, T05c); banner boxes: 526 0.81, 531-594 1.00-1.01
-  (both banners); world 24/31 identical to pre-session, 504 151/150, 522 209/209.
-- Session-91 banner probe (superseded by session 93's re-solve): centres dy -40..+76 px, dx <= 66 (534).
+- Session-94 check WITH the mechanism (out/check-t15m-s94-run3.log): chest PASS every frame,
+  stance 14/517, face 3/85 (= baseline), legs 8/517 (regression), hands 39/133, neck 68/517,
+  place p50 1.2/p90 2.9, size 95%, everything else = baseline.
+- Session-93 baseline (out/check-t15h4-s93-run1.log): gate set = the 9 external lines; place
+  p50 1.2 p90 2.9, between 6/313, shape 139/139, size 95%, things 12/12, colour 11.9/24.1.
 - keys.json S12 "above" keys: 405/414/426/435/444; horizon PASS since session 90.
 - Lit windows (keys.json `lit`): gift 62-87, snowman 102-119, bauble 142-169, stocking 217-234,
   bell 284-302, wreath 323-339, beanie 380-406, house 423-465, banner2027 508-525, goggles 450-463.
-  NONE in S16/S17 - sharpness/focus changes cannot move labels or glow.
-- Original banner aspects: world shots ~4.2-4.3 (frames 0-31, 504-516); resting map 3.75/3.88
-  (560/594); mid map 3.4-5.75 (noisy small boxes). Our world cloth 1.81x0.42 = 4.31.
+- Original banner aspects: world shots ~4.2-4.3; resting map 3.75/3.88. Our world cloth 1.81x0.42 = 4.31.
 
 ## Rubric scores
-Not reviewed (T15h3/T15h4 are map-scale tasks; rubric scored in T18-T22).
+Not reviewed (T15h3/T15h4/T15m are rig/map tasks; rubric scored in T18-T22).
 
 ## Calibration (reuse this)
 - **The size gate** = sqrt(remake box area / original box area), in [0.75,1.33] on >=90% of the
@@ -114,10 +136,23 @@ Not reviewed (T15h3/T15h4 are map-scale tasks; rubric scored in T18-T22).
   original centres, at most 9 of ~313 may miss (only CENTRES).
 - **The shape gate** = width-to-height of each thing box beside the original's, wanted x0.69-1.45,
   at most 2 of ~133 may miss.
+- **The chest gate**: every frame f <= 516 with a chest key in its shot; the measured angle (body
+  +z vs the camera direction, both made square to the body's +y column, in degrees about that
+  column: 0 towards us, -90 left edge, +90 right edge, 180 away) must be within 45 deg of the
+  LINEAR interpolation of the shot's chest keys (clamped at the ends) in >= 90% of frames.
+- **The hands gate**: body.userData.hands = [mitten on the body's -x side, the other]; at the 84
+  hands key frames the projected mittens are compared with the original's pixels mapped through
+  the head boxes: to = q + (o - p) * (w_remade / w_orig) (centres p/q, widths w); >= 85% of the
+  ~133 hands within 0.35 head-widths.
+- **The neck gate**: reach()[3] = |head middle - hem| / |body matrixWorld column 1|, per frame
+  0..516; within 12% of its median in all but 5 frames. It is scale-invariant in the normal
+  branch; it grows only when the line of sight passes the boots farther than straight legs +
+  torso reach (the D > Lmax branch) - the neck channel (body scale) cures it by lengthening the
+  reach.
 - **keys.json boxes are "the visible part only"**; `covered` boxes are not counted. MEASURE is
   geometry-based (sprites excluded, transparent<0.1 excluded, clipped boxes counted as drawn) -
-  SHARPNESS/FOCUS MOVES NO GEOMETRIC GATE (verified sessions 92/93). MEASURE walks every drawn
-  mesh under the root INCLUDING child meshes and the transparent digit plane (opacity 1 counts).
+  SHARPNESS/FOCUS MOVES NO GEOMETRIC GATE. MEASURE walks every drawn mesh under the root INCLUDING
+  child meshes and the transparent digit plane (opacity 1 counts); the body box includes the boots.
 - **The things gate**: per thing k-means-ish colour groups of the middle 80% of the box over ALL
   key frames outside S16/S17; at most 12 total. check renders key frames at 4 samples.
 - **horizon "above"** = CAMERA-ONLY metric: is = (1 - tan(pitch)/tan(fov/2))/2; "above" needs is <= 0.02.
@@ -126,33 +161,46 @@ Not reviewed (T15h3/T15h4 are map-scale tasks; rubric scored in T18-T22).
   fix that. Do not try to fix map sizes with camera distance alone.
 - **FPS = 30**; still/compare/strip frame args need the `f` prefix; `still` only overwrites listed frames.
 - **The face/goggles/legs/stance/posture/ground/boots/side/slope/steady gates** as in
-  tools/film.mjs; the external gates chest/hands/neck/seen/extra/backdrop are owned by
-  T15m/T15n/T15f; trees by T15e; snow by T15f; colour mean by T05c.
+  tools/film.mjs; the external gates seen/extra/backdrop are owned by T15f/T15n; trees by T15e;
+  snow by T15f; colour mean by T05c.
 - Lens CoC at rest with lens 0.06: ~3 px on the 22.1 m cloth at focus 60, ~0.4 px at focus 24.
-  mod.focus may be a number, a track (timeline.js track()) or a function (tf, camera) - film.js
-  line ~214.
 
 ## Gotchas (carry forward every one that still applies)
-- **The 554->555 join is seamless by typed equality**: s16 scaleRoot@554 (0.6838/0.5582) and
-  clothY@554 (0.8942/1.4005), place y 0, the focus value at 554 (24 in both files) and the s17
-  555 ramp starts must stay equal - check any banner/focus edit against both files.
-- **Banner trim/studs/digits are CHILDREN of the cloth** (session 93): the clothParts scale
-  (s, s*fy, s) carries them; do NOT re-flatten them into the group - the trim would pin the box
-  again and float inside a taller cloth. clothParts = [cloth] is the whole list.
-- **The digit plane is the cloth height (0.42)**; before session 93 it was 0.44 and pinned the
-  measured box above the cloth. Glyph fill = textCanvas `fill` (0.75 banner, 0.62 default).
+- **T15m mechanism (out/t15m-s94/)**: unifyRider(rider, camPos, chestDeg) builds the chest basis
+  z = R_u(chestRad) * c (c = camera dir made square to the jacket axis u), x = u x z; the head
+  compensation headQ' = qBody^-1 * qOld * headQ keeps the head's WORLD rotation exact (face 3/85 =
+  baseline - verified). qOld MUST be computed from the UN-flipped boot line (it is the baseline
+  body orientation the head solve was done against). The flip (board.quaternion.multiply(A_FLIP),
+  local Ry(180): deck normal unchanged, so slope/side/ground/turned() hold) is what regressed
+  legs - see Next step.
+- **The chest gate is flip-independent**: the basis z faces the chest angle regardless of the
+  board. The flip exists only for stance/legs. Do not "simplify" by dropping the basis when the
+  flip does not fire.
+- **applyShot resets head.rotation.x/y/z (Euler) every call**, so the compensated head.quaternion
+  cannot leak across seeks; body.rotation.x/y/z are reset the same way (x = fold, y = 0, z = lean).
+  Any NEW derived transform needs the same audit (the repeat gate catches leaks).
+- **Boot bbox z-centre ~ +0.0098** (toe sphere +0.1425, lower strap -0.123): relevant to any
+  half-turn-of-the-board work (the boots'-midpoint M shifts by 2*c_z under a local Ry(180) when the
+  bbox is not z-symmetric). The snapshots carry bg.position.z = -0.0098 - keep or remove it per
+  what the legs probe shows.
+- **aimHands runs after the second bridgeLegs and before the ground trick** (the trick scales about
+  the camera, so the mitten stays on its ray). headBoxScreen replicates the tool's MEASURE head
+  walk exactly (stride 1 under 4000 verts, clamped, rounded) - keep it in sync if MEASURE changes.
+- **riderdata.js is GENERATED** - edit scripts/make-t15m-data.mjs, not the js; the page must never
+  import from reference/.
+- **The 554->555 join is seamless by typed equality**: s16/s17 scaleRoot + clothY join values and
+  the focus 24 must stay equal in both files for any banner/focus edit.
+- **Banner trim/studs/digits are CHILDREN of the cloth** (clothParts = [cloth]); the digit plane
+  is the cloth height (0.42); glyph fill = textCanvas `fill` (0.75 banner, 0.62 default).
 - **Rack focus is the crisp-digits lever, not scale**: q/fy scale the box; focus removes the blur.
-- **z-sliding a map banner to move its centre**: leverage is sane at the S16 middle cameras
-  (534-550) and DEAD at 554/560 (banner nearly under the resting camera). py (place y) instead
-  FLOATS the base off the snow - py 0 is the honest choice; accept the residual centre offsets.
-- **S06 144/150 head keys are deliberate pre-solve** (face mass in the bauble window). type-head.mjs
+- **S06 144/150 head keys are deliberate pre-solve** (face mass in the bauble window); type-head.mjs
   re-types ALL shots from a fresh solve - ALWAYS restore those two keys after any full head re-type.
-- **S12 wreath world moved ~6 m nearer at 426-444** (steep-camera layout). The 450/454 wreath keys
-  are unchanged for the S12->S13 cut; do not "fix" the 444->450 jump without checking the cut.
+  The head solve does NOT need re-running for T15m (the head world transform is unchanged).
+- **S12 wreath world moved ~6 m nearer at 426-444**; the 450/454 wreath keys are unchanged for the
+  S12->S13 cut; do not "fix" the 444->450 jump without checking the cut.
 - **effects.js groove material swap is per-frame state (gmapWarm)**; the trail spark emission
-  re-sets the spark draw range AFTER the pool loop; keep that order if you touch update().
-- **banner posts (extras) scale by s*srv** (main.js ~402): keep the post scaling consistent with any
-  scale change or the posts tower over / sink into the cloth.
+  re-sets the spark draw range AFTER the pool loop; keep that order.
+- **banner posts (extras) scale by s*srv** (main.js ~402).
 - **out/s16-cams.json holds the s88 RELATIVE solve** (misleading). Absolute typed values: src/shots/s16.js.
 - **Size ratios are remake/original** - a too-big thing needs its scale DOWN.
 - **Head keys change the rider SILHOUETTE against every measured box it passes**: after ANY head
@@ -186,14 +234,15 @@ Not reviewed (T15h3/T15h4 are map-scale tasks; rubric scored in T18-T22).
 - **The fitter's camera looks from +z toward -z: a SMALLER prop z is FARTHER**; freeY when off vertically.
 - **Hill decor top = 0.7 * s * sy**; a prop standing on it needs y ~ top - 0.05.
 - **The tool lands commits mid-session**: never let a gate that PASSED at a baseline fail;
-  references: out/check-t15g-start.log ... out/check-t15h3-s92-run2.log, and now
+  references: out/check-t15g-start.log ... out/check-t15h3-s92-run2.log,
   out/check-t15h4-s93-run1.log (the current baseline).
 - **THREE.Color is linear; canvas pixels are sRGB.** A mapped material's emissive must not ride a
   dark map per-texel; keep the fill uniform. The fill lifts every box median: after any global
   light change re-tune gated albedos.
 - **ALWAYS seek per frame in an in-page solver.** Page smoke test after ANY typing change.
 - **Re-run the head solve after ANY change to bodyTurn/yaw/lean or that moves the head origin**
-  (and after any unifyRider change) - and re-check things/place after typing.
+  (and after any unifyRider change) - and re-check things/place after typing. EXCEPTION: the T15m
+  head compensation keeps the head's world transform EXACTLY (verified face 3/85) - no re-solve.
 - The object sheets light the model neutrally: judge things by probe/gate numbers, SHAPE by sheets;
   judge COMPARE-sheet colours from full-res still crops.
 - **A transparent material can only blend TOWARDS its own lit colour**; MeshBasicMaterial has NO emissive.
@@ -212,7 +261,9 @@ Not reviewed (T15h3/T15h4 are map-scale tasks; rubric scored in T18-T22).
 - **bridgeLegs() adds the tuck to rider.body.position.y - nothing may set body.position.y after.**
 - **s03's rider pos is the module-level `const riderPos`**. **Dense pos/lean/boardOff tracks are
   linearly re-interpolated between new fitted keys.** NOTE: track() is a Hermite spline with
-  tangents (NOT linear) - values BETWEEN keys are not simple lerps; probe the page for exact captured values.
+  tangents (NOT linear) - values BETWEEN keys are not simple lerps; probe the page for exact
+  captured values. (The chest channel is the exception: the gate interpolates LINEARLY, and
+  riderdata.js does too.)
 - **boardOff z is root-local and the root is yawed** - compensate with pos keys.
 - **The T15 transient groove needs riderVisible AND a path point in front of the camera.**
 - The map lean keeps the 3D centre, not the screen centre: re-check place on S17 after any lean change.
@@ -223,20 +274,22 @@ Not reviewed (T15h3/T15h4 are map-scale tasks; rubric scored in T18-T22).
 - **banner2027 in S16 is special**: per-key place z (bz slide) + scaleRoot shrink + clothY fy + posts scale s*srv.
 
 ## Known problems / blockers
-- **External failing gates** (T15m chest/hands/neck, T15n extra/backdrop, T15f seen/snow, T15e
-  trees): all fail at baseline; do not chase under other tasks.
+- **External failing gates** (T15n extra/backdrop, T15f seen/snow, T15e trees): all fail at
+  baseline; do not chase under other tasks. T15m owns chest/hands/neck - chest is DONE in the
+  mechanism (out/t15m-s94/), hands/neck are the open work.
 - **T05c (pre-existing)**: colour mean ~11.9 - owned by T19/T20/T21 EXCEPT S02.
 - **T15i residuals (accepted)**: 264 sliver; 272 size x0.79; 327/333 far specks; S12 trail thin.
 - **T15g2 residuals (accepted)**: S10 339-347 board underside (T20); S10 353 rider ~half size (T20);
   S05 upright arms-out (T19); S12 393/399 torso floats left of the boots (T19/T20).
 - **Camera framing residuals**: f333 wreath clips (T20); f459 arm covers house sign (T21); f513
   banner2027 digit overlapped (T21); S16 546 compressed (accepted); ornaments lose chroma at 660-674.
-- **T15h4 residuals (accepted)**: 526 clipped box sizeX 0.81 + centre 8% (solver clipped-branch
-  fit); fy zigzag 537-550 chases small-box noise (cloth height wobbles mid pull-back); banner2026
-  centres 12-38 px high (compressed course); the resting trail reads thicker than the original's
-  thin line (S17 - trail shape = T15f family).
+- **T15h4 residuals (accepted)**: 526 clipped box sizeX 0.81 + centre 8%; fy zigzag 537-550 chases
+  small-box noise; banner2026 centres 12-38 px high; the resting trail reads thicker than the
+  original's thin line (S17 - trail shape = T15f family).
 - **Owed offline-only**: s04 fitLock O-map boardYaw at 78/84/90.
 - side gate: 102 S04 is a miss (2/46, PASS at the 90% limit) - watch it.
 - S06 144/150 head gaze is pre-solve on purpose (things merge) - re-test things before touching those keys.
 - S12 residual views: 393/399 horizon row smaller than the original's; shadow bands a touch strong;
   spray shape (grains vs cloud) = T15f.
+- face gate pre-existing fails: 102/108 S04 tilt (+25/+29 vs +4), 144/150 S06 T place - identical
+  at baseline and with the T15m mechanism (the head does not move).

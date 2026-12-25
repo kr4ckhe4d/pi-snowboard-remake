@@ -926,7 +926,15 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   cloth height ratio >=0.95; labels, things, glow, place do not regress; `compare S17` shows the
   resting cloth as tall as the original's with the digits filling it.
 
-- [ ] **T15m Chest and arms like the original's.** (added from outside the loop by Claude) The rider is one piece now, but
+- [~] **T15m Chest and arms like the original's.** (added from outside the loop by Claude) SESSION 94
+  PARTIAL: the mechanism is built and verified but REVERTED to baseline (it regressed `legs`): the
+  snapshot lives in out/t15m-s94/ (main.js + capybara.js), src/riderdata.js + the generator are
+  committed. With the mechanism: chest PASS in EVERY frame, stance PASS 14/517, face 3/85 identical
+  to baseline (head compensation exact - no head re-solve), hands 39/133 (need <=19), neck 67/517
+  (the neck channel is not typed yet), legs 7-8/517 (REGRESSION - the toe flip tips borderline
+  frames over 70 deg; three boot-shift variants inconclusive; probe + bisect next). Logs:
+  out/check-t15m-s94-run1/2/3.log. Restore + finish per the handoff "Next step".
+  The rider is one piece now, but
   the front of the jacket faces another way than in the original in 276 of 517 frames: in S01, S06, S08, S10, S12 and S15 we
   see its back or side while the face looks at us, and the arms hang where the original's are not. There the zip is nearly
   always turned towards us, one arm stretched out in front, one behind. New in `keys.json`: `chest` (where the front of the
