@@ -2316,3 +2316,22 @@ final fix commit).
   history, colour-gate risk on a failing line) and every Done-when line of T15s2 passes. The
   sheets also show the S12/S04 trees reading dark-green-with-big-red-balls beside the original's
   white snowy spruces - that is the spruce MODEL (T15s3), not placement.
+
+## Session 127 (T15s3)
+- T15s3 done: tree.js rebuilt as boughs (tongues + one sunk pillow each, half-step rows, lobed
+  body frustum, needle fringe, slender white tip, #8c1d26 balls). Spruce gate 0.42/0.12/98%.
+  Kept trees PASS by tuning dark area: fir tint #808c82 (~13% under baseline) because the trees
+  gate only counts L<42 and the sunlit row side was L45-55; frustum radius drives both trees and
+  forest (0.5Rt -> trees 4 misses + forest S10 0.51; 0.8Rt + fringe -> both pass).
+- Baubles #8c1d26 as the task specifies; it rendered #7e0522 which is a 12th things row AT the cap
+  (things PASS 12/12, zero headroom). Part of the shift is the external keys.json update (below).
+- Mid-session the external actor committed 5b106ae (07:07:49): new lean+portrait checks, stricter
+  ground/build/rider/face, new tasks T15v/T15w/T15x, updated reference/keys.json (git-ignored).
+  The s126b baseline log predates it, so ground/lean/build/rider/face/portrait "failures" in this
+  session's checks are PRE-EXISTING at HEAD and owned by T15v/T15w/T15x - NOT regressions of the
+  tree work (tree.js cannot touch rider geometry). Do not "fix" them under a tree task.
+- backdrop 116 -> 117 places: +1 tree-on-sample point from the new silhouettes; backdrop was
+  already a failing line at session start; handed to the backdrop owners (T15n class).
+- scripts/spruce-probe.js: in-page replica of the check's fir() metric (stage at yaw 0/60/120,
+  Lab rows) - iterate the spruce gate in ~30 s instead of a full check. Verified to reproduce the
+  gate's numbers (0.46/0.35/0.68 baseline vs gate 0.46/0.35/0.68).

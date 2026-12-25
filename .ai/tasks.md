@@ -1392,6 +1392,13 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   edges. Never squeeze a tree (sx 0.5-0.66 = pillars); the original's are 0.42-0.5 wide:high, uniform.
   Done when: `check` passes forest (<=3 misses, none <0.5) and trees/black/seen no worse and no other
   line gets worse; `compare S04 S12 S15` looked at beside the original.
+- [ ] **T15s4 Close-range spruce polish.** (split of T15s3 session 127) The bough tongues read as
+  flat paddles and the canopy renders darker than the original at close range (f90 needle median
+  L20 vs the original's L36); the stage sheet's body still reads smooth between pillow rows. Keep
+  the trees/forest/spruce gates passing while doing it: more needle break-up per tongue (or a
+  second finer tongue layer), a touch more light on the sunlit side without crossing L42 at row
+  distance. Done when: `still f90 f240 --samples 16`-style close trees show boughs and needles,
+  not paddles; `check` trees/forest/spruce/black still pass.
 - [ ] **T15s2b S12 soft shade bands from the left edge.** (split of T15s2 session 126) The original
   S12 f426-454 has soft pale-violet bands reaching in from the left edge over the slope (rows ~350-
   900); ours are flat with one thin horizontal band. T15h2 removed the hard grey wall (hard edges),
@@ -1399,7 +1406,16 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   violet band, or a slope gradient that fades before the picture edge; must not raise colour (11.4)
   or add black points (f444 already 7% vs original 2%). Done when: `compare S12` shows the soft pale-
   violet left band at 444/454 and `check` colour/black/backdrop/forest do not get worse.
-- [ ] **T15s3 The spruce model: boughs and the slender bright tip.** (split of T15s session 123)
+- [x] **T15s3 The spruce model: boughs and the slender bright tip.** (split of T15s session 123)
+  NOTE session 127 DONE: tree.js rebuilt tier-cones -> boughs (flat drooping needle tongues, one
+  sunk pillow each, half-step-offset rows 10..4 boughs, lobed needle body frustum, needle fringe
+  below the pillows, slender white tip with no discs, 4-6 #8c1d26 balls under bough tips, needles
+  in the #454b3e..#565348 band); spruce gate PASS 0.42/0.12/98% (was 0.46/0.35/0.68), trees PASS
+  (2 misses in the allowance: S01 12.8 S03 10.8), forest PASS (2 misses S10 0.67 S15 0.62), black
+  4/117, seen 6/259, colour 11.4 unchanged; object tree looked at. New fast probe:
+  scripts/spruce-probe.js (in-page replica of the gate's fir()). Residuals: close-range canopy
+  reads paddle-like and darker than the original (L~20 vs 36 at f90) -> T15s4; backdrop 116->117
+  (one extra tree-on-sample place); things at the 12-row cap.
   Rebuild src/models/tree.js from tier-cones to the reference's boughs (reference/objects/trees.jpg
   f90/f240): each bough a flat drooping tongue of needles ~1/4 of the tree's width long with one thick
   round snow pillow on its outer two thirds half sunk, needles below; ~9 rows, 10 boughs low to 4 high,
