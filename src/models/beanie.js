@@ -1,0 +1,57 @@
+// T13: the beanie - a red rib-knit hat the size of the rider's chest: a thick white ribbed
+// brim carrying "Qwen4-Max" in dark brown, a ribbed crimson crown and a fluffy white pompom.
+// Envelope kept at the old stand-in (~0.70 wide, ~0.78 tall) so the place/size gates do not move.
+import * as THREE from "three";
+import { TEXTS } from "../labels.js";
+import { mat, withLabel } from "./props.js";
+import { knitCanvas, textCanvas, toTexture } from "./canvas.js";
+
+const RED = "#b81430";
+const WHITE = "#f1ede6";
+const BROWN = "#4a2a18";
+
+export function makeBeanie() {
+  const g = new THREE.Group();
+
+  // the thick white ribbed brim, sitting on the snow
+  const brimTex = toTexture(knitCanvas(11, { base: WHITE, ribs: 1.25 }));
+  const brimMat = new THREE.MeshStandardMaterial({
+    map: brimTex, roughness: 0.96, bumpMap: brimTex, bumpScale: 0.6,
+  });
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.335, 0.35, 0.26, 30, 1, false), brimMat);
+  brim.position.y = 0.13;
+  g.add(brim);
+  // rounded rims top and bottom so the brim reads as a soft rolled band
+  const rimT = new THREE.Mesh(new THREE.TorusGeometry(0.335, 0.035, 10, 30), mat(WHITE, 0.96));
+  rimT.rotation.x = Math.PI / 2; rimT.position.y = 0.26;
+  const rimB = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.03, 10, 30), mat(WHITE, 0.96));
+  rimB.rotation.x = Math.PI / 2; rimB.position.y = 0.02;
+  g.add(rimT, rimB);
+
+  // the ribbed crimson crown: a soft dome rising out of the brim
+  const crownTex = toTexture(knitCanvas(12, { base: RED, ribs: 1.3 }));
+  const crown = new THREE.Mesh(
+    new THREE.SphereGeometry(0.325, 30, 18, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.MeshStandardMaterial({ map: crownTex, roughness: 0.95, bumpMap: crownTex, bumpScale: 0.6 }),
+  );
+  crown.scale.set(1, 1.32, 1);
+  crown.position.y = 0.24;
+  g.add(crown);
+
+  // fluffy white pompom on top (a slightly squashed, rough ball)
+  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), mat("#f6f2ea", 1.0));
+  pom.scale.set(1.05, 0.92, 1.05);
+  pom.position.y = 0.68;
+  g.add(pom);
+
+  // "Qwen4-Max" in dark brown, wrapped round the front of the brim
+  const tagMat = new THREE.MeshBasicMaterial({
+    map: toTexture(textCanvas(TEXTS.beanie, { aspect: (0.35 * 1.7) / 0.15, color: BROWN, weight: 800 })),
+    transparent: true, toneMapped: false, depthWrite: false, side: THREE.FrontSide,
+  });
+  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.352, 0.362, 0.15, 28, 1, true, -0.85, 1.7), tagMat);
+  tag.position.y = 0.13;
+  g.add(tag);
+
+  return withLabel(g, tag, BROWN);
+}

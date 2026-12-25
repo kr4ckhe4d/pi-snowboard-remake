@@ -374,9 +374,15 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   0/45/90/180 and holds. f276 text re-read on a 48-sample still ("Qwen3.8-27B", soft from the
   rider-focused DoF - accepted lens behaviour). Final check identical to session start: all PASS
   except pre-existing ground/boots/colour; errors none.
-- [ ] **T13 Beanie, house, banners.** As above, bevelled digits, the posts and their heaps of snow.
+- [x] **T13 Beanie, house, banners.** As above, bevelled digits, the posts and their heaps of snow.
   Done when: `object beanie`, `object house`, `object banner2026`, `object banner2027` as above; texts readable on
   f369, f456, f24, f504.
+  NOTE session 39: DONE - src/models/beanie.js (rib-knit red crown + white ribbed brim + pompom, "Qwen4-Max"
+  wrapped on a cylinder section), house.js (brown walls, tiled snowy roof, brick chimney, lit windows, door
+  wreath, crimson lit sign), banner.js (crimson cloth, gold line + studs, bevelled gold digits, posts with gold
+  balls + snow heaps in extras). props.js reduced to mat/withLabel + re-exports. Envelopes kept at the stand-in's
+  so gates held: check place p50 1.8 / size 92% PASS, colour 13.1 pre-existing fail. Texts read on the four
+  48-sample stills (f456 house text partly occluded by the rider = pre-existing S13 framing, T21).
 - [ ] **T14 Labels that light up.** Switch from the unlit to the lit look within 2 to 3 frames at the moments in
   `keys.json`, with halo and a little light on the surroundings; goggles and headphones cyan in 450 to 463.
   Done when: `check` passes glow; sheets of S03, S08, S10 and S13 show the same halo.

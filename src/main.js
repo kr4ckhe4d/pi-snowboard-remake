@@ -14,9 +14,9 @@ import { makeBauble } from "./models/bauble.js";
 import { makeStocking } from "./models/stocking.js";
 import { makeBell } from "./models/bell.js";
 import { makeWreath, makeWreathLoose } from "./models/wreath.js";
-import {
-  makeBeanie, makeHouse, makeBanner, makeBannerPosts,
-} from "./models/props.js";
+import { makeBeanie } from "./models/beanie.js";
+import { makeHouse } from "./models/house.js";
+import { makeBanner, makeBannerPosts } from "./models/banner.js";
 import { loadFonts } from "./text.js";
 import { TEXTS, GLOW_NAMES, glowAt } from "./labels.js";
 import { makeFilm } from "./film.js";

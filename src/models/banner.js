@@ -1,0 +1,75 @@
+// T13: the year banners - a crimson cloth between two wooden posts with gold balls, a thin gold
+// line and studs top and bottom, bevelled gold digits (2026 / 2027) and small heaps of snow at
+// the posts. The measured object is the cloth alone (userData.clothParts); the posts, balls and
+// snow heaps live in makeBannerPosts (extras) so they never enter the measured box.
+import * as THREE from "three";
+import { TEXTS } from "../labels.js";
+import { mat, withLabel } from "./props.js";
+import { textCanvas, toTexture } from "./canvas.js";
+
+const CRIMSON = "#8c1226";
+const GOLD = "#d8a018";
+const WOOD = "#8a6a42";
+
+function digitMesh(year) {
+  // white-on-transparent canvas used as map + bump so the glyphs read as raised (bevelled) gold
+  const c = textCanvas(String(year), { aspect: 3.4, color: "#ffffff", weight: 800, height: 160 });
+  const tex = toTexture(c);
+  const m = new THREE.MeshStandardMaterial({
+    map: tex, transparent: true, depthWrite: false,
+    color: "#e6b23a", metalness: 0.35, roughness: 0.4,
+    bumpMap: tex, bumpScale: 2.0,
+  });
+  // plane height is the canvas height; the glyph fills ~62% of it, so use 0.44 for a glyph
+  // ~0.27 tall (most of the 0.42 cloth) like the reference
+  const size = 0.44;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size * (c.width / c.height), size), m);
+  return mesh;
+}
+
+export function makeBanner(year) {
+  const g = new THREE.Group();
+  const cloth = new THREE.Mesh(new THREE.BoxGeometry(1.81, 0.42, 0.04), mat(CRIMSON, 0.62));
+  cloth.position.y = 1.36;
+  g.add(cloth);
+
+  // thin gold lines top and bottom, and a row of small gold studs
+  const lineGeo = new THREE.BoxGeometry(1.81, 0.014, 0.046);
+  for (const dy of [0.203, -0.203]) {
+    const line = new THREE.Mesh(lineGeo, mat(GOLD, 0.35, 0.7));
+    line.position.set(0, 1.36 + dy, 0);
+    g.add(line);
+  }
+  // a few gold studs near the ends, clear of the digits
+  const studGeo = new THREE.SphereGeometry(0.013, 8, 6);
+  for (const x of [-0.85, -0.62, 0.62, 0.85]) {
+    for (const dy of [0.17, -0.17]) {
+      const s = new THREE.Mesh(studGeo, mat(GOLD, 0.3, 0.8));
+      s.position.set(x, 1.36 + dy, 0.024);
+      g.add(s);
+    }
+  }
+
+  const digits = digitMesh(year);
+  digits.position.set(0, 1.36, 0.026);
+  g.add(digits);
+  g.userData.clothParts = [cloth, digits];
+  return withLabel(g, digits, GOLD);
+}
+
+export function makeBannerPosts() {
+  const g = new THREE.Group();
+  const wood = mat(WOOD, 0.9);
+  for (const s of [-1, 1]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 1.78, 10), wood);
+    post.position.set(s * 0.95, 0.89, 0);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), mat(GOLD, 0.3, 0.75));
+    ball.position.set(s * 0.95, 1.82, 0);
+    // a little heap of snow at the foot of each post
+    const heap = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 8), mat("#f4f1ea", 0.96));
+    heap.scale.set(1.4, 0.42, 1.2);
+    heap.position.set(s * 0.95, 0.02, 0.02);
+    g.add(post, ball, heap);
+  }
+  return g;
+}

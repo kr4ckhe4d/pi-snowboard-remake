@@ -650,3 +650,13 @@ Session 7 (T03a finish, strips S09-S11):
   boot top like a trouser hem resting on it (overlap 0.027, no gap) and the boot body + both buckle straps read.
   Boot vertices do not move, so every measured box and all typed fits stay valid. Stretched legs (boardOff far
   from the body) still cover part of the boot top (cap grows with the y-stretch) - accepted, sheets checked.
+- Session 39 (T13): beanie/house/banners rebuilt as real models in src/models/beanie.js, house.js, banner.js;
+  props.js now only holds mat/withLabel and re-exports the three (single source for main.js and the offline
+  fitters). Envelopes kept at the stand-in's (~beanie 0.70w/0.78h, house 0.5w/0.75h, cloth 1.81x0.42) so the
+  place/size gates did not move (check: place p50 1.8, size 92%, both PASS; colour 13.1 pre-existing fail).
+  Beanie ribbing = knitCanvas as map+bumpMap; name wrapped on a cylinder section like the bauble. House roof
+  reworked after the first sheet: thin brown tile slopes with snow only on the upper slope + ridge cap + eave
+  lip (a full-snow slab read as a white tent and hid the tiles). Banner digits are a gold MeshStandardMaterial
+  with the text canvas as map+bump (bevel read) at plane size 0.44 so the glyph fills most of the cloth; posts,
+  gold balls and snow heaps stay in makeBannerPosts (extras, never in the measured cloth box). f456 house text
+  is partly occluded by the rider (pre-existing S13 framing) - noted for T21, not a T13 change.
