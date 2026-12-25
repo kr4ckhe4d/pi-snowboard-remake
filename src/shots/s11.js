@@ -58,23 +58,9 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[361, 0.6502], [372, -0.0053], [384, 0.0285], [392, 0.0445]]),
-    headTurn: track([[361, 0.6978], [372, -0.3383], [384, -0.3189], [392, -0.396]]),
-    headTilt: track([[361, 0], [372, -0.24], [384, -0.24], [392, -0.18]]),
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[361, 0.4237], [372, 0.0253], [384, 0.0607], [392, 0.0471]]),
+    headTurn: track([[361, -0.2284], [372, 0.7396], [384, 0.6342], [392, 0.665]]),
+    headTilt: track([[361, -0.36], [372, -0.44], [384, -0.44], [392, -0.44]]),
     // face towards the camera from 372 on, front-left at the landing; locked for the fitter
     yaw: track([[361, -0.6], [366, -0.3], [372, 0.1], [384, 0.1], [392, 0.1]]),
     // T10c fit (out/fit-t10c-run2.txt, YXZ order); 366 is covered and keeps its old values as

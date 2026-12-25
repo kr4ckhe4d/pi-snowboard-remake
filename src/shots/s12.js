@@ -74,23 +74,9 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[393, -0.0739], [399, 0.0325], [405, -0.0203], [414, 0.4036], [444, 0.3612], [450, -0.1776], [454, 0.0606]]),
-    headTurn: track([[393, -0.1931], [399, -0.0586], [405, 0.1953], [414, 0.9165], [444, 1.1717], [450, 0.3672], [454, 0.4325]]),
-    headTilt: track([[393, -0.04], [399, -0.04], [405, -0.04], [414, -0.04], [444, -0.5], [450, -0.22], [454, -0.14]]),
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[393, -0.3001], [399, -0.0383], [405, 0.0834], [414, 0.5448], [444, -0.2208], [450, -0.1622], [454, -0.0259]]),
+    headTurn: track([[393, 1.2129], [399, 1.3298], [405, 1.4726], [414, 1.4533], [444, 2.6327], [450, 1.6994], [454, 1.5493]]),
+    headTilt: track([[393, -0.36], [399, -0.36], [405, -0.36], [414, -0.36], [444, -0.36], [450, -0.1], [454, -0.04]]),
     bodyTurn: track([[393, -0.72], [394, -0.86], [395, -1], [396, -1.16], [397, -1.28], [398, -1.34], [399, -1.4], [400, -1.46], [401, -1.49], [402, -1.52], [403, -1.54], [404, -1.55], [405, -1.56], [406, -1.43], [407, -1.3], [408, -1.04], [409, -0.74], [410, -0.4], [421, -0.2], [422, -0.32], [423, -0.44], [424, -0.56], [425, -0.66], [426, -0.76], [427, -0.84], [428, -0.92], [429, -1], [430, -1.08], [431, -1.15], [432, -1.22], [433, -1.26], [434, -1.3], [435, -1.3], [436, -1.3], [437, -1.26], [438, -1.21], [439, -1.16], [440, -1.1], [441, -1.04], [442, -1], [443, -0.96], [444, -0.96], [445, -0.78], [446, -0.66], [447, -0.52], [448, -0.4], [449, -0.28], [450, -0.14]]),
     // T10 session 31: the sheet's second beat shows the FACE at every key (426-454); the old
     // yaws (1.54/-1.27/-1.42) turned the rider's back to the camera

@@ -67,25 +67,11 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[32, 0.1199], [39, -0.0587], [49, 0.1299]]),
-    headTurn: track([[32, 1.1098], [39, 1.0744], [49, 1.153]]),
-    headTilt: track([[32, -0.06], [39, -0.28], [49, -0.28]]),
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[32, 0.0913], [39, -0.0054], [49, 0.1078]]),
+    headTurn: track([[32, 1.8803], [39, 1.0963], [49, 1.1438]]),
+    headTilt: track([[32, -0.24], [39, -0.52], [49, -0.54]]),
     // T09: body faces the camera, head turned to picture-right (the look direction),
     // arms spread level to the sides as in the sheet
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
     armL: track([[32, [1.35, 0, 0]], [39, [1.4, 0, 0]], [49, [1.45, 0, 0]]]),
     armR: track([[32, [1.3, 0, 0]], [39, [1.35, 0, 0]], [49, [1.4, 0, 0]]]),
     boardOff: track([[32, [0.04, 0.07, -0.29]], [39, [0.08, 0.04, -0.50]], [49, [0.04, 0.09, -0.39]]])

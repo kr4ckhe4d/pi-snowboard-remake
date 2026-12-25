@@ -65,23 +65,9 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[488, 0.2662], [492, 0.2502], [498, 0.0933], [501, 0.0654], [504, -0.0942], [507, -0.1153], [510, -0.0968]]),
-    headTurn: track([[488, -0.1914], [492, 0.3573], [498, -0.1932], [501, -0.1862], [504, 0.1039], [507, 0.2485], [510, 0.4772]]),
-    headTilt: track([[488, -0.24], [492, -0.28], [498, -0.16], [501, -0.36], [504, 0], [507, 0], [510, -0.08]]),
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[488, 0.1613], [492, -0.0231], [498, 0.1033], [501, 0.1375], [504, -0.0851], [507, -0.0965], [510, -0.1925]]),
+    headTurn: track([[488, -1.5339], [492, -0.8911], [498, -1.2177], [501, -1.1092], [504, 0.5406], [507, 0.7847], [510, 1.1074]]),
+    headTilt: track([[488, -0.32], [492, -0.3], [498, -0.26], [501, -0.4], [504, -0.22], [507, -0.22], [510, -0.22]]),
     // T03f: under the re-solved cameras the 498 board box (132x82 px) is the board seen END-ON
     // (the rider turns to face us), not side-on; 501 (160x169) is end-on and tilted 21 deg
     // T10c fit (out/fit-t10c-run2.txt, YXZ order): the side-on ride in at 488-492, the turn to

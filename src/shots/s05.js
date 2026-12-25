@@ -35,26 +35,12 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[120, 0.0851], [126, -0.0264], [134, 0.0504]]),
-    headTurn: track([[120, 0.1491], [126, 0.0622], [134, -0.1526]]),
-    headTilt: track([[120, 0.08], [126, 0.08], [134, -0.08]]),
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[120, 0.0759], [126, -0.0245], [134, 0.0968]]),
+    headTurn: track([[120, 1.2198], [126, 1.1567], [134, 1.2319]]),
+    headTilt: track([[120, 0.16], [126, 0.16], [134, -0.08]]),
     // T09: arms spread level to the sides in the face-on close-up (sheet f120-134)
     armL: track([[120, [1.45, 0, 0]], [126, [1.5, 0, 0]], [134, [1.5, -0.1, 0]]]),
     armR: track([[120, [1.45, 0, 0]], [126, [1.5, -0.1, 0]], [134, [1.55, -0.1, 0]]]),
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
     // T09: the close-up head reads x0.68-0.78 against the measured box (the original head is
     // half the body height); grow it about its own centre like the S04 110-119 read
     headScale: track([[120, 1.15], [126, 1.25], [134, 1.25]]),

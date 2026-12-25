@@ -69,23 +69,13 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[78, -0.2081], [84, -0.1871], [90, -0.0595], [102, 0.3714], [108, 0.1779], [114, -0.2344], [119, -0.1752]]),
-    headTurn: track([[78, -0.1347], [84, -0.082], [90, 0.1117], [102, 0.2671], [108, 0.6476], [114, 0.4043], [119, 0.8962]]),
-    headTilt: track([[78, -0.08], [84, -0.08], [90, -0.16], [102, -0.06], [108, 0.26], [114, 0.34], [119, 0.28]]),
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[78, -0.1341], [84, 0.1858], [90, 0.3791], [102, 0.4028], [108, -0.0378], [114, -0.4426], [119, -0.0466]]),
+    headTurn: track([[78, -0.0238], [84, -0.0496], [90, 0.0414], [102, 1.65], [108, 2.3167], [114, 1.5025], [119, 1.1254]]),
+    headTilt: track([[78, -0.3], [84, -0.3], [90, -0.56], [102, 0.66], [108, 0.66], [114, 0.66], [119, 0.48]]),
     // T15g1: the carve folds the rider down over the board (original head/body 0.65-0.73 there)
     // T15g1 session 73: 114 swings UP out of the carve (original head 0.87 vs the remake's
     // 0.72) - the fold now carries the carve, so 114 drops back to a light crouch
     crouch: track([[102, 0.7], [108, 0.75], [114, 0.35]]),
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
     // T09: 78-96 arms folded in front of the chest; 102-108 the carve with one hand on the
     // snow and the other arm back for balance; 114 one arm up, 119 both open
     // T09 session 28 strip: 78-96 the original's arms are FOLDED across the chest - with one
@@ -95,10 +85,6 @@ export default {
     armR: track([[78, [-0.35, -1.15, 0.2]], [84, [-0.3, -1.15, 0.2]], [90, [-0.2, -1.2, 0.3]], [96, [-0.2, -1.2, 0.3]], [102, [0.85, 0.25, 0]], [108, [0.9, 0.25, 0]], [114, [1.5, -0.2, 0]], [119, [1.3, -0.2, 0]]]),
     // T09 session 29: with the body yaw now ~-0.6 the head needs only -0.35 to put the face at
     // the original's left three-quarter (yaw + headTurn ~ -0.95)
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
     // T09: the body yaw changed (face to camera), so the local board offsets are re-rotated by
     // -(new-old) yaw to keep the same WORLD pivot the fitter matched
     // T09 session 29: with the new yaws the old pre-rotated offsets threw the board to the left of

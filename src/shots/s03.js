@@ -59,27 +59,13 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[51, 0.113], [54, 0.2204], [60, 0.0385], [66, 0.1118], [72, 0.1517], [77, 0.2815]]),
-    headTurn: track([[51, -0.1316], [54, -0.0508], [60, -0.2509], [66, -0.3102], [72, -0.1063], [77, -0.0216]]),
-    headTilt: track([[51, -0.4], [54, -0.04], [60, -0.44], [66, -0.44], [72, -0.18], [77, -0.28]]),
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[51, 0.161], [54, 0.1952], [60, 0.0665], [66, 0.0841], [72, 0.054], [77, 0.2034]]),
+    headTurn: track([[51, 1.3224], [54, 1.2266], [60, 1.0613], [66, 0.9871], [72, 1.1448], [77, 0.9868]]),
+    headTilt: track([[51, -0.48], [54, -0.62], [60, -0.54], [66, -0.54], [72, -0.5], [77, -0.44]]),
     // T09: sheet f51 both arms open; f54 the right arm raises; f60-72 the left arm reaches
     // toward the gift while the right stays behind the body; f77 both open leaving
     // T09 session 29 zoom: the face is front-on at 51/54 (goggles symmetric), so headTurn ~0;
     // it turns toward the gift (picture-left) only from 60 on
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
     // T09 session 29 zoom: the original's mittens sit IN FRONT of the chest (bent look = small
     // spread + strong forward pitch), not out to the sides; with lean 0.5 even spread 0.3 read as
     // tilted sticks, so the spread stays under 0.25 until 77

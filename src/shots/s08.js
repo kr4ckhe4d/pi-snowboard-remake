@@ -36,29 +36,15 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[212, 0.2048], [222, 0.2616], [231, 0.2112], [239, 0.1318]]),
-    headTurn: track([[212, 0.998], [222, 1.5316], [231, 1.6387], [239, 1.4798]]),
-    headTilt: track([[212, -0.04], [222, 0], [231, 0], [239, 0]]),
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[212, 0.1701], [222, 0.2384], [231, 0.1138], [239, 0.1146]]),
+    headTurn: track([[212, 2.194], [222, 2.2821], [231, 1.9973], [239, 1.6648]]),
+    headTilt: track([[212, -0.06], [222, 0.12], [231, 0.06], [239, 0.06]]),
     // T09: the right arm reaches out and touches the stocking cuff (222-234), the left
     // arm balances out left; both open again at 239
     // T09 session 28: 212/239 the right mitten is folded at the chest (pitch ~-0.9), 222/231 it
     // reaches right to the cuff; the left arm balances out left at 231-239.
     armL: track([[212, [0.4, -0.6, 0]], [222, [0.9, 0.1, 0]], [231, [0.9, 0.1, 0]], [239, [1.1, -0.2, 0]]]),
     armR: track([[212, [0.5, -0.9, 0]], [222, [1.5, -0.25, 0]], [231, [1.5, -0.2, 0]], [239, [0.6, -0.9, 0]]]),
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
     // T10c fit (out/fit-t10c-run2.txt): the board centred under the boots at the fitted offsets
     boardOff: track([[212, [-0.07, 0.02, 0.07]], [213, [-0.066, 0.012, 0.061]], [214, [-0.062, 0.004, 0.052]], [215, [-0.058, -0.004, 0.043]], [216, [-0.054, -0.012, 0.034]], [217, [-0.050, -0.020, 0.025]], [218, [-0.046, -0.028, 0.016]], [219, [-0.042, -0.036, 0.007]], [220, [-0.038, -0.044, -0.002]], [221, [-0.034, -0.052, -0.011]], [222, [-0.03, -0.06, -0.02]], [223, [-0.056, -0.054, -0.020]], [224, [-0.081, -0.049, -0.020]], [225, [-0.107, -0.043, -0.020]], [226, [-0.132, -0.038, -0.020]], [227, [-0.158, -0.032, -0.020]], [228, [-0.183, -0.027, -0.020]], [229, [-0.209, -0.021, -0.020]], [230, [-0.234, -0.016, -0.020]], [231, [-0.26, -0.01, -0.02]], [232, [-0.233, -0.011, -0.009]], [233, [-0.205, -0.013, 0.003]], [234, [-0.177, -0.014, 0.014]], [235, [-0.150, -0.015, 0.025]], [236, [-0.122, -0.016, 0.036]], [237, [-0.095, -0.018, 0.048]], [238, [-0.068, -0.019, 0.059]], [239, [-0.04, -0.02, 0.07]]])
   },

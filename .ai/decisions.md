@@ -1489,3 +1489,22 @@ Session 7 (T03a finish, strips S09-S11):
 - face is still 72/85 (stale head keys against the derived body aim): the head solve
   (scripts/solve-head.mjs + type-head.mjs) is the last T15k done-when item; re-sweep q2 after it, since
   head.rotation moves the head's middle and with it the ray.
+
+## Session 83 (T15k finish)
+- Head solve re-run against the derived body aim (85 face frames; predicted gate fails 1: f108 tilt
+  27 vs 4) and typed into all 15 shots. type-head.mjs's strip regex now removes the block comment's
+  TWO continuation lines too (every past re-run had left 8 orphan comment lines per shot file).
+- Results: face 72/85 -> 1/85 fails; legs 2/517 -> 1/517 (the new head keys pulled f195 back inside);
+  posture 8/68 -> 6/68; q2 re-sweep 1 miss (357 q2 82.3, the accepted "original leans the head opposite
+  the board roll" frame; f195 resolved by the new keys).
+- things REGRESSED 12 -> 13: the bauble gained extra cluster #a77c3f 5%. Bisect (revert s06 head keys
+  only -> things 12 PASS) proved it: at 135-150 the rider LEANS ON the bauble (T09 pose) and the solved
+  gaze turns the face mass into the right-edge band of the remake's bauble middle-80% box; the remake's
+  bauble box is 0.88x the original's, so the face cluster reaches the >=12% membership while the
+  original's share stays < 0.4x. Fix: the 144/150 head keys stay at their pre-solve values, 156-169 keep
+  the solved gaze. Cost: 2 face frames fail inside the 12-fail budget (face 3/85). Chosen over shifting
+  the rider pos right (would move fitted places on a line already failing 32 places >10%) and over
+  reverting all of s06 (throws away 3 solved face frames for nothing).
+- The offline things replica cannot reproduce the gate's clustering (Lanczos vs browser smoothing,
+  tie-breaks): my python re-implementation of mixAdd/mixSay gave different clusters entirely. The
+  bisect-by-full-check is the reliable signal; do not trust replica hexes for accept/reject.

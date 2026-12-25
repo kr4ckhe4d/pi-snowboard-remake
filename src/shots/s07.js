@@ -61,27 +61,13 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[170, -0.0334], [174, -0.2889], [180, -0.2221], [192, 0.4526], [198, 0.4526], [204, 0.0199], [211, -0.0463]]),
-    headTurn: track([[170, 0.7191], [174, 0.8668], [180, 1.1118], [192, -0.1452], [198, -0.1416], [204, 0.3081], [211, 0.8041]]),
-    headTilt: track([[170, 0.22], [174, 0.26], [180, 0.14], [192, 0.14], [198, 0.14], [204, 0.14], [211, 0.14]]),
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[170, -0.1728], [174, -0.41], [180, 0.004], [192, -0.0546], [198, -0.0546], [204, -0.312], [211, -0.0833]]),
+    headTurn: track([[170, 1.0695], [174, 1.061], [180, 2.4123], [192, 0.703], [198, -0.8616], [204, 1.718], [211, 2.1744]]),
+    headTilt: track([[170, 0.22], [174, 0.22], [180, -0.16], [192, -0.16], [198, -0.16], [204, -0.16], [211, -0.16]]),
     // T09: in the air the arms tuck; at 174 one hand reaches the board; at the landing both
     // open; through the spin they stay open for balance
     armL: track([[170, [0.35, -0.8, 0]], [174, [0.35, -0.6, 0]], [177, [0.7, -0.2, 0]], [180, [0.6, -0.8, 0]], [184, [0.9, 0, 0]], [188, [0.9, 0, 0]], [192, [1.1, -0.3, 0]], [198, [0.7, 0.1, 0]], [204, [1.2, -0.2, 0]], [211, [1.3, -0.2, 0]]]),
     armR: track([[170, [0.35, -0.8, 0]], [174, [0.45, -0.9, 0]], [177, [0.7, -0.2, 0]], [180, [0.6, -0.8, 0]], [184, [0.9, 0, 0]], [188, [0.9, 0, 0]], [192, [1.1, -0.3, 0]], [198, [0.7, 0.1, 0]], [204, [1.2, -0.2, 0]], [211, [1.3, -0.2, 0]]]),
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
     // T09 session 29: the reference head is upright in the air (0.8 rad of roll made the remake
     // head read as a tilted ball); the tilt only re-appears through the spin
     // boardOff is local to the rider: from 184 on it is pre-rotated by the yaw change so the

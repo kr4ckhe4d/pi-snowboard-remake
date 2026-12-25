@@ -37,7 +37,11 @@ for (const s of SHOTS) {
   // session 64: a re-run used to replace only the headTurn/headTilt lines and leave the old
   // headNod line behind, so every shot ended up with TWO headNod keys (the dead one first).
   // Strip the whole previously typed block (its comment lines + the three track lines) first.
-  src = src.replace(/^[ \t]*\/\/ T15b head solve[^\n]*\n/gm, "");
+  // session 83: the old strip matched only the comment's FIRST line, so every re-run left the two
+  // continuation lines behind (8 orphan lines per shot file); strip all three lines of the block.
+  src = src.replace(/^[ \t]*\/\/ T15b head solve \(scripts\/solve-head\.mjs\)[^\n]*\n/gm, "");
+  src = src.replace(/^[ \t]*\/\/ face frames of keys\.json, so the face marker sits[^\n]*\n/gm, "");
+  src = src.replace(/^[ \t]*\/\/ head box, level \(the tilt the gate reads\)[^\n]*\n/gm, "");
   src = src.replace(/^[ \t]*head(Nod|Turn|Tilt): track\([^\n]*\n/gm, "");
   // anchor: the first of lean / armR / armL / yaw / pos present (s01 has no lean line)
   let m = null;

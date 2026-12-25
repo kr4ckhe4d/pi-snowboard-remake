@@ -46,23 +46,9 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[471, -0.1205], [477, 0.1], [483, -0.2954], [487, -0.3752]]),
-    headTurn: track([[471, 0.1538], [477, -0.1805], [483, -0.3751], [487, -0.7271]]),
-    headTilt: track([[471, -0.08], [477, -0.08], [483, -0.66], [487, -0.24]]),
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[471, 0.2084], [477, 0.6036], [483, 0.3844], [487, 0.1421]]),
+    headTurn: track([[471, 1.0775], [477, 0.869], [483, 0.492], [487, 0.3854]]),
+    headTilt: track([[471, -0.08], [477, -0.24], [483, -0.64], [487, -0.42]]),
     yaw: track([[464, -0.2], [471, 0.1], [477, 0.3], [483, 0.4], [487, 0.5]]),
     // T10c fit (out/fit-t10c-run2.txt, YXZ order): flat on the snow, a gentle diagonal, top
     // showing; the shot had no boardYaw track before (the order change gave it one)

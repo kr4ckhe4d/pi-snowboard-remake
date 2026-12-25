@@ -75,23 +75,9 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[273, -0.0393], [282, -0.2048], [291, -0.1687], [300, -0.1477], [309, -0.1747], [315, 0.3467], [321, 0.1872], [327, -0.0998], [333, -0.0453], [339, -0.2941], [342, 0.0105], [345, 0.3589], [348, -0.0219], [351, -0.0219], [354, -0.2152], [357, -0.2029], [360, 0.5089]]),
-    headTurn: track([[273, 0.4159], [282, 0.2588], [291, 0.8137], [300, 0.3772], [309, 0.4144], [315, 0.638], [321, 0.7288], [327, 0.5958], [333, 1.2971], [339, 0.723], [342, 1.0651], [345, 1.4319], [348, -0.0557], [351, -0.0616], [354, -0.5883], [357, -0.7035], [360, -1.9981]]),
-    headTilt: track([[273, -0.32], [282, -0.32], [291, 0.04], [300, -0.06], [309, -0.12], [315, -0.66], [321, -0.62], [327, -0.22], [333, -0.22], [339, 0.58], [342, 0.4], [345, 0.32], [348, 0.32], [351, 0.32], [354, 0.22], [357, 0.1], [360, 0]]),
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
-    // face frames of keys.json, so the face marker sits where the original's T sits in the
-    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[273, -0.3492], [282, -0.5311], [291, -0.4838], [300, 0.0459], [309, -0.076], [315, 0.2239], [321, 0.3301], [327, 0.2513], [333, -0.0239], [339, 0.1207], [342, 0.2119], [345, 0.3598], [348, -0.1575], [351, -0.1575], [354, 0.1161], [357, -0.2303], [360, -0.0178]]),
+    headTurn: track([[273, 0.7747], [282, 1.2642], [291, 2.0951], [300, 1.734], [309, 1.7356], [315, 1.9834], [321, 2.1342], [327, 1.8019], [333, 1.5366], [339, 1.673], [342, 1.3467], [345, 0.9647], [348, 1.757], [351, 1.8584], [354, -1.9515], [357, -1.5123], [360, 2.9542]]),
+    headTilt: track([[273, -0.6], [282, -0.6], [291, -0.38], [300, -0.3], [309, -0.3], [315, -0.52], [321, -0.26], [327, 0.02], [333, 0.18], [339, 0.6], [342, 0.6], [345, 0.6], [348, 0.6], [351, 0.6], [354, -0.4], [357, -0.48], [360, -0.48]]),
     // T10: the sheet shows the ground part facing picture-LEFT (the old fitter yaw faced right and
     // the board stood vertical: boardPitch was fitter garbage, the measured board boxes are wide
     // flat slabs at every ground key). One continuous increasing turn in the air.
