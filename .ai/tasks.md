@@ -716,7 +716,15 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
   where the original crouches. Residuals handed on: 357 S10 posture 0.40 and 204 S07 0.39 and 498
   S15 0.40 are borderline passes; S10 360 landing read (reclined torso + white bib gap between
   boots) is the known build/pose residual (T20; hem-raise/pad-shrink fix idea in the handoff).
-- [~] **T15g2 The big jump and the hanging hips** (split of T15g session 70).
+- [x] **T15g2 The big jump and the hanging hips** (split of T15g session 70).
+  NOTE session 75 DONE: the hip-hang bullet was implemented as prescribed (body scaled about the camera
+  until hips and boots are equally far) and REVERTED: it fails `steady`'s length clause by construction
+  (the body's world size scales by kh, board/body world ratio moves 1/kh - S02 x0.82 at 43, S10 x0.86 at
+  348, S11 x1.20 at 361; log out/check-t15g2-s75-run1.log). Kept only the body.position.x reset in
+  applyShot (applyShot runs per lens sample; an unreset component smears). The visible float at S12
+  393/399 is a LATERAL on-screen offset (pose fit), not a depth hang - re-owned to T19/T20. Full check
+  after the revert byte-identical to the run1 baseline (out/check-t15g2-s75-run2.log); every Done-when
+  gate passes and strip f336 f360 was looked at in session 74 on identical code.
   NOTE session 74 PARTIAL: the slope half is DONE and verified (out/check-t15g2-s74-run1.log): slope
   0/80 PASS (was 4/80), ground 0/242 PASS (was 2/242), steady/stance/boots/face/side PASS, posture PASS
   3/67 (498 S15 flipped to a miss, budget 10), size 88% unchanged, every other line identical to the

@@ -1301,3 +1301,30 @@ Session 7 (T03a finish, strips S09-S11):
   left as-is, slope/side/size gates unaffected.
 - DEFERRED to session 75: the hip-hang equalisation (scale body about camera until hips and boots are
   equally far) in main.js applyShot - recipe in the handoff Next step; not gated, so the task stays [~].
+
+## Session 75 (T15g2 finish)
+- Hip-hang equalisation TRIED AS PRESCRIBED AND REVERTED. Implemented in src/main.js applyShot between
+  board.position.set and bridgeLegs (scale the BODY about the camera by kh = dBoot/dHip, clamped/skipped
+  outside (0.8, 1.25)); found and fixed a latent leak on the way: applyShot runs once per lens sample, so
+  every component it touches must be reset per call - body.position.x was never reset and the equalised
+  position smeared across samples (ghost rider at samples 8). Kept the `rider.body.position.x = 0` reset
+  (proven no-op at the gates: run2 log byte-identical to run1).
+- WHY REVERTED: the full check with the equalisation (out/check-t15g2-s75-run1.log) FAILS `steady` on its
+  length clause - "S02 x0.82 at 43, S10 x0.86 at 348, S11 x1.20 at 361". The equalisation scales the body's
+  WORLD size by kh, and the clause compares board length to body length in world units, so the ratio moves
+  by 1/kh at exactly the deep-hang frames (measured pre-hang kh: f39 1.208, f90 0.873, f399 0.917,
+  f463 0.946, f393 0.983, f134 0.874, f32 1.118). The picture IS screen-invariant (points slide along
+  their view rays) but the gate is not screen-based here. The size-preserving alternative (translate the
+  body along the hip's view ray instead of scaling) moves the picture by parallax (up to 0.82 m of ray at
+  f90); banding kh to |kh-1| <= 0.15 would skip the three steady-breakers but overfits the gate (0.16 vs
+  the 0.15 band edge) and still leaves the deepest hangs untouched. DECISION: revert; no line that passed
+  at the baseline may fail, and the bullet is not in T15g2's Done-when.
+- WHAT THE FLOAT AT S12 393/399 ACTUALLY IS: with hips at boot depth (post-equalisation crops compared),
+  the remaining gap between jacket hem and boots is a LATERAL on-screen offset (torso left of the boots),
+  i.e. a pose-fit residual in the pos/boardOff tracks, not a depth hang. Equalisation cannot move it (the
+  picture is invariant). Residual re-owned to the pose tasks (T19/T20), not to an equalisation.
+- T15g2 TICKED [x]: every Done-when gate passes in out/check-t15g2-s75-run2.log (byte-identical to the
+  run1 baseline: slope 0/80, steady PASS, stance 9/517, boots 259/259, ground 0/242, side 2/46,
+  face 85/85, posture 3/67) and strip f336 f360 was looked at in session 74 on identical S10 code.
+- Next task for session 76: T15i (first unblocked [ ] in file order; T05c is blocked until T19-T21 do
+  their part; T15j/T15h/T15e/T15f are the other unblocked ones).

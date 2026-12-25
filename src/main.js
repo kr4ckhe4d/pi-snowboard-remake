@@ -420,6 +420,10 @@ function applyShot(mod, t) {
   rider.body.rotation.x = fold;
   rider.body.position.y = 0.07 + BODY_CEN * (1 - rk) - CROUCH_DROP * cr + HIP_Y * (1 - Math.cos(fold));
   rider.body.position.z = -HIP_Y * Math.sin(fold);
+  // T15g2: x is reset too - applyShot runs once per lens sample and every channel it reads must be
+  // reset here or the samples smear (session 75 found body.position.x leaking across samples once
+  // anything wrote it; the base is 0, nothing else ever writes it)
+  rider.body.position.x = 0;
   rider.body.rotation.z = r.lean ? r.lean(tf) : 0;
   rider.head.rotation.z = r.headTilt ? r.headTilt(tf) : 0;
   // T15b: headNod pitches the head about its own x (the head rotation order is YXZ: turn = y,
