@@ -39,7 +39,7 @@ export default {
   },
   place: { banner2026: track([[0, [-0.03, 0, -9.4]], [31, [-0.03, 0, -9.4]]]) },
   rider: {
-    pos: track([[0, [-0.12, 0, -10.7]], [9, [-0.18, 0, -8.2]], [21, [-0.17, 0, -5.7]], [31, [-0.1, 0, -3.6]]]),
+    pos: track([[0, [-0.14, 0.03, -11.26]], [9, [-0.20, 0.03, -8.51]], [21, [-0.18, 0.08, -5.96]], [31, [-0.11, 0.08, -3.86]]]),
     yaw: track([[0, 0], [31, 0]]),
     // T09 session 28: the original's board nose points at the camera but rotated ~28 deg to
     // picture-left in every key (the top surface reads as a parallelogram, not a nose cap):
@@ -73,7 +73,7 @@ export default {
     riderScale: track([[0, 0.85], [31, 0.85]]),
     // T10d: boardScale := riderScale so the steady gate's length ratio is 1 (was 1.18)
     boardScale: track([[0, 0.85], [31, 0.85]]),
-    boardOff: track([[0, [0, 0.075, 0]], [31, [0, 0.075, 0]]]),
+    boardOff: track([[0, [0.05, 0.04, -0.03]], [9, [0.02, 0.05, 0.01]], [21, [0.03, -0.01, -0.02]], [31, [0.03, -0.01, -0.02]]]),
   },
   decor: [
     // nosh: original f9 rows 700-870 (the ground behind the band) reads lit (190,179,193);

@@ -48,7 +48,7 @@ export default {
   rider: {
     // T10b recenter: root dropped and pushed out with the boots on the board (fit-t02 --recenter,
     // boxes measured like the tool: body with boots, board without)
-    pos: track([[32, [-0.17, -0.1, -3.64]], [39, [-0.18, -0.1, -3.66]], [49, [-0.15, -0.1, -3.42]]]),
+    pos: track([[32, [-0.13, -0.07, -2.80]], [39, [-0.17, -0.04, -2.93]], [49, [-0.10, -0.10, -2.61]]]),
     yaw: track([[32, 0], [49, 0]]),
     // T10c fit (out/fit-t10c-run2.txt, YXZ order): yaw about the vertical, roll the carve about
     // the length, pitch the nose; the board lies flat on the snow running the measured way
@@ -63,7 +63,7 @@ export default {
     boardYaw: track([[32, -0.85], [35, -0.85], [39, 0.02], [44, 0.03], [49, 0.03]]),
     boardRoll: track([[32, 0.11], [39, 0.19], [49, 0.01]]),
     boardPitch: track([[32, 0.02], [39, 0], [49, 0.02]]),
-    lean: track([[32, 0.07], [39, 0.07], [49, 0.14]]),
+    lean: track([[32, 0.10], [39, 0.04], [49, 0.17]]),
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
@@ -80,7 +80,7 @@ export default {
     // head box, level (the tilt the gate reads) and looking where the original's looks
     armL: track([[32, [1.35, 0, 0]], [39, [1.4, 0, 0]], [49, [1.45, 0, 0]]]),
     armR: track([[32, [1.3, 0, 0]], [39, [1.35, 0, 0]], [49, [1.4, 0, 0]]]),
-    boardOff: track([[32, [0.07, 0.07, -0.46]], [39, [0.09, 0.08, -0.5]], [49, [0.07, 0.07, -0.5]]])
+    boardOff: track([[32, [0.04, 0.07, -0.29]], [39, [0.08, 0.04, -0.50]], [49, [0.04, 0.09, -0.39]]])
   },
   decor: [
     // T05: the sunset trees stand in the glow: backlit snow, pale lavender, not dark fir

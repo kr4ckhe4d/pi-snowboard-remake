@@ -1248,3 +1248,14 @@ Session 7 (T03a finish, strips S09-S11):
   torso with the hem a third of the body up. Fix = model proportions + a crouch channel + refit; the
   per-shot riderScale/headScale dips (S09/S12/S13/S14, S04/S05/S11/S15) were compensating the wrong
   build and get retuned or removed once the build is right.
+
+## Session 71 (T15g1 refit)
+- --freepose ignores fitLock entirely (cur = typed tracks): some locks hold values the tracks moved
+  past (s04 114/119 yaw, 78-90 boardYaw) and the page draws the tracks; the fitter must match the page.
+- setPose in fit-t02.mjs now mirrors applyShot exactly (bodyTurn/crouch/headNod/headTurn/arms/scales/
+  bridgeLegs) so fitted boxes are drawn boxes; CROUCH_DROP moved to capybara.js so page and fitters share it.
+- s01 has no lean channel: freepose must never free a channel the shot does not declare (un-typeable).
+- Dense pos/lean/boardOff tracks are linearly re-interpolated between the new fitted keys
+  (type-freepose.py): the old per-frame values were fitted against the old build and would zigzag.
+- riderScale/boardScale dips removed on s09/s12/s13/s14 (posture) but size fell 88->86%: next session
+  re-adds PARTIAL dips (0.85-0.95) + re-fits, checking size and posture together.

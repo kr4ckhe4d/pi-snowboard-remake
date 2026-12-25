@@ -25,10 +25,10 @@ export default {
   rider: {
     // T10 session 31: the original crouches over the board (head top ~house-sign height); the
     // root drops 0.15 with riderScale 0.75 and boardOff y lifts the deck to the soles
-    pos: track([[455, [-2.1, -0.15, -19.18]], [459, [-2.1, -0.15, -19.29]], [463, [-0.63, -0.15, -17.58]]]),
+    pos: track([[455, [-2.11, -0.04, -19.53]], [459, [-2.10, -0.03, -19.23]], [463, [-0.66, -0.06, -17.54]]]),
     // T15g1: the original's head sits low at the house (up 1.19-1.26)
     crouch: track([[455, 0.7], [459, 0.5]]),
-    lean: track([[455, 0.03], [459, -0.01], [463, 0.22]]),
+    lean: track([[455, 0.09], [459, -0.01], [463, 0.18]]),
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
@@ -47,12 +47,9 @@ export default {
     boardRoll: track([[455, -0.27], [459, -0.27], [463, 0.35]]),
     boardPitch: track([[455, -0.01], [459, -0.02], [463, 0.05]]),
     // T10c fit (out/fit-t10c-run2.txt): the board under the feet at the fitted offsets
-    boardOff: track([[455, [-0.03, 0.17, -0.45]], [459, [-0.02, 0.17, -0.1]], [463, [-0.08, 0.17, 0.15]]]),
-    // T03d3: the original rider reads ~25% small beside the house here (one set per shot), so
-    // the body scales down about the body centre; boardOff y follows so the boots stay on the deck
-    riderScale: track([[455, 0.75]]),
-    // T10d: boardScale := riderScale so the steady gate's length ratio is 1 (was 1.33)
-    boardScale: track([[455, 0.75]]),
+    boardOff: track([[455, [-0.06, 0.11, 0.04]], [459, [-0.02, 0.10, 0.04]], [463, [-0.07, 0.13, 0.31]]]),
+    // T15g1: the T03d3 riderScale+boardScale dip (0.75, the old build read 25% big) is REMOVED -
+    // the rebuilt body and the freepose refit land the boxes; s13 455 back at 1
     // T10: the sheet shows both arms out to the sides, ~40 deg below horizontal
     armL: track([[455, [0.95, 0, 0]], [459, [0.95, 0, 0]], [463, [0.95, 0, 0]]]),
     armR: track([[455, [0.95, 0, 0]], [459, [0.95, 0, 0]], [463, [0.95, 0, 0]]]),

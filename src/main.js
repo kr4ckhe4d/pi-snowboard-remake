@@ -9,7 +9,7 @@ import { makeSnow } from "./snow.js";
 import { makeEffects } from "./effects.js";
 import { makeTrail, trailShare } from "./trail.js";
 import { makeGreeting } from "./greeting.js";
-import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, bridgeLegs } from "./models/capybara.js";
+import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, bridgeLegs } from "./models/capybara.js";
 import { makeTreeModel, lookMaterials, treeGeometry, treeYaw, PARTS as TREE_PARTS } from "./models/tree.js";
 import { makeGift } from "./models/gift.js";
 import { makeSnowman } from "./models/snowman.js";
@@ -137,8 +137,7 @@ scene.add(rider.root);
 const RIDER_BASE = rider.root.scale.x;
 const DOWN = new THREE.Vector3(0, -1, 0);
 const _v = new THREE.Vector3(), _d = new THREE.Vector3();
-// T15g1: how far the crouch channel drops the upper body (body-local units)
-const CROUCH_DROP = 0.10;
+// T15g1: CROUCH_DROP comes from capybara.js (shared with the offline fitters)
 // T10b ground: the three jumps of the clip (tools/film.mjs); outside them the board lies on the
 // snow, inside them it keeps the height its own track gives it
 const JUMP_FRAMES = [[167, 184], [346, 360], [503, 516]];

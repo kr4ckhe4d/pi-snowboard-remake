@@ -46,11 +46,8 @@ export default {
     // ground points from the board box bottom rays x the camera height of each key
     // T10b session 38: recenter pass (fit-t02 --recenter, all boxes measured at 240-264);
     // 272 is covered (rider behind the bell) and untouched
-    pos: track([
-      [240, [-0.81, -0.09, 0.59]], [249, [-0.17, -0.1, 1.11]], [258, [0.94, -0.09, 2.23]],
-      [264, [2.09, -0.07, 0.04]], [272, [2.3, 0, -0.5]],
-    ]),
-    lean: track([[240, 0], [249, 0.22], [258, 0.2], [264, 0.58], [272, 0.3]]),
+    pos: track([[240, [-0.81, 0.00, 0.34]], [249, [-0.20, -0.06, 0.70]], [258, [0.92, -0.05, 1.12]], [264, [2.04, -0.06, -0.68]], [272, [2.3, 0, -0.5]]]),
+    lean: track([[240, 0.04], [249, 0.20], [258, 0.17], [264, 0.49], [272, 0.3]]),
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
@@ -68,13 +65,10 @@ export default {
     yaw: track([[240, -0.3], [249, -0.1], [258, 0], [264, 0.3], [272, 0.5]]),
     // T10c fit (out/fit-t10c-run2.txt, YXZ order); 272 is covered and keeps its old yaw/off as
     // the waypoint (the rider is behind the bell there)
-    boardOff: track([[240, [-0.078, 0.156, -0.050]], [241, [-0.073, 0.153, -0.021]], [242, [-0.068, 0.149, 0.007]], [243, [-0.063, 0.146, 0.036]], [244, [-0.058, 0.143, 0.065]], [245, [-0.052, 0.139, 0.093]], [246, [-0.047, 0.136, 0.122]], [247, [-0.042, 0.133, 0.151]], [248, [-0.037, 0.129, 0.179]], [249, [-0.032, 0.126, 0.208]], [250, [-0.022, 0.121, 0.145]], [251, [-0.012, 0.115, 0.082]], [252, [-0.001, 0.110, 0.019]], [253, [0.009, 0.105, -0.044]], [254, [0.019, 0.099, -0.108]], [255, [0.029, 0.094, -0.171]], [256, [0.040, 0.089, -0.234]], [257, [0.050, 0.083, -0.297]], [258, [0.060, 0.078, -0.360]], [259, [0.027, 0.078, -0.263]], [260, [-0.007, 0.077, -0.167]], [261, [-0.040, 0.077, -0.070]], [262, [-0.073, 0.077, 0.027]], [263, [-0.107, 0.076, 0.123]], [264, [-0.140, 0.076, 0.220]], [265, [-0.140, 0.076, 0.220]], [266, [-0.140, 0.076, 0.220]], [267, [-0.140, 0.076, 0.220]], [268, [-0.140, 0.076, 0.220]], [269, [-0.140, 0.076, 0.220]], [270, [-0.140, 0.076, 0.220]], [271, [-0.140, 0.076, 0.220]], [272, [-0.140, 0.076, 0.220]]]),
-    // T10: the original rider is stubbier and farther than ours at 240-258 (body read x1.34-1.79
-    // with the spread arms); a per-key riderScale brings the boxes in, boardOff y follows the
-    // 0.521-0.508*rk sole-on-deck relation
-    riderScale: track([[240, 0.75], [249, 0.83], [258, 0.88], [264, 0.97], [272, 1]]),
-    // T10d: boardScale := riderScale so the steady gate's length ratio is 1 (was 1.33)
-    boardScale: track([[240, 0.75], [249, 0.83], [258, 0.88], [264, 0.97], [272, 1]]),
+    boardOff: track([[240, [-0.02, 0.07, 0.19]], [241, [-0.019, 0.073, 0.219]], [242, [-0.018, 0.077, 0.248]], [243, [-0.017, 0.080, 0.277]], [244, [-0.016, 0.083, 0.306]], [245, [-0.014, 0.087, 0.334]], [246, [-0.013, 0.090, 0.363]], [247, [-0.012, 0.093, 0.392]], [248, [-0.011, 0.097, 0.421]], [249, [-0.01, 0.10, 0.45]], [250, [-0.001, 0.093, 0.450]], [251, [0.008, 0.087, 0.450]], [252, [0.017, 0.080, 0.450]], [253, [0.026, 0.073, 0.450]], [254, [0.034, 0.067, 0.450]], [255, [0.043, 0.060, 0.450]], [256, [0.052, 0.053, 0.450]], [257, [0.061, 0.047, 0.450]], [258, [0.07, 0.04, 0.45]], [259, [0.030, 0.040, 0.450]], [260, [-0.010, 0.040, 0.450]], [261, [-0.050, 0.040, 0.450]], [262, [-0.090, 0.040, 0.450]], [263, [-0.130, 0.040, 0.450]], [264, [-0.17, 0.04, 0.45]], [265, [-0.170, 0.040, 0.450]], [266, [-0.170, 0.040, 0.450]], [267, [-0.170, 0.040, 0.450]], [268, [-0.170, 0.040, 0.450]], [269, [-0.170, 0.040, 0.450]], [270, [-0.170, 0.040, 0.450]], [271, [-0.170, 0.040, 0.450]], [272, [-0.170, 0.040, 0.450]]]),
+    // T15g1: the T10 riderScale/boardScale dip (0.75-0.97, compensating the old too-tall build)
+    // is REMOVED - with the rebuilt body and the freepose refit the boxes land without it, and the
+    // dip read the head high above the board (posture). s09 240-272 back at 1
     // T10: the sheet shows the arms out to the sides for balance (240 the near arm raised and
     // bent, the far arm out; 249-258 both horizontal; 264 out with the lean; 272 the far arm out
     // behind the bell), and the board diagonal nose-near at 240, crossing flat after

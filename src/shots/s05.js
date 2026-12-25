@@ -22,7 +22,7 @@ export default {
   // face-on close-up: the yaw search lands on back-facing local optima; keep it face-on
   fitLock: (ch, f) => (ch === "yaw" ? { 120: -0.1, 126: 0.05, 134: 0.2 }[f] : undefined),
   rider: {
-    pos: track([[120, [0.0, -0.04, -3.3]], [126, [0.01, -0.07, -3.67]], [134, [0.15, -0.05, -3.73]]]),
+    pos: track([[120, [-0.01, 0.02, -3.51]], [126, [0.00, -0.00, -4.03]], [134, [0.16, 0.04, -3.84]]]),
     yaw: track([[120, -0.1], [126, 0.05], [134, 0.2]]),
     // T10c fit (out/fit-t10c-run2.txt, YXZ order): flat on the snow, top showing, running +34..+42
     // T10c fit values re-signed by +2pi on 120/126 (sheet pass): the board is symmetric, so
@@ -31,7 +31,7 @@ export default {
     boardYaw: track([[120, 5.282], [126, 5.202], [134, 4.952]]),
     boardRoll: track([[120, -0.630], [126, -0.260], [134, -0.390]]),
     boardPitch: track([[120, -0.120], [126, -0.100], [134, -0.100]]),
-    lean: track([[120, -0.02], [126, -0.04], [134, 0.21]]),
+    lean: track([[120, -0.03], [126, -0.07], [134, 0.20]]),
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
@@ -51,7 +51,7 @@ export default {
     // half the body height); grow it about its own centre like the S04 110-119 read
     headScale: track([[120, 1.15], [126, 1.25], [134, 1.25]]),
     // T10c fit (out/fit-t10c-run2.txt): the board stays under the boots at the fitted offsets
-    boardOff: track([[120, [-0.1, 0.02, 0.13]], [126, [-0.06, -0.24, -0.47]], [134, [-0.13, 0.0, 0.4]]])
+    boardOff: track([[120, [-0.11, -0.04, 0.05]], [126, [-0.06, -0.15, -0.01]], [134, [-0.15, -0.02, 0.45]]])
   },
   decor: [
     { t: "tree", p: [-2.5, -11], s: 1.4 }, { t: "tree", p: [1, -12], s: 1.5 }, { t: "tree", p: [3, -14], s: 1.2 },

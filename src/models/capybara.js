@@ -37,6 +37,9 @@ export const HIP_Y = 0.225;
 export const LEG_LEN = 0.165;
 // the body box centre (boot soles to tuft top) of the standing build, for the riderScale pivot
 export const BODY_CEN = 0.40;
+// T15g1: how far the crouch channel drops the upper body (body-local units); shared with main.js
+// and the offline fitters so the pose they fit is the pose the page draws
+export const CROUCH_DROP = 0.10;
 
 // ---- board: parametric slab with rocker tips and rounded plan ends. Cross-section is a
 // rounded rectangle (flat top/bottom, rounded corners); v runs around it so one canvas texture

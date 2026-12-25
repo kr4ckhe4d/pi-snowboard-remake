@@ -38,13 +38,10 @@ export default {
   rider: {
     // T10b session 38: recenter pass (fit-t02 --recenter, all boxes measured at 361/372/384/392);
     // 366 is covered and keeps its role as the midpoint waypoint of the new endpoints
-    pos: track([
-      [361, [-0.21, 0.2, -2.14]], [366, [-0.29, 0.08, -1.6]], [372, [-0.36, -0.04, -1.07]],
-      [384, [-0.33, -0.1, -1.05]], [392, [-0.29, -0.1, -0.83]],
-    ]),
+    pos: track([[361, [-0.33, 0.51, -1.45]], [366, [-0.29, 0.08, -1.6]], [372, [-0.44, 0.10, -1.33]], [384, [-0.39, 0.01, -2.01]], [392, [-0.38, 0.03, -1.64]]]),
     // T10 session 31: the sheet's lean is ~35 deg at the landing and ~30 from 372 on; the old
     // 0.83/0.8 read as near-horizontal with the legs swinging out
-    lean: track([[361, 0.62], [366, 0.7], [372, 0.6], [384, 0.5], [392, 0.48]]),
+    lean: track([[361, 0.48], [366, 0.7], [372, 0.58], [384, 0.51], [392, 0.40]]),
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
@@ -70,7 +67,7 @@ export default {
     // -0.15..0 floated the board 25-30 px above the snow with the boots in the air)
     // T10b session 38: recenter pass (boots ride the board; 366 = midpoint of the new 361/372)
     // T10c fit (out/fit-t10c-run2.txt); 366 keeps its old offset (covered midpoint waypoint)
-    boardOff: track([[361, [0.32, -0.03, 0.42]], [366, [0.18, 0.02, 0.2]], [372, [0.02, 0.07, -0.11]], [384, [0.12, 0.03, -0.34]], [392, [0.11, 0.01, -0.41]]]),
+    boardOff: track([[361, [0.28, -0.15, 0.28]], [366, [0.18, 0.02, 0.2]], [372, [0.08, -0.05, -0.07]], [384, [0.15, -0.06, -0.01]], [392, [0.13, -0.07, -0.03]]]),
     // T03d2 pattern: the S11 board reads x0.78-1.03, a touch small side-on
     boardScale: track([[361, 1.12], [392, 1.12]]),
     // T10 session 31: the head reads x1.05-1.11 at 372-392; scaled about its own centre

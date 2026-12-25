@@ -5,7 +5,7 @@
 // reference/keys.json. A channel listed in the shot's `fitLock` stays at the locked value.
 // Prints fitted keys to type into src/shots/s0X.js. Offline only: reads reference/, never shipped.
 import * as THREE from "three";
-import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, bridgeLegs } from "../src/models/capybara.js";
+import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, bridgeLegs } from "../src/models/capybara.js";
 import { W, H } from "../src/solve.js";
 import { readFileSync } from "node:fs";
 
@@ -23,6 +23,12 @@ const rider = makeCapybara();
 // T10b recenter: the shot and frame the scales/bridge are read from (set per key frame)
 const FOCUS = { mod: null, t: 0 };
 const RECENTER = process.argv.includes("--recenter");
+// T15g1 freepose: refit the PLACE channels (root x/y/z, lean, boardOff) against the new build,
+// with every other channel exactly where the shot file has it - the board chain from fit-t10c/t10d
+// stays locked (plain mode refits it per key and would break `steady`). Unlike the other modes,
+// freepose ignores fitLock: the locks are offline-only hints and some hold values the typed tracks
+// have moved past (s04 114/119); the page draws the typed tracks, so the fitter must too.
+const FREEPOSE = process.argv.includes("--freepose");
 
 // the projected pixel box of one group, exactly like the film tool: vertices -> world -> camera -> ndc
 // T10b: skipBoots leaves the boot subtrees out (the tool measures the board without its boots)
@@ -66,20 +72,33 @@ function makeCam(fov, pos, look, roll) {
 const LIM = { 1: [-0.1, 2.6], 8: [-0.8, 0.8], 9: [-0.45, 0.45], 10: [-0.15, 0.45], 11: [-0.45, 0.45] };
 
 function setPose(p) {
+  // T15g1: mirror src/main.js applyShot exactly - the page's channel->axis mapping (boardRoll ->
+  // rotation.x, boardPitch -> rotation.z, head order YXZ), bodyTurn (root gains it, the board
+  // loses it), the crouch drop, the head's own nod/turn and the arms, so the boxes the fitter
+  // measures are the boxes `check` measures
+  const r = FOCUS.mod?.rider || {}, t = FOCUS.t;
+  const bt = r.bodyTurn ? r.bodyTurn(t) : 0;
+  const cr = r.crouch ? r.crouch(t) : 0;
   rider.root.position.set(p[0], p[1], p[2]);
-  rider.root.rotation.y = p[3];
+  rider.root.rotation.y = p[3] + bt;
   rider.body.rotation.z = p[4];
-  rider.board.rotation.y = p[5];
+  rider.board.rotation.y = p[5] - bt;
   rider.board.rotation.z = p[6];
   rider.board.rotation.x = p[7];
   rider.head.rotation.z = p[8];
+  rider.head.rotation.x = r.headNod ? r.headNod(t) : 0;
+  rider.head.rotation.y = r.headTurn ? r.headTurn(t) : 0;
+  for (const [name, s] of [["armL", -1], ["armR", 1]]) {
+    const a = r[name] ? r[name](t) : [0.16, 0, 0];
+    const arm = rider.arms[name];
+    arm.rotation.set(a[1] ?? 0, a[2] ?? 0, s * (a[0] ?? 0.16));
+  }
   rider.board.position.set(p[9], p[10], p[11]);
   // T10b: the per-shot scale channels and the leg bridge that main.js applyShot writes every
   // frame have to be part of the pose or the boxes the fitter measures are not the drawn ones
-  const r = FOCUS.mod?.rider || {}, t = FOCUS.t;
   const rk = r.riderScale ? r.riderScale(t) : 1;
   rider.body.scale.setScalar(rk);
-  rider.body.position.y = 0.07 + BODY_CEN * (1 - rk);
+  rider.body.position.y = 0.07 + BODY_CEN * (1 - rk) - CROUCH_DROP * cr;
   rider.head.scale.setScalar(r.headScale ? r.headScale(t) : 1);
   rider.board.scale.setScalar(r.boardScale ? r.boardScale(t) : 1);
   rider.root.updateMatrixWorld(true);
@@ -147,11 +166,20 @@ for (const id of SHOTS) {
       mod.rider.headTilt ? mod.rider.headTilt(t) : 0,
       ...(mod.rider.boardOff ? mod.rider.boardOff(t) : [0, 0, 0]),
     ];
-    ["x", "y", "z"].forEach((ch, i) => { const lv = lockOf(ch); if (lv !== undefined) cur[i] = lv; });
-    CH.forEach((ch, i) => { const lv = lockOf(ch); if (lv !== undefined) cur[3 + i] = lv; });
+    ["x", "y", "z"].forEach((ch, i) => { if (FREEPOSE) return; const lv = lockOf(ch); if (lv !== undefined) cur[i] = lv; });
+    if (!FREEPOSE) CH.forEach((ch, i) => { const lv = lockOf(ch); if (lv !== undefined) cur[3 + i] = lv; });
     const free = [];
     const NAME = ["x", "y", "z", "yaw", "lean", "boardYaw", "boardPitch", "boardRoll", "headTilt", "box", "boy", "boz"];
     for (let i = 0; i < 12; i++) {
+      // T15g1 freepose: the place channels refit against the new build, everything else (the
+      // board chain, yaw, headTilt) stays at the typed value; fitLock does not apply (see above).
+      // A channel the shot does not declare cannot be typed back, so it is never freed (s01 has
+      // no lean)
+      if (FREEPOSE) {
+        if (i === 4) { if (has("lean")) free.push(i); }
+        else if ([0, 1, 2, 9, 10, 11].includes(i)) free.push(i);
+        continue;
+      }
       // T10b recenter: only the root and the board offset move, every sheet-verified pose
       // channel stays where the shot file has it
       if (RECENTER) { if (![0, 1, 2, 9, 10, 11].includes(i)) continue; } else if (i >= 3 && i <= 8 && !has(NAME[i])) continue; // pose channels only when the shot declares them
@@ -177,7 +205,7 @@ for (const id of SHOTS) {
     };
     // yaw has a periodic, multi-peak landscape: try seeds and keep the best descent
     let best = null, be = 1e18;
-    for (const seed of !RECENTER && has("yaw") && lockOf("yaw") === undefined ? [-2.6, -1.6, -0.8, 0, 0.8, 1.6, 2.6] : [cur[3]]) {
+    for (const seed of !RECENTER && !FREEPOSE && has("yaw") && lockOf("yaw") === undefined ? [-2.6, -1.6, -0.8, 0, 0.8, 1.6, 2.6] : [cur[3]]) {
       const start = cur.slice();
       start[3] = seed;
       const [b2, e2] = descend(start);
