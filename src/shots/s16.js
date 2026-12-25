@@ -6,9 +6,6 @@ import { track } from "../timeline.js";
 export default {
   id: "S16",
   cast: ["gift", "snowman", "bauble", "stocking", "bell", "wreath", "beanie", "house", "banner2026", "banner2027"],
-  // T03d2: the 2027 cloth reads x1.4-1.56 at 534/540 in the pull-back but x0.83-1.07 at 526/531
-  // and 554: per-key scale about the cloth centre (centres do not move)
-  scale: { banner2027: track([[526, 1.0], [531, 1.0], [534, 0.8], [540, 0.9], [546, 1.0], [554, 1.0]]) },
   fov: 40.85,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
@@ -19,13 +16,17 @@ export default {
     // T03f: 531 re-solved by scripts/solve-t03f.mjs with the horizon fixed at 0.13 (15.4 deg
     // down, camera 2.5 m up): the old 4.5 m / 41 deg camera stared at the snow and hid the
     // trees, hills and sky the original shows at the top of the frame
+    // T16: 534/540/546 re-solved by scripts/fit-t16-cam.mjs (banner2027 box exact, the whole
+    // course in frame above it): the old Part-E cameras stared at the snow and left the course
+    // above the top of the frame. The 546 camera swings wide behind the banner (the original's
+    // fast pull-back) and settles into the resting map camera at 554.
     pos: track([
-      [526, [-0.29, 1.0, 26.7]], [531, [-0.29, 2.53, 27.52]], [534, [-0.29, 4.6, 25.7]],
-      [540, [-0.29, 8.2, 26.9]], [546, [-0.29, 14.9, 27.8]], [554, [0, 22.15, 26.5]],
+      [526, [-0.29, 1.0, 26.7]], [531, [-0.29, 2.53, 27.52]], [534, [-0.24, 6.63, 27.64]],
+      [540, [-0.24, 8.97, 27.41]], [546, [-0.04, 13.66, 47.69]], [554, [0, 22.15, 26.5]],
     ]),
     look: track([
-      [526, [-0.29, 0.6, 23.6]], [531, [-0.29, -0.13, 17.88]], [534, [-0.29, 2.5, 23.6]],
-      [540, [-0.29, 4.3, 23.6]], [546, [-0.29, 8.2, 23.6]], [554, [0, 12.83, 22.88]],
+      [526, [-0.29, 0.6, 23.6]], [531, [-0.29, -0.13, 17.88]], [534, [-0.24, 3.07, 23.6]],
+      [540, [-0.24, 4.55, 23.6]], [546, [-0.04, 8.65, 23.6]], [554, [0, 12.83, 22.88]],
     ]),
   },
   place: {

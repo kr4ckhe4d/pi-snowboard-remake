@@ -1016,3 +1016,15 @@ Session 7 (T03a finish, strips S09-S11):
   #6d0d1e). Residual (camera, not labels): at f333 the remake wreath sits right of the original's box
   so the word clips at the frame edge, and at f459 the rider's arm covers the left of the house sign
   - both are S10/S13 framing, owned by T20/T21.
+
+## T16 (session 57)
+- S16 middle cameras re-solved with scripts/fit-t16-cam.mjs: the original 534-546 composition is
+  NOT reproducible on our compressed 13.5 m course (proved: banner box + object spread have no
+  common camera), so the gated banner2027 box is matched exact and the course is kept IN FRAME
+  above it (object places differ from the original's spread - accepted, they are not gated there).
+  The 546 camera swings wide behind the banner (z 47.7) and settles into the map camera: the
+  original's fast pull-back does the same; the z-spike in the track is intentional.
+- The world trail groove becomes visible at f >= 496 (S15 516-525 + S16 + S17); before that
+  T15's transient ribbon owns the groove (the original shows no trail ahead of the rider, f60).
+- banner2027 on the map reads a 154x10 px sliver vs the original's readable 83x22 (gate passes,
+  size x0.92): tilting the cloth would move the S15 498-525 boxes -> left to T21.

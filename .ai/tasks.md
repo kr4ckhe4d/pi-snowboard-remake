@@ -541,7 +541,15 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   done-when sheets re-looked with the final code (S03 strip, S04-2, S06-2, S10-4, S12 strip + f446/f454 stills,
   S15-3). LEFT: S10 cloud still ~half as dense as the original at 357-360; S15 522-525 carved rut is T16's geometry;
   S02 long shadow (T19); S03/S04 spray a touch softer/taller (accepted).
-- [ ] **T16 Closing map and greeting.** S16 and S17: the groove with two ruts as geometry, lights running down it on the
+- [~] **T16 Closing map and greeting.** NOTE session 57: PARTIAL - baseline confirmed (only colour
+  fails 12.2); S16 middle cameras (534/540/546) re-solved by the new scripts/fit-t16-cam.mjs and
+  typed into s16.js (banner2027 box exact, course in frame above it; the banner2027 scale track
+  removed; smoke-tested stills 534/546); src/trailPath.js written (the 181 trail pixels typed).
+  NOT done (the next session's work, recipe in the handoff Next step): src/trail.js (groove with two
+  ruts + crumbly edges as geometry, lit ribbon on the trailLight schedule, bulbs, glitter, the eight
+  map labels at their measured pixel boxes), film.js defocus blur (633-639), the greeting overlay
+  (sharp, after compose), tree lights for the map shots (look "lit"), wiring in main.js, and the
+  compare/check verification. S16 and S17: the groove with two ruts as geometry, lights running down it on the
   measured schedule (`trailLight`), glitter, lights on the trees, the eight names at their places and times, fade-out,
   blur into light spots, both lines of the greeting in the right fonts, sizes and places.
   Done when: `compare S16 S17` looks like the original picture by picture, texts within 10 px of the measured boxes.
