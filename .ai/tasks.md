@@ -400,6 +400,25 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   enters the camera-facing band; verified on full-res stills f34-40, the regenerated S02 strip and
   a full check identical to session start (out/check-t10c-s02fix.log: ground 0/242, slope 0/68,
   side 0/46, boots 259/259, place p50 1.1 p90 4.6, size 94%, colour pre-existing 12.2/24.2).
+- [ ] **T10d The board turns calmly.** (added from outside the loop by Claude, for the person who ordered the film)
+  T10c fitted every key frame by itself. Each has 50 to 1000 fitting pairs of yaw and roll, and the ones typed in jump
+  from one solution to another, so between the keys the board flips back and forth: 2345 degrees of turning in S10
+  alone, and in 152 of 517 frames more than 20 degrees from one frame to the next (96 at f359). Your strips did not
+  show it because they take frames spread over the shot. Look at NEIGHBOURING frames: `strip f317 f330 --n 14`.
+  The original's board makes one slow swing per carve, a half turn at 186-207 and one full spin in the jump 346-360,
+  both together with the rider.
+  New in `check`: the line `steady` (at most 20 degrees from one frame to the next, 45 in the jump 346-360; a limit for
+  the total per shot; the board keeps its length beside the rider, now x0.55 at f498 and x1.43 at f452), and `slope`
+  also counts the ten key frames in which the board points at the camera (f393, 498 and 501 do not yet).
+  A trial with your cameras passed `place`, `size`, `ground`, `side`, `slope`, `boots` and `steady` together, with at
+  most 11 degrees per frame and the board's scale equal to `riderScale` in every shot. How: for each key frame list ALL
+  pairs of yaw (0 to 175) and roll (-60 to 60) at pitch 0 that fit slope, side and box; then take through each shot the
+  chain that turns least (dynamic programming over the keys; cost of a step = (angle between the two orientations /
+  frames between them) squared; both ends look alike, so a half turn about the board's own upright axis counts as no
+  turn), and type the yaw so that it runs on without jumps of pi. Remove the waypoints and re-signs that only served
+  the old angles. With the board end-on at f498-501 the legs need no stilts.
+  Done when: `check` passes `steady` and no other line gets worse; on strips of neighbouring frames of S03, S04, S06,
+  S07, S10, S12 and S15 the board swings like the original's, together with the rider.
 
 ## Part 4: the things
 
