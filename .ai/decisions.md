@@ -216,3 +216,19 @@ Session 7 (T03a finish, strips S09-S11):
 - T03d2: the size gate samples only the keys.json key frames, so scale/orientation tracks are keyed exactly
   at those keys (S16 banner per-key, S10/S15 boardScale dips at 345/351 and 498/510/513) - interpolation
   between keys is never measured.
+
+## Session 14 (T03f, partial)
+- Picked T03f: first `[ ]` task after T03d2; T03d3 is optional polish the gate does not require.
+- Marked T03d `[x]`: its Done-when (size line AND place line passing) is now objectively met via
+  T03d2 (size 93% PASS, place PASS); leaving it `[~]` would stall the loop on a stale partial.
+- Re-solved the S15/S16 cameras NUMERICALLY (scripts/solve-t03f.mjs: pitch from the keys.json
+  horizon, camera height/distance/offset from the measured banner2027 boxes) instead of nudging
+  pitch by eye; check's horizon line went 9 fails -> 0 and place improved as a side effect.
+- Added S15 camera+rider keys at 495/497 (NOT keys.json keys) read off the original frames
+  493/495/497: the original shows no banner post there and the rider whips left then to centre;
+  the plain 492->498 interpolation swung a post through mid-frame and put the rider centre.
+- Lifted the S15 boards onto the snow at the standing keys (boardOff y -0.02): the fitter's
+  negative boardOff y sank the board middle under the snow plane so only the rocker tips showed.
+- Locked boardPitch by eye in s15 fitLock: as a free channel the fitter used it to fake board
+  sizes (-1.42 rad at 504 = board vertical).
+- Accepted S15 498 rider err 25.5 (head/body ~3% place): one box; the gate is median/p90 over 370.
