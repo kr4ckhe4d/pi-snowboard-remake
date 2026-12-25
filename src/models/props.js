@@ -1,67 +1,19 @@
 // Colour stand-ins for the eight things, the two banners and a tree: right rough sizes
 // (the rider is 1.0), right base colours, a text plane whose material the glow schedule drives.
-// T11 to T13 replace these with the real models, one file per thing.
+// T12 and T13 replace the rest with the real models, one file per thing; the shared helpers
+// (mat, withLabel) stay here for them.
 import * as THREE from "three";
 import { textMesh } from "../text.js";
 import { TEXTS } from "../labels.js";
 
-const mat = (color, rough = 0.8, metal = 0) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
+export const mat = (color, rough = 0.8, metal = 0) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
 const LIT = "#fff6dc";
 
-function withLabel(group, mesh, unlit) {
+export function withLabel(group, mesh, unlit) {
   group.add(mesh);
+  mesh.material.color.set(unlit); // the stage never runs applyGlow: start at the unlit look
   group.userData.label = { mat: mesh.material, unlit: new THREE.Color(unlit), lit: new THREE.Color(LIT) };
   return group;
-}
-
-export function makeGift() {
-  const g = new THREE.Group();
-  const box = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.5, 0.6), mat("#d9c49a", 0.7));
-  box.position.y = 0.25;
-  const lid = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.1, 0.66), mat("#e2cfa6", 0.7));
-  lid.position.y = 0.55;
-  const ribbon = mat("#a5123c", 0.5);
-  const r1 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.62, 0.68), ribbon);
-  r1.position.y = 0.32;
-  const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.62, 0.1), ribbon);
-  r2.position.y = 0.32;
-  const bow = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), ribbon);
-  bow.position.y = 0.69;
-  g.add(box, lid, r1, r2, bow);
-  const tag = textMesh(TEXTS.gift, { color: "#8a1030", size: 0.15 });
-  tag.position.set(0, 0.3, 0.35);
-  return withLabel(g, tag, "#8a1030");
-}
-
-export function makeSnowman() {
-  const g = new THREE.Group();
-  const snow = mat("#f4f2ee", 0.95);
-  const b = new THREE.Mesh(new THREE.SphereGeometry(0.23, 18, 14), snow); b.position.y = 0.21;
-  const m = new THREE.Mesh(new THREE.SphereGeometry(0.175, 18, 14), snow); m.position.y = 0.52;
-  const h = new THREE.Mesh(new THREE.SphereGeometry(0.135, 18, 14), snow); h.position.y = 0.78;
-  const hat = new THREE.Mesh(new THREE.ConeGeometry(0.145, 0.2, 16), mat("#a5123c", 0.9)); hat.position.y = 0.95;
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.14, 10), mat("#e07020", 0.7));
-  nose.rotation.x = Math.PI / 2; nose.position.set(0, 0.78, 0.15);
-  g.add(b, m, h, hat, nose);
-  const tag = textMesh(TEXTS.snowman, { color: "#d8a018", size: 0.11 });
-  tag.position.set(0, 0.52, 0.185);
-  // T03d: read 0.75 of the measured box; the 1.3 map scale lives in main.js BASE_SCALE now, so a
-  // per-shot scale field can multiply it without overwriting it.
-  return withLabel(g, tag, "#d8a018");
-}
-
-export function makeBauble() {
-  const g = new THREE.Group();
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.4, 24, 18), mat("#a5123c", 0.25));
-  ball.position.y = 0.4;
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.045, 10, 32), mat("#2e6b3f", 0.4));
-  band.rotation.x = Math.PI / 2; band.position.y = 0.4;
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.1, 12), mat("#d8a018", 0.35, 0.7));
-  cap.position.y = 0.85;
-  g.add(ball, band, cap);
-  const tag = textMesh(TEXTS.bauble, { color: "#d8a018", size: 0.13 });
-  tag.position.set(0, 0.4, 0.41);
-  return withLabel(g, tag, "#d8a018");
 }
 
 export function makeStocking() {

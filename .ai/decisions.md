@@ -577,3 +577,23 @@ Session 7 (T03a finish, strips S09-S11):
   camera rise/sink rhythm) matches.
 - S13 arms: horizontal balance arms kept (session-30/31 sheet-verified per-key choice); the
   original hangs them ~45 deg lower - minor residual, no owner needed beyond T21's glance.
+
+## Session 33 (T11)
+- Gift/snowman/bauble rebuilt as real models in src/models/gift.js, snowman.js, bauble.js (props.js
+  keeps the other stand-ins plus the shared mat/withLabel helpers); patterns are code-drawn canvas
+  textures (src/models/canvas.js), seeded rng, nothing from reference/.
+- Label texts are drawn WHITE into the texture and tinted by the label material colour (unlit -> lit
+  lerp in applyGlow then reads as a real tint); withLabel now seeds the unlit colour at build so the
+  stage view (no applyGlow) shows the unlit look. Reason: the old scheme multiplied a crimson texture
+  by a crimson colour and gave near-black text.
+- Snowman and bauble got inner groups at 0.72 / 0.83: measured with eval (Box3 + project) at S04 f96
+  and S06 f138 the stand-in envelope rendered x1.34 and x1.23 against keys.json; the inner scale
+  brings them to x1.04/1.01 and x1.0/0.97 without touching main.js BASE_SCALE (per-shot scale fields
+  still multiply it).
+- Gift bow = two solid flattened-sphere loops rising from a knot: torus loops read as a hollow
+  handle/pretzel on the stage sheet; solid loops read as satin wings like the original.
+- Snowman name and bauble name are cylinder-section meshes hugging the scarf wrap / ball at +z
+  (the side the shots' cameras look from), aspect matched through textCanvas so the type does not
+  stretch; the bauble bands live in the sphere canvas (rotationally symmetric, no seam risk).
+- NOT fixed (not gated, pre-existing): the S04 gift track at f78 is much smaller than the original's
+  close gift (matches at 84/90) -> T19; S05/S02 rider framing stays T05b.

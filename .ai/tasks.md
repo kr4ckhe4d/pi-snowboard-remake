@@ -296,9 +296,18 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
 
 ## Part 4: the things
 
-- [ ] **T11 Gift, snowman, bauble.** Models with all details of the table, texts exact.
+- [x] **T11 Gift, snowman, bauble.** Models with all details of the table, texts exact.
   Done when: `object gift`, `object snowman`, `object bauble` beside their close-ups: same shape, colours, pattern and
   lettering; read the texts on `still f60 f105 f138 --samples 48`.
+  NOTE session 33: DONE - src/models/gift.js / snowman.js / bauble.js + src/models/canvas.js (code-drawn
+  patterns); gift: beige-gold paper with white snowflakes, overhanging lid, crimson satin ribbon +
+  solid-loop bow, cream tag on a cord with "Qwen3.5" in crimson; snowman: stubby three-ball, striped
+  knit hat + pompom, carrot, coal eyes/smile/4 buttons, twig arms, knitted scarf with fringed end and
+  "Qwen3.6" in gold curving round the wrap; bauble: banded glass ball with gold snowflakes/dots/
+  diamonds/fir sprigs, faceted cap + ring, "Qwen3.7" in gold on a cylinder section at +z. Inner groups
+  0.72 / 0.83 after measuring the stand-in envelope 1.34x / 1.23x too big on keys; f96 snowman now
+  x1.04/1.01, f138 bauble x1.0/0.97, gift x1.02/1.03. Texts read on the three 48-sample stills;
+  check: every line PASS except the pre-existing colour (13.3 vs start 13.4), size back to 93%.
 - [ ] **T12 Stocking, bell, wreath.** As above.
   Done when: `object stocking`, `object bell`, `object wreath` as above; texts readable on f189, f276, f324.
 - [ ] **T13 Beanie, house, banners.** As above, bevelled digits, the posts and their heaps of snow.

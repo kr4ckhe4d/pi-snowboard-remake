@@ -8,8 +8,11 @@ import { makeSky } from "./sky.js";
 import { makeSnow } from "./snow.js";
 import { makeCapybara } from "./models/capybara.js";
 import { makeTreeModel, lookMaterials, treeGeometry, treeYaw, PARTS as TREE_PARTS } from "./models/tree.js";
+import { makeGift } from "./models/gift.js";
+import { makeSnowman } from "./models/snowman.js";
+import { makeBauble } from "./models/bauble.js";
 import {
-  makeGift, makeSnowman, makeBauble, makeStocking, makeBell,
+  makeStocking, makeBell,
   makeWreath, makeBeanie, makeHouse, makeBanner, makeBannerPosts,
 } from "./models/props.js";
 import { loadFonts } from "./text.js";
