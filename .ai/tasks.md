@@ -1266,6 +1266,54 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   522-525 when the camera looks back along the course; T15's transient ribbon cannot draw it (the camera-plane cut is
   correct there and the ribbon sinks into the snow lumps at close range) - the geometry groove must cover that
   stretch of the course too.
+- [ ] **T15t The eight things and the lettering.** (added from outside the loop by Claude) The things carry the names, the eye
+  goes there first, and beside the original they are still plain. New line `alike`: every thing is scaled to its own box and
+  compared with the original's cell by cell (small shifts are allowed); it names the worst places with both colours. Today
+  0 of 8 pass; a rough snowman with the proportions below went from 14.2 to 10.7. The numbers are percent of the thing's own
+  box, x from the left, y from the top. Work thing by thing, one commit each: open `reference/objects/<thing>.jpg` and your
+  `object <thing>` sheet together, change the model, look again. Tones alone do not do it, the parts have to be in the right place.
+  - Lettering, all names and the digits of both banners: Montserrat 800 is too wide and too fat (`Qwen3.8-Max` 10.4 times as
+    wide as its capitals are high, original 8.9; `2026` 3.6, original 2.8). Liberation Sans Bold is almost the same as the
+    original: copy `/usr/share/fonts/liberation/LiberationSans-Bold.ttf` (SIL Open Font License) to `assets/fonts/` and credit
+    it. The greeting and its subtitle keep theirs.
+  - Snowman: the head is too small and sinks into a scarf twice as thick as it should be. Original: round knitted cap x26-79
+    y5-30 with white stripes and snow on it, fluffy pompom x47-65 y1-11; head x26-76 y25-50 with the whole face to be seen
+    (eyes y33, carrot y38, a smile of six small coals y41-46); scarf y46-63, its end x60-83 down to y89; body x15-88 y58-100, a
+    flattened ball, white also in the shade; three buttons at y68, 78, 89; dark brown twigs that rise from y64 at the body to
+    y47 at the edge and end in three fingers.
+  - Gift: lid y22-45, hardly wider than the box, its top can be seen; the bow is two open loops of satin ribbon x22-80 y2-22 (you
+    can see through them) with a knot; the tag x18-89 y39-77 hangs on a string from the knot, leans 5 degrees (right side up)
+    and has a pale border; the name x23-85, capitals 12 high; big thin pale six-armed snowflakes (12 to 15 wide), some cut by the
+    edges of the box, not small thick ones.
+  - Bauble: the green bands go from 16 to 41 degrees above and below the equator, the ball leans 6 degrees towards us (so all bands
+    bow down); ornaments thin and pale gold, snowflakes 8 wide; cap x37-66 y11-24 with a zigzag lower edge, brown gold with bright
+    reflections, not yellow; a thin ring y0-13; crimson #68001f (never brown); the name x12-93 y58-75.
+  - Stocking: cuff x15-100 y0-33 of white fleece with a seam; the leg x33-82 is much narrower than the cuff; foot x0-81 y57-100;
+    three thin pale rose snowflakes, 17 wide, at x56 y48, x55 y73, x33 y84, none half under the cuff; no lighter patches at the heel.
+  - Bell: two big jagged holly leaves with red berries x33-78 y2-20; velvet bow x27-88 y15-50 with two full loops and two tails
+    in front of the bell; body x30-80 y33-75; ribbon x9-100 y53-75 that hangs through like a smile, its ends folded back; the
+    mouth x10-100 y75-97 with an engraved band. No clapper.
+  - Wreath: the ribbon is only 1.16 times as long as the wreath is high (yours 1.48) and hangs through a little; long fresh needles
+    in all directions; the balls are half as big as yours, shiny gold with a dark reflection, and lie on the snow close to the
+    wreath, not further than a tenth of its height away.
+  - Beanie: the cuff y64-100 is one knitted band; yours has a round white rim above and below, like a pot: away with both. The name
+    x10-96, capitals 12 high (yours x15-82, 8 high); fluffy pompom x33-67 y1-19; the crown is knitted with thick cables and has
+    crumbs of snow on it.
+  - House: chimney at the left, x13-31 y2-22, snow on top; a thick layer of snow over tiles on the roof, ridge at x50 y3, eaves
+    at y40 and y50; white scalloped icing along gable and walls; a round-arched window x42-55 y29-45; the sign goes over the whole
+    front, x8-90 y46-61, letters x17-86; two windows y68-87 with snow on their arched tops; the door x38-62 y64-100 with its own
+    snowy gable and a wreath.
+  - Banners: the posts are dark red-brown wood (#7d3a2f in S01, #66333a in S15), yours golden brown (#b77429); the cloth has soft
+    folds and hangs a little between the posts.
+  - Things, dark / middle / bright tone of the same part, yours first: gift paper #bf8a75 #c79687 #d3be9f, original #ad8b6c
+    #c3a47d #dcc3b0 (kraft paper, no pink); gift ribbon #740036 #7c003b, original #60001a #820028 (crimson, no purple); bell
+    #957954 #d3bd92 #eadcba, original #75573c #b09979 #f0e1bc (polished gold with dark and bright reflections, not cream);
+    wreath needles #253718 #45542f #5e6d42, original #223e13 #3d6627 #789c5f (fresh green), its bows #7d002c #92003d #a73955,
+    original #49000f #620018 #7b122e (dark crimson velvet, not pink); bauble's green stripes in the middle #637f52, original
+    #4f7644; stocking #360000 #3b0001, original #420012 #4f0016 #620023 with a knitted pattern that can be seen. Snowman: at f96
+    his lower ball is dark grey, the original's is white in the shade too (#aba3b2 at the darkest).
+  Done when: `check` passes `alike`, `things` and `labels`, every name can be read in its key frames, and no other line gets
+  worse; one sheet with all eight things beside the original's has been looked at, and what still differs is written down.
 - [ ] **T15n Sky, light and things beside the original.** (added from outside the loop by Claude) Three new or known lines:
   - `backdrop` compares calm patches of sky and snow at the same place of the picture in all key frames (`calm` in
     `keys.json`) and names frame, place and both colours. 118 of 359 are more than 10 apart. Give each shot its own sky (colour
@@ -1278,14 +1326,6 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   - `extra`: things in the picture that the original does not show there: the gift in S04 from f90; in S09 snowman and bell
     (f240 to 258), stocking (from f258), the 2026 banner and the bauble around the rider: he rides alone there; the 2027
     banner before f497 (at f494 to 496 its post stands right in front of the rider: hide banner and posts until f497).
-  - Things, dark / middle / bright tone of the same part, yours first: gift paper #bf8a75 #c79687 #d3be9f, original #ad8b6c
-    #c3a47d #dcc3b0 (kraft paper, no pink); gift ribbon #740036 #7c003b, original #60001a #820028 (crimson, no purple); bell
-    #957954 #d3bd92 #eadcba, original #75573c #b09979 #f0e1bc (polished gold with dark and bright reflections, not cream);
-    wreath needles #253718 #45542f #5e6d42, original #223e13 #3d6627 #789c5f (fresh green), its bows #7d002c #92003d #a73955,
-    original #49000f #620018 #7b122e (dark crimson velvet, not pink); bauble's green stripes in the middle #637f52, original
-    #4f7644; stocking #360000 #3b0001, original #420012 #4f0016 #620023 with a knitted pattern that can be seen. Snowman: at f96
-    his lower ball is dark grey, the original's is white in the shade too (#aba3b2 at the darkest); arms are brown twigs, not
-    yellow lines; he smiles with five small coals; the cap is knitted, with snow on it.
   Done when: `check` passes backdrop, extra, things, skin and black, `colour` is lower than before, and no other line gets
   worse; `compare S02 S09 S10 S13` shows the same light as the original.
 - [ ] **T17 Music.** `audio/make-music.mjs` (or Python with numpy) writes `audio/music.wav`, 48 kHz stereo, 22.5 s: your
