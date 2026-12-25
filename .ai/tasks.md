@@ -1099,6 +1099,9 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     hairs. The mitten is the rounded end of the sleeve, as thick as the sleeve, with a small thumb; no ball on a stick.
   - Finish: he rides in front of the 2027 banner and its posts, never behind them (now the banner hides his head at f503 and
     him at f514); from f515 on he has left the picture. Before f497 there is no banner and no post.
+  - Who is in front: from f157 on he rides in front of the bauble (yours hides a third of him at f160), from f282 on in front of
+    the bell (yours stands before him, at f294 he cannot be seen at all), from f332 on in front of the wreath. The white mound
+    under the bell goes away, the original has flat snow there.
   Done when: `check` passes `deck` and `front` and no other line gets worse; `compare S06 S10 S14 S15 --zoom rider` looked at.
 - [ ] **T15s The spruces, second pass.** (added from outside the loop by Claude) `trees` passes, but beside the original the
   trees look wrong, and some stand where it has none. New lines in `check`: `forest` (the picture in cells of 40 pixels: is
@@ -1108,6 +1111,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     the original has trees only at the top left corner and along the top edge. S04 needs its big tree left of the middle (f90:
     x 40 to 640, y 0 to 640), S05 trees at the right edge instead of the left, S15 the row at the right from f488 on.
     Work with the maps: put a tree, read both maps, move it.
+  - The shade in S12: soft pale violet bands that reach in from the left edge; yours are grey areas with hard edges.
   - Never squeeze a tree: `sx` 0.5 to 0.66 makes them pillars and their balls ovals. The original's are 0.42 to 0.5 as wide as
     high, all with the same scale in all directions. If a tree hides the rider or a thing, move it back or aside.
   - Model (`reference/objects/trees.jpg`, frames 90 and 240): no smooth green cone with white discs floating around it. The
@@ -1127,6 +1131,12 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     The snowman is half transparent, the bell stands on a white mound: neither is so in the original.
   - Shade: hard blue shadows lie on 26% of the open snow, in the original 12%: soft, violet grey, they reach in from the trees
     at the left edge; each thing has one short soft shadow to the right. The snow is a little rose (#d8cccc).
+  - The climb (S16, f526 to f550): at full quality the lens blurs banner, things and snow, the numbers are smeared; quick
+    pictures with 1 to 4 sub-frames show the 2027 doubled. The original is sharp from front to back: `lens` 0.06 is far too
+    wide open here, 0.005 is plenty. New line `sharp` (draws with 8 sub-frames).
+  - Furrow, S15 from f517 and S16 (new line `furrow`): one furrow with a dark left wall, a light right wall and crumbs beside
+    it runs from the first bend below the house straight down, under the banner and on to the lower edge of the picture,
+    where it is 170 px wide at f526 and 120 px at f530. Yours is a piece of three ridges that ends above the banner.
   - Trail before the lights: one faint line about 8 px wide, only a little darker than the snow (6 in L, yours 25), not three
     rails with blue walls. The deep groove belongs to the low cameras; let it become flat while the camera rises.
   - Trail with the lights: a thin line, core 5 px, almost white (#fef7e9), around it a warm glow about 12 px to each side, and
@@ -1134,7 +1144,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     wide. The names are golden (yellow 14, yours 8) with a soft glow.
   - Blur behind the greeting: light, all things can still be recognised, and every spark becomes a small round golden spot.
     Yours is twice as strong and made of squares. "Happy Holidays!" has thicker strokes in a deep crimson, all one colour.
-  Done when: `check` passes `map`, colour in S16 and S17 is lower than before and no other line gets worse; `compare S17` shows
+  Done when: `check` passes `map`, `sharp` and `furrow`, colour in S16 and S17 is lower than before and no other line gets worse; `compare S17` shows
   the same picture as the original six times.
 - [x] **T15f Snow and spray.** NOTE session 105 DONE: trail groove crumbly edges were per-sample
 independent jitter = white fins at the S15 point-blank views; now smoothstep-correlated noise at
@@ -1246,6 +1256,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
     yours is grey-white above and dark violet below. S07 is too dark (#6488a2 instead of #86a3b3), S10 and S15 go from deep
     blue at the top (#698daf, #5b8aa6) to pale blue above the hills (#96b3c1), S13 lies in soft shade (snow #b2aebc). Thin
     pale clouds in S01, S03 and S04.
+  - S07: a white double blob falls through the sky from f196 to f206 (a snowflake much too close to the camera): away with it.
   - `extra`: things in the picture that the original does not show there: the gift in S04 from f90; in S09 snowman and bell
     (f240 to 258), stocking (from f258), the 2026 banner and the bauble around the rider: he rides alone there; the 2027
     banner before f497 (at f494 to 496 its post stands right in front of the rider: hide banner and posts until f497).
