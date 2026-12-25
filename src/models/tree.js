@@ -164,7 +164,7 @@ export function treeGeometry(variant) {
   for (let b = 0; b < nb; b++) {
     const t = tiers[rng.int(1, T - 2)];
     const a = rng.next() * Math.PI * 2;
-    const sz = rng.range(0.06, 0.095);
+    const sz = rng.range(0.05, 0.075);
     put("bauble", new THREE.SphereGeometry(1, 7, 5), Math.cos(a) * t.r * 1.18, t.yBot + t.h * 0.3, Math.sin(a) * t.r * 1.18, sz, sz, sz);
   }
   // tiny warm lights
@@ -172,7 +172,7 @@ export function treeGeometry(variant) {
   for (let l = 0; l < nl; l++) {
     const t = tiers[rng.int(0, T - 1)];
     const a = rng.next() * Math.PI * 2;
-    const sz = rng.range(0.013, 0.019);
+    const sz = rng.range(0.011, 0.016);
     put("light", new THREE.SphereGeometry(1, 5, 3), Math.cos(a) * t.r * 0.92, t.yBot + t.h * 0.3, Math.sin(a) * t.r * 0.92, sz, sz, sz);
   }
   const out = {};

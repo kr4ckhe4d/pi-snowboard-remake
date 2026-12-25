@@ -167,11 +167,20 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   (S05 24.9, S01 21.6, S02 17.9, S13 17.3 worst), the shade bands do not land in frame where the original has
   them (S01 foreground band falls below the picture at f0-f9), and the six done-when sheets are not yet
   compared with named snow colours.
-- [ ] **T06 Trees.** Spruce models in several sizes (layers of drooping branches with fir texture, pillow-like snow
+- [~] **T06 Trees.** Spruce models in several sizes (layers of drooping branches with fir texture, pillow-like snow
   clumps, red baubles, tiny warm lights), instanced; the right trees at the right places and sizes behind every shot
   (compare against the background of each sheet), the big one of S04, the dark ones of S01, the rows of S17.
   Done when: `object tree` stands comparison with `reference/objects/trees.jpg`, all sheets show trees where the
   original has them, player >= 50.
+
+  NOTE session 22: PARTIAL - done: src/models/tree.js (seeded spruce: drooping fir tier cones with a needle canvas
+  texture, drooping white snow skirt per layer, fused pillow ring, hanging/base pillows, red baubles, tiny warm
+  lights, white spire; 2 variants; 5 merged parts; looks snowy/dark/glow) and instancing in main.js decorGroup
+  (InstancedMesh per look|nosh|variant, d.f windows by zeroed matrices, stage tree). S01 and S04 decor re-placed
+  by eye from the sheets; S12 dark row switched to look dark; S02 to look glow. Half-done: the S09 diagonal row
+  (near-bushy left, far-slender right) is placed but NOT yet looked at; S10-S17 rows and S05-S08 untouched since
+  the swap (sizes come over from the cone fit, width ratio ~0.62*sx vs 0.56*sx before); `check` not re-run; player
+  fps not re-measured; `object tree` not re-compared after the last balance pass.
 
 - [ ] **T05b Colour-gate remainder (split of T05).** The colour gate's residual reads that T05's sky/
   snow/light rig cannot own: rider pose/size reads (S05 24.7, S02 18.2 -> with T09), backdrop tree

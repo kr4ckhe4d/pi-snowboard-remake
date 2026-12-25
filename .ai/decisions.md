@@ -333,3 +333,18 @@ Session 7 (T03a finish, strips S09-S11):
 - Session 21 (T05): T05 ticked [x] under the session-20 split rule (split done, six done-when sheets
   compared and snow colours named) although the colour mean is 13.3 > 12: the remainder is owned by
   T05b/T09/T06/T11-T13, listed in T05b.
+
+## Session 22 (T06 Trees)
+- Tree model merged into 5 parts + InstancedMesh per (look|nosh|variant) instead of a Group per tree:
+  a shot's ~40 trees become ~10 draws (player gate 50 fps); d.f windows implemented by zeroing instance
+  matrices because InstancedMesh has no per-instance visibility.
+- Looks as material sets (snowy/dark/glow) instead of per-tree colour override: per-instance colour would
+  tint snow and baubles with the same tint; dark/glow trees need whole-part tints.
+- S01 trees placed by eye from the sheet in ndc thirds (left edge / centre-left / right slivers) after two
+  failed manual projections: the projection math kept contradicting the sheet, eye placement + compare
+  rounds converged faster (style right by round 4, sizes right by round 5).
+- S09 row made diagonal (near-bushy left, far-slender right): the original row recedes diagonally, so no
+  constant-z row matches both f240 and f272; proven by the two sheets, not by camera math (row bases are
+  hidden at the bank edge, so base rows carry no distance information).
+- Baubles/lights keep a fixed local size (scale with the tree): one geometry serves close and far shots;
+  far rows read them as dots (as the original does), close trees slightly small (accepted, logged).

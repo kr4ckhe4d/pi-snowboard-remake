@@ -61,14 +61,17 @@ export default {
   // (sx ~0.4 of the stubby stand-in cone). Two rows; hills peek through the gaps behind them.
   decor: [
     { t: "bank", p: [0, -46], w: 80, d: 12, top: 1.9 },
-    { t: "tree", p: [-9.5, -41.5], s: 9.8, sx: 0.33, y: -1.0 }, { t: "tree", p: [-7.0, -43.5], s: 9.2, sx: 0.33, y: -0.9 },
-    { t: "tree", p: [-4.5, -41], s: 10.2, sx: 0.33, y: -1.2 }, { t: "tree", p: [-2.0, -44], s: 9.4, sx: 0.33, y: -0.9 },
-    { t: "tree", p: [0.5, -41.5], s: 10.4, sx: 0.33, y: -1.2 }, { t: "tree", p: [3.0, -44.5], s: 9.2, sx: 0.33, y: -0.9 },
-    { t: "tree", p: [5.5, -42], s: 10.0, sx: 0.33, y: -1.1 }, { t: "tree", p: [8.0, -43.5], s: 9.4, sx: 0.33, y: -0.9 },
-    { t: "tree", p: [-10.5, -48], s: 11.0, sx: 0.4, y: -1.4 }, { t: "tree", p: [-7.5, -50], s: 10.2, sx: 0.4, y: -1.2 },
-    { t: "tree", p: [-4.5, -48.5], s: 11.4, sx: 0.4, y: -1.5 }, { t: "tree", p: [-1.5, -50.5], s: 10.4, sx: 0.4, y: -1.2 },
-    { t: "tree", p: [1.5, -48], s: 11.6, sx: 0.4, y: -1.6 }, { t: "tree", p: [4.5, -50], s: 10.2, sx: 0.4, y: -1.2 },
-    { t: "tree", p: [7.5, -48.5], s: 11.2, sx: 0.4, y: -1.5 }, { t: "tree", p: [10.5, -50], s: 10.4, sx: 0.4, y: -1.2 },
+    // T06: the original row runs diagonally - near and bushy at the left (f240: trees ~0.55 of
+    // the picture height at ~25 m), far and slender at the right (f272: spires at ~55 m) with the
+    // hills peeking through the right half; a constant-z row never matches both frames
+    { t: "tree", p: [-10.0, -30], s: 6.5, sx: 0.42, y: -0.6 }, { t: "tree", p: [-7.6, -34], s: 6.8, sx: 0.42, y: -0.6 },
+    { t: "tree", p: [-5.2, -38], s: 7.0, sx: 0.4, y: -0.6 }, { t: "tree", p: [-2.8, -42], s: 7.2, sx: 0.38, y: -0.6 },
+    { t: "tree", p: [-0.4, -46], s: 7.0, sx: 0.34, y: -0.6 }, { t: "tree", p: [2.0, -50], s: 6.6, sx: 0.3, y: -0.6 },
+    { t: "tree", p: [4.4, -53], s: 6.2, sx: 0.26, y: -0.6 }, { t: "tree", p: [6.8, -56], s: 6.0, sx: 0.24, y: -0.6 },
+    { t: "tree", p: [9.2, -59], s: 5.8, sx: 0.24, y: -0.6 },
+    { t: "tree", p: [-8.8, -44], s: 7.4, sx: 0.45, y: -0.7 }, { t: "tree", p: [-6.4, -47], s: 7.4, sx: 0.42, y: -0.7 },
+    { t: "tree", p: [-4.0, -50], s: 7.2, sx: 0.38, y: -0.7 }, { t: "tree", p: [-1.6, -53], s: 7.0, sx: 0.34, y: -0.7 },
+    { t: "tree", p: [0.8, -56], s: 6.6, sx: 0.3, y: -0.7 }, { t: "tree", p: [3.2, -59], s: 6.2, sx: 0.26, y: -0.7 },
     { t: "hill", p: [-8, -70], s: 18 }, { t: "hill", p: [6, -80], s: 22 }, { t: "hill", p: [-1, -95], s: 26 },
     { t: "hill", p: [12, -65], s: 14 },
   ],
