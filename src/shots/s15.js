@@ -77,6 +77,10 @@ export default {
       [492, 1], [497, 1], [498, 0.55], [499, 1], [501, 0.74], [502, 1], [509, 1], [513, 0.58],
       [515, 1], [525, 1],
     ]),
+    // T03d3: the head reads small at the side-view keys and under the banner (the original tucks
+    // the body, leaving a big head); scaling the head about its own centre keeps its place and
+    // grows the body box ~7%, which is what 504/507/510 need. The fly-past at 513 masks the drop
+    headScale: track([[488, 1.35], [510, 1.35], [513, 1]]),
   },
   fitLock: (ch, f) => {
     if (ch === "yaw") return { 488: -1.57, 492: -1.57, 498: 0, 501: 0, 504: 0, 507: 0, 510: 0, 513: 0, 516: 0.2, 525: 0.2 }[f];

@@ -22,7 +22,10 @@ export default {
     lean: track([[455, 0.03], [459, -0.01], [463, 0.22]]),
     yaw: track([[455, 0.1], [459, 0.1], [463, 0.2]]),
     boardYaw: track([[455, 0.16], [459, 0.07], [463, -0.4]]),
-    boardOff: track([[455, [0, 0.14, -0.39]], [459, [0.01, 0.05, -0.45]], [463, [-0.08, 0.03, -0.17]]]),
+    boardOff: track([[455, [0, 0.14, -0.39]], [459, [0.01, 0.14, -0.45]], [463, [-0.08, 0.13, -0.17]]]),
+    // T03d3: the original rider reads ~25% small beside the house here (one set per shot), so
+    // the body scales down about the body centre; boardOff y follows so the boots stay on the deck
+    riderScale: track([[455, 0.75]]),
   },
   // face towards the camera (the sheet shows the front); the fitter's yaw is untrustworthy
   fitLock: (ch, f) => (ch === "yaw" ? { 455: 0.1, 459: 0.1, 463: 0.2 }[f] : ch === "y" ? 0 : undefined),

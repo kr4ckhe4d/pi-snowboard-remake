@@ -80,7 +80,7 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   S12 444, S15 498/510/513. The residual per-shot RIDER reads (head/body small or big) are NOT fixed -
   the gate does not require them; a riderScale channel (body scaled about body-local y 0.5) exists in
   main.js, unused. Residuals moved to T03d3.
-- [ ] **T03d3 Residual per-shot rider reads (optional polish).** ~28 boxes still outside x0.75-x1.33 are
+- [x] **T03d3 Residual per-shot rider reads (optional polish).** ~28 boxes still outside x0.75-x1.33 are
   the rider reading small (S04 114/119, S05 126/134, S07 204/211 body+head, S11 361, S15 488-507 heads,
   S10 333 head) or big (S10 309 body, S12 444 body, S13 455 body, S15 498 body, 510/513 body+head) plus
   the 3 mislabeled wreath-ball "bell" boxes (unfixable). Use the riderScale channel (body about body-local
@@ -88,6 +88,12 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   root lifts the head and breaks place, so compensate or re-fit. Done when: size >= 94% with the place line
   passing and no by-shot place that passes at session start failing, OR a note in the handoff why it is not
   reachable without breaking place.
+  NOTE session 16: done - size 93.2% -> 96.5% (25 -> 13 of 370 out), place line still passes (median
+  1.8, p90 4.4), no by-shot place regressed. New `headScale` channel (head scaled about its own origin:
+  head centre fixed, body box +7%) keyed on S04 110-119 and S15 488-510; `riderScale` 0.75 per shot on
+  S13 (boardOff y raised to [0.14,0.14,0.13] so the boots stay on the deck) and a 0.69 dip at S12 444
+  (same pattern as the existing boardScale dip). The 13 remaining: 3 mislabeled wreath-ball "bell"
+  boxes (unfixable) + 10 pose reads (S05 arms-out, S07 spin, S10 crouch, S11 landing) left to T09/T10.
 - [x] **T03e S15 opening keys: no banner in the picture at 488-492.** The original 488-492 shows only
   trees and rider (the banner is out of picture); the remake's straight map course keeps a small banner
   in frame at those keys. Re-solve the 488/492 cameras (and the 497 turn onto it) so the banner leaves

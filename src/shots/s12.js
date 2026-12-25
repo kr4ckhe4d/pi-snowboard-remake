@@ -40,6 +40,9 @@ export default {
     // T03d2: at 444 the board reads x1.42 (the carve hides it in the original); 0.7 with the
     // boardOff compensated above
     boardScale: track([[438, 1], [444, 0.7], [450, 1]]),
+    // T03d3: the same frame hides most of the body in the original (spray over the carve), so
+    // the body dips with the board; the head follows and stays inside x0.75-x1.33
+    riderScale: track([[438, 1], [444, 0.69], [450, 1]]),
   },
   // the rider is on the snow the whole shot: never let the fitter float him
   fitLock: (ch) => (ch === "y" ? 0 : undefined),

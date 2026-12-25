@@ -249,3 +249,17 @@ Session 7 (T03a finish, strips S09-S11):
   on the horizon and trunks stay hidden inside. S10 needed no bank (its bases already read 0.44-0.45).
   Residual skyline diffs left for T06 (it re-places trees per sheet anyway): S09 258/264 open middle
   with hills in front of the row, mixed tree heights vs the uniform wall, snow-laden material.
+- T03d3: added a `headScale` channel (src/main.js applyShot: rider.head.scale about the head
+  group's own origin) instead of using riderScale for the head reads: the head box centre does not
+  move (place untouched) and the body box grows ~7% with it, which is what the "head small / body
+  small" frames need; riderScale pivots at the body centre, so at rk != 1 the boots leave the deck
+  (sunk at rk>1 at close range, floating at rk<1 far) - it is only safe where the boardOff already
+  lifts the board (S13) or the rider reads tiny (S12 444 dip).
+- T03d3: S13 riderScale 0.75 per shot (the original rider reads ~25% small beside the house - the
+  "one set per shot" rule applied to the rider) with boardOff y raised to [0.14,0.14,0.13] so the
+  boots stay on the deck; the board boxes lift ~13 px, board place 1.8/1.7 -> 4.5/4.9 (accepted,
+  inside the p90-6 limit).
+- T03d3: left the remaining 10 rider boxes out of range (S05 126/134 arms-out close-up, S07 204/211
+  spin, S10 309 body + 333 head crouch, S11 361 landing): they are pose reads (arms spread, tuck,
+  lean) that uniform scale cannot fix without a visible size pop or boot/board break; they belong
+  to T09/T10 (poses) which rebuild exactly these moments. Size is 96.5% (limit 90, task target 94).

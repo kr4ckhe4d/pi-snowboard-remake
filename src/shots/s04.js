@@ -37,6 +37,9 @@ export default {
     lean: track([[78, 0], [96, 0], [102, -0.85], [108, -1.32], [114, -0.2], [119, -0.48]]),
     boardOff: track([[78, [0.45, 0.01, -0.05]], [90, [0.43, 0.14, -0.07]], [102, [-0.04, -0.03, 0.15]], [108, [0.43, -0.14, 0.36]], [114, [-0.14, 0.13, -0.4]], [119, [-0.45, -0.03, -0.03]]]),
     headTilt: track([[78, -0.07], [90, -0.07], [102, -0.41], [108, -0.22], [114, 0.22], [119, -0.02]]),
+    // T03d3: between the carve (108) and the swing-up (114) the original head grows ~x1.7 in the
+    // picture (pose change the stand-in cannot pose); the head scales with it about its own centre
+    headScale: track([[110, 1], [114, 1.4], [119, 1.35]]),
   },
   decor: [
     { t: "tree", p: [0.6, -16], s: 2.8 }, { t: "tree", p: [-3.5, -12], s: 1.5 }, { t: "tree", p: [-1.5, -15], s: 1.2 },

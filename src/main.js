@@ -184,6 +184,11 @@ function applyShot(mod, t) {
   rider.body.position.y = 0.57 - 0.5 * rk;
   rider.body.rotation.z = r.lean ? r.lean(tf) : 0;
   rider.head.rotation.z = r.headTilt ? r.headTilt(tf) : 0;
+  // T03d3: headScale scales the head group about its own origin (the hood centre), so the head
+  // box grows or shrinks without moving its centre; the body box grows with it (the head is the
+  // top of the body), which is what the frames where the head reads small need. Feet and board
+  // are untouched, unlike riderScale (which pivots at the body centre and moves the boots).
+  rider.head.scale.setScalar(r.headScale ? r.headScale(tf) : 1);
   const bo = r.boardOff ? r.boardOff(tf) : [0, 0, 0];
   rider.board.position.set(bo[0], bo[1], bo[2]);
   for (const [id, g] of decorCache) g.visible = id === mod.id;
