@@ -330,6 +330,25 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   `__film.objects.bootL` and `bootR`; the tool counts them to the body, not to the board.
   Done when: `check` passes `ground` and `boots` and no other line gets worse; on the sheets of S01, S02, S05, S08 and
   S12 the board lies on the snow, its shadow touches it and both boots stand on it; legs without gaps in every pose.
+- [ ] **T10c The board lies along the snow and points the right way.** (added from outside the loop by Claude, for the
+  person who ordered the film) T10b put the lowest point of the board on the snow; in S06, S07, S08, S11 and S14 that
+  is one end, and the rest hangs in the air (up to 45 degrees steep). In 22 of 68 key frames the board also runs the
+  other way across the picture (f120, 134, 156, 192, 231, 239, 399-414, 454-464, 477, 483), and in 18 of 46 its wrong
+  side faces us. Its box is the same either way, so `place` and `size` never showed it.
+  In the original the board lies flat on the snow in every frame outside the jumps. What looks like a tilt in the
+  picture is a level board turned about the vertical axis and seen from above: the nearer end is the lower one. In a
+  carve it is also rolled about its length, one long edge in the snow; the roll decides whether we see the top with
+  the snowflakes or the plain underside.
+  New: `keys.json` has `slope` and `side` for the board, `check` has the lines `slope` and `side`, `ground` allows at
+  most 7 degrees along the length, and `compare` prints all of it for every frame.
+  A trial with your cameras and your board: with pitch 0, standing on the snow and the centre of its box where the
+  original has it, a search over yaw (0 to 180) and roll (-60 to 60) meets slope, side and box size at the same time in
+  55 of 56 key frames (f120 needs 6 degrees of pitch). So fit yaw and roll; `boardPitch` is only for the jumps, and
+  `boardScale` and the strong rocker are not needed any more: `board.jpg` shows gently turned-up ends. Both ends are
+  alike, so between two keys turn the short way (170 to 10 degrees is a turn of 20). Legs keep one length: at f498 it
+  stands on stilts; crouching bends the knees.
+  Done when: `check` passes `ground`, `slope`, `side` and `boots`, and still `place` and `size`; on the sheets of S05,
+  S06, S07, S08, S12 and S14 the board lies on the snow like the original's; their strips show it turning smoothly.
 
 ## Part 4: the things
 
