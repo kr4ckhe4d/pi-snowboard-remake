@@ -618,7 +618,13 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
   - No neck: the chin sits in the collar. Arms short and plump. Trousers short and wide, reaching into the boots; boots with
     shaft, toe, dark sole and two buckled straps, not striped balls.
   Done when: `check` passes `skin` and no line that passed fails; on those sheets it is the same character at a glance.
-- [~] **T15d Light in the shade, colours of the things.** NOTE session 67 PARTIAL - baseline triage DONE
+- [~] **T15d Light in the shade, colours of the things.** NOTE session 68 PARTIAL - albedo retune
+  APPLIED + iterated 5 rounds (99159a2): things gate 9 over but the full check reads 3 misses
+  (bell 15, beanie 15, stocking 15; the gate runs ~+1 above probe-things.py - aim probe <= 13);
+  black/skin/labels/glow PASS (labels beanie x2.55, banner2027 x0.52). LEFT: one more round on the
+  three misses + full check, the four object sheets (bell/wreath/gift/snowman), shape polish (banner
+  posts thin brown wood - safe, extras only; bell hill flattening), S02 colour (rimInt already 1.2).
+  NOTE session 67 PARTIAL - baseline triage DONE
   (checkout-swap check at a0f7ea8: place/between/shape/size/horizon/slope/posture byte-identical -> T15g/T15h;
   skin+labels are my fill's regressions, things was already failing 8/10 at baseline, S02 16.9->23.8 is my
   rig). Probe tooling built+verified (scripts/probe-things.py replicates the gate; MEASURE clamp gotcha).
