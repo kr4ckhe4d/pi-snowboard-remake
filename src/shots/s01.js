@@ -58,14 +58,22 @@ export default {
     // spread slightly NEGATIVE (shoulder->mitten down-inward) plus a strong forward pitch.
     armL: track([[0, [-0.12, -1.0, 0]], [9, [-0.15, -1.1, 0]], [21, [-0.16, -1.15, 0]], [31, [-0.16, -1.1, 0]]]),
     armR: track([[0, [-0.12, -1.3, 0]], [9, [-0.14, -1.2, 0]], [21, [-0.16, -1.15, 0]], [31, [-0.18, -1.2, 0]]]),
-    headTurn: track([[0, 0], [31, 0]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[0, 0.2678], [9, 0.4088], [21, 0.3286], [31, 0.1701]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[0, 0.2678], [9, 0.4381], [21, 0.3428], [31, 0.195]]),
+    headTurn: track([[0, -0.0821], [9, -0.0943], [21, -0.0528], [31, -0.0336]]),
+    headTilt: track([[0, 0], [9, 0], [21, 0], [31, 0]]),
     // T09: the start-gate rider reads ~1.25x the measured world height (the original starts
     // small under the banner); scale the body per shot and lift the board to keep the boots on
     riderScale: track([[0, 0.85], [31, 0.85]]),
     // T10d: boardScale := riderScale so the steady gate's length ratio is 1 (was 1.18)
     boardScale: track([[0, 0.85], [31, 0.85]]),
     boardOff: track([[0, [0, 0.075, 0]], [31, [0, 0.075, 0]]]),
-    headTilt: track([[0, 0], [31, 0]])
   },
   decor: [
     // nosh: original f9 rows 700-870 (the ground behind the band) reads lit (190,179,193);

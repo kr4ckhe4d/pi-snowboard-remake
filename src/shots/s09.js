@@ -51,6 +51,16 @@ export default {
       [264, [2.09, -0.07, 0.04]], [272, [2.3, 0, -0.5]],
     ]),
     lean: track([[240, 0], [249, 0.22], [258, 0.2], [264, 0.58], [272, 0.3]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[240, 0.1975], [249, 0.078], [258, 0.0575], [264, 0.0362]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[240, 0.1916], [249, 0.1364], [258, 0.0731], [264, 0.0456]]),
+    headTurn: track([[240, 0.549], [249, 0.3099], [258, 0.3375], [264, 0.1128]]),
+    headTilt: track([[240, 0.02], [249, -0.16], [258, -0.14], [264, -0.3]]),
     // face towards the camera on the sheet at every key (front, front-right at 264): the fitter
     // cannot see facing, so it is locked (fitLock) and typed by eye
     yaw: track([[240, -0.3], [249, -0.1], [258, 0], [264, 0.3], [272, 0.5]]),

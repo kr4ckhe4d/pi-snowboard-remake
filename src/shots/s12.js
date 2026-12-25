@@ -69,6 +69,16 @@ export default {
     // T10 session 31: lean down at the first beats - the lean swing lifts a boot sole through
     // the deck (no ankle joint) and the remake read black sole plates under the board
     lean: track([[393, 0.28], [399, 0.22], [405, 0.2], [414, 0.5], [426, -0.28], [435, 0.18], [444, 0.25], [450, 0.08], [454, 0.15]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[393, 0.115], [399, 0.2254], [405, 0.2914], [414, 0.6432], [444, 0.4385], [450, 0.4491], [454, 0.4962]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[393, 0.0444], [399, 0.1992], [405, 0.1987], [414, 0.8793], [444, 0.4945], [450, 0.3599], [454, 0.4736]]),
+    headTurn: track([[393, -0.0744], [399, 2.758], [405, 0.2836], [414, 0.8493], [444, 1.2042], [450, 0.3506], [454, 0.4004]]),
+    headTilt: track([[393, -0.12], [399, 0.28], [405, 0.28], [414, 0.28], [444, -0.08], [450, -0.08], [454, -0.04]]),
     yaw: track([[393, 0.15], [399, 0.78], [405, 0.72], [414, -1.42], [426, 1.54], [435, 0.14], [444, -1.27], [450, -1.42], [454, 1.46]]),
     bodyTurn: track([[393, -0.72], [394, -0.86], [395, -1.0], [396, -1.16], [397, -1.28], [398, 2.22], [399, 2.18], [400, -1.46], [401, 2.12], [402, -1.52], [403, -1.54], [404, 2.06], [405, -1.56], [406, 2.14], [407, -1.3], [408, -1.04], [409, -0.74], [410, -0.4], [421, -0.2], [422, -0.32], [423, -0.44], [424, -0.56], [425, -0.66], [426, -0.76], [427, -0.84], [428, -0.92], [429, -1.0], [430, -1.08], [431, 2.4], [432, -1.22], [433, -1.26], [434, -1.3], [435, 2.28], [436, -1.3], [437, -1.26], [438, 2.38], [439, -1.16], [440, -1.1], [441, -1.04], [442, -1.0], [443, -0.96], [444, -0.96], [445, -0.78], [446, -0.66], [447, -0.52], [448, -0.4], [449, -0.28], [450, -0.14]]),
     // T10 session 31: the sheet's second beat shows the FACE at every key (426-454); the old

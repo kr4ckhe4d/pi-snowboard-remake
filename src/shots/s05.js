@@ -35,11 +35,19 @@ export default {
     // T09: arms spread level to the sides in the face-on close-up (sheet f120-134)
     armL: track([[120, [1.45, 0, 0]], [126, [1.5, 0, 0]], [134, [1.5, -0.1, 0]]]),
     armR: track([[120, [1.45, 0, 0]], [126, [1.5, -0.1, 0]], [134, [1.55, -0.1, 0]]]),
-    headTurn: track([[120, 0], [134, 0]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[120, 0.0588], [126, -0.0525], [134, 0.0675]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[120, 0.1226], [126, 0.0209], [134, 0.0942]]),
+    headTurn: track([[120, 0.1536], [126, 0.0724], [134, -0.1451]]),
+    headTilt: track([[120, 0.08], [126, 0.08], [134, -0.08]]),
     // T09: the close-up head reads x0.68-0.78 against the measured box (the original head is
     // half the body height); grow it about its own centre like the S04 110-119 read
     headScale: track([[120, 1.15], [126, 1.25], [134, 1.25]]),
-    headTilt: track([[120, 0.52], [126, 0.22], [134, -0.13]]),
     // T10c fit (out/fit-t10c-run2.txt): the board stays under the boots at the fitted offsets
     boardOff: track([[120, [-0.1, 0.02, 0.13]], [126, [-0.06, -0.24, -0.47]], [134, [-0.13, 0.0, 0.4]]])
   },

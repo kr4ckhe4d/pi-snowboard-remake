@@ -67,6 +67,16 @@ export default {
     // T10: the sheet shows 273/282 deep into the lean, 291 medium and 300-333 UPRIGHT (the old
     // 0.7/0.49/0.47 were fitter garbage: they slid the body box centre off the board centre)
     lean: track([[273, 0.79], [282, 0.68], [291, 0.5], [300, 0.12], [309, 0.05], [315, 0.05], [321, 0.05], [327, 0.05], [333, 0.1], [339, -0.62], [345, 0.1], [348, -0.07], [351, -0.14], [354, -0.05], [357, 0.22], [360, 0.01]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[273, 0.1502], [282, 0.1001], [291, -0.0527], [300, 0.2372], [309, 0.1624], [315, 0.3171], [321, 0.3201], [327, 0.2281], [333, 0.0712], [339, 0.2784], [345, 0.1136], [348, 0.1565], [351, 0.1565], [354, 0.0315], [357, -0.1958], [360, -0.1136]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[273, 0.3833], [282, 0.1872], [291, 0.3109], [300, 0.2774], [309, 0.1676], [315, 0.3547], [321, 0.3706], [327, 0.2705], [333, 0.2217], [339, -0.0445], [345, 0.2585], [348, 0.1553], [351, 0.1553], [354, 0.1055], [357, 0.0749], [360, 0.0404]]),
+    headTurn: track([[273, 0.1922], [282, 0.0823], [291, 0.779], [300, 0.525], [309, 0.5123], [315, 0.6785], [321, 0.7346], [327, 0.6382], [333, 1.1612], [339, 0.794], [345, 1.3289], [348, 0.8666], [351, 0.8584], [354, -0.4427], [357, 2.9151], [360, -1.9307]]),
+    headTilt: track([[273, -0.46], [282, -0.38], [291, 0.06], [300, -0.06], [309, -0.06], [315, -0.2], [321, -0.2], [327, -0.1], [333, -0.06], [339, 0.58], [345, 0.36], [348, 0.36], [351, 0.36], [354, -0.02], [357, 0.32], [360, 0.12]]),
     // T10: the sheet shows the ground part facing picture-LEFT (the old fitter yaw faced right and
     // the board stood vertical: boardPitch was fitter garbage, the measured board boxes are wide
     // flat slabs at every ground key). One continuous increasing turn in the air.

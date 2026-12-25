@@ -47,8 +47,16 @@ export default {
     // horizontal stick); 150 the original raises it with the mitten beside the head (forward swing
     // lifts the apparent mitten in this camera); 156-169 folds tighten as before.
     armR: track([[135, [1.2, -0.4, 0]], [144, [1.0, -0.3, 0]], [150, [0.9, -0.9, 0]], [156, [0.15, -1.25, 0.3]], [162, [0.15, -1.25, 0.3]], [169, [0.15, -1.25, 0.3]]]),
-    headTurn: track([[135, 0.2], [144, -0.1], [150, -0.1], [156, 0], [162, 0], [169, 0.2]]),
-    headTilt: track([[135, 0], [144, -0.08], [150, -0.08], [156, -0.3], [162, 0.47], [169, 0.48]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[144, 0.2441], [150, 0.2452], [156, 0.1655], [162, 0.43], [169, -0.0552]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[144, -0.2047], [150, 0.0474], [156, -0.2141], [162, 0.4224], [169, -0.1238]]),
+    headTurn: track([[144, -1.076], [150, -0.3748], [156, -1.1351], [162, -0.557], [169, -1.9847]]),
+    headTilt: track([[144, -0.12], [150, -0.42], [156, -0.2], [162, -0.38], [169, 0.16]]),
     // T09 session 28 sheet: at 156 the old [-0.25,-0.1,-0.01] left the board detached under and
     // right of the boots; the original's board sits centred under them on the snow.
     // T10b session 38: recenter pass (boots ride the board since T10b, so boardOff moves board+boots

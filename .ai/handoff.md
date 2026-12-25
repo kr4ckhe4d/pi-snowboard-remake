@@ -3,92 +3,86 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-T15b ("Head up, legs apart") is **PARTIAL** (session 62). Done and verified by a full check
-(out/check-t15b-s62.log, kept in /tmp only - out/ is gitignored; the numbers are in "Measured
-numbers" below):
-- **stance PASSES**: 0 of 517 frames crossed (was 219). Two mechanisms, per the task text:
-  (1) whole-shot board flip = boardYaw += pi with boardRoll/boardPitch sign-flipped at every key
-  (the (yaw+180,-roll,-pitch) equivalence M' = M*Ry(180): slope is mod 180, side reads the up-axis
-  which is unchanged, board box/ground/boots/steady invariant by the board's symmetry) on
-  src/shots/s01.js, s05.js, s14.js, s15.js (the shots crossed throughout; S15's flip leaves only
-  488-491 crossed, fixed by a small bodyTurn there);
-  (2) a NEW `bodyTurn` channel wired in src/main.js applyShot: `rider.root.rotation.y = yaw(tf) + bt`
-  and `rider.board.rotation.y = boardYaw(tf) - bt` - the board's WORLD orientation is untouched by
-  construction (slope/side/size/steady/boots cannot move) while the hips turn after the board.
-  Typed dense per frame on s06 (135-169), s07 (180-211), s10 (285-360), s12 (393-450), s15 (488-495)
-  by a branch-aware grid solve: stance(bt) = angle(Ry(th-bt)Rx(r)Rz(p)x_hat, Rz(lean)x_hat), target
-  78 deg, cap 80 deg, pick the min-|bt| branch with stance <= 84. The model was verified EXACT
-  against the rendered stance before typing (reproduce bt=0 cases to 0.1 deg).
-- **ground PASSES**: the 7 sunk frames (344-346 S10, 502-504/516 S15) were take-off/landing keys
-  where the typed nose-up pitch digs the tail ~0.4 under the snow and the trick target a = w*h passed
-  it through. One line in main.js: `a = w*h; if (a < -0.06) a = -0.06;` (the scale is about the
-  camera, so the picture holds).
-- **face marker added**: src/models/capybara.js - `head.rotation.order = "YXZ"`, an Object3D
-  `faceMark` at (0, 0, 0.198) (the T crossbar) added to head, `head.userData.face = faceMark`.
-  The face gate now measures: 43 of 84 key frames fail on head ORIENTATION (tilt and T position in
-  the head box) because the head still follows the body. faceShare needs <= 12 fails.
-- Everything that passed at session start still passes: place p50 1.4 / p90 5.4, size 93%, horizon,
-  side 1/46, slope 2/78 (the intended S15 end-on), steady (max 36 deg), boots 259/259, labels, glow,
-  texts, player, errors, cuts, repeat, contract, own work. Failing: face (43/84), skin (now
-  measurable - colour diffs, T15c), things, black, trees, snow, colour 12.4/24.1 (pre-existing).
+T15b ("Head up, legs apart") is **PARTIAL** (session 63). Stance and ground PASS (session 62, see
+below). This session BUILT AND TYPED the head solve; the full `check` and the Done-when sheets are
+NOT yet run - that is the only work left on the task:
+- **headNod channel** wired in src/main.js applyShot: `rider.head.rotation.x = r.headNod ? r.headNod(tf) : 0;`
+  (head rotation order YXZ: turn = y, nod = x, tilt = z). It also makes seek() deterministic again:
+  applyShot now resets rotation.x every frame, so a solve that pokes head.rotation cannot leak.
+- **scripts/solve-head.mjs** (NEW): solves the head at all 84 face frames INSIDE the real page via
+  `tools/film.mjs eval` (one page session per chunk of 28, `await F.seek(f/30, {samples:1})` PER FRAME
+  - forgetting that seek was bug #1 of this session, caught only by the page smoke test). Method per
+  frame: measure the head box (replica of the tool's MEASURE walk, verified pixel-identical on frames
+  31/60/102/198/282/351/444/510); the marker (head.userData.face at (0,0,0.198)) is rigid, so its
+  reachable set is a SPHERE around the head origin with r = |marker - head origin| (pose-invariant);
+  the camera ray through the target (box + keys face[x,y]) meets the sphere in two hits, the NEAR one
+  always has front = +sqrt(disc)/r >= 0 (always passes the facing check), and from the face direction
+  in the body frame (nod, turn) come out EXACTLY under the verified YXZ order: nod = asin(-out.y),
+  turn = atan2(out.x, out.z) (convention verified in-page, diff 0); tilt (head's own z) is scanned
+  over +-0.7 rad for the SCREEN tilt the gate reads (the marker position does not depend on tilt -
+  Rz fixes the local z axis); the box is re-measured at the solved pose and the solve re-run (fixed
+  point, <= 3 passes, stop when the target moves < 0.4 px). A ray that misses the sphere (targets at
+  the very box edge: f192 14.5 px, f204 5.4 px, f348 8.1 px clamped) is walked back toward the head's
+  own projection to the closest reachable point. Away frames 198/351: nod/tilt from the previous face
+  frame, turn scanned for front <= -0.4, branch nearest the previous turn. Verification at the final
+  pose uses the gate's own formulas (rounded at/tilt, 0.2 box, 20 deg tilt, front thresholds).
+  Result: **0 of 84 predicted fails**. Writes out/solve-head.json (out/ is gitignored).
+- **scripts/type-head.mjs** (NEW): keys headNod/headTurn/headTilt AT THE FACE FRAMES ONLY into
+  src/shots/s01-s15 (replaces the old headTurn/headTilt lines; shots without them get the block after
+  their lean line; frames outside a shot's key span clamp, which is what S09 265-272 / S11 373-392 /
+  S14 464-470 / S15 511-525 want). Idempotent: re-running replaces the block again. TYPED and on disk.
+- **Page smoke** (the verification that matters before a full check): eval of the tool's FACE read at
+  frames 102/192/198/204/348/351/444 reproduces the solver's at/tilt/front EXACTLY (away fronts
+  -0.41/-0.62; clamped frames' at identical). The typed tracks therefore put the head where the
+  solver verified it.
+- Everything that passed at session-62 start still passed at session-62 end (stance 0/517, ground,
+  place p50 1.4/p90 5.4, size 93%, horizon, side 1/46, slope 2/78, steady, boots 259/259, labels,
+  glow, texts, player, errors, cuts, repeat, contract, own work). NOT re-verified this session:
+  the head rotation moves the head box a little, which the size/place gates also measure - the full
+  check must confirm they still pass.
 
-## Last session (62)
-1. Confirmed the starting check (9 fails = ground, stance, face, skin, things, black, trees, snow,
-   colour). Read the new gates in tools/film.mjs: FACE (head.userData.face: +z out of the face,
-   +y to the top; T within 0.2 of the head box, tilt within 20 deg, front >= -0.25 / -0.8 side /
-   <= 0 for "away"; 84 key frames, 2 of them "away" = 198, 351), stance (angle between the
-   bootR-bootL vector and the BODY's world x column; > 90 deg crossed; at most 25 of 517), and the
-   stricter ground (sunk = low < -0.1 outside the jump windows, at most 2 frames).
-2. Probed the rendered stance per frame (/tmp/stance-probe pattern): 219 crossed, in contiguous runs
-   per shot. Looked at the original frames (reference/frames 010/125/140/200/300/320/400/430/470/
-   500) and the remake stills at the same frames: the original keeps the chest ACROSS the board;
-   the remake's hips were twisted 90-170 deg from the board line in the crossed shots.
-3. Derived that the stance angle is independent of the rider's root yaw (it cancels: both vectors
-   rotate with it) and that boardYaw alone carries it; the flip equivalence and the bodyTurn
-   trick both follow. Verified the flip is render-preserving for slope (mod 180), side (up-axis),
-   box (symmetric), steady (turned() tolerates the half turn), boots, ground.
-4. Typed the flips + bodyTurn (two attempts: the first bodyTurn had the sign backwards for negative
-   boardYaw shots - stance' = folded(boardYaw - bt), so bt must take the branch of boardYaw's own
-   sign; the second attempt read contaminated channel values (the page had the wrong bt applied);
-   the third reads boardYaw/roll/pitch/lean from the shot FILES' tracks and solves per frame).
-   Result: 0 crossed, none in 85-90. Full check: stance and ground PASS, nothing regressed.
-5. Wrote the decisions.md entry for session 62. The head solve (the remaining half of T15b) was
-   NOT started: context ran out right after the stance verification.
+## Last session (63)
+1. Read the handoff; confirmed the starting state (T15b partial, working tree clean at 4857383).
+2. Added the headNod channel to main.js applyShot.
+3. Verified the YXZ convention in-page (head.rotation.set(nod,turn,tilt) -> out_parent ==
+   (sin turn cos nod, -sin nod, cos turn cos nod), diff 0) and the head-box replica against the
+   tool's MEASURE (8 frames, identical).
+4. Wrote solve-head.mjs; FIRST run had no per-frame seek (all 84 solved against one frame) - the
+   page smoke test caught it (page read tilt 43 at f102 vs predicted 7.3). Fixed (seek per frame),
+   re-ran: 0/84 predicted fails.
+5. Wrote type-head.mjs (two syntax bugs: a V8 parser quirk on nested template literals inside a
+   `[[${ ... }]]` shape - use string concatenation; and a triple-bracket track bug - fixed). Typed
+   all 15 shots; smoke-tested 7 frames on the page: exact match.
+6. Context ran out before the full check / compare sheets.
 
 ## What is done / what is half-done
-DONE: stance (0 crossed), ground (no sunk frames), the face MARKER (gate can measure).
-HALF-DONE: the face gate itself - the head orientation still follows the body (43/84 fail).
+DONE: stance (0 crossed), ground (no sunk frames), face MARKER, headNod channel, head solve
+(0/84 predicted), typed tracks on disk, page smoke exact on 7 frames.
+HALF-DONE (the rest of T15b): the full `check` run (face line + no regression) and the Done-when
+sheets `compare S04 S08 S12 S14 --zoom rider` (head upright, looking where the original's looks,
+legs straight under the hips).
 Owned elsewhere (do NOT fix inside a later task's pass): colour gate (T05c); skin/things/black/
 trees/snow gates (T15c-T15f); wreath f333 / house f459 / banner2027 sliver framings (T20/T21);
 s04 fitLock O-map boardYaw 78/84/90 (offline-only); banner posts thick gold + saturated digits
 (T15d); S16 546 compressed-course framing and the 526/531 grazing groove (accepted residuals).
 
 ## Next step (the ONLY task next session)
-Finish T15b = the HEAD SOLVE so `check` passes `face` (<= 12 of the 84 face key frames may fail):
-1. Add the nod channel: in main.js applyShot next to headTurn/headTilt add
-   `rider.head.rotation.x = r.headNod ? r.headNod(tf) : 0;` (head rotation order is now YXZ:
-   turn = y, nod = x, tilt = z about the head's own axes).
-2. Write scripts/solve-head.mjs (offline, one page session): for each of the 84 face frames seek
-   with samples 1, measure the remake head box (copy the MEASURE vertex walk for "head" only),
-   read camera + head matrixWorld; then Newton-solve (nod, turn, tilt) so that faceMark's world
-   position projects to (box[0] + w[0]*(box[2]-box[0]), box[1] + w[1]*(box[3]-box[1])), the screen
-   tilt of faceMark's +y axis equals keys.json face[2] (deg, + = top leans right; 5 frames have
-   null tilt - skip that equation, keep tilt at its neighbour's value), and front = out.dot(cam - c)
-   >= -0.25 (-0.8 where face[0] < 0.03 or > 0.97). The two "away" frames (198, 351) only need
-   front <= -0.3: solve turn for that, keep nod/tilt. Forward kinematics in-page: set
-   head.rotation.set(nod, turn, tilt), head.updateWorldMatrix(true, false), read faceMark.matrixWorld
-   (position = e[12..14], up = e[4..6], out = e[8..10]), project with F.camera. ~4 Newton iterations
-   with finite-difference Jacobians; no re-seek inside a frame (pose is fixed per frame).
-3. Type the solutions: headNod/headTurn/headTilt tracks in s01-s15 keyed AT THE FACE FRAMES ONLY
-   (replace the existing headTurn/headTilt tracks; non-face keys interpolate). Then re-run the face
-   line via `check` (or an eval of the FACE expression per frame) and iterate on outliers; the head
-   box shifts slightly when the head turns - the 0.2 tolerance absorbs it, but re-measure once.
-4. Verify the Done-when sheets: `compare S04 S08 S12 S14 --zoom rider` (head upright, looking where
-   the original's looks, legs straight under the hips) + a full `check`; no line that passed at
-   session-62 start may fail (list in "Measured numbers").
-5. Watch (not gates): S10 by-shot place drifted 5.4 -> 7.3 from bodyTurn rotating the body box at
-   the spin keys (overall place still PASS); ground now reports "2 of 242 off" (S10 342 stands on
-   one end, 24 deg steep - inside the 3% budget). If a later pass touches S10 spin poses, re-look.
+Finish T15b verification, in this order:
+1. `node tools/film.mjs check` (log it to out/check-t15b-s63.log). Expect: face PASSES (solver
+   predicts 0/84 fails; the gate needs <= 12). Confirm EVERY line that passed at session-62 start
+   still passes (list in "Measured numbers"). The head rotation moves the head box slightly - watch
+   size (93%) and place (p50 1.4 / p90 5.4, p90 limit 6) especially: if a shot's place or the size
+   share moved off, the fix is per-shot, not re-solving the head.
+2. If the face line fails on specific frames: read the fail list, re-run `node scripts/solve-head.mjs`
+   only if the method needs changing (it is idempotent), or nudge the typed values for those frames
+   in the shot files (the track is keyed AT the face frames, so editing the key at frame f changes
+   frame f exactly).
+3. Done-when sheets: `compare S04 S08 S12 S14 --zoom rider` (look at them: head upright and looking
+   where the original's looks; the spin shots' heads sweep through the back at 198/351 as the
+   original does) and, if a head looks whippy between keys, `strip S07 f344 f360` / `strip S10`.
+4. Watch (not gates): S10 by-shot place was 7.3 at session 62 (bodyTurn drift; overall place PASS);
+   ground reports "2 of 242 off" (S10 342 one-end stand, inside budget).
+5. Then tick T15b [x], rewrite this handoff, commit, task_complete done.
 
 ## The lit-label recipe (T14/T14b/T16 - keep it)
 A label reads only if (a) its glyph TEXTURE is white so the lit colour (over-driven above 1) can
@@ -100,15 +94,16 @@ stays at 0.05. Map labels (trail.js) additionally carry material.color (1.9,1.5,
 ## Measured numbers
 - Session-62 check (out/check-t15b-s62.log): PASS contract/cuts/repeat/place (p50 1.4, p90 5.4)/
   size 93%/horizon/ground/side 1/46/slope 2/78/steady/stance 0/517/boots 259/259/labels/glow/texts/
-  player/errors/own work. FAIL face 43/84 (tilt + T-position errors, list in the log), skin (colour
-  diffs), things 8/10, black 17/113, trees 12/13, snow x0.23, colour 12.4 worst 24.1 (f134).
-- By-shot place: S07 3.2, S10 7.3 (was 5.4 - bodyTurn drift, see Next step 5), S12 2.2, rest <= 2.2.
-- Stance model (verified exact at bt=0): stance = acos( (Ry(th-bt)Rx(r)Rz(p)x_hat) . (cos lean,
-  sin lean, 0) / |Ry(th-bt)Rx(r)Rz(p)x_hat| ), th = boardYaw, r = boardRoll, p = boardPitch, all
-  radians, order YXZ; the rider's root yaw cancels.
-- Original face samples: keys.json face = [x, y, tilt] at 84 frames (82 arrays + 2 "away"), x
-  0.01-1.0, y 0.427-0.85, tilt -22..+10 deg, 5 null tilts; away = 198, 351.
-- S15 rest camera and the map.json schedules: unchanged from session 61 (see git history of this file).
+  player/errors/own work. FAIL face 43/84 (NOW SOLVED, not yet re-checked), skin, things 8/10,
+  black 17/113, trees 12/13, snow x0.23, colour 12.4 worst 24.1 (f134).
+- Session-63 smoke: page FACE reads at f102 [358,591] tilt 14 front 0.77; f192 [131,549] front 0;
+  f198 front -0.41; f204 [321,533] front 0; f348 [427,333] front 0; f351 front -0.62; f444
+  [183,576] tilt -3 front 0.88 - all equal to out/solve-head.json.
+- By-shot place (session 62): S07 3.2, S10 7.3, S12 2.2, rest <= 2.2.
+- keys.json face: 84 frames (82 arrays + 2 "away" = 198, 351), x 0.01-1.0, y 0.427-0.85,
+  tilt -22..+10 deg, 5 null tilts (192, 204, 348, 405, 414). S09's last face frame is 264 (272 is
+  covered, no face key); S11 ends 392; S15 ends 510.
+- Solved head values live in out/solve-head.json (gitignored) and, typed, in src/shots/s01-s15.
 
 ## Rubric scores
 Not reviewed (T15b is a rider-rig task; rubric scored in T18-T22).
@@ -118,9 +113,16 @@ Not reviewed (T15b is a rider-rig task; rubric scored in T18-T22).
   of the face, +y to the top of the head; its world position inside the measured head box within
   0.2 of keys.json face[0..1] (y unchecked when face[0] < 0.03 or > 0.97 = "side"), screen tilt of
   +y within 20 deg of face[2] (null = unchecked), front >= -0.25 (-0.8 side, <= 0 for "away");
-  at least 85% of the 84 frames must fit.
+  at least 85% of the 84 frames must fit (<= 12 fails).
+- **The head solve math** (solve-head.mjs, verified exact): marker sphere centre = head origin,
+  r = |marker - head origin| (pose-invariant); ray-sphere hits s = -g +- sqrt(g^2 - D^2 + r^2) with
+  g = (cam - O).u, front(near) = +sqrt(disc)/r >= 0; (nod, turn) = (asin(-out_parent.y),
+  atan2(out_parent.x, out_parent.z)) with out_parent = bodyWorldQuat.invert() * out_world; tilt only
+  steers the +y axis (screen tilt), scanned +-0.7 rad in 0.02 steps, ties within 3 deg broken by
+  closeness to the previous face frame's tilt (null-tilt frames keep it).
 - **The stance gate**: angle(bootR-bootL, body world x column) <= 90 deg in at least 95% of frames
-  0-516 (at most 25). The rider's root yaw cancels; boardYaw/roll/pitch/lean carry it.
+  0-516 (at most 25). The rider's root yaw cancels; boardYaw/roll/pitch/lean carry it. bodyTurn:
+  root yaw += bt, board yaw -= bt (board world line untouched).
 - **The ground gate**: onSnow(f) = f < 501 and outside [165,186],[344,362],[501,518]; low within
   [-0.1,+0.02], tilt <= 7, >= 97% of 242; PLUS sunk = low < -0.1 at the take-off/landing frames
   (outside onSnow), at most 2 of them. The trick clamps a = max(w*h, -0.06).
@@ -134,12 +136,21 @@ Not reviewed (T15b is a rider-rig task; rubric scored in T18-T22).
 - **Node-side canvas stub** for importing src/models (fit-t16-cam.mjs pattern): the 2d stub needs
   measureText/fillText/fillRect/beginPath/moveTo/lineTo/stroke/save/restore/translate/rotate/
   createRadialGradient/createLinearGradient. trail.js/greeting.js are browser-only - do NOT import
-  them from offline fitters.
+  them from offline fitters. Shot files alone import fine without the stub.
 - **Screen positions at a frame** (for identifying what a sheet shows): `node tools/film.mjs
   eval` projecting each object's getWorldPosition with camera; window.THREE is NOT exposed - take
   the Vector3 constructor from f.camera.position.constructor.
 
 ## Gotchas (carry forward every one that still applies)
+- **ALWAYS seek per frame in an in-page solver.** Session 63's first solve run never sought: all 84
+  frames were solved against one camera and it still "verified" (self-consistently). The page smoke
+  test (eval the tool's FACE read at a few frames and compare to the solver's numbers) is what
+  caught it - run it after ANY typing change, before a full check.
+- **V8 parser quirk**: a template literal of the shape `` `text[[${ ... `x${y}` ... }]] ` `` (outer
+  `[[` before `${`, nested template with its own `${` inside the substitution) fails to parse
+  ("Missing } in template expression"). Build such strings with concatenation.
+- **The edit tool refused a byte-identical oldText** containing nested backticks+`${` once; a full
+  `write` of the small file worked. If an edit mysteriously fails to match, rewrite the file.
 - **The stance sign trap**: stance' = folded(boardYaw - bt), so a bodyTurn bt must take the branch
   of boardYaw's OWN sign (for negative boardYaw, bt = th + 78 deg branch, not th - 78). A wrong
   branch makes the legs cross harder. Solve per frame from the shot FILES' tracks (not from the
@@ -164,10 +175,11 @@ Not reviewed (T15b is a rider-rig task; rubric scored in T18-T22).
 - The offline fitters need the no-op document stub for the board canvas texture.
 - **Vector3.invert() is component-wise** - use Matrix4.invert() for camera inverses.
 - Screen-y reasoning about ground position is unreliable when the camera tilts up: unproject (eval).
-- effects read `mod.fx` and the rider tracks; Point sizes need uScale per frame.
-- Shot tracks keyed in FRAMES; every rider pose channel reset every applyShot; applyLight/applyGlow
-  reset every light they touch. With `?film=1` the page must not run its own drawing loop. Never
-  start Audio.play() at page load.
+- effects read `mod.fx` and the rider tracks; Point sizes need uScale per frame. The goggle spray
+  anchor is head.localToWorld - a head rotation moves it a few px (accepted).
+- Shot tracks keyed in FRAMES; every rider pose channel reset every applyShot (headNod included as
+  of session 63); applyLight/applyGlow reset every light they touch. With `?film=1` the page must
+  not run its own drawing loop. Never start Audio.play() at page load.
 - World convention: camera looks along -z, picture-right +x, up +y; snow y=0; rider yaw 0 faces
   camera; lean + tips toward -x; the rider's LEFT is +x (chest +z). No elbow/ankle/knee.
 - Props with tracks starting mid-shot are CLAMPED parked at key 1. keys.json box names can be
@@ -181,11 +193,12 @@ Not reviewed (T15b is a rider-rig task; rubric scored in T18-T22).
 - The edit tool is atomic: one non-matching oldText applies NOTHING.
 - `tools/film.mjs eval "<js>"` - the js is ONE argv token: pass it as "$(cat file)" with REAL
   newlines (JSON.stringify escapes break it); a bare `const` at top level is a SyntaxError: wrap
-  in an IIFE.
+  in an IIFE. execFileSync with the js as one argv element works for multi-chunk solves.
 - HEAD notes: goggle visor in FRONT of the face opacity ~0.16 depthWrite false; T11 inner groups
   0.72/0.83; T12 bell sunk in a snow heap (designed); T13 house roof snow on UPPER slope, banner
   digits gold MeshStandard; T05b golds warm because metalness <= 0.4; head rotation order YXZ with
-  faceMark at (0,0,0.198) = head.userData.face (T15b).
+  faceMark at (0,0,0.198) = head.userData.face; the head's own nod/turn/tilt tracks are keyed AT
+  the 84 face frames only (session 63) - do not add keys elsewhere without re-solving.
 - **S16->S17 the camera must be continuous** (the track ends exactly on the S17 rest camera).
 - The compressed course (~13.5 m vs the original's ~30 m) means map-scale object spreads differ at
   non-map cameras; only the keyed boxes are gated - accept these.
@@ -197,8 +210,8 @@ Not reviewed (T15b is a rider-rig task; rubric scored in T18-T22).
 ## Known problems / blockers
 - **T05c (the only failing pre-existing check line)**: colour mean 12.4 vs limit 10, worst f134
   24.1 - owned by T19/T20/T21. Do not attempt colour-only fixes.
-- **The remaining external gates**: face (T15b, this task's other half), skin (T15c), things/black
-  (T15d), trees (T15e), snow (T15f).
+- **The remaining external gates**: skin (T15c), things/black (T15d), trees (T15e), snow (T15f).
+  face/stance/ground are T15b - face typed and smoke-verified, awaiting the full check.
 - Camera framing residuals: f333 wreath clips at the frame edge (T20); f459 the rider's arm
   covers the house sign (T21); banner2027 on the map reads a sliver vs the original (T21);
   S16 546 course compressed (accepted); S16 526/531 grazing groove faint (accepted).

@@ -27,6 +27,16 @@ export default {
     // root drops 0.15 with riderScale 0.75 and boardOff y lifts the deck to the soles
     pos: track([[455, [-2.1, -0.15, -19.18]], [459, [-2.1, -0.15, -19.29]], [463, [-0.63, -0.15, -17.58]]]),
     lean: track([[455, 0.03], [459, -0.01], [463, 0.22]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[455, 0.3061], [459, 0.2439], [463, 0.2609]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[455, 0.2609], [459, 0.2248], [463, 0.3927]]),
+    headTurn: track([[455, 0.4401], [459, 0.4702], [463, 0.4907]]),
+    headTilt: track([[455, 0.04], [459, 0.06], [463, 0]]),
     yaw: track([[455, 0.1], [459, 0.1], [463, 0.2]]),
     // T10c fit (out/fit-t10c-run2.txt, YXZ order): flat on the snow, the underside showing
     boardYaw: track([[455, -0.66], [459, -0.6], [463, -1.08]]),

@@ -400,6 +400,9 @@ function applyShot(mod, t) {
   rider.body.position.y = 0.57 - 0.5 * rk;
   rider.body.rotation.z = r.lean ? r.lean(tf) : 0;
   rider.head.rotation.z = r.headTilt ? r.headTilt(tf) : 0;
+  // T15b: headNod pitches the head about its own x (the head rotation order is YXZ: turn = y,
+  // nod = x, tilt = z), so the face can stay level while the body leans or spins
+  rider.head.rotation.x = r.headNod ? r.headNod(tf) : 0;
   // T09: look direction and the arms. headTurn rotates the head about y (the face turns);
   // each arm channel is [spread, pitch, twist]: spread opens the arm away from the body
   // (rotation.z = s*spread), pitch swings it forward (-) or back (+) (rotation.x), twist

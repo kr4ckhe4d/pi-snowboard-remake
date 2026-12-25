@@ -1104,3 +1104,23 @@ Session 7 (T03a finish, strips S09-S11):
   nose-up pitch digs the tail ~0.4 under the snow and the ground trick's target a = w*h passes it
   through. Fix: clamp the trick target a = max(w*h, -0.06) in main.js - one line, no track retyped,
   board box on screen unchanged (the trick scales about the camera).
+
+## Session 63 (T15b head solve)
+- Head solve done in-page (not offline three.js): the camera, ground trick and head box then come
+  from the real page, so the solver's numbers ARE what `check` measures; the only replica is the
+  head-box walk, verified pixel-identical against the tool's MEASURE on 8 frames.
+- Closed-form solve instead of Newton: the marker's reachable set is a sphere around the head
+  origin (rigid offset), the ray through the target gives two hits, the near one always passes the
+  facing check (front = +sqrt(disc)/r), and (nod, turn) read off the face direction exactly under
+  the YXZ order (convention verified in-page, diff 0). Tilt decouples (Rz fixes the local z axis)
+  and is scanned for the screen tilt. Fewer failure modes than Newton from a body-following guess.
+- Away frames (198, 351): no position target exists, so turn scans for front <= -0.4 keeping the
+  previous face frame's nod/tilt and taking the branch nearest the previous turn (the sweep through
+  the back the task asks for); the gate only reads front there.
+- Tracks keyed AT THE FACE FRAMES ONLY (handoff's instruction): between them the Hermite track
+  interpolates; shot frames outside the key span clamp (S09 265-272, S11 373-392, S14 464-470,
+  S15 511-525) - accepted, no face keys exist there.
+- The first solver run had no per-frame seek and still self-verified; the page smoke test (eval the
+  tool's FACE read, compare to the solver) caught it. Keep the smoke test after any typing change.
+- V8 parse quirk found while writing the typer: `` `x[[${ ... `a${b}` ... }]] ` `` shapes fail to
+  parse; use string concatenation for generated track lines.

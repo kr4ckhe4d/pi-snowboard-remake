@@ -59,10 +59,18 @@ export default {
     // open; through the spin they stay open for balance
     armL: track([[170, [0.35, -0.8, 0]], [174, [0.35, -0.6, 0]], [177, [0.7, -0.2, 0]], [180, [0.6, -0.8, 0]], [184, [0.9, 0, 0]], [188, [0.9, 0, 0]], [192, [1.1, -0.3, 0]], [198, [0.7, 0.1, 0]], [204, [1.2, -0.2, 0]], [211, [1.3, -0.2, 0]]]),
     armR: track([[170, [0.35, -0.8, 0]], [174, [0.45, -0.9, 0]], [177, [0.7, -0.2, 0]], [180, [0.6, -0.8, 0]], [184, [0.9, 0, 0]], [188, [0.9, 0, 0]], [192, [1.1, -0.3, 0]], [198, [0.7, 0.1, 0]], [204, [1.2, -0.2, 0]], [211, [1.3, -0.2, 0]]]),
-    headTurn: track([[170, 0.3], [174, 0.2], [180, 0], [192, 0], [204, -0.2], [211, 0.2]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[170, 0.0364], [174, -0.1969], [180, 0.0367], [192, 0.67], [198, 0.67], [204, 0.2808], [211, 0.1028]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[170, 0.2146], [174, 0.1085], [180, 0.4263], [192, 0.3984], [198, 0.3984], [204, 0.2427], [211, 0.1761]]),
+    headTurn: track([[170, 0.7774], [174, 0.9836], [180, 1.0727], [192, 0.4306], [198, 0.4184], [204, 0.3963], [211, 0.7663]]),
+    headTilt: track([[170, 0.04], [174, 0.04], [180, -0.12], [192, -0.12], [198, -0.12], [204, -0.12], [211, 0.04]]),
     // T09 session 29: the reference head is upright in the air (0.8 rad of roll made the remake
     // head read as a tilted ball); the tilt only re-appears through the spin
-    headTilt: track([[170, 0.15], [174, 0.2], [177, 0.3], [180, 0.01], [184, 0.05], [188, 0.1], [192, 0.12], [198, 0.77], [204, 0.16], [211, 0.8]]),
     // boardOff is local to the rider: from 184 on it is pre-rotated by the yaw change so the
     // WORLD pivot of the board stays where the fitter matched it (old Ry(yaw) * old bo)
     // T09 session 28 strip, second pass: the old offsets (matched to the wrong front-on board

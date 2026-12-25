@@ -45,6 +45,16 @@ export default {
     // T10 session 31: the sheet's lean is ~35 deg at the landing and ~30 from 372 on; the old
     // 0.83/0.8 read as near-horizontal with the legs swinging out
     lean: track([[361, 0.62], [366, 0.7], [372, 0.6], [384, 0.5], [392, 0.48]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[361, 0.2408], [372, 0.1896], [384, 0.1983], [392, 0.2207]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[361, 0.7528], [372, -0.0066], [384, 0.0382], [392, 0.0242]]),
+    headTurn: track([[361, 0.6506], [372, -0.3504], [384, -0.3351], [392, -0.4216]]),
+    headTilt: track([[361, -0.08], [372, -0.26], [384, -0.26], [392, -0.26]]),
     // face towards the camera from 372 on, front-left at the landing; locked for the fitter
     yaw: track([[361, -0.6], [366, -0.3], [372, 0.1], [384, 0.1], [392, 0.1]]),
     // T10c fit (out/fit-t10c-run2.txt, YXZ order); 366 is covered and keeps its old values as

@@ -39,8 +39,16 @@ export default {
     // reaches right to the cuff; the left arm balances out left at 231-239.
     armL: track([[212, [0.4, -0.6, 0]], [222, [0.9, 0.1, 0]], [231, [0.9, 0.1, 0]], [239, [1.1, -0.2, 0]]]),
     armR: track([[212, [0.5, -0.9, 0]], [222, [1.5, -0.25, 0]], [231, [1.5, -0.2, 0]], [239, [0.6, -0.9, 0]]]),
-    headTurn: track([[212, 0], [222, 0], [231, 0.1], [239, 0]]),
-    headTilt: track([[212, -0.04], [222, 0.07], [231, 0.15], [239, 0.1]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[212, 0.1396], [222, 0.2456], [231, 0.0798], [239, 0.08]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[212, 0.2437], [222, 0.1751], [231, 0.1677], [239, 0.1497]]),
+    headTurn: track([[212, 1.011], [222, 1.4923], [231, 1.5041], [239, 1.368]]),
+    headTilt: track([[212, -0.04], [222, 0.02], [231, 0.02], [239, 0.02]]),
     // T10c fit (out/fit-t10c-run2.txt): the board centred under the boots at the fitted offsets
     boardOff: track([[212, [0.136, 0.044, 0.190]], [213, [0.113, 0.037, 0.168]], [214, [0.091, 0.031, 0.146]], [215, [0.068, 0.024, 0.124]], [216, [0.046, 0.018, 0.102]], [217, [0.023, 0.011, 0.080]], [218, [0.000, 0.004, 0.058]], [219, [-0.022, -0.002, 0.036]], [220, [-0.045, -0.009, 0.014]], [221, [-0.067, -0.015, -0.008]], [222, [-0.090, -0.022, -0.030]], [223, [-0.117, -0.019, -0.032]], [224, [-0.144, -0.016, -0.034]], [225, [-0.171, -0.013, -0.037]], [226, [-0.198, -0.010, -0.039]], [227, [-0.224, -0.006, -0.041]], [228, [-0.251, -0.003, -0.043]], [229, [-0.278, -0.000, -0.046]], [230, [-0.305, 0.003, -0.048]], [231, [-0.332, 0.006, -0.050]], [232, [-0.293, 0.008, -0.035]], [233, [-0.254, 0.010, -0.020]], [234, [-0.215, 0.011, -0.005]], [235, [-0.176, 0.013, 0.010]], [236, [-0.137, 0.015, 0.025]], [237, [-0.098, 0.017, 0.040]], [238, [-0.059, 0.018, 0.055]], [239, [-0.020, 0.020, 0.070]]])
   },

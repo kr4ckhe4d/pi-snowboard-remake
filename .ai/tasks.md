@@ -555,6 +555,20 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
   head.userData.face marker added (capybara.js, at the T crossbar, head.rotation.order YXZ) so the
   face gate measures: 43 of 84 key frames fail on head ORIENTATION (tilt + T position) - the head
   still follows the body. LEFT: the head solve (see handoff Next step) + headNod channel.
+  NOTE session 63 PARTIAL: the head solve is BUILT and TYPED. scripts/solve-head.mjs solves, in
+  the real page through tools/film.mjs eval (one page session per chunk, seek per frame), the
+  head's (nod, turn, tilt) at all 84 face frames: the marker's reachable set is a sphere around
+  the head origin, the camera ray through the target meets it in two points, the NEAR one always
+  has front >= 0, and (nod, turn) read off the face direction in the body frame exactly under
+  the verified YXZ order (nod = asin(-out.y), turn = atan2(out.x, out.z)); tilt scans the head's
+  own z for the screen tilt; the box is re-measured at the solved pose (fixed point, 3 passes);
+  away frames 198/351 scan turn for front <= -0.4 keeping the previous frame's nod/tilt. The
+  head-box walk is a replica of the tool's MEASURE, verified pixel-identical on 8 frames. The
+  headNod channel is wired in main.js applyShot (rotation.x, order YXZ). scripts/type-head.mjs
+  keys headNod/headTurn/headTilt AT THE FACE FRAMES ONLY into s01-s15 (replacing the old
+  headTurn/headTilt lines). Smoke-verified on the page: frames 102/192/198/204/348/351/444 read
+  the solver's at/tilt/front exactly. Solver predicts 0 of 84 gate fails. LEFT: the full `check`
+  (face line + no regression vs the session-62 baseline) and the compare --zoom rider sheets.
   - Add `head.userData.face`: an Object3D in the head at the crossbar of the T, +z out of the face, +y to the top of the
     head. The tool measures the head with it.
   - The original's head stays level whatever the body does. `face: [x, y, tilt]` in `keys.json` says for 84 key frames

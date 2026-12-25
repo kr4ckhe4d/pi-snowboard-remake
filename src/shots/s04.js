@@ -75,14 +75,22 @@ export default {
     armR: track([[78, [-0.35, -1.15, 0.2]], [84, [-0.3, -1.15, 0.2]], [90, [-0.2, -1.2, 0.3]], [96, [-0.2, -1.2, 0.3]], [102, [0.85, 0.25, 0]], [108, [0.9, 0.25, 0]], [114, [1.5, -0.2, 0]], [119, [1.3, -0.2, 0]]]),
     // T09 session 29: with the body yaw now ~-0.6 the head needs only -0.35 to put the face at
     // the original's left three-quarter (yaw + headTurn ~ -0.95)
-    headTurn: track([[78, -0.35], [84, -0.35], [90, -0.35], [96, -0.35], [102, -0.2], [108, -0.2], [114, 0.2], [119, 0.1]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[78, 0.0925], [84, 0.1027], [90, 0.2342], [102, 0.6193], [108, 0.5546], [114, 0.1383], [119, 0.1759]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[78, 0.1467], [84, 0.153], [90, 0.288], [102, 0.3068], [108, 0.309], [114, -0.0485], [119, -0.0899]]),
+    headTurn: track([[78, -0.0211], [84, 0.0436], [90, 0.1982], [102, 0.6883], [108, 0.8259], [114, 0.3535], [119, 0.7847]]),
+    headTilt: track([[78, -0.04], [84, -0.04], [90, -0.14], [102, 0.66], [108, 0.66], [114, 0.64], [119, 0.48]]),
     // T09: the body yaw changed (face to camera), so the local board offsets are re-rotated by
     // -(new-old) yaw to keep the same WORLD pivot the fitter matched
     // T09 session 29: with the new yaws the old pre-rotated offsets threw the board to the left of
     // the boots at 114/119; recentre under the boots (the original carries it centred)
     // T10c fit (out/fit-t10c-run2.txt); the offsets re-centre the board box under the new pose
     boardOff: track([[78, [0.172, 0.004, 0.240]], [79, [0.176, 0.010, 0.264]], [80, [0.180, 0.017, 0.287]], [81, [0.184, 0.023, 0.311]], [82, [0.188, 0.029, 0.335]], [83, [0.192, 0.036, 0.358]], [84, [0.196, 0.042, 0.382]], [85, [0.235, 0.049, 0.402]], [86, [0.275, 0.055, 0.421]], [87, [0.314, 0.062, 0.441]], [88, [0.353, 0.069, 0.461]], [89, [0.393, 0.075, 0.480]], [90, [0.432, 0.082, 0.500]], [91, [0.380, 0.066, 0.417]], [92, [0.328, 0.049, 0.333]], [93, [0.275, 0.033, 0.250]], [94, [0.223, 0.016, 0.167]], [95, [0.171, -0.001, 0.083]], [96, [0.119, -0.017, 0.000]], [97, [0.067, -0.034, -0.083]], [98, [0.015, -0.050, -0.167]], [99, [-0.038, -0.067, -0.250]], [100, [-0.090, -0.083, -0.333]], [101, [-0.142, -0.099, -0.417]], [102, [-0.194, -0.116, -0.500]], [103, [-0.201, -0.094, -0.500]], [104, [-0.208, -0.072, -0.500]], [105, [-0.215, -0.050, -0.500]], [106, [-0.222, -0.028, -0.500]], [107, [-0.229, -0.006, -0.500]], [108, [-0.236, 0.016, -0.500]], [109, [-0.219, 0.021, -0.490]], [110, [-0.201, 0.027, -0.479]], [111, [-0.184, 0.032, -0.469]], [112, [-0.167, 0.037, -0.459]], [113, [-0.149, 0.043, -0.448]], [114, [-0.132, 0.048, -0.438]], [115, [-0.091, 0.030, -0.250]], [116, [-0.050, 0.011, -0.063]], [117, [-0.008, -0.007, 0.125]], [118, [0.033, -0.026, 0.312]], [119, [0.074, -0.044, 0.500]]]),
-    headTilt: track([[78, -0.07], [90, -0.07], [102, -0.41], [108, -0.22], [114, 0.22], [119, -0.02]]),
     // T03d3: between the carve (108) and the swing-up (114) the original head grows ~x1.7 in the
     // picture (pose change the stand-in cannot pose); the head scales with it about its own centre
     headScale: track([[110, 1], [114, 1.4], [119, 1.35]]),
