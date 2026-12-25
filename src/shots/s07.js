@@ -34,7 +34,7 @@ export default {
     // muzzle to the left and the goggles edge-on (yaw ~-1.5), not the front-on read the old
     // -0.4/0.58 gave; 180 lands three-quarter to the camera-left (muzzle and goggles visible).
     yaw: track([[170, -1.45], [174, -1.5], [177, -1.55], [180, -0.95], [184, -1.35], [188, -1.7], [192, -1.6], [198, -3.2], [204, -4.6], [211, -5.4]]),
-    bodyTurn: track([[180, -0.32], [181, -0.22], [197, 0.3], [198, 0.8], [199, 1.2], [200, -1.96], [201, 2.0], [202, -1.16], [203, -0.78], [204, -0.44], [205, -0.34], [206, -0.28], [207, -0.24], [208, -0.22], [209, -0.18], [210, -0.16], [211, -0.12]]),
+    bodyTurn: track([[180, -0.32], [181, -0.22], [197, 0.3], [198, 0.01], [199, -0.28], [200, -0.58], [201, -0.87], [202, -1.16], [203, -0.78], [204, -0.44], [205, -0.34], [206, -0.28], [207, -0.24], [208, -0.22], [209, -0.18], [210, -0.16], [211, -0.12]]),
     // board rides with the body: relative yaw +90 deg puts its world axis at facing + 90 deg
     // (side-on and wide at 204/211, three-quarter at 192/198, as on the sheet)
     // T09 session 28: with the profile yaw the board has to carry +2.4..2.6 of its own yaw so the
@@ -55,20 +55,22 @@ export default {
     boardRoll: track([[170, 0.378], [171, 0.348], [172, 0.317], [173, 0.287], [174, 0.256], [175, 0.235], [176, 0.213], [177, 0.192], [178, 0.171], [179, 0.149], [180, 0.128], [181, 0.085], [182, 0.041], [183, -0.003], [184, -0.046], [185, -0.090], [186, -0.133], [187, -0.177], [188, -0.220], [189, -0.264], [190, -0.307], [191, -0.350], [192, -0.394], [193, -0.431], [194, -0.467], [195, -0.504], [196, -0.541], [197, -0.577], [198, -0.614], [199, -0.658], [200, -0.701], [201, -0.745], [202, -0.789], [203, -0.832], [204, -0.876], [205, -0.843], [206, -0.810], [207, -0.777], [208, -0.743], [209, -0.710], [210, -0.677], [211, -0.644]]),
     boardPitch: track([[170, 0.406], [171, 0.403], [172, 0.400], [173, 0.397], [174, 0.394], [175, 0.300], [176, 0.206], [177, 0.112], [178, 0.018], [179, -0.076], [180, -0.170], [181, -0.164], [182, -0.159], [183, -0.153], [184, -0.147], [185, -0.142], [186, -0.136], [187, -0.130], [188, -0.125], [189, -0.119], [190, -0.113], [191, -0.108], [192, -0.102], [193, -0.101], [194, -0.101], [195, -0.100], [196, -0.099], [197, -0.099], [198, -0.098], [199, -0.102], [200, -0.105], [201, -0.109], [202, -0.113], [203, -0.116], [204, -0.120], [205, -0.120], [206, -0.120], [207, -0.120], [208, -0.120], [209, -0.120], [210, -0.120], [211, -0.120]]),
     lean: track([[170, 0.08], [174, 0.17], [177, 0.2], [180, 0.25], [184, 0.1], [188, -0.3], [192, -0.57], [198, 0.11], [204, -0.18], [211, 0.03]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[170, 0.2146], [174, 0.1136], [180, 0.4259], [192, 0.526], [198, 0.526], [204, 0.2427], [211, 0.1713]]),
+    headTurn: track([[170, 0.7774], [174, 0.9998], [180, 1.0695], [192, 0.2485], [198, 0.2584], [204, 0.3963], [211, 0.7562]]),
+    headTilt: track([[170, 0.04], [174, 0.04], [180, -0.12], [192, -0.12], [198, -0.12], [204, -0.12], [211, 0.16]]),
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
     // T09: in the air the arms tuck; at 174 one hand reaches the board; at the landing both
     // open; through the spin they stay open for balance
     armL: track([[170, [0.35, -0.8, 0]], [174, [0.35, -0.6, 0]], [177, [0.7, -0.2, 0]], [180, [0.6, -0.8, 0]], [184, [0.9, 0, 0]], [188, [0.9, 0, 0]], [192, [1.1, -0.3, 0]], [198, [0.7, 0.1, 0]], [204, [1.2, -0.2, 0]], [211, [1.3, -0.2, 0]]]),
     armR: track([[170, [0.35, -0.8, 0]], [174, [0.45, -0.9, 0]], [177, [0.7, -0.2, 0]], [180, [0.6, -0.8, 0]], [184, [0.9, 0, 0]], [188, [0.9, 0, 0]], [192, [1.1, -0.3, 0]], [198, [0.7, 0.1, 0]], [204, [1.2, -0.2, 0]], [211, [1.3, -0.2, 0]]]),
-    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[170, 0.0364], [174, -0.1969], [180, 0.0367], [192, 0.67], [198, 0.67], [204, 0.2808], [211, 0.1028]]),
-    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[170, 0.2146], [174, 0.1085], [180, 0.4263], [192, 0.3984], [198, 0.3984], [204, 0.2427], [211, 0.1761]]),
-    headTurn: track([[170, 0.7774], [174, 0.9836], [180, 1.0727], [192, 0.4306], [198, 0.4184], [204, 0.3963], [211, 0.7663]]),
-    headTilt: track([[170, 0.04], [174, 0.04], [180, -0.12], [192, -0.12], [198, -0.12], [204, -0.12], [211, 0.04]]),
     // T09 session 29: the reference head is upright in the air (0.8 rad of roll made the remake
     // head read as a tilted ball); the tilt only re-appears through the spin
     // boardOff is local to the rider: from 184 on it is pre-rotated by the yaw change so the

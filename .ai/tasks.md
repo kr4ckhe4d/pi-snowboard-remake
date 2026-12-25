@@ -547,7 +547,7 @@ each: `face`, `stance`, `skin`, `things`, `black`, `trees`, `snow`; `ground` als
 was tried on a copy of this project with quick changes: head, legs and snow passed at once, the others came close, and
 place, size, boots, side, slope and steady kept passing. How you solve them is up to you. Do these before T17 and T18.
 
-- [~] **T15b Head up, legs apart.** NOTE session 62 PARTIAL: stance PASSES (0 of 517 crossed, was
+- [x] **T15b Head up, legs apart.** NOTE session 62 PARTIAL: stance PASSES (0 of 517 crossed, was
   219: whole-shot board flip (boardYaw += pi, roll/pitch sign flipped) on S01/S05/S14/S15 + a new
   `bodyTurn` channel in applyShot (root yaw += bt, board yaw -= bt; board world line untouched)
   typed dense per frame on S06/S07/S10/S12/S15 by a branch-aware grid solve - model verified exact
@@ -569,6 +569,20 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
   headTurn/headTilt lines). Smoke-verified on the page: frames 102/192/198/204/348/351/444 read
   the solver's at/tilt/front exactly. Solver predicts 0 of 84 gate fails. LEFT: the full `check`
   (face line + no regression vs the session-62 baseline) and the compare --zoom rider sheets.
+  NOTE session 64 DONE: full check (out/check-t15b-s64b.log): face 84/84, stance 9/517 (limit 26),
+  ground 2/242, place p50 1.4/p90 5.1, size 93%, every line that passed at session start still
+  passes; the fails are only the external gates (skin/things/black/trees/snow/colour). The Done-when
+  sheets compare S04/S08/S12/S14 --zoom rider were looked at frame by frame: head upright, looking
+  where the original's looks, legs straight under the hips. The sheets exposed a defect no gate
+  measures: session 62's bodyTurn typed an independent branch per frame, so at S07 198-201,
+  S10 348-352, S12 398-406/431/435/438 the body flickered to a back view every other frame
+  (S12 435 showed the rider's back where the original shows a left profile). Fixed by replacing
+  each contiguous run of branch outliers (|bt - median(neighbours +-5)| > 1.0) with a linear
+  interpolation between the kept neighbours; the head solve was re-run (away frames and 399/405
+  were solved against the flipped bodies) and re-typed; stills 399/401/435/436 + strip f346-360
+  show the spin smooth through the back and the faces upright. type-head.mjs's re-run duplication
+  (two headNod keys per shot, dead first) fixed; dead first headNod blocks and s12's dead first
+  yaw line removed. Stance cost: 0 -> 9 crossed frames in the two spins, inside the budget.
   - Add `head.userData.face`: an Object3D in the head at the crossbar of the T, +z out of the face, +y to the top of the
     head. The tool measures the head with it.
   - The original's head stays level whatever the body does. `face: [x, y, tilt]` in `keys.json` says for 84 key frames

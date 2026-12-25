@@ -55,18 +55,20 @@ export default {
     boardRoll: track([[32, 0.11], [39, 0.19], [49, 0.01]]),
     boardPitch: track([[32, 0.02], [39, 0], [49, 0.02]]),
     lean: track([[32, 0.07], [39, 0.07], [49, 0.14]]),
+    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    headNod: track([[32, 0.1063], [39, -0.0292], [49, 0.0774]]),
+    headTurn: track([[32, 0.9996], [39, 0.9582], [49, 1.033]]),
+    headTilt: track([[32, -0.04], [39, -0.22], [49, -0.22]]),
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
     // T09: body faces the camera, head turned to picture-right (the look direction),
     // arms spread level to the sides as in the sheet
-    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[32, -0.0961], [39, -0.2582], [49, -0.1998]]),
-    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[32, 0.1063], [39, -0.0256], [49, 0.081]]),
-    headTurn: track([[32, 0.9996], [39, 0.9576], [49, 1.0233]]),
-    headTilt: track([[32, -0.04], [39, -0.22], [49, -0.22]]),
     armL: track([[32, [1.35, 0, 0]], [39, [1.4, 0, 0]], [49, [1.45, 0, 0]]]),
     armR: track([[32, [1.3, 0, 0]], [39, [1.35, 0, 0]], [49, [1.4, 0, 0]]]),
     boardOff: track([[32, [0.07, 0.07, -0.46]], [39, [0.09, 0.08, -0.5]], [49, [0.07, 0.07, -0.5]]])

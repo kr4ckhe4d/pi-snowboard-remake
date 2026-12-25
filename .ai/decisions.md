@@ -1124,3 +1124,32 @@ Session 7 (T03a finish, strips S09-S11):
   tool's FACE read, compare to the solver) caught it. Keep the smoke test after any typing change.
 - V8 parse quirk found while writing the typer: `` `x[[${ ... `a${b}` ... }]] ` `` shapes fail to
   parse; use string concatenation for generated track lines.
+
+## Session 64 (T15b finish: head verification + the bodyTurn flicker fix)
+- The face gate passes 84/84 with the session-63 typed head tracks; the Done-when sheets
+  (compare S04/S08/S12/S14 --zoom rider, looked at frame by frame) show the head upright and
+  looking where the original's looks, legs straight under the hips. T15b ticked done.
+- LOOKING AT THE SHEETS FOUND A REAL DEFECT THE GATES DO NOT MEASURE: the session-62 stance solve
+  typed bodyTurn per frame with an independent branch choice, so at S07 198-201, S10 348-352 and
+  S12 398-406 the value jumped between two branches ~3.5 rad apart and at S12 431/435/438 single
+  frames spiked: the BODY (and head, since the head rides the body) flipped to a back view every
+  other frame - at S12 435 the rider showed his back to the camera where the original shows a left
+  profile. Fixed by smoothing: a frame whose |bodyTurn - median(neighbours +-5)| > 1.0 is a branch
+  outlier; each contiguous run of outliers is replaced by a linear interpolation between the
+  nearest kept neighbours (a median filter left zigzags inside long runs - tried first, rejected).
+  Cost: stance went 0/517 -> 9/517 crossed (S07 198-201, S10 348-352, the spin frames where the
+  uncrossing branch genuinely alternates) - the gate allows 26, so this is the right trade: a
+  200-deg-per-frame body flicker is worse than 9 crossed-leg frames in a 12-frame spin.
+- The head solve had to be RE-RAN after the smoothing (the away frames 198/351 and the face frames
+  399/405 were solved against the flipped bodies): scripts/solve-head.mjs again predicts 0/84 fails
+  and type-head.mjs re-typed all 15 shots; stills 399/401/435/436 and the S10 spin strip f346-360
+  show the rotation smooth through the back and the faces upright at every fixed frame.
+- type-head.mjs bug fixed: a re-run replaced only the headTurn/headTilt lines and left the old
+  headNod line behind, so every shot carried TWO headNod keys (dead first, live second - JS takes
+  the last). It now strips the whole previously typed block (comment lines + the three tracks) and
+  re-inserts after the first of lean/armR/armL/yaw/pos (s01 has no lean line). The dead first
+  blocks were removed everywhere; the dead first `yaw:` line of s12 (pre-session-31 values) too.
+  Rendering never depended on any of them (the live key was always last), so the gates did not move.
+- Accepted residual: at unmeasured spin frames (S10 353-360) the body keeps a smooth positive
+  bodyTurn plateau; whether its twist matches the original's body rotation is pose fidelity no gate
+  reads - left for the T20 review, not for T15b.

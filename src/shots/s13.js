@@ -30,13 +30,15 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[455, 0.3061], [459, 0.2439], [463, 0.2609]]),
-    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    headNod: track([[455, 0.2621], [459, 0.2248], [463, 0.4045]]),
+    headTurn: track([[455, 0.4526], [459, 0.4702], [463, 0.4909]]),
+    headTilt: track([[455, 0.04], [459, 0.06], [463, 0.02]]),
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[455, 0.2609], [459, 0.2248], [463, 0.3927]]),
-    headTurn: track([[455, 0.4401], [459, 0.4702], [463, 0.4907]]),
-    headTilt: track([[455, 0.04], [459, 0.06], [463, 0]]),
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
     yaw: track([[455, 0.1], [459, 0.1], [463, 0.2]]),
     // T10c fit (out/fit-t10c-run2.txt, YXZ order): flat on the snow, the underside showing
     boardYaw: track([[455, -0.66], [459, -0.6], [463, -1.08]]),

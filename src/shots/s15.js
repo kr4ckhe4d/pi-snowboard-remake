@@ -78,13 +78,15 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[488, 0.3278], [492, 0.0891], [498, 0.1036], [501, 0.1336], [504, -0.1599], [507, -0.2221], [510, -0.2394]]),
-    // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
+    headNod: track([[488, 0.2702], [492, 0.2485], [498, 0.125], [501, 0.0576], [504, -0.0908], [507, -0.1094], [510, -0.0802]]),
+    headTurn: track([[488, -0.1557], [492, 0.4161], [498, -0.2032], [501, -0.1957], [504, 0.1373], [507, 0.2117], [510, 0.2767]]),
+    headTilt: track([[488, -0.44], [492, -0.32], [498, -0.22], [501, -0.44], [504, -0.06], [507, -0.06], [510, -0.06]]),
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[488, 0.2782], [492, 0.2485], [498, 0.125], [501, 0.0576], [504, -0.0851], [507, -0.1094], [510, -0.0769]]),
-    headTurn: track([[488, -0.1621], [492, 0.4161], [498, -0.2032], [501, -0.1957], [504, 0.1373], [507, 0.2117], [510, 0.2767]]),
-    headTilt: track([[488, -0.44], [492, -0.32], [498, -0.22], [501, -0.44], [504, -0.06], [507, -0.06], [510, -0.06]]),
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
+    // face frames of keys.json, so the face marker sits where the original's T sits in the
+    // head box, level (the tilt the gate reads) and looking where the original's looks
     // T03f: under the re-solved cameras the 498 board box (132x82 px) is the board seen END-ON
     // (the rider turns to face us), not side-on; 501 (160x169) is end-on and tilted 21 deg
     // T10c fit (out/fit-t10c-run2.txt, YXZ order): the side-on ride in at 488-492, the turn to

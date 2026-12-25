@@ -34,15 +34,19 @@ for (const s of SHOTS) {
   ].join("\n");
   const file = join(ROOT, "src/shots/" + s.id.toLowerCase() + ".js");
   let src = readFileSync(file, "utf8");
-  const hasTurn = /^([ \t]*)headTurn: track\(\[.*\]\)(,?)$/m.test(src);
-  if (hasTurn) {
-    src = src.replace(/^[ \t]*headTilt: track\(\[.*\]\)(,?)\n/m, "");
-    src = src.replace(/^([ \t]*)headTurn: track\(\[.*\]\)(,?)$/m, block);
-  } else {
-    const m = src.match(/^([ \t]*)lean: track\([\s\S]*?\)(,?)\n/m);
-    if (!m) { console.log(s.id + ": no lean line and no headTurn line - SKIPPED"); continue; }
-    src = src.replace(m[0], m[0] + block + "\n");
+  // session 64: a re-run used to replace only the headTurn/headTilt lines and leave the old
+  // headNod line behind, so every shot ended up with TWO headNod keys (the dead one first).
+  // Strip the whole previously typed block (its comment lines + the three track lines) first.
+  src = src.replace(/^[ \t]*\/\/ T15b head solve[^\n]*\n/gm, "");
+  src = src.replace(/^[ \t]*head(Nod|Turn|Tilt): track\([^\n]*\n/gm, "");
+  // anchor: the first of lean / armR / armL / yaw / pos present (s01 has no lean line)
+  let m = null;
+  for (const anchor of ["lean", "armR", "armL", "yaw", "pos"]) {
+    m = src.match(new RegExp("^([ \\t]*)" + anchor + ": track\\([\\s\\S]*?\\)(,?)\\n", "m"));
+    if (m) break;
   }
+  if (!m) { console.log(s.id + ": no anchor line - SKIPPED"); continue; }
+  src = src.replace(m[0], m[0] + block + "\n");
   if (dry) { console.log("--- " + s.id + " (" + fs.length + " face frames)"); console.log(block); }
   else { writeFileSync(file, src); console.log(s.id + ": typed " + fs.length + " face frames (" + fs[0].f + "-" + fs[fs.length - 1].f + ")"); }
 }
