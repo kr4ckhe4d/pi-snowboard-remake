@@ -45,6 +45,10 @@ export default {
     armL: track([[0, [0.3, -0.9, 0]], [9, [0.32, -0.95, 0]], [21, [0.35, -1.0, 0]], [31, [0.35, -1.0, 0]]]),
     armR: track([[0, [0.3, -0.9, 0]], [9, [0.34, -0.95, 0]], [21, [0.37, -1.0, 0]], [31, [0.37, -1.0, 0]]]),
     headTurn: track([[0, 0], [31, 0]]),
+    // T09: the start-gate rider reads ~1.25x the measured world height (the original starts
+    // small under the banner); scale the body per shot and lift the board to keep the boots on
+    riderScale: track([[0, 0.85], [31, 0.85]]),
+    boardOff: track([[0, [0, 0.075, 0]], [31, [0, 0.075, 0]]]),
     headTilt: track([[0, 0], [31, 0]])
   },
   decor: [

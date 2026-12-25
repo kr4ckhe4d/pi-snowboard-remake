@@ -429,3 +429,26 @@ Session 7 (T03a finish, strips S09-S11):
   at 351): it is the boardOff/boardScale pose fit (boardOff x +0.25 at 351, hop keys at 510), owned
   by T10/T15 - not a body-joint gap; T08's extreme-pose check covers joints (shoulders/hips/knees
   closed at f108/f339/f351/f510).
+
+## Session 27 (T09 poses S01-S08, partial)
+- Added pose channels to the rig/applyShot: armL/armR = [spread, pitch, twist] (spread opens the
+  arm away from the body, rotation.z = s*spread; pitch negative swings forward; twist = rotation.y)
+  and headTurn = head rotation.y (look direction). Rest hang = spread 0.16. Reset every applyShot.
+- The rig has NO elbow, so bent poses are approximated by spread+pitch: "mittens forward at the hip"
+  = spread 0.3-0.75 + pitch -0.8..-1.0; "arms folded" = spread 0.12-0.35 + pitch -1.2..-1.25.
+  Measured original body boxes are narrow (w/h 0.46-0.98): straight T-pose arms read x1.4-1.7 and
+  blow the size gate; the original's "arms out" in S01/S03/S04 is bent arms with mittens FORWARD.
+- Per-shot orientation corrections read off the sheets (fitter yaw was wrong): S04 78-96 body faces
+  the camera (yaw -0.25..-0.5) with boardYaw 3.0 side-on (the old fit had body side-on, face away);
+  local boardOff re-rotated by -(new-old) yaw to keep the world pivot (S04 78/90 -> [0.16,0.01,0.42],
+  [0.2,0.14,0.39]). S03 60-77 yaw eased to -0.05..-0.35 and headTilt flipped to +0.25..+0.3 (the old
+  -0.8 tilted the head the wrong way; headTilt + tips the head top toward -x/picture-left = toward
+  the gift). S07 192 yaw -1.6 (left profile with face, not back), spin unwrapped -1.6/-3.2/-4.6/-5.4.
+- S01 riderScale 0.85 + boardOff y 0.075: the start-gate rider reads ~1.25x the measured world
+  height (body size x1.38-1.46 out of gate at all four keys); per-shot scale is the S12/S13 pattern.
+- S05 headScale 1.15-1.25: the close-up head reads x0.68-0.78 (original head ~half the body height,
+  the rig's is ~0.4); head about its own centre keeps the head centre fixed. Side effect: worst
+  colour frame 134 went 25.0 -> 25.5 on the ALREADY-FAILING colour line (mean unchanged 13.4);
+  acceptable, logged.
+- S02 headTurn ~0.95-1.15 (head turned picture-right, body faces camera) matches the sheet; the S02
+  body x+84..92 px / size 1.2-1.25 read is a CAMERA framing residual (rider too close), not pose.

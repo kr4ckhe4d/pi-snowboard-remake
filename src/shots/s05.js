@@ -29,6 +29,9 @@ export default {
     armL: track([[120, [1.45, 0, 0]], [126, [1.5, 0, 0]], [134, [1.5, -0.1, 0]]]),
     armR: track([[120, [1.45, 0, 0]], [126, [1.5, -0.1, 0]], [134, [1.55, -0.1, 0]]]),
     headTurn: track([[120, 0], [134, 0]]),
+    // T09: the close-up head reads x0.68-0.78 against the measured box (the original head is
+    // half the body height); grow it about its own centre like the S04 110-119 read
+    headScale: track([[120, 1.15], [126, 1.25], [134, 1.25]]),
     headTilt: track([[120, 0.52], [126, 0.22], [134, -0.13]]),
     boardOff: track([[120, [0.03, 0.14, 0.25]], [126, [-0.05, -0.08, -0.08]], [134, [-0.04, 0.05, 0.4]]])
   },

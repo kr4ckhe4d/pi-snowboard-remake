@@ -241,7 +241,7 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   (start 97%), place p50 1.9/p90 4.7 PASS, colour 13.4 unchanged (pre-existing fail, worst f120 24.5 < start 25.0),
   player 60, all other lines PASS. f351/f510 board-off-feet is the pre-existing boardOff/boardScale fit (verified
   on the old stand-in) = T10/T15; body joints closed in all four poses.
-- [ ] **T09 Poses, S01 to S08.** Pose keys for every shot: arms, lean, twist, look direction, board edge; weight and
+- [~] **T09 Poses, S01 to S08.** Pose keys for every shot: arms, lean, twist, look direction, board edge; weight and
   follow-through between them.
   Done when: `compare S01` to `S08` with `--zoom rider` show the same pose as the original at every key frame, the
   strips move alike; place and size still pass.
