@@ -11,7 +11,10 @@ import { knitCanvas, textCanvas, toTexture } from "./canvas.js";
 // T15d round 6: beanie still reads a touch too light at the gate (#81484f vs #812c40); all four
 // knit colours darkened rho (0.95,0.85,0.95) in linear (G channel does most of the work)
 const RED = "#3d010a";
-const WHITE = "#902244";
+// T15j: the brim and the pompom are CREAM in the original (#e4d4cb rendered) - they were crimson
+// here, so the gate never saw the cream cluster; the crown knit gets a red rib highlight so the
+// shade fill stays crimson (a white highlight lifts the map mean and reads pink).
+const CREAM = "#cfc4b8";
 const BROWN = "#4a2a18";
 
 export function makeBeanie() {
@@ -20,7 +23,7 @@ export function makeBeanie() {
   // the thick white ribbed brim, sitting on the snow. T14b: the brim is a shade warmer/darker
   // than pure white and the ribs deeper, so the glowing letters read against it (the original's
   // brim sits in soft shadow); a blinding white brim swallows the glow.
-  const brimTex = toTexture(knitCanvas(11, { base: "#7c1a36", ribs: 1.9 }));
+  const brimTex = toTexture(knitCanvas(11, { base: "#b8ab9e", ribs: 1.9 }));
   const brimMat = new THREE.MeshStandardMaterial({
     map: brimTex, roughness: 0.96, bumpMap: brimTex, bumpScale: 0.6,
   });
@@ -28,14 +31,14 @@ export function makeBeanie() {
   brim.position.y = 0.13;
   g.add(brim);
   // rounded rims top and bottom so the brim reads as a soft rolled band
-  const rimT = new THREE.Mesh(new THREE.TorusGeometry(0.335, 0.035, 10, 30), mat(WHITE, 0.96));
+  const rimT = new THREE.Mesh(new THREE.TorusGeometry(0.335, 0.035, 10, 30), mat(CREAM, 0.96));
   rimT.rotation.x = Math.PI / 2; rimT.position.y = 0.26;
-  const rimB = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.03, 10, 30), mat(WHITE, 0.96));
+  const rimB = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.03, 10, 30), mat(CREAM, 0.96));
   rimB.rotation.x = Math.PI / 2; rimB.position.y = 0.02;
   g.add(rimT, rimB);
 
   // the ribbed crimson crown: a soft dome rising out of the brim
-  const crownTex = toTexture(knitCanvas(12, { base: RED, ribs: 1.3 }));
+  const crownTex = toTexture(knitCanvas(12, { base: RED, ribs: 1.3, hi: "255,60,80" }));
   const crown = new THREE.Mesh(
     new THREE.SphereGeometry(0.325, 30, 18, 0, Math.PI * 2, 0, Math.PI / 2),
     new THREE.MeshStandardMaterial({ map: crownTex, roughness: 0.95, bumpMap: crownTex, bumpScale: 0.6 }),
@@ -45,7 +48,7 @@ export function makeBeanie() {
   g.add(crown);
 
   // fluffy white pompom on top (a slightly squashed, rough ball)
-  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), mat("#932245", 1.0));
+  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), mat("#e0d7cf", 1.0));
   pom.scale.set(1.05, 0.92, 1.05);
   pom.position.y = 0.68;
   g.add(pom);

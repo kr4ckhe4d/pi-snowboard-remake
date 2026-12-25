@@ -17,9 +17,9 @@ const C = {
   // does not depend on each shot's light.
   // T15d: hood and muzzle albedos retuned with the skin probe's rho (the shade fill lifted
   // them past the gate: hood Lab 21.2, muzzle 15.2); face #7a514c untouched (lens/cheek pass)
-  hood: "#242955", jacket: "#212668", jacketDark: "#1c215e", face: "#7a514c", muzzle: "#422a32",
+  hood: "#242955", jacket: "#2e2c48", jacketDark: "#262440", face: "#7a514c", muzzle: "#422a32",
   pants: "#efe6d8", pad: "#f6efe3", rib: "#d9ceba", boots: "#2e438c", bootLite: "#5467a5",
-  sole: "#23262c", board: "#952355", gold: "#c9a468", silver: "#dfe3e9", zip: "#cfd6dd",
+  sole: "#23262c", board: "#6e1743", gold: "#c9a468", silver: "#dfe3e9", zip: "#cfd6dd",
   white: "#f2f4f6", ear: "#3f271e", tuft: "#38211a", goggle: "#eef3f8", lens: "#4a4452",
   dash: "#4a3a30", carve: "#4a2430", cyan: "#35e0e8",
 };
@@ -93,7 +93,7 @@ function makeBoard() {
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx);
   g.computeVertexNormals();
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: boardTexture(), roughness: 0.5 }));
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: boardTexture(), roughness: 0.68 }));
   m.position.y = 0.032;
   group.add(m);
   return group;

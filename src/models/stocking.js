@@ -11,7 +11,7 @@ import { makeCanvas, toTexture, drawSnowflake, knitCanvas } from "./canvas.js";
 // T15d round 6: stocking reads a touch too light at the gate (#905e64 vs #854256); CRIMSON
 // darkened rho (0.9,0.8,0.9) in linear. The cuff was PINK - the original's cuff is the warm
 // cream the T14b note measured on the sunlit part (#cdb5ac), with the dark-crimson name on it
-const CRIMSON = "#4e0625";
+const CRIMSON = "#3d0012";
 const CUFF = "#cdb5ac";
 
 function flakeTexture(seed) {
@@ -45,7 +45,7 @@ function flakePatch(seed) {
 
 export function makeStocking() {
   const g = new THREE.Group();
-  const knit = toTexture(knitCanvas(31, { base: CRIMSON, cables: [0.3, 0.7], ribs: 0.45 }));
+  const knit = toTexture(knitCanvas(31, { base: CRIMSON, cables: [0.3, 0.7], ribs: 0.45, hi: "255,60,80" }));
   knit.wrapS = knit.wrapT = THREE.RepeatWrapping;
   knit.repeat.set(1, 1);
   const cuffKnit = toTexture(knitCanvas(37, { base: CUFF }));

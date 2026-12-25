@@ -777,7 +777,7 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
     about its own axis until hips and boots point the same way, then solve the head.
   Done when: `check` passes legs, stance, face, steady, boots, ground, slope, side and posture, and no other line gets worse; on
   `compare S04 S07 S10 S14 --zoom rider` trousers join the jacket to both boots.
-- [ ] **T15j Every part in its own colour.** (added from outside the loop by Claude) `things` used to compare only the mean
+- [~] **T15j Every part in its own colour.** NOTE session 78 PARTIAL: built the offline gate replica (scripts/things-gate.py + scripts/things-boxes.mjs; 2 s per round vs a full check) - baseline 32 gate / 28 replica; batch-1 albedo retune of 9 model files (crimson family G->0-2 and darker, jacket indigo, board crimson + roughness, bell pale bronze, wreath fir/bows/balls, beanie cream brim+pompom, snowman neutral balls + white stripes, house wall/roof/snow, bauble olive) + knitCanvas hi/stripe params: replica 28 -> 18, body/gift/wreath-extras/board-extras fixed; left: stocking/beanie/banner single-cluster spread, bauble olive too light, snowman crimson share, board 3 lacks, bell ribbon; see handoff Next step. Full check NOT re-run since the edits. (added from outside the loop by Claude) `things` used to compare only the mean
   colour of a box, and T15d met it by tinting whole things: the snowman is pink, brim and pompom of the beanie are red, the
   banners are purple, the jacket is a glaring blue. The line now takes the main colours of each thing over all its key
   frames and says which of the original's are missing in yours and which of yours the original does not have (now 30, at

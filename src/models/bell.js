@@ -32,10 +32,12 @@ function goldTexture() {
   // lift; the reds that dominated the box median are darkened to the original's deep crimson
   // T15d round 6: the brass was a touch too dark at the gate (#a2705c vs #ae907e); the four
   // stops lifted x1.12 in linear (uniform, so G stays <= R); the reds are NOT touched
-  grad.addColorStop(0, "#e8ddb8");
-  grad.addColorStop(0.45, "#d1c573");
-  grad.addColorStop(0.8, "#bbac5a");
-  grad.addColorStop(1, "#ac9b4c");
+  // T15j: pale bronze, not yellow brass - the gate's original body clusters are the gray-tan
+  // #9f846c (shade) and #e1d4c6 (highlight); the old stops rendered #d8c591/#d6bf61 (extra)
+  grad.addColorStop(0, "#dcc9b0");
+  grad.addColorStop(0.45, "#c0a488");
+  grad.addColorStop(0.8, "#a89078");
+  grad.addColorStop(1, "#8f7663");
   g.fillStyle = grad;
   g.fillRect(0, 0, 512, 512);
   g.strokeStyle = "rgba(110,74,10,0.85)";

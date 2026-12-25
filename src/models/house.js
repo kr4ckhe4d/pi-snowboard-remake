@@ -9,10 +9,10 @@ import { makeCanvas, toTexture } from "./canvas.js";
 import { textMesh } from "../text.js";
 
 // T15d: albedo retune (things gate): the house read too light
-const WALL = "#573328";
-const GABLE = "#4e2c22";
-const ROOF = "#45261d";
-const SNOW = "#9e98b8";
+const WALL = "#5a3a36";
+const GABLE = "#523430";
+const ROOF = "#6b4a3c";
+const SNOW = "#a396a0";
 const BRICK = "#572925";
 const CRIMSON = "#3f0a25";
 const LITW = "#ffd27a";

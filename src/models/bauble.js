@@ -9,7 +9,7 @@ import { makeCanvas, toTexture, drawSnowflake, drawSprig, textCanvas } from "./c
 
 // T15d: albedo retune (things gate): the bands were too light
 const CRIMSON = "#480328";
-const GREEN = "#293323";
+const GREEN = "#4a7a48";
 const GOLD = "#985a52";
 
 function ballTexture() {

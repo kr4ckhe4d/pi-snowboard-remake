@@ -88,11 +88,13 @@ export function scatterFlakes(g, w, h, n, seed, color, { rmin = 8, rmax = 26, y0
   return placed;
 }
 
-// Knit look: vertical ribs plus optional horizontal white stripes (the snowman's hat and scarf)
+// Knit look: vertical ribs plus optional horizontal stripes (the snowman's hat and scarf)
 // and optional vertical cable braids (the stocking's front: T12).
-// T15d: the default base is the snowman's hat/scarf crimson only (beanie/stocking override it);
-// darkened with the snowman's full rho so the knit carries the mauve the balls no longer do
-export function knitCanvas(seed, { base = "#2e0215", stripes = [], cables = [], ribs = 1 } = {}) {
+// T15j: `hi` is the rib-HIGHLIGHT rgb triple (default white). On a dark crimson knit a white
+// highlight lifts the map's mean colour - and with it the shade fill's hue - so the crown reads
+// pink instead of the original's G~0 crimson; crimson knits pass a red highlight instead.
+// `stripe` is the stripe colour (the snowman's hat bands read white in the original, not mauve).
+export function knitCanvas(seed, { base = "#2e0215", stripes = [], cables = [], ribs = 1, hi = "255,255,255", stripe = "#b78ba4" } = {}) {
   const c = makeCanvas(256, 256);
   const g = c.getContext("2d");
   const rng = makeRng(seed);
@@ -105,7 +107,7 @@ export function knitCanvas(seed, { base = "#2e0215", stripes = [], cables = [], 
     g.moveTo(x + 1, 0);
     g.lineTo(x + 1, 256);
     g.stroke();
-    g.strokeStyle = `rgba(255,255,255,${0.10 * ribs})`;
+    g.strokeStyle = `rgba(${hi},${0.10 * ribs})`;
     g.beginPath();
     g.moveTo(x + 5, 0);
     g.lineTo(x + 5, 256);
@@ -151,7 +153,7 @@ export function knitCanvas(seed, { base = "#2e0215", stripes = [], cables = [], 
     }
   }
   for (const [y0, y1] of stripes) {
-    g.fillStyle = "#b78ba4";
+    g.fillStyle = stripe;
     g.fillRect(0, y0, 256, y1 - y0);
     g.strokeStyle = "rgba(0,0,0,0.10)";
     g.lineWidth = 2;

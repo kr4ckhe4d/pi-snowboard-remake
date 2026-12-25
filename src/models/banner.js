@@ -12,8 +12,8 @@ import { textCanvas, toTexture } from "./canvas.js";
 // T15d: albedo retune (things gate): the cloth read too light (banner2027 Lab 20.4). The two
 // banners render under different light (2026 far and hazy in S01, 2027 close and lit in S15),
 // so each year carries its own crimson to land on its own measured median
-const CRIMSON26 = "#380a20";
-const CRIMSON27 = "#2b091e";
+const CRIMSON26 = "#300011";
+const CRIMSON27 = "#200008";
 const GOLD = "#c29f33";
 const WOOD = "#6b4a2c";
 
