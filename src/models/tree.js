@@ -150,18 +150,22 @@ export function treeGeometry(variant, lightsOut = false) {
     // T15e pass 3: FEWER, smaller pillows - the 11+7 rings of pass 2 fused into a smooth white
     // shell at close range (S03 f51 read as marshmallow hills). The original (trees.jpg f90/f240)
     // has ~6-7 distinct blobs per visible tier with needles showing between and below them.
-    const np = variant ? 6 : 7;
+    // T15e session 99 pass 4: pillows thinner and smaller again - at 10-20 m the 7+5 rings of
+    // pass 3 covered ~60% of the canopy and the trees gate (dark needles above the horizon)
+    // and the sky calm spots both paid for it; the reference's mid-distance trees (S01 f9)
+    // read green-dominant with white blobs on the tips
+    const np = variant ? 5 : 6;
     for (let p = 0; p < np; p++) {
       const a = (p / np) * Math.PI * 2 + rng.range(-0.3, 0.3);
-      const sz = r * rng.range(0.34, 0.46) * (1.15 - 0.35 * f);
+      const sz = r * rng.range(0.28, 0.38) * (1.15 - 0.35 * f);
       pillow(Math.cos(a) * r * 0.95, yBot + h * 0.12 + sz * 0.1, Math.sin(a) * r * 0.95, sz, a);
     }
     // a second ring on the tier's UPPER shoulder, growing towards the top so the far trees keep
     // their white-tipped read (f471/f345) while the lower tiers stay needle-dominant
-    const nq = variant ? 4 : 5;
+    const nq = variant ? 4 : 4;
     for (let q = 0; q < nq; q++) {
       const a = (q / nq) * Math.PI * 2 + rng.range(-0.35, 0.35) + 0.4;
-      const sz = r * rng.range(0.2, 0.3) * (0.7 + 0.9 * f);
+      const sz = r * rng.range(0.16, 0.24) * (0.7 + 0.9 * f);
       pillow(Math.cos(a) * r * 0.68, yTop - h * 0.22, Math.sin(a) * r * 0.68, sz, a);
     }
     if (i <= 1 && rng.next() < 0.6) {

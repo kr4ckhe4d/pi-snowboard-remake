@@ -144,6 +144,10 @@ export default {
     // left as the original's soft bands instead of the old hard shade wall
     { t: "tree", p: [7, -26], s: 4.2, y: 0, f: [400, 420] }, { t: "tree", p: [10, -34], s: 4.6, y: 0, f: [400, 420] },
     { t: "tree", p: [13, -22], s: 4.0, y: 0, f: [400, 420] }, { t: "tree", p: [9, -46], s: 4.4, y: 0, f: [400, 420] },
+    // session 99 bisect: at f426 the crowns in the middle of the frame (seen: board 43%) are the
+    // TOP-RIGHT row {1.5,-20}/{4,-24}/{7.5,-30} f420-454, NOT this dark row (render identical
+    // with the window gated to 432); the window stays as T15h2 verified it. The 426 board sliver
+    // is a residual of the top-right row for T15f/seen.
     { t: "tree", p: [-6.8, -17], s: 4.2, y: 0, look: "dark", f: [414, 444] },
     { t: "tree", p: [-8, -24], s: 4.6, y: 0, look: "dark", f: [414, 454] }, { t: "tree", p: [-11, -32], s: 5.2, y: 0, look: "dark", f: [414, 454] },
     { t: "tree", p: [-14, -42], s: 5.6, y: 0, look: "dark", f: [414, 454] }, { t: "tree", p: [-9, -52], s: 5.0, y: 0, look: "dark", f: [414, 454] },

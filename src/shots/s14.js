@@ -73,10 +73,13 @@ export default {
   // skyline: a nearer spruce row whose tops reach the top of the picture, a farther row and
   // hills beyond
   decor: [
-    { t: "tree", p: [-5, -30], s: 3.0 },   // T15e nearer row
-    { t: "tree", p: [-2, -32], s: 3.2 },
-    { t: "tree", p: [1, -30], s: 3.0 },
-    { t: "tree", p: [4, -32], s: 3.2 },
+    // T15e session 99: the nearer row lowered to s 1.9-2.0 - at s 3.0-3.2 the crowns reached
+    // y ~244 and covered the sky calm spots (404,344) f464 and (524,216) f477; the original's
+    // band tops sit at y ~380-430 with sky gaps between (f464).
+    { t: "tree", p: [-5, -30], s: 1.9 },
+    { t: "tree", p: [-2, -32], s: 2.0 },
+    { t: "tree", p: [1, -30], s: 1.9 },
+    { t: "tree", p: [4, -32], s: 2.0 },
     { t: "tree", p: [-8, -26], s: 2.8 },   // diagonal upper-left
     { t: "tree", p: [-10.5, -30], s: 3.0 },
     // session 24: the original S14 row is a CLOSE dense forest edge (crowns 26-40% of frame,

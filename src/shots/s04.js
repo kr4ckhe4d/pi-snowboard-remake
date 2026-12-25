@@ -98,14 +98,19 @@ export default {
     headScale: track([[110, 1], [114, 1.4], [119, 1.35]]),
   },
   decor: [
-    { t: "tree", p: [-1.3, -7], s: 2.2, nosh: true },     // T15e left wall
-    { t: "tree", p: [-2.0, -9], s: 2.4, nosh: true },
-    { t: "tree", p: [-0.8, -9.5], s: 1.9, nosh: true },
-    { t: "tree", p: [1.1, -7.5], s: 2.0, nosh: true },    // right
+    // T15e session 99: behind the gift (-12.5), the rider (-6.4..-9) and the banner sign
+    // (-9.6..-16.6); the close wall covered the rider, the gift box and the right sky spots.
+    { t: "tree", p: [-1.6, -13.5], s: 2.0, sx: 0.55, nosh: true },
+    { t: "tree", p: [-2.2, -16.5], s: 2.3, sx: 0.6, nosh: true },
+    { t: "tree", p: [2.9, -14], s: 1.6, sx: 0.5, nosh: true },     // right edge sliver
     // session 24: giant shifted left (original f78 has it cut off at the left edge, f90-96
     // centre-left) and a medium spruce added at the left edge for f90-96 where the original
     // shows one there and the remake had bare snow
-    { t: "tree", p: [-2.8, -14.5], s: 3.4 }, { t: "tree", p: [-5, -13], s: 1.8 }, { t: "tree", p: [-3.5, -12], s: 2.2 }, { t: "tree", p: [-1.5, -15], s: 1.2 },
+    // session 99: giant nudged right so the left pair reaches px ~200 at f78-96 as the original's,
+    // and a far centre-left tree (z -22, behind the rider) for the second crown the original has
+    // at x ~190-376 (f78-96) and centre-frame at f102-114
+    { t: "tree", p: [-2.2, -14.5], s: 3.4 }, { t: "tree", p: [-5, -13], s: 1.8 }, { t: "tree", p: [-3.5, -12], s: 2.2 }, { t: "tree", p: [-1.5, -15], s: 1.2 },
+    { t: "tree", p: [0.1, -22], s: 2.3, sx: 0.6, nosh: true },
     { t: "tree", p: [3, -13], s: 1.4 }, { t: "tree", p: [4.5, -16], s: 1.6 },
     { t: "hill", p: [-6, -30], s: 5 }, { t: "hill", p: [6, -28], s: 4.5 },
   ],

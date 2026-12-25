@@ -1773,3 +1773,23 @@ Session 7 (T03a finish, strips S09-S11):
 - The calm spots above every horizon are SKY in the original: trees must miss their 48x48 patches
   in BOTH directions (a pillow on sky hurts backdrop as much as a dark tree); the probe flag only
   catches dark-on-pale, the full check is the authority.
+
+## Session 99 (T15e regressions + placement rewrite)
+- The session-98 "edge wall" trees (z -4.6..-7.5) stood BETWEEN the camera and every measured
+  plane: they caused seen 31->69, things 12->24 (banner/gift/stocking boxes full of pillows),
+  the labels snowman fail and the skin cheek/hood lift (a bloom veil from the close bright
+  pillows - the rider materials never changed). Fix was placement, not albedo: every decor tree
+  in S01/S03/S04/S08 moved behind the rider/thing planes (z -11.5..-22) with sx 0.5-0.66 to keep
+  the original's slender far-tree ratio; S14's nearer row lowered to s 1.9-2.0 (its crowns had
+  covered the sky calm spots); S11's nearer row grown 15% to pay for the thinner pillows.
+- tree.js pass 4: pillows np 6/5, nq 4/4, sz tips 0.28-0.38, shoulders 0.16-0.24 (pass 3's
+  7/5 rings covered ~60% of the canopy at 10-20 m and starved the trees gate's dark share).
+  Result: probe 13/13 (S01 16.2/14.6, S03 12.4/11.2, S08 4.5/3.9, S12 17.1/15.2), things replica
+  11 (all seven intrusions gone), full check run2: trees+black+things+labels+skin PASS.
+- S12 f426 seen (+1 frame vs baseline): bisect proved the mid-frame crowns are the T15e
+  TOP-RIGHT row {1.5,-20}/{4,-24}/{7.5,-30} f420-454, not the T15h2 dark row (render identical
+  with the dark row gated to 432); left as a residual - seen fails at 31 anyway (limit 10) and
+  is T15f-owned. Do not retry window-gating the dark row.
+- Backdrop 121 (baseline 116, session-98 128): net improved; the +5 vs baseline are S04 f108
+  (164,132) crimson bauble on the giant (exposed by the thinner pillows) and pillow/sky edges -
+  T15n-owned external gate.
