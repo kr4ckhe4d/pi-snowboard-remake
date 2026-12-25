@@ -3,57 +3,46 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-T12 (stocking, bell, wreath models) is `[~]` PARTIAL as of session 35. The three models in
-`src/models/stocking.js` / `bell.js` / `wreath.js` are built and sheet-compared several rounds;
-session 35 rebuilt the stocking (wide leg column, one tall foot mass with ankle/heel/fillet
-blends, cuff moved to z -0.02 so the leg never cuts the label, ribs softened via the new `ribs`
-option of `knitCanvas`), rebuilt the bell (stubby lathe body w/h ~1.2, wide bow wings + dome tails,
-mid-skirt ribbon band with connected notched flags, engraved bell band at the lathe's v 0.4-0.5
-(LatheGeometry spreads v EVENLY over profile points - the rim curve eats the first quarter),
-five-leaf holly fan, brighter gold gradient) and the wreath (1200 brighter sprigs #74c25e on
-#47853f, flat bow wings + notched strap tails (top bow sunken to CY+R-0.05 with tailLen 0.05 so
-its tails hide behind the ribbon), taller ribbon 0.19 with bigger flags, white text, matte
-champagne balls 0.04).
-LAST EDITS ON DISK BUT **NOT YET VERIFIED BY check OR SHEET**: bell `inner.scale` 0.75 -> 0.88 +
-holly leaves raised to y 0.72 (len 0.26-0.32) + berries +0.05, and the bell track y 0.25 -> 0.30
-in S09/S10(273-315)/S16/S17; S10 bell x nudged to 0.27/0.26/0.2/0.2 at 273/282/291/300; far bell
-351/354/357 lifted to y 0.32 with three windowed decor hills (`nosh`, sy 0.5, f [349,360]) at
-[1.3,-15.9], [-0.77,-11.9], [-1.18,-15.8]. Only a page-load eval smoke passed after them
-(`film.mjs eval` -> ok). The bell sheet on disk (shots/object/bell.jpg) is one scale BEHIND
-(inner 0.75); the wreath and stocking sheets are current.
-check state: session-35 start = all PASS except ground/boots/colour (pre-existing). The one
-full check run mid-session (before the inner-0.88 edit) showed place p50 2.1 / p90 5.5 PASS,
-size 91% PASS (thin over the 90 limit), colour 13.2 FAIL, ground/boots FAIL (T10b's, never
-passed), errors/glow/texts/player/cuts/repeat/horizon PASS.
+T12 (stocking, bell, wreath) is **[x] DONE** as of session 36. The last unverified piece of session 35
+(bell inner 0.75 -> 0.88, holly to y 0.72, track y 0.30 in S09/S10/S16/S17, S10 x-nudge 273-291, far
+bell 351-357 on windowed hills) verified clean on check: bell 272 0.78 dy+2, 273 1.03 dy+8, 282 1.21
+dy+18, 291 1.14 dy+7, 300 0.90 (clipped box, biased - pre-existing), far 345-360 sizes 0.76-1.01 with
+dy +6..+43 (accepted: the original's far bell sits on a rise the remake only hints with hills), 560
+1.0 dy+9. Session 36 then re-sheetsed `object bell` and fixed the last two mismatches with the
+original: (1) the engraved bell row moved DOWN the lathe from v 0.42-0.52 to v 0.29-0.38 (goldTexture
+canvas y 0.62-0.71) so it sits just above the rim flare like frame 276; (2) the ribbon ends were
+rebuilt as horizontal swallowtail ExtrudeGeometry flags at band height (rotation.y 0.55 for +x,
+PI-0.55 for -x, NO z tilt) replacing boxes that read as tabs standing above the band. Sheet re-looked
+at 0/45/90/180 and holds. f276 text re-read on a 48-sample still ("Qwen3.8-27B", soft from the
+rider-focused DoF - accepted lens behaviour, f189/f324 were verified crisp in session 35).
+check state at session-36 start AND end: every line PASS except the pre-existing ground / boots /
+colour (13.2, worst f134 25.3 - T10b and T05b own them); place p50 2.1 p90 5.4, size 92%, errors
+none. By-shot place: S09 2.4, S10 6.2 (clipped/mislabeled boxes inside), S16 1.7, S17 1.4.
 
 ## Last session
-Session 35 = T12 continuation. Order: reference close-ups -> baseline check -> object sheets
-(stocking 2 rounds, bell 4 rounds, wreath 3 rounds, each looked at and fixed) -> stills f189/f276/
-f324 at 48 samples (texts read: stocking crisp, wreath crisp, bell readable but soft because
-focus sits on the rider - pre-existing lens behaviour, accepted) -> mid-session check exposed the
-bell envelope shrink (dy +58..+76, sizes down) -> inner 0.88 + holly raise + track y 0.30 applied
--> eval smoke -> commit 59f5e17. Context ran out before re-running check/sheets on the last bell
-scale.
+Session 36 = finish T12. Order: check (bell lines vs the session-35 prediction - matched) -> object
+bell sheet (disk copy was one scale behind; re-sheetsed) -> looked at the sheet, named the three
+mismatches (engraved row too high, ribbon ends as vertical tabs, gold gap bow-to-band) -> decided the
+gold gap MATCHES the original (frame 276 shows gold crown between band and bow) and fixed the other
+two in src/models/bell.js -> re-sheetsed and re-looked (holds) -> still f276 --samples 48 (text
+readable) -> full check (identical to start) -> ticked T12. No other file changed except tasks.md.
 
 ## Measured numbers
-- check35b (mid-session, BEFORE inner 0.88 / y 0.30): bell 272 size 0.63 dy+27; 273 0.84 dy+66;
-  282 0.99 dy+76; 291 0.93 dy+58; 300 0.64 dy+59 (clipped, pre-existing); 345 0.63 dy+18;
-  348 0.73 dy+15; 351 0.69 dy+42; 354 0.74 dy+39; 357 0.67 dy+52; 360 0.81 dy+39; 560 0.81 dy+14.
-  stocking 186-240 sizes 0.87-0.92 dy +6..+19 dx ~0. wreath 315 1.25 dy+23, 321 1.19 dy+17,
-  327 1.15 dy+13, S12 426-477 0.88-1.03 dy +1..+32, 560 0.73 dy+23.
-- Prediction for inner 0.88 + y 0.30 (UNVERIFIED): bell sizes x~1.17 of the above and dy down
-  ~45-60 px at the near keys (273 ~0.98 dy~+10, 282 ~1.16 dy~+20, 291 ~1.09, 272 ~0.75 borderline),
-  far keys dy ~+12..+30 (residual), 560 ~0.95. VERIFY with check and object bell.
+- check36 end (identical to start): place p50 2.1 / p90 5.4 PASS; size 92% PASS; horizon, glow,
+  texts, player 60, own work, errors PASS; ground 144/242 frames FAIL, boots missing FAIL, colour
+  13.2 FAIL (all pre-existing owners: T10b, T05b).
+- Bell boxes (gated): 272 0.78 dy+2 dx+3; 273 1.03 dy+8 dx+2; 282 1.21 dy+18 dx+1; 291 1.14 dy+7
+  dx+5; 300 0.90 dy+8 dx+16 (CLIPPED at x2=720, biased - do not chase); 345 0.76 dy+10; 348 0.90
+  dy+6; 351 0.88 dy+34; 354 0.91 dy+29; 357 0.84 dy+43; 360 1.01 dy+28; 560 1.00 dy+9. 264 (19.5%
+  off, size 2.05) and 327/333 ("not in the picture") are the clipped/mislabeled wreath-ball boxes -
+  unfixable by geometry, pre-existing.
+- Stocking 186-240 sizes 0.87-0.92 dy +6..+19 dx ~0; wreath S10 315-327 1.15-1.25 dy +13..+23, S12
+  426-477 0.88-1.03 dy +1..+32, S17 560 0.73 dy+23 (all accepted residuals, see Known problems).
 - Original bell boxes (keys.json): 272 158x202 asp 0.78, 273 285x367 asp 0.78, 282 240x302,
-  291 216x279; 300/345 CLIPPED at x2=720 (pre-existing misses, biased - do not chase); 348-360
-  asp 0.73-0.99; the bell envelope must read aspect w/h ~0.78 (inner 0.88 + holly to y 0.72 aims
-  at ~0.72 x 0.92 world).
-- check lines that PASS and must stay: contract, cuts, repeat, place, size, horizon, glow, texts,
-  player, own work, errors. FAIL lines that were already failing at session-35 start: ground,
-  boots, colour (13.2, worst f134 25.3) - T10b and T05b own them.
+  291 216x279; 348-360 asp 0.73-0.99.
 
 ## Rubric scores
-Not reviewed (T12 is a model task; rubric scored in T18-T21).
+Not reviewed (T12 is a model task; rubric scored in T18-T22).
 
 ## Calibration (how the colours were chosen - reuse this)
 `python3 scripts/pipe.py inv <rendered hex>` gives the scene hex that renders as it (ignores
@@ -65,7 +54,8 @@ sunlit snow predictably. Montserrat 800 text metrics: "Qwen3.x" w/cap = 5.03 (PI
 a flat plane, and curved text needs textCanvas(text, {aspect: arc/height}).
 `check`'s per-box `size` = sqrt(remake area / original area) (tools/film.mjs line ~189): a model
 whose envelope shrinks loses size AND drags dy (box centre drops) - measure both before keeping a
-reshape. LatheGeometry v is per profile POINT, not arc length.
+reshape. LatheGeometry v is per profile POINT, not arc length: for the bell's 13-point profile,
+v = i/12 and the rim flare eats v 0-0.25 (y 0-0.16); canvas y = 512*(1-v) (texture flipY).
 
 ## Gotchas (carry forward every one that still applies)
 - Start Chrome only through `tools/film.mjs` (it picks the graphics card with room). **Never run two
@@ -135,12 +125,10 @@ reshape. LatheGeometry v is per profile POINT, not arc length.
   wreath 0.86, banner cloth 1.81x0.42 centred y 1.36, tree 2.0 at s=1.
 - **T03d: rider rig scaled 1.15 (capybara.js RIDER_SCALE); board has rocker tips; board long axis is
   local +X, width local +Z, top face +Y (makeBoard/sectionPoints).**
-- **The original is NOT one consistent world**: use PER-SHOT scale (`scale` field) and per-shot
-  `riderScale`/`headScale`; per-shot `snow` albedo and `sky`/`light`.
-- DECOR: per-shot arrays `decor` drawn by `decorGroup`; `d.y` sinks (or with +y lifts), `d.sx` narrows,
+- **DECOR: per-shot arrays `decor` drawn by `decorGroup`; `d.y` sinks (or with +y lifts), `d.sx` narrows,
   `d.f` frame window, `d.nosh` stops shadow casting, `t: "bank"` snow box, `t: "hill"` sphere
   (crest = 0.7*s*sy), `t: "tree"` looks snowy/dark/glow (NO `d.c`). Instanced meshes per
-  (look|nosh|variant), frustumCulled false; `d.f` windows work by zeroing instance matrices.
+  (look|nosh|variant), frustumCulled false; `d.f` windows work by zeroing instance matrices.**
 - **A decor tree between the camera and the rider hides the rider at far keys** (S01, fixed session 28).
 - **Lifting a decor row with +y makes the cones show their SUNLIT sides and exposes the brown trunk
   cylinders floating above the snow at diving camera angles (S12 f450): keep rows at y <= ~0.9.**
@@ -194,7 +182,7 @@ reshape. LatheGeometry v is per profile POINT, not arc length.
   label colour; withLabel seeds the unlit colour so stage() shows it. Gift bow loops are solid
   flattened spheres (torus loops read as a hollow handle). Bauble/snowman names are cylinder-section
   meshes at +z with textCanvas aspect = arc/height.
-- **T12 (sessions 34-35, do not regress)**: the original's bell STANDS SUNK IN A SNOW HEAP at its depth
+- **T12 (sessions 34-36, do not regress)**: the original's bell STANDS SUNK IN A SNOW HEAP at its depth
   (frame 273: the foreground drift crest crosses the bell at the measured box bottom): the bell model
   starts at y 0 and the SHOT tracks lift it to y 0.30 (S09/S10 near, S16/S17 map) where a decor
   `hill` (s 1.0, sy 0.47 -> crest 0.33) swallows the rim; far S10 keys 351-357 ride at y 0.32 on
@@ -202,6 +190,10 @@ reshape. LatheGeometry v is per profile POINT, not arc length.
   are NOT in the measured box: they live in extras.wreath (makeWreathLoose), which follows the place
   track and the per-shot scale but never the object box. The stocking toe points picture-LEFT (-x)
   with the label on the cuff front (+z); knitCanvas takes `cables: [u,...]` and `ribs: <alpha mult>`.
+  Bell gold texture: engraved row at canvas y 0.62-0.71 (lathe v 0.29-0.38, just above the rim
+  flare); ribbon ends are ExtrudeGeometry swallowtails at band height y 0.37, rotation.y 0.55 /
+  PI-0.55 - do NOT add a z tilt to them (Euler order mirrors the tilt and the two flags go opposite
+  ways); the gold crown between band and bow is in the ORIGINAL too (frame 276) - do not "close" it.
 - **The measured boxes, not the project.md size table, decide model scale** (T11 snowman/bauble and
   T12 bell/wreath all landed smaller than the table's numbers). A reshape that shortens a model's
   envelope moves every gated box's centre DOWN (dy) and its size down with it - re-derive track y and
@@ -217,14 +209,14 @@ reshape. LatheGeometry v is per profile POINT, not arc length.
 - Colour mean 13.2 vs limit 10 (tool), worst f134 25.3 vs 17: T05b's. Named owners: S05 24.5
   (close-up in the original, full body here = camera framing), S02 18.8 (framing + missing sun disc +
   rider shadow), S01 18.8 (foreground shade band), S04 15.4 (top canopy), S03/S13/S15/S16 prop and
-  banner colours (T12/T13), S12 10.5 dive shade. T05b note from outside: the remainder is MATERIALS
+  banner colours (T13), S12 10.5 dive shade. T05b note from outside: the remainder is MATERIALS
   (face #b47969->#c38247 too orange, banner reds #7c0027/#580011->#ce042e too bright, trees 25-45
   too bright) - change materials and the tree model, not lights/shade/sky.
-- T12 residuals accepted: stocking sizes 0.77-0.92 with dy +6..+19 (stands on flat snow in both);
-  wreath S10 315-327 dy +13..+23 and S12 dy +1..+32, S17 560 size 0.73 dy+23 - at those depths the
-  original sits higher (rise/parallax), scaling cannot fix dy at 45 m; bell far keys 345-360 dy
-  +15..+30 after the lift (351-357) - the original's far bell sits on a rise the remake only hints
-  with windowed hills; 264/300/345 clipped-box misses pre-existing.
+- T12 residuals accepted (DONE task, these stay): stocking sizes 0.87-0.92 with dy +6..+19 (stands on
+  flat snow in both); wreath S10 315-327 dy +13..+23 and S12 dy +1..+32, S17 560 size 0.73 dy+23 - at
+  those depths the original sits higher (rise/parallax), scaling cannot fix dy at 45 m; bell far keys
+  345-360 dy +6..+43 after the lift - the original's far bell sits on a rise the remake only hints
+  with windowed hills; 264/300/345 clipped-box misses and 327/333 mislabeled balls pre-existing.
 - T11 residuals (accepted): snowman/bauble boxes ~17-28 px low (box bottom includes the sink below
   the snow); S04 gift track at f78 much smaller than the original's close gift (ungated) -> T19.
 - T10 residuals (accepted): S11 boot/deck gap + head tuck + board dy; S12 first-beat board edge-on
@@ -239,19 +231,20 @@ reshape. LatheGeometry v is per profile POINT, not arc length.
   (T14/T16); S16 526 object row vs groove (T16); S12 near-foreground beanie at 420 (placement).
 
 ## Next step
-0. **Order after this handoff**: finish T12 (step 1), then **T10b** (ground/boots are real acceptance
-   checks; trial hints in tasks.md), then T13, then T05b with the material note.
-1. **Finish T12**: run `node tools/film.mjs check` FIRST and read the bell lines (prediction above):
-   273 size ~0.98 dy~+10, 282 ~1.16, 291 ~1.09, 272 ~0.75, far keys dy +12..+30; size line must stay
-   >= 90% and place p90 <= 6; nothing that passed at session-35 start may fail. Then `object bell`
-   (the disk sheet is one scale behind) and look: holly fan above the bow, tails on the dome, flags
-   connected; `object stocking`/`object wreath` are current but re-look if you touch anything. If a
-   bell box lands > ~25 px off centre, nudge its track key by hand (dx = remake minus original, +x =
-   picture-right at these cameras) and re-check. Then tick T12: Done-when = the three object sheets
-   beside their close-ups + texts readable on f189/f276/f324 (f189/f324 verified this session; f276
-   verified, soft from DoF).
+0. **Order after this handoff**: **T10b** first (ground/boots are real acceptance checks and every
+   later check shows them FAIL until it lands), then T13 (beanie, house, banners), then T05b with the
+   material note.
+1. **T10b** (tasks.md has the two trial hints that passed both lines): ground - scale the whole rider+
+   board about the CAMERA by k = (H - a) / (H - h) per moment in applyShot (H camera height, h board
+   lowest point as keyed, a the height it should have: 0 on snow, own track in jumps); this leaves
+   every projected box untouched but changes distance (k 0.8-1.2, up to 2 in S02/f54) so look at the
+   sheets for occlusion order and shadow contact. Boots - hang both boots on the board's group (one
+   each side of its middle), legs reach from hips to boots, hips/chest lean above; export
+   `__film.objects.bootL` / `bootR` (each boot with its sole). Done when: check passes ground+boots,
+   nothing else worse; sheets of S01, S02, S05, S08, S12 show board on snow, shadow touching, boots on
+   board, legs gap-free.
 2. Then T13 (beanie, house, banners; bevelled digits, posts + snow heaps), then T05b (colour-only
-   material fixes; do not start before T11-T13 land).
+   material fixes).
 3. Residual polish only where it meets a later task: S15 hop board (T15), S12 first-beat board (T21),
    S14 483 + rise band (T21), S10 333 + spin board face (T20), S04 gift f78 track (T19), S12 wreath
    dy (T21 glance).

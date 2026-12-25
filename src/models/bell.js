@@ -27,9 +27,10 @@ function goldTexture() {
   g.fillRect(0, 0, 512, 512);
   g.strokeStyle = "rgba(110,74,10,0.85)";
   g.lineWidth = 3;
-  // engraved band low on the skirt. LatheGeometry spreads v evenly over the PROFILE POINTS, and
-  // the rim curve eats the first quarter, so the band lives at v 0.4-0.5 (canvas y = 512*(1-v)).
-  for (const y of [512 * 0.58, 512 * 0.48]) {
+  // engraved band low on the skirt, just above the rim flare (frame 276 of the close-up reads it
+  // at ~20-30% of the body height). LatheGeometry spreads v evenly over the PROFILE POINTS and the
+  // rim curve eats the first quarter, so the band lives at v 0.29-0.38 (canvas y = 512*(1-v)).
+  for (const y of [512 * 0.71, 512 * 0.62]) {
     g.beginPath();
     g.moveTo(0, y);
     g.lineTo(512, y);
@@ -43,7 +44,7 @@ function goldTexture() {
   }
   g.fillStyle = "rgba(110,74,10,0.8)";
   for (let x = 16; x < 512; x += 42) {
-    const y = 512 * 0.53;
+    const y = 512 * 0.665;
     // a little engraved bell: body + rim + clapper dot
     g.beginPath();
     g.moveTo(x - 12, y + 8);
@@ -157,13 +158,25 @@ export function makeBell() {
   );
   band.position.y = 0.38;
   inner.add(band);
+  // the ribbon ends: horizontal swallowtail flags at band height, angled out and back (the
+  // original's ends lie flat at the band, they do not stand up above it)
+  const endShape = new THREE.Shape();
+  endShape.moveTo(0, -0.09);
+  endShape.lineTo(0.16, -0.09);
+  endShape.lineTo(0.26, -0.055);
+  endShape.lineTo(0.21, 0);
+  endShape.lineTo(0.26, 0.055);
+  endShape.lineTo(0.16, 0.09);
+  endShape.lineTo(0, 0.09);
+  endShape.closePath();
+  const endGeo = new THREE.ExtrudeGeometry(endShape, { depth: 0.016, bevelEnabled: false });
   for (const s of [-1, 1]) {
-    const end = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.016), mat(RIBBON, 0.66));
-    end.position.set(s * 0.31, 0.375, 0.26);
-    end.rotation.set(0, -s * 0.55, 0);
+    const end = new THREE.Mesh(endGeo, mat(RIBBON, 0.66));
+    end.position.set(s * 0.2, 0.37, 0.24);
+    end.rotation.set(0, s > 0 ? 0.55 : Math.PI - 0.55, 0);
     inner.add(end);
     const fold = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, 0.016), mat("#6d0f1c", 0.7));
-    fold.position.set(s * 0.21, 0.375, 0.25);
+    fold.position.set(s * 0.21, 0.37, 0.25);
     fold.rotation.set(0, s * 0.95, 0);
     inner.add(fold);
   }

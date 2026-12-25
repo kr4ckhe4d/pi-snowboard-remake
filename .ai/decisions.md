@@ -618,3 +618,9 @@ Session 7 (T03a finish, strips S09-S11):
   (focus is on the rider by design; the original keeps both sharp - lens task, not model).
 - Wreath top bow sunken (CY+R-0.05, tailLen 0.05): the original shows no tails between the top bow
   and the ribbon; the bottom bow keeps long notched tails like frame 324.
+- Session 36 (T12 close): the gold crown gap between the ribbon band and the bow stays - frame 276 of
+  the close-up shows the same gold between band and bow, so it is not a mismatch. The two real bell
+  mismatches fixed instead: engraved bell row moved to lathe v 0.29-0.38 (just above the rim flare,
+  as in frame 276) and the ribbon ends rebuilt as horizontal swallowtail flags at band height (the
+  boxes read as tabs standing above the band, the original's ends lie flat). Mirrored flags rotate
+  via rotation.y only (0.55 / PI-0.55): a z tilt goes opposite ways on the two under Euler order.

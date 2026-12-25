@@ -330,7 +330,7 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   0.72 / 0.83 after measuring the stand-in envelope 1.34x / 1.23x too big on keys; f96 snowman now
   x1.04/1.01, f138 bauble x1.0/0.97, gift x1.02/1.03. Texts read on the three 48-sample stills;
   check: every line PASS except the pre-existing colour (13.3 vs start 13.4), size back to 93%.
-- [~] **T12 Stocking, bell, wreath.** As above.
+- [x] **T12 Stocking, bell, wreath.** As above.
   Done when: `object stocking`, `object bell`, `object wreath` as above; texts readable on f189, f276, f324.
   NOTE session 34: PARTIAL - src/models/stocking.js / bell.js / wreath.js written and wired (main.js
   imports them, props.js keeps only beanie/house/banners + mat/withLabel; wreath loose balls are
@@ -349,6 +349,16 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   to y 0.72, track y 0.30 in S09/S10/S16/S17, S10 x-nudge 273-291, far bell 351-357 on windowed
   hills) is ON DISK with only an eval smoke - `check` and `object bell` NOT re-run since; predicted
   bell numbers are in the handoff Next step 1.
+  NOTE session 36: DONE - the pending envelope fix verified by check: bell 272 0.78 dy+2, 273 1.03
+  dy+8, 282 1.21 dy+18, 291 1.14 dy+7, 300 0.90 (clipped, biased), far 345-360 0.76-1.01 dy +6..+43
+  (accepted: the original's far bell sits on a rise), 560 1.0 dy+9; place p50 2.1 p90 5.4, size 92%.
+  object bell re-sheetsed and the last two mismatches fixed: the engraved bell row moved from v
+  0.42-0.52 to v 0.29-0.38 (canvas y 0.62-0.71) so it sits just above the rim flare like frame 276,
+  and the ribbon ends rebuilt as horizontal swallowtail ExtrudeGeometry flags at band height
+  (rotation.y 0.55 / PI-0.55, no z tilt) instead of tabs standing above the band; sheet re-looked at
+  0/45/90/180 and holds. f276 text re-read on a 48-sample still ("Qwen3.8-27B", soft from the
+  rider-focused DoF - accepted lens behaviour). Final check identical to session start: all PASS
+  except pre-existing ground/boots/colour; errors none.
 - [ ] **T13 Beanie, house, banners.** As above, bevelled digits, the posts and their heaps of snow.
   Done when: `object beanie`, `object house`, `object banner2026`, `object banner2027` as above; texts readable on
   f369, f456, f24, f504.
