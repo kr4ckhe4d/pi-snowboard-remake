@@ -1042,6 +1042,20 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   area with a straight edge.
   Done when: `check` passes trees and black, no line that passed fails; `object tree` holds up beside the reference.
 - [~] **T15p The rider's build and size.** (added from outside the loop by Claude)
+  NOTE session 118 PARTIAL - the things board-extra fix is STILL open but the fix space is now
+  narrow and measured. Fix A (lens fan shrink 0.87) rejected: 16 samples changed, verdict identical
+  to T1 - the 202 base-vs-T1 board-box samples are RIM-driven and the rim is locked. Fix B v1
+  (boot fillT 0.028, brightness only) rejected: centroid b moved the WRONG way (-38.6->-39.7),
+  o 1845->1819. A `fillCol` override (emissive hue independent of albedo, luminance stays fillT)
+  was added to src/shadefill.js; fillCol #363a6d rejected too (o 4% - #363a6d is MORE magenta/blue
+  in Lab than the boot albedo, opposite of the needed a -6/b +10). Measured centroids:
+  t1 [10.478 19.831 -38.635] o1845 | fillT-only [12.026 18.892 -39.671] o1819 | +fillCol#363a6d
+  [11.762 21.832 -40.110] o1465. Boundary o>=1848. Key insight: the ball core is ACES toe-crushed
+  near-black (exaggerated a/b); a luminance lift escapes the toe and converges a/b toward the
+  emissive hue - so the next candidate is fillT ~0.04-0.05 + a NEUTRAL dark-slate fillCol
+  (#3f4250..#44475a). Tools: scripts/dbg-simB-hue.py, dbg-margin.py, dbg-diff.py, things-groups.py
+  on DBG_TAG dumps. Everything else in the done-when still PASSES (goggles 3/14, cloth, black, body
+  rows stable); the done-when sheets + __DIAG removal remain after things closes.
   NOTE session 117 PARTIAL - the `things` regression is ROOT-CAUSED with the gate's own dumped
   samples (scripts/dbg-film.mjs + scripts/things-groups.py): the rim's 202 changed board-box
   samples move the dark-indigo cluster centroid <1 Lab and the ROUNDED original share falls 6->5
