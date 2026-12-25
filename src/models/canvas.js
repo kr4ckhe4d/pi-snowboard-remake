@@ -90,7 +90,9 @@ export function scatterFlakes(g, w, h, n, seed, color, { rmin = 8, rmax = 26, y0
 
 // Knit look: vertical ribs plus optional horizontal white stripes (the snowman's hat and scarf)
 // and optional vertical cable braids (the stocking's front: T12).
-export function knitCanvas(seed, { base = "#560b2d", stripes = [], cables = [], ribs = 1 } = {}) {
+// T15d: the default base is the snowman's hat/scarf crimson only (beanie/stocking override it);
+// darkened with the snowman's full rho so the knit carries the mauve the balls no longer do
+export function knitCanvas(seed, { base = "#2e0215", stripes = [], cables = [], ribs = 1 } = {}) {
   const c = makeCanvas(256, 256);
   const g = c.getContext("2d");
   const rng = makeRng(seed);
@@ -149,7 +151,7 @@ export function knitCanvas(seed, { base = "#560b2d", stripes = [], cables = [], 
     }
   }
   for (const [y0, y1] of stripes) {
-    g.fillStyle = "#f2ede4";
+    g.fillStyle = "#b78ba4";
     g.fillRect(0, y0, 256, y1 - y0);
     g.strokeStyle = "rgba(0,0,0,0.10)";
     g.lineWidth = 2;

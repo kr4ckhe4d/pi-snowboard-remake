@@ -8,25 +8,26 @@ import { mat, withLabel } from "./props.js";
 import { makeCanvas, toTexture } from "./canvas.js";
 import { textMesh } from "../text.js";
 
-const WALL = "#8a5636";
-const GABLE = "#7c4a2e";
-const ROOF = "#6e4128";
-const SNOW = "#f4f1ea";
-const BRICK = "#8a4632";
-const CRIMSON = "#510f2b";
+// T15d: albedo retune (things gate): the house read too light
+const WALL = "#573328";
+const GABLE = "#4e2c22";
+const ROOF = "#45261d";
+const SNOW = "#9e98b8";
+const BRICK = "#572925";
+const CRIMSON = "#3f0a25";
 const LITW = "#ffd27a";
 
 function litWindow(w, h) {
   const g = new THREE.Group();
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.03, h + 0.03, 0.012), mat("#f2ede2", 0.9));
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.03, h + 0.03, 0.012), mat("#c3bec7", 0.9));
   const pane = new THREE.Mesh(
     new THREE.PlaneGeometry(w, h),
     new THREE.MeshStandardMaterial({ color: LITW, emissive: "#ffb340", emissiveIntensity: 1.4, toneMapped: false }),
   );
   pane.position.z = 0.008;
-  const mv = new THREE.Mesh(new THREE.BoxGeometry(0.008, h, 0.006), mat("#f2ede2", 0.9));
+  const mv = new THREE.Mesh(new THREE.BoxGeometry(0.008, h, 0.006), mat("#c3bec7", 0.9));
   mv.position.z = 0.012;
-  const mh = new THREE.Mesh(new THREE.BoxGeometry(w, 0.008, 0.006), mat("#f2ede2", 0.9));
+  const mh = new THREE.Mesh(new THREE.BoxGeometry(w, 0.008, 0.006), mat("#c3bec7", 0.9));
   mh.position.z = 0.012;
   g.add(frame, pane, mv, mh);
   return g;
@@ -127,7 +128,7 @@ export function makeHouse() {
   // gable arched window
   const gw = litWindow(0.08, 0.10);
   gw.position.set(0, 0.45, FZ + 0.005);
-  const arch = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.012, 12, 1, false, 0, Math.PI), mat("#f2ede2", 0.9));
+  const arch = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.012, 12, 1, false, 0, Math.PI), mat("#c3bec7", 0.9));
   arch.rotation.x = Math.PI / 2; arch.rotation.z = Math.PI / 2;
   arch.position.set(0, 0.50, FZ + 0.005);
   g.add(gw, arch);
@@ -136,17 +137,17 @@ export function makeHouse() {
   for (const s of [-1, 1]) {
     const w = litWindow(0.09, 0.11);
     w.position.set(s * 0.155, 0.16, FZ + 0.005);
-    const sill = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.02, 0.03), mat("#f2ede2", 0.9));
+    const sill = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.02, 0.03), mat("#c3bec7", 0.9));
     sill.position.set(s * 0.155, 0.095, FZ + 0.01);
     g.add(w, sill);
   }
 
   // door with white trim, a small wreath and a scalloped canopy
-  const trim = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.21, 0.012), mat("#f2ede2", 0.9));
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.21, 0.012), mat("#c3bec7", 0.9));
   trim.position.set(0, 0.115, FZ + 0.004);
-  const door = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.18, 0.02), mat("#6e3f26", 0.9));
+  const door = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.18, 0.02), mat("#573020", 0.9));
   door.position.set(0, 0.10, FZ + 0.01);
-  const wreath = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.012, 8, 16), mat("#3f7a3a", 0.95));
+  const wreath = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.012, 8, 16), mat("#316032", 0.95));
   wreath.position.set(0, 0.12, FZ + 0.024);
   const canopy = scallopRow(6, 0.16, 0.018);
   canopy.position.set(0, 0.225, FZ + 0.012);

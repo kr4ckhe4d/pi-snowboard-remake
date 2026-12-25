@@ -15,7 +15,9 @@ const C = {
   // and more violet (#895860) because the hood rim shadows it. The albedos below are the pipe
   // inverse of those renders; the brow shading is baked into the face's vertex colours so it
   // does not depend on each shot's light.
-  hood: "#272a69", jacket: "#212668", jacketDark: "#1c215e", face: "#7a514c", muzzle: "#50303f",
+  // T15d: hood and muzzle albedos retuned with the skin probe's rho (the shade fill lifted
+  // them past the gate: hood Lab 21.2, muzzle 15.2); face #7a514c untouched (lens/cheek pass)
+  hood: "#242955", jacket: "#212668", jacketDark: "#1c215e", face: "#7a514c", muzzle: "#422a32",
   pants: "#efe6d8", pad: "#f6efe3", rib: "#d9ceba", boots: "#2e438c", bootLite: "#5467a5",
   sole: "#23262c", board: "#952355", gold: "#c9a468", silver: "#dfe3e9", zip: "#cfd6dd",
   white: "#f2f4f6", ear: "#3f271e", tuft: "#38211a", goggle: "#eef3f8", lens: "#4a4452",

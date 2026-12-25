@@ -6,8 +6,10 @@ import { TEXTS } from "../labels.js";
 import { mat, withLabel } from "./props.js";
 import { knitCanvas, textCanvas, toTexture } from "./canvas.js";
 
-const RED = "#6c1036";
-const WHITE = "#f1ede6";
+// T15d: albedo retune (things gate + labels contrast): the crown/brim were too light and the
+// glyphs need a clearly darker background; tempered rho (beanie G=0.407 was very strong)
+const RED = "#3f010b";
+const WHITE = "#932546";
 const BROWN = "#4a2a18";
 
 export function makeBeanie() {
@@ -16,7 +18,7 @@ export function makeBeanie() {
   // the thick white ribbed brim, sitting on the snow. T14b: the brim is a shade warmer/darker
   // than pure white and the ribs deeper, so the glowing letters read against it (the original's
   // brim sits in soft shadow); a blinding white brim swallows the glow.
-  const brimTex = toTexture(knitCanvas(11, { base: "#d2c9ba", ribs: 1.9 }));
+  const brimTex = toTexture(knitCanvas(11, { base: "#7f1d37", ribs: 1.9 }));
   const brimMat = new THREE.MeshStandardMaterial({
     map: brimTex, roughness: 0.96, bumpMap: brimTex, bumpScale: 0.6,
   });
@@ -41,7 +43,7 @@ export function makeBeanie() {
   g.add(crown);
 
   // fluffy white pompom on top (a slightly squashed, rough ball)
-  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), mat("#f6f2ea", 1.0));
+  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), mat("#962547", 1.0));
   pom.scale.set(1.05, 0.92, 1.05);
   pom.position.y = 0.68;
   g.add(pom);

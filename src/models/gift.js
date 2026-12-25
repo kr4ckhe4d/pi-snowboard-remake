@@ -9,7 +9,7 @@ import { TEXTS } from "../labels.js";
 import { mat, withLabel } from "./props.js";
 import { makeCanvas, toTexture, scatterFlakes } from "./canvas.js";
 
-const RIBBON = "#560b2d";
+const RIBBON = "#3e0624";
 
 function paperTexture(seed, base, flakes, rmin, rmax) {
   const c = makeCanvas(512, 512);
@@ -33,12 +33,12 @@ export function makeGift() {
   const g = new THREE.Group();
   const body = new THREE.Mesh(
     new THREE.BoxGeometry(0.66, 0.48, 0.6),
-    new THREE.MeshStandardMaterial({ map: paperTexture(11, "#d8c092", 18, 10, 44), roughness: 0.62 }),
+    new THREE.MeshStandardMaterial({ map: paperTexture(11, "#916862", 18, 10, 44), roughness: 0.62 }),
   );
   body.position.y = 0.24;
   const lid = new THREE.Mesh(
     new THREE.BoxGeometry(0.72, 0.11, 0.66),
-    new THREE.MeshStandardMaterial({ map: paperTexture(23, "#e3d0a5", 9, 6, 15), roughness: 0.6 }),
+    new THREE.MeshStandardMaterial({ map: paperTexture(23, "#997270", 9, 6, 15), roughness: 0.6 }),
   );
   lid.position.y = 0.535;
   g.add(body, lid);
@@ -78,7 +78,7 @@ export function makeGift() {
   const tg = c.getContext("2d");
   // T14b: the card is a DULL TAN like the original's (#dbc3af rendered), not a near-white cream -
   // the glowing white letters only read against a card that is clearly darker than they are.
-  tg.fillStyle = "#c9b096";
+  tg.fillStyle = "#96847c";
   tg.fillRect(0, 0, 256, 140);
   tg.strokeStyle = "#a98f6c";
   tg.lineWidth = 3;
@@ -102,7 +102,7 @@ export function makeGift() {
   const from = new THREE.Vector3(0.005, 0.63, 0.03);
   const to = new THREE.Vector3(0.012, 0.379, 0.315);
   const dir = to.clone().sub(from);
-  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, dir.length(), 6), mat("#c8a06a", 0.6));
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, dir.length(), 6), mat("#967857", 0.6));
   cord.position.copy(from).addScaledVector(dir, 0.5);
   cord.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
   g.add(cord);

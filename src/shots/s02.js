@@ -26,7 +26,9 @@ export default {
     // touch right, low (elevation 8 deg): a backlight with a warm rim on his right side
     sunColor: "#ffcbba", sunInt: 6.4, sunPos: [0.4, 0.5, -3.4],
     // the warm rim light rides on layer 1 (the rider's layer): a warm edge on the rider only
-    rimColor: "#ff8a5e", rimInt: 2.4, rimPos: [2.6, 1.1, -2.6],
+    // T15d: 2.4 was far too strong - it lifted the backlit rider out of the original's near-black
+    // silhouette and cost the S02 colour gate 16.9 -> 23.8; halved first (the handoff's order)
+    rimColor: "#ff8a5e", rimInt: 1.2, rimPos: [2.6, 1.1, -2.6],
     // T05 session 21: hemiInt 0.62 / ambInt 0.14 tried to deepen the original's long rider
     // shadow (rows 950-1250 left (179,163,187)): the remake has NO shadow there at all (botL ==
     // botR) - it is a shape/spray miss (T15), and the weaker shade light only darkened the

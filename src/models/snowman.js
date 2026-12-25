@@ -41,7 +41,9 @@ export function makeSnowman() {
   const p = new THREE.Group();
   p.scale.setScalar(0.72);
   g.add(p);
-  const snow = mat("#f5f3ef", 0.93);
+  // T15d: the albedo retune (things gate): the balls were too light; tempered rho toward a
+  // neutral scale so the white does not go lavender - the hat/scarf knit carries the mauve
+  const snow = mat("#946d8a", 0.93);
   const base = new THREE.Mesh(new THREE.SphereGeometry(0.32, 26, 20), snow);
   base.position.y = 0.27;
   base.scale.set(1, 0.92, 1);
@@ -63,7 +65,7 @@ export function makeSnowman() {
     new THREE.MeshStandardMaterial({ map: toTexture(knitCanvas(37)), roughness: 0.92, side: THREE.DoubleSide }),
   );
   brim.position.y = 0.875;
-  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), mat("#f2ede4", 1));
+  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), mat("#936a83", 1));
   pom.position.y = 0.985;
   p.add(crown, brim, pom);
 

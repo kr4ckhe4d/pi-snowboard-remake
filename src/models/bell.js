@@ -9,10 +9,10 @@ import { TEXTS } from "../labels.js";
 import { mat, withLabel } from "./props.js";
 import { makeCanvas, toTexture } from "./canvas.js";
 
-const BOW = "#510f2b";
+const BOW = "#25040c";
 // T14b: deepen the ribbon crimson so it does not read orange-red when the label lights.
-const RIBBON = "#8a1220";
-const HOLLY = "#2e7d36";
+const RIBBON = "#330407";
+const HOLLY = "#276e2f";
 
 // Gold with the engraved bands: a row of little engraved bells and leaves low on the skirt and
 // a scroll ornament on the dome (frame 273 of the close-ups).
@@ -22,10 +22,12 @@ function goldTexture() {
   const grad = g.createLinearGradient(0, 0, 0, 512);
   // T05b: the original's brass reads #b99d76 in sun AND stays warm in shade; the old stops
   // rendered #d09d17 sunlit and #8a5f0e in shade (metal too high), so desaturate + metal down
-  grad.addColorStop(0, "#d8cdb4");
-  grad.addColorStop(0.45, "#c2b771");
-  grad.addColorStop(0.8, "#ae9f57");
-  grad.addColorStop(1, "#a08f4a");
+  // T15d round 2: the brass goes back to champagne (round 1's rho turned it green) with a slight
+  // lift; the reds that dominated the box median are darkened to the original's deep crimson
+  grad.addColorStop(0, "#ddd2af");
+  grad.addColorStop(0.45, "#c7bb6d");
+  grad.addColorStop(0.8, "#b2a355");
+  grad.addColorStop(1, "#a39348");
   g.fillStyle = grad;
   g.fillRect(0, 0, 512, 512);
   g.strokeStyle = "rgba(110,74,10,0.85)";
@@ -147,7 +149,7 @@ export function makeBell() {
     leaf.rotation.set(-0.55, 0, -ang);
     inner.add(leaf);
   }
-  const berry = mat("#b8123a", 0.4);
+  const berry = mat("#860722", 0.4);
   for (const [x, y] of [[-0.035, 0.68], [0.04, 0.675], [0.0, 0.73]]) {
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), berry);
     b.position.set(x, y, 0.07);

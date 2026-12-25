@@ -9,10 +9,10 @@ import { mat, withLabel } from "./props.js";
 import { makeRng } from "../rng.js";
 
 const R = 0.285, TUBE = 0.115, CY = 0.40;
-const BOW = "#8c1226";
+const BOW = "#6e0c21";
 // T14b: the original's wreath ribbon is a deep crimson (#6a001d); #a01828 read orange-red in the
 // sun and when the label lit, so drop it to the original's depth.
-const RIBBON = "#6d0d1e";
+const RIBBON = "#55081a";
 
 function bow(scale, tailLen = 0.15) {
   const g = new THREE.Group();
@@ -50,13 +50,13 @@ export function makeWreath() {
 
   // the base ring: a dark green torus, then a fringe of needle sprigs so the silhouette reads
   // bushy from front and side
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(R, TUBE * 0.82, 10, 36), mat("#47853f", 0.95));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(R, TUBE * 0.82, 10, 36), mat("#295032", 0.95));
   ring.position.y = CY;
   g.add(ring);
   const N = 1200;
   const sprigs = new THREE.InstancedMesh(
     new THREE.ConeGeometry(0.015, 0.075, 5),
-    mat("#74c25e", 0.9),
+    mat("#45764b", 0.9),
     N,
   );
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler();
@@ -78,7 +78,7 @@ export function makeWreath() {
   g.add(sprigs);
 
   // gold balls on the ring: matte champagne, small enough to sit in the needles
-  const gold = mat("#baa486", 0.45, 0.3);
+  const gold = mat("#938177", 0.45, 0.3);
   const balls = [[0.55, 0.05], [1.35, -0.02], [2.35, 0.06], [3.05, 0.0], [4.05, 0.05], [4.85, -0.03], [5.65, 0.04], [1.85, 0.08]];
   for (const [a, dz] of balls) {
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 10), gold);
@@ -125,7 +125,7 @@ export function makeWreath() {
 // The loose gold balls on the snow around the wreath: not part of the measured box.
 export function makeWreathLoose() {
   const g = new THREE.Group();
-  const gold = mat("#baa486", 0.45, 0.3);
+  const gold = mat("#938177", 0.45, 0.3);
   const spots = [[-0.60, 0.15, 0.048], [-0.52, -0.10, 0.042], [0.58, 0.12, 0.046], [0.50, -0.16, 0.040], [0.16, 0.34, 0.044], [-0.20, 0.36, 0.040]];
   for (const [x, z, r] of spots) {
     const b = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), gold);

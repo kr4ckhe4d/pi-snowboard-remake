@@ -9,7 +9,11 @@ import { textCanvas, toTexture } from "./canvas.js";
 
 // T05b: deep crimson like the original's cloth (#680020 rendered, not #bd0708) and brass-gold
 // lines/balls (#cb9f78 rendered, not #d7a004); metalness down so shade stays warm
-const CRIMSON = "#510f2b";
+// T15d: albedo retune (things gate): the cloth read too light (banner2027 Lab 20.4). The two
+// banners render under different light (2026 far and hazy in S01, 2027 close and lit in S15),
+// so each year carries its own crimson to land on its own measured median
+const CRIMSON26 = "#380a20";
+const CRIMSON27 = "#2b091e";
 const GOLD = "#c29f33";
 const WOOD = "#8a6a42";
 
@@ -31,7 +35,7 @@ function digitMesh(year) {
 
 export function makeBanner(year) {
   const g = new THREE.Group();
-  const cloth = new THREE.Mesh(new THREE.BoxGeometry(1.81, 0.42, 0.04), mat(CRIMSON, 0.62));
+  const cloth = new THREE.Mesh(new THREE.BoxGeometry(1.81, 0.42, 0.04), mat(year === 2026 ? CRIMSON26 : CRIMSON27, 0.62));
   cloth.position.y = 1.36;
   g.add(cloth);
 

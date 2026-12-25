@@ -7,9 +7,10 @@ import { TEXTS } from "../labels.js";
 import { mat, withLabel } from "./props.js";
 import { makeCanvas, toTexture, drawSnowflake, drawSprig, textCanvas } from "./canvas.js";
 
-const CRIMSON = "#620f44";
-const GREEN = "#3a6b3e";
-const GOLD = "#c9b285";
+// T15d: albedo retune (things gate): the bands were too light
+const CRIMSON = "#480328";
+const GREEN = "#293323";
+const GOLD = "#985a52";
 
 function ballTexture() {
   const w = 1024, h = 512;

@@ -8,8 +8,9 @@ import { TEXTS } from "../labels.js";
 import { mat, withLabel } from "./props.js";
 import { makeCanvas, toTexture, drawSnowflake, knitCanvas } from "./canvas.js";
 
-const CRIMSON = "#570f30";
-const CUFF = "#efe8da";
+// T15d: albedo retune (things gate): a touch too light
+const CRIMSON = "#520727";
+const CUFF = "#e3a3b8";
 
 function flakeTexture(seed) {
   const c = makeCanvas(128, 128);
