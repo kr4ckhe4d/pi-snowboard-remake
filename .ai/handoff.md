@@ -96,7 +96,7 @@ Not reviewed this session (T03b is places/strips, not a review task).
   look, S14 lean/board separation) — T08/T10; no groove/spray behind the board — T15.
 
 ## Next step
-T03c: read `reference/shots/S15.jpg`, `S15b.jpg` (if present), `S16.jpg`, `S17*.jpg` and the S15-S17 rows of
+T03c: read `reference/shots/S15a.jpg`, `S15b.jpg`, `S16.jpg`, `S17a.jpg`, `S17b.jpg` and the S15-S17 rows of
 `.ai/shots.md`; solve the three cameras and rider/prop tracks (beanie? banner2027 boxes at 497-516, house/
 wreath continuity), give S15-S16 the horizon-solved skyline, build S17 from `map.json` with an offline
 unproject script, then `compare`, `strip`, look at the strips, `check`, tick, hand off.
