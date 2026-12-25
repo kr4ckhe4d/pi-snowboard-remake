@@ -834,7 +834,11 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     toes to the side where the chest faces. Yours look like striped Christmas balls on black blocks.
   Done when: `check` passes goggles, skin, face and legs, and no other line gets worse; on `object capybara` and `compare S05
   S14 S15 --zoom rider` goggles, eyes, nose, hood and boots are the same things as in the original.
-- [ ] **T15h1 The closing map: S16 cameras and the leaning things.** (split of T15h session 86: the
+- [~] **T15h1 The closing map: S16 cameras and the leaning things.** (session 86 PARTIAL: the lean
+  mechanism + map values are in (main.js lean/clothY, banner clothParts, s16/s17 fields), probed at
+  560 once; NOT done: the S16 camera re-solve at 534-554 (place/between/horizon 543/546 still fail),
+  the post-edit check verification (out/check-t15h1-s86-run1.log), and the shape re-probe after the
+  last value change - see handoff Next step) (split of T15h session 86: the
   map half - shape 15 misses, place/between 37, horizon 543/546, most of the size misses at 534-550)
   Lean all ten map things back by (camera pitch - ~33 deg) as the camera rises, so every front face
   is seen from ~30 deg above like the original's (shape: banner2027 x4.47, wreath x2.41, stocking

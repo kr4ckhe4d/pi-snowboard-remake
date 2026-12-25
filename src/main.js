@@ -158,6 +158,8 @@ for (const [name, make] of Object.entries(factories)) {
 // the banner posts and the wreath's loose snow balls are drawn with their thing but are not
 // part of the measured object
 const extras = {};
+// T15h1: the ten map things (the ones S16/S17 cast besides the rider)
+const MAP_LEAN_NAMES = ["gift", "snowman", "bauble", "stocking", "bell", "wreath", "beanie", "house", "banner2026", "banner2027"];
 for (const name of ["banner2026", "banner2027"]) {
   const p = makeBannerPosts();
   p.visible = false;
@@ -183,6 +185,14 @@ for (const root of [rider.root, ...Object.values(objects), ...Object.values(extr
   });
 // T15d: the shade fill - light that does not come from the sun on everything that is not snow
 for (const root of [rider.root, ...Object.values(objects), ...Object.values(extras)]) shadeFill(root);
+// T15h1: each map thing's centre height above its origin (the lean pivot compensation in
+// applyShot rotates about the base and shifts the thing back so the box centre does not move)
+for (const name of MAP_LEAN_NAMES) {
+  const bb = new THREE.Box3().setFromObject(objects[name]);
+  objects[name].userData.leanY = (bb.max.y + bb.min.y) / 2;
+  const ex = extras[name];
+  if (ex) { const b2 = new THREE.Box3().setFromObject(ex); ex.userData.leanY = (b2.max.y + b2.min.y) / 2; }
+}
 // T15d: the rider carries layer 1 so a shot's warm rim light (rim.layers = 1) reaches it only
 rider.root.traverse(o => { if (o.isMesh) o.layers.enable(1); });
 
@@ -382,10 +392,51 @@ function applyShot(mod, t) {
     const raw = scl[name];
     const s = typeof raw === "function" ? raw(tf0) : (raw ?? 1);
     if (name === "banner2026" || name === "banner2027" || name === "wreath") {
-      if (name !== "wreath") for (const m of g.userData.clothParts) m.scale.setScalar(s);
+      // T15h1: on the map the cloth stands taller (mod.clothY) so a leaning cloth shows the
+      // original's front-face proportions; the scale is about the cloth centre, so the measured
+      // box centre does not move
+      const cy = mod.clothY?.[name];
+      const fy = cy === undefined ? 1 : (typeof cy === "function" ? cy(tf0) : cy);
+      if (name !== "wreath") for (const m of g.userData.clothParts) m.scale.set(s, s * fy, s);
       if (extras[name]) extras[name].scale.setScalar(s);
     } else {
       g.scale.setScalar((BASE_SCALE[name] || 1) * s);
+    }
+  }
+  // T15h1: the closing-map diorama. As the camera rises, the map things lean back about their
+  // base so every front face is seen from a fixed angle above the original's slope (keys: the
+  // banners are equally wide at 560 and 594 - no perspective - and each thing shows its front).
+  // mod.lean[name] = the target (pitch - tilt) in degrees; tilt = max(0, pitch - lean), so the
+  // lean ramps in with the pull-back and is zero while the camera is low (526-531). The thing is
+  // then shifted so its 3D centre (and with it the measured box centre) does not move; the base
+  // lifts by the same amount, which at map distance reads as the thing standing on the slope.
+  // Every shot without the entry resets, so nothing leaks between shots.
+  {
+    const hz = Math.hypot(p[0] - l[0], p[2] - l[2]);
+    const pitchDeg = Math.atan2(p[1] - l[1], hz) * 180 / Math.PI;
+    const lean = mod.lean || {};
+    for (const name of MAP_LEAN_NAMES) {
+      const a = lean[name];
+      const g = objects[name];
+      let rx = 0, dy = 0, dz = 0;
+      if (a !== undefined) {
+        const phi = Math.max(0, pitchDeg - a) * Math.PI / 180;
+        rx = -phi;
+        const ly = (g.userData.leanY || 0.4) * g.scale.y;
+        dy = ly * (1 - Math.cos(phi));
+        dz = ly * Math.sin(phi);
+      }
+      g.rotation.x = rx;
+      if (rx) g.position.y += dy, g.position.z += dz;
+      // the posts lean with the cloth; the wreath's loose balls stay on the snow
+      if (extras[name] && name !== "wreath") {
+        extras[name].rotation.x = rx;
+        if (rx) {
+          const ly = (extras[name].userData.leanY || 0.9) * extras[name].scale.y;
+          extras[name].position.y += ly * (1 - Math.cos(-rx));
+          extras[name].position.z += ly * Math.sin(-rx);
+        }
+      } else if (extras.wreath) extras.wreath.rotation.x = 0;
     }
   }
   // every pose channel is written every time, so nothing leaks from one shot to the next

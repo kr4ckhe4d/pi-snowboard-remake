@@ -10,6 +10,14 @@ export default {
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
   lens: 0.06,
+  // T15h1: the map diorama lean (see main.js): target (pitch - tilt) per thing, from the shape
+  // gate's x at the resting camera; the cloths also stand taller on the map (clothY)
+  lean: { banner2026: 28.1, banner2027: 28.8, wreath: 6.3, stocking: 13.8, snowman: 16.1 },
+  clothY: { banner2026: track([[531, 1], [536, 1.3]]), banner2027: track([[531, 1], [536, 1]]) },
+  // T15h1: on the map the cloths are smaller than in the world shots (the original map is ~30 m
+  // across, our course 13.5 m): the scale ramps down with the pull-back, and the place y lifts
+  // the cloth centre back onto the measured boxes (the cloth hangs at y 1.36 * scale)
+  scale: { banner2026: track([[531, 1], [536, 0.795]]), banner2027: track([[531, 1.35], [536, 0.82]]) },
   // T16: the pull-back is a deep-focus map shot - the original's whole course reads sharp;
   // focusing at the look point left every object 10-25 m away soft
   focus: 60,
@@ -33,7 +41,7 @@ export default {
     ]),
   },
   place: {
-    banner2026: track([[526, [-0.31, 0, 10.13]], [554, [-0.31, 0, 10.13]]]),
+    banner2026: track([[526, [-0.31, 0, 10.13]], [531, [-0.31, 0, 10.13]], [536, [-0.31, 0.28, 10.13]], [554, [-0.31, 0.28, 10.13]]]),
     gift: track([[526, [0.12, 0, 11.24]], [554, [0.12, 0, 11.24]]]),
     snowman: track([[526, [-0.97, 0, 12.74]], [554, [-0.97, 0, 12.74]]]),
     bauble: track([[526, [0.63, 0, 14.16]], [554, [0.63, 0, 14.16]]]),
@@ -42,7 +50,7 @@ export default {
     wreath: track([[526, [-1.88, 0, 18.42]], [554, [-1.88, 0, 18.42]]]),
     beanie: track([[526, [1.61, 0, 19.68]], [554, [1.61, 0, 19.68]]]),
     house: track([[526, [-2.05, 0, 20.86]], [554, [-2.05, 0, 20.86]]]),
-    banner2027: track([[526, [-0.29, 0, 23.6]], [554, [-0.29, 0, 23.6]]]),
+    banner2027: track([[526, [-0.29, 0, 23.6]], [531, [-0.29, 0, 23.6]], [536, [-0.29, 0.72, 23.6]], [554, [-0.29, 0.72, 23.6]]]),
   },
   decor: [
     // T12: the low snow heap the bell stands sunk in (invisible from the map cameras)

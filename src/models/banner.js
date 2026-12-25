@@ -45,10 +45,14 @@ export function makeBanner(year) {
 
   // thin gold lines top and bottom, and a row of small gold studs
   const lineGeo = new THREE.BoxGeometry(1.81, 0.014, 0.046);
+  const trimParts = [];
   for (const dy of [0.203, -0.203]) {
     const line = new THREE.Mesh(lineGeo, mat(GOLD, 0.4, 0.35));
     line.position.set(0, 1.36 + dy, 0);
     g.add(line);
+    // T15h1: the lines and studs scale with the cloth on the map (they span its full width);
+    // each scales about its own centre, so the measured box centre does not move
+    trimParts.push(line);
   }
   // a few gold studs near the ends, clear of the digits
   const studGeo = new THREE.SphereGeometry(0.013, 8, 6);
@@ -57,13 +61,14 @@ export function makeBanner(year) {
       const s = new THREE.Mesh(studGeo, mat(GOLD, 0.35, 0.4));
       s.position.set(x, 1.36 + dy, 0.024);
       g.add(s);
+      trimParts.push(s);
     }
   }
 
   const digits = digitMesh(year);
   digits.position.set(0, 1.36, 0.026);
   g.add(digits);
-  g.userData.clothParts = [cloth, digits];
+  g.userData.clothParts = [cloth, digits, ...trimParts];
   // T15j batch 2: withLabel sets the material colour to this unlit value at every unlit frame,
   // so the digit gold is lifted here as well as in digitMesh.
   return withLabel(g, digits, "#d6a793");

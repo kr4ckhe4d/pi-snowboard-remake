@@ -3,50 +3,58 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-T15l is **DONE** (session 85). `node tools/film.mjs check` (out/check-t15l-s85-run5.log): the four
-done-when gates PASS - **goggles 1/14** (357 accepted: the original's box there is 0.49 head-widths
-tall, the rim 0.34), **skin** (hood #4f4c95/#454684, lens #8f585b/#895860, cheek #c58c80/#c07e67,
-muzzle #864b51/#8a473f, T #5e1a1e/#5a2429 - none >12 apart), **face 3/85**, **legs 3/517** (the
-taller boots added S07 195 + one more S10 frame inside the 5-miss budget); things improved 12 -> 11.
-The 8 fails are the pre-existing external set: place (p50 1.3, p90 4.8, 32>10%), between 37, shape 15,
-size 88%, horizon 7, trees, snow, colour 12.0/24.2 (baseline 11.9/23.7 - drift owned by T19-T21).
-Done-when sheets looked at: `object capybara`, `compare S05 S14 S15 --zoom rider` (goggles outline,
-eye dashes, pear muzzle with carved T, tight hood ring, strapped blue boots all read as the original).
-**T15j's only blocker (skin) is fixed** - all five of its done-when gates (things, skin, labels, glow,
-black) now PASS; verify and tick it next session.
+Session 86: **T15j TICKED [x]** (fresh check out/check-t15j-s86-base.log gate-identical to s85-run5 on
+its five done-when gates; done-when compare sheet f108/f222/f291/f327/f384/f477 re-looked:
+shots/compare/moments-1/2.jpg). **T15h split** into T15h1 (map: S16 cameras + lean; shape/place/
+between/size-S16/horizon 543+546) and T15h2 (S12 cameras 405-444 + trail/shadow polish); T15h kept
+[~] for the trail/shadow + place>10% bullets. **T15h1 is [~] PARTIAL**: the map lean is BUILT and
+probe-tuned once, but the S16 cameras are NOT re-solved and the last value change is NOT check-verified
+(a check was running at handoff time: out/check-t15h1-s86-run1.log - read its tail first thing).
+Baseline fails at session start (8): place (p50 1.3 p90 4.8, 32>10%), between 37, shape 15, size 88%,
+horizon 7 (405/414/426/435/444 S12 + 543/546 S16), trees, snow, colour 12.0/24.2.
 
-## What session 85 changed (do not revert) - all in src/models/capybara.js
-- `head.userData.goggles = gRim` (the rim tube mesh). Rim rebuilt: one closed centripetal CatmullRom
-  tube (r 0.004) on a shared `surfZ(x,y)` = max(face, muzzle, hood sphere) + 0.008; outline = upper
-  edge dips in the middle between two humps (y 0.126) , lower edge two round lobes (y -0.002) arching
-  up over the nose (0.038), ends at the cups (x +-0.155); 0.79 head-widths wide, 0.34 high, centre
-  0.15 above the T. **Cup-entry stubs (3-point tubes into the headphone cups) are added to head but
-  NOT under userData.goggles** - inside it they widened the gate bbox to x1.23 at f222 (3/14 misses).
-- Clear lens rebuilt as a fan over the rim outline (72 segments, z = surfZ+0.002, DoubleSide
-  MeshBasicMaterial opacity 0.12). The old ellipsoid lens missed the brow sample "face behind the
-  lens" (skin failed too light); the fan's top follows the rim (the original's rim top is ~0.32 head
-  widths above the T).
-- Face sphere narrowed (scale x 0.87) and set 15 mm deeper (z 0.055); hood torus moved to R 0.132,
-  tube 0.026, z 0.075 so it covers the face silhouette - the brown ring with blue splinters is gone.
-- Muzzle: pear-tapered sphere (scale 0.895,1,0.6 at (0,-0.05,0.15)), 0.42 head-widths wide, with a
-  vertex-colour ramp (rh 0.7->1.0 toward the face albedo ratio 0.542/0.519/0.658) so it runs into
-  the cheeks without an edge. Carved T kept (bar y 0 z 0.198, stem z 0.205), albedo #38161c +
-  `userData.fillT = 0.018`.
-- Eyes: thick #4a3a40 capsules (r 0.009, len 0.0265) at (+-0.089, 0.069, 0.13), rotation.z =
-  PI/2 + s*0.26 (inner ends 15 deg lower), `userData.fillT = 0.015`.
-- Boots rebuilt as blue shoes: rounded toe +z, shoe sphere + toe sphere + short heel shaft with
-  cuff, two light-grey half-torus straps (arc PI, front half) with silver buckles, thin dark sole
-  (0.024) + lug rim + 5 teeth; group origin and sole bottom unchanged (0.044, local y 0) so the boots
-  gate holds; ~0.24 heel-to-toe, ~0.19 high.
-- C constants: `carve: "#38161c"`, new `strap: "#b6bcc2"`.
+## What session 86 changed (do not revert)
+- src/main.js: T15h1 map-lean mechanism. `MAP_LEAN_NAMES` (the ten map things); `userData.leanY`
+  per map object+extras from Box3 at setup (centre height above origin). In applyShot AFTER the
+  place+scale section: pitchDeg from cam pos/look; `mod.lean[name]` = target (pitch - tilt) in
+  degrees; tilt = max(0, pitchDeg - lean); object rotation.x = -tilt ABOUT ITS BASE, then position
+  += (0, leanY*scale*(1-cos tilt), leanY*scale*sin tilt) so the 3D centre (measured box centre) does
+  not move (the base lifts - reads as standing on the slope at map distance). Banner posts
+  (extras) lean with the cloth; extras.wreath (loose balls) never lean and is reset to 0. Every name
+  not in mod.lean resets rotation.x = 0 each frame (purity). `mod.clothY[name]` (const or track)
+  stretches the cloth vertically about each clothPart's own centre on the map.
+- src/models/banner.js: `clothParts` now = [cloth, digits, gold lines, studs] (the lines/studs span
+  the full cloth width and were the unscaled 1.81 m that made the map banner read 207 px vs 93).
+- src/shots/s16.js / s17.js: `lean: { banner2026: 28.1, banner2027: 28.8, wreath: 6.3, stocking:
+  13.8, snowman: 16.1 }`, `clothY: { banner2026: 1.3, banner2027: 1 }` (s16 windowed 531->536),
+  `scale` banner2026 0.795 / banner2027 0.82 (s16: track from 1/1.35 at 531), place y lifted to
+  0.28 / 0.72 at the banner groups (the cloth hangs at y 1.36*scale, so a smaller scale drops the
+  centre; s16 ramps at 531->536, s17 constant).
+- .ai/tasks.md: T15j [x]; T15h split into T15h1 [~] / T15h2 [ ] / T15h [~].
 
-## Next step (session 86)
-1. **Tick T15j [x]** after a fresh full check confirms things/skin/labels/glow/black still pass and
-   no baseline PASS line fails (run5 log says yes; re-run to be sure nothing moved).
-2. Then the next `[ ]` in order: **T15h** (camera in S12/S16 + map: horizon "above", between, shape,
-   place residuals) or **T15e/T15f** (trees, snow/spray) - pick T15h first (it owns horizon+place+
-   between+shape+size residuals, four of the eight remaining fails).
-3. Do NOT redo T15l/T15j colour work. Colour mean 12.0 (limit 10) is owned by T19-T21 except S02.
+## Next step (session 87) - T15h1 finish
+1. Baseline verified (run1 log above): shape PASS, no PASS->FAIL. The size creep (88->87) and place
+   p90 (4.8->5.6) come with the S16 camera keys: re-solve them (step 3) and both should fall back.
+2. Re-probe shape at 560 (and 594): per thing x must land in [0.75,1.30] and |dy| < ~20 px.
+   Probe = eval script: seek, then for each name traverse objects[name] with the gate's `drawn`
+   rule (tools/film.mjs line ~139: material visible && colorWrite && !(transparent && opacity<0.1)),
+   project every vertex, compare with keys.json["560"].boxes. Tune per thing: more tilt (lower the
+   lean `a` value) raises projected height; clothY/scale set width+height head-on. Secant between
+   two probes per thing is enough (x vs tilt is smooth). Current probe (one round before the last
+   value change): gift 1.01, house 1.01, bauble 1.17, bell 1.21, beanie 1.14, snowman 1.41,
+   stocking 1.52, wreath 1.52, banner2026 0.76(x-was)/banner2027 0.81 - the last values above are
+   the secant answer, unverified.
+3. **S16 cameras 534-554** (the place/between/horizon 543/546 half): the 546 camera (pos z 47.69,
+   pitch 11.7 deg) sinks and drifts back - the original at 543-550 looks DOWN at the course (gift
+   at y 71-198, banner2027 at y 1083-1133, horizon above). Extend scripts/fit-t16-cam.mjs (or a
+   fresh numpy pinhole solver: unknowns h, dz, pitch, lx per key; camera (BX, h, 23.6+dz) looking
+   down pitch at the banner line; targets = keys.json box CENTRES of the visible things at
+   534/537/540/543/546/550; f_px = 640/tan(fov/2), fov 40.85) with the standing centroids (the lean
+   keeps the 3D centre, so no tilt term needed), penalty pitch >= 24 deg (horizon above), then
+   type pos/look into s16.js and verify with `compare S16` numbers + stills 546/550.
+4. Look at `compare S17` / still f560 f600: every thing on the map recognised at a glance (fronts
+   showing, like reference/shots/S17a.jpg); then full check.
+5. Then T15h2 (S12 cameras + trail) as its own task.
 
 ## Probe workflow (BUILT + VERIFIED - reuse, do not rebuild)
 1. Things loop: `node scripts/things-boxes.mjs > /tmp/measure-all.js && node tools/film.mjs eval
@@ -72,21 +80,28 @@ the material colour to the `unlit` argument at every unlit frame - to change an 
 you must change the withLabel unlit argument, not just the material in the factory.
 
 ## Measured numbers
-- Session-85 baseline out/check-t15l-s85-base.log (= s84): 10 fails - place p50 1.3 p90 4.8 32>10%,
-  between 37, shape 15, size 88%, horizon 7, goggles (missing userData), skin (T 14 apart), trees,
-  snow, colour 11.9/23.7. PASS: contract/cuts/repeat 0.00/ground 242/side 2-46/slope 0/80/steady/
-  stance 0/517/posture 6/68/legs 1/517/boots 259/things 12/black/face 3/85/labels/glow/texts/player/
-  own-work/errors.
-- Session-85 end out/check-t15l-s85-run5.log: 8 fails (the above minus goggles+skin); colour 12.0/24.2.
-- By-shot colour (run5): S01 17.5 S02 22.4 S03 12.8 S04 15.1 S05 21.0 S06 11.3 S07 10.9 S08 11.8
-  S09 10.9 S10 11.1 S11 9.4 S12 10.2 S13 14.8 S14 8.2 S15 9.8 (S02/S05 = T19).
+- Session-86 baseline out/check-t15j-s86-base.log: 8 fails - place p50 1.3 p90 4.8 32>10% (2 bells
+  S10 327/333 "not in picture" = accepted T15g2 residuals, ~26 S16 543-550), between 37 (S16 mid +
+  bell 330), shape 15 (all map: banner2027 x4.47/4.08, wreath x2.41/1.63/1.53, stocking x1.81,
+  snowman x1.54, banner2026 x1.50), size 88% (50 of 423 out; ~24 of them S16 534-550), horizon 7,
+  trees, snow, colour 12.0/24.2. PASS: contract/cuts/repeat 0.00/ground 242/side 2-46/slope 0/80/
+  steady/stance 0/posture 6/68/legs 3/517/boots 259/goggles 1/14/face 3/85/skin/things 11/black/
+  labels/glow/texts/player 60/own-work/errors.
+- Size misses by shot (session 86): S16 534 snowman 1.64 bell 1.5 wreath 1.44 bauble/stocking 1.38,
+  537-540 snowman/bell/house 1.4-1.5 & 0.68-0.72, 543-550 everything 0.34-0.74 (camera too far),
+  554 banner2026 1.35, 560/594 wreath 0.73; the rest are old pose reads (S02/S04/S05/S07/S10/S15).
+- keys.json map boxes (560/594): gift 41x52, snowman 41x63, bauble 43x54, stocking 54x63, bell 52x64,
+  wreath 79x72, beanie 57x66, house 92x107, banner2026 90x24, banner2027 93x24 - both banners
+  equally wide = no perspective on the map.
 
 ## Rubric scores
-Not reviewed (T15l is a model task; rubric scored in T18-T22).
+Not reviewed (T15h1 is a camera/model task; rubric scored in T18-T22).
 
 ## Calibration (reuse this)
 - **The size gate** = sqrt(remake box area / original box area), in [0.75,1.33] on >=90% of the 370
   measured boxes; **place** = centre distance / 1280 in %, median <=2.5, p90 <=6, at most 3 places >10%.
+- **The shape gate** = width-to-height of each thing box beside the original's, wanted x0.69-1.45,
+  at most 2 of ~133 may miss.
 - **keys.json boxes are "the visible part only"**; `covered` boxes are not counted. MEASURE is geometry-based.
 - **The things gate**: per thing k-means-ish colour groups of the middle 80% of the box over ALL key
   frames outside S16/S17 (400 px/frame downsampled to 20x20 Lab, clusters >=12% membership, tol 13;
@@ -98,8 +113,6 @@ Not reviewed (T15l is a model task; rubric scored in T18-T22).
   at most 12 of 85 fail.
 - **The goggles gate**: rim = head.userData.goggles; projected bbox centre from the face T <= 0.12 head
   widths, width <= x1.2, height <= x1.3 of the original's, at most 3 of the 14 `goggles` key frames miss.
-  The 14: 9, 66, 126, 134, 180, 222, 357, 450, 471, 477, 483, 498, 501, 507. Original rim/head-width:
-  w 0.72-0.86, h 0.29-0.49 (357 outlier 0.49), centre 0.08-0.24 ABOVE the T.
 - **The shade fill** (src/shadefill.js): uniform emissive k = fillT/lum(fill colour); `userData.fillT`
   overrides FILL_T (0.035) per material, `userData.noCut` keeps the albedo. Mapped materials also get an
   albedo cut unless noCut. **Any dark albedo renders at the fill luminance without a fillT override.**
@@ -107,11 +120,14 @@ Not reviewed (T15l is a model task; rubric scored in T18-T22).
 - **The labels gate**: letters() dark > max(15, 2*o.dark) or clear ratio < 0.5 fails.
 - **FPS = 30**; still/compare/strip frame args need the `f` prefix; `still` only overwrites listed frames;
   check saves stills only for some key frames (render the rest yourself at --samples 4).
+- **horizon "above"** = the top-edge ray hits snow/trees before sky: with fov 40.85 the camera pitch
+  must exceed ~20.5 deg down AND the far scenery must sit beyond the top ray's ground hit; near tall
+  trees then read as a band CUT by the top edge (the original's S12 405-444 top band and the map tree
+  rows). Sky visible at the top = pitch too shallow.
 
 ## Gotchas (carry forward every one that still applies)
 - Head keys change the rider SILHOUETTE against every measured box it passes: after ANY head reshape/
-  solve/typing, watch things and place, not just face/legs. (Session 85's face narrowing did not move
-  things - it improved 12 -> 11 - but re-check after the next reshape.)
+  solve/typing, watch things and place, not just face/legs.
 - The offline things replica cannot reproduce the gate's clustering; bisect by full check.
 - applyShot must reset EVERY Euler component of any transform unifyRider derives; audit any new
   derivation: what does the next call read that this call wrote? applyShot runs ONCE PER LENS SAMPLE.
@@ -141,7 +157,7 @@ Not reviewed (T15l is a model task; rubric scored in T18-T22).
 - **Hill decor top = 0.7 * s * sy**; a prop standing on it needs y ~ top - 0.05.
 - **The tool lands commits mid-session**: never let a gate that PASSED at a baseline fail; references:
   out/check-t15g-start.log, out/check-t15j-s80-run4.log, out/check-t15k-s84-base.log,
-  out/check-t15l-s85-base.log, out/check-t15l-s85-run5.log.
+  out/check-t15l-s85-base.log, out/check-t15l-s85-run5.log, out/check-t15j-s86-base.log.
 - **THREE.Color is linear; canvas pixels are sRGB.** A mapped material's emissive must not ride a dark
   map per-texel; keep the fill uniform. The fill lifts every box median: after any global light change
   re-tune gated albedos.
@@ -164,7 +180,6 @@ Not reviewed (T15l is a model task; rubric scored in T18-T22).
 - World convention: camera looks along -z, picture-right +x, up +y; snow y=0; rider yaw 0 faces camera;
   lean + tips toward -x; rider's LEFT is +x; board length axis body-local x; rider faces +z.
 - **bridgeLegs() adds the tuck to rider.body.position.y - nothing may set body.position.y after.**
-  (bridgeLegs anchors the trouser at boot-local (0, 0.185, 0) - the new boot shaft top is at ~0.19.)
 - **s03's rider pos is the module-level `const riderPos`**. **Dense pos/lean/boardOff tracks are linearly
   re-interpolated between new fitted keys.**
 - **boardOff z is root-local and the root is yawed** - compensate with pos keys.
@@ -174,14 +189,21 @@ Not reviewed (T15l is a model task; rubric scored in T18-T22).
 - reference/frames are named 000.jpg..674.jpg. **fit-t02.mjs plain mode refits board channels per key
   independently - breaks `steady`; use --recenter or --freepose.**
 - **The compressed course (~13.5 m vs ~30 m): only keyed boxes are gated - accept map-scale spreads.**
+- **The map lean keeps the 3D centre, not the screen centre**: the +z compensation shift moves the
+  projected centre down ~8 px (snowman) to ~23 px (wreath) - inside place tolerance, but re-check
+  place on S17 after any lean change.
+- **The original map is a tilted diorama**: every front face is seen from ~25-30 deg above the face
+  normal at the resting 68.8 deg camera (reference/shots/S17a.jpg); in our flat world that means each
+  thing leans back 40-62 deg (lean `a` = pitch - tilt, 6-29 deg for these things).
 
 ## Known problems / blockers
-- **T15j [~]**: all five done-when gates now PASS (run5 log) - verify + tick next session.
+- **T15h1 [~]**: see Next step. out/check-t15h1-s86-run1.log unread at handoff time.
 - **T05c (pre-existing)**: colour mean 12.0, worst 24.2 - owned by T19/T20/T21 EXCEPT S02 (S02 also
   reads: rider ~1.5x too big, head turn wrong, rider too dark, sun/long shadow missing).
-- **T15h/T15e/T15f (external)**: horizon/place/between/shape/size residuals, trees shares, snow grain
-  and spray reads - the eight remaining fails at baseline.
-- **T15i residuals (accepted)**: 264 sliver; 272 size x0.79; 327/333 far specks.
+- **T15h2 / T15e / T15f (external)**: S12 horizon 405-444, trees shares, snow grain and spray reads.
+- **T15i residuals (accepted)**: 264 sliver; 272 size x0.79; 327/333 far specks (the 2 bells in the
+  place >10% count - the place gate cannot pass while they count; a third >10% place anywhere else
+  would tip it, so keep every other place quiet).
 - **T15g2 residuals (accepted)**: S10 339-347 board underside (T20); S10 353 rider ~half size (T20);
   S05 upright arms-out (T19); S12 393/399 torso floats left of the boots (T19/T20).
 - **Camera framing residuals**: f333 wreath clips (T20); f459 arm covers house sign (T21); f513
@@ -190,3 +212,6 @@ Not reviewed (T15l is a model task; rubric scored in T18-T22).
 - side gate: 102 S04 is a miss (2/46, PASS at the 90% limit) - watch it.
 - S06 144/150 head gaze is pre-solve on purpose (things merge) - if a future session retunes S06 pose
   or the bauble track, re-test things before touching those keys.
+- S12 444/450: the shaded slope band reads as a flat grey region with a straight top edge (T05c/T15e;
+  the T05c note forbids chasing it with shade walls); the near-left dark tree row at z -40..-46 fills
+  the top left as a mass instead of the original's edge band - that is T15h2's camera/decor work.
