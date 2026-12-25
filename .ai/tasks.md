@@ -1291,6 +1291,14 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   273, 315, 321, 361, 372, 384, 392, 426, 477, 483, 487 -> the scan) and flip frames 156/162/169/180/291/300/348/
   351/354/360/399/426/444/492. The final version adds the scan + per-shot greedy chain (shortest arc) + the typing
   phase; NEXT: run it, inspect, type, probe, full check. Everything below is the task as given.
+  NOTE session 129 PARTIAL: full solve built, typed and checked once (out/check-t15v-s129-run1.log): lean PASSED 60/60,
+  side/slope/boots/deck passed, but ground 34/242 (interpolated legs cross the edge-max region), steady totals+19 fast
+  frames, stance 138, legs 146, place, between, skin, things regressed -> src/shots reverted to baseline. Solver fixed
+  (minimal-turn DP cost, edge-filtered exact candidates, per-frame flip sign, uY/wY recorded per frame in
+  out/solve-lean-uys.json); phase 1 fresh with 0 predicted misses. NEXT: (1) DP leg legality = every frame's edge <= 35
+  along the path (offline via out/solve-lean-uys.json), (2) cap |d| <= ~45 deg (baseline rolled ~50 and legs passed) and
+  accept lean misses <= 8, (3) steady: composed totals are the arbiter, flip-boundary frames spike. Then type + smoke +
+  full check + compare sheets. Details in .ai/handoff.md.
   The user's one wish for this film: the board must not look as if it floats. In 26 of 60 key frames we see
   it from another side than in the original. There it lies flat and we look onto its top; yours is rolled 30 to 50 degrees onto
   its far edge and shows us its whole underside (f90, f204, f339 to f351), so it seems to stand in the air. New line `lean`: the

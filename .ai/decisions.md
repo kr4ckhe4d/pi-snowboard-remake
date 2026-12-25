@@ -2353,3 +2353,42 @@ final fix commit).
   quaternion, so the channel turn is -d on flip frames (F Rx(d) F^-1 = Rx(-d)); phase 1 records flip
   per frame, phase 2 applies the sign. If the flip state moves after typing (toe = board col 2
   changes with the roll), phase 1 is re-run - it re-measures.
+- T15v s129: solve-lean.mjs had a flag bug - the scanned fallback candidate was pushed into `cand`
+  with feas:false, so the chain's feasibility filter dropped it and 13 frames picked infeasible
+  exact branches (edge 38-85 deg, ground would fail). Fixed to feas:true; the re-run gives 0
+  predicted lean misses with every pick edge <= 35.
+- T15v s129: the greedy arc-nearest chain leaves two runs over the steady limit (S04 84->90
+  26.9 deg/frame, S15 ramp 488->492 26.9 deg/frame) and several shots whose eps-run totals exceed
+  their TURN sums (S04 483/300, S09 329/130, S13 186/90, S14 290/100, S15 365/330). Replaced the
+  greedy chain with a per-shot DP over branch candidates (cost = sum of run^2, hard per-frame step
+  cap 20 / 45 in the spin windows, see-err <= 15, ramp-length constraints where the see range does
+  not start at the shot start). The composed 3D step of the gate is not the eps run (baseline
+  turning composes with it), so DP totals are a proxy - the full check is the arbiter.
+- T15v s129: phase 2 now interpolates the world roll d between see frames and applies the flip sign
+  PER FRAME from a measured flip at every frame of the typed shots (out/solve-lean-flips.json),
+  instead of interpolating the sigma-adjusted eps between endpoints. On a leg whose endpoints have
+  different flips (S10 300->309 etc.) the eps-space path renders a 26-58 deg spike depending on the
+  intermediate flip state; the per-frame sigma renders the intended d path for any flip state. Flip
+  still depends on the roll (toe = board col 2), so after typing the smoke test re-reads the
+  rendered see + flip at all 60 see frames; a moved flip means re-measure and re-type on top.
+- T15v s129: slope/tilt/end gate values are invariant under the roll by construction (the tool's
+  endpoints are board-local (+-0.6*hl, 0, 0), on the rotation axis) - verified by reading
+  tools/film.mjs lines 220-223; no extra watch needed beyond the normal check.
+- T15v s129: reverted src/shots to baseline after the run1 check regressed 8 baseline-passing lines
+  (ground 34/242, steady, stance 138, legs 146, place, between, skin, things) even though lean passed
+  60/60 - the global rule ("no line that passed at baseline fails") outranks the lean goal; a clean
+  baseline tree is the honest handoff state.
+- T15v s129: DP node cost changed to 200*|wrapDeg(d)| + err^2 (minimal turn first). Reason: the
+  run^2-only cost picked S02 d=156 deg (the other exact branch, also err 0) - a board rolled almost
+  over puts the boots under the deck and collapses legs/stance/place; the task says "turn the board
+  until we see it at that angle" = as little as the targets allow.
+- T15v s129: exact-branch candidates are now edge-filtered <= 35 like scanned ones (run1 let
+  edge-overs through; the DP had no edge check on exact candidates).
+- T15v s129: phase 1 now records uY/wY at EVERY frame (out/solve-lean-uys.json) so the next session
+  can check the edge along every interpolated leg OFFLINE (the run1 ground spikes were legs crossing
+  the edge-max region between two feasible see frames - windows are ~70 deg arcs 180 deg apart, so
+  any window->window path crosses a gap; the DP must reject such legs, not just the endpoints).
+- T15v s129: flip movement between baseline and typed state is gate-harmless for see/side/edge/
+  turned() (A_FLIP = Ry(pi) about the board's upright leaves col 1 unchanged; turned() reads a pure
+  Ry(180) as zero) - smoke verified 22 of 23 moved frames still render err 0.0. It only matters
+  through the body derivation (toe direction). Do not "fix" moved flips per se.

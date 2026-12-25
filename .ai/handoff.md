@@ -3,73 +3,98 @@
 <!-- Rewrite this whole file at the end of every task. Keep the headings. The next session has no memory. -->
 
 ## Current state
-Session 128: **T15v [~] PARTIAL - the board lying on the snow (`lean` gate).** Baseline check run
-(out/check-t15v-s128-base.log): 13 fails = ground, lean, build, rider, extra, map, face, backdrop,
-alike, portrait, sharp, furrow, colour (all pre-existing; lean 26/60 misses, ground 8/242 with the
-board rolled 42-50 deg at S07 202 / S08 232 / S10 332 and key 204 edge 50). **scripts/solve-lean.mjs
-is WRITTEN but the final version has NOT been run yet.** Phase 1 ran once with a first draft
-(out/solve-lean-measure.json = the 60 measured frames: A, B, uY, wY, see, edge, flip, qw per frame;
-board long axis confirmed local x, extents X 0.44 / Z 0.131). The final script adds: a scan for a
-feasible turn when neither exact branch stays within edge 35, a per-shot greedy branch chain
-(shortest arc), and phase 2 (`--type`) that rebuilds the boardRoll/boardYaw/boardPitch tracks.
-Nothing in src/ has been changed yet - the tree of src/ is byte-identical to e31afe8/82e4de1.
+Session 129: **T15v [~] PARTIAL - the board lying on the snow (`lean` gate).** A full solve was built,
+typed and checked once (run1, log `out/check-t15v-s129-run1.log`): **`lean` PASSED 60/60** (the goal!),
+`side`/`slope`/`boots`/`deck` passed, but `ground` (34/242), `steady`, `stance` (138/517), `legs`
+(146/517), `place`, `between`, `skin`, `things` regressed → global rule ("no line that passed at
+baseline fails") blocks closing T15v. **`src/shots` was reverted to baseline** (git checkout) - the
+tree of src/ is byte-identical to the s128 baseline again. `scripts/solve-lean.mjs` is MUCH improved
+this session (see below) and its phase-1 output (`out/solve-lean.json`, 0 predicted lean misses) is
+fresh and good; `scripts/smoke-lean.mjs` exists (re-reads see/edge/flip at the 60 see frames after
+typing). Baseline check: `out/check-t15v-s128-base.log` (13 fails: ground, lean, build, rider, extra,
+map, face, backdrop, alike, portrait, sharp, furrow, colour).
 
-## Next step (session 129) - finish T15v
-1. `node scripts/solve-lean.mjs` (phase 1, ~1 min, one eval). Read the table: predicted lean misses
-   must be <= 8 (err > 15 counts); check the per-shot chains - the run between consecutive see frames
-   (shortest arc, `arc()` in the script) should stay calm; the tight spots are S10 345->348 (spin
-   window 346-360 allows 45 deg/frame) and S13 459->463 (the chain -159.6 -> -156.9 -> 179.4 works
-   by the wrap: 179.4 == -180.6, run -23.7 deg over 4 frames). If a chain runs hot, override the
-   branch at that frame in the script (the choice is per-frame freedom).
-2. `node scripts/solve-lean.mjs --type` rewrites the three board tracks of s02-s15 (s01/s03/s16/s17
-   have no roll channel and no see frames - untouched). Smoke: `node tools/film.mjs eval` a seek at
-   f90/f204/f348/f463 (no errors), then the FULL `node tools/film.mjs check` (~7 min).
-3. Verify Done-when: `check` passes lean, ground, side, slope, steady, boots, deck; and NO line that
-   passed at baseline fails (place, size, between, shape, stance, posture, legs, chest, hands, neck,
-   seen, front, cloth, goggles, skin, things, black, trees, forest, labels, glow, texts, snow,
-   repeat, cuts, contract, horizon, player, errors - baseline log above). Then `compare S04 S07 S10
-   --zoom rider` looked at: f90, f204, f342, f348 the board lies on the snow the way the original's
-   does. Tick T15v [x], rewrite handoff, commit.
-4. Watch (risks, all measurable by the check):
-   - **Flip toggling**: the flip (unifyRider's A_FLIP half turn) depends on the toe direction (board
-     col 2), which the roll changes. Phase 1 recorded flip per frame; if after typing some see frame
-     lands on the wrong see, the flip state moved - re-run phase 1 (it re-measures flip) and re-type.
-   - chest/stance/hands/legs coupling: unifyRider derives the body from the boots and the toe; a big
-     roll change can move them. They PASS at baseline - if one fails, the fix is in the branch choice
-     (smaller turns), not in the rig.
-   - place/size: the board's projected box changes with roll (foreshortening) - matching `see` should
-     move it TOWARDS the original's box; if size regresses, look at the board rows only.
-   - ground: edge is capped at 35 in the solve and ramped at the boundaries, so the 42-50 deg frames
-     must disappear; ground only measures EVEN frames (f += 2) - odd frames (169, 333, 463) are
-     invisible to it but lean sees the key frames.
-5. After T15v: T15w (head/portrait/face - owns the face/portrait/rider fails and "the head may look
-   a little elsewhere after the lean fix"), then T15x, then T15s4, T15s2b, T15r/T15t/T15n, T05c
-   (BLOCKED on T19-21 - do not start), T17-T22.
+## Run1 results (typed state, since reverted - the numbers that matter)
+- PASS that baseline failed: **lean 60/60** (was 26/60 misses). Also seen improved 6->5.
+- FAIL new (regressions): ground 34/242 ("rolled 45-81 deg" at NON-see frames S04 92, S06 144,
+  S07 198, S08 232, S09 250, S10 284, S12 420, S14 466); steady totals S04 315/300, S06 260/220,
+  S07 483/480, S09 231/130, S10 1104/850, S14 214/100 + 19 fast frames (cap 15; worst S10 283 111 deg,
+  S07 204 81 deg, S15 498 68 deg - all flip-boundary or hot-run frames); stance 138/517; legs 146/517
+  ("hem below the board" at S02 41, S04 101, S06 161, S09 249, S10 351, S13 460, S14 464); place
+  p50 1.3/p90 4.7 with 8 >10% (S02 32/39/49 board/body/head 10-14%, bell 327/333); between 12/313
+  (S15 495 27-28%, S10 347, S02 36/44); skin (cheek 13 vs limit 12); things 13/12 rows.
+- FAIL pre-existing (unchanged): build, rider, extra, map, face, backdrop, alike, portrait, sharp,
+  furrow, colour (11.6 mean / 28.3 worst).
+
+## Next step (session 130) - finish T15v, three concrete problems
+1. **Ground: interpolated legs cross the edge-max region.** edge(d) = asin(|cos d wY - sin d uY|)
+   peaks at 90 deg twice per roll revolution; feasible (<=35) is two ~70 deg arcs around psi and
+   psi+180. Linear d between two see frames in DIFFERENT arcs must cross the gap -> the 45-81 deg
+   spikes at non-see frames (endpoints were all <=35). ANY path window->window crosses a gap, so the
+   fix is in the DP: a leg a->b is legal only if the straight (shortest-arc) path has edge <= 35 (or
+   <= 40 = ground's hard limit, as fallback) at EVERY frame in between. `out/solve-lean-uys.json`
+   (NEW this session: [f, uY, wY] at EVERY frame 32..525) lets you do this offline - no extra page
+   seeks. Same check for the shot-edge ramps (d ramps from 0 = old roll). If a shot loses all chains,
+   relax 35->40 before giving up; a frame with no legal candidate keeps the old roll (lean miss,
+   budget 8).
+2. **Body coupling: big |d| rolls move legs/stance/place.** unifyRider derives the body from the boots
+   and the toe (board col 2); rolling the board rotates the toe, the chest/flip logic takes the other
+   branch, the body swings. Run1's worst offender was S02 d~156 deg (board rolled almost over - the
+   DP's run^2-only cost chose it even though d=1.7 deg also gave err 0); the DP now costs
+   200*|wrapDeg(d)| first ("turn the board AS LITTLE AS the targets allow"), which fixed S02 - but
+   S09 (-117/-137), S10 (spin +-177), S13 (-159.6), S14 (-130) still roll far, and even S04's 65 deg
+   broke legs 94-119. Baseline rolled up to ~50 deg (edge 50 at key 204) and legs/stance PASSED, so
+   |d| up to ~45-50 is body-safe. **Experiment: cap |d| <= 45 deg in the DP** (filter candidates),
+   accept lean misses (<=8) at frames that need more, type, check, and see which gates trade. The
+   task text is explicit: the fix is in the branch choice (smaller turns), NOT in the rig.
+3. **Steady: composed totals + flip-boundary spikes.** Baseline turning COMPOSES with the new roll
+   (eps-run proxy underestimates: S10 eps-run 537 -> composed 1104). Fast frames cluster at the first
+   frame of a flip run (204, 283, 420, 498): turned() reads a PURE Ry(180) as 0, but flip composed
+   with a roll does not cancel. After fixes 1-2, if totals/fast still fail: trim |d| at the hottest
+   legs (S09/S14 runs were 16.7/17.4 deg/frame vs cap 20) and prefer branches whose toe stays on the
+   baseline side at flip boundaries. The FULL check is the only arbiter - the proxy is not.
+- Workflow per experiment: `node scripts/solve-lean.mjs` (phase 1, ~3-4 min, 1000+ seeks samples 1)
+  -> `node scripts/solve-lean.mjs --type` -> `node scripts/smoke-lean.mjs` (re-reads see/edge/flip at
+  the 60 see frames; NOTE: its "flip moved" exit-1 is now known HARMLESS for gates - treat as
+  warning, see gotcha) -> `node tools/film.mjs check` (~7 min, tee to out/check-t15v-s130-*.log).
+  Done-when: check passes lean, ground, side, slope, steady, boots, deck AND nothing that passed at
+  baseline fails (compare against out/check-t15v-s128-base.log line by line). Then
+  `compare S04 S07 S10 --zoom rider` at f90, f204, f342, f348 - the board lies on the snow (or in the
+  air) the way the original's does. Tick T15v [x], rewrite handoff, commit.
+- After T15v: T15w (head/portrait/face - owns the face/portrait/rider/build fails and "the head may
+  look a little elsewhere after the lean fix"), then T15x, then T15s4, T15s2b, T15r/T15t/T15n, T05c
+  (BLOCKED on T19-21 - do not start), T17-T22.
 
 ## The lean solve, as built (scripts/solve-lean.mjs - reuse, do not rebuild)
 - Gate semantics (verified by reading tools/film.mjs): `see` = asin(dot(boardUp_hat, cam-dir_hat)) in
-  deg (+ onto the top, - onto the underside; boardUp = col 1 of board.matrixWorld); `side` = sign of
-  the same dot (top/underside - sign-consistent with see in keys.json, verified); `edge` = asin(|col2.y|)
-  (roll off the snow; ground refuses > 40, only on EVEN frames 0..516 step 2); `slope`/`end` read the
-  length-axis endpoints - INVARIANT under a roll about the length axis (they sit on the axis);
+  deg (+ onto the top, - onto the underside; the solver uses matrixWorld entries (m[5],m[6],m[7]) and
+  (m[9],m[10],m[11]) EXACTLY as the tool's seeOf/edgeOf do - whatever the column convention, the
+  solver is consistent with the gate and the smoke test verified rendered see = prediction 59/60);
+  `side` = sign of the same dot; `edge` = asin(|col2.y|) (ground refuses > 40, EVEN frames only);
+  `slope`/`end` read the length-axis endpoints - INVARIANT under a roll about the length axis;
   `lean` = |see - keys.see| <= 15 on >= 52 of 60 key frames; `steady` = turned() <= 20 deg/frame
-  (45 in 346-360 and 193-206), per-shot totals vs TURN{S01 90 ... S10 850 ...}, cross-shot steps
-  skipped (shot cuts are free).
-- Solve: sin(see_new) = A cos d + B sin d, A = dot(u_hat, c_hat), B = dot(w_hat, c_hat), R = hypot(A,B);
-  exact branches d = atan2(B,A) +/- acos(sin target / R); edge_new = asin(|cos d wY - sin d uY|);
-  feasible = |edge_new| <= 35. No feasible exact branch -> scan d in 0.25 deg steps for the feasible
-  turn nearest the target. Channel conversion: C_new = C_old x Rx(sigma d), sigma = -1 on flip frames
-  (F Rx(d) F^-1 = Rx(-d) for F = A_FLIP = Ry(pi)); decompose YXZ, take the Euler branch nearer the
-  previous frame; boardYaw channel = local y + bodyTurn (applyShot sets rotation.y = boardYaw - bt).
-- Turn runs: eps(f) linear between see frames by the SHORTEST ARC (d is an angle mod 360 - the f463
-  chain only works with the wrap), ramped linearly from 0 (old roll) over the frames outside a shot's
-  see range (S05 121-134, S06 135-155, S08 213-239, S09 265-272, S12 393-398, S15 488-491 + 514-525).
-  Frames outside the ramp keep the old values. Shot modules import cleanly in Node (they import only
-  timeline.js, which is pure) - the script reads the old channels and bodyTurn that way.
-- Measured facts (out/solve-lean-measure.json): 13 frames need the scan (90, 170, 273, 315, 321, 361,
-  372, 384, 392, 426, 477, 483, 487); flip frames: 156, 162, 169, 180, 291, 300, 348, 351, 354, 360,
-  399, 426, 444, 492; current edges over 40 at key 204 (50.2), 169 (43.7), 333 (44.8) - the ground
-  fails are the even neighbours/interpolations of those.
+  (45 in 346-360 and 193-206), per-shot totals vs TURN{S01 90, S02 90, S03 100, S04 300, S05 90,
+  S06 220, S07 480, S08 180, S09 130, S10 850, S11 130, S12 270, S13 90, S14 100, S15 330},
+  cross-shot steps skipped. Baseline steady allows up to 15 fast frames (turnShare 0.97), <= 68 deg.
+- Solve: sin(see_new) = A cos d + B sin d; exact branches d = atan2(B,A) +/- acos(sin target / R);
+  edge_new = asin(|cos d wY - sin d uY|); feasible = |edge_new| <= 35. No feasible exact branch ->
+  scan d in 1 deg steps (err <= 15, edge <= 35). Candidate list per see frame: exact branches FILTERED
+  BY edge <= 35 (NEW - run1 let edge-overs exact branches through), else the scan grid.
+- DP per shot over candidates: node cost 200*|wrapDeg(d)| + err^2*0.01 (minimal turn first), edge
+  cost run^2, hard caps: run/frame <= 20 (45 in spin windows 346-360/193-206), ramp run/frame <= 20
+  at shot edges, err <= 15 preferred (infeasible only as last resort). Per-frame flip sign:
+  eps(f) = (flipAt(f) ? -1 : +1) * dAt(f) with dAt = shortest-arc interpolation of the chosen d between
+  see frames (flip map from phase 1's scan of EVERY frame 32..525 -> out/solve-lean-flips.json).
+  Phase 2 (`--type`) rebuilds boardRoll/boardYaw/boardPitch in s02-s15 (s01/s03/s16/s17 untouched -
+  no see frames). The bracket-depth replace ends at `const end = i - 1;` (a s128 bug dropped `])`).
+- Phase 1 now also records out/solve-lean-uys.json ([f, uY, wY] per frame 32..525) for the offline
+  per-frame edge check of fix 1.
+- Measured facts: 13 frames need the scan (90, 170, 174, 212, 273, 315, 321, 361, 372, 384, 392, 426,
+  477, 483, 487); flip regions (baseline): 135-169, 179-181, 197-203, 283-304, 348-360, 398-399,
+  420-445, 488-494, 498-501, 524-525. Baseline ground misses (8/242): S07 202 (45 deg), S08 232
+  (46 deg), S10 332, key 204 (50 deg) + even neighbours - 202/204/332 are FIXED by the new rolls,
+  232 sits in S08's ramp (d stays ~0-2.5 there, edge stays ~46 -> remains a miss; ground needs <= 7,
+  so 1-3 remaining misses still pass).
 
 ## Gate semantics that decide other work (verified in earlier sessions by reading tools/film.mjs)
 - **spruce**: stages the tree at yaw 0/60/120, measures the TOP SIXTH: wide=W/H in [0.4,0.62];
@@ -149,14 +174,28 @@ RE-PARENTS the mesh - re-add it under its parent after.
   #7e0522.
 
 ## Gotchas (carry forward every one that still applies)
-- **T15v s128 (NEW)**: `see`/`side`/`edge` are pure matrixWorld functions of the board (col 1 / col 2
-  + camera) - no vertex walk needed to probe them; `slope`/`end`/boots-in-board-space are INVARIANT
-  under a roll about the length axis. d is an angle mod 360 - always interpolate by the shortest
-  arc. The flip (A_FLIP = Ry(pi) on the board's local quaternion inside unifyRider) mirrors the roll
-  sign: channel delta = -d on flip frames; a typed channel that forgets this renders -d. FitLock is
-  OFFLINE-ONLY (not read by main.js). Shot modules are Node-importable (only timeline.js). Ground
-  measures EVEN frames only. After typing new rolls the flip state can move (toe = board col 2
-  changes with the roll) - re-measure flip if see lands wrong.
+- **T15v s129 (NEW, important)**: A_FLIP = Ry(pi) about the board's LOCAL Y (upright) - it leaves
+  col 1 (deck normal) UNCHANGED and flips col 0/col 2 sign-symmetrically, so **see, side, edge and
+  turned() (whose formula reads a pure Ry(180) as zero) are ALL invariant to the flip state**. A
+  frame whose flip moved between baseline and typed state renders the SAME see/side/edge (smoke
+  verified: 23 frames moved, 22 still err 0.0). Flip movement only matters through the BODY
+  derivation (toe direction -> chest/legs/stance). Do not waste time "fixing" moved flips per se.
+- **T15v s129**: the DP must cost |d| (minimal turn) FIRST - a run^2-only cost picks absurd branches
+  (S02 d 156 deg: board rolled over, boots under the deck -> legs/stance/place collapse). Exact
+  candidates must be edge-filtered <= 35 like scanned ones. Interpolated legs can cross the
+  edge-max region between two feasible see frames (windows are ~70 deg arcs 180 deg apart) - check
+  EVERY frame's edge along the path offline with out/solve-lean-uys.json.
+- **T15v s129**: the composed steady step is the full 3D orientation step - baseline turning COMPOSES
+  with the new roll (S10 eps-run 537 -> composed 1104). Only the full check is the arbiter; the
+  eps-run sum is a proxy. Flip-boundary frames (first frame of a flip run) spike turned() when the
+  board is also rolling.
+- **T15v s128**: `see`/`side`/`edge` are pure matrixWorld functions of the board - no vertex walk
+  needed to probe them; `slope`/`end`/boots-in-board-space are INVARIANT under a roll about the
+  length axis. d is an angle mod 360 - always interpolate by the shortest arc. The flip mirrors the
+  roll sign in the CHANNEL (channel delta = -d on flip frames); a typed channel that forgets this
+  renders -d. FitLock is OFFLINE-ONLY. Shot modules are Node-importable (only timeline.js). Ground
+  measures EVEN frames only. After typing new rolls the flip state can move - re-measure if see
+  lands wrong (it should not - see above).
 - **T15s3 s127**: trees/forest live on canopy DARK area: body frustum radius and needle fringe count/
   length are the knobs; fir tint #808c82 keeps the sunlit row side under L42. The top row must NOT
   carry a body frustum (spruce top sixth). Never squeeze a tree (sx 0.5-0.66 = pillars); the

@@ -8,13 +8,17 @@
 // Phase 1 (default) measures inside the real page through tools/film.mjs eval: per frame the
 // board's world quaternion, the flip flag (unifyRider's half turn) and the gate's own see/edge
 // numbers; solves the two equal turn angles (cos(d - phi0) = sin(see)/R), scans for a feasible
-// turn when neither exact angle stays within EDGE_MAX, and picks per shot the chain of branches
-// whose runs are calmest (greedy, shortest arc). Writes out/solve-lean.json.
+// turn when neither exact angle stays within EDGE_MAX, and picks per shot with a DP over the
+// branch candidates (cost = sum of squared runs, hard per-frame step caps). Also scans the flip
+// flag at EVERY frame 32..525 (the typed shots) into out/solve-lean-flips.json - phase 2 needs
+// the per-frame flip sign, not just the see frames'. Writes out/solve-lean.json.
 // Phase 2 (--type) rebuilds the boardRoll/boardYaw/boardPitch tracks of every affected shot:
-// the turn runs linearly about the board's length between the see frames, ramped in from zero
-// outside the see range (a shot that starts or ends inside its see range keeps its old values
-// beyond the last see frame); the new local quaternion is decomposed in YXZ (the board's order)
-// and of the two equal angle sets the one nearer the frame before is taken; boardYaw gets
+// the world turn d(f) runs linearly about the board's length between the see frames, ramped in
+// from zero outside the see range (a shot that starts or ends inside its see range keeps its old
+// values beyond the last see frame); the channel turn of frame f is sigma(f)*d(f) with sigma(f)
+// the flip sign MEASURED at that frame (the flip mirrors the board's x, so a flip frame turns
+// -d); the new local quaternion is decomposed in YXZ (the board's order) and of the two equal
+// angle sets the one nearer the frame before is taken; boardYaw gets
 // bodyTurn added back (applyShot subtracts it).
 //
 // Usage: node scripts/solve-lean.mjs [--type]
@@ -58,7 +62,15 @@ if (!process.argv.includes("--type")) {
       out.push({ f, target, A, B, uY: +(m[5] / ul).toFixed(6), wY: +(m[9] / wl).toFixed(6), see: +see.toFixed(2), edge: +edge.toFixed(2), flip: !!root.userData.flip,
         qw: [+q.x.toFixed(6), +q.y.toFixed(6), +q.z.toFixed(6), +q.w.toFixed(6)] });
     }
-    return { extents: [+X.toFixed(3), +Z.toFixed(3)], frames: out };
+    const flips = [], uys = [];
+    for (let f = 32; f <= 525; f++) {
+      await F.seek(f / 30, { samples: 1 });
+      flips.push([f, root.userData.flip ? 1 : 0]);
+      board.updateWorldMatrix(true, false);
+      const m = board.matrixWorld.elements, ul = Math.hypot(m[4], m[5], m[6]) || 1e-9, wl = Math.hypot(m[8], m[9], m[10]) || 1e-9;
+      uys.push([f, +(m[5] / ul).toFixed(6), +(m[9] / wl).toFixed(6)]);
+    }
+    return { extents: [+X.toFixed(3), +Z.toFixed(3)], frames: out, flips, uys };
   })()`;
   writeFileSync(join(ROOT, "out/solve-lean-page.js"), page);
   let txt;
@@ -70,6 +82,8 @@ if (!process.argv.includes("--type")) {
   }
   let meas;
   try { meas = JSON.parse(txt); } catch { console.error("eval did not answer JSON:\n" + txt.slice(0, 3000)); process.exit(1); }
+  writeFileSync(join(ROOT, "out/solve-lean-flips.json"), JSON.stringify(meas.flips));
+  writeFileSync(join(ROOT, "out/solve-lean-uys.json"), JSON.stringify(meas.uys));
   console.log(`board-space extents X ${meas.extents[0]} Z ${meas.extents[1]} (long axis ${meas.extents[0] > meas.extents[1] ? "x" : "z"})`);
   if (meas.extents[0] <= meas.extents[1]) { console.error("the board's long axis is not local x - the solver assumes it"); process.exit(1); }
 
@@ -93,23 +107,78 @@ if (!process.argv.includes("--type")) {
         const err = Math.abs(seeOf(r, d) - r.target);
         if (!best || err < best.err - 1e-9 || (Math.abs(err - best.err) < 1e-9 && Math.abs(d) < Math.abs(best.d))) best = { d, seeNew: seeOf(r, d), edgeNew: en, feas: true, err };
       }
-      if (best) { feas = [best]; cand.push({ ...best, feas: false, scanned: true }); }
+      if (best) { feas = [best]; cand.push({ ...best, feas: true, scanned: true }); }
     }
     rows.push({ ...r, R: +R.toFixed(3), cand, chosen: null });
   }
-  // per shot: chain the branches, greedy from the first see frame (feasible, calmest edge,
-  // then the smallest turn), each next one the feasible branch nearest the previous by the short arc
+  // per shot: DP over the branch candidates. Cost = sum of squared runs (the world turn d, the
+  // short way, in degrees); hard caps: the per-frame step <= 20 (45 inside the spin windows, and
+  // only when the whole leg lies inside them), the ramp steps <= 20 where the see range does not
+  // reach the shot start/end. The gate's composed 3D step also carries the baseline turning, so
+  // these totals are a proxy - the full check is the arbiter.
+  const TURN = { S01: 90, S02: 90, S03: 100, S04: 300, S05: 90, S06: 220, S07: 480, S08: 180, S09: 130, S10: 850, S11: 130, S12: 270, S13: 90, S14: 100, S15: 330 };
+  const limAt = f => ((f >= 346 && f <= 360) || (f >= 193 && f <= 206)) ? 45 : 20;
+  const legLim = (a, b) => { let m = 20; for (let f = a + 1; f <= b; f++) m = Math.min(m, limAt(f)); return m; };
+  const runOf = (d1, d2) => Math.abs(((d2 - d1) * R2D + 540) % 360 - 180);
+  const feasScan = (r, errMax) => {
+    const out = [];
+    for (let dd = -180; dd < 180; dd += 1) {
+      const d = dd * D2R, en = edgeOf(r, d);
+      if (Math.abs(en) > EDGE_MAX) continue;
+      const err = Math.abs(seeOf(r, d) - r.target);
+      if (err > errMax) continue;
+      out.push({ d, seeNew: seeOf(r, d), edgeNew: en, feas: true, err, scanned: true });
+    }
+    return out;
+  };
   for (const s of KEYS.shots) {
     const mine = rows.filter(r => r.f >= s.from && r.f <= s.to);
-    let prev = null;
-    for (const r of mine) {
-      const feas = r.cand.filter(c => c.feas);
-      let pick;
-      if (!feas.length) pick = r.cand.slice().sort((a, b) => Math.abs(a.seeNew - r.target) - Math.abs(b.seeNew - r.target))[0];
-      else if (prev === null) pick = feas.slice().sort((a, b) => Math.abs(a.edgeNew) - Math.abs(b.edgeNew) || Math.abs(a.d) - Math.abs(b.d))[0];
-      else pick = feas.slice().sort((a, b) => Math.abs(arc(prev, a.d)) - Math.abs(arc(prev, b.d)))[0];
-      r.chosen = pick; prev = pick.d;
+    if (!mine.length) continue;
+    const f0 = mine[0].f, f1 = mine[mine.length - 1].f;
+    const cands = mine.map(r => {
+      const exact = r.cand.filter(c => c.feas && c.edgeNew <= EDGE_MAX).map(c => ({ ...c, err: Math.abs(c.seeNew - r.target) }));
+      if (exact.length) return exact;
+      let grid = feasScan(r, 15);
+      if (!grid.length) {
+        grid = feasScan(r, 180).sort((a, b) => a.err - b.err).slice(0, 24);
+        if (!grid.length) grid = r.cand.slice().sort((a, b) => Math.abs(a.seeNew - r.target) - Math.abs(b.seeNew - r.target)).map(c => ({ ...c, err: Math.abs(c.seeNew - r.target) }));
+      }
+      return grid;
+    });
+    // the ramp at a shot edge runs over (see frame - shot edge + 1) frames, each |d|/(that count)
+    if (f0 > s.from) { const n = f0 - s.from + 1, ok = cands[0].filter(c => runOf(0, c.d) <= 20 * n); cands[0] = ok.length ? ok : [cands[0].reduce((a, b) => Math.abs(a.d) < Math.abs(b.d) ? a : b)]; }
+    if (f1 < s.to) { const n = s.to - f1 + 1, ok = cands[mine.length - 1].filter(c => runOf(0, c.d) <= 20 * n); cands[mine.length - 1] = ok.length ? ok : [cands[mine.length - 1].reduce((a, b) => Math.abs(a.d) < Math.abs(b.d) ? a : b)]; }
+    // minimal turn first: the board turns as little as the targets allow (the task's "turn the
+    // board until we see it at that angle"), run^2 only breaks ties between equal turns; a big
+    // |d| branch rolls the boots under the board and breaks the body-derived gates
+    const wrapDeg = d => Math.abs(((d * R2D + 540) % 360 - 180));
+    const nodeCost = c => 200 * wrapDeg(c.d) + (c.err > 15 ? (c.err - 15) * (c.err - 15) * 1000 + c.err * c.err : c.err * c.err * 0.01);
+    const dp = cands.map(cs => cs.map(nodeCost)), from = cands.map(() => []);
+    for (let i = 1; i < mine.length; i++) {
+      const dt = mine[i].f - mine[i - 1].f, lim = legLim(mine[i - 1].f, mine[i].f);
+      for (let j = 0; j < cands[i].length; j++) {
+        let best = Infinity, bi = -1;
+        for (let k = 0; k < cands[i - 1].length; k++) {
+          if (dp[i - 1][k] === Infinity) continue;
+          const run = runOf(cands[i - 1][k].d, cands[i][j].d);
+          if (run / dt > lim) continue;
+          const cost = dp[i - 1][k] + run * run;
+          if (cost < best) { best = cost; bi = k; }
+        }
+        dp[i][j] = best; from[i][j] = bi;
+      }
     }
+    let bj = 0;
+    for (let j = 1; j < cands[mine.length - 1].length; j++) if (dp[mine.length - 1][j] < dp[mine.length - 1][bj]) bj = j;
+    if (dp[mine.length - 1][bj] === Infinity) { console.error(`${s.id}: no feasible chain`); process.exit(1); }
+    const path = [];
+    for (let i = mine.length - 1; i >= 0; i--) { path.unshift(bj); bj = from[i][bj]; }
+    let total = 0, maxStep = 0;
+    mine.forEach((r, i) => {
+      r.chosen = cands[i][path[i]];
+      if (i) { const run = runOf(mine[i - 1].chosen.d, r.chosen.d); total += run; maxStep = Math.max(maxStep, run / (r.f - mine[i - 1].f)); }
+    });
+    console.log(`${s.id}: chain total ${total.toFixed(0)} deg (TURN ${TURN[s.id]}), max step ${maxStep.toFixed(1)} deg/frame`);
   }
   writeFileSync(join(ROOT, "out/solve-lean.json"), JSON.stringify(rows, null, 1));
   console.log(`solved ${rows.length} frames -> out/solve-lean.json`);
@@ -126,6 +195,7 @@ if (!process.argv.includes("--type")) {
 // ---- phase 2: type -------------------------------------------------------------------------
 const rows = JSON.parse(readFileSync(join(ROOT, "out/solve-lean.json"), "utf8"));
 const byFrame = new Map(rows.map(r => [r.f, r]));
+const flipAt = new Map(JSON.parse(readFileSync(join(ROOT, "out/solve-lean-flips.json"), "utf8")));
 const { track } = await import(join(ROOT, "src/timeline.js"));
 
 // quaternion helpers (the page's THREE is not importable from Node; the math is small)
@@ -169,24 +239,26 @@ for (const s of KEYS.shots) {
   const mine = rows.filter(x => x.f >= s.from && x.f <= s.to);
   if (!mine.length) continue;
   const f0 = mine[0].f, f1 = mine[mine.length - 1].f;
-  // the turn eps(f) about the board's length: linear between the see frames (shortest arc),
-  // ramped in from zero over the frames before the first / after the last see frame; the sign
-  // follows the flip (the flip mirrors the board's x, so a flip frame turns -d in the channels)
-  const epsAt = f => {
+  // the world turn d(f) about the board's length: linear between the see frames (shortest arc),
+  // ramped in from zero over the frames before the first / after the last see frame; the channel
+  // turn of frame f is sigma(f)*d(f) with sigma(f) the flip sign MEASURED at that frame (the flip
+  // mirrors the board's x, so a flip frame turns -d in the channels)
+  const dAt = f => {
     if (f >= f0 && f <= f1) {
       const i = mine.findIndex(x => x.f === f);
-      if (i >= 0) return mine[i].chosen.d * (mine[i].flip ? -1 : 1);
+      if (i >= 0) return mine[i].chosen.d;
       let a = 0, b = 0;
       for (let k = 0; k < mine.length; k++) { if (mine[k].f <= f) a = k; if (mine[k].f >= f && !b) b = k; }
       if (a === b) return 0;
-      const da = mine[a].chosen.d * (mine[a].flip ? -1 : 1), db = mine[b].chosen.d * (mine[b].flip ? -1 : 1);
+      const da = mine[a].chosen.d, db = mine[b].chosen.d;
       return da + arc(da, db) * (f - mine[a].f) / (mine[b].f - mine[a].f);
     }
-    // outside the see range: ramp linearly from the old roll (eps 0) to the first / last turn
-    if (f < f0) { const d = mine[0].chosen.d * (mine[0].flip ? -1 : 1); return f >= s.from ? d * (f - (s.from - 1)) / (f0 - (s.from - 1)) : 0; }
-    const d = mine[mine.length - 1].chosen.d * (mine[mine.length - 1].flip ? -1 : 1);
+    // outside the see range: ramp linearly from the old roll (d 0) to the first / last turn
+    if (f < f0) { const d = mine[0].chosen.d; return f >= s.from ? d * (f - (s.from - 1)) / (f0 - (s.from - 1)) : 0; }
+    const d = mine[mine.length - 1].chosen.d;
     return f <= s.to ? d * (s.to + 1 - f) / (s.to + 1 - f1) : 0;
   };
+  const epsAt = f => (flipAt.get(f) ? -1 : 1) * dAt(f);
   const rollK = [], yawK = [], pitchK = [];
   let prev = null;
   for (let f = s.from; f <= s.to; f++) {
@@ -219,9 +291,8 @@ for (const s of KEYS.shots) {
     const start = m.index + m[0].length;
     let depth = 1, i = start;
     while (depth > 0 && i < src.length) { if (src[i] === "[") depth++; else if (src[i] === "]") depth--; i++; }
-    // i is just past the matching "]"; the track(...) close follows
-    while (src[i] !== ")") i++;
-    const end = i + 1;
+    // i is just past the matching "]" of the array; keep that "]" and the track(...) close
+    const end = i - 1;
     src = src.slice(0, start) + keys.map(([f, v]) => `[${f}, ${v}]`).join(", ") + src.slice(end);
   }
   writeFileSync(file, src);
