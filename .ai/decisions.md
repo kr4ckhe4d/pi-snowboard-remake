@@ -933,3 +933,14 @@ Session 7 (T03a finish, strips S09-S11):
   diagnosis (lift-vs-side, contact-vs-render slope) that a fresh session should do rather than a rushed
   patch. The steady PASS proves the fitter's chains are good; the problem is purely in how they are typed
   onto the board's Euler channels.
+
+## Session 53 (T10d)
+- Lift rule for the typed board chain: closest multiple of 180 (NOT 2*pi) with an odd-lift sign-flip of that
+  key's roll+pitch. Reasoning: a pure 2*pi lift preserves side but does not fold the yaw, so legs whose refined
+  wth differ by ~170 deg become real ~170-deg turns (first re-fit typed5: S10 1108/700, S15 529/270). The 180-lift
+  folds them (calm to the gate's mod-180 turned()) and the (psi+180,-phi,-theta) equivalence keeps the physical
+  orientation, hence side/slope. Verified: side 46/46 + slope 78/78 PASS, odd-len 0, S10 680/700.
+- Applied the session-52 recipe as written for fixes (a) quickScore world-yaw and (b) wth usage; (c) evolved from
+  "2*pi lift" to "180-lift + sign-flip" after typed5 showed the 2*pi lift blows the turn totals.
+- boardScale := riderScale applied to s01/s09/s12/s13/s14, dips removed s07/s15 (odd-len 0). Accepted the possible
+  size cost at S07 204/211 / S15 498/501/513; size held at 94%.
