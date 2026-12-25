@@ -72,7 +72,10 @@ function decorGroup(mod) {
     if (d.t === "tree") {
       const t = makeTree();
       if (d.dark) t.traverse(o => { if (o.isMesh) o.material = new THREE.MeshStandardMaterial({ color: d.c || "#25443b", roughness: 0.95 }); });
-      t.scale.setScalar(d.s || 1);
+      // d.s = height scale, d.sx = width scale: the stand-in cone is too stubby for a spruce
+      // (width/height 0.56), the original's are slender (~0.35), so the two are set apart
+      const sw = d.sx ?? 1;
+      t.scale.set((d.s || 1) * sw, d.s || 1, (d.s || 1) * sw);
       t.position.set(d.p[0], d.y || 0, d.p[1]); // d.y < 0 sinks the trunk so the fir reaches the snow
       if (d.f) win.push({ o: t, f0: d.f[0], f1: d.f[1] }); // d.f: only inside these frames
       g.add(t);

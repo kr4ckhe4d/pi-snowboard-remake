@@ -232,3 +232,13 @@ Session 7 (T03a finish, strips S09-S11):
 - Locked boardPitch by eye in s15 fitLock: as a free channel the fitter used it to fake board
   sizes (-1.42 rad at 504 = board vertical).
 - Accepted S15 498 rider err 25.5 (head/body ~3% place): one box; the gate is median/p90 over 370.
+- T03f skyline (S09-S11): replaced the near stubby cone rows with TWO FAR SLENDER rows per shot
+  (trees 36-60 m out, bases just under the keys.json horizon, tops clipped or near the top edge -
+  the bands measured off the compare sheets / reference cells: S09 [0..0.45], S10 [0.28..0.45],
+  S11 right cluster [0.1..0.4] with an open middle). Added a decor `sx` field (width scale) to
+  decorGroup in main.js: the stand-in cone is w/h 0.56, the original spruces read ~0.35, so height
+  and width are now set apart. Trees sink y = -0.5*s so the fir meets the snow: the stand-in cone
+  starts at 15% of its height and the bare trunk stick showed against the snowfield.
+- The S10 compare sheets on disk were STALE (remake halves showed no trees at all, pre-dating the
+  decor window fix); measured the original from them but the remake from fresh `still` renders, and
+  regenerated compare S09/S10/S11 at the end of the session.

@@ -43,18 +43,19 @@ export default {
   },
   // read ONLY by the offline fitters: the yaw is set by eye from the sheet
   fitLock: (ch, f) => (ch === "yaw" ? { 240: -0.3, 249: -0.1, 258: 0, 264: 0.3, 272: 0.5 }[f] : undefined),
-  // skyline: the sheets show a dense spruce row whose bases sit on the measured horizon
-  // (0.30-0.39), i.e. only ~12-20 m out, plus small round hills peeking above it
+  // skyline (T03f): the original's spruces stand 40-60 m out with their bases at the measured
+  // horizon (0.30-0.39) and their tops clipped or near the top edge: tall (12-16 m) and slender
+  // (sx ~0.4 of the stubby stand-in cone). Two rows; hills peek through the gaps behind them.
   decor: [
-    { t: "tree", p: [-7.5, -20], s: 5.6, y: -2.5 }, { t: "tree", p: [-5.0, -22], s: 4.2, y: -1.9 },
-    { t: "tree", p: [-2.6, -20.5], s: 5.8, y: -2.6 }, { t: "tree", p: [-0.2, -23], s: 4.4, y: -2.0 },
-    { t: "tree", p: [2.2, -21], s: 5.6, y: -2.5 }, { t: "tree", p: [4.6, -23.5], s: 4.2, y: -1.9 },
-    { t: "tree", p: [7.0, -20.8], s: 5.4, y: -2.4 },
-    { t: "tree", p: [-9, -29], s: 4.8, y: -2.2 }, { t: "tree", p: [-6.4, -31], s: 5.9, y: -2.7 },
-    { t: "tree", p: [-3.8, -28.5], s: 4.4, y: -2.0 }, { t: "tree", p: [-1.2, -30.5], s: 5.7, y: -2.6 },
-    { t: "tree", p: [1.4, -29], s: 4.6, y: -2.1 }, { t: "tree", p: [4.0, -31.5], s: 5.9, y: -2.7 },
-    { t: "tree", p: [6.6, -29.2], s: 4.4, y: -2.0 }, { t: "tree", p: [9.2, -31], s: 5.6, y: -2.5 },
-    { t: "hill", p: [-8, -60], s: 18 }, { t: "hill", p: [6, -70], s: 22 }, { t: "hill", p: [-1, -85], s: 26 },
-    { t: "hill", p: [12, -55], s: 14 },
+    { t: "tree", p: [-9.5, -36.5], s: 9.8, sx: 0.33, y: -4.9 }, { t: "tree", p: [-7.0, -38.5], s: 9.2, sx: 0.33, y: -4.6 },
+    { t: "tree", p: [-4.5, -36], s: 10.2, sx: 0.33, y: -5.1 }, { t: "tree", p: [-2.0, -39], s: 9.4, sx: 0.33, y: -4.7 },
+    { t: "tree", p: [0.5, -36.5], s: 10.4, sx: 0.33, y: -5.2 }, { t: "tree", p: [3.0, -39.5], s: 9.2, sx: 0.33, y: -4.6 },
+    { t: "tree", p: [5.5, -37], s: 10.0, sx: 0.33, y: -5.0 }, { t: "tree", p: [8.0, -38.5], s: 9.4, sx: 0.33, y: -4.7 },
+    { t: "tree", p: [-10.5, -56], s: 11.0, sx: 0.4, y: -5.5 }, { t: "tree", p: [-7.5, -58], s: 10.2, sx: 0.4, y: -5.1 },
+    { t: "tree", p: [-4.5, -55.5], s: 11.4, sx: 0.4, y: -5.7 }, { t: "tree", p: [-1.5, -58.5], s: 10.4, sx: 0.4, y: -5.2 },
+    { t: "tree", p: [1.5, -56], s: 11.6, sx: 0.4, y: -5.8 }, { t: "tree", p: [4.5, -58], s: 10.2, sx: 0.4, y: -5.1 },
+    { t: "tree", p: [7.5, -56.5], s: 11.2, sx: 0.4, y: -5.6 }, { t: "tree", p: [10.5, -58], s: 10.4, sx: 0.4, y: -5.2 },
+    { t: "hill", p: [-8, -70], s: 18 }, { t: "hill", p: [6, -80], s: 22 }, { t: "hill", p: [-1, -95], s: 26 },
+    { t: "hill", p: [12, -65], s: 14 },
   ],
 };
