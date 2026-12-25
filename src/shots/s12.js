@@ -134,9 +134,9 @@ export default {
   // far row for the high view (400-454), both far enough that their tops form the band at the
   // top of the picture; hills beyond. d.f = frame window.
   decor: [
-    { t: "tree", p: [4, -24], s: 3.6, f: [420, 454] },    // T15e top-right row
-    { t: "tree", p: [7.5, -30], s: 4.0, f: [420, 454] },
-    { t: "tree", p: [1.5, -20], s: 3.4, f: [420, 454] },
+    // T15s session 123: the two huge trees that stood in the middle of the empty slope right in
+    // front of the rider (f420-454) are REMOVED - the original has trees only at the top-left
+    // corner and along the top edge there (forest map f426). Adding the top-edge row is T15s2.
     { t: "tree", p: [-4.5, -12], s: 3.4, nosh: true, f: [426, 454] },  // nearer left
     { t: "tree", p: [-7, -16], s: 3.8, nosh: true, f: [426, 454] },
     { t: "tree", p: [-8, -40], s: 4.2, f: [393, 404] },    // T15e widen 393-404 row

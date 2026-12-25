@@ -1282,7 +1282,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   applied here. Done-when re-verified without a new run: the working tree is byte-identical to the
   checked code (e9e9b09; zero diff in src/ tools/ index.html) and out/check-t15u-s122.log already
   shows face/skin/boots/things/place all PASS plus the looked-at sheets.
-- [ ] **T15s The spruces, second pass.** (added from outside the loop by Claude) `trees` passes, but beside the original the
+- [~] **T15s The spruces, second pass.** (added from outside the loop by Claude) `trees` passes, but beside the original the
   trees look wrong, and some stand where it has none. New lines in `check`: `forest` (the picture in cells of 40 pixels: is
   there fir green where the original has it; both maps of every key frame are in `out/check.json` under "forest") and
   `spruce` (the model alone). `forest` agrees in 8 of 14 shots, not in S04, S05, S07, S08, S12 and S15.
@@ -1302,6 +1302,34 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     Needles grey green #454b3e to #565348.
   Done when: `check` passes forest, spruce, trees, black and seen (or seen no worse), and no other line gets worse; `object tree`
   and `compare S01 S04 S09 S12` looked at beside the original.
+  NOTE session 123 SPLIT (task too big for one session): the two explicitly-instructed placement
+  fixes landed - S12's two huge mid-slope trees (f420-454) REMOVED and S05's row mirrored to the
+  RIGHT edge - verified by a full check (out/check-t15s-s123.log). The REMAINDER is split out:
+  T15s2 = forest placement (S15 row right is MANDATORY, 0.28 < the 0.5 floor, plus S04 big tree
+  left, S07 middle tree, S12 top-edge row, S12 soft shade bands); T15s3 = the spruce MODEL bough
+  rebuild + spruce gate. forest cannot pass until S15 is fixed (a miss below 0.5 fails the line
+  regardless of the 3-miss allowance).
+- [ ] **T15s2 Forest placement: S15, S04, S07, S12 top edge + S12 shade.** (split of T15s session 123)
+  Work with the maps in `out/check.json` under "forest" (18x32 cells of 40px, `original` vs `yours`):
+  S15 f488-on the row must move to the RIGHT (original cols 10-17 rows 2-13; mine reads left-middle-
+  low) - MANDATORY, S15 k=0.28 is below the 0.5 floor so forest fails until it is fixed. S04 f90 needs
+  its big tree wall left of the middle (x 40-640, y 0-640). S07 f186 move the right mass left/down and
+  add a tree at the middle (x 240-360, y 360-520). S12 add trees along the TOP edge / top-left corner
+  (the middle ones are gone). S12 shade: soft pale violet bands from the left edge, not grey hard
+  edges. Never squeeze a tree (sx 0.5-0.66 = pillars); the original's are 0.42-0.5 wide:high, uniform.
+  Done when: `check` passes forest (<=3 misses, none <0.5) and trees/black/seen no worse and no other
+  line gets worse; `compare S04 S12 S15` looked at beside the original.
+- [ ] **T15s3 The spruce model: boughs and the slender bright tip.** (split of T15s session 123)
+  Rebuild src/models/tree.js from tier-cones to the reference's boughs (reference/objects/trees.jpg
+  f90/f240): each bough a flat drooping tongue of needles ~1/4 of the tree's width long with one thick
+  round snow pillow on its outer two thirds half sunk, needles below; ~9 rows, 10 boughs low to 4 high,
+  each row half a step off so they tile like roof tiles; outline = a row of bough tips; tip = a slender
+  WHITE cone, no discs under it; 4-6 dark-red balls #8c1d26 0.07 of the width under bough tips; needles
+  grey green #454b3e..#565348. The `spruce` gate measures the TOP SIXTH only: wide=W/H in [0.4,0.62],
+  top=widest-row-in-top-sixth / W <= 0.3 (slender tip, no discs), snow=bright(L>62) fraction in the top
+  sixth >= 0.75 (currently 0.46 / 0.35 / 0.68 - the tip must lose its discs and go bright). Keep the
+  trees-gate dark share and black/seen/colour no worse. Done when: `check` passes spruce and trees/black
+  no worse; `object tree` beside trees.jpg shows boughs, not a cone stack.
 - [ ] **T15r The closing map beside the original.** (added from outside the loop by Claude) These are the last four seconds, and
   they look very different. New line `map`, all numbers are measured in f560, f618 and f660:
   - Things: the original shows the front of each one, 15 to 35 degrees from above: house with door, windows and snow on the

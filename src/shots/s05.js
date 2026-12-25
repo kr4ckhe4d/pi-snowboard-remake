@@ -56,11 +56,13 @@ export default {
     boardOff: track([[120, [-0.11, -0.04, 0.05]], [126, [-0.06, -0.15, -0.01]], [134, [-0.15, -0.02, 0.45]]])
   },
   decor: [
-    { t: "tree", p: [-0.9, -10], s: 1.6 },   // T15e left horizon row
-    { t: "tree", p: [-1.5, -12.5], s: 1.8 },
-    { t: "tree", p: [-0.3, -12], s: 1.4 },
-    { t: "tree", p: [-2.2, -15], s: 1.9 },
-    { t: "tree", p: [-2.5, -11], s: 1.4 }, { t: "tree", p: [1, -12], s: 1.5 }, { t: "tree", p: [3, -14], s: 1.2 },
+    // T15s session 123: the original f120 has its tree mass at the RIGHT edge (cols 12-17),
+    // not the left; the row is mirrored to +x with one lone tree kept left (row 8 col 4)
+    { t: "tree", p: [0.9, -10], s: 1.6 },
+    { t: "tree", p: [1.6, -12.5], s: 1.8 },
+    { t: "tree", p: [2.3, -15], s: 1.9 },
+    { t: "tree", p: [2.6, -11], s: 1.4 }, { t: "tree", p: [1.9, -13.5], s: 1.5 },
+    { t: "tree", p: [-1.2, -12], s: 1.4 },
     { t: "hill", p: [5, -26], s: 4.5 },
   ],
 };
