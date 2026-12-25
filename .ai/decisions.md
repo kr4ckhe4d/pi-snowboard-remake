@@ -2262,3 +2262,14 @@ final fix commit).
   unchanged. Groove depth is subtle at film scale (head 100-280 px); judged good on f125 crops.
 - Muzzle vertex normals are now recomputed (computeVertexNormals) - the pear taper previously
   shaded with stale normals; no gate moved (skin/cloth/face unchanged or improved).
+
+## Session 123 (T15u tick correction + start T15s)
+- T15u was substantively DONE in s122 (full check on this exact code, sheets reviewed) but the
+  final commit 3112ba4 only rewrote handoff.md and never applied the [x] tick in tasks.md, even
+  though the handoff claimed "ticked [x]" and pointed session 123 at T15s. Ticked it here. No new
+  check run for T15u: `git diff e9e9b09 HEAD` shows zero changes under src/ tools/ index.html, so
+  the working tree is byte-identical to what out/check-t15u-s122.log measured (face/skin/boots/
+  things/place all PASS). Re-running a deterministic check on unchanged code adds no information.
+- Task pick: with T15u closed, the first [ ] task with real work left is T15s (the handoff's own
+  "Next step" names it). T15u is not "worked on" here beyond the tick - its film changes landed in
+  s122 - so taking T15s does not start two tasks; it continues the one the handoff queued.

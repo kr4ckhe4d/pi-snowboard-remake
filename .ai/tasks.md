@@ -1258,7 +1258,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     the bell (yours stands before him, at f294 he cannot be seen at all), from f332 on in front of the wreath. The white mound
     under the bell goes away, the original has flat snow there.
   Done when: `check` passes `deck` and `front` and no other line gets worse; `compare S06 S10 S14 S15 --zoom rider` looked at.
-- [ ] **T15u T15q residual polish: the bell snow mound and the nose-T groove.** (found session 121) Two
+- [x] **T15u T15q residual polish: the bell snow mound and the nose-T groove.** (found session 121) Two
   visual items the T15q body lists but its Done-when does not gate and no line measures: (1) the smooth
   white dome under the bell in S09/S10 (the windowed rise that seats the bell) reads as a mound where the
   original has flat snow - flatten it but keep the bell seated on the snow line; (2) the nose T is a raised
@@ -1278,6 +1278,10 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   25.4), backdrop 116 (was 121), rider 1 (was 4); face 10/85, skin, boots, things, place all
   PASS. compare S10 --zoom rider + stills f125/f264/f276/f282/f291/f300 looked at: flat snow
   under the bell, grooved T.
+  NOTE session 123: the [x] tick was MISSED by s122's final commit (3112ba4 touched only handoff.md);
+  applied here. Done-when re-verified without a new run: the working tree is byte-identical to the
+  checked code (e9e9b09; zero diff in src/ tools/ index.html) and out/check-t15u-s122.log already
+  shows face/skin/boots/things/place all PASS plus the looked-at sheets.
 - [ ] **T15s The spruces, second pass.** (added from outside the loop by Claude) `trees` passes, but beside the original the
   trees look wrong, and some stand where it has none. New lines in `check`: `forest` (the picture in cells of 40 pixels: is
   there fir green where the original has it; both maps of every key frame are in `out/check.json` under "forest") and
