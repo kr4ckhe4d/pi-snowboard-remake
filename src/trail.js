@@ -167,7 +167,8 @@ function buildGroove(path) {
   g.setAttribute("color", new THREE.BufferAttribute(col, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
-  const m = new THREE.MeshStandardMaterial({ color: "#ded5d7", vertexColors: true, roughness: 0.95 });
+  // the groove is snow: no shade fill (T15d)
+  const m = new THREE.MeshStandardMaterial({ color: "#ded5d7", vertexColors: true, roughness: 0.95, userData: { nofill: true } });
   const mesh = new THREE.Mesh(g, m);
   mesh.receiveShadow = true;
   mesh.castShadow = false;

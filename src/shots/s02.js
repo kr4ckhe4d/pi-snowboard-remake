@@ -13,13 +13,20 @@ export default {
   lens: 0.05,
   // T05 session 21: top left read (126,129,161) vs the original's (135,147,180) once the wide
   // halo was narrowed: the top colour goes a shade lighter and bluer
-  sky: { top: "#7f92b4", hor: "#a89ab8", cloud: "#d8bcc8", cloudAmt: 0.25, sunDir: [0.24, 0.09, -0.97], sunCol: "#ffcf9e", sunAmt: 1.0 },
+  // T15d: the sun itself stands in the picture, right of the rider, behind the backlit tree
+  // (the original's f32-49: a warm glow at the picture's right, the tree a bright silhouette);
+  // azimuth 6.4 deg right, elevation 7.6 deg puts the glow at x ~627 of 720
+  sky: { top: "#7f92b4", hor: "#a89ab8", cloud: "#d8bcc8", cloudAmt: 0.25, sunDir: [0.11, 0.13, -0.985], sunCol: "#ffcf9e", sunAmt: 1.0 },
   snow: 0.92,
   // T05: the sunset shot: the sun stands low right, behind a tree; pink and purple everywhere.
   // The original's snow reads (185,165,186) and its sky (154,156,184): the pink lives around the
   // glow, the rest stays blue-purple, so the fill/ambient are lavender, not rose.
   light: {
-    sunColor: "#ffcbba", sunInt: 6.4, sunPos: [0.75, 0.16, -0.65],
+    // T15d: the sun light comes from the same direction as the glow - behind the rider and a
+    // touch right, low (elevation 8 deg): a backlight with a warm rim on his right side
+    sunColor: "#ffcbba", sunInt: 6.4, sunPos: [0.4, 0.5, -3.4],
+    // the warm rim light rides on layer 1 (the rider's layer): a warm edge on the rider only
+    rimColor: "#ff8a5e", rimInt: 2.4, rimPos: [2.6, 1.1, -2.6],
     // T05 session 21: hemiInt 0.62 / ambInt 0.14 tried to deepen the original's long rider
     // shadow (rows 950-1250 left (179,163,187)): the remake has NO shadow there at all (botL ==
     // botR) - it is a shape/spray miss (T15), and the weaker shade light only darkened the
@@ -75,7 +82,9 @@ export default {
   },
   decor: [
     // T05: the sunset trees stand in the glow: backlit snow, pale lavender, not dark fir
-    { t: "tree", p: [-3.5, -9], s: 1.2, look: "glow" }, { t: "tree", p: [2.8, -10], s: 1.4, look: "glow" }, { t: "tree", p: [0.5, -13], s: 1.0, look: "glow" },
+    // T15d: the right tree stands where the original's backlit one does (azimuth ~7 deg right,
+    // the sun glow behind its top); the left pair frames the rider as in f49
+    { t: "tree", p: [-3.5, -9], s: 1.2, look: "glow" }, { t: "tree", p: [1.3, -10], s: 1.2, look: "glow" }, { t: "tree", p: [0.5, -13], s: 1.0, look: "glow" },
     { t: "hill", p: [5, -20], s: 4 }, { t: "hill", p: [-4, -24], s: 3.5 },
   ],
 };

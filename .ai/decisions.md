@@ -1168,3 +1168,12 @@ Session 7 (T03a finish, strips S09-S11):
   size/place/face/stance all re-verified PASS.
 - black gate 17->18 frames (S05 120/126/134 8%->10%): the darker face albedo sinks shaded head
   pixels below L12. black was FAILING at baseline and is owned by T15d (shade fill); accepted, noted.
+- T15d s66: shade fill = uniform emissive (own colour x FILL_T/luminance) + albedo cut, not a fill
+  light: a light would reach the snow (task says everything except snow) and cannot be darker-
+  selective; emissive with k = T/lum gives every colour the same shade lift, larger k for dark
+  colours as the task asks. Snow excluded by userData.nofill markers (ground, banks, hills, shade
+  casters, tree snow pillows, groove).
+- T15d s66: S02 sun placed in picture right (azimuth 6.4 deg, elevation 7.6 deg) behind the moved
+  backlit tree + a warm rim DirectionalLight on layer 1 that only the rider carries - the task asks
+  for "the sun itself, right of the rider, and its warm rim light"; a light on its own layer keeps
+  the snow out of it.

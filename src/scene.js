@@ -97,13 +97,17 @@ export function buildScene() {
   const fill = new THREE.DirectionalLight("#b0c4e0", 0.5);
   fill.position.set(5, 3, -2);
   const amb = new THREE.AmbientLight("#cfd8e8", 0.15);
-  scene.add(hemi, sun, sky, fill, amb);
+  // T15d: the warm rim light of a shot (S02): alone on layer 1, and the rider carries layer 1,
+  // so only the rider ever sees it (the intersect of the two layer masks is layer 1)
+  const rim = new THREE.DirectionalLight("#ff8a5e", 0);
+  rim.layers.set(1);
+  scene.add(hemi, sun, sky, fill, amb, rim);
 
   const surf = makeSnowSurface();
   const ground = new THREE.Mesh(
     new THREE.CircleGeometry(400, 64),
     new THREE.MeshStandardMaterial({
-      color: SNOW_COLOR, roughness: 1,
+      color: SNOW_COLOR, roughness: 1, userData: { nofill: true },
       normalMap: surf.normalMap, normalScale: new THREE.Vector2(0.55, 0.55),
       map: surf.map,
     })
@@ -112,5 +116,5 @@ export function buildScene() {
   ground.receiveShadow = true;
   scene.add(ground);
 
-  return { scene, sun, hemi, sky, fill, amb, ground };
+  return { scene, sun, hemi, sky, fill, amb, ground, rim };
 }

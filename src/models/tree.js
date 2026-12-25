@@ -264,6 +264,8 @@ export function lookMaterials(look) {
       bauble: std("#5e0f33", 0.22), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 0.95) }),
     };
   }
+  // T15d: the snow pillows on a tree are snow - they keep the sky's light, no shade fill
+  mats.snow.userData.nofill = true;
   MAT_CACHE.set(look, mats);
   return mats;
 }

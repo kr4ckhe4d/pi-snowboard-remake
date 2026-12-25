@@ -618,7 +618,15 @@ place, size, boots, side, slope and steady kept passing. How you solve them is u
   - No neck: the chin sits in the collar. Arms short and plump. Trousers short and wide, reaching into the boots; boots with
     shaft, toe, dark sole and two buckled straps, not striped balls.
   Done when: `check` passes `skin` and no line that passed fails; on those sheets it is the same character at a glance.
-- [ ] **T15d Light in the shade, colours of the things.** `black`: the original has almost no black. Its shade is soft and
+- [~] **T15d Light in the shade, colours of the things.** NOTE session 66 PARTIAL - the shade fill
+  (src/shadefill.js: emissive = own colour x FILL_T/luminance, albedo cut keeps the lit side;
+  snow and already-emissive materials excluded) makes `black` PASS (all 18 formerly failing frames
+  0.0-4.2%); S02 got its sun in picture right + warm rim light (rim on its own layer, rider only).
+  LEFT: skin hood/muzzle re-tune after the fill lifted them (22/15 apart), the nine things albedos
+  (all too light now), labels contrast (beanie 392, banner2027 513), S02 colour 23.8 (my sun/rim
+  change), the shape notes + four object sheets; and the NEW tool gates (a0f7ea8: between/shape/
+  posture + stricter place/slope/horizon) have no baseline yet - stashed-tree check run first.
+  `black`: the original has almost no black. Its shade is soft and
   coloured, because sunlit snow throws light back. Yours sinks to black away from the sun: the rider in S02 and S05,
   the stocking in S08, trees, rider and house in S12. Give everything except the snow light that does not come from the
   sun (for instance emissive = own colour x a factor, larger for dark colours), then set the sunlit side back to where

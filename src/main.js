@@ -23,6 +23,7 @@ import { makeBanner, makeBannerPosts } from "./models/banner.js";
 import { loadFonts } from "./text.js";
 import { TEXTS, GLOW_NAMES, glowAt } from "./labels.js";
 import { makeFilm } from "./film.js";
+import { shadeFill } from "./shadefill.js";
 import SHOT_MODULES from "./shots/index.js";
 
 const W = 720, H = 1280;
@@ -38,7 +39,7 @@ renderer.setPixelRatio(1);
 renderer.setSize(W, H, false);
 if (filmMode) document.body.classList.add("film");
 
-const { scene, sun, sky, hemi, fill, amb, ground } = buildScene();
+const { scene, sun, sky, hemi, fill, amb, ground, rim } = buildScene();
 const camera = new THREE.PerspectiveCamera(34, W / H, 0.1, 600);
 // T05: the sky dome and the air/surface snow live in the main scene; the stage has its own light
 const skyDome = makeSky();
@@ -75,6 +76,11 @@ function applyLight(mod) {
   fill.intensity = L.fillInt ?? 0.5;
   amb.color.set(L.ambColor || "#cfd8e8");
   amb.intensity = L.ambInt ?? 0.18;
+  // T15d: the warm rim light of a shot (S02's sunset): on its own layer, so it touches the
+  // rider and nothing else - the snow keeps its own light
+  rim.color.set(L.rimColor || "#ff8a5e");
+  rim.intensity = L.rimInt ?? 0;
+  if (L.rimPos) rim.position.set(...L.rimPos);
   // T05: the original's snow reads different bright in different shots (keys.json snowLit runs
   // from 185 in S13 to 229 in S16), so each shot may scale the snow albedo
   ground.material.color.set(SNOW_COLOR).multiplyScalar(mod.snow ?? 1);
@@ -94,7 +100,7 @@ function shadeGroup(mod) {
     // is a clean wide band across the snow, the blue band of the original
     const m = new THREE.Mesh(
       s.box ? new THREE.BoxGeometry(1, 1, 1) : new THREE.ConeGeometry(r, h, 8),
-      new THREE.MeshStandardMaterial({ color: "#2c4a3e", roughness: 1 })
+      new THREE.MeshStandardMaterial({ color: "#2c4a3e", roughness: 1, userData: { nofill: true } })
     );
     if (s.box) {
       m.scale.set(s.w ?? 20, h, 0.6);
@@ -174,6 +180,10 @@ for (const root of [rider.root, ...Object.values(objects), ...Object.values(extr
     o.castShadow = !m.transparent;
     o.receiveShadow = true;
   });
+// T15d: the shade fill - light that does not come from the sun on everything that is not snow
+for (const root of [rider.root, ...Object.values(objects), ...Object.values(extras)]) shadeFill(root);
+// T15d: the rider carries layer 1 so a shot's warm rim light (rim.layers = 1) reaches it only
+rider.root.traverse(o => { if (o.isMesh) o.layers.enable(1); });
 
 // the focus point of the lens and of the shadow cameras: the rider's head, or where the
 // camera looks when the shot has no rider in it
@@ -207,7 +217,7 @@ function decorGroup(mod) {
       const top = d.top ?? 1;
       const b = new THREE.Mesh(
         new THREE.BoxGeometry(1, 1, 1),
-        new THREE.MeshStandardMaterial({ color: new THREE.Color(SNOW_COLOR).multiplyScalar(mod.snow ?? 1), roughness: 1 })
+        new THREE.MeshStandardMaterial({ color: new THREE.Color(SNOW_COLOR).multiplyScalar(mod.snow ?? 1), roughness: 1, userData: { nofill: true } })
       );
       b.scale.set(d.w ?? 60, top + 2, d.d ?? 12);
       b.position.set(d.p[0], (top - 2) / 2, d.p[1]);
@@ -217,7 +227,7 @@ function decorGroup(mod) {
     } else if (d.t === "hill") {
       const h = new THREE.Mesh(
         new THREE.SphereGeometry(1, 24, 16),
-        new THREE.MeshStandardMaterial({ color: new THREE.Color(SNOW_COLOR).multiplyScalar(mod.snow ?? 1), roughness: 1 })
+        new THREE.MeshStandardMaterial({ color: new THREE.Color(SNOW_COLOR).multiplyScalar(mod.snow ?? 1), roughness: 1, userData: { nofill: true } })
       );
       const sy = d.sy || 0.55;
       h.scale.set(d.s, d.s * sy, d.s * 0.8);
@@ -277,6 +287,7 @@ function decorGroup(mod) {
   }
   g.userData.win = win;
   scene.add(g);
+  shadeFill(g); // T15d: the shot's trees get the shade fill too (banks and hills are snow: nofill)
   decorCache.set(mod.id, g);
   return g;
 }
