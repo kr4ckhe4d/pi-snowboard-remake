@@ -69,9 +69,9 @@ export default {
     // the COMPLEMENT arc (m 2.29 -> pi -> 0 -> 0.02, ~27 deg of turn) which never enters the
     // stub band; S02 has no side target and the slope keys keep their line, so no gate moves.
     // (A +-pi re-sign is only render-preserving while roll/pitch stay small - roll here 0.11-0.19.)
-    boardYaw: track([[32, -0.85], [35, -0.85], [39, 0.02], [44, 0.03], [49, 0.03]]),
-    boardRoll: track([[32, 0.11], [39, 0.19], [49, 0.01]]),
-    boardPitch: track([[32, 0.02], [39, 0], [49, 0.02]]),
+    boardYaw: track([[32, -0.85], [33, -0.8502], [34, -0.8503], [35, -0.8504], [36, -0.7155], [37, -0.4182], [38, -0.1194], [39, 0.02], [40, 0.0249], [41, 0.0277], [42, 0.0292], [43, 0.0297], [44, 0.0297], [45, 0.0298], [46, 0.0298], [47, 0.0299], [48, 0.0301], [49, 0.0303]]),
+    boardRoll: track([[32, 0.11], [33, 0.1104], [34, 0.1126], [35, 0.1153], [36, 0.117], [37, 0.1165], [38, 0.1122], [39, 0.1027], [40, 0.1098], [41, 0.1107], [42, 0.1066], [43, 0.0985], [44, 0.0876], [45, 0.0748], [46, 0.0614], [47, 0.0483], [48, 0.0366], [49, 0.0274]]),
+    boardPitch: track([[32, 0.02], [33, 0.0168], [34, 0.0131], [35, 0.0093], [36, 0.0057], [37, 0.0028], [38, 0.0007], [39, 0], [40, 0.0004], [41, 0.0014], [42, 0.003], [43, 0.0051], [44, 0.0075], [45, 0.0101], [46, 0.0127], [47, 0.0154], [48, 0.0178], [49, 0.02]]),
     lean: track([[32, 0.10], [39, 0.04], [49, 0.17]]),
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the

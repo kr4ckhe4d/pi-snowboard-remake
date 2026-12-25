@@ -2392,3 +2392,23 @@ final fix commit).
   turned() (A_FLIP = Ry(pi) about the board's upright leaves col 1 unchanged; turned() reads a pure
   Ry(180) as zero) - smoke verified 22 of 23 moved frames still render err 0.0. It only matters
   through the body derivation (toe direction). Do not "fix" moved flips per se.
+
+## Session 130 (T15v finished)
+- Fast frames became a soft budget (2D DP over cost+fast-count) instead of a hard per-frame cap: the baseline's
+  own flip-boundary spikes (S15 f498 68 deg, S07 boundaries) make a hard cap unsolvable, and the gate allows 15
+  fast frames of 517 with a ~76 deg worst case. The physically meaningful hard cap kept is the RAW roll rate
+  (20 deg/frame, 45 inside jump windows) - the DP controls that.
+- Scan-grid candidates now MERGE with the exact branches instead of replacing them: the minimal-turn DP cost can
+  then trade err 0 at |d| 40 against err ~14 at |d| 0 per frame, which is what finally gave S07 a chain under its
+  480 deg TURN budget.
+- Node cost = 60*err^2 + 200*|d| (+ cliff above err 15): err-dominant so an exact branch beats a 1-degrees-over
+  borderline pick (the lean gate rounds, err 14.9 is one rendering degree from a miss); |d| term keeps the roll
+  minimal among similar err (body safety + small boundary spikes). S07's TURN budget still forces err 14.2-14.9
+  at f180/192/204 - accepted, they pass, and the budget allows 8 misses.
+- Shots with no legal chain keep the baseline roll (d = 0) rather than an illegal path; in the end every shot
+  found a chain (S07 at the EDGE-180 rung).
+- Kept the ground edge misses (S07 198/200/202, S08 232/234 = 5 of 242, limit 7) instead of forcing edge <= 40
+  everywhere: forcing it fights the TURN budget (S07 459/480) and the lean fixes; the gate's own budget exists
+  for exactly this. Left for T15v2 to improve.
+- Flip movement at f309/f315 (typed roll crossed the flip threshold) accepted: see/side/edge/turned() are
+  flip-invariant (s129 gotcha), the deck still faces the same way; only the board graphic spins 180 deg.

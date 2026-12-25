@@ -1282,7 +1282,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   applied here. Done-when re-verified without a new run: the working tree is byte-identical to the
   checked code (e9e9b09; zero diff in src/ tools/ index.html) and out/check-t15u-s122.log already
   shows face/skin/boots/things/place all PASS plus the looked-at sheets.
-- [~] **T15v How the board lies on the snow.** (added from outside the loop by Claude; T15v, T15w and T15x come before T15s3 and
+- [x] **T15v How the board lies on the snow.** (added from outside the loop by Claude; T15v, T15w and T15x come before T15s3 and
   everything below) NOTE session 128 PARTIAL: baseline check run (out/check-t15v-s128-base.log: the 13 pre-existing
   fails, lean 26/60, ground 8/242 with edge 42-50 at S07 202 / S08 232 / S10 332 + key 204). scripts/solve-lean.mjs
   WRITTEN (phase 1 measure+solve, phase 2 --type) but NOT yet run with the final version: phase 1 ran once with the
@@ -1314,6 +1314,20 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     look a little elsewhere afterwards and some legs may be short: that belongs to T15w, the next task.
   Done when: `check` passes `lean`, `ground`, `side`, `slope`, `steady`, `boots` and `deck`; `compare S04 S07 S10 --zoom rider` looked
   at: at f90, f204, f342 and f348 the board lies on the snow (or in the air) the way the original's does.
+  NOTE session 130 DONE: solver finished (2D DP over cost+fast-count, rung ladder EDGE 35/40/180 x CAP 45/30/180,
+  soft fast budget, err-dominant node cost, scan grid merged with the exact branches) and typed into s02..s15.
+  out/check-t15v-s130-run1.log: lean PASS 2/60, ground PASS 5/242, side 1/46, slope 80/80, steady, boots 259/259,
+  deck PASS; the 11 remaining fails are all baseline fails (build rider extra map face backdrop alike portrait
+  sharp furrow colour) - no new failing line. smoke-lean-s130-run1: 2/60 misses as predicted. Sheets moments-
+  rider-1.jpg (f90/f204/f342/f348) looked: board on the snow (f348 in the jump window) with its top deck showing,
+  never the underside standing in the air. Solver and typed tracks committed.
+- [ ] **T15v2 The last lean misses and the S07 edge frames.** (added session 130) T15v passes every gate but two key
+  frames still miss `lean` and S07 keeps three `ground` edge misses: f90 (S04, err 16 - remake +12, original +28,
+  one degree over the limit) and f348 (S10, err 35 - remake -16, original +19; inside the jump window 346-360 where
+  the raw-rate cap is 45, so a bigger roll is legally possible), plus ground edge 40-69 at f198/f200/f202 (S07, the
+  baseline's own 42-48 region the minimal-turn roll cannot reach). Budgets: 8 of 60 lean, 7 of 242 ground; now 2 and 5.
+  Done when: `check` still passes lean/ground/side/slope/steady/boots/deck with lean misses <= 1 of 60 and ground
+  misses <= 3 of 242, no new failing line, and the f90/f348 sheets show the deck at the original's angle.
 - [ ] **T15w The head: his face, its size and where he looks.** (added from outside the loop by Claude) The eye goes to his face
   first and nothing measured it until now. New line `portrait`: the head is scaled to its own box and compared with the
   original's cell by cell; you have 13.4, the trial 10.3, wanted 11.2. `face` is stricter (the T within 0.13 of the head box, 15
