@@ -330,7 +330,7 @@ export function lookMaterials(look) {
     mats = {
       // session 61: the lit look's bodies sit ~5-8 L over the original's tree band at every
       // S17 frame (worst cell x40 y600); a touch darker snow and fir close most of it
-      wood: std("#6a4630", 0.95), fir: std("#a2aca6", 0.95, tex), snow: std("#ced5dc", 0.85),
+      wood: std("#6a4630", 0.95), fir: std("#66716b", 0.95, tex), snow: std("#d4d2d6", 0.85),
       // driven hard (above the bloom threshold by a wide margin) so the closing map's
       // defocus leaves them as the original's warm bokeh spots instead of a faint tint
       // ~2.7 linear: bright as the original's dots (peak ~230 sRGB) without the top of the

@@ -3149,3 +3149,29 @@ final fix commit).
   the additive glow over the bright snow to a flat white rope; the new gold keeps glow 4.4 (floor 3)
   while reading warm. (An intermediate steeper-fall attempt dropped glow to 2.9 - the ring b needs the
   shallow fall; do not raise uFall above ~0.8.)
+
+## Session 169 (T15r2 finish: the map's light package, the side rows, the greeting weight)
+
+- The map colour regression (S17 10.3 -> 11.4 after s168) was NOT the lean or the blur: a
+  per-cell replica of the colour gate (scripts/t15r2-colour.py) put it entirely in the two edge
+  columns (the side tree rows), e ~20-25 vs 4-8 in the middle. The original's wall is a
+  continuous chain of crowns whose cracks read L50-60; s168's near-side sun lit every
+  camera-facing crown so overlaps read white-on-white (57% of the band over L80 vs the
+  original's 18%), and the gaps between my sparse crowns showed bright snow where the original
+  shows fir. Fixed as a package: far-side sun [-6,7.5,-7], rose sunColor #ffe9e0, shade rig
+  darkened (hemi 0.5 / fill 0.28 / sky 0.42 / amb 0.12), rose snowTint #d8cccc, side rows
+  x1.28 + 7 gap trees, lit fir #66716b. S17 9.2, S16 10.1, map gate still passes all six.
+- Elevation 9 was tried to shorten the shadow wedges and REVERTED in the same session: it drops
+  shade (the original HAS 11.9% shade, more than my 8.9) and pushed glow 660 to 2.7, below its
+  floor of 3. The wedges stay a residual.
+- The map rows were re-derived from map.json, not by eye: scripts/t15r2-rowfit.py unprojects all
+  40 tree boxes with the S17 camera (validated against two known banner/gift projections) and
+  diffs against the decor list - the placements were already 1:1, so the sparseness was crown
+  size and gap fill, not missing boxes.
+- The greeting's missing weight is stroke width, not size: the original's ink covers ~1.35x the
+  pixels of a plain fill in the same measured box; a round strokeText pass (lw 7) before the ink
+  crop restores it (29k vs 28k ink px at 660 after). CRIMSON deepened to #980d46 so the final
+  tone matches the original's (154,47,80) instead of (149,27,78).
+- f526's 17.5 colour is left alone: its error is the horizon world (bright hill/tree band the
+  original keeps darker) plus a thin groove stripe in column x280-360; both pre-existing, and
+  the colour line already fails on its worst frame f126 (18.3), so fixing f526 changes no gate.

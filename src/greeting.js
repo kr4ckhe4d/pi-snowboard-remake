@@ -14,7 +14,7 @@ const LINE2 = { text: "New year. New peaks.", box: [170, 676, 548, 716], font: `
 // purple (137,51,98) at 639; a smoothstep over 636-642 left it at half opacity there (pale pink).
 // The colour ramp purple->crimson 639-648 is unchanged.
 const FROM = 636, TO = 639;
-const CRIMSON = new THREE.Color("#90003f"), PURPLE = new THREE.Color("#893362");
+const CRIMSON = new THREE.Color("#980d46"), PURPLE = new THREE.Color("#893362");
 const GREEN = new THREE.Color("#2e7d64");
 
 function inkTexture(line) {
@@ -28,6 +28,13 @@ function inkTexture(line) {
   g2.textAlign = "center"; g2.textBaseline = "middle";
   g2.fillStyle = "#ffffff";
   g2.fillText(line.text, cv.width / 2, cv.height / 2);
+  // T15r2 s169: the original's line 1 carries ~1.35x the ink of a plain fill in the same box
+  // (thicker brush strokes); a round stroke pass adds the weight before the ink crop sizes it
+  g2.lineWidth = 7;
+  g2.lineJoin = "round";
+  g2.lineCap = "round";
+  g2.strokeStyle = "#ffffff";
+  g2.strokeText(line.text, cv.width / 2, cv.height / 2);
   const d = g2.getImageData(0, 0, cv.width, cv.height).data;
   let x1 = cv.width, y1 = cv.height, x2 = 0, y2 = 0;
   for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) {

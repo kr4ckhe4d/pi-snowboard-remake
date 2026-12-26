@@ -38,9 +38,18 @@ export default {
   bloom: [0.16, 0.12],
   // T15r2: the original's map sun stands higher (its thing shadows are short and soft to the
   // right); the low default sun (17.6 deg) laid long hard wedges across the snow. The elevation
-  // is raised and the intensity cut so the snow keeps its brightness; the front faces keep
-  // their light because the sun also moves towards the camera side
-  light: { sunPos: [-6, 5.5, 7], sunInt: 3.95 },
+  // is raised and the intensity cut so the snow keeps its brightness.
+  // T15r2 s169: the sun stands on the FAR side (-z) like the original's: its shadows fall to
+  // the right and towards the camera, and the camera-facing sides of the tree crowns and the
+  // things go into shade - the dark cracks between the snow pillows that bring the side tree
+  // rows down to the original's L43-56 (with the near-side sun every overlap read white-on-white)
+  // T15r2 s169: the map's shade rig is darker than the world's: the original's tree-crown
+  // shade sides read L50-60 (the band's dominant mode) where the world rig's sky+hemi+fill
+  // left every shaded face at L70-90 (57% of the side band over L80)
+  light: { sunPos: [-6, 7.5, -7], sunInt: 3.95, sunColor: "#ffe9e0", hemiInt: 0.5, fillInt: 0.28, skyInt: 0.42, ambInt: 0.12 },
+  // T15r2 s169: the original's map snow is rose (#d8cccc), the world's neutral #ded5d7 read
+  // +5 b (yellow) on the map cells where the original's reads b -1..+3
+  snowTint: "#d8cccc",
   // T15h3: the resting map spans 22.1-27 m from the camera; focus 60 left the near 2027 banner
   // ~3 px of lens blur and its digits read as a smudge. Focus at the map centre keeps every
   // cloth sharp (the geometry gates do not see sharpness; only the eyes do).
@@ -70,25 +79,32 @@ export default {
     banner2027: track([[555, [-0.29, 0, 23.6]], [674, [-0.29, 0, 23.6]]]),
   },
   decor: [
-    { t: "tree", look: "lit", nosh: true, p: [-3.8, 24.6], s: 0.81, y: -0.14 }, { t: "tree", look: "lit", nosh: true, p: [3.5, 23.0], s: 1.46, y: -0.24 },
-    { t: "tree", look: "lit", nosh: true, p: [4.2, 21.6], s: 1.21, y: -0.2 }, { t: "tree", look: "lit", nosh: true, p: [3.4, 21.0], s: 0.77, y: -0.13 },
-    { t: "tree", look: "lit", nosh: true, p: [4.2, 20.3], s: 0.74, y: -0.12 }, { t: "tree", look: "lit", nosh: true, p: [3.5, 20.1], s: 0.97, y: -0.16 },
-    { t: "tree", look: "lit", nosh: true, p: [4.4, 19.5], s: 0.85, y: -0.14 }, { t: "tree", look: "lit", nosh: true, p: [4.6, 18.8], s: 0.67, y: -0.11 },
-    { t: "tree", look: "lit", nosh: true, p: [4.4, 18.1], s: 0.90, y: -0.15 }, { t: "tree", look: "lit", nosh: true, p: [3.5, 18.0], s: 0.94, y: -0.15 },
-    { t: "tree", look: "lit", nosh: true, p: [3.7, 16.9], s: 0.77, y: -0.13 }, { t: "tree", look: "lit", nosh: true, p: [4.5, 16.2], s: 0.74, y: -0.12 },
-    { t: "tree", look: "lit", nosh: true, p: [4.0, 15.6], s: 0.86, y: -0.14 }, { t: "tree", look: "lit", nosh: true, p: [4.1, 14.8], s: 0.76, y: -0.13 },
-    { t: "tree", look: "lit", nosh: true, p: [4.9, 15.4], s: 0.67, y: -0.11 }, { t: "tree", look: "lit", nosh: true, p: [4.8, 13.8], s: 0.99, y: -0.17 },
-    { t: "tree", look: "lit", nosh: true, p: [4.0, 13.6], s: 0.85, y: -0.14 }, { t: "tree", look: "lit", nosh: true, p: [4.1, 12.5], s: 1.17, y: -0.19 },
-    { t: "tree", look: "lit", nosh: true, p: [3.8, 11.5], s: 1.30, y: -0.22 }, { t: "tree", look: "lit", nosh: true, p: [4.5, 10.0], s: 1.42, y: -0.24 },
-    { t: "tree", look: "lit", nosh: true, p: [3.2, 9.4], s: 1.66, y: -0.28 }, { t: "tree", look: "lit", nosh: true, p: [4.4, 8.4], s: 1.22, y: -0.2 },
-    { t: "tree", look: "lit", nosh: true, p: [3.5, 7.4], s: 0.49, y: -0.08 }, { t: "tree", look: "lit", nosh: true, p: [5.4, 8.3], s: 0.97, y: -0.16 },
+    { t: "tree", look: "lit", nosh: true, p: [-3.8, 24.6], s: 1.04, y: -0.14 }, { t: "tree", look: "lit", nosh: true, p: [3.5, 23.0], s: 1.87, y: -0.24 },
+    { t: "tree", look: "lit", nosh: true, p: [4.2, 21.6], s: 1.55, y: -0.2 }, { t: "tree", look: "lit", nosh: true, p: [3.4, 21.0], s: 0.99, y: -0.13 },
+    { t: "tree", look: "lit", nosh: true, p: [4.2, 20.3], s: 0.95, y: -0.12 }, { t: "tree", look: "lit", nosh: true, p: [3.5, 20.1], s: 1.24, y: -0.16 },
+    { t: "tree", look: "lit", nosh: true, p: [4.4, 19.5], s: 1.09, y: -0.14 }, { t: "tree", look: "lit", nosh: true, p: [4.6, 18.8], s: 0.86, y: -0.11 },
+    { t: "tree", look: "lit", nosh: true, p: [4.4, 18.1], s: 1.150, y: -0.15 }, { t: "tree", look: "lit", nosh: true, p: [3.5, 18.0], s: 1.2, y: -0.15 },
+    { t: "tree", look: "lit", nosh: true, p: [3.7, 16.9], s: 0.99, y: -0.13 }, { t: "tree", look: "lit", nosh: true, p: [4.5, 16.2], s: 0.95, y: -0.12 },
+    { t: "tree", look: "lit", nosh: true, p: [4.0, 15.6], s: 1.1, y: -0.14 }, { t: "tree", look: "lit", nosh: true, p: [4.1, 14.8], s: 0.97, y: -0.13 },
+    { t: "tree", look: "lit", nosh: true, p: [4.9, 15.4], s: 0.86, y: -0.11 }, { t: "tree", look: "lit", nosh: true, p: [4.8, 13.8], s: 1.27, y: -0.17 },
+    { t: "tree", look: "lit", nosh: true, p: [4.0, 13.6], s: 1.09, y: -0.14 }, { t: "tree", look: "lit", nosh: true, p: [4.1, 12.5], s: 1.5, y: -0.19 },
+    { t: "tree", look: "lit", nosh: true, p: [3.8, 11.5], s: 1.660, y: -0.22 }, { t: "tree", look: "lit", nosh: true, p: [4.5, 10.0], s: 1.82, y: -0.24 },
+    { t: "tree", look: "lit", nosh: true, p: [3.2, 9.4], s: 2.12, y: -0.28 }, { t: "tree", look: "lit", nosh: true, p: [4.4, 8.4], s: 1.56, y: -0.2 },
+    { t: "tree", look: "lit", nosh: true, p: [3.5, 7.4], s: 0.63, y: -0.08 }, { t: "tree", look: "lit", nosh: true, p: [5.4, 8.3], s: 1.24, y: -0.16 },
     { t: "tree", look: "lit", nosh: true, p: [0.8, 7.8], s: 0.79, y: -0.13 }, { t: "tree", look: "lit", nosh: true, p: [-0.5, 7.9], s: 0.85, y: -0.14 },
-    { t: "tree", look: "lit", nosh: true, p: [-1.7, 8.0], s: 0.92, y: -0.15 }, { t: "tree", look: "lit", nosh: true, p: [-4.6, 8.8], s: 1.57, y: -0.26 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.5, 11.0], s: 1.66, y: -0.28 }, { t: "tree", look: "lit", nosh: true, p: [-5.4, 10.5], s: 2.03, y: -0.34 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.1, 22.1], s: 1.01, y: -0.17 }, { t: "tree", look: "lit", nosh: true, p: [-4.0, 21.1], s: 1.12, y: -0.19 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.4, 20.2], s: 1.01, y: -0.17 }, { t: "tree", look: "lit", nosh: true, p: [-4.5, 19.1], s: 0.86, y: -0.14 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.4, 18.2], s: 0.83, y: -0.14 }, { t: "tree", look: "lit", nosh: true, p: [-4.5, 16.6], s: 0.77, y: -0.13 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.7, 15.4], s: 0.58, y: -0.1 }, { t: "tree", look: "lit", nosh: true, p: [-5.0, 15.0], s: 0.49, y: -0.08 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.6, 14.5], s: 1.91, y: -0.32 }, { t: "tree", look: "lit", nosh: true, p: [-4.7, 12.5], s: 1.13, y: -0.19 },
+    { t: "tree", look: "lit", nosh: true, p: [-1.7, 8.0], s: 0.92, y: -0.15 }, { t: "tree", look: "lit", nosh: true, p: [-4.6, 8.8], s: 2.01, y: -0.26 },
+    { t: "tree", look: "lit", nosh: true, p: [-4.5, 11.0], s: 2.12, y: -0.28 }, { t: "tree", look: "lit", nosh: true, p: [-5.4, 10.5], s: 2.6, y: -0.34 },
+    { t: "tree", look: "lit", nosh: true, p: [-4.1, 22.1], s: 1.29, y: -0.17 }, { t: "tree", look: "lit", nosh: true, p: [-4.0, 21.1], s: 1.43, y: -0.19 },
+    { t: "tree", look: "lit", nosh: true, p: [-4.4, 20.2], s: 1.29, y: -0.17 }, { t: "tree", look: "lit", nosh: true, p: [-4.5, 19.1], s: 1.1, y: -0.14 },
+    { t: "tree", look: "lit", nosh: true, p: [-4.4, 18.2], s: 1.06, y: -0.14 }, { t: "tree", look: "lit", nosh: true, p: [-4.5, 16.6], s: 0.99, y: -0.13 },
+    { t: "tree", look: "lit", nosh: true, p: [-4.7, 15.4], s: 0.74, y: -0.1 }, { t: "tree", look: "lit", nosh: true, p: [-5.0, 15.0], s: 0.63, y: -0.08 },
+    { t: "tree", look: "lit", nosh: true, p: [-4.6, 14.5], s: 2.44, y: -0.32 }, { t: "tree", look: "lit", nosh: true, p: [-4.7, 12.5], s: 1.45, y: -0.19 },
+    { t: "tree", look: "lit", nosh: true, p: [-4.3, 23.3], s: 1.15, y: -0.18 },
+    { t: "tree", look: "lit", nosh: true, p: [-4.5, 17.4], s: 1.0, y: -0.15 },
+    { t: "tree", look: "lit", nosh: true, p: [-4.4, 13.4], s: 1.3, y: -0.2 },
+    { t: "tree", look: "lit", nosh: true, p: [-4.5, 9.7], s: 1.2, y: -0.18 },
+    { t: "tree", look: "lit", nosh: true, p: [4.3, 22.3], s: 1.3, y: -0.2 },
+    { t: "tree", look: "lit", nosh: true, p: [4.3, 10.7], s: 1.2, y: -0.18 },
+    { t: "tree", look: "lit", nosh: true, p: [4.4, 8.9], s: 1.0, y: -0.15 },
   ],
 };

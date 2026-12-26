@@ -65,24 +65,27 @@ function applyLight(mod, tf0 = 0) {
   // T15r2: sunPos/sunInt may be tracks (the S16 climb raises the sun only past the furrow
   // gate's last frame, so the 554->555 join carries no shadow pop)
   const sp = L.sunPos, si = L.sunInt;
+  // T15r2 s169: the shade-rig levels take tracks like the sun's (the S16 climb ramps them down
+  // with the sun past the furrow window; S17 holds the map's darker shade)
+  const tr = (v, d) => (v === undefined ? d : typeof v === "function" ? v(tf0) : v);
   sun.color.set(L.sunColor || "#ffe2c0");
-  sun.intensity = (si === undefined ? 6.7 : typeof si === "function" ? si(tf0) : si);
+  sun.intensity = tr(si, 6.7);
   sun.position.set(...(sp === undefined ? [-6, 2.2, 3.5] : typeof sp === "function" ? sp(tf0) : sp));
   sky.color.set(L.skyColor || "#8fb0e0");
-  sky.intensity = L.skyInt ?? 0.8;
+  sky.intensity = tr(L.skyInt, 0.8);
   // film.js re-derives the sky-light wobble base from sky.position on every drawing, so the
   // base direction has to be reset here like the sun's or it drifts with the previous shot
   sky.position.set(...(L.skyPos || [2.5, 9, -2]));
   hemi.color.set(L.hemiColor || "#9fb4d4");
   hemi.groundColor.set(L.hemiGround || "#8f9bb7");
-  hemi.intensity = L.hemiInt ?? 0.95;
+  hemi.intensity = tr(L.hemiInt, 0.95);
   fill.color.set(L.fillColor || "#b0c4e0");
-  fill.intensity = L.fillInt ?? 0.5;
+  fill.intensity = tr(L.fillInt, 0.5);
   // T15n2 s159: the fill direction per shot too - S02 needs it front-left (the jacket's
   // camera-facing side had no light with the default behind-right position)
   fill.position.set(...(L.fillPos || [5, 3, -2]));
   amb.color.set(L.ambColor || "#cfd8e8");
-  amb.intensity = L.ambInt ?? 0.18;
+  amb.intensity = tr(L.ambInt, 0.18);
   // T15d: the warm rim light of a shot (S02's sunset): on its own layer, so it touches the
   // rider and nothing else - the snow keeps its own light
   rim.color.set(L.rimColor || "#ff8a5e");
@@ -104,7 +107,9 @@ function applyLight(mod, tf0 = 0) {
   }
   // T05: the original's snow reads different bright in different shots (keys.json snowLit runs
   // from 185 in S13 to 229 in S16), so each shot may scale the snow albedo
-  ground.material.color.set(SNOW_COLOR).multiplyScalar(mod.snow ?? 1);
+  // T15r2 s169: the map's snow reads rose where the world's reads neutral (the original's own
+  // map snow is #d8cccc); mod.snowTint tints the field per shot, mod.snow still scales it
+  ground.material.color.set(mod.snowTint || SNOW_COLOR).multiplyScalar(mod.snow ?? 1);
   skyDome.setShot(mod);
   setShade(mod.id); // T15n: the shot's soft violet shade patches on the snow
 }

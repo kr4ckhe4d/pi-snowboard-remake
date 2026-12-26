@@ -1998,7 +1998,29 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   thin line pre-light, warm lit line + fading gold names at 618, greeting over the blurred map at 660.
   Done when: `check` passes `sharp` and `furrow` and the map gate's groove(560)/glow(618)/gold(618) subchecks
   (the rest of `map` may still fail), colour in S16/S17 no worse, no line that passed at session 166 start fails.
-- [~] **T15r2 The map diorama read: the lean, the shade, the blur, the greeting.** (split of T15r, session 166)
+- [x] **T15r2 The map diorama read: the lean, the shade, the blur, the greeting.** (split of T15r, session 166)
+  NOTE session 169: DONE - full check out/check-t15r2-s169b.log: map PASS (all six subchecks:
+  above 29-30 cap 42, shade 618 8.9% cap 17, groove 560 2.1 cap 12, glow 618 4.7 floor 3,
+  gold 618 16.1 floor 10.5, fine 660 0.79 want 0.7-1.5), sharp PASS x0.68, furrow PASS (1 miss
+  = cap, f530), errors none; fail set 12 = identical to the session start (map removed from the
+  s167 13). S16 colour 10.4 -> 10.1 and S17 10.3 -> 9.2 (check By-shot), colour mean 10.8 ->
+  10.6, worst still f126 18.3 (pre-existing). What the session typed: s16/s17 light sunPos
+  [-6,7.5,-7] (FAR side like the original's shadows: right and towards camera; the s168 near-side
+  z+7 left every camera-facing crown lit and the wall read white-on-white), sunColor #ffe9e0
+  (the world #ffe2c0 read +5..+14 b yellow on the map), shade rig darkened hemiInt 0.5 /
+  fillInt 0.28 / skyInt 0.42 / ambInt 0.12 (the original's crown shade sides are L50-60, the
+  world rig left them L70-90); snowTint #d8cccc (the original's own map snow; the world #ded5d7
+  read +5 b); side-row trees x1.28 + 7 gap trees (27 entries per file, the map.json 40 boxes
+  unproject 1:1 - the wall read sparse because the gaps showed bright snow, scripts/t15r2-rowfit.py);
+  lit look fir #66716b + pillow #d4d2d6; main.js applyLight takes tracks for skyInt/hemiInt/
+  fillInt/ambInt and mod.snowTint tints the field; greeting.js strokeText lw 7 (the original's
+  ink is ~1.35x a plain fill in the same box) + CRIMSON #980d46. Elevation 9 tried and REVERTED
+  (shade fell, glow 660 dropped to 2.7 below its floor of 3). compare S17 sheets 1-3 looked at:
+  layout, lean, names, trail, blur and the thick crimson greeting read like the original's.
+  Residuals: f526 17.5 (bright horizon world + the thin groove stripe, pre-existing, not gated),
+  the map still a touch sharper than the original's at 660 (the fine gate's 0.7 floor stops the
+  blur), object shadow wedges longer/harder than the original's, mid-column snow still a hair
+  lavender (the deferred snow-tone block).
   NOTE session 168 PARTIAL: all six map subchecks pass on the probe scripts/t15r-map.py - above 29-30
   (lean entries gift 42 / bauble 36.5 / bell 31 / beanie 24.5 / house 22.5 in s16+s17; the gate reads
   only the 8 ornaments, banners are not measured), shade 618 29.4->8.0% (nosh on all map decor trees),
