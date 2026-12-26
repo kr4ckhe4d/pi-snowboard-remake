@@ -5839,3 +5839,33 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
 - PROBE (f507, region x200-340 y865-905 full): hiding the patch moves the mean by ~3/255 -
   the gray lumps seen at f507/512 in the remake are NOT the patch domes. Candidates left:
   the furrow band's ragged edge or the ground shade oval (T62's, gate-verified).
+
+## s313 (T63 done): the lumps attributed, the cloud densified, the dome row melted into a bank
+
+- The gray lumps at f507/512 are ATTRIBUTED: hide-tests at f512 (re-seek after every hide, the
+  old out/t62r/hidetest.js never re-rendered so its readings were void) show the dark band
+  (full ~250-281, 764-857) AND the white column (~280-315, 755-860) both vanish when the
+  furrow band (s15snow group child[0]) is hidden; powder pools, clumps and patch change
+  nothing there. Raycasts put those pixels on the flat band at z 18-20 seen at a grazing
+  angle from the f512 camera (z 29.4): the band's colour columns run along z and project to
+  vertical stripes. It is T62's furrow mesh, gate-verified at f504/f522 - it stays; the
+  remake's plume is simply too thin to cover it the way the original's plume covers its wall.
+- The smooth double hemisphere at the LEFT frame edge (f504/509/512/516, full ~61-125,
+  830-870) is NOT the patch either (hiding the patch at f509 leaves it): it is the banner
+  POST'S SNOW HEAP (T49 extras). Handed to T68 with the other residuals.
+- Cloud density: the typed table's sizes/opacities cannot reach the original's plume width,
+  so the two levers the handoff names were pushed: growth (1 + 0.6u) -> (1 + 1.6u) with the
+  base spread (0.7+0.6 r5) -> (0.9+0.7 r5), and the fade window (u-0.6)/0.4 -> (u-0.7)/0.3.
+  The f503-506 disc is STILL narrower than the original's apron (~135 px vs ~394 px at f504):
+  its spread is capped by the typed far ranges (.17/.24) plus the small u at those frames;
+  no remaining lever inside the task text closes it. Residual -> T68.
+- The ~90 left-edge domes: one-by-one seeding left isolated hemispheres (spacing over the
+  1.6r falloff). They are now 15 stratified chains of 6 at .06 spacing (chain length .30,
+  centres ~.18 apart, less than a chain, so chains melt into each other too): the whole row
+  reads as one low undulating bank like the original's left edge, the typed BIG domes as its
+  higher lumps. The ~70 disc round (-.18,23.92) tightened to rr <= .42 so its domes melt.
+- check after all of it: out/check-t63-r2.log = 69 PASS / 0 FAIL exit 0 (spray 1/20 with the
+  f345 cell only, stay 1, rightside, track 7/22, colour 6.3) - same as the t62 baseline.
+- The seven done-when frames f503 f504 f505 f507 f509 f512 f516 were looked at large beside
+  the original (out/t63/sbs63d-*, sbs63e-*): the cloud is soft lumps in place, lilac-grey on
+  its shade side, no cones; the lit powder reads ~220 against the original's 225-228 (residual).

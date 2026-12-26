@@ -193,16 +193,26 @@ export function makeS15Snow(ground) {
   const inFurrow = (x, z) => z <= 23.62 && x - borderX(z) >= -0.27;
   const DOME = (() => {
     const out = BIG.slice();
-    for (let i = 0; i < 90; i++) {
-      const z = 20.9 + 2.7 * Math.pow(hash(i * 3 + 1), 0.7);
-      const x = borderX(z) - (0.28 + 0.29 * hash(i * 3 + 2));
-      out.push([x, z, 0.016 + 0.030 * hash(i * 3 + 3), 0.006 + 0.016 * hash(i * 3 + 4)]);
+    // T63 visual round: the left edge row seeded one by one left isolated hemispheres (spacing
+    // over the falloff, each dome its own cotton ball). The 90 now run in 15 chains of 6 at
+    // .06 spacing - inside 1.6r1+1.6r2 - and the chain centres are stratified along the typed
+    // distribution (z from 20.9, more towards the end) ~.18 apart, less than a chain's .30:
+    // consecutive chains overlap too, so the whole row melts into one low undulating bank like
+    // the original's left edge, with the typed BIG domes reading as its higher lumps
+    for (let c = 0; c < 15; c++) {
+      const zc = 20.9 + 2.7 * Math.pow((c + 0.5) / 15, 0.7);
+      const d0 = 0.28 + 0.29 * hash(c * 7 + 2);
+      for (let j = 0; j < 6; j++) {
+        const z = zc + (j - 2.5) * 0.06 + 0.02 * (hash(c * 7 + j * 2 + 3) - 0.5);
+        const x = borderX(z) - (d0 + 0.03 * hash(c * 9 + j * 2 + 4));
+        out.push([x, z, 0.024 + 0.022 * hash(c * 5 + j * 3 + 5), 0.006 + 0.016 * hash(c * 11 + j * 2 + 6)]);
+      }
     }
     let made = 0, tries = 0;
     while (made < 70 && tries < 300) {
       tries++;
       const a = hash(tries * 5 + 11) * Math.PI * 2;
-      const rr = 0.5 * Math.sqrt(hash(tries * 5 + 12));
+      const rr = 0.42 * Math.sqrt(hash(tries * 5 + 12));
       const x = -0.18 + rr * Math.cos(a), z = 23.92 + rr * Math.sin(a);
       if (inFurrow(x, z)) continue;
       made++;

@@ -677,8 +677,12 @@ export function makeEffects() {
         const x = w.from[0] + Math.cos(ang) * dist;
         const z = w.from[1] - Math.sin(ang) * dist;
         const y = 0.01 + high * 4 * u * (1 - u) * (0.5 + 0.5 * r5);
-        const fade = smooth01(u / 0.15) * (1 - smooth01((u - 0.6) / 0.4));
-        emit(pc, pc.used, x, y, z, w.size * (0.7 + 0.6 * r5) * (1 + 0.6 * u), w.op * fade);
+        // T63 visual round: the typed table's sizes read narrow beside the original's plume
+        // (f512 ~90 px vs ~155); the puffs grow harder with age and hold their opacity later
+        // (the two levers the handoff names) so the cloud is dense enough to soften what
+        // stands behind it, as the original's plume does
+        const fade = smooth01(u / 0.15) * (1 - smooth01((u - 0.7) / 0.3));
+        emit(pc, pc.used, x, y, z, w.size * (0.9 + 0.7 * r5) * (1 + 1.6 * u), w.op * fade);
         pc.used++;
       }
     }
