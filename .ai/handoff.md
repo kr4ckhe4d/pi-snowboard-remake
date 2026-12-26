@@ -1,98 +1,116 @@
 # Handoff
 
-## Current state (session 293 end)
+## Current state (session 294 end)
 
-**T54 is PARTIAL [~]: the frame + six of the ten models are built and wired (gate2026, gate2027,
-gift, snowman, bauble, stocking). check NOT re-run since the last edit batch (page smoke-passes at
-f560, still f560 rendered and looked at: out/t54/p3-560-all.png). Bell, wreath, hat (beanie),
-house and the BIG 2027 gate (f526-542 look) are NOT built - they keep their old close-up models on
-the map. Next session: finish T54.**
+**T54 is PARTIAL [~]: ALL TEN small models are built and wired (gate2026, gate2027, gift,
+snowman, bauble, stocking from s293; bell, wreath, hat(beanie), house added this session), plus
+the flat unlit BIG 2027 gate for f526-542 (bigGateModel). The page renders clean at f528 (eval
+smoke) and the stills f528/532/544/553/594/618 were drawn AFTER all edits; the f553 full-frame
+pair (out/t54b/full553.png) was looked at: all ten things land in their places. `check` has NOT
+been run since the s294 edits (the session-start baseline out/check-t54-s294-base.log = 3 fails:
+place/between (bell/wreath/beanie/house "not in the picture" at 534-545, because they were hidden
+on the map with no small model) and sits (gift 30% under the snow at S03 f51-77). Both causes are
+addressed by the s294 code (models exist; gift foot at 0) but UNVERIFIED.**
 
-DONE this session (on top of the s292 state):
-- NEW `src/models/mapthings.js`: the closing map's own small models, drawn the way the original
-  draws them from above. One unit = one pixel of the resting picture; foot + tilt table, the
-  resting-camera unproject, the flight table, `backgrade()` (the compose chain backwards: sRGB
-  decode, sat 1.05, con 1.02, ACES inverted by bisection, /1.1) feeding a vertex-coloured
-  MeshBasicMaterial (no lights/fog, DoubleSide); half-float DataTexture texts (canvas mask rows
-  written BACKWARDS - the first row is sampled at v 0 - tight bbox, Montserrat 600/700); flat and
-  bent (cylinder-section) text. Models: gateModel(year, cfg) (curved cloth = cylinder section
-  R 400 with the half-width lerp, posts + balls as a SEPARATE scene group with thingPart),
-  giftModel, snowmanModel, baubleModel, stockingModel. `makeMapThings(scene, objects)` adds each
-  group as a child of its named thing (matrixAutoUpdate false) and returns {P, depth, e, u,
-  group, posts}; `placeMapThings(things, tf, camera, objects)` rebuilds every frame: basis from
-  the CURRENT camera (w = P->camera, c = camUp _|_ w, up = c cos e + w sin e, right = camRight
-  _|_ up, z = right x up), e = min(given, asin(w.y)), scale u * flight(tf); the GROUP's matrix =
-  inv(parent.matrixWorld) * M but the posts group is a SCENE child so its matrix = M directly
-  (that was a bug, fixed).
-- `src/main.js`: import + `let mapThings`/`mapBase` before init(); init() calls makeMapThings
-  after loadFonts and records each named thing's children visibility; applyShot block after the
-  contact spots: on mod.map the close-up children hide (banner 3D gate stays until tf < 543, its
-  extras with it), placeMapThings runs; off-map the base visibility is restored and the small
-  groups hide. Lips (`lp.visible ... && !mod.map`) and contact spots (`|| mod.map`) are off on the
-  map per the task.
-- Look fixes after the first 4x pairs (p2-560-*): digits were vertically flipped (texture rows),
-  posts invisible (matrix bug), cloth now curved with left/right tints (112 0 32 / 114 0 24 /
-  110 0 18, nx * 2.5), bow loops crimson (178 16 52 / 150 4 34 / 118 0 26 at nx*0.5), snowman cap
-  shortened (top 58.1 + pompom 58.6) and scarf ring 7.6 high, bauble lower band darkened
-  (150 96 88 / 108 62 58 / 92 50 60), cap 4.6 at CY+22.6, dots r 0.6, stocking stars 6 long, ring
-  re-seated at (20.5, 55.5).
+DONE this session (on top of the s293 state):
+- `src/models/mapthings.js`: gift box translated +15.25 (foot at y 0 - the sits gate counts meshes
+  of HIDDEN groups via per-mesh .visible, so every small model must keep its foot at local 0);
+  gift bow rebuilt as an upright fan of four flattened balls in the x-y plane (rotation.z = the
+  angle, long axis along it, dark fold in front at +z), knot at z 1; the two pale ribbon ends are
+  now children of the turned box at local x 0.6..-5.9 / 10.3..0.6, y 0..13.5, z 14.8 (picture
+  offsets mapped through the 39.8 deg turn); snowman bent text z-offset removed (was floating 14
+  in front of the scarf); bauble lower band darkened to [136,82,74]/[94,52,48]/[78,42,50], dots
+  [182,176,130], name baseline CY-5.6; stocking cuff text [70,46,42], stars 4.6 long.
+- NEW models: bellModel (lathe body two colour zones, bright rim torus, crimson band cylinder
+  r 22.4->20 at y 9.2-19.2, forked flags, square bow two loops + tails + knot, two three-tooth
+  holly leaves, bent name at y 13.9); wreathModel (dark torus core R 23.6 + 520-leaf InstancedMesh
+  of cones, golden-angle spread, three greens x .5-1 lighter upper-left via setColorAt with
+  backgraded colours, nine light spheres, sagging ribbon strip y = 33.5 + 10*((x+1)/38)^2 with
+  forked tips to +-39, sagText helper for the name, two bows); hatModel (red dome lathe + white
+  brim lathe + pompom + bent Roboto 800 name); houseModel (walls box + gable prism + 3 light
+  corner edges + two roof slope groups with +-45 deg lattice + snow-roll sphere chains on eaves/
+  ridge/front/back + dark red fascia + chimney with snow ring and hole + five arched windows
+  (frame, bars, sill, panes swap dark/lit at f594 via g.userData.panes, toggled in
+  placeMapThings) + porch with door/arch/posts/hemisphere snow roof + name board with snow edge +
+  foot snow strip with dark line). All under a turn group rotated 35.3 deg.
+- bigGateModel + bevelText (digit mask with a baked bevel: dark copy offset (1.5,2) behind a
+  gradient-filled glyph, half-float rows backwards): cloth grid 48x6 with +-7% fold colour and
+  0.03 m sag on the upper edge, sleeve cylinders r 0.036, tapered posts 0.028-0.033 to y 1.62,
+  balls r 0.054 at 1.66, digits plane 1.7x0.5 at z 0.045. Posts group is a SCENE child with
+  thingPart (matrix = banner2027.matrixWorld, set in the main.js map block); the cloth group is a
+  mapThing child of the named gate.
+- `src/main.js` map block: gateOld now only for banner2026 && tf0 < 543; for th.big (banner2027):
+  big.group/big.posts visible while tf0 < 543, posts.matrix = g.matrixWorld; off-map all big parts
+  hidden. (S15 never enters mod.map, so the lit 3D gate there is untouched.)
+- Roboto: @font-face in index.html + 500/700/800 Roboto loads in text.js loadFonts (the task names
+  Roboto for the wreath name, hat name and house sign).
 
-RESIDUALS SEEN at f560 (out/t54/p3-560-all.png), for the finishing pass:
-- gift: the bow reads as a flat four-leaf flower (loops too flat/too high above the lid, and the
-  gold lid edges still read as a floating V); the two pale ribbon ends sit too high on the right.
-- snowman: the scarf still reads as a wide drum swallowing the chin - the head ball is too small
-  under it (original shows face between brim and scarf); buttons fine; hat now close.
-- bauble: lower band still lighter than the original's dark crimson-brown underside; the pale
-  dots read too bright; the bent name wraps a little high.
-- stocking: close; cuff text faint (its colour 92 68 62 is dark on cream - original reads darker
-  still), stars still a touch large.
-- gates: digits bolder than the original's thin marker digits (task says Montserrat 600 - keep,
-  note only); cloth colour now matches within a few units.
-- NOT built: bell, wreath, beanie(hat), house small models; the BIG 2027 gate look for f526-542
-  (task spec: cloth 97 0 30 with +/-7% folds and a .03 m sag, sleeve ends r .036, posts r
-  .028-.033 in 112 56 68 / 79 40 48 / 94 56 62, balls r .054 in 214 190 146 / 146 114 82 /
-  108 80 62 - decide: retint the existing 3D gate in that range or swap in a flat model; the
-  current postThick/digitScale tracks are the cheap levers for "posts thicker, digits 20% bigger"
-  residuals the s292 handoff folded into T54).
+RESIDUALS SEEN at f553 (out/t54b/p4-553-house.png and full553.png), FIRST thing next session:
+- HOUSE: (1) the lattice lines stick out of the roof - the +-45 deg boxes are 78 long in a
+  49.5 x 55.6 rectangle, so their ends fly past ridge/eaves and read as rods across the front
+  wall and sky; clip each line to the rectangle chord (parametrise s along the slope axis:
+  sLo = max(-W/2, -D/2 - c), sHi = min(W/2, D/2 - c) for the +45 family, mirror for -45; box
+  length (sHi-sLo)*sqrt(2), centred at (s, c+s)); (2) the roof slopes read pale washed pink:
+  topUp(...,[190,150,140]) fires on the slope normals (ny ~0.73) - REMOVE the topUp on the slope
+  slabs (keep the pure [150,102,86] / [116,92,108]); (3) the porch snow dome is too big/tall -
+  scale y ~0.4 and seat at y ~15; (4) the foot snow strip spheres are too fat (r 2-3.2) - use
+  1.6-2.4, scale.y 0.6; (5) then re-look at 6x beside the original.
+- Then the rest of the look pass from s293 still open: gift bow/loops and tails (rebuilt this
+  session but NOT yet re-looked at 6x), snowman scarf (text bug fixed, scarf still a wide drum?),
+  bauble lower band/dots (re-look), stocking cuff text (re-look), gates digits bolder (ACCEPTED,
+  task says Montserrat 600).
+- The BIG gate at f528/532 was rendered (out/t54b/cmp0528-gate.png is the OLD remake on the
+  bottom - re-render f528/f532 and compare: cloth should now be the deeper 97 0 30 with bevelled
+  digits; check posts/balls/sleeves land on the named gate's track transform).
 
 NEXT SESSION, in order:
-1. `node tools/film.mjs check` once before changing anything (baseline out/check-t54-s293-base.log
-   = 68/68; the new block must not break any line - watch `place`/`size` at 560/594 (the small
-   models now define those boxes), `stay` at f543 (3D gate -> small gate swap), `shape`).
-2. Finish T54: the four remaining models (bell, wreath, hat, house - specs are in the task text
-   at line ~3380 of .ai/tasks.md) + the big 2027 gate decision; then the residual look pass
-   above; then the Done-when: f528 f532 f544 f553 f594 f618 at six times beside the original,
-   every thing one after the other.
+1. `node tools/film.mjs check` once before changing anything (baseline out/check-t54-s294-base.log
+   = the 3 fails above; the s294 code must turn place/between/sits green and break nothing else -
+   watch `stay` at f526 (3D->big swap) and f543 (big->small swap), `shape` on banner2027 (the big
+   cloth+digits box), `sits` on all ten, `place`/`size` at 526-546).
+2. The house fixes above; re-render f553/f618 and look at p4-553-house.png again.
+3. Re-render and look at the six done-when frames f528 f532 f544 f553 f594 f618 beside the
+   original at six times, every thing one after the other (crops: python PIL, feet table in
+   mapthings.js FEET; the old crops are in out/t54b/).
+4. Then tick T54 and hand on to T55/T56.
 
 ## What is done (history, newest first)
 
+- s294: T54 partial - the four remaining models + gift/snowman/bauble/stocking fixes + the flat
+  big 2027 gate + Roboto; page renders, f553 sheet shows all ten; check not run since.
 - s293: T54 partial - mapthings.js frame + six models wired into S16/S17, lips/contact off on the
-  map, first look fixes; page smoke-passes, still f560 looked at; check NOT run since.
+  map, first look fixes; page smoke-passes, still f560 looked at; check not run since.
 - s292: T53 DONE. s291: T53 partial. s290: T53 partial. s289: T52 DONE. s288: T52 partial.
   s287: T51 DONE. s285: T46 DONE. s284: T45 DONE. s282: T50 DONE. s278: T49 DONE.
 
 ## Verification state
 
-- Baseline: 68/68 (out/check-t54-s293-base.log at session start; out/check-t53-s292c.log).
-  S16 colour 6.0, S17 6.5.
-- Stills on disk: shots/still/0544 0553 0560 (4 samples, CURRENT code except the very last edit
-  batch - 0560.jpg IS current). Pairs: out/t54/p2-560-*.png, out/t54/p3-560-all.png (sheet of all
-  five things, original left / remake right), out/t54/ref553-*-6x.png (originals at 6x).
+- Baseline at s294 start: 3 of 68 fail (place, between, sits) - out/check-t54-s294-base.log; the
+  pre-T54 baseline was 68/68 (out/check-t54-s293-base.log). S16 colour 6.0, S17 6.5.
+- Stills on disk (CURRENT code): shots/still/0528 0532 0544 0553 0594 0618 (6 samples). Pairs:
+  out/t54b/full{528,532,544,553,594,618}.png (original left / remake right), p4-553-{gift,
+  snowman,bauble,stocking,bell,wreath,hat,house}.png (6x pairs), ref528-gate.png, cmp0528-gate.png
+  (the cmp bottom half is the OLD remake - re-render). out/t54/ holds the s293 sheets.
 
 ## Carry-forward gotchas (still apply)
 
+- **T54/sits: the sits gate traverses meshes of HIDDEN groups (per-mesh .visible), so every small
+  model keeps its foot at local y 0 or it drags the thing's measured box under the snow in the
+  close-up shots (the gift box was centred - fixed). place/size/shape DO respect group visibility.**
 - **T54/mapthings: the group is a child of its named thing (matrix = inv(parent.matrixWorld)*M)
-  but the gate posts group is a SCENE child (matrix = M directly). Text DataTexture rows are
-  written backwards (canvas top row -> texture last row) or everything reads upside down. Half
-  float, not float: WebGL2 filters half-float linearly without an extension. placeMapThings must
-  run at the END of applyShot (after sink/lean/place), which is where the T54 block sits.**
-- **T54: on mod.map the close-up children hide and the banner 3D gate + its extras stay until
-  tf < 543; lips and contact spots are off on the map. If `stay` trips at f543, the cap is the
-  swap itself - check before redesigning.**
-- **T53/map trees: the cushion shade's floors (0.46/0.66 split) and the inner ring's 0.80 mul are
-  load-bearing - the raw task power renders grey chrome domes; the spire needs 0.88 to read
-  white; the needle fringe needs the middle length range. The olive MASS between the cushions is
-  still sparse vs the original (T56).**
+  but the gate posts groups (small and big) are SCENE children (matrix = M / parent.matrixWorld
+  directly). Text DataTexture rows are written backwards (canvas top row -> texture last row) or
+  everything reads upside down. Half float, not float. placeMapThings must run at the END of
+  applyShot (after sink/lean/place), which is where the T54 block sits; it also toggles the house
+  pane materials at f594 (g.userData.panes).**
+- **T54: on mod.map the close-up children hide; banner2026 keeps its 3D body until f543;
+  banner2027 shows the flat big gate while tf < 543 (big.group child + big.posts scene child with
+  thingPart, posts.matrix = banner2027.matrixWorld) and the small gate from f543; lips and contact
+  spots are off on the map. If `stay` trips at f526 or f543, the cap is the swap itself - check
+  before redesigning.**
+- **T54/map trees: the cushion shade's floors (0.46/0.66 split) and the inner ring's 0.80 mul are
+  load-bearing; the spire needs 0.88 to read white; the needle fringe needs the middle length
+  range. The olive MASS between the cushions is still sparse vs the original (T56).**
 - **T53/banks: W stays CONSTANT 0.076; lumps swing 0.35..1.10 plus the 120/m term are HEIGHT-only;
   sin(pi v) profile; band at 0.006; aBase added after y *= uK; shadowSide BackSide; the banks
   discard z > uEndZ like the furrow - do not remove that clip.**
@@ -177,8 +195,8 @@ NEXT SESSION, in order:
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-t54-s293-base.log (68/68 at session start). out/t54/: ref553-*-6x.png (originals at
-  6x), p2-553-*/p2-560-* (4x pairs), p3-560-all.png (five-thing sheet, current code).
+- out/check-t54-s294-base.log (3 fails at s294 start). out/t54b/: full*.png pairs, p4-553-* 6x
+  pairs, ref553-*-6x.png originals, ref528-gate.png. out/t54/: s293 sheets.
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(
   560/30, { samples: 1 }); const cv = document.querySelector('canvas'); const gl =
   cv.getContext('webgl2'); const px = (x,y) => { const b = new Uint8Array(4); gl.readPixels(x,
@@ -210,6 +228,9 @@ NEXT SESSION, in order:
 
 ## Failed / closed levers (do not retry blind)
 
+- s294: the house lattice as one 78-long box per line flies out of the roof (chord not clipped) -
+  clip per chord; the slope topUp washes the roof pale - remove it on the slabs. Do not re-add
+  topUp to roof slopes.
 - s293: the flat text plane read UPSIDE DOWN before the row-flip; the bent text uses the same
   data so it shares the fix - do not "simplify" back to FloatType (linear filtering of 32F needs
   an extension) or to centered canvas drawing (tight bbox is what makes "30 wide 9.6 high" true).
