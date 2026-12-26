@@ -5230,3 +5230,27 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   257, median 0.73 (was 0.71, original 0.7-0.9); full check 68/68 (out/check-t50-s281-necks.log);
   stills f42/f180/f202/f320 looked at - no armpit spikes, no nape bulge, collar smooth. The old
   inward dip must NOT come back (joined fails at 6 frames with it).
+
+- s282 (T50 DONE): the boots rebuild is IN and the full check is 68/68 (out/check-t50-s282-final.log;
+  feet 4/95 below the per-frame threshold but the line PASSES at >=92%, build boots 0.40 within
+  [0.24,0.42], boots 259/259, ground 242/242, joined 0.74). Both boot variants are built at the
+  table sizes in the exported group's units (inner bg scale 1, BOOT_SCALE unused); each hangs on
+  `bs` (scale.z 0.9, position.z 0.026) with three mutually-exclusive groups (short / tall / cap)
+  collected into bgOuter.userData.variants; setBootStyle(rider, tall, cap) writes each MESH's
+  .visible (gates read per-mesh flags). main.js switches by frame after `const tf`: tall = tf < 50,
+  cap = 455..508, pads visible = tall with rotation.y -4/-24 deg in S01/S02, thick = 1.3/1.15/1
+  passed as bridgeLegs' 4th arg; bridgeLegs multiplies thick into sxz in both branches and sets
+  pad.scale.y = 1/sy so the pad keeps its 0.12 height when folded. TROUSER_MG = {S01 .020, S02
+  .040, S05 .012}. The short boot (f >= 50, the majority of frames) matches the reference f84:
+  dark-blue lofted upper, dark sole + white line, heel shaft + padded collar, pale tongue, two pale
+  instep straps. DECISION: the tall boot (S01/S02 only, f < 50) reads as a tapered mass with a
+  rounded foot bulge rather than the reference's round boot - the task's pinned cross-section
+  table (hw 0.084->0.064, hl 0.1035->0.065) is a taper; a rounded foot sphere (r 0.085, scale
+  1.0/0.55/1.12 at y 0.050) was added to merge the sole into a foot and kill the "cone on a
+  platform" read, lugs shrunk to 0.010 and the buckle to a small square frame + prong (the old
+  4-bars + vertical mid read as a letter). Accepted as a residual at film distance; do not reopen
+  the pinned table. The white toe cap (f455-508) is a loft over the toe rows (z >= 0.063 + a row at
+  0.063) offset 0.0025 proud, full arc (the "edge leans back / truncate y 0.067" nuance dropped as
+  a 40-px detail). Done-when frames f9/f39/f40 (tall+pads), f84 (short), f426 (wide, no trouser bag
+  above the hem), f459/f487 (cap range) looked at: smooth jacket, no trousers above the hem,
+  straps and soles present.

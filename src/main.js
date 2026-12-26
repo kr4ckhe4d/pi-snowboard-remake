@@ -9,7 +9,7 @@ import { makeSnow } from "./snow.js";
 import { makeEffects } from "./effects.js";
 import { makeTrail, trailShare, MAP_BUMPS } from "./trail.js";
 import { makeGreeting } from "./greeting.js";
-import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_Y, bridgeLegs, unifyRider, aimHands, riderCentres, TROUSER_MG, trouserClipPlane } from "./models/capybara.js";
+import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_Y, bridgeLegs, unifyRider, aimHands, riderCentres, TROUSER_MG, trouserClipPlane, setBootStyle } from "./models/capybara.js";
 import { poseAt } from "./pose.js";
 import { chestAt, handsAt } from "./riderdata.js";
 import { calmAt } from "./headcalm.js";
@@ -1133,6 +1133,19 @@ function applyShot(mod, t) {
   // every pose channel is written every time, so nothing leaks from one shot to the next
   const r = mod.rider || {};
   const tf = t * FPS; // the shot tracks are keyed in frames
+  // T50: the boot variant / knee pads / leg thickness switch by frame - tall boots + pads only in
+  // S01+S02 (f < 50), the white toe cap only f455-508; the legs are thicker in S01 (1.3) / S02
+  // (1.15) while the tall boots are on
+  const tall = tf < 50;
+  setBootStyle(rider, tall, tf >= 455 && tf <= 508);
+  for (const name of ["legL", "legR"]) {
+    const pad = rider.legs[name].userData.pad;
+    if (pad) {
+      pad.visible = tall;
+      pad.rotation.y = mod.id === "S01" ? -4 * DEG : mod.id === "S02" ? -24 * DEG : 0;
+    }
+  }
+  const thick = tall ? (mod.id === "S01" ? 1.3 : mod.id === "S02" ? 1.15 : 1) : 1;
   // T15p: the size of the WHOLE rider - body, head, board and boots together - on top of
   // riderScale and boardScale. The neck and headScale channels are gone: they scaled one part
   // alone (the build gate reads the head/body ratio, the rider gate the head size in the
@@ -1250,7 +1263,7 @@ function applyShot(mod, t) {
   // T36: the trouser margin above the boot top on the long legs is per shot (0.012 in S02/S05
   // where the snow showed between trouser and boot, the fitted 0.05 elsewhere)
   const mgLong = TROUSER_MG[mod.id] ?? 0.05;
-  bridgeLegs(rider, false, mgLong);
+  bridgeLegs(rider, false, mgLong, thick);
   // T15k: the body is derived from the board - boots on the board, head on its line of sight, the
   // jacket's axis along the way from the boots to the head - so the rider is one piece in every
   // frame (the legs gate); the legs are bridged again in the new body frame after it
@@ -1286,7 +1299,7 @@ function applyShot(mod, t) {
   }
   // T15m: the legs keep the boot-line frame the body had before the chest turned it - the jacket,
   // arms and head turn over the hips, the trouser anchors stay on the boots (the legs gate)
-  bridgeLegs(rider, true, mgLong);
+  bridgeLegs(rider, true, mgLong, thick);
   // T15m: each mitten aims at its place in the original (the hands gate), mapped through the
   // head box the gate reads; a shot or frame without a target keeps the arm channels' pose
   if (rider.root.visible) {

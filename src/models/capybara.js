@@ -350,118 +350,226 @@ export function makeCapybara() {
   // faces), a short shaft at the heel, two light-grey straps with silver buckles across the
   // front and a thick dark lugged sole. ~0.3 of the board's length heel-to-toe, 0.2 high;
   // the group origin stays at the sole bottom so the boots gate (sole on the deck) holds.
-  const bootMat = mat(C.boots, 0.65);
-  // T15p: the boots get a lower fill of their own (the global shade fill lifted the muted blue
-  // past the original's #314373); the jacket navy reads #4f4075 against the original #2c2f6e for
-  // the same reason - see the fillT on jacketMat below. The albedo sits BELOW the target render
-  // #314373 because the sun/sky + fill lift it by ~x1.4-1.7 (the same reason the jacket albedo
-  // #242955 is darker than its #2c2f6e target); #2e4070 (the target itself) rendered #4f5f9c,
-  // 13.9 apart - the cloth gate's fail. #1d2d53 = target / k lands the render near #314373, and
-  // fillT 0.02 (not 0.03) trims the blue fill's lift on the B channel (the render read 142 B
-  // against the target's 115) so the distance keeps a real margin under the 13 limit.
-  // T15p s118 fix B: the things board-extra regression. The lens was exonerated (the 0.87 fan
-  // shrink changed only 16 samples - the 202 base-vs-T1 board-box samples are rim-driven and the
-  // rim is locked at its 3/14 goggles edge). The real mismatch: the remake's board-box dark
-  // indigo is the boot's own dark blue emissive, ACES toe-crushed to near-black (1,8,80; the
-  // cluster centroid sat at Lab L/2 10.5, a 19.8, b -38.6), while the original's is #363a6d, a
-  // lighter slate (L/2 13.2, a 13.6, b -30.3) - the rounded original share fell 6->5 across the
-  // extra rule's 0.4*14=5.6 boundary (o 1845 vs the 1848 boundary; scripts/dbg-margin.py).
-  // Brightness alone (fillT 0.02->0.028, which lifts the full-shade luminance - the albedo cut
-  // cancels the fill on the lit side by construction) moved the centroid the WRONG way in b
-  // (-38.6->-39.7): the emissive is the boot's own very blue. The hue sweep on the gate's own
-  // dumped samples (scripts/dbg-simB.py variants) shows o is hypersensitive to the centroid's
-  // distance from the original cluster (the original dark cluster is dense inside the 13
-  // tolerance): a -6/b +10 on the boot samples alone lifts o 1845 -> ~2900 and turns extra off
-  // at every variant, with or without the brightness. So: fillT 0.028 for the lift AND fillCol
-  // #363a6d - the original's own dark-indigo hue - for the hue, the emissive luminance staying
-  // fillT. Cloth headroom: the boot median was 8.0 of 13 apart; the lit-side hue drag (the
-  // emissive is ~25% of the lit luminance) moves it TOWARD #363a6d, i.e. away from the fail.
-  // T15p s119: fillCol VALUE sweep. #363a6d (s118 fixc) is MORE magenta/blue in Lab than the
-  // boot albedo (a 13.6/b -30.3 vs a 7.0/b -25.2) - the wrong direction; the needed sample-space
-  // move is (dL/2 +0..0.5, a -6, b +10) on the darkest (boot-dominated) cluster members. A
-  // NEUTRAL dark slate (#3f4250: Lab a ~2-4, b ~-8..-12) with a higher fillT (0.045) lets the
-  // ACES toe escape do the a/b convergence toward the emissive's true hue without the hue
-  // fighting it; the albedo cut keeps the lit-side calibration (and pulls the too-magenta lit
-  // render toward the cloth target).
-  // s119 fixd measured: fillT 0.045 + #3f4250 -> things PASS with a landslide (dark centroid
-  // [19.2 6.5 -14.5], o 6121 = 18.2% vs the 10.8% boundary; the original board-box sample mass
-  // sits in the MID-Lab region, the dark-indigo corner is sparse there) BUT cloth FAILS (boots
-  // 14 apart: the neutral hue drags the lit render to L 35.9/a 5.6/b -18.5 vs target 29.2/8.4/
-  // -29.9 - b +11.4 too yellow). #363a6d at this fillT is rejected by the o-density map (its
-  // toe-exaggerated centroid [18.3 17.9 -36.0] lands in the sparse corner, o only 2373). The
-  // handoff's "back toward blue" candidate #3a3f5e (a 6.5 ~ the albedo's 7.0, b -19.1) keeps
-  // the fillT that homogenised the shade cloud and pulls the lit render's b back: predicted
-  // centroid [18.9 10.8 -24.8] -> o 5064 (15.1%, robust at every r), predicted lit render
-  // ~(33.9, 10.2, -24.0) -> ~8 from the cloth target.
-  bootMat.userData.fillT = 0.045;
-  bootMat.userData.fillCol = "#3a3f5e";
-  const soleMat = mat(C.sole, 0.9);
-  const strapMat = mat(C.strap, 0.55);
-  const buckleMat = mat(C.silver, 0.35);
+  // ---- boots (T50): rebuilt from the outline table. Each boot is bgOuter (exported, hung on the
+  // board at s*0.16) whose inner `bs` (0.90 as long, moved 0.026 towards the toe so the leg stands
+  // in the shaft) carries three mutually-exclusive variant groups: short (f >= 50), tall (S01/S02,
+  // f < 50) and the white toe cap (f455-508). setBootStyle switches per-MESH visible per frame -
+  // the gates' box scans read each mesh's own visible flag, not the group's. The table is in the
+  // exported group's units, so the inner group's old 0.632 y-scale is gone (BOOT_SCALE unused).
   const boots = {};
+  // short upper: near-black blue, linear colour, DoubleSide (open loft), dark fill
+  const shortUpMat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide });
+  shortUpMat.color.setRGB(0.008, 0.016, 0.043);
+  shortUpMat.userData.noCut = true;
+  shortUpMat.userData.fillT = 0.030;
+  shortUpMat.userData.fillCol = "#303f60";
+  const shaftMat = mat("#172139", 0.8);
+  shaftMat.userData.noCut = true;
+  shaftMat.userData.fillT = 0.030;
+  shaftMat.userData.fillCol = "#303f60";
+  const soleDarkMat = mat("#1b1c22", 0.9);
+  const soleLineMat = mat("#989ba8", 0.8);
+  const strapMat = mat(C.strap, 0.55);
+  const shortBuckleMat = mat("#4a4f5e", 0.6);
+  // white toe cap (f455-508), linear colour, DoubleSide
+  const capMat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide });
+  capMat.color.setRGB(0.300, 0.310, 0.370);
+  capMat.userData.noCut = true;
+  capMat.userData.fillT = 0.030;
+  // tall boot (S01/S02)
+  const tallUpMat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide });
+  tallUpMat.color.set("#171e48");
+  tallUpMat.userData.noCut = true;
+  tallUpMat.userData.fillT = 0.012;
+  tallUpMat.userData.fillCol = "#22306e";
+  const tallSoleMat = mat("#2b2928", 0.9);
+  const tallStrapMat = mat("#7d7a84", 0.55);
+  const bucklePlateMat = mat("#4a3f42", 0.6);
+  const buckleFrameMat = mat("#c9c6c6", 0.35);
+  // ellipse-between-and-box helper for the tall boot's outline
+  const se = v => Math.sign(v) * Math.abs(v) ** 0.8;
+  // outward normal of the short boot's cross-section at arc parameter t (numerical)
+  const shortN = (h, t) => {
+    const e = 0.012;
+    const [ax, ay] = shortArc(h, Math.max(0, t - e));
+    const [bx, by] = shortArc(h, Math.min(Math.PI, t + e));
+    let nx = by - ay, ny = -(bx - ax);
+    const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+    const [px, py] = shortArc(h, t);
+    if (nx * px + ny * (py - 0.03) < 0) { nx = -nx; ny = -ny; }
+    return [nx, ny];
+  };
+  // a pale strap band over the short boot's instep: a closed rectangular-section tube swept along
+  // the top arc at z0, `proud` above the surface, 2*w wide in z
+  const strapBand = (z0, w, proud, m) => {
+    const N = 10, rings = [];
+    const pt = (t, z, nc) => {
+      const [hw, h] = shortHW(z);
+      const [px, py] = shortArc(h, t);
+      const [nx, ny] = shortN(h, t);
+      return [px * hw + nx * nc, py + ny * nc, z];
+    };
+    for (let i = 0; i <= N; i++) {
+      const t = (0.18 + 0.64 * i / N) * Math.PI;
+      rings.push([
+        pt(t, z0 - w, 0), pt(t, z0 - w, proud), pt(t, z0 + w, proud), pt(t, z0 + w, 0), pt(t, z0 - w, 0),
+      ]);
+    }
+    return tubeRings(rings, m);
+  };
+  // the tall boot's cross-section at height y (hw / hl / zc lerp, bottom 0.030 -> top 0.122)
+  const tallCS = y => {
+    const t = Math.min(1, Math.max(0, (y - 0.030) / (0.122 - 0.030)));
+    return [0.084 + (0.064 - 0.084) * t, 0.1035 + (0.065 - 0.1035) * t, 0.0085 + (-0.015 - 0.0085) * t];
+  };
+
   for (const s of [-1, 1]) {
     const bgOuter = new THREE.Group();
-    const bg = new THREE.Group();
-    // T15x: the shoe is now symmetric in z about the group origin (sole -0.115..+0.115, toe tip
-    // +0.121), so no z offset is needed any more
-    // T49: the boots splay 0.16 to each side (was 0.12); the gate's along 0.16/0.44 = 0.36 stays
-    // under 0.75 and the across is unaffected
     bgOuter.position.set(s * 0.16, 0.044, 0);
-    // T15p: 0.33 head widths high (the box 0.211 -> 0.133), scaled about the sole bottom. The
-    // scale lives on this INNER group, not on the exported bootL (= bgOuter): the build gate's
-    // boxOf(bootL) cancels bootL's own matrixWorld, so a scale on bootL itself is invisible to it
-    // (it read the old 0.52). On the inner group the box reads 0.133 = 0.33 hw, the world-space
-    // boot, the sole-on-deck and sc() are untouched, and BOOT_TOP 0.125 really is 0.125 above
-    // the sole origin (the scaled cuff sits at 0.133) for bridgeLegs' trouser anchor.
-    bg.scale.set(1, BOOT_SCALE, 1);
+    const bg = new THREE.Group();
     bgOuter.add(bg);
-    // T15x: one round shoe. Dark sole 0.06 hw thick whose outline the shoe follows, coarse tread
-    // lugs around the rim; the round toe (0.2 hw high) rises smoothly to the ankle where a soft
-    // collar closes round the trouser leg; two pale straps side by side across the instep, each
-    // with a small metal buckle. Inner y units * BOOT_SCALE are the final heights.
-    const sole = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.038, 20), soleMat);
-    sole.scale.set(0.060, 1, 0.104);
-    sole.position.y = 0.019;
-    bg.add(sole);
-    for (let i = 0; i < 8; i++) {
-      const an = (i / 8) * Math.PI * 2;
-      const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.018, 0.018), soleMat);
-      tooth.position.set(Math.cos(an) * 0.061, 0.009, Math.sin(an) * 0.105);
-      tooth.rotation.y = -an;
-      bg.add(tooth);
+    const bs = new THREE.Group();
+    bs.scale.z = 0.9;
+    bs.position.z = 0.026;
+    bg.add(bs);
+    const gShort = new THREE.Group();
+    const gTall = new THREE.Group();
+    const gCap = new THREE.Group();
+    bs.add(gShort, gTall, gCap);
+
+    // ---- short boot (f >= 50): dark-blue upper lofted over the outline table, dark sole with a
+    // white line, heel shaft + padded collar, pale tongue roll, two pale instep straps with a
+    // small buckle on the outer side
+    {
+      const rings = SHORT_ROWS.map(([z, hw, h]) => {
+        const ring = [];
+        for (let j = 0; j < 15; j++) {
+          const t = (j / 14) * Math.PI;
+          const [px, py] = shortArc(h, t);
+          ring.push([px * hw, py, z]);
+        }
+        return ring;
+      });
+      gShort.add(tubeRings(rings, shortUpMat));
+      gShort.add(soleWall(shortOutline(0), 0, 0.020, 0.030, soleDarkMat, soleLineMat));
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.044, 14), shaftMat);
+      shaft.position.set(0, 0.092, -0.040);
+      gShort.add(shaft);
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.050, 0.0125, 8, 16), shaftMat);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.set(0, 0.115, -0.040);
+      gShort.add(collar);
+      const tongue = new THREE.Mesh(new THREE.CylinderGeometry(0.0145, 0.0145, 0.050, 10), strapMat);
+      tongue.rotation.z = Math.PI / 2;
+      tongue.position.set(0, 0.119, 0.016);
+      gShort.add(tongue);
+      for (const z0 of [0.008, 0.046]) {
+        gShort.add(strapBand(z0, 0.0112, 0.0068, strapMat));
+        const [hw] = shortHW(z0);
+        const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.014, 0.016), shortBuckleMat);
+        buckle.position.set(s * (hw + 0.008), 0.070, z0);
+        gShort.add(buckle);
+      }
     }
-    // shoe: one rounded mass - instep sphere, round toe rising to it, ankle mass under the collar
-    const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), bootMat);
-    shoe.scale.set(0.96, 1.02, 1.24);
-    shoe.position.set(0, 0.088, -0.005);
-    bg.add(shoe);
-    const toe = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 10), bootMat);
-    toe.scale.set(1.30, 1.16, 1.44);
-    toe.position.set(0, 0.064, 0.040);
-    bg.add(toe);
-    const ankle = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 10), bootMat);
-    ankle.scale.set(1.02, 1.25, 1.00);
-    ankle.position.set(0, 0.145, -0.030);
-    bg.add(ankle);
-    const cuffTop = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.019, 8, 18), bootMat);
-    cuffTop.rotation.x = Math.PI / 2;
-    cuffTop.position.set(0, 0.192, -0.030);
-    bg.add(cuffTop);
-    // T18g: two FLAT pale-grey straps side by side across the instep (0.10 x 0.024, 0.008 apart),
-    // each with a dark square buckle (0.031 x 0.024) in the middle. Curved bands (cylinder sectors
-    // about the shoe's width axis) lying on the shoe, not rings sunk inside it
-    for (const [th0, th1] of [[0.15, 0.75], [0.87, 1.47]]) {
-      const strap = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.082, 0.082, 0.10, 10, 1, true, th0, th1 - th0), strapMat);
-      strap.rotation.z = Math.PI / 2;
-      strap.position.set(0, 0.088, -0.005);
-      bg.add(strap);
-      const thm = (th0 + th1) / 2;
-      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.031, 0.012, 0.024), mat("#2a2d33", 0.6));
-      buckle.rotation.x = Math.PI / 2 - thm;
-      buckle.position.set(0, 0.088 + 0.086 * Math.sin(thm), -0.005 + 0.086 * Math.cos(thm));
-      bg.add(buckle);
+    // ---- white toe cap (f455-508 only): loft over the toe rows (z >= 0.063 plus a row at 0.063),
+    // sitting a hair proud of the upper so it reads as a cap over the toe
+    {
+      const rows = SHORT_ROWS.filter(r => r[0] >= 0.063);
+      const all = [[0.063, 0.0733, 0.0851], ...rows];
+      const rings = all.map(([z, hw, h]) => {
+        const ring = [];
+        for (let j = 0; j < 15; j++) {
+          const t = (j / 14) * Math.PI;
+          const [px, py] = shortArc(h, t);
+          const [nx, ny] = shortN(h, t);
+          ring.push([px * hw + nx * 0.0025, py + ny * 0.0025, z]);
+        }
+        return ring;
+      });
+      gCap.add(tubeRings(rings, capMat));
     }
+    // ---- tall boot (S01/S02, f < 50): notched dark sole, dark-blue upper, thick padded collar,
+    // two pale straps with a square metal buckle each
+    {
+      const poly = [];
+      for (let i = 0; i < 24; i++) {
+        const u = (i / 24) * Math.PI * 2;
+        poly.push([0.094 * se(Math.cos(u)), 0.0085 + 0.1135 * se(Math.sin(u))]);
+      }
+      gTall.add(soleWall(poly, 0, 0.033, 0.034, tallSoleMat, tallSoleMat));
+      for (let i = 0; i < 22; i++) {
+        const u = (i / 22) * Math.PI * 2;
+        const x = 0.094 * se(Math.cos(u)), z = 0.0085 + 0.1135 * se(Math.sin(u));
+        const lug = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.010, 0.006), tallSoleMat);
+        lug.position.set(x, 0.012, z);
+        lug.rotation.y = Math.atan2(x, z - 0.0085);
+        gTall.add(lug);
+      }
+      const upRings = [];
+      for (let i = 0; i <= 6; i++) {
+        const y = 0.030 + (0.122 - 0.030) * i / 6;
+        const [hw, hl, zc] = tallCS(y);
+        const ring = [];
+        for (let j = 0; j <= 16; j++) {
+          const u = (j / 16) * Math.PI * 2;
+          ring.push([hw * se(Math.cos(u)), y, zc + hl * se(Math.sin(u))]);
+        }
+        upRings.push(ring);
+      }
+      gTall.add(tubeRings(upRings, tallUpMat));
+      // a rounded foot mass so the sole reads as a boot's sole, not a flat platform under a cone
+      const foot = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 10), tallUpMat);
+      foot.scale.set(1.0, 0.55, 1.12);
+      foot.position.set(0, 0.050, 0.006);
+      gTall.add(foot);
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.066, 0.0165, 8, 18), tallUpMat);
+      collar.rotation.x = Math.PI / 2 + 0.07;
+      collar.scale.z = 1.05;
+      collar.position.set(0, 0.140, -0.015);
+      gTall.add(collar);
+      for (const y0 of [0.103, 0.071]) {
+        const hh = 0.0115;
+        const th0 = (48 - 36) * Math.PI / 180, th1 = (48 + 36) * Math.PI / 180;
+        const pos = [], idx = [];
+        const N = 10;
+        for (let i = 0; i <= N; i++) {
+          const th = th0 + (th1 - th0) * i / N;
+          for (const yy of [y0 - hh, y0 + hh]) {
+            const [hw, hl, zc] = tallCS(yy);
+            pos.push(s * (hw + 0.005) * Math.sin(th), yy, zc + (hl + 0.005) * Math.cos(th));
+          }
+          if (i) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        g.setIndex(idx);
+        g.computeVertexNormals();
+        gTall.add(new THREE.Mesh(g, tallStrapMat));
+        // square buckle at the strap middle, +z facing outward
+        const thm = 48 * Math.PI / 180;
+        const [hw, hl, zc] = tallCS(y0);
+        const px = s * (hw + 0.005) * Math.sin(thm), pz = zc + (hl + 0.005) * Math.cos(thm);
+        const bk = new THREE.Group();
+        bk.position.set(px, y0, pz);
+        bk.rotation.y = s * thm;
+        // a square buckle: dark plate, a light metal frame and a single horizontal prong (not a
+        // stack of bars, which read as a letter)
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.016, 0.004), bucklePlateMat);
+        bk.add(plate);
+        for (const [bx, by, bw, bh] of [[0, 0.007, 0.018, 0.003], [0, -0.007, 0.018, 0.003], [0.008, 0, 0.003, 0.016], [-0.008, 0, 0.003, 0.016]]) {
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.005), buckleFrameMat);
+          bar.position.set(bx, by, 0.002);
+          bk.add(bar);
+        }
+        const prong = new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.011, 0.005), buckleFrameMat);
+        prong.position.set(0, 0, 0.003);
+        bk.add(prong);
+        gTall.add(bk);
+      }
+    }
+
+    const collect = g => { const out = []; g.traverse(o => { if (o.isMesh) out.push(o); }); return out; };
+    bgOuter.userData.variants = { short: collect(gShort), tall: collect(gTall), cap: collect(gCap) };
     board.add(bgOuter);
     boots[s < 0 ? "bootL" : "bootR"] = bgOuter;
   }
@@ -1482,11 +1590,24 @@ function updateNeckTube(rider) {
 // (30-35 px at f32-f35, 50 at f126-f131), he read as coming apart - there 0.012 closes the gap
 // and `feet` passes. Everywhere else 0.012 puts the cuff over the boot from the high cameras of
 // S03/S10/S15 (feet a at f54/f348, the cream spray cells at f512), so those keep 0.05.
-export const TROUSER_MG = { S02: 0.012, S05: 0.012 };
+// T50: the trousers end above the boot - the margin above the boot top on the long legs, per
+// shot (S01 0.020, S02 0.040, S05 0.012); 0.05 elsewhere.
+export const TROUSER_MG = { S01: 0.020, S02: 0.040, S05: 0.012 };
+// T50: switch the boot variants per frame. The gates' box scans read each MESH's visible flag, so
+// write the flag on every mesh of each variant group (not on the group itself).
+export function setBootStyle(rider, tall, cap) {
+  for (const name of ["bootL", "bootR"]) {
+    const v = rider.boots[name].userData.variants;
+    if (!v) continue;
+    for (const m of v.short) m.visible = !tall;
+    for (const m of v.tall) m.visible = tall;
+    for (const m of v.cap) m.visible = cap;
+  }
+}
 // useBase: place the hip anchors in the boot-line frame unifyRider stored (the legs stay with the
 // board while the chest turns the jacket over them); without it the anchors sit where the body
 // channels put them (the first call of applyShot, and every shot without a chest key)
-export function bridgeLegs(rider, useBase, mgLong = 0.05) {
+export function bridgeLegs(rider, useBase, mgLong = 0.05, thick = 1) {
   const LMAX = LEG_LEN * 1.12;
   rider.root.updateMatrixWorld(true);
   const ud = rider.root.userData;
@@ -1558,8 +1679,9 @@ export function bridgeLegs(rider, useBase, mgLong = 0.05) {
       const sy = Math.max(0.12, (Math.min(L, LMAX * 1.02) - mg) / LEG_LEN);
       // T18g: the widening stops at 1.12 - at 1.3 the folded trouser poked past the jacket's side
       // as a white wedge over the boots (feet gate)
-      const sxz = sy < 0.45 ? Math.min(1.12, 1 + 0.7 * (0.45 - sy)) : 1;
+      const sxz = (sy < 0.45 ? Math.min(1.12, 1 + 0.7 * (0.45 - sy)) : 1) * thick;
       lg.scale.set(sxz, sy, sxz);
+      if (lg.userData.pad) lg.userData.pad.scale.y = 1 / sy;
     } else {
       rider.body.worldToLocal(_bv);
       _bd.set(_bv.x - hx, _bv.y - (HIP_Y + tuckY), _bv.z);
@@ -1571,8 +1693,9 @@ export function bridgeLegs(rider, useBase, mgLong = 0.05) {
       // T15y s150: same margin on the long legs as the base branch (T36: TROUSER_MG per shot)
       const mg = L > 0.20 ? mgLong : 0.02;
       const sy = Math.max(0.12, (Math.min(L, LMAX * 1.02) - mg) / LEG_LEN);
-      const sxz = sy < 0.45 ? Math.min(1.12, 1 + 0.7 * (0.45 - sy)) : 1;
+      const sxz = (sy < 0.45 ? Math.min(1.12, 1 + 0.7 * (0.45 - sy)) : 1) * thick;
       lg.scale.set(sxz, sy, sxz);
+      if (lg.userData.pad) lg.userData.pad.scale.y = 1 / sy;
     }
   }
   rider.body.position.y += tuckY;
