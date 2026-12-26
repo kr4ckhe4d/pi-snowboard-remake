@@ -1,111 +1,98 @@
 # Handoff
 
-## Current state (session 315 end)
+## Current state (session 316 end)
 
-**T66 is [~] PARTIAL and committed as T66a. `check` = out/check-t66a-r1.log: 69 PASS / 0 FAIL,
-exit 0 - the same line set as the t65/t63 baseline.**
+**T66 is [~] PARTIAL. The gate half (task bullets a-c) landed and is verified; the seven-skirt
+row-tree model (bullet d) is the remaining piece. `check` = out/check-t66b-r1.log: 69 PASS / 0
+FAIL, exit 0 - the same line set as the t66a/t65/t63 baseline.**
 
-WHAT LANDED THIS SESSION (s315, the T66a half), on top of the s314 code (all still in):
+WHAT LANDED THIS SESSION (s316, the T66b gate half), on top of the s315 code (all still in):
 
-1. **src/shots/s16.js** - the task's per-frame camera table (11 keys: pos, look) and `fov` as a
-   `track` (58.8 ... 40.85, ends on S17's constant); the per-thing `mapSize` tables (gift/snowman/
-   bauble/stocking/bell/wreath/beanie/house, 1 = at rest, built by `sz()` over the task's 11
-   frames); the ONE `flight`/`mapScale` factor and the house/stocking `mapOff` tables are GONE;
-   the gates STAND STILL: `place` banner2026 `() => [-0.333, 0, 10.115]`, banner2027
-   `() => [-0.245, 0, 23.82]`; `scaleRoot` banners constant 0.65, wreath `1.10 * mapSize.wreath`.
-   The T65 lens/focus tracks are the CURRENT line - do not revert them.
-2. **src/main.js** - `mod.fov` read as a function in BOTH places (poseBoardEdge's spareCam with
-   `fk`, applyShot with `tf0`); `const msz = mod.mapSize || {}` in the scale loop (else-branch
-   uses `msz[name](tf0)` when present, else the old `mf`) and passed to `placeMapThings`; the
-   banner `castShadow` switch is now `off = mapShot` for every MAP_CAST_NAMES (the gates cast
-   nothing of their own on the map any more - the stand-ins do).
-3. **src/mapshadow.js** - `SHADOW_S` track (.66 .70 .73 .74 .77 .82 .89 .96 1 .985 1 at the task's
-   frames) replaces `min(1, .58 + .024*(f-526))` for the things' stand-ins in S16; new `GATES_EARLY`
-   upright stand-ins (2027 at x -.305 z 23.84: posts +- .55 h 1.02 r .027, seven strips 1.12 wide
-   at .75 .79 .83 .87 .91 .95 .99; 2026 at x -.333 z 10.115: posts +- .53 h .98, strips 1.08 at
-   .76 .84 .92) visible only in S16 before f542 and UNSCALED; the old `GATES` small ones from
-   f543 on as before (buildGate shared).
-4. **src/shots/map-trees.js** - the task's row of trees behind (11 trees) and hills (10, at z 6.8,
-   `s = 1.45 * hw`, `sy = h/(0.7*s)`) replace EOW_HILLS/EOW_FIRS, window [526,536]; the TOP_ROW
-   set is replaced by the rule `if (_p0.z < 12.2) d.f = [537, 674]` (25 of the 67 entries windowed
-   - checked by unprojecting every foot with the resting camera).
-5. **src/models/mapthings.js** - `placeMapThings(things, tf, camera, objects, msz)`: the small map
-   models grow with `msz[name](tf)` when the shot carries mapSize (S16), else the old flight()
-   (S17: = 1, resting map untouched). `gateSink(tf)` is DEFINED BUT UNUSED on purpose (see gotchas).
-6. Done-when looked at: f526 f529 f532 f535 f538 f542 f546 large beside the original
-   (out/t66/sbs66-*.png, gate66-*.png, top66-*.png): the climb reads like the original's zoom;
-   at f532/f535/f538 every thing lands within a few px of the original; both small gates read at
-   f546; the row's fringe reads at f535 after the +0.8 m z nudge (top66-535b.png).
+1. **src/models/mapthings.js** - `bigGateModel(o)` re-specced to the task and parameterized for
+   both standing gates: cloth 1.125-1.595 high, `.03` sag in the middle, waves `.006`, folds
+   `.95 +- .14`; 2027 HW `.886` / posts `.846`, 2026 HW `1.04` / posts `1.0` with pinkish digits
+   (BIG2027 / BIG2026 const sets). Posts tapered `.043` below to `.041` above, colours
+   (142,82,80)/(114,60,62)/(98,50,54); sleeves r `.052`; balls r `.052` at 1.66. The year is a new
+   FLAT `digitPlane()` (Liberation Sans 800) with a face vertical gradient, a thin light
+   upper-left edge and a soft dark shadow at 55% to the lower right, carried as a half-float
+   texture; the PLANE is enlarged (`o.width * w/(l+r)`, `o.height * h/(a+d)`) so the INK bbox lands
+   exactly on the task's `.345 x .883` (2026 `.26` high) - without that the padding shrank the
+   glyphs. `SMALL_COLS` recolors the two small overhead gates to the task's too-red-free palette
+   (cloth (104,0,32)/(104,0,27)/(98,0,22), posts (130,64,66)/(106,50,54)/(86,40,46), balls
+   (216,186,140)/(170,134,98)/(120,84,70)) and the digit weight to 500.
+2. **src/main.js** - `gateOld` is GONE: banner2026 now shows its standing `big` model for
+   f526-542 (like 2027) and the small model from f543 on; the 3D body never shows on the map.
+3. The small gates keep their standing y (NO sink) and NO size track - see decisions. They read
+   correctly at f546 standing (out/t66b/sbs-546.png).
+4. Done-when looked at: f526 f529 f532 f535 f537 f538 f540 f542 f546 large beside the original
+   (out/t66b/sbs-*.png, g-*.png, dig-532.png, full-526.png). The 2027 cloth measures within ~12 px
+   of the task's boxes at f530/532/534/537/540 (the f530 "left 109" is the off-frame clipped edge;
+   the f532 right 13 is the right sleeve the crimson mask includes and the task's cloth box
+   excludes). Posts stand in the snow at every frame until f542.
 
 ## NEXT STEP (in order)
 
-1. **T66 (remaining = T66b): the gate MODELS and the row's tree model.** All numbers are in the
-   T66 text of .ai/tasks.md (the bullet "THE 2027 GATE STANDS ...", "THE 2026 GATE far behind ...",
-   "FROM f543 ...", "THE MODEL OF THESE TREES"). Concretely:
-   a. re-spec `bigGateModel()` in src/models/mapthings.js to the task: cloth 1.125-1.595 high,
-      .886 to each side, .03 sag, waves .006, folds .95 +- .14; posts at .846, r .041 above /
-      .043 below, seen colours (142,82,80)/(114,60,62)/(98,50,54); sleeves r .052; balls r .052 at
-      1.66; digits FLAT Liberation Sans 800, .345 high, .883 wide, middle 1.360, face
-      (180,147,96) -> (160,129,84), light edge (226,198,134) upper-left of every stroke, soft dark
-      shadow (48,0,12) at 55% to the lower right on the cloth. Then MEASURE the cloth box at
-      f530/532/534/537/540 against the task's (-109 507 719 702) (11 795 632 915) (96 912 580 992)
-      (190 1020 497 1059) (233 1094 451 1113) with a PIL crimson-band scan on 8-sample stills;
-      12 px is the done-when.
-   b. the 2026 standing gate: same model with cloth 1.04 to each side, posts at 1.0, digits .26
-      high pinkish face (222,178,170)->(206,158,152) edge (240,208,196) - currently f526-542 shows
-      the 3D body (main.js `gateOld`); swap it to a big-gate variant.
-   c. from f543 the small gates' too-red colours: cloth (104,0,32)/(104,0,27)/(98,0,22), posts
-      (130,64,66)/(106,50,54)/(86,40,46), balls (216,186,140)/(170,134,98)/(120,84,70), digits
-      (226,168,118)/(232,160,158) in weight 500 - these are `gateModel` BUILD params in
-      mapthings.js; apply the task's y sink (gateSink) and size track ONLY together with the
-      re-specced models (they bury/shrink the current ~0.44 m small gate - see gotchas), and
-      re-verify the RESTING map (f560/f594 sheets out/t65/) after.
-   d. the seven-skirt tree model for the row (skirt/needle/colour tables in the task): the row
-      currently wears the eow look (plump spruce); the original's row trees are seven smooth snow
-      skirts with a hanging needle band, wavy rims (22 lobes), dark cone inside #3c3f33, crimson
-      balls #5a0820 on the trees nearer than z 9.5. Build it (new look in src/models/tree.js or a
-      dedicated builder wired through decor's `look`), window [526,536].
-   e. then the whole T66 done-when: no shift table left (already true), cloth within 12 px, posts
-      standing in the snow at every frame until f542, check parity, seven frames looked at large.
-2. Then T67 (rewritten from outside the loop in 5531f5f: one crisp crumbly groove end to end,
-   measured dug-up snow, mottling - read its text in tasks.md; it also owns the lavender map snow
-   that keeps the glint yellow), then T69 (added in 5531f5f: the map's trees as lumpy snow rings,
-   small presents and string lights by measured colours, the light's run), then T64, then T68,
-   then T19-T22/T47.
-3. If you touch the map light or snow again, re-still f560 f618 and look at out/t65/full618.png.
+1. **T66 remaining = the seven-skirt row-tree model (task bullet d).** All numbers are in the T66
+   text of .ai/tasks.md ("THE MODEL OF THESE TREES (now white garlands with fluff): seven smooth
+   skirts..."). The row (EOW_FIRS in src/shots/map-trees.js, window [526,536]) currently wears the
+   `eow` look (plump spruce with spiky green fringes); the original's row trees are seven smooth
+   stacked snow skirts with a fine hanging needle band under each rim, wavy rims (~22 x radius
+   lobes, at least 5, radius .90-1.00 of the full one, edge .055 lower between lobes), a dark cone
+   inside #3c3f33, and dark crimson balls #5a0820 (r .034, 7 x radius per skirt) only on trees
+   nearer than z 9.5. Skirt table (lower edge, radius, height for a tree 2 high) and the rim-to-
+   next-skirt share table are in the task. Build it as a new instanced look: add `rowTreeGeometry()`
+   + `lookMaterials("row")` in src/models/tree.js (ALL six PARTS geos/materials must exist - the
+   instancing draws one InstancedMesh per part), and point buildMapEndDecor's EOW_FIRS at
+   `look:"row"` (main.js decor `byKey` keys on look; geometry is chosen by look at main.js ~line
+   807). The row trees cast no shadow (nosh) and are unmeasured background, so this is low-risk to
+   the gates; verify visually on f535 (out/t66b/row-535.png is the before) and re-run check.
+2. Do NOT apply the small-gate y sink (-.30@543, -.42@554) or the size track (.66/.702/.695/.739)
+   to the CURRENT ~0.44 m small gate - they bury it (s315) and the .739@f554 would jump against
+   S17's resting size 1. `gateSink()` sits unused in mapthings.js on purpose. A re-specced (bigger)
+   small model that owns the sink is separate work; only do it if you also rebuild the model.
+3. Then T67 (the closing map's snow: comb, crisp crumbly groove, dug-up snow, mottling, light -
+   read its text; it also owns the lavender map snow that keeps the glint yellow), then T69, then
+   T64, then T68, then T19-T22/T47.
+4. If you touch the map light or snow again, re-still f560 f618 and look at out/t65/full618.png.
 
 ## Verification state
 
-- out/check-t66a-r1.log = 69 PASS / 0 FAIL exit 0 (same set as out/check-t65-r1.log / -t63-r2).
-- Stills on disk shots/still/0526 0529 0532 0535 0538 0542 0546 0554 .jpg = 8-sample renders of
-  the current code; sheets out/t66/: sbs66.py (pair script), sbs66-<f>.png (full pairs at .62),
-  gate66-<f>.png (gate crops 1.4x), top66-<f>.png (top strips 1.6x), top66-535b.png (after nudge).
-- out/t65/: the T65 name/glint crops and full sheets (still the resting-map reference).
+- out/check-t66b-r1.log = 69 PASS / 0 FAIL exit 0 (same set as out/check-t66a-r1.log / -t65-r1 /
+  -t63-r2). The earlier out/check-t66b-base.log was the pre-change baseline (identical).
+- Stills on disk shots/still/0526 0529 0530 0532 0534 0535 0537 0538 0540 0542 0546 .jpg = 8-sample
+  renders of the current code; sheets out/t66b/: sbs-<f>.png (full pairs), g-<f>.png (gate crops),
+  dig-532.png (digit crop), full-526.png, row-535.png (the before for the tree model).
+- out/t65/: the T65 name/glint crops and full sheets (resting-map reference). out/t66/: T66a sheets.
 
 ## Carry-forward gotchas (still apply)
 
+- **s316: the standing gates' digit plane MUST be enlarged to the ink bbox (digitPlane does
+  `o.width * w/(l+r)`, `o.height * h/(a+d)`); a plain PlaneGeometry(width,height) shrinks the
+  glyphs by the canvas padding. The crimson-band cloth measurement (r>70,g<50,r-g>45,r-b>15, rows
+  with >150 px, cols in >30% of the band) OVER-measures the original (catches sleeves/posts), so
+  compare the REMAKE's mask to the TASK's boxes, not to your mask of the original.**
+- **s316: the small gates stand at y0 with NO sink and NO size track; gateSink() is unused on
+  purpose. Do not add the sink/size to the current small model.**
+- **s316: the seven-skirt row-tree look is NOT built; the row still wears `eow`. main.js decor
+  picks geometry by look (~line 807) and materials by lookMaterials(look); a new look must supply
+  all six PARTS.**
 - **s315: T66a's camera table, fov track, mapSize tables, standing-gate places and the stand-ins
   are TYPED and verified - do not bring back the flight factor, the mapOff tables or the old gate
   climb tracks. The 554/555 seam must keep the SAME lens (.011), focus (12), fov (40.85) and the
   gates' standing places; S17's constants for the banners (scaleRoot .739/.623, clothY, place) are
   vestigial for the small gates (absolute M in placeMapThings) but keep them consistent.**
-- **s315: the task's small-gate y sink (-.30@543, -.42@554) and size track (.66/.702/.695/.739)
-  are NOT applied to the current mapthings small gate - it is ~0.44 m tall at rest and the sink
-  BURIED the 2027 gate completely at f546 (first render, no gate at the bottom). gateSink() sits
-  unused in mapthings.js; T66b applies sink+size together with the re-specced (bigger) gate models
-  and re-verifies the resting map.**
 - **s315: `fov` is a function of the frame; main.js reads it in poseBoardEdge (spareCam, fk) and
   applyShot (tf0) - keep both function-capable.**
-- **s315: on the map the gates cast NO shadow of their own (main.js off = mapShot for all MAP_CAST_
-  NAMES); the upright stand-ins cast until f542 (unscaled), the old small ones from f543 (scaled by
-  SHADOW_S in S16, 1 in S17).**
-- **s314: T65's lens/focus numbers are TYPED and verified - do not put T57's blur back (the
-  resting map is sharp; the steps inside the thing boxes are the measurement).**
+- **s315: on the map the gates cast NO shadow of their own (main.js off = mapShot for all
+  MAP_CAST_NAMES); the upright stand-ins cast until f542 (unscaled), the old small ones from f543
+  (scaled by SHADOW_S in S16, 1 in S17).**
+- **s314: T65's lens/focus numbers are TYPED and verified - do not put T57's blur back (the resting
+  map is sharp; the steps inside the thing boxes are the measurement).**
 - **s314: the glint yellow gap on LIT snow (~20 vs the original's 27-32 at the centre, ~0 vs 2-6 at
   12 px) tracks the lavender map snow - T67 owns it. Do not scale the typed strength or colour.**
 - **s314: the star appear ramp centres on the typed half-frame; the fade is ONE window 626-631.**
-- **s313: the old out/t62r/hidetest.js is VOID (never re-rendered after hiding). Any hide-test must
-  `await F.seek(t, {samples:1})` after every visibility change before readPixels/drawImage.**
+- **s313: the old out/t62r/hidetest.js is VOID. Any hide-test must `await F.seek(t, {samples:1})`
+  after every visibility change before readPixels/drawImage.**
 - **s313: do not chase the f512 band stripes or the left-edge hemispheres in the powder/patch code -
   T68 owns them.**
 - **s313: the powder levers (1+1.6u) grow, (0.9+0.7 r5) base, fade (u-0.7)/0.3 are spent; T68 item 2
@@ -124,8 +111,8 @@ WHAT LANDED THIS SESSION (s315, the T66a half), on top of the s314 code (all sti
 - **s307: the sharp gate measures S16 house/wreath/bell/banner2027 at keys 534-550 through OUR
   projected boxes; S17 excluded; labels gate frames all <=522. Since T65 the weakest is x0.61 with
   zero misses.**
-- **s307: lens CoC_px ~ 1718 * A * |1/fd - 1/z| (f_px = 640/tan(fov/2)); the 554/555 seam must
-  carry the SAME lens and focus on both shots.**
+- **s307: lens CoC_px ~ 1718 * A * |1/fd - 1/z| (f_px = 640/tan(fov/2)); the 554/555 seam must carry
+  the SAME lens and focus on both shots.**
 - **s306: COMP_FRAG ends `c = srgb(max(c,0)); c = pow(c, 1 + (uR/7.5)*(-.20,-.16,-.26));` - after
   ANY post-chain edit run still f9 + a pixel probe. film.js compose() runs the disc chain ONLY when
   uR > 0.001. trail.js update() has TWO k's - name any new one a third thing. greeting.js
@@ -187,8 +174,9 @@ WHAT LANDED THIS SESSION (s315, the T66a half), on top of the s314 code (all sti
 - **T18g: JOINED probe inks head RED/body BLUE; furn in torso-reparent list; ribbon offsets >=
   0.003.**
 - **Cord material: C.strap "#b6bcc2" RENDERS #b5bbc0; colour filters use the RENDERED hex.**
-- **Skin gate SPOTS medians now read (s309): hood #5f528a, face behind lens #774540, cheek #cc9484,
-  muzzle #984d47, T #6b2b2a against original #454684 / #895860 / #c07e67 / #8a473f / #5a2429.**
+- **Skin gate SPOTS medians now read (s309): hood #5f528a, face behind lens #774540, cheek
+  #cc9484, muzzle #984d47, T #6b2b2a against original #454684 / #895860 / #c07e67 / #8a473f /
+  #5a2429.**
 - **Banner extras not measured (cloth only); carry thingPart.**
 - **shadefill: every standard material under a root gets emissive fill (fillEm) + albedo cut; fillT
   0 kills fill; userData.nofill skips; idempotent; MeshBasicMaterial not filled; noCut keeps albedo;
@@ -205,8 +193,10 @@ WHAT LANDED THIS SESSION (s315, the T66a half), on top of the s314 code (all sti
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-t66a-r1.log = the baseline to beat (69 PASS, 0 FAIL).
-- out/t66/: sbs66.py, sbs66-<f>.png, gate66-<f>.png, top66-<f>.png, top66-535b.png.
+- out/check-t66b-r1.log = the baseline to beat (69 PASS, 0 FAIL).
+- out/t66b/: sbs-<f>.png (full pairs f526-546), g-<f>.png (gate crops 530/532/534/537/540),
+  dig-532.png (digit crop), full-526.png, row-535.png (tree-model before).
+- out/t66/: sbs66.py, sbs66-<f>.png, gate66-<f>.png, top66-<f>.png (T66a).
 - out/t65/: sbs.py (orig|remake pair script), full560/594/618.png, n560-*/n618-* name crops,
   g618-g* glint crops, trail.js.bak (pre-tweak trail.js).
 - out/t63/: sbs63d/e-<f>.png, hide512.js / noband512.js / nopatch504.js / hide509.js (re-seeked
@@ -236,12 +226,13 @@ WHAT LANDED THIS SESSION (s315, the T66a half), on top of the s314 code (all sti
 
 ## Failed / closed levers (do not retry blind)
 
-- s315 (T66a): sinking or re-scaling the CURRENT small gate model with the task's y/size tracks -
-  CLOSED (the sink buries it, the size track breaks the verified resting map); T66b re-speccs the
-  models first. The row's middle trees at the typed z leave no fringe at f535-536 - the +0.8 m
-  nudge is in.
-- s314 (T65): the resting map is SHARP - do not re-blur S16/S17; the glint yellow on lit snow is
-  the T67 lavender snow, not the recipe; the spark count/distance split stays T55's.
+- s316 (T66b): the small-gate y sink + size track on the CURRENT small model - CLOSED (buried at
+  f546, .739@554 jumps vs S17 resting 1). The seven-skirt row-tree model is NOT built (left for
+  next session); do not treat `eow` as finished.
+- s315 (T66a): sinking or re-scaling the current small gate - CLOSED. The row's middle trees at the
+  typed z leave no fringe at f535-536 - the +0.8 m nudge is in.
+- s314 (T65): the resting map is SHARP - do not re-blur S16/S17; the glint yellow on lit snow is the
+  T67 lavender snow, not the recipe; the spark count/distance split stays T55's.
 - s313 (T63): the powder grow/fade/base levers are spent; the f512 band stripes and the left-edge
   hemispheres are NOT powder/patch (hide-tests) - T68.
 - s312 (T63): the gray lumps at f507/512 are NOT the patch domes - the T62 furrow band at grazing
@@ -253,8 +244,8 @@ WHAT LANDED THIS SESSION (s315, the T66a half), on top of the s314 code (all sti
 - s307 (T57): focus at the map centre with a wide aperture - CLOSED; lens 0.024 at the seam -
   rejected; widening the lit trail's glow band - CLOSED.
 - s306 (T55): the "uR=0 is bit-identical" claim was false once - re-verify with the f9 tripwire.
-- s304 (T56 tip): per-tier cushion cap, crown heights, inner-ring negative cr, paraboloid dome tip
-  - all CLOSED.
+- s304 (T56 tip): per-tier cushion cap, crown heights, inner-ring negative cr, paraboloid dome tip -
+  all CLOSED.
 - s303 (T56): per-instance tint for the end row; the map look for the end row; the firIn lathe as
   coat - CLOSED.
 - s302 (T59): torus clump deform with CY-shifted ring angle; bows at z 7.5-9 or band centreline;

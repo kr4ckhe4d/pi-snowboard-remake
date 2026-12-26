@@ -5929,3 +5929,24 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   (out/t66/top66-535b.png after the nudge vs -535 before).
 - fov became a function of the frame; main.js reads it in poseBoardEdge (spareCam, fk) and
   applyShot (tf0). S16's track ends on S17's 40.85 (the seam).
+
+## s316 (T66b, gate half)
+
+- The standing gates are re-specced to the task's model in bigGateModel(o) (mapthings.js): 2027
+  cloth HW .886 / posts .846, 2026 HW 1.04 / posts 1.0 with pinkish digits; cloth 1.125-1.595,
+  sag .03, waves .006, folds .95 +-.14; posts tapered .043->.041, sleeves r .052, balls r .052 at
+  1.66. The year is a FLAT digitPlane (Liberation Sans 800) with a face gradient, a light
+  upper-left edge and a soft 55% lower-right shadow; the plane is enlarged so the INK bbox lands
+  on the task's .345 x .883 (2026 .26 high). banner2026 now shows this standing model for
+  f526-542 (the gateOld 3D-body special case is gone). Cloth measured within ~12 px of the task's
+  boxes at f530/532/534/537/540 (the f530 "left 109" is the off-frame clipped edge; the f532 right
+  13 is the right sleeve my crimson mask includes and the task's cloth box excludes).
+- The small overhead gates keep their standing y (NO sink) and NO size track: applying the task's
+  -.30/-.42 sink + .66-.739 size track to the current ~0.44 m model buries them (s315 finding) and
+  the size track's .739 at f554 would jump against S17's resting size 1. Only the task's
+  too-red-free colours + digit weight 500 are applied (SMALL_COLS). They read correctly at f546
+  standing (out/t66b/sbs-546.png). The sink/size belong to a re-specced (bigger) small model that
+  is NOT built; left out on purpose.
+- The seven-skirt row-tree model (task bullet d) is NOT built this session: it is not in T66's
+  done-when, the row trees are unmeasured background (no shadow, windowed f526-536), and a new
+  instanced look is high-risk. Left as T66's explicit remainder for the next session.
