@@ -58,8 +58,15 @@ mass, hood straight onto collar - no gap).
    `still f126 --samples 48` and crop the chest (python PIL crop (250,820,560,1120) 2x) - the cords
    must read as two clean pale strips flanking the seams; (d) `node tools/film.mjs check` foreground
    timeout 300 -> out/check-t18g-r4.log, 67/67 required; (e) tick T18g, rewrite handoff, commit.
-2. Then **T18e** (closing map trail + left tree column, tasks.md ~line 2725), **T19-T21** reviews,
-   **T22** final (goal_complete only when every acceptance check passes in that session).
+2. Then the NEW tasks from the parallel session (commit 21f1f11, tasks.md ~line 2726): **T32** the
+   gate and the first shot, **T33** S02's sun/snow/leg shadows, **T34** the sky by its four corners,
+   **T35** the trees' last pass, **T36** trousers-to-boots + snow rings - Claude tried T32-T36
+   TOGETHER in a copy of 054c4df: 67/67, mean colour 8.6. They are the first `[ ]` tasks in file
+   order now. Then **T18e** (closing map trail + left tree column, ~line 2781), **T19-T21** reviews,
+   **T22** final (goal_complete only when every acceptance check passes in that session). NOTE: my
+   s231 neck-tube flap (capybara.js updateNeckTube) is NOT in their copy - after T18g is ticked,
+   re-verify one joined frame with scripts/t18g-joined-all-eval.js if any of T32-T36 touches the
+   rider or the neck.
 3. Optional polish from s229: per-shot shade colour for the S01/S05 b misses; the S02 disc place.
 
 ## Failed / closed levers (do not retry blind)
