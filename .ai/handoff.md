@@ -1,100 +1,101 @@
 # Handoff
 
-## Current state (session 181 end)
+## Current state (session 182 end)
 
-**T15o is [~] PARTIAL.** The placement half is still OPEN. This session added INFRASTRUCTURE (a constrained
-fitter + an offline backdrop replica) and produced a thorough diagnosis, but NO film change was committed
-(S03 full-replace was measured and REVERTED; src/ is byte-identical to s180). Commits: s181 (fitter
-constrained + backdrop replica + decisions/handoff/tasks).
+**T15o is [~] PARTIAL. The FOREST half is FIXED and committed; the SKYLINE half is the only open T15o gate.**
+Commits: s182 (forest fix in src/shots/s12.js + NEW scripts/t15o-proj-s12.py + decisions/handoff/tasks).
 
-What s181 did (no src/ change):
-- **Constrained scripts/t15o-fit.py**: trees sx clamped [0.35,1.05] + height [1,13]; hills s [3,9], sy [1.2,3.2]
-  (init hills s 3-9, sy 1.5-3.0). Before, the fit built ramp walls (sx to 1.99) and giant domes (s to 24.7).
-  With the clamp, S03 projects **7.65%** (was 17.2 fresh / 14.5 current decor) as discrete trees + real domes.
-- **NEW scripts/t15o-backdrop.py**: offline replica of the `backdrop` gate (window.calm: 48px box -> 16x16 ->
-  per-channel median -> Lab, miss > 10). Reads shots/still vs reference/frames. `Sxx` / named frames / `all`
-  (per-shot table + total; PASS at 70/359, limit 71). Use BEFORE any decor swap to check calm points.
-- **S03 full-replace measured and REVERTED**: fitter set -> render skyline 14.5 -> 11.4 (better) BUT backdrop
-  3 -> 8 misses and forest 0.69 -> 0.65, and 11.4 still over the 11 cap. Reverted.
-- **S01 fitter set not typed**: centre tree [0,-11.7] sits at the rider's start (z -11.26) = seen risk; same
-  projection overestimate as S03.
-- **S12 forest diagnosed** (replica, 9 frames): u=0.99, v=0.53, k=0.69 (need >=0.7 -> only v must rise to
-  ~0.54). f426 (k=0.47) extras = the CLOSE right trees (cols 10-17, rows 2-24); the original has fir only at
-  the top edge (row 0-1, cols 14-17).
+What s182 did (one film change: `forest` FAIL(4)->PASS):
+- **Removed ONE S12 decor tree** `{ t:"tree", p:[3.5,-16], s:3.2, nosh:true }` from src/shots/s12.js. It was the
+  single biggest source of fir-map EXTRA cells (the f426-435 close-right mass). S12 forest k 0.69 -> **0.72**
+  (limit 0.7), u held 0.99. Full check out/check-t15o-s182-forest.log: **forest PASS 3/14** (S03 0.69 S05 0.67
+  S10 0.69 — S12 flipped out), backdrop 70/359 unchanged (S12 9->9), skyline S12 5.05->4.55, trees/pines/stay/
+  seen/front/player all pass, colour 11.1/18.6 unchanged (pre-existing), **fail set 12->11 (only `forest`
+  removed, no new fails)**.
+- **NEW scripts/t15o-proj-s12.py**: the method that found it. Projects every S12 decor cone (tree.js outline,
+  tip y=dy+2s) through each forest frame's solved camera (reads out/t15o-s12-data.json, dumped from s12.js by a
+  node import — regenerate with the one-liner in the script's header comment if s12.js cameras/decor move),
+  recomputes the `more` (extra) cells from shots/still + the check.json original map, and attributes each extra
+  cell to the trees covering it. Run `python3 scripts/t15o-proj-s12.py` for the per-tree more/fir/ratio table.
+  A tree is worth removing for forest when its more/fir ratio > 0.47 (= 1 - v).
 
-## The core finding (read this before placing anything)
+## The forest fix, so it is not re-litigated
 
-The over-11 shots (S01 11.2, S03 14.4) have a GENUINE skyline-vs-backdrop conflict, not a tuning gap:
-1. The fitter's cone projection OVERestimates the render (S03 7.65 projected vs 11.4 rendered) because real
-   trees are spiky/thin. Treat fitter output as a STARTING GUESS; always render + measure with the replicas.
-2. The right-side "sky low" calm points (S03 f72 680,388 / f77 656,488) sit where the ORIGINAL has white
-   HILLS. Dark trees there flip backdrop; the skyline wants height there. So matching the silhouette needs
-   trees/hills in the original's GAPS, which a different camera cannot place. Blind decor surgery cannot win
-   both gates; it trades one for the other.
-Therefore: do NOT full-replace a shot's decor from the fitter without checking backdrop (t15o-backdrop.py)
-AND forest (forest-loop.py) AND skyline (t15o-skyline.py) on rendered stills, and expect a compromise.
+- The whole S12 fir-map problem is that my fir extends too LOW/CENTER while the ORIGINAL has fir only at the TOP
+  edge (a thin band; the slope below is open snow). The mid-depth trees (z -16..-46) read as a mid-frame mass at
+  the diving cameras (426-454) even where some of them match the original's top-right band at 405/414. Static
+  decor + diving camera = the same trees cannot both match 405/414 and clear 426-454; removal of the biggest
+  PURE-extra contributor was the minimal lever. Do NOT try to push the right trees back to "fix" other frames —
+  it trades one frame's extras for another's (s181 + s182 both confirm).
+- forest is now PASS at exactly 3 misses (the budget, `<=` inclusive). S03 0.69 / S05 0.67 / S10 0.69 are the
+  three misses; all >= forestLow 0.5. If you fix another forest shot you only add margin — not required.
+- S05 forest is the HARD one (the original's camera moves around him so the trees slide 460 px f120->f134 while
+  he stays; static decor cannot; the s180 narrow-cluster trim measured WORSE and was reverted). S03 needs both u
+  and v (u=0.66: the original's top-left fir is missing in mine). S10's jump frames 348-360 have b=0 (no fir at
+  all in mine where the original has a dense row) — the s178+ stills for S10 are STALE; re-render before trusting
+  any S10 forest number.
 
-## What the next session does
+## What the next session does (SKYLINE — the only open T15o gate)
 
-Goal unchanged: skyline <=4 misses none over 11 (now 8 misses: S01 11.2 S03 14.4 S04 10.7 S05 7.9 S06 8.0
-S08 9.7 S09 7.7 S15 7.7); forest <=3 misses (now 4: S03 0.69 S05 0.67 S10 0.69 S12 0.69).
-
-1. **Forest is the tractable gate** (clear, bounded fix). S12: raise v 0.53->0.54 by pushing/thinning the
-   CLOSE right trees (the f426 extras) back so only crowns read at the top edge - but they are the f444-454
-   right mass and feed S12's passing skyline (5.0), so verify skyline too. Try S05/S10/S03 similarly with
-   forest-loop.py (renders at --samples 2). Fixing ANY one of the four flips forest to PASS (budget 3).
-2. **Skyline**: for each over-7 shot, run the constrained fitter as a START, render its sky keys, measure
-   skyline+forest+backdrop with the three replicas, and hand-nudge. Prefer HILLS (white) over trees where the
-   original's calm points are hills. Keep S03/S01 under 11 if at all possible (hard cap); accept they may
-   remain misses if backdrop forbids it.
-3. **Coupled gates after each placement change**: forest (forest-loop.py), trees darkshare (t28-darkshare.py),
-   pines (t28-pines.py), backdrop (t15o-backdrop.py, margin PASS 70 limit 71), skyline (t15o-skyline.py),
-   colour no worse, seen/front/player.
-4. **Finish**: full check foreground timeout 600 (`node tools/film.mjs check > out/check-t15o-sNNN.log 2>&1;
-   tail -3`). Required for the tick: stay <=2 (0 now), skyline <=4 none over 11, forest <=3, trees/pines/seen/
-   front/player pass, things/backdrop/colour no worse.
-
-Sky key frames per shot: S01 0 9 21 31; S03 51 54 57 60 66 72 77; S04 78 84 90 96 102 108 114 119; S05 120
-126 134; S06 135 138 144 150 156 162 169; S08 212 222 231 239; S09 240 249 258 264 272; S12 393 454; S15 488
-492. Forest frames S12: 393 399 405 414 426 435 444 450 454.
+Goal: `skyline` PASS = <=4 shots over 7% AND none over 11%. Currently FAIL 8: **S01 11.2, S03 14.4 (both over
+the 11 cap — automatic fail until they are <=11)**, S04 10.7, S05 7.9, S06 8.0, S08 9.7, S09 7.7, S15 7.7.
+So you must bring S01+S03 under 11 AND cut the miss count to <=4 (fix S01, S03 and 2 of the six just-over-7).
+- The s181 finding stands: S01/S03 have a GENUINE skyline-vs-backdrop conflict (their right-side "sky low" calm
+  points sit where the ORIGINAL has white HILLS; dark trees there flip backdrop while the skyline wants height).
+  PREFER white HILLS (`{t:"hill"}`) over trees where the original's calm points are hills. Measure backdrop
+  (scripts/t15o-backdrop.py) after EVERY placement change — it is the fragile gate (PASS 70/359, limit 71).
+- The fitter (scripts/t15o-fit.py, constrained s181) OVERestimates the render (spiky real trees): treat its % as
+  a STARTING GUESS only; always render the sky keys and measure with scripts/t15o-skyline.py. It needs
+  out/t15o-cams.json (75 sky-key cameras; regenerate with `node tools/film.mjs eval` if cameras move).
+- Coupled gates after each placement change: skyline (t15o-skyline.py), forest (forest-loop.py), backdrop
+  (t15o-backdrop.py, margin PASS 70 limit 71), trees darkshare (t28-darkshare.py), pines (t28-pines.py),
+  colour no worse, seen/front/player. Then the full check (foreground, timeout 600).
+- Sky key frames per shot: S01 0 9 21 31; S03 51 54 57 60 66 72 77; S04 78 84 90 96 102 108 114 119; S05 120
+  126 134; S06 135 138 144 150 156 162 169; S08 212 222 231 239; S09 240 249 258 264 272; S12 393 454; S15 488
+  492. Forest frames S12: 393 399 405 414 426 435 444 450 454 (S12's calm frames are the same 9).
+- If skyline proves as stubborn as s178-s181 suggest, do NOT leave a half-finished decor swap: revert to the
+  last committed state and hand off with the diagnosis. A committed forest PASS is worth more than a broken
+  skyline attempt.
 
 ## Gate semantics (carry forward)
 
-- stay (s179): skips F.objects AND userData.thingPart meshes. An instance counts at frame f when its world bbox
-  (height >0.8) appears/disappears/moves >1 m between f-1 and f AND is seen by both cameras. LIMIT 2 frames.
-  Currently 0 (all decor static). Do NOT re-add `f:` windows (stay counts them).
-- skyline (T15o): 360x640 downscale, Lab smoothed twice, sky = flood fill from row 0 (L>38, Lab dist <2.6 4px
-  apart); per 4px col first sky row in top 14 else 0, walk while any of next 16 rows sky; per 16px col the SUM
-  of two 4px values. keys.json `sky` = original, -1 skipped. Per col err min(25,|orig-mine|/12.8); >=8 valid
-  cols; shot = mean over keys; FAIL if >4 shots over 7% or any over 11%. Replica scripts/t15o-skyline.py.
-  **Small value = trees reach higher; 0 = crown above frame top; large = more sky.**
-- backdrop (FRAGILE, PASS at 70/359, limit 71): calm() medians of 48px regions at keys.json calm points, Lab
-  dist <=10. Tree pixels on a calm spot flip it. Replica scripts/t15o-backdrop.py.
-- forest (FAIL 4/14): 40px cell agreement; floor 0.5, budget 3 misses. Replica scripts/forest-loop.py; gate
-  SKIPS S02/S16/S17. u = recall (orig matched), v = precision (mine near orig); k = 2uv/(u+v) >= 0.7.
-- trees (PASS 1/13, S01): dark share, scripts/t28-darkshare.py. pines (PASS 3/15): tone, scripts/t28-pines.py.
+- stay (s179): skips F.objects AND userData.thingPart meshes. LIMIT 2 frames. Currently 0 (all decor static).
+  Do NOT re-add `f:` windows (stay counts them).
+- forest (PASS 3/14 as of s182): 40px-cell fir agreement; floor 0.5, budget 3 misses. Replica
+  scripts/forest-loop.py (renders `still --samples 2`); gate SKIPS S02/S16/S17. u = recall, v = precision,
+  k = 2uv/(u+v) >= 0.7. **The check-log "X at f1 f2 ..." lists ALL missed frames of a point, "in fN" is just the
+  median-distance representative — do not misread it as one miss.**
+- backdrop (FRAGILE, PASS 70/359, limit 71): calm() medians of 48px regions at keys.json calm points, Lab dist
+  <=10. Replica scripts/t15o-backdrop.py (VERIFIED faithful s182). Tree pixels on a calm spot flip it.
+- skyline (T15o, FAIL 8): 360x640 downscale, Lab smoothed twice, sky = flood fill from row 0; per 4px col first
+  sky row in top 14 else 0; per 16px col the SUM of two 4px values. keys.json `sky` = original, -1 skipped.
+  Per col err min(25,|orig-mine|/12.8); >=8 valid cols; shot = mean over keys; FAIL if >4 shots over 7% or any
+  over 11%. Replica scripts/t15o-skyline.py. **Small value = trees reach higher; 0 = crown above frame top.**
+- trees (PASS 1/13, S01): dark share, scripts/t28-darkshare.py. pines (PASS 3/15: S01 S02 S08): tone,
+  scripts/t28-pines.py — NOTE the pines replica is UNFAITHFUL for S12 (says BAD at baseline too); trust the gate.
 - spruce (PASS): notch-probe scripts/notch-probe.js before any full check after touching tree.js.
-- joined/hem/neck/build/legs/feet/calm/ground/touch/slope/side/boots/steady: all passing, as in s175-s177.
-- colour (FAIL, T15n2 LAST): mean <=10 AND worst <=17; s180 ~11.1/18.6. Do not make worse.
-- Failing under the CURRENT tool that are OTHER tasks' (do not fix inside T15o): behind, extra, cloth, map,
-  alike, track, soft, spray, smooth, colour (T15z/T29/T15t/T15n2 owners).
+- joined/hem/neck/build/legs/feet/calm/ground/touch/slope/side/boots/steady/seen/front/player: all passing.
+- colour (FAIL, T15n2 LAST): mean <=10 AND worst <=17; s182 11.1/18.6. Do not make worse.
+- Failing under the CURRENT tool that are OTHER tasks' (do not fix inside T15o): behind, extra, track (T15z),
+  cloth, map (T29/T15t), alike (T15t), soft, spray, smooth (T29), colour (T15n2/T15z).
 
-## Calibration / gotchas (carry forward + NEW from s181)
+## Calibration / gotchas (carry forward + NEW from s182)
 
-- NEW (s181): the fitter's cone projection OVERestimates the render (spiky real trees). Always render + measure
-  with the replicas; never trust the fitter's % alone.
-- NEW (s181): right-side "sky low" calm points are white HILLS in the original - put hills (white domes) there,
-  not trees, or backdrop flips.
-- NEW (s181): scripts/t15o-backdrop.py and the constrained scripts/t15o-fit.py are the placement tools; the
-  fitter needs out/t15o-cams.json (75 sky-key cameras, current as of s180 - regenerate with `node tools/film.mjs
-  eval` if cameras move).
-- (s178) trees in the model are 2.0 high at s=1 (outline r(y)=0.47(1-y/2)^0.82+0.012, tree.js line 45); a decor
-  tree's tip is at y=(d.y||0)+2s. Hills: top=0.7 s sy, half-width s; hill sphere centre y=-0.3 s sy.
-- (s178) hill sizes for the original's domes: rows 300-380 at 40-60m depth = world top ~6-10m, sphere s 3-8 with
-  sy 2-3, 200-500px wide; old decor hills (sy 0.55) are too flat.
+- NEW (s182): scripts/t15o-proj-s12.py attributes fir-map extra cells to decor cones — the fastest way to find
+  which tree to remove/move for a forest shot. Regenerate out/t15o-s12-data.json after editing s12.js cameras/
+  decor (node one-liner in the script header).
+- NEW (s182): removing a pure-extra tree is cleaner than pushing it back for forest (push-back trades frames).
+  Check the coupled gates with the replicas (backdrop/skyline/trees/pines) BEFORE the full check; a S12-only
+  decor change cannot affect other shots (decor is per-shot).
+- NEW (s182): `still` renders ~0.8 s/frame at --samples 2 (Chrome warm); 9 frames ~7.5 s. Renders are
+  deterministic (same code -> same bytes).
+- (s181) the fitter's cone projection OVERestimates the render; right-side "sky low" calm points are white HILLS
+  in the original - put hills there, not trees.
+- (s178) trees are 2.0 high at s=1 (outline r(y)=0.47(1-y/2)^0.82+0.012, tree.js line 45); a decor tree's tip is
+  at y=(d.y||0)+2s. Hills: top=0.7 s sy, half-width s; hill sphere centre y=-0.3 s sy. Hill sizes for the
+  original's domes: rows 300-380 at 40-60m depth = world top ~6-10m, sphere s 3-8 with sy 2-3, 200-500px wide.
 - (s179) stills ~1s each at --samples 4 once Chrome is warm; render ALL of a shot's sky keys in one `still` call.
-- (s176) treeGeometry's rng stream is global: value-only edits keep it intact; a loop with rng draws reshuffles
-  every seeded choice.
+- (s176) treeGeometry's rng stream is global: value-only edits keep it intact; a loop with rng draws reshuffles.
 - (s174) s10.js `focusDist`+`focus` pin: ANY head-position change re-blurs every shot without a pin.
 - (s169) the map's light is a package; decor `nosh:true` = castShadow OFF only; applyLight accepts track
   functions; mod.snowTint tints the ground; mod.bloom is [uB1,uB2].
@@ -108,7 +109,7 @@ Sky key frames per shot: S01 0 9 21 31; S03 51 54 57 60 66 72 77; S04 78 84 90 9
   NOT reach body transform. Grazing cameras: vertical world motion ~240px/m.
 - THE #1 GOTCHA (forest gate vs dark sky): every mod.sky top must RENDER to L>=46 (S15 settled at #386084).
 - (s162) offline gate replicas: t15n2-*.py, t15r-map.py, t15r2-*.py, t28-*.py, notch-probe.js, t15o-skyline.py /
-  t15o-fit.py, forest-loop.py, t15o-backdrop.py.
+  t15o-fit.py, forest-loop.py, t15o-backdrop.py, t15o-proj-s12.py (new).
 - TWO other sessions may run film.mjs against copies AND commit here: never run two checks at once
   (`pgrep -fx "node tools/film.mjs check"`), verify logs with ps before trusting; re-read git log at start;
   start Chrome only through tools/film.mjs; never kill by name. FULL check ~4-5 min foreground timeout 600.

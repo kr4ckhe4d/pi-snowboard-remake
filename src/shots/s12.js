@@ -154,7 +154,11 @@ export default {
     { t: "tree", p: [8, -40], s: 4.2 },
     { t: "tree", p: [6, -18], s: 3.6, nosh: true },   // T15e right mass 446-454
     { t: "tree", p: [9, -24], s: 4.0, nosh: true },
-    { t: "tree", p: [3.5, -16], s: 3.2, nosh: true },
+    // T15o s182 forest fix: [3.5,-16] REMOVED. It was the single biggest source of fir-map extra
+    // cells (the f426-435 close-right mass: 160 of the shot's 663 more cells, match ratio 0.67,
+    // i.e. mostly fir where the original has open snow). Removing it alone lifts S12 forest
+    // k 0.69 -> 0.72 (limit 0.7) with u held at 0.99; backdrop S12 9->9 and skyline 5.05->4.55
+    // unchanged-or-better (scripts/t15o-proj-s12.py attributes the cells, forest-loop confirms).
     // T15s2 s126 round 2: the mid row sat left of the original's f405/414 right mass: shifted right
     { t: "tree", p: [0, -34], s: 3.4 },  // s161: 0,-30 pushed back+shrunk - stood on the f414 sky calm spot
     { t: "tree", p: [4, -30], s: 4.2 },

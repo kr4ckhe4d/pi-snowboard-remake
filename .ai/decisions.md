@@ -3445,3 +3445,27 @@ final fix commit).
   CLOSE right trees (cols 10-17 rows 2-24) while the original has fir only at the top edge (row 0-1 cols
   14-17). Fix = push/thin the close right trees back so only crowns read at the top edge, BUT those trees
   are the f444-454 right mass and feed S12's passing skyline (5.0) - coupled, risky, left open.
+
+## Session 182 (T15o forest half FIXED)
+
+- S12 forest flipped 0.69 -> 0.72 (PASS) by REMOVING one decor tree, `{ t:"tree", p:[3.5,-16], s:3.2, nosh:true }`.
+  Method (not blind): NEW scripts/t15o-proj-s12.py projects every S12 decor cone (tree.js outline, tip y=dy+2s)
+  through each forest frame's solved camera (out/t15o-s12-data.json, dumped from s12.js via node import) onto the
+  18x32 fir-map grid, recomputes the `more` (extra) cells from the still + check.json original map, and attributes
+  each extra cell to the trees covering it. tree[6] [3.5,-16] covered 160 of the shot's 663 extra cells (match
+  ratio 0.67 = mostly fir where the original has open snow); removing it alone lifted the aggregate k past 0.7
+  (u held 0.99). Full check out/check-t15o-s182-forest.log: forest PASS 3/14 (S03 0.69 S05 0.67 S10 0.69),
+  backdrop 70/359 unchanged, skyline S12 5.05->4.55, trees/pines/stay/seen/front/player pass, colour 11.1/18.6
+  unchanged (pre-existing), fail set 12->11 (only `forest` removed, no new fails).
+- Coupled-gate verification before committing (replicas, S12-only change): backdrop S12 9->9 (the check-log
+  "snow far at 393 405 414 426 435 444 450" lists ALL missed frames, so the gate's S12 = 7+1+1 = 9 = the replica;
+  the replica IS faithful, an earlier "3 misses" reading misread the log format). pines replica shows S12 BAD at
+  BOTH baseline (l 13.8) and fix (l 12.8) - the replica is unfaithful for S12 (the real gate passes S12 pines,
+  misses are S01/S02/S08) and the change IMPROVED it, so no regression. trees darkshare f450 m 64.9 ~ o 64.7.
+- Why removal and not push-back: the same right trees match the original's top-right band at f405/414 yet create
+  mid-frame extras at f426-454 (static decor, diving camera) - a push-back that fixes one frame breaks another.
+  Removal of the single biggest pure-extra contributor was the minimal lever; 0.72 has margin over the 0.7 limit.
+- T15o remaining half = SKYLINE only (stay/forest/trees/pines/backdrop all pass now). Skyline still FAIL 8 misses
+  (S01 11.2 S03 14.4 over the 11 cap; S04 10.7 S05 7.9 S06 8.0 S08 9.7 S09 7.7 S15 7.7). Passing needs <=4 misses
+  AND none over 11, so S01+S03 must come under 11 (the genuine skyline-vs-backdrop conflict, s181) plus 2 of the
+  six just-over-7 shots. Left open for the next session.

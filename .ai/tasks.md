@@ -1946,7 +1946,16 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   - Needles: green with a little yellow, not blue (a -2 to -6, b +4 to +6), and dark in the depth: the closed body inside about a third as bright as the
     sprigs in front of it. `pines` wants the darkest tenth of a tree at L 12 to 22; the trial still had 30 there, that part is yours to find.
   Done when: `check` passes `spruce`, `pines`, `trees`, `forest`, `black`, `seen`, `front` and `player` (`things` may stand at 14 here, T15t repairs it); `object tree` and `compare S04 S06 S09` looked at.
-- [~] **T15o Trees and hills against the sky.** (added from outside the loop by Claude) NOTE session 180 PARTIAL:
+- [~] **T15o Trees and hills against the sky.** (added from outside the loop by Claude) NOTE session 182 PARTIAL:
+  FOREST HALF FIXED and committed (out/check-t15o-s182-forest.log): `forest` FAIL(4)->PASS(3/14) by REMOVING one
+  S12 decor tree `[3.5,-16]` (the single biggest pure-extra fir contributor; NEW scripts/t15o-proj-s12.py
+  attributes each fir-map extra cell to the decor cones that cover it). S12 forest k 0.69->0.72, u held 0.99;
+  backdrop 70/359 unchanged (S12 9->9), skyline S12 5.05->4.55, trees/pines/stay/seen/front/player pass,
+  colour 11.1/18.6 unchanged, fail set 12->11 (only forest removed, no new fails). REMAINING HALF = SKYLINE
+  only (FAIL 8: S01 11.2 S03 14.4 over the 11 cap + S04 10.7 S05 7.9 S06 8.0 S08 9.7 S09 7.7 S15 7.7); needs
+  <=4 misses AND none over 11, so S01+S03 under 11 (the s181 skyline-vs-backdrop conflict) plus 2 of the
+  six just-over-7 shots. See handoff.
+  NOTE session 180 PARTIAL:
   de-windowed s04/s05/s12/s15 (every decor `f:` removed) -> `stay` FAIL(18)->PASS(0); `backdrop` recovered to
   PASS 70/359 (S04 giant+centre nudged left/back). But de-windowing REGRESSED `forest` 2/14->4/14 (S05 0.67,
   S12 0.69 new) - the windows that kept forest clean are exactly what stay counts, so de-window and placement
