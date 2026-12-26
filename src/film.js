@@ -118,6 +118,9 @@ export function makeFilm(renderer, scene, camera, { sun, sky, getFocus }) {
   sc.left = -16; sc.right = 16; sc.top = 16; sc.bottom = -16; sc.near = 1; sc.far = 180;
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.03;
+  // T29: the original's shadows are a pale violet glow, its darkest snow 60-70 L; at full
+  // strength mine went to L 20-45 in 32 of 91 key frames (the soft gate). Half strength.
+  sun.shadow.intensity = 0.5;
   sky.castShadow = true;
   sky.shadow.mapSize.set(1024, 1024);
   const kc = sky.shadow.camera;

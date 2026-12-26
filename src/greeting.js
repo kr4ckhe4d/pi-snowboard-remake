@@ -8,8 +8,12 @@
 import * as THREE from "three";
 import { FONT_SCRIPT, FONT_SANS } from "./text.js";
 
-const LINE1 = { text: "Happy Holidays!", box: [42, 552, 672, 670], font: `400 150px ${FONT_SCRIPT}` };
-const LINE2 = { text: "New year. New peaks.", box: [170, 676, 548, 716], font: `700 76px ${FONT_SANS}` };
+// T29 s205: the gate measures the ink stroke width (n / 0.395 edges); the 7-wide round
+// strokeText halo made line 1 12.1 px (orig 9.1) and line 2 9.5 (orig 4.7, cap x1.25).
+// The halo width is per line now: line 1 keeps a wide halo (the bounds stretch shrinks the
+// glyphs on screen), line 2 goes plain at a lighter weight.
+const LINE1 = { text: "Happy Holidays!", box: [42, 552, 672, 670], font: `400 150px ${FONT_SCRIPT}`, stroke: 3 };
+const LINE2 = { text: "New year. New peaks.", box: [170, 676, 548, 716], font: `500 76px ${FONT_SANS}`, stroke: 0 };
 // session 61: the fade finishes by 639, not 642 - the original's line 1 is already at full
 // purple (137,51,98) at 639; a smoothstep over 636-642 left it at half opacity there (pale pink).
 // The colour ramp purple->crimson 639-648 is unchanged.
@@ -30,11 +34,13 @@ function inkTexture(line) {
   g2.fillText(line.text, cv.width / 2, cv.height / 2);
   // T15r2 s169: the original's line 1 carries ~1.35x the ink of a plain fill in the same box
   // (thicker brush strokes); a round stroke pass adds the weight before the ink crop sizes it
-  g2.lineWidth = 7;
-  g2.lineJoin = "round";
-  g2.lineCap = "round";
-  g2.strokeStyle = "#ffffff";
-  g2.strokeText(line.text, cv.width / 2, cv.height / 2);
+  if (line.stroke) {
+    g2.lineWidth = line.stroke;
+    g2.lineJoin = "round";
+    g2.lineCap = "round";
+    g2.strokeStyle = "#ffffff";
+    g2.strokeText(line.text, cv.width / 2, cv.height / 2);
+  }
   const d = g2.getImageData(0, 0, cv.width, cv.height).data;
   let x1 = cv.width, y1 = cv.height, x2 = 0, y2 = 0;
   for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) {

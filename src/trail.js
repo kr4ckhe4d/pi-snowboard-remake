@@ -493,7 +493,10 @@ export function makeTrail() {
   const core = litRibbon(path, 0.045, 0.05, [1, 0.8, 0.52].map(c => c * 1.6), 0.7, 3);
   // T15r2: the glow at x1.7 additive over the bright snow clipped to a flat white rope;
   // the original's halo is a warm yellow that keeps its colour. x1.05 with a steeper fall
-  const glow = litRibbon(path, 0.19, 0.06, [0.8, 0.52, 0.15].map(c => c * 1.8), 0.8, 3);
+  // T29 s205: the gate's `wide` read 22 px at half brightness (original 8, cap 14) - the flat
+  // fall 0.8 kept the halo bright out to 11 px. A steep fall keeps the thin bright half-max
+  // (4-5 px) while rings 2-12 stay yellower than the snow (the glow floor is 3).
+  const glow = litRibbon(path, 0.19, 0.06, [0.8, 0.52, 0.15].map(c => c * 1.8), 3.4, 3);
   const bulbs = buildBulbs(path);
   const glitter = buildGlitter(path);
   const stars = buildStars(path);

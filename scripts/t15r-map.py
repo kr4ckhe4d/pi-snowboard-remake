@@ -88,6 +88,49 @@ def map_look(L):
     shade = sum(1 for v in grid if v < bright - 9) / len(grid)
     return dict(shade=shade, groove=groove, glow=glow, gold=gold, fine=sum(fines) / len(fines))
 
+def wide_at(L):
+    # the gate's mapLook `wide`: half-max width of the lit trail cross-section, median
+    out = []
+    for i in range(1, len(TRAIL) - 1):
+        x, y = TRAIL[i]
+        if x < 40 or x > 680 or inside(x, y, BOXES, 14):
+            continue
+        dx = TRAIL[i + 1][0] - TRAIL[i - 1][0]
+        dy = TRAIL[i + 1][1] - TRAIL[i - 1][1]
+        n = math.hypot(dx, dy) or 1
+        c = [px(L, x - r * dy / n, y + r * dx / n)[0] for r in range(-30, 31, 2)]
+        base = med(c[0:4] + c[-4:])
+        k = 8
+        for j in range(8, 23):
+            if c[j] > c[k]:
+                k = j
+        top = c[k] - base
+        if top < 4:
+            continue
+        a = b = k
+        while a > 0 and c[a - 1] - base > top / 2:
+            a -= 1
+        while b < 30 and c[b + 1] - base > top / 2:
+            b += 1
+        out.append(2 * (b - a + 1))
+    return med(out) if len(out) > 20 else 0
+
+INK1 = MAP["greeting"]["line1"]["box"]
+INK2 = [MAP["greeting"]["line2"]["box"][0] - 10, MAP["greeting"]["line2"]["box"][1] - 6,
+        MAP["greeting"]["line2"]["box"][2] + 10, MAP["greeting"]["line2"]["box"][3] + 10]
+
+def stroke_at(L, box, j):
+    a, b, p, q = box
+    sub = L[b:q, a:p]
+    m = np.zeros(sub.shape[:2], dtype=np.uint8)
+    if j:
+        m = ((sub[..., 1] < -9) & (sub[..., 0] < 62)).astype(np.uint8)
+    else:
+        m = ((sub[..., 1] > 28) & (sub[..., 0] < 48)).astype(np.uint8)
+    n = int(m.sum())
+    e = int((m[:, 1:] != m[:, :-1]).sum() + (m[1:, :] != m[:-1, :]).sum())
+    return n / (0.395 * max(1, e))
+
 def across_lab(L, x, y):
     x0, y0 = x - 90, y - 14
     crop = L[max(0, y0):y0 + 28, max(0, x0):x0 + 180]
@@ -114,6 +157,12 @@ def main():
             print(f"      glow   orig {o['glow']:5.1f}  mine {m['glow']:5.1f}  (floor 3)")
             print(f"      gold   orig {o['gold']:5.1f}  mine {m['gold']:5.1f}  (floor 10.5)")
             print(f"      fine   orig {o['fine']:5.2f}  mine {m['fine']:5.2f}  (ratio {m['fine']/o['fine']:.2f}, want 0.7-1.5)")
+            if f == 618:
+                print(f"      wide   orig {wide_at(load_lab('reference/frames/618.jpg')):5.1f}  mine {wide_at(load_lab('shots/still/0618.jpg')):5.1f}  (cap 14)")
+            if f == 660:
+                so = [stroke_at(load_lab('reference/frames/660.jpg'), INK1, 0), stroke_at(load_lab('reference/frames/660.jpg'), INK2, 1)]
+                sm = [stroke_at(load_lab('shots/still/0660.jpg'), INK1, 0), stroke_at(load_lab('shots/still/0660.jpg'), INK2, 1)]
+                print(f"      stroke orig {so[0]:5.2f} {so[1]:5.2f}  mine {sm[0]:5.2f} {sm[1]:5.2f}  (x1.25: {sm[0]/so[0]:.2f} {sm[1]/so[1]:.2f})")
     if not only_map:
         bad = 0
         for f, x, y in FURROW:
