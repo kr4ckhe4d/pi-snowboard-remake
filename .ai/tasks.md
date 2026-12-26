@@ -2360,7 +2360,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   looked at; full check out/check-t18-s208-run1.log fail set identical to baseline: skyline+colour only). The other
   nine differences are behind passing gates or owned elsewhere: split into T18a-T18e below. T19-T21 keep their
   per-shot poses/notes. NOT done: the nine residual differences (T18a-e), so the rubric lines still sit at 3.
-- [~] **T18a The trees: round pillows on roofs of needles.** (split of T18 session 208; rewritten from outside the loop by Claude, 26 December. The recipe
+- [x] **T18a The trees: round pillows on roofs of needles.** (split of T18 session 208; rewritten from outside the loop by Claude, 26 December. The recipe
   was tried in a copy of this project: every tree check passes with it and the rows look like the original's.) Session 209 made the snow rounder, that is the right way.
   Still wrong: the bare white cones on top (they came from T28's recipe from outside, which asked for them: a mistake), and in S01, S02, S03, S08, S10 and S11 the snow still
   hangs in upright white streaks. New line `streaks`: inside the trees the steps of light sideways are as strong as the steps up and down (original about 1.0,
@@ -2421,6 +2421,11 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   vs +2..4) - the outside's copy had these at one miss each, which T18b's rotating groups cure.
   object tree + compare S04/S09/S10 looked at: no bare cones, no upright streaks, green between the
   pillows. Baseline fails unchanged (skyline 7, sits 39/52, colour 10.4/17.8); errors none.
+  NOTE session 214: DONE - the look-at clauses, on sheets regenerated this session: `object tree`
+  (close model, four sides) no bare cones (smooth spire + winding pillows), no upright streaks,
+  green between the pillows at every tier incl. mid and top; compare S03-1/S03-2, S04-1/S04-2,
+  S09-1, S10-1 looked at the same; gates streaks/trees/spruce/pines PASS in the start check
+  (out/check-t18-s214-base.log, 1 of 67 fail = sits). No source change was needed.
 - [~] **T18b Where the trees and hills stand: they turn with the camera.** (split of T18 session 208; rewritten from outside the loop by Claude, 26 December;
   this replaces T15o, which is gone) What nobody saw in 40 sessions: the original has ONE set of trees and hills per shot, far away, and its camera TURNS. Yours never turns, that is
   why no set of trees could fit both ends of S03 (T15o was right about that). You need not touch the camera: hang trees and hills on it and turn them as one piece.
@@ -2458,6 +2463,30 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   stay PASS, colour PASS (9.5 / worst f49 17.0 at its cap); ONLY `sits` fails now (T18f). LEFT of
   this task's Done-when: the compare sheets S04 S05 S09 S12 S14 looked at (S03 was looked at in
   s212); T18a's object tree + compare S03 S04 S09 S10 look also remains - then both can be ticked.
+  NOTE session 214: the sheets were looked at (S03-1/2, S04-1/2, S05-1, S09-1, S10-1, S12-1,
+  S14-1, regenerated): groups, gaps and hills are the original's in S03/S04/S05/S09/S10 and nearly
+  in S14 (f477 the remake row is a touch wider than the original's left-only row, minor, -> T21).
+  S12 is the one residual: its far row reads as one continuous wall at f393-414 while the original
+  has a near white DOME sliding left through those frames (f393 u 0.5-1.0 -> f399 0.33-0.55 ->
+  f405 0.22-0.39). Measured (eval projection of S12_TREES + the forest masks in out/check.json):
+  the dome region at f393 is the same screen region as the original's green row at f399-405, so no
+  static world hill can give both; the slide is parallax of a NEAR right hill - a fit problem split
+  into T18h below. This task stays [~] until T18h lands; its gates (skyline/forest/trees/stay/
+  behind/seen/extra/backdrop) and its other five sheets are verified - do not redo them.
+- [ ] **T18h S12's dome: the near right hill of the high view.** (split of T18b session 214) The
+  original's S12 has ONE smooth white dome on the right of the groove that slides LEFT through
+  f393-414 (forest masks: u 0.5-1.0 at f393, 0.33-0.55 at f399, 0.22-0.39 at f405, gone by f414)
+  while the remake's static far row fills that band as a wall (compare S12-1 f393). Fit it as a
+  world-space near hill (x, z, s, sy in the S12 list, background.js pushes it like the BG hills:
+  sphere, y -s*sy*0.3, fogKeep, nofill) so it occludes the far row right at f393 and slides left:
+  constraints - f426/f444 keep their open slope (nothing big right of x +10 nearer than z -45 if
+  it shows there), skyline at f393 (the only gated S12 frame, cap 7% mean) and forest k per shot
+  (cap 3 misses, floor 0.5) must not regress; S12's trees are static (no turn) so the slide has to
+  come from the camera travel, not from rotation. Fit offline with eval projections of the hill
+  top against the four frames' dome/gap u-ranges, then compare S12 and a full check.
+  Done when: `check` still passes skyline, forest, trees and every line that passes at session
+  start, and compare S12 f393/f399/f405/f414 show the dome sliding left like the original's with
+  the far row visible behind/above it where the original has it.
 - [ ] **T18f The presents stand in the snow, and look like the original's.** (added from outside the loop by Claude, 26 December; this comes before T18d, whose points are in here) The person this film
   is for has asked for one thing above all: nothing may float over the ground. New line `sits`: today 39 of 52 times a thing floats or stands ON the snow. The bauble and the snowman touch it in one point and
   seem to hover, the stocking hangs in the air at f186 (14% of its height), the bell from f345 to f360 up to its whole height.

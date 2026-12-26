@@ -4079,3 +4079,27 @@ trees PASS (1 miss = S01, the old-decor shot the lens bullet leaves alone), pine
 forest 0 misses weakest 0.76 (was 1 miss 0.72), skyline/streaks/black/spruce/stay PASS, and colour
 flipped to PASS (mean 9.5, worst f49 17.0 exactly at its cap). Only `sits` fails now (T18f).
 Do NOT set far on the stage/decor looks; do NOT darken the close albedo #8d918a.
+
+## Session 214: the T18a/T18b look-at clauses; T18a ticked, S12 dome split out (T18h)
+Look-at rounds this session (no source change): `object tree` (close model) + compare S03-1/S03-2,
+S04-1/S04-2, S05-1, S09-1, S10-1, S12-1, S14-1, all regenerated this session and looked at.
+T18a Done-when met: gates streaks/trees/spruce/pines PASS (start check out/check-t18-s214-base.log,
+1 of 67 fail = sits only); object tree shows no bare cones (smooth spire + winding pillows), no
+upright streaks, green between the pillows at every tier; compare S03/S04/S09/S10 same. T18a [x].
+T18b: gates PASS and S03/S04/S05/S09/S10/S14 looked at - groups, gaps and hills land (S14 f477 the
+remake row is a touch wider than the original's left-only row, minor, left). S12 is the residual:
+the remake's far row reads as ONE continuous wall across the top at f393-414 while the original has
+left clusters + a smooth white DOME that slides left through the frames (f393 dome u 0.5-1.0,
+f399 u 0.33-0.55, f405 u 0.22-0.39 per the forest masks in out/check.json). Measured why a static
+world hill cannot do it: eval projection of S12_TREES tops shows the dome region at f393 (u 0.63-0.98
+= trees 12-16, the far row right) is the SAME screen region where the original shows green row at
+f399 (u 0.55-1.0) and f405 (u 0.39-1.0) - 6 and 12 frames later, camera translation ~0 (tree u
+shift < 0.07). A world dome in front of 12-16 at f393 would also cover the row at f399-405 and lose
+forest k where the original has green; skyline at 393 is the only gated S12 frame (cap 7% mean) and
+is already spent on the wall. The dome's left slide IS parallax of a NEAR right-hand hill against
+the far row as the camera travels - a fit problem (x, z, size against 3-4 frames + the f426/f444
+open-slope constraint), too big for a look-at session and too gate-risky to guess: split into T18h.
+T18b stays [~] until T18h lands; its other gates and sheets are verified, so do not redo them.
+Also noted, not fixed (ungated, not this task): the S05 snowman is absent from the remake at f120/126
+where the original shows it (keys.json measures no snowman box in S05, so no gate sees it) -> T19;
+S14 f477 row width -> T21 review.
