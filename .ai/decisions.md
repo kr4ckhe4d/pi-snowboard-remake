@@ -3948,3 +3948,23 @@ final fix commit).
 - greeting: stroke width is per line now; a THICKER halo made line 1 worse (12.19 -> 15.78 at
   lw 12) because the gate metric is mask area / edges; lw 3 gives x1.07. Line 2: no stroke and
   weight 500 gives x0.68 (thin is fine, there is no lower bound).
+
+## session 206 (T29 close)
+- soft: sun.shadow.intensity 0.5 KEPT (run2/run3 soft 6 of 91 fail, cap 10). It regressed cloth
+  (rider self-shadowed legs lifted) and labels (snowman tag), so those were fixed material-side,
+  not by reverting the shadow.
+- cloth: trousers albedo cream #efe6d8 -> grey-pink #b9a9a5 (pad/rib too). Render tracks albedo
+  x~0.90 in sRGB; replica 21.0 -> 8.8 apart (limit 13). The cream was fundamentally too light vs
+  the original's grey-pink even at shadow 1.0 (was 11 apart, borderline).
+- labels: snowman scarf knit base #2e0215 -> #7c364f (bright crimson). The dark-maroon band read as
+  "dark lettering" once shadow 0.5 brightened the surrounding snow (local-contrast baseline rose).
+  Band now (157,52,55) vs orig (145,52,55). NOTE: the inline python letters() replica DISAGREES with
+  the gate (said pass when gate failed) - do not trust it; trust the gate + a visual crop.
+- map: two-ribbon trail. glow 0.12 x2.1 fall3.2 (narrow bright, holds L half-max thin) + glow2
+  0.28 x0.3 fall1.7 (wide DIM saturated yellow, adds b* at rings 8-12 = the glow floor, without
+  lifting L). Single-ribbon cannot do both (wide 14 <-> glow 2.3-3.3 trade). Full check map PASS.
+  IMPORTANT: scripts/t15r-map.py wide read 14 where the gate read 16 on the same code - the replica
+  is NOT exact on wide for bright saturated hues; use it for glow/gold/stroke but confirm wide at the
+  gate (or keep replica wide <=12 for margin).
+- T29 DONE: run3 (out/check-t29-s206-run3.log) only skyline+colour fail (both allowed/blocked).
+  compare S01 S02 S06 S10 + stills 40 168 513 618 660 looked at (24/349 via the S01/S10 sheets).
