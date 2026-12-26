@@ -3914,3 +3914,17 @@ final fix commit).
     walls plain chocolate vs gingerbread wood grain; (3) at f444 the remake is front-on while the
     original is a 3/4 from the left (dominant roof slope faces camera) and the chimney sits more
     central vs the original's left-edge placement.
+
+## Session 204 (T15z tick, T29 start)
+
+- T15z ticked [x] on the read-only verify the handoff asked for (run3 gates all PASS, tree docs-only).
+- T29 cloth: the S02 jacket emissive is a render target, not a hue: five measured (emissive,
+  intensity) -> render points fitted per-channel gains and showed the blue-lit albedo already
+  supplies most of the B, so the emissive must add R/G with moderate B. #34394e@0.45 lands
+  f39 6.1 / f49 1.2 (limit 7). Pure target-hue emissives (#23215b) overshoot blue and go dark.
+- T29 spray: the gate's white cells at f24/28/30 are NOT spray after the mist fix - they are the
+  original's dark edge spruce and shade band where mine has open bright snow (measured d +36..+54
+  at y560-620). Recorded as a decor/colour residual with three options in the handoff; the spray
+  mechanism itself now matches spray.jpg (fine grains + thin haze, no discs): replica 14 -> 7.
+- Built scripts/t29-spray.py + out/t29-measure.js (extracted MEASURE) because the check has no
+  subset mode and CLOTH=1 only prints counts from a full 5-min run.
