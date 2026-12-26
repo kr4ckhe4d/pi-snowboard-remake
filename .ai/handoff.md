@@ -1,58 +1,62 @@
 # Handoff
 
-## Current state (session 187 end)
+## Current state (session 188 end)
 
-**T15o is [~] PARTIAL. NO film change this session (src/ == s186 == 5b4a15b). The open T15o gate is
-`skyline`, and this session CONFIRMED it is NOT reachable: S03 (14.4, the only shot over the 11 cap) is a
-moving-camera-vs-static-decor conflict that no static tree/hill set can fix, and the backdrop gate has
-margin 1 (70/359, cap 71) so the dark fir f72/f77 would need cannot be added safely. This is the handoff's
-Path C. See decisions.md "session 187".**
+**T15z is SPLIT and NOT started in src (no film change this session; src/ == s187 == c295673). The session was
+diagnosis + split only, to protect the passing gates. T15o and T15n2 (both [~]) are BLOCKED and were not
+progressed; see "Why T15o and T15n2 are blocked" below. The next task is T15z-a (the trail), then T15z-b (the
+passed things).**
 
-Baseline fail set (unchanged, out/check-t15o-s186.log, 11 of 65): behind, extra, cloth, map, skyline,
-alike, track, soft, spray, smooth, colour. All are OTHER tasks' except `skyline` (T15o). `check` was NOT
-re-run this session (no film change); the s186 log is the valid baseline (HEAD differs from the checked
-commit 5b4a15b only in .ai/).
+Baseline fail set (unchanged, out/check-t15o-s186.log, 11 of 65): behind, extra, cloth, map, skyline, alike,
+track, soft, spray, smooth, colour. `check` was NOT re-run this session (no film change); the s186 log is the
+valid baseline (HEAD c295673 differs from the checked commit 5b4a15b only in .ai/).
 
-## WHY the skyline gate cannot pass (read before spending another session on it)
+Task ownership of the fail set: behind/extra/track/smooth = T15z (now split T15z-a/T15z-b); cloth/soft/spray/map
+= T29; skyline = T15o (blocked); alike = T15t; colour = T15n2 (blocked, needs T19/T29 first).
 
-The gate FAILs if ANY shot exceeds 11% OR more than 4 shots exceed 7%. S03 = 14.4 (> 11), so the gate is
-blocked on S03 alone no matter what the other shots do. S03's seven sky frames err 10.1/12.9/14.0/14.9/
-14.9/16.2/17.6 (mean 14.4); the wall is f72/f77.
+## Why T15o and T15n2 are blocked (do NOT spend a session re-proving)
 
-Direct evidence (reference/frames/051.jpg vs 077.jpg, my stills 0051/0077, scripts/t15o-delta.py S03):
-- f51: original tall snow-spruces at LEFT (x0-200, tip off-top, value 0) and RIGHT (x540-720), white dome
-  centre (~y350). My left matches (0) but my centre-right is too SHORT (sky ends ~420-540 vs orig ~350).
-- f77: original LEFT is LOW (~y320: banner + small dome), the tall spruce is at CENTRE (x200-400, tip ~y80,
-  values 75-145), white domes right. My LEFT is still TALL (values 0-85, wrong) and my CENTRE is too SHORT
-  (~450-560, wrong).
-- The SAME world region changes height between the ends (centre = low dome at f51 but tall spruce at f77;
-  left = tall at f51 but low at f77). The camera only drifts ~3.4 m back (pos z -1.94 -> +1.46) with ~0.67 m
-  sideways and no real pan, so a static tall-left tree stays tall-left at f77 (wrong) and a static
-  centre-right that fits f51 is too short at f77. The per-frame error is SPREAD over many columns at both
-  ends, not one fixable region. s184's best dark-fir recipe reached only 11.8 (> 11) and cost backdrop 2->9.
+- T15o `skyline`: confirmed UNREACHABLE (sessions 186/187, Path C). S03 (14.4, the only shot over the 11 cap)
+  is a moving-camera-vs-static-decor conflict; backdrop margin is 1. Only untested lever: close-left-tree
+  parallax (high risk, unproven). Full forensics in decisions.md s186/s187 and the T15o task note. FLAGGED TO
+  USER: not closable without an S03 camera change (forbidden) or relaxing the gate (forbidden).
+- T15n2 `colour` (mean <=10 AND worst <=17): BLOCKED, not close. The worst clause needs the single worst frame
+  <=17; f126 (S05) is 18.6 and is a POSE/FRAMING residual (remake rider much larger/closer with dark ground+sweep
+  where original shows white snow; S05 upright-arms-out is an explicit T19 review shot), f526 (S16, 18.0) is the
+  map frame (T29/T15r), f49 (S02) is S02 light. Mean 11.04 also needs the top ~25 frames down. So colour cannot
+  pass until T19 (S05 pose) and T29 (S16 map) land. T15n2's other done-when lines (backdrop/skin/cloth/things/
+  black) all PASS.
 
-Why the obvious levers are closed:
-- Backdrop margin is 1. The dark fir the f72/f77 centre needs flips calm points (s184: 2->9). White domes
-  hold calm points but cannot reach the f77 centre tip (~y80-145) at a sane size and are too tall at f51/f66
-  centre (which needs ~y350). Every region conflicts across the shot.
-- Windows (`f:`) are banned by the `stay` gate (max 2 frames whole film), so per-frame decor is not allowed.
-- Changing the S03 camera path would break place/size/horizon (owned by T02/T03), which currently pass.
+## What the next session does: T15z-a (the trail: track + smooth), then T15z-b (behind + extra)
 
-=> T15o's `skyline` cannot be closed without either a camera change (forbidden by other gates) or relaxing
-the gate (forbidden). FLAG TO THE USER: this gate is not closable as specified; consider whether the S03
-camera path or the gate threshold should change, or accept T15o [~].
+Both sub-tasks are in tasks.md with Done-when lines. Measured data (from out/check-t15o-s186.log) so you need
+not re-derive:
 
-## What a future session could still try (only if it wants to spend the budget)
+- `track` (16 of 22 misses, cap 8; a line ~10 px wide, L so much darker than snow above/below; b must be in
+  [0.4a, 2.5a]): empty at f258 x600 y572; f264 x60 y555; f342 x450 y545; f342 x620 y515; f345 x400 y555;
+  f345 x600 y528; f459 x660 y430; f463 x640 y450; f471 x560 y560; f471 x680 y564; f477 x120 y342; f477 x300
+  y350; f477 x600 y366; f483 x60 y360; f483 x200 y355; f504 x660 y708. The track is "the thin track he has
+  left": a furrow in wide curves from thing to thing down to him. The groove ribbon (effects.js ~line 405-500,
+  points = samplePath(board's past places)) is the current trail; it is too thin/faint or missing at most of
+  these places. TRACK constant is in tools/film.mjs line 310.
+- `smooth` (3 frames over 240 px, cap 1): S12 417 (303 px), 420 (309), 423 (639). Cause: the groove ribbon folds
+  in FRONT of the rider (samplePath jumps to and fro). S12 already has a hand-authored curve (G.curve, blends in
+  over the dive, effects.js ~line 426-450; cw = smooth01((tf - cv.f0)/8), cv.f0 default 420) so the fold at
+  417-423 is the samplePath ribbon BEFORE the curve blends. The original shows NO trail below the rider at
+  414-430 (smooth snow), so either bring the authored curve forward (cv.f0 <= 414) or window the groove off
+  414-430. Do NOT regress ground/touch/furrow/map. SMOOTH constant film.mjs line 309.
+- `behind` (60 of 62 bad, cap <=15 bad = >=75% within 8% of picture height AND size x0.5-x2): the 62 `far` boxes
+  are in reference/keys.json (keys[f].far), frames 258-487 in S09-S14 (23 frames). Each shot must render the
+  passed thing (snowman/gift/bauble/stocking/bell/banner2026) at its far box: on the ground, right size, same
+  model, front to us, name NOT lit. Currently most are MISSING (not rendered) or off.
+- `extra` (17, cap 2): S04 gift 90/96/102/114/119; S09 snowman 240/249, bell 240/249/258, stocking 258/264/272,
+  banner2026 264/272, bauble 272; S15 banner2027 496. The S09 cluster = passed things shown around the rider
+  where the original has none (hide/move them; they belong behind per `behind`). S15 banner2027 absent through
+  496 (keys.json absent [488,496]).
 
-- (parallax idea, UNTESTED) put the f51 tall-left tree CLOSE (z ~-4..-6, not the current far z-14/-17.5) so
-  the +0.67 m camera translation parallax-slides it out of frame by f77, and a FAR low white dome stays at
-  left at f77. This is the only mechanism that could satisfy tall-left@f51 AND low-left@f77. High risk
-  (close tree is huge at f51; backdrop margin 1), unproven. Do it with render+delta (t15o-delta.py S03) and
-  watch backdrop (t15o-backdrop.py S03) + forest (forest-loop.py) every iteration.
-- Path B (count shots) does NOT pass the gate while S03 > 11, so it is pointless until S03 <= 11. If S03
-  ever cracks, the count needs 3 of {S05 7.9, S09 7.7, S15 7.7} <= 7 (S04 10.7 / S06 8.0 / S08 9.7 may stay
-  over 7 as 3 of the 4 allowed). S09's fix (dense top-reaching right row) spends backdrop on an existing
-  dark-fir-on-white miss - do it last and only with backdrop headroom.
+Gate measurement code: film.mjs `behind` line 525, `extra` 528-529 (+KEYS.absent), `track` 596-597, `smooth`
+598-599. Things are placed per shot in src/shots/sNN.js (thing tracks); the passed-things mechanism does NOT
+exist yet - it must be built (render each thing at its far box in S09-S14).
 
 ## Gate semantics (carry forward)
 
@@ -64,9 +68,8 @@ camera path or the gate threshold should change, or accept T15o [~].
   (t15o-delta.py): +N = my sky ends N px lower (my content SHORTER); -N = my content reaches HIGHER.
   Replica scripts/t15o-skyline.py.
 - backdrop (real check = 70/359 PASS, cap 71, REAL margin = 1; replica reads 71, trust the CHECK): calm()
-  medians of 48px regions at keys.json calm points, Lab dist <=10. scripts/t15o-backdrop.py gives the
-  per-shot table + per-frame worst miss with mine/orig RGB. Tree pixels on a calm spot flip it; white
-  domes/snow hold it.
+  medians of 48px regions at keys.json calm points, Lab dist <=10. scripts/t15o-backdrop.py gives the per-shot
+  table + per-frame worst miss with mine/orig RGB. Tree pixels on a calm spot flip it; white domes/snow hold it.
 - forest (PASS 3/14): 40px-cell fir agreement, k=2uv/(u+v); floor 0.5, budget 3 misses. Replica
   scripts/forest-loop.py (renders `still --samples 2`); gate SKIPS S02/S16/S17. EXTRA fir (v low) is removed
   by pushing trees back, which RAISES k.
@@ -76,28 +79,30 @@ camera path or the gate threshold should change, or accept T15o [~].
   `f:` windows.
 - spruce (PASS): notch-probe scripts/notch-probe.js before any full check after touching tree.js.
 - joined/hem/neck/build/legs/feet/calm/ground/touch/slope/side/boots/steady/seen/front/player/things/
-  shape/chest/there/touch/snow/sharp: all passing. colour (FAIL, T15n2 LAST): mean <=10 AND worst <=17.
-- Failing under the CURRENT tool that are OTHER tasks' (do NOT fix inside T15o): behind, extra, track
-  (T15z), cloth, map (T29/T15t), alike (T15t), soft, spray, smooth (T29), colour (T15n2/T15z).
+  shape/chest/there/touch/snow/sharp: all passing. colour (FAIL, T15n2 blocked): mean <=10 AND worst <=17.
+- Failing under the CURRENT tool that are OTHER tasks' (do NOT fix inside T15z/T15o): cloth, map, soft, spray,
+  smooth (T29 owns cloth/soft/spray/map; T15z-a owns smooth), alike (T15t), colour (T15n2/T19/T29).
 
 ## Calibration / gotchas (carry forward)
 
+- (s188) T15z is SPLIT into T15z-a (track+smooth) and T15z-b (behind+extra). No film change s188 (analysis +
+  split only). The passed-things (`behind`) mechanism does not exist; build it (render each thing at its far box
+  in S09-S14, name not lit). The groove ribbon folds in front in S12 414-430 (smooth) - see T15z-a.
+- (s188) T15n2 `colour` and T15o `skyline` are BLOCKED (see above). Do not spend a session re-proving them.
 - (s187) S03 skyline is a moving-camera-vs-static-decor conflict; confirmed unreachable. Do NOT re-try
-  static decor on S03 without the close-left-tree parallax idea above; it will not converge.
-- (s187) Fresh consistent stills for S03 (51-77), S05 (120-134), S09 (240-272), S15 (488-525) are on disk
-  in shots/still/ (rendered this session at --samples 4). They match current src.
+  static decor on S03 without the close-left-tree parallax idea; it will not converge.
 - (s186) the S12 mid-row push-back (z-30 -> -58/-64) is committed and check-verified. Do NOT re-try it.
-- (s186) PROVEN the backdrop cannot be reduced by removing decor trees (load-bearing for trees-gate dark
-  share / other frames' fir). The "reduce backdrop <71 to afford S03" plan is a dead end.
-- (s185) after reverting an experiment, ALWAYS re-render a shot's stills before trusting the backdrop
-  replica. out/t15o-s12-data.json is STALE; prefer scripts/t15o-attr.py (rough candidate generator).
-- (s184) S03 right/centre/left calm points conflict across frames; a static decor always flips one. The
-  flips land on snow-far x632/680/572 (S03) - check those. scripts/t15o-backdrop.py <SHOT> prints the
-  per-frame worst miss with mine/orig RGB.
+- (s186) PROVEN the backdrop cannot be reduced by removing decor trees (load-bearing for trees-gate dark share /
+  other frames' fir). The "reduce backdrop <71 to afford S03" plan is a dead end.
+- (s185) after reverting an experiment, ALWAYS re-render a shot's stills before trusting the backdrop replica.
+  out/t15o-s12-data.json is STALE; prefer scripts/t15o-attr.py (rough candidate generator).
+- (s184) S03 right/centre/left calm points conflict across frames; a static decor always flips one. The flips
+  land on snow-far x632/680/572 (S03) - check those. scripts/t15o-backdrop.py <SHOT> prints the per-frame worst
+  miss with mine/orig RGB.
 - (s183) scripts/t15o-delta.py = the placement loop (render -> delta -> edit -> render, ~30 s/iter).
   scripts/cam-proj2.py parses cam tracks for ROUGH boxes; verify against a render.
-- (s183) stills: `node tools/film.mjs still f0 f9 ... --samples 4` ~1 s/frame once Chrome is warm; render
-  ALL of a shot's sky/calm keys in one call. Deterministic.
+- (s183) stills: `node tools/film.mjs still f0 f9 ... --samples 4` ~1 s/frame once Chrome is warm; render ALL
+  of a shot's sky/calm keys in one call. Deterministic.
 - (s182) removing a pure-extra tree is cleaner than pushing it back for forest.
 - (s181) the fitter's cone projection OVERestimates the render; right-side "sky low" calm points are white
   HILLS in the original - put hills there, not trees.
@@ -126,4 +131,4 @@ camera path or the gate threshold should change, or accept T15o [~].
   (`node tools/film.mjs check > out/check.log 2>&1; tail -1 out/check.log`).
 - reference/ is UNTRACKED (68M); worktree of old commit cannot run check without a symlinked reference/.
   Page gets HTTP 403 on /reference; out/ is fetchable. shots/ and out/ are gitignored. reference/frames
-  named NNN.jpg; stills shots/still/NNNN.jpg.
+  named NNN.jpg (3 digits); stills shots/still/NNNN.jpg (4 digits).

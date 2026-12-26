@@ -3579,3 +3579,15 @@ final fix commit).
   The over-7 count (7 shots) is irrelevant while S03 > 11. FLAG TO USER: T15o's `skyline` gate is not
   closable without either changing the S03 camera path (breaks place/size/horizon, owned by T02/T03) or
   relaxing the gate (forbidden). T15o stays [~]. Fresh consistent stills for S03/S05/S09/S15 are on disk.
+
+## T15z session 188 (task pick: both [~] tasks blocked, first [ ] = T15z)
+- T15o [~]: skyline confirmed UNREACHABLE (s186/s187, Path C, flagged to user). Not progressed.
+- T15n2 [~]: its last gate `colour` (mean <=10 AND worst <=17) is BLOCKED, not close: the worst clause needs
+  the single worst frame <=17; f126 (S05) is 18.6 and is a POSE/FRAMING residual (remake rider much larger/
+  closer with dark ground+sweep where original shows white snow; S05 upright-arms-out is an explicit T19 review
+  shot), f526 (S16, 18.0) is the map frame (T29/T15r), f49 (S02) is S02 light. Mean 11.04 also needs the top
+  ~25 frames down. So colour cannot pass until T19 (S05 pose) and T29 (S16 map) land. T15n2 not progressed.
+- => Both [~] tasks are blocked on gates owned by other unfinished [ ] tasks; per AGENTS "stuck >3 attempts /
+  too big, move on", pick the first [ ] task whose dependencies pass: T15z (behind/extra/track/smooth are its
+  own four failing lines; front/seen/things already pass). T15z is big (4 gates) - work it in order of
+  tractability, split (T15z-a/b) if it does not fit the session.
