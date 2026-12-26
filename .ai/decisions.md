@@ -3296,3 +3296,15 @@ final fix commit).
   f174 f258 f330 f338 f355 --samples 16: chin in the collar, neck tube joins hood to shoulders,
   no gap and no open hoop in any of them; spin 348-357 reads as one piece.
 - TASK SELECTION: T15n2 stays [~] and LAST per s170. Next session: T28 (first [ ] in file order).
+
+## session 175 - T28 the spruce once more
+- Task pick: T28 is the first `[ ]` in file order (T15n2 colour stays `[~]` LAST per s170).
+- Built the spruce from the recipe in tasks.md (outline r(y)=0.47(1-y/2)^0.82+0.012, one lathe
+  top with 7 rim lumps, 12 crossed-strip bough layers with a fir-sprite alpha texture, closed
+  dark interior at 0.66 r, one uneven smooth ball per lump, baubles #5c0026 family) instead of
+  the old tier-cone + pillow-ball model; verified against reference/frames 066/144/240 at 2x.
+- pines tone: the interior body gets its own part (firIn, PARTS extended) with a LOW fill (0.010)
+  so the darkest tenth can land at L 12-22 without touching the sprig tint; snow share and swing
+  come from the lump recipe (eggs above 2/3 height, drooping humps at the foot, mixed between).
+- Backdrop risk accepted and watched: S10 calm point (56,252) sits on a tree pillow; after the
+  rebuild that pixel changes, so the S10 focus pin may need its distances re-measured (handoff s174).
