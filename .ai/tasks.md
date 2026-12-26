@@ -2450,6 +2450,14 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   COVERAGE/tone-at-distance lever (handoff Next session 1); sits 39/52 and colour worst 17.4 were
   failing at session start. run1 (s03-s07 only) had stay FAIL 27: the STAY probe's median turn
   mixes static old decor with the rotating groups - never put static tall decor back in a BG shot.
+  NOTE session 213 PARTIAL: the fir distance lever landed - treeGeometry(variant, lightsOut, far)
+  (src/models/tree.js, cache key carries far) bakes a darker vertex rim (1.5/1.05 vs 2.9/1.9) and
+  fewer/smaller pillows (frac x0.5, r x0.8, no second pillow); background.js passes far=true, the
+  close looks keep recipe step 4 untouched. check out/check-t18b-s213-run1.log: trees PASS 1 miss
+  (S01 only), pines PASS 1 miss (S01), forest 0 misses weakest 0.76, skyline/streaks/black/spruce/
+  stay PASS, colour PASS (9.5 / worst f49 17.0 at its cap); ONLY `sits` fails now (T18f). LEFT of
+  this task's Done-when: the compare sheets S04 S05 S09 S12 S14 looked at (S03 was looked at in
+  s212); T18a's object tree + compare S03 S04 S09 S10 look also remains - then both can be ticked.
 - [ ] **T18f The presents stand in the snow, and look like the original's.** (added from outside the loop by Claude, 26 December; this comes before T18d, whose points are in here) The person this film
   is for has asked for one thing above all: nothing may float over the ground. New line `sits`: today 39 of 52 times a thing floats or stands ON the snow. The bauble and the snowman touch it in one point and
   seem to hover, the stocking hangs in the air at f186 (14% of its height), the bell from f345 to f360 up to its whole height.

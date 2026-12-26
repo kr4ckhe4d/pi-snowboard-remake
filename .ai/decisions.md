@@ -4066,3 +4066,16 @@ final fix commit).
   after the full strip every BG shot rotates rigidly and stay passes (run2).
 - trees/pines residual after T18b = fir coverage/tone at distance (positions and sizes verified by
   skyline+forest); the model's close-up look stays as s211 left it (outside note).
+
+## Session 213: the fir distance tone/coverage lever (T18b)
+The trees/pines residual was coverage+tone AT DISTANCE (my fir read pale sage L 42-70 and the white
+pillows hid half the green; original needles L 16-40, fir share 35% of the above-horizon pixels vs
+my 18%). The outside note "keep needles #8d918a and rims 2.9" is kept for the CLOSE looks (stage,
+S01/S02 decor, glow, lit); the handoff left per-distance tweaks open, so treeGeometry grew a third
+arg `far` (cache key variant|lightsOut|far) used ONLY by the bg group (background.js): vertex rim
+2.9/1.9 -> 1.5/1.05, pillow frac x0.5, pillow radius x0.8, no second pillow. One change, verified:
+f96 dark% 16.7->35.4 (original 34.9), f66 12.9->24.7 (22.6); full check out/check-t18b-s213-run1.log:
+trees PASS (1 miss = S01, the old-decor shot the lens bullet leaves alone), pines PASS (1 miss = S01),
+forest 0 misses weakest 0.76 (was 1 miss 0.72), skyline/streaks/black/spruce/stay PASS, and colour
+flipped to PASS (mean 9.5, worst f49 17.0 exactly at its cap). Only `sits` fails now (T18f).
+Do NOT set far on the stage/decor looks; do NOT darken the close albedo #8d918a.

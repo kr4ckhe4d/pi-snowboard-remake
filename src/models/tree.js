@@ -161,8 +161,11 @@ const GEO_CACHE = new Map();
 export const PARTS = ["wood", "fir", "firIn", "snow", "bauble", "light"];
 
 // one variant of the spruce, merged into its six parts
-export function treeGeometry(variant, lightsOut = false) {
-  const key = `${variant}|${lightsOut ? 1 : 0}`;
+// `far` = the trees that hang on the camera at 54..130 m (T18b): at that distance the original's
+// needles stay dark (L 16..40) and the white lies in SMALL accents, so the far geometry bakes a
+// darker vertex rim and fewer, smaller pillows. The close looks keep recipe step 4 untouched.
+export function treeGeometry(variant, lightsOut = false, far = false) {
+  const key = `${variant}|${lightsOut ? 1 : 0}|${far ? 1 : 0}`;
   if (GEO_CACHE.has(key)) return GEO_CACHE.get(key);
   const rng = makeRng(variant ? 41 : 17);
   const parts = { wood: [], fir: [], firIn: [], snow: [], bauble: [], light: [] };
@@ -235,9 +238,9 @@ export function treeGeometry(variant, lightsOut = false) {
   // dark at the trunk (0.42) and pale at the rim (2.9), growing brighter to the bough end.
   const tips = [];
   // recipe step 4 (kept per the outside note: do NOT darken instead of fixing the geometry)
-  const ROOF_R0 = [0.42, 0.42, 0.42], ROOF_R1 = [1.9, 1.95, 1.72];
-  const ROOF_M0 = [0.75, 0.77, 0.70], ROOF_M1 = [2.9, 2.95, 2.55];
-  const CURT_0 = [0.75, 0.77, 0.70], CURT_1 = [2.9, 2.95, 2.55];
+  const ROOF_R0 = [0.42, 0.42, 0.42], ROOF_R1 = far ? [1.05, 1.08, 0.96] : [1.9, 1.95, 1.72];
+  const ROOF_M0 = [0.75, 0.77, 0.70], ROOF_M1 = far ? [1.5, 1.53, 1.32] : [2.9, 2.95, 2.55];
+  const CURT_0 = [0.75, 0.77, 0.70], CURT_1 = far ? [1.5, 1.53, 1.32] : [2.9, 2.95, 2.55];
   // uvMode: "roofP"/"roofN" put the sprig stem ALONG the bough (root at the trunk, end at the
   // bough tip) and show one half of the picture (stem at the ridge -> side at the rim); "pair"
   // like roofP; "curtain" shows the whole picture hanging down. `flip` reverses the winding so
@@ -315,12 +318,12 @@ export function treeGeometry(variant, lightsOut = false) {
       strip(croot, side, new THREE.Vector3(0, -1, 0), 0.9 * w, (0.1 + 0.3 * R) / 2, 0, CURT_0, CURT_0, CURT_0, CURT_1, true, "curtain", true);
       // step 5 (outside d): pillows on 60% of the boughs up to layer 7 (75% in the lowest three),
       // only from there rising to all; a second one, 0.42-0.65 as large, beside 28% of them
-      const frac = i < 3 ? 0.75 : i <= 7 ? 0.6 : 0.6 + 0.4 * ((i - 7) / 4);
+      const frac = (i < 3 ? 0.75 : i <= 7 ? 0.6 : 0.6 + 0.4 * ((i - 7) / 4)) * (far ? 0.5 : 1);
       if (rng.next() < frac) {
-        const r = (0.15 * R + 0.040) * rng.range(0.72, 1.2);
+        const r = (0.15 * R + 0.040) * rng.range(0.72, 1.2) * (far ? 0.8 : 1);
         const c = root.clone().lerp(tip, i >= 10 ? 0.68 : 0.78);
         pillow(c.x, c.y + r * rng.range(0.42, 0.52), c.z, r, y, 0.38, a, rng.next() * 10);
-        if (rng.next() < 0.28) {
+        if (!far && rng.next() < 0.28) {
           const r2 = r * rng.range(0.42, 0.65);
           const a2 = a + rng.range(0.4, 0.9);
           const rr2 = Math.hypot(c.x, c.z) * 0.82;
