@@ -3740,3 +3740,32 @@ final fix commit).
   Accepted; noted here so it is not re-investigated.
 - No src change this session -> the s194 check (out/check-t15zb2-s194.log, fail set 7, behind
   1/62, extra 0) stands as the verification for T15z-b2 and T15z-b; both ticked.
+
+## Session 196 (T15z-b3: accept the S12 banner2026 f399 bad with a note - tick b3)
+- Task T15z-b3 (a): decide retype-vs-accept for the S12 banner2026 place/scale group (the last
+  banner group still on the s193 y-from-0 deep track; S09/S10/S11/S13/S14 banner2026 were already
+  retyped in s194 from the front CY solve and S14 has no far-group left). DECISION: ACCEPT the
+  1 bad (S12 banner2026 at 399, 9% off) with this note; do NOT retype. Reasons, in order:
+  1. The CY centre-scale solve (out/t15zb-place3.txt == out/t15zb-placeA-s194.txt, the unconstrained
+     A solve) does NOT fix f399: its own best for far=[155,138,212,170] is d=9.5% > 8% cap. The box
+     is a sky-band box high in frame; on flat snow no (x,z,s) with the unclamped-box + k_unc guards
+     reaches it. So retyping cannot make "399 no longer the 1 bad" true - the Done-when's retype
+     branch is unreachable; only the accept-with-note branch is.
+  2. Retyping the group from place3.txt would put f393 at z=-28 (FRONT of the decor wall) while
+     f399/414/426 stay at z~-80 (DEEP/hidden) - the exact front/deep mix scripts/t15zb-mix.py
+     forbids ("a front/deep mix slides the thing through foliage between keys"). The banner would
+     visibly slide through the tree wall over f393->399 AND flip f393 from the sheet-accepted hidden
+     state (s195, 16-box sky-band group) to visible - a regression of accepted state, not a fix.
+  3. The current track passes the gate (behind 1/62, cap 15) and the hidden state is sheet-accepted;
+     `things` (12/12) and `front` (1/259) are at ZERO margin, so any retype + full-check re-tests
+     them for no gate gain. Risk > reward.
+- (b) was already done+accepted in s195 (sheets looked at; open-snow clause unreachable in S12/S14
+  while the load-bearing decor wall stays; 16 hidden boxes = the proven sky-band group one-for-one).
+  No src change this session, so that accepted state does not regress.
+- (c) confirmed THIS session by a fresh full check (out/check-t15zb3-s196.log): things 12/12 PASS,
+  behind 1/62 PASS, extra 0 PASS, front 1/259 PASS, errors none, fail set IDENTICAL to s194 (7:
+  cloth, map, skyline, alike, soft, spray, colour - all other tasks'), 58 PASS. No src change, so
+  the film is the pure function the s194/s195 sessions verified.
+- T15z-b3 ticked [x]. The S12 banner2026 f399 9%-off is a permanent accepted residual of the
+  behind line (1/62, cap 15); do NOT spend a session re-solving it (the CY solver already proved
+  it unreachable) and do NOT retype the group (front/deep mix + flips the accepted hidden state).

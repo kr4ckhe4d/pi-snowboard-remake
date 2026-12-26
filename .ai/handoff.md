@@ -1,46 +1,41 @@
 # Handoff
 
-## Current state (session 195 end)
+## Current state (session 196 end)
 
-**T15z-b2 and T15z-b are DONE and ticked [x].** The sheet look they waited for is finished:
-S12-1..3 + S14-1..2 looked at post-edit, and S10/S11/S13 regenerated (`compare S10 S11 S13`,
-sheets now 14:55) and looked at because the s194 retypes touched s10-s14. Verdict (decisions s195):
-nothing floating; the hidden set on the sheets equals the accepted 16-box sky-band group
-one-for-one (out/t15zb-occl4-s194.json self=0.00 rows: S12 banner2026 393/399/414/426, bauble
-399/405/414, gift 405/414, snowman 414/426/450; S14 snowman+stocking 471/477); the 46 visible
-boxes read self 0.33-1.00, standing IN FRONT of the decor wall at its base (S12/S14) or on open
-snow (S09/S10/S11/S13-early). No src change this session, so out/check-t15zb2-s194.log
-(fail set 7: cloth, map, skyline, alike, soft, spray, colour - all other tasks'; behind 1/62,
-extra 0, front 1/259, seen 7/259, things 12/12, backdrop 70/359) stands as the verification.
+**T15z-b3 is DONE and ticked [x]** (accept-with-note branch of (a), decisions s196). The whole
+T15z-b family (T15z-a, T15z-b, T15z-b2, T15z-b3) is now closed. The S12 banner2026 place/scale group
+is deliberately LEFT on its s193 y-from-0 deep track and its single `behind` bad (S12 banner2026 at
+f399, 9% off) is a PERMANENT accepted residual: the CY centre-scale solve (out/t15zb-place3.txt ==
+out/t15zb-placeA-s194.txt) gives f399 d=9.5% > 8% cap (a sky-band box, unreachable on flat snow),
+and its f393 sits FRONT (z=-28) while f399/414/426 stay DEEP (z~-80) - the front/deep mix the
+mechanism forbids (slides through the decor wall between keys; would flip the s195-accepted hidden
+state to visible). S09/S10/S11/S13/S14 banner2026 were already retyped in s194 from the front CY
+solve. No src change this session; a FRESH full check (out/check-t15zb3-s196.log) confirms the state:
+fail set IDENTICAL to s194 (7: cloth, map, skyline, alike, soft, spray, colour - all other tasks'),
+58 PASS, behind 1/62, extra 0, things 12/12, front 1/259, seen 7/259, errors none.
 
-T15z-b3's item (b) look is likewise done and accepted with a note (see its NOTE in tasks.md);
-what is LEFT of T15z-b3 is (a) and (c) only:
-(a) the S12 banner2026 group still runs its OLD y-from-0 deep track (f399 is the 1 behind bad,
-9% off, cap 15 so it passes either way); retype it from a CY centre-scale solve (out/
-t15zb-place3.txt model, scripts/t15zb-place2.py + -mix.py) or accept the 1 bad with a note.
-(c) `things` was exactly at its cap 12/12 after s193 - any material/colour change re-tests it.
-
-MECHANISM (all kept): scripts/t15zb-occl.js (raycast audit over each thing's OWN drawn box,
-`node tools/film.mjs eval "$(cat scripts/t15zb-occl.js)"`), scripts/t15zb-place2.py (occlusion-
-constrained solve: DLIM = min tree-hit distance - 3 m, plus unclamped-box guard), scripts/
-t15zb-mix.py (whole-(shot,thing)-group retype rule), scripts/t15za-dips.py, scripts/t15o-*.py
-replicas. Typed place/scale tracks live in src/shots/s09..s14.js (`place` + `scale` per thing).
+MECHANISM (all kept, for reference only - the far-row work is closed): scripts/t15zb-occl.js
+(raycast audit over each thing's OWN drawn box, `node tools/film.mjs eval "$(cat scripts/t15zb-occl.js)"`),
+scripts/t15zb-place2.py (occlusion-constrained solve: DLIM = min tree-hit distance - 3 m, plus
+unclamped-box guard), scripts/t15zb-mix.py (whole-(shot,thing)-group retype rule: retype only when
+EVERY far frame has a gate-OK front solve), scripts/t15za-dips.py, scripts/t15o-*.py replicas.
+Typed place/scale tracks live in src/shots/s09..s14.js (`place` + `scale` per thing).
 
 ## What the next session does
 
-1. T15z-b3 (first `[ ]` task): decide (a) - retype the S12 banner2026 place/scale group from the
-   CY centre-scale solve (banner cloth scales about its own centre y 1.36; CY map in
-   scripts/t15zb-place2.py) so f399 stops being the 1 bad, or accept the 1 bad with a note (cap
-   15, it passes). If retyping: run the occl audit after, re-mix, re-type the whole group, run a
-   FULL check (fail set must stay 7). Then (c): confirm `things` still 12/12 in that check.
-2. Do NOT reopen: the S12/S14 wall-base reading and the 16 hidden boxes (accepted, decisions
-   s195); the f452-454 S12 tail gap (intentional extra-defence scale->0 windows; keys.json boxes
-   no thing but wreath/house/rider at 454).
-3. Other open tasks per .ai/tasks.md (T15t alike, T15o skyline unreachable, T15n2 colour blocked
-   behind T19/T29, ...). Pick by the loop rule.
+T15z-b3 is the first `[ ]`... no - it is now `[x]`. Pick the first `[ ]` task whose dependencies are
+`[x]` per the loop rule. The open gates that are NOT T15z's own and are still failing belong to
+other tasks: `alike` (T15t), `skyline` (T15o - UNREACHABLE, do NOT re-prove), `colour` (T15n2 -
+BLOCKED behind T19/T29), `cloth`/`map`/`soft`/`spray` (their own tasks). T15t (the eight things and
+the lettering) is a large, well-specified task with a clear per-thing recipe in tasks.md; it is a
+likely next pick if no dependency blocks it. There is no `[~]` partial task left ahead of it.
 
 ## Blocked / not to re-prove (carry forward)
 
+- T15z-b3 S12 banner2026 f399 (9% off): ACCEPTED permanent residual of `behind` (1/62, cap 15).
+  Do NOT re-solve it (the CY solver already proved it unreachable: d=9.5% > 8%) and do NOT retype
+  the group (front/deep mix slides through foliage + flips the s195-accepted hidden state). See
+  decisions s196. The rest of the T15z-b family is closed - do not reopen the far-row work.
 - T15o `skyline`: UNREACHABLE (s186/187 Path C). Do NOT spend a session re-proving.
 - T15n2 `colour` (mean <=10 AND worst <=17): BLOCKED behind T19 (S05 pose, f126) and T29 (S16 map,
   f526); mean 11.0. Its other lines pass.
@@ -50,33 +45,35 @@ replicas. Typed place/scale tracks live in src/shots/s09..s14.js (`place` + `sca
 - The decor tree rows (S09-S14) are load-bearing (trees/dark/backdrop) - do NOT move them to make
   the far row visible; move the THINGS in front (the s194 mechanism). The open-snow read of the
   S12/S14 far row is NOT reachable while the wall stays (decisions s195).
+- The f452-454 S12 tail gap (row absent at f454 though visible at 450) is intentional extra-defence
+  scale->0 windows; keys.json boxes no thing but wreath/house/rider at 454. Do NOT "fix" it.
 
 ## Gate semantics (carry forward)
 
-- behind (T15z-b2, PASS 1/62 bad): 62 `far` boxes S09-S14, cap <=15 bad (>=75% within 8% of
-  picture height AND size x0.5-x2). MEASURE has NO occlusion: faithfulness is only on the sheets.
-- extra (T15z-b, PASS 0): cap 2. A thing counts when its box is >=1% of the screen AREA at a KEY
-  frame with no boxes/covered/far entry for it; far boxes are <1% except the S09 258 banner
+- behind (T15z-b2, PASS 1/62 bad, CLOSED): 62 `far` boxes S09-S14, cap <=15 bad (>=75% within 8% of
+  picture height AND size x0.5-x2). The 1 bad is S12 banner2026 f399 (accepted, decisions s196).
+  MEASURE has NO occlusion: faithfulness is only on the sheets.
+- extra (T15z-b, PASS 0, CLOSED): cap 2. A thing counts when its box is >=1% of the screen AREA at a
+  KEY frame with no boxes/covered/far entry for it; far boxes are <1% except the S09 258 banner
   (1.26%, exempt at 258). stay skips F.objects AND userData.thingPart AND flat meshes; scale->0
   windows are the clean way to hide a thing (trackLinear must span the shot end).
-- track (T15z-a, PASS 4/22 misses): dips() = tools/film.mjs line 193; replica scripts/t15za-dips.py.
-- smooth (PASS); skyline (T15o, open FAIL); backdrop (PASS 70/359, cap 71, REAL margin 1,
-  scripts/t15o-backdrop.py); forest (PASS 3/14); trees (PASS 13/13); pines (PASS 3/15, replica
-  UNFAITHFUL for S12); things (PASS 12/12 - ZERO MARGIN); front (PASS 1/259 = at cap frontMiss 1);
-  seen (PASS 7/259); stay (PASS 0); spruce (PASS): notch-probe scripts/notch-probe.js before any
-  full check after touching tree.js.
+- track (T15z-a, PASS 4/22 misses, CLOSED): dips() = tools/film.mjs line 193; replica
+  scripts/t15za-dips.py. smooth (PASS); things (PASS 12/12 - ZERO MARGIN); front (PASS 1/259 = at
+  cap frontMiss 1); seen (PASS 7/259); stay (PASS 0); spruce (PASS): notch-probe
+  scripts/notch-probe.js before any full check after touching tree.js.
 - Failing under the CURRENT tool that are OTHER tasks' (do NOT fix inside T15z work unless they
   own them): cloth, soft, spray, map (T29); alike (T15t); colour (T15n2/T19/T29); skyline (T15o).
 
 ## Calibration / gotchas (carry forward)
 
+- (s196) the S12 banner2026 group is on the y-from-0 deep track ON PURPOSE (accepted); its f393 is
+  HIDDEN behind the decor wall (s195 sheet-accepted). Do not "correct" it to the CY front solve.
 - (s195) the compare sheets for a shot can be STALE after a track retypes in another session's
   commit - compare prints "-> shots/compare/Sxx-N.jpg"; check mtimes against the last commit that
-  touched src/shots/ before trusting a sheet. S10/S11/S13 were stale at s194 end; regenerated in
-  s195 and looked at (all read fine).
+  touched src/shots/ before trusting a sheet.
 - (s195) the s194 scale windows zero passed things after their last far frame (banner 428,
-  bell/bauble/gift 416, snowman/stocking 452 in s12.js) - that is why the S12 far row is absent
-  at f452-454 even though visible at 450. Intentional (extra defence); do not "fix" it.
+  bell/bauble/gift 416, snowman/stocking 452 in s12.js) - that is why the S12 far row is absent at
+  f452-454 even though visible at 450. Intentional (extra defence); do not "fix" it.
 - (s194) the occlusion audit must sample each thing's OWN DRAWN box: the on-snow solve drifts the
   centre ~4-8% of picture height BELOW the far box; sampling the far box measured the drift.
 - (s194) clamp-deception: the gate/score clamp boxes to the frame, so a giant object clipped to a

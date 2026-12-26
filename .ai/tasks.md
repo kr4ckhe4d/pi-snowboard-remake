@@ -2092,12 +2092,21 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   on S12 is the intentional extra-defence scale->0 windows (keys.json boxes no thing but
   wreath/house/rider at 454). No src change -> the s194 check stands.
   NOTE session 193: GATE CURED - `behind` PASS with 1/62 bad (S12 banner2026 at 399, 9% off; cap 15). Full check out/check-t15zb2-s193.log: fail set 8 -> 7 (behind cured), 58 PASS, no line that passed at session start fails. Mechanism: per-frame `place` tracks (track() with array keys) + windowed `scale` trackLinear (must span the shot; reads 1 outside its range), solved per far box by scripts/t15zb-place.py (clamped projection, grid x[-30,30] z[-80,8]); cast + place + scale added in S09-S14; snowman typed scale = solved/1.3 (BASE_SCALE). Page-verified 61/62 with the MEASURE-equivalent eval walk (out/t15zb-verify2.json) before the check. REMAINS: the `compare S09 S12 S14` sheet look (the only Done-when item left); optionally retype the banner tracks from out/t15zb-place3.txt (the solver's banner cloth scales about its centre y 1.36, the typed ones came from the older y-from-0 model - the typed set still passes at 61/62). See T15z-b3 for the polish.
-- [ ] **T15z-b3 Polish of the passed things: banner tracks from the centre-scaled solve, far-row fidelity sheets.** (split of T15z-b2 session 193) Done when: (a) the banner place/scale tracks in S09-S14 are retyped from out/t15zb-place3.txt (solver CY centre-scale model) or proven equivalent, `check` still passes `behind` and `extra`, and S12 banner2026 at 399 is no longer the 1 bad (or is accepted with a note); (b) `compare S09 S12 S14` sheets looked at and the far row reads like the original's (things stand on open snow, none hidden behind a decor tree at z ~-80, none floating); (c) `things` keeps its margin (was exactly at the cap 12/12 after s193).
+- [x] **T15z-b3 Polish of the passed things: banner tracks from the centre-scaled solve, far-row fidelity sheets.** (split of T15z-b2 session 193) Done when: (a) the banner place/scale tracks in S09-S14 are retyped from out/t15zb-place3.txt (solver CY centre-scale model) or proven equivalent, `check` still passes `behind` and `extra`, and S12 banner2026 at 399 is no longer the 1 bad (or is accepted with a note); (b) `compare S09 S12 S14` sheets looked at and the far row reads like the original's (things stand on open snow, none hidden behind a decor tree at z ~-80, none floating); (c) `things` keeps its margin (was exactly at the cap 12/12 after s193).
   NOTE session 195: (b)'s LOOK is already done and accepted with a note (decisions s195): sheets
   S09/S12/S14 + regenerated S10/S11/S13 looked at; the open-snow clause is NOT reachable in
   S12/S14 while the decor wall stays (load-bearing; skyline unreachable per T15o s186/187) - the
   row reads at the wall base and the 16 hidden boxes are the proven sky-band group. So (b) reduces
   to "no regression of that accepted state"; what is left of b3 is (a) and (c) only.
+  NOTE session 196: DONE via the accept-with-note branch of (a) (decisions s196). S12 banner2026
+  f399 (9% off) is the accepted 1 bad of `behind` (1/62, cap 15) and is NOT retyped: the CY solve
+  (place3.txt == placeA-s194) gives f399 d=9.5% > 8% (sky-band box, unreachable on flat snow), and
+  its f393 sits at z=-28 FRONT vs f399/414/426 at z~-80 DEEP - the front/deep mix the mechanism
+  forbids (slides through foliage, flips the s195-accepted hidden state to visible). S09/S10/S11/
+  S13/S14 banner2026 were already retyped in s194 from the front CY solve. (b) = s195 accepted state,
+  no regression (no src change). (c) confirmed this session: fresh full check out/check-t15zb3-
+  s196.log - things 12/12, behind 1/62, extra 0, front 1/259, errors none, fail set IDENTICAL to
+  s194 (7, all other tasks'), 58 PASS. Do NOT re-solve f399 or retype the group (see decisions s196).
 - [ ] **T15t The eight things and the lettering.** (added from outside the loop by Claude) The things carry the names, the eye
   goes there first, and beside the original they are still plain. New line `alike`: every thing is scaled to its own box and
   compared with the original's cell by cell (small shifts are allowed); it names the worst places with both colours. Today
