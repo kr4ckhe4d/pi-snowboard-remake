@@ -2568,3 +2568,21 @@ final fix commit).
   the fixes are T15w2's rig/geometry clauses (chin slide in unifyRider, face/goggle proportions),
   not solve work, so T15w stays [~] with its own scope complete and the clause handed to T15w2.
   S10 357's detached head (neck miss x1.24) and the 348-351 spin tilt go with it.
+- T15w2 s138: the chin occlusion had TWO causes: the collar torus sat AT the chin (its ring z +-0.107
+  crossed the lower head box from a high camera) and legMin 0.5 laid the head deep. Fixed by collar+
+  drawcords 0.04 lower, legMin 0.2, near-side head slide with the task's 60-deg cap, bridgeLegs
+  trouser floor 0.2 (the "fifth instead of half" in the tuck read as a scale floor), face 0.87->0.99 x
+  (0.74 hw opening) and hood rim torus 0.132->0.160, eyes #4f4644 at the task's +-0.225 hw / 0.17 hw
+  above T, rim outline retyped to the task's x11-91 y29-59 percentages (first pass was too short -
+  goggles gate x0.65 - height restored in the second pass).
+- T15w2 s138: the spin body keeps follow=1 over 346-360 (window NOT narrowed) but unifyRider now
+  rotates the jacket only 0.35*ang toward the board normal: q2 measured 8-44 across 344-362 vs the
+  70 cap, so the legs gate keeps 5 misses; the body reads upright at 348-351 like the original.
+- T15w2 s138: size round 3 - the rig change moved head depth, so build+headLift were re-nudged at
+  84/120/126/134/231/342 (k 0.90-1.04, dy <= 11 px); probe gained --r3. carve albedo #38161c->#331e2a
+  (skin T read 12 apart after the taller lens rim), hood albedo #242955->#2e3362 for the portrait's
+  sunlit top cells (skin hood median #56519c vs #454684 still under 12, thin margin - watch it).
+- T15w2 s138: portrait PASSES 10.6 median, 7 over 14.5 (9 may): the five hood-top cells (192/204/
+  455/459/463) dropped with the hood lift. LEFT over 14.5: 32/39 S02 (head turned too far right at
+  the carve), 339 S10 (crouch head pitch, hem ring at the chin), 204 S07 (jump), 348 S10 (spin
+  head-orientation: original shows the back of the head, remake the face) - 4 cells, budget 9.
