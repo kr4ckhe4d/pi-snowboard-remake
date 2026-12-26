@@ -4324,3 +4324,15 @@ S14 f477 row width -> T21 review.
 - Residuals accepted: my dome reads taller than the original's at f393 (hiding the wall forces
   the top above it); the original's spruce at u ~0.65 above its dome has no counterpart; my
   left-wood wall at f405-414 upper left is pre-existing (forest gate tolerates).
+
+## s226 - T18h verified, T18b + T18h ticked (no code change)
+- The turn-track dome (fe77561) was verified, not rebuilt: compare S12-1 opened and read (dome
+  centre right at f393/f399 with the far row behind/above, gone f405/f414, dive frames clean) plus
+  an eval projection of the dome mesh: centre u 0.752/0.662/0.563 at f393/396/399, sunk 401-403,
+  hidden f405+ - the s225 fit. Full check out/check-t18h2.log 66/67 (only pre-existing colour f49
+  17.1 vs 17): forest 0.77, skyline all 14, stay 1 miss (the sink, cap 2), errors none, player 60,
+  repeat 0.00 - same passing set as session start.
+- T18b ticked with it: its note s214 said it stays [~] only until T18h lands; its gates and the
+  other five sheets were verified s212-s214 and were not redone.
+- Gotcha found: `film.mjs eval "<js>"` needs ONE expression; wrap multi-statement js in
+  `(() => { ... })()` (top-level const/return throws SyntaxError).

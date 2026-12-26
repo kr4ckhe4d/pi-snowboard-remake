@@ -1,51 +1,59 @@
 # Handoff
 
-## Current state (session 225 end)
+## Current state (session 226 end)
 
-**T18h is [~] PARTIAL - the dome is built but the turn-track version is only smoke-tested.**
-- S12's near right hill lives in `src/background-data.js` as `S12_HILLS` (one entry: x 6.0,
-  z -30, s 3.4, sy 2.1, f0 393, f1 404, turn [[393,-3.2],[399,-7.5],[405,-12.9],[414,-14]]).
-  `src/background.js` builds it in the S12 branch like the BG hills (sphere, y -s*sy*0.3,
-  nofill, fogKeep, receiveShadow) and `updateBackground` per frame: frame window (full until
-  f1-4, smoothstep-sunk to 0 by f1, `visible` off under 0.002) + the dome hangs on the camera:
-  base bearing atan2(dx, -dz) from the camera PLUS hl.turn(tf) degrees, at the same distance.
-- WHY it hangs/turns instead of standing static: PROVEN infeasible (scripts/t18h-fit.py with the
-  camera matrices dumped once by eval into out/s12-cams.json; proof in decisions s225): my S12
-  cameras never yaw (look x tracks cam x at every key), so a static hill's screen u only drifts
-  with camera travel and no (x,z,s,sy) hits the measured dome/gap u-ranges (f393 0.5-1.0,
-  f399 0.33-0.78, f405 0.22-0.44, gone f414) nor is absent at f426/444. The turn track is the
-  T18b stay allowance for hills ("trees and hills may turn as one piece about the camera").
-- VERIFIED (static s 7.0 / f1 404 version, out/check-t18h.log): check 66/67 PASS, only `colour`
-  fails (f49 17.1 vs 17 - the pre-existing T18c excuse, mean 9.1); forest PASS weakest 0.77,
-  skyline PASS (S12 frames d = 6.07 at f393 + 2.14 at f454, shot mean 4.1), stay PASS with 1 miss
-  (the dome's sink at f414 - cap 2, whole film), trees/pines/streaks/spruce PASS. Compare S12-1/2
-  opened and read: dome on the right at f393/f399 where the original has it, gone by f414, dive
-  frames (426-454) clean, f405 colour 6.9 -> 6.3 when the dome left.
-- NOT verified since the turn track (s 3.4/sy 2.1 + turn): only an eval smoke (dome position
-  swings ~11 deg between f393 and f399, sinks to invisible by f405, no console errors).
+**T18h is [x] DONE and T18b is [x] DONE (ticked this session). No code changed this session - it
+was verification only.** The turn-track dome at commit fe77561 is the final build.
+
+- The dome: `S12_HILLS` in `src/background-data.js` (one entry: x 6.0, z -30, s 3.4, sy 2.1,
+  f0 393, f1 404, turn [[393,-3.2],[399,-7.5],[405,-12.9],[414,-14]]). `src/background.js` S12
+  branch pushes it like the BG hills (sphere, y -s*sy*0.3, nofill, fogKeep, receiveShadow) and
+  `updateBackground` per frame: frame window (full until f1-4, smoothstep-sunk to 0 by f1,
+  `visible` off under 0.002) + the dome hangs on the camera: base bearing atan2(dx, -dz) from the
+  camera at distance d = |hl - cam| per frame, PLUS hl.turn(tf) degrees (the T18b stay allowance
+  for hills). S12's tree group stays STATIC in world (`userData.static`) - keep that split; only
+  the hill turns.
+- VERIFIED this session: `compare S12` sheets regenerated and S12-1 opened and read - dome centre
+  right at f393/f399 with the far row behind/above it as the original has it, gone at f405/f414,
+  dive frames (426-454) clean (dome hidden there, so those renders are the pre-T18h state that
+  already passed). Measured slide by eval projection of the dome mesh: centre u 0.752 at f393,
+  0.662 at f396, 0.563 at f399, then the window sinks it (scale 2.87 at f401, 0.53 at f403),
+  hidden f405/f414 - the s225 fit (0.75/0.55/0.30). Full check out/check-t18h2.log: 66/67 PASS,
+  only the pre-existing `colour` fail (f49 17.1 vs 17, mean 9.1 - T18c's cell); forest PASS
+  weakest 0.77, skyline PASS all 14, stay PASS 1 miss (the dome's sink at f404, cap 2), trees/
+  pines/streaks/sharp PASS, errors none, player 60, repeat 0.00 - the same passing set as the
+  session-start check out/check-t18h.log.
+- T18b: its gates and the other five sheets (S03 S04 S05 S09 S10 S14) were verified s212-s214 and
+  were NOT redone; its last open item was the S12 sheet, looked at this session -> ticked.
+- T18 (parent, line 2351) stays [~] until T18c, T18g, T18e land.
 
 ## Next session, in order
 
-1. **T18h finish**: `node tools/film.mjs compare S12` - open S12-1 (f393/399/405/414): the dome
-   must sit centre u ~0.75 at f393, ~0.55 at f399, ~0.30 at f405 (sunk by 404), slide LEFT across
-   those frames, and be gone at f414; then `node tools/film.mjs check` (out/check-t18h2.log):
-   skyline/forest/trees/stay and every line that passes at start must hold (stay may carry the
-   sink miss; forest weakest was 0.77). If a gate fails, adjust only turn/sy/s first (the
-   projection tool: `python3 scripts/t18h-fit.py dome <x> <z> <s> <sy>` after refreshing
-   out/s12-cams.json with /tmp/cams.js). When gates + sheets hold: tick T18h [x] AND T18b [x]
-   (T18b's last open item was the S12 sheet; its gates and the other five sheets were verified in
-   s212-s214 - do not redo them).
-2. Then **T18c** (shade + sky - colour f49 17.1 vs 17 is its cell: the S02 left glow hedge; the
-   shade-floor 0.62 idea UNVERIFIED; spruce snow quarters sit EXACTLY on their floors 0.30/0.26,
-   treat any darkening of tree snow as a spruce fail), then **T18g**, **T18e**, **T19-T22**.
+1. **T18c shade + sky** (the colour gate's only failing cell is f49 17.1 vs 17 = the S02 left glow
+   hedge; the three s222 f49 levers - tuft colour softening, S02 hedge decor scale, shade-floor
+   0.62 idea - are UNAPPLIED, try them only inside T18c). Task text: shade too PURPLE (a 5-10
+   instead of 2-4), take red out of the shade colour, leave the sun; shade is ONE to THREE very
+   large soft areas per shot (S12/S13/f211/f325 from the lower left, S09 level bands, S01 left and
+   lower half, S10/S11/S14/S15 nearly plain); at most 4 ellipses per shot, none smaller than 0.36
+   of camera distance, radii 2.6 sigma, overlapping melt (1 - product of (1 - s f)) in solver and
+   shader (scripts/solve-shade.mjs has the copy); S05 sunny snow L 78 vs 89, S09 78 vs 84; sky at
+   the horizon warm cream in S04/S10/S03 but only `sky.top` is set per shot - set the horizon
+   colour too; S02 has the sun itself, a small white disc right of him. Done when: `check` passes
+   `colour`, `backdrop`, `soft`, `shade`; `compare S01 S05 S09 S12 S13` looked at.
+2. Then **T18g** (rider in the close-ups), **T18e** (closing-map trail + left tree column),
+   **T19-T22** reviews, **T22** final (goal_complete only when every acceptance check passes in
+   that session).
 3. Re-score the rubric at the next full review (last scored s208).
 
 ## Failed / closed levers (do not retry blind)
 
 - A STATIC S12 dome hitting the four u-ranges or being absent at f426/444: geometrically
-  impossible with my cameras (decisions s225 proof). Do not re-search (x,z,s,sy) statically.
+  impossible with my cameras (decisions s225 proof). The camera-hung turn track IS the answer and
+  is verified - do not re-search (x,z,s,sy) statically and do not "simplify" the dome back to
+  static.
 - Dome at f405+ : the original shows the far row at the RIGHT there and my far-right row matches
-  it; any dome up at f405-414 hides a match (f405 colour got worse with the dome up).
+  it; any dome up at f405-414 hides a match (f405 colour got worse with the dome up). The stay
+  miss the sink reads (1, cap 2) is ACCEPTED - do not extend f1 to chase it.
 - Low 526 camera; widening the contact-spot core; ring discard-in-shader; lumpy lips; wreath sink
   7.5%; stocking toe growth; stocking fillCol #8a2a5e; wreath sprig tint; snow albedo brightening;
   bell metal darkening / bow #120105; snowman knit darkening (s221 list, all in decisions.md).
@@ -58,28 +66,33 @@
 
 ## Measurement loop (carry forward)
 
-- `node tools/film.mjs check` authoritative, ~2 min, foreground, timeout 320/400, write to
-  out/check-*.log. OTHER SESSIONS run checks in /tmp COPIES and commit here: `pgrep -fx "node
-  tools/film.mjs check"` first and check /proc/<pid>/cwd; never run two in THIS folder; re-read
-  git log AND the task texts after every commit batch. Claude commits tool/task changes BETWEEN
-  sessions - always git log first.
+- `node tools/film.mjs check` authoritative, ~2 min, foreground, timeout 400, write to
+  out/check-*.log (latest: out/check-t18h2.log). OTHER SESSIONS run checks in /tmp COPIES and
+  commit here: `pgrep -fx "node tools/film.mjs check"` first and check /proc/<pid>/cwd; never run
+  two in THIS folder; re-read git log AND the task texts after every commit batch. Claude commits
+  tool/task changes BETWEEN sessions - always git log first.
 - `node tools/film.mjs still fN --samples 4` (the arg needs the f prefix: `still 393` errors);
-  `strip S03`; `compare S03 [--zoom rider]`; `object gift|tree|...`; `eval "<js>" --t 2.0` (pass
-  long js via "$(cat file.js)"); `--query "noring=1"`.
+  `strip S03`; `compare S03 [--zoom rider]`; `object gift|tree|...`; `eval "<js>" --t 2.0`.
+- **eval gotcha (new s226): the eval argument must be ONE expression - top-level `const`/`return`
+  throws "SyntaxError: Unexpected token 'const'". Wrap multi-statement js in `(() => { ... })()`
+  (pattern in /tmp/dome-u2.js).**
 - S12 camera matrices per frame: scripts/t18h-fit.py reads out/s12-cams.json; refresh it with
   /tmp/cams.js-style eval (loop frames, seek(f/30,{samples:1}), dump camera matrixWorld +
-  projectionMatrix). proj = view@P then p@v (order matters; an earlier debug had it wrong).
+  projectionMatrix). proj = view@P then p@v (order matters).
+- Dome screen positions: eval-traverse the scene for the mesh with
+  material.userData.fogKeep && nofill (in S12 that is the dome alone), getWorldPosition + project.
 - Stills write to ./shots/still/ NNNN.jpg (4 digits); reference frames 3 digits under
   reference/frames/; compare sheets to shots/compare/Sxx-N.jpg (regenerated per run - check mtimes).
 - Offline gate replicas in scripts/ (alike-replica, colour-delta, colour-probe, touch-probe,
   things-gate + things-boxes, t15n2-*, t15r-map, t28-*, t29-spray, t15t-*, t15o-*, forest-loop,
-  t15za-*, t15zb-*, pines-replica, t18h-fit); check-music.mjs; spruce-gate.js; gen-backgrounds.mjs;
-  t18b-strip-decor.mjs.
+  t15za-*, t15zb-*, pines-replica, t18h-fit, solve-shade); check-music.mjs; spruce-gate.js;
+  gen-backgrounds.mjs; t18b-strip-decor.mjs.
 
 ## Carry-forward gotchas (still apply)
 
 - The STAY probe's `turn` is the MEDIAN azimuth change of tracked tall meshes: NEVER put static
-  tall decor back into a BG shot. A windowed hill sink reads as ONE stay miss (cap 2, whole film 1).
+  tall decor back into a BG shot. A windowed hill sink reads as ONE stay miss (cap 2, whole film 1)
+  - expected for the S12 dome, do not chase it.
 - bg group build must stay a pure function of time; instance jitter from hash1(i*13+7).
 - film.mjs `lettering()` crops MY frame at MY label mesh's projected box; keep other geometry
   out of it.
@@ -140,13 +153,16 @@
 
 ## Blocked / not to re-prove (carry forward)
 
-- S12 banner2026 f399 (9% off) accepted permanent residual of `behind`; S12 dome/wall residual was
-  T18h - now built (see Current state); my left-wood wall at f405-414 upper left and my dome
-  reading taller than the original's at f393 are ACCEPTED residuals (decisions s225).
+- S12 banner2026 f399 (9% off) accepted permanent residual of `behind`. S12 dome residuals ACCEPTED
+  (decisions s225, unchanged): my dome reads taller than the original's at f393 (hiding the wall
+  forces the top above it), the original's spruce at u ~0.65 above its dome has no counterpart, my
+  left-wood wall at f405-414 upper left is pre-existing (forest gate tolerates). The dome itself is
+  DONE and verified (s226) - do not reopen it.
 - T15n2 `colour` was BLOCKED until T18c; the f526 framing residual FIXED at s220; the f126
   board-nose cell is T19.
 - T15t residuals and label-gate gotchas: decisions s200-s203; T29 close s206; T17 music s207;
-  T18 review + face fix s208; T18a tree rows s209; s210-s224 in decisions.md; s225 = T18h.
+  T18 review + face fix s208; T18a tree rows s209; s210-s224 in decisions.md; s225 = T18h build,
+  s226 = T18h verification + T18b/T18h tick.
 - colour f49 (17.1 vs 17) is EXCUSED to T18c (the S02 left glow hedge); do not try to fix it in a
   things task. The three s222 f49 levers (tuft colour softening, S02 hedge decor scale, shade
   floor) were left unapplied; try them inside T18c only.

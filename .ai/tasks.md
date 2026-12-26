@@ -2426,7 +2426,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   green between the pillows at every tier incl. mid and top; compare S03-1/S03-2, S04-1/S04-2,
   S09-1, S10-1 looked at the same; gates streaks/trees/spruce/pines PASS in the start check
   (out/check-t18-s214-base.log, 1 of 67 fail = sits). No source change was needed.
-- [~] **T18b Where the trees and hills stand: they turn with the camera.** (split of T18 session 208; rewritten from outside the loop by Claude, 26 December;
+- [x] **T18b Where the trees and hills stand: they turn with the camera.** (split of T18 session 208; rewritten from outside the loop by Claude, 26 December;
   this replaces T15o, which is gone) What nobody saw in 40 sessions: the original has ONE set of trees and hills per shot, far away, and its camera TURNS. Yours never turns, that is
   why no set of trees could fit both ends of S03 (T15o was right about that). You need not touch the camera: hang trees and hills on it and turn them as one piece.
   - New file `reference/background.json`: for S03 to S11 and S13 to S15 every tree and hill of the original as [direction, top, half width] in degrees seen from the camera, and
@@ -2473,6 +2473,12 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   static world hill can give both; the slide is parallax of a NEAR right hill - a fit problem split
   into T18h below. This task stays [~] until T18h lands; its gates (skyline/forest/trees/stay/
   behind/seen/extra/backdrop) and its other five sheets are verified - do not redo them.
+  NOTE session 226: DONE - T18h's dome landed and the S12 sheet was looked at this session: the dome
+  slides left (measured centre u 0.752/0.662/0.563 at f393/396/399, sunk 401-403, hidden f405+) with
+  the far row behind/above it as the original has it, gone by f414. Full check out/check-t18h2.log
+  66/67 (only the pre-existing colour f49 17.1 vs 17, T18c's cell): skyline PASS all 14, forest PASS
+  weakest 0.77, trees/stay/behind/seen/extra/backdrop PASS, stay 1 miss (the dome's sink, cap 2),
+  errors none, player 60, repeat 0.00. Gates and the other five sheets were verified s212-s214 - not redone.
 - [x] **T18f The presents stand in the snow, and look like the original's.** (added from outside the loop by Claude, 26 December; this comes before T18d, whose points are in here) The person this film
   is for has asked for one thing above all: nothing may float over the ground. New line `sits`: today 39 of 52 times a thing floats or stands ON the snow. The bauble and the snowman touch it in one point and
   seem to hover, the stocking hangs in the air at f186 (14% of its height), the bell from f345 to f360 up to its whole height.
@@ -2670,7 +2676,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   wide 14, the original is 8), and the left tree column is sparse at the top where the original's runs unbroken.
   Done when: the `map` gate still passes with the trail half-max width toward ~10 (glow >= 3, gold >= 10.5 kept)
   and `compare S16 S17` sheets read like the original's map.
-- [ ] **T18h S12's dome: the near right hill of the high view.** (split of T18b session 214) The
+- [x] **T18h S12's dome: the near right hill of the high view.** (split of T18b session 214) The
   original's S12 has ONE smooth white dome on the right of the groove that slides LEFT through
   f393-414 (forest masks: u 0.5-1.0 at f393, 0.33-0.55 at f399, 0.22-0.39 at f405, gone by f414)
   while the remake's static far row fills that band as a wall (compare S12-1 f393). Fit it as a
@@ -2694,6 +2700,14 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   393/399/405/414) is on disk with only an eval smoke: NEXT = compare S12 (look at 393/399/405:
   dome centre u ~0.75/0.55/0.30, gone by 405) then full check (skyline/forest/trees/stay must
   hold; stay may carry the sink miss), then tick.
+  NOTE session 226: DONE - the turn-track version verified. compare S12-1 opened and read: dome on
+  the right at f393/f399 with the far row behind/above it, gone at f405/f414, dive frames clean.
+  Measured slide (eval projection of the dome mesh, IIFE-wrapped js): centre u 0.752 at f393,
+  0.662 at f396, 0.563 at f399, then the window sinks it (s 2.87 at f401, 0.53 at f403), hidden at
+  f405/f414 - the s225 fit (0.75/0.55/0.30). Full check out/check-t18h2.log 66/67 PASS, only the
+  pre-existing colour f49 17.1 vs 17 (mean 9.1, T18c's cell): forest weakest 0.77, skyline PASS all
+  14, stay 1 miss (the dome's sink at f404, cap 2), errors none, player 60, repeat 0.00 - the same
+  passing set as the session-start check (out/check-t18h.log).
 - [ ] **T19 Review S01 to S06.** Shot by shot: `compare`, `strip`, `still --samples 48` of the best and the worst
   frame; fix what keeps the shot below 4 in any line of the rubric.
   SEEN FROM OUTSIDE at 21:25, look at these first: S02 the rider is almost black and the sun is missing (original:
