@@ -379,11 +379,20 @@ float ghash(vec2 c) {
     diffuseColor.rgb *= e > 0.0 ? 1.0 + e * vec3(0.45, 0.45, 0.42) : 1.0 + e * vec3(1.05, 1.02, 0.86);
   }`)
       // T37: the glints - cells of 0.10 m on the snow, one glint per cell below the density,
-      // a round dot measured in pixels through the UNSHIFTED projection (lens()), the 3 x 3
-      // cells around the fragment's own cell looked at. Added after opaque_fragment: the scene
-      // target is linear HDR (the renderer does no tone mapping; compose() does ACES)
+      // a round dot measured in pixels, the 3 x 3 cells around the fragment's own cell looked
+      // at. Added after opaque_fragment: the scene target is linear HDR (the renderer does no
+      // tone mapping; compose() does ACES)
       .replace("#include <opaque_fragment>", `#include <opaque_fragment>
 if (uGlintD > 0.0) {
+  // s248 (Claude): the pixel THIS fragment is being drawn at in THIS lens sample - the shifted
+  // projection vClip divided by w per pixel - while only the GLINT's world point goes through
+  // the UNSHIFTED pair uLensPV. Every sample then lights the same picture pixels and the dot
+  // stays one sharp round dot; the two earlier attempts tore it apart: the world disc (s246)
+  // smears into short flat dashes because the snow is off the focused plane and each sample
+  // draws its disc at its own lens parallax, and the first projected test (s243) sent BOTH the
+  // glint and the snow under the pixel through the middle of the lens, which is not the pixel
+  // being drawn
+  vec2 fpx = vClip.xy / vClip.w * vec2(360.0, 640.0);
   vec2 cell = floor(vWPos.xz * 10.0);
   vec3 add = vec3(0.0);
   for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) {
@@ -395,14 +404,11 @@ if (uGlintD > 0.0) {
     float prob = uGlintD * min(1.0, 9.0 / (dcam * dcam));
     if (h3 >= prob) continue;
     float rad = 1.3 + 3.4 * h4 * h4 * h4 * h4;
-    // s246: the dot as a WORLD disc of the radius that subtends rad picture pixels at dcam
-    // (rad * d / 2093, f = H/2/tan(fov/2) for the 720x1280 picture). The old per-fragment test
-    // projected every cell through uLensPV and compared picture pixels; on the GPU that put the
-    // dots on a compressed random ~10-30 px lattice instead of the 0.1 m cell lattice (the
-    // "paw print" clusters of the done-when stills) - the world disc is the same dot without it
-    float R = rad * dcam / 2093.0;
-    float dist = length(vWPos.xz - wp);
-    float soft = 1.0 - smoothstep(0.6 * R, R, dist);
+    vec4 gp = uLensPV * vec4(wp.x, 0.0, wp.y, 1.0);
+    if (gp.w <= 0.0) continue; // the glint is behind the camera: nothing to light
+    vec2 gpx = gp.xy / gp.w * vec2(360.0, 640.0);
+    float dist = length(fpx - gpx);
+    float soft = 1.0 - smoothstep(0.6 * rad, rad, dist);
     if (soft > 0.0) add += soft * (0.55 + 0.45 * h5) * 1.1 * vec3(1.0, 0.98, 1.0);
   }
   gl_FragColor.rgb += add;
