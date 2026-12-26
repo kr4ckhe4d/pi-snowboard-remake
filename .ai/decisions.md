@@ -2704,3 +2704,21 @@ final fix commit).
   decal) is removed again and the task reduces to "no band code + trees/forest/black no worse".
   The ridge-wall push-back and the nosh trees are kept per the instruction. The full check for
   the removal is left to the next session (an external session's check held the GPU at handoff).
+
+## Session 145 (T15s2b verification and tick)
+
+- The removal check ran in the foreground (out/check-t15s2b-s145.log): trees/forest/black PASS
+  with the SAME numbers as session start; errors none; player 60. T15s2b ticked.
+- `things` is 13/FAIL (cap 12) and was ALSO 13/FAIL at session start: proven by checking out
+  src/main.js + src/shots/s12.js from aebcf49, running the same check (out/check-t15s2b-base-
+  aebcf49.log), restoring. The per-thing breakdown is byte-identical between the two runs
+  (house #6d4547 17% vs 45%, bauble #4b5042 13% extra, snowman #7c364f 1% vs 16%, ...). The s142
+  commit message "things back to 12" is stale - the s143 nosh/push-back or the s142 model change
+  moved it to 13 before aebcf49. NOT a regression of the ridge-wall push-back; the only gate
+  difference between the aebcf49-src run and HEAD is colour 11.3 -> 11.2 (both pre-existing
+  fails, HEAD better). things is named in T15y's done-when, so it stays there; the house-wall
+  brightness and the bauble fir-green extra are albedo/material residuals for T15y/T15n.
+- Method note: aebcf49's src == c02b51a's src (that commit touched only tools/tasks/docs), so a
+  two-file checkout reproduces the session-start render exactly; reference/ is untracked (68M),
+  so a git worktree of an old commit cannot run the check without copying it - the two-file
+  swap is the cheap equivalent.

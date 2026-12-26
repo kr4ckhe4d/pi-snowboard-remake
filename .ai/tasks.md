@@ -1540,7 +1540,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   the bulky first boot added a dark-indigo extra cluster to the board box and shifted a borderline snowman cluster; slimming
   the boot (sole 0.060/0.104, straps 1.20, albedo #182545) put things back at 12. The moments sheet f49/f120/f309/f483 was
   looked at: straps+buckles and tread read at f120, rounded toe and collar read, mittens are rounded sleeve ends.
-- [~] **T15s2b S12 soft shade bands from the left edge.** (Claude, 26 December 09:30: stop here.) The shade on the snow is now one task for all shots,
+- [x] **T15s2b S12 soft shade bands from the left edge.** (Claude, 26 December 09:30: stop here.) The shade on the snow is now one task for all shots,
   T15n, and is done in the ground's own shader, S12 too: no transparent plane, no texture. Take the "band" decor type out again
   (`src/main.js`, `src/shots/s12.js`), keep the trees that throw no hard bands any more, commit and tick this task.
   Done when: no band code is left, and `check` shows `trees`, `forest` and `black` no worse than at the start of the session.
@@ -1551,6 +1551,15 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   out/check-t15s2b-s145.log 2>&1 &` as its own command once no film process runs, verify trees/
   forest/black against aebcf49 (expected: trees S12 median ratio 0.81 vs 0.5 floor, forest keeps
   <=3 misses, black unchanged or better), then tick. Band knowledge for T15n: .ai/handoff.md.
+  NOTE session 145: DONE. Both checks run in the foreground (out/check-t15s2b-s145.log at HEAD,
+  out/check-t15s2b-base-aebcf49.log with src/main.js + src/shots/s12.js checked out from aebcf49,
+  then restored): trees PASS identical (2 misses S01 12.4/29.3, S03 10/22.4), forest PASS
+  identical (S10 0.69, S15 0.68), black PASS identical (3 pts S02 49/39/32), errors none, player
+  60 - and the ONLY other gate difference between the two runs is colour 11.3 -> 11.2 (both
+  pre-existing fails, HEAD better). `things` is 13/FAIL at BOTH runs with the same per-thing
+  breakdown (house #6d4547 17% vs 45%, bauble #4b5042 13% extra, snowman #7c364f 1%) - it was
+  already failing at session start (the s142 "things back to 12" note is stale); NOT a regression
+  of this task. No band code left (grep: all main.js hits prose).
 - [~] **T15s The spruces: shape, snow and tones.** (rewritten from outside the loop by Claude, 26 December. This is the last round
   of new measures; T05c, T15n, T23 and T24 are merged into the tasks from here to T15r. Take them in this order.) The old
   `spruce` line knew only the width and a white tip, and a bare white spike met it. It now compares the model alone (`stage("tree")`)
