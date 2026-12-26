@@ -1946,7 +1946,15 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   - Needles: green with a little yellow, not blue (a -2 to -6, b +4 to +6), and dark in the depth: the closed body inside about a third as bright as the
     sprigs in front of it. `pines` wants the darkest tenth of a tree at L 12 to 22; the trial still had 30 there, that part is yours to find.
   Done when: `check` passes `spruce`, `pines`, `trees`, `forest`, `black`, `seen`, `front` and `player` (`things` may stand at 14 here, T15t repairs it); `object tree` and `compare S04 S06 S09` looked at.
-- [~] **T15o Trees and hills against the sky.** (added from outside the loop by Claude) NOTE session 182 PARTIAL:
+- [~] **T15o Trees and hills against the sky.** (added from outside the loop by Claude) NOTE session 183 PARTIAL:
+  S01 FIXED by hand (left wall + centre spruce + pillow + lobe dome [-2.5,-32] s5.5 sy1.9, baseline
+  right slivers/domes kept): skyline 11.4 -> 6.6, backdrop 4 misses (baseline). NEW
+  scripts/t15o-delta.py (per-frame per-column delta). Fitter rejected twice; t15o-cams.json /
+  tree_cols/hill_cols projection found UNRELIABLE vs the render (matrixWorld != view; convention
+  unrecoverable) - place by render + delta only. Remaining: 7 skyline misses (S03 14.4 S04 10.8
+  S05 7.9 S06 8.1 S08 9.8 S09 7.8 S15 7.8): need 3 of them <=7 and none >11; backdrop total is at
+  the 71 cap with fresh stills (67 non-S01 + 4 S01) - zero margin, every decor change must hold its
+  shot's calm misses. See handoff. NOTE session 182 PARTIAL:
   FOREST HALF FIXED and committed (out/check-t15o-s182-forest.log): `forest` FAIL(4)->PASS(3/14) by REMOVING one
   S12 decor tree `[3.5,-16]` (the single biggest pure-extra fir contributor; NEW scripts/t15o-proj-s12.py
   attributes each fir-map extra cell to the decor cones that cover it). S12 forest k 0.69->0.72, u held 0.99;
