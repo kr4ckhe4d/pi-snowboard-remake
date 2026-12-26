@@ -150,11 +150,6 @@ export default {
     // s144: the plane covers x -18..+2, z -56..-10; the world-x fade (-6..+1.5) and the z
     // ramps put the strong violet over rows ~350-900 from the left edge, gone before the
     // middle and gone on the near snow, as in the original's f426-454
-    // s144 round 4: the far ramp starts at z -34, not -50: at f426 the camera sees rows
-    // 230-400 of the far slope, where the original is SUNLIT (175,166,183 at (60,400));
-    // the plane is 24 wide so the x fade (zero at x +2) ends inside it - a fade that ends
-    // mid-plane leaves a step where the plane edge cuts it
-    { t: "band", p: [-8, -33], s: [28, 46], col: "#466076", a: 1.0, fx: -4, fxe0: 3.5, fz: -36, fze: -30, nz: -18.5, nze: -15, f: [418, 454] },
     { t: "tree", p: [-8, -40], s: 4.2, f: [393, 404] },    // T15e widen 393-404 row
     { t: "tree", p: [8, -40], s: 4.2, f: [393, 404] },
     { t: "tree", p: [6, -18], s: 3.6, nosh: true, f: [446, 454] },   // T15e right mass 446-454
