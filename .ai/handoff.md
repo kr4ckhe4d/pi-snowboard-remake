@@ -1,166 +1,170 @@
 # Handoff
 
-## Current state (session 177 end)
+## Current state (session 178 end)
 
-**T28 is [x] DONE.** Full check out/check-t28-s177-run1.log: 55 PASS / 6 FAIL - the fail set is
-exactly the s176 set minus `spruce`: behind, extra (T15z), skyline (T15o), alike (T15t), track
-(T15z), colour (T15n2, LAST). `spruce` PASS (outline 0.043 off, snow per quarter 1.00 0.40 0.29
-0.30, swing 0.19, notch inside 0.16), `pines` PASS (3 of 15 miss), `trees` PASS (1 of 13),
-`forest` PASS (2 of 14: S03 0.69, S10 0.70), `black`/`seen`/`front`/`player` PASS (60 fps),
-`things` 11 (may stand at 14), **backdrop improved 71 -> 69 of 359** (limit 71 misses, margin
-now 2), errors none. Commit 0c626ff (+ the tick/decisions/handoff commit).
+**T15o is [~] PARTIAL - no change in src/ yet.** The session built the measurement tools and did the
+forensics; the placement work is still open. Commits: a0ce1fe (replica), b343326 (fitter + decisions).
 
-The notch cure, two value-only edits in src/models/tree.js (the seeded rng stream is intact -
-no rng draw added or removed anywhere):
-- the two top bough layers (i >= 10): `Rt = rad(y) * 0.4` (was 0.75) and `w *= 0.4`. Their
-  crossed strips, 0.9-lerp lumps and hanging sprigs now sit fully INSIDE the tip cone. At
-  Rt 0.75 the strips sat on the cone surface and poked past it laterally (tangential extent
-  ~0.43 w for the +-1.05 rolls); the alphaTest 0.40 needle edges jittered the silhouette width
-  row by row -> the notch. Inside: notch 0.000 at yaw 0/60/120 (was 0.24-0.40), and the top
-  quarter's dark fir disappeared -> Q1 0.682 (below its 0.7 floor!) -> 0.999.
-- tip cone belly: `r *= (1 + 0.16 * sin(pi * u))`, zero at the point (u=0) and rim (u=1),
-  +16% at mid. With the strips hidden, line[0] (width at 13% of H from the tip) had fallen to
-  0.155 vs the 0.15 floor - too thin against JPEG edge noise on the low-contrast snow cone;
-  the belly lifts it to 0.177 (outline dev 0.047 -> 0.043). The profile stays monotonic so the
-  width curve keeps NO dip; firIn (clamped under the OLD profile) stays hidden.
+New files, all working:
+- `scripts/t15o-skyline.py` - replica of the check `skyline` gate (tools/film.mjs `window.skyline`).
+  Modes: `verify` (replica vs stored check.json, both sides), `all` (per-shot baseline table from the
+  stills), `<SHOT> [frames...]` (per-column delta + orig/mine lines). `err(a, b)` filters on `a` (the
+  original side, -1 skipped) - keep the argument order (orig, mine).
+- `scripts/t15o-fit.py` - offline fitter: projects a static set of trees (cone of the model outline,
+  s = h/2, width sx) and hills (sphere, centre y -0.3 s sy, top 0.7 s sy) through the REAL cameras of
+  every key frame, takes the highest silhouette point per 16 px column, and coordinate-descends the
+  parameters against keys.json's original line with the gate's error formula. `--init` takes a JSON
+  object list, `--verbose` prints per-frame lines. Hills are constrained by `hill_ok`: top row >= 120 in
+  every frame, projected width 100-800 px.
+- `out/t15o-cams.json` - camera matrixWorldInverse + projectionMatrix of the 75 sky key frames, dumped
+  with `node tools/film.mjs eval` (pattern: seek(f/30, {samples:1}), updateMatrixWorld, dump both
+  `.elements` arrays). Regenerate the same way if the cameras change.
 
-A CONCURRENT session committed 7347681 mid-session (new gate lines stay/soft/spray/smooth +
-tightened cloth/map for T29). Re-run with the current tool: out/check-t28-s177-run2.log -
-12 of 65 fail: the six above PLUS cloth (S02 jacket #2b0f3f vs #23215b), map (lit trail 22 px
-wide at half brightness, greeting strokes too fat) and the four new T29 lines (stay 26 frames,
-soft 34 of 91, spray 14 of 20, smooth) - all of them measure things T28 does not touch and the
-other session's commit message says they fail on the current film by design (T29's baseline).
-Every T28 gate passes in run2 too: spruce 0.043 / 1.00 0.40 0.29 0.30 / 0.19, pines 3/15,
-trees 1/13, forest 2/14, black, seen, front, player 60, backdrop 69/359, errors none.
-
-Verified offline before the check: scripts/notch-probe.js (moved into the repo from /tmp -
-prints per-yaw notch + the top-27% width curve) 0.000 everywhere; scripts/spruce-gate.js
-(wide/line/quarter/swing; it does NOT measure notch) wide 0.461, line dev 0.043, line[0] 0.177,
-quarters 0.999/0.402/0.287/0.304, swing 0.194. Then the 20 replica frames re-rendered
-(--samples 4, log out/t28-stills-s177.log) and scripts/t28-pines.py: 2 BAD of 7 - S01 l 13.8 /
-w 10.2 and S08 w 18.7 / n 6.3 (the same two shots the gate's 4-miss budget covers; each moved
-~1 worse than s176 from the hidden top fir - accepted). Done-when sheets LOOKED AT this
-session: `object tree` and `compare S04 S06 S09`.
+Baselines, gate run2 (out/check-t28-s177-run2.log) and replica `all` from the s177 stills:
+S01 11.2/10.9, S03 14.4/14.5, S04 11.8/11.7, S05 8.8/7.9, S06 8.0/8.0, S07 6.6/7.2, S08 9.7/9.8,
+S09 7.7/7.1, S10 4.6, S11 5.7/6.2, S12 5.0/7.5, S13 5.6, S14 4.6/4.8, S15 7.8/8.0 (gate/replica).
+Pass line: mean <= 7, at most 4 shots may miss, none over 11. `stay`: 26 frames fail (limit 2).
 
 ## What the next session does
 
-1. Pick **T15o** (trees and hills against the sky, `skyline`): it is the first `[ ]` whose
-   dependencies are done (T15n2 `[~]` is deferred LAST per s170). Read its entry in
-   .ai/tasks.md and the `skyline` part of tools/film.mjs; the 45-column outlines of every key
-   frame of both films are in out/check.json under "skyline". run1 numbers: S01 11.2% (at 0,
-   x 64-336 the sky ends at y 304 instead of 73), S03 14.4 (77), S04 11.8 (108), S05 8.8
-   (120), S06 8.0 (144), S08 9.7 (212), S09 7.7 (272), S15 7.8 (488); limits: mean <= 7%,
-   4 shots may miss, none over 11%. The original: groups of trees of very different height
-   with gaps, and behind them two to four big round snow hills (sunlit left #e6dedf, violet
-   grey right #b7b3c6, 200-500 px wide); yours is an even row of equal trees on an empty sky.
-   S04 f96-114 wants bright snow + blurred banner behind the snowman, NOT a dark tree wall.
-   Done when: `check` passes skyline, forest, trees, pines, seen, front, player and things,
-   backdrop, colour are no worse. NOTE: the s177 tree edits moved the skyline numbers slightly
-   (cone belly + hidden top strips) - skyline was already failing, re-read out/check.json.
-2. `forest` stands at 2 of 14 misses (S03 0.69, S10 0.70; budget 3, floor 0.5) and `trees` at
-   1 of 13 (S01 11.8% vs 29.3%; budget 2): T15o's row/hill work must not push either over -
-   scripts/t28-darkshare.py prints the `trees` gate's dark share per frame, scripts/t28-cellprobe.py
-   the fir-cell band shares.
-3. Full check, foreground, timeout 600:
-   `node tools/film.mjs check > out/check-t15o-sNNN.log 2>&1; tail -3 out/check-t15o-sNNN.log`.
-   Fail set at session start (current tool): behind, extra, cloth, map, skyline, alike, track,
-   stay, soft, spray, smooth, colour (12 of 65). WATCH backdrop
-   (69/359, margin 2) and the S10 calm point (56,252) after ANY change that moves tree pixels
-   near S10 or the sky/snow boundaries.
-4. Residuals T28 left for T15o/T19 (do NOT re-fix them inside other tasks): the tip cone reads
-   cleaner and longer than the original's textured tip at close range; a colour step under the
-   cone rim (the 7 rim lumps are wider than the cone base); faceted pillows; flat needle detail
-   (= T19); the S09 row reads denser and more uniform than the original's few-big-trees-left +
-   sparse-slender-row-right (= T15o placement/density).
-5. Finish per AGENTS.md: tick, handoff, commit, task_complete.
+1. **Place and de-window, shot by shot, worst first (S03, S04, S01, then S08, S05, S15, S06, S09).**
+   For each shot: pick the static set (trees + hills) so the rendered outline matches keys.json's `sky`
+   on as many key frames as possible; then DELETE every `f: [a, b]` window in that shot's decor and put
+   the new static entries in its place (the same edit does skyline AND stay). S10 may keep ONE switch at
+   f346 (the task allows 2 switching frames in the whole film) for its jump backdrop; everything else
+   static. S12/S15/S16 currently carry 34/24/27 windowed entries - collapse them to one static set each.
+   Working loop per shot: edit decor -> `node tools/film.mjs still <shot's sky frames> --samples 4` ->
+   `python3 scripts/t15o-skyline.py Sxx` -> read the per-column deltas -> adjust -> 2-3 rounds. The
+   fitter can propose a set (`python3 scripts/t15o-fit.py Sxx --trees 7 --hills 4 --restarts 4 --seed N`),
+   but see its status below - do not trust it blindly; the render (DoF, bloom, real tree shape) is the
+   judge, the fitter is idealised geometry.
+2. **Fitter status (open problem).** Unconstrained wide ranges: 17% (full-frame ramp "walls"). Narrow
+   ranges (s 4-18, sy 0.4-0.8, z -70..-25): 7.4% on S03 but the fit lines are smooth ramps, not domes +
+   spikes, and the range cannot represent the original's hills (see sizes below). With `hill_ok` +
+   hand init: 10.6% on S03. Ideas not yet tried: initialise hills per frame from arc detection (runs of
+   columns where orig is flat within 30 px over 200-420) and trees from spikes (local minima 40+ px
+   below their neighbours), unproject each feature to world at a chosen depth with the ray solver
+   (below) and cluster across frames into objects; then descent with a second pass. Or skip the fitter
+   and place by hand with the solver: ray through screen (8c+4, yt/2) in 360x640 space hits plane z at
+   (x, y); tree: base (x, 0, z), height h = y, s = h/2; hill: top world y, s from the wanted pixel
+   width, sy = y / (0.7 s). Camera translation inside a shot is real (S03 z -1.94 -> +1.46), so a static
+   set plus our tracking camera reproduces the original's per-frame slide AS LONG AS the original camera
+   does not yaw (S03's does - see below - S03 can only be a compromise).
+3. **Per-shot forensics done this session (reuse, do not redo):**
+   - S03 (7 keys 51-77): original has left hill top 316-334 (f77 cols 0-12), a tall decorated spruce
+     centre-left (f77 cols 13-27, tip col 19 y75), right hills 348-384 (f51-66 cols 21-43), a right-edge
+     tree (f51-72 cols 34-44, tips y12-90), and a close left tree that reaches the top of frame at
+     f51-57 and leaves the picture by f77. The features SHIFT LEFT across frames (right tree col ~34 at
+     f72 -> centre tree col ~19 at f77) while our camera yaw stays 0: the original camera yaws, so no
+     static set + fixed-yaw camera fits all 7 frames. Target for S03: under 11% (a miss is affordable).
+   - S04 f108: original = sharp decorated spruce at the left edge (x0-160, tip y~30) + a HUGE blurred
+     foreground snow spruce covering x160-490 with its top off-frame (that is why sky cols 15-23 read 0)
+     + a small blurred tree x490-560 (top ~250) + a sharp decorated spruce x550-690 (tip ~190) + right
+     hill x640-720 (top ~280) + the 2026 banner x600-720 y430-470. Look at reference/frames/108.jpg in
+     halves (the blurred tree is pale and easy to miss at full-frame size). Our f108 has its tall object
+     at cols 19-23 instead and bare sky right.
+   - S05: the original camera pans around the rider (background mass right f120 -> middle f126 -> left
+     f134, ~460 px); our camera stands still and the 3 windows fake the slide. DECIDED (decisions.md):
+     do NOT orbit our camera (it would move place/face/portrait); one static compromise set (middle
+     cluster + left big tree + right cluster, the original has a right tree at f134 too) and accept S05
+     as a skyline miss inside the 4-miss budget. Watch `forest` for S05 after de-windowing (the windows
+     were also feeding its per-key cell map): budget 3 misses, floor 0.5, currently 2 (S03 0.69, S10 0.70).
+   - Hill sizes: the original's domes reach rows 300-380 (above the horizon row ~640) at 40-60 m depth:
+     world top ~6-10 m, so sphere s 3-8 with sy 2-3 (top = 0.7 s sy), 200-500 px wide. The decor's old
+     hills (sy 0.55) are too flat to reach those rows at those depths.
+   - `stay` windowed entries to remove: s04 lines 125/126/134, s05 70-87 (16), s10 171-188 (16),
+     s12 145-190 (34), s15 (24), s16 (27). Current stay failures: S04 86,87,101,105; S05 124,125,131;
+     S10 346,350,353,356,359; S12 400,405,414,420,421,446,447; S15 491,496,498,524; S16 529,533,554.
+     NOTE: banks (`t: "bank"`) with `f:` count for stay too (bbox height top+2 > 0.8).
+4. **Finish**: full check foreground timeout 600 (`node tools/film.mjs check > out/check-t15o-sNNN.log
+   2>&1; tail -3 ...`). Required: skyline misses <= 4 and none over 11, stay <= 2, forest/trees/pines/
+   seen/front/player pass, things/backdrop/colour no worse (backdrop margin is 2: 69/359 - tree pixels
+   near the S10 calm point (56,252) and the sky/snow boundaries can flip it; `trees` gate S01 stands at
+   11.8 vs 29.3 with 1 miss of budget 2; pines couples to the tree snow tone - move albedo only with
+   scripts/t28-pines.py + scripts/spruce-gate.js re-run). Then tick, handoff, commit, task_complete.
 
-## Gate semantics (carry forward)
+## Gate semantics (carry forward + NEW)
 
-- backdrop (FRAGILE, PASS at 69/359, limit 71 misses): calm() medians of 48 px regions at keys.json
-  calm points, Lab distance <= 10. The gate's drawImage 48->16 downscale behaves like CENTER-point
-  sampling; box-average resampling in Python can HIDE a flip - reproduce flips with center sampling.
+- NEW skyline (T15o): `window.skyline` (film.mjs ~line 199): 360x640 downscale, each Lab channel
+  smoothed twice ([1,2,1]/4 separable, horizontal then vertical, 2 rounds), sky = flood fill from row 0
+  over pixels with L > 38 and Lab distance < 2.6 between the pixels 4 apart left/right AND up/down
+  (X clamped [2, w-3], Y clamped [2, H-3], only the top H=470 rows); per 4 px column: first sky row
+  within the top 14 rows else 0, then walk while any of the next 16 rows is sky; per 16 px column the
+  SUM of the two 4 px values (~y in the 1280 picture). keys.json `sky` = the original, -1 = skipped.
+  Per column error min(25, |orig - mine| / 12.8); frames with >= 8 valid columns; shot = mean over its
+  key frames; FAIL if > 4 shots over 7% or any shot over 11%. Replica noise on the ORIGINAL side is
+  worst at f9/f77/f78/f134/f169/f170 (4-12%: the LANCZOS-vs-Chrome filter changes flood-fill
+  connectivity in thin sky gaps) - do not chase those as errors; the mine-side from stills matches the
+  gate within ~1 point.
+- NEW stay (T15o owns it, decisions.md s178): STAY (film.mjs ~line 335) walks every visible mesh except
+  F.objects per consecutive frame pair; an instance (world bbox height > 0.8) counts at frame f when it
+  appears/disappears/moves > 1 m between f-1 and f AND is seen (|x| < 0.92, NDC height > 0.09, in front)
+  by both cameras. A zeroed instance matrix (window off) sits at (0,0,0) = > 1 m from its base -> counts.
+  A static set counts 0. LIMIT 2 frames in the whole film.
+- backdrop (FRAGILE, PASS at 69/359, limit 71): calm() medians of 48 px regions at keys.json calm
+  points, Lab distance <= 10; the gate's drawImage 48->16 behaves like CENTER-point sampling.
 - spruce (T28, PASS): wide/line/tip/quarter/swing via scripts/spruce-gate.js; NOTCH only in the full
-  check (limit 0.16) - measure it with scripts/notch-probe.js (per-yaw notch + the top-27% width
-  curve; the gate's formula is tools/film.mjs line 189: tw = widths of the top 27% of silhouette
-  rows, smoothed [1,2,1]/4, sum over local minima (ts[i] <= ts[i-1] && ts[i] < ts[i+1]) of
-  1 - ts[i]/min(max before, max after) when > 0.03). A GLOBALLY MONOTONIC width curve gives
-  notch ~0 even with the cone's 5% wave: on a rising curve max-before ~= ts[i], so d ~ 0. Dips
-  are only counted where the curve had risen before and draws back in.
-- pines (T28, PASS at 3/15 miss): per shot over its key frames: L percentiles [10,25,50,75,90] mean
-  |d| <= 12, needle (a,b) median distance <= 7, snow (a,b) median distance <= 8, <= 4 of 15 shots
-  may miss; fir CELLS gate it (cells >= 12 else the shot is skipped). Replica scripts/t28-pines.py;
-  the gate's `white` threshold (5%/97% L percentiles of the tree pixels) COUPLES the snow tone to
-  the spruce quarters - move tree snow albedo/fill only with both probes re-run.
-- joined (T27, PASS), hem (T27, PASS), neck (T15y, PASS), build/legs/feet (PASS), calm (T26, PASS),
-  ground/touch (PASS): semantics as in the s175/s176 handoffs, all still passing at s177 run1.
+  check (limit 0.16) - scripts/notch-probe.js (per-yaw notch + top-27% width curve; the gate's formula
+  is film.mjs line 189). A globally monotonic width curve gives notch ~0.
+- pines (T28, PASS 3/15): per shot over key frames: L percentiles [10..90] mean |d| <= 12, needle (a,b)
+  median <= 7, snow (a,b) median <= 8, <= 4 of 15 miss; fir cells >= 12 else skipped; replica
+  scripts/t28-pines.py; the gate's `white` threshold couples the snow tone to the spruce quarters.
+- trees (PASS 1/13, S01 11.8 vs 29.3): dark share per frame, scripts/t28-darkshare.py; cell bands via
+  scripts/t28-cellprobe.py.
+- forest (PASS 2/14, S03 0.69 S10 0.70; budget 3, floor 0.5): 40 px cell agreement, replica
+  scripts/forest-loop.py (`verify` mode checks the replica against stored maps).
+- joined/hem/neck/build/legs/feet/calm/ground/touch: as in the s175-s177 handoffs, all passing.
 - colour (FAIL, T15n2 LAST): mean <= 10 AND worst <= 17; s176: 10.6/18-ish.
-- map gate 6 subchecks (probe scripts/t15r-map.py); sharp edge ratio >= 0.55 <= 4 misses; furrow
-  cap 1 miss (f530 spent, do not chase).
-- Failing now under the CURRENT tool (65 gates, run2): behind, extra (T15z), cloth (T29), map
-  (T29), skyline (T15o), alike (T15t), track (T15z), stay, soft, spray, smooth (T29), colour
-  (T15n2, LAST). Under the session-start tool (61 gates, run1): the six without cloth/map/stay/
-  soft/spray/smooth. T29 owns cloth/map/stay/soft/spray/smooth; do not "fix" them inside other
-  tasks and do not treat their failure as a regression.
+- Failing under the CURRENT tool (65 gates, run2): behind, extra (T15z), cloth, map (T29), skyline,
+  stay (T15o), alike (T15t), track (T15z), soft, spray, smooth (T29), colour (T15n2 LAST). Do not
+  "fix" the T29 ones inside other tasks.
 
-## Calibration / gotchas (carry forward + NEW from s177)
+## Calibration / gotchas (carry forward + NEW from s178)
 
-- NEW (s177): the spruce notch is a WIDTH-CURVE test over the top 27% of silhouette rows; anything
-  that jitters the silhouette edge row by row (alpha-cut strip edges poking past the cone) reads as
-  dips. Keep the top quarter's geometry SMOOTH and MONOTONIC in width: cone + rim lumps only, top
-  bough layers hidden inside. scripts/notch-probe.js is in the repo now - run it before any full
-  check after touching tree.js; scripts/spruce-gate.js does not include notch.
-- NEW (s177): Q3 (third-quarter snow share) sits at 0.287 vs its 0.28 floor - a s176 tone-batch
-  artefact (darker needles move the gate's white threshold), passing but thin; the s177 edits do
-  not touch the rows it measures.
-- NEW (s177): backdrop margin is 2 (69/359). Tree-pixel changes near S10 calm points and the
-  sky/snow boundaries can flip it; check the log line "backdrop ... of 359 places" every run.
-- (s176) the spruce gate's tree() test is a Lab DISTANCE from the stage background pixel (6,150):
-  any tree tone within 5 of the background L is excluded from the silhouette. Light bg #dfe3e6
-  (L 90) excludes only L 85-95 pixels; a mid-grey bg excludes needle mid-tones (worse).
-- (s176) scripts/t28-cellprobe.py prints per shot/frame the Lab band shares (<46 / 46-58 / >58)
-  and medians INSIDE the kept fir cells of original vs remake; scripts/t28-darkshare.py prints the
-  `trees` gate's dark share (above-horizon L<42 outside skip boxes) per frame.
-- (s176) a warm MUTED fill (Lab ~ -5,+6) mixes with the shade; a saturated one (#5f6e48) DOMINATES
-  it. fillT sets whether fill dominates: with noCut and albedo ~0.01 linear, fillT above ~0.04
-  dominates the shade.
-- (s176) treeGeometry's rng stream is global: the s176/s177 edits deliberately changed only
-  values/formulas, so the stream is intact; any loop with rng draws would reshuffle every seeded
-  choice.
-- (s176) LatheGeometry winding, setXYZ chaining, interior clamping under the tip cone,
-  decorCache raycast blind to instanced trees, shadow cameras fixed frusta, DoF follows the head
-  only: as in s174/s175.
-- (s174) s10.js `focusDist` + `focus` pin: ANY head-position change re-blurs every shot without a
-  focus pin - watch backdrop and portrait after rider changes.
+- NEW (s178): the skyline fitter's hill basin problem - unconstrained it builds full-frame ramp walls
+  (17%); `hill_ok` (top row >= 120, width 100-800) plus hand init gave 10.6% on S03; the narrow-range
+  7.4% basin produces ramps, not domes. Treat any fitter output as a starting guess only.
+- NEW (s178): trees in the model are 2.0 high at s=1 (outline r(y) = 0.47 (1 - y/2)^0.82 + 0.012,
+  tree.js line 45); a decor tree's tip is at y = (d.y || 0) + 2 s. Hills: top = 0.7 s sy, half-width s.
+- NEW (s178): out/t15o-cams.json holds the 75 sky-key cameras; the fitter and any unprojection work read
+  it. Regenerate via film.mjs eval if cameras move.
+- (s177) the spruce notch is a width-curve test over the top 27% of silhouette rows; keep the top
+  quarter's geometry smooth and monotonic (cone + rim lumps only); scripts/notch-probe.js before any
+  full check after touching tree.js.
+- (s177) Q3 (third-quarter snow share) 0.287 vs its 0.28 floor - thin; the s177 edits do not touch it.
+- (s177) backdrop margin 2 (69/359).
+- (s176) the spruce gate's tree() test is a Lab DISTANCE from the stage background pixel (6,150): tree
+  tones within 5 of the background L are excluded from the silhouette.
+- (s176) a warm MUTED fill (Lab ~ -5,+6) mixes with the shade; a saturated one DOMINATES it; fillT
+  above ~0.04 dominates with noCut and albedo ~0.01 linear.
+- (s176) treeGeometry's rng stream is global: value-only edits keep it intact; a loop with rng draws
+  reshuffles every seeded choice.
+- (s176) LatheGeometry winding, setXYZ chaining, interior clamping under the tip cone, decorCache
+  raycast blind to instanced trees, shadow cameras fixed frusta, DoF follows the head only.
+- (s174) s10.js `focusDist` + `focus` pin: ANY head-position change re-blurs every shot without a pin.
 - (s173) unifyRider's 7th arg hemXY; the ground trick scales rider.root about the camera AFTER
-  unifyRider; bridgeLegs tuck shifts body.position.y AFTER unifyRider when the hip->boot span > 0.403.
+  unifyRider; bridgeLegs tuck shifts body.position.y AFTER unifyRider when hip->boot span > 0.403.
 - (s170) ground trick target `a` is POST-TRICK; contactFade = clamp(1 - a/0.45).
 - (s169) the map's light is a package; decor `nosh: true` = castShadow OFF only; applyLight accepts
   track functions; mod.snowTint tints the ground; mod.bloom is [uB1,uB2].
-- (s168) furrow windows f522-540 read tree-shadow contrast; (s166) groove extension straight +z;
-  S16/S17 lens 0.005; mod.blur separate. (s165) sky reach per-shot mod.sky.reach; DEFAULTS.reach 0.12.
-- (s161) window.__dbg = { decorCache, scene, camera, THREE }; shadefill contract: fillMat writes
-  m.emissive, records userData.fillEm; applyLight restores fillEm outside S02; fillT lowers the
-  emissive floor, noCut keeps the albedo, fillCol overrides the fill hue, nofill skips the fill.
-- (s160) sky gradient smoothstep(0.0, uReach, d.y); default hor #c9c2c1. (s159) three r187 has NO
-  per-object light masking. Sky dome = unlit ShaderMaterial (src/sky.js); only S02 has sunAmt>0.
-- Head solve: scripts/solve-head.mjs FULL + type-head.mjs after ANY head-affecting geometry
-  change; NEVER --only before typing.
+- (s168) furrow windows f522-540 read tree-shadow contrast; S16/S17 lens 0.005; mod.blur separate.
+  (s165) sky reach per-shot mod.sky.reach; DEFAULTS.reach 0.12.
+- (s161) window.__dbg = { decorCache, scene, camera, THREE }; shadefill contract as in s161.
+- (s160) sky gradient smoothstep(0.0, uReach, d.y); default hor #c9c2c1. Sky dome = unlit ShaderMaterial.
+- Head solve: scripts/solve-head.mjs FULL + type-head.mjs after ANY head-affecting geometry change.
 - S07 TURN budget forced minimal-turn chain f180/192/204; S07 dip {-6 deg, 197..202}; S08 232/234
-  ground misses baseline-own. Boot toes along board LOCAL Z, board LENGTH = LOCAL X. Board Euler
-  order YXZ. Crouch channel does NOT reach body transform. Grazing cameras: vertical world motion
-  ~240 px/m at 8 m.
-- THE #1 GOTCHA (forest gate vs dark sky): every mod.sky top must RENDER to L>=46 - the pines and
-  firs() detector reads rendered L<46 & |a|<16 as fir. S15 settled at #386084 (L46.3).
-- (s162) offline gate replicas: t15n2-dark.py, t15n2-things.py, t15n2-probe.py, t15n2-cloth.py,
-  t15n2-skyfit.py, t15n2-pipe.py, t15n2-reachfit.py, t15r-map.py, t15r2-colour.py, t15r2-rowfit.py,
-  t28-pines.py, t28-cellprobe.py, t28-darkshare.py, + NEW scripts/notch-probe.js (in-page, run via
-  `node tools/film.mjs eval "$(cat scripts/notch-probe.js)"`).
+  ground misses baseline-own. Boot toes along board LOCAL Z, board LENGTH = LOCAL X. Board Euler order
+  YXZ. Crouch channel does NOT reach body transform. Grazing cameras: vertical world motion ~240 px/m.
+- THE #1 GOTCHA (forest gate vs dark sky): every mod.sky top must RENDER to L>=46 (S15 settled at
+  #386084).
+- (s162) offline gate replicas: t15n2-*.py, t15r-map.py, t15r2-*.py, t28-*.py, notch-probe.js, and NEW
+  t15o-skyline.py / t15o-fit.py.
 - TWO other sessions may run film.mjs against copies AND commit here: never run two checks at once
-  (`pgrep -fx "node tools/film.mjs check"`), verify logs with ps before trusting; re-read git log
-  at start; start Chrome only through tools/film.mjs; never kill by name. FULL check ~4-5 min
-  foreground timeout 600.
+  (`pgrep -fx "node tools/film.mjs check"`), verify logs with ps before trusting; re-read git log at
+  start; start Chrome only through tools/film.mjs; never kill by name. FULL check ~4-5 min foreground
+  timeout 600.
 - reference/ is UNTRACKED (68M); worktree of old commit cannot run check without a symlinked
-  reference/ (still/eval work with it). Page gets HTTP 403 on /reference; out/ is fetchable.
-  shots/ and out/ are gitignored. reference/frames named NNN.jpg; stills shots/still/NNNN.jpg.
-- Re-render all 117 key frames after global changes:
+  reference/. Page gets HTTP 403 on /reference; out/ is fetchable. shots/ and out/ are gitignored.
+  reference/frames named NNN.jpg; stills shots/still/NNNN.jpg.
+- Re-render key frames after global changes:
   `node tools/film.mjs still $(python3 -c "import json;print(' '.join('f%d'%int(f) for f in sorted(int(x) for x in json.load(open('reference/keys.json'))['keys'])))") --samples 4`

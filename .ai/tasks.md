@@ -1946,7 +1946,14 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   - Needles: green with a little yellow, not blue (a -2 to -6, b +4 to +6), and dark in the depth: the closed body inside about a third as bright as the
     sprigs in front of it. `pines` wants the darkest tenth of a tree at L 12 to 22; the trial still had 30 there, that part is yours to find.
   Done when: `check` passes `spruce`, `pines`, `trees`, `forest`, `black`, `seen`, `front` and `player` (`things` may stand at 14 here, T15t repairs it); `object tree` and `compare S04 S06 S09` looked at.
-- [ ] **T15o Trees and hills against the sky.** (added from outside the loop by Claude) New line `skyline`: the outline of trees and hills against the sky,
+- [~] **T15o Trees and hills against the sky.** (added from outside the loop by Claude) NOTE session 178 PARTIAL:
+  nothing in src/ changed yet. Built and verified the gate replica scripts/t15o-skyline.py (orig-side noise
+  worst 4.8%, `all` mode prints the per-shot baseline from the stills) and the offline fitter
+  scripts/t15o-fit.py (projects static trees/hills through the real cameras in out/t15o-cams.json and
+  coordinate-descends against keys.json; fast, ~30 s/shot; WIP: hill wall basins, see handoff). Baselines:
+  gate run2 S01 11.2 S03 14.4 S04 11.8 S05 8.8 S06 8.0 S08 9.7 S09 7.7 S15 7.8 (S07 6.6, S12 5.0 pass);
+  stay 26 frames over 120 windowed decor entries in s04/s05/s10/s12/s15/s16. Next: place per shot with the
+  fitter + solver anchors, de-window, re-render, iterate. New line `skyline`: the outline of trees and hills against the sky,
   45 columns of 16 pixels in 75 key frames; both outlines are in `out/check.json` under "skyline" (y in the 1280 picture, -1 = not measured).
   10 of 14 shots are off, S01, S03, S05 and S08 most. The original has groups of trees of very different height with gaps between
   them, and behind them two to four big round hills of white snow; yours is an even row of equal trees in front of an empty sky.
