@@ -18,7 +18,7 @@ import { makeCanvas, toTexture, drawSnowflake, knitCanvas } from "./canvas.js";
 // cuff is a pink-white (#dccccf lit, #bb9fac shade), not the tan #d6c0b3 the old #cdb5ac
 // rendered under the same sun.
 const CRIMSON = "#42002a";
-const CUFF = "#cdb5ac";
+const CUFF = "#c9b0b6";
 
 function flakeTexture(seed) {
   const c = makeCanvas(128, 128);

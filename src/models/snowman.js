@@ -18,17 +18,17 @@ function coalBall(r) {
 function twig(side) {
   const a = new THREE.Group();
   const wood = mat(WOOD, 0.9);
-  const main = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.011, 0.22, 6), wood);
-  main.position.y = 0.11;
+  const main = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.011, 0.26, 6), wood);
+  main.position.y = 0.13;
   a.add(main);
-  for (const s of [-1, 1]) {
-    const f = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.007, 0.09, 6), wood);
-    f.position.set(s * 0.026, 0.24, 0);
-    f.rotation.z = s * 0.8;
+  for (const s of [-1, 0, 1]) {
+    const f = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.007, 0.10, 6), wood);
+    f.position.set(s * 0.03, 0.27, 0);
+    f.rotation.z = s * 0.7;
     a.add(f);
   }
-  a.position.set(side * 0.17, 0.5, 0.01);
-  a.rotation.z = -side * 1.25; // up and out to the side
+  a.position.set(side * 0.20, 0.36, 0.01);
+  a.rotation.z = -side * 1.05; // up and out, rising from the body
   a.rotation.x = -0.12;
   return a;
 }
@@ -43,7 +43,7 @@ export function makeSnowman() {
   g.add(p);
   // T15d: the albedo retune (things gate): the balls were too light; tempered rho toward a
   // neutral scale so the white does not go lavender - the hat/scarf knit carries the mauve
-  const snow = mat("#a79aa2", 0.93);
+  const snow = mat("#aca0ae", 0.93);
   const base = new THREE.Mesh(new THREE.SphereGeometry(0.32, 26, 20), snow);
   base.position.y = 0.27;
   base.scale.set(1, 0.92, 1);
@@ -124,7 +124,7 @@ export function makeSnowman() {
   nose.rotation.x = Math.PI / 2;
   nose.position.set(0, 0.75, 0.16);
   p.add(nose);
-  const buttons = [[0, 0.5, 0.224, 0.028], [0, 0.4, 0.289, 0.028], [0, 0.3, 0.32, 0.028], [0, 0.21, 0.315, 0.028]];
+  const buttons = [[0, 0.317, 0.318, 0.024], [0, 0.21, 0.313, 0.024], [0, 0.093, 0.256, 0.024]];
   for (const [x, y, z, r] of buttons) {
     const b = coalBall(r);
     b.position.set(x, y, z);

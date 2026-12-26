@@ -3821,3 +3821,9 @@ final fix commit).
   0.25 (Physical) and albedo darkening: it is light-derived, not albedo; left at 7.5-7.6 vs cap 7.5.
 - scripts/t15t-alike.py / t15t-things.py remain the iteration loop; /tmp/letters.py (offline label
   probe) is UNFAITHFUL to the gate (wrong label box) - never trust it for label decisions.
+
+## s200 (T15t alike pass)
+- Wreath band re-cut to the MEASURED original (span ~1.0x box height, centred 43.6% from top, 16% tall) instead of the task's 1.16x guess; needles olive #3a4632 (vivid green albedos score WORSE: the gate cells average to olive); dark crimson bows #220009; alike 13.09->11.14.
+- Snowman head/scarf/tag rebuild REVERTED to session-start positions: the labels gate ties the snowman name to the OLD scarf/tag position (keys.json glyph boxes 108/114); a thinner lower scarf moved the glyphs out of those boxes -> "dark lettering does not glow" at x0.34. Kept twigs (diagonal, 3 fingers), 3 buttons, cooler snow #aca0ae. Knit base brightness is also label-load-bearing (run1: brighter knit -> x0.34).
+- Stocking flakes were toneMapped:false near-white alpha 0.95 decals: they flooded the foot cells with mauve (d 14-20). Thin pale-rose alpha 0.55 + smaller toe patch: alike 9.83->8.83; cuff hue #cdb5ac->#c9b0b6 (same luminance) took it to 7.59 PASS without moving labels (x0.51 held).
+- House roof canvas inverted to white snow with pinkish-brown scales (the original's snow-covered roof) + dark foundation apron: 10.51->9.12 PASS.
