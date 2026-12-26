@@ -4194,3 +4194,28 @@ S14 f477 row width -> T21 review.
 - Look batch (ribbon bows, wreath needles/balls, gift snowflakes, measured colours) NOT started: the gates
   all pass now and these albedo/shape changes risk alike/things/colour; hand to next session, one surface
   at a time, full check decides.
+
+## s221 (T18f look batch, session 221)
+
+- Wreath needles rebuilt as the recipe's 1900 tufts x 9 one-triangle needles (vertex colours,
+  material #32502d double-sided), nine pale-gold balls at the measured degrees/radii in front,
+  word band +0.075 forward: the alike wreath is no longer a miss (was 11.1, cap 10); all 67 pass.
+- The shared ribbon-bow recipe (src/models/bows.js) wired into gift/bell/wreath: things 7->5 wrong,
+  bell alike 15.5->14.9; all 67 pass. The gift bow still reads flatter/wider than the original's
+  upright loops - residual for T19/T20 polish, the recipe numbers are what they are.
+- Gift: paper linear x(0.93,1.27,1.16) -> #877a67, lid x(0.65,0.75,0.73) -> #7b675b, body texture
+  repeat/offset so the whole canvas lands on the face, five whole flake decals at the measured face
+  fractions + four on the lid; letters unlit #55001b. All 67 pass.
+- DECISION: the snowman knit / stocking leg were NOT darkened to the #5a0018 family. Probes of the
+  CURRENT version at f96 (hat #8c827e vs orig #a18093, scarf #b0898c vs #bc8696) and f222 (leg
+  #781033 vs #722a3e) show the knit already at or below the original's lightness; the recipe's
+  targets were measured on c7e12a9 before s217-s220. Darkening further would move AWAY. The
+  stocking cuff letters and the gift tag letters did move to #55001b as listed (small, no gate move).
+- DECISION (closed, do not retry): the bell metal gradient darkened to the recipe's #bfa289/#7c5442
+  and the bow to #120105 WORSENED the bell alike (14.9 -> 16.1) and did not fix the things bronze
+  cluster (#8e7564 12% -> 11% of 38%) - reverted to the #dcc9b0..#8f7663 stops and bow #1a0207.
+  The alike gate pins the bell metal lighter/warmer than the outside reviewer's picture targets.
+- Bauble: green linear x(0.5,0.8,0.9) -> #285835 (probe band #888d5b -> #7d845a vs orig #687c51),
+  word 1.5x high / 0.9x wide (cylinder h 0.225, arc 2.34). Snowman: five smile dots moved up onto
+  the head (they rode behind the scarf torus), scarf end shortened to 0.35 of body height and
+  wrapped to his left side clear of the name band. All 67 pass after each batch.

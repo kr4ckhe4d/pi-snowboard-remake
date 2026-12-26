@@ -176,5 +176,5 @@ export function makeGift() {
   g.add(cord);
 
   // T18f: the letters are DARK crimson on the cream tag (the old #9b1b3a rendered bright red)
-  return withLabel(g, tag, "#6d0d24");
+  return withLabel(g, tag, "#55001b");
 }

@@ -12,7 +12,7 @@ import { makeCanvas, toTexture, drawSnowflake, drawSprig, textCanvas } from "./c
 const CRIMSON = "#5c0a1e";
 // T18f: the bands are a DEEP CLEAR GREEN (#496d44 in the picture); the old #4f7644 rendered the
 // olive #9ea462 cluster the things gate flags as "not in the original"
-const GREEN = "#3a6238";
+const GREEN = "#285835";
 const GOLD = "#a8845c";
 
 function ballTexture() {
@@ -127,7 +127,8 @@ export function makeBauble() {
   // label's glyph box at 150 is y56-71) - drop it below the ball's equator and shorten it
   // T15t s202: the name measured 1.5 rows low and ~4 columns narrow (the original's glow warms
   // rows 14-16 out to x93%); raise it and open the arc so the glyphs reach the original's width
-  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.385, 0.385, 0.15, 32, 1, true, -1.3, 2.6), tagMat);
+  // T18f look batch: the measured word is squeezed flat - letters 1.5x high, word 0.9x wide
+  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.385, 0.385, 0.225, 32, 1, true, -1.17, 2.34), tagMat);
   tag.position.y = 0.32;
   p.add(tag);
 

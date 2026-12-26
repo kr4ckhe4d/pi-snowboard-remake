@@ -155,5 +155,5 @@ export function makeStocking() {
   // the label: "Qwen3.8-Max" in crimson across the cuff front
   const tag = textMesh(TEXTS.stocking, { color: "#ffffff", size: 0.14 });
   tag.position.set(0, 0.62, 0.202);
-  return withLabel(g, tag, "#8a1030");
+  return withLabel(g, tag, "#55001b");
 }

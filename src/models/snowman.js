@@ -127,17 +127,17 @@ export function makeSnowman() {
   tg.drawImage(knitCanvas(41, { base: "#7c364f", hi: "255,30,50" }), 0, 0);
   drawSnowflake(tg, 64, 84, 32, "rgba(255,255,255,0.9)");
   const tail = new THREE.Mesh(
-    new THREE.BoxGeometry(0.11, 0.34, 0.018),
+    new THREE.BoxGeometry(0.11, 0.17, 0.018),
     snowKnit(toTexture(tc)),
   );
   // T18f: the end hangs IN FRONT of the body on his left (picture right), clear of the belly
   // sphere instead of buried in it (the old z 0.24 was inside the body)
-  tail.position.set(0.15, 0.28, 0.31);
-  tail.rotation.set(-0.14, 0.12, 0.08);
+  tail.position.set(0.21, 0.435, 0.22);
+  tail.rotation.set(-0.14, 0.6, 0.08);
   p.add(tail);
   for (let i = 0; i < 5; i++) {
     const f = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.055, 0.012), knit);
-    f.position.set(-0.04 + i * 0.02, -0.17, 0);
+    f.position.set(-0.04 + i * 0.02, -0.1, 0);
     tail.add(f);
   }
 
@@ -148,9 +148,11 @@ export function makeSnowman() {
     e.position.set(s * 0.075, 0.74, 0.196);
     p.add(e);
   }
+  // T18f look batch: the smile rode behind the scarf torus (its front reaches z 0.237 at the
+  // smile's height); the five dots move up onto the head's own surface, clear of the scarf top
   const smile = [
-    [-0.09, 0.615, 0.170], [-0.045, 0.596, 0.177], [0, 0.590, 0.179],
-    [0.045, 0.596, 0.177], [0.09, 0.615, 0.170],
+    [-0.085, 0.64, 0.183], [-0.045, 0.628, 0.196], [0, 0.622, 0.201],
+    [0.045, 0.628, 0.196], [0.085, 0.64, 0.183],
   ];
   for (const [x, y, z] of smile) {
     const d = coalBall(0.011);
