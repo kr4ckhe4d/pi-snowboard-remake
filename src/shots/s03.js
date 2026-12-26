@@ -71,9 +71,9 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[51, 0.3316], [54, 0.517], [60, 0.2593], [66, 0.057], [72, -0.0122], [77, 0.1523]]),
-    headTurn: track([[51, 1.3484], [54, 1.243], [60, 1.0326], [66, 0.9922], [72, 1.1748], [77, 1.0051]]),
-    headTilt: track([[51, -0.3728], [54, -0.8254], [60, -0.4825], [66, -0.4163], [72, -0.4], [77, -0.3703]]),
+    headNod: track([[51, 0.3316], [54, 0.5197], [60, 0.2593], [66, 0.057], [72, -0.0122], [77, 0.157]]),
+    headTurn: track([[51, 1.3484], [54, 1.2518], [60, 1.0326], [66, 0.9922], [72, 1.1748], [77, 1.0086]]),
+    headTilt: track([[51, -0.3728], [54, -0.8236], [60, -0.4824], [66, -0.4163], [72, -0.4], [77, -0.357]]),
     // T09: sheet f51 both arms open; f54 the right arm raises; f60-72 the left arm reaches
     // toward the gift while the right stays behind the body; f77 both open leaving
     // T09 session 29 zoom: the face is front-on at 51/54 (goggles symmetric), so headTurn ~0;
