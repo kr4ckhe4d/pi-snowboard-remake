@@ -2,132 +2,156 @@
 
 ## Current state
 
-**T15w is PARTIAL (session 136). The size/height round 1 is LANDED; the gaze re-solve, the full
-check and rounds 2-3 are NOT done yet.**
+**T15w's OWN scope is DONE and verified (session 137). The task stays `[~]` only because its unmet
+done-when clauses (portrait <= 11.2; sheets "whole face visible, no jacket over the chin"; the three
+spin rider frames 348/354/357) are exactly T15w2's task text. NEXT SESSION: work on T15w2 - there is
+nothing left of T15w's own (gaze solve, size rounds, full check, sheets).**
 
-Session 135 rebuilt the gaze solve (face PASS 85/85, portrait 11.6, goggles 1 miss) and split the
-head GEOMETRY off into T15w2. Session 136 did the first size/height round for the **rider gate**
-(was FAIL 14/85, limit 5 misses):
+Session 137 did, in the handoff's order:
 
-- **New tool `scripts/size-probe.mjs`** (reuse, do not rebuild). One page session measures, for every
-  key frame of S03/S04/S05/S07/S08/S10/S12 (or `--fail` = just the 14 rider frames): the remake's
-  head AND board boxes (the tool's own vertex walk), the current `build`/`headLift` values read off
-  `window.__rig.modules`, and - for the failing frames - the **headLift sensitivity** in pixels per
-  unit (patch `headLift` to +0.04, re-seek, read the head-centre move). It prints `k_head`, `boardK`
-  (vs keys.json), the head-centre offset `dy/dx` (remake - original) and `sens`. `--fail` is ~40 s,
-  the full shot set ~2 min. It reproduces the check's rider list exactly.
-- **build / k at the 11 NON-spin frames** (77,90,114,120,204,231,239,291,339,342,393), each neighbour
-  pinned with an extra key so ONLY the target frame's head size moves (S03 `[72,1]`; S08/S12 keys
-  added; S12 got a `build` channel it did not have: `trackLinear([[393,1.22],[399,1]])`).
-- **headLift shifted by `-dy/sens`** to undo the picture-place the build scaling introduces (build
-  scales about the root, so the head rides up/down; measured dy was up to -138 px at f120 before the
-  fix). After the shift, dy is ~0 at 10/11 frames; f77 over-shot and was re-centred to `-0.097`.
-- The 3 **S10 spin frames 348/354/357 are deliberately SKIPPED**: their k oscillates 1.21/0.82/1.21
-  with the spin orientation (the f348-350 upright-body residual, **T15w2** owns it); a build fix would
-  need 0.83/1.89/0.83 over 9 frames = huge `pop` spikes. 3 misses <= headMiss 5, so the rider gate can
-  PASS without them.
+1. **Gaze re-solved + typed after size round 1** (`node scripts/solve-head.mjs` then
+   `node scripts/type-head.mjs`): 85/85, 0 predicted gate fails. The re-solve itself moved the two
+   near-edge frames off the band edges (f90 k 0.86 -> 0.91, f393 1.14 -> 1.07 - head orientation
+   changed the projected box), so NO round-2 build nudge was needed.
+2. **FULL check** (`out/check-t15w-s137-run1.log`): the fail set dropped from ten to nine -
+   **rider FAIL 14/85 -> PASS 3/85** (only the deliberately-skipped spin 348 x1.21 / 354 x0.82 /
+   357 x1.21). The nine fails are all other-task lines: build (mittens, T15x), extra, map, backdrop,
+   alike, portrait (T15w2), sharp, furrow, colour. Nothing that passed at session 135 fails.
+   Watch rows: face 85/85, posture 67/67 (was 1 miss), legs 3/517 (S03 76-77 new but inside the 8),
+   stance 22/517, seen 5/259, neck 4/517, place p50 1.1 / p90 2.7, size 98%.
+3. **Size round 2** (the handoff's "|dy| > ~10 px" criterion): headLift -= dy/sens at the five
+   non-spin frames f120/273/282/315/454 (dy was +11/-24/-19/+11/+11). f273 overshot once
+   (sens non-linear 275 -> 362 px/unit) and took one micro-step 0.210 -> 0.190. After: all five
+   |dy| <= 2 px (within 2% of a head), k 0.90-1.14 (inside the gate band). `scripts/size-probe.mjs`
+   gained a `--r2` mode (the five frames + their sensitivities); `--fail` and the full mode are
+   unchanged. Round 3 has nothing left on this criterion (no non-spin frame is outside x0.86-1.16
+   or |dy| > 2 px).
+4. **Gaze re-solved + typed again** after round 2, **FULL check run2**
+   (`out/check-t15w-s137-run2.log`): same nine fails; rider 3/85, face 85/85, neck still 4/517 (the
+   headLift shifts added no miss), posture 67/67, place p90 2.8, portrait 11.7 (15 over 14.5) -
+   portrait was failing before and after; it is T15w2's line.
+5. **All nine done-when sheets looked at** (`compare S05 S06 S10 S13 --zoom rider` writes
+   S05-rider-1, S06-rider-1/2, S10-rider-1..5, S13-rider-1). Findings, for T15w2:
+   - jacket/hood AT OR OVER the chin: S05 120/134 (rider leans, collar under the muzzle),
+     S13 455/459/463 (the portrait worst cells: remake indigo where the original has face in the
+     lower head box), S10 309/315/321 (collar torus at the chin). Original never.
+   - eyes hidden behind the goggle rim band on nearly every remake frame (S06 144/150/156, S10
+     273-360, S13) - the rim sits on the eye line; T15w2's face/goggle proportions.
+   - head rolled/tilted more than the original: S06 169 looks up, S10 360 rolls hard, S06 144-156.
+   - S10 spin: 348-351 body tilted ~30 deg vs the original's upright (the known f348-350 residual);
+     357 shows the HEAD DETACHED from the jacket (one of the 4 neck misses, x1.24) - both are
+     unifyRider head-derivation work in T15w2.
+   - S05 120/134 also carry the known upright-vs-lean pose residual (T19's colour clause).
 
-After round 1 (measured with `size-probe.mjs --fail`, NOT a full check): the 11 frames read
-**k 0.86-1.14 (all inside x0.86-1.16)** and boardK stays in x0.72-1.28 (inside x0.75-1.33 except f90
-boardK 0.72 - watch the size gate there). f90 head k 0.86 and f393 k 1.14 sit ON the band edges and
-want a round-2 nudge. **The gaze has NOT been re-solved and the FULL check has NOT been run since the
-build/headLift edits** - face may be stale and pops/posture/legs/place are unverified.
+`node tools/film.mjs check` fail set to diff against (run2): {build, extra, map, backdrop, alike,
+portrait, sharp, furrow, colour}. 41 PASS. Logs: out/check-t15w-s137-run1.log, -run2.log, and the
+session-135 baseline out/check-t15w-s135-run1.log.
 
-`node tools/film.mjs check` last full run = session 135 (`out/check-t15w-s135-run1.log`): the ten
-fails are build, rider, extra, map, backdrop, alike, portrait, sharp, furrow, colour. Everything else
-passed. Do not let a line that passed there fail now.
+## What the next session does (T15w2, in this order)
 
-## What is left of T15w (next session, in this order)
-
-1. **Re-solve the gaze and re-type** (the build/headLift edits moved the head): `node scripts/solve-head.mjs`
-   (~12 s, writes out/solve-head.json - a FULL run overwrites it; `--only` leaves a partial file type-head
-   would type, so never `--only` before typing) then `node scripts/type-head.mjs`. This restores `face` 85/85.
-2. **Run the FULL check** and diff the failing set against `out/check-t15w-s135-run1.log`. Watch, in order:
-   `rider` (should drop to the 3 spin misses), `pop` (inside the rider line - the build bumps at S04 90/114,
-   S10 291/339/342, S12 393 could spike it; smooth a build key if so), `place` (head boxes moved), `posture`,
-   `legs`, `size` (f90 boardK 0.72), `build`, and that no session-135 PASS line now fails.
-3. **Rounds 2-3 of the size solve** (the handoff's "three rounds"): re-run `size-probe.mjs --fail`, and for
-   any frame still outside x0.86-1.16 or with |dy| > ~10 px, repeat build /= k and headLift -= dy/sens, then
-   re-solve gaze (step 1) and re-check. f90 (k 0.86) and f393 (k 1.14) are the near-edge ones. The
-   sensitivity is NON-linear (f77 over-shot once), so correct in small steps and re-measure, never one big jump.
-4. **Done-when sheets, not yet looked at**: `compare S05 S06 S10 S13 --zoom rider` (explicit frames fine):
-   whole face visible, no jacket over the chin. Open the sheets with read and name the three biggest
-   differences. T15w's done-when ALSO needs `portrait` <= 11.2, which is **T15w2's geometry** - so T15w
-   cannot be ticked [x] until T15w2 lands; keep it [~] and hand the portrait/geometry clause to T15w2.
+1. Read T15w2's bullets in `.ai/tasks.md` and the sheet findings above (they name the exact frames).
+   Open `reference/objects/capybara-close.jpg` and `reference/shots/S05/S06/S10/S13` sheets FIRST -
+   build the wider face / goggle geometry from what is there, not from habit.
+2. The geometry work (face sphere 0.87-scaled-in-x and hood rim 0.132/0.026 widen to 0.72-0.75 hw at
+   y50-78, keep the box inside the ear cups; eyes #4f4644 0.10 hw long at +-0.225 hw, 0.17 hw above
+   the T crossbar, inner ends 12-15 deg lower; goggle rim thin and round-ended x11-91 y29-59) moves
+   cHead and the head box: AFTER it, re-solve the gaze (`solve-head` + `type-head`, ~12 s + type) and
+   run the FULL check - face/portrait/skin/rider/place are the watch rows (the head box width feeds
+   the rider gate).
+3. The chin slide (unifyRider: head to the NEAR side unless the jacket then leans > 60 deg from the
+   board upright; legMin 0.5 -> 0.2 in unifyRider and bridgeLegs' tuck) and the f348-350 upright-body
+   fix live in the same rig code; re-probe q2 at 346-360 and the neck frames after (any change to u
+   or X moves q2; do NOT narrow the follow window).
+4. Portrait is the gate this part owns: 11.7 now (run2), 11.2 wanted, at most 9 over 14.5 (15 now:
+   455/463/459 S13, 348 S10, 32/39 S02, 192/204 S07, 339/342 S10, 240 S09, 134 S05, 454 S12 + the
+   run2 list in out/check.json). Skin (12) and face (85/85) must stay passing.
+5. When portrait and the sheets pass, re-verify T15w's whole done-when list and tick BOTH T15w and
+   T15w2.
 
 ## The size probe, as built (scripts/size-probe.mjs - reuse, do not rebuild)
 
-- It reads `build`/`headLift` as `mod.rider.build(f)` / `.headLift(f)` with **f the FRAME number** (the
-  tracks are keyed in frames; applyShot calls them with tf = t*FPS). It patches `headLift` in-page for the
-  sensitivity and restores it. It needs `window.__rig` (src/main.js) - if that handle is removed it dies.
-- `k = sqrt(remake_head_area / original_head_area)`; the gate wants x0.86-1.16 and prints
-  "make the whole rider with his board x(1/k) as large". boardK is the same ratio on the board box.
-- build scales the WHOLE rider about the root (board included, head's picture-place moves); headLift shifts
-  the camera ray (positive = head LOWER) and moves the figure above the boots. They are coupled: headLift
-  also nudges k (f90 went 0.94 -> 0.86 when its place was fixed). Iterate, don't solve in one pass.
+- Modes: full (all key frames of S03/S04/S05/S07/S08/S10/S12 with a whole head), `--fail` (the 14
+  round-1 frames + sensitivity), `--r2` (session 137: f120/273/282/315/454 + sensitivity). It reads
+  `build`/`headLift` as `mod.rider.build(f)` / `.headLift(f)` with f the FRAME number; it patches
+  `headLift` in-page for the sensitivity and restores it. It needs `window.__rig` (src/main.js).
+- `k = sqrt(remake_head_area / original_head_area)`; gate x0.86-1.16, 5 may miss. boardK the same on
+  the board box. dy/dx = head-centre offset remake minus original, px.
+- build scales the WHOLE rider about the root (head's picture place moves); headLift shifts the
+  camera ray (positive = head LOWER) AND nudges k and the head's distance (f273: k 0.90 -> 0.98 at
+  dy -24 -> 0). They are coupled and the sensitivity is NON-LINEAR (f77 and f273 each overshot
+  once): correct in small steps, re-measure with --r2/--fail, never one big jump.
+- Current typed values after round 2: s05 headLift [120, 0.273]; s10 [273, 0.190], [282, 0.217],
+  [315, 0.008]; s12 [454, -0.031] (the [455, 0.015] hold key is outside S12's range, left alone).
 
 ## The head solve, as built (scripts/solve-head.mjs - reuse, do not rebuild)
 
-- `node scripts/solve-head.mjs` solves all 85 face frames (~12 s, 7 chunks); `--only 120,345` and
-  `--chunk N` exist. Writes out/solve-head.json (GITIGNORED - regenerate; a `--only` run leaves a partial
-  file type-head would type!). `node scripts/type-head.mjs` replaces the three `// T15b head solve` blocks.
-- It runs the REAL pipeline: patches `mod.rider.headNod/headTurn/headTilt` through `window.__rig`, re-seeks
-  with `F.seek(t,{samples:1})`, measures with the tool's own head-box walk. Rig facts (verified exact f120):
-  head world rotation = `B * hq`, `B = rootWorldQuat * root.userData.baseQuat` (boot-line basis BEFORE the
-  chest turn); marker offset `w = faceMark.position - cHead`; head pivots about its MIDDLE, so
-  `markerWorld = X + sT*(B*hq)*w`, sT = root build x riderScale. Analytical seed -> damped Newton -> wrapped
-  +-1.5 tilt scan -> joint 3-eq Newton -> gate verification; a branch scan retries failures (f345/f510 live
-  on another branch). The marker fraction is scale-invariant, so a pure build change barely moves the solve,
-  but re-solve anyway after any head geometry or unifyRider change.
+- `node scripts/solve-head.mjs` solves all 85 face frames (~12 s, 7 chunks); `--only` and `--chunk`
+  exist. Writes out/solve-head.json (GITIGNORED - regenerate; a `--only` run leaves a partial file
+  type-head would type, so never `--only` before typing). `node scripts/type-head.mjs` replaces the
+  three `// T15b head solve` blocks (it replaced 7-13 shots' channels last time; `--dry` previews).
+- It runs the REAL pipeline: patches `mod.rider.headNod/headTurn/headTilt` through `window.__rig`,
+  re-seeks with `F.seek(t,{samples:1})`, measures with the tool's own head-box walk. Rig facts
+  (verified exact f120): head world rotation = `B * hq`, `B = rootWorldQuat * root.userData.baseQuat`
+  (boot-line basis BEFORE the chest turn); marker offset `w = faceMark.position - cHead`; head
+  pivots about its MIDDLE, so `markerWorld = X + sT*(B*hq)*w`, sT = root build x riderScale.
+- Re-solve after ANY head geometry, unifyRider, build or headLift change (the marker fraction is
+  scale-invariant but the box and the place are not). Session 137 re-solved twice and both times the
+  solve moved the changed frames materially and left the rest at ~1e-4 drift.
 
 ## The lean solve, as built (scripts/solve-lean.mjs - reuse, do not rebuild)
 
-Phase 1 (`--solve-only`, offline) reads out/solve-lean-cols.json + reference/keys.json; per shot a 2D DP
-over branch candidates. Phase 2 (`--type`) types boardRoll/boardYaw/boardPitch; channel turn = sigma(f)*d(f).
-**Phase 2 reads the current file's boardRoll as the old roll - run it ONLY after `git checkout bc44908 --
-src/shots`.** It does NOT model q2 (legs) - always probe q2 after typing a large roll. (Not needed for T15w.)
+Phase 1 (`--solve-only`, offline) reads out/solve-lean-cols.json + reference/keys.json; per shot a
+2D DP over branch candidates. Phase 2 (`--type`) types boardRoll/boardYaw/boardPitch; channel turn
+= sigma(f)*d(f). **Phase 2 reads the current file's boardRoll as the old roll - run it ONLY after
+`git checkout bc44908 -- src/shots`.** It does NOT model q2 (legs) - always probe q2 after typing a
+large roll. (Not needed for T15w2 unless the chin slide moves the board channels.)
 
 ## Gate semantics that decide other work (verified by reading tools/film.mjs)
 
-- The check measures exactly `KEYS.shots.flatMap(s => s.keys)` - KEY FRAMES only. The rider gate's `k` is at
-  key frames; `pop` compares each INTERMEDIATE frame's head size to the geometric interpolation of its two
-  neighbouring key frames' head sizes (limit x1.2, 8 may miss). A sharp build spike between key frames pops.
-- rider: k x0.86-1.16, 5 may miss. build: hem-to-head x1.05-1.3, soles-to-hem x0.6-0.85, boots x0.24-0.42,
-  mittens x0.13-0.23 (mittens 0.31 is the current build fail - T15x). posture: head-above-board within 0.4
-  head sizes, 85%. place: median 2.5 / p90 6 / <=3 over 10. size: 90% in x0.75-1.33. portrait 11.2/14.5/9.
-- see = asin(boardY . camDir); side = sign; edge = asin(|col2.y|). LIMIT turn 20, spin 45, lean 15, edge 40,
-  groundHigh 0.02/groundLow -0.1, legs 0.6/0.35/70 (8 may miss), steady max step + per-shot totals, face
-  0.13/15deg/0.88, headLow 0.86/headHigh 1.16, neck 0.12/5, hands 0.35/0.85, chest 45/0.9, skin 12, things 13,
-  colourMean 10/colourWorst 17, fps 50. ground counts edge only on onSnow (JUMPS [[167,184],[346,360],[503,516]]).
-- legs (REACH): q0 = |hem->boots|/|hem->head| <= 0.6; q1 = q0*sin(angle(d,bodyUp)) <= 0.35; q2 = angle(d,boardY)
-  <= 70, d = hem - bootsM; <= 8 frames of 517 may fail.
+- The check measures exactly `KEYS.shots.flatMap(s => s.keys)` - KEY FRAMES only. The rider gate's
+  `k` is at key frames; `pop`-style comparison lives inside the rider line; a sharp build spike
+  between key frames pops.
+- rider: k x0.86-1.16, 5 may miss (3 spin misses left, by design). build: hem-to-head x1.05-1.3,
+  soles-to-hem x0.6-0.85, boots x0.24-0.42, mittens x0.13-0.23 (mittens 0.31 is the current build
+  fail - T15x). posture: head-above-board within 0.4 head sizes, 85% (now 67/67). place: median 2.5
+  / p90 6 / <=3 over 10. size: 90% in x0.75-1.33 (98%). portrait 11.2/14.5/9 (11.7 now, T15w2).
+- neck: hem->head length within 12%, 5 may miss (4 now: S10 348-357, worst x1.24 at 357 - the
+  detached-head frame). legs q0/q1/q2 with 8 may miss (3 now). stance 26 may miss (23 now).
+- see/side/edge/ground/turn/spin/lean/edge limits and the rest are unchanged from the session-136
+  handoff; ground counts edge only on onSnow (JUMPS [[167,184],[346,360],[503,516]]).
+- face 0.13/15deg/0.88, headLow/headHigh 0.86/1.16, hands 0.35/0.85, chest 45/0.9, skin 12,
+  things 13, colourMean 10/colourWorst 17, fps 50.
 
 ## Probe workflow (reuse)
 
 - `node tools/film.mjs compare f90 f204 f342 f348 --zoom rider` (explicit frames; writes
-  shots/compare/moments-rider-1.jpg); `strip S07` / `strip f196 f206 --n 14`; `still f348 --samples 24`.
-- `node scripts/size-probe.mjs --fail` for the rider/head-size numbers (this session's tool).
-- `node tools/film.mjs eval "$(cat /tmp/geom-s10.js)"` (q0/q1/q2/see probes); `node scripts/smoke-lean.mjs`.
-- Open sheets with read and name the three biggest differences. "flip moved 2" in smoke-lean is a FALSE ALARM.
+  shots/compare/moments-rider-1.jpg); `compare S05 S06 S10 S13 --zoom rider` writes one sheet per
+  shot per frame group (S05-rider-1 ... S13-rider-1); `strip S07`; `still f348 --samples 24`.
+- `node scripts/size-probe.mjs --r2` (or --fail) for the rider/head-size numbers.
+- Open sheets with read and name the three biggest differences. "flip moved 2" in smoke-lean is a
+  FALSE ALARM.
 
 ## Calibration / gotchas (carry forward)
 
-- The head solve's rig relations (B, w, sT) were verified exact at f120; if capybara.js geometry changes
-  (hood, face sphere, cups) they still hold, but cHead and the box move - re-solve.
-- unifyRider is shared rig code: after ANY change run the FULL check and diff the failing set; the head moves
-  with u/X, so face/portrait/place/skin are the watch rows. Session 134 lost skin once by tilting the head
-  with the body (the `_uq4` capture order).
-- The S10 air spin (346-360) runs unifyRider with follow=1 (body glued to the board roll); the head keeps
-  place AND orientation there (`_uq4` captured before the tilt). f348-350 still tilts the upper body ~27-48
-  deg vs the original's upright - T15w2 owns it, and it is WHY the spin rider frames 348/354/357 are left
-  out of the build fix.
-- S07's TURN budget forced the minimal-turn chain at f180/192/204; S07 dip {-6 deg, 197..202} fixes ground
-  198/200/202 and f197 q2. S08 232/234 ground misses are baseline-own.
-- The ground gate rounds edge; keep margin below 40. compare picks its own frames for a shot id - use explicit
-  f<NN> words. Degrees vs radians bit several probes (solve json d/chosen.d are radians).
-- Type ONLY on the bc44908 baseline for the LEAN solve (`git checkout bc44908 -- src/shots` first). The HEAD
-  solve has no such baseline (it patches channels in-page and types absolute values).
+- The head solve's rig relations (B, w, sT) were verified exact at f120; if capybara.js geometry
+  changes (hood, face sphere, cups) they still hold, but cHead and the box move - re-solve.
+- unifyRider is shared rig code: after ANY change run the FULL check and diff the failing set; the
+  head moves with u/X, so face/portrait/place/skin/neck are the watch rows. Session 134 lost skin
+  once by tilting the head with the body (the `_uq4` capture order).
+- The S10 air spin (346-360) runs unifyRider with follow=1 (body glued to the board roll); the head
+  keeps place AND orientation there (`_uq4` captured before the tilt). f348-350 tilts the upper body
+  ~27-48 deg vs the original's upright - T15w2 owns it, and it is WHY the spin rider frames
+  348/354/357 are left out of the build fix (3 misses <= 5).
+- S07's TURN budget forced the minimal-turn chain at f180/192/204; S07 dip {-6 deg, 197..202} fixes
+  ground 198/200/202 and f197 q2. S08 232/234 ground misses are baseline-own.
+- The ground gate rounds edge; keep margin below 40. compare picks its own frames for a shot id -
+  use explicit f<NN> words when you need one frame. Degrees vs radians bit several probes.
+- Type ONLY on the bc44908 baseline for the LEAN solve (`git checkout bc44908 -- src/shots` first).
+  The HEAD solve has no such baseline (it patches channels in-page and types absolute values).
 - The lit-label recipe (T14/T14b/T16) is unchanged: labels/glow/texts PASS.
-- Measured now (session 136, size-probe --fail, NOT a full check): rider 11 fixed frames k 0.86-1.14, 3 spin
-  misses left; boardK f90 0.72 (size watch); dy ~0 except f77 re-centred. Full-check numbers are still the
-  session-135 ones (out/check-t15w-s135-run1.log) until the next session runs check.
+- `node tools/film.mjs eval` is fast (<1 s per seek batch) - the probe's whole 50-frame run is ~1 s;
+  a FULL check is the slow thing (minutes). Run checks in background with nohup and poll the log.
+- Measured now (session 137, check run2): rider 3/85 (spin only), face 85/85, portrait 11.7 (15 over
+  14.5), neck 4/517, posture 67/67, legs 3/517, stance 23/517, place p50 1.1 / p90 2.8, size 98%,
+  colour 11.3/21.6 (T05c). Round-2 headLift: f120 0.273, f273 0.190, f282 0.217, f315 0.008,
+  f454 -0.031; all five |dy| <= 2 px.

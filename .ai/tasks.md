@@ -1439,6 +1439,22 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   headLift -0.097). NOT done: the gaze re-solve (build/headLift moved the head - face may be stale),
   the FULL check (pops/posture/legs/place unverified), rounds 2-3 to centre f90 k0.86 / f393 k1.14,
   and the done-when compare sheets. See handoff.
+  NOTE session 137: T15w's OWN scope is DONE and verified; the task stays [~] because its unmet
+  done-when clauses are T15w2's by the session-135 split. Did: gaze re-solved + typed AFTER round 1
+  (solve-head 85/85, 0 predicted fails; the re-solve moved f90 k 0.86->0.91 and f393 1.14->1.07 off
+  the band edges by itself, so no round-2 build nudge was needed); FULL check (out/check-t15w-
+  s137-run1.log): rider FAIL 14/85 -> PASS 3/85 (only the spin 348/354/357), fail set = the nine
+  other-task lines {build, extra, map, backdrop, alike, portrait, sharp, furrow, colour}, nothing
+  that passed at s135 fails; size round 2 = headLift -dy/sens at f120/273/282/315/454 (dy 11-24 px
+  -> <=2 px; f273 overshot once, sens non-linear 275->362, one micro-step; probe gained a --r2
+  mode); gaze re-solved + typed again; FULL check run2 (out/check-t15w-s137-run2.log): same nine
+  fails, rider/face/neck/posture/legs/place/size/stance all PASS. All nine done-when sheets
+  (compare S05 S06 S10 S13 --zoom rider) looked at: face visible everywhere EXCEPT the jacket/
+  hood at or over the chin (S05 120/134, S13 455/459/463, collar at the chin S10 309-321) and the
+  eyes hidden behind the goggle rim band on nearly every remake frame - both are T15w2's geometry/
+  rig clauses (chin slide in unifyRider, face/goggle proportions, portrait); S10 357 also shows
+  the head detached from the jacket (one of the 4 neck misses). Next session: work on T15w2,
+  nothing is left of T15w's own; tick T15w when T15w2 lands and its done-when passes.
 - [ ] **T15w2 The head's geometry: the wider face, the chin slide, the upright spin body.** (split
   of T15w session 135; the solve/typing part of T15w is done, this is the model-and-rig part)
   - Face proportions at f120, percent of the head box x from the left y from the top (task text):
@@ -1465,6 +1481,14 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   Done when: `check` passes `portrait` and the T15w list it shares (face, rider after the size
   rounds, goggles, lens, skin, legs, posture, stance, place, size, lean); `compare S05 S06 S10 S13
   --zoom rider` looked at: whole face visible, no jacket over the chin.
+  NOTE session 137: the done-when sheets were looked at for T15w (all nine) and they confirm this
+  task's clauses are live: jacket/hood at or over the chin at S05 120/134 and S13 455/459/463 (the
+  portrait worst cells - remake indigo where the original has face in the lower head box), jacket
+  collar at the chin S10 309/315/321, eyes hidden behind the goggle rim band on nearly every frame
+  (S06/S10/S13), head rolled/tilted more than the original (S06 169 looks up, S10 360 rolls), the
+  S10 spin body tilt vs upright (348-351) and the f357 head detached from the jacket (neck miss).
+  T15w's own scope (gaze solve, size rounds, check) is done; when this task lands, re-verify T15w's
+  done-when and tick both.
 - [ ] **T15x Mittens, boots and the top of the board.** (added from outside the loop by Claude) These bullets of T15q had no number
   and were left out. hw = the head's width.
   - Mittens: the rounded ends of the sleeves in the jacket's own colour, 0.17 hw wide (`build` measures them now: 0.13 to 0.23; yours

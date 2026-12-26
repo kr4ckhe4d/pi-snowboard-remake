@@ -2562,3 +2562,9 @@ final fix commit).
   pinned keys risks the pop/neck margins for a number no gate reads. The 5%-of-a-head size goal
   is therefore NOT met literally; the done-when (gates + sheets) is. Spin frames 348/354/357
   stay with T15w2 (f348-350 upright-body residual).
+- T15w s137 done-when sheets, looked at (all nine compare --zoom rider sheets of S05/S06/S10/S13):
+  the "whole face visible, no jacket over the chin" clause FAILS at S05 120/134, S13 455/459/463 and
+  S10 309-321 (collar at the chin), and the eyes hide behind the goggle rim band nearly everywhere -
+  the fixes are T15w2's rig/geometry clauses (chin slide in unifyRider, face/goggle proportions),
+  not solve work, so T15w stays [~] with its own scope complete and the clause handed to T15w2.
+  S10 357's detached head (neck miss x1.24) and the 348-351 spin tilt go with it.
