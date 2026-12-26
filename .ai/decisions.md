@@ -3325,3 +3325,39 @@ final fix commit).
   (tangential extent w/2 > cone radius at y 1.5-1.62) and their alpha-cut edges jitter the width
   curve; candidate fix: top two layers Rt ~0.4 and w x0.4, or drop their strips - verify with
   /tmp/notch-probe.js equivalent (re-create: it prints per-yaw notch + the top-27% width curve).
+
+## session 177 - T28 the spruce, once more: DONE
+- Task pick: T28 was the only `[~]` (T15n2 colour stays `[~]` LAST per s170); it is now `[x]`.
+- The notch cure (two value-only edits in src/models/tree.js, rng stream untouched):
+  (1) the two top bough layers (i>=10) got Rt = rad(y)*0.4 (was 0.75) and w x0.4, so their
+  crossed strips, their 0.9-lerp lumps and their hanging sprigs sit fully INSIDE the tip cone.
+  At Rt 0.75 the strips sat on the cone surface and their tangential extent (w/2 and the
+  +-1.05-roll strips ~0.43 w) poked past the thin cone; the alpha-cut (0.40) needle edges then
+  jittered the silhouette width row by row -> local minima -> notch 0.24-0.40. Inside the cone
+  they are hidden: notch 0.000 at all three yaws, and the top quarter's dark fir went away so
+  Q1 rose 0.682 (below its 0.7 floor) -> 0.999.
+  (2) a smooth belly on the tip cone: r *= (1 + 0.16 sin(pi u)), zero at the point (u=0) and at
+  the rim (u=1), +16% at mid. With the strips hidden, line[0] (width at 13% of H from the tip)
+  fell to 0.155 against the 0.15 floor - too thin against JPEG edge noise on the low-contrast
+  snow cone; the belly lifts it to 0.177 and improves the outline fit (dev 0.047 -> 0.043).
+  The profile stays monotonic (radius grows downward) so the width curve keeps NO dip; the
+  firIn clamp (0.8 of the OLD profile) stays hidden under the fatter cone.
+- Verified: scripts/notch-probe.js (moved into the repo from /tmp) 0.000 at yaw 0/60/120;
+  scripts/spruce-gate.js wide 0.461, line dev 0.043, line[0] 0.177, quarters 0.999/0.402/
+  0.287/0.304, swing 0.194; then 20 replica frames re-rendered (--samples 4) and
+  scripts/t28-pines.py: 2 BAD of 7 (S01 l 13.8 w 10.2, S08 w 18.7 n 6.3 - the same two the
+  gate's 4-miss budget covers; they got ~1 worse from the hidden top fir, acceptable);
+  full check out/check-t28-s177-run1.log 55 PASS / 6 FAIL = the s176 fail set minus spruce,
+  backdrop 71 -> 69 of 359, pines 3/15, trees 1/13, forest 2/14, errors none, player 60.
+- Done-when sheets looked at: object tree (the tree reads dark green + white pillows + red
+  baubles + one smooth snow cone; at distance, like reference frame 471, the read matches);
+  compare S04 S06 S09 (trees in place, right size family, right tone per the pines gate).
+  Residuals logged for T15o/T19, NOT fixed here: the tip cone reads cleaner/longer than the
+  original's textured tip at close range, a colour step under the cone rim (rim lumps wider
+  than the cone base), faceted pillows, flat needle detail; the S09 row reads denser and more
+  uniform than the original's (few big lush trees left + sparse slender row right) - that is
+  placement/density = T15o (skyline), cone/pillow detail = T19.
+- Q3 (third quarter snow share) sits at 0.287 against its 0.28 floor - a s176 tone-batch
+  artefact (darker needles move the gate's white threshold), pre-existing and passing; my
+  edits do not touch the rows it measures. Do not move the tree snow albedo/fill without
+  re-running scripts/t28-pines.py AND the spruce gate (the white threshold couples them).
