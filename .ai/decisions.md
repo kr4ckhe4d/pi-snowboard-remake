@@ -5896,3 +5896,36 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   the full sheets (out/t65/full560/594/618.png), the glints at f618 read as the original's stars
   (g618-g1b/g3b). The hat/stocking tag SIZE residual (ours a hair smaller on the brim/cuff) is a
   model residual, not a lens one - left.
+
+## s315 (T66a partial)
+
+- T66 split in two: T66a (this session) = camera/fov/mapSize/mapOff/gate tracks/gate shadow
+  stand-ins/row tables/z<12.2 window; T66b = the gate MODEL re-spec (bigGateModel to the task's
+  numbers: cloth 1.125-1.595 high +- .886, sag .03, waves .006, folds .95 +- .14; posts +- .846
+  r .041/.043 with the left/front/right colours; sleeves .052; balls .052 at 1.66; digits FLAT
+  Liberation Sans 800 .345 high .883 wide centred 1.360, face (180,147,96)->(160,129,84), light
+  edge (226,198,134), cloth shadow (48,0,12) 55%; the 2026 standing variant (cloth +-1.04, posts
+  +-1.0, digits .26 pinkish) and the small gates' too-red colours with weight-500 digits) plus
+  the seven-skirt tree model for the row. Reason: T66a already moves the film to the task's
+  camera; the model re-spec is a self-contained second half and the session ended at the check.
+- The task's small-gate foot sink (y 0@537, -.30@543, -.42@554) is NOT applied to the current
+  mapthings small gate: that model is ~0.44 m tall at rest and the sink buried the 2027 gate
+  completely at f546 (first render showed no gate). gateSink() stays defined but unused in
+  mapthings.js; T66b owns the sink together with the re-specced (bigger) gate models.
+- The task's small-gate size track (.66@543 .702@546 .695@550 .739@554) is likewise not applied
+  as a multiplier on the small gate: the RESTING map's gates are verified at the current u
+  scale (t65 sheets) and shrinking them 26% would break that. T66b re-measures.
+- mod.mapSize (per-thing size, 1 = at rest) drives BOTH the close-up models (main.js scale loop)
+  and the visible small map models (placeMapThings takes msz); the old ONE flight factor is gone
+  from s16.js but mapthings.js still falls back to its own flight() for shots without mapSize
+  (S17: flight(555+) = 1, so the resting map is untouched).
+- The gates cast NO shadow of their own on the map any more (main.js: off = mapShot for every
+  MAP_CAST_NAMES): until f542 the upright stand-ins of mapshadow.js cast, from f543 on the old
+  small gate stand-ins do; the stand-ins' factor is the task's SHADOW_S track (.66 ... 1, .985
+  at 550) instead of min(1, .58 + .024*(f-526)).
+- The row's middle trees sit +0.8 m nearer than the typed z (-3.60 8.00, -2.56 8.34, -1.58 9.51,
+  -1.24 9.61, -0.45 9.77, 0.74 9.55, 4.62 6.45): at the typed z their feet land exactly on the
+  top frame edge by f535 and the original shows a skirt fringe across the whole top there
+  (out/t66/top66-535b.png after the nudge vs -535 before).
+- fov became a function of the frame; main.js reads it in poseBoardEdge (spareCam, fk) and
+  applyShot (tf0). S16's track ends on S17's 40.85 (the seam).

@@ -10,11 +10,11 @@
 // film stays a function of time.
 import * as THREE from "three";
 
-// T39: the three TOP-ROW entries (the map's own trees at the far end, top of the resting
-// picture). They appear at f537, when S16's end-of-world row (hills + slim firs, mapEndDecor)
-// has left the picture; before that the window zeroes them. Matched by exact tuple so the
-// outside entries (also y < 0) and the right column's [582,6]/[680,10] are never caught.
-const TOP_ROW = new Set(["258,26,104,1", "325,22,40,0", "413,20,56,0"]);
+// T66a: the resting map's trees that stand farther back than z 12.2 (the top of the resting
+// picture and the far ends of both side columns - 25 of the 67 entries, checked by unprojecting
+// every foot with the resting camera) appear only from f537, when S16's end-of-world row
+// (hills + the row of trees, mapEndDecor) has left the picture; before that the window zeroes
+// them. S17's frames 555-674 are all inside the window, so the resting map keeps them on.
 
 // the 67 entries [x, y, w, b]: left column 22, top row 3, right column 32, outside 10
 const LIST = [
@@ -96,9 +96,9 @@ export function buildMapTreeDecor() {
       nosh: 1,
       lean: { p1: [_p1.x, _p1.z], q: [q.x, q.y, q.z, q.w] },
     };
-    // T39: the top row rides a frame window - it stands in from f537 (S16 only; S17's frames
-    // 555-674 are all inside it, so the resting map keeps them on)
-    if (TOP_ROW.has(`${x},${y},${w},${b}`)) d.f = [537, 674];
+    // T66a: the trees behind z 12.2 (top of picture and far sides) ride a frame window - they
+    // stand in from f537 (S16 only; S17's frames are all inside it)
+    if (_p0.z < 12.2) d.f = [537, 674];
     out.push(d);
   }
   return out;
@@ -147,33 +147,34 @@ export function mapTreeSource() {
   return out;
 }
 
-// T39: the END OF THE WORLD behind the 2026 gate, seen only in S16 until f536. The snow stops at
-// z 6.0 (the ground's uCutZ, main.js) so the sky begins right behind these. Ten white hills at
-// z 6.6 and a row of slim upright firs of the map's look. The firs are UPRIGHT (no lean field):
-// the map tree's native width is 1.02 and its height 1.78 (measured from mapTreeGeometry), so a
-// fir of picture width w and height h gets s = w/1.02 and sy = h/(1.78*s). A hill of radius r and
-// top height h gets s = r and sy = h/(0.7*r) (decorGroup sinks a hill by 0.3*s*sy, so its top
-// stands 0.7*s*sy above the snow). Both ride the window [526,536].
+// T39/T66a: the END OF THE WORLD behind the 2026 gate, seen only in S16 until f536. The snow
+// stops at z 6.0 (the ground's uCutZ, main.js) so the sky begins right behind these. The row of
+// trees behind (the task's eleven trees, x z width height) and the hills behind them at z 6.8
+// (x, half width, height; the balls are 1.45 times as wide as the half width and sunk into the
+// snow so that this much looks out). The trees are UPRIGHT (no lean field): the map tree's
+// native width is 1.02 and its height 1.78 (measured from mapTreeGeometry), so a fir of picture
+// width w and height h gets s = w/1.02 and sy = h/(1.78*s). Both ride the window [526,536].
 const EOW_HILLS = [
-  [-4.23, 0.86, 0.48], [-3.71, 0.89, 0.58], [-2.88, 0.66, 0.51], [-0.73, 0.72, 0.46],
-  [0.18, 0.84, 0.53], [1.03, 0.89, 0.60], [1.50, 0.72, 0.46], [2.15, 1.12, 0.55],
-  [2.72, 0.72, 0.43], [3.78, 0.86, 0.53],
+  [-4.75, 0.65, 0.95], [-4.13, 0.50, 1.02], [-2.75, 0.89, 1.07], [-1.35, 0.80, 0.95],
+  [-0.04, 0.68, 1.05], [1.51, 0.62, 1.07], [2.39, 0.95, 0.98], [3.40, 0.70, 0.95],
+  [4.30, 0.64, 1.10], [5.10, 0.70, 1.00],
 ];
 const EOW_FIRS = [
-  [-3.46, 11.28, 1.16, 2.36], [-2.95, 9.28, 0.60, 1.63], [-2.04, 9.43, 0.81, 2.00],
-  [-1.31, 9.94, 0.71, 2.28], [-0.98, 10.08, 0.72, 2.28], [-0.39, 9.43, 0.51, 1.07],
-  [0.58, 9.73, 0.59, 1.60], [2.55, 10.50, 1.02, 2.19], [3.29, 8.97, 0.52, 1.60],
-  [3.49, 10.43, 0.82, 1.75], [3.64, 11.02, 0.61, 1.65],
+  [-3.71, 11.41, 1.46, 2.13], [-3.60, 8.00, 0.90, 1.74], [-2.56, 8.34, 0.92, 2.09],
+  [-1.58, 9.51, 1.05, 2.26], [-1.24, 9.61, 0.90, 2.26], [-0.45, 9.77, 0.52, 1.18],
+  [0.74, 9.55, 0.76, 1.66], [2.71, 9.92, 1.08, 2.10], [4.62, 6.45, 1.08, 1.79],
+  [3.56, 11.32, 1.39, 1.69], [3.45, 13.01, 0.75, 1.59],
 ];
 
 export function buildMapEndDecor() {
   const out = [];
-  for (const [x, r, h] of EOW_HILLS)
-    out.push({ t: "hill", p: [x, 6.6], s: r, sy: h / (0.7 * r), f: [526, 536] });
+  for (const [x, hw, h] of EOW_HILLS)
+    out.push({ t: "hill", p: [x, 6.8], s: 1.45 * hw, sy: h / (0.7 * 1.45 * hw), f: [526, 536] });
   // T53: the end row is seen from the SIDE in the climb; T56: it wears the eow look (the snowy
   // family with a heavier cushion skirt and a lifted fir tone) so the band reads plump white with
   // thin olive tier bands like the original's; it casts no shadow either (its shadows fall away
-  // from the picture) and carries no stand-in cone
+  // from the picture) and carries no stand-in cone. T66b: the seven-skirt model of the task
+  // replaces this look
   for (const [x, z, w, h] of EOW_FIRS) {
     // T56: the band trees read plump in the original (width about 0.6 of their height where the
     // snowy model gives 0.4); the coat model is widened by a quarter at the typed height

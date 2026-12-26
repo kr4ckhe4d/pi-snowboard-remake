@@ -1,20 +1,35 @@
 import { track } from "../timeline.js";
 import { mapTreeDecor, mapEndDecor } from "./map-trees.js";
 
-// S16 526-554 (T39): the closing map's flight up. The camera starts low behind the 2027 gate and
-// climbs in one smooth curve until the whole course is seen steeply from above; it ends exactly on
-// the resting camera of S17 (no cut between the two). Nothing on the ground moves. The presents
-// grow with ONE flight factor while the two gates carry their own size tracks; both gates are
-// PLAIN on the map (main.js: no gold lines/studs/heaps, crimson emissive cloth, matt digits).
-const flight = track([
-  [526, 0.58], [527, 0.60], [528, 0.62], [530, 0.66], [532, 0.70], [534, 0.74],
-  [537, 0.80], [540, 0.88], [543, 0.95], [546, 0.99], [550, 0.985], [554, 1],
-]);
+// S16 526-554 (T39, T66a): the closing map's flight up. T66a: the camera ZOOMS IN while it
+// climbs (the task's per-frame pos/look/fov table below) - with the zoom nothing on the ground
+// has to be moved any more, so the house/stocking mapOff tables are gone and the two gates
+// STAND STILL at their places until f542 (the small overhead gates take over from f543). Each
+// present carries its own size track (mod.mapSize, 1 = at rest) instead of ONE flight factor.
+// It ends exactly on the resting camera of S17 (no cut between the two).
+
+// T66a: each thing's size at the task's frames, 1 = at rest (f554)
+const FR = [526, 528, 530, 532, 534, 537, 540, 543, 546, 550, 554];
+const sz = v => track(FR.map((f, i) => [f, v[i]]));
+const mapSize = {
+  gift: sz([0.88, 0.88, 0.90, 0.90, 0.91, 0.92, 0.95, 0.99, 1.02, 1.00, 1]),
+  snowman: sz([0.66, 0.70, 0.74, 0.80, 0.84, 0.89, 0.94, 0.94, 0.95, 0.97, 1]),
+  bauble: sz([0.72, 0.76, 0.78, 0.78, 0.80, 0.83, 0.90, 0.98, 1.02, 1.01, 1]),
+  stocking: sz([0.64, 0.71, 0.74, 0.73, 0.74, 0.77, 0.84, 0.93, 0.98, 0.98, 1]),
+  bell: sz([0.64, 0.67, 0.70, 0.71, 0.73, 0.78, 0.86, 0.96, 1.01, 0.98, 1]),
+  wreath: sz([0.55, 0.57, 0.60, 0.64, 0.68, 0.76, 0.84, 0.93, 0.95, 0.97, 1]),
+  beanie: sz([0.74, 0.74, 0.75, 0.76, 0.78, 0.83, 0.94, 1.02, 1.03, 1.05, 1]),
+  house: sz([0.95, 0.95, 0.97, 1.00, 1.02, 1.03, 1.04, 1.04, 1.03, 1.02, 1]),
+};
 
 export default {
   id: "S16",
   cast: ["gift", "snowman", "bauble", "stocking", "bell", "wreath", "beanie", "house", "banner2026", "banner2027"],
-  fov: 40.85,
+  // T66a: the shot's opening angle is a function of the frame (the climb's zoom); main.js reads
+  // it in both places it reads fov. 554 = S17's constant (the seam)
+  fov: track([[526, 58.8], [528, 58.0], [530, 56.6], [532, 55.3], [534, 54.8], [537, 52.8],
+    [540, 50.1], [543, 48.1], [546, 45.9], [550, 43.4], [554, 40.85]]),
+  mapSize,
   // T04: lens radius in world units at the focused plane. T65 (the resting map is SHARP): the
   // original's steps inside the eight thing boxes read 63 73 53 56 68 55 60 50 at f560 and the same
   // from f556 to f630 - what looked soft from f526 to f550 is the camera's movement, not the lens.
@@ -69,49 +84,22 @@ export default {
     bell: () => [1.122, 0.05, 16.785],
     wreath: () => [-1.852, 0, 18.199],
     beanie: () => [1.617, 0, 19.356],
-    banner2026: track([[526, [-0.317, 0, 9.786]], [534, [-0.317, 0, 9.786]], [541, [-0.317, -0.30, 9.936]], [554, [-0.317, -0.42, 10.086]]]),
-    banner2027: track([
-      [526, [-0.248, 0.224, 25.90]], [527, [-0.265, 0.136, 25.72]], [528, [-0.262, -0.093, 25.55]],
-      [530, [-0.229, -0.228, 25.17]], [532, [-0.243, -0.190, 24.79]], [534, [-0.191, -0.271, 24.66]],
-      [537, [-0.317, -0.196, 24.40]], [540, [-0.336, -0.208, 24.20]], [543, [-0.246, -0.246, 24.00]],
-      [546, [-0.219, -0.587, 23.85]], [550, [-0.239, -0.603, 23.80]], [554, [-0.248, -0.420, 23.761]],
-    ]),
-  },
-  // T58: the mid-leg foot offsets of the MAP models. placeMapThings rebuilds every map model
-  // from its foot point th.P every frame (the group's place above never reaches it), so the climb
-  // offsets are deltas added to th.P by main.js before placeMapThings: a decaying offset AWAY from
-  // the camera raises the house/stocking on screen (the house foot read +64 px at 532, +45 at 534,
-  // +8 at 537, decaying to 0 at 553) without leaving the snow; the x of each key solves exactly so
-  // the foot's screen x stays put (the house is clipped at the left frame edge). The deltas die out
-  // by 546, where th.P is back at the resting foot, so the S17 seam is untouched
-  mapOff: {
-    house: track([
-      [526, [-0.2093, 0, -0.95]], [528, [-0.1531, 0, -0.85]], [530, [-0.2062, 0, -1.00]],
-      [532, [-0.1515, 0, -0.85]], [534, [-0.0811, 0, -0.50]], [537, [-0.0104, 0, -0.09]],
-      [540, [-0.0050, 0, -0.06]], [543, [-0.0020, 0, -0.03]], [546, [0, 0, 0]], [554, [0, 0, 0]],
-    ]),
-    stocking: track([
-      [526, [-0.1469, 0, -1.73]], [528, [-0.1196, 0, -1.59]], [530, [-0.1396, 0, -1.67]],
-      [532, [-0.0607, 0, -0.82]], [534, [-0.0430, 0, -0.60]], [537, [-0.0203, 0, -0.40]],
-      [540, [-0.0097, 0, -0.26]], [543, [-0.0042, 0, -0.12]], [546, [0, 0, 0]], [554, [0, 0, 0]],
-    ]),
+    // T66a: the gates STAND STILL at their places (the zoom carries the climb); the small
+    // overhead gates' foot sink from f543 lives in mapthings.js (gateSink)
+    banner2026: () => [-0.333, 0, 10.115],
+    banner2027: () => [-0.245, 0, 23.82],
   },
   scale: {
     gift: 0.829, snowman: 0.678, bauble: 0.847, stocking: 0.973,
     bell: 0.952, beanie: 1.009, house: 1.385,
   },
-  mapScale: flight,
-  // T39: the gates. scaleRoot is the size of the whole gate; clothY the cloth's height (x1 until
-  // 550 / x1.36 at 554 for 2027, x1 until 543 / x1.105 at 554 for 2026). The wreath's 1.10 rides
-  // scaleRoot and folds in the flight factor (the IF branch gets no mapScale). They sink into the
-  // snow on purpose: on the map the original's posts are only as long as the cloth is high.
+  // T66a: the gates stand at size .65 until f542 (the standing gate of the task); from f543 the
+  // small overhead gate model takes over at its own absolute size (mapthings.js). The wreath's
+  // 1.10 rides scaleRoot (its scale entry has no effect in main.js)
   scaleRoot: {
-    wreath: tf => 1.10 * flight(tf),
-    banner2026: track([[526, 0.591], [541, 0.591], [546, 0.702], [550, 0.695], [554, 0.739]]),
-    banner2027: track([
-      [526, 1.00], [527, 1.27], [528, 1.52], [530, 1.25], [532, 0.98], [534, 0.90],
-      [537, 0.736], [540, 0.753], [543, 0.655], [546, 0.661], [550, 0.652], [554, 0.623],
-    ]),
+    wreath: tf => 1.10 * mapSize.wreath(tf),
+    banner2026: 0.65,
+    banner2027: 0.65,
   },
   clothY: {
     banner2026: track([[526, 1], [543, 1], [554, 1.105]]),
@@ -128,19 +116,20 @@ export default {
   // resting map sits ON the focused plane and reads sharp (the names on stocking, hat and bauble
   // are readable in the original there); 554 must equal S17's constant (the join)
   focus: track([[526, 60], [534, 45], [540, 26], [554, 12]]),
-  // T39: the camera of the climb; 554 = the resting camera of S17 (no cut between the two)
+  // T66a: the camera of the climb, the task's per-frame table (position, look, opening angle);
+  // 554 = the resting camera of S17 (no cut between the two)
   cam: {
     pos: track([
-      [526, [-0.26, 1.64, 28.47]], [527, [-0.25, 2.27, 28.99]], [528, [-0.24, 3.04, 29.63]],
-      [530, [-0.21, 2.72, 28.61]], [532, [-0.25, 3.98, 28.63]], [534, [-0.19, 5.15, 28.80]],
-      [537, [-0.33, 7.28, 28.81]], [540, [-0.34, 9.71, 28.61]], [543, [-0.16, 13.61, 28.24]],
-      [546, [-0.08, 15.93, 27.74]], [550, [-0.05, 19.49, 27.02]], [554, [0, 22.15, 26.5]],
+      [526, [-0.21, 0.80, 25.05]], [528, [-0.21, 1.11, 25.07]], [530, [-0.21, 1.58, 25.33]],
+      [532, [-0.21, 2.44, 25.53]], [534, [-0.23, 3.24, 25.74]], [537, [-0.21, 5.34, 26.25]],
+      [540, [-0.17, 8.14, 26.37]], [543, [-0.12, 11.33, 26.51]], [546, [-0.06, 14.31, 26.46]],
+      [550, [-0.03, 18.43, 26.48]], [554, [0, 22.15, 26.5]],
     ]),
     look: track([
-      [526, [-0.02, -1.01, 18.83]], [527, [-0.07, -0.88, 19.50]], [528, [-0.13, -0.71, 20.36]],
-      [530, [-0.12, -1.10, 19.36]], [532, [-0.16, -0.91, 19.91]], [534, [-0.15, -0.45, 20.52]],
-      [537, [-0.24, 0.67, 21.31]], [540, [-0.24, 2.23, 21.97]], [543, [-0.14, 5.29, 22.70]],
-      [546, [-0.09, 7.21, 22.85]], [550, [-0.05, 10.38, 22.90]], [554, [0, 12.83, 22.88]],
+      [526, [0.02, -2.18, 15.51]], [528, [-0.05, -2.72, 15.83]], [530, [-0.11, -2.84, 16.36]],
+      [532, [-0.14, -2.89, 17.07]], [534, [-0.16, -2.72, 17.71]], [537, [-0.17, -1.62, 19.08]],
+      [540, [-0.15, 0.27, 20.20]], [543, [-0.12, 2.88, 21.16]], [546, [-0.07, 5.48, 21.76]],
+      [550, [-0.03, 9.31, 22.39]], [554, [0, 12.83, 22.88]],
     ]),
   },
   // T38 + T39: the map's own trees (top row windows in from f537) plus the end-of-world hills and

@@ -288,7 +288,7 @@ function poseBoardEdge(mod, fk) {
   if (!ps) return null;
   const cm = mod.cam;
   const p = cm.pos(fk), l = cm.look(fk);
-  spareCam.fov = mod.fov;
+  spareCam.fov = typeof mod.fov === "function" ? mod.fov(fk) : mod.fov;
   spareCam.aspect = W / H;
   spareCam.near = camera.near;
   spareCam.far = camera.far;
@@ -974,7 +974,7 @@ function applyShot(mod, t) {
   const tf0 = t * FPS;
   const p = cam.pos(tf0), l = cam.look(tf0);
   lastLook.set(l[0], l[1], l[2]);
-  camera.fov = mod.fov;
+  camera.fov = typeof mod.fov === "function" ? mod.fov(tf0) : mod.fov;
   camera.aspect = W / H;
   camera.position.set(p[0], p[1], p[2]);
   camera.up.set(0, 1, 0);
@@ -989,13 +989,13 @@ function applyShot(mod, t) {
   const cast = new Set(mod.cast);
   rider.root.visible = cast.has("rider");
   for (const [name, g] of Object.entries(objects)) g.visible = cast.has(name);
-  // T53: on the map the trees and the ten things cast none - the invisible stand-ins do. The
-  // gates keep their own shadow until f543, when their stand-in stands up (the original shows
-  // the gate post shadows before that too)
+  // T53: on the map the trees and the ten things cast none - the invisible stand-ins do. T66a:
+  // the gates cast none either over the WHOLE map - until f542 the upright stand-ins of
+  // mapshadow.js cast, from f543 on the small gate stand-ins do
   {
     const mapShot = mod.id === "S16" || mod.id === "S17";
     for (const name of MAP_CAST_NAMES) {
-      const off = mapShot && (name.startsWith("banner") ? tf0 >= 543 : true);
+      const off = mapShot;
       for (const root of [objects[name], extras[name]])
         if (root) root.traverse(o => { if (o.isMesh) o.castShadow = off ? false : o.userData.baseCast !== false; });
     }
@@ -1078,8 +1078,10 @@ function applyShot(mod, t) {
   const scl = mod.scale || {};
   const sroot = mod.scaleRoot || {};
   // T39: ONE factor on all the present sizes during the flight - the presents grow from 0.58 to
-  // their full map size as the camera climbs; the gates carry their own size tracks instead
+  // their full map size as the camera climbs; the gates carry their own size tracks instead.
+  // T66a: mod.mapSize replaces it per thing (each present its own size track, 1 = at rest)
   const mf = mod.mapScale ? (typeof mod.mapScale === "function" ? mod.mapScale(tf0) : mod.mapScale) : 1;
+  const msz = mod.mapSize || {};
   for (const [name, g] of Object.entries(objects)) {
     const raw = scenS[name] !== undefined ? scenS[name] : hillScale[name] !== undefined ? hillScale[name] : scl[name];
     const s = typeof raw === "function" ? raw(tf0) : (raw ?? 1);
@@ -1112,7 +1114,8 @@ function applyShot(mod, t) {
       // match the resting state (srv=1 everywhere else, so only S16 banner2027 changes).
       if (extras[name]) extras[name].scale.setScalar(s * srv);
     } else {
-      g.scale.setScalar((BASE_SCALE[name] || 1) * s * mf);
+      const mfv = msz[name] ? msz[name](tf0) : mf;
+      g.scale.setScalar((BASE_SCALE[name] || 1) * s * mfv);
     }
   }
   // T15h1: the closing-map diorama. As the camera rises, the map things lean back about their
@@ -1571,7 +1574,7 @@ function applyShot(mod, t) {
       const tab = mod.mapOff && mod.mapOff[name];
       if (tab) { const o = tab(tf0); th.P.x += o[0]; th.P.y += o[1]; th.P.z += o[2]; }
     }
-    if (mod.map) placeMapThings(mapThings, tf0, camera, objects);
+    if (mod.map) placeMapThings(mapThings, tf0, camera, objects, msz);
     else for (const th of Object.values(mapThings)) {
       // s298: per-mesh, so the sits gate (which walks the meshes of hidden groups) skips them
       setShown(th.group, false);

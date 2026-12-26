@@ -38,6 +38,16 @@ function flight(tf) {
   return 1;
 }
 
+// T66a: the small overhead gates' foot sink (y 0 at f537, -.30 at f543, -.42 at f554) is NOT
+// applied here: our small gate model is only ~0.44 m tall at rest and the sink buries it.
+// T66b re-speccs the gate models and owns the sink together with them
+function gateSink(tf) {
+  if (tf <= 537) return 0;
+  if (tf <= 543) return -0.30 * (tf - 537) / 6;
+  if (tf <= 554) return -0.30 - 0.12 * (tf - 543) / 11;
+  return -0.42;
+}
+
 function restCamera() {
   const cam = new THREE.PerspectiveCamera(FOV, PW / PH, 0.1, 600);
   cam.position.set(...REST_POS);
@@ -1219,7 +1229,7 @@ export function setShown(root, show) {
 // so its up leans e degrees from the camera's up towards the camera, at the flight size. In S16
 // the camera climbs, so e is the smaller of the given tilt and the angle at which P is really
 // seen; P and the size are always the resting camera's.
-export function placeMapThings(things, tf, camera, objects) {
+export function placeMapThings(things, tf, camera, objects, msz) {
   camera.updateMatrixWorld(true);
   _cu.set(0, 1, 0).applyQuaternion(camera.quaternion);
   _cr.set(1, 0, 0).applyQuaternion(camera.quaternion);
@@ -1234,7 +1244,7 @@ export function placeMapThings(things, tf, camera, objects) {
     _up.copy(_c).multiplyScalar(Math.cos(e)).addScaledVector(_w, Math.sin(e)).normalize();
     _rt.copy(_cr).addScaledVector(_up, -_cr.dot(_up)).normalize();
     _z.crossVectors(_rt, _up);
-    const s = th.u * flight(tf);
+    const s = th.u * (msz && msz[name] ? msz[name](tf) : flight(tf));
     _M.makeBasis(_rt, _up, _z).scale(_S.set(s, s, s)).setPosition(th.P);
     const g = objects[name];
     g.updateWorldMatrix(true, false);

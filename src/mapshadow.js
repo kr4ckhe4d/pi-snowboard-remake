@@ -6,9 +6,11 @@
 // thingPart so the `stay` rule leaves them out. three.js draws only a caster's BACK faces into
 // the shadow map, so a closed cone alone leaves lit snow under itself: the disc casts with both
 // sides (shadowSide), the cone does not, or it would shade the tree inside it.
-// In S16 the things' stand-ins are scaled from the ground by min(1, .58 + .024 x (frame - 526));
-// the gates' stand-ins stand up from f543 on.
+// In S16 the things' stand-ins grow with the task's T66a factor (.66 at f526 to 1 at f546,
+// .985 at f550); the gates' shadows are the upright stand-ins until f542 and the small gate
+// stand-ins from f543 on.
 import * as THREE from "three";
+import { track } from "./timeline.js";
 import { mapShadowFeet } from "./shots/map-trees.js";
 
 // the ten things' stand-in solids, metres: x z of the middle, standing on the snow
@@ -43,6 +45,21 @@ const GATES = [
   { x: -0.2605, z: 24.03, posts: [[-0.747, 0.80], [0.226, 0.80]], strips: [[0.54, 0.973], [0.60, 0.973], [0.66, 0.973], [0.72, 0.973], [0.78, 0.973]] },
   { x: -0.3325, z: 10.10, posts: [[-0.959, 0.92], [0.294, 0.92]], strips: [[0.80, 1.253]] },
 ];
+
+// T66a: the upright stand-ins that cast the gates' shadows UNTIL f542, at the standing gates'
+// places and sizes (2027 at x -.305 z 23.84: posts +- .55, 1.02 high, seven cloth strips 1.12
+// wide at the heights .75 .79 .83 .87 .91 .95 .99; 2026 at x -.333 z 10.115: posts +- .53, .98
+// high, strips 1.08 wide at .76 .84 .92). They do not grow with the climb.
+const GATES_EARLY = [
+  { x: -0.305, z: 23.84, posts: [[-0.55, 1.02], [0.55, 1.02]], strips: [[0.75, 1.12], [0.79, 1.12], [0.83, 1.12], [0.87, 1.12], [0.91, 1.12], [0.95, 1.12], [0.99, 1.12]] },
+  { x: -0.333, z: 10.115, posts: [[-0.53, 0.98], [0.53, 0.98]], strips: [[0.76, 1.08], [0.84, 1.08], [0.92, 1.08]] },
+];
+
+// T66a: the common factor of the things' stand-ins during the climb (the task's table)
+const SHADOW_S = track([
+  [526, 0.66], [528, 0.70], [530, 0.73], [532, 0.74], [534, 0.77], [537, 0.82],
+  [540, 0.89], [543, 0.96], [546, 1], [550, 0.985], [554, 1],
+]);
 
 // merge two non-indexed-ready geometries by hand (no addon import): position + normal only
 function mergeTwo(a, b) {
@@ -107,11 +124,11 @@ export function makeMapShadows() {
   // the gates, from f543 on
   const gateG = new THREE.Group();
   const gateSubs = [];
-  for (const gt of GATES) {
+  const buildGate = (gt, pr) => {
     const sub = new THREE.Group();
     sub.position.set(gt.x, 0, gt.z);
     for (const [dx, h] of gt.posts) {
-      const p = new THREE.CylinderGeometry(0.024, 0.024, h, 8);
+      const p = new THREE.CylinderGeometry(pr, pr, h, 8);
       p.translate(dx, h / 2, 0);
       add(sub, p, matCone);
     }
@@ -120,18 +137,28 @@ export function makeMapShadows() {
       s.translate(0, y, 0);
       add(sub, s, matCone);
     }
+    return sub;
+  };
+  for (const gt of GATES) {
+    const sub = buildGate(gt, 0.024);
     gateG.add(sub);
     gateSubs.push(sub);
   }
   group.add(gateG);
+  // T66a: the upright stand-ins of f526-542 (they do not grow with the climb)
+  const earlyG = new THREE.Group();
+  for (const gt of GATES_EARLY) earlyG.add(buildGate(gt, 0.027));
+  group.add(earlyG);
   group.visible = false;
 
   function update(id, tf0) {
     const map = id === "S16" || id === "S17";
     group.visible = map;
     if (!map) return;
-    const s = id === "S16" ? Math.min(1, 0.58 + 0.024 * (tf0 - 526)) : 1;
+    const s = id === "S16" ? SHADOW_S(tf0) : 1;
     for (const sub of thingSubs) sub.scale.setScalar(s);
+    // T66a: until f542 the upright stand-ins cast, from f543 on the old small ones
+    earlyG.visible = id === "S16" && tf0 < 543;
     const gates = tf0 >= 543;
     gateG.visible = gates;
     if (gates) for (const sub of gateSubs) sub.scale.setScalar(s);
