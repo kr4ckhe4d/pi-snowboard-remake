@@ -2385,6 +2385,15 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   6. Top: a smooth cone ONLY from y 2.02 to 1.66, radius rad(1.68) * u^0.95 (u 0 at the tip, 1 at its foot), uneven by 10%; round and under it 13 small pillows winding down, y = 1.83 - 0.033 i, each turned
      by 2.4 rad, radius 0.030 + 0.0032 i, their middles at rad(y) minus 0.55 of the radius. No bare spike is left.
   7. Balls: 3 at y 1.42 on the outline, 5 or 6 below (y 0.32 to 1.17), radius 0.045. Haze: `scene.fog` #c3c8d2 from 25 to 900 for trees and hills only, `fog: false` on every other material.
+  SEEN FROM OUTSIDE at 17:00 (Claude; your tree of 7535147 in a copy): shape, pillows and tip are right. The needles look like pale maple leaves. Four causes, all tried together: `streaks`, `spruce`
+  and `forest` pass, `trees` and `pines` miss by one shot each, which T18b will cure. Do not make the colours darker instead: keep needles #8d918a and the rims at 2.9 2.95 2.55.
+  a. The needle picture lies ACROSS the boughs (PlaneGeometry's u runs along the bough). Turn it by 90 degrees: the stem lies on the ridge, its root at the trunk, its end at the end of the bough. Each half of a roof
+     shows only one half of the picture, from the stem (u 0.5, at the ridge) to its side (u 1, at the rim): so the twigs point outwards and forwards. The curtain shows the whole picture hanging down.
+  b. The recipe forgot this: `DoubleSide` turns the normal round on every face that is seen from behind, and that is wanted here. Seen from OUTSIDE the tree every strip must show its BACK, then the sun does not light it, the green
+     stays dark and only the pale rims stand out. Today the curtains and one half of each roof show their front. Turn their triangles round (swap two corners of each).
+  c. The steeper pair starts from the same ridge as the roof and runs along the whole bough, it does not hang at the roof's rim.
+  d. Pillows on 60% of the boughs up to layer 7 (75% in the lowest three layers), only from there rising to all; yours rises from the foot on. In the needle picture one step darker: mostly #383e36 and #545b50 at the root,
+     mostly #747a6d at the end, #979c8e only here and there.
   Done when: `check` passes `streaks`, `trees`, `spruce`, `pines`; `object tree` and `compare S03 S04 S09 S10` looked at: no bare cones, no upright streaks, green between the pillows.
   NOTE session 210 WIP: two halves. (1) The OLD T18a (row read) decor fixes are gate-verified:
   S04 left giant grown, centre giant to (1.0,-36) s4.8, right mass grown, hill to (0.5,-36) s6;
