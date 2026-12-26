@@ -23,7 +23,7 @@ const CUFF = "#cdb5ac";
 function flakeTexture(seed) {
   const c = makeCanvas(128, 128);
   const g = c.getContext("2d");
-  drawSnowflake(g, 64, 64, 56, "rgba(250,247,238,0.95)", seed);
+  drawSnowflake(g, 64, 64, 56, "rgba(226,160,180,0.55)", seed);
   return toTexture(c);
 }
 
@@ -41,7 +41,7 @@ function flakeDecal(r, seed) {
 const FOOT = { s: [0.375, 0.2, 0.165], p: [-0.045, 0.2, 0] };
 function flakePatch(seed) {
   const m = new THREE.Mesh(
-    new THREE.SphereGeometry(1, 16, 12, Math.PI / 4 - 0.3, 0.6, Math.PI / 2 - 0.5, 1.0),
+    new THREE.SphereGeometry(1, 16, 12, Math.PI / 4 - 0.22, 0.44, Math.PI / 2 - 0.36, 0.72),
     new THREE.MeshBasicMaterial({ map: flakeTexture(seed), transparent: true, toneMapped: false, depthWrite: false }),
   );
   m.scale.set(FOOT.s[0] * 1.004, FOOT.s[1] * 1.004, FOOT.s[2] * 1.004);
@@ -53,7 +53,7 @@ export function makeStocking() {
   const g = new THREE.Group();
   // T15t s199: the cable braids at u 0.3/0.7 landed on the foot's front as dark "8" smudges
   // the original does not have there; the knit reads as rib rows + slanted stitches alone
-  const knit = toTexture(knitCanvas(31, { base: CRIMSON, cables: [], ribs: 0.5, hi: "255,60,80" }));
+  const knit = toTexture(knitCanvas(31, { base: CRIMSON, cables: [], ribs: 0.5, hi: "140,10,45" }));
   knit.wrapS = knit.wrapT = THREE.RepeatWrapping;
   knit.repeat.set(1, 1);
   const cuffKnit = toTexture(knitCanvas(37, { base: CUFF }));
