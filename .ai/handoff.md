@@ -1,78 +1,81 @@
 # Handoff
 
-## Current state (session 263 end)
+## Current state (session 264 end)
 
-**T41 is DONE and ticked [x]. Nothing is half-done. The next task is T42** (Shot 12, 2 of 2: the track,
-behind-the-house, the powder, two shadows), then T47 (new, the grey contact-ring slab), T19/T20 tree polish,
-T21, T44-T46, and finally T22.
+**T42 is NOT started (no code changes). The next task is T42** (Shot 12, 2 of 2: the track, behind-the-house,
+the powder, two shadows) - see "Next step" below for the exact plan. After T42: T47 (grey contact-ring slab),
+T19/T20 tree polish, T21, T44-T46, and finally T22.
 
-What s263 did, in order:
+What s264 did, in order (recon only):
 
-1. Full check after the three s262 edits (`out/check-t41-r3.log`): **67/67 PASS**, feet back to 7/95 (454 gone),
-   S12 colour 4.2, behind 2/62, shade/soft/pines/colour as baseline.
-2. Looked at the four done-when composites that were on disk unviewed: `out/dw405.jpg`, `dw435.jpg`, `dw444.jpg`,
-   `dw454.jpg` (stills regenerated after the crouch edit, so they carry all three s262 edits). Every present within
-   a finger's width at all four; right trees sunlit green under thick snow without balls; domes behind the trees at
-   454; no pale line in the remake. Three residuals found there (below).
-3. `strip S12` looked at: runs evenly, nothing jumps or pops (hill trees move every frame, the strip is clean).
-4. S12's snow field zeroed to factors 1 (backup `out/snow-field-backup-s263.js`), `scripts/solve-snow.mjs` run
-   (52 s, three rounds): S12 cells 2.92, other shots 2.4-3.6 (`out/solver-s263.log`). Final check
-   `out/check-t41-r4.log`: **67/67**, S12 colour 4.2, colour mean 6.8 worst 14.7 - nothing moved.
-5. T41 ticked, T47 added, decisions logged, committed 9d7725f.
+1. Baseline `node tools/film.mjs check` -> **67/67 PASS** (`out/check-t42-base.log`). This is the state to beat.
+2. Read `.ai/tasks.md` T42 in full + T47 + T44-T46; read `reference/shots/S12a.jpg` and `S12b.jpg`.
+   What the sheets show (for the track/powder/way work): the track is a thin groove line with crumbs in the snow,
+   winding from the 2026 gate past the beanie/bauble/gift/snowman/stocking/wreath to the house; at 405/414 a soft
+   white powder cloud behind the board at the beanie bend; at 426-454 the high camera with the house left and the
+   track line running in from the right edge to the house foot; the rider passes BEHIND the house at 432-444
+   (head over the left roof half, chimney in front); at 454 he is at the house's left, board under him, track
+   ending under it.
+3. No source file was touched. `git status` clean at commit time except this handoff + the tasks NOTE.
 
-## The three residuals of the s263 look (do NOT re-chase inside a later task that does not own them)
+## Next step (exact): T42, in this order
 
-- **Grey slab at the house foot in S12** (dw435/444/454, still f444 pixel (360,696) = (119,122,146) against snow
-  (188,181,193) either side): it IS the contact ring (`lips` in src/main.js - clone of the ground material with
-  vertex colours). Proven: hiding the vertex-coloured mesh at (-1.6,0,-20.4) removes it; hiding the ground mesh
-  flattens the pixel; NOT a shadow (every directional light's shadow.intensity pinned to 0 -> unchanged); NOT any
-  ground-shader block (forest / contact board / contact things / T15n / field / lump / bump / grain each patched off
-  via onBeforeCompile -> unchanged; the patch mechanism verified by blacking the forest multiplier). Low cameras see
-  the ring edge-on so it never showed before T41's high camera. Shared system + sits/touch/alike gates ride it ->
-  **new task T47**. Do not fix it inside T42/T19.
-- **Thin dark straight line right of the rider at 414-450** (the "endless line"): ~6-12 px wide, ~27 L darker than
-  equal-brightness snow on both sides, world-continuous across it (no mesh crack), a ray from it toward the sun hits
-  nothing, and none of the shadow maps or the ground-shader blocks above cause it (same bisect as the slab). It
-  stays T42's accepted residual - T42 paints the real track over/instead of it. Diagnosis is CLOSED, do not re-run.
-- **Unlit wreath/stocking ribbon text reads white-legible in S12** where the original's ribbon is plain (dw435/444/
-  454). `info().glow` reads 0 at 435/454 -> the model's unlit text colour from T12/T14, not a T41 reset bug.
-  Residual for a label-polish pass; the `labels` and `glow` gates pass.
+1. **ENDLESS LINE first** (smallest, affects all shots): the board's contact shade counts only the part of the
+   distance TOWARDS the camera, so away from the camera it never fades -> a thin dark line right of the rider at
+   414-450. Fix per the task: divide the way away from the camera by 0.05 and take the length of all three parts
+   together (towards, away, across). Find it in src/main.js (the contact shade / `tr(sunShadow)`-adjacent code or
+   the contact board block in the ground shader); the s263 bisect proved it is NOT a shadow map and NOT any
+   ground-shader block (forest/contact board/contact things/T15n/field/lump/bump/grain), so it is CPU-side
+   distance math. Compare S12 + one other shot after.
+2. **HIS WAY keys** in src/shots/s12.js: new `pos` keys 417 (-2.41 0.03 -1.14) | 420 (-1.29 -0.03 -9.87) |
+   423 (-0.43 -0.08 -18.51) | 429 (-0.76 -0.08 -22.88) | 432 (-1.47 -0.05 -22.49) | 435 (-2.01 0 -21.84) |
+   438 (-2.18 0.07 -21.22) | 441 (-2.09 0.14 -20.81) | 447 (-2.15 0.055 -20.48) | 449 (-2.24 -0.05 -20.6);
+   keep your 426/444/450 if they differ. `riderScale` and `boardScale` same track: 1 until 420, 426 0.85,
+   429 1.021, 432 1.061, 435 1.037, 438 0.994, 441 0.875, 444 0.85, 454 0.85. Then `compare S12 --zoom rider`
+   and stills f429 f432 f438 f447 (he must pass BEHIND the house: head over left roof half, chimney in front).
+3. **TRACK**: build the band ONCE on the hill (src/hillview.js has rulePlace/projectHill + HILL tables; add a
+   TRACK builder there or a new module), middle through the task's 58 x z spots (rows every 0.015 along the curve,
+   12 columns across at -0.13 -0.085 -0.062 -0.045 -0.022 0 0.022 0.045 0.062 0.085 0.11 0.15, + is to the left
+   of the way down); bring every point into the scene with T41's rule EVERY frame at y 0.012, rows out of sight
+   y -50; the band ENDS under his board: length along the curve per frame, smooth between, minus 0.05:
+   393 20.4 | 396 20.52 | 399 20.58 | 402 20.68 | 405 20.71 | 408 20.83 | 411 21.33 | 414 21.76 | 417 22.51 |
+   420 23.03 | 423 23.69 | 426 24.24 | 429 24.46 | 432 24.66 | 438 24.78 | 444 24.87 | 450 24.92 | 454 24.92.
+   Material: clone of the ground's WITHOUT the maps (field, shade and lumps stay in), vertex colours, polygon
+   offset -2 -4, DoubleSide. Factor q<1 per column (12 values) by kind A-F (six 12-value rows in the task text);
+   q<1 -> red q, green q^1.04, blue q^0.86. Kind by length along the curve mixed evenly between the task's
+   spot list (0E 0.36B ... 21.23F, F to the end). CRUMBS: within 0.085 of the middle fading to both sides,
+   multiply by 1 + strength*c; c = sparse bright lumps 0.03 long each with a small dark side away from the sun,
+   over a finer grain 0.016; strengths A 0.1 B 0.06 C 0.05 D 0.1 E 0.16 F 0.2. The track must COVER/replace the
+   thin dark endless line at 414-450 (it is the residual the line lives in). Verify with `compare S12`, stills
+   f402 f417 f429 f435 f447, `strip S12` at the end.
+4. **POWDER** at the beanie bend REPLACES S12's `spray` (find `spray` in s12.js/effects.js): one cloud on the hill
+   (T41 rule; heights/sizes in hill units x same factor), thrown f388-f405 at x z: 386 1.95 19.28 | 393 1.94 19.31 |
+   396 1.92 19.34 | 399 1.88 19.39 | 402 1.8 19.45 | 405 1.72 19.48 | 408 1.56 19.52. 1500 soft puffs size
+   0.020 x (0.6-1.4) growing to 1.9x, opacity 0.20 x (0.5-1), #fff0ec; each flies 11 frames x (0.7-1.3) in the
+   direction 20 deg from +x towards -z, +-30, 0.02-0.24 far (random^1.4), parabola 0.04-0.27 high (far ones
+   higher), fade in over first 0.08 and out over last 0.28 of flight. Plus 1200 sharp grains (0.0044, opacity
+   0.55) and 180 (0.004, opacity 0.9) flying 1.5x as far. TWO particle pools need room for 4000 each. Pure
+   function of t (src/rng.js seeds).
+5. **BLUE SHADE** of the powder on the snow, hill coordinates: oval round (2.10 19.30), half axes 0.25 in x and
+   0.14 in z (z + 0.15 (x - 2.10) instead of z), snow x (0.36 0.43 0.62) inside 0.45 of it, nothing outside 1.25;
+   from f389 to f395, falls to 0.3 from f405 to f412, gone at f422. (Ground-shader block gated by frame range,
+   like the T15n block in scene.js, or a decal mesh on the hill.)
+6. **HOUSE ring footprint**: the house's contact ring follows roof/sills/porch -> grey pit at f444-463. Let it
+   follow the walls: x -0.28..0.28, z -0.235..0.245 of the model (the ring's inner radius comes from the thing's
+   outline AT LOAD - find where the house outline is built, src/main.js lips / models/house.js). NOTE: the
+   ring's top-face-greys-from-high-view residual is T47's (s263 bisect: NOT shadow maps, NOT any ground-shader
+   block; the vertex-colour ring at (-1.6,0,-20.4) IS it). Do the footprint change here; if a grey slab STILL
+   shows at f435/444/454 after it, leave it for T47 and log it.
+7. Finish: `strip S12`, then the snow solver for S12 (zero S12's `data` in src/snow-field.js to factors 1, keep a
+   backup in out/, run scripts/solve-snow.mjs ~52 s, three rounds), then FULL check (timeout 300, foreground).
+   Done-when: S12 colour <= 4 and the twelve frames f396 f402 f408 f411 f417 f423 f429 f432 f435 f438 f447 f454
+   looked at large beside the original (PIL composite: original (0,0) + still (720,0) -> out/dwNNN.jpg).
 
 ## Verification state
 
-- out/check-t41-r4.log = the last full check, 67/67 (baseline to beat: 67/67, out/check-t18e-r3.log). S12 colour
-  4.2 (done-when <=5). feet 7/95, behind 2/62 (banner2026 x0.4/x0.3 at 414/426 ACCEPTED), shade 1/15 (S05),
-  soft 1/91 (f9), pines 3/15, colour mean 6.8 worst 14.7 (f126).
-- out/solver-s263.log = the S12 snow solver run (S12 cells 2.92). src/snow-field.js now carries the NEW S12 fit
-  (max |log| 1.6 again, cells 2.92); the pre-zero field is out/snow-field-backup-s263.js.
-- out/dwNNN.jpg = the nine done-when composites (all looked at); shots/strip/S12.jpg = the strip (looked at).
-
-## Next step (exact): T42
-
-1. Read T42 in .ai/tasks.md in full (the track spots, the powder, the two shadows, the key frames f402 f408 f417
-   f429 f432 f438 f447). It re-keys the rider and ends with another solver run for S12's cells.
-2. The track T42 paints must cover/replace the thin dark line above; the powder replaces S12's `spray` at the beanie
-   bend (f398-414) with one cloud rising behind the board and drifting right, in hill units via the T41 rule.
-3. One change at a time: `compare S12`, `compare S12 --zoom rider`, stills at the named frames, `strip S12` at the
-   end; then the solver (from factors 1 for S12's cells, three rounds) and a full check (timeout 300, foreground).
-
-## Measurement loop (carry forward)
-
-- `node tools/film.mjs check` authoritative, ~2 min, timeout 300, write out/check-*.log;
-  `still fN --samples N` -> shots/still/NNNN.jpg; `compare Sxx [--zoom rider]`; `strip Sxx`;
-  `object gift`; `eval "<js>" --t 2.0` (ONE expression, async IIFE, end with JSON.stringify).
-- In-page: `window.__film.objects`, `window.__film.rings`, `window.__film.info()`, `window.__dbg = { decorCache,
-  bgCache, scene, camera, THREE }`, `window.__hill` (projectHill, rulePlace, forestMatrix, HILL_PRESENTS),
-  `window.__trail`. NEVER JSON.stringify scene/camera (circular).
-- Pixel column sampling inside one eval: `document.querySelector('canvas').getContext('webgl2')` then
-  `gl.readPixels(x, H-1-y, 1, 1, ...)` right after `await seek(t,{samples:1})` works (same task, before composite).
-  Patch a shader block in-page with `mat.onBeforeCompile = sh => { orig(sh); sh.fragmentShader = ...replace(...) };
-  mat.needsUpdate = true;` (verified working). To pin a uniform: `Object.defineProperty(handle,'value',{configurable:true,get:...,set:...})`.
-  GOTCHA: a traverse that assigns `sun = o` inside the loop keeps the LAST match - pin EVERY directional light's
-  shadow.intensity, or match by position (-6,2.2,3.5) is the S12 sun.
-- Chrome only through tools/film.mjs; never kill by name; leave nothing running.
-- node resolves "three" from node_modules/three - out/*.mjs tests can import src modules.
-- Side-by-side composites: PIL paste original (0,0) + still (720,0) into out/dwNNN.jpg.
+- out/check-t42-base.log = session-264 baseline, 67/67 (same numbers as out/check-t41-r4.log: feet 7/95,
+  behind 2/62, shade 1/15, soft 1/91, pines 3/15, colour mean 6.8 worst 14.7, S12 colour 4.2).
+- out/check-t41-r4.log, out/solver-s263.log, out/snow-field-backup-s263.js still on disk.
 
 ## Carry-forward gotchas (still apply)
 
@@ -144,18 +147,36 @@ What s263 did, in order:
 
 ## The solver - scripts/solve-snow.mjs (runs ~52 s, CORRECT)
 
-Re-run it ONLY if a light in S01-S15 changes. T41 changed S12's light AND shade and s263 re-solved S12's cells from
-factors 1 (2.92). T42 ends with another run for S12's cells. Zeroing one shot's field: replace its `data: [...]`
-array with zeros (regex the `S12: { frames: [...], data: [` block up to `] },`), keep a backup in out/.
+Re-run it ONLY if a light in S01-S15 changes. T42 ends with another run for S12's cells (zero S12's field to
+factors 1 first, backup in out/). Last run: s263, S12 cells 2.92 (out/solver-s263.log).
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- `out/check-t41-r3.log`, `out/check-t41-r4.log` (67/67), `out/solver-s263.log`, `out/snow-field-backup-s263.js`.
-- `out/dwNNN.jpg` - done-when composites for the nine frames; `out/crop435-line.png`, `out/crop444-housebase*.png`,
-  `out/crop444-wreath*.png`, `out/crop459-housebase*.png` - the zoom crops behind the residuals above.
+- `out/check-t42-base.log` (67/67, the s264 baseline), `out/check-t41-r4.log`, `out/solver-s263.log`,
+  `out/snow-field-backup-s263.js`.
+- `out/dwNNN.jpg` - done-when composites for the nine T41 frames (all looked at); shots/strip/S12.jpg.
+- `out/crop435-line.png`, `out/crop444-housebase*.png`, `out/crop459-housebase*.png`, `out/crop444-wreath*.png`
+  - zoom crops behind the residuals.
 - `out/t41-page-test.mjs` (node) - hillview.js verification, ALL OK. `out/t41-shade-probe.mjs` + shade JSONs.
   GOTCHA: THREE Matrix3.elements is COLUMN-major; the probe's mul() reads rows as [e[r], e[3+r], e[6+r]].
-- `out/check-t41-r1.log`, `out/check-t41-r2.log`, `out/compare-s12-t41*.txt`.
+
+## Measurement loop (carry forward)
+
+- `node tools/film.mjs check` authoritative, ~2 min, timeout 300, write out/check-*.log;
+  `still fN --samples N` -> shots/still/NNNN.jpg; `compare Sxx [--zoom rider]`; `strip Sxx`;
+  `object gift`; `eval "<js>" --t 2.0` (ONE expression, async IIFE, end with JSON.stringify).
+- In-page: `window.__film.objects`, `window.__film.rings`, `window.__film.info()`, `window.__dbg = { decorCache,
+  bgCache, scene, camera, THREE }`, `window.__hill` (projectHill, rulePlace, forestMatrix, HILL_PRESENTS),
+  `window.__trail`. NEVER JSON.stringify scene/camera (circular).
+- Pixel column sampling inside one eval: `document.querySelector('canvas').getContext('webgl2')` then
+  `gl.readPixels(x, H-1-y, 1, 1, ...)` right after `await seek(t,{samples:1})` works (same task, before composite).
+  Patch a shader block in-page with `mat.onBeforeCompile = sh => { orig(sh); sh.fragmentShader = ...replace(...) };
+  mat.needsUpdate = true;` (verified working). To pin a uniform: `Object.defineProperty(handle,'value',{configurable:true,get:...,set:...})`.
+  GOTCHA: a traverse that assigns `sun = o` inside the loop keeps the LAST match - pin EVERY directional light's
+  shadow.intensity, or match by position (-6,2.2,3.5) is the S12 sun.
+- Chrome only through tools/film.mjs; never kill by name; leave nothing running.
+- node resolves "three" from node_modules/three - out/*.mjs tests can import src modules.
+- Side-by-side composites: PIL paste original (0,0) + still (720,0) into out/dwNNN.jpg.
 
 ## Failed / closed levers (do not retry blind)
 
@@ -183,4 +204,4 @@ array with zeros (regex the `S12: { frames: [...], data: [` block up to `] },`),
 - T38 left-column f560 gap (y ~120-190): accepted residual (decisions s250).
 - T15t residuals and label-gate gotchas: decisions s200-s203; T29 close s206; T17 music s207; T18 review + face fix
   s208; s210-s241 in decisions.md; s242 = T37 recon; s246 = T37 closed; s250 = T38; s252/s253 = T39; s254 = T43;
-  s256 = T40; s257/s258 = T18e; s259-s262 = T41; s263 = T41 closed + T47 opened.
+  s256 = T40; s257/s258 = T18e; s259-s262 = T41; s263 = T41 closed + T47 opened; s264 = T42 recon only.

@@ -3106,6 +3106,8 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   - Run the snow solver for S12 once more at the end.
   Done when: `check` passes everything it passed before; the colour difference of S12 is at most 4; f396 f402 f408 f411 f417 f423 f429 f432 f435 f438 f447 f454 looked at large beside the original: the track winds from the gate
   past every present and ends under his board, a soft white cloud with a blue shade beside him at the beanie, he passes behind the house, no line behind the board, the snow lies close to the house's walls.
+  NOTE session 264: recon only, NO code changes yet - baseline `check` 67/67 (out/check-t42-base.log); S12a/S12b sheets
+  looked at; the implementation plan (order of work, where each piece lives) is in .ai/handoff.md "Next step".
 - [ ] **T44 The presents he has already passed, in the background.** (added from outside the loop by Claude, 26 December; tried: all checks pass with it) In S04 to S08, S11 and S15 the original shows earlier presents and the 2026 gate small in the background; ours are missing or pop in and out. Place them by this table. Each entry: frame, x and y of the FOOT, width, in pixels of 720 x 1280.
   - S04: gift f78 288 735 200 | f80 385 732 186 | f82 430 727 180 | f84 515 725 178 | f86 623 722 175 | f88 780 722 174; banner2026 f78 340 640 229 | f80 357 640 225 | f82 376 638 222 | f84 417 637 217 | f86 478 637 215 | f88 577 636 211 | f90 682 637 211 | f94 784 632 212 | f102 770 590 190 | f108 688 575 178 | f114 578 563 164
   - S05: gift f126 850 716 112 | f128 728 716 112 | f130 617 714 112 | f132 520 714 112; banner2026 f126 785 680 196 | f128 597 680 196 | f130 497 680 196 | f132 400 680 196
