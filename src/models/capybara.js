@@ -1024,6 +1024,14 @@ export function unifyRider(rider, camPos, chestDeg, follow) {
   const drop = Math.min(dropMax, Math.max(0, legMax + torsoW - D - (legMax - legHalf)));
   const sj = 1 - drop / (COLLAR_UP * sW);
   const torsoEff = torsoW - drop;
+  // T15y s148: the slide reach stays legMin + torsoEff - the task's order slides the head LAST,
+  // against the jacket as it now is. Option (a) (slide reach legMin + torsoW, the baseline) was
+  // tried and reverted: it restores the baseline head (face 85/85) but swings the body basis
+  // u = X - M, and the JACKET - not the head (covHead <= 0.05, covTorso 0.34-0.80 on the bad
+  // frames, scripts/feet-cover.js) - swings over the boots with it: feet went 8 -> 16 misses
+  // (out/feet-run3.txt). The face loss under torsoEff is the head solve's to fix: re-solve
+  // scripts/solve-head.mjs on this rig (the task text: "face lost f126 and f134: solve the gaze
+  // again there"), not the rig's slide.
   const Lmin = legMin + torsoEff, Lmax = legMax + torsoW;
   let leg, X;
   if (D < Lmin) {
@@ -1206,15 +1214,22 @@ export function bridgeLegs(rider, useBase) {
       lg.position.copy(_ba);
       lg.quaternion.setFromUnitVectors(_DOWN, _bd.multiplyScalar(1 / L));
       // T15w2: the trouser folds to a fifth of its length at most-compressed, not less
-      lg.scale.set(1, Math.max(0.2, Math.min(L, LMAX * 1.02) / LEG_LEN), 1);
+      // T15y: a folded trouser also WIDENS (up to x1.3 at a fifth): from a high camera the jacket
+      // hem hides the strip between hem and boots and the feet gate's b read 0.08-0.11 at
+      // f126/f134/f174; the wider cuff pokes out beside the jacket so the strip shows.
+      const sy = Math.max(0.2, Math.min(L, LMAX * 1.02) / LEG_LEN);
+      const sxz = sy < 0.45 ? Math.min(1.3, 1 + 1.2 * (0.45 - sy)) : 1;
+      lg.scale.set(sxz, sy, sxz);
     } else {
       rider.body.worldToLocal(_bv);
       _bd.set(_bv.x - hx, _bv.y - (HIP_Y + tuckY), _bv.z);
       const L = _bd.length() || 1e-6;
       lg.position.set(hx, HIP_Y + tuckY, 0);
       lg.quaternion.setFromUnitVectors(_DOWN, _bd.multiplyScalar(1 / L));
-      // T15w2: same fifth-of-length floor as the base branch
-      lg.scale.set(1, Math.max(0.2, Math.min(L, LMAX * 1.02) / LEG_LEN), 1);
+      // T15w2: same fifth-of-length floor as the base branch; T15y: same widening when folded
+      const sy = Math.max(0.2, Math.min(L, LMAX * 1.02) / LEG_LEN);
+      const sxz = sy < 0.45 ? Math.min(1.3, 1 + 1.2 * (0.45 - sy)) : 1;
+      lg.scale.set(sxz, sy, sxz);
     }
   }
   rider.body.position.y += tuckY;

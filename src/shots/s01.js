@@ -51,7 +51,12 @@ export default {
     // yaw -PI/2 puts the nose straight at the lens (a round lump); -PI/2-0.5 angles it left.
     // session 28, second pass: 0.5 rad read too side-on (a flat horizontal slab); the original's
     // nose-to-tail screen diagonal is ~35-40 deg, which is a much smaller yaw off front-on.
-    boardYaw: track([[0, 1.271], [9, 1.291], [21, 1.311], [31, 1.301]]),
+    // T25 (typed here for T15y's lean clause): the original's board points straight at us and we
+    // look down onto its deck (+22 deg); this read 16-18 deg off and +6..+8. boardYaw 1.55 and
+    // boardPitch 0.115 through the whole shot met slope and lean in the outside trial (26 Dec)
+    // with every rider check still passing.
+    boardYaw: track([[0, 1.55], [31, 1.55]]),
+    boardPitch: track([[0, 0.115], [31, 0.115]]),
     // T09: the original's arms are BENT (no elbow in the rig): elbows out a little, the mittens
     // held IN FRONT of the chest/waist, overlapping the torso. Spread only tilts the shoulder;
     // the forward swing (pitch ~-1.1) is what brings the mittens over the torso in front view.

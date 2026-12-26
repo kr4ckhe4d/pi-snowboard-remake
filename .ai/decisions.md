@@ -2765,3 +2765,27 @@ final fix commit).
   to split them before touching anything else.
 - scripts/feet-gate.js (97 key frames, the gate's own FEET pixel logic + reach()) runs in ~60 s vs a 4-min
   check and reproduced the gate's feet numbers; scripts/feet-occ.js splits boot/trouser occlusion by body part.
+
+## Session 148 (T15y continue)
+- Tool-vs-change separation DONE (out/check-t15y-toolbase.log: pre-T15y capybara + new tool): its
+  fail set equals r1's on EVERY line except face (toolbase face PASS 85/85, r1 FAIL 7). So the
+  r1 lean/slope/there/touch fails are the NEW tool's own measurements on the OLD rider (T25's
+  lines: lean+slope = S01 board, there/touch = T25's hover/place lines) - NOT a T15y cascade.
+  Only face is the T15y regression. The handoff-147 cascade hypothesis is dead.
+- Option (a) (slide reach legMin + torsoW) TRIED AND REVERTED: it restores the baseline head
+  (face would pass) but swings the body basis u = X - M, and the JACKET - not the head (feet-cover
+  probe: covHead <= 0.05 on every bad frame, covTorso 0.34-0.81) - swings over the boots with it:
+  feet 8 -> 16 misses (out/feet-run3.txt). k = middle(head)-hem is ALSO head-position dependent
+  (REACH in film.mjs), so a moved head would move neck/build too. The face loss under torsoEff is
+  the head solve's to fix (task text: "solve the gaze again there"), not the rig's slide.
+- Trouser bulge kept (bridgeLegs sxz = min(1.3, 1 + 1.2*(0.45 - sy)) for sy < 0.45): replica feet
+  8 -> 7 of 97 (out/feet-run4.txt, AT the cap - no margin; the gate measured 11 of 96 on the same
+  code without the bulge, and its a/b differ from the replica's on 174/444/455 - the gate is the
+  judge, aim for margins). 126 fixed (b 0.08 -> pass), 134 b 0.112 -> 0.269 but a 0.678 -> 0.644
+  (the wider trouser covers boot pixels; the reach cap below should win a back).
+- S01 boardYaw 1.55 / boardPitch 0.115 typed (T25's documented recipe) for the lean clause of
+  T15y's done-when; overlaps T25's S01 item by design (T25 keeps touch/there/S15-498-501).
+  NOT yet verified by a full check (side/steady/place on S01 unverified).
+- New probes: scripts/feet-cover.js (per-frame covHead/covTorso/covLegs/covBody over the boots -
+  WORKS; paint then SEEK again, a bare re-draw reads the stale canvas) and scripts/feet-diag.js
+  (same stale-canvas bug in its a/b columns - the sy/sxz columns are valid; do not trust its rest).
