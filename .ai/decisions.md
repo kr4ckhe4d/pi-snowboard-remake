@@ -5026,3 +5026,11 @@ S14 f477 row width -> T21 review.
   info().glow reads 0 there, so it is the model's unlit text colour from T12/T14, not a T41 reset bug. Residual.
 - S12's snow field was zeroed to factors 1 and re-solved (three rounds, 52 s); the pre-zero field is backed up at
   out/snow-field-backup-s263.js in case a later session wants the old fit back.
+- s265: T42 "length along the curve" decoded: it is the rider's OWN arc-length position on the
+  track curve (out/t42-curve-probe.mjs: rider hill pos via the inverse of forestMatrix WITH the
+  /.z divide, projected on the 66-spot curve; L = 25.002; the table matches his projection within
+  ~0.1 at every table frame). The band therefore spans curve parameter [0, TRACK_END(f) - 0.05].
+- s265: the crumb mask bug: fa/fc must be RELATIVE to the track middle (new aCen attribute);
+  dot(hp, perp) on ABSOLUTE hill coords (~19 m from the origin) put every fragment ~600 cells
+  off the middle and the mask died at zero (proved in-page: a red overwrite at the same anchor
+  showed the injection works, so the math was the dead part).

@@ -2,7 +2,7 @@
 // With ?film=1 the page is only a 720x1280 canvas that never draws by itself; the tool calls
 // seek(t, {samples}) and measures window.__film. Without it the page is the player.
 import * as THREE from "three";
-import { FPS, DURATION, shotAt, clamp } from "./timeline.js";
+import { FPS, DURATION, shotAt, clamp, trackLinear } from "./timeline.js";
 import { buildScene, SNOW_COLOR } from "./scene.js";
 import { makeSky } from "./sky.js";
 import { makeSnow } from "./snow.js";
@@ -32,7 +32,7 @@ import { shadeFill } from "./shadefill.js";
 import { SNOW_FIELD } from "./snow-field.js";
 import { backgroundGroup, updateBackground, bgCache } from "./background.js";
 import { sceneryAt } from "./scenery.js";
-import { HILL_PRESENTS, rulePlace, forestMatrix, projectHill } from "./hillview.js";
+import { HILL_PRESENTS, rulePlace, forestMatrix, projectHill, buildTrackData, updateTrackBand } from "./hillview.js";
 import SHOT_MODULES from "./shots/index.js";
 
 const W = 720, H = 1280;
@@ -377,9 +377,11 @@ let moundMat = null;
         if (v.y <= cut) { x1 = Math.min(x1, v.x); x2 = Math.max(x2, v.x); z1 = Math.min(z1, v.z); z2 = Math.max(z2, v.z); }
       }
     });
-    const rx = Math.max(0.1, (x2 - x1) / 2), rz = Math.max(0.1, (z2 - z1) / 2);
-    const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
-    const sup = name === "gift" || name === "house" ? 9 : 0;
+    let rx = Math.max(0.1, (x2 - x1) / 2), rz = Math.max(0.1, (z2 - z1) / 2);
+    let cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+    // T42: the house's ring follows the WALLS, not the roof, the sills and the porch - under
+    // S12's high camera the roof-shaped ring read as a grey pit at its foot (f444-463)
+    if (name === "house") { cx = 0; cz = 0.005; rx = 0.28; rz = 0.24; }    const sup = name === "gift" || name === "house" ? 9 : 0;
     const outline = t => {
       const c = Math.cos(t), s = Math.sin(t);
       if (!sup) return [rx * c, rz * s];
@@ -445,6 +447,82 @@ let moundMat = null;
     scene.add(lp);
     lips[name] = lp;
   }
+}
+// T42: THE TRACK - the band painted on the hill snow. src/hillview.js builds the hill-space grid
+// once (rows every 0.015 along the task's curve, twelve columns across, the factor of the kind
+// as vertex colours); every frame the rule's homography brings every point into the scene and
+// the band ends under his board (TRACK_END minus 0.05). The material is a clone of the ground's
+// WITHOUT the maps (field, shade and lumps stay in), a little in front, seen from both sides;
+// the crumbs ride the same shader (sparse bright lumps 0.03 long over a 0.016 grain)
+const TRACK_END = trackLinear([
+  [393, 20.4], [396, 20.52], [399, 20.58], [402, 20.68], [405, 20.71], [408, 20.83],
+  [411, 21.33], [414, 21.76], [417, 22.51], [420, 23.03], [423, 23.69], [426, 24.24],
+  [429, 24.46], [432, 24.66], [438, 24.78], [444, 24.87], [450, 24.92], [454, 24.92],
+]);
+// T42: the powder's blue shade on the snow: in from f389 to f395, 0.3 of it from f405 to f412,
+// gone at f422
+const POWDER_SHADE = trackLinear([[389, 0], [395, 1], [405, 1], [412, 0.3], [422, 0]]);
+let trackBand = null;
+{
+  const data = buildTrackData();
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(data.n * 3);
+  for (let i = 0; i < data.n; i++) pos[i * 3 + 1] = -50;
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+  geo.setAttribute("color", new THREE.BufferAttribute(data.fac, 3));
+  geo.setAttribute("aTan", new THREE.BufferAttribute(data.tan, 2));
+  geo.setAttribute("aStr", new THREE.BufferAttribute(data.str, 1));
+  geo.setAttribute("aCen", new THREE.BufferAttribute(data.cen, 2));
+  geo.setIndex(data.index);
+  const mat = ground.material.clone();
+  const gOBC = ground.material.onBeforeCompile;
+  mat.onBeforeCompile = sh => {
+    gOBC(sh);
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", "#include <common>\nattribute vec2 aTan;\nattribute float aStr;\nattribute vec2 aCen;\nvarying vec2 vTan;\nvarying float vStr;\nvarying vec2 vCen;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvTan = aTan;\nvStr = aStr;\nvCen = aCen;");
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec2 vTan;\nvarying float vStr;\nvarying vec2 vCen;\nfloat t42h(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }")
+      .replace("#include <color_fragment>", `#include <color_fragment>
+  // T42: crumbs on the track - sparse bright lumps 0.03 long, each with a small dark side over
+  // a finer grain of 0.016, within 0.085 of the middle fading to both sides, by the kind's
+  // strength; a pure function of the hill place (uForestH sends the world point back to it)
+  {
+    vec3 hl = uForestH * vec3(vWPos.x, vWPos.z, 1.0);
+    vec2 hp = hl.xy / hl.z;
+    vec2 tn = normalize(vTan + vec2(1e-6, 0.0));
+    // the along and across coordinates are RELATIVE to the track's middle (vCen), not to the
+    // world origin: the hill's middle is ~19 m from the origin, so an absolute dot product put
+    // every fragment hundreds of cells off the middle and the mask died at zero
+    vec2 rel = hp - vCen;
+    float fa = dot(rel, tn) / 0.03;
+    float fc = dot(rel, vec2(-tn.y, tn.x)) / 0.03;
+    float h = t42h(floor(vec2(fa, fc)));
+    float lump = 0.0;
+    if (h > 0.60) {
+      vec2 fr = fract(vec2(fa, fc));
+      float prof = 1.0 - abs(2.0 * fr.y - 1.0);
+      lump = prof * (2.0 * fr.x - 1.0) * (0.4 + 0.6 * prof);
+    }
+    float grain = (t42h(floor(hp / 0.016)) - 0.5) * 1.4;
+    float c = clamp(1.8 * lump + 0.6 * grain, -1.5, 1.5);
+    float mask = clamp(1.0 - abs(fc) / 2.833, 0.0, 1.0);
+    diffuseColor.rgb *= 1.0 + vStr * c * mask;
+  }`);
+  };
+  mat.vertexColors = true;
+  mat.map = null;
+  mat.normalMap = null;
+  mat.polygonOffset = true;
+  mat.polygonOffsetFactor = -2;
+  mat.polygonOffsetUnits = -4;
+  mat.side = THREE.DoubleSide;
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.frustumCulled = false;
+  mesh.receiveShadow = true;
+  mesh.visible = false;
+  scene.add(mesh);
+  trackBand = { mesh, data };
 }
 // T37: the gate-post heaps are mounds in a clone of the ground's material without its maps
 // (like ringMat), so the field colours them too; the shared onBeforeCompile gives them the
@@ -803,8 +881,16 @@ function applyShot(mod, t) {
     }
     forest.h.value.copy(forestMatrix(tf0, camera));
     forest.on.value = 1;
+    // T42: the track band follows the rule every frame and ends under his board
+    snowFx.powderShade.value = POWDER_SHADE(tf0);
+    if (trackBand) {
+      trackBand.mesh.visible = true;
+      updateTrackBand(trackBand.mesh, trackBand.data, tf0, camera, TRACK_END(tf0) - 0.05);
+    }
   } else {
     forest.on.value = 0;
+    snowFx.powderShade.value = 0;
+    if (trackBand) trackBand.mesh.visible = false;
   }
   // T03d2: per-shot prop scale. The map props (S16/S17 house, wreath, banners) read at another
   // scale than the world shots; every frame every object gets its scale back from the shot, so

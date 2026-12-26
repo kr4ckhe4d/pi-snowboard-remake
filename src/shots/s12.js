@@ -11,10 +11,9 @@ export default {
   // src/hillview.js by the rule, anew in every frame (the old place/scale windows are gone)
   hillView: true,
   fx: {
-    // T15h2: the fan belongs to 398-414 (the original's 426-444 show no plume, and the old
-    // 22-frame life left a veil over the rider at 444). T41: the pale groove line is gone -
-    // T42 paints the real track and the powder
-    spray: [{ f0: 398, f1: 414, n: 300, life: 16, size: 0.2, push: 1.8, lift: 1.6, grav: 2.2, lat: 0.8, turb: 1.1, op: 0.35, seed: 121 }],
+    // T42: the old spray fan is gone - the powder at the beanie bend is the hill cloud in
+    // src/effects.js (thrown f388-f405 at the task's spots, rule-placed every frame), and the
+    // track behind him is src/hillview.js's band (T42)
   },
   cast: ["rider", "beanie", "wreath", "house", "banner2026", "bell", "bauble", "gift", "snowman", "stocking"],
   fov: 40,
@@ -77,7 +76,9 @@ export default {
     // T15w s136: build - the rider gate reads the head x0.82 at 393; grow the whole rider there,
     // pinned back to 1 by 399 so the other S12 keys do not move
     build: trackLinear([[393, 1.22], [399, 1]]),
-    pos: track([[393, [0.74, 0.07, -1.12]], [399, [0.67, 0.13, -0.73]], [405, [0.62, -0.1, -0.42]], [414, [-2.61, 0.05, 2.96]], [426, [-0.3, -0.1, -22.69]], [435, [-2.3, 0, -20.6]], [444, [-2.21, 0.18, -20.34]], [450, [-2.31, -0.07, -20.62]], [454, [-2.25, -0.02, -20.34]]]),
+    // T42: HIS WAY - the new keys put him BEHIND the house at 432-438 (head over the left half
+    // of the roof, the chimney in front); the old ones stay except 435, and 426/444/450 kept
+    pos: track([[393, [0.74, 0.07, -1.12]], [399, [0.67, 0.13, -0.73]], [405, [0.62, -0.1, -0.42]], [414, [-2.61, 0.05, 2.96]], [417, [-2.41, 0.03, -1.14]], [420, [-1.29, -0.03, -9.87]], [423, [-0.43, -0.08, -18.51]], [426, [-0.3, -0.1, -22.69]], [429, [-0.76, -0.08, -22.88]], [432, [-1.47, -0.05, -22.49]], [435, [-2.01, 0, -21.84]], [438, [-2.18, 0.07, -21.22]], [441, [-2.09, 0.14, -20.81]], [444, [-2.21, 0.18, -20.34]], [447, [-2.15, 0.055, -20.48]], [449, [-2.24, -0.05, -20.6]], [450, [-2.31, -0.07, -20.62]], [454, [-2.25, -0.02, -20.34]]]),
     // T10 session 31: lean down at the first beats - the lean swing lifts a boot sole through
     // the deck (no ankle joint) and the remake read black sole plates under the board
     // T15g1: the crouch of the dive (original up 0.99-1.18 at 426-454). Session 73: the fold
@@ -113,9 +114,10 @@ export default {
     // T15g1 session 72: the old dips (426 0.8, 444 0.69, 450/454 0.7) read the head high with the
     // new build; the rebuilt body still reads ~15% big at 444/450 (boxes x1.51), so a PARTIAL
     // flat 0.85 over 426-454 comes back on both channels (same track: steady ratio 1)
-    riderScale: track([[393, 1], [420, 1], [426, 0.85], [454, 0.85]]),
+    // T42: the dive's own scale - he grows as the hill camera comes round the house (429-441)
+    riderScale: track([[393, 1], [420, 1], [426, 0.85], [429, 1.021], [432, 1.061], [435, 1.037], [438, 0.994], [441, 0.875], [444, 0.85], [454, 0.85]]),
     // T10d: boardScale := riderScale so the steady gate's length ratio is 1
-    boardScale: track([[393, 1], [420, 1], [426, 0.85], [454, 0.85]]),
+    boardScale: track([[393, 1], [420, 1], [426, 0.85], [429, 1.021], [432, 1.061], [435, 1.037], [438, 0.994], [441, 0.875], [444, 0.85], [454, 0.85]]),
     // T10: 393/399 the carve round the beanie with ONE mitten bent up beside the head (the sheet
     // shows it picture-RIGHT with the face to the camera: armR, session 30 had it mirrored);
     // 405 a mitten in front of the chest; the high view and the dive read the arms at the sides

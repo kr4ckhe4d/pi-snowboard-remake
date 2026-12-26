@@ -7,12 +7,14 @@
 // picture every time.
 import * as THREE from "three";
 import { hash1 } from "./rng.js";
+import { forestMatrix, hillBasis, F1, m3inv } from "./hillview.js";
 
 // the three jumps of the clip (same windows as main.js / tools): the groove stops at their
 // edges and the trick that pins the board to the snow is off inside them
 const JUMPS = [[167, 184], [346, 360], [503, 516]];
 const inJump = f => JUMPS.some(([a, b]) => f >= a - 2 && f <= b + 2);
 const smooth01 = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+const clamp01 = x => (x <= 0 ? 0 : x >= 1 ? 1 : x);
 const _v1 = new THREE.Vector3();
 
 function canvasTex(size, draw) {
@@ -263,10 +265,11 @@ const emit = (pc, i, x, y, z, s, a) => {
 
 export function makeEffects() {
   const group = new THREE.Group();
-  const spray = pointCloud(900, softTex(), false, "#ffffff");
+  const spray = pointCloud(4000, softTex(), false, "#ffffff");
   // T15f: the original's spray is GRAINS at the cutting edge (reference/objects/spray.jpg), not
   // a soft cloud: crisp small dots in their own pool, a few soft puffs right at the edge
-  const sprayGrain = pointCloud(600, grainTex(), false, "#ffffff");
+  // T42: the pools carry S12's hill powder too (1500 puffs + 1380 grains), hence 4000 each
+  const sprayGrain = pointCloud(4000, grainTex(), false, "#ffffff");
   const crumb = pointCloud(240, softTex(), false, "#fbfcfe");
   const mist = pointCloud(180, softTex(), false, "#f2f5fa");
   // T15: the S10 cloud is round white grains (the original shows no star shapes there),
@@ -530,6 +533,80 @@ export function makeEffects() {
         const tw = 0.2 + 0.8 * Math.pow(Math.max(Math.sin(tf * 0.19 + ph * 5), 0), 6);
         emit(spark, spark.used, px, py, pz, 0.05 + 0.05 * hash1(j + l.seed * 3), l.g * tw * 0.9);
         spark.used++;
+      }
+    }
+
+    // T42: the powder at the beanie bend lives ON THE HILL (the rule of T41): one cloud thrown
+    // f388-f405 at the task's spots, every particle's hill place brought into the scene by the
+    // rule's homography (the inverse of forestMatrix) anew in every frame; heights and sizes in
+    // hill units x the rule's factor. 1500 soft puffs (melt into one cloud) + 1200 sharp grains
+    // + 180 brighter ones flying 1.5 times as far. A pure function of t
+    spray.mat.uniforms.uColor.value.set(mod.hillView && tf >= 387 && tf <= 422 ? "#fff0ec" : "#ffffff");
+    if (mod.hillView && tf >= 387 && tf <= 422) {
+      const Mf = forestMatrix(tf, camera);
+      const fe = Mf.elements; // stored column-major, set() took row-major: row r = [e[r], e[3+r], e[6+r]]
+      const Hi = m3inv([fe[0], fe[3], fe[6], fe[1], fe[4], fe[7], fe[2], fe[5], fe[8]]);
+      const hb = hillBasis(tf);
+      const ce = camera.matrixWorld.elements;
+      const cpx = ce[12], cpy = ce[13], cpz = ce[14];
+      const cfx = -ce[8], cfy = -ce[9], cfz = -ce[10];
+      const F2 = 640 / Math.tan((camera.fov * Math.PI) / 360);
+      const SPOT = [[386, 1.95, 19.28], [393, 1.94, 19.31], [396, 1.92, 19.34], [399, 1.88, 19.39], [402, 1.8, 19.45], [405, 1.72, 19.48], [408, 1.56, 19.52]];
+      const spotAt = f => {
+        let i = 0;
+        while (i < SPOT.length - 2 && f > SPOT[i + 1][0]) i++;
+        const [fa, xa, za] = SPOT[i], [fb, xb, zb] = SPOT[i + 1];
+        const t = clamp01((f - fa) / (fb - fa));
+        return [xa + (xb - xa) * t, za + (zb - za) * t];
+      };
+      for (let i = 0; i < 2880; i++) {
+        const isPuff = i < 1500;
+        const j = isPuff ? i : i - 1500;
+        const seed = 900 + i * 7;
+        const r1 = hash1(seed + 1), r2 = hash1(seed + 2), r3 = hash1(seed + 3);
+        const r4 = hash1(seed + 4), r5 = hash1(seed + 5), r6 = hash1(seed + 6);
+        const te = 388 + 17 * r1;
+        const life = 11 * (0.7 + 0.6 * r2);
+        const age = tf - te;
+        if (age < 0 || age > life) continue;
+        const u = age / life;
+        const [ex, ez] = spotAt(te);
+        // the direction 20 degrees from +x towards -z, +-30
+        const ang = (20 + (r3 - 0.5) * 60) * Math.PI / 180;
+        let D = 0.02 + 0.22 * Math.pow(r4, 1.4);
+        if (!isPuff) D *= 1.5;
+        const dist = D * (1 - Math.pow(1 - u, 1.8)); // quick at first, then slowing
+        const Hh = (0.04 + 0.23 * r5) * (0.4 + 0.6 * Math.min(1, D / 0.24)); // the far ones higher
+        const y = Hh * 4 * u * (1 - u);
+        const ox = Math.cos(ang) * dist, oz = -Math.sin(ang) * dist;
+        const rx = ex - hb.pos.x, ry = -hb.pos.y, rz = ez - hb.pos.z;
+        const depth = rx * hb.fwd.x + ry * hb.fwd.y + rz * hb.fwd.z;
+        if (depth <= 0.05) continue;
+        const pu = 360 + F1 * (rx * hb.right.x + ry * hb.right.y + rz * hb.right.z) / depth;
+        const pv = 640 - F1 * (rx * hb.up.x + ry * hb.up.y + rz * hb.up.z) / depth;
+        if (pu < -170 || pu > 890 || pv < -20 || pv > 1400) continue;
+        const w0 = Hi[0] * ex + Hi[1] * ez + Hi[2];
+        const w1 = Hi[3] * ex + Hi[4] * ez + Hi[5];
+        const w2 = Hi[6] * ex + Hi[7] * ez + Hi[8];
+        if (Math.abs(w2) < 1e-6) continue;
+        const sx = w0 / w2, sz = w1 / w2;
+        const ds = (sx - cpx) * cfx - cpy * cfy + (sz - cpz) * cfz;
+        if (ds > 160) continue;
+        const s = (F1 / depth) * (ds / F2);
+        const px = sx + (Hi[0] * ox + Hi[1] * oz) / w2;
+        const pz = sz + (Hi[3] * ox + Hi[4] * oz) / w2;
+        const py = 0.01 + y * s;
+        const fade = smooth01(u / 0.08) * (1 - smooth01((u - 0.72) / 0.28));
+        if (isPuff) {
+          emit(spray, spray.used, px, py, pz, 0.020 * (0.6 + 0.8 * r6) * (1 + 0.9 * u) * s, 0.20 * (0.5 + 0.5 * r6) * fade);
+          spray.used++;
+        } else if (j < 1200) {
+          emit(sprayGrain, sprayGrain.used, px, py, pz, 0.0044 * s, 0.55 * fade);
+          sprayGrain.used++;
+        } else {
+          emit(sprayGrain, sprayGrain.used, px, py, pz, 0.004 * s, 0.9 * fade);
+          sprayGrain.used++;
+        }
       }
     }
 

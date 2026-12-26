@@ -106,6 +106,8 @@ export function buildScene() {
     // src/trail.js MAP_BUMPS by main.js) and the amount (1 in S16/S17, 0 everywhere else)
     bumpAmt: { value: 0 },
     bumps: { value: Array.from({ length: 12 }, () => new THREE.Vector4(0, 0, 1, 0)) },
+    // T42: the powder's blue shade on the hill snow, 0 outside S12
+    powderShade: { value: 0 },
   };
   // T18a step 7: the far haze - trees and hills only (their materials carry userData.fogKeep;
   // main.js turns fog off on everything else once, at init)
@@ -217,6 +219,7 @@ export function buildScene() {
     sh.uniforms.uForestH = forest.h;
     sh.uniforms.uForestOn = forest.on;
     sh.uniforms.uForestEW = forest.ew;
+    sh.uniforms.uPowderShade = snowFx.powderShade;
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nvarying vec4 vClip;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos = (modelMatrix * vec4(position, 1.0)).xyz;")
@@ -255,6 +258,7 @@ uniform vec4 uBumps[12];
 uniform float uBumpAmt;
 uniform mat3 uForestH;
 uniform float uForestOn;
+uniform float uPowderShade;
 uniform vec2 uForestEW[56];
 float h21(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -370,7 +374,14 @@ float ghash(vec2 c) {
       vec2 Q = C + A * ql.x + B * ql.y;
       vec2 w = inside > 0.5 ? vec2(0.0) : vWPos.xz - Q;
       vec2 toCam = normalize(uBoardCam.xy - Q + vec2(1e-6, 0.0));
-      float d = length(vec2(max(dot(w, toCam), 0.0) / uBoardCam.z, abs(dot(w, B)) / uBoardCam.w));
+      // T42: the way AWAY from the camera counts too, divided by 0.05: the old distance took
+      // only the part towards the camera, so behind the board - along its own axis, where the
+      // way away from us never faded - the contact line ran on across the whole picture
+      // (S12 f414-450). The length of all three parts together: towards, away, across
+      float dTow = max(dot(w, toCam), 0.0) / uBoardCam.z;
+      float dAway = max(-dot(w, toCam), 0.0) / 0.05;
+      float dCross = abs(dot(w, B)) / uBoardCam.w;
+      float d = length(vec3(dTow, dAway, dCross));
       float lift = max(0.0, uBoardTH.x + uBoardTH.y * ql.x - abs(uBoardTH.z) * HW
         + 0.53 * max(0.0, abs(ql.x) - uBoardTH.w));
       cb = 0.90 * exp(-d) * exp(-lift / 0.06) * uBoardRect.z;
@@ -433,6 +444,13 @@ float ghash(vec2 c) {
     float fw = mix(feA.y, feB.y, ff);
     float fk = 1.0 - smoothstep(fe - fw, fe + fw, hill.x);
     diffuseColor.rgb *= mix(vec3(1.0), vec3(0.32, 0.42, 0.58), fk * uForestOn);
+    // T42: the powder's blue shade on the snow - an oval round (2.10 19.30) of the hill, half
+    // axes 0.25 in x and 0.14 in z (z + 0.15 (x - 2.10) instead of z): the snow x (0.36 0.43
+    // 0.62) inside 0.45 of it, nothing outside 1.25. The strength rides uPowderShade (main.js:
+    // in from f389 to f395, 0.3 of it from f405 to f412, gone at f422)
+    float pq = length(vec2((hill.x - 2.10) / 0.25, ((hill.y + 0.15 * (hill.x - 2.10)) - 19.30) / 0.14));
+    float pk = (1.0 - smoothstep(0.45, 1.25, pq)) * uPowderShade;
+    diffuseColor.rgb *= mix(vec3(1.0), vec3(0.36, 0.43, 0.62), pk);
   }
   // T37: the picture-space colour field on top of everything above (S02 keeps its hand-typed
   // ellipses and the field comes on them); the solver fits it, all-1 until then

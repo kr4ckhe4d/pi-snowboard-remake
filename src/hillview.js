@@ -41,7 +41,7 @@ const HILL_CAM = track([
 
 // the hill camera's basis at frame f: fwd = (sin yaw cos pitch, -sin pitch, -cos yaw cos pitch),
 // right = (cos yaw, 0, sin yaw), up = cross(right, fwd)
-function hillBasis(f) {
+export function hillBasis(f) {
   const v = HILL_CAM(f);
   const Y = v[4] * DEG, P = v[3] * DEG;
   const pos = new THREE.Vector3(v[0], v[1], v[2]);
@@ -62,7 +62,7 @@ export function projectHill(f, hx, hz) {
 
 // the shot's own camera, read from its world matrix (applyShot has just written it): the rule
 // needs its position, its three axes and its focal length F2 = 640 / tan(fov / 2)
-function sceneCam(camera) {
+export function sceneCam(camera) {
   const e = camera.matrixWorld.elements;
   return {
     pos: new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld),
@@ -110,7 +110,7 @@ function m3mul(A, B) {
   for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) C[i * 3 + j] = A[i * 3] * B[j] + A[i * 3 + 1] * B[3 + j] + A[i * 3 + 2] * B[6 + j];
   return C;
 }
-function m3inv(A) {
+export function m3inv(A) {
   const [a, b, c, d, e, f, g, h, i] = A;
   const det = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
   const s = 1 / det;
@@ -220,6 +220,140 @@ export function updateHillDecor(g, tf, camera) {
 }
 
 const _m = new THREE.Matrix4(), _v = new THREE.Vector3(), _s = new THREE.Vector3();
+
+// ---- T42: THE TRACK - a band painted on the hill snow. Its middle runs smoothly through the
+// task's 66 spots (gate to house); rows every 0.015 along it, twelve columns across (+ is to the
+// left of the way down). Built ONCE in hill space; every frame the rule's homography (the
+// inverse of forestMatrix) brings every point into the scene at y 0.012, rows past the band end
+// or out of the hill camera's picture go to y -50. The band ends under his board: the length
+// along the curve is main.js's TRACK_END track minus 0.05
+export const TRACK_SPOTS = [
+  [-0.27, 10.12], [0.02, 10.34], [0.28, 10.52], [0.37, 10.72], [0.33, 10.95], [0.24, 11.23],
+  [0.03, 11.47], [-0.31, 11.7], [-0.72, 11.9], [-0.96, 12.05], [-1.1, 12.25], [-1.15, 12.49],
+  [-1.06, 12.74], [-0.86, 12.96], [-0.51, 13.14], [0.04, 13.36], [0.4, 13.49], [0.72, 13.62],
+  [0.9, 13.8], [0.83, 14.12], [0.64, 14.34], [0.22, 14.53], [-0.32, 14.7], [-0.86, 14.84],
+  [-1.18, 14.96], [-1.45, 15.13], [-1.58, 15.37], [-1.55, 15.55], [-1.4, 15.73], [-1.05, 15.93],
+  [-0.51, 16.05], [0.03, 16.18], [0.5, 16.27], [0.86, 16.37], [1.2, 16.5], [1.38, 16.68],
+  [1.33, 16.86], [1.12, 17.06], [0.67, 17.24], [0.03, 17.37], [-0.6, 17.48], [-1.24, 17.62],
+  [-1.6, 17.75], [-1.85, 17.87], [-1.96, 18.01], [-1.95, 18.17], [-1.78, 18.33], [-1.41, 18.46],
+  [-0.87, 18.59], [0.04, 18.75], [0.77, 18.87], [1.35, 18.98], [1.62, 19.07], [1.77, 19.17],
+  [1.82, 19.29], [1.76, 19.42], [1.6, 19.53], [1.31, 19.65], [0.77, 19.8], [0.04, 19.88],
+  [-0.6, 19.96], [-1.34, 20.05], [-1.74, 20.12], [-2.02, 20.24], [-2.22, 20.42], [-2.31, 20.6],
+];
+export const TRACK_COLS = [-0.13, -0.085, -0.062, -0.045, -0.022, 0, 0.022, 0.045, 0.062, 0.085, 0.11, 0.15];
+const TRACK_ROW = 0.015;
+// the kind of piece by length along the curve, mixed evenly in between; F to the end
+const TRACK_KIND_AT = [
+  [0, "E"], [0.36, "B"], [1.14, "B"], [1.44, "A"], [2.7, "A"], [3, "C"], [3.4, "C"], [3.68, "D"],
+  [4, "D"], [4.7, "E"], [5.5, "E"], [5.94, "B"], [6.3, "B"], [6.8, "A"], [8.5, "A"], [8.85, "C"],
+  [9.2, "C"], [9.48, "D"], [9.8, "D"], [10.6, "E"], [11.9, "E"], [12.3, "B"], [12.8, "B"],
+  [13.2, "A"], [15.8, "A"], [16.15, "C"], [16.42, "C"], [16.66, "D"], [17, "D"], [17.8, "E"],
+  [19.98, "E"], [20.34, "B"], [20.82, "B"], [21.23, "F"],
+];
+// the factor on the snow across the twelve columns, per kind
+const TRACK_FAC = {
+  A: [1, 1, 1, 0.93, 0.68, 0.55, 0.58, 0.9, 1.02, 1, 1, 1],
+  B: [1, 1, 1, 0.94, 0.64, 0.5, 0.58, 0.94, 1.05, 1.04, 1.02, 1],
+  C: [1, 1, 0.95, 0.72, 0.47, 0.5, 0.8, 1.06, 1.14, 1.13, 1.05, 1],
+  D: [1, 1, 1, 1, 1, 1.04, 1.1, 1.14, 1.12, 1.06, 1, 1],
+  E: [1, 1, 1, 0.98, 0.95, 0.98, 1.03, 1.03, 1, 1, 1, 1],
+  F: [1, 0.85, 0.66, 0.7, 0.9, 1.03, 1.05, 1.04, 1.02, 1, 1, 1],
+};
+const TRACK_CRUMB = { A: 0.1, B: 0.06, C: 0.05, D: 0.1, E: 0.16, F: 0.2 };
+
+// the grid once, in hill space: position (x z), lateral offset, arc length, tangent, crumb
+// strength and the vertex colour of the factor (a q below 1 -> q, q^1.04, q^0.86)
+export function buildTrackData() {
+  const P = TRACK_SPOTS.map(([x, z]) => new THREE.Vector3(x, 0, z));
+  const curve = new THREE.CatmullRomCurve3(P, false, "catmullrom", 0.5);
+  const dense = [];
+  for (let i = 0; i <= 900; i++) dense.push(curve.getPoint(i / 900));
+  const cum = [0];
+  for (let i = 1; i < dense.length; i++) cum.push(cum[i - 1] + dense[i].distanceTo(dense[i - 1]));
+  const L = cum[cum.length - 1];
+  const at = len => {
+    let lo = 0, hi = cum.length - 1;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < len) lo = m + 1; else hi = m; }
+    const i1 = lo, i0 = Math.max(0, lo - 1);
+    const f = (len - cum[i0]) / Math.max(1e-9, cum[i1] - cum[i0]);
+    const p = new THREE.Vector3().lerpVectors(dense[i0], dense[i1], f);
+    const t = new THREE.Vector3().subVectors(dense[Math.min(dense.length - 1, i1 + 1)], dense[Math.max(0, i0 - 1)]).normalize();
+    return { p, t };
+  };
+  const rows = Math.floor(L / TRACK_ROW);
+  const cols = TRACK_COLS.length;
+  const n = (rows + 1) * cols;
+  const hill = new Float32Array(n * 2), lat = new Float32Array(n), lenA = new Float32Array(n);
+  const tan = new Float32Array(n * 2), str = new Float32Array(n), fac = new Float32Array(n * 3);
+  const cen = new Float32Array(n * 2);
+  let vi = 0;
+  for (let r = 0; r <= rows; r++) {
+    const Lr = Math.min(L, r * TRACK_ROW);
+    const { p, t } = at(Lr);
+    // left of the way down: up x dir = (dz, -dx)
+    const px = t.z, pz = -t.x;
+    let k1 = TRACK_KIND_AT[0][1], k2 = k1, ft = 0;
+    for (let i = 0; i < TRACK_KIND_AT.length - 1; i++) {
+      const [la, ka] = TRACK_KIND_AT[i], [lb, kb] = TRACK_KIND_AT[i + 1];
+      if (Lr >= la && Lr <= lb) { k1 = ka; k2 = kb; ft = lb > la ? (Lr - la) / (lb - la) : 0; break; }
+    }
+    if (Lr >= TRACK_KIND_AT[TRACK_KIND_AT.length - 1][0]) { k1 = k2 = "F"; ft = 0; }
+    const FA = TRACK_FAC[k1], FB = TRACK_FAC[k2];
+    const s1 = TRACK_CRUMB[k1], s2 = TRACK_CRUMB[k2];
+    for (let c = 0; c < cols; c++) {
+      const off = TRACK_COLS[c];
+      hill[vi * 2] = p.x + px * off; hill[vi * 2 + 1] = p.z + pz * off;
+      cen[vi * 2] = p.x; cen[vi * 2 + 1] = p.z;
+      lat[vi] = off; lenA[vi] = Lr;
+      tan[vi * 2] = t.x; tan[vi * 2 + 1] = t.z;
+      const q = FA[c] + (FB[c] - FA[c]) * ft;
+      fac[vi * 3] = q; fac[vi * 3 + 1] = Math.pow(q, 1.04); fac[vi * 3 + 2] = Math.pow(q, 0.86);
+      str[vi] = s1 + (s2 - s1) * ft;
+      vi++;
+    }
+  }
+  const index = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols - 1; c++) {
+    const a = r * cols + c, b = a + 1, d = a + cols, e = d + 1;
+    index.push(a, d, b, b, d, e);
+  }
+  return { n, rows, cols, hill, lat, len: lenA, tan, str, fac, cen, index, L };
+}
+
+// every frame: every grid point through the rule's homography (the inverse of forestMatrix),
+// the hill camera's picture window and the 160 m cap of the rule; rows out of sight at y -50
+export function updateTrackBand(mesh, data, f, camera, bandEnd) {
+  const M = forestMatrix(f, camera);
+  const e = M.elements; // stored column-major, set() took row-major: row r = [e[r], e[3+r], e[6+r]]
+  const Hi = m3inv([e[0], e[3], e[6], e[1], e[4], e[7], e[2], e[5], e[8]]);
+  const hb = hillBasis(f);
+  const sc = sceneCam(camera);
+  const pos = mesh.geometry.attributes.position.array;
+  for (let i = 0; i < data.n; i++) {
+    let X = 0, Z = 0, Y = -50;
+    if (data.len[i] <= bandEnd) {
+      const hx = data.hill[i * 2], hz = data.hill[i * 2 + 1];
+      const rx = hx - hb.pos.x, ry = -hb.pos.y, rz = hz - hb.pos.z;
+      const depth = rx * hb.fwd.x + ry * hb.fwd.y + rz * hb.fwd.z;
+      if (depth > 0.05) {
+        const u = 360 + F1 * (rx * hb.right.x + ry * hb.right.y + rz * hb.right.z) / depth;
+        const v = 640 - F1 * (rx * hb.up.x + ry * hb.up.y + rz * hb.up.z) / depth;
+        if (u >= -170 && u <= 890 && v >= -20 && v <= 1400) {
+          const w0 = Hi[0] * hx + Hi[1] * hz + Hi[2];
+          const w1 = Hi[3] * hx + Hi[4] * hz + Hi[5];
+          const w2 = Hi[6] * hx + Hi[7] * hz + Hi[8];
+          if (Math.abs(w2) > 1e-6) {
+            const sx = w0 / w2, sz = w1 / w2;
+            const ds = (sx - sc.pos.x) * sc.fwd.x - sc.pos.y * sc.fwd.y + (sz - sc.pos.z) * sc.fwd.z;
+            if (ds <= 160) { X = sx; Z = sz; Y = 0.012; }
+          }
+        }
+      }
+    }
+    pos[i * 3] = X; pos[i * 3 + 1] = Y; pos[i * 3 + 2] = Z;
+  }
+  mesh.geometry.attributes.position.needsUpdate = true;
+}
 
 // the quaternions of the hill trees (one yaw each, deterministic), built once with the group
 export function hillTreeQuats() {
