@@ -1,102 +1,109 @@
 # Handoff
 
-## Current state (session 149 end)
+## Current state (session 150 end)
 
-**T15y is [~].** Two committed changes this session (55ad455, ddb4fff), both verified by full check
-(out/check-t15y-r2.log and r3.log):
+**T15y is [~]. The feet gate PASSES (7/96, cap 7) - committed 5fefb07, verified by the FULL check
+out/check-t15y-s150-r1.log.** Two changes in `src/models/capybara.js`:
 
-1. **Head re-solve (the face fix) - DONE and typed.** `node scripts/solve-head.mjs` FULL (85 frames,
-   7 chunks, ~12 s; one Chrome launch per chunk, Newton runs inside the page; "predicted gate fails
-   0 of 85"), then `node scripts/type-head.mjs` keyed headNod/headTurn/headTilt into s01-s15. The
-   s147 slide had moved the head basis uq4, so the old typed tracks read T ~0.14 too high; re-solving
-   under the new rig fixed it. check r2/r3: **face PASS 85/85** (was FAIL 7), portrait PASS 10.5
-   (limit 11.2, thin), place/posture/rider/neck/legs/build unchanged. `--only` also solves 0 fails but
-   was NOT typed (typed tracks must come from a FULL solve - prev-chain).
-2. **S01 board (boardYaw 1.55 / boardPitch 0.115, typed s148) VERIFIED:** check r2 **lean PASS**
-   (1 of 64, f9 +12 vs +22 within 15) and **slope PASS** (2 of 84, the 498/501 S15 end-on at the cap).
-3. **Trouser reach cap** (`src/models/capybara.js` bridgeLegs, BOTH branches):
-   `const sy = Math.max(0.12, (Math.min(L, LMAX * 1.02) - 0.02) / LEG_LEN);` (keeps the T15y bulge
-   `sxz` on top). Rationale: in the deep fold the old 0.2 floor made the trouser LONGER than the
-   hip-to-boot span so the cuff hung past the boot top and covered the boots. This fixes 134's a
-   (0.644 -> pass). Gate feet 11 -> **8/96, still FAIL (need <= 7)**.
+1. **unifyRider torso sj remap**: `const SJ_MIN = 0.60, SJ_SHIP = 0.74` with
+   `sj = SJ_MIN + (1 - drop/(COLLAR_UP*sW) - SJ_SHIP) * (1 - SJ_MIN)/(1 - SJ_SHIP)` and
+   `wJ = 1 + 0.03*(1-sj)/(1-SJ_MIN)`. **dropMax, torsoEff, Lmin and the head slide stay at the
+   shipped x0.74 cap** (`dropMax = COLLAR_UP*(1-SJ_SHIP)*sW`): the remap is the jacket's LOOK only.
+   Moving dropMax with SJ_MIN cascades (sj read 0.385 and the legs' L 0.088 at f126 - the head
+   slide, hips and boots all moved). The remap compresses every crouch further (sj 0.74 -> 0.60 at
+   the saturated frames) while standing frames are untouched.
+2. **bridgeLegs per-leg margin (BOTH branches)**: `const mg = L > 0.20 ? 0.05 : 0.02;` then
+   `sy = max(0.12, (min(L, LMAX*1.02) - mg)/LEG_LEN)` (the s149 reach cap and the sxz bulge
+   unchanged). Long legs (near-straight crouch: S10 spin, S12 wreath crouch) end the hem 0.05 above
+   the boot top; folded legs keep 0.02 (there the stub IS the visible strip - f114/f174 lose it).
 
-**THE FEET GATE IS THE ONLY FAILING T15y LINE and it is marginal + gate-unpredictable.** Three
-variants measured on the REAL gate (the replica is NOT a reliable proxy - it ranked them backwards):
-- (a) -0.02 cap, floor 0.12 (KEPT): gate **8/96** = 126 b.10, 204 a21, 239 a58/b.11, 333 a18/b.00,
-  342 a39/b.09, 345 a38/b.03, 357 a61, 444 a64/b.11. Replica 7/97.
-- (b) exact-span (span=L, floor 0.10, no cap): replica **6/97 (best)** but gate **9/96 (worst)** -
-  meeting the boot lets the cuff cover the boot top, 134 a65 + 450 a62 come back. REVERTED (ddb4fff).
-- (c) pre-cap 0.2 floor no cap: gate 11/96 (r1).
-The gate's a/b read ~0.05-0.07 worse than the replica on the marginal frames and rank (a)/(b) in the
-OPPOSITE order, so feet CANNOT be tuned with scripts/feet-gate.js; every probe costs a 3-5 min check.
+Result on the gate: f444 flips (a 0.64 -> 0.6529, b 0.11 -> 0.1324); feet 7/96 = [126 a.90/b.10,
+204 a.22, 239 a.61/b.11, 333 a.21, 342 a.43, 345 a.41, 357 a.63] - all accepted pose/coverage
+(T19-class), see decisions. Full check r1: neck, build (q0 1.13/q1 0.61), face 85/85, portrait 10.5,
+cloth, legs 5, hands, chest, place, size, ground, boots, lean, slope all still PASS as at session
+start. **ONE REGRESSION: `things` PASS->FAIL (13 of 12, cap 12)**: new entry
+`stocking: not in the original #7e0523 46%` - a crimson (126,5,35) that the OLD longer jacket hem
+covered inside the stocking's box at S07's lying-on-side frame (f204; the remap shortened it and
+exposed a crimson - most likely the board's underside, possibly the stocking's own shade - that is
+not in the original's quantised palette). Baseline for comparison: out/check-t15y-s150-base.log
+(15 fail: there, touch, feet, behind, extra, map, backdrop, skyline, pines, shade, alike, sharp,
+furrow, track, colour). r1 has the same list minus feet plus things.
 
-**Why feet is hard:** the a-misses are JACKET coverage, not trouser. feet-cover.js (covTorso over the
-boots): 204 0.725 (lies on his side, pose), 333 0.813 (deep crouch), 345 0.598, 342 0.556, 239 0.393,
-444 0.254; 357 covTorso only 0.063 but covLegs 0.41 (a MID-regime spin frame, L0.25-0.31, exact span
-- the reach cap CANNOT fix it; the s148 handoff's "kills the 357 stub" was WRONG). The b-misses
-(126/239/444 b .10-.11) are a thin trouser strip where the hem sits right on the boots in a deep
-crouch. **SJ_MIN is a TINY lever** (dropMax 0.74->0.70 grows only ~0.01*sW) and will not lift a
-55-80% jacket coverage - do NOT spend a session on it. feet needs either a genuinely shorter jacket
-in the deep crouch (a new jacket-compression term; risky for neck k / build q0 / face) or acceptance
-of 204/333/342/345 as pose (T19-class) with a b/a balance found ON THE GATE.
-
-**Done-when boots/trousers re-measured (feet-cover.js, current geometry):** boots seen 126 86%,
-354 89%, 414 93% (only 193 boot px), 459 91%, but **345 only 39%** (covTorso 0.60). Trouser strip
-present at all five, thin at 354/414/459. zip-with-puller / two cords / two pockets-with-zips: YES
-(s147, built and sheet-verified).
-
-Everything else in the film is at its established state: the fail set beyond T15y's lines is
-there/touch (T25), behind/extra/track (T15z), skyline (T15o), pines/shade/backdrop/colour (T15n/
-T05c), alike/map/sharp/furrow (T15t/T15r/T25) - all other tasks', all failing at session start too.
-No line that passed at session start now fails (face/lean/slope went FAIL->PASS).
+**scripts/feet-probe.js (new, session 150) is the fast gate-verbatim feet probe.** It runs the
+check's FEET paint code unchanged, with hooks: `window.__VP = {floor, margin, marginHi, Lhi, th,
+slope, cap, sjMin}` re-solves the trouser sy/sxz per leg (hook on leg-group `scale.set`, recomputing
+from the live L) and remaps the torso sj (hook on torso `scale.set`, `torso = body.userData.hem.
+parent`); `window.__NOHOOK = 1` = shipped geometry. **REGIME RECIPE (verified): the warm-up sweep
+(f 0..516 step 7, samples 1) must run OUTSIDE the probe, in the same eval before it, with
+`window.__NOWARM = 1`; a warm-up INSIDE the probe does NOT reproduce the gate regime (reads 0.02-0.18
+better on the marginal frames - mechanism unknown, three runs each way).** With the recipe the
+probe reproduces the check's feet line exactly (baseline 8/96 and post-change 7/96, frame by frame).
+Without any warm-up it reads the "fresh page" regime, which also differs from the gate.
+The 97-frame list: [0,9,21,31,32,39,49,51,54,57,60,66,72,77,78,84,90,96,102,108,114,119,120,126,
+134,135,138,144,150,156,162,169,170,174,180,186,192,198,204,211,212,222,231,239,240,249,258,264,
+272,273,282,291,300,309,315,321,327,333,339,342,345,348,351,354,357,360,361,366,372,384,392,393,
+399,405,414,426,435,444,450,454,455,459,463,464,471,477,483,487,488,492,498,501,504,507,510,513,516]
+(also saved in /tmp/fr97.txt - recreate it if gone). Each probe run ~1.5-2 min.
 
 ## What the next session does (in order)
 
-1. **feet <= 7** (the only T15y blocker). Do NOT trust the replica for the marginal frames - probe
-   the GATE. Levers in order of expected value:
-   - A real jacket-compression term for the deep crouch (the hem must ride UP off the boots at
-     342/345/239/333, not just 0.01 more from SJ_MIN). E.g. scale the torso group further about the
-     hips when D is small, or lift the hem torus. Watch neck k (room 0.85*nm -> 0.7*nm), build q0
-     (1.13, limit [1.05,1.3] - the 1.05 edge), face/portrait (head placement).
-   - OR accept 204/333 as pose (T19-class) and find ONE frame to flip: 126 (pure b miss, a86 fine)
-     is the cheapest - widen the trouser cuff bulge (sxz cap 1.3 -> ~1.5) or lengthen the strip at
-     126 only, then GATE-probe. 444 (a64/b.11) is marginal on both.
-   - Do NOT re-add the exact-span variant (gate 9). Do NOT widen the spin follow (q2 69.7 at the 70
-     cap).
-2. **Done-when sheets**: `compare S05 S10 S12 S13 --zoom rider` looked at (one question: does the
-   jacket hang over the boots, or do boots + a trouser strip show?). The handoff must answer
-   yes/no: zip with puller (YES), two cords (YES), two pockets with zips (YES), boots and trousers
-   seen at f126 (boots Y/trousers thin), f345 (boots N 39%/trousers Y), f354 (Y/thin), f414 (Y/thin),
-   f459 (Y/thin).
-3. If feet passes: tick T15y [x]. If not: keep [~] with the note above.
+1. **Fix the `things` regression (the only blocker left on T15y besides the sheets).** Diagnose
+   first: `node tools/film.mjs still f204 f212 --samples 16` and crop/zoom the stocking's box (the
+   box is in keys.json / out/check.json "things"); or eval-paint only the board (or only the
+   stocking) at the stocking key frames and see which geometry puts #7e0523 in the box. Then, in
+   order of preference:
+   - (a) limit the sj remap so it does not compress the lying-on-side frames: inside unifyRider the
+     remap could be skipped (or blended out) when the jacket axis u is far from the board upright
+     (the follow block already computes `ang` between u and the board normal; f204's jacket lies far
+     off it, S12's crouch frames at 444 do not) - keep f444's flip (re-probe with feet-probe after);
+   - (b) or tint the board underside albedo toward the original's underside tone so the shade is no
+     longer a new palette entry (watch side/colour/lean - the colour gate is a pre-existing fail,
+     side and lean must not move);
+   - (c) last resort: a per-shot/per-frame jacket-compression mask - avoid, it is unprincipled.
+   After the fix: feet-probe (recipe above, NOHOOK) to confirm feet still 7/96, then the FULL check:
+   feet PASS, things back to 12, nothing else moved.
+2. **T15y done-when sheets** (still not looked at since the geometry change):
+   `compare S05 S10 S12 S13 --zoom rider`, looked at; and the handoff must answer yes/no: zip with
+   puller (YES, s147), two cords (YES), two pockets with zips (YES), boots and trousers seen at
+   f126 (boots Y 90%/trousers thin b.10), f345 (boots N a.41/trousers Y b.03... re-measure with
+   scripts/feet-cover.js after the change: s149 said 345 boots 39%), f354 (Y/thin), f414 (Y/thin),
+   f459 (Y/thin) - re-measure boots% and the trouser strip at those five frames with feet-cover.js
+   on the CURRENT geometry and write the answers here.
+3. If things is fixed and the sheets look at: tick T15y [x]. The remaining fail set beyond T15y is
+   other tasks': there/touch (T25), behind/extra/track (T15z), skyline (T15o), pines/shade/
+   backdrop/colour (T15n/T05c), alike/map/sharp/furrow (T15t/T15r/T25).
 4. Then the next [ ] task whose deps are [x] (T15n shade/sky/S02, T15o skyline, T15z behind/extra/
-   track, T25 touch/there/S15-498-501 are all open).
+   track, T25 touch/there/S15-498-501 are open).
 
 ## Gate semantics that decide work (verified by reading tools/film.mjs)
 
 - feet: per key frame (f <= 516, boot px >= 60): a = boot px not covered by body+legs / boot px >=
-  0.65, b = trouser px (body+boots hidden) / boot px >= 0.12; at least 92% may show (<= 7 of 96-97).
-  The head is a child of body => counts as body coverage (covHead <= 0.05 everywhere - the JACKET is
-  the coverer). **The gate reads ~0.05-0.07 worse than scripts/feet-gate.js on the marginal frames
-  and ranks cap variants oppositely - probe the gate, not the replica.**
-- neck: WITH body.userData.neck: k/nm in [0.7,1.12] AND |c-nc| <= 0.2*nm. k = middle(head)-hem -
-  HEAD-POSITION dependent. Clean now (nm 0.455, nc 0.2, bad []).
+  0.65, b = trouser px (body+boots hidden) / boot px >= 0.12; at least 92% may show (<= 7 of 96).
+  The head is a child of body => counts as body coverage. The gate's regime needs the warm-up recipe
+  above; scripts/feet-gate.js (no warm-up, no hooks) reads the fresh regime and ranks variants
+  wrongly - use feet-probe.js with the recipe, never feet-gate.js for marginal frames.
+- neck: WITH body.userData.neck: k/nm in [0.7,1.12] AND |c-nc| <= 0.2*nm (k = head-middle to hem).
+  Clean now; the sj remap did not break it (r1). Watch it if sjMin goes below 0.60.
 - build: q0 = hem->head-middle / hw p85 in [1.05,1.3] (now 1.13); q1 p90 [0.6,0.85] (now 0.61);
-  q2 boots p50 [0.24,0.42]. A shorter jacket in the crouch moves q0 toward the 1.05 edge.
-- legs: <= 8 misses (now 5: S03 76-77 q0 0.68, S15 513-516 - pre-existing); q2 vs board upright
-  <= 70 (now 69.7 at f108 - NO headroom, do not widen the spin follow).
+  q2 boots p50 [0.24,0.42]. The crouch frames are the LOW tail of q0/q1, so the percentiles have
+  room for further compression.
+- legs/build/neck read `body.userData.hem` (the JACKET hem mark), never the trouser: trouser
+  sy/sxz/margin changes cannot move them. cloth samples trousers "halfway between the hem and the
+  top of each boot" - a margin that shortens the stub can move that sample (r1 cloth still PASS).
+- things: per-thing colour shares in its box, <= 12 wrong entries over 8 things; rider pixels inside
+  a thing's box count (the f204 stocking entry). A geometry change over S07's stocking box is what
+  regressed it.
 - face: T within 0.13 of the head box + tilt 15, >= 88% overall AND <= 1/3 per shot. PASS 85/85.
-- lean/slope/there/touch: T25's. lean/slope now PASS (S01 fix); there/touch still T25's.
 - Gates that fail until their task runs (do not read as regressions): behind/extra/track (T15z),
-  skyline (T15o), pines/shade/colour-sky/backdrop (T15n/T05c), alike/map/sharp/furrow (T15t/T15r/
+  skyline (T15o), pines/shade/backdrop/colour-sky (T15n/T05c), alike/map/sharp/furrow (T15t/T15r/
   T25), colour (T05c-ish), there/touch (T25).
 
 ## Calibration / gotchas (carry forward)
 
 - The head solve's rig relations hold under geometry changes, but cHead and the box move - re-solve
   after ANY head-affecting geometry change (scripts/solve-head.mjs FULL + scripts/type-head.mjs;
-  NEVER --only before typing). A FULL solve is only ~12 s (one Chrome launch per 14-frame chunk,
-  Newton inside the page) - there is no reason to skip it or to use --only for typing.
+  NEVER --only before typing). A FULL solve is only ~12 s. The sj remap does NOT move the head
+  (head slide untouched) - r1 face PASS 85/85 confirms no re-solve was needed.
 - unifyRider is shared rig code: after ANY change run the FULL check and diff the failing set;
   watch face/portrait/place/skin/neck/things/lean/slope/there/touch.
 - The chest rule's board half-flip (phi > TOE_MAX 80 deg, fix 28 deg) rotates rider.board - sensitive
@@ -115,21 +122,15 @@ No line that passed at session start now fails (face/lean/slope went FAIL->PASS)
 - Boot toes point along the board's LOCAL Z (rig convention the gates accept).
 - T15w3 portrait cells 32/39 (hood rim over cheek), 339 S10, 204 S07: scripts/portrait-score.py
   ranks variants; the remake box must be RE-MEASURED per pose variant; face gate |x-w0|,|y-w1| <= 0.13.
-- scripts/: size-probe.mjs, solve-head.mjs, type-head.mjs, solve-lean.mjs, portrait-score.py,
-  spruce-probe.js, spruce-gate.js, feet-gate.js (run: node tools/film.mjs eval "(window.__T15Y_FRAMES
-  = [...97 frames...], $(cat scripts/feet-gate.js)); the 97 frames = [0,9,21,31,32,39,49,51,54,57,
-  60,66,72,77,78,84,90,96,102,108,114,119,120,126,134,135,138,144,150,156,162,169,170,174,180,186,
-  192,198,204,211,212,222,231,239,240,249,258,264,272,273,282,291,300,309,315,321,327,333,339,342,
-  345,348,351,354,357,360,361,366,372,384,392,393,399,405,414,426,435,444,450,454,455,459,463,464,
-  471,477,483,487,488,492,498,501,504,507,510,513,516] = keys.json frames <= 516), feet-occ.js,
-  feet-cover.js (WORKS: paint then SEEK again - a bare re-draw reads the stale canvas), feet-span.js
-  (live hip->boot span L + sy + regime per frame; FLOOR = L<0.072), feet-diag.js (stale-canvas bug in
-  its a/b columns - sy/sxz valid), cam-proj2.py, forest-loop.py: reuse, do not rebuild.
+- scripts/: feet-probe.js (THE feet gate replica, recipe above), size-probe.mjs, solve-head.mjs,
+  type-head.mjs, solve-lean.mjs, portrait-score.py, spruce-probe.js, spruce-gate.js, feet-gate.js
+  (fresh regime only), feet-occ.js, feet-cover.js (WORKS: paint then SEEK again), feet-span.js
+  (live hip->boot span L + sy + regime per frame; FLOOR = L<0.072), feet-diag.js (stale-canvas bug
+  in its a/b columns), cam-proj2.py, forest-loop.py: reuse, do not rebuild.
 - TWO other sessions may run film.mjs against copies AND commit to this repo: never run two checks
   at once, guard with `pgrep -fx "node tools/film.mjs check"`, verify with
   `ps -eo pid,etime,command | grep "[f]ilm.mjs"` before trusting a log; re-read `git log` at session
-  start - HEAD may not be where the handoff says; start Chrome only through tools/film.mjs; never
-  kill by name.
+  start; start Chrome only through tools/film.mjs; never kill by name.
 - A FULL check takes ~3-5 min; run it in the foreground with a timeout of 600 s, never
   background+sleep.
 - reference/ is UNTRACKED (68M): a git worktree of an old commit cannot run the check. To test an old
@@ -139,6 +140,6 @@ No line that passed at session start now fails (face/lean/slope went FAIL->PASS)
 - The crouch channel (CROUCH_DROP/CROUCH_FOLD) does NOT reach the body transform: unifyRider
   overwrites body.position and body.quaternion every frame; crouch/headLift only act through the
   PRE-unify head place (the camera ray), which is what unifyRider then derives the whole rig from.
-- Out files: check-t15y-r2.log (cap + head solve: face/lean/slope PASS, feet 8/96), check-t15y-r3.log
-  (exact-span: feet 9/96, reverted), check-t15y-r1.log / check-t15y-toolbase.log (the s148
-  separation), feet-run4/5/6.txt (replica), check.json (last run's per-frame data).
+- Out files: check-t15y-s150-base.log (session start, feet 8/96), check-t15y-s150-r1.log (after the
+  remap: feet PASS 7/96, things 13 FAIL), check-t15y-r2/r3.log (s149 cap variants), check.json (last
+  run's per-frame data incl. "things" and "shade" maps).

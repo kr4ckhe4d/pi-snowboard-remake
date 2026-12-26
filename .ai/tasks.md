@@ -1640,6 +1640,17 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   by the replica. zip/cords/pockets YES (s147); boots seen 126/354/414/459 yes, 345 only 39%;
   trouser strip present at all five, thin. LEFT: feet <=7 (jacket compression in the deep crouch or
   accept pose), done-when compare sheets.
+  NOTE session 150: feet PASSES - 7/96 (cap 7): unifyRider remaps the torso scale sj linearly from
+  x0.74 to x0.60 (dropMax, torsoEff and the head slide stay at the shipped cap - moving dropMax
+  with SJ_MIN cascades into the hips and the legs' L) and bridgeLegs ends the trouser 0.05 above
+  the boot top on legs with L > 0.20 (0.02 on the folded ones): f444 flips (a 0.653, b 0.132).
+  Measured with scripts/feet-probe.js (the gate's own FEET paint + a warm-up sweep + hooks for the
+  two levers; it reproduces the check's feet line exactly). Full check out/check-t15y-s150-r1.log:
+  feet PASS, neck/build/face/portrait/cloth/legs/place/size all still PASS - BUT things PASS->FAIL
+  (13 of 12): stocking "not in the original #7e0523 46%", a crimson the shorter jacket hem now
+  leaves uncovered at S07's lying-on-side frame. LEFT: that one things entry, then the done-when
+  compare S05 S10 S12 S13 --zoom rider sheets and the handoff's yes/no answers (boots/trousers at
+  f126/f345/f354/f414/f459 re-measured after this geometry change).
 - [ ] **T15n The light: shade on the snow, sky, S02.** (rewritten from outside the loop by Claude) New line `shade`: the original's snow is not evenly
   white. In every shot a tenth to a half of it lies in soft violet shade; yours is flat white in S03, S04, S06, S07, S09, S10, S12 and S13 and
   has hard dark stripes in S01 and S05. Both pictures of every key frame, lightness in cells of 40 pixels, are in `out/check.json` under
