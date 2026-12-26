@@ -521,6 +521,31 @@ export function makeCapybara() {
   // T15y: the two trouser legs the feet gate measures
   body.userData.legs = [legs.legL, legs.legR];
 
+  // T27: the neck - a closed tube of the jacket's cloth between hood and shoulders, its points
+  // set anew in every frame (unifyRider writes them in body space): the upper ring on the hood
+  // ball (radius 0.175 around 0, 0.005, -0.03 in the head's own space) at y = -0.085 - 0.06 cos(a),
+  // a = 0 in front, low under the chin and high at the nape; the lower ring on the jacket at y
+  // 0.372 (torso-local 0.147, moved and scaled with it) with radius 0.180 across and 0.166 from
+  // front to back; between them 8 rows of 32 points on a smooth curve that leaves the hood
+  // downwards and meets the shoulders downwards and a little outwards. Both rings start at the
+  // front of the jacket, or the tube twists. Two-sided, normals computed anew every frame.
+  const NECK_ROWS = 10, NECK_SEGS = 32;
+  const neckGeo = new THREE.BufferGeometry();
+  neckGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(NECK_ROWS * NECK_SEGS * 3), 3));
+  {
+    const idx = [];
+    for (let r = 0; r < NECK_ROWS - 1; r++) for (let c = 0; c < NECK_SEGS; c++) {
+      const c2 = (c + 1) % NECK_SEGS, a = r * NECK_SEGS + c, b = r * NECK_SEGS + c2;
+      idx.push(a, b, a + NECK_SEGS, b, b + NECK_SEGS, a + NECK_SEGS);
+    }
+    neckGeo.setIndex(idx);
+  }
+  const neckMat = new THREE.MeshStandardMaterial({ color: C.jacket, roughness: 0.85, side: THREE.DoubleSide });
+  const neckTube = new THREE.Mesh(neckGeo, neckMat);
+  neckTube.frustumCulled = false;
+  body.add(neckTube);
+  body.userData.neckTube = neckTube;
+
   // ---- head (T07): hood dome + rim, clay face, big rounded muzzle with carved T,
   // dash eyes, round ears, 3-finger tuft, silver cups with cyan rings, transparent goggles.
   const head = new THREE.Group();
@@ -984,7 +1009,10 @@ const TOE_MAX = 80 * Math.PI / 180, TOE_FIX = 28 * Math.PI / 180;
 // T26: calmQ is the head's camera-relative anchor quaternion for this frame (headcalm.js
 // slerps it the short way between the shot's key frames), camQuat the camera's world
 // quaternion; both null/undefined keeps the channels' orientation (S16/S17 have no anchors).
-export function unifyRider(rider, camPos, chestDeg, follow, calmQ, camQuat) {
+// T27: hemXY is the wanted hem offset [dx, dy] in head widths (hemtrack.js) for this frame;
+// with camQuat it places the hem, the jacket's axis, the jacket's scale and the hips (the
+// recipe below); without it the rig keeps the old ray axis (the offline fitters).
+export function unifyRider(rider, camPos, chestDeg, follow, calmQ, camQuat, hemXY) {
   const ud = rider.root.userData;
   if (!ud.cHead) {
     ud.cHead = centreLocal(rider.head);
@@ -1000,27 +1028,6 @@ export function unifyRider(rider, camPos, chestDeg, follow, calmQ, camQuat) {
   // is RIDER_BASE * bd at this point (the ground trick's k is applied after unifyRider and cancels
   // in reach()[3] anyway), so this is scale-consistent and identical to the old value at bd = 1.
   const sW = rider.root.scale.x * rider.body.scale.x;
-  // T15w2: the legs fold to a FIFTH of their length instead of a half - at half, the hips sat so
-  // high the jacket collar came over the chin in the frames where the head is close to the board
-  const torsoW = ud.torso * sW, legMax = LEG_LEN * sW, legMin = legMax * 0.2, legHalf = legMax * 0.5;
-  // T15y: where the way from the boots to the head is too short for straight legs the rig
-  // compresses in this order: the legs fold to a HALF of their length, then the jacket shortens
-  // along its own axis (the torso group - everything but head and legs - scales about the hips,
-  // up to 3% wider), then the legs fold on to a fifth, and only then the head slides along its
-  // line of sight. A shorter jacket keeps the hips - and with them the hem - above the boots, so
-  // the boots and a strip of trouser stay visible in a crouch (the feet gate); the collar drops
-  // with the jacket, so the collar-to-head length (the neck gate's c) stays where it was.
-  // T15y s150: the crouch remap. The shipped floor x0.74 left the hem over the boots at the deep
-  // crouch (the feet gate's a at f444 and the b of the whole crouch family); the scale unifyRider
-  // computes is remapped linearly from x0.74 to SJ_MIN (x1 stays x1), so every crouch compresses
-  // further while a standing frame is untouched. The head slide below keeps the OLD torsoEff: the
-  // remap is the jacket's look, not the reach - scripts/feet-probe.js measured it this way on the
-  // gate (sjMin 0.60 flips f444, feet 8 -> 7 of 96).
-  const SJ_MIN = 0.60, SJ_SHIP = 0.74, COLLAR_UP = 0.45 - HIP_Y;
-  // T15y s150: dropMax keeps the SHIPPED cap - the remap below is the jacket's look only; moving
-  // the cap would move torsoEff, the head slide and with it the hips, the legs' L and the whole
-  // pose (sj read 0.385 and L 0.088 at f126 when it moved, out/notes of session 150)
-  const dropMax = COLLAR_UP * (1 - SJ_SHIP) * sW;
   const midL = _w1.copy(ud.cBL); rider.boots.bootL.localToWorld(midL);
   const midR = _w2.copy(ud.cBR); rider.boots.bootR.localToWorld(midR);
   const M = _w3.addVectors(midL, midR).multiplyScalar(0.5);
@@ -1031,43 +1038,35 @@ export function unifyRider(rider, camPos, chestDeg, follow, calmQ, camQuat) {
   const sp = _w6.subVectors(M, camPos).dot(d) / dd;
   const s0 = Math.max(0, sp);
   const P = _w6.copy(camPos).addScaledVector(d, s0);
-  const D = P.distanceTo(M);
-  const drop = Math.min(dropMax, Math.max(0, legMax + torsoW - D - (legMax - legHalf)));
-  const sj = SJ_MIN + (1 - drop / (COLLAR_UP * sW) - SJ_SHIP) * (1 - SJ_MIN) / (1 - SJ_SHIP);
-  const torsoEff = torsoW - drop;
-  // T15y s148: the slide reach stays legMin + torsoEff - the task's order slides the head LAST,
-  // against the jacket as it now is. Option (a) (slide reach legMin + torsoW, the baseline) was
-  // tried and reverted: it restores the baseline head (face 85/85) but swings the body basis
-  // u = X - M, and the JACKET - not the head (covHead <= 0.05, covTorso 0.34-0.80 on the bad
-  // frames, scripts/feet-cover.js) - swings over the boots with it: feet went 8 -> 16 misses
-  // (out/feet-run3.txt). The face loss under torsoEff is the head solve's to fix: re-solve
-  // scripts/solve-head.mjs on this rig (the task text: "face lost f126 and f134: solve the gaze
-  // again there"), not the rig's slide.
-  const Lmin = legMin + torsoEff, Lmax = legMax + torsoW;
-  let leg, X;
-  if (D < Lmin) {
-    // even fifth-length legs and the shortest jacket are too short: slide the head along its own
-    // line of sight until the length fits. T15w2: prefer the NEAR side (the head towards the
-    // camera) so the jacket stays behind the chin; if that lays the jacket more than 60 deg from
-    // the board's upright, take the other side instead (the old upright-closer rule).
-    leg = legMin;
-    const bu = _w13.setFromMatrixColumn(rider.board.matrixWorld, 1).normalize();
-    const root = Math.sqrt(Math.max(0, Lmin * Lmin - D * D) / dd);
-    const tiltOf = (s) => {
-      const Xc = _w7.copy(camPos).addScaledVector(d, Math.max(0, s));
-      const uc = _w8.subVectors(Xc, M).normalize();
-      return Math.acos(Math.max(-1, Math.min(1, uc.dot(bu))));
-    };
-    const side = tiltOf(s0 - root) <= 1.0472 ? -1 : (tiltOf(s0 + root) < tiltOf(s0 - root) ? 1 : -1);
-    const s = s0 + side * root;
-    X = _w7.copy(camPos).addScaledVector(d, Math.max(0, s));
-  } else if (D < Lmax) { leg = D - torsoEff; X = _w7.copy(P); }
-  else { leg = legMax; X = _w7.copy(P); } // legs straight, head as close as the ray gets
-  // T15y: the jacket group scales about the hips - shorter along its own axis, up to 3% wider
-  const wJ = 1 + 0.03 * (1 - sj) / (1 - SJ_MIN);
-  rider.torso.scale.set(wJ, sj, wJ);
-  const u = _w8.subVectors(X, M);
-  if (u.lengthSq() < 1e-10) u.set(0, 1, 0); else u.normalize();
+  // T27: he is one piece. The middle of the head X is ALWAYS the point P of its line of sight
+  // nearest the boots (no slide to the near or far side any more). The wanted middle of the hem
+  // H = X + right * dx * hw - up * dy * hw with the camera's right and up and hw = 0.404 sW, at
+  // the same depth as the head (dx, dy from hemtrack.js - the original's measured hem); the
+  // jacket's axis u points from H to X; along it the jacket (the torso group) is scaled by
+  // s = (|X - H| / sW - 0.193) / 0.255 kept between 0.5 and 1.12, across it by 1 + 0.03 (1 - s)
+  // where it is shorter; the hips lie at X - u (0.193 + (0.45 - HIP_Y) s) sW. The trousers bridge
+  // from the hips to the boots as they do, longer or shorter (bridgeLegs). The old crouch remap
+  // (SJ_MIN, the drop, the head slide along the line of sight) is gone: the hem is placed by the
+  // recipe, not by a reach, and the jacket's length follows the original's hem in the picture.
+  const X = _w7.copy(P);
+  let u, s = 1;
+  if (hemXY && camQuat) {
+    const hw = 0.404 * sW;
+    const right = _w13.set(1, 0, 0).applyQuaternion(camQuat);
+    const up = _w14.set(0, 1, 0).applyQuaternion(camQuat);
+    const H = _w15.copy(X).addScaledVector(right, hemXY[0] * hw).addScaledVector(up, -hemXY[1] * hw);
+    u = _w8.subVectors(X, H);
+    s = Math.min(1.12, Math.max(0.5, (u.length() / sW - 0.193) / 0.255));
+    u.normalize();
+  } else {
+    // no hem target (S16/S17 have no rider; the offline fitters may call without one): the old
+    // ray axis and an unscaled jacket
+    u = _w8.subVectors(X, M);
+    if (u.lengthSq() < 1e-10) u.set(0, 1, 0); else u.normalize();
+  }
+  // T27: the jacket group scales about the hips - by s along its axis, across it a little wider
+  // where it is shorter
+  rider.torso.scale.set(1 + 0.03 * (1 - s), s, 1 + 0.03 * (1 - s));
   // the jacket's left-right axis along the boot line, perpendicular to the jacket's axis
   const x = _w9.subVectors(midR, midL);
   x.addScaledVector(u, -x.dot(u));
@@ -1079,33 +1078,10 @@ export function unifyRider(rider, camPos, chestDeg, follow, calmQ, camQuat) {
   _uq.setFromRotationMatrix(_um);
   // the old (boot-line) basis in world: the head keeps its world rotation from here
   _uq4.copy(_uq);
-  // T15v2/T15w: in the air spins the rider is glued to the board - the jacket's axis follows the
-  // board's deck normal (boardY) instead of staying on the camera ray, so the legs gate's q2
-  // (hem->boots vs board upright) does not spike when the board rolls to show its top deck (f348).
-  // follow (0..1) is 1 only inside the spin window; every other frame keeps the camera-ray axis.
-  // The head keeps the ray basis stored above (its place AND its orientation in the picture do not
-  // move); only the jacket, hips and boots side of the rig tilt, the neck taking up the difference.
-  if (follow > 0) {
-    rider.board.updateWorldMatrix(true, false);
-    const bu = _w13.setFromMatrixColumn(rider.board.matrixWorld, 1).normalize();
-    const ang = Math.acos(Math.max(-1, Math.min(1, u.dot(bu))));
-    const ax = _w14.crossVectors(u, bu);
-    // T15w2: the full glue laid the whole jacket over at the spin's 27-48 deg while the original
-    // stays upright; the legs gate has headroom (q2 <= 70, measured 0-33 across 344-362), so the
-    // jacket follows only a third of the way - the body reads upright, the head never moves
-    if (ang > 1e-6 && ax.lengthSq() > 1e-12) {
-      _uq5.setFromAxisAngle(ax.normalize(), follow * ang * 0.35);
-      u.applyQuaternion(_uq5);
-      x.addScaledVector(u, -x.dot(u));
-      if (x.lengthSq() > 1e-8) {
-        x.normalize();
-        _um.makeBasis(x, u, _w10.crossVectors(x, u));
-        _uq.setFromRotationMatrix(_um);
-      }
-    }
-  }
-  // the hips one leg above the middle of the boots; the body origin HIP_Y below them along the axis
-  const hip = _w11.copy(M).addScaledVector(u, leg);
+  // T27: the hips one recipe below the middle of the head along the jacket's axis; the body
+  // origin HIP_Y below them. (T15v2/T15w's follow tilt is gone with the old axis: u is pinned
+  // from H to X in every frame, the spin included - the gates are re-checked on the spin frames.)
+  const hip = _w11.copy(X).addScaledVector(u, -(0.193 + (0.45 - HIP_Y) * s) * sW);
   const O = _w12.copy(hip).addScaledVector(u, -HIP_Y * sW);
   // T15m: the chest. The body's +z is the direction to the camera made square to the jacket's
   // axis and turned about that axis by the chest angle (+ to the right in the picture); the +x
@@ -1182,6 +1158,65 @@ export function unifyRider(rider, camPos, chestDeg, follow, calmQ, camQuat) {
   const hp = _w2.copy(ud.cHead).multiplyScalar(rider.head.scale.x).applyQuaternion(rider.head.quaternion);
   rider.head.position.copy(rider.body.worldToLocal(_w3.copy(X)).sub(hp));
   rider.root.updateMatrixWorld(true);
+  // T27: the neck tube's points, set anew in every frame
+  updateNeckTube(rider);
+}
+
+// T27: the neck tube - 10 rings of 32 points, written in body space. The upper ring sits on the
+// hood ball (radius 0.175 around 0, 0.005, -0.03 in the head's own space) at head-space
+// y = -0.085 - 0.06 cos(a), a = 0 in front: low under the chin, high at the nape. The lower ring
+// sits on the jacket at body y HIP_Y + 0.147 s with radius 0.180 across and 0.166 from front to
+// back, moved and scaled with the torso. Between them 8 rows on a cubic curve per point that
+// leaves the hood straight downwards and meets the shoulders downwards and a little outwards
+// (0.3 of the radius). Both rings start at the front (+z), or the tube twists.
+const _nq = new THREE.Quaternion(), _ni = new THREE.Matrix4();
+const _n0 = new THREE.Vector3(), _n1 = new THREE.Vector3(), _n2 = new THREE.Vector3(), _n3 = new THREE.Vector3(), _n4 = new THREE.Vector3(), _n5 = new THREE.Vector3(), _n6 = new THREE.Vector3();
+const _nU = Array.from({ length: 32 }, () => new THREE.Vector3());
+const _nL = Array.from({ length: 32 }, () => new THREE.Vector3());
+function updateNeckTube(rider) {
+  const tube = rider.body.userData.neckTube;
+  if (!tube) return;
+  const pos = tube.geometry.attributes.position;
+  const body = rider.body, head = rider.head, torso = rider.torso;
+  const ts = torso.scale; // (w, s, w)
+  body.getWorldQuaternion(_nq);
+  _ni.copy(body.matrixWorld).invert();
+  const down = _n5.set(0, -1, 0); // world down
+  for (let i = 0; i < 32; i++) {
+    const a = i / 32 * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+    // upper ring: on the hood ball at head-space y = -0.085 - 0.06 cos(a)
+    const y = -0.085 - 0.06 * ca, dy = y - 0.005;
+    const rad = Math.sqrt(Math.max(0, 0.175 * 0.175 - dy * dy));
+    _nU[i].set(rad * sa, y, -0.03 + rad * ca).applyMatrix4(head.matrixWorld);
+    // lower ring: on the jacket (body space; the torso's own scale is in ts)
+    _nL[i].set(0.180 * sa * ts.x, HIP_Y + 0.147 * ts.y, 0.166 * ca * ts.z).applyMatrix4(body.matrixWorld);
+  }
+  for (let r = 0; r < 10; r++) {
+    for (let i = 0; i < 32; i++) {
+      if (r === 0) _n2.copy(_nU[i]);
+      else if (r === 9) _n2.copy(_nL[i]);
+      else {
+        // cubic per point in world space: out of the hood straight downwards (L/2), into the
+        // shoulders downwards and a little outwards (0.45 L against the tangent)
+        const t = r / 9, it = 1 - t;
+        const P0 = _nU[i], P3 = _nL[i];
+        const L = P0.distanceTo(P3);
+        _n3.set(Math.sin(i / 32 * Math.PI * 2), 0, Math.cos(i / 32 * Math.PI * 2)).applyQuaternion(_nq);
+        _n4.copy(_n3).addScaledVector(down, 0.3).normalize();
+        _n3.copy(P0).addScaledVector(down, L * 0.5);
+        _n6.copy(P3).addScaledVector(_n4, -L * 0.45);
+        _n2.set(
+          it * it * it * P0.x + 3 * it * it * t * _n3.x + 3 * it * t * t * _n6.x + t * t * t * P3.x,
+          it * it * it * P0.y + 3 * it * it * t * _n3.y + 3 * it * t * t * _n6.y + t * t * t * P3.y,
+          it * it * it * P0.z + 3 * it * it * t * _n3.z + 3 * it * t * t * _n6.z + t * t * t * P3.z);
+        _n2.applyMatrix4(_ni);
+      }
+      if (r !== 0 && r !== 9) { /* already in body space */ } else _n2.applyMatrix4(_ni);
+      pos.setXYZ(r * 32 + i, _n2.x, _n2.y, _n2.z);
+    }
+  }
+  pos.needsUpdate = true;
+  tube.geometry.computeVertexNormals();
 }
 // useBase: place the hip anchors in the boot-line frame unifyRider stored (the legs stay with the
 // board while the chest turns the jacket over them); without it the anchors sit where the body

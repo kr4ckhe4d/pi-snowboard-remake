@@ -12,6 +12,7 @@ import { makeGreeting } from "./greeting.js";
 import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_Y, bridgeLegs, unifyRider, aimHands } from "./models/capybara.js";
 import { chestAt, handsAt } from "./riderdata.js";
 import { calmAt } from "./headcalm.js";
+import { hemAt } from "./hemtrack.js";
 import { makeTreeModel, lookMaterials, treeGeometry, treeYaw, PARTS as TREE_PARTS } from "./models/tree.js";
 import { makeGift } from "./models/gift.js";
 import { makeSnowman } from "./models/snowman.js";
@@ -603,7 +604,7 @@ function applyShot(mod, t) {
   const follow = mod.id === "S10" && tf >= 346 && tf <= 360 ? 1 : 0;
   // T26: the calm head - the shot's anchor quaternion for this frame (null where the shot has
   // none); unifyRider writes it as the head's world rotation just before the head's place
-  if (rider.root.visible) unifyRider(rider, camera.position, chestAt(mod.id, tf), follow, calmAt(tf), camera.quaternion);
+  if (rider.root.visible) unifyRider(rider, camera.position, chestAt(mod.id, tf), follow, calmAt(tf), camera.quaternion, hemAt(tf));
   // T15m: the legs keep the boot-line frame the body had before the chest turned it - the jacket,
   // arms and head turn over the hips, the trouser anchors stay on the boots (the legs gate)
   bridgeLegs(rider, true);

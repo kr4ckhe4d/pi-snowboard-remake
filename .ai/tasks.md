@@ -1904,7 +1904,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   (ground, touch, there, calm, face, goggles, portrait, boots, steady, player) and the seven done-when stills
   (f82 f118 f208 f246 f332 f338 f459, samples 16) were looked at: the board lies in the snow in all seven,
   its lowest edge under the surface with the contact shade touching it.
-- [ ] **T27 He is one piece: jacket, neck and hem.** (added from outside the loop by Claude, 26 December) Two of my older checks were wrong, that is not your
+- [~] **T27 He is one piece: jacket, neck and hem.** NOTE session 173 PARTIAL - recipe implemented (unifyRider: X=P always, H from hemtrack.js dx/dy, u=H->X, s clamp 0.5-1.12, hips recipe; neck tube 10x32 rebuilt every frame; main.js passes hemAt(tf)); smoke clean (seek 0/4.5/11.5/15/17/20, tube finite, no errors). NOT DONE: full check, gate-by-gate iteration (joined/hem must flip; face/place/legs/feet/build/chest/hands/spin frames at risk), compare/still look. See handoff. (added from outside the loop by Claude, 26 December) Two of my older checks were wrong, that is not your
   fault: `neck` compared you only with yourself, and `feet` wanted trousers where the original shows none, so session 150 pressed the jacket to x0.60.
   Now the head floats over the collar (sky or snow between them at f124, f174, f178, f239, f258, f330, f355), and at f337 to f339 the jacket is an open
   hoop. New line `joined`: at the thinnest place between the middle of the head and the hem he is 0.53 widths of the head wide (median), under

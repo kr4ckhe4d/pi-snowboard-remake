@@ -3249,3 +3249,23 @@ final fix commit).
   f332 f338 f459 looked at: board lies in the snow in all seven.
 - TASK SELECTION: T15n2 (colour) stays [~] and LAST per the s170 decision - its residual is owned by
   T27/T28/T15o/T15z. Next session: T27 (first [ ] in file order).
+
+## Session 173 (T27 partial)
+- T27 recipe implemented in unifyRider: X = P always (head slide removed); H = X + right*dx*hw -
+  up*dy*hw (hw = 0.404*sW, camera right/up from camQuat); u = H->X; s = clamp((|X-H|/sW-0.193)/
+  0.255, 0.5, 1.12); torso.scale = (1+0.03(1-s), s, 1+0.03(1-s)); hips = X - u*(0.193+0.225 s)*sW;
+  body origin HIP_Y below hips. Old SJ_MIN/drop/torsoEff/Lmin/Lmax slide code deleted.
+- hw = 0.404 per the recipe even though the measured head-box x-width in body space is 0.3919
+  (3% overshoot in the rendered hem offset, well inside the 0.25 tolerance; the s-clamp boundaries
+  stay as the trial tuned them).
+- hemtrack.js: the 73 hem keys typed from keys.json (film never loads reference/); per-shot linear
+  interpolation between a shot's hem keys, hold before first / after last (shot ranges from
+  keys.json shots[].from/to). S16/S17 have no keys and no rider -> hemAt null.
+- T15v2/T15w follow tilt (jacket axis follows board deck normal in the S10 spin) REMOVED: u is
+  pinned H->X in every frame per the recipe. RISK: legs q2 / opens / hem on spin frames 346-362 -
+  re-check; if they regress, re-add a limited tilt or re-solve those frames.
+- Neck tube: closed 10x32 grid, DoubleSide jacket cloth, points recomputed every frame in body
+  space (upper ring on the hood ball, lower ring on the scaled torso, 8 cubic rows leaving the
+  hood straight down, meeting the shoulders down + 0.3 outward). body.userData.neckTube.
+- Smoke: page loads, seek at t = 0/4.5/11.5/15/17/20 clean, tube vertices all finite, hem/neck
+  marks present. FULL CHECK NOT YET RUN - that is the next session's first step.

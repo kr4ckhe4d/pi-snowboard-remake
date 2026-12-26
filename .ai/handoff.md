@@ -1,149 +1,160 @@
 # Handoff
 
-## Current state (session 172 end)
+## Current state (session 173 end)
 
-**T26 is [x] DONE** (ground + contact patch + calm, all check-verified). The fail set is 10: joined, hem,
-behind, extra, skyline, pines, alike, track, spruce, colour - all owned by other tasks (see Gate semantics).
+**T27 is [~] PARTIAL - the recipe is implemented but NOTHING is verified yet.** No full check has
+been run since the change. The working tree (uncommitted at handoff time -> commit it first:
+`git add -A && git commit -m "T27 s173: ..."` if the commit below did not land) contains:
 
-What is committed and verified (sessions 170-172):
-1. `src/main.js` ground trick (~line 633): `let a = w * h - 0.04 * (1 - w);` - the board's lowest point
-   sits 0.04 BELOW the snow on the snow, untouched inside the jumps (w=1); the `if (a < -0.06)` clamp kept.
-   Scales the rider about the CAMERA, so every projected box is unchanged. `ground` PASSES (2 of 242).
-2. Contact patch `contact.boardRect.set(0.46, 0.20, ...)` (main.js ~702 + scene.js ~95); contact shader's
-   first fade `exp(-dd / 0.10)` (scene.js ~191). `touch` PASSES.
-3. **The calm cure**: `src/headcalm.js` exports `CALM` - 99 anchors (the 85 face frames + S06 135/138 from
-   scripts/solve-calm.json; + 12 more keys captured by scripts/capture-calm2.mjs into out/solve-calm2.json)
-   and `calmAt(f)` (per-shot lists; snap to anchor within 1e-6; hold nearest anchor at the shot's ends;
-   between4 - copied from tools/film.mjs line 327 - between the surrounding pair). `unifyRider`
-   (src/models/capybara.js ~1165, new params `calmQ, camQuat`) writes
-   `head.quaternion = qBody^-1 * camQuat * Q` JUST BEFORE its head-position line; main.js applyShot (~604)
-   passes `calmAt(tf)` and `camera.quaternion`. headWorld = qBody * headLocal = camQuat * Q exactly, so the
-   measured T[f][15] IS Q and the head centre still lands on X. S16/S17: no anchors, no rider in cast ->
-   calmAt null -> channels untouched.
-4. FULL check `out/check-t26-s172-calm.log`: fail set 11 -> 10, `calm` the ONLY flip (PASS: "between the key
-   frames the head turns the shortest way"), regressed = [] (line-by-line diff vs out/check-t26-s172-base.log).
-   place (median 1.1 / p90 2.7), size 98%, face 85/85, portrait 10.5, colour 10.7/18.5 - all BYTE-IDENTICAL
-   to the baseline run; joined 189 -> 186 (improved, T27's); alike differs by one hex digit 1/255 in one cell
-   (run-to-run noise, T15t's). All ten T26 done-when gates PASS (ground, touch, there, calm, face, goggles,
-   portrait, boots, steady, player); the seven done-when stills (f82 f118 f208 f246 f332 f338 f459, samples
-   16) looked at: the board lies in the snow in all seven, lowest edge under the surface, contact shade
-   touching it.
+1. `src/hemtrack.js` (NEW): the 73 hem keys typed from keys.json (`[f, dx, dy]`, head widths from
+   the head-box middle, + right + down) + `hemAt(f)` - per-shot linear interpolation between a
+   shot's hem keys, hold before first / after last; shot ranges TO[] from keys.json shots from/to;
+   null after S15. S16/S17 have no rider.
+2. `src/models/capybara.js`:
+   - `makeCapybara`: neck tube added after `body.userData.legs`: `body.userData.neckTube` - a
+     10-ring x 32-point closed grid (BufferGeometry, indexed, DoubleSide jacket-cloth material,
+     frustumCulled false).
+   - `unifyRider(rider, camPos, chestDeg, follow, calmQ, camQuat, hemXY)` - NEW 7th param. The
+     T15w2/T15y crouch machinery (SJ_MIN, drop, torsoEff, Lmin/Lmax, the head slide, the T15v2/w
+     follow tilt) is DELETED. New body: X = P always (the line-of-sight point nearest the boot
+     middle M); if `hemXY && camQuat`: H = X + right*dx*hw - up*dy*hw (hw = 0.404*sW, right/up =
+     camera axes from camQuat), u = normalize(X-H), s = clamp((|X-H|/sW - 0.193)/0.255, 0.5,
+     1.12), torso.scale = (1+0.03(1-s), s, 1+0.03(1-s)); else (no hem target) u = normalize(X-M),
+     s = 1. Hip = X - u*(0.193 + (0.45-HIP_Y)*s)*sW; O = hip - u*HIP_Y*sW. Everything below
+     (chest turn, calm head write, head place on X, `updateNeckTube(rider)` at the very end)
+     unchanged. The hem mark (torso-local y -0.03) lands at H exactly when s is unclamped.
+   - `updateNeckTube(rider)` (NEW, module level): every frame, body space - upper ring on the
+     hood ball (head-space y = -0.085-0.06 cos a, ball r 0.175 @ (0,0.005,-0.03)), lower ring on
+     the torso (0.180 sa*w, HIP_Y+0.147*s, 0.166 ca*w), 8 cubic rows in world space (leave hood
+     straight down L/2; meet shoulders down + 0.3 outward, -0.45 L), both rings start at +z.
+3. `src/main.js`: imports `hemAt` from ./hemtrack.js; passes `hemAt(tf)` as the 7th unifyRider
+   argument (rider visible branch only).
 
-## What the next session does
+Smoke test passed: page loads, seek at t = 0/4.5/11.5/15/17/20 clean, tube vertices all finite,
+hem/neck marks present. **The full check has NOT been run.** Baseline before the change
+(out/check-t27-base.log): fail set 10 = joined, hem, behind, extra, skyline, pines, alike, track,
+spruce, colour; T27 owns joined + hem.
 
-- Task selection: T15n2 (colour) stays `[~]` and LAST per the s170 decision - its residual is owned by
-  T27/T28/T15o/T15z. Next: **T27** (first `[ ]` in file order): jacket/neck/hem, the `joined` + `hem` lines,
-  the recipe in the task text (head centre X = nearest point P of its line of sight to the boots; hem H =
-  X + right*dx*hw - up*dy*hw; jacket axis u from H to X with torso scale s; neck tube rebuilt every frame).
-- **T27 and the calm anchors**: the calm write pins headWorld = camQuat * calmAt(tf) regardless of anything
-  below the head, so T27's torso/hips/neck/leg changes do NOT invalidate the 99 anchors. But RE-CAPTURE is
-  required whenever the head's intended PICTURE orientation changes: head-channel re-types, a head-solve run
-  (scripts/solve-head.mjs + type-head.mjs), a camera re-solve at keys, or head-geometry changes. Re-capture
-  flow: `node scripts/capture-calm.mjs` (writes out/solve-calm.json) -> `cp out/solve-calm.json
-  scripts/solve-calm.json` -> `node scripts/capture-calm2.mjs` (writes out/solve-calm2.json) ->
-  `python3 scripts/make-headcalm.py` (regenerates src/headcalm.js; asserts the anchor set == the 99 keys of
-  keys.json S01-S15 and all norms 1). Then re-run the FULL check (calm must stay PASS, regressed = []).
-- Remaining fail owners: T27 (joined, hem), T15z (behind, extra, track), T15o (skyline), T28 (pines, spruce),
-  T15t (alike), T15n2 (colour, LAST).
+## What the next session does (exact order)
+
+1. `node tools/film.mjs check > out/check-t27-s173.log 2>&1; tail -3 out/check-t27-s173.log`
+   (foreground, timeout 600). Compare the fail set with the baseline; diff line-by-line against
+   out/check-t27-base.log for regressions (`regressed` = anything that passed at baseline and
+   fails now). joined + hem must flip to PASS (hem gate: 73 frames, <= 6 misses, opens <= 3).
+2. Expected risk areas, in order: (a) **face/place/posture/rider/there/between** - the head now
+   sits at P always; where the old slide fired (D < Lmin) the head MOVED - count how many frames
+   used `eval` before/after if face regresses; the calm anchors are orientation-only so they stay
+   valid, but head BOX place may shift. (b) **spin frames 346-362** - the follow tilt was removed:
+   legs q2 / opens / hem there. (c) **feet/legs/build/cloth** - hem moved, torso scales with s;
+   bridgeLegs tuck (`rider.body.position.y += tuckY`, LMAX = LEG_LEN*1.12 = 0.403) may now fire
+   and shift the WHOLE body (head included) off X - if legs/boots/feet fail en masse, probe ud.tuck
+   per frame first (`window.__dbg`), then raise LMAX or drop the tuck in the hem path. (d)
+   **chest/hands** - O moved slightly.
+3. Iterate on the gates with `compare Sxx` / `compare Sxx --zoom rider` / `still fXXX --samples 16`
+   (look at the sheets!). The done-when also wants `compare S05 S07 S10 S12` and
+   `still f124 f174 f258 f330 f338 f355 --samples 16` looked at: no gap at the neck, no hoop.
+4. When joined + hem pass with no regressions: run the FULL check again, tick T27 [x], rewrite
+   handoff, commit, task_complete.
+5. If the neck tube reads wrong (twist, spike, hole): the ring parameterisation starts at +z for
+   both rings; the cubic control lengths are 0.5 L / 0.45 L with 0.3 outward - tune those.
 
 ## THE #1 GOTCHA (forest gate vs dark sky) - read before touching any mod.sky top
 
-`tools/film.mjs` `firs()` counts a pixel as fir when `(L<46 & |a|<16) or (L<60 & a<-5 & b>-4)`. **A very dark
-sky top renders L<46 with |a|<16 and is read as FIR**, inflating the forest mask at up-look frames. RULE:
-**every mod.sky top must RENDER to L>=46** - verify with `python3 -c` using scripts/t15n2-pipe.py
-`pipeline(hex2lin(hex))` + `lab()` BEFORE typing a top. S15 settled at `#386084` (L46.3).
+`tools/film.mjs` `firs()` counts a pixel as fir when `(L<46 & |a|<16) or (L<60 & a<-5 & b>-4)`.
+**A very dark sky top renders L<46 with |a|<16 and is read as FIR**, inflating the forest mask at
+up-look frames. RULE: **every mod.sky top must RENDER to L>=46** - verify with `python3 -c` using
+scripts/t15n2-pipe.py `pipeline(hex2lin(hex))` + `lab()` BEFORE typing a top. S15 settled at
+`#386084` (L46.3).
 
 ## Gate semantics (carry forward)
 
-- calm (T26, NOW PASSING by construction): the gate anchors on keys.json `shots[].keys` filtered f<=516 and
-  measures T[f][15] = c^-1*headWorldQuat; our write makes T[f][15] = calmAt(tf) exactly, and every gate key
-  lies on one slerp segment, so its between4 sub-segments are the same arcs (d = 0). Limit 30 deg, 6 may miss
-  of 419 - we read 0 misses.
-- ground (PASSING): board lowest point 0.015..0.1 BELOW the snow wherever on the snow, <= 7 deg steep along
-  its length, higher only in the jumps; >= 97% of 242 frames. touch: contact shade >= 50% as strong as the
-  original's in 70% of board frames / 60% of thing frames.
-- backdrop: calm() median Lab of 48x48 window at keys.json calm points (359), miss = Lab > 10, need <= 71.8
-  (s169: 70 PASS).
-- trees: per shot median of scan.dark; miss = median < half original's; 2 misses allowed (S01, S03 use them).
-  forest: fir-mask Dice per shot, miss = k<0.7, budget 3, FLOOR 0.5 - S03 0.67, S10 0.54, S15 0.63 are the 3
-  misses; keep S15>=0.5. trees/forest/pines skip S16/S17; skyline includes all.
-- things: per thing over key frames EXCEPT S16/S17, middle 80% of box, 5 clusters, tol 13; <= 12 wrong.
-- cloth: jacket/trousers/boots rendered medians over 18 frames, each <= 13. Replica t15n2-cloth.py.
-- colour: 90x160 downscale, 144 cells of 80x80, Lab dist; mean <= 10 AND worst frame <= 17. s172: mean 10.7,
-  worst f126 18.5. **BLOCKED cross-task (decisions.md s170): residual is rider pose / tree saturation /
-  camera framing / thing placement, owned by T27/T28/T15o/T15z. Do NOT chase it under T15n2 alone. T15n2
-  LAST.**
-- shade (T15n FINAL): 2/14 miss (S01 b, S05 quarter+edges); cap 3. black: <= 4 of 117. earth/shade gates skip
-  S16/S17 AND only frames < 510.
-- map gate = 6 subchecks: above, shade 618 <= 17%, groove 560 <= 12, glow 618 >= 3, gold 618 >= 10.5, fine 660
-  ratio 0.7-1.5. Probe: scripts/t15r-map.py. sharp: edge ratio >= 0.55, <= 4 misses; S16 frames ALL measured.
-- furrow: across() L-range at 8 FURROW points f522-540 (ALL S16), cap 1. The one miss is spent: f530. Do not chase.
-- Failing at s172 (10): joined, hem, behind, extra, skyline, pines, alike, track, spruce, colour. Owned by
-  T27 (joined, hem), T15z (behind, extra, track), T15o (skyline), T28 (pines, spruce), T15t (alike), T15n2
-  (colour, LAST).
+- joined (T27): silhouette width (head+body meshes only, boots/legs hidden) at the thinnest place
+  of the head-middle->hem line (s 0.25..0.85 of it, +-3 hw scans) >= 0.6 head widths; <= 5 misses
+  of 259; median wanted 0.7-0.9. Baseline: 186 misses, median 0.53.
+- hem (T27): the hem MARK's projection vs keys.json hem at the 73 keys, <= 0.25 hw off, <= 6
+  misses; PLUS opens: hem +y (the jacket axis u) tipped towards the camera by asin > 25 deg in
+  <= 3 frames (349-360 excluded). Baseline: 19 misses + 11 opens.
+- neck (T15y): k = reach()[3] = |head-hem|/|body.y| within [0.55, 1.12] of its 85th pct; with
+  body.userData.neck present ALSO |c - nc| <= 0.2*nm where c = reach()[4] = collar->head/|body.y|.
+  NEW RIG FACT: c = 0.193 identically (hip formula + neck offset both scale with s) - the collar
+  clause should pass trivially; k = 0.193+0.255*s_clamped.
+- build: neckHw [1.05,1.3] at p85 of build()[0] = |head-hem|/hw (hw = measured head-box x-width
+  * sc(body) ~ 0.392*sW_world); legHw [0.6,0.85] p90 of soles->hem; bootHw [0.24,0.42] p50; alone
+  <= 5 frames. Baseline passed with hem-to-head 1.13 / soles-to-hem 0.61 / boots 0.33.
+- legs: reach()[0] = |H-M|/|X-H| <= 0.9, [1] beside <= 0.7, [2] board-upright angle <= 100 (and
+  > 0.35); <= 8 misses of 517.
+- calm (T26, PASSING): head.quaternion = qBody^-1 * camQuat * calmAt(tf) written in unifyRider
+  BEFORE the head-position line; 99 anchors in src/headcalm.js. T27 did NOT change head geometry
+  or orientation intent -> anchors stay valid; RE-CAPTURE only if head geometry/orientation
+  changes (flow in the old handoff, kept below).
+- ground (PASSING): board lowest point 0.015..0.1 BELOW the snow outside jumps (a = w*h -
+  0.04*(1-w)), >= 97% of 242; touch: contact shade share.
+- backdrop: calm() median Lab at 359 keys, <= 71.8 misses. trees/forest/pines skip S16/S17.
+- things: per thing over key frames EXCEPT S16/S17, middle 80% of box, 5 clusters, tol 13, <= 12.
+- cloth: jacket/trousers/boots medians over 18 frames each <= 13 apart. Replica t15n2-cloth.py.
+- colour: mean <= 10 AND worst <= 17. s172: 10.7/18.5. **BLOCKED cross-task (decisions s170):
+  residual owned by T27/T28/T15o/T15z. T15n2 LAST.**
+- shade: 2/14 miss, cap 3; black <= 4 of 117; earth/shade skip S16/S17 and frames >= 510.
+- map gate 6 subchecks (probe scripts/t15r-map.py); sharp edge ratio >= 0.55 <= 4 misses; furrow
+  cap 1 miss (f530 spent, do not chase).
+- Failing at baseline s173 (10): joined, hem (T27), behind, extra, track (T15z), skyline (T15o),
+  pines, spruce (T28), alike (T15t), colour (T15n2, LAST).
 
-## Calibration / gotchas (carry forward + NEW from s172)
+## Calibration / gotchas (carry forward + NEW from s173)
 
-- NEW (s172): the calm anchors are the head's CAMERA-RELATIVE world quaternion at the 99 keys.json keys of
-  S01-S15 (NOT just the 85 face frames - the 12 extra keys are place/size-measured, and capturing them keeps
-  every gate-measured head box bit-identical; S06 135/138 included for the same reason, they are 8.3 deg from
-  the 144 anchor). The write is head.quaternion = qBody^-1 * camQuat * Q in unifyRider AFTER the `turned`
-  branch and BEFORE the head-position line (hp is recomputed from the new quaternion, centre stays on X);
-  the headNod/headTurn/headTilt channels still feed unifyRider's Xh line-of-sight but their orientation
-  effect is overridden. headWorld = camQuat * Q is immune to rig changes below the head (T27 etc.).
-- NEW (s172): re-capture flow in "What the next session does"; scripts/capture-calm.mjs writes
-  out/solve-calm.json (cp to scripts/solve-calm.json), capture-calm2.mjs writes out/solve-calm2.json,
-  make-headcalm.py regenerates src/headcalm.js. NEVER ship a .json the page fetches - the anchors are typed
-  into src/headcalm.js.
-- NEW (s172): `between4`/`apart4` (tools/film.mjs line 327) are the gate's short-way slerp / angle; headcalm.js
-  copies between4 verbatim. A THREE.Quaternion.slerp with a dot<0 negate is equivalent but was not used.
-- (s170) the ground trick's target `a` is the POST-TRICK lowest point; `contactFade = clamp(1 - a/0.45)` is 1
-  on the snow (a=-0.04) and falls off in jumps. The contact patch is a rectangle in the ground shader oriented
-  along the board's horizontal length axis; it is 0.46/0.20 with first fade 0.10.
-- (s169) the map's light is a package - far-side sun [-6,7.5,-7] + rose sunColor + dark shade rig + rose
-  snowTint + x1.28 side rows + dark lit fir. Changing ONE re-opens the edge columns. Elevation 9 REVERTED.
-- (s169) decor `nosh: true` = castShadow OFF only; it does NOT remove the snow pillows.
-- (s169) applyLight (src/main.js) accepts track functions for sunPos, sunInt, skyInt, hemiInt, fillInt, ambInt
-  (helper `tr(v, d)`); mod.snowTint tints the ground per shot; mod.bloom is a [uB1,uB2] pair.
-- (s168) the furrow windows (f522-540) read tree-shadow contrast: S16 keeps the default low sun ([-6,2.2,3.5],
-  6.7) until 541 and ramps to the map sun by 548; do not "simplify" to one sun.
-- (s168) the additive glow ribbon over bright snow CLIPS to a flat white rope at x1.7; the gold
-  [0.8,0.52,0.15]*1.8 fall 0.8 keeps glow 4.7; do not steepen the fall. BOKEH_FRAG must stay a weighted
-  (gaussian) kernel.
-- (s166) the groove extension direction must be straight +z (constant world x), NOT the unprojected end tangent.
-- (s166) S16/S17 lens 0.005; the blur at 633-645 is the separate mod.blur track (s17.js). Blur tops out at 0.42.
-- (s165) sky reach is per-shot `mod.sky.reach` (src/sky.js uReach); DEFAULTS.reach 0.12.
-- (s164) decorCache RAYCAST is blind to INSTANCED trees; wall trees frozen at baseline sx.
-- (s163) tree SHADOWS and mod.shade fir stand on some "snow far" calm points and are NOT in decorCache.
+- NEW (s173): unifyRider's 7th arg hemXY - main.js passes hemAt(tf); the offline fitters
+  (scripts/fit-t02.mjs etc.) call unifyRider WITHOUT it -> they get the fallback (u = X-M, s = 1)
+  with the NEW hip formula (X - u*0.418*sW) - if a fitter misbehaves, that is why.
+- NEW (s173): the ground trick scales rider.root about the camera AFTER unifyRider; the neck tube
+  lives under body so it scales with it; tube geometry is recomputed from clean matrices every
+  seek (pure function of time holds).
+- NEW (s173): bridgeLegs tuck shifts body.position.y AFTER unifyRider (moves head off X!) when the
+  hip->boot span > LEG_LEN*1.12 = 0.403; with the new hips this may fire differently - probe
+  ud.tuck before blaming anything else.
+- (s172) calm re-capture flow (only if head geometry/orientation changes):
+  `node scripts/capture-calm.mjs` -> `cp out/solve-calm.json scripts/solve-calm.json` ->
+  `node scripts/capture-calm2.mjs` -> `python3 scripts/make-headcalm.py` (asserts 99 anchors) ->
+  full check (calm must stay PASS).
+- (s170) ground trick target `a` is POST-TRICK; contactFade = clamp(1 - a/0.45); contact patch
+  0.46/0.20, first fade 0.10.
+- (s169) the map's light is a package - changing ONE re-opens the edge columns. decor `nosh: true`
+  = castShadow OFF only.
+- (s169) applyLight accepts track functions (tr(v, d)); mod.snowTint tints the ground; mod.bloom
+  is [uB1,uB2].
+- (s168) furrow windows f522-540 read tree-shadow contrast; S16 keeps the default low sun until
+  541, ramps to the map sun by 548.
+- (s168) additive glow ribbon clips at x1.7; gold [0.8,0.52,0.15]*1.8 fall 0.8 keeps glow 4.7.
+- (s166) groove extension is straight +z; S16/S17 lens 0.005; mod.blur separate (tops 0.42).
+- (s165) sky reach per-shot mod.sky.reach; DEFAULTS.reach 0.12.
+- (s164) decorCache RAYCAST is blind to INSTANCED trees.
+- (s163) tree SHADOWS and mod.shade fir stand on some "snow far" calm points, NOT in decorCache.
 - (s162) offline gate replicas: t15n2-dark.py, t15n2-things.py, t15n2-probe.py, t15n2-cloth.py,
   t15n2-skyfit.py, t15n2-pipe.py, t15n2-reachfit.py, t15r-map.py, t15r2-colour.py, t15r2-rowfit.py.
-- (s161) window.__dbg = { decorCache, scene, camera, THREE } in main.js for raycasts/evals.
-- (s161) shadefill contract - shadefill.fillMat writes m.emissive and records userData.fillEm; applyLight
-  restores fillEm outside S02, never zero intensity.
-- (s160) sky gradient smoothstep(0.0, uReach, d.y). Default hor #c9c2c1.
-- (s159) three r187 has NO per-object light masking; layer lights are dead.
-- Sky dome = unlit ShaderMaterial (src/sky.js), per-shot mod.sky {top,hor,reach,cloud,cloudAmt,sunDir,sunCol,
-  sunAmt}; only S02 has sunAmt>0.
-- Head solve: scripts/solve-head.mjs FULL + type-head.mjs after ANY head-affecting geometry change; NEVER
-  --only before typing. LEAN solve only on bc44908 baseline. The calm write does NOT change the head solve's
-  inputs, so the solve need NOT be re-run for calm - but DO re-run it (and then RE-CAPTURE the anchors) if you
-  change head geometry.
-- S07 TURN budget forced minimal-turn chain f180/192/204; S07 dip {-6 deg, 197..202}; S08 232/234 ground
-  misses baseline-own. Spin follow gain 0.35 keeps q2 8-44 (cap 70). Boot toes along board LOCAL Z, board
-  LENGTH = LOCAL X.
-- Crouch channel does NOT reach body transform (unifyRider overwrites). Ground trick (T10b) scales rider.root
-  about the CAMERA by k=(H-a)/(H-h); window.__contact debug handle. Grazing cameras: vertical world motion
-  ~240 px/m at 8 m; touch near band 3..3+max(8,0.05w) px below box bottom; contact spot 0.35 h camera-ward.
+- (s161) window.__dbg = { decorCache, scene, camera, THREE } in main.js.
+- (s161) shadefill contract - shadefill.fillMat writes m.emissive, records userData.fillEm;
+  applyLight restores fillEm outside S02, never zero intensity.
+- (s160) sky gradient smoothstep(0.0, uReach, d.y); default hor #c9c2c1.
+- (s159) three r187 has NO per-object light masking.
+- Sky dome = unlit ShaderMaterial (src/sky.js), per-shot mod.sky {top,hor,reach,cloud,cloudAmt,
+  sunDir,sunCol,sunAmt}; only S02 has sunAmt>0.
+- Head solve: scripts/solve-head.mjs FULL + type-head.mjs after ANY head-affecting geometry
+  change; NEVER --only before typing. The calm write does NOT change the solve's inputs.
+- S07 TURN budget forced minimal-turn chain f180/192/204; S07 dip {-6 deg, 197..202}; S08 232/234
+  ground misses baseline-own. Spin follow gain was 0.35 (REMOVED in s173 - see above). Boot toes
+  along board LOCAL Z, board LENGTH = LOCAL X. Board Euler order YXZ.
+- Crouch channel does NOT reach body transform (unifyRider overwrites). Grazing cameras: vertical
+  world motion ~240 px/m at 8 m; touch near band 3..3+max(8,0.05w) px below box bottom; contact
+  spot 0.35 h camera-ward.
 - Spruce settled (wide 0.52, ceiling 0.62); re-probe with spruce-gate.js after silhouette changes.
-- scripts/: solve-shade.mjs (FINAL), t15n2-* , t15r-map.py, t15r2-colour.py, t15r2-rowfit.py,
-  t15n2-raycast-run.js, feet-probe.js, things-pool.py, spruce-gate.js, cam-proj2.py, forest-loop.py, t25-*,
-  solve-head/type-head/solve-lean, portrait-score.py, forest-map.py. NEW s171/s172: scripts/capture-calm.mjs,
-  scripts/capture-calm2.mjs, scripts/make-headcalm.py.
+- scripts/: solve-shade.mjs (FINAL), t15n2-*, t15r-map.py, t15r2-colour.py, t15r2-rowfit.py,
+  t15n2-raycast-run.js, feet-probe.js, things-pool.py, spruce-gate.js, cam-proj2.py, forest-loop.py,
+  t25-*, solve-head/type-head/solve-lean, portrait-score.py, forest-map.py, capture-calm*.mjs,
+  make-headcalm.py.
 - TWO other sessions may run film.mjs against copies AND commit here: never run two checks at once
-  (`pgrep -fx "node tools/film.mjs check"`), verify logs with ps before trusting; re-read git log at start;
-  start Chrome only through tools/film.mjs; never kill by name. FULL check ~4-5 min foreground timeout 600.
-- reference/ is UNTRACKED (68M); worktree of old commit cannot run check. Page gets HTTP 403 on /reference;
-  out/ is fetchable. shots/ and out/ are gitignored. reference/frames are named NNN.jpg (3 digits, no padding
-  beyond: 560.jpg).
+  (`pgrep -fx "node tools/film.mjs check"`), verify logs with ps before trusting; re-read git log
+  at start; start Chrome only through tools/film.mjs; never kill by name. FULL check ~4-5 min
+  foreground timeout 600.
+- reference/ is UNTRACKED (68M); worktree of old commit cannot run check. Page gets HTTP 403 on
+  /reference; out/ is fetchable. shots/ and out/ are gitignored. reference/frames named NNN.jpg.
 - Re-render all 117 key frames after global changes:
   `node tools/film.mjs still $(python3 -c "import json;print(' '.join('f%d'%int(f) for f in sorted(int(x) for x in json.load(open('reference/keys.json'))['keys'])))") --samples 4`
