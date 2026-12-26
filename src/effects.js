@@ -277,7 +277,9 @@ export function makeEffects() {
   // normal blending so the dots stay white against the sky and fade into the snow
   const glitter = pointCloud(1600, grainTex(), false, "#ffffff");
   const spark = pointCloud(96, starTex(), true, "#ffe9c2");
-  group.add(mist.pts, spray.pts, sprayGrain.pts, crumb.pts, glitter.pts, spark.pts);
+  // T51: the S15 take-off powder - 1500 + 1100 + 800 small faint puffs that melt into one cloud
+  const powder = pointCloud(3400, softTex(), false, "#ffffff");
+  group.add(mist.pts, spray.pts, sprayGrain.pts, crumb.pts, glitter.pts, spark.pts, powder.pts);
 
   // ---- the groove ribbon
   const M = 26;
@@ -450,7 +452,7 @@ export function makeEffects() {
     };
     const fx = mod.fx || {};
     const fscale = 640 / Math.tan((camera.fov * Math.PI) / 360);
-    for (const pc of [spray, sprayGrain, crumb, mist, glitter, spark]) { pc.used = 0; pc.mat.uniforms.uScale.value = fscale; }
+    for (const pc of [spray, sprayGrain, crumb, mist, glitter, spark, powder]) { pc.used = 0; pc.mat.uniforms.uScale.value = fscale; }
 
     if (riderVisible && anchor) {
       for (const w of fx.spray || []) {
@@ -639,12 +641,39 @@ export function makeEffects() {
       }
     }
 
-    for (const pc of [spray, sprayGrain, crumb, mist, glitter, spark]) {
+    for (const pc of [spray, sprayGrain, crumb, mist, glitter, spark, powder]) {
       pc.geo.setDrawRange(0, pc.used);
       if (pc.used) {
         pc.geo.attributes.position.needsUpdate = true;
         pc.geo.attributes.aSize.needsUpdate = true;
         pc.geo.attributes.aAlpha.needsUpdate = true;
+      }
+    }
+
+    // T51: the powder of the S15 take-off - three throws of small, faint puffs from fixed world
+    // points, each a soft round sprite that rises and falls in its own window; a pure function
+    // of tf. The angle runs from +x towards -z (165 deg = to the left and back, -10 = right)
+    for (const w of fx.powder || []) {
+      const life = w.life ?? 8;
+      if (tf < w.f0 || tf > w.f1 + life) continue;
+      for (let i = 0; i < w.n && powder.used < 3400; i++) {
+        const seed = w.seed + i * 7;
+        const r1 = hash1(seed + 1), r2 = hash1(seed + 2), r3 = hash1(seed + 3);
+        const r4 = hash1(seed + 4), r5 = hash1(seed + 5);
+        const te = w.f0 + (w.f1 - w.f0) * r1;
+        const age = tf - te;
+        if (age < 0 || age > life) continue;
+        const u = age / life;
+        const ang = (w.ang === null || w.ang === undefined ? r2 * 360 : w.ang + (r2 - 0.5) * w.spread) * Math.PI / 180;
+        const far = w.far[0] + (w.far[1] - w.far[0]) * Math.pow(r3, 1.3);
+        const high = w.high[0] + (w.high[1] - w.high[0]) * r4;
+        const dist = far * (1 - Math.pow(1 - u, 1.6));
+        const x = w.from[0] + Math.cos(ang) * dist;
+        const z = w.from[1] - Math.sin(ang) * dist;
+        const y = 0.01 + high * 4 * u * (1 - u) * (0.5 + 0.5 * r5);
+        const fade = smooth01(u / 0.15) * (1 - smooth01((u - 0.6) / 0.4));
+        emit(powder, powder.used, x, y, z, w.size * (0.7 + 0.6 * r5) * (1 + 0.6 * u), w.op * fade);
+        powder.used++;
       }
     }
 

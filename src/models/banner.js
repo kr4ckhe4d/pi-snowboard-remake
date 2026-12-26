@@ -58,7 +58,9 @@ export function makeBanner(year) {
     line.position.set(0, dy, 0);
     // T39: on the closing map the gates are PLAIN - no gold lines, no studs (main.js hides
     // every userData.plainHide mesh in S16/S17 and shows it again everywhere else)
+    // T51: the studs stay where the lines go (S15), so the lines carry their own tag
     line.userData.plainHide = true;
+    line.userData.edgeLine = true;
     cloth.add(line);
   }
   // a few gold studs near the ends, clear of the digits

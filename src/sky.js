@@ -39,6 +39,8 @@ export function makeSky() {
     uHor: { value: new THREE.Color(DEFAULTS.hor) },
     uCloud: { value: new THREE.Color(DEFAULTS.cloud) },
     uCloudAmt: { value: DEFAULTS.cloudAmt },
+    // T51: one extra puff at the upper left, on its own amount (S15 shows it from f501 on)
+    uC4: { value: 0 },
     uSunDir: { value: new THREE.Vector3(...DEFAULTS.sunDir).normalize() },
     uSunCol: { value: new THREE.Color(DEFAULTS.sunCol) },
     uSunAmt: { value: DEFAULTS.sunAmt },
@@ -63,7 +65,7 @@ export function makeSky() {
       void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); vNdc = gl_Position.xy / gl_Position.w; }`,
     fragmentShader: `
       uniform vec3 uTop, uHor, uCloud, uSunCol, uSunDir, uWarmDir, uWarmCol;
-      uniform float uCloudAmt, uSunAmt, uReach, uWarmAmt;
+      uniform float uCloudAmt, uSunAmt, uReach, uWarmAmt, uC4;
       uniform vec3 uCTL, uCTR, uCML, uCMR;
       uniform float uCornerAmt;
       varying vec3 vDir;
@@ -86,6 +88,10 @@ export function makeSky() {
         cl += blob(d, c1 + vec3(0.10, 0.04, 0.0), 0.065) * 0.35;
         cl += blob(d, c2 + vec3(-0.09, 0.03, 0.0), 0.055) * 0.3;
         col = mix(col, uCloud, clamp(cl, 0.0, 1.0) * uCloudAmt * smoothstep(0.0, 0.12, d.y));
+        // T51: the upper-left cloud of S15, from f501 on
+        vec3 c4 = normalize(vec3(-0.24, 0.52, -0.82));
+        float cl4 = blob(d, c4, 0.085) * 0.9 + blob(d, c4 + vec3(0.07, 0.03, 0.0), 0.06) * 0.5;
+        col = mix(col, uCloud, clamp(cl4, 0.0, 1.0) * uC4 * smoothstep(0.0, 0.12, d.y));
         float s = max(dot(d, normalize(uSunDir)), 0.0);
         // T05 session 21: the wide halo term pow(s,5) washed the whole top of S02 to white
         // (top-left corner read (215,209,215) vs the original's (112,133,170)): the original's
@@ -116,6 +122,7 @@ export function makeSky() {
     uniforms.uHor.value.set(s.hor);
     uniforms.uCloud.value.set(s.cloud);
     uniforms.uCloudAmt.value = s.cloudAmt;
+    uniforms.uC4.value = typeof s.cloud4 === "function" ? s.cloud4(tf) : (s.cloud4 ?? 0);
     // T33: the sun's direction may track over the shot (S02's sun moves right as the camera
     // pushes in); like warmAmt it is a function of the frame
     const sd = typeof s.sunDir === "function" ? s.sunDir(tf) : s.sunDir;

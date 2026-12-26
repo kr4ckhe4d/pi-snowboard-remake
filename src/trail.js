@@ -660,8 +660,9 @@ export function makeTrail() {
   group.add(labelGroup);
 
   function update(tf, camera, snowColor) {
-    // the furrow reads clearly from 517 on; before that the snow is smooth (S15's hop)
-    group.visible = tf >= 507;
+    // T51: the map's own furrow with its lit line and glitter is to be seen only from f526 on -
+    // before that shot 15 carries its own furrow (src/s15fx.js, f503-525)
+    group.visible = tf >= 526;
     if (!group.visible) return;
     const endZ = furrowEnd(tf);
     furrow.material.transparent = true;

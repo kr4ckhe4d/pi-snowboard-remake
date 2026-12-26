@@ -524,10 +524,12 @@ if (uGlintD > 0.0) {
   // T15n: fill the shade uniforms for one shot (main.js calls this from applyLight).
   // T33: the direction in shades.js is DEGREES (the file's own comment says so) - the old code
   // fed it to cos/sin as radians, so every long shade pointed the wrong way in every shot
-  function setShade(id, col) {
+  // T51: anim - one oval written every frame from the shot's own track (S15's shadow turns and
+  // moves with the jump); it takes slot 0 and counts as one blob
+  function setShade(id, col, anim) {
     const blobs = SHADE_BLOBS[id] || [];
     shadeCol.set(...(col || SHADE_COL_DEFAULT));
-    const n = Math.min(blobs.length, SHADE_MAX);
+    let n = Math.min(blobs.length, SHADE_MAX);
     for (let i = 0; i < SHADE_MAX; i++) {
       if (i < n) {
         const [x, z, a, rA, rB, s] = blobs[i];
@@ -537,6 +539,12 @@ if (uGlintD > 0.0) {
         shadeA[i].set(0, 0, 1, 0);
         shadeB[i].set(1, 1, 0, 0);
       }
+    }
+    if (anim && n < SHADE_MAX) {
+      const [x, z, a, rA, rB, s] = anim;
+      shadeA[n].set(x, z, Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180));
+      shadeB[n].set(rA, rB, s, 0);
+      n++;
     }
     shadeN.value = n;
   }

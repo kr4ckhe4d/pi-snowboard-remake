@@ -288,6 +288,30 @@ function boardTexture() {
   stripes([-0.272, -0.255, -0.238]);
   stripes([0.238, 0.255, 0.272]);
   flake(0.004, 0.030, 0.028); flake(-0.024, -0.052, 0.018);
+  // T51: the underside is not bare in the original (seen f507-513): a white-pink flake near
+  // each end and a thin cream line along one long edge. The bottom band is canvas rows
+  // 0..(8/22)*256 with flipY false - row 0 the z -0.1161 edge, row 93 the +0.1161 edge
+  {
+    const botH = (8 / 22) * 256, PZb = botH / 0.2322;
+    const flakeB = (x, r) => {
+      cx.save(); cx.translate(px(x), botH * 0.5); cx.scale(PX * r, PZb * r);
+      cx.strokeStyle = "#f2dade"; cx.lineWidth = 0.22; cx.lineCap = "round";
+      for (let k = 0; k < 6; k++) {
+        const an = (k / 6) * Math.PI * 2;
+        const dx = Math.cos(an), dy = Math.sin(an);
+        cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(dx, dy); cx.stroke();
+        cx.beginPath();
+        cx.moveTo(dx * 0.62 - dy * 0.22, dy * 0.62 + dx * 0.22);
+        cx.lineTo(dx * 0.62, dy * 0.62);
+        cx.lineTo(dx * 0.62 + dy * 0.22, dy * 0.62 - dx * 0.22);
+        cx.stroke();
+      }
+      cx.restore();
+    };
+    flakeB(-0.35, 0.040); flakeB(0.35, 0.040);
+    cx.fillStyle = "#ead9c6";
+    cx.fillRect(0, botH - 6, 512, 4);
+  }
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;

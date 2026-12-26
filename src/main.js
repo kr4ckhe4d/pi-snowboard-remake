@@ -7,6 +7,7 @@ import { buildScene, SNOW_COLOR } from "./scene.js";
 import { makeSky } from "./sky.js";
 import { makeSnow } from "./snow.js";
 import { makeEffects } from "./effects.js";
+import { makeS15Snow } from "./s15fx.js";
 import { makeTrail, trailShare, MAP_BUMPS } from "./trail.js";
 import { makeGreeting } from "./greeting.js";
 import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_Y, bridgeLegs, unifyRider, aimHands, riderCentres, TROUSER_MG, trouserClipPlane, setBootStyle } from "./models/capybara.js";
@@ -87,6 +88,9 @@ window.__fx = effects; // debug handle for the tool's eval
 // is drawn sharp over the defocused map (its own ortho pixel scene, rendered after compose)
 const trail = makeTrail();
 scene.add(trail.group);
+// T51: shot 15's furrow, ridges, heap, crumbs and clumps (src/s15fx.js)
+const s15snow = makeS15Snow();
+scene.add(s15snow.group);
 // T18e: the map snow's soft bumps, unprojected with the resting camera in src/trail.js
 MAP_BUMPS.forEach(([x, z, r, k], i) => snowFx.bumps.value[i].set(x, z, r, k));
 const greet = makeGreeting();
@@ -199,7 +203,10 @@ function applyLight(mod, tf0 = 0) {
     snowFx.fieldAmt.value = 0;
   }
   skyDome.setShot(mod, tf0); // T18c: the sky may track its warm horizon glow over the shot
-  setShade(mod.id, mod.shadeCol); // T15n: the shot's soft shade patches; T33: per-shot colour
+  // T15n: the shot's soft shade patches; T33: per-shot colour; T51: mod.shadeFrame is one oval
+  // written every frame (S15's shadow turns and moves with the jump)
+  setShade(mod.id, mod.shadeCol, typeof mod.shadeFrame === "function" ? mod.shadeFrame(tf0) : null);
+  s15snow.update(tf0);
 }
 
 // T05: the blue shadow bands of trees outside the picture. mod.shade lists low stand-in firs
@@ -328,6 +335,10 @@ for (const [name, make] of Object.entries(factories)) {
 // the snow to the snow line, so the measured boxes do not move
 // T18f s216: beanie/house at the sits floor (3%) - the extra enlargement moved their alike
 // cells over the line (house 9.6 vs 9.5, beanie 6.6 vs 6.5)
+// T51: the 2027 gate's S15 albedos - the cloth and the posts land on (82,0,15) and (94,58,58)
+// in the picture under this shot's own light (probed and tuned against reference f504/f510)
+const T51_CLOTH = new THREE.Color("#1c001a");
+const T51_POST = new THREE.Color("#282b37");
 const SINK_SHARE = { gift: 0.035, snowman: 0.085, bauble: 0.08, stocking: 0.045, bell: 0.04, beanie: 0.03, house: 0.03, wreath: 0.09 };
 // the banner posts and the wreath's loose snow balls are drawn with their thing but are not
 // part of the measured object
@@ -1114,6 +1125,10 @@ function applyShot(mod, t) {
       const g = objects[name], ex = extras[name];
       const fy = tk(mod.clothY?.[name], 1);
       const m = g.userData.clothParts[0].material;
+      // T51: in S15 the 2027 gate is a little darker (cloth (82,0,15), posts (94,58,58) in the
+      // picture), the digits 1.28 times as big, matt gold #98867c until they light up, and the
+      // cloth carries no gold lines along its edges (the studs stay)
+      const s15 = !map && mod.id === "S15" && name === "banner2027";
       if (map) {
         g.traverse(o => { if (o.userData.plainHide) o.visible = false; });
         ex.traverse(o => { if (o.userData.mound) o.visible = false; });
@@ -1139,11 +1154,21 @@ function applyShot(mod, t) {
         }
         if (m.userData.fillEm) m.emissive.copy(m.userData.fillEm);
         m.emissiveIntensity = 1;
+        if (!m.userData.t51Base) m.userData.t51Base = m.color.clone();
+        m.color.copy(s15 ? T51_CLOTH : m.userData.t51Base);
+        const pm = ex.children.find(o => o.isMesh && o.geometry.type === "CylinderGeometry")?.material;
+        if (pm) {
+          if (!pm.userData.t51Base) pm.userData.t51Base = pm.color.clone();
+          pm.color.copy(s15 ? T51_POST : pm.userData.t51Base);
+        }
+        g.traverse(o => { if (o.userData.edgeLine) o.visible = !s15; });
+        const L51 = g.userData.label;
+        if (L51) L51.unlit.set(s15 ? "#98867c" : "#d6a793");
       }
       if (g.userData.digits) {
-        g.userData.digits.scale.setScalar(tk(map ? mod.digitScale : undefined, 1));
-        g.userData.digits.material.roughness = map ? 0.8 : 0.45;
-        g.userData.digits.material.metalness = map ? 0 : 0.2;
+        g.userData.digits.scale.setScalar(tk(map ? mod.digitScale : s15 ? 1.28 : undefined, 1));
+        g.userData.digits.material.roughness = map || s15 ? 0.8 : 0.45;
+        g.userData.digits.material.metalness = map || s15 ? 0 : 0.2;
       }
     }
     if (extras.wreath) extras.wreath.visible = cast.has("wreath") && !map;

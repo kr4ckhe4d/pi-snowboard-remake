@@ -5308,3 +5308,27 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   old model had it centred 5.7 cm off the cuff. withLabel now takes an optional lit colour and
   makeStocking copies inner.userData.label onto the returned root (applyGlow reads
   objects[name].userData.label).
+
+## s286 (T51 partial)
+
+- T51 picked by the file-order rule (first [ ] with deps [x]); T15n2/T18 stay stale [~].
+- The ridge parenthetical "(half as high again at the near end, 45% of it far away)" reads as
+  1.5x at the near end and 0.45x at the far end of 0.030; the "rising 0.0035 per metre away from
+  us" is applied to the furrow band's base height (rise = 0.0035 * max(0, 24 - z)); ridge heights
+  multiply on top. Feather edges sit 6 mm UNDER the snow plane so the band never floats.
+- Powder throw angles run from +x towards -z (165 deg = left and back, -10 = right and towards
+  the camera); "to all sides" = uniform 0-360.
+- The board underside decor is drawn into the SHARED boardTexture (global, not per-shot): the
+  original's board carries it wherever the underside shows; cream line on the canvas rows
+  botH-6..botH-2 (the z +0.1161 edge) - verify against f510/f513 and flip if the line reads on
+  the wrong edge.
+- sky-corners.js S15 top-right edited BY HAND (the file's "run the solver" rule yields to the
+  task's own measured target (65,120,151) at y 20; keys.json's own corner is darker). Two probes
+  bracket the value: input 0.0365 rendered 34, input 0.13 rendered 123 -> try 0.069/0.127/0.175.
+- solve-snow.mjs gained SNOW_ONLY (comma list): re-solves the listed shots and keeps the other
+  entries of src/snow-field.js as they are (the writer now loops over ALL_IDS with a fallback to
+  the imported SNOW_FIELD). T51 ends with SNOW_ONLY=S15.
+- trail.js group.visible moved 507 -> 526 (the map furrow only from f526 on); the furrow gate's
+  f522 sample is then carried by s15fx's own furrow - verify it reads at (310,860).
+- The S15 banner albedos live in main.js as T51_CLOTH / T51_POST (per-frame branch, base colours
+  saved in userData.t51Base); probe targets: cloth (82,0,15), posts (94,58,58) in the picture.

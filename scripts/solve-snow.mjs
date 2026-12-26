@@ -37,7 +37,10 @@ import { SHOTS } from "../src/timeline.js";
 
 const FPS = 30;
 const ROOT = new URL("..", import.meta.url).pathname;
-const IDS = SHOTS.map(s => s.id).filter(id => /^S(0[1-9]|1[0-5])$/.test(id));
+const ALL_IDS = SHOTS.map(s => s.id).filter(id => /^S(0[1-9]|1[0-5])$/.test(id));
+// T51: SNOW_ONLY=S15 re-solves one shot and keeps the others' entries as they are
+const ONLY = process.env.SNOW_ONLY ? process.env.SNOW_ONLY.split(",").map(s => s.trim()) : null;
+const IDS = ALL_IDS.filter(id => !ONLY || ONLY.includes(id));
 const framesOf = id => {
   const s = SHOTS.find(q => q.id === id);
   const fr = [];
@@ -374,8 +377,8 @@ function writeFile() {
   lines.push("// The ground shader (src/scene.js) reads it through a DataTexture of width 6 and");
   lines.push("// height 15 * frames.length (row = key * 15 + row, RGBA float, nearest).");
   lines.push("export const SNOW_FIELD = {");
-  for (const id of IDS) {
-    const fr = FIELD[id].frames, d = FIELD[id].data;
+  for (const id of ALL_IDS) {
+    const fr = (FIELD[id] ?? SNOW_FIELD[id]).frames, d = (FIELD[id] ?? SNOW_FIELD[id]).data;
     const nums = Array.from(d, v => +v.toFixed(4));
     lines.push(`  ${id}: { frames: [${fr.join(", ")}], data: [${nums.join(",")}] },`);
   }

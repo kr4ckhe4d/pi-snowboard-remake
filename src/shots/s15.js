@@ -1,37 +1,29 @@
 import { track, trackLinear } from "../timeline.js";
 
+// T51: his shadow's oval, per frame (x, z, angle of the long axis in degrees, half length,
+// half width, strength), smooth in between
+const SH_X = track([[488, 0.45], [497, 0.45], [498, 0.45], [501, 0.5], [502, 1.0], [503, 0.8], [504, 0.48], [507, 0.62], [510, 0.94], [512, 0.88], [516, 1.2], [520, 1.3], [525, 1.3]]);
+const SH_Z = track([[488, 21.73], [497, 21.73], [498, 21.73], [501, 22.3], [502, 22.9], [503, 23.6], [504, 24.09], [507, 24.19], [510, 23.88], [512, 23.55], [516, 23.5], [520, 23.5], [525, 23.5]]);
+const SH_A = track([[488, -4], [497, -4], [498, -4], [501, -8], [502, 14], [503, 35], [504, 45], [507, 42], [510, 44], [512, 37], [516, 35], [520, 35], [525, 35]]);
+const SH_LA = track([[488, 2.2], [497, 2.2], [498, 2.2], [501, 1.6], [502, 1.6], [503, 2.2], [504, 2.6], [507, 2.4], [510, 2.6], [512, 2.6], [516, 2.4], [520, 2.4], [525, 2.4]]);
+const SH_LW = track([[488, 0.6], [497, 0.6], [498, 0.6], [501, 0.6], [502, 0.7], [503, 0.8], [504, 0.85], [507, 0.66], [510, 0.62], [512, 0.65], [516, 0.6], [520, 0.6], [525, 0.6]]);
+const SH_S = track([[488, 0], [497, 0.8], [498, 0.87], [501, 0.9], [502, 0.95], [503, 1], [504, 1], [507, 1], [510, 0.95], [512, 0.65], [516, 0.25], [520, 0], [525, 0]]);
+
 // S15 488-525: the rider at the right edge, side view facing left; it rides left, turns towards
 // us (497) while the 2027 banner passes over the camera; it hops under the banner (504-507) and
 // jumps past the camera on the right (510-516). The banner world is the end of the map course
 // (scripts/solve-t03c.mjs); the camera creeps up to it from the course side.
 export default {
   id: "S15",
-  // T15: crumbs of the hop under the banner and the low veil of the fly-past
+  // T51: the old groove, crumbs and spray of this shot go - the furrow, the heap, the clumps and
+  // the powder are src/s15fx.js and the powder throws below; the map's own furrow only from f526
   fx: {
-    // T15f: the original's furrow is only seen from f507 on (smooth snow before); the ribbon
-    // used to stand in front of the rider as white spikes from f498 and cover the board at 502
-    // T15z-a: the track he has left before the hop - one world curve through the unprojected
-    // track places of f504 (scripts/t15za-fit.py); its window ends at 506 so the carve groove
-    // from f507 on is untouched
-    groove: {
-      w: 0.5, f0: 507,
-      abs: [{
-        f0: 497, f1: 506, xf: 2, w: 0.8, op: 0.9,
-        p: [[-4.108, 18.726], [-2.468, 16.755], [0.784, 15.544], [1.957, 15.174], [7.434, 12.067], [9.985, 9.545]],
-      }],
-    },
-    // T15f: ground - without it the crumbs extrapolated backwards from the AIRBORNE anchor of
-    // the fly-past and stood as white dots in the sky at 511-516 (the original's are the kick-up
-    // of the hop landing, at the snow)
-    // T29: size 0.05 / op 0.9 soft discs at the fly-past distance read as round dots on the
-    // snow and in the sky (the spray gate: 47/35 white fields at f512/514); finer and thinner
-    crumbs: [{ f0: 503, f1: 508, n: 80, life: 20, size: 0.034, push: 1.0, lift: 1.8, grav: 7, op: 0.65, grow: 0.2, ground: true, seed: 151 }],
-    // T14b: the fly-past veil used to climb over the 2027 digits and wash them (the label gate
-    // reads f513); keep it a low, thinner puff that stays below the banner.
-    // T29 s205: ground like the crumbs - the fly-past anchor is AIRBORNE, so extrapolating it
-    // backwards laid round dots in the sky/horizon band (x520-680 y680-720) beside the snow band;
-    // emitting at the snow path and a narrower lat/push keeps the veil at the board (512/514)
-    spray: [{ f0: 507, f1: 516, n: 70, life: 20, size: 0.18, push: 1.2, lift: 0.3, grav: 2.6, lat: 0.45, turb: 0.5, op: 0.16, ground: true, seed: 152 }],
+    // T51: powder in three throws of small, faint puffs that melt into one cloud (as in S12)
+    powder: [
+      { f0: 501, f1: 504, n: 1500, size: 0.034, op: 0.12, from: [-0.20, 23.72], ang: null, spread: 360, far: [0.02, 0.34], high: [0.02, 0.17], life: 9, seed: 161 },
+      { f0: 502.5, f1: 506, n: 1100, size: 0.026, op: 0.15, from: [-0.26, 23.60], ang: 165, spread: 70, far: [0.06, 0.34], high: [0.14, 0.40], life: 8, seed: 162 },
+      { f0: 504, f1: 507, n: 800, size: 0.022, op: 0.12, from: [-0.10, 23.70], ang: -10, spread: 70, far: [0.10, 0.50], high: [0.06, 0.26], life: 7, seed: 163 },
+    ],
   },
   cast: ["rider", "banner2027"],
   // T03f: with the cameras re-solved under the measured horizons the cloth reads x1.0 at every
@@ -44,8 +36,26 @@ export default {
   // jumps was its shadow where the blue is missing); the field and the mounds
   // carry the snow's colour instead
   light: { skyShadow: 0 },
-  sky: { top: "#386084", hor: "#859aa9", reach: 0.40 },
+  sky: {
+    top: "#386084", hor: "#859aa9", reach: 0.40,
+    // T51: one small soft pinkish cloud stands at the upper left from f501 on
+    cloud4: f => 0.55 * Math.max(0, Math.min(1, (f - 500) / 3)),
+  },
   snow: 0.99,
+  // T51: the sun from (-5.6, 3.2, -3.9) strength 3.8 shadow 0.85; a soft light from the front
+  // (-4, 1, 6) strength 2.6 #ffe2c0 - the left post's shadow then falls to the right and towards
+  // us, about 35 degrees
+  light: {
+    skyShadow: 0,
+    sunPos: [-5.6, 3.2, -3.9], sunInt: 3.8, sunShadow: 0.85,
+    fillColor: "#ffe2c0", fillInt: 2.6, fillPos: [-4, 1, 6],
+  },
+  // T51: his broad blue shadow, a soft oval on the snow (the S12 powder shade's way); the
+  // shade colour is the one that renders (123-150, 125-144, 150-171) on snow of (214, 204, 203)
+  shadeCol: [0.57, 0.61, 0.74],
+  shadeFrame: f => [
+    SH_X(f), SH_Z(f), SH_A(f), SH_LA(f), SH_LW(f), SH_S(f),
+  ],
   cam: {
     // T03e: 488/492 yaw ~19/26.5 deg to picture-right so the 2027 banner and its posts leave
     // the picture (the original shows none there); the rider is re-fitted under these cameras.
@@ -79,10 +89,12 @@ export default {
   // at 513); (516,522)->519 compares the banner and both keys are 23.6 (stationary as before);
   // (510,513)->512 compares no banner. Place/size/shape at 516/522/525 unchanged; extra skips
   // 510/513 (covered).
-  place: { banner2027: track([[488, [-0.29, 0, 23.6]], [513, [-0.29, 0, 23.6]], [514, [-0.29, 0, 22.95]], [515, [-0.29, 0, 23.35]], [516, [-0.29, 0, 23.6]], [525, [-0.29, 0, 23.6]]]) },
+  // T51: the gate stands still at (-0.29, 0, 23.6) for the whole shot (the jump to z 22.95 at
+  // f514 goes); at f498 it is 1.26 times as large and 0.054 higher, shrinking to 1 and 0 at f501
+  place: { banner2027: track([[488, [-0.29, 0, 23.6]], [497, [-0.29, 0, 23.6]], [498, [-0.29, 0.054, 23.6]], [501, [-0.29, 0, 23.6]], [525, [-0.29, 0, 23.6]]]) },
   // T15z-b: keys.json absent [488,496] - the 2027 banner must not be in the picture before the
   // hop; scale it to 0 through 497 and back to 1 at 498 (stay skips things, so this is safe)
-  scale: { banner2027: trackLinear([[488, 0], [497, 0], [498, 1]]) },
+  scale: { banner2027: trackLinear([[488, 0], [497, 0], [498, 1.26], [501, 1]]) },
   // T44: the passed balls and the 2026 gate small in the background at 488-524 (the task's
   // table: frame, foot x, foot y, width in px of 720x1280); ALL are PROPS - S15 casts the rider
   // and the 2027 banner only, and keys.json gives these no box here, so no gate measures them.
