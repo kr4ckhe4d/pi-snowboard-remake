@@ -1578,6 +1578,27 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   - A trial from outside with 8000 triangles a tree passed `spruce` (snow 0.77 0.47 0.36 0.35) and `player`.
   Done when: `check` passes `spruce`, `forest`, `trees`, `black` and `player`; in `pines` the needles and the snow have the right a and b in
   at least 10 shots (the lightness comes with T15n); `object tree` and `still f90 f240 --samples 16` looked at beside the original.
+- [ ] **T15k Everything touches the snow, and he stays in the picture.** (added from outside the loop by Claude, 26 December. Do this one
+  next. It is the one wish of the person this film is for: "hopefully the board won't be floating over the ground in the final output".)
+  The board lies on the snow (`ground` passes), but to the eye it hovers. New line `touch`: right under the board the original's snow is 20 to
+  70 darker (L) than a little further down, yours 0 to 4 in most of the 47 key frames measured; under the eight things it is the same.
+  - The board gets a contact patch in the ground's own shader (`groundMat.onBeforeCompile` in `src/scene.js`, `vWPos`; no plane, no
+    texture): a rectangle of 0.8 of its length and 0.9 of its width at the board's place and in its direction. Inside it multiply the snow's
+    colour by about 0.16 0.15 0.24, outside it let that fade with the distance d: 0.7 exp(-d/0.06) + 0.3 exp(-d/0.22). In a jump it
+    fades with the height and is gone at 0.45. Take the board's place AFTER the step that pulls the rider down onto the snow (T10b in
+    `src/main.js`), or the patch lies beside him.
+  - Each of the eight things in the shot gets one too: its foot, moved by 0.2 of its height h towards the camera (the camera is so low
+    that five pixels are a quarter of a unit on the snow), colour 0.09 0.08 0.14, 0.8 exp(-d/(0.22 h)) + 0.2 exp(-d/(0.6 h)). Let the
+    things sink into the snow a little, by 0.02 h, the round ones (bauble, snowman) by 0.05 h.
+  - A trial from outside passed `touch` this way (40 of 47 and 26 of 31 key frames) with `player` at 60 pictures a second.
+  - S01, the first second of the film (`slope`, `lean`; its board was never measured before): the original's board points straight at us and we
+    look down onto its deck; yours is turned 17 degrees away and seen from the side. `boardYaw` 1.55 and `boardPitch` 0.115 through the whole shot
+    are enough, and every check on the rider still passed. In S15 the same at f498 and f501: at most 12 and 20 degrees off the camera.
+  - New line `there` looks between the key frames. From f93 to f99 he leaves the picture on the left; in the original he passes behind the
+    snowman (his head at x201 y539 at f96). From f135 to f138 he stands beside the bauble (x600); in the original he comes out from
+    behind it (x260 to x320). At f493 and f494 the original has him at x148 and x72, then he comes back at f497.
+  Done when: `check` passes `touch`, `there`, `slope`, `lean`, `ground`, `boots`, `place`, `between`, `front`, `seen`, `steady`, `face`, `portrait` and
+  `player`; `strip S01`, `compare S04 S06` and `still f21 f84 f138 f300 f393 --samples 16` looked at with one question: does anything hover?
 - [ ] **T15y He stands on his legs.** (added from outside the loop by Claude) New line `feet`: in 21 of 97 key frames (f114 to f134, f239, f342
   to f361, f444 to f463) the jacket hangs down over the boots, he looks like an egg on a board. In the original both boots can be seen
   in every one, with a strip of trousers above them, because in a crouch he bends forward and the jacket gets shorter.
@@ -1605,7 +1626,8 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     direction, strength; the edge fades over the whole radius.
   - Find the blobs with a script (`scripts/solve-shade.mjs`): for every cell of a map where both have a number, shoot a ray from the camera of
     that key frame to the ground (y 0) and note the place and the ratio original / yours in linear light; per shot fit 6 to 10 blobs to
-    these points. The shadows of the sun stay, but softer: a wider blur, and the shade under trees and things not darker than half.
+    these points. The shadows of the sun stay, but softer: a wider blur, and the shade under trees and things not darker than half (the contact
+    patches of T15k excepted).
   - A trial from outside in two rounds (fit, `check`, fit again on what is left) went from 11 shots off to 5: 6 to 16 blobs a shot, 0.36
     0.41 0.66 at full strength, no blob narrower than 0.22 of its distance from the camera (narrower ones draw streaks across the
     snow), and the sun in `src/film.js` wobbling by 0.07 instead of 0.021. Left over were S01 (edges of the trees' shadows), S02 (its own
