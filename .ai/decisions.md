@@ -4219,3 +4219,35 @@ S14 f477 row width -> T21 review.
   word 1.5x high / 0.9x wide (cylinder h 0.225, arc 2.34). Snowman: five smile dots moved up onto
   the head (they rode behind the scarf torus), scarf end shortened to 0.35 of body height and
   wrapped to his left side clear of the name band. All 67 pass after each batch.
+
+## s222 T18i (partial)
+
+- The T18i recipe's eight points are implemented in src/models/tree.js, but four of them had to
+  bend to the gates (measured with scripts/pines-replica.py + full checks run1-run7):
+  1. Pillows: the q = k + 2i selection alone forms horizontal pillow rings at one height per
+     layer and pushes `streaks` dx/dy to 1.3-1.6 (6 misses). Kept the q rule but scattered each
+     pillow angularly +-0.5 rad, along the bough +-0.35 (clamped 0.45..0.95; the TOP layers i>=10
+     only +-0.10 around 0.68 - a wider jitter there pushed pillows past the bough tip and the
+     spruce `notch` to 18-19%), lift 0.25..0.75 of r, and the second pillow at 28% not 10%
+     (10% left the rings unbroken). Result: streaks 4 misses (cap 5).
+  2. Pillow widths left at 1.05 x 0.72 low (recipe said 1.10 x 0.76): the wider pair did not
+     help streaks and the narrower read better in object tree; recipe point 5's sizes are the
+     one point not followed.
+  3. Painted shade 0.50 0.50 0.56 -> 0.97 0.95 0.96 (recipe 0.46/0.92): the recipe's darker
+     floor dropped the spruce gate's snow quarters to 0.29/0.25 vs floors 0.30/0.26.
+  4. Glow look snow albedo #ffffff + emissiveIntensity 1.5 (was #d8d2dc + 0.5): the vertex
+     shade multiplies every look, and S02's blurred hedge went 12-25 sRGB darker than the
+     original's; white albedo + strong emissive brings the right tree back to the original's
+     mean (157 vs 162). pines S02 now misses on needles a7 b5 (still within the 4-miss cap).
+- colour: 66/67 pass; worst frame 49 = 17.1 vs limit 17 (baseline was exactly 17.0, zero
+  margin). scripts/pines-replica.py-style cell diff vs the baseline still (/tmp/f49-base.jpg,
+  reproducible: git show 9076319:src/models/tree.js) says the regression is ONE cell: mid-left
+  (row 9 col 0, the S02 left hedge) 7.8 -> ~17; right-tree cells improved. The hedge cell mixes
+  the pre-existing S02 rider-framing residual (rider bigger than the original's = T09/T15n2)
+  with my hedge's tuft/shade texture, which the original's blurred hedge does not show.
+  Next levers, in order: (a) soften the tufts' dark root colour only where the fir is behind
+  the rider's blur is impossible per-look - instead try lowering tuft tip vertex colour 2.3 ->
+  ~1.8 and root 0.70 -> 0.6 (less mid-frequency contrast in the blur, tufts still read at
+  close range); (b) S02 decor: the left hedge is a decor tree - check s02.js decor scale/placement
+  of the left glow tree against the original hedge (its pillow size in blur); (c) leave 17.1 and
+  re-check whether the gate rounds to 17 (it did not in run7). Do NOT widen LIMIT.colourWorst.

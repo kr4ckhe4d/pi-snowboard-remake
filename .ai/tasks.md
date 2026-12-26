@@ -2582,7 +2582,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   light #bfa289/middle #7c5442), stocking flakes, snowman scarf-end 0.35 + smile dots; and the six
   compare sheets + stills f57/f282/f327 fully looked at beside the original. The gates all pass now, so
   change ONE surface at a time and let the check decide (alike pins wreath/bell albedos).
-- [ ] **T18i The trees: dark needles, needle tufts, round pillows.** (added from outside the loop by Claude, 26 December 18:00; tried on your version c7e12a9 together with the snow rings of
+- [~] **T18i The trees: dark needles, needle tufts, round pillows.** s222 PARTIAL: all eight points implemented (plus gate-forced deviations, see decisions.md s222); 66 of 67 gates pass; LEFT: colour worst f49 17.1 vs 17 (left-hedge cell y9x0 7.8->17 vs baseline, S02 tuft/shade texture under the blur) and the done-when look pass (compare S03 S09 S10 + object tree re-looked on the final code). (added from outside the loop by Claude, 26 December 18:00; tried on your version c7e12a9 together with the snow rings of
   T18f: 1 of 67 fails, `alike`) Look at `compare S04` at f96: the green shows pale zigzag steps like roof tiles, and the far trees have lost most of their snow. All of it in
   src/models/tree.js:
   1. Half of every bough shows its LIT side. In the two `strip` calls of the roof and of the steeper pair the winding is reversed for s > 0; it has to be reversed for s < 0. Then both halves are

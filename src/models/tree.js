@@ -223,7 +223,7 @@ export function treeGeometry(variant, lightsOut = false) {
     const col = new Float32Array(p.count * 3);
     for (let i = 0; i < p.count; i++) {
       v.fromBufferAttribute(p, i);
-      const c = mix3([0.46, 0.46, 0.54], [0.92, 0.90, 0.92], sstep(-0.55, 0.70, v.y));
+      const c = mix3([0.50, 0.50, 0.56], [0.97, 0.95, 0.96], sstep(-0.55, 0.70, v.y));
       col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2];
       const d = Math.min(1, Math.hypot(v.x, v.z));
       const j = 1 + 0.06 * Math.sin(v.x * 4.7 + seed * 13.7) + 0.05 * Math.sin(v.y * 6.3 + seed * 29.1);
@@ -231,9 +231,9 @@ export function treeGeometry(variant, lightsOut = false) {
     }
     g.setAttribute("color", new THREE.BufferAttribute(col, 3));
     g.computeVertexNormals();
-    let sx = 1.10, sy = 0.76;
+    let sx = 1.05, sy = 0.72;
     if (y0 >= 1.1) { sx = 0.9; sy = 1.0; }
-    else if (y0 > 0.5) { const t = (y0 - 0.5) / 0.6; sx = lerp(1.10, 0.9, t); sy = lerp(0.76, 1.0, t); }
+    else if (y0 > 0.5) { const t = (y0 - 0.5) / 0.6; sx = lerp(1.05, 0.9, t); sy = lerp(0.72, 1.0, t); }
     E.set(0, 0, 0);
     Q.setFromAxisAngle(new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)), tilt);
     M.compose(V.set(x, y, z), Q, S.set(r * sx, r * sy, r * sx));
@@ -364,9 +364,10 @@ export function treeGeometry(variant, lightsOut = false) {
       const hasPillow = i < 3 ? q % 3 !== 0 : i <= 7 ? q % 2 === 0 : i <= 9 ? q % 4 !== 0 : true;
       if (hasPillow) {
         const r = (0.15 * R + 0.040) * trng.range(0.72, 1.2);
-        const c = root.clone().lerp(tip, i >= 10 ? 0.68 : 0.78);
-        pillow(c.x, c.y + r * trng.range(0.42, 0.52), c.z, r, y, 0.38, a, trng.next() * 10);
-        if (trng.next() < 0.10) {
+        const c = root.clone().lerp(tip, (i >= 10 ? 0.68 + trng.range(-0.10, 0.10) : Math.min(0.95, Math.max(0.45, 0.78 + trng.range(-0.35, 0.35)))));
+        const a1 = a + trng.range(-0.5, 0.5), rr1 = Math.hypot(c.x, c.z);
+        pillow(Math.cos(a1) * rr1, c.y + r * trng.range(0.25, 0.75), Math.sin(a1) * rr1, r, y, 0.38, a1, trng.next() * 10);
+        if (trng.next() < 0.28) {
           const r2 = r * trng.range(0.42, 0.65);
           const a2 = a + trng.range(0.4, 0.9);
           const rr2 = Math.hypot(c.x, c.z) * 0.82;
@@ -494,10 +495,10 @@ export function lookMaterials(look) {
     mats = {
       wood: std("#6b5a66", 0.95), fir: std("#a89e94", 0.95, sprigTex, 0.45),
       firIn: new THREE.MeshBasicMaterial({ color: "#cfd4ca", map: baseTex }),
-      snow: std("#d8d2dc", 0.9), bauble: std("#7a2438", 0.4), light: std("#c0b0b6", 0.9),
+      snow: std("#ffffff", 0.9), bauble: std("#7a2438", 0.4), light: std("#c0b0b6", 0.9),
     };
     mats.fir.emissive = new THREE.Color("#4d4438"); mats.fir.emissiveIntensity = 0.5;
-    mats.snow.emissive = new THREE.Color("#5a5058"); mats.snow.emissiveIntensity = 0.5;
+    mats.snow.emissive = new THREE.Color("#5a5058"); mats.snow.emissiveIntensity = 1.5;
     mats.wood.emissive = new THREE.Color("#3a3138"); mats.wood.emissiveIntensity = 0.5;
   } else if (look === "lit") {
     mats = {
