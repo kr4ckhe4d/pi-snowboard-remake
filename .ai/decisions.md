@@ -4832,3 +4832,16 @@ S14 f477 row width -> T21 review.
   (0.32,0,0.032) with clothEm still the multiplier, so every frame reads crimson (mid frames land
   on the task's #590016-#670020; f526/f560 the darkest but a clear crimson, not black). The world
   shots are untouched (the block runs only under mod.map).
+
+## s253 (T39 sign-off closed)
+- T39 done-when met: f530/f541/f550 looked at large beside the original (out/s253-signoff-*.jpg) on
+  top of f526/f528/f534/f554/f555 from s252; final check 67/67, no code changed this session.
+- Residual ACCEPTED (do not reopen without re-checking f526-f532 AND f541/f550): the original's f530
+  shows the 2027 gate's right post leaning into the frame bottom-right (out/s253-pole-530.jpg); the
+  remake's post lands just outside the right edge. Posts are unmeasured extras, the balls and post
+  tops are out of frame in both, every gate passes; at f541/f550 the remake's posts read right.
+- Next task after T39: T43 (first open task in file order, AGENTS.md rule; the s252 handoff had
+  listed T18e next and omitted T43-T46 from that order - the file-order rule governs). T43 is the
+  map-tree look (S16/S17 only), independent of T18e.
+- Stale [~] parents: T15n2 (line ~1761) and T18 (line ~2351) are split parents, not live partials -
+  T15n2's colour blocker was fixed by T31, T18's remainder is T18e. Do not pick them as "first [~]".
