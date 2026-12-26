@@ -94,11 +94,17 @@ function applyLight(mod, tf0 = 0) {
   rim.intensity = L.rimInt ?? 0;
   if (L.rimPos) rim.position.set(...L.rimPos);
   // T15n2 s159: S02's jacket camera face is albedo-limited (#242955 carries almost no red, the
-  // fill cannot lift it; the original reads #1a1953-#4c4561 there). A small warm emissive on
-  // the jacket only in S02 adds the missing red without touching the cloth gate's other 17 frames
+  // fill cannot lift it; the original reads #1a1953-#4c4561 there). A small emissive on
+  // the jacket only in S02 adds the missing light without touching the cloth gate's other 17 frames.
+  // T29: it was #4a3644 (warm mauve) and rendered the jacket #2b0f3f vs the original's #23215b
+  // (12 apart, limit 7): the warm emissive pushed R over G. The original is ONE navy for hood,
+  // sleeves and jacket; the fix is an emissive that lands the render on that navy. Pure #23215b
+  // @0.42 was too dark/blue (#06015d, 24.7 apart); five measured render points fitted per-channel
+  // gains, and #34394e @ 0.45 (a desaturated navy, R~G, moderate B) renders f39 #15164b (6.1)
+  // and f49 #1a1b54 (1.2) - both inside the 7, and the 19-frame jacket median 7.5 -> 6.8.
   if (mod.id === "S02") {
-    rider.jacketMat.emissive.set("#4a3644");
-    rider.jacketMat.emissiveIntensity = 0.42;
+    rider.jacketMat.emissive.set("#34394e");
+    rider.jacketMat.emissiveIntensity = 0.45;
   } else {
     // T15n2 s161 fix: s159 zeroed the jacket's emissiveIntensity in every other shot, which
     // killed the shadefill's indigo lift (fillEm) while its albedo cut stayed - the jacket read

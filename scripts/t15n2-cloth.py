@@ -3,6 +3,8 @@
 # one eval per frame) from out/t15n2-cloth-pos.json, samples the 8x8 dots from
 # shots/still/NNNN.jpg (mine) vs reference/frames/NNN.jpg (original) exactly like
 # tools/film.mjs dots()+pct(.5)+toLab, and reports per-frame and overall medians.
+# T29 s204: frame 39 added to FRAMES (the gate cd uses both S02 frames 39 and 49); its probe
+# positions are in out/t15n2-cloth-pos.json.
 # Usage: python3 scripts/t15n2-cloth.py [--part jacket]
 import json, sys, math
 import numpy as np
@@ -10,7 +12,7 @@ from PIL import Image
 
 K = json.load(open("reference/keys.json"))
 KEYS = K["keys"]
-FRAMES = [21, 49, 90, 162, 222, 258, 300, 309, 321, 399, 471, 477, 483, 492, 498, 504, 507, 510]
+FRAMES = [21, 39, 49, 90, 162, 222, 258, 300, 309, 321, 399, 471, 477, 483, 492, 498, 504, 507, 510]
 POS = json.load(open("out/t15n2-cloth-pos.json"))
 
 def lab(r, g, b):
