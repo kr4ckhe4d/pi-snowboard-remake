@@ -4409,3 +4409,4 @@ S14 f477 row width -> T21 review.
   original. UNRESOLVED: eval projection of sunDir at f49 returned (558,319) while the visible
   4-point cross reads ~(400,190); the original's star centroid measures (333,183). Gate passes;
   re-measure only if a review asks for the exact place.
+- s230 (T18g partial): the task's close-up numbers are implemented as typed; `feet` was protected by capping the folded-trouser widening at 1.12 (1.3 poked past the jacket side over the boots) and by shrinking the hem cap to (1,0.16,0.92) at y 0.194 (a deeper cap occluded boots/trousers); `joined` regressed to 7 misses (cap 5) because the old fat hood torus added ink at the chin and the new thin egg rim + raised muzzle left the deep-crouch junction ~0.54 head widths wide - the under-chin rim push (0.55) did not close it; next lever is the neck-tube upper ring or a jaw wedge, located first with a replica of the JOINED probe at f194.
