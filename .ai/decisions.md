@@ -4519,3 +4519,19 @@ S14 f477 row width -> T21 review.
 - Discovered work added as T37: the solver's strengths/gammas for the OTHER shots were
   calibrated against the buggy render; a re-fit round under the fixed shader should recover the
   backdrop/shade margin (S15 darkest tenth, S01 left edge).
+
+## s237 (T34 partial)
+
+- T34 corner fit measures the rendered sky at the NEAREST free-sky point to each corner
+  (our framing has trees/hills on several middle corners where the original has sky - the
+  raycast probe scripts/t34-corner-probe.js maps them: f9 ML/MR, f60 all but TR, f126 ML/MR,
+  f144-f220 ML/MR, f246-f358 ML/MR mostly, f370 ML/MR, f495 ML/MR) and undoes the bilinear
+  blend at that point (F/C per channel) under the pipeline's near-multiplicative behaviour;
+  a corner with no free sky inside the acceptance window (top y<=128, mid y 460-768) is
+  unfitted for that frame and takes the shot's median ratio at the end.
+- The sky mask is a render with the dome hidden and scene.overrideMaterial = white basic
+  material (shade never reads dark, a tree can never look like sky), eroded 6 px; THREE's
+  raycaster IGNORES object.visible, so any raycast probe must filter ancestors itself.
+- gl.readPixels chunk rows run bottom-up inside the chunk: picture row = y0 + h - 1 - r.
+- The solver writes the round-0 data file before round 1: every round's fresh page renders
+  the file on disk, so a stale file from a previous run poisons the first round.

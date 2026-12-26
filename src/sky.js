@@ -3,7 +3,15 @@
 // the low sun standing in the picture. The colours are typed per shot in mod.sky and calibrated
 // so that, after the film pipeline (exposure 1.1, ACES, grade, sRGB), the rendered sky matches
 // the skyTop / horizon colours measured in reference/keys.json.
+// T34: in the shots listed in src/sky-corners.js the gradient is replaced by FOUR colours that
+// belong to the PICTURE, not to the world: top left, top right, left at y 512 (0.4 of the
+// height) and right at y 512, linear in x and y between them and the lower two below y 512;
+// the data file is written by scripts/solve-sky.mjs, which solves the input colours so the
+// rendered corners land on the original's measured free-sky colours. Between the keys the four
+// colours run linear in time; clouds and sun sit on top as before and the T18c warm glow is
+// not needed where the corners are fitted. Shots without an entry keep the gradient above.
 import * as THREE from "three";
+import { SKY_CORNERS } from "./sky-corners.js";
 
 const DEFAULTS = {
   top: "#7892a6",      // renders near keys.json skyTop of the plain shots
@@ -38,6 +46,12 @@ export function makeSky() {
     uWarmDir: { value: new THREE.Vector3(...DEFAULTS.warmDir) },
     uWarmAmt: { value: DEFAULTS.warmAmt },
     uWarmCol: { value: new THREE.Color(DEFAULTS.warmCol) },
+    // T34: the four picture-space corner colours (linear light) and their share
+    uCTL: { value: new THREE.Color(0.5, 0.5, 0.5) },
+    uCTR: { value: new THREE.Color(0.5, 0.5, 0.5) },
+    uCML: { value: new THREE.Color(0.5, 0.5, 0.5) },
+    uCMR: { value: new THREE.Color(0.5, 0.5, 0.5) },
+    uCornerAmt: { value: 0 },
   };
   const mat = new THREE.ShaderMaterial({
     uniforms,
@@ -45,15 +59,25 @@ export function makeSky() {
     depthWrite: false,
     vertexShader: `
       varying vec3 vDir;
-      void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      varying vec2 vNdc;
+      void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); vNdc = gl_Position.xy / gl_Position.w; }`,
     fragmentShader: `
       uniform vec3 uTop, uHor, uCloud, uSunCol, uSunDir, uWarmDir, uWarmCol;
       uniform float uCloudAmt, uSunAmt, uReach, uWarmAmt;
+      uniform vec3 uCTL, uCTR, uCML, uCMR;
+      uniform float uCornerAmt;
       varying vec3 vDir;
+      varying vec2 vNdc;
       float blob(vec3 d, vec3 c, float r) { return smoothstep(r, r * 0.3, distance(d, c)); }
       void main() {
         vec3 d = normalize(vDir);
         vec3 col = mix(uHor, uTop, smoothstep(0.0, uReach, d.y));
+        // T34: the picture-space corner field - u across the picture, v down it, the middle
+        // row at v 0.4 (y 512 of 1280); below it the field is the middle row alone
+        vec2 pc = vec2(vNdc.x * 0.5 + 0.5, 0.5 - vNdc.y * 0.5);
+        vec3 topRow = mix(uCTL, uCTR, pc.x);
+        vec3 midRow = mix(uCML, uCMR, pc.x);
+        col = mix(col, mix(topRow, midRow, clamp(pc.y / 0.4, 0.0, 1.0)), uCornerAmt);
         // a few small static puffs high in the sky: the clouds do not move within a shot
         vec3 c1 = normalize(vec3(-0.50, 0.42, -0.75));
         vec3 c2 = normalize(vec3(0.62, 0.35, -0.70));
@@ -102,5 +126,23 @@ export function makeSky() {
     uniforms.uWarmDir.value.set(...s.warmDir).normalize();
     uniforms.uWarmAmt.value = typeof s.warmAmt === "function" ? s.warmAmt(tf) : s.warmAmt;
     uniforms.uWarmCol.value.set(s.warmCol);
+    // T34: the four picture-space corners, linear in time between the keys (clamped at the
+    // ends); where they are fitted the warm horizon glow is not needed any more
+    const ck = SKY_CORNERS[mod?.id];
+    if (ck && ck.length) {
+      let i = 0;
+      while (i + 1 < ck.length && ck[i + 1][0] <= tf) i++;
+      const a = ck[i], b = ck[Math.min(i + 1, ck.length - 1)];
+      const t = b[0] === a[0] ? 0 : Math.min(1, Math.max(0, (tf - a[0]) / (b[0] - a[0])));
+      const set = (u, k) => {
+        const ca = a[1][k], cb = b[1][k];
+        u.value.setRGB(ca[0] + (cb[0] - ca[0]) * t, ca[1] + (cb[1] - ca[1]) * t, ca[2] + (cb[2] - ca[2]) * t);
+      };
+      set(uniforms.uCTL, 0); set(uniforms.uCTR, 1); set(uniforms.uCML, 2); set(uniforms.uCMR, 3);
+      uniforms.uCornerAmt.value = 1;
+      uniforms.uWarmAmt.value = 0;
+    } else {
+      uniforms.uCornerAmt.value = 0;
+    }
   } };
 }

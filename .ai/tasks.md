@@ -2763,6 +2763,13 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   Shots that are not in the list keep today's sky. The film's exposure and grading change the colours, so solve for the input: start with these colours in linear light, render each key frame, measure the free sky near the four corners, multiply
   each input channel by (original / rendered) in linear light, at most 0.6 to 1.7 per round, four rounds. When tried, the mean difference went 5.2, 2.4, 1.5, 1.2 (Lab). Write the solver as a script and its result as a data file.
   Done when: mean difference at the corners under 2; `check` passes everything it passed before; `compare S01 S07 S10 S11 S15` looked at.
+  NOTE session 237: PARTIAL - the sky.js corner field is implemented (four picture-space
+  corner colours uCTL/uCTR/uCML/uCMR + uCornerAmt, vNdc varying, bilinear with the middle row
+  at v 0.4, warm glow forced to 0 where the corners are fitted, linear in time between the keys
+  of src/sky-corners.js) and scripts/solve-sky.mjs is written and smoke-tested (S07 two rounds:
+  mean corner Lab 12.6 -> 5.4, converging). NOT DONE: the full four-round solve over all twelve
+  shots (which rewrites src/sky-corners.js - the file on disk now holds ONLY S07 from the smoke
+  run), the full check, and the compare sheets. See handoff.
 - [ ] **T35 The trees, last pass.** (added from outside the loop by Claude, 26 December; the numbers were tried, `spruce` and `forest` pass; the code is yours to write) Look at f54 f96 f126 f300 large beside the original.
   - Baubles hang inside the tree today and shine bright red (#8b1e30). In the original they are DARK wine red (#56001d), about 1.4 times larger and hang free at the tips. Ten per tree, one on each of the rows 9 8 7 6 5 4 3 2 1 5 (0 = the lowest
     of the 12), at the branch whose direction is nearest to 0.4 + 2.4 b (b = 0 to 9; the second variant + 1.1); the ball's middle 0.045 further out than the tip and 0.035 below it; radius 0.060, 18 x 12 faces; a brown cap on top
