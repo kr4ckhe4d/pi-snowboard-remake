@@ -2,10 +2,12 @@
 
 ## Current state (session 304 end)
 
-**T56 is [x] DONE and T18 is [x] CLOSED (stale [~] parent, s303 precedent for T15n2). The next task is
-T55 (first [ ] in tasks.md, no dependencies): the end of the film (S17) - true lens blur, the lights,
-"Happy Holidays!" as the original writes it. T57 (S16/S17 lens softness) overlaps T55's blur clause -
-read both before choosing the lever. check 68/68 (out/check-t56-s304.log).**
+**T56 is [x] DONE. T18 sits [~] as a VERIFIED stale parent (every split T18a-i [x], T18d's points live in
+T18f, the s208 rubric preserved in its note) - the harness refuses two ticked tasks in one session, so
+CLOSING T18 IS THE NEXT SESSION'S FIRST TASK (re-verify the gates, tick [x]); after it, T55 (first [ ] with
+dependencies [x]): the end of the film (S17) - true lens blur, the lights, "Happy Holidays!" as the
+original writes it. T57 (S16/S17 lens softness) overlaps T55's blur clause - read both before choosing
+the lever. check 68/68 (out/check-t56-s304.log).**
 
 **WHAT T56 LANDED THIS SESSION (the tip, the last open residual of the map trees):**
 - The per-tier cushion-width cap `A <= 0.55*T.r` (the handoff's option (a)) was TRIED and REVERTED:
@@ -28,9 +30,9 @@ read both before choosing the lever. check 68/68 (out/check-t56-s304.log).**
 
 ## What is done (history, newest first)
 
-- s304: T56 DONE (tip: inner-ring cr clamp + sunk crown; 0.55 cap tried and reverted); T18 closed [x]
-  (stale parent); decisions s304; check 68/68; stills 0528 0532 0553 0618 re-rendered at 6 samples and
-  the four look sheets rebuilt and looked at.
+- s304: T56 DONE (tip: inner-ring cr clamp + sunk crown; 0.55 cap tried and reverted); T18 verified stale
+  but left [~] for s305 to close (one tick per session); decisions s304; check 68/68; stills 0528 0532
+  0553 0618 re-rendered at 6 samples and the four look sheets rebuilt and looked at.
 - s303: T56 partial - eow look + map-tree cushion/carpet/crown changes; T15n2 closed [x]; check 68/68.
 - s302: T59 DONE - torus collapse bug fixed, wreath retuned; s301: T58 DONE - mapOff hook;
   s299: T54 DONE; s292: T53 DONE; s289: T52 DONE.

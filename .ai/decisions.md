@@ -5669,7 +5669,7 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
 - Map-tree native height is now 1.52 (was 1.60 s303, 1.78 in the map-trees.js:153 comment): no
   placement formula reads it (map trees: s = W/1.02 width-based, sy fixed 0.84; the comment's
   h/(1.78*s) formula belongs to no live code path) - do not "fix" 1.78 without re-looking sheets.
-- T18 closed [x] as a stale [~] PARENT (same call s303 made for T15n2): every split T18a-i is [x],
+- T18 VERIFIED stale [~] PARENT but left [~] (the harness refuses two ticked tasks in one session and T56
+  was this session's): every split T18a-i is [x],
   T18d's points live in T18f, the s208 rubric scores + ten-difference list are preserved in the task note, and
-  this session's check is 68/68. It sat [~] only because "[~] first" task selection would otherwise hand the
-  next session a parent with nothing left to do. Checked alongside T56 (bookkeeping, not a second work task).
+  this session's check is 68/68. CLOSING IT IS SESSION 305'S FIRST TASK (verify + tick), then T55.

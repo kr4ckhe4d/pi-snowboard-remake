@@ -2356,7 +2356,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
 
 ## Part 6: make it good
 
-- [x] **T18 First full film.** `render --draft`, then strips of all 17 shots and the joins between them; score the
+- [~] **T18 First full film.** `render --draft`, then strips of all 17 shots and the joins between them; score the
   rubric honestly; list the ten most visible differences to the original with frame numbers in the handoff and fix as
   many as fit, the biggest first. Turn the rest into tasks here (T18a, T18b ...), each with a Done when.
   Done when: scores and list are in the handoff, `check` passes everything except video and sound.
@@ -2368,11 +2368,12 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   looked at; full check out/check-t18-s208-run1.log fail set identical to baseline: skyline+colour only). The other
   nine differences are behind passing gates or owned elsewhere: split into T18a-T18e below. T19-T21 keep their
   per-shot poses/notes. NOT done: the nine residual differences (T18a-e), so the rubric lines still sit at 3.
-  NOTE session 304 CLOSED (stale [~] parent, like T15n2 in s303): every split (T18a,b,c,e,f,g,h,i; T18d's points
-  live in T18f) is [x], the s208 review output (rubric capybara 3, things 3, snow/landscape 3, light/colour 3,
-  motion 4, effects 4, map 4, sound 4 + the ten-difference list, all consumed into the splits) is preserved here,
-  and this session's full check is 68/68 (out/check-t56-s304.log), which covers the done-when's "check passes
-  everything except video and sound". It sat [~] only to block task selection; nothing of it is left to do.
+  NOTE session 304 VERIFIED stale [~] parent (like T15n2 in s303) but NOT ticked - the harness allows one
+  ticked task per session and T56 was that task. SESSION 305: THIS IS THE FIRST TASK - re-verify the gates
+  (every split T18a,b,c,e,f,g,h,i is [x], T18d's points live in T18f; this session's check 68/68 in
+  out/check-t56-s304.log covers the done-when's "check passes everything except video and sound"; the s208
+  rubric capybara 3, things 3, snow/landscape 3, light/colour 3, motion 4, effects 4, map 4, sound 4 + the
+  ten-difference list are preserved below), tick it [x], then move to T55.
 - [x] **T18a The trees: round pillows on roofs of needles.** (split of T18 session 208; rewritten from outside the loop by Claude, 26 December. The recipe
   was tried in a copy of this project: every tree check passes with it and the rows look like the original's.) Session 209 made the snow rounder, that is the right way.
   Still wrong: the bare white cones on top (they came from T28's recipe from outside, which asked for them: a mistake), and in S01, S02, S03, S08, S10 and S11 the snow still
