@@ -95,8 +95,11 @@ export default {
     { t: "tree", p: [2.45, -13.5], s: 2.5, sx: 0.85, nosh: true, dark: true },
     { t: "tree", p: [3.4, -17.0], s: 2.2, sx: 0.5, nosh: true },    // right sliver far
     // T32: TWO separate round snow domes behind the middle tree, not one wide wall
-    { t: "hill", p: [1.6, -32], s: 3.4, sy: 2.4 },                  // right dome
-    { t: "hill", p: [-3.4, -32], s: 4.2, sy: 1.8 },                 // left dome
-    { t: "hill", p: [0, -40], s: 7 }, { t: "hill", p: [6, -24], s: 5.5 }, { t: "hill", p: [-7, -28], s: 4.5 },
+    // T49 s277: the three near domes sit at -36, not -32/-24: at 24-32 m their white flanks
+    // reached down into the spray gate's rows (y 560-620, where the original carries its blue
+    // mid-ground shade band); at 36 m the base of a dome projects at y ~557, above the band.
+    { t: "hill", p: [1.6, -36], s: 3.4, sy: 2.4 },                  // right dome
+    { t: "hill", p: [-3.4, -36], s: 4.2, sy: 1.8 },                 // left dome
+    { t: "hill", p: [0, -40], s: 7 }, { t: "hill", p: [6, -36], s: 5.5 }, { t: "hill", p: [-7, -28], s: 4.5 },
   ],
 };

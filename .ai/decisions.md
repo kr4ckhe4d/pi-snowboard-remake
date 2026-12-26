@@ -5182,3 +5182,17 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   coupled to the new placement (rider's white trousers/deck prints/ambient over plain-snow cells)
   and S10 345 to the take-off glitter/burst. Chosen to hand off partial rather than burn more
   check runs blind; the spray forensics (CLOTH=1 per-frame counts vs baseline) is the next job.
+
+- s277 (T49 spray forensics): the in-page hide/probe recipe is `scene.remove(obj)` with object
+  references captured BEFORE any removal (index-based removal shifts after re-add; `visible=false`
+  on decor children is undone by applyShot re-attaching them; a fresh seek must move away first
+  because the last seek's frame is what readPixels sees). S01 f24/28/30 spray band PROVEN = the
+  decor domes' white flanks + the missing blue mid-ground shade band (mist, snowAir, rider all
+  excluded: counts unchanged with them removed; decor removed -> 1 cell). S10 f345 band PROVEN =
+  the take-off burst plume (effects removed -> 2 cells). Edits: S01 domes [1.6,-32]/[-3.4,-32]/
+  [6,-24] -> z -36 (dome base projects y ~557, above the gate rows); SHADE_BLOBS S01 = one soft
+  ellipse [2.0,-28.5,0,2.0,4.6,0.55]; S10 burst halved (n 120 ng 150 life 4 size 0.09 op 0.11,
+  soft n 36 op 0.06). Proxy counts (samples 24, no gate exclusions): f24 31->24, f28 28->18,
+  f30 25->17, f345 44->27 - improved, NOT yet under 14; the band is still too weak/pink and a
+  pinker/brighter read appeared at y 640-740 to investigate. The opening's hills/shade redo is
+  T52's; these are the minimal spray-gate levers.

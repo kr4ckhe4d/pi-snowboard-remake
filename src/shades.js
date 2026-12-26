@@ -8,6 +8,14 @@
 // strength 0..1 (the snow is multiplied by the shade colour at that share; the
 // edge fades over the whole radius, overlapping patches melt: 1 - product of (1 - s f)).
 export const SHADE_BLOBS = {
+  // T49 s277: S01's blue mid-ground shade band. The original carries a full-width band of
+  // shade at y 560-640 (L 55-80) with the sunlit snow resuming below y 640 and the dome lobes
+  // above it; our snow read plain white there (the spray gate counted 22/19/15 fields at
+  // f24/28/30). One soft ellipse on the snow at 24-34 m, x 0..4 m, strength 0.55: it lands the
+  // band without touching the sunlit snow in front (y >= 640) or the white pocket at x 300-380.
+  S01: [
+    [2.0, -28.5, 0, 2.0, 4.6, 0.55],
+  ],
   S02: [ // T33 HAND-TYPED: the two long blue leg shadows to the lower left (three blobs per
     // leg, direction 95/89 deg from +x towards +z) plus the darker snow in front; the solver
     // must leave this list alone (its fit chased the gate's violet cells)
