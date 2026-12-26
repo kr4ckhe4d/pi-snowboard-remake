@@ -46,17 +46,23 @@ void main() {
 }
 `;
 
-// T16: the bokeh-disc kernel: a 3x3 grid of taps at uStep. A cascaded gaussian spreads a
+// T16: the bokeh-disc kernel: a 5x5 grid of taps at uStep. A cascaded gaussian spreads a
 // 2-3 px fairy light into a faint tint; a disc kernel keeps the peak (the lens turns a point
-// source into a disc of its own brightness), which is what the original's 645-674 shows
+// source into a disc of its own brightness), which is what the original's 645-674 shows.
+// T15r2: the 5x5 BOX average ended as hard square patches at 660 (the gate's blurred-map
+// read); a gaussian weight over the same taps keeps the peak but a round soft edge
 const BOKEH_FRAG = `
 uniform sampler2D tSrc; uniform vec2 uStep; varying vec2 vUv;
 void main() {
   vec3 c = vec3(0.0);
+  float wsum = 0.0;
   for (int y = -2; y <= 2; y++)
-    for (int x = -2; x <= 2; x++)
-      c += texture2D(tSrc, vUv + vec2(float(x), float(y)) * uStep).rgb;
-  gl_FragColor = vec4(c / 25.0, 1.0);
+    for (int x = -2; x <= 2; x++) {
+      float w = exp(-float(x * x + y * y) / 3.0);
+      c += texture2D(tSrc, vUv + vec2(float(x), float(y)) * uStep).rgb * w;
+      wsum += w;
+    }
+  gl_FragColor = vec4(c / wsum, 1.0);
 }
 `;
 

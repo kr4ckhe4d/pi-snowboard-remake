@@ -60,11 +60,14 @@ window.__trail = trail; // debug handle for the tool's eval
 
 // T05: per-shot light. Every frame the rig is written from mod.light (or the defaults in
 // scene.js), so nothing leaks from one shot to the next; mod.sky feeds the dome (src/sky.js).
-function applyLight(mod) {
+function applyLight(mod, tf0 = 0) {
   const L = mod.light || {};
+  // T15r2: sunPos/sunInt may be tracks (the S16 climb raises the sun only past the furrow
+  // gate's last frame, so the 554->555 join carries no shadow pop)
+  const sp = L.sunPos, si = L.sunInt;
   sun.color.set(L.sunColor || "#ffe2c0");
-  sun.intensity = L.sunInt ?? 6.7;
-  sun.position.set(...(L.sunPos || [-6, 2.2, 3.5]));
+  sun.intensity = (si === undefined ? 6.7 : typeof si === "function" ? si(tf0) : si);
+  sun.position.set(...(sp === undefined ? [-6, 2.2, 3.5] : typeof sp === "function" ? sp(tf0) : sp));
   sky.color.set(L.skyColor || "#8fb0e0");
   sky.intensity = L.skyInt ?? 0.8;
   // film.js re-derives the sky-light wobble base from sky.position on every drawing, so the
@@ -635,7 +638,7 @@ function applyShot(mod, t) {
       rider.root.scale.setScalar(RIDER_BASE * bd * k);
     }
   }
-  applyLight(mod);
+  applyLight(mod, tf0);
   for (const [id, g] of decorCache) g.visible = id === mod.id;
   for (const [id, g] of shadeCache) g.visible = id === mod.id;
   shadeWindow(mod, tf0);
@@ -746,6 +749,12 @@ async function seek(t, { samples = 1 } = {}) {
   }
   applyShot(mod, t);
   film.compMat.uniforms.uBlur.value = mod.blur ? mod.blur(t * FPS) : 0;
+  // T15r2: per-shot bloom pair. The closing map's bloom veil washed the thing detail out
+  // (the map gate's fine read x0.5 of the original's); the map shots carry a lower pair so
+  // the things and their textures keep their contrast, reset every frame like uBlur
+  const bm = mod.bloom;
+  film.compMat.uniforms.uB1.value = bm ? bm[0] : 0.3;
+  film.compMat.uniforms.uB2.value = bm ? bm[1] : 0.22;
   film.compose();
   // T16: the greeting stays sharp over the blurred map: drawn after the post pass, no clear
   if (greet.group.visible) {

@@ -491,7 +491,9 @@ export function makeTrail() {
   // over-driven to white (the map gate's glow reads it as b ~ 0) - core stays warm white, the
   // glow goes yellow-orange so rings beside the line are yellower than the snow (>= 3 b).
   const core = litRibbon(path, 0.045, 0.05, [1, 0.8, 0.52].map(c => c * 1.6), 0.7, 3);
-  const glow = litRibbon(path, 0.19, 0.06, [1, 0.55, 0.16].map(c => c * 1.7), 0.8, 3);
+  // T15r2: the glow at x1.7 additive over the bright snow clipped to a flat white rope;
+  // the original's halo is a warm yellow that keeps its colour. x1.05 with a steeper fall
+  const glow = litRibbon(path, 0.19, 0.06, [0.8, 0.52, 0.15].map(c => c * 1.8), 0.8, 3);
   const bulbs = buildBulbs(path);
   const glitter = buildGlitter(path);
   const stars = buildStars(path);

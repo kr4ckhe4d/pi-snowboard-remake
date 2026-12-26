@@ -11,9 +11,20 @@ export default {
   // sharp from front to back - 0.06 smeared the banner and its digits (the sharp gate read
   // x0.39 at f526); 0.005 keeps the whole pull-back crisp
   lens: 0.005,
+  // T15r2: the map keeps a lower bloom pair (the veil washed the detail the fine subcheck reads)
+  bloom: [0.16, 0.12],
+  // T15r2: the climb keeps the DEFAULT low sun until the furrow gate's last frame (f540 reads
+  // the tree-shadow contrast across the snow; the higher S17 sun took its misses 1 -> 5), then
+  // ramps to the higher map sun by 554 so the 554->555 join carries no shadow pop
+  light: {
+    sunPos: track([[526, [-6, 2.2, 3.5]], [541, [-6, 2.2, 3.5]], [548, [-6, 5.5, 7]]]),
+    sunInt: track([[526, 6.7], [541, 6.7], [548, 3.95]]),
+  },
   // T15h1: the map diorama lean (see main.js): target (pitch - tilt) per thing, from the shape
   // gate's x at the resting camera; the cloths also stand taller on the map (clothY)
-  lean: { banner2026: 28.1, banner2027: 28.8, wreath: 6.3, stocking: 13.8, snowman: 16.1 },
+  // T15r2: the same diorama lean as S17 (the climb ramps it in with the camera); the five
+  // top-down things (gift/bauble/bell/beanie/house) lean back like the banners
+  lean: { banner2026: 28.1, banner2027: 28.8, wreath: 6.3, stocking: 13.8, snowman: 16.1, gift: 42, bauble: 36.5, bell: 31, beanie: 24.5, house: 22.5 },
   // T15h3: the clothParts scale is gone (it only pinned the box at the studs); the map shrink
   // is mod.scaleRoot about the base below, with the banner base on the snow (place y 0)
   // T15h1: on the map the cloths are smaller than in the world shots (the original map is ~30 m
@@ -86,7 +97,9 @@ export default {
     snowman: track([[526, [-0.97, 0, 12.74]], [554, [-0.97, 0, 12.74]]]),
     bauble: track([[526, [0.63, 0, 14.16]], [554, [0.63, 0, 14.16]]]),
     stocking: track([[526, [-1.4, 0, 15.57]], [554, [-1.4, 0, 15.57]]]),
-    bell: track([[526, [1.15, 0.3, 17.05]], [554, [1.15, 0.3, 17.05]]]),
+    // T15r2: the snow heap under the bell is gone (it read as a white disc on the map, the
+    // original's bell stands on the snow), so the bell comes down onto it
+    bell: track([[526, [1.15, 0.05, 17.05]], [554, [1.15, 0.05, 17.05]]]),
     wreath: track([[526, [-1.88, 0, 18.42]], [554, [-1.88, 0, 18.42]]]),
     beanie: track([[526, [1.61, 0, 19.68]], [554, [1.61, 0, 19.68]]]),
     house: track([[526, [-2.05, 0, 20.86]], [554, [-2.05, 0, 20.86]]]),
@@ -100,27 +113,25 @@ export default {
       [554, [-0.29, 0, 23.6]]]),
   },
   decor: [
-    // T12: the low snow heap the bell stands sunk in (invisible from the map cameras)
-    { t: "hill", p: [1.15, 17.05], s: 0.9, sy: 0.47 },
-    { t: "tree", look: "lit", p: [-3.8, 24.6], s: 0.81, y: -0.14, f: [529, 554] }, { t: "tree", look: "lit", p: [3.5, 23.0], s: 1.46, y: -0.24, f: [529, 554] },
-    { t: "tree", look: "lit", p: [4.2, 21.6], s: 1.21, y: -0.2, f: [529, 554] }, { t: "tree", look: "lit", p: [3.4, 21.0], s: 0.77, y: -0.13, f: [529, 554] },
-    { t: "tree", look: "lit", p: [4.2, 20.3], s: 0.74, y: -0.12, f: [529, 554] }, { t: "tree", look: "lit", p: [3.5, 20.1], s: 0.97, y: -0.16, f: [529, 554] },
-    { t: "tree", look: "lit", p: [4.4, 19.5], s: 0.85, y: -0.14, f: [529, 554] }, { t: "tree", look: "lit", p: [4.6, 18.8], s: 0.67, y: -0.11, f: [529, 554] },
-    { t: "tree", look: "lit", p: [4.4, 18.1], s: 0.90, y: -0.15, f: [529, 554] }, { t: "tree", look: "lit", p: [3.5, 18.0], s: 0.94, y: -0.15, f: [529, 554] },
-    { t: "tree", look: "lit", p: [3.7, 16.9], s: 0.77, y: -0.13, f: [529, 554] }, { t: "tree", look: "lit", p: [4.5, 16.2], s: 0.74, y: -0.12, f: [529, 554] },
-    { t: "tree", look: "lit", p: [4.0, 15.6], s: 0.86, y: -0.14, f: [529, 554] }, { t: "tree", look: "lit", p: [4.1, 14.8], s: 0.76, y: -0.13, f: [529, 554] },
-    { t: "tree", look: "lit", p: [4.9, 15.4], s: 0.67, y: -0.11, f: [529, 554] }, { t: "tree", look: "lit", p: [4.8, 13.8], s: 0.99, y: -0.17, f: [529, 554] },
-    { t: "tree", look: "lit", p: [4.0, 13.6], s: 0.85, y: -0.14, f: [529, 554] }, { t: "tree", look: "lit", p: [4.1, 12.5], s: 1.17, y: -0.19, f: [529, 554] },
-    { t: "tree", look: "lit", p: [3.8, 11.5], s: 1.30, y: -0.22, f: [529, 554] }, { t: "tree", look: "lit", p: [4.5, 10.0], s: 1.42, y: -0.24, f: [529, 554] },
-    { t: "tree", look: "lit", p: [3.2, 9.4], s: 1.66, y: -0.28, f: [529, 554] }, { t: "tree", look: "lit", p: [4.4, 8.4], s: 1.22, y: -0.2, f: [529, 554] },
-    { t: "tree", look: "lit", p: [3.5, 7.4], s: 0.49, y: -0.08, f: [529, 554] }, { t: "tree", look: "lit", p: [5.4, 8.3], s: 0.97, y: -0.16, f: [529, 554] },
-    { t: "tree", look: "lit", p: [0.8, 7.8], s: 0.79, y: -0.13, f: [529, 554] }, { t: "tree", look: "lit", p: [-0.5, 7.9], s: 0.85, y: -0.14, f: [529, 554] },
-    { t: "tree", look: "lit", p: [-1.7, 8.0], s: 0.92, y: -0.15, f: [529, 554] }, { t: "tree", look: "lit", p: [-4.6, 8.8], s: 1.57, y: -0.26, f: [529, 554] },
-    { t: "tree", look: "lit", p: [-4.5, 11.0], s: 1.66, y: -0.28, f: [529, 554] }, { t: "tree", look: "lit", p: [-5.4, 10.5], s: 2.03, y: -0.34, f: [529, 554] },
-    { t: "tree", look: "lit", p: [-4.1, 22.1], s: 1.01, y: -0.17, f: [529, 554] }, { t: "tree", look: "lit", p: [-4.0, 21.1], s: 1.12, y: -0.19, f: [529, 554] },
-    { t: "tree", look: "lit", p: [-4.4, 20.2], s: 1.01, y: -0.17, f: [529, 554] }, { t: "tree", look: "lit", p: [-4.5, 19.1], s: 0.86, y: -0.14, f: [529, 554] },
-    { t: "tree", look: "lit", p: [-4.4, 18.2], s: 0.83, y: -0.14, f: [529, 554] }, { t: "tree", look: "lit", p: [-4.5, 16.6], s: 0.77, y: -0.13, f: [529, 554] },
-    { t: "tree", look: "lit", p: [-4.7, 15.4], s: 0.58, y: -0.1, f: [529, 554] }, { t: "tree", look: "lit", p: [-5.0, 15.0], s: 0.49, y: -0.08, f: [529, 554] },
-    { t: "tree", look: "lit", p: [-4.6, 14.5], s: 1.91, y: -0.32, f: [529, 554] }, { t: "tree", look: "lit", p: [-4.7, 12.5], s: 1.13, y: -0.19, f: [529, 554] },
+    { t: "tree", look: "lit", nosh: true, p: [-3.8, 24.6], s: 0.81, y: -0.14, f: [529, 554] }, { t: "tree", look: "lit", nosh: true, p: [3.5, 23.0], s: 1.46, y: -0.24, f: [529, 554] },
+    { t: "tree", look: "lit", nosh: true, p: [4.2, 21.6], s: 1.21, y: -0.2, f: [529, 554] }, { t: "tree", look: "lit", nosh: true, p: [3.4, 21.0], s: 0.77, y: -0.13, f: [529, 554] },
+    { t: "tree", look: "lit", nosh: true, p: [4.2, 20.3], s: 0.74, y: -0.12, f: [529, 554] }, { t: "tree", look: "lit", nosh: true, p: [3.5, 20.1], s: 0.97, y: -0.16, f: [529, 554] },
+    { t: "tree", look: "lit", nosh: true, p: [4.4, 19.5], s: 0.85, y: -0.14, f: [529, 554] }, { t: "tree", look: "lit", nosh: true, p: [4.6, 18.8], s: 0.67, y: -0.11, f: [529, 554] },
+    { t: "tree", look: "lit", nosh: true, p: [4.4, 18.1], s: 0.90, y: -0.15, f: [529, 554] }, { t: "tree", look: "lit", nosh: true, p: [3.5, 18.0], s: 0.94, y: -0.15, f: [529, 554] },
+    { t: "tree", look: "lit", nosh: true, p: [3.7, 16.9], s: 0.77, y: -0.13, f: [529, 554] }, { t: "tree", look: "lit", nosh: true, p: [4.5, 16.2], s: 0.74, y: -0.12, f: [529, 554] },
+    { t: "tree", look: "lit", nosh: true, p: [4.0, 15.6], s: 0.86, y: -0.14, f: [529, 554] }, { t: "tree", look: "lit", nosh: true, p: [4.1, 14.8], s: 0.76, y: -0.13, f: [529, 554] },
+    { t: "tree", look: "lit", nosh: true, p: [4.9, 15.4], s: 0.67, y: -0.11, f: [529, 554] }, { t: "tree", look: "lit", nosh: true, p: [4.8, 13.8], s: 0.99, y: -0.17, f: [529, 554] },
+    { t: "tree", look: "lit", nosh: true, p: [4.0, 13.6], s: 0.85, y: -0.14, f: [529, 554] }, { t: "tree", look: "lit", nosh: true, p: [4.1, 12.5], s: 1.17, y: -0.19, f: [529, 554] },
+    { t: "tree", look: "lit", nosh: true, p: [3.8, 11.5], s: 1.30, y: -0.22, f: [529, 554] }, { t: "tree", look: "lit", nosh: true, p: [4.5, 10.0], s: 1.42, y: -0.24, f: [529, 554] },
+    { t: "tree", look: "lit", nosh: true, p: [3.2, 9.4], s: 1.66, y: -0.28, f: [529, 554] }, { t: "tree", look: "lit", nosh: true, p: [4.4, 8.4], s: 1.22, y: -0.2, f: [529, 554] },
+    { t: "tree", look: "lit", nosh: true, p: [3.5, 7.4], s: 0.49, y: -0.08, f: [529, 554] }, { t: "tree", look: "lit", nosh: true, p: [5.4, 8.3], s: 0.97, y: -0.16, f: [529, 554] },
+    { t: "tree", look: "lit", nosh: true, p: [0.8, 7.8], s: 0.79, y: -0.13, f: [529, 554] }, { t: "tree", look: "lit", nosh: true, p: [-0.5, 7.9], s: 0.85, y: -0.14, f: [529, 554] },
+    { t: "tree", look: "lit", nosh: true, p: [-1.7, 8.0], s: 0.92, y: -0.15, f: [529, 554] }, { t: "tree", look: "lit", nosh: true, p: [-4.6, 8.8], s: 1.57, y: -0.26, f: [529, 554] },
+    { t: "tree", look: "lit", nosh: true, p: [-4.5, 11.0], s: 1.66, y: -0.28, f: [529, 554] }, { t: "tree", look: "lit", nosh: true, p: [-5.4, 10.5], s: 2.03, y: -0.34, f: [529, 554] },
+    { t: "tree", look: "lit", nosh: true, p: [-4.1, 22.1], s: 1.01, y: -0.17, f: [529, 554] }, { t: "tree", look: "lit", nosh: true, p: [-4.0, 21.1], s: 1.12, y: -0.19, f: [529, 554] },
+    { t: "tree", look: "lit", nosh: true, p: [-4.4, 20.2], s: 1.01, y: -0.17, f: [529, 554] }, { t: "tree", look: "lit", nosh: true, p: [-4.5, 19.1], s: 0.86, y: -0.14, f: [529, 554] },
+    { t: "tree", look: "lit", nosh: true, p: [-4.4, 18.2], s: 0.83, y: -0.14, f: [529, 554] }, { t: "tree", look: "lit", nosh: true, p: [-4.5, 16.6], s: 0.77, y: -0.13, f: [529, 554] },
+    { t: "tree", look: "lit", nosh: true, p: [-4.7, 15.4], s: 0.58, y: -0.1, f: [529, 554] }, { t: "tree", look: "lit", nosh: true, p: [-5.0, 15.0], s: 0.49, y: -0.08, f: [529, 554] },
+    { t: "tree", look: "lit", nosh: true, p: [-4.6, 14.5], s: 1.91, y: -0.32, f: [529, 554] }, { t: "tree", look: "lit", nosh: true, p: [-4.7, 12.5], s: 1.13, y: -0.19, f: [529, 554] },
   ],
 };

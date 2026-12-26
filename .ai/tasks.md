@@ -1998,7 +1998,16 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   thin line pre-light, warm lit line + fading gold names at 618, greeting over the blurred map at 660.
   Done when: `check` passes `sharp` and `furrow` and the map gate's groove(560)/glow(618)/gold(618) subchecks
   (the rest of `map` may still fail), colour in S16/S17 no worse, no line that passed at session 166 start fails.
-- [ ] **T15r2 The map diorama read: the lean, the shade, the blur, the greeting.** (split of T15r, session 166)
+- [~] **T15r2 The map diorama read: the lean, the shade, the blur, the greeting.** (split of T15r, session 166)
+  NOTE session 168 PARTIAL: all six map subchecks pass on the probe scripts/t15r-map.py - above 29-30
+  (lean entries gift 42 / bauble 36.5 / bell 31 / beanie 24.5 / house 22.5 in s16+s17; the gate reads
+  only the 8 ornaments, banners are not measured), shade 618 29.4->8.0% (nosh on all map decor trees),
+  fine 660 0.50->0.74-0.76 (blur ramp tops 0.42 + per-shot bloom [0.16,0.12] + round bokeh kernel),
+  groove/glow/gold keep passing (glow ribbon recoloured [0.8,0.52,0.15]*1.8 fall 0.8 -> glow 4.4);
+  the bell's white hill is gone (bell y 0.05); the higher map sun is S17-constant and a 541->548 ramp
+  in S16 (the furrow windows f522-540 read tree-shadow contrast: a high sun everywhere took furrow
+  misses 1->5). NOT DONE: the full check (colour S16/S17 vs 10.4/10.3, sharp, regressions) and
+  compare S17 sheets 2-3 looked at.
   The resting-map look of S16 534-554 and S17: the five top-down things leaned back towards the camera (the
   map gate's `above`: gift 55, bauble 61, bell 66, beanie 72, house 75, cap 42; the lean lever is mod.lean in
   main.js - tilt = max(0, pitch - lean), pitch 68.8 deg at rest; solved first guesses: gift ~42, bauble ~36.5,

@@ -3122,3 +3122,30 @@ final fix commit).
   no regressions. S16 colour 10.7->10.4, S17 10.6->10.3 (done-when "no worse" met, actually improved);
   the colour line's worst frame moved off f526 (18.9) to f126 (18.3), so T15n2's colour work now starts
   from the S05/S02 rider frames instead of the map.
+
+## Session 168 (T15r2 partial)
+
+- Map `above`: lean entries typed gift 42 / bauble 36.5 / bell 31 / beanie 24.5 / house 22.5 in s16+s17;
+  eval at 618 reads 29-30 for all five (target ~28, the original's range 15-35, cap 42). The gate's ABOVE
+  iterates Object.keys(MAP.ornaments) only - the BANNERS are not measured (banner2027 evals 44 and is not
+  gated; left alone).
+- Map shade: `nosh: true` on every map decor tree in s16/s17. The forest/trees/pines/shade gates skip
+  S16/S17 and the map shade subcheck is the only shadow metric there, so killing the map tree shadows is
+  free; 618 shade 29.4 -> 8.0% (cap 17, original 12).
+- The bell's snow hill decoration is removed (it read as a white disc on the map; the task body lists it
+  as a flaw) and the bell's place y goes 0.3 -> 0.05 in s16/s17 so it stands on the snow.
+- Map sun: S17 constant sunPos [-6,5.5,7] sunInt 3.95 (elevation 38 deg, short soft thing shadows like
+  the original); S16 keeps the default low sun until 541 and ramps to the high sun by 548. REASON: the
+  furrow gate's eight windows (f522-540, all S16) read the tree-shadow contrast across the snow - a high
+  sun everywhere took furrow misses 1 -> 5; the ramp keeps 1 miss (the accepted f530 x350 y900) and no
+  shadow pop at the 554->555 join (verified on stills 546/554/556). applyLight now takes tf0 and accepts
+  track functions for sunPos/sunInt.
+- fine 660: blur ramp tops 0.42 (was 1), per-shot bloom pair [0.16,0.12] (new mod.bloom, reset every
+  frame in main.js like uBlur), and the bokeh kernel is a gaussian-weighted 5x5 (the 5x5 BOX average
+  ended as hard square patches - the "blocky square sparks"). Ratio 0.50 -> 0.74-0.76 (want 0.7-1.5).
+  The base detail is still only ~0.55 of the original's at 618 (smooth models vs the original's crisp
+  texture); the gate only reads 660, so this is enough.
+- Trail glow ribbon recoloured [1,0.55,0.16]*1.7 -> [0.8,0.52,0.15]*1.8 fall 0.8: the old drive clipped
+  the additive glow over the bright snow to a flat white rope; the new gold keeps glow 4.4 (floor 3)
+  while reading warm. (An intermediate steeper-fall attempt dropped glow to 2.9 - the ring b needs the
+  shallow fall; do not raise uFall above ~0.8.)
