@@ -13,8 +13,60 @@ const R = 0.285, TUBE = 0.115, CY = 0.40;
 const BOW = "#150007";
 // T14b: the original's wreath ribbon is a deep crimson (#6a001d); #a01828 read orange-red in the
 // sun and when the label lit, so drop it to the original's depth. T15j: deeper still - the lit
-// render read #a32a2b against the original's #781635.
-const RIBBON = "#2e0010";
+// render read #a32a2b against the original's #781635. T18f look batch: the measured picture colour
+// of band and flags is #3f0014..#5a001a, the recipe's albedo #1d000a.
+const RIBBON = "#1d000a";
+// T18f look batch: pale gold, glossy - the same gold on the ring and on the snow
+const GOLD = "#8d8064";
+
+// T18f look batch: the original's wreath is fresh fir, not a hedgehog of dark cones. 1900 tufts of
+// nine one-triangle needles: a fan spread over 1.1 rad to either side, 0.088 long in the middle of
+// the fan and a quarter shorter at its edge, 0.010 wide at the root and a point at the end. The
+// tuft sits at 0.70 of the tube's radius all round the tube except the back, points outwards and
+// leans along the ring by up to 0.7 either way; size 0.75..1.2, brightness 0.75..1.35 by chance.
+// Vertex colours: root 0.42 0.50 0.36, point 1.55 1.62 1.45 (the material albedo multiplies them).
+function needleTufts(rng) {
+  const NT = 1900, FAN = 9, SPREAD = 1.1, LEN = 0.088, ROOTW = 0.01;
+  const pos = [], col = [];
+  const radial = new THREE.Vector3(), tang = new THREE.Vector3(), n = new THREE.Vector3();
+  const C = new THREE.Vector3(), d = new THREE.Vector3(), dir = new THREE.Vector3();
+  const w = new THREE.Vector3(), root = new THREE.Vector3(), tip = new THREE.Vector3();
+  const Z = new THREE.Vector3(0, 0, 1);
+  const rootC = [0.42, 0.5, 0.36], tipC = [1.55, 1.62, 1.45];
+  for (let i = 0; i < NT; i++) {
+    const ang = rng.range(0, Math.PI * 2);
+    const phi = rng.range(-2.35, 2.35); // round the tube, back (-z) left bare
+    radial.set(Math.cos(ang), Math.sin(ang), 0);
+    tang.set(-Math.sin(ang), Math.cos(ang), 0);
+    n.copy(radial).multiplyScalar(Math.cos(phi)).addScaledVector(Z, Math.sin(phi));
+    C.set(Math.cos(ang) * R, CY + Math.sin(ang) * R, 0).addScaledVector(n, 0.7 * TUBE);
+    const lean = rng.range(-0.7, 0.7);
+    d.copy(n).multiplyScalar(Math.cos(lean)).addScaledVector(tang, Math.sin(lean)).normalize();
+    const size = rng.range(0.75, 1.2), bright = rng.range(0.75, 1.35);
+    for (let k = 0; k < FAN; k++) {
+      const th = (-1 + (2 * k) / (FAN - 1)) * SPREAD + rng.range(-0.07, 0.07);
+      const len = LEN * size * (1 - 0.25 * Math.abs(th) / SPREAD);
+      dir.copy(d).multiplyScalar(Math.cos(th)).addScaledVector(tang, Math.sin(th)).normalize();
+      w.crossVectors(dir, n);
+      if (w.lengthSq() < 1e-6) w.crossVectors(dir, Z);
+      w.normalize().multiplyScalar(ROOTW * size * 0.5);
+      root.copy(C);
+      tip.copy(C).addScaledVector(dir, len);
+      pos.push(root.x + w.x, root.y + w.y, root.z + w.z, root.x - w.x, root.y - w.y, root.z - w.z, tip.x, tip.y, tip.z);
+      for (const c of [rootC, rootC, tipC]) {
+        col.push(c[0] * bright, c[1] * bright, c[2] * bright);
+      }
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+    color: "#32502d", vertexColors: true, side: THREE.DoubleSide, roughness: 0.9, metalness: 0,
+  }));
+  return m;
+}
 
 function bow(scale, tailLen = 0.15) {
   const g = new THREE.Group();
@@ -57,56 +109,17 @@ export function makeWreath() {
   const ring = new THREE.Mesh(new THREE.TorusGeometry(R, TUBE * 0.82, 10, 36), matShaded("#2a3524", 0.95, 0, 0.012));
   ring.position.y = CY;
   g.add(ring);
-  // T15t s200: the original is a fresh-grown wreath - long thin needles radiating in ALL
-  // directions (the old short dark sprigs read as a thorny grey ring)
-  // T15t s201: the olive #3a4632 (G/R 1.21) renders red-brown under the warm sun and the thin
-  // fringe let the snow through into the alike cells: darker, G/R ~2 green, denser and longer
-  const N = 3200;
-  const sprigs = new THREE.InstancedMesh(
-    new THREE.ConeGeometry(0.011, 0.11, 5),
-    matShaded("#2f4228", 0.9, 0, 0.012),
-    N,
-  );
-  // per-instance tint: the original's ring is lit tips over dark gaps; one flat albedo read mowed
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler();
-  const col = new THREE.Color();
-  const up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3(), pos = new THREE.Vector3(), sc = new THREE.Vector3();
-  for (let i = 0; i < N; i++) {
-    const a = rng.range(0, Math.PI * 2);
-    // T15t s201: tilt clamped - long straight-down needles buried under the snow stretched the
-    // measured box ~20 px below the ring, leaving an empty margin the alike cells read as snow
-    const tilt = rng.range(-1.15, 1.25); // viewer, away, up, but not straight down
-    const rr = R + rng.range(-TUBE * 0.8, TUBE * 0.8);
-    dir.set(Math.cos(a) * Math.cos(tilt), Math.sin(a) * Math.cos(tilt), Math.sin(tilt)).normalize();
-    Q.setFromUnitVectors(up, dir);
-    pos.set(Math.cos(a) * rr, CY + Math.sin(a) * rr, rng.range(-TUBE * 0.7, TUBE * 1.0));
-    sc.setScalar(rng.range(0.75, 1.3));
-    E.set(rng.range(-0.5, 0.5), rng.range(-0.5, 0.5), rng.range(-0.6, 0.6));
-    Q.multiply(new THREE.Quaternion().setFromEuler(E));
-    M.compose(pos, Q, sc);
-    sprigs.setMatrixAt(i, M);
-    const t = rng.range(0, 1);
-    // T15t s201: per-instance tint (lit tips over dark gaps). A brighter range (0.85..2.1) was
-    // tried and scored WORSE (11.33 vs 10.80): the lifted shade side flooded the mid rows
-    // T18f s217: a blue-weighted tint lift was tried for the 327 alike cells and moved them
-    // ~nothing (mid cell B stayed 62 vs the original's 92): those cells are ribbon/text
-    // dominated, not needle dominated; the s201 tint stays
-    col.setRGB(0.55 + 0.95 * t, 0.60 + 1.15 * t, 0.50 + 0.85 * t);
-    sprigs.setColorAt(i, col);
-  }
-  sprigs.instanceMatrix.needsUpdate = true;
-  sprigs.instanceColor.needsUpdate = true;
-  g.add(sprigs);
+  // T18f look batch: fresh fir needles as tufts (see needleTufts)
+  g.add(needleTufts(rng));
 
-  // gold balls on the ring: shiny gold with a dark reflection side, half the old size
-  // (the old #c2ab84 matte read as pale beige beads the original does not have)
-  // T15t s201: the original's balls are glossy spheres with a bright highlight and a dark
-  // reflection side; the flat matte read as yellow dots
-  const gold = mat("#a08040", 0.28, 0.3);
-  const balls = [[0.55, 0.05], [1.35, -0.02], [2.35, 0.06], [3.05, 0.0], [4.05, 0.05], [4.85, -0.03], [5.65, 0.04], [1.85, 0.08]];
-  for (const [a, dz] of balls) {
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 10), gold);
-    b.position.set(Math.cos(a) * R, CY + Math.sin(a) * R, TUBE * 0.75 + dz);
+  // T18f look batch: nine pale-gold balls IN FRONT of the needles (1.12 of the tube's radius
+  // towards the viewer), at the measured degrees of the ring (0 = right, 90 = top) and radii
+  const gold = mat(GOLD, 0.22, 0.5);
+  const balls = [[127, 0.036], [57, 0.036], [37, 0.025], [145, 0.025], [196, 0.038], [343, 0.038], [220, 0.034], [234, 0.025], [304, 0.034]];
+  for (const [deg, r] of balls) {
+    const a = (deg * Math.PI) / 180;
+    const b = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), gold);
+    b.position.set(Math.cos(a) * R, CY + Math.sin(a) * R, TUBE * 1.12);
     g.add(b);
   }
 
@@ -122,11 +135,12 @@ export function makeWreath() {
   // the ribbon across the middle: a wide shallow arc with notched flags at the ends
   // T15t s200: measured on the original's key frames - the band spans ~1.0x the box height
   // (was 1.28), sits centred at ~43.6% from the top and is ~16% of the height tall
+  // T18f look batch: the band 0.075 farther to the front than before, so no needle covers a letter
   const ribbon = new THREE.Mesh(
     new THREE.CylinderGeometry(1.15, 1.15, 0.15, 32, 1, true, -0.31, 0.62),
     new THREE.MeshStandardMaterial({ color: RIBBON, roughness: 0.85, side: THREE.DoubleSide }),
   );
-  ribbon.position.set(0, CY + 0.06, -1.15 + 0.14);
+  ribbon.position.set(0, CY + 0.06, -1.15 + 0.14 + 0.075);
   ribbon.rotation.z = 0.05;
   g.add(ribbon);
   const flagShape = new THREE.Shape();
@@ -140,13 +154,13 @@ export function makeWreath() {
   // T15t s200: the notched ends come in to +-0.47 so the whole ribbon spans ~1.0x the height
   for (const s of [-1, 1]) {
     const flag = new THREE.Mesh(flagGeo, mat(RIBBON, 0.85));
-    flag.position.set(s * 0.35, CY + 0.06, 0.02);
+    flag.position.set(s * 0.35, CY + 0.06, 0.02 + 0.075);
     flag.rotation.set(0, -s * 0.42, 0);
     if (s < 0) flag.scale.x = -1;
     g.add(flag);
   }
   const tag = textMesh(TEXTS.wreath, { color: "#ffffff", size: 0.12 });
-  tag.position.set(0.004, CY + 0.065, 0.155);
+  tag.position.set(0.004, CY + 0.065, 0.155 + 0.075);
   tag.rotation.z = 0.05;
   return withLabel(g, tag, "#ffffff");
 }
@@ -154,7 +168,8 @@ export function makeWreath() {
 // The loose gold balls on the snow around the wreath: not part of the measured box.
 export function makeWreathLoose() {
   const g = new THREE.Group();
-  const gold = mat("#a08040", 0.45, 0.15);
+  // T18f look batch: the same pale gold as the balls on the ring
+  const gold = mat(GOLD, 0.22, 0.5);
   // T15t s200: half size and lying WITHIN a tenth of the wreath's height of its edge
   const spots = [[-0.46, 0.10, 0.026], [-0.42, -0.08, 0.022], [0.45, 0.08, 0.025], [0.40, -0.12, 0.021], [0.14, 0.30, 0.023], [-0.16, 0.32, 0.021]];
   for (const [x, z, r] of spots) {
