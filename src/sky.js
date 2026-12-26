@@ -92,7 +92,10 @@ export function makeSky() {
     uniforms.uHor.value.set(s.hor);
     uniforms.uCloud.value.set(s.cloud);
     uniforms.uCloudAmt.value = s.cloudAmt;
-    uniforms.uSunDir.value.set(...s.sunDir).normalize();
+    // T33: the sun's direction may track over the shot (S02's sun moves right as the camera
+    // pushes in); like warmAmt it is a function of the frame
+    const sd = typeof s.sunDir === "function" ? s.sunDir(tf) : s.sunDir;
+    uniforms.uSunDir.value.set(...sd).normalize();
     uniforms.uSunCol.value.set(s.sunCol);
     uniforms.uSunAmt.value = s.sunAmt;
     uniforms.uReach.value = s.reach;

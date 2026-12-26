@@ -112,6 +112,10 @@ export function buildScene() {
   const shadeA = Array.from({ length: SHADE_MAX }, () => new THREE.Vector4(0, 0, 1, 0));
   const shadeB = Array.from({ length: SHADE_MAX }, () => new THREE.Vector4(1, 1, 0, 0));
   const shadeN = { value: 0 };
+  // T33: the shade colour is a SHARED handle (the shader uniform points at it), so a shot may
+  // tint its own shade (S02's leg shadows are a deep blue, not the global violet)
+  const SHADE_COL_DEFAULT = [0.345, 0.46, 0.69];
+  const shadeCol = new THREE.Vector3(...SHADE_COL_DEFAULT);
 
   // T05: the rig. The sun carries almost all the light on the snow; hemi, ambient, the bluish
   // sky light and the fill only set the shade. Values calibrated against keys.json (see handoff).
@@ -160,8 +164,8 @@ export function buildScene() {
     sh.uniforms.uShadeB = { value: shadeB };
     sh.uniforms.uShadeN = shadeN;
     // T18c: the shade colour with the red taken out (Lab a of the shade was 5-10, the
-    // original's 2-4): less R, more G and B, same blue
-    sh.uniforms.uShadeCol = { value: new THREE.Vector3(0.345, 0.46, 0.69) };
+    // original's 2-4): less R, more G and B, same blue. T33: the shared handle above
+    sh.uniforms.uShadeCol = { value: shadeCol };
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos = (modelMatrix * vec4(position, 1.0)).xyz;");
@@ -263,14 +267,17 @@ float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
   ground.receiveShadow = true;
   scene.add(ground);
 
-  // T15n: fill the shade uniforms for one shot (main.js calls this from applyLight)
-  function setShade(id) {
+  // T15n: fill the shade uniforms for one shot (main.js calls this from applyLight).
+  // T33: the direction in shades.js is DEGREES (the file's own comment says so) - the old code
+  // fed it to cos/sin as radians, so every long shade pointed the wrong way in every shot
+  function setShade(id, col) {
     const blobs = SHADE_BLOBS[id] || [];
+    shadeCol.set(...(col || SHADE_COL_DEFAULT));
     const n = Math.min(blobs.length, SHADE_MAX);
     for (let i = 0; i < SHADE_MAX; i++) {
       if (i < n) {
         const [x, z, a, rA, rB, s] = blobs[i];
-        shadeA[i].set(x, z, Math.cos(a), Math.sin(a));
+        shadeA[i].set(x, z, Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180));
         shadeB[i].set(rA, rB, s, 0);
       } else {
         shadeA[i].set(0, 0, 1, 0);

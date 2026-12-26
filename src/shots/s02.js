@@ -20,9 +20,19 @@ export default {
   // original's pale pink above the hills (#c9aeb3), sunAmt 1.0 -> 0.7 with the narrowed wash
   // T18c s229: the disc nudged 1.6 deg left and 1.1 deg up so the star sits at x ~345 y ~150
   // like the original's (was x ~400 y ~190)
-  sky: { top: "#647fa4", hor: "#b09aa8", cloud: "#d8bcc8", cloudAmt: 0.25, sunDir: [0.082, 0.169, -0.982], sunCol: "#ffcf9e", sunAmt: 0.7 },
+  // T33: that star was the GOGGLE GLINT (the fx above), not the sun - the sun stands at the
+  // RIGHT: its white middle at x 622 y 239 in f32, x 689 y 239 in f40 and just outside the
+  // right edge in f49. As directions from my camera (azimuth right of -z, elevation up):
+  // 6.3 deg right and 11.3 up at f32, 7.8 right at f40, 9.5 right at f49 - so the direction
+  // tracks over the shot; sunAmt 1.0
+  sky: { top: "#647fa4", hor: "#b09aa8", cloud: "#d8bcc8", cloudAmt: 0.25, sunDir: track([[32, [0.10758, 0.19595, -0.9747]], [40, [0.13309, 0.19595, -0.97155]], [49, [0.16185, 0.19595, -0.96718]]]), sunCol: "#ffcf9e", sunAmt: 1.0 },
   // T15n2: the original's snow reads #dac1ce lit / #c1b3c5 near - mine rendered #ad8fad-#ba9db4
   snow: 1.0,
+  // T33: the snow is pale and warm (#e7cdd0 beside the board, #d8c0ce in the middle, #a99eb9
+  // at the lower edge) - mine was violet all over; and the shot's own shade colour for the
+  // leg shadows (a deep blue, not the global violet)
+  snowTint: "#ece2dc",
+  shadeCol: [0.06, 0.18, 0.36],
   // T05: the sunset shot: the sun stands low right, behind a tree; pink and purple everywhere.
   // The original's snow reads (185,165,186) and its sky (154,156,184): the pink lives around the
   // glow, the rest stays blue-purple, so the fill/ambient are lavender, not rose.

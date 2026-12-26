@@ -4491,3 +4491,31 @@ S14 f477 row width -> T21 review.
   it skips materials without userData.fillEm, so it can never fight a glowing material.
 - Joined-rider gate re-run after the neck-material change (handoff rule 3): unchanged
   {total 259, bad 3: f194 0.55, f196 0.58, f348 0.56, cap 5}.
+
+## s236 - T33 DONE (written anew from the task text): shot 2's sun, snow and leg shadows
+- The reverted d918b1c work is replaced by code written from the T33 task text alone;
+  `git diff 420657f -- src scripts` now carries only this session's changes.
+- Sun: s02.js sky.sunDir is a TRACK (frames 32/40/49 -> world dirs 0.10758/0.19595/-0.9747,
+  0.13309/0.19595/-0.97155, 0.16185/0.19595/-0.96718 = azimuth 6.3/7.8/9.5 deg right of -z,
+  elevation 11.3 deg up; the white middle lands x622 y239 / x689 y239 / off the right edge),
+  sunAmt 1.0. sky.js setShot now accepts a function sunDir like warmAmt. The star at x345 y150
+  stays the goggle glint (fx.glint); the T18c disc nudge is reversed, not retried.
+- Leg shadows: S02's seven hand-typed blobs in src/shades.js (three per leg at 95/89 deg plus
+  the darker snow in front at (0,-0.6) 4.0x1.75 s0.6) and shadeCol [0.06,0.18,0.36] typed in
+  s02.js; scene.js setShade(id, col) writes the shared uShadeCol handle; solve-shade.mjs keeps
+  a HAND constant and skips S02 on every re-fit.
+- The degrees-to-radians fix in setShade (cos/sin of a*PI/180) lands for ALL shots. Side
+  effects all inside budget: shade 1 -> 2 misses of 15 (cap 3; S05's hue miss became lightness,
+  S15 darkest tenth 72 vs 81 is the new one), backdrop 61 -> 64 (cap 71; S01 left edge now
+  reads darker than the original at f0/9/21), soft 3 -> 2, black 2 of 117 (cap 4). Per-shot
+  colour: S02 14.2 -> 12.6 (task said 12.3; the 0.3 is the T18g+T32 src the copy lacked),
+  S01 13.2 -> 12.3, mean 9.2 -> 9.1, worst f49 16.1 -> f126 15.6.
+- Hood/neck: capybara.js exports hoodMat/neckMat; applyLight's S02 branch sets both to
+  #242955 with emissive #34394e @0.45 and the else branch restores the shadefill state saved
+  in userData.t33Base (captured once, after shadeFill). snowTint #ece2dc for the shot.
+- Done-when verified: check 67/67 (out/check-t33-r1.log); f32/f40/f49 at 24 samples looked at
+  large - two long blue shadows to the lower left with light snow between, pale warm snow, sun
+  right, hood = jacket navy; compare S02 and (cross-shot, the fix is global) S01 + S15 looked at.
+- Discovered work added as T37: the solver's strengths/gammas for the OTHER shots were
+  calibrated against the buggy render; a re-fit round under the fixed shader should recover the
+  backdrop/shade margin (S15 darkest tenth, S01 left edge).

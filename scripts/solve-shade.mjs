@@ -32,6 +32,21 @@ const DEFICIT = 3;       // L of baseline deficit a cell must have to want shade
 // round spots: at most 4 ellipses, none smaller than 0.36 of the camera distance, radii 2.6 sigma
 const KMIN = 1, KMAX = 4, MASS_DIV = 280;
 
+// T33: S02's shade list is HAND-TYPED from the task text (the two long blue leg shadows to the
+// lower left plus the darker snow in front). The solver's fit chased the gate's violet cells and
+// never produced the leg shadows, so S02 is skipped here and written back unchanged.
+const HAND = {
+  S02: [
+    [-0.135, -3.3, 95, 1.0, 0.105, 1],
+    [-0.21, -2.5, 95, 1.0, 0.1, 1],
+    [-0.285, -1.7, 95, 0.9, 0.09, 1],
+    [-0.48, -3.9, 89, 0.9, 0.1, 1],
+    [-0.46, -3.1, 89, 0.9, 0.09, 1],
+    [-0.44, -2.4, 89, 0.7, 0.08, 1],
+    [0, -0.6, 0, 4.0, 1.75, 0.6],
+  ],
+};
+
 const cj = JSON.parse(readFileSync("out/check.json", "utf8"));
 const K = JSON.parse(readFileSync("reference/keys.json", "utf8"));
 const shotOf = f => (K.shots.find(s => f >= s.from && f <= s.to) || {}).id;
@@ -185,6 +200,8 @@ for (const [f, r, c, x, z, o, yBase, dist] of pts) (byShot[shotOf(f)] ??= []).pu
 const rng = mulberry(20261227);
 const outBlobs = {}, fitInfo = {};
 for (const shot of Object.keys(byShot).sort()) {
+  // T33: leave S02 alone - its list is hand-typed and must survive every re-fit
+  if (HAND[shot]) { outBlobs[shot] = HAND[shot]; fitInfo[shot] = { hand: true }; continue; }
   const all = byShot[shot];
   // Every target is the albedo multiplier the FINAL render needs relative to the baseline:
   // m = Y(o)/Y(yBase) (both from the cached baseline), later raised to 1/gamma for the tone
@@ -271,7 +288,10 @@ const lines = ["// T15n: the soft violet shade patches on the snow, per shot (sr
 for (const shot of Object.keys(outBlobs).sort()) {
   const arr = outBlobs[shot];
   if (!arr.length) { lines.push(`  ${shot}: [],`); continue; }
-  lines.push(`  ${shot}: [ // gamma ${fitInfo[shot].gamma}, ${fitInfo[shot].mass} L of deficit, ${fitInfo[shot].k} clusters`);
+  if (fitInfo[shot] && fitInfo[shot].hand)
+    lines.push(`  ${shot}: [ // T33 HAND-TYPED (the leg shadows); the solver leaves this list alone`);
+  else
+    lines.push(`  ${shot}: [ // gamma ${fitInfo[shot].gamma}, ${fitInfo[shot].mass} L of deficit, ${fitInfo[shot].k} clusters`);
   for (const b of arr) {
     const ang = (Math.atan2(b.dirZ, b.dirX) * 180 / Math.PI + 360) % 360;
     lines.push(`    [${b.x}, ${b.z}, ${ang.toFixed(1)}, ${b.rA}, ${b.rB}, ${b.s}],`);

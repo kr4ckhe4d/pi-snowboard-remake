@@ -107,6 +107,14 @@ function applyLight(mod, tf0 = 0) {
   if (mod.id === "S02") {
     rider.jacketMat.emissive.set("#34394e");
     rider.jacketMat.emissiveIntensity = 0.45;
+    // T33: the hood and the neck tube take the tone the jacket already has in this shot
+    // (they shone bright blue beside the dark jacket); the saved base is the shadefill state
+    for (const m of [rider.hoodMat, rider.neckMat]) {
+      if (!m.userData.t33Base) m.userData.t33Base = { color: m.color.clone(), emissive: m.emissive.clone() };
+      m.color.set("#242955");
+      m.emissive.set("#34394e");
+      m.emissiveIntensity = 0.45;
+    }
   } else {
     // T15n2 s161 fix: s159 zeroed the jacket's emissiveIntensity in every other shot, which
     // killed the shadefill's indigo lift (fillEm) while its albedo cut stayed - the jacket read
@@ -114,6 +122,12 @@ function applyLight(mod, tf0 = 0) {
     const fm = rider.jacketMat.userData.fillEm;
     if (fm) rider.jacketMat.emissive.copy(fm);
     rider.jacketMat.emissiveIntensity = 1;
+    // T33: hood and neck tube back to their own tones in every other shot
+    for (const m of [rider.hoodMat, rider.neckMat]) {
+      const b = m.userData.t33Base;
+      if (b) { m.color.copy(b.color); m.emissive.copy(b.emissive); }
+      m.emissiveIntensity = 1;
+    }
   }
   // T05: the original's snow reads different bright in different shots (keys.json snowLit runs
   // from 185 in S13 to 229 in S16), so each shot may scale the snow albedo
@@ -123,7 +137,7 @@ function applyLight(mod, tf0 = 0) {
   // T30: the rings' clone follows the ground's colour every shot
   if (ringMat) ringMat.color.copy(ground.material.color);
   skyDome.setShot(mod, tf0); // T18c: the sky may track its warm horizon glow over the shot
-  setShade(mod.id); // T15n: the shot's soft violet shade patches on the snow
+  setShade(mod.id, mod.shadeCol); // T15n: the shot's soft shade patches; T33: per-shot colour
 }
 
 // T05: the blue shadow bands of trees outside the picture. mod.shade lists low stand-in firs
