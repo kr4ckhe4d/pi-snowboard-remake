@@ -192,16 +192,19 @@ export function buildScene() {
     sh.uniforms.uFieldH = snowFx.fieldH;
     sh.uniforms.uLensPV = { value: snowFx.lensPV };
     sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nvarying vec2 vClip;")
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nvarying vec4 vClip;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos = (modelMatrix * vec4(position, 1.0)).xyz;")
-      // T37: the place in the picture of this vertex, from the projected point (clip x/w, y/w);
-      // behind the camera or clipped: a corner far outside, where the field's clamp keeps it calm
+      // T37: the projected point handed over UNDIVIDED, all four numbers (s245). The ground is very
+      // large triangles that reach behind the camera; a value divided by w at the corners is wrong
+      // everywhere in between (and the far corner behind the camera bends it further), so the field
+      // landed somewhere other than the solver's cellUV. x and y are divided by w per pixel in the
+      // fragment shader instead; the GPU clips behind-camera fragments, so no special case is needed.
       .replace("#include <project_vertex>", `#include <project_vertex>
-vClip = gl_Position.w > 0.0 ? gl_Position.xy / gl_Position.w : vec2(8.0, 8.0);`);
+vClip = gl_Position;`);
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", `#include <common>
 varying vec3 vWPos;
-varying vec2 vClip;
+varying vec4 vClip;
 uniform vec4 uBoard;
 uniform vec4 uBoardRect;
 uniform vec4 uBoardTL;
@@ -350,7 +353,8 @@ float ghash(vec2 c) {
   // T37: the picture-space colour field on top of everything above (S02 keeps its hand-typed
   // ellipses and the field comes on them); the solver fits it, all-1 until then
   if (uFieldAmt > 0.0) {
-    vec2 fuv = vec2((vClip.x + 1.0) * 1.5, (1.0 - vClip.y) * 6.0);
+    vec2 ndc = vClip.xy / vClip.w; // divide by w per pixel (s245), not at the corners
+    vec2 fuv = vec2((ndc.x + 1.0) * 1.5, (1.0 - ndc.y) * 6.0);
     float fu = clamp(fuv.x, 0.0, 3.0);
     float fv = clamp(fuv.y, 0.0, 12.0);
     vec3 logs = mix(snowFieldKey(uKeyA, fu, fv), snowFieldKey(uKeyB, fu, fv), uKeyW);

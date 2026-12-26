@@ -4682,3 +4682,42 @@ S14 f477 row width -> T21 review.
   0.05-0.1 -> downweighted -> solution brighter there -> err grows. S01 field med -0.030 (vs
   -0.240 unweighted), metric stuck ~14 over 3 rounds (out/solve-snow-r4.log). NOT yet resolved:
   the no-IRLS variant and the fixed-weights-from-iteration-0 variant are the next test.
+
+## s245 - T37 the mix swap (from Claude, outside the loop) + what is still open
+- ROOT CAUSE of the stall/divergence/flatness found by Claude and VERIFIED in code: in
+  scripts/solve-snow.mjs build() the two keys' B-spline shares were the wrong way round.
+  segment() returns w = the SECOND key's share, but the code had `mixw = key===ka ? w : 1-w`.
+  Every sampled frame lands on a key (w=0), so each key was fitted to its NEIGHBOUR's picture
+  (and the last key got no cells). cellLogs/wFrom/the shader (mix(keyA,keyB,keyW)=(1-w)A+wB)
+  and main.js keyW were already right - only build() was swapped. FIXED to `key===ka ? 1-w : w`.
+  Effect: round-1 medErr 0.116 -> 0.043, S11's bright runaway gone (r5 med +0.26/178 clipped ->
+  r6 med -0.00/0 clipped), spray 17/20 -> 6/20. Committed in scripts/solve-snow.mjs.
+- Recipe restored to the task's: SNOW_IRLS default "irls" = four solves/round, it0 unweighted,
+  it1-3 weights recomputed from the LAST solution, ONE error per cell over the three channels
+  together (sqrt of sum of squares), not one per channel. none/fixed kept as references only.
+- STILL OPEN (r6 check out/check-t37-r6.log, field reverted to all-1, r6 saved out/snow-field-r6.js):
+  the field UNDER-CORRECTS. Cell metric round-3 S01 12.57 (Claude expects ~4), S13 14.67 (~3.3);
+  check 64/67 with backdrop 50 -> 63 (WORSE, done-when needs <=45), colour mean 8.9 worst f9 17.8,
+  shade 9/15, spray 6/20. The backdrop snow at the sampled points barely moves and shifts AWAY from
+  the blue-dominant original (S01 f9 x200 y1120 #ded5d6 -> #ddced1, original #99a3be): the field's
+  control points at those foreground points stay near 0 while the field med (-0.32) is the median
+  over ALL control points incl. the unconstrained sky rows. So the ground-region correction is not
+  landing where the backdrop gate samples. gamma measured 0.42-0.66 (out/t37-gamma.mjs, bright
+  cells) so the display response is not the missing factor; suspect the spatial distribution of the
+  correction (smoothness + pull leaving sparse/mid rows and the foreground near-flat) and/or that
+  more than three rounds / a different balance is needed. Do NOT trust the r6 field; re-derive.
+
+## s245 (cont) - the SECOND cause, in the shader (from Claude, outside the loop) - FIXED + PROVEN
+- The vertex shader divided gl_Position.xy by w AT THE CORNERS (`vClip = gl_Position.w>0 ? xy/w
+  : vec2(8,8)`). The ground is very large triangles reaching behind the camera, so a value divided
+  at the corners is wrong everywhere in between, and the (8,8) corner given to points behind the
+  camera bends it further: the field landed somewhere other than the solver's cellUV - that is why
+  r6 under-corrected and went the wrong way at some backdrop points. FIXED (src/scene.js): hand
+  over gl_Position UNDIVIDED as `varying vec4 vClip`, divide x,y by w PER PIXEL in the fragment
+  shader (`vec2 ndc = vClip.xy / vClip.w`), no behind-camera special case (the GPU clips those
+  fragments). ringMat/moundMat share this onBeforeCompile, so one fix covers ground+rings+mounds.
+- PROOF (out/t37-redproof.mjs): one control point (key0 col3 row10) at log 4 red; the solver's own
+  keyLogs/cellUV B-spline predicts the reddest ground cell (23,47), the render puts it at (24,48),
+  1.41 cells (28 px) - MATCH. The field now lands where the solver believes.
+- Next: re-run scripts/solve-snow.mjs from all-1 (both fixes in), expect S01 ~4, S05 ~8, others
+  2.4-4 after round 3; then full check (backdrop <=45, colour <=7.5, shade/spray/snow/colour pass).

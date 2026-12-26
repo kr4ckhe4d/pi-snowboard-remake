@@ -17,10 +17,17 @@
 //      the 4 x 4 B-spline weights of the two keys around the frame); second differences of
 //      neighbouring control points across (4 x 15) and down (6 x 13) per key, weight 1.0;
 //      the same control point at neighbouring keys, weight 1.5; a pull of 0.02 towards the
-//      shot's median. Solved with conjugate gradients on the normal equations (sparse CSR,
-//      Jacobi preconditioner); four IRLS solves, the cells weighted 1 / (1 + (err / 0.12)^2)
-//      with err the previous prediction's error in logs; clip to [-1.6, 0.9];
+//      shot's median. Solved exactly per channel by banded Cholesky; the cells weighted
+//      1 / (1 + (err / 0.12)^2) per SNOW_IRLS (see below); clip to [-1.6, 0.9];
 //   5. write src/snow-field.js, re-render.
+//
+// SNOW_IRLS selects how the four solves of a round weight the cells (s245). The default and
+// the task's recipe is `irls`: iteration 0 unweighted, then three solves whose weights are
+// recomputed from the LAST solution, one error per cell over the three channels together.
+// (s244/s245 found and fixed the real bug: build() handed the two keys' B-spline shares the
+// wrong way round, so every key was fitted to its neighbour's picture - the rounds stalled at
+// half the goal, S11 diverged and the IRLS ran to flatness; cellLogs/wFrom already had it
+// right.) `none`/`fixed` are kept only as references.
 // After three rounds a last render prints the mean Lab distance of the cells per shot.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -288,7 +295,7 @@ function round(yours, orig, mask, roundNo) {
           for (const key of [ka, kb]) {
             const iu = Math.min(Math.floor(c.u), 2), iv = Math.min(Math.floor(c.v), 11);
             const wu = basis(c.u - iu), wv = basis(c.v - iv);
-            const mixw = key === ka ? w : 1 - w;
+            const mixw = key === ka ? 1 - w : w; // segment()'s w is the SECOND key's share
             for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) {
               const ww = mixw * wu[a] * wv[b];
               if (!ww) continue;
@@ -316,21 +323,27 @@ function round(yours, orig, mask, roundNo) {
         rows.push({ idx: Int32Array.from([i * 3 + ch]), co: Float64Array.from([1]), t: med[ch], w: 0.02 });
       return rows;
     };
+    const MODE = process.env.SNOW_IRLS || "irls";
+    const ITERS = MODE === "none" ? 1 : 4;
+    // the IRLS weight of a cell from a given prediction (logs err -> 1/(1+(err/0.12)^2))
+    // the IRLS weight of a cell: ONE error over the three channels together (root of the sum
+    // of squares), not one per channel, so a cell off in any one channel is downweighted whole
+    const wFrom = pred => (c, ch) => {
+      const [ka, kb, w] = segment(fr, c.f);
+      const a = keyLogs(pred, ka, c.u, c.v), b = keyLogs(pred, kb, c.u, c.v);
+      let se = 0;
+      for (let q = 0; q < 3; q++) { const e = a[q] + (b[q] - a[q]) * w - c.t[q]; se += e * e; }
+      return 1 / (1 + (Math.sqrt(se) / 0.12) ** 2);
+    };
     let x = new Float64Array(U);
-    for (let it = 0; it < 4; it++) {
-      const wts = it === 0 ? () => 1 : (c, ch) => {
-        const [ka, kb, w] = segment(fr, c.f);
-        const p = [0, 1, 2].map(q => {
-          const a = keyLogs(x, ka, c.u, c.v)[q], b = keyLogs(x, kb, c.u, c.v)[q];
-          return a + (b - a) * w;
-        });
-        const err = Math.abs(p[ch] - c.t[ch]);
-        return 1 / (1 + (err / 0.12) ** 2);
-      };
+    let x0 = null; // fixed mode: the iteration-0 solution the weights come from
+    for (let it = 0; it < ITERS; it++) {
+      const wts = it === 0 ? () => 1 : MODE === "fixed" ? wFrom(x0) : wFrom(x);
       const sol = solveShot(build(wts), U);
       x = sol;
       for (let i = 0; i < U; i++) x[i] = Math.max(-1.6, Math.min(0.9, x[i]));
-      if (it === 3) {
+      if (it === 0 && MODE === "fixed") x0 = Float64Array.from(x);
+      if (it === ITERS - 1) {
         // how close is the solution to the cells' targets, in logs?
         const errs = [];
         for (const c of cells) {
