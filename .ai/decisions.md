@@ -4179,3 +4179,18 @@ S14 f477 row width -> T21 review.
   banner box (and the thing row just under its bottom edge) is the next lever, or a shave elsewhere.
   NOTE colour is T18c's gate by the handoff, but the loop rule forbids new fails: it passed at
   s218 (worst 49 at 17.0) and fails now at 526 by 0.06. f49 = 17.0 is the second worst and at cap.
+
+## session 220 (T18f) - all 67 checks pass
+- S16 526 camera solved: pos [-0.29,1.5,26.6] look [-0.29,0.9,23.6] (was y1.0/z26.7/look0.6). The
+  lever was camera HEIGHT ~ banner-bottom height: at y1.5 the banner bottom (y1.38 world) sits at the
+  horizon so the thing row lands just below it and the banner fills the top; colour f526 17.1 -> 10.7,
+  banner box [0,59,720,368] vs original [0,51,720,358]. 531 untouched. Do not revert to the low camera.
+- Wreath sink: SINK_SHARE.wreath = 0.09, NOT the 7.5% the task text says - the wreath model's needles
+  sit ~0.07 above the group origin, so 7.5% still left the lowest needles ~1% ABOVE the snow (sits -1%).
+  0.09 puts them ~0.8% under. The sink keeps the visible top fixed (enlarge about base then lower).
+- Ring position was broken since s218 (rings at world origin): lp.position lost the thing's own place.
+  Fixed to g.position + g.scale*cx*(1-s), d measured to g.position. Exposed window.__film.rings = lips
+  for the new sits ring clause (close thing: ring centre within 0.15*k of the thing, crest >= 0.012*k).
+- Look batch (ribbon bows, wreath needles/balls, gift snowflakes, measured colours) NOT started: the gates
+  all pass now and these albedo/shape changes risk alike/things/colour; hand to next session, one surface
+  at a time, full check decides.

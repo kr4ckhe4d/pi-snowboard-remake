@@ -2570,6 +2570,18 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   FRAMING (banner2027 y0.66 of the original, thing row 450-720 vs 370-430, no horizon key at 526):
   two naive camera keys tried and reverted (see decisions s219); the 526 camera wants a proper
   low+pitch-up solve. The measured-colour batch and the six compare sheets are still open.
+  NOTE session 220 PARTIAL - ALL 67 CHECKS PASS (out/check-t18f-s220-run4.log). Landed: S16 526 camera
+  solved (pos y1.5 z26.6 look y0.9; camera height ~ banner-bottom height so the thing row lands just
+  below the banner - colour f526 17.1 -> 10.7, 531 untouched); wreath added to SINK_SHARE at 0.09 (7.5%
+  was NOT enough: the wreath needles sit ~0.07 above the group origin) so `sits` passes with the wreath;
+  the snow rings were at the world origin since s218 - fixed to follow each thing (g.position +
+  g.scale*cx*(1-s), d to the thing) and exposed as window.__film.rings for the new sits ring clause.
+  NOT done (the look batch, all recipes in this task text): the wreath needles as tufts + gold balls +
+  word band forward, the ribbon bows (gift/bell/wreath), whole snowflakes on the gift, the measured
+  colours (reds #5a0018 family, letters #55001b, bell bow #3f000b, bauble green x(0.5,0.8,0.9), bell
+  light #bfa289/middle #7c5442), stocking flakes, snowman scarf-end 0.35 + smile dots; and the six
+  compare sheets + stills f57/f282/f327 fully looked at beside the original. The gates all pass now, so
+  change ONE surface at a time and let the check decide (alike pins wreath/bell albedos).
 - [ ] **T18i The trees: dark needles, needle tufts, round pillows.** (added from outside the loop by Claude, 26 December 18:00; tried on your version c7e12a9 together with the snow rings of
   T18f: 1 of 67 fails, `alike`) Look at `compare S04` at f96: the green shows pale zigzag steps like roof tiles, and the far trees have lost most of their snow. All of it in
   src/models/tree.js:
