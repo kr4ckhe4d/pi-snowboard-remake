@@ -5217,3 +5217,16 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   exactly). The new boot's box centre shifts +0.027 in z (towards the toe) - common to both boots,
   so the boot LINE direction (stance/legs gates) is unchanged; watch those two gates.
 - s280: T50 partial - jacket/furniture/sleeves/trousers + trouserClipPlane (written in main.js after the ground trick) are in and smoke-render clean; boots rebuild, neck-tube radii, TROUSER_MG, bridgeLegs thick + pad compensation and the per-frame switches are the next session's work (recipe in handoff). The toe cap's "edge leans back" is dropped to a constant y 0.067 edge (40 px detail in f455-508); mittHw 0.2302 rounds to 0.23 and passes, mitten stays r 0.0465.
+
+- s281 (T50): the s280 jacket slimming broke `joined` (6 frames at 0.59 vs 0.6, limit 5 misses:
+  S02 42-48, S07 202, S10 320). The pinch is the hood->collar->jacket junction: the neck tube's
+  middle control point pulled 0.45 L INWARD (_n6 = P3 - _n4*0.45L), so the cloth pinched at the
+  neck once the jacket lathe slimmed to the task table. Fixed inside T50's own neck scope: lower
+  ring to the task's 0.159/0.137 (also the armpit-spike fix) AND the middle control point now runs
+  nearly straight down from the hood ring and meets the jacket 0.012 outside / 0.055 above its
+  lower ring (_n6 = P3 + radial*0.012 - down*0.055) - the tube becomes the collar that fills the
+  neck, as the original's hood flows into the jacket (orig f42/f320 looked at). Verified: the
+  gate's own JOINED probe extracted standalone (out/probe-joined-gate.js) reads 0 bad frames of
+  257, median 0.73 (was 0.71, original 0.7-0.9); full check 68/68 (out/check-t50-s281-necks.log);
+  stills f42/f180/f202/f320 looked at - no armpit spikes, no nape bulge, collar smooth. The old
+  inward dip must NOT come back (joined fails at 6 frames with it).

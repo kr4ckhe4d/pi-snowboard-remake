@@ -3231,6 +3231,14 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   bs 0.9/0.026), the neck-tube lower ring 0.159/0.137, TROUSER_MG {S01 .020, S02 .040, S05 .012},
   bridgeLegs thick arg + pad scale.y = 1/sy, the main.js per-frame switches (tall/cap/pads/thick),
   the check and the done-when frames. The handoff has the exact next steps and the boot recipe.
+  NOTE session 281: PARTIAL - the s280 jacket slimming had broken `joined` (6 frames at 0.59);
+  fixed by making the neck tube the collar (lower ring 0.159/0.137 per the task + middle control
+  point straight down / 0.012 outside the lower ring instead of the old 0.45 L inward dip); the
+  gate's own JOINED probe reads 0 bad of 257 (median 0.73) and the full check is 68/68
+  (out/check-t50-s281-necks.log); stills f42/f180/f202/f320 looked at clean. STILL NOT DONE:
+  the boots rebuild (both variants + setBootStyle + bs 0.9/0.026), TROUSER_MG
+  {S01 .020, S02 .040, S05 .012}, bridgeLegs thick arg + pad scale.y = 1/sy, the main.js
+  per-frame switches (tall/cap/pads/thick), the check and the done-when frames.
   Look at f31 f39 f78 f180 f264 f487 large: the original wears a smooth jacket, not a
   stack of rolls. Units of the rider's model, y up from the soles; his head is 0.404 wide.
   - JACKET: a soft barrel, half width at height y: 0.146 at 0.185 | 0.155 0.210 | 0.159 0.260 | 0.157 0.320 | 0.151 0.375 | 0.137 0.425 | 0.114 0.462 | 0.088 0.487 | 0.060 0.500, from front to back 0.86 times that. Four sewn seams at y 0.262 0.310 0.358 0.404, only 0.0008 deep and 0.0085 wide: you hardly see them. One deeper line

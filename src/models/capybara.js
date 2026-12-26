@@ -1443,8 +1443,10 @@ function updateNeckTube(rider) {
     const yF = -0.045 - 0.035 * ca, dyF = yF - 0.005;
     const radF = Math.sqrt(Math.max(0, 0.175 * 0.175 - dyF * dyF)) + 0.006;
     _nF[i].set(radF * sa, yF, -0.03 + radF * ca).applyMatrix4(head.matrixWorld);
-    // lower ring: on the jacket (body space; the torso's own scale is in ts)
-    _nL[i].set(0.180 * sa * ts.x, HIP_Y + 0.147 * ts.y, 0.166 * ca * ts.z).applyMatrix4(body.matrixWorld);
+    // lower ring: on the jacket (body space; the torso's own scale is in ts). T50: the task's
+    // 0.159 / 0.137 (was 0.180 / 0.166) - with the slimmer jacket the old ring stuck out of it
+    // as blue spikes at the armpits
+    _nL[i].set(0.159 * sa * ts.x, HIP_Y + 0.147 * ts.y, 0.137 * ca * ts.z).applyMatrix4(body.matrixWorld);
   }
   for (let r = 0; r < 10; r++) {
     for (let i = 0; i < 32; i++) {
@@ -1452,15 +1454,16 @@ function updateNeckTube(rider) {
       else if (r === 1) _n2.copy(_nU[i]);
       else if (r === 9) _n2.copy(_nL[i]);
       else {
-        // cubic per point in world space: out of the hood straight downwards (L/2), into the
-        // shoulders downwards and a little outwards (0.45 L against the tangent)
+        // cubic per point in world space: out of the hood straight downwards (L/2), then into
+        // the shoulders a little OUTSIDE the lower ring and above it (T50: the tube is the collar
+        // between hood and jacket - the old control point pulled 0.45 L inwards and the cloth
+        // pinched at the neck, the joined gate read 0.59 there with the slimmer jacket)
         const t = (r - 1) / 8, it = 1 - t;
         const P0 = _nU[i], P3 = _nL[i];
         const L = P0.distanceTo(P3);
-        _n3.set(Math.sin(i / 32 * Math.PI * 2), 0, Math.cos(i / 32 * Math.PI * 2)).applyQuaternion(_nq);
-        _n4.copy(_n3).addScaledVector(down, 0.3).normalize();
+        _n4.set(Math.sin(i / 32 * Math.PI * 2), 0, Math.cos(i / 32 * Math.PI * 2)).applyQuaternion(_nq);
         _n3.copy(P0).addScaledVector(down, L * 0.5);
-        _n6.copy(P3).addScaledVector(_n4, -L * 0.45);
+        _n6.copy(P3).addScaledVector(_n4, 0.012).addScaledVector(down, -0.055);
         _n2.set(
           it * it * it * P0.x + 3 * it * it * t * _n3.x + 3 * it * t * t * _n6.x + t * t * t * P3.x,
           it * it * it * P0.y + 3 * it * it * t * _n3.y + 3 * it * t * t * _n6.y + t * t * t * P3.y,
