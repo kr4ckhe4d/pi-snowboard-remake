@@ -5603,3 +5603,34 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   start and end (out/check-t58-s301-base/final.log); crops out/t58/house2-{526..537}.png looked
   at (528/532/534/537): the 528 sliver is gone (house behind the cloth like the original) and the
   stocking's visible band lands on the original's tag band.
+
+- s302 (T59 DONE): the map wreath's "thin spiky hoop + detached lower fragment" was ONE root bug,
+  not a look problem. The clump deform in wreathModel computed the ring angle as
+  atan2(V.y - CY, V.x) on a TorusGeometry that is centred on the ORIGIN, so every vertex took a
+  near -pi/2 angle and the whole tube collapsed into a blob under the ring centre (the "detached
+  lower fragment", and the reason the side bands and the top band were missing from every sheet
+  since s294 - what looked like a ring was always only the 520 merged leaf cones). Fixed to
+  atan2(V.y, V.x) with CY applied only in the output y. With a real ring the look was then tuned
+  in five measured steps against the original's 6x rows and green-pixel boxes: (1) tube fattened
+  and the band thickened by keeping the OUTER radius constant at 27.9 (R 23.6->22.25, T 8.6->19.5)
+  so the sash-bound place/size boxes do not move; hole/outer went 0.68 -> ~0.42 against the
+  original's ~0.39 (probed: ref green box 63x56 at 594, ours after the ring resize 57->64 px wide);
+  (2) leaf cones shortened (4.2-7.4 -> 2.4-4.0 long), widened (base 0.8 -> 1.15) and densified
+  (520 -> 900) so they hug the band instead of spiking past it - the spikes were the "spiky fringe
+  with sky showing through"; (3) the lower-arc cones, which sat at z 2.6-4.2 aiming out-down with
+  tips 3-4 units past the silhouette, became top-face tufts whose tips stay inside the outer
+  radius - no detached fragment; (4) the bows: at the old z 7.5-9 the steep camera's perspective
+  magnified them radially outward and they floated off the ring, and with a fat tube the front
+  face (z ~8.8 at the centreline) swallows anything below it - the bows now sit on the VISIBLE half
+  of the band (y 3.5 inside the centreline: top 53.2, bottom 15.8), loops z 8.2 with z-scale 1.8 so
+  they protrude ~1 unit of the face, tails z 8.4 ending ~3 px below the ring edge; (5) the band
+  mottle base lifted (0.75+0.5 spike -> 1.0+0.45, sin terms 0.84 -> 0.90) after probing the
+  original's band mean at 544/594 (81-85,103-104,59-65 vs ours 63-73,82-90,46-52): ours now reads
+  79-89,102-109,57-63. Clump amplitude damped (0.80+0.20 -> 0.90+0.10, push 1.3 -> 0.55) to kill
+  the radial pleats the fat tube showed. Shape gate: the old 1% margin was an artefact of the
+  collapsed blob stretching the box down (dense k 0.726-0.774 at 534/537); with a real ring the
+  dense aspects are 1.24-1.27 vs the original's 1.08-1.19, k 1.06-1.18, far from both floors.
+  check 68/68 at start and end (out/check-t59-s302-base/final.log); place improved 0.6->0.5 median;
+  shape/sits/things/size lines identical. dw544/553/594/618 B rows regenerated from fresh 6-sample
+  stills + patched out/t54b/boxes.json wreath boxes and looked at: filled donut, bows on the edge,
+  no fragment at every frame.

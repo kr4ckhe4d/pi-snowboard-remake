@@ -702,8 +702,11 @@ function sagText(text, font, color, width, height, sag, z) {
 function wreathModel() {
   const g = new THREE.Group();
   const mat = seenMat();
-  const CY = 34.5, R = 23.6, T = 8.6;
-  const tg = new THREE.TorusGeometry(R, T * 0.5, 10, 96);
+  // s302 (T59): the original's ring is a PLUMP FILLED donut, not a thin spiky hoop: the tube is
+  // much fatter and the band thickened INWARD (outer radius R + T/2 kept at 27.9 so the screen
+  // silhouette and the place/size boxes do not move), hole radius ~16 instead of ~19
+  const CY = 34.5, R = 22.25, T = 19.5;
+  const tg = new THREE.TorusGeometry(R, T * 0.5, 12, 108);
   // s297/s298: from the steep map camera the lower leaves' outward-down tips hide BEHIND the
   // tube's front-top surface (a raycast through the lower arc hits only the torus), so the core
   // IS the foliage there: the smooth tube becomes a chain of round leaf clumps - tube radius and
@@ -717,17 +720,21 @@ function wreathModel() {
     const V = new THREE.Vector3();
     for (let i = 0; i < p.count; i++) {
       V.fromBufferAttribute(p, i);
-      const a = Math.atan2(V.y - CY, V.x);
+      // s302: TorusGeometry is centred on the ORIGIN - the ring angle is atan2(V.y, V.x) of the
+      // SOURCE vertex; the old atan2(V.y - CY, V.x) made every vertex take a near -pi/2 angle and
+      // collapsed the whole tube into a blob under the ring centre (the "detached lower fragment"
+      // and the missing side bands of T59). CY enters only in the output y, as below.
+      const a = Math.atan2(V.y, V.x);
       const ca = Math.cos(a), sa = Math.sin(a);
-      const wRad = V.x * ca + (V.y - CY) * sa - R;   // in-plane offset from the centreline
+      const wRad = V.x * ca + V.y * sa - R;   // in-plane offset from the centreline
       const wZ = V.z;
       // s298: the bumps stay inside the old smooth torus envelope on the LOWER arc - there the
       // clump torus (seen from above as its top face) reached 2 px past the leaf tips and took
       // the shape gate's aspect under its floor (x0.687 vs 0.69 wanted); HEAD's bottom edge was
       // the leaf tips, so the bumps there are damped
       const down = Math.max(0, -Math.sin(a));
-      const k = (0.62 + 0.38 * clump(a)) * (1 - 0.10 * down);   // a plump tube, gently knobbly
-      const push = 1.4 * Math.pow(Math.max(0, Math.sin(19 * a + 0.5)), 2) * (1 - 0.55 * down);
+      const k = (0.90 + 0.10 * clump(a)) * (1 - 0.06 * down);   // a plump tube, gently knobbly
+      const push = 0.55 * Math.pow(Math.max(0, Math.sin(19 * a + 0.5)), 2) * (1 - 0.55 * down);
       p.setXYZ(i,
         ca * (R + push + wRad * k),
         CY + sa * (R + push + wRad * k),
@@ -743,54 +750,58 @@ function wreathModel() {
     const a = Math.atan2(y - CY, x);
     // s298: the lower arc is seen from above as this top face, so its mottle carries the whole
     // look there; probed against the original's lower arc at f594 it read too dark at 0.30 down
-    const k = (0.75 + 0.5 * spike(a)) *
-      (0.84 + 0.20 * Math.sin(43 * a + 1.2) + 0.18 * Math.sin(2.9 * y + 0.7 * x + 2.2)) *
-      (1 - 0.10 * Math.max(0, -Math.sin(a)));
+    // s302: probed against the original's band at 544/594 (mean rgb 81-85,103-104,59-65) ours
+    // read 15-20% dark: the mottle base carries the extra drive
+    const k = (1.0 + 0.45 * spike(a)) *
+      (0.90 + 0.16 * Math.sin(43 * a + 1.2) + 0.14 * Math.sin(2.9 * y + 0.7 * x + 2.2)) *
+      (1 - 0.08 * Math.max(0, -Math.sin(a)));
     return [c[0] * k, c[1] * k, c[2] * k];
   });
   g.add(mesh(tg, mat));
-  // 520 leaves as ONE merged cone mesh (s296: an InstancedMesh drew its lower half nowhere at
-  // map view - three probe sessions exhausted; merged cones carry their own bounds and draw):
-  // outwards and towards the viewer, three greens times .5 to 1, lighter on the upper left
-  const cone = new THREE.ConeGeometry(0.8, 1, 6);
+  // leaves as ONE merged cone mesh (s296: an InstancedMesh drew its lower half nowhere at
+  // map view - three probe sessions exhausted; merged cones carry their own bounds and draw).
+  // s302: shorter and denser, hugging the band - the old long outward cones spiked past the
+  // silhouette and read as a spiky fringe with sky showing through the gaps
+  const cone = new THREE.ConeGeometry(1.15, 1, 7);
   cone.translate(0, 0.5, 0);
   const cn = cone.toNonIndexed();
   const cp = cn.attributes.position.array, cnn = cn.attributes.normal.array;
   // r187 has no geometry.count getter - read it off the attribute
   const NV = cn.attributes.position.count;
-  const POS = new Float32Array(520 * NV * 3);
-  const NOR = new Float32Array(520 * NV * 3);
-  const COL = new Float32Array(520 * NV * 3);
+  const POS = new Float32Array(900 * NV * 3);
+  const NOR = new Float32Array(900 * NV * 3);
+  const COL = new Float32Array(900 * NV * 3);
   const BASE = [[66, 96, 50], [106, 136, 84], [168, 188, 146]].map(bg);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3();
   const P = new THREE.Vector3(), D = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
   const NM = new THREE.Matrix3(), V = new THREE.Vector3();
   let seed = 7;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  for (let i = 0; i < 520; i++) {
+  for (let i = 0; i < 900; i++) {
     const a = i * 2.39996;
     const ca = Math.cos(a), sa = Math.sin(a);
-    const rr = R + (rnd() - 0.5) * T * 0.9;
     // s296 notes: a +4 z bias and a +0.3 D.z made the lower leaves end-on and fuse into a
     // smooth mass (worse), and lifting the model +6 left a floating gap - both reverted
     if (sa < -0.25) {
-      // s297: the lower arc is seen from above as the tube's top face, and leaves aimed
-      // out-and-down at the ring centreline hide behind it (raycast). These sit ON the face
-      // (z +2.6..4.2) and aim out-down-and-towards the camera, so their tips spike over it
-      P.set(ca * (R + 1.5 + rnd()), CY + sa * (R + 1.5 + rnd()), 2.6 + rnd() * 1.6);
-      D.set(ca * 0.8, sa * 0.7, 0.55 + (rnd() - 0.5) * 0.3).normalize();
+      // s297: the lower arc is seen from above as the tube's top face. s302: the old cones aimed
+      // out-and-down with tips 3-4 units PAST the ring silhouette, which read as a detached green
+      // fragment below the lower bow; these tufts sit ON the top face and their tips stay inside
+      // the outer radius (base R+1..2.2 + length*0.73 <= 26.8 < 27.9)
+      P.set(ca * (R + 1.0 + rnd() * 1.2), CY + sa * (R + 1.0 + rnd() * 1.2), T * 0.26 + rnd() * 1.3);
+      D.set(ca * 0.72, sa * 0.72, 0.68 + (rnd() - 0.5) * 0.2).normalize();
     } else {
-      P.set(ca * rr, CY + sa * rr, (rnd() - 0.5) * T * 0.8);
-      const tw = (rnd() - 0.5) * 1.1;
+      const rr = R + (rnd() - 0.5) * T * 0.55;
+      P.set(ca * rr, CY + sa * rr, (rnd() - 0.5) * T * 0.75);
+      const tw = (rnd() - 0.5) * 1.0;
       D.set(ca * Math.cos(tw), sa * Math.cos(tw), Math.sin(tw)).normalize();
     }
     Q.setFromUnitVectors(UP, D);
-    S.set(1, 4.2 + rnd() * 3.2, 1);
+    S.set(1, 2.4 + rnd() * 1.6, 1);
     M.compose(P, Q, S);
     NM.getNormalMatrix(M);
     const u = rnd();
     const b = BASE[u < 0.45 ? 0 : u < 0.85 ? 1 : 2];
-    const k = (0.46 + 0.30 * rnd()) * (1 + 0.22 * cl((-ca + sa) * 0.7, -0.5, 1));
+    const k = (0.62 + 0.34 * rnd()) * (1 + 0.22 * cl((-ca + sa) * 0.7, -0.5, 1));
     for (let v = 0; v < NV; v++) {
       const o = (i * NV + v) * 3;
       V.set(cp[v * 3], cp[v * 3 + 1], cp[v * 3 + 2]).applyMatrix4(M);
@@ -811,7 +822,7 @@ function wreathModel() {
     const dg = new THREE.SphereGeometry(1.2 + (i % 4) * 0.36, 8, 6);
     paint(dg, () => [244, 220, 180]);
     const m = mesh(dg, mat);
-    m.position.set(Math.cos(a) * (R + 2), CY + Math.sin(a) * (R + 2), 6);
+    m.position.set(Math.cos(a) * (R + 1.4), CY + Math.sin(a) * (R + 1.4), 7.5);
     g.add(m);
   }
   // the ribbon across, sagging, forked ends to +-39
@@ -847,34 +858,37 @@ function wreathModel() {
   }
   const st = sagText("Qwen3.8-Flash", `500 96px Roboto, sans-serif`, [236, 176, 176], 60, 6.6, sag, 10.4);
   g.add(st);
-  // the two bows: one on top without tails, one at 1.15 with two tails
+  // the two bows: one on top without tails, one at 1.15 with two tails. s302: the bows sit ON
+  // the ring edge (y on the band centreline) and close to the tube surface (z ~3.6-4.4): at the
+  // old z 7.5-9 the perspective pushed them radially outward and they floated detached off the
+  // ring; the tails are shorter so they end at the ring's outer edge like the original's
   const bow = (x, y, k, tails) => {
     const bc = nx => side3([138, 0, 28], [96, 0, 14], [70, 0, 12], nx);
     for (const s of [-1, 1]) {
       const lgg = new THREE.SphereGeometry(1, 10, 8);
       paint(lgg, bc);
       const lm = mesh(lgg, mat);
-      lm.scale.set(6 * k, 4.6 * k, 2.2 * k);
-      lm.position.set(x + s * 5.4 * k, y, 8);
+      lm.scale.set(7.5 * k, 5.6 * k, 1.8 * k);
+      lm.position.set(x + s * 6.4 * k, y, 8.2);
       lm.rotation.z = s * 0.35;
       g.add(lm);
     }
-    const kg = new THREE.SphereGeometry(2.2 * k, 8, 6);
+    const kg = new THREE.SphereGeometry(2.4 * k, 8, 6);
     paint(kg, bc);
     const km = mesh(kg, mat);
-    km.position.set(x, y, 9);
+    km.position.set(x, y, 8.8);
     g.add(km);
     if (tails) for (const s of [-1, 1]) {
-      const tg2 = new THREE.BoxGeometry(3.4 * k, 12 * k, 1.2);
+      const tg2 = new THREE.BoxGeometry(3.8 * k, 7 * k, 1.2);
       paint(tg2, bc);
       const tm = mesh(tg2, mat);
-      tm.position.set(x + s * 3.6 * k, y - 8 * k, 7.5);
+      tm.position.set(x + s * 4.0 * k, y - 4.4 * k, 8.4);
       tm.rotation.z = s * 0.18;
       g.add(tm);
     }
   };
-  bow(-3, 55.8, 1, false);
-  bow(1.5, 14, 1.15, true);
+  bow(-2.5, 53.2, 1, false);
+  bow(1.5, 15.8, 1.15, true);
   return { group: g, posts: null };
 }
 
