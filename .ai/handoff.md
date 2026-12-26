@@ -1,88 +1,105 @@
 # Handoff
 
-## Current state (session 311 end)
+## Current state (session 312 end)
 
-**T62 is [x] DONE and committed (6cd1a6c). check: 69 PASS, 0 FAIL, exit 0
-(out/check-t62-r1.log) - one BETTER than the baseline out/check-t61-r1.log (68 PASS + rightside
-FAIL): the rightside gate now PASSES, the 2 scenery furrow entries are gone with the T62 band
-rewrite. track = 7 of 22 misses (the S15 pair f504 x560 y712 / x660 y708 now pass: dips 3.8/3.9
-vs the original's 4.2/3.9), place/size/horizon/steady/touch/shade/furrow/stay/soft/spray/errors
-all PASS.**
+**T63 is [~] PARTIAL and committed. The code is in and renders; `check` has NOT been run since
+the edits - that is the first thing the next session must do.**
 
-THE ONE CODE CHANGE THIS SESSION (s311): src/s15fx.js WALL table reordered ASCENDING
-([-0.62,0] first). lookup() walks its table ascending; WALL was typed descending, so wallAt()
-returned 0 for every d and the far wall's 0.062 m stand-up never existed - the f504 dark line was
-absent (dips 0.6/0.5). After the fix the line reads like the original's (out/t62r/line-sbs.png).
-Nothing else changed in src/. The s310 typed tables (cameras, shadow oval, border/factor tables,
-trees/hills/turn, far balls) are all verified good as typed.
+WHAT LANDED THIS SESSION (s312), all in three files:
 
-NEXT TASK: T63 (Shot 15 second half: the loose snow and the powder cloud under the jump).
-Its first steps: look at f503 f504 f505 f507 f509 f512 f516 large beside the original
-(reference/frames/<f>.jpg unpadded >= 100; shots/still to FOUR digits); the 46 clumps and the
-powder throw are still T51's - T63 owns them (the gray powder column under the board at f507-516
-is T51's Points cloud; the pre-T62 white cake is gone, clumps now land on plain snow).
-Probes worth reusing (all in out/, git-ignored): out/t62r/gates.py (replicates the dips/across
-gates in PIL), out/t62r/clothprobe.js + boxprobe.js (eval box probes), rayprobe*.js (mesh
-identity under a pixel), hidetest.js (hide-and-measure crop means). out/t62r/ holds this
-session's sbs/bot/top/line/zoom sheets; out/t62/ holds the PRE-T62 composites.
+1. **src/effects.js** - the T51 powder bug is FIXED: the `fx.powder` throw loop used to run
+   AFTER the loop that sets `setDrawRange` + `needsUpdate` on every pool, so `powder.used`
+   never reached the GPU (count always 0, nothing showed). The throw block now runs BEFORE
+   that loop. The single white `powder` pool is replaced by the task's three draws:
+   `powderShade` (#a89aa2, 1600, renderOrder 3), `powderLight` (#e2d3d4, 6400, renderOrder 4),
+   `powderGrain` (#f0e4e4, grainTex, 512, renderOrder 5); throws route by `w.pool`. All three
+   joined the reset loop and the draw-range loop; `dbg` exports them.
+2. **src/shots/s15.js** - `fx.powder` is the task's five throws, typed exactly (shade 1500 /
+   light 2300 / plume 2500 / spray 1100 / grains 420, with f0/f1/n/size/op/from/ang/spread/
+   far/high/life/seed/pool). The old T51 three-throw table is gone.
+3. **src/s15fx.js** - the loose-snow patch and the new clumps:
+   - ONE patch, x -1.25..0.65, z 20.8..24.7, 150 x 300 cells (45451 verts), base y -0.012,
+     the ground's own material (clone, maps off, shared onBeforeCompile, NO vertexColors),
+     receiveShadow true / castShadow false, rises f502.5-505.5 via `patch.scale.y`, colour
+     copied from the ground every frame. Domes: the 14 typed BIG + ~90 seeded along the
+     furrow's left edge (z 20.9+2.7*u^0.7, d -0.28..-0.57 of `borderX(z)`) + ~70 in a disc
+     round (-.18,23.92) up to .5, rejecting `inFurrow(x,z)` = z <= 23.62 && x-borderX >= -0.27.
+     Profile H*1.15*(1-(d/1.6r)^2)^1.5 with an additive .025 m two-sine wobble on d; merge =
+     top two heights h1 + .35*h2 (h1/h2 stamped per dome over its bbox); normals .8 own + .2 up.
+   - 49 clumps in one InstancedMesh of dented balls (IcosahedronGeometry(1,1), position-based
+     radial dent, winding outward): 9 HANG at z 23.8 at the typed (x,y,r), bob +-6 mm, then
+     fall from f517 at G = 9.8/900 m/frame^2; 40 FLY right (te 503.5-518, life 9-14,
+     h .06-.34 biased low, far .25-.9, rad .004-.023 biased small), land y 0.02 and stay.
+     The old 46-clump T51 block is gone.
 
-## Residuals / risks (look before rebuilding anything in S15)
+## NEXT STEP (in order)
 
-- T51 powder column (gray vertical smear under the board, f507-516) and the 46 clumps: T63's.
-- Pre-existing crimson bar with thin dangling lines at world (~-1, 1.1, 5.4) (screen ~x 270-310,
-  row ~610-627 at f509-522): in the pre-T62 render too (out/t62/sbs-516.png); the original shows
-  a soft red bow nearby. Polish residual, do not chase it as a T62-style bug.
-- The four white hills show hard vertical silhouette seams where neighbouring domes intersect
-  (f511/f516) and read sharper than the original's soft domes; heights match the task (tops
-  ~row 590 vs original ~597). Polish residual.
-- Rider reads ~100-130 px right of the original at f509-516 and head-yaws camera-right at f509
-  (original faces camera-left): pose/place residuals under the new cameras; no key boxes at
-  509/511/514 and the place gate passes. T19/T21 review territory.
-- Tree row sparser/greener than the original's frosted wall; the task's 17-tree table is the
-  contract (directions beyond the +-11.6 deg horizontal half-FOV are off-frame by construction).
-- The post-shadow cylinders cast a band ~3.45 m long with our sun (elevation 25 deg) vs the
-  original's ~1.47 m; it reads soft and lies at the lower left at f522 - accepted, the sun
-  calibration is load-bearing elsewhere, do not re-solve it.
-
-## What is done (history, newest first)
-
-- s311: T62 closed [x] (WALL ascending fix + full verification). s310: T62 partial (typed).
-  s309: T61 closed [x]. s308: T60 closed [x]. s307: T57 closed [x]; T65 added. s306: T55 closed
-  [x]; T64 added. s305: T18 closed; T55 partial. s304: T56 DONE. s302: T59 DONE. s301: T58 DONE.
+1. `node tools/film.mjs check > out/check-t63-r1.log 2>&1; tail -1 out/check-t63-r1.log`
+   (foreground, timeout 240-400). Baseline to beat: out/check-t62-r1.log = 69 PASS / 0 FAIL.
+   Watch `spray` (the S15 pair at f512/f514, rows >= 680, cap 14 cells/frame, 3 frames may
+   miss), `stay`, `rightside`, `colour`, `track`. If spray fails at 512/514 the levers are the
+   plume's late-life fade or the sprite growth multiplier - NOT the typed table (the task says
+   its numbers pass every check).
+2. Visual round, done-when: the seven frames f503 f504 f505 f507 f509 f512 f516 looked at
+   large beside the original (sheets already built: `python3` paste of reference/frames/<f>.jpg
+   crop (60,640,620,1120) + shots/still/<f>.jpg same crop, 2x, in out/t63/sbs63-<f>.png;
+   original-only crops out/t63/o63-<f>.png). Fix, in the order seen at f504/507/512:
+   a. **The cloud is NARROWER than the original**: f512 plume ~90 px wide / ~110 tall vs the
+      original's ~155 / ~180; f504 disc ~200 px vs ~500. Levers that do not touch the typed
+      table: the emission multipliers `w.size * (0.7 + 0.6*r5) * (1 + 0.6*u)` (grow puffs more
+      with age, e.g. (1 + 1.0*u)) and the fade window `(u-0.6)/0.4`. One change at a time,
+      re-still f504 + f512.
+   b. **The left/right edge mounds read as smooth separate hemispheres** (cotton): the left-edge
+      row's domes are isolated (spacing > falloff). Cluster the ~90 into chains (z spacing
+      ~0.08-0.12) so the merge rule melts them into one mound; keep the count ~90 and the
+      typed ranges.
+   c. **Gray lumps at f507/512 in the remake** at full-res ~(200-340, 865-905) and
+      ~(620-820+60? crop (620-820,460-530) -> full (370-470, 870-905)): PROVEN NOT THE PATCH
+      (hide-test at f507 region (200-340,865-905): mean moves only ~3/255 with the patch
+      hidden). Next: hide-test the furrow band (s15snow group child[0], the vertexColors mesh)
+      and the ground shade oval (T62's shadeFrame - gate-verified, do not move it; if the
+      lumps are the oval's edge on the snow they are T62's and stay). Look before rebuilding.
+   d. Only then re-run check; if all gates hold, tick [x].
+3. Polish residuals handed to later passes (do NOT chase as T63 bugs): the pre-existing crimson
+   bar at world (~-1, 1.1, 5.4); the hill dome seams; the rider ~100-130 px right of the
+   original at f509-516; the tree row density; the post-shadow cylinder band length.
 
 ## Verification state
 
-- out/check-t62-r1.log = 69 PASS / 0 FAIL / exit 0 (the new baseline to beat).
-- Baseline history: out/check-t61-r1.log = 68 PASS + rightside FAIL (2 scenery furrow shapes).
-- Stills on disk shots/still/05xx = POST-fix 8-sample renders of the seven done-when frames.
-- out/t62r/ = this session's sheets + probes; out/t62/ = pre-T62 composites (sbs/bot/top).
+- out/check-t62-r1.log = 69 PASS / 0 FAIL = the baseline. NO check run since the s312 edits.
+- Stills on disk shots/still/0503,0504,0505,0507,0509,0512,0516 = POST-T63 8-sample renders.
+- out/t63/ = sbs63-<f>.png (orig|remake 2x), o63-<f>.png (orig crops), still-<f>.log.
 
 ## Carry-forward gotchas (still apply)
 
+- **s312: the powder throws MUST stay above the draw-range/needsUpdate loop in effects.js
+  update() - that ordering is the whole bug; a later cleanup that moves it back kills the
+  cloud silently (count 0, no error).**
+- **s312: patch mesh identifiable in eval by `geometry.attributes.position.count === 151*301`
+  (45451); clumps by `isInstancedMesh && count === 49`. Probe recipe: seek first, then
+  readPixels on the biggest canvas (y flipped), mean over a rect; hide via .visible + re-seek.**
 - **s310: the S15 background block in background-data.js is HAND-TYPED (task text), not the
   generator's output - regenerating with scripts/gen-backgrounds.mjs reverts it to the old list.**
-- **s310: the post meshes cast no shadow by design (baseCast false at init + applyShot line ~1000
-  keeps it); the post shadow comes from the unseen cylinder in banner.js. Do not "fix" the post's
-  castShadow, and do not let a later pass add castShadow to extras blindly.**
+- **s310: the post meshes cast no shadow by design (baseCast false at init + applyShot line
+  ~1000 keeps it); the post shadow comes from the unseen cylinder in banner.js.**
 - **s311: lookup() in src/s15fx.js requires ASCENDING tables by its first column (WALL, FACT);
-  a descending table silently returns the first row. The band's flat flanks project to 1-2 px at
-  S15's grazing angle - any visible furrow line in picture must come from the stand-up's slope.**
+  a descending table silently returns the first row. The band's flat flanks project to 1-2 px
+  at S15's grazing angle - any visible furrow line in picture must come from the stand-up's
+  slope.**
 - **s309: the rightside rule flags FrontSide shapes with negative signed volume AND DoubleSide
   shapes whose stored normals point against the winding; it dedupes by geometry and only checks
   frames 15/40/100/150/230/300/380/430/470/505/545/600; meshes with <36 indices or <8 positions
   are skipped; colorWrite===false materials are skipped. A flat open band has |vol| ~ 0 and
-  cannot be flagged.**
+  cannot be flagged (the patch and the band are safe; the dented balls keep outward winding).**
 - **s309: measuring skin/brow against the task's numbers needs PER-FRAME eye-picked spots.**
 - **s308: the boot's turn-towards-the-legs weight cosine is the pose turn ps[6] ALONE.**
 - **s307: the sharp gate measures S16 house/wreath/bell/banner2027 at keys 534-550 through OUR
-  projected boxes, 8 samples vs 1; a 2 px disc costs house x0.46-0.52 there (2 of 4 allowed misses
-  SPENT). S17 excluded from sharp; labels gate frames all <=522.**
+  projected boxes, 8 samples vs 1; a 2 px disc costs house x0.46-0.52 there (2 of 4 allowed
+  misses SPENT). S17 excluded from sharp; labels gate frames all <=522.**
 - **s307: lens CoC_px ~ 1718 * A * |1/fd - 1/z| (f_px = 640/tan(fov/2)); the 554/555 seam must
   carry the SAME lens and focus on both shots.**
 - **s306: COMP_FRAG ends `c = srgb(max(c,0)); c = pow(c, 1 + (uR/7.5)*(-.20,-.16,-.26));` - the
   srgb line IS the tone output. After ANY post-chain edit run still f9 + a pixel probe.**
-- **s306: reference/frames IS zero-padded to three digits ONLY below 100 (504.jpg unpadded);
-  shots/still to FOUR. `still fN` takes the unpadded number.**
 - **s306: film.js compose() runs the disc chain ONLY when uR > 0.001; uR = 0 (every shot <= 634).**
 - **s306: trail.js update() has TWO k's. Name any new one a third thing.**
 - **s306: greeting.js subCanvas(): SUB.box is PICTURE px; the crop is CANVAS px (S=4).**
@@ -95,17 +112,17 @@ session's sbs/bot/top/line/zoom sheets; out/t62/ holds the PRE-T62 composites.
   rewritten every frame in view space.**
 - **s302/solvers: solve-sky MUST run per shot (ONLY=Sxx); writeData's merge keeps blocks of shots
   NOT in SHOTS.**
-- **T51: s15fx lofts' winding (a,b,c)(b,e,c) - kept by the T62 band; furrow band feather edges
-  under y 0 (gone with the rewrite); S15 banner albedos in main.js with userData.t51Base restore
-  branch; edgeLine hidden in S15; trail visible from 526; board underside texture GLOBAL;
-  sky-corners S15 TR hand-edited.**
+- **T51: s15fx lofts' winding (a,b,c)(b,e,c) - kept by the T62 band; S15 banner albedos in
+  main.js with userData.t51Base restore branch; edgeLine hidden in S15; trail visible from 526;
+  board underside texture GLOBAL; sky-corners S15 TR hand-edited.**
 - **T46: stocking boot = chord-ellipse loft; tag on `inner`; withLabel 4th arg = lit colour.**
 - **T50: boot outline table in bgOuter units; BOOT_TOP 0.125; trouser clip plane world-space every
   frame; THE NECK TUBE'S MIDDLE CONTROL POINTS ARE LOAD-BEARING.**
 - **T49: props NOT in window.__film.objects; scenProps Map at init; thingPart on every prop;
   BASE_SCALE {snowman 1.3}; S15's seven props carry hold: 525.**
 - **The `stay` gate: visible mesh > 0.8 m world height that appears/disappears/jumps > 1 m mid-shot
-  while in frame is a miss (cap 2); skips F.objects + thingPart. S16@537 the accepted miss.**
+  while in frame is a miss (cap 2); skips F.objects + thingPart. S15's patch+clumps carry
+  thingPart via the group traverse AND are < 0.8 m tall - safe.**
 - **Board/deck/pose math closed: board Euler YXZ; boot toes along board LOCAL Z; HIPS 0.072.**
 - **S12 forest wall CLOSED by decision (s269); s262 shade calibration load-bearing.**
 - **T42 band: tail collapse targets the HIGHEST visible row; band mesh found by
@@ -158,15 +175,15 @@ session's sbs/bot/top/line/zoom sheets; out/t62/ holds the PRE-T62 composites.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-t62-r1.log = the baseline to beat (69 PASS, 0 FAIL). out/check-t61-r1.log = the old one.
-- out/t62r/: gates.py (dips/across gate replicas), sbs-/bot-/top-<f>.png (post-fix composites),
-  line-sbs.png (f504 furrow line 4x), *-507-zone.png, redcross-511.png, cross-516.png,
-  pre-507-zone.png / pre-516-cross.png (pre-T62 crops), boxprobe/clothprobe/rayprobe1-7/hidetest.js.
+- out/check-t62-r1.log = the baseline to beat (69 PASS, 0 FAIL).
+- out/t63/: sbs63-<f>.png (orig|remake 2x composites of crop (60,640,620,1120)), o63-<f>.png
+  (original crops), still-<f>.log. out/t62r/: gates.py (dips/across gate replicas), sbs-/bot-/
+  top-<f>.png, line-sbs.png, boxprobe/clothprobe/rayprobe/hidetest.js.
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(
-  504/30, { samples: 1 }); ... })()" --t 16.8` (ALWAYS seek first; readPixels y flipped; THREE from
-  window.__dbg.THREE; film handles via window.__dbg.film). Points flood raycasts - filter isMesh.
-- Side-by-side composites: PIL paste original (0,0) + still (w,0); pairs in one png read in a single
-  tool call; crops upscaled LANCZOS. WATCH THE PASTE WIDTH (out/t62/ sbs are 720+720, out/t62r/ 728).
+  507/30, { samples: 4 }); ... readPixels on the biggest canvas, y flipped ... })()" --t 16.9`
+  (ALWAYS seek first; THREE from window.__dbg.THREE; film handles via window.__dbg.film).
+- Side-by-side composites: PIL paste original (0,0) + still (w,0); pairs in one png read in a
+  single tool call; crops upscaled LANCZOS.
 
 ## Measurement loop (carry forward)
 
@@ -174,8 +191,7 @@ session's sbs/bot/top/line/zoom sheets; out/t62/ holds the PRE-T62 composites.
   `still fN --samples N` (f-prefix REQUIRED); `compare Sxx [--zoom rider]`; `strip Sxx`;
   `object <name>`; `eval "<js>" --t 2.0` ONE expression async IIFE ending JSON.stringify.
 - In-page: window.__film.objects/rings/info()/camera; window.__dbg.{scene,camera,THREE,film};
-  rider root = scene child NOT in __film.objects; head found by userData.face && userData.goggles;
-  headIn = head.children[0].
+  rider root = scene child NOT in __film.objects; head found by userData.face && userData.goggles.
 - Box3.setFromObject = WORLD coords; camera.matrixWorldInverse may be stale after manual moves.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - node resolves "three" from node_modules; models need document; s15fx.js, s0102bg.js, mapshadow.js,
@@ -186,15 +202,18 @@ session's sbs/bot/top/line/zoom sheets; out/t62/ holds the PRE-T62 composites.
 
 ## Failed / closed levers (do not retry blind)
 
+- s312 (T63): the gray lumps at f507/512 are NOT the patch domes (hide-test ~3/255) - do not
+  shrink the domes for them; attribute them first (band? shade oval?).
 - s311 (T62): the flat-band-only furrow cannot give the picture's 8-px line (grazing angle) - the
   stand-up is the line; do not try to deepen the flat dark columns instead. Hide-tests on
-  trail/band/clumps showed nothing at the f507 powder column (it is Points).
+  trail/band/clumps showed nothing at the f507 powder column (it was the never-drawn Points cloud;
+  now drawn - look again before believing any old hide-test).
 - s310 (T62): the t remap ((-tz - 0.4)/0.6) and the cylinder band length are ACCEPTED as typed -
-  the line landed where the task says after the WALL fix; do not re-solve t or the sun.
-- s309 (T61): head-box-fraction and head-local-projection spot picking for the skin numbers - both
-  land on hood/banner/tree in some frames; use per-frame eye-picked spots.
+  do not re-solve t or the sun.
+- s309 (T61): head-box-fraction and head-local-projection spot picking - use per-frame eye-picked
+  spots.
 - s307 (T57): focus at the map centre (24) with a wide aperture - CLOSED; lens 0.024 at the seam -
-  rendered, rejected on the 3-way sheet; widening the lit trail's glow band - CLOSED.
+  rejected on the 3-way sheet; widening the lit trail's glow band - CLOSED.
 - s306 (T55): the "uR=0 is bit-identical" claim was false once - re-verify with the f9 tripwire.
 - s304 (T56 tip): the per-tier cushion cap A <= 0.55*T.r - CLOSED; the crown at 1.40/0.22/0.20H -
   CLOSED; the inner ring's negative cr on the top tiers - CLOSED; the paraboloid dome tip - CLOSED.

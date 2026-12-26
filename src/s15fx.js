@@ -1,8 +1,15 @@
 // T62: shot 15's snow the rider leaves at the 2027 gate - ONE flat furrow band just above the
-// snow (the T51 loft, its two loose-snow ridges and the white cake at its end are gone), the
-// clumps thrown up at the landing. All world-space geometry on the flat snow, built once at
-// init; every animated value (the furrow's grow-in, the clumps' flight) is a pure function of
-// the frame. The map's own furrow (src/trail.js) only shows from f526 on.
+// snow (the T51 loft, its two loose-snow ridges and the white cake at its end are gone). All
+// world-space geometry on the flat snow, built once at init; every animated value (the furrow's
+// grow-in, the clumps' flight) is a pure function of the frame. The map's own furrow
+// (src/trail.js) only shows from f526 on.
+//
+// T63: the loose snow instead of the white cake - ONE patch of round domes that melt into each
+// other (x -1.25 to .65, z 20.8 to 24.7, 150 x 300 cells), the ground's own material as the
+// furrow's, receiving shadows and casting none; between the lumps the patch lies .012 under
+// the snow and it rises from f502.5 to f505.5. The clumps: nine hang beside the cloud on the
+// left, nearly still, from f507 to f517 and then fall; forty fly off to the right in low arcs.
+// Dented balls, the ground's material.
 //
 // The band follows the task's border (the line between its dark wall and its light flank)
 // through 19 measured (x, z); across it, metres to the RIGHT of the border as he rides away from
@@ -160,44 +167,190 @@ export function makeS15Snow(ground) {
   band.receiveShadow = true;
   group.add(band);
 
-  // ---- 46 clumps thrown up f504.5-506.5: 9-15 frames in the air, 0.06-0.30 high, they land
-  // 0.10-1.05 to the right of the take-off spot and stay (T63 rebuilds them with the powder)
-  const clumpGeo = new THREE.SphereGeometry(1, 7, 6);
+  // ---- T63: the loose snow - one patch of round domes. The big ones are the task's; the small
+  // ones are seeded: about 90 along the furrow's left edge from z 20.9 on (.27 to .57 left of
+  // the border, more of them towards its near end) and about 70 round (-.18, 23.92) up to .5
+  // away. Nothing stands in the furrow or on its right side: a dome is refused where the band
+  // still lies (z up to 23.62) at d -0.27 and to the right of it.
+  const BIG = [
+    [-0.42, 23.84, 0.085, 0.045], [-0.29, 24.02, 0.08, 0.05], [-0.05, 24.26, 0.085, 0.04],
+    [-0.13, 23.74, 0.11, 0.045], [0.06, 23.92, 0.11, 0.034], [-0.55, 23.58, 0.09, 0.04],
+    [-0.24, 23.62, 0.075, 0.03], [-0.68, 23.40, 0.095, 0.045], [-0.80, 23.18, 0.085, 0.042],
+    [-0.74, 22.86, 0.08, 0.04], [-0.92, 23.42, 0.06, 0.026], [-0.86, 22.62, 0.06, 0.028],
+    [-0.70, 22.40, 0.06, 0.026], [0.24, 24.08, 0.08, 0.018],
+  ];
+  // the furrow's border x at a z of the patch (the band's own table, piecewise linear)
+  const borderX = z => {
+    if (z >= P[0][1]) return P[0][0];
+    for (let i = 0; i < P.length - 1; i++) {
+      if (z <= P[i][1] && z >= P[i + 1][1]) {
+        const f = (P[i][1] - z) / (P[i][1] - P[i + 1][1]);
+        return P[i][0] + (P[i + 1][0] - P[i][0]) * f;
+      }
+    }
+    return P[P.length - 1][0];
+  };
+  const inFurrow = (x, z) => z <= 23.62 && x - borderX(z) >= -0.27;
+  const DOME = (() => {
+    const out = BIG.slice();
+    for (let i = 0; i < 90; i++) {
+      const z = 20.9 + 2.7 * Math.pow(hash(i * 3 + 1), 0.7);
+      const x = borderX(z) - (0.28 + 0.29 * hash(i * 3 + 2));
+      out.push([x, z, 0.016 + 0.030 * hash(i * 3 + 3), 0.006 + 0.016 * hash(i * 3 + 4)]);
+    }
+    let made = 0, tries = 0;
+    while (made < 70 && tries < 300) {
+      tries++;
+      const a = hash(tries * 5 + 11) * Math.PI * 2;
+      const rr = 0.5 * Math.sqrt(hash(tries * 5 + 12));
+      const x = -0.18 + rr * Math.cos(a), z = 23.92 + rr * Math.sin(a);
+      if (inFurrow(x, z)) continue;
+      made++;
+      out.push([x, z, 0.014 + 0.028 * hash(tries * 5 + 13), 0.005 + 0.013 * hash(tries * 5 + 14)]);
+    }
+    return out;
+  })();
+
+  const NX = 150, NZ = 300;
+  const patchGeo = new THREE.BufferGeometry();
+  {
+    const pos = [], idx = [];
+    const h1 = new Float32Array((NX + 1) * (NZ + 1));
+    const h2 = new Float32Array((NX + 1) * (NZ + 1));
+    // every dome stamps its two highest heights onto the cells it covers: where two meet, the
+    // higher one plus .35 of the lower
+    for (let k = 0; k < DOME.length; k++) {
+      const [cx, cz, r, H] = DOME[k];
+      const R = 1.6 * r + 0.026;
+      const i0 = Math.max(0, Math.ceil((cx - R + 1.25) / 1.9 * NX)), i1 = Math.min(NX, Math.floor((cx + R + 1.25) / 1.9 * NX));
+      const ja = Math.max(0, Math.ceil((cz - R - 20.8) / 3.9 * NZ)), jb = Math.min(NZ, Math.floor((cz + R - 20.8) / 3.9 * NZ));
+      for (let j = ja; j <= jb; j++) {
+        const z = 20.8 + (3.9 * j) / NZ;
+        for (let i = i0; i <= i1; i++) {
+          const x = -1.25 + (1.9 * i) / NX;
+          const dx = x - cx, dz = z - cz;
+          const d0 = Math.hypot(dx, dz);
+          if (d0 >= R) continue;
+          // d measured with a wobble of .025 so that no dome is a perfect circle
+          const th = Math.atan2(dz, dx);
+          const wob = 0.025 * (0.6 * Math.sin(3 * th + k * 1.7) + 0.4 * Math.sin(5 * th + k * 2.9));
+          const d = Math.max(0, d0 + wob);
+          if (d >= 1.6 * r) continue;
+          const q = 1 - (d / (1.6 * r)) * (d / (1.6 * r));
+          const h = H * 1.15 * q * Math.sqrt(q);
+          const o = j * (NX + 1) + i;
+          if (h > h1[o]) { h2[o] = h1[o]; h1[o] = h; } else if (h > h2[o]) h2[o] = h;
+        }
+      }
+    }
+    for (let j = 0; j <= NZ; j++) {
+      for (let i = 0; i <= NX; i++) {
+        const o = j * (NX + 1) + i;
+        pos.push(-1.25 + (1.9 * i) / NX, -0.012 + h1[o] + 0.35 * h2[o], 20.8 + (3.9 * j) / NZ);
+      }
+    }
+    for (let j = 0; j < NZ; j++) {
+      for (let i = 0; i < NX; i++) {
+        const a = j * (NX + 1) + i, b = a + NX + 1, c = a + 1, d = b + 1;
+        idx.push(a, b, c, b, d, c);
+      }
+    }
+    patchGeo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    patchGeo.setIndex(idx);
+    patchGeo.computeVertexNormals();
+    // its normals .8 their own and .2 straight up
+    const n = patchGeo.attributes.normal;
+    for (let i = 0; i < n.count; i++) {
+      let x = n.getX(i) * 0.8, y = n.getY(i) * 0.8 + 0.2, z = n.getZ(i) * 0.8;
+      const l = Math.hypot(x, y, z) || 1;
+      n.setXYZ(i, x / l, y / l, z / l);
+    }
+    n.needsUpdate = true;
+  }
+  const patchMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 1, metalness: 0 });
+  if (ground) {
+    patchMat.color.copy(ground.color);
+    patchMat.roughness = ground.roughness;
+    patchMat.map = null;
+    patchMat.normalMap = null;
+    patchMat.onBeforeCompile = ground.onBeforeCompile;
+  }
+  patchMat.userData.nofill = true;
+  const patch = new THREE.Mesh(patchGeo, patchMat);
+  patch.castShadow = false;
+  patch.receiveShadow = true;
+  group.add(patch);
+
+  // ---- the clumps (T63): nine hang beside the cloud on the left at z 23.8, nearly still from
+  // f507 to f517, then they fall; forty fly off to the right between f503.5 and f518 in low
+  // arcs (.06 to .34 high, up to .9 far), most of them small
+  const dentBall = () => {
+    const g = new THREE.IcosahedronGeometry(1, 1);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      const l = Math.hypot(x, y, z) || 1;
+      const ux = x / l, uy = y / l, uz = z / l;
+      const th = Math.atan2(uz, ux), ph = Math.acos(Math.max(-1, Math.min(1, uy)));
+      const s = 1 - 0.20 * Math.max(0, Math.sin(3 * th + 0.7) * Math.sin(2.7 * ph + 1.3))
+        - 0.09 * Math.max(0, Math.sin(5 * th + 2 * ph + 0.4));
+      p.setXYZ(i, ux * s, uy * s, uz * s);
+    }
+    g.computeVertexNormals();
+    return g;
+  };
   const clumpMat = new THREE.MeshStandardMaterial({ color: "#d9d2d8", roughness: 0.95, metalness: 0 });
   clumpMat.userData.nofill = true;
-  const clumps = new THREE.InstancedMesh(clumpGeo, clumpMat, 46);
+  const clumps = new THREE.InstancedMesh(dentBall(), clumpMat, 49);
   clumps.castShadow = true;
   group.add(clumps);
   const CM = new THREE.Matrix4();
+  const HANG = [
+    [-0.47, 0.80, 0.020], [-0.555, 0.68, 0.009], [-0.71, 0.725, 0.014], [-0.775, 0.67, 0.012],
+    [-0.74, 0.595, 0.008], [-0.40, 0.70, 0.007], [-0.62, 0.79, 0.006], [-0.86, 0.60, 0.009],
+    [-0.30, 0.76, 0.007],
+  ];
+  const G_FALL = 9.8 / 900;
   const clumpState = (i, tf) => {
-    const tb = 504.5 + 2.0 * hash(i * 5 + 1);
-    const life = 9 + 6 * hash(i * 5 + 2);
-    const h = 0.06 + 0.24 * hash(i * 5 + 3);
-    const rad = 0.004 + 0.019 * hash(i * 5 + 4);
-    const lr = 0.10 + 0.95 * hash(i * 5 + 5);
-    const jx = (hash(i * 5 + 6) - 0.5) * 0.2, jz = (hash(i * 5 + 7) - 0.5) * 0.12;
-    const sx = -0.22 + jx, sz = 23.52 + jz, sy = 0.05;
-    const lx = -0.22 + 0.35 + lr, lz = 23.52 + jz * 1.5 - 0.15 * hash(i * 5 + 8);
-    if (tf <= tb) return [sx, sy, sz, rad];
-    const u = Math.min(1, (tf - tb) / life);
-    if (u < 1) {
-      const x = sx + (lx - sx) * u, z = sz + (lz - sz) * u;
-      const y = sy + (0.012 - sy) * u + 4 * h * u * (1 - u);
-      return [x, y, z, rad];
+    if (i < 9) {
+      const [x, y, rad] = HANG[i];
+      const g = smooth01((tf - 506.8) / 0.7);
+      if (g <= 0) return [x, y, 23.8, 0.0001];
+      let yy = y + 0.006 * Math.sin(tf * 0.9 + i * 2.1);
+      if (tf > 517) yy = y + 0.006 * Math.sin(517 * 0.9 + i * 2.1) - 0.5 * G_FALL * (tf - 517) * (tf - 517);
+      return [x + 0.004 * Math.sin(tf * 0.7 + i), yy, 23.8, rad * g];
     }
-    return [lx, 0.012, lz, rad];
+    const k = i - 9;
+    const te = 503.5 + 14.5 * hash(k * 7 + 1);
+    const life = 9 + 5 * hash(k * 7 + 2);
+    const h = 0.06 + 0.28 * Math.pow(hash(k * 7 + 3), 1.6);
+    const far = 0.25 + 0.65 * hash(k * 7 + 4);
+    const rad = 0.004 + 0.019 * Math.pow(hash(k * 7 + 5), 1.8);
+    const sx = -0.24 + (hash(k * 7 + 6) - 0.5) * 0.24;
+    const sz = 23.76 + (hash(k * 7 + 7) - 0.5) * 0.2;
+    const a = (hash(k * 7 + 8) - 0.5) * 0.9;
+    const ux = Math.cos(a), uz = Math.sin(a) * 0.6;
+    if (tf <= te) return [sx, 0.03, sz, 0.0001];
+    const u = Math.min(1, (tf - te) / life);
+    if (u >= 1) return [sx + far * ux, 0.02, sz + far * uz, rad];
+    return [sx + far * ux * u, 0.03 + 4 * h * u * (1 - u), sz + far * uz * u, rad];
   };
 
   function update(tf, groundColor) {
     const on = tf >= 502.4 && tf <= 525.6;
     group.visible = on;
-    if (groundColor) furrowMat.color.copy(groundColor);
+    if (groundColor) {
+      furrowMat.color.copy(groundColor);
+      patchMat.color.copy(groundColor);
+      clumpMat.color.copy(groundColor);
+    }
     if (!on) return;
     const g = smooth01((tf - 502.5) / 1.5);
     band.scale.y = Math.max(0.001, g);
-    for (let i = 0; i < 46; i++) {
+    patch.scale.y = Math.max(0.001, smooth01((tf - 502.5) / 3));
+    for (let i = 0; i < 49; i++) {
       const [x, y, z, rad] = clumpState(i, tf);
-      CM.makeScale(rad, rad * 0.8, rad);
+      CM.makeScale(rad, rad * 0.85, rad);
       CM.setPosition(x, y, z);
       clumps.setMatrixAt(i, CM);
     }

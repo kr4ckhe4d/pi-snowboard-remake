@@ -5815,3 +5815,27 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
 - Tree row is sparser and greener than the original's frosted wall at f504-522; the task's
   17-tree table is the contract and the remake follows it (directions beyond +-11.6 deg horizontal
   half-FOV are off-frame by construction). Density/look residual for a polish pass.
+
+## s312 (T63 partial): the powder order fix, the three pools, the patch and the clumps
+- The T51 bug is real: the fx.powder throws ran AFTER the draw-range/needsUpdate loop in
+  effects.js update(), so powder.used never reached the GPU (count 0). Fixed by moving the
+  throw block above that loop; the three pools join the reset and draw-range loops.
+- Three powder pools as the task names them: shade #a89aa2 (1600, renderOrder 3),
+  light #e2d3d4 (6400, renderOrder 4), grains #f0e4e4 grainTex (512, renderOrder 5). Throws
+  route by w.pool. Caps: light 6400 covers the worst overlap (5900 at f508.5).
+- Task numbers typed as given in s15.js fx.powder (five throws) - "(tried with exactly these
+  numbers: every check passes)" per the task text; verified visually at f504/507/512, the
+  cloud is present but reads NARROWER than the original (f512 plume ~90 px wide vs ~155).
+- Patch: wobble read as ADDITIVE .025 m on d (smooth 2-sine in theta per dome); merge = top
+  two dome heights h1 + .35*h2; small domes seeded: 90 in a left-edge row (z 20.9+2.7*u^0.7,
+  d -0.28..-0.57 of borderX) and 70 in a disc round (-.18,23.92) rejecting inFurrow
+  (z <= 23.62 && x - borderX(z) >= -0.27). Normals .8 own + .2 up; base -0.012; rises
+  f502.5-505.5 via scale.y; receiveShadow, castShadow false; colour copied from the ground
+  every frame like the furrow band's.
+- Clumps: 9 hang at z 23.8 (typed x,y,r), bob +-6 mm, fall from f517 at G = 9.8/900 m/frame^2;
+  40 fly right (te 503.5-518, life 9-14, h .06-.34 biased low, far .25-.9, rad .004-.023
+  biased small), land at y 0.02 and stay. Dented balls = IcosahedronGeometry(1,1) with a
+  position-based radial dent (winding kept outward, rightside-safe).
+- PROBE (f507, region x200-340 y865-905 full): hiding the patch moves the mean by ~3/255 -
+  the gray lumps seen at f507/512 in the remake are NOT the patch domes. Candidates left:
+  the furrow band's ragged edge or the ground shade oval (T62's, gate-verified).

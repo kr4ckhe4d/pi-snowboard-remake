@@ -19,11 +19,17 @@ export default {
   // T51: the old groove, crumbs and spray of this shot go - the furrow, the heap, the clumps and
   // the powder are src/s15fx.js and the powder throws below; the map's own furrow only from f526
   fx: {
-    // T51: powder in three throws of small, faint puffs that melt into one cloud (as in S12)
+    // T63: the powder cloud under the jump - the task's five throws into three draws (the
+    // shade first, then the light, then the crisp grains); frames, number, size, opacity,
+    // from (x, z), direction, spread, how far, how high, life in frames. A disc under the
+    // board at 503-506, a crown like a U at 507, then the left plume stands .5 m high and
+    // thins out until 516
     powder: [
-      { f0: 501, f1: 504, n: 1500, size: 0.034, op: 0.12, from: [-0.20, 23.72], ang: null, spread: 360, far: [0.02, 0.34], high: [0.02, 0.17], life: 9, seed: 161 },
-      { f0: 502.5, f1: 506, n: 1100, size: 0.026, op: 0.15, from: [-0.26, 23.60], ang: 165, spread: 70, far: [0.06, 0.34], high: [0.14, 0.40], life: 8, seed: 162 },
-      { f0: 504, f1: 507, n: 800, size: 0.022, op: 0.12, from: [-0.10, 23.70], ang: -10, spread: 70, far: [0.10, 0.50], high: [0.06, 0.26], life: 7, seed: 163 },
+      { f0: 501.5, f1: 505.5, n: 1500, size: 0.060, op: 0.075, from: [-0.14, 23.80], ang: null, spread: 360, far: [0.02, 0.32], high: [0.02, 0.17], life: 9, seed: 171, pool: "shade" },
+      { f0: 501, f1: 505, n: 2300, size: 0.048, op: 0.14, from: [-0.32, 23.74], ang: null, spread: 360, far: [0.03, 0.30], high: [0.04, 0.24], life: 10, seed: 172, pool: "light" },
+      { f0: 503, f1: 508.5, n: 2500, size: 0.040, op: 0.15, from: [-0.43, 23.66], ang: 178, spread: 120, far: [0.02, 0.18], high: [0.20, 0.56], life: 13, seed: 173, pool: "light" },
+      { f0: 504.5, f1: 508.5, n: 1100, size: 0.032, op: 0.15, from: [-0.08, 23.80], ang: -5, spread: 70, far: [0.04, 0.34], high: [0.08, 0.32], life: 9, seed: 174, pool: "light" },
+      { f0: 502.5, f1: 509, n: 420, size: 0.012, op: 0.9, from: [-0.24, 23.76], ang: null, spread: 360, far: [0.10, 0.75], high: [0.10, 0.62], life: 12, seed: 175, pool: "grain" },
     ],
   },
   cast: ["rider", "banner2027"],

@@ -277,9 +277,18 @@ export function makeEffects() {
   // normal blending so the dots stay white against the sky and fade into the snow
   const glitter = pointCloud(1600, grainTex(), false, "#ffffff");
   const spark = pointCloud(96, starTex(), true, "#ffe9c2");
-  // T51: the S15 take-off powder - 1500 + 1100 + 800 small faint puffs that melt into one cloud
-  const powder = pointCloud(3400, softTex(), false, "#ffffff");
-  group.add(mist.pts, spray.pts, sprayGrain.pts, crumb.pts, glitter.pts, spark.pts, powder.pts);
+  // T63: the powder cloud under the S15 jump, drawn in three passes in this order - the shade
+  // first, then the light, then the crisp grains. The task's colours render the original's
+  // (225-228, 212-214, 214) in the light on the left and (196,172,190) in the shade on the
+  // right; white puffs (#ffffff -> (234,233,230)) read too white
+  const powderShade = pointCloud(1600, softTex(), false, "#a89aa2");
+  const powderLight = pointCloud(6400, softTex(), false, "#e2d3d4");
+  const powderGrain = pointCloud(512, grainTex(), false, "#f0e4e4");
+  powderShade.pts.renderOrder = 3;
+  powderLight.pts.renderOrder = 4;
+  powderGrain.pts.renderOrder = 5;
+  group.add(mist.pts, spray.pts, sprayGrain.pts, crumb.pts, glitter.pts, spark.pts,
+    powderShade.pts, powderLight.pts, powderGrain.pts);
 
   // ---- the groove ribbon
   const M = 26;
@@ -452,7 +461,8 @@ export function makeEffects() {
     };
     const fx = mod.fx || {};
     const fscale = 640 / Math.tan((camera.fov * Math.PI) / 360);
-    for (const pc of [spray, sprayGrain, crumb, mist, glitter, spark, powder]) { pc.used = 0; pc.mat.uniforms.uScale.value = fscale; }
+    const PWC = [spray, sprayGrain, crumb, mist, glitter, spark, powderShade, powderLight, powderGrain];
+    for (const pc of PWC) { pc.used = 0; pc.mat.uniforms.uScale.value = fscale; }
 
     if (riderVisible && anchor) {
       for (const w of fx.spray || []) {
@@ -641,22 +651,18 @@ export function makeEffects() {
       }
     }
 
-    for (const pc of [spray, sprayGrain, crumb, mist, glitter, spark, powder]) {
-      pc.geo.setDrawRange(0, pc.used);
-      if (pc.used) {
-        pc.geo.attributes.position.needsUpdate = true;
-        pc.geo.attributes.aSize.needsUpdate = true;
-        pc.geo.attributes.aAlpha.needsUpdate = true;
-      }
-    }
-
-    // T51: the powder of the S15 take-off - three throws of small, faint puffs from fixed world
-    // points, each a soft round sprite that rises and falls in its own window; a pure function
-    // of tf. The angle runs from +x towards -z (165 deg = to the left and back, -10 = right)
+    // T63: the powder of the S15 take-off - the task's five throws into the three pools (the
+    // shade, the light, the grains), each a soft round sprite that rises and falls in its own
+    // window; a pure function of tf. The angle runs from +x towards -z (178 deg = to the left
+    // and back, -5 = to the right). This block runs BEFORE the draw-range loop below: thrown
+    // after it (as T51 had it), the count never reached the graphics card and nothing showed
+    const POW = { shade: powderShade, light: powderLight, grain: powderGrain };
     for (const w of fx.powder || []) {
+      const pc = POW[w.pool ?? "light"];
+      const max = pc.pos.length / 3;
       const life = w.life ?? 8;
       if (tf < w.f0 || tf > w.f1 + life) continue;
-      for (let i = 0; i < w.n && powder.used < 3400; i++) {
+      for (let i = 0; i < w.n && pc.used < max; i++) {
         const seed = w.seed + i * 7;
         const r1 = hash1(seed + 1), r2 = hash1(seed + 2), r3 = hash1(seed + 3);
         const r4 = hash1(seed + 4), r5 = hash1(seed + 5);
@@ -672,8 +678,17 @@ export function makeEffects() {
         const z = w.from[1] - Math.sin(ang) * dist;
         const y = 0.01 + high * 4 * u * (1 - u) * (0.5 + 0.5 * r5);
         const fade = smooth01(u / 0.15) * (1 - smooth01((u - 0.6) / 0.4));
-        emit(powder, powder.used, x, y, z, w.size * (0.7 + 0.6 * r5) * (1 + 0.6 * u), w.op * fade);
-        powder.used++;
+        emit(pc, pc.used, x, y, z, w.size * (0.7 + 0.6 * r5) * (1 + 0.6 * u), w.op * fade);
+        pc.used++;
+      }
+    }
+
+    for (const pc of PWC) {
+      pc.geo.setDrawRange(0, pc.used);
+      if (pc.used) {
+        pc.geo.attributes.position.needsUpdate = true;
+        pc.geo.attributes.aSize.needsUpdate = true;
+        pc.geo.attributes.aAlpha.needsUpdate = true;
       }
     }
 
@@ -791,5 +806,5 @@ export function makeEffects() {
     } else glint.visible = false;
   }
 
-  return { group, update, dbg: { gmesh, spray, sprayGrain, glitter, crumb, mist, spark, glint } };
+  return { group, update, dbg: { gmesh, spray, sprayGrain, glitter, crumb, mist, spark, glint, powderShade, powderLight, powderGrain } };
 }
