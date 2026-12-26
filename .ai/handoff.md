@@ -1,80 +1,60 @@
 # Handoff
 
-## Current state (session 288 end)
+## Current state (session 289 end)
 
 **T52 (the opening: S01/S02 get the original's trees, hills, red balls, sky and blue shade) is
-PARTIAL - all the code is on disk and `check` is 68/68 (out/check-t52-s1.log), but the two
-solvers and the done-when frames are NOT run yet.** What is on disk (commit 0fb1456):
+DONE.** All code was on disk since s288 (commit 0fb1456); this session ran the solvers and the
+done-when frames:
 
-- `src/s0102bg.js` (NEW, the task's "new file, called for these two shots only"): per-frame
-  placement of everything from the task's picture tables (720x1280 px, straight lines between
-  the frames): trees hung at a FIXED distance from the camera (S01 29/27/31 m, S02 38/41/40/44)
-  in the direction of the foot's picture x, upright on y 0, sy solved closed-form from the given
-  top y (`heightFor`), sx from the given skirt width (model 0.96 wide); the model's spruce via
-  treeGeometry with bauble+light meshes hidden, no cast shadows, plus the snow cap lathe (the
-  task's radius table) and the table's red balls (sphere + gold cap cylinder) one metre in front
-  of their tree; hills as ellipsoids (middle on y 0, rz = 0.6 rx) with vertex colours REWRITTEN
-  every frame in view space (n = the unit-ball vertex, L per the task, k smoothstep, linear
-  colour lerp, MeshBasicMaterial fog:false). S01 shade: line mask via the new scene handle,
-  his broad shadow oval laid on TWICE + one oval under each tree (1.25/0.95 half skirts, middle
-  a quarter half skirt toward the camera, strength .85) through `setShadeOvals`. S02: no shade of
-  its own (SHADE_BLOBS S02 leg shadows stay).
-- `src/scene.js`: uniform uShadeLine vec4 (z, half softness, strength, side; side -1 shades
-  everything farther than the line) in the ground shader's shade block, before the oval melt;
-  `setShadeOvals(list)` / `setShadeLine(z,soft,strength,side)` exported from buildScene.
-- `src/main.js`: `updateS0102(mod.id, camera, tf0, scene, {setShadeOvals,setShadeLine})` right
-  after `decorGroup(mod)` in applyShot (it hides the OTHER shot's group - that bug cost a
-  session: a group left visible painted a white dome over S02); digit scale now
-  `tk(s15 ? 1.28 : mod.digitScale, 1)`.
-- `src/shots/s01.js`: decor [] (old trees/hills gone), `shadeCol: [0.155,0.3,0.46]`,
-  `digitScale: 1.18`. `src/shots/s02.js`: decor [], `lens: 0.03`, sunCol #ffb487.
-- `src/sky.js`: sun term now 2.5 pow1500 + 0.40 pow420 + 0.05 pow90 (only S02 has sunAmt > 0).
-- `src/shades.js`: the S01 fitted blob is OUT (the task's (a)+(b)+(c) replace it).
-- `scripts/solve-sky.mjs`: TARGETS S01 = the task's four frames (0/9/21/31), S02 = two (32/49);
-  writeData now MERGES: a run over some shots keeps every other shot's block from disk.
-  **THESE EDITS ARE UNTESTED - run `ONLY=S01 ROUNDS=1 node scripts/solve-sky.mjs` first.**
+- Sky solver, per shot (a full run would rewrite every block from the raw targets; ONLY + the
+  merge keeps the rest): `ONLY=S01 ROUNDS=1` smoke, `ONLY=S01 ROUNDS=4` (corner Lab 10.26 -> 1.86),
+  `ONLY=S02 ROUNDS=4` (13.59 -> 1.46). `git diff` verified: only the S01/S02 blocks of
+  `src/sky-corners.js` changed (S01 now keys 0/9/21/31, S02 keys 32/49). ML/MR corners sit under
+  OUR trees by construction and stay unfitted -> median ratio 1.0 in an ONLY run (raw target
+  linear below y 512); accepted, the backdrop gate passes.
+- Snow solver: `SNOW_ONLY=S01,S02 node scripts/solve-snow.mjs` (12 s; only those two entries of
+  `src/snow-field.js` changed; S01 mean Lab 3.72, S02 4.19).
+- `node tools/film.mjs check > out/check-t52-s2.log`: **68/68, exit 0**. Backdrop misses 32 -> 27
+  (all S01/S02 sky misses gone), colour mean 6.3, S01 7.7 / S02 7.9 (was 8.3 / 9.3). `black`
+  S02 32/39/49 at 6-10% vs 1-2% (PASS, unchanged), `streaks` S02 0.94 (was 0.95, PASS), `touch`
+  gained f31 in the missing-line list (PASS either way).
+- Done-when: f0 f9 f21 f31 f32 f39 f49 rendered `still --samples 24`, PIL side-by-sides with
+  reference/frames in `out/t52/s2/pair-*.png`, all seven looked at LARGE. Structure matches the
+  task tables (three trees + two domes + balls + shade band in S01; sun glow + snowy trees +
+  balls + shadow wedge in S02). Residuals accepted (decisions s289): S01 trees render paler/
+  grayer than the original's deep green spruce - the task's exact numbers (#58665d needles,
+  #767a8e snow) are grayer than the original's render; S01 snow far at 9/21 and S02 snow far at
+  49 single cells (the shade line is the task's horizontal z table); S02 rider jacket darkness /
+  pose = T09/T10 domain (place 0.7%).
 
-### Check state
-
-- out/check-t52-s1.log = 68/68 with the new backdrop, BEFORE the solvers. S01 colour 8.3,
-  S02 9.3 (mean, cap 10). Backdrop misses to fix via the solvers: S01 snow far at 9/21 (left
-  mid snow too dark), S01 sky high at 21/31 and sky low at 21 (too pale), S02 sky high at 32/39
-  (too blue), S02 snow far at 49 x152 y964 (#545d91 vs #7b7ea5 - leg-shadow region).
-  `black`: S02 32/39/49 at 6-10% near-black vs the original's 1-2% (cap 4 frames, PASS but
-  watch). `streaks`: S02 0.95 vs cap 1.25 (the stretched trees read spiky).
-
-### NEXT SESSION, in this order
-
-1. `ONLY=S01 ROUNDS=1 node scripts/solve-sky.mjs` (smoke, ~2 min) then `ONLY=S01 ROUNDS=4`,
-   then `ONLY=S02 ROUNDS=4`; verify src/sky-corners.js kept the other shots' blocks (git diff).
-2. `SNOW_ONLY=S01,S02 node scripts/solve-snow.mjs` (10 s a shot; only these two entries change).
-3. `node tools/film.mjs check > out/check-t52-s2.log 2>&1; tail -1` (timeout 400) - must stay
-   68/68; the backdrop misses above should shrink.
-4. Done-when: f0 f9 f21 f31 f32 f39 f49 `still --samples 24`, looked at LARGE beside
-   reference/frames (PIL side-by-side, read the png). Then tick T52, handoff, commit.
-5. If S02 `black` or `streaks` worsen after the solvers, look at the S02 trees' snow look
-   (currently the shared `snowy`; the task says `snowy` in S02) before anything else.
+**NEXT SESSION: T53** (the closing map's trees, shadows and track, S16/S17) - the first `[ ]`
+task. Read its task text in `.ai/tasks.md` and look at f532 f544 f553 f618 large first, as it
+says. T54 (ten presents from above) and T55 (the end: lens blur, greeting) follow in file order.
 
 ## What is done (history, newest first)
 
+- s289: T52 DONE - solvers run (sky per shot, snow S01/S02), check 68/68 (backdrop 32->27,
+  colour S01 7.7 S02 7.9), seven done-when frames looked at large beside the original.
 - s288: T52 partial - s0102bg.js written and debugged (the visible-group bug, the ball material),
   scene/main/shots/sky/shades edits, solve-sky targets + merge, check 68/68.
-- s287: T51 DONE - s15fx loft winding fixed, ridges/heap/tints, posts + sky TR probed, solver,
-  check 68/68 twice. s285: T46 DONE. s284: T45 DONE. s282: T50 DONE. s278: T49 DONE.
+- s287: T51 DONE. s285: T46 DONE. s284: T45 DONE. s282: T50 DONE. s278: T49 DONE.
 
 ## Verification state
 
-- Baseline: out/check-t52-s1.log = 68/68 (post-rebuild, pre-solver). Previous: out/check-t51-s287-snow.log.
-- Stills on disk: shots/still/0000 0032 0049 (post-fix); out/t52/ holds the seven original frames
-  and crops (crop32.png etc.).
+- Baseline: out/check-t52-s2.log = 68/68 (post-solver, post-T52). Previous: out/check-t52-s1.log.
+- Stills on disk: shots/still/0000 0009 0021 0031 0032 0039 0049 (post-solver, 24 samples);
+  out/t52/s2/pair-*.png the seven side-by-sides; out/t52/ holds the older crops.
 
 ## Carry-forward gotchas (still apply)
 
 - **T52: s0102bg groups must hide the OTHER shot's group every applyShot (done in
   updateS0102). The shade line's side -1 = FAR shaded (task's words); the foreground blue band
-  is the snow field's job (solver last). Tree sy from top y and sx from width are separate
+  is the snow field's job (solver done). Tree sy from top y and sx from width are separate
   (non-uniform). The balls' own emissive material is load-bearing (dark wine smears). The
   hill vertex colours are rewritten every frame in view space - keep them out of MAT_CACHE.**
+- **T52/solvers: solve-sky MUST run per shot (ONLY=Sxx) - a full run rewrites every shot's block
+  from the raw targets; writeData's merge keeps blocks of shots NOT in SHOTS. ML/MR corners of
+  S01/S02 are tree-covered -> unfitted -> ratio 1.0; do not "fix" that by masking trees.**
 - **T51: the s15fx lofts' winding is (a,b,c)(b,e,c) - computeVertexNormals on any new loft must
   come out +Y or it is invisible from above. The furrow band's feather edges sit UNDER y 0; the
   heap's rim sinks under the snow. The S15 banner albedos live in main.js (T51_CLOTH/T51_POST)
@@ -95,7 +75,8 @@ solvers and the done-when frames are NOT run yet.** What is on disk (commit 0fb1
   S15's seven props carry hold: 525.**
 - **The `stay` gate: visible mesh > 0.8 m world height that appears/disappears/jumps > 1 m mid-
   shot while in frame is a miss (cap 2); skips F.objects + thingPart. S16@537 the accepted miss.
-  The T52 backdrop passes it by construction (fixed picture place = turn about the camera).**
+  The T52 backdrop passes it by construction (fixed picture place = turn about the camera).
+  T53's shadow stand-ins must carry thingPart too (the task says so).**
 - **Board/deck/pose math closed: board Euler YXZ; boot toes along board LOCAL Z; HIPS 0.072;
   board 0.27 x 0.030, 72 tanh rings. T50/T45/T46 changed clothes/head/stocking ONLY.**
 - **S12 forest wall CLOSED by decision (s269); s262 shade calibration (edge -1.6, multiplier
@@ -144,15 +125,16 @@ solvers and the done-when frames are NOT run yet.** What is on disk (commit 0fb1
 
 ## The solvers - scripts/solve-snow.mjs / solve-sky.mjs
 
-- solve-snow takes SNOW_ONLY=S15 (etc.); the field is AT its solution for S12 (s268) and S15
-  (s287) - do not re-run for their colour. T52 must run it for S01,S02 (task: last).
+- solve-snow takes SNOW_ONLY=S15 (etc.); the field is AT its solution for S12 (s268), S15 (s287)
+  and now S01/S02 (s289) - do not re-run for their colour.
 - solve-sky: ONLY=Sxx ROUNDS=n; targets in the script; writeData merges other shots' blocks
   (s288). Corners measured at (3,3) (716,3) (3,512) (716,512) with a 6 px-eroded free-sky mask;
-  a corner under OUR trees/hills is skipped and takes the median ratio.
+  a corner under OUR trees/hills is skipped and takes the median ratio (1.0 in an ONLY run).
+  S01 keys 0/9/21/31, S02 keys 32/49 are the T52 table; all other shots' blocks are frozen.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-t52-s1.log (68/68 baseline now); out/check-t51-s287-snow.log (old baseline).
+- out/check-t52-s2.log (68/68 baseline now); out/check-t52-s1.log (pre-solver); out/check-t51-s287-snow.log (older).
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(
   504/30, { samples: 1 }); const cv = document.querySelector('canvas'); const gl =
   cv.getContext('webgl2'); const px = (x,y) => { const b = new Uint8Array(4); gl.readPixels(x,
@@ -180,6 +162,9 @@ solvers and the done-when frames are NOT run yet.** What is on disk (commit 0fb1
 
 ## Failed / closed levers (do not retry blind)
 
+- s289: T52 residuals ACCEPTED, do not re-open without a failing gate: S01 tree pillow/needle
+  paleness (task's exact numbers), S01 snow far 9/21 + S02 snow far 49 cells, S02 black/streaks,
+  ML/MR sky corners unfitted.
 - s288: a backdrop group left visible over the next shot paints its hills as a white dome over
   S02 (fixed by hiding the other group every applyShot - do not "optimize" it away).
 - s287: the s286 furrow was invisible because of the loft winding (closed - fixed); the dark

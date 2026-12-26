@@ -5385,3 +5385,16 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   saturated crimson discs there.
 - s288 T52: solve-sky.mjs writeData now merges - a run over some shots keeps every other
   shot's block from disk (the task allows only S01/S02 entries to change).
+- s289 T52: the sky solver runs per shot (ONLY=S01 / ONLY=S02, ROUNDS=4) because a full run
+  would rewrite every shot's block from the raw targets; the merge keeps the other blocks.
+  Converged: S01 Lab 10.26 -> 1.86, S02 13.59 -> 1.46. ML/MR corners sit under OUR trees by
+  construction (the task places them where the original has them) and stay unfitted -> median
+  ratio 1.0 in an ONLY run; the sky below y 512 keeps the raw target linear. Accepted: the
+  backdrop gate passes (27 of 359 cells within 10, cap 20%) and those corners are tree-covered.
+- s289 T52: done-when frames looked at large beside the original (out/t52/s2/pair-*.png).
+  Residuals accepted as owned elsewhere or governed by the task's exact table numbers: S01
+  trees render paler/grayer than the original's deep green spruce (needles #58665d, snow
+  #767a8e are the task's numbers; pillow/needle look = tree-model polish), S01 snow far at
+  9/21 + S02 snow far at 49 single cells (shade line is the task's horizontal z table), S02
+  rider jacket darkness/pose = T09/T10 domain (place 0.7%), S02 black 6-10% vs 1-2% and
+  streaks 0.94 - all gates PASS and unchanged-or-better vs the session-start baseline.
