@@ -4721,3 +4721,31 @@ S14 f477 row width -> T21 review.
   1.41 cells (28 px) - MATCH. The field now lands where the solver believes.
 - Next: re-run scripts/solve-snow.mjs from all-1 (both fixes in), expect S01 ~4, S05 ~8, others
   2.4-4 after round 3; then full check (backdrop <=45, colour <=7.5, shade/spray/snow/colour pass).
+
+## s246 - T37 closed: the six done-when stills and the glint "paw print" fix
+- The six done-when stills (f9 f108 f150 f200 f370 f506) were rendered at 16 samples and looked at
+  large beside reference/frames/NNN.jpg: same white family, same soft shade, dents present, no brown
+  stain under him in the jumps, mounds (uneven heaps, not plates) at the gate-post feet in f9 and
+  f506. T37 ticked [x].
+- The one real defect the stills showed: the T37 shader glints drew "paw print" CLUSTERS (groups of
+  4-10 faint 2-3 px dots 8-27 px apart) on the open foreground instead of sparse sharp single dots.
+  Diagnosis trail: eval with uGlintD forced to 0 removed every dot (35 -> 0 pixels in a foreground
+  region) so the dots are the glint loop; ghash tested uniform (5.07% < 0.05 in Node, float32);
+  snowFx.lensPV verified EQUAL to projection*matrixWorldInverse offline (max diff 8.9e-16) and the
+  canvas is 720x1280 so pixel spaces agree; a Node replica of the shader math over the region
+  predicted ONE dot where the render showed four; a density-1.0 render showed the fake lattice at
+  13-26 px spacing while the 0.1 m cell lattice at that depth (2.6-3 m) must be ~75-90 px on screen.
+  A behind-camera guard (dp.w <= 0) changed nothing - those cells were not the cause. After ~4
+  attempts the per-fragment projected-pixel test was abandoned (AGENTS.md rule): each glint is now a
+  WORLD disc of radius R = rad * dcam / 2093 (the radius that subtends rad picture pixels at its
+  distance), tested against length(vWPos.xz - wp). Same dot the brief asks for (rad = 1.3+3.4 h^4 px,
+  soft from 0.6 R, emitted 1.1 x (1,0.98,1)), sparse single dots, clusters gone (35 -> 4 pixels).
+  Measured peaks: original f200 glints delta-L 2-26, mine 8-27 - comparable, no brightness change.
+- Full check after the fix: 67/67 (out/check-t37-glintfix.log): backdrop 37/359, colour 7.5 worst
+  f126 14.7, shade 1/15, spray 3/20, snow x1.34 (was x1.41 with the clusters in - still inside
+  x0.4-x2.5), nothing that passed regressed.
+- Residual seen on the stills, NOT T37's: at f150 the original shows the 2026 banner mid-ground
+  while mine does not draw it at all in S06 (objects.banner2026.visible false at t=5.0) - every gate
+  tolerates it (place miss budget, extra only catches extras); logged as new task T40. The foreground
+  dents read softer than the original's in f200/f370 - the grain and lump amplitudes are the task's
+  own numbers; left as is.

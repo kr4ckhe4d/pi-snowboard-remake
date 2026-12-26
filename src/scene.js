@@ -385,8 +385,6 @@ float ghash(vec2 c) {
       .replace("#include <opaque_fragment>", `#include <opaque_fragment>
 if (uGlintD > 0.0) {
   vec2 cell = floor(vWPos.xz * 10.0);
-  vec4 fp = uLensPV * vec4(vWPos, 1.0);
-  vec2 fpx = fp.xy / fp.w * vec2(360.0, 640.0);
   vec3 add = vec3(0.0);
   for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) {
     vec2 c = cell + vec2(float(dx), float(dy));
@@ -397,9 +395,14 @@ if (uGlintD > 0.0) {
     float prob = uGlintD * min(1.0, 9.0 / (dcam * dcam));
     if (h3 >= prob) continue;
     float rad = 1.3 + 3.4 * h4 * h4 * h4 * h4;
-    vec4 dp = uLensPV * vec4(wp.x, 0.0, wp.y, 1.0);
-    float dist = length(dp.xy / dp.w * vec2(360.0, 640.0) - fpx);
-    float soft = 1.0 - smoothstep(0.6 * rad, rad, dist);
+    // s246: the dot as a WORLD disc of the radius that subtends rad picture pixels at dcam
+    // (rad * d / 2093, f = H/2/tan(fov/2) for the 720x1280 picture). The old per-fragment test
+    // projected every cell through uLensPV and compared picture pixels; on the GPU that put the
+    // dots on a compressed random ~10-30 px lattice instead of the 0.1 m cell lattice (the
+    // "paw print" clusters of the done-when stills) - the world disc is the same dot without it
+    float R = rad * dcam / 2093.0;
+    float dist = length(vWPos.xz - wp);
+    float soft = 1.0 - smoothstep(0.6 * R, R, dist);
     if (soft > 0.0) add += soft * (0.55 + 0.45 * h5) * 1.1 * vec3(1.0, 0.98, 1.0);
   }
   gl_FragColor.rgb += add;

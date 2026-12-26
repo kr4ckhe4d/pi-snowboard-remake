@@ -2828,8 +2828,17 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   - The ring of snow round the bauble and the snowman is as wide as the ball at a QUARTER of its height, but the ball meets the snow much further in (at 0.08 of its height: 0.54 of its radius). So the ring stands round it like a broken plate, with
     a gap. For these two round ones take the outline where the thing crosses the snow line: cut its triangles at the height of its sink share and take the extent of the cut. The other things keep today's outline (`sits` fails for the house otherwise).
   Done when: `check` passes everything it passed before, `feet` and `sits` too; the stills looked at large: no snow between trousers and boots, the ball sits right in the snow.
-- [~] **T37 The snow: its colours, its lumps, its glints.** (session 245: DONE except the six
-  done-when stills. Claude (outside the loop) found TWO root causes, both FIXED + committed
+- [x] **T37 The snow: its colours, its lumps, its glints.** (session 246: DONE - the six done-when
+  stills f9 f108 f150 f200 f370 f506 looked at large beside the original and they hold: same white
+  family, soft shade, dents, no brown stain in the jumps, mounds (uneven heaps, not plates) at the
+  gate-post feet in f9 and f506. The one real defect they showed is fixed: the shader glints drew
+  "paw print" clusters - the per-fragment projected-pixel test landed the dots on a compressed
+  ~10-30 px lattice instead of the 0.1 m cell lattice - and each glint is now a world-space disc of
+  radius rad x dcam / 2093 (src/scene.js): sparse sharp single dots like the original's, region dot
+  pixels 35 -> 4. Full check 67/67 (out/check-t37-glintfix.log): backdrop 37/359, colour 7.5 worst
+  14.7, shade 1/15, spray 3/20, snow x1.34; nothing that passed regressed. Residuals: S06 has no
+  2026 banner mid-ground (new T40); foreground dents softer than the original's = the task's own
+  grain/lump amplitudes. (session 245: DONE except the six done-when stills. Claude (outside the loop) found TWO root causes, both FIXED + committed
   (37ee748): (1) scripts/solve-snow.mjs build() handed the two keys' B-spline shares the wrong way
   round (segment()'s w is the SECOND key's share), so every key was fitted to its neighbour's
   picture; (2) src/scene.js divided gl_Position.xy by w AT THE CORNERS - wrong for the ground's
@@ -2909,6 +2918,15 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   - SNOW of S16: tint rgb(217 213 211) until f534, then in 16 frames to today's #d8cccc.
   Done when: `check` passes everything it passed before; f526 f528 f530 f534 f541 f550 looked at large beside the original: sky, hills and slim firs behind the gate, plain crimson cloths with gold digits that do not glow, every present within a
   finger's width of its place; f554 and f555 show the same picture, nothing jumps.
+- [ ] **T40 The 2026 banner mid-ground in S06.** (found on the T37 done-when stills, s246: at f144-
+  f156 the original still shows the 2026 banner small in the mid-ground ahead, while the remake does
+  not draw it at all in S06 - `objects.banner2026.visible` is false at t=5.0; every gate tolerates
+  it today, the place line's miss budget and `extra` only catching extras.) Put the 2026 banner in
+  S06's cast at its mid-ground place (per-shot place/visibility like the other shots' banners; the
+  cloth and its posts/balls/mounds are shared models, so a per-shot track only), so `compare S06`
+  shows it where the original has it. Done when: `compare S06` shows the banner
+  in the mid-ground at 144-156 like the original, the place/extra/skyline lines still pass and a full
+  `check` shows no line that passed before failing.
 - [ ] **T18e The closing map, 3 of 3: the furrow, its light, the stars and the names.** (split of T18 session 208, rewritten from outside the loop by Claude, 26 December; the numbers were tried, the code is yours to write; with it S17 reaches 5.7) Look at f528, f560
   and f600 large beside the original.
   - The FURROW is seen in S15 (from f517), S16 and S17. Yours has two humps, the original's is a rut whose two sides look different because the sun comes from one side. The easiest way that looks right: paint it. A flat band on the snow (y 0.012) with
