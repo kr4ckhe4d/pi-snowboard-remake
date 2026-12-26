@@ -1759,6 +1759,14 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   Residual polish (not required, both inside the miss budget): S01's shade b (likely S01/S02 warm
   light = T15n2) and S05's edge hardness + quarter overshoot (handoff step 3 lever).
 - [~] **T15n2 The light: sky colours, S02, pines tones, the colour mean.** (split off T15n, session 156)
+  NOTE session 159 PARTIAL: S02 reworked (colour shot mean 25.6 -> 15.2, worst f49 28.0 -> 17.8
+  vs cap 17; pines S02 BAD -> ok; sky/backdrop S02 4/9 -> 3-5/9 off). Committed 7166711: sky.js
+  disc pow1500 + mid lobe + narrow wash; s02.js light (sun right, fill/sky front-left, hemi/amb
+  up, snow 1.0) + decor trees re-placed; tree.js glow fir lighter + warm emissive; per-shot
+  jacket emissive (S02); capybara exports jacketMat; main.js fillPos. FOUND: three r187 has no
+  per-object light masking (rim/canopy/key layer-lights all dead) and S02 shade blobs are
+  pixel-dead. Left: f49 <= 17, pines pass for S04/S05/S06/S08/S01/S03/S15, backdrop sky sweep
+  (135 -> <= 72), full check. See handoff.
   NOTE session 158 PARTIAL (no src change yet): built the fast iteration harness -
   `scripts/t15n2-probe.py` replicates the `backdrop` (calm), `colour` (cmp) and `pines` gates
   offline from `shots/still/NNNN.jpg` vs `reference/frames`; VERIFIED exact against the check

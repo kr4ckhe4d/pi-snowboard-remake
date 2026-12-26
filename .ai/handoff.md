@@ -1,177 +1,145 @@
 # Handoff
 
-## Current state (session 158 end)
+## Current state (session 159 end)
 
-**T15n2 is [~] PARTIAL - infrastructure and diagnosis only, NO src change yet.** The repo is at the
-same baseline as session 157 (HEAD 25ecb84): `node tools/film.mjs check` fails the same 11 lines
-(out/check-t15n2-s158-base.log): behind, extra, map, backdrop, skyline, pines, alike, sharp, furrow,
-track, colour. T15n2 owns **backdrop** (135 of 359 places off, need <= 72), **pines** (8 of 15 shots
-bad, cap 4) and **colour** (mean 11.3 limit 10, worst f49 28.1 limit 17); it must also keep skin,
-cloth, things, black passing and `compare S02` show the same light.
+**T15n2 is [~] PARTIAL.** Committed 7166711 on top of 9e38200. `node tools/film.mjs check` has NOT
+been run this session (only the offline probe). Baseline fail list (11): behind, extra, map,
+backdrop, skyline, pines, alike, sharp, furrow, track, colour. T15n2 owns **backdrop** (135 of 359
+places off, need <= 72), **pines** (8 bad shots, cap 4), **colour** (mean 11.3 limit 10, worst
+f49 28.1 limit 17); must keep skin/cloth/things/black passing and `compare S02` show the same
+light.
 
-What session 158 built (all committed):
-- `scripts/t15n2-probe.py`: an OFFLINE replica of the three gates, run against
-  `shots/still/NNNN.jpg` (remake) vs `reference/frames/NNN.jpg` (original). VERIFIED exact:
-  backdrop 135/359 (check: 135), colour mean 11.28 / worst f49 28.0 (check: 11.3 / 28.1),
-  pines the same 8 bad shots with the same numbers. Runs in ~4 s for all 117 key frames.
-  Usage: `python3 scripts/t15n2-probe.py [--frames 32,39,49] [--shots S02] [--top]`.
-  It prints per frame: colour score, worst cell, top/mid/low zone Lab deltas; then the summary
-  (colour mean/worst, backdrop off count + every off place with mine/orig hex and Lab delta,
-  per-shot pines l/n/w and the bad list).
-- All 117 key frames rendered once into `shots/still/` at the check's sampling:
-  `node tools/film.mjs still $(python3 -c "import json;print(' '.join('f%d'%int(f) for f in sorted(int(x) for x in json.load(open('reference/keys.json'))['keys'])))") --samples 4`
-  (log out/t15n2-render.log). RE-RENDER after every src change before trusting the probe.
-- Base numbers: out/t15n2-probe-base.txt (per-frame table + backdrop off list + pines table).
+Session 159 did S02 only (the worst frame), all committed:
+- **S02 colour shot mean 25.6 -> 15.2** (f32 23.5->13.1, f39 25.0->14.7, f49 28.0->17.8; cap is
+  worst-frame <= 17, so f49 is 0.8 over), **pines S02 BAD -> ok** (l 5.2, needles d5, snow d8),
+  backdrop S02 4/9 -> 3-5/9 off (snow far 49 #ac8fbc vs #7b7ea5, sky low 32 #e9dddb vs #c6adb3,
+  snow near 32 -6/+9).
+- src changes: `src/sky.js` sun disc pow(80)*1.6 -> pow(1500)*2.5 + NEW mid lobe pow(64)*0.3 +
+  wash 0.12 -> 0.05 (only S02 has sunAmt>0); `src/shots/s02.js` sky top #647fa4 hor #b09aa8
+  sunAmt 0.7 sunDir elev 0.15, snow 1.0, sunPos [2.2,0.7,-1.0] sunInt 5.4, hemiInt 1.1, skyInt
+  0.95 skyPos [-3,6,2], fill #d9a8b4 0.9 fillPos [-3,2.5,4], ambInt 0.32, rimInt 1.9 (DEAD, see
+  gotchas), decor: LEFT tree [-1.7,-11] s1.1 look **snowy**, right [1.25,-12] s1.1 glow, edge
+  [2.4,-15] s0.9 glow, left hill [-4.5,-26] s2.8; `src/models/tree.js` glow fir #a89e94 +
+  emissive #4d4438@0.5, snow #d8d2dc + emissive #5a5058@0.5, wood emissive; `src/models/capybara.js`
+  exports jacketMat; `src/main.js` applyLight: fillPos support + per-shot jacket emissive
+  (#4a3644 @0.42 in S02, 0 elsewhere); `src/shades.js` two extra S02 blobs added (see DEAD below).
 
 ## What the next session does (the plan, in order)
 
-Iterate with: edit src -> re-render the affected frames (`still f32 f39 f49 --samples 4` etc.) ->
-`python3 scripts/t15n2-probe.py --shots S02` (4 s) -> look. Full `check` only at the end (~5 min,
-foreground, timeout 600). Do NOT re-run solve-shade.mjs (shade infra is FINAL, see gotchas).
+Iterate with: edit src -> `node tools/film.mjs still f32 f39 f49 --samples 4` (or the shot's keys)
+-> `python3 scripts/t15n2-probe.py --shots S02 --top` (~4 s) -> look at the stills. RE-RENDER the
+affected frames after every src change (stills go stale!). Full `check` only at the end (foreground,
+timeout 600). Do NOT re-run solve-shade.mjs.
 
-1. **S02 light + sky + glow trees** (the worst frame, 28.1 at f49; S02 shot mean 25.6; the black
-   gate's 3 misses are all S02). Diagnosis from the sheets (reference/shots/S02.jpg,
-   reference/frames/049.jpg vs shots/still/0032.jpg, 0049.jpg):
-   - Sky: my top renders #d7d2d9 (washed cream) vs original #8696b7/#8494b5; the sun glow
-     (sunAmt 1.0 + the pow(s,4)*0.12 wash in src/sky.js, sun only ~6 deg off the view axis)
-     whites out the whole upper sky. Plan: sunAmt ~0.5-0.75, narrow the wash in sky.js
-     (0.12 -> ~0.05; ONLY S02 has sunAmt>0 so it is safe), top darker/bluer (~#6f87b0),
-     hor pale pink #c9aeb6 (sky-low target #c6adb3; mine renders #594d75 too dark - but check
-     whether that calm point lands on MY tree: at f32 x656 y428 the original has sky above the
-     hill, mine may have blurred tree there).
-   - Rider: nearly black where the original is warm (portrait f32 cell #232471 vs #603b4b;
-     jacket/face too dark and cool). The original lights the rider from the RIGHT (sun behind
-     the tree at picture right, warm rim on the hood, warm right side of jacket and face, long
-     soft shadow to the lower left). Plan in src/shots/s02.js light: sunPos more to the right and
-     less behind (~[2.2, 0.7, -1.0], keeps the shadow to the left), keep sky glow azimuth ~7 deg
-     (sunDir [0.12,0.13,-0.99]); warm+raise the fill (fillColor ~#c9a8b8-#e8b49a, fillInt ~0.6-0.9),
-     lift hemiInt ~0.95, rimInt ~1.2-1.6 for the hood rim. Watch: the skin gate's medians include
-     S02 frames (currently near-perfect) and the black gate (3 misses are S02 - brightening helps).
-   - Trees: my S02 "glow" look trees render grey-lavender (pines lightness 19-42 vs original
-     33-62, needles a11 b-17 vs a5 b-2). Plan: brighten/de-pink the glow fir (#9d92a2 -> ~#b6aab6
-     or lighter) in src/models/tree.js lookMaterials("glow"); the S02 fill warming above also
-     pulls the needles off blue.
-   - Snow: original snowLit #dac1ce (pale pink); mine renders ~#ad8fad-#ba9db4 (too dark).
-     mod.snow 0.92 -> try ~1.0-1.05 and/or the warm fill; watch the shade gate (S02 is not in its
-     miss list) and the touch/black gates.
-2. **Tree material pass (pines gate, need <= 4 of 8 bad):**
+1. **Find why the S02 shade blobs are pixel-dead** (NEW discovery): a 6 m blob at strength 0.85
+   vs 0 changed NOTHING (bottom snow identical #ac8fbb/#ab90bd/#b497bf). The uShade* block lives
+   in the same ground-shader `.replace("#include <map_fragment>", ...)` string as the T25 contact
+   shade (which IS visible). Test whether blobs are dead everywhere: temporarily zero S01's big
+   blobs and render an S01 frame, or inspect `uShadeN`/`shadeA` via a debug handle. If dead, the
+   shade gate passes WITHOUT blobs (walls-out + wobble 0.021 did it) and the S02 lower shade band
+   (f49 cells x360 y840 dL+41, x440 y920 dL-33, x520 y760 dL-37) needs another route (contact
+   rects? hills? accept as miss). If alive, the two added S02 blobs ([-0.45,-4.5,350,1.6,0.9,0.85],
+   [-0.15,-3.4,340,1.1,0.7,0.65]) are meant to fill the band left of the rider shadow. NOTE the
+   S02 frustum is narrow (h-half ~8.5 deg): foreground blobs must sit at z -3..-6.
+2. **f49 <= 17** (colour worst gate). Remaining biggest f49 cells (probe --top / recompute like
+   the session-159 decomposition): x40 y440 d54-60 (left tree: mine bright pillows, original dark
+   fir gaps - the left tree is already "snowy"; try darker pillows or accept), jacket cluster
+   x200-520 y600-760 d40-50 (albedo-limited; emissive 0.42 may go to 0.55 but the RIGHT side is
+   already too bright - sun 5.4 vs 6.4 is the trade), x120 y200 d44 (sky upper-left da+13 db-41),
+   bottom band (step 1).
+3. **Tree material pass (pines, need <= 4 of 8 bad)** - UNTOUCHED this session:
    - Needle-blue family S04/S05/S06/S08 (needles b -7/-13/-10/-21 vs +4/+5/+4/+6): warm the snowy
-     fir tint #5b6764 toward green-yellow (~#646b56/#6a6f5a) in lookMaterials; that alone can take
-     pines to 4 bad. Verify trees/spruce/black/ things (fir noCut + fillT 0.055 stay).
-   - Lightness-too-high family S01/S03/S15 (+ S13/S14 borderline 8.6/10.4): the snowy look's snow
-     pillows (#c8c2cf) render too bright at row distance (pines top percentiles +10..+20).
-     Darken the pillows ~15% (~#b0aab8); check it does not push the ok shots' lower percentiles
-     under the original's (l is mean |diff|) and re-check spruce (snow share is scale-invariant,
-     should hold) and trees (L<42 share goes UP - helps S01/S03).
-   - S01 (lightness 29/34/43/72/85 vs 12/18/27/42/59, trees gate 13.8% vs 29.3% dark): check which
-     look the S01 edge trees use in src/shots/s01.js decor; the original's S01 trees are DARK
-     (deep shade) - switch them to the "dark" look if they are not already.
-3. **Sky sweep (backdrop gate, the bulk):** per shot adjust mod.sky top/hor so the sky-high and
-   sky-low calm points land within 10 Lab. The dome gradient is smoothstep(0.0,0.12,d.y): sky-high
-   samples ~uTop, sky-low ~uHor (camera pitch decides the mapping - calibrate per shot, do not
-   assume). From out/t15n2-probe-base.txt the worst sky points: S02 (washed), S04 108/114,
-   S06 138/162, S07 174/204 (too dark #6488a2 vs #86a3b3), S09 264, S10 348/351 (too bright/green),
-   S11 366/392, S12 399, S14 471/487, S15 488/492, S03 60/72/77, S01 9/31, S05 126, S08 239,
-   S13 459. Sky-dome changes touch ONLY sky pixels (unlit dome, no env map): safe for every other
-   gate except backdrop/colour/skyline-sky-detection (L>38 - do not darken below that).
-   Iterate shot by shot: render that shot's key frames, probe --shots Sxx, nudge top/hor.
-4. **Snow calm points** (backdrop snow near/far + colour): per-shot mod.snow / light nudges where
+     fir tint #5b6764 toward green-yellow (~#646b56/#6a6f5a) in lookMaterials; verify trees/
+     spruce/black/things (fir noCut + fillT 0.055 stay).
+   - Lightness-too-high family S01/S03/S15 (+S13/S14 borderline 8.6/10.4): darken the snowy snow
+     pillows #c8c2cf ~15% (~#b0aab8); watch the ok shots' lower percentiles and spruce.
+   - S01 edge trees: check which look src/shots/s01.js decor uses; original's S01 trees are DARK.
+   - After src changes re-run the probe over ALL shots (re-render all 117 keys first with the
+     one-liner below) since the material changes are global.
+4. **Sky sweep (backdrop, the bulk: 135 -> <= 72)**: per shot adjust mod.sky top/hor so sky-high/
+   sky-low calm points land within 10 Lab. Dome gradient smoothstep(0.0,0.12,d.y); sky-high ~uTop,
+   sky-low ~uHor; calibrate per shot (render that shot's keys, probe --shots Sxx). Worst sky points
+   from out/t15n2-probe-base.txt: S04 108/114, S06 138/162, S07 174/204 (too dark #6488a2 vs
+   #86a3b3), S09 264, S10 348/351, S11 366/392, S12 399, S14 471/487, S15 488/492, S03 60/72/77,
+   S01 9/31, S05 126, S08 239, S13 459. Sky-dome changes touch ONLY sky pixels: safe for every
+   gate except backdrop/colour/skyline (skyline needs L>38 - do not darken below that).
+5. **Snow calm points** (backdrop snow near/far + colour): per-shot mod.snow / light nudges where
    the probe shows them (S06 144/169, S10 309/327, S03 54, S09 258/272, S12 454, S14 464,
-   S15 504, S02 32). CAREFUL: the shade gate has 2 of 3 misses used (S01 b, S05 quarter+edges) and
-   the touch gate 8/47+8/31 - any snow-light change must be re-checked with a full check.
-   Some snow-far misses are PLACEMENT (my tree where the original has snow: S04 96, S05 134,
-   S13 463, S06 144, S07 174, S03 51 - dark fir hexes at those points): do not chase those with
-   colour; they are T15o/T15z-adjacent; leave them in the miss budget.
-5. **Finish:** full `node tools/film.mjs check` (foreground, timeout 600); confirm backdrop <= 72
-   off, pines <= 4 bad, colour mean <= 10 and worst <= 17 (the >17 frames now: f49 28.1,
-   f126 18.3, f96 17.8, f54 17.7 - S02 fix + S05/S04/S03 sky/light), skin/cloth/things/black/
-   trees/forest/touch/shade unchanged-passing; look at `compare S02` sheets (done-when);
-   then tick T15n2, rewrite handoff, commit, task_complete.
+   S15 504). CAREFUL: shade gate 2/14 miss budget (S01 b, S05 quarter+edges), touch 8/47+8/31.
+   Some snow-far misses are PLACEMENT (my tree where original has snow: S04 96, S05 134, S13 463,
+   S06 144, S07 174, S03 51) - leave them in the miss budget.
+6. **Finish:** full `node tools/film.mjs check` (foreground, timeout 600); confirm backdrop <= 72,
+   pines <= 4 bad, colour mean <= 10 worst <= 17, skin/cloth/things/black/trees/forest/touch/
+   shade unchanged-passing; look at `compare S02` sheets; then tick T15n2, rewrite handoff, commit.
 
-## Gate semantics that decide work (carry forward)
+Re-render all 117 key frames after global changes:
+`node tools/film.mjs still $(python3 -c "import json;print(' '.join('f%d'%int(f) for f in sorted(int(x) for x in json.load(open('reference/keys.json'))['keys'])))") --samples 4`
 
-- backdrop: `calm()` = median Lab of a 48x48 window at each keys.json `calm` point (snow near/far,
-  sky high/low; 359 places), miss = Lab distance > 10, need >= 80% within. Probe replicates it.
-- pines: fir cells = 20px cells at 360x640 with >= 15% fir-like pixels ((L<46 & |a|<16) or
-  (L<60 & a<-5 & b>-4)), <= 5% skip-box coverage, >= 3 of 4 neighbours fir; skip = original boxes +
-  covered + remake boxes (probe takes the remake boxes from out/check.json frames[].boxes).
-  Per shot over its key frames (S16/S17 excluded): L-histogram percentiles .1/.25/.5/.75/.9 mean
-  |diff| <= 12; needles (L<46) median a,b dist <= 7; tree-snow (L>58) median a,b dist <= 8;
-  <= 4 shots may miss. Probe replicates it.
-- colour: cmp() = 90x160 downscale, 144 cells of 80x80, Lab dist per cell, mean <= 10 over all 117
-  key frames, worst frame <= 17. Probe replicates it.
-- shade (T15n, FINAL): per shot ground() snow-like pixels below horizon+0.06; darkest tenth/quarter
-  L within 8 of original, darkest tenth b within 7, 95th-pct vertical |dL| within x1.8; <= 3 of 15
-  miss. NOW 2/14 miss (S01 b -5/-16, S05 quarter+edges 7.0/2.0). r4 denominator read "2 of 14".
-- black: <= 4 of 117 frames may have > original+4 points of L<12; NOW 3 (all S02: 32/39/49).
-- things: 11 of 12 (ONE margin - any pixel change in a thing's box centre 80% can flip it).
-- touch: board 8/47 (budget 14), things 8/31 (budget 9). trees: 2/13 miss (S01 13.8/29.3,
-  S03 9.7/22.4 - darkening/snowing the trees helps S01). forest: 2/14 miss (S10 0.54, S15 0.66).
-- skin: medians over 32 key frames incl. S02 (hood #54519b/#454684, cheek #c07e6a/#c07e67 -
-  near-perfect; do not wreck S02's face while brightening it).
-- cloth: jacket #433a80 vs #2c2f6e, trousers #bbb4af vs #a39393, boots #444a7b vs #314373 (18
-  frames, <= 13 apart) - S02 light changes do NOT touch other shots' cloth.
+## Gate semantics (carry forward)
 
-## Calibration / gotchas (carry forward + new)
+- backdrop: calm() = median Lab of 48x48 window at keys.json calm points (359 places), miss =
+  Lab > 10, need >= 80% within. Probe replicates.
+- pines: fir cells 20px @360x640, per shot over key frames (S16/S17 excl): L-hist percentiles
+  .1/.25/.5/.75/.9 mean |diff| <= 12; needles (L<46) median a,b <= 7; tree-snow (L>58) <= 8;
+  <= 4 shots may miss. Skip boxes = original + remake boxes from out/check.json (refresh after
+  big geometry changes by running check once).
+- colour: 90x160 downscale, 144 cells of 80x80, Lab dist; mean <= 10, worst frame <= 17.
+- shade (T15n FINAL): 2/14 miss (S01 b -5/-16, S05 quarter+edges 7.0/2.0); cap 3. Blobs apparently
+  pixel-dead in S02 (session 159) - the pass came from walls-out + wobble.
+- black: <= 4 of 117 frames with > original+4 points of L<12; was 3 (all S02) - S02 brightening
+  should clear them; verify.
+- things 11/12 (ONE margin), touch 8/47+8/31, trees 2/13 (S01 13.8/29.3, S03 9.7/22.4), forest
+  2/14 (S10 0.54, S15 0.66), skin medians incl S02 (do not wreck the face), cloth 18 frames
+  (jacket #433a80 vs #2c2f6e, trousers, boots; <= 13 apart).
 
-- NEW (s158): the probe's remake boxes for pines skip come from out/check.json (baseline render);
-  after big geometry changes re-run check once so they refresh. The probe's stills must be at
-  --samples 4 (the check's sampling) - brightness is sample-invariant but keep it consistent.
-- NEW (s158): `still`/`strip`/`compare` frame args need the `f` prefix; `--samples` works.
-  Re-render ALL key frames with the one-liner in "Current state" after src changes.
-- NEW (s158): sky dome is an unlit ShaderMaterial (src/sky.js): per-shot mod.sky {top, hor, cloud,
-  cloudAmt, sunDir, sunCol, sunAmt}; gradient smoothstep(0.0,0.12,d.y); glow = uSunCol*uSunAmt*
-  (pow(s,80)*1.6 + pow(s,4)*0.12). Only S02 has sunAmt>0. Changing top/hor affects ONLY sky
-  pixels (+ backdrop/colour gates); skyline's sky detection needs L>38 - do not darken the sky
-  below that.
-- NEW (s158): tree looks in src/models/tree.js lookMaterials(): snowy (fir #5b6764 + fillT 0.055 +
-  noCut + canopy bounce layer 2, snow pillows #c8c2cf), dark (#24291e fir, #4b4e52 snow), glow
-  (#9d92a2 fir, #e9e0e4 snow), lit (map). Snow pillows carry userData.nofill.
-- Shade CAP is 1.0 and the fit is FINAL: do not re-run solve-shade.mjs unless a camera or shot-
-  layout change invalidates out/shade-pts.json (then delete it and re-fit from a fresh baseline).
-- The head solve's rig relations hold under geometry changes, but cHead and the box move - re-solve
-  after ANY head-affecting geometry change (scripts/solve-head.mjs FULL + scripts/type-head.mjs;
-  NEVER --only before typing).
-- unifyRider is shared rig code: after ANY change run the FULL check and diff the failing set.
-- hood albedo #2e3362 and carve #331e2a are s138's portrait/skin fixes; jacket keeps #242955;
-  boot albedo #182545 with fillT 0.045 / fillCol #3a3f5e; stocking knit albedo #40001c with
-  fillT 0.015 / fillCol #8a3a56 (s151) and cuff #cdb5ac fillT 0.012 - do not brighten any of them.
-- shadefill: fillT raises the albedo cut; a mapped material with a raised fillT and no noCut goes
-  indigo in shade. fill colour for mapped materials = the map's mean colour unless userData.fillCol
-  overrides it.
-- S07's TURN budget forced the minimal-turn chain at f180/192/204; S07 dip {-6 deg, 197..202};
-  S08 232/234 ground misses are baseline-own; the ground gate rounds edge (keep margin below 40).
-- The lit-label recipe (T14/T14b/T16) is unchanged: labels/glow/texts PASS.
-- Type ONLY on the bc44908 baseline for the LEAN solve; the HEAD solve has no such baseline.
-- S05 120/134 carry the upright-vs-lean POSE residual (T19's colour clause), face fully visible.
-- Spin: follow gain 0.35 inside unifyRider keeps q2 8-44 (cap 70); do not widen without re-probing.
-- Boot toes point along the board's LOCAL Z; the board's LENGTH axis is its LOCAL X (L 0.88,
-  width 0.22, deck origin at the centre, mesh +0.032 y).
-- T15w3 portrait cells 32/39 (hood rim over cheek), 339 S10, 204 S07: scripts/portrait-score.py
-  ranks variants; the remake box must be RE-MEASURED per pose variant.
-- scripts/: solve-shade.mjs (CAP 1.0, FINAL), t15n2-probe.py (NEW gate replica), feet-probe.js,
-  things-pool.py, feet-cover.js, feet-occ.js, feet-span.js, feet-diag.js, feet-gate.js,
-  size-probe.mjs, solve-head.mjs, type-head.mjs, solve-lean.mjs, portrait-score.py,
-  spruce-probe.js, spruce-gate.js, cam-proj2.py, forest-loop.py, t25-under.py, t25-band.js,
-  t25-under-remake.js / -rows.js.
-- TWO other sessions may run film.mjs against copies AND commit to this repo: never run two checks
-  at once, guard with `pgrep -fx "node tools/film.mjs check"`, verify with
-  `ps -eo pid,etime,command | grep "[f]ilm.mjs"` before trusting a log; re-read `git log` at
-  session start; start Chrome only through tools/film.mjs; never kill by name. A FULL check takes
-  ~4-5 min; run it in the foreground with a timeout of 600 s, never background+sleep.
-- reference/ is UNTRACKED (68M): a git worktree of an old commit cannot run the check. The film
-  page gets HTTP 403 on /reference (only /__bench may read it); out/ IS fetchable from the page.
-- The spruce is settled: wide 0.52 (ceiling 0.62), line/quarter/swing all in range. Any future
-  silhouette change re-probe with scripts/spruce-gate.js AND re-check trees/forest.
-- The crouch channel does NOT reach the body transform: unifyRider overwrites body.position and
-  body.quaternion every frame.
-- The ground trick (T10b) scales rider.root about the CAMERA by k = (H-a)/(H-h); the effects block
-  at the end of applyShot refreshes matrices post-trick and writes the contact patch there;
-  `window.__contact` is the debug handle.
-- Screen mapping at the grazing cameras: vertical world motion ~240 px/m at 8 m, depth-on-the-snow
-  ~15-20 px/m at 8 m; the touch gate's near band is 3..3+max(8,0.05w) px BELOW the measured box
-  bottom, hence the contact spot's 0.35 h camera-ward offset.
-- Out files: check-t15n2-s158-base.log (this session's baseline), t15n2-probe-base.txt (probe
-  base numbers), t15n2-render.log, check-t15n-s157-r4.log (the r4 state = current baseline),
-  shades-r2/r3-backup.js + shade-fit-r2/r3-backup.json (old fits), shade-pts.json / shade-fit.json
-  (live solver caches).
+## Calibration / gotchas (carry forward + NEW)
+
+- NEW (s159): **three r187 has NO per-object light masking.** Lights are collected only if
+  `light.layers.test(camera.layers)` (vendor/three/build/three.module.js ~17237). The layer-1 rim
+  (T15d), layer-2 canopy (T15s4) and any new layer light are DEAD - the old "layer" comments in
+  scene.js/main.js are wrong. Use global lights or material emissive. (The glow-look layer-2
+  enable in main.js decorGroup is also dead - harmless.)
+- NEW (s159): S02 shade blobs produce ZERO pixel change (test: 6 m blob @0.85 vs @0 identical).
+  Investigate before trusting any shade-blob work; the shade gate passed at baseline anyway.
+- NEW (s159): S02 jacket fix = per-shot emissive on rider.jacketMat (#4a3644 @0.42, S02 only,
+  reset to 0 elsewhere in applyLight). The jacket albedo #242955 is red-starved; light alone
+  cannot lift its camera face. Do not change the jacket albedo globally (cloth gate).
+- NEW (s159): S02 camera frustum h-half ~8.5 deg (fov 30 portrait) - foreground things/blobs at
+  z -1..-3 are off-frame laterally; the bottom band lives at z -3..-6.
+- NEW (s159): probe remake boxes come from out/check.json baseline render.
+- `still`/`strip`/`compare` frame args need the `f` prefix; `--samples` works. Stills live in
+  shots/still/NNNN.jpg at the check's --samples 4.
+- Sky dome = unlit ShaderMaterial (src/sky.js), gradient smoothstep(0.0,0.12,d.y); per-shot
+  mod.sky {top,hor,cloud,cloudAmt,sunDir,sunCol,sunAmt}. Only S02 has sunAmt>0. Skyline's sky
+  detection needs L>38.
+- Tree looks in lookMaterials(): snowy (fir #5b6764 + fillT 0.055 + noCut, snow pillows
+  #c8c2cf nofill), dark (#24291e/#4b4e52), glow (fir #a89e94 + warm emissive, snow #d8d2dc +
+  emissive), lit (map).
+- Shade CAP 1.0 fit FINAL; do not re-run solve-shade.mjs unless camera/layout changes invalidate
+  out/shade-pts.json. Head solve: scripts/solve-head.mjs FULL + type-head.mjs after ANY
+  head-affecting geometry change; NEVER --only before typing. unifyRider is shared rig code.
+- hood albedo #2e3362, carve #331e2a, jacket #242955, boot #182545 fillT 0.045 fillCol #3a3f5e,
+  stocking knit #40001c fillT 0.015 fillCol #8a3a56, cuff #cdb5ac fillT 0.012 - do not brighten.
+- shadefill: fillT raises the albedo cut; mapped material with raised fillT and no noCut goes
+  indigo in shade; fill colour = map mean unless userData.fillCol.
+- S07 TURN budget forced minimal-turn chain f180/192/204; S07 dip {-6 deg, 197..202}; S08 232/234
+  ground misses baseline-own. Lit-label recipe unchanged (labels/glow/texts PASS). LEAN solve only
+  on bc44908 baseline. S05 120/134 upright-vs-lean residual = T19. Spin follow gain 0.35 keeps
+  q2 8-44 (cap 70). Boot toes along board LOCAL Z, board LENGTH = LOCAL X. T15w3 portrait cells
+  32/39, 339, 204: scripts/portrait-score.py; remake box re-measured per pose variant.
+- scripts/: solve-shade.mjs (FINAL), t15n2-probe.py (gate replica), feet-probe.js, things-pool.py,
+  spruce-gate.js, cam-proj2.py, forest-loop.py, t25-*, solve-head/type-head/solve-lean,
+  portrait-score.py.
+- TWO other sessions may run film.mjs against copies AND commit here: never run two checks at
+  once (`pgrep -fx "node tools/film.mjs check"`), verify logs with ps before trusting; re-read git
+  log at start; start Chrome only through tools/film.mjs; never kill by name. FULL check ~4-5 min
+  foreground timeout 600.
+- reference/ is UNTRACKED (68M); worktree of old commit cannot run check. Page gets HTTP 403 on
+  /reference; out/ is fetchable.
+- Spruce settled (wide 0.52, ceiling 0.62); re-probe with spruce-gate.js after silhouette changes.
+- Crouch channel does NOT reach body transform (unifyRider overwrites). Ground trick (T10b) scales
+  rider.root about the CAMERA by k=(H-a)/(H-h); effects block refreshes matrices post-trick;
+  window.__contact debug handle. Grazing cameras: vertical world motion ~240 px/m at 8 m; touch
+  near band 3..3+max(8,0.05w) px below box bottom; contact spot 0.35 h camera-ward.
+- Out files: check-t15n2-s158-base.log (baseline), t15n2-probe-base.txt (base probe numbers),
+  check-t15n-s157-r4.log, shade-pts.json / shade-fit.json (solver caches).
