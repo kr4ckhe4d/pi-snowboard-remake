@@ -6081,3 +6081,14 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
 - GLSL gotchas hit: a local named `cl` is not the problem (the error was elsewhere) but `dot(vColor,
   vec3(...))` failed to compile in the strip fragment - use (vColor.r+vColor.g+vColor.b)/3.0.
 - T70 added for the stand-in wedges' hard edges (the s319-s320 residual, previously only a note).
+- s322: T69 split into T69a (light's run + string lights), T69b (trees), T69c (small presents):
+  four independent subsystems with separate measurable done-whens; T69a first because it is small
+  and its done-when (front within 1 m at f570/582/594) is probe-measurable. Specs carried verbatim.
+- s322: the light's front table is read in metres of OUR extended path: the unprojected trail is
+  40.34 m and the 4.6 m straight extension makes 44.94 m, the task's "44.9 m path", so share =
+  m/44.9 puts the front within 0.05 m of the table. The old map.json trailLight shares were
+  fractions of the TRAIL applied over the extended path (a ~10% over-run) - that plus the missing
+  metre reading is the "~2 m ahead".
+- s322: the sharp front (.006 ahead / .002 behind in aS) leaves a bloom spike where the band wraps
+  the bell's gold body at f582 (additive core saturating into bloom); the original's band is softer
+  there. Not in any task's numbers - T64 owns the band's gold at 634+; left as an observation.
