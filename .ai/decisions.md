@@ -3100,3 +3100,12 @@ final fix commit).
   f526 (18.9) and much of its mean (10.8 vs 10) are the S16/S17 map look = T15r's own work. The handoff
   (s165) names T15r as the productive next move. T15r is [ ] with no unmet dependencies. The snow-tone
   block stays deferred (high-risk, would be its own task after T15r).
+
+## Session 166: T15r split
+- T15r (closing map) split into T15r1 (trail system: groove section/extension, lit line, names gold, S16/S17
+  lens; gates sharp + furrow + map groove/glow/gold) and T15r2 (diorama read: above-lean, map shade, blur 660,
+  greeting; the rest of the map gate + colour S16/S17). One session could not own all six map subchecks plus
+  sharp plus furrow; the split follows the two systems (trail.js vs main.js lean/lighting/blur).
+- Groove extension direction chosen as straight +z from the trail end, not the unprojected end tangent: the
+  tangent is diagonal at the grazing S16 cameras (render evidence: extension curved ~100 px right at f530),
+  while the original's furrow below the banner is a straight line parallel to the banner face.
