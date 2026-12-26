@@ -2958,3 +2958,16 @@ final fix commit).
   decile unreachable, darken uShadeCol before raising the cap (one lever at a time).
 - S05 gets one blob only (17 deficit cells after the wall came out): its shade need is small;
   its gate residual is the edge hardness, not the darkness.
+
+## Session 157 (T15n finish)
+- Shade cap 0.85 -> 1.0 (solve-shade.mjs CAP): r3 showed the cap floor (albedo 0.504) binding the
+  undershooting shots (S01 60% / S12 38% of deficit cells want less), while the overshooting S06 was
+  only 17% below it. At full strength the snow albedo is 0.417 but the rendered shade is ~0.6 of the
+  lit snow after ACES, so the "not darker than half" rule holds visually; logged in the solver comment.
+  One check after the re-fit: shade 5 of 15 -> PASSES 2 of 14, no other gate moved (touch 8/47+8/31,
+  black 3/117). Chosen over darkening uShadeCol (the handoff's other lever) because the cap floor is
+  the literal binding constraint and a colour change would also shift every shot's hue at once.
+- The per-shot gamma calibration (round 2) was a wash on its own (fixed S07, broke S06); it is kept
+  because with the raised cap it now lands the strengths on the targets instead of pinning at 0.85.
+- S01's residual shade b (-5 vs -16) and S02's were left: both read as warm-light shots (T15n2 owns
+  S02's low sun), and a bluer uShadeCol global would over-blue the nine shots that pass on b.

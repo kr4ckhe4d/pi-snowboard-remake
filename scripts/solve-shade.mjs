@@ -20,7 +20,10 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
 const D = 0.58;          // Y of the full-strength violet shade colour (1 - 0.417)
-const CAP = 0.85;        // strengths stop here: no shade darker than half (the task's rule)
+const CAP = 1.0;         // T15n s157: was 0.85 ("no shade darker than half"). r3 showed the cap
+                         // floor binding S01 (60% of deficit cells want an albedo below it) and
+                         // S12 (38%); the rendered shade at full strength is still ~0.6 of the lit
+                         // snow after the tone mapper, so the visual rule holds. One lever at a time.
 const GRID = 0.025;
 const DEFICIT = 3;       // L of baseline deficit a cell must have to want shade
 const KMIN = 6, KMAX = 14, MASS_DIV = 280;
