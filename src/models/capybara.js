@@ -22,7 +22,8 @@ const C = {
   // T15w2: the hood albedo lifted a shade for the portrait's sunlit top-of-head cells (the
   // original's hood reads a light blue where the remake read dark indigo); the jacket keeps the
   // old value (cloth gate) and the skin hood median has ~9 Lab of headroom under 12
-  hood: "#2e3362", jacket: "#242955", jacketDark: "#262440", face: "#7a514c", muzzle: "#523430",
+  // T61: the skin to the task's #8e6863 (was #7a514c, too dark and too red beside the original)
+  hood: "#2e3362", jacket: "#242955", jacketDark: "#262440", face: "#8e6863", muzzle: "#523430",
   // T29: sun.shadow.intensity 0.5 (soft gate) lifted the rider's self-shadowed lower legs; the
   // cream trouser rendered #d7ccc3 vs the original's grey-pink #a49393 (21 apart). Render tracks
   // albedo x~0.90 in sRGB, so the cream was pulled to a grey-pink that renders ~#bda8a2 (8.8 apart).
@@ -935,7 +936,8 @@ export function makeCapybara() {
   const ballC = new THREE.Vector3(0, 0.005, -0.03);
 
   // the hood ball (scale 1, so updateNeckTube's ring math on the ball stays exact)
-  const hood = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 24, 18), hoodMat);
+  // T61: the roll 120 x 18 segments and the ball 48 x 36, so the cloth reads smooth
+  const hood = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 48, 36), hoodMat);
   hood.position.copy(ballC);
   headIn.add(hood);
 
@@ -977,7 +979,9 @@ export function makeCapybara() {
     for (let i = 0; i < segs; i++) for (let j = 0; j < ring; j++) {
       const j2 = (j + 1) % ring, a = i * ring + j, b = i * ring + j2;
       const c = ((i + 1) % segs) * ring + j, d = ((i + 1) % segs) * ring + j2;
-      idx.push(a, c, b, b, c, d);
+      // T61: the roll's triangles were wound against their outward normals (rightside named it:
+      // dark on top, light below); swap two corners, the normals stay outwards
+      idx.push(a, b, c, b, d, c);
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
@@ -985,18 +989,29 @@ export function makeCapybara() {
     g.setIndex(idx);
     return g;
   };
-  headIn.add(new THREE.Mesh(varTube(hemCurve, hemR, 96, 10), hoodMat));
+  headIn.add(new THREE.Mesh(varTube(hemCurve, hemR, 120, 18), hoodMat));
 
-  // the cloth: a three-row ribbon from the hem back to the ball, bulging 0.012 out at the middle
+  // the cloth: a three-row ribbon from the hem back to the ball. T61: over crown and sides the two
+  // ends nearly met (3.5 mm) and the ribbon read as a thin line, so the rear end lies on the ball up
+  // to .28 rad farther back - by .28 x (1.35 - d/R)/.35 between 0 and .28, d the way from the roll to
+  // the ball's middle - and the middle row bulges .12 of the span between the ends, never .012.
+  // Its triangles were wound against their normals like the roll's: swapped as well.
   {
     const S = 64, pos = [], nor = [], idx = [];
     const H = new THREE.Vector3(), dir = new THREE.Vector3(), Bp = new THREE.Vector3(), M = new THREE.Vector3();
+    const back = new THREE.Vector3(0, 0, -1), bl = new THREE.Vector3(), dir2 = new THREE.Vector3();
     const rows = [[], [], []];
     for (let i = 0; i < S; i++) {
       hemCurve.getPoint(i / S, H);
+      const d = H.distanceTo(ballC);
       dir.copy(H).sub(ballC).normalize();
-      Bp.copy(ballC).addScaledVector(dir, BALL_R);
-      M.copy(H).lerp(Bp, 0.5).addScaledVector(dir, 0.012);
+      const th = Math.min(0.28, Math.max(0, 0.28 * (1.35 - d / BALL_R) / 0.35));
+      // turn dir towards the back of the head (-z) by th, in the plane of dir and -z
+      bl.copy(back).addScaledVector(dir, -back.dot(dir));
+      if (bl.lengthSq() < 1e-9) bl.set(0, 0, -1); else bl.normalize();
+      dir2.copy(dir).multiplyScalar(Math.cos(th)).addScaledVector(bl, Math.sin(th)).normalize();
+      Bp.copy(ballC).addScaledVector(dir2, BALL_R);
+      M.copy(H).lerp(Bp, 0.5).addScaledVector(dir, Math.min(0.012, 0.12 * H.distanceTo(Bp)));
       rows[0].push([H.x, H.y, H.z]); rows[1].push([M.x, M.y, M.z]); rows[2].push([Bp.x, Bp.y, Bp.z]);
     }
     for (let r = 0; r < 3; r++) for (let i = 0; i < S; i++) {
@@ -1007,7 +1022,7 @@ export function makeCapybara() {
     }
     for (let r = 0; r < 2; r++) for (let i = 0; i < S; i++) {
       const j = (i + 1) % S, a = r * S + i, b = r * S + j, c = (r + 1) * S + i, d = (r + 1) * S + j;
-      idx.push(a, c, b, b, c, d);
+      idx.push(a, b, c, b, d, c);
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
@@ -1045,6 +1060,26 @@ export function makeCapybara() {
       const sx = p.getX(i), sy = p.getY(i), sz = p.getZ(i);
       p.setXYZ(i, sx * 0.1485 * (1 + 0.10 * (1 - sy * sy)), sy >= 0 ? 0.150 * sy : 0.180 * sy, sz * 0.1275);
     }
+    // T61: behind the opening the face drew in wider than the hood and a strip of brown skin showed
+    // behind the roll in the S02 close-up: for every point of the egg take the roll's z at the same
+    // angle round the opening and, from there backwards over .03, let x and y shrink by up to 16%
+    const RZ = [];
+    for (let i = 0; i < 256; i++) {
+      const q = hemCurve.getPoint(i / 256);
+      RZ.push([Math.atan2(q.y + 0.02, q.x), q.z]);
+    }
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i) + 0.055;
+      const a = Math.atan2(y + 0.015, x);
+      let best = 1e9, rz = 0.08;
+      for (const [ba, bz] of RZ) {
+        let dd = a - ba; dd -= 2 * Math.PI * Math.round(dd / (2 * Math.PI));
+        if (Math.abs(dd) < best) { best = Math.abs(dd); rz = bz; }
+      }
+      const t = Math.min(1, Math.max(0, (rz - z) / 0.03));
+      const f = 1 - 0.16 * (t * t * (3 - 2 * t));
+      p.setX(i, x * f); p.setY(i, y * f);
+    }
     const col = new Float32Array(p.count * 3);
     const VSH = [[0.163, 0.036], [0.158, 0.002], [0.136, -0.026], [0.105, -0.032], [0.070, -0.016], [0.035, 0.010], [0, 0.021]];
     for (let i = 0; i < p.count; i++) {
@@ -1053,9 +1088,9 @@ export function makeCapybara() {
       if (z > 0.02) {
         const hy = y - 0.005; // head-local y
         const wb = sm(-0.02, 0.08, hy);
-        // the original's brow: the measured shadow is ~ (0.38 0.33 0.50) of the lit face - a
-        // violet-dark shade, not the pink the task's literal blue boost rendered (s284 probe)
-        cr = 1 - wb * 0.62; cg = 1 - wb * 0.67; cb = 1 - wb * 0.15;
+        // the original's brow (T61): factors 1 - .86 w, 1 - .89 w, 1 - .82 w - the old .62 .67 .15
+        // rendered too light and too violet beside the measured (98,51,58)
+        cr = 1 - wb * 0.86; cg = 1 - wb * 0.89; cb = 1 - wb * 0.82;
         // distance in (x, y) to the visor's lower edge shifted 0.013 down, mirrored by |x|
         let best = 1e9;
         for (let s = 1; s < VSH.length; s++) {
@@ -1077,9 +1112,10 @@ export function makeCapybara() {
   face.position.set(0, -0.005, 0.055);
   headIn.add(face);
 
-  // the muzzle: a pear at (0, -0.08, 0.15), half width 0.079 (10% wider halfway down), 0.098 up,
-  // 0.083 down, 0.057 deep. The T is pressed in with soft edges (vertices pushed 0.005 in) and
-  // carried in the colour map - floor x0.71 0.69 0.73, edge x0.62 0.59 0.63 over the base #3d282b -
+  // the muzzle: a pear at (0, -0.08, 0.15), half width .071 x (1 - .16 s + .10 (1 - s x s)) (T61),
+  // 0.112 up, 0.083 down, 0.057 deep. The T is pressed in with soft edges (vertices pushed 0.005 in)
+  // and carried in the colour map - floor x .82 .78 .80, edge .0035 wide x .70 .66 .70 over the
+  // base #3d282b -
   // which doubles as the emissive map so the T stays dark in shade; the rim fades to the face
   // (x1.5 1.75 1.7). noCut + fillT 0.036 + fillCol #744a50 keep it from turning grey or black.
   const muzGeo = new THREE.SphereGeometry(1, 64, 48);
@@ -1087,19 +1123,24 @@ export function makeCapybara() {
     const p = muzGeo.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const sx = p.getX(i), sy = p.getY(i), sz = p.getZ(i);
-      p.setXYZ(i, sx * 0.079 * (1 + 0.10 * (1 - sy * sy)), sy >= 0 ? 0.098 * sy : 0.083 * sy, sz * 0.057);
+      // T61: the muzzle is a pear, slim at the top: with s from -1 below to 1 above its half
+      // width is .071 x (1 - .16 s + .10 (1 - s x s)), .112 high upwards so that it reaches under
+      // the goggles, .083 downwards
+      p.setXYZ(i, sx * 0.071 * (1 - 0.16 * sy + 0.10 * (1 - sy * sy)), sy >= 0 ? 0.112 * sy : 0.083 * sy, sz * 0.057);
     }
     const col = new Float32Array(p.count * 3);
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      const d = Math.min(rbox(x, y - 0.08, 0, -0.034, 0.039, 0.009), rbox(x, y - 0.08, 0, -0.078, 0.0095, 0.044));
+      // T61: the T thinner - bar half sizes .030 x .0068 at y -.034, stem .0068 x .040 middle -.074
+      const d = Math.min(rbox(x, y - 0.08, 0, -0.034, 0.030, 0.0068), rbox(x, y - 0.08, 0, -0.074, 0.0068, 0.040));
       let gw = 1 - Math.min(1, Math.max(0, d / 0.008));
       gw = gw * gw * (3 - 2 * gw);
       if (gw > 0) {
         const rl = Math.hypot(x, y, z) || 1, push = 0.002 * gw;
         p.setXYZ(i, x - (x / rl) * push, y - (y / rl) * push, z - (z / rl) * push);
       }
-      const w = sm(0.7, 1.0, Math.hypot(x, y) / 0.0869);
+      // the rim fades into the face over the last 30% of .080
+      const w = sm(0.7, 1.0, Math.hypot(x, y) / 0.080);
       col[i * 3] = 1 + 0.25 * w; col[i * 3 + 1] = 1 + 0.4 * w; col[i * 3 + 2] = 1 + 0.35 * w;
     }
     muzGeo.setAttribute("color", new THREE.BufferAttribute(col, 3));
@@ -1119,10 +1160,12 @@ export function makeCapybara() {
     for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
       const th = (py / H) * Math.PI, ph = (px / W) * 2 * Math.PI;
       const sx = -Math.cos(ph) * Math.sin(th), sy = Math.cos(th);
-      const hx = sx * 0.079 * (1 + 0.10 * (1 - sy * sy));
-      const hy = (sy >= 0 ? 0.098 : 0.083) * sy - 0.08;
-      const d = Math.min(rbox(hx, hy, 0, -0.034, 0.039, 0.009), rbox(hx, hy, 0, -0.078, 0.0095, 0.044));
-      const f = d < 0 ? [0.71, 0.69, 0.73] : d < 0.0045 ? [0.62, 0.59, 0.63] : null;
+      const hx = sx * 0.071 * (1 - 0.16 * sy + 0.10 * (1 - sy * sy));
+      const hy = (sy >= 0 ? 0.112 : 0.083) * sy - 0.08;
+      // the same sizes in the relief and in the painted picture; floor x .82 .78 .80, edge .0035
+      // wide x .70 .66 .70
+      const d = Math.min(rbox(hx, hy, 0, -0.034, 0.030, 0.0068), rbox(hx, hy, 0, -0.074, 0.0068, 0.040));
+      const f = d < 0 ? [0.82, 0.78, 0.80] : d < 0.0035 ? [0.70, 0.66, 0.70] : null;
       const o = (py * W + px) * 4;
       for (let k = 0; k < 3; k++) img.data[o + k] = Math.round(base[k] * (f ? f[k] : 1));
       img.data[o + 3] = 255;
@@ -1208,7 +1251,8 @@ export function makeCapybara() {
     const outline = right.concat(right.slice(1, -1).reverse().map(([x, y]) => [-x, y]));
     const rimPts = outline.map(([x, y]) => new THREE.Vector3(x, y, VZ(x) + 0.001));
     const gRim = new THREE.Mesh(
-      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPts, true, "centripetal"), 96, 0.0024, 8, true),
+      // T61: the rim's radius .0015 (was .0024), 160 segments
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPts, true, "centripetal"), 160, 0.0015, 8, true),
       goggleRimMat);
     headIn.add(gRim);
     head.userData.goggles = gRim;
@@ -1247,11 +1291,12 @@ export function makeCapybara() {
   head.userData.spark = spark;
 
   // T45: the eyes - dark dashes, outer ends 11 degrees higher; from f502 to f525 the happy arches
-  const eyeMat = mat("#4f4644", 0.8);
-  eyeMat.userData.fillT = 0.015;
+  // T61: eyes #1c1a1a, fillT .006, capsules of radius .0078 and length .034
+  const eyeMat = mat("#1c1a1a", 0.8);
+  eyeMat.userData.fillT = 0.006;
   const eyeDash = [], eyeArch = [];
   for (const s of [-1, 1]) {
-    const eye = new THREE.Mesh(new THREE.CapsuleGeometry(0.007, 0.031, 4, 8), eyeMat);
+    const eye = new THREE.Mesh(new THREE.CapsuleGeometry(0.0078, 0.034, 4, 8), eyeMat);
     eye.rotation.z = Math.PI / 2 + s * 0.192;
     eye.position.set(s * 0.090, 0.032, 0.156);
     headIn.add(eye);
@@ -1273,13 +1318,16 @@ export function makeCapybara() {
     dish.rotation.x = -0.3;
     dish.position.set(s * 0.121, 0.143, -0.02);
     headIn.add(dish);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.0076, 8, 20), earMat);
+    // T61: ring of radius .0255, tube .0064, 12 x 28 segments; in it a flat ball of radius .0205,
+    // #3a1d1c, depth x .32, tilted by -.3 like the ring, at z -.0095 (was a dot of .011)
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.0255, 0.0064, 12, 28), earMat);
     rim.rotation.x = -0.3;
     rim.position.set(s * 0.121, 0.143, -0.02);
     headIn.add(rim);
-    const hollow = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), mat("#2b1012", 0.9));
-    hollow.scale.set(1, 1, 0.4);
-    hollow.position.set(s * 0.121, 0.143, -0.008);
+    const hollow = new THREE.Mesh(new THREE.SphereGeometry(0.0205, 16, 12), mat("#3a1d1c", 0.9));
+    hollow.scale.set(1, 1, 0.32);
+    hollow.rotation.x = -0.3;
+    hollow.position.set(s * 0.121, 0.143, -0.0095);
     headIn.add(hollow);
   }
   for (const [dx, dy, dz, rz] of [[-0.020, 0.191, -0.026, 0.5], [0, 0.195, -0.040, 0], [0.021, 0.192, -0.026, -0.5]]) {

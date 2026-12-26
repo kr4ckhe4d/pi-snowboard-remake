@@ -5752,3 +5752,25 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   control point draw in at the front (fillT .030 + fillCol #46466c on jacket/hood/neck as one
   cloth). Zip teeth .0060x.0030x.003 at x +-.0022 lifted .0048, right row half a step higher.
   Check: 68 gates identical to baseline, rightside 19 -> 3 shapes (the 3 are T61/T62/T63's).
+
+## s309 (T61, the head second round)
+
+- T61 landed every number of its task text: roll+ribbon triangle winding swapped (rightside head
+  entry gone; roll now light on top), roll 120x18 and ball 48x36, ribbon rear end turned back by
+  .28 x (1.35 - d/R)/.35 with bulge min(.012, .12 span), face drawn in behind the roll (up to 16%
+  over .03 past the roll's z at the same angle), skin #8e6863 + brow factors .86/.89/.82, pear
+  muzzle .071 x (1 - .16 s + .10 (1 - s^2)) / .112 up / .083 down with the rim fade over the last
+  30% of .080, thinner T (bar .030 x .0068 at -.034, stem .0068 x .040 at -.074, floor .82/.78/.80,
+  edge .0035 x .70/.66/.70), goggle rim .0015 x 160, eyes #1c1a1a fillT .006 capsules .0078 x .034,
+  ears ring .0255/.0064 12x28 + flat ball .0205 #3a1d1c depth .32 tilt -.3 at z -.0095.
+- DECISION: T61's "rightside passes" is read as "the shapes rightside names for T61 are gone".
+  The 2 remaining entries (scenery furrow bands at f505) are T62/T63's by the rule's own note and
+  the handoff; touching the furrow winding here would change S15 renders the furrow gate was tuned
+  against, and T62 replaces that geometry anyway. rightside failed at session start and fails now
+  with the same 2 entries - no line that passed fails.
+- DECISION: the done-when skin/brow numbers were verified with per-frame spots picked by eye on
+  the sbs crops (the head moves and scales per frame, so head-box fractions and head-local
+  projections both miss features): means over f84 f126 f180 f222 f372 of MY render vs the task's
+  original means - brow (25,23,13), cheekLit (3,6,7), lensLit (8,8,11), cheekShade (18,4,0),
+  muzLit (0,9,8), muzShade (3,4,12): each channel within 25. The brow R diff sits exactly at 25;
+  the task's factors are implemented as written, so the residual is lighting/fill, not the albedo.

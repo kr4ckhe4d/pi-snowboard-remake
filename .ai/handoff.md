@@ -1,85 +1,91 @@
 # Handoff
 
-## Current state (session 308 end)
+## Current state (session 309 end)
 
-**T60 is [x] CLOSED. The clothes' inside-out winding, the boots' turn and the cloth itself are
-repaired. `rightside` went 19 -> 3 shapes: every boot sole/sole-line/strap, both trouser legs and
-the S01/S02 tree snow caps are gone from the list. The 3 that remain (2x `scenery` furrow at f505
-#d8cccc, 1x `head` hood roll #292d58 "light and shade swapped") are T62/T63's and T61's, NOT T60's -
-the T60 done-when only demands the boots/straps/legs/tree caps go. `check`: 68 gates IDENTICAL to
-baseline (out/check-t60-base.log vs out/check-t60-r1.log, diffed gate-by-gate), rightside still the
-only fail with 3 shapes. The seven done-when frames (f84 f126 f180 f222 f327 f372 f507) were rendered
-at 8 samples and looked at large beside the original (out/t60/sbs-*.png): a fat trouser roll on each
-boot, dark soles + light straps visible, two white stripes on each sleeve, no dark rings on the
-jacket, the zip in view up to the collar.**
+**T61 is [x] CLOSED. The head's second round landed every number of its task text: the hood roll and
+the cloth ribbon had their triangles wound against their outward normals (rightside named the roll:
+dark on top, light below) - both swapped (`idx.push(a, b, c, b, d, c)`), roll rebuilt at 120 x 18 and
+the hood ball at 48 x 36; the ribbon's rear end now lies on the ball up to .28 rad farther back
+(`th = clamp(.28 * (1.35 - d/R)/.35, 0, .28)`, d = |H - ballC|, rotated towards -z in the plane of
+dir and -z) with the middle bulge `min(.012, .12 * |H - Bp|)`; the face egg draws in behind the roll
+(up to 16% of x and y over .03 past the roll's z at the same angle round the opening, smoothstep,
+lookup over 256 hem samples); skin #8e6863 with brow factors 1 - .86/.89/.82 w; the muzzle is the
+pear .071 x (1 - .16 s + .10 (1 - s s)), .112 up / .083 down, rim fade sm(.7, 1, r/.080); the T is
+thinner (bar halves .030 x .0068 at y -.034, stem .0068 x .040 middle -.074, canvas floor .82/.78/.80,
+edge band .0035 wide .70/.66/.70, same in relief and picture); goggle rim tube .0015 x 160 segments;
+eyes #1c1a1a fillT .006 capsules .0078 x .034; ears = ring torus .0255/.0064 12x28 + flat ball
+.0205 #3a1d1c depth x .32 tilt -.3 at z -.0095 (the dish behind stays). `rightside`: the head entry
+is GONE; the only 2 left are the scenery furrow bands at f505 - T62/T63's, failed at session start
+too. `check`: 68 gates PASS, statuses IDENTICAL to baseline (out/check-t61-base.log vs
+out/check-t61-r1.log); inside the passing gates skin/things(7->6)/portrait(8.2->7.9)/repeat/rider
+all moved the right way. The six done-when skin/brow spots (per-frame eye-picked, means of
+f84 f126 f180 f222 f372) are within 25 of the task's numbers: brow (25,23,13), cheekLit (3,6,7),
+lensLit (8,8,11), cheekShade (18,4,0), muzLit (0,9,8), muzShade (3,4,12). The seven frames were
+looked at large beside the original (out/t61/big-40/126/222/507.png, sbs-84/180/372.png,
+sheet1-heads.png): the roll is light on top, no brown strip and no gap behind it, the muzzle is a
+slim pear with the thin T, the ears read as ring + dark ball.**
 
-NEXT SESSION: **T61** (the head: hood roll winding, ribbon, face-behind-roll, skin #8e6863, brow,
-muzzle pear, nose T, goggles rim .0015, eyes, ears). T61 owns the remaining `rightside` "light and
-shade swapped" hood-roll entry. After T61: T62/T63 (shot 15, owns the 2 scenery furrow rightside
-entries), then T64 (S17 grain/band), then T65 (map sprites). Do NOT pick T64/T65 first.
+NEXT SESSION: **T62** (shot 15 first half: the camera x/y/z per frame, his shadow oval, the posts'
+unseen shadow cylinders, the new furrow band with its border table and cross factors, the trees and
+hills list, `turn` by frame; it owns the 2 remaining `rightside` scenery entries - the new furrow is
+its geometry). Then T63, then T64 (S17 grain/band), then T65 (map sprites). Do NOT pick T64/T65 first.
 
-## What T60 LANDED THIS SESSION
+## What T61 LANDED THIS SESSION (all in src/models/capybara.js unless noted)
 
-- src/models/capybara.js:
-  - `tubeRings` triangle order reversed (`idx.push(a, c, b, b, c, d)`) - the swept strap tubes were
-    wound inward; this fixes the short boot's two instep straps (strapMat is FrontSide).
-  - `soleWall` band order reversed (`idx.push(a, a+2, a+1, a, a+3, a+2)`) - both boots' sole walls
-    (dark band + light line band) were inside out. The bottom fan was already correct (normal down);
-    left alone.
-  - tall boot's hand-made straps: order reversed (`idx.push(a, a+2, a+1, a, a+3, a+2)`).
-  - boot position `s * 0.16` -> `s * 0.12` (the boots stand .12 each side of the middle).
-  - NEW module helper `smoothCurve(pts, n, y0, y1)` (Catmull-Rom tangents, cubic Hermite, sampled
-    uniform in y) and `ss01` (smoothstep). Used by the jacket and trouser lathes.
-  - TROUSERS: one closed lathe per leg, `smoothCurve` through the task's (radius,height) table
-    (bottom -0.425 to top 0), 48 rows, 28 around; the old `legProf` (top-to-bottom, inside out) and
-    the separate `inner` cylinder are GONE.
-  - JACKET: ONE smooth lathe, `smoothCurve(prof, 131, 0.186, 0.4995)`, radius +0.0010, minus five
-    Gaussian grooves (y .262/.310/.358/.404 depth .0008 width .0085; y .217 depth .0050 width
-    .0055), 72 around. The four seam tori + seam2 + `seamMat` + `jacketR` are GONE. Hem torus now
-    16 x 72. `hemCap`, `hemMark`, collar kept.
-  - `sleeveR` searched a RISING table as if falling (never matched, always returned 0.041, hiding
-    the white stripes + folds). Fixed to search the rising table.
-  - ZIP teeth: `BoxGeometry(0.0060, 0.0030, 0.003)` at x `s*0.0022`, lifted `surf + 0.0048`, right
-    row (s=+1) offset +0.0036 in y so the rows mesh.
-  - BLUE: `fillT 0.030` + `fillCol "#46466c"` on jacketMat (was fillT 0.02, no fillCol), hoodMat and
-    neckMat (one cloth). Albedos unchanged.
-  - `updateNeckTube`: lower ring half axes `(0.159 - 0.020*front)` / `(0.137 - 0.024*front)`, middle
-    control point outward offset `0.012 - 0.030*front`, where `front = ss01((cos(a) - 0.55)/0.35)`
-    (c = cos of the angle round the neck, 1 in front) - the tube's front clears the zip/puller/cords.
-- src/s0102bg.js: `CAP` reversed to bottom-to-top (the tree snow cap lathe was inside out).
-- src/main.js: boot turn block - `TOE_OUT = 0.16`; bootL.rotation.y = -TOE_OUT, bootR = +TOE_OUT
-  ALWAYS, and the turn-towards-the-legs is ADDED (`s*TOE_OUT + turn`); the weight cosine is now
-  `Math.cos(ps[6] * DEG)` (pose turn ALONE - the board half-turn stays in the angle via the board
-  matrix, removed from the cosine).
+- `C.face` "#7a514c" -> "#8e6863"; brow vertex-colour factors 1 - wb*.86 / .89 / .82 (were .62 .67 .15).
+- Hood ball SphereGeometry(BALL_R, 48, 36); roll varTube(..., 120, 18) with winding swapped.
+- varTube triangle order `idx.push(a, b, c, b, d, c)` (was a,c,b / b,c,d) - the roll's faces were
+  wound inward against their outward normals.
+- Cloth ribbon: rear end Bp rotated off `dir` towards -z by th (see above), M bulge
+  min(.012, .12*span); winding swapped the same way.
+- Face egg: after shaping, a draw-in pass - RZ lookup of 256 hemCurve samples (angle atan2(y+0.02, x)
+  -> z); per vertex t = clamp((rz - z_head)/.03, 0, 1), f = 1 - .16*smoothstep(t), x*=f, y*=f
+  (z_head = local z + 0.055; the angle uses y + 0.015 in egg-local).
+- Muzzle: pear widths/heights per the task; T rbox halves .030/.0068 bar and .0068/.040 stem at
+  y -.034/-.074 (muzzle-local y - 0.08); rim fade radius .080; canvas f = d<0 ? [.82,.78,.80] :
+  d<.0035 ? [.70,.66,.70] : null; relief push unchanged (0.002*gw over .008).
+- Goggle rim TubeGeometry(..., 160, 0.0015, 8, true); eyeMat #1c1a1a fillT .006, capsules
+  CapsuleGeometry(.0078, .034, 4, 8); ear rim TorusGeometry(.0255, .0064, 12, 28) + ball
+  SphereGeometry(.0205, 16, 12) scale (1,1,.32) rotation.x -.3 position (s*.121, .143, -.0095).
 
 ## Residuals (logged, not chased)
 
-- The remaining `rightside` entries are T61's (hood roll) and T62/T63's (scenery furrow). T60 is done.
-- The jacket reads a touch lighter/more violet than the original's deep blue after the fill change;
-  the cloth gate passes and the done-when does not require the exact blue numbers (task's "my try"
-  row). Verify with a pixel probe if a later task touches the cloth.
-- The head/face (muzzle too prominent, skin tone) is T61, seen clearly in out/t60/zip-sbs.png.
+- The brow renders ~+25 R over the task's original mean at the brow band (the factors are exactly
+  the task's; the lift is lighting/fill, not albedo). Within the done-when's 25 but at the edge.
+- My muzzle pad reads a shade more saturated red-brown and its silhouette edge a touch harder than
+  the original's at close range (f126/f507); the task fixes the muzzle's colour map factors, so this
+  is a review-pass (T19/T21) item, not T61's.
+- My head box reads larger than the original's in S02 f84 (201 px vs 150 px wide) - pre-existing
+  framing/scale residual (the place/size gates pass; the rider gate misses went 4 -> 3).
+- The 2 rightside scenery furrow entries: T62 replaces that geometry; do not "fix" the winding in
+  place (the furrow gate was tuned against the current render).
 
 ## What is done (history, newest first)
 
-- s308: T60 closed [x]. s307: T57 closed [x]; T65 added. s306: T55 closed [x]; T64 added.
-  s305: T18 closed; T55 partial. s304: T56 DONE. s302: T59 DONE. s301: T58 DONE. s299: T54 DONE.
+- s309: T61 closed [x]. s308: T60 closed [x]. s307: T57 closed [x]; T65 added. s306: T55 closed [x];
+  T64 added. s305: T18 closed; T55 partial. s304: T56 DONE. s302: T59 DONE. s301: T58 DONE.
 
 ## Verification state
 
-- check: out/check-t60-r1.log - 68 gates PASS + rightside FAIL (3 shapes: 2 scenery T62/T63, 1 head
-  T61). out/check-t60-base.log = session start (rightside 19 shapes). Gate status diffed IDENTICAL.
-- Stills on disk, CURRENT code (8 samples): 0084, 0126, 0180, 0222, 0327, 0372, 0507.
-- Sheets on disk: out/t60/ (ref-{39,84,126,180,222,327,372,507}.png, sbs-{84,126,180,222,327,372,507}
-  b.png = original left / remake right, zip-sbs.png = f126 chest crop).
+- check: out/check-t61-r1.log - 68 gates PASS + rightside FAIL (2 scenery furrow shapes, f505).
+  out/check-t61-base.log = session start (same 68 PASS + rightside with 3 shapes incl. the head roll).
+  Gate statuses diffed IDENTICAL (out/t61/base-gates.txt vs r1-gates.txt).
+- Stills on disk, CURRENT code (8 samples): 0040 0084 0126 0180 0222 0372 0507 (shots/still/, 4 digits).
+- Sheets on disk: out/t61/ (sheet0-heads.png pre-change, sheet1-heads.png post-change, big-40/126/222/507.png,
+  sbs-84/126/180/222/372.png, grid-*.png, probe-eval.js, box-eval.js).
+- Skin/brow probe script lives in this session's transcript only; the spot table is in decisions s309.
 
 ## Carry-forward gotchas (still apply)
 
-- **s308: a LatheGeometry's profile MUST run bottom-to-top for outward faces; hand-made triangle
-  strips fix by swapping two corners (a,b,c)->(a,c,b). The rightside rule flags FrontSide (side 0)
-  shapes with negative signed volume, and DoubleSide shapes whose normals point against the faces
-  ("light and shade swapped"). It dedupes by geometry and only checks frames 15/40/100/150/230/300/
-  380/430/470/505/545/600; meshes with <36 indices or <8 positions are skipped.**
+- **s309: the rightside rule flags FrontSide shapes with negative signed volume AND DoubleSide shapes
+  whose stored normals point against the winding ("light and shade swapped": against > .6 * area);
+  a LatheGeometry's profile must run bottom-to-top; hand-made strips fix by swapping two corners.
+  It dedupes by geometry and only checks frames 15/40/100/150/230/300/380/430/470/505/545/600;
+  meshes with <36 indices or <8 positions are skipped. After T61 the head roll/ribbon are clean;
+  the 2 scenery furrow bands are T62/T63's.**
+- **s309: measuring skin/brow against the task's numbers needs PER-FRAME eye-picked spots: head-box
+  fractions and head-local projections both land on hood/banner/tree in some frames (the head scales
+  and turns per frame). Probe 5x5 medians at coordinates read off the sbs crops of each frame.**
 - **s308: the boot's turn-towards-the-legs weight cosine is the pose turn ps[6] ALONE; the board
   half-turn (flip) is already in the angle because the chest direction is measured against the
   (flipped) board matrix. The bridgeLegs anchor (0, BOOT_TOP, 0) is invariant under a boot turn
@@ -93,8 +99,8 @@ entries), then T64 (S17 grain/band), then T65 (map sprites). Do NOT pick T64/T65
 - **s306: COMP_FRAG ends `c = srgb(max(c,0)); c = pow(c, 1 + (uR/7.5)*(-.20,-.16,-.26));` - the
   srgb line IS the tone output; deleting it darkens the whole film. After ANY post-chain edit run
   still f9 + a pixel probe against reference/frames/009.jpg before trusting a handoff claim.**
-- **s306: reference/frames IS zero-padded to three digits (009.jpg); shots/still too (0618.jpg).
-  `still fN` takes the unpadded number.**
+- **s306: reference/frames IS zero-padded to three digits (009.jpg); shots/still to FOUR (0040.jpg,
+  0618.jpg). `still fN` takes the unpadded number.**
 - **s306: film.js compose() runs the disc chain ONLY when uR > 0.001; uR = 0 (every shot <= 634) is
   the old pipeline.**
 - **s306: trail.js update() has TWO k's (`k` banks, `kb` blur rise). Name any new one a third thing.**
@@ -165,7 +171,7 @@ entries), then T64 (S17 grain/band), then T65 (map sprites). Do NOT pick T64/T65
   UNLIT frames for probes. banner2027 is LIT [508,525]. map.json trail is PICTURE pixels (720x1280);
   unproject with unprojectSnow for world. S16 keys measure banner2027 only at 526/531 and the things+
   house from 534 on; S17 house/stocking/wreath keys exist at 560/594; the wreath keys stop at 594.
-  S16/S17 key frames carry NO `colours` cell (s305).**
+  S16/S17 key frames carry NO `colours` cell (s305). f40 has NO head box in keys.json.**
 - **Tree model: spruce firTip/quarter/notch pin the CLOSE model; GEO_CACHE keyed variant|lightsOut
   (|skirt; geometry edits need reload); applyTreeShot scales the SHARED snowy/dark/glow/lit fir
   colours per shot (map AND eow are NOT in its list). The map geometry is seeded 809/811.**
@@ -177,8 +183,9 @@ entries), then T64 (S17 grain/band), then T65 (map sprites). Do NOT pick T64/T65
   clauses (T50 clip plane must not move the touch shade line).**
 - **T18g: JOINED probe inks head RED/body BLUE; furn in torso-reparent list; ribbon offsets >= 0.003.**
 - **Cord material: C.strap "#b6bcc2" RENDERS #b5bbc0; colour filters use the RENDERED hex.**
-- **Skin gate SPOTS medians pin face #7a514c, hood #2e3362, muzzle #4a2927; S02 hood = jacket tone.
-  (T61 will move the skin to #8e6863 - re-pin after.)**
+- **Skin gate SPOTS medians now read (s309): hood #5f528a, face behind lens #774540, cheek #cc9484,
+  muzzle #984d47, T #6b2b2a against original #454684 / #895860 / #c07e67 / #8a473f / #5a2429 - all
+  within 12 Lab. S02 hood = jacket tone.**
 - **Banner extras not measured (cloth only); carry thingPart.**
 - **shadefill: every standard material under a root gets emissive fill (fillEm) + albedo cut; fillT
   0 kills fill; userData.nofill skips; idempotent; MeshBasicMaterial not filled; noCut keeps albedo;
@@ -195,8 +202,9 @@ entries), then T64 (S17 grain/band), then T65 (map sprites). Do NOT pick T64/T65
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-t60-r1.log = this session's final check; out/check-t60-base.log = session start.
-- out/t60/: ref-*.png + sbs-*-b.png (original left / remake right) + zip-sbs.png.
+- out/check-t61-r1.log = this session's final check; out/check-t61-base.log = session start.
+- out/t61/: sheet0-heads.png (pre) / sheet1-heads.png (post) / big-40,126,222,507.png / sbs-84,126,
+  180,222,372.png / base-gates.txt r1-gates.txt / probe-eval.js box-eval.js.
 - out/crop6.py <frame> = rebuilds out/t54b/dw{frame}{A,B,C}.png from shots/still + reference + boxes.
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(
   618/30, { samples: 1 }); ... })()" --t 20.6` (ALWAYS seek first; readPixels y flipped; THREE from
@@ -210,7 +218,8 @@ entries), then T64 (S17 grain/band), then T65 (map sprites). Do NOT pick T64/T65
   `still fN --samples N` (f-prefix REQUIRED); `compare Sxx [--zoom rider]`; `strip Sxx`;
   `object <name>`; `eval "<js>" --t 2.0` ONE expression async IIFE ending JSON.stringify.
 - In-page: window.__film.objects/rings/info()/camera; window.__dbg.{scene,camera,THREE,film}; rider
-  root = scene child NOT in __film.objects; head found by userData.face && userData.goggles.
+  root = scene child NOT in __film.objects; head found by userData.face && userData.goggles;
+  headIn = head.children[0] (HEAD_LIFT lives on it - project head-local points through IT).
 - Box3.setFromObject = WORLD coords; camera.matrixWorldInverse may be stale after manual moves.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - node resolves "three" from node_modules; models need document; s15fx.js, s0102bg.js, mapshadow.js,
@@ -221,6 +230,8 @@ entries), then T64 (S17 grain/band), then T65 (map sprites). Do NOT pick T64/T65
 
 ## Failed / closed levers (do not retry blind)
 
+- s309 (T61): head-box-fraction and head-local-projection spot picking for the skin numbers - both
+  land on hood/banner/tree in some frames; use per-frame eye-picked spots. Nothing else new.
 - s308 (T60): none new - all the task's numbers landed and the check held.
 - s307 (T57): focus at the map centre (24) with a wide aperture - CLOSED; lens 0.024 at the seam -
   rendered, rejected on the 3-way sheet; widening the lit trail's glow band - CLOSED.
@@ -241,7 +252,8 @@ entries), then T64 (S17 grain/band), then T65 (map sprites). Do NOT pick T64/T65
 - s288: a backdrop group left visible over the next shot - fixed by hiding the other group every
   applyShot; do not optimize it away. s287: the s286 furrow invisible from loft winding - closed.
 - s285: hex lit colours cannot reach (255,254,237) through post ACES; the T30 extruded stocking
-  silhouette is replaced by the loft. s284: the task's literal visor/brow/muzzle values rejected.
+  silhouette is replaced by the loft. s284: the task's literal visor/brow/muzzle values rejected
+  (superseded by T61's brow factors, which landed).
 - s269/s268: S12 wall/colour CLOSED. T18e rim sprites, T38 map tree width/fringe, T37 glints CLOSED.
   T35 backdrop greener SPRIG_COLS/fir lift/plump cushion REVERTED.
 - s235: code copied from outside taken back; every line written from the task texts.
