@@ -626,19 +626,21 @@ export function makeCapybara() {
       const sm2 = w * w * (3 - 2 * w);
       // T15u groove: head-local = mesh local through the muzzle scale/position (0.895,1,0.6)+(0,-0.08,0.15)
       const hx = x * 0.895, hy = y - 0.08;
-      const d = Math.min(rbox(hx, hy, 0, -0.03, 0.041, 0.011), rbox(hx, hy, 0, -0.075, 0.011, 0.046));
+      // T18 s208: the groove was 20% of the head wide and 10 mm deep - it read as a thick dark T
+      // blob; the reference's T is a thin engraved line
+      const d = Math.min(rbox(hx, hy, 0, -0.03, 0.034, 0.009), rbox(hx, hy, 0, -0.075, 0.0085, 0.042));
       let gw = 1 - Math.min(1, Math.max(0, d / 0.006));
       gw = gw * gw * (3 - 2 * gw);
       if (gw > 0) {
         const rl = Math.hypot(x, y, z) || 1;
-        const push = 0.010 * gw;
+        const push = 0.007 * gw;
         p.setXYZ(i, x - (x / rl) * push, y - (y / rl) * push, z - (z / rl) * push);
       } else {
         p.setX(i, x);
       }
       // at the rim the vertex colour becomes the face albedo over the muzzle albedo;
       // the groove walls get a shade of AO
-      const g = 1 - 0.4 * gw;
+      const g = 1 - 0.28 * gw;
       col[i * 3] = (1 - sm2 * 0.458) * g;
       col[i * 3 + 1] = (1 - sm2 * 0.481) * g;
       col[i * 3 + 2] = (1 - sm2 * 0.342) * g;
@@ -678,8 +680,8 @@ export function makeCapybara() {
     for (let t = 0; t < p.count; t += 3) {
       let ok = true;
       for (let i = t; i < t + 3; i++) {
-        const d = Math.min(rbox(p.getX(i) * 0.895, p.getY(i) - 0.08, 0, -0.03, 0.041, 0.011),
-          rbox(p.getX(i) * 0.895, p.getY(i) - 0.08, 0, -0.075, 0.011, 0.046));
+        const d = Math.min(rbox(p.getX(i) * 0.895, p.getY(i) - 0.08, 0, -0.03, 0.034, 0.009),
+          rbox(p.getX(i) * 0.895, p.getY(i) - 0.08, 0, -0.075, 0.0085, 0.042));
         if (d > 0.005) ok = false;
       }
       if (ok) keep.push(t, t + 1, t + 2);
@@ -711,9 +713,11 @@ export function makeCapybara() {
   for (const s of [-1, 1]) {
     const eyeMat = mat("#4f4644", 0.8);
     eyeMat.userData.fillT = 0.015;
-    const eye = new THREE.Mesh(new THREE.CapsuleGeometry(0.007, 0.0264, 4, 8), eyeMat);
+    // T18 s208: the dashes sat 2.5 mm INSIDE the face sphere (surface 0.1486 at their xy) so every
+    // close-up showed a blank face; they now stand proud of the face and behind the 12%-clear lens
+    const eye = new THREE.Mesh(new THREE.CapsuleGeometry(0.009, 0.026, 4, 8), eyeMat);
     eye.rotation.z = Math.PI / 2 + s * 0.24;
-    eye.position.set(s * 0.091, 0.039, 0.146);
+    eye.position.set(s * 0.091, 0.039, 0.147);
     head.add(eye);
   }
 
@@ -764,7 +768,9 @@ export function makeCapybara() {
   // next to the headphone rings (applyGlow in main.js raises emissiveIntensity there)
   // T15c: the rim is one THIN soft pale line (the original's reads faint, not a bright pipe)
   const goggleRimMat = new THREE.MeshStandardMaterial({
-    color: "#dfe6ee", roughness: 0.45, transparent: true, opacity: 0.55, emissive: new THREE.Color(C.cyan), emissiveIntensity: 0,
+    // T18 s208: at 0.55 opacity the rim rendered as a bright white wireframe across the face; the
+    // reference's rim is a faint pale line
+    color: "#dfe6ee", roughness: 0.45, transparent: true, opacity: 0.40, emissive: new THREE.Color(C.cyan), emissiveIntensity: 0,
   });
   // T15l: one surface function for face, muzzle and hood; the rim and the lens ride 12 mm and
   // 4 mm in front of whichever bulges out, so the sides wrap to the cups instead of hanging in
@@ -809,7 +815,7 @@ export function makeCapybara() {
   // centripetal: no overshoot kinks where the outline turns at the cups
   const rimCurve = new THREE.CatmullRomCurve3(rimPts, true, "centripetal");
   const gRim = new THREE.Mesh(
-    new THREE.TubeGeometry(rimCurve, 96, 0.004, 8, true), goggleRimMat);
+    new THREE.TubeGeometry(rimCurve, 96, 0.0032, 8, true), goggleRimMat);
   head.add(gRim);
   head.userData.goggles = gRim;
   // T15l: two short stubs dive from the rim's ends into the headphone cups, so at yawed views
