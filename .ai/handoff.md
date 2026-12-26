@@ -1,72 +1,94 @@
 # Handoff
 
-## Current state (session 342 end)
+## Current state (session 343 end)
 
-**T20 is [~] PARTIAL (this session, s342). T19 was ticked [x] this session (s341 left the marker
-unticked although its commit and handoff said done).** The next session finishes T20.
+**T20 is [x] DONE (this session, s343).** T19 was [x] since s341. The next session starts **T21**
+(review S12 to S17) - the only `[ ]` task left before the final polish.
 
-What happened this session (s342):
-- Session-start check out/check-s342-t20-base.log: 69 PASS / 0 FAIL, exit 0 (code as s341 left it).
-- T19 marker in tasks.md flipped to [x] (missed by s341; logged in decisions).
-- S07 and S08 compared (`compare S07`, `compare S08`, sheets looked at): both read >=4 on every
-  rubric line. Residuals accepted, not tasks: S07 f186 the stocking sweep frames the rider to the
-  LEFT of the cuff where the original hides him behind it (stocking box is gated and matches, the
-  hide is camera framing); S07 f170 head reads x1.17 (hint line only, size gate passes); S08 label
-  lit window verified against keys (lit [217,234], both panels lit at 222/231) - no change.
-- S09 (the outside flag): the far row (snowman, banner2026, gift, bauble) stood 50-80 px low and the
-  banner 1.7x wide. Re-solved every key against the original's screen boxes with the real camera
-  matrices (probe out/s342-probe.js; solver in out/ history, values typed in src/shots/s09.js):
-  snowman [-2.3,0,-15.8] scale 1.2; banner2026 [1.77,0,-71.7] scale 2.58; gift [3.57,0,-36.4]
-  scale 1.7; bauble [6.05,0,-16.0] scale 0.96 and 264 [-1.68,0,-13.5] scale 1.455. Verified on
-  fresh 258/264 stills: snowman, gift and bauble land on the original's boxes; the banner cloth
-  matches in width (100 px) and height but sits ~65 px LOW - on flat snow a standing foot projects
-  no higher than the horizon and the original's banner (entirely above horizon 0.30) stands on a
-  rise. ACCEPTED as residual (a mound or y-lift would float it or risk sits/extra).
-- S10 pose nudges typed into src/shots/s10.js but **compare NOT re-run after them** (the one thing
-  the next session must do first):
-  * crouch 333 0.8->0.68, lean 333 -0.06->0.12, armL/armR 333 swept down (the original's ~40 deg
-    forward carve crouch; head/body boxes matched at 0.1/1.2% before, so watch them after).
-  * spin tuck: crouch 348 0.42 / 351 0.55 / 354 0.62 (old 0.55-0.7 left the long white trouser
-    column the outside flag named; posture at 348 was 1.43 vs the original's 1.23 - the tuck is
-    also the posture fix).
-  * headTurn 348 1.35 / 351 1.5 / 354 -1.35 (old +1.91 at 351 turned the head a further 109 deg
-    off the body yaw and showed the headphone cup + a muzzle sliver from behind; keys: 351 face
-    "away", chest 170).
-  * Board channels (boardYaw/Roll/Pitch) and everything else in S10 untouched.
-- S11 NOT yet compared. Full check NOT re-run since the s09/s10 edits.
+What happened this session (s343):
+- Session-start state: working tree clean at s342's commit; S10 compare + rider zooms re-run on that
+  code (out/compare-s10-s343.log, out/compare-s10-zoom*.log). No gate regressed at 333/348/351/354/
+  357 (face, chest, posture, body, head, board, side, deck, steady all pass; the only `<<<` is the
+  hands line at 354, 0.51 head widths, inside the hands gate's 15% allowance, and the rider hint at
+  300 x1.21 which is pre-existing and inside the size window).
+- **DISCOVERY: the pose CHANNELS in src/shots/s10.js are inert.** unifyRider (main.js:1377, runs
+  whenever the rider is visible and chestAt has a row) overwrites body.position/quaternion and
+  head.quaternion from the pose table (src/pose.js) + hem track (src/hemtrack.js) + CALM anchors
+  (src/headcalm.js) + handsAt aims (src/riderdata.js HANDS/CHEST). Proved by render: headTurn 348
+  1.35->1.05->0.5 and armR 354 -> [2.95,0,0] gave byte-identical sheets/hand numbers (the hand aim
+  replaces the arm quaternion; CALM pins the head world rotation at every jump anchor 346-360).
+  The s342 crouch/lean/arm/headTurn nudges therefore never changed the picture (posture 1.43 at
+  348 identical before/after). My exploratory edits were REVERTED; s10.js is byte-identical to
+  s342. **S10 pose work belongs in pose.js / hemtrack.js / headcalm.js / riderdata.js.**
+- S10 spin verified on sheets: back of the hood at 349-351 with the arm up, hem at the boots (no
+  white trouser column), front + glitter cloud at 360; strip S10 matches the original's beats.
+- S11 compared + strip looked at: beanie sweeps in from the right and stands left, rider leans ~40
+  deg right with one arm up, label lights ~380 in BOTH (the original 384 frame shows the lit
+  Qwen4-Max - the small compare cell reads dark, the full frame does not); all gates pass; labels
+  0.61-0.67 as clear as the original's.
+- S09 re-compared for scoring: far row reads (snowman/banner/gift/bauble on the original's boxes at
+  258, bell at the right at 264); deck hint lines at 240/249 (board roll shows less underside,
+  lean gate passes); behind gate now counts the S09 banner x0.4 (3 of 62, PASS).
+- Full check: out/check-s343-t20.log 69 PASS / 0 FAIL, exit 0. Only delta vs the s342 baseline
+  (out/check-s342-t20-base.log) is the behind line 2->3 misses, still PASS.
 
-## NEXT STEP (session 343)
+## NEXT STEP (session 344)
 
-1. `node tools/film.mjs compare S10` + `compare S10 --zoom rider` and look: the gates that must
-   stay passing at 333/348/351/354/357 are face, chest, posture, body, head, board, side, deck,
-   steady. Revert ANY nudge that regresses a gate (they are small independent keys in s10.js);
-   keep the ones that land. Then look at the spin: back of hood at 349-352, hem at the boots.
-2. `compare S11` + `strip S11`, look, fix what keeps a rubric line below 4 (the task text also
-   carries the S10 333 lean note and the S09 flags - both addressed above, re-verify on the sheets).
-3. Full check `node tools/film.mjs check > out/check-s343-t20.log 2>&1; tail -1 out/check-s343-t20.log`
-   (timeout 240): 69 PASS / 0 FAIL is the baseline (out/check-s342-t20-base.log).
-4. Score the rubric (capybara / things / snow+landscape / light+colour / motion+camera / effects)
-   for S07-S11 with one sentence per sub-5 line, write it into this handoff, tick T20.
-5. Do NOT re-open S01-S06 (T19 done) or the S02 light lift.
+1. T21: review S12 to S17 the way T19/T20 did - `compare Sxx` (+ `--zoom rider` where the rider
+   matters), `strip Sxx`, look at every sheet; fix what keeps a rubric line below 4. Carried flags:
+   (Claude) from f504 to f510 the original's head is in front of the 2027 banner, yours is hidden
+   behind it; S14 keeps a tree-row band at the top during the 476-481 rise where the original is
+   pure snow; S13 arms read horizontal where the original hangs them ~45 deg lower; S15 hop board
+   y-59..-65 at 504/507 and the 513 board-off-feet stay until T15's spray masks them (T15 spray is
+   final - do not re-open the S15 powder, see gotchas).
+2. Remember the S10 lesson before touching pose: check whether the shot has a pose-table row /
+   hem track / CALM anchors / HANDS rows that supersede the shot's channel tracks (S10 does;
+   S16/S17 have no rider at all).
+3. Full check at the end (timeout 240-400): baseline 69 PASS / 0 FAIL (out/check-s343-t20.log).
+4. Score the rubric (capybara / things / snow+landscape / light+colour / motion+camera / effects /
+   map+greeting / sound) for S12-S17 with one sentence per sub-5 line, write it into this handoff,
+   tick T21.
+5. Do NOT re-open S01-S11 (T19/T20 done); the residuals below are accepted.
 
-## Rubric review S07-S11 (T20, in progress - S07/S08 scored, S09/S10/S11 open)
+## Rubric review S07-S11 (T20, DONE)
 
 - S07: capybara 4 (poses read from every side; f186 the rider hides left of the cuff not behind it).
   things 4 (stocking crisp). snow/landscape 4. light/colour 4 (colour 3.9-7.6 per key). motion 4
   (jump + spin strips move alike). effects 4 (spray at the landing).
 - S08: capybara 4. things 4 (stocking + lit label match, window verified). snow 4. light/colour 4
   (6.3-6.8). motion 4 (reach-and-touch reads). effects 4 (sparkles around the lit label).
-- S09/S10/S11: not scored yet.
+- S09: capybara 4 (small in the wide shot but pose/face/goggles read; body box x1.24 at 240).
+  things 4 (stocking/banner/gift/bauble/snowman all present with labels; snowman stubbier and the
+  banner ~65 px low than the original's). snow/landscape 4 (forest wall, broad blue shadow bands,
+  round hills). light/colour 4 (5.3-6.4, structure 0.46-0.6). motion 4 (rightward travel + spray
+  plume at 249; board roll shows less underside at 240/249). effects 4 (spray, groove line).
+- S10: capybara 4 (the spin reads back/side/front; 354 the raised arm hides behind the hood because
+  our reach is shorter than the original's, 348 the lens hides from the side). things 4 (bell,
+  wreath, lit labels read; wreath label x0.99 clear at 333). snow/landscape 4 (spruce wall, powder,
+  glitter cloud). light/colour 4 (4.9-8.4; sky top +8-9 L / +5-8 b over the original at 348-354).
+  motion 4 (tuck + board turn + hem at the boots match; strips move alike). effects 4 (glitter
+  cloud 349/360, spray at the landing).
+- S11: capybara 4 (40-deg lean + raised arm read; 361 the lean reads a touch shallower). things 4
+  (beanie knit + lit Qwen4-Max read; ribs smoother than the original's lumpy knit). snow/landscape 4
+  (round hills, bauble-studded spruces, bell). light/colour 4 (sky top +7-11 L / +7-8 b at 361/366).
+  motion 4 (sweep-in settles left, camera nearly still per the brief). effects 4 (spray behind the
+  rider, sparkles on the lit label).
 
 ## Verification state
 
-- out/check-s342-t20-base.log = session start (s341 code), 69 PASS / 0 FAIL, exit 0.
-- After the s09/s10 edits the page was smoke-tested only (seek 333/351 returns S10, no errors).
-- shots/compare/S07-*.jpg, S08-1.jpg, S09-*.jpg, S10-*.jpg = current code except S10 (predates the
-  pose nudges); shots/still/0258.jpg, 0264.jpg = after the S09 row edit, before nothing else.
+- out/check-s343-t20.log = 69 PASS / 0 FAIL, exit 0 (current code = s342 commit, tree clean).
+- out/compare-s10-s343.log, out/compare-s10-zoom2.log, out/compare-s10-zoom3.log,
+  out/compare-s11-s343.log, out/compare-s09-s343.log, out/strip-s10-s343.log,
+  out/strip-s11-s343.log = this session's sheets' logs.
+- shots/compare/S09-*.jpg, S10-*.jpg, S10-rider-*.jpg, S11-*.jpg and shots/strip/S10.jpg,
+  shots/strip/S11.jpg = current code, this session.
 
 ## Carry-forward gotchas (still apply)
 
+- **s343: S10 (and any shot with a pose-table row) pose is owned by src/pose.js + hemtrack.js +
+  headcalm.js (CALM) + riderdata.js (HANDS/CHEST); the shot file's crouch/lean/arm/headTurn/board*
+  tracks are inert there. handsAt REPLACES the arm quaternion wherever a HANDS target exists;
+  CALM pins the head world rotation at anchor frames. Edit the tables, not the channels.**
 - **s342: probe Box3 of an objects[name] wrapper MUST skip Sprites - the withLabel halo sprite is
   huge and invisible at glow 0; it made every projected box degenerate. out/s342-probe.js is the
   working recipe (meshes only). The banner2026 object is the CLOTH ALONE (posts/balls/heap are
@@ -133,8 +155,9 @@ What happened this session (s342):
 - Camera matrices for screen-space solves: out/s342-cam.js pattern (matrixWorldInverse +
   projectionMatrix; f_px = 640*pj[5]); screen box = project the 8 bbox corners of the MESHES only.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
-- `still fN --samples N` (f-prefix REQUIRED); `compare Sxx [--zoom rider]`; `strip Sxx`;
-  `object <name>`; `check` authoritative ~2 min, timeout 240-400, write out/check-*.log.
+- `still fN --samples N` (f-prefix REQUIRED); `compare Sxx [--zoom rider]`; `strip Sxx` (original
+  ABOVE, remake below); `object <name>`; `check` authoritative ~2 min, timeout 240-400, write
+  out/check-*.log.
 - reference/keys.json is ONE huge line - never grep raw; use python json. shots/ and
   reference/frames/ are NOT in git; compare sheets on disk can be stale - check mtimes before
   trusting one.
@@ -143,9 +166,16 @@ What happened this session (s342):
 
 - S09 far banner ~65 px low at f258 (flat-snow horizon asymptote vs the original's rise); S09
   snowman/bauble widths read stubbier than the original's far silhouettes (one model per thing,
-  uniform scale only); S07 186 stocking sweep frames the rider left of the cuff; S07 170 head x1.17.
-- S02 rider shadow side a few points darker (s341); S05 head tilts back a touch; S06 pop a few
-  frames nuance.
+  uniform scale only); S09 behind gate counts banner2026 x0.4 at 258 (3 of 62, PASS); S09 240/249
+  board roll shows less underside than the original.
+- S07 186 stocking sweep frames the rider left of the cuff; S07 170 head x1.17; S02 rider shadow
+  side a few points darker (s341); S05 head tilts back a touch; S06 pop a few frames nuance.
+- S10 354 the original's raised right arm is longer than our fixed reach (ARM_REACH 0.235 shared
+  with the sleeve geometry; the aim parks the mitten at the sphere top where the hood hides it);
+  S10 348 the goggle lens hides from the side view (head orientation is the original's measured
+  CALM anchor - a model/material nuance); S10 300 head x1.21 (hint only).
+- S11 361/366 sky top +7-11 L / +7-8 b over the original (same sky-top family as S01, not to be
+  touched per T05b).
 - the dark-band value floor (+14..+23 B, s327); the R p50-70 lobe-tint + wedge-penumbra gap
   (s328/s334); the cap/widened scallops read smoother/more moulded than the original's lumpy ones;
   the bloom spike at the bell's gold at f582; the gate-stand-in shadow's blue slab left of the

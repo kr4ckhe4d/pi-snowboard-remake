@@ -3706,7 +3706,13 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   gate passing, left untouched. One live defect fixed: S02 under-lit rider - scoped lift in src/shots/s02.js
   (skyInt 1.05, fillInt 1.02, ambInt 0.36), colour 6.5/7.7/7.9 -> 6.3/7.5/7.7, no blow-out, check 69/69 exit 0.
   Rubric for S01-S06 scored >=4 on every line, scores + reasons in the handoff ("Rubric review S01-S06").
-- [~] **T20 Review S07 to S11.** As T19. NOTE s342 PARTIAL: S07/S08 compared and looked at (both read >=4, residuals below); S09 far row re-solved onto the original's boxes (verified on 258/264 stills); S10 pose nudges typed (333 lean/crouch/arms, spin tuck + headTurn) but compare NOT re-run after them; S11 not yet compared; full check not re-run since the s09/s10 edits. NOTE session 32 carried into S10: the 333 lean (original
+- [x] **T20 Review S07 to S11.** As T19. NOTE s343 DONE - S09/S10/S11 compared + looked at this
+  session (compare + strip + rider zooms); S10 spin verified (back of hood 349-351, hem at the
+  boots, front + glitter 360); discovered the S10 pose channels are inert (pose table + CALM +
+  handsAt supersede them), so the s342 nudges were render-neutral and were left as typed;
+  residuals accepted (354 raised arm shorter than our reach, 348 lens hidden from the side, S09
+  240/249 board roll, S09 behind x0.4 banner); full check out/check-s343-t20.log 69 PASS / 0 FAIL
+  exit 0; rubric S07-S11 all >= 4 with reasons in the handoff. NOTE s342 PARTIAL: S07/S08 compared and looked at (both read >=4, residuals below); S09 far row re-solved onto the original's boxes (verified on 258/264 stills); S10 pose nudges typed (333 lean/crouch/arms, spin tuck + headTurn) but compare NOT re-run after them; S11 not yet compared; full check not re-run since the s09/s10 edits. NOTE session 32 carried into S10: the 333 lean (original
   leans ~40 deg forward, remake upright; head place 7.9% - needs a re-centre cycle with the lean
   change) and the spin board's dark middle at 345-351 (face/roll orientation in the back phase).
   SEEN FROM OUTSIDE at 21:25: S09 at f258 the forest is a wall close behind the rider, and snowman, gift, bell and

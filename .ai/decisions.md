@@ -6454,3 +6454,22 @@ Rubric for S01-S06 scored >=4 on every line; scores written in the handoff.
   is also the posture fix.
 - s342: S08 lit-window misread closed: keys lit stocking [217,234] and BOTH panels show lit at 222/
   231, crimson at 212/239 - no change needed.
+- s343 T20: DISCOVERY - in S10 the pose CHANNELS in src/shots/s10.js are inert: unifyRider (main.js,
+  runs whenever the rider is visible and chestAt has a row) overwrites body.position/quaternion and
+  head.quaternion from the pose table (src/pose.js) + hem track + CALM anchors (src/headcalm.js) +
+  handsAt aims (src/riderdata.js). Proved by render: headTurn 348 1.35->1.05->0.5 and armR 354 ->
+  [2.95,0,0] produced byte-identical 348/354 sheets and hand numbers (the aim replaces the arm
+  quaternion; CALM pins the head world rotation at every jump anchor). So the s342 crouch/lean/arm/
+  headTurn nudges never changed the picture (posture 1.43 at 348 unchanged before/after). My
+  exploratory edits were REVERTED; s10.js is byte-identical to s342. S10 pose work belongs in
+  pose.js / hemtrack.js / headcalm.js / riderdata.js, not in the shot's channel tracks.
+- s343 T20: residuals ACCEPTED, not tasks: S10 354 the original's raised right arm is longer than
+  our fixed arm reach (ARM_REACH 0.235, shared with the sleeve geometry; aimHands parks the mitten
+  at the sphere top where the hood hides it) - hands gate passes within its 15%; S10 348 the goggle
+  lens hides from the side view although the head orientation is pinned to the original's measured
+  CALM anchor (model/material nuance); S09 240/249 the board roll shows less underside than the
+  original (deck hint lines; the lean gate passes); S09 258 the behind gate reads banner2026 x0.4
+  (3 of 62 misses, gate PASS) - same re-solve that matched the banner's screen box.
+- s343: T20 DONE - S07-S11 all rubric lines >= 4 with reasons in the handoff; full check
+  out/check-s343-t20.log 69 PASS / 0 FAIL exit 0, only delta vs the s342 baseline the behind line
+  (2->3 misses, still PASS); sheets of S09/S10/S11 compared and looked at this session.
