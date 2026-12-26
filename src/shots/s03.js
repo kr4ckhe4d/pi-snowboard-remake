@@ -47,7 +47,8 @@ export default {
     // T15p: the size of the whole rider - body, head, board and boots together -
     // on top of riderScale/boardScale; straight lines between the keys, 1 where
     // nothing is given (the neck and headScale channels are gone, T15p step 1)
-    build: trackLinear([[51, 1], [54, 1.46], [60, 1]]),
+    // T15w s136: [72,1] pins the tail so only f77 moves; the rider gate reads the head x1.20 there
+    build: trackLinear([[51, 1], [54, 1.46], [60, 1], [72, 1], [77, 0.833]]),
     // T15m: the neck channel scales the body where the line of sight passes the boots farther than
     // the rig reaches, bringing reach()[3] back to its median (and the small head up with it)
     pos: riderPos,

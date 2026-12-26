@@ -35,7 +35,8 @@ export default {
     // T15p: the size of the whole rider - body, head, board and boots together -
     // on top of riderScale/boardScale; straight lines between the keys, 1 where
     // nothing is given (the neck and headScale channels are gone, T15p step 1)
-    build: trackLinear([[170, 0.75], [174, 0.92], [180, 1], [198, 1], [204, 1.42], [211, 1.23]]),
+    // T15w s136: f204 x0.85 -> /0.85 (rider gate head size)
+    build: trackLinear([[170, 0.75], [174, 0.92], [180, 1], [198, 1], [204, 1.671], [211, 1.23]]),
     // the jump is in FRONT of the camera (the camera looks along -z); the root is the body
     // place from the solver, the board sticks out in front of it according to boardYaw
     pos: track([[170, [0.07, 0.52, -3.83]], [174, [-0.04, 0.70, -4.14]], [177, [-0.2, 0.58, -5.0]], [180, [-0.46, 0.48, -5.61]], [184, [-0.62, 0.34, -6.7]], [188, [-0.72, 0.26, -7.5]], [190, [-0.72, 0.1, -7.8]], [192, [-0.69, 0.15, -6.06]], [198, [-0.56, 0.13, -7.26]], [204, [-0.42, -0.03, -8.22]], [211, [-0.46, 0.03, -6.88]]]),

@@ -52,7 +52,8 @@ export default {
     // T15p: the size of the whole rider - body, head, board and boots together -
     // on top of riderScale/boardScale; straight lines between the keys, 1 where
     // nothing is given (the neck and headScale channels are gone, T15p step 1)
-    build: trackLinear([[84, 1], [90, 0.9], [102, 1.31], [108, 1], [114, 1.16], [119, 1.11]]),
+    // T15w s136: f90 x1.27 -> /1.27, f114 x0.86 -> /0.86 (rider gate head size)
+    build: trackLinear([[84, 1], [90, 0.709], [102, 1.31], [108, 1], [114, 1.349], [119, 1.11]]),
     pos: track([[78, [0.97, 0.06, -8.91]], [84, [0.89, 0.08, -7.71]], [90, [0.55, 0.10, -7.91]], [96, [-0.45, 0, -7.4]], [102, [-0.35, 0.09, -9.00]], [108, [-0.53, 0.03, -6.37]], [114, [-0.59, -0.01, -7.41]], [119, [-0.59, 0.04, -6.85]]]),
     yaw: track([[78, -0.55], [84, -0.6], [90, -0.65], [96, -0.65], [102, -0.2], [108, -0.1], [114, 0.25], [119, -0.2]]),
     // T09: the face is towards the camera at 78-96 (the sheet shows goggle and muzzle), the

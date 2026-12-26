@@ -29,7 +29,8 @@ export default {
     // T15p: the size of the whole rider - body, head, board and boots together -
     // on top of riderScale/boardScale; straight lines between the keys, 1 where
     // nothing is given (the neck and headScale channels are gone, T15p step 1)
-    build: trackLinear([[212, 1.09], [222, 1]]),
+    // T15w s136: f231 x0.84, f239 x0.81 (rider gate); keys added so 212/222 do not move
+    build: trackLinear([[212, 1.09], [222, 1], [231, 1.19], [239, 1.235]]),
     pos: track([[212, [-0.50, 0.03, -6.43]], [222, [-0.55, 0.08, -5.46]], [231, [-0.47, 0.12, -4.92]], [239, [-0.42, 0.06, -5.19]]]),
     // face towards the camera on the sheet (front at 212/239, front-left three-quarter at
     // 222-231 while the arm reaches right): the fitter's +0.7..+1.4 put the face right, mirrored

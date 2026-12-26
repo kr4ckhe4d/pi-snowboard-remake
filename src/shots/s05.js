@@ -30,7 +30,8 @@ export default {
     // T15p: the size of the whole rider - body, head, board and boots together -
     // on top of riderScale/boardScale; straight lines between the keys, 1 where
     // nothing is given (the neck and headScale channels are gone, T15p step 1)
-    build: trackLinear([[120, 1.24], [126, 1.38], [134, 1.36]]),
+    // T15w s136: f120 x0.80 -> /0.80 (rider gate head size); 126/134 keys untouched
+    build: trackLinear([[120, 1.55], [126, 1.38], [134, 1.36]]),
     pos: track([[120, [-0.01, 0.02, -3.51]], [126, [0.00, -0.00, -4.03]], [134, [0.16, 0.04, -3.84]]]),
     yaw: track([[120, -0.1], [126, 0.05], [134, 0.2]]),
     // T10c fit (out/fit-t10c-run2.txt, YXZ order): flat on the snow, top showing, running +34..+42

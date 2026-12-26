@@ -2544,3 +2544,10 @@ final fix commit).
   3 -> 1 miss, posture 2 -> 1, neck 3 -> 4 (limit 5), no new failing line (out/check-t15w-s135-run1.log).
 - Portrait 11.6 vs 11.2 and the rider gate 14/85 are NOT solve work: portrait needs the face
   geometry (T15w2), rider needs the build/headLift size rounds (T15w's remaining clause).
+- T15w s136 size round, scope: fix the 11 NON-spin rider-gate frames with build (77,90,114,120,
+  204,231,239,291,339,342,393); SKIP the 3 S10 spin frames 348/354/357 - their k oscillates
+  (1.21/0.82/1.21) with the spin orientation (the f348-350 upright-body residual, T15w2), and a
+  build fix would need 0.83/1.89/0.83 over 9 frames = huge pops. 3 misses <= headMiss 5, so the
+  rider gate can PASS without them. boardK stays in x0.75-1.33 after x(1/k) at every fixed frame
+  (worst f90 0.75, f120 1.29, f339 1.27 - all inside). build edits pin neighbours with an extra
+  key so only the target frame's head size moves (S03 [72,1], S08/S12 added keys).
