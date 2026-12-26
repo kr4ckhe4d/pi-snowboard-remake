@@ -2473,7 +2473,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   static world hill can give both; the slide is parallax of a NEAR right hill - a fit problem split
   into T18h below. This task stays [~] until T18h lands; its gates (skyline/forest/trees/stay/
   behind/seen/extra/backdrop) and its other five sheets are verified - do not redo them.
-- [~] **T18f The presents stand in the snow, and look like the original's.** (added from outside the loop by Claude, 26 December; this comes before T18d, whose points are in here) The person this film
+- [x] **T18f The presents stand in the snow, and look like the original's.** (added from outside the loop by Claude, 26 December; this comes before T18d, whose points are in here) The person this film
   is for has asked for one thing above all: nothing may float over the ground. New line `sits`: today 39 of 52 times a thing floats or stands ON the snow. The bauble and the snowman touch it in one point and
   seem to hover, the stocking hangs in the air at f186 (14% of its height), the bell from f345 to f360 up to its whole height.
   - Sink them: this share of the height under y 0: gift 3.5%, stocking 4.5%, bell 4%, beanie 4.5%, house 4%, bauble 8%, snowman 8.5% (tried: enlarge the thing by 1 / (1 - share) and
@@ -2645,6 +2645,16 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   Done when: `check` still passes skyline, forest, trees and every line that passes at session
   start, and compare S12 f393/f399/f405/f414 show the dome sliding left like the original's with
   the far row visible behind/above it where the original has it.
+- [ ] **T18j The things' leftover look polish (T18f s221 residuals).** The gift bow's loops read
+  as broad flat wings where the original's stand up compact (the recipe's points are what they
+  are: try a taller H / narrower W within the same recipe and let the gate decide); the stocking's
+  name reads on a tag floating in front of the cuff where the original's letters sit ON the white
+  cuff; the bell metal reads pale beige where the original is polished brass (the alike gate
+  REJECTED the darker #bfa289/#7c5442 gradient and a #120105 bow - s221 decisions - so only
+  revisit with an alike-replica proof that the bell score falls); the wreath needles read as an
+  even fur ring rather than the original's distinct sprigs with gaps. Done when: `check` still
+  passes all 67 and `compare S03 S08 S10` plus `object gift stocking bell wreath` show the
+  bow/cuff/brass/sprig improvements with no gate moved.
 - [ ] **T19 Review S01 to S06.** Shot by shot: `compare`, `strip`, `still --samples 48` of the best and the worst
   frame; fix what keeps the shot below 4 in any line of the rubric.
   SEEN FROM OUTSIDE at 21:25, look at these first: S02 the rider is almost black and the sun is missing (original:
