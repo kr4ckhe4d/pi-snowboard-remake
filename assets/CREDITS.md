@@ -6,6 +6,7 @@ Everything else in this project (models, textures, animation, music) is made in 
 |---|---|---|
 | `assets/fonts/KaushanScript-Regular.ttf` | https://raw.githubusercontent.com/google/fonts/main/ofl/kaushanscript/KaushanScript-Regular.ttf (Google Fonts, Kaushan Script) | SIL Open Font License 1.1 |
 | `assets/fonts/Montserrat.ttf` | https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf (Google Fonts, Montserrat variable, renamed) | SIL Open Font License 1.1 |
+| `assets/fonts/Roboto.ttf` | https://raw.githubusercontent.com/google/fonts/main/ofl/roboto/Roboto%5Bwdth,wght%5D.ttf (Google Fonts, Roboto variable, renamed) | SIL Open Font License 1.1 |
 | `assets/fonts/LiberationSans-Bold.ttf` | copied from /usr/share/fonts/liberation/LiberationSans-Bold.ttf (Liberation Fonts, Liberation Sans Bold) | SIL Open Font License 1.1 |
 
 Kaushan Script is used for the greeting "Happy Holidays!" (ribbon-like brush script),
