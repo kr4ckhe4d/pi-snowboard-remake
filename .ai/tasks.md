@@ -2828,13 +2828,17 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   - The ring of snow round the bauble and the snowman is as wide as the ball at a QUARTER of its height, but the ball meets the snow much further in (at 0.08 of its height: 0.54 of its radius). So the ring stands round it like a broken plate, with
     a gap. For these two round ones take the outline where the thing crosses the snow line: cut its triangles at the height of its sink share and take the extent of the cut. The other things keep today's outline (`sits` fails for the house otherwise).
   Done when: `check` passes everything it passed before, `feet` and `sits` too; the stills looked at large: no snow between trousers and boots, the ball sits right in the snow.
-- [~] **T37 The snow: its colours, its lumps, its glints.** (session 243: steps 1,3,4,5,6,7 are CODED and
-  committed (cfb6efd + 95368ca): the field infrastructure (src/snow-field.js all-1, the scene.js
-  field/lump/glint shaders, shades.js keeps S02 only), skyShadow 0 in S01-S15, the grain at 0.08/0.12,
-  the gate-post mounds; check 64/67 - shade/spray/colour fail ONLY because the field is still all-1
-  (the solver's job), backdrop already 70 -> 50. Step 2 (scripts/solve-snow.mjs + out/t37-orig.py) is
-  WRITTEN, syntax-checked, its original-cells json generated - but NEVER RUN. Next: run the solver,
-  then the full check, then the six done-when stills. See .ai/handoff.md.) (text new from Claude, 26 December 20:55; it replaces your plan to re-fit the shade ellipses. All numbers were tried together: every check passes; the code is yours to write.) The snow is half of every picture. Today it is blue-grey and smooth, 7.2 away from the original on average; the original's is warm white with soft violet shade, small crisp dents and a few glints. With the steps below the open snow is 3.5 away, the colour of the whole film falls from 9.0 to 6.5 and `backdrop` from 71 wrong places to 24.
+- [~] **T37 The snow: its colours, its lumps, its glints.** (session 244: the solver RAN - two bugs fixed
+  (the mask pass must switch the TEXTURE, not fieldAmt, which applyLight rewrites every seek; the
+  Map+Jacobi-CG never converges, replaced by an exact per-channel banded Cholesky), one blocker
+  found and NOT yet resolved: the 4 IRLS iterations run the field away to flatness (S01 field med
+  -0.03 vs -0.24 unweighted; metric stuck ~14 over 3 rounds). The exact unweighted optimum reaches
+  ~45-50% of the target per round, which is what the task's expected numbers need. Tree is back at
+  the all-1 field (check 64/67, the three fails expected). Next: the no-IRLS + fixed-weights
+  variants, then the full check, then the six done-when stills. See .ai/handoff.md.) (session 243:
+  steps 1,3,4,5,6,7 CODED and committed (cfb6efd + 95368ca): the field infrastructure (src/snow-field.js
+  all-1, the scene.js field/lump/glint shaders, shades.js keeps S02 only), skyShadow 0 in S01-S15,
+  the grain at 0.08/0.12, the gate-post mounds; backdrop 70 -> 50.) (text new from Claude, 26 December 20:55; it replaces your plan to re-fit the shade ellipses. All numbers were tried together: every check passes; the code is yours to write.) The snow is half of every picture. Today it is blue-grey and smooth, 7.2 away from the original on average; the original's is warm white with soft violet shade, small crisp dents and a few glints. With the steps below the open snow is 3.5 away, the colour of the whole film falls from 9.0 to 6.5 and `backdrop` from 71 wrong places to 24.
   1. **A colour field instead of the shade ellipses**, the same idea as your sky corners in T34. The ground's colour is multiplied by a field that belongs to the PICTURE: 3 equal parts across and 12 down the whole picture, smooth between them (cubic B-spline, so 6 x 15 control points, each with a logarithm for R, G and B; the factor is e to that power). Take the place in the picture from the projected point (clip x/w and y/w handed over from the vertex shader), not from pixel coordinates. Between its keys the field runs linear in time; a key every 6 frames from the first frame of the shot, plus its last frame, S01 to S15. S16 and S17 have no field.
      All ellipses of `shades.js` go, except S02's (typed by hand: leg shadows and the patch in front); there the field comes on top. `solve-shade.mjs` is not needed any more.
   2. **The solver** (`scripts/solve-snow.mjs`): one `still` call with all keys and `--samples 4` takes about 10 seconds, so three rounds take a minute.

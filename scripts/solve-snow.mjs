@@ -128,19 +128,22 @@ const renderPass = frames => evalPage(`(async () => {${READ_CELLS}
 // the mask pass: per frame one drawing with the field off and one with the mask field,
 // the per-pixel ground test in linear light, the share of ground pixels per cell
 const maskPass = () => evalPage(`(async () => {${READ_CELLS}
-  const fx = window.__snow.fx;
   const L = Math.log(0.15);
-  for (const tex of window.__snow.fieldTex.values()) {
-    const d = tex.image.data;
-    for (let i = 0; i < d.length; i += 4) { d[i] = L; d[i + 1] = 0; d[i + 2] = L; d[i + 3] = 1; }
-    tex.needsUpdate = true;
-  }
+  // applyLight rewrites fx.fieldAmt to 1 on EVERY seek, so the off/on switch cannot go
+  // through the uniform - it goes through the texture: zero logs = factor 1 = field off
+  const fill = v => {
+    for (const tex of window.__snow.fieldTex.values()) {
+      const d = tex.image.data;
+      for (let i = 0; i < d.length; i += 4) { d[i] = v; d[i + 1] = 0; d[i + 2] = v; d[i + 3] = 1; }
+      tex.needsUpdate = true;
+    }
+  };
   const out = [];
   for (const f of ${JSON.stringify(ALL)}) {
-    fx.fieldAmt.value = 0;
+    fill(0);
     await window.__film.seek(f / 30, { samples: 4 });
     const B = read();
-    fx.fieldAmt.value = 1;
+    fill(L);
     await window.__film.seek(f / 30, { samples: 4 });
     const M = read();
     const fr = new Array(2304);
@@ -168,64 +171,71 @@ function origCells() {
   return JSON.parse(readFileSync(ROOT + "out/t37-orig.json", "utf8"));
 }
 
-// ---- the least squares: sparse rows, normal equations, conjugate gradients, Jacobi
+// ---- the least squares: sparse rows, normal equations. The 3 channels decouple (every row's
+// indices are congruent mod 3), so each channel is a banded SPD system (bandwidth ~140,
+// n = U/3 <= 1440) solved EXACTLY by banded Cholesky - the old Map + Jacobi-CG never converged
+// in 500 iterations (residual 1e-2..1e-1) and even 20000 barely moved it
 function solveShot(rows, U) {
   // rows: { idx: Int32Array, co: Float64Array, t: number, w: number }
-  const map = new Map();
-  const rhs = new Float64Array(U);
+  const x = new Float64Array(U);
+  const byCh = [[], [], []];
   for (const row of rows) {
-    const { idx, co, t, w } = row;
-    if (w === 0) continue;
-    for (let i = 0; i < idx.length; i++) {
-      rhs[idx[i]] += w * co[i] * t;
-      for (let j = 0; j < idx.length; j++) {
-        const k = idx[i] * U + idx[j];
-        map.set(k, (map.get(k) || 0) + w * co[i] * co[j]);
+    if (row.w === 0) continue;
+    const ch = row.idx[0] % 3;
+    const li = new Int32Array(row.idx.length);
+    for (let i = 0; i < row.idx.length; i++) li[i] = (row.idx[i] - ch) / 3;
+    byCh[ch].push({ li, co: row.co, t: row.t, w: row.w });
+  }
+  for (let ch = 0; ch < 3; ch++) {
+    const rs = byCh[ch];
+    if (!rs.length) continue;
+    const n = U / 3;
+    let b = 0;
+    for (const row of rs) {
+      let lo = Infinity, hi = -Infinity;
+      for (const v of row.li) { if (v < lo) lo = v; if (v > hi) hi = v; }
+      if (hi - lo > b) b = hi - lo;
+    }
+    const W = b + 1;
+    const L = new Float64Array(n * W); // row i holds columns i-b..i: L[i*W + (i-k)]
+    const rhs = new Float64Array(n);
+    for (const row of rs) {
+      const { li, co, t, w } = row;
+      for (let i = 0; i < li.length; i++) rhs[li[i]] += w * co[i] * t;
+      for (let i = 0; i < li.length; i++) {
+        for (let j = 0; j <= i; j++) {
+          const a = li[i], c = li[j];
+          const r = a < c ? c : a, off = a < c ? c - a : a - c; // row = the LARGER index
+          if (off <= b) L[r * W + off] += w * co[i] * co[j];
+        }
       }
     }
-  }
-  // CSR
-  const keys = Array.from(map.keys()).sort((a, b) => a - b);
-  const n = U;
-  const start = new Int32Array(n + 1);
-  const col = new Int32Array(keys.length);
-  const val = new Float64Array(keys.length);
-  let ci = 0;
-  for (let i = 0; i < n; i++) {
-    start[i] = ci;
-    while (ci < keys.length && (keys[ci] / n | 0) === i) { col[ci] = keys[ci] % n; val[ci] = map.get(keys[ci]); ci++; }
-  }
-  start[n] = ci;
-  const diag = new Float64Array(n);
-  for (let i = 0; i < n; i++) for (let k = start[i]; k < start[i + 1]; k++) if (col[k] === i) diag[i] = val[k];
-  const mv = (x, y) => {
-    y.fill(0);
+    // Cholesky A = L L^T (general diagonal), row by row, columns upward:
+    // L[i,j] = (M[i,j] - sum_{k=i-b}^{j-1} L[i,k] L[j,k]) / L[j,j]
     for (let i = 0; i < n; i++) {
-      let s = 0;
-      for (let k = start[i]; k < start[i + 1]; k++) s += val[k] * x[col[k]];
-      y[i] = s;
+      const bi = i * W;
+      const j0 = Math.max(0, i - b);
+      for (let j = j0; j <= i; j++) {
+        const bj = j * W;
+        let s = L[bi + (i - j)];
+        for (let k = j0; k < j; k++) s -= L[bi + (i - k)] * L[bj + (j - k)];
+        if (j === i) L[bi] = s > 1e-12 ? Math.sqrt(s) : 1e-6;
+        else L[bi + (i - j)] = s / L[bj];
+      }
     }
-  };
-  const x = new Float64Array(n);
-  const r = new Float64Array(n), z = new Float64Array(n), p = new Float64Array(n), ap = new Float64Array(n);
-  r.set(rhs); // b - M x with x = 0
-  z.fill(0);
-  for (let i = 0; i < n; i++) z[i] = diag[i] > 0 ? r[i] / diag[i] : r[i];
-  p.set(z);
-  let rz = r.reduce((s, v, i) => s + v * z[i], 0);
-  const b0 = rz;
-  for (let it = 0; it < 500 && rz > 1e-10 * (b0 || 1); it++) {
-    mv(p, ap);
-    const pa = p.reduce((s, v, i) => s + v * ap[i], 0);
-    if (!(pa > 0)) break;
-    const al = rz / pa;
-    for (let i = 0; i < n; i++) { x[i] += al * p[i]; r[i] -= al * ap[i]; }
-    for (let i = 0; i < n; i++) z[i] = diag[i] > 0 ? r[i] / diag[i] : r[i];
-    const rz2 = r.reduce((s, v, i) => s + v * z[i], 0);
-    const be = rz / (rz2 || 1);
-    if (Math.abs(be) < 1e-12) break;
-    for (let i = 0; i < n; i++) p[i] = z[i] + be * p[i];
-    rz = rz2;
+    const y = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      let s = rhs[i];
+      for (let k = Math.max(0, i - b); k < i; k++) s -= L[i * W + (i - k)] * y[k];
+      y[i] = s / L[i * W];
+    }
+    const xc = new Float64Array(n);
+    for (let i = n - 1; i >= 0; i--) {
+      let s = y[i];
+      for (let k = i + 1; k <= Math.min(n - 1, i + b); k++) s -= L[k * W + (k - i)] * xc[k];
+      xc[i] = s / L[i * W];
+    }
+    for (let i = 0; i < n; i++) x[i * 3 + ch] = xc[i];
   }
   return x;
 }
@@ -317,11 +327,25 @@ function round(yours, orig, mask, roundNo) {
         const err = Math.abs(p[ch] - c.t[ch]);
         return 1 / (1 + (err / 0.12) ** 2);
       };
-      x = solveShot(build(wts), U);
+      const sol = solveShot(build(wts), U);
+      x = sol;
       for (let i = 0; i < U; i++) x[i] = Math.max(-1.6, Math.min(0.9, x[i]));
+      if (it === 3) {
+        // how close is the solution to the cells' targets, in logs?
+        const errs = [];
+        for (const c of cells) {
+          const [ka, kb, w] = segment(fr, c.f);
+          for (let ch = 0; ch < 3; ch++) {
+            const a = keyLogs(x, ka, c.u, c.v)[ch], b = keyLogs(x, kb, c.u, c.v)[ch];
+            errs.push(Math.abs(a + (b - a) * w - c.t[ch]));
+          }
+        }
+        errs.sort((a, b) => a - b);
+        const srt = Array.from(x).sort((p, q) => p - q);
+        console.log(`  ${id} round ${roundNo}: ${cells.length} cells, ${U} unknowns, medErr ${errs[errs.length >> 1].toFixed(3)}, field med ${srt[srt.length >> 1].toFixed(3)}`);
+      }
     }
     FIELD[id].data = x;
-    console.log(`  ${id} round ${roundNo}: ${cells.length} cells, ${U} unknowns`);
   }
 }
 function writeFile() {
@@ -379,7 +403,7 @@ for (let r = 1; r <= 3; r++) {
   const yours = renderPass(ALL);
   round(yours, orig, mask, r);
   writeFile();
+  console.log(`after round ${r}:`);
+  metric(renderPass(ALL), orig, mask);
 }
-console.log("final render...");
-metric(renderPass(ALL), orig, mask);
 console.log(`done in ${((Date.now() - t0) / 1000).toFixed(0)} s`);

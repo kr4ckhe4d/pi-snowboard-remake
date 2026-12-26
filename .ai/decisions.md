@@ -4657,3 +4657,28 @@ S14 f477 row width -> T21 review.
   the same page (fieldAmt 0 then 1) so the per-pixel ground test never needs the baseline stored.
 - Original cells come from out/t37-orig.py (numpy+PIL on reference/frames/NNN.jpg) because the
   film page cannot fetch /reference/ (403 + `stolen`); out/t37-orig.json generated (108 frames).
+
+## s244 (T37 solver debugging)
+
+- The mask pass cannot toggle `fx.fieldAmt` before `seek`: applyLight rewrites it to 1 on EVERY
+  seek (main.js), so both the "off" and "on" renders were identical and ZERO cells qualified
+  (solve-snow r1). Fixed: the switch goes through the TEXTURE - zero logs = factor 1 = field off,
+  log(0.15) = the mask field; fieldAmt stays at whatever applyLight wrote. Verified: 1051 cells
+  with ground share >= 0.97 at f9 (out/t37-mask-probe.js).
+- The solver's Map + Jacobi-CG (500 it, tol 1e-10) NEVER converged (residual 1e-2..1e-1); 20000
+  iters barely moved it (out/t37-cg-test.mjs). Replaced with an EXACT solve: the 3 channels
+  decouple (every row's indices are congruent mod 3), so each channel is a banded SPD system
+  (bandwidth ~138, n = U/3 <= 1440) solved by banded Cholesky - 0.1 s for the biggest shot, no
+  iteration. The row format, targets, IRLS, clip and the 3 rounds are the task's numbers, kept.
+- Every rendered frame lands exactly on a key frame (keys are every 6 frames = the rendered
+  frames), so cell rows have exactly 16 non-zeros (one key, w = 0 or 1) - not 32.
+- The exact UNWEIGHTED optimum reaches only ~45% of the target median (S01 field med -0.240 vs
+  target med -0.53; medErr 0.115) - that is the smoothness/keys/pull texture floor, NOT a solve
+  failure (cells-only is singular: unconstrained control points go to +-1e4). The task's expected
+  numbers need each round to reach ~50% (per-round error factor 1 - 1.35*gamma*alpha, measured
+  gamma ~ 0.55: field -0.5 -> display LR -0.24..-0.28, out/t37-resp.out).
+- IRLS as coded (weights 1/(1+(err/0.12)^2), err = current solution vs target, recomputed each
+  iteration) RUNS AWAY TO FLATNESS: cells needing strong correction get err 0.3-0.5 -> weight
+  0.05-0.1 -> downweighted -> solution brighter there -> err grows. S01 field med -0.030 (vs
+  -0.240 unweighted), metric stuck ~14 over 3 rounds (out/solve-snow-r4.log). NOT yet resolved:
+  the no-IRLS variant and the fixed-weights-from-iteration-0 variant are the next test.

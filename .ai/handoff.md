@@ -1,73 +1,124 @@
 # Handoff
 
-## Current state (session 243 end)
+## Current state (session 244 end)
 
-**T37 is HALF DONE.** Steps 1, 3, 4, 5, 6, 7 are CODED, committed (cfb6efd, 95368ca) and verified on
-the page (no console errors; stills f9/f200 looked at: mounds read as mounds, soft dents, a few
-glints, no brown stain). Step 2 (the solver) is WRITTEN but **NEVER RUN**. Last full check:
-`out/check-t37-r0b.log` = **64/67** - the three fails (shade 10/15, spray 17/20, colour mean 9.1
-worst f9 18.3) are EXPECTED with the field still all-1: they are what the solver fixes. `backdrop`
-already improved 70 -> **50** of 359 (cap for done-when: 45). Baseline was 67/67
-(`out/check-t37-base.log`, backdrop 70, colour 8.9 worst 15.5).
+**T37 is still HALF DONE - the solver is the remaining blocker.** This session fixed two solver bugs
+and found a third (IRLS), which is NOT yet resolved. The tree is back at the known-good state:
+`src/snow-field.js` = the committed all-1 field (factor 1 everywhere), so the page behaves exactly
+as at session start: `node tools/film.mjs check` = **64/67** (out/check-t37-start.log; the three
+fails - shade 10/15, spray 17/20, colour mean 9.1 worst f9 18.3 - are EXPECTED with the field
+all-1; they are what the solver must fix; `backdrop` is already 50 of 359, cap 45). Committed this
+session: the solver's mask-pass fix + the exact banded solve + per-round diagnostics
+(scripts/solve-snow.mjs; logs out/solve-snow-r2/r3/r4.log). NOTHING in src/ changed except the
+snow-field.js reset - the page is byte-identical to the session-start check, so do not re-run
+check before the solver produces a real field.
 
-## What is coded (all verified against the page)
+## What is coded (all verified against the page, carried from s243)
 
 - `src/snow-field.js` - GENERATED, all-zero data (factor 1) for S01-S15; frames = every 6 from the
-  shot's first frame + last frame (S01 7 keys ... S10 16 keys, 108 frames total). Seeded by
-  `out/gen-snow-field.mjs`; the solver rewrites it.
+  shot's first frame + last frame (S01 7 keys ... S10 16 keys, 108 frames total). The solver
+  rewrites it. NOTE: every rendered frame lands exactly on a key frame, so the field at the
+  sampled frames is ONE key's control points (w = 0 or 1), never a mix.
 - `src/scene.js` - `snowFx` handles returned from buildScene `{ glint, lump, fieldTex, fieldAmt,
   keyA, keyB, keyW, fieldH, lensPV }` + a 1x1 zero fallback texture; ground shader: `vClip`
   varying from `gl_Position.xy/w` (8,8 when w<=0), the uniform cubic B-spline field (6x15 per key,
   `snowFieldKey`, mixed by uKeyW between uKeyA/uKeyB), `bandSlope` lumps as BRIGHTNESS after the
   field block, glints injected after `#include <opaque_fragment>` (ghash hash, 3x3 cells, radius
   1.3+3.4h^4 px through uLensPV); grain amplitudes 0.08/0.12 for the 180/90 per metre sizes.
+  The field block: `diffuseColor.rgb *= mix(vec3(1.0), exp(logs), uFieldAmt)` with
+  `fuv = ((vClip.x+1)*1.5, (1-vClip.y)*6)` - VERIFIED to match the solver's cellUV.
 - `src/shades.js` - ONLY the S02 hand-typed list survives (the contract); everything else deleted.
 - `src/main.js` - LUMP and GLINT per-shot tables; one DataTexture per shot (6 x 15*nKeys, RGBA
   float, nearest) built at init from SNOW_FIELD (data layout key->col->row->ch into texture
   row-major (key*15+row)*6+col); applyLight writes sun.shadow.intensity = L.sunShadow ?? 0.5,
   sky.shadow.intensity = L.skyShadow ?? 1, snowFx.lump/glint/field*/keyA/keyB/keyW (segment of tf0
-  between frames, linear, clamped); applyShot captures `snowFx.lensPV = projectionMatrix *
-  matrixWorldInverse` right after updateMatrixWorld (the UNSHIFTED pair - film.js lens() shifts
-  afterwards, next applyShot's updateProjectionMatrix restores); `moundMat` = ground material clone
-  without maps, onBeforeCompile shared, `userData.nofill = true` set EXPLICITLY (clone may not
-  carry userData), swapped onto `userData.mound` meshes of the extras, colour synced in applyLight;
-  `window.__snow = { fieldTex: Map, frames: Map, fx: snowFx }` debug handle.
+  between frames, linear, clamped) - **applyLight REWRITES fieldAmt to 1 on EVERY seek** (this
+  broke the first mask pass); applyShot captures `snowFx.lensPV` right after updateMatrixWorld
+  (the UNSHIFTED pair); `moundMat` = ground material clone without maps, onBeforeCompile shared,
+  `userData.nofill = true` set EXPLICITLY, swapped onto `userData.mound` meshes of the extras,
+  colour synced in applyLight; `window.__snow = { fieldTex: Map, frames: Map, fx: snowFx }`.
 - `src/models/banner.js` - the gate-post heaps are mounds: SphereGeometry(0.15, 28, 18), folded
   waves [0.16,4,0.7]/[0.10,10,2.1]/[0.05,21,4.0] radial, scale (1.25,0.78,1.15), y = max(y,0),
   normals blended 0.58 up + 0.42 own; `userData.mound = true`.
 - `src/shots/s01..s15.js` - `skyShadow: 0` (ten shots got a new `light: { skyShadow: 0 }` object;
   S02/S07/S09/S12/S14 got the key inside their existing light). S16/S17 keep 1 until T38.
 
-## The solver - written, unrun
+## The solver - FIXED twice, one blocker left
 
-`scripts/solve-snow.mjs` (+ `out/t37-orig.py`, whose `out/t37-orig.json` is ALREADY generated:
-108 frames, 12 MB, linear cell averages + Lab + the L>45/chroma<36 criterion). It does: mask pass
-(one eval: fills every fieldTex buffer with mask logs (log 0.15, 0, log 0.15), then per frame two
-seeks - fieldAmt 0 and 1 - per-pixel ground test in LINEAR light, ground share per 20x20 cell);
-then three rounds of (render pass -> per-shot least squares -> clip [-1.6,0.9] -> write
-src/snow-field.js); then a final render + the mean Lab distance per shot. Details all in the file's
-header comment: cells = ground share >= 0.97 AND original ok; target = log(currentFactorAtCell) +
-1.35*log(orig*0.98 / yours); rows = cells (16 unknowns via the 4x4 B-spline weights of the two
-keys), second differences across (4x15) and down (6x13) weight 1.0, neighbouring keys weight 1.5,
-pull 0.02 to the shot median; CG on the normal equations (CSR, Jacobi), four IRLS solves weighted
-1/(1+(err/0.12)^2).
+`scripts/solve-snow.mjs` (runs in ~55 s: mask pass + 3 rounds x (render + solve + write) + 3
+metric renders, all through `tools/film.mjs eval`; reads/writes src/snow-field.js +
+out/t37-orig.json). What s244 changed and found:
 
-**NEXT STEP, exactly:** `node scripts/solve-snow.mjs` in the FOREGROUND (timeout 900 s; five render
-passes of 108 in-page seeks at samples 4 - measured ~12 ms per seek, so each pass is ~10-20 s -
-plus the CG). It reads/writes src/snow-field.js and out/t37-orig.json; nothing else. Then
-`node tools/film.mjs check > out/check-t37-r1.log 2>&1` and look: done-when needs backdrop <= 45
-AND colour mean <= 7.5 AND everything the baseline passed to pass again (shade and spray and
-colour must come back with the field). Then the six done-when stills f9 f108 f150 f200 f370 f506
-looked at large beside the original (`node tools/film.mjs still fN --samples 16`, read the jpgs).
-Expected cell Lab distances if the solver behaves: S01 4.0, S02 3.9, S03 3.0, S04 3.4, S05 7.9,
-S06 3.3, S07 2.5, S08 2.8, S09 3.6, S10 3.0, S11 3.4, S12 3.0, S13 3.3, S14 2.4, S15 3.1.
+1. **MASK PASS FIXED.** It used to toggle `fx.fieldAmt` 0/1 around the seeks - but applyLight
+   rewrites fieldAmt to 1 on every seek, so both renders were identical and ZERO cells qualified
+   (r1 run). The switch now goes through the TEXTURE: `fill(0)` (zero logs = factor 1 = field off)
+   for the base, `fill(log 0.15)` for the mask, refilling ALL textures before each seek. Verified:
+   1051 cells with ground share >= 0.97 at f9 (out/t37-mask-probe.js); per-shot cell counts
+   1595-21717 (r4 log).
+2. **CG REPLACED BY AN EXACT SOLVE.** The Map + Jacobi-CG (500 it) never converged (residual
+   1e-2..1e-1; 20000 it barely moved - out/t37-cg-test.mjs). New `solveShot`: the 3 channels
+   decouple (every row's indices are congruent mod 3), so each channel is a banded SPD system
+   (bandwidth ~138, n = U/3 <= 1440) solved by banded Cholesky (lower-band storage, row = the
+   LARGER index of a pair - getting that backwards gives silent garbage/NaN). Exact, 0.1 s for the
+   biggest shot. Row format, targets (cl + 1.35 log(orig*0.98/yours), clamp [-2.5,1.5]), IRLS,
+   clip [-1.6,0.9], 3 rounds: the task's numbers, kept. (out/t37-direct-test.mjs is the standalone
+   test of this solve - modes: `<shot>`, `balance`, `structure <shot> <frame>`.)
+3. **THE BLOCKER: IRLS runs away to flatness.** The exact UNWEIGHTED optimum reaches ~45% of the
+   target median (S01 field med -0.240 vs target med -0.53, medErr 0.115 - the smoothness/keys/
+   pull texture floor, NOT a solve failure; cells-only is singular, +-1e4 values). But the 4 IRLS
+   iterations (weights 1/(1+(err/0.12)^2), err = current solution vs target, recomputed each
+   iteration) drag the field back to ~flat: S01 med -0.030, and the metric is stuck ~14 over the
+   3 rounds (13.83 -> 14.34, out/solve-snow-r4.log; S13 even worsens 15.9 -> 19.6). Mechanism:
+   cells needing strong correction have err 0.3-0.5 -> weight 0.05-0.1 -> downweighted ->
+   solution brighter there -> err grows -> runaway. The task's expected numbers (S01 4.0) need each
+   round's solve to reach ~50% of the target: per-round error factor = 1 - 1.35*gamma*alpha with
+   the MEASURED gamma ~ 0.55 (field log -0.5 -> display-space LR -0.24..-0.28, out/t37-resp.out /
+   t37-resp-probe.js), i.e. alpha ~ 0.5 = the unweighted solve. IRLS must not destroy it.
 
-If the solver misbehaves, in order: (1) inspect the written data - every value must be inside
-[-1.6, 0.9] and the shots' medians near 0 while the field is all-1; (2) a render pass's JSON must
-have 108 entries of 6912 numbers (mask pass: 2304 shares); (3) the CG residual - if a shot's fit
-is wild, its cell rows may be too few (check the mask: ground share >= 0.97 cells should be the
-open snow, a few hundred per frame); (4) do NOT loosen the clip or the IRLS weight - the task's
-numbers were tried together.
+**NEXT STEP, exactly:**
+1. Test the no-IRLS variant: in scripts/solve-snow.mjs make the solve a SINGLE unweighted solve
+   per round (`for (let it = 0; it < 1; it++)`, or keep 4 identical ones), then
+   `node scripts/solve-snow.mjs > out/solve-snow-r5.log 2>&1` (foreground, timeout 900, ~55 s).
+   Expect the per-round metric to fall: S01 ~15 -> ~8 -> ~5 -> ~4 (mean over shots ~3.5-5). The
+   per-round `mean Lab distance` lines are already in the main loop; the per-shot `medErr` +
+   `field med` lines are in round().
+2. If no-IRLS works, decide the IRLS handling that keeps the task's outlier-rejection intent
+   without the runaway - the candidate is weights computed ONCE from the iteration-0 (unweighted)
+   solution and held fixed for the remaining solves (still "solve four times, each time weighting
+   cells by 1/(1+(err/0.12)^2)", err from the first solve); test it the same way. Do NOT loosen
+   the clip, the 1.35 gain, the 0.12 scale or the smoothness weights - the task's numbers were
+   tried together; only the IRLS err semantics are ambiguous in the text. Log the choice in
+   .ai/decisions.md.
+3. If it does NOT reach the expected numbers either, the balance is the suspect: the structure
+   dump (`node out/t37-direct-test.mjs structure S01 12`) shows the solution 0.2-0.5 BRIGHTER
+   than the target in the mid rows (by 6-7 of 11) while tracking it in the lower rows - the
+   smoothness (1.0) + key-difference (1.5) + pull (0.02) rows outweigh the cells there because
+   the mid rows have few ground cells (rider/objects/spray). Do not change the weights blind;
+   measure first.
+4. Then `node tools/film.mjs check > out/check-t37-r5.log 2>&1` - done-when needs backdrop <= 45
+   AND colour mean <= 7.5 AND everything the baseline passed to pass again (shade, spray, snow,
+   colour must come back with the field). Anything else that fails is a regression from steps
+   1/3/4/5/6/7 - debug there, not in the solver.
+5. Then the six done-when stills f9 f108 f150 f200 f370 f506 looked at large beside the original
+   (`node tools/film.mjs still fN --samples 16`, read the jpgs).
+
+Baseline cell Lab distances (all-1 field, out/t37-diag.log via out/t37-diag.mjs): S01 15.12,
+S02 7.50, S03 6.75, S04 7.11, S05 8.98, S06 5.65, S07 10.83, S08 7.67, S09 4.98, S10 6.19,
+S11 4.68, S12 9.65, S13 15.92, S14 4.70, S15 4.89 (mean ~8.0). Task expects at the end:
+S01 4.0, S02 3.9, S03 3.0, S04 3.4, S05 7.9, S06 3.3, S07 2.5, S08 2.8, S09 3.6, S10 3.0,
+S11 3.4, S12 3.0, S13 3.3, S14 2.4, S15 3.1.
+
+## Diagnostic tools (in out/, git-ignored but ON DISK for the next session)
+
+- `out/t37-orig.json` - the original's cells (108 frames, 12 MB); the solver regenerates it from
+  out/t37-orig.py if missing. `out/t37-mask.json` + `out/t37-yours-r0.json` - the mask shares and
+  the all-1 render's cells (regenerate with out/t37-diag.mjs, ~30 s).
+- `out/t37-diag.mjs` - baseline metric + per-shot log-ratio/target distributions (modes: default,
+  reads the jsons if present). `out/t37-direct-test.mjs` - the offline exact solve (modes:
+  `<shot>`, `balance`, `structure <shot> <frame>`). `out/t37-cg-test.mjs` - the old CG test
+  (kept as evidence). `out/t37-mask-probe.js`, `out/t37-resp-probe.js` - in-page probes (the
+  latter measures gamma: fill all textures with a constant log, render, compare cell averages).
+- Logs: out/solve-snow-r1..r4.log, out/check-t37-start.log, out/t37-diag.log.
 
 ## Measurement loop (carry forward)
 
@@ -118,8 +169,8 @@ numbers were tried together.
   [[banner2027,488,496]]; frames 141/378 have no keys boxes; 526 only banner2027; sheets
   reference/shots/Sxx.jpg (S10/S12/S15/S17 a/b); reference/objects/<name>.jpg;
   reference/frames/NNN.jpg ZERO-PADDED (000.jpg..674.jpg). The gates sample the reference frames
-  live; the solver reads them from disk (out/t37-orig.py) but NEVER from the film page
-  (403 + `stolen` tracking).
+  live; the solver reads them from disk (out/t37-orig.py) but NEVER from the film page (403 +
+  `stolen` tracking).
 - lit windows: gift 62-87, snowman 102-119, bauble 142-169, stocking 217-234, bell 284-302,
   wreath 323-339, beanie 380-406, house 423-465, banner2027 508-525, goggles 450-463 - pick
   UNLIT frames.
@@ -133,9 +184,9 @@ numbers were tried together.
 - S12's tree group is STATIC in world (userData.static); the S12 HILL turns - keep that split.
 - LIPS/RINGS: keep out of measured groups; frustumCulled=false, receiveShadow=true; ring inner
   radius from the thing's outline AT LOAD (quarter for six things, the snow-line triangle cut for
-  bauble/snowman - T36); uv = world xz/800. Rings carry a CLONE of the ground material
-  (`ringMat`, vertexColors on, shared onBeforeCompile) + a vertex-colour dark line - keep the
-  clone's onBeforeCompile. The clone's colour is synced from the ground every shot in applyLight.
+  bauble/snowman - T36); uv = world xz/800. Rings carry a CLONE of the ground material (`ringMat`,
+  vertexColors on, shared onBeforeCompile) + a vertex-colour dark line - keep the clone's
+  onBeforeCompile. The clone's colour is synced from the ground every shot in applyLight.
   uShadeCol is a SHARED handle written by setShade(id, col) from mod.shadeCol. MOUNDs (T37) work
   the same way (moundMat, nofill set explicitly, colour synced).
 - THE ALIKE GATE IS THE CONTRACT for thing albedos; change ONE thing albedo at a time.
@@ -143,11 +194,12 @@ numbers were tried together.
 - Vertex colours multiply into EVERY look's albedo - compensate per look.
 - The `touch` gate has TWO clauses - the board clause and the things wide-patch clause. Do not
   "fix" touch by touching tree or rider code.
-- T18g specifics (all verified, do not reopen): the JOINED probe inks head RED / body BLUE; head-set
-  includes hood, rim tube, face, muzzle, carve shell, eyes, ears, tuft, cups, rings, goggle rim,
-  stubs, lens. `furn` must stay in the torso-reparent list. strip() z = surf(q)+off; the lathe is
-  24-segment faceted - keep ribbon offsets >= 0.003. The neck tube rows: 0 flap (ball+0.006),
-  1 ring (ball+0.012), 2-8 cubic, 9 jacket - do not reorder without redoing the _ni skip condition.
+- T18g specifics (all verified, do not reopen): the JOINED probe inks head RED / body BLUE;
+  head-set includes hood, rim tube, face, muzzle, carve shell, eyes, ears, tuft, cups, rings,
+  goggle rim, stubs, lens. `furn` must stay in the torso-reparent list. strip() z = surf(q)+off;
+  the lathe is 24-segment faceted - keep ribbon offsets >= 0.003. The neck tube rows: 0 flap
+  (ball+0.006), 1 ring (ball+0.012), 2-8 cubic, 9 jacket - do not reorder without redoing the _ni
+  skip condition.
 - Cord material: source C.strap "#b6bcc2" RENDERS as hex #b5bbc0 (mat() converts); boot straps
   share C.strap at roughness 0.55, the cords at 0.7. Any color filter on jacket furniture must
   use the RENDERED hex, or match on geometry (cord ribbons: BufferGeometry with 20 positions in
@@ -168,9 +220,16 @@ numbers were tried together.
 - bridgeLegs' two branches both read `mgLong`; TROUSER_MG { S02: 0.012, S05: 0.012 } default 0.05.
 - The FEET probe standalone (out/t36-feet.js) disagrees with check's own FEET run on several
   frames - trust a full check for feet/spray verdicts.
+- T37 SPECIFICS (s244): the mask switch goes through the texture, never fieldAmt (applyLight
+  rewrites it every seek); cell rows have exactly 16 non-zeros (frames land on keys); the channel
+  block of the solve system decouples mod 3; banded storage needs row = the LARGER index;
+  gamma (display response to the field log) is ~0.55, measured at f457.
 
 ## Failed / closed levers (do not retry blind)
 
+- T37 s244: the fieldAmt-toggle mask pass (applyLight overwrites it - zero cells); Map+Jacobi-CG
+  for the solve (never converges - replaced by the banded Cholesky); IRLS with per-iteration err
+  (runs away to flatness - UNRESOLVED, see Next step); cells-only solve (singular, +-1e4).
 - T36: uniform mg 0.012 on the long legs = feet 9-10 of 95; cuff tapers 0.45/0.50 REVERTED. The
   per-shot TROUSER_MG is the answer (decisions s241).
 - T35 backdrop: greener SPRIG_COLS + fir lift = backdrop 73 -> 74, REVERTED (s239). Plump cushion
@@ -201,16 +260,18 @@ numbers were tried together.
   budget (accepted old misses, s240 list). S09 f249 sky-low accepted.
 - T15t residuals and label-gate gotchas: decisions s200-s203; T29 close s206; T17 music s207;
   T18 review + face fix s208; T18a tree rows s209; s210-s241 in decisions.md; s242 = T37
-  reconnaissance; s243 = T37 steps 1+3+4+5+6+7 coded, solver written unrun.
+  reconnaissance; s243 = T37 steps 1+3+4+5+6+7 coded, solver written unrun; s244 = mask fix +
+  exact solve + the IRLS runaway found (unresolved).
 
 ## Next task (exact)
 
-1. `node scripts/solve-snow.mjs` (foreground, timeout 900). If it dies, read its stdout/stderr and
-   the notes above; the mask pass and render passes are one eval call each (~10-20 s), the CG is
-   in-process. It writes src/snow-field.js three times and prints the per-shot cell Lab distances.
-2. `node tools/film.mjs check > out/check-t37-r1.log 2>&1` - need backdrop <= 45, colour mean
-   <= 7.5, and shade/spray/snow/colour-back-to-pass (the baseline's 67). Anything else that fails
-   is a regression from steps 1/3/4/5/6/7 - debug there, not in the solver.
+1. The no-IRLS solver test (Next step 1-2 above): one unweighted solve per round, run
+   `node scripts/solve-snow.mjs`, read the per-round metric trajectory. If S01 falls toward ~4
+   and the mean toward ~3.5-5, try the fixed-weights-from-iteration-0 IRLS variant as the final
+   form; log the decision. If it plateaus, measure the balance (structure dump) before touching
+   weights.
+2. `node tools/film.mjs check > out/check-t37-r5.log 2>&1` - need backdrop <= 45, colour mean
+   <= 7.5, and shade/spray/snow/colour-back-to-pass (the baseline's 67 minus the three expected).
 3. The six done-when stills f9 f108 f150 f200 f370 f506 beside the original, looked at large.
 4. Then tick T37 and move to T38 (read its full text in tasks.md; the closing map in three parts
    T38/T39/T18e).
