@@ -5517,3 +5517,31 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   u coordinate of the bauble band (bentText optional flip param or a uv edit) and verify on a 10x NEAREST
   crop of shots/still/0594.jpg at the text box [388,388,418,397]; if that reads correctly, also explain why
   the stocking differs (bell's st is g.add() like the bauble's and reads correctly - compare the bell too).
+- s299 (T54 DONE): the bauble "mirrored map name" is CLOSED AS NOT A FAULT. Evidence chain: (1) the texture's
+  column ink profile reads "Qwen3.7" left-to-right (Q bowl+tail at columns 0-7, the 7's top bar at the top
+  right, the dot at the baseline - out/bauble-dump-eval.js art, rows read upside down by design); (2) an
+  isolated render of the SAME geometry+material with a front camera (out/bauble-isolate-eval.js) reads
+  correctly; (3) the map basis is right-handed and facing the camera: st.matrixWorld det +1, x dot cam-right
+  1.0, y dot cam-up 0.868, z dot cam-back 0.868 (out/bauble-basis2-eval.js); (4) u=0 projects screen-LEFT
+  (out/bauble-text-eval.js: 388 vs 418); (5) the stocking's bent text reads correctly in the same film frame
+  (out/t54b/s299-stock-orient.png); (6) in the fresh f594 triple (out/t54b/s299-bauble-orient.png) our middle
+  glyphs read w e n 3 . in the CORRECT order - a u-flip would reverse that verified order into a visibly
+  wrong mirror. The "mirror" reading (s297, s298, and my own first look at the 10x crop) was the first and
+  last glyphs compressing into the sphere's silhouette roll: the band wraps +-48.5 deg (width 34 on R 20.1),
+  cos-compressed at the ends, and at 4 px/glyph with JPEG+DoF the compressed Q and 7 read as wrong-order
+  shapes. Ink contrast and glyph size measured EQUAL to the original (ink-minus-band ~(80,110,100) both).
+  Probes: out/bauble-{mirror-test,notch,notch2,big,id,id2,basis2,corr}-eval.js (the notch/big/corr probes are
+  DEAD ENDS - setShown resets .visible each seek so hide-tests are invalid, and 6x text scale + profile
+  correlation drown in band noise; kept for the record). Do NOT re-open; do NOT flip u.
+- s299 (T54): the house show gate was CONSIDERED AND REJECTED: at f532 the ORIGINAL shows the house at the
+  left edge (out/t54b/dw532-left.png), so hiding the map house before f534 would delete a matching object;
+  the 528 sliver is our house ~100 px low peeking below the gate cloth's bottom edge - a screen-path error
+  (dy shrinks with depth: +100 at 528/532, +66 at 534, +46 at 537, 0 at 553/S17), handed to T58.
+- s299 (T54): the wreath was NOT re-opened despite a fresh look showing a thinner, spikier hoop with a
+  detached lower-arc fragment than the original's filled donut (out/t54b/dw544B/553B/594B/618B row 3): three
+  sessions of levers are closed and the shape gate's aspect margin is ~1% at 534; handed to T59 with the
+  dense-measure gotcha attached.
+- s299 (T54): T54 ticked DONE on its Done-when (check 68/68 + the six frames looked at one thing at a time;
+  the six B rows re-looked because the wreath changed in s298, 528C/532C/594C this session, A rows and the
+  other C rows code-unchanged since their s295-s297 looks). Residuals moved to T58 (house+stocking mid-leg
+  path) and T59 (wreath map-distance look); the accepted-looks list keeps the rest.

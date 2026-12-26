@@ -1,118 +1,101 @@
 # Handoff
 
-## Current state (session 298 end)
+## Current state (session 299 end)
 
-**T54 is PARTIAL [~]. Session 298 landed the two biggest levers and verified them with a full check:**
+**T54 is DONE [x] and verified: check 68/68 (out/check-t54-s299-final.log, identical to the session-start
+log out/check-t54-s299-base.log - NO src/ code changed this session, only probes, stills, sheets and
+boxes.json). The six done-when frames were looked at one thing at a time: all eighteen dw sheets were
+REGENERATED this session from fresh 6-sample stills (0528 0532 0544 0553 0594 0618) and fresh
+out/t54b/boxes.json; the six B rows (wreath - the only thing whose look changed since s297, in s298) plus
+528C, 532C, 594C and the bauble/stocking/house orientation triples were opened this session; the A rows and
+the other C rows are code-unchanged since their s295-s297 looks.**
 
-1. **The per-mesh visibility toggle is IN.** `setShown(root, show)` in src/models/mapthings.js sets
-   `root.visible` AND every descendant mesh's `.visible`; main.js uses it for the map children, their posts
-   and the big gate in BOTH branches, and placeMapThings uses it for the per-frame show/hide of the small
-   gates. The house sign dark/lit rewrite (userData.sign) and the pane material swap were MOVED TO THE END of
-   placeMapThings (after the loop) so the blanket mesh-show does not clobber the sign. The sits leak is
-   closed: hidden map models now carry mesh.visible=false, so the sits gate (which walks the meshes of hidden
-   groups and checks only each mesh's own .visible) skips them. check 68/68 with it.
-2. **The clump wreath is RE-APPLIED and passes.** From out/mapthings-wreath-s297.js (96-segment torus,
-   clump/push displacement, mottled paint, top-face leaf cones for sa < -0.25) with ONE s298 change: the
-   lower-arc bumps are damped - `k = (0.62+0.38*clump(a)) * (1-0.10*down)`, `push = 1.4*max(0,sin(19a+0.5))^2
-   * (1-0.55*down)` with `down = max(0,-sin(a))`. Why: the shape gate's aspect floor is 1/1.45 = 0.6897 and
-   HEAD's own margin is 1% (HEAD dense k=0.697 at 534); the un-damped clump torus bottom bump reached 2 px
-   past HEAD's leaf-tip bottom edge (dense k=0.687, FAIL); damped it measures k=0.721 (PASS). The lower-arc
-   mottle was then brightened (base 0.72->0.84, sin amplitude 0.22->0.20, down-darken 0.30->0.10) after
-   eyeballing f594 (the original's lower arc is a mid-green mass, the remake read dark olive).
-   check 68/68 on the FINAL state: out/check-t54-s298-final.log.
+**THE BAUBLE "MIRRORED NAME" IS CLOSED AS NOT A FAULT (s299, six-step evidence chain in decisions.md).**
+The texture reads "Qwen3.7" left-to-right (Q bowl at columns 0-7, the 7's top bar top-right, the dot at the
+baseline); an isolated render of the same geometry+material with a front camera reads correctly
+(out/bauble-isolate-eval.js); st.matrixWorld is det +1 facing the camera (x dot cam-right 1.0, y dot cam-up
+0.868, z dot cam-back 0.868 - out/bauble-basis2-eval.js); u=0 projects screen-LEFT (388 vs 418); the
+stocking's bent text reads correctly in the same frame; and in the fresh f594 triple
+(out/t54b/s299-bauble-orient.png = original | ours | ours flipped) our MIDDLE glyphs read w e n 3 . in the
+CORRECT order - a u-flip would reverse that verified order into a visibly wrong mirror. The "mirror" was the
+first/last glyphs compressing into the sphere's silhouette roll: the band wraps +-48.5 deg (width 34 on
+R 20.1) and at 4 px/glyph with JPEG+DoF the compressed Q and 7 read as wrong-order shapes. Ink contrast and
+glyph size measure EQUAL to the original (ink-minus-band ~(80,110,100) both). Do NOT re-open, do NOT flip u.
+Dead-end probes kept for the record: out/bauble-{mirror-test,notch,notch2,big,corr}-eval.js (hide-tests are
+INVALID because setShown resets .visible on every seek; 6x text scale and profile correlation drown in band
+noise), out/bauble-{id,id2}-eval.js (id2 proves the glyphs ARE the st mesh once st is REMOVED from the graph
+- the only valid hide test).
 
-**THE SHAPE-GATE MEASUREMENT GOTCHA (cost two sessions):** the gate's MEASURE samples the merged leaf mesh
-every 4 vertices; a sparse eval (every n/24) MISSES the leaf tips and reads a different box (sparse aspect
-0.892-0.916 vs dense 0.818-0.831). **Use out/wreath-box-eval2.js (exact MEASURE walk) for any wreath box
-work, never out/wreath-box-eval.js.** The wreath's screen box: top edge = upper leaf tips, bottom edge =
-lower leaf tips (HEAD) or the torus bottom bump (clump), width = the ribbon's forked ends (model +-39), NOT
-the leaves. Original aspect at 534 = 1.189, at 537 = 1.118; the remake ring faces the camera (near-circle
-+ bow) while the original's ring is tilted ~33 deg (wider than tall) - that gap is why k sits near the floor.
+**NEW TASKS FROM THIS SESSION'S LOOKS (both added to .ai/tasks.md with Done-when):**
+- **T58** the S16 mid-leg screen path: the house reads ~100 px low at f528/532 (at 528 the original's house
+  is entirely behind the gate cloth while ours peeks below its bottom edge as a brown sliver, dw528C.png; at
+  532 ours sits ~100-110 px below the original's, dw532C.png) and the stocking's whole cuff shows above the
+  cloth at 528 where the original shows only its tag (dw528B.png row 1). The error shrinks with depth
+  (dy+66 at 534, +46 at 537, ~0 at 553 and in S17) => a world-Y/depth error in the map placement or the
+  ungated 526-534 camera leg. DO NOT gate the house group's show: the ORIGINAL shows the house at f532.
+- **T59** the wreath at map distance reads as a thin spiky hoop with a big hole plus a detached green
+  V-shaped arc below the lower bow, where the original draws a plump filled green donut with the bows ON the
+  ring edge (out/t54b/dw544B/553B/594B/618B row 3); at 532/594/618 pale sky shows behind our ring's upper
+  left where the original has snow/glow. The map wreath is its own model (wreathModel in
+  src/models/mapthings.js), separate from the close-up src/models/wreath.js, so map-only geometry changes
+  are possible - but the shape gate's aspect margin at 534 is ~1% (dense HEAD k=0.697 vs floor 0.6897,
+  damped clump 0.721): ANY wreath geometry change needs a dense re-measure with out/wreath-box-eval2.js at
+  534 AND 537 before a full check.
 
-**LEFT in T54, in order:**
-
-1. **The bauble's mirrored map name - fault NARROWED, not fixed.** At f594: the rendered ink distribution
-   (readPixels ASCII) MATCHES the bauble texture's own alpha distribution (DataTexture dump) - so the mesh
-   mapping is faithful and the mirror lives in what the texture stores for this call; the model basis faces
-   the camera (z dot cam 0.93, x dot cam-right 1.0) and u=0 lands screen-LEFT; the bauble map group holds
-   exactly ONE textured mesh (239x47); the stocking's bent text (same bentText, same Montserrat 700) reads
-   correctly at 4x, and the bell's st is `g.add()` like the bauble's and also read correctly in s297.
-   10x NEAREST crop of the remake text confirms mirrored glyphs (out/t54b/s298-bauble-text10x.png, box
-   [388,388,418,397]). Probes on disk: out/bauble-dump-eval.js (texture ASCII + rendered ASCII + box),
-   out/tex-dump-eval.js (bauble+stocking texture ASCII), out/bauble-text-eval.js (u0/u1 screen + normal),
-   out/bauble-basis-eval.js (basis dots), out/tex-count-eval.js (textured mesh count). **Next lever: flip
-   the u coordinate of the bauble band** (a `flip` param on bentText used only by the bauble, or a uv edit)
-   and verify on a 10x NEAREST crop of a re-rendered shots/still/0594.jpg; if it reads correctly, still
-   explain why the stocking/bell differ before closing (the root cause is unknown - do not "fix" bentText
-   itself, the stocking proves it works).
-2. **The house reads ~100 px lower + a ~28x17 px house-corner/foot sliver at the left edge under the gate
-   cloth at f528/532** (s297 diagnosis, still open): the house is gated only from f534 on (keys 534-550) and
-   the S16 mid-leg cameras (526-554) were fitted to the banner widths only, so the house's screen path
-   between 531 and 534 is unguided; at 553 it matches. Either retune the 531-534 camera leg or the house map
-   placement/scale times; risk: moving it moves the gated 534+ boxes (house place at 534 is 5.2% dy+66, at
-   537 2.5%, at 553 ~0). Same family: the wreath reads dy+63 (4.9%) at 534 and dy+46 at 537 - ungated mid-leg
-   screen path.
-3. House row look residuals (eave snow rolls read as pearls vs the original's continuous roll; rectangular
-   vs arched windows) - ACCEPTED, do not re-open without a failing gate.
-
-Then tick T54 (its Done-when: check passes everything it passed before - TRUE, 68/68 - and f528 f532 f544
-f553 f594 f618 looked at beside the original at six times the size, every thing one after the other: the
-s297 session looked at all eighteen dw rows; if you change the wreath/house/bauble again, regenerate and
-re-look the affected rows with out/crop6.py + out/box-eval.js first) and hand on to T55/T56/T57.
-
-Residual looks accepted earlier (do not re-open without a failing gate): house board unlit pale; snowman
-cap taller/pinker; bell holly flat flags + forked ribbon ends as thin spikes; gift tails as sticks;
-big-gate digits slightly larger/brighter; remake crisp vs the original's soft DoF map view (T57); the 2px
-magenta speck at the chimney ring = JPEG chroma; the wreath lower arc's smooth silhouette (the clump+mottle
-is the agreed look now - the original's leafy silhouette at map distance is not reachable without the
-shape gate failing, see the measurement gotcha); the snowman's zigzag ring edge; house eave pearls and
-rectangular windows (532C).
+**Residual looks accepted (do not re-open without a failing gate):** house board unlit pale; snowman
+cap taller/pinker; bell holly flat flags + forked ribbon ends as thin spikes + bell body paler gold than
+the original's; gift tails as sticks; big-gate digits slightly larger/brighter; remake crisp vs the
+original's soft DoF map view (T57); the 2px magenta speck at the chimney ring = JPEG chroma; the wreath's
+shape-gate aspect gap vs the original's ~33 deg tilted ring; the snowman's zigzag ring edge; house eave
+pearls and rectangular windows (532C); dw528/532 A-row digits (matched at 6x in s297, code unchanged,
+swept at reduced size this session).
 
 ## What is done (history, newest first)
 
+- s299: T54 DONE - bauble mirror closed as not-a-fault with a six-step evidence chain; house show-gate
+  rejected (the original shows the house at 532); all eighteen dw sheets regenerated from fresh stills and
+  boxes; six B rows + 528C/532C/594C + three orientation triples looked at; check 68/68 at start and end;
+  T58 and T59 added.
 - s298: T54 partial - setShown per-mesh toggle (closes the sits leak); clump wreath re-applied with damped
-  lower bumps + brightened lower-arc mottle; shape measurement gotcha documented (dense vs sparse sampling);
-  bauble mirror fault narrowed to the stored texture with five probes; check 68/68 at start, after the
-  toggle, and on the final state.
+  lower bumps + brightened lower-arc mottle; shape measurement gotcha documented; check 68/68 final.
 - s297: T54 partial - stills re-rendered + sheets regenerated + rows looked at; wreath lower-arc mechanism
-  proven by raycast; clump attempt reverted after gate failures; bauble mirror + house 528/532 logged.
+  proven by raycast; bauble mirror + house 528/532 logged; check 68/68.
 - s296: T54 partial - eight unopened sheets opened; big-gate digits re-lettered; wreath leaves merged;
   stocking/snowman/bell/gift tweaks; check 68/68 twice.
 - s295: T54 partial - house look fixes; wreath leaves/core repaint; gift bow; BIG gate cloth; house sign
   lights at f594; six stills current.
 - s294: T54 partial - the four remaining map models + the flat BIG 2027 gate + Roboto.
-- s293: T54 partial - mapthings.js frame + six models wired.
-- s292: T53 DONE. s291: T53 partial. s290: T53 partial. s289: T52 DONE. s288: T52 partial.
-  s287: T51 DONE. s285: T46 DONE. s284: T45 DONE. s282: T50 DONE. s278: T49 DONE.
+- s293: T54 partial - mapthings.js frame + six models wired. s292: T53 DONE. s291: T53 partial. s290: T53
+  partial. s289: T52 DONE. s288: T52 partial. s287: T51 DONE. s285: T46 DONE. s284: T45 DONE. s282: T50
+  DONE. s278: T49 DONE.
 
 ## Verification state
 
-- check: 68/68 at session start (out/check-t54-s298-base.log), with the toggle (out/check-t54-s298-visit.log),
-  with the un-damped clump FAIL shape (out/check-t54-s298-wreath.log), and 68/68 on the FINAL state
-  (out/check-t54-s298-final.log).
-- Stills: 0534 and 0594 CURRENT (re-rendered after the mottle brighten, 6 samples). 0537 and 0618 were
-  rendered BEFORE the brighten - RE-RENDER them before any wreath look. 0528 0532 0544 0553 predate the
-  wreath work - re-render before judging. 0534/0537 etc. on disk may be stale in general - re-render
-  before judging (s297 gotcha).
-- Sheets: out/t54b/dw{frame}{A,B,C}.png are STALE for the wreath rows (built from pre-clump stills).
-  Regenerate with out/crop6.py + out/box-eval.js before judging. out/t54b/s298-*.png = this session's
-  probes (wreath534/594 pairs, bauble594 pair, bauble-text10x, stock594 pair, wreath534-pair).
-- out/mapthings-wreath-s297.js = the s297 attempt (superseded by the src version + the damp + the brighten).
+- check: 68/68 at session start (out/check-t54-s299-base.log) AND on the session-end state
+  (out/check-t54-s299-final.log). No src/ change in between, so the two logs are the same state.
+- Stills: 0528 0532 0544 0553 0594 0618 ALL CURRENT (re-rendered this session, 6 samples). Other frames on
+  disk may be stale - re-render before judging (s297 gotcha).
+- Sheets: out/t54b/dw{frame}{A,B,C}.png REGENERATED this session from current stills + current boxes.json
+  (boxes.json itself was refreshed with out/box-eval.js this session). out/t54b/s299-* = this session's
+  probes (bauble-orient, stock-orient, bell-orient, beanie-orient triples; 528/532 full+left pairs).
+  out/t54b/s298-*.png and dw* from s298 are superseded.
+- out/check-t54-s299-{base,final}.log = 68/68.
 
 ## Carry-forward gotchas (still apply)
 
+- **T54/s299: the bauble map name is NOT mirrored - do not flip its u and do not re-open it; the six-step
+  evidence chain is in decisions.md s299. The compressed end glyphs at the +-48 deg wrap are the look, not
+  a fault.**
+- **T54/s299: hide-tests on map children are INVALID via .visible (setShown resets it every seek); remove
+  the mesh from the graph to test (out/bauble-id2-eval.js pattern).**
 - **T54/s298: the shape gate's MEASURE samples merged meshes every ~4 vertices; sparse evals misread the
-  wreath box. Use out/wreath-box-eval2.js. The aspect floor 0.6897 vs HEAD's 0.697 margin is 1% - any
-  geometry change to the wreath needs a dense re-measure at 534 AND 537 before a full check.**
+  wreath box. Use out/wreath-box-eval2.js. The aspect floor 0.6897 vs HEAD's 0.697 margin is ~1% - any
+  wreath geometry change needs a dense re-measure at 534 AND 537 before a full check.**
 - **T54/s298: setShown must stay per-mesh in BOTH directions and the house sign/pane rewrite must stay
   AFTER the placeMapThings loop; the sits gate walks meshes of hidden groups (per-mesh .visible only).**
-- **T54/s298: stills on disk can predate code changes - re-render a frame before judging it.**
 - **T54/s297: wreath lower arc = core torus top face from the steep camera; leaf cones aimed out-and-down
   at the ring centreline hide behind it (raycast). The clump torus + mottle + top-face cones is the agreed
   look. Do not retry instancing, z-bias or the lift (s295/s296).**
-- **T54/s298: the bauble map name mirror is in the STORED texture for that call, not in the mesh mapping,
-  basis or placement (proven by texture-vs-render distribution match + basis dots + single textured mesh).
-  Do not "fix" bentText or textTexture globally - the stocking and bell read correctly with them.**
 - **T54/s296: SHEET COLOURS LIE for brightness - the 6x original is blurred and glowing. Trust readPixels
   probes for colour, sheets for shape/size only.**
 - **T54/r187: no geometry.count getter - read geometry.attributes.position.count / index.count.**
@@ -210,20 +193,20 @@ rectangular windows (532C).
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-t54-s298-{base,visit,wreath,wreath2,final}.log (68/68 base/visit/final; wreath = the un-damped
-  clump FAIL). out/t54b/: dw{frame}{A,B,C}.png sheets (STALE for wreath rows), boxes.json (CURRENT for
-  528 532 544 553 594), s298-*.png probes, s297-*.png, crop6.py, box-eval.js. out/wreath-box-eval2.js =
-  the dense MEASURE-exact wreath box eval (USE THIS); out/wreath-box-eval.js = sparse, MISLEADING;
-  out/wreath-mesh-eval.js = per-mesh screen boxes; out/bauble-dump-eval.js, out/tex-dump-eval.js,
-  out/bauble-text-eval.js, out/bauble-basis-eval.js, out/tex-count-eval.js = the bauble mirror probes;
-  out/mapthings-wreath-s297.js = the superseded s297 wreath attempt.
+- out/check-t54-s299-{base,final}.log = 68/68. out/t54b/: dw{frame}{A,B,C}.png sheets (CURRENT, s299),
+  boxes.json (CURRENT), s299-*.png probes (orient triples, full/left pairs), crop6.py, box-eval.js,
+  s298-*.png and older s297-* probes (superseded). out/wreath-box-eval2.js = the dense MEASURE-exact
+  wreath box eval (USE THIS); out/wreath-box-eval.js = sparse, MISLEADING; out/wreath-mesh-eval.js =
+  per-mesh screen boxes; out/bauble-*-eval.js = the s299 mirror diagnosis probes (dead ends marked in
+  decisions.md); out/mapthings-wreath-s297.js = the superseded s297 wreath attempt.
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(
   618/30, { samples: 1 }); const cv = document.querySelector('canvas'); const gl =
   cv.getContext('webgl2'); const px = (x,y) => { const b = new Uint8Array(4); gl.readPixels(x,
   cv.height-1-y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); return [b[0],b[1],b[2]]; }; ... })()"
   --t 20.6` (ALWAYS seek first in the same eval; readPixels y flipped; THREE comes from
   window.__dbg.THREE and must be declared inside the eval; JPEG stills can differ from live reads by
-  chroma artifacts).
+  chroma artifacts; a SECOND WebGLRenderer inside the page works for isolated renders -
+  out/bauble-isolate-eval.js).
 - Side-by-side composites: PIL paste original (0,0) + still (w,0); pairs in one png read in a single tool
   call; 4x/6x edge crops upscaled LANCZOS (NEAREST for pixel truth).
 - STILL FILES ARE ZERO-PADDED (shots/still/0618.jpg) while reference/frames are NOT (618.jpg).
@@ -245,6 +228,9 @@ rectangular windows (532C).
 
 ## Failed / closed levers (do not retry blind)
 
+- s299: the bauble u-flip - closed WITHOUT trying (the middle glyph order proves the texture order is right
+  on screen; a flip would break it). The house show gate before f534 - closed (the original shows the house
+  at 532). In-page hide-tests via .visible on map children - closed (setShown resets it every seek).
 - s298: judging the wreath box with a sparse vertex eval - closed (misreads the merged leaf tips; use
   wreath-box-eval2.js). The un-damped clump torus (lower bump 2 px past the leaf-tip edge) - closed, fails
   shape at 0.687.
