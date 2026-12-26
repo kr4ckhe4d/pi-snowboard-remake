@@ -1428,6 +1428,17 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   14.5, was 26), goggles 3 -> 1 miss, posture 2 -> 1, no new failing line (out/check-t15w-s135-run1.log).
   LEFT: the size/height rounds (build / headLift per key frame, then re-solve gaze) for the rider
   gate (14/85 fails), and the geometry work split into T15w2 (portrait 11.6 vs 11.2).
+  NOTE session 136 PARTIAL: the size/height round 1 is LANDED. `scripts/size-probe.mjs` (new) measures
+  head/board boxes + build/headLift + the headLift sensitivity (px per unit) for every key frame of
+  the affected shots in one page session. build was divided by k at the 11 NON-spin rider frames
+  (77,90,114,120,204,231,239,291,339,342,393; neighbours pinned with an extra key so only the target
+  frame moves) and headLift shifted by -dy/sens to undo the place the build scaling introduced. The
+  spin frames 348/354/357 are deliberately SKIPPED (their k oscillates 1.21/0.82/1.21 with the spin
+  orientation = the f348-350 residual, T15w2; a build fix would need 0.83/1.89/0.83 = huge pops).
+  After round 1 the 11 frames read k 0.86-1.14 (all in band) and dy ~0 except f77 (re-centred to
+  headLift -0.097). NOT done: the gaze re-solve (build/headLift moved the head - face may be stale),
+  the FULL check (pops/posture/legs/place unverified), rounds 2-3 to centre f90 k0.86 / f393 k1.14,
+  and the done-when compare sheets. See handoff.
 - [ ] **T15w2 The head's geometry: the wider face, the chin slide, the upright spin body.** (split
   of T15w session 135; the solve/typing part of T15w is done, this is the model-and-rig part)
   - Face proportions at f120, percent of the head box x from the left y from the top (task text):
