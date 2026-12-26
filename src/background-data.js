@@ -84,6 +84,21 @@ export const BG = {
 // height), from the T18b task text; nothing between x -25 and +10 that is nearer than z -54
 // stands on the open slope at f426/f444. The left wood is the dark look; the far row and the
 // right pair are the snowy look.
+// T18h: S12's near right hill - the smooth white dome the original's high view shows on the
+// right of the groove at f393-404 (it occludes the far row there). The original's dome slides
+// left because its camera pans; my S12 camera never yaws, so the dome hangs on the camera and
+// turns by `turn` (degrees about the camera, the T18b stay allowance for hills) to land on the
+// measured dome/gap u-ranges: 0.5-1.0 at f393, 0.33-0.78 at f399, 0.22-0.44 at f405. f0/f1 =
+// the frame window: full at f0, sunk to 0 over the four frames before f1. f1 is 404, not 414:
+// at f405/f414 the original shows the far row at the RIGHT (and its left is open snow, where my
+// left wood is the residual), so a dome up there would hide my matching row.
+export const S12_HILLS = [
+  {
+    x: 6.0, z: -30, s: 3.4, sy: 2.1, f0: 393, f1: 404,
+    turn: [[393, -3.2], [399, -7.5], [405, -12.9], [414, -14]],
+  },
+];
+
 export const S12_TREES = [
   { x: -9.5, z: -54, s: 4.6, dark: true },
   { x: -12.5, z: -60, s: 5, dark: true },

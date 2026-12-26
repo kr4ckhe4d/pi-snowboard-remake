@@ -4301,3 +4301,26 @@ S14 f477 row width -> T21 review.
   than a thin line at any foot.
 - Skipped the stocking's "mean of corner normals" post-step (the 14-step bevel already rounds the
   edges; not worth the regression risk) and left the snow albedo / cuff / knit albedos pinned.
+
+## s225 - T18h, S12's dome
+- PROVEN (scripts/t18h-fit.py, camera matrices from one eval dump out/s12-cams.json): a STATIC
+  world hill cannot both cover the far row's right wall at f393-405 and be gone by f414/f426
+  with my S12 cameras: they never yaw (look x tracks cam x at every key), so a hill's screen u
+  only drifts with camera travel; the original's dome slide is a PAN artifact. No (x,z,s,sy)
+  satisfies the task's four u-ranges statically (f393 wants centre u ~0.75-0.9, f405 ~0.3;
+  lateral exit at f426/444 needs x > 14 which is out of frame at f393).
+- CHOSEN: dome = S12_HILLS in src/background-data.js, pushed like the BG hills (sphere, y
+  -s*sy*0.3, nofill, fogKeep) but hanging on the camera with a `turn` track (degrees about the
+  camera, the T18b stay allowance for hills) + a frame window f0 393 / f1 404 (sunk over
+  400-403). turn lands centre u at 0.75 / 0.55 / 0.30 for f393/399/405 (the measured
+  dome/gap ranges); s 3.4, sy 2.1 (cap h 5.0 hides the wall top, gate-visible v 0.16).
+  f1 404 not 414: at f405/414 the original shows the far row at the RIGHT and my far-right
+  row matches it there, so a dome up would hide a match.
+- VERIFIED before the turn track: static s 7.0 f1 404: check 66/67 (only colour f49 17.1, the
+  pre-existing T18c excuse), forest weakest 0.77, skyline S12 d (6.07+2.14)/2 = 4.1, stay 1 miss
+  (the dome's sink, cap 2), compare S12-1/2 looked at: dome on the right at 393/399, gone 414+,
+  dive frames clean. NOT re-run since the turn track (only eval smoke: dome swings, sinks, no
+  errors): next session compare S12 + full check first.
+- Residuals accepted: my dome reads taller than the original's at f393 (hiding the wall forces
+  the top above it); the original's spruce at u ~0.65 above its dome has no counterpart; my
+  left-wood wall at f405-414 upper left is pre-existing (forest gate tolerates).

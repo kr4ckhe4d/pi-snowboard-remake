@@ -2684,6 +2684,16 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   Done when: `check` still passes skyline, forest, trees and every line that passes at session
   start, and compare S12 f393/f399/f405/f414 show the dome sliding left like the original's with
   the far row visible behind/above it where the original has it.
+  NOTE session 225 PARTIAL: the dome is built (S12_HILLS in src/background-data.js; background.js
+  pushes it like the BG hills and hangs it on the camera with a turn track + frame window f0 393 /
+  f1 404). PROVEN infeasible as a STATIC hill (scripts/t18h-fit.py + out/s12-cams.json, decisions
+  s225): my S12 cameras never yaw, so no (x,z,s,sy) hits the four u-ranges; the turn track (the
+  stay allowance for hills) does. Verified with s 7.0 static f1 404: check 66/67 (only the
+  pre-existing colour f49), forest 0.77, skyline S12 4.1, stay 1 miss (the sink, cap 2), compare
+  sheets looked at. The turn-track version (s 3.4, sy 2.1, turn -3.2/-7.5/-12.9/-14 at
+  393/399/405/414) is on disk with only an eval smoke: NEXT = compare S12 (look at 393/399/405:
+  dome centre u ~0.75/0.55/0.30, gone by 405) then full check (skyline/forest/trees/stay must
+  hold; stay may carry the sink miss), then tick.
 - [ ] **T19 Review S01 to S06.** Shot by shot: `compare`, `strip`, `still --samples 48` of the best and the worst
   frame; fix what keeps the shot below 4 in any line of the rubric.
   SEEN FROM OUTSIDE at 21:25, look at these first: S02 the rider is almost black and the sun is missing (original:

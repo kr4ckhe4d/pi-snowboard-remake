@@ -9,7 +9,7 @@
 // (src/background-data.js holds the measured lists); S01, S02, S16 and S17 stay as they were.
 // No cast shadows from these far ones - the shade on the snow comes from the shade spots.
 import * as THREE from "three";
-import { BG, S12_TREES } from "./background-data.js";
+import { BG, S12_TREES, S12_HILLS } from "./background-data.js";
 import { PARTS, treeGeometry, lookMaterials, treeYaw } from "./models/tree.js";
 import { shadeFill } from "./shadefill.js";
 import { SHOTS, track } from "./timeline.js";
@@ -60,6 +60,20 @@ function build(mod, scene, snowColor) {
     // S12 has its own list: places in the world as the shot has them, static, no turn
     for (const t of S12_TREES) entries.push({ x: t.x, z: t.z, s: t.s, sx: 1, look: t.dark ? "dark" : "snowy" });
     g.userData.static = true;
+    // T18h: the near right hill (the dome of f393-413), pushed like the BG hills: sphere, y
+    // -s*sy*0.3, fogKeep, nofill; windowed by frame (updateBackground) because the original's
+    // dome slides with its pan and mine has to leave before the far row reads at the right
+    // again (f405+) and keep the f426/444 open slope - a static hill cannot do both with this
+    // camera (decisions s225)
+    g.userData.hills = S12_HILLS.map(h => {
+      const m = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 24, 16),
+        new THREE.MeshStandardMaterial({ color: new THREE.Color(snowColor).multiplyScalar(mod.snow ?? 1), roughness: 1, userData: { nofill: true, fogKeep: true } })
+      );
+      m.receiveShadow = true;
+      g.add(m);
+      return { m, ...h, turn: track(h.turn) };
+    });
   } else {
     const spec = BG[mod.id];
     const from = SHOTS.find(s => s.id === mod.id).from;
@@ -113,7 +127,21 @@ export function backgroundGroup(mod, scene, snowColor) {
 // the first and after the last (track() clamps). S12's list is placed in the world: no turn.
 export function updateBackground(mod, camera, tf) {
   const g = bgCache.get(mod.id);
-  if (!g || g.userData.static) return;
+  if (!g) return;
+  // T18h: the S12 dome's frame window: full until four frames before f1, then sunk to 0
+  if (g.userData.hills) for (const hl of g.userData.hills) {
+    const t = Math.max(0, Math.min(1, (hl.f1 - tf) / 4));
+    const w = t * t * (3 - 2 * t);
+    const s = hl.s * w;
+    hl.m.visible = w > 0.002;
+    hl.m.scale.set(s, s * hl.sy, s * 0.8);
+    // T18h: the dome hangs on the camera and turns by hl.turn (the stay allowance for hills),
+    // so it lands on the original's dome/gap u-ranges although my camera never yaws
+    const dx = hl.x - camera.position.x, dz = hl.z - camera.position.z;
+    const d = Math.hypot(dx, dz), b = Math.atan2(dx, -dz) + hl.turn(tf) * DEG;
+    hl.m.position.set(camera.position.x + d * Math.sin(b), -s * hl.sy * 0.3, camera.position.z - d * Math.cos(b));
+  }
+  if (g.userData.static) return;
   const e = camera.matrixWorld.elements;
   g.rotation.y = g.userData.turn(tf) * DEG - Math.atan2(-e[8], e[10]);
   g.position.set(camera.position.x, 0, camera.position.z);
