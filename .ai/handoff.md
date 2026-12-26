@@ -1,64 +1,71 @@
 # Handoff
 
-## Current state (session 324 end)
+## Current state (session 325 end)
 
-**T69b2 is PARTIAL. `node tools/film.mjs check` = 69 PASS / 0 FAIL (out/check-t69b2-r2.log, run
-AFTER the last geometry edit; the session-start baseline out/check-t69b-r1.log was also 69).**
+**T69b2 is PARTIAL. `node tools/film.mjs check` = 69 PASS / 0 FAIL (out/check-s325-r1.log, run
+AFTER the last edit; the session-start baseline out/check-s325-base.log was also 69).**
 
-**T69b2 (the map trees' last shade), three surfaces changed:**
-1. `src/shots/s16.js` AND `s17.js` map light line, kept IDENTICAL: sunInt 3.75 (was 3.487),
-   fillInt 1.50 fillColor #fff0e6 (was 1.10 #fff0e6), skyInt 0.52 (was 0.479), hemiInt 0.40
-   (was 0.504), ambInt 0.10 (was 0.148), sunShadow 1.0 (was 0.95), skyShadow 0.60 (was 0.30).
-   The hemi/amb cut + sunShadow 1.0 darken the stand-ins' cast wedges (they were ~20% light);
-   the warm fill desaturates them back toward the original's blue-gray (their shadow reads
-   B-R +14..+33, ours read +41 with pure blue ambient).
-2. `src/models/tree.js` mapTreeGeometry: a TINT table turns the painted vertex shade from grey
-   into a hue ramp (stops on the powered shade value):
-   [0.00, 0.80, 0.86, 1.26] [0.35, 0.82, 0.88, 1.22] [0.75, 1.02, 1.01, 0.99] [1.20, 1.10, 1.08, 1.06];
-   shade() now returns [r,g,b] (ring rows and the cap push three components). Crease dip -0.14 ->
-   -0.28 sin(pi t); middle row multipliers lerp(0.78,0.6) -> lerp(0.72,0.56). LOBES WIDENED:
-   first-row hw (pi/L)*rng(1.20,2.20) (was 0.70-1.35), second row hw rng(0.50,0.88) (was 0.30-0.52),
-   hf rng(0.45,1.35) (was 0.65-1.2), hh x1.5, noise .035 sideways / .022 up (was .03/.016).
-   Reason (decisions s324): the popcorn lobes left holes in the silhouette through which the
-   SHADOWED GROUND showed inside the tree mass; the wider scallops make the tree one solid mass
-   like the original's rose cluster. Snow albedo stays #cfc8c2; needles #54574c; cone #2c3128.
-3. Percentiles at f594 (out/t69b-pct.py on the 8-sample still) vs the TASK's six triples:
-   L (94,90,105) (117,114,131) (153,138,141) vs (88,90,104) (112,117,137) (128,132,152);
-   R (142,126,136) (136,146,173) (183,165,165) vs (119,122,136) (159,153,153) (204,194,189):
-   median |delta| 5.7%, worst 19.5% (L p70 R +19.5 and R p30 R +19.3: our warm shadow-side /
-   sunlit-fringe band; R p50 the wedge still -14.5 R / +13.1 B; R p70 the lit lobes -10..-15).
-   The session's baseline (s323 end) read median ~10-12% with the L window +10-16% light.
+**T69b2 (the map trees' last shade), session 325 ran eight single-lever rounds at f594
+(one edit -> 8-sample still -> out/t69b-pct.py + the new out/t69b2/bands.py per round).
+KEPT: the mid tint stop (0.35) cooled to (0.78, 0.86, 1.26) - it fixed the two ~19% warm-band
+cells (L p70 R +19.5 -> +4.7, R p30 R +19.3 -> +4.2); max |delta| 19.5 -> 15.5, median ~6.
+REVERTED (all measured, all regressed or unmoved): sunWobble 0.16; a per-shot skyWobble 0.14
+(film.js now reads `mod?.skyWobble ?? 0.035` - the hook STAYS for T70, no shot sets it);
+skyShadow 0.90; fillInt 1.30; sunInt 4.10; the 0.75 tint stop cooler; the dark tint stop x0.85.
+The map light line (s16 AND s17 identical) is back to the s324 values: sunInt 3.75, fillInt 1.50
+#fff0e6, skyInt 0.52, hemiInt 0.40, ambInt 0.10, sunShadow 1.0, skyShadow 0.60, sunWobble 0.09.
+tree.js TINT = [0.00, .80, .86, 1.26] [0.35, .78, .86, 1.26] [0.75, 1.02, 1.01, 0.99]
+[1.20, 1.10, 1.08, 1.06]. f594 percentiles (8-sample) vs the task's triples:
+L (86,91,110)(117,114,125)(134,141,167) R (124,129,149)(139,145,171)(181,164,170) - see the
+NEXT STEP for what is actually left (the points lie; the bands do not).**
+
+**The s325 measurement insight (decisions s325): the percentile POINTS p30/p50/p70 are single
+pixels and flip identity between sample counts (L p30 read (86,91,110) at 8 samples and
+(91,91,81) at 48 with identical code). The BAND MEANS (out/t69b2/bands.py: four luminance bands
+per window) are stable and are the signal to steer by. Stable residual gaps vs
+reference/frames/594.jpg bands: L p00-30 (71,67,83) vs (54,55,68) and R p00-30 (96,91,103) vs
+(81,82,91) - our creases and wedge core ~15 units too light and warm; R p50-70 (159,150,162)
+blue 0.35 vs (185,176,172) blue 0.16 - we miss the original's warm lit-fringe band (its soft
+wedge edge, T70); R p70-100 (205,191,192) vs (217,207,201) - wedge drag on the top band, while
+the bare lit ground (hide-test) 218,205,207 ALREADY matches the original's top band.**
 
 ## NEXT STEP
 
-1. **T69b2 tail** - the remaining off cells: L p70 / R p30 warm band (+19% R) and the R window's
-   wedge (p50) + lit lobes (p70). The sorted populations INTERLEAVE: every knob reshuffles which
-   population lands at p30/p50/p70 (rounds 10-11 proved it), so change ONE lever at a time and
-   re-probe with out/t69b-pct.py after an 8-sample still of f594. Untried levers: a slightly cooler
-   mid tint stop (0.35) for the warm band; sunInt or the bright tint stop (1.20) for R p70; the
-   wedge's desaturation via fillInt (1.50 was good for hue in round 2 at 1.70).
+1. **T69b2 tail, the wedge-core chain (untried, derived in s325): darken the stand-ins' wedge
+   core ~15-20 units so its mid-tones leave the top band - cut hemiInt (the wedge's floor is the
+   unshadowed fill+hemi+amb: skyShadow and fill moves barely touched it) and give the tree shade
+   side its value back through the map look's fillEm (fillT 0.028 -> ~0.06; the stand-ins are NOT
+   shadeFilled, so their wedge does not rise with it). Probe with bands.py, not the points. The
+   R p50-70 warm fringe needs T70's soft wedge edge (the skyWobble hook is in film.js for it).**
 2. Then T69c (src/models/mapthings.js, eight presents, exact colours; look at each at 6x beside
    the original first), T70 (wedge penumbra), T64, T68, T19-T22, T47. T69 itself is [~].
-3. Residuals accepted, not tasks: the cap reads smoother than the original's at 4x; the widened
-   scallops read smoother/more moulded than the original's lumpy ones (the T69b popcorn lineage
-   traded one residual for another - the holes are gone, the bumpiness is softer); the bloom spike
-   at the bell's gold at f582 (T64); the gate-stand-in shadow's blue slab left of the groove at
-   f526-540; hard stand-in wedge edges (T70).
+3. Residuals accepted, not tasks: the cap and the widened scallops read smoother/more moulded
+   than the original's lumpy ones (the T69b popcorn lineage); the bloom spike at the bell's gold
+   at f582 (T64); the gate-stand-in shadow's blue slab left of the groove at f526-540; hard
+   stand-in wedge edges (T70); our fringe reads darker olive than the original's lit
+   yellow-green (visible in sbs-r-s325-3x.png, not gated).
 
 ## Verification state
 
-- out/check-t69b2-r2.log = FINAL of s324: 69 PASS / 0 FAIL (after the last geometry edit).
-  out/check-t69b-r1.log = s323 baseline (69 PASS). out/check-t69b2-r1.log = mid-session (69).
-- shots/still/0594.jpg = the round-12 state at 8 samples (synced with the code).
-- out/t69b2/: sbs-L-r9-3x.png / sbs-L-r12-3x.png (original left, remake right), rem-L-4x*.png,
-  orig/rem-L,R-4x.png, sbs-full-594.png, hide-probe.js (tree/stand-in hide test).
-- out/t69b-pct.py = the percentile probe (rec709 sort, the two windows, p30/50/70).
+- out/check-s325-r1.log = FINAL of s325: 69 PASS / 0 FAIL (after the last edit).
+  out/check-s325-base.log = session-start baseline (69 PASS).
+- shots/still/0594.jpg = the s325 final state at 8 samples (synced with the code).
+- out/t69b2/: sbs-l-s325-3x.png / sbs-r-s325-3x.png (original left, remake right, 3x),
+  bands.py (the stable band probe), hide-bands.js (hide-test with band means), cur-L-3x.png /
+  cur-R-3x.png, orig/rem-L,R-4x.png, hide-probe.js, sbs-full-594.png and the older round sheets.
+- out/t69b-pct.py = the percentile probe (rec709 sort, the two windows, p30/50/70 POINTS -
+  unstable, use with bands.py).
 
 ## Carry-forward gotchas (still apply)
 
+- **s325: judge T69b2 with out/t69b2/bands.py (band means), not the single-pixel percentile
+  points - the points flip identity between sample counts. The reference frame for comparison is
+  reference/frames/594.jpg (720x1280); the task's six triples are its read plus a few units.**
+- **s325: the wedge's brightness floor is the unshadowed fill+hemi+amb (skyShadow 0.60->0.90 and
+  fillInt 1.50->1.30 barely moved it); the bare lit ground already matches the original's top
+  band, so the R-window shortfall is wedge drag, not the lit side.**
 - **s324: the percentile probe is out/t69b-pct.py - sort by rec709 luminance, read the pixel at
-  the 30/50/70 percentile; mean-sort does NOT reproduce the task's triples. The target is the
-  TASK's six triples (the reference jpg's own read differs by a few units per channel).**
+  the 30/50/70 percentile; mean-sort does NOT reproduce the task's triples.**
 - **s324: the f594 R-window blue pixels are the stand-ins' CAST shadows on the ground (hide-test:
   trees hidden -> 53% blue mean (132,141,167); stands also hidden -> ground alone warm
   (212,199,203)); the L-window mid band is the trees' own shade. Two levers, not one.**
@@ -67,7 +74,7 @@ AFTER the last geometry edit; the session-start baseline out/check-t69b-r1.log w
   re-probe before trusting a hide-test baseline.**
 - **s324: the map light line lives in s16 AND s17 - keep the two identical. The map gate measures
   trail/groove/gold/names/blur, NOT trees; the colour gate has NO colour cells at S16/S17; the
-  per-shot shade gate had 1 miss of 3 at s324 start (S05) - S16/S17 shade may now trade a miss or
+  per-shot shade gate had 1 miss of 3 at s324 start (S05) - S16/S17 shade may trade a miss or
   two, still inside the cap of 3.**
 - **s324: widening the lobes changed the map tree silhouette; map-trees.js (LIST, lean, s=W/1.02,
   sy .84), mapshadow.js stand-ins (LIST widths, not the geometry) and S12's hillview (ordinary
@@ -85,15 +92,15 @@ AFTER the last geometry edit; the session-start baseline out/check-t69b-r1.log w
   tree-shadow wedges; any shade change re-trades this gate (s324's darker wedges help it). The
   page cannot fetch /reference (403).**
 - **s320: the sun wobble pivots at the focus point, so map stand-in casters far from the focus cast
-  hard-edged wedges (T70).**
+  hard-edged wedges (T70). s325: the sun wobble amount does NOT soften them measurably (0.16 vs
+  0.09 moved no band); the sky wobble (film.js, mod?.skyWobble ?? 0.035) is the untested half.**
 - **s319: the groove's straight table is used AS IS as linear vertex multipliers, NOT ^2.7. The
   winding powers land dL* ~7-10 per index at f560; the RING MEDIAN (gate) sits at 4.74 vs the
   original's 6.40 - do not chase the median.**
 - **s319: the groove strip's winding is (r0, r1, r0+1, r1, r1+1, r0+1); the shadow copy needs
   customDepthMaterial with inject(); uEndZ/uWidth/uHeapK are shared uniforms.**
-- **s318: the R2 wobble rows are in film.js for BOTH lights; the map light line (.479/.504/.148/
-  .30/.09 was T67; s324 moved it to .52/.40/.10/1.0/.60 - keep s16 and s17 identical) in s16 AND
-  s17.**
+- **s318: the R2 wobble rows are in film.js for BOTH lights; the map light line (.52/.40/.10/1.0/
+  .60/.09 since s324) in s16 AND s17 - keep the two identical.**
 - **s318: the map gate's `groove` = L at 32 px from map.json's trail minus min L over rings 0-10 px
   (cap 12); `wide` <= 14 px at 618; `glow` >= 3; `gold` >= 10.5; `shade` <= 17% at 618.**
 - **s317: the row trees wear look "row"; s = w / 0.94; sy = h / (2 s); do not scale by
@@ -177,9 +184,10 @@ AFTER the last geometry edit; the session-start baseline out/check-t69b-r1.log w
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-t69b2-r2.log = the s324 final (69 PASS); t69b-r1 = the s323 final.
-- out/t69b2/: sbs-L-r12-3x.png / sbs-L-r9-3x.png (original left, remake right), hide-probe.js,
-  rem/orig window crops, sbs-full-594.png. out/t69b-pct.py (the percentile probe).
+- out/check-s325-r1.log = the s325 final (69 PASS); out/check-s325-base.log = the s325 baseline.
+- out/t69b2/bands.py = the STABLE band probe (four luminance bands per window, mean RGB + blue
+  share); out/t69b2/hide-bands.js = hide-test with band means; out/t69b-pct.py = the percentile
+  POINTS probe (unstable, pair it with bands.py); out/t69b2/sbs-{l,r}-s325-3x.png = the 3x sheets.
 - out/t69/, out/t67b/, out/t67/, out/t66c/ as before.
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(
   560/30, { samples: 4 }); ... })()" --t 18.67` (ALWAYS seek first; THREE from window.__dbg.THREE;
@@ -209,6 +217,10 @@ AFTER the last geometry edit; the session-start baseline out/check-t69b-r1.log w
 
 ## Failed / closed levers (do not retry blind)
 
+- s325 (T69b2): sunWobble 0.16, per-shot skyWobble 0.14, skyShadow 0.90, fillInt 1.30,
+  sunInt 4.10 (warms L p30/p50 - the sun grazes the L window's lobe sides), the 0.75 tint stop
+  cooler, the dark tint stop x0.85 - ALL reverted, bands unmoved or reshuffle regressions
+  (decisions s325). Do not retry without a new mechanism.
 - s324 (T69b2): rounds 10-11 (darker needle tips 0.7-1.6 + brighter lit-end tint; cool fill
   #e6ebf0 at 0.95 + sunInt 3.85 + darker mid multipliers) - both REGRESSED the median (8.4 and
   10.7 vs 7.6) by reshuffling the sorted populations; reverted. Round 8's cool fill also darkened

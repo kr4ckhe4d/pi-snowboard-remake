@@ -775,7 +775,9 @@ export function mapTreeGeometry(bFlag = 0) {
   // +3), the lit lobe tops a hair warm. The stops run on the powered shade value.
   const TINT = [
     [0.00, 0.80, 0.86, 1.26],
-    [0.35, 0.82, 0.88, 1.22],
+    // s325: the mid stop leans a shade cooler - the f594 warm band (L p70 / R p30 read
+    // R +19%) sits at this shade value, and the original's mid band is its bluest
+    [0.35, 0.78, 0.86, 1.26],
     [0.75, 1.02, 1.01, 0.99],
     [1.20, 1.10, 1.08, 1.06],
   ];

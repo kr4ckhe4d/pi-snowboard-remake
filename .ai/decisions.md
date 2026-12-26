@@ -6138,3 +6138,27 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   (was ~10-12% at the s323 end), check 69 PASS. The two ~19% warm-band cells and the R wedge are
   left as the T69b2 tail - the sorted populations interleave, so the next session changes ONE lever
   per round and re-probes (rounds 10-11 changed two at once and regressed).
+- s325 (T69b2 tail, eight single-lever rounds at f594, one edit + 8-sample still +
+  out/t69b-pct.py + out/t69b2/bands.py per round): KEPT only the cooler mid tint stop
+  (0.35: 0.82,0.88,1.22 -> 0.78,0.86,1.26) - it fixed the two ~19% warm-band cells
+  (L p70 R +19.5 -> +4.7, R p30 R +19.3 -> +4.2), max |delta| 19.5 -> 15.5. REVERTED:
+  sunWobble 0.16 (no penumbra in the bands, warm pixels into L p30); a per-shot skyWobble
+  0.14 (film.js now reads mod?.skyWobble ?? 0.035 - the hook stays for T70, no shot sets it;
+  bands did not move); skyShadow 0.90 (bands did not move: the wedge's floor is the
+  unshadowed fill+hemi+amb, not the sky leak); fillInt 1.30 (wedge core -3 units only);
+  sunInt 4.10 (R top band -12 -> -9 but warm sun pixels leak into L p30/p50 - the sun
+  grazes the L window's lobe sides); the 0.75 tint stop cooler (L p50 B -17.5 reshuffle);
+  the dark tint stop x0.85 (bands identical to the unit: the deep-crease pixels are not
+  dominated by that stop).
+- s325 measurement insight: the single-pixel percentile POINTS (p30/p50/p70) are unstable at
+  both 8 and 48 samples (L p30 flipped (86,91,110) <-> (91,91,81) between sample counts);
+  the BAND MEANS (out/t69b2/bands.py, four luminance bands per window) are the stable signal.
+  Stable residual gaps vs reference/frames/594.jpg bands: L p00-30 +17 and R p00-30 +15
+  (our creases/wedge core too light and warm), R p50-70 -26 (the original's warm lit-fringe
+  band, blue share 0.16 vs our 0.35), R p70-100 -12 (wedge drag on the top band; the bare lit
+  ground 218,205,207 already matches the original's 217,207,201, so the lit side is right and
+  only the wedge drags it). Next lever chain (untried): darken the wedge core ~15-20 units so
+  its mid-tones leave the top band - cut hemiInt (the wedge floor) and give the tree shade side
+  back its value through the map look's fillEm (fillT 0.028 -> ~0.06; the stand-ins are NOT
+  shadeFilled, so their wedge does not rise); the warm fringe at R p50-70 needs the soft wedge
+  edge = T70.

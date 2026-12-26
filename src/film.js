@@ -242,7 +242,9 @@ export function makeFilm(renderer, scene, camera, { sun, sky, getFocus }) {
     e[9] += -e[5] * ly / fd + 2 * s.py / H;
     // T38: the wobble that makes the sun's shadows soft is a shot value (the map widens it)
     placeLight(sun, baseSun, 70, s.sj1, s.sj2, mod?.sunWobble ?? 0.021); // T15n test
-    placeLight(sky, baseSky, 60, s.kj1, s.kj2, 0.035); // +-2 deg: softer darkening under things
+    // T70: the wedge's blue is the sky light's shadow, so its penumbra follows THIS wobble,
+    // not the sun's; the map widens it per shot (skyWobble) or the wedge stays a hard slab
+    placeLight(sky, baseSky, 60, s.kj1, s.kj2, mod?.skyWobble ?? 0.035); // +-2 deg: softer darkening under things
   }
 
   function begin() {
