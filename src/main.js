@@ -1549,11 +1549,10 @@ function applyShot(mod, t) {
       const base = mapBase.get(name) || [];
       const th = mapThings[name];
       if (mod.map) {
-        // the 2026 gate keeps its 3D body until f543; the 2027 one swaps to the flat big gate
-        // for f526-542 and to its small model from f543 on
-        const gateOld = name === "banner2026" && tf0 < 543;
-        g.children.forEach((c, i) => { c.visible = c.userData.mapThing ? false : (gateOld ? base[i] !== false : false); });
-        if (name.startsWith("banner") && extras[name]) extras[name].visible = gateOld;
+        // T66b: BOTH gates swap to their standing big model for f526-542 and to their small
+        // overhead model from f543 on; the 3D body never shows on the map
+        g.children.forEach((c, i) => { c.visible = c.userData.mapThing ? false : false; });
+        if (name.startsWith("banner") && extras[name]) extras[name].visible = false;
         if (th && th.big) {
           const showBig = tf0 < 543;
           setShown(th.big.group, showBig);

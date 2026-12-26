@@ -226,7 +226,8 @@ function gateModel(yr, c) {
   const cloth = mesh(cg, mat);
   cloth.position.z = -R + 1.0;
   g.add(cloth);
-  const yrText = flatText(String(yr), `600 96px Montserrat, sans-serif`, [238, 156, 164], 30, 9.6);
+  // T66b: the small gates' year in weight 500 (was 600) and the task's too-red-free colour
+  const yrText = flatText(String(yr), `500 96px Montserrat, sans-serif`, c.digit, 30, 9.6);
   yrText.position.set(0, (c.y0 + c.y1) / 2, 2.2);
   g.add(yrText);
   // the posts and the balls stand in the scene, not under the named gate (the shape gate
@@ -552,20 +553,82 @@ function bevelText(text, font, bright, mid, dark, width, height, spacingEm = 0) 
   return mm;
 }
 
-// THE BIG 2027 GATE of f526-542: the 3D gate drawn unlit the same way - cloth 97 0 30 with soft
-// folds and a sagging upper edge, sleeve ends sewn round the posts, tapered posts and golden
-// balls exactly on their tops, bevelled gold digits. World metres, in the named gate's space.
-function bigGateModel() {
+// T66b: the flat year of the standing gates - ONE Liberation Sans 800 plane over the cloth:
+// a soft dark shadow (o.shadow) at o.shadowAlpha to the lower right, a thin light edge (o.edge)
+// along the upper left of every stroke, and the face a vertical gradient o.faceTop -> o.faceBot.
+// The layers are composited on a canvas and carried as a half-float texture (the pale ones run
+// above 1 through the backwards grading), so what the compose pass writes is the seen colour.
+function digitPlane(text, o) {
+  const px = 120;
+  const font = `800 ${px}px "Liberation Sans", sans-serif`;
+  const c0 = document.createElement("canvas");
+  const g0 = c0.getContext("2d");
+  g0.font = font;
+  const m = g0.measureText(text);
+  const l = m.actualBoundingBoxLeft ?? 0, r = m.actualBoundingBoxRight ?? m.width;
+  const a = m.actualBoundingBoxAscent ?? px * 0.7, d = m.actualBoundingBoxDescent ?? 0;
+  const pad = Math.round(px * 0.14);
+  const w = Math.ceil(l + r) + pad * 2, h = Math.ceil(a + d) + pad * 2;
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  g.font = font;
+  g.textAlign = "left"; g.textBaseline = "alphabetic";
+  const css = v => `rgb(${v[0]},${v[1]},${v[2]})`;
+  const so = px * 0.045, eo = px * 0.022;
+  // the soft shadow, offset to the lower right, at its alpha
+  g.save();
+  g.filter = `blur(${(px * 0.035).toFixed(1)}px)`;
+  g.globalAlpha = o.shadowAlpha;
+  g.fillStyle = css(o.shadow);
+  g.fillText(text, l + pad + so, a + pad + so);
+  g.restore();
+  // the light edge: the word offset to the upper left; the face drawn over it leaves a thin rim
+  g.fillStyle = css(o.edge);
+  g.fillText(text, l + pad - eo, a + pad - eo);
+  // the face, bright above and mid below
+  const grad = g.createLinearGradient(0, pad, 0, pad + a);
+  grad.addColorStop(0, css(o.faceTop));
+  grad.addColorStop(1, css(o.faceBot));
+  g.fillStyle = grad;
+  g.fillText(text, l + pad, a + pad);
+  const data = g.getImageData(0, 0, w, h).data;
+  const out = new Float32Array(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4;
+    const al = data[i + 3] / 255;
+    if (al <= 0.01) continue;
+    const col = bg([data[i], data[i + 1], data[i + 2]]);
+    const j = ((h - 1 - y) * w + x) * 4;
+    out[j] = col[0]; out[j + 1] = col[1]; out[j + 2] = col[2]; out[j + 3] = al;
+  }
+  const half = new Uint16Array(out.length);
+  for (let i = 0; i < out.length; i++) half[i] = THREE.DataUtils.toHalfFloat(out[i]);
+  const tex = new THREE.DataTexture(half, w, h, THREE.RGBAFormat, THREE.HalfFloatType);
+  tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false; tex.needsUpdate = true;
+  // the plane is enlarged so the INK bbox (l+r wide, a+d high) lands exactly on o.width x o.height
+  const planeW = o.width * (w / (l + r));
+  const planeH = o.height * (h / (a + d));
+  return mesh(new THREE.PlaneGeometry(planeW, planeH), textMat(tex));
+}
+
+// THE STANDING GATES of f526-542 (T66b), the task's model in world metres of the named gate's
+// space: cloth from 1.125 to 1.595 high and HW to each side, .03 sag in the middle, almost flat
+// (waves of .006), light and dark folds of .95 +- .14; posts at postX radius .041 above and .043
+// below; the cloth's sleeves round them radius .052; balls radius .052 at 1.66; the year FLAT
+// over the cloth (o.year and the digit colours). 2027: HW .886 postX .846; 2026: HW 1.04 postX 1.0.
+function bigGateModel(o) {
+  const HW = o.HW, POSTX = o.postX, Y0 = 1.125, Y1 = 1.595, SAG = 0.03;
   const g = new THREE.Group();
   const mat = seenMat();
-  const HW = 0.905, Y0 = 1.15, Y1 = 1.57, SAG = 0.03;
   const yTop = x => Y1 - SAG * (1 - (x / HW) * (x / HW));
   const NX = 48, NY = 6;
   const pos = [], idx = [];
   for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
     const x = -HW + 2 * HW * i / NX;
     const t = j / NY;
-    pos.push(x, lerp(Y0, yTop(x), t), 0.02 * Math.sin(x * 9.1) * t);
+    pos.push(x, lerp(Y0, yTop(x), t), 0.006 * Math.sin(x * 9.1) * t);
   }
   for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
     const a = j * (NX + 1) + i;
@@ -576,39 +639,57 @@ function bigGateModel() {
   cg.setIndex(idx);
   cg.computeVertexNormals();
   paint(cg, (nx, ny, nz, x) => {
-    const fold = 1 + 0.07 * (0.6 * Math.sin(x * 7.3 + 1.2) + 0.4 * Math.sin(x * 13.7 + 4.0));
-    // display values: paint() applies the backwards grading itself (bg here would be double)
-    return [97 * fold, 0 * fold, 30 * fold];
+    // folds of .95 +- .14 (display values: paint() applies the backwards grading itself)
+    const fold = 0.95 + 0.14 * (0.6 * Math.sin(x * 7.3 + 1.2) + 0.4 * Math.sin(x * 13.7 + 4.0));
+    return [o.cloth[0] * fold, o.cloth[1] * fold, o.cloth[2] * fold];
   });
   g.add(mesh(cg, mat));
-  // the year reads in the same lettering as the 3D banners' digits (T15t: Montserrat is wider
-  // and rounder than the original's); the height was fitted to the original's ink at f528
-  // (196 px of 1280) with the width derived, so the glyphs keep their own aspect
-  const digits = bevelText("2027", `800 96px "Liberation Sans", sans-serif`,
-    [238, 214, 160], [206, 170, 116], [140, 102, 66], 0, 0.295, 0.07);
-  digits.position.set(0, 1.391, 0.045);
+  const digits = digitPlane(o.year, {
+    faceTop: o.faceTop, faceBot: o.faceBot, edge: o.edge, shadow: o.shadow,
+    shadowAlpha: o.shadowAlpha, width: o.digitW, height: o.digitH,
+  });
+  digits.position.set(0, o.digitMid, 0.045);
   g.add(digits);
   // the posts, the sleeves and the balls stand in the scene (thingPart), in the gate's space
   const posts = new THREE.Group();
   for (const s of [-1, 1]) {
-    const sg = new THREE.CylinderGeometry(0.036, 0.036, 0.5, 12);
-    paint(sg, nx => side3([132, 0, 46], [74, 0, 25], [92, 0, 32], nx));
+    // the cloth's sleeve round the post, radius .052
+    const sg = new THREE.CylinderGeometry(0.052, 0.052, Y1 - Y0, 12);
+    paint(sg, nx => side3([o.cloth[0] + 30, o.cloth[1] + 6, o.cloth[2] + 12],
+      [o.cloth[0], o.cloth[1], o.cloth[2]], [o.cloth[0] - 24, o.cloth[1], o.cloth[2] - 8], nx));
     const sm = mesh(sg, mat);
-    sm.position.set(s * 0.80, (Y0 + Y1) / 2 + 0.03, -0.02);
+    sm.position.set(s * POSTX, (Y0 + Y1) / 2, -0.02);
     posts.add(sm);
-    const pg = new THREE.CylinderGeometry(0.028, 0.033, 1.62, 10);
-    paint(pg, nx => side3([112, 56, 68], [79, 40, 48], [94, 56, 62], nx));
+    // the post, tapered .043 below to .041 above
+    const pg = new THREE.CylinderGeometry(0.041, 0.043, 1.62, 10);
+    paint(pg, nx => side3(o.post[0], o.post[1], o.post[2], nx));
     const pm = mesh(pg, mat);
-    pm.position.set(s * 0.80, 0.81, -0.056);
+    pm.position.set(s * POSTX, 0.81, -0.056);
     posts.add(pm);
-    const bg3 = new THREE.SphereGeometry(0.054, 12, 10);
-    paint(bg3, nx => side3([214, 190, 146], [146, 114, 82], [108, 80, 62], nx));
+    const bg3 = new THREE.SphereGeometry(0.052, 12, 10);
+    paint(bg3, nx => side3(o.ball[0], o.ball[1], o.ball[2], nx));
     const bm = mesh(bg3, mat);
-    bm.position.set(s * 0.80, 1.66, -0.05);
+    bm.position.set(s * POSTX, 1.66, -0.05);
     posts.add(bm);
   }
   return { group: g, posts };
 }
+
+// the two standing gates' parameter sets (T66b)
+const BIG2027 = {
+  HW: 0.886, postX: 0.846, year: "2027",
+  cloth: [97, 0, 30],
+  post: [[142, 82, 80], [114, 60, 62], [98, 50, 54]],
+  ball: [[214, 190, 146], [146, 114, 82], [108, 80, 62]],
+  faceTop: [180, 147, 96], faceBot: [160, 129, 84], edge: [226, 198, 134],
+  shadow: [48, 0, 12], shadowAlpha: 0.55,
+  digitW: 0.883, digitH: 0.345, digitMid: 1.360,
+};
+const BIG2026 = {
+  ...BIG2027, year: "2026", HW: 1.04, postX: 1.0,
+  faceTop: [222, 178, 170], faceBot: [206, 158, 152], edge: [240, 208, 196],
+  digitW: 0.666, digitH: 0.26, digitMid: 1.360,
+};
 
 // ================= the four that join in session 294: bell, wreath, hat, house =============
 function bellModel() {
@@ -1146,21 +1227,27 @@ function houseModel() {
 }
 
 // ================= the frame: place and turn the models the way the camera sees them ========
+// T66b: the small overhead gates' colours - the task's (the old ones read too red)
+const SMALL_COLS = {
+  cloth: [[104, 0, 32], [104, 0, 27], [98, 0, 22]],
+  post: [[130, 64, 66], [106, 50, 54], [86, 40, 46]],
+  ball: [[216, 186, 140], [170, 134, 98], [120, 84, 70]],
+};
 const BUILD = {
-  banner2026: () => gateModel(2026, {
-    y0: 18, hw0: 43, y1: 33.5, hw1: 45.5, postX0: 40.5, postX1: 44.3, postR: 1.5, ballR: 2.2, ballX: 43.7,
-    cloth: [[112, 0, 32], [114, 0, 24], [110, 0, 18]],
-    post: [[100, 44, 52], [80, 36, 44], [70, 28, 38]],
-    ball: [[196, 164, 146], [160, 122, 112], [120, 74, 80]],
-  }),
+  banner2026: () => {
+    const m = gateModel(2026, {
+      y0: 18, hw0: 43, y1: 33.5, hw1: 45.5, postX0: 40.5, postX1: 44.3, postR: 1.5, ballR: 2.2, ballX: 43.7,
+      ...SMALL_COLS, digit: [232, 160, 158],
+    });
+    m.big = bigGateModel(BIG2026);
+    return m;
+  },
   banner2027: () => {
     const m = gateModel(2027, {
       y0: 17, hw0: 41, y1: 34.2, hw1: 45.6, postX0: 39.2, postX1: 44.4, postR: 1.9, ballR: 2.7, ballX: 43.8,
-      cloth: [[112, 0, 32], [114, 0, 24], [110, 0, 18]],
-      post: [[100, 44, 52], [80, 36, 44], [70, 28, 38]],
-      ball: [[196, 164, 146], [160, 122, 112], [120, 74, 80]],
+      ...SMALL_COLS, digit: [226, 168, 118],
     });
-    m.big = bigGateModel();
+    m.big = bigGateModel(BIG2027);
     return m;
   },
   gift: giftModel,
