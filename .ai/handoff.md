@@ -1,70 +1,49 @@
 # Handoff
 
-## Current state (session 300 end)
+## Current state (session 301 end)
 
-**T58 is PARTIAL [~]: the diagnosis is done and the correct lever is identified, but NO fix is in
-yet and no check has been run on this session's edits.** Baseline check at session start: 68/68
-(out/check-t58-s300-base.log). The only src/ change this session is the (INERT, see below) place
-tracks for house/stocking in src/shots/s16.js plus probes/crops under out/t58/.
+**T58 is DONE [x]. The mapOff hook is in and verified: check 68/68 at session start AND end
+(out/check-t58-s301-base.log / -final.log), identical residual lists, size 99%, place median 0.6.**
 
-**WHAT T58 IS AND WHAT WAS MEASURED.** At f528 the original's house is entirely behind the big
-gate cloth while ours peeks below its bottom edge (brown sliver x 3-48, y 542-556 vs cloth bottom
-555); at f532 our house sits ~64-88 px below the original's (ref house wall mask 0,353,56,506 vs
-ours 0,413,71,589); the error decays: house foot dy +64 (532), +45 (534 vs keys [0,360,92,579]),
-+8 (537), +7 (540), -6 (546), ~0 at 553/554; stocking foot +26 at 534; our house box is ~20%
-shorter than keys at 534-540 and ~7% at 546-554 (gable reads flatter than the original's at low
-camera - a model/projection residual, NOT placement: ridge raises of 39 vs 13 model units would be
-needed for the two ends, inconsistent). The banner2027 gate matches keys at 526/534/537/540/546/
-550/554 within 11 px (probe2), so the climb camera is gate-consistent; only the presents are off.
-Numbers in out/t58/probe2.json (before) and probe3.json (after the inert edit - identical, see
-below); crops out/t58/house-{526,528,530,532,534,537}.png (ref left, ours right, x 0-300 y 250-750
-at 2x); probes out/t58/probe1.js (BAD: traverse ignores ancestor visibility), probe2.js (GOOD:
-visibility-respecting walk - USE IT), probe3.json = probe2 run after the inert edit.
+**WHAT LANDED.** (1) src/main.js: `const mapBaseP = {}` beside `let mapThings`, filled at init from
+`mapThings[name].P.clone()` after makeMapThings; in applyShot, just BEFORE the placeMapThings call,
+a loop over MAP_NAMES resets `th.P.copy(mapBaseP[name])` and adds `mod.mapOff[name](tf0)` (a delta
+[x,y,z]) when the shot carries the table - so every shot without mapOff (S17 included) resets to the
+resting foot and the 554->555 seam holds by construction. (2) src/shots/s16.js: a `mapOff` table
+with house and stocking delta tracks (keys 526..554, tail exactly [0,0,0] from 546); the inert
+house/stocking `place` tracks were DELETED (placeMapThings rebuilds the map model from th.P every
+frame, so they never reached it - s300 discovery, decisions.md). The -z deltas are the s300 ones
+(house -0.95/-0.85/-1.00/-0.85/-0.50/-0.09/-0.06/-0.03/0; stocking -1.73/-1.59/-1.67/-0.82/-0.60/
+-0.40/-0.26/-0.12/0) and the x of each key is the EXACT screen-x solve (bisection, decisions s301).
 
-**WHY THE FIRST LEVER DID NOTHING (the s300 discovery).** src/shots/s16.js now carries place
-TRACKS for house and stocking (decaying -z offsets 0.95..0.06 and 1.73..0.26 with x scaled by the
-depth ratio, -> the constant place by 546). They are INERT on the map: placeMapThings
-(src/models/mapthings.js ~1205) rebuilds every map model's matrix EVERY frame from th.P (the foot
-unprojected at init from FEET) conjugated by inv(group.matrixWorld), so the group's position /
-rotation / scale never reach the map model - only the hidden close-up parts move. The tracks are
-left in place (inert and harmless: house/stocking close-up parts and extras are hidden on the map;
-sits/stay skip hidden meshes) - delete them or fold them into the new hook, your call.
+**MEASURED RESULT (out/t58/probe4.json, probe2.js).** House foot dy: +11 vs the PIL wall mask at
+532 (was +83), -4/-2/+1 vs keys at 534/537/540 (was +45/+8/+7), -6/-5 unchanged at 546/550, 553/554
+identical to probe3 (seam). House top: +3 at 532 vs mask; +38..+47 at 534-540 vs keys - the gable/
+ridge projection residual (model, not placement; ridge-raise maths inconsistent, closed s300).
+Stocking foot: -1/-2/+1 at 534/537/540 (was +26/+21/+18); +9/+6 at 546/550 left because the tail is
+pinned at 0 from 546 for the seam (accepted). At 528 the house sliver under the gate cloth is GONE
+(house behind the cloth like the original) and the stocking's visible cuff band lands on the
+original's tag-card band; the cuff-cup-vs-tag-card identity diff stays accepted (T54 family).
+Crops looked at: out/t58/house2-{526,528,530,532,534,537}.png (ref left, ours right, x 0-300
+y 250-750 at 2x; 528/532/534/537 opened this session).
 
-**THE EXACT NEXT STEP (T58).** Add a per-frame foot offset into th.P: (1) in main.js init, after
-makeMapThings, keep `const baseP = {}` with baseP[name] = things[name].P.clone(); (2) in applyShot
-just BEFORE the placeMapThings call: for each name in mod.mapOff (a new s16.js table of tracks,
-world units) do things[name].P.copy(baseP[name]).add(off(tf0)) and reset to baseP in shots without
-the table (S17 must stay constant); (3) type the offsets already computed in the s16 place tracks
-(house: 526 [-2.331,0,19.50] ... 532 [-2.300,0,19.60] 534 [-2.210,0,19.95] 537 [-2.107,0,20.36]
-540 [-2.095,0,20.39] 543 [-2.090,0,20.42] 546+ constant; stocking: 526 [-1.570,0,13.69] 528
-[-1.541,0,13.83] 530 [-1.560,0,13.75] 532 [-1.472,0,14.60] 534 [-1.448,0,14.82] 537 [-1.427,0,
-15.02] 540 [-1.413,0,15.16] 543 [-1.398,0,15.30] 546+ constant) as P offsets (x,y,z absolute or
-delta from baseP, your choice - delta is easier: subtract baseP); (4) re-still 528/530/532/534/537
-(--samples 6), re-probe with probe2.js, compare foot/top dy vs ref masks (house 532 (0,353,56,506),
-534 (0,383,88,566), 537 (0,503,127,666)) and keys, iterate the magnitudes once (they are first
-guesses from depression-angle maths); (5) make sure the house/stocking boxes at 534-550 do not get
-worse (the -z move shrinks screen size ~9%: size gate x0.75-1.33 absorbs it, place centre moves up
-by the same dy the crop needed - check house 534 top d goes +87 -> ~+40 and foot +45 -> ~0);
-(6) full check 68/68; (7) regenerate and LOOK at the dw528/dw532 B+C rows (or out/t58 crops)
-beside the original; (8) tick, handoff, commit. Residual to accept and log if it stays: the house
-ridge ~30-40 px low at 532-534 after the foot lands (gable projection) and the stocking's cuff cup
-vs the original's tag card above the cloth at 528 (map stocking orientation, T54 family).
-If the P-offset route misbehaves, the fallback that still meets the done-when is to shrink the
-scope to f532 only and accept 528 as-is with a written note - do NOT spend a second session on
-camera retunes (rejected levers in decisions.md s300).
-
-**Also still open from s299 (unchanged):** T59 the wreath at map distance (thin spiky hoop +
-detached lower fragment vs the original's plump donut; GOTCHA: shape-gate aspect margin ~1% at 534
-- dense re-measure with out/wreath-box-eval2.js at 534 AND 537 before any full check). Note
-probe2 now also shows the wreath box bottom d +83/+61/+54/+34/+29 at 534-550 (the detached
-fragment stretching the measured box) - T59's target.
+**NEXT TASK: T59** - the wreath at map distance (thin spiky hoop + detached lower fragment vs the
+original's plump donut; bows not on the ring edge). GOTCHA carried: the shape gate's aspect margin
+is ~1% (dense k 0.697 at 534 vs floor 0.6897; damped clump 0.721) - dense re-measure with
+out/wreath-box-eval2.js at 534 AND 537 before any full check; probe2 now also shows the wreath box
+bottom d +83/+61/+54/+34/+29 at 534-550 (the detached fragment stretching the measured box) - that
+is T59's target and it should improve with the geometry fix.
 
 ## What is done (history, newest first)
 
+- s301: T58 DONE - mapOff hook (mapBaseP + per-frame delta before placeMapThings), s16 mapOff
+  tracks with exact per-key x solves, inert place tracks deleted; residuals closed with no second
+  iteration (the s300 -z deltas were right once re-anchored to the true baseP); crops + probe4 +
+  check 68/68 both ends; decisions s301.
 - s300: T58 partial - diagnosis only: visibility-respecting probe (probe2.js), gate-vs-presents
-  separation, ref house masks by PIL, lever survey (decisions.md s300: camera retune, world -Y,
-  ridge raise, groove fiducial, show-gate all rejected with numbers), placeMapThings th.P
-  discovery, inert s16 place tracks typed, mapOff hook recipe written. check 68/68 at start only.
+  separation, ref house masks by PIL, lever survey (decisions s300: camera retune, world -Y, ridge
+  raise, groove fiducial, show-gate all rejected with numbers), placeMapThings th.P discovery,
+  inert s16 place tracks typed, mapOff hook recipe written.
 - s299: T54 DONE - bauble mirror closed as not-a-fault (six-step evidence chain); house show-gate
   rejected (the original shows the house at 532); all eighteen dw sheets regenerated from fresh
   stills + boxes; six B rows + 528C/532C/594C + orient triples looked at; check 68/68 start and
@@ -82,21 +61,29 @@ fragment stretching the measured box) - T59's target.
 
 ## Verification state
 
-- check: 68/68 at session start (out/check-t58-s300-base.log). NOT re-run after the inert s16
-  place tracks - the next session's first action should be a check or at least an eval smoke at
-  526/532/554 (the tracks move hidden close-up parts only; expect no change in any gate).
-- Stills: 0528 0530 0532 0534 0537 re-rendered this session at 6 samples (03:24); 0544 0553 0594
-  0618 current from s299 (03:15-03:16). Other frames on disk may be stale - re-render before
-  judging. out/t54b/full528.png and full532.png (02:28) are STALE (pre-digit-fix look: digits read
-  2x too big there) - do not judge from them; use out/t58/house-*.png instead.
-- out/t54b/dw*.png sheets and boxes.json = s299 state (code unchanged since). out/t58/ = this
-  session's probes and crops.
+- check: 68/68 at session start AND end (out/check-t58-s301-base.log / -final.log). Residual lists
+  identical; the two informational lines (bell 327/333 not in picture, gift 51 S03) pre-existing.
+- Stills: 0528 0530 0532 0534 0537 re-rendered THIS session at 6 samples (post-fix). 0544 0553 0594
+  0618 current from s299 - the S16 546+ and S17 code is unchanged by the mapOff (tail pinned, probe4
+  553/554 identical), so they stay valid. Other frames on disk may be stale - re-render before
+  judging. out/t54b/full528.png and full532.png are STALE (pre-digit-fix) - do not judge from them;
+  use out/t58/house2-*.png.
+- out/t58/: probe2.js (GOOD visibility-respecting box probe - USE IT), probe1.js (BAD traverse
+  pattern), probe2/3.json (pre-fix), probe4.json (post-fix), house2-{526..537}.png (post-fix crops),
+  house-{526..537}.png (pre-fix crops). out/t54b/: dw*.png sheets and boxes.json = s299 state.
 
 ## Carry-forward gotchas (still apply)
 
+- **T58/s301: baseP (unprojectSnow of the FEET pixels) is NOT the S17 place constant (house z
+  20.6533 vs 20.449, stocking 15.5937 vs 15.423). mapOff deltas are anchored on mapBaseP and must
+  die to EXACTLY 0 by 546 or the 554->555 seam jumps. The per-key x compensation must be solved
+  exactly (bisection on the foot's screen x); the linear depth-ratio guess is ~40% off. Screen
+  rise per m of -z: house 40/53/60/79/88/98/101/94/88 px at 526/528/530/532/534/537/540/543/546,
+  stocking 16/25/26/36/44/55/63/68/68.**
 - **T58/s300: placeMapThings rebuilds every map model from th.P each frame - a place track on a map
-  thing moves ONLY the hidden close-up parts; the foot lever is th.P (baseP + mod.mapOff hook
-  before the placeMapThings call in main.js). th.u (size) stays at the init depth.**
+  thing moves ONLY the hidden close-up parts; the foot lever is th.P (the mapOff hook in main.js,
+  before the placeMapThings call). th.u (size) stays at the init depth: moving P shrinks the screen
+  size ~1/d (house 534 -5.6%, inside the size gate at 99%).**
 - **T58/s300: an in-page box probe MUST respect ancestor visibility (walk and return on !o.visible
   like film.mjs MEASURE); THREE traverse() ignores it and measures hidden close-up parts
   (out/t58/probe1.js is the bad pattern, probe2.js the good one).**
@@ -218,11 +205,12 @@ fragment stretching the measured box) - T59's target.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-t58-s300-base.log = 68/68 (session start). out/check-t54-s299-{base,final}.log = 68/68.
-- out/t58/: probe1.js (BAD traverse probe), probe2.js (GOOD visibility-respecting box probe - use),
-  probe2.json/probe3.json (house/wreath/stocking/banner2027 boxes at 526-554), house-{f}.png
-  (ref|ours crops x 0-300 y 250-750 at 2x for 526-537). out/t54b/: dw{frame}{A,B,C}.png sheets
-  (s299), boxes.json (s299), s299-* probes; full528/full532.png STALE (see Verification state).
+- out/check-t58-s301-{base,final}.log = 68/68 (s301). out/check-t58-s300-base.log,
+  out/check-t54-s299-{base,final}.log = 68/68.
+- out/t58/: probe2.js (GOOD probe - use), probe4.json (post-fix boxes), house2-{526..537}.png
+  (post-fix ref|ours crops), house-{526..537}.png (pre-fix crops), probe2/3.json (pre-fix),
+  probe1.js (BAD traverse pattern). out/t54b/: dw{frame}{A,B,C}.png sheets (s299), boxes.json
+  (s299); full528/full532.png STALE (see Verification state).
 - out/wreath-box-eval2.js = the dense MEASURE-exact wreath box eval (USE THIS);
   out/wreath-box-eval.js = sparse, MISLEADING; out/wreath-mesh-eval.js = per-mesh screen boxes;
   out/bauble-*-eval.js = the s299 mirror diagnosis probes (dead ends marked in decisions.md);
@@ -236,7 +224,8 @@ fragment stretching the measured box) - T59's target.
   by chroma artifacts; a SECOND WebGLRenderer inside the page works for isolated renders -
   out/bauble-isolate-eval.js).
 - Side-by-side composites: PIL paste original (0,0) + still (w,0); pairs in one png read in a
-  single tool call; 4x/6x edge crops upscaled LANCZOS (NEAREST for pixel truth).
+  single tool call; 4x/6x edge crops upscaled LANCZOS (NEAREST for pixel truth). The house2-*
+  crops: reference/frames/{tf}.jpg + shots/still/0{tf}.jpg, crop (0,250,300,750), 2x, side by side.
 - STILL FILES ARE ZERO-PADDED (shots/still/0618.jpg) while reference/frames are NOT (618.jpg).
   `still fN --samples N` takes the unpadded number (f528, not f0528).
 
@@ -257,6 +246,9 @@ fragment stretching the measured box) - T59's target.
 
 ## Failed / closed levers (do not retry blind)
 
+- s301 (T58): the linear depth-ratio x compensation - closed, replaced by the exact screen-x
+  bisection per key; anchoring mapOff on the S17 place constants - closed (0.2 m seam jump);
+  a second magnitude iteration - not needed, the residuals closed on the first probe.
 - s300 (T58): camera pos/look retune at 526-540 - the gate boxes at 526/531/534+ constrain it and a
   height error moves the near gate ~12x more than the presents (decisions s300 maths); world -Y
   offset on the presents - lifts them off the snow (sits/touch); uniform ridge raise in the house

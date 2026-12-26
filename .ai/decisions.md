@@ -5583,3 +5583,23 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   1.73..0.26), then re-still 528/530/532/534/537 and re-probe with out/t58/probe2.js.
   Note th.u (size) stays at the init depth: moving P 0.85 m changes the screen size ~9% - inside
   the size gate (x0.75-1.33), accept.
+- s301 (T58 DONE): the mapOff hook landed as the s300 addendum prescribed, with two corrections.
+  (1) The addendum's offsets were anchored on the S17 PLACE constants (house z 20.449), but the
+  true resting foot baseP = unprojectSnow(restCamera, FEET) is house [-2.0928, 0, 20.6533] and
+  stocking [-1.4025, 0, 15.5937] (probed in-page). The deltas are therefore defined against
+  mapBaseP and die to EXACTLY 0 by 546, so the 554->555 seam holds by construction (probe4's
+  553/554 boxes are identical to probe3's). (2) The "x scaled by the depth ratio" linear guess
+  was ~40% off (house 534: linear -0.1168 vs exact -0.0811); each key's x is now solved exactly
+  by bisection on the foot's screen x (the house is clipped at the left frame edge, so its screen
+  x must not drift). With the s300 -z deltas kept as they were (house -0.95..-0.03, stocking
+  -1.73..-0.12, both 0 by 546) and the measured screen sensitivity (house 40->101 px of rise per
+  m of -z over 526->540, stocking 16->68), the residuals closed with NO second iteration: house
+  foot dy +11 vs the PIL mask at 532 (was +83), -4/-2/+1 vs keys at 534/537/540 (was +45/+8/+7);
+  stocking foot -1/-2/+1 (was +26/+21/+18). The inert house/stocking place tracks were deleted;
+  mapOff is the single source. Accepted residuals, logged: house top +38..+47 at 534-540 (gable/
+  ridge projection - model, not placement; the ridge-raise maths stays inconsistent); stocking
+  +9/+6 at 546/550 (the tail is pinned at 0 from 546 for the seam); at 528 the cuff cup vs the
+  original's tag card above the cloth (map stocking orientation, T54 family). check 68/68 at
+  start and end (out/check-t58-s301-base/final.log); crops out/t58/house2-{526..537}.png looked
+  at (528/532/534/537): the 528 sliver is gone (house behind the cloth like the original) and the
+  stocking's visible band lands on the original's tag band.

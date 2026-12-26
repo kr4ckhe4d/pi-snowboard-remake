@@ -61,31 +61,36 @@ export default {
     gift: () => [0.113, 0, 11.049],
     snowman: () => [-0.970, 0, 12.534],
     bauble: () => [0.616, 0, 13.999],
-    // T58: during the climb the presents read low on the screen (the house foot +64 px at 532,
-    // +45 at 534, decaying to 0 at 553): a decaying offset AWAY from the camera (+ the x scaled by
-    // the depth ratio so the screen-x clip at the left frame edge does not change) raises the foot
-    // on screen without leaving the snow; the offsets die out by 546 so the S17 seam is untouched
-    stocking: track([
-      [526, [-1.570, 0, 13.69]], [528, [-1.541, 0, 13.83]], [530, [-1.560, 0, 13.75]],
-      [532, [-1.472, 0, 14.60]], [534, [-1.448, 0, 14.82]], [537, [-1.427, 0, 15.02]],
-      [540, [-1.413, 0, 15.16]], [543, [-1.398, 0, 15.30]], [546, [-1.386, 0, 15.423]],
-      [554, [-1.386, 0, 15.423]],
-    ]),
+    // T58: stocking and house are NOT here any more - their climb offsets live in mapOff below
+    // (the place tracks never reached the map models; see the mapOff comment)
     bell: () => [1.122, 0.05, 16.785],
     wreath: () => [-1.852, 0, 18.199],
     beanie: () => [1.617, 0, 19.356],
-    house: track([
-      [526, [-2.331, 0, 19.50]], [528, [-2.277, 0, 19.60]], [530, [-2.339, 0, 19.45]],
-      [532, [-2.300, 0, 19.60]], [534, [-2.210, 0, 19.95]], [537, [-2.107, 0, 20.36]],
-      [540, [-2.095, 0, 20.39]], [543, [-2.090, 0, 20.42]], [546, [-2.085, 0, 20.449]],
-      [554, [-2.085, 0, 20.449]],
-    ]),
     banner2026: track([[526, [-0.317, 0, 9.786]], [534, [-0.317, 0, 9.786]], [541, [-0.317, -0.30, 9.936]], [554, [-0.317, -0.42, 10.086]]]),
     banner2027: track([
       [526, [-0.248, 0.224, 25.90]], [527, [-0.265, 0.136, 25.72]], [528, [-0.262, -0.093, 25.55]],
       [530, [-0.229, -0.228, 25.17]], [532, [-0.243, -0.190, 24.79]], [534, [-0.191, -0.271, 24.66]],
       [537, [-0.317, -0.196, 24.40]], [540, [-0.336, -0.208, 24.20]], [543, [-0.246, -0.246, 24.00]],
       [546, [-0.219, -0.587, 23.85]], [550, [-0.239, -0.603, 23.80]], [554, [-0.248, -0.420, 23.761]],
+    ]),
+  },
+  // T58: the mid-leg foot offsets of the MAP models. placeMapThings rebuilds every map model
+  // from its foot point th.P every frame (the group's place above never reaches it), so the climb
+  // offsets are deltas added to th.P by main.js before placeMapThings: a decaying offset AWAY from
+  // the camera raises the house/stocking on screen (the house foot read +64 px at 532, +45 at 534,
+  // +8 at 537, decaying to 0 at 553) without leaving the snow; the x of each key solves exactly so
+  // the foot's screen x stays put (the house is clipped at the left frame edge). The deltas die out
+  // by 546, where th.P is back at the resting foot, so the S17 seam is untouched
+  mapOff: {
+    house: track([
+      [526, [-0.2093, 0, -0.95]], [528, [-0.1531, 0, -0.85]], [530, [-0.2062, 0, -1.00]],
+      [532, [-0.1515, 0, -0.85]], [534, [-0.0811, 0, -0.50]], [537, [-0.0104, 0, -0.09]],
+      [540, [-0.0050, 0, -0.06]], [543, [-0.0020, 0, -0.03]], [546, [0, 0, 0]], [554, [0, 0, 0]],
+    ]),
+    stocking: track([
+      [526, [-0.1469, 0, -1.73]], [528, [-0.1196, 0, -1.59]], [530, [-0.1396, 0, -1.67]],
+      [532, [-0.0607, 0, -0.82]], [534, [-0.0430, 0, -0.60]], [537, [-0.0203, 0, -0.40]],
+      [540, [-0.0097, 0, -0.26]], [543, [-0.0042, 0, -0.12]], [546, [0, 0, 0]], [554, [0, 0, 0]],
     ]),
   },
   scale: {

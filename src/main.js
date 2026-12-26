@@ -1552,6 +1552,15 @@ function applyShot(mod, t) {
         if (th && th.big) { setShown(th.big.group, false); setShown(th.big.posts, false); }
       }
     }
+    // T58: the mid-leg foot offsets. placeMapThings rebuilds every map model from th.P each
+    // frame (the group's own place never reaches it), so the house/stocking climb offsets live
+    // in mod.mapOff as deltas from the resting foot; shots without the table reset to base
+    for (const name of MAP_NAMES) {
+      const th = mapThings[name];
+      th.P.copy(mapBaseP[name]);
+      const tab = mod.mapOff && mod.mapOff[name];
+      if (tab) { const o = tab(tf0); th.P.x += o[0]; th.P.y += o[1]; th.P.z += o[2]; }
+    }
     if (mod.map) placeMapThings(mapThings, tf0, camera, objects);
     else for (const th of Object.values(mapThings)) {
       // s298: per-mesh, so the sits gate (which walks the meshes of hidden groups) skips them
@@ -1820,11 +1829,14 @@ let player = null;
 // models are built; fonts must be loaded before the text textures are drawn)
 let mapThings = null;
 const mapBase = new Map();
+// T58: the resting foot of every map model, captured once at init; applyShot offsets th.P from it
+const mapBaseP = {};
 
 (async function init() {
   await loadFonts();
   mapThings = makeMapThings(scene, objects);
   for (const name of MAP_NAMES) mapBase.set(name, objects[name].children.map(c => c.visible));
+  for (const name of MAP_NAMES) mapBaseP[name] = mapThings[name].P.clone();
   applyShot(modules.get("S01"), 0);
   film.begin();
   film.draw(1);
