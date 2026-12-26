@@ -5673,3 +5673,20 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   was this session's): every split T18a-i is [x],
   T18d's points live in T18f, the s208 rubric scores + ten-difference list are preserved in the task note, and
   this session's check is 68/68. CLOSING IT IS SESSION 305'S FIRST TASK (verify + tick), then T55.
+
+## s305 (T55 in progress)
+- T18 closed [x]: stale parent, every split T18a-i [x], check 68/68 (out/check-s305-base.log); the s208
+  rubric + ten-difference list preserved in the T18 entry of tasks.md (they lived only in the git-history
+  handoff bf93f44).
+- T55 bead colour "(26 17 8.5) x k" read as LINEAR (2.6, 1.7, 0.85) x k (a 10x scale slip in the task
+  text): the sRGB 0-255 reading is near-black (invisible additive), and (2.6,1.7,0.85) matches the scale
+  of the recipe's own sparks (2.7,1.9,1.25) and string lights (1,.58,.24)x2.6. The original's 652 trail
+  (out/t55/ref-652-trail.png) shows warm gold discs ~10-14 px - a bright warm point is what the R=7.5
+  disc turns into them. If the discs read too hot at 652/670, scale down, do not re-litigate the reading.
+- T55 string-light growth read as scale = 1 + 1.3 k u_i with u_i = 2.6 about every third light and
+  0.22-0.72 for the others (the growth weighted per light); the multiplicative reading ((1+1.3k) x u_i)
+  would shrink most lights to 0.22x at k=0, i.e. before any blur exists, which the picture forbids.
+- T55 scope note: the map's SHADOW tone (ours purple-dark, the original's light warm haze at 645-674,
+  blur-652.png) is NOT in the recipe. The colour gate has no colour cells at S16/S17 frames (keys.json
+  560-674 carry boxes only), so the shared S16/S17 light line can be warmed/lightened without touching
+  colour; verify with backdrop + map gates. Left for after the recipe items if context allows.

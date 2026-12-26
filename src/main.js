@@ -1681,10 +1681,11 @@ async function seek(t, { samples = 1 } = {}) {
     film.draw(n);
   }
   applyShot(mod, t);
-  film.compMat.uniforms.uBlur.value = mod.blur ? mod.blur(t * FPS) : 0;
+  // T55: the closing map's true lens defocus - R px disc radius per frame (0 before 634)
+  film.compMat.uniforms.uR.value = mod.bokeh ? mod.bokeh(t * FPS) : 0;
   // T15r2: per-shot bloom pair. The closing map's bloom veil washed the thing detail out
   // (the map gate's fine read x0.5 of the original's); the map shots carry a lower pair so
-  // the things and their textures keep their contrast, reset every frame like uBlur
+  // the things and their textures keep their contrast, reset every frame like uR
   const bm = mod.bloom;
   film.compMat.uniforms.uB1.value = bm ? bm[0] : 0.3;
   film.compMat.uniforms.uB2.value = bm ? bm[1] : 0.22;

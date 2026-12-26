@@ -36,7 +36,8 @@ export default {
   // front to back (names crisp, things crisp); 0.06 soft-crept the whole map
   lens: 0.005,
   // T15r2: the map keeps a lower bloom pair (the veil washed the detail the fine subcheck reads)
-  bloom: [0.16, 0.12],
+  // T55: the defocus disc takes over the veil - the bloom drops to a pair of hints
+  bloom: [0.07, 0.03],
   // T38: the closing map's light, ONE constant line in S16 and in S17 (no tracks, so nothing
   // jumps between them); both shadow strengths as shot values, and the wider sun wobble
   light: {
@@ -56,9 +57,9 @@ export default {
   // cloth sharp (the geometry gates do not see sharpness; only the eyes do). S16 ramps to 24 by 554
   focus: 24,
   sky: { top: "#6f8b9c" },
-  // T16: the map blurs into soft light spots; the original is only half-blurred at 639 and
-  // fully soft by 645, so the ramp runs 633-645 (track clamps past the last key)
-  blur: track([[633, 0], [645, 0.42]]),
+  // T55: the true lens defocus of the closing map: the disc radius R in px per frame, 0
+  // until 634, 7.5 from 642 on (the gates' cloths keep a third of it, film.js)
+  bokeh: track([[634, 0], [635, 1], [636, 2], [637, 4], [638, 6], [639, 6.6], [640, 7.2], [642, 7.5]]),
   // T39: the resting camera - the same one S16's 554 key lands on (no cut between the two)
   cam: {
     pos: track([[555, [0, 22.15, 26.5]], [674, [0, 22.15, 26.5]]]),
