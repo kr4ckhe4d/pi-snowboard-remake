@@ -6377,3 +6377,8 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   accepted and CLOSED (decisions s334). No new levers. The T69 family is fully closed; no [~] task
   remains - next session starts at T64 (measure the trail grain/band again first; T65 retook the
   blur and the sparks).
+
+- s337: bookkeeping fix - the s336 session's NOTE said "T69b is now [x]" and the handoff recorded
+  the tick, but the checkbox on T69b's own line was never flipped (still [~]). Flipped to [x] with
+  no content change (the s336 verification stands: code byte-identical, check 69 PASS). The next
+  task is therefore the first [ ] task, T64, as the handoff's NEXT STEP says.
