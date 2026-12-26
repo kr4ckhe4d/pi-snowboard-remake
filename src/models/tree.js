@@ -174,6 +174,11 @@ export function treeGeometry(variant, lightsOut = false) {
   // T18i: a second stream for the needles and pillows so their draws stay put when the bough
   // loop's own draws change
   const trng = makeRng(variant ? 73 : 29);
+  // T35 (s240): a THIRD stream for the cushion skirts. The skirts were the only new draws inside
+  // pillow(); on trng they shifted every cushion and tuft after the first one on each tree, and
+  // four sky-low backdrop points (S01 f31, S04 f90, S09 f240 249) fell under moved cushions and
+  // tufts. On their own stream the trng layout stays the one every gate was calibrated against.
+  const srng = makeRng(variant ? 401 : 397);
   const parts = { wood: [], fir: [], firIn: [], snow: [], bauble: [], light: [] };
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3();
   const put = (part, geo, x, y, z, sx, sy, sz, rot) => {
@@ -242,13 +247,18 @@ export function treeGeometry(variant, lightsOut = false) {
     g.setAttribute("color", new THREE.BufferAttribute(col, 3));
     g.computeVertexNormals();
     if (y < 1.55) {
+      // T35 (s240): the fringe hangs UNDER the cushion instead of reaching sideways: the drop
+      // range is biased down (0.7-1.4 instead of 0.15-1.3 - a documented deviation, decisions
+      // s240) and the azimuth and root ring are narrower, so the needles look out and
+      // down from below the rim (the done-when's "green needles looking out below") and the
+      // mid-height silhouette stays inside the calibrated width of the tree.
       for (let j = 0; j < 44; j++) {
-        const az = a + trng.range(-1.7, 1.7);
-        const rr = r * trng.range(0.45, 0.8);
-        const below = r * trng.range(0.05, 0.38);
-        const drop = trng.range(0.15, 1.3);
-        const L = r * trng.range(0.55, 1.05);
-        const kk = trng.range(0.7, 1.25);
+        const az = a + srng.range(-1.0, 1.0);
+        const rr = r * srng.range(0.3, 0.55);
+        const below = r * srng.range(0.05, 0.38);
+        const drop = srng.range(0.7, 1.4);
+        const L = r * srng.range(0.4, 0.75);
+        const kk = srng.range(0.7, 1.25);
         const hx = Math.cos(az), hz = Math.sin(az);
         const rx = x + hx * rr, ry = y - below, rz = z + hz * rr;
         const dl = Math.hypot(1, drop);

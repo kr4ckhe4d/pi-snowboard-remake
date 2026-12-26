@@ -4575,3 +4575,27 @@ S14 f477 row width -> T21 review.
   reach), not albedo.
 - Bookkeeping rule read strictly: T15n2/T18 stale [~] ticks were NOT done this session (T35 took
   it); the s238 handoff allowed going straight to T35.
+
+## s240 (T35 finish): the four sky-low backdrop misses owned and opened
+- Diagnosis (out/t35-*.js evals): the skirt needles were the only NEW draws inside pillow();
+  on the shared trng stream they shifted every cushion and tuft after the first per tree, so
+  S04 f90 (cushion) and S09 f240/249 (tuft/cushion) lost gaps they had at T34. F31 was the S01
+  centre decor tree's fir+bauble fringe. Verified by zeroing instance matrices / part meshes and
+  reading 48x48 medians (applyShot RE-SHOWS groups on every seek - hide tests via group.visible
+  are invalid; zero the instance matrices or mesh.visible of the meshes instead).
+- FIX 1: the skirt gets its own stream srng = makeRng(variant ? 401 : 397); trng layout returns
+  to the one every gate was calibrated against (f90 6.43 pass at once).
+- FIX 2 (deviation from the spec numbers, gate-driven): skirt az +-1.0 (spec +-1.7), rr 0.3-0.55 r
+  (0.45-0.8), drop 0.7-1.4 (0.15-1.3), L 0.4-0.75 r (0.55-1.05): the fringe hangs UNDER the
+  cushion (the done-when's "green needles looking out below") instead of reaching sideways into
+  open sky. f240 13.8 -> 10.9.
+- FIX 3: s01.js centre tree sx 0.71 -> 0.64 (f31 10.1 -> 6.3). Skyline S01 moved 7.0 -> 8.0% but
+  is still the one allowed miss under the 11% cap.
+- FIX 4: BG S09 entries 1 and 7 half x0.72 (4.46->3.2, 3.38->2.45): their mid-height fringe closed
+  the f240/249 gap (f240 9.7 gate pass; f249 stays 1 old-budget miss, backdrop total 70 <= 71).
+- TESTED AND REJECTED: S09 needle factor 0.9 -> 1.0 changed f240/249 by <=0.15 (the dark patch
+  median is the cushion shade, not the needle tint) - kept the spec 0.9.
+- Full check out/check-t35-r6.log: 67/67, backdrop 70/359; forest 0.79, skyline S01 8.0 (1 miss),
+  pines 2 of 15, streaks 2 of 15, spruce quarters 0.72 0.34 0.32 0.23, colour 8.9/15.5 all pass.
+- Done-when stills f54 f96 f126 f300 looked at large (out/t35-doneA/B.png): dark wine balls hang
+  free at the tips, dome cushions with green needle fringe below them.

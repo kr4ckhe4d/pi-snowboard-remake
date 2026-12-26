@@ -84,7 +84,7 @@ export default {
     // (x0-40 y580-620, orig L 10-36 vs mine 87-92); the original's wall reads dark needles down
     // to the snow, so the wall takes the dark look (gray pillows, not white)
     { t: "tree", p: [-2.7, -12.5], s: 3.2, sx: 0.8, nosh: true, dark: true },   // left wall, cols 0-5
-    { t: "tree", p: [-0.6, -16.0], s: 3.0, sx: 0.71, nosh: true },  // centre behind banner, cols 14-20
+    { t: "tree", p: [-0.6, -16.0], s: 3.0, sx: 0.64, nosh: true },  // centre behind banner, cols 14-20 (T35 s240: 0.71 -> 0.64, the T35 crown's mid-height fringe covered the sky-low calm point at f31)
     // T32: the three small trees the original does not have are OUT (the two dark ones beside
     // the posts and the pillow behind the gate's right half); the right edge takes the original's
     // big dark spruce whose lowest branches reach in to x 540 at y 600 (spray needs it there)

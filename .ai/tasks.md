@@ -2778,7 +2778,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   S07 7.2 -> 6.5, S10 9.2 -> 8.6, S11 7.5 -> 7.3, S01/S08 +0.4/+0.7 accepted (decisions s238).
   compare S01 S07 S10 S11 S15 looked at: pale-warm left / blue right, clouds and sun on top,
   no banding seam at y 512.
-- [~] **T35 The trees, last pass.** (added from outside the loop by Claude, 26 December; the numbers were tried, `spruce` and `forest` pass; the code is yours to write) Look at f54 f96 f126 f300 large beside the original.
+- [x] **T35 The trees, last pass.** (added from outside the loop by Claude, 26 December; the numbers were tried, `spruce` and `forest` pass; the code is yours to write) Look at f54 f96 f126 f300 large beside the original.
   NOTE session 239: PARTIAL - all five recipe points are in src/models/tree.js (ten dark wine
   baubles #46001e @0.30 with brown caps hanging 0.045 out / 0.035 below the tips on rows
   9 8 7 6 5 4 3 2 1 5 at the branch nearest 0.4+2.4b (+1.1 variant 1), fillT 0.006; cushions
@@ -2795,6 +2795,14 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   forest, black, colour 9.0/15.5 all pass. NEXT: open the four sky-low points again (trim the
   crown silhouette at mid height: skirt lateral reach or cushion top reach) until backdrop
   <= 71, then the four done-when stills.
+  NOTE session 240: DONE - the skirt needles moved to their own rng stream (srng) so the trng
+  layout (cushions, tufts) is the one the gates were calibrated against; the skirt is biased to
+  hang under the cushion (az +-1.0, rr 0.3-0.55 r, drop 0.7-1.4, L 0.4-0.75 r - deviation logged
+  in decisions s240); s01 centre tree sx 0.71 -> 0.64; BG S09 entries 1 and 7 half x0.72.
+  check 67/67: backdrop 70 of 359 (f249 remains as the one old-budget miss), forest 0.79,
+  skyline S01 8.0 (the allowed miss), pines 2 of 15, streaks 2 of 15, spruce 0.72 0.34 0.32 0.23,
+  colour 8.9/15.5. The four done-when stills f54 f96 f126 f300 looked at large beside the
+  originals: dark wine balls hang free at the tips, dome cushions with green needle fringe below.
   - Baubles hang inside the tree today and shine bright red (#8b1e30). In the original they are DARK wine red (#56001d), about 1.4 times larger and hang free at the tips. Ten per tree, one on each of the rows 9 8 7 6 5 4 3 2 1 5 (0 = the lowest
     of the 12), at the branch whose direction is nearest to 0.4 + 2.4 b (b = 0 to 9; the second variant + 1.1); the ball's middle 0.045 further out than the tip and 0.035 below it; radius 0.060, 18 x 12 faces; a brown cap on top
     (radius 0.014 to 0.017, 0.02 high). Colour #46001e, roughness 0.30, and a shade fill of their own of only 0.006: the usual 0.035 of `shadefill.js` lifts every dark red to a bright one.
