@@ -5453,3 +5453,21 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   gate traverses meshes of hidden groups (m.visible per mesh), so every small model keeps its foot
   at local y 0 (the gift box was centred - fixed with a +15.25 translate); place/size/shape DO
   respect group visibility, only sits does not.
+- s295: house board keeps the task-table pale 190 164 170 / dark text while unlit; at f553 the
+  original reads mauve (162 132 147) through blur + snow cover - accepted as a lens/cover residual,
+  NOT a colour change. The sign DOES light at f594 in the original (crimson board + glowing name,
+  one step like the panes): added userData.sign dark/lit toggle in placeMapThings.
+- s295: wreath lower-half instanced leaves do not draw at map view although their matrices and
+  instanceColors exist (hiding the InstancedMesh changes nothing there; three attempts to locate it
+  by pixel probes exhausted). Simpler lever: the core torus is repainted leaf green ([64,88,44]/
+  [84,110,60]/[52,72,36]) so the exposed lower arc reads as the original's green mass. Next lever:
+  merged (non-instanced) leaves or a textured ring. Do not darken the core again.
+- s295: big gate digits were a 0.5-tall plane over a 0.42-tall cloth (overflowed into the snow):
+  resized to 1.55 x 0.34 at y 1.36. The cloth read black because its paint callback returned
+  bg([97,0,30]) and paint() applies bg() itself - double backwards grading. paint() callbacks
+  return DISPLAY rgb.
+- s295: the 2px magenta speck at the chimney-ring silhouette in the JPEG stills is a JPEG chroma
+  artifact (live readPixels at 6 samples is clean): accepted, do not chase.
+- s295: the original's map view (f526-620) is visibly softer than ours (depth of field: house and
+  things out of focus while the rider carries focus). Not a model problem; added T57 for the
+  S16/S17 lens instead of touching it inside T54.

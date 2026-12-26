@@ -277,16 +277,16 @@ function giftModel() {
     const lg = new THREE.SphereGeometry(1, 14, 10);
     paint(lg, loopCol);
     const lm = mesh(lg, mat);
-    lm.scale.set(hl, hw, hw * 0.55);
+    lm.scale.set(hl, hw * 1.25, hw * 0.7);
     lm.rotation.z = a;
-    lm.position.set(dx * hl * 0.72, 34 + dy * hl * 0.72, 0);
+    lm.position.set(dx * hl * 0.55, 34 + dy * hl * 0.55, 0);
     box.add(lm);
     const fg = new THREE.SphereGeometry(1, 10, 8);
     paint(fg, () => [58, 0, 6]);
     const fm = mesh(fg, mat);
-    fm.scale.set(hl * 0.5, hw * 0.42, hw * 0.24);
+    fm.scale.set(hl * 0.5, hw * 0.5, hw * 0.3);
     fm.rotation.z = a;
-    fm.position.set(dx * hl * 0.5, 34 + dy * hl * 0.5, hw * 0.5);
+    fm.position.set(dx * hl * 0.4, 34 + dy * hl * 0.4, hw * 0.6);
     box.add(fm);
   }
   const kg = new THREE.SphereGeometry(3.5, 12, 10);
@@ -301,7 +301,7 @@ function giftModel() {
     const tg = new THREE.CylinderGeometry(1.4, 1.9, len, 8);
     paint(tg, nx => side3([255, 236, 190], [246, 208, 150], [246, 208, 150], nx));
     const tm = mesh(tg, mat);
-    tm.position.set((ax + bx) / 2, (ay + by) / 2, 14.8);
+    tm.position.set((ax + bx) / 2, (ay + by) / 2, 13.9);
     tm.rotation.z = -Math.atan2(bx - ax, by - ay);
     box.add(tm);
   }
@@ -559,12 +559,12 @@ function bigGateModel() {
   cg.computeVertexNormals();
   paint(cg, (nx, ny, nz, x) => {
     const fold = 1 + 0.07 * (0.6 * Math.sin(x * 7.3 + 1.2) + 0.4 * Math.sin(x * 13.7 + 4.0));
-    const c = bg([97, 0, 30]);
-    return [c[0] * fold, c[1] * fold, c[2] * fold];
+    // display values: paint() applies the backwards grading itself (bg here would be double)
+    return [97 * fold, 0 * fold, 30 * fold];
   });
   g.add(mesh(cg, mat));
   const digits = bevelText("2027", `800 96px Montserrat, sans-serif`,
-    [238, 214, 160], [206, 170, 116], [140, 102, 66], 0.5 * 3.4, 0.5);
+    [238, 214, 160], [206, 170, 116], [140, 102, 66], 1.55, 0.34);
   digits.position.set(0, 1.36, 0.045);
   g.add(digits);
   // the posts, the sleeves and the balls stand in the scene (thingPart), in the gate's space
@@ -692,11 +692,13 @@ function wreathModel() {
   const mat = seenMat();
   const CY = 34.5, R = 23.6, T = 8.6;
   const tg = new THREE.TorusGeometry(R, T * 0.5, 10, 36);
-  paint(tg, (nx, ny) => side3([40, 52, 24], [52, 66, 32], [34, 44, 20], ny * 0.6 + nx * 0.4));
+  // the core is painted as a leaf green, not near-black: where the instanced leaves thin
+  // out (the lower half at map distance) the ring still reads as the original's green mass
+  paint(tg, (nx, ny) => side3([64, 88, 44], [84, 110, 60], [52, 72, 36], ny * 0.6 + nx * 0.4));
   g.add(mesh(tg, mat));
   // 520 leaves as one instanced cone: outwards and towards the viewer, three greens times
   // .5 to 1, lighter on the upper left
-  const cone = new THREE.ConeGeometry(0.68, 1, 6);
+  const cone = new THREE.ConeGeometry(0.8, 1, 6);
   cone.translate(0, 0.5, 0);
   const lmat = new THREE.MeshBasicMaterial({ fog: false, side: THREE.DoubleSide });
   const inst = new THREE.InstancedMesh(cone, lmat, 520);
@@ -714,12 +716,12 @@ function wreathModel() {
     const tw = (rnd() - 0.5) * 1.1;
     D.set(ca * Math.cos(tw), sa * Math.cos(tw), Math.sin(tw)).normalize();
     Q.setFromUnitVectors(UP, D);
-    S.set(1, 3.2 + rnd() * 3.0, 1);
+    S.set(1, 3.8 + rnd() * 3.0, 1);
     M.compose(P, Q, S);
     inst.setMatrixAt(i, M);
     const u = rnd();
     const b = BASE[u < 0.45 ? 0 : u < 0.85 ? 1 : 2];
-    const k = (0.5 + 0.5 * rnd()) * (1 + 0.3 * cl((-ca + sa) * 0.7, -0.5, 1));
+    const k = (0.62 + 0.38 * rnd()) * (1 + 0.25 * cl((-ca + sa) * 0.7, -0.5, 1));
     col.setRGB(b[0] * k, b[1] * k, b[2] * k);
     inst.setColorAt(i, col);
   }
@@ -878,14 +880,20 @@ function houseModel() {
     sl.position.set(s * 17.85, 55.3, -2.9);
     sl.rotation.z = -s * slopeA;
     const sg = new THREE.BoxGeometry(49.5, 1.2, 55.6);
-    paint(sg, (nx, ny) => topUp(s < 0 ? [150, 102, 86] : [116, 92, 108], [190, 150, 140], ny));
+    paint(sg, () => (s < 0 ? [150, 102, 86] : [116, 92, 108]));
     sl.add(mesh(sg, mat));
-    // the lattice: lines .8 wide at +-45 in the slope's plane, 8.2 apart along z
+    // the lattice: lines .8 wide at +-45 in the slope's plane, 8.2 apart along z,
+    // each clipped to the chord of the slab rectangle (W along the slope, D along z)
     for (const d of [1, -1]) for (let k = -7; k <= 7; k++) {
-      const lgg = new THREE.BoxGeometry(0.8, 0.5, 78);
+      const c = k * 8.2, W2 = 24.75, D2 = 27.8;
+      const sLo = d > 0 ? Math.max(-W2, -D2 - c) : Math.max(-W2, c - D2);
+      const sHi = d > 0 ? Math.min(W2, D2 - c) : Math.min(W2, c + D2);
+      if (sHi - sLo < 0.8) continue;
+      const mid = (sLo + sHi) / 2;
+      const lgg = new THREE.BoxGeometry(0.8, 0.5, (sHi - sLo) * Math.SQRT2);
       paint(lgg, () => (s < 0 ? [242, 196, 170] : [150, 138, 158]));
       const m = mesh(lgg, mat);
-      m.position.set(0, 0.85, k * 8.2);
+      m.position.set(mid, 0.85, d > 0 ? c + mid : c - mid);
       m.rotation.y = d * Math.PI / 4;
       sl.add(m);
     }
@@ -982,11 +990,10 @@ function houseModel() {
     m.position.set(-3.6 + s * 6.4, 7, 30.2);
     turn.add(m);
   }
-  const roof = new THREE.SphereGeometry(6.5, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2);
+  const roof = new THREE.TorusGeometry(6.5, 1.75, 10, 24, Math.PI);
   paint(roof, (nx, ny) => topUp(side3([238, 212, 206], [204, 184, 194], [168, 156, 182], nx), [232, 214, 216], ny));
   const rm2 = mesh(roof, mat);
-  rm2.scale.set(1.05, 0.55, 1.15);
-  rm2.position.set(-3.6, 15.5, 27.2);
+  rm2.position.set(-3.6, 10.5, 30.4);
   turn.add(rm2);
   // the board above the porch with its name and snow along the upper edge
   const sb = new THREE.BoxGeometry(54.6, 8.6, 1.2);
@@ -998,17 +1005,28 @@ function houseModel() {
   const st = flatText("Qwen4-35B-A3B", `800 96px Roboto, sans-serif`, [44, 22, 30], 51, 6.2);
   st.position.set(0, 33.8, 25.1);
   turn.add(st);
+  // the sign lights with the windows at f594, in one step: crimson board, glowing name
+  const sb2g = new THREE.BoxGeometry(54.6, 8.6, 1.2);
+  paint(sb2g, () => [104, 34, 42]);
+  const sb2 = mesh(sb2g, mat);
+  sb2.position.set(0, 33.8, 24.32);
+  sb2.visible = false;
+  turn.add(sb2);
+  const st2 = flatText("Qwen4-35B-A3B", `800 96px Roboto, sans-serif`, [255, 214, 150], 51, 6.2);
+  st2.position.set(0, 33.8, 25.12);
+  st2.visible = false;
+  turn.add(st2);
   // the thin uneven strip of snow at the foot, open at the door, a dark line under it
   const strip = (x0, z0, x1, z1, sd) => {
-    const n = Math.max(2, Math.round(Math.hypot(x1 - x0, z1 - z0) / 3.4));
+    const n = Math.max(2, Math.round(Math.hypot(x1 - x0, z1 - z0) / 2.6));
     for (let i = 0; i <= n; i++) {
       const t = i / n;
-      const r = 2 + 1.2 * (0.5 + 0.5 * Math.sin(i * 3.1 + sd));
+      const r = 1.6 + 0.8 * (0.5 + 0.5 * Math.sin(i * 3.1 + sd));
       const sg = new THREE.SphereGeometry(r, 10, 8);
       paint(sg, (nx, ny) => topUp(side3([238, 212, 206], [204, 184, 194], [168, 156, 182], nx), [232, 214, 216], ny));
       const m = mesh(sg, mat);
-      m.position.set(lerp(x0, x1, t), r * 0.55, lerp(z0, z1, t));
-      m.scale.y = 0.75;
+      m.position.set(lerp(x0, x1, t), r * 0.5, lerp(z0, z1, t));
+      m.scale.y = 0.6;
       turn.add(m);
     }
   };
@@ -1021,6 +1039,7 @@ function houseModel() {
   dlm.position.set(0, 0.45, 25.4);
   turn.add(dlm);
   g.userData.panes = { dark: paneDark, lit: paneLit, meshes: panes };
+  g.userData.sign = { dark: [sbm, st], lit: [sb2, st2] };
   return { group: g, posts: null };
 }
 
@@ -1102,6 +1121,12 @@ export function placeMapThings(things, tf, camera, objects) {
   // the house's windows light up in one step at f594
   const hs = things.house && things.house.group.userData.panes;
   if (hs) for (const m of hs.meshes) m.material = tf >= 594 ? hs.lit : hs.dark;
+  const sg2 = things.house && things.house.group.userData.sign;
+  if (sg2) {
+    const lit = tf >= 594;
+    for (const m of sg2.dark) m.visible = !lit;
+    for (const m of sg2.lit) m.visible = lit;
+  }
   _cu.set(0, 1, 0).applyQuaternion(camera.quaternion);
   _cr.set(1, 0, 0).applyQuaternion(camera.quaternion);
   for (const [name, th] of Object.entries(things)) {
