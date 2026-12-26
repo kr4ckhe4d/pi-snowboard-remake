@@ -496,7 +496,11 @@ export function makeTrail() {
   // T29 s205: the gate's `wide` read 22 px at half brightness (original 8, cap 14) - the flat
   // fall 0.8 kept the halo bright out to 11 px. A steep fall keeps the thin bright half-max
   // (4-5 px) while rings 2-12 stay yellower than the snow (the glow floor is 3).
-  const glow = litRibbon(path, 0.19, 0.06, [0.8, 0.52, 0.15].map(c => c * 1.8), 3.4, 3);
+  // T29 s206: fall 3.4 left glow 1.9 (floor 3) at wide 14 (cap). `wide` is the L half-max width,
+  // `glow` the b* of rings 2-12 over ring 32, so the lever that raises glow without widening L is
+  // hue, not gain: a more yellow, slightly brighter glow (less blue, more green) keeps the same
+  // thin bright core but makes rings 2-12 clearly yellower than the snow.
+  const glow = litRibbon(path, 0.19, 0.06, [0.66, 0.66, 0.01].map(c => c * 1.9), 3.3, 3);
   const bulbs = buildBulbs(path);
   const glitter = buildGlitter(path);
   const stars = buildStars(path);
