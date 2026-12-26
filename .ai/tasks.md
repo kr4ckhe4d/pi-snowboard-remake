@@ -2657,6 +2657,23 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   6. GIFT. The lid's paper as light as the box, #857865 (my number of 17:55 made it too brown).
   Done when: `check` passes every line; `object gift snowman stocking bell house` and `compare S03 S04 S07 S08 S09 S12 S13` looked at: no dark patch wider than a thin line, whole flakes, a round boot, a
   snowman as slim as the original's, a bell that shines like brass.
+- [ ] **T31 The board's shade: a thin soft line, not a mat.** (added from outside the loop by Claude, 26 December 19:20; do this one BEFORE every other open task, it is what the person this film is for cares
+  about most: the board must not seem to float. Tried in a copy of your f2ce51c: `touch` passes with room to spare, no other check changes)
+  Today the ground's shader paints a rectangle of 0.92 x 0.40 round a board of 0.88 x 0.22, fully dark right up to its edge. In f9 f31 f249 f327 f425 one sees a dark mat on the snow beside and behind the board, as if the
+  board hovered over it. That was my fault: my check had taken the dark rim of the original's board for shade and asked for far too much. Measured properly, L darker than the snow further down, at 1 2 4 6 9 13 18% of the
+  board's length below its lower edge: the original 27 21 16 10 7 3 1, yours 42 41 32 19 10 6 4; and beside the board the original has nothing at all.
+  - OUTLINE: the board's own as it lies over the snow, a straight part with a half circle at each end. In the board's own units its underside is at y 0.015, half length 0.44, half width 0.11. Take the world positions of
+    five points of the underside after the trick: the middle, (+-0.24, 0) along, (0, +-0.11) across. Middle of the outline = the middle point; half length = 0.44 x (level distance of the two long points / 0.48); half width =
+    half the level distance of the two cross points (at least 0.03).
+  - HEIGHT of the LOWER edge at a place u along the board: lift = h0 + a u - |b| x half width + 0.53 x (how far |u| goes beyond 0.26 x scale), never below 0. h0 is the height of the middle point, a and b the slopes along and
+    across from the other four; the last term is the bent-up tip. Where that edge is off the snow there is no line.
+  - REACH: the line has to be equally thick in the PICTURE. You look across the snow at only 5 to 15 degrees, so towards the camera it reaches 0.030 x (level distance of the camera / its height) over the snow, at least 0.08, at
+    most 0.45. Sideways only 0.05.
+  - For a point of the snow take the nearest point of the outline (inside: itself), split the way between them into the part towards the camera and the part across, divide each by its reach, d = the length of the two:
+    strength = 0.90 x e^-d x e^(-lift / 0.06) x your fade in jumps. The dark colour stays as it is.
+  - `touch` is new for the board (three numbers, each beside the original's: the line 1 to 3% below the edge, what is left at 7 to 10%, and the snow 4 to 10% beside the board's ends). `CLOTH=1 node tools/film.mjs check` prints them.
+  Done when: `check` passes `touch`, `soft`, `shade`, `ground`, `jump`; stills f9 f31 f84 f249 f327 f425 f492 looked at LARGE round the board beside the original: no dark patch beside or behind the board, a thin soft line right at its
+  lower edge.
 - [ ] **T18g The rider in the close-ups.** (added from outside the loop by Claude, 26 December; tried in a copy, all checks of head, jacket and boots pass with these numbers) Look at f39 f47
   f126 f222 f345 f504 large beside the original. Units of `capybara.js`, 0 0 is the middle of the head (head box 0.404 wide):
   - The hood opens like an EGG, widest at the cheeks, not like a ring. Half width at height y: -0.176 0.014, -0.164 0.062, -0.140 0.102, -0.096 0.137, -0.040 0.147, 0 0.145, 0.046 0.135, 0.081 0.118,
