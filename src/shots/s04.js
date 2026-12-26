@@ -81,9 +81,9 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[78, 0.2989], [84, 0.5473], [90, 0.1317], [102, 0.3415], [108, 0.0285], [114, 0.2642], [119, 0.2744]]),
-    headTurn: track([[78, 0.0387], [84, -0.0188], [90, 0.3102], [102, 1.7447], [108, 2.2683], [114, 1.4378], [119, 1.0394]]),
-    headTilt: track([[78, -0.409], [84, -0.3761], [90, -0.2354], [102, 0.9852], [108, 0.9716], [114, 1.0268], [119, 0.5776]]),
+    headNod: track([[78, 0.2989], [84, 0.5473], [90, 0.1317], [102, 0.3415], [108, 0.0285], [114, 0.273], [119, 0.2744]]),
+    headTurn: track([[78, 0.0387], [84, -0.0188], [90, 0.3103], [102, 1.7447], [108, 2.2683], [114, 1.433], [119, 1.0394]]),
+    headTilt: track([[78, -0.409], [84, -0.3761], [90, -0.2359], [102, 0.9852], [108, 0.9716], [114, 1.0265], [119, 0.5776]]),
     // T15g1: the carve folds the rider down over the board (original head/body 0.65-0.73 there)
     // T15g1 session 73: 114 swings UP out of the carve (original head 0.87 vs the remake's
     // 0.72) - the fold now carries the carve, so 114 drops back to a light crouch
