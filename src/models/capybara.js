@@ -1221,6 +1221,8 @@ export function bridgeLegs(rider, useBase) {
       // the hip-to-boot span, so the cuff hung past the boot top and covered the boots (the feet
       // gate's a at f126/f134/f239/f342/f345). End it 0.02 ABOVE the boot top there; the floor
       // drops to 0.12 so a very deep fold still stops short instead of stabbing into the boot.
+      // (exact-span measured WORSE on the gate: meeting the boot lets the cuff cover the boot
+      // top, 9/96 vs 8/96 - out/check-t15y-r3.log.)
       const sy = Math.max(0.12, (Math.min(L, LMAX * 1.02) - 0.02) / LEG_LEN);
       const sxz = sy < 0.45 ? Math.min(1.3, 1 + 1.2 * (0.45 - sy)) : 1;
       lg.scale.set(sxz, sy, sxz);
