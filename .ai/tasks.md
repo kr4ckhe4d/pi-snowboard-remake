@@ -1759,6 +1759,14 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   Residual polish (not required, both inside the miss budget): S01's shade b (likely S01/S02 warm
   light = T15n2) and S05's edge hardness + quarter overshoot (handoff step 3 lever).
 - [~] **T15n2 The light: sky colours, S02, pines tones, the colour mean.** (split off T15n, session 156)
+  NOTE session 163 PARTIAL: start check 16/61 = exactly the baseline fail set (trees 2/13, things 11/12,
+  cloth, black, forest 3/14 all PASS). Backdrop 98 -> 93 (probe): S04 9 -> 4 by pushing its whole wall
+  back to the horizon (z -16..-30, left hill removed, right hill (8,-33), giant windowed f[78,104]);
+  the 4 left are sky-low points where the original has clouds (unfixable with a constant gradient).
+  S04 dark% now 21.7 vs 15.1 need (margin 6.6 - do not remove more S04 trees). Remaining 93:
+  S10 16, S06 10, S15 10, S09 9, S03 8, S12 8 (6 = the dark far hills Mesh@+-30,-300/-340 f[400,454]),
+  S01 6, S02 5, S14 5, S05/S07/S11 3, S08 2, S13 1. Next: S12 hills, S09 discrete-spruce gaps
+  (sx shrink), S10 hor brighten, S03/S06 sky fits, snow tones. Plan in handoff.
   (Claude, 26 December 11:30: since 7166711 the jacket is nearly black in every shot but S02; `cloth` fails, #362850 instead of #2c2f6e. The new
   `else` branch in `src/main.js` sets the jacket's emissiveIntensity to 0, but the jacket had a glow of its own before. Give that one back outside S02.)
   NOTE session 162 PARTIAL: full check mid-session (out/check-t15n2-s162.log) showed the s161

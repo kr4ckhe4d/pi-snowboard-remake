@@ -3047,3 +3047,14 @@ final fix commit).
 - s162 rider at f96: x 0.66 z -8.9 hides most of him behind the snowman; a head sliver right and
   board tips remain - accepted; if `things` still fails at 13 the levers are a slightly darker
   jacket (cloth has 5.2 of headroom) or a further nudge.
+
+## Session 163 (T15n2 continue)
+- s163 S04: the wall's calm-point misses were tree bases + tree SHADOWS on foreground snow, not
+  decor colour - pushed the whole row back to z -16..-30 and removed the left hill; accepted the 4
+  remaining sky-low misses (original has clouds/pale sky there; a constant top/hor cannot fit).
+- s163 S04 dark% margin is now 6.6 (21.7 vs 15.1): no further S04 tree removals this task.
+- s163 S09 plan changed from "sideways shifts" (handoff s162) to sx shrink: crowns are ~300 px
+  wide vs a 48 px calm window, so no sideways shift clears them; shrinking sx makes the row
+  discrete spruces like the original sheet shows.
+- s163 skyfit --fit-hor printed extrapolated hors (#0000ff, #ffffff, #9099a6) on shots with few
+  low-d.y points: never apply its hex without sanity checks; probe-verify every sky change.
