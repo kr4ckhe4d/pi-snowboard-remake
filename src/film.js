@@ -181,14 +181,22 @@ export function makeFilm(renderer, scene, camera, { sun, sky, getFocus }) {
   });
 
   // ---- per-drawing numbers, all from the Halton sequence (the film stays a function of time)
+  // T67: the Halton rows 13/17 (and 19/23) run in step over the first 48 pictures - 42 and 43 of
+  // their 47 steps fall in ONE octant, so each wobble walks along a single line and every soft
+  // shadow edge combs into parallel stripes. The task's R2 pair (the fraction of .5 + i x
+  // .7548776662 and of .5 + i x .5698402910, each times 2 minus 1, picture i from 1) spreads
+  // evenly over the plane; the sky takes the same two constants swapped so the two lights never
+  // walk the same line. The lens points and the sub-pixel shift keep their Halton rows.
+  const R2_A = 0.7548776662, R2_B = 0.5698402910;
+  const r2 = (i, k) => (0.5 + i * (k ? R2_B : R2_A)) % 1;
   function jitter(i) {
     const h = b => halton(i + 1, b);
     return {
       dt: 0,                          // no shutter blur: the original is crisp at every speed
       dx: h(3), dy: h(5),             // a point on the lens
       px: h(7) - 0.5, py: h(11) - 0.5, // sub-pixel shift, +-0.5 px
-      sj1: h(13) * 2 - 1, sj2: h(17) * 2 - 1, // sun wobble
-      kj1: h(19) * 2 - 1, kj2: h(23) * 2 - 1, // sky wobble
+      sj1: r2(i + 1, 0) * 2 - 1, sj2: r2(i + 1, 1) * 2 - 1, // sun wobble
+      kj1: r2(i + 1, 1) * 2 - 1, kj2: r2(i + 1, 0) * 2 - 1, // sky wobble
     };
   }
 

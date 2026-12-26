@@ -45,12 +45,13 @@ export default {
   light: {
     sunPos: [-9.4, 6.4, 3.0], sunInt: 3.487, sunColor: "#ffdec9",
     fillPos: [1.5, 4, 9], fillInt: 1.10, fillColor: "#fff0e6",
-    skyInt: 0.62, skyColor: "#70b1ff",
-    hemiInt: 0.72, hemiColor: "#85bfff", hemiGround: "#77a5dc",
-    ambInt: 0.20, ambColor: "#9ed2ff",
-    sunShadow: 0.95, skyShadow: 0.28,
+    // T67: the task's map light (ONE constant line in S16 and S17 - see s16.js)
+    skyInt: 0.479, skyColor: "#70b1ff",
+    hemiInt: 0.504, hemiColor: "#85bfff", hemiGround: "#77a5dc",
+    ambInt: 0.148, ambColor: "#9ed2ff",
+    sunShadow: 0.95, skyShadow: 0.30,
   },
-  sunWobble: 0.13,
+  sunWobble: 0.09,
   // T15r2 s169: the original's map snow is rose (#d8cccc), the world's neutral #ded5d7 read
   // +5 b (yellow) on the map cells where the original's reads b -1..+3. S16 ramps to this by f550
   snowTint: "#cfc3c1",

@@ -5977,3 +5977,27 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   source difference, accepted, not reopened.
 - A python splice of rowTreeGeometry once deleted makeTreeModel (it sat after putBall in the file);
   re-added. Lesson: splice by function boundaries, not line numbers, or grep the exports after.
+
+## s318 (T67 part a: the three small sub-items, check 69 PASS 0 FAIL out/check-t67a-r1.log)
+
+- T67 COMB: the sun wobble's Halton rows 13/17 measured degenerate (42 of 47 steps in one octant
+  over 48 pictures) and the sky's 19/23 equally so (43 of 47). Both lights now take the task's R2
+  pair (frac .5 + i x .7548776662 / .5698402910, i from 1, times 2 minus 1); the sky takes the
+  same two constants SWAPPED so the two wobbles never walk the same line. The task names only
+  13/17 but its done-when says "no stripes in the soft shadows" and the sky light casts shadows
+  too; swapping keeps the sky's wobble zero-mean and evenly spread. Lens points and sub-pixel
+  shift keep their Halton rows (a degenerate pair there only under-mixes DoF, no stripes).
+- T67 LIGHT: s16/s17 take the task's line (skyInt .479, hemiInt .504, ambInt .148, skyShadow .30,
+  sunWobble .09) in both shots; check unchanged (the map shade cell stays inside its 17%).
+- T67 SHARE-0: LIT_FRAG and PT_VERT multiply lit by step(.0005, uShare) - before f557 no ribbon,
+  bead or spark shows (the smoothstep alone left a half-lit stub at s=0 from f526 on, the sparks
+  round the gift the task names). Stars and string lights keep their own frame ramps.
+- T67 GROOVE CALIBRATION (measured, load-bearing for the rebuild): the original's groove at f560
+  is a thin line, perpendicular CIE L* profile snow 83-85, dark core (r -1..+1 px) 75-78, i.e.
+  dL* 7-10; the current remake (old furrow, centre linear multiplier ~.45) renders dL* 8 and the
+  map gate caps `groove` (L at 32 px minus min L over rings 0-12 px of map.json's trail) at 12.
+  The task's straight table read "to the power 2.7" (0.58^2.7 = 0.23, luminance ~.30) renders
+  dL* ~16-20 and would FAIL the gate; taken AS IS as linear vertex multipliers (0.58 centre,
+  luminance ~.64) it renders dL* ~6 and passes. The windings' powers (k^3.7/3.05/2.6, k =
+  (207+levels)/207) give luminance ~.43 at D ~ 49 levels = dL* ~8 AS TYPED. Decision: straight
+  table as-is, windings with their typed powers; re-probe f560 after the rebuild (dL* 7-10).

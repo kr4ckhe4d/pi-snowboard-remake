@@ -48,14 +48,16 @@ export default {
   light: {
     sunPos: [-9.4, 6.4, 3.0], sunInt: 3.487, sunColor: "#ffdec9",
     fillPos: [1.5, 4, 9], fillInt: 1.10, fillColor: "#fff0e6",
-    skyInt: 0.62, skyColor: "#70b1ff",
-    hemiInt: 0.72, hemiColor: "#85bfff", hemiGround: "#77a5dc",
-    ambInt: 0.20, ambColor: "#9ed2ff",
-    sunShadow: 0.95, skyShadow: 0.28,
+    // T67: the task's map light - with these the trees' shade on the snow reads (133,142,170)
+    // against the original's (131,140,170) (the old line read 143,157,188, too light, too blue)
+    skyInt: 0.479, skyColor: "#70b1ff",
+    hemiInt: 0.504, hemiColor: "#85bfff", hemiGround: "#77a5dc",
+    ambInt: 0.148, ambColor: "#9ed2ff",
+    sunShadow: 0.95, skyShadow: 0.30,
   },
-  // T38: the wobble that makes the sun's shadows soft is wider on the map (T53 s292: 0.13, the
-  // wedge edges read hard against the original's soft streaks)
-  sunWobble: 0.13,
+  // T67: the task's wobble for the map light (0.13 combed the soft shadow edges with the old
+  // Halton rows; T67's R2 rows spread the wobble evenly, so 0.09 stays soft)
+  sunWobble: 0.09,
   // T39: the plain #5a6a7d sky for the WHOLE shot (after f536 the sky is out of frame - the
   // original's f537 is all snow - so one constant line, no track); top = horizon = no clouds
   sky: { top: "#5a6a7d", hor: "#5a6a7d", cloudAmt: 0 },

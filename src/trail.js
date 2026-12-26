@@ -437,7 +437,9 @@ uniform float uShare; uniform vec3 uColor; uniform float uFall; uniform float uE
 varying float vS; varying float vSide; varying vec3 vWPos;
 void main() {
   if (vWPos.z > uEndZ) discard;
-  float lit = 1.0 - smoothstep(uShare - 0.03, uShare + 0.03, vS);
+  // T67: before the light starts to run (share 0) NOTHING of it shows - no ribbon, no bead,
+  // no spark (the smoothstep alone left a half-lit stub at s = 0 from f526 on)
+  float lit = (1.0 - smoothstep(uShare - 0.03, uShare + 0.03, vS)) * step(0.0005, uShare);
   float fall = max(0.0, 1.0 - abs(vSide));
   float a = lit * pow(fall, uFall);
   if (a < 0.004) discard;
@@ -505,7 +507,8 @@ void main() {
   vWPos = position;
   vTint = aTint;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  float lit = 1.0 - smoothstep(uShare - 0.03, uShare + 0.03, aS);
+  // T67: share 0 shows nothing of the light (see LIT_FRAG)
+  float lit = (1.0 - smoothstep(uShare - 0.03, uShare + 0.03, aS)) * step(0.0005, uShare);
   vA = lit * (${alphaExpr});
   gl_PointSize = uFocal * aSize / max(0.1, -mv.z);
   gl_Position = projectionMatrix * mv;
