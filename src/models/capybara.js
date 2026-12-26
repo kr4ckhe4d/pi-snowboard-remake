@@ -1003,13 +1003,21 @@ export function unifyRider(rider, camPos, chestDeg, follow) {
   // T15y: where the way from the boots to the head is too short for straight legs the rig
   // compresses in this order: the legs fold to a HALF of their length, then the jacket shortens
   // along its own axis (the torso group - everything but head and legs - scales about the hips,
-  // down to x0.74 and up to 3% wider), then the legs fold on to a fifth, and only then the head
-  // slides along its line of sight. A shorter jacket keeps the hips - and with them the hem -
-  // above the boots, so the boots and a strip of trouser stay visible in a crouch (the feet
-  // gate); the collar drops with the jacket, so the collar-to-head length (the neck gate's c)
-  // stays exactly where it was.
-  const SJ_MIN = 0.74, COLLAR_UP = 0.45 - HIP_Y;
-  const dropMax = COLLAR_UP * (1 - SJ_MIN) * sW;
+  // up to 3% wider), then the legs fold on to a fifth, and only then the head slides along its
+  // line of sight. A shorter jacket keeps the hips - and with them the hem - above the boots, so
+  // the boots and a strip of trouser stay visible in a crouch (the feet gate); the collar drops
+  // with the jacket, so the collar-to-head length (the neck gate's c) stays where it was.
+  // T15y s150: the crouch remap. The shipped floor x0.74 left the hem over the boots at the deep
+  // crouch (the feet gate's a at f444 and the b of the whole crouch family); the scale unifyRider
+  // computes is remapped linearly from x0.74 to SJ_MIN (x1 stays x1), so every crouch compresses
+  // further while a standing frame is untouched. The head slide below keeps the OLD torsoEff: the
+  // remap is the jacket's look, not the reach - scripts/feet-probe.js measured it this way on the
+  // gate (sjMin 0.60 flips f444, feet 8 -> 7 of 96).
+  const SJ_MIN = 0.60, SJ_SHIP = 0.74, COLLAR_UP = 0.45 - HIP_Y;
+  // T15y s150: dropMax keeps the SHIPPED cap - the remap below is the jacket's look only; moving
+  // the cap would move torsoEff, the head slide and with it the hips, the legs' L and the whole
+  // pose (sj read 0.385 and L 0.088 at f126 when it moved, out/notes of session 150)
+  const dropMax = COLLAR_UP * (1 - SJ_SHIP) * sW;
   const midL = _w1.copy(ud.cBL); rider.boots.bootL.localToWorld(midL);
   const midR = _w2.copy(ud.cBR); rider.boots.bootR.localToWorld(midR);
   const M = _w3.addVectors(midL, midR).multiplyScalar(0.5);
@@ -1022,7 +1030,7 @@ export function unifyRider(rider, camPos, chestDeg, follow) {
   const P = _w6.copy(camPos).addScaledVector(d, s0);
   const D = P.distanceTo(M);
   const drop = Math.min(dropMax, Math.max(0, legMax + torsoW - D - (legMax - legHalf)));
-  const sj = 1 - drop / (COLLAR_UP * sW);
+  const sj = SJ_MIN + (1 - drop / (COLLAR_UP * sW) - SJ_SHIP) * (1 - SJ_MIN) / (1 - SJ_SHIP);
   const torsoEff = torsoW - drop;
   // T15y s148: the slide reach stays legMin + torsoEff - the task's order slides the head LAST,
   // against the jacket as it now is. Option (a) (slide reach legMin + torsoW, the baseline) was
@@ -1223,7 +1231,13 @@ export function bridgeLegs(rider, useBase) {
       // drops to 0.12 so a very deep fold still stops short instead of stabbing into the boot.
       // (exact-span measured WORSE on the gate: meeting the boot lets the cuff cover the boot
       // top, 9/96 vs 8/96 - out/check-t15y-r3.log.)
-      const sy = Math.max(0.12, (Math.min(L, LMAX * 1.02) - 0.02) / LEG_LEN);
+      // T15y s150: on the long legs (L > 0.20, the near-straight crouch of S10's spin and S12's
+      // wreath crouch) the hem stops 0.05 above the boot top instead of 0.02: at f444 that is the
+      // last point of the boots the jacket's hem was still shadowing (feet-probe: a 0.64 -> 0.653);
+      // the short folded legs keep 0.02, where the strip between cuff and boot IS the visible
+      // trouser (f114/f174 lose their strip when it grows).
+      const mg = L > 0.20 ? 0.05 : 0.02;
+      const sy = Math.max(0.12, (Math.min(L, LMAX * 1.02) - mg) / LEG_LEN);
       const sxz = sy < 0.45 ? Math.min(1.3, 1 + 1.2 * (0.45 - sy)) : 1;
       lg.scale.set(sxz, sy, sxz);
     } else {
@@ -1233,8 +1247,10 @@ export function bridgeLegs(rider, useBase) {
       lg.position.set(hx, HIP_Y + tuckY, 0);
       lg.quaternion.setFromUnitVectors(_DOWN, _bd.multiplyScalar(1 / L));
       // T15w2: same fifth-of-length floor as the base branch; T15y: same widening when folded
-      // T15y s149: same reach cap as the base branch (end 0.02 above the boot top in the deep fold)
-      const sy = Math.max(0.12, (Math.min(L, LMAX * 1.02) - 0.02) / LEG_LEN);
+      // T15y s149: same reach cap as the base branch (end above the boot top in the deep fold)
+      // T15y s150: same 0.05 margin on the long legs as the base branch
+      const mg = L > 0.20 ? 0.05 : 0.02;
+      const sy = Math.max(0.12, (Math.min(L, LMAX * 1.02) - mg) / LEG_LEN);
       const sxz = sy < 0.45 ? Math.min(1.3, 1 + 1.2 * (0.45 - sy)) : 1;
       lg.scale.set(sxz, sy, sxz);
     }

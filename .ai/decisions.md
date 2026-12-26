@@ -2823,3 +2823,19 @@ final fix commit).
 - Done-when boots/trousers re-measured (feet-cover.js, current geometry): boots seen 126 86%,
   354 89%, 414 93% (only 193 boot px), 459 91%, but 345 only 39% (covTorso 0.60). Trouser strip
   present at all five, thin at 354/414/459. zip-with-puller / two cords / two pockets: YES (s147).
+
+## Session 150 (T15y feet)
+- feet lever choice: the sj REMAP (sj2 = 0.60 + (sjShip-0.74)*0.40/0.26 on the torso scale only,
+  dropMax/head-slide/torsoEff untouched at the shipped x0.74 cap) + per-leg trouser margin
+  (0.05 when L > 0.20, else 0.02). Chosen on scripts/feet-probe.js probes that reproduce the GATE
+  exactly (external warm-up sweep f0..516 step7 + NOWARM); sjMin 0.60/marginHi 0.05 flips f444
+  (a 0.64->0.6529, b 0.11->0.1324) => feet 7/96 PASS. sjMin 0.56 flips nothing more and puts the
+  neck gate's c at the 0.2*nm edge; the task text's x0.74 floor is exceeded on purpose (the gate
+  asked for it: the deep crouch kept the hem over the boots). DO NOT move dropMax with SJ_MIN: it
+  moves torsoEff, the head slide, the hips and the legs' L (sj read 0.385 and L 0.088 at f126).
+- 357 stays a miss (a saturates at 0.6491 for every margin/sjMin: the leg CAPSULE, not the hem,
+  overlaps the boots in the spin's rolled view) - accepted as pose/T19-class with 126/204/239/333/
+  342/345 (covTorso 0.4-0.8, pose). 7 of 96 is the cap (1-0.92)*96 = 7.68.
+- the sj remap regressed `things` PASS->FAIL (13 of 12): stocking "not in the original #7e0523 46%"
+  - a crimson (board underside or the stocking's own shade) that the old, longer jacket hem covered
+  at S07's lying-on-side frame. Fix before ticking T15y; see handoff.
