@@ -7,6 +7,7 @@
 import * as THREE from "three";
 import { makeRng } from "./rng.js";
 import { SHADE_BLOBS } from "./shades.js";
+import { SHADE_EW } from "./hillview.js";
 
 // ---- the snow surface: periodic value noise -> a normal map (soft lumps) and a mottle map
 function noiseField(size, cells, seed) {
@@ -129,6 +130,16 @@ export function buildScene() {
   // drawn beyond it), so the sky begins right behind the trees; -1e9 everywhere else. main.js
   // writes it every frame; the ground shader discards what lies beyond it
   const groundCut = { value: -1e9 };
+  // T41: the forest shade of the map's hill - one 3x3 homography per frame (scene snow -> hill),
+  // an on/off and the 56 (edge, softness) pairs of the shade table. main.js writes forest.h and
+  // forest.on every frame (S12 only); the ground shader multiplies the snow where the hill's
+  // forest shade falls. The clones (ring, mound) share the same onBeforeCompile, so they pick the
+  // three handles up for free
+  const forest = {
+    h: { value: new THREE.Matrix3() },
+    on: { value: 0 },
+    ew: { value: SHADE_EW.map(([e, w]) => new THREE.Vector2(e, w)) },
+  };
   // T15n: the soft violet shade of the original's snow - per shot a list of soft ellipses
   // (src/shades.js, fitted by scripts/solve-shade.mjs); setShade(id) fills the uniforms
   const SHADE_MAX = 16;
@@ -202,6 +213,10 @@ export function buildScene() {
     sh.uniforms.uCutZ = groundCut;
     sh.uniforms.uBumps = snowFx.bumps;
     sh.uniforms.uBumpAmt = snowFx.bumpAmt;
+    // T41: the forest shade of the map's hill (S12); the shared handles above
+    sh.uniforms.uForestH = forest.h;
+    sh.uniforms.uForestOn = forest.on;
+    sh.uniforms.uForestEW = forest.ew;
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nvarying vec4 vClip;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos = (modelMatrix * vec4(position, 1.0)).xyz;")
@@ -238,6 +253,9 @@ uniform mat4 uLensPV;
 uniform float uCutZ;
 uniform vec4 uBumps[12];
 uniform float uBumpAmt;
+uniform mat3 uForestH;
+uniform float uForestOn;
+uniform vec2 uForestEW[56];
 float h21(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -386,6 +404,30 @@ float ghash(vec2 c) {
     float sh = 1.0 - keep;
     if (sh > 0.0) diffuseColor.rgb *= mix(vec3(1.0), uShadeCol, sh);
   }
+  // T41: the forest's shade on the map's hill snow. One 3x3 homography per frame (uForestH) sends
+  // the snow point back to the hill (normalised by the third component, as the offline recon does);
+  // with s = hz + 0.24 (hx + 2) the shade lies to the LEFT of an edge e whose half softness is w,
+  // read from the task's 56 (e, w) pairs (s = 8.625 then every 0.25, linear in between, constant
+  // beyond the ends). Left of e - w the snow is multiplied by (0.17 0.28 0.42), right of e + w by
+  // 1, smoothstep in between. Only S12 (uForestOn); the bounded loop picks the two table entries
+  // around s without a dynamic uniform index (GLSL ES 1.00 allows only loop-index access)
+  if (uForestOn > 0.001) {
+    vec3 hl = uForestH * vec3(vWPos.x, vWPos.z, 1.0);
+    vec2 hill = hl.xy / hl.z;
+    float fs = hill.y + 0.24 * (hill.x + 2.0);
+    float ft = clamp((fs - 8.625) / 0.25, 0.0, 55.0);
+    int i0 = int(ft);
+    float ff = ft - float(i0);
+    vec2 feA = vec2(0.0), feB = vec2(0.0);
+    for (int i = 0; i < 56; i++) {
+      if (i == i0) feA = uForestEW[i];
+      if (i == i0 + 1) feB = uForestEW[i];
+    }
+    float fe = mix(feA.x, feB.x, ff);
+    float fw = mix(feA.y, feB.y, ff);
+    float fk = 1.0 - smoothstep(fe - fw, fe + fw, hill.x);
+    diffuseColor.rgb *= mix(vec3(1.0), vec3(0.17, 0.28, 0.42), fk * uForestOn);
+  }
   // T37: the picture-space colour field on top of everything above (S02 keeps its hand-typed
   // ellipses and the field comes on them); the solver fits it, all-1 until then
   if (uFieldAmt > 0.0) {
@@ -475,5 +517,5 @@ if (uGlintD > 0.0) {
     shadeN.value = n;
   }
 
-  return { scene, sun, hemi, sky, fill, amb, ground, rim, canopy, contact, groundCut, setShade, snowFx };
+  return { scene, sun, hemi, sky, fill, amb, ground, rim, canopy, contact, groundCut, setShade, snowFx, forest };
 }

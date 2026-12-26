@@ -32,6 +32,7 @@ import { shadeFill } from "./shadefill.js";
 import { SNOW_FIELD } from "./snow-field.js";
 import { backgroundGroup, updateBackground, bgCache } from "./background.js";
 import { sceneryAt } from "./scenery.js";
+import { HILL_PRESENTS, rulePlace, forestMatrix, projectHill } from "./hillview.js";
 import SHOT_MODULES from "./shots/index.js";
 
 const W = 720, H = 1280;
@@ -47,7 +48,7 @@ renderer.setPixelRatio(1);
 renderer.setSize(W, H, false);
 if (filmMode) document.body.classList.add("film");
 
-const { scene, sun, sky, hemi, fill, amb, ground, rim, contact, groundCut, setShade, snowFx } = buildScene();
+const { scene, sun, sky, hemi, fill, amb, ground, rim, contact, groundCut, setShade, snowFx, forest } = buildScene();
 // T37: the per-shot strength of the snow's lumps and the density of its glints (the task's
 // tables); S16/S17 carry no field and no lumps until T38 gives the map its own light
 const LUMP = { S01: 1, S02: 0.8, S03: 1.1, S04: 0.8, S05: 0.5, S06: 1.1, S07: 0.7, S08: 1.1, S09: 0.3, S10: 1.2, S11: 1.6, S12: 0.6, S13: 0, S14: 0.5, S15: 1.3, S16: 0, S17: 0 };
@@ -171,7 +172,7 @@ function applyLight(mod, tf0 = 0) {
   if (moundMat) moundMat.color.copy(ground.material.color);
   // T37: the shadow strengths per shot - the brown stain of the jumps (f169, f512) is the sky
   // light's shadow where its blue is missing, so S01-S15 keep it at 0; S16/S17 keep 1 until T38
-  sun.shadow.intensity = L.sunShadow ?? 0.5;
+  sun.shadow.intensity = tr(L.sunShadow, 0.5);
   sky.shadow.intensity = L.skyShadow ?? 1;
   // T37: the lumps and the glints of this shot
   snowFx.lump.value = LUMP[mod.id] ?? 0;
@@ -474,6 +475,8 @@ window.__rig = { modules, rider };
 // T25: debug handle for the contact-shade probe (the gate reads the render, this reads the
 // uniforms main.js writes)
 window.__contact = contact;
+// T41: debug handle for the hill rule (the tool's eval can read the projection and the presents)
+window.__hill = { projectHill, rulePlace, forestMatrix, HILL_PRESENTS };
 // T37: debug handle for the snow field solver (the field textures and the shared handles;
 // NOT part of the contract)
 window.__snow = {
@@ -781,6 +784,28 @@ function applyShot(mod, t) {
     if (extras[name]) extras[name].visible = cast.has(name) && at.on;
     scenS[name] = at.on ? at.s : 1;
   }
+  // T41: shot 12 is the map's hill. Whatever the hill's camera sees is there: every present is
+  // placed by THE RULE (projectHill -> the shot's own camera ray -> the snow), anew in every
+  // frame, and the forest shade homography (forestMatrix) rides the ground's uniforms. The old
+  // place/scale windows are gone (s12.js carries neither); hillScale feeds the scale loop below.
+  // A pure function of time: the camera and tf0 are the only inputs
+  const hillScale = {};
+  if (mod.hillView) {
+    for (const [name, spec] of Object.entries(HILL_PRESENTS)) {
+      const g = objects[name];
+      if (!g) continue;
+      const at = rulePlace(tf0, camera, spec.hx, spec.hz, spec.S * (spec.grow ? spec.grow(tf0) : 1), "present");
+      g.position.set(at.p[0], at.p[1], at.p[2]);
+      if (extras[name]) extras[name].position.set(at.p[0], at.p[1], at.p[2]);
+      g.visible = cast.has(name) && at.on;
+      if (extras[name]) extras[name].visible = cast.has(name) && at.on;
+      hillScale[name] = at.on ? at.s : 1;
+    }
+    forest.h.value.copy(forestMatrix(tf0, camera));
+    forest.on.value = 1;
+  } else {
+    forest.on.value = 0;
+  }
   // T03d2: per-shot prop scale. The map props (S16/S17 house, wreath, banners) read at another
   // scale than the world shots; every frame every object gets its scale back from the shot, so
   // nothing leaks. Banner cloths scale about their own centre (userData.clothParts) so the
@@ -791,7 +816,7 @@ function applyShot(mod, t) {
   // their full map size as the camera climbs; the gates carry their own size tracks instead
   const mf = mod.mapScale ? (typeof mod.mapScale === "function" ? mod.mapScale(tf0) : mod.mapScale) : 1;
   for (const [name, g] of Object.entries(objects)) {
-    const raw = scenS[name] !== undefined ? scenS[name] : scl[name];
+    const raw = scenS[name] !== undefined ? scenS[name] : hillScale[name] !== undefined ? hillScale[name] : scl[name];
     const s = typeof raw === "function" ? raw(tf0) : (raw ?? 1);
     if (name === "banner2026" || name === "banner2027" || name === "wreath") {
       // T15h1: on the map the cloth stands taller (mod.clothY) so a leaning cloth shows the
@@ -807,7 +832,7 @@ function applyShot(mod, t) {
         // left the cloth ~35 px high in the picture. The position is written EVERY frame (the
         // factor is s only for scenery-scaled banners, 1 elsewhere), so a shot without a table
         // (S15-S17) gets the model height back and nothing leaks between shots.
-        m.position.y = (m.userData.baseY ?? 1.36) * (scenS[name] !== undefined ? s : 1);
+        m.position.y = (m.userData.baseY ?? 1.36) * (scenS[name] !== undefined || hillScale[name] !== undefined ? s : 1);
       }
       // T15h1: the cloth's own-centre scale leaves the corner studs at their places, so below
       // about x0.95 the measured box is pinned by the studs and cannot shrink; mod.scaleRoot
@@ -1090,7 +1115,7 @@ function applyShot(mod, t) {
   }
   // T40: a thing the scenery block placed keeps its place (the reset would send it to (0,0,0)
   // behind the rider; only the place-track things and the unplaced ones are reset here)
-  for (const name of Object.keys(objects)) if (!mod.place?.[name] && !scen[name]) objects[name].position.set(0, 0, 0);
+  for (const name of Object.keys(objects)) if (!mod.place?.[name] && !scen[name] && hillScale[name] === undefined) objects[name].position.set(0, 0, 0);
   // T18f: the sink - each thing is enlarged by 1/(1-share) about its base and lowered by the
   // same share of its height, so the visible part keeps its size while the bottom lies under
   // y 0 (the sits gate). place/size clamp what is under the snow to the snow line, so the

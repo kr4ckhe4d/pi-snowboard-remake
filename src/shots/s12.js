@@ -7,25 +7,13 @@ import { track, trackLinear } from "../timeline.js";
 // the two bends of the groove), horizon linear between the measured 399/450 where none.
 export default {
   id: "S12",
-  // T15: the big fan of spray while it carves round the beanie in the high view
+  // T41: shot 12 is the map's hill - the presents, trees, domes and forest shade all come from
+  // src/hillview.js by the rule, anew in every frame (the old place/scale windows are gone)
+  hillView: true,
   fx: {
-    // T15h2: the lit trail is a thin warm line with sparks (core ~6 px), not a broad white tube
-    // T15f: from 420 (the house bend) the original's trail runs back to the RIGHT and up the
-    // hill past the things, not down the path behind the board: a hand-authored run of world
-    // offsets from the board (camera looks -z here, +x picture-right, +z towards it), blended
-    // in over the dive; before that the carve loop behind the board is the path trail
-    groove: {
-      w: 0.12, step: 0.8, warm: true, spark: 26,
-      // T15z-a: the original's snow below the rider is smooth through 414-430 (the stray line
-      // of the fold); the groove is windowed off there and the authored curve carries 426-454
-      off: [414, 425],
-      curve: {
-        f0: 420,
-        p: [[0, 0], [1.6, 0.45], [3.0, 0.8], [4.2, 0.95], [5.2, 0.9], [6.0, 0.75], [6.6, 0.35], [7.0, -0.3]],
-      },
-    },
     // T15h2: the fan belongs to 398-414 (the original's 426-444 show no plume, and the old
-    // 22-frame life left a veil over the rider at 444)
+    // 22-frame life left a veil over the rider at 444). T41: the pale groove line is gone -
+    // T42 paints the real track and the powder
     spray: [{ f0: 398, f1: 414, n: 300, life: 16, size: 0.2, push: 1.8, lift: 1.6, grav: 2.2, lat: 0.8, turb: 1.1, op: 0.35, seed: 121 }],
   },
   cast: ["rider", "beanie", "wreath", "house", "banner2026", "bell", "bauble", "gift", "snowman", "stocking"],
@@ -47,6 +35,9 @@ export default {
     sunColor: "#f6ebe2", sunInt: 6.2,
     hemiColor: "#a8aab8", hemiGround: "#9c9aa8", skyColor: "#a8aec4", skyInt: 1.0,
     fillColor: "#b6bacf",
+    // T41: the sun's own shadows fade as the forest shade takes over (0.5 until f414, 0.3 at
+    // f426, 0.12 from f435, linear); S12 is exactly frames 393-454 so the track covers it
+    sunShadow: trackLinear([[393, 0.5], [414, 0.5], [426, 0.3], [435, 0.12], [454, 0.12]]),
   },
   // T05 session 20: the dive's shade is mid depth, NOT the near band: original f444
   // rows 860-1280 (z -15..-18, near) read sunlit (189,184,195) while rows 420-860 (z -18..-37)
@@ -64,39 +55,18 @@ export default {
     // no sky shows and the snow reaches the top edge; residuals <=26 px with the wreath world
     // pulled ~6 m nearer - the typed layout was fitted to the old shallow cameras)
     pos: track([
-      [393, [0.29, 1.32, 5.64]], [399, [0.12, 1.94, 7.18]], [405, [-0.49, 5.48, 14.24]],
+      [393, [0.29, 1.32, 5.64]], [399, [0.12, 2.348, 7.18]], [405, [-0.49, 5.48, 14.24]],
       [414, [-3.13, 7.23, 21.10]], [426, [1.45, 7.83, -2.17]], [435, [-0.09, 7.37, -2.81]],
-      [444, [-1.18, 4.54, -9.75]], [450, [-1.54, 2.28, -13.55]], [454, [-1.59, 1.82, -14.23]],
+      [444, [-1.18, 4.54, -9.75]], [450, [-1.54, 2.474, -13.55]], [454, [-1.59, 2.026, -14.23]],
     ]),
     look: track([
-      [393, [0.29, 0.58, 0.7]], [399, [0.12, 0.89, 2.29]], [405, [-0.49, 1.89, 4.90]],
+      [393, [0.29, 0.58, 0.7]], [399, [0.12, 1.046, 2.353]], [405, [-0.49, 1.89, 4.90]],
       [414, [-3.16, 3.63, 11.77]], [426, [1.37, 4.25, -11.51]], [435, [-0.20, 3.79, -12.15]],
-      [444, [-1.18, 0.95, -19.08]], [450, [-1.54, 0.82, -18.63]], [454, [-1.59, 0.55, -19.37]],
+      [444, [-1.18, 0.95, -19.08]], [450, [-1.54, 0.883, -18.595]], [454, [-1.59, 0.592, -19.33]],
     ]),
   },
-  place: {
-    beanie: track([[393, [0, 0, 0]], [399, [0, 0, 0]], [405, [0, 0, 0]], [414, [0, 0, 0]]]),
-    house: track([[393, [-12, 0, -14]], [420, [-12, 0, -14]], [423, [-7, 0, -17]], [426, [-1.67, 0, -20.64]], [435, [-1.64, 0, -20.7]], [444, [-1.61, 0, -20.54]], [450, [-1.61, 0, -20.55]], [454, [-1.6, 0, -20.49]]]),
-    // T15h2: wreath world re-solved with the steep cameras (was -46.0/-45.4/-41.0)
-    wreath: track([[426, [1.82, 0, -39.61]], [435, [2.86, 0, -38.99]], [444, [2.27, 0, -35.70]], [450, [1.58, 0, -38.14]], [454, [1.32, 0, -40.54]]]),
-    // T15z-b2: the passed things at their `far` boxes (scripts/t15zb-place.py): one solved
-    // place+scale per far frame; the scale windows hide them outside their frames.
-    banner2026: track([[393, [0.0, 0, -78.0]], [399, [-8.0, 0, -80.0]], [414, [-13.5, 0, -76.094]], [426, [15.0, 0, -79.0]]]),
-    bell: track([[393, [0.0, 0, -19.0]], [399, [-3.0, 0, -35.0]], [405, [-3.688, 0, -17.25]], [414, [-2.531, 0, -18.438]]]),
-    bauble: track([[399, [-8.0, 0, -79.0]], [405, [-9.0, 0, -40.875]], [414, [-6.0, 0, -43.0]]]),
-    gift: track([[405, [-17.0, 0, -76.0]], [414, [-12.0, 0, -80.0]]]),
-    snowman: track([[414, [-16.0, 0, -65.0]], [426, [13.0, 0, -80.0]], [450, [11.0, 0, -77.0]]]),
-    stocking: track([[426, [7.0, 0, -61.0]], [444, [7.0, 0, -51.0]], [450, [5.0, 0, -53.0]]]),
-  },
-  scale: {
-    // T15z-b2: passed things only around their far frames; snowman over BASE_SCALE 1.3
-    banner2026: trackLinear([[393, 1.5], [399, 1.9], [414, 2.523], [426, 2.5], [428, 0], [454, 0]]),
-    bell: trackLinear([[393, 1.1], [399, 1.7], [405, 0.991], [414, 0.981], [416, 0], [454, 0]]),
-    bauble: trackLinear([[393, 0], [397, 0], [399, 2.5], [405, 1.3], [414, 1.3], [416, 0], [454, 0]]),
-    gift: trackLinear([[393, 0], [403, 0], [405, 1.5], [414, 1.4], [416, 0], [454, 0]]),
-    snowman: trackLinear([[393, 0], [412, 0], [414, 1.154], [426, 1.231], [450, 1.923], [452, 0], [454, 0]]),
-    stocking: trackLinear([[393, 0], [424, 0], [426, 1.2], [444, 1.5], [450, 1.2], [452, 0], [454, 0]]),
-  },
+  // T41: the place and scale windows are gone - the hill's camera places every present by the
+  // rule (src/main.js hill block) and sizes it by the rule's scale (hillScale)
   // rider tracks from scripts/fit-t02.mjs (y locked to 0); 435 is covered, interpolated
   rider: {
     // T15p: headLift - the derived head place (unifyRider puts the head middle on the

@@ -9,7 +9,8 @@
 // (src/background-data.js holds the measured lists); S01, S02, S16 and S17 stay as they were.
 // No cast shadows from these far ones - the shade on the snow comes from the shade spots.
 import * as THREE from "three";
-import { BG, S12_TREES, S12_HILLS } from "./background-data.js";
+import { BG } from "./background-data.js";
+import { HILL_TREES, HILL_DOMES, updateHillDecor, hillTreeQuats } from "./hillview.js";
 import { PARTS, treeGeometry, lookMaterials, treeYaw } from "./models/tree.js";
 import { shadeFill } from "./shadefill.js";
 import { SHOTS, track } from "./timeline.js";
@@ -57,23 +58,46 @@ function build(mod, scene, snowColor) {
   const g = new THREE.Group();
   const entries = [];
   if (mod.id === "S12") {
-    // S12 has its own list: places in the world as the shot has them, static, no turn
-    for (const t of S12_TREES) entries.push({ x: t.x, z: t.z, s: t.s, sx: 1, look: t.dark ? "dark" : "snowy" });
-    g.userData.static = true;
-    // T18h: the near right hill (the dome of f393-413), pushed like the BG hills: sphere, y
-    // -s*sy*0.3, fogKeep, nofill; windowed by frame (updateBackground) because the original's
-    // dome slides with its pan and mine has to leave before the far row reads at the right
-    // again (f405+) and keep the f426/444 open slope - a static hill cannot do both with this
-    // camera (decisions s225)
-    g.userData.hills = S12_HILLS.map(h => {
+    // T41: S12's background IS the map's hill - the same trees and domes as the closing map,
+    // stood upright on the hill and moved every frame by the rule (updateHillDecor). One
+    // InstancedMesh per (look, full, variant) group per part; the four trees behind the start
+    // carry balls, lamps and trunks (all PARTS), the rest only fir/firIn/snow
+    const quats = hillTreeQuats();
+    const groups = new Map();
+    HILL_TREES.forEach((e, k) => {
+      const key = `${e.look}|${e.full}|${k % 2}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push({ e, k });
+    });
+    const trees = [];
+    for (const [key, members] of groups) {
+      const [look, full, v] = key.split("|");
+      const geos = treeGeometry(+v, false);
+      const mats = lookMaterials(look);
+      const partList = full === "true" ? PARTS : ["fir", "firIn", "snow"];
+      const ims = [];
+      for (const p of partList) {
+        const im = new THREE.InstancedMesh(geos[p], mats[p], members.length);
+        im.castShadow = false; // the hill trees cast no shadow - the shade is the forest's own
+        im.receiveShadow = true;
+        if (p === "fir" && look === "sun") im.layers.enable(2); // canopy bounce on the sunlit needles
+        im.frustumCulled = false;
+        g.add(im);
+        ims.push(im);
+      }
+      members.forEach((m, localK) => trees.push({ ims, k: localK, e: m.e, q: quats[m.k] }));
+    }
+    // the five smooth white domes behind the trees (updateHillDecor pushes them 1.35x out)
+    const domes = HILL_DOMES.map(e => {
       const m = new THREE.Mesh(
         new THREE.SphereGeometry(1, 24, 16),
         new THREE.MeshStandardMaterial({ color: new THREE.Color(snowColor).multiplyScalar(mod.snow ?? 1), roughness: 1, userData: { nofill: true, fogKeep: true } })
       );
       m.receiveShadow = true;
       g.add(m);
-      return { m, ...h, turn: track(h.turn) };
+      return { m, e };
     });
+    g.userData.hill = { trees, domes, zero: new THREE.Matrix4().makeScale(0, 0, 0) };
   } else {
     const spec = BG[mod.id];
     const from = SHOTS.find(s => s.id === mod.id).from;
@@ -128,20 +152,8 @@ export function backgroundGroup(mod, scene, snowColor) {
 export function updateBackground(mod, camera, tf) {
   const g = bgCache.get(mod.id);
   if (!g) return;
-  // T18h: the S12 dome's frame window: full until four frames before f1, then sunk to 0
-  if (g.userData.hills) for (const hl of g.userData.hills) {
-    const t = Math.max(0, Math.min(1, (hl.f1 - tf) / 4));
-    const w = t * t * (3 - 2 * t);
-    const s = hl.s * w;
-    hl.m.visible = w > 0.002;
-    hl.m.scale.set(s, s * hl.sy, s * 0.8);
-    // T18h: the dome hangs on the camera and turns by hl.turn (the stay allowance for hills),
-    // so it lands on the original's dome/gap u-ranges although my camera never yaws
-    const dx = hl.x - camera.position.x, dz = hl.z - camera.position.z;
-    const d = Math.hypot(dx, dz), b = Math.atan2(dx, -dz) + hl.turn(tf) * DEG;
-    hl.m.position.set(camera.position.x + d * Math.sin(b), -s * hl.sy * 0.3, camera.position.z - d * Math.cos(b));
-  }
-  if (g.userData.static) return;
+  // T41: S12's hill trees and domes move by the rule every frame; the group itself never turns
+  if (g.userData.hill) { updateHillDecor(g, tf, camera); return; }
   const e = camera.matrixWorld.elements;
   g.rotation.y = g.userData.turn(tf) * DEG - Math.atan2(-e[8], e[10]);
   g.position.set(camera.position.x, 0, camera.position.z);
