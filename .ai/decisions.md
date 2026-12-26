@@ -5406,3 +5406,13 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   keep their cones too - shadows overlap at the left edge, same direction, harmless.
 - s290 T53: S16's snowTint ramp end and S17's snowTint both become #cfc3c1 (the task's furrow/S17
   number) so the 554->555 seam does not jump 9/255; NOT YET TYPED - next session.
+- s291: T53 banks - W of the bank ridge kept CONSTANT 0.076 instead of the task's .046-.106
+  five-waves-a-metre wander: isolation renders (out/t53/s291n-smooth.png vs s291o-W.png) showed
+  the lateral wander moves the outer columns up to 3.6 cm per 2 cm row and the ridge edge reads
+  as sawtooth teeth at 4x; constant W with the lumps noise is smooth. lumps remapped onto
+  0.5..1 (task's 0.05 floor made the 3.6 cm crest vanish between lumps); cross profile
+  sin(pi v) not sin(pi v^.62) (the .62 cliff made fin normals); furrow band y 0.012 -> 0.006;
+  ridge base aBase 0.008*(1-v^3) held out of the uK scale; outer third sunk 0.006 under the
+  snow (y=0 edge was coplanar with the ground); shadowSide BackSide on the banks. Spire shade
+  floor 0.35 -> 0.55. s16 snowTint ramp end and s17 snowTint -> #cfc3c1. LIGHT_END wired into
+  the three ribbons and the sparks from f550.

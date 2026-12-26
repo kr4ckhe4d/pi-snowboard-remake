@@ -50,7 +50,7 @@ export default {
   sunWobble: 0.09,
   // T15r2 s169: the original's map snow is rose (#d8cccc), the world's neutral #ded5d7 read
   // +5 b (yellow) on the map cells where the original's reads b -1..+3. S16 ramps to this by f550
-  snowTint: "#d8cccc",
+  snowTint: "#cfc3c1",
   snow: 1.0,
   // T15h3: the resting map spans 22.1-27 m from the camera; focus at the map centre keeps every
   // cloth sharp (the geometry gates do not see sharpness; only the eyes do). S16 ramps to 24 by 554

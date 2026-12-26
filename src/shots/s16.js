@@ -40,12 +40,13 @@ export default {
   // T39: the plain #5a6a7d sky for the WHOLE shot (after f536 the sky is out of frame - the
   // original's f537 is all snow - so one constant line, no track); top = horizon = no clouds
   sky: { top: "#5a6a7d", hor: "#5a6a7d", cloudAmt: 0 },
-  // T39: the map snow tint - rgb(217 213 211) until f534, then over 16 frames to today's #d8cccc
+  // T39: the map snow tint - rgb(217 213 211) until f534, then over 16 frames to #cfc3c1 (T53:
+  // the furrow's colour, so the 554/555 seam stays smooth)
   snowTint: tf => {
     const u = Math.min(1, Math.max(0, (tf - 534) / 16));
-    const r = Math.round(217 + (216 - 217) * u);
-    const g = Math.round(213 + (204 - 213) * u);
-    const b = Math.round(211 + (204 - 211) * u);
+    const r = Math.round(217 + (207 - 217) * u);
+    const g = Math.round(213 + (195 - 213) * u);
+    const b = Math.round(211 + (193 - 211) * u);
     return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
   },
   snow: 1.02,

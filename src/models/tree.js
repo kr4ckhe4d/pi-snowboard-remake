@@ -760,7 +760,9 @@ export function mapTreeGeometry(bFlag = 0) {
     const col = new Float32Array(p.count * 3);
     for (let i = 0; i < p.count; i++) {
       const yn = (p.getY(i) - 1.57) / 0.21;
-      const sh = 0.35 + 0.65 * sstep(-0.2, 0.9, yn);
+      // T53: the spire read GREY at map distance with a 0.35 floor; lift it so the tip reads as
+      // a white ball like the original's
+      const sh = 0.55 + 0.45 * sstep(-0.2, 0.9, yn);
       col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = sh;
     }
     g.setAttribute("color", new THREE.BufferAttribute(col, 3));

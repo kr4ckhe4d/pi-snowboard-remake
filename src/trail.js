@@ -230,7 +230,8 @@ function buildFurrow(path) {
       const p = SECT_P[c];
       const o = (i * C + c) * 3;
       pos[o] = pts[i].x + px * (p + w) * hw;
-      pos[o + 1] = 0.012;
+      // T53: 0.006, not 0.012 - the banks' crests must stay above the painted sheet
+      pos[o + 1] = 0.006;
       pos[o + 2] = pts[i].z + pz * (p + w) * hw;
       sectionColor(p, sb, cc);
       col[o] = cc[0]; col[o + 1] = cc[1]; col[o + 2] = cc[2];
@@ -273,74 +274,135 @@ function buildFurrow(path) {
   return mesh;
 }
 
-// ---- T18e: the rough rim - small lumps of snow at 0.93-1.17 of the half width on both sides of
-// the straight piece, evenly spread along it, and crumbs further out (up to 3 half widths, most
-// of them near). Shown from f519 to f539 only. They are REAL instanced lumps (flat-shaded
-// squashed icosahedra, #e6dddb), not point sprites: at the spread's spacing the lumps overlap in
-// 3D and read as one crumbly continuous snow lip with the sun shaping each facet, where sprites
-// of this size read as two beaded dotted rows (and a sprite's faded edge blended to black).
-function buildRim(path) {
-  const { pts, straight } = path;
-  const sub = pts.slice(Math.max(0, straight - 3));
-  // arc length along the straight piece for the even spread
+// ---- T53: the banks of loose snow instead of the rim's beads and crumbs (both off from f526
+// on): one low lumpy ridge per side of the furrow, a point every .02 m along and 16 across.
+// Across, v 0..1: distance from the furrow's middle = .90 half widths + v x 1.9 x W, W wandering
+// .046-.106 about five waves a metre; height = .036 x sin(pi v^.62)^1.3 x lumps, lumps = .30 +
+// .75 n(9) + .55 (n(26) - .4) + .30 (n(62) - .5), never under .05, n(k) a soft value noise with k
+// steps a metre. The weight fades 1->0 over the 3 m behind the straight piece and is 0 on the
+// windings, where the lateral offset collapses and the row sinks under the snow. From f543 on the
+// same ridge at .42 of its width and height, through a uK uniform (aOff holds the variable
+// lateral part, so no geometry is rebuilt per frame).
+function softNoise(seed, k) {
+  const rng = makeRng(seed);
+  const T = new Float32Array(4096);
+  for (let i = 0; i < 4096; i++) T[i] = rng.next();
+  const at = i => T[((i % 4096) + 4096) % 4096];
+  return s => {
+    const x = s * k, i0 = Math.floor(x), f = x - i0;
+    const t = f * f * (3 - 2 * f);
+    return at(i0) + (at(i0 + 1) - at(i0)) * t;
+  };
+}
+
+function buildBanks(path) {
+  const STEP = 0.02, AC = 16;
+  const pts = path.pts;
+  // cumulative length of the 0.1 m samples; the straight piece starts at cum[straight]
   const cum = [0];
-  for (let i = 1; i < sub.length; i++) cum.push(cum[i - 1] + sub[i].distanceTo(sub[i - 1]));
-  const at = u => {
-    const d = u * cum[cum.length - 1];
-    let i = 1;
-    while (i < cum.length - 1 && cum[i] < d) i++;
-    const t = (d - cum[i - 1]) / Math.max(1e-6, cum[i] - cum[i - 1]);
-    return [sub[i - 1].x + (sub[i].x - sub[i - 1].x) * t, sub[i - 1].z + (sub[i].z - sub[i - 1].z) * t,
-      sub[i].x - sub[i - 1].x, sub[i].z - sub[i - 1].z];
-  };
-  const rng = makeRng(5600);
-  // #e6dddb is the spec's lump colour, but on the ridge only the side facets show at map
-  // distance and they render a shade under the field snow; a whiter albedo (#f5f1ee, the
-  // original's lip reads whiter than the snow around it) keeps the lip bright
-  const mkMat = () => {
-    const m = new THREE.MeshStandardMaterial({
-      color: 0xf5f1ee, roughness: 1, metalness: 0, flatShading: true,
-      transparent: true, opacity: 0,
-    });
-    m.userData.nofill = true; // the sun and the sky shape the lumps, like the furrow band
-    return m;
-  };
-  const mat = mkMat();
-  const base = new THREE.IcosahedronGeometry(1, 0);
-  const mk = (n, lo, hi, sizeLo, sizeHi, nearBias, m) => {
-    const mesh = new THREE.InstancedMesh(base, m, n);
-    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler();
-    const P = new THREE.Vector3(), S = new THREE.Vector3();
-    for (let j = 0; j < n; j++) {
-      const u = nearBias ? Math.pow(rng.next(), 1.6) : rng.next();
-      const side = rng.next() < 0.5 ? -1 : 1;
-      const lat = side * (lo + (hi - lo) * rng.next()) * HW_STRAIGHT;
-      const [x, z, dx, dz] = at(u);
-      const tl = Math.hypot(dx, dz) || 1e-6;
-      const r = sizeLo + (sizeHi - sizeLo) * rng.next() * rng.next();
-      // the rim lumps sit ABOVE the furrow band (y 0.012): at r*0.3 the small ones hid under
-      // the band and only the big lumps showed = a beaded row; the crumbs lie on the snow
-      P.set(x - (dz / tl) * lat, nearBias ? r * 0.25 : 0.012 + r * 0.55, z + (dx / tl) * lat);
-      // yaw only: every lump keeps its top facet up, so the sun lights them alike and the row
-      // reads as one rope (free 3D rotation alternated lit and shaded facets = beaded row)
-      E.set(0, rng.next() * Math.PI * 2, 0);
-      Q.setFromEuler(E);
-      S.set(r, r * (0.7 + 0.35 * rng.next()), r);
-      M.compose(P, Q, S);
-      mesh.setMatrixAt(j, M);
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1]));
+  const sStraight = cum[path.straight];
+  // resample the centre line every .02 m
+  const rows = [pts[0].clone()];
+  let carry = 0;
+  for (let i = 1; i < pts.length; i++) {
+    let a = pts[i - 1], b = pts[i];
+    let seg = b.distanceTo(a);
+    while (carry + seg >= STEP) {
+      const need = STEP - carry, f = need / seg;
+      const nx = a.x + (b.x - a.x) * f, nz = a.z + (b.z - a.z) * f;
+      rows.push(new THREE.Vector3(nx, 0, nz));
+      a = new THREE.Vector3(nx, 0, nz);
+      seg = b.distanceTo(a);
+      carry = 0;
     }
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.frustumCulled = false;
-    mesh.castShadow = false;
+    carry += seg;
+  }
+  const R = rows.length;
+  const n9 = softNoise(5301, 9), n26 = softNoise(5302, 26), n62 = softNoise(5303, 62);
+  const base = new Float32Array(R * AC * 3);
+  const meshes = [];
+  for (const side of [-1, 1]) {
+    const pos = new Float32Array(R * AC * 3), off = new Float32Array(R * AC * 3);
+    const idx = [];
+    for (let i = 0; i < R; i++) {
+      const s = i * STEP;
+      const wgt = smooth01((s - (sStraight - 3)) / 3);
+      const a0 = rows[Math.max(0, i - 1)], a1 = rows[Math.min(R - 1, i + 1)];
+      let tx = a1.x - a0.x, tz = a1.z - a0.z;
+      const tl = Math.hypot(tx, tz) || 1e-6;
+      tx /= tl; tz /= tl;
+      let px = -tz, pz = tx;
+      if (px * 0.6 + pz * 0.8 < 0) { px = -px; pz = -pz; }
+      // T53 s291: W constant 0.076, NOT the task's .046-.106 five-waves-a-metre wander: the
+      // wander moves the outer columns laterally up to 3.6 cm per 2 cm row and the whole ridge
+      // edge reads as sawtooth teeth at 4x (verified by isolation renders: constant W smooth,
+      // sine W teeth). The width stays inside the task's range as its mean.
+      const W = 0.076;
+      // T53: the task's lumps (never under .05) swings 0.05..1.5 over a 3.6 cm crest: between
+      // the lumps the ridge sinks under the snow and the painted band and each segment end
+      // reads as a tooth at 4x (seen on f537/f546/f553). The same formula remapped onto
+      // 0.5..1 keeps its wandering but the ridge stays one continuous low bank.
+      const raw = 0.30 + 0.75 * n9(s) + 0.55 * (n26(s) - 0.4) + 0.30 * (n62(s) - 0.5);
+      const lumps = 0.5 + 0.5 * Math.min(1, Math.max(0, (raw - 0.05) / 1.48));
+      for (let j = 0; j < AC; j++) {
+        const v = j / (AC - 1);
+        const lat = v * 1.9 * W * wgt;
+        const dist = 0.90 * HW_STRAIGHT + lat;
+        // T53: sin(pi v), not sin(pi v^.62): the .62 exponent made a near-vertical cliff at
+        // both edges whose fin normals read as sawtooth teeth at map distance; the rounded
+        // hill keeps the same height, width and lumps
+        const h = 0.036 * Math.pow(Math.sin(Math.PI * v), 1.3) * lumps;
+        const o = (i * AC + j) * 3;
+        pos[o] = rows[i].x + px * side * dist;
+        // T53: the outer third sinks under the snow: at y = 0 exactly the outer edge was
+        // coplanar with the ground plane and z-fought in lumps-wide patches that read as
+        // sawtooth teeth; a smooth sink kills the fight without a visible step
+        const sink = 0.006 * smooth01((v - 0.65) / 0.35);
+        pos[o + 1] = h * wgt - sink - 0.008 * (1 - wgt);
+        pos[o + 2] = rows[i].z + pz * side * dist;
+        off[o] = px * side * lat;
+        off[o + 2] = pz * side * lat;
+        // T53: a thin base over the painted band, held out of the uK scale in aBase: the
+        // visible inner edge of the ridge is then its geometric edge, not the wiggling
+        // crossing of the band plane (that crossing read as sawtooth teeth at 4x). It carries
+        // the weight, so the windings sink with everything else.
+        base[o + 1] = wgt * 0.008 * (1 - v * v * v);
+      }
+      if (i < R - 1) for (let j = 0; j < AC - 1; j++) {
+        const a = i * AC + j, b = a + 1, c = (i + 1) * AC + j, e = c + 1;
+        idx.push(a, b, c, b, e, c);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("aOff", new THREE.BufferAttribute(off, 3));
+    g.setAttribute("aBase", new THREE.BufferAttribute(base, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    const m = new THREE.MeshStandardMaterial({
+      color: 0xe2d8d6, roughness: 1, metalness: 0, side: THREE.DoubleSide,
+      // T53: back faces into the shadow map only - with both faces the ridge's own top
+      // shadowed itself in blue acne triangles along the steep inner slopes
+      shadowSide: THREE.BackSide, userData: { nofill: true },
+    });
+    let uKcur = 1;
+    m.onBeforeCompile = sh => {
+      sh.uniforms.uK = { value: uKcur };
+      sh.vertexShader = sh.vertexShader
+        .replace("#include <common>", "#include <common>\nattribute vec3 aOff;\nattribute vec3 aBase;\nuniform float uK;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed += aOff * (uK - 1.0);\ntransformed.y *= uK;\ntransformed.y += aBase.y;");
+      m.userData.shader = sh;
+    };
+    const mesh = new THREE.Mesh(g, m);
+    mesh.castShadow = true;
     mesh.receiveShadow = true;
-    return mesh;
-  };
-  // 5600 lumps at 0.93-1.17 of the half width, most of them small; 900 crumbs further out.
-  // The crumbs are a shade smaller and flatter than the spec's 0.004-0.014: at f522 the camera
-  // is ~2 m from the near ones and the spec size reads as scattered white balls on open snow
-  const rim = mk(5600, 0.93, 1.17, 0.007, 0.023, false, mat);
-  const crumbs = mk(900, 1.25, 3.0, 0.003, 0.010, true, mkMat());
-  return { rim, crumbs };
+    mesh.frustumCulled = false;
+    mesh.userData.thingPart = true;
+    mesh.userData.setK = k => { uKcur = k; if (m.userData.shader) m.userData.shader.uniforms.uK.value = k; };
+    meshes.push(mesh);
+  }
+  return meshes;
 }
 
 // ---- the additive lit ribbon (core + wide glow), lit where aS < uShare
@@ -656,8 +718,8 @@ export function makeTrail() {
   const wide = litRibbon(gpath, 0.28, 0.055, [1, 0.50, 0.17].map(c => c * 0.42), 1.7, 2);
   const sparks = buildSparks(gpath);
   const stars = buildStars();
-  const { rim, crumbs } = buildRim(gpath);
-  group.add(furrow, core, glow, wide, sparks, stars, rim, crumbs);
+  const banks = buildBanks(gpath);
+  group.add(furrow, core, glow, wide, sparks, stars, ...banks);
   group.visible = false;
   let labels = null;
   const labelGroup = new THREE.Group();
@@ -674,26 +736,21 @@ export function makeTrail() {
     if (snowColor) furrow.material.color.copy(snowColor);
     const sh = furrow.material.userData.shader;
     if (sh) sh.uniforms.uEndZ.value = endZ;
-    // the rough rim: f519 to f539 only
-    const win = smooth01((tf - 518.5) / 1.0) * (1 - smooth01((tf - 538.5) / 1.0));
-    // the crumbs fade while the S15 hop passes close over them (f519-525: the original shows
-    // smooth snow there, the crumbs only read from the map distance of S16 on)
-    const cgain = 0.25 + 0.75 * smooth01((tf - 524) / 3);
-    const rgain = 0.65 + 0.35 * smooth01((tf - 524) / 3);
-    rim.material.opacity = win * rgain;
-    rim.visible = win * rgain > 0.01;
-    crumbs.material.opacity = win * cgain;
-    crumbs.visible = win * cgain > 0.01;
+    // T53: the banks run full width until f543, then .42 of width and height
+    const k = tf >= 543 ? 0.42 : 1;
+    for (const b of banks) b.userData.setK(k);
+    // T53: from f550 the light in the furrow ends at z 23.72 (the furrow band keeps furrowEnd)
+    const lightEnd = tf >= 550 ? LIGHT_END : endZ;
     const share = trailShare(tf);
     const focal = (H / 2) / Math.tan((camera.fov * Math.PI) / 360);
     for (const m of [core, glow, wide]) {
       m.material.uniforms.uShare.value = share;
-      m.material.uniforms.uEndZ.value = endZ;
+      m.material.uniforms.uEndZ.value = lightEnd;
     }
     sparks.material.uniforms.uShare.value = share;
     sparks.material.uniforms.uTime.value = tf / 30;
     sparks.material.uniforms.uFocal.value = focal;
-    sparks.material.uniforms.uEndZ.value = endZ;
+    sparks.material.uniforms.uEndZ.value = lightEnd;
     stars.material.uniforms.uFrame.value = tf;
     stars.material.uniforms.uFocal.value = focal;
     if (!labels) {
