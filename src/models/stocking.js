@@ -86,7 +86,11 @@ export function makeStocking() {
   const knitMat = () => {
     const m = new THREE.MeshStandardMaterial({ map: knit, roughness: 0.9 });
     m.userData.noCut = true;
-    m.userData.fillT = 0.012;
+    // T15y s151: the original's shaded side of the knit is a lifted pink-mauve (B 18-26), mine fell
+    // to near-black (B 0-9): a mauve emissive floor at the T15j level lifts the shade into the
+    // original's dark/mauve pair without touching the lit side
+    m.userData.fillT = 0.015;
+    m.userData.fillCol = "#8a3a56";
     return m;
   };
   const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.275, 0.38, 22), knitMat());

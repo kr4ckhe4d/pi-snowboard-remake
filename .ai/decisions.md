@@ -2839,3 +2839,29 @@ final fix commit).
 - the sj remap regressed `things` PASS->FAIL (13 of 12): stocking "not in the original #7e0523 46%"
   - a crimson (board underside or the stocking's own shade) that the old, longer jacket hem covered
   at S07's lying-on-side frame. Fix before ticking T15y; see handoff.
+
+## Session 151 (T15y, things regression)
+
+- The `things` stocking regression (#7e0523 46% extra on top of the standing #883a59 lack) is a
+  CLUSTERING CHAOS flip at the cap (base sat at exactly 12 = LIMIT.thingsMiss): the s150 sj remap
+  changes only 2-5 of 3200 pool pixels at f231/239/240 (the hem/trouser edge inside the stocking
+  box), and the gate's 5-seed k-means lands in a different basin on them. Verified by rendering the
+  8 stocking key frames at base (3f556bc) and new geometry: full-frame rider differs, box pool 2-5
+  cells; the leg margin (0.05 vs 0.02) changes NOTHING at those frames (byte-identical stills).
+- Handoff lever (a) (skip the sj remap when the jacket axis is far from the board upright) is DEAD:
+  measured ang(body+Y vs board normal) = 0 deg at f231/239/240 (same as the crouch frames) and
+  42.9 deg at f444 - the feet flip frame; sj is saturated 0.6 at all of them. No pose regime
+  separates the S08 frames from the feet frames.
+- Albedo calibration REJECTED (oracle run r1): CRIMSON #460727 + fillT 0.02 + fillCol #6a1030 gave
+  things 14 (extra #8b042d 62%, new lack #510016) - the original's in-film crimson is FLAT DARK
+  (median 76-91,0,22-26 across f212/222/231, spread 1.2x), my per-frame medians chase was overfit;
+  alike stayed 8/8 (it was 8/8 at base with identical numbers - T15t's, not caused by this).
+- Winning fix (oracle run r2, out/check-t15y-s151-r2.log): stocking knit ONLY, albedo kept #40001c,
+  fillT 0.012 -> 0.015 + fillCol #8a3a56: the original's shaded side is a lifted pink-mauve (B 18-26),
+  mine fell to near-black (B 0-9); the mauve emissive floor lifts the shade into the original's
+  dark/mauve pair. things PASS 12 again, feet PASS 7/96, every other line identical to session start
+  except feet (the only diff vs check-t15y-s150-base.log). The 2-5 pool cells were the RIDER'S SHADOW
+  on the stocking (shorter jacket silhouette -> lighter shade cells), which is why no pose regime and
+  no albedo could own the flip; the fill lifts the shade family the gate reads as wrong.
+- Leg margin restored to the verified feet-passing config (0.05 on L>0.20) since it is provably
+  irrelevant to the stocking pool.
