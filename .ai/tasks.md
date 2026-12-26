@@ -1578,7 +1578,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   - A trial from outside with 8000 triangles a tree passed `spruce` (snow 0.77 0.47 0.36 0.35) and `player`.
   Done when: `check` passes `spruce`, `forest`, `trees`, `black` and `player`; in `pines` the needles and the snow have the right a and b in
   at least 10 shots (the lightness comes with T15n); `object tree` and `still f90 f240 --samples 16` looked at beside the original.
-- [ ] **T15k Everything touches the snow, and he stays in the picture.** (added from outside the loop by Claude, 26 December. Do this one
+- [ ] **T25 Everything touches the snow, and he stays in the picture.** (added from outside the loop by Claude, 26 December. Do this one
   next. It is the one wish of the person this film is for: "hopefully the board won't be floating over the ground in the final output".)
   The board lies on the snow (`ground` passes), but to the eye it hovers. New line `touch`: right under the board the original's snow is 20 to
   70 darker (L) than a little further down, yours 0 to 4 in most of the 47 key frames measured; under the eight things it is the same.
@@ -1627,7 +1627,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   - Find the blobs with a script (`scripts/solve-shade.mjs`): for every cell of a map where both have a number, shoot a ray from the camera of
     that key frame to the ground (y 0) and note the place and the ratio original / yours in linear light; per shot fit 6 to 10 blobs to
     these points. The shadows of the sun stay, but softer: a wider blur, and the shade under trees and things not darker than half (the contact
-    patches of T15k excepted).
+    patches of T25 excepted).
   - A trial from outside in two rounds (fit, `check`, fit again on what is left) went from 11 shots off to 5: 6 to 16 blobs a shot, 0.36
     0.41 0.66 at full strength, no blob narrower than 0.22 of its distance from the camera (narrower ones draw streaks across the
     snow), and the sun in `src/film.js` wobbling by 0.07 instead of 0.021. Left over were S01 (edges of the trees' shadows), S02 (its own
