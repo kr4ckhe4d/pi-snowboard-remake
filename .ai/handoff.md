@@ -1,183 +1,150 @@
 # Handoff
 
-## Current state (session 273 end)
+## Current state (session 274 end)
 
-**T49 is [~] - RECON ONLY, NO CODE ON DISK.** The working tree is clean (nothing changed except this
-handoff, tasks.md and decisions.md). The baseline `check` was re-run and confirmed:
-**out/check-t49-s273-base.log = 67 PASS + pose FAIL 76/98** (same line as the s272 handoff), feet
-7/95 PASS, pose is the only red line (T49's, red by design).
+**T49 is [~] - DATA LAYER DONE, NO PLACEMENT CODE YET.** Working tree: src/pose.js (new), patched
+src/headcalm.js, src/riderdata.js, src/hemtrack.js, new scripts/make-t49-data.mjs, tasks.md note.
+Committed. Baseline `check` (out/check-t49-s273-base.log): **67 PASS + pose FAIL 76/98**, feet
+7/95 - pose is the only red line and is T49's (red by design until the placement lands). Smoke after
+the data patches: page seeks f10/100/169/198/342/351/360/500 with zero errors (full check NOT run
+since the patches - the patched CALM/CHEST/HANDS/HEM rows change head/chest/hands/hem draws; if a
+gate moved, it moved because of the new measured rows, which is the point of T49).
 
-T49 (tasks.md line ~3128) replaces the rider's place/crouch/lean/board channels with ONE measured
-table from reference/keys.json (`pose` rows), so the board lies where the original has it in every
-key frame. Everything below was measured/read this session so the next session can write the code
-without re-deriving it. **Start with scripts/make-t49-data.mjs -> src/pose.js**, then the board
-shape, then the applyShot placement, then the data-table patches, then the effects, then check.
+**Next session: write the code that READS the table.** Order: (1) capybara.js (riderCentres export,
+boots splay, hips, board shape + prints), (2) main.js applyShot placement + boot toe rule,
+(3) data-table-driven effects (edge anchor, poseBoardEdge, burst specs, s06 spray life, s01 mist
+op), (4) full check, (5) the done-when frames. Everything is measured and specified below - do not
+re-derive it.
 
-## Next step (exact) - T49 implementation plan
+## What is done (session 274)
 
-### 0. The data (reference/keys.json)
+- `scripts/make-t49-data.mjs` (offline, reads reference/keys.json like make-t15m-data.mjs; idempotent)
+  wrote and patched:
+  - **src/pose.js**: `POSE_S01..POSE_S15` rows [frame, headX, headY, headScale, boardX, boardY,
+    boardScale, turn, pitch, roll] (turn column unwrapped) + `poseAt(id, f)` -> the 9 values or
+    null (S16/S17). Interpolation = the task's monotone cubic Hermite: slope at a row = harmonic
+    mean of the two adjacent piece slopes (2ab/(a+b), 0 when signs differ), endpoint rows use their
+    piece slope, hold before first/after last. VERIFIED: dense sampling never leaves a segment's
+    [min, max] (worst overshoot 0), exact at rows, S10@351 = the row.
+  - **src/headcalm.js**: CALM rows for heads frames 169 170 174 192 194 196 198 201 203 204 211 and
+    jump face rows 346 347 348 350 351 352 353 354 356 357 358 360 replaced/added as quaternion of
+    THREE.Euler(nod*DEG, turn*DEG, tilt*DEG, "YXZ"); the old captured rows of those frames removed.
+    BUG FIXED: `SHOTS.find(s => f >= s.from - 0.5 && f <= s.to + 0.5)` in BOTH calmAt and LISTS
+    (the 31.000000000000004 snap).
+  - **src/riderdata.js**: CHEST_S10 rows 346-360 = jump chest (345:0 kept); HANDS_S10 rows 346-360 =
+    jump hands with head middle = pose row (headX, headY) and width 0.404 * pose headScale
+    (e.g. 346: [84,608], null, [205,445], 216.14).
+  - **src/hemtrack.js**: HEM S10 rows 346-360 = jump hem (345 kept; 348/351/360 unchanged,
+    354/357 changed slightly).
 
-- `pose`: per shot S01-S15, rows `[frame, headX, headY, headScale, boardX, boardY, boardScale,
-  turn, pitch, roll]` (px of 720x1280, y down; scale = px per rider-model unit; angles degrees;
-  head point = middle cHead, board point = middle of the deck). Row counts: S01 4, S02 3, S03 6,
-  S04 7, S05 3, S06 5, S07 10, S08 4, S09 4, S10 24, S11 4, S12 8, S13 3, S14 5, S15 10. S16/S17
-  have none (stay as they are). The turn column is CONTINUOUS (no jump > 90 between neighbours;
-  S10's spin accumulates 315->688). S10's rows cover every jump frame: 346,347,348,350,351,352,
-  353,354,356,357,358,360 (NO 349/355/359 - they are not key frames). Shot ranges: S01 0-31, S02
-  32-49, S03 50-77, S04 78-119, S05 120-134, S06 135-169, S07 170-211, S08 212-239, S09 240-272,
-  S10 273-360, S11 361-392, S12 393-454, S13 455-463, S14 464-487, S15 488-525. S06's first row
-  is 144 (> shot start 135) and S09's last is 264 (< 272): hold the end rows there.
-- `jump`: 12 rows f346-360: `face` [turn, nod, tilt] deg, `chest` deg, `hem` [dx, dy] (head
-  widths, +right +down from head middle), `hands` [[L],[R]] px (null = hidden).
-- `heads`: 11 frames {169,170,174,192,194,196,198,201,203,204,211} -> [turn, nod, tilt] deg.
-- keys.json `keys` frame lists: S07 [170,174,180,186,192,198,204,211], S10 [273,...,345,348,351,
-  354,357,360], S12 [...,435,...], S15 [...,516,522,525]. Frames 346/347/350/352/353/356/358 are
-  pose rows but NOT keys.json keys, and keys.json f346 has NO hem/hands/chest (they come from
-  `jump` only).
+## Next step (exact) - the rest of T49
 
-### 1. src/pose.js (NEW) + generator script
+### 1. capybara.js
 
-- Write `scripts/make-t49-data.mjs` (offline, reads reference/keys.json, like make-t15m-data.mjs;
-  the PAGE must never read reference/) that emits `src/pose.js`: the POSE table (typed rows) plus
-  `poseAt(id, f)` -> `[hx, hy, hs, bx, by, bs, turn, pitch, roll]` or null (S16/S17).
-- Interpolation (task text): between two rows every value runs smoothly and never beyond its two
-  neighbours: cubic Hermite whose slope AT a row is the harmonic mean of the two adjacent piece
-  slopes (2/(1/s1+1/s2)), 0 when one rises and the other falls; at a shot's FIRST/LAST row the
-  slope of that piece. Before the first row / after the last: that row (hold). Unwrap the turn
-  column first (it is already continuous, but be safe) - poseAt may return the unwrapped value;
-  every consumer uses cos/sin or a quaternion, so it is wrap-invariant.
+- **riderCentres**: extract the `if (!ud.cHead) { ud.cHead = centreLocal(rider.head); ud.cBL =
+  centreLocal(rider.boots.bootL); ud.cBR = centreLocal(rider.boots.bootR); ud.torso = HEAD_Y -
+  HIP_Y + ud.cHead.y; }` block from unifyRider (top of the function, ~line 1090) into
+  `export function riderCentres(rider)`; call it from unifyRider AND from the main.js placement
+  (the placement needs cHead BEFORE the first unifyRider ever runs). centreLocal is ~line 1056.
+- **BOOTS STATIC**: makeCapybara ~line 304: `bgOuter.position.set(s * 0.16, 0.044, 0)` (was
+  s * 0.12). Boots gate: along = 0.16/0.44 = 0.36 < 0.75 OK; across (z) unaffected.
+- **HIPS 0.11 -> 0.072** at EVERY place that uses that number: line ~371 `lg.position.set(s *
+  0.072, HIP_Y, 0)` AND the three `hx = name === "legL" ? -0.072 : 0.072` in bridgeLegs (~lines
+  1335, 1344, 1354). (The 0.11 in sectionPoints is the board half width - NOT a hip; line 782 is
+  the eyes comment; line 1368 a comment.)
+- **BOARD SHAPE** (makeBoard + sectionPoints + boardTexture, ~lines 96-213):
+  - sectionPoints: `const a = 0.135, b = 0.015;` (half width 0.27/2, half thickness 0.030/2; was
+    0.11/0.017). Same 22-point layout (bottom 8, right rim 3, top 8, left rim 3).
+  - makeBoard: length 0.88 (x +-0.44) as now; rocker starts at 0.325 (was 0.24); plan ends round
+    and full: `s = (1 - u^2.7)^0.45`, u = (|x| - 0.325)/0.115 clamped 0..1 (replaces the
+    sqrt(1-u^2) taper from x1 = 0.32; keep a small clamp like the old 0.05 minimum); `sb =
+    0.5 + 0.5 * s` as now; slab centre stays y 0.032 (deck top 0.047; boot sole bottom 0.044 ->
+    0.003 sunk, boots gate <= 0.03 OK).
+  - RINGS: 72, closer together near the tips: `x = 0.44 * tanh(1.5 * (2t - 1)) / tanh(1.5)`,
+    t = i/71, i = 0..71 (middle spacing ~0.021, tip ~0.004).
+  - Rock: `rock(x)`: t = max(0, |x| - 0.325), w = 0.04, A = 0.72; t <= 0 -> 0; t <= w -> A*t*t/
+    (2w); else A * (t - w/2) (no cap). THESE ARE FIRST GUESSES - see the DECK measurement below,
+    then tune A within 0.65-0.78 and w within 0.03-0.05 until the gate sits inside with margin.
+  - **DECK GATE MEASURED THIS SESSION** (live probe at f60): the gate's vertex list q belongs to
+    the ONE mesh with the longest axis - the slab ONLY; boot vertices are traversed but discarded
+    (their mesh is shorter), so bands see no boots. Current numbers: len 0.88, m band (|x| <=
+    0.176) 374 verts y 0.032 (flat: rock = 0 there, and it stays 0 for any rock start >= 0.176),
+    i band 88 verts y 0.0813, o band 88 verts y 0.1163 -> bend 28 deg, rise 0.0955. The mesh's
+    +0.032 y offset is in every band's y; rise = (o.y - m.y)/0.88 = rock_o_avg/0.88. Limits: bend
+    <= 38 deg, rise 0.06-0.135. With both bands on the straight ramp bend = atan(A) -> A <= 0.77;
+    rise >= 0.06 needs rock_o_avg >= 0.0528 (A*(0.429 - 0.325 - w/2) with tanh sampling). Estimate
+    for A=0.72 w=0.04: bend ~30-36, rise ~0.065-0.07 - PASSES with thin margin; MEASURE with the
+    probe (same eval as this session's, or `check`) and adjust. Ring positions decide x_i_avg/
+    x_o_avg - the probe prints band counts/means; use it.
+  - **PRINTS** (boardTexture): keep the canvas 512x256, crimson base, gold rim pinstripes at the
+    top band edges (topY = 11/22*256, topH = 8/22*256, flipY = false as now). NEW deck prints,
+    small and white, drawn through an explicit x/z -> px transform so they read round on the deck:
+    PX = 512/0.88 = 581.8 px per unit of length; the top band maps z +0.1161..-0.1161 (the flat
+    part, 1.72*a with a = 0.135) onto topH = 93.09 px -> PZ = 93.09/0.2322 = 400.9 px per unit of
+    width; px = (x + 0.44) * PX; pz = topY + (0.1161 - z) * PZ. Draw every flake with
+    translate(px, pz) + scale(PX*r, PZ*r) and unit-radius spokes (lineWidth 0.22 in that space);
+    stripes as lines px(x), pz(-0.095)..pz(+0.095), lineWidth 0.0075*PX. THE PRINTS (model units):
+    flakes r 0.036 at (x -0.352, z -0.050) and (x -0.338, z +0.052); r 0.032 at (x +0.340, z
+    +0.048) and (x +0.352, z -0.054); tiny r 0.015 at x 0.392 (z 0); three stripes 0.0075 wide,
+    0.017 apart, z -0.095..+0.095, from x -0.272 (-0.272, -0.255, -0.238) and from x +0.238
+    (+0.238, +0.255, +0.272); two small flakes between the boots r 0.028 at (0.004, 0.030) and r
+    0.018 at (-0.024, -0.052). REMOVE the old big-flake/stripe pattern (the spec enumerates the
+    deck's prints; the old centre flake at 256 is not in it).
+  - The contact line's five underside points in main.js (0,0.015,0), (+-0.24,0.015,0), (0,0.015,
+    +-0.11) are NOT mentioned by T49 - leave them (touch gate); they sit inside the new width.
 
-### 2. The pose gate mechanics (tools/film.mjs - read, do not edit)
+### 2. main.js applyShot placement + boot rule
 
-- `FIVE = [[0,0],[.4,0],[-.4,0],[0,.12],[0,-.12]]` board-local (x along LENGTH +-0.44, z across
-  WIDTH). DECKNOW measures the points (x, 0.03, z) through board.matrixWorld (board must be
-  visible up the whole parent chain); `deckWas` predicts the original's five points: rotation
-  R = MY(turn)*MZ(pitch)*MX(roll) applied to (x, 0, z), board centre at camera-space distance
-  d = fp/boardScale, fp = projectionMatrix.elements[5]*640. Deviation / (0.88*boardScale px) <=
-  0.09, at most 6 of 98 frames. Measured frames = pose rows with f <= 516 (98 rows; S15's 519/525
-  excluded). VERIFIED this session: R equals exactly Euler(x=roll, y=turn, z=pitch, order 'YZX'),
-  i.e. board.quaternion = camera.quaternion * that Euler.
-- KEY FACT: the root scale S cancels in the projection (D = S*FP/scale, screen offset = table
-  scale * rotation component), and the gate measures only the five canonical points, NOT geometry.
-  The 0.03 y-offset between deckWas (y=0) and DECKNOW (y=0.03) is the designed residual (~3.4% of
-  board length, inside the 9% budget).
+- Imports: `poseAt` from "./pose.js", `riderCentres` from capybara.js.
+- INSERT the placement AFTER the last channel write (`rider.head.position.set(0, HEAD_Y - hl, 0)`,
+  ~line 1163) and BEFORE `const mgLong = ...; bridgeLegs(rider, false, mgLong);`. Everything after
+  (bridgeLegs false, unifyRider, bridgeLegs true, aimHands, ground trick) runs as now.
+  - `const ps = rider.root.visible ? poseAt(mod.id, tf) : null;` (tf = t * FPS, fractional; W =
+    720, H = 1280 module constants).
+  - If ps: `riderCentres(rider);` S = RIDER_BASE * bd; FP = camera.projectionMatrix.elements[5] *
+    (H / 2); Db = S * FP / ps[5] (board scale), Dh = S * FP / ps[2] (head scale).
+  - BOARD: `_q.setFromEuler(_e.set(ps[8] * DEG, ps[6] * DEG, ps[7] * DEG, "YZX"));
+    rider.board.quaternion.copy(camera.quaternion).multiply(_q); rider.board.position.set(0, 0, 0);
+    rider.board.scale.setScalar(1);` (the channels' rotation writes above are superseded; leave
+    them). ps = [hx, hy, hs, bx, by, bs, turn, pitch, roll]: ps[6] turn, ps[7] pitch, ps[8] roll.
+    VERIFIED in s273: the gate's R = exactly Euler(x=roll, y=turn, z=pitch, order YZX).
+  - ROOT: board point world = camera.localToWorld of ((ps[3] - 360) * Db / FP, (640 - ps[4]) * Db
+    / FP, -Db); boardUp = (0,1,0) through board.quaternion; `rider.root.position = boardPoint -
+    0.03 * S * boardUp` (so board.matrixWorld * (0, 0.03, 0) lands EXACTLY on the table's board
+    point - the gate's DECKNOW y-offset residual ~3.4% of length, inside the 9% budget);
+    `rider.root.rotation.set(0, 0, 0); rider.root.scale.setScalar(S);`
+  - BODY: `rider.body.position.set(0, 0, 0); rider.body.rotation.set(0, 0, 0);
+    rider.body.scale.setScalar(1);` (lean/crouch/twist now come out of where head and board are;
+    unifyRider derives the body from head + boots).
+  - HEAD: `rider.head.rotation.set(0, 0, 0);` then `rider.root.updateMatrixWorld(true);` head point
+    world = camera.localToWorld(((ps[0] - 360) * Dh / FP, (640 - ps[1]) * Dh / FP, -Dh));
+    `rider.head.position.copy(rider.body.worldToLocal(headPoint)).sub(rider.root.userData.cHead);`
+    (head rotation 0, scale 1 - the channel wrote scale 1 already). unifyRider then turns it as
+    before and moves the middle to P (the point of its line of sight nearest the boots' middle);
+    because the head was placed ON its own camera ray the screen position stays (hx, hy); the head
+    DISTANCE comes from the board/boots geometry (the original is self-consistent).
+  - DEAD channels after this (overwritten every frame; leave the writes): pos, yaw, bodyTurn,
+    boardRoll/boardYaw/boardPitch, boardScale, boardOff, crouch, lean, headTilt/headNod/headTurn,
+    riderScale (body.scale -> 1), headLift (head.position reset is overwritten). ALIVE: build (bd),
+    armL/armR. The fitLock maps in s02/s04/s15 and the typed board channels become dead weight -
+    leave them.
+  - unifyRider may half-turn the board this frame (chest > 80 deg from the toes): `ud.flip = true`
+    and board.quaternion *= A_FLIP. The boot rule reads ud.flip.
+- **BOOT TOE RULE** AFTER the `unifyRider(...)` call (~line 1177) and BEFORE `bridgeLegs(rider,
+  true, mgLong)` (~line 1180): normally the toes point to the board's toe side (+z local).
+  `const c = Math.cos((ps[6] + (rider.root.userData.flip ? 180 : 0)) * DEG);` where c < -0.2 (toe
+  side faces away), in full from -0.8: `const k = smooth01((-0.2 - c) / 0.6);` (smooth01 exists at
+  main.js line 256). For each boot: reset `boot.rotation.y = 0` when k <= 0 (pure function of
+  time!); else chest direction = (0,0,1) through body.matrixWorld (transformDirection), into board
+  space through board.matrixWorld inverted (transformDirection), angle = atan2(x, z);
+  `boot.rotation.y = Math.sign(ang) * Math.min(Math.abs(ang), 100 * DEG) * k;` (at most 100
+  degrees, times the smoothstep factor). Boots rotate about the board's local y ON THE SPOT; the
+  bridgeLegs anchor (0, BOOT_TOP, 0) is invariant under it; the boots gate's along/across barely
+  move (boot geometry is z-symmetric about its group origin).
+- The ground trick after everything scales root about the camera - picture-preserving, so the pose
+  gate's five points keep their screen places.
 
-### 3. The placement (main.js applyShot)
-
-Insert AFTER all the rider channel writes (the last ones are boardOff + head.position reset, just
-before `bridgeLegs(rider, false, mgLong)` at ~line 1165) and BEFORE that first bridgeLegs.
-Everything after it runs as now: bridgeLegs(false), unifyRider, bridgeLegs(true), aimHands, the
-ground trick.
-
-- `const ps = poseAt(mod.id, tf)` (tf = t*FPS, fractional). Only when `rider.root.visible` and ps.
-- S = RIDER_BASE * bd (bd = the build channel, KEEP it); FP = camera.projectionMatrix.elements[5]
-  * (H/2) (= 640/tan(half vfov)).
-- A table point (x, y, scale) lies at D = S*FP/scale in front of the camera: camera-space
-  ((x-360)*D/FP, (640-y)*D/FP, -D) -> world via camera.localToWorld.
-- BOARD: `rider.board.quaternion.copy(camera.quaternion).multiply(qFromEuler(roll*DEG, turn*DEG,
-  pitch*DEG, 'YZX'))`; board.position.set(0,0,0); board.scale.setScalar(1). (board.rotation.order
-  is YXZ and the channels write rotation.x/y/z before this - the quaternion write supersedes them;
-  leave the channel writes in place, they are simply overwritten every frame.)
-- ROOT: boardUp = (0,1,0) through board.quaternion; boardPoint = the table's board point in world;
-  `rider.root.position = boardPoint - 0.03*S*boardUp` (so board.matrixWorld*(0,0.03,0) lands
-  EXACTLY on the table's board point); root.rotation.set(0,0,0); root.scale.setScalar(S).
-- BODY: position (0,0,0), rotation (0,0,0), scale 1 (unifyRider then derives it from head+board:
-  "lean, crouch and twist now come out of where head and board are").
-- HEAD: rotation (0,0,0) ("no rotation for now"); position so the head's MIDDLE (ud.cHead) falls
-  on the table's head point: head.position = body.worldToLocal(headPointWorld) - cHead (head
-  rotation 0, scale 1). unifyRider turns it as before (it moves the head middle to P = the point
-  of its line of sight nearest the boots' middle M; because the head was placed ON its own camera
-  ray, the head's screen position stays the table's (hx, hy); the final head DISTANCE is set by
-  the board/boots geometry - the original is self-consistent, so P ~ the table's head point).
-- ud.cHead/cBL/cBR are lazily initialised INSIDE unifyRider - the placement needs cHead BEFORE the
-  first unifyRider ever runs. FIX: extract that block from unifyRider into an exported
-  `riderCentres(rider)` in capybara.js (sets ud.cHead/cBL/cBR/torso if !ud.cHead), call it from
-  both unifyRider and the placement (or once at rider build in main.js).
-- DEAD channels after this (overwritten every frame; leave the writes, they are harmless): pos,
-  yaw, bodyTurn, boardRoll/boardYaw/boardPitch, boardScale, boardOff, crouch, lean, headTilt/
-  headNod/headTurn, riderScale (body.scale -> 1). ALIVE: build (bd), armL/armR. The fitLock maps
-  in s02/s04/s15 and the typed board channels in s01-s15 become dead weight - leave them (or note
-  them; do not delete in a panic).
-- unifyRider may half-turn the board this frame (chest > 80 deg from the toes): `ud.flip = true`
-  and board.quaternion *= A_FLIP. The boot rule below reads ud.flip.
-
-### 4. BOOTS (two changes)
-
-- STATIC: "Boots splayed by 0.16 to both sides" - capybara.js makeCapybara: `bgOuter.position.set(
-  s * 0.16, 0.044, 0)` (was s * 0.12). The boots gate measures `along` = boot x centre / 0.44 =
-  0.36 < 0.75 OK; `across` is the Z axis, unaffected.
-- PER-FRAME toe rule, AFTER unifyRider and BEFORE the second bridgeLegs (main.js ~line 1180):
-  normally the toes point to the board's toe side (+z local). Let turnDeg = ps[7] + (ud.flip ?
-  180 : 0); c = cos(turnDeg). Where c < -0.2 (toe side faces away), in full from -0.8, smooth
-  (smoothstep) in between: both boots turn ON THE SPOT (about the board's local y) towards where
-  the chest points (body's +z world direction transformed into board space; angle = atan2(x, z)
-  of that direction in board space), at most 100 degrees, times the smoothstep factor.
-
-### 5. HIPS: 0.11 -> 0.072
-
-"The legs' upper ends sit 0.072 to each side of the middle (0.11 now), at every place that uses
-that number": capybara.js line ~371 `lg.position.set(s * 0.11, HIP_Y, 0)` AND the three `hx =
-name === "legL" ? -0.11 : 0.11` in bridgeLegs (~lines 1335, 1344, 1354). All to 0.072.
-
-### 6. BOARD SHAPE (capybara.js makeBoard + boardTexture)
-
-- Length 0.88 (x +-0.44) as now, WIDTH 0.27 (z +-0.135, was 0.22), THICKNESS 0.030 (half 0.015,
-  was 0.017), BENT UP from 0.325 off the middle (rocker starts there, was 0.24).
-- Plan ends round and full: halfWidth * (1 - u^2.7)^0.45, u from 0 at 0.325 to 1 at the tip 0.44
-  (replaces the current sqrt(1-u^2) taper from x1 = 0.32). 72 RINGS that lie closer together near
-  the tips (was N = 40 even) - sample the rings so spacing tightens toward the tips.
-- Keep the slab centre at y 0.032 (deck top 0.047; boot sole bottom 0.044 -> 0.003 sunk, boots
-  gate <= 0.03 OK; the ground trick then sinks the lowest point 0.04 and keeps the picture).
-- DECK GATE RISK: the gate wants bend <= 38 deg and tip rise 0.06-0.135 of the length, measured
-  between vertex bands |x| in [0.78,0.88] and [0.93,1.0] of the half length vs the middle band.
-  The OLD rock (start 0.24, slope 0.53, rise 0.092) gives 28 deg / 0.10. With the bend starting at
-  0.325 there are only 0.115 of run: slope 0.53 gives rise ~0.045-0.05 = 0.051-0.057 of length ->
-  FAILS (< 0.06). Analysis this session: a short blend (w ~ 0.03-0.05) into a straight slope
-  A ~ 0.68-0.75 gives bend ~34-36 deg and rise ~0.061-0.065 - PASSES but with thin margin; try
-  A ~ 0.72, w ~ 0.04 first and MEASURE with the deck gate (`node tools/film.mjs check` or a still
-  probe); adjust A within 0.65-0.78 until both numbers sit inside.
-- PRINTS on the deck, small and white (boardTexture): two flakes r 0.036 near each end at (x
-  -0.352, z -0.050) and (x -0.338, z +0.052); (x +0.340, z +0.048) and (x +0.352, z -0.054) with
-  r 0.032; a tiny one r 0.015 at x 0.392; three thin stripes straight across at each boot's outer
-  side (0.0075 wide, 0.017 apart, from x -0.272 and from x +0.238, z -0.095 to +0.095); two small
-  flakes between the boots (r 0.028 at x 0.004 z 0.030, r 0.018 at x -0.024 z -0.052). "They must
-  look round on the deck, not stretched": the canvas is 512 px per 0.88 of length (581.8 px/unit)
-  and the top v-band maps to 0.27 of width - draw every print with an explicit x/z -> px
-  transform and pre-compensate (the old code squashed flakes by 0.727 for the 0.22 width; recompute
-  for 0.27 and for whatever cross-section/ring layout you use; the top band's v extent depends on
-  your sectionPoints).
-- The contact line's five underside points in main.js (0,0.015,0), (+-0.24,0.015,0), (0,0.015,
-  +-0.11) are NOT mentioned by T49 - leave them (touch gate); they sit inside the new width.
-
-### 7. Data-table patches (jump + heads into the existing tables)
-
-- headcalm.js CALM: jump `face` and `heads` -> camera-relative quaternions = THREE.Euler(nod*DEG,
-  turn*DEG, tilt*DEG, 'YXZ') (order YXZ, x=nod y=turn z=tilt). REPLACE the rows between f346 and
-  f360 ("The rows you have between f346 and f360 go"): existing 348,351,354,357,360 -> jump face
-  at 346,347,348,350,351,352,353,354,356,357,358,360 (adds 346,347,350,352,353,356,358). heads
-  frames 169,170,174,192,194,196,198,201,203,204,211: replaces existing 169,170,174,192,198,204,
-  211 and ADDS 194,196,201,203. Compute the quaternions once in a node script (three is in
-  node_modules) and type them in. The calm gate only checks smoothness between keys.json keys; the
-  dense new anchors in S06/S07 make the drawn path piecewise - if calm fails, look before acting.
-- headcalm.js BUG (task text, required): `calmAt(31.000000000000004)` finds no shot (f <= s.to
-  fails) and returns undefined -> the head snaps in S01's last frame. Give every shot HALF A FRAME
-  of room at both ends (the SHOTS.find in calmAt AND the LISTS build: f >= s.from - 0.5 && f <=
-  s.to + 0.5).
-- riderdata.js (script-generated header - regenerate via script or patch carefully): CHEST_S10
-  rows 346-360 -> jump `chest`: 346:33, 347:40, 348:78, 350:140, 351:187, 352:210, 353:228,
-  354:258, 356:283, 357:305, 358:312, 360:325 (replaces 348:80, 351:170, 354:260, 357:305,
-  360:325; keep 345:0). HANDS_S10 rows -> jump `hands` pixels, with the head middle = the POSE
-  row's head x y and the head width = 0.404 * the pose row's head scale (e.g. 346: hands
-  [[84,608],null], head (205,445), width 0.404*535 = 216.1). Replaces 348,351,354,357,360.
-- hemtrack.js HEM (S10 block): replace 348,351,354,357,360 and add 346,347,350,352,353,356,358
-  with jump `hem` [dx,dy]: 346 [0.12,1.14] | 347 [0.07,1.09] | 348 [-0.05,0.95] | 350 [-0.245,
-  1.0] | 351 [-0.42,0.94] | 352 [-0.476,0.8] | 353 [-0.25,0.72] | 354 [0.05,0.74] | 356 [0.23,
-  0.79] | 357 [0.72,1.07] | 358 [0.69,1.1] | 360 [0.66,0.94]. (348/351/360 are identical to what
-  is there; 354 and 357 change slightly.)
-
-### 8. Effects: snow that flies and the furrow start where the board cuts
-
-(main.js ~1315-1377, effects.js, s01/s06/s10.js)
+### 3. Effects (main.js ~1315-1377, effects.js, s01/s06/s10.js)
 
 - The spray/furrow anchor moves from the board's MIDDLE to the LOWER one of its two long edges
   (board-local z -0.13 or +0.13; "lower" = the one lower in the world/picture). EXCEPTION: the
@@ -185,16 +152,18 @@ name === "legL" ? -0.11 : 0.11` in bridgeLegs (~lines 1335, 1344, 1354). All to 
 - For ANY OTHER frame of the shot (vel needs tf-1.5 and tf+1.5; samplePath/pathAt need past
   frames): "put a spare camera where the shot's camera is at that frame, place the board with the
   row of that frame, take its lowest edge point and follow the ray from the camera through it down
-  to the snow." -> a helper poseBoardEdge(fk): a spare THREE.PerspectiveCamera set from
-  mod.cam.pos/look/fov/roll at fk (same code path as applyShot's camera setup), the board matrix
-  from poseAt(mod.id, fk), the lowest long-edge midpoint, then the ray camera->point intersected
-  with the snow plane y = 0. Use it for `vel` (from 1.5 frames before to 1.5 after), for the
-  furrow (`samplePath`; keep the existing "nothing from 2 frames before to 2 frames after a jump"
-  - JUMP_FRAMES +-2) and for `pathAt`.
+  to the snow." -> helper `poseBoardEdge(fk)`: a spare THREE.PerspectiveCamera set from
+  mod.cam.pos/look/fov/roll at fk (same code path as applyShot's camera setup: fov, aspect,
+  position, up, lookAt, cam.roll(fk) rotateZ, updateProjectionMatrix + updateMatrixWorld), the
+  board matrix from poseAt(mod.id, fk) with the same S/FP math (S = RIDER_BASE * build(fk)), the
+  lowest long-edge midpoint (local (0, 0.03, +-0.13) -> pick the lower world y), then the ray
+  camera->point intersected with the snow plane y = 0. Use it for `vel` (from 1.5 frames before to
+  1.5 after), for the furrow (`samplePath`; keep the existing "nothing from 2 frames before to 2
+  frames after a jump" - JUMP_FRAMES +-2) and for `pathAt`.
 - "A burst takes the speed of the 3 frames before a take-off, or of the 3 frames after a landing,
   not the speed of the frame that is drawn." JUMP_FRAMES = [[167,184],[346,360],[503,516]]; the
   bursts sit at f167 (S06, take-off of jump 1), f342 (S10, 4 frames before jump 2), and the S07/
-  S15 bursts (check s07.js/s15.js fx).
+  S15 bursts (check s07.js f184 / s15.js fx).
 - New burst capability: "A burst may be thrown towards a side of the picture and have a second,
   softer pass." Specs:
   - S06 f167: a flat soft plume to the LEFT, 1 unit a second, starting 0.34 to the RIGHT of the
@@ -212,20 +181,39 @@ name === "legL" ? -0.11 : 0.11` in bridgeLegs (~lines 1335, 1344, 1354). All to 
     - S01/S02 mist; f169 - S06 burst) - these changes can push spray/seen/soft over; verify and
     look at f167/f342 after.
 
-### 9. Gates to watch after the placement change (they all read the rider)
+### 4. The pose gate mechanics (tools/film.mjs - read, do not edit)
+
+- `FIVE = [[0,0],[.4,0],[-.4,0],[0,.12],[0,-.12]]` board-local (x along LENGTH +-0.44, z across
+  WIDTH). DECKNOW measures the points (x, 0.03, z) through board.matrixWorld (board must be
+  visible up the whole parent chain); `deckWas` predicts the original's five points: rotation
+  R = MY(turn)*MZ(pitch)*MX(roll) applied to (x, 0, z), board centre at camera-space distance
+  d = fp/boardScale, fp = projectionMatrix.elements[5]*640. Deviation / (0.88*boardScale px) <=
+  0.09, at most 6 of 98 frames. Measured frames = pose rows with f <= 516 (98 rows; S15's
+  519/525 excluded). Root scale S cancels in the projection; the gate measures only the five
+  canonical points, NOT geometry.
+- keys.json `pose` rows: S01 4, S02 3, S03 6, S04 7, S05 3, S06 5, S07 10, S08 4, S09 4, S10 24,
+  S11 4, S12 8, S13 3, S14 5, S15 10. S10's rows cover every jump frame: 346,347,348,350,351,352,
+  353,354,356,357,358,360 (NO 349/355/359 - they are not key frames). Shot ranges: S01 0-31, S02
+  32-49, S03 50-77, S04 78-119, S05 120-134, S06 135-169, S07 170-211, S08 212-239, S09 240-272,
+  S10 273-360, S11 361-392, S12 393-454, S13 455-463, S14 464-487, S15 488-525. S06's first row
+  is 144 (> shot start 135) and S09's last is 264 (< 272): hold the end rows there (poseAt does).
+  S10's turn accumulates 315->688 (continuous; pose.js unwraps anyway).
+
+### 5. Gates to watch after the placement change (they all read the rider)
 
 pose (the target), ground (lowest point -0.015..-0.1, tilt <= 7), boots (sole <= 0.03 from deck,
 along <= 0.75, across <= 0.8, not both on one side), legs (hem-to-boots; hips now 0.072), stance
 (hips vs boots), steady (board <= 20 deg/frame - the table is smooth but the S10 spin accumulates
-360+; the interpolation must not overshoot - monotone cubic does not), side + slope + lean (board
-orientation now purely from the table - the table was measured from the original so they should
-match; side gate compares keys.json slope/side at 46 keys), place/size/between (head and board
-boxes), posture, face/calm (head orientation from the new CALM anchors), hands (new HANDS_S10
-rows), hem (new HEM rows), chest (new CHEST_S10 rows), joined/neck/build/rider (proportions),
-deck (bend/rise - section 6), touch (contact points unchanged), feet (may go red up to 12/95 -
-the ONLY line allowed to regress).
+360+; the interpolation must not overshoot - verified it does not), side + slope + lean (board
+orientation now purely from the table), place/size/between (head and board boxes), posture,
+face/calm (head orientation from the new CALM anchors), hands (new HANDS_S10 rows), hem (new HEM
+rows), chest (new CHEST_S10 rows), joined/neck/build/rider (proportions), deck (bend/rise),
+touch (contact points unchanged), feet (may go red up to 12/95 - the ONLY line allowed to
+regress). The build gate's ratios (hem-to-head, soles-to-hem, boots high) change with the new
+hips/splay - they were measured against the original's picture, and the table is the original's,
+so they should hold; if one fails, look before acting.
 
-### 10. Done-when checklist
+### 6. Done-when checklist
 
 - `check` passes everything it passed before (baseline out/check-t49-s273-base.log) AND pose AND
   ground; only `feet` may be red, at most 12 of 95.
@@ -235,11 +223,15 @@ the ONLY line allowed to regress).
   looks where it looks there.
 - Then S07 and S10 frame by frame (`strip f170 f211 --n 42`-style, neighbouring frames): nothing
   jumps from one frame to the next.
+- Head solve: scripts/solve-head.mjs FULL + type-head.mjs after ANY head-affecting change (T49
+  changes the head's PLACE - run it after the placement is in, and re-compare two or three other
+  shots; s10.js focusDist+focus pin re-blurs without it).
 
 ## Verification state
 
 - out/check-t49-s273-base.log = CURRENT baseline: 67 PASS, pose FAIL 76/98, feet 7/95.
-- out/check-t44-s272b.log = the s272 baseline (same line).
+- No check run since the data patches (smoke eval only). Run the full check early next session so
+  you know whether the patched tables alone moved any line.
 - Stills on disk: shots/still/0082-0495 (T44 done-when), 0198/0525, 0522-0525.
 
 ## Carry-forward gotchas (still apply)
@@ -295,9 +287,6 @@ the ONLY line allowed to regress).
   material; toneMapped:false decal materials flood their cells at alpha ~1.
 - Under the warm sun (R/G ~1.39) albedos with G/R below ~1.4 render red-brown; needles must be
   GREEN.
-- Head solve: scripts/solve-head.mjs FULL + type-head.mjs after ANY head-affecting change (T49
-  changes the head's PLACE - run it after the placement is in, and re-compare two or three other
-  shots; s10.js focusDist+focus pin re-blurs without it).
 - Board Euler YXZ in the channels (capybara.js); the T49 placement writes board.QUATERNION
   directly (camera * Euler YZX) - the channels' rotation writes are superseded but still run.
   Boot toes along board LOCAL Z; the contact line's five underside points use local (0,0.015,0),
@@ -379,8 +368,8 @@ while it runs.
 - Dynamic `await import('/src/scenery.js')` / `('/src/shots/s15.js').default` works in eval - use
   it to call sceneryAt with the live camera instead of guessing screen boxes.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
-- node resolves "three" from node_modules/three - out/*.mjs tests can import src modules. (Models
-  need `document` - they cannot be built in plain node.)
+- node resolves "three" from node_modules/three - out/*.mjs tests and scripts/*.mjs can import src
+  modules and three (r187). (Models need `document` - they cannot be built in plain node.)
 - Side-by-side composites: PIL paste original (0,0) + still (720,0) into out/*.jpg.
 - check's colour grid replicated in python (out/s268 cell maps).
 
@@ -428,5 +417,5 @@ while it runs.
 - S03 f51 / S04 f114-119 sky-low backdrop misses are azimuth-mixed moments - inside the backdrop
   budget.
 - T38 left-column f560 gap (y ~120-190): accepted residual (decisions s250).
-- decisions.md s200-s272 carry the whole history; s272 = T44 done; s273 = this session (T49
-  recon only - add the s273 line when you next touch decisions.md).
+- decisions.md s200-s273 carry the whole history; s273 = T49 recon; s274 = this session (T49 data
+  layer - add the s274 line when you next touch decisions.md).

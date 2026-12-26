@@ -3163,7 +3163,17 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   NOTE session 273: RECON ONLY, no code yet. Baseline confirmed out/check-t49-s273-base.log (67 PASS +
   pose FAIL 76/98, feet 7/95). All the measurements, the gate mechanics and the implementation plan
   (data tables, placement recipe, board shape, boot rule, effects) are in .ai/handoff.md "Next step".
-  Nothing of T49 is on disk yet; start with scripts/make-t49-data.mjs -> src/pose.js.
+  NOTE session 274: DATA LAYER DONE (partial). scripts/make-t49-data.mjs written and run: src/pose.js
+  (POSE tables + poseAt, monotone cubic Hermite - verified no overshoot, exact at rows, holds at
+  shot ends, null for S16/S17); headcalm.js CALM patched (heads frames 169 170 174 192 194 196 198
+  201 203 204 211 + jump face rows 346-360 as Euler(nod, turn, tilt, YXZ) quaternions; half-frame
+  room bug fixed in calmAt AND LISTS); riderdata.js CHEST_S10/HANDS_S10 rows 346-360 replaced with
+  the jump values (hands' head middle = pose row head x y, width 0.404 x head scale); hemtrack.js
+  HEM S10 rows 346-360 replaced. Smoke: page seeks f10/100/169/198/342/351/360/500 with no errors.
+  NOT DONE: everything that reads the table - capybara.js (riderCentres export, boots splay 0.16,
+  hips 0.072, board shape + prints), main.js applyShot placement + boot toe rule, the effects
+  (edge anchor, poseBoardEdge, burst specs), then check and the done-when frames. The plan in the
+  handoff is unchanged and still exact; the DECK numbers measured this session are in it.
 - [ ] **T50 His clothes: jacket, sleeves, trousers, boots, and the tall boots of S01 and S02.** (added from outside the loop by Claude, 27 December; tried with exactly these numbers: all checks pass, `feet` too; the code is yours) Look at f31 f39 f78 f180 f264 f487 large: the original wears a smooth jacket, not a
   stack of rolls. Units of the rider's model, y up from the soles; his head is 0.404 wide.
   - JACKET: a soft barrel, half width at height y: 0.146 at 0.185 | 0.155 0.210 | 0.159 0.260 | 0.157 0.320 | 0.151 0.375 | 0.137 0.425 | 0.114 0.462 | 0.088 0.487 | 0.060 0.500, from front to back 0.86 times that. Four sewn seams at y 0.262 0.310 0.358 0.404, only 0.0008 deep and 0.0085 wide: you hardly see them. One deeper line
