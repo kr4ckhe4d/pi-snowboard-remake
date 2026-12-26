@@ -5063,3 +5063,13 @@ S14 f477 row width -> T21 review.
   across the 12 columns, or killing rows whose scene place is > 30 m from the hill place's
   neighbour, may settle both. The wedge is ~60 px at 400-411 only; the 435 line is a done-when
   item, so threshold 400 is the current compromise.
+- s267 (T42): the wedge was NOT homography garbage - rows 0..529 (gate side, 130 m out) are the
+  TRUE track (the presents sit on the same rule and the rendered stripe passed through bell and
+  bauble); the scene hill is huge and those rows compress near the hill camera's horizon. The
+  wedge itself was the band's tail collapse landing on the LOWEST visible row (row 0) instead of
+  the band's end: fixed by collapsing the tail onto the first visible vertex the downward loop
+  meets (the highest row). The far dark stripe (groove columns squeezed into a few pixels) is
+  fixed by fading the vertex-colour deviation with camera distance (full <= 25 m, 0 >= 60 m) while
+  keeping the crumbs - the original's far track is a faint white crumbly ridge, verified against
+  reference/frames/402.jpg upslope. check 67/67, S12 colour 4.8 -> 4.1; the solver run for <= 4
+  is the only item left.
