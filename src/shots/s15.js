@@ -42,7 +42,12 @@ export default {
       [522, [-0.29, 0.97, 27.27]], [525, [-0.29, 1.11, 26.13]],
     ]),
     look: track([
-      [488, [3.24, 0.3, 23.6]], [492, [1.61, 0.64, 23.6]], [495, [4.8, 0.3, 16.91]],
+      [488, [3.24, 0.3, 23.6]], [492, [1.61, 0.64, 23.6]],
+      // T25: the head sweep 505->148->72 is mostly a camera pan; the 492->495 Hermite panned too
+      // slowly at the start (head 428 at 493 vs the original's 148). Keys at 493/494 speed the
+      // pan up; 495-497 keep their keys (the tangent at 495 stays a local extreme, so 495-497
+      // are unchanged). The 2027 banner stays out of picture (T03e): panning RIGHT pushes it out.
+      [493, [3.9, 0.5, 21.5]], [494, [4.6, 0.4, 19.5]], [495, [4.8, 0.3, 16.91]],
       [497, [0.58, 0.32, 16.71]], [498, [-0.29, 0.38, 16.34]],
       [501, [-0.29, 0.48, 17.09]], [504, [-0.23, 0.62, 18.58]], [507, [-0.19, 0.77, 18.55]],
       [510, [-0.29, 0.9, 18.3]], [513, [-0.29, 0.98, 18.3]], [516, [-0.06, 0.84, 19.18]],
