@@ -86,6 +86,14 @@ export const SNOW_COLOR = "#ded5d7";
 
 export function buildScene() {
   const scene = new THREE.Scene();
+  // T25: the contact shade - the snow is darker right where the board and the things touch it.
+  // main.js writes these every frame (the board from its post-trick world matrix, one slot per
+  // visible thing); the ground shader multiplies the snow by a dark colour with the strength
+  const contact = {
+    board: new THREE.Vector4(0, 0, 1, 0),              // cx, cz, length axis x, z
+    boardRect: new THREE.Vector4(0.352, 0.099, 0, 0),  // halfLen, halfW, jump fade, active
+    things: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 1, 0)), // cx, cz, h, active
+  };
 
   // T05: the rig. The sun carries almost all the light on the snow; hemi, ambient, the bluish
   // sky light and the fill only set the shade. Values calibrated against keys.json (see handoff).
@@ -124,12 +132,18 @@ export function buildScene() {
   // distance so nothing sparkles far away; a pure function of world position, so the film stays
   // a pure function of time
   groundMat.onBeforeCompile = sh => {
+    sh.uniforms.uBoard = { value: contact.board };
+    sh.uniforms.uBoardRect = { value: contact.boardRect };
+    sh.uniforms.uThings = { value: contact.things };
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos = (modelMatrix * vec4(position, 1.0)).xyz;");
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", `#include <common>
 varying vec3 vWPos;
+uniform vec4 uBoard;
+uniform vec4 uBoardRect;
+uniform vec4 uThings[8];
 float h21(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -143,6 +157,32 @@ float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
             + (vnoise(vWPos.xz * 11.0) - 0.5) * 0.08 * (1.0 - smoothstep(10.0, 40.0, d))
             + (vnoise(vWPos.xz * 3.1) - 0.5) * 0.06 * (1.0 - smoothstep(18.0, 60.0, d));
     diffuseColor.rgb *= 1.0 + g;
+  }
+  // T25: the contact shade. The board gets a rectangle of 0.8 of its length and 0.9 of its
+  // width at its place and direction - inside the snow is multiplied by a dark violet, outside
+  // that fades with the distance from the rectangle; in a jump the whole patch fades with the
+  // board's height (uBoardRect.z, 1 on the snow, gone at 0.45). Each thing gets one dark spot at
+  // its foot moved 0.2 of its height towards the camera (the camera is so low that five pixels
+  // are a quarter of a unit on the snow), fading radially. Both are a pure function of the world
+  // position, so the film stays a pure function of time
+  {
+    float cb = 0.0, ct = 0.0;
+    if (uBoardRect.w > 0.5) {
+      vec2 rel = vWPos.xz - uBoard.xy;
+      vec2 la = vec2(dot(rel, uBoard.zw), dot(rel, vec2(-uBoard.w, uBoard.z)));
+      vec2 q = abs(la) - uBoardRect.xy;
+      float dd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+      cb = (dd <= 0.0 ? 1.0 : 0.7 * exp(-dd / 0.06) + 0.3 * exp(-dd / 0.22)) * uBoardRect.z;
+    }
+    for (int i = 0; i < 8; i++) {
+      vec4 th = uThings[i];
+      if (th.w < 0.5) continue;
+      float dd = length(vWPos.xz - th.xy);
+      if (dd > 2.4 * th.z) continue;
+      ct = max(ct, 0.8 * exp(-dd / (0.22 * th.z)) + 0.2 * exp(-dd / (0.6 * th.z)));
+    }
+    if (cb > 0.0 || ct > 0.0)
+      diffuseColor.rgb *= mix(vec3(1.0), vec3(0.16, 0.15, 0.24), cb) * mix(vec3(1.0), vec3(0.09, 0.08, 0.14), ct);
   }`);
   };
   const ground = new THREE.Mesh(new THREE.CircleGeometry(400, 64), groundMat);
@@ -150,5 +190,5 @@ float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
   ground.receiveShadow = true;
   scene.add(ground);
 
-  return { scene, sun, hemi, sky, fill, amb, ground, rim, canopy };
+  return { scene, sun, hemi, sky, fill, amb, ground, rim, canopy, contact };
 }

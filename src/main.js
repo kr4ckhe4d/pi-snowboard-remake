@@ -40,7 +40,7 @@ renderer.setPixelRatio(1);
 renderer.setSize(W, H, false);
 if (filmMode) document.body.classList.add("film");
 
-const { scene, sun, sky, hemi, fill, amb, ground, rim } = buildScene();
+const { scene, sun, sky, hemi, fill, amb, ground, rim, contact } = buildScene();
 const camera = new THREE.PerspectiveCamera(34, W / H, 0.1, 600);
 // T05: the sky dome and the air/surface snow live in the main scene; the stage has its own light
 const skyDome = makeSky();
@@ -214,6 +214,18 @@ const film = makeFilm(renderer, scene, camera, { sun, sky, getFocus });
 // T03d: the snowman stand-in reads 1.3 of the measured box in the world shots; main.js owns the
 // base scale so a shot's `scale` field can multiply it (the original is not one consistent world).
 const BASE_SCALE = { snowman: 1.3 };
+
+// T25: the eight things that get a contact shade (the banners stand on posts, not on the snow)
+// and the height of each at scale 1, for the shade radius and the little sink into the snow
+const THING_NAMES = ["gift", "snowman", "bauble", "stocking", "bell", "wreath", "beanie", "house"];
+const thingH = {};
+for (const n of THING_NAMES) {
+  const bb = new THREE.Box3().setFromObject(objects[n]);
+  thingH[n] = Math.max(0.08, (bb.max.y - Math.min(0, bb.min.y)) / (objects[n].scale.y || 1));
+}
+// T25: the board's contact patch fades with the ground trick's target height (1 on the snow,
+// gone at 0.45 in a jump); written every applyShot, 0 while the rider is out of the shot
+let contactFade = 0;
 
 // ---- backdrop per shot: cone trees and sphere hills at the places the sheets show them.
 // T06 replaces these with real spruces; for now they give every shot its skyline.
@@ -569,6 +581,7 @@ function applyShot(mod, t) {
   // T10b ground: enlarging the whole rider about the CAMERA by k = (H - a) / (H - h) leaves every
   // projected box untouched (the points only slide along their view rays) but brings the board's
   // lowest point h down to a: 0 on the snow, its own track height inside the jumps
+  contactFade = 0;
   if (rider.root.visible) {
     let h = 1e9;
     const skip = new Set([rider.boots.bootL, rider.boots.bootR]);
@@ -587,6 +600,9 @@ function applyShot(mod, t) {
     // as leaving the snow, not sinking into it (the scale is about the camera: the picture holds)
     let a = w * h;
     if (a < -0.06) a = -0.06;
+    // T25: the contact patch is gone at 0.45 of height above the snow; a is the post-trick
+    // lowest point (0 on the snow), so the patch is full where the board really touches
+    contactFade = Math.max(0, Math.min(1, 1 - a / 0.45));
     let k = (H - a) / (H - h);
     if (!(k > 0.3) || k > 3) k = 1;
     if (k !== 1) {
@@ -618,6 +634,22 @@ function applyShot(mod, t) {
     if (w.set) w.set(on); else w.o.visible = on;
   }
   for (const name of Object.keys(objects)) if (!mod.place?.[name]) objects[name].position.set(0, 0, 0);
+  // T25: the things sink a little into the snow (the round ones a little more) so their contact
+  // shade reads as contact, and each gets one dark spot at its foot moved 0.2 of its height
+  // towards the camera (the camera is so low that five pixels are a quarter of a unit on the
+  // snow). The sink is written after every position reset, so nothing accumulates
+  {
+    const C = camera.position;
+    let slot = 0;
+    for (const name of THING_NAMES) {
+      const g = objects[name], u = contact.things[slot++];
+      if (!g.visible) { u.w = 0; continue; }
+      const h = thingH[name] * g.scale.y;
+      g.position.y -= (name === "bauble" || name === "snowman" ? 0.05 : 0.02) * h;
+      const dx = C.x - g.position.x, dz = C.z - g.position.z, dl = Math.hypot(dx, dz) || 1;
+      u.set(g.position.x + (dx / dl) * 0.2 * h, g.position.z + (dz / dl) * 0.2 * h, h, 1);
+    }
+  }
   applyGlow(t);
   // T15: the snow effects. The anchor is the board's true (post-trick) world position; the
   // groove path re-runs the same trick per past frame so it stays under the board on screen.
@@ -629,11 +661,21 @@ function applyShot(mod, t) {
     if (riderOn) {
       rider.root.updateMatrixWorld(true);
       anchor = rider.board.localToWorld(_anchor.set(0, 0, 0));
+      // T25: the board's contact patch from the board's POST-TRICK world matrix (centre and the
+      // horizontal length axis; the rectangle is 0.8 of the length and 0.9 of the width)
+      const be = rider.board.matrixWorld.elements;
+      let bx = be[0], bz = be[2];
+      const bl = Math.hypot(bx, bz);
+      if (bl > 1e-4) { bx /= bl; bz /= bl; } else { bx = 1; bz = 0; }
+      contact.board.set(anchor.x, anchor.z, bx, bz);
+      contact.boardRect.set(0.352, 0.099, contactFade, 1);
       if (r.pos) {
         const p0 = r.pos(tf - 1.5), p1 = r.pos(tf + 1.5);
         vel.set((p1[0] - p0[0]) / 0.1, (p1[1] - p0[1]) / 0.1, (p1[2] - p0[2]) / 0.1);
       }
       goggle = rider.head.localToWorld(_goggle.set(0.09, 0.03, 0.17));
+    } else {
+      contact.boardRect.w = 0;
     }
     const C = camera.position;
     const samplePath = fk => {
