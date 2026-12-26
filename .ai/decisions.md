@@ -6051,3 +6051,33 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
 - The page cannot fetch /reference/* over HTTP (403) - the gate reads the original from disk in
   its own bench; for in-page replicas use the python BOX replica (reads ~2-4 points HIGHER than
   the gate) or the check's own numbers.
+
+## s321 (T67 DONE): the furrow gate's fix - a ramped extension plus a distance-faded shade tint
+- The s320 handoff recommended a ground-shader shade channel. MEASUREMENT killed that first: at
+  f526-540 the gate's 180 px windows sit 1.2-6.6 m from the camera, where the groove's straight
+  extension is 0.68 m wide on screen - the strip HIDES the ground under it, so nothing painted on
+  the snow can darken the wall there; and at f526 the whole groove (wall included) sits 80-100 px
+  LEFT of the windows because the original's groove keeps bending to +x past the last trail pixel
+  while our extension ran straight +z. Two levers instead, both in src/trail.js:
+  (1) extendPath ramps the extension +0.09 m over its first 1.2 m (smooth01(d/1.2)) so the near
+  groove lands under the windows (f530 +35 px, f537 +13 px, f526 +38 px toward the original);
+  (2) stripMat's fragment: aLat/vLat (the lateral coordinate, x uWidth) + a shade multiplier
+  (0.52,0.61,0.79) mixed in where the vertex-colour luminance is under 0.70 (smoothstep(0.70,0.58)
+  - the typed dent and wall only), scaled 1 inside 6 m and 15% past 14 m. The original's channel IS
+  sky-shadow blue (132,142,166 over snow 207,205,210); the typed wall rendered (184,181,191) pale,
+  and albedo multiplication alone cannot blue it - the mix does. The distance fade keeps the
+  resting map at its calibrated groove cell (4.74 vs cap 12).
+- First attempt of the same lever was a broad uniform albedo band (dk x0.42 + a 0.30 shoulder band
+  hw 0.2 m): it passed the gate but rendered as a flat periwinkle slab - the forbidden "wide
+  painted band". Narrowed to the wall core with gradation (scDk follows the table's own luminance
+  gradient) and the blue mix; the gate then read 23.4-34.8 against needs 14.6-18.9 on all eight
+  windows with the look matching the original's channel (win530-new.png and the six sbs sheets).
+- The blue slab LEFT of the groove at f526-540 is the 2027 gate's shadow stand-in (s315: the
+  upright stand-ins cast until f542), found by hide-test (strip+copy hidden, the blue at x 260
+  stayed; the casters list shows the stand-in meshes at (-0.26,24.03)/(-0.3,23.84)). At f526 its
+  extent plus the wall matches the original's dark zone (260-330 vs 255-335); at f530-540 the
+  channel reads ~20 px wider on the left than the original's. ACCEPTED: within the windows and the
+  six frames; removing it would fight a verified s315 design.
+- GLSL gotchas hit: a local named `cl` is not the problem (the error was elsewhere) but `dot(vColor,
+  vec3(...))` failed to compile in the strip fragment - use (vColor.r+vColor.g+vColor.b)/3.0.
+- T70 added for the stand-in wedges' hard edges (the s319-s320 residual, previously only a note).

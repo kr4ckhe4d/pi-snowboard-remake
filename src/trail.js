@@ -141,7 +141,11 @@ function buildPath() {
 function extendPath(path, len) {
   const pts = path.pts.map(p => p.clone());
   const b = pts[pts.length - 1];
-  for (let d = 0.1; d <= len; d += 0.1) pts.push(new THREE.Vector3(b.x, 0, b.z + d));
+  // T67 s321: the original's groove keeps bending a little to +x past the last trail pixel - at
+  // the climbing frames the furrow gate's windows sit 3 to 10 cm to the right of a straight +z
+  // extension; the extension ramps +0.09 m over its first 1.2 m so the near groove lands under
+  // them (measured at f526-537: the remake's wall read 8 to 100 px left of the original's channel)
+  for (let d = 0.1; d <= len; d += 0.1) pts.push(new THREE.Vector3(b.x + 0.09 * smooth01(d / 1.2), 0, b.z + d));
   return { pts, total: path.total + len, straight: path.straight };
 }
 
@@ -361,10 +365,15 @@ function buildGroove(path) {
       nor[o] = vx / vl; nor[o + 1] = vy / vl; nor[o + 2] = vz / vl;
     }
   }
+  // T67 s321: the lateral coordinate of every vertex (the shade channel in the strip's
+  // fragment shader paints by it)
+  const lat = new Float32Array(NV);
+  for (let i = 0; i < N; i++) for (let c = 0; c < G_COLS; c++) lat[i * G_COLS + c] = lateral(G_D0 + c * G_DD, share[i]);
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(S, 3));
   g.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
   g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  g.setAttribute("aLat", new THREE.BufferAttribute(lat, 1));
   g.setAttribute("aBase", new THREE.BufferAttribute(aBase, 3));
   g.setAttribute("aOff", new THREE.BufferAttribute(aOff, 3));
   const idx = [];
@@ -384,10 +393,10 @@ function buildGroove(path) {
     sh.uniforms.uWidth = uWidth;
     sh.uniforms.uHeapK = uHeapK;
     sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nattribute vec3 aBase;\nattribute vec3 aOff;\nuniform float uWidth;\nuniform float uHeapK;\nvarying vec3 vWPos;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed = aBase + vec3(aOff.x * uWidth, aOff.y * uHeapK, aOff.z * uWidth);\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+      .replace("#include <common>", "#include <common>\nattribute vec3 aBase;\nattribute vec3 aOff;\nattribute float aLat;\nuniform float uWidth;\nuniform float uHeapK;\nvarying vec3 vWPos;\nvarying float vLat;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed = aBase + vec3(aOff.x * uWidth, aOff.y * uHeapK, aOff.z * uWidth);\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvLat = aLat * uWidth;");
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nuniform float uEndZ;")
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nvarying float vLat;\nuniform float uEndZ;")
       .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (vWPos.z > uEndZ) discard;");
   };
   const stripMat = new THREE.MeshStandardMaterial({
@@ -398,7 +407,23 @@ function buildGroove(path) {
     inject(sh);
     // the near end's last .26 m fade out - the factors go back to 1 over that span
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <color_fragment>", "#include <color_fragment>\nfloat ffade = smoothstep(uEndZ - 0.12, uEndZ, vWPos.z);\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb / max(vec3(vColor), vec3(0.05)), ffade);");
+      .replace("#include <color_fragment>", "#include <color_fragment>\nfloat ffade = smoothstep(uEndZ - 0.12, uEndZ, vWPos.z);\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb / max(vec3(vColor), vec3(0.05)), ffade);\n"
+        // T67 s321: the shaded channel. At the climbing frames (f526-540, 1 to 7 m from the camera)
+        // the original shows the groove as a blue shaded channel some 12 px wide on its shaded
+        // (left) side - linear colour about (132,142,166) over snow (207,205,210) - while the typed
+        // wall renders pale (184,181,191). Where the vertex colour is dark (the dent and the wall,
+        // never the light edge or the snow columns) a blue shade multiplier is mixed in; the
+        // distance gate keeps the resting map (f554 on, 20 m and more) at its calibrated look: the
+        // map gate's groove cell caps at 12 and the original reads 6.40 there, so the shade fades
+        // to 15% by 14 m
+        + "{\n"
+        + "  float scLum = (vColor.r + vColor.g + vColor.b) / 3.0;\n"
+        + "  float scDk = smoothstep(0.70, 0.58, scLum);\n"
+        + "  float scDist = length(cameraPosition - vWPos);\n"
+        + "  float scNear = smoothstep(14.0, 6.0, scDist);\n"
+        + "  float scK = 1.0 - 0.85 * (1.0 - scNear);\n"
+        + "  diffuseColor.rgb *= mix(vec3(1.0), vec3(0.52, 0.61, 0.79), scDk * scK);\n"
+        + "}\n")
   };
   const strip = new THREE.Mesh(g, stripMat);
   strip.receiveShadow = true;
