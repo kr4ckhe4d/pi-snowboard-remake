@@ -5715,3 +5715,26 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
 - rightside (the 27 December rule) fails on board/body/s0102 lathes/scenery windings: the rule text
   says T60-T62 repair it and it is no fault of any other task; left failing, pass set otherwise
   identical to out/check-s305-base.log (68 gates).
+- T57 (s307): the closing map's lens softness is a NEAR focus rack plus an aperture ramp, not a wide
+  aperture at the map centre. Measured off reference/frames: the original's house silhouette at
+  f553/594/618 reads a ~4-5 px 10-90 gradient where the remake read 2-3 (a ~2 px disc), and the
+  original's CLIMB is soft too from ~f534 on while its 2027 gate (2.9-7 m from the climbing camera)
+  stays sharp - so focus rides NEAR (4 m at 526 rising to 12 m at rest) and the aperture grows with
+  it (0.004 -> 0.028 world units): the disc radius stays ~0.6 px at 526, ~1 px at 534-540, ~1.3-1.7
+  at 546-550 and ~2.0 px over the whole resting map (22-28 m all sit far outside a 12 m focus, so
+  the blur is uniform - a 24 m focus instead would leave the map centre razor sharp). S17 holds
+  0.028 to 634 and hands over to T55's disc over 634-638 so the 660 blur stays the disc's alone;
+  the 554/555 seam carries the same 0.028 on both sides (no blur pop, seam sheet looked at).
+  CONSTRAINT THAT SHAPED THE NUMBERS: the sharp gate measures S16 house/wreath/bell/banner2027 at
+  its keys 534-550 (8 samples vs 1) and a 2 px disc already costs it x0.63 of edge energy; 0.028 at
+  554 leaves house at 550 x0.52 and 554 x0.46 - two of the four allowed misses, the gate passes.
+  A 0.024 variant (zero misses) was rendered as a 3-way sheet (out/t57/house-594-3way.png): visibly
+  crisper lattice than the original's smear - rejected, the done-when is the eyes.
+- T57 residuals left (not gates): (1) the falling snow and the star glints at the resting map carry
+  crisp sprites (a few hard dots, spiked stars) where the original shows only soft grains - a sprite
+  look, not lens blur (the lens now blurs them too; the originals' are soft because their camera
+  defocuses everything, ours because some sprites sit at the 12 m focus plane or are additive and
+  keep a hot core) - logged as T65; (2) the map's blue-violet cast vs the original's warm rose haze
+  (s305's note, now seen at 553-618 too) stays with the shared S16/S17 light line; (3) the lit
+  trail's glow band reads narrower than the original's at 4x (the map gate's wide passes at <=14 px;
+  widening it further would spend the sharp gate's miss budget - rejected).

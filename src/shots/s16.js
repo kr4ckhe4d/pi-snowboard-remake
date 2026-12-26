@@ -15,9 +15,12 @@ export default {
   id: "S16",
   cast: ["gift", "snowman", "bauble", "stocking", "bell", "wreath", "beanie", "house", "banner2026", "banner2027"],
   fov: 40.85,
-  // T04: lens radius in world units at the focused plane. The original's S16 climb is sharp from
-  // front to back; 0.005 keeps the whole pull-back crisp
-  lens: 0.005,
+  // T04: lens radius in world units at the focused plane. The original's S16 climb starts crisp at
+  // the 2027 gate and goes out of focus as the map comes up (T57, measured at f526-f554: the gate
+  // stays sharp, the mid-map softens over ~1-2 px and the resting map reads a ~2 px disc): the
+  // aperture and the focus distance ramp together so the disc radius stays ~0.6 px at 526 and ~2 px
+  // at 554 (the sharp gate measures these frames at 8 samples and keeps x0.63 at R2)
+  lens: track([[526, 0.004], [531, 0.005], [534, 0.008], [540, 0.011], [546, 0.017], [550, 0.023], [554, 0.028]]),
   // T15r2: the map keeps a lower bloom pair (the veil washed the detail the fine subcheck reads)
   bloom: [0.16, 0.12],
   // T39: the closing map's gates - plain cloth, emissive, matt digits, posts leaning with the
@@ -120,9 +123,12 @@ export default {
   clothEm: track([[526, 0.15], [530, 0.35], [534, 0.45], [541, 0.5], [554, 0.12]]),
   digitScale: track([[526, 1.29], [534, 1.33], [537, 1.33], [541, 1.2], [546, 1.05], [554, 0.86]]),
   postThick: track([[526, 1.1], [554, 1.6]]),
-  // T16: the pull-back is a deep-focus map shot. T15h3: a rack focus down to the map centre
-  // (22-27 m at rest) by 554 - 554 must equal S17's constant (the join).
-  focus: track([[526, 60], [534, 45], [546, 30], [550, 26], [554, 24]]),
+  // T16: the pull-back was a deep-focus map shot. T15h3: a rack focus down to the map centre.
+  // T57: the original racks focus NEAR instead - the gate close to the climbing camera stays sharp
+  // while the map behind it softens; 12 m at rest is the distance the whole resting map sits at
+  // (22-28 m seen through a 12 m focus = the original's out-of-focus map), and 554 must equal
+  // S17's constant (the join)
+  focus: track([[526, 4], [531, 5], [534, 7], [540, 8.5], [546, 10], [550, 11], [554, 12]]),
   // T39: the camera of the climb; 554 = the resting camera of S17 (no cut between the two)
   cam: {
     pos: track([

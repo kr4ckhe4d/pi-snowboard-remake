@@ -1,83 +1,86 @@
 # Handoff
 
-## Current state (session 306 end)
+## Current state (session 307 end)
 
-**T55 is [x] CLOSED (commit 4e8a0db). Every bullet of it is landed and looked at: LENS (s305, plus the
-s306 srgb fix below), GREETING (the 29-stroke satin renders; the subtitle crop fixed), LIGHT / SPARKS /
-STARS / NAMES / beads / string-lights (trail.js, per the recipe numbers). The check's old pass set is
-whole again (68 gates, identical names to out/check-s305-base.log) with only `rightside` failing - the
-27 December rule, which T60-T62 own, "no fault of any other task". The seven done-when frames were
-looked at large beside the original (out/t55/s306-dw-618/636/638/640/652/670.png) and the greeting at
-3x (s306-greet-645-3x.png, s306-greet-660-3x.png): the script, the satin, the green subtitle, the disc
-defocus, the lit band, the beads, the stars and the string lights all read like the original's.**
+**T57 is [x] CLOSED. The closing map's lens is now the original's out-of-focus map: s16.js racks
+focus NEAR (4 m at 526 -> 12 m at 554) while the aperture grows (lens 0.004 -> 0.028 world units),
+s17.js holds focus 12 and lens 0.028 from 555 to 634 and hands over to T55's disc over 634-638.
+The disc radius reads ~0.6 px at 526 (gate sharp), ~1 px at 534-540, ~1.3-1.7 at 546-550 and ~2.0 px
+over the whole resting map (22-28 m all sit far outside a 12 m focus, so the blur is uniform).
+The f553/f594/f618 6x house pairs (out/t57/house-*-6x-b.png) and the 594 things 4x
+(out/t57/things-594-4x.png) read like the original's; the 554/555 seam carries 0.028 on both sides
+(out/t57/seam-554-555.png, no pop). check (out/check-t57-r1.log): the 68-gate pass set identical to
+out/check-t57-base.log, rightside still the only fail (T60-T62 own it); `sharp` PASSES with 2 of its
+4 allowed misses (house 550 x0.52, 554 x0.46 - the cost of a 2 px disc at the S16 tail; the 0.024
+variant that zeroes them was rendered as a 3-way sheet and rejected as crisper than the original's
+smear, out/t57/house-594-3way.png). T65 added for the crisp snow/star sprites; decisions s307 has
+the whole recipe and the residuals.**
 
-THE ONE BUG THAT TOOK THE SESSION: s305's COMP_FRAG ended `gl_FragColor = vec4(c, 1.0)` after the
-power lift and silently dropped the `srgb()` encode the old line carried inside it - linear light to
-an sRGB canvas, the WHOLE film dark, 17 of 69 gates failing at the start of s306. Fixed in film.js:
-`srgb(max(c,0))` then the T55 power lift; at uR=0 that is the old output bit for bit. Tripwire for any
-future post-chain edit: `still f9 --samples 4` + a PIL probe of (200,1120)/(44,700)/(584,24) against
-reference/frames/009.jpg (bright build: about 147,157,184 / 197,187,196 / 154,179,199).
+NEXT SESSION: **T60** (the s306 handoff ordered T60-T63 before T64; the `rightside` rule T60-T62
+own names board/body/s0102 lathes/scenery windings - fix those first, then T61 head, T62/T63 shot
+15, then T64 S17 grain/band, then T65 map sprites). Do NOT pick T64 first just because the file
+lists it before T60: the measured-numbers tasks from outside the loop come first.
 
-NEXT SESSION, IN FILE ORDER: T57 (the closing map's lens softness at 553/594/618 - measure first what
-is left after T55's disc, which only covers 635+), then T60-T63 (they repair what `rightside` names:
-board/body/s0102 lathes/scenery windings), then T64 (the S17 grain/band residuals). T64 is this
-session's discovery, not a fault of T55: see "Residuals" below.
+## What T57 LANDED THIS SESSION (src/shots/s16.js, src/shots/s17.js)
 
-## What T55 LANDED THIS SESSION (src/film.js, src/greeting.js, src/trail.js)
+- s16.js: `lens: track([[526,0.004],[531,0.005],[534,0.008],[540,0.011],[546,0.017],[550,0.023],
+  [554,0.028]])`, `focus: track([[526,4],[531,5],[534,7],[540,8.5],[546,10],[550,11],[554,12]])`.
+- s17.js: `focus: 12`, `lens: track([[555,0.028],[634,0.028],[636,0.010],[638,0.005]])`.
+- The lens CoC the page produces is ~ f_px * A * |1/fd - 1/z| with f_px = 640/tan(fov/2) = 1718 at
+  fov 40.85: a NEAR focus makes the blur uniform across the map (every z sits far outside it), a
+  focus at the map centre would leave the centre razor sharp - that is why focus 12, not 24.
+- Measured targets (reference/frames, house silhouettes): the original's 10-90 gradient is ~4-5 px
+  at f553/594/618 and its climb is soft from ~534 while the 2027 gate (2.9-7 m from the climbing
+  camera) stays sharp; ours read 2-3 px crisp before. A ~2 px disc closes the gap; disc R2 costs the
+  sharp gate x0.63 of edge energy (measured by disc-convolving the 554 house region), R2.5 x0.55 -
+  so 0.028 at 554 (R~1.9-2.0) is the ceiling the sharp gate leaves at S16's tail.
 
-- film.js COMP_FRAG: srgb encode restored, then the power lift (the dark-film fix, committed 2f258e7).
-- greeting.js subCanvas(): the ink box is measured, not assumed - at 660 the green ink runs
-  x 173-543, y 679-714 (capitals 680-706 PLUS the y/p descenders); SUB.box is that whole ink box and
-  the crop (out.width/height and the drawImage source rect) is in CANVAS pixels (S=4), which the first
-  version got wrong by taking the picture box height (28) out of a 4x canvas - a 7 px strip of caps.
-- trail.js per the recipe: wide ribbon halfW 0.36, (1,.52,.17)x.55, fall 1.4; litRibbon direction from
-  +-4 steps; over k=clamp((tf-634)/6,0,1) the core cools (1.6,1.25,.8)->(1.04,.75,.40) and the glow
-  dims x(1-0.2k); 150 beads (buildBeads) at even shaken distances from the line's beginning to
-  LIGHT_END 23.72, .035-.08 m mostly small, (2.6,1.7,.85) via alpha uK; 1950 sparks (buildSparks):
-  64% .05-.25 m even / .030-.052 m, 36% .25+.95 r^1.1 / .036-.062, strength .25+.75 r^1.6 carried in
-  the aPhase attribute, warm/white tint in aTint (0/1 at .35 m), uBlurK uniform (1+3.4k,1+2.4k,1+1.3k);
-  stars: flat (1.9,1.75,.5), depthTest false, the .4x(1.5e^-9r+.55e^-9r^2)+.5e^-9r+.8xrays strength
-  with 8 rays (l 1 upright/level, .5 slanting), appear/fade/breath kept; LABELS boxes are the letters
-  alone (211,205,308,224 ... 412,813,585,831) and the name colour (1.62,1.36,.86); STRING_GROUPS: the
-  four ramp windows 558-565/566-572/574-581/587-594 with the task's x,y lists, aFrom staggered across
-  each window, 5 px core + 9 px glow of (1,.58,.24)x2.6, depthTest false, growth 1+1.3 k u_i (u_i 2.6
-  every third, .22-.72 others), point size = 9 px of the resting picture (9*dist/focal) like the stars.
-- pointCloud() signature is now (positions, aS, aPhase, aSize, aTint, colA, colB, alphaExpr, order);
-  PT_VERT declares uK and aTint; PT_FRAG mixes uColA/uColB by vTint and multiplies uBlurK.
-- main.js: window.__dbg now carries `film` (probe handle: __dbg.film.compMat.uniforms.uR etc).
+## Residuals (logged, not chased)
 
-## Residuals (logged, not chased; T64 owns the first two)
-
-- Spark grain at k>0 (636-674): ours reads ~1.5-2x the original's brightness and size and scatters a
-  metre off the line; the recipe's literal numbers produce it (strength .25+.75 r^1.6 with r a free
-  random, uBlurK x4.4 at k=1, R=7.5 disc over .03-.06 m points). Sheets: s306-dw-640/652/670.png,
-  s306-trail-660.png. The levers T64 may use: r as distance/1.2 m, uBlurK, sizes, PT_FRAG falloff.
-- The band centre clips to white where the original keeps warm gold (core+glow+wide additive sum over
-  1 before ACES). Same sheets.
-- Map snow shade blue-violet vs the original's light warm haze at 645-674 (s305 note): the shared
-  S16/S17 light line is the lever, the colour gate has no cells there; verify backdrop + map.
+- Crisp sprites at the resting map: falling snow carries hard 4-6 px dots and the star glints keep
+  spiked rays where the original shows only soft 8-12 px grains (sprites at the 12 m focus plane are
+  unblurred; additive stars keep a hot core through the disc). **T65 owns it** (snow.js / trail.js
+  sprite look, NOT the lens). Sheets: out/t57/things-594-4x.png, house-594-6x-b.png.
+- The map's blue-violet cast vs the original's warm rose haze at 553-618 (s305's note, now seen
+  outside 645-674 too): the shared S16/S17 light line is the lever, the colour gate has no cells
+  there; verify backdrop + map + black if touched.
+- The lit trail's glow band reads narrower than the original's at 4x (the map gate's `wide` passes
+  at <=14 px; widening it further would spend the sharp gate's miss budget - rejected).
+- T64's list still stands: spark grain at k>0 brighter/larger/scattered, the band centre clipping
+  to white (636-674).
 
 ## What is done (history, newest first)
 
-- s306: T55 closed [x] (the srgb fix, the subtitle crop, the trail retune, the check and the seven
-  frames); T64 added.
-- s305: T18 closed [x]; T55 partial (LENS + the GREETING rewrite, unrendered).
-- s304: T56 DONE (tip: inner-ring cr clamp + sunk crown); s302: T59 DONE; s301: T58 DONE;
-  s299: T54 DONE; s292: T53 DONE; s289: T52 DONE.
+- s307: T57 closed [x] (lens recipe above, check + six frames + seam looked at); T65 added.
+- s306: T55 closed [x]; T64 added. s305: T18 closed; T55 partial. s304: T56 DONE; s302: T59 DONE;
+  s301: T58 DONE; s299: T54 DONE; s292: T53 DONE; s289: T52 DONE.
 
 ## Verification state
 
-- check: out/check-s306-t55.log - 68 old gates PASS (names diffed identical to out/check-s305-base.log)
-  + rightside FAIL (new rule, T60-T62 own it). Session-start check (out/check-s306-base.log) failed 17
-  because of the srgb bug; everything else on disk predates this session's edits.
-- Stills on disk, current code: 0009, 0594, 0618, 0636, 0638, 0640, 0645, 0652, 0660, 0670. Anything
-  else on disk (shots/still, out/t54b etc) PREDATES the s306 edits - re-render before judging.
+- check: out/check-t57-r1.log - 68 old gates PASS (names diffed identical to out/check-t57-base.log)
+  + rightside FAIL (T60-T62 own it). sharp reports its 2 misses inside the 4 allowed.
+- Stills on disk, CURRENT code: 0534, 0546 (8 samples), 0553, 0554, 0555, 0594, 0618 (16 samples).
+  Stills 0633/0636/0638/0639 PREDATE the lens taper - re-render before judging them. 0640+ are
+  untouched by the taper (lens back to 0.005 at 638) and still current.
+- Sheets on disk: out/t57/ (house-{553,594,618}-6x-b.png ref left / ours right, house-594-3way.png
+  ref | 0.028 | 0.024, things-594-4x.png, sbs-{534,546}-half.png, seam-554-555.png, full-594.png,
+  ref-{526,534}-half.png, ref-{537,546,550}-house-4x.png); out/t57/s16.js.bak + s17.js.bak are the
+  FINAL 0.028 versions (the 0.024 experiment is reverted).
 
 ## Carry-forward gotchas (still apply)
 
+- **s307: the sharp gate measures S16 house/wreath/bell/banner2027 at its keys 534-550 through OUR
+  projected boxes (the 554 key carries no house box in keys.json but MEASURE supplies it), 8 samples
+  vs 1; a 2 px disc costs house x0.46-0.52 there (2 of the 4 allowed misses are SPENT). S17 is
+  excluded from sharp entirely and the labels gate frames are all <=522 - S16's tail is the only
+  sharpness budget left; any aperture change there needs a check run.**
+- **s307: lens CoC_px ~ 1718 * A * |1/fd - 1/z| (f_px = 640/tan(fov/2)); mod.lens/mod.focus take
+  numbers or tracks (film.js lens()). The 554/555 seam must carry the SAME lens and focus on both
+  shots or the map pops at the (cutless) join.**
 - **s306: COMP_FRAG ends `c = srgb(max(c,0)); c = pow(c, 1 + (uR/7.5)*(-.20,-.16,-.26));` - the srgb
   line IS the tone output; deleting it darkens the whole film (s306's bug). After ANY post-chain edit
-  run still f9 + the pixel tripwire above before trusting a handoff claim.**
+  run still f9 + a pixel probe against reference/frames/009.jpg (bright build ~147,157,184 /
+  197,187,196 / 154,179,199 at (200,1120)/(44,700)/(584,24)) before trusting a handoff claim.**
 - **s306: reference/frames IS zero-padded to three digits (009.jpg, 660.jpg); shots/still too
   (0618.jpg). `still fN` takes the unpadded number.**
 - **s306: film.js compose() runs the disc chain ONLY when uR > 0.001; uR = 0 (every shot <= 634) is
@@ -104,8 +107,8 @@ session's discovery, not a fault of T55: see "Residuals" below.
 - **s303: the eow coat lathe and garland rings exist ONLY for skirt > 1; lookMaterials("eow") firIn is
   a LIT std material with vertexColors true. The trees/forest/pines/skyline gates SKIP S16/S17; the
   `map` gate measures trail/groove/gold/names/blur, not trees.**
-- **s303: the giant pillow stack at the f528/f532 top-left is a MAP-look left-column tree close to the
-  camera, not the end row. Hue-class probing over a region is the fast way to compare tree tone/area.**
+- **s303: the giant pillow stack at the f528/f532 top-left is a MAP-look left-column tree close to
+  the camera, not the end row. Hue-class probing over a region is the fast way to compare tree tone/area.**
 - **s302: THREE.TorusGeometry is centred on the ORIGIN - ring-angle deformations must use the SOURCE
   vertex angle. The steep map camera magnifies +z radially outward: sit map details at z just above
   their local face. The wreath shape-gate margin is wide (k 1.06-1.18); out/wreath-box-eval.js sparse
@@ -211,19 +214,18 @@ session's discovery, not a fault of T55: see "Residuals" below.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-s306-t55.log = 68 old gates + rightside; out/check-s306-base.log = the 17-failure dark-film
-  state; out/check-s305-base.log = 68/68 pre-T55.
-- out/t55/: s306-f9.png (the tripwire), s306-greet-{645,660}-3x.png (greeting 3x, ref top),
-  s306-trail-660.png (trail 1.9x), s306-full-{594,645,660}.png, s306-dw-{618,636,638,640,652,670}.png
-  (the seven done-when frames, ref left / ours right, 500 px wide each); older: sbs-618/645/660/674.png,
-  blur-640/652/670.png, ref-652-trail.png, ref-618-trail.png.
-- out/crop6.py <frame> = rebuilds out/t54b/dw{frame}{A,B,C}.png from shots/still/0{frame}.jpg +
-  reference/frames/{frame}.jpg + out/t54b/boxes.json.
+- out/check-t57-r1.log = the 68 gates + rightside of this session's final code;
+  out/check-t57-base.log = session start; out/check-s306-t55.log = s306's;
+  out/check-s305-base.log = 68/68 pre-T55.
+- out/t57/: the sheets listed in Verification state + s16.js.bak/s17.js.bak (final versions).
+  out/t55/: s306's frames and sheets. out/crop6.py <frame> = rebuilds out/t54b/dw{frame}{A,B,C}.png
+  from shots/still/0{frame}.jpg + reference/frames/{frame}.jpg + out/t54b/boxes.json.
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(
   618/30, { samples: 1 }); ... })()" --t 20.6` (ALWAYS seek first in the same eval; readPixels y
   flipped; THREE from window.__dbg.THREE; film handles via window.__dbg.film).
 - Side-by-side composites: PIL paste original (0,0) + still (w,0); pairs in one png read in a single
-  tool call; 4x/6x edge crops upscaled LANCZOS (NEAREST for pixel truth).
+  tool call; 4x/6x edge crops upscaled LANCZOS (NEAREST for pixel truth). WATCH THE PASTE WIDTH
+  (s307 clipped a side-by-side to the ref panel with (w+8) instead of (2w+8)).
 - STILL FILES ARE ZERO-PADDED (shots/still/0618.jpg) and so is reference/frames (009.jpg).
   `still fN --samples N` takes the unpadded number.
 
@@ -241,9 +243,16 @@ session's discovery, not a fault of T55: see "Residuals" below.
   (FONT_SANS) - avoid importing it in node scripts; tree.js runs in node as-is. mapthings.js needs
   document - call makeMapThings only from init() after loadFonts.
 - check's colour grid replicated in python (out/s268 cell maps).
+- s307's edge-softness recipe: PIL 10-90 width of the luminance step across a house silhouette at
+  y 772-784, x 185-215 (chimney right edge) plus the 6x LANCZOS pairs; box-wide edge energy LIES
+  (content differs - our lattice/snowflakes carry their own energy).
 
 ## Failed / closed levers (do not retry blind)
 
+- s307 (T57): focus at the map centre (24) with a wide aperture - CLOSED (the centre would stay
+  razor sharp; the original's whole map is soft); lens 0.024 at the seam - rendered, rejected on the
+  3-way sheet (crisper than the original's smear); widening the lit trail's glow band to match the
+  original's 4x width - CLOSED (spends the sharp gate's miss budget; the map gate's wide passes).
 - s306 (T55): the "uR=0 is bit-identical" claim was false once (the dropped srgb line) - re-verify
   with the f9 tripwire after every post-chain edit; judging a render while a bisect checkout left an
   old file in place (greeting.js sat at 981f198 for two renders); the spark grain at the recipe's
