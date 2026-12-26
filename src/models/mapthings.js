@@ -755,21 +755,22 @@ function bellModel() {
   const g = new THREE.Group();
   const mat = seenMat();
   const prof = [[21, 0.4], [24, 0], [24.4, 1.4], [23.4, 4.2], [21, 6.4], [19.4, 9],
-    [16.6, 14], [13.8, 19.5], [10.8, 25], [7, 30], [0.001, 33.4]];
+    [16.6, 14], [13.8, 19.5], [11, 25], [9, 30], [6.5, 34], [0.001, 36.5]];
   const lg = new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(p[0], p[1])), 28);
-  // s296: the table's gold read too pale and flat at f618 (probe: original body front ~170,118,84)
-  paint(lg, (nx, ny, nz, x, y) => y < 9.6
-    ? side3([238, 210, 152], [176, 124, 88], [150, 104, 70], nx)
-    : side3([206, 150, 116], [150, 118, 58], [190, 126, 98], nx));
+  // T69c2: the task's seen colours by height - a bright rim, a darker band above it, gold above
+  paint(lg, (nx, ny, nz, x, y) => (y < 1.6
+    ? side3([242, 224, 192], [208, 180, 150], [172, 142, 118], nx)
+    : y < 5 ? side3([190, 158, 122], [140, 108, 84], [122, 92, 74], nx)
+      : side3([236, 214, 178], [186, 156, 128], [154, 122, 98], nx)));
   g.add(mesh(lg, mat));
-  // a bright line along the lower rim's front
+  // the task's edge line at the rim
   const rim = new THREE.TorusGeometry(23.6, 0.7, 8, 28);
-  paint(rim, () => [252, 226, 170]);
+  paint(rim, () => [236, 216, 184]);
   const rm = mesh(rim, mat);
   rm.rotation.x = Math.PI / 2; rm.position.y = 1.1;
   g.add(rm);
   // the crimson ribbon round it, with its forked ends sticking out at band height
-  const bandCol = nx => side3([138, 12, 34], [122, 6, 24], [104, 0, 22], nx);
+  const bandCol = nx => side3(rf([138, 12, 34]), rf([122, 6, 24]), rf([104, 0, 22]), nx);
   const rb = new THREE.CylinderGeometry(20, 22.4, 10, 24, 1, true);
   paint(rb, bandCol);
   const rm2 = mesh(rb, mat);
@@ -790,44 +791,62 @@ function bellModel() {
     m.position.z = -0.6;
     g.add(m);
   };
-  flag(-24.5, -16, 18, 29);
-  flag(16, 27, 15, 27);
-  // the big square bow on top: two loops, two pointed tails down to y 17, a knot
-  const bowCol = nx => side3([118, 0, 26], [100, 0, 14], [86, 0, 16], nx);
+  flag(-24, -16.5, 12, 20);
+  flag(16.5, 24, 11, 19);
+  // T69c2: the bow sits 7 higher and is flat shapes facing us: two loops 14 wide and 13 high
+  // from y 34 to 48, two pointed ends below them down to 23, an egg-shaped knot 3 x 5 at 42.4
+  const bowCol = nx => side3(rf([116, 0, 20]), rf([98, 0, 10]), rf([84, 0, 14]), nx);
   for (const s of [-1, 1]) {
-    const lgg = new THREE.BoxGeometry(14, 13, 3.2);
-    paint(lgg, bowCol);
-    const lm = mesh(lgg, mat);
-    lm.position.set(s * 7.5, 35, 6);
-    lm.rotation.z = s * 0.16;
-    lm.rotation.y = s * -0.35;
+    // a flat rounded plate, facing us, 14 wide and 13 high
+    const lw = 7, lh = 6.5, rr = 2;
+    const sh = new THREE.Shape();
+    sh.moveTo(-lw + rr, -lh); sh.lineTo(lw - rr, -lh); sh.quadraticCurveTo(lw, -lh, lw, -lh + rr);
+    sh.lineTo(lw, lh - rr); sh.quadraticCurveTo(lw, lh, lw - rr, lh);
+    sh.quadraticCurveTo(lw * 0.45, lh - 1.6, 0, lh - 1.2);
+    sh.quadraticCurveTo(-lw * 0.45, lh - 1.6, -lw + rr, lh);
+    sh.quadraticCurveTo(-lw, lh, -lw, lh - rr);
+    sh.lineTo(-lw, -lh + rr); sh.quadraticCurveTo(-lw, -lh, -lw + rr, -lh);
+    const lg = new THREE.ExtrudeGeometry(sh, { depth: 2.5, bevelEnabled: false });
+    paint(lg, bowCol);
+    const lm = mesh(lg, mat);
+    lm.position.set(s * 7, 41, 5);
     g.add(lm);
-    const tg = new THREE.BoxGeometry(4.5, 18, 1.6);
+    const th = new THREE.Shape();
+    th.moveTo(-3.2, 0); th.lineTo(3.2, 0); th.lineTo(1.8, -7.5);
+    th.lineTo(0, -11); th.lineTo(-1.8, -7.5);
+    th.closePath();
+    const tg = new THREE.ExtrudeGeometry(th, { depth: 1.2, bevelEnabled: false });
     paint(tg, bowCol);
     const tm = mesh(tg, mat);
-    tm.position.set(s * 3.4, 26, 10.5);
-    tm.rotation.z = s * 0.22;
+    tm.position.set(s * 3.4, 34, 10.2);
     g.add(tm);
   }
-  const kg = new THREE.BoxGeometry(6, 5, 4);
+  const kg = new THREE.SphereGeometry(1, 10, 8);
   paint(kg, bowCol);
   const km = mesh(kg, mat);
-  km.position.set(0, 35.5, 8);
+  km.scale.set(3, 5, 3);
+  km.position.set(0, 42.4, 8.5);
   g.add(km);
-  // two broad holly leaves on top, three teeth each, spread to both sides
+  // T69c2: the two holly leaves are darker, four teeth each, 13.4 long from y 46.6, flat to us,
+  // with a small light streak
   const leaf = s => {
+    const P = [[0, 0], [1.2, 2.6], [2.3, 1.5], [3.5, 4.4], [4.7, 2.7], [6.1, 5.9],
+      [7.1, 4.1], [8.6, 7.5], [9.4, 5.6], [10.2, 8.6], [7.3, 1.5], [3.5, -1.4], [1.2, -0.9]];
     const sh = new THREE.Shape();
-    sh.moveTo(0, 0);
-    sh.lineTo(s * 13, 4); sh.lineTo(s * 10, 7); sh.lineTo(s * 13, 10);
-    sh.lineTo(s * 9, 12); sh.lineTo(s * 10.5, 15); sh.lineTo(0, 9);
+    sh.moveTo(P[0][0] * s, P[0][1]);
+    for (const [x, y] of P.slice(1)) sh.lineTo(x * s, y);
     sh.closePath();
-    const fg = new THREE.ExtrudeGeometry(sh, { depth: 1.4, bevelEnabled: false });
-    paint(fg, (nx, ny) => topUp(side3([104, 124, 78], [66, 88, 46], [44, 60, 34], nx), [120, 140, 92], ny));
+    const fg = new THREE.ExtrudeGeometry(sh, { depth: 1.2, bevelEnabled: false });
+    paint(fg, nx => side3([72, 104, 66], [40, 74, 44], [28, 52, 32], nx));
     const m = mesh(fg, mat);
-    m.position.set(0, 41, 2);
-    m.rotation.z = s * -0.5;
-    m.rotation.x = -0.5;
+    m.position.set(0, 46.6, 8);
     g.add(m);
+    const sg = new THREE.BoxGeometry(6.5, 0.9, 0.5);
+    paint(sg, () => [92, 128, 84]);
+    const sm = mesh(sg, mat);
+    sm.position.set(s * 5.6, 46.6 + 4.2, 9.4);
+    sm.rotation.z = s * 0.6;
+    g.add(sm);
   };
   leaf(-1); leaf(1);
   const st = bentText("Qwen3.8-27B", `700 96px Montserrat, sans-serif`, [240, 160, 158], 36, 5, 21.5);
@@ -855,110 +874,66 @@ function wreathModel() {
   // s302 (T59): the original's ring is a PLUMP FILLED donut, not a thin spiky hoop: the tube is
   // much fatter and the band thickened INWARD (outer radius R + T/2 kept at 27.9 so the screen
   // silhouette and the place/size boxes do not move), hole radius ~16 instead of ~19
-  const CY = 34.5, R = 22.25, T = 19.5;
-  const tg = new THREE.TorusGeometry(R, T * 0.5, 12, 108);
-  // s297/s298: from the steep map camera the lower leaves' outward-down tips hide BEHIND the
-  // tube's front-top surface (a raycast through the lower arc hits only the torus), so the core
-  // IS the foliage there: the smooth tube becomes a chain of round leaf clumps - tube radius and
-  // centreline push in phase with a 19-cycle pattern - and the silhouette is knobbly from every
-  // view, not smooth on the lower arc
-  const spike = (a) => Math.min(1, Math.pow(Math.max(0, Math.sin(9 * a + 0.9)), 2) * 0.8 +
-    Math.pow(Math.max(0, Math.sin(23 * a + 2.2)), 2) * 0.55);
-  const clump = (a) => Math.pow(Math.abs(Math.sin(19 * a + 0.5)), 0.6);
-  {
-    const p = tg.attributes.position;
-    const V = new THREE.Vector3();
-    for (let i = 0; i < p.count; i++) {
-      V.fromBufferAttribute(p, i);
-      // s302: TorusGeometry is centred on the ORIGIN - the ring angle is atan2(V.y, V.x) of the
-      // SOURCE vertex; the old atan2(V.y - CY, V.x) made every vertex take a near -pi/2 angle and
-      // collapsed the whole tube into a blob under the ring centre (the "detached lower fragment"
-      // and the missing side bands of T59). CY enters only in the output y, as below.
-      const a = Math.atan2(V.y, V.x);
-      const ca = Math.cos(a), sa = Math.sin(a);
-      const wRad = V.x * ca + V.y * sa - R;   // in-plane offset from the centreline
-      const wZ = V.z;
-      // s298: the bumps stay inside the old smooth torus envelope on the LOWER arc - there the
-      // clump torus (seen from above as its top face) reached 2 px past the leaf tips and took
-      // the shape gate's aspect under its floor (x0.687 vs 0.69 wanted); HEAD's bottom edge was
-      // the leaf tips, so the bumps there are damped
-      const down = Math.max(0, -Math.sin(a));
-      const k = (0.90 + 0.10 * clump(a)) * (1 - 0.06 * down);   // a plump tube, gently knobbly
-      const push = 0.55 * Math.pow(Math.max(0, Math.sin(19 * a + 0.5)), 2) * (1 - 0.55 * down);
-      p.setXYZ(i,
-        ca * (R + push + wRad * k),
-        CY + sa * (R + push + wRad * k),
-        wZ * k);
-    }
-    tg.computeVertexNormals();
-  }
-  // the core is painted as a leaf green, not near-black: where the leaves thin out the ring
-  // still reads as the original's green mass. Mottled per-vertex greens like fir clumps, darker
-  // below, because the lower arc is seen from above as the tube's top face (s297 raycast)
-  paint(tg, (nx, ny, nz, x, y) => {
-    const c = side3([64, 88, 44], [84, 110, 60], [52, 72, 36], ny * 0.6 + nx * 0.4);
-    const a = Math.atan2(y - CY, x);
-    // s298: the lower arc is seen from above as this top face, so its mottle carries the whole
-    // look there; probed against the original's lower arc at f594 it read too dark at 0.30 down
-    // s302: probed against the original's band at 544/594 (mean rgb 81-85,103-104,59-65) ours
-    // read 15-20% dark: the mottle base carries the extra drive
-    const k = (1.0 + 0.45 * spike(a)) *
-      (0.90 + 0.16 * Math.sin(43 * a + 1.2) + 0.14 * Math.sin(2.9 * y + 0.7 * x + 2.2)) *
-      (1 - 0.08 * Math.max(0, -Math.sin(a)));
-    return [c[0] * k, c[1] * k, c[2] * k];
-  });
+  // T69c2: the task's ring - centreline 23.6 with a thin dark tube of 8.6 inside the foliage;
+  // the leaves below carry the mass and the knobbly silhouette
+  const CY = 34.5, R = 23.6, T = 8.6;
+  const tg = new THREE.TorusGeometry(R, T * 0.5, 10, 96);
+  paint(tg, (nx, ny, nz, x, y) => side3([58, 72, 38], [40, 52, 24], [30, 38, 18], ny * 0.6 + nx * 0.4));
   g.add(mesh(tg, mat));
   // leaves as ONE merged cone mesh (s296: an InstancedMesh drew its lower half nowhere at
   // map view - three probe sessions exhausted; merged cones carry their own bounds and draw).
-  // s302: shorter and denser, hugging the band - the old long outward cones spiked past the
-  // silhouette and read as a spiky fringe with sky showing through the gaps
-  const cone = new THREE.ConeGeometry(1.15, 1, 7);
+  // T69c2: 520 cones 1.35 thick and 3.2 to 6.2 long that stand off the tube in ALL directions
+  // (round its cross-section and along it), not only outwards; two of five dark green, two of
+  // five mid, one of five pale; lighter at the upper left, darker at the lower right, .55 to 1.2
+  const cone = new THREE.ConeGeometry(0.675, 1, 7);
   cone.translate(0, 0.5, 0);
   const cn = cone.toNonIndexed();
   const cp = cn.attributes.position.array, cnn = cn.attributes.normal.array;
   // r187 has no geometry.count getter - read it off the attribute
   const NV = cn.attributes.position.count;
-  const POS = new Float32Array(900 * NV * 3);
-  const NOR = new Float32Array(900 * NV * 3);
-  const COL = new Float32Array(900 * NV * 3);
-  const BASE = [[66, 96, 50], [106, 136, 84], [168, 188, 146]].map(bg);
+  const POS = new Float32Array(520 * NV * 3);
+  const NOR = new Float32Array(520 * NV * 3);
+  const COL = new Float32Array(520 * NV * 3);
+  const BASE = [[70, 108, 56], [110, 152, 92], [168, 198, 150]].map(bg);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3();
   const P = new THREE.Vector3(), D = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
   const NM = new THREE.Matrix3(), V = new THREE.Vector3();
   let seed = 7;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  for (let i = 0; i < 900; i++) {
+  for (let i = 0; i < 520; i++) {
     const a = i * 2.39996;
     const ca = Math.cos(a), sa = Math.sin(a);
-    // s296 notes: a +4 z bias and a +0.3 D.z made the lower leaves end-on and fuse into a
-    // smooth mass (worse), and lifting the model +6 left a floating gap - both reverted
+    const rr = R + (rnd() - 0.5) * T * 0.9;
     if (sa < -0.25) {
-      // s297: the lower arc is seen from above as the tube's top face. s302: the old cones aimed
-      // out-and-down with tips 3-4 units PAST the ring silhouette, which read as a detached green
-      // fragment below the lower bow; these tufts sit ON the top face and their tips stay inside
-      // the outer radius (base R+1..2.2 + length*0.73 <= 26.8 < 27.9)
-      P.set(ca * (R + 1.0 + rnd() * 1.2), CY + sa * (R + 1.0 + rnd() * 1.2), T * 0.26 + rnd() * 1.3);
-      D.set(ca * 0.72, sa * 0.72, 0.68 + (rnd() - 0.5) * 0.2).normalize();
+      // the lower arc is seen from above as the tube's top face: short tufts sit ON it and point
+      // out-and-front, so nothing hangs below the ring
+      P.set(ca * (R + 1.0 + rnd() * 1.4), CY + sa * (R + 1.0 + rnd() * 1.4), T * 0.26 + rnd() * 1.4);
+      D.set(ca * 0.7, sa * 0.7 + 0.3, 0.72 + (rnd() - 0.5) * 0.2).normalize();
+      S.set(1, 3.2 + rnd() * 1.4, 1);
     } else {
-      const rr = R + (rnd() - 0.5) * T * 0.55;
-      P.set(ca * rr, CY + sa * rr, (rnd() - 0.5) * T * 0.75);
-      const tw = (rnd() - 0.5) * 1.0;
-      D.set(ca * Math.cos(tw), sa * Math.cos(tw), Math.sin(tw)).normalize();
+      P.set(ca * rr, CY + sa * rr, (rnd() - 0.5) * T * 0.9);
+      // one angle b round the tube's cross-section: outward-biased radial, full front/back, plus a
+      // twist along it - the needles face every way, not only outwards
+      const b = (rnd() - 0.5) * Math.PI * 2;
+      const cb = 0.35 + 0.65 * Math.cos(b);
+      const tw = (rnd() - 0.5) * 1.2;
+      D.set(ca * cb - sa * tw * 0.5, sa * cb + ca * tw * 0.5 + 0.15, Math.sin(b) * 1.1).normalize();
+      S.set(1, 3.2 + rnd() * 3.0, 1);
     }
     Q.setFromUnitVectors(UP, D);
-    S.set(1, 2.4 + rnd() * 1.6, 1);
     M.compose(P, Q, S);
     NM.getNormalMatrix(M);
     const u = rnd();
-    const b = BASE[u < 0.45 ? 0 : u < 0.85 ? 1 : 2];
-    const k = (0.62 + 0.34 * rnd()) * (1 + 0.22 * cl((-ca + sa) * 0.7, -0.5, 1));
+    const bc = BASE[u < 0.4 ? 0 : u < 0.8 ? 1 : 2];
+    const t = cl(0.5 + (-ca + sa) * 0.35, 0, 1);
+    const k = (0.55 + 0.65 * t) * (0.92 + 0.16 * rnd());
     for (let v = 0; v < NV; v++) {
       const o = (i * NV + v) * 3;
       V.set(cp[v * 3], cp[v * 3 + 1], cp[v * 3 + 2]).applyMatrix4(M);
       POS[o] = V.x; POS[o + 1] = V.y; POS[o + 2] = V.z;
       V.set(cnn[v * 3], cnn[v * 3 + 1], cnn[v * 3 + 2]).applyMatrix3(NM).normalize();
       NOR[o] = V.x; NOR[o + 1] = V.y; NOR[o + 2] = V.z;
-      COL[o] = b[0] * k; COL[o + 1] = b[1] * k; COL[o + 2] = b[2] * k;
+      COL[o] = bc[0] * k; COL[o + 1] = bc[1] * k; COL[o + 2] = bc[2] * k;
     }
   }
   const lgg2 = new THREE.BufferGeometry();
@@ -966,13 +941,13 @@ function wreathModel() {
   lgg2.setAttribute("normal", new THREE.BufferAttribute(NOR, 3));
   lgg2.setAttribute("color", new THREE.BufferAttribute(COL, 3));
   g.add(mesh(lgg2, mat));
-  // nine lights on the leaves
+  // T69c2: tiny near-white lights, .75 to 1.15, on the front
   for (let i = 0; i < 9; i++) {
     const a = i * 0.7 + 0.35;
-    const dg = new THREE.SphereGeometry(1.2 + (i % 4) * 0.36, 8, 6);
-    paint(dg, () => [244, 220, 180]);
+    const dg = new THREE.SphereGeometry(0.75 + (i % 4) * 0.13, 8, 6);
+    paint(dg, () => [250, 246, 206]);
     const m = mesh(dg, mat);
-    m.position.set(Math.cos(a) * (R + 1.4), CY + Math.sin(a) * (R + 1.4), 7.5);
+    m.position.set(Math.cos(a) * (R - 2 + (i % 3)), CY + Math.sin(a) * (R - 2 + (i % 3)), 6.5);
     g.add(m);
   }
   // the ribbon across, sagging, forked ends to +-39
@@ -982,14 +957,14 @@ function wreathModel() {
   for (let i = 0; i <= NX; i++) {
     const x = -34 + 68 * i / NX;
     const ym = sag(x);
-    pos.push(x, ym - 6.3, 9.5, x, ym + 6.3, 9.5);
+    pos.push(x, ym - 6.3, 12.5, x, ym + 6.3, 12.5);
   }
   for (let i = 0; i < NX; i++) { const a = 2 * i; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   const rg = new THREE.BufferGeometry();
   rg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   rg.setIndex(idx);
   rg.computeVertexNormals();
-  paint(rg, nx => side3([96, 0, 16], [106, 0, 18], [88, 0, 14], nx * 0.5));
+  paint(rg, nx => side3(rf([96, 0, 16]), rf([106, 0, 18]), rf([88, 0, 14]), nx * 0.5));
   g.add(mesh(rg, mat));
   for (const s of [-1, 1]) {
     const sh = new THREE.Shape();
@@ -1001,38 +976,38 @@ function wreathModel() {
     sh.lineTo(s * 34, ym + 6.3);
     sh.closePath();
     const fg = new THREE.ExtrudeGeometry(sh, { depth: 0.8, bevelEnabled: false });
-    paint(fg, () => [106, 0, 18]);
+    paint(fg, () => rf([106, 0, 18]));
     const m = mesh(fg, mat);
-    m.position.z = 9.5;
+    m.position.z = 12.5;
     g.add(m);
   }
-  const st = sagText("Qwen3.8-Flash", `500 96px Roboto, sans-serif`, [236, 176, 176], 60, 6.6, sag, 10.4);
+  const st = sagText("Qwen3.8-Flash", `500 96px Roboto, sans-serif`, [226, 158, 164], 61, 7, sag, 13.4);
   g.add(st);
   // the two bows: one on top without tails, one at 1.15 with two tails. s302: the bows sit ON
   // the ring edge (y on the band centreline) and close to the tube surface (z ~3.6-4.4): at the
   // old z 7.5-9 the perspective pushed them radially outward and they floated detached off the
   // ring; the tails are shorter so they end at the ring's outer edge like the original's
   const bow = (x, y, k, tails) => {
-    const bc = nx => side3([138, 0, 28], [96, 0, 14], [70, 0, 12], nx);
+    const bc = nx => side3(rf([138, 0, 28]), rf([96, 0, 14]), rf([70, 0, 12]), nx);
     for (const s of [-1, 1]) {
       const lgg = new THREE.SphereGeometry(1, 10, 8);
       paint(lgg, bc);
       const lm = mesh(lgg, mat);
-      lm.scale.set(7.5 * k, 5.6 * k, 1.8 * k);
-      lm.position.set(x + s * 6.4 * k, y, 8.2);
+      lm.scale.set(5.6 * k, 6.6 * k, 1.8 * k);
+      lm.position.set(x + s * 5.6 * k, y, 11.2);
       lm.rotation.z = s * 0.35;
       g.add(lm);
     }
     const kg = new THREE.SphereGeometry(2.4 * k, 8, 6);
     paint(kg, bc);
     const km = mesh(kg, mat);
-    km.position.set(x, y, 8.8);
+    km.position.set(x, y, 11.8);
     g.add(km);
     if (tails) for (const s of [-1, 1]) {
       const tg2 = new THREE.BoxGeometry(3.8 * k, 7 * k, 1.2);
       paint(tg2, bc);
       const tm = mesh(tg2, mat);
-      tm.position.set(x + s * 4.0 * k, y - 4.4 * k, 8.4);
+      tm.position.set(x + s * 4.0 * k, y - 4.4 * k, 11.4);
       tm.rotation.z = s * 0.18;
       g.add(tm);
     }
@@ -1045,24 +1020,28 @@ function wreathModel() {
 function hatModel() {
   const g = new THREE.Group();
   const mat = seenMat();
-  const prof = [[25.2, 15], [25.5, 18], [25, 24], [23, 31], [19.6, 37.6], [15, 43],
-    [9.6, 46.8], [4.6, 48.6], [0.001, 49]];
+  // T69c2: the rounder crown of the task, the whiter cuff, the big pompom and the double-drawn
+  // weight-900 name one higher
+  const prof = [[25.2, 15], [25.7, 18], [25.6, 24], [24.2, 31], [21.2, 38], [16.8, 43.6],
+    [11, 47.8], [5.2, 49.8], [0.001, 50.2]];
   const dg = new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(p[0], p[1])), 28);
-  paint(dg, nx => side3([164, 0, 34], [116, 0, 20], [84, 0, 24], nx));
+  paint(dg, nx => side3(rf([164, 0, 34]), rf([116, 0, 20]), rf([84, 0, 24]), nx));
   g.add(mesh(dg, mat));
   const rp = [[25.6, 0], [28.6, 1], [29.4, 6], [29.2, 12], [27.8, 16.4], [25, 17.4]];
   const rg = new THREE.LatheGeometry(rp.map(p => new THREE.Vector2(p[0], p[1])), 28);
-  paint(rg, nx => side3([246, 220, 212], [214, 190, 180], [190, 164, 160], nx));
+  paint(rg, nx => side3([236, 220, 220], [214, 198, 198], [188, 170, 176], nx));
   g.add(mesh(rg, mat));
   const pg = new THREE.SphereGeometry(1, 14, 10);
   paint(pg, nx => side3([240, 226, 220], [224, 209, 206], [172, 148, 158], nx));
   const pm = mesh(pg, mat);
-  pm.scale.set(4.6, 4.4, 4.4);
-  pm.position.set(1.8, 49.4, 0);
+  pm.scale.set(8.6, 8.2, 4.4);
+  pm.position.set(1.8, 50.6, 5);
   g.add(pm);
-  const st = bentText("Qwen4-Max", `800 96px Roboto, sans-serif`, [46, 14, 20], 53, 6.8, 29.6);
-  st.position.set(0, 6.2 + 3.4, 0);
-  g.add(st);
+  for (const dz of [0, 0.5]) {
+    const st = bentText("Qwen4-Max", `900 96px Roboto, sans-serif`, rf([32, 8, 16]), 60, 8.2, 29.6);
+    st.position.set(0, 10.6, dz);
+    g.add(st);
+  }
   return { group: g, posts: null };
 }
 
@@ -1075,15 +1054,16 @@ function houseModel() {
   const panes = [];
   const paneMat = (lit) => new THREE.MeshBasicMaterial({
     fog: false, side: THREE.DoubleSide,
-    color: new THREE.Color().setRGB(...bg(lit ? [248, 208, 136] : [104, 68, 66])),
+    color: new THREE.Color().setRGB(...bg(lit ? [248, 208, 136] : [116, 76, 64])),
   });
   const paneDark = paneMat(false), paneLit = paneMat(true);
   // the walls and the gable on the front
   const wallGeo = new THREE.BoxGeometry(61.8, 38, 47.4);
+  // T69c2: the task's wall colours - left wall, front, and the gable below
   paint(wallGeo, (nx, ny, nz) => {
     if (ny > 0.7) return [116, 92, 108];
-    if (nz > 0.7) return [96, 47, 43];
-    if (nx < -0.7) return [122, 56, 42];
+    if (nz > 0.7) return [86, 36, 40];
+    if (nx < -0.7) return [112, 50, 46];
     return [86, 40, 36];
   });
   const walls = mesh(wallGeo, mat);
@@ -1093,12 +1073,12 @@ function houseModel() {
   gs.moveTo(-30.9, 38); gs.lineTo(30.9, 38); gs.lineTo(0, 71); gs.closePath();
   const gg = new THREE.ExtrudeGeometry(gs, { depth: 2, bevelEnabled: false });
   gg.translate(0, 0, 22.2);
-  paint(gg, (nx, ny) => topUp([98, 44, 42], [120, 70, 60], ny));
+  paint(gg, () => [88, 40, 44]);
   turn.add(mesh(gg, mat));
   // light edges on the three visible corners
   for (const [x, z] of [[-30.9, 23.7], [30.9, 23.7], [-30.9, -23.7]]) {
-    const eg = new THREE.BoxGeometry(1.7, 38, 1.7);
-    paint(eg, (nx) => side3([216, 150, 126], [186, 122, 108], [186, 122, 108], nx));
+    const eg = new THREE.BoxGeometry(1.3, 38, 1.3);
+    paint(eg, (nx) => side3([188, 120, 102], [188, 120, 102], [156, 96, 88], nx));
     const m = mesh(eg, mat);
     m.position.set(x, 19, z);
     turn.add(m);
@@ -1106,12 +1086,13 @@ function houseModel() {
   // the two roof slopes with their lattice, the snow rolls, the ridge
   const slopeA = Math.atan2(33.4, 35.7);
   const roll = (x0, y0, z0, x1, y1, z1, r, sd) => {
-    const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0, z1 - z0) / (r * 1.5)));
+    // T69c2: smooth thick rolls - the balls stand .6 of their radius apart and differ by 10%
+    const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0, z1 - z0) / (r * 0.6)));
     for (let i = 0; i <= n; i++) {
       const t = i / n;
-      const j = 1 + 0.22 * Math.sin(i * 2.7 + sd) + 0.12 * Math.sin(i * 5.1 + sd * 2);
+      const j = 1 + 0.10 * Math.sin(i * 2.7 + sd);
       const sg = new THREE.SphereGeometry(r * j, 10, 8);
-      paint(sg, (nx, ny) => topUp(side3([238, 212, 206], [204, 184, 194], [168, 156, 182], nx), [232, 214, 216], ny));
+      paint(sg, (nx, ny) => topUp(side3([222, 202, 206], [192, 176, 190], [160, 148, 176], nx), [216, 200, 210], ny));
       const m = mesh(sg, mat);
       m.position.set(lerp(x0, x1, t), lerp(y0, y1, t), lerp(z0, z1, t));
       turn.add(m);
@@ -1122,7 +1103,7 @@ function houseModel() {
     sl.position.set(s * 17.85, 55.3, -2.9);
     sl.rotation.z = -s * slopeA;
     const sg = new THREE.BoxGeometry(49.5, 1.2, 55.6);
-    paint(sg, () => (s < 0 ? [150, 102, 86] : [116, 92, 108]));
+    paint(sg, () => (s < 0 ? [178, 130, 104] : [128, 104, 110]));
     sl.add(mesh(sg, mat));
     // the lattice: lines .8 wide at +-45 in the slope's plane, 8.2 apart along z,
     // each clipped to the chord of the slab rectangle (W along the slope, D along z)
@@ -1133,7 +1114,7 @@ function houseModel() {
       if (sHi - sLo < 0.8) continue;
       const mid = (sLo + sHi) / 2;
       const lgg = new THREE.BoxGeometry(0.8, 0.5, (sHi - sLo) * Math.SQRT2);
-      paint(lgg, () => (s < 0 ? [242, 196, 170] : [150, 138, 158]));
+      paint(lgg, () => (s < 0 ? [230, 196, 172] : [168, 154, 170]));
       const m = mesh(lgg, mat);
       m.position.set(mid, 0.85, d > 0 ? c + mid : c - mid);
       m.rotation.y = d * Math.PI / 4;
@@ -1158,7 +1139,7 @@ function houseModel() {
   chm.position.set(-14.6, 62, -9.6);
   turn.add(chm);
   const ring = new THREE.TorusGeometry(5.9, 2.9, 10, 20);
-  paint(ring, (nx, ny) => topUp(side3([238, 212, 206], [204, 184, 194], [168, 156, 182], nx), [232, 214, 216], ny));
+  paint(ring, (nx, ny) => topUp(side3([222, 202, 206], [192, 176, 190], [160, 148, 176], nx), [216, 200, 210], ny));
   const rm = mesh(ring, mat);
   rm.rotation.x = Math.PI / 2;
   rm.position.set(-14.6, 75, -9.6);
@@ -1168,11 +1149,12 @@ function houseModel() {
   const hm = mesh(hole, mat);
   hm.position.set(-14.6, 75.4, -9.6);
   turn.add(hm);
-  // the arched windows: light frame, upright bar, two crossbars, snowy sill
+  // the arched windows: light frame, a round arch on top, upright bar, two crossbars, snowy sill
   const win = (w, h, x, y, z, rotY) => {
     const wg = new THREE.Group();
-    const fc = (nx) => side3([224, 160, 134], [196, 136, 120], [196, 136, 120], nx);
-    for (const [bw, bh, bx, by] of [[w + 2.4, 1.2, 0, h / 2 + 0.6], [w + 2.4, 1.2, 0, -h / 2 - 0.6],
+    // T69c2: the task's frame colours
+    const fc = (nx) => side3([206, 148, 128], [206, 148, 128], [176, 122, 110], nx);
+    for (const [bw, bh, bx, by] of [[w + 2.4, 1.2, 0, -h / 2 - 0.6],
       [1.2, h, -w / 2 - 0.6, 0], [1.2, h, w / 2 + 0.6, 0]]) {
       const fg = new THREE.BoxGeometry(bw, bh, 1.4);
       paint(fg, fc);
@@ -1180,7 +1162,18 @@ function houseModel() {
       m.position.set(bx, by, 0);
       wg.add(m);
     }
-    const pg = new THREE.BoxGeometry(w, h, 0.6);
+    const ag2 = new THREE.TorusGeometry(w / 2 + 0.6, 0.6, 8, 18, Math.PI);
+    paint(ag2, fc);
+    const am2 = mesh(ag2, mat);
+    am2.position.set(0, h / 2, 0);
+    wg.add(am2);
+    // T69c2: every window has a round arch on top - the pane is a rect with a half-circle above
+    const sh = new THREE.Shape();
+    sh.moveTo(-w / 2, -h / 2); sh.lineTo(-w / 2, h / 2);
+    sh.absarc(0, h / 2, w / 2, Math.PI, 0, true);
+    sh.lineTo(w / 2, -h / 2);
+    sh.closePath();
+    const pg = new THREE.ExtrudeGeometry(sh, { depth: 0.6, bevelEnabled: false });
     const pm = mesh(pg, paneDark);
     panes.push(pm);
     wg.add(pm);
@@ -1195,7 +1188,7 @@ function houseModel() {
     bar(w, 0.9, 0, h / 6);
     bar(w, 0.9, 0, -h / 6);
     const sg = new THREE.BoxGeometry(w + 3.4, 1.4, 2.4);
-    paint(sg, (nx, ny) => topUp(side3([238, 212, 206], [204, 184, 194], [168, 156, 182], nx), [232, 214, 216], ny));
+    paint(sg, (nx, ny) => topUp(side3([222, 202, 206], [192, 176, 190], [160, 148, 176], nx), [216, 200, 210], ny));
     const sm = mesh(sg, mat);
     sm.position.set(0, -h / 2 - 1.6, 0.8);
     wg.add(sm);
@@ -1209,33 +1202,34 @@ function houseModel() {
   win(9.2, 15, -31.4, 8.4 + 7.5, 10, Math.PI / 2);
   win(9.2, 15, -31.4, 8.4 + 7.5, -8, Math.PI / 2);
   // the porch in front of the wall: the door dark, light posts, a round roof of snow
-  const pg2 = new THREE.BoxGeometry(11.6, 16, 7);
-  paint(pg2, (nx, ny, nz) => (nz > 0.7 ? [104, 44, 40] : nx < -0.7 ? [122, 56, 42] : [96, 47, 43]));
+  // T69c2: the porch 12.6 x 23, posts 19 high, the snow roof ring radius 7 and 2.1 thick at
+  // 17.5, and the door 8.4 x 15.5 with a round top
+  const pg2 = new THREE.BoxGeometry(12.6, 23, 7);
+  paint(pg2, (nx, ny, nz) => (nz > 0.7 ? [86, 36, 40] : nx < -0.7 ? [112, 50, 46] : [86, 40, 36]));
   const pgm = mesh(pg2, mat);
-  pgm.position.set(-3.6, 8, 27.2);
+  pgm.position.set(-3.6, 11.5, 27.2);
   turn.add(pgm);
-  const dg = new THREE.BoxGeometry(6.5, 10, 0.8);
-  paint(dg, () => [64, 28, 32]);
+  const dsh = new THREE.Shape();
+  dsh.moveTo(-4.2, -7.75); dsh.lineTo(-4.2, 3.55);
+  dsh.absarc(0, 3.55, 4.2, Math.PI, 0, true);
+  dsh.lineTo(4.2, -7.75);
+  dsh.closePath();
+  const dg = new THREE.ExtrudeGeometry(dsh, { depth: 0.8, bevelEnabled: false });
+  paint(dg, () => [74, 34, 36]);
   const dm = mesh(dg, mat);
-  dm.position.set(-3.6, 5, 30.9);
+  dm.position.set(-3.6, 7.75, 30.9);
   turn.add(dm);
-  const ag = new THREE.SphereGeometry(3.25, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2);
-  paint(ag, () => [64, 28, 32]);
-  const am = mesh(ag, mat);
-  am.scale.set(1, 0.8, 0.16);
-  am.position.set(-3.6, 10, 30.9);
-  turn.add(am);
   for (const s of [-1, 1]) {
-    const lg = new THREE.BoxGeometry(1.2, 14, 1.2);
-    paint(lg, (nx) => side3([216, 150, 126], [186, 122, 108], [186, 122, 108], nx));
+    const lg = new THREE.BoxGeometry(1.2, 19, 1.2);
+    paint(lg, (nx) => side3([188, 120, 102], [188, 120, 102], [156, 96, 88], nx));
     const m = mesh(lg, mat);
-    m.position.set(-3.6 + s * 6.4, 7, 30.2);
+    m.position.set(-3.6 + s * 6.9, 9.5, 31.6);
     turn.add(m);
   }
-  const roof = new THREE.TorusGeometry(6.5, 1.75, 10, 24, Math.PI);
-  paint(roof, (nx, ny) => topUp(side3([238, 212, 206], [204, 184, 194], [168, 156, 182], nx), [232, 214, 216], ny));
+  const roof = new THREE.TorusGeometry(7, 2.1, 10, 24, Math.PI);
+  paint(roof, (nx, ny) => topUp(side3([222, 202, 206], [192, 176, 190], [160, 148, 176], nx), [216, 200, 210], ny));
   const rm2 = mesh(roof, mat);
-  rm2.position.set(-3.6, 10.5, 30.4);
+  rm2.position.set(-3.6, 17.5, 31.2);
   turn.add(rm2);
   // the board above the porch with its name and snow along the upper edge
   const sb = new THREE.BoxGeometry(54.6, 8.6, 1.2);
@@ -1263,9 +1257,10 @@ function houseModel() {
     const n = Math.max(2, Math.round(Math.hypot(x1 - x0, z1 - z0) / 2.6));
     for (let i = 0; i <= n; i++) {
       const t = i / n;
-      const r = 1.6 + 0.8 * (0.5 + 0.5 * Math.sin(i * 3.1 + sd));
+      // T69c2: at the foot larger, uneven heaps, 2.1 to 3.6
+      const r = 2.1 + 1.5 * (0.5 + 0.5 * Math.sin(i * 3.1 + sd));
       const sg = new THREE.SphereGeometry(r, 10, 8);
-      paint(sg, (nx, ny) => topUp(side3([238, 212, 206], [204, 184, 194], [168, 156, 182], nx), [232, 214, 216], ny));
+      paint(sg, (nx, ny) => topUp(side3([222, 202, 206], [192, 176, 190], [160, 148, 176], nx), [216, 200, 210], ny));
       const m = mesh(sg, mat);
       m.position.set(lerp(x0, x1, t), r * 0.5, lerp(z0, z1, t));
       m.scale.y = 0.6;
