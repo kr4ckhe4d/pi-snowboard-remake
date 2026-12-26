@@ -3175,3 +3175,21 @@ final fix commit).
 - f526's 17.5 colour is left alone: its error is the horizon world (bright hill/tree band the
   original keeps darker) plus a thin groove stripe in column x280-360; both pre-existing, and
   the colour line already fails on its worst frame f126 (18.3), so fixing f526 changes no gate.
+
+## Session 170 (task selection + T26 ground/contact half)
+
+- TASK SELECTION: took T26 (the first `[ ]` task), NOT the `[~]` T15n2. REASON: T15n2's only open
+  Done-when line is `colour` (mean 10.64 vs 10, worst f126 18.3 vs 17), and that gate is a stricter
+  catch-all whose residual is cross-task: the compare sheets of the five frames over 17 show rider POSE
+  (f126/f49 -> T26/T27), tree saturation (f126 -> T28/T15o), a different camera framing (f526) and
+  thing placement (f272/f54 -> T15z). Session 169's own log already said "the colour line already
+  fails on its worst frame f126 (18.3), so fixing f526 changes no gate". T15n2 cannot close without
+  those tasks landing, so it must be done LAST; the handoff explicitly allows the first `[ ]` task.
+- T26 ground half landed exactly as the task specifies: src/main.js ground target `let a = w * h;`
+  -> `let a = w * h - 0.04 * (1 - w);` (the -0.06 clamp kept, it never binds on the snow now), contact
+  patch boardRect 0.352/0.099 -> 0.46/0.20 (main.js line ~702 and the scene.js initial Vector4), and
+  the contact shader's first fade exp(-dd/0.06) -> exp(-dd/0.10) (scene.js ~191). The ground trick
+  scales about the camera so every projected box (place/size/there) is untouched; only the board's 3D
+  lowest point moves. Eval smoke: board lowest point y -0.040 at f82/118/208/332 (was 0.000), page
+  seeks clean. `calm` (head quaternion slerp) NOT started; FULL check NOT run - next session verifies
+  ground/touch pass with no regression, then does calm.

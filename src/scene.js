@@ -92,7 +92,7 @@ export function buildScene() {
   // visible thing); the ground shader multiplies the snow by a dark colour with the strength
   const contact = {
     board: new THREE.Vector4(0, 0, 1, 0),              // cx, cz, length axis x, z
-    boardRect: new THREE.Vector4(0.352, 0.099, 0, 0),  // halfLen, halfW, jump fade, active
+    boardRect: new THREE.Vector4(0.46, 0.20, 0, 0),  // halfLen, halfW, jump fade, active (T26 grew it)
     things: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 1, 0)), // cx, cz, h, active
   };
   // T15n: the soft violet shade of the original's snow - per shot a list of soft ellipses
@@ -188,7 +188,7 @@ float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
       vec2 la = vec2(dot(rel, uBoard.zw), dot(rel, vec2(-uBoard.w, uBoard.z)));
       vec2 q = abs(la) - uBoardRect.xy;
       float dd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
-      cb = (dd <= 0.0 ? 1.0 : 0.7 * exp(-dd / 0.06) + 0.3 * exp(-dd / 0.22)) * uBoardRect.z;
+      cb = (dd <= 0.0 ? 1.0 : 0.7 * exp(-dd / 0.10) + 0.3 * exp(-dd / 0.22)) * uBoardRect.z;
     }
     for (int i = 0; i < 8; i++) {
       vec4 th = uThings[i];

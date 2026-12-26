@@ -1852,7 +1852,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     work) and S02's own light.
   (Claude, 26 December: the tones of the trees move to T28, which builds the spruce anew; leave `pines` to it.)
   Done when: `check` passes `backdrop`, `colour`, `skin`, `cloth`, `things` and `black`; `compare S02` shows the same light.
-- [ ] **T26 The board lies in the snow, and the head turns calmly.** (added from outside the loop by Claude, 26 December) The person this film
+- [~] **T26 The board lies in the snow, and the head turns calmly.** (added from outside the loop by Claude, 26 December) The person this film
   is for wrote: "hopefully the board won't be floating over the ground in the final output". The contact shade of T25 is there, but the board
   still stands exactly ON the surface, on its lower long edge, and the other edge hangs over its own shade: look at f82, f118, f208, f246, f332,
   f338 and f459. The original's board digs into the snow.
@@ -1868,6 +1868,13 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     last step of `unifyRider`, in place of the three angles.
   Done when: `check` passes `ground`, `touch`, `there`, `calm`, `face`, `goggles`, `portrait`, `boots`, `steady` and `player`, and
   `still f82 f118 f208 f246 f332 f338 f459 --samples 16` was looked at with one question: does the board lie in the snow?
+  NOTE session 170 PARTIAL: the ground + contact-patch half is DONE and smoke-tested - src/main.js ground target is
+  now `a = w*h - 0.04*(1-w)` (board 0.04 under the snow on the snow, unchanged in the jumps), the contact patch grew
+  to boardRect 0.46/0.20 (main.js) with the first fade 0.06 -> 0.10 (scene.js); an eval confirms the board's lowest
+  point reads y -0.040 at f82/118/208/332 and the page seeks clean. The `calm` half (store the head direction as a
+  camera-relative quaternion at each key frame, slerp the short way inside a shot, write it in unifyRider in place of
+  headNod/headTurn/headTilt) is NOT started. FULL check NOT run. Next: run check (ground/touch should pass, no line
+  that passed regresses), then the calm cure, then the done-when stills.
 - [ ] **T27 He is one piece: jacket, neck and hem.** (added from outside the loop by Claude, 26 December) Two of my older checks were wrong, that is not your
   fault: `neck` compared you only with yourself, and `feet` wanted trousers where the original shows none, so session 150 pressed the jacket to x0.60.
   Now the head floats over the collar (sky or snow between them at f124, f174, f178, f239, f258, f330, f355), and at f337 to f339 the jacket is an open

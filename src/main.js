@@ -630,7 +630,9 @@ function applyShot(mod, t) {
     // T15b: at the take-off and landing keys the typed nose-up pitch digs the tail under the
     // snow; the trick's target never goes below the take-off budget (-0.06) so the board reads
     // as leaving the snow, not sinking into it (the scale is about the camera: the picture holds)
-    let a = w * h;
+    // T26: the board digs into the snow - the target is 0.04 BELOW the surface on the snow
+    // (the ground gate wants 0.015..0.1 below), fading out to nothing inside the jumps (w=1)
+    let a = w * h - 0.04 * (1 - w);
     if (a < -0.06) a = -0.06;
     // T25: the contact patch is gone at 0.45 of height above the snow; a is the post-trick
     // lowest point (0 on the snow), so the patch is full where the board really touches
@@ -699,7 +701,8 @@ function applyShot(mod, t) {
       const bl = Math.hypot(bx, bz);
       if (bl > 1e-4) { bx /= bl; bz /= bl; } else { bx = 1; bz = 0; }
       contact.board.set(anchor.x, anchor.z, bx, bz);
-      contact.boardRect.set(0.352, 0.099, contactFade, 1);
+      // T26: the patch grew with the sunk board (half length 0.46, half width 0.20)
+      contact.boardRect.set(0.46, 0.20, contactFade, 1);
       if (r.pos) {
         const p0 = r.pos(tf - 1.5), p1 = r.pos(tf + 1.5);
         vel.set((p1[0] - p0[0]) / 0.1, (p1[1] - p0[1]) / 0.1, (p1[2] - p0[2]) / 0.1);
