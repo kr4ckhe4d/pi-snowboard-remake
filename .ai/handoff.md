@@ -1,84 +1,99 @@
 # Handoff
 
-## Current state (session 250 end)
+## Current state (session 251 end)
 
-**T38 IS DONE and committed.** The closing map's three parts 1-of-3 are coded and verified:
+**T39 is PARTIAL.** The infrastructure for it is coded and committed (901598b); the shot files
+still hold the OLD T38-era tracks, so S16/S17 look like the session-250 baseline. Baseline check
+at session start: out/check-t39-start.log 67/67 (S16 colour 7.8, S17 6.8).
 
-1. **LIGHT**: the constant map line sits in BOTH `src/shots/s16.js` and `src/shots/s17.js`
-   (`sunPos [-9.4, 6.4, 3.0]`, `sunInt 3.487`, `#ffdec9`, fill `(1.5,4,9) 1.10 #fff0e6`,
-   `skyInt 0.479 #70b1ff`, `hemiInt 0.504 #85bfff` over `#77a5dc`, `ambInt 0.148 #9ed2ff`,
-   `sunShadow 0.95`, `skyShadow 0.3`) plus `sunWobble: 0.09`; film.js `lens()` now reads
-   `mod?.sunWobble ?? 0.021`. The old s16 sun ramp (T15r2) is gone; no gate regressed on S16.
-2. **TREES**: new `src/shots/map-trees.js` types the 67 verbatim entries (22 left + 3 top +
-   32 right + 10 outside - the old handoff's "73 / right 33" was a mis-count; the tasks.md list is
-   the contract), unprojects them with S17's resting camera (f = 640/tan(20.425 deg) = 1718.7 px),
-   `s = chord/1.02`, `sy 0.84`, and the lean (off = 0.0014 w (x-360, y-650), a2 capped 0.8,
-   camera-space axis (ax, -ay, sqrt(1-|a2|^2)) through the resting basis, foot1 = foot - 0.15 off).
-   Both shots' `decor:` are `mapTreeDecor()`; the old ~47-entry "lit" lists are gone.
-3. **MAP TREE MODEL**: `src/models/tree.js` gains look `"map"` (snow #d9cdc8, fir #6f7362 no
-   sprig texture, firIn #6b6e60 basic, bauble #5a0820, warm lamps) and `mapTreeGeometry(b)` -
-   six scalloped cushion layers (notch sink 0.085 weighted v/0.30, painted shade, blunt top cone,
-   inner cone, fringe; GEO_CACHE key `map|b`), fringe droop biased to 26-45 deg of the task's
-   0-45 range (the one in-spec deviation: horizontal fringe reads as a green starburst from above,
-   the original's hides under the rim - compared f600 both ways).
-4. **main.js**: decorGroup keys carry the map b flag (`look|nosh|b`), an `sy` scale field
-   (`tmpS.set(sc*sw, sc*(d.sy ?? 1), sc*sw)`), the base instance matrix is built LEANED (the
-   window code rewrites from `w.base`, so a windowed tree keeps its lean - T39's top-row windows
-   will need this), and `applyMapLean(mod, factor)` recomposes per applyShot with
-   `factor = clamp((pitch-30)/38.8, 0, 1)` from the shot's own cam pos/look (S17 constant 1).
+Done so far (all committed, page loads clean, `eval` smoke OK):
+1. **src/scene.js**: `groundCut = { value: -1e9 }` exported from `buildScene()`; the ground
+   shader gets `uniform float uCutZ` and discards `vWPos.z < uCutZ` when the cut is on
+   (`if (uCutZ > -1.0e8 && vWPos.z < uCutZ) discard;` at the top of the map_fragment block).
+   The ring and mound materials clone onBeforeCompile, so they share the handle.
+2. **src/models/banner.js**: gold lines and studs tagged `userData.plainHide`; each ball tagged
+   `userData.ball = side` (+-1); `g.userData.digits = digits` (the digit plane mesh).
+3. **src/main.js**:
+   - `applyLight`: `mod.snowTint` may be a FUNCTION of tf0 (returns a hex string) - used by the
+     S16 ramp; `groundCut.value = mod.id === "S16" && tf0 <= 536 ? 6.0 : -1e9`.
+   - scale loop: `mf = mod.mapScale (track or number, default 1)` multiplied into the eight
+     presents in the ELSE branch only (`g.scale.setScalar((BASE_SCALE[name] || 1) * s * mf)`);
+     banners/wreath keep their own tracks.
+   - lean block: `g.rotation.y = (mod.yaw && mod.yaw[name]) || 0` (house +0.6, gift -0.5 on the
+     map; reset to 0 elsewhere).
+   - NEW map gate block right after the lean block (`const map = !!mod.map`): on the map -
+     plainHide meshes hidden, mounds hidden, `ex.rotation.x = g.rotation.x`,
+     `ex.position.copy(g.position)` (AFTER the lean shift - order matters), balls moved to the
+     cloth's upper corners `(0.905*side, 1.36 + 0.21*fy, -0.03)`, posts scaled `(k,1,k)` from
+     `mod.postThick`, cloth `emissive.setRGB(0.045,0,0.026)` + `emissiveIntensity = mod.clothEm`,
+     digits scaled `mod.digitScale` + roughness 0.8 / metalness 0; else - everything reset
+     (plainHide visible, mounds visible, balls back at (0.80*side, 1.625, -0.03), post scale 1,
+     cloth emissive restored from `userData.fillEm`, intensity 1, digit roughness 0.45 /
+     metalness 0.2, digit scale 1); `extras.wreath.visible = cast.has("wreath") && !map`.
+   - AFTER `applyGlow(t)`: on map shots the digit colour is rewritten
+     `L.mat.color.set("#ac9970").lerp(L.unlit, clamp((tf0-534)/20, 0, 1))` (applyGlow rewrites it
+     every frame, so it must run after).
 
-**Verification**: `node tools/film.mjs check` 67/67 twice (out/check-t38-s250-r1.log, -r2.log after
-the fringe bias). Baseline at session start: out/check-t38-s250-base.log 67/67 with S16 colour 9.1
-/ S17 9.8. Now: S16 7.8, S17 6.8 (the T38 gate wanted S17 >= 1 lower), mean 7.5 -> 7.1, structure
-S17 0.38 -> 0.51. 554/555 join: mean |diff| 1.16/255 (stills f554/f555 at 16 samples). Stills
-f526 f546 f560 f600 looked at large beside reference/frames/NNN.jpg: long soft shadows from the
-left across the snow in all four; both columns read top to bottom; every tree a stack of scalloped
-snow layers with its tip pointing outward; compare S17 sheets looked at.
+## Next step (exact) - finish T39
 
-**Accepted residual (decisions s250)**: at f560 the left column has one ~70 px gap (y ~120-190):
-the two x=2 entries lean their crowns half outside the picture while the original shows their mass
-in frame. The contract's `s = W/1.02` puts the picture width at w px; the original's own trees read
-~1.6x wider, which would fill the gap but contradicts the typed, tried formula. Left as is.
+The numbers are in `.ai/tasks.md` T39 VERBATIM (camera table 526-554, presents table, gate
+2027/2026 tracks, cloth heights, emissive/digit/post tracks, end-of-world hills + fir row, snow
+tint). Read tasks.md T39 and `.ai/decisions.md` s251 FIRST (the readings of the ambiguous table
+cells and the derived formulas). What is left, in order:
 
-## Next step (exact) - T39 "The closing map, 2 of 3"
+1. **src/shots/map-trees.js**:
+   - the three TOP-ROW entries (`[258,26,104,1] [325,22,40,0] [413,20,56,0]`, the ones with
+     y < 40) get `f: [537, 674]` on their decor entry (they appear at f537; the window code in
+     main.js already zero-matrix them outside it, and the S17 wrapper builds its own win list so
+     S17 keeps them on).
+   - add `buildMapEndDecor()` / `mapEndDecor()`: hills `{ t:"hill", p:[x,6.6], s:r,
+     sy:h/(0.7*r), f:[526,536] }` for the ten `x r h` entries, and firs
+     `{ t:"tree", look:"map", b:1, p:[x,z], s:w/1.02, sy:h/(1.78*(w/1.02)), f:[526,536] }` for
+     the eleven `x z w h` entries (upright = no lean field; native map-tree width 1.02, height
+     1.78 measured from the geometry in s251).
+2. **src/shots/s16.js** - replace `cam`, `place`, `scale`, `scaleRoot`, `clothY` with the T39
+   tables and add: `map: true`, `yaw: { house: 0.6, gift: -0.5 }`, `mapScale` track (the flight
+   factor 0.58..1), `clothEm` track ([[526,0.15],[530,0.35],[534,0.45],[541,0.5],[554,0.12]]),
+   `digitScale` track ([[526,1.29],[534,1.33],[537,1.33],[541,1.2],[546,1.05],[554,0.86]]),
+   `postThick` track (1.1 at 526 -> 1.6 at 554), `snowTint` function (rgb(217,213,211) to f534,
+   16 frames to (216,204,204) = #d8cccc), `sky: { top: "#5a6a7d", hor: "#5a6a7d", cloudAmt: 0 }`
+   (plain for the whole shot - decisions s251), `decor: [...mapTreeDecor(), ...mapEndDecor()]`.
+   Presents: constant places (gift 0.113 11.049 / snowman -0.970 12.534 / bauble 0.616 13.999 /
+   stocking -1.386 15.423 / bell 1.122 0.05 16.785 / wreath -1.852 18.199 / beanie 1.617 19.356 /
+   house -2.085 20.449) and constant scales (0.829 / 0.678 / 0.847 / 0.973 / 0.952 / 1.009 /
+   1.385; wreath 1.10 via a scaleRoot track that folds in the flight factor). Gates: place +
+   scaleRoot + clothY tracks exactly per the task tables (2026 size 0.591 holds to 541). Keep
+   lens 0.005, bloom, the constant light line, sunWobble 0.09, lean, focus track, snow 1.02.
+3. **src/shots/s17.js**: same presents places/scales as constants (house 1.385 replaces the old
+   1.9; wreath 1.10 into scaleRoot), banners at the 554 constants (place -0.248 -0.420 23.761 /
+   -0.317 -0.42 10.086; scaleRoot 0.623 / 0.739; clothY 1.36 / 1.105), `yaw`, `map: true`,
+   clothEm 0.12, digitScale 0.86, postThick 1.6 (numbers, not tracks - main.js accepts both).
+   Keep the resting camera, light, focus 24, blur, bloom, lean.
+4. `node tools/film.mjs check > out/check-t39-r1.log 2>&1; tail -1` (foreground, timeout 300).
+   Baseline 67/67 - no line that passed at session start may fail. Then the done-when: stills
+   f526 f528 f530 f534 f541 f550 large beside reference/frames/NNN.jpg (sky, hills and slim firs
+   behind the gate, plain crimson cloths with gold digits that do not glow, every present within
+   a finger's width of its place) and f554 vs f555 (same picture, nothing jumps; the 554 camera
+   in the table MUST equal S17's resting camera pos [0,22.15,26.5] look [0,12.83,22.88]).
+5. Compare S16 sheets and look at them; fix the biggest differences; commit per working step.
 
-T39 is the first `[ ]` task and its full numbers are in tasks.md (camera table 526-554, presents,
-the two gates' tracks, the end-of-the-world behind the 2026 gate until f536, S16 snow tint ramp).
-Read tasks.md T39 and `.ai/project.md` first; do ONE of T39/T18e/T40 per session, T39 first.
-Start with a fresh baseline check (the gates' per-line numbers move with every change):
-`node tools/film.mjs check > out/check-t39-start.log 2>&1; tail -1 out/check-t39-start.log`.
-Notes carried from T38 that T39 must respect:
-- S16's `light` is now a CONSTANT (no tracks) and `sunWobble: 0.09`; if T39 needs a light ramp it
-  would undo T38 - the task says the gates' emissive tracks are for the CLOTH, not the sun.
-- The map trees' lean factor ramps with pitch; T39's new S16 cameras (the table in tasks.md) are
-  steeper/higher than today's s16 cam track - the pitch ramp uses the shot's own cam pos/look, so
-  it follows automatically. The 554 camera in the T39 table must equal S17's resting camera
-  (pos [0,22.15,26.5], look [0,12.83,22.88]) or the join pops.
-- T39 adds frame windows `f` to decor (the top row appears at f537): the window code writes
-  `w.im.setMatrixAt(w.k, on ? w.base : ZERO_M)` and `w.base` is now the LEANED matrix - keep it
-  that way (build leaned, as T38 does).
-- The presents/gates in T39 stand at map places; S16's `place`/`scale`/`scaleRoot`/`clothY`
-  tracks today hold the OLD fitted values - T39 replaces them with its own table.
+Likely residuals to expect (do not panic-fix): the EOW firs' silhouette vs the original's (the
+s/sy formulas are the measured convention, not a guarantee); the snow-edge line at z 6.0 at
+f526-536 (hard discard edge - the hills cover most of it); colour of the plain sky.
 
-## What is coded (relevant to T39; unchanged elsewhere from s250)
+## What is coded (relevant; unchanged elsewhere from s250)
 
-- `src/shots/map-trees.js` - the 67-entry list, `buildMapTreeDecor()` (pure), `mapTreeDecor()`
-  (cached). Entries: `{ t:"tree", look:"map", b, p:[x,z], sy:0.84, s, lean:{ p1:[x,z], q:[..] } }`.
-  Both s16 and s17 share the cached array; decorGroup wraps entries per call (`e = { d }`), so
-  per-shot state (yawQ, imList, win) lives on the wrapper - never on the shared entry.
-- `src/models/tree.js` - looks snowy/dark/glow/lit/map; PARTS wood fir firIn snow bauble light;
-  `treeGeometry(variant, lightsOut)` keyed `variant|lightsOut`, `mapTreeGeometry(b)` keyed `map|b`
-  (geometry edits need a page reload); `lookMaterials(look)` (map: fir fillT 0.05);
-  `applyTreeShot` still loops only snowy/dark/glow/lit (map keeps its typed colour); TREE_SHOT
-  has no S16/S17 entry -> fog near 25 far 900 on both map shots (accepted, gate silent).
-- `src/main.js` - decorGroup: key `${look}|${nosh}|${look==="map" ? (d.b?1:0) : i%2}`,
-  `geos = look==="map" ? mapTreeGeometry(v==="1"?1:0) : treeGeometry(+v, look==="lit")`, sy scale,
-  `e.yawQ` per entry, leaned base matrix, `g.userData.lean`; `applyMapLean(mod, factor)` +
-  `lerpN`; called in applyShot right after `decorGroup(mod)` with the pitch from `p`/`l`.
-- `src/film.js` - `placeLight(sun, ..., mod?.sunWobble ?? 0.021)`; sky wobble stays 0.035.
-- `src/shots/s16.js` / `s17.js` - constant map light + `sunWobble: 0.09` + `decor: mapTreeDecor()`.
-  s16 still holds the old cam/place/scale/clothY/focus tracks (T39 replaces cam/place/scale/...);
-  s17 holds the resting camera and the 555-560 banner ramps.
+- `src/shots/map-trees.js` - the 67-entry map tree list (T38), `buildMapTreeDecor()`, cached
+  `mapTreeDecor()`; BOTH s16 and s17 currently use it as their whole decor. Entries are read-only
+  shared objects; per-shot state (yawQ, imList, win) lives on the wrapper `e = { d }` in main.js.
+- `src/models/tree.js` - looks snowy/dark/glow/lit/map; `mapTreeGeometry(b)` keyed `map|b`;
+  native map-tree width 1.02 (snow cushion), height 1.78 (snow top above y 0); GEO_CACHE means
+  geometry edits need a page reload.
+- `src/main.js` - decorGroup (leaned base matrices, b flag, sy, windows), `applyMapLean(mod,
+  factor)` pitch ramp (0 at 30 deg, 1 at 68.8; S17 holds 1), the T39 blocks above.
+- `src/film.js` - `placeLight(..., mod?.sunWobble ?? 0.021)`.
+- `src/shots/s16.js` / `s17.js` - STILL the s250 state (old cam/place/scale/scaleRoot/clothY
+  tracks, constant light, mapTreeDecor()). T39 replaces the tracks as listed above.
 
 ## Measurement loop (carry forward)
 
@@ -99,25 +114,27 @@ Notes carried from T38 that T39 must respect:
 
 ## Carry-forward gotchas (still apply)
 
-- **T38 map trees: the shared decor array is wrapped per decorGroup call** - per-shot state
-  (yawQ, imList, win, i) lives on the wrapper `e`, never on the entry object `d`.
-- **T38 lean: the base instance matrix is LEANED** (factor 1). Window code (`w.base`) must keep
-  the lean; T39's top-row windows ride on that.
-- **T38 fringe droop is 0.45-PI/4 on purpose** (the task's 0-45 range, steep end); do not "fix"
-  it back to 0 - horizontal fringe starbursts from above (compared f600).
-- **T37 glints (s248): the fragment's drawn pixel comes from vClip/w (this sample's shifted
-  projection); only the glint's world point goes through uLensPV.** The world disc (s246) smears
-  into flat dashes under lens blur; the s243 test sent both points through the lens middle.
-- **bandSlope's difference quotient is in NOISE CELLS (divide by 0.24), NOT metres.** Do not
-  "fix" it back.
+- **T39 map block ORDER**: extras copy `g.position` AFTER the lean shift (same block order as
+  written), and the digit colour runs AFTER `applyGlow(t)`; moving either breaks the join or the
+  colour.
+- **T39 windows**: the top-row trees and the EOW row ride the decor `f` windows; `w.base` is the
+  LEANED matrix - keep it leaned; the EOW firs have NO lean field (upright).
+- **T38 map trees: the shared decor array is wrapped per decorGroup call** - per-shot state lives
+  on the wrapper `e`, never on the entry object `d`. S16's decor is a NEW array (spread) whose
+  entry objects are shared with S17's - entries stay read-only.
+- **T38 lean: the base instance matrix is LEANED** (factor 1).
+- **T38 fringe droop is 0.45-PI/4 on purpose** (steep end of the task's 0-45 range); do not
+  "fix" it back to 0 - horizontal fringe starbursts from above.
+- **T37 glints (s248): the fragment's drawn pixel comes from vClip/w; only the glint's world
+  point goes through uLensPV.**
+- **bandSlope's difference quotient is in NOISE CELLS (divide by 0.24), NOT metres.**
 - The STAY probe's `turn` is the MEDIAN azimuth change of tracked tall meshes: NEVER put static
-  tall decor back into a BG shot. bg group build must stay a pure function of time.
+  tall decor back into a BG shot.
 - film.mjs `lettering()` crops MY frame at MY label mesh's projected box; keep other geometry out.
 - One-change-at-a-time in the alike loop; a fill floor's HUE tints any albedo on the same
   material; toneMapped:false decal materials flood their cells at alpha ~1.
 - Under the warm sun (R/G ~1.39) albedos with G/R below ~1.4 render red-brown; needles must be
-  GREEN (the gate side is satisfied - pines 2 of 15 - but the look wants green; the greener-albedo
-  lever was tried twice and REVERTED).
+  GREEN (the greener-albedo lever was tried twice and REVERTED).
 - Head solve: scripts/solve-head.mjs FULL + type-head.mjs after ANY head-affecting change.
 - s10.js focusDist+focus pin: ANY head-position change re-blurs every shot without it.
 - Board Euler YXZ; boot toes along board LOCAL Z; the contact line's five underside points use
@@ -139,8 +156,8 @@ Notes carried from T38 that T39 must respect:
   radius from the thing's outline AT LOAD; uv = world xz/800. Rings carry a CLONE of the ground
   material (ringMat, vertexColors on, shared onBeforeCompile) + a vertex-colour dark line - keep
   the clone's onBeforeCompile. The clone's colour is synced from the ground every shot in
-  applyLight. uShadeCol is a SHARED handle written by setShade(id, col) from mod.shadeCol. MOUNDs
-  (T37) work the same way (moundMat, nofill set explicitly, colour synced).
+  applyLight. uShadeCol is a SHARED handle written by setShade(id, col) from mod.shadeCol.
+  MOUNDs (T37) work the same way (moundMat, nofill set explicitly, colour synced).
 - THE ALIKE GATE IS THE CONTRACT for thing albedos; change ONE thing albedo at a time.
 - ExtrudeGeometry UVs are world x/y: set map.repeat/offset to map a canvas onto a face (gift body).
 - Vertex colours multiply into EVERY look's albedo - compensate per look.
@@ -159,10 +176,12 @@ Notes carried from T38 that T39 must respect:
   behind lens [0.04,-0.27], cheek [-0.2,0], muzzle [-0.09,0.1], T [0,0.13]. In S02 the hood renders
   the jacket's tone (#242955 + emissive #34394e @0.45) by design (T33).
 - Banner extras (posts/balls/mounds) are NOT measured (cloth only); shared by every shot and the
-  map - a change there moves S01/S02/S15/S16/S17 at once. T39's gate tracks (posts x1.1/x1.6,
-  cloth height) touch the shared banner model - the posts/balls are extras, the cloth is measured.
+  map - a change there moves S01/S02/S15/S16/S17 at once. T39's gate tracks touch the shared
+  banner model - the posts/balls/mounds are extras, the cloth is measured; the plainHide/mound/
+  ball/clothEm handling is per-shot in main.js so the world shots keep today's look.
 - shadefill.js: every standard material under a root gets an emissive fill (fillEm saved in
-  userData) and an albedo cut; a per-shot material override must save and restore that state.
+  userData) and an albedo cut; a per-shot material override must save and restore that state
+  (the map cloth override does: restore from userData.fillEm, intensity 1).
   Materials with userData.nofill are skipped (line 69).
 - GEO_CACHE in tree.js is keyed variant|lightsOut (and map|b) - geometry edits need a page reload.
 - The bright star at x345 y150 in S02 is the GOGGLE glint, not the sun: the T18c disc nudge
@@ -183,8 +202,8 @@ Notes carried from T38 that T39 must respect:
 
 Mask pass (texture switch 0 / log 0.15, NOT fieldAmt) + 3 rounds x (render + solve + write) + 3
 metric renders, all through `tools/film.mjs eval`; reads/writes src/snow-field.js + out/t37-orig.json.
-Re-run it ONLY if a light in S01-S15 changes - T38's light changed S16/S17 ONLY, so it did NOT
-need a re-run; T39 likewise touches S16/S17 only.
+Re-run it ONLY if a light in S01-S15 changes - T38/T39 touch S16/S17 only, so it did NOT need a
+re-run.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
@@ -193,27 +212,20 @@ need a re-run; T39 likewise touches S16/S17 only.
 - `out/t37-redproof.mjs`, `out/t37-gamma.mjs`, `out/t37-diag.mjs`, `out/t37-direct-test.mjs`
   (its own build() copy may carry the OLD mix swap - fix before trusting it).
 - s246 glint diagnostics: `out/t37-still-dotcount.js`, `out/t37stills/glintmap.js`,
-  `out/t37stills/f9-mats.json`, `out/t37stills/replicate.mjs` (Node replica of the glint loop -
-  NOTE: it replicates the s243 two-point test; update or ignore for s248), `out/t37stills/f*-orig-fg.png`.
-- s248: `out/t38glint/before-{0009,0200,0370}.png` + `after-*.png` (2x lower-half crops of the
-  three done-when frames at 16 samples - the glint fix's evidence).
-- Fields/logs: `out/snow-field-r5.js` (no-IRLS, diverged), `out/snow-field-r6.js` (mix-fixed,
-  shader NOT fixed), `out/solve-snow-r5/r6/r7.log`, `out/check-t37-*.log`, `out/check-t38-start.log`,
-  `out/check-t38-glintfix.log` (67/67), `out/check-t38-s250-base.log` (67/67, S16 9.1 / S17 9.8),
-  `out/check-t38-s250-r1.log` + `-r2.log` (67/67, S16 7.8 / S17 6.8).
+  `out/t37stills/f9-mats.json`, `out/t37stills/replicate.mjs` (NOTE: it replicates the s243
+  two-point test; update or ignore for s248), `out/t37stills/f*-orig-fg.png`.
+- s248: `out/t38glint/before-{0009,0200,0370}.png` + `after-*.png`.
+- Fields/logs: `out/snow-field-r5.js`, `out/snow-field-r6.js`, `out/solve-snow-r5/r6/r7.log`,
+  `out/check-t37-*.log`, `out/check-t38-*.log`, `out/check-t39-start.log` (67/67 baseline).
 
 ## Failed / closed levers (do not retry blind)
 
-- T38 map tree picture width: the contract's `s = W/1.02` (w px in picture) vs the original's
-  ~1.6x wider trees - the 1.6x lever is CLOSED as a deviation (typed, tried formula wins); the
-  left-column gap it causes is an accepted residual (decisions s250).
-- T38 fringe droop at 0-20 deg: green starburst rings from above - CLOSED (26-45 deg is the answer).
-- T37 s246/s248 glints: the per-fragment projected test with BOTH points through uLensPV (paw
-  prints) and the world disc (flat dashes) - both CLOSED; the s248 split test is the answer.
-- T37 s245: r6 IRLS UNDER-CORRECTED; no-IRLS r5 DIVERGED; Map+Jacobi-CG never converges; the
-  s244 IRLS per-iteration flatness and the fieldAmt-toggle mask closed. The current solver is correct.
-- T36: uniform mg 0.012 on the long legs = feet 9-10 of 95; cuff tapers REVERTED; per-shot
-  TROUSER_MG is the answer (decisions s241).
+- T38 map tree picture width: the contract's `s = W/1.02` vs the original's ~1.6x wider trees -
+  the 1.6x lever is CLOSED; the left-column f560 gap is an accepted residual (decisions s250).
+- T38 fringe droop at 0-20 deg: green starburst rings from above - CLOSED.
+- T37 s246/s248 glints: both variants CLOSED; the s248 split test is the answer.
+- T37 s245: r6 IRLS UNDER-CORRECTED; no-IRLS r5 DIVERGED; Map+Jacobi-CG never converges.
+- T36: uniform mg 0.012 on the long legs = feet 9-10 of 95; per-shot TROUSER_MG is the answer.
 - T35 backdrop: greener SPRIG_COLS + fir lift REVERTED; plump cushion REVERTED; applyTreeShot off
   changes nothing; S09 needle factor REVERTED; skirt on the shared trng stream closed; x0.72 on BG
   S09 entries 1/7 is the passing value.
@@ -239,11 +251,11 @@ need a re-run; T39 likewise touches S16/S17 only.
 - T15t residuals and label-gate gotchas: decisions s200-s203; T29 close s206; T17 music s207; T18
   review + face fix s208; T18a tree rows s209; s210-s241 in decisions.md; s242 = T37 reconnaissance;
   s243 = T37 steps coded; s244 = mask fix + exact solve; s245 = the TWO root causes fixed;
-  s246 = T37 closed (67/67); s248 = glint fix + T38 recon; s250 = T38 CODED and closed (67/67).
+  s246 = T37 closed (67/67); s248 = glint fix + T38 recon; s250 = T38 CODED and closed (67/67);
+  s251 = T39 infrastructure coded, shot tracks still to write.
 
 ## Next task (exact)
 
-T39 "The closing map, 2 of 3: the flight up, the presents and the two gates" - the first `[ ]`
-task; its numbers (S16 camera table 526-554, presents table, gate 2027/2026 tracks, end-of-world
-until f536, snow tint ramp) are in tasks.md verbatim. Then T18e (3 of 3), then T40/T41/T42 as
-listed. One of T39/T18e/T40 per session, in that order.
+Finish T39 (see "Next step" above): map-trees.js windows + mapEndDecor, then the s16/s17 tables,
+then check + the six done-when frames + the 554/555 join. After T39: T18e (3 of 3), then T40,
+T41/T42 as listed. One of T39/T18e/T40 per session, in that order.
