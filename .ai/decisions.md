@@ -5446,3 +5446,10 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   the cone silhouette and the olive tier bands the original's band trees have (lumpy white
   columns instead); REVERTED to the task's snowy look. The green saturation of the band and the
   sparse olive mass on the map trees are residuals, handed to T56.
+- s294 T54: the BIG 2027 gate f526-542 is a new flat unlit model (mapthings bigGateModel: cloth
+  97 0 30 with +-7% folds + .03 m sag, sleeves r .036, posts r .028-.033, balls r .054, bevel-baked
+  digits), a child of the named banner2027 + scene-level thingPart posts; the 3D gate stays for
+  banner2026 until f543 (the task's "before that the big ones"), small gates from f543. The sits
+  gate traverses meshes of hidden groups (m.visible per mesh), so every small model keeps its foot
+  at local y 0 (the gift box was centred - fixed with a +15.25 translate); place/size/shape DO
+  respect group visibility, only sits does not.

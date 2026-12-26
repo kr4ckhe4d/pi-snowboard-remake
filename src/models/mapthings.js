@@ -245,6 +245,7 @@ function giftModel() {
   const mat = seenMat();
   const box = new THREE.Group();
   const bg2 = new THREE.BoxGeometry(28.6, 30.5, 26.7, 1, 4, 1);
+  bg2.translate(0, 15.25, 0);          // the foot at y 0, like every other model
   paint(bg2, (nx, ny, nz, x, y) => {
     const side = grad([225, 168, 124], [216, 162, 108], y, 0, 30.5);
     const front = grad([148, 98, 60], [184, 134, 84], y, 0, 30.5);
@@ -266,41 +267,43 @@ function giftModel() {
   // a thin golden edge along the lid's left and front edge
   rib(29, 0.7, 0.7, 0, 30.9, 13.2, [242, 218, 158]);
   rib(0.7, 0.7, 27, -14.2, 30.9, 0, [242, 218, 158]);
-  // the bow: four flattened balls about the upright, each with a dark inner fold in front
+  // the bow: a fan of four flattened balls in the plane that faces the viewer at rest (the
+  // picture plane), each loop's long axis along its angle, dark inner fold in front of it
   const loops = [[118, 9, 5.2], [44, 9.4, 5.4], [172, 7.6, 4.6], [-6, 6.6, 3.6]];
   const loopCol = nx => side3([178, 16, 52], [150, 4, 34], [118, 0, 26], nx * 0.5);
   for (const [deg, hl, hw] of loops) {
     const a = deg * Math.PI / 180;
-    const dx = Math.cos(a), dz = -Math.sin(a);
+    const dx = Math.cos(a), dy = Math.sin(a);
     const lg = new THREE.SphereGeometry(1, 14, 10);
     paint(lg, loopCol);
     const lm = mesh(lg, mat);
-    lm.scale.set(hl, hl * 0.42, hw);
-    lm.rotation.y = a;
-    lm.position.set(dx * hl * 0.8, 34, dz * hl * 0.8);
+    lm.scale.set(hl, hw, hw * 0.55);
+    lm.rotation.z = a;
+    lm.position.set(dx * hl * 0.72, 34 + dy * hl * 0.72, 0);
     box.add(lm);
     const fg = new THREE.SphereGeometry(1, 10, 8);
     paint(fg, () => [58, 0, 6]);
     const fm = mesh(fg, mat);
-    fm.scale.set(hl * 0.5, hl * 0.24, hw * 0.42);
-    fm.rotation.y = a;
-    fm.position.set(dx * hl * 0.55, 33.6, dz * hl * 0.55 + 1.2);
+    fm.scale.set(hl * 0.5, hw * 0.42, hw * 0.24);
+    fm.rotation.z = a;
+    fm.position.set(dx * hl * 0.5, 34 + dy * hl * 0.5, hw * 0.5);
     box.add(fm);
   }
   const kg = new THREE.SphereGeometry(3.5, 12, 10);
   paint(kg, loopCol);
-  const km = mesh(kg, mat); km.position.set(0, 34.2, 0); box.add(km);
+  const km = mesh(kg, mat); km.position.set(0, 34.2, 1); box.add(km);
   box.rotation.y = 39.8 * Math.PI / 180;
   g.add(box);
-  // two pale ribbon ends hang in front of the right side (picture coords of the resting frame)
-  for (const [x0, y0, x1, y1] of [[9, 0, 4, 10], [16.5, 3, 9, 13.5]]) {
-    const len = Math.hypot(x1 - x0, y1 - y0);
+  // two pale ribbon ends hang in front of the right side; children of the turned box, their
+  // picture offsets from the foot mapped to local x through the 39.8 degree turn
+  for (const [ax, ay, bx, by] of [[0.6, 0, -5.9, 10], [10.3, 3, 0.6, 13.5]]) {
+    const len = Math.hypot(bx - ax, by - ay);
     const tg = new THREE.CylinderGeometry(1.4, 1.9, len, 8);
-    paint(tg, (nx, ny, nz) => side3([255, 236, 190], [246, 208, 150], [246, 208, 150], nx));
+    paint(tg, nx => side3([255, 236, 190], [246, 208, 150], [246, 208, 150], nx));
     const tm = mesh(tg, mat);
-    tm.position.set((x0 + x1) / 2, (y0 + y1) / 2, 12.5);
-    tm.rotation.z = Math.atan2(x1 - x0, y1 - y0);
-    g.add(tm);
+    tm.position.set((ax + bx) / 2, (ay + by) / 2, 14.8);
+    tm.rotation.z = -Math.atan2(bx - ax, by - ay);
+    box.add(tm);
   }
   return { group: g, posts: null };
 }
@@ -338,7 +341,7 @@ function snowmanModel() {
   paint(end, (nx) => side3([108, 0, 32], [84, 0, 28], [84, 0, 28], nx));
   const em = mesh(end, mat); em.position.set(5, 12.2, 12.6); em.rotation.x = 0.06; scarf.add(em);
   const st = bentText("Qwen3.6", `700 96px Montserrat, sans-serif`, [226, 116, 136], 18, 3.6, 14.1);
-  st.position.set(0, 0.4, 14.1);
+  st.position.set(0, 0.4, 0);
   scarf.add(st);
   scarf.position.set(-1.2, 24.4, 0);
   scarf.rotation.x = 0.30;
@@ -376,7 +379,7 @@ function baubleModel() {
     if (off > 13) return [[160, 16, 58], [114, 0, 32], [92, 22, 48]];
     if (off > 4) return [[170, 172, 98], [108, 124, 74], [122, 120, 90]];
     if (off > -7.8) return [[168, 10, 46], [112, 0, 18], [96, 4, 24]];
-    return [[150, 96, 88], [108, 62, 58], [92, 50, 60]];
+    return [[136, 82, 74], [94, 52, 48], [78, 42, 50]];
   };
   // the ball as a lathe so the crimson band can stand .5 proud, with the gold lines at 13 and 4.2
   const prof = [];
@@ -398,7 +401,7 @@ function baubleModel() {
   for (let i = 0; i < 11; i++) {
     const a = (i - 5) * 0.3;
     const dg = new THREE.SphereGeometry(0.6, 8, 6);
-    paint(dg, () => [212, 208, 160]);
+    paint(dg, () => [182, 176, 130]);
     const m = mesh(dg, mat);
     m.position.set(Math.sin(a) * 19.9, CY + 8.5, Math.cos(a) * 19.9);
     g.add(m);
@@ -422,7 +425,7 @@ function baubleModel() {
   paint(cap, (nx) => side3([206, 148, 130], [164, 98, 86], [138, 82, 76], nx));
   const cm = mesh(cap, mat); cm.position.set(0, CY + 22.6, 0); g.add(cm);
   const st = bentText("Qwen3.7", `700 96px Montserrat, sans-serif`, [240, 176, 178], 34, 6.6, 20.1);
-  st.position.set(0, CY - 4.6 + 3.3, 0);
+  st.position.set(0, CY - 5.6 + 3.3, 0);
   g.add(st);
   return { group: g, posts: null };
 }
@@ -461,7 +464,7 @@ function stockingModel() {
   const roll = new THREE.TorusGeometry(20.2, 1.7, 10, 28);
   paint(roll, (nx) => side3([236, 212, 200], [206, 184, 172], [214, 192, 178], nx));
   const rm = mesh(roll, mat); rm.rotation.x = Math.PI / 2; rm.position.y = 9.5; cuff.add(rm);
-  const st = bentText("Qwen3.8-Max", `700 96px Montserrat, sans-serif`, [92, 68, 62], 39, 6.2, 21.0);
+  const st = bentText("Qwen3.8-Max", `700 96px Montserrat, sans-serif`, [70, 46, 42], 39, 6.2, 21.0);
   st.position.set(0, 40.5 - 43.6 + 3.1, 0);
   cuff.add(st);
   cuff.position.set(3.6, 43.6, 0);
@@ -474,7 +477,7 @@ function stockingModel() {
   // three six-armed stars on the front
   for (const [x, y] of [[5, 24], [5, 10.5], [-6.7, 5]]) {
     for (let k = 0; k < 3; k++) {
-      const sg = new THREE.BoxGeometry(6, 0.9, 0.8);
+      const sg = new THREE.BoxGeometry(4.6, 0.9, 0.8);
       paint(sg, () => [232, 140, 160]);
       const m = mesh(sg, mat);
       m.position.set(x, y, 5.6);
@@ -482,6 +485,542 @@ function stockingModel() {
       g.add(m);
     }
   }
+  return { group: g, posts: null };
+}
+
+// a digit plane whose bevel shading is baked in: a dark copy offset down-right behind a glyph
+// filled with a bright-to-mid vertical gradient, in a half-float texture like the other texts
+function bevelText(text, font, bright, mid, dark, width, height) {
+  const px = 96;
+  const F = font.replace(/\d+px/, px + "px");
+  const c0 = document.createElement("canvas");
+  let g0 = c0.getContext("2d");
+  g0.font = F;
+  const m = g0.measureText(text);
+  const l = m.actualBoundingBoxLeft ?? 0, r = m.actualBoundingBoxRight ?? m.width;
+  const a = m.actualBoundingBoxAscent ?? px * 0.7, d = m.actualBoundingBoxDescent ?? 0;
+  const pad = 4;
+  const w = Math.ceil(l + r) + pad * 2, h = Math.ceil(a + d) + pad * 2;
+  const masks = [];
+  for (const [dx, dy] of [[0, 0], [1.5, 2]]) {
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    const g2 = c.getContext("2d");
+    g2.font = F;
+    g2.textAlign = "left"; g2.textBaseline = "alphabetic";
+    g2.fillStyle = "#fff";
+    g2.fillText(text, l + pad + dx, a + pad + dy);
+    masks.push(g2.getImageData(0, 0, w, h).data);
+  }
+  const cb = bg(bright), cm = bg(mid), cd = bg(dark);
+  const out = new Float32Array(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4;
+    const af = masks[0][i + 3] / 255, ad = masks[1][i + 3] / 255;
+    if (af <= 0.02 && ad <= 0.02) continue;
+    // the row fraction inside the glyph box gives the bright-to-mid gradient
+    const t = cl((y - pad) / Math.max(1, a), 0, 1);
+    const c = af > 0.5 ? [lerp(cb[0], cm[0], t), lerp(cb[1], cm[1], t), lerp(cb[2], cm[2], t)] : cd;
+    const o = ((h - 1 - y) * w + x) * 4;      // rows backwards, like textTexture
+    out[o] = c[0]; out[o + 1] = c[1]; out[o + 2] = c[2];
+    out[o + 3] = Math.max(af, ad);
+  }
+  const half = new Uint16Array(out.length);
+  for (let i = 0; i < out.length; i++) half[i] = THREE.DataUtils.toHalfFloat(out[i]);
+  const tex = new THREE.DataTexture(half, w, h, THREE.RGBAFormat, THREE.HalfFloatType);
+  tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false; tex.needsUpdate = true;
+  const mm = mesh(new THREE.PlaneGeometry(width, height), textMat(tex));
+  return mm;
+}
+
+// THE BIG 2027 GATE of f526-542: the 3D gate drawn unlit the same way - cloth 97 0 30 with soft
+// folds and a sagging upper edge, sleeve ends sewn round the posts, tapered posts and golden
+// balls exactly on their tops, bevelled gold digits. World metres, in the named gate's space.
+function bigGateModel() {
+  const g = new THREE.Group();
+  const mat = seenMat();
+  const HW = 0.905, Y0 = 1.15, Y1 = 1.57, SAG = 0.03;
+  const yTop = x => Y1 - SAG * (1 - (x / HW) * (x / HW));
+  const NX = 48, NY = 6;
+  const pos = [], idx = [];
+  for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
+    const x = -HW + 2 * HW * i / NX;
+    const t = j / NY;
+    pos.push(x, lerp(Y0, yTop(x), t), 0.02 * Math.sin(x * 9.1) * t);
+  }
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+    const a = j * (NX + 1) + i;
+    idx.push(a, a + 1, a + NX + 1, a + 1, a + NX + 2, a + NX + 1);
+  }
+  const cg = new THREE.BufferGeometry();
+  cg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  cg.setIndex(idx);
+  cg.computeVertexNormals();
+  paint(cg, (nx, ny, nz, x) => {
+    const fold = 1 + 0.07 * (0.6 * Math.sin(x * 7.3 + 1.2) + 0.4 * Math.sin(x * 13.7 + 4.0));
+    const c = bg([97, 0, 30]);
+    return [c[0] * fold, c[1] * fold, c[2] * fold];
+  });
+  g.add(mesh(cg, mat));
+  const digits = bevelText("2027", `800 96px Montserrat, sans-serif`,
+    [238, 214, 160], [206, 170, 116], [140, 102, 66], 0.5 * 3.4, 0.5);
+  digits.position.set(0, 1.36, 0.045);
+  g.add(digits);
+  // the posts, the sleeves and the balls stand in the scene (thingPart), in the gate's space
+  const posts = new THREE.Group();
+  for (const s of [-1, 1]) {
+    const sg = new THREE.CylinderGeometry(0.036, 0.036, 0.5, 12);
+    paint(sg, nx => side3([132, 0, 46], [74, 0, 25], [92, 0, 32], nx));
+    const sm = mesh(sg, mat);
+    sm.position.set(s * 0.80, (Y0 + Y1) / 2 + 0.03, -0.02);
+    posts.add(sm);
+    const pg = new THREE.CylinderGeometry(0.028, 0.033, 1.62, 10);
+    paint(pg, nx => side3([112, 56, 68], [79, 40, 48], [94, 56, 62], nx));
+    const pm = mesh(pg, mat);
+    pm.position.set(s * 0.80, 0.81, -0.056);
+    posts.add(pm);
+    const bg3 = new THREE.SphereGeometry(0.054, 12, 10);
+    paint(bg3, nx => side3([214, 190, 146], [146, 114, 82], [108, 80, 62], nx));
+    const bm = mesh(bg3, mat);
+    bm.position.set(s * 0.80, 1.66, -0.05);
+    posts.add(bm);
+  }
+  return { group: g, posts };
+}
+
+// ================= the four that join in session 294: bell, wreath, hat, house =============
+function bellModel() {
+  const g = new THREE.Group();
+  const mat = seenMat();
+  const prof = [[21, 0.4], [24, 0], [24.4, 1.4], [23.4, 4.2], [21, 6.4], [19.4, 9],
+    [16.6, 14], [13.8, 19.5], [10.8, 25], [7, 30], [0.001, 33.4]];
+  const lg = new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(p[0], p[1])), 28);
+  paint(lg, (nx, ny, nz, x, y) => y < 9.6
+    ? side3([255, 234, 178], [206, 156, 102], [172, 122, 80], nx)
+    : side3([206, 150, 116], [150, 118, 58], [190, 126, 98], nx));
+  g.add(mesh(lg, mat));
+  // a bright line along the lower rim's front
+  const rim = new THREE.TorusGeometry(23.6, 0.7, 8, 28);
+  paint(rim, () => [252, 226, 170]);
+  const rm = mesh(rim, mat);
+  rm.rotation.x = Math.PI / 2; rm.position.y = 1.1;
+  g.add(rm);
+  // the crimson ribbon round it, with its forked ends sticking out at band height
+  const bandCol = nx => side3([138, 12, 34], [122, 6, 24], [104, 0, 22], nx);
+  const rb = new THREE.CylinderGeometry(20, 22.4, 10, 24, 1, true);
+  paint(rb, bandCol);
+  const rm2 = mesh(rb, mat);
+  rm2.position.y = 14.2;
+  g.add(rm2);
+  const flag = (x0, x1, y0, y1) => {
+    const sh = new THREE.Shape();
+    const s = Math.sign(x1 - x0);
+    sh.moveTo(x0, y0);
+    sh.lineTo(x1, y0 + (y1 - y0) * 0.25);
+    sh.lineTo(x1, y1);
+    sh.lineTo(x0 + s * 3.5, (y0 + y1) / 2);      // the fork
+    sh.lineTo(x0, y1 - (y1 - y0) * 0.2);
+    sh.closePath();
+    const fg = new THREE.ExtrudeGeometry(sh, { depth: 1.2, bevelEnabled: false });
+    paint(fg, bandCol);
+    const m = mesh(fg, mat);
+    m.position.z = -0.6;
+    g.add(m);
+  };
+  flag(-24.5, -16, 18, 29);
+  flag(16, 27, 15, 27);
+  // the big square bow on top: two loops, two pointed tails down to y 17, a knot
+  const bowCol = nx => side3([118, 0, 26], [100, 0, 14], [86, 0, 16], nx);
+  for (const s of [-1, 1]) {
+    const lgg = new THREE.BoxGeometry(14, 13, 3.2);
+    paint(lgg, bowCol);
+    const lm = mesh(lgg, mat);
+    lm.position.set(s * 7.5, 35, 6);
+    lm.rotation.z = s * 0.16;
+    lm.rotation.y = s * -0.35;
+    g.add(lm);
+    const tg = new THREE.BoxGeometry(4.5, 18, 1.6);
+    paint(tg, bowCol);
+    const tm = mesh(tg, mat);
+    tm.position.set(s * 3.4, 26, 10.5);
+    tm.rotation.z = s * 0.22;
+    g.add(tm);
+  }
+  const kg = new THREE.BoxGeometry(6, 5, 4);
+  paint(kg, bowCol);
+  const km = mesh(kg, mat);
+  km.position.set(0, 35.5, 8);
+  g.add(km);
+  // two broad holly leaves on top, three teeth each, spread to both sides
+  const leaf = s => {
+    const sh = new THREE.Shape();
+    sh.moveTo(0, 0);
+    sh.lineTo(s * 13, 4); sh.lineTo(s * 10, 7); sh.lineTo(s * 13, 10);
+    sh.lineTo(s * 9, 12); sh.lineTo(s * 10.5, 15); sh.lineTo(0, 9);
+    sh.closePath();
+    const fg = new THREE.ExtrudeGeometry(sh, { depth: 1.4, bevelEnabled: false });
+    paint(fg, (nx, ny) => topUp(side3([104, 124, 78], [66, 88, 46], [44, 60, 34], nx), [120, 140, 92], ny));
+    const m = mesh(fg, mat);
+    m.position.set(0, 41, 2);
+    m.rotation.z = s * -0.5;
+    m.rotation.x = -0.5;
+    g.add(m);
+  };
+  leaf(-1); leaf(1);
+  const st = bentText("Qwen3.8-27B", `700 96px Montserrat, sans-serif`, [240, 160, 158], 36, 5, 21.5);
+  st.position.set(0, 11.4 + 2.5, 0);
+  g.add(st);
+  return { group: g, posts: null };
+}
+
+// text bent like the wreath's sagging ribbon: a plane whose columns ride the sag
+function sagText(text, font, color, width, height, sag, z) {
+  const px = Math.max(8, Math.round(height * 8));
+  const { tex } = textTexture(text, font, color, px);
+  const geo = new THREE.PlaneGeometry(width, height, 48, 1);
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + sag(p.getX(i)));
+  p.needsUpdate = true;
+  const m = mesh(geo, textMat(tex));
+  m.position.z = z;
+  return m;
+}
+
+function wreathModel() {
+  const g = new THREE.Group();
+  const mat = seenMat();
+  const CY = 34.5, R = 23.6, T = 8.6;
+  const tg = new THREE.TorusGeometry(R, T * 0.5, 10, 36);
+  paint(tg, (nx, ny) => side3([40, 52, 24], [52, 66, 32], [34, 44, 20], ny * 0.6 + nx * 0.4));
+  g.add(mesh(tg, mat));
+  // 520 leaves as one instanced cone: outwards and towards the viewer, three greens times
+  // .5 to 1, lighter on the upper left
+  const cone = new THREE.ConeGeometry(0.68, 1, 6);
+  cone.translate(0, 0.5, 0);
+  const lmat = new THREE.MeshBasicMaterial({ fog: false, side: THREE.DoubleSide });
+  const inst = new THREE.InstancedMesh(cone, lmat, 520);
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3();
+  const P = new THREE.Vector3(), D = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+  const col = new THREE.Color();
+  const BASE = [[66, 96, 50], [106, 136, 84], [168, 188, 146]].map(bg);
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (let i = 0; i < 520; i++) {
+    const a = i * 2.39996;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const rr = R + (rnd() - 0.5) * T * 0.9;
+    P.set(ca * rr, CY + sa * rr, (rnd() - 0.5) * T * 0.8);
+    const tw = (rnd() - 0.5) * 1.1;
+    D.set(ca * Math.cos(tw), sa * Math.cos(tw), Math.sin(tw)).normalize();
+    Q.setFromUnitVectors(UP, D);
+    S.set(1, 3.2 + rnd() * 3.0, 1);
+    M.compose(P, Q, S);
+    inst.setMatrixAt(i, M);
+    const u = rnd();
+    const b = BASE[u < 0.45 ? 0 : u < 0.85 ? 1 : 2];
+    const k = (0.5 + 0.5 * rnd()) * (1 + 0.3 * cl((-ca + sa) * 0.7, -0.5, 1));
+    col.setRGB(b[0] * k, b[1] * k, b[2] * k);
+    inst.setColorAt(i, col);
+  }
+  inst.instanceColor.needsUpdate = true;
+  g.add(inst);
+  // nine lights on the leaves
+  for (let i = 0; i < 9; i++) {
+    const a = i * 0.7 + 0.35;
+    const dg = new THREE.SphereGeometry(1.2 + (i % 4) * 0.36, 8, 6);
+    paint(dg, () => [244, 220, 180]);
+    const m = mesh(dg, mat);
+    m.position.set(Math.cos(a) * (R + 2), CY + Math.sin(a) * (R + 2), 6);
+    g.add(m);
+  }
+  // the ribbon across, sagging, forked ends to +-39
+  const sag = x => 33.5 + 10 * Math.pow((x + 1) / 38, 2);
+  const pos = [], idx = [];
+  const NX = 40;
+  for (let i = 0; i <= NX; i++) {
+    const x = -34 + 68 * i / NX;
+    const ym = sag(x);
+    pos.push(x, ym - 6.3, 9.5, x, ym + 6.3, 9.5);
+  }
+  for (let i = 0; i < NX; i++) { const a = 2 * i; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  const rg = new THREE.BufferGeometry();
+  rg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  rg.setIndex(idx);
+  rg.computeVertexNormals();
+  paint(rg, nx => side3([96, 0, 16], [106, 0, 18], [88, 0, 14], nx * 0.5));
+  g.add(mesh(rg, mat));
+  for (const s of [-1, 1]) {
+    const sh = new THREE.Shape();
+    const ym = sag(s * 34);
+    sh.moveTo(s * 34, ym - 6.3);
+    sh.lineTo(s * 39, ym - 3.5);
+    sh.lineTo(s * 36.5, ym);
+    sh.lineTo(s * 39, ym + 3.5);
+    sh.lineTo(s * 34, ym + 6.3);
+    sh.closePath();
+    const fg = new THREE.ExtrudeGeometry(sh, { depth: 0.8, bevelEnabled: false });
+    paint(fg, () => [106, 0, 18]);
+    const m = mesh(fg, mat);
+    m.position.z = 9.5;
+    g.add(m);
+  }
+  const st = sagText("Qwen3.8-Flash", `500 96px Roboto, sans-serif`, [236, 176, 176], 60, 6.6, sag, 10.4);
+  g.add(st);
+  // the two bows: one on top without tails, one at 1.15 with two tails
+  const bow = (x, y, k, tails) => {
+    const bc = nx => side3([138, 0, 28], [96, 0, 14], [70, 0, 12], nx);
+    for (const s of [-1, 1]) {
+      const lgg = new THREE.SphereGeometry(1, 10, 8);
+      paint(lgg, bc);
+      const lm = mesh(lgg, mat);
+      lm.scale.set(6 * k, 4.6 * k, 2.2 * k);
+      lm.position.set(x + s * 5.4 * k, y, 8);
+      lm.rotation.z = s * 0.35;
+      g.add(lm);
+    }
+    const kg = new THREE.SphereGeometry(2.2 * k, 8, 6);
+    paint(kg, bc);
+    const km = mesh(kg, mat);
+    km.position.set(x, y, 9);
+    g.add(km);
+    if (tails) for (const s of [-1, 1]) {
+      const tg2 = new THREE.BoxGeometry(3.4 * k, 12 * k, 1.2);
+      paint(tg2, bc);
+      const tm = mesh(tg2, mat);
+      tm.position.set(x + s * 3.6 * k, y - 8 * k, 7.5);
+      tm.rotation.z = s * 0.18;
+      g.add(tm);
+    }
+  };
+  bow(-3, 55.8, 1, false);
+  bow(1.5, 14, 1.15, true);
+  return { group: g, posts: null };
+}
+
+function hatModel() {
+  const g = new THREE.Group();
+  const mat = seenMat();
+  const prof = [[25.2, 15], [25.5, 18], [25, 24], [23, 31], [19.6, 37.6], [15, 43],
+    [9.6, 46.8], [4.6, 48.6], [0.001, 49]];
+  const dg = new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(p[0], p[1])), 28);
+  paint(dg, nx => side3([164, 0, 34], [116, 0, 20], [84, 0, 24], nx));
+  g.add(mesh(dg, mat));
+  const rp = [[25.6, 0], [28.6, 1], [29.4, 6], [29.2, 12], [27.8, 16.4], [25, 17.4]];
+  const rg = new THREE.LatheGeometry(rp.map(p => new THREE.Vector2(p[0], p[1])), 28);
+  paint(rg, nx => side3([246, 220, 212], [214, 190, 180], [190, 164, 160], nx));
+  g.add(mesh(rg, mat));
+  const pg = new THREE.SphereGeometry(1, 14, 10);
+  paint(pg, nx => side3([240, 226, 220], [224, 209, 206], [172, 148, 158], nx));
+  const pm = mesh(pg, mat);
+  pm.scale.set(4.6, 4.4, 4.4);
+  pm.position.set(1.8, 49.4, 0);
+  g.add(pm);
+  const st = bentText("Qwen4-Max", `800 96px Roboto, sans-serif`, [46, 14, 20], 53, 6.8, 29.6);
+  st.position.set(0, 6.2 + 3.4, 0);
+  g.add(st);
+  return { group: g, posts: null };
+}
+
+function houseModel() {
+  const g = new THREE.Group();
+  const mat = seenMat();
+  const turn = new THREE.Group();
+  turn.rotation.y = 35.3 * Math.PI / 180;
+  g.add(turn);
+  const panes = [];
+  const paneMat = (lit) => new THREE.MeshBasicMaterial({
+    fog: false, side: THREE.DoubleSide,
+    color: new THREE.Color().setRGB(...bg(lit ? [248, 208, 136] : [104, 68, 66])),
+  });
+  const paneDark = paneMat(false), paneLit = paneMat(true);
+  // the walls and the gable on the front
+  const wallGeo = new THREE.BoxGeometry(61.8, 38, 47.4);
+  paint(wallGeo, (nx, ny, nz) => {
+    if (ny > 0.7) return [116, 92, 108];
+    if (nz > 0.7) return [96, 47, 43];
+    if (nx < -0.7) return [122, 56, 42];
+    return [86, 40, 36];
+  });
+  const walls = mesh(wallGeo, mat);
+  walls.position.y = 19;
+  turn.add(walls);
+  const gs = new THREE.Shape();
+  gs.moveTo(-30.9, 38); gs.lineTo(30.9, 38); gs.lineTo(0, 71); gs.closePath();
+  const gg = new THREE.ExtrudeGeometry(gs, { depth: 2, bevelEnabled: false });
+  gg.translate(0, 0, 22.2);
+  paint(gg, (nx, ny) => topUp([98, 44, 42], [120, 70, 60], ny));
+  turn.add(mesh(gg, mat));
+  // light edges on the three visible corners
+  for (const [x, z] of [[-30.9, 23.7], [30.9, 23.7], [-30.9, -23.7]]) {
+    const eg = new THREE.BoxGeometry(1.7, 38, 1.7);
+    paint(eg, (nx) => side3([216, 150, 126], [186, 122, 108], [186, 122, 108], nx));
+    const m = mesh(eg, mat);
+    m.position.set(x, 19, z);
+    turn.add(m);
+  }
+  // the two roof slopes with their lattice, the snow rolls, the ridge
+  const slopeA = Math.atan2(33.4, 35.7);
+  const roll = (x0, y0, z0, x1, y1, z1, r, sd) => {
+    const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0, z1 - z0) / (r * 1.5)));
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      const j = 1 + 0.22 * Math.sin(i * 2.7 + sd) + 0.12 * Math.sin(i * 5.1 + sd * 2);
+      const sg = new THREE.SphereGeometry(r * j, 10, 8);
+      paint(sg, (nx, ny) => topUp(side3([238, 212, 206], [204, 184, 194], [168, 156, 182], nx), [232, 214, 216], ny));
+      const m = mesh(sg, mat);
+      m.position.set(lerp(x0, x1, t), lerp(y0, y1, t), lerp(z0, z1, t));
+      turn.add(m);
+    }
+  };
+  for (const s of [-1, 1]) {
+    const sl = new THREE.Group();
+    sl.position.set(s * 17.85, 55.3, -2.9);
+    sl.rotation.z = -s * slopeA;
+    const sg = new THREE.BoxGeometry(49.5, 1.2, 55.6);
+    paint(sg, (nx, ny) => topUp(s < 0 ? [150, 102, 86] : [116, 92, 108], [190, 150, 140], ny));
+    sl.add(mesh(sg, mat));
+    // the lattice: lines .8 wide at +-45 in the slope's plane, 8.2 apart along z
+    for (const d of [1, -1]) for (let k = -7; k <= 7; k++) {
+      const lgg = new THREE.BoxGeometry(0.8, 0.5, 78);
+      paint(lgg, () => (s < 0 ? [242, 196, 170] : [150, 138, 158]));
+      const m = mesh(lgg, mat);
+      m.position.set(0, 0.85, k * 8.2);
+      m.rotation.y = d * Math.PI / 4;
+      sl.add(m);
+    }
+    turn.add(sl);
+    roll(s * 35.7, 38.6, -30.7, s * 35.7, 38.6, 24.9, 2.7, s + 3);          // eaves
+    roll(0, 72, 24.9, s * 35.7, 38.6, 24.9, 3.0, s + 5);                      // front edge
+    roll(0, 72, -30.7, s * 35.7, 38.6, -30.7, 2.6, s + 7);                    // back edge
+  }
+  roll(0, 72, -30.7, 0, 72, 24.9, 3.4, 11);                                   // the ridge roll
+  // the dark red board under the front roll
+  const fb = new THREE.BoxGeometry(66, 2.4, 1.2);
+  paint(fb, () => [104, 34, 42]);
+  const fbm = mesh(fb, mat);
+  fbm.position.set(0, 37.6, 24.6);
+  turn.add(fbm);
+  // the chimney with its ring of snow and a black hole
+  const ch = new THREE.BoxGeometry(12.6, 26, 12.6);
+  paint(ch, nx => (nx < -0.7 ? [160, 82, 66] : nx > 0.7 ? [102, 40, 44] : [120, 62, 52]));
+  const chm = mesh(ch, mat);
+  chm.position.set(-14.6, 62, -9.6);
+  turn.add(chm);
+  const ring = new THREE.TorusGeometry(5.9, 2.9, 10, 20);
+  paint(ring, (nx, ny) => topUp(side3([238, 212, 206], [204, 184, 194], [168, 156, 182], nx), [232, 214, 216], ny));
+  const rm = mesh(ring, mat);
+  rm.rotation.x = Math.PI / 2;
+  rm.position.set(-14.6, 75, -9.6);
+  turn.add(rm);
+  const hole = new THREE.CylinderGeometry(3.2, 3.2, 0.6, 12);
+  paint(hole, () => [26, 20, 22]);
+  const hm = mesh(hole, mat);
+  hm.position.set(-14.6, 75.4, -9.6);
+  turn.add(hm);
+  // the arched windows: light frame, upright bar, two crossbars, snowy sill
+  const win = (w, h, x, y, z, rotY) => {
+    const wg = new THREE.Group();
+    const fc = (nx) => side3([224, 160, 134], [196, 136, 120], [196, 136, 120], nx);
+    for (const [bw, bh, bx, by] of [[w + 2.4, 1.2, 0, h / 2 + 0.6], [w + 2.4, 1.2, 0, -h / 2 - 0.6],
+      [1.2, h, -w / 2 - 0.6, 0], [1.2, h, w / 2 + 0.6, 0]]) {
+      const fg = new THREE.BoxGeometry(bw, bh, 1.4);
+      paint(fg, fc);
+      const m = mesh(fg, mat);
+      m.position.set(bx, by, 0);
+      wg.add(m);
+    }
+    const pg = new THREE.BoxGeometry(w, h, 0.6);
+    const pm = mesh(pg, paneDark);
+    panes.push(pm);
+    wg.add(pm);
+    const bar = (bw, bh, bx, by) => {
+      const bg2 = new THREE.BoxGeometry(bw, bh, 0.9);
+      paint(bg2, fc);
+      const m = mesh(bg2, mat);
+      m.position.set(bx, by, 0.5);
+      wg.add(m);
+    };
+    bar(0.9, h, 0, 0);
+    bar(w, 0.9, 0, h / 6);
+    bar(w, 0.9, 0, -h / 6);
+    const sg = new THREE.BoxGeometry(w + 3.4, 1.4, 2.4);
+    paint(sg, (nx, ny) => topUp(side3([238, 212, 206], [204, 184, 194], [168, 156, 182], nx), [232, 214, 216], ny));
+    const sm = mesh(sg, mat);
+    sm.position.set(0, -h / 2 - 1.6, 0.8);
+    wg.add(sm);
+    wg.position.set(x, y, z);
+    wg.rotation.y = rotY || 0;
+    turn.add(wg);
+  };
+  win(7.4, 9.4, -17.4, 6.8 + 4.7, 24.2, 0);
+  win(7.4, 9.4, 19.4, 6.8 + 4.7, 24.2, 0);
+  win(7.6, 11.4, 0, 43.5 + 5.7, 24.2, 0);
+  win(9.2, 15, -31.4, 8.4 + 7.5, 10, Math.PI / 2);
+  win(9.2, 15, -31.4, 8.4 + 7.5, -8, Math.PI / 2);
+  // the porch in front of the wall: the door dark, light posts, a round roof of snow
+  const pg2 = new THREE.BoxGeometry(11.6, 16, 7);
+  paint(pg2, (nx, ny, nz) => (nz > 0.7 ? [104, 44, 40] : nx < -0.7 ? [122, 56, 42] : [96, 47, 43]));
+  const pgm = mesh(pg2, mat);
+  pgm.position.set(-3.6, 8, 27.2);
+  turn.add(pgm);
+  const dg = new THREE.BoxGeometry(6.5, 10, 0.8);
+  paint(dg, () => [64, 28, 32]);
+  const dm = mesh(dg, mat);
+  dm.position.set(-3.6, 5, 30.9);
+  turn.add(dm);
+  const ag = new THREE.SphereGeometry(3.25, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+  paint(ag, () => [64, 28, 32]);
+  const am = mesh(ag, mat);
+  am.scale.set(1, 0.8, 0.16);
+  am.position.set(-3.6, 10, 30.9);
+  turn.add(am);
+  for (const s of [-1, 1]) {
+    const lg = new THREE.BoxGeometry(1.2, 14, 1.2);
+    paint(lg, (nx) => side3([216, 150, 126], [186, 122, 108], [186, 122, 108], nx));
+    const m = mesh(lg, mat);
+    m.position.set(-3.6 + s * 6.4, 7, 30.2);
+    turn.add(m);
+  }
+  const roof = new THREE.SphereGeometry(6.5, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2);
+  paint(roof, (nx, ny) => topUp(side3([238, 212, 206], [204, 184, 194], [168, 156, 182], nx), [232, 214, 216], ny));
+  const rm2 = mesh(roof, mat);
+  rm2.scale.set(1.05, 0.55, 1.15);
+  rm2.position.set(-3.6, 15.5, 27.2);
+  turn.add(rm2);
+  // the board above the porch with its name and snow along the upper edge
+  const sb = new THREE.BoxGeometry(54.6, 8.6, 1.2);
+  paint(sb, () => [190, 164, 170]);
+  const sbm = mesh(sb, mat);
+  sbm.position.set(0, 33.8, 24.3);
+  turn.add(sbm);
+  roll(-27, 38.1, 24.6, 27, 38.1, 24.6, 1.3, 21);
+  const st = flatText("Qwen4-35B-A3B", `800 96px Roboto, sans-serif`, [44, 22, 30], 51, 6.2);
+  st.position.set(0, 33.8, 25.1);
+  turn.add(st);
+  // the thin uneven strip of snow at the foot, open at the door, a dark line under it
+  const strip = (x0, z0, x1, z1, sd) => {
+    const n = Math.max(2, Math.round(Math.hypot(x1 - x0, z1 - z0) / 3.4));
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      const r = 2 + 1.2 * (0.5 + 0.5 * Math.sin(i * 3.1 + sd));
+      const sg = new THREE.SphereGeometry(r, 10, 8);
+      paint(sg, (nx, ny) => topUp(side3([238, 212, 206], [204, 184, 194], [168, 156, 182], nx), [232, 214, 216], ny));
+      const m = mesh(sg, mat);
+      m.position.set(lerp(x0, x1, t), r * 0.55, lerp(z0, z1, t));
+      m.scale.y = 0.75;
+      turn.add(m);
+    }
+  };
+  strip(-30.9, 26.2, -10, 26.2, 1);
+  strip(2.8, 26.2, 30.9, 26.2, 4);
+  strip(-33.4, -23.7, -33.4, 23.7, 7);
+  const dl = new THREE.BoxGeometry(62, 0.9, 1.0);
+  paint(dl, () => [64, 44, 48]);
+  const dlm = mesh(dl, mat);
+  dlm.position.set(0, 0.45, 25.4);
+  turn.add(dlm);
+  g.userData.panes = { dark: paneDark, lit: paneLit, meshes: panes };
   return { group: g, posts: null };
 }
 
@@ -493,16 +1032,24 @@ const BUILD = {
     post: [[100, 44, 52], [80, 36, 44], [70, 28, 38]],
     ball: [[196, 164, 146], [160, 122, 112], [120, 74, 80]],
   }),
-  banner2027: () => gateModel(2027, {
-    y0: 17, hw0: 41, y1: 34.2, hw1: 45.6, postX0: 39.2, postX1: 44.4, postR: 1.9, ballR: 2.7, ballX: 43.8,
-    cloth: [[112, 0, 32], [114, 0, 24], [110, 0, 18]],
-    post: [[100, 44, 52], [80, 36, 44], [70, 28, 38]],
-    ball: [[196, 164, 146], [160, 122, 112], [120, 74, 80]],
-  }),
+  banner2027: () => {
+    const m = gateModel(2027, {
+      y0: 17, hw0: 41, y1: 34.2, hw1: 45.6, postX0: 39.2, postX1: 44.4, postR: 1.9, ballR: 2.7, ballX: 43.8,
+      cloth: [[112, 0, 32], [114, 0, 24], [110, 0, 18]],
+      post: [[100, 44, 52], [80, 36, 44], [70, 28, 38]],
+      ball: [[196, 164, 146], [160, 122, 112], [120, 74, 80]],
+    });
+    m.big = bigGateModel();
+    return m;
+  },
   gift: giftModel,
   snowman: snowmanModel,
   bauble: baubleModel,
   stocking: stockingModel,
+  bell: bellModel,
+  wreath: wreathModel,
+  beanie: hatModel,
+  house: houseModel,
 };
 
 export function makeMapThings(scene, objects) {
@@ -514,7 +1061,8 @@ export function makeMapThings(scene, objects) {
     const P = unprojectSnow(cam, px, py);
     const v = P.clone().applyMatrix4(inv);
     const depth = -v.z;
-    const { group, posts } = BUILD[name]();
+    const built = BUILD[name]();
+    const { group, posts } = built;
     group.userData.mapThing = true;
     group.matrixAutoUpdate = false;
     const parent = objects[name];
@@ -528,6 +1076,15 @@ export function makeMapThings(scene, objects) {
       postsMesh = posts;
     }
     things[name] = { P, depth, e, group, posts: postsMesh, u: depth / FOCAL };
+    if (built.big) {
+      built.big.group.userData.mapThing = true;
+      built.big.group.matrixAutoUpdate = false;
+      parent.add(built.big.group);
+      built.big.posts.userData.thingPart = true;
+      built.big.posts.matrixAutoUpdate = false;
+      scene.add(built.big.posts);
+      things[name].big = built.big;
+    }
   }
   return things;
 }
@@ -542,6 +1099,9 @@ const _M = new THREE.Matrix4(), _S = new THREE.Vector3(), _inv = new THREE.Matri
 // seen; P and the size are always the resting camera's.
 export function placeMapThings(things, tf, camera, objects) {
   camera.updateMatrixWorld(true);
+  // the house's windows light up in one step at f594
+  const hs = things.house && things.house.group.userData.panes;
+  if (hs) for (const m of hs.meshes) m.material = tf >= 594 ? hs.lit : hs.dark;
   _cu.set(0, 1, 0).applyQuaternion(camera.quaternion);
   _cr.set(1, 0, 0).applyQuaternion(camera.quaternion);
   for (const [name, th] of Object.entries(things)) {

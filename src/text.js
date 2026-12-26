@@ -18,6 +18,9 @@ export async function loadFonts() {
     `300 96px ${FONT_SANS}`,
     `700 96px ${FONT_NAME}`,
     `800 96px ${FONT_NAME}`,
+    `500 96px Roboto, sans-serif`,
+    `700 96px Roboto, sans-serif`,
+    `800 96px Roboto, sans-serif`,
   ].map(f => document.fonts.load(f).catch(() => {}));
   await Promise.all(jobs);
   await document.fonts.ready;

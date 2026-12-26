@@ -1534,16 +1534,30 @@ function applyShot(mod, t) {
     for (const name of MAP_NAMES) {
       const g = objects[name];
       const base = mapBase.get(name) || [];
+      const th = mapThings[name];
       if (mod.map) {
-        const gateOld = (name === "banner2026" || name === "banner2027") && tf0 < 543;
+        // the 2026 gate keeps its 3D body until f543; the 2027 one swaps to the flat big gate
+        // for f526-542 and to its small model from f543 on
+        const gateOld = name === "banner2026" && tf0 < 543;
         g.children.forEach((c, i) => { c.visible = c.userData.mapThing ? false : (gateOld ? base[i] !== false : false); });
         if (name.startsWith("banner") && extras[name]) extras[name].visible = gateOld;
+        if (th && th.big) {
+          const showBig = tf0 < 543;
+          th.big.group.visible = showBig;
+          th.big.posts.visible = showBig;
+          if (showBig) { g.updateWorldMatrix(true, false); th.big.posts.matrix.copy(g.matrixWorld); }
+        }
       } else {
         g.children.forEach((c, i) => { c.visible = c.userData.mapThing ? false : base[i] !== false; });
+        if (th && th.big) { th.big.group.visible = false; th.big.posts.visible = false; }
       }
     }
     if (mod.map) placeMapThings(mapThings, tf0, camera, objects);
-    else for (const th of Object.values(mapThings)) { th.group.visible = false; if (th.posts) th.posts.visible = false; }
+    else for (const th of Object.values(mapThings)) {
+      th.group.visible = false;
+      if (th.posts) th.posts.visible = false;
+      if (th.big) { th.big.group.visible = false; th.big.posts.visible = false; }
+    }
   }
   applyGlow(t);
   // T39: the map's digits are matt gold #ac9970 until f534, fading to today's gold by f554;
