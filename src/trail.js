@@ -53,10 +53,8 @@ const BUMPS_PX = [
   [232, 962, 20, 0.45], [256, 958, 22, 0.35], [214, 1002, 20, 0.25], [470, 165, 26, 0.10],
   [570, 1040, 40, 0.10], [330, 1180, 46, 0.08], [150, 1190, 40, 0.10], [450, 1130, 40, 0.09],
 ];
-// T53: the furrow's near end per frame, and the light in it ends at z 23.72 from f550 on
-const FURROW_END = [[507, 28.4], [537, 28.4], [541, 25.3], [544, 24.2], [547, 24.05], [550, 23.98], [674, 23.95]];
+// T67: the light in the furrow ends at z 23.72 from f550 on
 const LIGHT_END = 23.72;
-const HW_STRAIGHT = 0.145, HW_WIND = 0.062;
 
 export function trailShare(tf) {
   if (tf <= TRAIL_LIGHT[0][0]) return 0;
@@ -69,18 +67,6 @@ export function trailShare(tf) {
     }
   }
   return 1;
-}
-
-function furrowEnd(tf) {
-  const T = FURROW_END;
-  if (tf <= T[0][0]) return T[0][1];
-  for (let i = 1; i < T.length; i++) {
-    if (tf <= T[i][0]) {
-      const [f0, z0] = T[i - 1], [f1, z1] = T[i];
-      return z0 + ((tf - f0) / (f1 - f0)) * (z1 - z0);
-    }
-  }
-  return T[T.length - 1][1];
 }
 
 const smooth01 = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
@@ -159,162 +145,94 @@ function extendPath(path, len) {
   return { pts, total: path.total + len, straight: path.straight };
 }
 
-// ---- T53: the painted section. Share of the half width -> factor on the snow colour. The dark
-// side was on the wrong side: the half towards the left and the far end lies in shade, the other
-// half shines. The sideways direction whose .6 x + .8 z is positive is the plus side, on the
-// whole track. Outside the band the snow colour returns to 1.
-const SECT_STRAIGHT = [
-  [-1.9, 1, 1, 1], [-1.6, 1.05, 1.05, 1.06], [-1.32, 1.17, 1.20, 1.28], [-1.14, 1.32, 1.36, 1.50],
-  [-0.95, 0.78, 0.86, 0.95], [-0.77, 0.44, 0.52, 0.64], [-0.59, 0.33, 0.41, 0.52],
-  [-0.41, 0.32, 0.40, 0.49], [-0.23, 0.34, 0.40, 0.46], [-0.05, 0.44, 0.49, 0.55],
-  [0.14, 0.74, 0.78, 0.83], [0.32, 1.05, 1.04, 1.02], [0.50, 1.49, 1.31, 1.18],
-  [0.68, 1.80, 1.55, 1.38], [0.86, 1.50, 1.41, 1.37], [1.05, 0.84, 0.83, 0.85],
-  [1.23, 0.79, 0.81, 0.85], [1.41, 0.78, 0.82, 0.87], [1.6, 0.90, 0.93, 0.97], [1.9, 1, 1, 1],
+// ---- T67: ONE crisp crumbly groove from end to end (the wide painted band, its straight piece
+// and its two banks are gone). One strip: a row every .012 m along the path, 69 columns from
+// d -.30 to +.38, d = metres to the RIGHT of the middle of the dark wall as he rides from 2026
+// towards us. The centre line is the box average of the path over +-0.18 m; RIGHT is
+// R = (T.z, 0, -T.x) of the tangent T, so on the straight piece (T = +z) the light edge sits on
+// the picture's right and no bend ever changes the sides. Colours: the windings carry a dark
+// dent (a bell of D levels, half width at half depth 2.7 + 2.6 px px of the resting picture)
+// with a light edge at its right (28 px^5 levels centred +10.5 px, bell 2.6 px), k =
+// ((207 + levels)/207) to the powers 3.7 / 3.05 / 2.6 per channel; the straight piece carries
+// the task's 13-point table AS IS as linear multipliers (decision s318: the "^2.7" reading
+// fails the map gate's groove cell); the two mix by the geometric share, and fine lines of 4%
+// run along the groove. Loose-snow heaps grow from d -.034 left and .110 right; 7000 crumbs sit
+// on both sides. TWO builds as uniforms, not geometry (uWidth / uHeapK / uEndZ): until f541 the
+// strip ends at z 24.32, from f542 at z 24.04, 1.3 times as wide and its heaps .8 as high. The
+// strip casts no shadow of its own; an unseen copy .03 lower does - its customDepthMaterial
+// carries the uEndZ discard, because the derived depth material does not run onBeforeCompile.
+const G_ROW = 0.012, G_COLS = 69, G_D0 = -0.30, G_DD = 0.01;
+const FOCAL_REST = 1718.6;
+const LN2 = Math.LN2;
+// the task's 13-point straight table, used AS IS (linear multipliers)
+const STRAIGHT_TAB = [
+  [-0.046, 1, 1, 1], [-0.038, 0.86, 0.87, 0.91], [-0.03, 0.74, 0.78, 0.85],
+  [-0.015, 0.655, 0.70, 0.79], [0, 0.58, 0.65, 0.71], [0.02, 0.585, 0.655, 0.73],
+  [0.045, 0.60, 0.665, 0.755], [0.06, 0.84, 0.84, 0.885], [0.075, 1.05, 1.03, 0.98],
+  [0.09, 1.11, 1.10, 1.03], [0.105, 1.17, 1.16, 1.07], [0.12, 1.12, 1.11, 1.05],
+  [0.135, 1, 1, 1],
 ];
-// T53 s292: the windings' factors deepened by 0.9 - at the task's numbers the painted line probed
-// 10-15/255 lighter than the original's soft dark line at f553 (x352-368, y428); the edges stay 1
-const SECT_WIND = [
-  [-1.9, 1, 1, 1], [-1.45, 0.85, 0.84, 0.86], [-0.95, 0.74, 0.75, 0.78], [-0.48, 0.67, 0.67, 0.70],
-  [0, 0.67, 0.67, 0.70], [0.48, 0.71, 0.72, 0.75], [0.95, 0.81, 0.82, 0.86], [1.45, 0.88, 0.87, 0.90],
-  [1.9, 1, 1, 1],
-];
-// the strip is built with a point every .1 of p
-const SECT_P = [];
-for (let i = 0; i <= 38; i++) SECT_P.push(Math.round((-1.9 + i * 0.1) * 100) / 100);
-function sectAt(tab, p) {
-  if (p <= tab[0][0]) return [1, 1, 1];
-  for (let i = 1; i < tab.length; i++) {
-    if (p <= tab[i][0]) {
-      const [p0, r0, g0, b0] = tab[i - 1], [p1, r1, g1, b1] = tab[i];
-      const t = (p - p0) / (p1 - p0);
+const WIND_POW = [3.7, 3.05, 2.6];
+
+// value noise on one seeded lattice: 1-D and 2-D, every call a pure function of the input
+function latticeNoise(seed) {
+  const rng = makeRng(seed);
+  const T = new Float32Array(1024);
+  for (let i = 0; i < 1024; i++) T[i] = rng.next();
+  const at = (a, b) => T[(((a * 197 + b * 313) % 1024) + 1024) % 1024];
+  return {
+    n1(x) {
+      const i = Math.floor(x), f = x - i, t = f * f * (3 - 2 * f);
+      return at(i, 0) * (1 - t) + at(i + 1, 0) * t;
+    },
+    n2(x, y) {
+      const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j;
+      const tx = fx * fx * (3 - 2 * fx), ty = fy * fy * (3 - 2 * fy);
+      const a = at(i, j), b = at(i + 1, j), c = at(i, j + 1), e = at(i + 1, j + 1);
+      return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + e * tx) * ty;
+    },
+  };
+}
+const nzHeap = latticeNoise(6701);  // f = .55 n(11,14) + .30 n(29,33) + .15 n(75,75)
+const nzFallL = latticeNoise(6702); // left falloff length, a noise of 2.6 to the metre
+const nzFallR = latticeNoise(6703); // right falloff length
+const nzLine = latticeNoise(6704);  // the fine lines across d
+
+function straightAt(d) {
+  const T = STRAIGHT_TAB;
+  if (d <= T[0][0]) return [1, 1, 1];
+  for (let i = 1; i < T.length; i++) {
+    if (d <= T[i][0]) {
+      const [p0, r0, g0, b0] = T[i - 1], [p1, r1, g1, b1] = T[i];
+      const t = (d - p0) / (p1 - p0);
       return [r0 + (r1 - r0) * t, g0 + (g1 - g0) * t, b0 + (b1 - b0) * t];
     }
   }
   return [1, 1, 1];
 }
-// the section at one sample: the two sections mixed with the blend the furrow already had before
-// the bend (sb = 0 on the windings, 1 on the straight piece); T53: the extra effect of the
-// direction (along) goes
-function sectionColor(p, sb, out) {
-  const w = sectAt(SECT_WIND, p), s = sectAt(SECT_STRAIGHT, p);
-  for (let c = 0; c < 3; c++) out[c] = w[c] + (s[c] - w[c]) * sb;
-  return out;
-}
+// the geometric share of the straight piece at arc length s
+const grooveShare = (s, sStraight) => smooth01((s - (sStraight - 0.75)) / 0.75);
+// lateral offset of column d: the straight piece lies .05 m to the LEFT of the path
+const lateral = (d, share) => (d - 0.038 * (1 - share)) * (0.46 + 0.54 * share) - 0.05 * share;
+// the heap noise f at (s along, d across), each term 0..1 to the metre
+const heapF = (s, d) =>
+  0.55 * nzHeap.n2(s * 11, d * 14) +
+  0.30 * nzHeap.n2(s * 29 + 41.7, d * 33 + 7.9) +
+  0.15 * nzHeap.n2(s * 75 + 13.3, d * 75 + 55.1);
 
-// T18e: the furrow - a flat painted band on the snow at y 0.012, vertex colours following the
-// light; both edges wander by 0.13 of the half width
-function buildFurrow(path) {
-  const { pts, straight } = path;
-  const N = pts.length;
-  const rng = makeRng(20260);
-  // correlated wander (control points every 6 samples, smoothstep)
-  const CTRL = 6;
-  const tab = [];
-  for (let i = 0; i <= Math.ceil(N / CTRL) + 1; i++) tab.push(rng.next() * 2 - 1);
-  const wander = i => {
-    const x = i / CTRL, i0 = Math.floor(x), f = x - i0, s = f * f * (3 - 2 * f);
-    return tab[i0] * (1 - s) + tab[i0 + 1] * s;
-  };
-  const C = SECT_P.length;
-  const pos = new Float32Array(N * C * 3), col = new Float32Array(N * C * 3);
-  const idx = [];
-  const cc = [0, 0, 0];
-  for (let i = 0; i < N; i++) {
-    const a0 = pts[Math.max(0, i - 1)], a1 = pts[Math.min(N - 1, i + 1)];
-    let tx = a1.x - a0.x, tz = a1.z - a0.z;
-    const tl = Math.hypot(tx, tz) || 1e-6;
-    tx /= tl; tz /= tl;
-    let px = -tz, pz = tx; // lateral; T53: the plus side is the one whose .6 x + .8 z is
-    // positive, on the whole track
-    if (px * 0.6 + pz * 0.8 < 0) { px = -px; pz = -pz; }
-    // straight-piece share: blend over the last few samples before the bend
-    const sb = smooth01((i - (straight - 3)) / 6);
-    const hw = HW_WIND + (HW_STRAIGHT - HW_WIND) * sb;
-    const w = 0.13 * wander(i);
-    for (let c = 0; c < C; c++) {
-      const p = SECT_P[c];
-      const o = (i * C + c) * 3;
-      pos[o] = pts[i].x + px * (p + w) * hw;
-      // T53: 0.006, not 0.012 - the banks' crests must stay above the painted sheet
-      pos[o + 1] = 0.006;
-      pos[o + 2] = pts[i].z + pz * (p + w) * hw;
-      sectionColor(p, sb, cc);
-      col[o] = cc[0]; col[o + 1] = cc[1]; col[o + 2] = cc[2];
-    }
-    // wound counter-clockwise seen from ABOVE (the map cameras look down on it): the other
-    // winding made the whole band a backface and culled it out of the picture
-    if (i < N - 1) for (let c = 0; c < C - 1; c++) {
-      const r0 = i * C + c, r1 = (i + 1) * C + c;
-      idx.push(r0, r0 + 1, r1, r1, r0 + 1, r1 + 1);
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  g.setAttribute("color", new THREE.BufferAttribute(col, 3));
-  g.setIndex(idx);
-  g.computeVertexNormals();
-  // the furrow is snow: no shade fill; DoubleSide so a winding slip can never navy it out
-  const m = new THREE.MeshStandardMaterial({
-    color: "#cfc3c1", vertexColors: true, roughness: 0.95,
-    side: THREE.DoubleSide, userData: { nofill: true },
-  });
-  // the near end is clipped per frame (nothing drawn beyond uEndZ)
-  m.onBeforeCompile = sh => {
-    sh.uniforms.uEndZ = { value: 28.4 };
-    sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos = (modelMatrix * vec4(position, 1.0)).xyz;");
-    sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nuniform float uEndZ;")
-      .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (vWPos.z > uEndZ) discard;")
-      // T53: the near end's last .16 m fade out - the factors go back to 1 over that span
-      .replace("#include <color_fragment>", "#include <color_fragment>\nfloat ffade = smoothstep(uEndZ - 0.16, uEndZ, vWPos.z);\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb / max(vec3(vColor), vec3(0.05)), ffade);");
-    m.userData.shader = sh;
-  };
-  const mesh = new THREE.Mesh(g, m);
-  mesh.receiveShadow = true;
-  mesh.castShadow = false;
-  mesh.frustumCulled = false;
-  mesh.userData.endZ = 28.4;
-  return mesh;
-}
-
-// ---- T53: the banks of loose snow instead of the rim's beads and crumbs (both off from f526
-// on): one low lumpy ridge per side of the furrow, a point every .02 m along and 16 across.
-// Across, v 0..1: distance from the furrow's middle = .90 half widths + v x 1.9 x W, W wandering
-// .046-.106 about five waves a metre; height = .036 x sin(pi v^.62)^1.3 x lumps, lumps = .30 +
-// .75 n(9) + .55 (n(26) - .4) + .30 (n(62) - .5), never under .05, n(k) a soft value noise with k
-// steps a metre. The weight fades 1->0 over the 3 m behind the straight piece and is 0 on the
-// windings, where the lateral offset collapses and the row sinks under the snow. From f543 on the
-// same ridge at .42 of its width and height, through a uK uniform (aOff holds the variable
-// lateral part, so no geometry is rebuilt per frame).
-function softNoise(seed, k) {
-  const rng = makeRng(seed);
-  const T = new Float32Array(4096);
-  for (let i = 0; i < 4096; i++) T[i] = rng.next();
-  const at = i => T[((i % 4096) + 4096) % 4096];
-  return s => {
-    const x = s * k, i0 = Math.floor(x), f = x - i0;
-    const t = f * f * (3 - 2 * f);
-    return at(i0) + (at(i0 + 1) - at(i0)) * t;
-  };
-}
-
-function buildBanks(path) {
-  const STEP = 0.02, AC = 16;
+function buildGroove(path) {
   const pts = path.pts;
-  // cumulative length of the 0.1 m samples; the straight piece starts at cum[straight]
   const cum = [0];
   for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1]));
   const sStraight = cum[path.straight];
-  // resample the centre line every .02 m
+  // rows every .012 m
   const rows = [pts[0].clone()];
   let carry = 0;
   for (let i = 1; i < pts.length; i++) {
     let a = pts[i - 1], b = pts[i];
     let seg = b.distanceTo(a);
-    while (carry + seg >= STEP) {
-      const need = STEP - carry, f = need / seg;
+    while (carry + seg >= G_ROW) {
+      const need = G_ROW - carry, f = need / seg;
       const nx = a.x + (b.x - a.x) * f, nz = a.z + (b.z - a.z) * f;
       rows.push(new THREE.Vector3(nx, 0, nz));
       a = new THREE.Vector3(nx, 0, nz);
@@ -323,104 +241,239 @@ function buildBanks(path) {
     }
     carry += seg;
   }
-  const R = rows.length;
-  const n9 = softNoise(5301, 9), n26 = softNoise(5302, 26), n62 = softNoise(5303, 62);
-  // T53 s292: a short-scale lump (120 steps a metre) so the crest reads as a run of crusty
-  // mounds like the original's at f528's close range; height only, W stays constant
-  const n120 = softNoise(5304, 120);
-  const base = new Float32Array(R * AC * 3);
-  const meshes = [];
-  for (const side of [-1, 1]) {
-    const pos = new Float32Array(R * AC * 3), off = new Float32Array(R * AC * 3);
-    const idx = [];
-    for (let i = 0; i < R; i++) {
-      const s = i * STEP;
-      const wgt = smooth01((s - (sStraight - 3)) / 3);
-      const a0 = rows[Math.max(0, i - 1)], a1 = rows[Math.min(R - 1, i + 1)];
-      let tx = a1.x - a0.x, tz = a1.z - a0.z;
-      const tl = Math.hypot(tx, tz) || 1e-6;
-      tx /= tl; tz /= tl;
-      let px = -tz, pz = tx;
-      if (px * 0.6 + pz * 0.8 < 0) { px = -px; pz = -pz; }
-      // T53 s291: W constant 0.076, NOT the task's .046-.106 five-waves-a-metre wander: the
-      // wander moves the outer columns laterally up to 3.6 cm per 2 cm row and the whole ridge
-      // edge reads as sawtooth teeth at 4x (verified by isolation renders: constant W smooth,
-      // sine W teeth). The width stays inside the task's range as its mean.
-      const W = 0.076;
-      // T53: the task's lumps (never under .05) swings 0.05..1.5 over a 3.6 cm crest: between
-      // the lumps the ridge sinks under the snow and the painted band and each segment end
-      // reads as a tooth at 4x (seen on f537/f546/f553). The same formula remapped onto
-      // 0.5..1 keeps its wandering but the ridge stays one continuous low bank.
-      const raw = 0.30 + 0.75 * n9(s) + 0.55 * (n26(s) - 0.4) + 0.30 * (n62(s) - 0.5) + 0.34 * (n120(s) - 0.5);
-      // T53 s292: the swing raised to 0.35..1.10 - at 0.5..1 the ridge read as one smooth pipe
-      // at f528's close range; the original's bank is a run of loose mounds (height lumps only,
-      // W still constant, so no teeth)
-      const lumps = 0.35 + 0.75 * Math.min(1, Math.max(0, (raw - 0.05) / 1.48));
-      for (let j = 0; j < AC; j++) {
-        const v = j / (AC - 1);
-        const lat = v * 1.9 * W * wgt;
-        const dist = 0.90 * HW_STRAIGHT + lat;
-        // T53: sin(pi v), not sin(pi v^.62): the .62 exponent made a near-vertical cliff at
-        // both edges whose fin normals read as sawtooth teeth at map distance; the rounded
-        // hill keeps the same height, width and lumps
-        const h = 0.036 * Math.pow(Math.sin(Math.PI * v), 1.3) * lumps;
-        const o = (i * AC + j) * 3;
-        pos[o] = rows[i].x + px * side * dist;
-        // T53: the outer third sinks under the snow: at y = 0 exactly the outer edge was
-        // coplanar with the ground plane and z-fought in lumps-wide patches that read as
-        // sawtooth teeth; a smooth sink kills the fight without a visible step
-        const sink = 0.006 * smooth01((v - 0.65) / 0.35);
-        pos[o + 1] = h * wgt - sink - 0.008 * (1 - wgt);
-        pos[o + 2] = rows[i].z + pz * side * dist;
-        off[o] = px * side * lat;
-        off[o + 2] = pz * side * lat;
-        // T53: a thin base over the painted band, held out of the uK scale in aBase: the
-        // visible inner edge of the ridge is then its geometric edge, not the wiggling
-        // crossing of the band plane (that crossing read as sawtooth teeth at 4x). It carries
-        // the weight, so the windings sink with everything else.
-        base[o + 1] = wgt * 0.008 * (1 - v * v * v);
-      }
-      if (i < R - 1) for (let j = 0; j < AC - 1; j++) {
-        const a = i * AC + j, b = a + 1, c = (i + 1) * AC + j, e = c + 1;
-        idx.push(a, b, c, b, e, c);
+  const N = rows.length;
+  // the centre: the box average of the path over +-0.18 m (15 rows each side)
+  const Cx = new Float32Array(N), Cz = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    let x = 0, z = 0, n = 0;
+    for (let j = Math.max(0, i - 15); j <= Math.min(N - 1, i + 15); j++) { x += rows[j].x; z += rows[j].z; n++; }
+    Cx[i] = x / n; Cz[i] = z / n;
+  }
+  // tangent, the picture-right R = (T.z, 0, -T.x), turn over a +-0.3 m window
+  const Tx = new Float32Array(N), Tz = new Float32Array(N), TH = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const a = Math.max(0, i - 1), b = Math.min(N - 1, i + 1);
+    let tx = Cx[b] - Cx[a], tz = Cz[b] - Cz[a];
+    const tl = Math.hypot(tx, tz) || 1e-6;
+    Tx[i] = tx / tl; Tz[i] = tz / tl;
+    TH[i] = Math.atan2(tz, tx);
+  }
+  const turnAt = i => {
+    const i0 = Math.max(0, i - 25), i1 = Math.min(N - 1, i + 25);
+    let d = TH[i1] - TH[i0];
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    return Math.max(-1, Math.min(1, d / Math.max(1e-6, (i1 - i0) * G_ROW)));
+  };
+  // per-row constants
+  const share = new Float32Array(N), mpp = new Float32Array(N);
+  const px = new Float32Array(N), pz = new Float32Array(N), D = new Float32Array(N);
+  const hw = new Float32Array(N), edgeC = new Float32Array(N), edgeW = new Float32Array(N);
+  const floorY = new Float32Array(N), sinkW = new Float32Array(N);
+  const fLenL = new Float32Array(N), fLenR = new Float32Array(N), edge = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const s = i * G_ROW;
+    share[i] = grooveShare(s, sStraight);
+    mpp[i] = Math.hypot(Cx[i] - CAM_POS[0], CAM_POS[1], Cz[i] - CAM_POS[2]) / FOCAL_REST;
+    px[i] = Tz[i]; pz[i] = -Tx[i];
+    const tn = turnAt(i);
+    D[i] = 1.35 * (16 + 6.5 * pz[i] + 20 * px[i] * px[i] + 14 * tn * px[i] * px[i]);
+    hw[i] = (2.7 + 2.6 * px[i] * px[i]) * mpp[i];
+    edgeC[i] = 10.5 * mpp[i];
+    edgeW[i] = 2.6 * mpp[i];
+    edge[i] = px[i] > 0 ? 28 * Math.pow(px[i], 5) : 0;
+    floorY[i] = 0.0025 + 0.0095 * share[i];
+    sinkW[i] = 0.08 - 0.05 * share[i];
+    fLenL[i] = 0.035 + 0.075 * nzFallL.n1(s * 2.6);
+    fLenR[i] = 0.04 + 0.10 * nzFallR.n1(s * 2.6);
+  }
+  // the surface at one (row, column): floor + the soft sink at both edges + the heap
+  const sp = { base: 0, heap: 0, fall: 0 };
+  const surfParts = (i, d) => {
+    const w = sinkW[i];
+    const t = Math.max(smooth01((-0.075 - d) / w), smooth01((d - 0.160) / w));
+    sp.base = floorY[i] + (-0.012 - floorY[i]) * t;
+    let fall = 0;
+    if (d <= -0.034) { const u = (-0.034 - d) / fLenL[i]; fall = Math.max(0, 1 - u * u); }
+    else if (d >= 0.110) { const u = (d - 0.110) / fLenR[i]; fall = Math.max(0, 1 - u * u); }
+    sp.fall = fall;
+    const sh = share[i];
+    sp.heap = (0.005 + (0.030 + 0.034 * sh) * Math.max(0, heapF(i * G_ROW, d) - 0.32 + 0.10 * sh))
+      * (0.62 + 0.38 * sh) * fall;
+    return sp.base + sp.heap;
+  };
+  const surfY = (i, d) => surfParts(i, d);
+  // the strip
+  const NV = N * G_COLS;
+  const nor = new Float32Array(NV * 3);
+  const col = new Float32Array(NV * 3), aBase = new Float32Array(NV * 3), aOff = new Float32Array(NV * 3);
+  const S = new Float32Array(NV * 3), fallW = new Float32Array(NV);
+  for (let i = 0; i < N; i++) {
+    const sh = share[i];
+    for (let c = 0; c < G_COLS; c++) {
+      const d = G_D0 + c * G_DD;
+      const L = lateral(d, sh);
+      const o = (i * G_COLS + c) * 3;
+      surfParts(i, d);
+      S[o] = Cx[i] + Tz[i] * L;
+      S[o + 1] = sp.base + sp.heap;
+      S[o + 2] = Cz[i] - Tx[i] * L;
+      fallW[i * G_COLS + c] = sp.fall;
+      aBase[o] = Cx[i]; aBase[o + 1] = sp.base; aBase[o + 2] = Cz[i];
+      aOff[o] = Tz[i] * L; aOff[o + 1] = sp.heap; aOff[o + 2] = -Tx[i] * L;
+      // colour: windings (dent + light edge) mixed with the straight table by share
+      const q1 = d / hw[i], q2 = (d - edgeC[i]) / edgeW[i];
+      const lv = -D[i] * Math.exp(-LN2 * q1 * q1) + edge[i] * Math.exp(-LN2 * q2 * q2);
+      const kk = (207 + lv) / 207;
+      const sw = straightAt(d);
+      const fl = 1 + 0.08 * (nzLine.n1(d * 70) - 0.5);
+      for (let c3 = 0; c3 < 3; c3++) {
+        const kw = Math.pow(kk, WIND_POW[c3]);
+        col[o + c3] = (kw + (sw[c3] - kw) * sh) * fl;
       }
     }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    g.setAttribute("aOff", new THREE.BufferAttribute(off, 3));
-    g.setAttribute("aBase", new THREE.BufferAttribute(base, 3));
-    g.setIndex(idx);
-    g.computeVertexNormals();
-    const m = new THREE.MeshStandardMaterial({
-      color: 0xe2d8d6, roughness: 1, metalness: 0, side: THREE.DoubleSide,
-      // T53: back faces into the shadow map only - with both faces the ridge's own top
-      // shadowed itself in blue acne triangles along the steep inner slopes
-      shadowSide: THREE.BackSide, userData: { nofill: true },
-    });
-    let uKcur = 1;
-    m.onBeforeCompile = sh => {
-      sh.uniforms.uK = { value: uKcur };
-      // T53 s292: the banks end where the furrow's near end is. Past the 2027 gate the original
-      // shows plain snow; our unclipped banks left two hard white rails below the gate (f553)
-      sh.uniforms.uEndZ = { value: 28.4 };
-      sh.vertexShader = sh.vertexShader
-        .replace("#include <common>", "#include <common>\nattribute vec3 aOff;\nattribute vec3 aBase;\nuniform float uK;\nuniform float uEndZ;\nvarying vec3 vWPos;")
-        .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed += aOff * (uK - 1.0);\ntransformed.y *= uK;\ntransformed.y += aBase.y;\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;");
-      sh.fragmentShader = sh.fragmentShader
-        .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nuniform float uEndZ;")
-        .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (vWPos.z > uEndZ) discard;");
-      m.userData.shader = sh;
-    };
-    const mesh = new THREE.Mesh(g, m);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    mesh.frustumCulled = false;
-    mesh.userData.thingPart = true;
-    mesh.userData.setK = k => { uKcur = k; if (m.userData.shader) m.userData.shader.uniforms.uK.value = k; };
-    mesh.userData.setEndZ = z => { if (m.userData.shader) m.userData.shader.uniforms.uEndZ.value = z; };
-    meshes.push(mesh);
   }
-  return meshes;
+  // normals: the full tilt inside the heap zone, 15% of it on the floor
+  for (let i = 0; i < N; i++) {
+    const i0 = Math.max(0, i - 1) * G_COLS, i1 = Math.min(N - 1, i + 1) * G_COLS;
+    const ic = i * G_COLS;
+    for (let c = 0; c < G_COLS; c++) {
+      const c0 = Math.max(0, c - 1), c1 = Math.min(G_COLS - 1, c + 1);
+      const o = (ic + c) * 3;
+      const ax = S[(i1 + c) * 3] - S[(i0 + c) * 3];
+      const ay = S[(i1 + c) * 3 + 1] - S[(i0 + c) * 3 + 1];
+      const az = S[(i1 + c) * 3 + 2] - S[(i0 + c) * 3 + 2];
+      const bx = S[(ic + c1) * 3] - S[(ic + c0) * 3];
+      const by = S[(ic + c1) * 3 + 1] - S[(ic + c0) * 3 + 1];
+      const bz = S[(ic + c1) * 3 + 2] - S[(ic + c0) * 3 + 2];
+      let nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+      const nl = Math.hypot(nx, ny, nz) || 1e-6;
+      nx /= nl; ny /= nl; nz /= nl;
+      const tilt = 0.15 + 0.85 * fallW[ic + c];
+      const vx = nx * tilt, vy = ny * tilt + (1 - tilt), vz = nz * tilt;
+      const vl = Math.hypot(vx, vy, vz) || 1e-6;
+      nor[o] = vx / vl; nor[o + 1] = vy / vl; nor[o + 2] = vz / vl;
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(S, 3));
+  g.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+  g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  g.setAttribute("aBase", new THREE.BufferAttribute(aBase, 3));
+  g.setAttribute("aOff", new THREE.BufferAttribute(aOff, 3));
+  const idx = [];
+  for (let i = 0; i < N - 1; i++) for (let c = 0; c < G_COLS - 1; c++) {
+    const r0 = i * G_COLS + c, r1 = (i + 1) * G_COLS + c;
+    // wound counter-clockwise seen from ABOVE (the map cameras look down on it): the other
+    // winding made the whole strip back-facing - culled under FrontSide and, under DoubleSide,
+    // lit with the normal flipped, which read as a near-black blue band
+    idx.push(r0, r1, r0 + 1, r1, r1 + 1, r0 + 1);
+  }
+  g.setIndex(idx);
+  g.computeBoundingSphere();
+  // the three shared uniform objects: one write in update() reaches strip, copy and depth
+  const uEndZ = { value: 24.32 }, uWidth = { value: 1 }, uHeapK = { value: 1 };
+  const inject = sh => {
+    sh.uniforms.uEndZ = uEndZ;
+    sh.uniforms.uWidth = uWidth;
+    sh.uniforms.uHeapK = uHeapK;
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", "#include <common>\nattribute vec3 aBase;\nattribute vec3 aOff;\nuniform float uWidth;\nuniform float uHeapK;\nvarying vec3 vWPos;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed = aBase + vec3(aOff.x * uWidth, aOff.y * uHeapK, aOff.z * uWidth);\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nuniform float uEndZ;")
+      .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (vWPos.z > uEndZ) discard;");
+  };
+  const stripMat = new THREE.MeshStandardMaterial({
+    color: "#cfc3c1", vertexColors: true, roughness: 1, metalness: 0,
+    side: THREE.DoubleSide, userData: { nofill: true },
+  });
+  stripMat.onBeforeCompile = sh => {
+    inject(sh);
+    // the near end's last .26 m fade out - the factors go back to 1 over that span
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <color_fragment>", "#include <color_fragment>\nfloat ffade = smoothstep(uEndZ - 0.26, uEndZ, vWPos.z);\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb / max(vec3(vColor), vec3(0.05)), ffade);");
+  };
+  const strip = new THREE.Mesh(g, stripMat);
+  strip.receiveShadow = true;
+  strip.castShadow = false;
+  strip.frustumCulled = false;
+  // the unseen copy: colour and depth unwritten, .03 lower, and it casts the groove's shadow
+  const copyMat = new THREE.MeshStandardMaterial({
+    color: "#cfc3c1", roughness: 1, metalness: 0,
+    side: THREE.DoubleSide, colorWrite: false, depthWrite: false, userData: { nofill: true },
+  });
+  copyMat.onBeforeCompile = inject;
+  const copy = new THREE.Mesh(g, copyMat);
+  copy.position.y = -0.03;
+  copy.castShadow = true;
+  copy.receiveShadow = false;
+  copy.frustumCulled = false;
+  copy.userData.thingPart = true;
+  const depthMat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  depthMat.onBeforeCompile = inject;
+  copy.customDepthMaterial = depthMat;
+  // the crumbs: one InstancedMesh over an icosahedron, matrices rebuilt when the build switches
+  const CR = 7000;
+  const crumbMat = new THREE.MeshStandardMaterial({
+    color: "#cfc3c1", roughness: 1, metalness: 0, userData: { nofill: true },
+  });
+  crumbMat.onBeforeCompile = sh => {
+    sh.uniforms.uEndZ = uEndZ;
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;");
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nuniform float uEndZ;")
+      .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (vWPos.z > uEndZ) discard;");
+  };
+  const crumbs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), crumbMat, CR);
+  crumbs.frustumCulled = false;
+  crumbs.castShadow = false;
+  crumbs.receiveShadow = true;
+  const rng = makeRng(6705);
+  const windRows = [], straightRows = [];
+  for (let i = 0; i < N; i++) (share[i] < 0.5 ? windRows : straightRows).push(i);
+  const crumb = [];
+  for (let j = 0; j < CR; j++) {
+    // in clumps by the same noise: rejection on f - a candidate is redrawn until f takes it
+    let i = 0, d = 0;
+    for (;;) {
+      const pool = rng.next() < 0.8 ? windRows : straightRows;
+      i = pool.length ? pool[(rng.next() * pool.length) | 0] : (N - 1) >> 1;
+      const side = rng.next() < 0.5 ? -1 : 1;
+      const u = rng.next();
+      d = side < 0 ? -0.045 - 0.035 * Math.pow(u, 1.6) : 0.120 + 0.04 * Math.pow(u, 1.6);
+      if (rng.next() <= heapF(i * G_ROW, d)) break;
+    }
+    const r = rng.next();
+    const rad = 0.0036 + 0.019 * Math.pow(r, 3.2);
+    crumb.push({
+      i, d, rad,
+      a: 0.55 + 0.9 * rng.next(), b: 0.55 + 0.9 * rng.next(), c: 0.55 + 0.9 * rng.next(),
+      yaw: rng.next() * Math.PI * 2,
+      y: surfY(i, d),
+    });
+  }
+  const M4 = new THREE.Matrix4(), QT = new THREE.Quaternion(), PV = new THREE.Vector3(),
+    SV = new THREE.Vector3(), EU = new THREE.Euler();
+  function rebuildCrumbs(wf) {
+    for (let j = 0; j < CR; j++) {
+      const k = crumb[j];
+      const L = lateral(k.d, share[k.i]) * wf;
+      PV.set(Cx[k.i] + Tz[k.i] * L, k.y + (2 / 3) * k.rad * k.b, Cz[k.i] - Tx[k.i] * L);
+      QT.setFromEuler(EU.set(0, k.yaw, 0));
+      SV.set(k.rad * k.a, k.rad * k.b, k.rad * k.c);
+      M4.compose(PV, QT, SV);
+      crumbs.setMatrixAt(j, M4);
+    }
+    crumbs.instanceMatrix.needsUpdate = true;
+  }
+  rebuildCrumbs(1);
+  return {
+    strip, copy, crumbs, stripMat, crumbMat, rebuildCrumbs,
+    uniforms: { uEndZ, uWidth, uHeapK }, N, share, lateral, surfY,
+  };
 }
 
 // ---- the additive lit ribbon (core + wide glow), lit where aS < uShare
@@ -848,7 +901,8 @@ export function makeTrail() {
   const path = buildPath();
   const group = new THREE.Group();
   const gpath = extendPath(path, 4.6);
-  const furrow = buildFurrow(gpath);
+  // T67: one crisp crumbly groove from end to end (strip + unseen shadow copy + crumbs)
+  const groove = buildGroove(gpath);
   // T55: the light in the furrow, three ribbons: core half width 0.045 (1.6 1.25 .8) falling
   // .7, glow 0.12 (1.3 .806 .286) falling 3.2, wide 0.36 (1 .52 .17) x .55 falling 1.4; from
   // 634 the core cools to (1.04 .75 .40) and the glow to .8 of itself
@@ -859,10 +913,10 @@ export function makeTrail() {
   const beads = buildBeads(gpath);
   const stars = buildStars();
   const strings = buildStringLights();
-  const banks = buildBanks(gpath);
-  group.add(furrow, core, glow, wide, sparks, beads, stars, strings, ...banks);
+  group.add(groove.strip, groove.copy, groove.crumbs, core, glow, wide, sparks, beads, stars, strings);
   group.visible = false;
   let labels = null;
+  let crumbBuild = -1;
   const labelGroup = new THREE.Group();
   group.add(labelGroup);
 
@@ -871,16 +925,17 @@ export function makeTrail() {
     // before that shot 15 carries its own furrow (src/s15fx.js, f503-525)
     group.visible = tf >= 526;
     if (!group.visible) return;
-    const endZ = furrowEnd(tf);
-    furrow.material.transparent = true;
-    furrow.material.opacity = smooth01((tf - 517) / 4);
-    if (snowColor) furrow.material.color.copy(snowColor);
-    const sh = furrow.material.userData.shader;
-    if (sh) sh.uniforms.uEndZ.value = endZ;
-    // T53: the banks run full width until f543, then .42 of width and height
-    const k = tf >= 543 ? 0.42 : 1;
-    for (const b of banks) { b.userData.setK(k); b.userData.setEndZ(endZ); }
-    // T53: from f550 the light in the furrow ends at z 23.72 (the furrow band keeps furrowEnd)
+    // T67: TWO builds as uniforms, not geometry - until f541 the strip ends at z 24.32, from
+    // f542 on at z 24.04, 1.3 times as wide and its heaps .8 as high; the crumbs follow the
+    // width (their matrices are rebuilt when the build switches)
+    const build = tf >= 542 ? 1 : 0;
+    groove.uniforms.uEndZ.value = build ? 24.04 : 24.32;
+    groove.uniforms.uWidth.value = build ? 1.3 : 1;
+    groove.uniforms.uHeapK.value = build ? 0.8 : 1;
+    if (build !== crumbBuild) { crumbBuild = build; groove.rebuildCrumbs(build ? 1.3 : 1); }
+    if (snowColor) { groove.stripMat.color.copy(snowColor); groove.crumbMat.color.copy(snowColor); }
+    const endZ = groove.uniforms.uEndZ.value;
+    // from f550 the light in the furrow ends at z 23.72 (the groove strip keeps uEndZ)
     const lightEnd = tf >= 550 ? LIGHT_END : endZ;
     const share = trailShare(tf);
     const focal = (H / 2) / Math.tan((camera.fov * Math.PI) / 360);

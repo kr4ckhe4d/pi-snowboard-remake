@@ -6001,3 +6001,16 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   luminance ~.64) it renders dL* ~6 and passes. The windings' powers (k^3.7/3.05/2.6, k =
   (207+levels)/207) give luminance ~.43 at D ~ 49 levels = dL* ~8 AS TYPED. Decision: straight
   table as-is, windings with their typed powers; re-probe f560 after the rebuild (dL* 7-10).
+
+## s319 (T67 groove rebuild)
+- The groove strip's triangles are wound (r0, r1, r0+1, r1, r1+1, r0+1) - counter-clockwise seen
+  from ABOVE. The old furrow's order (r0, r0+1, r1, ...) was only front-facing under its old
+  lateral rule; under the new R = (T.z, 0, -T.x) it made the strip back-facing: DoubleSide lit it
+  with the flipped normal (a near-black blue band, dL* ~70) and FrontSide culled it entirely
+  (proved by a material-swap eval: basic red invisible, standard dark). Fixed and re-stilled.
+- The straight table stays AS IS (s318); the windings' typed powers stay typed for now - the
+  f560 ring-median dL* profile and the map gate have NOT been re-measured since the rebuild
+  (single darkest pixel on the straight piece reads L* 46 vs snow 82 at --samples 4, but that is
+  the edge line, not the ring median). Measure before rescaling anything.
+- The shadow copy casts through a customDepthMaterial carrying the same inject() (the derived
+  depth material does not run onBeforeCompile); crumbs clip at uEndZ in their own onBeforeCompile.
