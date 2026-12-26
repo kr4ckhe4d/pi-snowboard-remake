@@ -222,11 +222,17 @@ for (const name of ["banner2026", "banner2027"]) {
 // F.objects[name], and a lip 0.06 to 0.10 wide would widen every measured box by a fifth. Each
 // lip is its own group whose transform is copied from the thing every frame and lifted back to
 // the snow line, since the thing itself sinks into the snow.
+// T18f s218 (outside recipe, tried in a copy): ONE closed ring of snow per thing drawn with THE
+// GROUND'S OWN MATERIAL, so it carries the same grain and shade and nobody sees where it ends -
+// lumps read as a row of white pebbles. 96 steps round, 8 outwards; the inner edge at 0.97 of the
+// foot's outline (an ellipse of the measured half widths; a superellipse of exponent 9 for the
+// gift and the house); width 0.14 x (0.6 + 0.8 w1) and height 0.040 x (0.55 + 0.9 w2) at the
+// thing, falling to 0 outwards as the smoothstep f f (3 - 2 f); w1 and w2 are sums of three sine
+// waves with 3, 7 and 13 bumps round the ring (weights 0.4 0.35 0.25).
 const lips = {};
 {
   const rng = makeRng(4187);
-  const blob = new THREE.SphereGeometry(0.5, 10, 8);
-  const lipMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(SNOW_COLOR), roughness: 1 });
+  const NA = 96, NR = 8;
   const v = new THREE.Vector3();
   for (const name of Object.keys(SINK_SHARE)) {
     const g = objects[name];
@@ -245,21 +251,47 @@ const lips = {};
     });
     const rx = Math.max(0.1, (x2 - x1) / 2), rz = Math.max(0.1, (z2 - z1) / 2);
     const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
-    const n = 26;
-    const im = new THREE.InstancedMesh(blob, lipMat, n);
-    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sv = new THREE.Vector3(), pv = new THREE.Vector3();
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2 + rng.range(-0.10, 0.10);
-      const j = rng.range(0.90, 1.02);
-      // wide, low, half-buried lumps so the ring reads as one crumbly lip, not a row of eggs
-      const w = rng.range(0.09, 0.14), h = rng.range(0.035, 0.055);
-      pv.set(cx + Math.cos(a) * rx * j, h * 0.10, cz + Math.sin(a) * rz * j);
-      e.set(0, rng.range(0, 3), 0);
-      q.setFromEuler(e);
-      sv.set(w, h, w);
-      m4.compose(pv, q, sv);
-      im.setMatrixAt(i, m4);
+    const sup = name === "gift" || name === "house" ? 9 : 0;
+    const outline = t => {
+      const c = Math.cos(t), s = Math.sin(t);
+      if (!sup) return [rx * c, rz * s];
+      const e = 2 / sup;
+      return [rx * Math.sign(c) * Math.abs(c) ** e, rz * Math.sign(s) * Math.abs(s) ** e];
+    };
+    // w1/w2: three sine waves (3, 7, 13 bumps, weights 0.4 0.35 0.25) each in 0..1
+    const p1 = rng.range(0, 6.28), p2 = rng.range(0, 6.28), p3 = rng.range(0, 6.28);
+    const wave = (t, p, k) => 0.5 + 0.5 * Math.sin(k * t + p);
+    const w1 = t => 0.4 * wave(t, p1, 3) + 0.35 * wave(t, p2, 7) + 0.25 * wave(t, p3, 13);
+    const w2 = t => 0.4 * wave(t, p2 + 2.1, 3) + 0.35 * wave(t, p3 + 1.3, 7) + 0.25 * wave(t, p1 + 4.2, 13);
+    const pos = [], idx = [];
+    for (let j = 0; j <= NR; j++) {
+      const fo = j / NR;                     // 0 at the thing, 1 at the outer edge
+      const fall = (1 - fo) * (1 - fo) * (3 - 2 * (1 - fo));  // smoothstep: 1 at the thing, 0 outside
+      for (let i = 0; i <= NA; i++) {
+        const t = (i % NA) / NA * Math.PI * 2;
+        const [ox, oz] = outline(t);
+        const dl = Math.hypot(ox, oz) || 1;
+        const dx = ox / dl, dz = oz / dl;
+        const w = 0.14 * (0.6 + 0.8 * w1(t));
+        const h = 0.040 * (0.55 + 0.9 * w2(t)) * fall;
+        pos.push(cx + ox * 0.97 + dx * w * fo, h, cz + oz * 0.97 + dz * w * fo);
+      }
     }
+    for (let j = 0; j < NR; j++) for (let i = 0; i < NA; i++) {
+      const a = j * (NA + 1) + i, b = a + 1, c = a + NA + 1, d = c + 1;
+      idx.push(a, b, c, c, b, d);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    // the ground's map/normalMap tile through uv * repeat (9 and 70): uv = world xz / 800 is
+    // exactly the CircleGeometry(400) mapping, so the ring carries the ground's grain and
+    // warm/cool patches at the same scale (the shader's fine grain is world-anchored anyway)
+    const uvs = [];
+    for (let i = 0; i < pos.length; i += 3) uvs.push(pos[i] / 800, -pos[i + 2] / 800);
+    geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    const im = new THREE.Mesh(geo, ground.material);
     im.receiveShadow = true;
     im.frustumCulled = false;
     const lp = new THREE.Group();
