@@ -371,7 +371,10 @@ export function makeCapybara() {
   body.userData.hem = hemMark;
   const collar = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 8, 20), mat(C.hood, 0.85));
   collar.rotation.x = Math.PI / 2;
-  collar.position.y = 0.487;
+  // T15w2: the collar sat AT the chin - from a high camera its ring (z +-0.107) crossed the
+  // lower head box in front of the muzzle (the portrait's indigo cells). It hangs below the chin
+  // now, at the neck the jacket lathe closes with
+  collar.position.y = 0.45;
   body.add(collar);
 
   // silver zip: tube following the front surface, plus a pull at the top
@@ -395,12 +398,12 @@ export function makeCapybara() {
   // white drawcords hanging from the collar
   for (const s of [-1, 1]) {
     const cord = new THREE.Mesh(new THREE.CapsuleGeometry(0.006, 0.06, 3, 6), mat(C.white, 0.8));
-    cord.position.set(s * 0.045, 0.415, 0.142);
+    cord.position.set(s * 0.045, 0.385, 0.142);
     cord.rotation.z = s * 0.12;
     cord.rotation.x = -0.12;
     body.add(cord);
     const tip = new THREE.Mesh(new THREE.SphereGeometry(0.009, 8, 6), mat(C.white, 0.8));
-    tip.position.set(s * 0.041, 0.382, 0.138);
+    tip.position.set(s * 0.041, 0.352, 0.138);
     body.add(tip);
   }
   // slanted zip pockets
@@ -927,7 +930,9 @@ export function unifyRider(rider, camPos, chestDeg, follow) {
   // is RIDER_BASE * bd at this point (the ground trick's k is applied after unifyRider and cancels
   // in reach()[3] anyway), so this is scale-consistent and identical to the old value at bd = 1.
   const sW = rider.root.scale.x * rider.body.scale.x;
-  const torsoW = ud.torso * sW, legMax = LEG_LEN * sW, legMin = legMax * 0.5;
+  // T15w2: the legs fold to a FIFTH of their length instead of a half - at half, the hips sat so
+  // high the jacket collar came over the chin in the frames where the head is close to the board
+  const torsoW = ud.torso * sW, legMax = LEG_LEN * sW, legMin = legMax * 0.2;
   const midL = _w1.copy(ud.cBL); rider.boots.bootL.localToWorld(midL);
   const midR = _w2.copy(ud.cBR); rider.boots.bootR.localToWorld(midR);
   const M = _w3.addVectors(midL, midR).multiplyScalar(0.5);
@@ -942,16 +947,20 @@ export function unifyRider(rider, camPos, chestDeg, follow) {
   const Lmin = legMin + torsoW, Lmax = legMax + torsoW;
   let leg, X;
   if (D < Lmin) {
-    // even half-length legs are too short: slide the head along its own line of sight until the
-    // length fits. The ray has two sides; take the one that keeps the jacket's axis (M->head)
-    // closer to the board's upright, so a ray that passes the boots sideways does not lay the
-    // jacket flat (the legs gate's q2). |X-M| is Lmin on both sides, so comparing the dots of
-    // (X-M) with boardUp is comparing the angles: (cam-M).bu + s*(d.bu), and s differs by the
-    // slide on the sign of d.bu alone.
+    // even fifth-length legs are too short: slide the head along its own line of sight until the
+    // length fits. T15w2: prefer the NEAR side (the head towards the camera) so the jacket stays
+    // behind the chin; if that lays the jacket more than 60 deg from the board's upright, take the
+    // other side instead (the old upright-closer rule).
     leg = legMin;
     const bu = _w13.setFromMatrixColumn(rider.board.matrixWorld, 1).normalize();
-    const side = d.dot(bu) >= 0 ? 1 : -1;
-    const s = s0 + side * Math.sqrt(Math.max(0, Lmin * Lmin - D * D) / dd);
+    const root = Math.sqrt(Math.max(0, Lmin * Lmin - D * D) / dd);
+    const tiltOf = (s) => {
+      const Xc = _w7.copy(camPos).addScaledVector(d, Math.max(0, s));
+      const uc = _w8.subVectors(Xc, M).normalize();
+      return Math.acos(Math.max(-1, Math.min(1, uc.dot(bu))));
+    };
+    const side = tiltOf(s0 - root) <= 1.0472 ? -1 : (tiltOf(s0 + root) < tiltOf(s0 - root) ? 1 : -1);
+    const s = s0 + side * root;
     X = _w7.copy(camPos).addScaledVector(d, Math.max(0, s));
   } else if (D < Lmax) { leg = D - torsoW; X = _w7.copy(P); }
   else { leg = legMax; X = _w7.copy(P); } // legs straight, head as close as the ray gets
@@ -1110,14 +1119,16 @@ export function bridgeLegs(rider, useBase) {
       const L = _bd.length() || 1e-6;
       lg.position.copy(_ba);
       lg.quaternion.setFromUnitVectors(_DOWN, _bd.multiplyScalar(1 / L));
-      lg.scale.set(1, Math.min(L, LMAX * 1.02) / LEG_LEN, 1);
+      // T15w2: the trouser folds to a fifth of its length at most-compressed, not less
+      lg.scale.set(1, Math.max(0.2, Math.min(L, LMAX * 1.02) / LEG_LEN), 1);
     } else {
       rider.body.worldToLocal(_bv);
       _bd.set(_bv.x - hx, _bv.y - (HIP_Y + tuckY), _bv.z);
       const L = _bd.length() || 1e-6;
       lg.position.set(hx, HIP_Y + tuckY, 0);
       lg.quaternion.setFromUnitVectors(_DOWN, _bd.multiplyScalar(1 / L));
-      lg.scale.set(1, Math.min(L, LMAX * 1.02) / LEG_LEN, 1);
+      // T15w2: same fifth-of-length floor as the base branch
+      lg.scale.set(1, Math.max(0.2, Math.min(L, LMAX * 1.02) / LEG_LEN), 1);
     }
   }
   rider.body.position.y += tuckY;
