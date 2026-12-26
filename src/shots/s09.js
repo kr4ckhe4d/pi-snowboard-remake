@@ -157,7 +157,11 @@ export default {
     // gate measures sx 1 only, so row width is free to grow. Dark fir area grows with it (trees
     // gate margin was 17.4 vs 11.1).
     { t: "tree", p: [-4.0, -8], s: 3.6, sx: 1.25, y: -0.6, nosh: true }, { t: "tree", p: [-2.6, -11], s: 3.8, sx: 1.25, y: -0.6, nosh: true },
-    { t: "tree", p: [-1.2, -14], s: 3.6, sx: 1.23, y: -0.6, nosh: true }, { t: "tree", p: [0.4, -17], s: 3.5, sx: 1.2, y: -0.6, nosh: true },
+    // T18a s210: the three centre-left trees moved LEFT (-1.2->-2.3, 0.4->-2.0, and the row-B
+    // 0.6->2.6 moved right): at f264-272 the original's centre-left is open snow (the hill of
+    // T18b will stand there) while its left edge keeps one tree cluster; the shift keeps them
+    // on the original's left trees at f240-258 (forest k was 0.75, the f264/272 frames 0.64/0.59)
+    { t: "tree", p: [-2.3, -14], s: 3.6, sx: 1.23, y: -0.6, nosh: true }, { t: "tree", p: [-2.0, -17], s: 3.5, sx: 1.2, y: -0.6, nosh: true },
     { t: "tree", p: [2.0, -20], s: 3.8, sx: 1.18, y: -0.6, nosh: true }, { t: "tree", p: [3.8, -23], s: 4.0, sx: 1.12, y: -0.6, nosh: true },
     { t: "tree", p: [5.6, -26], s: 4.2, sx: 1.06, y: -0.6, nosh: true }, { t: "tree", p: [7.6, -29.5], s: 4.3, sx: 1.0, y: -0.6, nosh: true },
     { t: "tree", p: [9.4, -33], s: 4.3, sx: 1.0, y: -0.6, nosh: true },
@@ -165,7 +169,7 @@ export default {
     // a continuous picket wall with no sky gaps; the original f240-272 shows individual crowns
     // with sky between them. The right-hand row stays (the skyline's f272 right edge needs it).
     // trees-gate margin was 17.5 vs 11.1 need.
-    { t: "tree", p: [-2.8, -17], s: 3.2, sx: 1.23, y: -0.7, nosh: true }, { t: "tree", p: [0.6, -23], s: 3.3, sx: 1.18, y: -0.7, nosh: true },
+    { t: "tree", p: [-2.8, -17], s: 3.2, sx: 1.23, y: -0.7, nosh: true }, { t: "tree", p: [2.6, -23], s: 3.3, sx: 1.18, y: -0.7, nosh: true },
     { t: "tree", p: [4.4, -29], s: 3.7, sx: 1.06, y: -0.7, nosh: true },
     { t: "tree", p: [8.4, -35], s: 3.8, sx: 1.0, y: -0.7, nosh: true },
     { t: "hill", p: [-8, -70], s: 18 }, { t: "hill", p: [6, -80], s: 22 }, { t: "hill", p: [-1, -95], s: 26 },

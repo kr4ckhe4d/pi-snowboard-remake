@@ -2386,6 +2386,19 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
      by 2.4 rad, radius 0.030 + 0.0032 i, their middles at rad(y) minus 0.55 of the radius. No bare spike is left.
   7. Balls: 3 at y 1.42 on the outline, 5 or 6 below (y 0.32 to 1.17), radius 0.045. Haze: `scene.fog` #c3c8d2 from 25 to 900 for trees and hills only, `fog: false` on every other material.
   Done when: `check` passes `streaks`, `trees`, `spruce`, `pines`; `object tree` and `compare S03 S04 S09 S10` looked at: no bare cones, no upright streaks, green between the pillows.
+  NOTE session 210 WIP: two halves. (1) The OLD T18a (row read) decor fixes are gate-verified:
+  S04 left giant grown, centre giant to (1.0,-36) s4.8, right mass grown, hill to (0.5,-36) s6;
+  S09 three centre-left trees shifted left, one row-B right so the f252-272 centre opens; strips
+  looked at, forest k S04 0.82 S09 0.75, S04 skyline 10.0->9.6 (out/check-t18a-s210-run1..3.log).
+  (2) The NEW T18a (this recipe) is implemented in src/models/tree.js (steps 1-7: unlit lumpy
+  inner body at 0.70 rad with its own 2600-stroke texture, sprig needle texture 1x1, 12 bough
+  layers of roof+pair+curtain strips with vertex colours 0.42->2.9 and normals 0.34 out/0.94 up,
+  drooping round pillows on 60%->all of the boughs, smooth top cone y 2.02-1.66 + 13 winding
+  pillows, balls 0.045) plus scene.fog #c3c8d2 25-900 for trees/hills only (fogKeep tag, main.js
+  init traverse turns fog off on everything else, banks fog=false). `object tree` sheet looked at
+  once: reads as a snow-laden spruce with round pillows and green between them; pillows read a
+  touch small/sparse mid-tree and the lowest strips as flat plates. FULL CHECK NOT RUN since the
+  rewrite: streaks/trees/spruce/pines unverified under the new model.
 - [ ] **T18b Where the trees and hills stand: they turn with the camera.** (split of T18 session 208; rewritten from outside the loop by Claude, 26 December;
   this replaces T15o, which is gone) What nobody saw in 40 sessions: the original has ONE set of trees and hills per shot, far away, and its camera TURNS. Yours never turns, that is
   why no set of trees could fit both ends of S03 (T15o was right about that). You need not touch the camera: hang trees and hills on it and turn them as one piece.

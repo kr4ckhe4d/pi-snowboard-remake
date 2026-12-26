@@ -87,6 +87,9 @@ export const SNOW_COLOR = "#ded5d7";
 
 export function buildScene() {
   const scene = new THREE.Scene();
+  // T18a step 7: the far haze - trees and hills only (their materials carry userData.fogKeep;
+  // main.js turns fog off on everything else once, at init)
+  scene.fog = new THREE.Fog(new THREE.Color("#c3c8d2"), 25, 900);
   // T25: the contact shade - the snow is darker right where the board and the things touch it.
   // main.js writes these every frame (the board from its post-trick world matrix, one slot per
   // visible thing); the ground shader multiplies the snow by a dark colour with the strength

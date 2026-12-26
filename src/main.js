@@ -230,6 +230,12 @@ for (const root of [rider.root, ...Object.values(objects), ...Object.values(extr
   });
 // T15d: the shade fill - light that does not come from the sun on everything that is not snow
 for (const root of [rider.root, ...Object.values(objects), ...Object.values(extras)]) shadeFill(root);
+// T18a step 7: the haze (scene.fog 25..900) is for the trees and the hills only; everything
+// that exists here (ground, sky, things, rider) opts out of it once and for all
+scene.traverse(o => {
+  if (!o.isMesh) return;
+  for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (!m.userData.fogKeep) m.fog = false;
+});
 // T15h1: each map thing's centre height above its origin (the lean pivot compensation in
 // applyShot rotates about the base and shifts the thing back so the box centre does not move)
 for (const name of MAP_LEAN_NAMES) {
@@ -296,6 +302,7 @@ function decorGroup(mod) {
       b.scale.set(d.w ?? 60, top + 2, d.d ?? 12);
       b.position.set(d.p[0], (top - 2) / 2, d.p[1]);
       b.receiveShadow = true;
+      b.material.fog = false; // T18a: the bank is the mid-ground snow line, not a hill
       if (d.f) win.push({ o: b, f0: d.f[0], f1: d.f[1] });
       g.add(b);
     } else if (d.t === "hill") {

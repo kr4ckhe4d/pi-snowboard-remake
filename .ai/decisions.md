@@ -4024,3 +4024,15 @@ final fix commit).
   Per-shot trees medians run6: S04 20.1 (need 14.6), S09 ~17.4 (11.1), S12 ~51.6->lower after pushbacks
   (15.3), S14 10.9 (8.5), S03 9.6 (11.2 MISS), S08 3.6 (3.9 MISS) - the two misses are the budget.
   Re-measure with the python snippet reading out/check.json frames[].scan.{o,m}.dark medians per shot.
+
+## s210 (T18a, tree rows + model recipe)
+- The outside-loop session's commit ccd556c landed mid-session: new gates `streaks`/`sits`, T18a rewritten into a
+  7-step tree-model recipe, T18b rewritten (rotating background groups), T18f/T18g added. My session task stays
+  T18a ([~]); its Done-when is now the model recipe, so the model rebuild is this session's work.
+- Before noticing the rewrite I fixed the S04/S09 row read (decor only, gates verified run1-run3: fail set was
+  baseline skyline+colour until the new gates appeared; S04 skyline 10.0->9.6, forest k S04 0.82 S09 0.75):
+  S04 left giant grown, centre giant to (1.0,-36) s4.8, centre-lows lowered, right mass grown, hill moved to
+  (0.5,-36) s6; S09 three centre-left trees shifted left and one row-B right so f252-272 centre opens.
+  T18b will replace these decor rows with rotating groups; they stay as the interim state.
+- `sits` (T18f) and `streaks` (T18a) fail at ccd556c baseline too (the gates were added with the tasks, not
+  fixed): run3 of my session fails skyline+sits+streaks+colour. streaks is mine (T18a); sits is T18f's.
