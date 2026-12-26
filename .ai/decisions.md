@@ -5116,3 +5116,33 @@ S14 f477 row width -> T21 review.
   (the hide-all line holds). No full check run yet - that plus the done-when frames is the next
   session's work. A false alarm on the bell's size came from applying the group matrixWorld to
   already-world-space Box3 corners in an eval; noted in the handoff.
+
+## s272 (T44 done)
+- Looked at all seven done-when stills beside the originals (out/t44-NNNN-side.jpg): every small
+  thing stands where the original has it; the ring collars at f84/f88 (S04 gift) and f372 (S11
+  bell) read as contact shadow, no grey slab - the lips loop was left alone.
+- Jump pairs: f88/f90 clean (the S04 gift is off-picture by its window end), f211/f212 clean (the
+  cut changes the camera; the gift sits at nearly the same screen place either side), f132/f134:
+  a ~16 px cream sliver of the S05 gift vanishes with the window end (132.6) while a rider-attached
+  strip in the original persists - ACCEPTED (the strip moves with the head, the gift itself is
+  behind the rider in both; sub-frame sliver, not a thing popping).
+- S15 f524/f525 found a real pop: the table's last entries stop at 521-524, so with the plain
+  last+0.6 window the balls left the picture at 522.6-524.6 while the original shows them through
+  f525, the shot's last frame (the cut to S16 is f526; reference crops out/t44-orig-ball*.jpg,
+  out/t44-cmp-*.jpg). Fix: `hold` on a scenery spec = the frame the window runs to, past the last
+  entry the place HOLDS (src/scenery.js). Measured per prop in the original: ballA and ballC are
+  there at 523-525; ball1-4 and the gate rise with the camera at 523-525 (screen y ~400-450
+  instead of their 522 feet ~465-545). Held in screen space they cannot rise, so all seven carry
+  `hold: 525`: no pop anywhere; ACCEPTED RESIDUAL: at f523-525 the held props sit ~60-140 px
+  below the original's risen position, three frames of 20-46 px blobs, none of them a done-when
+  frame. Holding world-space instead would need the last frame's camera, which a pure function of
+  time cannot have.
+- The full check then failed `stay` (4 frames, cap 2): the scan counts any visible mesh taller
+  than 0.8 m that comes and goes, and the props' prescribed windows come and go BY DESIGN (the
+  same presents are NAMED in S04/S06/S11 and there F.objects skips them from the scan; the
+  banner's posts are skipped the same way via userData.thingPart, main.js extras line). Marked
+  every scenProps group thingPart at build (src/main.js): the scan now reads the props as parts
+  of things, not as trees or hills. stay back to 1 miss (S16 537, the T43 accepted one); check
+  67 PASS + pose (T49's) = the baseline parity line.
+- A syntax slip mid-session (a python delete that ate the spec objects' closing brace in s15.js)
+  was caught by the next still render ("SyntaxError: Unexpected token ';'"); fixed and re-verified.

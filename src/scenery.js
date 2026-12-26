@@ -52,10 +52,17 @@ export function sceneryAt(spec, f, camera, naturalW) {
   const n = table.length;
   if (!n) return { p: [0, -80, 0], s: 1, on: false };
   const first = table[0][0], last = table[n - 1][0];
-  if (f < first - 0.6 || f > last + 0.6) return { p: [0, -80, 0], s: 1, on: false };
+  // T44: a spec may carry `hold` - the frame the window runs to instead of last + 0.6, for the
+  // entries whose table stops before the original stops showing them (S15's ballA and ballC are
+  // still in the original at f525, the shot's last frame, the cut to S16 is f526). The other S15
+  // balls and the gate really do leave the original at f522-523, so they keep last + 0.6. Past
+  // the last entry the place HOLDS.
+  const end = spec && spec.hold != null ? spec.hold : last;
+  if (f < first - 0.6 || f > end + 0.6) return { p: [0, -80, 0], s: 1, on: false };
   // smooth between the frames: linear between the entries, held at the ends
   let a = table[0], b = table[n - 1];
   for (let i = 0; i < n - 1; i++) if (f >= table[i][0] && f <= table[i + 1][0]) { a = table[i]; b = table[i + 1]; break; }
+  if (f > last) { a = table[n - 1]; b = table[n - 1]; }
   const t = b[0] === a[0] ? 0 : (f - a[0]) / (b[0] - a[0]);
   const fx = a[1] + (b[1] - a[1]) * t, fy = a[2] + (b[2] - a[2]) * t, w = a[3] + (b[3] - a[3]) * t;
   // the ray of the camera through the foot pixel

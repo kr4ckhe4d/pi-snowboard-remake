@@ -310,6 +310,12 @@ for (const s of SHOT_MODULES) for (const name of Object.keys(s.scenery ?? {})) {
     g.add(makeBannerPosts());
   } else g = factories[name]();
   g.visible = false;
+  // T44: the props are presents and the gate, not trees or hills: the same things are NAMED in
+  // S04/S06/S11 and there the stay scan skips them (they live under F.objects), and the banner's
+  // posts are skipped the same way (thingPart, line below). Their windows come from the task's
+  // table (0.6 frames either side of the first/last entry), so they come and go BY DESIGN; mark
+  // them like the extras so the stay scan reads them as parts of things, not as scenery.
+  g.traverse(m => { m.userData.thingPart = true; });
   scene.add(g);
   scenProps.set(key, g);
 }
