@@ -3367,3 +3367,19 @@ final fix commit).
   = the six (behind, extra, skyline, alike, track, colour) + cloth + map + the four new T29 lines,
   every one of them outside T28's gates and predicted to fail by the other session's commit
   message; spruce/pines/trees/forest/black/seen/front/player/backdrop all PASS in run2.
+
+## Session 178 (T15o, partial)
+
+- T15o owns `stay`, not T29: T29's done-when lists soft/spray/cloth/map/touch/shade/trees/backdrop/player,
+  while T15o's done-when lists stay and its task text defines the cure (no `f: [a,b]` windows on visible
+  trees/hills, one static set per shot, at most 2 switching frames in the film). The handoff's "T29 owns
+  stay" line was wrong; corrected here.
+- Skyline pass target read from the gate: mean <= 7% per shot, at most 4 shots may miss, none over 11%.
+  So S01/S03/S04 (11.2/14.4/11.8 at run2) MUST come under 11; four more misses may stay (S05/S06/S08/S09/
+  S15/S07/S12 are the candidates) - fixing all eight is polish, not required.
+- S05 camera orbit around the rider (the original's pan) is NOT worth its risk this task: it would move
+  place/face/portrait gates. A static compromise set for S05 is accepted as a skyline miss inside budget.
+- The skyline fitter (scripts/t15o-fit.py) keeps hills constrained to low domes (top row >= 120 in every
+  frame of the shot, projected width 100-800 px): unconstrained it converges to full-frame ramp walls at
+  17%; the narrow-range basin gave 7.4% on S03 but cannot represent the original's tall round domes
+  (top ~300-380 at 40-60 m needs sy 2-3). Open problem for the next session.
