@@ -6367,3 +6367,13 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   baseline (git diff empty); check out/check-s334.log 69 PASS / 0 FAIL (only player timing 9.3 -> 9.2 s
   vs the session-start baseline, both PASS); shots/still/0594.jpg re-rendered at 8 samples and matches
   the baseline bands within +-2.
+
+- s336: T69b TICKED [x] - verification-only session per the s335 handoff's schedule: session-start
+  check out/check-s336-base.log 69 PASS / 0 FAIL byte-identical to s335/s334 logs; code untouched
+  (HEAD 9ef2cc5); shots/still/0594.jpg and 0560.jpg re-looked (documented state); out/t69b2/bands.py
+  re-measured on 0594.jpg - L p30-50 (98,96,119) blue 0.91, R p50-70 (158,151,166) blue 0.49,
+  R p70-100 (203,190,193), the baseline bands exactly; the accepted f594 residual unchanged. The
+  lumpy-snow/dark-crease/needle-fringe clause landed s323-s324; the percentile-tail residual is
+  accepted and CLOSED (decisions s334). No new levers. The T69 family is fully closed; no [~] task
+  remains - next session starts at T64 (measure the trail grain/band again first; T65 retook the
+  blur and the sparks).

@@ -1,53 +1,51 @@
 # Handoff
 
-## Current state (session 335 end)
+## Current state (session 336 end)
 
-**T69 is ticked [x] (this session, s335): the parent's children were verified closed - T69a [x] (s322),
-T69c [x] with T69c1/T69c2 [x] (s329/s333), T69b2 [x] and T70 [x] (s328/s334), and T69b's CONTENT is
-CLOSED with the accepted f594 residual (decisions s334). T69b is the ONLY [~] left in the T69 family
-and is the next session's task: verify + tick (a light session, same recipe as s335 used for T69).**
+**T69b is ticked [x] (this session, s336): the light verification session the s335 handoff scheduled.
+The T69 family (T69a, T69b, T69b2, T69c1, T69c2, T70) is FULLY CLOSED and NO [~] task remains.
+The next session starts at the first [ ] task: T64.**
 
-What happened this session (s335): the light verification session the s334 handoff scheduled.
-- Session-start check out/check-s335-base.log: 69 PASS / 0 FAIL, BYTE-IDENTICAL to out/check-s334.log.
-- Code is byte-identical to the s333 baseline (HEAD d524fb7, working tree clean).
-- shots/still/0594.jpg (s334 render, 8 samples) re-looked: thick lumpy snow rings with dark creases and
-  olive needle fringe, soft-edged stand-in wedges, the lit groove with the eight names - the documented
-  state. out/t69b2/bands.py re-measured on it: L p30-50 (98,96,119) blue 0.91, R p50-70 (158,151,166)
-  blue 0.49, R p70-100 (203,190,193) - the s334 baseline bands within +-2; the accepted residual
-  (R p50-70 vs the original's (185,176,172)) is unchanged.
-- T69 ticked [x] in tasks.md with a NOTE session 335 line. T69b NOT ticked (one tick per session).
+What happened this session (s336): verification only, code untouched (HEAD 9ef2cc5, tree clean).
+- Session-start check out/check-s336-base.log: 69 PASS / 0 FAIL, BYTE-IDENTICAL to
+  out/check-s335-base.log and out/check-s334.log (and to the s333 baseline).
+- shots/still/0594.jpg (s334 render, 8 samples) re-looked: thick lumpy snow rings with dark creases
+  and olive needle fringe, soft-edged stand-in wedges, the lit groove with the eight names - the
+  documented state. shots/still/0560.jpg re-looked: same state (unlit groove, Qwen3.5 label appearing).
+- out/t69b2/bands.py re-measured on 0594.jpg this session: L p30-50 (98,96,119) blue 0.91,
+  R p50-70 (158,151,166) blue 0.49, R p70-100 (203,190,193) - the baseline bands EXACTLY; the
+  accepted f594 residual (R p50-70 vs the original's (185,176,172)) unchanged.
+- T69b ticked [x] in tasks.md with a NOTE session 336 line.
 
 ## NEXT STEP
 
-The loop picks the first [~] task: **T69b** (the trees half). Its content is CLOSED (the lumpy-snow /
-dark-crease / needle-fringe clause landed s323-s324 and was re-looked; the percentile-tail residual is
-accepted per decisions s334) - so this is again a LIGHT session: verify the closed state the same way
-s335 verified T69 (session-start `node tools/film.mjs check`, re-look shots/still/0594.jpg and the f560
-still, re-run out/t69b2/bands.py), then TICK T69b with a NOTE line. Do NOT redo the s334 lever rounds
-(TINT reshapes, map sunColor) and do not reopen the residual - it is accepted and closed. After that
-tick the remaining [ ] tasks are: **T64 The closing light's grain and the band's gold (S17, f634-674)**
-- its note says T65 (done) already retook the blur and gave the sparks new sizes/strengths/tints, so
-MEASURE AGAIN FIRST (`still f645 f660 f670` crops beside reference/frames/645/660/670.jpg before
-changing anything; changes under k and tf >= 634 only, or in S17's light line, then verify backdrop +
-map) - then T68 (S15 polish residuals), the review tasks T19, T20, T21, then T47, T22.
+The loop picks the first [ ] task: **T64 The closing light's grain and the band's gold (S17,
+f634-674)**. Its note says T65 (done) already retook the blur and gave the sparks new
+sizes/strengths/tints, so MEASURE AGAIN FIRST (`still f645 f660 f670` crops beside
+reference/frames/645/660/670.jpg before changing anything; changes under k and tf >= 634 only, or
+in S17's light line if it must be warmed for the band - then verify backdrop + map; do not touch the
+disc lens, the greeting or the gates). After that the remaining [ ] tasks are: T68 (S15 polish
+residuals), the review tasks T19, T20, T21, then T47, T22.
 
 ## Verification state
 
-- out/check-s335-base.log = last full check (69 PASS / 0 FAIL), run THIS session against the current
-  code (byte-identical to out/check-s334.log and to the s333 baseline).
-- shots/still/0594.jpg on disk = current code (s334 render, 8 samples); bands.py re-measured on it
-  s335 and matches the baseline within +-2.
-- out/t69b2/: bands.py (band means - the stable signal), decomp.js (works: buffers differ per hide;
-  decomposes a window into stand-in / tree / ground contributions), floor-probe.js, hide-probe.js;
-  s334-sbs-R-3x.png = 3x R-window side-by-side (the residual, documented).
+- out/check-s336-base.log = last full check (69 PASS / 0 FAIL), run THIS session against the current
+  code (byte-identical to out/check-s335-base.log, out/check-s334.log and the s333 baseline).
+- shots/still/0594.jpg and 0560.jpg on disk = current code (s334 renders, 8 samples); bands.py
+  re-measured on 0594.jpg s336 and matches the baseline exactly.
+- out/t69b2/: bands.py (band means - the stable signal; takes image paths as argv), decomp.js
+  (works: buffers differ per hide; decomposes a window into stand-in / tree / ground contributions),
+  floor-probe.js, hide-probe.js; s334-sbs-R-3x.png = 3x R-window side-by-side (the residual,
+  documented).
 - out/t69c/: crop.py (6x side-by-side cropper; FEET table from mapthings.js), probe-s332.py,
   housefront.py; the 560/594-{bell,wreath,beanie,house}.png 6x crops are CURRENT. 560-house-front12x.png
   is STALE (glowing sign) - use *-housefront8x-fresh.png.
 
 ## Carry-forward gotchas (still apply)
 
-- **s335: T69 is ticked [x]; T69b is the only [~] of the family and its content is CLOSED - the next
-  session verifies and ticks it the same way (check + still re-look + bands.py), no new lever rounds.**
+- **s336: T69b is ticked [x]; the T69 family is fully closed and no [~] task remains - the next
+  session starts at T64 (measure the trail grain/band again before changing anything; T65 already
+  retook the blur and the sparks' sizes/strengths/tints). No new lever rounds for the trees.**
 - **s334: the map tree's TINT table cannot fix the f594 R lit-lobe band without regressing the L
   shade faces - they share shade value s > 0.35 and the tint multiplies albedo (cool tint right under
   cool shade light, wrong under warm sun at the same s). The R p50-70 band is the stand-in wedge
@@ -210,10 +208,11 @@ map) - then T68 (S15 polish residuals), the review tasks T19, T20, T21, then T47
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-s335-base.log = the last full check (69 PASS), run s335 against current code (byte-identical
-  to out/check-s334.log).
-- out/t69b2/ = bands.py (band means, the stable signal), decomp.js (stand/tree/ground decomposition),
-  floor-probe.js, hide-probe.js, s334-sbs-R-3x.png (3x R side-by-side), older s32x crops.
+- out/check-s336-base.log = the last full check (69 PASS), run s336 against current code
+  (byte-identical to out/check-s335-base.log and s334).
+- out/t69b2/ = bands.py (band means, the stable signal; takes image paths as argv), decomp.js
+  (stand/tree/ground decomposition), floor-probe.js, hide-probe.js, s334-sbs-R-3x.png (3x R
+  side-by-side), older s32x crops.
 - out/t69c/ = crop.py (the 6x side-by-side cropper; FEET table from mapthings.js), probe-s332.py,
   housefront.py (fresh 8x housefront); the per-model 6x crops 560/594-{bell,wreath,beanie,house}.png
   are CURRENT renders. 560-house-front12x.png is STALE (glowing sign) - use *-housefront8x-fresh.png.
@@ -255,6 +254,7 @@ map) - then T68 (S15 polish residuals), the review tasks T19, T20, T21, then T47
 
 ## Failed / closed levers (do not retry blind)
 
+- s336 (T69b tick): nothing new - verification-only session, code untouched.
 - s335 (T69 tick): nothing new - verification-only session, code untouched.
 - s334 (T69b2): TINT reshapes (cool stop down; narrow cool->warm transition) - CLOSED, they trade the
   landed L-shade blue for the accepted R warmth (same shade-value range, proven); map sunColor warm -
