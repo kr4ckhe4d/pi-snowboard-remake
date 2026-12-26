@@ -104,6 +104,15 @@ function applyLight(mod, tf0 = 0) {
   // @0.42 was too dark/blue (#06015d, 24.7 apart); five measured render points fitted per-channel
   // gains, and #34394e @ 0.45 (a desaturated navy, R~G, moderate B) renders f39 #15164b (6.1)
   // and f49 #1a1b54 (1.2) - both inside the 7, and the 19-frame jacket median 7.5 -> 6.8.
+  // T33: the shot's own shade colour (its leg shadows are a deep blue, not the violet the
+  // solver fits), and the hood and neck tube take the tone the jacket already has here - in the
+  // original's f32-f49 they shine bright blue beside the dark jacket, here they must be one navy
+  contact.shadeCol.set(...(mod.shadeCol || [0.345, 0.46, 0.69]));
+  for (const m of [rider.hoodMat, rider.neckMat]) {
+    const u = m.userData; if (!u.fillEm) continue; if (!u.c0) u.c0 = m.color.clone();
+    m.color.copy(u.c0); m.emissive.copy(u.fillEm); m.emissiveIntensity = 1;
+    if (mod.hood) { m.color.set(mod.hood[0]); m.emissive.set(mod.hood[1]); m.emissiveIntensity = mod.hood[2]; }
+  }
   if (mod.id === "S02") {
     rider.jacketMat.emissive.set("#34394e");
     rider.jacketMat.emissiveIntensity = 0.45;

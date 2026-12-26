@@ -105,6 +105,9 @@ export function buildScene() {
     boardTH: new THREE.Vector4(0.015, 0, 0, 0.26),    // h0, slope along, slope across, tip start
     boardCam: new THREE.Vector4(0, 0, 0.45, 0.05),    // camera x, z, reach towards camera, reach across
     things: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 1, 0)), // cx, cz, h, active
+    // T33: the shade colour is per shot (mod.shadeCol in main.js applyLight); S02's leg shadows
+    // are a deep blue, the solver's fitted shots keep the T18c violet
+    shadeCol: new THREE.Vector3(0.345, 0.46, 0.69),
   };
   // T15n: the soft violet shade of the original's snow - per shot a list of soft ellipses
   // (src/shades.js, fitted by scripts/solve-shade.mjs); setShade(id) fills the uniforms
@@ -161,7 +164,7 @@ export function buildScene() {
     sh.uniforms.uShadeN = shadeN;
     // T18c: the shade colour with the red taken out (Lab a of the shade was 5-10, the
     // original's 2-4): less R, more G and B, same blue
-    sh.uniforms.uShadeCol = { value: new THREE.Vector3(0.345, 0.46, 0.69) };
+    sh.uniforms.uShadeCol = { value: contact.shadeCol };
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos = (modelMatrix * vec4(position, 1.0)).xyz;");
@@ -270,7 +273,9 @@ float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
     for (let i = 0; i < SHADE_MAX; i++) {
       if (i < n) {
         const [x, z, a, rA, rB, s] = blobs[i];
-        shadeA[i].set(x, z, Math.cos(a), Math.sin(a));
+        // T33: shades.js gives the direction in DEGREES (angle from +x towards +z); it used to
+        // be fed to cos/sin as radians, which pointed every long shade the wrong way
+        shadeA[i].set(x, z, Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180));
         shadeB[i].set(rA, rB, s, 0);
       } else {
         shadeA[i].set(0, 0, 1, 0);

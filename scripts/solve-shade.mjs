@@ -31,6 +31,18 @@ const DEFICIT = 3;       // L of baseline deficit a cell must have to want shade
 // T18c s229: the original's shade is ONE to THREE very large soft areas per shot, never small
 // round spots: at most 4 ellipses, none smaller than 0.36 of the camera distance, radii 2.6 sigma
 const KMIN = 1, KMAX = 4, MASS_DIV = 280;
+// T33: S02's shade is the rider's own leg shadows, hand-typed from the original's f32/f40/f49
+// (task T33). The solver must LEAVE S02 alone: its fitted blobs chased the gate's violet cells
+// and never produced the two long shadows. Same entry format as src/shades.js.
+const S02_HAND = [
+  [-0.135, -3.3, 95, 1.0, 0.105, 1],
+  [-0.21, -2.5, 95, 1.0, 0.1, 1],
+  [-0.285, -1.7, 95, 0.9, 0.09, 1],
+  [-0.48, -3.9, 89, 0.9, 0.1, 1],
+  [-0.46, -3.1, 89, 0.9, 0.09, 1],
+  [-0.44, -2.4, 89, 0.7, 0.08, 1],
+  [0.0, -0.6, 0, 4.0, 1.75, 0.6],
+];
 
 const cj = JSON.parse(readFileSync("out/check.json", "utf8"));
 const K = JSON.parse(readFileSync("reference/keys.json", "utf8"));
@@ -185,6 +197,7 @@ for (const [f, r, c, x, z, o, yBase, dist] of pts) (byShot[shotOf(f)] ??= []).pu
 const rng = mulberry(20261227);
 const outBlobs = {}, fitInfo = {};
 for (const shot of Object.keys(byShot).sort()) {
+  if (shot === "S02") continue; // T33: hand-typed leg shadows, the solver leaves S02 alone
   const all = byShot[shot];
   // Every target is the albedo multiplier the FINAL render needs relative to the baseline:
   // m = Y(o)/Y(yBase) (both from the cached baseline), later raised to 1/gamma for the tone
@@ -268,7 +281,13 @@ const lines = ["// T15n: the soft violet shade patches on the snow, per shot (sr
   "// strength 0..1 (the snow is multiplied by the shade colour at that share; the",
   "// edge fades over the whole radius, overlapping patches melt: 1 - product of (1 - s f)).",
   "export const SHADE_BLOBS = {"];
-for (const shot of Object.keys(outBlobs).sort()) {
+for (const shot of [...new Set([...Object.keys(outBlobs), "S02"])].sort()) {
+  if (shot === "S02") {
+    lines.push("  S02: [ // T33: the rider's two leg shadows, hand-typed from f32/f40/f49");
+    for (const b of S02_HAND) lines.push(`    [${b.join(", ")}],`);
+    lines.push("  ],");
+    continue;
+  }
   const arr = outBlobs[shot];
   if (!arr.length) { lines.push(`  ${shot}: [],`); continue; }
   lines.push(`  ${shot}: [ // gamma ${fitInfo[shot].gamma}, ${fitInfo[shot].mass} L of deficit, ${fitInfo[shot].k} clusters`);

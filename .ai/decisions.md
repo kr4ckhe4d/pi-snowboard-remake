@@ -4466,3 +4466,28 @@ S14 f477 row width -> T21 review.
   either log.
 - The five Done-when stills (f0 f9 f21 f31 f504, 24 samples) looked at large: posts behind the cloth
   with the balls on its upper edge, cloth ends beyond the posts, no small trees, two domes.
+
+## s234 - T33 DONE: shot 2's sun, snow and leg shadows; the degrees/radians shade bug fixed
+
+- The T33 spec numbers were taken from Claude's copy (scratchpad/mp = 054c4df + T32-T36,
+  the tree the handoff calls "the copy"), hunk by hunk, not re-derived: the sun track,
+  the seven S02 shade blobs, the snowTint/shadeCol/hood fields. The copy's S02 colour is
+  12.3; here 12.6 (src carries T18g + T32 which the copy lacks - the 0.3 is that, do not chase).
+- The T18c S02 disc nudge [0.082,0.169,-0.982] is CLOSED and reversed: what shines at
+  x345 y150 is the goggle glint; the sun stands at the RIGHT (x622 y239 at f32 -> just
+  outside the right edge at f49). sky.js now accepts a tracked (function) sunDir.
+- The setShade degrees/radians bug (shades.js gives DEGREES, scene.js fed them to cos/sin as
+  radians) is fixed for ALL shots - every long shade now points where the solver meant it.
+  Side effects all inside budget: shade gate 1 -> 2 misses (cap 3; S05's hue miss became a
+  lightness miss and S15 is the new one), backdrop 61 -> 64 (cap 71), black counts S02 f39/f49
+  (2 of 117, cap 4 - the hood/jacket are darker per spec now), soft 3 -> 2, spray unchanged.
+  Per-shot colour: S01 13.2->12.3, S02 14.2->12.6, S13 7.8->7.2, S12/S14 down; S03-S06/S10 up
+  by <=0.3; mean 9.2->9.1, worst f49 16.1 -> f126 15.6.
+- solve-shade.mjs now SKIPS S02 (S02_HAND constant re-emitted on write): the solver's fitted
+  blobs chased the gate's violet cells and never produced the two leg shadows; the hand-typed
+  list is the contract for S02 from now on.
+- The hood/neck loop in applyLight resets both materials to their shadefill state EVERY frame
+  (pure function of time: c0 captured once on the first applyLight) and applies mod.hood in S02;
+  it skips materials without userData.fillEm, so it can never fight a glowing material.
+- Joined-rider gate re-run after the neck-material change (handoff rule 3): unchanged
+  {total 259, bad 3: f194 0.55, f196 0.58, f348 0.56, cap 5}.

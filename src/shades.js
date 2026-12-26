@@ -12,11 +12,17 @@ export const SHADE_BLOBS = {
     [-0.05, -6.18, 279.4, 3.55, 1.98, 1],
     [-0.03, -3.61, 273.2, 2.3, 1.26, 1],
   ],
-  S02: [ // gamma 0.67, 5064 L of deficit, 4 clusters
-    [-0.23, -2.63, 78.4, 0.81, 0.81, 1],
-    [-0.17, -1.96, 75.2, 0.8, 0.8, 0.9],
-    [-0.03, -1.08, 74.0, 0.8, 0.8, 0.775],
-    [-0.06, -1.47, 84.8, 0.8, 0.8, 0],
+  // T33: hand-typed from the original's f32/f40/f49 - the rider's two LEGS throw two long blue
+  // shadows to the lower left and the darker snow lies in front of him; solve-shade.mjs leaves
+  // S02 alone from now on (the fitted blobs chased the gate's violet cells, never the shadows)
+  S02: [
+    [-0.135, -3.3, 95, 1.0, 0.105, 1],
+    [-0.21, -2.5, 95, 1.0, 0.1, 1],
+    [-0.285, -1.7, 95, 0.9, 0.09, 1],
+    [-0.48, -3.9, 89, 0.9, 0.1, 1],
+    [-0.46, -3.1, 89, 0.9, 0.09, 1],
+    [-0.44, -2.4, 89, 0.7, 0.08, 1],
+    [0.0, -0.6, 0, 4.0, 1.75, 0.6],
   ],
   S03: [ // gamma 0.55, 4537 L of deficit, 4 clusters
     [0.37, -8.61, 45.0, 3.41, 2.7, 0.95],
