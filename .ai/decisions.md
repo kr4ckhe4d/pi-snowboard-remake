@@ -5372,3 +5372,16 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   band now covers some track samples. Watch it in future S15/S16 edits.
 - SNOW_ONLY=S15 solver run after the furrow fixes: S15 colour 6.9 -> 6.5, check 68/68 again
   (out/check-t51-s287.log pre-solver, out/check-t51-s287-snow.log post).
+
+- s288 T52: the shade line (a) is implemented on the FAR side (z < line shaded) exactly as the
+  task words it; at f0 that lands the blue-grey band behind the gate where the original has it
+  (probe x620 y560-680 (126,150,178)); the foreground blue-lavender band is left to the snow
+  field solver (run last), which fits the picture-space log factors to the original's snow.
+- s288 T52: tree/hill sizes are solved per frame from the picture tables non-uniformly -
+  sy from the given top y, sx from the given skirt/hill width - because the original's trees
+  read ~2.4:1 height:width and the model is 2.08:1; one uniform scale cannot honour both columns.
+- s288 T52: the opening's red balls get their own material (crimson emissive 0.5) - the tree's
+  dark wine albedo alone renders as a dark smear on their shaded side; the original reads
+  saturated crimson discs there.
+- s288 T52: solve-sky.mjs writeData now merges - a run over some shots keeps every other
+  shot's block from disk (the task allows only S01/S02 entries to change).
