@@ -1544,6 +1544,13 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   T15n, and is done in the ground's own shader, S12 too: no transparent plane, no texture. Take the "band" decor type out again
   (`src/main.js`, `src/shots/s12.js`), keep the trees that throw no hard bands any more, commit and tick this task.
   Done when: no band code is left, and `check` shows `trees`, `forest` and `black` no worse than at the start of the session.
+  NOTE session 144: the band decor type is OUT (main.js branch + comment + applyShot fade loop,
+  s12.js entry), ridge-wall push-back to z -40/-37/-44 and the nosh trees kept; committed.
+  The full check for the removal was NOT run (an external session's check held the GPU; the
+  pgrep guard skipped mine) - next session: run `nohup node tools/film.mjs check >
+  out/check-t15s2b-s145.log 2>&1 &` as its own command once no film process runs, verify trees/
+  forest/black against aebcf49 (expected: trees S12 median ratio 0.81 vs 0.5 floor, forest keeps
+  <=3 misses, black unchanged or better), then tick. Band knowledge for T15n: .ai/handoff.md.
 - [~] **T15s The spruces: shape, snow and tones.** (rewritten from outside the loop by Claude, 26 December. This is the last round
   of new measures; T05c, T15n, T23 and T24 are merged into the tasks from here to T15r. Take them in this order.) The old
   `spruce` line knew only the width and a white tip, and a bare white spike met it. It now compares the model alone (`stage("tree")`)

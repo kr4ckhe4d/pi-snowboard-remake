@@ -2699,3 +2699,8 @@ final fix commit).
 - The harness runs its own `node tools/film.mjs check` against a view copy at an OLD commit
   (cwd /tmp/claude-1000/.../scratchpad/view, tools/film.mjs modified there, has a `skyline` line
   mine does not): ignore its log, but wait for it to finish before starting my own check.
+- T15s2b was re-scoped mid-session by the external reviewer (aebcf49): the snow shade is T15n's
+  ground-shader task for ALL shots, so the band decor type (built this session as a vertex-alpha
+  decal) is removed again and the task reduces to "no band code + trees/forest/black no worse".
+  The ridge-wall push-back and the nosh trees are kept per the instruction. The full check for
+  the removal is left to the next session (an external session's check held the GPU at handoff).
