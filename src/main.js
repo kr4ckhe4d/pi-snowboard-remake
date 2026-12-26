@@ -13,7 +13,8 @@ import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_
 import { chestAt, handsAt } from "./riderdata.js";
 import { calmAt } from "./headcalm.js";
 import { hemAt } from "./hemtrack.js";
-import { makeTreeModel, lookMaterials, treeGeometry, treeYaw, applyTreeShot, PARTS as TREE_PARTS } from "./models/tree.js";
+import { makeTreeModel, lookMaterials, treeGeometry, mapTreeGeometry, treeYaw, applyTreeShot, PARTS as TREE_PARTS } from "./models/tree.js";
+import { mapTreeDecor } from "./shots/map-trees.js";
 import { makeGift } from "./models/gift.js";
 import { makeSnowman } from "./models/snowman.js";
 import { makeBauble } from "./models/bauble.js";
@@ -574,9 +575,13 @@ function decorGroup(mod) {
   // (look, shadow casting, variant). d.f windows zero the instance matrices outside the window
   // (a hidden mesh casts no shadow, which is what the window wants, see shadeWindow)
   const byKey = new Map();
+  const leanEntries = [];
   treeEntries.forEach((e, i) => {
     e.i = i;
-    const key = `${e.d.look || (e.d.dark ? "dark" : "snowy")}|${e.d.nosh ? 1 : 0}|${i % 2}`;
+    // T38: the map look carries its b flag (balls + lamps) in the instancing key instead of the
+    // variant parity; every other look keeps the two variants
+    const look = e.d.look || (e.d.dark ? "dark" : "snowy");
+    const key = `${look}|${e.d.nosh ? 1 : 0}|${look === "map" ? (e.d.b ? 1 : 0) : i % 2}`;
     if (!byKey.has(key)) byKey.set(key, []);
     byKey.get(key).push(e);
   });
@@ -585,7 +590,7 @@ function decorGroup(mod) {
   const ZERO_M = new THREE.Matrix4().makeScale(0, 0, 0);
   for (const [key, list] of byKey) {
     const [look, nosh, v] = key.split("|");
-    const geos = treeGeometry(+v, look === "lit");
+    const geos = look === "map" ? mapTreeGeometry(v === "1" ? 1 : 0) : treeGeometry(+v, look === "lit");
     const mats = lookMaterials(look);
     for (const p of TREE_PARTS) {
       const im = new THREE.InstancedMesh(geos[p], mats[p], list.length);
@@ -601,8 +606,16 @@ function decorGroup(mod) {
         const sc = e.d.s || 1, sw = e.d.sx ?? 1;
         tmpE.set(0, treeYaw(e.i), 0);
         tmpQ.setFromEuler(tmpE);
-        tmpM.compose(tmpV.set(e.d.p[0], e.d.y || 0, e.d.p[1]), tmpQ, tmpS.set(sc * sw, sc, sc * sw));
+        e.yawQ = tmpQ.clone();
+        // T38: the map trees stand LEANED in the base matrix (the window code below rewrites
+        // from this base every frame, so a windowed tree keeps its lean); the per-frame hook
+        // applyMapLean recomposes it with the camera's pitch
+        let q = tmpQ;
+        const pp = e.d.lean ? e.d.lean.p1 : e.d.p;
+        if (e.d.lean) { q = tmpQ.clone().fromArray(e.d.lean.q).multiply(tmpQ); e.leanQ = q; }
+        tmpM.compose(tmpV.set(pp[0], e.d.y || 0, pp[1]), q, tmpS.set(sc * sw, sc * (e.d.sy ?? 1), sc * sw));
         im.setMatrixAt(k, tmpM);
+        if (e.d.lean) { (e.imList = e.imList || []).push({ im, k }); leanEntries.push(e); }
         if (e.d.f) (e.win = e.win || []).push({ im, k, base: tmpM.clone() });
       });
       im.instanceMatrix.needsUpdate = true;
@@ -624,10 +637,39 @@ function decorGroup(mod) {
     });
   }
   g.userData.win = win;
+  g.userData.lean = leanEntries;
   scene.add(g);
   shadeFill(g); // T15d: the shot's trees get the shade fill too (banks and hills are snow: nofill)
   decorCache.set(mod.id, g);
   return g;
+}
+
+// T38: the map trees lean with the pitch of the camera (0 at 30 deg, full at 68.8 = S17's rest).
+// factor recomposes every leaned entry: pos lerps foot0 -> foot1, quat slerps yaw -> tilt*yaw
+// (yaw first, then tilt, so the up axis lands on the lean axis), scale as built. Written every
+// applyShot, a pure function of tf0.
+const _lq = new THREE.Quaternion(), _lq2 = new THREE.Quaternion(), _lv = new THREE.Vector3(), _ls = new THREE.Vector3(), _lm = new THREE.Matrix4();
+const lerpN = (a, b, t) => a + (b - a) * t;
+function applyMapLean(mod, factor) {
+  const dec = decorCache.get(mod.id);
+  if (!dec) return;
+  const list = dec.userData.lean;
+  if (!list || !list.length) return;
+  const touched = new Set();
+  for (const e of list) {
+    _lq.copy(e.yawQ);
+    if (factor > 0) {
+      _lq2.fromArray(e.d.lean.q).multiply(e.yawQ);
+      _lq.slerp(_lq2, factor);
+    }
+    const L = e.d.lean;
+    _lv.set(lerpN(e.d.p[0], L.p1[0], factor), e.d.y || 0, lerpN(e.d.p[1], L.p1[1], factor));
+    const sc = e.d.s || 1, sw = e.d.sx ?? 1;
+    _ls.set(sc * sw, sc * (e.d.sy ?? 1), sc * sw);
+    _lm.compose(_lv, _lq, _ls);
+    for (const w of e.imList) { w.im.setMatrixAt(w.k, _lm); touched.add(w.im); }
+  }
+  for (const im of touched) im.instanceMatrix.needsUpdate = true;
 }
 
 const CYAN = new THREE.Color("#35e0e8");
@@ -933,6 +975,14 @@ function applyShot(mod, t) {
   shadeWindow(mod, tf0);
   const dec = decorGroup(mod);
   dec.visible = true;
+  // T38: the map's trees lean with the pitch of the camera (the lean grows 0 -> 1 over
+  // 30 -> 68.8 deg in the S16 climb; S17's resting camera holds it full)
+  {
+    const dx = l[0] - p[0], dy = l[1] - p[1], dz = l[2] - p[2];
+    const dl = Math.hypot(dx, dy, dz) || 1;
+    const pitch = Math.asin(Math.min(1, Math.max(-1, -dy / dl))) * 180 / Math.PI;
+    applyMapLean(mod, mod.id === "S17" ? 1 : Math.min(1, Math.max(0, (pitch - 30) / 38.8)));
+  }
   // T35: the per-shot needle haze and darkness factor (scene fog + fir/firIn colours)
   if (!new URLSearchParams(location.search).has('notrees')) applyTreeShot(scene, mod.id);
   const bg = backgroundGroup(mod, scene, SNOW_COLOR);

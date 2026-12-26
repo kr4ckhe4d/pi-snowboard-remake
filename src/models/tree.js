@@ -571,6 +571,17 @@ export function lookMaterials(look) {
       snow: std("#d4d2d6", 0.85),
       bauble: std("#46001e", 0.30), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 1.4, 0.8), transparent: true }),
     };
+  } else if (look === "map") {
+    // T38: the closing map's own look - thick white scalloped towers seen from above. The fir
+    // carries NO sprig texture (the fringe needles are plain triangles), the snow is the map's
+    // warm white, the inner body a plain grey-green, the baubles a dark wine, the lamps warm.
+    mats = {
+      wood: std("#4a3527", 0.95), fir: std("#6f7362", 0.95),
+      firIn: new THREE.MeshBasicMaterial({ color: "#6b6e60" }),
+      snow: std("#d9cdc8", 0.85),
+      bauble: std("#5a0820", 0.30), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.5, 0.85), transparent: true }),
+    };
+    mats.fir.userData.fillT = 0.05;
   } else {
     mats = {
       wood: std("#6a4630", 0.95), fir: std("#8d918a", 0.95, sprigTex, 0.30),
@@ -596,6 +607,204 @@ export function lookMaterials(look) {
   mats.snow.userData.fillT = look === "dark" ? 0.02 : 0.05; mats.snow.userData.fillCol = "#9a9793";
   MAT_CACHE.set(look, mats);
   return mats;
+}
+
+// T38: the map tree's own geometry, in its own units (width 1.02, height 1.78): six thick snow
+// cushions, each a ring of round lobes with notches between them (from above), each a cushion
+// from the side (q, h) profile; a fringe of single-triangle needles under every rim; a blunt
+// cone on top; a closed inner cone under all of it. b trees carry six dark red balls on the rims
+// and a chain of eight tiny warm lamps. Everything is seeded: the film is a function of time.
+const MAP_LAYERS = [
+  [0.20, 0.52, 11], [0.45, 0.50, 10], [0.70, 0.455, 9],
+  [0.94, 0.39, 8], [1.16, 0.31, 6], [1.35, 0.22, 5],
+];
+const MAP_PROF = [
+  [0.10, 0.30], [0.35, 0.285], [0.58, 0.235], [0.78, 0.165], [0.92, 0.085],
+  [1.0, 0], [0.97, -0.055], [0.80, -0.075], [0.45, -0.02],
+];
+// reverse the winding of every triangle if the signed volume came out negative, so a closed
+// cushion shows its OUTSIDE to the world (computeVertexNormals then face the right way)
+function ensureOutward(geo) {
+  const p = geo.getAttribute("position");
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), d = new THREE.Vector3();
+  let vol = 0;
+  for (let t = 0; t < p.count; t += 3) {
+    a.fromBufferAttribute(p, t); b.fromBufferAttribute(p, t + 1); c.fromBufferAttribute(p, t + 2);
+    vol += a.dot(d.crossVectors(b, c));
+  }
+  if (vol >= 0) return geo;
+  const attrs = Object.values(geo.attributes);
+  for (let t = 0; t < p.count; t += 3) {
+    for (const at of attrs) {
+      const n = at.itemSize;
+      for (let k = 0; k < n; k++) {
+        const va = at.getComponent(t, k), vb = at.getComponent(t + 1, k);
+        at.setComponent(t, k, vb); at.setComponent(t + 1, k, va);
+      }
+    }
+  }
+  for (const at of attrs) at.needsUpdate = true;
+  return geo;
+}
+
+export function mapTreeGeometry(bFlag = 0) {
+  const key = `map|${bFlag ? 1 : 0}`;
+  if (GEO_CACHE.has(key)) return GEO_CACHE.get(key);
+  const rng = makeRng(bFlag ? 811 : 809);
+  const parts = { wood: [], fir: [], firIn: [], snow: [], bauble: [], light: [] };
+  const TAU = Math.PI * 2;
+  // per layer: the lobe lengths (0.82-1.08), seeded per lobe; radius(theta) = r * (0.74 +
+  // (len - 0.74) * sin^2(pi*phi)), phi the phase inside a lobe (notch at phi 0/1 = 0.74 r)
+  const layers = MAP_LAYERS.map(([h, r, lobes]) => {
+    const lens = [];
+    for (let l = 0; l < lobes; l++) lens.push(rng.range(0.82, 1.08));
+    const phase = th => {
+      const u = (th / TAU) * lobes;
+      const i = Math.floor(u) % lobes;
+      return [u - Math.floor(u), lens[(i + lobes) % lobes]];
+    };
+    const radiusAt = th => {
+      const [phi, len] = phase(th);
+      const s = Math.sin(Math.PI * phi);
+      return r * (0.74 + (len - 0.74) * s * s);
+    };
+    const notchAt = th => {
+      const [phi] = phase(th);
+      return 1 - Math.sin(Math.PI * phi) ** 2;
+    };
+    return { h, r, lobes, radiusAt, notchAt, u: 0.62 + 0.62 * r };
+  });
+  // the radius of the whole tree at a height y and angle th (for the lamp chain)
+  const radiusAtY = (y, th) => {
+    let i = 0;
+    while (i < layers.length - 2 && y > layers[i + 1].h) i++;
+    const A = layers[i], B = layers[i + 1];
+    const t = Math.min(1, Math.max(0, (y - A.h) / (B.h - A.h)));
+    return lerp(A.radiusAt(th), B.radiusAt(th), t);
+  };
+
+  // the six snow cushions
+  for (const L of layers) {
+    const prof = [[0, 0.30], ...MAP_PROF, [0, -0.02]];
+    const NB = L.lobes * 12;
+    const pos = [], col = [], idx = [];
+    for (let i = 0; i < prof.length; i++) {
+      const [q, v] = prof[i];
+      for (let j = 0; j < NB; j++) {
+        const th = (j / NB) * TAU;
+        const R = q * L.radiusAt(th);
+        const not = L.notchAt(th);
+        let y = L.h + v * L.u;
+        // the notches sink 0.085 above the rim, weighted by v/0.30 so the scalloped rim edge stays
+        if (v > 0) y -= 0.085 * not * Math.min(1, v / 0.30);
+        pos.push(Math.cos(th) * R, y, Math.sin(th) * R);
+        // painted shade: 0.97 on top to 0.72 at the rim, 0.46 below, notches 0.28 darker
+        let sh = v >= 0 ? lerp(0.97, 0.72, q) : 0.46;
+        sh *= 1 - 0.28 * not;
+        col.push(sh, sh, sh);
+      }
+    }
+    for (let i = 0; i < prof.length - 1; i++) {
+      for (let j = 0; j < NB; j++) {
+        const j2 = (j + 1) % NB;
+        const a = i * NB + j, b = i * NB + j2, c = (i + 1) * NB + j2, dd = (i + 1) * NB + j;
+        idx.push(a, b, c, a, c, dd);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pos), 3));
+    g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(col), 3));
+    g.setIndex(idx);
+    ensureOutward(g);
+    g.computeVertexNormals();
+    pushParts(parts.snow, g);
+
+    // the fringe under this layer's rim: single triangles looking out and down
+    const nf = L.r === 0.52 ? 900 : Math.round(520 * L.r / 0.5);
+    for (let n = 0; n < nf; n++) {
+      const th = rng.next() * TAU;
+      const rr = L.radiusAt(th) * rng.range(0.80, 1.0);
+      const rx = Math.cos(th) * rr, rz = Math.sin(th) * rr;
+      const ry = L.h - 0.04 * L.u;
+      const az = th + rng.range(-0.8, 0.8);
+      // T38: the droop takes the STEEP end of the task's 0-45 deg range: from the map's 68.8 deg
+      // viewpoint a horizontal fringe reads as a green starburst around every cushion, while the
+      // original's needles hide under the snow rim and only show at the silhouette edge
+      const dep = rng.range(0.45, Math.PI / 4);
+      const len = rng.range(0.07, 0.13);
+      const dx = Math.cos(az) * Math.cos(dep), dy = -Math.sin(dep), dz = Math.sin(az) * Math.cos(dep);
+      const wx = -Math.sin(az) * 0.010, wz = Math.cos(az) * 0.010;
+      const k = rng.range(0.7, 1.35);
+      const ng = new THREE.BufferGeometry();
+      ng.setAttribute("position", new THREE.BufferAttribute(new Float32Array([
+        rx - wx, ry, rz - wz,
+        rx + wx, ry, rz + wz,
+        rx + dx * len, ry + dy * len, rz + dz * len,
+      ]), 3));
+      ng.setAttribute("normal", new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
+      ng.setAttribute("uv", new THREE.BufferAttribute(new Float32Array([0.5, 0.5, 0.5, 0.5, 0.5, 0.5]), 2));
+      ng.setAttribute("color", new THREE.BufferAttribute(new Float32Array([
+        0.75, 0.80, 0.62, 0.75, 0.80, 0.62, 1.6 * k, 1.68 * k, 1.25 * k,
+      ]), 3));
+      pushParts(parts.fir, ng);
+    }
+  }
+
+  // the blunt cone on top: y 1.40-1.78, radius 0.17 * (1 - u)^0.68, vertex colour ~0.95
+  {
+    const pts = [];
+    const N = 12;
+    for (let i = 0; i <= N; i++) {
+      const u = i / N;
+      pts.push(new THREE.Vector2(Math.max(0.002, 0.17 * Math.pow(1 - u, 0.68)), 1.40 + 0.38 * u));
+    }
+    const g = new THREE.LatheGeometry(pts, 24);
+    const p = g.getAttribute("position");
+    const col = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) { col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = 0.95; }
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    g.computeVertexNormals();
+    pushParts(parts.snow, g);
+  }
+
+  // the closed inner body: a cone 0.42 wide (r 0.21), 1.5 high, at the centre
+  {
+    const g = new THREE.ConeGeometry(0.21, 1.5, 20);
+    g.translate(0, 0.75, 0);
+    pushParts(parts.firIn, g);
+    // the hidden stub under it
+    const w = new THREE.CylinderGeometry(0.05, 0.08, 0.3, 8);
+    w.translate(0, 0.12, 0);
+    pushParts(parts.wood, w);
+  }
+
+  if (bFlag) {
+    // six dark red balls on the layer rims
+    for (const L of layers) {
+      const th = rng.next() * TAU;
+      const rr = L.radiusAt(th) * 0.96;
+      putBall(parts.bauble, Math.cos(th) * rr, L.h - 0.01, Math.sin(th) * rr, 0.042);
+    }
+    // a short chain of eight tiny warm lamps winding down the tree
+    for (let i = 0; i < 8; i++) {
+      const t = i / 7;
+      const y = 1.30 - 1.05 * t;
+      const th = t * 5.5 + 0.9;
+      const rr = radiusAtY(y, th) * 0.97;
+      putBall(parts.light, Math.cos(th) * rr, y, Math.sin(th) * rr, 0.014);
+    }
+  }
+
+  const out = {};
+  for (const p of PARTS) out[p] = mergeParts(parts[p]);
+  GEO_CACHE.set(key, out);
+  return out;
+}
+function putBall(list, x, y, z, r) {
+  const g = new THREE.SphereGeometry(1, 10, 7);
+  g.scale(r, r, r);
+  g.translate(x, y, z);
+  pushParts(list, g);
 }
 
 // the model alone (stage): six meshes in a group

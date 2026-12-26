@@ -1,4 +1,5 @@
 import { track } from "../timeline.js";
+import { mapTreeDecor } from "./map-trees.js";
 
 // S16 526-554: the 2027 banner seen from below at first, then the camera pulls up and back
 // until the whole course is seen steeply from above; it ends exactly on the resting map camera
@@ -16,21 +17,19 @@ export default {
   snowTint: "#d8cccc",
   // T15r2: the map keeps a lower bloom pair (the veil washed the detail the fine subcheck reads)
   bloom: [0.16, 0.12],
-  // T15r2: the climb keeps the DEFAULT low sun until the furrow gate's last frame (f540 reads
-  // the tree-shadow contrast across the snow; the higher S17 sun took its misses 1 -> 5), then
-  // ramps to the higher map sun by 554 so the 554->555 join carries no shadow pop
+  // T38: the closing map's light, ONE constant line in S16 and in S17 (no tracks, so nothing
+  // jumps between them): the sun from the left and a little from the front, the shade rig of the
+  // map, and both shadow strengths as shot values (the world shots keep 0.5 / 1)
   light: {
-    sunPos: track([[526, [-6, 2.2, 3.5]], [541, [-6, 2.2, 3.5]], [548, [-6, 7.5, -7]]]),
-    sunInt: track([[526, 6.7], [541, 6.7], [548, 3.95]]),
-    // T15r2 s169: the rose sun of the map (the world's #ffe2c0 read +5..+14 b on the map cells)
-    sunColor: "#ffe9e0",
-    // T15r2 s169: the shade rig ramps down with the sun so the furrow window (522-540)
-    // keeps the world rig and the 554->555 join carries no shade pop
-    hemiInt: track([[526, 0.95], [541, 0.95], [548, 0.5]]),
-    fillInt: track([[526, 0.5], [541, 0.5], [548, 0.28]]),
-    skyInt: track([[526, 0.8], [541, 0.8], [548, 0.42]]),
-    ambInt: track([[526, 0.18], [541, 0.18], [548, 0.12]]),
+    sunPos: [-9.4, 6.4, 3.0], sunInt: 3.487, sunColor: "#ffdec9",
+    fillPos: [1.5, 4, 9], fillInt: 1.10, fillColor: "#fff0e6",
+    skyInt: 0.479, skyColor: "#70b1ff",
+    hemiInt: 0.504, hemiColor: "#85bfff", hemiGround: "#77a5dc",
+    ambInt: 0.148, ambColor: "#9ed2ff",
+    sunShadow: 0.95, skyShadow: 0.3,
   },
+  // T38: the wobble that makes the sun's shadows soft is wider on the map (0.09, not 0.021)
+  sunWobble: 0.09,
   // T15h1: the map diorama lean (see main.js): target (pitch - tilt) per thing, from the shape
   // gate's x at the resting camera; the cloths also stand taller on the map (clothY)
   // T15r2: the same diorama lean as S17 (the climb ramps it in with the camera); the five
@@ -123,33 +122,7 @@ export default {
       [543, [-0.29, 0, 24.97]], [546, [-0.29, 0, 25.38]], [550, [-0.29, 0, 24.82]],
       [554, [-0.29, 0, 23.6]]]),
   },
-  decor: [
-    { t: "tree", look: "lit", nosh: true, p: [-3.8, 24.6], s: 1.04, y: -0.14 }, { t: "tree", look: "lit", nosh: true, p: [3.5, 23.0], s: 1.87, y: -0.24 },
-    { t: "tree", look: "lit", nosh: true, p: [4.2, 21.6], s: 1.55, y: -0.2 }, { t: "tree", look: "lit", nosh: true, p: [3.4, 21.0], s: 0.99, y: -0.13 },
-    { t: "tree", look: "lit", nosh: true, p: [4.2, 20.3], s: 0.95, y: -0.12 }, { t: "tree", look: "lit", nosh: true, p: [3.5, 20.1], s: 1.24, y: -0.16 },
-    { t: "tree", look: "lit", nosh: true, p: [4.4, 19.5], s: 1.09, y: -0.14 }, { t: "tree", look: "lit", nosh: true, p: [4.6, 18.8], s: 0.86, y: -0.11 },
-    { t: "tree", look: "lit", nosh: true, p: [4.4, 18.1], s: 1.150, y: -0.15 }, { t: "tree", look: "lit", nosh: true, p: [3.5, 18.0], s: 1.2, y: -0.15 },
-    { t: "tree", look: "lit", nosh: true, p: [3.7, 16.9], s: 0.99, y: -0.13 }, { t: "tree", look: "lit", nosh: true, p: [4.5, 16.2], s: 0.95, y: -0.12 },
-    { t: "tree", look: "lit", nosh: true, p: [4.0, 15.6], s: 1.1, y: -0.14 }, { t: "tree", look: "lit", nosh: true, p: [4.1, 14.8], s: 0.97, y: -0.13 },
-    { t: "tree", look: "lit", nosh: true, p: [4.9, 15.4], s: 0.86, y: -0.11 }, { t: "tree", look: "lit", nosh: true, p: [4.8, 13.8], s: 1.27, y: -0.17 },
-    { t: "tree", look: "lit", nosh: true, p: [4.0, 13.6], s: 1.09, y: -0.14 }, { t: "tree", look: "lit", nosh: true, p: [4.1, 12.5], s: 1.5, y: -0.19 },
-    { t: "tree", look: "lit", nosh: true, p: [3.8, 11.5], s: 1.660, y: -0.22 }, { t: "tree", look: "lit", nosh: true, p: [4.5, 10.0], s: 1.82, y: -0.24 },
-    { t: "tree", look: "lit", nosh: true, p: [3.2, 9.4], s: 2.12, y: -0.28 }, { t: "tree", look: "lit", nosh: true, p: [4.4, 8.4], s: 1.56, y: -0.2 },
-    { t: "tree", look: "lit", nosh: true, p: [3.5, 7.4], s: 0.63, y: -0.08 }, { t: "tree", look: "lit", nosh: true, p: [5.4, 8.3], s: 1.24, y: -0.16 },
-    { t: "tree", look: "lit", nosh: true, p: [0.8, 7.8], s: 0.79, y: -0.13 }, { t: "tree", look: "lit", nosh: true, p: [-0.5, 7.9], s: 0.85, y: -0.14 },
-    { t: "tree", look: "lit", nosh: true, p: [-1.7, 8.0], s: 0.92, y: -0.15 }, { t: "tree", look: "lit", nosh: true, p: [-4.6, 8.8], s: 2.01, y: -0.26 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.5, 11.0], s: 2.12, y: -0.28 }, { t: "tree", look: "lit", nosh: true, p: [-5.4, 10.5], s: 2.6, y: -0.34 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.1, 22.1], s: 1.29, y: -0.17 }, { t: "tree", look: "lit", nosh: true, p: [-4.0, 21.1], s: 1.43, y: -0.19 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.4, 20.2], s: 1.29, y: -0.17 }, { t: "tree", look: "lit", nosh: true, p: [-4.5, 19.1], s: 1.1, y: -0.14 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.4, 18.2], s: 1.06, y: -0.14 }, { t: "tree", look: "lit", nosh: true, p: [-4.5, 16.6], s: 0.99, y: -0.13 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.7, 15.4], s: 0.74, y: -0.1 }, { t: "tree", look: "lit", nosh: true, p: [-5.0, 15.0], s: 0.63, y: -0.08 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.6, 14.5], s: 2.44, y: -0.32 }, { t: "tree", look: "lit", nosh: true, p: [-4.7, 12.5], s: 1.45, y: -0.19 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.3, 23.3], s: 1.15, y: -0.18 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.5, 17.4], s: 1.0, y: -0.15 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.4, 13.4], s: 1.3, y: -0.2 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.5, 9.7], s: 1.2, y: -0.18 },
-    { t: "tree", look: "lit", nosh: true, p: [4.3, 22.3], s: 1.3, y: -0.2 },
-    { t: "tree", look: "lit", nosh: true, p: [4.3, 10.7], s: 1.2, y: -0.18 },
-    { t: "tree", look: "lit", nosh: true, p: [4.4, 8.9], s: 1.0, y: -0.15 },
-  ],
+  // T38: the old trees of S16 and S17 go; the map's own list (unprojected with S17's resting
+  // camera, leaned the way the map leans it) stands for both shots
+  decor: mapTreeDecor(),
 };

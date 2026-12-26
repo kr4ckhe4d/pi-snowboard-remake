@@ -1,4 +1,5 @@
 import { track } from "../timeline.js";
+import { mapTreeDecor } from "./map-trees.js";
 
 // S17 555-674: the camera at rest on the closing map. The worlds come from reference/map.json
 // unprojected onto the snow by scripts/solve-t03c.mjs (map camera h 22.15, cz 26.5, pitch
@@ -46,7 +47,17 @@ export default {
   // T15r2 s169: the map's shade rig is darker than the world's: the original's tree-crown
   // shade sides read L50-60 (the band's dominant mode) where the world rig's sky+hemi+fill
   // left every shaded face at L70-90 (57% of the side band over L80)
-  light: { sunPos: [-6, 7.5, -7], sunInt: 3.95, sunColor: "#ffe9e0", hemiInt: 0.5, fillInt: 0.28, skyInt: 0.42, ambInt: 0.12 },
+  // T38: the closing map's light, ONE constant line in S16 and in S17 (no tracks, so nothing
+  // jumps between them); both shadow strengths as shot values, and the wider sun wobble
+  light: {
+    sunPos: [-9.4, 6.4, 3.0], sunInt: 3.487, sunColor: "#ffdec9",
+    fillPos: [1.5, 4, 9], fillInt: 1.10, fillColor: "#fff0e6",
+    skyInt: 0.479, skyColor: "#70b1ff",
+    hemiInt: 0.504, hemiColor: "#85bfff", hemiGround: "#77a5dc",
+    ambInt: 0.148, ambColor: "#9ed2ff",
+    sunShadow: 0.95, skyShadow: 0.3,
+  },
+  sunWobble: 0.09,
   // T15r2 s169: the original's map snow is rose (#d8cccc), the world's neutral #ded5d7 read
   // +5 b (yellow) on the map cells where the original's reads b -1..+3
   snowTint: "#d8cccc",
@@ -78,33 +89,7 @@ export default {
     house: track([[555, [-2.05, 0, 20.86]], [674, [-2.05, 0, 20.86]]]),
     banner2027: track([[555, [-0.29, 0, 23.6]], [674, [-0.29, 0, 23.6]]]),
   },
-  decor: [
-    { t: "tree", look: "lit", nosh: true, p: [-3.8, 24.6], s: 1.04, y: -0.14 }, { t: "tree", look: "lit", nosh: true, p: [3.5, 23.0], s: 1.87, y: -0.24 },
-    { t: "tree", look: "lit", nosh: true, p: [4.2, 21.6], s: 1.55, y: -0.2 }, { t: "tree", look: "lit", nosh: true, p: [3.4, 21.0], s: 0.99, y: -0.13 },
-    { t: "tree", look: "lit", nosh: true, p: [4.2, 20.3], s: 0.95, y: -0.12 }, { t: "tree", look: "lit", nosh: true, p: [3.5, 20.1], s: 1.24, y: -0.16 },
-    { t: "tree", look: "lit", nosh: true, p: [4.4, 19.5], s: 1.09, y: -0.14 }, { t: "tree", look: "lit", nosh: true, p: [4.6, 18.8], s: 0.86, y: -0.11 },
-    { t: "tree", look: "lit", nosh: true, p: [4.4, 18.1], s: 1.150, y: -0.15 }, { t: "tree", look: "lit", nosh: true, p: [3.5, 18.0], s: 1.2, y: -0.15 },
-    { t: "tree", look: "lit", nosh: true, p: [3.7, 16.9], s: 0.99, y: -0.13 }, { t: "tree", look: "lit", nosh: true, p: [4.5, 16.2], s: 0.95, y: -0.12 },
-    { t: "tree", look: "lit", nosh: true, p: [4.0, 15.6], s: 1.1, y: -0.14 }, { t: "tree", look: "lit", nosh: true, p: [4.1, 14.8], s: 0.97, y: -0.13 },
-    { t: "tree", look: "lit", nosh: true, p: [4.9, 15.4], s: 0.86, y: -0.11 }, { t: "tree", look: "lit", nosh: true, p: [4.8, 13.8], s: 1.27, y: -0.17 },
-    { t: "tree", look: "lit", nosh: true, p: [4.0, 13.6], s: 1.09, y: -0.14 }, { t: "tree", look: "lit", nosh: true, p: [4.1, 12.5], s: 1.5, y: -0.19 },
-    { t: "tree", look: "lit", nosh: true, p: [3.8, 11.5], s: 1.660, y: -0.22 }, { t: "tree", look: "lit", nosh: true, p: [4.5, 10.0], s: 1.82, y: -0.24 },
-    { t: "tree", look: "lit", nosh: true, p: [3.2, 9.4], s: 2.12, y: -0.28 }, { t: "tree", look: "lit", nosh: true, p: [4.4, 8.4], s: 1.56, y: -0.2 },
-    { t: "tree", look: "lit", nosh: true, p: [3.5, 7.4], s: 0.63, y: -0.08 }, { t: "tree", look: "lit", nosh: true, p: [5.4, 8.3], s: 1.24, y: -0.16 },
-    { t: "tree", look: "lit", nosh: true, p: [0.8, 7.8], s: 0.79, y: -0.13 }, { t: "tree", look: "lit", nosh: true, p: [-0.5, 7.9], s: 0.85, y: -0.14 },
-    { t: "tree", look: "lit", nosh: true, p: [-1.7, 8.0], s: 0.92, y: -0.15 }, { t: "tree", look: "lit", nosh: true, p: [-4.6, 8.8], s: 2.01, y: -0.26 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.5, 11.0], s: 2.12, y: -0.28 }, { t: "tree", look: "lit", nosh: true, p: [-5.4, 10.5], s: 2.6, y: -0.34 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.1, 22.1], s: 1.29, y: -0.17 }, { t: "tree", look: "lit", nosh: true, p: [-4.0, 21.1], s: 1.43, y: -0.19 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.4, 20.2], s: 1.29, y: -0.17 }, { t: "tree", look: "lit", nosh: true, p: [-4.5, 19.1], s: 1.1, y: -0.14 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.4, 18.2], s: 1.06, y: -0.14 }, { t: "tree", look: "lit", nosh: true, p: [-4.5, 16.6], s: 0.99, y: -0.13 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.7, 15.4], s: 0.74, y: -0.1 }, { t: "tree", look: "lit", nosh: true, p: [-5.0, 15.0], s: 0.63, y: -0.08 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.6, 14.5], s: 2.44, y: -0.32 }, { t: "tree", look: "lit", nosh: true, p: [-4.7, 12.5], s: 1.45, y: -0.19 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.3, 23.3], s: 1.15, y: -0.18 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.5, 17.4], s: 1.0, y: -0.15 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.4, 13.4], s: 1.3, y: -0.2 },
-    { t: "tree", look: "lit", nosh: true, p: [-4.5, 9.7], s: 1.2, y: -0.18 },
-    { t: "tree", look: "lit", nosh: true, p: [4.3, 22.3], s: 1.3, y: -0.2 },
-    { t: "tree", look: "lit", nosh: true, p: [4.3, 10.7], s: 1.2, y: -0.18 },
-    { t: "tree", look: "lit", nosh: true, p: [4.4, 8.9], s: 1.0, y: -0.15 },
-  ],
+  // T38: the old trees of S16 and S17 go; the map's own list (unprojected with S17's resting
+  // camera, leaned the way the map leans it) stands for both shots
+  decor: mapTreeDecor(),
 };

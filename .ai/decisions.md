@@ -4775,3 +4775,35 @@ S14 f477 row width -> T21 review.
   reconnaissance (context full), so the next session writes the code from the handoff plan.
 - S17 resting camera for the unprojection: pos [0, 22.15, 26.5], look [0, 12.83, 22.88],
   fov 40.85 -> f = 640/tan(20.425 deg) = 1718.7 px; pitch 68.8 deg (the lean's full point).
+
+## s250 (T38 CODED: the closing map's light, tree list and the map tree's own look)
+- The handoff/old decisions' "73 entries / right column 33" was a MIS-COUNT: the verbatim list in
+  tasks.md T38 is 22 left + 3 top + 32 right + 10 outside = 67 entries. The verbatim list is the
+  contract; src/shots/map-trees.js types all 67 and nothing else.
+- LIGHT: the constant map line went into BOTH s16.js and s17.js (sun [-9.4 6.4 3.0] 3.487
+  #ffdec9, fill (1.5 4 9) 1.10 #fff0e6, sky 0.479 #70b1ff, hemi 0.504 #85bfff over #77a5dc,
+  amb 0.148 #9ed2ff, sunShadow 0.95, skyShadow 0.3) and sunWobble 0.09 became a shot value read
+  by film.js's lens() (`mod?.sunWobble ?? 0.021`). The old s16 ramp (T15r2: the higher sun took
+  f540's tree-shadow misses 1 -> 5) is GONE per the task; no gate regressed on S16 (67/67).
+- TREES: unprojected with S17's resting camera (f = 640/tan(20.425 deg) = 1718.7 px), s = ground
+  chord / 1.02, sy 0.84; lean per the task rule (off = 0.0014 w (x-360, y-650), a2 = off/h_px
+  capped 0.8, camera-space axis (ax, -ay, sqrt(1-|a2|^2)) through the resting basis, foot1 =
+  foot - 0.15 off). main.js: decorGroup keys carry the map b flag and an sy scale field; the base
+  instance matrix is built LEANED (window code would otherwise upright it); applyMapLean()
+  recomposes per applyShot with factor = clamp((pitch-30)/38.8, 0, 1) from the shot's own cam
+  pos/look (S17 constant 1).
+- MAP TREE MODEL (tree.js "map" look + mapTreeGeometry(b)): six scalloped cushion layers (the
+  task's (h, r, lobes) table), notch sink 0.085 weighted v/0.30 so the rim stays scalloped,
+  painted shade 0.97->0.72 top / 0.46 below / notches x0.72, blunt top cone 1.40-1.78, inner
+  cone r 0.21 h 1.5, fringe of single triangles with the root->tip vertex colours the task gives.
+  ONE in-spec deviation: the fringe droop takes 26-45 deg of the task's 0-45 deg range - at 0-20
+  deg the needles read as a green starburst ring around every cushion from the 68.8 deg view,
+  while the original's hide under the snow rim (compared f600 both ways).
+- VERIFIED: check 67/67 twice (out/check-t38-s250-r1.log before the fringe bias, r2.log after);
+  S17 colour 9.8 -> 6.8 (the gate wants >= 1 lower), S16 9.1 -> 7.8, mean 7.5 -> 7.1, structure
+  S17 0.38 -> 0.51; 554/555 join mean |diff| 1.16/255 (no shadow or lean pop); stills f526 f546
+  f560 f600 looked at large beside reference/frames/NNN.jpg.
+- ACCEPTED RESIDUAL: at f560 the left column has one ~70 px gap (y ~120-190): the two x=2 entries
+  lean their crowns half outside the picture, while the original shows their mass in frame. The
+  contract's s = W/1.02 puts the picture width at w px; the original's own trees read ~1.6x wider,
+  which would fill the gap but contradicts the typed, tried formula. Left as is.
