@@ -8,7 +8,7 @@ import { textMesh } from "../text.js";
 import { TEXTS } from "../labels.js";
 import { mat, withLabel } from "./props.js";
 import { makeRibbonBow } from "./bows.js";
-import { makeCanvas, toTexture, scatterFlakes } from "./canvas.js";
+import { makeCanvas, toTexture, scatterFlakes, drawSnowflake } from "./canvas.js";
 
 // T15t s199: the original's paper is kraft tan (#ad8b6c #c3a47d #dcc3b0, no pink) and the
 // ribbon a crimson (#60001a #820028, no purple); the old mauve-brown paper and near-black
@@ -55,6 +55,19 @@ function paperTexture(seed, base, flakes, rmin, rmax) {
   return toTexture(c);
 }
 
+// T18f look batch: a WHOLE cream snowflake decal (the printed ones were cut off at the face
+// edges): 0.15 of the box's width across, a thin plane a hair in front of the paper
+function flakeDecal(size, seed) {
+  const c = makeCanvas(128, 128);
+  const g = c.getContext("2d");
+  drawSnowflake(g, 64, 64, 56, "#efe6cf", makeRng(seed).range(0, Math.PI));
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(size, size),
+    new THREE.MeshStandardMaterial({ map: toTexture(c), transparent: true, roughness: 0.6, depthWrite: false }),
+  );
+  return m;
+}
+
 export function makeGift() {
   const g = new THREE.Group();
   // T15t s199: the paper's shaded side read #c8987e against the original's #b07f75 - the
@@ -64,23 +77,41 @@ export function makeGift() {
     m.userData.fillT = 0.035;
     return m;
   };
+  const bodyTex = paperTexture(11, "#877a67", 14, 26, 46);
+  // T18f: the extruded face's UVs are world x/y (-0.33..0.33); map the whole canvas onto the face
+  // so the printed flakes are whole instead of a cropped middle band
+  bodyTex.repeat.set(1 / 0.66, 1 / 0.48);
+  bodyTex.offset.set(0.5, 0.5);
   const body = new THREE.Mesh(
     roundedBox(0.66, 0.48, 0.6, 0.05, 0.025),
-    // T15t s199: flakes 12-15% of the box wide, scattered (the old band of small ones read
-    // as a diagonal stripe)
-    // T18f: the paper is a BEIGE GOLD (#bda077 in the picture), not the brown #aa8368 the old
-    // #725e54 rendered; the albedo gains green and light
-    paper(paperTexture(11, "#8c6d60", 22, 24, 44)),
+    paper(bodyTex),
   );
   body.position.y = 0.24;
+  // T18f look batch: the lid's paper is a shade darker and greener (linear x 0.65 0.75 0.73)
   const lid = new THREE.Mesh(
     // T15t s199: the lid is a shallow slab, hardly wider than the box (the old 0.11-deep
     // 0.72 slab overhung like a hat)
     roundedBox(0.70, 0.085, 0.64, 0.03, 0.02),
-    paper(paperTexture(23, "#96766a", 9, 6, 15)),
+    paper(paperTexture(23, "#7b675b", 9, 6, 15)),
   );
   lid.position.y = 0.522;
   g.add(body, lid);
+
+  // T18f look batch: five whole flakes on the front at the measured face fractions (x, y from the
+  // upper left) and four along the lid, 0.15 of the box width across
+  const FS = 0.099;
+  const front = [[0.05, 0.3], [0.16, 0.71], [0.3, 0.93], [0.82, 0.64], [0.94, 0.8]];
+  front.forEach(([fx, fy], i) => {
+    const f = flakeDecal(FS, 40 + i);
+    f.position.set((fx - 0.5) * 0.66, 0.48 - fy * 0.48, 0.304);
+    g.add(f);
+  });
+  [[-0.26, 0.26], [-0.09, 0.27], [0.09, 0.26], [0.26, 0.27]].forEach(([x, z], i) => {
+    const f = flakeDecal(FS, 50 + i);
+    f.rotation.x = -Math.PI / 2;
+    f.position.set(x, 0.5665, z);
+    g.add(f);
+  });
 
   const rib = mat(RIBBON, 0.7);
   const band = (w, h, d, x, y, z) => {
