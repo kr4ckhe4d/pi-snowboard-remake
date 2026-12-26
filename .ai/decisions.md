@@ -4807,3 +4807,17 @@ S14 f477 row width -> T21 review.
   lean their crowns half outside the picture, while the original shows their mass in frame. The
   contract's s = W/1.02 puts the picture width at w px; the original's own trees read ~1.6x wider,
   which would fill the gap but contradicts the typed, tried formula. Left as is.
+
+## s251 (T39 partial, infrastructure)
+- T39 gate 2026 table read: size 0.591 holds to 541 (the 541 entry types only the position),
+  0.702 at 546, 0.695 at 550, 0.739 at 554; position keys 526 / 541 / 554.
+- T39 stocking "(and 0.86 as wide, 1.18 as high)" read as descriptive of the model's own box;
+  uniform scale 0.973 first, the non-uniform reading only if the shape gate complains.
+- T39 sky: plain #5a6a7d for the WHOLE of S16 (after f536 the sky is out of frame - original
+  f537 is all snow - so the 536 switch would be invisible; one constant line, no track).
+- T39 map cloth emissive REPLACES the shadefill emissive on S16/S17 (restored from
+  userData.fillEm everywhere else); the digit colour is written after applyGlow, which
+  rewrites it every frame.
+- T39 end-of-world firs: s = width/1.02, sy = height/(1.78*s), b=1, upright, window [526,536];
+  hills s = r, sy = h/(0.7*r) at z 6.6, window [526,536]; the three top-row map trees get
+  window [537,674] (they appear when the EOW row has left the picture).

@@ -121,6 +121,10 @@ export function buildScene() {
     boardCam: new THREE.Vector4(0, 0, 0.45, 0.05),    // camera x, z, reach towards camera, reach across
     things: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 1, 0)), // cx, cz, h, active
   };
+  // T39: the closing map's end of the world - in S16 until f536 the snow stops at z 6.0 (nothing
+  // drawn beyond it), so the sky begins right behind the trees; -1e9 everywhere else. main.js
+  // writes it every frame; the ground shader discards what lies beyond it
+  const groundCut = { value: -1e9 };
   // T15n: the soft violet shade of the original's snow - per shot a list of soft ellipses
   // (src/shades.js, fitted by scripts/solve-shade.mjs); setShade(id) fills the uniforms
   const SHADE_MAX = 16;
@@ -191,6 +195,7 @@ export function buildScene() {
     sh.uniforms.uKeyW = snowFx.keyW;
     sh.uniforms.uFieldH = snowFx.fieldH;
     sh.uniforms.uLensPV = { value: snowFx.lensPV };
+    sh.uniforms.uCutZ = groundCut;
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nvarying vec4 vClip;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos = (modelMatrix * vec4(position, 1.0)).xyz;")
@@ -224,6 +229,7 @@ uniform float uKeyB;
 uniform float uKeyW;
 uniform float uFieldH;
 uniform mat4 uLensPV;
+uniform float uCutZ;
 float h21(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -275,6 +281,8 @@ float ghash(vec2 c) {
 }
 `)
       .replace("#include <map_fragment>", `#include <map_fragment>
+  // T39: the end of the world - the snow is not drawn beyond the cut (the sky begins behind it)
+  if (uCutZ > -1.0e8 && vWPos.z < uCutZ) discard;
   {
     float d = length(cameraPosition - vWPos);
     // T37: the two finest sizes were too strong (0.20 and 0.25)
@@ -439,5 +447,5 @@ if (uGlintD > 0.0) {
     shadeN.value = n;
   }
 
-  return { scene, sun, hemi, sky, fill, amb, ground, rim, canopy, contact, setShade, snowFx };
+  return { scene, sun, hemi, sky, fill, amb, ground, rim, canopy, contact, groundCut, setShade, snowFx };
 }

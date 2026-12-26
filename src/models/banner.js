@@ -53,6 +53,9 @@ export function makeBanner(year) {
   for (const dy of [0.203, -0.203]) {
     const line = new THREE.Mesh(lineGeo, mat(GOLD, 0.4, 0.35));
     line.position.set(0, dy, 0);
+    // T39: on the closing map the gates are PLAIN - no gold lines, no studs (main.js hides
+    // every userData.plainHide mesh in S16/S17 and shows it again everywhere else)
+    line.userData.plainHide = true;
     cloth.add(line);
   }
   // a few gold studs near the ends, clear of the digits
@@ -61,6 +64,7 @@ export function makeBanner(year) {
     for (const dy of [0.17, -0.17]) {
       const s = new THREE.Mesh(studGeo, mat(GOLD, 0.35, 0.4));
       s.position.set(x, dy, 0.024);
+      s.userData.plainHide = true;
       cloth.add(s);
     }
   }
@@ -74,6 +78,8 @@ export function makeBanner(year) {
   cloth.add(digits);
   // the cloth alone is the measured part; its children ride its scale
   g.userData.clothParts = [cloth];
+  // T39: the digit plane, so the map can grow it (x1.29 at f526) without touching the cloth
+  g.userData.digits = digits;
   return g;
 }
 
@@ -119,6 +125,8 @@ export function makeBannerPosts() {
     post.position.set(s * 0.80, 0.79, -0.056);
     const ball = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), mat(GOLD, 0.4, 0.35));
     ball.position.set(s * 0.80, 1.625, -0.03);
+    // T39: which side of the gate; on the map the balls ride the cloth's upper corners
+    ball.userData.ball = s;
     const heap = new THREE.Mesh(moundGeo, mat("#f4f1ea", 0.96));
     heap.position.set(s * 0.80, 0, -0.056);
     heap.userData.mound = true;

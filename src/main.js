@@ -46,7 +46,7 @@ renderer.setPixelRatio(1);
 renderer.setSize(W, H, false);
 if (filmMode) document.body.classList.add("film");
 
-const { scene, sun, sky, hemi, fill, amb, ground, rim, contact, setShade, snowFx } = buildScene();
+const { scene, sun, sky, hemi, fill, amb, ground, rim, contact, groundCut, setShade, snowFx } = buildScene();
 // T37: the per-shot strength of the snow's lumps and the density of its glints (the task's
 // tables); S16/S17 carry no field and no lumps until T38 gives the map its own light
 const LUMP = { S01: 1, S02: 0.8, S03: 1.1, S04: 0.8, S05: 0.5, S06: 1.1, S07: 0.7, S08: 1.1, S09: 0.3, S10: 1.2, S11: 1.6, S12: 0.6, S13: 0, S14: 0.5, S15: 1.3, S16: 0, S17: 0 };
@@ -156,7 +156,12 @@ function applyLight(mod, tf0 = 0) {
   // from 185 in S13 to 229 in S16), so each shot may scale the snow albedo
   // T15r2 s169: the map's snow reads rose where the world's reads neutral (the original's own
   // map snow is #d8cccc); mod.snowTint tints the field per shot, mod.snow still scales it
-  ground.material.color.set(mod.snowTint || SNOW_COLOR).multiplyScalar(mod.snow ?? 1);
+  // T39: the map snow tint may be a track (S16 ramps rgb(217 213 211) to #d8cccc over 16 frames)
+  const st = mod.snowTint;
+  ground.material.color.set(typeof st === "function" ? st(tf0) : (st || SNOW_COLOR)).multiplyScalar(mod.snow ?? 1);
+  // T39: the end of the world of S16 - until f536 the snow stops at z 6.0 and the sky begins
+  // right behind the trees; everywhere else the whole disc is drawn
+  groundCut.value = mod.id === "S16" && tf0 <= 536 ? 6.0 : -1e9;
   // T30: the rings' clone follows the ground's colour every shot
   if (ringMat) ringMat.color.copy(ground.material.color);
   // T37: the gate-post mounds wear a clone of the ground's material too
@@ -761,6 +766,9 @@ function applyShot(mod, t) {
   // measured box centre does not move; the posts follow from the ground.
   const scl = mod.scale || {};
   const sroot = mod.scaleRoot || {};
+  // T39: ONE factor on all the present sizes during the flight - the presents grow from 0.58 to
+  // their full map size as the camera climbs; the gates carry their own size tracks instead
+  const mf = mod.mapScale ? (typeof mod.mapScale === "function" ? mod.mapScale(tf0) : mod.mapScale) : 1;
   for (const [name, g] of Object.entries(objects)) {
     const raw = scl[name];
     const s = typeof raw === "function" ? raw(tf0) : (raw ?? 1);
@@ -784,7 +792,7 @@ function applyShot(mod, t) {
       // match the resting state (srv=1 everywhere else, so only S16 banner2027 changes).
       if (extras[name]) extras[name].scale.setScalar(s * srv);
     } else {
-      g.scale.setScalar((BASE_SCALE[name] || 1) * s);
+      g.scale.setScalar((BASE_SCALE[name] || 1) * s * mf);
     }
   }
   // T15h1: the closing-map diorama. As the camera rises, the map things lean back about their
@@ -811,6 +819,8 @@ function applyShot(mod, t) {
         dz = ly * Math.sin(phi);
       }
       g.rotation.x = rx;
+      // T39: the house stands turned +0.6 rad and the gift -0.5 rad about their upright axis
+      g.rotation.y = (mod.yaw && mod.yaw[name]) || 0;
       if (rx) g.position.y += dy, g.position.z += dz;
       // the posts lean with the cloth; the wreath's loose balls stay on the snow
       if (extras[name] && name !== "wreath") {
@@ -822,6 +832,47 @@ function applyShot(mod, t) {
         }
       } else if (extras.wreath) extras.wreath.rotation.x = 0;
     }
+  }
+  // T39: the closing map's gates. On the map they are PLAIN (no gold lines, no studs, no heaps
+  // of snow), the cloth keeps a little crimson emissive so it does not turn brown in this light,
+  // the digits are bigger, matt and never glow, and the posts lean back about the SAME middle as
+  // the cloth - with the balls on the cloth's upper corners. Reset every frame elsewhere.
+  {
+    const map = !!mod.map;
+    const tk = (v, d) => (v === undefined ? d : typeof v === "function" ? v(tf0) : v);
+    for (const name of ["banner2026", "banner2027"]) {
+      const g = objects[name], ex = extras[name];
+      const fy = tk(mod.clothY?.[name], 1);
+      const m = g.userData.clothParts[0].material;
+      if (map) {
+        g.traverse(o => { if (o.userData.plainHide) o.visible = false; });
+        ex.traverse(o => { if (o.userData.mound) o.visible = false; });
+        ex.rotation.x = g.rotation.x;
+        ex.position.copy(g.position);
+        const k = tk(mod.postThick, 1);
+        for (const o of ex.children) {
+          if (o.userData.ball) o.position.set(0.905 * o.userData.ball, 1.36 + 0.21 * fy, -0.03);
+          else if (!o.userData.mound) o.scale.set(k, 1, k);
+        }
+        m.emissive.setRGB(0.045, 0, 0.026);
+        m.emissiveIntensity = tk(mod.clothEm, 1);
+      } else {
+        g.traverse(o => { if (o.userData.plainHide) o.visible = true; });
+        ex.traverse(o => { if (o.userData.mound) o.visible = true; });
+        for (const o of ex.children) {
+          if (o.userData.ball) o.position.set(0.80 * o.userData.ball, 1.625, -0.03);
+          else if (!o.userData.mound) o.scale.set(1, 1, 1);
+        }
+        if (m.userData.fillEm) m.emissive.copy(m.userData.fillEm);
+        m.emissiveIntensity = 1;
+      }
+      if (g.userData.digits) {
+        g.userData.digits.scale.setScalar(tk(map ? mod.digitScale : undefined, 1));
+        g.userData.digits.material.roughness = map ? 0.8 : 0.45;
+        g.userData.digits.material.metalness = map ? 0 : 0.2;
+      }
+    }
+    if (extras.wreath) extras.wreath.visible = cast.has("wreath") && !map;
   }
   // every pose channel is written every time, so nothing leaks from one shot to the next
   const r = mod.rider || {};
@@ -1051,6 +1102,12 @@ function applyShot(mod, t) {
     }
   }
   applyGlow(t);
+  // T39: the map's digits are matt gold #ac9970 until f534, fading to today's gold by f554;
+  // applyGlow rewrites the colour every frame (to the unlit value at g = 0), so this runs after it
+  if (mod.map) for (const name of ["banner2026", "banner2027"]) {
+    const L = objects[name].userData.label;
+    if (L) L.mat.color.set("#ac9970").lerp(L.unlit, clamp((tf0 - 534) / 20, 0, 1));
+  }
   // T15: the snow effects. The anchor is the board's true (post-trick) world position; the
   // groove path re-runs the same trick per past frame so it stays under the board on screen.
   {
