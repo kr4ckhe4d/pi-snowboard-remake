@@ -61,6 +61,8 @@ const RIDER_SCALE = 1.15;
 // half the body box over VERY short legs with the jacket hem at the boots: the hips sit low, inside
 // the jacket, and the trouser is a sliver between hem and boot top.
 export const HIP_Y = 0.225;
+// T49: the hips sit HIP_X to each side of the middle (was 0.11)
+export const HIP_X = 0.072;
 // T15p: the build gate measured the hem-to-head line at 1.01 head widths (wanted 1.05-1.3) and
 // the soles-to-hem line at 0.59 (wanted 0.6-0.85): the legs were 0.085 too short and the head
 // 0.06 too low. LEG_LEN 0.165 -> 0.25 and HEAD_Y 0.58 -> 0.638 give 1.15 and ~0.73 head
@@ -94,7 +96,8 @@ export const CROUCH_FOLD = 0.45;
 // can carry the patterned top, the plain bottom and the gold pinstripe on the sides.
 // Cross-section order (seam on the plain bottom): bottom 8, right rim 3, top 8, left rim 3.
 function sectionPoints() {
-  const a = 0.11, b = 0.017;
+  // T49: the board is 0.27 wide and 0.030 thick now (was 0.22 / 0.034); same 22-point layout
+  const a = 0.135, b = 0.015;
   const pts = [];
   const push = (z, y) => pts.push([z, y]);
   for (let i = 0; i < 8; i++) push(-a * 0.86 + (1.72 * a * i) / 7, -b);            // bottom -a..+a
@@ -108,30 +111,33 @@ function makeBoard() {
   const group = new THREE.Group();
   // dimensions match the old stand-in's measured silhouette (span 0.88, side-on height ~0.14,
   // width 0.22) so the size gate keeps passing; the shape itself is smooth now
-  const L = 0.88, x1 = 0.32, x2 = L / 2;
+  const L = 0.88, x2 = L / 2, xr = 0.325;
   const sec = sectionPoints();
-  const M = sec.length, N = 40;
+  const M = sec.length, N = 71;
   const pos = [], uv = [], idx = [];
-  // T15q deck: the original's ends are a straight ramp of ~28 deg whose tip rises ~0.10 of the
-  // length (gate: <=38 deg bend, rise 0.06-0.135). The old quadratic (4.0*t*t from 0.26) measured
-  // 47 deg / 0.13. Now a C1 blend - parabola into a straight ramp from 0.24, full slope 0.53
-  // (28 deg) at 0.30 - so the gate's tip bands (0.78-0.88 and 0.93-1.0 of the half length) both
-  // sit on the straight part: ~28 deg, rise ~0.096. The flat middle (boots deck, ground low)
-  // is untouched; the tip height drops from 0.13 to ~0.10 of the length.
+  // T49 deck: bent up from 0.325 off the middle on, a C1 blend - a parabola of width w into a
+  // straight ramp of slope A (no cap any more). The deck gate measures the tip bands (0.78-0.88
+  // and 0.93-1.0 of the half length) against the original's ~28 deg and ~0.10 rise (limits: at
+  // most 38 deg, rise 0.06-0.135); A 0.72 w 0.04 measured ~36 deg and ~0.067 with the tanh
+  // rings below (probe out/t49-deck)
   const rock = x => {
-    const t = Math.max(0, Math.abs(x) - 0.24), w = 0.06, A = 0.53;
+    const t = Math.max(0, Math.abs(x) - xr), w = 0.04, A = 0.72;
     if (t <= 0) return 0;
-    return t <= w ? (A * t * t) / (2 * w) : Math.min(A * (t - w / 2), 0.092);
+    return t <= w ? (A * t * t) / (2 * w) : A * (t - w / 2);
   };
+  // T49: 72 rings lying closer together near the tips (tanh spacing); the plan ends round and
+  // full: half width * (1 - u^2.7)^0.45 with u from 0 at 0.325 to 1 at the tip. The texture u
+  // runs LINEARLY in x (not with the ring index) so the deck prints read round on the deck
+  const TH = Math.tanh(1.5);
   for (let i = 0; i <= N; i++) {
-    const x = -x2 + (2 * x2 * i) / N;
-    const u = Math.min(1, Math.max(0, (Math.abs(x) - x1) / (x2 - x1)));
-    const s = Math.max(0.05, Math.sqrt(Math.max(0, 1 - u * u)));
+    const x = x2 * Math.tanh(1.5 * (2 * (i / N) - 1)) / TH;
+    const u = Math.min(1, Math.max(0, (Math.abs(x) - xr) / (x2 - xr)));
+    const s = Math.max(0.05, Math.pow(Math.max(0, 1 - Math.pow(u, 2.7)), 0.45));
     const sb = 0.5 + 0.5 * s;
     const y = rock(x);
     for (let j = 0; j < M; j++) {
       pos.push(x, y + sec[j][1] * sb, sec[j][0] * s);
-      uv.push(i / N, j / M);
+      uv.push((x + x2) / L, j / M);
     }
   }
   for (let i = 0; i < N; i++) {
@@ -166,41 +172,43 @@ function boardTexture() {
   cx.fillStyle = C.gold;
   cx.fillRect(0, topY - 5, 512, 5);
   cx.fillRect(0, topY + topH - 5, 512, 5);
-  // snowflake: six spokes with a tick. The canvas is stretched along the board (512 px per 0.88 m
-  // of length vs 93 px per 0.22 m of width), so the flakes are drawn squashed in v (0.727) and
-  // read round on the deck
-  const flake = (x, y, r) => {
-    cx.save(); cx.translate(x, y); cx.scale(1, 0.727);
-    cx.strokeStyle = C.white; cx.lineWidth = Math.max(2, r * 0.22); cx.lineCap = "round";
+  // T49 deck prints, small and white, drawn through an explicit x/z -> px transform so they read
+  // round on the deck: PX px per unit of length (512 over 0.88), and the flat top band maps
+  // z +0.1161..-0.1161 (1.72 * a with a = 0.135) onto topH px -> PZ per unit of width
+  const PX = 512 / 0.88, PZ = topH / (1.72 * 0.135);
+  const px = x => (x + 0.44) * PX;
+  const pz = z => topY + (0.1161 - z) * PZ;
+  // snowflake: six spokes with a tick, unit radius, scaled to the flake's own size
+  const flake = (x, z, r) => {
+    cx.save(); cx.translate(px(x), pz(z)); cx.scale(PX * r, PZ * r);
+    cx.strokeStyle = C.white; cx.lineWidth = 0.22; cx.lineCap = "round";
     for (let k = 0; k < 6; k++) {
       const an = (k / 6) * Math.PI * 2;
       const dx = Math.cos(an), dy = Math.sin(an);
-      cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(dx * r, dy * r); cx.stroke();
+      cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(dx, dy); cx.stroke();
       cx.beginPath();
-      cx.moveTo(dx * r * 0.62 - dy * r * 0.22, dy * r * 0.62 + dx * r * 0.22);
-      cx.lineTo(dx * r * 0.62, dy * r * 0.62);
-      cx.lineTo(dx * r * 0.62 + dy * r * 0.22, dy * r * 0.62 - dx * r * 0.22);
+      cx.moveTo(dx * 0.62 - dy * 0.22, dy * 0.62 + dx * 0.22);
+      cx.lineTo(dx * 0.62, dy * 0.62);
+      cx.lineTo(dx * 0.62 + dy * 0.22, dy * 0.62 - dx * 0.22);
       cx.stroke();
     }
     cx.restore();
   };
-  // three white stripes across the deck
-  const stripes = (x, y) => {
-    cx.strokeStyle = C.white; cx.lineWidth = 7; cx.lineCap = "round";
-    for (let k = 0; k < 3; k++) {
-      cx.beginPath(); cx.moveTo(x + k * 14, y + 34); cx.lineTo(x + k * 14 + 18, y - 34); cx.stroke();
+  // three thin stripes straight across at each boot's outer side
+  const stripes = xs => {
+    cx.strokeStyle = C.white; cx.lineWidth = 0.0075 * PX; cx.lineCap = "round";
+    for (const x of xs) {
+      cx.beginPath(); cx.moveTo(px(x), pz(-0.095)); cx.lineTo(px(x), pz(0.095)); cx.stroke();
     }
   };
-  // T15x: tip to tip - a big snowflake (0.6 of the deck's width), three stripes, [boot], a big
-  // snowflake in the middle, [boot], three stripes, one big and three small snowflakes; the boots
-  // stand on the red deck itself, no plates under them
-  const my = topY + topH / 2;
-  flake(40, my, 38);
-  stripes(92, my);
-  flake(256, my, 38);
-  stripes(368, my);
-  flake(452, my, 34);
-  flake(490, my - 16, 10); flake(498, my + 12, 10); flake(480, my + 4, 8);
+  // the deck's prints (model units): two flakes near each end, a tiny one at the +x end, three
+  // stripes outside each boot, two small flakes between the boots
+  flake(-0.352, -0.050, 0.036); flake(-0.338, 0.052, 0.036);
+  flake(0.340, 0.048, 0.032); flake(0.352, -0.054, 0.032);
+  flake(0.392, 0, 0.015);
+  stripes([-0.272, -0.255, -0.238]);
+  stripes([0.238, 0.255, 0.272]);
+  flake(0.004, 0.030, 0.028); flake(-0.024, -0.052, 0.018);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
@@ -301,7 +309,9 @@ export function makeCapybara() {
     const bg = new THREE.Group();
     // T15x: the shoe is now symmetric in z about the group origin (sole -0.115..+0.115, toe tip
     // +0.121), so no z offset is needed any more
-    bgOuter.position.set(s * 0.12, 0.044, 0);
+    // T49: the boots splay 0.16 to each side (was 0.12); the gate's along 0.16/0.44 = 0.36 stays
+    // under 0.75 and the across is unaffected
+    bgOuter.position.set(s * 0.16, 0.044, 0);
     // T15p: 0.33 head widths high (the box 0.211 -> 0.133), scaled about the sole bottom. The
     // scale lives on this INNER group, not on the exported bootL (= bgOuter): the build gate's
     // boxOf(bootL) cancels bootL's own matrixWorld, so a scale on bootL itself is invisible to it
@@ -368,7 +378,9 @@ export function makeCapybara() {
   const legs = {};
   for (const s of [-1, 1]) {
     const lg = new THREE.Group();
-    lg.position.set(s * 0.11, HIP_Y, 0);
+    // T49: the hips sit 0.072 to each side of the middle (was 0.11) - wider legs stuck out of the
+    // jacket from the side
+    lg.position.set(s * HIP_X, HIP_Y, 0);
     const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, LEG_LEN - 0.14, 4, 12), pantsMat);
     leg.position.y = -LEG_LEN / 2;
     lg.add(leg);
@@ -1086,7 +1098,11 @@ const TOE_MAX = 80 * Math.PI / 180, TOE_FIX = 28 * Math.PI / 180;
 // T27: hemXY is the wanted hem offset [dx, dy] in head widths (hemtrack.js) for this frame;
 // with camQuat it places the hem, the jacket's axis, the jacket's scale and the hips (the
 // recipe below); without it the rig keeps the old ray axis (the offline fitters).
-export function unifyRider(rider, camPos, chestDeg, follow, calmQ, camQuat, hemXY) {
+// T49: the three centres the rider needs - the middle of the head, of the left boot, of the
+// right boot, each in its own group's frame - computed once (the geometry is static in every
+// group's own frame). The placement in main.js needs cHead BEFORE the first unifyRider runs, so
+// this is its own export; unifyRider calls it too (it caches).
+export function riderCentres(rider) {
   const ud = rider.root.userData;
   if (!ud.cHead) {
     ud.cHead = centreLocal(rider.head);
@@ -1094,6 +1110,11 @@ export function unifyRider(rider, camPos, chestDeg, follow, calmQ, camQuat, hemX
     ud.cBR = centreLocal(rider.boots.bootR);
     ud.torso = HEAD_Y - HIP_Y + ud.cHead.y; // hips to the middle of the head, body units
   }
+  return ud;
+}
+
+export function unifyRider(rider, camPos, chestDeg, follow, calmQ, camQuat, hemXY) {
+  const ud = riderCentres(rider);
   rider.root.updateMatrixWorld(true);
   // T15p: sW is the body's TRUE world scale - root.scale (RIDER_BASE * bd, the build channel) times
   // body.scale (riderScale). It read the constant RIDER_SCALE before, which equals root.scale only
@@ -1332,7 +1353,7 @@ export function bridgeLegs(rider, useBase, mgLong = 0.05) {
     if (ud.flip) _bb.multiply(FLIP_M);
     for (const name of ["legL", "legR"]) {
       const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
-      const hx = name === "legL" ? -0.11 : 0.11;
+      const hx = name === "legL" ? -HIP_X : HIP_X; // T49: hips 0.072 to each side (was 0.11)
       _bv.set(0, BOOT_TOP, 0).applyMatrix4(boot.matrix); // the boot top in board-local coordinates (T15p: the scaled cuff, was 0.185)
       _bv.applyMatrix4(_bb).applyMatrix4(_bi);        // ... through the pre-flip board into the base frame
       const dy = _bv.y - HIP_Y, L = _bd.set(_bv.x - hx, dy, _bv.z).length() || 1e-6;
@@ -1341,7 +1362,7 @@ export function bridgeLegs(rider, useBase, mgLong = 0.05) {
   } else {
     for (const name of ["legL", "legR"]) {
       const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
-      const hx = name === "legL" ? -0.11 : 0.11;
+      const hx = name === "legL" ? -HIP_X : HIP_X; // T49: hips 0.072 to each side (was 0.11)
       boot.localToWorld(_bv.set(0, BOOT_TOP, 0));
       rider.body.worldToLocal(_bv);
       const dy = _bv.y - HIP_Y, L = _bd.set(_bv.x - hx, dy, _bv.z).length() || 1e-6;
@@ -1351,7 +1372,7 @@ export function bridgeLegs(rider, useBase, mgLong = 0.05) {
   for (const name of ["legL", "legR"]) {
     const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
     const lg = rider.legs[name];
-    const hx = name === "legL" ? -0.11 : 0.11;
+    const hx = name === "legL" ? -HIP_X : HIP_X; // T49: hips 0.072 to each side (was 0.11)
     boot.localToWorld(_bv.set(0, BOOT_TOP, 0));
     if (base) {
       // the anchor stays on the boot line; the trouser reaches from there to the boot top, both
