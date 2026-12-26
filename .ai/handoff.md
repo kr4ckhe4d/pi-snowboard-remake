@@ -1,80 +1,101 @@
 # Handoff
 
-## Current state (session 292 end)
+## Current state (session 293 end)
 
-**T53 is DONE and ticked. check 68/68 twice this session (out/check-t53-s292.log after the first
-edit batch, out/check-t53-s292c.log on the FINAL state after the end-row experiment was reverted).
-The seven done-when frames (f528 f532 f538 f544 f553 f560 f618) were looked at large beside the
-original (out/t53/s292f-pair-*.png) and the left/right edges of f553 and f618 at 4x
-(out/t53/s292f-*-4x.png). Next open task: T54 (the ten small presents + the big 2027 gate);
-T55 after it; T56 is the new polish task from this session (end-row band, olive mass, spire knob).**
+**T54 is PARTIAL [~]: the frame + six of the ten models are built and wired (gate2026, gate2027,
+gift, snowman, bauble, stocking). check NOT re-run since the last edit batch (page smoke-passes at
+f560, still f560 rendered and looked at: out/t54/p3-560-all.png). Bell, wreath, hat (beanie),
+house and the BIG 2027 gate (f526-542 look) are NOT built - they keep their old close-up models on
+the map. Next session: finish T54.**
 
-DONE this session (on top of the s291 state):
-- `src/models/tree.js`: cushion shade is now `(0.46+0.54u)*(0.66+0.34i) * mul` (was the raw
-  power `((.10+.90u)(.22+.78i))^1.55`): the raw form reached 0.10-0.31 on in-facing tops and
-  rendered the inner cushions as GREY CHROME DOMES at map distance (the s291 sheets). Inner ring
-  mul 0.80 (task 0.60). Spire shade `0.88 + 0.12*sstep(-0.2,0.9,yn)` (0.35 -> 0.55 -> 0.72 ->
-  0.88: only 0.88 reads white; below that it is a beige knob). Needle lengths 0.05-0.09 /
-  0.035-0.07 (task 0.07-0.15 / 0.05-0.12 read as hard olive teeth at 4x; 0.03-0.065 left no
-  fringe). Map snow fillT 0.04 (was 0.016) so the creases read lavender-gray.
-- `src/trail.js`: banks clipped with the furrow's uEndZ (new uniform + discard in the bank
-  shader, `userData.setEndZ` fed from `update()` with the same `endZ`): unclipped they left two
-  hard white rails below the 2027 gate. SECT_WIND factors x0.9 (0.74 -> 0.67 middle). Bank lumps
-  swing 0.35..1.10 (was 0.5..1) plus a 120-steps-a-metre lump term `n120 = softNoise(5304, 120)`
-  with `+0.34*(n120(s)-0.5)` in `raw`: height-only, W stays constant, f537 re-rendered, NO teeth.
-- `src/scene.js`: ground grain fades on the map: `g *= 1.0 - 0.65 * uBumpAmt;` before
-  `diffuseColor.rgb *= 1.0 + g;` (the close map snow read as sugar dots at f528; uBumpAmt is
-  declared at scene.js:264, before the grain block - keep the order).
-- `src/shots/s16.js` + `s17.js` (ONE constant light line in both): skyInt 0.479 -> 0.62,
-  hemiInt 0.504 -> 0.72, ambInt 0.148 -> 0.20, skyShadow 0.3 -> 0.28, sunWobble 0.09 -> 0.13.
-  The shadow wedge probed (134,147,177) vs the original's (154,161,189) before; after: hue
-  matches, R still ~12 low, lit snow unchanged (218 vs 217).
-- End row (EOW_FIRS): TRIED `look: "map"` for f526-536 and REVERTED to "snowy" - from the side
-  the map look loses the cone silhouette and olive tier bands the original's band has
-  (out/t53/s292g-532-band.png). The band's green saturation is residual = T56.
+DONE this session (on top of the s292 state):
+- NEW `src/models/mapthings.js`: the closing map's own small models, drawn the way the original
+  draws them from above. One unit = one pixel of the resting picture; foot + tilt table, the
+  resting-camera unproject, the flight table, `backgrade()` (the compose chain backwards: sRGB
+  decode, sat 1.05, con 1.02, ACES inverted by bisection, /1.1) feeding a vertex-coloured
+  MeshBasicMaterial (no lights/fog, DoubleSide); half-float DataTexture texts (canvas mask rows
+  written BACKWARDS - the first row is sampled at v 0 - tight bbox, Montserrat 600/700); flat and
+  bent (cylinder-section) text. Models: gateModel(year, cfg) (curved cloth = cylinder section
+  R 400 with the half-width lerp, posts + balls as a SEPARATE scene group with thingPart),
+  giftModel, snowmanModel, baubleModel, stockingModel. `makeMapThings(scene, objects)` adds each
+  group as a child of its named thing (matrixAutoUpdate false) and returns {P, depth, e, u,
+  group, posts}; `placeMapThings(things, tf, camera, objects)` rebuilds every frame: basis from
+  the CURRENT camera (w = P->camera, c = camUp _|_ w, up = c cos e + w sin e, right = camRight
+  _|_ up, z = right x up), e = min(given, asin(w.y)), scale u * flight(tf); the GROUP's matrix =
+  inv(parent.matrixWorld) * M but the posts group is a SCENE child so its matrix = M directly
+  (that was a bug, fixed).
+- `src/main.js`: import + `let mapThings`/`mapBase` before init(); init() calls makeMapThings
+  after loadFonts and records each named thing's children visibility; applyShot block after the
+  contact spots: on mod.map the close-up children hide (banner 3D gate stays until tf < 543, its
+  extras with it), placeMapThings runs; off-map the base visibility is restored and the small
+  groups hide. Lips (`lp.visible ... && !mod.map`) and contact spots (`|| mod.map`) are off on the
+  map per the task.
+- Look fixes after the first 4x pairs (p2-560-*): digits were vertically flipped (texture rows),
+  posts invisible (matrix bug), cloth now curved with left/right tints (112 0 32 / 114 0 24 /
+  110 0 18, nx * 2.5), bow loops crimson (178 16 52 / 150 4 34 / 118 0 26 at nx*0.5), snowman cap
+  shortened (top 58.1 + pompom 58.6) and scarf ring 7.6 high, bauble lower band darkened
+  (150 96 88 / 108 62 58 / 92 50 60), cap 4.6 at CY+22.6, dots r 0.6, stocking stars 6 long, ring
+  re-seated at (20.5, 55.5).
+
+RESIDUALS SEEN at f560 (out/t54/p3-560-all.png), for the finishing pass:
+- gift: the bow reads as a flat four-leaf flower (loops too flat/too high above the lid, and the
+  gold lid edges still read as a floating V); the two pale ribbon ends sit too high on the right.
+- snowman: the scarf still reads as a wide drum swallowing the chin - the head ball is too small
+  under it (original shows face between brim and scarf); buttons fine; hat now close.
+- bauble: lower band still lighter than the original's dark crimson-brown underside; the pale
+  dots read too bright; the bent name wraps a little high.
+- stocking: close; cuff text faint (its colour 92 68 62 is dark on cream - original reads darker
+  still), stars still a touch large.
+- gates: digits bolder than the original's thin marker digits (task says Montserrat 600 - keep,
+  note only); cloth colour now matches within a few units.
+- NOT built: bell, wreath, beanie(hat), house small models; the BIG 2027 gate look for f526-542
+  (task spec: cloth 97 0 30 with +/-7% folds and a .03 m sag, sleeve ends r .036, posts r
+  .028-.033 in 112 56 68 / 79 40 48 / 94 56 62, balls r .054 in 214 190 146 / 146 114 82 /
+  108 80 62 - decide: retint the existing 3D gate in that range or swap in a flat model; the
+  current postThick/digitScale tracks are the cheap levers for "posts thicker, digits 20% bigger"
+  residuals the s292 handoff folded into T54).
 
 NEXT SESSION, in order:
-1. `node tools/film.mjs check` once before changing anything (expect 68/68; baseline logs
-   out/check-t53-s292c.log).
-2. T54: the ten small presents from above + the big 2027 gate. Look at f544 f553 f618 at 6x.
-   Residuals this session saw on the gate (fold into T54): at f528 f532 f538 the remake's 2027
-   cloth is a flatter, more saturated red than the original's crimson with its sheen gradient,
-   and its digits read ~20% larger/bolder; the posts are thicker. The gate's place/size lines
-   PASS, so this is look-only polish.
-3. T56 (new): end-row band white + olive mass on the map trees + spire knob. Recipes:
-   out/t53/s292g-532-band.png (band stacked), out/t53/s292f-553-R4x.png (trees at 4x).
+1. `node tools/film.mjs check` once before changing anything (baseline out/check-t54-s293-base.log
+   = 68/68; the new block must not break any line - watch `place`/`size` at 560/594 (the small
+   models now define those boxes), `stay` at f543 (3D gate -> small gate swap), `shape`).
+2. Finish T54: the four remaining models (bell, wreath, hat, house - specs are in the task text
+   at line ~3380 of .ai/tasks.md) + the big 2027 gate decision; then the residual look pass
+   above; then the Done-when: f528 f532 f544 f553 f594 f618 at six times beside the original,
+   every thing one after the other.
 
 ## What is done (history, newest first)
 
-- s292: T53 DONE - cushion/spire shades floored, banks clipped at the furrow end, windings
-  deepened x0.9, bank lumps raised + short-scale term, map grain faded with uBumpAmt, S16/S17
-  cool light lifted for the wedges, sunWobble 0.13; end-row map-look tried and reverted;
-  check 68/68 on the final state.
-- s291: T53 partial - banks built and teeth eliminated, LIGHT_END wired, snowTints #cfc3c1.
-- s290: T53 partial - map tree geometry/materials/tint + nosh, shadow stand-ins, end row snowy,
-  trail section tables/lateral flip/#cfc3c1/end fade/FURROW_END.
-- s289: T52 DONE. s288: T52 partial. s287: T51 DONE. s285: T46 DONE. s284: T45 DONE.
-  s282: T50 DONE. s278: T49 DONE.
+- s293: T54 partial - mapthings.js frame + six models wired into S16/S17, lips/contact off on the
+  map, first look fixes; page smoke-passes, still f560 looked at; check NOT run since.
+- s292: T53 DONE. s291: T53 partial. s290: T53 partial. s289: T52 DONE. s288: T52 partial.
+  s287: T51 DONE. s285: T46 DONE. s284: T45 DONE. s282: T50 DONE. s278: T49 DONE.
 
 ## Verification state
 
-- Baseline: 68/68 (out/check-t53-s292c.log, final state of s292). S16 colour 5.1, S17 4.6
-  (limit 10) - the light lift did not move the gate.
-- Stills on disk (4 samples, final code): shots/still/0528 0532 0537 0538 0544 0553 0560 0618.
-  Pairs: out/t53/s292f-pair-*.png; 4x edges s292f-{553,618}-{L,R}4x.png; band stack
-  s292g-532-band.png; tree 3x s292d-tree-3x.png; track crops s292f-528-track.png /
-  s292f-537-track.png.
+- Baseline: 68/68 (out/check-t54-s293-base.log at session start; out/check-t53-s292c.log).
+  S16 colour 6.0, S17 6.5.
+- Stills on disk: shots/still/0544 0553 0560 (4 samples, CURRENT code except the very last edit
+  batch - 0560.jpg IS current). Pairs: out/t54/p2-560-*.png, out/t54/p3-560-all.png (sheet of all
+  five things, original left / remake right), out/t54/ref553-*-6x.png (originals at 6x).
 
 ## Carry-forward gotchas (still apply)
 
+- **T54/mapthings: the group is a child of its named thing (matrix = inv(parent.matrixWorld)*M)
+  but the gate posts group is a SCENE child (matrix = M directly). Text DataTexture rows are
+  written backwards (canvas top row -> texture last row) or everything reads upside down. Half
+  float, not float: WebGL2 filters half-float linearly without an extension. placeMapThings must
+  run at the END of applyShot (after sink/lean/place), which is where the T54 block sits.**
+- **T54: on mod.map the close-up children hide and the banner 3D gate + its extras stay until
+  tf < 543; lips and contact spots are off on the map. If `stay` trips at f543, the cap is the
+  swap itself - check before redesigning.**
 - **T53/map trees: the cushion shade's floors (0.46/0.66 split) and the inner ring's 0.80 mul are
   load-bearing - the raw task power renders grey chrome domes; the spire needs 0.88 to read
-  white; the needle fringe needs the middle length range (task lengths = teeth at 4x, half of
-  them = no fringe). The olive MASS between the cushions is still sparse vs the original (T56).**
-- **T53/banks: W stays CONSTANT 0.076 (lateral wander -> sawtooth teeth); the lumps swing
-  0.35..1.10 plus the 120/m term are HEIGHT-only; sin(pi v) profile; band at 0.006; aBase added
-  after y *= uK; shadowSide BackSide; and the banks now discard z > uEndZ like the furrow -
-  do not remove that clip (it is what keeps the two white rails off the snow below the gate).**
+  white; the needle fringe needs the middle length range. The olive MASS between the cushions is
+  still sparse vs the original (T56).**
+- **T53/banks: W stays CONSTANT 0.076; lumps swing 0.35..1.10 plus the 120/m term are HEIGHT-only;
+  sin(pi v) profile; band at 0.006; aBase added after y *= uK; shadowSide BackSide; the banks
+  discard z > uEndZ like the furrow - do not remove that clip.**
 - **T53: the stand-in material writes neither colour nor depth and carries thingPart; the disc
   casts with shadowSide DoubleSide, the cone stays default. Map trees wear nosh: 1. The gates
   keep their own cast until f543. The instanceColor tint lives on the snow and fir InstancedMeshes
@@ -124,7 +145,8 @@ NEXT SESSION, in order:
   frames 141/378 no keys boxes; 526 only banner2027; keys f399 horizon 0.15; far boxes under
   `far`. Lit windows per thing in the old handoff - pick UNLIT frames for probes. banner2027 is
   LIT [508,525] - the digits glow in S15 from f508. map.json trail is PICTURE pixels (720x1280);
-  unproject with unprojectSnow for world.
+  unproject with unprojectSnow for world. keys boxes at 560/594 are the place/size targets the
+  small models must land on (they do, within a few px).
 - Tree model: spruce firTip/quarter/notch pin the CLOSE model; GEO_CACHE keyed variant|lightsOut
   (geometry edits need reload); applyTreeShot scales the SHARED snowy/dark/glow/lit fir colours
   per shot (map look is NOT in its list). The map geometry is seeded 809/811.
@@ -155,38 +177,42 @@ NEXT SESSION, in order:
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-t53-s292c.log (68/68 final). out/t53/ has the pair/edge/band recipes and the s292
-  renders (s292f-* final pairs and 4x edges, s292g-* band stack, s292f-537-track.png no-teeth
-  proof).
+- out/check-t54-s293-base.log (68/68 at session start). out/t54/: ref553-*-6x.png (originals at
+  6x), p2-553-*/p2-560-* (4x pairs), p3-560-all.png (five-thing sheet, current code).
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(
-  504/30, { samples: 1 }); const cv = document.querySelector('canvas'); const gl =
+  560/30, { samples: 1 }); const cv = document.querySelector('canvas'); const gl =
   cv.getContext('webgl2'); const px = (x,y) => { const b = new Uint8Array(4); gl.readPixels(x,
   cv.height-1-y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); return [b[0],b[1],b[2]]; }; return
-  JSON.stringify({ post: px(56,560) }); })()" --t 16.8` (ALWAYS seek first in the same eval;
+  JSON.stringify({ post: px(56,560) }); })()" --t 18.67` (ALWAYS seek first in the same eval;
   readPixels y flipped). The map shadow group is a scene child (makeMapShadows). window.__trail
   = trail handles.
 - Side-by-side composites: PIL paste original (0,0) + still (w,0); pairs in one png read in a
-  single tool call; 4x edge crops: crop((0,300,180,650)) style boxes upscaled LANCZOS. Scripts:
-  out/t53/pairs-s292.py.
+  single tool call; 4x/6x edge crops: crop((0,300,180,650)) style boxes upscaled LANCZOS.
 - STILL FILES ARE ZERO-PADDED (shots/still/0553.jpg) while reference/frames are NOT (553.jpg).
+- Colour probes of the small models: cloth L/M/R of gate2026 at (315/338/362, 145), digits mask
+  R>190 & G<190 in y 130..160 x 300..380, post = darkest in x 295..305 y 155..175.
 
 ## Measurement loop (carry forward)
 
-- `node tools/film.mjs check` authoritative ~2 min, timeout 400, write out/check-*.log;
-  `still fN --samples N` (many frames in one call); `compare Sxx [--zoom rider]`; `strip Sxx`;
-  `object <name>`; `eval "<js>" --t 2.0` ONE expression async IIFE ending JSON.stringify.
+- `node tools/film.mjs check` authoritative ~2 min, timeout 240-400, write out/check-*.log;
+  `still fN --samples N` (f-prefix REQUIRED: `still 553` errors "not a moment of the film");
+  `compare Sxx [--zoom rider]`; `strip Sxx`; `object <name>`; `eval "<js>" --t 2.0` ONE expression
+  async IIFE ending JSON.stringify.
 - In-page: window.__film.objects/rings/info(); rider root = scene child NOT in __film.objects;
   head found by userData.face && userData.goggles.
 - Box3.setFromObject = WORLD coords; camera.matrixWorldInverse may be stale after manual moves.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - node resolves "three" from node_modules; models need document; s15fx.js, s0102bg.js and
   mapshadow.js import three + map-trees only - no document needed at import time; trail.js imports
-  text.js (FONT_SANS) - avoid importing it in node scripts (out/t53/geo-dump.mjs and proj.mjs
-  replicate the math instead).
+  text.js (FONT_SANS) - avoid importing it in node scripts. mapthings.js needs document (canvas
+  masks) - call makeMapThings only from init() after loadFonts, never at import time.
 - check's colour grid replicated in python (out/s268 cell maps).
 
 ## Failed / closed levers (do not retry blind)
 
+- s293: the flat text plane read UPSIDE DOWN before the row-flip; the bent text uses the same
+  data so it shares the fix - do not "simplify" back to FloatType (linear filtering of 32F needs
+  an extension) or to centered canvas drawing (tight bbox is what makes "30 wide 9.6 high" true).
 - s292: the end row with look "map" reads as lumpy white columns from the side - no cone, no
   olive tier bands; reverted. Do not retry without a new idea for the band (T56's lever is a
   per-instance tint or heavier skirt on the snowy look, not the look swap).

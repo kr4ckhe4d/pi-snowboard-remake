@@ -10,6 +10,7 @@ import { makeEffects } from "./effects.js";
 import { makeS15Snow } from "./s15fx.js";
 import { makeTrail, trailShare, MAP_BUMPS } from "./trail.js";
 import { makeMapShadows } from "./mapshadow.js";
+import { makeMapThings, placeMapThings, MAP_NAMES } from "./models/mapthings.js";
 import { makeGreeting } from "./greeting.js";
 import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_Y, bridgeLegs, unifyRider, aimHands, riderCentres, TROUSER_MG, trouserClipPlane, setBootStyle } from "./models/capybara.js";
 import { poseAt } from "./pose.js";
@@ -1493,7 +1494,7 @@ function applyShot(mod, t) {
   const noring = typeof location !== "undefined" && location.search.includes("noring");
   for (const [name, lp] of Object.entries(lips)) {
     const g = objects[name];
-    lp.visible = g.visible && !noring;
+    lp.visible = g.visible && !noring && !mod.map;
     if (!g.visible) continue;
     const k = 1 / (1 - SINK_SHARE[name]);
     // s219: the ring keeps its size up to 10 m and shrinks with distance beyond (constant
@@ -1517,12 +1518,32 @@ function applyShot(mod, t) {
     let slot = 0;
     for (const name of THING_NAMES) {
       const g = objects[name], u = contact.things[slot++];
-      if (!g.visible) { u.w = 0; continue; }
+      if (!g.visible || mod.map) { u.w = 0; continue; }
       const h = thingH[name] * g.scale.y;
       // T30: the spot's middle AT the thing (the old 0.35 h offset towards the camera dragged the
       // dark patch below the foot and made it as wide as the thing)
       u.set(g.position.x, g.position.z, h, 1);
     }
+  }
+  // T54: the closing map's own small models - the ten presents and the two gates drawn from
+  // above the way the original draws them. In S16/S17 the close-up parts hide and the small
+  // model stands in their place (the two small gates from f543 on, the big 3D gate before it,
+  // posts and balls of the big gate included); every other shot keeps the close-up parts.
+  // The contact rings and spots are off on the map: the stand-ins' shadows carry the contact.
+  if (mapThings) {
+    for (const name of MAP_NAMES) {
+      const g = objects[name];
+      const base = mapBase.get(name) || [];
+      if (mod.map) {
+        const gateOld = (name === "banner2026" || name === "banner2027") && tf0 < 543;
+        g.children.forEach((c, i) => { c.visible = c.userData.mapThing ? false : (gateOld ? base[i] !== false : false); });
+        if (name.startsWith("banner") && extras[name]) extras[name].visible = gateOld;
+      } else {
+        g.children.forEach((c, i) => { c.visible = c.userData.mapThing ? false : base[i] !== false; });
+      }
+    }
+    if (mod.map) placeMapThings(mapThings, tf0, camera, objects);
+    else for (const th of Object.values(mapThings)) { th.group.visible = false; if (th.posts) th.posts.visible = false; }
   }
   applyGlow(t);
   // T39: the map's digits are matt gold #ac9970 until f534, fading to today's gold by f554;
@@ -1780,8 +1801,15 @@ function startPlayer() {
 
 let player = null;
 
+// T54: the small models and the close-up parts' base visibility (recorded once, after the
+// models are built; fonts must be loaded before the text textures are drawn)
+let mapThings = null;
+const mapBase = new Map();
+
 (async function init() {
   await loadFonts();
+  mapThings = makeMapThings(scene, objects);
+  for (const name of MAP_NAMES) mapBase.set(name, objects[name].children.map(c => c.visible));
   applyShot(modules.get("S01"), 0);
   film.begin();
   film.draw(1);
