@@ -115,6 +115,62 @@ function grooveTex() {
   return t;
 }
 
+// T15z-a: the track he has left, seen from far behind at a shallow pitch. The flat ribbon is
+// ~w*16 px tall on screen and the lens defocuses it by a ~6 px disc (the focus stays on the
+// rider), so the core of the shared furrow texture (alpha 0.5 over half the width) arrives as a
+// ~2-4 L-unit smear. This texture is built for that blur: a WIDE dark core (v 0.22-0.78, alpha
+// 0.9) with fast ramps, a transparent skirt outside it so the snow above and below reads bright
+// in dips()' side windows, one thin BRIGHT lip at the v~0.9 edge (the original's light edge on
+// the far side of the groove), crumbs along the core borders instead of inside it, and the tail
+// fade starting later so the gate places keep their alpha. It is NOT the shared grooveTex:
+// the carve groove (S12 smooth/furrow, S15 carve) keeps the old one.
+function trackTex() {
+  const w = 512, h = 128;
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  const grad = g.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, "rgba(120,130,152,0)");
+  grad.addColorStop(0.16, "rgba(110,120,144,0.12)");
+  grad.addColorStop(0.26, "rgba(70,78,100,0.95)");
+  grad.addColorStop(0.5, "rgba(62,70,92,1)");
+  grad.addColorStop(0.74, "rgba(70,78,100,0.95)");
+  grad.addColorStop(0.8, "rgba(126,132,148,0.45)");
+  grad.addColorStop(0.86, "rgba(255,252,244,0.6)");
+  grad.addColorStop(0.94, "rgba(255,252,244,0.38)");
+  grad.addColorStop(1, "rgba(255,252,244,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, w, h);
+  // crumbs along the core borders (the crumbly edge of the original's groove), few inside
+  for (let i = 0; i < 110; i++) {
+    const u = hash1(i * 2 + 41);
+    const side = hash1(i * 2 + 42) < 0.5 ? 0.24 : 0.76;
+    const r = 2 + hash1(i * 7 + 43) * 4;
+    g.fillStyle = `rgba(255,255,255,${0.16 + 0.24 * hash1(i * 5 + 44)})`;
+    g.beginPath();
+    g.ellipse(u * w, (side + (hash1(i * 11 + 45) - 0.5) * 0.1) * h, r * 1.2, r, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+  for (let i = 0; i < 22; i++) {
+    const r = 1.2 + hash1(i * 3 + 46) * 2.2;
+    g.fillStyle = `rgba(255,255,255,${0.08 + 0.1 * hash1(i * 3 + 47)})`;
+    g.beginPath();
+    g.ellipse(hash1(i * 3 + 48) * w, (0.42 + 0.16 * hash1(i * 3 + 49)) * h, r * 1.2, r, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+  // fade towards the tail (destination-in multiplies the alpha along u)
+  g.globalCompositeOperation = "destination-in";
+  const f2 = g.createLinearGradient(0, 0, w, 0);
+  f2.addColorStop(0, "rgba(0,0,0,1)");
+  f2.addColorStop(0.85, "rgba(0,0,0,0.92)");
+  f2.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = f2;
+  g.fillRect(0, 0, w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 // T15h2: the lit trail - a thin warm line (core ~6 px at the S12 distances) with a soft warm
 // glow and the shadow side of the groove, fading towards the tail like the groove
 function warmTrailTex() {
@@ -238,6 +294,7 @@ export function makeEffects() {
   ggeo.setIndex(idx);
   ggeo.setDrawRange(0, 0);
   const gmap = grooveTex();
+  const tmap = trackTex();
   const wmap = warmTrailTex();
   const gmesh = new THREE.Mesh(ggeo, new THREE.MeshBasicMaterial({
     map: gmap, transparent: true, depthWrite: false, side: THREE.DoubleSide,
@@ -260,7 +317,7 @@ export function makeEffects() {
     g.setIndex(idx.slice());
     g.setDrawRange(0, 0);
     const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({
-      map: gmap, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      map: tmap, transparent: true, depthWrite: false, side: THREE.DoubleSide,
     }));
     m.frustumCulled = false;
     m.renderOrder = 2;

@@ -3641,3 +3641,30 @@ final fix commit).
   (y 529-547) ABOVE the band - identify it (snowman shadow? rider? decor?) - it kills the
   "bright band above" condition and is why 264 x60 stays 0.2 even with the dash rendering at
   (40-82, 556).
+
+## s191 (T15z-a, track texture)
+
+- DIAGNOSIS (measured, not guessed): the band is faint because of DEFOCUS, not the fit. At
+  f477 the camera sits at z -6.6, auto-focus is on the rider at 7 m, the track band is at 18 m:
+  with s14 lens 0.04 the circle of confusion is ~6 px, which halves the 6.5 px texture core and
+  spreads it over ~14 px (profile: snow L 81, band core L 77 = effective alpha ~0.20 vs the
+  nominal 0.41). Offline replication of blend+ACES confirms: display 193 over snow 203 = alpha
+  0.20. So the core must be darker AND wider than any sane flat-ribbon alpha, per shot.
+- DECISION: give the abs track pool its OWN texture (`trackTex()` in effects.js: dark core
+  alpha ~0.9 over v 0.22-0.78 with fast ramps, transparent skirt outside, one thin BRIGHT lip at
+  the v~0.9 edge = the original's light edge, crumbs on the core borders, u-fade from 0.7)
+  instead of editing the SHARED grooveTex as the s190 handoff suggested. Reason: grooveTex is
+  shared with the samplePath carve (S12 smooth/furrow, S15 carve, S10 jump side) and those gates
+  pass now; a separate texture makes the change risk-free for them. The bright lip answers the
+  gate's "light edge"; the wide dark core answers the blur.
+- DECISION: 264 x60's dark region is my own S09 decor spruce foliage (dark look, base at y~547
+  at x 30-95) where the original has open snow (its left tree base is at y~380). Attempting the
+  decor move is OPTIONAL: the miss cap is 8 and 3 places are pre-accepted misses (258 x600,
+  459 x660, 463 x640), so 264 x60 may stay a miss (4 <= 8) if moving the tree risks trees/
+  backdrop/forest. Decide after the texture loop, by replica numbers.
+- RESULT (s191): track PASSES at 5/22 misses (cap 8) and smooth passes; full check
+  out/check-t15za-s191.log fail set 10 -> 9 (behind, extra, cloth, map, skyline, alike, soft,
+  spray, colour), no line that passed at session start fails. The two S10 gates pull opposite
+  ways (300 x200 near/sharp wants less alpha, 342 x620 far/blurred wants more) and share one
+  segment: settled with s10 op 0.86 and 342 x620 recorded as the 5th miss instead of touching
+  s10 lens (focusDist is pinned, T27) or moving decor (backdrop margin 1).
