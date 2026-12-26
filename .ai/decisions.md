@@ -6419,3 +6419,16 @@ brighter in the column means than the original's mottle; at map distance (f540) 
 ~3 px of same-coloured snow where the original shows ~8 px of bulge and the post tip reads a touch
 exposed - the flat cap is what the f504 close read needed, and every S16/S17 gate is identical to
 baseline.
+
+T19 (s341) review S01-S06: compared/looked S01,S02,S03,S04,S05,S06 (compare sheets) + still f24.
+External flags re-checked: S01 f24 banner is ABOVE the head now (flag resolved in an earlier
+session, no change); S04 background is already a full wall of snow-laden spruces (flag resolved);
+S05/S06 pose+pop are close to the original and every pose/timing gate passes, so left untouched
+(re-touching fitted lean/arm/pop tracks risks place/size/ground/steady for a nuance). The one live
+defect was S02's under-lit rider (camera-side jacket near-black vs the original's warm-lit blue):
+scoped a modest lift in src/shots/s02.js only (skyInt 0.95->1.05, fillInt 0.9->1.02, ambInt
+0.32->0.36). Measured: S02 colour 6.5/7.7/7.9 -> 6.3/7.5/7.7 (all PASS, worst cell unchanged at
+the jacket shadow), no blow-out on the snow, full check 69/69 exit 0. Kept. The rider's shadow side
+stays a few points darker than the original (backlit + dark jacket albedo; three.js has no
+per-object light masking so a rider-only fill is not available) - ACCEPTED as the S02 residual.
+Rubric for S01-S06 scored >=4 on every line; scores written in the handoff.

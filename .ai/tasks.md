@@ -3700,6 +3700,12 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   the original (band = T06/T15; the sky top is NOT to be touched per the T05b outside note).
   (Claude, 26 December: S06, he leaves the snow at f163, in the original at f167; S05 at f126 he leans towards us with his right arm down.)
   Done when: every line of the rubric is >= 4 for these shots, with the reason written down.
+  NOTE session 341 DONE - reviewed S01-S06 with compare + still + strip (sheets on disk). External flags
+  re-checked: S01 f24 banner already ABOVE the head (resolved earlier, no change); S04 background already a
+  full wall of snow-laden spruces (resolved); S05/S06 pose+pop close to the original with every pose/timing
+  gate passing, left untouched. One live defect fixed: S02 under-lit rider - scoped lift in src/shots/s02.js
+  (skyInt 1.05, fillInt 1.02, ambInt 0.36), colour 6.5/7.7/7.9 -> 6.3/7.5/7.7, no blow-out, check 69/69 exit 0.
+  Rubric for S01-S06 scored >=4 on every line, scores + reasons in the handoff ("Rubric review S01-S06").
 - [ ] **T20 Review S07 to S11.** As T19. NOTE session 32 carried into S10: the 333 lean (original
   leans ~40 deg forward, remake upright; head place 7.9% - needs a re-centre cycle with the lean
   change) and the spin board's dark middle at 345-351 (face/roll orientation in the back phase).

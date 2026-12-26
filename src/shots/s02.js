@@ -65,8 +65,8 @@ export default {
     hemiColor: "#a49ac6", hemiGround: "#7f7da6", hemiInt: 1.1,
     // T15n2 s159 round 4: the sky light from above-front-left so the jacket's camera-left face
     // (worst cell x200 y680, #04075c vs #301f4d) gets the sky's blue instead of the fill's pink
-    skyColor: "#8a86c0", skyInt: 0.95, skyPos: [-3, 6, 2], fillColor: "#d9a8b4", fillInt: 0.9, fillPos: [-3, 2.5, 4],
-    ambColor: "#a6a2c0", ambInt: 0.32,
+    skyColor: "#8a86c0", skyInt: 1.05, skyPos: [-3, 6, 2], fillColor: "#d9a8b4", fillInt: 1.02, fillPos: [-3, 2.5, 4],
+    ambColor: "#a6a2c0", ambInt: 0.36,
   },
   cam: {
     pos: track([[32, [0, 0.2, 0]], [40, [-0.04, 0.2, -0.25]], [49, [-0.05, 0.2, -0.45]]]),
