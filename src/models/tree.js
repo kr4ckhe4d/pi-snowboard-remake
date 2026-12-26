@@ -56,6 +56,7 @@ function mergeParts(list) {
 const rad = y => 0.47 * Math.pow(Math.max(0, 1 - y / 2), 0.82) + 0.012;
 const lerp = (a, b, t) => a + (b - a) * t;
 const mix3 = (A, B, t) => [lerp(A[0], B[0], t), lerp(A[1], B[1], t), lerp(A[2], B[2], t)];
+const sstep = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 
 // ---- the sprig: one 256 canvas of a single fir sprig (recipe step 2): a stem from (128,2) to
 // (128,238) with 460 needles of 30 px at 0.3-1 rad on both sides, ten pairs of side twigs with
@@ -160,14 +161,16 @@ function tex(cv, rx, ry) {
 const GEO_CACHE = new Map();
 export const PARTS = ["wood", "fir", "firIn", "snow", "bauble", "light"];
 
-// one variant of the spruce, merged into its six parts
-// `far` = the trees that hang on the camera at 54..130 m (T18b): at that distance the original's
-// needles stay dark (L 16..40) and the white lies in SMALL accents, so the far geometry bakes a
-// darker vertex rim and fewer, smaller pillows. The close looks keep recipe step 4 untouched.
-export function treeGeometry(variant, lightsOut = false, far = false) {
-  const key = `${variant}|${lightsOut ? 1 : 0}|${far ? 1 : 0}`;
+// one variant of the spruce, merged into its six parts.
+// T18i s222: the `far` variant is OUT (its zigzag-lit rims made the far trees pale); near and
+// far trees are the same geometry now.
+export function treeGeometry(variant, lightsOut = false) {
+  const key = `${variant}|${lightsOut ? 1 : 0}`;
   if (GEO_CACHE.has(key)) return GEO_CACHE.get(key);
   const rng = makeRng(variant ? 41 : 17);
+  // T18i: a second stream for the needles and pillows so their draws stay put when the bough
+  // loop's own draws change
+  const trng = makeRng(variant ? 73 : 29);
   const parts = { wood: [], fir: [], firIn: [], snow: [], bauble: [], light: [] };
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3();
   const put = (part, geo, x, y, z, sx, sy, sz, rot) => {
@@ -210,21 +213,27 @@ export function treeGeometry(variant, lightsOut = false, far = false) {
   }
 
   // step 5 helper: a pillow - a ball of 14 x 9 pieces, its outer rim drooping by 0.30 d^2,
-  // tilted outwards; widths per height (0.5 below: 1.05 x 0.72, 1.1 above: 0.9 x 1.0)
+  // tilted outwards; widths per height (0.5 below: 1.10 x 0.76, 1.1 above: 0.9 x 1.0).
+  // T18i step 6: painted shade - vertex colour 0.46 0.46 0.54 underneath to 0.92 0.90 0.92 on
+  // top, smooth between -0.55 and +0.70 of the unit ball BEFORE it is squeezed and drooped.
   const pillow = (x, y, z, r, y0, tilt, a, seed) => {
     const g = new THREE.SphereGeometry(1, 14, 9);
     const p = g.getAttribute("position");
     const v = new THREE.Vector3();
+    const col = new Float32Array(p.count * 3);
     for (let i = 0; i < p.count; i++) {
       v.fromBufferAttribute(p, i);
+      const c = mix3([0.46, 0.46, 0.54], [0.92, 0.90, 0.92], sstep(-0.55, 0.70, v.y));
+      col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2];
       const d = Math.min(1, Math.hypot(v.x, v.z));
       const j = 1 + 0.06 * Math.sin(v.x * 4.7 + seed * 13.7) + 0.05 * Math.sin(v.y * 6.3 + seed * 29.1);
       p.setXYZ(i, v.x * j, v.y * j - 0.30 * d * d, v.z * j);
     }
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
     g.computeVertexNormals();
-    let sx = 1.05, sy = 0.72;
+    let sx = 1.10, sy = 0.76;
     if (y0 >= 1.1) { sx = 0.9; sy = 1.0; }
-    else if (y0 > 0.5) { const t = (y0 - 0.5) / 0.6; sx = lerp(1.05, 0.9, t); sy = lerp(0.72, 1.0, t); }
+    else if (y0 > 0.5) { const t = (y0 - 0.5) / 0.6; sx = lerp(1.10, 0.9, t); sy = lerp(0.76, 1.0, t); }
     E.set(0, 0, 0);
     Q.setFromAxisAngle(new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)), tilt);
     M.compose(V.set(x, y, z), Q, S.set(r * sx, r * sy, r * sx));
@@ -238,9 +247,9 @@ export function treeGeometry(variant, lightsOut = false, far = false) {
   // dark at the trunk (0.42) and pale at the rim (2.9), growing brighter to the bough end.
   const tips = [];
   // recipe step 4 (kept per the outside note: do NOT darken instead of fixing the geometry)
-  const ROOF_R0 = [0.42, 0.42, 0.42], ROOF_R1 = far ? [1.05, 1.08, 0.96] : [1.9, 1.95, 1.72];
-  const ROOF_M0 = [0.75, 0.77, 0.70], ROOF_M1 = far ? [1.5, 1.53, 1.32] : [2.9, 2.95, 2.55];
-  const CURT_0 = [0.75, 0.77, 0.70], CURT_1 = far ? [1.5, 1.53, 1.32] : [2.9, 2.95, 2.55];
+  const ROOF_R0 = [0.42, 0.42, 0.42], ROOF_R1 = [1.9, 1.95, 1.72];
+  const ROOF_M0 = [0.75, 0.77, 0.70], ROOF_M1 = [2.9, 2.95, 2.55];
+  const CURT_0 = [0.75, 0.77, 0.70], CURT_1 = [2.9, 2.95, 2.55];
   // uvMode: "roofP"/"roofN" put the sprig stem ALONG the bough (root at the trunk, end at the
   // bough tip) and show one half of the picture (stem at the ridge -> side at the rim); "pair"
   // like roofP; "curtain" shows the whole picture hanging down. `flip` reverses the winding so
@@ -255,7 +264,7 @@ export function treeGeometry(variant, lightsOut = false, far = false) {
       const u = p.getX(i) / len + 0.5;
       const q = p.getY(i) / (wHalf * 2) + 0.5;
       const along = mix3(cRoot, cEnd, u);
-      const c = curtain ? mix3(cRim0, cRim1, 1 - q) : mix3(along, mix3(cRim0, cRim1, u), q);
+      const c = curtain ? mix3(cRim0, cRim1, q) : mix3(along, mix3(cRim0, cRim1, u), q);
       col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2];
       let tx, ty;
       if (uvMode === "curtain") { tx = u; ty = q; }
@@ -303,7 +312,9 @@ export function treeGeometry(variant, lightsOut = false, far = false) {
         // the roof: one strip each side, sloping down 0.55 rad, together w wide; the stem lies
         // on the ridge; one half of each roof shows its BACK (flip) so the green stays dark
         const sd = side.clone().multiplyScalar(s);
-        strip(root, dir, sd, len, w / 4, 0.55, ROOF_R0, ROOF_R1, ROOF_M0, ROOF_M1, false, s > 0 ? "roofP" : "roofN", s > 0);
+        // T18i step 1: the winding is reversed for s < 0 (was s > 0), so BOTH halves of the
+        // roof show their back and the sun leaves them dark - the zigzag steps are gone
+        strip(root, dir, sd, len, w / 4, 0.55, ROOF_R0, ROOF_R1, ROOF_M0, ROOF_M1, false, s > 0 ? "roofP" : "roofN", s < 0);
         // the steeper pair (outside c): starts at the SAME ridge as the roof and runs the whole
         // bough at 1.15 rad, it does not hang at the roof's rim
         const e0 = root.clone().add(dir.clone().multiplyScalar(len * 0.06));
@@ -311,24 +322,56 @@ export function treeGeometry(variant, lightsOut = false, far = false) {
         const d2 = e1.clone().sub(e0);
         const l2 = d2.length();
         d2.normalize();
-        strip(e0, d2, sd, l2, w * 0.2, 1.15, mix3(ROOF_R0, ROOF_R1, 0.6), ROOF_R1, ROOF_M0, ROOF_M1, false, s > 0 ? "roofP" : "roofN", s > 0);
+        strip(e0, d2, sd, l2, w * 0.2, 1.15, mix3(ROOF_R0, ROOF_R1, 0.6), ROOF_R1, ROOF_M0, ROOF_M1, false, s > 0 ? "roofP" : "roofN", s < 0);
       }
       // the curtain across at 0.82 of the bough, hanging 0.1 + 0.3 R; whole picture, back out
       const croot = root.clone().lerp(tip, 0.82);
       strip(croot, side, new THREE.Vector3(0, -1, 0), 0.9 * w, (0.1 + 0.3 * R) / 2, 0, CURT_0, CURT_0, CURT_0, CURT_1, true, "curtain", true);
-      // step 5 (outside d): pillows on 60% of the boughs up to layer 7 (75% in the lowest three),
-      // only from there rising to all; a second one, 0.42-0.65 as large, beside 28% of them
-      const frac = (i < 3 ? 0.75 : i <= 7 ? 0.6 : 0.6 + 0.4 * ((i - 7) / 4)) * (far ? 0.5 : 1);
-      if (rng.next() < frac) {
-        const r = (0.15 * R + 0.040) * rng.range(0.72, 1.2) * (far ? 0.8 : 1);
+      // T18i step 4: needle tufts - on the lower eight layers, two fans of 17 one-triangle
+      // needles, one rooted at 0.97 of the bough and one at 0.74 of it (0.85 as long); the
+      // front side looks UP so they catch the light. None on the four top layers.
+      if (i < 8) {
+        for (const [fq, lf] of [[0.97, 1], [0.74, 0.85]]) {
+          const c = root.clone().lerp(tip, fq);
+          for (let j = 0; j < 17; j++) {
+            const spread = -1.3 + 2.6 * (j / 16) + trng.range(-0.12, 0.12);
+            const drop = trng.range(0.10, 0.75);
+            const L = (0.15 + 0.10 * R) * trng.range(0.7, 1.15) * lf;
+            const ha = a + spread;
+            const hx = Math.cos(ha), hz = Math.sin(ha);
+            const dl = Math.hypot(1, drop);
+            const dx = hx / dl, dy = -drop / dl, dz = hz / dl;
+            const wx = -hz * 0.0065, wz = hx * 0.0065;
+            const g = new THREE.BufferGeometry();
+            g.setAttribute("position", new THREE.BufferAttribute(new Float32Array([
+              c.x - wx, c.y, c.z - wz,
+              c.x + wx, c.y, c.z + wz,
+              c.x + dx * L, c.y + dy * L, c.z + dz * L,
+            ]), 3));
+            g.setAttribute("normal", new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
+            g.setAttribute("uv", new THREE.BufferAttribute(new Float32Array([0.5, 0.5, 0.5, 0.5, 0.5, 0.5]), 2));
+            g.setAttribute("color", new THREE.BufferAttribute(new Float32Array([
+              0.70, 0.74, 0.66, 0.70, 0.74, 0.66, 2.3, 2.55, 2.1,
+            ]), 3));
+            pushParts(parts.fir, g);
+          }
+        }
+      }
+      // T18i step 5: pillows evenly spread instead of by chance, q = k + 2i: lowest three
+      // layers where q % 3 is not 0, layers 3 to 7 every second bough, layers 8 and 9 where
+      // q % 4 is not 0, above that all; a second small pillow beside only 10% of them
+      const q = k + 2 * i;
+      const hasPillow = i < 3 ? q % 3 !== 0 : i <= 7 ? q % 2 === 0 : i <= 9 ? q % 4 !== 0 : true;
+      if (hasPillow) {
+        const r = (0.15 * R + 0.040) * trng.range(0.72, 1.2);
         const c = root.clone().lerp(tip, i >= 10 ? 0.68 : 0.78);
-        pillow(c.x, c.y + r * rng.range(0.42, 0.52), c.z, r, y, 0.38, a, rng.next() * 10);
-        if (!far && rng.next() < 0.28) {
-          const r2 = r * rng.range(0.42, 0.65);
-          const a2 = a + rng.range(0.4, 0.9);
+        pillow(c.x, c.y + r * trng.range(0.42, 0.52), c.z, r, y, 0.38, a, trng.next() * 10);
+        if (trng.next() < 0.10) {
+          const r2 = r * trng.range(0.42, 0.65);
+          const a2 = a + trng.range(0.4, 0.9);
           const rr2 = Math.hypot(c.x, c.z) * 0.82;
           const c2 = root.clone().lerp(tip, 0.55);
-          pillow(Math.cos(a2) * rr2, c2.y + r2 * 0.45, Math.sin(a2) * rr2, r2, y, 0.38, a2, rng.next() * 10);
+          pillow(Math.cos(a2) * rr2, c2.y + r2 * 0.45, Math.sin(a2) * rr2, r2, y, 0.38, a2, trng.next() * 10);
         }
       }
     }
@@ -363,6 +406,13 @@ export function treeGeometry(variant, lightsOut = false, far = false) {
     }
     const g = new THREE.LatheGeometry(pts, 26);
     g.computeVertexNormals();
+    // T18i step 6: the rest of the tree's snow is plain 0.9
+    {
+      const p = g.getAttribute("position");
+      const col = new Float32Array(p.count * 3);
+      for (let i = 0; i < p.count; i++) { col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = 0.9; }
+      g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    }
     pushParts(parts.snow, g);
     for (let j = 0; j < 13; j++) {
       const y = 1.83 - 0.033 * j;
@@ -459,7 +509,7 @@ export function lookMaterials(look) {
   } else {
     mats = {
       wood: std("#6a4630", 0.95), fir: std("#8d918a", 0.95, sprigTex, 0.30),
-      firIn: new THREE.MeshBasicMaterial({ color: "#cfd4ca", map: baseTex }),
+      firIn: new THREE.MeshBasicMaterial({ color: "#a6aba2", map: baseTex }),
       snow: std("#c6cace", 0.85), bauble: std("#4a0019", 0.3),
       light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 0.95) }),
     };
@@ -467,6 +517,8 @@ export function lookMaterials(look) {
   }
   // the vertex colours of step 4 ride on the fir strips (dark at the trunk, pale at the rim)
   mats.fir.vertexColors = true;
+  // T18i step 6: the pillows carry a painted shade (dark underneath, pale on top)
+  mats.snow.vertexColors = true;
   // T18a step 7: the haze (scene.fog 25..900) is for the trees and the hills only
   for (const p of PARTS) mats[p].userData.fogKeep = true;
   mats.snow.userData.fillT = look === "dark" ? 0.02 : 0.05; mats.snow.userData.fillCol = "#9a9793";

@@ -32,7 +32,7 @@ function instanceTrees(g, entries) {
   });
   for (const [key, list] of byKey) {
     const [look, v] = key.split("|");
-    const geos = treeGeometry(+v, false, true); // far: dark rim + small pillows at 54..130 m
+    const geos = treeGeometry(+v, false); // T18i: near and far trees are the same geometry
     const mats = lookMaterials(look);
     for (const p of PARTS) {
       const im = new THREE.InstancedMesh(geos[p], mats[p], list.length);

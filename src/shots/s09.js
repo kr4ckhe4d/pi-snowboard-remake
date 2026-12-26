@@ -136,7 +136,7 @@ export default {
   decor: [
     // T18b: the shot's trees and hills are thrown away - the background group of
     // src/background.js (data in src/background-data.js) hangs them on the camera and
-    // turns them as one piece. The bank (the mid-ground snow line) stays.
-    { t: "bank", p: [0, -46], w: 80, d: 12, top: 1.9 },
+    // turns them as one piece. T18i: the bank is out too - at 46 m it read as a flat
+    // cream band right across the picture (f249).
   ],
 };
