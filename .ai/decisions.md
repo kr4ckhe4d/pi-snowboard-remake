@@ -5567,3 +5567,19 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   maths, to be iterated once on stills. Residual accepted and logged: the house ridge still reads ~30-40 px low at
   532-534 after the foot lands (gable projection, not placement); the stocking's cuff cup vs the original's tag card
   above the cloth at 528 is an orientation residual of the map stocking model (T54 family), not a place error.
+- s300 ADDENDUM (the reason the first lever did nothing): placeMapThings (src/models/mapthings.js
+  ~1205) REBUILDS every map model's matrix every frame from th.P (the foot point unprojected at
+  init from FEET pixels) conjugated by the inverse of the group matrix: the group's position/
+  rotation/scale NEVER reach the map model, so a place track on house/stocking moves only the
+  hidden close-up parts and is visually inert on the map (probe3 boxes identical to probe2).
+  The s16.js place tracks added this session are therefore left in place (inert, harmless: the
+  close-up parts and extras of house/stocking are hidden on the map) and the next session should
+  either delete them or turn them into the new hook. THE LEVER: add a per-frame foot offset that
+  placeMapThings applies - e.g. a mod.mapOff table in s16.js (track per name, world units) read
+  in main.js's applyShot just BEFORE the placeMapThings call, doing
+  things[name].P.copy(baseP[name]).add(off(tf)) with baseP captured once at init from
+  things[name].P; the offsets are the ones already typed into the s16 place tracks above
+  (house -z 0.95..0.06 decaying to 0 by 546 with x scaled by the depth ratio; stocking -z
+  1.73..0.26), then re-still 528/530/532/534/537 and re-probe with out/t58/probe2.js.
+  Note th.u (size) stays at the init depth: moving P 0.85 m changes the screen size ~9% - inside
+  the size gate (x0.75-1.33), accept.
