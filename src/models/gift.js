@@ -7,6 +7,7 @@ import { makeRng } from "../rng.js";
 import { textMesh } from "../text.js";
 import { TEXTS } from "../labels.js";
 import { mat, withLabel } from "./props.js";
+import { makeRibbonBow } from "./bows.js";
 import { makeCanvas, toTexture, scatterFlakes } from "./canvas.js";
 
 // T15t s199: the original's paper is kraft tan (#ad8b6c #c3a47d #dcc3b0, no pink) and the
@@ -94,24 +95,18 @@ export function makeGift() {
   band(0.105, 0.085, 0.014, 0, 0.522, -0.323);
   band(0.105, 0.014, 0.64, 0, 0.568, 0);      // over the lid top
 
-  // T18f: the bow is two BROAD FLAT loops (flattened tori, wide and soft, not thin rings) and
-  // two tails that LIE ON the lid
-  for (const s of [-1, 1]) {
-    // T18f: thicker tube so the loop reads plump, not a ring with a hole
-    const loop = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.046, 10, 26), rib);
-    loop.scale.set(1.3, 0.78, 0.42);
-    loop.position.set(s * 0.095, 0.655, 0);
-    loop.rotation.set(-0.2, s * 0.25, s * 0.42);
-    g.add(loop);
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.014, 0.17), rib);
-    tail.position.set(s * 0.10, 0.575, 0.11);
-    tail.rotation.set(-1.42, 0, -s * 0.4);
-    g.add(tail);
-  }
-  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), rib);
-  knot.scale.set(1.25, 0.95, 0.95);
-  knot.position.set(0, 0.632, 0.005);
-  g.add(knot);
+  // T18f look batch: the bow is the shared ribbon recipe (bows.js) - two broad standing loops,
+  // a grooved knot and two tails that LIE ON the lid (the old flattened tori read as rings)
+  const bow = makeRibbonBow({
+    loop: [[.02, 0, 0], [.30, .42, 0], [.66, .92, 0], [.92, .92, .01], [1, .56, .02], [.84, .22, .02], [.45, .06, .01], [.02, -.02, 0]]
+      .map(([x, y, z]) => [x * 0.225, y * 0.125, z]),
+    W: 0.135, b: 0.78,
+    knot: [0.048, 0.04, 0.044],
+    tails: { pts: [[.02, 0, .02], [.08, -.018, .08], [.15, -.03, .15], [.24, -.034, .21]], W: 0.085, b: 1.35 },
+    color: "#36041a", rough: 0.6,
+  });
+  bow.position.set(0, 0.612, 0.03);
+  g.add(bow);
 
   // the tag: cream card with a thin border and a hole, hung on a cord from the knot
   const c = makeCanvas(256, 140);
@@ -141,7 +136,7 @@ export function makeGift() {
   tag.rotation.set(-0.05, 0, 0.087);
   g.add(tag);
 
-  const from = new THREE.Vector3(0.005, 0.63, 0.03);
+  const from = new THREE.Vector3(0.005, 0.615, 0.035);
   const to = new THREE.Vector3(0.012, 0.379, 0.315);
   const dir = to.clone().sub(from);
   const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, dir.length(), 6), mat("#967857", 0.6));

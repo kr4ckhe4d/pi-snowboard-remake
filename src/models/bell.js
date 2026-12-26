@@ -11,6 +11,7 @@ import * as THREE from "three";
 import { textMesh } from "../text.js";
 import { TEXTS } from "../labels.js";
 import { mat, withLabel } from "./props.js";
+import { makeRibbonBow } from "./bows.js";
 import { makeCanvas, toTexture } from "./canvas.js";
 
 // T15j batch 2: the bow/ribbon albedos were near-black (#25040c/#330407, almost no blue) so the
@@ -150,26 +151,19 @@ export function makeBell() {
   clapper.position.set(0, 0.05, 0.3);
   inner.add(clapper);
 
-  // T18f: the bow is two PLUMP satin loops (flattened tori, the gift bow's trick) plus two wide
-  // notched tails hanging over the shoulders of the dome (frame 276); the old flat extruded wings
-  // read as paper cut-outs
-  const bowMat = mat(BOW, 0.5);
-  for (const s of [-1, 1]) {
-    const loop = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.058, 10, 24), bowMat);
-    loop.scale.set(1.35, 0.9, 0.6);
-    loop.position.set(s * 0.115, 0.645, 0.06);
-    loop.rotation.set(-0.12, s * 0.16, -s * 0.12);
-    inner.add(loop);
-    const tail = new THREE.Mesh(wingShape(0.22, 0.12, 0.045), bowMat);
-    tail.position.set(s * 0.06, 0.585, 0.11);
-    // grows +x from the knot, turned to hang down-and-out over the shoulder of the dome
-    tail.rotation.set(0.3, 0, s > 0 ? -1.3 : Math.PI + 1.3);
-    inner.add(tail);
-  }
-  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.058, 12, 10), bowMat);
-  knot.scale.set(1.15, 0.95, 0.9);
-  knot.position.set(0, 0.62, 0.08);
-  inner.add(knot);
+  // T18f look batch: the bow is the shared ribbon recipe (bows.js) - loops seen from the front,
+  // a grooved knot and two tails hanging over the shoulders (the old flattened tori read as puffy
+  // rings); much darker than one would think, the light makes #7a1020 of it
+  const bow = makeRibbonBow({
+    loop: [[.02, 0, .10], [.34, .10, .75], [.72, .20, 1], [1, .26, .10], [.74, .20, -.8], [.34, .10, -.6], [.02, 0, -.10]]
+      .map(([x, y, z]) => [x * 0.235, y * 0.1, z * 0.06]),
+    W: 0.2, b: 1.4,
+    knot: [0.045, 0.055, 0.05],
+    tails: { pts: [[.02, -.02, .03], [.07, -.07, .08], [.12, -.14, .11], [.17, -.21, .12]], W: 0.13, b: 1.35 },
+    color: "#1a0207", rough: 0.75,
+  });
+  bow.position.set(0, 0.62, 0.07);
+  inner.add(bow);
 
   // holly: a small three-leaf fan above the bow, berries at their base (frame 276)
   const hollyMat = mat(HOLLY, 0.7);

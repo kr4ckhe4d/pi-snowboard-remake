@@ -6,11 +6,10 @@ import * as THREE from "three";
 import { textMesh } from "../text.js";
 import { TEXTS } from "../labels.js";
 import { mat, matShaded, withLabel } from "./props.js";
+import { makeRibbonBow } from "./bows.js";
 import { makeRng } from "../rng.js";
 
 const R = 0.285, TUBE = 0.115, CY = 0.40;
-// T15t s200: the original's bows are dark crimson velvet (#49000f/#620018/#7b122e), not plum
-const BOW = "#150007";
 // T14b: the original's wreath ribbon is a deep crimson (#6a001d); #a01828 read orange-red in the
 // sun and when the label lit, so drop it to the original's depth. T15j: deeper still - the lit
 // render read #a32a2b against the original's #781635. T18f look batch: the measured picture colour
@@ -68,35 +67,16 @@ function needleTufts(rng) {
   return m;
 }
 
-function bow(scale, tailLen = 0.15) {
-  const g = new THREE.Group();
-  const m = mat(BOW, 0.85);
-  for (const s of [-1, 1]) {
-    // a flat wing: wider than tall, tilted a little up at the outer end
-    const loop = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), m);
-    loop.scale.set(0.12, 0.065, 0.05);
-    loop.position.set(s * 0.1, 0.02, 0);
-    loop.rotation.set(0, 0, s * 0.3);
-    g.add(loop);
-    // a strap with a V notch at the end, hanging from the knot
-    const tailShape = new THREE.Shape();
-    tailShape.moveTo(-0.035, 0);
-    tailShape.lineTo(0.035, 0);
-    tailShape.lineTo(0.035, -tailLen);
-    tailShape.lineTo(0, -tailLen * 0.7);
-    tailShape.lineTo(-0.035, -tailLen);
-    tailShape.closePath();
-    const tail = new THREE.Mesh(new THREE.ExtrudeGeometry(tailShape, { depth: 0.012, bevelEnabled: false }), m);
-    tail.position.set(s * 0.05, -0.02, 0.005);
-    tail.rotation.set(0, 0, s * 0.25);
-    g.add(tail);
-  }
-  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), m);
-  knot.scale.set(1.0, 1.1, 0.8);
-  g.add(knot);
-  g.scale.setScalar(scale);
-  return g;
-}
+// T18f look batch: the two bows use the shared ribbon recipe (bows.js): loops seen from the
+// front, grooved knot, two short tails; they LIE ON the needles, 1.45 of the tube's radius front
+const BOW_SPEC = {
+  loop: [[.02, 0, .1], [.34, .1, .75], [.72, .2, 1], [1, .26, .1], [.74, .2, -.8], [.34, .1, -.6], [.02, 0, -.1]]
+    .map(([x, y, z]) => [x * 0.135, y * 0.1, z * 0.035]),
+  W: 0.125, b: 1.45,
+  knot: [0.026, 0.034, 0.03],
+  tails: { pts: [[.01, -.01, .02], [.035, -.05, .035], [.06, -.11, .03], [.085, -.16, .02]], W: 0.085, b: 1.5 },
+  color: "#120105", rough: 0.8,
+};
 
 export function makeWreath() {
   const g = new THREE.Group();
@@ -123,13 +103,11 @@ export function makeWreath() {
     g.add(b);
   }
 
-  // two bows: top and bottom of the ring, both tails hanging down and out
-  // T15t s201: the top bow sits a touch higher (the original's reaches the box top); the bottom
-  // bow's tails were 0.15 long and dragged the measured box 21 px below the original's
-  const top = bow(0.95, 0.04);
-  top.position.set(0, CY + R - 0.03, TUBE * 0.8);
-  const bottom = bow(0.95, 0.07);
-  bottom.position.set(0, CY - R + 0.05, TUBE * 0.8);
+  // T18f look batch: upper bow at the top of the ring, lower one 0.10 above its lowest point
+  const top = makeRibbonBow(BOW_SPEC);
+  top.position.set(0, CY + R, TUBE * 1.45);
+  const bottom = makeRibbonBow(BOW_SPEC);
+  bottom.position.set(0, CY - R + 0.10, TUBE * 1.45);
   g.add(top, bottom);
 
   // the ribbon across the middle: a wide shallow arc with notched flags at the ends
