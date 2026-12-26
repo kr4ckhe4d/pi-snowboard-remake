@@ -199,7 +199,7 @@ for (const [name, make] of Object.entries(factories)) {
 // the snow to the snow line, so the measured boxes do not move
 // T18f s216: beanie/house at the sits floor (3%) - the extra enlargement moved their alike
 // cells over the line (house 9.6 vs 9.5, beanie 6.6 vs 6.5)
-const SINK_SHARE = { gift: 0.035, snowman: 0.085, bauble: 0.08, stocking: 0.045, bell: 0.04, beanie: 0.03, house: 0.03 };
+const SINK_SHARE = { gift: 0.035, snowman: 0.085, bauble: 0.08, stocking: 0.045, bell: 0.04, beanie: 0.03, house: 0.03, wreath: 0.09 };
 // the banner posts and the wreath's loose snow balls are drawn with their thing but are not
 // part of the measured object
 const extras = {};
@@ -825,11 +825,13 @@ function applyShot(mod, t) {
     // s219: the ring keeps its size up to 10 m and shrinks with distance beyond (constant
     // angular size), so the high map views do not carry eight white collars the original
     // does not have; the centre stays on the thing's foot
+    // s220: the ring follows its THING. The geometry bakes the foot centre (cx, cz) measured with
+    // the thing at the origin, so the group must sit at the thing's own place and shrink about the
+    // foot: x = g.position + g.scale * cx * (1 - s) (and the same for z), d to the thing, not to cx cz
     const [cx, cz] = lp.userData.c;
-    const d = Math.hypot(camera.position.x - cx, camera.position.z - cz);
+    const d = Math.hypot(camera.position.x - g.position.x, camera.position.z - g.position.z);
     const s = Math.min(1, 10 / d);
-    const sg = g.scale.x * s;
-    lp.position.set(cx * (1 - sg), g.position.y + (k - 1) * thingH[name] * g.scale.y / k, cz * (1 - sg));
+    lp.position.set(g.position.x + g.scale.x * cx * (1 - s), g.position.y + (k - 1) * thingH[name] * g.scale.y / k, g.position.z + g.scale.z * cz * (1 - s));
     lp.quaternion.copy(g.quaternion);
     lp.scale.set(g.scale.x * s, g.scale.y * s, g.scale.z * s);
   }
@@ -1088,6 +1090,9 @@ let player = null;
       beanie: objects.beanie, house: objects.house,
       banner2026: objects.banner2026, banner2027: objects.banner2027,
     },
+    // T18f s220: the sits gate reads the snow ring of each close thing from here (one object per
+    // thing, the lips group as it is): its centre must sit on the thing and its crest above the snow
+    rings: lips,
     info,
     stage,
     time: () => (player ? player.time() : lastT),
