@@ -4946,3 +4946,33 @@ S14 f477 row width -> T21 review.
   hill trees cast NO shadow (the bands come from the shade shader; sunShadow then fades the
   rider/present shadows); trees cull at u < -500 or u > 1220, presents wait at (0,-60,900) when
   their point is outside [-170,890] x [-20,1400].
+
+## s260 (T41, hillview module written and verified)
+
+- src/hillview.js is written and VERIFIED in node (out/t41-page-test.mjs, `node out/t41-page-test.mjs`):
+  all 8 of the task's test rows (uv / place / scale) reproduce to 3 decimals, the 4 shade-homography
+  rows reproduce, and rulePlace->forestMatrix round-trips at f393/414/426/450. The test builds the
+  scene camera from the T41 pos/look keys with lookAt (every test frame is a track key, so track()
+  and the typed keys agree). Commit 38dbc4d. Nothing else changed; the page is still the old S12.
+- **Matrix3 orientation, settled by reading the vendored three**: setValueM3 uploads
+  `v.elements` with uniformMatrix3fv(..., false, ...) (no transpose); Matrix3.set takes ROW-MAJOR
+  arguments and stores te[3c+r] = N[r][c]; GLSL then has m[c][r] = N[r][c], so `uForestH *
+  vec3(x, z, 1)` in the fragment shader IS the row-major product N*(x,z,1). forestMatrix therefore
+  returns `new THREE.Matrix3().set(H[0..8])` with H the row-major flat homography (Ah^-1 Kh^-1 Ps).
+  Do not "fix" this to a transpose.
+- Domes, reading (A) of "the same rule, then 1.35 times as far from the camera and as large": the
+  rule scale s applies to BOTH the radius and the height - world radius R = 1.35*R_hill*s, world
+  height H = 1.35*H_hill*s, mesh scaleY = H/0.7, posY = -0.3*scaleY, scale (R, scaleY, 0.4R); the
+  1.35 push is horizontal (xz from the camera), y comes from the sphere formula. Reading (B)
+  (height left un-scaled) is dimensionally inconsistent - rejected.
+- Hill banner2026's cloth scales as ONE rigid piece about its foot like a scenery banner: extend
+  the scale loop's cloth condition `scenS[name] !== undefined ? s : 1` to also accept a hillScale
+  entry (position.y = baseY * s). The gate's at.s is ~1 so it is a few px either way, but rigid is
+  the T40 intent. (Not yet coded - the wiring is the next step.)
+- hillview.js exports hillTreeQuats() (one deterministic yaw per tree, treeYaw(i)) for the
+  background group's instance matrices; updateHillDecor(g, tf, camera) writes them every frame.
+- The scene.js edit in s260 failed atomically (the T39 groundCut comment reads "the closing map's
+  end of the world", not "the end of the world of S16"); scene.js is UNCHANGED on disk. The five
+  scene.js edits (import SHADE_EW, forest handles after groundCut, the three uniform assignments,
+  the three uniform declarations, the fragment block after the T15n shade block, forest in the
+  return) are the first thing of the wiring.
