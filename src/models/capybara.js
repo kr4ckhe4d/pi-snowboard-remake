@@ -470,7 +470,7 @@ export function makeCapybara() {
   // face fills the opening like the reference, not a narrow slit
   // T15l: the opening lies TIGHT around the face: the torus sits over the face silhouette so no
   // face pokes through it (the old narrow ring left a brown ring with blue splinters)
-  const hoodRim = new THREE.Mesh(new THREE.TorusGeometry(0.132, 0.026, 10, 28), hoodMat);
+  const hoodRim = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.026, 10, 32), hoodMat);
   hoodRim.position.set(0, -0.005, 0.075);
   head.add(hoodRim);
 
@@ -496,7 +496,10 @@ export function makeCapybara() {
   faceMat.vertexColors = true;
   const face = new THREE.Mesh(faceGeo, faceMat);
   // T15l: the face is narrower and sits 15 mm deeper so the hood ring covers its silhouette
-  face.scale.set(0.87, 1.0, 0.85);
+  // T15w2: the face is the wide rounded square of the reference - 0.72-0.75 hw across at the
+  // cheeks (the old 0.87 x-scale left a 0.55 hw opening), still inside the ear cups (0.202) so
+  // the head box and the rider gate do not move
+  face.scale.set(0.99, 1.0, 0.85);
   face.position.set(0, -0.005, 0.055);
   head.add(face);
 
@@ -608,11 +611,11 @@ export function makeCapybara() {
   // T15l: eyes - two THICK dark dashes #4a3a40, 0.11 of the head box long and 0.045 thick,
   // 0.22 left/right of the T and 0.17 above it, inner ends 15 degrees lower
   for (const s of [-1, 1]) {
-    const eyeMat = mat("#4a3a40", 0.8);
+    const eyeMat = mat("#4f4644", 0.8);
     eyeMat.userData.fillT = 0.015;
-    const eye = new THREE.Mesh(new THREE.CapsuleGeometry(0.009, 0.0265, 4, 8), eyeMat);
-    eye.rotation.z = Math.PI / 2 + s * 0.26;
-    eye.position.set(s * 0.089, 0.069, 0.13);
+    const eye = new THREE.Mesh(new THREE.CapsuleGeometry(0.007, 0.0264, 4, 8), eyeMat);
+    eye.rotation.z = Math.PI / 2 + s * 0.24;
+    eye.position.set(s * 0.091, 0.039, 0.146);
     head.add(eye);
   }
 
@@ -679,30 +682,26 @@ export function makeCapybara() {
       return q <= 0 ? 0 : bz + rz * Math.sqrt(q);
     };
     const rho = Math.hypot(x, y + 0.005);
-    const ring = rho >= 0.106 && rho <= 0.158
-      ? 0.075 + Math.sqrt(Math.max(0, 0.026 ** 2 - (rho - 0.132) ** 2)) : 0;
+    const ring = rho >= 0.134 && rho <= 0.186
+      ? 0.075 + Math.sqrt(Math.max(0, 0.026 ** 2 - (rho - 0.16) ** 2)) : 0;
     return Math.max(
-      bulge(0, -0.005, 0.1305, 0.15, 0.055, 0.1275),
+      bulge(0, -0.005, 0.1485, 0.15, 0.055, 0.1275),
       bulge(0, -0.05, 0.085, 0.095, 0.15, 0.057),
       bulge(0, 0.005, 0.175, 0.1785, -0.03, 0.1715),
       ring);
   };
-  // T15l: the outline the original shows: the upper edge dips in the middle between two rounded
-  // humps over the eyes; the lower edge hangs in two round lobes and arches up over the nose;
-  // the ends meet the headphone cups. 0.78 of the head box wide, 0.32 high, centre 0.17 above T
+  // T15w2: the outline the original shows, in head-local units (the head box is x +-0.202,
+  // y -0.175..0.184): x11-91% wide, upper edge dips to y37% mid, lower edge rises to y46% over
+  // the nose, the ends round and high (y36-52%); thin pale rim, almost clear lens
   const rimOutline = [
-    [-0.155, 0.055], [-0.14, 0.098], [-0.08, 0.126], [-0.035, 0.116], [0, 0.11],
-    [0.035, 0.116], [0.08, 0.126], [0.14, 0.098], [0.155, 0.055],
-    [0.145, 0.02], [0.105, -0.002], [0.06, 0.008], [0.03, 0.03], [0, 0.038],
-    [-0.03, 0.03], [-0.06, 0.008], [-0.105, -0.002], [-0.145, 0.02],
+    [-0.162, 0.03], [-0.15, 0.052], [-0.095, 0.064], [-0.04, 0.052], [0, 0.049],
+    [0.04, 0.052], [0.095, 0.064], [0.15, 0.052], [0.162, 0.03],
+    [0.15, 0.0], [0.105, -0.006], [0.06, 0.006], [0.03, 0.014], [0, 0.016],
+    [-0.03, 0.014], [-0.06, 0.006], [-0.105, -0.006], [-0.15, 0.0],
   ];
-  // T15p s112 had RIM_SY 0.62 alone (5 misses, structural); s116 replaced it with the searched
-  // six-parameter rim below (see scripts/search-goggles.mjs and .ai/decisions.md).
-  // T15p s116: the rim parameters come from the tube-margin-inflated parametric search
-  // (scripts/search-goggles.mjs, validated against the real-mesh probe): SY height scale about
-  // RIM_CY, SB deeper lower lobes below RIM_CY, Y0 vertical shift, Z0 standoff, TL tilt of the rim
-  // plane about x (z -= TL*(y-RIM_CY)); the side wrap WR came out 0. C1 of the s116 grid.
-  const RIM_SY = 0.72, RIM_CY = 0.062, RIM_SB = 1.05, RIM_Y0 = -0.02, RIM_Z0 = 0.016, RIM_TL = -0.15;
+  // T15w2: the outline is typed in final head-local coords (the s116 six-parameter search is
+  // replaced by the task's percentages); only the standoff Z0 and the plane tilt TL remain
+  const RIM_SY = 1, RIM_CY = 0.062, RIM_SB = 1, RIM_Y0 = 0, RIM_Z0 = 0.016, RIM_TL = -0.15;
   const rimPts = rimOutline.map(([x, y0]) => {
     let y = RIM_CY + (y0 - RIM_CY) * RIM_SY;
     if (y < RIM_CY) y = RIM_CY + (y - RIM_CY) * RIM_SB;
@@ -722,9 +721,9 @@ export function makeCapybara() {
   for (const s of [-1, 1]) {
     const stub = new THREE.Mesh(
       new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-        new THREE.Vector3(s * 0.146, 0.04, surfZ(s * 0.146, 0.04) + 0.008),
-        new THREE.Vector3(s * 0.16, 0.015, 0.03),
-        new THREE.Vector3(s * 0.174, 0.0, 0.0),
+        new THREE.Vector3(s * 0.152, 0.03, surfZ(s * 0.152, 0.03) + 0.008),
+        new THREE.Vector3(s * 0.166, 0.012, 0.03),
+        new THREE.Vector3(s * 0.178, 0.0, 0.0),
       ]), 8, 0.004, 6, false), goggleRimMat);
     head.add(stub);
   }
