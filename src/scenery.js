@@ -28,10 +28,11 @@ const v = new THREE.Vector3(), r = new THREE.Vector3(), u = new THREE.Vector3(),
 // things are, so the table's foot lands on the snow and nothing hovers.
 export function makeSceneryBall() {
   const g = new THREE.Group();
-  const ball = new THREE.Mesh(
-    new THREE.SphereGeometry(0.5, 24, 16),
-    new THREE.MeshStandardMaterial({ color: "#7c0f22", roughness: 0.22, metalness: 0 }),
-  );
+  // T62: the far balls read bright red before; the original's are dark crimson with one white
+  // glint, about (110,10,30) - colour #36040f with a near-zero fill floor
+  const ballMat = new THREE.MeshStandardMaterial({ color: "#36040f", roughness: 0.22, metalness: 0 });
+  ballMat.userData.fillT = 0.004;
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 16), ballMat);
   ball.position.y = 0.47;
   ball.castShadow = true;
   g.add(ball);

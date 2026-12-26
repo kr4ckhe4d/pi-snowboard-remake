@@ -5774,3 +5774,19 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   original means - brow (25,23,13), cheekLit (3,6,7), lensLit (8,8,11), cheekShade (18,4,0),
   muzLit (0,9,8), muzShade (3,4,12): each channel within 25. The brow R diff sits exactly at 25;
   the task's factors are implemented as written, so the residual is lighting/fill, not the albedo.
+
+## s310 (T62, partial)
+- S15 background block hand-typed into src/background-data.js from the T62 task text (turn per
+  frame, 17 trees, 4 hills): scripts/gen-backgrounds.mjs reads reference/background.json, which
+  still holds the OLD S15 list, and reference/ is read-only - regenerating would undo the task.
+  The S15 block now carries a comment saying it is hand-typed; do not "regenerate" it away.
+- Furrow t (how far the track runs straight away): t = clamp((-tz - 0.4)/0.6, 0, 1) from the
+  curve tangent - the table's last segments already run across at -tz ~ 0.4, so the raw dot
+  would leave t ~ 0.4 where the task wants 0 (the far wall stands there, its dark line is what
+  `track` measures at f504 x 560/660). Verify against the render before changing.
+- Post shadows: the post meshes already cast none (baseCast false at main.js init, applyShot
+  line ~1000 keeps it), so T62 only ADDS the unseen cylinder per post (banner.js, colorWrite/
+  depthWrite false, castShadow true); no change to main.js's cast traverse was needed.
+- Furrow band height y = f*(0.012 + 0.0035*max(0,23.4-z) + 0.062*(1-t)*wall(d)) + (1-f)*0.004
+  with f the near-end fade over the last .16 m at z 23.6; the 4 mm floor keeps it off the ground
+  plane when f = 0 (no z-fight, invisible at the end).

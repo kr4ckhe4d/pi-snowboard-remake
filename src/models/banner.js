@@ -128,6 +128,16 @@ export function makeBannerPosts() {
     // golden balls sit right on it (ball middle 1.625, cloth top 1.57)
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.034, 1.58, 10), wood);
     post.position.set(s * 0.80, 0.79, -0.056);
+    // T62: the posts throw no shadow of their own (their baseCast stays false in main.js) - an
+    // unseen cylinder on each post casts the soft band the original shows on the snow; its
+    // material writes neither colour nor depth, so only its shadow reaches the picture
+    const shadeCast = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.055, 0.06, 1.62, 12),
+      new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }),
+    );
+    shadeCast.position.set(s * 0.80, 0.81, -0.056);
+    shadeCast.castShadow = true;
+    shadeCast.userData.nocastDraw = true;
     const ball = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), mat(GOLD, 0.4, 0.35));
     ball.position.set(s * 0.80, 1.625, -0.03);
     // T39: which side of the gate; on the map the balls ride the cloth's upper corners
@@ -135,7 +145,7 @@ export function makeBannerPosts() {
     const heap = new THREE.Mesh(moundGeo, mat("#f4f1ea", 0.96));
     heap.position.set(s * 0.80, 0, -0.056);
     heap.userData.mound = true;
-    g.add(post, ball, heap);
+    g.add(post, ball, heap, shadeCast);
   }
   return g;
 }

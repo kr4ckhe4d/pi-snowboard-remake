@@ -95,8 +95,8 @@ scene.add(trail.group);
 // map trees and the ten things (src/mapshadow.js); visible only in S16 and S17
 const mapShadows = makeMapShadows();
 scene.add(mapShadows.group);
-// T51: shot 15's furrow, ridges, heap, crumbs and clumps (src/s15fx.js)
-const s15snow = makeS15Snow();
+// T51: shot 15's furrow and clumps (src/s15fx.js); T62 rebuilt the furrow as one flat band
+const s15snow = makeS15Snow(ground.material);
 scene.add(s15snow.group);
 // T18e: the map snow's soft bumps, unprojected with the resting camera in src/trail.js
 MAP_BUMPS.forEach(([x, z, r, k], i) => snowFx.bumps.value[i].set(x, z, r, k));
@@ -213,7 +213,7 @@ function applyLight(mod, tf0 = 0) {
   // T15n: the shot's soft shade patches; T33: per-shot colour; T51: mod.shadeFrame is one oval
   // written every frame (S15's shadow turns and moves with the jump)
   setShade(mod.id, mod.shadeCol, typeof mod.shadeFrame === "function" ? mod.shadeFrame(tf0) : null);
-  s15snow.update(tf0);
+  s15snow.update(tf0, ground.material.color);
 }
 
 // T05: the blue shadow bands of trees outside the picture. mod.shade lists low stand-in firs
