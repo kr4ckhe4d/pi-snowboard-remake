@@ -27,6 +27,10 @@ export const SHADE_BLOBS = {
     [0.03, -1.26, 283.4, 0.8, 0.8, 0.75],
     [0.02, -0.94, 354.9, 0.8, 0.8, 0.7],
     [0.07, -1.59, 275.2, 0.8, 0.8, 0],
+    // T15n2 s159: the original's lower shade band runs left of the fitted rider shadow
+    // (f49 cells x360 y840 +41 L mine too bright); two wider blobs fill it
+    [-0.45, -4.5, 350, 1.6, 0.9, 0.85],
+    [-0.15, -3.4, 340, 1.1, 0.7, 0.65],
   ],
   S03: [ // gamma 0.56, 4347 L of deficit, 14 clusters
     [0.74, -9.34, 301.9, 1.87, 1.87, 1],

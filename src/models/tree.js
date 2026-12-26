@@ -312,9 +312,18 @@ export function lookMaterials(look) {
     };
   } else if (look === "glow") {
     mats = {
-      wood: std("#6b5a66", 0.95), fir: std("#9d92a2", 0.95, tex), snow: std("#e9e0e4", 0.9),
+      // T15n2 s159: the glow fir rendered dark violet (needles a11 b-17 vs the original's
+      // a5 b-2, light percentiles 20-42 vs 33-62) and the pillows read warm where the
+      // original's read pale lavender: lighter, less pink fir, cooler pillows
+      wood: std("#6b5a66", 0.95), fir: std("#a89e94", 0.95, tex), snow: std("#d8d2dc", 0.9),
       bauble: std("#7a2438", 0.4), light: std("#c0b0b6", 0.9),
     };
+    // T15n2 s159: warm emissive floor - the shot's light on the backlit tree is lavender and
+    // the pillows rendered #5c5377 against the original's #857a85; the emissive keeps them
+    // warm regardless of which way the rig points
+    mats.fir.emissive = new THREE.Color("#4d4438"); mats.fir.emissiveIntensity = 0.5;
+    mats.snow.emissive = new THREE.Color("#5a5058"); mats.snow.emissiveIntensity = 0.5;
+    mats.wood.emissive = new THREE.Color("#3a3138"); mats.wood.emissiveIntensity = 0.5;
   } else if (look === "lit") {
     // "lit" (T16, the closing map): snowy bodies, but the garland dots drive harder so they
     // survive the closing map's defocus as the original's warm bokeh spots

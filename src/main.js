@@ -75,6 +75,9 @@ function applyLight(mod) {
   hemi.intensity = L.hemiInt ?? 0.95;
   fill.color.set(L.fillColor || "#b0c4e0");
   fill.intensity = L.fillInt ?? 0.5;
+  // T15n2 s159: the fill direction per shot too - S02 needs it front-left (the jacket's
+  // camera-facing side had no light with the default behind-right position)
+  fill.position.set(...(L.fillPos || [5, 3, -2]));
   amb.color.set(L.ambColor || "#cfd8e8");
   amb.intensity = L.ambInt ?? 0.18;
   // T15d: the warm rim light of a shot (S02's sunset): on its own layer, so it touches the
@@ -82,6 +85,15 @@ function applyLight(mod) {
   rim.color.set(L.rimColor || "#ff8a5e");
   rim.intensity = L.rimInt ?? 0;
   if (L.rimPos) rim.position.set(...L.rimPos);
+  // T15n2 s159: S02's jacket camera face is albedo-limited (#242955 carries almost no red, the
+  // fill cannot lift it; the original reads #1a1953-#4c4561 there). A small warm emissive on
+  // the jacket only in S02 adds the missing red without touching the cloth gate's other 17 frames
+  if (mod.id === "S02") {
+    rider.jacketMat.emissive.set("#4a3644");
+    rider.jacketMat.emissiveIntensity = 0.42;
+  } else if (rider.jacketMat.emissiveIntensity) {
+    rider.jacketMat.emissiveIntensity = 0;
+  }
   // T05: the original's snow reads different bright in different shots (keys.json snowLit runs
   // from 185 in S13 to 229 in S16), so each shot may scale the snow albedo
   ground.material.color.set(SNOW_COLOR).multiplyScalar(mod.snow ?? 1);
@@ -296,7 +308,10 @@ function decorGroup(mod) {
       im.castShadow = nosh === "0";
       im.receiveShadow = true;
       // T15s4: only the snowy-look fir sees the canopy bounce light (layer 2, scene.js)
-      if (p === "fir" && look === "snowy") im.layers.enable(2);
+      // T15n2 s159: the glow look (S02 backlit firs) also carries layer 2 - the original's
+      // backlit tree reads bright warm white on the camera side (sky glow + snow bounce),
+      // while mine rendered violet pillows a11 b-17
+      if ((p === "fir" && look === "snowy") || look === "glow") im.layers.enable(2);
       im.frustumCulled = false; // the instances span the shot, the geometry's own bound does not
       list.forEach((e, k) => {
         const sc = e.d.s || 1, sw = e.d.sx ?? 1;

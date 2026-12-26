@@ -52,7 +52,15 @@ export function makeSky() {
         // T05 session 21: the wide halo term pow(s,5) washed the whole top of S02 to white
         // (top-left corner read (215,209,215) vs the original's (112,133,170)): the original's
         // glow stays within ~40 deg of the sun, so the wide lobe is narrower now
-        col += uSunCol * uSunAmt * (pow(s, 80.0) * 1.6 + pow(s, 4.0) * 0.12);
+        // T15n2 s159: the pow(s,4) wash at 0.12 whitened the whole top of S02 (#d2cfd7 vs the
+        // original's #8494b5) - the sun is only ~6 deg off the view axis, so even 45 deg away
+        // the lobe added 0.03 linear. Narrowed to 0.05 (only S02 has sunAmt > 0)
+        // T15n2 s159: the pow(80) disc was ~20 deg wide and washed the sky-low calm point of
+        // S02 to #f1e9e6; the original's disc is ~60 px (pow 500) with the wide lobe only in
+        // the narrow wash
+        // T15n2 s159: tight disc (pow 1500) + a mid lobe for the original's wide soft halo +
+        // the narrow wash; together they keep the glow within ~30 deg of the sun
+        col += uSunCol * uSunAmt * (pow(s, 1500.0) * 2.5 + pow(s, 64.0) * 0.3 + pow(s, 4.0) * 0.05);
         gl_FragColor = vec4(col, 1.0);
       }`,
   });

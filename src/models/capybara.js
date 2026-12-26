@@ -822,7 +822,7 @@ export function makeCapybara() {
     head.add(new THREE.Mesh(lensGeo, goggleMat));
   }
 
-  return { root, head, body, board, arms, boots, legs, torso, goggleMat, goggleRimMat, ringMat };
+  return { root, head, body, board, arms, boots, legs, torso, goggleMat, goggleRimMat, ringMat, jacketMat };
 }
 
 // ---- T15m: the hands. The arm has a fixed length from the shoulder to the mitten (the mitten

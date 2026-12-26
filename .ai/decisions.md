@@ -2979,3 +2979,21 @@ final fix commit).
 - s158 T15n2: pines needle-blue family (S04/S05/S06/S08) is a MATERIAL fix (warm the snowy fir
   tint), not a light fix - the needles' blue comes from the blue shade light on a blue-grey albedo;
   warming the albedo lifts b on lit AND shaded needles at once.
+
+## Session 159 (T15n2)
+- three.js r187 has NO per-object light masking: lights are collected only if
+  `light.layers.test(camera.layers)` (vendor three.module.js ~17237). The layer-1 rim (T15d),
+  layer-2 canopy (T15s4) and the session's rider-layer key were ALL dead. Fixed S02's rider with
+  global lights moved (fill front-left pink, sky front-left, hemi/amb raised) + a per-shot warm
+  EMISSIVE on the jacket material (S02 only, #4a3644 @0.42) because the jacket albedo #242955 is
+  red-starved and no light lift can give it the original's #1a1953 red. Do not trust the old
+  "layer" comments; do not add layer lights.
+- S02 left-edge tree switched to look "snowy" (original's left fir is dark olive with bright
+  pillows, not the backlit glow look); glow look kept for the right-of-centre trees.
+- Shade blobs in S02 produce ZERO pixel change (6 m blob strength 0.85 vs 0: identical pixels):
+  the uShade* block in the ground shader appears dead in S02 (or the bottom snow is not the
+  ground mesh). The shade gate passed at baseline anyway. Next session: test whether blobs are
+  dead everywhere (S01) before relying on them; the S02 lower shade band (f49 cells d37-45) is
+  blocked on this.
+- S02 camera frustum is narrow (h-half ~8.5 deg): foreground shade blobs must sit at z -3..-6,
+  not z -1..-3.

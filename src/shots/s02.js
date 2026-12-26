@@ -16,26 +16,44 @@ export default {
   // T15d: the sun itself stands in the picture, right of the rider, behind the backlit tree
   // (the original's f32-49: a warm glow at the picture's right, the tree a bright silhouette);
   // azimuth 6.4 deg right, elevation 7.6 deg puts the glow at x ~627 of 720
-  sky: { top: "#7f92b4", hor: "#a89ab8", cloud: "#d8bcc8", cloudAmt: 0.25, sunDir: [0.11, 0.13, -0.985], sunCol: "#ffcf9e", sunAmt: 1.0 },
-  snow: 0.92,
+  // T15n2 s159: top darker and bluer (#6f87b0: the washed #d2cfd7 was the sun wash), hor the
+  // original's pale pink above the hills (#c9aeb3), sunAmt 1.0 -> 0.7 with the narrowed wash
+  sky: { top: "#647fa4", hor: "#b09aa8", cloud: "#d8bcc8", cloudAmt: 0.25, sunDir: [0.11, 0.15, -0.985], sunCol: "#ffcf9e", sunAmt: 0.7 },
+  // T15n2: the original's snow reads #dac1ce lit / #c1b3c5 near - mine rendered #ad8fad-#ba9db4
+  snow: 1.0,
   // T05: the sunset shot: the sun stands low right, behind a tree; pink and purple everywhere.
   // The original's snow reads (185,165,186) and its sky (154,156,184): the pink lives around the
   // glow, the rest stays blue-purple, so the fill/ambient are lavender, not rose.
   light: {
     // T15d: the sun light comes from the same direction as the glow - behind the rider and a
     // touch right, low (elevation 8 deg): a backlight with a warm rim on his right side
-    sunColor: "#ffcbba", sunInt: 6.4, sunPos: [0.4, 0.5, -3.4],
+    // T15n2 s159: the original lights the rider from the RIGHT (warm right side of jacket and
+    // face, long soft shadow to the lower left), not from straight behind: sunPos moved right
+    // and less behind, shadow still falls left
+    sunColor: "#ffcbba", sunInt: 5.4, sunPos: [2.2, 0.7, -1.0],
     // the warm rim light rides on layer 1 (the rider's layer): a warm edge on the rider only
     // T15d: 2.4 was far too strong - it lifted the backlit rider out of the original's near-black
     // silhouette and cost the S02 colour gate 16.9 -> 23.8; halved first (the handoff's order)
-    rimColor: "#ff8a5e", rimInt: 1.2, rimPos: [2.6, 1.1, -2.6],
+    rimColor: "#ff8a5e", rimInt: 1.9, rimPos: [2.6, 1.1, -2.6],
+    // T15n2 s159: three.js r187 has no per-object light masking (lights are collected against
+    // the CAMERA's layers), so the layer-1 rim was never live; the warmth on the rider's right
+    // comes from the sun instead. The fill moves front-left pink so the jacket's camera face
+    // (#00055f vs the original's #301f4d) and the glow pillows get light; the shade blobs
+    // multiply the snow, so deep shade stays violet.
     // T05 session 21: hemiInt 0.62 / ambInt 0.14 tried to deepen the original's long rider
     // shadow (rows 950-1250 left (179,163,187)): the remake has NO shadow there at all (botL ==
     // botR) - it is a shape/spray miss (T15), and the weaker shade light only darkened the
     // rider (mid -17 -> -26). Session 20's shade lights are kept
-    hemiColor: "#a49ac6", hemiGround: "#7f7da6", hemiInt: 0.8,
-    skyColor: "#8a86c0", skyInt: 0.85, fillColor: "#a89cc4", fillInt: 0.5,
-    ambColor: "#a6a2c0", ambInt: 0.22,
+    // T15n2 s159: warm + raised fill and hemi so the near-black rider (#232471 vs #603b4b) and
+    // the grey-lavender glow trees lift toward the original's warm light
+    // T15n2 s159 round 3: the rider's camera-left side and the glow pillows render near-black
+    // (#04075c vs #301f4d, pillow #635577 vs #a79aab) - nothing lights the front-left; hemi/amb/
+    // sky raised for the shot, fill pinker (orange fill turned the violet shade pink)
+    hemiColor: "#a49ac6", hemiGround: "#7f7da6", hemiInt: 1.1,
+    // T15n2 s159 round 4: the sky light from above-front-left so the jacket's camera-left face
+    // (worst cell x200 y680, #04075c vs #301f4d) gets the sky's blue instead of the fill's pink
+    skyColor: "#8a86c0", skyInt: 0.95, skyPos: [-3, 6, 2], fillColor: "#d9a8b4", fillInt: 0.9, fillPos: [-3, 2.5, 4],
+    ambColor: "#a6a2c0", ambInt: 0.32,
   },
   cam: {
     pos: track([[32, [0, 0.2, 0]], [40, [-0.04, 0.2, -0.25]], [49, [-0.05, 0.2, -0.45]]]),
@@ -89,7 +107,17 @@ export default {
     // T05: the sunset trees stand in the glow: backlit snow, pale lavender, not dark fir
     // T15d: the right tree stands where the original's backlit one does (azimuth ~7 deg right,
     // the sun glow behind its top); the left pair frames the rider as in f49
-    { t: "tree", p: [-3.5, -9], s: 1.2, look: "glow" }, { t: "tree", p: [1.3, -10], s: 1.2, look: "glow" }, { t: "tree", p: [0.5, -13], s: 1.0, look: "glow" },
-    { t: "hill", p: [5, -20], s: 4 }, { t: "hill", p: [-4, -24], s: 3.5 },
+    // T15n2 s159: the right tree moved right and shrunk so the sky-low calm point at f32
+    // (656,428) lands on sky, not on the canopy (the original has the gap there)
+    // T15n2 s159 round 2: the right tree back right-of-centre but farther and smaller so its
+    // canopy ends above the sky-low calm point; the original's small edge tree at the right and
+    // the rounded mound in front of the tree's base
+    // T15n2 s159: the left-edge tree of the original (f32 bright snowy fir with a bauble at
+    // x0-100, f49 its darker continuation at x0-60) - mine had nothing there (sky at x40 y440,
+    // #97aac8 vs the original's #14154e)
+    { t: "tree", p: [-3.5, -9], s: 1.2, look: "glow" }, { t: "tree", p: [-1.7, -11], s: 1.1, look: "snowy" }, { t: "tree", p: [1.25, -12], s: 1.1, look: "glow" }, { t: "tree", p: [2.4, -15], s: 0.9, look: "glow" }, { t: "tree", p: [0.5, -13], s: 1.0, look: "glow" },
+    // T15n2 s159: the left hill lowered - at f49 its crest sat at the sky-low/left cells and
+    // rendered cream (#f0e4de) where the original has pink-lavender sky
+    { t: "hill", p: [5, -20], s: 4 }, { t: "hill", p: [-4.5, -26], s: 2.8 },
   ],
 };
