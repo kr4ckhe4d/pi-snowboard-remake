@@ -2884,3 +2884,9 @@ final fix commit).
   scale = T19/T03d3 residuals, jacket-detail brightness and prop tones = T15t, hover/there = T25,
   behind/extra/track = T15z, skyline = T15o, shade/backdrop/pines/colour = T15n, map/sharp/furrow =
   T15r).
+- s153 T25: context ran out mid-analysis, so this session is analysis-only (no src edit): the
+  rider-track fixes for `there` and the contact-shade plan for `touch` are computed and written in
+  .ai/handoff.md, unverified; scripts/t25-under.py replicates the gate's under() on the original
+  frames so the next session aims the recipe without guessing. Chose not to type unverified keys
+  into src at the end of a nearly-full context (a broken commit or a wrong guess inherited blind
+  is worse than a clean handoff).

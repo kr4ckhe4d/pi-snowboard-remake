@@ -1578,7 +1578,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   - A trial from outside with 8000 triangles a tree passed `spruce` (snow 0.77 0.47 0.36 0.35) and `player`.
   Done when: `check` passes `spruce`, `forest`, `trees`, `black` and `player`; in `pines` the needles and the snow have the right a and b in
   at least 10 shots (the lightness comes with T15n); `object tree` and `still f90 f240 --samples 16` looked at beside the original.
-- [ ] **T25 Everything touches the snow, and he stays in the picture.** (added from outside the loop by Claude, 26 December. Do this one
+- [~] **T25 Everything touches the snow, and he stays in the picture.** (added from outside the loop by Claude, 26 December. Do this one
   next. It is the one wish of the person this film is for: "hopefully the board won't be floating over the ground in the final output".)
   The board lies on the snow (`ground` passes), but to the eye it hovers. New line `touch`: right under the board the original's snow is 20 to
   70 darker (L) than a little further down, yours 0 to 4 in most of the 47 key frames measured; under the eight things it is the same.
@@ -1599,6 +1599,20 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     behind it (x260 to x320). At f493 and f494 the original has him at x148 and x72, then he comes back at f497.
   Done when: `check` passes `touch`, `there`, `slope`, `lean`, `ground`, `boots`, `place`, `between`, `front`, `seen`, `steady`, `face`, `portrait` and
   `player`; `strip S01`, `compare S04 S06` and `still f21 f84 f138 f300 f393 --samples 16` looked at with one question: does anything hover?
+  NOTE session 153 PARTIAL - analysis only, no src change. Baseline out/check-t25-s153-base.log
+  (14 fails = the other-tasks' set + there/touch). `there` measured with an eval probe (head
+  centre, 720x1280, one-liner in the handoff): remake vs target - S04 93:17/238 96:-165/201
+  99:106/260; S06 135:598/261 136:565/283 137:535/304 138:505/326; S15 493:428/148 494:235/72
+  (495-497 already pass). Fixes computed by hand with the smoothstep track math (unverified):
+  S04 rider pos key 96 [-0.45,0,-7.4] -> [0.37,0,-7.9] (behind the snowman at [0.55,0,-7.48]);
+  S06 pos 135 [0.3,0,-5.6] -> [-0.52,0,-5.6] plus a NEW pos key 138 [-0.22,0,-5.6]; S15 needs
+  camera look keys at 493/494 (pan right faster at the start), iterate with eval. `touch`:
+  scripts/t25-under.py replicates the gate's under() on the original - the original's near band
+  (4..14 px below the board's bottom edge) is L 9-45 (dark warm contact edge hugging the edge),
+  far ~84-88, o 13-74; the remake must put dark snow (albedo x0.16-0.24 board, x0.09-0.14
+  things) starting AT the edge and fading within ~0.1-0.3 m; the recipe rectangle/fades may need
+  the rectangle widened or shifted camera-ward - iterate on the check's touch line. Plan, gate
+  semantics and gotchas for both lines are in .ai/handoff.md.
 - [x] **T15y He stands on his legs.** (added from outside the loop by Claude) NOTE session 147 PARTIAL: torso group
   (everything but head/legs) scales about the hips; `body.userData.neck` + `body.userData.legs` added; jacket zip
   teeth + 0.09 hw puller, cords 0.2 hw with metal ends, 40 deg pocket zips 0.16 hw with pullers; unifyRider

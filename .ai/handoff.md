@@ -1,63 +1,123 @@
 # Handoff
 
-## Current state (session 152 end)
+## Current state (session 153 end)
 
-**T15y is [x] DONE.** Every done-when clause verified this session: full check
-out/check-t15y-s152-final.log (feet 7/96, neck, build, face 85/85, portrait 10.5, rider, cloth,
-hands, chest, ground, lean, slope, legs, things 12, place, size, errors none); the 14 failing lines
-are exactly the other-tasks' set (there/touch T25, behind/extra/track T15z, skyline T15o,
-pines/shade/backdrop/colour T15n, alike/map/sharp/furrow T15t/T15r, colour T05c-ish) - identical to
-out/check-t15y-s151-r2.log. All four done-when sheets (compare S05 S10 S12 S13 --zoom rider) looked
-at: S05/S10 in s151 and re-looked in s152, S12-rider-1..3 and S13-rider-1 looked at in s152.
+**T25 is [~] PARTIAL: analysis done, NO source change yet.** This session measured everything and
+computed the fixes; nothing was typed, so the tree is exactly session 152's (d09dcb2) plus
+scripts/t25-under.py (the gate's `under()` replicated in Python for the original frames) and
+out/t25-s04.jpg / out/t25-s06.jpg / out/t25-s15.jpg (original montages) / out/check-t25-s153-base.log.
 
-T15y geometry (unchanged since 64bdb6f, s151): torso sj remap `SJ_MIN = 0.60, SJ_SHIP = 0.74` in
-unifyRider; bridgeLegs trouser margin `mg = L > 0.20 ? 0.05 : 0.02`, reach cap floor 0.12; stocking
-knit albedo #40001c UNCHANGED with fillT 0.015 + fillCol #8a3a56 (the original's shaded side is a
-lifted pink-mauve, B 18-26 in-film; mine fell to near-black without the fill). Do NOT revert
-fillT/fillCol and do NOT brighten CRIMSON (oracle-tested and rejected: things 14).
+Baseline (out/check-t25-s153-base.log): 14 of 58 fail = there, touch (T25) + behind, extra, track
+(T15z) + skyline (T15o) + pines, shade, backdrop, colour (T15n/T05c-ish) + alike, map, sharp,
+furrow (T15t/T15r). Everything else passes, incl. lean, slope, ground, boots, place, between,
+front, seen, steady, face, portrait, player 60. S01 boardYaw 1.55 / boardPitch 0.115 (s148) still
+typed: lean PASS (1 miss of 64), slope PASS (the 2 allowed = S15 498/501 end-on). Do NOT re-solve
+them; verify they still pass after the contact patch.
 
-The T15y yes/no answers (done-when, measured this session with scripts/feet-probe.js `__NOHOOK = 1`
-= gate-verbatim a/b on the shipped geometry; the gate's own feet line agrees):
-- zip with puller: YES; two cords with metal ends: YES; two 40 deg pockets with zips + pullers: YES
-  (torso-group meshes in src/models/capybara.js ~lines 395-462, unchanged since s147; they compress
-  with sj but are present - visible as the white zip/cord marks on the remake jacket in the sheets).
-- boots seen: f126 YES (a 0.892; gate "boots 90%"), f345 PARTIAL/NO (a 0.428; gate "boots 41%" - the
-  hem and snow spray cover the rest at the deep-crouch spin; a T19 pose residual and one of the
-  gate's tolerated 7 misses), f354 YES (0.928), f414 YES (0.938), f459 YES (0.907).
-- trouser strip: present at all five, thin at f126 (b 0.105, just under the gate's 0.12) and f345
-  (b 0.055; gate 0.03), solid at f354 (0.233), f414 (0.461), f459 (0.338).
-Sheet residuals seen and OWNED elsewhere: S05 120/126/134 remake crouches where the original stands
-with a compressed-ball jacket and a white band at the hem (T19 pose); S12 426/444 original crouches
-deeper with the board edge-on while the remake stands more upright with a flat board (T19 pose),
-S12 435 rider reads small (per-shot rider-scale residual); S13 jacket zip/cord marks read brighter
-and whiter than the original's faint lines and the arms are stubbier (T15t/T19 tones and pose).
+### T25 `there` - measured, fixes computed (unverified)
+
+The gate (tools/film.mjs ~line 472) interpolates the head-box centre (720x1280, `covered.head`
+counts) between consecutive key frames PLUS keys.json `way` waypoints (only 493-497 exist), and
+compares the remake's head centre (TURNS T[14] = `(s.x+1)*360, (1-s.y)*640` of NDC = full res) at
+EVERY frame; >12% of picture height (153.6 px) fails, 6 may. Eval probe one-liner (head bbox centre
+projected): `node tools/film.mjs eval "(async () => { const F = window.__film, V = F.camera.position.constructor, out = []; for (const f of [90,93,96,99,102,135,136,137,138,141,144,492,493,494,495,496,497,498]) { await F.seek(f/30, {samples:1}); const h = F.objects.head; h.updateWorldMatrix(true,true); const inv = h.matrixWorld.clone().invert(); const a = new V(1e9,1e9,1e9), z = new V(-1e9,-1e9,-1e9), v = new V(); h.traverse(m => { const p = m.isMesh && m.visible && m.geometry?.attributes.position; if (!p) return; for (let i=0;i<p.count;i++){ v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld).applyMatrix4(inv); a.min(v); z.max(v);} }); const c = a.add(z).multiplyScalar(.5).applyMatrix4(h.matrixWorld); const s = c.project(F.camera); out.push(f+':'+Math.round((s.x+1)*360)+','+Math.round((1-s.y)*640)); } return out.join(' '); })()"`
+
+Measured remake -> target (gate line): S04 90:245,522->275,517 ok; 93:17,533->238,528; 96:-165,555
+->201,538; 99:106,556->260,564; 102:320,579->319,589 ok. S06 135:598,552->261,535; 136:565->283;
+137:535->304; 138:505,536->326,512; 141:416->334 ok; 144:351,536->341,543 ok. S15 492:517,567->505
+ok; 493:428,567->148,555; 494:235,570->72,558; 495:11->51 ok; 496:47->34 ok; 497:239->119 ok;
+498:274->271 ok.
+
+Computed fixes (smoothstep track math by hand; VERIFY with the probe after typing):
+- S04 (src/shots/s04.js rider.pos): key 96 [-0.45,0,-7.4] -> [0.37,0,-7.9]. The original's rider at
+  93-99 is BEHIND the snowman (place snowman 96 = [0.55,0,-7.48], screen box [112,444,421,835]);
+  the remake's rider at x-0.45 is 1 m left of it = off-screen. Predicted heads with the new key:
+  93:243 94:227 95:194 97:221 98:238 99:271 (all within 153 px). Safety: front gate allows the
+  snowman in front at 88-104 (FRONT in film.mjs); seen hides things so the rider stays visible;
+  between/place/size/shape do not measure the rider at 93-99/96 (original has no rider box there,
+  only covered.head); posture/rider size likewise.
+- S06 (src/shots/s06.js rider.pos): key 135 [0.3,0,-5.6] -> [-0.52,0,-5.6] AND add key 138
+  [-0.22,0,-5.6] (the bauble is at [-0.3,0,-4.85] stationary 135-156; the original's rider comes
+  out from behind it left-to-right: head 261->326->341). Predicted: 135:258 136:273 137:313
+  138:327 141:357 (144 unchanged, passes). front allows the bauble 134-156.
+- S15 (src/shots/s15.js): the head sweep 505->148->72->51->34->119->271 over 492-498 is mostly a
+  CAMERA pan (look x 1.61@492 -> 4.8@495 -> 0.58@497); the remake's pan is too slow at the start
+  (493:428). 493-497 are NOT key frames (no place/horizon/extra gate there) so the cam look track
+  is free between 492 and 495: ADD look keys at 493 and 494 (first guess [3.9,0.5,21.5] and
+  [4.6,0.4,19.5], then iterate with the probe). Watch 495/496/497 after the change (they pass now
+  with 40/13/120 px margin; pushing the pan further left moves them left too). Rider pos keys at
+  493-497 may also be pulled left if the look keys alone are not enough - but try look first; the
+  banner2027 (z 23.6, x -0.29) must stay OUT of frame at 493-496 (T03e) - panning RIGHT pushes it
+  further out, panning left would bring it in.
+
+### T25 `touch` - recipe understood, implementation planned (not started)
+
+Gate (film.mjs ~485): per key frame f<=500, for the board (on-snow frames only) and each thing with
+an uncut original box >=60 px: `under()` on the original box and on the remake's measured box;
+counted when the original o >= 12; fails when m < 0.5*o; board needs <=14 fails of 47, things <=9
+of 31. `under()` (board): scan UP from below the box for the first row with a>28 && -12<b<32
+(the crimson board bottom edge), near = median L of rows y+4..y+4+max(3,0.03w), far = median L of
+rows y+0.33w..+0.17w below it, m = far-near. Things: near = min over rows y+3..y+3+max(8,0.05w),
+far = median of rows y+0.28w..y+0.4w. scripts/t25-under.py replicates it on the original: the
+original's near band (the few px right below the board's bottom edge) is L 9-45 - a dark WARM
+contact edge hugging the edge - far ~84-88; o per frame 13-74 (the fail list in the baseline log
+gives m vs o for all 47 board + 29 thing frames). The remake today measures m 0-4.
+So: dark snow must start AT the object's screen-bottom edge and fade within ~0.1-0.3 m beyond it
+(4-14 px below the edge at 4-7 m depth is 0.08-0.3 m of snow). The task recipe: board rectangle
+0.8 L x 0.9 W at the board's place and direction, inside multiply albedo (0.16,0.15,0.24), outside
+fade 0.7 exp(-d/0.06)+0.3 exp(-d/0.22), gone at height 0.45 in a jump; things: foot shifted
+0.2 h TOWARDS THE CAMERA, multiply (0.09,0.08,0.14), fade 0.8 exp(-d/(0.22 h))+0.2 exp(-d/(0.6 h));
+sink things 0.02 h (bauble, snowman 0.05 h). An outside trial passed touch 40/47 + 26/31 with
+player 60. My px<->world estimate says the literal rectangle edge (0.45 W = 0.099 m ~ the board's
+half width) leaves the measured band at fade 0.08-0.6 - i.e. possibly too little dark right at the
+edge; if the first check shows m still short, widen the rectangle (e.g. 1.0 W, or shift its centre
+0.05-0.1 m camera-ward) or lengthen the 0.06 fade - iterate on the touch line, do not guess.
+Implementation: src/scene.js groundMat.onBeforeCompile already has vWPos and a map_fragment hook
+(the grain block) - add the contact multiply there; uniforms created in buildScene() and returned
+so main.js can write them each frame; in src/main.js applyShot AFTER the T10b ground trick
+(lines ~569-597, whose walk already computes the board's lowest point h - reuse it for the jump
+fade strength = clamp(1-h/0.45,0,1)) write the board patch from rider.board's post-trick world
+matrix (centre xz, horizontal length axis, halfLen = 0.4*len, halfW = 0.45*wid); for the things
+write one vec4 (cx, cz, h, active) per visible cast object (main.js `objects`, visibility set at
+line ~387 from mod.cast; positions from mod.place at ~389-391 - add the sink there:
+position.y -= 0.02*h, 0.05*h for bauble/snowman; centre = foot + 0.2*h towards camera.position in
+xz). Skip banners. GLSL: loop the thing slots with an active flag and an early-out on distance.
+Perf: player needs >=50 fps at samples 1 - keep the loop cheap (exp only when active and near).
+
+Done when (unchanged): check passes touch, there, slope, lean, ground, boots, place, between,
+front, seen, steady, face, portrait, player; strip S01, compare S04 S06 and
+still f21 f84 f138 f300 f393 --samples 16 looked at with one question: does anything hover?
+After ANY material/geometry change that touches a thing's pixels run the FULL check and read the
+things line (chaotic k-means basins, sits at exactly 12).
 
 ## What the next session does (in order)
 
-1. Pick **T25** (the first `[ ]` task in .ai/tasks.md, and its note says "Do this one next"): the
-   contact shade under board and things (`touch`), the rider passing behind things at S04 93-99 /
-   S06 135-138 / S15 493-494 (`there`), plus its done-when list (slope, lean, ground, boots, place,
-   between, front, seen, steady, face, portrait, player). The S01 board keys boardYaw 1.55 /
-   boardPitch 0.115 are ALREADY typed (s148) and lean/slope PASS - verify they still do after the
-   contact patch, do not re-solve them. The patch goes in groundMat.onBeforeCompile AFTER the T10b
-   ground trick in src/main.js; the recipe (rectangles, fade lengths, per-thing feet offsets, sink
-   0.02 h / 0.05 h for round things) is in the task text and an outside trial passed `touch` 40/47
-   and 26/31 with player 60.
+1. T25 (the [~] task): type the three rider-track fixes (S04 pos 96; S06 pos 135 + new 138; S15
+   look 493/494), verify with the eval probe above (targets in the `there` section), then build
+   the contact shade per the `touch` section, then the FULL check (~4-5 min, foreground, timeout
+   600) and iterate touch/there until both pass and nothing that passed at baseline fails; then
+   the done-when sheets (strip S01, compare S04 S06, stills). If S15's look keys fight the banner
+   or 495-497, fall back to pulling the rider pos keys at 493/494 left instead (head targets are
+   the only constraint; 495-497 have margin).
 2. Then, in file order: T15n (shade/sky/S02/backdrop/pines/colour), T15o (skyline), T15z
    (behind/extra/track), T15t (alike + lettering), T15r (map/sharp/furrow).
-3. `alike` 8/8 (cap 2 misses) is the worst pre-existing line; its worst cells are per-cell colour
+3. `alike` 8/8 (cap 2) is the worst pre-existing line; its worst cells are per-cell colour
    mismatches of the PROPS in their boxes (gift 9.1/7.5, snowman 14.6/10.5, bauble 15.3/12,
    stocking 9.8/8, bell 13.7/10.5, wreath 13.3/10, beanie 8.5/6.5, house 13.3/9.5) - T15t owns it.
 
 ## Gate semantics that decide work (verified by reading tools/film.mjs)
 
+- there: head centre vs the straight line between key-frame head centres + keys.json `way`
+  (493-497), every frame, 153.6 px cap, 6 misses. `between` (9% cap, 9 misses) only measures names
+  boxed at BOTH keys of a pair - it never constrains the rider at S04 93-99 / S06 135-138.
+- touch: see above; LIMIT.touch 0.5, touchFrom 12, touchShare 0.7.
 - feet: per key frame (f <= 516, boot px >= 60): a = boot px not covered by body+legs / boot px >=
   0.65, b = trouser px / boot px >= 0.12; at least 92% may show (<= 7 of 96). HEAD is a child of
   body => counts as body coverage. The gate's regime needs the warm-up recipe for
   scripts/feet-probe.js (warm-up sweep OUTSIDE the probe, in the same eval, with
-  `window.__NOWARM = 1`; hooks `window.__VP` re-solve trouser sy/sxz + torso sj; `__NOHOOK = 1` =
-  shipped geometry - THIS is what measures the shipped config, because the probe's default
-  __VP margin 0.02 is stale: shipped is 0.05 on legs L > 0.20; or pass
+  `window.__NOWARM = 1`; hooks `window.__VP` re-solve trouser sy/sxz + torso sj;
+  `__NOHOOK = 1` = shipped geometry - THIS is what measures the shipped config, because the probe's
+  default __VP margin 0.02 is stale: shipped is 0.05 on legs L > 0.20; or pass
   __VP = {marginHi: 0.05, Lhi: 0.2}). scripts/feet-gate.js reads the fresh regime and ranks variants
   wrongly - never use it for marginal frames. feet-cover.js = occlusion breakdown (which group
   covers the boots), WORKS: paint then SEEK again.
@@ -78,8 +138,8 @@ and whiter than the original's faint lines and the arms are stubbier (T15t/T19 t
 - alike: per-thing cell-by-cell colour distance in its own box, <= 2 of 8 may miss (currently 8 miss,
   T15t). portrait: 10.5 vs 11.2. skin/cloth/goggles/lens/stance/front/seen PASS.
 - Gates that fail until their task runs (do not read as regressions): behind/extra/track (T15z),
-  skyline (T15o), pines/shade/backdrop/colour-sky (T15n/T05c), alike/map/sharp/furrow (T15t/T15r/
-  T25), colour (T05c-ish), there/touch (T25).
+  skyline (T15o), pines/shade/backdrop/colour-sky (T15n/T05c), alike/map/sharp/furrow (T15t/T15r),
+  colour (T05c-ish), there/touch (T25).
 
 ## Calibration / gotchas (carry forward)
 
@@ -111,8 +171,9 @@ and whiter than the original's faint lines and the arms are stubbier (T15t/T19 t
   things-pool.py (pool/colour measurement, NOT a gate substitute - reads 0 stocking entries where
   the gate reads 1-2), feet-cover.js, feet-occ.js, feet-span.js, feet-diag.js (stale-canvas bug in
   its a/b columns), feet-gate.js (fresh regime only), size-probe.mjs, solve-head.mjs, type-head.mjs,
-  solve-lean.mjs, portrait-score.py, spruce-probe.js, spruce-gate.js, cam-proj2.py, forest-loop.py:
-  reuse, do not rebuild.
+  solve-lean.mjs, portrait-score.py, spruce-probe.js, spruce-gate.js, cam-proj2.py, forest-loop.py,
+  t25-under.py (NEW s153: the gate's under() on original frames; also the `there` probe one-liner
+  above): reuse, do not rebuild.
 - TWO other sessions may run film.mjs against copies AND commit to this repo: never run two checks
   at once, guard with `pgrep -fx "node tools/film.mjs check"`, verify with
   `ps -eo pid,etime,command | grep "[f]ilm.mjs"` before trusting a log; re-read `git log` at session
@@ -126,7 +187,6 @@ and whiter than the original's faint lines and the arms are stubbier (T15t/T19 t
   silhouette change re-probe with scripts/spruce-gate.js AND re-check trees/forest.
 - The crouch channel (CROUCH_DROP/CROUCH_FOLD) does NOT reach the body transform: unifyRider
   overwrites body.position and body.quaternion every frame.
-- Out files: check-t15y-s150-base.log (session-150 start), check-t15y-s150-r1.log (remap),
-  check-t15y-s151-r1.log (it1 albedo, rejected), check-t15y-s151-r2.log (s151 final),
-  check-t15y-s152-final.log (s152 verification = current tree), check.json (last run's per-frame
-  data), diag-* stills sets from s151.
+- Out files: check-t25-s153-base.log (session-153 start = current tree), check-t15y-s152-final.log
+  (s152 verification), check-t15y-s151-r2.log, diag-* stills sets from s151, t25-s04/s06/s15.jpg
+  montages of the original.
