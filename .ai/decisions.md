@@ -6281,3 +6281,22 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
 - Check after the respec AND after the bow fix: 69 PASS / 0 FAIL (out/check-s329.log), same gate
   profile as baseline (shape 2 misses = banner2026, size 99%, map PASS). The present resizes did
   not move shape/size.
+
+## s330 (T69c2 partial)
+- Bell bow loops read as detached round cherries as oblate spheroids; the spec's "flat shapes"
+  implemented as flat extruded rounded plates 14x13 at (+-7, 41, 5); tails moved to z 10.2 because
+  the cone surface (z ~7.7-9.9 at y 23-30) hides them at z 7.5; holly moved IN FRONT of the bow (z
+  8) because behind it the steep map camera shows only the tips; cone top raised to 36.5 so the bow
+  sits on the cone instead of floating.
+- The spec's bell gold triples (pale, desaturated) match the original's left/middle rim gradient in
+  probes but not its shadowed cone read (~(150,105,60)); kept the spec numbers (the original's cone
+  carries the bow's real shadow, the map models are unlit approximations).
+- Wreath "bow loops 5.6 x 6.6" read as per-loop sphere scales (x, y) with centres +-5.6 - the
+  measured original top bow is ~27px wide on screen and this gives ~22-24; the old 7.5-wide lobes
+  measured 23 and sat too low/wide against the band.
+- Wreath lower-arc leaves: free 3D directions hung as two detached arcs below the ring (first
+  render); reverted that quarter to the s302 "tufts on the tube's top face, out-and-front, 3.2-4.6
+  long" treatment while the rest of the ring keeps all-round directions per the spec.
+- House "porch 12.6 x 23" read as the protruding block's width x height (top y 23); posts (19 high)
+  and the roof ring (r 7, 2.1 thick, at 17.5) placed in FRONT of the block (z 31.6/31.2) because
+  the block's front face is at z 30.7.
