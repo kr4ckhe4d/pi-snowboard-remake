@@ -469,20 +469,25 @@ let trackBand = null;
   const pos = new Float32Array(data.n * 3);
   for (let i = 0; i < data.n; i++) pos[i * 3 + 1] = -50;
   geo.setAttribute("position", new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+  // flat-up normals: without a normal attribute the band lit with zero normals (fill only)
+  const nor = new Float32Array(data.n * 3);
+  for (let i = 0; i < data.n; i++) nor[i * 3 + 1] = 1;
+  geo.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
   geo.setAttribute("color", new THREE.BufferAttribute(data.fac, 3));
   geo.setAttribute("aTan", new THREE.BufferAttribute(data.tan, 2));
   geo.setAttribute("aStr", new THREE.BufferAttribute(data.str, 1));
   geo.setAttribute("aCen", new THREE.BufferAttribute(data.cen, 2));
+  geo.setAttribute("aEnd", new THREE.BufferAttribute(data.end, 1).setUsage(THREE.DynamicDrawUsage));
   geo.setIndex(data.index);
   const mat = ground.material.clone();
   const gOBC = ground.material.onBeforeCompile;
   mat.onBeforeCompile = sh => {
     gOBC(sh);
     sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nattribute vec2 aTan;\nattribute float aStr;\nattribute vec2 aCen;\nvarying vec2 vTan;\nvarying float vStr;\nvarying vec2 vCen;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvTan = aTan;\nvStr = aStr;\nvCen = aCen;");
+      .replace("#include <common>", "#include <common>\nattribute vec2 aTan;\nattribute float aStr;\nattribute vec2 aCen;\nattribute float aEnd;\nvarying vec2 vTan;\nvarying float vStr;\nvarying vec2 vCen;\nvarying float vEnd;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvTan = aTan;\nvStr = aStr;\nvCen = aCen;\nvEnd = aEnd;");
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec2 vTan;\nvarying float vStr;\nvarying vec2 vCen;\nfloat t42h(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }")
+      .replace("#include <common>", "#include <common>\nvarying vec2 vTan;\nvarying float vStr;\nvarying vec2 vCen;\nvarying float vEnd;\nfloat t42h(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }")
       .replace("#include <color_fragment>", `#include <color_fragment>
   // T42: crumbs on the track - sparse bright lumps 0.03 long, each with a small dark side over
   // a finer grain of 0.016, within 0.085 of the middle fading to both sides, by the kind's
@@ -505,9 +510,14 @@ let trackBand = null;
       lump = prof * (2.0 * fr.x - 1.0) * (0.4 + 0.6 * prof);
     }
     float grain = (t42h(floor(hp / 0.016)) - 0.5) * 1.4;
-    float c = clamp(1.8 * lump + 0.6 * grain, -1.5, 1.5);
+    float c = clamp(4.5 * lump + 0.6 * grain, -1.5, 1.5);
     float mask = clamp(1.0 - abs(fc) / 2.833, 0.0, 1.0);
-    diffuseColor.rgb *= 1.0 + vStr * c * mask;
+    // T42: the moving end fades out over the last 0.25 of the curve (vEnd from updateTrackBand):
+    // vColor is divided out and mixed back in, so the end cap never reads as a bright stick
+    float ef = vEnd;
+    vec3 snow = diffuseColor.rgb / max(vColor.rgb, vec3(0.05));
+    diffuseColor.rgb = mix(snow, diffuseColor.rgb, ef);
+    diffuseColor.rgb *= 1.0 + vStr * ef * c * mask;
   }`);
   };
   mat.vertexColors = true;

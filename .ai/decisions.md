@@ -5034,3 +5034,32 @@ S14 f477 row width -> T21 review.
   dot(hp, perp) on ABSOLUTE hill coords (~19 m from the origin) put every fragment ~600 cells
   off the middle and the mask died at zero (proved in-page: a red overwrite at the same anchor
   showed the injection works, so the math was the dead part).
+
+## s266 (T42 band look calibration)
+
+- T42 band: lever (a) APPLIED - crumb lump amplitude 1.8 -> 4.5 in the main.js crumb block so the
+  bright lumps saturate into a white crumbly line (the task's "sparse bright lumps" carry the
+  ridge white; the original's spike is +20-30% over the snow, vStr*1.5 reaches that).
+- Isolation renders (out/s266-iso-B/C.png): the soft dark groove is PURELY the vertex-colour
+  factor columns (crumbs off -> groove stays; colours off -> band invisible). The original's extra
+  width above the line (193 -> 113 over 32 px) and its dark lower side are SCENE SHADOW in the
+  original, not the painted band - T21/T47 territory, not chased here.
+- Column ORDER kept (not mirrored): the in-page mirror probe was inconclusive (wrong pixel window)
+  and the original reads dark-then-bright top-to-bottom like the current order. CLOSED as a lever.
+- S12 colour is 4.1 at s266 baseline (limit 4): the solver re-run at the end of T42 is the next
+  candidate to close it; the band's groove is part of the residual.
+- T42 band wedge (s266): the stray bright stick/wedge at f400-411 near the board is a band row
+  whose hill->scene homography sends it to a FAR garbage place (measured (-27,-130) at 402) that
+  the u,v window and the 160 m cap still pass. Fixes now in: aEnd per-frame end fade (0.25 hill),
+  flat-up normals on the band geometry, hidden rows collapsed onto the next visible place (no
+  vertical fin), ds >= 0.25 near clip, and a continuity kill of rows jumping > 20 m (squared 400)
+  from the previous visible vertex. THRESHOLD 4 ALSO WORKED for 402 (wedge gone) BUT KILLED THE
+  WHOLE LINE AT 435 (legit rows there jump > 2 m? unexplained - maybe the vertex-order
+  row/col boundary or a mid-track singularity). Current state: threshold 400 -> 435 line present,
+  402 wedge STILL PRESENT (the 130 m jump should pass 400 but did not kill it - the wedge row's
+  position under the collapse passes may differ from the measured one). NEXT SESSION: find why
+  thr 400 does not kill the 402 wedge row (print the row/vertex positions at 402 with thr 400 in
+  place), and why thr 4 kills the 435 line (print the max legit jump at 435); a per-row MEDIAN
+  across the 12 columns, or killing rows whose scene place is > 30 m from the hill place's
+  neighbour, may settle both. The wedge is ~60 px at 400-411 only; the 435 line is a done-when
+  item, so threshold 400 is the current compromise.

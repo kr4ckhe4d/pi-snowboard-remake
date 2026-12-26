@@ -286,6 +286,7 @@ export function buildTrackData() {
   const hill = new Float32Array(n * 2), lat = new Float32Array(n), lenA = new Float32Array(n);
   const tan = new Float32Array(n * 2), str = new Float32Array(n), fac = new Float32Array(n * 3);
   const cen = new Float32Array(n * 2);
+  const endF = new Float32Array(n); // per-frame end fade, written by updateTrackBand
   let vi = 0;
   for (let r = 0; r <= rows; r++) {
     const Lr = Math.min(L, r * TRACK_ROW);
@@ -317,7 +318,7 @@ export function buildTrackData() {
     const a = r * cols + c, b = a + 1, d = a + cols, e = d + 1;
     index.push(a, d, b, b, d, e);
   }
-  return { n, rows, cols, hill, lat, len: lenA, tan, str, fac, cen, index, L };
+  return { n, rows, cols, hill, lat, len: lenA, tan, str, fac, cen, end: endF, index, L };
 }
 
 // every frame: every grid point through the rule's homography (the inverse of forestMatrix),
@@ -329,6 +330,7 @@ export function updateTrackBand(mesh, data, f, camera, bandEnd) {
   const hb = hillBasis(f);
   const sc = sceneCam(camera);
   const pos = mesh.geometry.attributes.position.array;
+  const aEnd = mesh.geometry.attributes.aEnd;
   for (let i = 0; i < data.n; i++) {
     let X = 0, Z = 0, Y = -50;
     if (data.len[i] <= bandEnd) {
@@ -345,14 +347,42 @@ export function updateTrackBand(mesh, data, f, camera, bandEnd) {
           if (Math.abs(w2) > 1e-6) {
             const sx = w0 / w2, sz = w1 / w2;
             const ds = (sx - sc.pos.x) * sc.fwd.x - sc.pos.y * sc.fwd.y + (sz - sc.pos.z) * sc.fwd.z;
-            if (ds <= 160) { X = sx; Z = sz; Y = 0.012; }
+            // T42: the shot camera's own near plane - rows behind it project mirrored into the
+            // picture as a stray bright stick (the hill camera's window does not cull them)
+            if (ds <= 160 && ds >= 0.25) { X = sx; Z = sz; Y = 0.012; }
           }
         }
       }
     }
     pos[i * 3] = X; pos[i * 3 + 1] = Y; pos[i * 3 + 2] = Z;
+    // T42: the band's moving end fades into plain snow over the last 0.25 of the curve
+    aEnd.array[i] = data.len[i] <= bandEnd ? Math.max(0, Math.min(1, (bandEnd - data.len[i]) / 0.25)) : 0;
   }
+  // second pass: a quad between a visible row and a (0, -50, 0) row is a sliver that shoots
+  // across the picture as a stray bright line; collapse every hidden row onto the NEXT visible
+  // row's place (only vertical fins remain at the boundaries, and the ground hides those)
+  // continuity: the homography can send a row near the hill camera's vanishing region to a far
+  // garbage scene position that the window and the 160 m cap still pass; consecutive visible
+  // rows of the same band are never tens of metres apart, so a jump kills the row
+  let pX = 0, pZ = 0, hasP = false;
+  for (let i = 0; i < data.n; i++) {
+    if (pos[i * 3 + 1] > -1) {
+      if (hasP && (pos[i * 3] - pX) * (pos[i * 3] - pX) + (pos[i * 3 + 2] - pZ) * (pos[i * 3 + 2] - pZ) > 400) {
+        pos[i * 3] = 0; pos[i * 3 + 1] = -50; pos[i * 3 + 2] = 0;
+      } else { pX = pos[i * 3]; pZ = pos[i * 3 + 2]; hasP = true; }
+    }
+  }
+  let nxtX = 0, nxtZ = 0, nxtY = 0.012, hasNxt = false;
+  const tail = [];
+  for (let i = data.n - 1; i >= 0; i--) {
+    if (pos[i * 3 + 1] > -1) { nxtX = pos[i * 3]; nxtZ = pos[i * 3 + 2]; nxtY = pos[i * 3 + 1]; hasNxt = true; }
+    else if (hasNxt) { pos[i * 3] = nxtX; pos[i * 3 + 2] = nxtZ; pos[i * 3 + 1] = nxtY; }
+    else tail.push(i);
+  }
+  // rows after the last visible row have no next: collapse them onto the last visible place
+  if (hasNxt) for (const i of tail) { pos[i * 3] = nxtX; pos[i * 3 + 2] = nxtZ; pos[i * 3 + 1] = nxtY; }
   mesh.geometry.attributes.position.needsUpdate = true;
+  aEnd.needsUpdate = true;
 }
 
 // the quaternions of the hill trees (one yaw each, deterministic), built once with the group
