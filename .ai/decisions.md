@@ -2971,3 +2971,11 @@ final fix commit).
   because with the raised cap it now lands the strengths on the targets instead of pinning at 0.85.
 - S01's residual shade b (-5 vs -16) and S02's were left: both read as warm-light shots (T15n2 owns
   S02's low sun), and a bluer uShadeCol global would over-blue the nine shots that pass on b.
+- s158 T15n2: iterate sky/light/tree-colour with an offline gate replica (scripts/t15n2-probe.py,
+  verified exact vs check on backdrop/colour/pines, 4 s per pass) instead of full checks per round;
+  full check only at the end - a 5-min check per calibration round would not fit the session.
+- s158 T15n2: S02's washed sky is the sun glow (sunAmt 1.0 + pow-4 wash in sky.js with the sun ~6
+  deg off the view axis), not the base gradient; narrow the wash in sky.js (only S02 has sunAmt>0).
+- s158 T15n2: pines needle-blue family (S04/S05/S06/S08) is a MATERIAL fix (warm the snowy fir
+  tint), not a light fix - the needles' blue comes from the blue shade light on a blue-grey albedo;
+  warming the albedo lifts b on lit AND shaded needles at once.

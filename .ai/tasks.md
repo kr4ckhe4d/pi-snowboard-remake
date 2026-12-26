@@ -1758,7 +1758,14 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   still f199 looked at: soft violet shade on the snow matches, the S07 near-flake blob is gone.
   Residual polish (not required, both inside the miss budget): S01's shade b (likely S01/S02 warm
   light = T15n2) and S05's edge hardness + quarter overshoot (handoff step 3 lever).
-- [ ] **T15n2 The light: sky colours, S02, pines tones, the colour mean.** (split off T15n, session 156)
+- [~] **T15n2 The light: sky colours, S02, pines tones, the colour mean.** (split off T15n, session 156)
+  NOTE session 158 PARTIAL (no src change yet): built the fast iteration harness -
+  `scripts/t15n2-probe.py` replicates the `backdrop` (calm), `colour` (cmp) and `pines` gates
+  offline from `shots/still/NNNN.jpg` vs `reference/frames`; VERIFIED exact against the check
+  (backdrop 135/359, colour mean 11.28 worst f49 28.0, pines same 8 bad shots) and runs in ~4 s.
+  All 117 key frames rendered once at `--samples 4` (out/t15n2-render.log); base numbers in
+  out/t15n2-probe-base.txt; baseline check out/check-t15n2-s158-base.log (11 fails, = r4).
+  Diagnosis and the change plan are in the handoff "What the next session does".
   - S02 is furthest off (`colour`: f49 24, at most 17). The rider is nearly black there: his cheek is #603b4b (yours #232471), his jacket lighter
     and warmer from the right; low sun at x645 y245 with a wide warm glow, sky #8696b7 at the top, #c6adb3 above the hills; snow
     pale pink in the light (#dbbfcc), violet in the shade, b -19.
