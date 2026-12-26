@@ -2789,3 +2789,37 @@ final fix commit).
 - New probes: scripts/feet-cover.js (per-frame covHead/covTorso/covLegs/covBody over the boots -
   WORKS; paint then SEEK again, a bare re-draw reads the stale canvas) and scripts/feet-diag.js
   (same stale-canvas bug in its a/b columns - the sy/sxz columns are valid; do not trust its rest).
+
+## Session 149 (T15y feet + head re-solve)
+
+- T15y s149 HEAD RE-SOLVE (the face fix): ran scripts/solve-head.mjs FULL (85 frames, 7 chunks,
+  ~12 s, one Chrome launch per chunk with Newton inside the page; "predicted gate fails 0 of 85"),
+  then scripts/type-head.mjs typed headNod/headTurn/headTilt into s01-s15. check r2: **face PASS
+  85/85** (was FAIL 7: 114/126/134/239/333/444/455), portrait PASS 10.5 (thin but ok), place/
+  posture/rider unchanged. The s147 slide had moved the head basis uq4; re-solving under the new
+  rig (as the gotchas demand) fixed it. --only 114,126,134,239,333,444,455 also solved 0 fails but
+  was NOT typed (typed tracks must come from a FULL solve, prev-chain).
+- T15y s149 S01 board (boardYaw 1.55 / boardPitch 0.115, typed s148) VERIFIED: check r2 lean PASS
+  (1 of 64, f9 +12 vs +22 within 15) and slope PASS (2 of 84, the 498/501 S15 end-on at the cap).
+- Trouser reach cap, THREE variants measured on the real gate (replica is NOT a reliable proxy):
+  (a) -0.02 cap, floor 0.12 (KEEP, committed 55ad455/ddb4fff): gate feet 8/96 (126b.10,204a,239ab,
+      333ab,342a,345ab,357a,444ab); replica 7/97. Fixes 134's a (0.644->pass).
+  (b) exact-span (span=L, floor 0.10, no cap): replica 6/97 (BEST) but gate 9/96 (WORSE - meeting
+      the boot lets the cuff cover the boot top, 134 a65 + 450 a62 come back). REVERTED.
+  (c) pre-cap 0.2 floor no cap: gate 11/96 (r1). 
+  Conclusion: the gate's a/b are systematically ~0.05-0.07 worse than the replica on the marginal
+  frames and the replica ranks (a) and (b) in the OPPOSITE order, so feet cannot be tuned by the
+  replica; each gate probe costs a 3-5 min check. The remaining a-misses (204 a21 lying-on-side,
+  333 a18 deep crouch, 342 a39, 345 a38) are jacket covTorso 0.55-0.81 (pose/T19-class), and the
+  b-misses (126 b.10, 239 b.11, 444 b.11) are a thin trouser strip in a deep crouch where the hem
+  sits right on the boots. SJ_MIN is a TINY lever (dropMax 0.74->0.70 grows only ~0.01*sW) and will
+  NOT lift a 55-80% jacket coverage; do not spend a session on it. feet needs either a genuinely
+  shorter jacket in the deep crouch (a new jacket-compression term, risky for neck/build/face) or
+  acceptance of 204/333/342/345 as pose with a b/a balance found on the gate (not the replica).
+- scripts/feet-span.js (new): prints the live hip-anchor->boot-top span L, sy and regime
+  (FLOOR/mid/LONG) per frame. FLOOR frames (L<0.072): 126,239,342,345,450,455 (+134/174/204/333
+  one leg each). 357 is MID (L0.25-0.31, exact span) - its covLegs 0.41 is NOT a floor overshoot,
+  so the reach cap cannot fix 357 (the handoff's "kills the 357 stub" was wrong).
+- Done-when boots/trousers re-measured (feet-cover.js, current geometry): boots seen 126 86%,
+  354 89%, 414 93% (only 193 boot px), 459 91%, but 345 only 39% (covTorso 0.60). Trouser strip
+  present at all five, thin at 354/414/459. zip-with-puller / two cords / two pockets: YES (s147).

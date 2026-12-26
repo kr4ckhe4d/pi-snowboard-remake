@@ -1631,6 +1631,15 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   Done when: `check` passes `feet`, `neck`, `legs`, `build`, `face`, `portrait`, `rider`, `cloth`, `hands`, `chest`, `ground`, `lean` and `things`; `compare S05
   S10 S12 S13 --zoom rider` looked at; the handoff answers with yes or no: zip with puller, two cords, two pockets with zips, boots and
   trousers seen at f126, f345, f354, f414, f459.
+  NOTE session 149: face FIXED - full head re-solve (solve-head.mjs 85 frames, 0 predicted fails) typed
+  via type-head.mjs: check r2/r3 face PASS 85/85, portrait PASS 10.5. S01 board (boardYaw 1.55/
+  boardPitch 0.115) verified: lean PASS, slope PASS. Trouser reach cap (-0.02, floor 0.12) in:
+  feet 11->8/96 (still FAIL, need <=7). exact-span variant measured WORSE on the gate (9/96) and
+  reverted. The remaining a-misses (204/333/342/345) are jacket covTorso 0.55-0.81 (pose/T19);
+  the replica ranks the two cap variants in the OPPOSITE order to the gate, so feet cannot be tuned
+  by the replica. zip/cords/pockets YES (s147); boots seen 126/354/414/459 yes, 345 only 39%;
+  trouser strip present at all five, thin. LEFT: feet <=7 (jacket compression in the deep crouch or
+  accept pose), done-when compare sheets.
 - [ ] **T15n The light: shade on the snow, sky, S02.** (rewritten from outside the loop by Claude) New line `shade`: the original's snow is not evenly
   white. In every shot a tenth to a half of it lies in soft violet shade; yours is flat white in S03, S04, S06, S07, S09, S10, S12 and S13 and
   has hard dark stripes in S01 and S05. Both pictures of every key frame, lightness in cells of 40 pixels, are in `out/check.json` under
