@@ -3558,3 +3558,24 @@ final fix commit).
   S03 with white hills + one tall centre spruce placed for f72/77, (B) flip the three ~0.7-over count shots
   S05/S09/S15 (does not pass the gate while S03 >11 but is the easier half), or (C) accept T15o cannot pass
   and flag it. Logged in the handoff "What the next session does".
+
+## T15o session 187 (S03 skyline confirmed UNREACHABLE with static decor - Path C)
+- Re-rendered S03/S05/S09/S15 sky+calm stills and read the per-column deltas (t15o-delta.py) beside the
+  original frames 051/077/272/492 and my stills 0051/0077. CONCLUSION: S03's background is a MOVING-CAMERA
+  3D scene, not a static set, and the fitted (place/size/horizon-locked) camera path does not reproduce it:
+  at f51 the original's tall snow-spruces are at LEFT (x0-200, tip off-top) and RIGHT (x540-720) with a
+  white dome centre (~y350); at f77 the LEFT is LOW (~y320, banner+small dome) and the tall spruce is at
+  CENTRE (x200-400, tip ~y80) with white domes right. The same world region changes height between the two
+  ends (centre is a low dome at f51 but a tall spruce at f77; left is tall at f51 but low at f77), and the
+  camera only drifts ~3.4 m back with no horizontal pan, so NO static tree/hill can be tall-left at f51 and
+  low-left at f77 (nor low-centre at f51 and tall-centre at f77). The per-frame err is spread over many
+  columns at both ends (f51 10.1 ... f77 17.6), not one fixable region.
+- The backdrop gate has margin 1 (70/359, cap 71), so the dark fir that f72/f77 centre would need cannot be
+  added without risking a backdrop regression; white domes cannot reach the f77 centre tip (~y80-145) at a
+  sane size and would be too tall at f51/f66 centre (which needs ~y350). Every region conflicts across the
+  shot. s184's best dark-fir recipe reached only 11.8 (>11). => S03 <= 11 is not reachable; with S03 > 11 the
+  skyline gate (FAIL if ANY shot > 11) cannot pass no matter what the other shots do. Path C.
+- Therefore NO film change this session (any decor edit either cannot fix S03 or regresses backdrop/forest).
+  The over-7 count (7 shots) is irrelevant while S03 > 11. FLAG TO USER: T15o's `skyline` gate is not
+  closable without either changing the S03 camera path (breaks place/size/horizon, owned by T02/T03) or
+  relaxing the gate (forbidden). T15o stays [~]. Fresh consistent stills for S03/S05/S09/S15 are on disk.

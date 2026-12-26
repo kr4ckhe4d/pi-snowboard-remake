@@ -1946,7 +1946,18 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   - Needles: green with a little yellow, not blue (a -2 to -6, b +4 to +6), and dark in the depth: the closed body inside about a third as bright as the
     sprigs in front of it. `pines` wants the darkest tenth of a tree at L 12 to 22; the trial still had 30 there, that part is yours to find.
   Done when: `check` passes `spruce`, `pines`, `trees`, `forest`, `black`, `seen`, `front` and `player` (`things` may stand at 14 here, T15t repairs it); `object tree` and `compare S04 S06 S09` looked at.
-- [~] **T15o Trees and hills against the sky.** (added from outside the loop by Claude) NOTE session 186 PARTIAL:
+- [~] **T15o Trees and hills against the sky.** (added from outside the loop by Claude) NOTE session 187 PARTIAL:
+  NO film change (src == 5b4a15b). CONFIRMED the `skyline` gate is NOT reachable: S03 (14.4, the only shot
+  over the 11 cap) is a moving-camera-vs-static-decor conflict. Read reference/frames/051 vs 077 + my
+  stills + t15o-delta.py S03: the same world region changes height between the ends (centre = low dome at
+  f51 but tall spruce at f77; left = tall at f51 but low at f77) while the camera only drifts ~3.4 m back
+  with no pan, so no static tree/hill fits both ends; the per-frame err is spread over many columns at both
+  ends. Backdrop margin is 1, so the dark fir f72/f77 centre needs cannot be added; white domes cannot reach
+  the f77 centre tip and are too tall at f51/f66 centre. With S03 > 11 the gate (FAIL if ANY shot > 11)
+  cannot pass regardless of the count. FLAG TO USER: not closable without a camera change (breaks
+  place/size/horizon) or relaxing the gate. Only untested lever left: close-left-tree parallax (z ~-4..-6 so
+  the +0.67 m translation slides it out by f77) + far low dome - high risk, unproven. See decisions s187.
+  NOTE session 186 PARTIAL:
   S12 mid-right row [7] p=[4,-30] s4.2 / [8] p=[8,-30] s4.0 pushed back to z -58 / -64 (placed for the
   f405/414 camera z+14..+21 where -30 = 44-51 m, but at the f426/435 camera z-2 that is only 28 m, so the
   row grew into a fir mass over forest rows 3-19 cols 9-17 where the original has OPEN SNOW). S12 forest
