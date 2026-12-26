@@ -12,7 +12,7 @@ export default {
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
   lens: 0.045,
-  sky: { top: "#7a94a8" },
+  sky: { top: "#7d889a" },
   snow: 1.0,
   // T15n: the two shade walls are OUT - their shadow edges were the `shade` gate's hard-edge
   // fail (edges 6.7 vs the original's 3.1) and the task says the shade is done in the ground's

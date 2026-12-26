@@ -12,7 +12,7 @@ export default {
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
   lens: 0.06,
-  sky: { top: "#6c8593" },
+  sky: { top: "#708693" },
   // T05 session 21: sunlit foreground read (221,213,214) vs the original's (199,194,203) at
   // f258 (keys snowLit #d6d0d4): a weaker sun and a touch less albedo bring it down
   snow: 0.88,

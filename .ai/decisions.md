@@ -2997,3 +2997,14 @@ final fix commit).
   blocked on this.
 - S02 camera frustum is narrow (h-half ~8.5 deg): foreground shade blobs must sit at z -3..-6,
   not z -1..-3.
+
+- s160: kept the top-only per-shot sky sweep (S01/03/06/07/09/10/13) even though backdrop still fails
+  (133->111, need <=72): two full checks (with and without) give an IDENTICAL fail set except the backdrop
+  count, so it regresses nothing and is real progress toward the gate. The `--fit-hor` mode was rejected
+  (drives hor to black/blue, wrecks the horizon + skyline). Top-only keeps hor pale.
+- s160: did NOT attempt the global fir-tint pines fix this session: it needs a 12-27 Lab needle shift the
+  tint alone likely cannot give, and `trees` is at budget 2/13 so a change that trims the dark-fir share
+  would fail trees. Left for a dedicated session with a full check to verify trees/forest/spruce.
+- s160: `cloth` is a PRE-EXISTING regression from session 159 (never full-checked); it fails identically
+  with and without the sky edit, so it is not this session's to silently carry - documented in handoff as
+  the first thing to fix (suspect S02 jacket emissive / S02 light), not "fixed" by reverting unrelated work.

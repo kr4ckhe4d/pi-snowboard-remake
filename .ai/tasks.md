@@ -1759,6 +1759,18 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   Residual polish (not required, both inside the miss budget): S01's shade b (likely S01/S02 warm
   light = T15n2) and S05's edge hardness + quarter overshoot (handoff step 3 lever).
 - [~] **T15n2 The light: sky colours, S02, pines tones, the colour mean.** (split off T15n, session 156)
+  NOTE session 160 PARTIAL: built + validated the render-pipeline transfer function
+  (scripts/t15n2-pipe.py, exact to 0.5 Lab on 84 pure-sky points) and a per-shot top/hor sky
+  fitter (scripts/t15n2-skyfit.py, Levenberg-Marquardt on the original's calm colours); measured
+  d.y at all 166 sky calm points (out/t15n2-dy.json): sky-high are d.y>0.12 (pure top), sky-low
+  median d.y 0.09 (84% top). Applied the top-only fit to the 7 improving shots (S01/03/06/07/09/
+  10/13): backdrop 133 -> 111, fail set otherwise IDENTICAL (safe). DISCOVERED: `cloth` was
+  ALREADY failing at session start from session 159 (never full-checked) - jacket #362850 vs
+  #2c2f6e (15, limit 13); it fails with OR without the sky edit, so not the sky's fault. Root
+  cause still unknown (all 159 changes are S02-scoped yet the 18-frame median moved; suspect the
+  S02 jacket emissive or S02 light). Left: fix cloth, then backdrop to <=72 (the ~39 sky-low
+  misses are MY TREES occluding sky the original leaves open - geometry, not colour), pines 7->4
+  (fir tint warms needles for S04/05/06/08 but `trees` is at budget 2/13 so verify it), colour.
   NOTE session 159 PARTIAL: S02 reworked (colour shot mean 25.6 -> 15.2, worst f49 28.0 -> 17.8
   vs cap 17; pines S02 BAD -> ok; sky/backdrop S02 4/9 -> 3-5/9 off). Committed 7166711: sky.js
   disc pow1500 + mid lobe + narrow wash; s02.js light (sun right, fill/sky front-left, hemi/amb
