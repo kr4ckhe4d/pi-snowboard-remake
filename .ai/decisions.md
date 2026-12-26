@@ -3717,3 +3717,26 @@ final fix commit).
   the far box measured the drift, not occlusion (first audit read 17 visible after the fix).
 - Visible far row 18 -> 43 of 62; check: behind 1/62, extra 0, front 1/259, seen 7/259,
   things 12/12, backdrop 70/359, fail set unchanged 7 (out/check-t15zb2-s194.log).
+
+## Session 195 (T15z-b2/b sheet look DONE - accept with note, tick both)
+- Looked at shots/compare/S12-1..3, S14-1..2 (post-edit, 14:54) and regenerated + looked at
+  S10/S11/S13 (their sheets were stale: the s194 retyped place/scale tracks touched s10-s14).
+  Verdict: nothing floating; the hidden set on the sheets is EXACTLY the 16-box accepted
+  sky-band KEEP group (out/t15zb-occl4-s194.json self=0.00 rows match the s194 accepted list one
+  for one: S12 banner2026 393/399/414/426, bauble 399/405/414, gift 405/414, snowman
+  414/426/450; S14 snowman+stocking 471/477). The 46 visible boxes read at self 0.33-1.00.
+- ACCEPT WITH NOTE (the handoff's allowed outcome): on S12/S14 the visible far things stand at
+  the BASE of the decor tree wall, not on open snow like the original's. Not movable inside
+  T15z-b2: the far box pins distance (size gate x0.5-x2) and the occlusion solver already placed
+  each thing as near as its DLIM allows; the wall itself (z ~25-45 m, dense in S12/S14) is
+  load-bearing for trees/dark/backdrop and skyline is unreachable (T15o s186/187) - the original
+  reads open-snow because ITS tree band is far and thin. Same residual shows on S09's far row
+  edges and is owned by T15o/T06, not by the far-row tracks.
+- The f452-454 tail gap on S12 (row absent at f454 though visible at 450): the scale windows
+  zero snowman/stocking at 452 and banner/bell/bauble/gift at 416/428 on purpose (extra defence,
+  s192). keys.json boxes only body/head/board/wreath/house at 454 - the original's own annotation
+  does not count the tail-row smudges as things there. Gate is silent (no far box at 452/454);
+  extending visibility would put unboxed things on a key frame for no gate gain and risk `extra`.
+  Accepted; noted here so it is not re-investigated.
+- No src change this session -> the s194 check (out/check-t15zb2-s194.log, fail set 7, behind
+  1/62, extra 0) stands as the verification for T15z-b2 and T15z-b; both ticked.
