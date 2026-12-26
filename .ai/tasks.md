@@ -2797,11 +2797,77 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   Done when: `check` passes everything it passed before, `feet` and `sits` too; the stills looked at large: no snow between trousers and boots, the ball sits right in the snow.
 - [ ] **T37 Re-fit the shade blobs under the fixed renderer.** (discovered session 236; T33 fixed the degrees-to-radians bug, so every shot's shade now points where the solver meant it, but the solver's strengths and gamma for the OTHER shots were calibrated against the buggy render) S15's darkest tenth reads 72 against the original's 81 and S01's left edge reads darker than the original's snow at f0/9/21 (backdrop 61 -> 64 of cap 71, shade 2 misses of cap 3). Run scripts/solve-shade.mjs (it now skips S02 and keeps the hand-typed list) for one or two rounds against a fresh check, then re-check.
   Done when: `check` passes everything it passed before with the shade gate at <= 1 miss and backdrop <= 62, or a note in the handoff why it is not reachable; compare S01 S15 looked at.
-- [ ] **T18e The closing map's trail and left tree column.** (split of T18 session 208) The lit trail reads as a
-  thick white pipe where the original's is a thin rut with a warm thin light (f555-674; the `map` gate passes at
-  wide 14, the original is 8), and the left tree column is sparse at the top where the original's runs unbroken.
-  Done when: the `map` gate still passes with the trail half-max width toward ~10 (glow >= 3, gold >= 10.5 kept)
-  and `compare S16 S17` sheets read like the original's map.
+- [ ] **T38 The closing map, 1 of 3: its light, its snow and its trees.** (added from outside the loop by Claude, 26 December; the numbers were tried, the code is yours to write: S17's colour difference is 5.7 instead of 10.1 once all three parts are in) The map stands still for four seconds at
+  the end of the film, so everybody has time to look at it. Look at f560 f600 f640 large beside the original: long soft shadows run from the trees at the left across lit snow (#d5ccd0, shade #8893b1), and the trees are thick white
+  scalloped towers seen from above, their tips pointing away from the middle of the picture. Yours has flat light and pale round blobs.
+  - LIGHT, the same constant line in S16 and in S17 (no tracks, so nothing jumps between them): sun from the left and a little from the front, position (-9.4 6.4 3.0), intensity 3.487, #ffdec9; fill (1.5 4 9) 1.10 #fff0e6; sky light 0.479
+    #70b1ff; hemisphere 0.504 #85bfff over #77a5dc; ambient 0.148 #9ed2ff. Sun shadow strength 0.95 and sky shadow strength 0.3 in these two shots: today `film.js` sets 0.5 for the sun in every shot, so make both a value of the shot,
+    all other shots keep what they have. The wobble that makes the sun's shadows soft: 0.09 in these two shots instead of 0.021.
+  - TREES, one list for both shots. Each entry: x y of the FOOT in the resting picture (720 x 1280), width in pixels, b = has balls. Put them on the snow with the resting camera of S17. The left column:
+    70 66 88 b | 40 108 52 b | 70 176 92 b | 6 212 34 | 2 150 40 | 2 100 50 | 42 262 54 | 68 306 62 b | 40 328 50 b | 28 360 58 b | 6 402 34 | 8 430 26 | 36 463 44 | 24 490 46 | 50 527 60 b | 38 580 66 b | 50 628 60 b | 26 690 56 b |
+    30 752 58 | 58 825 84 b | 36 905 74 b | 57 1100 50 b; the top row: 258 26 104 b | 325 22 40 | 413 20 56; the right column: 582 6 56 b | 628 46 76 b | 680 10 50 | 557 102 86 b | 702 62 46 | 622 130 64 b | 666 144 66 b |
+    604 212 66 b | 710 214 38 b | 622 262 62 | 640 284 62 | 624 340 64 b | 686 352 64 b | 636 410 66 | 622 470 66 | 704 460 48 | 716 415 44 | 656 505 66 | 616 548 66 | 664 552 44 | 712 560 42 | 604 614 74 | 664 606 48 | 716 685 58 |
+    682 720 58 | 606 762 72 | 672 768 62 b | 604 828 46 | 655 834 64 | 672 882 40 | 716 842 38 | 624 942 92 b; and OUTSIDE the picture, never seen, they shade the left column and throw the long shadows: -70 40 130 | -65 185 130 |
+    -70 300 120 | -60 415 110 | -70 530 125 | -65 650 120 | -70 790 130 | -65 965 120 | 140 -60 110 | 20 -40 100. All of them cast shadows. The old trees of S16 and S17 go.
+  - They LEAN: in the picture a tree's tip stands away from the point (360, 650) by 0.0014 x width x (x - 360, y - 650) pixels. So tilt each tree about its foot until its axis points there (axis = that offset divided by the tree's height in
+    pixels, at most 0.8 long, the rest of the unit vector towards the camera), and move the foot towards (360, 650) by 0.15 of the offset. In S16 the lean grows with the pitch of the camera: 0 at 30 degrees, full at 68.8. (A tree with a frame window `f` gets its unleaned matrix back from the window code in
+    every frame: make the window keep the lean, or the top row stands upright at f554 and tips over at f555.)
+  - The map's TREE itself (its own look, the other looks stay as they are), at a width of 1.02 and a height of 1.78, height x 0.84 on the map: six thick layers of snow, (height, radius, number of lobes) (0.20 0.52 11) (0.45 0.50 10) (0.70 0.455 9)
+    (0.94 0.39 8) (1.16 0.31 6) (1.35 0.22 5). Seen from above each layer is a ring of round lobes with notches between them, each lobe 0.82 to 1.08 times as long, the notch at 0.74 of the radius. From the side a layer is a cushion:
+    (share of the radius, height in units of 0.62 + 0.62 R) (0.10 0.30) (0.35 0.285) (0.58 0.235) (0.78 0.165) (0.92 0.085) (1.0 0) (0.97 -0.055) (0.80 -0.075) (0.45 -0.02); the notches sink by 0.085; painted shade 0.97 on top, 0.72 at the
+    rim, 0.46 below, notches 0.28 darker. On top a blunt cone from 1.40 to 1.78, radius 0.17 x (1 - u) to the power 0.68. Under the rim of each layer a fringe of short needles: single triangles, 520 x R / 0.5 of them (900 for the lowest),
+    0.07 to 0.13 long, roots at 0.80 to 1.0 of the rim, pointing outward +-0.8 rad and 0 to 45 degrees down, vertex colour (0.75 0.80 0.62) at the root to (1.6 1.68 1.25) at the tip, x 0.7 to 1.35. Snow #d9cdc8, needles #6f7362, inner body
+    (cone 0.42 wide, 1.5 high) #6b6e60. Trees with b: six dark red balls (#5a0820, radius 0.042) on the rims and a short chain of eight tiny warm lamps (radius 0.014).
+  Done when: `check` passes everything it passed before; S17's mean colour difference is 1 or more lower than today; f526 f546 f560 f600 looked at large beside the original: long soft shadows from the left across the snow, both columns unbroken from top to
+  bottom, every tree a stack of scalloped snow layers with its tip pointing outward.
+- [ ] **T39 The closing map, 2 of 3: the flight up, the presents and the two gates.** (added from outside the loop by Claude, 26 December; the numbers were tried, the code is yours to write: S16's colour difference is 5.3 instead of 9.1 in the end) Look at `compare S16` first. In the original
+  the camera starts low behind the 2027 gate, one sees blue sky, white hills and a row of slim firs right behind the 2026 gate, and it climbs in one smooth curve. Nothing on the ground moves.
+  - CAMERA of S16, frame (position) -> (look): 526 (-0.26 1.64 28.47) -> (-0.02 -1.01 18.83) | 527 (-0.25 2.27 28.99) -> (-0.07 -0.88 19.50) | 528 (-0.24 3.04 29.63) -> (-0.13 -0.71 20.36) | 530 (-0.21 2.72 28.61) -> (-0.12 -1.10 19.36) |
+    532 (-0.25 3.98 28.63) -> (-0.16 -0.91 19.91) | 534 (-0.19 5.15 28.80) -> (-0.15 -0.45 20.52) | 537 (-0.33 7.28 28.81) -> (-0.24 0.67 21.31) | 540 (-0.34 9.71 28.61) -> (-0.24 2.23 21.97) | 543 (-0.16 13.61 28.24) -> (-0.14 5.29 22.70) |
+    546 (-0.08 15.93 27.74) -> (-0.09 7.21 22.85) | 550 (-0.05 19.49 27.02) -> (-0.05 10.38 22.90) | 554 = the resting camera of S17.
+  - PRESENTS: they stand at the same places in both shots, x z and size: gift 0.113 11.049, 0.829 | snowman -0.970 12.534, 0.678 | bauble 0.616 13.999, 0.847 | stocking -1.386 15.423, 0.973 (and 0.86 as wide, 1.18 as high) |
+    bell 1.122 16.785, 0.952, y 0.05 | wreath -1.852 18.199, 1.10 for the whole thing (its `scale` entry has no effect in main.js, `scaleRoot` has) | beanie 1.617 19.356, 1.009 | house -2.085 20.449, 1.385. The house is turned by +0.6 rad about its
+    upright axis, the gift by -0.5. During the flight ONE factor on all sizes: 526 0.58, 527 0.60, 528 0.62, 530 0.66, 532 0.70, 534 0.74, 537 0.80, 540 0.88, 543 0.95, 546 0.99, 550 0.985, 554 1. The loose gold balls round the wreath are
+    not on the map.
+  - GATE 2027, frame (x y z) size of the whole gate: 526 (-0.248 0.224 25.90) 1.00 | 527 (-0.265 0.136 25.72) 1.27 | 528 (-0.262 -0.093 25.55) 1.52 | 530 (-0.229 -0.228 25.17) 1.25 | 532 (-0.243 -0.190 24.79) 0.98 | 534 (-0.191 -0.271 24.66) 0.90 |
+    537 (-0.317 -0.196 24.40) 0.736 | 540 (-0.336 -0.208 24.20) 0.753 | 543 (-0.246 -0.246 24.00) 0.655 | 546 (-0.219 -0.587 23.85) 0.661 | 550 (-0.239 -0.603 23.80) 0.652 | 554 (-0.248 -0.420 23.761) 0.623; cloth height x1 until 550, x1.36 at 554.
+    GATE 2026: 526 to 534 (-0.317 0 9.786) 0.591 | 541 (-0.317 -0.30 9.936) | 546 0.702 | 550 0.695 | 554 (-0.317 -0.42 10.086) 0.739, cloth height x1 until 543, x1.105 at 554. S17 holds the values of 554 for both, as constants. They sink into the
+    snow on purpose: on the map the original's posts are only as long as the cloth is high.
+  - On the map both gates are PLAIN: no gold lines, no studs, no heaps of snow. Cloth crimson (rendered #590016 at f528, #670020 at f534, #64001d at f560; without help it turns brown in this light: a little emissive (0.045 0 0.026) x 0.15 at f526, 0.35 at
+    f530, 0.45 at f534, 0.5 at f541, 0.12 from f554). Digits bigger, x1.29 at f526, 1.33 at f534 and f537, 1.2 at f541, 1.05 at f546, 0.86 from f554, matt gold #ac9970 until f534, fading to today's colour by f554, and from f526 on they do NOT glow
+    any more. Posts x1.1 as thick at f526, x1.6 from f554. The posts must lean back about the same middle as the cloth, otherwise their balls stand far above it; the balls belong to the cloth's upper corners.
+  - The END OF THE WORLD behind the 2026 gate, only until f536: the snow stops at z 6.0 (nothing drawn beyond), so the sky begins right behind the trees. Sky plain #5a6a7d from top to horizon, no clouds, no corner colours. White hills at z 6.6, x radius
+    height of the top: -4.23 0.86 0.48 | -3.71 0.89 0.58 | -2.88 0.66 0.51 | -0.73 0.72 0.46 | 0.18 0.84 0.53 | 1.03 0.89 0.60 | 1.50 0.72 0.46 | 2.15 1.12 0.55 | 2.72 0.72 0.43 | 3.78 0.86 0.53. A row of slim upright firs of the map's look,
+    x z width height: -3.46 11.28 1.16 2.36 | -2.95 9.28 0.60 1.63 | -2.04 9.43 0.81 2.00 | -1.31 9.94 0.71 2.28 | -0.98 10.08 0.72 2.28 | -0.39 9.43 0.51 1.07 | 0.58 9.73 0.59 1.60 | 2.55 10.50 1.02 2.19 | 3.29 8.97 0.52 1.60 |
+    3.49 10.43 0.82 1.75 | 3.64 11.02 0.61 1.65. The map's own trees of the top row (z below 9.6, x within +-5.2) appear at f537, when this row has left the picture.
+  - SNOW of S16: tint rgb(217 213 211) until f534, then in 16 frames to today's #d8cccc.
+  Done when: `check` passes everything it passed before; f526 f528 f530 f534 f541 f550 looked at large beside the original: sky, hills and slim firs behind the gate, plain crimson cloths with gold digits that do not glow, every present within a
+  finger's width of its place; f554 and f555 show the same picture, nothing jumps.
+- [ ] **T18e The closing map, 3 of 3: the furrow, its light, the stars and the names.** (split of T18 session 208, rewritten from outside the loop by Claude, 26 December; the numbers were tried, the code is yours to write; with it S17 reaches 5.7) Look at f528, f560
+  and f600 large beside the original.
+  - The FURROW is seen in S15 (from f517), S16 and S17. Yours has two humps, the original's is a rut whose two sides look different because the sun comes from one side. The easiest way that looks right: paint it. A flat band on the snow (y 0.012) with
+    vertex colours that follow the light: the section below lies ACROSS the band, its negative side always the side the sun comes from (horizontal direction to the sun (-0.953, 0.304)). Share of the half width: factors on the snow colour #d8cccc:
+    -1.45: 1 1 1 | -1.08: 1.10 1.12 1.05 | -0.94: 0.84 0.87 0.92 | -0.72: 0.48 0.52 0.66 | -0.50 and -0.24: 0.25 0.345 0.49 | -0.07: 0.50 0.54 0.68 | 0.02: 1 1 0.98 | 0.11: 1.42 1.44 1.26 | 0.42: 1.45 1.47 1.28 | 0.52: 0.95 0.96 0.97 |
+    0.63: 0.70 0.73 0.83 | 0.86: 0.74 0.77 0.86 | 1.0: 0.92 0.93 0.97 | 1.22: 1.05 1.05 1.02 | 1.6: 1 1 1. These hold where the band runs across the light; where it runs along the light only a faint line is left (0.90 inside, 1.02 outside), in between a
+    smooth mix. Where the band changes from one side of the light to the other the section turns round, join the two halves mirrored, and mind the winding, back faces come out navy.
+  - Its half width is 0.145 on the straight piece in front of the bend by the 2027 gate and 0.062 on the windings; on the windings the dark factors go only 0.62 of the way and the bright ones 0.35 of the way. Both edges wander by 0.13 of the half width.
+    Lengthen the straight piece by 4.6 towards the camera; it ends (nothing drawn beyond that z) at 28.4 for f537, 25.9 for f541, 24.4 for f546, 24.15 from f550 on: at rest the furrow ends at the gate.
+  - Along the straight piece a rough rim: 5600 small lumps of snow (#e6dddb, radius 0.007 to 0.023, most of them small) at 0.93 to 1.17 of the half width on both sides, evenly spread along the piece (not only at the points of the path, that gives rows of
+    beads), and 900 crumbs of 0.004 to 0.014 further out, up to 3 half widths, most of them near. Both are shown from f519 to f539 only: earlier they lie white on the snow of the jump and
+    `spray` fails.
+  - The LIGHT in it, three ribbons: core half width 0.045, colour (1 0.78 0.50) x1.6; glow 0.12, (1 0.62 0.22) x1.3; wide glow 0.28, (1 0.50 0.17) x0.42. Falling off as today (0.7, 3.2, 1.7). The lamps every 0.3 m go.
+  - SPARKS: 2100 dots, close to the light. 78 of 100 at 0.02 + 0.20 r^1.3 from its middle, the others at 0.2 + 0.55 r^1.5 (r = random 0 to 1), left and right, y 0.04; size 0.028 to 0.063, 12 of 100 of them 0.075 to 0.105; colour (2.7 1.9 1.25), brightness
+    0.45 + 0.55 max(0, sin(3 t + phase))^2.
+  - STARS: the 64 random ones go. The original has ten soft yellow-green ones, one or two under each name, 64 pixels from tip to tip, facing the camera, x y in the resting picture and the frame they appear (over 4 frames): 262 247 562 | 469 340 570 |
+    190 420 578 | 469 501 584 | 162 584 590 | 232 583 592 | 504 676 599 | 163 710 605 | 247 763 607 | 470 860 612. Eight thin rays, four long (full length) and four short (0.65 of it), over a round glow of 0.7 of the length; colour from
+    rgb(255 255 205) in the middle to rgb(240 225 130), added to the picture x (1.9 1.75 1.0); size and strength breathe: 0.72 + 0.28 sin(0.45 f + phase).
+  - NAMES: thin letters, not bold: Montserrat (it is in assets/fonts), weight 500, #fff2d0, under them the same letters blurred as a glow (#ffcf78, blur a quarter of the letter height, half strength, twice), colour factor (1.55 1.38 1.05). The letters
+    without the glow must fill the boxes you have, so the plane grows by the glow's margin. Places and times stay.
+  - The SNOW is not flat: soft bumps, brighter on the side of the sun and darker on the other. Per bump the brightness changes by k (d . (-0.953 0.304)) exp(-|d|^2), d = distance from its middle in units of its radius; x (0.7 0.7 0.62) where it gets brighter,
+    x (1.25 1.15 0.85) where it gets darker. x y radius in the resting picture, k: 500 212 22 0.22 | 516 365 24 0.24 | 404 478 28 0.14 | 203 956 26 0.75 | 232 962 20 0.45 | 256 958 22 0.35 | 214 1002 20 0.25 | 470 165 26 0.10 | 570 1040 40 0.10 |
+    330 1180 46 0.08 | 150 1190 40 0.10 | 450 1130 40 0.09, and over all a faint wave of 0.03 with a length of 3 to 6 m. Only in S16 and S17.
+  Done when: `check` passes everything it passed before, `map` too; f522 f528 f541 f560 f600 f640 looked at large beside the original: a rut with one dark and one bright side and rough rims, a thin warm line of light with many small sparks, thin glowing
+  names, soft stars under them.
 - [x] **T18h S12's dome: the near right hill of the high view.** (split of T18b session 214) The
   original's S12 has ONE smooth white dome on the right of the groove that slides LEFT through
   f393-414 (forest masks: u 0.5-1.0 at f393, 0.33-0.55 at f399, 0.22-0.39 at f405, gone by f414)
