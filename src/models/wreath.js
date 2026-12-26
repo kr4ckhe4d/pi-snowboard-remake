@@ -5,12 +5,12 @@
 import * as THREE from "three";
 import { textMesh } from "../text.js";
 import { TEXTS } from "../labels.js";
-import { mat, withLabel } from "./props.js";
+import { mat, matShaded, withLabel } from "./props.js";
 import { makeRng } from "../rng.js";
 
 const R = 0.285, TUBE = 0.115, CY = 0.40;
 // T15t s200: the original's bows are dark crimson velvet (#49000f/#620018/#7b122e), not plum
-const BOW = "#220009";
+const BOW = "#150007";
 // T14b: the original's wreath ribbon is a deep crimson (#6a001d); #a01828 read orange-red in the
 // sun and when the label lit, so drop it to the original's depth. T15j: deeper still - the lit
 // render read #a32a2b against the original's #781635.
@@ -52,23 +52,31 @@ export function makeWreath() {
 
   // the base ring: a dark green torus, then a fringe of needle sprigs so the silhouette reads
   // bushy from front and side
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(R, TUBE * 0.82, 10, 36), mat("#2a3524", 0.95));
+  // T15t s201: low fill floor so the ring's own shade stays dark (the original's bottom sits in
+  // shadow); the global fill lifted it to a lit olive the alike gate reads as too bright
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(R, TUBE * 0.82, 10, 36), matShaded("#2a3524", 0.95, 0, 0.012));
   ring.position.y = CY;
   g.add(ring);
   // T15t s200: the original is a fresh-grown wreath - long thin needles radiating in ALL
   // directions (the old short dark sprigs read as a thorny grey ring)
-  const N = 2200;
+  // T15t s201: the olive #3a4632 (G/R 1.21) renders red-brown under the warm sun and the thin
+  // fringe let the snow through into the alike cells: darker, G/R ~2 green, denser and longer
+  const N = 3200;
   const sprigs = new THREE.InstancedMesh(
-    new THREE.ConeGeometry(0.010, 0.095, 5),
-    mat("#3a4632", 0.9),
+    new THREE.ConeGeometry(0.011, 0.11, 5),
+    matShaded("#2f4228", 0.9, 0, 0.012),
     N,
   );
+  // per-instance tint: the original's ring is lit tips over dark gaps; one flat albedo read mowed
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler();
+  const col = new THREE.Color();
   const up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3(), pos = new THREE.Vector3(), sc = new THREE.Vector3();
   for (let i = 0; i < N; i++) {
     const a = rng.range(0, Math.PI * 2);
-    const tilt = rng.range(-1.35, 1.45); // every direction: viewer, away, up, down
-    const rr = R + rng.range(-TUBE * 0.85, TUBE * 0.85);
+    // T15t s201: tilt clamped - long straight-down needles buried under the snow stretched the
+    // measured box ~20 px below the ring, leaving an empty margin the alike cells read as snow
+    const tilt = rng.range(-1.15, 1.25); // viewer, away, up, but not straight down
+    const rr = R + rng.range(-TUBE * 0.8, TUBE * 0.8);
     dir.set(Math.cos(a) * Math.cos(tilt), Math.sin(a) * Math.cos(tilt), Math.sin(tilt)).normalize();
     Q.setFromUnitVectors(up, dir);
     pos.set(Math.cos(a) * rr, CY + Math.sin(a) * rr, rng.range(-TUBE * 0.7, TUBE * 1.0));
@@ -77,13 +85,21 @@ export function makeWreath() {
     Q.multiply(new THREE.Quaternion().setFromEuler(E));
     M.compose(pos, Q, sc);
     sprigs.setMatrixAt(i, M);
+    const t = rng.range(0, 1);
+    // T15t s201: per-instance tint (lit tips over dark gaps). A brighter range (0.85..2.1) was
+    // tried and scored WORSE (11.33 vs 10.80): the lifted shade side flooded the mid rows
+    col.setRGB(0.55 + 0.95 * t, 0.60 + 1.15 * t, 0.50 + 0.85 * t);
+    sprigs.setColorAt(i, col);
   }
   sprigs.instanceMatrix.needsUpdate = true;
+  sprigs.instanceColor.needsUpdate = true;
   g.add(sprigs);
 
   // gold balls on the ring: shiny gold with a dark reflection side, half the old size
   // (the old #c2ab84 matte read as pale beige beads the original does not have)
-  const gold = mat("#a08040", 0.45, 0.15);
+  // T15t s201: the original's balls are glossy spheres with a bright highlight and a dark
+  // reflection side; the flat matte read as yellow dots
+  const gold = mat("#a08040", 0.28, 0.3);
   const balls = [[0.55, 0.05], [1.35, -0.02], [2.35, 0.06], [3.05, 0.0], [4.05, 0.05], [4.85, -0.03], [5.65, 0.04], [1.85, 0.08]];
   for (const [a, dz] of balls) {
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 10), gold);
@@ -92,9 +108,11 @@ export function makeWreath() {
   }
 
   // two bows: top and bottom of the ring, both tails hanging down and out
-  const top = bow(0.8, 0.04);
-  top.position.set(0, CY + R - 0.05, TUBE * 0.8);
-  const bottom = bow(1.0, 0.15);
+  // T15t s201: the top bow sits a touch higher (the original's reaches the box top); the bottom
+  // bow's tails were 0.15 long and dragged the measured box 21 px below the original's
+  const top = bow(0.95, 0.04);
+  top.position.set(0, CY + R - 0.03, TUBE * 0.8);
+  const bottom = bow(0.95, 0.07);
   bottom.position.set(0, CY - R + 0.05, TUBE * 0.8);
   g.add(top, bottom);
 

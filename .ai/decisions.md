@@ -3827,3 +3827,9 @@ final fix commit).
 - Snowman head/scarf/tag rebuild REVERTED to session-start positions: the labels gate ties the snowman name to the OLD scarf/tag position (keys.json glyph boxes 108/114); a thinner lower scarf moved the glyphs out of those boxes -> "dark lettering does not glow" at x0.34. Kept twigs (diagonal, 3 fingers), 3 buttons, cooler snow #aca0ae. Knit base brightness is also label-load-bearing (run1: brighter knit -> x0.34).
 - Stocking flakes were toneMapped:false near-white alpha 0.95 decals: they flooded the foot cells with mauve (d 14-20). Thin pale-rose alpha 0.55 + smaller toe patch: alike 9.83->8.83; cuff hue #cdb5ac->#c9b0b6 (same luminance) took it to 7.59 PASS without moving labels (x0.51 held).
 - House roof canvas inverted to white snow with pinkish-brown scales (the original's snow-covered roof) + dark foundation apron: 10.51->9.12 PASS.
+- s201 wreath v4: tilt clamped (-1.15..1.25, no straight-down needles) + N 3200 longer cones +
+  per-instance tint + shaded mat (fillT 0.012) + bows resized: alike 11.11 -> 10.80 (replica),
+  still 0.8 over the cap. Brighter needle tint scored 11.33 (worse): the lifted shade side
+  floods the mid rows; darker bows (#0d0004) also worse. The residual is sub-cell silhouette
+  boundary error (ring edge/hole/bow placement within ~1 cell); further chasing is low-yield.
+  Two more alike passes still needed overall: bauble and snowman are the remaining targets.
