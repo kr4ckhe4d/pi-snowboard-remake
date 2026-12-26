@@ -637,10 +637,10 @@ function applyShot(mod, t) {
     if (w.set) w.set(on); else w.o.visible = on;
   }
   for (const name of Object.keys(objects)) if (!mod.place?.[name]) objects[name].position.set(0, 0, 0);
-  // T25: the things sink a little into the snow (the round ones a little more) so their contact
-  // shade reads as contact, and each gets one dark spot at its foot moved 0.2 of its height
-  // towards the camera (the camera is so low that five pixels are a quarter of a unit on the
-  // snow). The sink is written after every position reset, so nothing accumulates
+  // T25: each thing gets one dark contact spot at its foot moved 0.2 of its height towards the
+  // camera (the camera is so low that five pixels are a quarter of a unit on the snow). No sink:
+  // a sunk box bottom moves the measured box (and the touch gate's near band) away from the spot,
+  // and the spots alone read as contact. Written after every position reset, so nothing accumulates
   {
     const C = camera.position;
     let slot = 0;
@@ -648,9 +648,8 @@ function applyShot(mod, t) {
       const g = objects[name], u = contact.things[slot++];
       if (!g.visible) { u.w = 0; continue; }
       const h = thingH[name] * g.scale.y;
-      g.position.y -= (name === "bauble" || name === "snowman" ? 0.05 : 0.02) * h;
       const dx = C.x - g.position.x, dz = C.z - g.position.z, dl = Math.hypot(dx, dz) || 1;
-      u.set(g.position.x + (dx / dl) * 0.2 * h, g.position.z + (dz / dl) * 0.2 * h, h, 1);
+      u.set(g.position.x + (dx / dl) * 0.35 * h, g.position.z + (dz / dl) * 0.35 * h, h, 1);
     }
   }
   applyGlow(t);

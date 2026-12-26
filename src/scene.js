@@ -178,8 +178,8 @@ float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
       vec4 th = uThings[i];
       if (th.w < 0.5) continue;
       float dd = length(vWPos.xz - th.xy);
-      if (dd > 2.4 * th.z) continue;
-      ct = max(ct, 0.8 * exp(-dd / (0.22 * th.z)) + 0.2 * exp(-dd / (0.6 * th.z)));
+      if (dd > 3.0 * th.z) continue;
+      ct = max(ct, 0.92 * exp(-dd / (0.85 * th.z)) + 0.08 * exp(-dd / (1.6 * th.z)));
     }
     if (cb > 0.0 || ct > 0.0)
       diffuseColor.rgb *= mix(vec3(1.0), vec3(0.16, 0.15, 0.24), cb) * mix(vec3(1.0), vec3(0.09, 0.08, 0.14), ct);
