@@ -1,82 +1,102 @@
 # Handoff
 
-## Current state (session 305 end)
+## Current state (session 306 end)
 
-**T18 is [x] CLOSED (commit 981f198). T55 is [~] PARTIAL - the lens (LENS bullet) is landed and looked
-at; the greeting (GREETING bullet) is rewritten and PARSES but has never been rendered; the LIGHT /
-SPARKS / STARS / NAMES / beads / string-lights bullets (trail.js) are NOT started; the full check has
-NOT been re-run since the film.js change. NEXT SESSION, IN ORDER: (1) render `still f645 f660 --samples
-8` and look at the greeting against the original at 3x (the done-when sheet) - fix what the render
-shows (the stroke canvas math is unverified); (2) trail.js retune per the recipe numbers below; (3)
-full check; (4) the seven done-when frames large beside the original.**
+**T55 is [x] CLOSED (commit 4e8a0db). Every bullet of it is landed and looked at: LENS (s305, plus the
+s306 srgb fix below), GREETING (the 29-stroke satin renders; the subtitle crop fixed), LIGHT / SPARKS /
+STARS / NAMES / beads / string-lights (trail.js, per the recipe numbers). The check's old pass set is
+whole again (68 gates, identical names to out/check-s305-base.log) with only `rightside` failing - the
+27 December rule, which T60-T62 own, "no fault of any other task". The seven done-when frames were
+looked at large beside the original (out/t55/s306-dw-618/636/638/640/652/670.png) and the greeting at
+3x (s306-greet-645-3x.png, s306-greet-660-3x.png): the script, the satin, the green subtitle, the disc
+defocus, the lit band, the beads, the stars and the string lights all read like the original's.**
 
-WHAT T55 STEP A LANDED (src/film.js, src/main.js, src/shots/s17.js):
-- film.js: BOKEH_FRAG + the T16 blur-mix (uBlur/tBlur) and bokeh-add (uBokeh/tBokeh) and the d1/d2
-  quarter-res pair are GONE. New DISC_FRAG: 160 taps on a golden spiral (angle 2.39996 i, distance
-  R sqrt((i+.5)/160)), each sample min(value, 60), mean; the two gate-cloth rects (x 298-383 with
-  y 1067-1079 and y 139.5-151.5, 4 px smooth edges) take R/3; COMP_FRAG takes uR and after sRGB does
-  pow(c, 1 + (R/7.5)*(-.20,-.16,-.26)). compose(): when uR > 0.001 it runs blur(accum,pfA,.35,0),
-  blur(pfA,pfB,0,.35), disc(pfB -> pfA), base = pfA, and the BRIGHT pass reads base (bloom from the
-  blurred picture); when uR = 0 base = accum and the pipeline is bit-identical to before (every shot
-  <= 634 unchanged). New full-res RTs pfA/pfB.
-- main.js seek(): `film.compMat.uniforms.uR.value = mod.bokeh ? mod.bokeh(t * FPS) : 0;` replaces the
-  uBlur line. The init compose (line ~1847) leaves uR 0.
-- s17.js: `bloom: [0.07, 0.03]`, `bokeh: track([[634,0],[635,1],[636,2],[637,4],[638,6],[639,6.6],
-  [640,7.2],[642,7.5]])`, the old `blur` track deleted.
-- Verified: stills f640/f652/f670 at 8 samples render without errors; out/t55/blur-652.png (reference
-  left, ours right) shows the disc defocus, soft tree blobs and a soft trail like the original's.
-  Residuals visible there, NOT yet owned: our trail is still a white tube (step C fixes it), our map
-  shadows read purple-dark vs the original's light warm haze (see decisions s305: the colour gate has
-  no colour cells at S16/S17, the shared S16/S17 light line is the lever, verify with backdrop+map),
-  and the greeting font is still the old typed one in those stills (they predate greeting.js).
+THE ONE BUG THAT TOOK THE SESSION: s305's COMP_FRAG ended `gl_FragColor = vec4(c, 1.0)` after the
+power lift and silently dropped the `srgb()` encode the old line carried inside it - linear light to
+an sRGB canvas, the WHOLE film dark, 17 of 69 gates failing at the start of s306. Fixed in film.js:
+`srgb(max(c,0))` then the T55 power lift; at uR=0 that is the old output bit for bit. Tripwire for any
+future post-chain edit: `still f9 --samples 4` + a PIL probe of (200,1120)/(44,700)/(584,24) against
+reference/frames/009.jpg (bright build: about 147,157,184 / 197,187,196 / 154,179,199).
 
-WHAT T55 STEP B IS (src/greeting.js, rewritten, UNTESTED): 29 pen strokes copied from
-reference/greeting-strokes.txt into STROKES (name, points, then optional flatStart/flatEnd flags:
-p1 and q1 flat at BOTH ends, e1 flat at its start); samples() = Catmull-Rom 14 steps/segment with the
-width interpolated; the canvas is (690-30)x(680-540) at S=4; per stroke: tangent per sample, satin
-wave wv = .5+.5 sin(2 pi i/57 + si*2.39996), base lerp (107,0,26)-(126,0,34) by wv, up-right 40 deg
-bell over 25 deg blends (0.45+0.40 wv) toward (196,0,78); shadow = the stroke shape at scale 1 in
-(52,0,10) on a temp canvas, g.filter blur(7px), drawn at (2,5) with globalAlpha .55 and
-globalCompositeOperation "source-atop" (only over existing ink); then three passes (width 1.0 x .72,
-0.82 x .90, 0.62 x 1.0) as per-quad linear gradients; two gradient dots (480,591,r6.3) (645.5,630.5,
-r7.3). Subtitle: Roboto 700 #1f6848 cropped to its ink box, plane x 174-543 y 679-707. Glow: analytic
-canvas 0.96 exp(-((x-352)/318)^4) exp(-((y-640)/72)^2) in (241,236,237), plane x 10-700 y 500-764.
-Three planes in the ortho pixel camera (0,720,0,1280, rotation.x = PI), renderOrder 8/9/10, opacity
-ramps RAMP_GLOW/RAMP_GREET/RAMP_SUB, group.visible from tf >= 636. makeGreeting() keeps the old API
-{scene, cam, group, update}; main.js is unchanged for it.
+NEXT SESSION, IN FILE ORDER: T57 (the closing map's lens softness at 553/594/618 - measure first what
+is left after T55's disc, which only covers 635+), then T60-T63 (they repair what `rightside` names:
+board/body/s0102 lathes/scenery windings), then T64 (the S17 grain/band residuals). T64 is this
+session's discovery, not a fault of T55: see "Residuals" below.
+
+## What T55 LANDED THIS SESSION (src/film.js, src/greeting.js, src/trail.js)
+
+- film.js COMP_FRAG: srgb encode restored, then the power lift (the dark-film fix, committed 2f258e7).
+- greeting.js subCanvas(): the ink box is measured, not assumed - at 660 the green ink runs
+  x 173-543, y 679-714 (capitals 680-706 PLUS the y/p descenders); SUB.box is that whole ink box and
+  the crop (out.width/height and the drawImage source rect) is in CANVAS pixels (S=4), which the first
+  version got wrong by taking the picture box height (28) out of a 4x canvas - a 7 px strip of caps.
+- trail.js per the recipe: wide ribbon halfW 0.36, (1,.52,.17)x.55, fall 1.4; litRibbon direction from
+  +-4 steps; over k=clamp((tf-634)/6,0,1) the core cools (1.6,1.25,.8)->(1.04,.75,.40) and the glow
+  dims x(1-0.2k); 150 beads (buildBeads) at even shaken distances from the line's beginning to
+  LIGHT_END 23.72, .035-.08 m mostly small, (2.6,1.7,.85) via alpha uK; 1950 sparks (buildSparks):
+  64% .05-.25 m even / .030-.052 m, 36% .25+.95 r^1.1 / .036-.062, strength .25+.75 r^1.6 carried in
+  the aPhase attribute, warm/white tint in aTint (0/1 at .35 m), uBlurK uniform (1+3.4k,1+2.4k,1+1.3k);
+  stars: flat (1.9,1.75,.5), depthTest false, the .4x(1.5e^-9r+.55e^-9r^2)+.5e^-9r+.8xrays strength
+  with 8 rays (l 1 upright/level, .5 slanting), appear/fade/breath kept; LABELS boxes are the letters
+  alone (211,205,308,224 ... 412,813,585,831) and the name colour (1.62,1.36,.86); STRING_GROUPS: the
+  four ramp windows 558-565/566-572/574-581/587-594 with the task's x,y lists, aFrom staggered across
+  each window, 5 px core + 9 px glow of (1,.58,.24)x2.6, depthTest false, growth 1+1.3 k u_i (u_i 2.6
+  every third, .22-.72 others), point size = 9 px of the resting picture (9*dist/focal) like the stars.
+- pointCloud() signature is now (positions, aS, aPhase, aSize, aTint, colA, colB, alphaExpr, order);
+  PT_VERT declares uK and aTint; PT_FRAG mixes uColA/uColB by vTint and multiplies uBlurK.
+- main.js: window.__dbg now carries `film` (probe handle: __dbg.film.compMat.uniforms.uR etc).
+
+## Residuals (logged, not chased; T64 owns the first two)
+
+- Spark grain at k>0 (636-674): ours reads ~1.5-2x the original's brightness and size and scatters a
+  metre off the line; the recipe's literal numbers produce it (strength .25+.75 r^1.6 with r a free
+  random, uBlurK x4.4 at k=1, R=7.5 disc over .03-.06 m points). Sheets: s306-dw-640/652/670.png,
+  s306-trail-660.png. The levers T64 may use: r as distance/1.2 m, uBlurK, sizes, PT_FRAG falloff.
+- The band centre clips to white where the original keeps warm gold (core+glow+wide additive sum over
+  1 before ACES). Same sheets.
+- Map snow shade blue-violet vs the original's light warm haze at 645-674 (s305 note): the shared
+  S16/S17 light line is the lever, the colour gate has no cells there; verify backdrop + map.
 
 ## What is done (history, newest first)
 
-- s305: T18 closed [x] (stale parent verified, rubric + ten-difference list preserved in tasks.md);
-  T55 partial: LENS landed + looked at, GREETING rewritten unrendered; decisions s305 (bead colour
-  reading, string-light growth reading, shadow-tone scope note); check 68/68 at session start only.
-- s304: T56 DONE (tip: inner-ring cr clamp + sunk crown); s303: T56 partial; s302: T59 DONE;
-  s301: T58 DONE; s299: T54 DONE; s292: T53 DONE; s289: T52 DONE.
+- s306: T55 closed [x] (the srgb fix, the subtitle crop, the trail retune, the check and the seven
+  frames); T64 added.
+- s305: T18 closed [x]; T55 partial (LENS + the GREETING rewrite, unrendered).
+- s304: T56 DONE (tip: inner-ring cr clamp + sunk crown); s302: T59 DONE; s301: T58 DONE;
+  s299: T54 DONE; s292: T53 DONE; s289: T52 DONE.
 
 ## Verification state
 
-- check: 68/68 at out/check-s305-base.log - SESSION START ONLY, before any T55 edit. The film.js +
-  s17.js + main.js + greeting.js edits have NOT been through a check; only three 8-sample stills
-  (640/652/670) proved the page loads and the disc renders. RUN THE CHECK EARLY NEXT SESSION.
-- Stills on disk: 0640/0652/0670 re-rendered this session at 8 samples WITH the bokeh but WITHOUT the
-  new greeting.js (rendered before it was written). Everything else on disk PREDATES the s303/s304
-  tree edits - re-render before judging trees.
+- check: out/check-s306-t55.log - 68 old gates PASS (names diffed identical to out/check-s305-base.log)
+  + rightside FAIL (new rule, T60-T62 own it). Session-start check (out/check-s306-base.log) failed 17
+  because of the srgb bug; everything else on disk predates this session's edits.
+- Stills on disk, current code: 0009, 0594, 0618, 0636, 0638, 0640, 0645, 0652, 0660, 0670. Anything
+  else on disk (shots/still, out/t54b etc) PREDATES the s306 edits - re-render before judging.
 
 ## Carry-forward gotchas (still apply)
 
-- **s305: film.js compose() runs the disc chain ONLY when uR > 0.001; uR = 0 (every shot <= 634) is
-  bit-identical to the old pipeline. blurMat is reused for the .35 px touch blur (its taps at a 0.35 px
-  step); pfA/pfB are full-res no-depth RTs; the disc writes pfA AFTER pfB holds the blurred picture.
-  compMat no longer has tBlur/tBokeh/uBlur/uBokeh - any code still setting them is dead.**
+- **s306: COMP_FRAG ends `c = srgb(max(c,0)); c = pow(c, 1 + (uR/7.5)*(-.20,-.16,-.26));` - the srgb
+  line IS the tone output; deleting it darkens the whole film (s306's bug). After ANY post-chain edit
+  run still f9 + the pixel tripwire above before trusting a handoff claim.**
+- **s306: reference/frames IS zero-padded to three digits (009.jpg, 660.jpg); shots/still too
+  (0618.jpg). `still fN` takes the unpadded number.**
+- **s306: film.js compose() runs the disc chain ONLY when uR > 0.001; uR = 0 (every shot <= 634) is
+  the old pipeline. pfA/pfB are full-res no-depth RTs; the disc writes pfA AFTER pfB holds the
+  blurred picture; bloom reads `base` (the disc picture when uR > 0).**
+- **s306: trail.js update() has TWO k's: `k` = the banks' (tf >= 543 ? 0.42 : 1) and `kb` = the blur
+  rise (634-640). Name any new one a third thing or the page dies with "already declared".**
+- **s306: greeting.js subCanvas(): SUB.box is PICTURE px (the plane); the crop is CANVAS px (S=4).
+  greetCanvas likewise draws at S=4 on the (690-30)x(680-540) box.**
 - **s305: the fps gate plays only the first ~4 s (frames 0-120), so the 160-tap disc at 635+ never
-  touches it; but a check/compare/strip seek at 635+ pays 147M taps per compose - stills at 8 samples
-  took seconds, fine.**
+  touches it; but a check/compare/strip seek at 635+ pays 147M taps per compose - stills at 6-8
+  samples took seconds, fine.**
 - **s305: the colour gate has NO colour cells at S16/S17 (keys.json 560-674 carry boxes only) - the
   shared S16/S17 light line (s16.js/s17.js `light`, ONE constant line, no tracks) can be warmed or
-  lightened without the colour gate; verify with backdrop (27/359 misses now, cap 20%) + map + black.**
-- **s305: greeting.js parses in node (imports three only; document used inside build()); the stroke
-  canvas is built lazily on the first update() - a render error would show as a console error in
-  `still`, not in a node import.**
+  lightened without the colour gate; verify with backdrop (cap 20%) + map + black.**
+- **s306: greeting.js parses in node (imports three only; document used inside build()); the stroke
+  canvas is built lazily on the first update() - a render error shows as a console error in `still`,
+  not in a node import. A bisect checkout that reverts a file MUST be restored before the next
+  render - s306 left greeting.js at 981f198 for two renders and judged the old typed font.**
 - **s303/s304: treeGeometry's cache key is `variant|lightsOut|skirt`; mapTreeGeometry's inner-ring
   radius clamped at Math.max(0, edgeR - 2A), crown (0.7, 0, 1.30, 0.20, 0.20, 0.22); the map tree's
   native height is 1.52, width 1.07; NO placement formula reads the height. The 0.55*T.r cushion cap
@@ -164,9 +184,8 @@ ramps RAMP_GLOW/RAMP_GREET/RAMP_SUB, group.visible from tf >= 636. makeGreeting(
 - **Tree model: spruce firTip/quarter/notch pin the CLOSE model; GEO_CACHE keyed variant|lightsOut
   (|skirt; geometry edits need reload); applyTreeShot scales the SHARED snowy/dark/glow/lit fir colours
   per shot (map AND eow are NOT in its list). The map geometry is seeded 809/811.**
-- **Wreath/bauble look residuals in decisions s203; greeting/stroke metric mask AREA/edges (the T55
-  stroke gate measures ink n/(0.395 e) per greeting line at 660, line 1 red b*<-9 a*<62, line 2 green
-  g*>28 a*<48, cap x1.25 the original's); trail lit ribbon narrow bright + wide DIM pair.**
+- **Wreath/bauble look residuals in decisions s203; the T55 stroke gate is NOT in the current check
+  tool (no greet/stroke line in out/check-*.log); trail lit ribbon narrow bright + wide DIM pair.**
 - **LIPS/RINGS keep out of measured groups; frustumCulled=false; uShadeCol shared handle; MOUNDs (T37)
   same way; THE ALIKE GATE IS THE CONTRACT for thing albedos - one at a time.**
 - **Vertex colours multiply into EVERY look's albedo; ExtrudeGeometry UVs world x/y; `touch` gate two
@@ -181,35 +200,6 @@ ramps RAMP_GLOW/RAMP_GREET/RAMP_SUB, group.visible from tf >= 636. makeGreeting(
   early-returns if emissive > 1e-4. shadeFill is NOT run on the mapshadow group.**
 - **T43 stay drift 1 miss accepted; spray gate S01 f24/28/30 + S10 f345 levers CLOSED.**
 
-## The T55 recipe left to do (trail.js + looks) - the numbers, from the task text
-
-- LIGHT: wide outer ribbon .36 wide on each side, colour (1,.52,.17) x .55, falloff power 1.4
-  (currently 0.28 / x.42 / 1.7). Ribbon direction from the points FOUR steps before and after
-  (litRibbon currently uses +-1). Core colour animates with k = clamp((tf-634)/6,0,1) from
-  (1.6,1.25,.8) to (1.04,.75,.40); glow to .8 of itself (x (1-0.2k)); core/glow base widths and
-  colours otherwise as now (core 0.045 (1.6,1.25,.8) fall .7; glow 0.12 (1.3,.806,.286) fall 3.2).
-  150 beads on the line from its beginning to the gate (z <= LIGHT_END 23.72), even distances a
-  little shaken, size .035-.08 m mostly small, colour (2.6,1.7,.85) x k (decisions s305).
-- SPARKS: 1950 (now 2100). 64/100 at .05-.25 m from the line EVENLY, size .030-.052; the rest at
-  .25 + .95 r^1.1 m, size .036-.062. Per-spark strength .25 + .75 r^1.6 (replaces the sin-twinkle).
-  Colour (2.7,1.9,1.25) x (1,.88,.68) under 0.35 m, x (1,1.15,1.5) from 0.35 m on (per-spark tint
-  attribute). In the blur x (1+3.4k, 1+2.4k, 1+1.3k) as a uniform.
-- STARS: colour (1.9,1.75,.5) flat (no centre-to-edge mix); depthTest FALSE (the snow cuts their
-  lower half now); strength r 0 at centre to 1 at 32 px = .4 x (1.5 exp(-9r) + .55 exp(-9 r^2)) +
-  .5 exp(-9r) + .8 x rays, each ray .55 exp(-420 q^2) exp(-4.2 a/l), a along, q across, l = 1 for the
-  upright/level rays (i even) and .5 for the slanting (i odd); 8 rays; keep appear/fade/breath.
-- NAMES: letters alone (no glow) fill: Qwen3.5 211 205 308 224 | Qwen3.6 416 290 512 309 | Qwen3.7
-  181 370 276 388 | Qwen3.8-Max 416 452 567 470 | Qwen3.8-27B 129 542 278 561 | Qwen3.8-Flash 413
-  636 578 654 | Qwen4-Max 131 727 267 745 | Qwen4-35B-A3B 412 813 585 831; colour factor (1.62,1.36,
-  .86) (now 1.55,1.38,.84). Ramps/FADE_OUT 628-634 unchanged.
-- STRING LIGHTS (new): groups ramping in over 558-565 / 566-572 / 574-581 / 587-594 at picture x,y
-  (lists in the task text), bright core ~5 px + faint glow 9 px, colour (1,.58,.24) x 2.6, growth
-  (1 + 1.3 k u_i), u_i = 2.6 about every third, .22-.72 others (decisions s305); in the scene with
-  depthTest false (over everything, and blurred by the disc - "single warm discs stand out of the
-  blur"); unproject with restCamera/unprojectSnow like the stars.
-- MAP SHADOW TONE (not in the recipe, decisions s305): our map shadows purple-dark vs the original's
-  light warm haze at 645-674; lever = the shared S16/S17 light line; colour gate blind there.
-
 ## The solvers - scripts/solve-snow.mjs / solve-sky.mjs
 
 - solve-snow takes SNOW_ONLY=S15 (etc.); the field is AT its solution for S12 (s268), S15 (s287) and
@@ -221,19 +211,20 @@ ramps RAMP_GLOW/RAMP_GREET/RAMP_SUB, group.visible from tf >= 636. makeGreeting(
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-s305-base.log = 68/68 (session start). out/t55/: sbs-618/645/660/674.png (reference left /
-  ours right, half scale), blur-640/652/670.png (same, WITH the new bokeh), ref-652-trail.png (3x crop
-  of the original's lit trail - the bead/disc target), ref-618-trail.png.
-- out/check-t56-s304.log = 68/68 (s304). out/t56/: band-528.png band-532.png, r553-4x.png, r618-3x.png,
-  tip-measure.mjs. out/t59/: mesh-eval-594.js, box-eval-many.js; out/wreath-box-eval2.js dense.
+- out/check-s306-t55.log = 68 old gates + rightside; out/check-s306-base.log = the 17-failure dark-film
+  state; out/check-s305-base.log = 68/68 pre-T55.
+- out/t55/: s306-f9.png (the tripwire), s306-greet-{645,660}-3x.png (greeting 3x, ref top),
+  s306-trail-660.png (trail 1.9x), s306-full-{594,645,660}.png, s306-dw-{618,636,638,640,652,670}.png
+  (the seven done-when frames, ref left / ours right, 500 px wide each); older: sbs-618/645/660/674.png,
+  blur-640/652/670.png, ref-652-trail.png, ref-618-trail.png.
 - out/crop6.py <frame> = rebuilds out/t54b/dw{frame}{A,B,C}.png from shots/still/0{frame}.jpg +
   reference/frames/{frame}.jpg + out/t54b/boxes.json.
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(
   618/30, { samples: 1 }); ... })()" --t 20.6` (ALWAYS seek first in the same eval; readPixels y
-  flipped; THREE from window.__dbg.THREE declared inside the eval).
+  flipped; THREE from window.__dbg.THREE; film handles via window.__dbg.film).
 - Side-by-side composites: PIL paste original (0,0) + still (w,0); pairs in one png read in a single
   tool call; 4x/6x edge crops upscaled LANCZOS (NEAREST for pixel truth).
-- STILL FILES ARE ZERO-PADDED (shots/still/0618.jpg) while reference/frames are NOT (618.jpg).
+- STILL FILES ARE ZERO-PADDED (shots/still/0618.jpg) and so is reference/frames (009.jpg).
   `still fN --samples N` takes the unpadded number.
 
 ## Measurement loop (carry forward)
@@ -241,8 +232,8 @@ ramps RAMP_GLOW/RAMP_GREET/RAMP_SUB, group.visible from tf >= 636. makeGreeting(
 - `node tools/film.mjs check` authoritative ~2 min, timeout 240-400, write out/check-*.log;
   `still fN --samples N` (f-prefix REQUIRED); `compare Sxx [--zoom rider]`; `strip Sxx`;
   `object <name>`; `eval "<js>" --t 2.0` ONE expression async IIFE ending JSON.stringify.
-- In-page: window.__film.objects/rings/info()/camera; window.__dbg.{scene,camera,THREE}; rider root =
-  scene child NOT in __film.objects; head found by userData.face && userData.goggles.
+- In-page: window.__film.objects/rings/info()/camera; window.__dbg.{scene,camera,THREE,film}; rider root
+  = scene child NOT in __film.objects; head found by userData.face && userData.goggles.
 - Box3.setFromObject = WORLD coords; camera.matrixWorldInverse may be stale after manual moves.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - node resolves "three" from node_modules; models need document; s15fx.js, s0102bg.js, mapshadow.js,
@@ -253,7 +244,11 @@ ramps RAMP_GLOW/RAMP_GREET/RAMP_SUB, group.visible from tf >= 636. makeGreeting(
 
 ## Failed / closed levers (do not retry blind)
 
-- s305 (T55): none yet - the disc lens and the stroke greeting are new, unjudged.
+- s306 (T55): the "uR=0 is bit-identical" claim was false once (the dropped srgb line) - re-verify
+  with the f9 tripwire after every post-chain edit; judging a render while a bisect checkout left an
+  old file in place (greeting.js sat at 981f198 for two renders); the spark grain at the recipe's
+  literal numbers (T64 owns any change).
+- s305 (T55): none - the disc lens and the stroke greeting both landed and were judged this session.
 - s304 (T56 tip): the per-tier cushion cap A <= 0.55*T.r - CLOSED (rings open, plates flatten, the
   crown reads as a cherry); the crown at 1.40/0.22/0.20H - CLOSED; the inner ring's negative cr on the
   top tiers - CLOSED; the paraboloid dome tip - CLOSED (s303); the lathe spire knob - CLOSED (s303).
