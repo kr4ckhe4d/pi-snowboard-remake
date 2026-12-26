@@ -5634,3 +5634,19 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   shape/sits/things/size lines identical. dw544/553/594/618 B rows regenerated from fresh 6-sample
   stills + patched out/t54b/boxes.json wreath boxes and looked at: filled donut, bows on the edge,
   no fragment at every frame.
+
+## Session 303 (T56 mid-leg, T15n2 closed)
+- T15n2 CLOSED [x]: stale [~] parent, all six done-when gates PASS at the s303 base check
+  (out/check-t56-s303-base.log 68/68): backdrop 27/359, colour 6.4/13.5, skin/cloth/things/black;
+  compare S02 per-frame colour 8.2/8.3 (its middle L-6 band is the known S02 black residual,
+  inside the black gate's budget). Levers had landed in s159/s165/T05b/tree tasks.
+- T56 item 1 lever CHOSEN: a new look "eow", NOT a per-instance tint and NOT the map look
+  (tried at s291, reverted): a tint cannot cut the fir AREA (3x the original's olive at f528,
+  probed by hue class), and the map look loses the cone silhouette from the side. The eow coat
+  lathe (1.02*rad(y), white, vertex-colour garland rings) gives the original's smooth white cone
+  with garland bands from the side; skirt 1.25 pillows are bumps on it; four balls read as dots.
+- T56 items 2/3: the olive mass between the map cushions needed BOTH fewer/larger cushions
+  (tier n 7/7/6/5/4/3) and an up-look fuzz carpet on every tier shoulder (the edge fringe alone
+  stays hidden from above); firIn #6e7260 (unlit basic: renders near its sRGB through post).
+  The tip: lathe knob -> one crown cushion, but the top tier's three big cushions still stick out
+  (A0 ~0.20 vs crown 0.22) - the ball-cluster tip is the open residual, cap A or grow the crown.

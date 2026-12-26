@@ -167,8 +167,11 @@ export const PARTS = ["wood", "fir", "firIn", "snow", "bauble", "light"];
 // one variant of the spruce, merged into its six parts.
 // T18i s222: the `far` variant is OUT (its zigzag-lit rims made the far trees pale); near and
 // far trees are the same geometry now.
-export function treeGeometry(variant, lightsOut = false) {
-  const key = `${variant}|${lightsOut ? 1 : 0}`;
+// T56: `skirt` scales every cushion pillow (the eow look of the closing map's end row: the
+// original's band trees are plump white with thin olive tier bands, the snowy look at map
+// distance shows too much fir; a heavier skirt on the end row only is the task's lever)
+export function treeGeometry(variant, lightsOut = false, skirt = 1) {
+  const key = `${variant}|${lightsOut ? 1 : 0}|${skirt}`;
   if (GEO_CACHE.has(key)) return GEO_CACHE.get(key);
   const rng = makeRng(variant ? 41 : 17);
   // T18i: a second stream for the needles and pillows so their draws stay put when the bough
@@ -193,13 +196,18 @@ export function treeGeometry(variant, lightsOut = false) {
   put("wood", new THREE.CylinderGeometry(0.05, 0.09, 0.5, 8), 0, 0.24, 0, 1, 1, 1);
 
   // step 1: the closed interior body - a lathe of 0.70 rad(y) from y 0.1 to 1.72, drawn in to
-  // half below y 0.3, slightly lumpy; no ring of humps at the foot
+  // half below y 0.3, slightly lumpy; no ring of humps at the foot. T56: with a skirt (the eow
+  // look) the body becomes the tree's coat: 1.02 rad(y), OUTSIDE the fir roofs, white, with an
+  // olive garland ring at every second bough layer - the original's band trees are a smooth
+  // white cone with garland bands, pillows on top and a few dots, not fir between pillows
   {
+    const coat = skirt > 1;
+    const rmul = coat ? 1.02 : 0.70;
     const pts = [];
     const N = 22;
     for (let i = 0; i <= N; i++) {
       const y = 0.1 + 1.62 * i / N;
-      let r = 0.70 * rad(y);
+      let r = rmul * rad(y);
       if (y < 0.3) r *= 0.5 + 0.5 * (y / 0.3);
       pts.push(new THREE.Vector2(Math.max(0.004, r), y));
     }
@@ -215,6 +223,17 @@ export function treeGeometry(variant, lightsOut = false) {
         v.x *= rr / r; v.z *= rr / r;
         p.setXYZ(i, v.x, v.y, v.z);
       }
+    }
+    if (coat) {
+      const rings = [0, 2, 4, 6, 8, 10].map(i => 0.17 + 1.45 * Math.pow(i / 11, 0.94) - 0.06);
+      const col = new Float32Array(p.count * 3);
+      for (let i = 0; i < p.count; i++) {
+        const y = p.getY(i);
+        let c = 0.95;
+        for (const ly of rings) if (Math.abs(y - ly) < 0.062) c = 0.34;
+        col[i * 3] = c; col[i * 3 + 1] = c * (c < 0.5 ? 1.05 : 1); col[i * 3 + 2] = c * (c < 0.5 ? 0.85 : 1);
+      }
+      g.setAttribute("color", new THREE.BufferAttribute(col, 3));
     }
     g.computeVertexNormals();
     pushParts(parts.firIn, g);
@@ -416,7 +435,7 @@ export function treeGeometry(variant, lightsOut = false) {
       const q = k + 2 * i;
       const hasPillow = i < 3 ? q % 3 !== 0 : i <= 7 ? q % 2 === 0 : i <= 9 ? q % 4 !== 0 : true;
       if (hasPillow) {
-        const r = (0.16 * R + 0.043) * trng.range(0.72, 1.2);
+        const r = (0.16 * R + 0.043) * trng.range(0.72, 1.2) * skirt;
         const c = root.clone().lerp(tip, (i >= 10 ? 0.68 + trng.range(-0.10, 0.10) : Math.min(0.95, Math.max(0.45, 0.78 + trng.range(-0.35, 0.35)))));
         const a1 = a + trng.range(-0.5, 0.5), rr1 = Math.hypot(c.x, c.z);
         pillow(Math.cos(a1) * rr1, c.y + r * trng.range(0.25, 0.75), Math.sin(a1) * rr1, r, y, 0.38, a1, trng.next() * 10);
@@ -485,6 +504,9 @@ export function treeGeometry(variant, lightsOut = false) {
   const BROWS = [9, 8, 7, 6, 5, 4, 3, 2, 1, 5];
   const TAU = Math.PI * 2;
   for (let b = 0; b < 10; b++) {
+    // T56: the end row (skirt > 1) carries four balls, not ten: the original's band trees wear
+    // a few sparse dots where ten read as a string of blobs
+    if (skirt > 1 && b >= 4) continue;
     const list = rowsB[BROWS[b]] || [];
     const target = 0.4 + 2.4 * b + (variant ? 1.1 : 0);
     let best = null, bd = 1e9;
@@ -581,6 +603,25 @@ export function lookMaterials(look) {
       light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 0.95) }),
     };
     mats.fir.userData.fillT = 0.035; mats.fir.userData.noCut = true; mats.fir.userData.fillCol = "#545940";
+  } else if (look === "eow") {
+    // T56: the end row of the closing map (f526-536), seen from the SIDE in the climb. The
+    // original's band is plump WHITE trees with thin horizontal olive tier bands and sparse small
+    // red dots; the snowy look rendered grey-green fir over half the tree with big glossy balls.
+    // Same geometry family as snowy (the skirt comes in through treeGeometry's third argument),
+    // but the fir is lifted to the original's band tone (probed: original band (117,117,100),
+    // snowy fir there (82,92,80)) so what peeks between the pillows reads as an olive band, and
+    // the balls are one step darker so they read as dots, not blobs.
+    mats = {
+      wood: std("#6a4630", 0.95), fir: std("#bfb8aa", 0.95, sprigTex, 0.30),
+      // T56: the closed interior body becomes a lit white coat under the pillows, so the gaps
+      // between them read as the original's smooth white cone instead of fir green
+      firIn: std("#c6cace", 0.9),
+      snow: std("#c6cace", 0.85), bauble: std("#38041a", 0.30),
+      light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 0.95) }),
+    };
+    mats.fir.userData.fillT = 0.035; mats.fir.userData.noCut = true; mats.fir.userData.fillCol = "#5c625a";
+    mats.firIn.userData.fillT = 0.05; mats.firIn.userData.fillCol = "#9a9793";
+    mats.firIn.vertexColors = true; // the garland rings ride the coat's vertex colours
   } else if (look === "map") {
     // T53: the closing map's own look - loose round snow cushions seen from above with dark
     // gaps and olive needles. The fir carries NO sprig texture (the needles are plain triangles,
@@ -589,7 +630,10 @@ export function lookMaterials(look) {
     // fillCol #8a9078, snow #d8d1cb fillT .016 fillCol #8c93ac, balls #4c0820 roughness .4.
     mats = {
       wood: std("#4a3527", 0.95), fir: std("#474b3f", 0.95),
-      firIn: new THREE.MeshBasicMaterial({ color: "#262b26" }),
+      // T56: the gap filler was #262b26 and the gaps between the cushions read as near-black
+      // hairlines at 4x; the original's map trees carry an olive needle mass between the rings
+      // (probed (133,127,115) mean over the right column at f553), so the body is a dark olive
+      firIn: new THREE.MeshBasicMaterial({ color: "#6e7260" }),
       snow: std("#d8d1cb", 0.85),
       bauble: std("#4c0820", 0.40), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.5, 0.85), transparent: true }),
     };
@@ -633,13 +677,15 @@ export function lookMaterials(look) {
 // further in and higher, single-triangle needles looking out from under every tier's edge, a
 // blunt spire on top and a closed dark cone inside. b trees carry six dark red balls and a
 // chain of eight tiny warm lamps. Everything is seeded: the film is a function of time.
+// T56: fewer and larger cushions per tier (the original's lobes are big and soft where eleven
+// small ones read as cauliflower at 4x), so the olive needle mass shows between them
 const MAP_TIERS = [
-  [0.15, 0.50, 11],
-  [0.40, 0.475, 11],
-  [0.64, 0.42, 9],
-  [0.87, 0.35, 8],
-  [1.08, 0.275, 7],
-  [1.27, 0.195, 5],
+  [0.15, 0.50, 7],
+  [0.40, 0.475, 7],
+  [0.64, 0.42, 6],
+  [0.87, 0.35, 5],
+  [1.08, 0.275, 4],
+  [1.27, 0.195, 3],
 ];
 
 export function mapTreeGeometry(bFlag = 0) {
@@ -676,7 +722,9 @@ export function mapTreeGeometry(bFlag = 0) {
   // uneven by 7%, tilted outwards by `tilt`, standing at azimuth `a` and radius `cr`, height `cy`
   const cushion = (a, cr, cy, A, B, H, mul) => {
     const tilt = 0.36;
-    const g = new THREE.SphereGeometry(1, 10, 7);
+    // T56: 12 x 9 pieces - at 10 x 7 the cushions read as smooth eggs at 4x where the
+    // original's pillows are soft and broken
+    const g = new THREE.SphereGeometry(1, 12, 9);
     const pos = g.getAttribute("position");
     // the uneven surface: three soft modes over the unit sphere
     const ds = [0, 0, 0].map(() => {
@@ -722,9 +770,11 @@ export function mapTreeGeometry(bFlag = 0) {
     const A0 = (Math.PI * T.r) / T.n;
     for (let j = 0; j < T.n; j++) {
       a += (steps[j] / sum) * TAU;
-      const A = A0 * rng.range(0.98, 1.36);
+      const A = A0 * rng.range(0.86, 1.22);
       const B = A * rng.range(0.92, 1.22);
-      cushion(a, T.edgeR(a) - 0.62 * B, T.h + rng.range(-0.035, 0.035), A, B, 0.60 * A, rng.range(0.90, 1));
+      // T56: the cushions a touch narrower (A was 0.98-1.36 of the step) so the olive needle
+      // mass between them is not sealed shut from above (the f553/f618 4x sheets)
+      cushion(a, T.edgeR(a) - 0.62 * B, T.h + rng.range(-0.035, 0.035), A, B, 0.52 * A, rng.range(0.90, 1));
       // the smaller ring further in, .08 higher, at random angles, shade x .60
       const f = rng.range(0.7, 1);
       const ai = rng.next() * TAU;
@@ -732,17 +782,21 @@ export function mapTreeGeometry(bFlag = 0) {
       // T53 s292: the inner ring keeps 0.80 of the shade, not 0.60: at 0.60 with the raw power
       // it was the grey dome in the middle of every tier; 0.80 over the floored shade it reads
       // as a shaded cushion like the original's
-      cushion(ai, T.edgeR(ai) - 2 * A, T.h + 0.08, Ai, Bi, 0.60 * Ai, rng.range(0.90, 1) * 0.80);
+      cushion(ai, T.edgeR(ai) - 2 * A, T.h + 0.08, Ai, Bi, 0.52 * Ai, rng.range(0.90, 1) * 0.80);
     }
     // the needles under this tier's edge: single thin triangles looking out and (mostly) down
     const nn = T.r === 0.50 ? 2000 : Math.round((1500 * T.r) / 0.5);
     const npos = [], ncol = [];
     for (let k = 0; k < nn; k++) {
       const aa = rng.next() * TAU;
-      const rr = T.edgeR(aa) * rng.range(0.84, 1.0);
-      const ry = T.h - 0.045;
+      // T56: the root ring widens inwards and lifts to the tier's top, and the elevation mixes
+      // up-look and down-look: from above the up-look needles show in the gaps between the
+      // cushions (the original's olive between the rings), from the side the down-look ones stay
+      // the thin olive band under every tier's edge
+      const rr = T.edgeR(aa) * rng.range(0.62, 1.0);
+      const ry = T.h + rng.range(-0.05, 0.05);
       const az = aa + rng.range(-0.8, 0.8);
-      const el = rng.range(14, -34) * Math.PI / 180;
+      const el = rng.range(46, -34) * Math.PI / 180;
       // T53 s292: the task's literal lengths (0.07-0.15 / 0.05-0.12) spike out as hard olive
       // teeth at 4x; the original's fringe is a soft fuzz a third as long (f553/f618 4x sheets)
       const len = T.r === 0.50 ? rng.range(0.05, 0.09) : rng.range(0.035, 0.07);
@@ -751,8 +805,26 @@ export function mapTreeGeometry(bFlag = 0) {
       const dx = Math.cos(az) * Math.cos(el), dy = Math.sin(el), dz = Math.sin(az) * Math.cos(el);
       const kk = rng.range(0.7, 1.35);
       npos.push(px - wx, ry, pz - wz, px + wx, ry, pz + wz, px + dx * len, ry + dy * len, pz + dz * len);
-      ncol.push(0.40, 0.43, 0.38, 0.40, 0.43, 0.38, 1.1 * kk, 1.12 * kk, 0.95 * kk);
-      // (the tip colour keeps the task's; only the length changed above)
+      // T56: the tip contrast dropped (1.1 -> 0.85): at 4x the up-look needles read as hard
+      // dark specks on the cushions where the original's mass is a soft olive fuzz
+      ncol.push(0.46, 0.49, 0.44, 0.46, 0.49, 0.44, 0.85 * kk, 0.88 * kk, 0.76 * kk);
+      // T56: a second, up-look fuzz carpet over the tier's shoulder (inward of the cushion
+      // rings): the olive needle mass the original shows between the cushions from above, and
+      // an olive band under every tier's edge from the side
+      {
+        const ca = rng.next() * TAU;
+        const crr = T.edgeR(ca) * rng.range(0.30, 0.95);
+        const cy2 = T.h + rng.range(0.0, 0.06);
+        const el2 = rng.range(25, 65) * Math.PI / 180;
+        const len2 = rng.range(0.04, 0.09);
+        const k2 = rng.range(0.7, 1.3);
+        const qx = Math.cos(ca) * crr, qz = Math.sin(ca) * crr;
+        const wx2 = -Math.sin(ca) * 0.008, wz2 = Math.cos(ca) * 0.008;
+        const d2x = Math.cos(ca) * Math.cos(el2), d2y = Math.sin(el2), d2z = Math.sin(ca) * Math.cos(el2);
+        npos.push(qx - wx2, cy2, qz - wz2, qx + wx2, cy2, qz + wz2,
+          qx + d2x * len2, cy2 + d2y * len2, qz + d2z * len2);
+        ncol.push(0.46, 0.49, 0.44, 0.46, 0.49, 0.44, 0.85 * k2, 0.88 * k2, 0.76 * k2);
+      }
     }
     const ng = new THREE.BufferGeometry();
     ng.setAttribute("position", new THREE.BufferAttribute(new Float32Array(npos), 3));
@@ -761,27 +833,10 @@ export function mapTreeGeometry(bFlag = 0) {
     pushParts(parts.fir, ng);
   }
 
-  // the spire: y 1.36-1.78, radius (.125 + .012 sin 9u) (1 - u)^.60
+  // T56: the tip is a rounded cushion top, not a cone knob (the f553/f618 4x sheets): two
+  // central squashed balls close the cone, the upper one the crown
   {
-    const pts = [];
-    const N = 14;
-    for (let i = 0; i <= N; i++) {
-      const u = i / N;
-      pts.push(new THREE.Vector2(Math.max(0.002, (0.125 + 0.012 * Math.sin(9 * u)) * Math.pow(1 - u, 0.60)), 1.36 + 0.42 * u));
-    }
-    const g = new THREE.LatheGeometry(pts, 20);
-    const p = g.getAttribute("position");
-    const col = new Float32Array(p.count * 3);
-    for (let i = 0; i < p.count; i++) {
-      const yn = (p.getY(i) - 1.57) / 0.21;
-      // T53: the spire read GREY at map distance with a 0.35 floor; lift it so the tip reads as
-      // a white ball like the original's
-      const sh = 0.88 + 0.12 * sstep(-0.2, 0.9, yn);
-      col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = sh;
-    }
-    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
-    g.computeVertexNormals();
-    pushParts(parts.snow, g);
+    cushion(0.7, 0.0, 1.40, 0.22, 0.22, 0.20, 1.0);
   }
 
   // the closed inner body fills the gaps between the cushions (#262b26): one cone under the
@@ -791,7 +846,7 @@ export function mapTreeGeometry(bFlag = 0) {
     g.translate(0, 0.05, 0);
     pushParts(parts.firIn, g);
     const g2 = new THREE.ConeGeometry(0.24, 0.7, 16);
-    g2.translate(0, 0.95, 0);
+    g2.translate(0, 1.02, 0);
     pushParts(parts.firIn, g2);
     // the hidden stub under it
     const w = new THREE.CylinderGeometry(0.05, 0.08, 0.3, 8);

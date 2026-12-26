@@ -170,12 +170,15 @@ export function buildMapEndDecor() {
   const out = [];
   for (const [x, r, h] of EOW_HILLS)
     out.push({ t: "hill", p: [x, 6.6], s: r, sy: h / (0.7 * r), f: [526, 536] });
-  // T53: the end row is seen from the SIDE in the climb, so it wears the ordinary snowy look
-  // (that model is .96 wide and 2 high); it casts no shadow either (its shadows fall away from
-  // the picture) and carries no stand-in cone
+  // T53: the end row is seen from the SIDE in the climb; T56: it wears the eow look (the snowy
+  // family with a heavier cushion skirt and a lifted fir tone) so the band reads plump white with
+  // thin olive tier bands like the original's; it casts no shadow either (its shadows fall away
+  // from the picture) and carries no stand-in cone
   for (const [x, z, w, h] of EOW_FIRS) {
-    const s = w / 0.96;
-    out.push({ t: "tree", look: "snowy", b: 1, nosh: 1, p: [x, z], s, sy: h / (2 * s), f: [526, 536] });
+    // T56: the band trees read plump in the original (width about 0.6 of their height where the
+    // snowy model gives 0.4); the coat model is widened by a quarter at the typed height
+    const s = (w * 1.25) / 0.96;
+    out.push({ t: "tree", look: "eow", b: 1, nosh: 1, p: [x, z], s, sy: h / (2 * s), f: [526, 536] });
   }
   return out;
 }

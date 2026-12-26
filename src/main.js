@@ -802,7 +802,11 @@ function decorGroup(mod) {
   const ZERO_M = new THREE.Matrix4().makeScale(0, 0, 0);
   for (const [key, list] of byKey) {
     const [look, nosh, v] = key.split("|");
-    const geos = look === "map" ? mapTreeGeometry(v === "1" ? 1 : 0) : treeGeometry(+v, look === "lit");
+    // T56: the end row wears its own look: the snowy family with a heavier cushion skirt so the
+    // band reads plump white with thin olive tier bands like the original's
+    const geos = look === "map" ? mapTreeGeometry(v === "1" ? 1 : 0)
+      : look === "eow" ? treeGeometry(+v, false, 1.25)
+      : treeGeometry(+v, look === "lit");
     const mats = lookMaterials(look);
     for (const p of TREE_PARTS) {
       const im = new THREE.InstancedMesh(geos[p], mats[p], list.length);
