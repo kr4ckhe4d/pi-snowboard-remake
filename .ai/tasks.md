@@ -2473,27 +2473,28 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   static world hill can give both; the slide is parallax of a NEAR right hill - a fit problem split
   into T18h below. This task stays [~] until T18h lands; its gates (skyline/forest/trees/stay/
   behind/seen/extra/backdrop) and its other five sheets are verified - do not redo them.
-- [ ] **T18h S12's dome: the near right hill of the high view.** (split of T18b session 214) The
-  original's S12 has ONE smooth white dome on the right of the groove that slides LEFT through
-  f393-414 (forest masks: u 0.5-1.0 at f393, 0.33-0.55 at f399, 0.22-0.39 at f405, gone by f414)
-  while the remake's static far row fills that band as a wall (compare S12-1 f393). Fit it as a
-  world-space near hill (x, z, s, sy in the S12 list, background.js pushes it like the BG hills:
-  sphere, y -s*sy*0.3, fogKeep, nofill) so it occludes the far row right at f393 and slides left:
-  constraints - f426/f444 keep their open slope (nothing big right of x +10 nearer than z -45 if
-  it shows there), skyline at f393 (the only gated S12 frame, cap 7% mean) and forest k per shot
-  (cap 3 misses, floor 0.5) must not regress; S12's trees are static (no turn) so the slide has to
-  come from the camera travel, not from rotation. Fit offline with eval projections of the hill
-  top against the four frames' dome/gap u-ranges, then compare S12 and a full check.
-  Done when: `check` still passes skyline, forest, trees and every line that passes at session
-  start, and compare S12 f393/f399/f405/f414 show the dome sliding left like the original's with
-  the far row visible behind/above it where the original has it.
 - [~] **T18f The presents stand in the snow, and look like the original's.** (added from outside the loop by Claude, 26 December; this comes before T18d, whose points are in here) The person this film
   is for has asked for one thing above all: nothing may float over the ground. New line `sits`: today 39 of 52 times a thing floats or stands ON the snow. The bauble and the snowman touch it in one point and
   seem to hover, the stocking hangs in the air at f186 (14% of its height), the bell from f345 to f360 up to its whole height.
   - Sink them: this share of the height under y 0: gift 3.5%, stocking 4.5%, bell 4%, beanie 4.5%, house 4%, bauble 8%, snowman 8.5% (tried: enlarge the thing by 1 / (1 - share) and
     lower it, then the visible part keeps its size; `place`, `size`, `touch` still pass). The note in main.js "No sink: a sunk box bottom moves the measured box" is out of date: the tool no
     longer counts what lies under the snow. What is too high in the picture stands FARTHER AWAY and is larger, it is never lifted (bell f345 to f360: some 58 metres away).
-  - Round each foot lies a low, lumpy, crumbly lip of loose snow (0.03 to 0.05 high, 0.06 to 0.10 wide), see frames 057, 141, 192 and 378.
+  - The snow round each foot (new text, 26 December 18:00; the old one asked for lumps, and lumps look like a row of white pebbles: my mistake). Tried in a copy: ONE closed ring of snow per
+    thing, drawn with THE GROUND'S OWN MATERIAL (`ground.material`, then it has the same grain and shade and nobody sees where it ends). 96 steps around, 8 outwards. Inner edge at 0.97 of
+    the foot's outline: an ellipse with the half widths you measure already; for gift and house a rounded square (superellipse, exponent 9). Width 0.14 x (0.6 + 0.8 w1), height at the thing
+    0.040 x (0.55 + 0.9 w2), falling to 0 outwards as f f (3 - 2 f), f = 1 at the thing and 0 at the outer edge. w1 and w2 run between 0 and 1: sums of three sine waves with 3, 7 and 13 bumps
+    round the ring (weights 0.4 0.35 0.25). Computed normals, front side up. All else as your lips (own group, follows the thing, lifted back to the snow line). `sits` and `touch` pass, and
+    the stocking's `alike` falls from 8.5 to 8.1.
+  - Seen from outside at 17:55 in your version c7e12a9, picture colours measured:
+    Reds are too light and pinkish: the original has #5a0018 on scarf, scarf end, hat and stocking leg (yours #99253e #a73247 #7d1835 #7f1234), #55001b on the letters of tag and cuff (yours
+    #870102 #9c0721), #3f000b on the bell's bow (yours #800021).
+    Gift: the paper is still brown (#c19371, original #bba479): multiply its linear colour by 0.93 1.27 1.16, the lid's by 0.65 0.75 0.73. Whole cream snowflakes lie on it, 0.15 of the box's
+    width across, on the front at x, y of the face from its upper left: (0.05 0.30) (0.16 0.71) (0.30 0.93) (0.82 0.64) (0.94 0.80), four more along the lid. Yours are cut off at the edges.
+    Stocking: its flakes are cut off as well, one by the cuff, one sunk into the leg. Three whole ones with thin arms, a third of the leg's width across: on the leg at 0.2 and 0.6 of the way
+    down from the cuff, one on the foot; 0.01 in front of the wool, towards the camera.
+    Snowman: the scarf's end reaches the ground, it should end at 0.35 of the body's height. The smile is hidden behind the scarf: five dots have to show.
+    Bauble: the word is squeezed flat: letters 1.5 times as high, the word 0.9 as wide. Green #5e8450 (yours #829254): multiply the linear colour by 0.5 0.8 0.9.
+    Bell: light parts #bfa289 (yours #dcd1d2), middle #7c5442 (yours #92735c): darker and warmer, that is what makes it look like metal.
   - Gift (f57): soft rounded edges and corners on box and lid; paper beige-gold #bda077 in the picture (yours #aa8368, brown) with large pale cream snowflakes, not white ones; the bow is two broad flat loops
     and two tails that lie on the lid, not two thin rings; the letters are dark crimson, not bright red; a string runs from the bow to the tag.
   - Snowman (f96): the scarf's end hangs IN FRONT of the body on his left side, crimson with a white snowflake and fringes (yours is buried in the body and pink); arms are thin dark twigs with three
@@ -2524,6 +2525,27 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   now stocking + bell + wreath = 3 (cap 2): ONE of stocking/wreath must still land, or the six
   compare sheets / lips re-look must close with alike still failing. See handoff for the tried
   levers and the measurement facts (alike = median per-frame d over OUTLINE cells).
+- [ ] **T18i The trees: dark needles, needle tufts, round pillows.** (added from outside the loop by Claude, 26 December 18:00; tried on your version c7e12a9 together with the snow rings of
+  T18f: 1 of 67 fails, `alike`) Look at `compare S04` at f96: the green shows pale zigzag steps like roof tiles, and the far trees have lost most of their snow. All of it in
+  src/models/tree.js:
+  1. Half of every bough shows its LIT side. In the two `strip` calls of the roof and of the steeper pair the winding is reversed for s > 0; it has to be reversed for s < 0. Then both halves are
+     dark and the zigzag is gone.
+  2. The zigzag was what made the far trees too pale. The `far` variant is not needed any more: take it out (its rim colours, half the pillows, smaller pillows). Near and far trees are the same.
+  3. The curtain is light at its LOWER edge (today at its upper one).
+  4. New, this is what makes it a fir: needle tufts. At every bough of the lower eight layers two fans of 17 thin needles, one rooted at 0.97 of the bough, one at 0.74 of it (0.85 as long). In a
+     fan the needles spread over 1.3 rad to either side of the bough's direction seen from above (uneven by 0.12), each falls by 0.10 to 0.75 per unit outwards, is (0.15 + 0.10 R) x 0.7 to 1.15 long
+     and is ONE triangle, 0.013 wide at its root and a point at its end. Vertex colours 0.70 0.74 0.66 at the root, 2.3 2.55 2.1 at the point; uv 0.5 0.5 everywhere (the sprig picture is solid
+     there). Their front side looks UP (corners in this order: root minus the sideways vector, root plus it, point), the opposite of the strips: these needles are to catch the light. None
+     on the four top layers, they would spoil the smooth snowy tip.
+  5. Pillows evenly spread instead of by chance, with q = k + 2 i: lowest three layers where q % 3 is not 0, layers 3 to 7 every second bough (q % 2 = 0), layers 8 and 9 where q % 4 is not 0,
+     above that all. A second small pillow beside only 10% of them. Width and height 1.10 x 0.76 low down (was 1.05 x 0.72), 0.9 x 1.0 high up as it was.
+  6. Painted shade makes them round: vertex colour from 0.46 0.46 0.54 underneath to 0.92 0.90 0.92 on top, smooth between 0.55 below and 0.70 above the middle of the unit ball (before it is
+     squeezed and drooped); all other snow of the tree plain 0.9; the snow material needs vertexColors.
+  7. Inner body of the snowy look #a6aba2 instead of #cfd4ca: deeper gaps between the boughs.
+  8. Take the two `bank` boxes out of s09.js and s11.js. Since the trees stand far away the one in S09 is a flat cream band right across the picture (f249, y 440 to 490).
+  Two limits of the tool gave way to this, they were mine and too narrow: `streaks` (5 shots may miss it) and the share of snow in `spruce`.
+  Done when: `check` passes `trees`, `pines`, `streaks`, `spruce`, `forest`, `skyline`, `stay` and `colour`; `object tree` and `compare S03 S04 S09 S10` looked at: no zigzag steps, needle tufts
+  under round pillows that lie apart, no band across S09.
 - [ ] **T18g The rider in the close-ups.** (added from outside the loop by Claude, 26 December; tried in a copy, all checks of head, jacket and boots pass with these numbers) Look at f39 f47
   f126 f222 f345 f504 large beside the original. Units of `capybara.js`, 0 0 is the middle of the head (head box 0.404 wide):
   - The hood opens like an EGG, widest at the cheeks, not like a ring. Half width at height y: -0.176 0.014, -0.164 0.062, -0.140 0.102, -0.096 0.137, -0.040 0.147, 0 0.145, 0.046 0.135, 0.081 0.118,
@@ -2552,6 +2574,20 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   wide 14, the original is 8), and the left tree column is sparse at the top where the original's runs unbroken.
   Done when: the `map` gate still passes with the trail half-max width toward ~10 (glow >= 3, gold >= 10.5 kept)
   and `compare S16 S17` sheets read like the original's map.
+- [ ] **T18h S12's dome: the near right hill of the high view.** (split of T18b session 214) The
+  original's S12 has ONE smooth white dome on the right of the groove that slides LEFT through
+  f393-414 (forest masks: u 0.5-1.0 at f393, 0.33-0.55 at f399, 0.22-0.39 at f405, gone by f414)
+  while the remake's static far row fills that band as a wall (compare S12-1 f393). Fit it as a
+  world-space near hill (x, z, s, sy in the S12 list, background.js pushes it like the BG hills:
+  sphere, y -s*sy*0.3, fogKeep, nofill) so it occludes the far row right at f393 and slides left:
+  constraints - f426/f444 keep their open slope (nothing big right of x +10 nearer than z -45 if
+  it shows there), skyline at f393 (the only gated S12 frame, cap 7% mean) and forest k per shot
+  (cap 3 misses, floor 0.5) must not regress; S12's trees are static (no turn) so the slide has to
+  come from the camera travel, not from rotation. Fit offline with eval projections of the hill
+  top against the four frames' dome/gap u-ranges, then compare S12 and a full check.
+  Done when: `check` still passes skyline, forest, trees and every line that passes at session
+  start, and compare S12 f393/f399/f405/f414 show the dome sliding left like the original's with
+  the far row visible behind/above it where the original has it.
 - [ ] **T19 Review S01 to S06.** Shot by shot: `compare`, `strip`, `still --samples 48` of the best and the worst
   frame; fix what keeps the shot below 4 in any line of the rubric.
   SEEN FROM OUTSIDE at 21:25, look at these first: S02 the rider is almost black and the sun is missing (original:
