@@ -2939,7 +2939,18 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   [526,536] closes and the top-row window [537,674] opens (both designed in T39); the probe counts
   4 of the changing meshes as visible in both cameras (out/t43-stay-cur.json). Mechanism unresolved
   (the tracked feet/heights do not depend on the lobe profile); if stay ever reaches 2, start there.
-- [~] **T40 The 2026 banner mid-ground in S06.** (s255 PARTIAL: src/scenery.js helper + main.js mod.scenery wiring + the S06 table on disk; runtime bug open - the page reports the banner at (0,0,0); no check run; exact next step in handoff) (found on the T37 done-when stills, s246: at f144-
+- [x] **T40 The 2026 banner mid-ground in S06.** NOTE session 256 DONE - both runtime bugs closed:
+  (1) the end-of-applyShot position reset loop wiped the helper's place (it now skips scen names);
+  (2) the cloth stayed at its model height 1.36 above the root while the posts shrank to it (the
+  cloth's position.y is now baseY * s every frame for scenery banners, reset to 1 elsewhere -
+  verified clothY 1.36 in S07/S15/S16). Measured: cloth box within 2 px x / 4 px y of the original
+  at f144/150/156 (out/t40-cloth.py); compare sheets S06-1/S06-2 looked at: the gate stands in the
+  mid-ground at 135-156 like the original, hidden behind the rider at 162 in both, gone at 169.
+  check 67/67 twice (out/check-t40-r1.log, out/check-t40-r2.log), errors none. ACCEPTED residual:
+  at f165 (tail, outside the done-when) the gate is placed exactly per the table but the remake's
+  rider torso and one background tree at 23.8 m cover all but a ~25 px sliver the original shows
+  fully in its gap (raycast in decisions s256); do not chase by moving the tree row or the table.
+  (found on the T37 done-when stills, s246: at f144-
   f156 the original still shows the 2026 banner small in the mid-ground ahead, while the remake does
   not draw it at all in S06 - `objects.banner2026.visible` is false at t=5.0; every gate tolerates
   it today, the place line's miss budget and `extra` only catching extras.) Put the 2026 banner in

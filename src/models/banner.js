@@ -42,6 +42,9 @@ export function makeBanner(year) {
   // fill floor + kept albedo lets the sun shape it toward the original's #5d0115/#760123.
   const cloth = new THREE.Mesh(new THREE.BoxGeometry(1.81, 0.42, 0.04), matShaded(year === 2026 ? CRIMSON26 : CRIMSON27, 0.85));
   cloth.position.y = 1.36;
+  // T40: the cloth's model height, so a scenery-placed banner can scale the cloth TOWARD the
+  // root with the posts instead of leaving it at 1.36 above it (main.js reads userData.baseY)
+  cloth.userData.baseY = cloth.position.y;
   g.add(cloth);
 
   // T15h4: the trim, studs and digits are CHILDREN of the cloth (local positions about the cloth

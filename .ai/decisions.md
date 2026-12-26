@@ -4863,3 +4863,30 @@ S14 f477 row width -> T21 review.
   green edge (lobe counts are the task's typed ones; fringe count per layer is T38's formula).
 
 - s255 T40: Claude's T44 recipe replaced my per-frame world place track for the S06 gate (a track with a free root y floats the post foot against the sky; the helper keeps the foot on the snow / at the horizon rise). The helper is general (T44 reuses it); the S06 foot pixels sit at the horizon, so a capped ray keeps its height at the 24 m cap (fy0 deviation) or the gate hides behind the rider. Runtime bug open at session end (banner at (0,0,0)); diagnosis steps in handoff.
+
+## s256 (T40 done: the S06 banner mid-ground placed and measured)
+
+- Two runtime bugs closed. (1) The banner sat at (0,0,0): the position reset loop at the END of
+  applyShot (`if (!mod.place?.[name]) position.set(0,0,0)`) runs AFTER the scenery block and wiped
+  the helper's place (S06 has no place track for banner2026). The loop now also skips `scen[name]`.
+  (2) The cloth read ~32-35 px HIGH: the scale loop scales clothParts about the cloth's OWN centre,
+  so the cloth stayed at its model height 1.36 above the root while the posts (extras group) shrank
+  toward the root. The cloth's position.y is now written EVERY frame as baseY * (scenS ? s : 1)
+  (baseY saved in banner.js userData), so a scenery banner scales as one rigid piece about its foot
+  and shots without a table (S15-S17) get the model height back - verified clothY 1.36 at t 6.0 /
+  16.6 / 18.0.
+- Measured after the fix (out/t40-cloth.py, mask r>80 r-g>45 r-b>35, runs >60 px): cloth box
+  f144 [267,450,367,470] vs original [268,446,367,467]; f150 [253,430,348,448] vs [251,426,350,445];
+  f156 [321,452,419,470] vs [323,448,417,466] - x within 2 px, y within 4 px at all three. The
+  residual ~4 px is model proportion (cloth centre 1.36 over a 1.58 post) vs the measured foot
+  pixel; do NOT chase it by moving the table (it is T44's measurement) or the shared model.
+- ACCEPTED residual, f165 (tail frame, outside the done-when 144-156): the helper places the gate
+  exactly per T44's table (cloth centre projects to (492,655), 100 px wide, eval-verified) but the
+  remake shows only a ~25 px sliver: the rider's torso covers to x ~503 and one background tree at
+  23.8 m covers x ~520-542 (raycast at (500/530/560,655): hits 8.3 rider / 23.8 tree / 24 gate).
+  The original shows the gate in the gap between its rider and its tree row. Moving the S06 tree
+  row risks skyline/stay/backdrop; moving the rider at 165 risks place/ground. Left as is.
+- f162: both hide the gate behind the rider (table foot (490,632) projects into the torso); f166.6+
+  hidden below the snow by the helper. Matches the original (no gate at 162/169).
+- check 67/67 twice (out/check-t40-r1.log before the cloth fix, out/check-t40-r2.log after);
+  errors none; S06 colour 7.3, place 1.1.

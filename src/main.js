@@ -795,7 +795,16 @@ function applyShot(mod, t) {
       // box centre does not move
       const cy = mod.clothY?.[name];
       const fy = cy === undefined ? 1 : (typeof cy === "function" ? cy(tf0) : cy);
-      if (name !== "wreath") for (const m of g.userData.clothParts) m.scale.set(s, s * fy, s);
+      if (name !== "wreath") for (const m of g.userData.clothParts) {
+        m.scale.set(s, s * fy, s);
+        // T40: a banner the scenery helper places scales as ONE rigid piece about its foot: the
+        // cloth shrinks toward the root together with the posts (extras scale about theirs),
+        // instead of staying at its model height 1.36 above the root - at S06's 24 m cap that
+        // left the cloth ~35 px high in the picture. The position is written EVERY frame (the
+        // factor is s only for scenery-scaled banners, 1 elsewhere), so a shot without a table
+        // (S15-S17) gets the model height back and nothing leaks between shots.
+        m.position.y = (m.userData.baseY ?? 1.36) * (scenS[name] !== undefined ? s : 1);
+      }
       // T15h1: the cloth's own-centre scale leaves the corner studs at their places, so below
       // about x0.95 the measured box is pinned by the studs and cannot shrink; mod.scaleRoot
       // scales the WHOLE banner about its base instead (what the S16 solve fitted: the studs
@@ -1075,7 +1084,9 @@ function applyShot(mod, t) {
     const on = tf >= w.f0 && tf <= w.f1;
     if (w.set) w.set(on); else w.o.visible = on;
   }
-  for (const name of Object.keys(objects)) if (!mod.place?.[name]) objects[name].position.set(0, 0, 0);
+  // T40: a thing the scenery block placed keeps its place (the reset would send it to (0,0,0)
+  // behind the rider; only the place-track things and the unplaced ones are reset here)
+  for (const name of Object.keys(objects)) if (!mod.place?.[name] && !scen[name]) objects[name].position.set(0, 0, 0);
   // T18f: the sink - each thing is enlarged by 1/(1-share) about its base and lowered by the
   // same share of its height, so the visible part keeps its size while the bottom lies under
   // y 0 (the sits gate). place/size clamp what is under the snow to the snow line, so the

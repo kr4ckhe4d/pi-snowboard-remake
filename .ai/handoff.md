@@ -1,91 +1,53 @@
 # Handoff
 
-## Current state (session 255 end)
+## Current state (session 256 end)
 
-**T40 is PARTIAL — the code is on disk but the page does not place the banner yet; one runtime
-bug is unresolved.** T40 = the 2026 banner mid-ground in S06. What is coded this session:
+**T40 is DONE and closed (67/67 twice: out/check-t40-r1.log before the cloth fix,
+out/check-t40-r2.log after; errors none; S06 colour 7.3, place 1.1).** The S06 2026 banner
+mid-ground is placed by the src/scenery.js helper and measured on the original's boxes:
 
-- `src/scenery.js` (NEW): the general helper Claude's T44 text asks for ("table in, position and
-  scale out", reused by T44 for S04/S05/S07/S08/S11/S15). `sceneryAt(spec, f, camera, naturalW)`
-  accepts the table itself or a `{ w, table }` spec. Per frame: linear interpolation of the
-  entries (frame, foot x, foot y, width px of 720x1280); shown from 0.6 frames before the first
-  entry to 0.6 after the last, otherwise `p = [0, -80, 0]` (far below the snow) and `on: false`;
-  the camera ray through the foot pixel, depth `min(ray/snow meet, 24 m)`; `size = w * mpp(d) /
-  naturalW` with `mpp = d * 2 tan(fov/2) / 1280`. TWO deliberate deviations recorded in the file:
-  (a) a ray that does not meet the snow within 24 m (the S06 gate's foot sits at or above the
-  horizon in the original - it stands on a far rise) keeps the height it has at the cap instead of
-  flattening to y 0, otherwise the whole gate lands behind the rider's head; (b) `SCENERY_W` map
-  (banner 1.81, snowman 0.86, gift 0.74, bell 0.70, ball 1).
-- `src/main.js`: `import { sceneryAt }`; after the extras-visible loop a `mod.scenery` block sets
-  each thing's position (object AND extras), `g.visible = cast.has(name) && at.on`, and `scenS[name]
-  = at.s`; the per-shot scale loop reads `scenS[name]` before `mod.scale[name]` (the banner branch
-  then scales clothParts/extras by it, as for S16/S17).
-- `src/shots/s06.js`: `cast` now `["rider", "bauble", "banner2026"]`; the earlier per-frame place
-  TRACK was REMOVED and replaced by `scenery: { banner2026: { w: 1.81, table: [[135,355,566,106],
-  [138,348,556,100],[144,319,538,102],[150,302,514,97],[156,371,537,98],[159,456,579,99],
-  [162,490,632,100],[165,492,730,100]] } }` (T44's S06 row, from outside the loop).
-
-**THE BUG (exact, verified with eval):** at t=4.8/5.0/5.5 the page reports
-`objects.banner2026.visible` true (latest run) but `position (0,0,0)` and `scale.x 1`; the stills
-show no banner. The served modules ARE the new ones (checked in-page with fetch: main.js contains
-"sceneryAt", s06.js "scenery:", scenery.js "Array.isArray"). A position of exactly (0,0,0) from the
-scenery block happens only if `camera.position` is (0,0,0) when the block runs (then d = 0 and
-p = 0), OR the block does not run at all (then visible would come from the cast loop and the
-position from nothing) - the two runs disagreed about `visible` (false, then true) which points at
-the Chrome module cache being inconsistent BETWEEN runs (film.mjs profile dir persists: line ~76
-kills old Chrome by profile). NEXT SESSION, FIRST: re-run the eval
-`node tools/film.mjs eval "(async()=>{await window.__film.seek(5.0,{samples:1});const o=window.__film.objects.banner2026;return JSON.stringify({vis:o.visible,pos:o.position.toArray().map(x=>+x.toFixed(2)),sc:+o.scale.x.toFixed(3)});})()" --t 5.0`
-- if pos is still (0,0,0): add a temporary `window.__dbg.push(["scen", tf0, camera.position.toArray(), at.p, at.on, at.s])`
-  inside the main.js scenery block, read `window.__dbg` after a seek, and see whether the block
-  runs at all and with what tf0/camera. Note tf0's unit there (frames) and that the block sits
-  AFTER `camera.lookAt`/`updateMatrixWorld` (~line 745) and AFTER the extras reset loop.
-- if the block runs with a good camera: the bug is downstream (something resets the position);
-  grep for other `position.set` on objects between the block and the render.
-- Chrome cache suspicion: if the eval keeps disagreeing with the disk, restart is not possible
-  (never kill by name) - instead check with the in-page fetch trick what module text the page
-  really has, and prefer trusting the fetch test over the eval symptom.
-
-**WHAT THE FIXED PLACEMENT SHOULD PRODUCE (computed, out/t40-fit2.mjs + hand):** with the fy0 cap
-deviation the cloth boxes land on the original's measured boxes: f144 ~[268,446,368,468] (original
-[268,446,368,468]), f150 ~[251,426,351,446] vs [251,426,351,446], f156 ~[323,448,418,466] vs
-[323,448,418,466], f135 ~[333,476,408,496]; at f159-165 the helper puts the gate close and low on
-the snow (feet 579/632/730 meet the snow within 24 m at f159/162/165: ~47 m capped, ~18 m at 165);
-from f166.6 it is hidden below the snow. The foot pixel at f144/150/156 sits AT the horizon, so the
-capped root y (~0.4-0.8 m) puts the post foot at the horizon line - invisible, reads as the far rise
-the original's gate stands on. If it ever reads as floating, look at the mound only.
-
-**Done-when status:** NOT verified. No `check` run this session; no `compare S06` yet. The place
-track version was measured earlier (stills out of date now): the v2 box-fit track put the boxes on
-the original's but floated the root 0.3-0.9 m (post foot against the sky) - Claude rejected that
-("never at 46 m in the air"); the scenery helper is the accepted replacement ("keep the better of
-the two in S06" - the helper with the fy0 deviation is the better one, by the computation above).
+- cloth box (out/t40-cloth.py mask) f144 [267,450,367,470] vs original [268,446,367,467];
+  f150 [253,430,348,448] vs [251,426,350,445]; f156 [321,452,419,470] vs [323,448,417,466]
+  (x within 2 px, y within 4 px). compare sheets shots/compare/S06-1.jpg / S06-2.jpg looked at:
+  the gate stands in the mid-ground at 135/138/144/150/156 like the original, is hidden behind the
+  rider at 162 in both, gone at 169 in both.
+- Two bugs were closed this session (decisions s256): (1) the position reset loop at the END of
+  applyShot (`for ... if (!mod.place?.[name]) objects[name].position.set(0,0,0)`, ~line 1080) ran
+  AFTER the scenery block and wiped the helper's place - it now also skips `scen[name]`; (2) the
+  cloth read ~32-35 px high because the scale loop scales clothParts about the cloth's OWN centre
+  while the extras (posts) shrink toward the root - the cloth's `position.y` is now written EVERY
+  frame in the banner branch of the scale loop as `(userData.baseY ?? 1.36) * (scenS[name] !==
+  undefined ? s : 1)`, with `baseY` saved in banner.js next to `cloth.position.y = 1.36`. The
+  unconditional write resets S15/S16/S17 (verified clothY 1.36 at t 6.0/16.6/18.0).
+- The ~4 px y residual is model proportion (cloth centre 1.36 over a 1.58 post) vs the measured
+  foot pixel. Do NOT chase it by moving T44's table or the shared banner model.
+- ACCEPTED residual f165 (tail frame, outside the done-when): the gate is placed exactly per the
+  table (cloth centre projects to (492,655), 100 px wide, eval-verified) but the remake's rider
+  torso (to x ~503) and one background tree at 23.8 m (x ~520-542) cover all but a ~25 px sliver;
+  the original shows it fully in its gap. Raycast evidence in decisions s256. Do not chase by
+  moving the S06 tree row (skyline/stay/backdrop gates) or the rider at 165 (place/ground gates).
 
 ## Next step (exact)
 
-1. Diagnose the (0,0,0) bug as above (one eval + one temporary __dbg push in the main.js scenery
-   block, then remove the push).
-2. `node tools/film.mjs still f144 f150 f156 f165 --samples 12` and measure the cloth runs with the
-   mask script pattern in out/ (r>80, r-g>45, r-b>35, runs >60 px wide, y 330-560): remake should
-   read ~[268,446,368,468] / [251,426,351,446] / [323,448,418,466] like the original; then LOOK at
-   the stills beside reference/frames/144.jpg 150.jpg 156.jpg.
-3. `node tools/film.mjs compare S06` (banner visible in the mid-ground at 144-156 like the
-   original), then a FULL `node tools/film.mjs check > out/check-t40-r1.log 2>&1; tail -1
-   out/check-t40-r1.log` (timeout 300): every line that passed at the session start must still
-   pass. Session-start baseline for this session was NOT taken (no check was run at session start);
-   take the last full check as the reference: out/check-t43-final.log 67/67 (s254).
-4. Gate notes for the banner in S06: keys.json has NO banner2026 box or far/covered entry in S06,
-   so the `extra` line only counts it if the remake's cloth box is >= 1% of the frame (it is ~0.3%
-   - safe); `place`/`behind`/`things` do not measure it in S06; `stay` tracks trees/hills only.
-5. If T40 closes: tick it, then T18e is next by file order (the closing map furrow/light/stars/
-   names), then T41/T42, T44 (the helper is ready for its tables), T45, T46, then T19-T21.
+1. **T18e** (the first `[ ]` task in tasks.md, ~line 2951): the closing map, 3 of 3 - the furrow,
+   its light, the stars and the names. Read its full text (the paint recipe with the factor table
+   and the half-widths 0.145/0.062 is typed there), look at f528, f560 and f600 large beside
+   reference/frames/528.jpg 560.jpg 600.jpg before coding. The furrow is a painted flat band
+   (y 0.012) with vertex colours; mind the winding (back faces come out navy) and the mirrored join
+   where the band crosses the sun direction.
+2. Then T41/T42 (S12 is the map's hill), T44 (the scenery helper is ready - its tables are the
+   S04/S05/S07/S08/S11/S15 rows; `sceneryAt(spec, f, camera, naturalW)` + `SCENERY_W` in
+   src/scenery.js), T45, T46, then T19-T21.
+3. One task per session; check first (`node tools/film.mjs check`, ~2 min, timeout 300, log to
+   out/check-*.log) - baseline now 67/67 (out/check-t40-r2.log).
 
 ## What is coded (relevant; this session)
 
-- `src/scenery.js` - the helper (above). `SCENERY_W` exported.
-- `src/main.js` - the `mod.scenery` block (~line 765-779) and `scenS` in the scale loop (~line 790).
-- `src/shots/s06.js` - cast + scenery table; NO banner place track any more.
-- `out/t40-fit.mjs`, `out/t40-fit2.mjs` - the two offline fits (v1 static-per-frame with free root
-  y; v2 per-frame exact box). Superseded by the helper but keep the numbers.
+- `src/main.js`: the reset-loop skip (`&& !scen[name]`, ~line 1080) and the cloth position write in
+  the banner branch of the scale loop (~line 795).
+- `src/models/banner.js`: `cloth.userData.baseY = cloth.position.y` (data only, no render change).
+- Unchanged from s255 but load-bearing: `src/scenery.js` (helper + SCENERY_W), the `mod.scenery`
+  block in main.js (~line 767), the S06 cast + scenery table in src/shots/s06.js.
 
 ## Measurement loop (carry forward)
 
@@ -94,6 +56,8 @@ the two in S06" - the helper with the fy0 deviation is the better one, by the co
   `object gift`; `eval "<js>" --t 2.0` (ONE expression, async IIFE, end with JSON.stringify).
 - In-page pixel reads: after `await window.__film.seek(t,{samples})`, read the #film canvas via
   drawImage into an OffscreenCanvas + getImageData. Frame joins: stills fN/fN+1 + numpy abs diff.
+- `__film.extras` is NOT on the contract; find an extras group by traversing `window.__dbg.scene`
+  and matching `position` to the object's (done in the f165 diagnosis).
 - The T43 strip metric: `python3 out/t43-strip.py shots/still/0560.jpg` (darkest tenth of x0-60,
   y0-900; limit 65).
 - NEVER JSON.stringify scene/camera (circular). Object.keys on a Map returns [] - use Array.from.
@@ -101,6 +65,10 @@ the two in S06" - the helper with the fy0 deviation is the better one, by the co
 
 ## Carry-forward gotchas (still apply)
 
+- **T40 (s256): the banner cloth's position.y is written EVERY frame by the scale loop**
+  (baseY * s for scenery banners, baseY * 1 elsewhere). Any future per-shot cloth height must go
+  through that write or it will leak between shots. The end-of-applyShot position reset loop skips
+  scen names - keep it that way or the helper's place dies again.
 - **T43 stay drift (s254, accepted)**: `stay` reads 1 miss (S16 at 537, cap 2, PASS) where s253 read
   0. At f537 the EOW window [526,536] closes and the top-row window [537,674] opens (both designed
   in T39); the probe counts 4 of the changing meshes as visible in both cameras (probe data
@@ -176,30 +144,24 @@ the two in S06" - the helper with the fy0 deviation is the better one, by the co
   and an albedo cut; `fillT: 0` kills the fill (k = ft/lum = 0). A per-shot material override must
   save and restore that state. Materials with userData.nofill are skipped (line 69).
 - GEO_CACHE in tree.js is keyed variant|lightsOut (and map|b) - geometry edits need a page reload.
-- The bright star at x345 y150 in S02 is the GOGGLE glint, not the sun.
-- The old S02 shade list is CLOSED: the seven hand-typed blobs + shadeCol are the contract; T37 KEEPS them.
-- bridgeLegs' two branches both read `mgLong`; TROUSER_MG { S02: 0.012, S05: 0.012 } default 0.05.
-- The FEET probe standalone disagrees with check's own FEET run - trust a full check.
-- T37 SPECIFICS (s244/s245): the mask switch goes through the texture, never fieldAmt; cell rows have
-  exactly 16 non-zeros; banded storage needs row = the LARGER index; gamma ~0.42-0.66 at bright cells.
-- **T40 (this session): the S06 gate's foot pixel is at or above the horizon in the original** (it
+- **T40 (s255/s256): the S06 gate's foot pixel is at or above the horizon in the original** (it
   stands on a far rise); a helper that flattens a capped ray to y 0 hides the gate behind the
-  rider's head at 144/150. The fy0 deviation in scenery.js is the fix - do not revert it without
-  re-reading the boxes above.
+  rider's head at 144/150. The fy0 deviation in scenery.js is the fix - do not revert it.
 
 ## The solver - scripts/solve-snow.mjs (runs ~52 s, CORRECT)
 
-Re-run it ONLY if a light in S01-S15 changes - T38/T39/T43/T40 touch S16/S17/S06 scenery only, so it
-did NOT need a re-run this session.
+Re-run it ONLY if a light in S01-S15 changes - T40 touched S06 scenery placement only (no lights),
+so it did NOT need a re-run this session.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- `out/t40-fit.mjs`, `out/t40-fit2.mjs` - the S06 banner fits (v1, v2 with free root y) and the
-  camera matrices they used.
+- `out/t40-cloth.py` - the S06 cloth-band mask measurement (args: frame paths; y window 330-560 by
+  default, pass 560 900 for the f165 tail); `out/t40-165-cols.jpg`, `out/t40-165-zoom.jpg` - the
+  f165 original/remake crops; `out/t40-fit.mjs`, `out/t40-fit2.mjs` - the superseded offline fits.
 - `out/t43-strip.py`, `out/t43-stay.js` + `out/t43-stay-cur.json`, `out/s254-cols-560.jpg`,
-  `out/s254-cols-600.jpg`, `out/t37-orig.json`, `out/check-t43-start.log`, `out/check-t43-r1.log`,
-  `out/check-t43-final.log` (67/67), `out/check-t39-s253-start.log`, `out/check-t39-final.log`,
-  `out/s253-signoff-*.jpg`, `out/s253-pole-530.jpg`, `out/t37stills/`, `out/t38glint/`.
+  `out/s254-cols-600.jpg`, `out/t37-orig.json`, `out/check-t40-r1.log`, `out/check-t40-r2.log`
+  (67/67), `out/check-t43-final.log` (67/67), `out/check-t39-final.log`, `out/s253-signoff-*.jpg`,
+  `out/s253-pole-530.jpg`, `out/t37stills/`, `out/t38glint/`.
 
 ## Failed / closed levers (do not retry blind)
 
@@ -223,6 +185,9 @@ did NOT need a re-run this session.
 - **T40 (s255): the per-frame world place TRACK with a free root y (v2 fit) floats the gate's post
   foot against the sky at f144/150 - CLOSED by Claude ("never at 46 m in the air" / "always stands
   on the snow"); the scenery helper with the fy0 deviation replaces it.**
+- **T40 (s256): the ~4 px cloth-y residual vs the table and the f165 occlusion sliver are ACCEPTED
+  (decisions s256); do not chase with the table, the shared banner model, the S06 tree row or the
+  rider at 165.**
 
 ## Blocked / not to re-prove (carry forward)
 
@@ -233,5 +198,4 @@ did NOT need a re-run this session.
 - T15t residuals and label-gate gotchas: decisions s200-s203; T29 close s206; T17 music s207; T18
   review + face fix s208; s210-s241 in decisions.md; s242 = T37 reconnaissance; s246 = T37 closed
   (67/67); s250 = T38 CODED and closed (67/67); s252 = T39 code COMPLETE; s253 = T39 CLOSED (67/67);
-  s254 = T43 CLOSED (67/67); s255 = T40 PARTIAL (helper + wiring on disk, runtime bug open, no
-  check run).
+  s254 = T43 CLOSED (67/67); s255 = T40 PARTIAL; s256 = T40 CLOSED (67/67, out/check-t40-r2.log).
