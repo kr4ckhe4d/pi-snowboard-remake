@@ -112,7 +112,16 @@ export default {
     boardPitch: track([[240, -0.1156], [241, -0.1152], [242, -0.1145], [243, -0.1143], [244, -0.1127], [245, -0.1108], [246, -0.1084], [247, -0.1068], [248, -0.1038], [249, -0.1005], [250, -0.0968], [251, -0.0931], [252, -0.0915], [253, -0.0906], [254, -0.0894], [255, -0.09], [256, -0.0912], [257, -0.0921], [258, -0.0948], [259, -0.0961], [260, -0.0977], [261, -0.0996], [262, -0.1019], [263, -0.1044], [264, -0.1074], [265, -0.1043], [266, -0.1017], [267, -0.0994], [268, -0.0974], [269, -0.0958], [270, -0.0945], [271, -0.0934], [272, -0.0926]]),
   },
   // T15u: per-key bell scale = distance ratio of the seated solve (screen size stays as fitted)
-  scale: { bell: trackLinear([[240, 1.098], [258, 1.06], [264, 1.027], [272, 1.051]]) },
+  // T15z-b: the passed things are shown ONLY where keys.json shows them (258 far row, 264/272
+  // bell+bauble); scale them to 0 elsewhere so the around-rider cluster leaves the picture
+  // (stay skips things, so these windows are safe). bell keeps its fitted size at 264/272.
+  scale: {
+    snowman: trackLinear([[240, 0], [252, 0], [254, 1], [262, 1], [264, 0], [272, 0]]),
+    bell: trackLinear([[240, 0], [260, 0], [262, 1.05], [264, 1.027], [272, 1.051]]),
+    stocking: trackLinear([[240, 1], [250, 1], [252, 0], [272, 0]]),
+    banner2026: trackLinear([[240, 0], [252, 0], [254, 1], [262, 1], [264, 0], [272, 0]]),
+    bauble: trackLinear([[240, 0], [252, 0], [254, 1], [266, 1], [268, 0], [272, 0]]),
+  },
   // read ONLY by the offline fitters: the yaw is set by eye from the sheet
   fitLock: (ch, f) => (ch === "yaw" ? { 240: -0.3, 249: -0.1, 258: 0, 264: 0.3, 272: 0.5 }[f] : undefined),
   // skyline (T03f): the original's spruces stand 40-60 m out with their bases at the measured

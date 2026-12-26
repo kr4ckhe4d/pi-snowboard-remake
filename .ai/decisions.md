@@ -3668,3 +3668,21 @@ final fix commit).
   ways (300 x200 near/sharp wants less alpha, 342 x620 far/blurred wants more) and share one
   segment: settled with s10 op 0.86 and 342 x620 recorded as the 5th miss instead of touching
   s10 lens (focusDist is pinned, T27) or moving decor (backdrop margin 1).
+
+## session 192 (T15z-b: extra cured, behind split to T15z-b2)
+- `extra` 17 -> 0 (PASS). Three surgical fixes, all via `scale` tracks (stay skips F.objects, so
+  scaling a thing to 0 is safe and does not trip `stay`): S04 gift ->0 at 90 (keys has no gift box
+  90-119; GOTCHA trackLinear returns 1 OUTSIDE its key range, so the track must run to the shot end),
+  S15 banner2027 ->0 through 497 (absent [488,496]; read the CLOTH part scale, g.scale stays 1 for
+  banners), S09 cluster windowed to the frames keys.json actually shows (snowman/banner 254-262,
+  bell 262+, stocking 240-250, bauble 254-266; 0 elsewhere).
+- `behind` left at 60/62 bad and SPLIT to T15z-b2. Built the solver scripts/t15zb-place.py (+
+  out/t15zb-cams.json camera dump, out/t15zb-objbox.json unit bboxes, out/t15zb-place.txt). KEY
+  FINDING: one static place+scale per shot+thing = 24/62 bad (cap 15). The original's camera pans as
+  the rider passes things (a far box jumps e.g. bauble 258 right -> 264 left), mine does not, so a
+  still thing cannot match a thing's moving far boxes. Reaching <=15 needs per-frame place tracks
+  that follow the far boxes (compensates my camera; faithful on screen, but the thing slides in world
+  coords and must be checked against front/seen/stay/things) OR re-solving cameras (risky, place/size/
+  horizon fitted to rider). Prefer per-frame tracks starting from the static values in out/t15zb-place.txt.
+- No regression: fail set 9 -> 8 (only `extra` left the list); behind/cloth/map/skyline/alike/soft/
+  spray/colour unchanged (all pre-existing other-task fails).

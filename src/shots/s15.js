@@ -71,6 +71,9 @@ export default {
   // (510,513)->512 compares no banner. Place/size/shape at 516/522/525 unchanged; extra skips
   // 510/513 (covered).
   place: { banner2027: track([[488, [-0.29, 0, 23.6]], [513, [-0.29, 0, 23.6]], [514, [-0.29, 0, 22.95]], [515, [-0.29, 0, 23.35]], [516, [-0.29, 0, 23.6]], [525, [-0.29, 0, 23.6]]]) },
+  // T15z-b: keys.json absent [488,496] - the 2027 banner must not be in the picture before the
+  // hop; scale it to 0 through 497 and back to 1 at 498 (stay skips things, so this is safe)
+  scale: { banner2027: trackLinear([[488, 0], [497, 0], [498, 1]]) },
   // rider tracks from scripts/fit-t02.mjs at every fitted key (the hop at 504-510 and the
   // fly-past 513-516 need y free); 525 is the exit, extended by hand
   rider: {
