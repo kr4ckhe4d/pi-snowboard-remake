@@ -2487,7 +2487,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   Done when: `check` still passes skyline, forest, trees and every line that passes at session
   start, and compare S12 f393/f399/f405/f414 show the dome sliding left like the original's with
   the far row visible behind/above it where the original has it.
-- [ ] **T18f The presents stand in the snow, and look like the original's.** (added from outside the loop by Claude, 26 December; this comes before T18d, whose points are in here) The person this film
+- [~] **T18f The presents stand in the snow, and look like the original's.** (added from outside the loop by Claude, 26 December; this comes before T18d, whose points are in here) The person this film
   is for has asked for one thing above all: nothing may float over the ground. New line `sits`: today 39 of 52 times a thing floats or stands ON the snow. The bauble and the snowman touch it in one point and
   seem to hover, the stocking hangs in the air at f186 (14% of its height), the bell from f345 to f360 up to its whole height.
   - Sink them: this share of the height under y 0: gift 3.5%, stocking 4.5%, bell 4%, beanie 4.5%, house 4%, bauble 8%, snowman 8.5% (tried: enlarge the thing by 1 / (1 - share) and

@@ -23,6 +23,7 @@ import { makeWreath, makeWreathLoose } from "./models/wreath.js";
 import { makeBeanie } from "./models/beanie.js";
 import { makeHouse } from "./models/house.js";
 import { makeBanner, makeBannerPosts } from "./models/banner.js";
+import { makeRng } from "./rng.js";
 import { loadFonts } from "./text.js";
 import { TEXTS, GLOW_NAMES, glowAt } from "./labels.js";
 import { makeFilm } from "./film.js";
@@ -191,6 +192,12 @@ for (const [name, make] of Object.entries(factories)) {
   scene.add(g);
   objects[name] = g;
 }
+// T18f: the share of each thing's height that lies under the snow (the sits gate wants the
+// things IN the snow, not standing on it). The sink block at the end of applyShot enlarges each
+// thing by 1/(1-share) about its base and lowers it by the same share of its height, so the
+// visible part keeps its size while the bottom lies under y 0; place/size clamp what is under
+// the snow to the snow line, so the measured boxes do not move
+const SINK_SHARE = { gift: 0.035, snowman: 0.085, bauble: 0.08, stocking: 0.045, bell: 0.04, beanie: 0.045, house: 0.04 };
 // the banner posts and the wreath's loose snow balls are drawn with their thing but are not
 // part of the measured object
 const extras = {};
@@ -207,6 +214,58 @@ for (const name of ["banner2026", "banner2027"]) {
   p.visible = false;
   scene.add(p);
   extras.wreath = p;
+}
+// T18f: a low, lumpy, crumbly lip of loose snow around each foot (frames 057, 141, 192, 378).
+// The lip is NOT inside the measured group: place/size/sits walk every drawn mesh under
+// F.objects[name], and a lip 0.06 to 0.10 wide would widen every measured box by a fifth. Each
+// lip is its own group whose transform is copied from the thing every frame and lifted back to
+// the snow line, since the thing itself sinks into the snow.
+const lips = {};
+{
+  const rng = makeRng(4187);
+  const blob = new THREE.SphereGeometry(0.5, 10, 8);
+  const lipMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(SNOW_COLOR), roughness: 1 });
+  const v = new THREE.Vector3();
+  for (const name of Object.keys(SINK_SHARE)) {
+    const g = objects[name];
+    // the foot: the thing's outline in its lowest quarter of height
+    g.updateWorldMatrix(true, true);
+    const bb = new THREE.Box3().setFromObject(g);
+    const cut = bb.min.y + (bb.max.y - bb.min.y) * 0.25;
+    let x1 = 1e9, x2 = -1e9, z1 = 1e9, z2 = -1e9;
+    g.traverse(o => {
+      if (!o.isMesh || !o.geometry?.attributes.position) return;
+      const p = o.geometry.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
+        if (v.y <= cut) { x1 = Math.min(x1, v.x); x2 = Math.max(x2, v.x); z1 = Math.min(z1, v.z); z2 = Math.max(z2, v.z); }
+      }
+    });
+    const rx = Math.max(0.1, (x2 - x1) / 2), rz = Math.max(0.1, (z2 - z1) / 2);
+    const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+    const n = 26;
+    const im = new THREE.InstancedMesh(blob, lipMat, n);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sv = new THREE.Vector3(), pv = new THREE.Vector3();
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + rng.range(-0.10, 0.10);
+      const j = rng.range(0.90, 1.02);
+      // wide, low, half-buried lumps so the ring reads as one crumbly lip, not a row of eggs
+      const w = rng.range(0.09, 0.14), h = rng.range(0.035, 0.055);
+      pv.set(cx + Math.cos(a) * rx * j, h * 0.10, cz + Math.sin(a) * rz * j);
+      e.set(0, rng.range(0, 3), 0);
+      q.setFromEuler(e);
+      sv.set(w, h, w);
+      m4.compose(pv, q, sv);
+      im.setMatrixAt(i, m4);
+    }
+    im.receiveShadow = true;
+    im.frustumCulled = false;
+    const lp = new THREE.Group();
+    lp.add(im);
+    lp.visible = false;
+    scene.add(lp);
+    lips[name] = lp;
+  }
 }
 // T15o: the stay gate skips the things (F.objects); the extras are the same things' posts and
 // balls drawn beside them (they lean and shrink with the cloth by design), so they carry the
@@ -695,10 +754,31 @@ function applyShot(mod, t) {
     if (w.set) w.set(on); else w.o.visible = on;
   }
   for (const name of Object.keys(objects)) if (!mod.place?.[name]) objects[name].position.set(0, 0, 0);
+  // T18f: the sink - each thing is enlarged by 1/(1-share) about its base and lowered by the
+  // same share of its height, so the visible part keeps its size while the bottom lies under
+  // y 0 (the sits gate). place/size clamp what is under the snow to the snow line, so the
+  // measured boxes do not move. Written after every position reset, so nothing accumulates
+  for (const name of Object.keys(SINK_SHARE)) {
+    const g = objects[name];
+    if (!g.visible) continue;
+    const k = 1 / (1 - SINK_SHARE[name]);
+    g.scale.multiplyScalar(k);
+    g.position.y -= (k - 1) * thingH[name] * g.scale.y / k;
+  }
+  // the snow lips follow their thing's transform, lifted back to the snow line (the thing sank)
+  for (const [name, lp] of Object.entries(lips)) {
+    const g = objects[name];
+    lp.visible = g.visible;
+    if (!g.visible) continue;
+    const k = 1 / (1 - SINK_SHARE[name]);
+    lp.position.set(g.position.x, g.position.y + (k - 1) * thingH[name] * g.scale.y / k, g.position.z);
+    lp.quaternion.copy(g.quaternion);
+    lp.scale.copy(g.scale);
+  }
   // T25: each thing gets one dark contact spot at its foot moved 0.35 of its height towards the
-  // camera (the camera is so low that five pixels are a quarter of a unit on the snow). No sink:
-  // a sunk box bottom moves the measured box (and the touch gate's near band) away from the spot,
-  // and the spots alone read as contact. Written after every position reset, so nothing accumulates
+  // camera (the camera is so low that five pixels are a quarter of a unit on the snow). The
+  // spots alone read as contact; the snow lips and the sink carry the rest. Written after every
+  // position reset, so nothing accumulates
   {
     const C = camera.position;
     let slot = 0;

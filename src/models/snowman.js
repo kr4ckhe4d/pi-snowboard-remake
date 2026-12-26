@@ -9,7 +9,8 @@ import { mat, withLabel } from "./props.js";
 import { makeCanvas, toTexture, knitCanvas, drawSnowflake, textCanvas } from "./canvas.js";
 
 const COAL = "#191512";
-const WOOD = "#6b4a30";
+// T18f: the original's arms are thin DARK twigs (mine rendered as golden arrows)
+const WOOD = "#2e2018";
 
 function coalBall(r) {
   return new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), mat(COAL, 0.45));
@@ -18,12 +19,12 @@ function coalBall(r) {
 function twig(side) {
   const a = new THREE.Group();
   const wood = mat(WOOD, 0.9);
-  const main = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.011, 0.26, 6), wood);
+  const main = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.008, 0.26, 6), wood);
   main.position.y = 0.13;
   a.add(main);
   for (const s of [-1, 0, 1]) {
-    const f = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.007, 0.10, 6), wood);
-    f.position.set(s * 0.03, 0.27, 0);
+    const f = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.005, 0.085, 6), wood);
+    f.position.set(s * 0.026, 0.26, 0);
     f.rotation.z = s * 0.7;
     a.add(f);
   }
@@ -69,43 +70,46 @@ export function makeSnowman() {
     m.userData.fillT = 0.012;
     return m;
   };
+  // T18f: the hat is a round knitted DOME (the old flat-scaled crown read as a drum); the white
+  // stripe sits high on the dome under the pompom, as in frame 096
   const crown = new THREE.Mesh(
     new THREE.SphereGeometry(0.18, 24, 16),
-    snowKnit(toTexture(knitCanvas(31, { stripes: [[104, 118]], hi: "255,30,50", stripe: "#e8e0d6" }))),
+    snowKnit(toTexture(knitCanvas(31, { stripes: [[74, 90]], hi: "255,30,50", stripe: "#e8e0d6" }))),
   );
-  // T15t s202: crown a touch wider than the new head, lower dome; the pompom stands clear of it
-  crown.scale.set(1.05, 0.62, 1.05);
-  crown.position.y = 0.88;
+  crown.scale.set(1.02, 0.88, 1.02);
+  crown.position.y = 0.86;
   const brim = new THREE.Mesh(
     new THREE.CylinderGeometry(0.20, 0.208, 0.10, 24, 1, true),
     snowKnit(toTexture(knitCanvas(37, { hi: "255,30,50" })), { side: THREE.DoubleSide }),
   );
   brim.position.y = 0.845;
   const pom = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), mat("#e0d7cf", 1));
-  pom.position.y = 1.02;
+  pom.position.y = 1.05;
   p.add(crown, brim, pom);
 
   // scarf: a thick knitted wrap plus a fringed end hanging to the picture-right with a snowflake
-  const knit = snowKnit(toTexture(knitCanvas(41, { base: "#7c364f", hi: "255,30,50" })));
+  // T18f: a deeper crimson (the old #7c364f rendered pink-mauve; the original's wrap is crimson)
+  const knit = snowKnit(toTexture(knitCanvas(41, { base: "#6e1228", hi: "255,30,50" })));
   // T14b: the original's scarf is a THICK band about 1.5x as high as the word so the whole name
   // sits on crimson, not half on the white belly (a pale lower half reads as no contrast).
   // T15t s202: the scarf was a 23%-of-box band at 30-53% where the original's is 17% at 46-63%:
   // thinner tube, wider ring, dropped to the neck between head and body
-  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.10, 12, 28), knit);
+  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.115, 12, 28), knit);
   scarf.rotation.x = Math.PI / 2;
   scarf.position.y = 0.50;
   p.add(scarf);
   const tc = makeCanvas(128, 256);
   const tg = tc.getContext("2d");
-  tg.drawImage(knitCanvas(41, { base: "#7c364f", hi: "255,30,50" }), 0, 0);
+  tg.drawImage(knitCanvas(41, { base: "#6e1228", hi: "255,30,50" }), 0, 0);
   drawSnowflake(tg, 64, 84, 32, "rgba(255,255,255,0.9)");
   const tail = new THREE.Mesh(
-    new THREE.BoxGeometry(0.11, 0.3, 0.018),
+    new THREE.BoxGeometry(0.11, 0.34, 0.018),
     snowKnit(toTexture(tc)),
   );
-  // T15t s202: the tail top must stay clear of the tag's projected box (bottom edge 0.44)
-  tail.position.set(0.16, 0.27, 0.24);
-  tail.rotation.set(-0.25, 0, 0.1);
+  // T18f: the end hangs IN FRONT of the body on his left (picture right), clear of the belly
+  // sphere instead of buried in it (the old z 0.24 was inside the body)
+  tail.position.set(0.15, 0.28, 0.31);
+  tail.rotation.set(-0.14, 0.12, 0.08);
   p.add(tail);
   for (let i = 0; i < 5; i++) {
     const f = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.055, 0.012), knit);
@@ -114,17 +118,18 @@ export function makeSnowman() {
   }
 
   // face: coal bead eyes, a coal-dot smile, carrot nose; four coal buttons down the front
+  // T18f: eyes half as large; a smile of FIVE small dots riding on the head's surface
   for (const s of [-1, 1]) {
-    const e = coalBall(0.028);
-    e.position.set(s * 0.075, 0.74, 0.192);
+    const e = coalBall(0.015);
+    e.position.set(s * 0.075, 0.74, 0.196);
     p.add(e);
   }
   const smile = [
-    [-0.115, 0.632, 0.148], [-0.073, 0.607, 0.162], [-0.026, 0.596, 0.168],
-    [0, 0.594, 0.169], [0.026, 0.596, 0.168], [0.073, 0.607, 0.162], [0.115, 0.632, 0.148],
+    [-0.09, 0.615, 0.170], [-0.045, 0.596, 0.177], [0, 0.590, 0.179],
+    [0.045, 0.596, 0.177], [0.09, 0.615, 0.170],
   ];
   for (const [x, y, z] of smile) {
-    const d = coalBall(0.013);
+    const d = coalBall(0.011);
     d.position.set(x, y, z);
     p.add(d);
   }

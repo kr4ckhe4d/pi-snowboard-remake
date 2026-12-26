@@ -14,6 +14,25 @@ import { makeCanvas, toTexture, scatterFlakes } from "./canvas.js";
 // ribbon read pink-lit and maroon against those
 const RIBBON = "#3a001a";
 
+// T18f: a soft rounded box - an extruded rounded rectangle with a bevel, so the edges and
+// corners are soft like the original's (a bare BoxGeometry reads as a cardboard cube)
+function roundedBox(w, h, d, r, bev) {
+  const s = new THREE.Shape();
+  const x = -w / 2 + r, y = -h / 2 + r, W = w - 2 * r, H = h - 2 * r;
+  s.moveTo(x, -h / 2);
+  s.lineTo(x + W, -h / 2);
+  s.quadraticCurveTo(w / 2, -h / 2, w / 2, y);
+  s.lineTo(w / 2, y + H);
+  s.quadraticCurveTo(w / 2, h / 2, x + W, h / 2);
+  s.lineTo(x, h / 2);
+  s.quadraticCurveTo(-w / 2, h / 2, -w / 2, y + H);
+  s.lineTo(-w / 2, y);
+  s.quadraticCurveTo(-w / 2, -h / 2, x, -h / 2);
+  const g = new THREE.ExtrudeGeometry(s, { depth: d - 2 * bev, bevelEnabled: true, bevelSize: bev, bevelThickness: bev, bevelSegments: 3, curveSegments: 6 });
+  g.translate(0, 0, -(d - 2 * bev) / 2);
+  return g;
+}
+
 function paperTexture(seed, base, flakes, rmin, rmax) {
   const c = makeCanvas(512, 512);
   const g = c.getContext("2d");
@@ -28,7 +47,8 @@ function paperTexture(seed, base, flakes, rmin, rmax) {
     g.fill();
   }
   g.globalAlpha = 1;
-  scatterFlakes(g, 512, 512, flakes, seed + 1, "rgba(255,255,255,0.88)", { rmin, rmax, y0: 0.04, y1: 0.96 });
+  // T18f: the original's flakes are PALE CREAM and large, not bright white
+  scatterFlakes(g, 512, 512, flakes, seed + 1, "rgba(238,228,203,0.92)", { rmin, rmax, y0: 0.04, y1: 0.96 });
   return toTexture(c);
 }
 
@@ -42,17 +62,19 @@ export function makeGift() {
     return m;
   };
   const body = new THREE.Mesh(
-    new THREE.BoxGeometry(0.66, 0.48, 0.6),
+    roundedBox(0.66, 0.48, 0.6, 0.05, 0.025),
     // T15t s199: flakes 12-15% of the box wide, scattered (the old band of small ones read
     // as a diagonal stripe)
-    paper(paperTexture(11, "#725e54", 22, 24, 44)),
+    // T18f: the paper is a BEIGE GOLD (#bda077 in the picture), not the brown #aa8368 the old
+    // #725e54 rendered; the albedo gains green and light
+    paper(paperTexture(11, "#7d7161", 22, 24, 44)),
   );
   body.position.y = 0.24;
   const lid = new THREE.Mesh(
     // T15t s199: the lid is a shallow slab, hardly wider than the box (the old 0.11-deep
     // 0.72 slab overhung like a hat)
-    new THREE.BoxGeometry(0.70, 0.085, 0.64),
-    paper(paperTexture(23, "#7f6858", 9, 6, 15)),
+    roundedBox(0.70, 0.085, 0.64, 0.03, 0.02),
+    paper(paperTexture(23, "#8a7c68", 9, 6, 15)),
   );
   lid.position.y = 0.522;
   g.add(body, lid);
@@ -70,17 +92,17 @@ export function makeGift() {
   band(0.105, 0.085, 0.014, 0, 0.522, -0.323);
   band(0.105, 0.014, 0.64, 0, 0.568, 0);      // over the lid top
 
-  // the bow: two OPEN satin loops (you see through them, the original's) rising from the
-  // knot, plus two short tails
+  // T18f: the bow is two BROAD FLAT loops (flattened tori, wide and soft, not thin rings) and
+  // two tails that LIE ON the lid
   for (const s of [-1, 1]) {
-    const loop = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.026, 10, 24), rib);
-    loop.scale.set(1, 0.62, 0.55);
-    loop.position.set(s * 0.088, 0.652, 0);
-    loop.rotation.set(-0.2, s * 0.25, s * 0.5);
+    const loop = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.034, 10, 26), rib);
+    loop.scale.set(1.3, 0.78, 0.42);
+    loop.position.set(s * 0.095, 0.655, 0);
+    loop.rotation.set(-0.2, s * 0.25, s * 0.42);
     g.add(loop);
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.016, 0.15), rib);
-    tail.position.set(s * 0.065, 0.585, 0.1);
-    tail.rotation.set(0.5, 0, -s * 0.5);
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.014, 0.17), rib);
+    tail.position.set(s * 0.10, 0.575, 0.11);
+    tail.rotation.set(-1.42, 0, -s * 0.4);
     g.add(tail);
   }
   const knot = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), rib);
@@ -124,5 +146,6 @@ export function makeGift() {
   cord.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
   g.add(cord);
 
-  return withLabel(g, tag, "#9b1b3a");
+  // T18f: the letters are DARK crimson on the cream tag (the old #9b1b3a rendered bright red)
+  return withLabel(g, tag, "#6d0d24");
 }

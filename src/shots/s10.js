@@ -94,11 +94,17 @@ export default {
       // T15u: the close bell STANDS ON THE FLAT SNOW (rim y 0) at the solved snow points, and the
       // mod.scale bell track (s' = D'/D) keeps the screen place and size of the old raised track;
       // the windowed white dome under it is gone (the original has flat snow, frame 282).
+      // T18f: the far bell during the spin (345-360) was lifted onto the windowed rises (y 0.63-
+      // 0.86) and read as floating a whole height over the snow (sits -16 to -104%). The sits
+      // gate wants its bottom at y 0, so each of its keys is re-solved on the snow plane: the ray
+      // through the original box's bottom-centre pixel meets y 0 at (x, z) and the box height at
+      // that distance gives the scale (out/solve in session 215); the screen boxes land within a
+      // few px of the original's at every key
       [273, [-0.01, 0, -0.75]], [282, [-0.05, 0, -1.1]], [291, [-0.03, 0, -1.2]],
       [293, [-0.4, 0, -3.92]], [294, [-0.37, 0, -3.64]], [298, [-0.07, 0, -2.3]], [300, [0.39, 0, 0.16]],
       [315, [8, 0.3, 6]], [327, [9, 0, 4]],
-      [333, [9, 0, 4]], [345, [4.19, 0.14, -20.07]], [348, [2.3, 0.09, -14.91]], [351, [1.3, 0.76, -15.36]],
-      [354, [-0.81, 0.63, -13.33]], [357, [-1.22, 0.86, -15.07]], [360, [-1.31, 0.29, -11.33]],
+      [333, [9, 0, 4]], [345, [4.31, 0, -20.68]], [348, [2.29, 0, -14.65]], [351, [3.8, 0, -44.5]],
+      [354, [-0.88, 0, -31.17]], [357, [-2.61, 0, -78.62]], [360, [-1.51, 0, -18.05]],
     ]),
     wreath: track([
       [309, [-6, 0, 6]], [313, [-2, 0, 4.5]], [315, [-0.74, 0, 3.62]], [321, [0.37, 0, 2.35]],
@@ -169,10 +175,12 @@ export default {
     armL: track([[273, [0.5, -0.5, 0]], [282, [0.5, -0.5, 0]], [291, [0.5, -0.5, 0]], [300, [0.15, -1.15, 0]], [309, [0.15, -1.1, 0]], [315, [0.15, -1.1, 0]], [321, [0.15, -1.1, 0]], [327, [0.15, -1.1, 0]], [333, [0.9, -0.2, 0]], [339, [0.15, -1.1, 0]], [345, [1.1, -0.1, 0]], [348, [0.35, -0.9, 0]], [351, [1.0, 0.2, 0]], [354, [1.0, 0.2, 0]], [357, [0.9, 0.2, 0]], [360, [0.7, 0.3, 0]]]),
     armR: track([[273, [1.25, 0, 0]], [282, [1.25, 0, 0]], [291, [1.6, -0.3, 0]], [300, [0.15, -1.15, 0]], [309, [0.15, -1.1, 0]], [315, [0.15, -1.1, 0]], [321, [0.15, -1.1, 0]], [327, [0.15, -1.1, 0]], [333, [0.3, -0.9, 0]], [339, [0.15, -1.1, 0]], [345, [1.1, -0.1, 0]], [348, [0.35, -0.9, 0]], [351, [2.3, -0.3, 0]], [354, [0.4, -2.2, 0]], [357, [1.9, -0.5, 0]], [360, [1.7, -0.4, 0]]]),
   },
-  // T15u: per-key bell scale = distance ratio of the seated solve; 1 from 315 on (the far bell
-  // during the spin keeps its old size and its windowed rises)
   scale: {
-    bell: trackLinear([[273, 1.508], [282, 1.525], [291, 1.492], [293, 1.401], [294, 1.36], [298, 1.188], [300, 1.118], [315, 1]]),
+    // T15u: per-key bell scale = distance ratio of the seated solve; 1 from 315 on (the far bell
+    // during the spin keeps its old size and its windowed rises)
+    // T18f: the far bell's new snow-plane solve distances (28.8-86.6 m) need their scales to keep
+    // the screen size; the ramp starts at 342 so the 327/333 boxes (scale 1 today) do not move
+    bell: trackLinear([[273, 1.508], [282, 1.525], [291, 1.492], [293, 1.401], [294, 1.36], [298, 1.188], [300, 1.118], [315, 1], [342, 1], [345, 1.282], [348, 1.204], [351, 3.002], [354, 2.397], [357, 4.417], [360, 1.412]]),
     // T15z-b2: passed things only around their far frames; snowman over BASE_SCALE 1.3
     banner2026: trackLinear([[273, 0], [298, 0], [300, 0.63], [309, 0.5], [321, 0.7], [333, 0.6], [342, 0.5], [344, 0], [360, 0]]),
     gift: trackLinear([[273, 0], [307, 0], [309, 0.8], [321, 0.6], [333, 1.0], [342, 0.6], [344, 0], [360, 0]]),

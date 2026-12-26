@@ -9,11 +9,10 @@ import { makeCanvas, toTexture, drawSnowflake, drawSprig, textCanvas } from "./c
 
 // T15t s201: the render read salmon #cd7772 against the original's crimson #7e0e2c-#a55356 -
 // the albedo was ~2x too light; the original's mid green is #4f7644, the motifs pale gold
-const CRIMSON = "#40060f";
-// T15t s202 round 2: the warm sun (R/G 1.39) turned #4f7644 into pale yellow-olive #b6b073
-// (the things gate's "not in the original" cluster); the original's band renders #577549 -
-// raise G/R a touch and drop the value
-const GREEN = "#4f7644";
+const CRIMSON = "#5c0a1e";
+// T18f: the bands are a DEEP CLEAR GREEN (#496d44 in the picture); the old #4f7644 rendered the
+// olive #9ea462 cluster the things gate flags as "not in the original"
+const GREEN = "#3a6238";
 const GOLD = "#a8845c";
 
 function ballTexture() {
