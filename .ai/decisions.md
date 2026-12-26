@@ -4351,3 +4351,24 @@ S14 f477 row width -> T21 review.
 - Session order note: T15n2 (line ~1761) is [~] but BLOCKED - its Done-when needs `colour`, whose
   only failing cell is f49 = T18c's (S02 left glow hedge). T18 (parent) stays [~] until T18c,
   T18g, T18e land. T18b was the first actionable [~] pick.
+
+## s228 - T31 the board's shade is a thin line, not a mat (DONE)
+- Claude added T31 mid-session as top priority ("do this BEFORE every other open task"). I had only
+  read files and run the baseline check for T18c (no code changed), so I took T31.
+- Implemented the recipe exactly: scene.js ground shader replaces the 0.92x0.40 board rectangle with
+  the board's own stadium outline (centre + along/across unit axes from five post-trick underside
+  world points - middle, +-0.24 along, +-0.11 across - half length 0.44*level/0.48, half width
+  max(0.03, 0.5*level)), edge lift = max(0, h0 + a*u - |b|*HW + 0.53*max(0,|u|-tip)), camera reach
+  clamp(0.030*level/camY, 0.08, 0.45) towards camera and 0.05 across, d = length of the two
+  reach-normalised components, strength 0.90 e^-d e^(-lift/0.06) * jump fade. New uniforms
+  uBoardTL/uBoardTH/uBoardCam (contact.boardTL/TH/Cam); main.js writes them from rider.board's
+  post-trick matrixWorld. The things' foot spots (ct) are untouched.
+- RESULT: fresh check out/check-t31-run1.log ALL 67 PASS. touch passes with room (5 of 67 beside-board
+  misses, cap 13; line/left/side all within). soft, shade, ground pass. SIDE EFFECT: colour now passes
+  too - f49 fell 17.1 -> 17 (limit 17) because the old dark mat had been painting f49's foreground
+  snow; the thin line leaves it bright like the original. (f49 is now at ZERO margin - a later change
+  that darkens S02 snow can push it back over; T18c still owns S02 shade shape/sky.)
+- Stills f9 f31 f84 f249 f327 f425 f492 looked at large round the board beside the original: a thin
+  soft line right at the lower edge, no dark patch beside or behind. The mat is gone.
+- Gotcha: the board's local length axis is X, width Z (boot toes along Z); the five points use local
+  (0,0.015,0), (+-0.24,0.015,0), (0,0.015,+-0.11). Do not swap X/Z or the outline turns sideways.

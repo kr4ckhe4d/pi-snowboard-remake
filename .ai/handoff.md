@@ -1,90 +1,80 @@
 # Handoff
 
-## Current state (session 227 end)
+## Current state (session 228 end)
 
-**T18b is [x] DONE (this session's task - BOOKKEEPING TICK ONLY, no code changed).** Every
-Done-when item of T18b was verified earlier: gates + five sheets s212-s214, the S12 sheet + the
-full check s226. This session confirmed `out/check-t18h2.log` (66/67 PASS; the only FAIL is
-`colour` with its single pre-existing cell f49 17.1 vs 17, mean 9.1 within limit 10) and ticked.
-No fresh check was run: two `node tools/film.mjs check` processes were live in /tmp copies
-(verified via /proc/<pid>/cwd) and the task note allows the existing log; commit 27fece2 changed
-.ai files only, so the log is valid for the tree (code unchanged since fe77561).
+**T31 is [x] DONE (this session's task).** The board's contact shade is no longer a dark 0.92x0.40 mat
+but a thin soft line right at the board's lower edge, built from the board's own stadium outline.
+Fresh full check `out/check-t31-run1.log`: **ALL 67 PASS** (was 66/67). `touch` passes with room
+(5 of 67 beside-board misses, cap 13); `soft`, `shade`, `ground` pass. Stills f9 f31 f84 f249 f327
+f425 f492 looked at large round the board beside the original: thin soft line at the lower edge, no
+dark patch beside or behind. Commit pending at session end.
 
-- The turn-track dome at commit fe77561 is the final S12 build: `S12_HILLS` in
-  `src/background-data.js` (one entry: x 6.0, z -30, s 3.4, sy 2.1, f0 393, f1 404, turn
-  [[393,-3.2],[399,-7.5],[405,-12.9],[414,-14]]). `src/background.js` S12 branch pushes it like
-  the BG hills (sphere, y -s*sy*0.3, nofill, fogKeep, receiveShadow) and `updateBackground` per
-  frame: frame window (full until f1-4, smoothstep-sunk to 0 by f1, `visible` off under 0.002) +
-  the dome hangs on the camera: base bearing atan2(dx, -dz) from the camera at distance
-  d = |hl - cam| per frame, PLUS hl.turn(tf) degrees (the T18b stay allowance for hills). S12's
-  tree group stays STATIC in world (`userData.static`) - keep that split; only the hill turns.
-- T18 (parent, ~line 2351) stays [~] until T18c, T18g, T18e land. T15n2 (~line 1761) stays [~]
-  BLOCKED: its Done-when needs `colour`, whose only failing cell is f49 = T18c's (S02 left glow
-  hedge). Do not pick either while blocked.
-- The three s222 f49 levers (tuft colour softening, S02 hedge decor scale, shade-floor 0.62 idea)
-  are UNAPPLIED - try them only inside T18c.
+- **SIDE EFFECT that matters:** removing the mat also fixed the `colour` gate - f49 fell 17.1 -> **17**
+  (limit 17, ZERO margin; mean 9.1 <= 10). The old mat had been darkening f49's foreground snow. So
+  `colour` PASSES now, but at zero margin: any later change that darkens S02's snow can push f49 back
+  over. Do not "clean up" S02 snow brightness casually.
+- The board line lives in `src/scene.js` (ground shader, uniforms `uBoardTL`/`uBoardTH`/`uBoardCam`,
+  fed from `contact.boardTL/TH/Cam`) and `src/main.js` (five post-trick underside world points:
+  middle, +-0.24 along (local X), +-0.11 across (local Z), all at local y 0.015; outline centre/axes/
+  half-length/half-width, edge heights h0/slopes/tip-start, camera reach). **The board's local length
+  axis is X, width is Z** - do not swap them or the outline turns sideways. Strength
+  `0.90 e^-d e^(-lift/0.06) * fade`; the things' foot spots (`ct`) are untouched.
+- T18 (parent) stays [~] until T18c/T18g/T18e land. T15n2 (~line 1761) was BLOCKED on `colour`; colour
+  now passes, so T15n2 is technically unblocked, but it is large and overlaps T18c - see Next.
 
 ## Next session, in order
 
-1. **T18c shade + sky** (the colour gate's only failing cell is f49 17.1 vs 17 = the S02 left glow
-   hedge). Task text: shade too PURPLE (a 5-10 instead of 2-4), take red out of the shade colour,
-   leave the sun; shade is ONE to THREE very large soft areas per shot (S12/S13/f211/f325 from the
-   lower left, S09 level bands, S01 left and lower half, S10/S11/S14/S15 nearly plain); at most 4
-   ellipses per shot, none smaller than 0.36 of camera distance, radii 2.6 sigma, overlapping melt
-   (1 - product of (1 - s f)) in solver and shader (scripts/solve-shade.mjs has the copy); S05
-   sunny snow L 78 vs 89, S09 78 vs 84; sky at the horizon warm cream in S04/S10/S03 but only
-   `sky.top` is set per shot - set the horizon colour too; S02 has the sun itself, a small white
-   disc right of him. Tried in a copy: `uShadeCol` (0.345, 0.46, 0.69) instead of (0.36, 0.41,
-   0.66) brings a to 2-4 in all shots but two; S02's shade too LIGHT and grey (L 74, b -8 instead
-   of L 55, b -20), S05's too dark (L 48 instead of 60). Done when: `check` passes `colour`,
-   `backdrop`, `soft`, `shade`; `compare S01 S05 S09 S12 S13` looked at. Run a FRESH check this
-   session (the code will have changed); the f49 cell is the target - if T18c's own work lands but
-   f49 stays 17.1, apply one of the three unapplied levers and re-check.
-2. Then **T18g** (rider in the close-ups: egg hood, engraved muzzle T, one faint-violet lens, flat
-   zip/cords/pockets, instep straps, f126 trouser burst), **T18e** (closing-map trail + left tree
-   column), **T19-T22** reviews, **T22** final (goal_complete only when every acceptance check
-   passes in that session).
-3. Re-score the rubric at the next full review (last scored s208).
+1. **T18c Shade and sky** is still the substantive next task (its gates colour/backdrop/soft/shade now
+   PASS, so what remains is the shade SHAPE and the SKY HORIZON and the five compare sheets). Task
+   text at ~line 2699: shade too PURPLE (a 5-10 instead of 2-4); take red out of the shade colour
+   (tried `uShadeCol` (0.345,0.46,0.69) vs (0.36,0.41,0.66)); shade is ONE to THREE very large soft
+   areas per shot (S12/S13/f211/f325 lower left, S09 level bands, S01 left+lower half, S10/S11/S14/S15
+   nearly plain); at most 4 ellipses per shot, none smaller than 0.36 of camera distance, radii 2.6
+   sigma, overlapping melt (1 - product of (1 - s f)) in solver AND shader (scripts/solve-shade.mjs has
+   the copy); S02 shade too LIGHT/grey, S05 too dark; sky horizon warm cream in S04/S10/S03 but not
+   S08/S13 (set the horizon colour too); S02 sun = small white disc right of him. Done when: check
+   passes colour/backdrop/soft/shade and `compare S01 S05 S09 S12 S13` looked at. NOTE: colour now
+   passes at zero margin (f49=17) thanks to T31 - do NOT regress S02 snow while re-fitting shade.
+   The three s222 f49 levers (tuft colour softening, S02 hedge decor scale, shade floor 0.62) are
+   UNAPPLIED; f49 is now at 17 so they are NOT needed unless a shade re-fit pushes f49 over.
+2. Then **T18g** (rider close-ups, ~line 2684 - earlier in file order than T18c), **T18e** (closing
+   map trail + left tree column), **T19-T22** reviews, **T22** final (goal_complete only when every
+   acceptance check passes in that session).
+3. The mechanical loop pick is the first `[~]` (T15n2, now unblocked) else first `[ ]` (T18g). If you
+   judge T15n2 too big/overlapping, do T18c and log the choice in decisions.md.
+4. Re-score the rubric at the next full review (last scored s208).
 
 ## Failed / closed levers (do not retry blind)
 
-- A STATIC S12 dome hitting the four u-ranges or being absent at f426/444: geometrically
-  impossible with my cameras (decisions s225 proof). The camera-hung turn track IS the answer
-  and is verified - do not re-search (x,z,s,sy) statically and do not "simplify" the dome back to
-  static.
-- Dome at f405+ : the original shows the far row at the RIGHT there and my far-right row matches
-  it; any dome up at f405-414 hides a match (f405 colour got worse with the dome up). The stay
-  miss the sink reads (1, cap 2) is ACCEPTED - do not extend f1 to chase it.
-- Low 526 camera; widening the contact-spot core; ring discard-in-shader; lumpy lips; wreath sink
-  7.5%; stocking toe growth; stocking fillCol #8a2a5e; wreath sprig tint; snow albedo brightening;
-  bell metal darkening / bow #120105; snowman knit darkening (s221 list, all in decisions.md).
-- s222/s223: pure q-rule pillow rings; wider top-layer pillow jitter; glow snow albedo alone
-  without emissive; tufts OFF; shade flat 0.9; pillow width 1.10/0.76.
-- s224 (T30): NO new blind levers. The stocking "mean of corner normals" post-step was deliberately
-  SKIPPED. The snow/cuff/knit albedos stay pinned (cuff #c9b0b6, knit pair) - do not brighten.
+- A STATIC S12 dome (decisions s225); the camera-hung turn track IS the answer (T18b/h verified).
+- Dome at f405+; the stay miss the sink reads (1, cap 2) is ACCEPTED.
+- Low 526 camera; widening contact-spot core; ring discard-in-shader; lumpy lips; wreath sink 7.5%;
+  stocking toe growth; stocking fillCol #8a2a5e; wreath sprig tint; snow albedo brightening; bell metal
+  darkening / bow #120105; snowman knit darkening (s221/s224 lists).
+- s222/s223: pure q-rule pillow rings; wider top-layer pillow jitter; glow snow albedo alone without
+  emissive; tufts OFF; shade flat 0.9; pillow width 1.10/0.76.
+- s224 (T30): NO new blind levers; stocking "mean of corner normals" post-step SKIPPED; snow/cuff/knit
+  albedos pinned (cuff #c9b0b6) - do not brighten.
 - Unmasked PIL quadrant means LIE for alike cells: use scripts/alike-replica.py.
-- scripts/pines-replica.py: offline streaks dx/dy replica on stills; use it to bisect tree changes.
+- **NEW (s228): the old board contact RECTANGLE is closed** - do not reintroduce a filled rectangle;
+  the line must stay the stadium outline with the camera-facing reach.
 
 ## Measurement loop (carry forward)
 
-- `node tools/film.mjs check` authoritative, ~2 min, foreground, timeout 400, write to
-  out/check-*.log (latest: out/check-t18h2.log, 66/67 - the T18b tick basis). OTHER SESSIONS run
-  checks in /tmp COPIES and commit here: `pgrep -fx "node tools/film.mjs check"` first and check
-  /proc/<pid>/cwd; never run two in THIS folder; re-read git log AND the task texts after every
-  commit batch. Claude commits tool/task changes BETWEEN sessions - always git log first.
-  (s227: two /tmp-copy checks were live - a third Chrome in this folder risks GPU contention.)
-- `node tools/film.mjs still fN --samples 4` (the arg needs the f prefix: `still 393` errors);
-  `strip S03`; `compare S03 [--zoom rider]`; `object gift|tree|...`; `eval "<js>" --t 2.0`.
-- **eval gotcha (s226): the eval argument must be ONE expression - top-level `const`/`return`
-  throws "SyntaxError: Unexpected token 'const'". Wrap multi-statement js in `(() => { ... })()`
-  (pattern in /tmp/dome-u2.js).**
-- S12 camera matrices per frame: scripts/t18h-fit.py reads out/s12-cams.json; refresh it with
-  /tmp/cams.js-style eval (loop frames, seek(f/30,{samples:1}), dump camera matrixWorld +
-  projectionMatrix). proj = view@P then p@v (order matters).
-- Dome screen positions: eval-traverse the scene for the mesh with
-  material.userData.fogKeep && nofill (in S12 that is the dome alone), getWorldPosition + project.
-- Stills write to ./shots/still/ NNNN.jpg (4 digits); reference frames 3 digits under
-  reference/frames/; compare sheets to shots/compare/Sxx-N.jpg (regenerated per run - check mtimes).
+- `node tools/film.mjs check` authoritative, ~2 min, foreground, timeout 400, write to out/check-*.log
+  (latest: out/check-t31-run1.log, 67/67 - the T31 tick basis). OTHER SESSIONS run checks in /tmp
+  COPIES and commit here: `pgrep -fx "node tools/film.mjs check"` first and check /proc/<pid>/cwd;
+  never run two in THIS folder; re-read git log AND the task texts after every commit batch.
+  Claude commits tool/task changes BETWEEN sessions - always git log first (s228: Claude added T31 +
+  the corrected `touch` in 919e64e mid-session).
+- `CLOTH=1 node tools/film.mjs check` prints the board line/left/side numbers ("board f line o/m
+  left O/M side so/sm") and the things' line/left.
+- `node tools/film.mjs still fN --samples 4` (arg needs the f prefix); `strip S03`; `compare S03
+  [--zoom rider]`; `object gift|tree|...`; `eval "<js>" --t 2.0`.
+- **eval gotcha: the eval argument must be ONE expression** - wrap multi-statement js in
+  `(() => { ... })()`.
+- Still writes ./shots/still/NNNN.jpg (4 digits); reference frames 3 digits reference/frames/NNN.jpg;
+  compare sheets shots/compare/Sxx-N.jpg (check mtimes).
 - Offline gate replicas in scripts/ (alike-replica, colour-delta, colour-probe, touch-probe,
   things-gate + things-boxes, t15n2-*, t15r-map, t28-*, t29-spray, t15t-*, t15o-*, forest-loop,
   t15za-*, t15zb-*, pines-replica, t18h-fit, solve-shade); check-music.mjs; spruce-gate.js;
@@ -92,80 +82,58 @@ No fresh check was run: two `node tools/film.mjs check` processes were live in /
 
 ## Carry-forward gotchas (still apply)
 
-- The STAY probe's `turn` is the MEDIAN azimuth change of tracked tall meshes: NEVER put static
-  tall decor back into a BG shot. A windowed hill sink reads as ONE stay miss (cap 2, whole film 1)
-  - expected for the S12 dome, do not chase it.
+- The STAY probe's `turn` is the MEDIAN azimuth change of tracked tall meshes: NEVER put static tall
+  decor back into a BG shot. A windowed hill sink reads as ONE stay miss (cap 2) - expected for S12.
 - bg group build must stay a pure function of time; instance jitter from hash1(i*13+7).
-- film.mjs `lettering()` crops MY frame at MY label mesh's projected box; keep other geometry
-  out of it.
-- One-change-at-a-time in the alike loop; a fill floor's HUE tints any albedo on the same
-  material; toneMapped:false decal materials flood their cells at alpha ~1.
-- Under the warm sun (R/G ~1.39) albedos with G/R below ~1.4 render red-brown; needles must be
-  GREEN.
-- t15t-dumpboxes.mjs writes its input file itself; never `>` its stdout. out/t15o-s12-data.json
-  STALE.
+- film.mjs `lettering()` crops MY frame at MY label mesh's projected box; keep other geometry out.
+- One-change-at-a-time in the alike loop; a fill floor's HUE tints any albedo on the same material;
+  toneMapped:false decal materials flood their cells at alpha ~1.
+- Under the warm sun (R/G ~1.39) albedos with G/R below ~1.4 render red-brown; needles must be GREEN.
+- t15t-dumpboxes.mjs writes its input file itself; never `>` its stdout. out/t15o-s12-data.json STALE.
 - Occlusion audit samples each thing's OWN DRAWN box; S14 cameras z ~ -7.
 - place tracks use track(); scale windows use trackLinear; `stay` skips F.objects meshes;
-  scale->0 removes a thing from `extra`; trackLinear must span the shot end. A shot's
-  `scale: { name: k }` multiplies BASE_SCALE about the base.
-- window.__film = { ..., objects, rings: lips, info, stage, ... }; window.__dbg = { decorCache,
-  scene, camera, THREE }.
-- Sky gradient smoothstep(0.0,uReach,d.y); every mod.sky top must RENDER to L>=46 (a darker top
-  makes the forest gate read the sky as fir - S15 lesson, T15n2).
+  scale->0 removes a thing from `extra`; trackLinear must span the shot end. A shot's `scale: {name:k}`
+  multiplies BASE_SCALE about the base.
+- window.__film = { ..., objects, rings: lips, info, stage, ... }; window.__dbg = { decorCache, scene,
+  camera, THREE }.
+- Sky gradient smoothstep(0.0,uReach,d.y); every mod.sky top must RENDER to L>=46 (S15 lesson).
 - Head solve: scripts/solve-head.mjs FULL + type-head.mjs after ANY head-affecting change.
 - s10.js focusDist+focus pin: ANY head-position change re-blurs every shot without it.
-- Board Euler YXZ; boot toes along board LOCAL Z; board LENGTH = LOCAL X. S07 TURN budget
-  minimal-turn chain; S08 232/234 ground misses.
+- Board Euler YXZ; boot toes along board LOCAL Z; board LENGTH = LOCAL X. S07 TURN budget minimal-turn
+  chain; S08 232/234 ground misses.
 - Start Chrome only through tools/film.mjs; never kill by name; leave nothing running.
-- reference/ is UNTRACKED (68M); keys.json frames 720x1280 PORTRAIT; `absent` =
-  [[banner2027,488,496]]; keys per-frame under keys['N'] (UNPADDED); frames 141/378 have no keys
-  boxes; 526 has only banner2027; shot sheets reference/shots/Sxx.jpg (S10/S12/S15/S17 a/b);
-  reference/objects/<name>.jpg close-ups; reference/frames/NNN.jpg single frames.
-- lit windows: gift 62-87, snowman 102-119, bauble 142-169, stocking 217-234, bell 284-302,
-  wreath 323-339, beanie 380-406, house 423-465, banner2027 508-525, goggles 450-463 - pick
-  UNLIT frames for albedo probes.
-- Tree model: recipe in tasks.md T18a + outside a-d notes are the CLOSE spec; spruce
-  firTip/quarter/notch pin the CLOSE model; fir albedo #8d918a and rims 2.9 are CLOSE-look gate
-  loads. The spruce gate's snow quarters are AT their floors (0.30/0.26); treat any darkening of
-  tree snow as a spruce fail.
+- reference/ is UNTRACKED (68M); keys.json frames 720x1280 PORTRAIT; `absent` = [[banner2027,488,496]];
+  keys per-frame under keys['N'] (UNPADDED); frames 141/378 have no keys boxes; 526 only banner2027;
+  shot sheets reference/shots/Sxx.jpg (S10/S12/S15/S17 a/b); reference/objects/<name>.jpg;
+  reference/frames/NNN.jpg.
+- lit windows: gift 62-87, snowman 102-119, bauble 142-169, stocking 217-234, bell 284-302, wreath
+  323-339, beanie 380-406, house 423-465, banner2027 508-525, goggles 450-463 - pick UNLIT frames.
+- Tree model: recipe in tasks.md T18a + outside a-d notes are the CLOSE spec; spruce firTip/quarter/
+  notch pin the CLOSE model; fir albedo #8d918a and rims 2.9 are CLOSE-look gate loads. The spruce
+  gate's snow quarters are AT their floors (0.30/0.26); treat any darkening of tree snow as a spruce fail.
 - Stocking cuff luminance + S08 default sun + multiplier 1.4 + knit fill pair load-bearing for
   labels/things; THE CUFF ALBEDO IS PINNED AT #c9b0b6.
 - Wreath/bauble look residuals in decisions s203 (do not reopen bauble band POSITIONS).
-- Greeting/stroke metric is mask AREA / edges; trail lit ribbon: narrow bright + wide DIM
-  saturated pair.
-- S12's tree group is STATIC in world (userData.static, no turn): the S12 HILL turns (its own
-  per-hill turn track in updateBackground) - keep that split; new S12 world-space scenery goes in
-  background.js's S12 branch, not as decor.
-- LIPS/RINGS: keep them out of the measured groups (separate groups); frustumCulled=false and
-  receiveShadow=true; ring inner radius from the thing's lowest-quarter footprint at LOAD time;
-  uv = world xz/800. Rings now carry a CLONE of the ground material (`ringMat`, vertexColors on,
-  shared onBeforeCompile, colour synced per shot in applyLight) and a vertex-colour dark line -
-  keep the clone's onBeforeCompile and per-shot colour sync. Rings exposed as window.__film.rings.
-- THE ALIKE GATE IS THE CONTRACT for thing albedos; change ONE thing albedo at a time, let a
-  check decide.
-- ExtrudeGeometry UVs are world x/y: set map.repeat/offset to map a canvas onto a face (gift
-  body).
-- Vertex colours multiply into EVERY look's albedo - a "close-look" vertex tweak changes
-  glow/dark/lit renders too; compensate per look or choose values all looks tolerate.
-- The `touch` gate has TWO clauses - the board clause and the things wide-patch clause (a tenth of
-  the height below the foot must stay <= max(10, O+4)). Do not "fix" touch by touching tree or
-  rider code; it is about the things' foot shade (now the ring vertex colours + the 0.6/0.45h spot).
-- check.json conventions: skyline y in 360x640 space (v = y/640); forest masks 18x32 cells of 40px
-  over the 720x1280 frame; PIL sky masks (B-R>14) LEAK into shaded white domes - trust check.json
-  for gate conventions.
+- Greeting/stroke metric is mask AREA / edges; trail lit ribbon: narrow bright + wide DIM saturated pair.
+- S12's tree group is STATIC in world (userData.static); the S12 HILL turns - keep that split.
+- LIPS/RINGS: keep out of measured groups; frustumCulled=false, receiveShadow=true; ring inner radius
+  from lowest-quarter footprint at LOAD; uv = world xz/800. Rings carry a CLONE of the ground material
+  (`ringMat`, vertexColors on, shared onBeforeCompile, colour synced per shot in applyLight) + a
+  vertex-colour dark line - keep the clone's onBeforeCompile and per-shot colour sync.
+- THE ALIKE GATE IS THE CONTRACT for thing albedos; change ONE thing albedo at a time, let a check decide.
+- ExtrudeGeometry UVs are world x/y: set map.repeat/offset to map a canvas onto a face (gift body).
+- Vertex colours multiply into EVERY look's albedo - compensate per look.
+- The `touch` gate has TWO clauses - the board clause (NOW the thin line: line 1-3% / left 7-10% /
+  side 4-10%) and the things wide-patch clause. Do not "fix" touch by touching tree or rider code.
+- check.json conventions: skyline y in 360x640 space (v = y/640); forest masks 18x32 cells of 40px over
+  720x1280; PIL sky masks (B-R>14) LEAK into shaded white domes - trust check.json for gate conventions.
 
 ## Blocked / not to re-prove (carry forward)
 
 - S12 banner2026 f399 (9% off) accepted permanent residual of `behind`. S12 dome residuals ACCEPTED
-  (decisions s225, unchanged): my dome reads taller than the original's at f393 (hiding the wall
-  forces the top above it), the original's spruce at u ~0.65 above its dome has no counterpart, my
-  left-wood wall at f405-414 upper left is pre-existing (forest gate tolerates). The dome itself is
-  DONE and verified (s226, ticked s227) - do not reopen it.
-- T15n2 `colour` is BLOCKED until T18c (f49 = S02 left glow hedge, T18c's cell); the f526 framing
-  residual FIXED at s220; the f126 board-nose cell is T19.
-- T15t residuals and label-gate gotchas: decisions s200-s203; T29 close s206; T17 music s207;
-  T18 review + face fix s208; T18a tree rows s209; s210-s224 in decisions.md; s225 = T18h build,
-  s226 = T18h verification + tick, s227 = T18b tick (bookkeeping).
-- colour f49 (17.1 vs 17) is EXCUSED to T18c (the S02 left glow hedge); do not try to fix it in a
-  things task. The three s222 f49 levers (tuft colour softening, S02 hedge decor scale, shade
-  floor) were left unapplied; try them inside T18c only.
+  (decisions s225). The dome is DONE and verified - do not reopen it.
+- T15n2 `colour` was BLOCKED on f49; f49 now PASSES (T31, at zero margin). The f526 framing residual
+  was FIXED s220; the f126 board-nose cell is T19.
+- T15t residuals and label-gate gotchas: decisions s200-s203; T29 close s206; T17 music s207; T18
+  review + face fix s208; T18a tree rows s209; s210-s224 in decisions.md; s225 T18h build; s226 T18h
+  verify; s227 T18b tick; s228 = T31 (this session).

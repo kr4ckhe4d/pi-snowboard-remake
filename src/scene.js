@@ -96,6 +96,14 @@ export function buildScene() {
   const contact = {
     board: new THREE.Vector4(0, 0, 1, 0),              // cx, cz, length axis x, z
     boardRect: new THREE.Vector4(0.46, 0.20, 0, 0),  // halfLen, halfW, jump fade, active (T26 grew it)
+    // T31: the board's shade is a thin soft line at its lower edge, not a mat. The outline is the
+    // board's own stadium as it lies over the snow (centre, along/across axes, half length/width);
+    // the heights (middle point, slopes along/across, tip start) lift the edge off the snow where
+    // the board is in the air or the tips are up; the camera reach keeps the line equally thick
+    // in the picture
+    boardTL: new THREE.Vector4(1, 0, 0.44, 0.11),      // across axis x, z, half length, half width
+    boardTH: new THREE.Vector4(0.015, 0, 0, 0.26),    // h0, slope along, slope across, tip start
+    boardCam: new THREE.Vector4(0, 0, 0.45, 0.05),    // camera x, z, reach towards camera, reach across
     things: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 1, 0)), // cx, cz, h, active
   };
   // T15n: the soft violet shade of the original's snow - per shot a list of soft ellipses
@@ -144,6 +152,9 @@ export function buildScene() {
   groundMat.onBeforeCompile = sh => {
     sh.uniforms.uBoard = { value: contact.board };
     sh.uniforms.uBoardRect = { value: contact.boardRect };
+    sh.uniforms.uBoardTL = { value: contact.boardTL };
+    sh.uniforms.uBoardTH = { value: contact.boardTH };
+    sh.uniforms.uBoardCam = { value: contact.boardCam };
     sh.uniforms.uThings = { value: contact.things };
     sh.uniforms.uShadeA = { value: shadeA };
     sh.uniforms.uShadeB = { value: shadeB };
@@ -157,6 +168,9 @@ export function buildScene() {
 varying vec3 vWPos;
 uniform vec4 uBoard;
 uniform vec4 uBoardRect;
+uniform vec4 uBoardTL;
+uniform vec4 uBoardTH;
+uniform vec4 uBoardCam;
 uniform vec4 uThings[8];
 uniform vec4 uShadeA[16];
 uniform vec4 uShadeB[16];
@@ -188,11 +202,29 @@ float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
   {
     float cb = 0.0, ct = 0.0;
     if (uBoardRect.w > 0.5) {
-      vec2 rel = vWPos.xz - uBoard.xy;
-      vec2 la = vec2(dot(rel, uBoard.zw), dot(rel, vec2(-uBoard.w, uBoard.z)));
-      vec2 q = abs(la) - uBoardRect.xy;
-      float dd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
-      cb = (dd <= 0.0 ? 1.0 : 0.7 * exp(-dd / 0.10) + 0.3 * exp(-dd / 0.22)) * uBoardRect.z;
+      // T31: the outline is the board's own stadium as it lies over the snow (a straight part with
+      // a half circle at each end). For a snow point take the nearest point of the outline (inside:
+      // itself), split the way between them into the part towards the camera and the part across,
+      // divide each by its reach, d = the length of the two; the line is equally thick in the
+      // picture at the 5-15 degree viewing angle. The height of the lower edge (lift) removes the
+      // line where the edge is off the snow (jumps, bent tips)
+      vec2 C = uBoard.xy;
+      vec2 A = uBoard.zw;
+      vec2 B = uBoardTL.xy;
+      float HL = uBoardTL.z, HW = uBoardTL.w;
+      float straight = max(0.0, HL - HW);
+      vec2 rel = vWPos.xz - C;
+      float u = dot(rel, A), v = dot(rel, B);
+      vec2 capc = vec2(u < 0.0 ? -straight : straight, 0.0);
+      float inside = (abs(u) <= straight && abs(v) <= HW) || length(vec2(u, v) - capc) <= HW ? 1.0 : 0.0;
+      vec2 ql = inside > 0.5 ? vec2(u, v) : vec2(clamp(u, -straight, straight), clamp(v, -HW, HW));
+      vec2 Q = C + A * ql.x + B * ql.y;
+      vec2 w = inside > 0.5 ? vec2(0.0) : vWPos.xz - Q;
+      vec2 toCam = normalize(uBoardCam.xy - Q + vec2(1e-6, 0.0));
+      float d = length(vec2(max(dot(w, toCam), 0.0) / uBoardCam.z, abs(dot(w, B)) / uBoardCam.w));
+      float lift = max(0.0, uBoardTH.x + uBoardTH.y * ql.x - abs(uBoardTH.z) * HW
+        + 0.53 * max(0.0, abs(ql.x) - uBoardTH.w));
+      cb = 0.90 * exp(-d) * exp(-lift / 0.06) * uBoardRect.z;
     }
     for (int i = 0; i < 8; i++) {
       vec4 th = uThings[i];

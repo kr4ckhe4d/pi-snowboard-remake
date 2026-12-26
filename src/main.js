@@ -886,14 +886,34 @@ function applyShot(mod, t) {
     if (riderOn) {
       rider.root.updateMatrixWorld(true);
       anchor = rider.board.localToWorld(_anchor.set(0, 0, 0));
-      // T25: the board's contact patch from the board's POST-TRICK world matrix (centre and the
-      // horizontal length axis; the rectangle is 0.8 of the length and 0.9 of the width)
-      const be = rider.board.matrixWorld.elements;
-      let bx = be[0], bz = be[2];
-      const bl = Math.hypot(bx, bz);
-      if (bl > 1e-4) { bx /= bl; bz /= bl; } else { bx = 1; bz = 0; }
-      contact.board.set(anchor.x, anchor.z, bx, bz);
-      // T26: the patch grew with the sunk board (half length 0.46, half width 0.20)
+      // T31: the board's shade is a thin soft line at its lower edge, not a mat. Take the world
+      // positions of five points of the underside after the trick and derive the outline (centre,
+      // along/across axes, half length/width), the edge heights (middle, slopes, tip start) and
+      // the camera reach; the ground shader draws the line from them
+      const bw = rider.board;
+      const p0 = bw.localToWorld(_bp[0].set(0, 0.015, 0));
+      const pL = bw.localToWorld(_bp[1].set(0.24, 0.015, 0));
+      const pM = bw.localToWorld(_bp[2].set(-0.24, 0.015, 0));
+      const pC = bw.localToWorld(_bp[3].set(0, 0.015, 0.11));
+      const pD = bw.localToWorld(_bp[4].set(0, 0.015, -0.11));
+      let alx = pL.x - pM.x, alz = pL.z - pM.z;
+      const al = Math.hypot(alx, alz);
+      if (al > 1e-5) { alx /= al; alz /= al; } else { alx = 1; alz = 0; }
+      let acx = pC.x - pD.x, acz = pC.z - pD.z;
+      const ac = Math.hypot(acx, acz);
+      if (ac > 1e-5) { acx /= ac; acz /= ac; } else { acx = 0; acz = 1; }
+      const HL = 0.44 * al / 0.48;
+      const HW = Math.max(0.03, 0.5 * ac);
+      const h0 = p0.y, sl = (pL.y - pM.y) / al, sc = (pC.y - pD.y) / ac;
+      const tip = 0.26 * (HL / 0.44);
+      const Cc = camera.position;
+      const level = Math.hypot(Cc.x - p0.x, Cc.z - p0.z);
+      const reachC = Math.min(0.45, Math.max(0.08, 0.030 * level / Math.max(0.05, Cc.y)));
+      contact.board.set(p0.x, p0.z, alx, alz);
+      contact.boardTL.set(acx, acz, HL, HW);
+      contact.boardTH.set(h0, sl, sc, tip);
+      contact.boardCam.set(Cc.x, Cc.z, reachC, 0.05);
+      // T26: the patch grew with the sunk board; z is the jump fade, w the active flag
       contact.boardRect.set(0.46, 0.20, contactFade, 1);
       if (r.pos) {
         const p0 = r.pos(tf - 1.5), p1 = r.pos(tf + 1.5);
@@ -923,6 +943,8 @@ function applyShot(mod, t) {
 const _vel = new THREE.Vector3();
 const _anchor = new THREE.Vector3();
 const _goggle = new THREE.Vector3();
+// T31: the five world points of the board's underside (middle, +-0.24 along, +-0.11 across)
+const _bp = Array.from({ length: 5 }, () => new THREE.Vector3());
 
 let lastT = 0;
 

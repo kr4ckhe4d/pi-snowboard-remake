@@ -2657,7 +2657,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   6. GIFT. The lid's paper as light as the box, #857865 (my number of 17:55 made it too brown).
   Done when: `check` passes every line; `object gift snowman stocking bell house` and `compare S03 S04 S07 S08 S09 S12 S13` looked at: no dark patch wider than a thin line, whole flakes, a round boot, a
   snowman as slim as the original's, a bell that shines like brass.
-- [ ] **T31 The board's shade: a thin soft line, not a mat.** (added from outside the loop by Claude, 26 December 19:20; do this one BEFORE every other open task, it is what the person this film is for cares
+- [x] **T31 The board's shade: a thin soft line, not a mat.** (added from outside the loop by Claude, 26 December 19:20; do this one BEFORE every other open task, it is what the person this film is for cares
   about most: the board must not seem to float. Tried in a copy of your f2ce51c: `touch` passes with room to spare, no other check changes)
   Today the ground's shader paints a rectangle of 0.92 x 0.40 round a board of 0.88 x 0.22, fully dark right up to its edge. In f9 f31 f249 f327 f425 one sees a dark mat on the snow beside and behind the board, as if the
   board hovered over it. That was my fault: my check had taken the dark rim of the original's board for shade and asked for far too much. Measured properly, L darker than the snow further down, at 1 2 4 6 9 13 18% of the
@@ -2674,6 +2674,13 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   - `touch` is new for the board (three numbers, each beside the original's: the line 1 to 3% below the edge, what is left at 7 to 10%, and the snow 4 to 10% beside the board's ends). `CLOTH=1 node tools/film.mjs check` prints them.
   Done when: `check` passes `touch`, `soft`, `shade`, `ground`, `jump`; stills f9 f31 f84 f249 f327 f425 f492 looked at LARGE round the board beside the original: no dark patch beside or behind the board, a thin soft line right at its
   lower edge.
+  NOTE session 228: DONE - the ground shader's board contact is now the stadium outline of the board's own
+  underside (centre, along/across axes, half length/width from five post-trick world points in main.js;
+  edge heights h0/slopes/tip-start; camera reach 0.030*level/height clamped 0.08..0.45, across 0.05),
+  strength 0.90 e^-d e^(-lift/0.06) fade (scene.js uBoardTL/TH/Cam). The old 0.92x0.40 mat is gone. Fresh
+  check out/check-t31-run1.log: ALL 67 PASS - touch (5 of 67 beside-board, cap 13), soft, shade, ground,
+  and colour too (f49 17.1 -> 17, the mat had been darkening f49's snow). Stills f9 f31 f84 f249 f327
+  f425 f492 looked at large round the board beside the original: thin soft line at the lower edge, no mat.
 - [ ] **T18g The rider in the close-ups.** (added from outside the loop by Claude, 26 December; tried in a copy, all checks of head, jacket and boots pass with these numbers) Look at f39 f47
   f126 f222 f345 f504 large beside the original. Units of `capybara.js`, 0 0 is the middle of the head (head box 0.404 wide):
   - The hood opens like an EGG, widest at the cheeks, not like a ring. Half width at height y: -0.176 0.014, -0.164 0.062, -0.140 0.102, -0.096 0.137, -0.040 0.147, 0 0.145, 0.046 0.135, 0.081 0.118,
