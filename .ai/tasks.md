@@ -3125,7 +3125,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   out/check-t48-s269.log) and then REVERTED it on the same instruction - the recipe and the probes are in
   out/t48-*.js / out/t48-place.mjs should the wall ever be reopened. Everything else in the done-when holds
   (twelve frames re-looked in s267, 426/435/450 again in s268).
-- [ ] **T49 Head and board exactly where the original has them: one table instead of a dozen channels.** (added from outside the loop by Claude, 27 December; tried with exactly these numbers on your newest code: all checks pass but
+- [~] **T49 Head and board exactly where the original has them: one table instead of a dozen channels.** (added from outside the loop by Claude, 27 December; tried with exactly these numbers on your newest code: all checks pass but
   `feet`, see "Done when"; the code is yours) I have measured for every key frame up to f525 where the head and the board are in the original's picture, how large they are and how the board is turned. Until now place, crouch, lean and
   board came from many channels that met the head only. With this table the board lies on the snow in every frame and he stands as in the original, also in the turn on one end of the board (f192 to f204) and in the jump (f346 to
   f360). `check` has a new rule `pose` for it: five points of the deck, each at most 9% of its length away from where the original has it, in all but 6 key frames. It is red until this task is done.
@@ -3160,6 +3160,10 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   Done when: `check` passes everything, `pose` and `ground` too; only `feet` may be red for now, with at most 12 of 95 (your jacket is wider and longer than the original's; T50 has the new clothes). f21 f66 f84 f102 f114 f156 f180 f192
   f194 f196 f198 f201 f204 f231 f300 f333 f393 and every frame from f341 to f360 looked at large beside the original: the board stands, turns and tips as there, the boots point as there, his head looks where it looks there. Then S07 and
   S10 frame by frame: nothing jumps from one frame to the next.
+  NOTE session 273: RECON ONLY, no code yet. Baseline confirmed out/check-t49-s273-base.log (67 PASS +
+  pose FAIL 76/98, feet 7/95). All the measurements, the gate mechanics and the implementation plan
+  (data tables, placement recipe, board shape, boot rule, effects) are in .ai/handoff.md "Next step".
+  Nothing of T49 is on disk yet; start with scripts/make-t49-data.mjs -> src/pose.js.
 - [ ] **T50 His clothes: jacket, sleeves, trousers, boots, and the tall boots of S01 and S02.** (added from outside the loop by Claude, 27 December; tried with exactly these numbers: all checks pass, `feet` too; the code is yours) Look at f31 f39 f78 f180 f264 f487 large: the original wears a smooth jacket, not a
   stack of rolls. Units of the rider's model, y up from the soles; his head is 0.404 wide.
   - JACKET: a soft barrel, half width at height y: 0.146 at 0.185 | 0.155 0.210 | 0.159 0.260 | 0.157 0.320 | 0.151 0.375 | 0.137 0.425 | 0.114 0.462 | 0.088 0.487 | 0.060 0.500, from front to back 0.86 times that. Four sewn seams at y 0.262 0.310 0.358 0.404, only 0.0008 deep and 0.0085 wide: you hardly see them. One deeper line

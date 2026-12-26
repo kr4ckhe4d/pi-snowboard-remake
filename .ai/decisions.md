@@ -5146,3 +5146,10 @@ S14 f477 row width -> T21 review.
   67 PASS + pose (T49's) = the baseline parity line.
 - A syntax slip mid-session (a python delete that ate the spec objects' closing brace in s15.js)
   was caught by the next still render ("SyntaxError: Unexpected token ';'"); fixed and re-verified.
+- s273 (T49 recon session): no code decision needed beyond the plan; the task's placement recipe
+  was verified against the tool's own math before writing it down: deckWas's rotation equals
+  camera.quaternion * Euler(roll, turn, pitch, 'YZX') exactly, and the root scale S cancels in the
+  pose gate's projection (D = S*FP/scale), so the gate measures only orientation + the five
+  canonical deck points, not geometry. The deck gate's rise clause (0.06-0.135 of length) cannot
+  be met with the old 0.53 slope once the bend starts at 0.325 (rise ~0.05) - the new board needs
+  a steeper tip slope (~0.7) or a shorter blend; measured in the handoff section 6.
