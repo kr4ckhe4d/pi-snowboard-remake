@@ -15,7 +15,7 @@ export default {
     // under the board); edge/lat/turb/push halved so the fan stays under the board
     burst: [{ f: 167, n: 90, life: 10, size: 0.24, push: 0.9, lift: 1.2, grav: 4.5, op: 0.4, edge: 0.45, lat: 0.35, turb: 0.7, ground: true, seed: 62 }],
   },
-  cast: ["rider", "bauble"],
+  cast: ["rider", "bauble", "banner2026"],
   fov: 36,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
@@ -39,7 +39,20 @@ export default {
   // the bauble now goes behind him at 157 and peeks at his right
   // T18f s216: the leg also pushed the bauble back (z -5.5..-5.6) so its left bulge cannot poke
   // in front of the rider's right arm (the front gate read 20-37% hide at 158/160)
-  place: { bauble: track([[135, [-0.3, 0, -4.85]], [156, [-0.3, 0, -4.85]], [157, [0.5, 0, -5.5]], [160, [0.9, 0, -5.6]], [162, [1.25, 0, -5.4]], [166, [2.6, 0, -4.6]]]) },
+  place: {
+    bauble: track([[135, [-0.3, 0, -4.85]], [156, [-0.3, 0, -4.85]], [157, [0.5, 0, -5.5]], [160, [0.9, 0, -5.6]], [162, [1.25, 0, -5.4]], [166, [2.6, 0, -4.6]]]),
+  },
+  // T40: the 2026 gate small in the mid-ground ahead, as the original shows it at 135-165 (the
+  // measured table is T44's S06 row: frame, foot x, foot y, width in px). src/scenery.js stands
+  // it on the snow under this shot's own camera ray through the foot (at most 24 m deep, so the
+  // trees never hide it) and sizes it from the width; from f166 it waits far below the snow. The
+  // remake's S06 camera does not pan (the background sweep lives in the camera-hung turn group),
+  // so no static world place can follow the original's pan - the helper re-solves the foot pixel
+  // every frame instead. keys.json has no banner box in S06 and the cloth is ~0.3% of the frame,
+  // under the `extra` line's 1%, so no gate measures it.
+  scenery: {
+    banner2026: { w: 1.81, table: [[135, 355, 566, 106], [138, 348, 556, 100], [144, 319, 538, 102], [150, 302, 514, 97], [156, 371, 537, 98], [159, 456, 579, 99], [162, 490, 632, 100], [165, 492, 730, 100]] },
+  },
   rider: {
     // T15p: headLift - the derived head place (unifyRider puts the head middle on the
     // camera ray through the pre-unify head place); the pos keys were fitted for the old

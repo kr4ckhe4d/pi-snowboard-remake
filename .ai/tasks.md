@@ -2939,7 +2939,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   [526,536] closes and the top-row window [537,674] opens (both designed in T39); the probe counts
   4 of the changing meshes as visible in both cameras (out/t43-stay-cur.json). Mechanism unresolved
   (the tracked feet/heights do not depend on the lobe profile); if stay ever reaches 2, start there.
-- [ ] **T40 The 2026 banner mid-ground in S06.** (found on the T37 done-when stills, s246: at f144-
+- [~] **T40 The 2026 banner mid-ground in S06.** (s255 PARTIAL: src/scenery.js helper + main.js mod.scenery wiring + the S06 table on disk; runtime bug open - the page reports the banner at (0,0,0); no check run; exact next step in handoff) (found on the T37 done-when stills, s246: at f144-
   f156 the original still shows the 2026 banner small in the mid-ground ahead, while the remake does
   not draw it at all in S06 - `objects.banner2026.visible` is false at t=5.0; every gate tolerates
   it today, the place line's miss budget and `extra` only catching extras.) Put the 2026 banner in

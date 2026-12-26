@@ -31,6 +31,7 @@ import { makeFilm } from "./film.js";
 import { shadeFill } from "./shadefill.js";
 import { SNOW_FIELD } from "./snow-field.js";
 import { backgroundGroup, updateBackground, bgCache } from "./background.js";
+import { sceneryAt } from "./scenery.js";
 import SHOT_MODULES from "./shots/index.js";
 
 const W = 720, H = 1280;
@@ -760,6 +761,22 @@ function applyShot(mod, t) {
     extras[name].visible = cast.has(name);
     if (extras[name].visible && !mod.place?.[name]) extras[name].position.set(0, 0, 0);
   }
+  // T40/T44: the background things he has already passed, placed by the measured table (frame,
+  // foot x, foot y, width in px); src/scenery.js turns a row into a place (on the snow under the
+  // shot's own camera ray, at most 24 m deep) and a scale (width px x metres per pixel / natural
+  // width). Outside the table's window the thing waits far below the snow, out of the picture.
+  const scen = mod.scenery || {};
+  const scenS = {};
+  for (const [name, spec] of Object.entries(scen)) {
+    const g = objects[name];
+    if (!g) continue;
+    const at = sceneryAt(spec, tf0, camera, spec.w);
+    g.position.set(at.p[0], at.p[1], at.p[2]);
+    if (extras[name]) extras[name].position.set(at.p[0], at.p[1], at.p[2]);
+    g.visible = cast.has(name) && at.on;
+    if (extras[name]) extras[name].visible = cast.has(name) && at.on;
+    scenS[name] = at.on ? at.s : 1;
+  }
   // T03d2: per-shot prop scale. The map props (S16/S17 house, wreath, banners) read at another
   // scale than the world shots; every frame every object gets its scale back from the shot, so
   // nothing leaks. Banner cloths scale about their own centre (userData.clothParts) so the
@@ -770,7 +787,7 @@ function applyShot(mod, t) {
   // their full map size as the camera climbs; the gates carry their own size tracks instead
   const mf = mod.mapScale ? (typeof mod.mapScale === "function" ? mod.mapScale(tf0) : mod.mapScale) : 1;
   for (const [name, g] of Object.entries(objects)) {
-    const raw = scl[name];
+    const raw = scenS[name] !== undefined ? scenS[name] : scl[name];
     const s = typeof raw === "function" ? raw(tf0) : (raw ?? 1);
     if (name === "banner2026" || name === "banner2027" || name === "wreath") {
       // T15h1: on the map the cloth stands taller (mod.clothY) so a leaning cloth shows the

@@ -4861,3 +4861,5 @@ S14 f477 row width -> T21 review.
   EOW/top-row window handoff). Do not "fix" by moving the windows - they are T39's join.
 - Residual accepted: the remake's under-fringe is a touch denser/spikier than the original's soft
   green edge (lobe counts are the task's typed ones; fringe count per layer is T38's formula).
+
+- s255 T40: Claude's T44 recipe replaced my per-frame world place track for the S06 gate (a track with a free root y floats the post foot against the sky; the helper keeps the foot on the snow / at the horizon rise). The helper is general (T44 reuses it); the S06 foot pixels sit at the horizon, so a capped ray keeps its height at the 24 m cap (fy0 deviation) or the gate hides behind the rider. Runtime bug open at session end (banner at (0,0,0)); diagnosis steps in handoff.
