@@ -679,8 +679,15 @@ export function lookMaterials(look) {
   for (const p of PARTS) mats[p].userData.fogKeep = true;
   // T53 s292: the map snow carries a little more of the blue-gray fill (0.04): the creases
   // between the cushions read lavender-gray like the original's instead of neutral gray
-  mats.snow.userData.fillT = look === "dark" ? 0.02 : look === "map" ? 0.028 : 0.05;
-  mats.snow.userData.fillCol = look === "map" ? "#b4a294" : "#9a9793";
+  // T69b2 s326: the fill color is lavender, not the task's warm #b4a294 - the f594 shade bands
+  // read warm (B-R +12 where the original's read +20..+27) because the warm fillEm is the floor
+  // of the deep creases; the same fillT luminance with a cool color cools the shade without
+  // moving the lit side (the albedo cut cancels the fill there by design). s326 r3: the creases
+  // then read B +29 over the original's, and the crease IS the fillEm (its albedo path is ~20
+  // units), so fillT 0.028 -> 0.020 scales the floor onto the original's (54,55,68); the mid
+  // bands lose only the emissive share (~4) and the albedo cut lifts the lit side back
+  mats.snow.userData.fillT = look === "dark" ? 0.02 : look === "map" ? 0.020 : 0.05;
+  mats.snow.userData.fillCol = look === "map" ? "#9a94b8" : "#9a9793";
   MAT_CACHE.set(look, mats);
   return mats;
 }
