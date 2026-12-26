@@ -8,10 +8,10 @@ import { mat, withLabel } from "./props.js";
 import { makeCanvas, toTexture, drawSnowflake, drawSprig, textCanvas } from "./canvas.js";
 
 // T15d: albedo retune (things gate): the bands were too light
-const CRIMSON = "#480328";
+const CRIMSON = "#6a0a30";
 // T15j batch 2 round 2: the bauble is glass (clearcoat) - reflections lift the whole ball, so a
 // darker olive only widened the extra (#8f8a50); back to the batch-1 green.
-const GREEN = "#3f6a3e";
+const GREEN = "#45684a";
 const GOLD = "#8a5248";
 
 function ballTexture() {
@@ -28,11 +28,11 @@ function ballTexture() {
   const band = (v0, v1) => {
     g.fillStyle = GREEN;
     g.fillRect(0, v0 * h, w, (v1 - v0) * h);
-    const n = 16;
+    const n = 20;
     for (let i = 0; i < n; i++) {
       const x = ((i + 0.5) / n) * w;
       const y = ((v0 + v1) / 2) * h;
-      const s = h * 0.05;
+      const s = h * 0.042;
       const k = i % 4;
       if (k === 0) drawSnowflake(g, x, y, s * 1.5, GOLD);
       else if (k === 1 || k === 3) {
@@ -50,14 +50,14 @@ function ballTexture() {
       }
     }
   };
-  band(0.205, 0.345);
-  band(0.655, 0.795);
-  line(0.185, 0.205);
-  line(0.345, 0.365);
-  line(0.635, 0.655);
-  line(0.795, 0.815);
+  band(0.27, 0.41);
+  band(0.59, 0.73);
+  line(0.25, 0.27);
+  line(0.41, 0.43);
+  line(0.57, 0.59);
+  line(0.73, 0.75);
   // rows of upright fir sprigs above and below the bands, with dots between
-  for (const v of [0.13, 0.87]) {
+  for (const v of [0.19, 0.81]) {
     const n = 16;
     for (let i = 0; i < n; i++) {
       const x = ((i + 0.5) / n) * w;
@@ -80,7 +80,7 @@ export function makeBauble() {
   const p = new THREE.Group();
   p.scale.setScalar(0.83);
   g.add(p);
-  const ballMat = new THREE.MeshPhysicalMaterial({ map: ballTexture(), roughness: 0.4, clearcoat: 0.25, clearcoatRoughness: 0.4 });
+  const ballMat = new THREE.MeshPhysicalMaterial({ map: ballTexture(), roughness: 0.5, clearcoat: 0.12, clearcoatRoughness: 0.5 });
   // T15j: keep the band albedo (noCut) with a low fill floor so the crimson/olive bands read under
   // sun and shade instead of being lifted to one bright cluster by the fill + clearcoat.
   ballMat.userData.noCut = true;
@@ -89,10 +89,10 @@ export function makeBauble() {
   ball.position.y = 0.38;
   p.add(ball);
 
-  const gold = mat("#c29f33", 0.4, 0.4);
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.1, 0.11, 12), gold.clone());
+  const gold = mat("#7d5c28", 0.45, 0.4);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.1, 0.09, 12), gold.clone());
   cap.material.flatShading = true;
-  cap.position.y = 0.8;
+  cap.position.y = 0.79;
   const collar = new THREE.Mesh(new THREE.TorusGeometry(0.098, 0.012, 8, 20), gold);
   collar.rotation.x = Math.PI / 2;
   collar.position.y = 0.75;
@@ -105,7 +105,7 @@ export function makeBauble() {
     map: toTexture(textCanvas(TEXTS.bauble, { aspect: (0.385 * 2.2) / 0.3, color: "#ffffff" })),
     transparent: true, toneMapped: false, depthWrite: false, side: THREE.FrontSide,
   });
-  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.385, 0.385, 0.3, 32, 1, true, -1.1, 2.2), tagMat);
+  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.385, 0.385, 0.22, 32, 1, true, -1.1, 2.2), tagMat);
   tag.position.y = 0.38;
   p.add(tag);
 
