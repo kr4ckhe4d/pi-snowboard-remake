@@ -30,13 +30,14 @@ export default {
   light: {
     sunPos: [-9.4, 6.4, 3.0], sunInt: 3.487, sunColor: "#ffdec9",
     fillPos: [1.5, 4, 9], fillInt: 1.10, fillColor: "#fff0e6",
-    skyInt: 0.479, skyColor: "#70b1ff",
-    hemiInt: 0.504, hemiColor: "#85bfff", hemiGround: "#77a5dc",
-    ambInt: 0.148, ambColor: "#9ed2ff",
-    sunShadow: 0.95, skyShadow: 0.3,
+    skyInt: 0.62, skyColor: "#70b1ff",
+    hemiInt: 0.72, hemiColor: "#85bfff", hemiGround: "#77a5dc",
+    ambInt: 0.20, ambColor: "#9ed2ff",
+    sunShadow: 0.95, skyShadow: 0.28,
   },
-  // T38: the wobble that makes the sun's shadows soft is wider on the map (0.09, not 0.021)
-  sunWobble: 0.09,
+  // T38: the wobble that makes the sun's shadows soft is wider on the map (T53 s292: 0.13, the
+  // wedge edges read hard against the original's soft streaks)
+  sunWobble: 0.13,
   // T39: the plain #5a6a7d sky for the WHOLE shot (after f536 the sky is out of frame - the
   // original's f537 is all snow - so one constant line, no track); top = horizon = no clouds
   sky: { top: "#5a6a7d", hor: "#5a6a7d", cloudAmt: 0 },

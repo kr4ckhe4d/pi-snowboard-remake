@@ -168,9 +168,11 @@ const SECT_STRAIGHT = [
   [0.68, 1.80, 1.55, 1.38], [0.86, 1.50, 1.41, 1.37], [1.05, 0.84, 0.83, 0.85],
   [1.23, 0.79, 0.81, 0.85], [1.41, 0.78, 0.82, 0.87], [1.6, 0.90, 0.93, 0.97], [1.9, 1, 1, 1],
 ];
+// T53 s292: the windings' factors deepened by 0.9 - at the task's numbers the painted line probed
+// 10-15/255 lighter than the original's soft dark line at f553 (x352-368, y428); the edges stay 1
 const SECT_WIND = [
-  [-1.9, 1, 1, 1], [-1.45, 0.94, 0.93, 0.95], [-0.95, 0.82, 0.83, 0.86], [-0.48, 0.74, 0.74, 0.77],
-  [0, 0.74, 0.74, 0.77], [0.48, 0.79, 0.80, 0.83], [0.95, 0.90, 0.91, 0.95], [1.45, 0.98, 0.97, 1],
+  [-1.9, 1, 1, 1], [-1.45, 0.85, 0.84, 0.86], [-0.95, 0.74, 0.75, 0.78], [-0.48, 0.67, 0.67, 0.70],
+  [0, 0.67, 0.67, 0.70], [0.48, 0.71, 0.72, 0.75], [0.95, 0.81, 0.82, 0.86], [1.45, 0.88, 0.87, 0.90],
   [1.9, 1, 1, 1],
 ];
 // the strip is built with a point every .1 of p
@@ -320,6 +322,9 @@ function buildBanks(path) {
   }
   const R = rows.length;
   const n9 = softNoise(5301, 9), n26 = softNoise(5302, 26), n62 = softNoise(5303, 62);
+  // T53 s292: a short-scale lump (120 steps a metre) so the crest reads as a run of crusty
+  // mounds like the original's at f528's close range; height only, W stays constant
+  const n120 = softNoise(5304, 120);
   const base = new Float32Array(R * AC * 3);
   const meshes = [];
   for (const side of [-1, 1]) {
@@ -343,8 +348,11 @@ function buildBanks(path) {
       // the lumps the ridge sinks under the snow and the painted band and each segment end
       // reads as a tooth at 4x (seen on f537/f546/f553). The same formula remapped onto
       // 0.5..1 keeps its wandering but the ridge stays one continuous low bank.
-      const raw = 0.30 + 0.75 * n9(s) + 0.55 * (n26(s) - 0.4) + 0.30 * (n62(s) - 0.5);
-      const lumps = 0.5 + 0.5 * Math.min(1, Math.max(0, (raw - 0.05) / 1.48));
+      const raw = 0.30 + 0.75 * n9(s) + 0.55 * (n26(s) - 0.4) + 0.30 * (n62(s) - 0.5) + 0.34 * (n120(s) - 0.5);
+      // T53 s292: the swing raised to 0.35..1.10 - at 0.5..1 the ridge read as one smooth pipe
+      // at f528's close range; the original's bank is a run of loose mounds (height lumps only,
+      // W still constant, so no teeth)
+      const lumps = 0.35 + 0.75 * Math.min(1, Math.max(0, (raw - 0.05) / 1.48));
       for (let j = 0; j < AC; j++) {
         const v = j / (AC - 1);
         const lat = v * 1.9 * W * wgt;
@@ -389,9 +397,15 @@ function buildBanks(path) {
     let uKcur = 1;
     m.onBeforeCompile = sh => {
       sh.uniforms.uK = { value: uKcur };
+      // T53 s292: the banks end where the furrow's near end is. Past the 2027 gate the original
+      // shows plain snow; our unclipped banks left two hard white rails below the gate (f553)
+      sh.uniforms.uEndZ = { value: 28.4 };
       sh.vertexShader = sh.vertexShader
-        .replace("#include <common>", "#include <common>\nattribute vec3 aOff;\nattribute vec3 aBase;\nuniform float uK;")
-        .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed += aOff * (uK - 1.0);\ntransformed.y *= uK;\ntransformed.y += aBase.y;");
+        .replace("#include <common>", "#include <common>\nattribute vec3 aOff;\nattribute vec3 aBase;\nuniform float uK;\nuniform float uEndZ;\nvarying vec3 vWPos;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed += aOff * (uK - 1.0);\ntransformed.y *= uK;\ntransformed.y += aBase.y;\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+      sh.fragmentShader = sh.fragmentShader
+        .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nuniform float uEndZ;")
+        .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (vWPos.z > uEndZ) discard;");
       m.userData.shader = sh;
     };
     const mesh = new THREE.Mesh(g, m);
@@ -400,6 +414,7 @@ function buildBanks(path) {
     mesh.frustumCulled = false;
     mesh.userData.thingPart = true;
     mesh.userData.setK = k => { uKcur = k; if (m.userData.shader) m.userData.shader.uniforms.uK.value = k; };
+    mesh.userData.setEndZ = z => { if (m.userData.shader) m.userData.shader.uniforms.uEndZ.value = z; };
     meshes.push(mesh);
   }
   return meshes;
@@ -738,7 +753,7 @@ export function makeTrail() {
     if (sh) sh.uniforms.uEndZ.value = endZ;
     // T53: the banks run full width until f543, then .42 of width and height
     const k = tf >= 543 ? 0.42 : 1;
-    for (const b of banks) b.userData.setK(k);
+    for (const b of banks) { b.userData.setK(k); b.userData.setEndZ(endZ); }
     // T53: from f550 the light in the furrow ends at z 23.72 (the furrow band keeps furrowEnd)
     const lightEnd = tf >= 550 ? LIGHT_END : endZ;
     const share = trailShare(tf);

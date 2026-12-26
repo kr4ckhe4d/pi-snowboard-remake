@@ -327,6 +327,9 @@ float ghash(vec2 c) {
             + (vnoise(vWPos.xz * 42.0) - 0.5) * 0.22 * (1.0 - smoothstep(6.0, 26.0, d))
             + (vnoise(vWPos.xz * 11.0) - 0.5) * 0.08 * (1.0 - smoothstep(10.0, 40.0, d))
             + (vnoise(vWPos.xz * 3.1) - 0.5) * 0.06 * (1.0 - smoothstep(18.0, 60.0, d));
+    // T53 s292: on the closing map the close snow read as sugar dots at f528 while the original's
+    // map snow is smooth with soft bumps; the grain fades out with the map's bump amount
+    g *= 1.0 - 0.65 * uBumpAmt;
     diffuseColor.rgb *= 1.0 + g;
   }
   // T18e: the map snow is not flat - soft bumps brighter on the side of the sun (x (0.7 0.7 0.62))

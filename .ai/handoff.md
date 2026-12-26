@@ -1,81 +1,87 @@
 # Handoff
 
-## Current state (session 291 end)
+## Current state (session 292 end)
 
-**T53 is PARTIAL. All the code work of the s290 list is now on disk and the track teeth are FIXED,
-but NO full `check` has been run since the s291 edits and the done-when frames have NOT been
-looked at. Next session: run the check, then the done-when frames, then judge the spire and the
-shadow wedges by eye.**
+**T53 is DONE and ticked. check 68/68 twice this session (out/check-t53-s292.log after the first
+edit batch, out/check-t53-s292c.log on the FINAL state after the end-row experiment was reverted).
+The seven done-when frames (f528 f532 f538 f544 f553 f560 f618) were looked at large beside the
+original (out/t53/s292f-pair-*.png) and the left/right edges of f553 and f618 at 4x
+(out/t53/s292f-*-4x.png). Next open task: T54 (the ten small presents + the big 2027 gate);
+T55 after it; T56 is the new polish task from this session (end-row band, olive mass, spire knob).**
 
-DONE this session (on top of the s290 state):
-- `src/trail.js`: buildRim (rim + crumbs) DELETED. New `buildBanks(path)` + `softNoise(seed,k)`:
-  two ridge meshes (one per side), rows every 0.02 m along the whole extended path, 16 columns
-  across; #e2d8d6, roughness 1, DoubleSide, shadowSide BackSide, material userData.nofill, mesh
-  userData.thingPart, castShadow + receiveShadow, frustumCulled false. Per row: wgt =
-  smooth01((s-(sStraight-3))/3) (0 on windings, fade over the 3 m behind the straight piece);
-  W CONSTANT 0.076 (deviation, see decisions s291 - the task's 5-waves/m lateral wander made
-  sawtooth teeth); lumps = remap of the task's formula onto 0.5..1; h = .036*sin(pi v)^1.3*lumps
-  (sin(pi v), not v^.62); y = h*wgt - sink(v) - .008*(1-wgt), sink = .006*smooth01((v-.65)/.35);
-  base aBase = wgt*.008*(1-v^3) added in the shader AFTER `transformed.y *= uK` (holds the ridge
-  over the painted band); aOff = lateral*(v*1.9*W*wgt) with `transformed += aOff*(uK-1)`; uK
-  = 1 until f543 then 0.42 (set per frame through mesh.userData.setK).
-- `src/trail.js` furrow band: y 0.012 -> 0.006 (banks' crests stay above the sheet).
-- `src/trail.js` update(): rim/crumbs opacity lines gone; `lightEnd = tf >= 550 ? LIGHT_END :
-  endZ` now feeds the three ribbons and the sparks (the furrow band keeps furrowEnd); banks uK.
-- `src/shots/s16.js`: snowTint ramp end (217,213,211) -> (207,195,193) = #cfc3c1 by f550.
-  `src/shots/s17.js`: snowTint "#cfc3c1".
-- `src/models/tree.js`: spire lathe shade floor 0.35 -> 0.55 (`0.55 + 0.45*sstep(-0.2,0.9,yn)`)
-  - NOT yet re-verified by eye (the s290 pair showed grey spikes).
-- Verified by render: f537/f553 track crops clean (out/t53/s291p-track-*.png); uK shader live
-  (k=0.05 test collapsed the ridge); page loads clean at 4 samples on f537/546/553/618.
+DONE this session (on top of the s291 state):
+- `src/models/tree.js`: cushion shade is now `(0.46+0.54u)*(0.66+0.34i) * mul` (was the raw
+  power `((.10+.90u)(.22+.78i))^1.55`): the raw form reached 0.10-0.31 on in-facing tops and
+  rendered the inner cushions as GREY CHROME DOMES at map distance (the s291 sheets). Inner ring
+  mul 0.80 (task 0.60). Spire shade `0.88 + 0.12*sstep(-0.2,0.9,yn)` (0.35 -> 0.55 -> 0.72 ->
+  0.88: only 0.88 reads white; below that it is a beige knob). Needle lengths 0.05-0.09 /
+  0.035-0.07 (task 0.07-0.15 / 0.05-0.12 read as hard olive teeth at 4x; 0.03-0.065 left no
+  fringe). Map snow fillT 0.04 (was 0.016) so the creases read lavender-gray.
+- `src/trail.js`: banks clipped with the furrow's uEndZ (new uniform + discard in the bank
+  shader, `userData.setEndZ` fed from `update()` with the same `endZ`): unclipped they left two
+  hard white rails below the 2027 gate. SECT_WIND factors x0.9 (0.74 -> 0.67 middle). Bank lumps
+  swing 0.35..1.10 (was 0.5..1) plus a 120-steps-a-metre lump term `n120 = softNoise(5304, 120)`
+  with `+0.34*(n120(s)-0.5)` in `raw`: height-only, W stays constant, f537 re-rendered, NO teeth.
+- `src/scene.js`: ground grain fades on the map: `g *= 1.0 - 0.65 * uBumpAmt;` before
+  `diffuseColor.rgb *= 1.0 + g;` (the close map snow read as sugar dots at f528; uBumpAmt is
+  declared at scene.js:264, before the grain block - keep the order).
+- `src/shots/s16.js` + `s17.js` (ONE constant light line in both): skyInt 0.479 -> 0.62,
+  hemiInt 0.504 -> 0.72, ambInt 0.148 -> 0.20, skyShadow 0.3 -> 0.28, sunWobble 0.09 -> 0.13.
+  The shadow wedge probed (134,147,177) vs the original's (154,161,189) before; after: hue
+  matches, R still ~12 low, lit snow unchanged (218 vs 217).
+- End row (EOW_FIRS): TRIED `look: "map"` for f526-536 and REVERTED to "snowy" - from the side
+  the map look loses the cone silhouette and olive tier bands the original's band has
+  (out/t53/s292g-532-band.png). The band's green saturation is residual = T56.
 
-NEXT SESSION, in this order:
-1. Full `node tools/film.mjs check` (timeout 400, `> out/check-t53-s292.log 2>&1; tail -1`);
-   baseline out/check-t53-base.log = 68/68. Fix anything that fails before judging.
-2. Done-when: stills f528 f532 f538 f544 f553 f560 f618 at samples >= 4, each beside the original
-   (PIL paste recipe in out/t53/), and the left/right edges of f553 f618 at 4x (crops like
-   `r.crop((0,300,180,650))` upscaled LANCZOS). Look at the sheets and name the three biggest
-   differences; fix the biggest.
-3. Spire: crop a tree top at f553 (e.g. still 0553 crop (0,0,200,200) x4) beside the original -
-   the tip must read as a white ball; if still grey lift the floor more (0.65) or paint it like a
-   cushion.
-4. Shadow wedges at f553/f618 edges 4x: pointier/harder than the original's? Only touch if the
-   eyes or a gate say so (the cone numbers are the task's).
-5. The bank's lumps now read as faint mottle at f537 - if the done-when sheets want more visible
-   lumps, raise the lumps swing (remap range) or re-add a LOW-frequency width wander (e.g.
-   .076 + .012*sin(2pi*1.2*s)) and re-render f537 to confirm no teeth; do NOT restore the 5/m
-   sine (teeth, decisions s291).
-6. If everything passes and the sheets look right: tick T53 [x] and continue.
+NEXT SESSION, in order:
+1. `node tools/film.mjs check` once before changing anything (expect 68/68; baseline logs
+   out/check-t53-s292c.log).
+2. T54: the ten small presents from above + the big 2027 gate. Look at f544 f553 f618 at 6x.
+   Residuals this session saw on the gate (fold into T54): at f528 f532 f538 the remake's 2027
+   cloth is a flatter, more saturated red than the original's crimson with its sheen gradient,
+   and its digits read ~20% larger/bolder; the posts are thicker. The gate's place/size lines
+   PASS, so this is look-only polish.
+3. T56 (new): end-row band white + olive mass on the map trees + spire knob. Recipes:
+   out/t53/s292g-532-band.png (band stacked), out/t53/s292f-553-R4x.png (trees at 4x).
 
 ## What is done (history, newest first)
 
-- s291: T53 partial - banks built and teeth eliminated (isolation renders out/t53/s291*.png),
-  LIGHT_END wired, snowTints #cfc3c1, spire floor lifted; no check run.
-- s290: T53 partial - new map tree geometry/materials/tint + nosh, shadow stand-ins module wired,
-  end row snowy, trail section tables/lateral flip/#cfc3c1/end fade/FURROW_END.
-- s289: T52 DONE. s288: T52 partial. s287: T51 DONE. s285: T46 DONE. s284: T45 DONE. s282: T50 DONE. s278: T49 DONE.
+- s292: T53 DONE - cushion/spire shades floored, banks clipped at the furrow end, windings
+  deepened x0.9, bank lumps raised + short-scale term, map grain faded with uBumpAmt, S16/S17
+  cool light lifted for the wedges, sunWobble 0.13; end-row map-look tried and reverted;
+  check 68/68 on the final state.
+- s291: T53 partial - banks built and teeth eliminated, LIGHT_END wired, snowTints #cfc3c1.
+- s290: T53 partial - map tree geometry/materials/tint + nosh, shadow stand-ins, end row snowy,
+  trail section tables/lateral flip/#cfc3c1/end fade/FURROW_END.
+- s289: T52 DONE. s288: T52 partial. s287: T51 DONE. s285: T46 DONE. s284: T45 DONE.
+  s282: T50 DONE. s278: T49 DONE.
 
 ## Verification state
 
-- Baseline: out/check-t53-base.log = 68/68 (pre-T53). NO check since the s290/s291 edits - the
-  next session MUST run it before judging anything.
-- Stills on disk (4 samples, s291): shots/still/0537 0546 0553 0618 (0553/0618 with the final
-  banks). Pairs: out/t53/pair-553-s291.png, pair-618-s291.png (BEFORE the teeth fix - do not use
-  for judging the track). Track crops: s291p-* are the final state.
+- Baseline: 68/68 (out/check-t53-s292c.log, final state of s292). S16 colour 5.1, S17 4.6
+  (limit 10) - the light lift did not move the gate.
+- Stills on disk (4 samples, final code): shots/still/0528 0532 0537 0538 0544 0553 0560 0618.
+  Pairs: out/t53/s292f-pair-*.png; 4x edges s292f-{553,618}-{L,R}4x.png; band stack
+  s292g-532-band.png; tree 3x s292d-tree-3x.png; track crops s292f-528-track.png /
+  s292f-537-track.png.
 
 ## Carry-forward gotchas (still apply)
 
-- **T53/banks: the ridge's W must stay near-constant (lateral wander -> sawtooth teeth); the
-  lumps remap 0.5..1 and sin(pi v) profile are load-bearing for a clean ridge; the band at 0.006
-  and the aBase/sink keep the ridge off the ground and band planes; shadowSide BackSide or the
-  ridge self-shades. The uK trick: position holds the k=1 shape, aOff the variable lateral part,
-  aBase added after y *= uK.**
-- **T53: the stand-in material writes neither colour nor depth (colorWrite/depthWrite false) and
-  carries thingPart; the disc casts with shadowSide DoubleSide, the cone stays default (back
-  faces). Map trees wear nosh: 1. The gates keep their own cast until f543 (decision s290). The
-  instanceColor tint lives on the snow and fir InstancedMeshes only.**
+- **T53/map trees: the cushion shade's floors (0.46/0.66 split) and the inner ring's 0.80 mul are
+  load-bearing - the raw task power renders grey chrome domes; the spire needs 0.88 to read
+  white; the needle fringe needs the middle length range (task lengths = teeth at 4x, half of
+  them = no fringe). The olive MASS between the cushions is still sparse vs the original (T56).**
+- **T53/banks: W stays CONSTANT 0.076 (lateral wander -> sawtooth teeth); the lumps swing
+  0.35..1.10 plus the 120/m term are HEIGHT-only; sin(pi v) profile; band at 0.006; aBase added
+  after y *= uK; shadowSide BackSide; and the banks now discard z > uEndZ like the furrow -
+  do not remove that clip (it is what keeps the two white rails off the snow below the gate).**
+- **T53: the stand-in material writes neither colour nor depth and carries thingPart; the disc
+  casts with shadowSide DoubleSide, the cone stays default. Map trees wear nosh: 1. The gates
+  keep their own cast until f543. The instanceColor tint lives on the snow and fir InstancedMeshes
+  only.**
 - **T53/trail: vColor is vec4 (USE_COLOR_ALPHA) in one compiled furrow program - any fragment
-  injection that touches vColor must cast vec3(vColor).**
+  injection that touches vColor must cast vec3(vColor). The ground grain fade uses uBumpAmt,
+  declared before the grain block in scene.js - keep the order.**
 - **T52: s0102bg groups must hide the OTHER shot's group every applyShot. Tree sy from top y and
   sx from width are separate. The balls' emissive material is load-bearing. Hill vertex colours
   rewritten every frame in view space - out of MAT_CACHE.**
@@ -117,7 +123,8 @@ NEXT SESSION, in this order:
 - reference/ UNTRACKED; keys.json frames 720x1280 PORTRAIT; `absent` [[banner2027,488,496]];
   frames 141/378 no keys boxes; 526 only banner2027; keys f399 horizon 0.15; far boxes under
   `far`. Lit windows per thing in the old handoff - pick UNLIT frames for probes. banner2027 is
-  LIT [508,525] - the digits glow in S15 from f508.
+  LIT [508,525] - the digits glow in S15 from f508. map.json trail is PICTURE pixels (720x1280);
+  unproject with unprojectSnow for world.
 - Tree model: spruce firTip/quarter/notch pin the CLOSE model; GEO_CACHE keyed variant|lightsOut
   (geometry edits need reload); applyTreeShot scales the SHARED snowy/dark/glow/lit fir colours
   per shot (map look is NOT in its list). The map geometry is seeded 809/811.
@@ -148,8 +155,9 @@ NEXT SESSION, in this order:
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-t53-base.log (68/68 baseline). out/t53/ has the pair/edge recipes and the s291
-  isolation renders (s291n-smooth.png = clean, s291o-W.png = teeth from W sine - the evidence).
+- out/check-t53-s292c.log (68/68 final). out/t53/ has the pair/edge/band recipes and the s292
+  renders (s292f-* final pairs and 4x edges, s292g-* band stack, s292f-537-track.png no-teeth
+  proof).
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(
   504/30, { samples: 1 }); const cv = document.querySelector('canvas'); const gl =
   cv.getContext('webgl2'); const px = (x,y) => { const b = new Uint8Array(4); gl.readPixels(x,
@@ -158,7 +166,8 @@ NEXT SESSION, in this order:
   readPixels y flipped). The map shadow group is a scene child (makeMapShadows). window.__trail
   = trail handles.
 - Side-by-side composites: PIL paste original (0,0) + still (w,0); pairs in one png read in a
-  single tool call; 4x edge crops: crop((0,300,180,650)) style boxes upscaled LANCZOS.
+  single tool call; 4x edge crops: crop((0,300,180,650)) style boxes upscaled LANCZOS. Scripts:
+  out/t53/pairs-s292.py.
 - STILL FILES ARE ZERO-PADDED (shots/still/0553.jpg) while reference/frames are NOT (553.jpg).
 
 ## Measurement loop (carry forward)
@@ -178,10 +187,13 @@ NEXT SESSION, in this order:
 
 ## Failed / closed levers (do not retry blind)
 
+- s292: the end row with look "map" reads as lumpy white columns from the side - no cone, no
+  olive tier bands; reverted. Do not retry without a new idea for the band (T56's lever is a
+  per-instance tint or heavier skirt on the snowy look, not the look swap).
+- s292: needle lengths at the task's 0.07-0.15 render as hard olive teeth at 4x; below 0.035 the
+  fringe disappears. The middle range is the window.
 - s291: the bank's W five-waves-per-metre lateral wander renders as sawtooth teeth at 4x - closed,
-  W stays constant unless a LOW-frequency wander is re-verified with an f537 render. The teeth
-  were NOT shadows, NOT the band, NOT the ground lumps, NOT z-fighting with the snow plane (all
-  isolated: out/t53/s291d/h/j/k). Do not re-open without a failing gate.
+  W stays constant unless a LOW-frequency wander is re-verified with an f537 render.
 - s290: the furrow fragment fade must cast vec3(vColor) (USE_COLOR_ALPHA program); do not "simplify".
 - s289: T52 residuals ACCEPTED, do not re-open without a failing gate: S01 tree pillow/needle
   paleness, S01 snow far 9/21 + S02 snow far 49 cells, S02 black/streaks, ML/MR sky corners unfitted.

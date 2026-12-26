@@ -5416,3 +5416,33 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   snow (y=0 edge was coplanar with the ground); shadowSide BackSide on the banks. Spire shade
   floor 0.35 -> 0.55. s16 snowTint ramp end and s17 snowTint -> #cfc3c1. LIGHT_END wired into
   the three ribbons and the sparks from f550.
+- s292 T53: the cushion shade becomes (0.46+0.54u)*(0.66+0.34i) and the inner ring keeps 0.80 of
+  it (task 0.60): the raw power ((.10+.90u)(.22+.78i))^1.55 reached 0.10-0.31 on in-facing tops
+  and rendered the inner cushions as grey chrome domes in the middle of every tier at map
+  distance (done-when sheets f553/f618); the floored, split form keeps every cushion white on
+  top and the dark only underneath and in the gaps.
+- s292 T53: spire shade 0.88 + 0.12*sstep (was 0.55): 0.35/0.55/0.72 all still read as a beige
+  cone knob at 3x; at 0.88 the tip reads white like the original's.
+- s292 T53: needle lengths 0.05-0.09 / 0.035-0.07 (task 0.07-0.15 / 0.05-0.12): the task's
+  literal lengths spike out as hard olive teeth at 4x, and 0.03-0.065 (first try) left no fringe
+  at all; the middle range reads as the original's soft ruff. The olive MASS between the
+  cushions stays sparser than the original's - residual, T56.
+- s292 T53: the banks get the furrow's uEndZ discard: unclipped they left two hard white rails
+  below the 2027 gate (f553) where the original shows plain snow; the track now ends at the gate.
+- s292 T53: the windings' section factors x0.9 (0.74 -> 0.67 in the middle): at the task's
+  numbers the groove probed 10-15/255 lighter than the original's soft dark line at f553
+  (x352-368, y428); the edges stay 1.
+- s292 T53: S16/S17 light: skyInt 0.479->0.62, hemiInt 0.504->0.72, ambInt 0.148->0.20,
+  skyShadow 0.3->0.28: the shadow wedge probed (134,147,177) against the original's
+  (154,161,189); after the lift the hue matches and the lit snow is unchanged (218 vs 217).
+  sunWobble 0.09->0.13 for softer wedge edges.
+- s292 T53: the ground grain fades with uBumpAmt (g *= 1 - 0.65*uBumpAmt): at f528's close range
+  the map snow read as sugar dots; the original's map snow is smooth with soft bumps. Only
+  S16/S17 lose grain, the world shots keep theirs.
+- s292 T53: the banks' lumps swing 0.35..1.10 (was 0.5..1) plus a 120-steps-a-metre lump term:
+  at 0.5..1 the ridge read as one smooth pipe at f528; height-only modulation with W constant,
+  re-rendered f537 to confirm no teeth.
+- s292 T53: the end row (EOW_FIRS, f526-536) was TRIED with look "map": from the side it loses
+  the cone silhouette and the olive tier bands the original's band trees have (lumpy white
+  columns instead); REVERTED to the task's snowy look. The green saturation of the band and the
+  sparse olive mass on the map trees are residuals, handed to T56.

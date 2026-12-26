@@ -619,7 +619,9 @@ export function lookMaterials(look) {
   mats.snow.vertexColors = true;
   // T18a step 7: the haze (scene.fog 25..900) is for the trees and the hills only
   for (const p of PARTS) mats[p].userData.fogKeep = true;
-  mats.snow.userData.fillT = look === "dark" ? 0.02 : look === "map" ? 0.016 : 0.05;
+  // T53 s292: the map snow carries a little more of the blue-gray fill (0.04): the creases
+  // between the cushions read lavender-gray like the original's instead of neutral gray
+  mats.snow.userData.fillT = look === "dark" ? 0.02 : look === "map" ? 0.04 : 0.05;
   mats.snow.userData.fillCol = look === "map" ? "#8c93ac" : "#9a9793";
   MAT_CACHE.set(look, mats);
   return mats;
@@ -661,7 +663,13 @@ export function mapTreeGeometry(bFlag = 0) {
   const cushShade = (y, o, mul) => {
     const u = sstep(-0.12, 0.83, y);
     const i = Math.min(1, Math.max(0, (o + 0.95) / 0.95));
-    return Math.pow((0.10 + 0.90 * u) * (0.22 + 0.78 * i), 1.55) * mul;
+    // T53 s292: two floors. The raw power reached 0.10-0.3 on the in-facing tops and the inner
+    // cushions rendered as grey chrome domes at map distance (the done-when sheets of f553/618);
+    // with a pure floor the cushions then read as flat scallops with a bright outer rim. The
+    // height term and the outward term are now separate soft factors: the top of a dome stays
+    // white wherever it faces up, only the underside and the gaps go dark
+    const sh = (0.46 + 0.54 * u) * (0.66 + 0.34 * i);
+    return sh * mul;
   };
 
   // one cushion: a squashed ball (A along the edge, B outwards, half height H), the surface
@@ -721,7 +729,10 @@ export function mapTreeGeometry(bFlag = 0) {
       const f = rng.range(0.7, 1);
       const ai = rng.next() * TAU;
       const Ai = A * f, Bi = Ai * rng.range(0.92, 1.22);
-      cushion(ai, T.edgeR(ai) - 2 * A, T.h + 0.08, Ai, Bi, 0.60 * Ai, rng.range(0.90, 1) * 0.60);
+      // T53 s292: the inner ring keeps 0.80 of the shade, not 0.60: at 0.60 with the raw power
+      // it was the grey dome in the middle of every tier; 0.80 over the floored shade it reads
+      // as a shaded cushion like the original's
+      cushion(ai, T.edgeR(ai) - 2 * A, T.h + 0.08, Ai, Bi, 0.60 * Ai, rng.range(0.90, 1) * 0.80);
     }
     // the needles under this tier's edge: single thin triangles looking out and (mostly) down
     const nn = T.r === 0.50 ? 2000 : Math.round((1500 * T.r) / 0.5);
@@ -732,13 +743,16 @@ export function mapTreeGeometry(bFlag = 0) {
       const ry = T.h - 0.045;
       const az = aa + rng.range(-0.8, 0.8);
       const el = rng.range(14, -34) * Math.PI / 180;
-      const len = T.r === 0.50 ? rng.range(0.07, 0.15) : rng.range(0.05, 0.12);
+      // T53 s292: the task's literal lengths (0.07-0.15 / 0.05-0.12) spike out as hard olive
+      // teeth at 4x; the original's fringe is a soft fuzz a third as long (f553/f618 4x sheets)
+      const len = T.r === 0.50 ? rng.range(0.05, 0.09) : rng.range(0.035, 0.07);
       const px = Math.cos(aa) * rr, pz = Math.sin(aa) * rr;
       const wx = -Math.sin(az) * 0.008, wz = Math.cos(az) * 0.008;
       const dx = Math.cos(az) * Math.cos(el), dy = Math.sin(el), dz = Math.sin(az) * Math.cos(el);
       const kk = rng.range(0.7, 1.35);
       npos.push(px - wx, ry, pz - wz, px + wx, ry, pz + wz, px + dx * len, ry + dy * len, pz + dz * len);
       ncol.push(0.40, 0.43, 0.38, 0.40, 0.43, 0.38, 1.1 * kk, 1.12 * kk, 0.95 * kk);
+      // (the tip colour keeps the task's; only the length changed above)
     }
     const ng = new THREE.BufferGeometry();
     ng.setAttribute("position", new THREE.BufferAttribute(new Float32Array(npos), 3));
@@ -762,7 +776,7 @@ export function mapTreeGeometry(bFlag = 0) {
       const yn = (p.getY(i) - 1.57) / 0.21;
       // T53: the spire read GREY at map distance with a 0.35 floor; lift it so the tip reads as
       // a white ball like the original's
-      const sh = 0.55 + 0.45 * sstep(-0.2, 0.9, yn);
+      const sh = 0.88 + 0.12 * sstep(-0.2, 0.9, yn);
       col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = sh;
     }
     g.setAttribute("color", new THREE.BufferAttribute(col, 3));
