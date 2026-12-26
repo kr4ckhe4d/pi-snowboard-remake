@@ -257,7 +257,7 @@ const JUMP_FRAMES = [[167, 184], [346, 360], [503, 516]];
 const smooth01 = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 // T49: the placement reads the measured table; degrees and the scratch vectors it needs
 const DEG = Math.PI / 180;
-const _pq = new THREE.Quaternion(), _pe = new THREE.Euler(), _pv = new THREE.Vector3(), _pv2 = new THREE.Vector3(), _pv3 = new THREE.Vector3(), _pv4 = new THREE.Vector3(), _bi2 = new THREE.Matrix4();
+const _pq = new THREE.Quaternion(), _peq = new THREE.Quaternion(), _pe = new THREE.Euler(), _pv = new THREE.Vector3(), _pv2 = new THREE.Vector3(), _pv3 = new THREE.Vector3(), _pv4 = new THREE.Vector3(), _bi2 = new THREE.Matrix4();
 const spareCam = new THREE.PerspectiveCamera();
 // T49: the frames whose white blobs in front of the board's underside come from the board's
 // MIDDLE instead of the cutting edge (the exception of the spray anchor rule)
@@ -285,7 +285,7 @@ function poseBoardEdge(mod, fk) {
   const FP = spareCam.projectionMatrix.elements[5] * (H / 2);
   const Db = (S * FP) / ps[5];
   _pe.set(ps[8] * DEG, ps[6] * DEG, ps[7] * DEG, "YZX");
-  _pq.copy(spareCam.quaternion).multiply(_pe);
+  _pq.copy(spareCam.quaternion).multiply(_peq.setFromEuler(_pe));
   // the board's point at its own depth, then the root 0.03 S below it along the board's up
   _pv.set(((ps[3] - W / 2) * Db) / FP, ((H / 2 - ps[4]) * Db) / FP, -Db);
   spareCam.localToWorld(_pv);
@@ -1224,7 +1224,7 @@ function applyShot(mod, t) {
     const FP = camera.projectionMatrix.elements[5] * (H / 2);
     const Db = (S * FP) / ps[5], Dh = (S * FP) / ps[2];
     _pe.set(ps[8] * DEG, ps[6] * DEG, ps[7] * DEG, "YZX");
-    _pq.copy(camera.quaternion).multiply(_pe);
+    _pq.copy(camera.quaternion).multiply(_peq.setFromEuler(_pe));
     rider.board.quaternion.copy(_pq);
     rider.board.position.set(0, 0, 0);
     rider.board.scale.setScalar(1);

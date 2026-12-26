@@ -5170,3 +5170,8 @@ stays red by design. The deck gate was re-measured live this session (slab only:
 rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 0.04, from
 0.325, 72 tanh-sampled rings) must be tuned against it, not against estimates.
 - s275: T49 placement code in (capybara.js board/hips/boots/riderCentres + main.js poseAt placement, boot toe rule, edge anchor, poseBoardEdge) but the page throws NaN geometry errors - open, first job next session; effects remainder and the check still open.
+- s276: T49 NaN fixed. Root cause: `_pq.copy(camera.quaternion).multiply(_pe)` passed an Euler to
+  Quaternion.multiply (Euler has no .w -> NaN), in BOTH poseBoardEdge and the placement block.
+  Fix: `_peq.setFromEuler(_pe)` scratch quaternion, `.multiply(_peq.setFromEuler(_pe))`. Probe at
+  f15 now returns bad:[] and finite root/board. Chose setFromEuler over reordering because the
+  task's YZX Euler(roll,turn,pitch) reading is unchanged; only the quaternion conversion was wrong.
