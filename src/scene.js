@@ -251,13 +251,16 @@ vec3 snowFieldKey(float key, float u, float v) {
   return acc;
 }
 // T37: the lumps as brightness - the slope of value noise in a direction, folded for crisp
-// dents (without the fold the snow looks brushed); h is the difference quotient's step
+// dents (without the fold the snow looks brushed). The difference quotient runs over +-0.12 of
+// a NOISE CELL (the two samples are 0.24 cells apart whatever the frequency - h = 0.12/f metres
+// is that displacement); in metres the quotient would grow with f and every folded term would
+// sit on the +-0.35 clamp
 float bandSlope(vec2 P, float f, vec2 d, float rot, float fold) {
   float c = cos(rot), s = sin(rot);
   vec2 dd = vec2(d.x * c - d.y * s, d.x * s + d.y * c);
   float h = 0.12 / f;
   float n0 = vnoise(P * f);
-  float sl = (vnoise((P + dd * h) * f) - vnoise((P - dd * h) * f)) / (2.0 * h);
+  float sl = (vnoise((P + dd * h) * f) - vnoise((P - dd * h) * f)) / 0.24;
   if (fold > 0.5) sl *= clamp((0.5 - n0) * 14.0, -1.0, 1.0);
   return sl;
 }
