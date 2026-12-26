@@ -80,6 +80,37 @@ export function makeBanner(year) {
 export function makeBannerPosts() {
   const g = new THREE.Group();
   const wood = mat(WOOD, 0.9);
+  // T37: the heap at the foot of a post is a MOUND, not a flat plate: a ball of radius 0.15
+  // scaled 1.25 x 0.78 x 1.15, flat below, uneven by folded waves of three sizes (0.16, 0.10
+  // and 0.05 of the radius, about 4, 10 and 21 radians per radius). main.js swaps its material
+  // for a clone of the ground's (userData.mound tags it), so the field colours it too
+  const moundGeo = (() => {
+    const geo = new THREE.SphereGeometry(0.15, 28, 18);
+    const p = geo.attributes.position;
+    const v = new THREE.Vector3();
+    const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i);
+      const theta = Math.atan2(v.z, v.x);
+      let sum = 0;
+      for (const [a, k, ph] of [[0.16, 4, 0.7], [0.10, 10, 2.1], [0.05, 21, 4.0]])
+        sum += a * clamp((0.5 - (0.5 + 0.5 * Math.sin(k * theta + ph))) * 14, -1, 1);
+      const r = 1 + sum;
+      p.setXYZ(i, v.x * r * 1.25, v.y * r * 0.78, v.z * r * 1.15);
+    }
+    for (let i = 0; i < p.count; i++) if (p.getY(i) < 0) p.setY(i, 0); // flat below
+    geo.computeVertexNormals();
+    const n = geo.attributes.normal; // 0.58 straight up + 0.42 their own
+    const nv = new THREE.Vector3();
+    for (let i = 0; i < n.count; i++) {
+      nv.fromBufferAttribute(n, i);
+      nv.set(0.42 * nv.x, 0.58 + 0.42 * nv.y, 0.42 * nv.z).normalize();
+      n.setXYZ(i, nv.x, nv.y, nv.z);
+    }
+    p.needsUpdate = true;
+    n.needsUpdate = true;
+    return geo;
+  })();
   for (const s of [-1, 1]) {
     // T32: the cloth hangs IN FRONT of two thin red-brown posts (x +-0.80, z -0.056) whose ends
     // reach a little beyond them; the posts rise to just above the cloth's upper edge and the
@@ -88,10 +119,9 @@ export function makeBannerPosts() {
     post.position.set(s * 0.80, 0.79, -0.056);
     const ball = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), mat(GOLD, 0.4, 0.35));
     ball.position.set(s * 0.80, 1.625, -0.03);
-    // a little heap of snow at the new foot, half sizes 0.21 x 0.07 x 0.17, middle on the snow line
-    const heap = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 8), mat("#f4f1ea", 0.96));
-    heap.scale.set(1.5, 0.5, 1.2143);
+    const heap = new THREE.Mesh(moundGeo, mat("#f4f1ea", 0.96));
     heap.position.set(s * 0.80, 0, -0.056);
+    heap.userData.mound = true;
     g.add(post, ball, heap);
   }
   return g;

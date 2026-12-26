@@ -28,6 +28,7 @@ import { loadFonts } from "./text.js";
 import { TEXTS, GLOW_NAMES, glowAt } from "./labels.js";
 import { makeFilm } from "./film.js";
 import { shadeFill } from "./shadefill.js";
+import { SNOW_FIELD } from "./snow-field.js";
 import { backgroundGroup, updateBackground, bgCache } from "./background.js";
 import SHOT_MODULES from "./shots/index.js";
 
@@ -44,7 +45,28 @@ renderer.setPixelRatio(1);
 renderer.setSize(W, H, false);
 if (filmMode) document.body.classList.add("film");
 
-const { scene, sun, sky, hemi, fill, amb, ground, rim, contact, setShade } = buildScene();
+const { scene, sun, sky, hemi, fill, amb, ground, rim, contact, setShade, snowFx } = buildScene();
+// T37: the per-shot strength of the snow's lumps and the density of its glints (the task's
+// tables); S16/S17 carry no field and no lumps until T38 gives the map its own light
+const LUMP = { S01: 1, S02: 0.8, S03: 1.1, S04: 0.8, S05: 0.5, S06: 1.1, S07: 0.7, S08: 1.1, S09: 0.3, S10: 1.2, S11: 1.6, S12: 0.6, S13: 0, S14: 0.5, S15: 1.3, S16: 0, S17: 0 };
+const GLINT = { S01: 0.05, S02: 0.05, S03: 0.06, S04: 0.03, S06: 0.12, S07: 0.06, S08: 0.10, S10: 0.03, S11: 0.2, S14: 0.02, S15: 0.15 };
+// T37: one DataTexture per shot's colour field: width 6 (the control points across), height
+// 15 * keys (the rows down, one block of 15 per key), RGBA float, nearest. The data of
+// snow-field.js is key -> col(6) -> row(15) -> ch(3); the texture is row-major over (row, col)
+const fieldTex = new Map();
+for (const [id, entry] of Object.entries(SNOW_FIELD)) {
+  const n = entry.frames.length;
+  const buf = new Float32Array(6 * 15 * n * 4);
+  for (let k = 0; k < n; k++)
+    for (let col = 0; col < 6; col++)
+      for (let row = 0; row < 15; row++)
+        for (let ch = 0; ch < 3; ch++)
+          buf[((k * 15 + row) * 6 + col) * 4 + ch] = entry.data[((k * 6 + col) * 15 + row) * 3 + ch];
+  const tex = new THREE.DataTexture(buf, 6, 15 * n, THREE.RGBAFormat, THREE.FloatType);
+  tex.magFilter = tex.minFilter = THREE.NearestFilter;
+  tex.needsUpdate = true;
+  fieldTex.set(id, tex);
+}
 const camera = new THREE.PerspectiveCamera(34, W / H, 0.1, 600);
 // T05: the sky dome and the air/surface snow live in the main scene; the stage has its own light
 const skyDome = makeSky();
@@ -136,6 +158,31 @@ function applyLight(mod, tf0 = 0) {
   ground.material.color.set(mod.snowTint || SNOW_COLOR).multiplyScalar(mod.snow ?? 1);
   // T30: the rings' clone follows the ground's colour every shot
   if (ringMat) ringMat.color.copy(ground.material.color);
+  // T37: the gate-post mounds wear a clone of the ground's material too
+  if (moundMat) moundMat.color.copy(ground.material.color);
+  // T37: the shadow strengths per shot - the brown stain of the jumps (f169, f512) is the sky
+  // light's shadow where its blue is missing, so S01-S15 keep it at 0; S16/S17 keep 1 until T38
+  sun.shadow.intensity = L.sunShadow ?? 0.5;
+  sky.shadow.intensity = L.skyShadow ?? 1;
+  // T37: the lumps and the glints of this shot
+  snowFx.lump.value = LUMP[mod.id] ?? 0;
+  snowFx.glint.value = GLINT[mod.id] ?? 0;
+  // T37: the picture-space colour field: this shot's texture and the two keys around tf0
+  const fld = SNOW_FIELD[mod.id];
+  if (fld) {
+    snowFx.fieldTex.value = fieldTex.get(mod.id);
+    snowFx.fieldAmt.value = 1;
+    snowFx.fieldH.value = 15 * fld.frames.length;
+    const fr = fld.frames;
+    let k = 0;
+    while (k < fr.length - 2 && tf0 >= fr[k + 1]) k++;
+    const span = fr[k + 1] - fr[k];
+    snowFx.keyA.value = k;
+    snowFx.keyB.value = k + 1;
+    snowFx.keyW.value = span > 0 ? clamp((tf0 - fr[k]) / span, 0, 1) : 0;
+  } else {
+    snowFx.fieldAmt.value = 0;
+  }
   skyDome.setShot(mod, tf0); // T18c: the sky may track its warm horizon glow over the shot
   setShade(mod.id, mod.shadeCol); // T15n: the shot's soft shade patches; T33: per-shot colour
 }
@@ -262,6 +309,7 @@ const ringBright = fo => {
 };
 const lips = {};
 let ringMat = null;
+let moundMat = null;
 {
   // T30: the rings carry the thin dark line at the foot in their vertex colours, so they need a
   // CLONE of the ground material with vertexColors on; same onBeforeCompile (the same contact
@@ -386,6 +434,24 @@ let ringMat = null;
     lips[name] = lp;
   }
 }
+// T37: the gate-post heaps are mounds in a clone of the ground's material without its maps
+// (like ringMat), so the field colours them too; the shared onBeforeCompile gives them the
+// grain, the lumps, the field and the glints for free. clone() may not carry userData, so the
+// nofill tag is set explicitly (shadefill.js skips those materials and the extras ARE filled)
+{
+  moundMat = ground.material.clone();
+  moundMat.map = null;
+  moundMat.normalMap = null;
+  moundMat.onBeforeCompile = ground.material.onBeforeCompile;
+  moundMat.userData.nofill = true;
+  for (const g of Object.values(extras)) g.traverse(o => {
+    if (o.isMesh && o.userData.mound) {
+      o.material = moundMat;
+      o.castShadow = true;
+      o.receiveShadow = true;
+    }
+  });
+}
 // T15o: the stay gate skips the things (F.objects); the extras are the same things' posts and
 // balls drawn beside them (they lean and shrink with the cloth by design), so they carry the
 // same tag and the gate does not count them as trees coming and go
@@ -397,6 +463,13 @@ window.__rig = { modules, rider };
 // T25: debug handle for the contact-shade probe (the gate reads the render, this reads the
 // uniforms main.js writes)
 window.__contact = contact;
+// T37: debug handle for the snow field solver (the field textures and the shared handles;
+// NOT part of the contract)
+window.__snow = {
+  fieldTex,
+  frames: new Map(Object.entries(SNOW_FIELD).map(([id, e]) => [id, e.frames])),
+  fx: snowFx,
+};
 
 // T04: shadows. Everything opaque casts and receives; transparent bits (goggles, label texts)
 // do not cast. The backdrop banks and hills only receive.
@@ -623,6 +696,9 @@ function applyShot(mod, t) {
   if (cam.roll) camera.rotateZ(cam.roll(t));
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld(true);
+  // T37: the UNSHIFTED projection * view for the glints (film.js's lens() shifts the camera
+  // after applyShot and the next applyShot's updateProjectionMatrix() restores it)
+  snowFx.lensPV.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
 
   const cast = new Set(mod.cast);
   rider.root.visible = cast.has("rider");

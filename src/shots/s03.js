@@ -21,6 +21,10 @@ export default {
   // The gift stands ~1.2 m nearer than the rider's head: focus between the two keeps both sharp
   // while the trees behind and the snow in front go soft, as in the original.
   lens: 0.012,
+  // T37: the sky light casts no shadow here (the brown stain of the
+  // jumps was its shadow where the blue is missing); the field and the mounds
+  // carry the snow's colour instead
+  light: { skyShadow: 0 },
   sky: { top: "#929eb4", hor: "#e6d2cf", reach: 0.277 },
   snow: 1.02,
   focus: (tf, cam) => {

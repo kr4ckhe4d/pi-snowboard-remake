@@ -32,7 +32,7 @@ export default {
   // T05 session 21: sunlit snow read +11 L and the mid band +13 L over the original at f471
   // (keys snowLit #d3cdd1): weaker sun, a touch less albedo
   snow: 0.91,
-  light: { sunInt: 5.9 },
+  light: { sunInt: 5.9, skyShadow: 0 },
   shade: [{ p: [-9, -12], h: 3, w: 14, yaw: -1.044 }],
   cam: {
     pos: track([

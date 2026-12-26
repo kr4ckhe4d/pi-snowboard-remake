@@ -13,6 +13,10 @@ export default {
   lens: 0.015,
   // T18c s229: the original's sky above the hills here is cool pale blue, not the warm cream
   // default - set the horizon colour too
+  // T37: the sky light casts no shadow here (the brown stain of the
+  // jumps was its shadow where the blue is missing); the field and the mounds
+  // carry the snow's colour instead
+  light: { skyShadow: 0 },
   sky: { top: "#8a9bad", hor: "#a2b2bf" },
   snow: 0.9,
   cam: {

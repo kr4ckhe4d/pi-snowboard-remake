@@ -6,7 +6,7 @@ import { track, trackLinear } from "../timeline.js";
 export default {
   // T15t s199: the original's S07 body shows a clear terminator down the right of the leg -
   // the default sun's +3.5 z lit the whole front; a more side-on azimuth puts the right in shade
-  light: { sunPos: [-7, 2.4, 1.8] },
+  light: { sunPos: [-7, 2.4, 1.8], skyShadow: 0 },
   id: "S07",
   // T15: landing burst at 184 and a short spray while it rides out of the jump
   fx: {

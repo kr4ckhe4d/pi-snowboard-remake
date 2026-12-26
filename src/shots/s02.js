@@ -37,6 +37,7 @@ export default {
   // The original's snow reads (185,165,186) and its sky (154,156,184): the pink lives around the
   // glow, the rest stays blue-purple, so the fill/ambient are lavender, not rose.
   light: {
+    skyShadow: 0, // T37: no sky-light shadow (the brown stain of the jumps)
     // T15d: the sun light comes from the same direction as the glow - behind the rider and a
     // touch right, low (elevation 8 deg): a backlight with a warm rim on his right side
     // T15n2 s159: the original lights the rider from the RIGHT (warm right side of jacket and

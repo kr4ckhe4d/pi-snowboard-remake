@@ -14,6 +14,10 @@ export default {
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
   lens: 0.045,
+  // T37: the sky light casts no shadow here (the brown stain of the
+  // jumps was its shadow where the blue is missing); the field and the mounds
+  // carry the snow's colour instead
+  light: { skyShadow: 0 },
   sky: { top: "#75899e", hor: "#a2919d", reach: 0.179 },
   snow: 1.0,
   // T15n: the two shade walls are OUT - their shadow edges were the `shade` gate's hard-edge

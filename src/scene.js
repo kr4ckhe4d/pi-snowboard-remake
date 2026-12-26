@@ -87,6 +87,21 @@ export const SNOW_COLOR = "#ded5d7";
 
 export function buildScene() {
   const scene = new THREE.Scene();
+  // T37: the snow's picture-space colour field, its lumps and its glints - shared handles the
+  // ground shader's uniforms point at; main.js writes them per shot (the solver reads them too)
+  const fieldFallback = new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat, THREE.FloatType);
+  fieldFallback.needsUpdate = true;
+  const snowFx = {
+    glint: { value: 0 },      // glint density per picture metre of snow (0 = none)
+    lump: { value: 0 },       // the shot's lump strength
+    fieldTex: { value: fieldFallback }, // 6 x 15*log-channels per key, RGBA float, nearest
+    fieldAmt: { value: 0 },   // 0 = the picture of today, 1 = the whole field
+    keyA: { value: 0 },       // the two field keys around this moment
+    keyB: { value: 1 },
+    keyW: { value: 0 },       // and the share of the second
+    fieldH: { value: 15 },    // the texture's height in rows (15 per key)
+    lensPV: new THREE.Matrix4(), // the UNSHIFTED projection * view (the glints measure in pixels)
+  };
   // T18a step 7: the far haze - trees and hills only (their materials carry userData.fogKeep;
   // main.js turns fog off on everything else once, at init)
   scene.fog = new THREE.Fog(new THREE.Color("#c3c8d2"), 25, 900);
@@ -166,12 +181,27 @@ export function buildScene() {
     // T18c: the shade colour with the red taken out (Lab a of the shade was 5-10, the
     // original's 2-4): less R, more G and B, same blue. T33: the shared handle above
     sh.uniforms.uShadeCol = { value: shadeCol };
+    // T37: the field, the lumps and the glints all point at the shared handles above
+    sh.uniforms.uGlintD = snowFx.glint;
+    sh.uniforms.uLump = snowFx.lump;
+    sh.uniforms.uFieldTex = snowFx.fieldTex;
+    sh.uniforms.uFieldAmt = snowFx.fieldAmt;
+    sh.uniforms.uKeyA = snowFx.keyA;
+    sh.uniforms.uKeyB = snowFx.keyB;
+    sh.uniforms.uKeyW = snowFx.keyW;
+    sh.uniforms.uFieldH = snowFx.fieldH;
+    sh.uniforms.uLensPV = { value: snowFx.lensPV };
     sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos = (modelMatrix * vec4(position, 1.0)).xyz;");
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nvarying vec2 vClip;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos = (modelMatrix * vec4(position, 1.0)).xyz;")
+      // T37: the place in the picture of this vertex, from the projected point (clip x/w, y/w);
+      // behind the camera or clipped: a corner far outside, where the field's clamp keeps it calm
+      .replace("#include <project_vertex>", `#include <project_vertex>
+vClip = gl_Position.w > 0.0 ? gl_Position.xy / gl_Position.w : vec2(8.0, 8.0);`);
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", `#include <common>
 varying vec3 vWPos;
+varying vec2 vClip;
 uniform vec4 uBoard;
 uniform vec4 uBoardRect;
 uniform vec4 uBoardTL;
@@ -182,15 +212,68 @@ uniform vec4 uShadeA[16];
 uniform vec4 uShadeB[16];
 uniform int uShadeN;
 uniform vec3 uShadeCol;
+uniform float uGlintD;
+uniform float uLump;
+uniform sampler2D uFieldTex;
+uniform float uFieldAmt;
+uniform float uKeyA;
+uniform float uKeyB;
+uniform float uKeyW;
+uniform float uFieldH;
+uniform mat4 uLensPV;
 float h21(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
+// T37: the picture-space colour field - one uniform cubic B-spline over 6 x 15 control points
+// per key (u in [0,3] across, v in [0,12] down the whole picture), the log-factor of the snow's
+// colour; between the keys main.js mixes two of them. The place comes from the projected point
+vec3 snowFieldKey(float key, float u, float v) {
+  float iu = min(floor(u), 2.0);
+  float iv = min(floor(v), 11.0);
+  float tu = u - iu, tv = v - iv;
+  float wu0 = (1.0 - tu) * (1.0 - tu) * (1.0 - tu) / 6.0;
+  float wu1 = (3.0 * tu * tu * tu - 6.0 * tu * tu + 4.0) / 6.0;
+  float wu2 = (-3.0 * tu * tu * tu + 3.0 * tu * tu + 3.0 * tu + 1.0) / 6.0;
+  float wu3 = tu * tu * tu / 6.0;
+  float wv0 = (1.0 - tv) * (1.0 - tv) * (1.0 - tv) / 6.0;
+  float wv1 = (3.0 * tv * tv * tv - 6.0 * tv * tv + 4.0) / 6.0;
+  float wv2 = (-3.0 * tv * tv * tv + 3.0 * tv * tv + 3.0 * tv + 1.0) / 6.0;
+  float wv3 = tv * tv * tv / 6.0;
+  vec3 acc = vec3(0.0);
+  for (int a = 0; a < 4; a++) {
+    float wu = a == 0 ? wu0 : (a == 1 ? wu1 : (a == 2 ? wu2 : wu3));
+    for (int b = 0; b < 4; b++) {
+      float wv = b == 0 ? wv0 : (b == 1 ? wv1 : (b == 2 ? wv2 : wv3));
+      vec2 texel = vec2(iu + float(a), key * 15.0 + iv + float(b));
+      acc += wu * wv * texture2D(uFieldTex, (texel + 0.5) / vec2(6.0, uFieldH)).rgb;
+    }
+  }
+  return acc;
+}
+// T37: the lumps as brightness - the slope of value noise in a direction, folded for crisp
+// dents (without the fold the snow looks brushed); h is the difference quotient's step
+float bandSlope(vec2 P, float f, vec2 d, float rot, float fold) {
+  float c = cos(rot), s = sin(rot);
+  vec2 dd = vec2(d.x * c - d.y * s, d.x * s + d.y * c);
+  float h = 0.12 / f;
+  float n0 = vnoise(P * f);
+  float sl = (vnoise((P + dd * h) * f) - vnoise((P - dd * h) * f)) / (2.0 * h);
+  if (fold > 0.5) sl *= clamp((0.5 - n0) * 14.0, -1.0, 1.0);
+  return sl;
+}
+// T37: the glints' hash (no sin: safe for large cell coordinates)
+float ghash(vec2 c) {
+  vec3 p3 = fract(vec3(c.x, c.y, c.x) * vec3(0.1031, 0.1030, 0.0973));
+  p3 += dot(p3, p3.yxz + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
 `)
       .replace("#include <map_fragment>", `#include <map_fragment>
   {
     float d = length(cameraPosition - vWPos);
-    float g = (vnoise(vWPos.xz * 180.0) - 0.5) * 0.20 * (1.0 - smoothstep(3.0, 10.0, d))
-            + (vnoise(vWPos.xz * 90.0) - 0.5) * 0.25 * (1.0 - smoothstep(5.0, 18.0, d))
+    // T37: the two finest sizes were too strong (0.20 and 0.25)
+    float g = (vnoise(vWPos.xz * 180.0) - 0.5) * 0.08 * (1.0 - smoothstep(3.0, 10.0, d))
+            + (vnoise(vWPos.xz * 90.0) - 0.5) * 0.12 * (1.0 - smoothstep(5.0, 18.0, d))
             + (vnoise(vWPos.xz * 42.0) - 0.5) * 0.22 * (1.0 - smoothstep(6.0, 26.0, d))
             + (vnoise(vWPos.xz * 11.0) - 0.5) * 0.08 * (1.0 - smoothstep(10.0, 40.0, d))
             + (vnoise(vWPos.xz * 3.1) - 0.5) * 0.06 * (1.0 - smoothstep(18.0, 60.0, d));
@@ -260,7 +343,60 @@ float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
     }
     float sh = 1.0 - keep;
     if (sh > 0.0) diffuseColor.rgb *= mix(vec3(1.0), uShadeCol, sh);
-  }`);
+  }
+  // T37: the picture-space colour field on top of everything above (S02 keeps its hand-typed
+  // ellipses and the field comes on them); the solver fits it, all-1 until then
+  if (uFieldAmt > 0.0) {
+    vec2 fuv = vec2((vClip.x + 1.0) * 1.5, (1.0 - vClip.y) * 6.0);
+    float fu = clamp(fuv.x, 0.0, 3.0);
+    float fv = clamp(fuv.y, 0.0, 12.0);
+    vec3 logs = mix(snowFieldKey(uKeyA, fu, fv), snowFieldKey(uKeyB, fu, fv), uKeyW);
+    diffuseColor.rgb *= mix(vec3(1.0), exp(logs), uFieldAmt);
+  }
+  // T37: the lumps as brightness, NOT as normals (with normals every side turned away from the
+  // low sun becomes dark blue). The point (x, 0.62 z), shifted by 0.05 x noise of 9.1 per metre,
+  // then slopes of value noise in the direction (-0.86, 0.5) at four sizes, each faded out with
+  // the distance from the camera; the sum x the shot's strength, at most +-0.35
+  if (uLump > 0.0) {
+    vec2 P = vec2(vWPos.x, 0.62 * vWPos.z);
+    P += 0.1 * (vec2(vnoise(P * 9.1), vnoise(P * 9.1 + vec2(31.7, 11.3))) - 0.5);
+    float dcam = length(cameraPosition - vWPos);
+    vec2 d0 = normalize(vec2(-0.86, 0.5));
+    float r37 = 0.6457718, r74 = 1.2915436; // 37 and 74 degrees in radians
+    float sum = 0.0;
+    sum += bandSlope(P, 4.0, d0, 0.0, 0.0) * 0.05 * (1.0 - smoothstep(12.0, 30.0, dcam));
+    sum += bandSlope(P, 7.5, d0, r37, 1.0) * 0.11 * (1.0 - smoothstep(8.0, 16.0, dcam));
+    sum += bandSlope(P, 17.0, d0, r74, 1.0) * 0.12 * (1.0 - smoothstep(5.5, 11.0, dcam));
+    sum += bandSlope(P, 38.0, d0, 0.0, 1.0) * 0.10 * (1.0 - smoothstep(4.0, 8.0, dcam));
+    float e = clamp(sum * uLump, -0.35, 0.35);
+    diffuseColor.rgb *= e > 0.0 ? 1.0 + e * vec3(0.45, 0.45, 0.42) : 1.0 + e * vec3(1.05, 1.02, 0.86);
+  }`)
+      // T37: the glints - cells of 0.10 m on the snow, one glint per cell below the density,
+      // a round dot measured in pixels through the UNSHIFTED projection (lens()), the 3 x 3
+      // cells around the fragment's own cell looked at. Added after opaque_fragment: the scene
+      // target is linear HDR (the renderer does no tone mapping; compose() does ACES)
+      .replace("#include <opaque_fragment>", `#include <opaque_fragment>
+if (uGlintD > 0.0) {
+  vec2 cell = floor(vWPos.xz * 10.0);
+  vec4 fp = uLensPV * vec4(vWPos, 1.0);
+  vec2 fpx = fp.xy / fp.w * vec2(360.0, 640.0);
+  vec3 add = vec3(0.0);
+  for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) {
+    vec2 c = cell + vec2(float(dx), float(dy));
+    float h1 = ghash(c), h2 = ghash(c + 17.31), h3 = ghash(c + 39.77), h4 = ghash(c + 61.13), h5 = ghash(c + 83.71);
+    vec2 wp = (c + vec2(h1, h2)) * 0.1;
+    float dcam = length(cameraPosition - vec3(wp.x, 0.0, wp.y));
+    if (dcam > 9.0) continue;
+    float prob = uGlintD * min(1.0, 9.0 / (dcam * dcam));
+    if (h3 >= prob) continue;
+    float rad = 1.3 + 3.4 * h4 * h4 * h4 * h4;
+    vec4 dp = uLensPV * vec4(wp.x, 0.0, wp.y, 1.0);
+    float dist = length(dp.xy / dp.w * vec2(360.0, 640.0) - fpx);
+    float soft = 1.0 - smoothstep(0.6 * rad, rad, dist);
+    if (soft > 0.0) add += soft * (0.55 + 0.45 * h5) * 1.1 * vec3(1.0, 0.98, 1.0);
+  }
+  gl_FragColor.rgb += add;
+}`);
   };
   const ground = new THREE.Mesh(new THREE.CircleGeometry(400, 64), groundMat);
   ground.rotation.x = -Math.PI / 2;
@@ -287,5 +423,5 @@ float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
     shadeN.value = n;
   }
 
-  return { scene, sun, hemi, sky, fill, amb, ground, rim, canopy, contact, setShade };
+  return { scene, sun, hemi, sky, fill, amb, ground, rim, canopy, contact, setShade, snowFx };
 }

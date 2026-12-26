@@ -30,6 +30,10 @@ export default {
   focus: tf => focusDist(tf),
   // T05 session 20: #5e708d is the calibrated skyTop of f361 (#6e8cb1) but f366-392 read
   // #7892b3..#839bb6; #677891 renders near the mean (#7c96b4) and lifts the top zone L-5..-8
+  // T37: the sky light casts no shadow here (the brown stain of the
+  // jumps was its shadow where the blue is missing); the field and the mounds
+  // carry the snow's colour instead
+  light: { skyShadow: 0 },
   sky: { top: "#5c718a", hor: "#d2d7db", reach: 0.195 },
   snow: 0.97,
   cam: {

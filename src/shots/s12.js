@@ -43,6 +43,7 @@ export default {
   // (measured original f444-454 shade bands (150,158,178)/(145,140,159)): a brighter, greyer
   // sky light lifts the shaded slope without touching the sunlit snow (sun 6.4 dominates it)
   light: {
+    skyShadow: 0, // T37: no sky-light shadow (the brown stain of the jumps)
     sunColor: "#f6ebe2", sunInt: 6.2,
     hemiColor: "#a8aab8", hemiGround: "#9c9aa8", skyColor: "#a8aec4", skyInt: 1.0,
     fillColor: "#b6bacf",

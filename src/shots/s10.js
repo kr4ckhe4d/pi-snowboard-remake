@@ -55,6 +55,10 @@ export default {
   focus: tf => focusDist(tf),
   // T18c s229: the original's sky just above the hills is warm cream at f273-310 on the left of
   // the picture and gone by f342; my camera never yaws, so the glow fades with time instead
+  // T37: the sky light casts no shadow here (the brown stain of the
+  // jumps was its shadow where the blue is missing); the field and the mounds
+  // carry the snow's colour instead
+  light: { skyShadow: 0 },
   sky: {
     top: "#6e8499",
     warmDir: [-0.156, 0, -0.988],
