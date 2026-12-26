@@ -55,9 +55,9 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[471, 0.1667], [477, 0.6174], [483, 0.4068], [487, 0.1189]]),
-    headTurn: track([[471, 1.089], [477, 0.8587], [483, 0.4722], [487, 0.39]]),
-    headTilt: track([[471, -0.15], [477, -0.2408], [483, -0.6592], [487, -0.3482]]),
+    headNod: track([[471, 0.1664], [477, 0.614], [483, 0.4072], [487, 0.1159]]),
+    headTurn: track([[471, 1.0875], [477, 0.8459], [483, 0.4719], [487, 0.3831]]),
+    headTilt: track([[471, -0.15], [477, -0.25], [483, -0.6584], [487, -0.3499]]),
     yaw: track([[464, -0.2], [471, 0.1], [477, 0.3], [483, 0.4], [487, 0.5]]),
     // T10c fit (out/fit-t10c-run2.txt, YXZ order): flat on the snow, a gentle diagonal, top
     // showing; the shot had no boardYaw track before (the order change gave it one)

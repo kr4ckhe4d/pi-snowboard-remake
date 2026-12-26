@@ -48,12 +48,12 @@ export default {
     // camera ray through the pre-unify head place); the pos keys were fitted for the old
     // rig, so the head rode high; these shift the ray (and the figure above the boots)
     // down to the measured place. Solved in-page per head key frame (session 110).
-    headLift: trackLinear([[78, 0.06], [84, 0.04], [90, -0.227], [102, 0.183], [108, 0.066], [114, 0.237], [119, 0.1], [120, 0.1]]),
+    headLift: trackLinear([[78, 0.06], [84, -0.129], [90, -0.227], [102, 0.183], [108, 0.066], [114, 0.237], [119, 0.1], [120, 0.1]]),
     // T15p: the size of the whole rider - body, head, board and boots together -
     // on top of riderScale/boardScale; straight lines between the keys, 1 where
     // nothing is given (the neck and headScale channels are gone, T15p step 1)
     // T15w s136: f90 x1.27 -> /1.27, f114 x0.86 -> /0.86 (rider gate head size)
-    build: trackLinear([[84, 1], [90, 0.709], [102, 1.31], [108, 1], [114, 1.349], [119, 1.11]]),
+    build: trackLinear([[84, 0.77], [90, 0.709], [102, 1.31], [108, 1], [114, 1.349], [119, 1.11]]),
     pos: track([[78, [0.97, 0.06, -8.91]], [84, [0.89, 0.08, -7.71]], [90, [0.55, 0.10, -7.91]], [96, [-0.45, 0, -7.4]], [102, [-0.35, 0.09, -9.00]], [108, [-0.53, 0.03, -6.37]], [114, [-0.59, -0.01, -7.41]], [119, [-0.59, 0.04, -6.85]]]),
     yaw: track([[78, -0.55], [84, -0.6], [90, -0.65], [96, -0.65], [102, -0.2], [108, -0.1], [114, 0.25], [119, -0.2]]),
     // T09: the face is towards the camera at 78-96 (the sheet shows goggle and muzzle), the
@@ -81,9 +81,9 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[78, -0.1576], [84, -0.361], [90, 0.1347], [102, 0.3548], [108, 0.0457], [114, -0.7659], [119, -0.0378]]),
-    headTurn: track([[78, 0.1246], [84, 0.0491], [90, 0.2775], [102, 1.7476], [108, 2.2963], [114, 1.2381], [119, 0.9783]]),
-    headTilt: track([[78, -0.1867], [84, 0.1773], [90, -0.2481], [102, 0.9867], [108, 1], [114, 0.4691], [119, 0.3834]]),
+    headNod: track([[78, -0.1547], [84, -0.0336], [90, 0.1458], [102, 0.3548], [108, 0.0457], [114, -0.7659], [119, -0.0326]]),
+    headTurn: track([[78, 0.1237], [84, 0.1395], [90, 0.2741], [102, 1.7476], [108, 2.2963], [114, 1.2381], [119, 0.9811]]),
+    headTilt: track([[78, -0.1885], [84, -0.0658], [90, -0.2537], [102, 0.9867], [108, 1], [114, 0.4691], [119, 0.3851]]),
     // T15g1: the carve folds the rider down over the board (original head/body 0.65-0.73 there)
     // T15g1 session 73: 114 swings UP out of the carve (original head 0.87 vs the remake's
     // 0.72) - the fold now carries the carve, so 114 drops back to a light crouch

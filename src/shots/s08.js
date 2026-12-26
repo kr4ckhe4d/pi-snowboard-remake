@@ -25,12 +25,12 @@ export default {
     // camera ray through the pre-unify head place); the pos keys were fitted for the old
     // rig, so the head rode high; these shift the ray (and the figure above the boots)
     // down to the measured place. Solved in-page per head key frame (session 110).
-    headLift: trackLinear([[212, 0.102], [222, 0.085], [231, 0.223], [239, 0.216], [240, 0.087]]),
+    headLift: trackLinear([[212, 0.102], [222, 0.085], [231, 0.133], [239, 0.216], [240, 0.087]]),
     // T15p: the size of the whole rider - body, head, board and boots together -
     // on top of riderScale/boardScale; straight lines between the keys, 1 where
     // nothing is given (the neck and headScale channels are gone, T15p step 1)
     // T15w s136: f231 x0.84, f239 x0.81 (rider gate); keys added so 212/222 do not move
-    build: trackLinear([[212, 1.09], [222, 1], [231, 1.19], [239, 1.235]]),
+    build: trackLinear([[212, 1.09], [222, 1], [231, 1.03], [239, 1.235]]),
     pos: track([[212, [-0.50, 0.03, -6.43]], [222, [-0.55, 0.08, -5.46]], [231, [-0.47, 0.12, -4.92]], [239, [-0.42, 0.06, -5.19]]]),
     // face towards the camera on the sheet (front at 212/239, front-left three-quarter at
     // 222-231 while the arm reaches right): the fitter's +0.7..+1.4 put the face right, mirrored
@@ -46,9 +46,9 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[212, 0.1137], [222, 0.2353], [231, -0.4229], [239, -0.399]]),
-    headTurn: track([[212, 2.2089], [222, 2.2388], [231, 1.9009], [239, 1.561]]),
-    headTilt: track([[212, 0.0091], [222, 0.1238], [231, -0.2925], [239, -0.2655]]),
+    headNod: track([[212, 0.1137], [222, 0.2353], [231, 0.0481], [239, -0.3979]]),
+    headTurn: track([[212, 2.2089], [222, 2.2388], [231, 1.8888], [239, 1.55]]),
+    headTilt: track([[212, 0.0091], [222, 0.1238], [231, -0.0271], [239, -0.2583]]),
     // T09: the right arm reaches out and touches the stocking cuff (222-234), the left
     // arm balances out left; both open again at 239
     // T09 session 28: 212/239 the right mitten is folded at the chest (pitch ~-0.9), 222/231 it

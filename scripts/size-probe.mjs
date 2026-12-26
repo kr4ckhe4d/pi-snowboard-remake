@@ -18,11 +18,15 @@ const shotOf = f => { const s = KEYS.shots.find(s => f >= s.from && f <= s.to); 
 const FAIL = [77, 90, 114, 120, 204, 231, 239, 291, 339, 342, 348, 354, 357, 393];
 // round 2 (session 137): the non-spin frames whose head centre sat >10 px off after round 1
 const R2 = [120, 273, 282, 315, 454];
+// round 3 (session 138): the rider-gate frames re-nudged with build after the T15w2 rig change
+const R3 = [84, 120, 126, 134, 231, 342];
 const SHOTS = ["S03", "S04", "S05", "S07", "S08", "S10", "S12"];
 const failOnly = process.argv.includes("--fail");
 const r2Only = process.argv.includes("--r2");
+const r3Only = process.argv.includes("--r3");
 let frames;
-if (r2Only) frames = R2;
+if (r3Only) frames = R3;
+else if (r2Only) frames = R2;
 else if (failOnly) frames = FAIL;
 else frames = SHOTS.flatMap(id => KEYS.shots.find(s => s.id === id).keys).filter(f => KEYS.keys[f]?.boxes?.head && !KEYS.keys[f].covered?.head);
 frames = [...new Set(frames)].sort((a, b) => a - b);
@@ -68,7 +72,7 @@ const js = `(async () => {
     return x2 - x1 > 1 && y2 - y1 > 1 ? [x1, y1, x2, y2].map(Math.round) : null;
   };
   const headCy = () => { const b = box("head"); return b ? (b[1] + b[3]) / 2 : null; };
-  const FR = ${JSON.stringify(frames)}, FAIL = ${JSON.stringify(r2Only ? R2 : FAIL)};
+  const FR = ${JSON.stringify(frames)}, FAIL = ${JSON.stringify(r2Only ? R2 : r3Only ? R3 : FAIL)};
   const SB = ${JSON.stringify(KEYS.shots.map(s => [s.id, s.from, s.to]))};
   const sidOf = f => { const s = SB.find(s => f >= s[1] && f <= s[2]); return s ? s[0] : null; };
   const out = [];

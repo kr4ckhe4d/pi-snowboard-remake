@@ -26,12 +26,12 @@ export default {
     // camera ray through the pre-unify head place); the pos keys were fitted for the old
     // rig, so the head rode high; these shift the ray (and the figure above the boots)
     // down to the measured place. Solved in-page per head key frame (session 110).
-    headLift: trackLinear([[120, 0.273], [126, 0.2422], [134, 0.178], [135, 0.178]]),
+    headLift: trackLinear([[120, 0.162], [126, 0.282], [134, 0.115], [135, 0.115]]),
     // T15p: the size of the whole rider - body, head, board and boots together -
     // on top of riderScale/boardScale; straight lines between the keys, 1 where
     // nothing is given (the neck and headScale channels are gone, T15p step 1)
     // T15w s136: f120 x0.80 -> /0.80 (rider gate head size); 126/134 keys untouched
-    build: trackLinear([[120, 1.55], [126, 1.38], [134, 1.36]]),
+    build: trackLinear([[120, 1.24], [126, 1.56], [134, 1.20]]),
     pos: track([[120, [-0.01, 0.02, -3.51]], [126, [0.00, -0.00, -4.03]], [134, [0.16, 0.04, -3.84]]]),
     yaw: track([[120, -0.1], [126, 0.05], [134, 0.2]]),
     // T10c fit (out/fit-t10c-run2.txt, YXZ order): flat on the snow, top showing, running +34..+42
@@ -45,9 +45,9 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[120, -0.6672], [126, -0.1208], [134, -0.6181]]),
-    headTurn: track([[120, 1.1299], [126, 1.149], [134, 1.2119]]),
-    headTilt: track([[120, 0.1736], [126, 0.1316], [134, -0.1656]]),
+    headNod: track([[120, 0.0045], [126, -0.3623], [134, -0.3545]]),
+    headTurn: track([[120, 1.2146], [126, 1.1415], [134, 1.2383]]),
+    headTilt: track([[120, 0.185], [126, 0.1056], [134, -0.1444]]),
     // T09: arms spread level to the sides in the face-on close-up (sheet f120-134)
     armL: track([[120, [1.45, 0, 0]], [126, [1.5, 0, 0]], [134, [1.5, -0.1, 0]]]),
     armR: track([[120, [1.45, 0, 0]], [126, [1.5, -0.1, 0]], [134, [1.55, -0.1, 0]]]),

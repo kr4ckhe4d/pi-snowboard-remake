@@ -65,7 +65,7 @@ export default {
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
     headNod: track([[240, 0.1945], [249, 0.0825], [258, 0.1], [264, 0.1826]]),
-    headTurn: track([[240, 1.1006], [249, 0.7645], [258, 0.7516], [264, 0.7392]]),
+    headTurn: track([[240, 1.1003], [249, 0.7645], [258, 0.7516], [264, 0.7392]]),
     headTilt: track([[240, 0.0218], [249, -0.1181], [258, -0.1806], [264, -0.2]]),
     // face towards the camera on the sheet at every key (front, front-right at 264): the fitter
     // cannot see facing, so it is locked (fitLock) and typed by eye

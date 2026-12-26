@@ -85,13 +85,13 @@ export default {
     // camera ray through the pre-unify head place); the pos keys were fitted for the old
     // rig, so the head rode high; these shift the ray (and the figure above the boots)
     // down to the measured place. Solved in-page per head key frame (session 110).
-    headLift: trackLinear([[273, 0.190], [282, 0.217], [291, 0.097], [300, -0.035], [309, 0.019], [315, 0.008], [321, -0.002], [327, 0.039], [333, 0.222], [339, 0.264], [342, 0.34], [345, 0.175], [348, 0.041], [351, 0.029], [354, 0.104], [357, 0.094], [360, 0.14], [361, 0.14]]),
+    headLift: trackLinear([[273, 0.190], [282, 0.217], [291, 0.097], [300, -0.035], [309, 0.019], [315, 0.008], [321, -0.002], [327, 0.039], [333, 0.222], [339, 0.264], [342, 0.28], [345, 0.175], [348, 0.041], [351, 0.029], [354, 0.104], [357, 0.094], [360, 0.14], [361, 0.14]]),
     // T15p: the size of the whole rider - body, head, board and boots together -
     // on top of riderScale/boardScale; straight lines between the keys, 1 where
     // nothing is given (the neck and headScale channels are gone, T15p step 1)
     // T15w s136: f291 x0.85, f339 x0.85, f342 x0.83 (rider gate); the spin frames 348/354/357 are
     // left alone (their k oscillates with the spin orientation, T15w2)
-    build: trackLinear([[273, 1.08], [279, 1.11], [285, 1.11], [291, 1.22], [294, 1], [327, 1], [333, 1.44], [339, 1.412], [342, 1.506], [345, 1.1], [348, 1], [351, 1], [354, 1.55], [357, 1]]),
+    build: trackLinear([[273, 1.08], [279, 1.11], [285, 1.11], [291, 1.22], [294, 1], [327, 1], [333, 1.44], [339, 1.412], [342, 1.2], [345, 1.1], [348, 1], [351, 1], [354, 1.55], [357, 1]]),
     // T15g2: 340-345 the board lies UNDER the hips again (boardOff z brought to ~0), so the root
     // carries the old board world z; without it the hips hang 0.45 m in front of the boots and the
     // trouser bridge (LMAX 0.185) cannot span it (the float seen on the 342 sheet)
@@ -108,9 +108,9 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[273, -0.2604], [282, -0.4721], [291, -0.5119], [300, 0.0275], [309, -0.1084], [315, 0.1839], [321, 0.2981], [327, 0.2147], [333, 0.4517], [339, 0.7043], [342, 3.4128], [345, -0.0783], [348, -0.2864], [351, -0.2864], [354, -0.239], [357, -0.336], [360, -0.1391]]),
-    headTurn: track([[273, 0.5582], [282, 1.2645], [291, 2.2012], [300, 1.8856], [309, 1.9203], [315, 2.0257], [321, 2.1264], [327, 1.7978], [333, 1.377], [339, 1.7453], [342, -2.2019], [345, 0.6876], [348, 1.4303], [351, 1.9584], [354, -1.6064], [357, -1.5001], [360, 3.0148]]),
-    headTilt: track([[273, -0.4078], [282, -0.467], [291, -0.2823], [300, -0.1761], [309, -0.2], [315, -0.5678], [321, -0.3088], [327, 0.0307], [333, 0.8106], [339, 1.3071], [342, 2.35], [345, -0.3476], [348, -0.3476], [351, -0.3476], [354, 0.2742], [357, -0.4606], [360, -0.4155]]),
+    headNod: track([[273, -0.2678], [282, -0.483], [291, -0.5213], [300, 0.0275], [309, -0.112], [315, 0.184], [321, 0.3029], [327, 0.2147], [333, 0.4517], [339, 0.7043], [342, -0.1338], [345, -0.0981], [348, -0.2813], [351, -0.2813], [354, -0.2407], [357, -0.336], [360, -0.1391]]),
+    headTurn: track([[273, 0.5487], [282, 1.2537], [291, 2.1906], [300, 1.8855], [309, 1.9046], [315, 2.0259], [321, 2.1249], [327, 1.7975], [333, 1.377], [339, 1.7453], [342, 0.9435], [345, 0.6782], [348, 1.434], [351, 1.9584], [354, -1.5887], [357, -1.5001], [360, 3.0148]]),
+    headTilt: track([[273, -0.4033], [282, -0.4582], [291, -0.2741], [300, -0.1758], [309, -0.1744], [315, -0.5653], [321, -0.3102], [327, 0.0308], [333, 0.8106], [339, 1.3071], [342, -0.2228], [345, -0.3809], [348, -0.3809], [351, -0.3809], [354, 0.2702], [357, -0.4606], [360, -0.4155]]),
     // T10: the sheet shows the ground part facing picture-LEFT (the old fitter yaw faced right and
     // the board stood vertical: boardPitch was fitter garbage, the measured board boxes are wide
     // flat slabs at every ground key). One continuous increasing turn in the air.

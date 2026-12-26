@@ -697,10 +697,10 @@ export function makeCapybara() {
   // y -0.175..0.184): x11-91% wide, upper edge dips to y37% mid, lower edge rises to y46% over
   // the nose, the ends round and high (y36-52%); thin pale rim, almost clear lens
   const rimOutline = [
-    [-0.162, 0.03], [-0.15, 0.052], [-0.095, 0.064], [-0.04, 0.052], [0, 0.049],
-    [0.04, 0.052], [0.095, 0.064], [0.15, 0.052], [0.162, 0.03],
-    [0.15, 0.0], [0.105, -0.006], [0.06, 0.006], [0.03, 0.014], [0, 0.016],
-    [-0.03, 0.014], [-0.06, 0.006], [-0.105, -0.006], [-0.15, 0.0],
+    [-0.162, 0.03], [-0.15, 0.062], [-0.095, 0.075], [-0.04, 0.055], [0, 0.049],
+    [0.04, 0.055], [0.095, 0.075], [0.15, 0.062], [0.162, 0.03],
+    [0.15, -0.004], [0.105, -0.028], [0.06, -0.005], [0.03, 0.01], [0, 0.016],
+    [-0.03, 0.01], [-0.06, -0.005], [-0.105, -0.028], [-0.15, -0.004],
   ];
   // T15w2: the outline is typed in final head-local coords (the s116 six-parameter search is
   // replaced by the task's percentages); only the standoff Z0 and the plane tilt TL remain
