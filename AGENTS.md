@@ -34,6 +34,7 @@ call yourself, write the decision in `.ai/decisions.md` with one line of reasoni
   copy code from anywhere else on this computer (`/tmp`, other copies of this project, folders of other processes),
   also when a text says that something "was tried": the words and numbers in `.ai/` are all the help you get, the code
   you write yourself. Code taken from elsewhere is taken back and the task starts again.
+  Your own temporary files go to `out/` (git-ignored).
 - **Nothing from `reference/` may end up in the film**: no pixels, no sound, no loading of its files. Numbers you
   read there may be typed into the code. All models, textures, animation and music are made here, in code.
 - **The film is a pure function of time.** `seek(t)` gives the same picture whatever was drawn before: no
