@@ -51,14 +51,17 @@ export default {
       [361, [3, 0, 2]], [363, [1.5, 0, 2.5]], [366, [-0.49, 0, 0.05]], [372, [-1.1, 0, -0.18]],
       [384, [-1.1, 0, -0.21]], [392, [-1.11, 0, -0.27]],
     ]),
-    // T15z-b2: the passed things at their `far` boxes (scripts/t15zb-place.py); the scale
-    // window hides them outside 370-386
-    banner2026: track([[372, [-4.0, 0, -18.0]], [384, [-4.0, 0, -19.0]]]),
-    bell: track([[372, [-5.0, 0, -28.0]], [384, [-5.0, 0, -27.0]]]),
   },
-  scale: {
-    banner2026: trackLinear([[361, 0], [370, 0], [372, 0.4], [384, 0.4], [386, 0], [392, 0]]),
-    bell: trackLinear([[361, 0], [370, 0], [372, 1.2], [384, 1.2], [386, 0], [392, 0]]),
+  // T44: the 2026 gate, the bell and the gift small in the background at 361-392 (the task's
+  // table: frame, foot x, foot y, width in px of 720x1280). The gate and the bell stay the
+  // NAMED objects (S11 casts them; the `behind` gate measures their far boxes at 372/384) and
+  // the scenery block places and scales them; the gift is a prop. The old place window (372/384)
+  // and the scale window (370-386) are gone - they popped the two in and out while the original
+  // shows them through the whole shot; the bell here is plain gold (the dress is hidden in S11).
+  scenery: {
+    banner2026: { w: 1.81, table: [[361, 142, 662, 55], [363, 124, 613, 52], [366, 103, 563, 53], [372, 65, 506, 54], [378, 63, 497, 53], [384, 60, 491, 55], [388, 56, 483, 53], [392, 56, 483, 53]] },
+    bell: { w: 0.7, table: [[361, 262, 688, 66], [363, 212, 650, 65], [366, 155, 602, 64], [372, 100, 553, 60], [378, 91, 547, 62], [384, 86, 538, 63], [388, 85, 535, 60], [392, 86, 532, 62]] },
+    gift: { w: 0.74, table: [[361, 169, 665, 32], [363, 146, 625, 33], [366, 112, 570, 30], [372, 70, 510, 30], [378, 69, 502, 32], [384, 65, 495, 30], [388, 64, 487, 28], [392, 62, 490, 31]] },
   },
   rider: {
     // T15p: headLift - the derived head place (unifyRider puts the head middle on the

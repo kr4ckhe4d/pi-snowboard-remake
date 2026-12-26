@@ -30,6 +30,14 @@ export default {
   },
   // T18f s216: the 186 key sat 0.1 too high - the stocking floated 7% over the snow (sits)
   place: { stocking: track([[182, [-2.8, 0, -3.2]], [185, [-0.5, 0, -4.05]], [186, [-0.25, 0, -4.23]], [187, [-0.4, 0, -4.6]], [192, [0.34, 0, -5.66]], [211, [0.34, 0, -5.66]]]) },
+  // T44: the 2026 gate, the snowman and the gift small in the background at 180-211 (the task's
+  // table: frame, foot x, foot y, width in px of 720x1280); all three are PROPS - S07 casts only
+  // the rider and the stocking, and keys.json gives them no box here, so no gate measures them
+  scenery: {
+    banner2026: { w: 1.81, table: [[180, 285, 695, 80], [186, 388, 616, 84], [192, 376, 553, 78], [198, 377, 544, 80], [204, 378, 560, 80], [211, 379, 569, 78]] },
+    snowman: { w: 0.86, table: [[180, 300, 705, 45], [186, 396, 626, 45], [192, 397, 548, 45], [198, 399, 540, 42], [204, 399, 547, 41], [211, 397, 558, 40]] },
+    gift: { w: 0.74, table: [[180, 425, 690, 42], [186, 538, 615, 45], [192, 529, 552, 39], [198, 527, 542, 38], [204, 526, 554, 39], [211, 525, 566, 40]] },
+  },
   rider: {
     // T15p: headLift - the derived head place (unifyRider puts the head middle on the
     // camera ray through the pre-unify head place); the pos keys were fitted for the old

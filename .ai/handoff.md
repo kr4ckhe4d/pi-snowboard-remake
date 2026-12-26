@@ -1,83 +1,83 @@
 # Handoff
 
-## Current state (session 270 end)
+## Current state (session 271 end)
 
-**T44 is PARTIAL ([~]). The next session finishes T44.** The outside note of 27 December added T49
-(head and board from one table) and a new tools/film.mjs + keys.json with a new rule `pose`.
-`pose` is RED at the session start (76 of 98 frames) and is T49's - ignore it in T44; the baseline
-is out/check-t44-s270-base.log = 67 PASS + pose FAIL (exit 1).
+**T44 is PARTIAL ([~]). The next session finishes T44 - it is nearly done.** All seven scenery tables
+are now typed and the system smoke-verified. What remains is LOOKING at the done-when frames, the
+jump/collar checks and the full check.
 
-What is IN (commit 0aa410f, smoke-eval clean, full check NOT re-run since):
-1. src/scenery.js: `makeSceneryBall()` - the S15 balls: glossy dark red sphere (SphereGeometry
-   0.5, #7c0f22, roughness 0.22) centred y 0.47 (sunk 0.03), cream tapered band
-   (CylinderGeometry 0.44/0.36/0.1, #e8d7c3, DoubleSide) at y 0.17; group origin = the foot.
-2. src/models/bell.js: `grp.userData.dress` = the 14 dress parts (bow, 2 holly leaves + 2 veins,
-   3 berries, word band, 2 rims, 2 swallowtail ends, tag). main.js hides them only when
-   `mod.id === "S11"` (the original's S11 background bell is plain gold, reference 372).
-3. src/main.js: after the wreath extras, `scenProps` Map built at init from SHOT_MODULES: for
-   every `scenery` entry of every shot, if `objects[name] && shot.cast.includes(name)` it stays the
-   NAMED object, else a PROP is built (ball* -> makeSceneryBall; banner2026 -> Group with
-   makeBanner(2026) + makeBannerPosts(); else factories[name]()), added to the scene hidden.
-   The shadeFill loop (line ~600) now includes ...scenProps.values(). The scenery block of
-   applyShot hides ALL props at the start of every frame, then for each entry: named branch as
-   before (position, extras position/visible, scenS[name] = at.s); prop branch: g.visible = at.on
-   and g.scale.setScalar((BASE_SCALE[name] || 1) * at.s) (one rigid piece about the foot, so a
-   prop banner's cloth stands at its model height on its own). After the loop: the bell dress
-   line. Smoke at f82 (S04 named gift+banner visible) and f372 (S11 banner+bell visible, all 14
-   dress parts hidden) returned clean.
-4. Tables typed (verbatim from tasks.md T44): s04.js scenery {gift, banner2026} - the old
-   place.gift/place.banner2026 and the scale.gift window are GONE (the old tracks stood them
-   picture-right of where the original has them and popped the gift out at 90 while the original
-   still showed it at 174 px); s05.js scenery {gift, banner2026}; s06.js scenery gained
-   {gift, snowman} next to T40's banner2026 (T40's table IS T44's S06 banner row - keep it, that
-   is the "keep the better of the two" clause).
+What is IN (this session's edits, uncommitted-as-of-writing but committed at end of session):
+1. src/shots/s07.js: `scenery:` block after the `place:` block - banner2026 (f180-211), snowman
+   (f180-211), gift (f180-211), all PROPS (cast is rider+stocking), tables verbatim from tasks.md.
+2. src/shots/s08.js: same - banner2026/snowman/gift f212-239, all PROPS.
+3. src/shots/s11.js: old `place: { banner2026, bell }` entries and the whole `scale:` block DELETED;
+   `scenery:` block added after `place:` (beanie stays in place) - banner2026 (w 1.81), bell (w 0.7),
+   gift (w 0.74), all f361-392. banner2026+bell are NAMED (cast has them; the `behind` gate measures
+   their far boxes at 372/384), gift is a prop.
+4. src/shots/s15.js: `scenery:` block after the `scale:` block - ballA/ballC/ball1/ball2/ball3/ball4
+   (all w 1) + banner2026 (w 1.81), ALL PROPS (cast is rider+banner2027). Tables verbatim; ballA
+   f498 x 830 and ballC f497 x -60 are off-picture by design (the ray goes through them).
+
+Smoke-verified this session by `node tools/film.mjs eval` (all clean, no console errors):
+- f198 (S07): three props visible - banner s 0.571 (box w 1.18 incl. posts), snowman s 0.82
+  (= 1.3 BASE_SCALE * at.s), gift s 0.663, all at ~23.6 m y ~0.7-0.75 (the foot pixels 540-544 are
+  AT the horizon, so the capped ray keeps the cap height - the T40 fix; they read as standing on the
+  far rise). Widths match the table (banner cloth 81 px vs 80, snowman 42 vs 42).
+- f372 (S11): bell NAMED visible at [-3.74, 0.48, -18.59] s 1.024 (24 m cap), all 14 dress parts
+  hidden; banner NAMED visible [-4.12, 1.05, -18.55] with its posts extra; gift prop s 0.465.
+  Bell world box x -4.09..-3.36 y 0.48..1.37 projects to x 69..133, y 478..556 vs the far box
+  [62,490,125,550]: 64 px wide vs 63, centre 0.6% off - the `behind` gate (<= 8% centre, x0.5-x2
+  size) passes with room.
+- f495 (S15): six props visible (ballA s 0.591, ball1 0.30, ball2 0.273, ball3 0.341, ball4 0.382,
+  banner2026 s 0.362 w 0.75) all at the right scales; ballC correctly ABSENT (its window starts
+  496.4). banner2027 named object at scale 0 (the T15z-b window) + its posts extra at scale 0 -
+  pre-existing, not T44.
+- f179 (before the S07 window): NO props visible - the hide-all-props line works.
 
 ## Next step (exact)
 
-1. Type the remaining tables into the shot files, verbatim from .ai/tasks.md under T44:
-   - s07.js: scenery {banner2026 (f180-211), snowman (f180-211), gift (f180-211)} - all PROPS
-     (cast is rider+stocking); add after the `place:` block.
-   - s08.js: scenery {banner2026 (f212-239), snowman, gift} - all PROPS.
-   - s11.js: scenery {banner2026 (f361-392, w 1.81), bell (f361-392, w 0.7), gift (f361-392,
-     w 0.74)}; banner2026+bell are NAMED (in cast, `behind` gate), gift is a prop. DELETE the old
-     `place: { banner2026, bell }` and the whole `scale: { banner2026, bell }` block (the scenery
-     block drives place and size now; the old window 370-386 popped them in and out).
-   - s15.js: scenery {ballA, ballC, ball1, ball2, ball3, ball4 (all w 1), banner2026 (w 1.81)} -
-     ALL PROPS (cast is rider+banner2027); add after the `scale:` block. Note some feet are
-     off-picture (ballA f498 x 830, ballC f497 x -60) - that is fine, the ray goes through them.
-2. Verify: `node tools/film.mjs eval` smoke at f198/f227/f495 (props visible, no errors); then
-   the done-when frames LOOKED AT LARGE beside the original: f82 f128 f150 f198 f227 f372 f495
-   (still fN --samples 48 + PIL side-by-side into out/*.jpg, open them with read); check for
-   jumps on neighbouring frames (e.g. still f88 f90, f132 f134, f524 f525) and for a white ring
-   collar under the NAMED background things (S04 gift at f84-88, S11 bell at f372) - the lips
-   rings still follow named visible things; if a collar reads wrong, exclude scenery-placed names
-   from the lips loop (do not touch the named-subject rings).
-3. Full check (timeout 300, out/check-t44-s270.log): expect 67 PASS + pose FAIL only. Then tick
-   T44, rewrite handoff, commit, task_complete.
+1. The done-when frames are ALREADY GENERATED: shots/still/0082.jpg 0128 0150 0198 0227 0372 0495.jpg
+   (48 samples). Composite each beside the original with PIL (original reference/frames/NNN.jpg at
+   (0,0), still at (720,0), 3-digit zero-pad) into out/t44-*.jpg and OPEN THEM WITH READ. Look for:
+   every small thing standing where the original has it (banner/snowman/gift/balls/bell), and the
+   white ring collar under the NAMED background things (S04 gift at f84-88, S11 bell at f372) - the
+   lips rings still follow named visible things (lips.bell / lips.gift are visible wherever the thing
+   is); if a collar reads wrong, exclude scenery-placed names from the lips loop in main.js (do NOT
+   touch the named-subject rings - beanie/stocking etc.).
+2. Jump check on neighbouring frames: still f88 f90, f132 f134, f524 f525 (and e.g. f211 f212 - the
+   S07/S08 windows overlap 211.4-211.6 but only the current shot's props show, so no double draw).
+3. Full check: `node tools/film.mjs check > out/check-t44-s271.log 2>&1; tail -1 out/check-t44-s271.log`
+   with timeout 300. Expect the baseline's 67 PASS + pose FAIL only (baseline:
+   out/check-t44-s270-base.log; pose is T49's - red until then, do NOT chase it in T44). The s270
+   code (S04/S05/S06 tables + system) has NEVER had a full check run - this run is the first for
+   all of T44; watch `extra`, `place`, `behind`, `sits`, `colour` in particular (the named S04 gift
+   at 174-200 px wide is the biggest drawn background thing; it was drawn at the old wrong place in
+   the baseline and passed, so the gates tolerate it - the new place is the measured one).
+4. If all holds: tick T44 [x] in .ai/tasks.md, rewrite this handoff, commit, task_complete done.
 
 ## Verification state
 
-- out/check-t44-s270-base.log = s270 START (new tool ddd7e44): 67 PASS, pose FAIL 76/98 (T49's).
-  This is the baseline for T44.
-- out/check-t48-s269-base.log = the s268-code baseline (67/67) - superseded by the above for
-  pass/fail bookkeeping (pose did not exist then).
-- out/t44-372-left.jpg, out/t44-082-mid.jpg, out/t44-495-small.jpg, out/t44-495-ballA.jpg,
-  out/t44-495-ball3.jpg = reference crops taken this session (the S11 bell is plain gold; the
-  S04 gift/gate feet; the S15 balls are maroon with a cream band low round the body).
+- out/check-t44-s270-base.log = T44 baseline (s270 START): 67 PASS, pose FAIL 76/98 (T49's).
+- out/check-t44-s270.log does NOT exist - the full check has not been run on any T44 code yet.
+- The seven stills above are the only T44 renders made this session; no compare/strip sheets yet.
 
 ## Carry-forward gotchas (still apply)
 
-- **T44 (open): props are NOT in window.__film.objects - no gate sees them (that is the point:
-  `extra` counts drawn objects with projected area >= 1% and no keys box/covered/far; S05's gift
-  and gate as named objects would cost 2 extra events at f126, exactly the extraMiss budget).
-  The `behind` gate measures objects.bell and objects.banner2026 at S11 372/384 from the far
-  boxes - those two MUST stay named in S11. S11's named banner/gate land within ~0.6% of the far
-  boxes with the table's foot y (the foot is the post foot on the snow; the cloth rides above it;
-  at 384 the foot pixel is at/above the horizon so sceneryAt's capped ray keeps the cap height -
-  the T40 fix - and the gate reads as standing on the far rise, as the original does).
-  Props are hidden every frame at the top of the scenery block - keep that line or other shots'
-  props leak. BASE_SCALE = { snowman: 1.3 } applies to props too. The S12 hill presents (T41) and
-  the track band (T42) are untouched by this system.**
+- **T44 system (main.js/scenery.js): props are NOT in window.__film.objects - no gate sees them.
+  scenProps Map built at init from SHOT_MODULES (key `Sxx|name`; banner2026 prop = Group with
+  makeBanner(2026)+makeBannerPosts(); ball* = makeSceneryBall(); else factories[name]()). The
+  scenery block of applyShot hides ALL props at the start of every frame (keep that line or other
+  shots' props leak), then for each entry: NAMED branch (objects[name] && cast) sets position,
+  extras position/visible, scenS[name] = at.s; PROP branch sets visible = at.on and
+  scale = (BASE_SCALE[name] || 1) * at.s. BASE_SCALE = { snowman: 1.3 } applies to props too - and
+  SCENERY_W values ARE the rendered natural widths INCLUDING BASE_SCALE (snowman model 0.66 wide x
+  1.3 = 0.86; gift model 0.72; bell model 0.73; ball 1.0; gate cloth 1.81). The bell dress line
+  (objects.bell.userData.dress, 14 parts) hides the dress only when mod.id === "S11".
+- **The `behind` gate (tools/film.mjs line ~542): for every keys.json `far` box it measures the
+  remake's box centre distance (<= 8% of 1280 px) and area ratio k = sqrt(remake/far) in x0.5-x2,
+  at least 75% of them. S11's named bell+banner land well inside (bell 0.6% / x1.15 at 372).
+  frames 372/384 far boxes: bell [62,490,125,550]/[55,475,115,540], banner2026 [40,445,95,475]/
+  [30,435,90,460].**
 - **The `pose` rule (new tool ddd7e44) is red until T49; do not chase it in T44. T49 is the next
   task after T44.**
 - **S12 late left forest wall: CLOSED BY DECISION (s269), not by code. Do not reopen without a new
@@ -93,8 +93,8 @@ What is IN (commit 0aa410f, smoke-eval clean, full check NOT re-run since):
   .visible hide tests are invalid anyway (applyShot re-shows); material.vertexColors=false
   BREAKS the shader.**
 - **T42 band (code in, done): the tail collapse must target the HIGHEST visible row (the band's
-  end); rows 0..529 gate-side chain is the TRUE track - do NOT cull it, do NOT "fix" the
-  homography. Groove darkening fades with camera distance (fadeDark, full <= 25 m, 0 >= 60 m);
+  end); rows 0..529 gate-side chain is the TRUE track - do NOT cull it, do NOT "fix" the homography.
+  Groove darkening fades with camera distance (fadeDark, full <= 25 m, 0 >= 60 m);
   crumbs stay. Crumb fa/fc RELATIVE to the centreline (aCen). GLSL `hill` is vec2. r187 vColor is
   vec4. The band mesh is found in-page by material.polygonOffset === true && side === 2. eval's
   seek is window.__film.seek; FPS = 30 (t = frame/30). TRACK_END (main.js) = task table minus
@@ -108,10 +108,14 @@ What is IN (commit 0aa410f, smoke-eval clean, full check NOT re-run since):
 - **T47: the ring (`lips`) is shared by every shot; its geometry bakes the foot centre;
   lp.scale = thing scale * min(1,10/d); vertex colour ringBright 0.12 inner -> 1 outer; normals
   keep 30% horizontal. The HOUSE override (cx 0, cz 0.005, rx 0.28, rz 0.24) is s265's. Change
-  nothing else there without the sits/touch/alike gates.**
+  nothing else there without the sits/touch/alike gates. The lips follow EVERY named visible thing -
+  in S11 that includes the background bell (lips.bell) and in S04 the background gift; that is the
+  collar to LOOK AT in step 1 above.**
 - **T40: the banner cloth's position.y is written EVERY frame by the scale loop; the end-of-
   applyShot reset loop skips scen AND hill names - keep it. The S06 gate's foot pixel is at or
-  above the horizon in the original; the fy0 deviation in scenery.js is the fix - do not revert.**
+  above the horizon in the original; the fy0 deviation in scenery.js is the fix - do not revert.
+  The same cap applies in S07/S11 (feet at/above the horizon stand at the cap height, reading as
+  the far rise).**
 - **T39: place values must be functions/tracks; map block ORDER: extras copy position AFTER the
   lean shift, digit colour AFTER applyGlow(t). f530 right gate post just outside the frame edge:
   ACCEPTED.**
@@ -177,10 +181,14 @@ while it runs.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-t44-s270-base.log (s270 START: 67 PASS + pose FAIL), out/check-t48-s269-base.log
+- out/check-t44-s270-base.log (T44 START: 67 PASS + pose FAIL), out/check-t48-s269-base.log
   (67/67, S12 4.1), out/check-t48-s269.log (reverted wall build), out/check-t42-s268.log,
   out/solver-s268.log, out/snow-field-backup-s268.js, out/zero-s12.mjs.
-- out/t44-*.jpg (this session's reference crops), out/t48-* (wall recipe, closed), out/s268-*-pair.jpg.
+- out/t44-372-left.jpg, out/t44-082-mid.jpg, out/t44-495-small.jpg, out/t44-495-ballA.jpg,
+  out/t44-495-ball3.jpg = reference crops from s270 (the S11 bell is plain gold; the S04 gift/gate
+  feet; the S15 balls are maroon with a cream band low round the body).
+- shots/still/0082.jpg 0128 0150 0198 0227 0372 0495.jpg = the seven done-when stills (48 samples),
+  generated at the end of s271, NOT yet looked at or composited.
 
 ## Measurement loop (carry forward)
 
@@ -189,14 +197,19 @@ while it runs.
   `object gift`; `eval "<js>" --t 2.0` (ONE expression, async IIFE, end with JSON.stringify;
   seek = window.__film.seek; t = frame/30).
 - In-page: `window.__film.objects`, `window.__film.rings`, `window.__film.info()`,
-  `window.__dbg = { decorCache, bgCache, scene, camera, THREE }` (set only AFTER the first seek
-  to the shot that builds the group you probe), `window.__hill`, `window.__trail`, `window.__fx`.
-  NEVER JSON.stringify scene/camera (circular).
+  `window.__dbg = { decorCache, bgCache, scene, camera, THREE }` (set at init, line ~1580 of
+  main.js). The RIDER's root group is a top-level scene child NOT in __film.objects (only its
+  parts are) - it shows up in scene.children walks as a visible group at the rider's place;
+  extras.banner2026/2027 and the lips groups are also top-level non-objects groups.
+- Box3.setFromObject returns WORLD-space coords - do NOT applyMatrix4 the group's matrixWorld to
+  its corners again (that double transform cost a false alarm this session). camera.matrixWorld-
+  Inverse may be stale after manual moves: copy+invert matrixWorld before projecting.
 - Pixel sampling inside one eval: `document.querySelector('canvas').getContext('webgl2')` then
   `gl.readPixels(x, H-1-y, 1, 1, ...)` - ALWAYS AFTER a fresh `await window.__film.seek(t,{samples:1})`
   in the SAME eval task; hiding a material and reading without re-seeking reads the STALE buffer.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
-- node resolves "three" from node_modules/three - out/*.mjs tests can import src modules.
+- node resolves "three" from node_modules/three - out/*.mjs tests can import src modules. (Models
+  need `document` - they cannot be built in plain node.)
 - Side-by-side composites: PIL paste original (0,0) + still (720,0) into out/*.jpg.
 - check's colour grid replicated in python (out/s268 cell maps).
 
@@ -239,4 +252,4 @@ while it runs.
 - S03 f51 / S04 f114-119 sky-low backdrop misses are azimuth-mixed moments - inside the backdrop
   budget.
 - T38 left-column f560 gap (y ~120-190): accepted residual (decisions s250).
-- decisions.md s200-s269 carry the whole history; s270 = this session (T44 partial).
+- decisions.md s200-s271 carry the whole history; s271 = this session (T44 tables typed).

@@ -5106,3 +5106,13 @@ S14 f477 row width -> T21 review.
   or band). The S15 balls: glossy #7c0f22 sphere r 0.5 sunk 0.03, cream #e8d7c3 tapered band at
   y 0.17 (reference 495 crop out/t44-495-ballA.jpg). The new `pose` rule (tool ddd7e44) is RED at
   the session start (76 of 98) and is T49's - not chased here.
+
+## s271 (T44 continued)
+- Typed the four remaining T44 tables (S07/S08/S11/S15) verbatim from tasks.md; deleted the old S11
+  place/scale windows for banner2026+bell (they popped the two in and out at 370-386 while the
+  original shows them through the shot). Smoke-verified by eval: f198 three props at the right
+  scales on the horizon cap, f372 named bell+banner inside the `behind` gate's far boxes (bell
+  64 px vs 63, centre 0.6%), f495 six props with ballC correctly absent; f179 shows no props
+  (the hide-all line holds). No full check run yet - that plus the done-when frames is the next
+  session's work. A false alarm on the bell's size came from applying the group matrixWorld to
+  already-world-space Box3 corners in an eval; noted in the handoff.

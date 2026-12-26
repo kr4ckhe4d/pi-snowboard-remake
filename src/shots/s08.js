@@ -32,6 +32,14 @@ export default {
     look: track([[212, [0, 0.38, -10.53]], [222, [-0.03, 0.33, -10.32]], [231, [0.01, 0.35, -10.26]], [239, [0.03, 0.39, -9.28]]]),
   },
   place: { stocking: track([[212, [0.23, 0, -5.73]], [239, [0.23, 0, -5.73]]]) },
+  // T44: the 2026 gate, the snowman and the gift small in the background at 212-239 (the task's
+  // table: frame, foot x, foot y, width in px of 720x1280); all three are PROPS - S08 casts only
+  // the rider and the stocking
+  scenery: {
+    banner2026: { w: 1.81, table: [[212, 330, 551, 100], [217, 320, 548, 104], [222, 314, 547, 108], [227, 312, 558, 109], [231, 316, 573, 108], [235, 325, 591, 100], [239, 329, 591, 98]] },
+    snowman: { w: 0.86, table: [[212, 357, 548, 55], [217, 350, 548, 56], [222, 345, 542, 58], [227, 342, 550, 57], [231, 345, 562, 54], [235, 354, 582, 50], [239, 359, 584, 50]] },
+    gift: { w: 0.74, table: [[212, 526, 550, 47], [217, 521, 547, 50], [222, 523, 543, 50], [227, 523, 560, 50], [231, 522, 578, 48], [235, 528, 588, 45], [239, 530, 590, 45]] },
+  },
   rider: {
     // T15p: headLift - the derived head place (unifyRider puts the head middle on the
     // camera ray through the pre-unify head place); the pos keys were fitted for the old
