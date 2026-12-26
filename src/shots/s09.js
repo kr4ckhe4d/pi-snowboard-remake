@@ -30,7 +30,7 @@ export default {
   fov: 40,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
-  lens: 0.06,
+  lens: 0.03,
   sky: { top: "#708693" },
   // T05 session 21: sunlit foreground read (221,213,214) vs the original's (199,194,203) at
   // f258 (keys snowLit #d6d0d4): a weaker sun and a touch less albedo bring it down
@@ -134,45 +134,9 @@ export default {
   // horizon (0.30-0.39) and their tops clipped or near the top edge: tall (12-16 m) and slender
   // (sx ~0.4 of the stubby stand-in cone). Two rows; hills peek through the gaps behind them.
   decor: [
-    // T15f/T15u: the old s 1.8 heap (top 0.47) stood IN FRONT of the rider's sight line at
-    // 262-272 and hid the board (seen); the small windowed rise that replaced it read as a white
-    // dome under the bell. T15u seats the bell on the flat snow instead (see place.bell).
+    // T18b: the shot's trees and hills are thrown away - the background group of
+    // src/background.js (data in src/background-data.js) hangs them on the camera and
+    // turns them as one piece. The bank (the mid-ground snow line) stays.
     { t: "bank", p: [0, -46], w: 80, d: 12, top: 1.9 },
-    // T06: the original row runs diagonally - near and bushy at the left (f240: trees ~0.55 of
-    // the picture height at ~25 m), far and slender at the right (f272: spires at ~55 m) with the
-    // hills peeking through the right half; a constant-z row never matches both frames
-    // T06 session 23: measured from f240 - the near-left crown is ~560 px tall with its base
-    // ~120 px BELOW the horizon, so the row stands ~20 m out (not 40-60) and runs diagonally
-    // from (x -4, z -8) near-left to (x 9, z -34) far-right; s 3.4-4.8, sx 0.55-0.45. A second
-    // row interleaved 6 m behind fills the gaps. nosh: the tuned shade walls own the snow bands
-    // T06 session 24: the sheet shows the original crowns at width/height ~0.5-0.6 (a lush
-    // OVERLAPPING wall); sx 0.44-0.56 gives 0.27-0.35 and read as a picket fence of slender
-    // spires. sx raised to 0.9 near / 0.7 far so the crowns touch; left cluster a touch bigger
-    // T15n2 s162: baseline wall (trees gate dark% 16.0 vs 11.6 need). The seven sky/snow calm
-    // spots at 240-272 still stand on it - UNRESOLVED: removing or sinking the covering trees
-    // loses too much dark (6 removed: 6.3; sunk -2.6: 4.3). Next session: shift those trees
-    // SIDEWAYS out of the calm pixels, or f-window them per frame, keeping full height.
-    // T18a s209: sx raised ~+40% - the original's S09 trees are lush (W/H ~0.55-0.6, trees.jpg
-    // 471/240) while sx 0.7-0.9 read as slender pickets with a dominant spire; the stage spruce
-    // gate measures sx 1 only, so row width is free to grow. Dark fir area grows with it (trees
-    // gate margin was 17.4 vs 11.1).
-    { t: "tree", p: [-4.0, -8], s: 3.6, sx: 1.25, y: -0.6, nosh: true }, { t: "tree", p: [-2.6, -11], s: 3.8, sx: 1.25, y: -0.6, nosh: true },
-    // T18a s210: the three centre-left trees moved LEFT (-1.2->-2.3, 0.4->-2.0, and the row-B
-    // 0.6->2.6 moved right): at f264-272 the original's centre-left is open snow (the hill of
-    // T18b will stand there) while its left edge keeps one tree cluster; the shift keeps them
-    // on the original's left trees at f240-258 (forest k was 0.75, the f264/272 frames 0.64/0.59)
-    { t: "tree", p: [-2.3, -14], s: 3.6, sx: 1.23, y: -0.6, nosh: true }, { t: "tree", p: [-2.0, -17], s: 3.5, sx: 1.2, y: -0.6, nosh: true },
-    { t: "tree", p: [2.0, -20], s: 3.8, sx: 1.18, y: -0.6, nosh: true }, { t: "tree", p: [3.8, -23], s: 4.0, sx: 1.12, y: -0.6, nosh: true },
-    { t: "tree", p: [5.6, -26], s: 4.2, sx: 1.06, y: -0.6, nosh: true }, { t: "tree", p: [7.6, -29.5], s: 4.3, sx: 1.0, y: -0.6, nosh: true },
-    { t: "tree", p: [9.4, -33], s: 4.3, sx: 1.0, y: -0.6, nosh: true },
-    // T18a s209: three of the seven interleaved trees removed - the two rows 2-3 m apart read as
-    // a continuous picket wall with no sky gaps; the original f240-272 shows individual crowns
-    // with sky between them. The right-hand row stays (the skyline's f272 right edge needs it).
-    // trees-gate margin was 17.5 vs 11.1 need.
-    { t: "tree", p: [-2.8, -17], s: 3.2, sx: 1.23, y: -0.7, nosh: true }, { t: "tree", p: [2.6, -23], s: 3.3, sx: 1.18, y: -0.7, nosh: true },
-    { t: "tree", p: [4.4, -29], s: 3.7, sx: 1.06, y: -0.7, nosh: true },
-    { t: "tree", p: [8.4, -35], s: 3.8, sx: 1.0, y: -0.7, nosh: true },
-    { t: "hill", p: [-8, -70], s: 18 }, { t: "hill", p: [6, -80], s: 22 }, { t: "hill", p: [-1, -95], s: 26 },
-    { t: "hill", p: [12, -65], s: 14 },
   ],
 };

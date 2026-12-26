@@ -90,21 +90,7 @@ export default {
     // T10c fit (out/fit-t10c-run2.txt); 54 keeps its old offset (no board box there)
     boardOff: track([[50, [-0.060, -0.080, 0.040]], [51, [-0.06, -0.08, 0.04]], [52, [0.097, -0.103, -0.123]], [53, [0.253, -0.127, -0.287]], [54, [0.41, -0.15, -0.45]], [55, [0.338, -0.138, -0.380]], [56, [0.267, -0.127, -0.310]], [57, [0.195, -0.115, -0.240]], [58, [0.123, -0.103, -0.170]], [59, [0.052, -0.092, -0.100]], [60, [-0.02, -0.08, -0.03]], [61, [-0.010, -0.087, -0.037]], [62, [-0.000, -0.093, -0.043]], [63, [0.010, -0.100, -0.050]], [64, [0.020, -0.107, -0.057]], [65, [0.030, -0.113, -0.063]], [66, [0.04, -0.12, -0.07]], [67, [0.068, -0.107, -0.053]], [68, [0.097, -0.093, -0.037]], [69, [0.125, -0.080, -0.020]], [70, [0.153, -0.067, -0.003]], [71, [0.182, -0.053, 0.013]], [72, [0.21, -0.04, 0.03]], [73, [0.186, -0.040, 0.028]], [74, [0.162, -0.040, 0.026]], [75, [0.138, -0.040, 0.024]], [76, [0.114, -0.040, 0.022]], [77, [0.09, -0.04, 0.02]]])
   },
-  decor: [
-    // T15e session 99: behind every measured plane (banner -9..-14.7, rider -4.2..-11.3, gift
-    // -4..-5.5); the close wall covered the rider (seen), the banner box and the sky spots.
-    { t: "tree", p: [-2.6, -14], s: 3.0, sx: 0.6, nosh: true },
-    { t: "tree", p: [-3.4, -17.5], s: 2.8, sx: 0.62, nosh: true },
-    // centre tree left of the f60 sky-low calm spot (308,372); right pair moved to x 3.0/3.4 so
-    // the f72 spot (680,388) stays sky (probe keep-out damage)
-    { t: "tree", p: [-1.6, -16], s: 2.8, sx: 0.5, nosh: true },
-    { t: "tree", p: [3.4, -14.5], s: 2.0, sx: 0.5, nosh: true },
-    // session 24 tried bigger/closer trees matching the sheet's original sizes, but the colour
-    // gate went 14.6 -> 15.7 (f54 25.4): the extra white canopy fills zones where the original
-    // has bare snow. REVERTED to the session-23 row; the size/position residual stays for a
-    // camera-owning or colour-only pass (see decisions.md)
-    { t: "tree", p: [-4.5, -10], s: 1.6 }, { t: "tree", p: [-2, -13], s: 1.2 },
-    { t: "tree", p: [3.5, -11], s: 1.7 }, { t: "tree", p: [1.9, -18], s: 1.1 },  // s161: 1.5,-15 pushed back - stood on the f51/f77 snow-far calm spots
-    { t: "hill", p: [5, -26], s: 5 }, { t: "hill", p: [-5, -30], s: 4.5 },
-  ],
+  // T18b: the shot's old decor trees and hills are thrown away - the background group of
+  // src/background.js (data in src/background-data.js) hangs them on the camera and turns
+  // them as one piece.
 };

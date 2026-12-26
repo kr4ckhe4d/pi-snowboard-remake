@@ -4055,3 +4055,14 @@ final fix commit).
   residual is placement/coverage at distance, not the model's look. T18a left PARTIAL.
 - Gotcha: if the needles ever read pale again, the flip choice (roofP+curtain) is the first suspect - flip
   roofN instead; the UV rotation is what makes the sprigs point outward/forward.
+
+## session 212 (T18b)
+- T18b built: background groups hang on the camera (position = camera x/z, rotation = turn(tf) -
+  atan2(-e[8], e[10])); the heading cancels so a tree's screen direction is exactly b - turn(f),
+  which is what the gates compare. camY pinned to the shot's first frame (pure function of time).
+- Old decor trees/hills physically stripped from s03-s15 (script), banks kept in s09/s11: dead
+  config that looks live is a trap; git keeps the history. S01/S02/S16/S17 untouched.
+- stay probe: median turn over tracked tall meshes; coexisting static decor skews it (run1 fail);
+  after the full strip every BG shot rotates rigidly and stay passes (run2).
+- trees/pines residual after T18b = fir coverage/tone at distance (positions and sizes verified by
+  skyline+forest); the model's close-up look stays as s211 left it (outside note).

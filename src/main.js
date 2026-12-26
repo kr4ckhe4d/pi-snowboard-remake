@@ -27,6 +27,7 @@ import { loadFonts } from "./text.js";
 import { TEXTS, GLOW_NAMES, glowAt } from "./labels.js";
 import { makeFilm } from "./film.js";
 import { shadeFill } from "./shadefill.js";
+import { backgroundGroup, updateBackground, bgCache } from "./background.js";
 import SHOT_MODULES from "./shots/index.js";
 
 const W = 720, H = 1280;
@@ -668,10 +669,15 @@ function applyShot(mod, t) {
   }
   applyLight(mod, tf0);
   for (const [id, g] of decorCache) g.visible = id === mod.id;
+  // T18b: the background group (one set of trees and hills per shot, hanging on the camera and
+  // turning with it) - only the current shot's is visible
+  for (const [id, g] of bgCache) g.visible = id === mod.id;
   for (const [id, g] of shadeCache) g.visible = id === mod.id;
   shadeWindow(mod, tf0);
   const dec = decorGroup(mod);
   dec.visible = true;
+  const bg = backgroundGroup(mod, scene, SNOW_COLOR);
+  if (bg) { bg.visible = true; updateBackground(mod, camera, tf0); }
   snowAir.update(t, camera);
   trail.update(tf0, camera);
   // T16: the map trees' garlands brighten with the trail's light schedule (the original's

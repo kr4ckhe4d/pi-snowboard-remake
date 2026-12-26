@@ -27,7 +27,7 @@ export default {
   fov: 36,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
-  lens: 0.04,
+  lens: 0.022,
   sky: { top: "#76909f" },
   // T05 session 21: sunlit snow read +11 L and the mid band +13 L over the original at f471
   // (keys snowLit #d3cdd1): weaker sun, a touch less albedo
@@ -111,28 +111,7 @@ export default {
   fitLock: (ch, f) => (ch === "yaw" ? { 464: -0.2, 471: 0.1, 477: 0.3, 483: 0.4, 487: 0.5 }[f] : ch === "y" ? 0 : undefined),
   // skyline: a nearer spruce row whose tops reach the top of the picture, a farther row and
   // hills beyond
-  decor: [
-    // T15e session 99: the nearer row lowered to s 1.9-2.0 - at s 3.0-3.2 the crowns reached
-    // y ~244 and covered the sky calm spots (404,344) f464 and (524,216) f477; the original's
-    // band tops sit at y ~380-430 with sky gaps between (f464).
-    { t: "tree", p: [-5, -30], s: 1.9 },
-    { t: "tree", p: [-2.5, -35], s: 2.0 },  // s161 pushed back; s162 size back (trees gate: S14
-    { t: "tree", p: [1.5, -33], s: 1.9 },   // dark% 8.3 vs 8.5 need - the push-back alone kept the
-    { t: "tree", p: [4.5, -35], s: 2.0 },   // calm spots clear but cost too much fir green
-    { t: "tree", p: [-8, -26], s: 2.8 },   // diagonal upper-left
-    { t: "tree", p: [-10.5, -30], s: 3.0 },
-    // session 24: the original S14 row is a CLOSE dense forest edge (crowns 26-40% of frame,
-    // cut off at the top at f464/477); at z -58..-67 s 3.2-3.6 ours read ~15% white blobs.
-    // Row brought to ~44-51 m and scaled up; session 24 end: first dense version (s 4.8-5.0
-    // + two interleaved trees) read as a solid white wall at f487, so thinned back to one
-    // row of 8 at s 4.3-4.5 (the original's row has gaps and reads green-white)
-    { t: "tree", p: [-11, -46], s: 4.3, y: -1.3 }, { t: "tree", p: [-8, -50], s: 4.5, y: -1.4 },
-    { t: "tree", p: [-5, -47], s: 4.4, y: -1.3 }, { t: "tree", p: [-2, -51], s: 4.5, y: -1.4 },
-    { t: "tree", p: [1, -46.5], s: 4.3, y: -1.3 }, { t: "tree", p: [4, -50.5], s: 4.5, y: -1.4 },
-    { t: "tree", p: [7, -47], s: 4.4, y: -1.3 }, { t: "tree", p: [10, -50], s: 4.3, y: -1.4 },
-    { t: "tree", p: [-6, -105], s: 5.0, y: -1.9 }, { t: "tree", p: [-2, -115], s: 5.4, y: -2.0 },
-    { t: "tree", p: [2, -108], s: 5.1, y: -1.9 }, { t: "tree", p: [6, -118], s: 5.5, y: -2.1 },
-    { t: "tree", p: [10, -110], s: 5.1, y: -2.0 },
-    { t: "hill", p: [-20, -220], s: 25 }, { t: "hill", p: [20, -260], s: 35 }, { t: "hill", p: [0, -300], s: 45 },
-  ],
+  // T18b: the shot's old decor trees and hills are thrown away - the background group of
+  // src/background.js (data in src/background-data.js) hangs them on the camera and turns
+  // them as one piece.
 };

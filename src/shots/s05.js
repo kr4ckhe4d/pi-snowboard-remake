@@ -65,26 +65,7 @@ export default {
   // forest map in out/check.json asks for each key frame separately, so the row is cut into
   // three windows (main.js zeroes the instance matrices outside d.f). The pop at the window
   // edges (124/125, 130/131) sits between the gated keys, on blurred background trees.
-  decor: [
-    // T15o s180: de-windowed to the UNION of the old three windows (stay). The original's mass
-    // slides right->mid->left while our camera stays put; a narrow middle cluster measured WORSE
-    // (forest 0.51, skyline 11.2) than the union (forest 0.67, skyline 8.0), so the union stands.
-    { t: "tree", p: [0.9, -10], s: 1.6 },
-    { t: "tree", p: [1.6, -12.5], s: 1.8 },
-    { t: "tree", p: [2.3, -15], s: 1.9 },
-    { t: "tree", p: [2.6, -11], s: 1.4 },
-    { t: "tree", p: [1.9, -13.5], s: 1.5 },
-    { t: "tree", p: [-0.9, -12], s: 1.35 },
-    { t: "tree", p: [0.5, -11], s: 1.7 },
-    { t: "tree", p: [1.0, -12], s: 1.8 },
-    { t: "tree", p: [0.8, -13], s: 1.7 },
-    { t: "tree", p: [-1.4, -10], s: 1.2 },
-    { t: "tree", p: [-0.5, -11], s: 1.3 },
-    { t: "tree", p: [-1.1, -10], s: 1.6 },
-    { t: "tree", p: [-1.0, -11], s: 1.6 },
-    { t: "tree", p: [-1.3, -13], s: 1.5 },
-    { t: "tree", p: [-0.8, -12], s: 1.6 },
-    { t: "tree", p: [-1.6, -12], s: 1.3 },
-    { t: "hill", p: [5, -26], s: 4.5 },
-  ],
+  // T18b: the shot's old decor trees and hills are thrown away - the background group of
+  // src/background.js (data in src/background-data.js) hangs them on the camera and turns
+  // them as one piece.
 };

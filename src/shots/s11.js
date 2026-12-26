@@ -20,7 +20,7 @@ export default {
   fov: 34,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
-  lens: 0.035,
+  lens: 0.02,
   // T15g1: autofocus follows the rider's head; the pose refit moved the rider ~1 m back at
   // 384/392, so the beanie sat 1.2 m in front of the focal plane (0.27 m at baseline) and the
   // rib blur deepened the word's local-contrast ring until the labels gate read dark lettering.
@@ -104,25 +104,9 @@ export default {
   // skyline (T03f): the original's spruces cluster at the right, bases at the horizon (0.385),
   // tops at 0.07-0.25, slender, ~45-60 m out; a few small ones at the left. Two rows.
   decor: [
-    // T15e session 99: row grown 15% - pass 4's thinner pillows cost dark% and S11 sat at
-    // 3.0 against a 2.8 need
-    { t: "tree", p: [-5, -32], s: 2.5, sx: 0.7 },  // s161: -5,-28 pushed back+shrunk - stood on the f366-392 left sky calm spots
-    { t: "tree", p: [-2.5, -30], s: 3.0, sx: 0.7 },
-    { t: "tree", p: [0, -28], s: 2.8, sx: 0.7 },
-    { t: "tree", p: [2.5, -30], s: 3.0, sx: 0.7 },
-    { t: "tree", p: [5, -28], s: 2.8, sx: 0.7 },
+    // T18b: the shot's trees and hills are thrown away - the background group of
+    // src/background.js (data in src/background-data.js) hangs them on the camera and
+    // turns them as one piece. The bank (the mid-ground snow line) stays.
     { t: "bank", p: [0, -50], w: 80, d: 12, top: 0.6 },
-    // session 24: the original S11 row spans the WHOLE width at medium-small size (f361-384);
-    // the remake had two thin cones left, a gap centre-left and an oversized blob cluster right.
-    // Row shifted left, shrunk ~30%, widened (sx 0.6), left/centre-left trees added;
-    // session 24 end: whole row another 2.5 m left (original f392 cluster sits centre-frame)
-    { t: "tree", p: [-12.0, -44], s: 2.6, sx: 0.6, y: -0.4 }, { t: "tree", p: [-9.5, -45], s: 2.4, sx: 0.6, y: -0.2 },
-    { t: "tree", p: [-7.0, -45], s: 3.0, sx: 0.6, y: -0.5 }, { t: "tree", p: [-5.0, -46.5], s: 2.7, sx: 0.6, y: -0.4 },
-    { t: "tree", p: [-2.0, -44.5], s: 3.6, sx: 0.6, y: -0.9 }, { t: "tree", p: [0.0, -46], s: 3.9, sx: 0.6, y: -1.1 },
-    { t: "tree", p: [2.0, -44.5], s: 4.1, sx: 0.6, y: -1.2 }, { t: "tree", p: [4.0, -45.5], s: 3.9, sx: 0.6, y: -1.1 },
-    { t: "tree", p: [6.0, -44], s: 3.6, sx: 0.6, y: -1.0 },
-    { t: "tree", p: [0.5, -52], s: 4.6, sx: 0.6, y: -1.6 }, { t: "tree", p: [3.0, -53.5], s: 5.0, sx: 0.6, y: -1.7 },
-    { t: "tree", p: [5.5, -52.5], s: 4.7, sx: 0.6, y: -1.6 }, { t: "tree", p: [8.0, -53.5], s: 4.4, sx: 0.6, y: -1.5 },
-    { t: "hill", p: [-6, -70], s: 14 }, { t: "hill", p: [5, -80], s: 18 }, { t: "hill", p: [0, -95], s: 22 },
   ],
 };

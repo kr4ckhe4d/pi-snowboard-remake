@@ -112,35 +112,7 @@ export default {
     // T10c fit (out/fit-t10c-run2.txt); the offsets re-centre the board box under the new pose
     boardOff: track([[78, [0.17, -0.02, 0.20]], [79, [0.170, -0.013, 0.227]], [80, [0.170, -0.007, 0.253]], [81, [0.170, 0.000, 0.280]], [82, [0.170, 0.007, 0.307]], [83, [0.170, 0.013, 0.333]], [84, [0.17, 0.02, 0.36]], [85, [0.215, 0.022, 0.383]], [86, [0.260, 0.023, 0.407]], [87, [0.305, 0.025, 0.430]], [88, [0.350, 0.027, 0.453]], [89, [0.395, 0.028, 0.477]], [90, [0.44, 0.03, 0.50]], [91, [0.366, 0.020, 0.459]], [92, [0.292, 0.010, 0.418]], [93, [0.217, 0.000, 0.378]], [94, [0.143, -0.010, 0.337]], [95, [0.069, -0.020, 0.296]], [96, [-0.005, -0.030, 0.255]], [97, [-0.079, -0.040, 0.214]], [98, [-0.153, -0.050, 0.173]], [99, [-0.227, -0.060, 0.133]], [100, [-0.302, -0.070, 0.092]], [101, [-0.376, -0.080, 0.051]], [102, [-0.45, -0.09, 0.01]], [103, [-0.427, -0.073, -0.027]], [104, [-0.403, -0.057, -0.063]], [105, [-0.380, -0.040, -0.100]], [106, [-0.357, -0.023, -0.137]], [107, [-0.333, -0.007, -0.173]], [108, [-0.31, 0.01, -0.21]], [109, [-0.295, 0.013, -0.167]], [110, [-0.280, 0.017, -0.123]], [111, [-0.265, 0.020, -0.080]], [112, [-0.250, 0.023, -0.037]], [113, [-0.235, 0.027, 0.007]], [114, [-0.22, 0.03, 0.05]], [115, [-0.180, 0.008, 0.086]], [116, [-0.140, -0.014, 0.122]], [117, [-0.100, -0.036, 0.158]], [118, [-0.060, -0.058, 0.194]], [119, [-0.02, -0.08, 0.23]]]),
   },
-  decor: [
-    // T15e session 99: behind the gift (-12.5), the rider (-6.4..-9) and the banner sign
-    // (-9.6..-16.6); the close wall covered the rider, the gift box and the right sky spots.
-    // s210: the left giant of the original (f78-119, cut off at the left edge, top out of the
-    // picture) was a row of mid-height trees: grown to reach the frame top and the left edge
-    { t: "tree", p: [-2.0, -22], s: 3.8, sx: 1.0, nosh: true },  // s163: -1.6,-13.5 pushed back - stood on the f119 snow calm spot
-    { t: "tree", p: [-2.4, -21], s: 3.2, sx: 0.95, nosh: true },
-    { t: "tree", p: [2.9, -14], s: 1.6, sx: 0.8, nosh: true },     // right edge sliver
-    // T15s2 s126: the original f78-102 is a DENSE snowy spruce wall left-of-middle (crowns cut
-    // at row 0, bodies to the horizon): a row of big trees at x -1.2..1.4, z -13.5..-15.5 behind
-    // the gift (-12.5) and the rider (-7.7..-9), plus a right spruce for the f90 cols 14-16 mass
-    // behind the 2026 banner (placed with scripts/cam-proj2.py, checked with forest-loop.py)
-    // round 2: the f78/84 crown is a separate slender tree (the wide centre one covered the sky
-    // sample at f78 x308 y72); the centre tree only exists 86-100; the right spruce moved to
-    // x 3.2 s 1.5 so it leaves the picture by f108 instead of standing on the sky sample at
-    // f108 x680 y360
-    { t: "tree", p: [-1.9, -23], s: 1.8, sx: 1.15 }, { t: "tree", p: [-0.6, -23], s: 2.7, sx: 1.2 },  // s163: -1.5,-16 and -0.4,-14.5 pushed back - stood on the f119/f90 snow calm spots  // s210: -0.6 lowered - the f114/119 centre belongs to sky and hill
-    { t: "tree", p: [-1.0, -18], s: 2.8, sx: 1.15 },  // T15o s180: de-windowed (stay) - the f78/84 slender crown; s210 grown (centre-left top)
-    { t: "tree", p: [1.0, -36], s: 4.8, sx: 1.25 },  // T15o s180: de-windowed (stay) - the centre tree; s180 pushed back - at f78/84 its crown stood on the sky-low calm spots; s210: -34->-36 s4.8 (cut at f96 like the original's centre giant, low enough at f119 for the centre sky spot)
-    { t: "tree", p: [3.2, -17.5], s: 1.5, sx: 1.15, nosh: true },  // behind the 2026 banner (it stands in front of it)
-    // session 24: giant shifted left (original f78 has it cut off at the left edge, f90-96
-    // centre-left) and a medium spruce added at the left edge for f90-96 where the original
-    // shows one there and the remake had bare snow
-    // session 99: giant nudged right so the left pair reaches px ~200 at f78-96 as the original's,
-    // and a far centre-left tree (z -22, behind the rider) for the second crown the original has
-    // at x ~190-376 (f78-96) and centre-frame at f102-114
-    { t: "tree", p: [-4.2, -27], s: 4.4, sx: 1.25 }, { t: "tree", p: [-5.4, -17], s: 2.2, sx: 1.2 }, { t: "tree", p: [-3.8, -16], s: 2.6, sx: 1.2 }, { t: "tree", p: [-1.6, -19], s: 2.3, sx: 1.15 },  // s163: pushed back - their shadows banded the f90/f119 snow calm spots  // T15o s180: giant de-windowed (stay) and nudged left+back off the f108 sky-high calm spot  // s210: -1.6,-19 grown (centre-left)
-    { t: "tree", p: [0.1, -26], s: 2.6, sx: 0.95, nosh: true },  // s163: pushed back - shadow band
-    { t: "tree", p: [3, -13], s: 2.2, sx: 1.15 }, { t: "tree", p: [4.5, -16], s: 1.6, sx: 1.2 },  // s210: 3,-13 grown (the right mass of f78-96)
-    { t: "hill", p: [0.5, -36], s: 6 },  // s210: the hill moved to centre-far (the original's dome shows behind the banner at f78-119 and at the f119 centre); s163: right hill pushed right+back (f96 centre snow spot); the left hill removed - the original f78-119 shows trees, not a mound, at the left edge
-  ],
+  // T18b: the shot's old decor trees and hills are thrown away - the background group of
+  // src/background.js (data in src/background-data.js) hangs them on the camera and turns
+  // them as one piece.
 };

@@ -50,7 +50,7 @@ export default {
   fov: 36,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
-  lens: 0.04,
+  lens: 0.022,
   // T27: pin the focus to the baseline auto distances (see focusDist above)
   focus: tf => focusDist(tf),
   sky: { top: "#6e8499" },
@@ -184,30 +184,7 @@ export default {
   // spruces stand ~36-45 m out, bases just under the horizon (0.38-0.42), tops at ~0.25-0.30,
   // slender. The jump (346-360) looks up past the tree line: plain sky, so the skyline is
   // windowed to 273-345 (d.f)
-  decor: [
-    // T15f/T15u: the old s 1.8 heap at z 2.0 stood between the camera and the rider's board at
-    // 296-312 (seen: board 0-16%); the small windowed rises that replaced it read as a smooth
-    // white dome under the bell (frame 282: the original has flat snow). T15u seats the close
-    // bell on the flat snow instead (place.bell + scale.bell); the far bell's rises below stay.
-    // T15i: small rises under the far bell during the spin (windowed to the air time), at the
-    // re-fitted bell places with their tops (0.7*s*sy) ~5 cm under the bell's rim
-    // T15o: the five windowed bell rises are gone (stay: five switches in 346-360); the far
-    // bell may read a touch floaty over the flat snow at 351-360 - residual for T19
-    // T06 session 23: the original's row is not uniform - taller spruces at the left, smaller
-    // to the right; the flat s 2.5-2.9 read as a picket fence
-    // T15o: the row and the far hills stand for the WHOLE shot (one set, stay): the original has
-    // its dense row and white hills behind the jump at 346-360 too, and the switch at 346 was
-    // the film's one allowed stay frame
-    { t: "tree", p: [-8.0, -29], s: 3.3, sx: 0.75, y: -1.3 }, { t: "tree", p: [-6.3, -31], s: 3.6, sx: 0.75, y: -1.45 },
-    { t: "tree", p: [-4.6, -28.5], s: 3.0, sx: 0.75, y: -1.25 }, { t: "tree", p: [-2.9, -31.5], s: 2.8, sx: 0.75, y: -1.4 },
-    { t: "tree", p: [-1.2, -29], s: 2.7, sx: 0.75, y: -1.35 }, { t: "tree", p: [0.5, -32], s: 2.9, sx: 0.75, y: -1.45 },
-    { t: "tree", p: [2.2, -29.5], s: 2.6, sx: 0.75, y: -1.3 }, { t: "tree", p: [3.9, -31], s: 2.8, sx: 0.75, y: -1.4 },
-    { t: "tree", p: [5.6, -28.5], s: 2.5, sx: 0.75, y: -1.25 }, { t: "tree", p: [7.3, -31.5], s: 2.9, sx: 0.75, y: -1.45 },
-    { t: "tree", p: [-9.5, -41], s: 3.8, sx: 0.7, y: -1.6 }, { t: "tree", p: [-7.4, -43], s: 4.0, sx: 0.7, y: -1.7 },
-    { t: "tree", p: [-5.3, -40.5], s: 3.4, sx: 0.7, y: -1.55 }, { t: "tree", p: [-3.2, -43.5], s: 3.3, sx: 0.7, y: -1.65 },
-    { t: "tree", p: [-1.1, -41], s: 3.2, sx: 0.7, y: -1.6 }, { t: "tree", p: [1.0, -44], s: 3.4, sx: 0.7, y: -1.7 },
-    { t: "tree", p: [3.1, -41.5], s: 3.1, sx: 0.7, y: -1.55 }, { t: "tree", p: [5.2, -43], s: 3.3, sx: 0.7, y: -1.65 },
-    { t: "tree", p: [7.3, -40.5], s: 3.2, sx: 0.7, y: -1.6 }, { t: "tree", p: [9.4, -43.5], s: 3.4, sx: 0.7, y: -1.7 },
-    { t: "hill", p: [-6, -70], s: 10 }, { t: "hill", p: [5, -80], s: 13 }, { t: "hill", p: [0, -95], s: 16 },
-  ],
+  // T18b: the shot's old decor trees and hills are thrown away - the background group of
+  // src/background.js (data in src/background-data.js) hangs them on the camera and turns
+  // them as one piece.
 };

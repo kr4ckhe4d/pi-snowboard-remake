@@ -80,16 +80,7 @@ export default {
     // T10c fit (out/fit-t10c-run2.txt): the board centred under the boots at the fitted offsets
     boardOff: track([[135, [0.040, -0.050, 0.210]], [136, [0.040, -0.050, 0.210]], [137, [0.040, -0.050, 0.210]], [138, [0.040, -0.050, 0.210]], [139, [0.040, -0.050, 0.210]], [140, [0.040, -0.050, 0.210]], [141, [0.040, -0.050, 0.210]], [142, [0.040, -0.050, 0.210]], [143, [0.040, -0.050, 0.210]], [144, [0.04, -0.05, 0.21]], [145, [0.028, -0.067, 0.185]], [146, [0.017, -0.083, 0.160]], [147, [0.005, -0.100, 0.135]], [148, [-0.007, -0.117, 0.110]], [149, [-0.018, -0.133, 0.085]], [150, [-0.03, -0.15, 0.06]], [151, [-0.075, -0.128, 0.132]], [152, [-0.120, -0.107, 0.203]], [153, [-0.165, -0.085, 0.275]], [154, [-0.210, -0.063, 0.347]], [155, [-0.255, -0.042, 0.418]], [156, [-0.30, -0.02, 0.49]], [157, [-0.235, -0.023, 0.420]], [158, [-0.170, -0.027, 0.350]], [159, [-0.105, -0.030, 0.280]], [160, [-0.040, -0.033, 0.210]], [161, [0.025, -0.037, 0.140]], [162, [0.09, -0.04, 0.07]], [163, [0.054, -0.039, 0.056]], [164, [0.019, -0.037, 0.041]], [165, [-0.017, -0.036, 0.027]], [166, [-0.053, -0.034, 0.013]], [167, [-0.089, -0.033, -0.001]], [168, [-0.124, -0.031, -0.016]], [169, [-0.16, -0.03, -0.03]]])
   },
-  decor: [
-    { t: "tree", p: [-3.6, -13], s: 1.7 },   // T15e horizon row
-    { t: "tree", p: [-1.6, -15], s: 1.8 },
-    { t: "tree", p: [0.4, -14], s: 1.6 },
-    { t: "tree", p: [-5.6, -15], s: 1.6 },
-    { t: "tree", p: [2.6, -19], s: 1.2 },   // s161: 2.2,-16 pushed back+shrunk - stood on the f144/150 right calm spots
-    // T06 session 23: the original's cluster sits LEFT of the props at every key; the row was
-    // centred on x 0 and put trees at the picture-right where the original has open snow
-    { t: "tree", p: [-7.5, -11], s: 1.4 }, { t: "tree", p: [-5.5, -13], s: 1.2 }, { t: "tree", p: [-3.0, -17], s: 1.2 },  // s161: -2.5,-14 pushed back - stood on the f138 left snow calm spot
-    { t: "tree", p: [-0.2, -15], s: 1.1 },   // s161: -0.2,-12 pushed back+shrunk - stood on the f135/138 sky + f169 snow calm spots { t: "tree", p: [2.0, -17], s: 1.0 },  // s161: 1.6,-14 pushed back - stood on the f144 snow calm spot
-    { t: "hill", p: [6, -26], s: 5 }, { t: "hill", p: [-6, -30], s: 4 },
-  ],
+  // T18b: the shot's old decor trees and hills are thrown away - the background group of
+  // src/background.js (data in src/background-data.js) hangs them on the camera and turns
+  // them as one piece.
 };

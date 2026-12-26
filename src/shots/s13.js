@@ -73,19 +73,7 @@ export default {
   fitLock: (ch, f) => (ch === "yaw" ? { 455: 0.1, 459: 0.1, 463: 0.2 }[f] : ch === "y" ? 0 : undefined),
   // skyline: a nearer spruce row whose tops reach the top of the picture, a farther row and
   // hills beyond (like S09-S11 but farther, the camera is lower here than the S12 high view)
-  decor: [
-    { t: "tree", p: [-6, -38], s: 2.8 },   // T15e nearer row
-    { t: "tree", p: [-3.5, -44], s: 2.5 },  // s161: -3,-40 pushed back+shrunk - stood on the f459 sky calm spot
-    { t: "tree", p: [0, -42], s: 2.4 },     // s161: 0,-38 pushed back+shrunk - stood on the f455 sky calm spot
-    { t: "tree", p: [3.5, -44], s: 2.5 },   // s161: 3,-40 pushed back+shrunk - stood on the f463 snow calm spot
-    { t: "tree", p: [6, -38], s: 2.8 },
-    { t: "tree", p: [-11, -58], s: 3.2, y: -1.4 }, { t: "tree", p: [-8, -64], s: 3.5, y: -1.5 },
-    { t: "tree", p: [-5, -60], s: 3.3, y: -1.4 }, { t: "tree", p: [-2, -66], s: 3.6, y: -1.6 },
-    { t: "tree", p: [1, -61], s: 3.4, y: -1.5 }, { t: "tree", p: [4, -67], s: 3.6, y: -1.6 },
-    { t: "tree", p: [7, -62], s: 3.3, y: -1.4 }, { t: "tree", p: [10, -66], s: 3.5, y: -1.5 },
-    { t: "tree", p: [-6, -105], s: 4.2, y: -1.9 }, { t: "tree", p: [-2, -115], s: 4.6, y: -2.0 },
-    { t: "tree", p: [2, -108], s: 4.3, y: -1.9 }, { t: "tree", p: [6, -118], s: 4.7, y: -2.1 },
-    { t: "tree", p: [10, -110], s: 4.3, y: -2.0 },
-    { t: "hill", p: [-20, -220], s: 25 }, { t: "hill", p: [20, -260], s: 35 }, { t: "hill", p: [0, -300], s: 45 },
-  ],
+  // T18b: the shot's old decor trees and hills are thrown away - the background group of
+  // src/background.js (data in src/background-data.js) hangs them on the camera and turns
+  // them as one piece.
 };
