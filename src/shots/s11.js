@@ -66,9 +66,9 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[361, 0.3728], [372, -0.0041], [384, 0.0249], [392, 0.0406]]),
-    headTurn: track([[361, -0.2328], [372, 0.6663], [384, 0.6021], [392, 0.6022]]),
-    headTilt: track([[361, -0.2942], [372, -0.3], [384, -0.3], [392, -0.2361]]),
+    headNod: track([[361, 0.3698], [372, -0.0048], [384, 0.0239], [392, 0.0396]]),
+    headTurn: track([[361, -0.2353], [372, 0.6686], [384, 0.6022], [392, 0.603]]),
+    headTilt: track([[361, -0.3034], [372, -0.3], [384, -0.3], [392, -0.239]]),
     // face towards the camera from 372 on, front-left at the landing; locked for the fitter
     yaw: track([[361, -0.6], [366, -0.3], [372, 0.1], [384, 0.1], [392, 0.1]]),
     // T10c fit (out/fit-t10c-run2.txt, YXZ order); 366 is covered and keeps its old values as

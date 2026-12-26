@@ -1217,7 +1217,11 @@ export function bridgeLegs(rider, useBase) {
       // T15y: a folded trouser also WIDENS (up to x1.3 at a fifth): from a high camera the jacket
       // hem hides the strip between hem and boots and the feet gate's b read 0.08-0.11 at
       // f126/f134/f174; the wider cuff pokes out beside the jacket so the strip shows.
-      const sy = Math.max(0.2, Math.min(L, LMAX * 1.02) / LEG_LEN);
+      // T15y s149: the reach cap - in the deep fold the fifth floor made the trouser LONGER than
+      // the hip-to-boot span, so the cuff hung past the boot top and covered the boots (the feet
+      // gate's a at f126/f134/f239/f342/f345). End it 0.02 ABOVE the boot top there; the floor
+      // drops to 0.12 so a very deep fold still stops short instead of stabbing into the boot.
+      const sy = Math.max(0.12, (Math.min(L, LMAX * 1.02) - 0.02) / LEG_LEN);
       const sxz = sy < 0.45 ? Math.min(1.3, 1 + 1.2 * (0.45 - sy)) : 1;
       lg.scale.set(sxz, sy, sxz);
     } else {
@@ -1227,7 +1231,8 @@ export function bridgeLegs(rider, useBase) {
       lg.position.set(hx, HIP_Y + tuckY, 0);
       lg.quaternion.setFromUnitVectors(_DOWN, _bd.multiplyScalar(1 / L));
       // T15w2: same fifth-of-length floor as the base branch; T15y: same widening when folded
-      const sy = Math.max(0.2, Math.min(L, LMAX * 1.02) / LEG_LEN);
+      // T15y s149: same reach cap as the base branch (end 0.02 above the boot top in the deep fold)
+      const sy = Math.max(0.12, (Math.min(L, LMAX * 1.02) - 0.02) / LEG_LEN);
       const sxz = sy < 0.45 ? Math.min(1.3, 1 + 1.2 * (0.45 - sy)) : 1;
       lg.scale.set(sxz, sy, sxz);
     }
