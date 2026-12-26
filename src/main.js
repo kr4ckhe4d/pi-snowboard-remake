@@ -122,7 +122,7 @@ function applyLight(mod, tf0 = 0) {
   ground.material.color.set(mod.snowTint || SNOW_COLOR).multiplyScalar(mod.snow ?? 1);
   // T30: the rings' clone follows the ground's colour every shot
   if (ringMat) ringMat.color.copy(ground.material.color);
-  skyDome.setShot(mod);
+  skyDome.setShot(mod, tf0); // T18c: the sky may track its warm horizon glow over the shot
   setShade(mod.id); // T15n: the shot's soft violet shade patches on the snow
 }
 

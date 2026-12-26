@@ -11,7 +11,9 @@ export default {
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
   lens: 0.015,
-  sky: { top: "#8a9bad" },
+  // T18c s229: the original's sky above the hills here is cool pale blue, not the warm cream
+  // default - set the horizon colour too
+  sky: { top: "#8a9bad", hor: "#a2b2bf" },
   snow: 0.9,
   cam: {
     pos: track([[455, [-1.58, 1.32, -13.66]], [459, [-1.54, 1.2, -13.62]], [463, [-0.24, 1.0, -11.99]]]),

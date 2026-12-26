@@ -16,6 +16,13 @@ const DEFAULTS = {
   sunDir: [0, 0.12, -1],
   sunCol: "#ffd9b0",
   sunAmt: 0,
+  // T18c: a warm cream glow low on one side of the horizon (the original's sky just above the
+  // hills is warm cream in S03/S04/S10 and cool in S08/S13). dir is a horizontal world
+  // direction, amt a share 0..1 (a track over the shot is allowed: the original's S10 warmth
+  // leaves the picture while my camera never yaws, so it fades with time instead), col its hue
+  warmDir: [0, 0, -1],
+  warmAmt: 0,
+  warmCol: "#f2e8d8",
 };
 
 export function makeSky() {
@@ -28,6 +35,9 @@ export function makeSky() {
     uSunCol: { value: new THREE.Color(DEFAULTS.sunCol) },
     uSunAmt: { value: DEFAULTS.sunAmt },
     uReach: { value: DEFAULTS.reach },
+    uWarmDir: { value: new THREE.Vector3(...DEFAULTS.warmDir) },
+    uWarmAmt: { value: DEFAULTS.warmAmt },
+    uWarmCol: { value: new THREE.Color(DEFAULTS.warmCol) },
   };
   const mat = new THREE.ShaderMaterial({
     uniforms,
@@ -37,8 +47,8 @@ export function makeSky() {
       varying vec3 vDir;
       void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `
-      uniform vec3 uTop, uHor, uCloud, uSunCol, uSunDir;
-      uniform float uCloudAmt, uSunAmt, uReach;
+      uniform vec3 uTop, uHor, uCloud, uSunCol, uSunDir, uWarmDir, uWarmCol;
+      uniform float uCloudAmt, uSunAmt, uReach, uWarmAmt;
       varying vec3 vDir;
       float blob(vec3 d, vec3 c, float r) { return smoothstep(r, r * 0.3, distance(d, c)); }
       void main() {
@@ -65,13 +75,18 @@ export function makeSky() {
         // T15n2 s159: tight disc (pow 1500) + a mid lobe for the original's wide soft halo +
         // the narrow wash; together they keep the glow within ~30 deg of the sun
         col += uSunCol * uSunAmt * (pow(s, 1500.0) * 2.5 + pow(s, 64.0) * 0.3 + pow(s, 4.0) * 0.05);
+        // T18c: the warm cream glow low at one azimuth - full within ~4 deg of uWarmDir, gone
+        // by ~14, and only below d.y 0.3 so the sky-high keeps its top colour
+        float ang = degrees(acos(clamp(dot(normalize(vec3(d.x, 0.0, d.z)), normalize(uWarmDir)), -1.0, 1.0)));
+        float wa = smoothstep(14.0, 4.0, ang) * smoothstep(0.30, 0.02, d.y);
+        col = mix(col, uWarmCol, clamp(wa * uWarmAmt, 0.0, 1.0));
         gl_FragColor = vec4(col, 1.0);
       }`,
   });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(480, 32, 16), mat);
   mesh.frustumCulled = false;
   mesh.renderOrder = -10; // first, behind everything; nothing writes depth here
-  return { mesh, uniforms, setShot(mod) {
+  return { mesh, uniforms, setShot(mod, tf = 0) {
     const s = { ...DEFAULTS, ...(mod && mod.sky) };
     uniforms.uTop.value.set(s.top);
     uniforms.uHor.value.set(s.hor);
@@ -81,5 +96,8 @@ export function makeSky() {
     uniforms.uSunCol.value.set(s.sunCol);
     uniforms.uSunAmt.value = s.sunAmt;
     uniforms.uReach.value = s.reach;
+    uniforms.uWarmDir.value.set(...s.warmDir).normalize();
+    uniforms.uWarmAmt.value = typeof s.warmAmt === "function" ? s.warmAmt(tf) : s.warmAmt;
+    uniforms.uWarmCol.value.set(s.warmCol);
   } };
 }

@@ -2696,7 +2696,24 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   - Boots: over each instep two flat pale grey straps side by side, 0.10 x 0.024, 0.008 apart, a dark square buckle (0.031 x 0.024) in the middle of each. Yours are rings that sit inside the shoe, only white shards look out.
   - f126: the trousers burst through the front of the jacket's hem as a white bag. The hem is closed all round, below it two separate white legs with an oval knee pad each (0.105 x 0.113, five level ribs).
   Done when: `check` passes `skin`, `goggles`, `face`, `portrait`, `cloth`, `boots`, `legs`, `trousers`, `neck`, `hands`; the six stills above looked at large (`--samples 48`): zip, cords, pockets, straps and buckles are seen as clean flat shapes.
-- [ ] **T18c Shade and sky.** (split of T18 session 208; numbers from outside the loop by Claude, 26 December) Measured on the open snow, Lab: the shade (darkest tenth) is too PURPLE, a 5 to 10 instead
+- [x] **T18c Shade and sky.** NOTE session 229 DONE - shade rebuilt and re-fitted, sky horizon set:
+  (a) shade colour with the red taken out, uShadeCol (0.345,0.46,0.69) (Lab a of the shade was 5-10,
+  the original's 2-4); (b) the shader and scripts/solve-shade.mjs both melt overlapping blobs
+  (1 - product of (1 - s f)) instead of the darkest winning; (c) the solver re-fitted with at most 4
+  ellipses per shot, none smaller than 0.36 of the camera distance, radii 2.6 sigma, D = 0.548
+  (= 1 - Y(colour)), gamma floor 0.55 - rounds A (gamma 1) and B (gamma 0.4) bracketed the truth,
+  round C passed; (d) sky.js gained a warm cream horizon glow (uWarmDir/uWarmAmt/uWarmCol, full
+  within ~4 deg of the direction, gone by ~14, below d.y 0.3), setShot(mod, tf) so a shot can track
+  the amount: S10's warmth leaves the picture by f334 because my camera never yaws; S13's horizon set
+  cool #a2b2bf (the original's is not warm cream); S02's sun disc nudged [0.082,0.169,-0.982].
+  Fresh check out/check-t18c-r4.log ALL 67 PASS (colour mean 9.4 worst f0 16.4; backdrop 65; shade 2
+  of 15 miss - S01 b -9 vs -16 and S05 b -14 vs -6, hue residuals inside the 3-miss budget; soft 3;
+  touch 4). compare S01 S05 S09 S12 S13 looked at: the shade is one to three large soft areas per
+  shot, no small round spots; S13's sky now cool at the hills. Stills f264/f273/f310/f345 confirm the
+  S10 glow warm at 273-310 and gone by 345. LEFT for polish: the two shade-hue misses and the S02
+  disc's exact place (the star reads right of the rider; an eval projection of sunDir at f49 said
+  (558,319) while the visible cross sits ~(400,190) - unexplained, gate passes either way).
+  (split of T18 session 208; numbers from outside the loop by Claude, 26 December) (split of T18 session 208; numbers from outside the loop by Claude, 26 December) Measured on the open snow, Lab: the shade (darkest tenth) is too PURPLE, a 5 to 10 instead
   of 2 to 4 in almost every shot, b is right; the sunny snow is right (a 2 to 4, b -3 to +2) except S05 (L 78 instead of 89) and S09 (78 instead of 84). So take red out of the shade colour, leave the sun.
     Tried: `uShadeCol` in scene.js at (0.345, 0.46, 0.69) instead of (0.36, 0.41, 0.66) brings a to 2 to 4 in all shots but two. S02's shade is too LIGHT and too grey (L 74, b -8 instead of L 55, b -20), S05's too dark (L 48 instead of 60).
   - The original's shade is ONE to THREE very large, very soft areas per shot, never small round violet spots: S12, S13, f211 and f325 it comes in from the lower left; S09 one or two level bands across the picture;

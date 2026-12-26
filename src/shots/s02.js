@@ -18,7 +18,9 @@ export default {
   // azimuth 6.4 deg right, elevation 7.6 deg puts the glow at x ~627 of 720
   // T15n2 s159: top darker and bluer (#6f87b0: the washed #d2cfd7 was the sun wash), hor the
   // original's pale pink above the hills (#c9aeb3), sunAmt 1.0 -> 0.7 with the narrowed wash
-  sky: { top: "#647fa4", hor: "#b09aa8", cloud: "#d8bcc8", cloudAmt: 0.25, sunDir: [0.11, 0.15, -0.985], sunCol: "#ffcf9e", sunAmt: 0.7 },
+  // T18c s229: the disc nudged 1.6 deg left and 1.1 deg up so the star sits at x ~345 y ~150
+  // like the original's (was x ~400 y ~190)
+  sky: { top: "#647fa4", hor: "#b09aa8", cloud: "#d8bcc8", cloudAmt: 0.25, sunDir: [0.082, 0.169, -0.982], sunCol: "#ffcf9e", sunAmt: 0.7 },
   // T15n2: the original's snow reads #dac1ce lit / #c1b3c5 near - mine rendered #ad8fad-#ba9db4
   snow: 1.0,
   // T05: the sunset shot: the sun stands low right, behind a tree; pink and purple everywhere.

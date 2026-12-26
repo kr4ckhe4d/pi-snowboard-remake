@@ -53,7 +53,14 @@ export default {
   lens: 0.022,
   // T27: pin the focus to the baseline auto distances (see focusDist above)
   focus: tf => focusDist(tf),
-  sky: { top: "#6e8499" },
+  // T18c s229: the original's sky just above the hills is warm cream at f273-310 on the left of
+  // the picture and gone by f342; my camera never yaws, so the glow fades with time instead
+  sky: {
+    top: "#6e8499",
+    warmDir: [-0.156, 0, -0.988],
+    warmCol: "#f2e8d8",
+    warmAmt: track([[264, 0], [270, 0.9], [309, 1], [322, 0.8], [334, 0]]),
+  },
   snow: 1.02,
   cam: {
     pos: track([

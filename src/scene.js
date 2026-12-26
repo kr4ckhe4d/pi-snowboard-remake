@@ -159,7 +159,9 @@ export function buildScene() {
     sh.uniforms.uShadeA = { value: shadeA };
     sh.uniforms.uShadeB = { value: shadeB };
     sh.uniforms.uShadeN = shadeN;
-    sh.uniforms.uShadeCol = { value: new THREE.Vector3(0.36, 0.41, 0.66) };
+    // T18c: the shade colour with the red taken out (Lab a of the shade was 5-10, the
+    // original's 2-4): less R, more G and B, same blue
+    sh.uniforms.uShadeCol = { value: new THREE.Vector3(0.345, 0.46, 0.69) };
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos = (modelMatrix * vec4(position, 1.0)).xyz;");
@@ -236,12 +238,13 @@ float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
     if (cb > 0.0 || ct > 0.0)
       diffuseColor.rgb *= mix(vec3(1.0), vec3(0.16, 0.15, 0.24), cb) * mix(vec3(1.0), vec3(0.09, 0.08, 0.14), ct);
   }
-  // T15n: the soft violet shade patches of the original's snow. Each blob is an ellipse on the
+  // T15n: the soft shade patches of the original's snow. Each blob is an ellipse on the
   // snow (centre, direction, two radii) with a strength; the edge fades over the whole radius
-  // (1 - smoothstep(0,1,q)); overlapping blobs take the darkest (max), so no patch is ever
-  // darker than its own full strength. A pure function of the world position
+  // (1 - smoothstep(0,1,q)). T18c: overlapping blobs MELT together - 1 - product of (1 - s f),
+  // as in the solver - instead of the darkest winning, so two large soft areas join into one
+  // band and never read as two round spots. A pure function of the world position
   {
-    float sh = 0.0;
+    float keep = 1.0;
     for (int i = 0; i < 16; i++) {
       if (i >= uShadeN) break;
       vec4 A = uShadeA[i], B = uShadeB[i];
@@ -249,8 +252,9 @@ float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
       vec2 u = vec2(dot(rel, A.zw), dot(rel, vec2(-A.w, A.z)));
       float q = (u.x * u.x) / (B.x * B.x) + (u.y * u.y) / (B.y * B.y);
       if (q >= 1.0) continue;
-      sh = max(sh, B.z * (1.0 - q * q * (3.0 - 2.0 * q)));
+      keep *= 1.0 - B.z * (1.0 - q * q * (3.0 - 2.0 * q));
     }
+    float sh = 1.0 - keep;
     if (sh > 0.0) diffuseColor.rgb *= mix(vec3(1.0), uShadeCol, sh);
   }`);
   };

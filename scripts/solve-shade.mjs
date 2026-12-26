@@ -19,14 +19,18 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
-const D = 0.58;          // Y of the full-strength violet shade colour (1 - 0.417)
+// T18c s229: D tracks uShadeCol in scene.js - D = 1 - Y(colour), Y = 0.2126R+0.7152G+0.0722B.
+// T18c took the red out of the shade colour (0.36,0.41,0.66 -> 0.345,0.46,0.69): Y 0.452, D 0.548
+const D = 0.548;
 const CAP = 1.0;         // T15n s157: was 0.85 ("no shade darker than half"). r3 showed the cap
                          // floor binding S01 (60% of deficit cells want an albedo below it) and
                          // S12 (38%); the rendered shade at full strength is still ~0.6 of the lit
                          // snow after the tone mapper, so the visual rule holds. One lever at a time.
 const GRID = 0.025;
 const DEFICIT = 3;       // L of baseline deficit a cell must have to want shade
-const KMIN = 6, KMAX = 14, MASS_DIV = 280;
+// T18c s229: the original's shade is ONE to THREE very large soft areas per shot, never small
+// round spots: at most 4 ellipses, none smaller than 0.36 of the camera distance, radii 2.6 sigma
+const KMIN = 1, KMAX = 4, MASS_DIV = 280;
 
 const cj = JSON.parse(readFileSync("out/check.json", "utf8"));
 const K = JSON.parse(readFileSync("reference/keys.json", "utf8"));
@@ -160,9 +164,10 @@ function descend(blobs, targets, sweeps = 3) {
         const cand = g * GRID;
         let cost = 0;
         for (const [p, m, w] of targets) {
-          let sh = 0;
-          for (let j = 0; j < blobs.length; j++) { const f = falloff(blobs[j], p); if (f * (j === bi ? cand : s[j]) > sh) sh = f * (j === bi ? cand : s[j]); }
-          const M = 1 - sh * D;
+          // T18c: overlapping blobs melt (1 - product of (1 - s f)), as the shader does
+          let keep = 1;
+          for (let j = 0; j < blobs.length; j++) keep *= 1 - falloff(blobs[j], p) * (j === bi ? cand : s[j]);
+          const M = 1 - (1 - keep) * D;
           cost += w * (M - m) ** 2;
         }
         if (cost < bestC) { bestC = cost; bestS = cand; }
@@ -213,10 +218,10 @@ for (const shot of Object.keys(byShot).sort()) {
     blobs = groups.filter(g => g.length >= 5).map(g => {
       const { cx, cz, l1, l2, dirX, dirZ } = pca(g.map(p => [p.x, p.z, p.yBase - p.o]));
       const dists = g.map(p => p.dist).sort((a, b) => a - b);
-      const minR = Math.max(0.8, 0.22 * dists[dists.length >> 1]);
+      const minR = Math.max(0.8, 0.36 * dists[dists.length >> 1]);
       return { x: +cx.toFixed(2), z: +cz.toFixed(2), dirX: +dirX.toFixed(4), dirZ: +dirZ.toFixed(4),
-        rA: +Math.min(32, Math.max(2.1 * Math.sqrt(l1), minR)).toFixed(2),
-        rB: +Math.min(32, Math.max(2.1 * Math.sqrt(l2), minR)).toFixed(2), s: 0.3 };
+        rA: +Math.min(32, Math.max(2.6 * Math.sqrt(l1), minR)).toFixed(2),
+        rB: +Math.min(32, Math.max(2.6 * Math.sqrt(l2), minR)).toFixed(2), s: 0.3 };
     });
   }
 
@@ -227,15 +232,17 @@ for (const shot of Object.keys(byShot).sort()) {
     for (const p of shadePts) {
       const yC = yCur[`${p.f}:${p.r}:${p.c}`];
       if (yC === undefined) continue;
-      let sh = 0;
-      for (const b of prevBlobs[shot]) sh = Math.max(sh, falloff(b, { x: p.x, z: p.z }) * (b.s ?? 0));
-      const Mm = 1 - sh * D;
+      let keep = 1;
+      for (const b of prevBlobs[shot]) keep *= 1 - falloff(b, { x: p.x, z: p.z }) * (b.s ?? 0);
+      const Mm = 1 - (1 - keep) * D;
       if (Mm > 0.93 || Mm < 0.3) continue;
       const Meas = Y(yC) / Y(p.yBase);
       if (Meas < 0.2 || Meas >= 1) continue;
       rs.push(Math.log(Meas) / Math.log(Mm));
     }
-    if (rs.length > 12) { rs.sort((a, b) => a - b); gamma = Math.min(1.2, Math.max(0.4, rs[rs.length >> 1])); }
+    // T18c s229: floor 0.55 - with 4 melting ellipses at CAP the measured gain collapses
+    // towards 0.4 and the fit overshoots (round B: shade 6/15, backdrop 92, colour 10.0)
+    if (rs.length > 12) { rs.sort((a, b) => a - b); gamma = Math.min(1.2, Math.max(0.55, rs[rs.length >> 1])); }
   }
   // the albedo multiplier that renders as the target ratio m through gamma
   for (const t of targets) t[1] = Math.max(0.25, t[1] ** (1 / gamma));
@@ -246,7 +253,7 @@ for (const shot of Object.keys(byShot).sort()) {
   // strengths: seed from the previous fit where the geometry survived, else 0.3
   descend(blobs, targets, 3);
   blobs.sort((a, b) => b.s - a.s);
-  if (blobs.length > 16) blobs.length = 16;
+  if (blobs.length > KMAX) blobs.length = KMAX;
   outBlobs[shot] = blobs;
   fitInfo[shot] = { pts: shadePts.length, mass: Math.round(mass), k, gamma: +gamma.toFixed(2),
     strengths: blobs.map(b => b.s), radii: blobs.map(b => [b.rA, b.rB]) };
@@ -258,8 +265,8 @@ const lines = ["// T15n: the soft violet shade patches on the snow, per shot (sr
   "// run the solver and commit what it writes. Each entry:",
   "//   [x, z, angleDeg, radiusAlong, radiusAcross, strength]",
   "// an ellipse on the snow plane (metres), angle from +x towards +z, radii in metres,",
-  "// strength 0..0.85 (the snow is multiplied by the violet factor at that share; the",
-  "// edge fades over the whole radius, overlapping patches take the darkest).",
+  "// strength 0..1 (the snow is multiplied by the shade colour at that share; the",
+  "// edge fades over the whole radius, overlapping patches melt: 1 - product of (1 - s f)).",
   "export const SHADE_BLOBS = {"];
 for (const shot of Object.keys(outBlobs).sort()) {
   const arr = outBlobs[shot];

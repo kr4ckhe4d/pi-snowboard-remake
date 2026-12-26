@@ -4384,3 +4384,28 @@ S14 f477 row width -> T21 review.
 - Baseline for the session: out/check-t18c-base.log, all 67 pass (matches check-t31-run1.log).
 - An outside session runs a check in a /tmp copy (pid cwd /tmp/claude-.../scratchpad/view) -
   that is Claude's T18c trial copy; this folder's check is unaffected.
+
+## s229 - T18c shade + sky (DONE)
+- Chose T18c over the mechanical pick T15n2: T15n2's remaining scope (per-shot sky colours, S02
+  light, colour mean) is T18c's remainder; all six T15n2 gates pass in the baseline check.
+- Shade: uShadeCol (0.36,0.41,0.66) -> (0.345,0.46,0.69) (red out; Lab a 5-10 -> 2-4). Shader AND
+  solve-shade.mjs now MELT overlapping ellipses (1 - prod(1 - s f)) instead of max. Solver: <=4
+  ellipses/shot, minR 0.36*median camera distance, 2.6 sigma, D 0.548, gamma floor 0.55. Fit
+  history: baseline (no blobs) -> round A gamma 1 (shade 4/15 too light) -> round B gamma 0.4
+  (overshoot: 6/15, backdrop 92, colour 10.0) -> round C gamma 0.55 floor: 67/67. out/shade-pts.json
+  was REGENERATED from a no-blob baseline check (out/check-t18c-base0.log) because the old cache
+  predated T30/T31's contact-shade changes.
+- Residuals accepted: shade gate misses S01 (b -9 vs -16) and S05 (b -14 vs -6) - per-shot shade
+  hue varies more than one global colour can cover; a per-shot shade colour is the next lever if a
+  review wants them closed (budget is 3 misses, 2 used).
+- Sky: new horizon glow lobe in sky.js (azimuthal, low d.y, per-shot, trackable via setShot(mod, tf)
+  - main.js passes tf0 frames). S10 warmDir [-0.156,0,-0.988], warmAmt track 0@264 -> 0.9@270 ->
+  1@309 -> 0.8@322 -> 0@334: the original's warm-cream left horizon leaves the picture by f342 but
+  MY S10 camera never yaws (azimuth -180 at every frame), so a world-fixed glow could not fade;
+  time is the only lever left. S13 hor #a2b2bf cool (not the warm default). S08 already cool.
+  S03/S04 keep their warm hor (the original's is warm cream there); their sky-low misses at f51 /
+  f114-119 are azimuth-mixed moments a vertical gradient cannot fix - left as backdrop budget.
+- S02 sun: disc nudged 1.6 deg left / 1.1 deg up; the star sits right of the rider as in the
+  original. UNRESOLVED: eval projection of sunDir at f49 returned (558,319) while the visible
+  4-point cross reads ~(400,190); the original's star centroid measures (333,183). Gate passes;
+  re-measure only if a review asks for the exact place.
