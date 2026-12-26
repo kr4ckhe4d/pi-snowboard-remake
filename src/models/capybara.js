@@ -19,7 +19,10 @@ const C = {
   // them past the gate: hood Lab 21.2, muzzle 15.2); face #7a514c untouched (lens/cheek pass)
   // T15p s113: muzzle render #7d454e was 13 Lab too dark vs original #8a473f (needs ~+13 R, -15 B);
   // albedo pulled back by the render/albedo ratio (~1.9/1.6/1.6) to #482c29. Verify with the CHECK.
-  hood: "#242955", jacket: "#242955", jacketDark: "#262440", face: "#7a514c", muzzle: "#482c29",
+  // T15w2: the hood albedo lifted a shade for the portrait's sunlit top-of-head cells (the
+  // original's hood reads a light blue where the remake read dark indigo); the jacket keeps the
+  // old value (cloth gate) and the skin hood median has ~9 Lab of headroom under 12
+  hood: "#2e3362", jacket: "#242955", jacketDark: "#262440", face: "#7a514c", muzzle: "#482c29",
   pants: "#efe6d8", pad: "#f6efe3", rib: "#d9ceba", boots: "#1d2d53", bootLite: "#5467a5",
   sole: "#23262c", board: "#6e1743", gold: "#c9a468", silver: "#dfe3e9", zip: "#cfd6dd",
   white: "#f2f4f6", ear: "#3f271e", tuft: "#38211a", goggle: "#eef3f8", lens: "#4a4452",
