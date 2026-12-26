@@ -48,7 +48,13 @@ const rad = y => 0.47 * Math.pow(Math.max(0, 1 - y / 2), 0.82) + 0.012;
 // clear between them (alphaTest 0.45 cuts the gaps), in the reference's grey-green band
 // #454b3e..#565348 (Lab L 22-34, a -5..-7, b +4..+6 - the recipe's needles a -2..-6, b +4..+6).
 // The same strokes over a dark base make the closed interior body: dense needles without gaps.
-const COLS = ["#4a5049", "#504e48", "#444a43", "#494741", "#4c5449", "#545149", "#3f453e"];
+// T28 s176: the band pushed WARMER (b lower by ~9): the film's shade light is blue and a
+// neutral green albedo rendered a +5 b -20 on the shade side (pines); the needles must read
+// a -2..-6, b +4..+6 in the film, so the albedo itself carries the yellow-green
+// T28 s176 batch 6: ~22% darker again - the original's background trees read L<42 over most
+// of their area (the `trees` gate counts exactly that) and the pines needle band sits at
+// L 22-35; the batch-5 band rendered the sunlit side at L 46-58 and lost both
+const COLS = ["#3d4438", "#42453a", "#383e34", "#3c4036", "#404639", "#46473c", "#343a2f"];
 let sprigTex = null, baseTex = null;
 function needleCanvas(base) {
   const S = 256, cv = document.createElement("canvas");
@@ -211,7 +217,9 @@ export function treeGeometry(variant, lightsOut = false) {
     const off = i * 2.4 + rng.range(-0.12, 0.12);
     // the two top layers stay inside the tip cone, so the top quarter reads as one snow cone
     const Rt = rad(y) * (i >= 10 ? 0.75 : 0.98);
-    const w = 0.13 + 0.34 * rad(y);
+    // T28 s176 batch 2: wider strips - at mid distance the old width left sky through the
+    // boughs and the fir mask lost the cells (pines/forest); no rng draws change here
+    const w = 0.16 + 0.40 * rad(y);
     const r0 = 0.03;
     const XA = new THREE.Vector3(1, 0, 0);
     for (let k = 0; k < nb; k++) {
@@ -244,10 +252,12 @@ export function treeGeometry(variant, lightsOut = false) {
       // height up hanging eggs (0.66 as wide as high, middle a little above the bough's end);
       // at the foot humps with a drooping rim; in between a mixture. On half of the lowest
       // boughs, on 8 of 10 in the middle, on all near the top
-      const frac = i <= 2 ? 0.5 : (i <= 9 ? 0.9 : 1.0);
+      const frac = i <= 2 ? 0.5 : (i <= 9 ? 0.75 : 1.0);
       if (rng.next() < frac) {
         const p = root.clone().lerp(tip, 0.9);
-        const s0 = (0.15 * rad(y) + 0.044) * rng.range(0.78, 1.25);
+        // T28 s176: the lumps were covering the whole tree (pines p90 86-88 vs the original's
+        // 59-76, and the fir mask lost the cells between them); smaller so the green shows
+        const s0 = (0.15 * rad(y) + 0.044) * rng.range(0.62, 1.0);
         if (y >= 0.66) lump(p.x, p.y + s0 * 0.3, p.z, s0, s0 / 0.66, s0, rng.next() * 10, [rng.range(-0.2, 0.2), a, rng.range(-0.2, 0.2)]);
         else if (y < 0.5) hump(p.x, p.y, p.z, s0, a, rng.next() * 10);
         else lump(p.x, p.y + s0 * 0.1, p.z, s0, s0 * 0.78, s0, rng.next() * 10, [rng.range(-0.2, 0.2), a, rng.range(-0.2, 0.2)]);
@@ -331,20 +341,24 @@ const MAT_CACHE = new Map();
 export function lookMaterials(look) {
   if (MAT_CACHE.has(look)) return MAT_CACHE.get(look);
   if (!sprigTex) sprigTex = tex(needleCanvas(null), 2, 2);
-  if (!baseTex) baseTex = tex(needleCanvas("#333b33"), 5, 3);
+  // T28 s176: the interior body's darkest tenth must land at L 12-22 (pines); the old base
+  // #333b33 rendered 29-32 under the blue shade light
+  if (!baseTex) baseTex = tex(needleCanvas("#252c24"), 5, 3);
   const std = (color, rough, map, alpha) => {
     const m = new THREE.MeshStandardMaterial({ color, roughness: rough, map: map || null });
-    if (alpha) { m.alphaTest = alpha; m.side = THREE.DoubleSide; }
+    // T28 s176 batch 2: 0.45 cut half the needles at distance (mip alpha ~0.5) and the sky
+    // showed through the boughs; 0.32 keeps the gaps the reference shows but closes the holes
+    if (alpha) { m.alphaTest = 0.40; m.side = THREE.DoubleSide; }
     return m;
   };
   let mats;
   if (look === "dark") {
     mats = {
-      wood: std("#2a2018", 0.95), fir: std("#5b6764", 0.95, sprigTex, 0.45), firIn: std("#4a544a", 0.95, baseTex),
-      snow: std("#4b4e52", 0.9), bauble: std("#360d16", 0.4), light: std("#1f352c", 0.9),
+      wood: std("#2a2018", 0.95), fir: std("#566058", 0.95, sprigTex, 0.45), firIn: std("#28322a", 0.95, baseTex),
+      snow: std("#47494a", 0.9), bauble: std("#360d16", 0.4), light: std("#1f352c", 0.9),
     };
-    mats.fir.userData.fillT = 0.055; mats.fir.userData.noCut = true;
-    mats.firIn.userData.fillT = 0.014; mats.firIn.userData.noCut = true;
+    mats.fir.userData.fillT = 0.035; mats.fir.userData.noCut = true; mats.fir.userData.fillCol = "#5c625a";
+    mats.firIn.userData.fillT = 0.008; mats.firIn.userData.noCut = true; mats.firIn.userData.fillCol = "#565e50";
   } else if (look === "glow") {
     mats = {
       wood: std("#6b5a66", 0.95), fir: std("#a89e94", 0.95, sprigTex, 0.45), firIn: std("#6b6259", 0.95, baseTex),
@@ -361,17 +375,20 @@ export function lookMaterials(look) {
     };
   } else {
     mats = {
-      wood: std("#6a4630", 0.95), fir: std("#5b6764", 0.95, sprigTex, 0.45), firIn: std("#556055", 0.95, baseTex),
-      snow: std("#c8c2cf", 0.85), bauble: std("#70002a", 0.3),
+      wood: std("#6a4630", 0.95), fir: std("#566058", 0.95, sprigTex, 0.45), firIn: std("#2e382e", 0.95, baseTex),
+      snow: std("#c6cace", 0.85), bauble: std("#70002a", 0.3),
       light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 0.95) }),
     };
     // T28: the sprigs keep the reference's grey-green needle band; the closed interior body
-    // takes almost no shade fill so the darkest tenth of a tree can land at L 12-22 (pines)
-    mats.fir.userData.fillT = 0.055; mats.fir.userData.noCut = true;
-    mats.firIn.userData.fillT = 0.014; mats.firIn.userData.noCut = true;
+    // takes almost no shade fill so the darkest tenth of a tree can land at L 12-22 (pines).
+    // T28 s176: fillCol warm green so the SHADE side reads green, not the rig's blue sky
+    mats.fir.userData.fillT = 0.035; mats.fir.userData.noCut = true; mats.fir.userData.fillCol = "#5c625a";
+    mats.firIn.userData.fillT = 0.008; mats.firIn.userData.noCut = true; mats.firIn.userData.fillCol = "#565e50";
   }
-  // the snow lumps on a tree are snow - they keep the sky's light, no shade fill
-  mats.snow.userData.nofill = true;
+  // T28 s176 batch 3: the lumps are not nofill any more. At mid distance their camera-facing
+  // sides are in shade and a bare nofill lump took only the rig's blue sky (a -2 b -18 in S08,
+  // the pines needle/snow medians); a faint NEUTRAL fill keeps shade snow neutral instead
+  mats.snow.userData.fillT = look === "dark" ? 0.02 : 0.05; mats.snow.userData.fillCol = "#9a9793";
   MAT_CACHE.set(look, mats);
   return mats;
 }

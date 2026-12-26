@@ -3308,3 +3308,20 @@ final fix commit).
   come from the lump recipe (eggs above 2/3 height, drooping humps at the foot, mixed between).
 - Backdrop risk accepted and watched: S10 calm point (56,252) sits on a tree pillow; after the
   rebuild that pixel changes, so the S10 focus pin may need its distances re-measured (handoff s174).
+- s176 T28 pines tone: the film's shade light is blue and the rig's sun warm, so tree needles/snow
+  were tuned in FILM space with scripts/t28-pines.py + a new scripts/t28-cellprobe.py (Lab band
+  shares inside the kept fir cells) and scripts/t28-darkshare.py (the `trees` gate's quantity):
+  needle COLS band ~22% darker and desaturated-warm, fir/firIn fillCol warm muted green (#5c625a /
+  #565e50, fillT 0.035/0.008), alphaTest 0.45->0.40, bough strips 0.13+0.34r -> 0.16+0.40r, lump
+  sizes 0.62-1.0 of (0.15r+0.044), tree snow albedo cool-neutral + faint neutral fill (0.05, dark
+  look 0.02). Result: full check run1 flipped trees/forest/pines to PASS.
+- s176 spruce notch regression, four attempts, documented: after the tone batches the spruce gate's
+  notch (sum of local minima of the width curve over the top 27% of rows, limit 0.16) reads 0.28-0.33
+  (was <=0.16 at 9f38b93). Tried and REVERTED: rim lumps bigger, deterministic collar under the rim,
+  top-layer Rt 0.75->0.55/0.68 (quarter Q1 wanted the strips inside the cone), snow albedo/fill
+  up-down (notch probe identical across all of them), stage background #dfe3e6->mid-grey (WORSE:
+  mid-grey puts the needle mid-tones within Lab 5 of the bg and holes the shade side). Remaining
+  suspicion: the widened bough strips of the top two layers poke LATERALLY past the thin tip cone
+  (tangential extent w/2 > cone radius at y 1.5-1.62) and their alpha-cut edges jitter the width
+  curve; candidate fix: top two layers Rt ~0.4 and w x0.4, or drop their strips - verify with
+  /tmp/notch-probe.js equivalent (re-create: it prints per-yaw notch + the top-27% width curve).
