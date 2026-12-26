@@ -124,14 +124,15 @@ def hill_cols(x, z, s, sy, cam):
 
 
 def hill_ok(hill, frames):
-    """A hill is a low dome: its top stays below row 120 in every frame and it is 200-520 px wide."""
+    """A hill is a dome: its top stays below row 60 in every frame (s183: the original S01 domes
+    reach y~90-125) and it is 100-800 px wide. (s181: caps against dome-walls.)"""
     x, z, s, sy = hill
     for f in frames:
         px, ok = project(np.array([[x - s, -0.3 * s * sy, z], [x + s, -0.3 * s * sy, z],
                                    [x, 0.7 * s * sy, z]]), CAMS[str(f)])
         if not ok.all():
             return False
-        if px[:, 1].min() < 120:
+        if px[:, 1].min() < 60:
             return False
         w = abs(px[1, 0] - px[0, 0])
         if w < 100 or w > 800:

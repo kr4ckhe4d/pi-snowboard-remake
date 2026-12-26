@@ -3469,3 +3469,20 @@ final fix commit).
   (S01 11.2 S03 14.4 over the 11 cap; S04 10.7 S05 7.9 S06 8.0 S08 9.7 S09 7.7 S15 7.7). Passing needs <=4 misses
   AND none over 11, so S01+S03 must come under 11 (the genuine skyline-vs-backdrop conflict, s181) plus 2 of the
   six just-over-7 shots. Left open for the next session.
+
+## T15o skyline, session 183 (S01)
+- S01 decor rebuilt by hand against the rendered delta (scripts/t15o-delta.py, NEW): left wall
+  [-2.7,-12.5] s3.2 sx0.8 + centre spruce [-0.6,-16] s3.0 sx0.71 + pillow [0.9,-17.5] s2.2 sx0.6
+  (cols 0-5 / 14-20 / 21-22 tips at the frame top), baseline right slivers [2.4,-13.5] [3.4,-17]
+  and the three baseline low domes (they hold the sky-low/snow-far backdrop calm points), plus ONE
+  lobe dome [-2.5,-32] s5.5 sy1.9 in the gap (top y~150-180). Skyline S01 11.4 -> 6.6 (f0 5.0
+  f9 4.1 f21 8.5 f31 8.8), backdrop back to the baseline 4 misses. The fitter (t15o-fit.py) was
+  tried twice and REJECTED both times: its 6-tree set gave skyline 10.7 but backdrop 7, and its
+  10-tree/warm-start fits produce 0-walls over the gap columns and trees in front of the rider.
+- scripts/t15o-fit.py hill_ok top threshold relaxed 120 -> 60 (the original S01 domes reach
+  y~90-125); the fitter is still not trusted for placement (see above).
+- GOTCHA (big): out/t15o-cams.json (the fitter's cameras) does NOT match the render and the
+  projection helpers (t15o-fit.py tree_cols/hill_cols) do not reproduce the rendered skyline for
+  objects visible in it; a fresh dump of camera.matrixWorld is NOT the view matrix (view = its
+  inverse), and the stored file's convention could not be re-derived. Do NOT place objects by
+  projecting through these cams; place by render + scripts/t15o-delta.py / t15o-skyline.py.

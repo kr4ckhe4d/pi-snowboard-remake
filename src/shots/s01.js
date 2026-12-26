@@ -72,26 +72,18 @@ export default {
     boardOff: track([[0, [0.05, 0.04, -0.03]], [9, [0.02, 0.05, 0.01]], [21, [0.03, -0.01, -0.02]], [31, [0.03, -0.01, -0.02]]]),
   },
   decor: [
-    // T15e session 99: the edge wall moved BEHIND every measured plane (banner -9.4, rider
-    // -11.3..-3.9): at z -4.6..-7.5 the close trees stood between camera and subject and their
-    // pillows covered the rider (seen), the banner box (things) and the sky calm spots
-    // (backdrop). Sizes from the original f9 footprints: left cluster inner edge ~px 170.
-    { t: "tree", p: [-2.3, -13.5], s: 2.8, sx: 0.66, nosh: true },
-    { t: "tree", p: [-3.2, -16.5], s: 2.8, sx: 0.66, nosh: true },
-    { t: "tree", p: [-0.2, -18], s: 2.2, sx: 0.5, nosh: true },  // centre-left behind banner (s161: pushed back, was over the f31 sky calm spot)
-    { t: "tree", p: [2.4, -13.5], s: 2.0, sx: 0.5, nosh: true },   // right edge sliver
-    { t: "tree", p: [3.4, -17.0], s: 2.2, sx: 0.5, nosh: true },
-    // nosh: original f9 rows 700-870 (the ground behind the band) reads lit (190,179,193);
-    // the cone shadows fell there and made it L-38
-    // T06: placed from the S01 sheet: a near tree at the left edge (rows 0-750 at f0), a
-    // medium one centre-left behind the banner, two at the right (one a sliver at the edge),
-    // one far centre for f21-31 where the camera has pulled back
-    { t: "tree", p: [-1.9, -6.0], s: 1.3, nosh: true },
-    // T09 session 28 strip: at z -9.5 this tree stood IN FRONT of the far rider (z -10.7) and hid
-    // him at f0-4; the original's centre-left spruce is BEHIND the rider. Pushed past his path.
-    { t: "tree", p: [-0.5, -12.5], s: 1.3, sx: 0.85, nosh: true },
-    { t: "tree", p: [-0.7, -15.5], s: 1.6, sx: 0.55, nosh: true }, { t: "tree", p: [1.5, -13.5], s: 1.1, sx: 0.7, nosh: true },  // s161: 0.7,-11 pushed back - stood on the f0 snow-far calm spot
-    { t: "tree", p: [1.7, -8.5], s: 1.4, sx: 0.6, nosh: true },
-    { t: "hill", p: [6, -24], s: 5.5 }, { t: "hill", p: [-7, -28], s: 4.5 }, { t: "hill", p: [0, -40], s: 7 },
+    // T15o s183 v4: the original's S01 backdrop is a wall of tall spruces left+centre (tips at
+    // the frame top in all four sky keys), a white lobe dome in the gap between them (top
+    // y~150-240), the centre spruce behind the banner (cols 14-20 top y0), the baseline right
+    // slivers + low domes (they hold the sky-low / snow-far backdrop calm points) and a pillow
+    // tree at col 21-22. Trees behind every measured plane (banner -9.4, rider -11.3..-3.9);
+    // nosh = no cast shadow (original f9 rows 700-870 read lit).
+    { t: "tree", p: [-2.7, -12.5], s: 3.2, sx: 0.8, nosh: true },   // left wall, cols 0-5
+    { t: "tree", p: [-0.6, -16.0], s: 3.0, sx: 0.71, nosh: true },  // centre behind banner, cols 14-20
+    { t: "tree", p: [0.9, -17.5], s: 2.2, sx: 0.6, nosh: true },    // pillow, cols 21-22
+    { t: "tree", p: [2.4, -13.5], s: 2.0, sx: 0.5, nosh: true },    // right sliver (backdrop)
+    { t: "tree", p: [3.4, -17.0], s: 2.2, sx: 0.5, nosh: true },    // right sliver far
+    { t: "hill", p: [-2.5, -32], s: 5.5, sy: 1.9 },                 // lobe in the gap, top y~150-180
+    { t: "hill", p: [0, -40], s: 7 }, { t: "hill", p: [6, -24], s: 5.5 }, { t: "hill", p: [-7, -28], s: 4.5 },
   ],
 };
