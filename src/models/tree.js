@@ -782,7 +782,11 @@ export function mapTreeGeometry(bFlag = 0) {
       // T53 s292: the inner ring keeps 0.80 of the shade, not 0.60: at 0.60 with the raw power
       // it was the grey dome in the middle of every tier; 0.80 over the floored shade it reads
       // as a shaded cushion like the original's
-      cushion(ai, T.edgeR(ai) - 2 * A, T.h + 0.08, Ai, Bi, 0.52 * Ai, rng.range(0.90, 1) * 0.80);
+      // T56: the radius is clamped at 0. edgeR - 2A goes NEGATIVE on the top tiers (0.27/0.195
+      // vs 2A ~0.44), which parked those cushions a half-metre out on the far side and made the
+      // tip bulge past the shoulders (maxR 0.44-0.48 at y 1.2-1.5 vs 0.40 at y 1.0); at 0 they
+      // sit on the axis and fill the cone interior under the crown instead
+      cushion(ai, Math.max(0, T.edgeR(ai) - 2 * A), T.h + 0.08, Ai, Bi, 0.52 * Ai, rng.range(0.90, 1) * 0.80);
     }
     // the needles under this tier's edge: single thin triangles looking out and (mostly) down
     const nn = T.r === 0.50 ? 2000 : Math.round((1500 * T.r) / 0.5);
@@ -833,10 +837,11 @@ export function mapTreeGeometry(bFlag = 0) {
     pushParts(parts.fir, ng);
   }
 
-  // T56: the tip is a rounded cushion top, not a cone knob (the f553/f618 4x sheets): two
-  // central squashed balls close the cone, the upper one the crown
+  // T56: the tip is a rounded cushion top, not a cone knob (the f553/f618 4x sheets): one
+  // central squashed ball closes the cone. It is sunk to 1.30 and a touch narrower than the top
+  // tier's ring: at 1.40/0.22 it sat on the cone apex like a smooth cherry above the cushions
   {
-    cushion(0.7, 0.0, 1.40, 0.22, 0.22, 0.20, 1.0);
+    cushion(0.7, 0.0, 1.30, 0.20, 0.20, 0.22, 1.0);
   }
 
   // the closed inner body fills the gaps between the cushions (#262b26): one cone under the

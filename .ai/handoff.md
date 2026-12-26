@@ -1,65 +1,58 @@
 # Handoff
 
-## Current state (session 303 end)
+## Current state (session 304 end)
 
-**T56 is [~] PARTIAL and is the task to finish. T15n2 was closed [x] (stale [~] parent: all six
-done-when gates PASS - backdrop 27/359, colour 6.4/13.5, skin/cloth/things/black; compare S02
-8.2/8.3 per frame). Base check out/check-t56-s303-base.log 68/68; mid-leg check
-out/check-t56-s303-mid.log 68/68 with ALL T56 edits in.**
+**T56 is [x] DONE and T18 is [x] CLOSED (stale [~] parent, s303 precedent for T15n2). The next task is
+T55 (first [ ] in tasks.md, no dependencies): the end of the film (S17) - true lens blur, the lights,
+"Happy Holidays!" as the original writes it. T57 (S16/S17 lens softness) overlaps T55's blur clause -
+read both before choosing the lever. check 68/68 (out/check-t56-s304.log).**
 
-**WHAT T56 LANDED THIS SESSION (all on disk, committed 6b92ffb):**
-- ITEM 1 (end row f526-536): a NEW look "eow" - src/models/tree.js `lookMaterials("eow")` +
-  `treeGeometry(variant, lightsOut, skirt)` (cache key now includes skirt); main.js decorGroup
-  routes `look === "eow"` to `treeGeometry(+v, false, 1.25)`; map-trees.js EOW_FIRS now
-  `look: "eow"` and `s = (w * 1.25) / 0.96` (plumper). The coat: with skirt > 1 the step-1 lathe
-  body becomes 1.02*rad(y) (OUTSIDE the fir roofs) with white vertex colours and an olive garland
-  ring (vertex colour 0.34, |y-ring| < 0.062) at bough layers 0/2/4/6/8/10; step 7 places only
-  four balls when skirt > 1; fir #bfb8aa, firIn std white coat (vertexColors true, fillT 0.05),
-  bauble #38041a. The band reads plump white cones with horizontal olive tier bands and sparse
-  dots (out/t56/band-528.png / band-532.png, original above, ours below - looked at).
-- ITEM 2 (olive between the map cushions): MAP_TIERS n 11/11/9/8/7/5 -> 7/7/6/5/4/3, cushion
-  half-height 0.60*A -> 0.52*A, cushion spheres 10x7 -> 12x9, a second UP-look fuzz carpet per
-  tier (root rr 0.30-0.95 edgeR, ry T.h+0..0.06, el 25-65 deg, len 0.04-0.09, tip colour 0.85*kk
-  not 1.1), fringe elevation mixed 46..-34 deg with root lifted to T.h +- 0.05, map firIn
-  #262b26 -> #575b4c -> #6e7260 (unlit MeshBasic: renders near its sRGB through post). The olive
-  mass is there at 4x (out/t56/r553-4x.png looked at), speckled where the original is soft (T57's
-  blur will soften it).
-- ITEM 3 (tip): the lathe spire knob is DELETED; one crown cushion (0.7, 0.0, 1.40, 0.22, 0.22,
-  0.20) closes the cone; firIn cone2 translated 0.95 -> 1.02. BUT the top tier's own three
-  cushions (A0 = pi*0.195/3 ~ 0.20, radial extent to ~0.30) stick out past the 0.22 crown, so the
-  tip still reads as a ball cluster at 4x - THE OPEN RESIDUAL.
-
-**EXACT NEXT STEP (T56):** (a) fix the tip: either cap the top-tier cushion width (per-tier
-`A = Math.min(A, T.r * 0.55)` in the tier loop - check it does not open holes in mid tiers: tier
-caps are 0.275/0.26/0.231/0.19/0.15 vs A ~0.26/0.25/0.22/0.22/0.22, so only the top two tiers
-shrink) or grow the crown to A ~0.30 or delete the top ring ([1.27, 0.195, 3]) and let the crown
-be the tip (tree height then 1.60 not 1.78 - free, s is width-based); (b) re-render
-`still f528 f532 f553 f618 --samples 6` and look band-528/532 stacks + r553 4x + a f618 4x crop
-(0618 has NOT been re-rendered since the changes; make the crop like out/t56/r553-4x.png from
-reference/frames/618.jpg + shots/still/0618.jpg, right column x 560-720 y 40-520 at 3x);
-(c) `node tools/film.mjs check` (68/68 must hold; colour/map/black are the gates that watch
-S16/S17); (d) tick T56 [x] with a note, rewrite this handoff, commit, task_complete done. If the
-tip still reads wrong after (a), accept the ball-cluster crown as "no beige knob" met and note it.
+**WHAT T56 LANDED THIS SESSION (the tip, the last open residual of the map trees):**
+- The per-tier cushion-width cap `A <= 0.55*T.r` (the handoff's option (a)) was TRIED and REVERTED:
+  it shrank tiers 3-5's cushions so the rings opened (olive speckle between pillows, flat scalloped
+  plates) and the 0.22 crown then read as a smooth cherry ball on top. The cap conflated the
+  cushion's tangential width (ring closure) with its radial extent (the silhouette bulge).
+- THE FIX (src/models/tree.js, mapTreeGeometry): (1) the inner ring's radius is clamped
+  `Math.max(0, T.edgeR(ai) - 2 * A)` - edgeR-2A goes NEGATIVE on the top tiers (0.27/0.195 vs
+  2A ~0.44) and parked those cushions |cr| out on the far side, bulging the tip past the shoulders
+  (measured maxR 0.44-0.48 at y 1.2-1.5 vs 0.40 at y 1.0); on the axis they fill the cone interior
+  instead. On tiers 0-2 the clamp is inert. (2) The crown sunk from (0.7, 0, 1.40, 0.22, 0.22, 0.20)
+  to (0.7, 0, 1.30, 0.20, 0.20, 0.22) so it hides inside the top tier's inner ball instead of
+  capping the cone apex. The tip now reads as a rounded domed cone like the original
+  (out/t56/r553-4x.png and r618-3x.png looked at at 3x); residual: faint seam rings on the dome at
+  3x, ACCEPTED (the trees are ~60 px tall at 1x; the done-when asks "no beige knob", met).
+- Measurement that found it: out/t56/tip-measure.mjs (node, imports ../../src/models/tree.js - tree.js
+  imports only three + rng.js so it runs in node without a document) bands the snow vertices by y and
+  prints maxR per band; the tip profile is now 0.41/0.36/0.34/0.27/0.23/0.22 at y 0.9..1.5, bbox
+  height 1.52, width unchanged (-0.53..0.54).
 
 ## What is done (history, newest first)
 
-- s303: T56 partial - eow look + map-tree cushion/carpet/crown changes (above); T15n2 closed [x];
-  decisions s303; check 68/68 base and mid-leg.
+- s304: T56 DONE (tip: inner-ring cr clamp + sunk crown; 0.55 cap tried and reverted); T18 closed [x]
+  (stale parent); decisions s304; check 68/68; stills 0528 0532 0553 0618 re-rendered at 6 samples and
+  the four look sheets rebuilt and looked at.
+- s303: T56 partial - eow look + map-tree cushion/carpet/crown changes; T15n2 closed [x]; check 68/68.
 - s302: T59 DONE - torus collapse bug fixed, wreath retuned; s301: T58 DONE - mapOff hook;
   s299: T54 DONE; s292: T53 DONE; s289: T52 DONE.
 
 ## Verification state
 
-- check: 68/68 at session start (out/check-t56-s303-base.log) AND mid-leg with all T56 edits
-  (out/check-t56-s303-mid.log). No FAIL lines either run.
-- Stills re-rendered THIS session at 6 samples: 0528 0532 0553 (current state). 0534-0537, 0538+,
-  0618 and everything else on disk PREDATE the T56 edits - re-render before judging trees there.
-  The dw sheets out/t54b/dw* are s302-state (pre-T56 trees; thing boxes unaffected).
-- out/t56/: band-528.png band-532.png (ref above / ours below, 2x), r553-4x.png (ref left / ours
-  right, 3x) - all looked at this session at the crown-cushion state.
+- check: 68/68 at out/check-t56-s304.log (this session, with all T56 edits). Earlier this-task logs:
+  out/check-t56-s303-{base,mid}.log also 68/68. No FAIL lines in any.
+- Stills re-rendered THIS session at 6 samples: 0528 0532 0553 0618 (current state). Everything else
+  on disk (0534-0537, 0538+, ...) PREDATES the s303/s304 tree edits - re-render before judging trees
+  there. The dw sheets out/t54b/dw* are s302-state (pre-s303 trees; thing boxes unaffected).
+- Look sheets rebuilt and looked at this session: out/t56/band-528.png band-532.png (ref above /
+  ours below, 2x, crop = full width y 20-280), r553-4x.png (ref left / ours right, 3x, crop
+  x 560-720 y 40-520; the pre-cap state is kept as r553-4x-pre.png), r618-3x.png (same crop of 618).
 
 ## Carry-forward gotchas (still apply)
 
+- **s304: mapTreeGeometry's inner-ring radius is clamped at Math.max(0, edgeR - 2A) and the crown is
+  (0.7, 0, 1.30, 0.20, 0.20, 0.22); the map tree's native height is 1.52 and its width 1.07. NO
+  placement formula reads the height (map trees: s = W/1.02 width-based, sy a fixed 0.84; the
+  h/(1.78*s) formula in the map-trees.js:153 comment belongs to no live code path) - do not "fix"
+  1.78 without re-looking the sheets. The 0.55*T.r cushion cap is CLOSED (ring opens, cherry crown).**
 - **s303: treeGeometry's cache key is `variant|lightsOut|skirt`; the eow coat lathe and its garland
   vertex rings exist ONLY for skirt > 1 - the map look and snowy keep the 0.70*rad interior body.
   lookMaterials("eow") firIn is a LIT std material with vertexColors true (the other looks' firIn
@@ -69,11 +62,9 @@ tip still reads wrong after (a), accept the ball-cluster crown as "no beige knob
   done-when looks. The `map` gate measures trail/groove/gold/names/blur, not trees.**
 - **s303: the giant pillow stack at the f528/f532 top-left is a MAP-look left-column tree close to
   the camera (side view), not the end row; its lumpy side view is the s292 map-look complaint and
-  is NOT in T56's scope (the fringe/carpet changes touch it a little).**
+  is NOT in T56's scope.**
 - **s303: hue-class probing over a region (white = min channel > 175, olive = g>=r-8 & g>b+2 &
-  50<L<175, sky = b>r+22) is the fast way to compare tree tone/area against the original
-  (f528 band: ref olive 6337 px (117,117,100) vs ours pre-change 18369 px (82,92,80); f553 right
-  column: ref olive 8713 px (133,127,115) vs ours 658 px).**
+  50<L<175, sky = b>r+22) is the fast way to compare tree tone/area against the original.**
 - **s302: THREE.TorusGeometry (and any primitive) is centred on the ORIGIN - a deform that wants
   ring/sector angles must use the SOURCE vertex angle (atan2(V.y, V.x)) and add the offset only in
   the output. Per-mesh screen boxes (out/t59/mesh-eval-594.js pattern) find this class of bug.**
@@ -109,7 +100,7 @@ tip still reads wrong after (a), accept the ball-cluster crown as "no beige knob
 - **T54/big gate: the cloth is 0.42 tall (Y0 1.15 Y1 1.57); textMat is transparent.**
 - **T54/map trees: the cushion shade's floors (0.46/0.66 split) and the inner ring's 0.80 mul are
   load-bearing; the needle fringe's middle length range matters; s303 added the carpet and the
-  crown on top of them.**
+  crown on top of them; s304 clamped the inner ring's cr and sunk the crown.**
 - **T53/banks: W stays CONSTANT 0.076; lumps swing 0.35..1.10 plus the 120/m term are HEIGHT-only;
   sin(pi v) profile; band at 0.006; aBase added after y *= uK; shadowSide BackSide; the banks
   discard z > uEndZ like the furrow - do not remove that clip.**
@@ -195,9 +186,12 @@ tip still reads wrong after (a), accept the ball-cluster crown as "no beige knob
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-t56-s303-{base,mid}.log = 68/68 (s303). out/check-t59-s302-{base,final}.log = 68/68.
-- out/t56/: band-528.png band-532.png (ref above / ours below 2x), r553-4x.png (ref left / ours
-  right 3x, right column x 560-720 y 40-520) - the T56 look sheets.
+- out/check-t56-s304.log = 68/68 (s304). out/t56/: band-528.png band-532.png (ref above / ours below
+  2x, crop full width y 20-280), r553-4x.png (ref left / ours right 3x, crop x 560-720 y 40-520;
+  pre-cap state in r553-4x-pre.png), r618-3x.png (same crop of 618), tip-measure.mjs (node: snow
+  vertex maxR per y band of mapTreeGeometry).
+- The band crop box was recovered by template matching the old sheet's bottom half against the
+  still (row-search y0 with mean abs diff); the crop is full width, y 20-280, 2x.
 - out/t59/: mesh-eval-594.js (PER-MESH screen boxes - the collapse-finding probe), box-eval-many.js
   / box-eval-dw.js (dense wreath box + aspect at 534..618); out/wreath-box-eval2.js = the dense
   MEASURE-exact wreath box eval (USE THIS); out/wreath-box-eval.js sparse, MISLEADING.
@@ -223,18 +217,21 @@ tip still reads wrong after (a), accept the ball-cluster crown as "no beige knob
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - node resolves "three" from node_modules; models need document; s15fx.js, s0102bg.js and
   mapshadow.js import three + map-trees only - no document needed at import time; trail.js imports
-  text.js (FONT_SANS) - avoid importing it in node scripts. mapthings.js needs document (canvas
-  masks) - call makeMapThings only from init() after loadFonts, never at import time.
+  text.js (FONT_SANS) - avoid importing it in node scripts; tree.js (with mapTreeGeometry) runs in
+  node as-is. mapthings.js needs document (canvas masks) - call makeMapThings only from init()
+  after loadFonts, never at import time.
 - check's colour grid replicated in python (out/s268 cell maps).
 
 ## Failed / closed levers (do not retry blind)
 
+- s304 (T56 tip): the per-tier cushion cap A <= 0.55*T.r - CLOSED (rings open, plates flatten, the
+  crown reads as a cherry); the crown at 1.40/0.22/0.20H - CLOSED (cherry on the cone apex); the
+  inner ring's negative cr on the top tiers - CLOSED (tip bulge past the shoulders); the paraboloid
+  dome tip - CLOSED (s303); the lathe spire knob - CLOSED (s303).
 - s303 (T56): per-instance tint alone for the end row - closed WITHOUT trying (a tint cannot cut
   the fir AREA, probed 3x); the map look for the end row - closed at s291 (loses the cone
   silhouette from the side); the firIn lathe as coat at 0.70*rad - closed (hidden behind the fir
-  roofs from the side; the coat only works at 1.02*rad); the paraboloid dome tip - closed (read as
-  a smooth cone knob anyway; the crown cushion replaced it but the top-tier cushions still stick
-  out - that is the open residual).
+  roofs from the side; the coat only works at 1.02*rad).
 - s302 (T59): the torus clump deform with the CY-shifted ring angle - CLOSED (collapse bug);
   bows at z 7.5-9 or at the band centreline - CLOSED; long outward cones - CLOSED (spiky fringe);
   judging the wreath from sheets whose boxes.json entry predates the geometry - re-patch first.

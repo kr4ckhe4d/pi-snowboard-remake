@@ -5650,3 +5650,26 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   stays hidden from above); firIn #6e7260 (unlit basic: renders near its sRGB through post).
   The tip: lathe knob -> one crown cushion, but the top tier's three big cushions still stick out
   (A0 ~0.20 vs crown 0.22) - the ball-cluster tip is the open residual, cap A or grow the crown.
+
+## Session 304
+
+- T56 tip, attempt 1 (per-tier cushion cap A <= 0.55*T.r): REVERTED after one look - it shrank
+  tiers 3-5's cushions so the rings opened (olive speckle between pillows, flat scalloped plates)
+  and the 0.22 crown then read as a smooth cherry ball on top. The cap conflated the cushion's
+  tangential width (ring closure) with its radial extent (the silhouette bulge).
+- T56 tip, attempt 2 (CHOSEN): the bulge's real sources were (a) the inner ring's cr = edgeR-2A
+  going NEGATIVE on the top tiers (0.27/0.195 vs 2A ~0.44), parking those cushions |cr| out on the
+  far side - measured maxR 0.44-0.48 at y 1.2-1.5 vs 0.40 at y 1.0 - so cr is clamped
+  Math.max(0, ...): on the top tiers the inner cushions sit on the axis and fill the cone interior;
+  on tiers 0-2 the clamp is inert (cr already >= 0 or within 0.03 of it). And (b) the crown sunk
+  from 1.40/0.22/0.20H to 1.30/0.20/0.22H so it hides inside the top tier's (now axis-sitting)
+  inner ball instead of capping the cone apex like a cherry. Tip now a rounded domed cone (r553-4x,
+  r618-3x looked at); residual: faint seam rings on the dome at 3x, ACCEPTED (the trees are ~60 px
+  tall at 1x; the done-when asks "no beige knob", met).
+- Map-tree native height is now 1.52 (was 1.60 s303, 1.78 in the map-trees.js:153 comment): no
+  placement formula reads it (map trees: s = W/1.02 width-based, sy fixed 0.84; the comment's
+  h/(1.78*s) formula belongs to no live code path) - do not "fix" 1.78 without re-looking sheets.
+- T18 closed [x] as a stale [~] PARENT (same call s303 made for T15n2): every split T18a-i is [x],
+  T18d's points live in T18f, the s208 rubric scores + ten-difference list are preserved in the task note, and
+  this session's check is 68/68. It sat [~] only because "[~] first" task selection would otherwise hand the
+  next session a parent with nothing left to do. Checked alongside T56 (bookkeeping, not a second work task).
