@@ -5738,3 +5738,17 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   (s305's note, now seen at 553-618 too) stays with the shared S16/S17 light line; (3) the lit
   trail's glow band reads narrower than the original's at 4x (the map gate's wide passes at <=14 px;
   widening it further would spend the sharp gate's miss budget - rejected).
+- T60 clothes round 2: the rightside rule's boot/strap/leg/tree-cap entries were all winding faults,
+  fixed by swapping two corners of the hand-made triangles (tubeRings swept strap, soleWall band,
+  the tall boot's straps) and by listing the LatheGeometry profiles bottom-to-top (the S01/S02 tree
+  snow cap, and the new trouser lathe). The remaining rightside entries (2x scenery furrow at f505,
+  the hood roll at f15) belong to T62/T63 and T61 - T60's done-when only demands the boots/straps/
+  legs/tree caps go. Boots stand .12 (was .16) each side and the toes turn out .16 rad (left -,
+  right +) ALWAYS, added to the turn-towards-the-legs in main.js; the weight cosine now takes the
+  pose turn ps[6] ALONE (the board half-turn stays in the angle via the board matrix, not in the
+  cosine). sleeveR searched a rising table as if falling (always returned 0.041) - fixed, so the
+  white sleeve stripes and folds sit proud again. Jacket is ONE smooth 131x72 lathe (radius +.0010)
+  with the seam tori replaced by radius grooves; hem roll 16x72. Neck tube's lower ring and middle
+  control point draw in at the front (fillT .030 + fillCol #46466c on jacket/hood/neck as one
+  cloth). Zip teeth .0060x.0030x.003 at x +-.0022 lifted .0048, right row half a step higher.
+  Check: 68 gates identical to baseline, rightside 19 -> 3 shapes (the 3 are T61/T62/T63's).

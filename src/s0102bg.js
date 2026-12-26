@@ -68,8 +68,11 @@ const SHADE_OVAL = { k: [[0, 1.75, -11.2, 5, 2.4, 1.25, 0.8], [9, 1.75, -8.75, 6
 // (c) under each tree: 1.25 half skirts long, 0.95 wide, middle a quarter half skirt in front
 const TREE_OVAL_S = 0.85;
 
-// the cap of snow on top of each tree (model units): radius at height
-const CAP = [[0, 2.0], [0.018, 1.94], [0.04, 1.86], [0.066, 1.78], [0.094, 1.7], [0.12, 1.63], [0.14, 1.57], [0.138, 1.53], [0.09, 1.5], [0, 1.49]];
+// the cap of snow on top of each tree (model units): radius at height. T60: listed from the
+// BOTTOM to the TOP - a LatheGeometry's profile runs bottom to top, and the old top-to-bottom
+// order wound the cap inside out (the rightside rule named it in S01 and S02)
+const CAP = [[0, 1.49], [0.09, 1.5], [0.138, 1.53], [0.14, 1.57], [0.12, 1.63], [0.094, 1.7],
+  [0.066, 1.78], [0.04, 1.86], [0.018, 1.94], [0, 2.0]];
 
 // the hills' paint: L from 10 degrees left and 60 degrees up (S01) / 130 right and 30 up (S02)
 const HILL_PAINT = {

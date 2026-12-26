@@ -1370,18 +1370,24 @@ function applyShot(mod, t) {
   // of time: reset to 0 whenever the rule is off. The half turn unifyRider may have given the
   // board counts 180 degrees further. The bridgeLegs anchor (0, BOOT_TOP, 0) is invariant under
   // a turn about the boot's own y.
-  rider.boots.bootL.rotation.y = 0;
-  rider.boots.bootR.rotation.y = 0;
+  // T60: the toes are turned outwards .16 rad (left -, right +) about the upright, ALWAYS, and
+  // the turn towards the legs is ADDED to it. The weight's cosine takes the pose table's turn
+  // ALONE - the board's half turn belongs in the angle (it is already in the board matrix the
+  // chest direction is measured against) but not in this cosine, which made the boots turn
+  // wrongly in every shot with the half turn.
+  const TOE_OUT = 0.16;
+  rider.boots.bootL.rotation.y = -TOE_OUT;
+  rider.boots.bootR.rotation.y = TOE_OUT;
   if (ps) {
-    const c = Math.cos((ps[6] + (rider.root.userData.flip ? 180 : 0)) * DEG);
+    const c = Math.cos(ps[6] * DEG);
     const k = c < -0.2 ? smooth01((-0.2 - c) / 0.6) : 0;
     if (k > 0) {
       rider.root.updateMatrixWorld(true);
       _bi2.copy(rider.board.matrixWorld).invert();
-      for (const name of ["bootL", "bootR"]) {
+      for (const [name, s] of [["bootL", -1], ["bootR", 1]]) {
         _pv.set(0, 0, 1).transformDirection(rider.body.matrixWorld).transformDirection(_bi2);
         const ang = Math.atan2(_pv.x, _pv.z);
-        rider.boots[name].rotation.y = Math.sign(ang) * Math.min(Math.abs(ang), 100 * DEG) * k;
+        rider.boots[name].rotation.y = s * TOE_OUT + Math.sign(ang) * Math.min(Math.abs(ang), 100 * DEG) * k;
       }
     }
   }

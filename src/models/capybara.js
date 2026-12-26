@@ -69,9 +69,11 @@ function shortHW(z) {
 function tubeRings(rings, m) {
   const pos = [], idx = [], R = rings.length, M = rings[0].length;
   for (const r of rings) for (const p of r) pos.push(p[0], p[1], p[2]);
+  // T60: wound the other way round - with the old order the swept tube's faces point INWARD and a
+  // one-sided strap shows its back through its front (the rightside rule). Swap two corners.
   for (let i = 0; i < R - 1; i++) for (let j = 0; j < M - 1; j++) {
     const a = i * M + j, b = a + 1, c = a + M, d = c + 1;
-    idx.push(a, b, c, b, d, c);
+    idx.push(a, c, b, b, c, d);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
@@ -89,7 +91,9 @@ function soleWall(poly, y0, y1, y2, mDark, mLine) {
       const [x0, z0] = poly[i], [x1, z1] = poly[(i + 1) % n];
       pos.push(x0, ya, z0, x1, ya, z1, x1, yb, z1, x0, yb, z0);
       const a = i * 4;
-      idx.push(a, a + 1, a + 2, a, a + 2, a + 3);
+      // T60: the band's faces pointed inward (we looked through the sole's front at its inside);
+      // swap two corners of every triangle so the wall shows its outside
+      idx.push(a, a + 2, a + 1, a, a + 3, a + 2);
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
@@ -120,6 +124,34 @@ function shortOutline(inflate) {
   return poly;
 }
 const mat = (color, rough = 0.75) => new THREE.MeshStandardMaterial({ color, roughness: rough });
+
+// T60: a smooth interpolating curve through (y, r) control points with y strictly increasing
+// (Catmull-Rom tangents, cubic Hermite between neighbours), sampled at `n` points uniform in y
+// from y0 to y1. Used for the jacket and the trouser lathes so their profiles run bottom to top
+// (outward faces) and carry no faceted rings.
+// smoothstep of a single value (0 below 0, 1 above 1): the collar's front mask
+const ss01 = v => { const t = v < 0 ? 0 : v > 1 ? 1 : v; return t * t * (3 - 2 * t); };
+function smoothCurve(pts, n, y0, y1) {
+  const P = pts.map(p => [p[0], p[1]]);
+  const m = P.map((p, i) => {
+    if (i === 0) return (P[1][1] - P[0][1]) / (P[1][0] - P[0][0]);
+    if (i === P.length - 1) return (P[i][1] - P[i - 1][1]) / (P[i][0] - P[i - 1][0]);
+    return (P[i + 1][1] - P[i - 1][1]) / (P[i + 1][0] - P[i - 1][0]);
+  });
+  const ya = y0 !== undefined ? y0 : P[0][0], yb = y1 !== undefined ? y1 : P[P.length - 1][0];
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const y = ya + (yb - ya) * i / (n - 1);
+    let s = 0;
+    while (s < P.length - 2 && P[s + 1][0] < y) s++;
+    const [ya0, ra] = P[s], [yb0, rb] = P[s + 1];
+    const dt = yb0 - ya0, t = Math.min(1, Math.max(0, (y - ya0) / dt));
+    const h00 = 2 * t ** 3 - 3 * t ** 2 + 1, h10 = t ** 3 - 2 * t ** 2 + t;
+    const h01 = -2 * t ** 3 + 3 * t ** 2, h11 = t ** 3 - t ** 2;
+    out.push([y, h00 * ra + h10 * dt * m[s] + h01 * rb + h11 * dt * m[s + 1]]);
+  }
+  return out;
+}
 
 // T50: nothing of the trousers may show above the hem. A world-space clipping plane on the trouser
 // materials, 0.010 below the hem's mark, written every frame by main.js AFTER the rider is placed
@@ -347,7 +379,8 @@ export function makeCapybara() {
   // T15p: the jacket is the same navy as the hood and carries a lower fill of its own (0.02 vs
   // the global 0.035): the shade fill lifted the old #2e2c48 to a #4f4075 read against the
   // original's #2c2f6e, and a darker albedo alone changes little under the fill
-  jacketMat.userData.fillT = 0.02;
+  jacketMat.userData.fillT = 0.030;
+  jacketMat.userData.fillCol = "#46466c";
   const pantsMat = mat(C.pants, 0.9);
   pantsMat.clippingPlanes = [trouserClipPlane];
   pantsMat.clipShadows = true;
@@ -435,7 +468,8 @@ export function makeCapybara() {
 
   for (const s of [-1, 1]) {
     const bgOuter = new THREE.Group();
-    bgOuter.position.set(s * 0.16, 0.044, 0);
+    // T60: the boots stand .12 to each side of the middle (was .16)
+    bgOuter.position.set(s * 0.12, 0.044, 0);
     const bg = new THREE.Group();
     bgOuter.add(bg);
     const bs = new THREE.Group();
@@ -548,7 +582,8 @@ export function makeCapybara() {
             const [hw, hl, zc] = tallCS(yy);
             pos.push(s * (hw + 0.005) * Math.sin(th), yy, zc + (hl + 0.005) * Math.cos(th));
           }
-          if (i) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+          // T60: swap two corners - the tall boot's straps were wound inside out
+          if (i) { const a = (i - 1) * 2; idx.push(a, a + 2, a + 1, a, a + 3, a + 2); }
         }
         const g = new THREE.BufferGeometry();
         g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
@@ -589,14 +624,14 @@ export function makeCapybara() {
   // legs follow the board however it turns and the body however it leans. T15g1: the trouser is a
   // sliver - the hip sits just above the boot top, inside the jacket
   const legs = {};
-  // T50: the trouser is a tapered tube, radius 0.068 with 0.010 off at the very top, 0.009 off
-  // from 85% of the way down, a soft bulge of 0.0055 at 90% and 0.006 off at the end - no folds;
-  // below the end a narrow piece, radius 0.044, standing 0.055 deep in the boot
-  const legProf = [
-    [0.058, 0.0], [0.066, -0.06], [0.068, -0.15], [0.068, -0.28], [0.059, -0.306],
-    [0.0735, -0.324], [0.068, -0.345], [0.062, -0.36],
-  ].map(p => new THREE.Vector2(p[0], p[1]));
-  const legGeo = new THREE.LatheGeometry(legProf, 14);
+  // T60: ONE closed lathe per leg, from inside the boot up to the hip, no second cylinder in it:
+  // a smooth curve through the task's (radius, height) table, bottom to top (outward faces), 48
+  // rows, 28 around - a fat roll that sits on the boot and a soft fold above it
+  const legGeo = new THREE.LatheGeometry(
+    smoothCurve([[0.040, -0.425], [0.042, -0.385], [0.050, -0.366], [0.064, -0.356], [0.0735, -0.342],
+      [0.0745, -0.326], [0.068, -0.312], [0.0625, -0.303], [0.067, -0.285], [0.069, -0.24],
+      [0.068, -0.15], [0.066, -0.06], [0.058, 0.0]].map(p => [p[1], p[0]]), 48)
+      .map(([y, r]) => new THREE.Vector2(r, y)), 28);
   for (const s of [-1, 1]) {
     const lg = new THREE.Group();
     // T49: the hips sit 0.072 to each side of the middle (was 0.11) - wider legs stuck out of the
@@ -604,9 +639,6 @@ export function makeCapybara() {
     lg.position.set(s * HIP_X, HIP_Y, 0);
     const leg = new THREE.Mesh(legGeo, pantsMat);
     lg.add(leg);
-    const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.07, 10), pantsMat);
-    inner.position.y = -LEG_LEN - 0.02;
-    lg.add(inner);
     // T50: the quilted knee pad - 0.12 high, five rolls lying across, the trousers' own cloth at
     // 62% of the leg's length below the hip; only in S01/S02 (f < 50), hidden from f50 on.
     // bridgeLegs keeps its height when the leg folds (scale.y = 1/sy); main.js turns it 4 / 24
@@ -640,34 +672,22 @@ export function makeCapybara() {
     [0.146, 0.185], [0.155, 0.210], [0.159, 0.260], [0.157, 0.320], [0.151, 0.375],
     [0.137, 0.425], [0.114, 0.462], [0.088, 0.487], [0.060, 0.500],
   ].map(p => new THREE.Vector2(p[0], p[1]));
-  const jacketR = y => {
-    for (let i = 1; i < prof.length; i++) {
-      if (y <= prof[i].y) {
-        const t = (y - prof[i - 1].y) / (prof[i].y - prof[i - 1].y);
-        return prof[i - 1].x + (prof[i].x - prof[i - 1].x) * t;
-      }
+  // T60: ONE smooth lathe - the same profile points joined by a smooth curve, 131 rows from
+  // y .186 to .4995, 72 around, radius + .0010; the four seam rings and the .217 ring go and the
+  // radius itself carries the grooves
+  const jprof = smoothCurve(prof.map(p => [p.y, p.x]), 131, 0.186, 0.4995).map(([y, r]) => {
+    let rr = r + 0.0010;
+    for (const [gy, gd, gw] of [[0.262, 0.0008, 0.0085], [0.310, 0.0008, 0.0085],
+      [0.358, 0.0008, 0.0085], [0.404, 0.0008, 0.0085], [0.217, 0.0050, 0.0055]]) {
+      rr -= gd * Math.exp(-(((y - gy) / gw) ** 2));
     }
-    return prof[prof.length - 1].x;
-  };
-  const jacket = new THREE.Mesh(new THREE.LatheGeometry(prof, 24), jacketMat);
+    return new THREE.Vector2(rr, y);
+  });
+  const jacket = new THREE.Mesh(new THREE.LatheGeometry(jprof, 72), jacketMat);
   jacket.scale.set(1.0, 1.0, 0.86);
   body.add(jacket);
-  // T50: four sewn seams you hardly see (a shade darker, 0.0085 wide) and one deeper line below
-  // them; the rolled hem in the same blue at 0.192
-  const seamMat = mat(C.seam, 0.8);
-  for (const [sy, st] of [[0.262, 0.00425], [0.310, 0.00425], [0.358, 0.00425], [0.404, 0.00425]]) {
-    const seam = new THREE.Mesh(new THREE.TorusGeometry(jacketR(sy), st, 6, 24), seamMat);
-    seam.rotation.x = Math.PI / 2;
-    seam.position.y = sy;
-    seam.scale.set(1.0, 0.86, 1.0);
-    body.add(seam);
-  }
-  const seam2 = new THREE.Mesh(new THREE.TorusGeometry(jacketR(0.217), 0.0028, 6, 24), seamMat);
-  seam2.rotation.x = Math.PI / 2;
-  seam2.position.y = 0.217;
-  seam2.scale.set(1.0, 0.86, 1.0);
-  body.add(seam2);
-  const hem = new THREE.Mesh(new THREE.TorusGeometry(0.1435, 0.017, 8, 24), jacketMat);
+  // T60: the hem's roll, 16 x 72 segments
+  const hem = new THREE.Mesh(new THREE.TorusGeometry(0.1435, 0.017, 16, 72), jacketMat);
   hem.rotation.x = Math.PI / 2;
   hem.position.y = 0.192;
   hem.scale.set(1.0, 0.86, 1.0);
@@ -741,11 +761,14 @@ export function makeCapybara() {
   // interlocking teeth, and a silver puller 0.0185 x 0.050 hanging from y 0.424
   strip(vline(0, 0.178, 0.462, 14), 0.0165, 0.004, zipMat);
   const toothMat = mat(C.teeth, 0.4);
-  const toothGeo = new THREE.BoxGeometry(0.005, 0.0035, 0.005);
+  // T60: teeth .0060 x .0030 x .003 at x -.0022 and +.0022, lifted .0048 off the cloth; the right
+  // row stands half a step (.0036) higher so the two rows mesh
+  const toothGeo = new THREE.BoxGeometry(0.0060, 0.0030, 0.003);
   for (const s of [-1, 1]) {
+    const yOff = s > 0 ? 0.0036 : 0;
     for (let y = 0.184; y <= 0.456; y += 0.0072) {
       const tooth = new THREE.Mesh(toothGeo, toothMat);
-      tooth.position.set(s * 0.0035, y, surf(s * 0.0035, y) + 0.0055);
+      tooth.position.set(s * 0.0022, y + yOff, surf(s * 0.0022, y + yOff) + 0.0048);
       furn.add(tooth);
     }
   }
@@ -784,14 +807,20 @@ export function makeCapybara() {
   const sleeveProf = [
     [0.041, -0.21], [0.041, -0.18], [0.044, -0.15], [0.050, -0.09], [0.056, -0.03], [0.058, 0],
   ].map(p => new THREE.Vector2(p[0], p[1]));
+  // T60: the table RISES in y; the old search expected a falling one so it never matched and
+  // always returned the last value (0.041), hiding the white stripes and the folds inside the
+  // sleeve. Search the rising table instead.
   const sleeveR = y => {
-    for (let i = 1; i < sleeveProf.length; i++) {
-      if (y >= sleeveProf[i].y && y <= sleeveProf[i - 1].y) {
-        const t = (y - sleeveProf[i].y) / (sleeveProf[i - 1].y - sleeveProf[i].y);
-        return sleeveProf[i].x + (sleeveProf[i - 1].x - sleeveProf[i].x) * t;
+    const P = sleeveProf;
+    if (y <= P[0].y) return P[0].x;
+    if (y >= P[P.length - 1].y) return P[P.length - 1].x;
+    for (let i = 1; i < P.length; i++) {
+      if (y <= P[i].y) {
+        const t = (y - P[i - 1].y) / (P[i].y - P[i - 1].y);
+        return P[i - 1].x + (P[i].x - P[i - 1].x) * t;
       }
     }
-    return 0.041;
+    return P[P.length - 1].x;
   };
   for (const [name, s] of [["armL", -1], ["armR", 1]]) {
     const arm = new THREE.Group();
@@ -872,6 +901,9 @@ export function makeCapybara() {
     neckGeo.setIndex(idx);
   }
   const neckMat = new THREE.MeshStandardMaterial({ color: C.jacket, roughness: 0.85, side: THREE.DoubleSide });
+  // T60: one cloth with the jacket and the hood
+  neckMat.userData.fillT = 0.030;
+  neckMat.userData.fillCol = "#46466c";
   const neckTube = new THREE.Mesh(neckGeo, neckMat);
   neckTube.frustumCulled = false;
   body.add(neckTube);
@@ -896,6 +928,9 @@ export function makeCapybara() {
 
   const hoodMat = mat(C.hood, 0.85);
   hoodMat.side = THREE.DoubleSide;
+  // T60: jacket, hood and neck tube are one cloth - the same shade fill on all three
+  hoodMat.userData.fillT = 0.030;
+  hoodMat.userData.fillCol = "#46466c";
   const BALL_R = 0.175;
   const ballC = new THREE.Vector3(0, 0.005, -0.03);
 
@@ -1650,8 +1685,11 @@ function updateNeckTube(rider) {
     _nF[i].set(radF * sa, yF, -0.03 + radF * ca).applyMatrix4(head.matrixWorld);
     // lower ring: on the jacket (body space; the torso's own scale is in ts). T50: the task's
     // 0.159 / 0.137 (was 0.180 / 0.166) - with the slimmer jacket the old ring stuck out of it
-    // as blue spikes at the armpits
-    _nL[i].set(0.159 * sa * ts.x, HIP_Y + 0.147 * ts.y, 0.137 * ca * ts.z).applyMatrix4(body.matrixWorld);
+    // as blue spikes at the armpits. T60: in front (c the cosine round the neck, 1 at the front)
+    // the half axes draw in by .020 / .024 so the tube stops hiding the zip's upper end, the
+    // puller and the cords
+    const frL = ss01((ca - 0.55) / 0.35);
+    _nL[i].set((0.159 - 0.020 * frL) * sa * ts.x, HIP_Y + 0.147 * ts.y, (0.137 - 0.024 * frL) * ca * ts.z).applyMatrix4(body.matrixWorld);
   }
   for (let r = 0; r < 10; r++) {
     for (let i = 0; i < 32; i++) {
@@ -1668,7 +1706,10 @@ function updateNeckTube(rider) {
         const L = P0.distanceTo(P3);
         _n4.set(Math.sin(i / 32 * Math.PI * 2), 0, Math.cos(i / 32 * Math.PI * 2)).applyQuaternion(_nq);
         _n3.copy(P0).addScaledVector(down, L * 0.5);
-        _n6.copy(P3).addScaledVector(_n4, 0.012).addScaledVector(down, -0.055);
+        // T60: the middle control point's outward offset draws in at the front (.012 - .030) so
+        // the tube's front clears the zip, the puller and the cords
+        const frC = ss01((Math.cos(i / 32 * Math.PI * 2) - 0.55) / 0.35);
+        _n6.copy(P3).addScaledVector(_n4, 0.012 - 0.030 * frC).addScaledVector(down, -0.055);
         _n2.set(
           it * it * it * P0.x + 3 * it * it * t * _n3.x + 3 * it * t * t * _n6.x + t * t * t * P3.x,
           it * it * it * P0.y + 3 * it * it * t * _n3.y + 3 * it * t * t * _n6.y + t * t * t * P3.y,
