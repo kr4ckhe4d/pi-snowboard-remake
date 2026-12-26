@@ -25,8 +25,8 @@ const CUFF = "#c9b0b6";
 function flakeTexture(seed) {
   const c = makeCanvas(128, 128);
   const g = c.getContext("2d");
-  // T18f: the original's flakes are WHITE on the knit, not pink
-  drawSnowflake(g, 64, 64, 56, "rgba(250,246,244,0.85)", seed);
+  // T18f: the original's flakes are WHITE on the knit, not pink; T18f s218: thin arms (lw 3.2)
+  drawSnowflake(g, 64, 64, 56, "rgba(250,246,244,0.85)", seed, 3.2);
   return toTexture(c);
 }
 
@@ -46,9 +46,13 @@ function flakeDecal(r, seed) {
 // against the original's dark crimson - the toe is back at its s214 extent; the LEG and ankle
 // keep the leftward growth (the 192/222 cells were leg-zone)
 const FOOT = { s: [0.38, 0.2, 0.165], p: [-0.045, 0.2, 0] };
+// T18f s218: the alike left column (x0-25%) was white-flooded by this patch sitting on the TOE
+// TIP at every gated frame (the original's foot flake sits at the middle of the foot mass,
+// frames 189/192/198/212/225); phi centre moved from PI/4 to 1.16 rad so the patch lands at
+// world x ~ -0.20..-0.05 (box x ~28-48%) and the toe tip reads plain crimson like the original's
 function flakePatch(seed) {
   const m = new THREE.Mesh(
-    new THREE.SphereGeometry(1, 16, 12, Math.PI / 4 - 0.22, 0.44, Math.PI / 2 - 0.36, 0.72),
+    new THREE.SphereGeometry(1, 16, 12, 1.16 - 0.22, 0.44, Math.PI / 2 - 0.36, 0.72),
     new THREE.MeshBasicMaterial({ map: flakeTexture(seed), transparent: true, toneMapped: false, depthWrite: false }),
   );
   m.scale.set(FOOT.s[0] * 1.004, FOOT.s[1] * 1.004, FOOT.s[2] * 1.004);
@@ -134,9 +138,11 @@ export function makeStocking() {
 
   // three white snowflakes: two down the leg, one on the toe
   // T15t s199: the original's flakes are ~17% of the box wide; mine read ~13% - 1.3x bigger
+  // T18f s218: the leg flakes sat ~0.12 right of the original's (box x 44-88% vs 55-75%);
+  // left so they sit on the leg like frames 189/192/198
   const spots = [
-    [0.1, 0.52, 0.098, 1.1, 0.168],
-    [0.08, 0.3, 0.088, 2.2, 0.168],
+    [-0.02, 0.52, 0.098, 1.1, 0.168],
+    [-0.04, 0.3, 0.088, 2.2, 0.168],
   ];
   for (const [x, y, r, rot, z] of spots) {
     const d = flakeDecal(r, rot * 7);

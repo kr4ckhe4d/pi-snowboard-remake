@@ -19,13 +19,15 @@ export function toTexture(c) {
 }
 
 // A six-armed snowflake with V branches, like the printed ones on the gift and the bauble.
-export function drawSnowflake(g, x, y, r, color, rot = 0) {
+// T18f s218: `lw` overrides the arm width - the stocking's flakes read as THIN arms in the
+// original (white coverage 6.9% of the foot zone vs 24.8% at the default 0.15 r)
+export function drawSnowflake(g, x, y, r, color, rot = 0, lw = r * 0.15) {
   g.save();
   g.translate(x, y);
   g.rotate(rot);
   g.strokeStyle = color;
   g.lineCap = "round";
-  g.lineWidth = Math.max(1.5, r * 0.15);
+  g.lineWidth = Math.max(1.5, lw);
   for (let k = 0; k < 6; k++) {
     g.rotate(Math.PI / 3);
     g.beginPath();
