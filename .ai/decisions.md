@@ -4535,3 +4535,28 @@ S14 f477 row width -> T21 review.
 - gl.readPixels chunk rows run bottom-up inside the chunk: picture row = y0 + h - 1 - r.
 - The solver writes the round-0 data file before round 1: every round's fresh page renders
   the file on disk, so a stale file from a previous run poisons the first round.
+
+## s238 (T34 DONE)
+
+- The full four-round solve ran as specified (no deviation): round means 12.59-ish start,
+  round 4 mean corner Lab 1.80 over 51 fitted corners (< 2). 37 of 88 shot-corner keys are
+  ML/MR (middle row) where our framing has a tree or hill on the corner inside the acceptance
+  window; they take the shot's median ratio, which came out near-neutral (0.94-1.05), so those
+  corners keep the target colour as input - the right fallback since the original HAS sky there.
+- check 67/67 (out/check-t34-r1.log): colour mean 9.1 -> 8.9, worst f126 15.6 -> f49 15.5,
+  backdrop 64 -> 69 of cap 71, shade 2 of 3, soft 2 of 10, every line that passed at baseline
+  still passes. Per-shot: S07 7.2 -> 6.5, S10 9.2 -> 8.6, S11 7.5 -> 7.3 (the three the task
+  predicted); S01 12.3 -> 12.7 and S08 6.3 -> 7.0 got slightly WORSE - accepted: the fitted
+  corners land within Lab ~1 of the original's (S08 0.91) but the bilinear field is not the
+  original's non-bilinear sky at the calm sample points away from the corners, and the colour
+  line (mean 8.9, cap 10) passes either way. Do not chase S08 with more rounds.
+- The compare sheets (S01-1, S07-1, S10-1, S10-3, S11-1, S15-1, S15-2) show the sky running
+  pale-warm left / blue right with clouds and sun on top, no banding seam at y 512; the solved
+  tops stay bright (S15's dark-top lesson does not return: S15 sky-high misses at 492/501 are
+  inside the backdrop budget).
+- Stale [~] bookkeeping: T15n2 and T18 sit at [~] in tasks.md but their remains are
+  superseded - T15n2's colour done-when passes now (8.9) and its sky-tone residuals were
+  T34's corner field (done); T18's nine differences are owned by T18a-e and T19-T21 and its
+  done-when (check passes everything but video/sound) holds at 67/67. The next task is T35 as
+  the s237 handoff ordered; a session may first tick these two as bookkeeping if it wants the
+  "[~] first" rule read strictly.

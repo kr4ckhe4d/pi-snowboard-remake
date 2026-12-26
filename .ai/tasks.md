@@ -2744,7 +2744,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   - The SNOW is pale and warm: #e7cdd0 beside the board, #d8c0ce in the middle, #a99eb9 at the lower edge; yours is violet all over (#ad8fb8 to #bc9ec0). `snowTint` #ece2dc for this shot.
   - Hood and neck tube get the tone the jacket already has in this shot (colour #242955, emissive #34394e at 0.45); today they shine bright blue beside a dark jacket.
   Done when: `check` passes everything it passed before; f32 f40 f49 looked at large: two long blue shadows from his legs to the lower left edge, pale snow, the sun at the right, hood and jacket one colour.
-- [ ] **T34 The sky by its four corners.** (added from outside the loop by Claude, 26 December; the numbers were tried, the code is yours to write: S07 5.8 instead of 7.2, S10 7.8 instead of 8.9, S11 6.5 instead of 7.5) In the original the sky's colour runs
+- [x] **T34 The sky by its four corners.** (added from outside the loop by Claude, 26 December; the numbers were tried, the code is yours to write: S07 5.8 instead of 7.2, S10 7.8 instead of 8.9, S11 6.5 instead of 7.5) In the original the sky's colour runs
   from left to right as much as from top to bottom, usually pale and warm at the left, blue at the right; yours only runs from top to bottom. Give the sky dome four colours that belong to the PICTURE, not to the world: top left, top right,
   left at y 512 and right at y 512 (0.4 of the height), between them linear in x and y, below y 512 the lower two; clouds and sun on top as today; the warm glow of T18c is not needed in these shots any more. Between the key frames linear in time.
   What the original shows, measured in free sky, in that order:
@@ -2770,6 +2770,14 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   mean corner Lab 12.6 -> 5.4, converging). NOT DONE: the full four-round solve over all twelve
   shots (which rewrites src/sky-corners.js - the file on disk now holds ONLY S07 from the smoke
   run), the full check, and the compare sheets. See handoff.
+  NOTE session 238: DONE - the full four-round solve over all twelve shots ran as specified:
+  round-4 mean corner Lab 1.80 (< 2), 51 of 88 corners fitted, the 37 middle-row corners our
+  framing occludes take near-neutral median ratios; src/sky-corners.js now holds all twelve
+  shots. check 67/67 (out/check-t34-r1.log): colour mean 9.1 -> 8.9, worst 15.6 -> 15.5,
+  backdrop 69 of cap 71, shade 2 of 3, soft 2 of 10, no line that passed at baseline fails;
+  S07 7.2 -> 6.5, S10 9.2 -> 8.6, S11 7.5 -> 7.3, S01/S08 +0.4/+0.7 accepted (decisions s238).
+  compare S01 S07 S10 S11 S15 looked at: pale-warm left / blue right, clouds and sun on top,
+  no banding seam at y 512.
 - [ ] **T35 The trees, last pass.** (added from outside the loop by Claude, 26 December; the numbers were tried, `spruce` and `forest` pass; the code is yours to write) Look at f54 f96 f126 f300 large beside the original.
   - Baubles hang inside the tree today and shine bright red (#8b1e30). In the original they are DARK wine red (#56001d), about 1.4 times larger and hang free at the tips. Ten per tree, one on each of the rows 9 8 7 6 5 4 3 2 1 5 (0 = the lowest
     of the 12), at the branch whose direction is nearest to 0.4 + 2.4 b (b = 0 to 9; the second variant + 1.1); the ball's middle 0.045 further out than the tip and 0.035 below it; radius 0.060, 18 x 12 faces; a brown cap on top

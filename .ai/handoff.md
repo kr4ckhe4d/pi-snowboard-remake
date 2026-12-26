@@ -1,67 +1,58 @@
 # Handoff
 
-## Current state (session 237 end)
+## Current state (session 238 end)
 
-**T34 is PARTIAL and ticked `[~]`.** Done this session: the sky.js corner field and the solver.
-NOT done: the full four-round solve over all shots, the full check, the compare sheets.
+**T34 is DONE and ticked `[x]`.** The tree is verified: `node tools/film.mjs check` = 67/67
+(`out/check-t34-r1.log`): colour mean 9.1 -> 8.9, worst f126 15.6 -> f49 15.5, backdrop 69 of
+cap 71, shade 2 of cap 3, soft 2 of cap 10, every line that passed at the T33 baseline still
+passes. Committed as d5eab6b (data) + the tick/handoff commit.
 
-What exists now, on top of T33 (58045b0), committed as 13bbc85:
-- `src/sky.js`: four picture-space corner colours per shot. Uniforms `uCTL/uCTR/uCML/uCMR`
-  (linear light) + `uCornerAmt`; the vertex shader passes `vNdc = gl_Position.xy/gl_Position.w`;
-  the fragment shader builds `pc = (u, v)` (v down, middle row at v 0.4 = y 512 of 1280) and
-  `col = mix(gradient, mix(mix(TL,TR,u), mix(ML,MR,u), clamp(v/0.4,0,1)), uCornerAmt)` - below
-  y 512 the field is the middle row alone. `setShot` interpolates the four colours LINEAR in
-  time between the keys of `SKY_CORNERS[mod.id]` (clamped at the ends), sets uCornerAmt 1 and
-  forces `uWarmAmt = 0` there (T18c's warm glow is not needed in those shots; S10's warmAmt
-  track in s10.js is now inert, s03/s04 never had one). Shots without an entry keep today's
+What T34 now is, on top of T33 (58045b0):
+- `src/sky.js`: picture-space corner field. Uniforms `uCTL/uCTR/uCML/uCMR` (linear light) +
+  `uCornerAmt`; vertex passes `vNdc`; fragment builds `pc = (u, v)` (v down, middle row at
+  v 0.4 = y 512 of 1280), `col = mix(gradient, mix(mix(TL,TR,u), mix(ML,MR,u), clamp(v/0.4,0,1)),
+  uCornerAmt)`; below y 512 the field is the middle row alone. `setShot` interpolates the four
+  colours LINEAR in time between the keys of `SKY_CORNERS[mod.id]` (clamped at the ends), sets
+  uCornerAmt 1 and forces uWarmAmt 0 there (T18c's warm glow is not needed in those shots;
+  s10's warmAmt track is inert, s03/s04 never had one). Shots without an entry keep the old
   gradient + warm exactly as before.
-- `src/sky-corners.js`: GENERATED data file, format
-  `S10: [[276, [[r,g,b],[r,g,b],[r,g,b],[r,g,b]]], ...]` (linear light, keyed by frame, hex
-  comment per key). **CAUTION: the file on disk right now holds ONLY S07 with two-round-solved
-  values (left by the smoke run) - the other shots have no entry and render the old gradient.**
-  The first thing the next session does (the full solver run) rewrites it for all twelve shots.
-- `scripts/solve-sky.mjs`: the T34 solver. TARGETS = the task's measured colours (typed in the
-  script). Four rounds: per key frame it (1) renders with the dome hidden and
-  `scene.overrideMaterial = white MeshBasicMaterial` to get the sky mask (scene clears to
-  black; dark pixel = free sky), erodes it 6 px, (2) picks, per corner, the nearest candidate
-  (Chebyshev rings of 6 px up to 150) whose whole 8x8 patch is eroded-sky, with acceptance
-  windows top y<=128 / mid y 460-768, (3) re-renders with `uCloudAmt`/`uSunAmt` zeroed
-  (samples 6) and reads the 8x8 patch, (4) multiplies each input channel by
-  clamp(original/rendered, 0.6, 1.7) times the blend correction F/C (F = the bilinear field at
-  the sample under the current inputs) - the pipeline is near multiplicative over the sky's
-  range. `writeData()` runs BEFORE round 1 (round 0 on disk) and after every round; corners
-  never fitted take the shot's (then the film's) median ratio at the end. Env: `ROUNDS`,
-  `ONLY=<shot>` (writes a shot-only data file!), `VERBOSE` (per-corner meas/cur/uni/field).
-  Smoke: ONLY=S07 ROUNDS=2 gave mean corner Lab 12.59 -> 5.38 (converging; the task's trial
-  reached 1.2 after four rounds). Writes `src/sky-corners.js` + `out/sky-corner-solve.json`.
-- `scripts/t34-corner-probe.js`: raycast probe of the four corners per key frame (occlusion
-  map; keep for reference).
-
-Baseline check this session: `out/check-t34-base.log` = 67/67 (colour mean 9.1, worst f126
-15.6, backdrop 64 of 359 cap 71, shade 2 of 15 cap 3, soft 2 of 91 cap 10) - the T33 numbers.
-No check has been run since the sky.js edit and the smoke runs: the tree is UNVERIFIED.
+- `src/sky-corners.js`: GENERATED, all twelve shots (S01-S11 + S15), format
+  `S10: [[276, [[r,g,b] x4]], ...]` keyed by frame, linear light, hex comment per key. Written
+  by `scripts/solve-sky.mjs`.
+- `scripts/solve-sky.mjs`: the solver. TARGETS typed from the task. Four rounds: per key frame
+  (1) render with the dome hidden + `scene.overrideMaterial` white to get the sky mask (eroded
+  6 px), (2) per corner pick the nearest candidate (Chebyshev rings of 6 px to 150) whose whole
+  8x8 patch is eroded-sky, acceptance windows top y<=128 / mid y 460-768, (3) re-render with
+  uCloudAmt/uSunAmt zeroed (samples 6), read the 8x8 patch, (4) multiply each input channel by
+  clamp(original/rendered, 0.6, 1.7) times the blend correction F/C. Unfitted corners take the
+  shot's median ratio at the end (they came out near-neutral 0.94-1.05). Round-4 mean corner
+  Lab 1.80 (< 2) over 51 fitted corners; 37 ML/MR corners are occluded by OUR trees/hills and
+  fall back. Env: ROUNDS, ONLY, VERBOSE. Writes `src/sky-corners.js` +
+  `out/sky-corner-solve.json`.
+- The compare sheets were looked at (S01-1, S07-1, S10-1, S10-3, S11-1, S15-1, S15-2): the sky
+  runs pale-warm left / blue right, clouds and sun on top, NO banding seam at y 512, and the
+  solved tops stay bright (the S15 dark-top lesson does not return; S15 sky-high misses at
+  492/501 are inside the backdrop budget).
+- Accepted residuals (decisions s238): S01 colour 12.3 -> 12.7 and S08 6.3 -> 7.0 (the bilinear
+  field is not the original's non-bilinear sky at calm points away from the corners; the colour
+  line passes at 8.9). Do not chase S08 with more rounds. Backdrop margin is now 2 (69 of 71).
 
 ## Next session, in order
 
-1. **Full solve**: `node scripts/solve-sky.mjs` (four rounds, all shots, ~6-10 min; foreground,
-   timeout 900). Watch the printed per-round mean: it should fall round by round (S07 smoke:
-   12.6 -> 5.4 -> ...). If round 4's mean is not under 2, look at VERBOSE for the worst corners
-   (far samples, clamped ratios) before anything else.
-2. **Baseline discipline**: `pgrep -fx "node tools/film.mjs check"` and `/proc/<pid>/cwd`
-   before launching; never two checks in this folder. Then `node tools/film.mjs check >
-   out/check-t34-r1.log 2>&1; tail -1 out/check-t34-r1.log` (foreground, timeout 300): 67/67
-   with colour mean <= 9.1-ish and no line that passed at baseline failing (backdrop 64 cap 71,
-   shade 2 cap 3, soft 2 cap 10). The corner field changes every listed shot's sky, so the
-   colour and backdrop gates move - they must not get WORSE than baseline.
-3. **Look at `compare S01 S07 S10 S11 S15`** (the task's done-when) and at a few stills
-   (`still f9 f276 f495`): the sky must run pale-warm left / blue right, clouds and sun on top,
-   no banding seam at y 512, and the rendered top must stay L>=46 where it did (S15 lesson).
-4. Then tick T34, and continue with **T35** (trees' last pass), **T36**, **T37**, **T18e**,
-   **T19-T21**, **T22** as their texts say.
-
-If the solve cannot reach mean < 2: the levers are (a) more rounds (the task says four - note
-the deviation in decisions.md), (b) widen the acceptance windows, (c) accept and document. Do
-NOT touch tools/film.mjs or reference/.
+1. Bookkeeping first if you want the "[~] first" rule read strictly: T15n2 and T18 sit at `[~]`
+   but are stale - T15n2's colour done-when passes now (8.9) and its sky-tone residuals WERE
+   T34's corner field; T18's nine differences are owned by T18a-e and T19-T21 and its done-when
+   (check passes everything but video/sound) holds. Tick them `[x]` with a one-line note, or go
+   straight to T35 as the s237 handoff ordered.
+2. **T35 The trees, last pass** (its full spec is in tasks.md: dark wine baubles #46001e hanging
+   free at the tips, rows 9 8 7 6 5 4 3 2 1 5, radius 0.060 + brown cap, shade fill 0.006; snow
+   cushions upper 1.25 / lower 0.5, rim droop 0.40, needle skirts below y 1.55; inner body
+   #1a1f18 + 1500 strokes; per-shot haze/far/factor table S03 25 900 0.76 ... ). Look at f54 f96
+   f126 f300 large beside the original. AFTER the per-shot needle/bauble/cushion changes
+   re-check the spruce/pines/streaks/forest gates (the spruce snow quarters are AT their floors
+   0.30/0.26 - any darkening of tree snow is a spruce fail).
+3. Then **T36**, **T37**, **T18e**, **T19-T21**, **T22** as their texts say. T37 may recover the
+   backdrop margin (69 of 71) by re-fitting the shade strengths under the fixed renderer.
 
 ## Failed / closed levers (do not retry blind)
 
@@ -86,15 +77,18 @@ NOT touch tools/film.mjs or reference/.
   knit darkening; pillow rings; tufts OFF; shade flat 0.9; stocking "mean of corner normals"
   SKIPPED; snow/cuff/knit albedos pinned (cuff #c9b0b6); no new blind levers in s224.
 - Unmasked PIL quadrant means LIE for alike cells: use scripts/alike-replica.py.
+- T34: do not chase S08/S01 per-shot colour with more solver rounds (decisions s238); the
+  unfitted ML/MR corners' median-ratio fallback is the accepted design.
 
 ## Measurement loop (carry forward)
 
 - `node tools/film.mjs check` authoritative, ~2 min, foreground, timeout 300, write to
-  out/check-*.log. Last good: 67/67 (out/check-t34-base.log this session). After every commit
-  batch re-read git log AND the task texts.
+  out/check-*.log. Last good: 67/67 (out/check-t34-r1.log). After every commit batch re-read
+  git log AND the task texts.
 - `node tools/film.mjs still fN --samples N` (writes shots/still/NNNN.jpg, 720x1280);
-  `compare Sxx [--zoom rider]`; `strip Sxx`; `object gift|tree|...`; `eval "<js>" --t 2.0`
-  (ONE expression; wrap multi-statement in an async IIFE; a string return prints RAW).
+  `compare Sxx [--zoom rider]` (writes shots/compare/Sxx-N.jpg - LOOK at them with read);
+  `strip Sxx`; `object gift|tree|...`; `eval "<js>" --t 2.0` (ONE expression; wrap multi-statement
+  in an async IIFE; a string return prints RAW).
 - **In-page pixel reads work**: after `await window.__film.seek(t, {samples})`,
   `document.querySelector("canvas").getContext("webgl2").readPixels(x, H-1-y, 1, 1, ...)` -
   origin bottom-left, H=1280. Chunked reads: picture row = y0 + h - 1 - chunkRow.
@@ -133,8 +127,8 @@ NOT touch tools/film.mjs or reference/.
   `scale: {name:k}` multiplies BASE_SCALE about the base. A shot's `focus: tf => ...` track
   takes FRAMES. `applyShot(mod, tf0)` gets FRAMES (tf0 = t*30); sky/sun tracks are functions of
   it.
-- Sky: gradient smoothstep(0.0,uReach,d.y); every mod.sky top must RENDER to L>=46 (S15
-  lesson) - the corner field replaces the gradient in the listed shots, so after the solve look
+- Sky: gradient smoothstep(0.0,uReach,d.y); every mod.sky top must RENDER to L>=46 (S15 lesson)
+  - the corner field replaces the gradient in the listed shots; after ANY sky-corners change look
   at the rendered tops (the solver's Lab numbers say how close they are to the original's).
 - Head solve: scripts/solve-head.mjs FULL + type-head.mjs after ANY head-affecting change; the
   neck tube is body. T33's hood/neck EMISSIVE is a material tone, not geometry.
@@ -202,11 +196,10 @@ NOT touch tools/film.mjs or reference/.
 - S12 banner2026 f399 (9% off) accepted permanent residual of `behind`. S12 dome residuals
   ACCEPTED (decisions s225). The dome is DONE - do not reopen it.
 - T15n2 `colour` was blocked on f49 for sessions 158-228; T31 fixed it and T18c's shade kept it
-  fixed. At T33 the worst frame is f126 at 15.6, inside the 17 limit, mean 9.1. Do not re-prove
+  fixed. At T34 the worst frame is f49 at 15.5, inside the 17 limit, mean 8.9. Do not re-prove
   the old f49 blocker.
 - S03 f51 / S04 f114-119 sky-low backdrop misses are azimuth-mixed moments - inside the
-  backdrop budget (64 of 359 at baseline). Do not chase.
+  backdrop budget (69 of 359 at T34, cap 71). Do not chase.
 - T15t residuals and label-gate gotchas: decisions s200-s203; T29 close s206; T17 music s207;
-  T18 review + face fix s208; T18a tree rows s209; s210-s236 in decisions.md; s232 = T18g DONE;
-  s233 = T32 DONE; s234 = the TAKEN-BACK T33 attempt; s235 = the take-back; s236 = T33 DONE;
-  s237 = T34 partial (corner field + solver).
+  T18 review + face fix s208; T18a tree rows s209; s210-s236 in decisions.md; s237 = T34
+  partial; s238 = T34 DONE (corner solve, check 67/67, sheets looked at).
