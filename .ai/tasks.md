@@ -1606,6 +1606,10 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   - Find the blobs with a script (`scripts/solve-shade.mjs`): for every cell of a map where both have a number, shoot a ray from the camera of
     that key frame to the ground (y 0) and note the place and the ratio original / yours in linear light; per shot fit 6 to 10 blobs to
     these points. The shadows of the sun stay, but softer: a wider blur, and the shade under trees and things not darker than half.
+  - A trial from outside in two rounds (fit, `check`, fit again on what is left) went from 11 shots off to 5: 6 to 16 blobs a shot, 0.36
+    0.41 0.66 at full strength, no blob narrower than 0.22 of its distance from the camera (narrower ones draw streaks across the
+    snow), and the sun in `src/film.js` wobbling by 0.07 instead of 0.021. Left over were S01 (edges of the trees' shadows), S02 (its own
+    light), S05 (trees where the original has snow), S07 and S12 (a third round).
   - S02 is furthest off (`colour`: f49 24, at most 17). The rider is nearly black there: his cheek is #603b4b (yours #232471), his jacket lighter
     and warmer from the right; low sun at x645 y245 with a wide warm glow, sky #8696b7 at the top, #c6adb3 above the hills; snow
     pale pink in the light (#dbbfcc), violet in the shade, b -19.
