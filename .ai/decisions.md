@@ -6262,3 +6262,22 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   [~] with the R-band residual re-attributed to the lobe-tint coupling, accepted alongside the
   dark floor. The steepest-rise ramp probe (out/t70-edge.py + inline) is UNSTABLE (picks tree
   silhouettes); judge the wedge by the crops, not by it.
+
+## s329 (T69c1)
+
+- T69c split into T69c1 (dark-red fix + gift, snowman, bauble, stocking) and T69c2 (bell,
+  wreath, beanie, house): eight models with full spec numbers is two sessions of work with the
+  6x-crop compare loop; the split keeps one coherent half per session.
+- DECISION: redFix() (the task's w = clamp((r-2.2 max(g,8))/30) x clamp((60-g)/25), red x .88,
+  blue x 1.25) is applied at the call sites of the four respecified models only - NOT inside bg(),
+  which would also re-hue the gates (T66b verified their too-red-free colours) and the texts.
+- Gift bow: four geometry rounds. 0.85L diagonal loops read as detached paddles/ears (the resting
+  camera looks down ~69 deg, so a picture-plane bow compresses vertically and the 0.85L middles
+  float above the lid); the FINAL shape is 0.5L at 150/30 deg with the knot at y 34.6 z 7 - a
+  compact bow of the original's mass. The lid cross-ribbons are gone (the original shows no X on
+  the lid under the bow); the left stripe and the muted .4 lid edge stay. Do not re-open the bow.
+- Gift card at z 19: the turned box's front corner reaches z ~19.4, so a card at z 15-16 embeds
+  its top-left corner in the box; z 19 keeps it in front (a small screen shift, accepted).
+- Check after the respec AND after the bow fix: 69 PASS / 0 FAIL (out/check-s329.log), same gate
+  profile as baseline (shape 2 misses = banner2026, size 99%, map PASS). The present resizes did
+  not move shape/size.

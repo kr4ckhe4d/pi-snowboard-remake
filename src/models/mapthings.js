@@ -100,6 +100,13 @@ export function seenMat(extra = {}) {
 }
 const lerp = (a, b, t) => a + (b - a) * t;
 const cl = (v, a, b) => Math.min(b, Math.max(a, v));
+// T69c: the dark-red fix - a dark red comes out too orange; the task's pull (red down 12% of w,
+// blue up 25% of w) is applied to the seen colours before bg()
+function redFix(rgb) {
+  const w = cl((rgb[0] - 2.2 * Math.max(rgb[1], 8)) / 30, 0, 1) * cl((60 - rgb[1]) / 25, 0, 1);
+  return [rgb[0] * (1 - 0.12 * w), rgb[1], rgb[2] * (1 + 0.25 * w)];
+}
+const rf = redFix;
 // a = looks left, b = looks at the viewer, c = looks right, mixed by the normal's x * 1.15
 function side3(a, b, c, nx) {
   const t = cl(nx * 1.15, -1, 1);
@@ -257,73 +264,78 @@ function giftModel() {
   const box = new THREE.Group();
   const bg2 = new THREE.BoxGeometry(28.6, 30.5, 26.7, 1, 4, 1);
   bg2.translate(0, 15.25, 0);          // the foot at y 0, like every other model
+  // T69c: the task's seen colours - pale tan left side lightening upward, dark warm front
   paint(bg2, (nx, ny, nz, x, y) => {
-    const side = grad([225, 168, 124], [216, 162, 108], y, 0, 30.5);
-    const front = grad([148, 98, 60], [184, 134, 84], y, 0, 30.5);
+    const side = grad(rf([220, 184, 146]), rf([228, 198, 168]), y, 0, 30.5);
+    const front = grad(rf([124, 80, 58]), rf([172, 126, 88]), y, 0, 30.5);
     const c = Math.abs(nz) > Math.abs(nx) ? front : side;
-    return topUp(c, [196, 146, 118], ny);
+    return topUp(c, rf([206, 166, 144]), ny);
   });
   box.add(mesh(bg2, mat));
-  // the crimson ribbon: 7 wide, .4 proud, over both sides and crossing on the lid
+  // the crimson ribbon over the left side and across the lid (the picture shows the left face)
   const rib = (w, h, d, x, y, z, col) => {
     const rg = new THREE.BoxGeometry(w, h, d);
     paint(rg, () => col);
     const m = mesh(rg, mat); m.position.set(x, y, z); box.add(m);
   };
-  rib(7, 30.9, 0.8, 0, 15.25, 13.35, [108, 0, 4]);       // front
-  rib(0.8, 30.9, 7, -14.3, 15.25, 0, [128, 2, 20]);      // left
-  rib(0.8, 30.9, 7, 14.3, 15.25, 0, [128, 2, 20]);       // right
-  rib(29, 0.8, 7, 0, 30.7, 0, [104, 0, 14]);             // lid across x
-  rib(7, 0.8, 27, 0, 30.7, 0, [104, 0, 14]);             // lid across z
-  // a thin golden edge along the lid's left and front edge
-  rib(29, 0.7, 0.7, 0, 30.9, 13.2, [242, 218, 158]);
-  rib(0.7, 0.7, 27, -14.2, 30.9, 0, [242, 218, 158]);
-  // the bow: a fan of four flattened balls in the plane that faces the viewer at rest (the
-  // picture plane), each loop's long axis along its angle, dark inner fold in front of it
-  const loops = [[118, 9, 5.2], [44, 9.4, 5.4], [172, 7.6, 4.6], [-6, 6.6, 3.6]];
-  const loopCol = nx => side3([178, 16, 52], [150, 4, 34], [118, 0, 26], nx * 0.5);
-  for (const [deg, hl, hw] of loops) {
+  rib(0.8, 30.9, 7, -14.3, 15.25, 0, rf([128, 2, 20]));      // left
+  // T69c: no bright golden edges - the lid's edge is a .4-thick muted line
+  rib(29, 0.4, 0.4, 0, 30.9, 13.2, rf([214, 176, 130]));
+  rib(0.4, 0.4, 27, -14.2, 30.9, 0, rf([214, 176, 130]));
+  box.rotation.y = 39.8 * Math.PI / 180;
+  g.add(box);
+  // T69c: the bow stands in the PICTURE plane, not turned with the box: two loops whose middles
+  // are .85 of their length from the knot at y 34, .8 as deep as wide, a dark fold in each,
+  // the knot radius 3.4 six in front
+  const loopCol = nx => side3(rf([176, 6, 40]), rf([118, 0, 18]), rf([98, 0, 18]), nx);
+  for (const deg of [150, 30]) {
     const a = deg * Math.PI / 180;
     const dx = Math.cos(a), dy = Math.sin(a);
+    const L = 13, Wd = 9;
     const lg = new THREE.SphereGeometry(1, 14, 10);
     paint(lg, loopCol);
     const lm = mesh(lg, mat);
-    lm.scale.set(hl, hw * 1.25, hw * 0.7);
+    lm.scale.set(L / 2, Wd / 2, Wd * 0.8 / 2);
     lm.rotation.z = a;
-    // s296: the loops stood on the knot and merged into one blob at map view; push them out
-    lm.position.set(dx * hl * 0.78, 34 + dy * hl * 0.78, 0);
-    box.add(lm);
+    const d = 0.5 * L;
+    lm.position.set(dx * d, 34.6 + dy * d, 1.5);
+    g.add(lm);
     const fg = new THREE.SphereGeometry(1, 10, 8);
-    paint(fg, () => [58, 0, 6]);
+    paint(fg, () => rf([76, 0, 10]));
     const fm = mesh(fg, mat);
-    fm.scale.set(hl * 0.5, hw * 0.5, hw * 0.3);
+    fm.scale.set(L * 0.34, Wd * 0.3, Wd * 0.22);
     fm.rotation.z = a;
-    fm.position.set(dx * hl * 0.55, 34 + dy * hl * 0.55, hw * 0.6);
-    box.add(fm);
+    fm.position.set(dx * d * 1.2, 34.6 + dy * d * 1.2, 1.5 + Wd * 0.3);
+    g.add(fm);
   }
-  const kg = new THREE.SphereGeometry(3.5, 12, 10);
-  paint(kg, loopCol);
-  const km = mesh(kg, mat); km.position.set(0, 34.2, 1); box.add(km);
-  box.rotation.y = 39.8 * Math.PI / 180;
-  g.add(box);
-  // two pale ribbon ends hang in front of the right side; children of the turned box, their
-  // picture offsets from the foot mapped to local x through the 39.8 degree turn
-  for (const [ax, ay, bx, by] of [[0.6, 0, -5.9, 10], [10.3, 3, 0.6, 13.5]]) {
-    const len = Math.hypot(bx - ax, by - ay);
-    const tg = new THREE.CylinderGeometry(1.4, 1.9, len, 8);
-    paint(tg, nx => side3([255, 236, 190], [246, 208, 150], [246, 208, 150], nx));
-    const tm = mesh(tg, mat);
-    tm.position.set((ax + bx) / 2, (ay + by) / 2, 13.9);
-    tm.rotation.z = -Math.atan2(bx - ax, by - ay);
-    box.add(tm);
-  }
+  const kg = new THREE.SphereGeometry(3.4, 12, 10);
+  paint(kg, nx => side3(rf([120, 0, 24]), rf([84, 0, 12]), rf([70, 0, 12]), nx));
+  const km = mesh(kg, mat);
+  km.position.set(0, 34.6, 7);
+  g.add(km);
+  // T69c: instead of the two pale ribbon ends, one pink-tan name card in front of the right
+  // side, middle 11, 11.5, leaning 27 degrees to the left, with a dark stripe and a light line
+  const card = new THREE.Group();
+  const cg = new THREE.BoxGeometry(11, 16, 0.7);
+  paint(cg, () => rf([204, 156, 138]));
+  card.add(mesh(cg, mat));
+  const sg = new THREE.BoxGeometry(1.6, 16, 0.4);
+  paint(sg, () => rf([150, 84, 80]));
+  const sm = mesh(sg, mat); sm.position.set(-2.6, 0, 0.45); card.add(sm);
+  const lg2 = new THREE.BoxGeometry(1, 16, 0.4);
+  paint(lg2, () => rf([226, 190, 172]));
+  const lm2 = mesh(lg2, mat); lm2.position.set(2.4, 0, 0.45); card.add(lm2);
+  card.position.set(11, 11.5, 19);
+  card.rotation.z = 27 * Math.PI / 180;
+  g.add(card);
   return { group: g, posts: null };
 }
 
 function snowmanModel() {
   const g = new THREE.Group();
   const mat = seenMat();
-  const SNOW = [[246, 232, 222], [226, 211, 206], [172, 144, 158]];
+  // T69c: the task's snow triple, the head at y 31, the pink hat and the crimson scarf
+  const SNOW = [rf([244, 232, 228]), rf([226, 210, 212]), rf([174, 150, 166])];
   const ball = (rx, ry, rz, x, y, z, cols) => {
     const sg = new THREE.SphereGeometry(1, 20, 16);
     paint(sg, (nx, ny, nz) => side3(cols[0], cols[1], cols[2], nx));
@@ -332,56 +344,73 @@ function snowmanModel() {
     return m;
   };
   ball(16.5, 15, 15.5, 0, 11.5, 0, SNOW);
-  ball(12, 11.8, 11.5, -1.6, 34.6, 0, SNOW);
-  // the hat: a brim and a pointed cap
-  const brim = new THREE.CylinderGeometry(12, 12.6, 8.6, 24);
-  paint(brim, (nx) => side3([160, 0, 30], [118, 0, 26], [74, 0, 26], nx));
-  const bm = mesh(brim, mat); bm.position.set(-1.2, 44.7, 0); g.add(bm);
-  const prof = [[10.7, 48.6], [9.9, 50.6], [8.0, 53.0], [5.2, 55.2], [2.6, 56.8], [0.6, 57.8], [0, 58.1]];
+  ball(12, 11.2, 11.5, -1.6, 31, 0, SNOW);
+  // the hat: a 9-high brim at 39.8 and the task's profile above it, in the pink-magenta triple
+  const HAT = [rf([198, 86, 126]), rf([166, 82, 114]), rf([132, 64, 98])];
+  const brim = new THREE.CylinderGeometry(12, 12.6, 9, 24);
+  paint(brim, (nx) => side3(HAT[0], HAT[1], HAT[2], nx));
+  const bm = mesh(brim, mat); bm.position.set(-1.2, 39.8, 0); g.add(bm);
+  const prof = [[10.6, 43.6], [9.9, 45.8], [8.2, 48.8], [5.8, 51.8], [3.5, 54.2], [1.6, 55.8], [0.001, 56.2]];
   const cap = new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(p[0], p[1])), 24);
-  paint(cap, (nx) => side3([206, 94, 122], [156, 74, 96], [128, 64, 88], nx));
+  paint(cap, (nx) => side3(HAT[0], HAT[1], HAT[2], nx));
   g.add(mesh(cap, mat));
-  const pg = new THREE.SphereGeometry(1.9, 10, 8);
-  paint(pg, (nx) => side3([206, 94, 122], [156, 74, 96], [128, 64, 88], nx));
-  const pm = mesh(pg, mat); pm.position.set(0, 58.6, 0); g.add(pm);
-  // the scarf: a ring tilted to the viewer, with its end hanging in front on the right
+  const pg = new THREE.SphereGeometry(2.4, 12, 10);
+  paint(pg, (nx) => side3(rf([226, 176, 192]), rf([204, 150, 170]), rf([176, 124, 148]), nx));
+  const pm = mesh(pg, mat); pm.position.set(0, 57, 0); g.add(pm);
+  // the scarf: a ring tilted only .14 towards the viewer, a lighter band in its middle, the name
+  // on the band; its end is a crooked cloth hanging in front on the right (the task's outline,
+  // round the point 9, 12.5), not a board
   const scarf = new THREE.Group();
-  const ring = new THREE.CylinderGeometry(13.6, 13.9, 7.6, 24, 1, true);
-  paint(ring, (nx) => side3([160, 6, 44], [132, 4, 38], [80, 0, 30], nx));
+  const ring = new THREE.CylinderGeometry(13.2, 14.2, 11, 24, 1, true);
+  paint(ring, (nx) => side3(rf([146, 0, 40]), rf([112, 4, 38]), rf([78, 0, 32]), nx));
   scarf.add(mesh(ring, mat));
-  // the end hangs in FRONT of the body on the right, from y 23.5 down to 3 (the table) - it was
-  // inside the scarf group at a local height that put it across the face
-  const end = new THREE.BoxGeometry(9, 20.5, 1.6);
-  paint(end, (nx) => side3([108, 0, 32], [84, 0, 28], [84, 0, 28], nx));
-  const em = mesh(end, mat); em.position.set(5, 13.2, 15.4); em.rotation.x = 0.06; g.add(em);
-  const st = bentText("Qwen3.6", `700 96px Montserrat, sans-serif`, [226, 116, 136], 18, 3.6, 14.1);
-  st.position.set(0, 0.4, 0);
+  const band = new THREE.CylinderGeometry(13.9, 14.3, 3, 24, 1, true);
+  paint(band, (nx) => side3(rf([184, 40, 76]), rf([164, 46, 82]), rf([96, 8, 44]), nx));
+  scarf.add(mesh(band, mat));
+  const st = bentText("Qwen3.6", `700 96px Montserrat, sans-serif`, rf([206, 96, 124]), 18, 3.4, 14.4);
+  st.position.set(0, 0, 0);
   scarf.add(st);
-  scarf.position.set(-1.2, 24.4, 0);
-  scarf.rotation.x = 0.30;
+  scarf.position.set(-1.2, 24.6, 0);
+  scarf.rotation.x = 0.14;
   g.add(scarf);
-  // buttons, eyes, nose, smile, twig arms
+  const cloth = [[-3.2, 10], [-2, 5], [0.6, -1], [1.6, -9.4], [5.4, -7], [7, -2], [6.6, 4], [3.6, 11]];
+  const sh = new THREE.Shape();
+  sh.moveTo(cloth[0][0], cloth[0][1]);
+  for (const [x, y] of cloth.slice(1)) sh.lineTo(x, y);
+  sh.closePath();
+  const eg = new THREE.ExtrudeGeometry(sh, { depth: 1.2, bevelEnabled: false });
+  paint(eg, (nx) => side3(rf([146, 0, 40]), rf([112, 4, 38]), rf([78, 0, 32]), nx));
+  const em = mesh(eg, mat);
+  em.position.set(9, 12.5, 13.6);
+  em.rotation.x = 0.06;
+  g.add(em);
+  // buttons, eyes, nose, smile, twig arms with fingers
   const dot = (r, x, y, z, col) => {
     const dg = new THREE.SphereGeometry(r, 8, 6);
     paint(dg, () => col);
     const m = mesh(dg, mat); m.position.set(x, y, z); g.add(m);
   };
-  for (const y of [15.3, 10.2, 5.1]) dot(1.25, 0, y, 15.2, [40, 36, 40]);
-  dot(1.6, -4.7, 35.4, 10.6, [40, 36, 40]);
-  dot(1.6, 3.4, 35.4, 10.6, [40, 36, 40]);
-  dot(1.3, -0.5, 31.6, 11.4, [92, 48, 40]);
-  for (const [x, y] of [[-4.2, 30.4], [-2.6, 29.3], [-0.7, 28.9], [1.2, 29.3], [2.8, 30.4]]) dot(0.7, x, y, 11.2, [40, 36, 40]);
-  const arm = (x0, y0, x1, y1) => {
+  for (const [y, z] of [[14.6, 15.0], [9.4, 15.2], [4.2, 13.6]]) dot(1.5, 0, y, z, [40, 36, 40]);
+  dot(1.7, -4.7, 33.2, 10.4, [40, 36, 40]);
+  dot(1.7, 3.4, 33.2, 10.4, [40, 36, 40]);
+  dot(1.3, -0.5, 30.2, 11.2, [92, 48, 40]);
+  for (const [x, y] of [[-3.5, 29.2], [-1.8, 28.2], [0, 28.0], [1.8, 28.2], [3.5, 29.2]]) dot(0.7, x, y, 10.8, [40, 36, 40]);
+  const TWIG = rf([62, 40, 46]);
+  const arm = (x0, y0, x1, y1, r0, r1) => {
     const len = Math.hypot(x1 - x0, y1 - y0);
-    const ag = new THREE.CylinderGeometry(0.8, 0.6, len, 6);
-    paint(ag, () => [96, 54, 52]);
+    const ag = new THREE.CylinderGeometry(r0, r1, len, 6);
+    paint(ag, () => TWIG);
     const m = mesh(ag, mat);
     m.position.set((x0 + x1) / 2, (y0 + y1) / 2, 2);
     m.rotation.z = -Math.atan2(x1 - x0, y1 - y0);
     g.add(m);
   };
-  arm(-14.5, 17.5, -21, 23.5);
-  arm(10.5, 21.5, 16.8, 28.6);
+  arm(-13, 18.5, -20.6, 23.4, 0.8, 0.6);
+  arm(-17.6, 21.4, -21.4, 21.6, 0.5, 0.4);
+  arm(-18.4, 22, -20, 25.6, 0.5, 0.4);
+  arm(10.5, 20, 16.6, 27, 0.8, 0.6);
+  arm(15, 25.2, 19.4, 26.2, 0.5, 0.4);
+  arm(16, 26.5, 15, 29.6, 0.5, 0.4);
   return { group: g, posts: null };
 }
 
@@ -389,13 +418,17 @@ function baubleModel() {
   const g = new THREE.Group();
   const mat = seenMat();
   const HW = 19.7, HH = 22.7, CY = 21;
+  // T69c: the bands by the height above the middle - crimson over 13, green 4 to 13, the red
+  // with the name, pinkish brown down to -13, crimson below
   const band = off => {
-    if (off > 13) return [[160, 16, 58], [114, 0, 32], [92, 22, 48]];
-    if (off > 4) return [[170, 172, 98], [108, 124, 74], [122, 120, 90]];
-    if (off > -7.8) return [[168, 10, 46], [112, 0, 18], [96, 4, 24]];
-    return [[136, 82, 74], [94, 52, 48], [78, 42, 50]];
+    if (off > 13) return [rf([150, 10, 54]), rf([106, 0, 34]), rf([86, 16, 46])];
+    if (off > 4) return [rf([160, 178, 110]), rf([100, 130, 76]), rf([100, 116, 82])];
+    if (off > -7.8) return [rf([168, 10, 46]), rf([112, 0, 18]), rf([96, 4, 24])];
+    if (off > -13) return [rf([186, 110, 96]), rf([148, 78, 72]), rf([128, 72, 74])];
+    return [rf([150, 10, 44]), rf([104, 0, 20]), rf([90, 4, 26])];
   };
-  // the ball as a lathe so the crimson band can stand .5 proud, with the gold lines at 13 and 4.2
+  // the ball as a lathe so the crimson band can stand .5 proud, with the gold lines at 13, 4.2
+  // and -13
   const prof = [];
   for (let i = 0; i <= 40; i++) {
     const t = i / 40;                       // 0 at the bottom, 1 at the top
@@ -407,15 +440,15 @@ function baubleModel() {
   const bg2 = new THREE.LatheGeometry(prof, 36);
   paint(bg2, (nx, ny, nz, x, y) => {
     const off = y - CY;
-    if (Math.abs(off - 13) < 0.28 || Math.abs(off - 4.2) < 0.28) return [180, 128, 100];
+    if (Math.abs(off - 13) < 0.28 || Math.abs(off - 4.2) < 0.28 || Math.abs(off + 13) < 0.28) return rf([196, 158, 104]);
     return side3(...band(off), nx);
   });
   g.add(mesh(bg2, mat));
-  // pale dots on the green band, red strokes above, one glint
+  // pale dots on the green band, red strokes above, one slimmer glint
   for (let i = 0; i < 11; i++) {
     const a = (i - 5) * 0.3;
     const dg = new THREE.SphereGeometry(0.6, 8, 6);
-    paint(dg, () => [182, 176, 130]);
+    paint(dg, () => rf([196, 206, 150]));
     const m = mesh(dg, mat);
     m.position.set(Math.sin(a) * 19.9, CY + 8.5, Math.cos(a) * 19.9);
     g.add(m);
@@ -423,22 +456,27 @@ function baubleModel() {
   for (let i = 0; i < 9; i++) {
     const a = (i - 4) * 0.34;
     const sg2 = new THREE.BoxGeometry(0.7, 2.2, 0.7);
-    paint(sg2, () => [150, 0, 30]);
+    paint(sg2, () => rf([150, 0, 30]));
     const m = mesh(sg2, mat);
     m.position.set(Math.sin(a) * 19.2, CY + 15, Math.cos(a) * 19.2);
     g.add(m);
   }
   const gl = new THREE.SphereGeometry(1, 10, 8);
-  paint(gl, () => [236, 236, 172]);
+  paint(gl, () => rf([206, 222, 164]));
   const glm = mesh(gl, mat);
-  glm.scale.set(1.7, 2.3, 0.8);
+  glm.scale.set(1.5, 2.6, 0.8);
   glm.position.set(-9, CY + 10.8, 17.6);
   g.add(glm);
-  // the metal cap on top
-  const cap = new THREE.CylinderGeometry(3.6, 4.8, 4.6, 16);
-  paint(cap, (nx) => side3([206, 148, 130], [164, 98, 86], [138, 82, 76], nx));
-  const cm = mesh(cap, mat); cm.position.set(0, CY + 22.6, 0); g.add(cm);
-  const st = bentText("Qwen3.7", `700 96px Montserrat, sans-serif`, [240, 176, 178], 34, 6.6, 20.1);
+  // T69c: a bigger cap - 4.7 above, 5.5 below, 6.4 high, 23.6 over the middle - with a loop
+  const cap = new THREE.CylinderGeometry(4.7, 5.5, 6.4, 16);
+  paint(cap, (nx) => side3(rf([222, 180, 136]), rf([186, 142, 104]), rf([146, 104, 84]), nx));
+  const cm = mesh(cap, mat); cm.position.set(0, CY + 23.6, 0); g.add(cm);
+  const lpg = new THREE.TorusGeometry(2.1, 0.5, 8, 16);
+  paint(lpg, (nx) => side3(rf([222, 180, 136]), rf([186, 142, 104]), rf([146, 104, 84]), nx));
+  const lpm = mesh(lpg, mat);
+  lpm.position.set(0, CY + 27.5, 0);
+  g.add(lpm);
+  const st = bentText("Qwen3.7", `600 96px Montserrat, sans-serif`, rf([226, 146, 156]), 34, 6.6, 20.1);
   st.position.set(0, CY - 5.6 + 3.3, 0);
   g.add(st);
   return { group: g, posts: null };
@@ -459,47 +497,68 @@ function stockingModel() {
   eg.translate(0, 0, -4);
   paint(eg, (nx, ny, nz, x, y) => {
     const t = cl((x + 24.6) / 45, 0, 1);
-    let c = [lerp(150, 98, t), lerp(0, 0, t), lerp(28, 24, t)];
+    let c = [lerp(150, 98, t), 0, lerp(28, 24, t)];
     if (y < 3) c = [lerp(c[0], 78, 0.7), 0, lerp(c[2], 20, 0.7)];
-    return c;
+    return rf(c);
   });
   g.add(mesh(eg, mat));
-  // the cuff: an open tube, nearly as deep as wide, with a rolled edge and a dark inside
+  // T69c: the cuff is 14.4 high at 43.7, with thin rolls at its top (1.3) and foot (1.2, a
+  // little darker), and the name in weight 800 drawn twice .35 apart so it stays legible
   const cuff = new THREE.Group();
-  const og = new THREE.CylinderGeometry(20.6, 19.4, 19, 28, 1, true);
-  paint(og, (nx) => side3([236, 212, 200], [206, 184, 172], [214, 192, 178], nx));
+  const og = new THREE.CylinderGeometry(20.6, 19.4, 14.4, 28, 1, true);
+  paint(og, (nx) => side3(rf([224, 204, 198]), rf([194, 174, 168]), rf([190, 170, 162]), nx));
   cuff.add(mesh(og, mat));
-  const ig = new THREE.CylinderGeometry(19.2, 18.2, 18.6, 28, 1, true);
+  const ig = new THREE.CylinderGeometry(19.2, 18.2, 14, 28, 1, true);
   paint(ig, (nx, ny, nz, x) => {
     const t = cl((x + 19) / 38, 0, 1);
     return [lerp(84, 208, t), lerp(64, 182, t), lerp(54, 164, t)];
   });
   cuff.add(mesh(ig, mat));
-  const roll = new THREE.TorusGeometry(20.2, 1.7, 10, 28);
-  paint(roll, (nx) => side3([236, 212, 200], [206, 184, 172], [214, 192, 178], nx));
-  const rm = mesh(roll, mat); rm.rotation.x = Math.PI / 2; rm.position.y = 9.5; cuff.add(rm);
-  const st = bentText("Qwen3.8-Max", `700 96px Montserrat, sans-serif`, [70, 46, 42], 39, 6.2, 21.0);
-  st.position.set(0, 40.5 - 43.6 + 3.1, 0);
-  cuff.add(st);
-  cuff.position.set(3.6, 43.6, 0);
+  const roll = new THREE.TorusGeometry(20.2, 1.3, 10, 28);
+  paint(roll, (nx) => side3(rf([224, 204, 198]), rf([194, 174, 168]), rf([190, 170, 162]), nx));
+  const rm = mesh(roll, mat); rm.rotation.x = Math.PI / 2; rm.position.y = 7.2; cuff.add(rm);
+  const roll2 = new THREE.TorusGeometry(19.6, 1.2, 10, 28);
+  paint(roll2, (nx) => side3(rf([206, 186, 180]), rf([178, 158, 152]), rf([172, 152, 146]), nx));
+  const rm3 = mesh(roll2, mat); rm3.rotation.x = Math.PI / 2; rm3.position.y = -7.2; cuff.add(rm3);
+  for (const dz of [0, 0.35]) {
+    const st = bentText("Qwen3.8-Max", `800 96px Montserrat, sans-serif`, rf([40, 18, 26]), 41.5, 6.8, 21.0);
+    st.position.set(0, 0, dz);
+    cuff.add(st);
+  }
+  cuff.position.set(3.6, 43.7, 0);
   cuff.rotation.x = 0.04;
   g.add(cuff);
   // the ring at the cuff's upper right
   const rg = new THREE.TorusGeometry(2.4, 1.0, 8, 18);
-  paint(rg, () => [130, 56, 50]);
-  const rm2 = mesh(rg, mat); rm2.position.set(20.5, 55.5, 0); rm2.rotation.y = 0.5; g.add(rm2);
-  // three six-armed stars on the front
-  for (const [x, y] of [[5, 24], [5, 10.5], [-6.7, 5]]) {
-    for (let k = 0; k < 3; k++) {
-      // s296: the whole span, not the arm - the original's stars read twice this wide at map view
-      const sg = new THREE.BoxGeometry(8.6, 1.1, 0.8);
-      paint(sg, () => [232, 140, 160]);
+  paint(rg, () => rf([74, 52, 58]));
+  const rm2 = mesh(rg, mat); rm2.position.set(22, 53, 0); rm2.rotation.y = 0.5; g.add(rm2);
+  // T69c: three real snowflakes - six thin arms 4.1 long and .6 wide with two short barbs near
+  // each tip
+  const flake = (x, y) => {
+    for (let k = 0; k < 6; k++) {
+      const a = k * Math.PI / 3;
+      const dx = Math.cos(a), dy = Math.sin(a);
+      const sg = new THREE.BoxGeometry(4.1, 0.6, 0.6);
+      paint(sg, () => rf([224, 118, 150]));
       const m = mesh(sg, mat);
-      m.position.set(x, y, 5.6);
-      m.rotation.z = k * Math.PI / 3;
+      m.position.set(x + dx * 2.05, y + dy * 2.05, 5.6);
+      m.rotation.z = a;
       g.add(m);
+      for (const s of [-1, 1]) {
+        const b = a + s * 0.8;
+        const bx = x + dx * 3.1, by = y + dy * 3.1;
+        const bg3 = new THREE.BoxGeometry(1.4, 0.5, 0.5);
+        paint(bg3, () => rf([224, 118, 150]));
+        const m2 = mesh(bg3, mat);
+        m2.position.set(bx + Math.cos(b) * 0.7, by + Math.sin(b) * 0.7, 5.6);
+        m2.rotation.z = b;
+        g.add(m2);
+      }
     }
-  }
+  };
+  flake(5.4, 25.4);
+  flake(5, 11.6);
+  flake(-6.6, 6.4);
   return { group: g, posts: null };
 }
 
