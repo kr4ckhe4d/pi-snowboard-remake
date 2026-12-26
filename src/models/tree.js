@@ -622,6 +622,19 @@ export function lookMaterials(look) {
     mats.fir.userData.fillT = 0.035; mats.fir.userData.noCut = true; mats.fir.userData.fillCol = "#5c625a";
     mats.firIn.userData.fillT = 0.05; mats.firIn.userData.fillCol = "#9a9793";
     mats.firIn.vertexColors = true; // the garland rings ride the coat's vertex colours
+  } else if (look === "row") {
+    // T66: the closing map's end row (S16 f526-536), seen from the SIDE in the climb: seven
+    // smooth skirts of snow with a band of needles hanging out under each rim (the task's model,
+    // rowTreeGeometry). The task's colours: snow #dcd2cc, needles #66664e, inner cone #3c3f33,
+    // dark crimson balls #5a0820. The needles are single triangles (no sprig texture) so the
+    // band reads as one olive fringe per rim; DoubleSide so no triangle is ever culled.
+    mats = {
+      wood: std("#4a3527", 0.95), fir: std("#66664e", 0.95),
+      firIn: std("#3c3f33", 1.0), snow: std("#dcd2cc", 0.85),
+      bauble: std("#5a0820", 0.30), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 0.95) }),
+    };
+    mats.fir.userData.fillT = 0.006; mats.fir.userData.fillCol = "#8a9078";
+    mats.fir.side = THREE.DoubleSide;
   } else if (look === "map") {
     // T53: the closing map's own look - loose round snow cushions seen from above with dark
     // gaps and olive needles. The fir carries NO sprig texture (the needles are plain triangles,
@@ -894,6 +907,143 @@ function putBall(list, x, y, z, r) {
   g.scale(r, r, r);
   g.translate(x, y, z);
   pushParts(list, g);
+}
+
+// ---- T66: the closing map's END ROW (S16 f526-536) - the task's model of the band trees:
+// seven smooth skirts of snow with a band of needles hanging out under each rim. Skirt table
+// (lower edge, radius, height of a skirt) for a tree 2 high; the rim is wavy (about 22 x radius
+// lobes, at least 5, the radius .90 to 1.00 of the full one, between two lobes the edge lies
+// .055 lower); from the rim the skirt rises softly to the next one on the profile below (radius
+// share, height share, painted brightness along it); needles 3600 x radius to a skirt rooted at
+// .70 to .93 of the rim, .025 below to .06 above the edge, .07 to .13 long, .011 half as wide at
+// the root, pointing out and 10 to 58 degrees down; a dark cone inside; dark crimson balls on
+// the b trees. Everything seeded: the film is a function of time.
+const ROW_SKIRTS = [
+  [0.10, 0.47, 0.40], [0.38, 0.415, 0.38], [0.65, 0.355, 0.35], [0.90, 0.295, 0.32],
+  [1.13, 0.235, 0.30], [1.34, 0.18, 0.27], [1.53, 0.125, 0.47],
+];
+// radius share, height share, painted brightness of the nine profile points from the inner
+// underside up over the rim and back in to the next skirt
+const ROW_PROFILE = [
+  [0.62, 0.05, 0.22], [0.90, -0.02, 0.42], [1.00, 0.05, 0.80], [0.985, 0.15, 1],
+  [0.92, 0.27, 1], [0.80, 0.42, 1], [0.66, 0.62, 0.92], [0.54, 0.86, 0.70], [0.46, 1.00, 0.50],
+];
+// how strongly each profile ring follows the wavy rim (0: static, 1: rides the lobes and the dip)
+const ROW_RIMW = [0, 1, 1, 0.65, 0.25, 0, 0, 0, 0];
+let rowNativeW = 0;
+export function rowNativeWidth() {
+  if (rowNativeW > 0) return rowNativeW;
+  rowTreeGeometry(0);
+  return rowNativeW;
+}
+export function rowTreeGeometry(bFlag = 0) {
+  const key = `row|${bFlag ? 1 : 0}`;
+  if (GEO_CACHE.has(key)) return GEO_CACHE.get(key);
+  const rng = makeRng(bFlag ? 917 : 913);
+  const parts = { wood: [], fir: [], firIn: [], snow: [], bauble: [], light: [] };
+  const TAU = Math.PI * 2;
+  const SEG = 56; // azimuth segments of a skirt ring
+  let maxR = 0;
+  for (const [y0, R, H] of ROW_SKIRTS) {
+    const lobes = Math.max(5, Math.round(22 * R));
+    const ph = rng.next() * TAU;
+    // the wavy rim at an azimuth: radius .90-1.00 of the full one, edge .055 lower between lobes
+    const wave = a => 0.95 + 0.05 * Math.cos(lobes * a + ph);
+    const dip = a => 0.055 * (0.5 - 0.5 * Math.cos(lobes * a + ph));
+    // the skirt: a ring grid over the nine profile points, the rim wave carried by ROW_RIMW
+    const rings = ROW_PROFILE.map(([rs, hs], j) => {
+      const rw = ROW_RIMW[j];
+      const row = [];
+      for (let i = 0; i < SEG; i++) {
+        const a = (i / SEG) * TAU;
+        row.push([R * rs * (1 + (wave(a) - 1) * rw), y0 + H * hs - dip(a) * rw]);
+      }
+      return row;
+    });
+    const pos = [], col = [];
+    const br = ROW_PROFILE.map(p => p[2]);
+    const P = (ring, ang) => [ring[0] * Math.cos(ang), ring[1], ring[0] * Math.sin(ang)];
+    for (let j = 0; j < rings.length - 1; j++) {
+      for (let i = 0; i < SEG; i++) {
+        const i2 = (i + 1) % SEG;
+        const a0 = (i / SEG) * TAU, a1 = (i2 / SEG) * TAU;
+        const A = P(rings[j][i], a0), B = P(rings[j][i2], a1), C = P(rings[j + 1][i2], a1), D = P(rings[j + 1][i], a0);
+        // wound so the normal points out and up on the rising surface, out and down on the lip
+        const tri = (V, w) => { pos.push(V[0], V[1], V[2]); col.push(w, w, w); };
+        tri(A, br[j]); tri(D, br[j + 1]); tri(B, br[j]);
+        tri(B, br[j]); tri(D, br[j + 1]); tri(C, br[j + 1]);
+      }
+    }
+    const sg = new THREE.BufferGeometry();
+    sg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pos), 3));
+    sg.setAttribute("color", new THREE.BufferAttribute(new Float32Array(col), 3));
+    sg.computeVertexNormals();
+    pushParts(parts.snow, sg);
+    // the needle band under this rim: 3600 x radius single triangles looking out and down
+    const nn = Math.round(3600 * R);
+    const npos = [], ncol = [], nnor = [];
+    for (let k = 0; k < nn; k++) {
+      const aa = rng.next() * TAU;
+      const rr = R * wave(aa) * rng.range(0.70, 0.93);
+      const ry = y0 + H * 0.05 - dip(aa) + rng.range(-0.025, 0.06);
+      const az = aa + rng.range(-0.4, 0.4);
+      // 10 to 58 degrees down, biased to the steep end: the original's fringe hangs under the
+      // rim as a dark band where needles held near-horizontal read as a spiky starburst
+      const el = (58 - 48 * Math.pow(rng.next(), 1.6)) * Math.PI / 180;
+      const len = rng.range(0.07, 0.13);
+      const kk = rng.range(0.9, 1.1);
+      const px = Math.cos(aa) * rr, pz = Math.sin(aa) * rr;
+      const wx = -Math.sin(az) * 0.011, wz = Math.cos(az) * 0.011;
+      const dx = Math.cos(az) * Math.cos(el), dy = -Math.sin(el), dz = Math.sin(az) * Math.cos(el);
+      npos.push(px - wx, ry, pz - wz, px + wx, ry, pz + wz, px + dx * len, ry + dy * len, pz + dz * len);
+      // the band hangs in the rim's shadow: the vertex colours keep it near the task's olive
+      ncol.push(0.55 * kk, 0.55 * kk, 0.55 * kk, 0.55 * kk, 0.55 * kk, 0.55 * kk, 0.8 * kk, 0.8 * kk, 0.8 * kk);
+      // the needles catch the sky from above and out: the bough strips' normal rule
+      const nx = 0.34 * Math.cos(az), nz = 0.34 * Math.sin(az);
+      const nl = Math.hypot(nx, 0.94, nz);
+      for (let v = 0; v < 3; v++) nnor.push(nx / nl, 0.94 / nl, nz / nl);
+      const tipR = Math.hypot(px + dx * len, pz + dz * len);
+      if (tipR > maxR) maxR = tipR;
+    }
+    const ng = new THREE.BufferGeometry();
+    ng.setAttribute("position", new THREE.BufferAttribute(new Float32Array(npos), 3));
+    ng.setAttribute("color", new THREE.BufferAttribute(new Float32Array(ncol), 3));
+    ng.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(nnor), 3));
+    pushParts(parts.fir, ng);
+    // the balls: 7 x radius to a skirt, hung at the rim (only on the b trees)
+    if (bFlag) {
+      const nb = Math.max(1, Math.round(7 * R));
+      for (let b = 0; b < nb; b++) {
+        const aa = rng.next() * TAU;
+        const rr = R * wave(aa) * 0.95;
+        putBall(parts.bauble, Math.cos(aa) * rr, y0 + H * 0.05 - dip(aa) + 0.03, Math.sin(aa) * rr, 0.034);
+      }
+    }
+  }
+  // a small cap closes the top skirt's ring; the dark cone inside fills every gap
+  putBall(parts.snow, 0, 1.96, 0, 0.07);
+  {
+    const g = new THREE.ConeGeometry(0.40, 1.95, 20);
+    g.translate(0, 0.995, 0);
+    pushParts(parts.firIn, g);
+    const w = new THREE.CylinderGeometry(0.05, 0.08, 0.3, 8);
+    w.translate(0, 0.13, 0);
+    pushParts(parts.wood, w);
+  }
+  const out = {};
+  for (const p of PARTS) out[p] = mergeParts(parts[p]);
+  // the native silhouette width (needle tips included): the decor scales it to the task's width
+  {
+    let m = maxR;
+    const p = out.fir.getAttribute("position");
+    for (let i = 0; i < p.count; i++) {
+      const r = Math.hypot(p.getX(i), p.getZ(i));
+      if (r > m) m = r;
+    }
+    rowNativeW = Math.max(m, 0.47) * 2;
+  }
+  GEO_CACHE.set(key, out);
+  return out;
 }
 
 // the model alone (stage): six meshes in a group

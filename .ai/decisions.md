@@ -5950,3 +5950,30 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
 - The seven-skirt row-tree model (task bullet d) is NOT built this session: it is not in T66's
   done-when, the row trees are unmeasured background (no shadow, windowed f526-536), and a new
   instanced look is high-risk. Left as T66's explicit remainder for the next session.
+
+## Session 317 (T66 finished: the seven-skirt row-tree model)
+
+- The row of trees behind (EOW_FIRS) now wears a NEW look "row" (src/models/tree.js rowTreeGeometry
+  + lookMaterials("row")) built from the task's table: seven smooth skirts (ring grid over the nine
+  profile points, radius/height shares, painted brightness .22-.42-.80-1-.92-.70-.50), wavy rim
+  (max(5, round(22R)) lobes, radius .90-1.00 of full, edge .055 lower between lobes, carried by
+  ROW_RIMW weights on rings 1-4), needle band 3600R per skirt rooted .70-.93 of the rim, dark cone
+  .40/1.95 inside, balls #5a0820 r .034 (7R per skirt) only on b trees. Snow #dcd2cc, needles
+  #66664e, cone #3c3f33. The instancing key carries the b flag for look "row" like "map".
+- The task's per-tree width is the SKIRT MASS (the model's widest skirt is .94 across), not the
+  needle-tip silhouette: s = w / 0.94 (first try s = w / rowNativeWidth() read ~18% narrow beside
+  the original at f531; the fringe spreads past the mass as in the original). sy = h / (2 s).
+- Needle fringe: elevation 10-58 deg down biased to the steep end (58 - 48 r^1.6) and vertex
+  colours 0.55 root / 0.8 tip, fillT .006: the first pass (uniform 10-58, vertex .8-1.15) rendered
+  a bright spiky starburst where the original hangs a dark olive band under each rim (original
+  fringe pixels ~(100,95,85); first pass ~(145,135,115)).
+- Ball dots: the task's rule (balls only on trees nearer than z 9.5) is KEPT even though the
+  original f531 shows red dots on trees my projection puts at z 11.41 (screen x ~15) and z 9.92
+  (x ~598) - the dots are unmeasured background and the rule is the contract; logged, not chased.
+- The 2027 gate cloth at f529-530 reads ~60 px HIGHER/LOWER than reference/frames at those frames
+  (orig mask 454-675 at both 529 and 530 vs remake 388-611 / 513-703) while the REMAKE matches the
+  TASK's boxes (f530 507-702) within ~6-13 px and check (keys.json 534-550) passes: the task's
+  boxes are the contract and s316 already chose them; the original-frame offset is a measurement
+  source difference, accepted, not reopened.
+- A python splice of rowTreeGeometry once deleted makeTreeModel (it sat after putBall in the file);
+  re-added. Lesson: splice by function boundaries, not line numbers, or grep the exports after.

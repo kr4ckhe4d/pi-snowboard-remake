@@ -1,71 +1,73 @@
 # Handoff
 
-## Current state (session 316 end)
+## Current state (session 317 end)
 
-**T66 is [~] PARTIAL. The gate half (task bullets a-c) landed and is verified; the seven-skirt
-row-tree model (bullet d) is the remaining piece. `check` = out/check-t66b-r1.log: 69 PASS / 0
-FAIL, exit 0 - the same line set as the t66a/t65/t63 baseline.**
+**T66 is [x] DONE. The seven-skirt row-tree model (the last open bullet) landed this session on top
+of the s316 gate half. `check` = out/check-t66c-r1.log: 69 PASS / 0 FAIL, exit 0 - the same line set
+as the t66b/t66a/t65/t63 baseline. All eight done-when frames (f526 f529 f532 f535 f538 f542 f546,
+plus f531) looked at large beside the original (out/t66c/sbs-*.png, full-*.png, tree-531*.png).**
 
-WHAT LANDED THIS SESSION (s316, the T66b gate half), on top of the s315 code (all still in):
+WHAT LANDED THIS SESSION (s317), on top of the s316 code (all still in):
 
-1. **src/models/mapthings.js** - `bigGateModel(o)` re-specced to the task and parameterized for
-   both standing gates: cloth 1.125-1.595 high, `.03` sag in the middle, waves `.006`, folds
-   `.95 +- .14`; 2027 HW `.886` / posts `.846`, 2026 HW `1.04` / posts `1.0` with pinkish digits
-   (BIG2027 / BIG2026 const sets). Posts tapered `.043` below to `.041` above, colours
-   (142,82,80)/(114,60,62)/(98,50,54); sleeves r `.052`; balls r `.052` at 1.66. The year is a new
-   FLAT `digitPlane()` (Liberation Sans 800) with a face vertical gradient, a thin light
-   upper-left edge and a soft dark shadow at 55% to the lower right, carried as a half-float
-   texture; the PLANE is enlarged (`o.width * w/(l+r)`, `o.height * h/(a+d)`) so the INK bbox lands
-   exactly on the task's `.345 x .883` (2026 `.26` high) - without that the padding shrank the
-   glyphs. `SMALL_COLS` recolors the two small overhead gates to the task's too-red-free palette
-   (cloth (104,0,32)/(104,0,27)/(98,0,22), posts (130,64,66)/(106,50,54)/(86,40,46), balls
-   (216,186,140)/(170,134,98)/(120,84,70)) and the digit weight to 500.
-2. **src/main.js** - `gateOld` is GONE: banner2026 now shows its standing `big` model for
-   f526-542 (like 2027) and the small model from f543 on; the 3D body never shows on the map.
-3. The small gates keep their standing y (NO sink) and NO size track - see decisions. They read
-   correctly at f546 standing (out/t66b/sbs-546.png).
-4. Done-when looked at: f526 f529 f532 f535 f537 f538 f540 f542 f546 large beside the original
-   (out/t66b/sbs-*.png, g-*.png, dig-532.png, full-526.png). The 2027 cloth measures within ~12 px
-   of the task's boxes at f530/532/534/537/540 (the f530 "left 109" is the off-frame clipped edge;
-   the f532 right 13 is the right sleeve the crimson mask includes and the task's cloth box
-   excludes). Posts stand in the snow at every frame until f542.
+1. **src/models/tree.js** - the new look "row": `rowTreeGeometry(bFlag)` + the `row` branch of
+   `lookMaterials`. Seven smooth skirts from the task's table (lower edge, radius, height:
+   .10/.47/.40 ... 1.53/.125/.47), each a ring grid (56 azimuth segments) over the nine profile
+   points (radius share, height share, painted brightness .22 .42 .80 1 1 1 .92 .70 .50); the wavy
+   rim (lobes = max(5, round(22 R)), radius .90-1.00 of full, edge .055 lower between lobes) is
+   carried by ROW_RIMW weights [0,1,1,.65,.25,0,0,0,0] on rings 0-8. Needle band 3600 R per skirt
+   (single triangles, .011 half width at the root, .07-.13 long, rooted .70-.93 of the rim,
+   elevation 10-58 deg down BIASED to the steep end as `58 - 48 r^1.6`, vertex colours .55 root /
+   .8 tip), the dark inner cone #3c3f33 r .40 h 1.95, a small snow cap at the top, the hidden trunk
+   in wood, and on b trees the dark crimson balls #5a0820 r .034 (max(1, round(7 R)) per skirt at
+   .95 of the rim, +.03 above the edge). Materials: snow #dcd2cc, fir #66664e (DoubleSide, fillT
+   .006 fillCol #8a9078), firIn #3c3f33, bauble #5a0820. `rowNativeWidth()` exports the needle-tip
+   silhouette (~1.109) but the DECOR does not use it: the task's width is the skirt mass, so
+   **s = w / 0.94** (the first try, s = w / rowNativeWidth(), read ~18% narrow beside the original).
+   All six PARTS exist (light is an empty geometry - an InstancedMesh over it draws nothing, safe).
+2. **src/main.js** - the instancing key carries the b flag for look "row" like "map"
+   (`look === "map" || look === "row" ? (e.d.b ? 1 : 0) : i % 2`) and the geometry switch has
+   `look === "row" ? rowTreeGeometry(v === "1" ? 1 : 0)`.
+3. **src/shots/map-trees.js** - buildMapEndDecor's EOW_FIRS entries are now
+   `{ look: "row", b: z < 9.5 ? 1 : 0, nosh: 1, s: w / 0.94, sy: h / (2 * s), f: [526, 536] }`
+   (the eow look is no longer used by anything; treeGeometry's skirt>1 coat path stays for nothing).
+4. Read at 1x and at 6x: the row matches the original's stacked snow skirts with the dark olive
+   fringe band under each rim at f529-535; the row is gone by f537 (window [526,536]) and the
+   resting-map trees behind z 12.2 stand in from f537 as before.
 
 ## NEXT STEP (in order)
 
-1. **T66 remaining = the seven-skirt row-tree model (task bullet d).** All numbers are in the T66
-   text of .ai/tasks.md ("THE MODEL OF THESE TREES (now white garlands with fluff): seven smooth
-   skirts..."). The row (EOW_FIRS in src/shots/map-trees.js, window [526,536]) currently wears the
-   `eow` look (plump spruce with spiky green fringes); the original's row trees are seven smooth
-   stacked snow skirts with a fine hanging needle band under each rim, wavy rims (~22 x radius
-   lobes, at least 5, radius .90-1.00 of the full one, edge .055 lower between lobes), a dark cone
-   inside #3c3f33, and dark crimson balls #5a0820 (r .034, 7 x radius per skirt) only on trees
-   nearer than z 9.5. Skirt table (lower edge, radius, height for a tree 2 high) and the rim-to-
-   next-skirt share table are in the task. Build it as a new instanced look: add `rowTreeGeometry()`
-   + `lookMaterials("row")` in src/models/tree.js (ALL six PARTS geos/materials must exist - the
-   instancing draws one InstancedMesh per part), and point buildMapEndDecor's EOW_FIRS at
-   `look:"row"` (main.js decor `byKey` keys on look; geometry is chosen by look at main.js ~line
-   807). The row trees cast no shadow (nosh) and are unmeasured background, so this is low-risk to
-   the gates; verify visually on f535 (out/t66b/row-535.png is the before) and re-run check.
-2. Do NOT apply the small-gate y sink (-.30@543, -.42@554) or the size track (.66/.702/.695/.739)
-   to the CURRENT ~0.44 m small gate - they bury it (s315) and the .739@f554 would jump against
-   S17's resting size 1. `gateSink()` sits unused in mapthings.js on purpose. A re-specced (bigger)
-   small model that owns the sink is separate work; only do it if you also rebuild the model.
-3. Then T67 (the closing map's snow: comb, crisp crumbly groove, dug-up snow, mottling, light -
-   read its text; it also owns the lavender map snow that keeps the glint yellow), then T69, then
-   T64, then T68, then T19-T22/T47.
-4. If you touch the map light or snow again, re-still f560 f618 and look at out/t65/full618.png.
+1. **T67 (the closing map's snow: the light, the comb in all soft shadows, the furrow in front, the
+   windings, the shade under the trees, dug-up snow, the mottling; read its text in .ai/tasks.md -
+   it also owns the lavender map snow that keeps the glint yellow, and the groove read: at f526-546
+   the remake's groove is wider and softer than the original's crisp crumbly one (out/t66c/sbs-526
+   and sbs-546 show it)). Look at f528 f534 f540 f546 f560 f594 large beside the original first.**
+2. Then T69, then T64, then T68, then T19-T22/T47.
+3. If you touch the map light or snow again, re-still f560 f618 and look at out/t65/full618.png.
 
 ## Verification state
 
-- out/check-t66b-r1.log = 69 PASS / 0 FAIL exit 0 (same set as out/check-t66a-r1.log / -t65-r1 /
-  -t63-r2). The earlier out/check-t66b-base.log was the pre-change baseline (identical).
-- Stills on disk shots/still/0526 0529 0530 0532 0534 0535 0537 0538 0540 0542 0546 .jpg = 8-sample
-  renders of the current code; sheets out/t66b/: sbs-<f>.png (full pairs), g-<f>.png (gate crops),
-  dig-532.png (digit crop), full-526.png, row-535.png (the before for the tree model).
-- out/t65/: the T65 name/glint crops and full sheets (resting-map reference). out/t66/: T66a sheets.
+- out/check-t66c-r1.log = 69 PASS / 0 FAIL exit 0 (the baseline line set; out/check-t66b-r1.log /
+  -t66a-r1 / -t65-r1 / -t63-r2 identical).
+- Stills on disk shots/still/0526 0529 0531 0532 0535 0538 0542 0546 .jpg = 8-sample renders of the
+  CURRENT code; sheets out/t66c/: sbs-<f>.png
+  (full pairs, the eight done-when frames + f531), full-531/535.png, tree-531*.png (6x tree crops),
+  sbs-<f>-c.png (crops), sbs-<f>-top.png (top bands).
+- out/t66b/: the s316 gate sheets (sbs-<f>.png, g-<f>.png, dig-532.png, full-526.png, row-535.png =
+  the row BEFORE this session's model). out/t66/, out/t65/, out/t63/ as before.
 
 ## Carry-forward gotchas (still apply)
 
+- **s317: the row trees wear look "row" now; the task's per-tree width is the SKIRT MASS -
+  s = w / 0.94, sy = h / (2 s); do not scale by rowNativeWidth() (reads 18% narrow). The fringe
+  hangs dark and steep (vertex .55/.8, el biased to 58 deg, fillT .006) - a bright horizontal
+  starburst was the first pass. Ball dots follow the task's z < 9.5 rule even though the original
+  shows dots on some farther trees (unmeasured background, logged in decisions s317).**
+- **s317: splicing tree.js by LINE NUMBERS once deleted makeTreeModel (it sat after putBall);
+  after any structural edit, grep the export list (`PARTS,TREE_SHOT,applyTreeShot,lookMaterials,
+  makeTreeModel,mapTreeGeometry,rowNativeWidth,rowTreeGeometry,treeGeometry,treeYaw`).**
+- **s317: the 2027 cloth at f529-530 reads ~60 px off reference/frames while matching the TASK's
+  boxes within ~12 px and check (keys 534-550) passes - the task's boxes are the contract (s316
+  chose them); do not reopen from the original frames.**
 - **s316: the standing gates' digit plane MUST be enlarged to the ink bbox (digitPlane does
   `o.width * w/(l+r)`, `o.height * h/(a+d)`); a plain PlaneGeometry(width,height) shrinks the
   glyphs by the canvas padding. The crimson-band cloth measurement (r>70,g<50,r-g>45,r-b>15, rows
@@ -73,9 +75,6 @@ WHAT LANDED THIS SESSION (s316, the T66b gate half), on top of the s315 code (al
   compare the REMAKE's mask to the TASK's boxes, not to your mask of the original.**
 - **s316: the small gates stand at y0 with NO sink and NO size track; gateSink() is unused on
   purpose. Do not add the sink/size to the current small model.**
-- **s316: the seven-skirt row-tree look is NOT built; the row still wears `eow`. main.js decor
-  picks geometry by look (~line 807) and materials by lookMaterials(look); a new look must supply
-  all six PARTS.**
 - **s315: T66a's camera table, fov track, mapSize tables, standing-gate places and the stand-ins
   are TYPED and verified - do not bring back the flight factor, the mapOff tables or the old gate
   climb tracks. The 554/555 seam must keep the SAME lens (.011), focus (12), fov (40.85) and the
@@ -120,7 +119,8 @@ WHAT LANDED THIS SESSION (s316, the T66b gate half), on top of the s315 code (al
 - **s305: the fps gate plays only the first ~4 s; the colour gate has NO colour cells at S16/S17;
   the shared S16/S17 light line is the lever.**
 - **s303/s304: treeGeometry cache key `variant|lightsOut|skirt`; applyTreeShot scales the SHARED
-  colours per shot (map AND eow are NOT in its list). The map geometry is seeded 809/811.**
+  colours per shot (map AND eow AND row are NOT in its list). The map geometry is seeded 809/811;
+  the row geometry 913/917.**
 - **s303: the eow coat lathe and garland rings exist ONLY for skirt > 1; the trees/forest/pines/
   skyline gates SKIP S16/S17; the `map` gate measures trail/groove/gold/names/blur, not trees.**
 - **s302: s0102bg groups must hide the OTHER shot's group every applyShot. Hill vertex colours
@@ -163,8 +163,8 @@ WHAT LANDED THIS SESSION (s316, the T66b gate half), on top of the s315 code (al
   522/525 (none at 510/513); horizons 498 .46, 501 .45, 504 .47, 507 .49, 510 .49, 513 .51, 516 .5,
   522 .385, 525 .345.**
 - **Tree model: spruce firTip/quarter/notch pin the CLOSE model; GEO_CACHE keyed variant|lightsOut
-  (|skirt; geometry edits need reload); applyTreeShot scales the SHARED colours per shot (map AND
-  eow are NOT in its list).**
+  (|skirt; row key row|b; geometry edits need reload); applyTreeShot scales the SHARED colours per
+  shot (map, eow and row are NOT in its list).**
 - **Wreath/bauble look residuals in decisions s203; the T55 stroke gate is NOT in the current check
   tool; trail lit ribbon narrow bright + wide DIM pair.**
 - **LIPS/RINGS keep out of measured groups; frustumCulled=false; uShadeCol shared handle; MOUNDs
@@ -193,9 +193,10 @@ WHAT LANDED THIS SESSION (s316, the T66b gate half), on top of the s315 code (al
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-t66b-r1.log = the baseline to beat (69 PASS, 0 FAIL).
-- out/t66b/: sbs-<f>.png (full pairs f526-546), g-<f>.png (gate crops 530/532/534/537/540),
-  dig-532.png (digit crop), full-526.png, row-535.png (tree-model before).
+- out/check-t66c-r1.log = the baseline to beat (69 PASS, 0 FAIL).
+- out/t66c/: sbs-<f>.png (full pairs f526/529/532/538/542/546), full-531/535.png, tree-531*.png
+  (6x crops), sbs-<f>-c.png, sbs-<f>-top.png.
+- out/t66b/: sbs-<f>.png, g-<f>.png, dig-532.png, full-526.png, row-535.png (row before s317).
 - out/t66/: sbs66.py, sbs66-<f>.png, gate66-<f>.png, top66-<f>.png (T66a).
 - out/t65/: sbs.py (orig|remake pair script), full560/594/618.png, n560-*/n618-* name crops,
   g618-g* glint crops, trail.js.bak (pre-tweak trail.js).
@@ -215,20 +216,25 @@ WHAT LANDED THIS SESSION (s316, the T66b gate half), on top of the s315 code (al
   JSON.stringify.
 - In-page: window.__film.objects/rings/info()/camera; window.__dbg.{scene,camera,THREE,film};
   rider root = scene child NOT in __film.objects; head found by userData.face && userData.goggles.
+  Projecting a world point: `new THREE.Vector3(x,y,z).project(cam)` after `cam.updateMatrixWorld()`.
 - Box3.setFromObject = WORLD coords; camera.matrixWorldInverse may be stale after manual moves.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - node resolves "three" from node_modules; models need document; s15fx.js, s0102bg.js, mapshadow.js,
   film.js, greeting.js and shots/s17.js import fine in node; trail.js imports text.js - avoid it in
-  node scripts; tree.js runs in node as-is. mapthings.js needs document. NOTE mapshadow.js now
-  imports ./timeline.js (NOT ../timeline.js - it lives in src/).
+  node scripts; tree.js runs in node as-is (rowTreeGeometry included). mapthings.js needs document.
+  NOTE mapshadow.js imports ./timeline.js (NOT ../timeline.js - it lives in src/).
 - check's colour grid replicated in python (out/s268 cell maps).
 - s307's edge-softness recipe: PIL 10-90 width of the luminance step across a house silhouette.
 
 ## Failed / closed levers (do not retry blind)
 
+- s317 (T66): row trees scaled by rowNativeWidth() - CLOSED (reads 18% narrow; the task's width is
+  the skirt mass, s = w/0.94). Bright horizontal needle fringe - CLOSED (hang it dark and steep).
+  The gate's f529-530 offset vs reference/frames - ACCEPTED as a measurement-source difference
+  (the task's boxes are the contract; check passes).
 - s316 (T66b): the small-gate y sink + size track on the CURRENT small model - CLOSED (buried at
-  f546, .739@554 jumps vs S17 resting 1). The seven-skirt row-tree model is NOT built (left for
-  next session); do not treat `eow` as finished.
+  f546, .739@554 jumps vs S17 resting 1). A re-specced (bigger) small model that owns the sink is
+  separate work; only do it if you also rebuild the model.
 - s315 (T66a): sinking or re-scaling the current small gate - CLOSED. The row's middle trees at the
   typed z leave no fringe at f535-536 - the +0.8 m nudge is in.
 - s314 (T65): the resting map is SHARP - do not re-blur S16/S17; the glint yellow on lit snow is the

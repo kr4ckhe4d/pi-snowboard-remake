@@ -17,7 +17,7 @@ import { poseAt } from "./pose.js";
 import { chestAt, handsAt } from "./riderdata.js";
 import { calmAt } from "./headcalm.js";
 import { hemAt } from "./hemtrack.js";
-import { makeTreeModel, lookMaterials, treeGeometry, mapTreeGeometry, treeYaw, applyTreeShot, PARTS as TREE_PARTS } from "./models/tree.js";
+import { makeTreeModel, lookMaterials, treeGeometry, mapTreeGeometry, rowTreeGeometry, treeYaw, applyTreeShot, PARTS as TREE_PARTS } from "./models/tree.js";
 import { mapTreeDecor } from "./shots/map-trees.js";
 import { makeGift } from "./models/gift.js";
 import { makeSnowman } from "./models/snowman.js";
@@ -793,7 +793,7 @@ function decorGroup(mod) {
     // T38: the map look carries its b flag (balls + lamps) in the instancing key instead of the
     // variant parity; every other look keeps the two variants
     const look = e.d.look || (e.d.dark ? "dark" : "snowy");
-    const key = `${look}|${e.d.nosh ? 1 : 0}|${look === "map" ? (e.d.b ? 1 : 0) : i % 2}`;
+    const key = `${look}|${e.d.nosh ? 1 : 0}|${look === "map" || look === "row" ? (e.d.b ? 1 : 0) : i % 2}`;
     if (!byKey.has(key)) byKey.set(key, []);
     byKey.get(key).push(e);
   });
@@ -805,6 +805,7 @@ function decorGroup(mod) {
     // T56: the end row wears its own look: the snowy family with a heavier cushion skirt so the
     // band reads plump white with thin olive tier bands like the original's
     const geos = look === "map" ? mapTreeGeometry(v === "1" ? 1 : 0)
+      : look === "row" ? rowTreeGeometry(v === "1" ? 1 : 0)
       : look === "eow" ? treeGeometry(+v, false, 1.25)
       : treeGeometry(+v, look === "lit");
     const mats = lookMaterials(look);

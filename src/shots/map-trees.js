@@ -170,16 +170,15 @@ export function buildMapEndDecor() {
   const out = [];
   for (const [x, hw, h] of EOW_HILLS)
     out.push({ t: "hill", p: [x, 6.8], s: 1.45 * hw, sy: h / (0.7 * 1.45 * hw), f: [526, 536] });
-  // T53: the end row is seen from the SIDE in the climb; T56: it wears the eow look (the snowy
-  // family with a heavier cushion skirt and a lifted fir tone) so the band reads plump white with
-  // thin olive tier bands like the original's; it casts no shadow either (its shadows fall away
-  // from the picture) and carries no stand-in cone. T66b: the seven-skirt model of the task
-  // replaces this look
+  // T53: the end row is seen from the SIDE in the climb; T56: it wore the eow look; T66: it now
+  // wears the task's seven-skirt model (rowTreeGeometry) - smooth snow skirts with a needle band
+  // under each rim. The task's width is the skirt mass (the model's widest skirt is .94 across);
+  // the needle fringe spreads past it as in the original (rowNativeWidth ~1.11). The dark crimson
+  // balls only on the trees nearer than z 9.5; it casts no shadow either (its shadows fall away
+  // from the picture) and carries no stand-in cone.
   for (const [x, z, w, h] of EOW_FIRS) {
-    // T56: the band trees read plump in the original (width about 0.6 of their height where the
-    // snowy model gives 0.4); the coat model is widened by a quarter at the typed height
-    const s = (w * 1.25) / 0.96;
-    out.push({ t: "tree", look: "eow", b: 1, nosh: 1, p: [x, z], s, sy: h / (2 * s), f: [526, 536] });
+    const s = w / 0.94;
+    out.push({ t: "tree", look: "row", b: z < 9.5 ? 1 : 0, nosh: 1, p: [x, z], s, sy: h / (2 * s), f: [526, 536] });
   }
   return out;
 }
