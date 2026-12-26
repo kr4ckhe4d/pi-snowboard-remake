@@ -1,8 +1,12 @@
-// Texts are drawn on canvas textures with the two fonts of assets/fonts.
+// Texts are drawn on canvas textures with the fonts of assets/fonts.
 import * as THREE from "three";
 
 export const FONT_SCRIPT = '"Kaushan Script", cursive';
 export const FONT_SANS = "Montserrat, sans-serif";
+// T15t: the names and the banner digits read in Liberation Sans Bold - Montserrat 800 is
+// wider and fatter than the original's lettering (Qwen3.8-Max 10.4x its cap height, original
+// 8.9; 2026 3.6, original 2.8). The greeting and its subtitle keep their own fonts.
+export const FONT_NAME = '"Liberation Sans", sans-serif';
 
 export async function loadFonts() {
   const jobs = [
@@ -11,12 +15,14 @@ export async function loadFonts() {
     `700 96px ${FONT_SANS}`,
     `800 96px ${FONT_SANS}`,
     `300 96px ${FONT_SANS}`,
+    `700 96px ${FONT_NAME}`,
+    `800 96px ${FONT_NAME}`,
   ].map(f => document.fonts.load(f).catch(() => {}));
   await Promise.all(jobs);
   await document.fonts.ready;
 }
 
-export function textTexture(text, { font = `800 96px ${FONT_SANS}`, color = "#8a1030", pad = 28 } = {}) {
+export function textTexture(text, { font = `800 96px ${FONT_NAME}`, color = "#8a1030", pad = 28 } = {}) {
   const c = document.createElement("canvas");
   let g = c.getContext("2d");
   g.font = font;

@@ -2,6 +2,7 @@
 // with a fixed seed, never loaded from reference/.
 import * as THREE from "three";
 import { makeRng } from "../rng.js";
+import { FONT_NAME } from "../text.js";
 
 export function makeCanvas(w, h) {
   const c = document.createElement("canvas");
@@ -173,12 +174,12 @@ export function knitCanvas(seed, { base = "#2e0215", stripes = [], cables = [], 
 export function textCanvas(text, { aspect = 3, color = "#ffffff", weight = 800, height = 176, fill = 0.62 } = {}) {
   const c = makeCanvas(Math.round(height * aspect), height);
   const g = c.getContext("2d");
-  g.font = `${weight} 96px Montserrat, sans-serif`;
+  g.font = `${weight} 96px ${FONT_NAME}`;
   const w96 = g.measureText(text).width;
   // T15h4: fill = the glyph's share of the canvas height (the banner digits need ~0.75 to fill
   // their taller cloth like the reference; the other labels keep the old 0.62)
   const px = Math.min((96 * c.width * 0.88) / w96, height * fill);
-  g.font = `${weight} ${px}px Montserrat, sans-serif`;
+  g.font = `${weight} ${px}px ${FONT_NAME}`;
   g.textAlign = "center";
   g.textBaseline = "middle";
   g.fillStyle = color;

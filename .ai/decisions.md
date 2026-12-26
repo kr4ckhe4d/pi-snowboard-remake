@@ -3769,3 +3769,32 @@ final fix commit).
 - T15z-b3 ticked [x]. The S12 banner2026 f399 9%-off is a permanent accepted residual of the
   behind line (1/62, cap 15); do NOT spend a session re-solving it (the CY solver already proved
   it unreachable) and do NOT retype the group (front/deep mix + flips the accepted hidden state).
+
+## Session 197 (T15t: the eight things and the lettering)
+
+- Task pick: the first `[~]` tasks (T15n2, T15o, T15z) are all blocked/closed per the handoff's
+  "not to re-prove" list (T15n2 `colour` behind T19/T29; T15o `skyline` unreachable; the T15z
+  family closed in s196), so T15t - the first `[ ]` with its dependencies `[x]` - is this
+  session's task, as the handoff's "What the next session does" section directs.
+- No redundant baseline check: out/check-t15zb3-s196.log was produced at the CURRENT commit
+  (0a700c2, tree clean) by session 196; it IS the session-start state (fail set 7: cloth, map,
+  skyline, alike, soft, spray, colour; 58 PASS). Re-running it before any change would cost
+  ~5 min for the same numbers.
+- Offline `alike` replica built and CALIBRATED (scripts/t15t-alike.py + scripts/t15t-dumpboxes.mjs:
+  the check's MEASURE extracted from tools/film.mjs, dumped for all 97 key frames <= 516 in one
+  eval; stills at --samples 4 = the check's sample count). All eight medians match the s196 gate
+  within 0.06 (gift 9.29/9.3, snowman 13.03/13.0, bauble 15.18/15.2, stocking 10.03/10.0,
+  bell 13.36/13.4, wreath 13.16/13.1, beanie 8.29/8.3, house 12.90/12.9) and the worst-quadrant
+  hexes match the gate's message (e.g. gift f77 mine #943f59 original #822e49 exactly).
+  LANCZOS is the right resize filter. The gate's per-thing d is the MEDIAN over its whole
+  frames; bell/wreath/house have fewer whole frames than keys.json lists because MY box is not
+  whole at some (far bell 348-357, far wreath 454-459, house 426/435) - the gate sees the same.
+- Lettering: swap Montserrat 800 -> Liberation Sans Bold (SIL OFL, copied from
+  /usr/share/fonts/liberation/) for ALL names (the eight thing labels + the eight map names in
+  trail.js) and both banner digit sets (canvas.js textCanvas); the greeting keeps Kaushan Script
+  and the subtitle "New year. New peaks." keeps Montserrat 700, per the task ("The greeting and
+  its subtitle keep theirs"). The map names are names too ("all names"); the `map` line is already
+  failing on trail-width/stroke (T29's) - its `gold` subcheck (floor 10.5, at 16.1) is watched at
+  the full check for a new sub-fail. The `labels` line is the real risk (weakest x0.52 vs floor
+  x0.5): Liberation glyphs should read CLOSER to the original's than Montserrat 800's, but it is
+  verified on the label frames before the full check.

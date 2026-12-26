@@ -9,7 +9,7 @@
 import * as THREE from "three";
 import { TRAIL_PX } from "./trailPath.js";
 import { makeRng } from "./rng.js";
-import { FONT_SANS } from "./text.js";
+import { FONT_NAME } from "./text.js";
 
 const W = 720, H = 1280;
 // the resting map camera (S17, and where S16 ends): pos/look/fov from src/shots/s17.js
@@ -414,11 +414,11 @@ function buildGlitter(path) {
 function labelTexture(text) {
   const cv = document.createElement("canvas");
   const g = cv.getContext("2d");
-  g.font = `600 96px ${FONT_SANS}`;
+  g.font = `600 96px ${FONT_NAME}`;
   const w = Math.ceil(g.measureText(text).width) + 24;
   cv.width = w; cv.height = 160;
   const g2 = cv.getContext("2d");
-  g2.font = `600 96px ${FONT_SANS}`;
+  g2.font = `600 96px ${FONT_NAME}`;
   g2.textAlign = "center"; g2.textBaseline = "middle";
   g2.fillStyle = "#ffeed2";
   g2.fillText(text, cv.width / 2, cv.height / 2 + 4);
