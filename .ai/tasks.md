@@ -2495,6 +2495,28 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
     Snowman: the scarf's end reaches the ground, it should end at 0.35 of the body's height. The smile is hidden behind the scarf: five dots have to show.
     Bauble: the word is squeezed flat: letters 1.5 times as high, the word 0.9 as wide. Green #5e8450 (yours #829254): multiply the linear colour by 0.5 0.8 0.9.
     Bell: light parts #bfa289 (yours #dcd1d2), middle #7c5442 (yours #92735c): darker and warmer, that is what makes it look like metal.
+  - NEW, 26 December 18:15, seen in your picture f327: THE WREATH FLOATS, its shadow lies below it with a gap. No check saw it, my omission: `sits` now counts the wreath too (the lowest fiftieth
+    of its needle points may be no higher than 0.5% of its height). Put it into the list of sunken things with 7.5% and give it its ring of snow like the others. All below tried in a copy.
+  - The wreath's look (f327, src/models/wreath.js): yours is made of thick dark cones like a hedgehog and its bows and word band are stuck through with them. The original has fresh green fir
+    needles, picture colours #1e310e in the depth, #345722 in the middle, #a4ba8e at the points.
+    Needles: 1900 tufts instead of 3200 cones. A tuft is a fan of 9 needles, each ONE triangle, spread over 1.1 rad to either side, 0.088 long in the middle and a quarter shorter outside, 0.010
+    wide at the root and a point at the end; vertex colours 0.42 0.50 0.36 at the root, 1.55 1.62 1.45 at the point; material #32502d, both sides, a uv attribute (0 0) if the material wants one.
+    They sit at 0.70 of the tube's radius all round the tube except the back, point outwards and lean along the ring by up to 0.7 either way; size 0.75 to 1.2, brightness 0.75 to 1.35 by chance.
+    Balls: pale gold #8d8064 with metalness 0.5 and roughness 0.22, nine of them IN FRONT of the needles (1.12 of the tube's radius towards the viewer), at these degrees of the ring (0 = right,
+    90 = top) with these radii: 127 .036, 57 .036, 37 .025, 145 .025, 196 .038, 343 .038, 220 .034, 234 .025, 304 .034. The same gold for those on the snow.
+    Word band 0.075 farther to the front than now, with its flags and its letters: no needle may cover a letter. Colour of band and flags #1d000a (it comes out as #3f0014 to #5a001a).
+  - Bows (gift, bell, wreath): one recipe, this makes them look like ribbon and not like discs or rings. A loop is ONE band of ribbon swept along a smooth curve through the points below, 40 steps
+    along, 8 across. The ribbon's width lies along (0, -sin b, cos b), made perpendicular to the curve at every step; it bulges by 0.12 of its width in the middle; near the knot (first and last
+    fifth of the curve) three folds of 0.10 of the width run along it. Width along the curve t = 0 to 1: W x (0.34 + 0.66 sin(pi t)^0.7): narrow at the knot, broad outside. Second loop
+    mirrored. Knot: a ball squeezed to the given half axes with grooves that run up and down. Two tails: bands too, 0.45 of their width at the knot, full after half the way, end cut in as a V.
+    Both sides drawn, computed normals.
+    Gift, loops that stand up: points (x L, y H, z): (.02 0 0) (.30 .42 0) (.66 .92 0) (.92 .92 .01) (1 .56 .02) (.84 .22 .02) (.45 .06 .01) (.02 -.02 0); L .225, H .125, W .135, b .78; knot
+    .048 .040 .044; tails .085 wide, b 1.35, lying on the lid through (.02 0 .02) (.08 -.018 .08) (.15 -.030 .15) (.24 -.034 .21). The bow at (0, .612, .03). Colour #36041a, roughness 0.6.
+    Bell and wreath, loops seen from the front: points (x L, y H, z D): (.02 0 .10) (.34 .10 .75) (.72 .20 1) (1 .26 .10) (.74 .20 -.8) (.34 .10 -.6) (.02 0 -.10).
+    Bell: L .235, H .10, D .06, W .20, b 1.4; knot .045 .055 .05; tails .13 wide, b 1.35, through (.02 -.02 .03) (.07 -.07 .08) (.12 -.14 .11) (.17 -.21 .12); at (0, .62, .07) under the holly.
+    Colour #1a0207, roughness 0.75 (much darker than you would think: the light makes #7a1020 of it; the original has #3f000b).
+    Wreath: L .135, H .10, D .035, W .125, b 1.45; knot .026 .034 .030; tails .085 wide, b 1.5, through (.01 -.01 .02) (.035 -.05 .035) (.06 -.11 .03) (.085 -.16 .02). Upper bow at the
+    top of the ring, lower one 0.10 above the ring's lowest point, both 1.45 of the tube's radius to the front: they lie ON the needles. Colour #120105, roughness 0.8.
   - Gift (f57): soft rounded edges and corners on box and lid; paper beige-gold #bda077 in the picture (yours #aa8368, brown) with large pale cream snowflakes, not white ones; the bow is two broad flat loops
     and two tails that lie on the lid, not two thin rings; the letters are dark crimson, not bright red; a string runs from the bow to the tag.
   - Snowman (f96): the scarf's end hangs IN FRONT of the body on his left side, crimson with a white snowflake and fringes (yours is buried in the body and pink); arms are thin dark twigs with three
@@ -2503,7 +2525,8 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   - Bell (f282): polished brass: metal with a bright highlight and dark reflections (yours is matt beige); a big dark red bow with loops and tails; ornament lines round the skirt.
   - Stocking (f192): one foot with a flat sole and a round toe (yours has a cleft at the heel); the cuff is white wool, not pink; letters dark crimson; fine knitted lines.
   - Beanie (f378): when lit the letters are pale gold on the white rim.
-  Done when: `check` passes `sits`, `touch`, `things`, `alike`, `labels`, `place`, `size`, `front`; `compare S03 S04 S06 S08 S10 S11` looked at: nothing hovers, each one has its lip of snow.
+  Done when: `check` passes `sits` (now with the wreath), `touch`, `things`, `alike`, `labels`, `place`, `size`, `front`; `compare S03 S04 S06 S08 S10 S11` looked at: nothing hovers, each one
+  has its lip of snow; `still` f57 f282 f327 looked at beside the original: ribbon bows in front, dark crimson, whole snowflakes on the gift, no needle through a letter.
   NOTE session 216 PARTIAL: the model look set landed (bell polished brass + plump bow + holly
   fan, stocking single foot + white-flake, snowman dome hat/twigs, gift paper/ribbon, beanie brim)
   and the s215 sink/lips/far-bell are now gate-verified for `sits` (PASS), `front` (PASS via the
@@ -2627,6 +2650,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   banner are two to three times too big (original: small, far away, white hills and a few single trees behind them).
   (Claude, 26 December: f346 to f352, the spin: his body hangs beside the boots and the trousers are pulled into a long white bag. Let him stand over
   the boots, turn body and board together; the original shows the back of the hood at f349 to f352.)
+  (Claude, 26 December 18:15, f351: the original shows him from BEHIND: a round blue hood, one brown ear at its upper left, no goggles, no headphone; yours shows the profile with the headphone.)
   Done when: as T19.
 - [ ] **T21 Review S12 to S17.** As T19. (Claude: from f504 to f510 the original's head is
   in front of the 2027 banner, yours is hidden behind it.) NOTE session 32 carried in: S14 keeps the tree-row band at
@@ -2636,6 +2660,8 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   SEEN FROM OUTSIDE at 21:25: S12 at f426-454 the grey area has a hard straight edge (original: soft bands of tree
   shadows); S15 at f503-507 the head is behind the 2027 banner (original: in front of it, the banner is further away).
   (Claude, 26 December: S12 at f426 a pale thin line runs from him down to the right and up again like a V. His track leaves him level to the right, a soft furrow 10 pixels wide, a little darker than the snow.)
+  (Claude, 26 December 18:15, S16, first frames: at f528 the original's cloth reaches from edge to edge of the picture, y 280 to 552, no posts in sight, letters matt gold, and the presents stand
+  above it; yours lies higher, y 128 to 379, with white letters. From f534 on the two agree well.)
   Done when: as T19.
 - [ ] **T22 Final review.** README.md, credits, `render --samples 48 --side` from the last commit, every acceptance
   check of project.md, all shots and models looked at once more, each element of the table mapped to a frame that
