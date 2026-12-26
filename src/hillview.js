@@ -361,9 +361,9 @@ export function updateTrackBand(mesh, data, f, camera, bandEnd) {
   // second pass: a quad between a visible row and a (0, -50, 0) row is a sliver that shoots
   // across the picture as a stray bright line; collapse every hidden row onto the NEXT visible
   // row's place (only vertical fins remain at the boundaries, and the ground hides those)
-  // continuity: the homography can send a row near the hill camera's vanishing region to a far
-  // garbage scene position that the window and the 160 m cap still pass; consecutive visible
-  // rows of the same band are never tens of metres apart, so a jump kills the row
+  // continuity safety: a row more than 20 m from the previous visible row in vertex order is
+  // hidden (s266 saw a stray stick this way; s267 found the real wedge was the tail collapse
+  // below, but the kill stays as a guard)
   let pX = 0, pZ = 0, hasP = false;
   for (let i = 0; i < data.n; i++) {
     if (pos[i * 3 + 1] > -1) {
@@ -372,15 +372,23 @@ export function updateTrackBand(mesh, data, f, camera, bandEnd) {
       } else { pX = pos[i * 3]; pZ = pos[i * 3 + 2]; hasP = true; }
     }
   }
+  // T42 s267: the tail (the rows after the band's end) must collapse onto the HIGHEST visible
+  // row - the band's end under the board. This loop meets the visible rows from the top, so the
+  // FIRST one it meets is the end; overwriting nxt at every visible vertex instead left the tail
+  // on the LOWEST visible row, and the quad from the board to a row 130 m away was the wedge
   let nxtX = 0, nxtZ = 0, nxtY = 0.012, hasNxt = false;
+  let hiX = 0, hiZ = 0, hiY = 0.012, hasHi = false;
   const tail = [];
   for (let i = data.n - 1; i >= 0; i--) {
-    if (pos[i * 3 + 1] > -1) { nxtX = pos[i * 3]; nxtZ = pos[i * 3 + 2]; nxtY = pos[i * 3 + 1]; hasNxt = true; }
+    if (pos[i * 3 + 1] > -1) {
+      if (!hasHi) { hiX = pos[i * 3]; hiZ = pos[i * 3 + 2]; hiY = pos[i * 3 + 1]; hasHi = true; }
+      nxtX = pos[i * 3]; nxtZ = pos[i * 3 + 2]; nxtY = pos[i * 3 + 1]; hasNxt = true;
+    }
     else if (hasNxt) { pos[i * 3] = nxtX; pos[i * 3 + 2] = nxtZ; pos[i * 3 + 1] = nxtY; }
     else tail.push(i);
   }
-  // rows after the last visible row have no next: collapse them onto the last visible place
-  if (hasNxt) for (const i of tail) { pos[i * 3] = nxtX; pos[i * 3 + 2] = nxtZ; pos[i * 3 + 1] = nxtY; }
+  // rows after the band's end have no next: collapse them onto the band's end
+  if (hasHi) for (const i of tail) { pos[i * 3] = hiX; pos[i * 3 + 2] = hiZ; pos[i * 3 + 1] = hiY; }
   mesh.geometry.attributes.position.needsUpdate = true;
   aEnd.needsUpdate = true;
 }

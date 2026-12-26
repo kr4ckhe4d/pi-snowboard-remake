@@ -515,8 +515,14 @@ let trackBand = null;
     // T42: the moving end fades out over the last 0.25 of the curve (vEnd from updateTrackBand):
     // vColor is divided out and mixed back in, so the end cap never reads as a bright stick
     float ef = vEnd;
+    // T42 s267: far away the twelve columns squeeze into a few pixels and the groove's dark
+    // columns read as one dark stripe; the original's far track is a faint white crumbly ridge,
+    // so the darkening fades out with distance from the shot camera (the crumbs stay: they are
+    // the ridge). Near the board the groove keeps its full strength
+    float fadeDark = clamp((60.0 - distance(vWPos, cameraPosition)) / 35.0, 0.0, 1.0);
     vec3 snow = diffuseColor.rgb / max(vColor.rgb, vec3(0.05));
-    diffuseColor.rgb = mix(snow, diffuseColor.rgb, ef);
+    vec3 vc = mix(vec3(1.0), vColor.rgb, ef * fadeDark);
+    diffuseColor.rgb = snow * vc;
     diffuseColor.rgb *= 1.0 + vStr * ef * c * mask;
   }`);
   };
