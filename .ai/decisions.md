@@ -4153,3 +4153,29 @@ S14 f477 row width -> T21 review.
 - Outside sessions commit here between my commits (eb64b91 landed mid-session: tasks.md rewrite +
   film.mjs limits streakMiss 5 and firQuarter widened for T18i); re-read git log and the T18f text
   after every commit batch.
+
+## Session 219 (T18f continued: the ring's contact fixes; colour f526 left open)
+
+- The ring stills (0057/0096/0192/0198) read as soft banks, not white collars: recipe height kept
+  as a starting point; the full check then failed `touch` (ring added beanie 366/393) and `colour`
+  (f526 17.1). Diagnosis with scripts/touch-probe.py (exact replica of the gate's under()): the
+  ring's LIT SLOPED inner band sat over the contact dip and read brighter than the ground it
+  covered; the ring also whitened the high-view cells of f526.
+- Fixes that landed (run3: 1 of 67 fail = colour only; touch PASS with things 7/31, alike PASS,
+  soft 9/91, map PASS): spot strength 0.92 -> 1.0 (scene.js); ring width 0.14 -> 0.12 and height
+  0.040 -> 0.032; ring normals flattened to 30% horizontal (main.js after computeVertexNormals);
+  ring shrinks past 10 m camera distance (s = min(1, 10/d)) about the foot centre (lp.userData.c)
+  so the map views carry no white collars. A discard-in-shader variant (aRing attribute) was tried
+  and removed: it erased the front bank of the lip at close-ups.
+- colour f526 is FRAMING, not the ring: with the ring the probe reads 17.036 = the no-ring value
+  (the ring's contribution is 0). The gate reads 17.1 (its Chrome downscale adds ~0.015 over my
+  PIL probe). The remake's banner2027 box at 526 is y0.66 of the original (203 vs 307 px) and the
+  thing row sits at y 450-720 while the original's is 370-430 right under the banner: a sky gap
+  between banner and course that the original does not have. keys has NO horizon key at 526 and no
+  thing boxes there (only banner2027 720x307). Tried (both REVERTED, s16.js is clean): look[526]
+  y 0.6 -> 1.1 gave 526 = 22.6 (528 12.8 / 530 11.5 improved but 526 catastrophic); pos[526] y 1.0
+  -> 0.5 with look 1.05 gave 26.9. The original 526 camera wants a low (~0.5 m) pitch-UP-~10 deg
+  camera by my geometry, but the naive keys did not reproduce it; a proper 2-key solve against the
+  banner box (and the thing row just under its bottom edge) is the next lever, or a shave elsewhere.
+  NOTE colour is T18c's gate by the handoff, but the loop rule forbids new fails: it passed at
+  s218 (worst 49 at 17.0) and fails now at 526 by 0.06. f49 = 17.0 is the second worst and at cap.

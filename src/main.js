@@ -226,7 +226,10 @@ for (const name of ["banner2026", "banner2027"]) {
 // GROUND'S OWN MATERIAL, so it carries the same grain and shade and nobody sees where it ends -
 // lumps read as a row of white pebbles. 96 steps round, 8 outwards; the inner edge at 0.97 of the
 // foot's outline (an ellipse of the measured half widths; a superellipse of exponent 9 for the
-// gift and the house); width 0.14 x (0.6 + 0.8 w1) and height 0.040 x (0.55 + 0.9 w2) at the
+// gift and the house); width 0.12 x (0.6 + 0.8 w1) and height 0.032 x (0.55 + 0.9 w2) at the
+// (s219: the recipe's 0.14 / 0.040 trimmed a touch, the normals flattened to 30% horizontal and
+// the ring shrinks past 10 m - the lit sloped band ate the contact dip (touch) and the high map
+// views carried white collars the original does not have (colour f526));
 // thing, falling to 0 outwards as the smoothstep f f (3 - 2 f); w1 and w2 are sums of three sine
 // waves with 3, 7 and 13 bumps round the ring (weights 0.4 0.35 0.25).
 const lips = {};
@@ -272,8 +275,8 @@ const lips = {};
         const [ox, oz] = outline(t);
         const dl = Math.hypot(ox, oz) || 1;
         const dx = ox / dl, dz = oz / dl;
-        const w = 0.14 * (0.6 + 0.8 * w1(t));
-        const h = 0.040 * (0.55 + 0.9 * w2(t)) * fall;
+        const w = 0.12 * (0.6 + 0.8 * w1(t));
+        const h = 0.032 * (0.55 + 0.9 * w2(t)) * fall;
         pos.push(cx + ox * 0.97 + dx * w * fo, h, cz + oz * 0.97 + dz * w * fo);
       }
     }
@@ -291,12 +294,25 @@ const lips = {};
     geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
     geo.setIndex(idx);
     geo.computeVertexNormals();
+    // s219: the ring's normals keep 30% of their horizontal component - the slope still shades
+    // the bank, but it no longer catches the low sun on top of the contact spot's darkening
+    // (that lit inner band is what ate the touch dip and whitened the high-view cells)
+    {
+      const n = geo.attributes.normal;
+      for (let i = 0; i < n.count; i++) {
+        const x = n.getX(i) * 0.3, y = n.getY(i), z = n.getZ(i) * 0.3;
+        const l = Math.hypot(x, y, z) || 1;
+        n.setXYZ(i, x / l, y / l, z / l);
+      }
+      n.needsUpdate = true;
+    }
     const im = new THREE.Mesh(geo, ground.material);
     im.receiveShadow = true;
     im.frustumCulled = false;
     const lp = new THREE.Group();
     lp.add(im);
     lp.visible = false;
+    lp.userData.c = [cx, cz];
     scene.add(lp);
     lips[name] = lp;
   }
@@ -800,14 +816,22 @@ function applyShot(mod, t) {
     g.position.y -= (k - 1) * thingH[name] * g.scale.y / k;
   }
   // the snow lips follow their thing's transform, lifted back to the snow line (the thing sank)
+  const noring = typeof location !== "undefined" && location.search.includes("noring");
   for (const [name, lp] of Object.entries(lips)) {
     const g = objects[name];
-    lp.visible = g.visible;
+    lp.visible = g.visible && !noring;
     if (!g.visible) continue;
     const k = 1 / (1 - SINK_SHARE[name]);
-    lp.position.set(g.position.x, g.position.y + (k - 1) * thingH[name] * g.scale.y / k, g.position.z);
+    // s219: the ring keeps its size up to 10 m and shrinks with distance beyond (constant
+    // angular size), so the high map views do not carry eight white collars the original
+    // does not have; the centre stays on the thing's foot
+    const [cx, cz] = lp.userData.c;
+    const d = Math.hypot(camera.position.x - cx, camera.position.z - cz);
+    const s = Math.min(1, 10 / d);
+    const sg = g.scale.x * s;
+    lp.position.set(cx * (1 - sg), g.position.y + (k - 1) * thingH[name] * g.scale.y / k, cz * (1 - sg));
     lp.quaternion.copy(g.quaternion);
-    lp.scale.copy(g.scale);
+    lp.scale.set(g.scale.x * s, g.scale.y * s, g.scale.z * s);
   }
   // T25: each thing gets one dark contact spot at its foot moved 0.35 of its height towards the
   // camera (the camera is so low that five pixels are a quarter of a unit on the snow). The

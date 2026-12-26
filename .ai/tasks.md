@@ -2535,6 +2535,14 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   compare sheets not looked at. The lumpy-lip check (out/check-t18f-s218-run1.log) failed ONLY
   labels (beanie x0.49/0.45 vs x0.5) - the ring may cure it (the lumps whitened the brim crop);
   verify first.
+  NOTE session 219 PARTIAL: the ring stills read as soft banks (kept); the full check then failed
+  touch (ring ate the contact dip) and colour (f526). Landed: spot strength 1.0, ring 0.12/0.032,
+  ring normals flattened to 30% horizontal, ring shrinks past 10 m about the foot (main.js +
+  scene.js) - run3 (out/check-t18f-s219-run3.log) = 1 of 67 fail: colour only (mean 9.6 PASS, worst
+  f526 17.1 vs 17). touch PASS (things 7/31), alike PASS, soft 9/91, map PASS, labels PASS. f526 is
+  FRAMING (banner2027 y0.66 of the original, thing row 450-720 vs 370-430, no horizon key at 526):
+  two naive camera keys tried and reverted (see decisions s219); the 526 camera wants a proper
+  low+pitch-up solve. The measured-colour batch and the six compare sheets are still open.
 - [ ] **T18i The trees: dark needles, needle tufts, round pillows.** (added from outside the loop by Claude, 26 December 18:00; tried on your version c7e12a9 together with the snow rings of
   T18f: 1 of 67 fails, `alike`) Look at `compare S04` at f96: the green shows pale zigzag steps like roof tiles, and the far trees have lost most of their snow. All of it in
   src/models/tree.js:
