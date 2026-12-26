@@ -16,10 +16,10 @@ import { textMesh, textTexture } from "../text.js";
 // ~2x lighter, so the walls are a deep red-brown (the original's wall reads #845548 lit and
 // #52302c in the shade, the bottom band darker still), the sign a dark crimson, the windows a
 // muted warm light (the original's panes read #a5756f at f444, not white).
-const WALL = "#452721";
-const GABLE = "#41231d";
+const WALL = "#40282a";
+const GABLE = "#3d2527";
 const WALLD = "#281511"; // the shaded base band, y75-100% of the box
-const SNOW = "#b0a9be"; // the original's in-box snow reads shadow lavender, not bright white
+const SNOW = "#9a92a6"; // the original's in-box snow reads shadow lavender, not bright white
 const BRICK = "#5a2c22";
 const CRIMSON = "#3c1a16";
 const LITW = "#b07850";
@@ -29,7 +29,7 @@ const TRIM = "#cfc4cc";
 function tileCanvas() {
   const c = makeCanvas(256, 256);
   const g = c.getContext("2d");
-  g.fillStyle = "#51403c";
+  g.fillStyle = "#c6bfcc";
   g.fillRect(0, 0, 256, 256);
   const row = 32, col = 42;
   for (let r = 0; r < 9; r++) {
@@ -39,14 +39,14 @@ function tileCanvas() {
       g.beginPath();
       g.arc(x + col / 2, y + row, col / 2, Math.PI, 0);
       g.closePath();
-      g.fillStyle = r % 2 ? "#5d4a44" : "#51403c";
+      g.fillStyle = r % 2 ? "#9a7a72" : "#8a6a62";
       g.fill();
-      g.strokeStyle = "rgba(40,24,18,0.55)";
-      g.lineWidth = 3;
+      g.strokeStyle = "rgba(216,212,224,0.9)";
+      g.lineWidth = 4;
       g.stroke();
       g.beginPath();
-      g.arc(x + col / 2, y + row, col / 2 - 4, Math.PI * 1.15, Math.PI * 1.85);
-      g.strokeStyle = "rgba(170,152,142,0.35)";
+      g.arc(x + col / 2, y + row, col / 2 - 5, Math.PI * 1.15, Math.PI * 1.85);
+      g.strokeStyle = "rgba(236,231,239,0.7)";
       g.lineWidth = 3;
       g.stroke();
     }
@@ -54,9 +54,9 @@ function tileCanvas() {
   // snow dusting: a few soft patches, the original's tiles stay mostly brown
   for (const [x, y, r] of [[40, 30, 26], [150, 16, 30], [220, 60, 22]]) {
     const rg = g.createRadialGradient(x, y, 2, x, y, r);
-    rg.addColorStop(0, "rgba(216,212,224,0.8)");
-    rg.addColorStop(0.7, "rgba(216,212,224,0.4)");
-    rg.addColorStop(1, "rgba(216,212,224,0)");
+    rg.addColorStop(0, "rgba(236,231,239,0.8)");
+    rg.addColorStop(0.7, "rgba(236,231,239,0.4)");
+    rg.addColorStop(1, "rgba(236,231,239,0)");
     g.fillStyle = rg;
     g.beginPath();
     g.arc(x, y, r, 0, Math.PI * 2);
@@ -88,7 +88,7 @@ function scallopStrip(n, len, hgt) {
   t.wrapS = THREE.RepeatWrapping;
   const m = new THREE.Mesh(
     new THREE.PlaneGeometry(len, hgt),
-    new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.45, color: "#ece7ef", roughness: 0.9, side: THREE.DoubleSide }),
+    new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.45, color: "#c9c1cd", roughness: 0.9, side: THREE.DoubleSide }),
   );
   return m;
 }
@@ -116,6 +116,8 @@ function litWindow(w, h) {
   return g;
 }
 
+function FZ0() { return 0.235; }
+
 export function makeHouse() {
   const g = new THREE.Group();
   const FZ = 0.22; // front wall z
@@ -128,6 +130,11 @@ export function makeHouse() {
   const base = new THREE.Mesh(new THREE.BoxGeometry(0.545, 0.16, 0.445), mat(WALLD, 0.92));
   base.position.y = 0.08;
   g.add(base);
+  // T15t s200: a dark foundation apron in front of the base - the original's box bottom is a
+  // dark brown band, my sunlit ground in front of the wall read as a bright tan stripe
+  const apron = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.13, 0.02), mat("#241412", 0.92));
+  apron.position.set(0, 0.065, FZ0());
+  g.add(apron);
 
   // gable prism, ridge at y 0.70
   const tri = new THREE.Shape();
@@ -152,11 +159,6 @@ export function makeHouse() {
     slab.rotation.z = -ang;
     slab.position.set(s * 0.15, 0.575, 0);
     g.add(slab);
-    // snow lying on the upper slope towards the ridge
-    const snow = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.022, 0.56), mat(SNOW, 0.95));
-    snow.rotation.z = -ang;
-    snow.position.set(s * 0.06, 0.65, 0);
-    g.add(snow);
     // the white lip along the eave, narrower than before (the original's eave snow is a thin line)
     const lip = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.022, 0.56), mat(SNOW, 0.95));
     lip.rotation.z = -ang;
