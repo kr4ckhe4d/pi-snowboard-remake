@@ -161,8 +161,14 @@ export default {
     // unchanged-or-better (scripts/t15o-proj-s12.py attributes the cells, forest-loop confirms).
     // T15s2 s126 round 2: the mid row sat left of the original's f405/414 right mass: shifted right
     { t: "tree", p: [0, -34], s: 3.4 },  // s161: 0,-30 pushed back+shrunk - stood on the f414 sky calm spot
-    { t: "tree", p: [4, -30], s: 4.2 },
-    { t: "tree", p: [8, -30], s: 4.0 },
+    // T15o s186: the mid-right row was at z -30 for the f405/414 camera (z +14..+21, so -30 is
+    // 44-51 m ahead); at the f426/435 camera (z -2) that is only 28 m ahead, so the row grew into
+    // a thick fir mass over rows 3-19 cols 9-17 where the original has OPEN SNOW (forest fir map
+    // f426: 117 extra cells right of col 9; backdrop calm f426 x548 y152 / f435 x656 y152 are dark
+    // fir (57,63,53)/(65,70,59) over the original's white (218,210,208)). Pushed back to the far
+    // band so only the crowns read at the top edge, as the original's thin row 0-2 band.
+    { t: "tree", p: [4, -58], s: 4.0 },
+    { t: "tree", p: [8, -64], s: 4.0 },
     // T15h2: the first beats keep a horizon row (grown - the original's 393/399 trees are big)
     // T15s2 s126 round 2: the 393-404 horizon row's outer pair and [2.2,-42] fired where the
     // original has sky (f393 cols 0-3/13-17, f399 cols 10-11): the row is the middle three now

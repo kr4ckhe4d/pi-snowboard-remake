@@ -3528,3 +3528,22 @@ final fix commit).
   too-close dense canopy (mid-right row [8] p=[4,-30] s4.2, and/or far dark [19]/[20]) filling the whole
   region. Fix = push the mid-right row back / shrink it so only crowns read at the top edge. This is the
   first budget-reduction target (f426 + f435 are both very-dark fir over white).
+
+## T15o session 186 (S12 mid-row push-back; strategy reconsidered)
+- S12 mid-right row [7] p=[4,-30] s4.2 / [8] p=[8,-30] s4.0 pushed back to z -58 / -64 (s4.0). They were
+  placed for the f405/414 camera (z +14..+21, so -30 = 44-51 m ahead) but at the f426/435 camera (z -2)
+  that is only 28 m, so the row grew into a thick fir mass over forest fir-map rows 3-19 cols 9-17 where
+  the original has OPEN SNOW. Result (re-rendered f393-454 --samples 4): S12 forest k 0.72 -> 0.75
+  (u 0.99 -> 1.00, v 0.57 -> 0.60; f426 k 0.57 -> 0.64, f435 0.72 -> 0.80), S12 skyline 4.55 -> 3.6
+  (f393 8.1 -> 6.3, f454 1.0 -> 0.9), backdrop S12 9 -> 9 UNCHANGED, darkshare f450 63.7% ~ orig 64.7%.
+  No regression anywhere. NOTE: it did NOT clear the f426 x548 y152 / f435 x656 y152 calm misses - those
+  are covered by the NEAR right-cluster ([10] p=[7,-26] [12] p=[13,-22] [5] p=[9,-24] at z -22..-26, even
+  closer than the mid row), which serves the original's f405/414 right-side fir band (forest f405 u=1.00
+  comes from it). So the f426/f435 backdrop misses are a camera-drift conflict like S03, NOT free budget.
+- STRATEGY RECONSIDERED: the backdrop already PASSES (70/359, cap 71). The failing gate is `skyline`, which
+  needs S03 <= 11 AND <= 4 shots over 7. Reducing the backdrop total only matters if I then SPEND it on
+  S03 decor; but the decor-caused misses (S12 right cluster, S09, S06) each serve another frame's fir, so
+  they are NOT free budget either. The realistic levers are (a) S03 with WHITE HILLS (hold calm points,
+  unlike dark fir) if the original's S03 skyline has hill arcs, and (b) the three ~0.8-over count shots
+  S05 7.9 / S09 7.8 / S15 7.8. S03 <= 11 is mandatory (the only shot over the 11 cap) and s184 proved
+  dark-fir decor gets it only to 11.8 while costing backdrop 2 -> 9.
