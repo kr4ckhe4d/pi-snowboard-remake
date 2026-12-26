@@ -22,15 +22,15 @@ export default {
     wreath: track([[455, [0.18, 0, -42.3]], [459, [-0.53, 0, -39.0]], [463, [0.02, 0, -40.5]]]),
     // T15z-b2: the passed things at their `far` boxes (scripts/t15zb-place.py); the whole shot
     // is their window (all three far frames are the shot's keys)
-    banner2026: track([[455, [4.0, 0, -80.0]], [459, [2.0, 0, -80.0]], [463, [2.0, 0, -78.0]]]),
-    gift: track([[455, [6.0, 0, -76.0]], [459, [5.0, 0, -79.0]], [463, [5.0, 0, -80.0]]]),
-    stocking: track([[455, [3.0, 0, -79.0]], [459, [2.0, 0, -78.0]], [463, [2.0, 0, -80.0]]]),
+    banner2026: track([[455, [0.0, 0, -38.0]], [459, [-0.31, 0, -35.66]], [463, [0.69, 0, -36.97]]]),
+    gift: track([[455, [4.0, 0, -60.0]], [459, [3.0, 0, -63.0]], [463, [3.0, 0, -57.0]]]),
+    stocking: track([[455, [0.0, 0, -38.0]], [459, [0.0, 0, -38.0]], [463, [1.0, 0, -38.0]]]),
   },
   scale: {
     // T15z-b2: passed things across the whole shot (the cut in and out)
-    banner2026: trackLinear([[455, 1.0], [459, 1.2], [463, 1.3]]),
-    gift: trackLinear([[455, 0.8], [459, 0.9], [463, 0.9]]),
-    stocking: trackLinear([[455, 1.5], [459, 1.4], [463, 1.6]]),
+    banner2026: trackLinear([[455, 0.4], [459, 0.4], [463, 0.49]]),
+    gift: trackLinear([[455, 0.6], [459, 0.7], [463, 0.6]]),
+    stocking: trackLinear([[455, 0.6], [459, 0.5], [463, 0.6]]),
   },
   // rider tracks from scripts/fit-t02.mjs (yaw locked to the sheet, y 0)
   rider: {

@@ -49,12 +49,12 @@ export default {
     ]),
     // T15z-b2: the passed things at their `far` boxes (scripts/t15zb-place.py); the scale
     // window hides them outside 370-386
-    banner2026: track([[372, [-12.0, 0, -76.0]], [384, [-13.0, 0, -80.0]]]),
-    bell: track([[372, [-9.0, 0, -59.375]], [384, [-6.0, 0, -35.0]]]),
+    banner2026: track([[372, [-4.0, 0, -18.0]], [384, [-4.0, 0, -19.0]]]),
+    bell: track([[372, [-5.0, 0, -28.0]], [384, [-5.0, 0, -27.0]]]),
   },
   scale: {
-    banner2026: trackLinear([[361, 0], [370, 0], [372, 1.4], [384, 1.4], [386, 0], [392, 0]]),
-    bell: trackLinear([[361, 0], [370, 0], [372, 2.333], [384, 1.5], [386, 0], [392, 0]]),
+    banner2026: trackLinear([[361, 0], [370, 0], [372, 0.4], [384, 0.4], [386, 0], [392, 0]]),
+    bell: trackLinear([[361, 0], [370, 0], [372, 1.2], [384, 1.2], [386, 0], [392, 0]]),
   },
   rider: {
     // T15p: headLift - the derived head place (unifyRider puts the head middle on the

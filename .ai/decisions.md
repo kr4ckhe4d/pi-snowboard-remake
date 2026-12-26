@@ -3697,3 +3697,23 @@ final fix commit).
   9% off in both models (far box centre too high in frame for a snow-standing banner) - accepted,
   cap 15. `things` now exactly at its cap 12/12 - zero margin, watch. Task left [~]: only the
   `compare S09 S12 S14` sheet look remains in its Done-when.
+
+## Session 194 (T15z-b2 sheet look)
+- The `behind` gate has no occlusion, so s193's solves (grid knew nothing of the decor trees)
+  parked 44 of the 62 far things BEHIND the tree wall: gate 61/62 but the row is invisible on the
+  sheets. Decision: re-solve with an occlusion constraint rather than accept - the Done-when asks
+  the row to stand on open snow. New scripts/t15zb-occl.js raycasts each far box (first visible
+  hit) and scripts/t15zb-place2.py re-solves each flagged box nearer than its nearest tree
+  occluder (DLIM = min tree-hit distance - 3 m), with an unclamped-box guard (a giant clipped to
+  a sliver at the frame edge reads as k~1 clamped - f477 S14 snowman was a 339 px giant that way).
+- scripts/t15zb-mix.py retypes a whole (shot,thing) group only when EVERY far frame has a
+  gate-OK front solve (no slide through foliage between keys); groups with a sky-band box (above
+  the horizon, no front solution on flat snow) keep their deep tracks and are accepted hidden:
+  S12 banner2026 393/399/414/426, bauble 399/405/414, gift 405/414, snowman 414/426/450;
+  S14 snowman 471/477, stocking 471/477. Soft remains: S12 bell 405/414 self 0.44 (half above
+  the tree line), S13 gift 459 self 0.33.
+- The audit must sample each thing's OWN drawn box: the on-snow solve drifts the centre ~4-8% of
+  picture height below the far box (within the gate, not within the far-box region), so sampling
+  the far box measured the drift, not occlusion (first audit read 17 visible after the fix).
+- Visible far row 18 -> 43 of 62; check: behind 1/62, extra 0, front 1/259, seen 7/259,
+  things 12/12, backdrop 70/359, fail set unchanged 7 (out/check-t15zb2-s194.log).
