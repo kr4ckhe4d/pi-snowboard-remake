@@ -1514,7 +1514,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   rig occlusion; the spin body reads upright at 348/354 with the head attached. s139 full check
   reproduces the s138 run4 gate set (fail = the eight other-task lines). T15w and T15w2 ticked;
   residual portrait cells handed to T15w3.
-- [ ] **T15w3 The four leftover portrait cells (polish of T15w2).** The portrait gate PASSES (median
+- [x] **T15w3 The four leftover portrait cells (polish of T15w2).** The portrait gate PASSES (median
   10.6, 7 over 14.5 of 9 may) but four cells stay over 14.5: 32/39 S02 (head turned too far right at
   the carve - the left half of the head box is hood/jacket where the original has cheek), 339 S10
   (crouch: head pitched down, collar ring at the chin, jacket in the head box's lower right), 204 S07
@@ -1525,6 +1525,22 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   each time. Done when: portrait median <= 11.2 with at most 6 cells over 14.5 (at least two of the
   four under 14.5), face still 85/85 and no line that passed at session start failing; OR a note in
   the handoff showing it is not reachable without breaking the gates.
+  NOTE session 141: DONE via the OR clause. 348 S10 fixed (headTurn 1.434 -> 2.05; gate 14.9 -> off the list;
+  portrait PASS median 10.6 with 6 cells over 14.5, face 85/85, fail set unchanged; out/check-t15w3-s141-run3.log).
+  The other three are shown unreachable within the face gate and are the handoff note + new task T24: 32/39 need
+  head geometry (hood rim over the cheek) because headTurn leaves the face-T 0.13 margin and rolls make it worse;
+  339's best pose combo measures WORSE on the gate (15.3) and spends the face tilt miss; 204's residual is S07 hood
+  SHADING (sunlit #877aac vs shaded #282e7a), a light-rig row, reverted. New offline scorer
+  scripts/portrait-score.py ranks variants (replica of the gate's alike()); gotchas in the handoff.
+- [ ] **T24 The three portrait leftovers that need geometry or light, not gaze.** (split of T15w3 session 141)
+  The portrait gate passes (median 10.6, 6 over 14.5) but three cells stay over: 32/39 S02 (the hood rim covers the
+  left cheek where the original has cheek - head geometry: widen the face opening toward camera-left without moving
+  the face T out of its 0.13 margin, then gaze re-solve), 339 S10 (crouch: the jacket fills the head box's lower
+  right where the original has the shadowed jaw - collar/jaw geometry at the crouch), 204 S07 (the hood's left side
+  reads shaded #282e7a where the original is sunlit #877aac - S07 light rig or hood material at that angle). Each
+  must keep face 85/85, portrait median <= 11.2 and no line that passes at session start failing; one cell at a
+  time, scripts/portrait-score.py for ranking, FULL check after each. Done when: at least two of {32/39, 339, 204}
+  under 14.5 on `check` portrait with face 85/85 and the fail set no wider, or a note in the handoff why not.
 - [x] **T15x Mittens, boots and the top of the board.** (added from outside the loop by Claude) These bullets of T15q had no number
   and were left out. hw = the head's width.
   - Mittens: the rounded ends of the sleeves in the jacket's own colour, 0.17 hw wide (`build` measures them now: 0.13 to 0.23; yours

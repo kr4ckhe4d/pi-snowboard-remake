@@ -2612,3 +2612,29 @@ final fix commit).
 - T15x found: the S04 decor puts a dark spruce wall behind the snowman at f96-114 where the original has bright snow - the
   snowman's things/alike cells sit on it; handed to new task T23 (not fixed here: decor placement is not T15x's scope and
   the gates pass).
+- T15w3 s141: built scripts/portrait-score.py, a Python replica of the portrait gate's alike() cell metric (HEAD polygon,
+  24x24 cells, R=2 near-shift, symmetric Lab distance). It reproduces the gate within ~0.2 when fed the GATE's boxes
+  (39: 15.38 vs 15.5; 204: 15.21 vs 15.1; 348: 14.91 vs 14.9). For pose variants the remake box must be re-measured
+  (eval projection of head vertices, /tmp/hb.js pattern): scoring a variant with the OLD box mispredicted 204 badly
+  (replica 14.47 vs gate 15.0) and the 339 combo (replica 14.61 vs gate 15.3). Use it to rank, never as the verdict.
+- T15w3 348 FIXED: headTurn@348 1.434 -> 2.05 (replica 14.91 -> 10.97; gate: off the over-14.5 list). 348 is a side face
+  frame (keys face [1.0, 0.68, null]) so only front >= -0.8 constrains it; compare f348 confirms the face gate still
+  passes. The original at 348 shows the back-left of the hood with the cup at the right edge; the extra turn hides the
+  face/cup the way the original does.
+- T15w3 32/39 shown unreachable within the face gate: lowering headTurn opens the face toward camera-left (replica
+  16.19 -> 15.30 at 1.62) but the face T walks out of its 0.13 margin (x 0.89 -> 0.818 at 1.62, 0.765 at 1.50, 0.721 at
+  1.40 = face fails) and the score never passes ~15.3 inside the margin; rolling headTilt +/-0.2 makes both worse
+  (16.73 / 15.44). The residual is the hood rim covering the left cheek (s138 head geometry): a geometry change forces
+  the gaze re-solve and cascades into skin/goggles/build and the zero-headroom things gate.
+- T15w3 339 shown unreachable within the face gate and the portrait: sweep of headTurn/headTilt/headNod/headLift at 339;
+  the best combo (turn 1.90 + tilt 1.10) measures gate 15.3 (worse than the 15.1 baseline) AND image tilt +22 vs +6,
+  which the face gate allows as its 1-miss but the Done-when's "face still 85/85" forbids; turn-only and nod/lift variants
+  are worse or neutral. The residual is the crouch jaw/collar geometry (jacket fills the head box's lower right where
+  the original has the shadowed jaw).
+- T15w3 204 shown unreachable via head pose: nod/tilt/turn sweep; the best combo (nod -0.45, tilt 0.0) moved the gate only
+  15.1 -> 15.0 and changed the worst cell from orientation to SHADING (original hood sunlit #877aac vs remake shaded
+  #282e7a) - an S07 light-rig residual, not head pose. Reverted: no gate gain and the nudge buried the face in the sheet.
+- T15w3 end state: portrait PASS median 10.6 with 6 cells over 14.5 (32 16.3, 39 15.5, 339 15.1, 204 15.1, 455 14.9,
+  463 14.6), 348 fixed; face 85/85; fail set unchanged (the seven other-task lines). The Done-when's "at least two of the
+  four under 14.5" is met only via its OR clause (unreachable note in the handoff); the three leftovers need head
+  geometry or light-rig work owned elsewhere (new task T24), not gaze nudges.
