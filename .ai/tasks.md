@@ -2722,6 +2722,61 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
     overlapping ones melt together (1 - product of (1 - s f)) in the solver and in the shader instead of "the darkest wins": `shade` and `soft` pass, the spots are gone. In S12 keep them at the left.
   - Sky just above the hills: S04 f95, S10 f273 to f310 and S03 are warm cream there, S08 and S13 are not; only `sky.top` is set per shot today, set the colour at the horizon too. S02 has the sun itself, a small white disc right of him.
   Done when: `check` passes `colour`, `backdrop`, `soft`, `shade`; `compare S01 S05 S09 S12 S13` looked at.
+- [ ] **T32 The gate and the first shot.** (added from outside the loop by Claude, 26 December 19:45; T32 to T36 were tried TOGETHER in a copy of your 054c4df: 67 of 67 checks pass, the mean colour difference is 8.6
+  instead of 9.3, S01 12.3 instead of 14.1) Look at f0 f9 f21 f31 f504 large beside the original.
+  - In the original the cloth hangs IN FRONT of two thin red-brown posts, its ends reach a little beyond them, and the golden balls sit right on its upper edge. Yours hangs between two thick golden posts that rise above it.
+    In the units of `makeBannerPosts` (cloth 1.81 wide, middle at y 1.36): posts at x +-0.80, z -0.056, from the ground up to y 1.58, radius 0.030 at the top and 0.034 at the foot, #4a2b27; balls radius 0.052 at y 1.625, z -0.03,
+    golden as today; the snow heaps at the new feet, half sizes 0.21 x 0.07 x 0.17, middle at the snow line. The same model serves f57, f504, f511 and the map, they get better too.
+  - S01: take out three trees the original does not have: the two small dark ones beside the posts ([1.34, -11.4] and [-1.0, -11.44]) and the one behind the right half of the gate ([0.9, -17.5]).
+  - S01, right edge: a big dark spruce whose lowest branches reach in to x 540 of 720 at y 600; today a thin sliver. [2.45, -13.5], s 2.5, sx 0.85, dark look (`spray` needs it there once the small ones are gone).
+  - S01, behind the middle tree: TWO separate round snow domes, not one wide wall: right [1.6, -32] s 3.4 sy 2.4, left [-3.4, -32] s 4.2 sy 1.8, instead of the one at [-2.5, -32].
+  Done when: `check` passes everything it passed before; the five stills looked at large: posts behind the cloth with the balls on its upper edge, no small trees, two domes.
+- [ ] **T33 Shot 2: the sun, the snow and the shadows of his legs.** (added from outside the loop by Claude, 26 December; tried in the same copy: S02's colour difference 12.3 instead of 14.4) Look at f32 f40 f49 large.
+  - The SUN stands at the right. Its white middle is at x 622 y 239 in f32, x 689 y 239 in f40 and just outside the right edge in f49. What shines at x 345 y 150 is the star on his GOGGLES, T18c took it for the sun. As directions from
+    your camera: 6.3 degrees right and 11.3 up at f32, 7.8 right at f40, 9.5 right at f49, so the sun's direction needs a track; `sunAmt` 1.0.
+  - His two LEGS throw two long blue shadows (#7a7ba1) to the lower left, soft edges, light snow between them: the first thing one notices in this shot, and yours has none. S02's shade list, instead of what is there (x, z, direction in
+    degrees, half length, half width, strength): right leg (-0.135 -3.3 95 1.0 0.105 1) (-0.21 -2.5 95 1.0 0.10 1) (-0.285 -1.7 95 0.9 0.09 1); left leg (-0.48 -3.9 89 0.9 0.10 1) (-0.46 -3.1 89 0.9 0.09 1) (-0.44 -2.4 89 0.7 0.08 1);
+    the darker snow in front (0 -0.6 0 4.0 1.75 0.6). Shade colour for this shot alone (0.06, 0.18, 0.36). `solve-shade.mjs` must leave S02 alone from now on.
+  - A real bug that turned every long shade the wrong way: `src/shades.js` gives the direction in DEGREES, `setShade` in scene.js takes its cos and sin as if it were radians.
+  - The SNOW is pale and warm: #e7cdd0 beside the board, #d8c0ce in the middle, #a99eb9 at the lower edge; yours is violet all over (#ad8fb8 to #bc9ec0). `snowTint` #ece2dc for this shot.
+  - Hood and neck tube get the tone the jacket already has in this shot (colour #242955, emissive #34394e at 0.45); today they shine bright blue beside a dark jacket.
+  Done when: `check` passes everything it passed before; f32 f40 f49 looked at large: two long blue shadows from his legs to the lower left edge, pale snow, the sun at the right, hood and jacket one colour.
+- [ ] **T34 The sky by its four corners.** (added from outside the loop by Claude, 26 December; tried in the same copy: S07 5.8 instead of 7.2, S10 7.8 instead of 8.9, S11 6.5 instead of 7.5) In the original the sky's colour runs
+  from left to right as much as from top to bottom, usually pale and warm at the left, blue at the right; yours only runs from top to bottom. Give the sky dome four colours that belong to the PICTURE, not to the world: top left, top right,
+  left at y 512 and right at y 512 (0.4 of the height), between them linear in x and y, below y 512 the lower two; clouds and sun on top as today; the warm glow of T18c is not needed in these shots any more. Between the key frames linear in time.
+  What the original shows, measured in free sky, in that order:
+    S01  f9 #bfd0d9 #72a1be #ffe8e5 #d7c2cd
+    S02  f40 #487daa #bbabc2 #afb0be #f3d3d3
+    S03  f60 #d9d6dd #8ba5c3 #fff6e7 #d0cfcf
+    S04  f84 #bfcfd8 #8cafc2 #f7f1e8 #d8d9d4 | f110 #c5d2d8 #8fb4c6 #fff3e7 #e3dbd7
+    S05  f126 #ccd3da #88a5bc #f5f1e9 #c7cfd1
+    S06  f144 #bccad5 #6d9db9 #f1f4f1 #c3d5db
+    S07  f180 #7999ac #3c7795 #91b0bf #6b99ae | f200 #809eaf #487b98 #94b3c2 #6c99b0
+    S08  f220 #849eb9 #4e7ba3 #b5c1d2 #97a9c0
+    S09  f246 #8dafbd #769fb3 #a9bec8 #98b1bf | f262 #7ba1b2 #729db3 #99b1bc #94aebc
+    S10  f276 #b9c4ce #4a95b6 #fffae9 #d1d7d4 | f300 #cfd2d7 #69a1bb #ffffed #d9ded5 | f315 #d7d7dc #79a6bb #f9f1f0 #b8c9d4 | f330 #b5c3cc #5e98af #e0e2e4 #a9c0cc | f339 #98b4c2 #689bb0 #d2d9df #b6c7d1 | f345 #7292b2 #407da9 #b2c3d1 #9bb5c9 | f358 #738dad #27699a #90a8c2 #6991b5
+    S11  f370 #abb3c4 #2773a4 #dfe1e3 #99b6ca
+    S15  f495 #839eb1 #27608d #aec8d2 #73a1b7 | f510 #859eb3 #275f89 #a5c2d0 #6a99b1
+  Shots that are not in the list keep today's sky. The film's exposure and grading change the colours, so solve for the input: start with these colours in linear light, render each key frame, measure the free sky near the four corners, multiply
+  each input channel by (original / rendered) in linear light, at most 0.6 to 1.7 per round, four rounds. In the copy the mean difference went 5.2, 2.4, 1.5, 1.2 (Lab). Write the solver as a script and its result as a data file.
+  Done when: mean difference at the corners under 2; `check` passes everything it passed before; `compare S01 S07 S10 S11 S15` looked at.
+- [ ] **T35 The trees, last pass.** (added from outside the loop by Claude, 26 December; tried in the same copy, `spruce` and `forest` pass) Look at f54 f96 f126 f300 large beside the original.
+  - Baubles hang inside the tree today and shine bright red (#8b1e30). In the original they are DARK wine red (#56001d), about 1.4 times larger and hang free at the tips. Ten per tree, one on each of the rows 9 8 7 6 5 4 3 2 1 5 (0 = the lowest
+    of the 12), at the branch whose direction is nearest to 0.4 + 2.4 b (b = 0 to 9; the second variant + 1.1); the ball's middle 0.045 further out than the tip and 0.035 below it; radius 0.060, 18 x 12 faces; a brown cap on top
+    (radius 0.014 to 0.017, 0.02 high). Colour #46001e, roughness 0.30, and a shade fill of their own of only 0.006: the usual 0.035 of `shadefill.js` lifts every dark red to a bright one.
+  - The snow cushions: upper half 1.25 times as high, lower half 0.5 times, the rim droops by 0.40 d2 (today 0.30), blending back to the old round form for the rows from height 1.0 to 1.4; surface unevenness 0.06; radius
+    (0.16 R + 0.043) x (0.72 to 1.2); the balls at the top 0.025 + 0.0030 j. Under every cushion below y 1.55 a skirt of 44 needles (single triangles, half width 0.011): roots 0.45 to 0.8 r out and 0.05 to 0.38 r below its middle,
+    +-1.7 rad round outward, drop 0.15 to 1.3, length 0.55 to 1.05 r, vertex colour from (0.6 0.65 0.55) at the root to (2.0 2.3 1.75) at the tip, each x 0.7 to 1.25.
+  - The inner body's picture: ground #1a1f18, 1500 strokes in #12160f #3a4136 #5f665a.
+  - How dark the needles are differs from shot to shot in the original. Per shot: haze near, haze far, factor on the colours of `fir` and `firIn` and on fir's emissiveIntensity: S03 25 900 0.76; S04 25 900 0.58; S05 12 420 1.15; S06 25 900 0.95;
+    S07 14 560 1.1; S09 25 900 0.9; S10 12 480 0.8; S11 18 700 1.05; all others 25 900 1.
+  Done when: `check` passes everything it passed before; the four stills looked at large: dark red balls hang free at the tips, cushions with green needles looking out below them.
+- [ ] **T36 Trousers that reach the boots, snow that fits the round things.** (added from outside the loop by Claude, 26 December; tried in the same copy) Look at f32 f34 f128 and f135 f141 f96 large.
+  - The trousers end 0.05 above the boot in every pose with a leg longer than 0.20 (`mg` in bridgeLegs): the snow shows between trousers and boots, 30 to 35 pixels at f32 to f35, 50 at f126 to f131, as if he came apart. With 0.012
+    the gap is closed and `feet` still passes (7 of 95; with 0 it fails).
+  - The ring of snow round the bauble and the snowman is as wide as the ball at a QUARTER of its height, but the ball meets the snow much further in (at 0.08 of its height: 0.54 of its radius). So the ring stands round it like a broken plate, with
+    a gap. For these two round ones take the outline where the thing crosses the snow line: cut its triangles at the height of its sink share and take the extent of the cut. The other things keep today's outline (`sits` fails for the house otherwise).
+  Done when: `check` passes everything it passed before, `feet` and `sits` too; the stills looked at large: no snow between trousers and boots, the ball sits right in the snow.
 - [ ] **T18e The closing map's trail and left tree column.** (split of T18 session 208) The lit trail reads as a
   thick white pipe where the original's is a thin rut with a warm thin light (f555-674; the `map` gate passes at
   wide 14, the original is 8), and the left tree column is sparse at the top where the original's runs unbroken.
