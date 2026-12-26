@@ -4372,3 +4372,15 @@ S14 f477 row width -> T21 review.
   soft line right at the lower edge, no dark patch beside or behind. The mat is gone.
 - Gotcha: the board's local length axis is X, width Z (boot toes along Z); the five points use local
   (0,0.015,0), (+-0.24,0.015,0), (0,0.015,+-0.11). Do not swap X/Z or the outline turns sideways.
+
+## s229 - T18c chosen over T15n2 (start of session)
+- Mechanical loop pick was T15n2 (first [~], unblocked when colour passed in T31). Chose T18c
+  instead: T15n2's remaining scope (per-shot sky colours, S02 light, colour mean) IS T18c's
+  remainder - T18c's text owns "set the colour at the horizon too" and S02's sun; pines were
+  already handed to T28 (done). All six T15n2 done-when gates (backdrop/colour/skin/cloth/things/
+  black) PASS in out/check-t18c-base.log (67/67); only its "compare S02 shows the same light"
+  visual item is open, and T18c's S02 shade+sun work is what closes it. Leaving T15n2 [~] for a
+  later session to tick after T18c lands.
+- Baseline for the session: out/check-t18c-base.log, all 67 pass (matches check-t31-run1.log).
+- An outside session runs a check in a /tmp copy (pid cwd /tmp/claude-.../scratchpad/view) -
+  that is Claude's T18c trial copy; this folder's check is unaffected.
