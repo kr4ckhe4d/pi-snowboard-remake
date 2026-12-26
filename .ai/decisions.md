@@ -5073,3 +5073,18 @@ S14 f477 row width -> T21 review.
   keeping the crumbs - the original's far track is a faint white crumbly ridge, verified against
   reference/frames/402.jpg upslope. check 67/67, S12 colour 4.8 -> 4.1; the solver run for <= 4
   is the only item left.
+
+## s268 (T42)
+- Ran the snow solver exactly as T42's last instruction says (S12 zeroed to factors 1, backup
+  out/snow-field-backup-s268.js): 55 s, S12 cells 2.87, check 67/67 with NO line moved (per-shot table identical
+  to baseline; only sub-0.1 jitter inside passing lines), so no shot's data reverted. strip S12 re-looked, even.
+- S12 colour stays 4.12 vs the task's <=4: the field is AT its solution (re-solve moved its median log 0.0015,
+  one value >0.05 of 3240) and the solver's ground mask excludes the tree-gap cells, so the field cannot close
+  it; the s267 expectation ("solver is the intended closer") was wrong. Decision: do not run the solver again
+  for S12, do not re-widen/re-darken the s262 shade band (that was the 6.0 lesson).
+- Diagnosed the residual with per-cell maps of the check's 9x16 colour grid: f426/435/444/450/454 carry it in the
+  upper-left forest wall (original dense dark wall vs remake sparser/brighter with bright snow between crowns,
+  +16..+31 L per cell); f393/399's are present/tree placement (gates pass). Tree geometry behind
+  trees/forest/skyline/pines/stay - split out as T48, which owns T42's colour clause; T42 stays [~] until T48
+  passes, then both tick. Reasoning: one task per session, and a tree-density fix risks five passing gates - it
+  deserves its own session with its own Done-when, not a blind grab inside T42.

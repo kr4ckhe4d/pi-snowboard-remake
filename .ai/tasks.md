@@ -3108,6 +3108,28 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   past every present and ends under his board, a soft white cloud with a blue shade beside him at the beanie, he passes behind the house, no line behind the board, the snow lies close to the house's walls.
   NOTE session 264: recon only, NO code changes yet - baseline `check` 67/67 (out/check-t42-base.log); S12a/S12b sheets
   looked at; the implementation plan (order of work, where each piece lives) is in .ai/handoff.md "Next step".
+  NOTE session 268: THE SOLVER RAN (the task's last instruction) - S12 zeroed to factors 1 (backup
+  out/snow-field-backup-s268.js, zero script out/zero-s12.mjs), scripts/solve-snow.mjs 55 s, S12 cells 2.87
+  (out/solver-s268.log); FULL check 67/67 with NO line moved (out/check-t42-s268.log vs -base.log; per-shot table
+  identical, only sub-0.1 jitter inside passing lines, so no shot's data reverted); strip S12 re-run and looked at,
+  even. S12 colour 4.12 vs the <=4 clause: NOT closable by the field - the field is AT its solution (the re-solve
+  moved its median log by 0.0015, one value >0.05 of 3240) and the forest shade band on the flat snow is the s262
+  calibration. The residual is the LATE LEFT FOREST WALL at f426-454: the original's dense dark wall (needles in
+  shadow, grey-lavender pillows, no bright gaps) vs the remake's sparser brighter wall with bright snow between
+  crowns; the check's 9x16 colour cells there sit +16..+31 L (cell maps in out/s268-*-pair.jpg, the starting pair
+  out/s268-426-topleft.jpg). Tree geometry behind the trees/forest/skyline/pines/stay gates - split out as T48,
+  which owns this clause. Everything else in the done-when holds (twelve frames re-looked in s267, 426/435/450 again
+  in s268). LEFT: T48's forest wall, then tick.
+- [ ] **T48 S12's late left forest wall: density, needle tone, the gaps between crowns.** (added from session 268
+  while closing T42's colour clause; diagnosed there with cell maps, not started) In f426 f435 f444 f450 f454 the
+  original's upper-left (x0-450, y0-360 of 720x1280) is a dense dark forest wall and the slope snow beside it lies
+  in its shade; the remake's wall is sparser - bright snow shows between the crowns, which the check averages as
+  +16..+31 L per cell - and its needles and snow pillows read lighter. The snow field cannot fix it (at its
+  solution; the ground mask also excludes the gap cells) and the forest shade band on the flat snow is the s262
+  calibration (do not re-widen or re-darken it; that was the S12 colour 6.0 lesson). Fix the WALL: tree
+  density/tone/place for the late S12 frames, without moving the trees/forest/skyline/pines/stay/black/backdrop/
+  shade lines. Done when: `check` passes everything it passes now AND S12 colour <= 4 AND f426 f435 f444 f450 f454
+  upper-left looked at large beside the original (start from out/s268-426-topleft.jpg); then tick T42 with it.
 - [ ] **T44 The presents he has already passed, in the background.** (added from outside the loop by Claude, 26 December; tried: all checks pass with it) In S04 to S08, S11 and S15 the original shows earlier presents and the 2026 gate small in the background; ours are missing or pop in and out. Place them by this table. Each entry: frame, x and y of the FOOT, width, in pixels of 720 x 1280.
   - S04: gift f78 288 735 200 | f80 385 732 186 | f82 430 727 180 | f84 515 725 178 | f86 623 722 175 | f88 780 722 174; banner2026 f78 340 640 229 | f80 357 640 225 | f82 376 638 222 | f84 417 637 217 | f86 478 637 215 | f88 577 636 211 | f90 682 637 211 | f94 784 632 212 | f102 770 590 190 | f108 688 575 178 | f114 578 563 164
   - S05: gift f126 850 716 112 | f128 728 716 112 | f130 617 714 112 | f132 520 714 112; banner2026 f126 785 680 196 | f128 597 680 196 | f130 497 680 196 | f132 400 680 196
