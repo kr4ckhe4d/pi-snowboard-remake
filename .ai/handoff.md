@@ -1,94 +1,92 @@
 # Handoff
 
-## Current state (session 265 end)
+## Current state (session 266 end)
 
-**T42 is PARTIAL: all seven pieces are implemented and the full check passes 67/67 with them in
-(out/check-t42-wip.log, commit d8f0b2a).** What is left is the LOOK calibration of the band, the
-twelve done-when frames, `strip S12` and the S12 snow solver. After T42: T47 (grey contact-ring
-slab), T19/T20 tree polish, T21, T44-T46, and finally T22.
+**T42 is still PARTIAL.** Baseline at session start was 67/67 (out/check-t42-s266-base.log,
+S12 colour 4.1 - the limit is 4, so the colour is NOT yet done). This session added band LOOK
+fixes and found the stray-wedge bug; NOTHING was re-checked with `check` at the end (context ran
+out) - run it first next session.
 
-What s265 did, in order:
+What s266 did, in order:
 
-1. Baseline was already 67/67 (out/check-t42-base.log, s264). Decoded the task's track length
-   table: it is the RIDER'S OWN arc-length position on the curve (out/t42-curve-probe.mjs - rider
-   scene pos -> hill via the inverse of forestMatrix WITH the /.z divide -> nearest point of the
-   66-spot Catmull-Rom curve; curve length L = 25.002; the table matches his projection within
-   ~0.1 at every table frame). So the band spans curve parameter [0, TRACK_END(f) - 0.05].
-2. ENDLESS LINE fixed in src/scene.js: the contact distance is now
-   `length(vec3(dTow, dAway, dCross))` with dAway = max(-dot(w,toCam),0)/0.05 (task's three
-   parts). No gate regressed (67/67).
-3. HIS WAY keys typed in src/shots/s12.js: pos 393/399/405/414 old + 417/420/423/429/432/435(new
-   -2.01 0 -21.84)/438/441/447/449 new + 426/444/450/454 kept; riderScale and boardScale the same
-   new track (1 to 420, 426 0.85, 429 1.021, 432 1.061, 435 1.037, 438 0.994, 441 0.875, 444 0.85,
-   454 0.85). fx.spray REMOVED (the powder replaces it).
-4. TRACK: src/hillview.js got TRACK_SPOTS/TRACK_COLS/TRACK_KIND_AT/TRACK_FAC/TRACK_CRUMB,
-   buildTrackData() (rows every 0.015, 12 columns, + = left of the way down = (dz,-dx), kind rows
-   mixed evenly, vertex colour q / q^1.04 / q^0.86, crumb strength, tangent, centreline `cen`) and
-   updateTrackBand(mesh, data, f, camera, bandEnd) (per frame: inverse of forestMatrix, hill
-   camera picture window [-170,890]x[-20,1400], depth > 0.05, scene depth <= 160, else y -50;
-   visible rows y 0.012). src/main.js builds the band mesh after the lips block: clone of the
-   ground material WITHOUT map/normalMap, vertexColors, polygonOffset -2/-4, DoubleSide,
-   receiveShadow, frustumCulled false; onBeforeCompile wraps the ground's and injects the crumb
-   block after #include <color_fragment> (attributes aTan/aStr/aCen); TRACK_END track = the task's
-   table, used minus 0.05; updated in the hillView branch of applyShot, hidden in the else.
-5. POWDER in src/effects.js: spray and sprayGrain pools 900/600 -> 4000 each; new branch in
-   update() gated mod.hillView && tf in [387,422]: 1500 puffs + 1200 + 180 grains, emission f388
-   -405 at the task's spot track, direction 20deg from +x towards -z +-30, dist (0.02+0.22 r^1.4)
-   eased 1-(1-u)^1.8 (grains x1.5), parabola 0.04-0.27 x (0.4+0.6 D/0.24), fade in 0.08 / out
-   from 0.72; every particle's hill place through the inverse forestMatrix + hillBasis + the
-   rule's factor s = (F1/depthH)*(dsScene/F2); spray pool uColor flipped to #fff0ec while the
-   powder runs (pure function of t). clamp01 added next to smooth01.
-6. BLUE SHADE: scene.js forest block gained the oval (pq from hill coords, smoothstep 0.45-1.25,
-   x (0.36 0.43 0.62)) times the new uniform uPowderShade; snowFx.powderShade handle; main.js
-   writes POWDER_SHADE = trackLinear([[389,0],[395,1],[405,1],[412,0.3],[422,0]]) in the hillView
-   branch, 0 otherwise. NOTE the GLSL: `hill` is a vec2 - its z component is hill.y.
-7. HOUSE ring footprint: in the lips block rx/rz/cx/cz became let and the house overrides
-   cx 0, cz 0.005, rx 0.28, rz 0.24 (walls x -0.28..0.28, z -0.235..0.245 of the model).
-8. Verified: stills f426/f435 clean (no console errors); the band winds past the presents and
-   ends under the board; the rider passes behind the house at 435 (compare out/t42-435-side.png:
-   his place matches the original's). Crumb bug found and fixed (see decisions s265): fa/fc must
-   be RELATIVE to the centreline (aCen); with absolute hill coords the mask died at zero. After
-   the fix the crumbs show as a faint crumbly line (out/t42-435-bandfix.png). Full check 67/67.
+1. Baseline check 67/67 (out/check-t42-s266-base.log).
+2. Band look calibration levers from s265's handoff: (a) crumb lump amplitude 1.8 -> 4.5 in the
+   main.js crumb block (the bright lumps saturate into a white crumbly line). Isolation renders
+   (out/s266-iso-B/C.png) proved the soft dark groove is PURELY the vertex-colour factor columns;
+   the original's extra width above the line (193->113 over 32 px) and its dark lower side are
+   SCENE SHADOW in the original - T21/T47 territory, not chased. Column ORDER kept (mirror lever
+   CLOSED: original reads dark-then-bright top-to-bottom like the current order).
+3. THE WEDGE/STICK BUG at f400-411 (a ~60 px straight bright line, later a dark wedge, next to
+   the board right side). Diagnosis chain (all via out/ evals): NOT rider/fx/trail/band-hidden
+   (those hide tests were INVALID - applyShot re-shows managed meshes every frame; use
+   material.colorWrite=false or shader patches to test); raycast said a band row near the hill
+   camera's vanishing region is mapped by the homography to a FAR garbage scene place
+   (measured (-27,-130) at 402) that the u,v window [-170,890]x[-20,1400] and the 160 m cap both
+   pass. Fixes now in src/hillview.js updateTrackBand + src/main.js:
+   - aEnd per-frame end fade: attribute aEnd (DynamicDrawUsage), written by updateTrackBand as
+     clamp((bandEnd - len)/0.25, 0, 1); shader mixes the vertex colour back out toward plain snow
+     (diffuseColor.rgb / max(vColor.rgb, 0.05) - NOTE r187 vColor is vec4) and scales the crumb by
+     it; also flat-up NORMALS added to the band geometry (without a normal attribute the band lit
+     with zero normals).
+   - hidden rows collapsed onto the NEXT visible row's (x,y,z) (two passes; tail rows after the
+     last visible row filled from the last visible place) so no vertical fin/sliver quads remain.
+   - near clip ds >= 0.25 in the scene camera.
+   - continuity kill: a visible vertex more than 20 m (squared 400) from the previous visible
+     vertex in vertex order is hidden. THRESHOLD 4 (2 m) killed the 402 wedge AND the whole 435
+     line; threshold 400 keeps the 435 line but the 402 wedge STILL SHOWS (the measured 130 m jump
+     should pass 400 - the row's position under the collapse passes must differ from the measured
+     one). UNRESOLVED - see Next step.
+4. Done-when frames looked at (composites out/dwNNN.jpg, original left + remake right): 396 (powder
+   cloud present, matches), 402 (clean after fixes except the wedge; powder + blue shade present),
+   408 (powder + shade present; rider sits slightly right of the original's, beanie behind him -
+   place gate is 0.7% so accepted), 435 (track line right of the house present with threshold 400;
+   rider behind the house correct). NOT looked at yet: 411 417 423 429 432 438 447 454.
+5. Still renders used samples 8. out/s266-*.png are the calibration crops.
 
-## Next step (exact): finish T42
+## Next step (exact)
 
-1. **CALIBRATE THE BAND LOOK** (src/main.js crumb block + hillview TRACK use): the original's
-   ridge (reference/frames/435.jpg, crop out/t42-435-orig4x.png) is a THIN (4-8 px) WHITE crumbly
-   line with dark crumb sides; mine (out/t42-435-bandfix.png) is a soft dark groove ~12 px with a
-   faint dashed crumb line below it. Levers, in order: (a) crumb amplitude - c is now
-   clamp(1.8 lump + 0.6 grain, -1.5, 1.5); the original's lump contrast is ~25-35%, try lump x2.5
-   and see; (b) the dark groove is too wide/soft - the task's factor rows are fixed, but the
-   column ORDER (+ = left of the way down) may be mirrored: try perp = (-dz, +dx) in buildTrackData
-   and compare which side the original's dark edge falls on at 435/444 (it is on the camera side
-   there); (c) the white top: q>1 columns are only 1.02-1.14 - if the ridge still reads dark, the
-   missing piece is the ridge's raised shape; do NOT add geometry (the task says painted) - instead
-   let the crumb lumps carry the white (they are the "sparse bright lumps").
-   Compare with `compare S12` and stills f402 f417 f429 f435 f447 (crops at 4x NEAREST).
-2. **THE TWELVE DONE-WHEN FRAMES** f396 f402 f408 f411 f417 f423 f429 f432 f435 f438 f447 f454:
-   stills at --samples 8..16 + PIL composite original (0,0) + still (720,0) -> out/dwNNN.jpg,
-   looked at large. Check: the track winds from the gate past every present and ends under his
-   board; the powder cloud + blue shade at the beanie (f396-408 - NEVER LOOKED AT YET); he passes
-   BEHIND the house (head over the left roof half, chimney in front, f432-438); no line behind the
-   board; the snow lies close to the house's walls (f444-463, the T47 grey pit should be smaller
-   now - if a grey slab still shows, that is T47's).
-3. **strip S12** (even, nothing jumps or pops).
-4. **S12 snow solver**: zero S12's `data` in src/snow-field.js to factors 1 (backup in out/),
-   run scripts/solve-snow.mjs (~52 s, three rounds), then FULL check (timeout 300, foreground).
-5. Done-when of the task: S12 colour <= 4 and the twelve frames above looked at. Then tick T42.
+1. RUN `node tools/film.mjs check > out/check-t42-s267.log 2>&1; tail -3` FIRST (67/67 expected;
+   the band changes could move gates).
+2. SETTLE THE WEDGE: in-page (eval) at 402 print, for rows 1370-1378, each column's (x,y,z,aEnd)
+   with the CURRENT threshold 400 in place; find why the jump kill does not fire (compare vertex
+   order: the kill compares consecutive VERTEX indices i-1 (row r col c+1 etc) - the garbage may
+   enter via a column step, not a row step). Likely correct rule: per ROW compute the median of
+   its 12 visible scene places, and hide a row whose median jumps > 5 m from the previous row's
+   median; or kill rows whose scene place is > 30 m from the previous visible row's place in the
+   SAME column. Then verify 402 clean AND 435 line present (stills f402 f435, crops
+   out/s266-402-thr20.png / -435-thr20.png are the current compare targets).
+3. THE TWELVE DONE-WHEN FRAMES f396 f402 f408 f411 f417 f423 f429 f432 f435 f438 f447 f454:
+   composites out/dwNNN.jpg exist for 396-438 (stills predate the wedge fix for 411+ - re-render
+   after step 2). Look at the rest large: track winds from the gate past every present and ends
+   under his board; powder + blue shade at the beanie (396-408 done); BEHIND the house at
+   432-438 (head over left roof half, chimney in front); no line behind the board (the wedge!);
+   snow close to the house walls at 444-463 (grey slab = T47's, not this task's).
+4. `strip S12` (even, nothing jumps).
+5. S12 snow solver: zero S12's `data` in src/snow-field.js to factors 1 (backup in out/), run
+   scripts/solve-snow.mjs (~52 s), then FULL check (timeout 300, foreground). S12 colour must be
+   <= 4 (was 4.1; the solver re-run is the intended closer).
+6. Then tick T42.
 
 ## Verification state
 
-- out/check-t42-wip.log = s265 end: 67/67 PASS with ALL T42 changes in (contact shade, keys, band,
-  powder, blue shade, house ring). out/check-t42-base.log = s264 baseline, same numbers.
-- out/t42-435-side.png (original vs remake f435), out/t42-435-ridge.png / -orig4x.png /
-  -band4x.png / -band6x.png / -bandfix.png (band crops), out/t42-curve-probe.mjs (node).
+- out/check-t42-s266-base.log = s266 start, 67/67, S12 colour 4.1.
+- out/check-t42-wip.log = s265 end 67/67. out/check-t42-base.log = s264 baseline.
+- Composites: out/dw396/402/408/435.jpg looked at; dw411/417/423/429/432/438/447/454 exist but
+  are STALE (pre-wedge-fix stills) - regenerate.
+- Crops: out/s266-435-thr20.png (line present), out/s266-402-thr20.png (wedge present),
+  out/s266-435-nocont.png (line with continuity off), out/s266-iso-B/C.png (isolation).
 
 ## Carry-forward gotchas (still apply)
 
-- **T42 crumb block: fa/fc RELATIVE to the centreline (aCen attribute); absolute hill dot products
-  kill the mask. GLSL `hill` is vec2 (z is .y). The band mesh is found in-page by
-  material.polygonOffset === true && side === 2. eval's seek is window.__film.seek (not global).
-  TRACK_END (main.js) = task table, used minus 0.05; curve L = 25.002; band = parameter [0, end].**
+- **T42 crumb block: fa/fc RELATIVE to the centreline (aCen attribute). GLSL `hill` is vec2 (z is
+  .y). r187 vColor is vec4. The band mesh is found in-page by material.polygonOffset === true &&
+  side === 2. eval's seek is window.__film.seek. TRACK_END (main.js) = task table minus 0.05;
+  curve L = 25.002; band = parameter [0, end]. HIDE TESTS: applyShot re-shows managed meshes
+  (band visible, rings, rider parts) every frame - test by material.colorWrite=false or shader
+  patch, never by .visible (it is reset on the next seek). Raycast face.a/b/c ARE vertex ids
+  (do not index the index buffer with them).**
+- **T42 wedge (open): see Next step 2. Threshold 400 in the continuity kill; 4 killed the 435
+  line too. The wedge is a homography-garbage row (far place passing the window + 160 m cap).**
 - **T41: shade edge = table edge - 1.6 with multiplier (0.32 0.42 0.58); ray-missing presents clamp
   at 160 m, off-picture ones wait; crouch 454 = 0.78; behind x0.4/x0.3 at 414/426 accepted. Do not
   "fix" the homography (exact), the /.z normalisation, or the Matrix3 row-major set() (no transpose
@@ -171,13 +169,12 @@ S12's field to factors 1 first, backup in out/). Last run: s263, S12 cells 2.92
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-t42-wip.log (67/67, s265), out/check-t42-base.log (67/67, s264),
-  out/check-t41-r4.log, out/solver-s263.log, out/snow-field-backup-s263.js.
-- out/t42-435-side.png, out/t42-435-ridge.png, out/t42-435-orig4x.png, out/t42-435-band4x.png,
-  out/t42-435-band6x.png, out/t42-435-bandfix.png - band calibration crops.
-- out/t42-curve-probe.mjs (node) - curve/rider-projection probe; out/dwNNN.jpg - older done-when
-  composites (nine T41 frames); shots/strip/S12.jpg (stale, pre-T42).
-- out/crop435-line.png, out/crop444-housebase*.png, out/crop459-housebase*.png - older residuals.
+- out/check-t42-s266-base.log (67/67, s266 start), out/check-t42-wip.log (67/67, s265),
+  out/check-t42-base.log (67/67, s264), out/solver-s263.log, out/snow-field-backup-s263.js.
+- out/dw396.jpg dw402.jpg dw408.jpg dw435.jpg (looked at), dw411/417/423/429/432/438/447/454.jpg
+  (STALE - re-render after the wedge fix); out/s266-435-thr20.png, out/s266-402-thr20.png,
+  out/s266-435-nocont.png, out/s266-iso-B.png, out/s266-iso-C.png, out/s266-win4x.png.
+- out/t42-curve-probe.mjs (node) - curve/rider-projection probe.
 
 ## Measurement loop (carry forward)
 
@@ -219,6 +216,8 @@ S12's field to factors 1 first, backup in out/). Last run: s263, S12 cells 2.92
   the grey slab at the house foot IS the ring (T47, the house footprint override is in but NOT yet
   looked at); the unlit ribbon text is the model's colour.
 - s265: the crumb mask with ABSOLUTE hill coords: CLOSED (aCen relative coords in).
+- s266: band mirror lever CLOSED (order kept); band groove softness = scene shadow, T21/T47;
+  .visible hide tests INVALID (applyShot re-shows); raycast face.a/b/c are vertex ids.
 
 ## Blocked / not to re-prove (carry forward)
 
@@ -232,4 +231,5 @@ S12's field to factors 1 first, backup in out/). Last run: s263, S12 cells 2.92
 - T15t residuals and label-gate gotchas: decisions s200-s203; T29 close s206; T17 music s207; T18
   review + face fix s208; s210-s241 in decisions.md; s242 = T37 recon; s246 = T37 closed; s250 =
   T38; s252/s253 = T39; s254 = T43; s256 = T40; s257/s258 = T18e; s259-s262 = T41; s263 = T41
-  closed + T47 opened; s264 = T42 recon; s265 = T42 pieces in.
+  closed + T47 opened; s264 = T42 recon; s265 = T42 pieces in; s266 = T42 band look + wedge
+  investigation.
