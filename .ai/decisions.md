@@ -3618,3 +3618,26 @@ final fix commit).
   f463 x640 (my decor tree row edge is where the original has open snow - T15o/T06 decor, and
   backdrop margin is 1), and possibly f258 x300 if the curve's dip pushes its 10.7 over the
   15.75 cap. 13 empty places are the fixable set.
+
+## s190 (T15z-a partial)
+
+- Built the track fitter: scripts/t15za-fit.py + out/t15za-cams.json (camera projection/world
+  matrices dumped for all 10 gate frames in ONE eval call; projection verified exact to ~2 px
+  against the unprojected gate points). LM fit of the world control points per segment against
+  per-gate residuals (mean_y-gy)/6, slope/0.08, coverage, min-control-spacing 0.5 m and a weak
+  pull-to-typed prior. ALL segments now fit screen-horizontal at their gates (residual norm
+  0.05-5.9): S09m (258 row), S09b (264 dash), S10, S14A/B/C, S15. Fitted points typed into
+  s09/s10/s14/s15 (s09 = main row + 264 dash, two segments; s14 = three cross-fading segments,
+  C stops at 485 so f487 keeps its passing snow).
+- effects.js: the carve groove now yields to an authored track only WHILE one is on screen
+  (`absActive`), so S15's carve from f507 survives its 497-506 track window.
+- DIAGNOSIS of why the dips still do not move (16 misses, same as s189): a FLAT ribbon on the
+  snow at the shallow camera pitch (~8 deg in S09/S14/S15) projects to only ~2-4 px of vertical
+  screen extent (w * sin(pitch) * px/m ~ w*16.7 px), and the furrow texture's dark core (alpha
+  ~0.5, v 0.25-0.75) is washed out by the 8-column averaging -> dips 0-4 no matter the fit.
+  The original's band at 477 x300 is ~7 px and 29 RGB units darker (185 vs 214). Widening
+  w 0.24 -> 0.8 moved a few places (477 x300 1.2->3.2, 477 x600 1.6->4.0, 471 x560 0.4->1.7)
+  but not enough. ALSO: at 264 x60 my window has a near-black region (L~21) at rows 20-38
+  (y 529-547) ABOVE the band - identify it (snowman shadow? rider? decor?) - it kills the
+  "bright band above" condition and is why 264 x60 stays 0.2 even with the dash rendering at
+  (40-82, 556).

@@ -7,6 +7,23 @@ import { track, trackLinear } from "../timeline.js";
 export default {
   id: "S14",
   cast: ["rider", "wreath", "house"],
+  // T15z-a: the track he has left - three short world curves, one per gate cluster (the gate
+  // places of f471/f477/f483 scatter by metres between frames, so one curve cannot be
+  // screen-horizontal through all of them; scripts/t15za-fit.py fitted each cluster). The
+  // windows cross-fade through the 2-mesh pool; C stops at 485 so f487 (already passing)
+  // keeps the snow it has
+  fx: {
+    groove: {
+      abs: [
+        { f0: 464, f1: 475, xf: 2, w: 0.8, op: 1.0,
+          p: [[-2.77, -23.655], [1.215, -22.68], [1.803, -22.344], [6.402, -21.208], [9.007, -19.194]] },
+        { f0: 473, f1: 482, xf: 2, w: 0.8, op: 1.0,
+          p: [[-2.961, -26.552], [-0.959, -25.152], [0.958, -24.802], [3.069, -24.258], [4.447, -23.401], [7.41, -23.143], [10.05, -21.169]] },
+        { f0: 480, f1: 485, xf: 2, w: 0.8, op: 1.0,
+          p: [[-2.114, -25.491], [-0.81, -26.501], [0.329, -26.786], [2.557, -27.4], [3.403, -28.71]] },
+      ],
+    },
+  },
   fov: 36,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)

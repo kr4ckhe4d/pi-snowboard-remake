@@ -481,6 +481,7 @@ export function makeEffects() {
     // T15z-a: the authored track curves (G.abs) first - they are the track he has left, one
     // smooth world curve per window; the samplePath groove below is the carve behind the board
     const segs = G && G.abs;
+    let absActive = false;
     if (segs) {
       let used = 0;
       for (const sg of segs) {
@@ -490,6 +491,7 @@ export function makeEffects() {
           ? smooth01((tf - sg.f0) / xf) * (1 - smooth01((tf - (sg.f1 - xf)) / xf))
           : (tf >= sg.f0 && tf <= sg.f1 ? 1 : 0);
         if (env <= 0.01) continue;
+        absActive = true;
         const ctr = curveCenters(sg.p, M + 1);
         const mesh = absPool[used++];
         ribbonVerts(mesh.geometry.attributes.position.array, ctr, M + 1, sg.w ?? 0.22);
@@ -500,7 +502,9 @@ export function makeEffects() {
       }
       for (let i = used; i < 2; i++) absPool[i].visible = false;
     } else for (const m of absPool) m.visible = false;
-    if (riderVisible && G && !G.abs && samplePath && tf >= (G.f0 ?? -1e9) && tf <= (G.f1 ?? 1e9)
+    // the carve groove behind the board yields to an authored track while one is on screen
+    // (S15's track window 497-506 ends before its carve starts at 507, so both survive)
+    if (riderVisible && G && !(G.abs && absActive) && samplePath && tf >= (G.f0 ?? -1e9) && tf <= (G.f1 ?? 1e9)
       && !(G.off && tf >= G.off[0] && tf <= G.off[1])) {
       // a sample behind the camera plane would stretch its ribbon segment across the whole
       // screen (S12's high dive looks back along the path), so stop at the camera

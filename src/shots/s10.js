@@ -20,7 +20,17 @@ export default {
   id: "S10",
   // T15: spray at the turn (327), the take-off burst (345) and the glittering cloud of the spin
   fx: {
-    groove: { w: 0.5 },
+    // T15z-a: the track he has left - one smooth world curve through the unprojected track
+    // places of f300/f342/f345 (scripts/t15za-fit.py fitted the control points so the band is
+    // screen-horizontal at each gate); it yields to the carve groove only while it is on screen,
+    // and the carve is null inside the spin jump anyway
+    groove: {
+      w: 0.5,
+      abs: [{
+        f0: 273, f1: 348, xf: 3, w: 0.8, op: 0.9,
+        p: [[-7.608, -12.847], [-4.536, -9.203], [-2.348, -8.814], [-0.93, -7.39], [1.486, -7.914], [0.584, -9.889], [4.043, -14.022], [4.605, -17.397], [5.712, -19.491]],
+      }],
+    },
     // T15f: push 0.9 not 2.0 - at push 2.0 the straight-line extrapolation of a turning
     // rider laid a 4 m soft band across the snow (seen: board 28-31% at 330/332); the
     // original's turn spray is a few grains at the tail of the board

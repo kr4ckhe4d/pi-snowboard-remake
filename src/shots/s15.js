@@ -10,7 +10,16 @@ export default {
   fx: {
     // T15f: the original's furrow is only seen from f507 on (smooth snow before); the ribbon
     // used to stand in front of the rider as white spikes from f498 and cover the board at 502
-    groove: { w: 0.5, f0: 507 },
+    // T15z-a: the track he has left before the hop - one world curve through the unprojected
+    // track places of f504 (scripts/t15za-fit.py); its window ends at 506 so the carve groove
+    // from f507 on is untouched
+    groove: {
+      w: 0.5, f0: 507,
+      abs: [{
+        f0: 497, f1: 506, xf: 2, w: 0.8, op: 0.9,
+        p: [[-4.108, 18.726], [-2.468, 16.755], [0.784, 15.544], [1.957, 15.174], [7.434, 12.067], [9.985, 9.545]],
+      }],
+    },
     // T15f: ground - without it the crumbs extrapolated backwards from the AIRBORNE anchor of
     // the fly-past and stood as white dots in the sky at 511-516 (the original's are the kick-up
     // of the hop landing, at the snow)
