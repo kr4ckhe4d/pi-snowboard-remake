@@ -1303,10 +1303,16 @@ function updateNeckTube(rider) {
   pos.needsUpdate = true;
   tube.geometry.computeVertexNormals();
 }
+// T36: the margin above the boot top on the long legs (L > 0.20), per shot. 0.05 was the fitted
+// value (T15y s150); in S02 and S05 the snow showed between trouser and boot as a white gap
+// (30-35 px at f32-f35, 50 at f126-f131), he read as coming apart - there 0.012 closes the gap
+// and `feet` passes. Everywhere else 0.012 puts the cuff over the boot from the high cameras of
+// S03/S10/S15 (feet a at f54/f348, the cream spray cells at f512), so those keep 0.05.
+export const TROUSER_MG = { S02: 0.012, S05: 0.012 };
 // useBase: place the hip anchors in the boot-line frame unifyRider stored (the legs stay with the
 // board while the chest turns the jacket over them); without it the anchors sit where the body
 // channels put them (the first call of applyShot, and every shot without a chest key)
-export function bridgeLegs(rider, useBase) {
+export function bridgeLegs(rider, useBase, mgLong = 0.05) {
   const LMAX = LEG_LEN * 1.12;
   rider.root.updateMatrixWorld(true);
   const ud = rider.root.userData;
@@ -1368,11 +1374,13 @@ export function bridgeLegs(rider, useBase) {
       // (exact-span measured WORSE on the gate: meeting the boot lets the cuff cover the boot
       // top, 9/96 vs 8/96 - out/check-t15y-r3.log.)
       // T15y s150: on the long legs (L > 0.20, the near-straight crouch of S10's spin and S12's
-      // wreath crouch) the hem stops 0.05 above the boot top instead of 0.02: at f444 that is the
+      // wreath crouch) the hem stops above the boot top instead of 0.02: at f444 that was the
       // last point of the boots the jacket's hem was still shadowing (feet-probe: a 0.64 -> 0.653);
       // the short folded legs keep 0.02, where the strip between cuff and boot IS the visible
-      // trouser (f114/f174 lose their strip when it grows).
-      const mg = L > 0.20 ? 0.05 : 0.02;
+      // trouser (f114/f174 lose their strip when it grows). T36: the margin on the long legs is
+      // per shot (TROUSER_MG) - 0.012 in S02/S05 where the snow showed between the two, 0.05
+      // elsewhere where 0.012 puts the cuff over the boot from the high cameras.
+      const mg = L > 0.20 ? mgLong : 0.02;
       const sy = Math.max(0.12, (Math.min(L, LMAX * 1.02) - mg) / LEG_LEN);
       // T18g: the widening stops at 1.12 - at 1.3 the folded trouser poked past the jacket's side
       // as a white wedge over the boots (feet gate)
@@ -1386,8 +1394,8 @@ export function bridgeLegs(rider, useBase) {
       lg.quaternion.setFromUnitVectors(_DOWN, _bd.multiplyScalar(1 / L));
       // T15w2: same fifth-of-length floor as the base branch; T15y: same widening when folded
       // T15y s149: same reach cap as the base branch (end above the boot top in the deep fold)
-      // T15y s150: same 0.05 margin on the long legs as the base branch
-      const mg = L > 0.20 ? 0.05 : 0.02;
+      // T15y s150: same margin on the long legs as the base branch (T36: TROUSER_MG per shot)
+      const mg = L > 0.20 ? mgLong : 0.02;
       const sy = Math.max(0.12, (Math.min(L, LMAX * 1.02) - mg) / LEG_LEN);
       const sxz = sy < 0.45 ? Math.min(1.12, 1 + 0.7 * (0.45 - sy)) : 1;
       lg.scale.set(sxz, sy, sxz);

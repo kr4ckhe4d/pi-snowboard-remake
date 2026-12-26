@@ -4599,3 +4599,30 @@ S14 f477 row width -> T21 review.
   pines 2 of 15, streaks 2 of 15, spruce quarters 0.72 0.34 0.32 0.23, colour 8.9/15.5 all pass.
 - Done-when stills f54 f96 f126 f300 looked at large (out/t35-doneA/B.png): dark wine balls hang
   free at the tips, dome cushions with green needle fringe below them.
+
+## Session 241 - T36 trousers to the boots, snow ring cut at the snow line
+
+- TROUSER MARGIN PER SHOT (deviation from the task's uniform 0.012): `TROUSER_MG = { S02: 0.012,
+  S05: 0.012 }` in capybara.js, passed by applyShot as bridgeLegs' third argument (default 0.05).
+  The task's trial said uniform 0.012 keeps `feet` at 7 of 95; in THIS environment uniform 0.012
+  reads 9 of 95 (f54 boots 62%, f348 60% - the cuff's round cap over the boot top from the high /
+  far cameras of S03/S10) and adds the f512 spray cell (cream cuff pixels in the spray window).
+  Two cuff tapers (0.45 from -0.09; 0.50 below the cap equator) were tried: the first fixed f54
+  but broke f114's trouser strip (b 0.11) and left f348 at 64; the second fixed neither - both
+  REVERTED. The gap the task names (f32-f35, f126-f131) lives only in S02/S05, so those two shots
+  get 0.012 and every other shot keeps the fitted 0.05: check 67/67, feet back to the baseline
+  7 of 95, spray back to 3 of 20, and the done-when stills f32 f34 f128 show no snow between
+  trouser and boot.
+- SNOW RING OUTLINE for the two round things (main.js lips build): bauble and snowman now cut
+  every triangle at the snow line - the sink height, SINK_SHARE * (bb.max.y - min(0, bb.min.y)) in
+  the baked frame, where the snow line sits at s*thingH above the lowest point - and take the
+  extent of the cut (vertices on the plane plus edge crossings); the other six things keep the
+  lowest-quarter outline (the house's flat foot would sink its ring out of `sits`). The quarter
+  outline was ~0.31 on the bauble against ~0.20 at the snow line: the ring stood round the ball
+  like a broken plate (f96 f138 f141 before/after in out/t36-*-before/after.jpg).
+- MEASUREMENT GOTCHA: the FEET probe extracted from film.mjs for standalone iteration
+  (out/t36-feet*.js: `eval(FEET(frames))` - the template stringifies fs ITSELF, and the eval tool
+  mangles returned arrays, so end the probe with JSON.stringify) disagrees with check's own FEET
+  run on several frames (f54 84.6% vs check 62%, f240 95.8/0.80 vs 81/0.07) at the same code:
+  check's page state before the probe changes what it reads. Trust a full check for feet/spray
+  calls; use the standalone only for relative moves on one frame.

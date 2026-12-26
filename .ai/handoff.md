@@ -1,47 +1,52 @@
 # Handoff
 
-## Current state (session 240 end)
+## Current state (session 241 end)
 
-**T35 is DONE, ticked `[x]`. `node tools/film.mjs check` = 67/67** (out/check-t35-r6.log):
-backdrop 70 of 359 (cap 71; the four T35 sky-low misses are open except S09 f249, which is an
-old-budget miss inside the cap), forest 0.79, skyline S01 8.0% (the one allowed miss, cap 11),
-pines 2 of 15, streaks 2 of 15, spruce outline 0.028 quarters 0.72 0.34 0.32 0.23 swing 0.14,
-colour 8.9 worst 15.5, stay 1 miss, errors none, player 60. The four done-when stills f54 f96
-f126 f300 were looked at large beside the originals (out/t35-doneA.png, out/t35-doneB.png):
-dark wine balls hang free at the tips, dome cushions with green needle fringe below them.
-Known look residuals at those stills (not T35's, do not chase blind): S03 f54 framing/gift size
-is a pre-existing camera residual; my S04 giant reads dome-cushions with dark gaps where the
+**T36 is DONE, ticked `[x]`. `node tools/film.mjs check` = 67/67** (out/check-t36-r4.log), every
+gate at its session-start value: colour 8.9 worst 15.5, backdrop 70 of 359 (cap 71), sits 66/66,
+feet 7 of 95, spray 3 of 20, ground 2/242, boots 259/259, place/size/forest/skyline/pines/streaks
+as at T35. The six done-when stills f32 f34 f128 f135 f141 f96 were looked at large
+(out/t36-done-0032/0034/0128/0135/0141/0096.jpg): no snow between trousers and boots, the bauble
+and the snowman sit right in the snow (the broken-plate flange and its gap are gone; before/after
+crops out/t36-*-before.jpg / *-after.jpg).
+
+What session 241 changed (all in this repo, written from the task texts):
+- `src/main.js`: the snow ring of the two ROUND things (bauble, snowman) is built by cutting every
+  triangle of the thing at the snow line - `cutY = SINK_SHARE[name] * (bb.max.y - min(0, bb.min.y))`
+  in the baked (load-time) frame, where the sink puts the snow - and taking the extent of the cut
+  (vertices on the plane + edge crossings, indexed and non-indexed); the other six things keep the
+  lowest-quarter outline (`sits` fails for the house otherwise). The quarter outline was ~0.31 on
+  the bauble against ~0.20 at the snow line, so the ring stood round it like a broken plate.
+- `src/models/capybara.js`: `export const TROUSER_MG = { S02: 0.012, S05: 0.012 }`;
+  `bridgeLegs(rider, useBase, mgLong = 0.05)` - the margin above the boot top on the long legs
+  (L > 0.20) is per shot; `src/main.js` applyShot passes `TROUSER_MG[mod.id] ?? 0.05` to both
+  bridgeLegs calls. The snow gap of 0.05 showed only in S02/S05 (f32-f35, f126-f131); uniform
+  0.012 fails `feet` at f54/f348 and adds the f512 spray cell HERE (decisions s241).
+- No geometry taper: two cuff tapers were tried and REVERTED (decisions s241).
+
+Known look residuals at the T35 stills (not T36's, do not chase blind): S03 f54 framing/gift size
+is a pre-existing camera residual; the S04 giant reads dome-cushions with dark gaps where the
 original's are plumper round pillows (the T35 spec shape); my needles read red-brown-grey where
 the original's read green (measured patch f96: orig Lab 39/-3.9/5.8 vs mine 34/+4.2/4.5; the
 greener-albedo lever was tried twice and REVERTED both times because backdrop went 73 -> 74 -
 it is now worth ONE retry with a full check, since the crown is open again).
 
-What session 240 changed (all in this repo, written from the task texts):
-- `src/models/tree.js`: the cushion skirts (44 needles under every cushion with y < 1.55) draw
-  from their OWN stream `srng = makeRng(variant ? 401 : 397)` instead of `trng` - on trng they
-  shifted every cushion and tuft after the first per tree and closed four sky-low gaps. The skirt
-  is also biased to hang UNDER the cushion: az +-1.0 (spec +-1.7), rr 0.3-0.55 r (0.45-0.8),
-  drop 0.7-1.4 (0.15-1.3), L 0.4-0.75 r (0.55-1.05) - a documented deviation (decisions s240),
-  gate-driven. Everything else from session 239 is unchanged (ten wine baubles #46001e @0.30 with
-  brown caps at the tips on rows 9 8 7 6 5 4 3 2 1 5, cushion 1.25 up / 0.5 down per-vertex
-  squash + 0.40 rim droop, inner body canvas #1a1f18, TREE_SHOT per-shot haze+factor via
-  applyTreeShot, `?notrees=1` bisect handle).
-- `src/shots/s01.js`: centre tree (p [-0.6,-16]) sx 0.71 -> 0.64 (its fir+bauble fringe covered
-  the f31 sky-low point; f31 10.1 -> 6.3).
-- `src/background-data.js`: BG S09 trees entries 1 and 7 half x0.72 ([-7.76,16.22,3.2] and
-  [-1.03,12.31,2.45]) - their mid-height fringe closed the f240/f249 gap.
-- `src/main.js`: `window.__dbg` now also carries `bgCache` (debug handle for raycasts).
-
 ## Next task
 
-**T36** (first `[ ]`): trousers that reach the boots (trousers end 0.05 above the boot where the
-leg is longer than 0.20; with 0.012 the gap closes and `feet` still passes), and the snow ring
-round the bauble and snowman takes its outline where the thing crosses the snow line (cut the
-triangles at the sink height and take the extent of the cut; the other things keep today's
-outline or `sits` fails for the house). Done when: check passes everything it passed before,
-`feet` and `sits` too; stills f32 f34 f128 and f135 f141 f96 looked at large: no snow between
-trousers and boots, the ball sits right in the snow. Read its text in tasks.md before planning;
-T37 (shade re-fit) and T38/T39/T18e (the closing map in three parts) come after.
+**T37** (first `[ ]`) - REPLACED MID-SESSION BY THE OUTSIDE LOOP (commit 6009946): the old
+"re-fit the shade blobs" plan is dead; the new text is "The snow: its colours, its lumps, its
+glints" - a picture-space colour field (6 x 15 log control points, cubic B-spline, linear in time,
+keys every 6 frames S01-S15, no field in S16/S17) replacing every shades.js ellipse except S02's,
+a solver scripts/solve-snow.mjs (three rounds of --samples 4 stills, expected end mean Lab 2.4-
+7.9 per shot), the sky-light shadow strength 0 in S01-S15 (the brown stain at f169/f512), weaker
+grain, brightness lumps (four folded noise bands, per-shot strengths), glints (camera-distance
+density, picture-space dot size), and gate-post snow heaps as mounds in a ground clone. Read its
+full text in tasks.md before planning - it is seven numbered steps and a solver spec. Done when:
+`check` passes everything it passed before, `backdrop` at most 45 wrong places and the average
+colour at most 7.5; f9 f108 f150 f200 f370 f506 looked at large beside the original: the same
+white, the same soft shade, small crisp dents, a few sharp glints, no brown stain, mounds instead
+of plates. THEN T38/T39/T18e (the closing map in three parts: light+trees, flight+presents,
+furrow+stars) - read their full texts in tasks.md.
 
 ## The backdrop budget, how it is spent now (do not reopen blindly)
 
@@ -56,14 +61,22 @@ gate's own sampler - trust a full check for the final call).
 ## Measurement loop (carry forward)
 
 - `node tools/film.mjs check` authoritative, ~2 min, foreground, timeout 300, write to
-  out/check-*.log. Last full set: 67/67 (out/check-t35-r6.log). After every commit batch re-read
+  out/check-*.log. Last full set: 67/67 (out/check-t36-r4.log). After every commit batch re-read
   git log AND the task texts.
 - `node tools/film.mjs still fN --samples N` (writes shots/still/NNNN.jpg, 4-digit);
   `compare Sxx [--zoom rider]`; `strip Sxx`; `object gift|tree|...`; `eval "<js>" --t 2.0` (ONE
-  expression, wrap multi-statement in an async IIFE); `check --query notrees=1`.
+  expression, wrap multi-statement in an async IIFE; the eval tool MANGLES returned arrays - end
+  the probe with JSON.stringify); `check --query notrees=1`.
 - **In-page pixel reads**: after `await window.__film.seek(t, {samples})`,
   `canvas.getContext("webgl2").readPixels(x, H-1-y, 1, 1, ...)`; for the gate's measure read a
   48x48 block and take per-channel medians (out/t35-med.js, out/t35-pts.py replica).
+- **The FEET probe standalone** (out/t36-feet.js recipe): extract `const FEET = (fs => ...)` from
+  tools/film.mjs with a regex, `eval` it in node with `const FPS = 30` in scope, call
+  `FEET(framesArray)` (the template stringifies fs ITSELF - passing a JSON string iterates
+  CHARACTERS), then patch the tail to `return JSON.stringify(out)`. BUT it disagrees with check's
+  own FEET run on several frames at the same code (f54 84.6% vs check 62%, f240 95.8/0.80 vs
+  81/0.07) because check's page state before the probe changes what it reads: trust a full check
+  for feet/spray verdicts; use the standalone only for relative moves on one frame.
 - **Raycasts**: THREE ignores `object.visible` on ancestors - filter the chain yourself;
   `rc.params.Points.threshold = 1e-6`; `rc.camera = camera`. Part identity: fir = MeshStandard
   with map (sprig tex); snow = standard + vertexColors; bauble = standard #46001e; firIn =
@@ -82,7 +95,8 @@ gate's own sampler - trust a full check for the final call).
   t15za-*, t15zb-*, pines-replica, t18h-fit, solve-shade, solve-sky, t18g-joined-*, t18g-*-eval,
   t34-corner-probe); check-music.mjs; spruce-gate.js; gen-backgrounds.mjs; t18b-strip-decor.mjs.
   s240 added out/t35-pts.py (4-point replica), out/t35-med.js, out/t35-skirt.js, out/t35-inst.js,
-  out/t35-inst2.js (per-instance zeroing), out/t35-doneA/B.png (done-when sheets).
+  out/t35-inst2.js (per-instance zeroing), out/t35-doneA/B.png; s241 added out/t36-feet*.js
+  (FEET standalone), out/t36-probe*.js, out/t36-done-*.jpg.
 - check.json conventions: skyline y in 360x640 space; forest masks 18x32 cells of 40 px over
   720x1280; PIL sky masks (B-R>14) LEAK into shaded white domes - trust check.json. The backdrop
   rule's printed list is a MEDIAN PER (shot, cell) GROUP - diff runs with the group frame lists.
@@ -139,10 +153,11 @@ gate's own sampler - trust a full check for the final call).
   saturated pair.
 - S12's tree group is STATIC in world (userData.static); the S12 HILL turns - keep that split.
 - LIPS/RINGS: keep out of measured groups; frustumCulled=false, receiveShadow=true; ring inner
-  radius from lowest-quarter footprint at LOAD; uv = world xz/800. Rings carry a CLONE of the
-  ground material (`ringMat`, vertexColors on, shared onBeforeCompile) + a vertex-colour dark
-  line - keep the clone's onBeforeCompile. The clone's colour is synced from the ground every
-  shot in applyLight (main.js `if (ringMat) ringMat.color.copy(ground.material.color)`).
+  radius from the thing's outline AT LOAD (quarter for six things, the snow-line triangle cut for
+  bauble/snowman - T36); uv = world xz/800. Rings carry a CLONE of the ground material
+  (`ringMat`, vertexColors on, shared onBeforeCompile) + a vertex-colour dark line - keep the
+  clone's onBeforeCompile. The clone's colour is synced from the ground every shot in applyLight
+  (main.js `if (ringMat) ringMat.color.copy(ground.material.color)`).
   uShadeCol is a SHARED handle (scene.js `shadeCol`, default (0.345,0.46,0.69)) written by
   setShade(id, col) from mod.shadeCol - per-shot tints go through mod.shadeCol.
 - THE ALIKE GATE IS THE CONTRACT for thing albedos; change ONE thing albedo at a time, let a
@@ -179,9 +194,16 @@ gate's own sampler - trust a full check for the final call).
   sun disc back to the left or to x345.
 - The old S02 shade list is CLOSED: the seven hand-typed blobs + shadeCol are the contract;
   solve-shade.mjs skips S02 forever.
+- bridgeLegs' two branches (base and non-base) both read `mgLong`; a change there moves the
+  trouser cuff in EVERY shot - the feet gate is the judge, and its standalone replica lies
+  (see measurement loop).
 
 ## Failed / closed levers (do not retry blind)
 
+- T36: uniform mg 0.012 on the long legs = feet 9-10 of 95 in this environment (f54/f348 boot
+  coverage by the cuff cap, + f512 spray cell); cuff taper 0.45 from local y -0.09 (fixed f54,
+  broke f114's b to 0.11, f348 64) and 0.50 below the cap equator -0.105 (fixed neither): both
+  REVERTED. The per-shot TROUSER_MG is the answer (decisions s241).
 - T35 backdrop: greener SPRIG_COLS (#3a4238/#566154/#768172, tip #98a494) + fir #8b9789/#586556
   and firIn colour lift (#e8e8e8 / #d9d9d9 / Color(1.5,1.5,1.45)) = backdrop 73 -> 74, REVERTED
   (s239). Plump cushion (sy = lerp(1.0, sy, tb)) = 73 -> 74, REVERTED. applyTreeShot off
@@ -197,8 +219,9 @@ gate's own sampler - trust a full check for the final call).
   hemCap deeper than (1,0.16,0.92)@0.194; 2-point strip() polylines sink - all closed.
 - s229: vertical-only sky gradient cannot give S10's warm/cool split (T34's corners are the
   answer); t15n2 global refit worsens S01/S09/S10; shade fit gamma 1 and 0.4 both wrong (floor
-  0.55 passed); do NOT reopen the shade SHAPE - but T37 MAY re-fit STRENGTHS/geometry of the
-  non-S02 shots under the fixed renderer.
+  0.55 passed); do NOT reopen the shade SHAPE. The old T37 shade re-fit was REPLACED by the
+  outside loop (6009946): the new T37 deletes every shades.js ellipse except S02's under a
+  picture-space snow field - solve-shade.mjs is not needed any more.
 - A STATIC S12 dome; the camera-hung turn track IS the answer (T18h done, dome closed).
 - s225-s228 lists: low 526 camera; ring discard-in-shader; lumpy lips; wreath sink 7.5%;
   stocking toe growth; fillCol #8a2a5e; snow albedo brightening; bell metal darkening; snowman
@@ -213,10 +236,10 @@ gate's own sampler - trust a full check for the final call).
 - S12 banner2026 f399 (9% off) accepted permanent residual of `behind`. S12 dome residuals
   ACCEPTED (decisions s225). The dome is DONE - do not reopen it.
 - T15n2 `colour` was blocked on f49 for sessions 158-228; T31 fixed it and T18c's shade kept it
-  fixed. At T35 the worst frame is f49 at 15.5, inside the 17 limit, mean 8.9. Do not re-prove
+  fixed. At T36 the worst frame is f49 at 15.5, inside the 17 limit, mean 8.9. Do not re-prove
   the old f49 blocker.
 - S03 f51 / S04 f114-119 sky-low backdrop misses are azimuth-mixed moments - inside the backdrop
   budget (accepted old misses, s240 list above). S09 f249 sky-low is accepted at 70 of 359.
 - T15t residuals and label-gate gotchas: decisions s200-s203; T29 close s206; T17 music s207;
-  T18 review + face fix s208; T18a tree rows s209; s210-s238 in decisions.md; s239 = T35
-  partial; s240 = T35 done (recipe finished, four sky-low points opened, 67/67).
+  T18 review + face fix s208; T18a tree rows s209; s210-s240 in decisions.md; s241 = T36 done
+  (ring snow-line cut, per-shot trouser margin, 67/67).

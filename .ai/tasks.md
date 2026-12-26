@@ -2813,7 +2813,16 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   - How dark the needles are differs from shot to shot in the original. Per shot: haze near, haze far, factor on the colours of `fir` and `firIn` and on fir's emissiveIntensity: S03 25 900 0.76; S04 25 900 0.58; S05 12 420 1.15; S06 25 900 0.95;
     S07 14 560 1.1; S09 25 900 0.9; S10 12 480 0.8; S11 18 700 1.05; all others 25 900 1.
   Done when: `check` passes everything it passed before; the four stills looked at large: dark red balls hang free at the tips, cushions with green needles looking out below them.
-- [ ] **T36 Trousers that reach the boots, snow that fits the round things.** (added from outside the loop by Claude, 26 December; the numbers were tried, the code is yours to write) Look at f32 f34 f128 and f135 f141 f96 large.
+- [x] **T36 Trousers that reach the boots, snow that fits the round things.** (added from outside the loop by Claude, 26 December; the numbers were tried, the code is yours to write) Look at f32 f34 f128 and f135 f141 f96 large.
+  NOTE session 241: DONE - the snow ring of the bauble and the snowman is cut at the snow line
+  (every triangle cut at the sink height, the extent of the cut as the ring outline; the other six
+  keep the quarter outline, `sits` holds); the trouser margin on the long legs is per shot,
+  TROUSER_MG {S02: 0.012, S05: 0.012} default 0.05 (uniform 0.012 fails `feet` at f54/f348 and
+  adds the f512 spray cell in this environment - decisions s241; two cuff tapers tried and
+  reverted). Check 67/67 (out/check-t36-r4.log): feet 7 of 95, spray 3 of 20, sits 66/66, colour
+  8.9/15.5, backdrop 70/359 - every line at its baseline value. The six stills f32 f34 f128
+  f135 f141 f96 looked at large (out/t36-done-*.jpg): no snow between trouser and boots, the ball
+  sits right in the snow.
   - The trousers end 0.05 above the boot in every pose with a leg longer than 0.20 (`mg` in bridgeLegs): the snow shows between trousers and boots, 30 to 35 pixels at f32 to f35, 50 at f126 to f131, as if he came apart. With 0.012
     the gap is closed and `feet` still passes (7 of 95; with 0 it fails).
   - The ring of snow round the bauble and the snowman is as wide as the ball at a QUARTER of its height, but the ball meets the snow much further in (at 0.08 of its height: 0.54 of its radius). So the ring stands round it like a broken plate, with

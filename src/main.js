@@ -9,7 +9,7 @@ import { makeSnow } from "./snow.js";
 import { makeEffects } from "./effects.js";
 import { makeTrail, trailShare } from "./trail.js";
 import { makeGreeting } from "./greeting.js";
-import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_Y, bridgeLegs, unifyRider, aimHands } from "./models/capybara.js";
+import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_Y, bridgeLegs, unifyRider, aimHands, TROUSER_MG } from "./models/capybara.js";
 import { chestAt, handsAt } from "./riderdata.js";
 import { calmAt } from "./headcalm.js";
 import { hemAt } from "./hemtrack.js";
@@ -279,7 +279,37 @@ let ringMat = null;
     const bb = new THREE.Box3().setFromObject(g);
     const cut = bb.min.y + (bb.max.y - bb.min.y) * 0.25;
     let x1 = 1e9, x2 = -1e9, z1 = 1e9, z2 = -1e9;
-    g.traverse(o => {
+    // T36: the two round ones (bauble, snowman) are cut at the SNOW LINE instead - the height
+    // the sink puts the snow across them, s * height above the lowest point - and the ring takes
+    // the extent of that cut, so it meets the ball where the ball meets the snow. The quarter
+    // outline is much wider there (0.31 against 0.20 on the bauble) and stood round the ball
+    // like a broken plate with a gap. The other things keep the quarter outline: the house's
+    // wide flat foot would sink its ring out of the sits limit.
+    const round = name === "bauble" || name === "snowman";
+    if (round) {
+      const cutY = SINK_SHARE[name] * (bb.max.y - Math.min(0, bb.min.y));
+      const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
+      const P = new THREE.Vector3();
+      const add = q => { x1 = Math.min(x1, q.x); x2 = Math.max(x2, q.x); z1 = Math.min(z1, q.z); z2 = Math.max(z2, q.z); };
+      g.traverse(o => {
+        if (!o.isMesh || !o.geometry?.attributes.position) return;
+        const p = o.geometry.attributes.position, ix = o.geometry.index;
+        const n = ix ? ix.count : p.count;
+        for (let i = 0; i < n; i += 3) {
+          A.fromBufferAttribute(p, ix ? ix.getX(i) : i).applyMatrix4(o.matrixWorld);
+          B.fromBufferAttribute(p, ix ? ix.getX(i + 1) : i + 1).applyMatrix4(o.matrixWorld);
+          C.fromBufferAttribute(p, ix ? ix.getX(i + 2) : i + 2).applyMatrix4(o.matrixWorld);
+          const tri = [A, B, C];
+          for (let k = 0; k < 3; k++) {
+            const a = tri[k], b = tri[(k + 1) % 3];
+            const da = a.y - cutY, db = b.y - cutY;
+            if (da === 0) add(a);
+            else if (da * db < 0) { P.copy(a).lerp(b, da / (da - db)); add(P); }
+          }
+        }
+      });
+    }
+    if (x1 > x2) g.traverse(o => {
       if (!o.isMesh || !o.geometry?.attributes.position) return;
       const p = o.geometry.attributes.position;
       for (let i = 0; i < p.count; i++) {
@@ -758,7 +788,10 @@ function applyShot(mod, t) {
   // the last seek's derived head place as the channels' pose and the derivation would feed on
   // itself (the repeat and place gates caught exactly that)
   rider.head.position.set(0, HEAD_Y - hl, 0);
-  bridgeLegs(rider);
+  // T36: the trouser margin above the boot top on the long legs is per shot (0.012 in S02/S05
+  // where the snow showed between trouser and boot, the fitted 0.05 elsewhere)
+  const mgLong = TROUSER_MG[mod.id] ?? 0.05;
+  bridgeLegs(rider, false, mgLong);
   // T15k: the body is derived from the board - boots on the board, head on its line of sight, the
   // jacket's axis along the way from the boots to the head - so the rider is one piece in every
   // frame (the legs gate); the legs are bridged again in the new body frame after it
@@ -773,7 +806,7 @@ function applyShot(mod, t) {
   if (rider.root.visible) unifyRider(rider, camera.position, chestAt(mod.id, tf), follow, calmAt(tf), camera.quaternion, hemAt(tf));
   // T15m: the legs keep the boot-line frame the body had before the chest turned it - the jacket,
   // arms and head turn over the hips, the trouser anchors stay on the boots (the legs gate)
-  bridgeLegs(rider, true);
+  bridgeLegs(rider, true, mgLong);
   // T15m: each mitten aims at its place in the original (the hands gate), mapped through the
   // head box the gate reads; a shot or frame without a target keeps the arm channels' pose
   if (rider.root.visible) {
