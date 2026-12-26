@@ -1,89 +1,121 @@
 # Handoff
 
-## Current state (session 276 end)
+## Current state (session 277 end)
 
-**T49 is [~]. The headline is FIXED: the NaN is gone and `pose` now PASSES (all 98 frames), and
-`ground`, `deck` (bend 35, rise 0.07), `feet` (6/95) all PASS. Check is 67 PASS; the ONLY red rule
-is `spray` (4 of 20 frames): S01 f24/f28/f30 at 22/19/15 white fields and S10 f345 at 33 (a frame
-is bad when >14 fields; at most 3 frames may be bad). Everything else in the 68-rule check is
-green. FIX SPRAY next - it is the single blocker to ticking T49.**
+**T49 is [~]. The spray gate is STILL the sole red rule (67 PASS otherwise). This session did the
+forensics and a half-fix: the sources are PROVEN (see below) and three edits are on disk and
+committed (f573147), but the counts are only down to ~24/18/17 (S01 f24/28/30, my proxy) and ~27
+(S10 f345) - the gate limit is 14. The band is still too weak and too pink, and a bright/pink
+read at y 640-740 appeared that needs checking. NEXT SESSION: finish the spray fix (tune the S01
+shade blob + look at y 640-740 + maybe more burst cut), get spray to <=3 bad frames, re-run the
+full check, then the T49 done-when frames (f21..f360), the S07/S10 strips, solve-head/type-head.**
 
-Committed this session: the NaN fix (71a53b0.. plus a follow-up), then the effects + shot-table
-work (commit at the end of this session). out/check-t49-s276*.log are this session's runs;
-out/check-t49-s276d.log was run with CLOTH=1 and prints every measured frame's white-field count
-on one line (use it to see the margins: 169:11, 512:9, 9:7, 21:4 are the nearest to the 14 line).
+Committed this session: f573147 (dome pull-back + S01 shade ellipse + S10 burst halved +
+decisions line). No check run since the edits - only 24-sample stills and my proxy script.
 
-## THE SPRAY BUG (first job next session)
+## THE SPRAY FIX - what is proven and what is left
 
-The 4 bad frames and what is NOT them:
-- S01 f24/f28/f30 (22/19/15 fields, x ~320-600, y ~560-760). I cut the mist (n 120->90,
-  size 0.24->0.16, op 0.05->0.035) and the counts did NOT move AT ALL - so the mist is not the
-  source. At baseline (old placement) these frames were <=14 and spray passed; the new T49
-  placement moved the rider, so the white there is most plausibly the rider's own white elements
-  (cream trousers, the white deck prints, the boots' white sole line) or ambient snow grains now
-  landing on cells where the original shows plain snow. The gate does NOT exclude the rider (only
-  the named "things" boxes), so any white of ours over the original's plain snow counts.
-- S10 f345 (33 fields, x 120-600, y 600-800). Was 94 before tuning, now 33. The take-off burst and
-  the `glitter` window (f0 344, n 1200) both fire here; the side-throw grains and the glitter cloud
-  spread left across the snow. Needs the same forensics.
+PROVEN SOURCES (scene-remove probes, recipe below):
+- S01 f24/28/30 (gate 22/19/15): the white band x 400-600 y 540-620 is (a) the DECOR domes'
+  white flanks (raycast: d3 [6,-24] at 22-24 m covers y 540-600; d0 [1.6,-32] covers y 540-560)
+  and (b) plain unshaded ground snow at 15-34 m (y 560-620) where the ORIGINAL carries its blue
+  mid-ground shade band (ref L 55-80 there, sunlit white resumes y 640+). NOT the mist (counts
+  identical with effects.group removed), NOT snowAir, NOT the rider (only the single (320,740)
+  cell is the rider's). With decor removed the count is 1.
+- S10 f345 (gate 33): the take-off burst plume right of the rider (x 340-600 y 740-800) plus a
+  few soft-pass grains left. With effects.group removed the count is 2.
+- Baseline context: at T49 baseline f24/28 were ALREADY 21/16 (bad frames, tolerated 3 with 169);
+  T49 pushed f30 over and 345 over, making 4 bad. sprayMiss = 3.
 
-Forensics recipe: run `CLOTH=1 node tools/film.mjs check > out/check-spray.log 2>&1` to get the
-per-frame counts, then sample our frame's pixels around the flagged boxes with eval + gl.readPixels
-(fresh seek in the same eval) to see WHICH object is white (trousers vs prints vs grains vs glitter).
-Compare against reference/frames/NNN.jpg. Do NOT "fix" it by editing tools/film.mjs or loosening
-LIMIT.spray. Likely levers (all cosmetic, none touch pose): shrink or remove the white deck prints'
-contribution at S01, reduce the S10 glitter n / the burst ng, or pull the ambient snow back. NOTE
-the `alike` gate pins thing albedos and the rider's cloth is T50's - do not darken the trousers to
-please the spray gate; find the true white source first.
+EDITS ON DISK (commit f573147):
+1. src/shots/s01.js: the three near domes moved to z -36 ([1.6,-36], [-3.4,-36], [6,-36]; d2
+   [0,-40] and [-7,-28] unchanged). At 36 m a dome base projects at y ~557, above the gate rows.
+2. src/shades.js: SHADE_BLOBS gains S01: [[2.0, -28.5, 0, 2.0, 4.6, 0.55]] - one soft ellipse on
+   the snow at 24-34 m, x 0..4 m. Blend is in src/scene.js (~line 400): diffuse *= mix(1,
+   uShadeCol, sh), sh = s*falloff; SHADE_COL_DEFAULT [0.345,0.46,0.69]; a shot may tint with
+   mod.shadeCol (main.js:200 setShade(mod.id, mod.shadeCol) - look at s02.js for the pattern).
+3. src/shots/s10.js: burst at f342 halved: n 120, ng 150, life 4, size 0.09, op 0.11,
+   soft { n 36, size 0.06, op 0.06 }.
 
-## What is done (this session, T49 continued)
+MEASURED AFTER EDITS (24-sample stills + out/spray-forensics.py proxy, no gate exclusions;
+the gate reads ~9 lower at S01 and ~11 lower at S10 because of its thing-box exclusions):
+f24 31->24, f28 28->18, f30 25->17, f345 44->27. So gate estimates ~15/9/8/~16-20: f345 and
+possibly f24 still bad. CROP READ (out/spray-band-24b.jpg): the shade band is there but too
+weak and PINK (not the original's blue), the dome lobe now sits x ~600-680 (original 540-720,
+close), and the snow at y 640-740 reads pinker/brighter than the original (white flag rows
+32-37 appeared - CHECK FIRST that shots/still/0024-0030.jpg are fresh renders from after
+f573147; the second `still` run printed only its last line).
 
-1. **NaN FIXED (the blocker from s275).** `Quaternion.multiply()` was given an `Euler` (no `.w`) in
-   BOTH `poseBoardEdge` and the placement block of src/main.js -> NaN root/board/head/torso matrices
-   -> the computeBoundingSphere errors and the NaN Points/neck-tube geometries. Fix: added
-   `_peq = new THREE.Quaternion()` scratch; both sites now
-   `.multiply(_peq.setFromEuler(_pe))`. Probe at f15 returns `bad:[]`, finite root/board. Committed.
-2. **src/effects.js**: `flight(pc, w, i, seed0, tf, anchor, vel, pathAt, right)` gained the side
-   throw - `w.off` offsets the origin along the camera's `right`, `w.speed * w.side` is added as a
-   velocity (units/s) along `right` to px/pz. `update()` destructures `right, jumps, edgeAt` and has
-   `burstVel(w)`: a burst at f takes edge(A-3)->edge(A) when f in [A-4,A+1] of a jump [A,B], else
-   edge(B)->edge(B+3) when f in [B-1,B+4], else ctx.vel (displacement / 0.1 s). The burst loop
-   branches: windows with `side`/`soft` run window-driven passes (n->spray with the window's own
-   size/op, ng->grain at size 0.03/op 0.8, `w.soft`->a second softer spray pass, no T29 caps);
-   other bursts keep the three capped passes but now use `bv`.
-3. **Shot tables**: s06 spray life 18->9; s06 burst = the side spec (tuned down: size 0.1, op 0.22,
-   lift 0.4, speed 0.6, soft size 0.07/op 0.1) - it now PASSES spray (169 gone). s10 burst = the
-   side spec (tuned: ng 260, size 0.1, op 0.18, speed 0.5, soft n 60/op 0.1) - 345 improved 94->33
-   but still red. s01 mist op 0.035, n 90, size 0.16.
+NEXT SESSION EXACT ORDER:
+1. Re-render stills f24 f28 f30 f345 --samples 24 (fresh), run out/spray-forensics.py, look at
+   out/spray-band-24b.jpg-style crops (script inside spray-forensics.py prints cell rows).
+2. Tune the S01 blob: strength 0.55 -> ~0.75 and/or a bluer shade via S01 mod.shadeCol (check
+   s02.js for how shadeCol is typed); extend rB 4.6 -> ~5.5 to cover gate rows 28-30 (y 560-620)
+   but NOT y >= 640 (original sunlit white there; over-darkening trips the `soft` gate - my proxy
+   dark10 count is ~110 at f24, too crude to trust; the gate's own soft line is the truth).
+3. Investigate the y 640-740 bright/pink read: compare the crop against reference/frames/024.jpg;
+   if it is my sunlit snow too bright/pink there it may be pre-existing colour (baseline gate box
+   said y 560-620 only) - if it is new, find which edit caused it (dome pull-back cannot brighten
+   y 640+; suspect the stills were stale or the blob's melt edge).
+4. If f345 still >14: cut the burst once more (op 0.11 -> 0.08, n 120 -> 90) - the original's
+   take-off powder is thin; keep some spray for the done-when frames f341-360.
+5. Target: <=3 bad frames (f24 may stay bad as the third, as at baseline). Then FULL check
+   (CLOTH=1 for per-frame counts): out/check-t49-s277.log. Watch: soft, shade*, colour, backdrop,
+   trees, stay, alike (the blob and domes are background; alike pins thing albedos - untouched).
+6. Then T49 done-when: frames f21 f66 f84 f102 f114 f156 f180 f192 f194 f196 f198 f201 f204 f231
+   f300 f333 f393 + EVERY frame f341-f360 looked at large beside reference/frames/NNN.jpg; then
+   S07 and S10 strips frame by frame; then scripts/solve-head.mjs FULL and type-head.mjs.
+7. Only when check is fully green (feet may stay red up to 12/95) tick T49 [x].
 
-## Next step (exact order)
+## The probe recipe (works, reuse it)
 
-1. Diagnose + fix the spray gate (above). Get it to <=3 bad frames; re-run the full check.
-2. Then the T49 done-when frames, looked at large beside reference/frames/NNN.jpg: f21 f66 f84
-   f102 f114 f156 f180 f192 f194 f196 f198 f201 f204 f231 f300 f333 f393 and EVERY frame f341-f360
-   (board stands/turns/tips, boots point, head looks as there). Then S07 and S10 strips frame by
-   frame (nothing jumps frame to frame). Then scripts/solve-head.mjs FULL and type-head.mjs (the
-   head's place moved with the placement).
-3. Only when check is fully green (feet may stay red up to 12/95) tick T49 [x].
+In one eval: capture object references FIRST (s.children[7]=ground, [8]=sky, [9]=snowAir,
+[10]=effects, [12]=rider root, [21]=banner cloth, [23]=banner posts, [57]=S01 decor); then
+`s.remove(ref)`; `await F.seek((f-1)/30,{samples:1}); await F.seek(f/30,{samples:4})` (the frame
+before is needed - readPixels only shows the last drawn frame and applyShot re-attaches decor
+children every frame); count with gl.readPixels downsampled to 36x64 + the gate's lab L formula
+vs reference/frames L grids embedded in out/refL.json (out/probe-spray2.js / probe-spray6.js are
+working drivers; out/probe-ray2.js raycasts with a visible-filter and reports top-level index +
+bounding boxes of hits). NEVER remove by index after any re-add (the index shifts). `visible=
+false` on decor children does not work (applyShot). film.mjs eval wraps the argument in
+`(async () => (EXPR))()` - one expression only, no stray `;`.
+
+## What is done (history, newest first)
+
+- s277: spray forensics (above); dome pull-back, S01 shade ellipse, S10 burst halved. COMMITTED.
+- s276: NaN fixed (Quaternion.multiply was given an Euler; _peq.setFromEuler scratch in
+  poseBoardEdge + placement block of main.js); pose PASS (98/98), ground/deck/feet PASS; effects
+  flight() side throw + burstVel + window-driven side/soft passes; s06 burst passes spray (169
+  gone); s10 burst tuned 94->33; s01 mist op 0.035 n 90 size 0.16.
+- s275: placement code in main.js (poseAt placement, boot toe rule, edge anchor, poseBoardEdge);
+  NaN regression opened (fixed in s276).
+- s274: data layer src/pose.js (poseAt monotone cubic Hermite), headcalm CALM jump/heads rows +
+  half-frame room, CHEST/HANDS_S10 + HEM S10 from keys.json; scripts/make-t49-data.mjs.
+- s273: T49 recon, baseline out/check-t49-s275-base.log (67 PASS + pose FAIL 76/98).
 
 ## Verification state
 
-- out/check-t49-s276c.log = 67 PASS, spray FAIL (4 frames). out/check-t49-s276d.log = same run with
-  CLOTH=1 (per-frame counts). out/check-t49-s276.log / -b.log = earlier runs (5 then 4 bad frames).
-- Baseline before T49 code: out/check-t49-s275-base.log (67 PASS + pose FAIL 76/98, spray PASS).
-- Stills on disk: shots/still/0102,0198,0351,0167,0168,0342,0343,0169,0345,0028 (24-sample).
-- Composites out/t49-s276-*.jpg (102/198/351 full, b167/b168/b342/b343, c169/c345/c028, d28/d345).
+- out/check-t49-s276c.log = 67 PASS, spray FAIL (4 frames); -d.log = CLOTH=1 per-frame counts
+  (24:22 28:19 30:15 ... 345:33; nearest margins 169:11, 512:9, 21:4).
+- out/check-t49-s275-base.log / s273-base = baseline (f24 21, f28 16, 169 20 = 3 bad, PASS).
+- Stills on disk (s277, AFTER f573147? VERIFY): shots/still/0024,0028,0030,0345.jpg (24 samples);
+  earlier 0102,0198,0351,0167,0168,0342,0343,0169. Composites out/t49-s276-*.jpg, out/spray-*.jpg,
+  out/spray-band-24.jpg (before fix), out/spray-band-24b.jpg (after fix).
+- Proxy scripts: out/spray-forensics.py (cell rows per frame), out/refL.json (ref L grids for
+  24/28/30/345), out/probe-spray*.js.
 
 ## Carry-forward gotchas (still apply)
 
-- **The `pose` rule now PASSES; do not reopen the placement math. The NaN was multiply(Euler), not
-  the placement logic.** The board Euler YXZ in the channels (capybara.js); the T49 placement writes
-  board.QUATERNION directly (camera * Euler(roll,turn,pitch,YZX)). Boot toes along board LOCAL Z;
-  the contact line's five underside points use local (0,0.015,0), (+-0.24,0.015,0), (0,0.015,+-0.11)
-  - UNCHANGED by T49.
-- **The `spray` gate counts 20px cells that are white where the ORIGINAL shows plain snow; it does
-  NOT exclude the rider, only the named "things" boxes. LIMIT.spray=14 fields/frame, sprayMiss=3
-  frames. `CLOTH=1` prints every measured frame's count.**
+- **The `pose` rule PASSES; do not reopen the placement math. The NaN was multiply(Euler), not
+  the placement logic.** The board Euler YXZ in the channels (capybara.js); the T49 placement
+  writes board.QUATERNION directly (camera * Euler(roll,turn,pitch,YZX)). Boot toes along board
+  LOCAL Z; the contact line's five underside points use local (0,0.015,0), (+-0.24,0.015,0),
+  (0,0.015,+-0.11) - UNCHANGED by T49.
+- **The `spray` gate counts 20px cells that are white (L>87) where the original is >4 darker;
+  it does NOT exclude the rider, only the named "things" boxes; rows start at ceil((y0+45)/20);
+  LIMIT.spray=14 fields/frame, sprayMiss=3 frames. `CLOTH=1` prints every measured frame's count.**
+  Its white source in S01/S10 is now proven (above) - background geometry and the burst, not the
+  mist or the rider.
 - **T49 system: props are NOT in window.__film.objects - no gate sees them except the stay scan,
   from which they are skipped via thingPart (do not remove that mark or stay fails with 4).
   scenProps Map built at init from SHOT_MODULES (key `Sxx|name`); every prop group gets thingPart
@@ -172,6 +204,8 @@ please the spray gate; find the true white source first.
   skipped (line 69). shadeFill is IDEMPOTENT. MeshBasicMaterial is NOT filled.
 - T43 stay drift: `stay` reads 1 miss (S16 at 537, cap 2).
 - T19-T22 review tasks and T45/T46/T47/T50/T51/T52 are open; T51 says "do it after T49 and T50".
+  T52 owns the opening's trees/hills/sky/blue shade redo - the s277 dome pull-back and shade
+  ellipse are spray-gate levers only, do not polish S01's background further.
 - Outside commits can land mid-session (they touch tasks.md and sometimes tools/film.mjs): if the
   tool changed while you worked, re-run check against the current tool before declaring parity.
 
@@ -185,26 +219,29 @@ while it runs.
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
 - out/check-t49-s276c.log (67 PASS, spray FAIL 4), out/check-t49-s276d.log (CLOTH=1 per-frame
-  counts), out/check-t49-s275-base.log (baseline 67 PASS + pose FAIL), out/check-t44-s272b.log,
-  out/check-t48-s269-base.log (67/67, S12 4.1), out/solver-s268.log, out/snow-field-backup-s268.js,
-  out/zero-s12.mjs, out/t44-*.jpg, out/t48-*.js / out/t48-place.mjs (reverted S12 wall recipe).
+  counts), out/check-t49-s275-base.log (baseline), out/check-t49-s273-base.log;
+  out/spray-forensics.py + out/refL.json (cell-row proxy), out/probe-spray2/4/5/6.js (scene-remove
+  drivers), out/probe-ray2.js (visible-filter raycast), out/spray-band-24.jpg / -24b.jpg (crops).
+- out/check-t44-s272b.log, out/check-t48-s269-base.log (67/67, S12 4.1), out/solver-s268.log,
+  out/snow-field-backup-s268.js, out/zero-s12.mjs, out/t44-*.jpg, out/t48-*.js.
 
 ## Measurement loop (carry forward)
 
 - `node tools/film.mjs check` authoritative, ~2 min, timeout 300-400, write out/check-*.log;
   `still fN --samples N` -> shots/still/NNNN.jpg (4-digit pad); `compare Sxx [--zoom rider]`;
   `strip Sxx`; `object gift`; `eval "<js>" --t 2.0` (ONE expression, async IIFE, end with
-  JSON.stringify; seek = window.__film.seek; FPS = 30; rider root = window.__rig.rider).
+  JSON.stringify; seek = window.__film.seek; FPS = 30; rider root = s.children[12], NOT
+  window.__rig.rider for scene indexing - __rig.rider is an inner group with no top-level index).
 - In-page: `window.__film.objects`, `window.__film.rings`, `window.__film.info()`,
-  `window.__dbg = { decorCache, bgCache, scene, camera, THREE }` (an OBJECT at runtime - it is an
-  array only before init finishes; do not call .slice on it). The RIDER's root group is a
-  top-level scene child NOT in __film.objects; extras and the lips groups are top-level
-  non-objects groups; scenProps groups are top-level too.
+  `window.__dbg = { decorCache, bgCache, scene, camera, THREE }` (an OBJECT at runtime - it is
+  an array only before init finishes; do not call .slice on it). The RIDER's root group is a
+  top-level scene child (index 12 at S01) NOT in __film.objects; extras and the lips groups are
+  top-level non-objects groups; scenProps groups are top-level too; decor group idx 57 at S01.
 - Box3.setFromObject returns WORLD-space coords - do NOT applyMatrix4 the group's matrixWorld to
   its corners again. camera.matrixWorld-Inverse may be stale after manual moves.
 - Pixel sampling inside one eval: `document.querySelector('canvas').getContext('webgl2')` then
   `gl.readPixels(x, H-1-y, 1, 1, ...)` - ALWAYS AFTER a fresh `await window.__film.seek(t,{samples:1})`
-  in the SAME eval task.
+  in the SAME eval task (and seek to a DIFFERENT frame first when the frame was already drawn).
 - Dynamic `await import('/src/scenery.js')` / `('/src/shots/s15.js').default` / `('/src/pose.js')`
   works in eval - use it to call sceneryAt / poseAt with the live camera instead of guessing.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
@@ -241,9 +278,11 @@ while it runs.
 - s267: the vertex-order continuity kill and any row-cull of the gate-side chain: CLOSED.
 - s272: world-space hold for the S15 props (props rising with the camera at 523-525): CLOSED -
   a pure function of time cannot know the last frame's camera; screen hold + accepted residual.
-- s276: the task's literal side-burst sizes (S06 size 0.24/op 0.4) render as cotton balls and trip
-  the spray gate; the tuned-down values (size 0.1/op 0.22) pass at S06. The S01/S10 spray red is
-  NOT the burst/mist size - see the spray bug above.
+- s276: the task's literal side-burst sizes (S06 size 0.24/op 0.4) render as cotton balls and
+  trip the spray gate; the tuned-down values (size 0.1/op 0.22) pass at S06.
+- s277: the S01 spray white is NOT the mist and NOT the rider (proven by scene-remove probes);
+  hiding via `visible=false` or index-based removal after a re-add gives FALSE "no change"
+  readings - capture references first and re-seek to another frame before the frame under test.
 
 ## Blocked / not to re-prove (carry forward)
 
@@ -258,5 +297,6 @@ while it runs.
 - S03 f51 / S04 f114-119 sky-low backdrop misses are azimuth-mixed moments - inside the backdrop
   budget.
 - T38 left-column f560 gap (y ~120-190): accepted residual (decisions s250).
-- decisions.md s200-s276 carry the whole history; s273 = T49 recon; s274 = T49 data layer;
-  s275 = T49 placement + NaN open; s276 = NaN fixed, pose green, spray is the sole red.
+- decisions.md s200-s277 carry the whole history; s273 = T49 recon; s274 = T49 data layer;
+  s275 = T49 placement + NaN open; s276 = NaN fixed, pose green, spray sole red;
+  s277 = spray sources proven + half-fix on disk.

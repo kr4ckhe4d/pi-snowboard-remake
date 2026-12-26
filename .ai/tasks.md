@@ -3201,6 +3201,15 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   trousers / deck prints / ambient grains over plain-snow cells) or the glitter at 345. Needs pixel
   forensics (CLOTH=1 check for per-frame counts, baseline compare). DONE-WHEN frames f21..f360 and
   S07/S10 strips and solve-head/type-head still NOT looked at.
+  NOTE session 277: SPRAY FORENSICS DONE, fix half in. Scene-remove probes (references captured
+  before removal; applyShot re-attaches decor children; a fresh seek must move away first) prove:
+  S01 f24/28/30 band = decor domes' white flanks over the original's blue mid-ground shade band
+  (mist/snowAir/rider removed -> unchanged; decor removed -> 1 cell); S10 f345 band = take-off
+  burst plume (effects removed -> 2 cells). Edits: S01 domes to z -36, SHADE_BLOBS gains S01
+  [2.0,-28.5,0,2.0,4.6,0.55], S10 burst halved (n 120 ng 150 life 4 size 0.09 op 0.11 soft n 36
+  op 0.06). Proxy counts 31->24, 28->18, 25->17, 44->27: improved, NOT yet under 14; band too
+  weak/pinkish and a bright read at y 640-740 appeared (verify stills fresh first). Opening
+  background redo is T52's. DONE-WHEN frames, strips, solve-head/type-head still NOT looked at.
 - [ ] **T50 His clothes: jacket, sleeves, trousers, boots, and the tall boots of S01 and S02.** (added from outside the loop by Claude, 27 December; tried with exactly these numbers: all checks pass, `feet` too; the code is yours) Look at f31 f39 f78 f180 f264 f487 large: the original wears a smooth jacket, not a
   stack of rolls. Units of the rider's model, y up from the soles; his head is 0.404 wide.
   - JACKET: a soft barrel, half width at height y: 0.146 at 0.185 | 0.155 0.210 | 0.159 0.260 | 0.157 0.320 | 0.151 0.375 | 0.137 0.425 | 0.114 0.462 | 0.088 0.487 | 0.060 0.500, from front to back 0.86 times that. Four sewn seams at y 0.262 0.310 0.358 0.404, only 0.0008 deep and 0.0085 wide: you hardly see them. One deeper line
