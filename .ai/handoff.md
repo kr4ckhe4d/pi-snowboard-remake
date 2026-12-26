@@ -76,7 +76,11 @@ Next session, in order:
 4. When backdrop <= 71: run check, then the four done-when stills f54 f96 f126 f300 large
    (samples 24+) beside reference/frames/*.jpg and LOOK at them: dark red balls hang free at
    the tips, cushions with green needles looking out below them. Then tick T35 [x].
-5. Known look residuals to judge then (decide, do not blindly chase): my needles read
+5. NEW tasks from outside the loop landed mid-session (commit b99683c, included in my commit
+   c24f24f): T38 and T39 (the closing map in three parts, light/snow/trees and flight/presents/
+   gates) and a rewritten T18e (map part 3: furrow, light, stars, names). They come after T35-
+   T37 in tasks.md order; read their texts before planning past T37.
+6. Known look residuals to judge then (decide, do not blindly chase): my needles read
    red-brown-grey where the original's read green (measured patch f96: orig Lab 39/-3.9/5.8 vs
    mine 34/+4.2/4.5) - the greener-albedo lever was tried and REVERTED because backdrop went
    73->74; if a future lever opens the crown it may be worth retrying WITH the check deciding.
