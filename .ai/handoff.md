@@ -1,87 +1,119 @@
 # Handoff
 
-## Current state (session 279 end)
+## Current state (session 280 end)
 
-**T50 (the clothes) is the open task, RECON ONLY - NO CODE CHANGED YET.** Baseline confirmed this
-session: `node tools/film.mjs check` = **68/68 PASS** (out/check-t50-s279-base.log; feet 6/95
-tolerated by T49, spray green). The whole of T50's interpretation work is below (the boot-units
-decision, the clipping plane, the per-frame switches) - read it before touching capybara.js.
+**T50 (the clothes) is the open task, HALF IMPLEMENTED - one session left's work remains: the BOOTS
+rebuild, the neck-tube radii, TROUSER_MG, bridgeLegs thick + pad compensation, the main.js per-frame
+switches, then check + done-when frames.** Baseline at session start: `node tools/film.mjs check` =
+68/68 PASS (out/check-t50-s280-base.log). Since then capybara.js + main.js were edited (jacket,
+furniture, sleeves, trousers, clip plane) and a SMOKE render of f39/f180 was clean (pixel read, no
+exception) - but NO full check has been run since the edits. Run it early; the jacket/sleeve/trouser
+edits are unverified against the gates.
 
-NEXT SESSION: implement T50 in this order (all numbers are in .ai/tasks.md T50 block, lines
-~3224-3272; the interpretations below are settled - do not re-litigate them):
-1. **capybara.js jacket**: lathe profile -> [0.146,0.185] [0.155,0.210] [0.159,0.260] [0.157,0.320]
-   [0.151,0.375] [0.137,0.425] [0.114,0.462] [0.088,0.487] [0.060,0.500], mesh scale z 0.92 -> 0.86;
-   four thin dark seam tori at y 0.262/0.310/0.358/0.404 (tube ~0.004, radius = jacketR(y), z-scaled
-   0.86, a shade darker than the jacket - "you hardly see them"); one deeper seam torus at y 0.217
-   (tube ~0.0028); hem torus -> radius 0.1435 tube 0.017 at y 0.192 (was 0.168/0.024 at 0.195);
-   KEEP hemCap + hemMark at y 0.195 (the hem gate passes at 0.195 - do not move the mark).
-2. **capybara.js neck tube**: updateNeckTube's lower ring `_nL[i].set(0.180*sa*ts.x, HIP_Y+0.147*ts.y,
-   0.166*ca*ts.z)` -> 0.159 across / 0.137 front-back (y 0.372 stays). This is the armpit-spike fix.
-3. **capybara.js jacket furniture**: zip band 0.0165 wide #4d4f66 y 0.178-0.462 + two rows of teeth
-   #b9b8bf + silver puller 0.0185 x 0.050 hanging from y 0.424; cords #a3a3b2 at x +-0.040, middle
-   y 0.398, 0.052 long, 0.0058 thick, silver ends at y 0.363; pockets 0.0125 wide from (+-0.056,
-   0.303) to (+-0.104, 0.241) with a small puller at the upper end. All via the existing strip()
-   ribbon on the new (slimmer) lathe - surf() reads the new prof automatically.
-4. **capybara.js sleeves**: arm.position.x +-0.17 -> +-0.146; shoulder ball r 0.066; sleeve radius
-   0.058 at the shoulder narrowing to 0.041 from 0.18 below; four folds (0.0011 deep, 0.0075 wide)
-   at 0.024/0.108/0.142/0.172 below the shoulder; two flat bands #c9c9d4 0.0125 high ending 0.052
-   and 0.0755 below the shoulder; wrist ring r 0.0385 tube 0.006 at 0.193 below; mitten ball r
-   0.0465 at 0.232 below (KEEP the mitten mesh origin = its centre - the hands gate reads it;
-   ARM_REACH 0.235 stays); thumb r 0.0165.
-5. **capybara.js trousers**: rebuild the leg mesh as a tapered tube (lathe or parametric) radius
-   0.068: -0.010 at the very top, -0.009 from ~85% down, +0.0055 bulge at 90%, -0.006 at the end,
-   no folds; below the end a narrow piece r 0.044 standing 0.055 deep in the boot. Mark the trouser
-   materials (pantsMat + pad material) for clipping. Knee pads: ONLY f<50 - reposition to 62% of the
-   leg length below the hip (local y -0.223), keep their 0.12 world height when the leg is folded
-   (compensate scale.y = 1/sy in bridgeLegs; store the pad on lg.userData.pad), S01 rotated 4 deg,
-   S02 24 deg from the leg's front towards -x; hide them from f50 on.
-6. **capybara.js boots - THE UNITS DECISION (settled, do not re-derive)**: the outline table is in
-   **bgOuter units (post-BOOT_SCALE)** - build the new boot at the table sizes directly (set the
-   inner bg group's scale to 1, or build inside bgOuter), NOT in bg units under BOOT_SCALE 0.632
-   (that would give bootHw 0.20 and FAIL the build gate; the table sizes give 0.316, within
-   [0.24,0.42]; the current boot reads 0.33). Keep BOOT_TOP = 0.125 (the new collar top 0.1275 sits
-   just above it - the trouser ends at the collar). Build ALL boot parts at the table coordinates
-   inside one sub-group `bs`, then bs.scale.z = 0.9 and bs.position.z = 0.026 ("0.90 times as long,
-   moved 0.026 towards the toe"). Short boot (f>=50): loft the outline table (z/halfWidth/height,
-   cross-section cosine^0.72 across, sine^0.74 up from y 0.030); upper linear colour (0.008,0.016,
-   0.043) via THREE.Color().setRGB (LINEAR - not sRGB hex) with noCut, fillT 0.030, fillCol
-   #303f60; shaft r 0.055 y 0.070-0.114 + collar ring r 0.050 tube 0.0125 at y 0.115, both at
-   z -0.040, #172139 same fill; sole #1b1c22 to y 0.020 + white line #989ba8 to 0.030 along the
-   outline; tongue roll r 0.0145 len 0.050 at y 0.119 z 0.016; two pale straps at z 0.008/0.046,
-   0.0224 wide, 0.0068 proud, buckle #4a4f5e on the outer side. White toe cap f455-f508 ONLY:
-   linear (0.300,0.310,0.370), in front of z 0.063 (edge leans back), up to y 0.067 - toggle by
-   frame like the boot type. Tall boot (f<50): sole #2b2928 0.034 high, 22 notches round its edge
-   standing out 0.010 beyond the upper; upper y 0.030-0.122, half width 0.084 bottom / 0.064 top,
-   z -0.095..0.112 bottom / -0.080..0.050 top, cross-section between ellipse and box (superellipse
-   n~2.5); #171e48 noCut fillT 0.012 fillCol #22306e; padded collar y 0.114-0.158 bulging 0.009,
-   0.010 lower in front; two straps #7d7a84 at y 0.103/0.071, 0.023 high, round ends, 0.005 proud,
-   arc +-36 deg centred 48 deg from the toe towards the board's end (outwards = +x for the right
-   boot, -x for the left); square buckle 0.028 x 0.026, frame #c9c6c6 with a bar on plate #4a3f42.
-   Build BOTH variants per boot (groups inside bgOuter), toggle visibility by frame in applyShot.
-7. **capybara.js exports**: TROUSER_MG -> { S01: 0.020, S02: 0.040, S05: 0.012 } (S05 unchanged);
-   bridgeLegs gains a 4th arg `thick` (default 1) multiplied into sxz (leg thickness S01 1.3,
-   S02 1.15, else 1); export a setBootStyle(rider, { tall, cap }) or let main.js toggle the groups
-   it can reach (export the boot variant groups on rider.boots).
-8. **main.js**: `renderer.localClippingEnabled = true` next to the renderer setup; in applyShot,
-   AFTER unifyRider/placement and BEFORE the render, write the world-space clipping plane for the
-   trouser materials: normal = the body's up axis (world), constant = -(hemWorld.dot(up) - 0.010)
-   (keep normal.p + constant <= 0, i.e. everything below the hem plane 0.010 under the hem mark);
-   pure function of time (read hemMark.matrixWorld + body quaternion each frame). Then the per-frame
-   switches by frame tf: tf < 50 -> tall boots visible, knee pads visible, thick = 1.3 (S01) / 1.15
-   (S02); tf >= 50 -> short boots, no pads, thick 1; the white toe cap only 455 <= tf <= 508.
-9. **Verify**: `node tools/film.mjs check` (feet MUST go green: a >= 0.65 and b >= 0.12 everywhere
-   except noTrousers [198,201,204,208,333,336,339] / hidden [342,345]); compare S05/S09/S12/S14
-   (the six frames that failed feet: 126 240 354 435 444 483); then the done-when frames f9 f31
-   f39 f49 f78 f84 f180 f264 f309 f426 f459 f487 rendered at 24 samples and LOOKED AT large beside
+### What is IN (s280, on disk, unverified)
+
+capybara.js:
+- module level: `trouserClipPlane` exported (THREE.Plane, default constant 1e6 = clips nothing until
+  main.js writes it); boot helpers `SHORT_ROWS` (the outline table), `shortArc(h, t)` (cross-section:
+  cos^0.72 across, sin^0.74 up from y 0.030), `shortHW(z)` (lerped hw/height at a z station),
+  `tubeRings(rings, m)` (open tube over equal-length point rings, DoubleSide materials expected),
+  `soleWall(poly, y0, y1, y2, mDark, mLine)` (closed plan polygon extruded in two bands + bottom
+  fan), `shortOutline(inflate)` (plan polygon of the short boot).
+- jacket: new lathe prof [0.146,0.185][0.155,0.210][0.159,0.260][0.157,0.320][0.151,0.375][0.137,
+  0.425][0.114,0.462][0.088,0.487][0.060,0.500], `jacketR(y)` helper, mesh scale z 0.86; four seam
+  tori y 0.262/0.310/0.358/0.404 tube 0.00425 + deeper one y 0.217 tube 0.0028, material C.seam
+  #1e2247, z-scaled 0.86; hem torus r 0.1435 tube 0.017 y 0.192 in jacketMat; hemCap sphere 0.150
+  scale (1,0.16,0.86) y 0.194; **hemMark stays y 0.195** (hem gate).
+- furniture: zip band C.zip #4d4f66 w 0.0165 y 0.178-0.462 off 0.004; two tooth rows C.teeth
+  #b9b8bf x +-0.0035; silver puller 0.0185 x 0.050 hanging from y 0.424; cords C.cord #a3a3b2 x
+  +-0.040 y 0.372-0.424 w 0.0058 + silver aglet at y 0.363; pockets w 0.0125 (+-0.056,0.303)->(+-
+  0.104,0.241) + small puller; `surf()` now 0.86 * sqrt(...).
+- sleeves: arm.position.x +-0.146; shoulder ball r 0.066; sleeve = lathe `sleeveProf` (0.058 at 0
+  narrowing to 0.041 at -0.18, constant to -0.21) + `sleeveR(y)` helper; four fold tori y -0.024/
+  -0.108/-0.142/-0.172 (tube 0.00375 sunk so 0.0011 proud); two bands C.band #c9c9d4 h 0.0125 at y
+  -0.052/-0.0755; wrist torus r 0.0385 tube 0.006 y -0.193; **mitten ball r 0.0465 at y -0.232, mesh
+  origin = its centre (hands gate), no y-scale**; thumb r 0.0165. ARM_REACH 0.235 unchanged.
+  NOTE: mittHw limit [0.13,0.23]: 0.093/0.404 = 0.2302 rounds (toFixed(2)) to 0.23 - PASSES, do not
+  shrink the mitten to "fix" it.
+- trousers: leg = lathe `legProf` (r 0.058 top, 0.068 mid, 0.059 @-0.306, 0.0735 bulge @-0.324,
+  0.062 end @-0.36) + inner cylinder r 0.044 y -0.38 (stands in the boot); knee pad = GROUP
+  (ball r 0.055 scale 0.81/1.09/0.5 = 0.089 x 0.12 x proud ~0.0095, five rib capsules) at
+  (0, -0.223, 0.048), stored on `lg.userData.pad`; padMat (C.pad) has clippingPlanes + clipShadows.
+- pantsMat: clippingPlanes [trouserClipPlane], clipShadows true.
+
+main.js:
+- `renderer.localClippingEnabled = true` after setSize; `trouserClipPlane` imported; `_clipUp/_clipP`
+  scratch next to the other scratches (line ~260); after the ground-trick block and BEFORE
+  applyLight: the plane written every frame (normal = -body up from body.matrixWorld, constant =
+  hemWorld.dot(up) - 0.010) when rider.root.visible.
+
+### NEXT SESSION, in this order
+
+1. **Boots rebuild** - replace the whole old boot loop in capybara.js (from `const bootMat =
+   mat(C.boots, 0.65);` through the `board.add(bgOuter); boots[...] = bgOuter; }` closing brace; the
+   old strapMat/buckleMat/bootMat/soleMat go away - grep to confirm no other user) with the two
+   variants. Structure per boot: `bgOuter` (exported as bootL/bootR, position (s*0.16, 0.044, 0),
+   the inner `bg` group now scale 1 - BOOT_SCALE 0.632 is GONE, the table is post-scale) -> `bs`
+   sub-group with `bs.scale.z = 0.9; bs.position.z = 0.026` -> three groups: short, tall, cap.
+   Collect the mesh lists: `bgOuter.userData.variants = { short: [...], tall: [...], cap: [...] }`
+   (every Mesh under each group). Export:
+   `export function setBootStyle(rider, tall, cap)` that, for bootL/bootR, sets every mesh's
+   `.visible` (the gates' box scans read each MESH's visible flag, NOT the group's - a hidden group
+   with visible=true meshes WOULD be counted): tall meshes visible = tall; short meshes visible =
+   !tall; cap meshes visible = cap.
+   - **Short boot (f >= 50)**, y from the sole underside 0: upper = tubeRings over SHORT_ROWS, each
+     ring M=15 points t = j/14*PI, point [shortArc(h,t)[0]*hw, shortArc(h,t)[1], z]; material
+     DoubleSide, `new THREE.MeshStandardMaterial()` + `color.setRGB(0.008,0.016,0.043)` (LINEAR, not
+     sRGB hex), userData noCut, fillT 0.030, fillCol "#303f60". Sole = soleWall(shortOutline(0), 0,
+     0.020, 0.030, mat("#1b1c22",0.9), mat("#989ba8",0.8)). Shaft = cylinder r 0.055 y 0.070-0.114
+     at (0, *, -0.040) + collar torus r 0.050 tube 0.0125 y 0.115 z -0.040, material "#172139"
+     noCut fillT 0.030 fillCol #303f60. Tongue roll: cylinder r 0.0145 len 0.050 axis x
+     (rotation.z = PI/2) at (0, 0.119, 0.016), C.strap. Two pale straps z 0.008/0.046: band over the
+     top arc (t 0.18PI..0.82PI) using shortHW(z) at z +-0.0112, offset +0.0068, C.strap rough 0.55;
+     small buckle box "#4a4f5e" on the outer side (x = s*(hw+0.008), y ~0.070). Cap group (f455-508
+     only): loft rows z >= 0.063 (add a row at 0.063), arc truncated at y <= 0.067, material
+     setRGB(0.300,0.310,0.370) noCut fillT 0.030 DoubleSide. (The "edge leans back" nuance was
+     dropped - constant y 0.067 edge; log if it reads wrong.)
+   - **Tall boot (f < 50)**: sole #2b2928 0.034 high: soleWall over the bottom footprint
+     superellipse-ish polygon hw 0.094 / z -0.105..0.122 (upper bottom + 0.010) y 0..0.034 (one band,
+     no white line) + 22 notch lugs (small boxes) standing 0.010 beyond. Upper: tubeRings over y
+     0.030..0.122 (7 steps), per step hw lerp 0.084->0.064, zc lerp 0.0085->-0.015, hl lerp
+     0.1035->0.065, M=16 points u: [hw*se(cos u), y, zc + hl*se(sin u)] with se(v)=sign(v)*|v|^0.8
+     (superellipse n 2.5); material "#171e48" noCut fillT 0.012 fillCol "#22306e" DoubleSide.
+     Collar: torus r 0.066 tube 0.0165 y 0.140, rotation.x = PI/2 + 0.07 (front 0.010 lower), scale
+     z ~1.05, tall material. Two straps "#7d7a84" at y 0.103/0.071, 0.023 high, 0.005 proud: ribbon
+     over theta = s*48deg +- 36deg (0 = toe +z, outward = s*x): x = s*(hw+0.005)*sin(theta), z =
+     (hl+0.005)*cos(theta), two y rows. Square buckle 0.028 x 0.026 at the strap middle: plate
+     "#4a3f42" + four frame bars "#c9c6c6" + a bar, group rotation.y = s*48deg, +z facing outward.
+   - Keep BOOT_TOP = 0.125 (new collar top 0.1275 sits just above it). bootHw gate: short box
+     height 0.1275/0.404 = 0.316, tall 0.158/0.404 = 0.39 - both within [0.24,0.42]. The box centre
+     shifts +0.027 in z (towards the toe) - common to both boots, the boot LINE direction is
+     unchanged; watch legs/stance.
+2. **Neck tube** (updateNeckTube): the lower ring line
+   `_nL[i].set(0.180 * sa * ts.x, HIP_Y + 0.147 * ts.y, 0.166 * ca * ts.z)` -> 0.159 across / 0.137
+   front-back (y stays HIP_Y + 0.147). This is the armpit-spike fix for the slimmer jacket.
+3. **TROUSER_MG** -> `{ S01: 0.020, S02: 0.040, S05: 0.012 }`. **bridgeLegs** gains a 4th arg
+   `thick = 1` multiplied into `sxz` in BOTH branches; after each `lg.scale.set(sxz, sy, sxz)` add
+   `if (lg.userData.pad) lg.userData.pad.scale.y = 1 / sy;` (keeps the pad 0.12 high when folded).
+4. **main.js per-frame switches** after `const tf = t * FPS;`: `const tall = tf < 50;`
+   `setBootStyle(rider, tall, tf >= 455 && tf <= 508);` pads: `pad.visible = tall; pad.rotation.y =
+   mod.id === "S01" ? -4 * DEG : mod.id === "S02" ? -24 * DEG : 0;` (DEG exists in main.js);
+   `const thick = tall ? (mod.id === "S01" ? 1.3 : mod.id === "S02" ? 1.15 : 1) : 1;` and pass
+   `thick` as the 4th arg to BOTH bridgeLegs calls. Import setBootStyle.
+5. **Verify**: `node tools/film.mjs check` (feet MUST go green: a >= 0.65 and b >= 0.12 everywhere
+   except noTrousers [198,201,204,208,333,336,339] / hidden [342,345]); compare S05/S09/S12/S14 (the
+   six frames that failed feet at baseline: 126 240 354 435 444 483); then done-when frames f9 f31
+   f39 f49 f78 f84 f180 f264 f309 f426 f459 f487 at 24 samples, LOOKED AT large beside
    reference/frames (composite with PIL into out/t50/): smooth jacket, no armpit spikes, no trousers
-   above the hem, straps and soles as there. Also glance S01/S02 (tall boots) and one other shot
-   (the jacket/neck change is shared).
+   above the hem, straps and soles as there. Glance S01/S02 (tall boots, pads, thick legs) and one
+   other shot.
 
-WHAT THE VISUAL PASS SAW (out/t49/full-0180.jpg, full-0084.jpg, reference f78/f180): the remake's
-jacket is LONGER and FLARES (hem below the boot collars, boots poke out as small dark clogs with a
-white strap plate), a white trouser bag shows between hem and boots, the sleeves start too wide.
-The original: smooth slim jacket, hem at the boot collar, chunky dark-blue boots with pale straps
-and a white sole line, a thin cream trouser strip between hem and boot.
+WHAT THE VISUAL PASS SAW (out/t49/full-0180.jpg, shots/still/0180.jpg, reference f78/f180): the old
+remake's jacket is LONGER and FLARES (hem below the boot collars), boots poke out as small dark clogs
+with a white strap plate, a white trouser bag shows between hem and boots, sleeves start too wide.
+The original: smooth slim jacket, hem at the boot collar, chunky dark-blue boots with pale straps and
+a white sole line, a thin cream trouser strip between hem and boot. The new jacket/sleeves address
+the first; the boots are the remaining piece.
 
 ## The spray gate: proven sources and the accepted state (do not reopen)
 
@@ -98,42 +130,42 @@ and a white sole line, a thin cream trouser strip between hem and boot.
 
 ## What is done (history, newest first)
 
-- s279: T50 recon only - baseline 68/68 re-confirmed, the boot-units + clipping + switch
-  interpretations settled (above), no code changed.
-- s278: T49 verified DONE (no code change): full check 68/68, done-when frames + strips looked at,
-  solve-head skipped by decision. Composites out/t49/, stills shots/still/0021..0360 (24 samples).
+- s280: T50 half in - jacket/furniture/sleeves/trousers/clip-plane edits above; smoke render clean;
+  no check yet; boots + switches + neck + TROUSER_MG left.
+- s279: T50 recon only - baseline 68/68, boot-units + clipping + switch interpretations settled.
+- s278: T49 verified DONE: full check 68/68; 37 done-when frames + strips looked at; solve-head
+  skipped by decision.
 - s277: spray forensics (dome flanks + missing S01 shade band; S10 burst plume); dome pull-back,
   S01 shade ellipse, S10 burst halved (f573147).
-- s276: NaN fixed (Quaternion.multiply was given an Euler; _peq.setFromEuler scratch in
-  poseBoardEdge + placement block of main.js); pose PASS (98/98), ground/deck/feet PASS; effects
-  flight() side throw + burstVel + window-driven side/soft passes; s06 burst passes spray (169
-  gone); s10 burst tuned 94->33; s01 mist op 0.035 n 90 size 0.16.
+- s276: NaN fixed (Quaternion.multiply given an Euler; _peq.setFromEuler scratch); pose PASS
+  98/98; ground/deck/feet PASS; effects flight()/burstVel/window bursts; s06/s10 bursts tuned.
 - s275: placement code in main.js (poseAt placement, boot toe rule, edge anchor, poseBoardEdge).
-- s274: data layer src/pose.js (poseAt monotone cubic Hermite), headcalm CALM jump/heads rows +
-  half-frame room, CHEST/HANDS_S10 + HEM S10 from keys.json; scripts/make-t49-data.mjs.
-- s273: T49 recon, baseline out/check-t49-s275-base.log (67 PASS + pose FAIL 76/98).
+- s274: data layer src/pose.js (poseAt monotone cubic Hermite), headcalm rows, CHEST/HANDS_S10 +
+  HEM S10 from keys.json.
+- s273: T49 recon, baseline out/check-t49-s275-base.log.
 
 ## Verification state
 
-- out/check-t50-s279-base.log = 68/68 PASS THIS SESSION (feet 6/95 tolerated: 126 S05 87%/0.10,
+- out/check-t50-s280-base.log = 68/68 PASS at s280 start (feet 6/95 tolerated: 126 S05 87%/0.10,
   240 S09 83%/0.04, 354 S10 75%/0.09, 435 S12 65%/0.07, 444 S12 56%/0.08, 483 S14 60%/0.25).
-  build line: hem to head 1.15, soles to hem 0.73, boots 0.33. cloth: jacket #453c7d/#2b2e6d,
-  trousers #ad9a91/#a49393, boots #504c7a/#314371.
+  build line at baseline: hem to head 1.15, soles to hem 0.73, boots 0.33. cloth: jacket
+  #453c7d/#2b2e6d, trousers #ad9a91/#a49393, boots #504c7a/#314371. NO check since the s280 edits.
 - Stills on disk (24 samples): shots/still/0021 0024 0028 0030 0066 0084 0102 0114 0156 0180 0181
-  0185 0192 0194 0196 0198 0201 0204 0231 0300 0333 0341-0360 0393.jpg. Composites: out/t49/
-  full-*.jpg. Strips: shots/strip/S07.jpg S10.jpg.
+  0185 0192 0194 0196 0198 0201 0204 0231 0300 0333 0341-0360 0393.jpg (all PRE-s280-edits).
+  Composites: out/t49/full-*.jpg. Strips: shots/strip/S07.jpg S10.jpg.
 
 ## Carry-forward gotchas (still apply)
 
-- **T50's own rules (this session's decisions, recorded in .ai/decisions.md s279): the boot outline
-  table is in bgOuter (post-BOOT_SCALE) units - build at the table sizes, BOOT_TOP 0.125 stays;
-  "linear colour X" = THREE.Color().setRGB(X) in linear space, NOT an sRGB hex; the hemMark stays
-  at y 0.195 (hem gate) while the hem RING moves to y 0.192 r 0.1435 tube 0.017; the clip plane is
-  world-space on the trouser materials, normal = body up, at hemMark - 0.010, written every frame
-  (renderer.localClippingEnabled = true); boot type / knee pads / leg thickness / toe cap switch by
-  frame (tf < 50 = S01+S02 exactly); the new boot's box centre shifts +0.027 in z (towards the
-  toe) - watch the legs/stance gates (the shift is common to both boots, so the boot LINE direction
-  is unchanged).**
+- **T50's settled interpretations (decisions s279/s280): the boot outline table is in bgOuter
+  (post-BOOT_SCALE) units - build at the table sizes, the inner bg scale is now 1, BOOT_TOP 0.125
+  stays; "linear colour X" = THREE.Color().setRGB(X) linear, NOT an sRGB hex; hemMark stays y 0.195
+  while the hem RING is at y 0.192 r 0.1435 tube 0.017; the clip plane is world-space on the trouser
+  materials, normal = body up NEGATED, constant = hem.dot(up) - 0.010, written every frame after the
+  ground trick (renderer.localClippingEnabled = true, materials clipShadows); boot type / knee pads /
+  leg thickness / toe cap switch by frame (tf < 50 = S01+S02 exactly, cap 455-508); the variant
+  switch must write MESH .visible (gates read per-mesh flags); the new boot's box centre shifts
+  +0.027 in z - common to both boots, boot LINE unchanged; mittHw 0.2302 rounds to 0.23 and passes -
+  do not shrink the mitten.**
 - **T49 system (DONE, do not reopen): props are NOT in window.__film.objects - no gate sees them
   except the stay scan, from which they are skipped via thingPart (do not remove that mark or stay
   fails with 4). scenProps Map built at init from SHOT_MODULES (key `Sxx|name`); every prop group
@@ -231,7 +263,8 @@ and a white sole line, a thin cream trouser strip between hem and boot.
 - shadefill.js: every standard material under a root gets an emissive fill (fillEm saved in
   userData) and an albedo cut; `fillT: 0` kills the fill. Materials with userData.nofill are
   skipped (line 69). shadeFill is IDEMPOTENT. MeshBasicMaterial is NOT filled. `noCut` keeps the
-  full albedo (no cut); `fillCol` overrides the fill's hue at the same fillT luminance.
+  full albedo (no cut); `fillCol` overrides the fill's hue at the same fillT luminance. shadeFill
+  runs at init AFTER makeCapybara - set userData before returning from makeCapybara.
 - T43 stay drift: `stay` reads 1 miss (S16 at 537, cap 2).
 - T19-T22 review tasks and T45/T46/T47/T51/T52 are open; T51 says "do it after T49 and T50".
   T52 owns the opening's trees/hills/sky/blue shade redo - the s277 dome pull-back and shade
@@ -250,10 +283,10 @@ frame.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-t50-s279-base.log (68/68 THIS SESSION), out/check-t49-s278-base.log,
-  out/check-t49-s276c.log, out/check-t49-s276d.log (CLOTH per-frame), out/check-t49-s275-base.log /
-  s273-base (baselines); out/t49/full-*.jpg (done-when composites); out/spray-forensics.py +
-  out/refL.json; out/probe-spray*.js; out/probe-ray2.js.
+- out/check-t50-s280-base.log (68/68 THIS SESSION start), out/check-t50-s279-base.log,
+  out/check-t49-s278-base.log, out/check-t49-s276c.log, out/check-t49-s276d.log (CLOTH per-frame),
+  out/check-t49-s275-base.log / s273-base (baselines); out/t49/full-*.jpg (done-when composites);
+  out/spray-forensics.py + out/refL.json; out/probe-spray*.js; out/probe-ray2.js.
 - out/check-t44-s272b.log, out/check-t48-s269-base.log (67/67, S12 4.1), out/solver-s268.log,
   out/snow-field-backup-s268.js, out/zero-s12.mjs, out/t44-*.jpg, out/t48-*.js.
 
@@ -335,7 +368,8 @@ frame.
 - T38 left-column f560 gap (y ~120-190): accepted residual (decisions s250).
 - S10 f345 spray at 15 (one over the 14 limit, within sprayMiss 3): ACCEPTED s278. Do not chase
   below 14 unless the whole spray rule goes red again.
-- decisions.md s200-s279 carry the whole history; s273 = T49 recon; s274 = T49 data layer;
+- decisions.md s200-s280 carry the whole history; s273 = T49 recon; s274 = T49 data layer;
   s275 = T49 placement + NaN open; s276 = NaN fixed, pose green, spray sole red;
   s277 = spray sources proven + half-fix; s278 = T49 verified DONE, solve-head skipped;
-  s279 = T50 recon, boot-units + clipping interpretations settled, no code yet.
+  s279 = T50 recon, boot-units + clipping interpretations settled; s280 = T50 half implemented
+  (jacket/furniture/sleeves/trousers/clip plane in, boots + switches next).

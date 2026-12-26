@@ -9,7 +9,7 @@ import { makeSnow } from "./snow.js";
 import { makeEffects } from "./effects.js";
 import { makeTrail, trailShare, MAP_BUMPS } from "./trail.js";
 import { makeGreeting } from "./greeting.js";
-import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_Y, bridgeLegs, unifyRider, aimHands, riderCentres, TROUSER_MG } from "./models/capybara.js";
+import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_Y, bridgeLegs, unifyRider, aimHands, riderCentres, TROUSER_MG, trouserClipPlane } from "./models/capybara.js";
 import { poseAt } from "./pose.js";
 import { chestAt, handsAt } from "./riderdata.js";
 import { calmAt } from "./headcalm.js";
@@ -47,6 +47,8 @@ const canvas = document.getElementById("film");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(1);
 renderer.setSize(W, H, false);
+// T50: the trousers' clipping plane is local to the trouser materials
+renderer.localClippingEnabled = true;
 if (filmMode) document.body.classList.add("film");
 
 const { scene, sun, sky, hemi, fill, amb, ground, rim, contact, groundCut, setShade, snowFx, forest } = buildScene();
@@ -258,6 +260,7 @@ const smooth01 = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 // T49: the placement reads the measured table; degrees and the scratch vectors it needs
 const DEG = Math.PI / 180;
 const _pq = new THREE.Quaternion(), _peq = new THREE.Quaternion(), _pe = new THREE.Euler(), _pv = new THREE.Vector3(), _pv2 = new THREE.Vector3(), _pv3 = new THREE.Vector3(), _pv4 = new THREE.Vector3(), _bi2 = new THREE.Matrix4();
+const _clipUp = new THREE.Vector3(), _clipP = new THREE.Vector3(); // T50: the trouser clip plane
 const spareCam = new THREE.PerspectiveCamera();
 // T49: the frames whose white blobs in front of the board's underside come from the board's
 // MIDDLE instead of the cutting edge (the exception of the spray anchor rule)
@@ -1324,6 +1327,17 @@ function applyShot(mod, t) {
       rider.root.position.sub(C).multiplyScalar(k).add(C);
       rider.root.scale.setScalar(RIDER_BASE * bd * k);
     }
+  }
+  // T50: the trouser clipping plane, world space, written after the rider is placed (the ground
+  // trick included) and before the draw: everything above the hem plane (0.010 below the hem's
+  // mark) is cut, the shadows too (clipShadows on the trouser materials). normal points down the
+  // body so the kept side (distance >= 0) is below the plane.
+  if (rider.root.visible) {
+    rider.root.updateMatrixWorld(true);
+    _clipUp.set(0, 1, 0).transformDirection(rider.body.matrixWorld);
+    _clipP.setFromMatrixPosition(rider.body.userData.hem.matrixWorld);
+    trouserClipPlane.normal.copy(_clipUp).negate();
+    trouserClipPlane.constant = _clipP.dot(_clipUp) - 0.010;
   }
   applyLight(mod, tf0);
   for (const [id, g] of decorCache) g.visible = id === mod.id;

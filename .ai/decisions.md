@@ -5216,3 +5216,4 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   frame. Boot type / knee pads / leg thickness / white toe cap switch by frame (tf < 50 = S01+S02
   exactly). The new boot's box centre shifts +0.027 in z (towards the toe) - common to both boots,
   so the boot LINE direction (stance/legs gates) is unchanged; watch those two gates.
+- s280: T50 partial - jacket/furniture/sleeves/trousers + trouserClipPlane (written in main.js after the ground trick) are in and smoke-render clean; boots rebuild, neck-tube radii, TROUSER_MG, bridgeLegs thick + pad compensation and the per-frame switches are the next session's work (recipe in handoff). The toe cap's "edge leans back" is dropped to a constant y 0.067 edge (40 px detail in f455-508); mittHw 0.2302 rounds to 0.23 and passes, mitten stays r 0.0465.

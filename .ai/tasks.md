@@ -3222,6 +3222,15 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   done-when frame shows the head looking as in the original; re-solving would re-key passing
   channels for no visible gain. Next open task: T50 (the clothes).
 - [~] **T50 His clothes: jacket, sleeves, trousers, boots, and the tall boots of S01 and S02.** (added from outside the loop by Claude, 27 December; tried with exactly these numbers: all checks pass, `feet` too; the code is yours) NOTE session 279: RECON ONLY, no code yet. Baseline 68/68 re-confirmed (out/check-t50-s279-base.log). The interpretation decisions are settled and written in .ai/handoff.md "Current state" (boot outline table is in bgOuter/post-BOOT_SCALE units - build at the table sizes, BOOT_TOP 0.125 stays; "linear colour" = THREE.Color.setRGB linear, not sRGB hex; hemMark stays y 0.195 while the hem ring moves to y 0.192 r 0.1435 tube 0.017; world-space clipping plane on the trouser materials at hemMark - 0.010 with renderer.localClippingEnabled, written every frame; boot type / knee pads / leg thickness / toe cap switch by frame tf < 50 = S01+S02). Implementation order 1-9 in the handoff. NOT DONE: every code change, the check, the done-when frames.
+  NOTE session 280: PARTIAL - jacket (new lathe profile + seams + hem), furniture (zip/teeth/puller/
+  cords/pockets, surf 0.86), sleeves (shoulders 0.146, tapered sleeve, folds, bands, wrist ring,
+  mitten 0.0465) and trousers (tapered leg lathe + inner boot piece + knee-pad group on
+  lg.userData.pad) are IN, plus trouserClipPlane (capybara.js export) wired in main.js
+  (localClippingEnabled + the world-space plane written after the ground trick); smoke render of
+  f39/f180 clean, NO full check yet. NOT DONE: the boots rebuild (both variants + setBootStyle +
+  bs 0.9/0.026), the neck-tube lower ring 0.159/0.137, TROUSER_MG {S01 .020, S02 .040, S05 .012},
+  bridgeLegs thick arg + pad scale.y = 1/sy, the main.js per-frame switches (tall/cap/pads/thick),
+  the check and the done-when frames. The handoff has the exact next steps and the boot recipe.
   Look at f31 f39 f78 f180 f264 f487 large: the original wears a smooth jacket, not a
   stack of rolls. Units of the rider's model, y up from the soles; his head is 0.404 wide.
   - JACKET: a soft barrel, half width at height y: 0.146 at 0.185 | 0.155 0.210 | 0.159 0.260 | 0.157 0.320 | 0.151 0.375 | 0.137 0.425 | 0.114 0.462 | 0.088 0.487 | 0.060 0.500, from front to back 0.86 times that. Four sewn seams at y 0.262 0.310 0.358 0.404, only 0.0008 deep and 0.0085 wide: you hardly see them. One deeper line

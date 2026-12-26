@@ -32,8 +32,101 @@ const C = {
   dash: "#4a3a30", carve: "#3f2526", cyan: "#35e0e8",
   // T15l: the boot straps read light grey with silver buckles, the sole dark and lugged
   strap: "#b6bcc2",
+  // T50: the clothes' own hexes (the task's rendered values)
+  seam: "#1e2247", zip: "#4d4f66", teeth: "#b9b8bf", cord: "#a3a3b2", band: "#c9c9d4",
 };
+
+// ---- T50: the boots, rebuilt from the outline table. The table is in the EXPORTED group's units
+// (post BOOT_SCALE), so the new boots are built at the table sizes directly and the inner group's
+// old 0.632 y-scale is gone. Two variants per boot (tall for S01/S02, short from f50 on) live in
+// sub-groups of one `bs` (0.90 times as long, moved 0.026 towards the toe); applyShot toggles the
+// meshes by frame (the gates' box scans read each mesh's visible flag, not the group's).
+const SHORT_ROWS = [
+  [-0.121, 0.024, 0.062], [-0.116, 0.036, 0.077], [-0.100, 0.057, 0.100],
+  [-0.070, 0.066, 0.109], [-0.030, 0.069, 0.112], [0.005, 0.071, 0.106],
+  [0.040, 0.074, 0.093], [0.072, 0.073, 0.082], [0.100, 0.064, 0.072],
+  [0.120, 0.045, 0.059], [0.128, 0.026, 0.049], [0.131, 0.003, 0.034],
+];
+// the short boot's cross-section at height h: cosine to the power 0.72 across, sine to the power
+// 0.74 up from y 0.030; t runs 0 (side, at the sole) over the top to pi (other side)
+function shortArc(h, t) {
+  const c = Math.cos(t), s = Math.sin(t);
+  return [Math.sign(c) * Math.abs(c) ** 0.72, 0.030 + (h - 0.030) * Math.abs(s) ** 0.74];
+}
+// the half width and height of the short boot's cross-section at a z station (rows lerped)
+function shortHW(z) {
+  for (let i = 1; i < SHORT_ROWS.length; i++) {
+    if (z <= SHORT_ROWS[i][0]) {
+      const t = (z - SHORT_ROWS[i - 1][0]) / (SHORT_ROWS[i][0] - SHORT_ROWS[i - 1][0]);
+      return [SHORT_ROWS[i - 1][1] + (SHORT_ROWS[i][1] - SHORT_ROWS[i - 1][1]) * t,
+        SHORT_ROWS[i - 1][2] + (SHORT_ROWS[i][2] - SHORT_ROWS[i - 1][2]) * t];
+    }
+  }
+  const L = SHORT_ROWS[SHORT_ROWS.length - 1];
+  return [L[1], L[2]];
+}
+// a tube over rings of equal-length point lists; the boot lofts are open so DoubleSide
+function tubeRings(rings, m) {
+  const pos = [], idx = [], R = rings.length, M = rings[0].length;
+  for (const r of rings) for (const p of r) pos.push(p[0], p[1], p[2]);
+  for (let i = 0; i < R - 1; i++) for (let j = 0; j < M - 1; j++) {
+    const a = i * M + j, b = a + 1, c = a + M, d = c + 1;
+    idx.push(a, b, c, b, d, c);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return new THREE.Mesh(g, m);
+}
+// the sole wall: a closed plan polygon extruded in two bands (y0..y1, y1..y2) plus a bottom fan
+function soleWall(poly, y0, y1, y2, mDark, mLine) {
+  const g = new THREE.Group();
+  const n = poly.length;
+  const band = (ya, yb, m) => {
+    const pos = [], idx = [];
+    for (let i = 0; i < n; i++) {
+      const [x0, z0] = poly[i], [x1, z1] = poly[(i + 1) % n];
+      pos.push(x0, ya, z0, x1, ya, z1, x1, yb, z1, x0, yb, z0);
+      const a = i * 4;
+      idx.push(a, a + 1, a + 2, a, a + 2, a + 3);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    g.add(new THREE.Mesh(geo, m));
+  };
+  band(y0, y1, mDark);
+  band(y1, y2, mLine);
+  const pos = [0, y0, 0], idx = [];
+  let cx = 0, cz = 0;
+  for (const [x, z] of poly) { cx += x; cz += z; }
+  pos[0] = cx / n; pos[2] = cz / n;
+  for (let i = 0; i < n; i++) pos.push(poly[i][0], y0, poly[i][1]);
+  for (let i = 0; i < n; i++) idx.push(0, 1 + i, 1 + ((i + 1) % n));
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  g.add(new THREE.Mesh(geo, mDark));
+  return g;
+}
+// the short boot's plan outline (right side toe-ward, then left side back), for the sole walls
+function shortOutline(inflate) {
+  const poly = [];
+  for (const [z, hw] of SHORT_ROWS) poly.push([hw + inflate, z]);
+  for (let i = SHORT_ROWS.length - 1; i >= 0; i--) poly.push([-(SHORT_ROWS[i][1] + inflate), SHORT_ROWS[i][0]]);
+  return poly;
+}
 const mat = (color, rough = 0.75) => new THREE.MeshStandardMaterial({ color, roughness: rough });
+
+// T50: nothing of the trousers may show above the hem. A world-space clipping plane on the trouser
+// materials, 0.010 below the hem's mark, written every frame by main.js AFTER the rider is placed
+// (the ground trick included) and before the draw; the renderer needs localClippingEnabled and the
+// materials clipShadows so the shadows match. normal points DOWN the body, so the kept side
+// (distance >= 0) is everything below the plane.
+export const trouserClipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6);
 
 // T18g: the hood opening is an EGG, widest at the cheeks - half width at height y (head units,
 // 0 0 the middle of the head, head box 0.404 wide)
@@ -246,6 +339,8 @@ export function makeCapybara() {
   // original's #2c2f6e, and a darker albedo alone changes little under the fill
   jacketMat.userData.fillT = 0.02;
   const pantsMat = mat(C.pants, 0.9);
+  pantsMat.clippingPlanes = [trouserClipPlane];
+  pantsMat.clipShadows = true;
 
   // ---- boots (T08, T10b): blue mass, black sole, two silver buckle straps. T10b: the boots are
   // STRAPPED TO THE BOARD - each hangs in its own group on the board at +/-0.12 along the deck,
@@ -376,25 +471,44 @@ export function makeCapybara() {
   // legs follow the board however it turns and the body however it leans. T15g1: the trouser is a
   // sliver - the hip sits just above the boot top, inside the jacket
   const legs = {};
+  // T50: the trouser is a tapered tube, radius 0.068 with 0.010 off at the very top, 0.009 off
+  // from 85% of the way down, a soft bulge of 0.0055 at 90% and 0.006 off at the end - no folds;
+  // below the end a narrow piece, radius 0.044, standing 0.055 deep in the boot
+  const legProf = [
+    [0.058, 0.0], [0.066, -0.06], [0.068, -0.15], [0.068, -0.28], [0.059, -0.306],
+    [0.0735, -0.324], [0.068, -0.345], [0.062, -0.36],
+  ].map(p => new THREE.Vector2(p[0], p[1]));
+  const legGeo = new THREE.LatheGeometry(legProf, 14);
   for (const s of [-1, 1]) {
     const lg = new THREE.Group();
     // T49: the hips sit 0.072 to each side of the middle (was 0.11) - wider legs stuck out of the
     // jacket from the side
     lg.position.set(s * HIP_X, HIP_Y, 0);
-    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, LEG_LEN - 0.14, 4, 12), pantsMat);
-    leg.position.y = -LEG_LEN / 2;
+    const leg = new THREE.Mesh(legGeo, pantsMat);
     lg.add(leg);
-    // T18g: an oval knee pad 0.105 x 0.113 with five level ribs
-    const pad = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), mat(C.pad, 0.9));
-    pad.scale.set(0.955, 1.027, 0.5);
-    pad.position.set(s * 0.01, -0.075, 0.05);
-    lg.add(pad);
-    for (const ry of [-0.032, -0.016, 0, 0.016, 0.032]) {
-      const rib = new THREE.Mesh(new THREE.CapsuleGeometry(0.0045, 0.075, 3, 6), mat(C.rib, 0.9));
+    const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.07, 10), pantsMat);
+    inner.position.y = -LEG_LEN - 0.02;
+    lg.add(inner);
+    // T50: the quilted knee pad - 0.12 high, five rolls lying across, the trousers' own cloth at
+    // 62% of the leg's length below the hip; only in S01/S02 (f < 50), hidden from f50 on.
+    // bridgeLegs keeps its height when the leg folds (scale.y = 1/sy); main.js turns it 4 / 24
+    // degrees from the leg's front towards -x
+    const pad = new THREE.Group();
+    const padMat = mat(C.pad, 0.9);
+    padMat.clippingPlanes = [trouserClipPlane];
+    padMat.clipShadows = true;
+    const padBall = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), padMat);
+    padBall.scale.set(0.81, 1.09, 0.5);
+    pad.add(padBall);
+    for (const ry of [-0.036, -0.018, 0, 0.018, 0.036]) {
+      const rib = new THREE.Mesh(new THREE.CapsuleGeometry(0.0045, 0.070, 3, 6), mat(C.rib, 0.9));
       rib.rotation.z = Math.PI / 2;
-      rib.position.set(s * 0.01, -0.075 + ry, 0.026);
-      lg.add(rib);
+      rib.position.set(0, ry, 0.020);
+      pad.add(rib);
     }
+    pad.position.set(0, -0.223, 0.048);
+    lg.add(pad);
+    lg.userData.pad = pad;
     body.add(lg);
     legs[s < 0 ? "legL" : "legR"] = lg;
   }
@@ -402,22 +516,48 @@ export function makeCapybara() {
   // ---- jacket (T08, T15g1): puffy lathe body, hem band, collar, silver zip, drawcords, pocket
   // zips. The original's jacket is a short flared coat: hem right above the boots, collar just
   // under the chin - the whole torso is half as long as it was
+  // T50: the jacket is a soft barrel, not a stack of rolls: half width at height y (the task's
+  // table), front to back 0.86 of that
   const prof = [
-    [0.170, 0.185], [0.182, 0.210], [0.188, 0.260], [0.186, 0.320], [0.178, 0.375],
-    [0.158, 0.425], [0.126, 0.462], [0.092, 0.487], [0.060, 0.500],
+    [0.146, 0.185], [0.155, 0.210], [0.159, 0.260], [0.157, 0.320], [0.151, 0.375],
+    [0.137, 0.425], [0.114, 0.462], [0.088, 0.487], [0.060, 0.500],
   ].map(p => new THREE.Vector2(p[0], p[1]));
+  const jacketR = y => {
+    for (let i = 1; i < prof.length; i++) {
+      if (y <= prof[i].y) {
+        const t = (y - prof[i - 1].y) / (prof[i].y - prof[i - 1].y);
+        return prof[i - 1].x + (prof[i].x - prof[i - 1].x) * t;
+      }
+    }
+    return prof[prof.length - 1].x;
+  };
   const jacket = new THREE.Mesh(new THREE.LatheGeometry(prof, 24), jacketMat);
-  jacket.scale.set(1.0, 1.0, 0.92);
+  jacket.scale.set(1.0, 1.0, 0.86);
   body.add(jacket);
-  const hem = new THREE.Mesh(new THREE.TorusGeometry(0.168, 0.024, 8, 24), mat(C.jacketDark, 0.85));
+  // T50: four sewn seams you hardly see (a shade darker, 0.0085 wide) and one deeper line below
+  // them; the rolled hem in the same blue at 0.192
+  const seamMat = mat(C.seam, 0.8);
+  for (const [sy, st] of [[0.262, 0.00425], [0.310, 0.00425], [0.358, 0.00425], [0.404, 0.00425]]) {
+    const seam = new THREE.Mesh(new THREE.TorusGeometry(jacketR(sy), st, 6, 24), seamMat);
+    seam.rotation.x = Math.PI / 2;
+    seam.position.y = sy;
+    seam.scale.set(1.0, 0.86, 1.0);
+    body.add(seam);
+  }
+  const seam2 = new THREE.Mesh(new THREE.TorusGeometry(jacketR(0.217), 0.0028, 6, 24), seamMat);
+  seam2.rotation.x = Math.PI / 2;
+  seam2.position.y = 0.217;
+  seam2.scale.set(1.0, 0.86, 1.0);
+  body.add(seam2);
+  const hem = new THREE.Mesh(new THREE.TorusGeometry(0.1435, 0.017, 8, 24), jacketMat);
   hem.rotation.x = Math.PI / 2;
-  hem.position.y = 0.195;
-  hem.scale.set(1.0, 0.92, 1.0);
+  hem.position.y = 0.192;
+  hem.scale.set(1.0, 0.86, 1.0);
   body.add(hem);
   // T18g: the hem is closed all round - a rounded band closing the lathe's bottom so the trousers
   // cannot burst through the front as a white bag (f126); the two legs come out below it
-  const hemCap = new THREE.Mesh(new THREE.SphereGeometry(0.168, 20, 12), jacketMat);
-  hemCap.scale.set(1, 0.16, 0.92);
+  const hemCap = new THREE.Mesh(new THREE.SphereGeometry(0.150, 20, 12), jacketMat);
+  hemCap.scale.set(1, 0.16, 0.86);
   hemCap.position.y = 0.194;
   body.add(hemCap);
   // T15k: the marker the legs gate measures - an Object3D at the middle of the opening of the
@@ -451,7 +591,8 @@ export function makeCapybara() {
   // pockets sat at z 0.142, INSIDE the lathe (its surface is at z 0.16-0.17 there) - they never
   // showed; every piece now rides the surface, surf(x, y) below.
   const HW = 0.404;
-  const surf = (x, y) => 0.92 * Math.sqrt(Math.max(0, zipR(y) * zipR(y) - x * x));
+  // T50: the jacket is slimmer front to back now (0.86), so the furniture rides 0.86 of the radius
+  const surf = (x, y) => 0.86 * Math.sqrt(Math.max(0, zipR(y) * zipR(y) - x * x));
   // T18g: the furniture is flat bands lying ON the cloth, 0.003 to 0.006 proud of it along its
   // normal. strip() builds a ribbon of width w following a polyline (x, y) on the lathe surface.
   const furn = new THREE.Group();
@@ -477,49 +618,41 @@ export function makeCapybara() {
     return mesh;
   };
   const vline = (x, y0, y1, n) => Array.from({ length: n }, (_, i) => [x, y0 + (y1 - y0) * i / (n - 1)]);
-  const zipMat = mat("#20222e", 0.8);
-  // main zip: dark tape 0.0166 wide from y 0.440 to 0.196, silver teeth every 0.0072, a seam of
-  // cloth on both sides (x 0.0165, 0.0065 wide)
-  strip(vline(0, 0.196, 0.440, 12), 0.0166, 0.004, zipMat);
-  for (const s of [-1, 1]) strip(vline(s * 0.0165, 0.20, 0.436, 10), 0.0065, 0.003, jacketMat);
-  const toothMat = mat(C.silver, 0.4);
-  const toothGeo = new THREE.BoxGeometry(0.006, 0.004, 0.005);
-  for (let y = 0.202; y <= 0.436; y += 0.0072) {
-    const tooth = new THREE.Mesh(toothGeo, toothMat);
-    tooth.position.set(0, y, surf(0, y) + 0.006);
-    furn.add(tooth);
-  }
-  // the puller hangs from the top: 0.0125 wide, 0.0205 wide from y 0.418 to 0.392, dark slot
-  const pull = new THREE.Group();
-  const pullTab = new THREE.Mesh(new THREE.BoxGeometry(0.0125, 0.026, 0.005), mat(C.silver, 0.35));
-  pull.add(pullTab);
-  const slot = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.014, 0.002), zipMat);
-  slot.position.set(0, -0.002, 0.003);
-  pull.add(slot);
-  pull.position.set(0, 0.405, surf(0, 0.405) + 0.008);
-  furn.add(pull);
-  // two pale grey cords, 0.0085 wide, from (0.040, 0.447) to (0.047, 0.366); many points so the
-  // ribbon follows the lathe's curve instead of cutting the chord and sinking in the middle
+  const zipMat = mat(C.zip, 0.8);
+  // T50: the zip is a flat band 0.0165 wide following the front from y 0.178 to 0.462, two rows of
+  // interlocking teeth, and a silver puller 0.0185 x 0.050 hanging from y 0.424
+  strip(vline(0, 0.178, 0.462, 14), 0.0165, 0.004, zipMat);
+  const toothMat = mat(C.teeth, 0.4);
+  const toothGeo = new THREE.BoxGeometry(0.005, 0.0035, 0.005);
   for (const s of [-1, 1]) {
-    const cp = Array.from({ length: 10 }, (_, i) => {
-      const t = i / 9;
-      return [s * (0.040 + 0.007 * t), 0.447 - 0.081 * t];
-    });
-    strip(cp, 0.0085, 0.0045, mat(C.strap, 0.7));
-  }
-  // slanted zip pockets: from (0.083, 0.305) down and outwards to (0.144, 0.236), 0.0098 wide,
-  // silver teeth, a puller of 0.0125 x 0.026 at the upper end
-  for (const s of [-1, 1]) {
-    const A = [s * 0.083, 0.305], B = [s * 0.144, 0.236];
-    const pts = Array.from({ length: 8 }, (_, i) => [A[0] + (B[0] - A[0]) * i / 7, A[1] + (B[1] - A[1]) * i / 7]);
-    strip(pts, 0.0098, 0.004, zipMat);
-    for (let i = 1; i < 7; i++) {
-      const t = new THREE.Mesh(toothGeo, toothMat);
-      t.position.set(pts[i][0], pts[i][1], surf(pts[i][0], pts[i][1]) + 0.006);
-      furn.add(t);
+    for (let y = 0.184; y <= 0.456; y += 0.0072) {
+      const tooth = new THREE.Mesh(toothGeo, toothMat);
+      tooth.position.set(s * 0.0035, y, surf(s * 0.0035, y) + 0.0055);
+      furn.add(tooth);
     }
-    const pp = new THREE.Mesh(new THREE.BoxGeometry(0.0125, 0.026, 0.005), mat(C.silver, 0.35));
-    pp.position.set(A[0], A[1] + 0.006, surf(A[0], A[1]) + 0.006);
+  }
+  const pull = new THREE.Group();
+  const pullTab = new THREE.Mesh(new THREE.BoxGeometry(0.0185, 0.050, 0.005), mat(C.silver, 0.35));
+  pullTab.position.y = -0.025;
+  pull.add(pullTab);
+  pull.position.set(0, 0.424, surf(0, 0.424) + 0.008);
+  furn.add(pull);
+  // two cords at x +-0.040, middle y 0.398, 0.052 long, 0.0058 thick, silver ends at y 0.363
+  for (const s of [-1, 1]) {
+    const cp = Array.from({ length: 6 }, (_, i) => [s * 0.040, 0.372 + (0.052 * i) / 5]);
+    strip(cp, 0.0058, 0.0045, mat(C.cord, 0.7));
+    const end = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.012, 8), mat(C.silver, 0.35));
+    end.position.set(s * 0.040, 0.363, surf(s * 0.040, 0.363) + 0.006);
+    furn.add(end);
+  }
+  // two slanted pocket zips, 0.0125 wide, from (+-0.056, 0.303) to (+-0.104, 0.241), a small
+  // puller at the upper end
+  for (const s of [-1, 1]) {
+    const A = [s * 0.056, 0.303], B = [s * 0.104, 0.241];
+    const pts = Array.from({ length: 8 }, (_, i) => [A[0] + (B[0] - A[0]) * i / 7, A[1] + (B[1] - A[1]) * i / 7]);
+    strip(pts, 0.0125, 0.004, zipMat);
+    const pp = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.020, 0.005), mat(C.silver, 0.35));
+    pp.position.set(A[0], A[1] + 0.004, surf(A[0], A[1]) + 0.006);
     pp.rotation.z = s * 0.7;
     furn.add(pp);
   }
@@ -527,37 +660,54 @@ export function makeCapybara() {
   // ---- arms (T08): shoulder ball keeps the joint closed when the arm turns; sleeve with two
   // white stripes, cuff and a rounded mitten
   const arms = {};
+  // T50: the sleeve in the jacket's own cloth, shoulders at x +-0.146: radius 0.058 at the
+  // shoulder narrowing to 0.041 from 0.18 below it on, four soft folds, two flat pale bands, a
+  // soft wrist ring, the mitten a ball of 0.0465 at 0.232 below with a thumb of 0.0165
+  const sleeveProf = [
+    [0.041, -0.21], [0.041, -0.18], [0.044, -0.15], [0.050, -0.09], [0.056, -0.03], [0.058, 0],
+  ].map(p => new THREE.Vector2(p[0], p[1]));
+  const sleeveR = y => {
+    for (let i = 1; i < sleeveProf.length; i++) {
+      if (y >= sleeveProf[i].y && y <= sleeveProf[i - 1].y) {
+        const t = (y - sleeveProf[i].y) / (sleeveProf[i - 1].y - sleeveProf[i].y);
+        return sleeveProf[i].x + (sleeveProf[i - 1].x - sleeveProf[i].x) * t;
+      }
+    }
+    return 0.041;
+  };
   for (const [name, s] of [["armL", -1], ["armR", 1]]) {
     const arm = new THREE.Group();
-    arm.position.set(s * 0.17, 0.405, 0);
-    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.072, 14, 12), jacketMat);
+    arm.position.set(s * 0.146, 0.405, 0);
+    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.066, 14, 12), jacketMat);
     shoulder.position.set(s * -0.01, 0.01, 0);
     arm.add(shoulder);
-    // T15g1: short plump arms - the mitten ends at the jacket hem, as in the clip
-    // T15x: the sleeve is 0.2 head widths thick at the shoulder (0.081) and narrows evenly to the
-    // mitten; the mitten is the rounded end of the sleeve, 0.17 hw wide with a small thumb
-    const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.041, 0.035, 0.16, 12), jacketMat);
-    upper.position.y = -0.10;
-    arm.add(upper);
-    for (const sy of [-0.042, -0.068]) {
-      const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.039, 0.006, 6, 16), mat(C.white, 0.8));
-      stripe.rotation.x = Math.PI / 2;
-      stripe.position.y = sy;
-      arm.add(stripe);
+    const sleeve = new THREE.Mesh(new THREE.LatheGeometry(sleeveProf, 12), jacketMat);
+    arm.add(sleeve);
+    for (const fy of [-0.024, -0.108, -0.142, -0.172]) {
+      const fold = new THREE.Mesh(new THREE.TorusGeometry(sleeveR(fy) - 0.0026, 0.00375, 6, 14), jacketMat);
+      fold.rotation.x = Math.PI / 2;
+      fold.position.y = fy;
+      arm.add(fold);
     }
-    const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.009, 6, 14), mat(C.jacketDark, 0.85));
-    cuff.rotation.x = Math.PI / 2;
-    cuff.position.y = -0.185;
-    arm.add(cuff);
-    const mitten = new THREE.Mesh(new THREE.SphereGeometry(0.034, 12, 10), mat(C.jacketDark, 0.8));
-    mitten.scale.set(1, 1.15, 1);
+    const bandMat = mat(C.band, 0.8);
+    for (const by of [-0.052, -0.0755]) {
+      const r = sleeveR(by) + 0.0012;
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.0125, 12, 1, true), bandMat);
+      band.position.y = by;
+      arm.add(band);
+    }
+    const wrist = new THREE.Mesh(new THREE.TorusGeometry(0.0385, 0.006, 6, 14), mat(C.jacketDark, 0.85));
+    wrist.rotation.x = Math.PI / 2;
+    wrist.position.y = -0.193;
+    arm.add(wrist);
+    const mitten = new THREE.Mesh(new THREE.SphereGeometry(0.0465, 12, 10), mat(C.jacketDark, 0.8));
     mitten.position.y = -0.232;
     arm.add(mitten);
     // T15m: the hands gate projects body.userData.hands - the two mittens, first the one on the
     // body's -x side (armL); the mesh origin IS the mitten's centre
     arm.userData.mitten = mitten;
-    const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), mat(C.jacketDark, 0.8));
-    thumb.position.set(s * 0.028, -0.222, 0.018);
+    const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.0165, 8, 6), mat(C.jacketDark, 0.8));
+    thumb.position.set(s * 0.030, -0.222, 0.018);
     arm.add(thumb);
     arm.rotation.z = s * 0.16; // arms hang close to the body, as in the clip
     body.add(arm);
