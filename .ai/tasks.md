@@ -1946,107 +1946,6 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   - Needles: green with a little yellow, not blue (a -2 to -6, b +4 to +6), and dark in the depth: the closed body inside about a third as bright as the
     sprigs in front of it. `pines` wants the darkest tenth of a tree at L 12 to 22; the trial still had 30 there, that part is yours to find.
   Done when: `check` passes `spruce`, `pines`, `trees`, `forest`, `black`, `seen`, `front` and `player` (`things` may stand at 14 here, T15t repairs it); `object tree` and `compare S04 S06 S09` looked at.
-- [~] **T15o Trees and hills against the sky.** (added from outside the loop by Claude) NOTE session 187 PARTIAL:
-  NO film change (src == 5b4a15b). CONFIRMED the `skyline` gate is NOT reachable: S03 (14.4, the only shot
-  over the 11 cap) is a moving-camera-vs-static-decor conflict. Read reference/frames/051 vs 077 + my
-  stills + t15o-delta.py S03: the same world region changes height between the ends (centre = low dome at
-  f51 but tall spruce at f77; left = tall at f51 but low at f77) while the camera only drifts ~3.4 m back
-  with no pan, so no static tree/hill fits both ends; the per-frame err is spread over many columns at both
-  ends. Backdrop margin is 1, so the dark fir f72/f77 centre needs cannot be added; white domes cannot reach
-  the f77 centre tip and are too tall at f51/f66 centre. With S03 > 11 the gate (FAIL if ANY shot > 11)
-  cannot pass regardless of the count. FLAG TO USER: not closable without a camera change (breaks
-  place/size/horizon) or relaxing the gate. Only untested lever left: close-left-tree parallax (z ~-4..-6 so
-  the +0.67 m translation slides it out by f77) + far low dome - high risk, unproven. See decisions s187.
-  NOTE session 186 PARTIAL:
-  S12 mid-right row [7] p=[4,-30] s4.2 / [8] p=[8,-30] s4.0 pushed back to z -58 / -64 (placed for the
-  f405/414 camera z+14..+21 where -30 = 44-51 m, but at the f426/435 camera z-2 that is only 28 m, so the
-  row grew into a fir mass over forest rows 3-19 cols 9-17 where the original has OPEN SNOW). S12 forest
-  0.72->0.75 (u 0.99->1.00), skyline 4.55->3.6 (f393 8.1->6.3), backdrop 9->9, darkshare f450 63.7%~64.7%;
-  full check out/check-t15o-s186.log = the s184 baseline fail set EXACTLY (11, no new). DID NOT clear the
-  f426 x548 y152 / f435 x656 y152 calm misses - those are the NEAR right-cluster ([10][12][5] z-22..-26),
-  which serves the original's f405/414 right fir band. CONFIRMED the skyline gate is NOT reachable by the
-  budget path this session: S03 14.4 (>11) is a camera-drift-vs-static-decor conflict (left tall@f51 vs
-  low@f72/77; centre-right short@f77 x208-448 sky ends y487 vs y192) that decor alone cannot fix (s184
-  dark-fir recipe reaches only 11.8, costs backdrop 2->9), and the backdrop budget to afford it CANNOT be
-  reduced - the decor-caused misses (S12 right cluster, S09 row, S06) are load-bearing for the trees-gate
-  dark share / other frames' fir (S09 comment: removing 6 drops dark 16->6.3). See handoff for the leads.
-  NOTE session 185 PARTIAL:
-  no film change (src == 275f8b1). Repaired the measurement harness: the S03 stills on disk were STALE
-  (s184 experiment) so the backdrop replica read 75; re-rendered f51-77 -> replica back to 71 (S03 2 miss).
-  NEW scripts/t15o-attr.py (calm-miss -> decor-tree attribution). LOOKED at the S12 top-right miss crop
-  (f426 x548 y152): original is OPEN SNOW + thin top-edge fir band; my mid-right row [8] p=[4,-30] (and/or
-  far dark [19]/[20]) is too close and fills the region. out/t15o-s12-data.json is STALE (has the tree s182
-  removed). Work order unchanged: reduce backdrop <71 via decor-caused misses (S12 top-right first), then
-  S03 <=11, then 2-3 of S05/S09/S15 <=7, then full check. See handoff.
-  NOTE session 184 PARTIAL:
-  S03 forensics, NO film change (src == 275f8b1). Right-spruce and centre-dome experiments both REVERTED:
-  they help f51-66 skyline but stay >11 at f72/77 and flip backdrop 2->6/9. S03 is a camera-drift-vs-static-
-  decor conflict (right calm points sky@f51 vs white@f72/77; left tall@f51 vs low@f72/77) that decor alone
-  cannot fix. Backdrop is AT the 71 cap (zero margin), so S03 <=11 is blocked until the TOTAL is reduced by
-  removing mispositioned dark decor on white calm points in S06/S09/S10/S12 (per-point list in decisions s184),
-  then spending the budget on S03, then 2-3 of S05/S09/S15 to <=7. See handoff. NOTE session 183 PARTIAL:
-  S01 FIXED by hand (left wall + centre spruce + pillow + lobe dome [-2.5,-32] s5.5 sy1.9, baseline
-  right slivers/domes kept): skyline 11.4 -> 6.6, backdrop 4 misses (baseline). NEW
-  scripts/t15o-delta.py (per-frame per-column delta). Fitter rejected twice; t15o-cams.json /
-  tree_cols/hill_cols projection found UNRELIABLE vs the render (matrixWorld != view; convention
-  unrecoverable) - place by render + delta only. Remaining: 7 skyline misses (S03 14.4 S04 10.8
-  S05 7.9 S06 8.1 S08 9.8 S09 7.8 S15 7.8): need 3 of them <=7 and none >11; backdrop total is at
-  the 71 cap with fresh stills (67 non-S01 + 4 S01) - zero margin, every decor change must hold its
-  shot's calm misses. See handoff. NOTE session 182 PARTIAL:
-  FOREST HALF FIXED and committed (out/check-t15o-s182-forest.log): `forest` FAIL(4)->PASS(3/14) by REMOVING one
-  S12 decor tree `[3.5,-16]` (the single biggest pure-extra fir contributor; NEW scripts/t15o-proj-s12.py
-  attributes each fir-map extra cell to the decor cones that cover it). S12 forest k 0.69->0.72, u held 0.99;
-  backdrop 70/359 unchanged (S12 9->9), skyline S12 5.05->4.55, trees/pines/stay/seen/front/player pass,
-  colour 11.1/18.6 unchanged, fail set 12->11 (only forest removed, no new fails). REMAINING HALF = SKYLINE
-  only (FAIL 8: S01 11.2 S03 14.4 over the 11 cap + S04 10.7 S05 7.9 S06 8.0 S08 9.7 S09 7.7 S15 7.7); needs
-  <=4 misses AND none over 11, so S01+S03 under 11 (the s181 skyline-vs-backdrop conflict) plus 2 of the
-  six just-over-7 shots. See handoff.
-  NOTE session 180 PARTIAL:
-  de-windowed s04/s05/s12/s15 (every decor `f:` removed) -> `stay` FAIL(18)->PASS(0); `backdrop` recovered to
-  PASS 70/359 (S04 giant+centre nudged left/back). But de-windowing REGRESSED `forest` 2/14->4/14 (S05 0.67,
-  S12 0.69 new) - the windows that kept forest clean are exactly what stay counts, so de-window and placement
-  must be done together; placement is the open half. skyline still 8 misses (S03 14.4, S01 11.2 over 11).
-  S05 narrow-cluster trim measured WORSE (forest 0.51, skyline 11.2) and was reverted to the union. Next:
-  placement (fitter + forest-loop + calm points) for S03/S01/S04 hard fails and S05/S12 forest, to <=4 misses.
-  NOTE session 181 PARTIAL: placement half still open; NO film change committed (src/ == s180). Added
-  infrastructure: scripts/t15o-fit.py CONSTRAINED (trees sx<=1.05, hills s 3-9 sy 1.2-3.2 - was building ramp
-  walls/giant domes; S03 now projects 7.65 as discrete trees+domes) and NEW scripts/t15o-backdrop.py (offline
-  backdrop-gate replica, per-shot table, PASS 70 limit 71). Forensics: S03 full-replace with the fitter set
-  gave render skyline 14.5->11.4 BUT backdrop 3->8 and forest 0.69->0.65 and still >11 -> REVERTED; the
-  over-11 shots have a genuine skyline-vs-backdrop conflict (calm points are white HILLS in the original, the
-  cone projection overestimates the render). S12 forest diagnosed (u=0.99 v=0.53 k=0.69; f426 extras = close
-  right trees, original has fir only at top edge) - coupled with S12's passing skyline, left open. Next: fix
-  forest (tractable, fix any 1 of 4 to pass), then skyline per shot with the three replicas, hills over trees
-  where calm points are hills.
-  NOTE session 179 PARTIAL:
-  stay half-started and committed: STAY now skips `userData.thingPart` meshes (the banner posts /
-  wreath balls the gate missed - tool fix, decisions s179), s16's 27 windows removed (static),
-  s10's five bell rises deleted and its row + far hills made static (S10 stay 0). NOT done: the
-  s04/s05/s12/s15 de-windows, all skyline placement (S01 11.2 S03 14.4 S04 11.8 still over 11),
-  no full check yet. NOTE session 178 PARTIAL:
-  nothing in src/ changed yet. Built and verified the gate replica scripts/t15o-skyline.py (orig-side noise
-  worst 4.8%, `all` mode prints the per-shot baseline from the stills) and the offline fitter
-  scripts/t15o-fit.py (projects static trees/hills through the real cameras in out/t15o-cams.json and
-  coordinate-descends against keys.json; fast, ~30 s/shot; WIP: hill wall basins, see handoff). Baselines:
-  gate run2 S01 11.2 S03 14.4 S04 11.8 S05 8.8 S06 8.0 S08 9.7 S09 7.7 S15 7.8 (S07 6.6, S12 5.0 pass);
-  stay 26 frames over 120 windowed decor entries in s04/s05/s10/s12/s15/s16. Next: place per shot with the
-  fitter + solver anchors, de-window, re-render, iterate. New line `skyline`: the outline of trees and hills against the sky,
-  45 columns of 16 pixels in 75 key frames; both outlines are in `out/check.json` under "skyline" (y in the 1280 picture, -1 = not measured).
-  10 of 14 shots are off, S01, S03, S05 and S08 most. The original has groups of trees of very different height with gaps between
-  them, and behind them two to four big round hills of white snow; yours is an even row of equal trees in front of an empty sky.
-  - A peak in the original's line is the tip of a tree, a wide smooth arc is a hill. Write a script (like `forest-loop.py`) that prints both lines
-    of a shot in seconds: put a tree under every peak, a hill under every arc, look again. `skyline` and `forest` have to fit together.
-  - Hills (`{t:"hill"}`): smooth snow domes, sunlit on the left (#e6dedf), violet grey on the right (#b7b3c6), 200 to 500 pixels wide.
-  - S04 f96 to f114: behind the snowman there is bright snow and a blurred banner, no dark wall of trees (that was T23).
-  - New line `stay` (26 December, seen when the film runs): trees and hills are switched on and off in the middle of a shot, 26 times: S04 at f86
-    f87 f101 f105, S05 at f124 f125 f131 (the row jumps from his right to his left), S10 at f346 and every three frames after it, S12 at f400 f405 f414
-    f420 f446 f447, S15 at f491 f496 f498 f524, S16 at f529. That flickers. No more windows (`f: [a, b]`) for trees and hills we can see: every shot gets ONE set that
-    stands still from its first to its last frame; two frames of the whole film may still switch (f346 is a good place, the original jumps there too).
-    `skyline` and `forest` are averages of a shot, one set that fits all its key frames roughly is right. Where the trees of two key frames cannot
-    stand in one world, the camera is what differs: in S05 the original's camera moves around him, so the trees slide 460 pixels to
-    the left behind him from f120 to f134 while he stays where he is; in S12 it comes down the slope with him, past one dense wood on the left.
-  - From f346 to f360 the original has a dense row of trees and white hills behind his jump. Yours is an empty foggy plain with one white mound.
-  Done when: `check` passes `stay`, `skyline`, `forest`, `trees`, `pines`, `seen`, `front` and `player`, and `things`, `backdrop` and `colour` are no worse.
 - [x] **T15z What he has passed: small things and his track up the slope.** (added from outside the loop by Claude) SPLIT session 188 into T15z-a/T15z-b; not started in src (analysis+split only). Do T15z-a next. In the original every thing he has
   passed stays behind on the slope, small, at the bends of his track, just as on the closing map. Yours is empty there.
   - New line `behind`: 62 places in S09 to S14, `far` in `reference/keys.json` ([x1, y1, x2, y2]); 2 of them fit. Each shot puts the thing up
@@ -2461,50 +2360,88 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   looked at; full check out/check-t18-s208-run1.log fail set identical to baseline: skyline+colour only). The other
   nine differences are behind passing gates or owned elsewhere: split into T18a-T18e below. T19-T21 keep their
   per-shot poses/notes. NOT done: the nine residual differences (T18a-e), so the rubric lines still sit at 3.
-- [~] **T18a The tree rows read as snow-laden spruces, not white-spike walls.** (split of T18 session 208) In every
-  row shot the remake's spruces read as dark cones with wide white cone spires and hanging white pillows close to the
-  camera (S04 f78-119, S09 f240-272, S12 f401-454, S14 f464-487, strips looked at); the original (reference/objects/
-  trees.jpg, frames 066/125/240/345/471) shows green tiers with round snow caps ON the tiers, a SLENDER white spire,
-  red baubles and gaps of sky between trees. Fix the row read by distance/density/pillow scale and spire slenderness
-  (model or decor per shot), not by lightening the fir (the `trees` gate wants dark fir green).
-  Done when: `compare`/`strip` sheets of S04, S09 and S12 show rows like the original's (green tiers, round caps,
-  slender spires, gaps); `trees`, `spruce`, `pines`, `stay` keep passing and `skyline` no worse than its baseline fail.
-  NOTE session 209 PARTIAL: the model read is fixed (src/models/tree.js: body lumps are now wide low ROUND CAPS
-  sitting on the boughs at lerp 0.74-0.78 + a rarer lower inner cap + middle frac 0.85 + tip-cone belly 0.10; the
-  old tall eggs at the bough tips read as white thorns) and the gates hold (run6 out/check-t18a-s209-run6.log:
-  fail set = baseline skyline+colour; spruce 1.00 0.47 0.28 0.30 swing 0.22, trees 2/13 misses = the accepted
-  S03+S08, forest 2/14, pines 3/15, stay 1/2). S09: 3 of the 7 interleaved row-B trees removed AND both rows' sx
-  raised ~+40% (lush crowns, W/H ~0.55 like the original); strip looked at - reads as snow-laden spruces now.
-  S12: far row deduped (5 duplicate instances removed) + shrunk 30%; the mid row entries that made the 250 px dark
-  band over the open slope at f401-445 pushed back and shrunk to far slivers ((8,-40)->(8,-58) s3.0,
-  (0,-34)->(0,-50) s2.5, (4,-58)->(4,-76), (8,-64)->(8,-82), (2,-60)->(2,-78), (4.5,-70)->(4.5,-88)); the dark
-  left band (-14,-42)/(-9,-52)/(-13,-62) windowed f[426,454] and the right band (3.5,-70)/(6.5,-80) f[446,454];
-  strip looked at - the dive top centre is open snow like the original now. S04: all row trees' sx raised to
-  0.8-1.25 (lush) but its strip NOT re-looked since. LEFT: re-look S04 strip (and S09/S12 once more after any
-  further tweak), and judge the residuals: S09 still denser/darker than the original with no sky gaps at the left
-  and no hills visible right (hills = T18b), spires still a touch wide (firTip floors 0.15/0.32 pin them),
-  S12 climb 393-408 band a bit deep. Gate margins are THIN: trees sits at its 2-miss cap (S03 9.6 vs 11.2,
-  S08 3.6 vs 3.9), spruce swing 0.22 vs 0.23 cap, pines 3 vs 4, stay 1 vs 2 - any further whiting of the trees
-  or removal of dark fir will flip trees to FAIL; verify with the per-shot median script pattern in the handoff.
-- [ ] **T18b The round white hills behind the shots.** (split of T18 session 208) The original has smooth white
-  snow domes on the horizon at S03 right (f50-77), S09 right (f240-268), S13 right (f455-463) and S14 left (f464-470);
-  the remake has none there (strips looked at; S01 already has domes). Add decor domes at the sheets' places/sizes.
-  Done when: `compare` S03 S09 S13 S14 shows the domes where the original has them and `backdrop`, `stay`, `extra`
-  keep passing with `skyline` no worse than baseline.
-- [ ] **T18c Shade and sky colour temperature.** (split of T18 session 208) The remake's shaded snow reads
-  lavender-pink and its sky top a saturated cyan against the original's blue-grey shade and pale warm horizon (S02
-  f32-49, S12 f401-454, S16-S17 f526-674; `backdrop` passes on its sample points, the eye does not); S02's sun is a
-  glow with no disc where the original shows a disc behind the tree. Calibrate shade light/sky gradient against
-  reference frames without moving the `backdrop`/`soft`/`shade` gates.
-  Done when: the `colour` mean moves from 10.7 toward 10 (worst frame f126 from 18.2 toward 17) with `backdrop`,
-  `soft`, `shade`, `stay` still passing.
-- [ ] **T18d Prop colour and detail residuals.** (split of T18 session 208) Gift paper too brown/dark vs the
-  original's beige-gold with too-large snowflakes (f50-88); bauble green bands dominate where the original is
-  crimson-dominant (f135-156 - T15t measured the band POSITIONS at the gate, the share was never re-opened);
-  bell body pale cream vs warm brass (f273-291, map f526-554); snowman loses its twig arms and face at distance
-  (f93-114); beanie name washes to cream-on-white when lit vs the original's dark brown (f369-392).
-  Done when: `things`, `alike` and `labels` keep passing and the `object` sheets plus `compare S03 S06 S10 S11`
-  show the original's colours and the snowman's arms/face at distance.
+- [~] **T18a The trees: round pillows on roofs of needles.** (split of T18 session 208; rewritten from outside the loop by Claude, 26 December. The recipe
+  was tried in a copy of this project: every tree check passes with it and the rows look like the original's.) Session 209 made the snow rounder, that is the right way.
+  Still wrong: the bare white cones on top (they came from T28's recipe from outside, which asked for them: a mistake), and in S01, S02, S03, S08, S10 and S11 the snow still
+  hangs in upright white streaks. New line `streaks`: inside the trees the steps of light sideways are as strong as the steps up and down (original about 1.0,
+  yours up to 1.44, in the trial 1.0 to 1.2). In the original (`reference/objects/trees.jpg`, frames 066 125 240 345 471) every bough is a ROOF of needles, dark at the
+  trunk, pale at its rim, and round pillows of snow lie on it; the green is seen between them all over the tree, also at the top.
+  Sizes in units of the tree: height 2, foot at y 0, outline rad(y) = 0.47 * (1 - y/2)^0.82 + 0.012. Build it in this order, look at `object tree` after each step:
+  1. Inside body: lathe of 0.70 * rad(y) from y 0.1 to 1.72, below y 0.3 drawn in to half, slightly lumpy; UNLIT (MeshBasicMaterial) #cfd4ca, dark look #8f9690, times a texture of its own: base
+     #393f36, 2600 short strokes of 10 to 22 pixels in #292f27 #454c41 #656c60, repeated 4 x 4. No ring of humps at the foot.
+  2. Needle texture 256 x 256, once per strip (repeat 1 x 1), one sprig: stem from (128, 2) to (128, 238) with 460 needles of 30 pixels at 0.3 to 1 rad on both sides;
+     ten pairs of side twigs from y = 4 + 20 i, (46 + 66 sin(pi (0.2 + 0.7 i / 9))) * 0.8 to 1.1 long, at 0.5 to 0.8 rad, 110 needles of 24 pixels on each; strokes
+     1.8 to 3.2 wide; colours from the root to the end #383e36 #545b50 #747a6d #979c8e, a few #bdc0b6. `alphaTest` 0.4, both sides drawn.
+  3. Boughs: 12 layers at y = 0.17 + 1.45 (i / 11)^0.94, R0 = rad(y), 4 + 7.5 R0 / 0.45 boughs in a layer (at least 4), each layer turned by 2.4 rad. The ridge of a bough
+     runs from r 0.03, y + 0.06 to R = R0 * (0.9 to 1.1), lower by 0.42 R + 0.03. On it lies the roof: one strip to the left, one to the right, sloping down 0.55 rad, together
+     w = 0.20 + 0.46 R wide; below it a steeper pair (1.15 rad, 0.8 w); at 0.82 of the length a curtain across, 0.9 w wide, hanging down 0.1 + 0.3 R. Nothing rises
+     above the ridge.
+  4. Light on the needles: normals 0.34 outwards and 0.94 up on all strips, otherwise the low sun paints an upright bright stripe on every tree. Vertex colours times the texture: roof at the trunk
+     0.42 on the ridge and 0.75 0.77 0.70 at the rim, at the end of the bough 1.9 1.95 1.72 on the ridge and 2.9 2.95 2.55 at the rim; curtain 0.75 0.77 0.70 at the top, 2.9 2.95 2.55
+     at its lower rim. Colours: snowy look needles #8d918a, snow #c6cace, balls #4a0019; dark look snow #8b899c.
+  5. Pillows (balls of 14 x 9 segments): radius r = (0.15 R + 0.040) * (0.72 to 1.2), at 0.78 of the bough, 0.68 near the top, raised by 0.42 r to 0.52 r. Below y 0.5 they are 1.05 r wide and
+     0.72 r high, above y 1.1 0.9 r wide and 1.0 r high, in between a mixture. Tilted outwards by 0.38 rad; the outer rim droops by 0.30 * distance^2. On 60% of the boughs in the lower 70% of the
+     tree, from there rising to all at the top; a second one, 0.42 to 0.65 as large, beside 28% of them.
+  6. Top: a smooth cone ONLY from y 2.02 to 1.66, radius rad(1.68) * u^0.95 (u 0 at the tip, 1 at its foot), uneven by 10%; round and under it 13 small pillows winding down, y = 1.83 - 0.033 i, each turned
+     by 2.4 rad, radius 0.030 + 0.0032 i, their middles at rad(y) minus 0.55 of the radius. No bare spike is left.
+  7. Balls: 3 at y 1.42 on the outline, 5 or 6 below (y 0.32 to 1.17), radius 0.045. Haze: `scene.fog` #c3c8d2 from 25 to 900 for trees and hills only, `fog: false` on every other material.
+  Done when: `check` passes `streaks`, `trees`, `spruce`, `pines`; `object tree` and `compare S03 S04 S09 S10` looked at: no bare cones, no upright streaks, green between the pillows.
+- [ ] **T18b Where the trees and hills stand: they turn with the camera.** (split of T18 session 208; rewritten from outside the loop by Claude, 26 December;
+  this replaces T15o, which is gone) What nobody saw in 40 sessions: the original has ONE set of trees and hills per shot, far away, and its camera TURNS. Yours never turns, that is
+  why no set of trees could fit both ends of S03 (T15o was right about that). You need not touch the camera: hang trees and hills on it and turn them as one piece.
+  - New file `reference/background.json`: for S03 to S11 and S13 to S15 every tree and hill of the original as [direction, top, half width] in degrees seen from the camera, and
+    `turn` = [frame, degrees], how far all of them together have slid to the left at that frame.
+  - Tried in a copy, `skyline` and `forest` pass in all shots (outline 0.9% to 2.5% off instead of 7% to 14%): the shot's group of trees and hills stands on the ground right under the camera
+    (its x and z, y 0) in every frame. A tree in direction b at distance D has its foot at (D sin b, 0, -D cos b) of that group, its top at the camera's height + D tan(top), its half width is D tan(half).
+    D is `distance` of the shot (hills 1.35 times as far, trees 0 to 5% apart so that they do not cut each other). The group's rotation about y is turn(frame) in radians minus the camera's own heading
+    atan2(-e[8], e[10]), e = camera.matrixWorld.elements. `turn` runs smoothly through its points and stands still before the first and after the last.
+  - In your units: tree s = height / 2, sx = half width / (0.48 s); hill s = half width, sy = height / (0.7 s).
+  - Throw the shot's old `decor` trees and hills away, all of them, also the ones that switch on and off. No cast shadows from these far ones; shade on the snow comes from the shade spots.
+  - `stay` now allows that: trees and hills may turn as one piece about the camera.
+  - S12 has its own list, places in the world as the shot has them today (x, z, size s, that is half the height), nothing else, above all nothing between x -25 and +10 that is nearer than z -54 (f426 and f444: your
+    three big dark trees at the upper left stand on open snow). Left wood, dark look: (-9.5 -54 4.6) (-12.5 -60 5) (-8.5 -66 5) (-16 -66 5.5) (-12 -75 5.5) (-7 -80 5.5) (-4.5 -92 6) (-9 -95 6.5).
+    Far row: (-10.5 -108 8) (-7 -112 9.5) (-4 -110 9) (-1.5 -118 7.5) (6.2 -112 7.5) (11 -122 8) (15 -116 8.5) (20 -112 9) (24 -118 10). Right: (4.9 -9.5 3.8) (9.5 -30 4.6).
+  - The far trees are too blurred: lens opening 0.03 in S09, 0.022 in S10 and S14, 0.02 in S11. S01, S02, S16 and S17 stay as they are.
+  Do S03 first, look at `compare S03`, then the others with a script that reads the file. One commit per three or four shots.
+  Done when: `check` passes `skyline`, `forest`, `trees`, `stay`, `behind`, `seen`, `extra` and `backdrop`; `compare S03 S04 S05 S09 S12 S14` looked at: groups, gaps and hills are the original's.
+- [ ] **T18f The presents stand in the snow, and look like the original's.** (added from outside the loop by Claude, 26 December; this comes before T18d, whose points are in here) The person this film
+  is for has asked for one thing above all: nothing may float over the ground. New line `sits`: today 39 of 52 times a thing floats or stands ON the snow. The bauble and the snowman touch it in one point and
+  seem to hover, the stocking hangs in the air at f186 (14% of its height), the bell from f345 to f360 up to its whole height.
+  - Sink them: this share of the height under y 0: gift 3.5%, stocking 4.5%, bell 4%, beanie 4.5%, house 4%, bauble 8%, snowman 8.5% (tried: enlarge the thing by 1 / (1 - share) and
+    lower it, then the visible part keeps its size; `place`, `size`, `touch` still pass). The note in main.js "No sink: a sunk box bottom moves the measured box" is out of date: the tool no
+    longer counts what lies under the snow. What is too high in the picture stands FARTHER AWAY and is larger, it is never lifted (bell f345 to f360: some 58 metres away).
+  - Round each foot lies a low, lumpy, crumbly lip of loose snow (0.03 to 0.05 high, 0.06 to 0.10 wide), see frames 057, 141, 192 and 378.
+  - Gift (f57): soft rounded edges and corners on box and lid; paper beige-gold #bda077 in the picture (yours #aa8368, brown) with large pale cream snowflakes, not white ones; the bow is two broad flat loops
+    and two tails that lie on the lid, not two thin rings; the letters are dark crimson, not bright red; a string runs from the bow to the tag.
+  - Snowman (f96): the scarf's end hangs IN FRONT of the body on his left side, crimson with a white snowflake and fringes (yours is buried in the body and pink); arms are thin dark twigs with three
+    fingers (yours look like golden arrows); eyes half as large; a smile of five small dots; the hat is a round knitted dome, not a drum.
+  - Bauble (f141): deep clear green (#496d44 in the picture; yours #849550, olive), gold snowflakes and garlands on it.
+  - Bell (f282): polished brass: metal with a bright highlight and dark reflections (yours is matt beige); a big dark red bow with loops and tails; ornament lines round the skirt.
+  - Stocking (f192): one foot with a flat sole and a round toe (yours has a cleft at the heel); the cuff is white wool, not pink; letters dark crimson; fine knitted lines.
+  - Beanie (f378): when lit the letters are pale gold on the white rim.
+  Done when: `check` passes `sits`, `touch`, `things`, `alike`, `labels`, `place`, `size`, `front`; `compare S03 S04 S06 S08 S10 S11` looked at: nothing hovers, each one has its lip of snow.
+- [ ] **T18g The rider in the close-ups.** (added from outside the loop by Claude, 26 December; tried in a copy, all checks of head, jacket and boots pass with these numbers) Look at f39 f47
+  f126 f222 f345 f504 large beside the original. Units of `capybara.js`, 0 0 is the middle of the head (head box 0.404 wide):
+  - The hood opens like an EGG, widest at the cheeks, not like a ring. Half width at height y: -0.176 0.014, -0.164 0.062, -0.140 0.102, -0.096 0.137, -0.040 0.147, 0 0.145, 0.046 0.135, 0.081 0.118,
+    0.114 0.089, 0.136 0.054, 0.147 0.022. Its rim is thin: a tube of radius 0.016 (yours 0.026) along this egg, 0.010 outside it. The face fills the egg, no brown and no gap beside the rim.
+  - The muzzle is 0.16 wide, 0.18 high, its middle at y -0.068: it ends INSIDE the hood (yours hangs over the rim down to the collar); #523430. The T is engraved, hardly darker than the muzzle: bar 0.066 x 0.015 at y -0.024, below it
+    a stem 0.017 x 0.080; #3f2526, not violet.
+  - Goggles, outline of the right half from the middle of the upper edge round to the middle of the lower edge: (0 .0745) (.034 .078) (.074 .094) (.108 .105) (.131 .105) (.152 .092) (.163 .064) (.166 .040) (.157 .012) (.138 -.005)
+    (.105 -.012) (.080 -.006) (.052 .012) (.027 .032) (0 .038). One lens, very faintly violet (#a9b4e4 at 0.2), everywhere in front of face and hood, no patches; the rim a thin half-clear line.
+  - Ears round, radius 0.030, at the upper corners of the hood (x 0.117, y 0.146), #5a352e.
+  - Zip, cords, pockets: flat bands that lie on the cloth, 0.003 to 0.006 proud of it along its normal. Today they are sunk into the jacket and only splinters show. Main zip 0.0166 wide from y 0.440 to 0.196: dark tape,
+    silver teeth every 0.0072; a seam of cloth on both sides (x 0.0165, 0.0065 wide). Its puller hangs from the top: 0.0125 wide, from y 0.418 to 0.392 0.0205 wide with a dark slot. Two pale grey cords, 0.0085 wide, from (0.040, 0.447) to (0.047, 0.366).
+    Pockets: from (0.083, 0.305) down and outwards to (0.144, 0.236), 0.0098 wide, silver teeth, a puller of 0.0125 x 0.026 at the upper end. Left the same.
+  - Boots: over each instep two flat pale grey straps side by side, 0.10 x 0.024, 0.008 apart, a dark square buckle (0.031 x 0.024) in the middle of each. Yours are rings that sit inside the shoe, only white shards look out.
+  - f126: the trousers burst through the front of the jacket's hem as a white bag. The hem is closed all round, below it two separate white legs with an oval knee pad each (0.105 x 0.113, five level ribs).
+  Done when: `check` passes `skin`, `goggles`, `face`, `portrait`, `cloth`, `boots`, `legs`, `trousers`, `neck`, `hands`; the six stills above looked at large (`--samples 48`): zip, cords, pockets, straps and buckles are seen as clean flat shapes.
+- [ ] **T18c Shade and sky.** (split of T18 session 208; numbers from outside the loop by Claude, 26 December) Measured on the open snow, Lab: the shade (darkest tenth) is too PURPLE, a 5 to 10 instead
+  of 2 to 4 in almost every shot, b is right; the sunny snow is right (a 2 to 4, b -3 to +2) except S05 (L 78 instead of 89) and S09 (78 instead of 84). So take red out of the shade colour, leave the sun.
+  - The original's shade is ONE to THREE very large, very soft areas per shot, never small round violet spots: S12, S13, f211 and f325 it comes in from the lower left; S09 one or two level bands across the picture;
+    S01 the left and lower half; S10, S11, S14, S15 nearly plain snow. Tried in a copy with `scripts/solve-shade.mjs`: at most 4 ellipses per shot, none smaller than 0.36 of the camera's distance, radii 2.6 instead of 2.1 sigma, and
+    overlapping ones melt together (1 - product of (1 - s f)) in the solver and in the shader instead of "the darkest wins": `shade` and `soft` pass, the spots are gone. In S12 keep them at the left.
+  - Sky just above the hills: S04 f95, S10 f273 to f310 and S03 are warm cream there, S08 and S13 are not; only `sky.top` is set per shot today, set the colour at the horizon too. S02 has the sun itself, a small white disc right of him.
+  Done when: `check` passes `colour`, `backdrop`, `soft`, `shade`; `compare S01 S05 S09 S12 S13` looked at.
 - [ ] **T18e The closing map's trail and left tree column.** (split of T18 session 208) The lit trail reads as a
   thick white pipe where the original's is a thin rut with a warm thin light (f555-674; the `map` gate passes at
   wide 14, the original is 8), and the left tree column is sparse at the top where the original's runs unbroken.
@@ -2522,6 +2459,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   across x -3..+4; look at reference/frames/096.jpg); S05's upright pose leaves sunlit snow where the
   original's lean puts shadow; S01 0/21/31 the foreground shade band and sky top read +35..+57 L over
   the original (band = T06/T15; the sky top is NOT to be touched per the T05b outside note).
+  (Claude, 26 December: S06, he leaves the snow at f163, in the original at f167; S05 at f126 he leans towards us with his right arm down.)
   Done when: every line of the rubric is >= 4 for these shots, with the reason written down.
 - [ ] **T20 Review S07 to S11.** As T19. NOTE session 32 carried into S10: the 333 lean (original
   leans ~40 deg forward, remake upright; head place 7.9% - needs a re-centre cycle with the lean
@@ -2538,6 +2476,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   and the 513 board-off-feet stay until T15's spray masks them.
   SEEN FROM OUTSIDE at 21:25: S12 at f426-454 the grey area has a hard straight edge (original: soft bands of tree
   shadows); S15 at f503-507 the head is behind the 2027 banner (original: in front of it, the banner is further away).
+  (Claude, 26 December: S12 at f426 a pale thin line runs from him down to the right and up again like a V. His track leaves him level to the right, a soft furrow 10 pixels wide, a little darker than the snow.)
   Done when: as T19.
 - [ ] **T22 Final review.** README.md, credits, `render --samples 48 --side` from the last commit, every acceptance
   check of project.md, all shots and models looked at once more, each element of the table mapped to a frame that
