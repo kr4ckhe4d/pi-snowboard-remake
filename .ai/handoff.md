@@ -1,52 +1,70 @@
 # Handoff
 
-## Current state (session 321 end)
+## Current state (session 322 end)
 
-**T67 is [x] DONE and committed. `node tools/film.mjs check` = 69 PASS / 0 FAIL
-(out/check-t67d-r1.log). The last blocker (the furrow gate) is fixed with two levers in src/trail.js:**
-1. `extendPath` ramps the groove's straight extension +0.09 m to +x over its first 1.2 m
-   (`smooth01(d/1.2)`): the original's groove keeps bending past the last trail pixel, and at the
-   climbing frames (1-7 m from the camera) the gate's windows sat 8-100 px LEFT of a straight +z
-   extension, so no wall-darkening could reach them.
-2. `stripMat`'s fragment shader carries a shade channel: a new `aLat` attribute (the lateral
-   coordinate) + `vLat` varying (x uWidth); where the vertex-colour luminance is under 0.70
-   (`smoothstep(0.70, 0.58, scLum)` - the typed dent and wall only, never the light edge or the
-   snow columns) a blue shade multiplier `mix(vec3(1.0), vec3(0.52,0.61,0.79), scDk*scK)` is mixed
-   in, with `scK = 1 - 0.85*(1 - smoothstep(14,6,dist))` (full inside 6 m, 15% past 14 m) so the
-   resting map keeps its calibrated groove cell (4.74, cap 12, original 6.40). The original's
-   channel is sky-shadow blue (132,142,166 over snow 207,205,210); the typed wall rendered
-   (184,181,191) pale and albedo multiplication alone cannot blue it.
+**T69 was SPLIT and its first part is DONE. `node tools/film.mjs check` = 69 PASS / 0 FAIL
+(out/check-t69a-r0.log; session-start baseline out/check-t69-base.log = 69 PASS).**
 
-All eight furrow windows now read 23.4-34.8 against needs 14.6-18.9 (python replica
-out/t67b/across.py; the replica reads 2-4 high, the check agrees). The six Done-when frames were
-looked at large (out/t67b/sbs528/534/540/546/560/594.png) and f560 at 48 samples shows no comb.
-out/check-t67d-r0.log = the first attempt (broad albedo band) which passed the gate but rendered a
-flat periwinkle slab - superseded by r1. T70 added for the stand-in wedge edges; T69, T64, T68,
-T19-T22, T47 remain.
+**T69a (the light's run + the string lights), src/trail.js only:**
+1. TRAIL_LIGHT retyped from the task's metre table (f557 0 | 558 .3 | ... | 602 44.9) as
+   share = m/44.9. Our unprojected trail is 40.34 m and its 4.6 m straight extension makes
+   44.94 m = the task's "44.9 m path", so the front lands within 0.05 m of the table. The old
+   map.json trailLight shares were fractions of the TRAIL applied over the extended path, which
+   plus the missing metre reading is the "~2 m ahead" at f582-594.
+2. The front is sharp: LIT_FRAG and PT_VERT fade to `smoothstep(uShare - 0.002, uShare + 0.006,
+   vS)` (was .03 both sides).
+3. String lights: size 9 -> 7.2 px, glow .35 -> .16, colour (1,.58,.24)x2.6 -> (1,.84,.80)x3.0,
+   every point unprojected at (x+0.5, y+2.4).
+
+Verified: perpendicular pixel probes along the projected path at f582 (out/t69-pathpx.json) read
+the front at m 18-19 in BOTH pictures (the table says 18.0); the f570/f582/f594 side-by-sides
+(out/t69-sbs570/582/594.png) agree at the bauble / bell / house-left bends; the f594 tree crop at
+4x (out/t69-tree594-4x.png) shows the string lights as tiny near-white dots like the original's.
+**T69b (the trees) and T69c (the small presents) carry the remaining T69 specs verbatim in
+.ai/tasks.md and are the tasks left; T69 itself is [~].**
 
 ## NEXT STEP
 
-1. **T69** (the closing map's trees as lumpy snow rings, small presents src/models/mapthings.js,
-   string lights, the light's run with its typed front table): look at f560 and f594 beside the
-   original first, each present at 6x, each tree at 4x. Our light run is ~2 m ahead of the table;
-   its end must fade within .006/.002 of the path, not .03. The task's numbers are exact.
-2. Then T64 (S17 grain/band gold, measure again first), T68, T70 (wedge penumbra), T19-T22, T47.
-3. Residuals accepted, not tasks: the gate-stand-in shadow adds the blue slab left of the groove at
-   f526-540 (s315 design; at f526 it matches the original's dark zone, at f530-540 the channel
-   reads ~20 px wider left); the hard wedge edges are T70; popcorn crumbs at f528 extreme close
-   range are the task's crumb sizes.
+1. **T69b - the closing map's trees as thick lumpy snow.** Look at f560 and f594 beside the
+   original first, each tree at 4x (out/t69-tree594-4x.png is this session's: ours are smooth white
+   pillows, the original's are stacks of lumpy snow rings with green needle tips and dark creases).
+   The spec (six snow rings, lobes, half-ball lobes on the inner rows, needle fringes under every
+   rim, top cap, balls, vertex-colour shade, colours needles #54574c / snow fillT .028 fillCol
+   #b4a294 / dark cone #2c3128) is in .ai/tasks.md under T69b - the numbers are exact. The current
+   model is `mapTreeGeometry(bFlag)` in src/models/tree.js with look "map" (fillT .04, fillCol
+   #8c93ac), instanced in main.js from `mapTreeDecor()` (67 entries, src/shots/map-trees.js);
+   S12 stands the same feet UPRIGHT with the ordinary model (mapTreeSource), so a map-only geometry
+   swap must not touch it. The measured gates are the two f594 brightness-percentile windows in
+   the task (ours read +15..+30 too bright at the dark percentiles - the new vertex-colour shade is
+   the lever). After any structural edit of tree.js grep the export list; the map gate measures
+   trail/groove/gold/names/blur, NOT trees, but the colour gate sees tree pixels.
+2. Then T69c (the small presents in src/models/mapthings.js - eight objects, exact colours; look
+   at each present at 6x beside the original first), then T70 (wedge penumbra), T64, T68,
+   T19-T22, T47.
+3. Residuals accepted, not tasks: the bloom spike where the lit band wraps the bell's gold body at
+   f582 (additive core saturating into bloom; the original's band is softer there - T64 owns the
+   band's gold at 634+); the gate-stand-in shadow's blue slab left of the groove at f526-540;
+   the hard stand-in wedge edges are T70.
 
 ## Verification state
 
-- out/check-t67d-r1.log = FINAL: 69 PASS / 0 FAIL.
-- out/check-t67d-r0.log = broad-band attempt, 69 PASS (superseded look).
-- out/check-t67b-r0.log = s320 start baseline (69 PASS), r1/r2 = the s320 partials (68/1).
-- shots/still/0522 0526 0528 0530 0534 0537 0540 0546 0560 0594 .jpg = current tree at 4 samples
-  (0560 re-rendered at 48 afterwards); out/t67b/ = this session's crops, window sheets (win5xx-new),
-  sbs sheets, across.py (gate replica), eval-hide*.js (hide-tests), prof.py (pixel profiles).
+- out/check-t69a-r0.log = FINAL: 69 PASS / 0 FAIL. out/check-t69-base.log = s322 start baseline.
+- out/check-t67d-r1.log = the s321 final (69 PASS), still the tree to beat.
+- shots/still/0570 0582 0594 .jpg = current tree at 4 samples; 0522-0560/0594 as before.
+- out/t69-sbs560/570/582/594.png (original left, remake right), out/t69-tree594-4x.png,
+  out/t69-front582{,b,c,d}-*.png (the f582 front at 3x/4x/6x), out/t69-pathpx.json (projected
+  path pixels 13-23 m with the lateral direction, for the perpendicular probes).
+- out/t67b/, out/t67/, out/t66c/ as before (the furrow gate replica across.py, prof.py, sbs sheets).
 
 ## Carry-forward gotchas (still apply)
 
+- **s322: the light's front lives in aS = index fraction of the EXTENDED path (405 trail points +
+  46 extension points, 44.94 m); probe it by projecting path arc lengths to pixels and taking a
+  perpendicular luminance max (out/t69-pathpx.json is that table for 13-23 m). The ribbon/point
+  fade widths are in aS units: .002 behind / .006 ahead.**
+- **s322: TRAIL_LIGHT is now METRES/44.9 (the task's table); do not revert to map.json trailLight
+  shares - they over-run the front ~2 m because they are trail fractions applied over the extended
+  path.**
 - **s321: the strip fragment's vColor needs (vColor.r+vColor.g+vColor.b)/3.0 - dot(vColor, vec3)
   fails to compile. The shade tint's distance fade (full <6 m, 15% >14 m) is what keeps the map
   gate's groove cell at 4.74; any change to it re-trades that cell against the furrow windows.**
@@ -163,16 +181,19 @@ T19-T22, T47 remain.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-t67d-r1.log = the final check (69 PASS). r0 = broad-band attempt. t67b-r0/r1/r2 = s320.
-- out/t67b/: across.py (furrow gate replica over shots/still + reference), prof.py (pixel profiles),
-  win526/530/537-new.png, sbs528..594.png, cmp526/530/560-*.png, eval-hide.js / eval-hide2.js
-  (hide-tests + caster list), orig5xx-win.png crops.
+- out/check-t69a-r0.log = the s322 final (69 PASS); t69-base = the start. check-t67d-r1.log =
+  the s321 final.
+- out/t69/: sbs560/570/582/594.png, tree594-4x.png, front582*.png, pathpx.json.
+- out/t67b/: across.py (furrow gate replica over shots/still + reference), prof.py (pixel
+  profiles), win526/530/537-new.png, sbs528..594.png, cmp526/530/560-*.png, eval-hide.js /
+  eval-hide2.js (hide-tests + caster list), orig5xx-win.png crops.
 - out/t67/: probe-groove.py, still560-s48.jpg, sbs*.png, groove-zoom-*, dbg-*.
 - out/t66c/, out/t66/, out/t65/, out/t63/, out/t62r/ as before.
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(
   560/30, { samples: 4 }); ... })()" --t 18.67` (ALWAYS seek first; THREE from window.__dbg.THREE;
   film handle window.__dbg.film; trail handle window.__trail (group.children: strip, copy, crumbs,
-  ribbons...); scene window.__dbg.scene).
+  ribbons...); scene window.__dbg.scene). window.__trail.path is the UNEXTENDED trail (405 pts,
+  40.34 m); the ribbons run over the extended path (44.94 m).
 - Material-swap eval (assign strip.material = new THREE.MeshBasicMaterial(...)) separates culling /
   normal-flip / albedo bugs in one run. Hide-test by traversing for material.colorWrite === false
   catches the map shadow stand-ins. readPixels on the page canvas works (y flipped).
@@ -195,6 +216,8 @@ T19-T22, T47 remain.
 
 ## Failed / closed levers (do not retry blind)
 
+- s322 (T69a): nothing failed - the metre table + sharp fade + string-light numbers landed first
+  try; do not "simplify" the table back to map.json shares.
 - s321 (T67): a ground-shader shade channel CANNOT shade the groove at f526-540 (the strip hides
   the ground at 1-7 m); a broad uniform albedo band renders a flat periwinkle slab (forbidden
   "wide painted band"); deeper typed-wall values risk the map gate cap; camera moves break
