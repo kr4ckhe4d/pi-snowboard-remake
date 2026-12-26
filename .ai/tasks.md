@@ -1712,7 +1712,9 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   two pockets with zips YES (torso-group meshes unchanged since s147); boots seen f126 YES, f345
   PARTIAL (41%, hem+spray = the deep-crouch spin pose residual, one of the gate's tolerated 7),
   f354/f414/f459 YES; trouser strip present at all five, thin at f126/f345.
-- [ ] **T15n The light: shade on the snow, sky, S02.** (rewritten from outside the loop by Claude) New line `shade`: the original's snow is not evenly
+- [ ] **T15n The light: soft violet shade on the snow.** (rewritten from outside the loop by Claude;
+  session 156 split: the sky/backdrop, S02 light, pines tones and the `colour` mean went to T15n2 -
+  this task owns the `shade` line and the snow light only) New line `shade`: the original's snow is not evenly
   white. In every shot a tenth to a half of it lies in soft violet shade; yours is flat white in S03, S04, S06, S07, S09, S10, S12 and S13 and
   has hard dark stripes in S01 and S05. Both pictures of every key frame, lightness in cells of 40 pixels, are in `out/check.json` under
   "shade".
@@ -1728,14 +1730,28 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     0.41 0.66 at full strength, no blob narrower than 0.22 of its distance from the camera (narrower ones draw streaks across the
     snow), and the sun in `src/film.js` wobbling by 0.07 instead of 0.021. Left over were S01 (edges of the trees' shadows), S02 (its own
     light), S05 (trees where the original has snow), S07 and S12 (a third round).
+  - The hard shade walls (mod.shade boxes) go where they cause the edge fails: S01's two walls and
+    S05's wide wall (the trial left "S01 edges of the trees' shadows" and "S05 trees where the
+    original has snow"); the blobs cover those bands softly instead. S12's wall stays (it needs more
+    shade, not less).
+  - S07: a white double blob falls through the sky from f196 to f202 (a snowflake much too close to the camera): away with it.
+  Done when: `check` passes `shade` (at most 3 of 15 shots off), `skin`, `cloth`, `things`, `black`,
+  `trees`, `forest` and `touch` do not get worse, and `compare S07 S12 S13` shows the same light on the
+  snow (sheets looked at).
+- [ ] **T15n2 The light: sky colours, S02, pines tones, the colour mean.** (split off T15n, session 156)
   - S02 is furthest off (`colour`: f49 24, at most 17). The rider is nearly black there: his cheek is #603b4b (yours #232471), his jacket lighter
     and warmer from the right; low sun at x645 y245 with a wide warm glow, sky #8696b7 at the top, #c6adb3 above the hills; snow
     pale pink in the light (#dbbfcc), violet in the shade, b -19.
-  - Sky (`backdrop`, 117 of 359 off, 71 may be): colour at the top, in the middle and above the hills for each shot. S07 is too dark (#6488a2 instead of
+  - Sky (`backdrop`, 132 of 359 off at session 156, 71 may be): colour at the top, in the middle and above the hills for each shot. S07 is too dark (#6488a2 instead of
     #86a3b3), S10 and S15 go from deep blue (#698daf, #5b8aa6) to pale blue (#96b3c1). A soft change of colour, no hard band above
     the hills (S07, S08, S10). Thin pale clouds in S01, S03 and S04.
-  - S07: a white double blob falls through the sky from f196 to f202 (a snowflake much too close to the camera): away with it.
-  Done when: `check` passes `shade`, `backdrop`, `pines`, `colour`, `skin`, `cloth`, `things` and `black`; `compare S02 S07 S12 S13` shows the same light.
+  - `pines` (8 of 15 shots off, 4 may be): S01/S02/S03/S15 tree lightness too high (29 34 43 72 86 instead of
+    12 18 27 42 59 in S01), S02 needles a 11 b -17 instead of 5 -2, S04/S05/S06/S08 needles too blue
+    (b -7/-13/-9/-21 instead of +5/+4/+4/+6).
+  - `colour` mean 11.4 (limit 10), worst f49 24.4 (limit 17): S02 22.4, S05 18.2, S01 15.3, S13 15.4,
+    S04 14.3. The shade blobs of T15n take some out; the rest is sky/light per shot (the backdrop
+    work) and S02's own light.
+  Done when: `check` passes `backdrop`, `pines`, `colour`, `skin`, `cloth`, `things` and `black`; `compare S02` shows the same light.
 - [ ] **T15o Trees and hills against the sky.** (added from outside the loop by Claude) New line `skyline`: the outline of trees and hills against the sky,
   45 columns of 16 pixels in 75 key frames; both outlines are in `out/check.json` under "skyline" (y in the 1280 picture, -1 = not measured).
   10 of 14 shots are off, S01, S03, S05 and S08 most. The original has groups of trees of very different height with gaps between

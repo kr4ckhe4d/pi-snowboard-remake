@@ -2925,3 +2925,28 @@ final fix commit).
   budget. Do not chase; if a later change pushes it to 10, re-probe with t25-band.js first.
 - Margins are thin (stocking 1.11x, beanie 1.09x, house 1.34x over needed): do not weaken or
   shrink the spot again without re-running the band probe on those five frames.
+
+## Session 156 (T15n)
+
+- T15n split: the `shade` line (blobs in the ground shader, soft sun, S01/S05 walls, S07 near
+  flakes) stays in T15n; backdrop/sky colours, S02's own light, pines tones and the `colour` mean
+  went to a new T15n2. Reason: one session cannot calibrate four gates; the shade system is a
+  self-contained piece with its own solver and the other gates depend on its result anyway.
+- Shade blobs live in a generated code file `src/shades.js` (SHOT -> list of
+  [x, z, angleDeg, radiusAlong, radiusAcross, strength]); `scripts/solve-shade.mjs` rewrites it
+  each round from `out/check.json`. A generated code file (not a fetched JSON) keeps the film a
+  pure function of time and needs no async loading in seek().
+- Blob maths: rendered snow multiplier M = 1 - max_b(s_b * f(q_b)) * D over blobs, D = 0.583
+  (the Y of the full-strength violet 0.36 0.41 0.66), f(q) = 1 - smoothstep(0,1,q), q the squared
+  ellipse distance. max() so overlapping blobs never double-darken; strengths capped at 0.85 so
+  no shade is darker than half (the task's rule, T25 contact excepted). Target per cell from the
+  cube rule on CIE L*: m = ((origL+16)/(ourL+16))^3.
+- S01's two shade walls and S05's wide wall are REMOVED (the trial left "S01 edges of the trees'
+  shadows" and "S05 trees where the original has snow" unsolved; the walls are the hard edges and
+  S05's dark band). The blobs cover those bands softly from the deficit data. S12's wall stays:
+  S12 reads too BRIGHT (decile 83 vs 62), it needs shade, not less.
+- Sun wobble in film.js 0.021 -> 0.07 (the trial's value): wider blur for the shadow-map edges.
+- S07 f196-202 white double blob: the flake box in snow.js wraps flakes around the camera and the
+  near fade (smoothstep 0..1.5 m) still lets a flake at ~0.5 m draw a ~90 px white blob. Fix:
+  fade 0.4..2.6 m and cap gl_PointSize at 26 px - away with the close ones, keep the distant
+  snowfall the project brief asks for.
