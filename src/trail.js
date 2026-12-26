@@ -20,12 +20,17 @@ const W = 720, H = 1280;
 const CAM_POS = [0, 22.15, 26.5], CAM_LOOK = [0, 12.83, 22.88], CAM_FOV = 40.85;
 // horizontal direction TOWARDS the sun (x, z), from S16/S17's sunPos (-9.4, 6.4, 3.0)
 const SUN_H = [-0.953, 0.304];
-// share of the trail lit, per frame (reference/map.json trailLight), linear between keys
+// T69: how far the light's front has come, measured in the original, in METRES of the 44.9 m
+// path (the trail 40.34 m plus its 4.6 m straight extension = 44.94 m); share = metres / 44.9.
+// The old map.json trailLight table (shares of the trail, applied over the extended path) ran
+// the front ~2 m ahead at f582-594; linear between keys as before
 const TRAIL_LIGHT = [
-  [557, 0], [559, 0.028], [561, 0.033], [563, 0.078], [565, 0.089], [567, 0.144],
-  [569, 0.167], [571, 0.178], [573, 0.239], [575, 0.256], [577, 0.294], [579, 0.35],
-  [581, 0.461], [583, 0.461], [585, 0.478], [587, 0.539], [589, 0.589], [591, 0.722],
-  [593, 0.728], [595, 0.778], [597, 0.872], [599, 1], [601, 1], [603, 1],
+  [557, 0], [558, 0.3 / 44.9], [560, 1.4 / 44.9], [562, 2.2 / 44.9], [564, 3.6 / 44.9],
+  [566, 4.6 / 44.9], [568, 6.4 / 44.9], [570, 7.6 / 44.9], [572, 8.9 / 44.9],
+  [574, 11.0 / 44.9], [576, 12.2 / 44.9], [578, 14.1 / 44.9], [580, 15.6 / 44.9],
+  [582, 18.0 / 44.9], [584, 20.0 / 44.9], [586, 21.6 / 44.9], [588, 23.9 / 44.9],
+  [590, 25.7 / 44.9], [592, 28.9 / 44.9], [594, 31.7 / 44.9], [596, 33.7 / 44.9],
+  [598, 36.3 / 44.9], [600, 40.3 / 44.9], [602, 1],
 ];
 // the eight names: box in pixels of the resting camera, first/last frame of the ramp in
 // T55: the boxes are the LETTERS alone (the glow grows past them on the plane)
@@ -523,7 +528,8 @@ void main() {
   if (vWPos.z > uEndZ) discard;
   // T67: before the light starts to run (share 0) NOTHING of it shows - no ribbon, no bead,
   // no spark (the smoothstep alone left a half-lit stub at s = 0 from f526 on)
-  float lit = (1.0 - smoothstep(uShare - 0.03, uShare + 0.03, vS)) * step(0.0005, uShare);
+  // T69: the front is SHARP - the ribbon fades within .006 before and .002 behind it, not .03
+  float lit = (1.0 - smoothstep(uShare - 0.002, uShare + 0.006, vS)) * step(0.0005, uShare);
   float fall = max(0.0, 1.0 - abs(vSide));
   float a = lit * pow(fall, uFall);
   if (a < 0.004) discard;
@@ -591,8 +597,8 @@ void main() {
   vWPos = position;
   vTint = aTint;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  // T67: share 0 shows nothing of the light (see LIT_FRAG)
-  float lit = (1.0 - smoothstep(uShare - 0.03, uShare + 0.03, aS)) * step(0.0005, uShare);
+  // T67: share 0 shows nothing of the light (see LIT_FRAG); T69: the sharp front
+  float lit = (1.0 - smoothstep(uShare - 0.002, uShare + 0.006, aS)) * step(0.0005, uShare);
   vA = lit * (${alphaExpr});
   gl_PointSize = uFocal * aSize / max(0.1, -mv.z);
   gl_Position = projectionMatrix * mv;
@@ -726,7 +732,7 @@ void main() {
   float r = length(gl_PointCoord - 0.5) * 2.0;
   if (r > 1.0) discard;
   float core = exp(-9.0 * pow(r * 1.8, 2.0));
-  float glow = 0.35 * exp(-3.0 * r * r);
+  float glow = 0.16 * exp(-3.0 * r * r); // T69: the glow was .35, too wide
   float a = (core + glow) * vA;
   if (a < 0.004) discard;
   gl_FragColor = vec4(uColor * a, 1.0);
@@ -740,12 +746,13 @@ function buildStringLights() {
   const rng = makeRng(5580);
   STRING_GROUPS.forEach((G, gi) => {
     G.pts.forEach(([x, y], j) => {
-      const w = unprojectSnow(cam, x, y);
+      // T69: every light moved .5 px to the right and 2.4 px down in the resting picture
+      const w = unprojectSnow(cam, x + 0.5, y + 2.4);
       const dist = Math.hypot(w.x - CAM_POS[0], w.y - CAM_POS[1], w.z - CAM_POS[2]);
       P.push(w.x, 0.06, w.z);
       FR.push(G.from + ((G.to - G.from) * j) / Math.max(1, G.pts.length - 1));
       U.push(j % 3 === 0 ? 2.6 : 0.22 + 0.5 * rng.next());
-      SZ.push((9 * dist) / focal); // a 9 px glow in the resting picture
+      SZ.push((7.2 * dist) / focal); // T69: a 7.2 px glow in the resting picture
       void gi;
     });
   });
@@ -756,7 +763,7 @@ function buildStringLights() {
   g.setAttribute("aSize", new THREE.Float32BufferAttribute(SZ, 1));
   const mat = new THREE.ShaderMaterial({
     vertexShader: STR_VERT, fragmentShader: STR_FRAG,
-    uniforms: { uFrame: { value: 0 }, uFocal: { value: 1719 }, uK: { value: 0 }, uColor: { value: new THREE.Color(1, 0.58, 0.24).multiplyScalar(2.6) } },
+    uniforms: { uFrame: { value: 0 }, uFocal: { value: 1719 }, uK: { value: 0 }, uColor: { value: new THREE.Color(1, 0.84, 0.80).multiplyScalar(3.0) } },
     transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
   });
   const pts = new THREE.Points(g, mat);
