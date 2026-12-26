@@ -1977,7 +1977,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     his lower ball is dark grey, the original's is white in the shade too (#aba3b2 at the darkest).
   Done when: `check` passes `alike`, `things` and `labels`, every name can be read in its key frames, and no other line gets
   worse; one sheet with all eight things beside the original's has been looked at, and what still differs is written down.
-- [~] **T15r1 The trail: the furrow, the lit line and the sharp S16.** (split of T15r, session 166) The trail
+- [x] **T15r1 The trail: the furrow, the lit line and the sharp S16.** (split of T15r, session 166) The trail
   system of S15 517-525 / S16 / S17 and the S16 lens. Session 166 did: asymmetric groove section (dark unlit
   left wall, sunlit right shoulder, 0.3 m wide, low berms - the old 0.5 m pipe with 0.115 m berms read as a
   white curtain at f526 and 22 L dark at map distance); far vertex-colour mix to the field albedo
@@ -1989,6 +1989,13 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   1.3 -> 4.5 (floor 3), gold 618 8.5 -> 16.1 (floor 10.5), furrow misses 7 -> 1 (cap 1; the last miss is
   f530 x350 y900, mine 6.2 vs 32.1 - the groove bend there sits ~100 px right of the original's). NOT verified:
   the full check (sharp with the new lens, furrow through the browser downsample, no regressions).
+  NOTE session 167: DONE - full check out/check-t15r1-s167.log: sharp PASS (weakest x0.68), furrow PASS
+  (1 miss of 8 = cap 1, f530 x350 y900), map groove(560)/glow(618)/gold(618) PASS (the map fail text now
+  lists only above/shade/fine, which are T15r2's), S16 colour 10.7->10.4 and S17 10.6->10.3, worst frame
+  moved off f526 (18.9; now f126 18.3), fail set 13 of 61 = strict subset of the session-166 start 15
+  (sharp+furrow removed), errors none. The f530 furrow miss is accepted (the cap-1 miss is spent; bending
+  the groove further risks groove/furrow elsewhere). Stills f560/f618/f660 looked at: trail reads as a faint
+  thin line pre-light, warm lit line + fading gold names at 618, greeting over the blurred map at 660.
   Done when: `check` passes `sharp` and `furrow` and the map gate's groove(560)/glow(618)/gold(618) subchecks
   (the rest of `map` may still fail), colour in S16/S17 no worse, no line that passed at session 166 start fails.
 - [ ] **T15r2 The map diorama read: the lean, the shade, the blur, the greeting.** (split of T15r, session 166)

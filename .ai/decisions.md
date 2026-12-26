@@ -3109,3 +3109,16 @@ final fix commit).
 - Groove extension direction chosen as straight +z from the trail end, not the unprojected end tangent: the
   tangent is diagonal at the grazing S16 cameras (render evidence: extension curved ~100 px right at f530),
   while the original's furrow below the banner is a straight line parallel to the banner face.
+
+## Session 167: T15r1 verified and closed
+- Full check out/check-t15r1-s167.log confirms the session-166 trail work through the browser: sharp PASS
+  (weakest x0.68; the 18 S16 edge fails are gone with lens 0.005), furrow PASS (1 miss of 8 = cap 1).
+  Map groove(560)/glow(618)/gold(618) subchecks PASS (the map fail text lists every failing subcheck - the
+  old logs prove the format - and now lists only above/shade/fine = T15r2's).
+- The last furrow miss (f530 x350 y900, mine 4-6 vs original 30) is ACCEPTED, not fixed: the cap is 1 miss
+  and it is spent; the groove bend sits ~100 px right of the original's there and bending it more risks the
+  groove(560) and other furrow points. Logged, moved on.
+- Fail set now 13 of 61 = strict subset of the session-166 start set (15): only sharp and furrow removed,
+  no regressions. S16 colour 10.7->10.4, S17 10.6->10.3 (done-when "no worse" met, actually improved);
+  the colour line's worst frame moved off f526 (18.9) to f126 (18.3), so T15n2's colour work now starts
+  from the S05/S02 rider frames instead of the map.
