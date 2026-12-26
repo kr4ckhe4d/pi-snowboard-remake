@@ -106,6 +106,11 @@ export function buildScene() {
     // src/trail.js MAP_BUMPS by main.js) and the amount (1 in S16/S17, 0 everywhere else)
     bumpAmt: { value: 0 },
     bumps: { value: Array.from({ length: 12 }, () => new THREE.Vector4(0, 0, 1, 0)) },
+    // T67: the dug-up snow patches and the faint mottling of the map snow (17 ovals; filled from
+    // src/trail.js MAP_PATCHES by main.js) and their amount (1 in S16/S17, 0 everywhere else)
+    mapSnow: { value: 0 },
+    patchA: { value: Array.from({ length: 17 }, () => new THREE.Vector4(0, 0, 1, 1)) },
+    patchB: { value: Array.from({ length: 17 }, () => new THREE.Vector4(0, 0, 0, 0)) },
     // T42: the powder's blue shade on the hill snow, 0 outside S12
     powderShade: { value: 0 },
   };
@@ -220,6 +225,9 @@ export function buildScene() {
     sh.uniforms.uCutZ = groundCut;
     sh.uniforms.uBumps = snowFx.bumps;
     sh.uniforms.uBumpAmt = snowFx.bumpAmt;
+    sh.uniforms.uMapSnow = snowFx.mapSnow;
+    sh.uniforms.uPatches = snowFx.patchA;
+    sh.uniforms.uPatchB = snowFx.patchB;
     // T41: the forest shade of the map's hill (S12); the shared handles above
     sh.uniforms.uForestH = forest.h;
     sh.uniforms.uForestOn = forest.on;
@@ -262,6 +270,9 @@ uniform mat4 uLensPV;
 uniform float uCutZ;
 uniform vec4 uBumps[12];
 uniform float uBumpAmt;
+uniform float uMapSnow;
+uniform vec4 uPatches[17];
+uniform vec4 uPatchB[17];
 uniform mat3 uForestH;
 uniform float uForestOn;
 uniform float uPowderShade;
@@ -351,6 +362,32 @@ float ghash(vec2 c) {
              + sin(dot(vWPos.xz, vec2(-0.275, 0.961)) * 1.366 + 2.9) * 0.010
              + sin(dot(vWPos.xz, vec2(0.643, 0.766)) * 1.085 + 4.4) * 0.008;
     diffuseColor.rgb *= 1.0 + uBumpAmt * (wv + acc);
+  }
+  // T67: the dug-up snow of the closing map - 17 soft ovals painted on the snow (the place pushed
+  // about by ~7 px of value noise so none is a clean oval), colour x 1 + strength exp(-d d) x
+  // (-.45 -.40 -.27) with d = 1 on the oval's edge - and the faint mottling of the whole field
+  // about (x -.15, z 20.6). Only in S16 and S17 (uMapSnow)
+  if (uMapSnow > 0.001) {
+    vec2 P = vWPos.xz;
+    float mpp = length(cameraPosition - vWPos) / 1718.6;
+    for (int i = 0; i < 17; i++) {
+      vec4 A = uPatches[i];
+      vec4 Bp = uPatchB[i];
+      vec2 push = (vec2(vnoise(P * 6.0) - 0.5, vnoise(P * 6.0 + vec2(23.7, 11.3)) - 0.5)) * (7.0 * mpp);
+      vec2 e = P + push - A.xy;
+      float ca = cos(Bp.x), sa = sin(Bp.x);
+      vec2 t = vec2(e.x * ca + e.y * sa, -e.x * sa + e.y * ca);
+      float d2 = (t.x / A.z) * (t.x / A.z) + (t.y / A.w) * (t.y / A.w);
+      diffuseColor.rgb *= 1.0 + Bp.y * exp(-d2) * vec3(-0.45, -0.40, -0.27);
+    }
+    vec2 rel = P - vec2(-0.15, 20.6);
+    float rr = length(rel);
+    float aa = atan(rel.y, rel.x);
+    float m = 0.30 * (vnoise(vec2(cos(aa), sin(aa)) * 4.14 + vec2(0.0, 1.3 * rr)) - 0.5)
+            + 0.9 * (vnoise(P * 2.3) - 0.5)
+            + 0.7 * (vnoise(P * 5.1) - 0.5)
+            + 0.5 * (vnoise(P * 11.0) - 0.5);
+    diffuseColor.rgb *= 1.0 + m * 0.085 * smoothstep(0.6, 3.2, rr);
   }
   // T25: the contact shade. The board gets a rectangle of 0.8 of its length and 0.9 of its
   // width at its place and direction - inside the snow is multiplied by a dark violet, outside

@@ -6014,3 +6014,26 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   the edge line, not the ring median). Measure before rescaling anything.
 - The shadow copy casts through a customDepthMaterial carrying the same inject() (the derived
   depth material does not run onBeforeCompile); crumbs clip at uEndZ in their own onBeforeCompile.
+
+## s320 (T67 finish: shade factors, dug-up snow, mottling, groove calibration)
+- T67 items B and C landed as the task typed them: mapShadowFeet() now carries f/blunt/rKeep
+  (eight LIST entries by x,y; the 2nd and 3rd blunt cylinders; OUT (-70,1035) .48 as high with
+  radius unchanged, OUT (-75,900) goes), consumed in mapshadow.js's tree loop; the 17 dug-up
+  ovals are unprojected in trail.js (MAP_PATCHES, halves in metres over the same focal as
+  MAP_BUMPS) and painted by scene.js's ground shader under a new uMapSnow handle (1 in S16/S17
+  only, set in main.js next to bumpAmt), the place pushed ~7 px by two offset vnoise(6x,6z)
+  samples before the oval test; the mottling samples the angular term as
+  vnoise(vec2(cos a, sin a) * 4.14 + vec2(0, 1.3 r)) so it is periodic in a (4.14 * 2pi ~ 26
+  cells per turn = the task's "26 a").
+- GROOVE CALIBRATION MEASURED, NOT RESCALED: f560 --samples 4, mapLook recipe replicated in
+  python (out/t67/probe-groove.py): gate groove = 3.65 (original 6.40, cap 12); per-index dL* at
+  trail 20/50/140/170 = 6.8/9.0/6.7/9.6 against the original's 6.3/6.0/5.8/10.7. A 1.5 scalar on
+  D moved the gate to 4.74 but pushed the share-blend index 170 to 16.4 and the windings past the
+  original's per-index depths, so the scalar was REVERTED. The ring median stays below the
+  handoff's 7-10 band because our groove is the THIN crisp one the task asks for while the
+  original's soft dent is ~8 px wide; the gate (cap 12) passes with 3.3x margin and the per-index
+  depths sit in the original's band. Do not chase the median with depth or width again.
+- The tree-shade stand-ins' shadows read as hard-edged wedges at f560 even at 48 samples (the
+  sun wobble pivots at the focus point, so casters 20 m away get almost no penumbra; hide-test:
+  the 183 colorWrite-false stand-in meshes cast the wedges). The original's are short soft blobs.
+  NOT in T67's typed numbers - left as a residual (a polish task owns it); B's factors are in.

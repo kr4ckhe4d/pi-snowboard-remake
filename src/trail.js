@@ -897,6 +897,27 @@ export const MAP_BUMPS = BUMPS_PX.map(([x, y, r, k]) => {
   return [w.x, w.z, r * dist / focal, k];
 });
 
+// T67: the dug-up snow of the map's snow - x, y in the resting picture (pixels), half width and
+// half height in pixels, the turn in degrees against the clock and the strength (negative = a
+// pale patch); unprojected onto the snow with the resting camera, the halves in metres over the
+// same focal as MAP_BUMPS (read by scene.js's ground shader through shared handles)
+const PATCH_PX = [
+  [224, 932, 13, 11, 0, .8], [207, 946, 14, 6, 45, .5], [202, 963, 11, 13, 0, .85],
+  [220, 985, 10, 9, 0, 1], [210, 975, 10, 6, -45, .6], [206, 1003, 18, 5, 40, .7],
+  [234, 985, 6, 17, -12, .75], [247, 962, 17, 6.5, 50, .6], [266, 948, 16, 6, 10, .4],
+  [288, 966, 5, 11, 24, .3], [177, 975, 8, 30, -5, -.8], [227, 962, 10, 11, 0, -.35],
+  [222, 1000, 7, 6, 0, -.25], [529, 352, 3, 9, 30, .65], [538, 368, 5, 8, 20, .5],
+  [525, 398, 4, 12, -8, .45], [516, 361, 7, 7, 0, -.2],
+];
+export const MAP_PATCHES = PATCH_PX.map(([x, y, hw, hh, deg, k]) => {
+  const cam = restCamera();
+  const focal = (H / 2) / Math.tan((CAM_FOV * Math.PI) / 360);
+  const w = unprojectSnow(cam, x, y);
+  const dist = Math.hypot(w.x - CAM_POS[0], CAM_POS[1], w.z - CAM_POS[2]);
+  const mpp = dist / focal;
+  return [w.x, w.z, hw * mpp, hh * mpp, deg * Math.PI / 180, k];
+});
+
 export function makeTrail() {
   const path = buildPath();
   const group = new THREE.Group();

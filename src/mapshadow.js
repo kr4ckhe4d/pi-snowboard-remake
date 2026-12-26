@@ -93,11 +93,16 @@ export function makeMapShadows() {
   };
 
   // the trees: a cone on its foot, radius .55 W height 2.3 W, and a flat disc of the same
-  // radius .15 above the snow (upright, however the tree leans)
+  // radius .15 above the snow (upright, however the tree leans). T67: the eight trees whose
+  // stand-ins were too high carry the task's factor - H = 2.3 W f, R = .55 W (.75 + .25 f),
+  // and the second and third of them stand as blunt cylinders (top .55 of the lower one's,
+  // lower one x 1.1); the outside cone at (-70,1035) is .48 as high with its radius unchanged
   const treeG = new THREE.Group();
   for (const f of mapShadowFeet()) {
-    const R = 0.55 * f.W, H = 2.3 * f.W;
-    const cone = new THREE.ConeGeometry(R, H, 12);
+    const R = 0.55 * f.W * (f.rKeep ? 1 : 0.75 + 0.25 * f.f), H = 2.3 * f.W * f.f;
+    const cone = f.blunt
+      ? new THREE.CylinderGeometry(R * 1.1 * 0.55, R * 1.1, H, 12)
+      : new THREE.ConeGeometry(R, H, 12);
     cone.translate(0, H / 2, 0);
     const mc = add(treeG, cone, matCone);
     mc.position.set(f.x, 0, f.z);

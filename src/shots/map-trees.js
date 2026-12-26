@@ -111,23 +111,32 @@ export function mapTreeDecor() {
 }
 
 // T53: the shadow stand-ins' feet and ground widths: one cone per map tree (the end row is left
-// out - it stands behind the 2026 gate and its shadows fall away from the picture), plus three more
-// for trees outside the picture whose long shadows still fall into it (-70,1035) 140 | (-75,900)
-// 130 | (30,-70) 120, foot and width in the resting picture.
-const OUT_CONES = [[-70, 1035, 140], [-75, 900, 130], [30, -70, 120]];
+// out - it stands behind the 2026 gate and its shadows fall away from the picture), plus the cones
+// outside the picture whose long shadows still fall into it. T67: eight of the trees' stand-ins are
+// too high - the task's factor table lowers their height (H = 2.3 W f) and narrows their radius
+// (R = .55 W (.75 + .25 f)); the second and third entries stand as blunt cylinders instead of
+// cones (top radius .55 of the lower one's, lower one x 1.1). Of the outside cones (-70,1035)
+// becomes .48 as high with its radius unchanged, (-75,900) goes, (30,-70) stays.
+const OUT_CONES = [[-70, 1035, 140], [30, -70, 120]];
+const SHADE_F = {
+  "57,1100": [.60, 0], "36,905": [.62, 1], "58,825": [.66, 1], "30,752": [.90, 0],
+  "26,690": [.95, 0], "-65,965": [.42, 0], "-70,790": [.85, 0], "70,176": [.90, 0],
+};
 export function mapShadowFeet() {
   const out = [];
   for (const [x, y, w, b] of LIST) {
     unproject(x, y, _p0);
     unproject(x - w / 2, y, _pL);
     unproject(x + w / 2, y, _pR);
-    out.push({ x: _p0.x, z: _p0.z, W: _pL.distanceTo(_pR) });
+    const [f, blunt] = SHADE_F[`${x},${y}`] ?? [1, 0];
+    out.push({ x: _p0.x, z: _p0.z, W: _pL.distanceTo(_pR), f, blunt: !!blunt, rKeep: 0 });
   }
   for (const [x, y, w] of OUT_CONES) {
     unproject(x, y, _p0);
     unproject(x - w / 2, y, _pL);
     unproject(x + w / 2, y, _pR);
-    out.push({ x: _p0.x, z: _p0.z, W: _pL.distanceTo(_pR) });
+    const outside = x === -70 && y === 1035;
+    out.push({ x: _p0.x, z: _p0.z, W: _pL.distanceTo(_pR), f: outside ? .48 : 1, blunt: 0, rKeep: outside ? 1 : 0 });
   }
   return out;
 }

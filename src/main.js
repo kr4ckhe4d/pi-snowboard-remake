@@ -8,7 +8,7 @@ import { makeSky } from "./sky.js";
 import { makeSnow } from "./snow.js";
 import { makeEffects } from "./effects.js";
 import { makeS15Snow } from "./s15fx.js";
-import { makeTrail, trailShare, MAP_BUMPS } from "./trail.js";
+import { makeTrail, trailShare, MAP_BUMPS, MAP_PATCHES } from "./trail.js";
 import { makeMapShadows } from "./mapshadow.js";
 import { makeMapThings, placeMapThings, setShown, MAP_NAMES } from "./models/mapthings.js";
 import { makeGreeting } from "./greeting.js";
@@ -100,6 +100,11 @@ const s15snow = makeS15Snow(ground.material);
 scene.add(s15snow.group);
 // T18e: the map snow's soft bumps, unprojected with the resting camera in src/trail.js
 MAP_BUMPS.forEach(([x, z, r, k], i) => snowFx.bumps.value[i].set(x, z, r, k));
+// T67: the dug-up snow ovals (centre, halves in metres, turn, strength) the same way
+MAP_PATCHES.forEach(([x, z, hw, hh, rot, k], i) => {
+  snowFx.patchA.value[i].set(x, z, hw, hh);
+  snowFx.patchB.value[i].set(rot, k, 0, 0);
+});
 const greet = makeGreeting();
 window.__trail = trail; // debug handle for the tool's eval
 
@@ -193,6 +198,8 @@ function applyLight(mod, tf0 = 0) {
   snowFx.glint.value = GLINT[mod.id] ?? 0;
   // T18e: the map snow's bumps and faint wave only in S16 and S17
   snowFx.bumpAmt.value = mod.id === "S16" || mod.id === "S17" ? 1 : 0;
+  // T67: the dug-up snow and the mottling only in S16 and S17
+  snowFx.mapSnow.value = mod.id === "S16" || mod.id === "S17" ? 1 : 0;
   // T37: the picture-space colour field: this shot's texture and the two keys around tf0
   const fld = SNOW_FIELD[mod.id];
   if (fld) {
