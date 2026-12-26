@@ -1455,7 +1455,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   rig clauses (chin slide in unifyRider, face/goggle proportions, portrait); S10 357 also shows
   the head detached from the jacket (one of the 4 neck misses). Next session: work on T15w2,
   nothing is left of T15w's own; tick T15w when T15w2 lands and its done-when passes.
-- [ ] **T15w2 The head's geometry: the wider face, the chin slide, the upright spin body.** (split
+- [~] **T15w2 The head's geometry: the wider face, the chin slide, the upright spin body.** (split
   of T15w session 135; the solve/typing part of T15w is done, this is the model-and-rig part)
   - Face proportions at f120, percent of the head box x from the left y from the top (task text):
     hood opening x13-88 y17-99 rounded square, widest at y50-78 at 0.72-0.75 hw (yours 0.55: the
@@ -1489,6 +1489,16 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   S10 spin body tilt vs upright (348-351) and the f357 head detached from the jacket (neck miss).
   T15w's own scope (gaze solve, size rounds, check) is done; when this task lands, re-verify T15w's
   done-when and tick both.
+  NOTE session 138: gates DONE - portrait PASSES (10.6 median, 7 over 14.5 of 9 may); face 85/85,
+  skin (carve #331e2a, hood albedo lifted), rider (size round 3: build+headLift at 84/120/126/134/
+  231/342), goggles (rim outline retyped to the task percentages, height restored), lens, legs, neck
+  (0 misses now), posture, stance, place, size, lean ALL PASS; fail set = the eight other-task lines.
+  Done-when sheet clause half-looked: S05 120/126/134 and S13 455/459/463 show the whole face,
+  jacket below the chin; S06/S10 sheets (S06-rider-1/2, S10-rider-1..5) were REGENERATED with the
+  final code but NOT looked at yet; T15w not yet re-verified/ticked. Left over 14.5 in portrait:
+  32/39 S02 (head turned too far at the carve), 339 S10 (crouch), 204 S07 (jump), 348 S10 (spin
+  head orientation). NEXT: look at the S06/S10 sheets, fix what they show if it is T15w2's, re-verify
+  T15w's list, tick both, or hand the residual cells to a polish task.
 - [ ] **T15x Mittens, boots and the top of the board.** (added from outside the loop by Claude) These bullets of T15q had no number
   and were left out. hw = the head's width.
   - Mittens: the rounded ends of the sleeves in the jacket's own colour, 0.17 hw wide (`build` measures them now: 0.13 to 0.23; yours
