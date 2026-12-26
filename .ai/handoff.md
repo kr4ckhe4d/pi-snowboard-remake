@@ -1,87 +1,61 @@
 # Handoff
 
-## Current state (session 310 end)
+## Current state (session 311 end)
 
-**T62 is [~] PARTIAL - TYPED, NOT VERIFIED. All of its numbers are in the code and committed
-(161f5f1), but NOTHING has been rendered, compared or checked since the edits (only a page smoke:
-eval seek f504 returns cam (-0.23, 0.82, 28.66) and banner visible, no page error). The seven
-done-when frames, the cloth-edge numbers, `track` <= 7 and the full `check` are ALL still to run.**
+**T62 is [x] DONE and committed (6cd1a6c). check: 69 PASS, 0 FAIL, exit 0
+(out/check-t62-r1.log) - one BETTER than the baseline out/check-t61-r1.log (68 PASS + rightside
+FAIL): the rightside gate now PASSES, the 2 scenery furrow entries are gone with the T62 band
+rewrite. track = 7 of 22 misses (the S15 pair f504 x560 y712 / x660 y708 now pass: dips 3.8/3.9
+vs the original's 4.2/3.9), place/size/horizon/steady/touch/shade/furrow/stay/soft/spray/errors
+all PASS.**
 
-WHAT IS TYPED (s310):
-- src/shots/s15.js: cam.pos keys 504/507/508/509/510/512/514/516 = the task's x y z (501 and
-  522/525 kept, the old 513 key DELETED); cam.look keys at the same frames = [camX, camY -
-  sin(p)*10, camZ - cos(p)*10] with p = atan((1 - 2*row/1280)*tan(20deg)), rows 610/629/645/651/
-  655/657/652/644 (values already computed and typed: 0.6494/18.6615, 0.7374/18.8402, 0.8284/
-  19.12, 0.8626/19.2102, 0.8853/19.2904, 0.8967/19.3705, 0.8682/19.4202, 0.8327/19.3603).
-  Shadow oval tracks SH_X/SH_Z/SH_A/SH_LA/SH_LW/SH_S: keys <= 503 kept, then the task's table at
-  504/507/509/511/513/516/520/525. shadeCol [0.17, 0.18, 0.32].
-- src/s15fx.js REWRITTEN: one flat furrow band (no ridges, no heap/white cake, no crumbs - they
-  are gone; the 46 clumps stay until T63). Band = Catmull-Rom through the task's 19 border points
-  resampled N=150, 23 columns D from -0.62 to +0.28; vertex colour = the task's factor table per
-  channel, modulated: factor >= 1 -> 1 + (f-1)*t, factor < 1 -> 1 + (f-1)*(0.38 + 0.62*t), with
-  t = clamp((-tz - 0.4)/0.6, 0, 1) from the tangent; y = f*(0.012 + 0.0035*max(0, 23.4 - z) +
-  0.062*(1-t)*wall(d)) + (1-f)*0.004 with f = clamp((23.62 - z)/0.16, 0, 1) (near-end fade) and
-  wall(d) = the task's stand-up profile; ragged left edge: d += 0.025 * win(d in [-.4,-.2]) *
-  winZ(z > 18.6..19.4) * (0.6 sin(2.9 z + 0.7) + 0.4 sin(5.3 z + 2.2)). Material = clone of the
-  ground's (map/normalMap null, onBeforeCompile shared, nofill, vertexColors), colour copied from
-  the ground EVERY frame via update(tf, groundColor). castShadow/receiveShadow true; group visible
-  502.4-525.6; band.scale.y grow-in smooth01((tf-502.5)/1.5) as before.
-- src/main.js: makeS15Snow(ground.material) and s15snow.update(tf0, ground.material.color) in
-  applyLight (after the ground colour is set).
-- src/models/banner.js: per post an unseen CylinderGeometry(0.055, 0.06, 1.62, 12) at
-  (s*0.80, 0.81, -0.056), MeshBasicMaterial colorWrite false depthWrite false, castShadow true
-  (the post meshes already cast nothing: baseCast false).
-- src/background-data.js: S15 block HAND-TYPED from the task (turn per frame 488-525, 17 trees
-  with 5 dark, 4 hills; distance 90 kept). Do NOT regenerate it from reference/background.json.
-- src/scenery.js: makeSceneryBall colour #36040f + userData.fillT 0.004 (all shots' far balls).
+THE ONE CODE CHANGE THIS SESSION (s311): src/s15fx.js WALL table reordered ASCENDING
+([-0.62,0] first). lookup() walks its table ascending; WALL was typed descending, so wallAt()
+returned 0 for every d and the far wall's 0.062 m stand-up never existed - the f504 dark line was
+absent (dips 0.6/0.5). After the fix the line reads like the original's (out/t62r/line-sbs.png).
+Nothing else changed in src/. The s310 typed tables (cameras, shadow oval, border/factor tables,
+trees/hills/turn, far balls) are all verified good as typed.
 
-NEXT SESSION, IN ORDER:
-1. `node tools/film.mjs still f504 f507 f509 f511 f514 f516 f522 --samples 8` and look at each
-   beside reference/frames/<f>.jpg (PIL side-by-sides; out/t62/ has the pre-change sbs/bot/top
-   sheets for comparison). Check: cloth box edges vs the task (f507 21 369 511, f509 18 409 542,
-   f511 19 416 546, f514 15 420 548, f516 12 412 541 - each within 6 px; measure with an eval
-   box probe of F.objects.banner2027 or compare --boxes), the dark far-wall line at f504 near
-   (560,705)/(660,702) about 15 darker than the snow, the post shadow bands, the shadow oval,
-   trees/hills where the task puts them, balls dark crimson.
-2. `node tools/film.mjs check > out/check-t62-r1.log 2>&1` (timeout 240-400). Baseline =
-   out/check-t61-r1.log: 68 gates PASS + rightside FAIL (the 2 scenery furrow entries #d8cccc -
-   those were the OLD ridges; the rewrite should clear them, so rightside may now PASS entirely).
-   Watch: track (<= 7 misses; the 2 S15 places are f504 x 560 y 712 and x 660 y 708), furrow
-   (f522 x 310 y 860 must keep >= 0.5x its contrast), soft/shade/touch (the darker oval),
-   place/size/horizon (the new cameras), stay (new trees/hills turn as one piece), spray (clumps
-   still there until T63), steady/slope/side (cameras moved - rider boxes shift slightly).
-3. Fix what the numbers and the eyes show; the task's numbers are the contract - if a gate fails
-   because of them, log the conflict in decisions.md and choose the smaller deviation.
-4. Then tick T62 [x] with the done-when evidence and hand off to T63.
+NEXT TASK: T63 (Shot 15 second half: the loose snow and the powder cloud under the jump).
+Its first steps: look at f503 f504 f505 f507 f509 f512 f516 large beside the original
+(reference/frames/<f>.jpg unpadded >= 100; shots/still to FOUR digits); the 46 clumps and the
+powder throw are still T51's - T63 owns them (the gray powder column under the board at f507-516
+is T51's Points cloud; the pre-T62 white cake is gone, clumps now land on plain snow).
+Probes worth reusing (all in out/, git-ignored): out/t62r/gates.py (replicates the dips/across
+gates in PIL), out/t62r/clothprobe.js + boxprobe.js (eval box probes), rayprobe*.js (mesh
+identity under a pixel), hidetest.js (hide-and-measure crop means). out/t62r/ holds this
+session's sbs/bot/top/line/zoom sheets; out/t62/ holds the PRE-T62 composites.
 
-## Residuals / risks to look at first (s310, unverified)
+## Residuals / risks (look before rebuilding anything in S15)
 
-- The post shadow cylinder will cast a band ~3.45 m long with our sun (elevation 25 deg) vs the
-  original's ~1.47 m band (-1.05,23.35)->(.2,24.04); if it reads too long/hard, note it - the sun
-  calibration is load-bearing for other gates, do not re-solve it for this.
-- The furrow's t remap ((-tz - 0.4)/0.6) is my reading of "1 on the first part, 0 where it runs
-  across"; if the far-wall dark line lands off or the near groove is wrong, try t = clamp(-tz,0,1)
-  or a z-ramp before touching the factor table.
-- The rider tracks were fitted under the OLD cameras; the new ones move the projected rider boxes
-  a little. Place/size have slack; if a by-shot place regresses, log it (T19/T21 review territory)
-  unless it crosses 2.5.
-- The clumps (46 spheres) and the powder throws are still the T51 ones; T63 owns them. The white
-  cake they used to land on is gone, so they land on plain snow now - expected until T63.
-- background-data.js S15 is hand-typed on purpose (see decisions s310).
+- T51 powder column (gray vertical smear under the board, f507-516) and the 46 clumps: T63's.
+- Pre-existing crimson bar with thin dangling lines at world (~-1, 1.1, 5.4) (screen ~x 270-310,
+  row ~610-627 at f509-522): in the pre-T62 render too (out/t62/sbs-516.png); the original shows
+  a soft red bow nearby. Polish residual, do not chase it as a T62-style bug.
+- The four white hills show hard vertical silhouette seams where neighbouring domes intersect
+  (f511/f516) and read sharper than the original's soft domes; heights match the task (tops
+  ~row 590 vs original ~597). Polish residual.
+- Rider reads ~100-130 px right of the original at f509-516 and head-yaws camera-right at f509
+  (original faces camera-left): pose/place residuals under the new cameras; no key boxes at
+  509/511/514 and the place gate passes. T19/T21 review territory.
+- Tree row sparser/greener than the original's frosted wall; the task's 17-tree table is the
+  contract (directions beyond the +-11.6 deg horizontal half-FOV are off-frame by construction).
+- The post-shadow cylinders cast a band ~3.45 m long with our sun (elevation 25 deg) vs the
+  original's ~1.47 m; it reads soft and lies at the lower left at f522 - accepted, the sun
+  calibration is load-bearing elsewhere, do not re-solve it.
 
 ## What is done (history, newest first)
 
-- s310: T62 partial (typed, unverified). s309: T61 closed [x]. s308: T60 closed [x]. s307: T57
-  closed [x]; T65 added. s306: T55 closed [x]; T64 added. s305: T18 closed; T55 partial. s304:
-  T56 DONE. s302: T59 DONE. s301: T58 DONE.
+- s311: T62 closed [x] (WALL ascending fix + full verification). s310: T62 partial (typed).
+  s309: T61 closed [x]. s308: T60 closed [x]. s307: T57 closed [x]; T65 added. s306: T55 closed
+  [x]; T64 added. s305: T18 closed; T55 partial. s304: T56 DONE. s302: T59 DONE. s301: T58 DONE.
 
 ## Verification state
 
-- NO check run since the T62 edits. Baseline to beat: out/check-t61-r1.log (68 PASS + rightside
-  FAIL with 2 scenery furrow shapes at f505). out/check-t61-base.log = s309 start.
-- Stills on disk: shots/still/0504/0507/0509/0511/0514/0516/0522.jpg are the PRE-T62 render
-  (8 samples) - regenerate before comparing. out/t62/sbs-*, bot-*, top-* = pre-change composites.
-- out/t61/ holds the s309 sheets; out/crop6.py rebuilds t54b dw crops.
+- out/check-t62-r1.log = 69 PASS / 0 FAIL / exit 0 (the new baseline to beat).
+- Baseline history: out/check-t61-r1.log = 68 PASS + rightside FAIL (2 scenery furrow shapes).
+- Stills on disk shots/still/05xx = POST-fix 8-sample renders of the seven done-when frames.
+- out/t62r/ = this session's sheets + probes; out/t62/ = pre-T62 composites (sbs/bot/top).
 
 ## Carry-forward gotchas (still apply)
 
@@ -90,12 +64,14 @@ NEXT SESSION, IN ORDER:
 - **s310: the post meshes cast no shadow by design (baseCast false at init + applyShot line ~1000
   keeps it); the post shadow comes from the unseen cylinder in banner.js. Do not "fix" the post's
   castShadow, and do not let a later pass add castShadow to extras blindly.**
+- **s311: lookup() in src/s15fx.js requires ASCENDING tables by its first column (WALL, FACT);
+  a descending table silently returns the first row. The band's flat flanks project to 1-2 px at
+  S15's grazing angle - any visible furrow line in picture must come from the stand-up's slope.**
 - **s309: the rightside rule flags FrontSide shapes with negative signed volume AND DoubleSide
   shapes whose stored normals point against the winding; it dedupes by geometry and only checks
   frames 15/40/100/150/230/300/380/430/470/505/545/600; meshes with <36 indices or <8 positions
-  are skipped; colorWrite===false materials are skipped (the new post cylinders are safe). A flat
-  open band has |vol| ~ 0 and cannot be flagged. After T62's rewrite the 2 furrow entries should
-  be gone - if they are not, the band's winding or the clumps are at fault.**
+  are skipped; colorWrite===false materials are skipped. A flat open band has |vol| ~ 0 and
+  cannot be flagged.**
 - **s309: measuring skin/brow against the task's numbers needs PER-FRAME eye-picked spots.**
 - **s308: the boot's turn-towards-the-legs weight cosine is the pose turn ps[6] ALONE.**
 - **s307: the sharp gate measures S16 house/wreath/bell/banner2027 at keys 534-550 through OUR
@@ -105,8 +81,8 @@ NEXT SESSION, IN ORDER:
   carry the SAME lens and focus on both shots.**
 - **s306: COMP_FRAG ends `c = srgb(max(c,0)); c = pow(c, 1 + (uR/7.5)*(-.20,-.16,-.26));` - the
   srgb line IS the tone output. After ANY post-chain edit run still f9 + a pixel probe.**
-- **s306: reference/frames IS zero-padded to three digits; shots/still to FOUR. `still fN` takes
-  the unpadded number.**
+- **s306: reference/frames IS zero-padded to three digits ONLY below 100 (504.jpg unpadded);
+  shots/still to FOUR. `still fN` takes the unpadded number.**
 - **s306: film.js compose() runs the disc chain ONLY when uR > 0.001; uR = 0 (every shot <= 634).**
 - **s306: trail.js update() has TWO k's. Name any new one a third thing.**
 - **s306: greeting.js subCanvas(): SUB.box is PICTURE px; the crop is CANVAS px (S=4).**
@@ -115,18 +91,9 @@ NEXT SESSION, IN ORDER:
 - **s303/s304: treeGeometry cache key `variant|lightsOut|skirt`; the 0.55*T.r cushion cap is CLOSED.**
 - **s303: the eow coat lathe and garland rings exist ONLY for skirt > 1. The trees/forest/pines/
   skyline gates SKIP S16/S17; the `map` gate measures trail/groove/gold/names/blur, not trees.**
-- **s302: THREE.TorusGeometry is centred on the ORIGIN.**
-- **T58/s301: baseP is NOT the S17 place constant; mapOff deltas die to EXACTLY 0 by 546.**
-- **T54/s299: the bauble map name is NOT mirrored; Hide-tests on map children via .visible are
-  INVALID; placeMapThings runs at the END of applyShot; the big gate shows while tf < 543.**
-- **T54/s296: SHEET COLOURS LIE for brightness - trust readPixels probes; r187: no geometry.count.**
-- **T54/paint: paint() applies bg() itself - callbacks return DISPLAY rgb (0-255).**
-- **T54/map trees: the cushion shade's floors and the inner ring's 0.80 mul are load-bearing.**
-- **T53/banks: W stays CONSTANT 0.076; the banks discard z > uEndZ like the furrow.**
-- **T53/trail: vColor is vec4 (USE_COLOR_ALPHA).**
-- **T52: s0102bg groups must hide the OTHER shot's group every applyShot. Hill vertex colours
+- **s302: s0102bg groups must hide the OTHER shot's group every applyShot. Hill vertex colours
   rewritten every frame in view space.**
-- **T52/solvers: solve-sky MUST run per shot (ONLY=Sxx); writeData's merge keeps blocks of shots
+- **s302/solvers: solve-sky MUST run per shot (ONLY=Sxx); writeData's merge keeps blocks of shots
   NOT in SHOTS.**
 - **T51: s15fx lofts' winding (a,b,c)(b,e,c) - kept by the T62 band; furrow band feather edges
   under y 0 (gone with the rewrite); S15 banner albedos in main.js with userData.t51Base restore
@@ -191,15 +158,15 @@ NEXT SESSION, IN ORDER:
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-t61-r1.log = the baseline to beat (68 PASS + rightside 2 shapes). out/check-t61-base.log.
-- out/t62/: sbs-504..522.png, bot-*.png, top-*.png = PRE-T62 composites (original left, remake right;
-  bot = y 560-940 2x, top = y 330-690 2x). Regenerate after the edits.
-- out/t61/: sheet0/1-heads.png, big-*, sbs-*, base-gates.txt r1-gates.txt, probe-eval.js box-eval.js.
+- out/check-t62-r1.log = the baseline to beat (69 PASS, 0 FAIL). out/check-t61-r1.log = the old one.
+- out/t62r/: gates.py (dips/across gate replicas), sbs-/bot-/top-<f>.png (post-fix composites),
+  line-sbs.png (f504 furrow line 4x), *-507-zone.png, redcross-511.png, cross-516.png,
+  pre-507-zone.png / pre-516-cross.png (pre-T62 crops), boxprobe/clothprobe/rayprobe1-7/hidetest.js.
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(
   504/30, { samples: 1 }); ... })()" --t 16.8` (ALWAYS seek first; readPixels y flipped; THREE from
-  window.__dbg.THREE; film handles via window.__dbg.film).
+  window.__dbg.THREE; film handles via window.__dbg.film). Points flood raycasts - filter isMesh.
 - Side-by-side composites: PIL paste original (0,0) + still (w,0); pairs in one png read in a single
-  tool call; crops upscaled LANCZOS. WATCH THE PASTE WIDTH.
+  tool call; crops upscaled LANCZOS. WATCH THE PASTE WIDTH (out/t62/ sbs are 720+720, out/t62r/ 728).
 
 ## Measurement loop (carry forward)
 
@@ -219,8 +186,11 @@ NEXT SESSION, IN ORDER:
 
 ## Failed / closed levers (do not retry blind)
 
-- s310 (T62): nothing tried yet - the numbers are typed unverified. The t remap and the cylinder
-  band length are the two open questions (see Residuals).
+- s311 (T62): the flat-band-only furrow cannot give the picture's 8-px line (grazing angle) - the
+  stand-up is the line; do not try to deepen the flat dark columns instead. Hide-tests on
+  trail/band/clumps showed nothing at the f507 powder column (it is Points).
+- s310 (T62): the t remap ((-tz - 0.4)/0.6) and the cylinder band length are ACCEPTED as typed -
+  the line landed where the task says after the WALL fix; do not re-solve t or the sun.
 - s309 (T61): head-box-fraction and head-local-projection spot picking for the skin numbers - both
   land on hood/banner/tree in some frames; use per-frame eye-picked spots.
 - s307 (T57): focus at the map centre (24) with a wide aperture - CLOSED; lens 0.024 at the seam -
