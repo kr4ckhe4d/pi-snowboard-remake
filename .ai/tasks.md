@@ -1875,6 +1875,17 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   camera-relative quaternion at each key frame, slerp the short way inside a shot, write it in unifyRider in place of
   headNod/headTurn/headTilt) is NOT started. FULL check NOT run. Next: run check (ground/touch should pass, no line
   that passed regresses), then the calm cure, then the done-when stills.
+  NOTE session 171 PARTIAL: baseline check run (out/check-t26-s171.log) - fail set 12 -> 11, `ground` flipped to
+  PASS as predicted, `touch`/`there`/`steady`/`face`/`goggles`/`portrait`/`boots`/`player` all PASS; the ONLY
+  remaining done-when fail is `calm` (15 of 419, limit 6: S07 195-203, S10 336/340/341/347/358/359, S15 496/497).
+  The calm ANCHORS ARE CAPTURED: scripts/solve-calm.json maps each of the 85 face frames (verified == the head-channel
+  keys of every shot) to the head's camera-relative world quaternion (the calm gate's T[f][15], c^-1*headWorldQuat);
+  eval measurement showed the body's camera-relative orientation moves up to 90 deg between face frames, so the
+  anchors must be captured, not approximated from the current frame. The slerp code is NOT written yet. Next: store
+  the anchors as a JS module (page must not read reference/), slerp short-way within a shot (held at the face-frame
+  ends; S06 135-143 hold T[144], S15 511-525 hold T[510]), write to the head in unifyRider just before its
+  head-position line (head.quaternion = qBody^-1*camQuat*Q_target so the centre still lands on X), re-run check,
+  then the done-when stills. Full design in .ai/decisions.md session 171.
 - [ ] **T27 He is one piece: jacket, neck and hem.** (added from outside the loop by Claude, 26 December) Two of my older checks were wrong, that is not your
   fault: `neck` compared you only with yourself, and `feet` wanted trousers where the original shows none, so session 150 pressed the jacket to x0.60.
   Now the head floats over the collar (sky or snow between them at f124, f174, f178, f239, f258, f330, f355), and at f337 to f339 the jacket is an open

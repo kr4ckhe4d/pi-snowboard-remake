@@ -3193,3 +3193,26 @@ final fix commit).
   lowest point moves. Eval smoke: board lowest point y -0.040 at f82/118/208/332 (was 0.000), page
   seeks clean. `calm` (head quaternion slerp) NOT started; FULL check NOT run - next session verifies
   ground/touch pass with no regression, then does calm.
+
+## Session 171 (T26 calm half: design + anchor capture)
+
+- Baseline check (out/check-t26-s171.log): fail set 12 -> 11; `ground` flipped to PASS exactly as the
+  handoff predicted (board 0.04 under), `touch`/`there`/`steady`/`face`/`goggles`/`portrait`/`boots`/
+  `player` all PASS. The ONLY remaining T26 done-when fail is `calm` (15 of 419, limit 6).
+- CALM DESIGN DECIDED (after measuring): the cure anchors on the 85 FACE frames (the frames the head
+  channels are keyed at - verified headTurn keys == face frames for all 15 shots). Measured via eval:
+  the body's camera-relative orientation changes by up to 90 deg between face frames (S07 f195-203,
+  S10 f340), so the key-frame head quaternions CANNOT be approximated from the current frame - they
+  must be captured. Capture is DONE: scripts/solve-calm.json maps each face frame -> the head's
+  camera-relative world quaternion [x,y,z,w] (= the calm gate's T[f][15], c^-1 * headWorldQuat),
+  captured with `film.mjs eval` seeking each frame at samples 1. All 85 face frames + 2 extras
+  (135/138, ignore them) captured, all norms 1.
+- Implementation plan for the next session (NOT started): store the anchors as a JS module (the page
+  must not read reference/ or fetch); in applyShot compute the slerp target Q_target (short way via
+  between4, held at the shot's face-frame ends, WITHIN one shot - S06 135-143 hold T[144], S15
+  511-525 hold T[510]); pass Q_target + the camera world quaternion to unifyRider, which sets
+  head.quaternion = qBody^-1 * camQuat * Q_target just BEFORE its final head-position line (so the
+  head centre still lands on X and face/place hold); the three headNod/headTurn/headTilt channels
+  stay applied (they feed unifyRider's Xh line-of-sight) but their orientation effect is overridden.
+  Verified by measurement that slerp-between-face-anchors makes the calm gate's sub-segment slerps
+  match exactly (apart4 -> 0) for the non-face calm keys too (S07 186, S15 513/516 hold).
