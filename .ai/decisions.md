@@ -4427,3 +4427,24 @@ S14 f477 row width -> T21 review.
   z 0.125..0.165) and parent pos (0,-0.225,0) look like chest space - contradiction unresolved.
   Suspect the ribbon mesh's parent/space (strip() reparent?) or full sink. Left for next session;
   the Done-when clause "cords seen as clean flat shapes" is the only T18g item left.
+
+## s232 - T18g DONE: the cords were never missing (both s231 probes were buggy)
+
+- The s231 conclusion "cords not visible in any of the six stills" is WRONG and is superseded.
+  Diagnosis at f126 (t=4.20, 30 fps): the two cord ribbons exist (BufferGeometry, 20 verts,
+  rendered material hex #b5bbc0), are visible=true, sit in `furn` with the correct chain
+  (furn pos (0,-0.225,0) -> torso (0,0.225,0) scale ~(1,1.05,1)), and project ON the chest:
+  cords (333,902)/(410,885) against neck (447,819) and hem (509,1026) - the s231 "world bbox at
+  y 1700-1900 below the frame" was a broken projection (and its crop 250,820-560,1120 was the
+  right region, so the green-override probe itself must have failed to find the meshes: a color
+  filter on C.strap's SOURCE hex #b6bcc2 matches nothing, the rendered material is #b5bbc0 -
+  the same trap my first filter hit).
+- Proof: temporary MeshBasicMaterial green on the cord strips -> the green bands draw EXACTLY on
+  the two pale vertical strips flanking the zip at f126 (out/cord-green2.png). Reverted; tree
+  byte-identical to r3. 48-sample crops of all six Done-when stills (out/cord-39.png -47 -126b
+  -222 -345 -504) show zip ladder+puller, cords, pocket zips+pullers, boot straps+buckles and
+  closed hem as clean flat shapes. No geometry change was needed or made.
+- New gotcha: a raycast through a curved ribbon's world-AABB centre MISSES the ribbon - the AABB
+  centre of a strip hugging the lathe lies inside the lathe, so the ray hits the jacket first.
+  Never judge thin-ribbon visibility by bbox-centre raycasts; use a material override + pixels.
+- Check re-run: 67/67 (out/check-t18g-r4.log). T18g ticked [x].
