@@ -3513,3 +3513,18 @@ final fix commit).
   positive cols 0-9 missing left content, negative cols 10-27 too tall), S09 7.7 (f272 11.7 missing a dense
   top-reaching row), S05 7.9 (f120 9.4 / f126 10.0). All three are ~0.8 over and each needs content placed
   off its own calm points.
+
+## T15o session 185 (harness repair + S12 lead, no film change)
+- The S03 stills on disk were stale (rendered during the s184 right-spruce experiment, never re-rendered
+  after the revert), which made scripts/t15o-backdrop.py read 75 instead of 71. Re-rendered f51 f54 f57
+  f60 f66 f72 f77; replica back to 71 (S03 2 miss) = the real check's number minus 1. Lesson: after
+  reverting an experiment, re-render that shot's stills before trusting any offline replica.
+- Built scripts/t15o-attr.py: lists the backdrop calm MISS points of a shot (gate-verbatim Lab d>10) and
+  projects every decor tree/hill through the shot's Hermite camera (cam-proj2 model) to attribute the miss
+  to candidate decor. Rough (place by render+delta only) but a good candidate generator; reads decor from
+  the shot file (current), unlike t15o-proj-s12.py which reads the STALE out/t15o-s12-data.json.
+- S12 top-right lead (from the f426 crop, shots/compare/t15o-s12-f426-crop.png): the original at the calm
+  point x548 y152 is OPEN SNOW with only a thin fir+bauble band at the very top edge; my render has a
+  too-close dense canopy (mid-right row [8] p=[4,-30] s4.2, and/or far dark [19]/[20]) filling the whole
+  region. Fix = push the mid-right row back / shrink it so only crowns read at the top edge. This is the
+  first budget-reduction target (f426 + f435 are both very-dark fir over white).
