@@ -13,8 +13,12 @@ import { makeCanvas, toTexture, drawSnowflake, knitCanvas } from "./canvas.js";
 // cream the T15j note measured on the sunlit part (#cdb5ac), with the dark-crimson name on it
 // T15j batch 2 round 2: the stocking is FULLY LIT in S07/S08 (no shaded part at the fill floor),
 // so a lighter albedo only brightens the single cluster; back to the batch-1 value.
-const CRIMSON = "#40001c";
-const CUFF = "#cdb5ac";
+// T15t s199: the original's lit knit is a BLUE crimson (#7f0731, G 1-16 B 39-65) - the warm
+// film sun rendered the old #40001c orange-lit (#84172e); albedo gains blue. The original's
+// cuff is a pink-white (#dccccf lit, #bb9fac shade), not the tan #d6c0b3 the old #cdb5ac
+// rendered under the same sun.
+const CRIMSON = "#42002a";
+const CUFF = "#cfc3c9";
 
 function flakeTexture(seed) {
   const c = makeCanvas(128, 128);
@@ -37,7 +41,7 @@ function flakeDecal(r, seed) {
 const FOOT = { s: [0.375, 0.2, 0.165], p: [-0.045, 0.2, 0] };
 function flakePatch(seed) {
   const m = new THREE.Mesh(
-    new THREE.SphereGeometry(1, 16, 12, Math.PI / 4 - 0.24, 0.48, Math.PI / 2 - 0.42, 0.84),
+    new THREE.SphereGeometry(1, 16, 12, Math.PI / 4 - 0.3, 0.6, Math.PI / 2 - 0.5, 1.0),
     new THREE.MeshBasicMaterial({ map: flakeTexture(seed), transparent: true, toneMapped: false, depthWrite: false }),
   );
   m.scale.set(FOOT.s[0] * 1.004, FOOT.s[1] * 1.004, FOOT.s[2] * 1.004);
@@ -47,7 +51,9 @@ function flakePatch(seed) {
 
 export function makeStocking() {
   const g = new THREE.Group();
-  const knit = toTexture(knitCanvas(31, { base: CRIMSON, cables: [0.3, 0.7], ribs: 0.45, hi: "255,60,80" }));
+  // T15t s199: the cable braids at u 0.3/0.7 landed on the foot's front as dark "8" smudges
+  // the original does not have there; the knit reads as rib rows + slanted stitches alone
+  const knit = toTexture(knitCanvas(31, { base: CRIMSON, cables: [], ribs: 0.5, hi: "255,60,80" }));
   knit.wrapS = knit.wrapT = THREE.RepeatWrapping;
   knit.repeat.set(1, 1);
   const cuffKnit = toTexture(knitCanvas(37, { base: CUFF }));
@@ -70,7 +76,10 @@ export function makeStocking() {
   // with a low fill floor so the sky light tints the shade mauve instead of the bright fill.
   const cuffMat = new THREE.MeshStandardMaterial({ map: cuffKnit, roughness: 0.92 });
   cuffMat.userData.noCut = true;
-  cuffMat.userData.fillT = 0.012;
+  // T15t s199: the cuff's shaded end read gray-blue (#897586) against the original's pink-mauve
+  // #bb9fac; a mauve fill floor lifts the shade into it (the beanie cuff lever, cooler hue)
+  cuffMat.userData.fillT = 0.06;
+  cuffMat.userData.fillCol = "#b58ba0";
   const cuff = new THREE.Mesh(
     new THREE.ExtrudeGeometry(shape, { depth: 0.20, bevelEnabled: true, bevelSize: 0.016, bevelThickness: 0.016, bevelSegments: 3, curveSegments: 10 }),
     cuffMat,
@@ -114,9 +123,10 @@ export function makeStocking() {
   g.add(foot, ankle, heel, fillet);
 
   // three white snowflakes: two down the leg, one on the toe
+  // T15t s199: the original's flakes are ~17% of the box wide; mine read ~13% - 1.3x bigger
   const spots = [
-    [0.15, 0.5, 0.075, 1.1, 0.168],
-    [0.12, 0.35, 0.068, 2.2, 0.168],
+    [0.15, 0.52, 0.098, 1.1, 0.168],
+    [0.13, 0.3, 0.088, 2.2, 0.168],
   ];
   for (const [x, y, r, rot, z] of spots) {
     const d = flakeDecal(r, rot * 7);
