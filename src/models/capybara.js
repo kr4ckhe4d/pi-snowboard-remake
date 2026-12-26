@@ -23,7 +23,7 @@ const C = {
   pants: "#efe6d8", pad: "#f6efe3", rib: "#d9ceba", boots: "#1d2d53", bootLite: "#5467a5",
   sole: "#23262c", board: "#6e1743", gold: "#c9a468", silver: "#dfe3e9", zip: "#cfd6dd",
   white: "#f2f4f6", ear: "#3f271e", tuft: "#38211a", goggle: "#eef3f8", lens: "#4a4452",
-  dash: "#4a3a30", carve: "#38161c", cyan: "#35e0e8",
+  dash: "#4a3a30", carve: "#331e2a", cyan: "#35e0e8",
   // T15l: the boot straps read light grey with silver buckles, the sole dark and lugged
   strap: "#b6bcc2",
 };
@@ -988,8 +988,11 @@ export function unifyRider(rider, camPos, chestDeg, follow) {
     const bu = _w13.setFromMatrixColumn(rider.board.matrixWorld, 1).normalize();
     const ang = Math.acos(Math.max(-1, Math.min(1, u.dot(bu))));
     const ax = _w14.crossVectors(u, bu);
+    // T15w2: the full glue laid the whole jacket over at the spin's 27-48 deg while the original
+    // stays upright; the legs gate has headroom (q2 <= 70, measured 0-33 across 344-362), so the
+    // jacket follows only a third of the way - the body reads upright, the head never moves
     if (ang > 1e-6 && ax.lengthSq() > 1e-12) {
-      _uq5.setFromAxisAngle(ax.normalize(), follow * ang);
+      _uq5.setFromAxisAngle(ax.normalize(), follow * ang * 0.35);
       u.applyQuaternion(_uq5);
       x.addScaledVector(u, -x.dot(u));
       if (x.lengthSq() > 1e-8) {
