@@ -1,109 +1,107 @@
 # Handoff
 
-## Current state (session 200 end)
+## Current state (session 201 end)
 
-**T15t (the eight things and the lettering) is IN PROGRESS, ticked [~].** Five commits this session
-after the s199 wrap (`4e9fa18`): wreath `28a25e6`, gift `e63c74f`, house `52c3b23`, stocking
-`57b5230`, snowman revert `50ac218`. Full check `out/check-t15t-s200-run3.log`: **fail set 7 =
-cloth, map, skyline, alike, soft, spray, colour (all other tasks'); nothing that passed at session
-start fails; `shape` and `labels` now PASS (shape was failing at start, now passes; labels PASS
-x0.51); `things` 9/12 PASS; `alike` 4 of 8 PASS.**
+**T15t (the eight things and the lettering) is IN PROGRESS, ticked [~].** Two commits this session
+after the s200 wrap (`0b885b8`): wreath v4 `89d98c4`, bauble v2 `ca0416e`. No full check was run
+this session (the fail set at start was the s200 seven: cloth, map, skyline, alike, soft, spray,
+colour - all other tasks'); the model edits are replica-measured only, so RUN A FULL CHECK FIRST
+NEXT SESSION (`node tools/film.mjs check > out/check-t15t-s202.log 2>&1; tail -1 ...`, timeout 600)
+and compare with out/check-t15t-s200-run3.log before trusting anything.
 
-alike medians (gate run3): **PASS beanie, gift, house, stocking**; FAIL snowman 12.2 [10.5],
-bauble 13.5 [12], bell 13.4 [10.5], wreath 11.1 [10]. The gate needs 6 of 8: **two more passes are
-the whole remaining game** (candidates in that order of gap: wreath 1.1, bauble 1.5, snowman 1.7,
-bell 2.9). Offline replica medians (this session's renders): wreath 11.14, gift 7.05, house 9.12,
-stocking 7.59, snowman ~11.9-12.2, bauble 13.5, bell 13.4, beanie 5.95.
+alike replica medians now: **PASS beanie 5.95, gift 7.05, house 9.12, stocking 7.59; FAIL
+wreath 10.80 [10], bauble 12.17 [12], snowman 12.24 [10.5], bell 13.37 [10.5]**. The gate needs
+6 of 8: **two more passes are the whole remaining game.** Nearest first: bauble 0.17 over,
+wreath 0.8 over, snowman 1.74 over, bell 2.87 over (last).
 
-What each thing got this session (replica numbers, all measured with fresh --samples 4 stills):
-- **WREATH v2** 13.09 -> 11.14: band re-cut to the MEASURED original (crimson-mask probe on
-  f321/327: span ~1.0x box height, centred 43.6% from the top, ~16% tall; was 1.28x at 48.5%):
-  cylinder thetaLength 0.62, h 0.15, y CY+0.06, rot.z +0.05, notched flags in to +-0.35 (outer
-  +-0.47); bows top 0.8 / bottom 1.0 in #220009 rough 0.85; band #2e0010 rough 0.85; needles
-  2200 thin cones (0.010 x 0.095) radiating all ways in olive #3a4632 over torus #2a3524; ring
-  balls r 0.03 #a08040 0.45/0.15; loose snow balls halved (r 0.021-0.026) within +-0.46.
-  things +3 lines for it (crimson LACK + warm-brown EXTRA) - total stayed <= 11.
-- **GIFT v3** 7.59 -> 7.05 PASS: ribbon #3a001a, paper #725e54 / lid #7f6858, tag #b3a396 with
-  #cfc4b4 border. things 0 lines.
-- **HOUSE v3** 10.51 -> 9.12 PASS: tile canvas INVERTED to white snow #c6bfcc with pinkish-brown
-  fish scales #8a6a62/#9a7a72 (the original's roof is snow-covered with scales showing through);
-  raised upper-slope snow band removed; SNOW #9a92a6; WALL/GABLE #40282a/#3d2527; dark foundation
-  apron (0.56 x 0.13 box at z 0.235) replaces the sunlit-ground tan stripe at the box bottom.
-  things 0 lines. Residual: f444 x0-25 y25-50 still #dacfd2 vs #86717d (not SNOW, not the scallop
-  canvas - never identified; two darkening attempts changed nothing).
-- **STOCKING v3** 9.83 -> 7.59 PASS: the three flake decals were `toneMapped:false` near-white at
-  alpha 0.95 - they flooded the foot cells with mauve (d 14-20 at f192/212). Now pale-rose
-  rgba(226,160,180,0.55), toe patch cut to 44%/72% of the old sphere window; knit hi stitch
-  #ff3c50 -> #8c0a2d; cuff hue #cdb5ac -> #c9b0b6 (SAME luminance - labels held at x0.51).
-- **SNOWMAN partial**: twigs now diagonal up from y 0.36 with THREE fingers, buttons 3 at
-  y 0.317/0.21/0.093, snow #aca0ae - kept. The head/scarf/tag rebuild (head 0.145@0.66, scarf
-  tube 0.085@0.47, tag y 0.47) was REVERTED to session-start positions: the labels gate ties the
-  snowman name to the OLD scarf/tag position (keys.json glyph boxes at 108/114); a lower thinner
-  scarf moved the glyphs out of those boxes -> labels FAIL "dark lettering, does not glow" x0.34.
-  A brighter knit base (#5c0a1e) ALSO failed labels (x0.34: glyph-vs-background contrast). Snowman
-  alike gate 12.2. **Boxes were NOT re-dumped after the twig/button/snow geometry change: re-dump
-  out/t15t-boxes.json before trusting snowman replica numbers next session.**
+What changed this session (all replica numbers, stills at --samples 4, boxes re-dumped after the
+wreath and bauble geometry changes; the LAST bauble tag/band move did NOT need a re-dump - the tag
+cylinder r 0.385 stays inside the ball's silhouette vertically, so the measured box is unchanged):
 
-## The label constraint (do not re-prove)
+- **WREATH v4** 11.11 -> 10.80: needle tilt clamped to (-1.15, 1.25) so no straight-down needle
+  buries under the snow and stretches the measured box ~20 px (that empty margin was flooding the
+  bottom alike cells); N 2200->3200 longer cones (0.011 x 0.11) in darker olive #2f4228 with
+  per-instance tint multipliers 0.55-1.5 (lit tips over dark gaps); needles/ring on matShaded
+  fillT 0.012; top bow 0.8->0.95 raised 0.02, bottom bow tails 0.15->0.07 (they dragged the box
+  bottom 21 px low); gold balls rough 0.28 metal 0.3. FAILED experiments (do not retry): vivid
+  green albedos (#2e5a1e 14.01, #3a6a2a-style bright tints 11.33 - the lifted shade side floods
+  the mid rows), bows #0d0004 + ribbon #26000c (11.06 vs 10.80). The residual is sub-cell
+  silhouette boundary error (ring edge/hole/bow placement within ~1 cell) - low-yield to chase.
+- **BAUBLE v2** 13.53 -> 12.17: inner group p.scale 0.83 -> **0.92** (my f144 box measured
+  x0.875 the original's - the margins flooded every cell; scale about the snow root lifts the top
+  toward the original and moves my centre UP onto it, place should improve); CRIMSON #6a0a30 ->
+  #40060f; motifs GOLD #b99873 -> #a8845c; clearcoat 0.12 -> 0.05 (it frosted the ball to salmon);
+  cap/collar/ring shrunk (0.072/0.084/0.062, tube 0.009-0.010) and tan #9b7a5c metal 0.2; ball
+  fillT 0.03 + fillCol #8a5a66 (mauve shade floor); halo shrunk x0.7/y0.55; NAME dropped: tag
+  y 0.38 -> 0.27, h 0.22 -> 0.15 (original name rows y60-75, glyph box at 150 is y56-71; mine
+  measured y45-60 before the drop); bands: upper v(0.31,0.45), lower v(0.68,0.82), sprig rows
+  0.23/0.90. FAILED: GREEN #3a6a2a (12.61 - darker albedo lost the lit-side value; keep #4f7644).
+  **Next 0.17**: worst cells are the bottom row y75-100 (mine #b99c6b pale gold vs original
+  #896957): try lower sprig v 0.90 -> 0.87 or GOLD #a8845c -> ~#97744e; re-measure text rows
+  after the tag drop (unverified: the name should now sit near y60-75).
+- **SNOWMAN** untouched this session (12.24). New understanding (see label constraint): moving the
+  scarf+name down IS label-safe if the scarf stays THICK (tube 0.12) so the glyph box never shows
+  bright background; the s200 failure thinned the tube to 0.085. A coherent rebuild: scarf y
+  0.6->0.46, tag y 0.6->0.44 (same sizes), tail 0.38->0.28, head r 0.17->0.14 @ 0.76->0.66,
+  crown 0.9->0.79, brim 0.875->0.77, pom 0.985->0.87, eyes 0.8->0.70, nose 0.75->0.65, smile
+  y -=0.08; the box will SHRINK at the top (hat shorter) - my box is already x0.84 the original's,
+  so raise p.scale 0.72 -> ~0.82 in the same step or the size gate (>=0.75) goes at risk. Verify
+  with `compare S04` place/size and the labels line after.
 
-The labels floor x0.5 measures glyph high-pass against the BACKGROUND behind each name. Three
-load-bearing facts, learned the hard way: (1) any brighter background behind a name eats it -
-stocking cuff fill lifts, pink cuff albedo and the raised S08 sun all broke 222/231 (s199); (2) the
-snowman name sits in the OLD scarf/tag position: moving scarf or tag off y 0.6 / r 0.3 breaks
-108/114; (3) brightening the snowman/stocking knit albedo behind the gold/crimson glyphs breaks
-the same frames. If you ever want a snowman scarf rebuild, first find where the glyphs can live
-AND keep the label boxes - not found in s200.
+## The label constraint (re-read this session, do not re-prove)
 
-## Medians now (gate run3)
+film.mjs line 358: `lettering()` crops MY frame at MY glyph box (`LABELBOX(n)` = my label mesh's
+projected position) and the original's at the keys box; clear = bright ratio, dark check =
+r.dark > max(15, 2*o.dark). Consequences: (1) moving a name is SAFE as long as the glyphs stay on
+a dark scarf/tag and the glyph box is filled by glyphs (the s200 snowman fail was the THINNED
+scarf leaving bright background inside the box, not the move); (2) any brighter background behind
+a name eats it - stocking cuff fill, pink cuff albedo and the raised S08 sun broke 222/231 (s199);
+(3) brightening knit albedo behind any name breaks the same frames; (4) `unlit` colour of a tag
+only affects UNLIT frames (applyGlow: color = unlit.lerp(LIT, g) * (1+1.4g)) - darkening unlit
+reduces the unlit cream flood without touching the lit look. Weakest label overall is x0.51
+(margin 0.01) - unknown which thing; do not darken LIT or change shared withLabel geometry.
 
-beanie PASS; gift 7.05 PASS; house 9.12 PASS; stocking 7.59 PASS; snowman 12.2 [10.5];
-bauble 13.5 [12]; bell 13.4 [10.5]; wreath 11.1 [10]. alike needs 6 of 8: 4 pass.
-things 9/12 PASS (snowman 2, bauble 4, stocking 1, wreath 3, house 0, gift 0, bell 0, beanie 0 -
-wait: the run3 text lists snowman 2 lines and bauble 4; total 9). labels PASS x0.51. shape PASS.
-soft 28 (start 32, improved), spray 14 (start), colour 10.9 (start 11.0).
+## Medians now (replica; gate run3 agreed with the replica to 0.01 on the wreath)
+
+beanie 5.95 PASS; gift 7.05 PASS; house 9.12 PASS; stocking 7.59 PASS; snowman 12.24 [10.5];
+bauble 12.17 [12]; wreath 10.80 [10]; bell 13.37 [10.5]. alike needs 6 of 8: 4 pass.
+things 9/12 PASS, labels PASS x0.51, shape PASS (s200 run3). soft 28 / spray 14 / colour 10.9.
 
 ## The measurement loop
 
-- `python3 scripts/t15t-alike.py [things...]` and `scripts/t15t-things.py [things...]` - offline
-  replicas (alike: LANCZOS 192x192; things: BOX downsample). Need `shots/still/NNNN.jpg` at
-  --samples 4 and `out/t15t-boxes.json`; **re-dump the boxes after ANY geometry change**
-  (`node scripts/t15t-dumpboxes.mjs` - it writes out/t15t-boxes-input.js itself, do NOT redirect
-  its stdout - then `node tools/film.mjs eval "$(cat out/t15t-boxes-input.js)" --t f0 > out/t15t-boxes.json`).
-- Per-thing frame lists: gift 51 54 57 60 66 72 77; snowman 96 102 108 114; bauble 135 138 144 150;
-  stocking 186 192 198 212 222 231 239 240; bell 264 272 273 282 291 300 327 333 345 348 351 354
-  357 360; wreath 315 321 327 426 435 444 450 454 455 459 463 464 471 477; beanie 366 372 384 392
-  393 399 405 414; house 426 435 444 450 454 455 459. The alike replica only keeps frames where
-  BOTH boxes are "whole": wreath = 321/327 ONLY, snowman = 4, bauble = 4.
-- A crimson/band mask probe (numpy on the box crop) is the fastest way to place a band: see the
-  s200 recipe - row/col profiles of (R>90, R-G>50, R-B>30).
+- `python3 scripts/t15t-alike.py [things...]` and `scripts/t15t-things.py` - offline replicas.
+  Need `shots/still/NNNN.jpg` at --samples 4 and `out/t15t-boxes.json`; **re-dump the boxes after
+  ANY geometry change** (`node scripts/t15t-dumpboxes.mjs` writes out/t15t-boxes-input.js itself,
+  do NOT redirect its stdout - then `node tools/film.mjs eval "$(cat out/t15t-boxes-input.js)"
+  --t f0 > out/t15t-boxes.json`). Material-only edits need no re-dump.
+- Per-thing frame lists: gift 51 54 57 60 66 72 77; snowman 96 102 108 114; bauble 135 138 144
+  150; stocking 186 192 198 212 222 231 239 240; bell 264 272 273 282 291 300 327 333 345 348
+  351 354 357 360; wreath 315 321 327 426 435 444 450 454 455 459 463 464 471 477; beanie 366
+  372 384 392 393 399 405 414; house 426 435 444 450 454 455 459. The alike replica keeps only
+  frames where BOTH boxes are whole: wreath = 321/327/459, snowman 4, bauble 4.
+- The replica median is ds[len//2] (UPPER median of the sorted per-frame values): for bauble that
+  is the 3rd of 4 - the two worst frames must come down together.
+- A crimson/green/bright-text mask probe on the box crop (numpy row/col profiles) is the fastest
+  way to place a band or a name: this session it found the bauble name 15% high and the wreath
+  box stretched by buried needles. Cell-grid hex dumps of both crops side by side were decisive.
 
 ## What the next session does
 
-1. Re-dump boxes (snowman geometry changed), re-render snowman stills, re-measure.
-2. alike: need TWO more of {wreath 1.1, bauble 1.5, snowman 1.7}. Bell (2.9) last.
-   - Wreath remaining error: bottom lit warm where the original's sits in shadow (S10 sun - the
-     default sun is low; raising it per-shot risks labels/bell: NOT tried), and the lit needles
-     read warm brown #744b2f vs the original's olive #5b553b (things EXTRA line). Vivid green
-     albedos score WORSE (13.5) - the gate cells average to olive. Do not retry vivid green.
-   - Bauble: cap y0-25 reads #b6802f yellow-gold vs #a87d63 tan and #68421c dark vs #9b7269
-     (metalness without envMap -> dark shade side: cut metal, tan-er base); ball body reads salmon
-     #cd7772 vs crimson #7e0e2c-#a55356 (albedo ~2x too light: try ~#4e0618); bottom-right
-     #2c1a0e vs #514137 (glass shade too dark: mauve fill floor); green band sits where the
-     original's does NOT (orig x0 y25 = pale tan, not green) - check reference/objects/bauble.jpg
-     against shots/object/bauble.jpg before moving bands.
-   - Snowman: shade snow #908ea4 too blue vs the original's mauve #9b6a7e (things LACK): albedo
-     cooler-mauve but warmer than #aca0ae, e.g. #b0a2a6 with a mauve fill; knit/hat crimson is
-     LABEL-LOCKED dark (see above). Head/scarf proportions stay as-is unless a label-safe name
-     position is found.
-3. Levers that worked: per-material fillT/fillCol/noCut on shadefill; desaturating/BLUING a red
-   albedo under the warm sun; G/R albedo ratio vs the warm sun's R/G (~1.39) decides whether a
-   green albedo renders green or brown; toneMapped:false decals flood cells with their raw colour;
-   band/prop POSITION in % of the box measured with a colour mask before tone; inverting a canvas
-   (house roof) when the original's surface is snow-over-pattern.
-4. Watch: `labels` x0.51 margin 0.01; `things` margin 3 (9/12); `shape` now PASSES (was failing at
-   session start - keep it); soft 28 / spray 14 / colour 10.9 at or better than start values.
-5. Full check at the end: `node tools/film.mjs check > out/check-t15t-sNNN.log 2>&1; tail -1 ...`
-   (foreground, timeout 600). Compare the fail set with out/check-t15t-s200-run3.log (the seven).
+1. FULL CHECK first; confirm the fail set is still the s200 seven (the wreath/bauble edits are
+   replica-only so far; place/size/labels/things could have moved - the wreath bow/needle and
+   bauble scale changes touch every shot those things appear in).
+2. alike: need TWO more of {bauble 0.17, wreath 0.8, snowman 1.74}. Bauble is one tweak away
+   (bottom-row pale gold: sprig v0.90->0.87 or GOLD darker); wreath is boundary-bound; the
+   snowman rebuild recipe above is the structural win (scarf+name 15% high in its box) if the
+   size gate survives p.scale 0.82.
+3. Levers that worked this session: measure the box-vs-content ratio FIRST (both wreath and
+   bauble had the measured box stretched/shrunk against the content - margins flood every alike
+   cell); per-material fillT/fillCol on shadefill; toneMapped:false materials flood cells;
+   mask probes for band/name rows; scale about the snow root fixes size AND place centre bias.
+4. Watch: `labels` x0.51 margin 0.01; `things` margin 3 (9/12); `size` lower bound 0.75 (the
+   bauble is at ~0.98 after the scale, the snowman at 0.84 before its rebuild); place p90 6.
+5. If two more passes land: tick T15t only when `check` passes alike+things+labels together and
+   the eight-thing sheet has been looked at (Done-when), else keep [~] and hand on.
 
 ## Blocked / not to re-prove (carry forward)
 
@@ -113,33 +111,39 @@ soft 28 (start 32, improved), spray 14 (start), colour 10.9 (start 11.0).
   f452-454 S12 tail gap intentional; see decisions s194-s196.
 - Stocking cuff luminance + S08 default sun + multiplier 1.4 + knit fill pair (0.015/#8a3a56) are
   load-bearing for `labels` and `things`; the cuff hue #c9b0b6 is label-safe at same luminance.
-- Snowman scarf/tag y 0.6 / r 0.3 and the dark knit are load-bearing for `labels` (s200).
 - The raised S08 sun and any raised S10 sun: do NOT retry without a label-safe fix first (s199/s200).
 - Gift bow pink #8x3b4x vs #812541: light-derived; the gift passes alike now anyway.
 - House f444 x0-25 y25-50 bright lavender cell: unidentified after two darkening attempts; house
   passes at 9.12 - leave it.
+- Wreath vivid greens / brighter needle tints / darker bows: measured worse (see s201 decisions).
 
 ## Gate semantics (carry forward)
 
-- alike: per thing MEDIAN over whole-frame cell-by-cell Lab distances with a 2-cell shift inside
-  the thing's OUTLINE silhouette; cap per thing; at most 2 of 8 may miss.
-- things: per thing over all its key frames (S16/S17 excluded), 20x20 BOX crops of the inner 80%,
-  5-centroid k-means; lack = my share < 0.5 * original's, extra = original < 0.4 * mine; <= 12 lines.
-- labels: 14 key frames, clarity = high-pass L ratio, floor x0.5; the metric is glyph-minus-
-  background contrast - background brightness behind a name is the whole game.
+- alike: per thing MEDIAN (upper-middle of sorted frame values) over whole-frame cell-by-cell Lab
+  distances with a 2-cell shift inside the thing's OUTLINE silhouette; at most 2 of 8 may miss.
+  Wreath outline = the full box square, so its snow corners count.
+- things: per thing over all its key frames, 20x20 BOX crops of the inner 80%, 5-centroid k-means;
+  <= 12 lines total (currently 9).
+- labels: 14 key frames; my frame cropped at MY glyph box, original's at the keys box; floor x0.5.
 - behind (CLOSED 1/62), extra (CLOSED 0), track/smooth (CLOSED): do not reopen.
 - Failing under the CURRENT tool that are OTHER tasks': cloth (T15n2), map + soft + spray (T29),
   skyline (T15o), colour (T15n2/T19/T29).
 
 ## Calibration / gotchas (carry forward)
 
-- (s200) the labels gate ties the snowman name to the OLD scarf/tag position; a structural scarf
-  rebuild without a label-safe name position fails labels. Bright knit albedo behind any name also
-  fails labels.
-- (s200) toneMapped:false decal materials (flake patches, name cylinders) write their raw colour
-  through post: at alpha ~1 they flood every cell they cover with their own hue.
-- (s200) under the warm sun (R/G ~1.39) an albedo with G/R below ~1.4 renders red-brown, not green:
-  pick greens with G/R >= ~2 if they must read green in-frame.
+- (s201) measure the drawn box against the original box BEFORE touching colours: a box stretched
+  by buried geometry (wreath needles) or undersized (bauble 0.875x) floods every alike cell with
+  margins; scale about the snow root fixes size and the place centre bias together.
+- (s201) the labels gate crops MY glyph box (film.mjs L358): name moves are safe on a THICK dark
+  scarf; thin scarves leave bright background inside the box and fail.
+- (s201) tag `unlit` colour only affects unlit frames (applyGlow lerps to LIT *2.4): darkening it
+  cuts the unlit cream flood safely.
+- (s200) the labels gate ties the snowman name to the OLD scarf/tag position ONLY via the bright-
+  background mechanism above; a thick-scarf rebuild is untried.
+- (s200) toneMapped:false decal materials write their raw colour through post: at alpha ~1 they
+  flood every cell they cover with their own hue.
+- (s200) under the warm sun (R/G ~1.39) an albedo with G/R below ~1.4 renders red-brown, not
+  green; but G/R ~2 albedos lost the lit-side value on the bauble bands - mid G/R + darker value.
 - (s200) t15t-dumpboxes.mjs writes its input file itself; never `>` its stdout into it.
 - (s199) /tmp/letters.py (offline label probe) disagrees with the gate - do not use it.
 - (s199) under this rig's sun a tan/kraft albedo renders ~1.3-1.5x lighter than its sRGB bytes.
