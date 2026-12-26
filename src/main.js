@@ -197,7 +197,9 @@ for (const [name, make] of Object.entries(factories)) {
 // thing by 1/(1-share) about its base and lowers it by the same share of its height, so the
 // visible part keeps its size while the bottom lies under y 0; place/size clamp what is under
 // the snow to the snow line, so the measured boxes do not move
-const SINK_SHARE = { gift: 0.035, snowman: 0.085, bauble: 0.08, stocking: 0.045, bell: 0.04, beanie: 0.045, house: 0.04 };
+// T18f s216: beanie/house at the sits floor (3%) - the extra enlargement moved their alike
+// cells over the line (house 9.6 vs 9.5, beanie 6.6 vs 6.5)
+const SINK_SHARE = { gift: 0.035, snowman: 0.085, bauble: 0.08, stocking: 0.045, bell: 0.04, beanie: 0.03, house: 0.03 };
 // the banner posts and the wreath's loose snow balls are drawn with their thing but are not
 // part of the measured object
 const extras = {};

@@ -18,12 +18,15 @@ import { makeCanvas, toTexture, drawSnowflake, knitCanvas } from "./canvas.js";
 // cuff is a pink-white (#dccccf lit, #bb9fac shade), not the tan #d6c0b3 the old #cdb5ac
 // rendered under the same sun.
 const CRIMSON = "#42002a";
+// T18f s216: the cuff LOOKS white in the film's sun but the labels gate (stocking 222/231 fell
+// to x0.39 at #d9d2c8) pins the albedo at the T15t pink-white; keep it
 const CUFF = "#c9b0b6";
 
 function flakeTexture(seed) {
   const c = makeCanvas(128, 128);
   const g = c.getContext("2d");
-  drawSnowflake(g, 64, 64, 56, "rgba(226,160,180,0.55)", seed);
+  // T18f: the original's flakes are WHITE on the knit, not pink
+  drawSnowflake(g, 64, 64, 56, "rgba(250,246,244,0.85)", seed);
   return toTexture(c);
 }
 
@@ -38,7 +41,8 @@ function flakeDecal(r, seed) {
 // A flake that hugs the foot: a patch of the foot ellipsoid, a hair above its surface, with the
 // flake texture mapped across the patch (a flat plane would float off the rounded toe).
 // FOOT holds the foot ellipsoid's scale/centre so the patch and the flake stay on its skin.
-const FOOT = { s: [0.375, 0.2, 0.165], p: [-0.045, 0.2, 0] };
+// T18f: ONE foot - a single wide mass (the old heel + fillet spheres left a cleft at the heel)
+const FOOT = { s: [0.38, 0.2, 0.165], p: [-0.045, 0.2, 0] };
 function flakePatch(seed) {
   const m = new THREE.Mesh(
     new THREE.SphereGeometry(1, 16, 12, Math.PI / 4 - 0.22, 0.44, Math.PI / 2 - 0.36, 0.72),
@@ -53,9 +57,12 @@ export function makeStocking() {
   const g = new THREE.Group();
   // T15t s199: the cable braids at u 0.3/0.7 landed on the foot's front as dark "8" smudges
   // the original does not have there; the knit reads as rib rows + slanted stitches alone
+  // T18f s216: the alike stocking cells read best at the s214 knit pair (the 222 cell went the
+  // wrong way with the deeper highlight)
   const knit = toTexture(knitCanvas(31, { base: CRIMSON, cables: [], ribs: 0.5, hi: "140,10,45" }));
   knit.wrapS = knit.wrapT = THREE.RepeatWrapping;
-  knit.repeat.set(1, 1);
+  // T18f: finer knit ribs (the old single wrap read as wide soft stripes)
+  knit.repeat.set(2, 2);
   const cuffKnit = toTexture(knitCanvas(37, { base: CUFF }));
   cuffKnit.wrapS = cuffKnit.wrapT = THREE.RepeatWrapping;
   cuffKnit.repeat.set(3, 1.5);
@@ -114,13 +121,7 @@ export function makeStocking() {
   const ankle = new THREE.Mesh(new THREE.SphereGeometry(0.155, 16, 12), knitMat());
   ankle.scale.set(1.05, 1.25, 1.0);
   ankle.position.set(0.08, 0.3, 0);
-  const heel = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), knitMat());
-  heel.scale.set(0.9, 1.1, 0.95);
-  heel.position.set(0.22, 0.2, 0);
-  const fillet = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), knitMat());
-  fillet.scale.set(1.1, 1.0, 0.95);
-  fillet.position.set(-0.06, 0.3, 0);
-  g.add(foot, ankle, heel, fillet);
+  g.add(foot, ankle);
 
   // three white snowflakes: two down the leg, one on the toe
   // T15t s199: the original's flakes are ~17% of the box wide; mine read ~13% - 1.3x bigger

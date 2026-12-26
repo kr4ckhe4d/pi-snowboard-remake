@@ -130,7 +130,9 @@ export function makeBell() {
   const inner = new THREE.Group();
   inner.scale.setScalar(0.95);
   g.add(inner);
-  const gold = new THREE.MeshStandardMaterial({ map: goldTexture(), roughness: 0.4, metalness: 0.3 });
+  // T18f: polished brass - the original's bell is a mirror (bright highlight, dark reflection),
+  // the old metalness 0.3 / roughness 0.4 read matt beige clay
+  const gold = new THREE.MeshStandardMaterial({ map: goldTexture(), roughness: 0.3, metalness: 0.5 });
 
   // the body: a slender lathed bell - narrow rounded dome, a waist, then a wide flare that ends
   // in a thin flat lip (the original's mouth). Local y 0 (rim) to 0.68 (dome top); the rim is the
@@ -148,35 +150,38 @@ export function makeBell() {
   clapper.position.set(0, 0.05, 0.3);
   inner.add(clapper);
 
-  // the bow on top: two FLAT wide wings (span ~0.78 of the rim), a knot with berries, and two
-  // notched tails hanging over the shoulders of the dome (frame 276)
-  const bowMat = mat(BOW, 0.62);
-  const wingGeo = wingShape(0.26, 0.115, 0.028);
+  // T18f: the bow is two PLUMP satin loops (flattened tori, the gift bow's trick) plus two wide
+  // notched tails hanging over the shoulders of the dome (frame 276); the old flat extruded wings
+  // read as paper cut-outs
+  const bowMat = mat(BOW, 0.5);
   for (const s of [-1, 1]) {
-    const wing = new THREE.Mesh(wingGeo, bowMat);
-    wing.position.set(s * 0.05, 0.64, 0.05);
-    wing.rotation.set(-0.1, 0, -0.1);
-    if (s < 0) wing.rotation.y = Math.PI;
-    inner.add(wing);
-    const tail = new THREE.Mesh(wingShape(0.15, 0.085, 0.03), bowMat);
-    tail.position.set(s * 0.15, 0.63, 0.12);
-    // grows +x from the knot; on the left the z turn is the complement so it hangs down-outward,
-    // tilted back so it lies over the shoulder of the dome (frame 276)
-    tail.rotation.set(0.3, 0, s > 0 ? -1.15 : Math.PI + 1.15);
+    const loop = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.058, 10, 24), bowMat);
+    loop.scale.set(1.35, 0.9, 0.6);
+    loop.position.set(s * 0.115, 0.645, 0.06);
+    loop.rotation.set(-0.12, s * 0.16, -s * 0.12);
+    inner.add(loop);
+    const tail = new THREE.Mesh(wingShape(0.22, 0.12, 0.045), bowMat);
+    tail.position.set(s * 0.06, 0.585, 0.11);
+    // grows +x from the knot, turned to hang down-and-out over the shoulder of the dome
+    tail.rotation.set(0.3, 0, s > 0 ? -1.3 : Math.PI + 1.3);
     inner.add(tail);
   }
   const knot = new THREE.Mesh(new THREE.SphereGeometry(0.058, 12, 10), bowMat);
   knot.scale.set(1.15, 0.95, 0.9);
-  knot.position.set(0, 0.635, 0.08);
+  knot.position.set(0, 0.62, 0.08);
   inner.add(knot);
 
   // holly: a small three-leaf fan above the bow, berries at their base (frame 276)
   const hollyMat = mat(HOLLY, 0.7);
-  const leaves = [[-0.85, 0.17], [0, 0.19], [0.85, 0.17]];
+  // T18f s216: the fan is taller than the bow (the alike bell cells want green at the top of the
+  // box, the bow was covering it)
+  const leaves = [[-0.85, 0.21], [0, 0.24], [0.85, 0.21]];
   for (const [ang, len] of leaves) {
     const leaf = new THREE.Mesh(hollyLeaf(len, len * 0.55), hollyMat);
-    leaf.position.set(Math.sin(ang) * 0.05, 0.68, -0.045 - Math.abs(ang) * 0.02);
-    leaf.rotation.set(-0.5, 0, -ang);
+    // T18f: the fan rises ABOVE the knot behind the bow like frame 276 (the old low base hid
+    // the leaves behind the plump loops)
+    leaf.position.set(Math.sin(ang) * 0.05, 0.625, -0.03 - Math.abs(ang) * 0.015);
+    leaf.rotation.set(-0.55, 0, -ang);
     inner.add(leaf);
   }
   const berry = mat("#860722", 0.4);

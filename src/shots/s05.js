@@ -22,7 +22,9 @@ export default {
   },
   // T09 session 28 strip: the original snowman crosses right-to-left by f124-126 (the remake's
   // 120/126/134 linear sweep was ~4 frames late behind the rider). No snowman box is gated here.
-  place: { snowman: track([[120, [1.6, 0, -4.5]], [124, [-0.9, 0, -4.5]], [128, [-1.9, 0, -4.5]], [134, [-1.9, 0, -4.5]]]) },
+  // T18f s216: the original's snowman is IN frame at the left through 120-134 (its absence is
+  // the f126 colour delta); the sweep now crosses the left of frame instead of off-screen
+  place: { snowman: track([[120, [0.8, 0, -4.5]], [124, [-0.1, 0, -4.5]], [128, [-0.9, 0, -4.5]], [134, [-1.9, 0, -4.5]]]) },
   // face-on close-up: the yaw search lands on back-facing local optima; keep it face-on
   fitLock: (ch, f) => (ch === "yaw" ? { 120: -0.1, 126: 0.05, 134: 0.2 }[f] : undefined),
   rider: {

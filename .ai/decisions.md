@@ -4104,3 +4104,16 @@ Also noted, not fixed (ungated, not this task): the S05 snowman is absent from t
 where the original shows it (keys.json measures no snowman box in S05, so no gate sees it) -> T19;
 S14 f477 row width -> T21 review.
 - s215 (T18f): sits fix = SINK_SHARE in main.js {gift .035, snowman .085, bauble .08, stocking .045, bell .04, beanie .045, house .04} applied in applyShot as scale*1/(1-s) about the base + lower by (k-1)*thingH*S (visible part keeps its size; share measured = k-1, all above the gate floors); snow lips are SEPARATE groups (lips{}) copied from the thing's transform each frame and lifted back to the snow line - inside F.objects[name] they would widen every measured box by ~20% (MEASURE/sits walk every drawn mesh); far bell 345-360 re-solved on the snow plane (ray through the original box bottom-centre pixel meets y 0; box height at that distance gives the scale): 345 (4.31,-20.68) s1.282, 348 (2.29,-14.65) s1.204, 351 (3.8,-44.5) s3.002, 354 (-0.88,-31.17) s2.397, 357 (-2.61,-78.62) s4.417, 360 (-1.51,-18.05) s1.412 - the original's bell sits on the snow/mound at those depths, so y 0 + farther + larger reproduces the screen box; the 351/357 solves put the bell beyond/inside the bg tree line - check the S10 strip for trunk intersection.
+
+- s216 (T18f): the look edits (bell brass/bow/holly, stocking single foot, snowman, gift paper,
+  beanie brim) were gated by check: several albedo guesses (paper #a8906c, scarf #6e1228, brim
+  #cfc8bd, cuff #d9d2c8, snow #d8d2da) pushed alike/labels/colour over the line - the s214 tuned
+  values (cuff #c9b0b6, brim #c2b2a8, scarf #7c364f, hat base #2e0215, snow #aca0ae, knit hi
+  140,10,45 / fill 0.015 #8a3a56, ribbon #40051d, paper #8c6d60/#96766a) are restored where the
+  gates bind; geometry look items kept (single foot, plump bow loops, holly fan, cream flakes,
+  finer ribs). SINK_SHARE beanie/house lowered to the sits floor 0.03 (their alike cells were
+  0.1 over with the bigger sink). S05 snowman brought INTO frame (the original has it left at
+  120-134; its absence was the f126 colour delta) - but it reads too big/close (f126 17.1->17.7):
+  the S05 snowman track needs a farther/smaller sweep next session. S06 bauble leg pushed behind
+  the rider (z -5.5..-5.6 at 157-162) fixes the front gate. S07 stocking 186 key y 0.1->0 fixes
+  the sits float.

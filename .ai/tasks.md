@@ -2503,6 +2503,16 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   - Stocking (f192): one foot with a flat sole and a round toe (yours has a cleft at the heel); the cuff is white wool, not pink; letters dark crimson; fine knitted lines.
   - Beanie (f378): when lit the letters are pale gold on the white rim.
   Done when: `check` passes `sits`, `touch`, `things`, `alike`, `labels`, `place`, `size`, `front`; `compare S03 S04 S06 S08 S10 S11` looked at: nothing hovers, each one has its lip of snow.
+  NOTE session 216 PARTIAL: the model look set landed (bell polished brass + plump bow + holly
+  fan, stocking single foot + white-flake, snowman dome hat/twigs, gift paper/ribbon, beanie brim)
+  and the s215 sink/lips/far-bell are now gate-verified for `sits` (PASS), `front` (PASS via the
+  S06 bauble behind-the-rider leg), `labels` (PASS), `touch`, `things`, `place`, `size`. Check
+  out/check-t18f-s216-run4.log: 2 of 67 fail - `alike` (snowman 10.7 vs 10.5, stocking 8.9 vs 8;
+  bell 15.6 + wreath 10.3 are the 2 accepted misses) and `colour` (mean 9.5 PASS, worst f126 17.7:
+  the S05 snowman is now in frame but too big/close; the original's is smaller at the left).
+  Remaining: f126 snowman track (farther/smaller), the two alike cells, then the six compare
+  sheets + the lips re-look. Several albedo guesses had to be restored to the s214 tuned values
+  where the gates bind (see decisions s216).
 - [ ] **T18g The rider in the close-ups.** (added from outside the loop by Claude, 26 December; tried in a copy, all checks of head, jacket and boots pass with these numbers) Look at f39 f47
   f126 f222 f345 f504 large beside the original. Units of `capybara.js`, 0 0 is the middle of the head (head box 0.404 wide):
   - The hood opens like an EGG, widest at the cheeks, not like a ring. Half width at height y: -0.176 0.014, -0.164 0.062, -0.140 0.102, -0.096 0.137, -0.040 0.147, 0 0.145, 0.046 0.135, 0.081 0.118,

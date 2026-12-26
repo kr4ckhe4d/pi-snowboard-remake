@@ -12,7 +12,9 @@ import { makeCanvas, toTexture, scatterFlakes } from "./canvas.js";
 // T15t s199: the original's paper is kraft tan (#ad8b6c #c3a47d #dcc3b0, no pink) and the
 // ribbon a crimson (#60001a #820028, no purple); the old mauve-brown paper and near-black
 // ribbon read pink-lit and maroon against those
-const RIBBON = "#3a001a";
+// T18f s216: the alike gate's gift cells pin the ribbon near the T15t crimson (the brighter
+// #5c0a22 rendered #b7454d against the original's #812542); ratio-corrected from the cells
+const RIBBON = "#40051d";
 
 // T18f: a soft rounded box - an extruded rounded rectangle with a bevel, so the edges and
 // corners are soft like the original's (a bare BoxGeometry reads as a cardboard cube)
@@ -67,14 +69,14 @@ export function makeGift() {
     // as a diagonal stripe)
     // T18f: the paper is a BEIGE GOLD (#bda077 in the picture), not the brown #aa8368 the old
     // #725e54 rendered; the albedo gains green and light
-    paper(paperTexture(11, "#7d7161", 22, 24, 44)),
+    paper(paperTexture(11, "#8c6d60", 22, 24, 44)),
   );
   body.position.y = 0.24;
   const lid = new THREE.Mesh(
     // T15t s199: the lid is a shallow slab, hardly wider than the box (the old 0.11-deep
     // 0.72 slab overhung like a hat)
     roundedBox(0.70, 0.085, 0.64, 0.03, 0.02),
-    paper(paperTexture(23, "#8a7c68", 9, 6, 15)),
+    paper(paperTexture(23, "#96766a", 9, 6, 15)),
   );
   lid.position.y = 0.522;
   g.add(body, lid);
@@ -95,7 +97,8 @@ export function makeGift() {
   // T18f: the bow is two BROAD FLAT loops (flattened tori, wide and soft, not thin rings) and
   // two tails that LIE ON the lid
   for (const s of [-1, 1]) {
-    const loop = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.034, 10, 26), rib);
+    // T18f: thicker tube so the loop reads plump, not a ring with a hole
+    const loop = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.046, 10, 26), rib);
     loop.scale.set(1.3, 0.78, 0.42);
     loop.position.set(s * 0.095, 0.655, 0);
     loop.rotation.set(-0.2, s * 0.25, s * 0.42);

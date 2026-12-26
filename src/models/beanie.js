@@ -28,7 +28,9 @@ export function makeBeanie() {
   // the thick white ribbed brim, sitting on the snow. T14b: the brim is a shade warmer/darker
   // than pure white and the ribs deeper, so the glowing letters read against it (the original's
   // brim sits in soft shadow); a blinding white brim swallows the glow.
-  const brimTex = toTexture(knitCanvas(11, { base: "#c2b2a8", ribs: 1.9 }));
+  // T18f s216: the brim stays at the s214 #c2b2a8 - the lighter #cfc8bd pushed alike (6.6 vs
+  // 6.5, the #eae4d9 cell) and the labels (beanie 392 x0.49) over the line
+  const brimTex = toTexture(knitCanvas(11, { base: "#c2b2a8", ribs: 1.4 }));
   const brimMat = new THREE.MeshStandardMaterial({
     map: brimTex, roughness: 0.96, bumpMap: brimTex, bumpScale: 0.6,
   });

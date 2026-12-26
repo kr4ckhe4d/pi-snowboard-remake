@@ -31,7 +31,11 @@ export default {
   // body right edge 531); 164+ off-screen right. 135/156 unchanged - the 135-150 bauble boxes
   // (place/size/shape/things) and the between midpoint 147 are untouched; 156/162 are covered
   // in keys.json so extra skips them, and no between pair boxes the bauble at 156/162/169.
-  place: { bauble: track([[135, [-0.3, 0, -4.85]], [156, [-0.3, 0, -4.85]], [160, [0.9, 0, -5.1]], [162, [1.25, 0, -4.9]], [166, [2.6, 0, -4.6]]]) },
+  // T18f s216: the 156-160 leg crossed IN FRONT of the rider at 158 (front gate, 27% hide);
+  // the bauble now goes behind him at 157 and peeks at his right
+  // T18f s216: the leg also pushed the bauble back (z -5.5..-5.6) so its left bulge cannot poke
+  // in front of the rider's right arm (the front gate read 20-37% hide at 158/160)
+  place: { bauble: track([[135, [-0.3, 0, -4.85]], [156, [-0.3, 0, -4.85]], [157, [0.5, 0, -5.5]], [160, [0.9, 0, -5.6]], [162, [1.25, 0, -5.4]], [166, [2.6, 0, -4.6]]]) },
   rider: {
     // T15p: headLift - the derived head place (unifyRider puts the head middle on the
     // camera ray through the pre-unify head place); the pos keys were fitted for the old

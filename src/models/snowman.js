@@ -22,10 +22,13 @@ function twig(side) {
   const main = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.008, 0.26, 6), wood);
   main.position.y = 0.13;
   a.add(main);
-  for (const s of [-1, 0, 1]) {
-    const f = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.005, 0.085, 6), wood);
-    f.position.set(s * 0.026, 0.26, 0);
-    f.rotation.z = s * 0.7;
+  // T18f: two short UNEVEN forks branching below the tip - the old long symmetric spikes read
+  // as arrowheads; the original's twigs are irregular
+  const forks = [[0.012, 0.24, 0.62, 0.05], [-0.014, 0.255, -0.5, 0.065]];
+  for (const [x, y, rz, len] of forks) {
+    const f = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.004, len, 6), wood);
+    f.position.set(x, y + len * 0.4, 0);
+    f.rotation.z = rz;
     a.add(f);
   }
   // T15t s202: the original's twigs rise ~45 deg, mine stood horizontal (the box read wide)
@@ -47,6 +50,8 @@ export function makeSnowman() {
   g.add(p);
   // T15d: the albedo retune (things gate): the balls were too light; tempered rho toward a
   // neutral scale so the white does not go lavender - the hat/scarf knit carries the mauve
+  // T18f s216: the colour gate's f126 (S05, where the original's snowman is absent from our
+  // frame) pins the snow at the s214 #aca0ae - brighter albedos pushed f126 to 17.1
   const snow = mat("#aca0ae", 0.93);
   const base = new THREE.Mesh(new THREE.SphereGeometry(0.32, 26, 20), snow);
   base.position.y = 0.27;
@@ -72,8 +77,12 @@ export function makeSnowman() {
   };
   // T18f: the hat is a round knitted DOME (the old flat-scaled crown read as a drum); the white
   // stripe sits high on the dome under the pompom, as in frame 096
+  // T18f: the hat is the same crimson as the scarf (the old default near-black base rendered
+  // maroon against the original's red hat)
   const crown = new THREE.Mesh(
     new THREE.SphereGeometry(0.18, 24, 16),
+    // T18f s216: the hat base goes back to the s214 near-black red - #6e1228 rendered a salmon
+    // #c55e64 against the original's #9c395b alike cell at 114
     snowKnit(toTexture(knitCanvas(31, { stripes: [[74, 90]], hi: "255,30,50", stripe: "#e8e0d6" }))),
   );
   crown.scale.set(1.02, 0.88, 1.02);
@@ -88,8 +97,9 @@ export function makeSnowman() {
   p.add(crown, brim, pom);
 
   // scarf: a thick knitted wrap plus a fringed end hanging to the picture-right with a snowflake
-  // T18f: a deeper crimson (the old #7c364f rendered pink-mauve; the original's wrap is crimson)
-  const knit = snowKnit(toTexture(knitCanvas(41, { base: "#6e1228", hi: "255,30,50" })));
+  // T18f s216: the alike gate's snowman cells (at 114, shaded) are mauve #976068/#886075 - the
+  // deeper #6e1228 rendered #a84649; back to the T15t crimson the gate was tuned on
+  const knit = snowKnit(toTexture(knitCanvas(41, { base: "#7c364f", hi: "255,30,50" })));
   // T14b: the original's scarf is a THICK band about 1.5x as high as the word so the whole name
   // sits on crimson, not half on the white belly (a pale lower half reads as no contrast).
   // T15t s202: the scarf was a 23%-of-box band at 30-53% where the original's is 17% at 46-63%:
@@ -100,7 +110,7 @@ export function makeSnowman() {
   p.add(scarf);
   const tc = makeCanvas(128, 256);
   const tg = tc.getContext("2d");
-  tg.drawImage(knitCanvas(41, { base: "#6e1228", hi: "255,30,50" }), 0, 0);
+  tg.drawImage(knitCanvas(41, { base: "#7c364f", hi: "255,30,50" }), 0, 0);
   drawSnowflake(tg, 64, 84, 32, "rgba(255,255,255,0.9)");
   const tail = new THREE.Mesh(
     new THREE.BoxGeometry(0.11, 0.34, 0.018),

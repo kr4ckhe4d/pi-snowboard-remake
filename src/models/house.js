@@ -19,7 +19,7 @@ import { textMesh, textTexture } from "../text.js";
 const WALL = "#40282a";
 const GABLE = "#3d2527";
 const WALLD = "#281511"; // the shaded base band, y75-100% of the box
-const SNOW = "#9a92a6"; // the original's in-box snow reads shadow lavender, not bright white
+const SNOW = "#8f8498"; // T18f s216: the original's in-box snow reads warm shadow mauve
 const BRICK = "#5a2c22";
 const CRIMSON = "#3c1a16";
 const LITW = "#b07850";
@@ -29,7 +29,9 @@ const TRIM = "#cfc4cc";
 function tileCanvas() {
   const c = makeCanvas(256, 256);
   const g = c.getContext("2d");
-  g.fillStyle = "#c6bfcc";
+  // T18f s216: the roof tiles stay mostly brown (the alike house cells at 444 are warm mauve
+  // #86717d, the old pale #c6bfcc base rendered a lit white slope #dacfd2)
+  g.fillStyle = "#8f7f7b";
   g.fillRect(0, 0, 256, 256);
   const row = 32, col = 42;
   for (let r = 0; r < 9; r++) {
@@ -41,12 +43,12 @@ function tileCanvas() {
       g.closePath();
       g.fillStyle = r % 2 ? "#9a7a72" : "#8a6a62";
       g.fill();
-      g.strokeStyle = "rgba(216,212,224,0.9)";
+      g.strokeStyle = "rgba(200,192,204,0.55)";
       g.lineWidth = 4;
       g.stroke();
       g.beginPath();
       g.arc(x + col / 2, y + row, col / 2 - 5, Math.PI * 1.15, Math.PI * 1.85);
-      g.strokeStyle = "rgba(236,231,239,0.7)";
+      g.strokeStyle = "rgba(226,220,230,0.5)";
       g.lineWidth = 3;
       g.stroke();
     }
@@ -54,8 +56,8 @@ function tileCanvas() {
   // snow dusting: a few soft patches, the original's tiles stay mostly brown
   for (const [x, y, r] of [[40, 30, 26], [150, 16, 30], [220, 60, 22]]) {
     const rg = g.createRadialGradient(x, y, 2, x, y, r);
-    rg.addColorStop(0, "rgba(236,231,239,0.8)");
-    rg.addColorStop(0.7, "rgba(236,231,239,0.4)");
+    rg.addColorStop(0, "rgba(226,220,230,0.5)");
+    rg.addColorStop(0.7, "rgba(226,220,230,0.25)");
     rg.addColorStop(1, "rgba(236,231,239,0)");
     g.fillStyle = rg;
     g.beginPath();
@@ -71,7 +73,7 @@ function scallopCanvas(n = 8) {
   const c = makeCanvas(256, 40);
   const g = c.getContext("2d");
   g.clearRect(0, 0, 256, 40);
-  g.fillStyle = "#ece7ef";
+  g.fillStyle = "#d9d0da";
   const w = 256 / n;
   g.fillRect(0, 0, 256, 6);
   for (let i = 0; i < n; i++) {
@@ -88,7 +90,7 @@ function scallopStrip(n, len, hgt) {
   t.wrapS = THREE.RepeatWrapping;
   const m = new THREE.Mesh(
     new THREE.PlaneGeometry(len, hgt),
-    new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.45, color: "#c9c1cd", roughness: 0.9, side: THREE.DoubleSide }),
+    new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.45, color: "#b6abb6", roughness: 0.9, side: THREE.DoubleSide }),
   );
   return m;
 }
