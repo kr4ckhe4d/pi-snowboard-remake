@@ -1,68 +1,75 @@
 # Handoff
 
-## Current state (session 202 end)
+## Current state (session 203 end)
 
-**T15t (the eight things and the lettering) is IN PROGRESS, ticked [~]. The GATE SIDE OF THE
-DONE-WHEN IS MET; only the eight-things sheet look + writing down the residuals is left.**
+**T15t (the eight things and the lettering) is [x] DONE.** The eight per-thing moments sheets
+(`shots/compare/moments-<thing>-1.jpg`, regenerated this session: gift 60/66, snowman 96/108,
+bauble 144/150, stocking 222/231, bell 282/291, wreath 327/459, beanie 392/399, house 444/455)
+were looked at with the read tool and the three biggest residuals per thing are written in
+`.ai/decisions.md` under "Session 203". No geometry was edited this session, so the s202 run3
+full check (`out/check-t15t-s202-run3.log`, exit 1: 6 of 65 fail = cloth, map, skyline, soft,
+spray, colour - all other tasks') is the check state for the tick; a redundant re-run was
+skipped on purpose (tree identical, `git status` clean at HEAD 61bd280 + the tasks/handoff/
+decisions commits).
 
-Three commits this session on top of s201 (`c465b7b`):
-- `c4b69fc` bauble v3 - alike replica 12.17 -> 11.58 PASS (cap 12): halo shrunk to (0.62,0.4) of
-  default, lower band lifted to v(0.65,0.745) + pinstripes (0.63,0.65)/(0.745,0.765), sprig rows
-  [0.17, 0.875] at size h*0.055, motifs halved to h*0.024, tag y 0.32 with arc 2.6 rad (aspect
-  (0.385*2.6)/0.3).
-- snowman rebuild - alike replica 12.24 -> 10.12 PASS (cap 10.5): p.scale 0.72 -> 0.80, head
-  r 0.21 @ y 0.70 (was 0.17 @ 0.76), crown @ 0.88 scale y 0.62, brim @ 0.845 r 0.20/0.208 h 0.10,
-  pom @ 1.02 r 0.06, scarf torus (0.18, 0.10) @ 0.50 (was 0.16/0.12 @ 0.60), tag (0.29, 0.12)
-  @ 0.50 aspect 3.21, tail (0.16, 0.27, 0.24), eyes (+-0.075, 0.74, 0.192) r 0.028, nose
-  (0, 0.675, 0.20), smile arc y 0.594-0.632 z 0.148-0.169, twigs rotation.z +-0.85 @ y 0.40.
-- labels fix (uncommitted-at-check-time but in run3): tag aspect 4.83 -> 3.21 (see label gotcha
-  below) + tail y 0.30 -> 0.27.
+alike replica medians (gate-agreed): beanie 5.95, gift 7.05, house 9.12, stocking 7.59,
+bauble 11.58, snowman 10.12; wreath 10.80 [10] and bell 13.37 [10.5] are the two allowed
+alike misses (wreath silhouette-boundary bound per s201, bell worst cells holly/ribbon rows).
+things 11/12, labels PASS x0.51, size 97%, place PASS.
 
-FULL CHECK out/check-t15t-s202-run3.log (exit 1): **6 of 65 fail: cloth, map, skyline, soft,
-spray, colour - all other tasks'; alike LEFT the fail set.** alike PASS "2 of 8" (bell 13.4 [10.5],
-wreath 10.8 [10] - the allowed two misses); things PASS 11/12; labels PASS weakest x0.51; size 97%;
-place PASS; run2 of the same session (before the labels fix) had the same set plus labels.
-Start-of-session baseline (out/check-t15t-s202.log) failed 7: cloth, map, skyline, alike, soft,
-spray, colour. So nothing regressed and alike went PASS.
+**T15z (parent) is still [~] but every child (T15z-a/b/b2/b3) is [x] and its Done-when gates
+(smooth, behind, extra, track, front, seen, things) all PASS in run3; its "compare S09 S12 S14
+looked at" was done in s191/s192.** Next session: tick T15z [x] after confirming nothing moved
+(a read of run3 suffices if the tree is unchanged), then take **T29** (the last new checks:
+soft, spray, cloth, map x2) as the main work - it is the first open task with no blockers.
+T15n2 (colour mean) stays blocked behind T19/T29; T15o skyline stays unreachable; do not
+reopen behind (1/62 S12 banner2026 f399 accepted) / extra / track / smooth.
 
-alike replica medians now: beanie 5.95, gift 7.05, house 9.12, stocking 7.59, bauble 11.58,
-snowman 10.12 (gate-agreed); wreath 10.80 [10] and bell 13.37 [10.5] are the two accepted misses
-(wreath is silhouette-boundary bound per s201, bell's worst cells are the holly/ribbon rows).
+## T15t residuals (written down in decisions s203 - do not re-derive)
 
-## The last Done-when item
-
-"One sheet with all eight things beside the original's has been looked at, and what still differs
-is written down." The per-thing sheets shots/compare/moments-<thing>-1.jpg are STALE for bauble and
-snowman (rebuilt this session) and old for the rest. Next session: regenerate them
-(`node tools/film.mjs compare <key frames> --zoom <thing>` or the montage used before; key frames:
-gift 60/66, snowman 96/108, bauble 144/150, stocking 222/231, bell 282/291, wreath 327/459, beanie
-392/399, house 444/455), LOOK at all eight with the read tool, name the three biggest remaining
-differences per thing in .ai/decisions.md + the task note, then tick T15t [x] if no other line
-moved (run one full check first if anything was edited after run3).
-
-Known residuals to write down (already measured, do not re-derive):
-- bauble: the original's name tilts up on the right (rows 14-16 x75-90% warm) - a 6-deg roll the
-  remake's flat bands do not have; my lower band still reads ~1 row yellow-olive vs the
-  original's #577549 (the warm sun turns any G/R<1.6 albedo khaki; #3a6a2a-class greens and a red
-  fill floor both measured worse - s201/s202).
-- snowman: f114 reads 13.4 in the replica (the 4th frame; median unaffected): smile dots too
-  faint at map distance, crown shorter than the original's striped tall crown, body lavender-grey
-  in shade vs the original's warm white.
-- wreath/bell: as s201 (wreath boundary-bound; bell holly/ribbon rows).
+Per thing, three biggest look-level residuals from the looked-at sheets (gates pass or are the
+two allowed misses, so none of these is gate-blocking):
+- gift: wire-loop bow + small knuckle vs full satin bow with tails over the lid; snowflakes
+  clustered opaque white at the foot vs sparse pale ones spread over the face; tag cord is a dot
+  and the tag flat-front vs hanging from a visible cord, leaning.
+- snowman: smile two faint dots vs six-dot coal arc + bigger eyes; twigs thin pale-tan straight
+  vs darker brown diagonal three-finger forks; scarf tail short/narrow vs long with snowflake,
+  and the original f96's magenta ribbon loops at the body's sides are absent; shade lavender-grey
+  vs warm white. (f114 replica read 13.4, median unaffected.)
+- bauble: olive-khaki sparse bands vs fresher green with dense gold sprig/snowflake/dot rows;
+  bands+name straight vs the original's ~6 deg lean (bands bow down, name tilts up-right);
+  lit shoulder crimson brighter/more magenta, cap gold yellower with bigger ring and no zigzag
+  edge, ball sits higher on the snow (not nestled).
+- stocking: bulbous foot with heel bulge + notch vs flat slab foot continuous with the leg;
+  cuff pill-shaped corduroy with dim cream glyphs vs straight fleece band with seam + glowing
+  white text; strong vertical ribs; foot floats above the snow at f231.
+- bell: porcelain-pale body vs polished warm gold; paper-like notched-flag bow vs plush velvet
+  bow with full loops + hanging tails; holly flat bright green without berries vs jagged dark
+  leaves + red berries; mouth = flat scallops + pale clapper ball vs fine engraved band + dark
+  mouth.
+- wreath: ribbon thin/low/notched/gold glyphs vs wider upper-middle banner, straight ends, white
+  glyphs; bows flat patches merged in the ring vs 3D bows proud top+bottom; snow balls matte
+  yellow scattered vs shiny champagne hugging the base; needles darker/spikier.
+- beanie: smooth hard pompom sphere vs fluffy fuzzy ball; cuff fine corduroy ribs + dim cream
+  glyphs vs chunky knit + glowing white; crown high-contrast regular stripes vs soft cable knit
+  with snow crumbs.
+- house: roof slopes flat white-grid/grey vs snow over pinkish-brown fish-scale tiles; sign dim
+  orange + flat unglowed windows/walls vs glowing white sign, warm glowing snow-capped windows,
+  gingerbread grain; at f444 front-on vs the original's 3/4 from the left, chimney more central.
 
 ## The labels gate gotchas (re-read s202, do not re-prove)
 
 - film.mjs `lettering()` crops MY frame at MY label mesh's projected box (LABELBOX) and the
   original's at the keys box; `dark = r.dark > max(15, 2*o.dark)` fails with "has dark lettering,
   it does not glow".
-- (s202 NEW) The tag's canvas ASPECT controls what share of that box the glyphs cover: at aspect
-  4.83 the height cap (height*fill=109px) binds and the glyphs covered 55% of the canvas width, so
-  the dark scarf margins inside the projected box flooded the crop -> labels FAILED at snowman
-  108/114. At aspect 3.21 the glyphs cover ~83% and it PASSES (x0.51). Keep glyph share ~0.8+:
-  aspect <= ~(height*fill)*w96/(96*0.88*height) i.e. recompute before widening any tag.
-- (s202 NEW) Any geometry that rises into the tag's projected box (the scarf tail's top edge) also
-  floods the crop with dark knit: keep the tail top below tag bottom (tail y 0.27 vs tag bottom
-  0.44 local).
+- The tag's canvas ASPECT controls what share of that box the glyphs cover: at aspect 4.83 the
+  height cap binds and the glyphs covered 55% of the canvas width, so dark scarf margins inside
+  the projected box flooded the crop -> labels FAILED at snowman 108/114. At aspect 3.21 the
+  glyphs cover ~83% and it PASSES (x0.51). Keep glyph share ~0.8+: aspect <= ~(height*fill)*w96/
+  (96*0.88*height) i.e. recompute before widening any tag.
+- Any geometry that rises into the tag's projected box (the scarf tail's top edge) also floods
+  the crop with dark knit: keep the tail top below tag bottom (tail y 0.27 vs tag bottom 0.44
+  local).
 - (s201) moving a name is safe on a THICK dark scarf/tag; thin scarves leave bright background in
   the box; `unlit` colour only affects unlit frames; stocking cuff #cdb5ac + S08 default sun +
   multiplier 1.4 + knit fill (0.015/#8a3a56) are load-bearing.
@@ -74,9 +81,8 @@ Known residuals to write down (already measured, do not re-derive):
   frames are fNNN) and `out/t15t-boxes.json`; RE-DUMP boxes after ANY geometry change
   (`node scripts/t15t-dumpboxes.mjs` then `node tools/film.mjs eval "$(cat out/t15t-boxes-input.js)"
   --t f0 > out/t15t-boxes.json`; never `>` its stdout).
-- NEW (s202): `python3 scripts/t15t-grid.py <thing> [frames...]` dumps the full 24x24 cell grid
-  (original hex / mine / per-cell d, masked cells as dots) - the fastest way to place a band, a
-  name row or a halo flood; `python3 -c` PIL crops beside reference/frames/NNN.jpg for the eye.
+- `python3 scripts/t15t-grid.py <thing> [frames...]` dumps the full 24x24 cell grid (original hex /
+  mine / per-cell d, masked cells as dots); `python3 -c` PIL crops beside reference/frames/NNN.jpg.
 - Per-thing frame lists: gift 51 54 57 60 66 72 77; snowman 96 102 108 114; bauble 135 138 144
   150; stocking 186 192 198 212 222 231 239 240; bell 264 272 273 282 291 300 327 333 345 348
   351 354 357 360; wreath 315 321 327 426 435 444 450 454 455 459 463 464 471 477; beanie 366
@@ -85,21 +91,25 @@ Known residuals to write down (already measured, do not re-derive):
 - Replica median = ds[len//2] (upper median). One-change-at-a-time: s202's bauble v4 changed seven
   things at once and jumped 12.0 -> 16.1 (the red fill floor + darker GREEN were the poison);
   v5 = v4 minus those two reverted = 11.58.
-- Gate vs replica: gate ~= replica + 0.0-0.03 (bauble 12.17 replica vs 12.2 gate; snowman and
-  bauble both PASSed the gate at replica margins 0.4+).
+- Gate vs replica: gate ~= replica + 0.0-0.03.
 
 ## What the next session does
 
-1. Regenerate + LOOK at the eight per-thing sheets (stale for bauble/snowman certainly), write the
-   residuals into decisions.md + the task note, run one full check if any edit happened, tick T15t.
-2. Only if time: snowman f114 polish (smile dot r 0.013 -> 0.016, crown taller: scale y 0.62 ->
-   0.70 @ 0.88) - the median already passes, do NOT rebuild further; and the wreath (boundary
-   bound, s201 said low yield) / bell (holly+ribbon rows) are the two allowed alike misses - leave.
-3. Levers that worked across s198-s202: measure box-vs-content ratio FIRST; per-material fillT/
-   fillCol on shadefill (but a fill floor whose hue differs from a band's albedo tints the band -
-   red fill made the green bauble bands gold); halo shrunk to the glyph rows; motif/sprig sizes
-   halved when they merge into rings at high latitude; scale about the snow root fixes size AND
-   place centre bias (snowman was x0.84 tall and 25 px low before).
+1. Tick T15z [x] (verify run3 still covers its gates; tree unchanged -> read-only), commit.
+2. Take **T29** (shadows/spray/cloth/map): five small things, one commit each. `soft`: sun shadow
+   at half strength (`light.shadow.intensity`) - trial from outside came to 12 frames, colour mean
+   -0.2; 10 may stay; contact shade of `touch` stays. `spray`: fine 1-3 px grains close to the
+   board + thin haze, NO big soft discs (f24-31, f154, f168/169, f345-351, f512-514); do not
+   remove spray (f104 f199 f232 f285 f357 f399 f453 f459 need it). `cloth`: S02 jacket emissive
+   #4a3644 -> the original's one navy #23215b for hood/sleeves/jacket. `map`: lit trail 22 px wide
+   at half brightness -> 8 px (18 at f640) with faint peach glow + sparks; greeting strokes too fat
+   (subtitle 9.5 vs 4.7, title 12.1 vs 9.1) - the 7-wide `strokeText` outline is the cause.
+   Done when: check passes soft, spray, cloth, map, touch, shade, trees, backdrop, player; compare
+   S01 S02 S06 S10 + stills f24 f40 f168 f349 f513 f618 f660 --samples 16 looked at.
+3. Levers that worked across s198-s203: measure box-vs-content ratio FIRST; per-material fillT/
+   fillCol on shadefill (but a fill floor whose hue differs from a band's albedo tints the band);
+   halo shrunk to the glyph rows; motif/sprig sizes halved when they merge into rings at high
+   latitude; scale about the snow root fixes size AND place centre bias; one-change-at-a-time.
 
 ## Blocked / not to re-prove (carry forward)
 
@@ -130,6 +140,8 @@ Known residuals to write down (already measured, do not re-derive):
 
 ## Calibration / gotchas (carry forward)
 
+- (s203) T15t is closed; its per-thing look residuals are in decisions s203. T15z parent is
+  tickable (children done, gates pass in run3).
 - (s202) labels gate crops at the tag's PROJECTED box: keep glyphs ~83% of the canvas width
   (aspect cap) and keep other geometry out of the tag box (tail top below tag bottom).
 - (s202) one-change-at-a-time in the alike loop; a seven-change commit mis-attributes the damage.

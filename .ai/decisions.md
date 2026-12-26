@@ -3863,3 +3863,54 @@ final fix commit).
   3.21 (glyph share ~83%) + tail top below the tag bottom restores PASS x0.51.
 - s202 added scripts/t15t-grid.py (full 24x24 cell dump, original/mine/per-cell d) - the fastest
   band/name/halo locator; used for both fixes above.
+
+## Session 203 (T15t close-out)
+
+- The eight per-thing moments sheets (gift 60/66, snowman 96/108, bauble 144/150, stocking 222/231,
+  bell 282/291, wreath 327/459, beanie 392/399, house 444/455) were REGENERATED and LOOKED at with
+  the read tool; this is T15t's last Done-when item. No geometry was edited this session, so the
+  s202 run3 full check (out/check-t15t-s202-run3.log, fail set = the six other-task lines) stands
+  as the check state for the tick; a redundant re-run was skipped on purpose (tree identical).
+- Residuals per thing (three biggest each, from the sheets; the alike/labels gates already pass or
+  are the two allowed misses, so these are look-level, not gate-level):
+  - GIFT: (1) bow reads as thin wire loops + small knuckle vs the original's full satin bow with
+    two big open loops, thick wrapped knot and tails over the lid; (2) snowflakes cluster 4-5 opaque
+    white at the foot of the face vs sparse pale semi-transparent ones spread over it; (3) tag is a
+    flat front card whose cord is a dot - the original's tag hangs from a visible cord knotted on the
+    ribbon and leans.
+  - SNOWMAN: (1) smile is two faint dots, eyes small - the original's six-dot coal smile arc and
+    bigger eyes read clearly; (2) twigs are thin pale-tan straight sticks with arrow fingers vs the
+    original's darker brown, thicker, diagonal twigs with three-finger forks; (3) scarf tail short
+    narrow strip vs the original's longer wide tail with snowflake motif, and the original f96 has
+    magenta ribbon loops on the snow at the body's sides the remake lacks; shade side lavender-grey
+    vs warm white.
+  - BAUBLE: (1) green bands read olive-khaki with one sparse snowflake each vs fresher mid-green
+    with dense rows of gold sprigs/snowflakes/dots; (2) bands and name perfectly straight - the
+    original's ball leans ~6 deg toward the viewer so bands bow down and the name tilts up-right;
+    (3) lit shoulder crimson brighter/more magenta vs deeper #68001f-class, cap gold brighter/yellower
+    with a bigger ring and no zigzag lower edge, and the ball sits higher on the snow (not nestled).
+  - STOCKING: (1) foot is a bulbous blob with a heel bulge and a notch where foot meets leg vs the
+    original's single flat slab foot, toe rounded, top line continuous with the leg; (2) cuff is a
+    pill-shaped corduroy-ribbed band with dim cream glyphs vs a straight fluffy fleece band with a
+    horizontal seam and brightly glowing white text; (3) knit ribs strong/regular and lit side
+    magenta-bright vs fine deep maroon knit; at f231 the foot floats above the snow with a shadow gap.
+  - BELL: (1) body reads pale cream/porcelain vs polished warm gold with strong vertical highlights
+    and dark reflections; (2) bow is flat paper-like with notched flag tails vs plush velvet bow with
+    two full rounded loops and wide hanging tails; (3) holly is flat bright angular green without
+    berries vs two jagged dark-green leaves with red berry clusters; mouth band reads as flat gold
+    scallops plus a pale clapper ball vs the original's fine engraved band and dark mouth.
+  - WREATH: (1) ribbon thin, set low, notched flag ends and small gold glyphs vs wider banner across
+    the upper middle with straight ends and bigger white glyphs; (2) bows are flat crimson patches
+    merged into the ring vs 3D bows with loops and tails proud of the ring top and bottom; (3) snow
+    balls matte yellow scattered further than a tenth of the height away vs shiny champagne gold
+    hugging the base; needles darker/spikier vs softer fresh green.
+  - BEANIE: (1) pompom is a smooth hard sphere vs a fluffy fuzzy ball with irregular silhouette;
+    (2) cuff is fine regular corduroy ribs with dim cream glyphs vs chunky knit stitches and brightly
+    glowing white glyphs; (3) crown ribs are high-contrast regular stripes vs softer knit with cable
+    texture and snow crumbs.
+  - HOUSE: (1) roof slopes read flat white grid (left) and plain grey (right) vs snow over
+    pinkish-brown fish-scale tiles showing on the slope facing camera; (2) front details flat: sign
+    text dim orange vs glowing white, windows flat yellow without warm glow or snow-capped arches,
+    walls plain chocolate vs gingerbread wood grain; (3) at f444 the remake is front-on while the
+    original is a 3/4 from the left (dominant roof slope faces camera) and the chimney sits more
+    central vs the original's left-edge placement.
