@@ -4821,3 +4821,14 @@ S14 f477 row width -> T21 review.
 - T39 end-of-world firs: s = width/1.02, sy = height/(1.78*s), b=1, upright, window [526,536];
   hills s = r, sy = h/(0.7*r) at z 6.6, window [526,536]; the three top-row map trees get
   window [537,674] (they appear when the EOW row has left the picture).
+
+## s252 (T39 finish, cloth brightness)
+- T39 map cloth: the task's emissive (0.045 0 0.026) x clothEm (0.15..0.5) is ~0.007 linear -
+  negligible - and the world albedo #200008 (0.014 linear) under the map light (sun NdotL ~0.26 on
+  the cloth's +z face; the bright digits on the same face prove the face IS lit, so it is the
+  albedo, not shadow) renders the map cloth near-black (L<12), failing the done-when's "plain
+  crimson cloths" and pushing the `black` gate to 4/117. The original's cloth is bright crimson at
+  f526 (#590016-#670020 ~0.10-0.14 linear). Fixed by scaling the map emissive BASE to a crimson
+  (0.32,0,0.032) with clothEm still the multiplier, so every frame reads crimson (mid frames land
+  on the task's #590016-#670020; f526/f560 the darkest but a clear crimson, not black). The world
+  shots are untouched (the block runs only under mod.map).

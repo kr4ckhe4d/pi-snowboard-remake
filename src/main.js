@@ -854,7 +854,11 @@ function applyShot(mod, t) {
           if (o.userData.ball) o.position.set(0.905 * o.userData.ball, 1.36 + 0.21 * fy, -0.03);
           else if (!o.userData.mound) o.scale.set(k, 1, k);
         }
-        m.emissive.setRGB(0.045, 0, 0.026);
+        // T39 s252: the cloth's own albedo (#200008) under the map light (sun NdotL ~0.26 on the
+        // +z face) renders near-black; the emissive carries the crimson. clothEm is the multiplier
+        // (0.15 at f526 .. 0.5 at f541 .. 0.12 at f554); the base is a crimson so every frame
+        // reads crimson (the task's 0.045 0 0.026 base was too weak - see decisions s252)
+        m.emissive.setRGB(0.32, 0, 0.032);
         m.emissiveIntensity = tk(mod.clothEm, 1);
       } else {
         g.traverse(o => { if (o.userData.plainHide) o.visible = true; });

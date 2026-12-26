@@ -1,22 +1,29 @@
 import { track } from "../timeline.js";
-import { mapTreeDecor } from "./map-trees.js";
+import { mapTreeDecor, mapEndDecor } from "./map-trees.js";
 
-// S16 526-554: the 2027 banner seen from below at first, then the camera pulls up and back
-// until the whole course is seen steeply from above; it ends exactly on the resting map camera
-// of S17 (no cut between the two). Worlds from scripts/solve-t03c.mjs.
+// S16 526-554 (T39): the closing map's flight up. The camera starts low behind the 2027 gate and
+// climbs in one smooth curve until the whole course is seen steeply from above; it ends exactly on
+// the resting camera of S17 (no cut between the two). Nothing on the ground moves. The presents
+// grow with ONE flight factor while the two gates carry their own size tracks; both gates are
+// PLAIN on the map (main.js: no gold lines/studs/heaps, crimson emissive cloth, matt digits).
+const flight = track([
+  [526, 0.58], [527, 0.60], [528, 0.62], [530, 0.66], [532, 0.70], [534, 0.74],
+  [537, 0.80], [540, 0.88], [543, 0.95], [546, 0.99], [550, 0.985], [554, 1],
+]);
+
 export default {
   id: "S16",
   cast: ["gift", "snowman", "bauble", "stocking", "bell", "wreath", "beanie", "house", "banner2026", "banner2027"],
   fov: 40.85,
-  // T04: lens radius in world units at the focused plane. T15r1: the original's S16 climb is
-  // sharp from front to back - 0.06 smeared the banner and its digits (the sharp gate read
-  // x0.39 at f526); 0.005 keeps the whole pull-back crisp
+  // T04: lens radius in world units at the focused plane. The original's S16 climb is sharp from
+  // front to back; 0.005 keeps the whole pull-back crisp
   lens: 0.005,
-  // T15r2 s169: the map snow reads rose like S17's (the world's neutral snow read +5 b yellow
-  // on the map cells); the climb ramps it with the rest of the map light
-  snowTint: "#d8cccc",
   // T15r2: the map keeps a lower bloom pair (the veil washed the detail the fine subcheck reads)
   bloom: [0.16, 0.12],
+  // T39: the closing map's gates - plain cloth, emissive, matt digits, posts leaning with the
+  // cloth (main.js reads mod.map); the house stands turned +0.6 rad, the gift -0.5
+  map: true,
+  yaw: { house: 0.6, gift: -0.5 },
   // T38: the closing map's light, ONE constant line in S16 and in S17 (no tracks, so nothing
   // jumps between them): the sun from the left and a little from the front, the shade rig of the
   // map, and both shadow strengths as shot values (the world shots keep 0.5 / 1)
@@ -30,99 +37,87 @@ export default {
   },
   // T38: the wobble that makes the sun's shadows soft is wider on the map (0.09, not 0.021)
   sunWobble: 0.09,
+  // T39: the plain #5a6a7d sky for the WHOLE shot (after f536 the sky is out of frame - the
+  // original's f537 is all snow - so one constant line, no track); top = horizon = no clouds
+  sky: { top: "#5a6a7d", hor: "#5a6a7d", cloudAmt: 0 },
+  // T39: the map snow tint - rgb(217 213 211) until f534, then over 16 frames to today's #d8cccc
+  snowTint: tf => {
+    const u = Math.min(1, Math.max(0, (tf - 534) / 16));
+    const r = Math.round(217 + (216 - 217) * u);
+    const g = Math.round(213 + (204 - 213) * u);
+    const b = Math.round(211 + (204 - 211) * u);
+    return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  },
+  snow: 1.02,
   // T15h1: the map diorama lean (see main.js): target (pitch - tilt) per thing, from the shape
   // gate's x at the resting camera; the cloths also stand taller on the map (clothY)
-  // T15r2: the same diorama lean as S17 (the climb ramps it in with the camera); the five
-  // top-down things (gift/bauble/bell/beanie/house) lean back like the banners
   lean: { banner2026: 28.1, banner2027: 28.8, wreath: 6.3, stocking: 13.8, snowman: 16.1, gift: 42, bauble: 36.5, bell: 31, beanie: 24.5, house: 22.5 },
-  // T15h3: the clothParts scale is gone (it only pinned the box at the studs); the map shrink
-  // is mod.scaleRoot about the base below, with the banner base on the snow (place y 0)
-  // T15h1: on the map the cloths are smaller than in the world shots (the original map is ~30 m
-  // across, our course 13.5 m): the scale ramps down with the pull-back, and the place y lifts
-  // the cloth centre back onto the measured boxes (the cloth hangs at y 1.36 * scale)
-  // T15h1: the compressed course reads the snowman/house/gift/bauble/bell at another size than
-  // the resting map (their boxes at 534-550 want 0.67-1.65 of the S17 scale); the ramps restore
-  // the S17 scales by 554 so the 554->555 join (no cut between S16 and S17) stays seamless.
-  // The snowman ramp is corrected from the session-88 solve's size ratios (x1.34 at 537, x1.42
-  // at 550 -> ~x1.27 each); house/gift/bauble/bell were in band with the provisional ramps.
+  // T39: the presents stand at the same places in both shots (x z, and y for the bell); their
+  // sizes are constant and ONE flight factor (mapScale) grows them from 0.58 to 1 during the
+  // climb. The wreath's size lives in scaleRoot (its scale entry has no effect in main.js).
+  place: {
+    gift: () => [0.113, 0, 11.049],
+    snowman: () => [-0.970, 0, 12.534],
+    bauble: () => [0.616, 0, 13.999],
+    stocking: () => [-1.386, 0, 15.423],
+    bell: () => [1.122, 0.05, 16.785],
+    wreath: () => [-1.852, 0, 18.199],
+    beanie: () => [1.617, 0, 19.356],
+    house: () => [-2.085, 0, 20.449],
+    banner2026: track([[526, [-0.317, 0, 9.786]], [534, [-0.317, 0, 9.786]], [541, [-0.317, -0.30, 9.936]], [554, [-0.317, -0.42, 10.086]]]),
+    banner2027: track([
+      [526, [-0.248, 0.224, 25.90]], [527, [-0.265, 0.136, 25.72]], [528, [-0.262, -0.093, 25.55]],
+      [530, [-0.229, -0.228, 25.17]], [532, [-0.243, -0.190, 24.79]], [534, [-0.191, -0.271, 24.66]],
+      [537, [-0.317, -0.196, 24.40]], [540, [-0.336, -0.208, 24.20]], [543, [-0.246, -0.246, 24.00]],
+      [546, [-0.219, -0.587, 23.85]], [550, [-0.239, -0.603, 23.80]], [554, [-0.248, -0.420, 23.761]],
+    ]),
+  },
   scale: {
-    snowman: track([[534, 0.67], [537, 0.68], [540, 0.77], [543, 0.82], [546, 0.84], [550, 0.835], [554, 1]]),
-    house: track([[534, 1.65], [554, 1.9]]),
-    gift: track([[534, 0.85], [554, 1]]), bauble: track([[534, 0.85], [554, 1]]),
-    bell: track([[534, 0.92], [554, 1]]),
+    gift: 0.829, snowman: 0.678, bauble: 0.847, stocking: 0.973,
+    bell: 0.952, beanie: 1.009, house: 1.385,
   },
-  // T15h1: the banner cloth shrink the S16 solve fitted (fit-t16h1.mjs bs per key) is a ROOT
-  // scale, not a clothParts one: the cloth's own-centre scale leaves the corner studs outside the
-  // shrinking cloth (the measured box would stay pinned at the stud span).
-  // T15h3: q re-solved per key (scripts/solve-t15h3.mjs) at base-on-snow so the resting S17 boxes
-  // read at the original's size; the 554 keys carry the S17 join values (0.71 / 0.59) so the
-  // 554->555 join (no cut between S16 and S17) stays seamless. 1 at 526-543 for 2026 = its first
-  // measured key is 546.
-  // T15h4: re-solved with the new banner.js (trim/studs/digits children of the cloth) by
-  // scripts/solve-t15h3.mjs, now fitting width AND height: q on width, clothY fy on height. The
-  // 554 keys carry the S17 join values (s17 ramps from them), the 554->555 join stays seamless.
+  mapScale: flight,
+  // T39: the gates. scaleRoot is the size of the whole gate; clothY the cloth's height (x1 until
+  // 550 / x1.36 at 554 for 2027, x1 until 543 / x1.105 at 554 for 2026). The wreath's 1.10 rides
+  // scaleRoot and folds in the flight factor (the IF branch gets no mapScale). They sink into the
+  // snow on purpose: on the map the original's posts are only as long as the cloth is high.
   scaleRoot: {
-    banner2026: track([[526, 1], [531, 1], [543, 1], [546, 0.7654], [550, 0.7654], [554, 0.6838]]),
-    banner2027: track([[526, 1.1998], [531, 0.9894], [534, 0.9717], [537, 0.7406], [540, 0.7793], [543, 0.6328], [546, 0.5574], [550, 0.5852], [554, 0.5582]]),
+    wreath: tf => 1.10 * flight(tf),
+    banner2026: track([[526, 0.591], [541, 0.591], [546, 0.702], [550, 0.695], [554, 0.739]]),
+    banner2027: track([
+      [526, 1.00], [527, 1.27], [528, 1.52], [530, 1.25], [532, 0.98], [534, 0.90],
+      [537, 0.736], [540, 0.753], [543, 0.655], [546, 0.661], [550, 0.652], [554, 0.623],
+    ]),
   },
-  // T15h4: the cloth height on the map (fy on the cloth, children ride it): the leaning diorama
-  // foreshortens the cloth, so the map wants taller cloth than the world shots; solved per key
-  // against the original's box height. 1 before the first measured key of each banner.
   clothY: {
-    banner2026: track([[526, 1], [543, 1], [546, 1.0802], [550, 0.9758], [554, 0.8942]]),
-    banner2027: track([[526, 1], [531, 1], [534, 0.9735], [537, 0.9165], [540, 1.2138], [543, 1.0634], [546, 1.1773], [550, 1.0772], [554, 1.4005]]),
+    banner2026: track([[526, 1], [543, 1], [554, 1.105]]),
+    banner2027: track([[526, 1], [550, 1], [554, 1.36]]),
   },
-  // T16: the pull-back is a deep-focus map shot - the original's whole course reads sharp;
-  // focusing at the look point left every object 10-25 m away soft. T15h3: a rack focus down to
-  // the map centre (22-27 m at rest) by 554 - at focus 60 the resting 2027 banner (22.1 m) carried
-  // ~3 px of lens blur and its digits read as a smudge; 554 must equal S17's constant (the join).
+  // T39: the plain gates keep a little crimson emissive so they do not turn brown in this light;
+  // the digits are bigger, matt gold #ac9970 until f534 fading to today's gold by f554, and never
+  // glow; the posts are x1.1 as thick at f526, x1.6 from f554
+  clothEm: track([[526, 0.15], [530, 0.35], [534, 0.45], [541, 0.5], [554, 0.12]]),
+  digitScale: track([[526, 1.29], [534, 1.33], [537, 1.33], [541, 1.2], [546, 1.05], [554, 0.86]]),
+  postThick: track([[526, 1.1], [554, 1.6]]),
+  // T16: the pull-back is a deep-focus map shot. T15h3: a rack focus down to the map centre
+  // (22-27 m at rest) by 554 - 554 must equal S17's constant (the join).
   focus: track([[526, 60], [534, 45], [546, 30], [550, 26], [554, 24]]),
-  sky: { top: "#5f7890" },
-  snow: 1.02,
+  // T39: the camera of the climb; 554 = the resting camera of S17 (no cut between the two)
   cam: {
-    // T03f: 531 re-solved by scripts/solve-t03f.mjs with the horizon fixed at 0.13 (15.4 deg
-    // down, camera 2.5 m up): the old 4.5 m / 41 deg camera stared at the snow and hid the
-    // trees, hills and sky the original shows at the top of the frame
-    // T15h1: 534-550 re-solved by scripts/fit-t16h1.mjs (session 87, out/s16-cams.json) onto the
-    // standing box centres + exact drawn-box fit: pitches 35.8-58.0 (all >= 22 -> horizon
-    // "above" holds), the old 543/546 sky-staring cameras (pitch 18.1/11.8, z 37.6/47.7) gone.
-    // pos = [cx, h, 23.6+dz], look = [cx+lx, h - dz*tan(pitch), 23.6]; 554 stays the S17
-    // resting camera (no cut between the two shots).
     pos: track([
-      [526, [-0.29, 1.5, 26.6]], [531, [-0.29, 2.53, 27.52]],
-      [534, [-0.03, 6.23, 30.57]], [537, [-0.18, 8.289, 28.675]], [540, [-0.15, 11.5, 29.44]],
-      [543, [-0.15, 13.91, 29.35]], [546, [-0.09, 14.45, 30.92]], [550, [-0.15, 18.26, 30.04]],
-      [554, [0, 22.15, 26.5]],
+      [526, [-0.26, 1.64, 28.47]], [527, [-0.25, 2.27, 28.99]], [528, [-0.24, 3.04, 29.63]],
+      [530, [-0.21, 2.72, 28.61]], [532, [-0.25, 3.98, 28.63]], [534, [-0.19, 5.15, 28.80]],
+      [537, [-0.33, 7.28, 28.81]], [540, [-0.34, 9.71, 28.61]], [543, [-0.16, 13.61, 28.24]],
+      [546, [-0.08, 15.93, 27.74]], [550, [-0.05, 19.49, 27.02]], [554, [0, 22.15, 26.5]],
     ]),
     look: track([
-      [526, [-0.29, 0.9, 23.6]], [531, [-0.29, -0.13, 17.88]],
-      [534, [-0.03, 1.199, 23.6]], [537, [-0.18, 3.243, 23.6]], [540, [-0.15, 4.092, 23.6]],
-      [543, [-0.15, 5.704, 23.6]], [546, [-0.09, 5.244, 23.6]], [550, [-0.1, 7.958, 23.6]],
-      [554, [0, 12.83, 22.88]],
+      [526, [-0.02, -1.01, 18.83]], [527, [-0.07, -0.88, 19.50]], [528, [-0.13, -0.71, 20.36]],
+      [530, [-0.12, -1.10, 19.36]], [532, [-0.16, -0.91, 19.91]], [534, [-0.15, -0.45, 20.52]],
+      [537, [-0.24, 0.67, 21.31]], [540, [-0.24, 2.23, 21.97]], [543, [-0.14, 5.29, 22.70]],
+      [546, [-0.09, 7.21, 22.85]], [550, [-0.05, 10.38, 22.90]], [554, [0, 12.83, 22.88]],
     ]),
   },
-  place: {
-    banner2026: track([[526, [-0.31, 0, 10.13]], [554, [-0.31, 0, 10.13]]]),
-    gift: track([[526, [0.12, 0, 11.24]], [554, [0.12, 0, 11.24]]]),
-    snowman: track([[526, [-0.97, 0, 12.74]], [554, [-0.97, 0, 12.74]]]),
-    bauble: track([[526, [0.63, 0, 14.16]], [554, [0.63, 0, 14.16]]]),
-    stocking: track([[526, [-1.4, 0, 15.57]], [554, [-1.4, 0, 15.57]]]),
-    // T15r2: the snow heap under the bell is gone (it read as a white disc on the map, the
-    // original's bell stands on the snow), so the bell comes down onto it
-    bell: track([[526, [1.15, 0.05, 17.05]], [554, [1.15, 0.05, 17.05]]]),
-    wreath: track([[526, [-1.88, 0, 18.42]], [554, [-1.88, 0, 18.42]]]),
-    beanie: track([[526, [1.61, 0, 19.68]], [554, [1.61, 0, 19.68]]]),
-    house: track([[526, [-2.05, 0, 20.86]], [554, [-2.05, 0, 20.86]]]),
-    // T15h1: the compressed course leaves the house->banner2027 gap too short: the solve slides
-    // the banner toward the camera at 534-550 (z = 23.6 + bz, back to 23.6 by 554) so its box
-    // lands at the frame bottom like the original's. The y at 534 is the old spline's value
-    // (0.4666) - the solve captured it; the old 536 key is gone so z never dips.
-    banner2027: track([[526, [-0.29, 0, 23.6]], [531, [-0.29, 0, 23.6]],
-      [534, [-0.29, 0, 26.12]], [537, [-0.29, 0, 24.7]], [540, [-0.29, 0, 25.28]],
-      [543, [-0.29, 0, 24.97]], [546, [-0.29, 0, 25.38]], [550, [-0.29, 0, 24.82]],
-      [554, [-0.29, 0, 23.6]]]),
-  },
-  // T38: the old trees of S16 and S17 go; the map's own list (unprojected with S17's resting
-  // camera, leaned the way the map leans it) stands for both shots
-  decor: mapTreeDecor(),
+  // T38 + T39: the map's own trees (top row windows in from f537) plus the end-of-world hills and
+  // slim firs behind the 2026 gate (only until f536)
+  decor: [...mapTreeDecor(), ...mapEndDecor()],
 };

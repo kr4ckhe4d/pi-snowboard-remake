@@ -1,52 +1,42 @@
 import { track } from "../timeline.js";
 import { mapTreeDecor } from "./map-trees.js";
 
-// S17 555-674: the camera at rest on the closing map. The worlds come from reference/map.json
-// unprojected onto the snow by scripts/solve-t03c.mjs (map camera h 22.15, cz 26.5, pitch
-// 68.8 deg, fov 40.85, looking along -z with the 2026 banner far at the top of the picture).
-// The side tree rows are the tree boxes of map.json unprojected the same way.
+// S17 555-674 (T39): the camera at rest on the closing map. The presents stand at the same places
+// and sizes as in S16; the two gates hold the 554 values of S16's tracks as constants, so the
+// 554 -> 555 join (no cut between the two shots) is seamless. The worlds come from reference/
+// map.json unprojected onto the snow by scripts/solve-t03c.mjs; the side tree rows are the tree
+// boxes of map.json unprojected the same way (map-trees.js).
 export default {
   id: "S17",
   cast: ["gift", "snowman", "bauble", "stocking", "bell", "wreath", "beanie", "house", "banner2026", "banner2027"],
   // T03d2: the closing map reads the house at x0.52 and the wreath at x0.60 (the original map is
-  // ~30 m across, our course 13.5 m): per-shot map scale; house and wreath grow from their base
-  // (which also lifts their centres onto the measured ones), the 2027 cloth about its centre
-  scale: { house: 1.9, wreath: 1.65 },
-  // T15h3: the map shrink of the resting banners is a ROOT scale about the base (the clothParts
-  // scale only pinned the box at the studs); base on the snow (place y 0).
-  // T15h4: q and the cloth height (fy) re-solved by scripts/solve-t15h3.mjs against the original's
-  // box width AND height; the camera settles over 555-560 (the original's banner grows 18->24 px
-  // there), so both ramp from the 554 join values of s16.js to the 560 solved values and hold.
-  scaleRoot: {
-    banner2026: track([[555, 0.6838], [560, 0.7392]]),
-    banner2027: track([[555, 0.5582], [560, 0.6228]]),
+  // ~30 m across, our course 13.5 m): per-shot map scale. T39: the house is 1.385 (not 1.9) and
+  // the wreath's 1.10 lives in scaleRoot (its scale entry has no effect in main.js)
+  scale: {
+    gift: 0.829, snowman: 0.678, bauble: 0.847, stocking: 0.973,
+    bell: 0.952, beanie: 1.009, house: 1.385,
   },
-  clothY: {
-    banner2026: track([[555, 0.8942], [560, 1.1046]]),
-    banner2027: track([[555, 1.4005], [560, 1.3608]]),
-  },
+  // T39: the resting gates and the wreath - the 554 constants of S16's tracks. scaleRoot is the
+  // size of the whole banner / the wreath; clothY the cloth's height. They sink into the snow on
+  // purpose: on the map the original's posts are only as long as the cloth is high.
+  scaleRoot: { wreath: 1.10, banner2026: 0.739, banner2027: 0.623 },
+  clothY: { banner2026: 1.105, banner2027: 1.36 },
+  // T39: the plain gates (main.js): crimson emissive cloth, matt gold digits that do not glow,
+  // posts x1.6 as thick; the house stands turned +0.6 rad, the gift -0.5
+  map: true,
+  yaw: { house: 0.6, gift: -0.5 },
+  clothEm: 0.12,
+  digitScale: 0.86,
+  postThick: 1.6,
   // T15h1: the map diorama lean (see main.js) + the cloths standing taller, so every front face
   // is seen from ~30 deg above the original's slope as in the reference map
-  // T15r2: the five things the gate measured from above (gift 55, bauble 61, bell 66, beanie 72,
-  // house 75 deg) lean back like the banners, solved from the dir vectors at the resting camera
-  // (target ~28 deg above each front); re-measured with the ABOVE eval and adjusted
   lean: { banner2026: 28.1, banner2027: 28.8, wreath: 6.3, stocking: 13.8, snowman: 16.1, gift: 42, bauble: 36.5, bell: 31, beanie: 24.5, house: 22.5 },
   fov: 40.85,
-  // T04: lens radius in world units at the focused plane. T15r1: the original's resting map is
-  // sharp from front to back (names crisp, things crisp); 0.06 soft-crept the whole map
+  // T04: lens radius in world units at the focused plane. The original's resting map is sharp from
+  // front to back (names crisp, things crisp); 0.06 soft-crept the whole map
   lens: 0.005,
   // T15r2: the map keeps a lower bloom pair (the veil washed the detail the fine subcheck reads)
   bloom: [0.16, 0.12],
-  // T15r2: the original's map sun stands higher (its thing shadows are short and soft to the
-  // right); the low default sun (17.6 deg) laid long hard wedges across the snow. The elevation
-  // is raised and the intensity cut so the snow keeps its brightness.
-  // T15r2 s169: the sun stands on the FAR side (-z) like the original's: its shadows fall to
-  // the right and towards the camera, and the camera-facing sides of the tree crowns and the
-  // things go into shade - the dark cracks between the snow pillows that bring the side tree
-  // rows down to the original's L43-56 (with the near-side sun every overlap read white-on-white)
-  // T15r2 s169: the map's shade rig is darker than the world's: the original's tree-crown
-  // shade sides read L50-60 (the band's dominant mode) where the world rig's sky+hemi+fill
-  // left every shaded face at L70-90 (57% of the side band over L80)
   // T38: the closing map's light, ONE constant line in S16 and in S17 (no tracks, so nothing
   // jumps between them); both shadow strengths as shot values, and the wider sun wobble
   light: {
@@ -59,37 +49,35 @@ export default {
   },
   sunWobble: 0.09,
   // T15r2 s169: the original's map snow is rose (#d8cccc), the world's neutral #ded5d7 read
-  // +5 b (yellow) on the map cells where the original's reads b -1..+3
+  // +5 b (yellow) on the map cells where the original's reads b -1..+3. S16 ramps to this by f550
   snowTint: "#d8cccc",
-  // T15h3: the resting map spans 22.1-27 m from the camera; focus 60 left the near 2027 banner
-  // ~3 px of lens blur and its digits read as a smudge. Focus at the map centre keeps every
-  // cloth sharp (the geometry gates do not see sharpness; only the eyes do).
+  snow: 1.0,
+  // T15h3: the resting map spans 22.1-27 m from the camera; focus at the map centre keeps every
+  // cloth sharp (the geometry gates do not see sharpness; only the eyes do). S16 ramps to 24 by 554
   focus: 24,
   sky: { top: "#6f8b9c" },
-  snow: 1.0,
   // T16: the map blurs into soft light spots; the original is only half-blurred at 639 and
   // fully soft by 645, so the ramp runs 633-645 (track clamps past the last key)
-  // T15r2: the original keeps x0.7-1.5 of its own detail at 660; a full defocus left x0.50
-  // (the gate's floor), so the ramp tops out at 0.6
   blur: track([[633, 0], [645, 0.42]]),
+  // T39: the resting camera - the same one S16's 554 key lands on (no cut between the two)
   cam: {
     pos: track([[555, [0, 22.15, 26.5]], [674, [0, 22.15, 26.5]]]),
     look: track([[555, [0, 12.83, 22.88]], [674, [0, 12.83, 22.88]]]),
   },
   place: {
-    banner2026: track([[555, [-0.31, 0, 10.13]], [674, [-0.31, 0, 10.13]]]),
-    gift: track([[555, [0.12, 0, 11.24]], [674, [0.12, 0, 11.24]]]),
-    snowman: track([[555, [-0.97, 0, 12.74]], [674, [-0.97, 0, 12.74]]]),
-    bauble: track([[555, [0.63, 0, 14.16]], [674, [0.63, 0, 14.16]]]),
-    stocking: track([[555, [-1.4, 0, 15.57]], [674, [-1.4, 0, 15.57]]]),
-    // T15r2: the snow heap under the bell is gone, the bell stands on the snow like the original's
-    bell: track([[555, [1.15, 0.05, 17.05]], [674, [1.15, 0.05, 17.05]]]),
-    wreath: track([[555, [-1.88, 0, 18.42]], [674, [-1.88, 0, 18.42]]]),
-    beanie: track([[555, [1.61, 0, 19.68]], [674, [1.61, 0, 19.68]]]),
-    house: track([[555, [-2.05, 0, 20.86]], [674, [-2.05, 0, 20.86]]]),
-    banner2027: track([[555, [-0.29, 0, 23.6]], [674, [-0.29, 0, 23.6]]]),
+    gift: () => [0.113, 0, 11.049],
+    snowman: () => [-0.970, 0, 12.534],
+    bauble: () => [0.616, 0, 13.999],
+    stocking: () => [-1.386, 0, 15.423],
+    bell: () => [1.122, 0.05, 16.785],
+    wreath: () => [-1.852, 0, 18.199],
+    beanie: () => [1.617, 0, 19.356],
+    house: () => [-2.085, 0, 20.449],
+    banner2026: () => [-0.317, -0.42, 10.086],
+    banner2027: () => [-0.248, -0.420, 23.761],
   },
   // T38: the old trees of S16 and S17 go; the map's own list (unprojected with S17's resting
-  // camera, leaned the way the map leans it) stands for both shots
+  // camera, leaned the way the map leans it) stands for both shots. The end-of-world row is S16's
+  // (it has left the picture by f536), so S17 carries only the map's trees.
   decor: mapTreeDecor(),
 };

@@ -10,6 +10,12 @@
 // film stays a function of time.
 import * as THREE from "three";
 
+// T39: the three TOP-ROW entries (the map's own trees at the far end, top of the resting
+// picture). They appear at f537, when S16's end-of-world row (hills + slim firs, mapEndDecor)
+// has left the picture; before that the window zeroes them. Matched by exact tuple so the
+// outside entries (also y < 0) and the right column's [582,6]/[680,10] are never caught.
+const TOP_ROW = new Set(["258,26,104,1", "325,22,40,0", "413,20,56,0"]);
+
 // the 67 entries [x, y, w, b]: left column 22, top row 3, right column 32, outside 10
 const LIST = [
   [70, 66, 88, 1], [40, 108, 52, 1], [70, 176, 92, 1], [6, 212, 34, 0], [2, 150, 40, 0],
@@ -82,11 +88,15 @@ export function buildMapTreeDecor() {
     ).normalize();
     const q = new THREE.Quaternion().setFromUnitVectors(UP, axis);
     unproject(x - 0.15 * ox, y - 0.15 * oy, _p1);
-    out.push({
+    const d = {
       t: "tree", look: "map", b: !!b,
       p: [_p0.x, _p0.z], sy: 0.84, s,
       lean: { p1: [_p1.x, _p1.z], q: [q.x, q.y, q.z, q.w] },
-    });
+    };
+    // T39: the top row rides a frame window - it stands in from f537 (S16 only; S17's frames
+    // 555-674 are all inside it, so the resting map keeps them on)
+    if (TOP_ROW.has(`${x},${y},${w},${b}`)) d.f = [537, 674];
+    out.push(d);
   }
   return out;
 }
@@ -95,4 +105,40 @@ let DECOR = null;
 export function mapTreeDecor() {
   if (!DECOR) DECOR = buildMapTreeDecor();
   return DECOR;
+}
+
+// T39: the END OF THE WORLD behind the 2026 gate, seen only in S16 until f536. The snow stops at
+// z 6.0 (the ground's uCutZ, main.js) so the sky begins right behind these. Ten white hills at
+// z 6.6 and a row of slim upright firs of the map's look. The firs are UPRIGHT (no lean field):
+// the map tree's native width is 1.02 and its height 1.78 (measured from mapTreeGeometry), so a
+// fir of picture width w and height h gets s = w/1.02 and sy = h/(1.78*s). A hill of radius r and
+// top height h gets s = r and sy = h/(0.7*r) (decorGroup sinks a hill by 0.3*s*sy, so its top
+// stands 0.7*s*sy above the snow). Both ride the window [526,536].
+const EOW_HILLS = [
+  [-4.23, 0.86, 0.48], [-3.71, 0.89, 0.58], [-2.88, 0.66, 0.51], [-0.73, 0.72, 0.46],
+  [0.18, 0.84, 0.53], [1.03, 0.89, 0.60], [1.50, 0.72, 0.46], [2.15, 1.12, 0.55],
+  [2.72, 0.72, 0.43], [3.78, 0.86, 0.53],
+];
+const EOW_FIRS = [
+  [-3.46, 11.28, 1.16, 2.36], [-2.95, 9.28, 0.60, 1.63], [-2.04, 9.43, 0.81, 2.00],
+  [-1.31, 9.94, 0.71, 2.28], [-0.98, 10.08, 0.72, 2.28], [-0.39, 9.43, 0.51, 1.07],
+  [0.58, 9.73, 0.59, 1.60], [2.55, 10.50, 1.02, 2.19], [3.29, 8.97, 0.52, 1.60],
+  [3.49, 10.43, 0.82, 1.75], [3.64, 11.02, 0.61, 1.65],
+];
+
+export function buildMapEndDecor() {
+  const out = [];
+  for (const [x, r, h] of EOW_HILLS)
+    out.push({ t: "hill", p: [x, 6.6], s: r, sy: h / (0.7 * r), f: [526, 536] });
+  for (const [x, z, w, h] of EOW_FIRS) {
+    const s = w / 1.02;
+    out.push({ t: "tree", look: "map", b: 1, p: [x, z], s, sy: h / (1.78 * s), f: [526, 536] });
+  }
+  return out;
+}
+
+let ENDECOR = null;
+export function mapEndDecor() {
+  if (!ENDECOR) ENDECOR = buildMapEndDecor();
+  return ENDECOR;
 }
