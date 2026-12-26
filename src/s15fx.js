@@ -291,6 +291,64 @@ export function makeS15Snow(ground) {
   patch.receiveShadow = true;
   group.add(patch);
 
+  // ---- T68: the hop's apron at f503-506. The powder discs are all young at those frames (the
+  // typed windows open at 501-505.5), so their spread cannot reach the original's ~394 px wide
+  // soft skirt around the board in time; a wide low mound of the ground's own snow under the
+  // board does it with a settled character, rises with the hop and sinks back by f509.5 when
+  // the burst is over. Ellipse rx .55 / rz .26 round (-.28, 23.35) - under the board, the first
+  // centre (-.35) read ~50 px left of it - lumpy by three broad swells, .10 high, normals
+  // mostly up like the patch's
+  const apronGeo = (() => {
+    const NI = 64, NJ = 12;
+    const pos = [], idx = [];
+    for (let j = 0; j <= NJ; j++) {
+      const r = j / NJ;
+      for (let i = 0; i <= NI; i++) {
+        const th = (i / NI) * Math.PI * 2;
+        const wob = 1 + 0.07 * Math.sin(3 * th + 1.2) + 0.045 * Math.sin(5 * th + 2.6) + 0.03 * Math.sin(2 * th - 0.7);
+        const rr = r * wob;
+        const x = -0.28 + 0.55 * rr * Math.cos(th);
+        const z = 23.35 + 0.26 * rr * Math.sin(th);
+        const q = Math.max(0, 1 - rr * rr);
+        const y = -0.012 + 0.112 * Math.pow(q, 1.2) * (1 + 0.10 * Math.sin(4 * th + 0.9));
+        pos.push(x, y, z);
+      }
+    }
+    for (let j = 0; j < NJ; j++) {
+      for (let i = 0; i < NI; i++) {
+        // wound (a, c, b): r x theta points -y, so the order that faces UP is this one
+        const a = j * (NI + 1) + i, b = a + NI + 1, c = a + 1, d = b + 1;
+        idx.push(a, c, b, b, c, d);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    const n = g.attributes.normal;
+    for (let i = 0; i < n.count; i++) {
+      let x = n.getX(i) * 0.75, y = n.getY(i) * 0.75 + 0.25, z = n.getZ(i) * 0.75;
+      const l = Math.hypot(x, y, z) || 1;
+      n.setXYZ(i, x / l, y / l, z / l);
+    }
+    n.needsUpdate = true;
+    return g;
+  })();
+  const apronMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 1, metalness: 0 });
+  if (ground) {
+    apronMat.color.copy(ground.color);
+    apronMat.roughness = ground.roughness;
+    apronMat.map = null;
+    apronMat.normalMap = null;
+    apronMat.onBeforeCompile = ground.onBeforeCompile;
+  }
+  apronMat.userData.nofill = true;
+  const apron = new THREE.Mesh(apronGeo, apronMat);
+  apron.castShadow = false;
+  apron.receiveShadow = true;
+  apron.visible = false;
+  group.add(apron);
+
   // ---- the clumps (T63): nine hang beside the cloud on the left at z 23.8, nearly still from
   // f507 to f517, then they fall; forty fly off to the right between f503.5 and f518 in low
   // arcs (.06 to .34 high, up to .9 far), most of them small
@@ -358,6 +416,11 @@ export function makeS15Snow(ground) {
     const g = smooth01((tf - 502.5) / 1.5);
     band.scale.y = Math.max(0.001, g);
     patch.scale.y = Math.max(0.001, smooth01((tf - 502.5) / 3));
+    // T68: the apron rises with the hop and sinks back once the burst is over
+    const ar = smooth01((tf - 502.6) / 1.6);
+    const as = 1 - smooth01((tf - 506.8) / 2.6);
+    apron.visible = ar > 0.001 && as > 0.001;
+    apron.scale.y = Math.max(0.001, ar * as);
     for (let i = 0; i < 49; i++) {
       const [x, y, z, rad] = clumpState(i, tf);
       CM.makeScale(rad, rad * 0.85, rad);

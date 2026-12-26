@@ -674,8 +674,15 @@ export function makeEffects() {
         const far = w.far[0] + (w.far[1] - w.far[0]) * Math.pow(r3, 1.3);
         const high = w.high[0] + (w.high[1] - w.high[0]) * r4;
         const dist = far * (1 - Math.pow(1 - u, 1.6));
-        const x = w.from[0] + Math.cos(ang) * dist;
-        const z = w.from[1] - Math.sin(ang) * dist;
+        // T68: the disc throws (ang null) are the hop's apron at f503-506; the typed far caps
+        // their radius and the original's apron is ~3x as wide ACROSS the picture as the disc
+        // is round, so a disc's distance runs as an ellipse - wider across x (the picture's
+        // width at this camera), a little shorter along z - a shape the typed table cannot
+        // express. The directed throws (the plume) keep their circle
+        const dx = w.ang === null || w.ang === undefined ? 1.7 : 1;
+        const dz = w.ang === null || w.ang === undefined ? 0.7 : 1;
+        const x = w.from[0] + Math.cos(ang) * dist * dx;
+        const z = w.from[1] - Math.sin(ang) * dist * dz;
         const y = 0.01 + high * 4 * u * (1 - u) * (0.5 + 0.5 * r5);
         // T63 visual round: the typed table's sizes read narrow beside the original's plume
         // (f512 ~90 px vs ~155); the puffs grow harder with age and hold their opacity later

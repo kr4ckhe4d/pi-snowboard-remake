@@ -3652,7 +3652,21 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   centre (probe5 rem (250,244,234) R-B 16 vs orig 23, the accepted ACES/snow-floor residual),
   near-line grain at the right size/dimness, no scattered discs. The far-grain residual (probe4
   W1/W2 remake 0 vs orig 7/3) is ACCEPTED per the handoff option.
-- [ ] **T68 Shot 15 polish residuals (S15, f503-f525): the post heaps, the disc spread, the plume over the band.** (added from the T63 round, s313; the code is yours) Three residuals attributed by hide-tests but left out of T63: (1) the banner post's snow heaps read as smooth hemispheres at the frame edges (f504-516, full ~61-125, 830-870 and the right post) where the original's are lower and softer - the heaps are banner.js extras, shared with S16/S17, so change them with a full check; (2) the f503-506 powder disc/apron is ~135 px wide where the original's is ~394 px - the typed far ranges cap it, so the spread needs a lever outside the table (a wider dist curve or a snow depression under the board) without moving the place/size gates; (3) at f509-516 the remake's plume stands ~40 px left of the original's powder wall and is too thin to cover the furrow band's grazing stripes behind it (full ~250-315, 755-860). Done when: the f504 f509 f512 f516 sheets show soft heaps at the post bases, an apron whose width is within ~1.5x of the original's, and no hard band stripe inside the powder region, and `check` still passes everything it passes now.
+  NOTE session 339 PARTIAL - all three residuals have code in: (1) banner.js heap reshaped (waves
+  3/7/13 rad, faded at the pole by (1-up^2), cap leaned -x 0.05, scale 1.3/0.7/1.1, sunk -0.015)
+  - r3-postL crop: soft low drift, the radial fins and the pole spike are gone; (2) the apron:
+  effects.js gives the disc throws (ang null) an elliptical dist (x*1.7, z*0.7) AND s15fx.js adds
+  an apron mound (centre -0.28/23.35, rx .55 rz .26, H .112, rise 502.6/1.6, sink 506.8/2.6,
+  wound (a,c,b); s15 group children are [band 3473, patch 45451, apron 845, clumps 240]) -
+  r3-apron crop: a wide soft skirt ~ the original's width under the board; (3) s15.js throw 3
+  moved to from -0.33, n 1300, size 0.046, op 0.07, f1 511, life 15, high [0.16,0.48], spread
+  130 - r6-plume516: no hard band stripe inside the powder region at f512/516 (column probes
+  240-290 all >= 216 vs the original's 174-212 mottle). NOT DONE: the full check (the heap is
+  shared with S16/S17 and the powder moves touch the spray/colour gates), the four done-when
+  sheets f504 f509 f512 f516 looked at side by side, and the optional plume see-through round
+  (n 1300 -> ~700 would let the band wall mottle through like the original's; op is a DEAD lever,
+  see handoff s339).
+- [~] **T68 Shot 15 polish residuals (S15, f503-f525): the post heaps, the disc spread, the plume over the band.** (added from the T63 round, s313; the code is yours) Three residuals attributed by hide-tests but left out of T63: (1) the banner post's snow heaps read as smooth hemispheres at the frame edges (f504-516, full ~61-125, 830-870 and the right post) where the original's are lower and softer - the heaps are banner.js extras, shared with S16/S17, so change them with a full check; (2) the f503-506 powder disc/apron is ~135 px wide where the original's is ~394 px - the typed far ranges cap it, so the spread needs a lever outside the table (a wider dist curve or a snow depression under the board) without moving the place/size gates; (3) at f509-516 the remake's plume stands ~40 px left of the original's powder wall and is too thin to cover the furrow band's grazing stripes behind it (full ~250-315, 755-860). Done when: the f504 f509 f512 f516 sheets show soft heaps at the post bases, an apron whose width is within ~1.5x of the original's, and no hard band stripe inside the powder region, and `check` still passes everything it passes now.
 - [ ] **T19 Review S01 to S06.** Shot by shot: `compare`, `strip`, `still --samples 48` of the best and the worst
   frame; fix what keeps the shot below 4 in any line of the rubric.
   SEEN FROM OUTSIDE at 21:25, look at these first: S02 the rider is almost black and the sun is missing (original:

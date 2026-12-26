@@ -104,10 +104,17 @@ export function makeBannerPosts() {
       v.fromBufferAttribute(p, i);
       const theta = Math.atan2(v.z, v.x);
       let sum = 0;
-      for (const [a, k, ph] of [[0.16, 4, 0.7], [0.10, 10, 2.1], [0.05, 21, 4.0]])
-        sum += a * clamp((0.5 - (0.5 + 0.5 * Math.sin(k * theta + ph))) * 14, -1, 1);
+      // T68: the old waves (10 and 21 radians per radius) cut radial fins - the heap read as a
+      // scalloped shell around the post; three broad swells (3, 7, 13) leave a soft drift, and
+      // the scale is wider and lower so the post enters a low mound like the original's
+      // the swells fade to nothing at the pole, so no ridges converge into a point where the
+      // post enters (r1 still had a spike there), and the cap leans a little to -x like the
+      // original's off-centre mound
+      const up = clamp(v.y / 0.15, -1, 1);
+      for (const [a, k, ph] of [[0.10, 3, 0.7], [0.05, 7, 2.1], [0.025, 13, 4.0]])
+        sum += a * clamp((0.5 - (0.5 + 0.5 * Math.sin(k * theta + ph))) * 14, -1, 1) * (1 - up * up);
       const r = 1 + sum;
-      p.setXYZ(i, v.x * r * 1.25, v.y * r * 0.78, v.z * r * 1.15);
+      p.setXYZ(i, v.x * r * 1.3 - 0.05 * Math.max(0, up), v.y * r * 0.7, v.z * r * 1.1);
     }
     for (let i = 0; i < p.count; i++) if (p.getY(i) < 0) p.setY(i, 0); // flat below
     geo.computeVertexNormals();
@@ -143,7 +150,8 @@ export function makeBannerPosts() {
     // T39: which side of the gate; on the map the balls ride the cloth's upper corners
     ball.userData.ball = s;
     const heap = new THREE.Mesh(moundGeo, mat("#f4f1ea", 0.96));
-    heap.position.set(s * 0.80, 0, -0.056);
+    // T68: sunk a little so only the soft cap shows above the field
+    heap.position.set(s * 0.80, -0.015, -0.056);
     heap.userData.mound = true;
     g.add(post, ball, heap, shadeCast);
   }
