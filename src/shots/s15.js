@@ -28,7 +28,10 @@ export default {
     crumbs: [{ f0: 503, f1: 508, n: 80, life: 20, size: 0.034, push: 1.0, lift: 1.8, grav: 7, op: 0.65, grow: 0.2, ground: true, seed: 151 }],
     // T14b: the fly-past veil used to climb over the 2027 digits and wash them (the label gate
     // reads f513); keep it a low, thinner puff that stays below the banner.
-    spray: [{ f0: 507, f1: 516, n: 70, life: 20, size: 0.18, push: 1.8, lift: 0.3, grav: 2.6, lat: 0.7, op: 0.16, seed: 152 }],
+    // T29 s205: ground like the crumbs - the fly-past anchor is AIRBORNE, so extrapolating it
+    // backwards laid round dots in the sky/horizon band (x520-680 y680-720) beside the snow band;
+    // emitting at the snow path and a narrower lat/push keeps the veil at the board (512/514)
+    spray: [{ f0: 507, f1: 516, n: 70, life: 20, size: 0.18, push: 1.2, lift: 0.3, grav: 2.6, lat: 0.45, turb: 0.5, op: 0.16, ground: true, seed: 152 }],
   },
   cast: ["rider", "banner2027"],
   // T03f: with the cameras re-solved under the measured horizons the cloth reads x1.0 at every

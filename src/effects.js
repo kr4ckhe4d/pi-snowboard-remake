@@ -459,7 +459,9 @@ export function makeEffects() {
         for (let i = 0; i < (w.n ?? 90); i++) flight(sprayGrain, pw, i, (w.seed ?? 202) + 31, tf, anchor, vel, pathAt);
         // the grains scatter WIDER than the powder so dots land on the snow outside the mass:
         // white dots inside an opaque white mass carry no contrast
-        const gb = { ...w, burst: true, size: 0.022, edge: (w.edge ?? 0.7) * 1.8, push: (w.push ?? 1.4) * 1.3, lift: 0.55, grav: 5.5, lat: (w.lat ?? 0.5) * 2.2, turb: 1.4, op: 0.85, grow: 0.15, life: Math.min(w.life ?? 10, 10) };
+        // T29 s205: turb was hardcoded 1.4 - the S06 pop (168/169) scattered its grains into a
+        // wide streak right of the take-off (30 white fields at 169); a window can now narrow it
+        const gb = { ...w, burst: true, size: 0.022, edge: (w.edge ?? 0.7) * 1.8, push: (w.push ?? 1.4) * 1.3, lift: 0.55, grav: 5.5, lat: (w.lat ?? 0.5) * 2.2, turb: w.turb ?? 1.4, op: 0.85, grow: 0.15, life: Math.min(w.life ?? 10, 10) };
         for (let i = 0; i < (w.ng ?? (w.n ?? 90) * 2); i++) flight(sprayGrain, gb, i, (w.seed ?? 202) + 57, tf, anchor, vel, pathAt);
       }
       for (const w of fx.crumbs || []) {

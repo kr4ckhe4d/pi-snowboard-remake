@@ -80,11 +80,20 @@ export default {
     // slivers + low domes (they hold the sky-low / snow-far backdrop calm points) and a pillow
     // tree at col 21-22. Trees behind every measured plane (banner -9.4, rider -11.3..-3.9);
     // nosh = no cast shadow (original f9 rows 700-870 read lit).
-    { t: "tree", p: [-2.7, -12.5], s: 3.2, sx: 0.8, nosh: true },   // left wall, cols 0-5
+    // T29 s205: the left wall's white snow pillows sat exactly on the spray gate's dark cells
+    // (x0-40 y580-620, orig L 10-36 vs mine 87-92); the original's wall reads dark needles down
+    // to the snow, so the wall takes the dark look (gray pillows, not white)
+    { t: "tree", p: [-2.7, -12.5], s: 3.2, sx: 0.8, nosh: true, dark: true },   // left wall, cols 0-5
     { t: "tree", p: [-0.6, -16.0], s: 3.0, sx: 0.71, nosh: true },  // centre behind banner, cols 14-20
     { t: "tree", p: [0.9, -17.5], s: 2.2, sx: 0.6, nosh: true },    // pillow, cols 21-22
     { t: "tree", p: [2.4, -13.5], s: 2.0, sx: 0.5, nosh: true },    // right sliver (backdrop)
     { t: "tree", p: [3.4, -17.0], s: 2.2, sx: 0.5, nosh: true },    // right sliver far
+    // T29 s205: the spray gate's right cluster (x540-640 y560-640, orig 31-76 = dark spruce
+    // branches over mine's bright hill) and the middle pair (x180-200 y580-600, orig 38-58 =
+    // pole and shade): two low dark spruces in front of the hills cover them; small enough to
+    // stay below the banner (top y~490) and under the existing silhouettes (skyline untouched)
+    { t: "tree", p: [1.34, -11.4], s: 0.5, nosh: true, dark: true },
+    { t: "tree", p: [-1.0, -11.44], s: 0.5, nosh: true, dark: true },
     { t: "hill", p: [-2.5, -32], s: 5.5, sy: 1.9 },                 // lobe in the gap, top y~150-180
     { t: "hill", p: [0, -40], s: 7 }, { t: "hill", p: [6, -24], s: 5.5 }, { t: "hill", p: [-7, -28], s: 4.5 },
   ],
