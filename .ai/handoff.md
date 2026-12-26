@@ -2,8 +2,10 @@
 
 ## Current state (session 226 end)
 
-**T18h is [x] DONE and T18b is [x] DONE (ticked this session). No code changed this session - it
-was verification only.** The turn-track dome at commit fe77561 is the final build.
+**T18h is [x] DONE (this session's task). T18b is [~] BOOKKEEPING ONLY: every Done-when item of
+T18b is verified (s226) but its tick was refused by the loop tool (one tick per session; s226's
+tick went to T18h). No code changed this session - it was verification only.** The turn-track
+dome at commit fe77561 is the final build.
 
 - The dome: `S12_HILLS` in `src/background-data.js` (one entry: x 6.0, z -30, s 3.4, sy 2.1,
   f0 393, f1 404, turn [[393,-3.2],[399,-7.5],[405,-12.9],[414,-14]]). `src/background.js` S12
@@ -24,12 +26,17 @@ was verification only.** The turn-track dome at commit fe77561 is the final buil
   pines/streaks/sharp PASS, errors none, player 60, repeat 0.00 - the same passing set as the
   session-start check out/check-t18h.log.
 - T18b: its gates and the other five sheets (S03 S04 S05 S09 S10 S14) were verified s212-s214 and
-  were NOT redone; its last open item was the S12 sheet, looked at this session -> ticked.
+  were NOT redone; its last open item was the S12 sheet, looked at this session -> its Done-when is
+  MET; it sits at [~] only for the one-tick-per-session rule (see Next session 1).
 - T18 (parent, line 2351) stays [~] until T18c, T18g, T18e land.
 
 ## Next session, in order
 
-1. **T18c shade + sky** (the colour gate's only failing cell is f49 17.1 vs 17 = the S02 left glow
+1. **Tick T18b** (it is the first [~] pick and has NO remaining work): confirm the check log
+   (out/check-t18h2.log, or a fresh `node tools/film.mjs check`) shows no line failing but the
+   pre-existing colour f49, tick T18b [x], rewrite this handoff, commit, task_complete. Then END
+   the session (one task per session).
+2. **T18c shade + sky** (the colour gate's only failing cell is f49 17.1 vs 17 = the S02 left glow
    hedge; the three s222 f49 levers - tuft colour softening, S02 hedge decor scale, shade-floor
    0.62 idea - are UNAPPLIED, try them only inside T18c). Task text: shade too PURPLE (a 5-10
    instead of 2-4), take red out of the shade colour, leave the sun; shade is ONE to THREE very
@@ -40,10 +47,10 @@ was verification only.** The turn-track dome at commit fe77561 is the final buil
    the horizon warm cream in S04/S10/S03 but only `sky.top` is set per shot - set the horizon
    colour too; S02 has the sun itself, a small white disc right of him. Done when: `check` passes
    `colour`, `backdrop`, `soft`, `shade`; `compare S01 S05 S09 S12 S13` looked at.
-2. Then **T18g** (rider in the close-ups), **T18e** (closing-map trail + left tree column),
+3. Then **T18g** (rider in the close-ups), **T18e** (closing-map trail + left tree column),
    **T19-T22** reviews, **T22** final (goal_complete only when every acceptance check passes in
    that session).
-3. Re-score the rubric at the next full review (last scored s208).
+4. Re-score the rubric at the next full review (last scored s208).
 
 ## Failed / closed levers (do not retry blind)
 

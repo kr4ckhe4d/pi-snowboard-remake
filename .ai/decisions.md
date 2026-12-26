@@ -4332,7 +4332,9 @@ S14 f477 row width -> T21 review.
   hidden f405+ - the s225 fit. Full check out/check-t18h2.log 66/67 (only pre-existing colour f49
   17.1 vs 17): forest 0.77, skyline all 14, stay 1 miss (the sink, cap 2), errors none, player 60,
   repeat 0.00 - same passing set as session start.
-- T18b ticked with it: its note s214 said it stays [~] only until T18h lands; its gates and the
-  other five sheets were verified s212-s214 and were not redone.
+- T18b: its note s214 said it stays [~] only until T18h lands; its gates and the other five
+  sheets were verified s212-s214 and were not redone, so its Done-when is MET. I tried to tick it
+  with T18h; the loop tool refused (one tick per session). It stays [~] as BOOKKEEPING: the next
+  session's only work on it is the tick.
 - Gotcha found: `film.mjs eval "<js>"` needs ONE expression; wrap multi-statement js in
   `(() => { ... })()` (top-level const/return throws SyntaxError).

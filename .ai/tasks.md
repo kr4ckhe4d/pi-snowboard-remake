@@ -2426,7 +2426,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   green between the pillows at every tier incl. mid and top; compare S03-1/S03-2, S04-1/S04-2,
   S09-1, S10-1 looked at the same; gates streaks/trees/spruce/pines PASS in the start check
   (out/check-t18-s214-base.log, 1 of 67 fail = sits). No source change was needed.
-- [x] **T18b Where the trees and hills stand: they turn with the camera.** (split of T18 session 208; rewritten from outside the loop by Claude, 26 December;
+- [~] **T18b Where the trees and hills stand: they turn with the camera.** (split of T18 session 208; rewritten from outside the loop by Claude, 26 December;
   this replaces T15o, which is gone) What nobody saw in 40 sessions: the original has ONE set of trees and hills per shot, far away, and its camera TURNS. Yours never turns, that is
   why no set of trees could fit both ends of S03 (T15o was right about that). You need not touch the camera: hang trees and hills on it and turn them as one piece.
   - New file `reference/background.json`: for S03 to S11 and S13 to S15 every tree and hill of the original as [direction, top, half width] in degrees seen from the camera, and
@@ -2479,6 +2479,10 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   66/67 (only the pre-existing colour f49 17.1 vs 17, T18c's cell): skyline PASS all 14, forest PASS
   weakest 0.77, trees/stay/behind/seen/extra/backdrop PASS, stay 1 miss (the dome's sink, cap 2),
   errors none, player 60, repeat 0.00. Gates and the other five sheets were verified s212-s214 - not redone.
+  BOOKKEEPING: every Done-when item of this task is verified as of s226; the [~] is only because the
+  loop tool allows one tick per session and s226's tick went to T18h. Next session this is the
+  first [~] pick and its ONLY remaining work is the tick: confirm out/check-t18h2.log (or a fresh
+  check) shows no line failing but the pre-existing colour f49, tick, end the session. No new work.
 - [x] **T18f The presents stand in the snow, and look like the original's.** (added from outside the loop by Claude, 26 December; this comes before T18d, whose points are in here) The person this film
   is for has asked for one thing above all: nothing may float over the ground. New line `sits`: today 39 of 52 times a thing floats or stands ON the snow. The bauble and the snowman touch it in one point and
   seem to hover, the stocking hangs in the air at f186 (14% of its height), the bell from f345 to f360 up to its whole height.
