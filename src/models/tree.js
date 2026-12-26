@@ -582,18 +582,21 @@ export function lookMaterials(look) {
     };
     mats.fir.userData.fillT = 0.035; mats.fir.userData.noCut = true; mats.fir.userData.fillCol = "#545940";
   } else if (look === "map") {
-    // T38/T43: the closing map's own look - round white cushions seen from above with nearly
-    // black gaps. The fir carries NO sprig texture (the fringe needles are plain triangles), the
-    // snow is the map's warm white, the inner body a near-black #24272a that fills the gaps,
-    // the baubles a dark wine, the lamps warm.
+    // T53: the closing map's own look - loose round snow cushions seen from above with dark
+    // gaps and olive needles. The fir carries NO sprig texture (the needles are plain triangles,
+    // both sides), the snow is the map's warm white, the inner body #262b26 that fills the gaps,
+    // the baubles a dark wine, the lamps warm. The task's table: needles #474b3f fillT .014
+    // fillCol #8a9078, snow #d8d1cb fillT .016 fillCol #8c93ac, balls #4c0820 roughness .4.
     mats = {
-      wood: std("#4a3527", 0.95), fir: std("#3c4038", 0.95),
-      firIn: new THREE.MeshBasicMaterial({ color: "#24272a" }),
-      snow: std("#d9cdc8", 0.85),
-      bauble: std("#5a0820", 0.30), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.5, 0.85), transparent: true }),
+      wood: std("#4a3527", 0.95), fir: std("#474b3f", 0.95),
+      firIn: new THREE.MeshBasicMaterial({ color: "#262b26" }),
+      snow: std("#d8d1cb", 0.85),
+      bauble: std("#4c0820", 0.40), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.5, 0.85), transparent: true }),
     };
-    // T43: the needles carry NO lifted shade fill - the gaps between the cushions must stay dark
-    mats.fir.userData.fillT = 0;
+    // T53: the needles carry a whisper of shade fill (the task's .014) - the gaps between the
+    // cushions stay dark; DoubleSide so a needle triangle can never be culled from above
+    mats.fir.userData.fillT = 0.014; mats.fir.userData.fillCol = "#8a9078";
+    mats.fir.side = THREE.DoubleSide;
   } else {
     mats = {
       wood: std("#6a4630", 0.95), fir: std("#8d918a", 0.95, sprigTex, 0.30),
@@ -616,48 +619,26 @@ export function lookMaterials(look) {
   mats.snow.vertexColors = true;
   // T18a step 7: the haze (scene.fog 25..900) is for the trees and the hills only
   for (const p of PARTS) mats[p].userData.fogKeep = true;
-  mats.snow.userData.fillT = look === "dark" ? 0.02 : 0.05; mats.snow.userData.fillCol = "#9a9793";
+  mats.snow.userData.fillT = look === "dark" ? 0.02 : look === "map" ? 0.016 : 0.05;
+  mats.snow.userData.fillCol = look === "map" ? "#8c93ac" : "#9a9793";
   MAT_CACHE.set(look, mats);
   return mats;
 }
 
-// T38: the map tree's own geometry, in its own units (width 1.02, height 1.78): six thick snow
-// cushions, each a ring of round lobes with notches between them (from above), each a cushion
-// from the side (q, h) profile; a fringe of single-triangle needles under every rim; a blunt
-// cone on top; a closed inner cone under all of it. b trees carry six dark red balls on the rims
-// and a chain of eight tiny warm lamps. Everything is seeded: the film is a function of time.
-const MAP_LAYERS = [
-  [0.20, 0.52, 11], [0.45, 0.50, 10], [0.70, 0.455, 9],
-  [0.94, 0.39, 8], [1.16, 0.31, 6], [1.35, 0.22, 5],
+// T53: the closing map's tree the way the original draws it from above, in its own units
+// (width 1.02, height 1.78): six tiers of LOOSE round snow cushions - squashed balls with a
+// slightly uneven surface - following each other at uneven steps, a second smaller ring of them
+// further in and higher, single-triangle needles looking out from under every tier's edge, a
+// blunt spire on top and a closed dark cone inside. b trees carry six dark red balls and a
+// chain of eight tiny warm lamps. Everything is seeded: the film is a function of time.
+const MAP_TIERS = [
+  [0.15, 0.50, 11],
+  [0.40, 0.475, 11],
+  [0.64, 0.42, 9],
+  [0.87, 0.35, 8],
+  [1.08, 0.275, 7],
+  [1.27, 0.195, 5],
 ];
-const MAP_PROF = [
-  [0.10, 0.30], [0.35, 0.285], [0.58, 0.235], [0.78, 0.165], [0.92, 0.085],
-  [1.0, 0], [0.97, -0.055], [0.80, -0.075], [0.45, -0.02],
-];
-// reverse the winding of every triangle if the signed volume came out negative, so a closed
-// cushion shows its OUTSIDE to the world (computeVertexNormals then face the right way)
-function ensureOutward(geo) {
-  const p = geo.getAttribute("position");
-  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), d = new THREE.Vector3();
-  let vol = 0;
-  for (let t = 0; t < p.count; t += 3) {
-    a.fromBufferAttribute(p, t); b.fromBufferAttribute(p, t + 1); c.fromBufferAttribute(p, t + 2);
-    vol += a.dot(d.crossVectors(b, c));
-  }
-  if (vol >= 0) return geo;
-  const attrs = Object.values(geo.attributes);
-  for (let t = 0; t < p.count; t += 3) {
-    for (const at of attrs) {
-      const n = at.itemSize;
-      for (let k = 0; k < n; k++) {
-        const va = at.getComponent(t, k), vb = at.getComponent(t + 1, k);
-        at.setComponent(t, k, vb); at.setComponent(t + 1, k, va);
-      }
-    }
-  }
-  for (const at of attrs) at.needsUpdate = true;
-  return geo;
-}
 
 export function mapTreeGeometry(bFlag = 0) {
   const key = `map|${bFlag ? 1 : 0}`;
@@ -665,135 +646,137 @@ export function mapTreeGeometry(bFlag = 0) {
   const rng = makeRng(bFlag ? 811 : 809);
   const parts = { wood: [], fir: [], firIn: [], snow: [], bauble: [], light: [] };
   const TAU = Math.PI * 2;
-  // per layer: the lobe lengths (0.82-1.08), seeded per lobe; T43: radius(theta) =
-  // r * len * (0.74 + 0.30 c^0.7) with c = sqrt(1 - (2 phi - 1)^2), phi the phase inside a
-  // lobe (the notch at phi 0/1 is the narrow cut at 0.74 * len * r)
-  const layers = MAP_LAYERS.map(([h, r, lobes]) => {
-    const lens = [];
-    for (let l = 0; l < lobes; l++) lens.push(rng.range(0.82, 1.08));
-    const phase = th => {
-      const u = (th / TAU) * lobes;
-      const i = Math.floor(u) % lobes;
-      return [u - Math.floor(u), lens[(i + lobes) % lobes]];
+  const tiers = MAP_TIERS.map(([h, r, n]) => {
+    const ph = rng.next() * TAU;
+    return {
+      h, r, n, ph,
+      // a tier's edge: its radius x (.94 + .04 sin 2a + .03 sin 3a), a the angle with the
+      // tier's own phase
+      edgeR: a => r * (0.94 + 0.04 * Math.sin(2 * (a + ph)) + 0.03 * Math.sin(3 * (a + ph))),
     };
-    // T43: a lobe is a HALF CIRCLE, not a sine squared: with p across the lobe,
-    // c = sqrt(1 - (2p - 1)^2) and radius = R * len * (0.74 + 0.30 c^0.7) - wide round lobes
-    // with narrow cuts. The notch depth is (1 - c) * 1.3 * the lobe's share of the radius,
-    // at most 1.
-    const shareAt = phi => 0.74 + 0.30 * Math.pow(Math.sqrt(Math.max(0, 1 - (2 * phi - 1) ** 2)), 0.7);
-    const radiusAt = th => {
-      const [phi, len] = phase(th);
-      return r * len * shareAt(phi);
-    };
-    const notchAt = th => {
-      const [phi] = phase(th);
-      const c = Math.sqrt(Math.max(0, 1 - (2 * phi - 1) ** 2));
-      return Math.min(1, (1 - c) * 1.3 * shareAt(phi));
-    };
-    return { h, r, lobes, radiusAt, notchAt, u: 0.62 + 0.62 * r };
   });
-  // the radius of the whole tree at a height y and angle th (for the lamp chain)
-  const radiusAtY = (y, th) => {
-    let i = 0;
-    while (i < layers.length - 2 && y > layers[i + 1].h) i++;
-    const A = layers[i], B = layers[i + 1];
-    const t = Math.min(1, Math.max(0, (y - A.h) / (B.h - A.h)));
-    return lerp(A.radiusAt(th), B.radiusAt(th), t);
+
+  // the painted shade of a cushion: y the height on the unit ball, o the way outwards on it,
+  // both -1 to 1; bright on top and outside, dark underneath and inside
+  const cushShade = (y, o, mul) => {
+    const u = sstep(-0.12, 0.83, y);
+    const i = Math.min(1, Math.max(0, (o + 0.95) / 0.95));
+    return Math.pow((0.10 + 0.90 * u) * (0.22 + 0.78 * i), 1.55) * mul;
   };
 
-  // the six snow cushions
-  for (const L of layers) {
-    const prof = [[0, 0.30], ...MAP_PROF, [0, -0.02]];
-    const NB = L.lobes * 12;
-    const pos = [], col = [], idx = [];
-    for (let i = 0; i < prof.length; i++) {
-      const [q, v] = prof[i];
-      for (let j = 0; j < NB; j++) {
-        const th = (j / NB) * TAU;
-        const R = q * L.radiusAt(th);
-        const not = L.notchAt(th);
-        let y = L.h + v * L.u;
-        // T43: the notch sinks by 0.085 x its depth (weighted by v/0.30 so the scalloped rim
-        // edge stays) and is darker by 0.28 x its square
-        if (v > 0) y -= 0.085 * not * Math.min(1, v / 0.30);
-        pos.push(Math.cos(th) * R, y, Math.sin(th) * R);
-        // T43 painted shade: 0.97 up to 0.78 of the radius, then 0.90 at 0.92, 0.72 at the rim,
-        // 0.46 below - not a slope over the whole cushion
-        let sh = v >= 0
-          ? (q <= 0.78 ? 0.97 : q <= 0.92 ? lerp(0.97, 0.90, (q - 0.78) / 0.14) : lerp(0.90, 0.72, (q - 0.92) / 0.08))
-          : 0.46;
-        sh *= 1 - 0.28 * not * not;
-        col.push(sh, sh, sh);
-      }
+  // one cushion: a squashed ball (A along the edge, B outwards, half height H), the surface
+  // uneven by 7%, tilted outwards by `tilt`, standing at azimuth `a` and radius `cr`, height `cy`
+  const cushion = (a, cr, cy, A, B, H, mul) => {
+    const tilt = 0.36;
+    const g = new THREE.SphereGeometry(1, 10, 7);
+    const pos = g.getAttribute("position");
+    // the uneven surface: three soft modes over the unit sphere
+    const ds = [0, 0, 0].map(() => {
+      const d = [rng.next() * 2 - 1, rng.next() * 2 - 1, rng.next() * 2 - 1];
+      const l = Math.hypot(d[0], d[1], d[2]) || 1;
+      return [d[0] / l, d[1] / l, d[2] / l];
+    });
+    const fs = [rng.range(1.6, 3.0), rng.range(2.4, 4.0), rng.range(3.6, 5.5)];
+    const ps = [rng.next() * TAU, rng.next() * TAU, rng.next() * TAU];
+    const col = new Float32Array(pos.count * 3);
+    const st = Math.sin(tilt), ct = Math.cos(tilt);
+    const beta = Math.PI / 2 - a;
+    const cb = Math.cos(beta), sb = Math.sin(beta);
+    const ca = Math.cos(a), sa = Math.sin(a);
+    for (let v = 0; v < pos.count; v++) {
+      const x0 = pos.getX(v), y0 = pos.getY(v), z0 = pos.getZ(v);
+      const m = (0.07 / 2.4) * (
+        Math.sin(fs[0] * (x0 * ds[0][0] + y0 * ds[0][1] + z0 * ds[0][2]) + ps[0])
+        + 0.8 * Math.sin(fs[1] * (x0 * ds[1][0] + y0 * ds[1][1] + z0 * ds[1][2]) + ps[1])
+        + 0.6 * Math.sin(fs[2] * (x0 * ds[2][0] + y0 * ds[2][1] + z0 * ds[2][2]) + ps[2]));
+      const s = 1 + m;
+      const x = x0 * s * A, y = y0 * s * H, z = z0 * s * B;
+      // tilt outwards about the tangential axis, then turn the cushion to its azimuth
+      const y1 = y * ct - z * st, z1 = y * st + z * ct;
+      const x2 = x * cb + z1 * sb, z2 = -x * sb + z1 * cb;
+      pos.setXYZ(v, x2 + ca * cr, y1 + cy, z2 + sa * cr);
+      // the shade reads the UNIT direction: y the height, o the way outwards on the ball
+      const o = Math.min(1, Math.max(-1, -y0 * st + z0 * ct));
+      const sh = cushShade(y0, o, mul);
+      col[v * 3] = sh; col[v * 3 + 1] = sh; col[v * 3 + 2] = sh;
     }
-    for (let i = 0; i < prof.length - 1; i++) {
-      for (let j = 0; j < NB; j++) {
-        const j2 = (j + 1) % NB;
-        const a = i * NB + j, b = i * NB + j2, c = (i + 1) * NB + j2, dd = (i + 1) * NB + j;
-        idx.push(a, b, c, a, c, dd);
-      }
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pos), 3));
-    g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(col), 3));
-    g.setIndex(idx);
-    ensureOutward(g);
     g.computeVertexNormals();
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
     pushParts(parts.snow, g);
+  };
 
-    // the fringe under this layer's rim: single triangles looking out and down
-    const nf = L.r === 0.52 ? 900 : Math.round(520 * L.r / 0.5);
-    for (let n = 0; n < nf; n++) {
-      const th = rng.next() * TAU;
-      const rr = L.radiusAt(th) * rng.range(0.80, 1.0);
-      const rx = Math.cos(th) * rr, rz = Math.sin(th) * rr;
-      const ry = L.h - 0.04 * L.u;
-      const az = th + rng.range(-0.8, 0.8);
-      // T43: the droop runs from -6 to 48 degrees - steep enough that from the map's 68.8 deg
-      // viewpoint the needles hide under the snow rim and only show at the silhouette edge
-      const dep = rng.range(-6 * Math.PI / 180, 48 * Math.PI / 180);
-      const len = rng.range(0.07, 0.13);
-      const dx = Math.cos(az) * Math.cos(dep), dy = -Math.sin(dep), dz = Math.sin(az) * Math.cos(dep);
-      const wx = -Math.sin(az) * 0.010, wz = Math.cos(az) * 0.010;
-      const k = rng.range(0.7, 1.35);
-      const ng = new THREE.BufferGeometry();
-      ng.setAttribute("position", new THREE.BufferAttribute(new Float32Array([
-        rx - wx, ry, rz - wz,
-        rx + wx, ry, rz + wz,
-        rx + dx * len, ry + dy * len, rz + dz * len,
-      ]), 3));
-      ng.setAttribute("normal", new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
-      ng.setAttribute("uv", new THREE.BufferAttribute(new Float32Array([0.5, 0.5, 0.5, 0.5, 0.5, 0.5]), 2));
-      ng.setAttribute("color", new THREE.BufferAttribute(new Float32Array([
-        0.75, 0.80, 0.62, 0.75, 0.80, 0.62, 1.6 * k, 1.68 * k, 1.25 * k,
-      ]), 3));
-      pushParts(parts.fir, ng);
+  for (const T of tiers) {
+    // the uneven steps that close the ring
+    const steps = [];
+    let sum = 0;
+    for (let j = 0; j < T.n; j++) { const s = rng.range(0.72, 1.28); steps.push(s); sum += s; }
+    let a = rng.next() * TAU;
+    const A0 = (Math.PI * T.r) / T.n;
+    for (let j = 0; j < T.n; j++) {
+      a += (steps[j] / sum) * TAU;
+      const A = A0 * rng.range(0.98, 1.36);
+      const B = A * rng.range(0.92, 1.22);
+      cushion(a, T.edgeR(a) - 0.62 * B, T.h + rng.range(-0.035, 0.035), A, B, 0.60 * A, rng.range(0.90, 1));
+      // the smaller ring further in, .08 higher, at random angles, shade x .60
+      const f = rng.range(0.7, 1);
+      const ai = rng.next() * TAU;
+      const Ai = A * f, Bi = Ai * rng.range(0.92, 1.22);
+      cushion(ai, T.edgeR(ai) - 2 * A, T.h + 0.08, Ai, Bi, 0.60 * Ai, rng.range(0.90, 1) * 0.60);
     }
+    // the needles under this tier's edge: single thin triangles looking out and (mostly) down
+    const nn = T.r === 0.50 ? 2000 : Math.round((1500 * T.r) / 0.5);
+    const npos = [], ncol = [];
+    for (let k = 0; k < nn; k++) {
+      const aa = rng.next() * TAU;
+      const rr = T.edgeR(aa) * rng.range(0.84, 1.0);
+      const ry = T.h - 0.045;
+      const az = aa + rng.range(-0.8, 0.8);
+      const el = rng.range(14, -34) * Math.PI / 180;
+      const len = T.r === 0.50 ? rng.range(0.07, 0.15) : rng.range(0.05, 0.12);
+      const px = Math.cos(aa) * rr, pz = Math.sin(aa) * rr;
+      const wx = -Math.sin(az) * 0.008, wz = Math.cos(az) * 0.008;
+      const dx = Math.cos(az) * Math.cos(el), dy = Math.sin(el), dz = Math.sin(az) * Math.cos(el);
+      const kk = rng.range(0.7, 1.35);
+      npos.push(px - wx, ry, pz - wz, px + wx, ry, pz + wz, px + dx * len, ry + dy * len, pz + dz * len);
+      ncol.push(0.40, 0.43, 0.38, 0.40, 0.43, 0.38, 1.1 * kk, 1.12 * kk, 0.95 * kk);
+    }
+    const ng = new THREE.BufferGeometry();
+    ng.setAttribute("position", new THREE.BufferAttribute(new Float32Array(npos), 3));
+    ng.setAttribute("color", new THREE.BufferAttribute(new Float32Array(ncol), 3));
+    ng.computeVertexNormals();
+    pushParts(parts.fir, ng);
   }
 
-  // the blunt cone on top: y 1.40-1.78, radius 0.17 * (1 - u)^0.68, vertex colour ~0.95
+  // the spire: y 1.36-1.78, radius (.125 + .012 sin 9u) (1 - u)^.60
   {
     const pts = [];
-    const N = 12;
+    const N = 14;
     for (let i = 0; i <= N; i++) {
       const u = i / N;
-      pts.push(new THREE.Vector2(Math.max(0.002, 0.17 * Math.pow(1 - u, 0.68)), 1.40 + 0.38 * u));
+      pts.push(new THREE.Vector2(Math.max(0.002, (0.125 + 0.012 * Math.sin(9 * u)) * Math.pow(1 - u, 0.60)), 1.36 + 0.42 * u));
     }
-    const g = new THREE.LatheGeometry(pts, 24);
+    const g = new THREE.LatheGeometry(pts, 20);
     const p = g.getAttribute("position");
     const col = new Float32Array(p.count * 3);
-    for (let i = 0; i < p.count; i++) { col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = 0.95; }
+    for (let i = 0; i < p.count; i++) {
+      const yn = (p.getY(i) - 1.57) / 0.21;
+      const sh = 0.35 + 0.65 * sstep(-0.2, 0.9, yn);
+      col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = sh;
+    }
     g.setAttribute("color", new THREE.BufferAttribute(col, 3));
     g.computeVertexNormals();
     pushParts(parts.snow, g);
   }
 
-  // T43: the closed inner body fills the gaps between the cushions: a cone of RADIUS 0.42 (the
-  // T38 text's "0.42 wide" meant the radius), 1.5 high, middle at 0.8, in #24272a
+  // the closed inner body fills the gaps between the cushions (#262b26): one cone under the
+  // lower tiers, a second, steeper one carrying the upper ones up to the spire
   {
     const g = new THREE.ConeGeometry(0.42, 1.5, 20);
     g.translate(0, 0.05, 0);
     pushParts(parts.firIn, g);
+    const g2 = new THREE.ConeGeometry(0.24, 0.7, 16);
+    g2.translate(0, 0.95, 0);
+    pushParts(parts.firIn, g2);
     // the hidden stub under it
     const w = new THREE.CylinderGeometry(0.05, 0.08, 0.3, 8);
     w.translate(0, 0.12, 0);
@@ -801,18 +784,26 @@ export function mapTreeGeometry(bFlag = 0) {
   }
 
   if (bFlag) {
-    // six dark red balls on the layer rims
-    for (const L of layers) {
-      const th = rng.next() * TAU;
-      const rr = L.radiusAt(th) * 0.96;
-      putBall(parts.bauble, Math.cos(th) * rr, L.h - 0.01, Math.sin(th) * rr, 0.042);
-    }
+    // six dark red balls, one per tier, each about 2.4 rad further round
+    const a0 = rng.next() * TAU;
+    tiers.forEach((T, k) => {
+      const aa = a0 + k * 2.4;
+      const rr = T.edgeR(aa) * 0.98;
+      putBall(parts.bauble, Math.cos(aa) * rr, T.h + 0.045, Math.sin(aa) * rr, 0.057);
+    });
     // a short chain of eight tiny warm lamps winding down the tree
+    const radiusAtY = y => {
+      let i = 0;
+      while (i < tiers.length - 2 && y > tiers[i + 1].h) i++;
+      const A = tiers[i], B = tiers[i + 1];
+      const t = Math.min(1, Math.max(0, (y - A.h) / (B.h - A.h)));
+      return (A.r + (B.r - A.r) * t) * 0.94;
+    };
     for (let i = 0; i < 8; i++) {
       const t = i / 7;
       const y = 1.30 - 1.05 * t;
       const th = t * 5.5 + 0.9;
-      const rr = radiusAtY(y, th) * 0.97;
+      const rr = radiusAtY(y) * 0.97;
       putBall(parts.light, Math.cos(th) * rr, y, Math.sin(th) * rr, 0.014);
     }
   }

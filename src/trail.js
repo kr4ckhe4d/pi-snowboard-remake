@@ -50,9 +50,9 @@ const BUMPS_PX = [
   [232, 962, 20, 0.45], [256, 958, 22, 0.35], [214, 1002, 20, 0.25], [470, 165, 26, 0.10],
   [570, 1040, 40, 0.10], [330, 1180, 46, 0.08], [150, 1190, 40, 0.10], [450, 1130, 40, 0.09],
 ];
-// T18e: the furrow's straight piece is lengthened 4.6 towards the camera and its near end is
-// clipped per frame (nothing is drawn beyond that z); at rest the furrow ends at the gate
-const FURROW_END = [[507, 28.4], [537, 28.4], [541, 25.9], [546, 24.4], [550, 24.15], [674, 24.15]];
+// T53: the furrow's near end per frame, and the light in it ends at z 23.72 from f550 on
+const FURROW_END = [[507, 28.4], [537, 28.4], [541, 25.3], [544, 24.2], [547, 24.05], [550, 23.98], [674, 23.95]];
+const LIGHT_END = 23.72;
 const HW_STRAIGHT = 0.145, HW_WIND = 0.062;
 
 export function trailShare(tf) {
@@ -156,42 +156,43 @@ function extendPath(path, len) {
   return { pts, total: path.total + len, straight: path.straight };
 }
 
-// ---- T18e: the painted section. Share of the half width -> factor on the snow colour. The
-// negative side is the side the sun comes from; its wall looks into the shade, the far shoulder
-// catches the light. Outside the band the snow colour returns to 1.
-const SECT = [
-  [-1.6, 1, 1, 1], [-1.45, 1, 1, 1], [-1.08, 1.10, 1.12, 1.05], [-0.94, 0.84, 0.87, 0.92],
-  [-0.72, 0.48, 0.52, 0.66], [-0.50, 0.25, 0.345, 0.49], [-0.24, 0.25, 0.345, 0.49],
-  [-0.07, 0.50, 0.54, 0.68], [0.02, 1, 1, 0.98], [0.11, 1.42, 1.44, 1.26], [0.42, 1.45, 1.47, 1.28],
-  [0.52, 0.95, 0.96, 0.97], [0.63, 0.70, 0.73, 0.83], [0.86, 0.74, 0.77, 0.86], [1.0, 0.92, 0.93, 0.97],
-  [1.22, 1.05, 1.05, 1.02], [1.6, 1, 1, 1],
+// ---- T53: the painted section. Share of the half width -> factor on the snow colour. The dark
+// side was on the wrong side: the half towards the left and the far end lies in shade, the other
+// half shines. The sideways direction whose .6 x + .8 z is positive is the plus side, on the
+// whole track. Outside the band the snow colour returns to 1.
+const SECT_STRAIGHT = [
+  [-1.9, 1, 1, 1], [-1.6, 1.05, 1.05, 1.06], [-1.32, 1.17, 1.20, 1.28], [-1.14, 1.32, 1.36, 1.50],
+  [-0.95, 0.78, 0.86, 0.95], [-0.77, 0.44, 0.52, 0.64], [-0.59, 0.33, 0.41, 0.52],
+  [-0.41, 0.32, 0.40, 0.49], [-0.23, 0.34, 0.40, 0.46], [-0.05, 0.44, 0.49, 0.55],
+  [0.14, 0.74, 0.78, 0.83], [0.32, 1.05, 1.04, 1.02], [0.50, 1.49, 1.31, 1.18],
+  [0.68, 1.80, 1.55, 1.38], [0.86, 1.50, 1.41, 1.37], [1.05, 0.84, 0.83, 0.85],
+  [1.23, 0.79, 0.81, 0.85], [1.41, 0.78, 0.82, 0.87], [1.6, 0.90, 0.93, 0.97], [1.9, 1, 1, 1],
 ];
-function sectAt(p) {
-  if (p <= SECT[0][0]) return [1, 1, 1];
-  for (let i = 1; i < SECT.length; i++) {
-    if (p <= SECT[i][0]) {
-      const [p0, r0, g0, b0] = SECT[i - 1], [p1, r1, g1, b1] = SECT[i];
+const SECT_WIND = [
+  [-1.9, 1, 1, 1], [-1.45, 0.94, 0.93, 0.95], [-0.95, 0.82, 0.83, 0.86], [-0.48, 0.74, 0.74, 0.77],
+  [0, 0.74, 0.74, 0.77], [0.48, 0.79, 0.80, 0.83], [0.95, 0.90, 0.91, 0.95], [1.45, 0.98, 0.97, 1],
+  [1.9, 1, 1, 1],
+];
+// the strip is built with a point every .1 of p
+const SECT_P = [];
+for (let i = 0; i <= 38; i++) SECT_P.push(Math.round((-1.9 + i * 0.1) * 100) / 100);
+function sectAt(tab, p) {
+  if (p <= tab[0][0]) return [1, 1, 1];
+  for (let i = 1; i < tab.length; i++) {
+    if (p <= tab[i][0]) {
+      const [p0, r0, g0, b0] = tab[i - 1], [p1, r1, g1, b1] = tab[i];
       const t = (p - p0) / (p1 - p0);
       return [r0 + (r1 - r0) * t, g0 + (g1 - g0) * t, b0 + (b1 - b0) * t];
     }
   }
   return [1, 1, 1];
 }
-// the section at one sample: sb = 0 on the windings (the dark factors go only 0.62 of the way,
-// the bright ones 0.35), 1 on the straight piece; `along` = |tangent . sunDir| - where the band
-// runs along the light only a faint line is left (0.90 inside, 1.02 outside), in between a
-// smooth mix
-function sectionColor(p, along, sb, out) {
-  const t = sectAt(p);
-  const m = along * along * (3 - 2 * along);
-  const faintIn = 0.90, faintOut = 1.02;
-  const fo = faintIn + (faintOut - faintIn) * smooth01((Math.abs(p) - 0.85) / 0.3);
-  for (let c = 0; c < 3; c++) {
-    const f = t[c];
-    const w = f < 1 ? 1 + (f - 1) * 0.62 : 1 + (f - 1) * 0.35;
-    const v = w + (f - w) * sb;
-    out[c] = v + (fo - v) * m;
-  }
+// the section at one sample: the two sections mixed with the blend the furrow already had before
+// the bend (sb = 0 on the windings, 1 on the straight piece); T53: the extra effect of the
+// direction (along) goes
+function sectionColor(p, sb, out) {
+  const w = sectAt(SECT_WIND, p), s = sectAt(SECT_STRAIGHT, p);
+  for (let c = 0; c < 3; c++) out[c] = w[c] + (s[c] - w[c]) * sb;
   return out;
 }
 
@@ -209,7 +210,7 @@ function buildFurrow(path) {
     const x = i / CTRL, i0 = Math.floor(x), f = x - i0, s = f * f * (3 - 2 * f);
     return tab[i0] * (1 - s) + tab[i0 + 1] * s;
   };
-  const C = SECT.length;
+  const C = SECT_P.length;
   const pos = new Float32Array(N * C * 3), col = new Float32Array(N * C * 3);
   const idx = [];
   const cc = [0, 0, 0];
@@ -218,19 +219,20 @@ function buildFurrow(path) {
     let tx = a1.x - a0.x, tz = a1.z - a0.z;
     const tl = Math.hypot(tx, tz) || 1e-6;
     tx /= tl; tz /= tl;
-    const px = -tz, pz = tx; // lateral
-    const along = Math.abs(tx * SUN_H[0] + tz * SUN_H[1]);
+    let px = -tz, pz = tx; // lateral; T53: the plus side is the one whose .6 x + .8 z is
+    // positive, on the whole track
+    if (px * 0.6 + pz * 0.8 < 0) { px = -px; pz = -pz; }
     // straight-piece share: blend over the last few samples before the bend
     const sb = smooth01((i - (straight - 3)) / 6);
     const hw = HW_WIND + (HW_STRAIGHT - HW_WIND) * sb;
     const w = 0.13 * wander(i);
     for (let c = 0; c < C; c++) {
-      const p = SECT[c][0];
+      const p = SECT_P[c];
       const o = (i * C + c) * 3;
       pos[o] = pts[i].x + px * (p + w) * hw;
       pos[o + 1] = 0.012;
       pos[o + 2] = pts[i].z + pz * (p + w) * hw;
-      sectionColor(p, along, sb, cc);
+      sectionColor(p, sb, cc);
       col[o] = cc[0]; col[o + 1] = cc[1]; col[o + 2] = cc[2];
     }
     // wound counter-clockwise seen from ABOVE (the map cameras look down on it): the other
@@ -247,7 +249,7 @@ function buildFurrow(path) {
   g.computeVertexNormals();
   // the furrow is snow: no shade fill; DoubleSide so a winding slip can never navy it out
   const m = new THREE.MeshStandardMaterial({
-    color: "#d8cccc", vertexColors: true, roughness: 0.95,
+    color: "#cfc3c1", vertexColors: true, roughness: 0.95,
     side: THREE.DoubleSide, userData: { nofill: true },
   });
   // the near end is clipped per frame (nothing drawn beyond uEndZ)
@@ -258,7 +260,9 @@ function buildFurrow(path) {
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos = (modelMatrix * vec4(position, 1.0)).xyz;");
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nuniform float uEndZ;")
-      .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (vWPos.z > uEndZ) discard;");
+      .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (vWPos.z > uEndZ) discard;")
+      // T53: the near end's last .16 m fade out - the factors go back to 1 over that span
+      .replace("#include <color_fragment>", "#include <color_fragment>\nfloat ffade = smoothstep(uEndZ - 0.16, uEndZ, vWPos.z);\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb / max(vec3(vColor), vec3(0.05)), ffade);");
     m.userData.shader = sh;
   };
   const mesh = new THREE.Mesh(g, m);

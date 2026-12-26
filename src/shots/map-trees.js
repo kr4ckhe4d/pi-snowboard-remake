@@ -91,6 +91,9 @@ export function buildMapTreeDecor() {
     const d = {
       t: "tree", look: "map", b: !!b,
       p: [_p0.x, _p0.z], sy: 0.84, s,
+      // T53: the map's trees cast NONE - invisible upright stand-ins cast their shadows instead
+      // (src/mapshadow.js); nosh zeroes the instanced draw's castShadow
+      nosh: 1,
       lean: { p1: [_p1.x, _p1.z], q: [q.x, q.y, q.z, q.w] },
     };
     // T39: the top row rides a frame window - it stands in from f537 (S16 only; S17's frames
@@ -105,6 +108,28 @@ let DECOR = null;
 export function mapTreeDecor() {
   if (!DECOR) DECOR = buildMapTreeDecor();
   return DECOR;
+}
+
+// T53: the shadow stand-ins' feet and ground widths: one cone per map tree (the end row is left
+// out - it stands behind the 2026 gate and its shadows fall away from the picture), plus three more
+// for trees outside the picture whose long shadows still fall into it (-70,1035) 140 | (-75,900)
+// 130 | (30,-70) 120, foot and width in the resting picture.
+const OUT_CONES = [[-70, 1035, 140], [-75, 900, 130], [30, -70, 120]];
+export function mapShadowFeet() {
+  const out = [];
+  for (const [x, y, w, b] of LIST) {
+    unproject(x, y, _p0);
+    unproject(x - w / 2, y, _pL);
+    unproject(x + w / 2, y, _pR);
+    out.push({ x: _p0.x, z: _p0.z, W: _pL.distanceTo(_pR) });
+  }
+  for (const [x, y, w] of OUT_CONES) {
+    unproject(x, y, _p0);
+    unproject(x - w / 2, y, _pL);
+    unproject(x + w / 2, y, _pR);
+    out.push({ x: _p0.x, z: _p0.z, W: _pL.distanceTo(_pR) });
+  }
+  return out;
 }
 
 // T41: the raw source of the list - the foot on the snow (hill x z), the ground chord width and
@@ -145,9 +170,12 @@ export function buildMapEndDecor() {
   const out = [];
   for (const [x, r, h] of EOW_HILLS)
     out.push({ t: "hill", p: [x, 6.6], s: r, sy: h / (0.7 * r), f: [526, 536] });
+  // T53: the end row is seen from the SIDE in the climb, so it wears the ordinary snowy look
+  // (that model is .96 wide and 2 high); it casts no shadow either (its shadows fall away from
+  // the picture) and carries no stand-in cone
   for (const [x, z, w, h] of EOW_FIRS) {
-    const s = w / 1.02;
-    out.push({ t: "tree", look: "map", b: 1, p: [x, z], s, sy: h / (1.78 * s), f: [526, 536] });
+    const s = w / 0.96;
+    out.push({ t: "tree", look: "snowy", b: 1, nosh: 1, p: [x, z], s, sy: h / (2 * s), f: [526, 536] });
   }
   return out;
 }

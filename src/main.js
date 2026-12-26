@@ -9,6 +9,7 @@ import { makeSnow } from "./snow.js";
 import { makeEffects } from "./effects.js";
 import { makeS15Snow } from "./s15fx.js";
 import { makeTrail, trailShare, MAP_BUMPS } from "./trail.js";
+import { makeMapShadows } from "./mapshadow.js";
 import { makeGreeting } from "./greeting.js";
 import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_Y, bridgeLegs, unifyRider, aimHands, riderCentres, TROUSER_MG, trouserClipPlane, setBootStyle } from "./models/capybara.js";
 import { poseAt } from "./pose.js";
@@ -89,6 +90,10 @@ window.__fx = effects; // debug handle for the tool's eval
 // is drawn sharp over the defocused map (its own ortho pixel scene, rendered after compose)
 const trail = makeTrail();
 scene.add(trail.group);
+// T53: the closing map's shadow stand-ins - invisible upright solids that cast for the leaning
+// map trees and the ten things (src/mapshadow.js); visible only in S16 and S17
+const mapShadows = makeMapShadows();
+scene.add(mapShadows.group);
 // T51: shot 15's furrow, ridges, heap, crumbs and clumps (src/s15fx.js)
 const s15snow = makeS15Snow();
 scene.add(s15snow.group);
@@ -655,6 +660,12 @@ let trackBand = null;
 // balls drawn beside them (they lean and shrink with the cloth by design), so they carry the
 // same tag and the gate does not count them as trees coming and go
 for (const g of Object.values(extras)) g.traverse(m => { m.userData.thingPart = true; });
+// T53: the ten things' own cast shadow is switched off on the map (the stand-ins cast instead);
+// the base value is kept here so every other shot can put it back
+const MAP_CAST_NAMES = ["gift", "snowman", "bauble", "stocking", "bell", "wreath", "beanie", "house", "banner2026", "banner2027"];
+for (const name of MAP_CAST_NAMES)
+  for (const root of [objects[name], extras[name]])
+    if (root) root.traverse(o => { if (o.isMesh) o.userData.baseCast = o.castShadow; });
 const modules = new Map(SHOT_MODULES.map(m => [m.id, m]));
 // T15w: debug handle for the tool's eval - the head solve patches mod.rider's head channels and
 // re-seeks the real pipeline (same pattern as __fx / __trail)
@@ -786,7 +797,7 @@ function decorGroup(mod) {
     byKey.get(key).push(e);
   });
   const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler();
-  const tmpV = new THREE.Vector3(), tmpS = new THREE.Vector3();
+  const tmpV = new THREE.Vector3(), tmpS = new THREE.Vector3(), tmpC = new THREE.Color();
   const ZERO_M = new THREE.Matrix4().makeScale(0, 0, 0);
   for (const [key, list] of byKey) {
     const [look, nosh, v] = key.split("|");
@@ -815,10 +826,20 @@ function decorGroup(mod) {
         if (e.d.lean) { q = tmpQ.clone().fromArray(e.d.lean.q).multiply(tmpQ); e.leanQ = q; }
         tmpM.compose(tmpV.set(pp[0], e.d.y || 0, pp[1]), q, tmpS.set(sc * sw, sc * (e.d.sy ?? 1), sc * sw));
         im.setMatrixAt(k, tmpM);
+        // T53: a tint per tree on top of the map look's colours: the snow and the needles of the
+        // trees left of the middle (x < 0) read cooler and darker than the right's
+        if (look === "map" && (p === "snow" || p === "fir")) {
+          const left = (e.d.lean ? e.d.lean.p1[0] : e.d.p[0]) < 0;
+          tmpC.fromArray(p === "snow"
+            ? (left ? [0.78, 0.755, 0.74] : [1, 0.97, 0.93])
+            : (left ? [0.80, 0.82, 0.84] : [1, 1, 0.95]));
+          im.setColorAt(k, tmpC);
+        }
         if (e.d.lean) { (e.imList = e.imList || []).push({ im, k }); leanEntries.push(e); }
         if (e.d.f) (e.win = e.win || []).push({ im, k, base: tmpM.clone() });
       });
       im.instanceMatrix.needsUpdate = true;
+      if (im.instanceColor) im.instanceColor.needsUpdate = true;
       g.add(im);
     }
   }
@@ -963,6 +984,18 @@ function applyShot(mod, t) {
   const cast = new Set(mod.cast);
   rider.root.visible = cast.has("rider");
   for (const [name, g] of Object.entries(objects)) g.visible = cast.has(name);
+  // T53: on the map the trees and the ten things cast none - the invisible stand-ins do. The
+  // gates keep their own shadow until f543, when their stand-in stands up (the original shows
+  // the gate post shadows before that too)
+  {
+    const mapShot = mod.id === "S16" || mod.id === "S17";
+    for (const name of MAP_CAST_NAMES) {
+      const off = mapShot && (name.startsWith("banner") ? tf0 >= 543 : true);
+      for (const root of [objects[name], extras[name]])
+        if (root) root.traverse(o => { if (o.isMesh) o.castShadow = off ? false : o.userData.baseCast !== false; });
+    }
+    mapShadows.update(mod.id, tf0);
+  }
 
   if (mod.place) for (const [name, tr] of Object.entries(mod.place)) {
     const v = tr(tf0);

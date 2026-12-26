@@ -1,84 +1,133 @@
 # Handoff
 
-## Current state (session 289 end)
+## Current state (session 290 end)
 
-**T52 (the opening: S01/S02 get the original's trees, hills, red balls, sky and blue shade) is
-DONE.** All code was on disk since s288 (commit 0fb1456); this session ran the solvers and the
-done-when frames:
+**T53 (the closing map from above: S16/S17 trees, shadows, track) is PARTIAL - half the work is on
+disk and the page loads clean (smoke `still f553 --samples 2`, no console errors), but the done-when
+is NOT met and no full check has run since the edits.**
 
-- Sky solver, per shot (a full run would rewrite every block from the raw targets; ONLY + the
-  merge keeps the rest): `ONLY=S01 ROUNDS=1` smoke, `ONLY=S01 ROUNDS=4` (corner Lab 10.26 -> 1.86),
-  `ONLY=S02 ROUNDS=4` (13.59 -> 1.46). `git diff` verified: only the S01/S02 blocks of
-  `src/sky-corners.js` changed (S01 now keys 0/9/21/31, S02 keys 32/49). ML/MR corners sit under
-  OUR trees by construction and stay unfitted -> median ratio 1.0 in an ONLY run (raw target
-  linear below y 512); accepted, the backdrop gate passes.
-- Snow solver: `SNOW_ONLY=S01,S02 node scripts/solve-snow.mjs` (12 s; only those two entries of
-  `src/snow-field.js` changed; S01 mean Lab 3.72, S02 4.19).
-- `node tools/film.mjs check > out/check-t52-s2.log`: **68/68, exit 0**. Backdrop misses 32 -> 27
-  (all S01/S02 sky misses gone), colour mean 6.3, S01 7.7 / S02 7.9 (was 8.3 / 9.3). `black`
-  S02 32/39/49 at 6-10% vs 1-2% (PASS, unchanged), `streaks` S02 0.94 (was 0.95, PASS), `touch`
-  gained f31 in the missing-line list (PASS either way).
-- Done-when: f0 f9 f21 f31 f32 f39 f49 rendered `still --samples 24`, PIL side-by-sides with
-  reference/frames in `out/t52/s2/pair-*.png`, all seven looked at LARGE. Structure matches the
-  task tables (three trees + two domes + balls + shade band in S01; sun glow + snowy trees +
-  balls + shadow wedge in S02). Residuals accepted (decisions s289): S01 trees render paler/
-  grayer than the original's deep green spruce - the task's exact numbers (#58665d needles,
-  #767a8e snow) are grayer than the original's render; S01 snow far at 9/21 and S02 snow far at
-  49 single cells (the shade line is the task's horizontal z table); S02 rider jacket darkness /
-  pose = T09/T10 domain (place 0.7%).
+DONE this session (commit follows):
+- `src/models/tree.js`: `mapTreeGeometry` REWRITTEN to the task's table - six tiers
+  (.15 .50 11 | .40 .475 11 | .64 .42 9 | .87 .35 8 | 1.08 .275 7 | 1.27 .195 5), tier edge
+  r*(.94+.04 sin2a'+.03 sin3a') with a per-tier phase, loose squashed-sphere snow cushions at uneven
+  steps (.72-1.28 of even), half lengths A=pi r/n*(.98-1.36), B=A*(.92-1.22), half height .60 A,
+  middle .62 B inside the edge, +- .035 y, tilted out .36, 7% uneven surface (3 seeded sine modes),
+  painted shade ((.10+.90u)(.22+.78i))^1.55 * (.90-1) with u=sstep(-.12,.83,y), o the outward
+  coordinate of the UNIT direction; a smaller inner ring (2A inside, .08 higher, random angles,
+  half lengths x(.7-1), shade x.60); single-triangle needles (half width .008) under every tier
+  (2000 lowest, 1500*r/.5 others, root .84-1.0 of edge and .045 below, +- .8 rad, +14..-34 deg,
+  lengths .07-.15 / .05-.12, vertex colour (.40,.43,.38) root -> (1.1,1.12,.95)*(.7-1.35) tip);
+  spire lathe 1.36-1.78 radius (.125+.012 sin9u)(1-u)^.60; closed inner body = cone(.42,1.5)@.05 +
+  cone(.24,.7)@.95 (#262b26) + hidden wood stub; b trees: six balls r .057 at .98 edge, .045 above
+  tier height, 2.4 rad apart, + the old eight-lamp chain (radiusAtY now from the new tiers).
+  Counts: fir 21435 verts (7145 tris), snow 38400 (12800 tris) per tree. Map LOOK materials:
+  fir #474b3f fillT .014 fillCol #8a9078 DoubleSide, snow #d8d1cb fillT .016 fillCol #8c93ac,
+  firIn #262b26, bauble #4c0820 rough .4.
+- `src/shots/map-trees.js`: map tree decor entries carry `nosh: 1` (trees cast none); the S16 end
+  row is now look `snowy` with s = w/.96, sy = h/(2*s) and nosh: 1; NEW export `mapShadowFeet()` -
+  one {x,z,W} per LIST entry plus the three outside cones (-70,1035,140) (-75,900,130) (30,-70,120)
+  unprojected with the resting camera.
+- `src/mapshadow.js` NEW: the invisible stand-ins. Material MeshBasicMaterial colorWrite:false
+  depthWrite:false (disc clone gets shadowSide DoubleSide; cone default = back faces only);
+  every mesh castShadow, userData.thingPart, frustumCulled false. Tree cones radius .55 W height
+  2.3 W upright at the foot + flat disc radius .55 W at y .15. Ten things as upright solids at the
+  task's metres (gift box .56x.60x.50 turned -.5; snowman cone .26->.10 h.87; bauble ball .31;
+  stocking box .34x.84x.22; bell cone .35->.12 h.87; wreath torus .36/.13 middle .49; hat cone
+  .36->.16 h.85; house box .92x.62x.80 turned .6 + four-sided roof r.68 h.53), each in a sub-group
+  at its foot so the flight factor scales from the ground. Gates (posts r .024 .80 high at x -.747/
+  .226 z 24.03 and .92 high at x -.959/.294 z 10.10; cloth strips .036 high at y .54/.60/.66/.72/
+  .78 between the 2027 posts and one at y .80 between the 2026 posts) in sub-groups, visible from
+  f543. `update(id, tf0)`: group visible only S16/S17; thing scale min(1, .58+.024*(f-526)) in S16.
+- `src/main.js`: imports and adds mapShadows; MAP_CAST_NAMES base cast saved at init; applyShot
+  switches the ten things' castShadow off on S16/S17 (banners off only from f543 - decision in
+  .ai/decisions.md) and calls mapShadows.update; decorGroup sets instanceColor per tree on the
+  snow and fir parts of the map look (left of middle x<0: snow x(.78 .755 .74) needles x(.80 .82
+  .84); right: snow x(1 .97 .93) needles x(1 1 .95)).
+- `src/trail.js`: SECT replaced by SECT_STRAIGHT (20 pts) / SECT_WIND (9 pts) from the task, strip
+  built with SECT_P = -1.9..1.9 step .1 (39 columns), sections mixed with the old sb blend, the
+  `along` effect REMOVED; lateral direction flipped so .6x+.8z is the plus side; furrow material
+  colour #cfc3c1; shader gains a .16 m near-end fade (mix the factors back to 1 - note vColor is
+  vec4 in one of the compiled programs, cast with vec3(vColor)); FURROW_END = 507 28.4 | 537 28.4 |
+  541 25.3 | 544 24.2 | 547 24.05 | 550 23.98 | 674 23.95; LIGHT_END = 23.72 constant ADDED but
+  NOT WIYET into update().
 
-**NEXT SESSION: T53** (the closing map's trees, shadows and track, S16/S17) - the first `[ ]`
-task. Read its task text in `.ai/tasks.md` and look at f532 f544 f553 f618 large first, as it
-says. T54 (ten presents from above) and T55 (the end: lens blur, greeting) follow in file order.
+NEXT SESSION, in this order (the task text in .ai/tasks.md is the contract; re-read it):
+1. **BANKS** (trail.js): replace buildRim's rim+crumbs (DELETE both - "off from f526 on" and the
+   trail group is only visible from f526 anyway) with one low lumpy ridge mesh per side of the
+   furrow: point every .02 m along, 16 across per side, #e2d8d6, no shade fill (userData.nofill),
+   castShadow + receiveShadow, userData.thingPart. Across v 0..1: distance from furrow middle =
+   .90*HW + v*1.9*W(s), W wandering .046-.106 about five waves a metre; height = .036 *
+   sin(pi v^.62)^1.3 * lumps, lumps = .30 + .75 n(9) + .55 (n(26)-.4) + .30 (n(62)-.5) never under
+   .05, n(k) soft value noise with k steps a metre; weight fades 1->0 over the 3 m behind the
+   straight piece (none on the windings - collapse the lateral offset with the weight so the
+   winding rows are degenerate); from f543 the same ridge at .42 of width and height - do it with
+   a uK uniform in onBeforeCompile (attributes aOff = lateral*(v*1.9*W*weight), position holds the
+   k=1 shape, transformed += aOff*(uK-1), transformed.y *= uK) so no geometry is rebuilt per frame.
+   Remove the rim/crumbs lines from makeTrail/update.
+2. Wire LIGHT_END: in trail update() the three ribbons and the sparks take uEndZ = tf >= 550 ?
+   LIGHT_END : furrowEnd(tf) (the furrow band keeps furrowEnd).
+3. s16.js snowTint ramp end and s17.js snowTint -> "#cfc3c1" (decision s290; keeps the 554/555
+   seam smooth).
+4. The spire reads GREY in the first pair (out/t53/pair-553-mid.png right side): the tip lathe's
+   shade starts at 0.35 - lift it (e.g. 0.55 + 0.45*sstep) or paint it like a cushion so the top
+   reads as a white ball like the original's.
+5. Look at the shadow wedges again at f553/f618 edges 4x: they are pointier/harder than the
+   original's; only touch them if a gate or the eyes say so (the cone numbers are the task's).
+6. Full `node tools/film.mjs check` (timeout 400, out/check-t53-s291.log) - baseline was 68/68
+   (out/check-t53-base.log); then the done-when: f528 f532 f538 f544 f553 f560 f618 large beside
+   the original and the left/right edges of f553 f618 at 4x (crops recipe in out/t53/).
 
 ## What is done (history, newest first)
 
-- s289: T52 DONE - solvers run (sky per shot, snow S01/S02), check 68/68 (backdrop 32->27,
-  colour S01 7.7 S02 7.9), seven done-when frames looked at large beside the original.
-- s288: T52 partial - s0102bg.js written and debugged (the visible-group bug, the ball material),
-  scene/main/shots/sky/shades edits, solve-sky targets + merge, check 68/68.
-- s287: T51 DONE. s285: T46 DONE. s284: T45 DONE. s282: T50 DONE. s278: T49 DONE.
+- s290: T53 partial - new map tree geometry/materials/tint, shadow stand-ins wired, end row snowy,
+  trail sections/lateral/furrow colour/fade/end table; smoke clean; no check run yet.
+- s289: T52 DONE. s288: T52 partial. s287: T51 DONE. s285: T46 DONE. s284: T45 DONE. s282: T50 DONE. s278: T49 DONE.
 
 ## Verification state
 
-- Baseline: out/check-t52-s2.log = 68/68 (post-solver, post-T52). Previous: out/check-t52-s1.log.
-- Stills on disk: shots/still/0000 0009 0021 0031 0032 0039 0049 (post-solver, 24 samples);
-  out/t52/s2/pair-*.png the seven side-by-sides; out/t52/ holds the older crops.
+- Baseline: out/check-t53-base.log = 68/68 (pre-T53 edits). NO check run since the T53 edits -
+  the first session must run it before judging anything.
+- Stills on disk: shots/still/0532 0544 0553 0618 (12 samples, PRE-tree-rewrite for 532/544/618?
+  no - all four were rendered before the edits; 0553 was re-rendered at 2 samples AFTER them);
+  out/t53/pair-553.png (pre-rewrite), out/t53/pair-553-mid.png (post-rewrite, 2 samples),
+  out/t53/ref-*.png the original crops.
 
 ## Carry-forward gotchas (still apply)
 
-- **T52: s0102bg groups must hide the OTHER shot's group every applyShot (done in
-  updateS0102). The shade line's side -1 = FAR shaded (task's words); the foreground blue band
-  is the snow field's job (solver done). Tree sy from top y and sx from width are separate
-  (non-uniform). The balls' own emissive material is load-bearing (dark wine smears). The
-  hill vertex colours are rewritten every frame in view space - keep them out of MAT_CACHE.**
-- **T52/solvers: solve-sky MUST run per shot (ONLY=Sxx) - a full run rewrites every shot's block
-  from the raw targets; writeData's merge keeps blocks of shots NOT in SHOTS. ML/MR corners of
-  S01/S02 are tree-covered -> unfitted -> ratio 1.0; do not "fix" that by masking trees.**
-- **T51: the s15fx lofts' winding is (a,b,c)(b,e,c) - computeVertexNormals on any new loft must
-  come out +Y or it is invisible from above. The furrow band's feather edges sit UNDER y 0; the
-  heap's rim sinks under the snow. The S15 banner albedos live in main.js (T51_CLOTH/T51_POST)
-  with the base saved in userData.t51Base - the per-frame branch must keep restoring them for
-  every other shot. edgeLine hidden in S15, plainHide (studs) stays. trail visible from 526.
-  The board underside texture is GLOBAL. sky-corners S15 TR is hand-edited.**
-- **T46: the stocking's boot is the chord-ellipse loft (bootRings/ringPoint/ringNormal exported
-  from stocking.js); the tag rides on `inner` (x+0.057); withLabel's 4th arg is the lit colour
-  (stocking linear >1). Cables ride 0.004 proud. Wool #2e001a fill #66002e, cuff #c6b6bc fill
-  0.012 load-bearing for labels/things.**
-- **T45: HEAD_LIFT measured at init (0.0045) - never hardcode; keep head.userData.face/goggles/
-  spark/eyeDash/eyeArch; visor mat = goggleMat, rim = goggleRimMat (goggles gate).**
+- **T53: the stand-in material writes neither colour nor depth (colorWrite/depthWrite false) and
+  carries thingPart; the disc casts with shadowSide DoubleSide, the cone stays default (back
+  faces) or it shades the tree inside it. Map trees wear nosh: 1 so the instanced draw casts none.
+  The gates keep their own cast until f543 (decision s290). The instanceColor tint lives on the
+  snow and fir InstancedMeshes only - keep it out of MAT_CACHE (per look) and out of userData
+  (per tree).**
+- **T53/trail: vColor is vec4 (USE_COLOR_ALPHA) in one compiled furrow program - any fragment
+  injection that touches vColor must cast vec3(vColor). The banks' uK trick: position holds the
+  k=1 shape; aOff holds the variable lateral part; y scales with uK.**
+- **T52: s0102bg groups must hide the OTHER shot's group every applyShot. The shade line's side
+  -1 = FAR shaded. Tree sy from top y and sx from width are separate. The balls' emissive material
+  is load-bearing. Hill vertex colours rewritten every frame in view space - out of MAT_CACHE.**
+- **T52/solvers: solve-sky MUST run per shot (ONLY=Sxx); writeData's merge keeps blocks of shots
+  NOT in SHOTS. ML/MR corners of S01/S02 are tree-covered -> unfitted -> ratio 1.0; do not "fix".**
+- **T51: s15fx lofts' winding (a,b,c)(b,e,c); furrow band feather edges under y 0; heap rim sunk;
+  S15 banner albedos in main.js (T51_CLOTH/T51_POST) with userData.t51Base restore branch;
+  edgeLine hidden in S15; trail visible from 526; board underside texture GLOBAL; sky-corners
+  S15 TR hand-edited.**
+- **T46: stocking boot = chord-ellipse loft (bootRings/ringPoint/ringNormal); tag on `inner`
+  (x+0.057); withLabel 4th arg = lit colour. Cables 0.004 proud. Wool #2e001a fill #66002e, cuff
+  #c6b6bc fill 0.012.**
+- **T45: HEAD_LIFT measured at init; keep head.userData.face/goggles/spark/eyeDash/eyeArch; visor
+  mat = goggleMat, rim = goggleRimMat.**
 - **T50: boot outline table in bgOuter units; BOOT_TOP 0.125; "linear colour X" = setRGB linear;
-  trouser clip plane world-space every frame after the ground trick; boot type/knee pads/leg
-  thickness switch by frame; THE NECK TUBE'S MIDDLE CONTROL POINTS ARE LOAD-BEARING.**
-- **T49: props NOT in window.__film.objects; scenProps Map at init; every prop group thingPart;
-  the scenery block hides ALL props at the start of every frame (keep); BASE_SCALE {snowman 1.3};
-  S15's seven props carry hold: 525.**
+  trouser clip plane world-space every frame; boot type/knee pads/leg thickness switch by frame;
+  THE NECK TUBE'S MIDDLE CONTROL POINTS ARE LOAD-BEARING.**
+- **T49: props NOT in window.__film.objects; scenProps Map at init; thingPart on every prop;
+  scenery block hides ALL props at the start of every frame; BASE_SCALE {snowman 1.3}; S15's seven
+  props carry hold: 525.**
 - **The `stay` gate: visible mesh > 0.8 m world height that appears/disappears/jumps > 1 m mid-
   shot while in frame is a miss (cap 2); skips F.objects + thingPart. S16@537 the accepted miss.
-  The T52 backdrop passes it by construction (fixed picture place = turn about the camera).
-  T53's shadow stand-ins must carry thingPart too (the task says so).**
+  T53's shadow stand-ins carry thingPart (they would fail otherwise).**
 - **Board/deck/pose math closed: board Euler YXZ; boot toes along board LOCAL Z; HIPS 0.072;
-  board 0.27 x 0.030, 72 tanh rings. T50/T45/T46 changed clothes/head/stocking ONLY.**
+  board 0.27 x 0.030, 72 tanh rings.**
 - **S12 forest wall CLOSED by decision (s269); s262 shade calibration (edge -1.6, multiplier
   (0.32 0.42 0.58)) load-bearing.**
 - **T42 band: tail collapse targets the HIGHEST visible row; groove darkening fades with camera
@@ -104,8 +153,8 @@ says. T54 (ten presents from above) and T55 (the end: lens blur, greeting) follo
   `far`. Lit windows per thing in the old handoff - pick UNLIT frames for probes. banner2027 is
   LIT [508,525] (keys.json) - the digits glow in S15 from f508.
 - Tree model: spruce firTip/quarter/notch pin the CLOSE model; GEO_CACHE keyed variant|lightsOut
-  (geometry edits need reload); map look only for map trees. applyTreeShot scales the SHARED
-  snowy/dark/glow/lit fir colours per shot - the T52 S01 copies are outside it (by design).
+  (geometry edits need reload); applyTreeShot scales the SHARED snowy/dark/glow/lit fir colours
+  per shot (map look is NOT in its list). The map geometry is seeded 809/811.
 - Wreath/bauble look residuals in decisions s203; greeting/stroke metric mask AREA/edges; trail
   lit ribbon narrow bright + wide DIM pair.
 - LIPS/RINGS keep out of measured groups; frustumCulled=false; uShadeCol shared handle; MOUNDs
@@ -118,15 +167,16 @@ says. T54 (ten presents from above) and T55 (the end: lens blur, greeting) follo
 - Banner extras not measured (cloth only); carry thingPart.
 - shadefill: every standard material under a root gets emissive fill (fillEm) + albedo cut;
   fillT 0 kills fill; userData.nofill skips; idempotent; MeshBasicMaterial not filled; noCut
-  keeps albedo; fillCol overrides hue at fillT luminance; shadeFill runs at init AFTER
-  makeCapybara; fillMat early-returns if emissive > 1e-4; mapped material's emissiveMap multiplies
-  the fill per texel.
+  keeps albedo; fillCol overrides hue at fillT luminance; shadeFill runs at init AFTER makeCapybara;
+  fillMat early-returns if emissive > 1e-4; mapped material's emissiveMap multiplies the fill per
+  texel. NOTE: shadeFill is NOT run on the mapshadow group (added straight to the scene) - its
+  MeshBasicMaterial would be skipped anyway.
 - T43 stay drift 1 miss accepted; spray gate S01 f24/28/30 + S10 f345 levers CLOSED.
 
 ## The solvers - scripts/solve-snow.mjs / solve-sky.mjs
 
 - solve-snow takes SNOW_ONLY=S15 (etc.); the field is AT its solution for S12 (s268), S15 (s287)
-  and now S01/S02 (s289) - do not re-run for their colour.
+  and S01/S02 (s289) - do not re-run for their colour.
 - solve-sky: ONLY=Sxx ROUNDS=n; targets in the script; writeData merges other shots' blocks
   (s288). Corners measured at (3,3) (716,3) (3,512) (716,512) with a 6 px-eroded free-sky mask;
   a corner under OUR trees/hills is skipped and takes the median ratio (1.0 in an ONLY run).
@@ -134,17 +184,18 @@ says. T54 (ten presents from above) and T55 (the end: lens blur, greeting) follo
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-t52-s2.log (68/68 baseline now); out/check-t52-s1.log (pre-solver); out/check-t51-s287-snow.log (older).
+- out/check-t53-base.log (68/68 baseline), out/check-t52-s2.log (older), out/check-t52-s1.log.
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(
   504/30, { samples: 1 }); const cv = document.querySelector('canvas'); const gl =
   cv.getContext('webgl2'); const px = (x,y) => { const b = new Uint8Array(4); gl.readPixels(x,
   cv.height-1-y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); return [b[0],b[1],b[2]]; }; return
   JSON.stringify({ post: px(56,560) }); })()" --t 16.8` (ALWAYS seek first in the same eval;
-  readPixels y flipped). Scene root: walk up from F.objects.head until parent is null (the
-  camera has NO parent). The s0102 groups are scene children named s0102-S01 / s0102-S02 with
-  11 children each (4/4 trees, 6/5 balls, 2 hills for S01/S02).
+  readPixels y flipped). Scene root: walk up from F.objects.head until parent is null. The s0102
+  groups are scene children named s0102-S01 / s0102-S02. The map shadow group is a scene child
+  (makeMapShadows) - find it by visible=false outside S16/S17 or add a handle if needed.
 - Side-by-side composites: PIL paste original (0,0) + still (w,0); pairs in one png read in a
-  single tool call; snow-region crops (0,300,720,1280) at full size for furrow reads.
+  single tool call; 4x edge crops: crop((0,300,180,650)) style boxes upscaled LANCZOS (recipe in
+  out/t53/ generation one-liners).
 
 ## Measurement loop (carry forward)
 
@@ -152,19 +203,19 @@ says. T54 (ten presents from above) and T55 (the end: lens blur, greeting) follo
   `still fN --samples N` (many frames in one call); `compare Sxx [--zoom rider]`; `strip Sxx`;
   `object <name>`; `eval "<js>" --t 2.0` ONE expression async IIFE ending JSON.stringify.
 - In-page: window.__film.objects/rings/info(); rider root = scene child NOT in __film.objects;
-  head found by userData.face && userData.goggles.
+  head found by userData.face && userData.goggles; window.__trail = trail (furrow/banks handles).
 - Box3.setFromObject = WORLD coords; camera.matrixWorldInverse may be stale after manual moves.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - node resolves "three" from node_modules; models need document (stocking pure helpers import
-  fine); s15fx.js and s0102bg.js import three + tree/shadefill only - no document needed at
-  import time; main.js builds them in-page.
+  fine); s15fx.js, s0102bg.js and mapshadow.js import three + map-trees only - no document needed
+  at import time; main.js builds them in-page.
 - check's colour grid replicated in python (out/s268 cell maps).
 
 ## Failed / closed levers (do not retry blind)
 
+- s290: the furrow fragment fade must cast vec3(vColor) (USE_COLOR_ALPHA program); do not "simplify".
 - s289: T52 residuals ACCEPTED, do not re-open without a failing gate: S01 tree pillow/needle
-  paleness (task's exact numbers), S01 snow far 9/21 + S02 snow far 49 cells, S02 black/streaks,
-  ML/MR sky corners unfitted.
+  paleness, S01 snow far 9/21 + S02 snow far 49 cells, S02 black/streaks, ML/MR sky corners unfitted.
 - s288: a backdrop group left visible over the next shot paints its hills as a white dome over
   S02 (fixed by hiding the other group every applyShot - do not "optimize" it away).
 - s287: the s286 furrow was invisible because of the loft winding (closed - fixed); the dark

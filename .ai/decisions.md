@@ -5398,3 +5398,11 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   9/21 + S02 snow far at 49 single cells (shade line is the task's horizontal z table), S02
   rider jacket darkness/pose = T09/T10 domain (place 0.7%), S02 black 6-10% vs 1-2% and
   streaks 0.94 - all gates PASS and unchanged-or-better vs the session-start baseline.
+- s290 T53: the gates keep their OWN cast shadow until f543 even though "the ten things cast none"
+  from the first frame - reference f532 and f538 both show the gate post shadows, and the task's
+  gate stand-in only stands up at f543; after f543 the stand-in takes over (main.js MAP_CAST switch).
+- s290 T53: the three extra outside-picture shadow cones (-70,1035) 140 | (-75,900) 130 | (30,-70) 120
+  are ADDITIVE to one cone per LIST entry (the task says "three more"); the ten outside LIST entries
+  keep their cones too - shadows overlap at the left edge, same direction, harmless.
+- s290 T53: S16's snowTint ramp end and S17's snowTint both become #cfc3c1 (the task's furrow/S17
+  number) so the 554->555 seam does not jump 9/255; NOT YET TYPED - next session.
