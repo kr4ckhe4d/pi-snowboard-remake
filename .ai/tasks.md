@@ -2984,6 +2984,76 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   pre-existing colour f49 17.1 vs 17 (mean 9.1, T18c's cell): forest weakest 0.77, skyline PASS all
   14, stay 1 miss (the dome's sink at f404, cap 2), errors none, player 60, repeat 0.00 - the same
   passing set as the session-start check (out/check-t18h.log).
+- [ ] **T41 Shot 12 is the map's hill, 1 of 2: a second camera, the presents, the trees, the shade.** (added from outside the loop by Claude, 26 December; the numbers were tried together, the code is yours to write; with T42 the
+  colour difference of S12 falls from 9.7 to 3.5) In the original, shot 12 looks down on the SAME hill as the closing map: the same presents at the same places, the same winding track, the same trees, the same shade of the forest.
+  Look at f396 f405 f414 f426 f435 f450 large beside the original: today your presents stand elsewhere, the trees are a wall across the top and a pale line crosses the picture.
+  - THE HILL has the coordinates of the closing map (x z on the snow). THE HILL'S CAMERA exists only as numbers: opening angle from top to bottom 62.16 degrees, standing at x z, h above the hill, looking down by `pitch` and turned
+    by `yaw` (degrees; at yaw 0 it looks along -z, positive turns towards +x). Frame: x h z pitch yaw, smooth in between (your `track`): 393: 1.915 0.629 20.635 18.49 -9.99 | 396: 1.815 0.573 20.566 19.27 -7.89 | 399: 1.557 0.789
+    20.645 27.8 1.17 | 402: 1.271 1.18 21.024 34.32 8 | 405: 1.045 1.501 21.408 35.9 10.4 | 408: 0.778 1.814 21.808 36.5 10.84 | 411: 0.484 2.085 22.286 37.57 8.51 | 414: 0.259 2.17 22.476 38.07 5.5 | 417: -0.045 2.182 22.606 38.3
+    0.02 | 420: -0.216 2.114 22.553 37.98 -5.34 | 423: -0.463 2.07 22.604 37.35 -10.97 | 426: -0.713 2.009 22.61 36.91 -14.76 | 429: -0.797 1.983 22.637 36.53 -16.68 | 432: -0.936 1.93 22.636 36.35 -17.76 | 435: -1.065 1.798
+    22.537 36.04 -17.73 | 438: -1.231 1.567 22.315 35.61 -17.42 | 441: -1.39 1.357 22.122 34.82 -16.46 | 444: -1.582 1.16 21.916 34.15 -14.98 | 447: -1.721 0.95 21.738 32.3 -13.12 | 450: -1.845 0.816 21.658 30.31 -10.44 | 453:
+    -1.935 0.714 21.606 27.84 -7.73 | 454: -1.953 0.679 21.585 26.81 -6.92. The times are already evened out (the original repeats every fifth picture), so nothing jerks.
+  - THE RULE that puts a spot of the hill into your scene, anew in every frame. Project the spot with the hill's camera: a point of the picture (720 x 1280) and its depth there. Send the ray of the shot's OWN camera through the
+    same point of the picture until it meets the snow (y 0): there it stands. Size in your scene = size on the hill x (F1 / depth in the hill's camera) x (depth of the new place in your camera / F2); F1 and F2 are the focal
+    lengths in pixels of the two cameras, 640 / tan(half the opening angle); depths are measured along the direction of view. If the ray needs more than 160 m of depth or never meets the snow, take the point of the ray at depth
+    160 m and set its y to 0 (trees and hills only; a present waits outside). A present whose point is more than 170 px left or right of the picture, 20 above or 120 below it waits at (0 -60 900), far BEHIND the camera and in its
+    normal size: under the place itself or shrunk to nothing it leaves a dark spot or a dot on the snow.
+  - To test your formulas, frame, present, point of the picture, place x z, entry in `scale`: 393 beanie 251 783, -0.07 0, 0.939 | 399 bell 211 334, -2.04 -18.53, 1.028 | 405 beanie 416 642, -0.01 0.03, 1.009 | 414 bell 416 311,
+    -2.02 -17.95, 1.011 | 426 house 91 696, -1.8 -20.78, 1.171 | 426 wreath 395 385, 1.85 -36.87, 1.124 | 444 house 292 703, -1.63 -20.39, 1.103 | 454 house 357 729, -1.6 -20.25, 0.89.
+  - PRESENTS, foot on the hill x z and size on the hill (model scale): gate 2026 -0.34 10.1, 0.27 | gift 0.04 11.02, 0.27 | snowman -0.9 12.51, 0.2154 (its own 1.3 comes on top) | bauble 0.6 14.03, 0.28 | stocking -1.38 15.43,
+    0.26 | bell 1.11 16.83, 0.25 | wreath -1.74 18.08, 0.26 | beanie 1.55 19.4, 0.28 (x 1.36 at f393, 1.22 at f396, 1.1 at f399, 1 from f405) | house -2.09 20.49, 0.30. All old places and all old scale windows of S12 go: whatever
+    the hill's camera sees is there.
+  - THREE KEYS of the shot's own camera change, because its horizon was too low. Position: 399 (0.12 2.348 7.18), 450 (-1.54 2.474 -13.55), 454 (-1.59 2.026 -14.23). Look: 399 (0.12 1.046 2.353), 450 (-1.54 0.883 -18.595), 454
+    (-1.59 0.592 -19.33). (My horizon for f399 in keys.json was wrong, it is 0.15 now.)
+  - TREES: your list for S12 and its dome go. Take the list of T38, all of it, also the ten outside the picture: each tree stands at the spot of the hill where its foot is on the map, upright, the ordinary model of the other
+    shots, as wide on the hill as on the map (scale = its width on the map / 1.02). Place and size by the rule in every frame; leave out what lies more than 500 px beside the picture. Hill x below 1.5, and the tree 582 6, wear the
+    dark look; all others stand on the right in the sun and need a look of their own: needles #808462, inner body #979c73, snow #cbcbca, shade fill #545940, otherwise like the snowy one. Balls, lamps and trunks only on the four
+    trees behind the start (258 26, 325 22, 413 20, 582 6).
+  - HILLS behind them, five smooth white domes, x z radius height: -8.5 -4 3 1.7 | -4.1 -3.3 3 1.73 | -0.2 -4.2 3 1.73 | 4 -4 3 1.73 | 9 -4 3.2 1.7. The same rule, then 1.35 times as far from the camera and as large, and only 0.4
+    as deep as wide: they have to stay BEHIND the trees.
+  - SHADE of the forest on the snow (ground, rings and all clones of the ground's material): go back from the point of the picture to the spot x z of the hill (one 3 x 3 matrix per frame). With s = z + 0.24 (x + 2) the shade lies
+    to the left of an edge e whose half softness is w: the snow is multiplied by (0.17 0.28 0.42) where x is below e - w, by 1 above e + w, smoothstep in between. e w for s = 8.625 and then every 0.25, linear in between, constant
+    beyond the ends: -2.9 1.3 | -2.84 1.3 | -2.56 1.3 | -2.12 1.3 | -1.92 1.3 | -2.36 1.2 | -2.88 1.1 | -3.22 1.2 | -3.24 1.2 | -3.06 1 | -3.02 0.9 | -3.02 1 | -2.8 1.2 | -2.6 1.3 | -2.66 1.2 | -2.72 1 | -2.8 0.9 | -2.92 0.9 |
+    -3.06 0.9 | -3.1 0.9 | -3.18 1 | -3.46 1.1 | -3.58 0.93 | -3.38 0.75 | -3.22 0.82 | -2.96 0.9 | -2.78 1 | -2.64 1.2 | -2.6 1.3 | -2.5 1.3 | -2.18 1.3 | -2.1 1.3 | -2.32 1.3 | -2.46 1.2 | -2.78 1 | -3.14 1 | -2.88 1.2 | -2.72
+    1.2 | -3 1.1 | -3.16 1.1 | -2.76 1 | -2.58 0.9 | -2.48 1 | -2.18 1.2 | -1.68 1.3 | -1.7 1.3 | -2.02 1.3 | -1.94 1.3 | -1.9 1.3 | -2.08 1.2 | -2.14 1.1 | -2.46 1.2 | -2.62 1.3 | -2.22 1.2 | -1.84 1.1 | -1.86 1.2. The sun's own
+    shadows fade there: shadow strength of the sun 0.5 until f414, 0.3 at f426, 0.12 from f435, linear.
+  - The pale line of S12 (its `groove` with the curve) goes; T42 paints the real track. At the end run your snow solver again for S12 (from factors 1, three rounds): about 2.2 for its cells.
+  - I changed one rule of `check`: `stay` leaves S12 out, because there the trees move with the hill.
+  Done when: `check` passes everything it passed before; the colour difference of S12 is at most 5; f393 f399 f405 f414 f420 f426 f435 f444 f454 looked at large beside the original: every present within a finger's width of its
+  place, the trees on the right sunlit green under thick snow without balls, from f417 on long soft shadows from the left, the domes behind the trees, no pale line; `strip S12` runs evenly, nothing jumps or pops up.
+- [ ] **T42 Shot 12, 2 of 2: the track, his way behind the house, the powder, two shadows.** (added from outside the loop by Claude, 26 December; the numbers were tried together, the code is yours to write) Look at f402 f408 f417
+  f429 f432 f438 f447 large beside the original.
+  - TRACK: a band painted on the snow of the hill. Its middle runs smoothly through these spots x z: -0.27 10.12 | 0.02 10.34 | 0.28 10.52 | 0.37 10.72 | 0.33 10.95 | 0.24 11.23 | 0.03 11.47 | -0.31 11.7 | -0.72 11.9 | -0.96 12.05
+    | -1.1 12.25 | -1.15 12.49 | -1.06 12.74 | -0.86 12.96 | -0.51 13.14 | 0.04 13.36 | 0.4 13.49 | 0.72 13.62 | 0.9 13.8 | 0.83 14.12 | 0.64 14.34 | 0.22 14.53 | -0.32 14.7 | -0.86 14.84 | -1.18 14.96 | -1.45 15.13 | -1.58 15.37
+    | -1.55 15.55 | -1.4 15.73 | -1.05 15.93 | -0.51 16.05 | 0.03 16.18 | 0.5 16.27 | 0.86 16.37 | 1.2 16.5 | 1.38 16.68 | 1.33 16.86 | 1.12 17.06 | 0.67 17.24 | 0.03 17.37 | -0.6 17.48 | -1.24 17.62 | -1.6 17.75 | -1.85 17.87 |
+    -1.96 18.01 | -1.95 18.17 | -1.78 18.33 | -1.41 18.46 | -0.87 18.59 | 0.04 18.75 | 0.77 18.87 | 1.35 18.98 | 1.62 19.07 | 1.77 19.17 | 1.82 19.29 | 1.76 19.42 | 1.6 19.53 | 1.31 19.65 | 0.77 19.8 | 0.04 19.88 | -0.6 19.96 |
+    -1.34 20.05 | -1.74 20.12 | -2.02 20.24 | -2.22 20.42 | -2.31 20.6. Rows every 0.015 along it, columns across at -0.13 -0.085 -0.062 -0.045 -0.022 0 0.022 0.045 0.062 0.085 0.11 0.15 (+ is to the left of the way down). Build
+    it once on the hill and bring every point into the scene with T41's rule in every frame, y 0.012; rows out of sight go to y -50. It ends under his board: length along the curve per frame, smooth in between, minus 0.05: 393
+    20.4 | 396 20.52 | 399 20.58 | 402 20.68 | 405 20.71 | 408 20.83 | 411 21.33 | 414 21.76 | 417 22.51 | 420 23.03 | 423 23.69 | 426 24.24 | 429 24.46 | 432 24.66 | 438 24.78 | 444 24.87 | 450 24.92 | 454 24.92.
+  - Its material is a clone of the ground's without the maps (field, shade and lumps stay in), with vertex colours, drawn a little in front (polygon offset -2 -4), seen from both sides. Factor on the snow across the twelve
+    columns, six kinds of piece: A straight, down to the left: 1 1 1 0.93 0.68 0.55 0.58 0.9 1.02 1 1 1 | B bend at the right: 1 1 1 0.94 0.64 0.5 0.58 0.94 1.05 1.04 1.02 1 | C bend at the left: 1 1 0.95 0.72 0.47 0.5 0.8 1.06
+    1.14 1.13 1.05 1 | D just after a left bend: 1 1 1 1 1 1.04 1.1 1.14 1.12 1.06 1 1 | E straight, down to the right, nearly only crumbs: 1 1 1 0.98 0.95 0.98 1.03 1.03 1 1 1 1 | F the last piece behind him: 1 0.85 0.66 0.7 0.9
+    1.03 1.05 1.04 1.02 1 1 1. A factor q below 1 becomes q for red, q^1.04 for green, q^0.86 for blue. Kind by length along the curve, mixed evenly in between: 0E 0.36B 1.14B 1.44A 2.7A 3C 3.4C 3.68D 4D 4.7E 5.5E 5.94B 6.3B 6.8A
+    8.5A 8.85C 9.2C 9.48D 9.8D 10.6E 11.9E 12.3B 12.8B 13.2A 15.8A 16.15C 16.42C 16.66D 17D 17.8E 19.98E 20.34B 20.82B 21.23F, F to the end.
+  - CRUMBS make it look like snow: within 0.085 of the middle, fading to both sides, multiply by 1 + strength x c; c = sparse bright lumps 0.03 long, each with a small dark side away from the sun, over a finer grain of 0.016.
+    Strength A 0.1, B 0.06, C 0.05, D 0.1, E 0.16, F 0.2.
+  - HIS WAY between the key frames. The original's rider passes BEHIND the house at f432 to f438 (his head looks over the left half of the roof, the chimney in front of him), yours goes round its left side; and at f447 yours
+    swings 25 px to the left and back. New keys for `pos`, all old ones stay except 435: 417 (-2.41 0.03 -1.14) | 420 (-1.29 -0.03 -9.87) | 423 (-0.43 -0.08 -18.51) | 429 (-0.76 -0.08 -22.88) | 432 (-1.47 -0.05 -22.49) | 435
+    (-2.01 0 -21.84) | 438 (-2.18 0.07 -21.22) | 441 (-2.09 0.14 -20.81) | 447 (-2.15 0.055 -20.48) | 449 (-2.24 -0.05 -20.6). `riderScale` and `boardScale`, the same for both: 1 until 420, 426 0.85, 429 1.021, 432 1.061, 435
+    1.037, 438 0.994, 441 0.875, 444 0.85, 454 0.85. If your keys have moved since, keep your 426, 444 and 450 and place the others so that he is where the original has him.
+  - POWDER at the bend round the beanie, instead of S12's `spray`: one cloud that rises behind the board and drifts to the right. It lives on the hill (rule of T41; heights and sizes in hill units x the same factor). Thrown from
+    f388 to f405 at the spot x z: 386 1.95 19.28 | 393 1.94 19.31 | 396 1.92 19.34 | 399 1.88 19.39 | 402 1.8 19.45 | 405 1.72 19.48 | 408 1.56 19.52. 1500 soft puffs of size 0.020 x (0.6 to 1.4), growing to 1.9 times, opacity
+    0.20 x (0.5 to 1), colour #fff0ec: so small and so faint that they melt into one cloud. Each flies 11 frames x (0.7 to 1.3) in the direction 20 degrees from +x towards -z, +-30, 0.02 to 0.24 far (random number to the power
+    1.4, quick at first, then slowing down), on a parabola 0.04 to 0.27 high, the far ones higher; they fade in over the first 0.08 and out over the last 0.28 of the flight. With them 1200 sharp grains (size 0.0044, opacity 0.55)
+    and 180 (size 0.004, opacity 0.9) that fly 1.5 times as far. The two particle pools need room for 4000 each.
+  - Its blue shade on the snow, in hill coordinates: an oval round (2.10 19.30), half axes 0.25 in x and 0.14 in z (z + 0.15 (x - 2.10) instead of z), the snow x (0.36 0.43 0.62) inside 0.45 of it, nothing outside 1.25; it comes
+    from f389 to f395, falls to 0.3 of its strength from f405 to f412 and is gone at f422.
+  - THE ENDLESS LINE: behind the board a thin dark line runs across the whole picture (look at your f423). It is the board's contact shade: the distance it uses counts only the part of the way TOWARDS the camera, so away from the
+    camera, along the board's own axis, it never fades. Count that part too: divide the way away from the camera by 0.05 and take the length of all three parts together (towards the camera, away from it, across). In all shots.
+  - THE HOUSE stands in a grey pit in f444 to f463, because its ring of snow follows the roof, the sills and the porch. Let it follow the walls: x from -0.28 to 0.28, z from -0.235 to 0.245 of the model.
+  - Run the snow solver for S12 once more at the end.
+  Done when: `check` passes everything it passed before; the colour difference of S12 is at most 4; f396 f402 f408 f411 f417 f423 f429 f432 f435 f438 f447 f454 looked at large beside the original: the track winds from the gate
+  past every present and ends under his board, a soft white cloud with a blue shade beside him at the beanie, he passes behind the house, no line behind the board, the snow lies close to the house's walls.
 - [ ] **T19 Review S01 to S06.** Shot by shot: `compare`, `strip`, `still --samples 48` of the best and the worst
   frame; fix what keeps the shot below 4 in any line of the rubric.
   SEEN FROM OUTSIDE at 21:25, look at these first: S02 the rider is almost black and the sun is missing (original:
