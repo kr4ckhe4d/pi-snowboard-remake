@@ -1786,7 +1786,66 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   - `colour` mean 11.4 (limit 10), worst f49 24.4 (limit 17): S02 22.4, S05 18.2, S01 15.3, S13 15.4,
     S04 14.3. The shade blobs of T15n take some out; the rest is sky/light per shot (the backdrop
     work) and S02's own light.
-  Done when: `check` passes `backdrop`, `pines`, `colour`, `skin`, `cloth`, `things` and `black`; `compare S02` shows the same light.
+  (Claude, 26 December: the tones of the trees move to T28, which builds the spruce anew; leave `pines` to it.)
+  Done when: `check` passes `backdrop`, `colour`, `skin`, `cloth`, `things` and `black`; `compare S02` shows the same light.
+- [ ] **T26 The board lies in the snow, and the head turns calmly.** (added from outside the loop by Claude, 26 December) The person this film
+  is for wrote: "hopefully the board won't be floating over the ground in the final output". The contact shade of T25 is there, but the board
+  still stands exactly ON the surface, on its lower long edge, and the other edge hangs over its own shade: look at f82, f118, f208, f246, f332,
+  f338 and f459. The original's board digs into the snow.
+  - `ground` now wants the board's lowest point 0.015 to 0.1 BELOW the surface wherever it is on the snow. 0.04 is right: lower the target of
+    the step that puts the rider on the snow (`let a = w * h;`, T10b in `src/main.js`) by 0.04 (1 - w). In the jumps nothing changes.
+  - The dark patch must grow with it or `touch` fails, because the sunk edge now covers it: half length 0.46 and half width 0.20 (0.352 and
+    0.099 today), and the first of the two fades 0.10 instead of 0.06. A trial from outside passed `touch` this way (board 40 of 47).
+  - New line `calm`: between two key frames the head must turn the shortest way. Today it spins at f195 to f203 (up to 160 degrees out of its
+    way), f336 to f341, f347, f358, f359 and f496, f497. Cause: headNod, headTurn and headTilt are keyed one by one, so in S10 the turn runs from +1.91
+    (f351) to -1.63 (f354) and from -1.49 (f357) to +3.01 (f360) through the front of the body.
+    Cure: at every key frame the head keeps the direction it has today (`face` passes in all 85). Store it as a quaternion relative to the
+    camera, go from one key frame to the next with slerp (the short way, inside one shot, held at its ends), and write it to the head as the
+    last step of `unifyRider`, in place of the three angles.
+  Done when: `check` passes `ground`, `touch`, `there`, `calm`, `face`, `goggles`, `portrait`, `boots`, `steady` and `player`, and
+  `still f82 f118 f208 f246 f332 f338 f459 --samples 16` was looked at with one question: does the board lie in the snow?
+- [ ] **T27 He is one piece: jacket, neck and hem.** (added from outside the loop by Claude, 26 December) Two of my older checks were wrong, that is not your
+  fault: `neck` compared you only with yourself, and `feet` wanted trousers where the original shows none, so session 150 pressed the jacket to x0.60.
+  Now the head floats over the collar (sky or snow between them at f124, f174, f178, f239, f258, f330, f355), and at f337 to f339 the jacket is an open
+  hoop. New line `joined`: at the thinnest place between the middle of the head and the hem he is 0.53 widths of the head wide (median), under
+  0.6 in 188 of 259 frames; the original is 0.7 to 0.9. New line `hem`: `keys.json` has for 73 key frames where the lower edge of the
+  jacket is (`hem`: its middle, in widths of the head from the middle of the head box, + right, + down). With the head, the hem and the boots
+  known there is nothing left to guess. A trial from outside in `unifyRider` met every line below with this recipe:
+  - The middle of the head X is always the point P of its line of sight that is nearest to the boots (no slide to the near or far side any more).
+  - The wanted middle of the hem H = X + right * dx * hw - up * dy * hw, with the camera's right and up and hw = 0.404 sW; same depth as the head.
+    dx, dy run in straight lines between the key frames of a shot and stay as they are before its first and after its last one.
+  - The jacket's axis u points from H to X. Along it the jacket (the torso group) is scaled by s = (|X - H| / sW - 0.193) / 0.255, kept between 0.5
+    and 1.12, across it by 1 + 0.03 (1 - s) where it is shorter. The hips lie at X - u (0.193 + (0.45 - HIP_Y) s) sW. `SJ_MIN`, its remap and the
+    drop are not needed any more. The trousers bridge from the hips to the boots as they do today, longer or shorter.
+  - The neck: a closed tube of the jacket's cloth between hood and shoulders, its points set anew in every frame. Upper ring on the hood (a ball of
+    radius 0.175 around 0, 0.005, -0.03 in the head's own space) at y = -0.085 - 0.06 cos(a), a = 0 in front: low under the chin, high at the nape.
+    Lower ring on the jacket at y = 0.372 with radius 0.180 (0.166 from front to back), moved and scaled with the jacket. Between them 8 rows
+    of 32 points on a smooth curve that leaves the hood downwards and meets the shoulders downwards and a little outwards. Both rings start at the
+    front of the jacket, or the tube twists. Two-sided material, normals computed anew.
+  - `feet`, `legs` and `neck` have new limits: no trousers wanted at f198 f201 f204 f208 f333 f336 f339, f342 and f345 do not count (spray in front of
+    the boots), the hem may be 0.9 away from the boots and 0.7 beside the axis (the original's legs are that long at f102, f130 and f195).
+  Done when: `check` passes `joined`, `hem`, `legs`, `feet`, `neck`, `build`, `chest`, `hands`, `face`, `portrait`, `rider`, `cloth`, `boots`, `stance`,
+  `posture`, `place`, `between` and `player`; `compare S05 S07 S10 S12` and `still f124 f174 f258 f330 f338 f355 --samples 16` looked at: no gap, no hoop.
+- [ ] **T28 The spruce, once more.** (added from outside the loop by Claude, 26 December) Your boughs are flat plates and your snow is a heap of balls;
+  `spruce` now says so too ("a stack of balls"). Look at f66, f144, f240 (`reference/frames`) at double size first: the top is ONE smooth pointed
+  cone of snow, below it hang lumps like eggs, further down lie wide humps with a drooping rim, and between them you see fine needles.
+  A trial from outside passed `spruce` (outline 0.043, snow 0.85 0.47 0.49 0.46, swing 0.16) with this recipe, for a tree 2.0 high:
+  - Outline: radius r(y) = 0.47 (1 - y / 2)^0.82 + 0.012.
+  - Top: one lathe from y 2.02 down to 1.55, straight sides (radius r(1.55) u^0.92, u = 0 at the point), waves of 5%; at its rim 7 hanging lumps of
+    0.056 to 0.075, so that no edge shows. No balls stacked on each other anywhere.
+  - Boughs: 12 layers from y 0.2 to 1.62, 4 to 11 boughs each, every layer turned by 2.4 rad. A bough drops by 0.42 of its length and is three flat
+    strips crossed at 0 and +-1.05 rad (width 0.13 + 0.34 r) plus one hanging from its end, with the picture of a fir sprig: single needles 1.5 to 3
+    pixels wide and 15 to 30 long on 256, clear between them (`alphaTest` 0.45). All corners get the normal of the whole tree (0.8 outwards, 0.5 up),
+    so it is lit as one soft body; no facets, no plates, no spikes at the foot.
+  - Inside a closed body of 0.66 r with dense needles without gaps, so that nobody sees through.
+  - Lumps: one smooth ball of 10 x 7 pieces each, uneven by 7 to 12%. Size 0.15 r + 0.044, times 0.78 to 1.25, at 0.9 of the bough's length. From
+    a third of the height up: hanging eggs, 0.66 as wide as high, their middle a little above the bough's end. At the foot: humps 1.0 long, 1.08 wide,
+    0.62 high, whose rim droops by 0.36 of the squared distance. In between a mixture. On half of the lowest boughs, on 8 of 10 in the
+    middle, on all near the top; beside half of the upper ones a second one, 0.45 to 0.7 as large.
+  - Balls: three right under the top at y 1.44, so that one is seen from every side, and four or five below; radius 0.042, in the picture #5c0026.
+  - Needles: green with a little yellow, not blue (a -2 to -6, b +4 to +6), and dark in the depth: the closed body inside about a third as bright as the
+    sprigs in front of it. `pines` wants the darkest tenth of a tree at L 12 to 22; the trial still had 30 there, that part is yours to find.
+  Done when: `check` passes `spruce`, `pines`, `trees`, `forest`, `black`, `seen`, `front` and `player` (`things` may stand at 14 here, T15t repairs it); `object tree` and `compare S04 S06 S09` looked at.
 - [ ] **T15o Trees and hills against the sky.** (added from outside the loop by Claude) New line `skyline`: the outline of trees and hills against the sky,
   45 columns of 16 pixels in 75 key frames; both outlines are in `out/check.json` under "skyline" (y in the 1280 picture, -1 = not measured).
   10 of 14 shots are off, S01, S03, S05 and S08 most. The original has groups of trees of very different height with gaps between
