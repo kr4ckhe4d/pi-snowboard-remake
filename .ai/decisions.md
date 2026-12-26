@@ -3686,3 +3686,14 @@ final fix commit).
   horizon fitted to rider). Prefer per-frame tracks starting from the static values in out/t15zb-place.txt.
 - No regression: fail set 9 -> 8 (only `extra` left the list); behind/cloth/map/skyline/alike/soft/
   spray/colour unchanged (all pre-existing other-task fails).
+- s193: T15z-b2 `behind` CURED (1/62 bad, cap 15, check out/check-t15zb2-s193.log fail set 8->7):
+  option (a) per-frame place tracks + windowed scale tracks, solved per far box by
+  scripts/t15zb-place.py (clamped projection, grid x[-30,30] z[-80,8]); cast+place+scale typed in
+  S09-S14; snowman typed scale = solved/1.3. Banner2026 objbox was in WORLD coords - re-dumped
+  scale-1 local bboxes at f258 for all six far names. Banner cloth scales about its centre y 1.36
+  (clothParts), so the solver gained a CY centre-scale map AFTER the first typing: the typed set
+  (from out/t15zb-place2.txt, y-from-0 banner model) still passes 61/62 on the page; the patched
+  solver output out/t15zb-place3.txt is NOT typed (polish task T15z-b3). S12 banner f399 stays
+  9% off in both models (far box centre too high in frame for a snow-standing banner) - accepted,
+  cap 15. `things` now exactly at its cap 12/12 - zero margin, watch. Task left [~]: only the
+  `compare S09 S12 S14` sheet look remains in its Done-when.

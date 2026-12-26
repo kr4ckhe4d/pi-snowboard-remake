@@ -6,7 +6,7 @@ import { track, trackLinear } from "../timeline.js";
 // camera continues the path (house covered there). House and wreath stay at their S12 worlds.
 export default {
   id: "S13",
-  cast: ["rider", "wreath", "house"],
+  cast: ["rider", "wreath", "house", "banner2026", "gift", "stocking"],
   fov: 34,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
@@ -20,6 +20,17 @@ export default {
   place: {
     house: track([[455, [-1.6, 0, -20.2]], [459, [-1.6, 0, -20.2]], [463, [-1.6, 0, -20.2]]]),
     wreath: track([[455, [0.18, 0, -42.3]], [459, [-0.53, 0, -39.0]], [463, [0.02, 0, -40.5]]]),
+    // T15z-b2: the passed things at their `far` boxes (scripts/t15zb-place.py); the whole shot
+    // is their window (all three far frames are the shot's keys)
+    banner2026: track([[455, [4.0, 0, -80.0]], [459, [2.0, 0, -80.0]], [463, [2.0, 0, -78.0]]]),
+    gift: track([[455, [6.0, 0, -76.0]], [459, [5.0, 0, -79.0]], [463, [5.0, 0, -80.0]]]),
+    stocking: track([[455, [3.0, 0, -79.0]], [459, [2.0, 0, -78.0]], [463, [2.0, 0, -80.0]]]),
+  },
+  scale: {
+    // T15z-b2: passed things across the whole shot (the cut in and out)
+    banner2026: trackLinear([[455, 1.0], [459, 1.2], [463, 1.3]]),
+    gift: trackLinear([[455, 0.8], [459, 0.9], [463, 0.9]]),
+    stocking: trackLinear([[455, 1.5], [459, 1.4], [463, 1.6]]),
   },
   // rider tracks from scripts/fit-t02.mjs (yaw locked to the sheet, y 0)
   rider: {

@@ -6,7 +6,7 @@ import { track, trackLinear } from "../timeline.js";
 // 464-477 (wreath world carried from S12/S13), 483/487 by eye (no still things measured).
 export default {
   id: "S14",
-  cast: ["rider", "wreath", "house"],
+  cast: ["rider", "wreath", "house", "banner2026", "bauble", "snowman", "stocking"],
   // T15z-a: the track he has left - three short world curves, one per gate cluster (the gate
   // places of f471/f477/f483 scatter by metres between frames, so one curve cannot be
   // screen-horizontal through all of them; scripts/t15za-fit.py fitted each cluster). The
@@ -48,6 +48,19 @@ export default {
     // the house is not measured here; slide it out to the left so it leaves the picture as in the original
     house: track([[464, [-6.5, 0, -19]], [467, [-5, 0, -16]], [471, [-10, 0, -12]], [477, [-12, 0, -10]], [483, [-12, 0, -10]], [487, [-12, 0, -10]]]),
     wreath: track([[464, [-0.06, 0, -37.46]], [471, [0.08, 0, -44.07]], [477, [-0.52, 0, -43.71]]]),
+    // T15z-b2: the passed things at their `far` boxes (scripts/t15zb-place.py); the scale
+    // windows hide them outside their frames (483/487 bauble, 471/477 snowman+stocking)
+    banner2026: track([[471, [12.0, 0, -69.0]], [477, [16.0, 0, -79.0]], [483, [1.0, 0, -79.0]], [487, [-6.0, 0, -80.0]]]),
+    bauble: track([[483, [4.0, 0, -29.0]], [487, [-2.0, 0, -60.188]]]),
+    snowman: track([[471, [9.0, 0, -80.0]], [477, [11.0, 0, -80.0]]]),
+    stocking: track([[471, [6.0, 0, -80.0]], [477, [6.0, 0, -80.0]]]),
+  },
+  scale: {
+    // T15z-b2: passed things only around their far frames; snowman over BASE_SCALE 1.3
+    banner2026: trackLinear([[464, 0], [469, 0], [471, 2.4], [477, 2.3], [483, 1.5], [487, 1.5]]),
+    bauble: trackLinear([[464, 0], [481, 0], [483, 1.1], [487, 1.986]]),
+    snowman: trackLinear([[464, 0], [469, 0], [471, 1.0], [477, 1.154], [479, 0], [487, 0]]),
+    stocking: trackLinear([[464, 0], [469, 0], [471, 1.4], [477, 1.5], [479, 0], [487, 0]]),
   },
   // rider tracks from scripts/fit-t02.mjs (yaw locked to the sheet, y 0)
   rider: {

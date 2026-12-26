@@ -58,12 +58,13 @@ export default {
     // the mod.scale bell track keeps the screen size (s' = D'/D). The old white dome under it is
     // gone - the original has flat snow there.
     bell: track([[240, [2.4, 0, -1.6]], [258, [2.49, 0, -0.89]], [264, [3.38, 0, 2.02]], [272, [2.15, 0, -0.04]]]),
-    // the row behind, unprojected from the 258 sheet (screen 0.10/0.49/0.64/0.94 of the width at
-    // depths 14/16/15/13 m): snowman left, then banner, gift, bauble left to right (not measured)
-    snowman: track([[240, [-1.31, 0, -2.8]], [272, [-1.31, 0, -2.8]]]),
-    banner2026: track([[240, [0.92, 0, -4.8]], [272, [0.92, 0, -4.8]]]),
-    gift: track([[240, [1.84, 0, -3.8]], [272, [1.84, 0, -3.8]]]),
-    bauble: track([[240, [3.32, 0, -1.8]], [272, [3.32, 0, -1.8]]]),
+    // T15z-b2: the passed row at its `far` boxes (scripts/t15zb-place.py, per-box solves):
+    // each far frame gets its own place+scale; the row follows its moving far boxes because my
+    // camera does not pan like the original's. The scale windows below hide them elsewhere.
+    snowman: track([[258, [-3.0, 0, -22.0]]]),
+    banner2026: track([[258, [1.25, 0, -16.812]]]),
+    gift: track([[258, [4.0, 0, -42.0]]]),
+    bauble: track([[258, [5.0, 0, -9.0]], [264, [-2.0, 0, -16.0]]]),
   },
   rider: {
     // T15p: headLift - the derived head place (unifyRider puts the head middle on the
@@ -116,11 +117,14 @@ export default {
   // bell+bauble); scale them to 0 elsewhere so the around-rider cluster leaves the picture
   // (stay skips things, so these windows are safe). bell keeps its fitted size at 264/272.
   scale: {
-    snowman: trackLinear([[240, 0], [252, 0], [254, 1], [262, 1], [264, 0], [272, 0]]),
+    // T15z-b2: the row visible only around its far frames (258, and the bauble also 264);
+    // snowman scale is over its BASE_SCALE 1.3 (the solver's s was on the unit box)
+    snowman: trackLinear([[240, 0], [256, 0], [258, 1.385], [260, 0], [272, 0]]),
     bell: trackLinear([[240, 0], [260, 0], [262, 1.05], [264, 1.027], [272, 1.051]]),
     stocking: trackLinear([[240, 1], [250, 1], [252, 0], [272, 0]]),
-    banner2026: trackLinear([[240, 0], [252, 0], [254, 1], [262, 1], [264, 0], [272, 0]]),
-    bauble: trackLinear([[240, 0], [252, 0], [254, 1], [266, 1], [268, 0], [272, 0]]),
+    banner2026: trackLinear([[240, 0], [256, 0], [258, 1.481], [260, 0], [272, 0]]),
+    bauble: trackLinear([[240, 0], [256, 0], [258, 1.5], [264, 1.7], [266, 0], [272, 0]]),
+    gift: trackLinear([[240, 0], [256, 0], [258, 2.2], [260, 0], [272, 0]]),
   },
   // read ONLY by the offline fitters: the yaw is set by eye from the sheet
   fitLock: (ch, f) => (ch === "yaw" ? { 240: -0.3, 249: -0.1, 258: 0, 264: 0.3, 272: 0.5 }[f] : undefined),

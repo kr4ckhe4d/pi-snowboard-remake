@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
-"""T15z-b: place the passed things at their `far` boxes.
+"""T15z-b2: place the passed things at their `far` boxes (per-frame tracks).
 
-For every `far` box (frame f, thing n, box b) in S09-S14, solve for a static world place (x,z)
-and scale s such that the object's projected screen box (exact projection from the dumped
-cameras) best matches b. Then, per shot+thing, pick ONE static (x,z,s) minimising the gate error
-over all of that thing's far frames in that shot (the thing stands still on the snow).
-Prints solved place+size beside the wanted far box and the predicted box.
+For every `far` box (frame f, thing n, box b) in S09-S14, solve a world place (x,0,z) and a
+scale s so the object's projected screen box (exact projection from the dumped cameras,
+clamped to the picture like tools/film.mjs MEASURE does) best matches b. Every far box gets
+its OWN solution (the thing follows its moving far boxes with a place track; the original's
+camera pans and mine does not, so a static thing cannot match them - see .ai/handoff.md).
 
-Inputs: out/t15zb-cams.json (camera dump), out/t15zb-objbox.json (unit bboxes).
+The per-box solutions are printed as the track keys to type into the shot files:
+  place: track([[f, [x, 0, z]], ...])            (track() interpolates arrays, clamps outside)
+  scale: trackLinear([[shot0,0],..., [f0-2,0], [f0,s], [fL,s], [fL+2,0], ..., [shot1,0]])
+    - trackLinear reads 1 OUTSIDE its key range, so the track must run to the shot ends.
+  snowman carries BASE_SCALE 1.3 in main.js: the typed scale is s/1.3.
+
+Inputs: out/t15zb-cams.json (camera dump), out/t15zb-objbox.json (scale-1 local bboxes).
 """
 import json, math
 import numpy as np
@@ -16,6 +22,10 @@ CAMS = json.load(open("out/t15zb-cams.json"))
 OBJ = json.load(open("out/t15zb-objbox.json"))
 KEYS = json.load(open("reference/keys.json"))["keys"]
 W, H = 720, 1280
+BASE = {"snowman": 1.3}
+# the banner cloth scales about its OWN centre (clothParts group at y 1.36, main.js), not about
+# the ground: y' = CY + (y - CY)*s
+CY = {"banner2026": 1.36, "banner2027": 1.36}
 
 MATS = {}
 def proj(f):
@@ -25,98 +35,102 @@ def proj(f):
         MATS[f] = P @ np.linalg.inv(Wm)
     return MATS[f]
 
-def corners(minv, maxv, s, x, z):
-    xs = (minv[0]*s + x, maxv[0]*s + x)
-    ys = (minv[1]*s, maxv[1]*s)
-    zs = (minv[2]*s + z, maxv[2]*s + z)
-    return [(X, Y, Z) for X in xs for Y in ys for Z in zs]
+def campos(f):
+    return np.array(CAMS[str(f)]["w"]).reshape(4, 4).T[:3, 3]
 
-def pbox(f, s, x, z, n):
-    return pbox_batch(f, [(s, x, z)], n)[0]
+def clamp_box(p):
+    x1, y1, x2, y2 = p
+    return [max(0.0, x1), max(0.0, y1), min(float(W), x2), min(float(H), y2)]
+
+def yspan(n, s):
+    mn, mx = OBJ[n]["min"][1], OBJ[n]["max"][1]
+    cy = CY.get(n, 0.0)
+    return cy + (mn - cy)*s, cy + (mx - cy)*s
 
 def pbox_batch(f, cand, n):
-    # cand: list of (s,x,z); returns list of [x1,y1,x2,y2] projected
+    # cand: list of (s,x,z); returns list of clamped [x1,y1,x2,y2] projected
     M = proj(f)
     mn, mx = OBJ[n]["min"], OBJ[n]["max"]
     out = []
     for (s, x, z) in cand:
-        pts = np.array(corners(mn, mx, s, x, z))
+        y0, y1 = yspan(n, s)
+        pts = np.array([(X, Y, Z) for X in (mn[0]*s + x, mx[0]*s + x)
+                        for Y in (y0, y1)
+                        for Z in (mn[2]*s + z, mx[2]*s + z)])
         h = np.empty((8, 4)); h[:, :3] = pts; h[:, 3] = 1
         clip = h @ M.T
         ndc = clip[:, :3] / clip[:, 3:4]
         X = (ndc[:, 0] + 1) / 2 * W; Y = (1 - ndc[:, 1]) / 2 * H
-        out.append([X.min(), Y.min(), X.max(), Y.max()])
+        out.append(clamp_box([X.min(), Y.min(), X.max(), Y.max()]))
     return out
 
-def pbox_grid(f, n, ss, xs, zs):
-    # vectorised over (x,z) for each s; returns (bestscore, x, z, s)
-    M = proj(f)
-    mn, mx = np.array(OBJ[n]["min"]), np.array(OBJ[n]["max"])
-    span = mx - mn
-    best = None
-    for s in ss:
-        XG, ZG = np.meshgrid(xs, zs, indexing="ij")
-        nx, nz = len(xs), len(zs)
-        base = np.stack([XG.ravel(), np.zeros(nx*nz), ZG.ravel()], 1)
-        c = []
-        for ix in (0, 1):
-            for iy in (0, 1):
-                for iz in (0, 1):
-                    c.append(base + (mn + span*np.array([ix, iy, iz]))*s)
-        P = np.stack(c, 1)
-        h = np.empty(P.shape[:2] + (4,)); h[:, :, :3] = P; h[:, :, 3] = 1
-        clip = h.reshape(-1, 4) @ M.T
-        ndc = clip[:, :3] / clip[:, 3:4]
-        SX = ((ndc[:, 0] + 1) / 2 * W).reshape(nx*nz, 8); SY = ((1 - ndc[:, 1]) / 2 * H).reshape(nx*nz, 8)
-        x1, y1, x2, y2 = SX.min(1), SY.min(1), SX.max(1), SY.max(1)
-        cx = (x1+x2)/2; cy = (y1+y2)/2
-        d = np.hypot(cx - (BX[0]+BX[2])/2, cy - (BX[1]+BX[3])/2) / 2 / H * 100
-        k = np.sqrt(((x2-x1)*(y2-y1)) / (BW*BH))
-        sc = (d/8.0)**2 + ((k-1.0)/0.6)**2
-        i = int(np.argmin(sc))
-        return_best = (sc[i], xs[i//nz], zs[i % nz], s)
-        if best is None or return_best[0] < best[0]:
-            best = return_best
-    return best
-
-def gate(f, s, x, z, n, b):
-    p = pbox(f, s, x, z, n)
-    d = math.hypot((p[0]+p[2]) - (b[0]+b[2]), (p[1]+p[3]) - (b[1]+b[3])) / 2 / H * 100
-    k = math.sqrt(((p[2]-p[0])*(p[3]-p[1])) / ((b[2]-b[0])*(b[3]-b[1])))
-    return d, k, p
+def pbox(f, s, x, z, n):
+    return pbox_batch(f, [(s, x, z)], n)[0]
 
 def score_box(f, p, b):
     d = math.hypot((p[0]+p[2]) - (b[0]+b[2]), (p[1]+p[3]) - (b[1]+b[3])) / 2 / H * 100
     k = math.sqrt(((p[2]-p[0])*(p[3]-p[1])) / ((b[2]-b[0])*(b[3]-b[1])))
     return (d/8.0)**2 + ((k-1.0)/0.6)**2, d, k
 
-BX = BW = BH = 0
 def solve(f, n, b):
-    global BX, BW, BH
+    mn, mx = np.array(OBJ[n]["min"]), np.array(OBJ[n]["max"])
+    span = mx - mn
     BX, BW, BH = b, (b[2]-b[0]), (b[3]-b[1])
-    ss = np.arange(0.5, 2.3, 0.1)
-    xs = np.arange(-22, 22, 1.0)
-    zs = np.arange(-45, 8, 1.0)
-    sc, x, z, s = pbox_grid(f, n, ss, xs, zs)
-    def score(s, x, z):
-        return score_box(f, pbox(f, s, x, z, n), b)[0]
-    best = (sc, x, z, s)
+    def sc_of(s, x, z):
+        p = pbox(f, s, x, z, n)
+        if p[2] - p[0] < 1 or p[3] - p[1] < 1:
+            return 1e9, 99, 0
+        return score_box(f, p, b)
+    best = None
+    for s in np.arange(0.4, 2.6, 0.1):
+        xs = np.arange(-30, 30, 1.0); zs = np.arange(-80, 8, 1.0)
+        XG, ZG = np.meshgrid(xs, zs, indexing="ij")
+        nx, nz = len(xs), len(zs)
+        base = np.stack([XG.ravel(), np.zeros(nx*nz), ZG.ravel()], 1)
+        c = []
+        cy = CY.get(n, 0.0)
+        ylo, yhi = cy + (mn[1] - cy)*s, cy + (mx[1] - cy)*s
+        for ix in (0, 1):
+            for iy in (0, 1):
+                for iz in (0, 1):
+                    # x/z from the unit box at this scale, y from the centre-scaled span
+                    c.append(base + np.array([(mn[0] if ix else mx[0])*s, 0, (mn[2] if iz else mx[2])*s])
+                             + np.array([0, ylo if iy else yhi, 0]))
+        P = np.stack(c, 1)
+        h = np.empty(P.shape[:2] + (4,)); h[:, :, :3] = P; h[:, :, 3] = 1
+        clip = h.reshape(-1, 4) @ proj(f).T
+        ndc = clip[:, :3] / clip[:, 3:4]
+        SX = ((ndc[:, 0] + 1) / 2 * W).reshape(nx*nz, 8); SY = ((1 - ndc[:, 1]) / 2 * H).reshape(nx*nz, 8)
+        x1 = np.maximum(0, SX.min(1)); y1 = np.maximum(0, SY.min(1))
+        x2 = np.minimum(W, SX.max(1)); y2 = np.minimum(H, SY.max(1))
+        cx = (x1+x2)/2; cy = (y1+y2)/2
+        w = np.maximum(0.0, x2-x1); hg = np.maximum(0.0, y2-y1)
+        d = np.hypot(cx - (BX[0]+BX[2])/2, cy - (BX[1]+BX[3])/2) / 2 / H * 100
+        k = np.sqrt((w*hg) / (BW*BH))
+        sc = np.where((w < 1) | (hg < 1), 1e9, (d/8.0)**2 + ((k-1.0)/0.6)**2)
+        i = int(np.argmin(sc))
+        if best is None or sc[i] < best[0]:
+            best = (sc[i], xs[i//nz], zs[i % nz], s)
+    _, x, z, s = best
     step = 1.0
     while step > 0.02:
         improved = False
         for dx in (-step, 0, step):
             for dz in (-step, 0, step):
                 for ds in (-step*0.15, 0, step*0.15):
-                    v = score(s+ds, x+dx, z+dz)
+                    v = sc_of(s+ds, x+dx, z+dz)[0]
                     if v < best[0]:
                         best = (v, x+dx, z+dz, s+ds); improved = True
         if not improved:
             step *= 0.5
         else:
             _, x, z, s = best
-    p = pbox(f, s, x, z, n)
-    _, d, k = score_box(f, p, b)
-    return x, z, s, d, k, p
+    _, d, k = sc_of(s, x, z)
+    return x, z, s, d, k, pbox(f, s, x, z, n)
+
+shot = lambda f: "S%02d" % (9 if f <= 272 else 10 if f <= 360 else 11 if f <= 392 else 12 if f <= 454 else 13 if f <= 463 else 14)
+SHOT0 = {"S09": 240, "S10": 273, "S11": 361, "S12": 393, "S13": 455, "S14": 464}
+SHOT1 = {"S09": 272, "S10": 360, "S11": 392, "S12": 454, "S13": 463, "S14": 487}
 
 far = []
 for f in sorted(KEYS, key=int):
@@ -125,58 +139,38 @@ for f in sorted(KEYS, key=int):
         for n, b in (KEYS[f].get("far") or {}).items():
             far.append((fi, n, b))
 
-shot = lambda f: "S%02d" % (9 if f <= 272 else 10 if f <= 360 else 11 if f <= 392 else 12 if f <= 454 else 13 if f <= 463 else 14)
-
 groups = {}
 for f, n, b in far:
     groups.setdefault((shot(f), n), []).append((f, b))
 
-print("== per far box: own best place+size ==")
-own = {}
+print("== per far box: own best place+scale (track key) ==")
+sols = {}
+tot_bad = 0
 for (sh, n), rows in sorted(groups.items()):
     print(f"\n{sh} {n}:")
     for f, b in rows:
         x, z, s, d, k, p = solve(f, n, b)
-        own[(sh, n, f)] = (x, z, s)
-        ok = "OK" if (d <= 8 and 0.5 <= k <= 2) else "bad"
-        print(f"  f{f} far={[round(v) for v in b]} -> x={x:6.2f} z={z:7.2f} s={s:.2f} pred={[round(v) for v in p]} d={d:4.1f}% k={k:.2f} {ok}")
+        sols[(sh, n, f)] = (x, z, s)
+        ok = d <= 8 and 0.5 <= k <= 2
+        tot_bad += 0 if ok else 1
+        dist = math.hypot(x - campos(f)[0], z - campos(f)[2])
+        print(f"  f{f} far={[round(v) for v in b]} -> x={x:6.2f} z={z:7.2f} s={s:.2f} (typed {s/BASE.get(n,1):.2f}) dist={dist:5.1f} pred={[round(v) for v in p]} d={d:4.1f}% k={k:.2f} {'OK' if ok else 'BAD'}")
+print(f"\nTOTAL bad with per-box solutions: {tot_bad}/{len(far)} (cap 15)")
 
-def joint(rows, n, seed):
-    # coordinate-descent over (x,z,s) minimising a soft gate violation summed over far frames
-    def tot(x, z, s):
-        t = 0
-        for f, b in rows:
-            d, k, _ = gate(f, s, x, z, n, b)
-            t += max(0.0, d-6.0)**2 + (max(0.0, 0.6-k)+max(0.0, k-1.8))**2*4
-        return t
-    x, z, s = seed
-    best = (tot(x, z, s), x, z, s)
-    step = 2.0
-    while step > 0.05:
-        improved = False
-        for dx in (-step, 0, step):
-            for dz in (-step, 0, step):
-                for ds in (-step*0.2, 0, step*0.2):
-                    v = tot(x+dx, z+dz, s+ds)
-                    if v < best[0]-1e-9:
-                        best = (v, x+dx, z+dz, s+ds); improved = True
-        if not improved:
-            step *= 0.5
-        else:
-            _, x, z, s = best
-    return best
-
-print("\n== best STATIC place+scale per shot+thing (joint) ==")
-tot_bad = 0; tot = 0
+print("\n== typed tracks per shot+thing ==")
 for (sh, n), rows in sorted(groups.items()):
-    seeds = [own[(sh, n, f)] for f, _ in rows]
-    best = None
-    for sd in seeds:
-        r = joint(rows, n, sd)
-        if best is None or r[0] < best[0]:
-            best = r
-    _, cx, cz, cs = best
-    bad = sum(1 for f, b in rows if not (gate(f, cs, cx, cz, n, b)[0] <= 8 and 0.5 <= gate(f, cs, cx, cz, n, b)[1] <= 2))
-    tot_bad += bad; tot += len(rows)
-    print(f"{sh} {n}: x={cx:6.2f} z={cz:7.2f} s={cs:.2f}  bad {bad}/{len(rows)}")
-print(f"\nTOTAL bad if one static per shot+thing: {tot_bad}/{tot} (cap 15)")
+    rows.sort()
+    f0, fL = rows[0][0], rows[-1][0]
+    pk = [[f, [round(sols[(sh, n, f)][0], 3), 0, round(sols[(sh, n, f)][1], 3)]] for f, _ in rows]
+    # window: 0 before/after the far frames, ramped over two frames; trackLinear reads 1
+    # OUTSIDE its key range so the track must reach the shot ends. At a shot edge the ramp
+    # key would collide with the far key (or sit before the shot) - the cut hides it there.
+    sk = []
+    if f0-2 > SHOT0[sh]: sk += [[SHOT0[sh], 0], [f0-2, 0]]
+    elif f0 > SHOT0[sh]: sk += [[SHOT0[sh], 0], [f0-1, 0]]
+    sk += [[f, round(sols[(sh, n, f)][2]/BASE.get(n, 1), 3)] for f, _ in rows]
+    if fL+2 < SHOT1[sh]: sk += [[fL+2, 0], [SHOT1[sh], 0]]
+    elif fL < SHOT1[sh]: sk += [[fL+1, 0], [SHOT1[sh], 0]]
+    print(f"\n  // {sh} {n}")
+    print(f"  place: track({json.dumps(pk)}),")
+    print(f"  scale: trackLinear({json.dumps(sk)}),")

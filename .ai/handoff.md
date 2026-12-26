@@ -1,95 +1,87 @@
 # Handoff
 
-## Current state (session 192 end)
+## Current state (session 193 end)
 
-**T15z-b `extra` is DONE: 17 -> 0 (PASS).** Full check out/check-t15zb-s192b.log: fail set 9 -> 8
-(behind, cloth, map, skyline, alike, soft, spray, colour), 57 PASS; no line that passed at session
-start fails. The three surgical `extra` fixes all use `scale` tracks (the `stay` gate skips every
-`F.objects` mesh, so scaling a thing to 0 is safe and never trips `stay`):
-- `src/shots/s04.js`: `scale.gift = trackLinear([[78,1],[89,1],[90,0],[119,0]])` - keys.json has no
-  gift box 90-119, so the gift scales to 0 at 90 and leaves the picture.
-- `src/shots/s15.js`: `scale.banner2027 = trackLinear([[488,0],[497,0],[498,1]])` - absent [488,496].
-- `src/shots/s09.js`: the around-rider cluster windowed to the frames keys.json actually shows it:
-  snowman+banner2026 visible 254-262, bell 262+ (keeps fitted size 1.027/1.051 at 264/272),
-  stocking 240-250, bauble 254-266; scale 0 elsewhere. Stills f240/f258 looked at: 240 shows
-  stocking+gift only, 258 shows the far row (snowman left, banner, gift, bauble right) with
-  bell+stocking hidden - matches the original.
+**T15z-b2 `behind` is CURED (gate PASS, 1/62 bad, cap 15) but the task stays [~]: the only
+Done-when item left is the `compare S09 S12 S14` sheet look.** Full check
+out/check-t15zb2-s193.log: fail set 8 -> 7 (behind cured; cloth, map, skyline, alike, soft,
+spray, colour remain, all other tasks'), 58 PASS, no line that passed at session start fails.
+The 1 bad: S12 banner2026 at 399, 9% off (the far box centre sits high in the frame; neither
+the typed nor the patched solve reaches it - accepted, cap 15).
 
-**T15z-b `behind` is NOT done (60/62 bad, cap <=15) and is SPLIT to T15z-b2.** The mechanism does not
-exist: each shot must cast + place each passed thing at a static world place+scale whose projection
-matches its `far` box(es). Solver BUILT this session: `scripts/t15zb-place.py` (+ inputs
-`out/t15zb-cams.json` camera dump via `eval`, `out/t15zb-objbox.json` unit bboxes; output
-`out/t15zb-place.txt` = solved place+size per far box AND best static place+scale per shot+thing).
-KEY FINDING: one static place per shot+thing = 24/62 bad (cap 15). The original's camera pans as the
-rider passes things (a far box jumps, e.g. bauble 258 right -> 264 left), mine does not, so a still
-thing cannot track a thing's MOVING far boxes within a shot. To reach <=15: (a) give a thing a
-per-frame `place` track that follows its far boxes (compensates my camera; faithful on screen, but
-the thing slides in world coords - must re-check `front`/`seen`/`stay`/`things`), or (b) re-solve the
-shot cameras to pan like the original (risky: place/size/horizon are fitted to the rider). Prefer (a),
-starting from the static values in out/t15zb-place.txt.
+MECHANISM (option (a) of the s192 plan, now in src): each shot S09-S14 casts the passed things
+and gives each a per-frame `place` track (track() with array keys, one solved key per far frame)
+plus a windowed `scale` trackLinear (0 outside the far-frame window, 1-2 frame ramps at the
+edges, and running to the shot ends because trackLinear reads 1 outside its key range). The
+thing follows its MOVING far boxes (my camera does not pan like the original's). Snowman typed
+scale = solved/1.3 (BASE_SCALE). Solver: scripts/t15zb-place.py (per-box solves with clamped
+projection like MEASURE, grid x[-30,30] z[-80,8], prints the typed place/scale track lines).
+Inputs out/t15zb-cams.json (camera dump, still valid), out/t15zb-objbox.json (scale-1 local
+bboxes; the six far names re-dumped at f258 this session because the banner2026 entry was in
+WORLD coords). out/t15zb-place2.txt = the source of the TYPED tracks (banner modelled y-from-0);
+out/t15zb-place3.txt = same solver AFTER the banner fix (cloth scales about its centre y 1.36,
+CY map in the script) - banner solutions differ there (e.g. S09 banner z=-36 s=2.5), NOT typed.
+Page-verified BEFORE the check with an eval walk equivalent to MEASURE (out/t15zb-verify2.json,
+script kept at scripts/t15zb-verify.js: seek each far frame at samples 1,
+walk the object's drawn meshes with the gate's sampling step, clamp, compare to the far box):
+61/62. Watch after s193: `things` sits exactly at its cap (12/12 PASS) - zero margin.
 
-## What the next session does (T15z-b2: `behind`)
+## What the next session does
 
-Owns the `behind` line (tasks.md T15z-b2). 62 `far` boxes S09-S14, cap <=15 bad (>=75% within 8% of
-picture height AND size x0.5-x2). Current 60 bad: S09 3 (258 snowman/gift 10% off, 264 bauble 40%),
-S10-S14 the rest are "missing" (those shots do not cast the passed things at all). Steps:
-1. Run scripts/t15zb-place.py to refresh out/t15zb-place.txt (needs the camera dump; re-dump with the
-   `eval` one-liner recorded in decisions s192 if frames change).
-2. For each shot S09-S14 add the passed things to `cast` and a `place` (+`scale`) entry at the solved
-   static values; then, where a thing's far boxes diverge within the shot, add per-frame keys so the
-   thing follows them (option (a)).
-3. Verify with `node tools/film.mjs check` (behind must drop to <=15) and `compare S09 S12 S14`; watch
-   `front`/`seen`/`stay`/`things`/`colour` for regressions (a sliding thing can stand in front of the
-   rider or add dark/coloured pixels).
-Do NOT regress: ground, touch, furrow, map, smooth, track, trees, backdrop, forest, extra (all passing).
+1. `node tools/film.mjs check` once (baseline = out/check-t15zb2-s193.log, fail set 7).
+2. T15z-b2's last Done-when item: `compare S09 S12 S14` (and `compare S10 S11 S13` if the row
+   reads wrong) - LOOK at the sheets: the far row should stand on open snow like the original's;
+   flag any thing hidden behind a decor tree at z ~-80 or floating. Fix by moving that thing's
+   place nearer (within the 8%/x0.5-2 gate) or accept with a note. Then tick T15z-b2 (and T15z-b,
+   whose Done-when is then met too: extra PASS since s192, behind PASS s193).
+3. T15z-b3 (new, polish): retype the banner place/scale tracks from out/t15zb-place3.txt (the
+   centre-scaled cloth model) and try to clear the S12 f399 bad; re-verify with the eval walk;
+   keep `things` and `extra` passing.
 
 ## Blocked / not to re-prove (carry forward)
 
 - T15o `skyline`: UNREACHABLE (s186/187 Path C). Do NOT spend a session re-proving.
 - T15n2 `colour` (mean <=10 AND worst <=17): BLOCKED behind T19 (S05 pose, f126) and T29 (S16 map,
-  f526); mean 11.0 needs the top ~25 frames down. Its other lines pass.
-- The backdrop cannot be reduced by removing decor trees (load-bearing for trees/dark share). The
-  "reduce backdrop <71 to afford S03" plan is a dead end (s184/186).
+  f526); mean 11.0. Its other lines pass.
+- The backdrop cannot be reduced by removing decor trees (load-bearing for trees/dark share).
 - S03 skyline unreachable; do NOT re-try static decor on S03 without close-left-tree parallax. (s187)
   S12 mid-row push-back committed; do NOT re-try.
 
 ## Gate semantics (carry forward)
 
-- behind (T15z-b2): 62 `far` boxes S09-S14, cap <=15 bad (>=75% within 8% of picture height AND size
-  x0.5-x2). Mechanism + solver as above.
-- extra (T15z-b, DONE): cap 2, now 0. stay skips F.objects, so scale->0 windows are safe.
-- track (T15z-a, DONE): 22 places, cap 8 misses (5 recorded). dips() = tools/film.mjs line 193;
-  replica scripts/t15za-dips.py. abs mechanism: `G.abs` segments drawn by a 2-mesh pool in effects.js
-  with trackTex; grooveTex (shared carve) untouched.
-- smooth (T15z-a, DONE): PASS (s12 off [414,425]); cap 1 frame over 240 px.
-- skyline (T15o, open): FAIL if >4 shots over 7% OR any over 11%. Replica scripts/t15o-skyline.py.
-- backdrop (real check 70/359 PASS, cap 71, REAL margin 1): calm() medians of 48px regions, Lab dist
-  <=10. scripts/t15o-backdrop.py. Tree pixels on a calm spot flip it.
-- forest (PASS 3/14): scripts/forest-loop.py. trees (PASS 13/13): scripts/t28-darkshare.py. pines
-  (PASS 3/15): scripts/t28-pines.py - replica UNFAITHFUL for S12.
-- stay (s179): skips F.objects AND userData.thingPart AND flat meshes; LIMIT 2 frames, now 0.
-- spruce (PASS): notch-probe scripts/notch-probe.js before any full check after touching tree.js.
-- joined/hem/neck/build/legs/feet/calm/ground/touch/slope/side/boots/steady/seen/front/player/
-  things/shape/chest/there/touch/snow/sharp/horizon/place/size/furrow/labels/glow/lean/lens/
-  stance/shape/extra: all passing at s192.
-- Failing under the CURRENT tool that are OTHER tasks' (do NOT fix inside T15z-b2 unless it owns
-  them): cloth, soft, spray, map (T29); alike (T15t); colour (T15n2/T19/T29); skyline (T15o);
-  behind (T15z-b2 owns it).
+- behind (T15z-b2, PASS 1/62 bad): 62 `far` boxes S09-S14, cap <=15 bad (>=75% within 8% of
+  picture height AND size x0.5-x2). MEASURE has NO occlusion: the gate's box is the projection
+  of the thing's geometry even when a tree stands in front - faithfulness is only on the sheets.
+- extra (T15z-b, PASS 0): cap 2. A thing counts when its box is >=1% of the screen at a KEY frame
+  with no boxes/covered/far entry for it; far boxes are <1% except the S09 258 banner (1.26%,
+  exempt at 258). stay skips F.objects AND userData.thingPart AND flat meshes; scale->0 windows
+  are the clean way to hide a thing.
+- track (T15z-a, PASS 4/22 misses): dips() = tools/film.mjs line 193; replica scripts/t15za-dips.py.
+- smooth (PASS); skyline (T15o, open FAIL); backdrop (PASS 70/359, cap 71, REAL margin 1,
+  scripts/t15o-backdrop.py); forest (PASS 3/14); trees (PASS 13/13); pines (PASS 3/15, replica
+  UNFAITHFUL for S12); things (PASS 12/12 - ZERO MARGIN); front (PASS 1/259 = at cap frontMiss 1);
+  seen (PASS 7/259); stay (PASS 0); spruce (PASS): notch-probe scripts/notch-probe.js before any
+  full check after touching tree.js.
+- Failing under the CURRENT tool that are OTHER tasks' (do NOT fix inside T15z-b2/b3 unless they
+  own them): cloth, soft, spray, map (T29); alike (T15t); colour (T15n2/T19/T29); skyline (T15o).
 
 ## Calibration / gotchas (carry forward)
 
-- (s192) `trackLinear` returns 1 OUTSIDE its key range - a scale/visibility track must run to the shot
-  end or the value snaps back to 1. For banners read the CLOTH part scale (`userData.clothParts[i].scale`)
-  to verify; `g.scale` stays 1 (it carries scaleRoot).
-- (s192) `stay` skips every F.objects mesh, so scaling/moving a THING never trips `stay` (only decor
-  trees/hills do). Scale->0 is the clean way to remove a thing from `extra` at some frames.
-- (s192) the `behind` far boxes of one thing MOVE within a shot (original camera pans); a static thing
-  cannot match them (24/62 best). See T15z-b2 options (a)/(b).
-- (s191) track band darkness is limited by DEFOCUS (rider focus 7 m vs band 18 m, ~6 px CoC); trackTex
-  core sized for that; do not lighten without re-running scripts/t15za-dips.py. trackTex is ONLY for
-  the abs pool; grooveTex is the shared carve - changing one does not change the other.
+- (s193) the banner cloth scales about its OWN centre: clothParts group at y 1.36, main.js sets
+  clothParts scale (s, s*fy, s) and g.scale = scaleRoot (1 outside S16). A solver/model that
+  scales the banner bbox y from 0 is wrong by (s-1)*1.36 vertically - it cost the S12 f399 bad.
+  CY = {"banner2026": 1.36, "banner2027": 1.36} in scripts/t15zb-place.py.
+- (s193) place tracks use track() (array keys, clamps outside); scale windows use trackLinear
+  (returns 1 OUTSIDE its key range - the track must run to the shot ends or the value snaps to 1).
+- (s193) verify eval walk must use the GATE's sampling: step = max(1, floor(n*inst/4000)),
+  i += min(step, max(1, floor(n/24))) - a coarser step misses cloth extremes (it read 17 px vs
+  the true 29 px on the S12 f399 banner and looked like a scene bug).
+- (s192) `stay` skips every F.objects mesh; scale->0 is the clean way to remove a thing from
+  `extra`. The `behind` far boxes of one thing MOVE within a shot (original camera pans) - a
+  static thing cannot match them (24/62 best); per-frame place tracks are the answer.
+- (s191) track band darkness is limited by DEFOCUS (rider focus 7 m vs band 18 m, ~6 px CoC);
+  trackTex is ONLY for the abs pool; grooveTex is the shared carve.
 - (s190/189) dips() screen-horizontal requirement + camera-scatter forensics in decisions s189/s190.
-- (s188) T15z split: T15z-a (track+smooth, DONE s191) / T15z-b (extra, DONE s192) / T15z-b2 (behind).
 - (s185) out/t15o-s12-data.json STALE; prefer scripts/t15o-attr.py.
 - (s182) removing a pure-extra tree is cleaner than pushing it back for forest.
 - (s179) stills ~1 s each at --samples 4 once Chrome is warm; render a shot's keys in one call.

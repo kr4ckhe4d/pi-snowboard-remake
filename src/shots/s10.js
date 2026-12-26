@@ -44,7 +44,7 @@ export default {
     // the original's stands ~9 m out at the picture's left edge (grains 4-10 px, ~4 m tall)
     glitter: [{ f0: 344, f1: 360, n: 1500, life: 26, spread: 0.8, colH: 6.0, size: 0.04, op: 1.0, lean: 1.0, at: [-2.6, -1.0], seed: 103 }],
   },
-  cast: ["rider", "bell", "wreath"],
+  cast: ["rider", "bell", "wreath", "banner2026", "gift", "snowman", "stocking"],
   fov: 36,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
@@ -102,6 +102,13 @@ export default {
       [309, [-6, 0, 6]], [313, [-2, 0, 4.5]], [315, [-0.74, 0, 3.62]], [321, [0.37, 0, 2.35]],
       [327, [0.32, 0, 1.48]], [333, [0.32, 0, 1.48]], [339, [-0.2, 0, 1.48]], [345, [-4, 0, 3]],
     ]),
+    // T15z-b2: the passed things at their `far` boxes (scripts/t15zb-place.py): one solved
+    // place+scale per far frame, the thing following its moving far boxes (my camera does not
+    // pan like the original's); the scale windows hide them elsewhere.
+    banner2026: track([[300, [-0.75, 0, -39.281]], [309, [6.0, 0, -80.0]], [321, [3.0, 0, -20.5]], [333, [-0.312, 0, -30.625]], [342, [-7.0, 0, -29.0]]]),
+    gift: track([[309, [8.0, 0, -79.0]], [321, [9.0, 0, -52.0]], [333, [2.0, 0, -42.25]], [342, [-11.0, 0, -80.0]]]),
+    snowman: track([[300, [-9.0, 0, -80.0]], [309, [1.0, 0, -79.0]], [333, [-0.469, 0, -40.25]]]),
+    stocking: track([[309, [-5.062, 0, -37.0]], [321, [2.0, 0, -14.0]], [333, [5.0, 0, -26.0]]]),
   },
   rider: {
     // T15p: headLift - the derived head place (unifyRider puts the head middle on the
@@ -162,7 +169,14 @@ export default {
   },
   // T15u: per-key bell scale = distance ratio of the seated solve; 1 from 315 on (the far bell
   // during the spin keeps its old size and its windowed rises)
-  scale: { bell: trackLinear([[273, 1.508], [282, 1.525], [291, 1.492], [293, 1.401], [294, 1.36], [298, 1.188], [300, 1.118], [315, 1]]) },
+  scale: {
+    bell: trackLinear([[273, 1.508], [282, 1.525], [291, 1.492], [293, 1.401], [294, 1.36], [298, 1.188], [300, 1.118], [315, 1]]),
+    // T15z-b2: passed things only around their far frames; snowman over BASE_SCALE 1.3
+    banner2026: trackLinear([[273, 0], [298, 0], [300, 1.3], [309, 2.2], [321, 0.705], [333, 0.744], [342, 1.4], [344, 0], [360, 0]]),
+    gift: trackLinear([[273, 0], [307, 0], [309, 1.9], [321, 1.2], [333, 1.0], [342, 1.6], [344, 0], [360, 0]]),
+    snowman: trackLinear([[273, 0], [298, 0], [300, 1.692], [309, 1.615], [333, 0.868], [335, 0], [360, 0]]),
+    stocking: trackLinear([[273, 0], [307, 0], [309, 1.914], [321, 0.8], [333, 0.8], [335, 0], [360, 0]]),
+  },
   fitLock: (ch, f) => (ch === "yaw" ? { 273: -0.7, 282: -0.6, 291: -0.5, 300: -0.15, 309: -1.1, 315: -0.7, 321: -0.4, 327: -0.2, 333: -0.3, 339: 0.6, 345: 0, 348: 2.2, 351: 3.14, 354: 4.71, 357: 5.6, 360: 6.28 }[f] : undefined),
   // skyline (T03f): like S09 but the camera is lower and nearer the tree line: the original's
   // spruces stand ~36-45 m out, bases just under the horizon (0.38-0.42), tops at ~0.25-0.30,

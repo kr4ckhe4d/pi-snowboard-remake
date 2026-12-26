@@ -16,7 +16,7 @@ export default {
     burst: [{ f: 361, n: 100, life: 7, size: 0.16, push: 1.8, lift: 1.2, grav: 4.5, op: 0.2, ground: true, seed: 111 }],
     spray: [{ f0: 362, f1: 372, n: 90, life: 8, size: 0.12, push: 1.4, lift: 0.4, grav: 4.2, op: 0.3, seed: 112 }],
   },
-  cast: ["rider", "beanie"],
+  cast: ["rider", "beanie", "banner2026", "bell"],
   fov: 34,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
@@ -47,6 +47,14 @@ export default {
       [361, [3, 0, 2]], [363, [1.5, 0, 2.5]], [366, [-0.49, 0, 0.05]], [372, [-1.1, 0, -0.18]],
       [384, [-1.1, 0, -0.21]], [392, [-1.11, 0, -0.27]],
     ]),
+    // T15z-b2: the passed things at their `far` boxes (scripts/t15zb-place.py); the scale
+    // window hides them outside 370-386
+    banner2026: track([[372, [-12.0, 0, -76.0]], [384, [-13.0, 0, -80.0]]]),
+    bell: track([[372, [-9.0, 0, -59.375]], [384, [-6.0, 0, -35.0]]]),
+  },
+  scale: {
+    banner2026: trackLinear([[361, 0], [370, 0], [372, 1.4], [384, 1.4], [386, 0], [392, 0]]),
+    bell: trackLinear([[361, 0], [370, 0], [372, 2.333], [384, 1.5], [386, 0], [392, 0]]),
   },
   rider: {
     // T15p: headLift - the derived head place (unifyRider puts the head middle on the

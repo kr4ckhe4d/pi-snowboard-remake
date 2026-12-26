@@ -28,7 +28,7 @@ export default {
     // 22-frame life left a veil over the rider at 444)
     spray: [{ f0: 398, f1: 414, n: 300, life: 16, size: 0.2, push: 1.8, lift: 1.6, grav: 2.2, lat: 0.8, turb: 1.1, op: 0.35, seed: 121 }],
   },
-  cast: ["rider", "beanie", "wreath", "house"],
+  cast: ["rider", "beanie", "wreath", "house", "banner2026", "bell", "bauble", "gift", "snowman", "stocking"],
   fov: 40,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
@@ -78,6 +78,23 @@ export default {
     house: track([[393, [-12, 0, -14]], [420, [-12, 0, -14]], [423, [-7, 0, -17]], [426, [-1.67, 0, -20.64]], [435, [-1.64, 0, -20.7]], [444, [-1.61, 0, -20.54]], [450, [-1.61, 0, -20.55]], [454, [-1.6, 0, -20.49]]]),
     // T15h2: wreath world re-solved with the steep cameras (was -46.0/-45.4/-41.0)
     wreath: track([[426, [1.82, 0, -39.61]], [435, [2.86, 0, -38.99]], [444, [2.27, 0, -35.70]], [450, [1.58, 0, -38.14]], [454, [1.32, 0, -40.54]]]),
+    // T15z-b2: the passed things at their `far` boxes (scripts/t15zb-place.py): one solved
+    // place+scale per far frame; the scale windows hide them outside their frames.
+    banner2026: track([[393, [0.0, 0, -78.0]], [399, [-8.0, 0, -80.0]], [414, [-13.5, 0, -76.094]], [426, [15.0, 0, -79.0]]]),
+    bell: track([[393, [0.0, 0, -19.0]], [399, [-3.0, 0, -35.0]], [405, [-3.688, 0, -17.25]], [414, [-2.531, 0, -18.438]]]),
+    bauble: track([[399, [-8.0, 0, -79.0]], [405, [-9.0, 0, -40.875]], [414, [-6.0, 0, -43.0]]]),
+    gift: track([[405, [-17.0, 0, -76.0]], [414, [-12.0, 0, -80.0]]]),
+    snowman: track([[414, [-16.0, 0, -65.0]], [426, [13.0, 0, -80.0]], [450, [11.0, 0, -77.0]]]),
+    stocking: track([[426, [7.0, 0, -61.0]], [444, [7.0, 0, -51.0]], [450, [9.0, 0, -79.094]]]),
+  },
+  scale: {
+    // T15z-b2: passed things only around their far frames; snowman over BASE_SCALE 1.3
+    banner2026: trackLinear([[393, 1.5], [399, 1.9], [414, 2.523], [426, 2.5], [428, 0], [454, 0]]),
+    bell: trackLinear([[393, 1.1], [399, 1.7], [405, 0.991], [414, 0.981], [416, 0], [454, 0]]),
+    bauble: trackLinear([[393, 0], [397, 0], [399, 2.5], [405, 1.3], [414, 1.3], [416, 0], [454, 0]]),
+    gift: trackLinear([[393, 0], [403, 0], [405, 1.5], [414, 1.4], [416, 0], [454, 0]]),
+    snowman: trackLinear([[393, 0], [412, 0], [414, 1.154], [426, 1.231], [450, 1.923], [452, 0], [454, 0]]),
+    stocking: trackLinear([[393, 0], [424, 0], [426, 1.2], [444, 1.5], [450, 1.977], [452, 0], [454, 0]]),
   },
   // rider tracks from scripts/fit-t02.mjs (y locked to 0); 435 is covered, interpolated
   rider: {
