@@ -589,9 +589,15 @@ function litRibbon(path, halfW, y, color, fall, order) {
 // T55: the tint runs from aTint (0 warm near the line to 1 white far off it), the blur lifts
 // the whole cloud by uBlurK, and uK is the bead's own rise (the sparks carry their strength
 // in aPhase instead)
+// T64: under the defocus (kb, from f634) the grain must read like the original's at f645-674:
+// small (8-12 px), dimmer and WARMER than the band, hugging the line. uOffK dims the far group
+// (vTint 1, the grains a metre off the line the original does not have), uSizeK shrinks the
+// points, uSoftK swaps the flat disc for a soft gaussian fall so no grain is a flat white disc.
+// All three are 1/1/0 before f634, so every frame up to 633 is bit-identical.
 const PT_VERT = (alphaExpr) => `
 attribute float aS; attribute float aPhase; attribute float aSize; attribute float aTint;
 uniform float uShare; uniform float uTime; uniform float uFocal; uniform float uEndZ; uniform float uK;
+uniform float uOffK; uniform float uSizeK; uniform float uGain;
 varying float vA; varying vec3 vWPos; varying float vTint;
 void main() {
   vWPos = position;
@@ -599,18 +605,19 @@ void main() {
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   // T67: share 0 shows nothing of the light (see LIT_FRAG); T69: the sharp front
   float lit = (1.0 - smoothstep(uShare - 0.002, uShare + 0.006, aS)) * step(0.0005, uShare);
-  vA = lit * (${alphaExpr});
-  gl_PointSize = uFocal * aSize / max(0.1, -mv.z);
+  vA = lit * (${alphaExpr}) * uGain * mix(1.0, uOffK, vTint);
+  gl_PointSize = uFocal * aSize * uSizeK / max(0.1, -mv.z);
   gl_Position = projectionMatrix * mv;
 }
 `;
 const PT_FRAG = `
-uniform vec3 uColA; uniform vec3 uColB; uniform vec3 uBlurK; uniform float uEndZ;
+uniform vec3 uColA; uniform vec3 uColB; uniform vec3 uBlurK; uniform float uEndZ; uniform float uSoftK;
 varying float vA; varying vec3 vWPos; varying float vTint;
 void main() {
   if (vWPos.z > uEndZ) discard;
   float r = length(gl_PointCoord - 0.5) * 2.0;
-  float a = (1.0 - smoothstep(0.25, 1.0, r)) * vA;
+  float disc = 1.0 - smoothstep(0.25, 1.0, r);
+  float a = vA * mix(disc, exp(-3.0 * r * r), uSoftK);
   if (a < 0.004) discard;
   gl_FragColor = vec4(mix(uColA, uColB, vTint) * uBlurK * a, 1.0);
 }
@@ -627,7 +634,8 @@ function pointCloud(positions, aS, aPhase, aSize, aTint, colA, colB, alphaExpr, 
     vertexShader: PT_VERT(alphaExpr), fragmentShader: PT_FRAG,
     uniforms: {
       uShare: { value: 0 }, uTime: { value: 0 }, uFocal: { value: 1719 },
-      uEndZ: { value: 28.4 }, uK: { value: 0 },
+      uEndZ: { value: 28.4 }, uK: { value: 0 }, uOffK: { value: 1 }, uSizeK: { value: 1 },
+      uSoftK: { value: 0 }, uGain: { value: 1 },
       uColA: { value: new THREE.Color(...colA) }, uColB: { value: new THREE.Color(...colB) },
       uBlurK: { value: new THREE.Vector3(1, 1, 1) },
     },
@@ -702,7 +710,11 @@ function buildBeads(path) {
     SZ.push(0.035 + 0.045 * Math.pow(r, 2.5));
     TN.push(0);
   }
-  return pointCloud(P, S, PH, SZ, TN, [2.6, 1.7, 0.85], [2.6, 1.7, 0.85], "uK", 4);
+  // T64 r7: at rest size (2.5-5.7 px) the 15 px defocus disc spreads the bead peak to (d/15)^2
+  // and the bulges vanish; under kb they grow 3.2x (uSizeK in update) and carry 1.1 alpha so the
+  // bulges read as the original's warm gold clumps on a continuous band (the between-bulge band
+  // is dimmed in update instead, for the contrast)
+  return pointCloud(P, S, PH, SZ, TN, [2.6, 1.7, 0.85], [2.6, 1.7, 0.85], "uK * 1.1", 4);
 }
 
 // T55: the strings of small lights in the trees, added to the picture over everything: a bright
@@ -1005,16 +1017,33 @@ export function makeTrail() {
       m.material.uniforms.uShare.value = share;
       m.material.uniforms.uEndZ.value = lightEnd;
     }
+    // T64 r3: the ribbon base drops under the defocus so the bead bulges and the grains stand
+    // out on it (the original's between-bulge band is a dim warm cream, the bulges bright clumps)
     core.material.uniforms.uColor.value.set(
-      1.6 + (1.04 - 1.6) * kb, 1.25 + (0.75 - 1.25) * kb, 0.8 + (0.40 - 0.8) * kb);
+      1.6 + (1.00 - 1.6) * kb, 1.25 + (0.66 - 1.25) * kb, 0.8 + (0.30 - 0.8) * kb);
     glow.material.uniforms.uColor.value.set(
-      1.3 * (1 - 0.2 * kb), 0.806 * (1 - 0.2 * kb), 0.286 * (1 - 0.2 * kb));
+      1.3 * (1 - 0.3 * kb), 0.806 * (1 - 0.3 * kb), 0.286 * (1 - 0.3 * kb));
+    // T64: the wide ribbon's broad pale aura washes the bulges out in the defocus; pull it in
+    wide.material.uniforms.uColor.value.set(
+      0.55 * (1 - 0.5 * kb), 0.286 * (1 - 0.5 * kb), 0.0935 * (1 - 0.5 * kb));
     beads.material.uniforms.uK.value = kb;
+    beads.material.uniforms.uSoftK.value = 0.5 * kb;
+    beads.material.uniforms.uSizeK.value = 1 + 2.2 * kb;
     sparks.material.uniforms.uShare.value = share;
     sparks.material.uniforms.uTime.value = tf / 30;
     sparks.material.uniforms.uFocal.value = focal;
     sparks.material.uniforms.uEndZ.value = lightEnd;
+    // T64: the blur lift was 3.4/2.4/1.3 and read 1.5-2x too bright; the far grains (vTint 1,
+    // .25-1.2 m off the line) were 5x the original's bright-pixel share at f645
+    // T64 r6: the original's grains at f618 are sharp 2-4 px dots; the 8-12 px blobs at f645 are
+    // those dots through the defocus disc, whose peak is (d/15)^2 of the sprite - so the sprite
+    // keeps most of its strength (uGain .75), shrinks a little (uSizeK .75 -> eq ~10 px), and the
+    // far group (vTint 1) dims to .35 - the original's far grains are sparse and warm, not discs
     sparks.material.uniforms.uBlurK.value.set(1 + 3.4 * kb, 1 + 2.4 * kb, 1 + 1.3 * kb);
+    sparks.material.uniforms.uOffK.value = 1 - 0.65 * kb;
+    sparks.material.uniforms.uSizeK.value = 1 - 0.25 * kb;
+    sparks.material.uniforms.uGain.value = 1 - 0.25 * kb;
+    sparks.material.uniforms.uSoftK.value = 0.5 * kb;
     strings.material.uniforms.uFrame.value = tf;
     strings.material.uniforms.uFocal.value = focal;
     strings.material.uniforms.uK.value = kb;

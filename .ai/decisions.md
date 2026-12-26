@@ -6382,3 +6382,14 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   the tick, but the checkbox on T69b's own line was never flipped (still [~]). Flipped to [x] with
   no content change (the s336 verification stands: code byte-identical, check 69 PASS). The next
   task is therefore the first [ ] task, T64, as the handoff's NEXT STEP says.
+
+- s337: T64 PARTIAL - eight kb-gated lever rounds in src/trail.js (r7 landed + r8 uOffK .35):
+  sparks uBlurK (1+3.4k,1+2.4k,1+1.3k) kept from r0 with uGain 1-.25k, uSizeK 1-.25k, uOffK
+  1-.65k, uSoftK .5k; beads "uK * 1.1" + uSizeK 1+2.2k + uSoftK .5k; core lerp to (1.00,.66,.30)
+  at kb 1, glow *(1-.3k), wide *(1-.5k). Key finding from out/t64/stack2.png: the original's f618
+  grains are sharp 2-4 px dots and the 8-12 px f645 blobs are those through the ~15 px defocus
+  disc, so sprite SIZE must not grow under kb (r3/r4 haze); fix by strength and density instead.
+  Crops 645/660/670 now match the original's character (sparse soft warm grain hugging the line,
+  continuous warm-gold band with bead bulges, no scattered white discs); check 69 PASS / 0 FAIL,
+  only S17 colour 4.7 -> 4.6; f594 bands.py exact (frames <=633 bit-identical). LEFT: probe4 W1/W2
+  far comps orig n=7/3 peak 235-236 vs remake 0 - one uOffK round (1-.65k -> ~1-.5k) then tick.
