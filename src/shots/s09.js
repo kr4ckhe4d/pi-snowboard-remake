@@ -63,10 +63,15 @@ export default {
     // camera does not pan like the original's. The scale windows below hide them elsewhere.
     // T15z-b2 s194: re-solved IN FRONT of the decor tree wall (the s193 solves knew nothing of
     // the trees and hid 44 of the 62 far boxes behind it: scripts/t15zb-occl.js + t15zb-place2.py)
-    snowman: track([[258, [-1.0, 0, -7.0]]]),
-    banner2026: track([[258, [1.0, 0, -13.0]]]),
-    gift: track([[258, [3.0, 0, -16.0]]]),
-    bauble: track([[258, [5.0, 0, -9.0]], [264, [-1.0, 0, -7.0]]]),
+    // T20 (s342): the far row re-solved against the ORIGINAL's screen boxes at 258 (snowman
+    // x115-175 top 392, cloth x327-427 y315-342 post foot 422, gift x427-485 y395-450,
+    // bauble x657-719 y437-499) and 264 (bauble x97-175 y417-525): the old places stood the row
+    // 50-80 px low (too close) with the banner 1.7x wide; depth from the foot ray on the snow
+    // plane, scale from the screen height at the new depth (out/s342 solver)
+    snowman: track([[258, [-2.3, 0, -15.8]]]),
+    banner2026: track([[258, [1.77, 0, -71.7]]]),
+    gift: track([[258, [3.57, 0, -36.4]]]),
+    bauble: track([[258, [6.05, 0, -16.0]], [264, [-1.68, 0, -13.5]]]),
   },
   rider: {
     // T15p: headLift - the derived head place (unifyRider puts the head middle on the
@@ -121,12 +126,12 @@ export default {
   scale: {
     // T15z-b2: the row visible only around its far frames (258, and the bauble also 264);
     // snowman scale is over its BASE_SCALE 1.3 (the solver's s was on the unit box)
-    snowman: trackLinear([[240, 0], [256, 0], [258, 0.769], [260, 0], [272, 0]]),
+    snowman: trackLinear([[240, 0], [256, 0], [258, 1.2], [260, 0], [272, 0]]),
     bell: trackLinear([[240, 0], [260, 0], [262, 1.05], [264, 1.027], [272, 1.051]]),
     stocking: trackLinear([[240, 1], [250, 1], [252, 0], [272, 0]]),
-    banner2026: trackLinear([[240, 0], [256, 0], [258, 1.3], [260, 0], [272, 0]]),
-    bauble: trackLinear([[240, 0], [256, 0], [258, 1.5], [264, 1.1], [266, 0], [272, 0]]),
-    gift: trackLinear([[240, 0], [256, 0], [258, 1.1], [260, 0], [272, 0]]),
+    banner2026: trackLinear([[240, 0], [256, 0], [258, 2.58], [260, 0], [272, 0]]),
+    bauble: trackLinear([[240, 0], [256, 0], [258, 0.96], [264, 1.455], [266, 0], [272, 0]]),
+    gift: trackLinear([[240, 0], [256, 0], [258, 1.7], [260, 0], [272, 0]]),
   },
   // read ONLY by the offline fitters: the yaw is set by eye from the sheet
   fitLock: (ch, f) => (ch === "yaw" ? { 240: -0.3, 249: -0.1, 258: 0, 264: 0.3, 272: 0.5 }[f] : undefined),

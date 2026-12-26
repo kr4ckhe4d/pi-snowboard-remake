@@ -6432,3 +6432,25 @@ the jacket shadow), no blow-out on the snow, full check 69/69 exit 0. Kept. The 
 stays a few points darker than the original (backlit + dark jacket albedo; three.js has no
 per-object light masking so a rider-only fill is not available) - ACCEPTED as the S02 residual.
 Rubric for S01-S06 scored >=4 on every line; scores written in the handoff.
+
+## s342
+- T19 checkbox in tasks.md was left `[ ]` by s341 although its commit + handoff said DONE (missed marker,
+  same as T69b in s336/s337): flipped to `[x]` as housekeeping at session start; no code change.
+- s342 T20 (partial): S09 far row re-solved against the original's screen boxes (snowman x115-175
+  top 392; cloth x327-427 y315-342 post foot 422; gift x427-485 y395-450; bauble x657-719 y437-499;
+  bauble264 x97-175 y417-525) with the real camera matrices (out/s342-probe.js dumps screen boxes,
+  skipping Sprites - the withLabel halo inflates Box3; depth from the foot ray, scale from screen
+  height at the new depth). New: snowman [-2.3,0,-15.8] s1.2, banner [1.77,0,-71.7] s2.58,
+  gift [3.57,0,-36.4] s1.7, bauble [6.05,0,-16.0] s0.96 / 264 [-1.68,0,-13.5] s1.455. Verified on
+  258/264 stills: snowman/gift/bauble land on the original's boxes. The banner cloth matches in
+  width/height but sits ~65 px LOW: on flat snow a standing object's foot projects no higher than
+  the horizon (asymptote), and the original's banner (all of it above horizon 0.30) stands on a
+  rise - accepted as residual, a mound or a y-lift would float it or risk sits.
+- s342 T20 (partial): S10 pose nudges typed but NOT verified yet (compare not re-run): crouch
+  333 0.8->0.68 + lean -0.06->0.12 + arms down (the 40-deg carve crouch), spin tuck 348 0.42 /
+  351 0.55 / 354 0.62 (old 0.6-0.7 left the white trouser column the outside flag named), headTurn
+  348 1.35 / 351 1.5 / 354 -1.35 (old +1.9 at 351 showed the headphone cup and a muzzle sliver from
+  behind; keys say chest 170 face away at 351). posture was 1.43 vs 1.23 at 348 - the deeper tuck
+  is also the posture fix.
+- s342: S08 lit-window misread closed: keys lit stocking [217,234] and BOTH panels show lit at 222/
+  231, crimson at 212/239 - no change needed.

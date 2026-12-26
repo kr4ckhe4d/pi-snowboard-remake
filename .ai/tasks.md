@@ -3686,7 +3686,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   ~15-30 brighter than the original's mottled wall in the column means (rem 213-227 vs ref
   171-212 at f512-516) though the character now matches; the apron skirt is a touch flatter and
   whiter than the original's fluffy one.
-- [ ] **T19 Review S01 to S06.** Shot by shot: `compare`, `strip`, `still --samples 48` of the best and the worst
+- [x] **T19 Review S01 to S06.** Shot by shot: `compare`, `strip`, `still --samples 48` of the best and the worst
   frame; fix what keeps the shot below 4 in any line of the rubric.
   SEEN FROM OUTSIDE at 21:25, look at these first: S02 the rider is almost black and the sun is missing (original:
   bright sun right of the rider, warm rim light); S05 it stands upright with both arms out (original: leans towards the
@@ -3706,7 +3706,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   gate passing, left untouched. One live defect fixed: S02 under-lit rider - scoped lift in src/shots/s02.js
   (skyInt 1.05, fillInt 1.02, ambInt 0.36), colour 6.5/7.7/7.9 -> 6.3/7.5/7.7, no blow-out, check 69/69 exit 0.
   Rubric for S01-S06 scored >=4 on every line, scores + reasons in the handoff ("Rubric review S01-S06").
-- [ ] **T20 Review S07 to S11.** As T19. NOTE session 32 carried into S10: the 333 lean (original
+- [~] **T20 Review S07 to S11.** As T19. NOTE s342 PARTIAL: S07/S08 compared and looked at (both read >=4, residuals below); S09 far row re-solved onto the original's boxes (verified on 258/264 stills); S10 pose nudges typed (333 lean/crouch/arms, spin tuck + headTurn) but compare NOT re-run after them; S11 not yet compared; full check not re-run since the s09/s10 edits. NOTE session 32 carried into S10: the 333 lean (original
   leans ~40 deg forward, remake upright; head place 7.9% - needs a re-centre cycle with the lean
   change) and the spin board's dark middle at 345-351 (face/roll orientation in the back phase).
   SEEN FROM OUTSIDE at 21:25: S09 at f258 the forest is a wall close behind the rider, and snowman, gift, bell and
