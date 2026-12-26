@@ -2497,6 +2497,10 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
     Bell: light parts #bfa289 (yours #dcd1d2), middle #7c5442 (yours #92735c): darker and warmer, that is what makes it look like metal.
   - NEW, 26 December 18:15, seen in your picture f327: THE WREATH FLOATS, its shadow lies below it with a gap. No check saw it, my omission: `sits` now counts the wreath too (the lowest fiftieth
     of its needle points may be no higher than 0.5% of its height). Put it into the list of sunken things with 7.5% and give it its ring of snow like the others. All below tried in a copy.
+  - The rings are now part of `sits` (26 December 18:20, after the version whose rings all lay at the world's origin and nothing noticed): put them on the contract object as
+    `window.__film.rings`, one object per thing under the thing's name (your `lips` object as it is). Close things need their ring where they stand (middle at most 0.15 from the thing's
+    position, crest at least 0.012 above the snow, both times the scale). Tried: your version of 18:09 with the corrected position passes `touch`, `alike` and `labels`, no further darkening
+    of the rings is needed.
   - The wreath's look (f327, src/models/wreath.js): yours is made of thick dark cones like a hedgehog and its bows and word band are stuck through with them. The original has fresh green fir
     needles, picture colours #1e310e in the depth, #345722 in the middle, #a4ba8e at the points.
     Needles: 1900 tufts instead of 3200 cones. A tuft is a fan of 9 needles, each ONE triangle, spread over 1.1 rad to either side, 0.088 long in the middle and a quarter shorter outside, 0.010
