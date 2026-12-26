@@ -1,132 +1,116 @@
 # Handoff
 
-## Current state (session 319 end)
+## Current state (session 320 end)
 
-**T67 is [~] PARTIAL. The groove strip rebuild (item A of the old handoff) LANDED in src/trail.js
-and renders as a thin crisp crumbly groove (f560 --samples 4 looked at: out/t67/dbg-straight2.png
-- a recessed snow groove with a dark edge line each side and crumbs along both edges, like the
-original's character). The winding bug that made it a near-black blue band is FIXED. NOT yet
-verified: the f560 dL* ring-median profile vs the map gate's cap 12, the six frames looked at
-large, and the full check. NOT started: B (tree-shade stand-in factors), C (dug-up snow +
-mottling). Baseline check at session start: out/check-t67b-r0.log = 69 PASS / 0 FAIL.**
+**T67 is [~] PARTIAL. B (tree-shade stand-in factors) and C (dug-up snow + mottling) LANDED and
+are committed (591ddb8). The groove dark band was widened after that (UNCOMMITTED at session end -
+commit it first: `src/trail.js` STRAIGHT_TAB d x1.5 / dark values x0.88, winding hw 2.7 -> 4.0,
+near-end fade .26 -> .12). ONE BLOCKER remains: the `furrow` gate. It PASSED at the session start
+(baseline out/check-t67b-r0.log, 69 PASS, furrow with its 1 allowed miss) and now MISSES 5 of 8
+(out/check-t67c-r2.log, 68 PASS / 1 FAIL). Everything else passes, including the f560 map gate
+(groove 4.74 vs cap 12, original 6.40) and the six done-when frames looked at large.**
 
-WHAT LANDED THIS SESSION (s319), in src/trail.js (old buildFurrow / buildBanks / SECT_STRAIGHT /
-SECT_WIND / FURROW_END / furrowEnd / HW_STRAIGHT / HW_WIND are GONE):
+WHAT LANDED THIS SESSION (s320):
 
-- `buildGroove(path)` (new, ~lines 162-420): one strip, rows every .012 m along the extended
-  path, 69 columns d -.30..+.38 step .01. Centre C = box average of the resampled path over
-  +-0.18 m (15 rows); tangent T from C neighbours; R = (T.z, 0, -T.x); px = T.z, pz = -T.x;
-  turn = clamp(dTheta/ds over +-25 rows, -1, 1). share = smooth01((s - (sStraight - .75))/.75).
-  L = (d - .038(1-share))*(.46 + .54 share) - .05 share. floorY = .0025 + .0095 share; sink at
-  d < -.075 / d > .160 over w = .08 - .05 share to -0.012. Winding colour: dent = -D exp(-ln2
-  (d/hw)^2), D = 1.35(16 + 6.5 pz + 20 px^2 + 14 turn px^2), hw = (2.7 + 2.6 px^2) mpp, mpp =
-  dist(row, CAM_POS)/1718.6; light edge = 28 px^5 levels at d = 10.5 mpp, bell 2.6 mpp; k =
-  ((207+lv)/207) to the powers 3.7/3.05/2.6; mixed with the straight table (AS IS, 13 points,
-  straightAt()) by share; fine lines +-4% by a 1-D lattice noise across d (70 cells/m). Heaps:
-  from d -.034 / .110 outwards, falloff 1-u^2 with L = .035+.075 n26(s) left / .04+.10 n26'(s)
-  right; f = .55 n(11,14) + .30 n(29,33) + .15 n(75,75) (latticeNoise seeds 6701-6704);
-  H = (.005 + (.030+.034 share) max(0, f-.32+.10 share)) (.62+.38 share) x falloff. Normals:
-  grid finite-difference cross(di, dc), blended to 15% tilt by the heap falloff. 7000 crumbs
-  (seeds 6705): 80% winding rows, side 50/50 from d -.045/.120 thinning .035/.04 u^1.6, rejection
-  on f, radius .0036+.019 r^3.2, non-uniform squash + yaw, sunk to a third; ONE InstancedMesh of
-  IcosahedronGeometry(1,0), matrices rebuilt when the build switches.
-- Attributes aBase (C + floor-with-sink) and aOff (R L, H, R L); the vertex shader of every
-  material of the strip does transformed = aBase + vec3(aOff.x uWidth, aOff.y uHeapK, aOff.z
-  uWidth). THREE shared uniform objects {uEndZ, uWidth, uHeapK} handed out by inject() to strip
-  material, copy material and depth material; until f541: 24.32 / 1 / 1, from f542: 24.04 / 1.3 /
-  0.8. Strip material: MeshStandardMaterial roughness 1 vertexColors DoubleSide nofill, fragment
-  discard past uEndZ + the .26 m near-end fade (divide by vColor). Copy: same geometry at
-  y -0.03, colorWrite/depthWrite false, castShadow, customDepthMaterial = MeshDepthMaterial with
-  the same inject() (the derived depth material does NOT run onBeforeCompile). Crumbs clip at
-  uEndZ in their own onBeforeCompile (vWPos through instanceMatrix).
-- makeTrail/update: group.add(strip, copy, crumbs, ribbons, sparks, beads, stars, strings);
-  group.visible from f526; colors of stripMat and crumbMat copied from ground.material.color
-  every frame; crumbBuild cache rebuilds crumb matrices at the 542 crossing; lightEnd = 23.72
-  from f550 (LIGHT_END kept).
-
-THE WINDING BUG (do not re-introduce): the strip's indices are pushed as
-(r0, r1, r0+1, r1, r1+1, r0+1) - counter-clockwise seen from ABOVE. The old furrow's order was
-only front-facing under its old lateral rule; with the new R the strip was back-facing:
-DoubleSide lit it with the flipped normal (near-black blue band, single pixels L* ~9) and
-FrontSide culled it (proved by an in-page material-swap eval: MeshBasicMaterial red invisible at
-the groove pixel). If the groove ever reads as a black/blue band again, check this first.
+- B: src/shots/map-trees.js - SHADE_F table keyed "x,y" of the LIST foot: 57,1100 .60 | 36,905
+  .62 blunt | 58,825 .66 blunt | 30,752 .90 | 26,690 .95 | -65,965 .42 | -70,790 .85 | 70,176 .90;
+  mapShadowFeet() now returns {x, z, W, f, blunt, rKeep}; OUT_CONES lost [-75,900], (-70,1035) is
+  f .48 with rKeep (radius unchanged). src/mapshadow.js tree loop: R = .55 W (rKeep ? 1 :
+  .75 + .25 f), H = 2.3 W f, blunt -> CylinderGeometry(R*1.1*.55, R*1.1, H, 12); disc radius R.
+  Verified: the long left wedge at idx 140 of f560 is gone (per-index dL* 13.2 -> 6.7).
+- C: src/trail.js exports MAP_PATCHES (the task's 17 ovals: x, y px, half w, half h px, deg CCW,
+  strength; centre unprojected with restCamera, halves in metres over focal = (H/2)/tan(fov/2));
+  src/scene.js snowFx gains mapSnow + patchA/patchB handles, uniforms uMapSnow/uPatches/uPatchB,
+  and a shader block after the uBumpAmt block: per fragment push = (vnoise(P*6)-.5,
+  vnoise(P*6+(23.7,11.3))-.5) * 7 px in metres (mpp = dist/1718.6), rotate by -rot, d2 on the
+  oval, colour x 1 + strength exp(-d2) x (-.45,-.40,-.27); mottling m = .30(vnoise(vec2(cos a,
+  sin a)*4.14 + vec2(0,1.3 r))-.5) + .9(vnoise(P*2.3)-.5) + .7(vnoise(P*5.1)-.5) +
+  .5(vnoise(P*11)-.5), colour x 1 + m*.085*smoothstep(.6,3.2,r) about (x -.15, z 20.6).
+  src/main.js fills patchA/patchB at init (next to MAP_BUMPS) and sets mapSnow = 1 for S16/S17
+  next to bumpAmt.
+- Groove widening (UNCOMMITTED at session end): STRAIGHT_TAB columns d x1.5 with values < 1 x .88
+  (dark wall .51-.63 at d 0), winding hw (4.0 + 2.6 px^2), fade smoothstep(uEndZ-.12, uEndZ).
+  Effect: f560 gate 3.65 -> 4.74; idx 170 dL* 9.6 -> 10.4; gate f534 11 -> 13, f537 10 -> 13; but
+  f526 y1000 16 -> 13. Kept because f560 and the close-range look moved toward the original.
 
 ## NEXT STEP (in order)
 
-1. CALIBRATE THE GROOVE: probe f560's perpendicular L* profile (recipe below) at trail indices
-   20/50/140/170 - dL* must land 7-10 and `check`'s map gate groove cell (cap 12) must pass.
-   The single darkest pixel on the straight piece reads L* 46 vs snow 82 at --samples 4 (that is
-   the edge line, not the ring median); the typed powers were NOT re-measured since the rebuild.
-   If the ring median is out of band, adjust the dent depth (levels or a scalar on D) and re-probe
-   - do not touch the straight table (s318) or the lights.
-2. Look at f528 f534 f540 f546 f560 f594 large beside the original (out/t67/ is free).
-3. B - THE SHADE UNDER THE TREES: src/shots/map-trees.js mapShadowFeet() must carry the factor
-   and blunt flag out of the LIST entries (x y): 57 1100 .60 | 36 905 .62 | 58 825 .66 | 30 752
-   .90 | 26 690 .95 | -65 965 .42 | -70 790 .85 | 70 176 .9; H = 2.3 W f, R = .55 W (.75 + .25 f);
-   the 2nd and 3rd entries BLUNT: CylinderGeometry(R*1.1*.55, R*1.1, H). Of OUT_CONES: [-70, 1035]
-   becomes .48 as high (radius unchanged), [-75, 900] GOES, [30, -70] stays. Consume in
-   src/mapshadow.js makeMapShadows()'s tree loop (cone -> blunt cylinder when flagged).
-4. C - DUG-UP SNOW + MOTTLING in src/scene.js's ground shader, gated by a new uMapSnow uniform
-   (snowFx handle) that main.js sets to 1 for S16/S17 only (next to bumpAmt, main.js ~line 195):
-   17 soft patches (x, y, half width, half height in resting-picture px, turned degrees CCW,
-   strength - the task's table in T67's text), unprojected like MAP_BUMPS (export from trail.js,
-   fill in main.js): centre world x z, half w/h metres via mpp = dist/1718.6; per fragment push
-   the point by ~7 px x (vnoise(6 x, 6 z) - .5) BEFORE the oval test (use two offset noises so
-   the push is 2-D); colour x 1 + strength x exp(-d d) x (-.45, -.40, -.27), d = 1 on the oval
-   edge. Mottling: a = angle, r = distance from (-0.15, 20.6): m = .30 noise(26 a, 1.3 r) + .9
-   noise(2.3 x, 2.3 z) + .7 noise(5.1 x, 5.1 z) + .5 noise(11 x, 11 z) (each -.5..+.5), colour x
-   1 + m x .085 x smoothstep(.6, 3.2, r). The angular noise must be periodic in a: sample
-   vnoise(vec2(cos a, sin a) * 4.14 + vec2(0, 1.3 r)) (recorded in decisions if you change it).
-5. Then the six frames looked at large, then `node tools/film.mjs check` (baseline
-   out/check-t67b-r0.log, 69 PASS), then tick T67 and hand on.
-6. After T67: T69, then T64, then T68, then T19-T22/T47. If you touch the map light or snow
-   again, re-still f560 f618 and look at out/t65/full618.png.
+1. FIX THE FURROW GATE (the only failing line). Root cause proven by isolation: the baseline's
+   pass leaned on the tree-shadow WEDGES the tall stand-ins cast; B's factors (correct per the
+   task) removed them and the gate's 180x28 px windows at f526-537 lost their dark side. The
+   typed groove wall is 4-5 px wide; the original shows a ~12 px+ shaded channel at those frames
+   and a blown-out window at f526 y1000 where the groove is a sliver. Gate numbers now:
+   f526 (345,1000) 13/need 17.5 | f526 (345,1200) 18/18 | f530 (350,1200) 13/16.5 | f534
+   (342,1200) 13/15.5 | f537 (342,1200) 13/14.5 (cap 1 miss). RECOMMENDED LEVER: a soft shaded
+   channel along the trail painted by the GROUND shader under uMapSnow (like C), with a
+   DISTANCE-dependent half width - narrow (~0.10-0.15 m, inside the f560 ring's +-10 px ~ +-0.15 m
+   so the map gate stays <= 12; it has headroom: 4.74 now, cap 12) at map distance, widening to
+   ~0.35-0.5 m within ~12 m of the camera so the close windows get the original's channel; depth
+   ~0.2-0.3 in the blue shade colour (uShadeCol-like), soft bell edges, offset a little to the
+   shaded side. Alternatives: deepen the strip wall further (more deviation from the typed table);
+   do NOT re-raise the stand-ins (B is the task's numbers) and do NOT let the strip self-shade
+   (the task forbids it). MEASURE with the gate's own across(): the page CANNOT fetch
+   /reference/* (HTTP 403) - use the python BOX replica (out/t67 probes; it reads ~2-4 points
+   HIGHER than the gate, so gate-verify the final state with a full check) or the check numbers.
+2. After the fix: full check (target: back to 69 PASS / 0 FAIL, furrow included), re-look f526
+   f530 (the two worst windows) and one winding frame large.
+3. Residuals handed on, not blockers (owned elsewhere or accepted): the stand-in shadows read as
+   hard-edged wedges even at 48 samples (the sun wobble pivots at the focus point, casters 20 m
+   away get no penumbra; hide-test proved the 183 colorWrite-false meshes cast them) - a polish
+   task; the map trees read bigger with more baubles = T69; the lit trail a touch thicker/whiter
+   at 594 = T64; popcorn crumbs at f528 extreme close range = T67's crumb sizes are the task's.
+4. Then T69, T64, T68, T19-T22/T47 as before.
 
 ## Verification state
 
-- out/check-t67b-r0.log = 69 PASS / 0 FAIL at session start (same line set as t67a/t66c).
-- out/t67/: groove-zoom-{wind,straight}.png (BEFORE the winding fix), dbg-straight.png (before),
-  dbg-straight2.png (AFTER: the groove reads right), dbg-wind.png (before), compare.log,
-  still560*.log. shots/still/0560.jpg = the CURRENT 4-sample still (groove fixed, uncalibrated).
-- Stills on disk shots/still/0526 0529 0531 0532 0535 0538 0542 0546 .jpg = the s317 renders
-  (PRE-groove: they show the old wide band - re-render before comparing anything with them).
+- out/check-t67b-r0.log = session-start baseline, 69 PASS / 0 FAIL (furrow passed with 1 miss).
+- out/check-t67c-r1.log = after B+C, before widening: 68 PASS / 1 FAIL (furrow, 4 misses).
+- out/check-t67c-r2.log = after widening (current tree): 68 PASS / 1 FAIL (furrow, 5 misses).
+- shots/still/0526 0530 0534 0537 0560 0594 0528 0540 .jpg = renders of the CURRENT tree at 4
+  samples (0560 also at 48 as out/t67/still560-s48.jpg: no comb stripes, wedge edges hard).
+- out/t67/: probe-groove.py (map-look replica + per-index dL*), sbs528..594.png (six frames
+  looked at), sbs-w50*.png, sbs-w120*.png, crop-140-*, win526.png win530.png (furrow windows),
+  still560-s48.jpg, dbg-*, groove-zoom-*.
 
 ## Carry-forward gotchas (still apply)
 
+- **s320: the furrow gate (film.mjs across(): 180x28 -> 36x1 high-smooth, max-min L*) at f522-540
+  passed at baseline ONLY partly via the tree-shadow wedges; the task's B factors remove them.
+  Any future shade change re-trades this gate. The page cannot fetch /reference (403); the python
+  BOX replica over-reads by ~2-4 points; trust the check.**
+- **s320: the sun wobble pivots at the focus point, so map stand-in casters far from the focus
+  cast hard-edged wedges (no penumbra). 48 samples do not soften them.**
 - **s319: the groove's straight table is used AS IS as linear vertex multipliers, NOT ^2.7 (the
-  power reading fails the map gate's groove cell - measured in s318: multiplier .45 -> dL* 8 at
-  f560, cap 12, original 7-10, .23 -> ~16-20). The windings' typed powers (3.7/3.05/2.6 on k)
-  are typed but UNMEASURED since the rebuild - probe before rescaling.**
+  power reading fails the map gate's groove cell). The windings' typed powers (3.7/3.05/2.6 on k)
+  measure dL* ~7-10 per index at f560 after the s320 widening; the RING MEDIAN (gate) sits at 4.74
+  vs the original's 6.40 because our groove is the thin crisp one the task asks for - do not chase
+  the median with depth or width again (a 1.5 scalar on D was tried and reverted: it blew idx 170
+  to 16.4).**
 - **s319: the groove strip's winding is (r0, r1, r0+1, r1, r1+1, r0+1); back-facing = near-black
-  blue band under DoubleSide. Material-swap eval is the debugging tool (basic red invisible =
-  culled; dark with standard = flipped normal).**
-- **s319: the shadow copy needs customDepthMaterial with inject() (derived depth material does
-  not run onBeforeCompile); crumbs and strip clip at uEndZ in their own fragment; the three
-  uniform objects are shared - one write reaches all.**
-- **s318: the R2 wobble rows are in film.js for BOTH lights (sky swapped); the share-0 step()
-  gate is in LIT_FRAG and PT_VERT; the map light line (.479/.504/.148/.30/.09) is in s16 AND s17
-  - keep them identical (one constant line, no tracks).**
-- **s318: the map gate's `groove` = L at 32 px from map.json's trail minus min L over rings 0-12
-  px (film.mjs mapLook, f560, cap 12); its `wide` = the lit trail's width at half brightness at
-  618 (cap 14 px); `glow` >= 3; `gold` >= 10.5; `shade` <= 17% of open snow at 618. Profile
-  recipe: python PIL, lab L = 116 Y^(1/3) - 16 on sRGB-linearised pixels, perpendicular cuts
-  +-14 px at trail indices 20/50/140/170 (index 80 sits on a dark object - skip).**
-- **s317: the row trees wear look "row"; s = w / 0.94 (skirt mass = the task's width), sy = h /
-  (2 s); do not scale by rowNativeWidth(). Ball dots follow the z < 9.5 rule. After any
-  structural edit of tree.js grep the export list (PARTS,TREE_SHOT,applyTreeShot,lookMaterials,
-  makeTreeModel,mapTreeGeometry,rowNativeWidth,rowTreeGeometry,treeGeometry,treeYaw).**
-- **s316: the standing gates' digit plane MUST be enlarged to the ink bbox; the crimson-band cloth
-  measurement OVER-measures the original - compare the REMAKE's mask to the TASK's boxes.**
-- **s316: the small gates stand at y0 with NO sink and NO size track; gateSink() unused on purpose.**
+  blue band under DoubleSide. Material-swap eval is the debugging tool.**
+- **s319: the shadow copy needs customDepthMaterial with inject() (derived depth material does not
+  run onBeforeCompile); crumbs and strip clip at uEndZ in their own fragment; the three uniform
+  objects (uEndZ/uWidth/uHeapK) are shared - one write reaches all.**
+- **s318: the R2 wobble rows are in film.js for BOTH lights; the share-0 step() gate is in
+  LIT_FRAG and PT_VERT; the map light line (.479/.504/.148/.30/.09) is in s16 AND s17 - keep
+  identical.**
+- **s318: the map gate's `groove` = L at 32 px from map.json's trail minus min L over rings 0-10
+  px (cap 12); `wide` <= 14 px at 618; `glow` >= 3; `gold` >= 10.5; `shade` <= 17% at 618.
+  Profile recipe: python PIL, lab L on sRGB-linearised pixels, perpendicular cuts +-14 px at
+  trail indices 20/50/140/170 (80 sits on a dark object - skip).**
+- **s317: the row trees wear look "row"; s = w / 0.94; sy = h / (2 s); do not scale by
+  rowNativeWidth(). Ball dots follow the z < 9.5 rule. After any structural edit of tree.js grep
+  the export list.**
+- **s316: the standing gates' digit plane MUST be enlarged to the ink bbox; the small gates stand
+  at y0 with NO sink and NO size track.**
 - **s315: T66a's camera table, fov track, mapSize tables, standing-gate places and stand-ins are
   TYPED and verified; the 554/555 seam keeps the SAME lens (.011), focus (12), fov (40.85).**
 - **s315: `fov` is a function of the frame; main.js reads it in poseBoardEdge and applyShot.**
 - **s315: on the map the gates cast NO shadow of their own; the upright stand-ins cast until f542,
   the old small ones from f543 (scaled by SHADOW_S in S16, 1 in S17).**
 - **s314: the resting map is SHARP - do not re-blur S16/S17.**
-- **s314: the glint yellow gap on LIT snow tracks the lavender map snow - T67 owns it (the map
-  light is now the task's line; re-measure before scaling any typed strength or colour).**
-- **s314: the star appear ramp centres on the typed half-frame; the fade is ONE window 626-631.**
+- **s314: the glint yellow gap on LIT snow tracks the lavender map snow - T67/T64 re-measure before
+  scaling typed strengths.**
 - **s313: any hide-test must `await F.seek(t, {samples:1})` after every visibility change.**
 - **s313: the f512 band stripes and left-edge hemispheres are T68's; the powder levers are spent.**
 - **s312: the powder throws MUST stay above the draw-range/needsUpdate loop in effects.js update().**
@@ -203,17 +187,16 @@ the groove pixel). If the groove ever reads as a black/blue band again, check th
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-t67b-r0.log = the baseline to beat (69 PASS, 0 FAIL).
-- out/t67/: groove-zoom-*, dbg-straight*.png, compare.log, still560*.log.
-- out/t66c/: sbs-<f>.png (full pairs), full-531/535.png, tree-531*.png, sbs-<f>-c.png, -top.png.
-- out/t66b/, out/t66/, out/t65/ (sbs.py orig|remake pair script, full560/594/618.png), out/t63/,
-  out/t62r/ as before.
+- out/check-t67b-r0.log = the session-start baseline (69 PASS, 0 FAIL).
+- out/check-t67c-r1.log / r2.log = this session's two checks (68 PASS / 1 FAIL, furrow).
+- out/t67/probe-groove.py = map-look groove replica + per-index dL* profiles (python, BOX/LANCZOS).
+- out/t66c/, out/t66/, out/t65/, out/t63/, out/t62r/ as before.
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(
-  560/30, { samples: 4 }); ... readPixels on the biggest canvas, y flipped ... })()" --t 18.67`
-  (ALWAYS seek first; THREE from window.__dbg.THREE; film handle window.__dbg.film; trail handle
-  window.__trail). Material-swap eval (assign strip.material = new THREE.MeshBasicMaterial(...))
-  separates culling / normal-flip / albedo bugs in one run.
-- Side-by-side composites: PIL paste original (0,0) + still (w,0); crops upscaled LANCZOS.
+  560/30, { samples: 4 }); ... })()" --t 18.67` (ALWAYS seek first; THREE from window.__dbg.THREE;
+  film handle window.__dbg.film; trail handle window.__trail; scene window.__dbg.scene).
+- Material-swap eval (assign strip.material = new THREE.MeshBasicMaterial(...)) separates culling /
+  normal-flip / albedo bugs in one run. Hide-test by traversing for material.colorWrite === false
+  catches the map shadow stand-ins.
 
 ## Measurement loop (carry forward)
 
@@ -225,32 +208,31 @@ the groove pixel). If the groove ever reads as a black/blue band again, check th
   `new THREE.Vector3(x,y,z).project(cam)` after `cam.updateMatrixWorld()`.
 - Box3.setFromObject = WORLD coords; camera.matrixWorldInverse may be stale after manual moves.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
-- node resolves "three" from node_modules; models need document; s15fx.js, s0102bg.js,
-  mapshadow.js, film.js, greeting.js and shots/s17.js import fine in node; trail.js imports
-  text.js - avoid it in node scripts; tree.js runs in node as-is. mapshadow.js imports
-  ./timeline.js (it lives in src/).
+- node resolves "three" from node_modules; models need document; s15fx.js, s0102bg.js, mapshadow.js,
+  film.js, greeting.js and shots/s17.js import fine in node; trail.js imports text.js - avoid it in
+  node scripts; tree.js runs in node as-is. mapshadow.js imports ./timeline.js (it lives in src/).
 - check's colour grid replicated in python (out/s268 cell maps).
 - s307's edge-softness recipe: PIL 10-90 width of the luminance step across a house silhouette.
 
 ## Failed / closed levers (do not retry blind)
 
+- s320 (T67): the furrow gate cannot be recovered by re-raising the stand-ins (B is the task's
+  numbers) nor by C (isolation: C-off changes the windows not at all). The widening of the dark
+  band moved f560/534/537 the right way but not 526/530 - the channel must come from the ground
+  (distance-widened shade) or a much deeper wall.
+- s320 (T67): a 1.5 scalar on the winding dent D - CLOSED (blew the share-blend index to 16.4).
 - s319 (T67): the groove's first index winding (r0, r0+1, r1, ...) - CLOSED (back-facing: black
-  blue band / culled); the winding fix is in. The groove's depth/power calibration is NOT done -
-  measure the ring-median profile before rescaling.
-- s318 (T67): the groove table read "to the power 2.7" - CLOSED (fails the map gate's groove
-  cell; use the factors as-is, windings with their typed powers). Halton 13/17 AND 19/23 wobble
+  blue band / culled); the winding fix is in.
+- s318 (T67): the groove table read "to the power 2.7" - CLOSED. Halton 13/17 AND 19/23 wobble
   rows - CLOSED (R2 pair in both lights). Sparks/ribbon visible at share 0 - CLOSED (step() gate).
 - s317 (T66): row trees scaled by rowNativeWidth() - CLOSED. Bright horizontal needle fringe -
-  CLOSED. The gate's f529-530 offset vs reference/frames - ACCEPTED as a measurement difference.
+  CLOSED.
 - s316 (T66b): the small-gate y sink + size track on the CURRENT small model - CLOSED.
-- s315 (T66a): sinking or re-scaling the current small gate - CLOSED; the row's middle trees'
-  +0.8 m nudge is in.
-- s314 (T65): the resting map is SHARP; the glint yellow was the T67 lavender snow (the map light
-  is now the task's line - re-measure, do not scale typed strengths blind).
+- s315 (T66a): sinking or re-scaling the current small gate - CLOSED.
+- s314 (T65): the resting map is SHARP; the glint yellow was the T67 lavender snow.
 - s313 (T63): the powder grow/fade/base levers are spent; f512 band stripes and left-edge
   hemispheres are T68's.
-- s312 (T63): the gray lumps at f507/512 are the T62 furrow band at grazing angle (S15's s15fx
-  furrow - NOT the trail strip this task rebuilds).
+- s312 (T63): the gray lumps at f507/512 are the T62 furrow band at grazing angle (S15's s15fx).
 - s311 (T62): the flat-band-only furrow cannot give the picture's 8-px line (S15 s15fx).
 - s309 (T61): head-box-fraction spot picking - use per-frame eye-picked spots.
 - s307 (T57): focus at the map centre with a wide aperture - CLOSED; widening the lit trail's

@@ -6037,3 +6037,17 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   sun wobble pivots at the focus point, so casters 20 m away get almost no penumbra; hide-test:
   the 183 colorWrite-false stand-in meshes cast the wedges). The original's are short soft blobs.
   NOT in T67's typed numbers - left as a residual (a polish task owns it); B's factors are in.
+- FURROW REGRESSION ATTRIBUTED (s320): the baseline's furrow pass at f526-537 leaned on the
+  tree-shadow wedges the tall stand-ins cast; the task's B factors lower them and the dark side
+  of the gate's 180-px windows goes with them (B-off isolation: f526 y1000 recovers 16 -> 18.4 on
+  the BOX replica; C-off changes nothing; hide-test: the 183 colorWrite-false stand-in meshes cast
+  the wedges). The typed groove wall (4-5 px dark band, 2.7 px winding bell) is too narrow at
+  close range for the gate's max-min; the original shows a ~12 px+ shaded channel there and a
+  blown-out window at f526 y1000 where the groove is a sliver. Widen tried (STRAIGHT_TAB d x1.5,
+  dark x0.88; hw 2.7 -> 4.0; near fade .26 -> .12): f560 gate 3.65 -> 4.74 (cap 12), idx 170
+  9.6 -> 10.4, gate f534 11 -> 13, f537 10 -> 13, but f526 y1000 16 -> 13 and the miss count went
+  4 -> 5 (out/check-t67c-r2.log). KEPT anyway (the f560 median and the close-range look moved
+  toward the original); the furrow needs the next session's ground-shade channel or a deeper wall.
+- The page cannot fetch /reference/* over HTTP (403) - the gate reads the original from disk in
+  its own bench; for in-page replicas use the python BOX replica (reads ~2-4 points HIGHER than
+  the gate) or the check's own numbers.

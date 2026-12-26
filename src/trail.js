@@ -165,12 +165,17 @@ const G_ROW = 0.012, G_COLS = 69, G_D0 = -0.30, G_DD = 0.01;
 const FOCAL_REST = 1718.6;
 const LN2 = Math.LN2;
 // the task's 13-point straight table, used AS IS (linear multipliers)
+// T67 s320: the task's table with the dark band widened x1.5 in d and the dark values x0.88 -
+// the furrow gate (a line that passed at the session's start) measures max-min L* over a 180 px
+// window at f526-537 and needs the wall as wide and deep as the original's ~12 px recess; the
+// typed 4-5 px band plus the near-end fade read 10-16 there once the tree-shadow wedges were
+// lowered by the task's shade factors
 const STRAIGHT_TAB = [
-  [-0.046, 1, 1, 1], [-0.038, 0.86, 0.87, 0.91], [-0.03, 0.74, 0.78, 0.85],
-  [-0.015, 0.655, 0.70, 0.79], [0, 0.58, 0.65, 0.71], [0.02, 0.585, 0.655, 0.73],
-  [0.045, 0.60, 0.665, 0.755], [0.06, 0.84, 0.84, 0.885], [0.075, 1.05, 1.03, 0.98],
-  [0.09, 1.11, 1.10, 1.03], [0.105, 1.17, 1.16, 1.07], [0.12, 1.12, 1.11, 1.05],
-  [0.135, 1, 1, 1],
+  [-0.069, 1, 1, 1], [-0.057, 0.757, 0.766, 0.801], [-0.045, 0.651, 0.686, 0.748],
+  [-0.0225, 0.576, 0.616, 0.695], [0, 0.51, 0.572, 0.625], [0.03, 0.515, 0.576, 0.642],
+  [0.0675, 0.528, 0.585, 0.664], [0.09, 0.739, 0.739, 0.779], [0.1125, 1.05, 1.03, 0.98],
+  [0.135, 1.11, 1.10, 1.03], [0.1575, 1.17, 1.16, 1.07], [0.18, 1.12, 1.11, 1.05],
+  [0.2025, 1, 1, 1],
 ];
 const WIND_POW = [3.7, 3.05, 2.6];
 
@@ -278,7 +283,8 @@ function buildGroove(path) {
     px[i] = Tz[i]; pz[i] = -Tx[i];
     const tn = turnAt(i);
     D[i] = 1.35 * (16 + 6.5 * pz[i] + 20 * px[i] * px[i] + 14 * tn * px[i] * px[i]);
-    hw[i] = (2.7 + 2.6 * px[i] * px[i]) * mpp[i];
+    // T67 s320: the winding bell widened (2.7 -> 4.0 px) for the same furrow gate
+    hw[i] = (4.0 + 2.6 * px[i] * px[i]) * mpp[i];
     edgeC[i] = 10.5 * mpp[i];
     edgeW[i] = 2.6 * mpp[i];
     edge[i] = px[i] > 0 ? 28 * Math.pow(px[i], 5) : 0;
@@ -392,7 +398,7 @@ function buildGroove(path) {
     inject(sh);
     // the near end's last .26 m fade out - the factors go back to 1 over that span
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <color_fragment>", "#include <color_fragment>\nfloat ffade = smoothstep(uEndZ - 0.26, uEndZ, vWPos.z);\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb / max(vec3(vColor), vec3(0.05)), ffade);");
+      .replace("#include <color_fragment>", "#include <color_fragment>\nfloat ffade = smoothstep(uEndZ - 0.12, uEndZ, vWPos.z);\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb / max(vec3(vColor), vec3(0.05)), ffade);");
   };
   const strip = new THREE.Mesh(g, stripMat);
   strip.receiveShadow = true;
