@@ -1,56 +1,68 @@
 # Handoff
 
-## Current state (session 296 end)
+## Current state (session 297 end)
 
-**T54 is PARTIAL [~]. Session 296 opened all eight unopened 6x sheets (dw528B/C, dw532B/C,
-dw594A/B, dw618A/B), listed the per-row differences, and fixed the biggest ones in
-src/models/mapthings.js: the BIG gate digits (Liberation Sans 800 instead of Montserrat 800,
-plane width DERIVED from the texture aspect instead of a fixed 1.55 that stretched the ink 1.3x,
-height 0.295 fitted to the original's 196 px of 1280 at f528, 0.07em letter spacing, y 1.391),
-the wreath leaves (merged out of the InstancedMesh into ONE non-indexed geometry - the
-instanced mesh and the first merge both drew nothing at first because r187 has no geometry.count
-getter; deeper green k=(0.46+0.30rnd), cones 4.2-7.4 long), stocking stars (8.6 whole span),
-snowman (scarf end moved out of the scarf group to hang in front of the body at model
-(5,13.2,15.4) - it had been at face height; eyes r1.6, nose r1.3, smile r0.7), bell body deepened
-to the probed original ([238,210,152]/[176,124,88]/[150,104,70] for y<9.6), gift bow loops pushed
-off the knot (offset 0.78*hl, folds 0.55*hl). check 68/68 at session start AND after all edits
-(out/check-t54-s296-base.log, out/check-t54-s296.log). shots/still/0618.jpg is CURRENT code;
-shots/still/0528 0532 0544 0553 0594 on disk PREDATE the wreath revert (they were rendered with
-the lifted + z-biased leaves) - RE-RENDER those five before the next look.**
+**T54 is PARTIAL [~]. Session 297: re-rendered the five stale stills (528 532 544 553 594 at 6 samples),
+regenerated out/t54b/boxes.json (box-eval.js) and all eighteen dw sheets (crop6.py), and looked at the
+changed rows: the big-gate digits at 528 match the original's ink width (556 vs 559 px) and the 532 gate
+matches in size and post place; 594B/618B/553B (stocking, bell, wreath, beanie), 594A (gates, gift,
+snowman, bauble), 528B and 532C looked at. Three findings, all left open and logged:**
 
-The wreath lower arc is STILL the bare core at map view. This session's attempts, all reverted:
-a +4 z-bias on the leaf bases with D.z + 0.3 (the lower leaves went end-on and fused into one
-smooth mass with rounded ends - worse), and a +6 lift of the whole model (the ring floated above
-the snow with a visible gap - worse). Probes this session: hiding the leaf mesh changes nothing
-below y 684; a red material draws at the top/side leaves but not below; the lower-half vertices
-exist (5440 below local y 20, no NaN); hiding the trail banks changes nothing. The ASCII map of
-the wreath box (out/ probe recipe in Diagnostic tools) shows leaf spikes at the top and sides,
-bare core from y ~656 down. UNTESTED levers for next time: aim the lower leaves up-and-out
-instead of out-and-down (D.y sign flip for sa < -0.3), or give the core torus a canvas alpha
-texture of leaf spikes so the silhouette is spiky everywhere, or displace torus vertices per
-leaf angle. Do NOT retry instancing, z-bias or the lift.
+1. **The wreath lower arc mechanism is PROVEN and the fix is BLOCKED by the gates.** Raycast through
+   the lower-arc pixels at f594 hits ONLY the core torus (front+back faces), never a leaf cone, while
+   the top-arc rays hit the merged cone mesh: from the steep map camera the lower leaves (aimed
+   out-and-down in the ring plane) hide BEHIND the tube's own top face; the smooth green arch on the
+   lower half IS the core torus seen from above. The original's lower arc is a smooth-silhouetted,
+   mottled darker-green mass (internal texture, not silhouette spikes). Four attempts were made and
+   REVERTED (radial spike displacement of the torus; per-vertex mottle paint; lower-arc leaf cones
+   sitting on the tube top face; knobbly clump tube k=0.62+0.38*|sin(19a+0.5)|^0.6 with push
+   1.4*sin^2): the clump version visibly improved the lower arc to a leafy ring (series
+   out/t54b/s297-wreath594.png) BUT `check` then failed shape (wreath at 534 x0.69 = a 3rd miss,
+   the gate allows 2) and sits (wreath 24% at 315-477). Cause: the map child's meshes are
+   per-mesh .visible inside a group-hidden group, and the sits/shape gates traverse meshes of
+   HIDDEN groups, so ANY change of the wreath map geometry changes boxes in unrelated shots.
+   The attempt is saved at **out/mapthings-wreath-s297.js**; src/models/mapthings.js is reverted to
+   the proven HEAD state and check is 68/68 again (out/check-t54-s297-revert.log).
+   **Next unlock, in this order: (a) make placeMapThings hide/show the map child per-MESH
+   (mesh.visible = false on every mesh when the group is hidden in non-map shots, true in S16/S17),
+   so shape/sits stop measuring it outside the map; (b) then re-apply the clump wreath from
+   out/mapthings-wreath-s297.js (keep the mottle, drop or keep the top-face cones by eye), and only
+   then look at the sheets again.**
+2. **The bauble's name is MIRRORED in the remake at map view** (out/t54b/s297-bauble594.png, 4x:
+   "Qwen3.7" reads backwards; the stocking's bent text on the same bentText() reads fine, so the bug
+   is in the bauble's bentText use or its placement, not in bentText itself). Untouched this session.
+3. **The house reads ~100 px lower and smaller than the original at f528/532** (dw532C, s297-house-grid.png:
+   original sign band at y ~393, remake at ~515), and the remake shows a ~28x17 px house-corner + foot
+   sliver at the left edge under the gate cloth at f528 where the original has clean snow. The house is
+   gated only from f534 on (keys 534-550), and the S16 mid-leg cameras (526-554) were fitted to the
+   banner widths only, so the house's screen path between 531 and 534 is unguided; at 553 the house
+   matches (dw553C). Diagnosed, NOT fixed: either retune the 531-534 camera leg or the house map
+   placement/scale times; risk: moving it moves the gated 534+ boxes.
 
-RESIDUALS / LEFT in T54 (in order):
-1. Re-render stills 528 532 544 553 594 (6 samples), regenerate out/t54b/dw* sheets with
-   out/crop6.py, look at the changed rows: digits at 528/532 (full-width stacks
-   out/t54b/s296-digits528.png shows the fitted digits), wreath at 594/618, snowman/gift/bell/
-   stocking at 594/618, and the house row (532C: eave snow rolls read as pearls vs the
-   original's continuous roll; windows read rectangular vs the original's arched - NOT touched
-   this session).
-2. Wreath lower arc lever (above).
-3. Then tick T54 and hand on to T55/T56/T57.
+Also established: **shots/still/0534.jpg on disk PREDATED the map house** (it showed the close-up
+house in S16) - the visibility toggle is correct (probe: at 530-540 only the mapThing child is
+visible under every named thing). Re-render any frame before judging it.
+
+RESIDUALS / LEFT in T54 (in order): (1) the per-mesh visibility toggle + wreath clump re-apply above;
+(2) bauble mirrored name; (3) house position/sliver at 528/532; (4) house row look: eave snow rolls
+read as pearls vs the original's continuous roll and the windows read rectangular vs the original's
+arched (532C, accepted look residual until now); then tick T54 and hand on to T55/T56/T57.
 
 Residual looks accepted earlier (do not re-open without a failing gate): house board unlit pale;
 snowman cap taller/pinker; bell holly flat flags + forked ribbon ends as thin spikes; gift tails
 as sticks; big-gate digits slightly larger/brighter than the original's; remake crisp vs the
-original's soft DoF map view (T57); the 2px magenta speck at the chimney ring = JPEG chroma.
-NEW accepted this session: the wreath lower arc (until the lever above lands); the snowman's
-zigzag ring edge (bent text over the ring); house eave pearls and rectangular windows (532C).
+original's soft DoF map view (T57); the 2px magenta speck at the chimney ring = JPEG chroma; the
+wreath lower arc (until the lever above lands); the snowman's zigzag ring edge (bent text over the
+ring); house eave pearls and rectangular windows (532C).
 
 ## What is done (history, newest first)
 
-- s296: T54 partial - sheets opened, digits/wreath/stars/scarf/bell/bow fixes above; check 68/68
-  twice; wreath lower arc levers tried and reverted with probes logged in decisions.
+- s297: T54 partial - stills re-rendered + sheets regenerated + rows looked at; wreath lower-arc
+  mechanism proven by raycast/ASCII map; clump-wreath attempt reverted after shape/sits failures
+  (map-child box leak through hidden-group meshes); bauble mirror text and house 528/532 offset
+  found and logged; check 68/68 at start and after the revert.
+- s296: T54 partial - sheets opened, digits/wreath/stars/scarf/bell/bow fixes; check 68/68 twice;
+  wreath lower-arc levers tried and reverted with probes logged in decisions.
 - s295: T54 partial - house/wreath/gift/big-gate/sign fixes; six stills; check 68/68 at start.
 - s294: T54 partial - the four remaining map models + the flat BIG 2027 gate + Roboto.
 - s293: T54 partial - mapthings.js frame + gate2026/gate2027/gift/snowman/bauble/stocking wired.
@@ -59,23 +71,35 @@ zigzag ring edge (bent text over the ring); house eave pearls and rectangular wi
 
 ## Verification state
 
-- check: 68/68 PASS at session start (out/check-t54-s296-base.log) and after all edits
-  (out/check-t54-s296.log).
-- Stills: shots/still/0618.jpg current; 0528 0532 0544 0553 0594 STALE (pre-wreath-revert) -
-  re-render before looking.
-- Sheets: out/t54b/dw{frame}{A,B,C}.png (original left / remake right per row, up to 6x) made
-  from the stills on disk - regenerate after re-rendering; boxes.json = screen boxes from
-  out/box-eval.js (regenerate after geometry moves); out/t54b/s296-*.png = this session's
-  probes/stacks (digits528, z618-snowman, z618-wreath); out/t54/ = s293 sheets.
+- check: 68/68 PASS at session start (out/check-t54-s297-base.log), FAIL shape+sits with the wreath
+  attempt (out/check-t54-s297.log), 68/68 after the revert (out/check-t54-s297-revert.log).
+- Stills: 0528 0532 0544 0553 0594 0618 all CURRENT (re-rendered at 6 samples on the reverted code,
+  except they were rendered while the wreath attempt was in for 594/618 - the revert does not change
+  those frames' wreath? it DOES: re-render 594/618 before any wreath look). 0534/0537/0540 etc. on
+  disk may be stale - re-render before judging.
+- Sheets: out/t54b/dw{frame}{A,B,C}.png regenerated from the re-rendered stills + new boxes.json;
+  out/t54b/s297-*.png = this session's probes/crops (digits528/532, full528/532, band528, leftedge528,
+  left528-pair, house532-pair, house532-534, house-grid, 534-zoom-pair, wreath594 x3, bauble594,
+  bauble618, baubletext); out/mapthings-wreath-s297.js = the reverted wreath attempt;
+  out/t54-s297-probe*.js = the raycast/ASCII/visibility probes.
 
 ## Carry-forward gotchas (still apply)
 
-- **T54/s296: SHEET COLOURS LIE for brightness - the 6x original is blurred and glowing: the
-  bauble probe matched within a few points per band while the sheet read "much darker". Trust
+- **T54/s297: the sits and shape gates traverse the meshes of HIDDEN groups (per-mesh .visible), so a
+  mapThing child whose GROUP is hidden still contributes its boxes in every shot: changing any map
+  model's geometry can fail gates in unrelated shots (s297: shape 3rd miss + sits 14 wreath rows).
+  Fix the toggle to per-mesh visibility BEFORE touching map geometry.**
+- **T54/s297: stills on disk can predate code changes (0534.jpg showed the close-up house in S16);
+  re-render a frame before judging it.**
+- **T54/s297: wreath lower arc = core torus top face from the steep camera; leaf cones there are
+  occluded by the tube body (raycast proof). The original's lower arc is smooth-silhouetted with
+  internal mottle, not spikes.**
+- **T54/s297: the bauble map name renders mirrored at map view while the stocking's bent text does
+  not - look at the bauble's bentText call/placement, not at bentText.**
+- **T54/s296: SHEET COLOURS LIE for brightness - the 6x original is blurred and glowing. Trust
   readPixels probes for colour, sheets for shape/size only.**
 - **T54/s296: r187 has NO geometry.count getter (undefined -> empty Float32Arrays and a
-  never-running loop). Read counts off geometry.attributes.position.count / index.count. The
-  wreath leaf merge hit this; every other .count in src/ is attribute-level and fine.**
+  never-running loop). Read counts off geometry.attributes.position.count / index.count.**
 - **T54/paint: paint() applies bg() (the backwards grading) itself - every paint callback returns
   DISPLAY rgb (0-255). A callback that returns bg(...) double-darkens to near-black. Merged
   vertex colours written by hand (the wreath leaves) are the same linear values setColorAt used.**
@@ -92,9 +116,8 @@ zigzag ring edge (bent text over the ring); house eave pearls and rectangular wi
   derives the plane from the texture aspect (never pass a stretched width/height pair).**
 - **T54/big gate: the cloth is 0.42 tall (Y0 1.15 Y1 1.57) - anything added to it (digits plane)
   must fit inside; textMat is transparent (a black band means an opaque plane or a black cloth).**
-- **T54/wreath: the lower-half leaves do not draw at map view with merged cones either (probes in
-  decisions s296); the core is repainted leaf green as the seen-colour lever. Do not darken it
-  again; do not retry instancing, z-bias or the lift.**
+- **T54/wreath: do not retry instancing, z-bias or the lift (s295/s296); the merged-cone lower arc
+  is occluded by the tube top (s297 raycast).**
 - **T54/map trees: the cushion shade's floors (0.46/0.66 split) and the inner ring's 0.80 mul are
   load-bearing; the spire needs 0.88 to read white; the needle fringe needs the middle length
   range. The olive MASS between the cushions is still sparse vs the original (T56).**
@@ -151,7 +174,8 @@ zigzag ring edge (bent text over the ring); house eave pearls and rectangular wi
   frames 141/378 no keys boxes; 526 only banner2027; keys f399 horizon 0.15; far boxes under
   `far`. Lit windows per thing in the old handoff - pick UNLIT frames for probes. banner2027 is
   LIT [508,525] - the digits glow in S15 from f508. map.json trail is PICTURE pixels (720x1280);
-  unproject with unprojectSnow for world.
+  unproject with unprojectSnow for world. S16 keys measure banner2027 only at 526/531 and the
+  things+house from 534 on.
 - Tree model: spruce firTip/quarter/notch pin the CLOSE model; GEO_CACHE keyed variant|lightsOut
   (geometry edits need reload); applyTreeShot scales the SHARED snowy/dark/glow/lit fir colours
   per shot (map look is NOT in its list). The map geometry is seeded 809/811.
@@ -182,21 +206,20 @@ zigzag ring edge (bent text over the ring); house eave pearls and rectangular wi
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-t54-s296-base.log and out/check-t54-s296.log (68/68 both ends of s296).
-  out/t54b/: dw{frame}{A,B,C}.png sheets (STALE for the five re-render-pending frames),
-  boxes.json, s296-digits528.png (original/remake digit stacks), s296-z618-snowman.png,
-  s296-z618-wreath.png, cmp*/ref*/z553-*; out/crop6.py (sheet builder, args = frame),
-  out/box-eval.js (screen boxes eval); out/t54/ = s293 sheets.
+- out/check-t54-s297-{base,log,revert}.log (68/68 at start, shape+sits FAIL with the wreath attempt,
+  68/68 after revert). out/t54b/: dw{frame}{A,B,C}..png sheets (CURRENT for the six frames),
+  boxes.json (CURRENT), s297-*.png probes/crops listed under Verification state, s296-*.png,
+  boxes.err; out/crop6.py (sheet builder, args = frame), out/box-eval.js (screen boxes eval);
+  out/t54/ = s293 sheets. out/mapthings-wreath-s297.js = the reverted clump-wreath attempt.
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(
   618/30, { samples: 1 }); const cv = document.querySelector('canvas'); const gl =
   cv.getContext('webgl2'); const px = (x,y) => { const b = new Uint8Array(4); gl.readPixels(x,
   cv.height-1-y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); return [b[0],b[1],b[2]]; }; ... })()"
   --t 20.6` (ALWAYS seek first in the same eval; readPixels y flipped; THREE comes from
   window.__dbg.THREE and must be declared inside the eval; JPEG stills can differ from live
-  reads by chroma artifacts). ASCII pixel maps of a box (G/R/./- classes) found the wreath
-  lower-arc missing faster than any sheet. Toggling visibility or swapping material inside eval
-  + re-seek works for locating what paints a pixel; hiding via visible=false can give FALSE
-  readings for additive things - capture references first.
+  reads by chroma artifacts). ASCII pixel maps of a box (classes by hue) found the wreath lower-arc
+  mechanism; raycast with a mesh-only list (filter isMesh, recursive=false) tells WHAT draws where -
+  but it hits colorWrite:false stand-ins too, so ignore first hits with ud=thingPart.
 - Side-by-side composites: PIL paste original (0,0) + still (w,0); pairs in one png read in a
   single tool call; 4x/6x edge crops upscaled LANCZOS (NEAREST for pixel truth).
 - STILL FILES ARE ZERO-PADDED (shots/still/0618.jpg) while reference/frames are NOT (618.jpg).
@@ -220,12 +243,14 @@ zigzag ring edge (bent text over the ring); house eave pearls and rectangular wi
 
 ## Failed / closed levers (do not retry blind)
 
+- s297: wreath clump/mottle/top-face-cone attempts - reverted: shape+sits gates measure the hidden
+  map child's boxes in every shot (per-mesh visible leak). Fix the toggle first, then re-apply from
+  out/mapthings-wreath-s297.js.
+- s297: judging frames from stills that predate the code change (0534.jpg) - closed.
 - s296: wreath lower-half leaves - merged cones draw the top/side leaves but not the lower arc;
   z-bias +4 / D.z +0.3 fuses them end-on into a smooth mass; +6 lift floats the ring; hiding the
-  leaf mesh or the banks changes nothing below y 684; vertices exist, no NaN. Next levers: aim
-  lower leaves up-and-out, or canvas alpha spike texture on the core, or vertex-displace the torus.
+  leaf mesh or the banks changes nothing below y 684; vertices exist, no NaN.
 - s296: sheet colour reads for brightness - closed as untrustworthy (bauble probe matched).
-- s295: wreath lower-half instanced leaves - three probe attempts exhausted before the merge.
 - s295: house board unlit colour - task-table pale kept; the original's mauve f553 read is blur +
   snow cover, not a different albedo. Sign lights at f594 (crimson + glow) - implemented.
 - s295: the 2px magenta speck at the chimney ring = JPEG chroma artifact; closed.

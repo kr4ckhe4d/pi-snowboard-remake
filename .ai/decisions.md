@@ -5483,3 +5483,18 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
 - s296 T54: big-gate digits in Montserrat 800 read 1.3x too wide (the plane stretched the ink
   texture: width 1.55 vs texture aspect ~3.7) and the lettering wrong (T15t: Liberation Sans is
   the original's); now width derived from the texture aspect, 0.295 high, 0.07em spacing.
+
+- s297 (T54): wreath clump-torus/mottle/top-face-cone attempt REVERTED although it visibly improved the
+  lower arc: `check` failed shape (wreath 534 x0.69 = 3rd miss) and sits (wreath 24% at 315-477) because
+  the sits/shape gates traverse the meshes of hidden groups (per-mesh .visible), so the map child's boxes
+  are measured in every shot. A line that passed at session start must not fail; the attempt is saved at
+  out/mapthings-wreath-s297.js and the file is back to the proven HEAD (check 68/68, out/check-t54-s297-revert.log).
+  The unlock for the next session is a per-mesh visibility toggle for the map child in placeMapThings.
+- s297 (T54): frames are judged only from stills re-rendered on the current code: shots/still/0534.jpg
+  predated the map house and showed the close-up house in S16, which sent me chasing a visibility bug
+  that does not exist (probe: only the mapThing child is visible under each named thing at 530-540).
+- s297 (T54): the house ~100 px low + left-edge corner sliver at f528/532 is left unfixed on purpose:
+  the house is gated only from f534 on and the S16 mid-leg cameras were fitted to the banner widths
+  only; moving the house or that camera leg risks the gated 534+ boxes. Diagnosed in the handoff.
+- s297 (T54): the bauble's mirrored name at map view is left for the next session (the stocking's bent
+  text on the same bentText reads correctly, so the fault is in the bauble's call/placement).
