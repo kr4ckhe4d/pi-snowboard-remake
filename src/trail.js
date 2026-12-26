@@ -500,11 +500,15 @@ export function makeTrail() {
   // `glow` the b* of rings 2-12 over ring 32, so the lever that raises glow without widening L is
   // hue, not gain: a more yellow, slightly brighter glow (less blue, more green) keeps the same
   // thin bright core but makes rings 2-12 clearly yellower than the snow.
-  const glow = litRibbon(path, 0.19, 0.06, [0.66, 0.66, 0.01].map(c => c * 1.9), 3.3, 3);
+  const glow = litRibbon(path, 0.12, 0.06, [0.66, 0.66, 0.01].map(c => c * 2.1), 3.2, 3);
+  // T29 s206: narrow bright glow keeps `wide` (the L half-max) thin but leaves rings 8-12 too
+  // pale for the b* glow floor. A second, WIDE but DIM saturated-yellow ribbon adds b* out at
+  // rings 8-12 (glow) without adding L at the peak, so `wide` stays narrow.
+  const glow2 = litRibbon(path, 0.28, 0.055, [0.66, 0.66, 0.01].map(c => c * 0.3), 1.7, 2);
   const bulbs = buildBulbs(path);
   const glitter = buildGlitter(path);
   const stars = buildStars(path);
-  group.add(groove, core, glow, bulbs, glitter, stars);
+  group.add(groove, core, glow, glow2, bulbs, glitter, stars);
   group.visible = false;
   let labels = null;
   const labelGroup = new THREE.Group();
@@ -522,7 +526,7 @@ export function makeTrail() {
     groove.material.opacity = smooth01((tf - 517) / 4);
     const share = trailShare(tf);
     const focal = (H / 2) / Math.tan((camera.fov * Math.PI) / 360);
-    for (const m of [core, glow]) m.material.uniforms.uShare.value = share;
+    for (const m of [core, glow, glow2]) m.material.uniforms.uShare.value = share;
     for (const p of [bulbs, glitter, stars]) {
       p.material.uniforms.uShare.value = share;
       p.material.uniforms.uTime.value = tf / 30;
