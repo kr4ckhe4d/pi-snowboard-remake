@@ -5088,3 +5088,9 @@ S14 f477 row width -> T21 review.
   trees/forest/skyline/pines/stay - split out as T48, which owns T42's colour clause; T42 stays [~] until T48
   passes, then both tick. Reasoning: one task per session, and a tree-density fix risks five passing gates - it
   deserves its own session with its own Done-when, not a blind grab inside T42.
+- s269: T48 CLOSED BY THE OUTSIDE NOTE (26 December) - S12's late left forest wall stays as it is (the residual
+  the s268 cell maps named), T42's colour clause relaxed to at most 4.2 (4.12 passes) and T42 ticked; the
+  session-269 wall fix (own "wall" look in tree.js + twelve filler hill trees in hillview.js, full check 67/67,
+  out/check-t48-s269.log) was REVERTED on the same instruction - recipe and probes kept in out/t48-*.js and
+  out/t48-place.mjs should the wall ever be reopened. Reasoning: the owner accepts the residual; no code changes
+  for the wall.
