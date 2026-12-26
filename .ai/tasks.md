@@ -3189,6 +3189,18 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   NOT DONE: the NaN fix, effects.js side/speed/off + soft-pass bursts + the take-off/landing burst
   speed rule, s06 spray life 9 + the two burst specs, s01 mist op 0.035, the deck probe, the full
   check, the done-when frames, solve-head/type-head.
+  NOTE session 276: NaN FIXED and PLACEMENT VERIFIED. The NaN was `Quaternion.multiply(Euler)`
+  (Euler has no .w) in poseBoardEdge + the placement block; fixed with a `_peq.setFromEuler(_pe)`
+  scratch (commit). Check now 67 PASS: **pose PASS (all 98), ground PASS, deck PASS (bend 35 rise
+  0.07), feet PASS (6/95)**, lean/trees/etc pass. ONLY `spray` FAIL (4 of 20 frames: S01 24/28/30
+  at 22/19/15 fields, S10 345 at 33). Effects in: flight() side throw (right/w.off/w.speed*w.side),
+  burstVel take-off/landing rule, window-driven side/soft passes; s06 burst now passes spray (169
+  gone) after tuning size 0.1/op 0.22; s10 burst tuned (94->33) but 345 still red; s01 mist op
+  0.035 n 90 size 0.16. KEY FINDING: the S01 24/28/30 counts are IDENTICAL before/after the mist
+  change, so the S01 white is NOT the mist - it is coupled to the new rider placement (white
+  trousers / deck prints / ambient grains over plain-snow cells) or the glitter at 345. Needs pixel
+  forensics (CLOTH=1 check for per-frame counts, baseline compare). DONE-WHEN frames f21..f360 and
+  S07/S10 strips and solve-head/type-head still NOT looked at.
 - [ ] **T50 His clothes: jacket, sleeves, trousers, boots, and the tall boots of S01 and S02.** (added from outside the loop by Claude, 27 December; tried with exactly these numbers: all checks pass, `feet` too; the code is yours) Look at f31 f39 f78 f180 f264 f487 large: the original wears a smooth jacket, not a
   stack of rolls. Units of the rider's model, y up from the soles; his head is 0.404 wide.
   - JACKET: a soft barrel, half width at height y: 0.146 at 0.185 | 0.155 0.210 | 0.159 0.260 | 0.157 0.320 | 0.151 0.375 | 0.137 0.425 | 0.114 0.462 | 0.088 0.487 | 0.060 0.500, from front to back 0.86 times that. Four sewn seams at y 0.262 0.310 0.358 0.404, only 0.0008 deep and 0.0085 wide: you hardly see them. One deeper line

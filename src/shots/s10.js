@@ -37,7 +37,7 @@ export default {
     spray: [{ f0: 324, f1: 334, n: 280, life: 18, size: 0.16, push: 0.9, lift: 0.9, grav: 2.6, lat: 0.8, turb: 1.3, op: 0.22, seed: 101 }],
     // T15f: f 343 not 345 - the original's scrub cloud is up at 342; push 1.6 and op 0.35 keep
     // it behind and below the board so the seen line (board >= 50%) keeps passing at 344/346
-    burst: [{ f: 342, n: 180, ng: 320, life: 10, size: 0.2, edge: 1.6, push: 1.6, lift: 1.2, grav: 4.5, op: 0.28, ground: true, seed: 102 }],
+    burst: [{ f: 342, n: 220, ng: 260, life: 5, size: 0.1, edge: 0.34, push: 0.5, lift: 0.6, grav: 4.5, lat: 0.28, turb: 0.6, op: 0.18, side: -1, speed: 0.5, off: -0.2, ground: true, seed: 102, soft: { n: 60, size: 0.07, op: 0.1, edge: 0.4 } }],
     // T15f: the original's take-off column stands from 344 on, is narrow and leans; f0 348
     // spread 1.3 left a faint low smudge at the picture edge instead of the dense grain column.
     // at [-2.6,-1.0]: the old [-7.55,-36.93] sat ~45 m deep, so the column read as a smudge;

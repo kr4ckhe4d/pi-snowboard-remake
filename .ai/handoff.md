@@ -1,110 +1,89 @@
 # Handoff
 
-## Current state (session 275 end)
+## Current state (session 276 end)
 
-**T49 is [~] - PLACEMENT CODE IS IN main.js AND capybara.js BUT THE PAGE NOW THROWS NaN
-GEOMETRY ERRORS. FIX THAT FIRST.** Committed 2709d00 (capybara.js) + one more commit this session
-(main.js placement/effects + this handoff). Baseline check out/check-t49-s275-base.log: 67 PASS +
-pose FAIL 76/98 (the data layer alone moved nothing; errors line PASSED at baseline).
+**T49 is [~]. The headline is FIXED: the NaN is gone and `pose` now PASSES (all 98 frames), and
+`ground`, `deck` (bend 35, rise 0.07), `feet` (6/95) all PASS. Check is 67 PASS; the ONLY red rule
+is `spray` (4 of 20 frames): S01 f24/f28/f30 at 22/19/15 white fields and S10 f345 at 33 (a frame
+is bad when >14 fields; at most 3 frames may be bad). Everything else in the 68-rule check is
+green. FIX SPRAY next - it is the single blocker to ticking T49.**
 
-**THE BUG (unsolved, first job next session):** after this session's code, `seek` produces
-`THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN` (3 console errors, page
-errors gate fails). Probe recipe:
-`node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(0.5, { samples: 1 }); const D = window.__dbg; const bad = []; D.scene.traverse(o => { const p = o.geometry?.attributes?.position; if (!p) return; for (let i = 0; i < p.array.length; i++) if (!Number.isFinite(p.array[i])) { bad.push((o.name || o.type) + ':' + p.count); break; } }); return JSON.stringify(bad); })()" --t 2.0`
-Result this session: `["Points:180","Points:4000","Points:4000","Mesh:54","Mesh:320"]`.
-Mesh:320 IS the neck tube (10 rings x 32, updateNeckTube in capybara.js) - it reads head.matrixWorld,
-body.matrixWorld and torso.scale, so a NaN matrix/scale upstream shows up there. The Points pools are
-the effects pools (spray/sprayGrain/mist) - they read `anchor` and `vel`. NOTE the errors fire at
-page INIT (init() calls applyShot(S01, 0) + film.draw), and the pools keep stale NaN once written
-(rider-hidden shots do not rewrite them), so debugging must happen on a rider frame right after a
-fresh load. Hypotheses, in order: (H1) `anchor`/`vel` NaN - anchor is now
-`rider.board.localToWorld(_anchor.set(0, 0.03, +-0.13))` and vel from `poseBoardEdge(mod, tf +- 1.5)`;
-(H2) the placement's head/body matrices NaN - check `rider.board.quaternion`, `rider.root.position`,
-`rider.head.position`, `rider.body.scale`, `rider.torso.scale` in one eval at f15; (H3) something in
-the NEW board geometry (but the board mesh 1584 verts was NOT in the bad list, so H3 is unlikely).
-Print the numbers, find the first NaN, fix, then run the full check.
+Committed this session: the NaN fix (71a53b0.. plus a follow-up), then the effects + shot-table
+work (commit at the end of this session). out/check-t49-s276*.log are this session's runs;
+out/check-t49-s276d.log was run with CLOTH=1 and prints every measured frame's white-field count
+on one line (use it to see the margins: 169:11, 512:9, 9:7, 21:4 are the nearest to the 14 line).
+
+## THE SPRAY BUG (first job next session)
+
+The 4 bad frames and what is NOT them:
+- S01 f24/f28/f30 (22/19/15 fields, x ~320-600, y ~560-760). I cut the mist (n 120->90,
+  size 0.24->0.16, op 0.05->0.035) and the counts did NOT move AT ALL - so the mist is not the
+  source. At baseline (old placement) these frames were <=14 and spray passed; the new T49
+  placement moved the rider, so the white there is most plausibly the rider's own white elements
+  (cream trousers, the white deck prints, the boots' white sole line) or ambient snow grains now
+  landing on cells where the original shows plain snow. The gate does NOT exclude the rider (only
+  the named "things" boxes), so any white of ours over the original's plain snow counts.
+- S10 f345 (33 fields, x 120-600, y 600-800). Was 94 before tuning, now 33. The take-off burst and
+  the `glitter` window (f0 344, n 1200) both fire here; the side-throw grains and the glitter cloud
+  spread left across the snow. Needs the same forensics.
+
+Forensics recipe: run `CLOTH=1 node tools/film.mjs check > out/check-spray.log 2>&1` to get the
+per-frame counts, then sample our frame's pixels around the flagged boxes with eval + gl.readPixels
+(fresh seek in the same eval) to see WHICH object is white (trousers vs prints vs grains vs glitter).
+Compare against reference/frames/NNN.jpg. Do NOT "fix" it by editing tools/film.mjs or loosening
+LIMIT.spray. Likely levers (all cosmetic, none touch pose): shrink or remove the white deck prints'
+contribution at S01, reduce the S10 glitter n / the burst ng, or pull the ambient snow back. NOTE
+the `alike` gate pins thing albedos and the rider's cloth is T50's - do not darken the trousers to
+please the spray gate; find the true white source first.
 
 ## What is done (this session, T49 continued)
 
-1. **src/models/capybara.js** (committed 2709d00):
-   - `export function riderCentres(rider)` extracted from unifyRider's cache block (cHead/cBL/cBR/
-     torso); unifyRider now calls it. main.js imports it.
-   - `export const HIP_X = 0.072`; leg groups at `s * HIP_X`; the three `hx` lines in bridgeLegs
-     now `name === "legL" ? -HIP_X : HIP_X`.
-   - boots `bgOuter.position.set(s * 0.16, 0.044, 0)` (was 0.12).
-   - board: sectionPoints a = 0.135, b = 0.015; makeBoard N = 71 rings at
-     `x = 0.44 * tanh(1.5*(2t-1))/tanh(1.5)`; plan `s = max(0.05, (1 - u^2.7)^0.45)`,
-     u = (|x| - 0.325)/0.115 clamped; `rock(x)`: t = max(0, |x| - 0.325), w = 0.04, A = 0.72,
-     parabola then straight ramp, NO cap; texture uv u now LINEAR in x: `(x + 0.44)/0.88` (the
-     prints need it - ring spacing is tanh, not linear).
-   - boardTexture: prints through `PX = 512/0.88`, `PZ = topH/(1.72*0.135)`, `px(x) = (x+0.44)*PX`,
-     `pz(z) = topY + (0.1161 - z)*PZ`; flakes r 0.036 at (-0.352,-0.050)/(-0.338,0.052), r 0.032 at
-     (0.340,0.048)/(0.352,-0.054), r 0.015 at (0.392,0), r 0.028 at (0.004,0.030), r 0.018 at
-     (-0.024,-0.052); stripes 0.0075 wide at x -0.272/-0.255/-0.238 and 0.238/0.255/0.272,
-     z -0.095..+0.095. Old big-flake pattern removed. Gold pinstripes kept.
-2. **src/main.js** (NOT yet committed cleanly - commit with the handoff):
-   - imports: `poseAt` from ./pose.js, `riderCentres` from capybara.js; `DEG`, scratch vectors
-     `_pq _pe _pv _pv2 _pv3 _pv4 _bi2`, `spareCam`, `MID_ANCHOR = { S04: 102, S10: 333 }`.
-   - `poseBoardEdge(mod, fk)`: spare camera at the shot's cam at fk (fov/aspect/pos/up/lookAt/
-     roll/projection), board from poseAt with S = RIDER_BASE * build(fk), lowest long-edge midpoint
-     (local (0, 0.03, +-0.13), lower world y), ray camera->point down to y = 0; returns [x, 0, z]
-     (or the edge point if the ray misses).
-   - PLACEMENT after `rider.head.position.set(0, HEAD_Y - hl, 0)` and before `bridgeLegs(false)`:
-     `ps = rider.root.visible ? poseAt(mod.id, tf) : null`; if ps: riderCentres; S/FP/Db/Dh;
-     board.quaternion = camera.quaternion * Euler(roll, turn, pitch, "YZX"), board pos 0 scale 1;
-     root.rotation 0, scale S, position = boardPoint - 0.03*S*boardUp; body 0/0/1; head rotation 0
-     then head.position = body.worldToLocal(headPoint) - cHead; updateMatrixWorld twice.
-   - BOOT TOE RULE after unifyRider, before bridgeLegs(true): reset both boot.rotation.y = 0 every
-     frame; if ps and cos((turn + flip*180) deg) < -0.2: k = smooth01((-0.2 - c)/0.6); chest dir
-     (0,0,1) through body.matrixWorld then through inverse board.matrixWorld; ang = atan2(x, z);
-     boot.rotation.y = sign(ang) * min(|ang|, 100 deg) * k.
-   - EFFECTS: anchor = lower long edge (0, 0.03, +-0.13) except MID_ANCHOR frames +-1.5 (middle);
-     vel from poseBoardEdge(tf-1.5)->(tf+1.5); samplePath = poseBoardEdge [x,z] with the
-     JUMP_FRAMES +-2 null window; pathAt = poseBoardEdge; passes `right` (camera right, y=0),
-     `jumps: JUMP_FRAMES`, `edgeAt` into effects.update.
-3. **NOT DONE yet** (was the plan after the placement): effects.js side/speed/off + soft-pass burst
-   code and the burst take-off/landing speed rule; s06.js spray life 18->9 + the two new burst
-   specs; s01.js mist op 0.035; the deck-gate probe for the new rock; the full check; the
-   done-when frames; solve-head/type-head after the head move.
+1. **NaN FIXED (the blocker from s275).** `Quaternion.multiply()` was given an `Euler` (no `.w`) in
+   BOTH `poseBoardEdge` and the placement block of src/main.js -> NaN root/board/head/torso matrices
+   -> the computeBoundingSphere errors and the NaN Points/neck-tube geometries. Fix: added
+   `_peq = new THREE.Quaternion()` scratch; both sites now
+   `.multiply(_peq.setFromEuler(_pe))`. Probe at f15 returns `bad:[]`, finite root/board. Committed.
+2. **src/effects.js**: `flight(pc, w, i, seed0, tf, anchor, vel, pathAt, right)` gained the side
+   throw - `w.off` offsets the origin along the camera's `right`, `w.speed * w.side` is added as a
+   velocity (units/s) along `right` to px/pz. `update()` destructures `right, jumps, edgeAt` and has
+   `burstVel(w)`: a burst at f takes edge(A-3)->edge(A) when f in [A-4,A+1] of a jump [A,B], else
+   edge(B)->edge(B+3) when f in [B-1,B+4], else ctx.vel (displacement / 0.1 s). The burst loop
+   branches: windows with `side`/`soft` run window-driven passes (n->spray with the window's own
+   size/op, ng->grain at size 0.03/op 0.8, `w.soft`->a second softer spray pass, no T29 caps);
+   other bursts keep the three capped passes but now use `bv`.
+3. **Shot tables**: s06 spray life 18->9; s06 burst = the side spec (tuned down: size 0.1, op 0.22,
+   lift 0.4, speed 0.6, soft size 0.07/op 0.1) - it now PASSES spray (169 gone). s10 burst = the
+   side spec (tuned: ng 260, size 0.1, op 0.18, speed 0.5, soft n 60/op 0.1) - 345 improved 94->33
+   but still red. s01 mist op 0.035, n 90, size 0.16.
 
 ## Next step (exact order)
 
-1. Fix the NaN (see the bug section above). Print the rider's matrices/positions at f15 in ONE eval
-   to find the first NaN, then trace which of H1/H2 it is. Suspects to print: rider.board.quaternion,
-   rider.board.position, rider.root.position/scale, rider.body.position/rotation/scale,
-   rider.head.position, rider.torso.scale, rider.root.userData.cHead, and in the effects block the
-   anchor/vel values (add a temporary console.log or an eval that re-runs the anchor math).
-2. Then the effects remainder: effects.js `flight()` gains the side throw (`right` from ctx,
-   `w.off` origin offset along right, `w.speed * w.side` as a velocity in units/s added along right;
-   burst vel rule: a burst at f takes vel from edge(A-3)->edge(A) when f in [A-4, A+1] of a jump
-   [A,B], or edge(B)->edge(B+3) when f in [B-1, B+4], else ctx.vel - jumps arrive as ctx.jumps);
-   burst loop: windows carrying `side`/`soft` run window-driven passes (n -> spray pool with the
-   window's own size/op, ng -> grain pool, `w.soft` -> a second softer spray pass), no T29 caps;
-   other bursts keep the three capped passes but with the new vel rule. Shot tables: s06 burst
-   `{ f: 167, n: 150, ng: 200, life: 12, size: 0.24, push: 0.2, lift: 0.7, grav: 3.2, op: 0.4,
-   edge: 1, lat: 0.35, turb: 0.5, side: -1, speed: 1, off: 0.34, ground: true, seed: 62,
-   soft: { n: 260, size: 0.13, op: 0.13, edge: 1.15, lift: 0.8, life: 14 } }`, spray life 9;
-   s10 burst `{ f: 342, n: 220, ng: 420, life: 5, size: 0.2, edge: 0.34, push: 0.5, lift: 1.6,
-   grav: 4.5, lat: 0.4, turb: 0.9, op: 0.28, side: -1, speed: 2.2, off: -0.2, ground: true,
-   seed: 102, soft: { n: 90, size: 0.12, op: 0.2, edge: 0.4 } }`; s01 mist op 0.035.
-3. Probe the deck gate (the DECK eval in tools/film.mjs, read-only) at any rider frame: want bend
-   <= 38 (measured estimate ~36) and rise 0.06-0.135 (estimate ~0.067); tune A in 0.65-0.78 and w
-   in 0.03-0.05 if it misses.
-4. Full `node tools/film.mjs check` (timeout 400). Expect: pose should go green; watch ground,
-   boots, deck, steady, side, slope, lean, build, stance, legs, hands, hem, chest, face, calm,
-   place, size, spray, seen, soft. feet may be red up to 12/95.
-5. Done-when frames: f21 f66 f84 f102 f114 f156 f180 f192 f194 f196 f198 f201 f204 f231 f300 f333
-   f393 and EVERY frame f341-f360, large beside reference/frames/NNN.jpg; then S07/S10 strips
-   frame by frame. Then scripts/solve-head.mjs FULL + type-head.mjs (the head's PLACE moved).
+1. Diagnose + fix the spray gate (above). Get it to <=3 bad frames; re-run the full check.
+2. Then the T49 done-when frames, looked at large beside reference/frames/NNN.jpg: f21 f66 f84
+   f102 f114 f156 f180 f192 f194 f196 f198 f201 f204 f231 f300 f333 f393 and EVERY frame f341-f360
+   (board stands/turns/tips, boots point, head looks as there). Then S07 and S10 strips frame by
+   frame (nothing jumps frame to frame). Then scripts/solve-head.mjs FULL and type-head.mjs (the
+   head's place moved with the placement).
+3. Only when check is fully green (feet may stay red up to 12/95) tick T49 [x].
 
 ## Verification state
 
-- out/check-t49-s275-base.log = baseline BEFORE this session's code (67 PASS + pose FAIL 76/98,
-  errors PASS). No check run since the placement code (it errors now).
-- Stills on disk: shots/still/0082-0495, 0198/0525, 0522-0525.
+- out/check-t49-s276c.log = 67 PASS, spray FAIL (4 frames). out/check-t49-s276d.log = same run with
+  CLOTH=1 (per-frame counts). out/check-t49-s276.log / -b.log = earlier runs (5 then 4 bad frames).
+- Baseline before T49 code: out/check-t49-s275-base.log (67 PASS + pose FAIL 76/98, spray PASS).
+- Stills on disk: shots/still/0102,0198,0351,0167,0168,0342,0343,0169,0345,0028 (24-sample).
+- Composites out/t49-s276-*.jpg (102/198/351 full, b167/b168/b342/b343, c169/c345/c028, d28/d345).
 
 ## Carry-forward gotchas (still apply)
 
+- **The `pose` rule now PASSES; do not reopen the placement math. The NaN was multiply(Euler), not
+  the placement logic.** The board Euler YXZ in the channels (capybara.js); the T49 placement writes
+  board.QUATERNION directly (camera * Euler(roll,turn,pitch,YZX)). Boot toes along board LOCAL Z;
+  the contact line's five underside points use local (0,0.015,0), (+-0.24,0.015,0), (0,0.015,+-0.11)
+  - UNCHANGED by T49.
+- **The `spray` gate counts 20px cells that are white where the ORIGINAL shows plain snow; it does
+  NOT exclude the rider, only the named "things" boxes. LIMIT.spray=14 fields/frame, sprayMiss=3
+  frames. `CLOTH=1` prints every measured frame's count.**
 - **T49 system: props are NOT in window.__film.objects - no gate sees them except the stay scan,
   from which they are skipped via thingPart (do not remove that mark or stay fails with 4).
   scenProps Map built at init from SHOT_MODULES (key `Sxx|name`); every prop group gets thingPart
@@ -118,7 +97,6 @@ Print the numbers, find the first NaN, fix, then run the full check.
 - **The `stay` gate: any visible mesh > 0.8 m world height that appears/disappears/jumps > 1 m
   mid-shot while in frame is a miss (cap 2). Skips meshes under F.objects and userData.thingPart.
   S16@537 is the one accepted miss. Do NOT put static tall decor back into a BG shot.**
-- **The `pose` rule is red until T49's placement is verified; do not chase it outside T49.**
 - **S12 late left forest wall: CLOSED BY DECISION (s269). The s262 shade calibration (edge -1.6,
   multiplier (0.32 0.42 0.58)) is what took S12 from 6.0 to 4.2 - re-widening or re-darkening is
   the 6.0 lesson again.**
@@ -156,17 +134,12 @@ Print the numbers, find the first NaN, fix, then run the full check.
   material; toneMapped:false decal materials flood their cells at alpha ~1.
 - Under the warm sun (R/G ~1.39) albedos with G/R below ~1.4 render red-brown; needles must be
   GREEN.
-- Board Euler YXZ in the channels (capybara.js); the T49 placement writes board.QUATERNION
-  directly (camera * Euler YZX) - the channels' rotation writes are superseded but still run.
-  Boot toes along board LOCAL Z; the contact line's five underside points use local (0,0.015,0),
-  (+-0.24,0.015,0), (0,0.015,+-0.11) - UNCHANGED by T49.
 - reference/ is UNTRACKED (68M); keys.json frames 720x1280 PORTRAIT; `absent` =
   [[banner2027, 488,496]]; frames 141/378 have no keys boxes; 526 only banner2027; sheets
   reference/shots/Sxx.jpg (S10/S12/S15/S17 a/b); reference/objects/<name>.jpg;
   reference/frames/NNN.jpg (3-digit zero-pad below 100 only: 084.jpg, 522.jpg NOT 0522.jpg);
   keys.json f399 horizon 0.15. keys.json far boxes (the `behind` gate) live under each key
-  frame's `far`. T49's numbers are the pose rows of keys.json (frame, head x, head y, head scale,
-  board x, board y, board scale, turn, pitch, roll).
+  frame's `far`. T49's numbers are the pose rows of keys.json.
 - lit windows: gift 62-87, snowman 102-119, bauble 142-169, stocking 217-234, bell 284-302,
   wreath 323-339, beanie 380-406, house 423-465, banner2027 508-525, goggles 450-463 - pick
   UNLIT frames.
@@ -211,32 +184,29 @@ while it runs.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-t49-s275-base.log (baseline before this session's code: 67 PASS + pose FAIL 76/98),
-  out/check-t49-s273-base.log, out/check-t44-s272b.log, out/check-t44-s270-base.log,
+- out/check-t49-s276c.log (67 PASS, spray FAIL 4), out/check-t49-s276d.log (CLOTH=1 per-frame
+  counts), out/check-t49-s275-base.log (baseline 67 PASS + pose FAIL), out/check-t44-s272b.log,
   out/check-t48-s269-base.log (67/67, S12 4.1), out/solver-s268.log, out/snow-field-backup-s268.js,
-  out/zero-s12.mjs.
-- out/t44-*.jpg = the T44 forensics (done-when composites, S15 window).
-- out/t48-*.js / out/t48-place.mjs = the reverted S12 wall recipe (closed by decision).
+  out/zero-s12.mjs, out/t44-*.jpg, out/t48-*.js / out/t48-place.mjs (reverted S12 wall recipe).
 
 ## Measurement loop (carry forward)
 
 - `node tools/film.mjs check` authoritative, ~2 min, timeout 300-400, write out/check-*.log;
-  `still fN --samples N` -> shots/still/NNNN.jpg; `compare Sxx [--zoom rider]`; `strip Sxx`;
-  `object gift`; `eval "<js>" --t 2.0` (ONE expression, async IIFE, end with JSON.stringify;
-  seek = window.__film.seek; t = frame/30).
+  `still fN --samples N` -> shots/still/NNNN.jpg (4-digit pad); `compare Sxx [--zoom rider]`;
+  `strip Sxx`; `object gift`; `eval "<js>" --t 2.0` (ONE expression, async IIFE, end with
+  JSON.stringify; seek = window.__film.seek; FPS = 30; rider root = window.__rig.rider).
 - In-page: `window.__film.objects`, `window.__film.rings`, `window.__film.info()`,
   `window.__dbg = { decorCache, bgCache, scene, camera, THREE }` (an OBJECT at runtime - it is an
   array only before init finishes; do not call .slice on it). The RIDER's root group is a
   top-level scene child NOT in __film.objects; extras and the lips groups are top-level
-  non-objects groups; scenProps groups are top-level too (named only, mark them by position/
-  child count or by userData.thingPart + visible + scale pattern).
+  non-objects groups; scenProps groups are top-level too.
 - Box3.setFromObject returns WORLD-space coords - do NOT applyMatrix4 the group's matrixWorld to
   its corners again. camera.matrixWorld-Inverse may be stale after manual moves.
 - Pixel sampling inside one eval: `document.querySelector('canvas').getContext('webgl2')` then
   `gl.readPixels(x, H-1-y, 1, 1, ...)` - ALWAYS AFTER a fresh `await window.__film.seek(t,{samples:1})`
   in the SAME eval task.
-- Dynamic `await import('/src/scenery.js')` / `('/src/shots/s15.js').default` works in eval - use
-  it to call sceneryAt with the live camera instead of guessing screen boxes.
+- Dynamic `await import('/src/scenery.js')` / `('/src/shots/s15.js').default` / `('/src/pose.js')`
+  works in eval - use it to call sceneryAt / poseAt with the live camera instead of guessing.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - node resolves "three" from node_modules/three - out/*.mjs tests and scripts/*.mjs can import src
   modules and three (r187). (Models need `document` - they cannot be built in plain node.)
@@ -271,6 +241,9 @@ while it runs.
 - s267: the vertex-order continuity kill and any row-cull of the gate-side chain: CLOSED.
 - s272: world-space hold for the S15 props (props rising with the camera at 523-525): CLOSED -
   a pure function of time cannot know the last frame's camera; screen hold + accepted residual.
+- s276: the task's literal side-burst sizes (S06 size 0.24/op 0.4) render as cotton balls and trip
+  the spray gate; the tuned-down values (size 0.1/op 0.22) pass at S06. The S01/S10 spray red is
+  NOT the burst/mist size - see the spray bug above.
 
 ## Blocked / not to re-prove (carry forward)
 
@@ -282,11 +255,8 @@ while it runs.
   (s272). Do not pre-chase; it closes with the shot's cut to S16.
 - S05 f132 gift sliver (~16 px, one frame at the window end): ACCEPTED (s272).
 - T15n2 `colour` was blocked on f49 for sessions 158-228; T31 fixed it. Do not re-prove.
-  (T15n2 and T18 sit at [~] with stale notes; their remainders were absorbed by T31/T32 and
-  T18a-e - do not reopen them.)
 - S03 f51 / S04 f114-119 sky-low backdrop misses are azimuth-mixed moments - inside the backdrop
   budget.
 - T38 left-column f560 gap (y ~120-190): accepted residual (decisions s250).
-- decisions.md s200-s274 carry the whole history; s273 = T49 recon; s274 = T49 data layer;
-  ADD the s275 line when you next touch decisions.md (this session's: placement code in, NaN bug
-  open, effects remainder open).
+- decisions.md s200-s276 carry the whole history; s273 = T49 recon; s274 = T49 data layer;
+  s275 = T49 placement + NaN open; s276 = NaN fixed, pose green, spray is the sole red.

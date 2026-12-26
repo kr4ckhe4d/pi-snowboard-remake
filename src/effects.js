@@ -16,6 +16,7 @@ const inJump = f => JUMPS.some(([a, b]) => f >= a - 2 && f <= b + 2);
 const smooth01 = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const clamp01 = x => (x <= 0 ? 0 : x >= 1 ? 1 : x);
 const _v1 = new THREE.Vector3();
+const _bv = new THREE.Vector3();
 
 function canvasTex(size, draw) {
   const c = document.createElement("canvas");
@@ -393,7 +394,7 @@ export function makeEffects() {
   }
 
   // one flight of powder/crumbs: window w, particle i, pool pc
-  function flight(pc, w, i, seed0, tf, anchor, vel, pathAt) {
+  function flight(pc, w, i, seed0, tf, anchor, vel, pathAt, right) {
     const span = w.f1 - w.f0;
     // T15f: a burst window names its centre `f`, a spray window its start `f0`; reading w.f0
     // for a burst made every te NaN and silently killed all four landing bursts
@@ -409,6 +410,10 @@ export function makeEffects() {
     const pp = w.ground && pathAt ? pathAt(te) : null;
     if (pp) { ax = pp[0]; az = pp[2]; ay = 0.06; }
     else { ax = anchor.x - vel.x * aSec; ay = anchor.y - vel.y * aSec; az = anchor.z - vel.z * aSec; }
+    // T49: a burst may start off to one side of the board's middle (w.off, along the camera's
+    // right) and be thrown towards a side of the picture (w.speed * w.side units a second)
+    const ss = (w.speed ?? 0) * (w.side ?? 0);
+    if (right && w.off) { ax += right.x * w.off; az += right.z * w.off; }
     const vl = Math.hypot(vel.x, vel.z) || 1e-6;
     const hx = vel.x / vl, hz = vel.z / vl;
     const j1 = hash1(seed0 + i * 3 + 1) - 0.5, j2 = hash1(seed0 + i * 3 + 2) - 0.5;
@@ -420,8 +425,8 @@ export function makeEffects() {
     const lat = (w.lat ?? 0.5);
     const turb = w.turb ?? 0.5;
     const j3 = hash1(seed0 + i + 17) - 0.5;
-    const px = ax + hx * edge - hx * push * aSec - hz * j2 * lat * aSec + j3 * turb * aSec;
-    const pz = az + hz * edge - hz * push * aSec + hx * j2 * lat * aSec + (j1 + j3) * turb * 0.6 * aSec;
+    const px = ax + hx * edge - hx * push * aSec - hz * j2 * lat * aSec + j3 * turb * aSec + (right ? right.x * ss * aSec : 0);
+    const pz = az + hz * edge - hz * push * aSec + hx * j2 * lat * aSec + (j1 + j3) * turb * 0.6 * aSec + (right ? right.z * ss * aSec : 0);
     const py = ay + lift * aSec - (w.grav ?? 2.2) * aSec * aSec * 0.5 + j1 * 0.08 * aSec + j3 * turb * 0.4 * aSec;
     const size = (w.size ?? 0.3) * (0.6 + 0.9 * hash1(seed0 + i + 8)) * (1 + (w.grow ?? 1.2) * u);
     const a = (w.op ?? 0.5) * smooth01(u / 0.12) * (1 - smooth01((u - 0.55) / 0.45));
@@ -430,7 +435,19 @@ export function makeEffects() {
   }
 
   function update(ctx) {
-    const { tf, mod, camera, anchor, vel, samplePath, labels, riderVisible, goggle, pathAt } = ctx;
+    const { tf, mod, camera, anchor, vel, samplePath, labels, riderVisible, goggle, pathAt, right, jumps, edgeAt } = ctx;
+    // T49: a burst takes the speed of the 3 frames before a take-off or the 3 frames after a
+    // landing, not the speed of the frame that is drawn (the board is in the air mid-jump)
+    const burstVel = w => {
+      const f = w.f ?? w.f0;
+      for (const [A, B] of jumps || []) {
+        let a = null, b = null;
+        if (f >= A - 4 && f <= A + 1) { a = edgeAt?.(A - 3); b = edgeAt?.(A); }
+        else if (f >= B - 1 && f <= B + 4) { a = edgeAt?.(B); b = edgeAt?.(B + 3); }
+        if (a && b) return _bv.set((b[0] - a[0]) / 0.1, (b[1] - a[1]) / 0.1, (b[2] - a[2]) / 0.1);
+      }
+      return vel;
+    };
     const fx = mod.fx || {};
     const fscale = 640 / Math.tan((camera.fov * Math.PI) / 360);
     for (const pc of [spray, sprayGrain, crumb, mist, glitter, spark]) { pc.used = 0; pc.mat.uniforms.uScale.value = fscale; }
@@ -451,21 +468,33 @@ export function makeEffects() {
         for (let i = 0; i < gw.n; i++) flight(sprayGrain, gw, i, (w.seed ?? 101) + 57, tf, anchor, vel, pathAt);
       }
       for (const w of fx.burst || []) {
-        // T15f: three passes - soft haze (spray), bumpy grainTex powder (the original's cloud
-        // is scalloped, not smooth) and crisp grains. Pure white dots on white snow carry no
-        // contrast on their own; the scalloped powder mass is what reads as texture.
-        // T29: the soft pass at size 0.2-0.24 / op 0.28-0.4 / n 90-180 was the "one white ball
-        // as big as he is" (f345-351) and the cotton under the S06 pop (f168/169): capped at
-        // 0.09 / 0.16 / 55, the powder grains at 0.032 / 0.55 - a burst of fine grains, no disc
-        for (let i = 0; i < Math.min(w.n ?? 90, 55); i++) flight(spray, { ...w, burst: true, size: Math.min(w.size ?? 0.2, 0.09), op: Math.min(w.op ?? 0.28, 0.16) }, i, w.seed ?? 202, tf, anchor, vel, pathAt);
-        const pw = { ...w, burst: true, size: 0.032, op: 0.55, grow: 0.3, life: Math.min(w.life ?? 10, 10) };
-        for (let i = 0; i < (w.n ?? 90); i++) flight(sprayGrain, pw, i, (w.seed ?? 202) + 31, tf, anchor, vel, pathAt);
-        // the grains scatter WIDER than the powder so dots land on the snow outside the mass:
-        // white dots inside an opaque white mass carry no contrast
-        // T29 s205: turb was hardcoded 1.4 - the S06 pop (168/169) scattered its grains into a
-        // wide streak right of the take-off (30 white fields at 169); a window can now narrow it
-        const gb = { ...w, burst: true, size: 0.022, edge: (w.edge ?? 0.7) * 1.8, push: (w.push ?? 1.4) * 1.3, lift: 0.55, grav: 5.5, lat: (w.lat ?? 0.5) * 2.2, turb: w.turb ?? 1.4, op: 0.85, grow: 0.15, life: Math.min(w.life ?? 10, 10) };
-        for (let i = 0; i < (w.ng ?? (w.n ?? 90) * 2); i++) flight(sprayGrain, gb, i, (w.seed ?? 202) + 57, tf, anchor, vel, pathAt);
+        const bv = burstVel(w);
+        if (w.side !== undefined || w.soft) {
+          // T49: a window thrown to a side (or with a soft pass) is WINDOW-DRIVEN - its own
+          // size/op, no T29 caps: the plume core into the spray pool, the crisp grains into the
+          // grain pool, and a second, softer spray pass. All share the burst's take-off/landing
+          // speed and the side throw.
+          for (let i = 0; i < (w.n ?? 90); i++) flight(spray, { ...w, burst: true }, i, w.seed ?? 202, tf, anchor, bv, pathAt, right);
+          const gw = { ...w, burst: true, size: 0.03, op: 0.8, grow: 0.15 };
+          for (let i = 0; i < (w.ng ?? (w.n ?? 90) * 2); i++) flight(sprayGrain, gw, i, (w.seed ?? 202) + 57, tf, anchor, bv, pathAt, right);
+          if (w.soft) for (let i = 0; i < (w.soft.n ?? 90); i++) flight(spray, { ...w, ...w.soft, burst: true }, i, (w.seed ?? 202) + 13, tf, anchor, bv, pathAt, right);
+        } else {
+          // T15f: three passes - soft haze (spray), bumpy grainTex powder (the original's cloud
+          // is scalloped, not smooth) and crisp grains. Pure white dots on white snow carry no
+          // contrast on their own; the scalloped powder mass is what reads as texture.
+          // T29: the soft pass at size 0.2-0.24 / op 0.28-0.4 / n 90-180 was the "one white ball
+          // as big as he is" (f345-351) and the cotton under the S06 pop (f168/169): capped at
+          // 0.09 / 0.16 / 55, the powder grains at 0.032 / 0.55 - a burst of fine grains, no disc
+          for (let i = 0; i < Math.min(w.n ?? 90, 55); i++) flight(spray, { ...w, burst: true, size: Math.min(w.size ?? 0.2, 0.09), op: Math.min(w.op ?? 0.28, 0.16) }, i, w.seed ?? 202, tf, anchor, bv, pathAt, right);
+          const pw = { ...w, burst: true, size: 0.032, op: 0.55, grow: 0.3, life: Math.min(w.life ?? 10, 10) };
+          for (let i = 0; i < (w.n ?? 90); i++) flight(sprayGrain, pw, i, (w.seed ?? 202) + 31, tf, anchor, bv, pathAt, right);
+          // the grains scatter WIDER than the powder so dots land on the snow outside the mass:
+          // white dots inside an opaque white mass carry no contrast
+          // T29 s205: turb was hardcoded 1.4 - the S06 pop (168/169) scattered its grains into a
+          // wide streak right of the take-off (30 white fields at 169); a window can now narrow it
+          const gb = { ...w, burst: true, size: 0.022, edge: (w.edge ?? 0.7) * 1.8, push: (w.push ?? 1.4) * 1.3, lift: 0.55, grav: 5.5, lat: (w.lat ?? 0.5) * 2.2, turb: w.turb ?? 1.4, op: 0.85, grow: 0.15, life: Math.min(w.life ?? 10, 10) };
+          for (let i = 0; i < (w.ng ?? (w.n ?? 90) * 2); i++) flight(sprayGrain, gb, i, (w.seed ?? 202) + 57, tf, anchor, bv, pathAt, right);
+        }
       }
       for (const w of fx.crumbs || []) {
         for (let i = 0; i < (w.n ?? 60); i++) flight(crumb, w, i, w.seed ?? 303, tf, anchor, vel, pathAt);

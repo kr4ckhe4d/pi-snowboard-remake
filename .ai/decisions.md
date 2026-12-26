@@ -5175,3 +5175,10 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   Fix: `_peq.setFromEuler(_pe)` scratch quaternion, `.multiply(_peq.setFromEuler(_pe))`. Probe at
   f15 now returns bad:[] and finite root/board. Chose setFromEuler over reordering because the
   task's YZX Euler(roll,turn,pitch) reading is unchanged; only the quaternion conversion was wrong.
+- s276 (cont): after the NaN fix, check is 67 PASS with pose/ground/deck/feet ALL green; only
+  `spray` red (4 frames). The S06 side burst passes once tuned to size 0.1/op 0.22 (the task's
+  0.24/0.4 soft puffs render as cotton balls and trip the 14-field gate). The S01 24/28/30 counts
+  did NOT move when the mist n/size were cut, so the mist is not the source - the white there is
+  coupled to the new placement (rider's white trousers/deck prints/ambient over plain-snow cells)
+  and S10 345 to the take-off glitter/burst. Chosen to hand off partial rather than burn more
+  check runs blind; the spray forensics (CLOTH=1 per-frame counts vs baseline) is the next job.

@@ -8,7 +8,7 @@ export default {
   // T15: powder mist behind the rider as it comes out of the gate
   // T29: was size 0.8 / op 0.12 - 200-800 px soft discs over the whole lower picture (the spray
   // gate counted 33-44 white fields at f24/28/30). Now a thin see-through haze of small puffs
-  fx: { mist: [{ f0: -6, f1: 31, n: 120, life: 30, size: 0.24, op: 0.05, rise: 0.3, seed: 11 }] },
+  fx: { mist: [{ f0: -6, f1: 31, n: 90, life: 30, size: 0.16, op: 0.035, rise: 0.3, seed: 11 }] },
   cast: ["rider", "banner2026"],
   fov: 34,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
