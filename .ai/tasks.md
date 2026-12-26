@@ -2603,6 +2603,45 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   Two limits of the tool gave way to this, they were mine and too narrow: `streaks` (5 shots may miss it) and the share of snow in `spruce`.
   Done when: `check` passes `trees`, `pines`, `streaks`, `spruce`, `forest`, `skyline`, `stay` and `colour`; `object tree` and `compare S03 S04 S09 S10` looked at: no zigzag steps, needle tufts
   under round pillows that lie apart, no band across S09.
+- [ ] **T30 The presents, second pass: a thin line of shade at the foot, four of them rebuilt to measure.** (added from outside the loop by Claude, 26 December 18:55; all of it tried together in a copy
+  of your version 9076319: all 67 checks pass with it, and S03 S04 S06 S09 S16 S17 come closer to the original's colours) The person this film is for looks first at whether anything floats.
+  1. SHADE. My check `touch` was wrong about the things: it had partly measured the original's own dark lower edges, and so it made you paint dark patches as wide as the thing. Such a patch looks
+     like the shadow of something that hovers. Measured properly: right at the foot the original's snow is 31 L darker than further away, 3% of the thing's height below it 14, at 5% 6, at 8% 3.
+     Yours: 31, 30, 31, 24, and still 14 at 12%. New in `touch`: a tenth of the height below the foot at most 10 L may be left (fails 26 of 54 times today, that is this task, not T18i).
+     - The ground's spot per thing (src/scene.js): strength 0.6 instead of 1.0, its middle AT the thing (no longer 0.35 h towards the camera), one term with reach 0.45 h, no long tail.
+     - The dark line sits on the ring of snow: vertex colours with brightness 0.12 at its inner edge, 0.42 at 0.16 of its width, 0.80 at 0.38, 1 from 0.65 outwards (blue a little brighter:
+       1 - 0.86 (1 - v)). For that the rings need a copy of the ground's material (clone, the same onBeforeCompile, vertexColors on) whose colour follows the ground's colour in every shot.
+     - The house's ring 1.4 times as high (0.045).
+  2. STOCKING (model units, y 0 = its foot). Leg and foot are ONE outline seen from the side, pushed out 0.02 deep and rounded with a bevel 0.13 deep and 0.11 inwards (bevelOffset -0.11, 14
+     steps); then give all corners at the same place the mean of their normals, or the edges look like a cut stone. Outline: bottom from x 0.10 to -0.38; heel rounded to (0.225, 0.12); back straight
+     up to (0.222, 0.53); front of the leg from (-0.230, 0.53) down to (-0.234, 0.35); round instep to (-0.30, 0.292); toe: rounded over the corner (-0.495, 0.285) to (-0.495, 0.14), over the
+     corner (-0.495, 0) back to (-0.38, 0).
+     Cuff: a slab 0.76 x 0.205 x 0.30 with soft edges at y 0.61, plain wool #c8b6b0 without ribs, two seams of 26 small stitches (#8f7f7c) 0.075 above and below its middle. The word lies ON the
+     cuff and is 0.70 wide. Three WHOLE flakes, 0.15 across, flat on the front at z 0.146: (-0.010, 0.393) (-0.017, 0.204) (-0.224, 0.138). Shift the whole model by +0.057 in x, so that the
+     middle of its box is its position.
+  3. SNOWMAN (units inside your group of scale 0.80; yours is a quarter too wide). Body: one turned shape through a smooth curve, radius at height: 0.222 at -0.033, 0.261 at 0, 0.305 at 0.089,
+     0.322 at 0.20, 0.316 at 0.289, 0.291 at 0.377, 0.255 at 0.45, closed at 0.56; no middle ball. Head: half axes 0.216 0.183 0.212 at y 0.69. Hat: a rolled rim, radius 0.196 at 0.765, 0.222 at
+     0.772, 0.233 at 0.795, 0.234 at 0.83, 0.226 at 0.86, 0.205 at 0.875; dome 0.208 x 0.184 at y 0.868; two wavy stripes of snow on it, tubes 0.0125 thick at y 0.918 (radius 0.204) and 0.981
+     (0.170), seven waves of 0.010; no flecks; pompon 0.074 with a rough surface at y 1.066. All knit #5e2036 with highlight 190,20,50 (darker than now).
+     Scarf: ring 0.182, tube 0.083, y 0.508. The word on a cylinder of radius 0.270, 0.147 high over 1.75 rad (today its letters are stretched 1.6 times in width). Its end is 0.19 x 0.30 x 0.03 at
+     (0.168, 0.292, 0.297), turned 0.5 rad about y: it starts UNDER the scarf (today it covers the 6), seven fringes. Eyes 0.023 at (+-0.078, 0.722, 0.193); nose a small cone 0.030 x 0.10 #b8401c
+     at (0, 0.684, 0.235); smile of six dots 0.0125 at (+-0.098 0.676 0.186) (+-0.066 0.652 0.196) (+-0.024 0.637 0.203); buttons 0.026 at y 0.372 0.255 0.133. Arms from (+-0.25, 0.41, 0.04),
+     0.012 to 0.008 thick, three short fingers. In S04 it is too large at f96 (432 px high, original 391) and at f102 (x1.06): correct its track there.
+  4. BELL (units inside your group of 0.95; yours is a cone). Body turned through a smooth curve, radius at height: 0.29 0, 0.325 0.012, 0.348 0.045, 0.358 0.085, 0.352 0.125, 0.335 0.165, 0.308
+     0.205, 0.275 0.24, 0.250 0.31, 0.228 0.40, 0.210 0.47, 0.192 0.53, 0.160 0.585, 0.095 0.63, 0 0.645. Thin rings (tube 0.005) round it at y 0.186 0.222 0.545. No clapper.
+     Brass is a metal that mirrors something: metalness 1, roughness 0.30, colour #a5936c, no picture on it, and an envMap you paint yourself (canvas 256 x 128, equirectangular mapping, intensity
+     0.9): sky #d8dcea at the top, #f6efe2 at 0.30, #fff6e0 at 0.40; a dark belt of trees #3a3328 at 0.44 to #2a241c at 0.53 with four dark triangles rising from it to 0.17; snow #e8dfda at
+     0.57, #cfc4c8 at 0.75, #8f8690 at the bottom. That is what makes the light and dark stripes of polished metal.
+     Word band: a cylinder standing off the bell, radius 0.312 to 0.320, 0.165 high at y 0.33, #2a0410, thin dark rims; the word 0.56 wide at z 0.328; its ends are flat swallowtails 0.15 long and
+     0.14 high from x +-0.235, y 0.355, z 0.12, darker (#1c0209). The orange folds go. Bow as now but W 0.165, colour #1c0208, at (0, 0.70, 0.10).
+     Holly: two big leaves instead of three small ones, 0.235 long, from (+-0.015, 0.735, 0.05) up and outwards (0.62 rad), spiny edge, #3a6a34 with a lighter vein; three berries 0.022 #22020a
+     just above the knot.
+  5. HOUSE. Sign #33060d and 0.50 wide, the word 0.455 wide in #fff3dc. Roof: snow #b9b0ba with oval red-brown tiles showing through (#6b3f38, lower half #86564b, 5 x 6 to a picture, every other
+     row shifted), the picture repeated 1.0 x 0.8. Thick rounded snow along the ridge (radius 0.036, it closes the gap), the eaves (0.026) and the front edge of both slopes (0.024). The two lower
+     windows 0.078 x 0.105, panes #b9977c, half the glow.
+  6. GIFT. The lid's paper as light as the box, #857865 (my number of 17:55 made it too brown).
+  Done when: `check` passes every line; `object gift snowman stocking bell house` and `compare S03 S04 S07 S08 S09 S12 S13` looked at: no dark patch wider than a thin line, whole flakes, a round boot, a
+  snowman as slim as the original's, a bell that shines like brass.
 - [ ] **T18g The rider in the close-ups.** (added from outside the loop by Claude, 26 December; tried in a copy, all checks of head, jacket and boots pass with these numbers) Look at f39 f47
   f126 f222 f345 f504 large beside the original. Units of `capybara.js`, 0 0 is the middle of the head (head box 0.404 wide):
   - The hood opens like an EGG, widest at the cheeks, not like a ring. Half width at height y: -0.176 0.014, -0.164 0.062, -0.140 0.102, -0.096 0.137, -0.040 0.147, 0 0.145, 0.046 0.135, 0.081 0.118,
@@ -2645,16 +2684,6 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   Done when: `check` still passes skyline, forest, trees and every line that passes at session
   start, and compare S12 f393/f399/f405/f414 show the dome sliding left like the original's with
   the far row visible behind/above it where the original has it.
-- [ ] **T18j The things' leftover look polish (T18f s221 residuals).** The gift bow's loops read
-  as broad flat wings where the original's stand up compact (the recipe's points are what they
-  are: try a taller H / narrower W within the same recipe and let the gate decide); the stocking's
-  name reads on a tag floating in front of the cuff where the original's letters sit ON the white
-  cuff; the bell metal reads pale beige where the original is polished brass (the alike gate
-  REJECTED the darker #bfa289/#7c5442 gradient and a #120105 bow - s221 decisions - so only
-  revisit with an alike-replica proof that the bell score falls); the wreath needles read as an
-  even fur ring rather than the original's distinct sprigs with gaps. Done when: `check` still
-  passes all 67 and `compare S03 S08 S10` plus `object gift stocking bell wreath` show the
-  bow/cuff/brass/sprig improvements with no gate moved.
 - [ ] **T19 Review S01 to S06.** Shot by shot: `compare`, `strip`, `still --samples 48` of the best and the worst
   frame; fix what keeps the shot below 4 in any line of the rubric.
   SEEN FROM OUTSIDE at 21:25, look at these first: S02 the rider is almost black and the sun is missing (original:
