@@ -23,7 +23,7 @@ const C = {
   // original's hood reads a light blue where the remake read dark indigo); the jacket keeps the
   // old value (cloth gate) and the skin hood median has ~9 Lab of headroom under 12
   hood: "#2e3362", jacket: "#242955", jacketDark: "#262440", face: "#7a514c", muzzle: "#482c29",
-  pants: "#efe6d8", pad: "#f6efe3", rib: "#d9ceba", boots: "#1d2d53", bootLite: "#5467a5",
+  pants: "#efe6d8", pad: "#f6efe3", rib: "#d9ceba", boots: "#182545", bootLite: "#5467a5",
   sole: "#23262c", board: "#6e1743", gold: "#c9a468", silver: "#dfe3e9", zip: "#cfd6dd",
   white: "#f2f4f6", ear: "#3f271e", tuft: "#38211a", goggle: "#eef3f8", lens: "#4a4452",
   dash: "#4a3a30", carve: "#331e2a", cyan: "#35e0e8",
@@ -146,31 +146,41 @@ function boardTexture() {
   cx.fillStyle = C.gold;
   cx.fillRect(0, topY - 5, 512, 5);
   cx.fillRect(0, topY + topH - 5, 512, 5);
-  // snowflake: six spokes with a tick
+  // snowflake: six spokes with a tick. The canvas is stretched along the board (512 px per 0.88 m
+  // of length vs 93 px per 0.22 m of width), so the flakes are drawn squashed in v (0.727) and
+  // read round on the deck
   const flake = (x, y, r) => {
+    cx.save(); cx.translate(x, y); cx.scale(1, 0.727);
     cx.strokeStyle = C.white; cx.lineWidth = Math.max(2, r * 0.22); cx.lineCap = "round";
     for (let k = 0; k < 6; k++) {
       const an = (k / 6) * Math.PI * 2;
       const dx = Math.cos(an), dy = Math.sin(an);
-      cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x + dx * r, y + dy * r); cx.stroke();
+      cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(dx * r, dy * r); cx.stroke();
       cx.beginPath();
-      cx.moveTo(x + dx * r * 0.62 - dy * r * 0.22, y + dy * r * 0.62 + dx * r * 0.22);
-      cx.lineTo(x + dx * r * 0.62, y + dy * r * 0.62);
-      cx.lineTo(x + dx * r * 0.62 + dy * r * 0.22, y + dy * r * 0.62 - dx * r * 0.22);
+      cx.moveTo(dx * r * 0.62 - dy * r * 0.22, dy * r * 0.62 + dx * r * 0.22);
+      cx.lineTo(dx * r * 0.62, dy * r * 0.62);
+      cx.lineTo(dx * r * 0.62 + dy * r * 0.22, dy * r * 0.62 - dx * r * 0.22);
       cx.stroke();
     }
+    cx.restore();
   };
+  // three white stripes across the deck
   const stripes = (x, y) => {
-    cx.strokeStyle = C.white; cx.lineWidth = 8; cx.lineCap = "round";
-    for (let k = 0; k < 4; k++) {
-      cx.beginPath(); cx.moveTo(x + k * 18, y + 32); cx.lineTo(x + k * 18 + 20, y - 28); cx.stroke();
+    cx.strokeStyle = C.white; cx.lineWidth = 7; cx.lineCap = "round";
+    for (let k = 0; k < 3; k++) {
+      cx.beginPath(); cx.moveTo(x + k * 14, y + 34); cx.lineTo(x + k * 14 + 18, y - 34); cx.stroke();
     }
   };
-  // pattern lives in the top band (rows topY..topY+topH), u along the length
+  // T15x: tip to tip - a big snowflake (0.6 of the deck's width), three stripes, [boot], a big
+  // snowflake in the middle, [boot], three stripes, one big and three small snowflakes; the boots
+  // stand on the red deck itself, no plates under them
   const my = topY + topH / 2;
-  stripes(38, my); flake(150, my - 6, 16); flake(215, my + 10, 10);
-  flake(300, my - 2, 13); flake(365, my + 8, 9);
-  stripes(420, my);
+  flake(40, my, 38);
+  stripes(92, my);
+  flake(256, my, 38);
+  stripes(368, my);
+  flake(452, my, 34);
+  flake(490, my - 16, 10); flake(498, my + 12, 10); flake(480, my + 4, 8);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
@@ -269,11 +279,9 @@ export function makeCapybara() {
   for (const s of [-1, 1]) {
     const bgOuter = new THREE.Group();
     const bg = new THREE.Group();
-    // T15m: the group sits 9.8 mm behind the deck centre so the boot's bounding box is
-    // symmetric in z (the toe sphere reaches +0.1425, the lower strap -0.123): the half-turn the
-    // chest gate's toe rule gives the board then leaves the middle of the boots - and the legs
-    // gate's hem-to-boots line - exactly where it was
-    bgOuter.position.set(s * 0.12, 0.044, -0.0098);
+    // T15x: the shoe is now symmetric in z about the group origin (sole -0.115..+0.115, toe tip
+    // +0.121), so no z offset is needed any more
+    bgOuter.position.set(s * 0.12, 0.044, 0);
     // T15p: 0.33 head widths high (the box 0.211 -> 0.133), scaled about the sole bottom. The
     // scale lives on this INNER group, not on the exported bootL (= bgOuter): the build gate's
     // boxOf(bootL) cancels bootL's own matrixWorld, so a scale on bootL itself is invisible to it
@@ -282,44 +290,48 @@ export function makeCapybara() {
     // the sole origin (the scaled cuff sits at 0.133) for bridgeLegs' trouser anchor.
     bg.scale.set(1, BOOT_SCALE, 1);
     bgOuter.add(bg);
-    // thick dark sole with a lug rim around it, kept thin enough that the side view reads a
-    // sole line under the shoe and not a black slab on the deck
-    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.112, 0.024, 0.235), soleMat);
-    sole.position.set(0, 0.012, 0.005);
+    // T15x: one round shoe. Dark sole 0.06 hw thick whose outline the shoe follows, coarse tread
+    // lugs around the rim; the round toe (0.2 hw high) rises smoothly to the ankle where a soft
+    // collar closes round the trouser leg; two pale straps side by side across the instep, each
+    // with a small metal buckle. Inner y units * BOOT_SCALE are the final heights.
+    const sole = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.038, 20), soleMat);
+    sole.scale.set(0.060, 1, 0.104);
+    sole.position.y = 0.019;
     bg.add(sole);
-    const lug = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.012, 0.245), soleMat);
-    lug.position.set(0, 0.008, 0.005);
-    bg.add(lug);
-    for (let i = 0; i < 5; i++) {
-      const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.124, 0.008, 0.018), soleMat);
-      tooth.position.set(0, 0.004, -0.088 + i * 0.046);
+    for (let i = 0; i < 8; i++) {
+      const an = (i / 8) * Math.PI * 2;
+      const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.018, 0.018), soleMat);
+      tooth.position.set(Math.cos(an) * 0.061, 0.009, Math.sin(an) * 0.105);
+      tooth.rotation.y = -an;
       bg.add(tooth);
     }
-    // shoe: rounded toe forward, mass over the instep, short shaft at the heel
-    const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.062, 16, 12), bootMat);
-    shoe.scale.set(0.82, 0.95, 1.35);
-    shoe.position.set(0, 0.075, 0.015);
+    // shoe: one rounded mass - instep sphere, round toe rising to it, ankle mass under the collar
+    const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), bootMat);
+    shoe.scale.set(0.96, 1.02, 1.24);
+    shoe.position.set(0, 0.088, -0.005);
     bg.add(shoe);
-    const toe = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10), bootMat);
-    toe.scale.set(0.9, 0.8, 1.15);
-    toe.position.set(0, 0.062, 0.085);
+    const toe = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 10), bootMat);
+    toe.scale.set(1.30, 1.16, 1.44);
+    toe.position.set(0, 0.064, 0.040);
     bg.add(toe);
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.054, 0.085, 14), bootMat);
-    shaft.position.set(0, 0.145, -0.035);
-    bg.add(shaft);
-    const cuffTop = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 8), bootMat);
-    cuffTop.scale.set(1, 0.5, 1);
-    cuffTop.position.set(0, 0.187, -0.035);
+    const ankle = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 10), bootMat);
+    ankle.scale.set(1.02, 1.25, 1.00);
+    ankle.position.set(0, 0.145, -0.030);
+    bg.add(ankle);
+    const cuffTop = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.019, 8, 18), bootMat);
+    cuffTop.rotation.x = Math.PI / 2;
+    cuffTop.position.set(0, 0.192, -0.030);
     bg.add(cuffTop);
-    // two light-grey straps across the front half, each with a silver buckle
-    for (const [by, sr, ssx, ssz, bz] of [[0.075, 0.062, 0.95, 1.5, 0.005], [0.125, 0.055, 0.95, 1.25, -0.045]]) {
-      const strap = new THREE.Mesh(new THREE.TorusGeometry(sr, 0.0075, 6, 16, Math.PI), strapMat);
-      strap.rotation.x = Math.PI / 2;
-      strap.scale.set(ssx, ssz, 1);
-      strap.position.set(0, by, bz);
+    // two pale straps side by side across the instep, full rings across the shoe's width that
+    // stand a little proud of it, each with a small silver buckle on the outer side
+    for (const [sy, sz, rx] of [[0.072, 0.014, -0.34], [0.110, -0.046, -0.26]]) {
+      const strap = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.012, 8, 20), strapMat);
+      strap.scale.set(1.20, 1.08, 1);
+      strap.rotation.x = rx;
+      strap.position.set(0, sy, sz);
       bg.add(strap);
-      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.017, 0.01), buckleMat);
-      buckle.position.set(0, by, bz + sr * ssz + 0.003);
+      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.026, 0.016), buckleMat);
+      buckle.position.set(0.068, sy + 0.004, sz + 0.006);
       bg.add(buckle);
     }
     board.add(bgOuter);
@@ -427,28 +439,30 @@ export function makeCapybara() {
     shoulder.position.set(s * -0.01, 0.01, 0);
     arm.add(shoulder);
     // T15g1: short plump arms - the mitten ends at the jacket hem, as in the clip
-    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.15, 4, 12), jacketMat);
+    // T15x: the sleeve is 0.2 head widths thick at the shoulder (0.081) and narrows evenly to the
+    // mitten; the mitten is the rounded end of the sleeve, 0.17 hw wide with a small thumb
+    const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.041, 0.035, 0.16, 12), jacketMat);
     upper.position.y = -0.10;
     arm.add(upper);
     for (const sy of [-0.042, -0.068]) {
-      const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.007, 6, 16), mat(C.white, 0.8));
+      const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.039, 0.006, 6, 16), mat(C.white, 0.8));
       stripe.rotation.x = Math.PI / 2;
       stripe.position.y = sy;
       arm.add(stripe);
     }
-    const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.011, 6, 14), mat(C.jacketDark, 0.85));
+    const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.009, 6, 14), mat(C.jacketDark, 0.85));
     cuff.rotation.x = Math.PI / 2;
     cuff.position.y = -0.185;
     arm.add(cuff);
-    const mitten = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 10), mat(C.jacketDark, 0.8));
+    const mitten = new THREE.Mesh(new THREE.SphereGeometry(0.034, 12, 10), mat(C.jacketDark, 0.8));
     mitten.scale.set(1, 1.15, 1);
-    mitten.position.y = -0.235;
+    mitten.position.y = -0.232;
     arm.add(mitten);
     // T15m: the hands gate projects body.userData.hands - the two mittens, first the one on the
     // body's -x side (armL); the mesh origin IS the mitten's centre
     arm.userData.mitten = mitten;
-    const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.027, 8, 6), mat(C.jacketDark, 0.8));
-    thumb.position.set(s * 0.048, -0.222, 0.02);
+    const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), mat(C.jacketDark, 0.8));
+    thumb.position.set(s * 0.028, -0.222, 0.018);
     arm.add(thumb);
     arm.rotation.z = s * 0.16; // arms hang close to the body, as in the clip
     body.add(arm);

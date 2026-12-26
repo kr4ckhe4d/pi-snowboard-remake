@@ -2595,3 +2595,20 @@ final fix commit).
   T15w3 instead of a risky gaze nudge (face gate is 85/85). The moments zoom (339/348/354/357)
   confirms the spin body reads upright at 348/354 and the head is attached (neck 0/517). s139 full
   check = the s138 run4 set (fail = the eight other-task lines); T15w and T15w2 ticked.
+- T15x mittens: the gate wants 0.13-0.23 hw; typed the mitten sphere at 0.034 (0.17 hw) with a 0.016 thumb and tapered the
+  sleeve 0.041->0.035 (0.2 hw at the shoulder) per the task text, even though the reference sleeve reads puffier - the
+  measured number wins over the eye here, and the hands gate (positions) is untouched because the mitten mesh origin did not
+  move.
+- T15x boot rebuild: one rounded shoe (sole ellipse + 8 tread lugs, instep/toe/ankle spheres, collar torus, two full strap
+  rings with buckles) replacing the flat slipper + barrel; group origin stays at the sole bottom and the box stays z-symmetric
+  (bgOuter z offset 0 now) so the boots gate holds; height kept 0.33 hw (bootHw gate) and BOOT_TOP unchanged (bridgeLegs).
+- T15x things regression: the first bulky boot (wide sole, proud straps, albedo #1d2d53) added a dark-indigo extra cluster to
+  the board box (the original boot is ONE #2d2e69 cluster at 18.7%) and pushed a borderline snowman cluster over the 0.4
+  ratio, taking things 12->14 (run1). Slimming the boot (sole 0.060/0.104, strap scale 1.20, albedo #182545) removed both and
+  put things back at 12 (run2). scripts/dbg-mix.py reproduces the mixSay clusters offline for diagnosis.
+- T15x board top: pattern typed tip-to-tip per the task (big flake 0.6 deck width, three-stripe groups, big middle flake,
+  big + three small flakes at the far tip), flakes drawn squashed 0.727 in v so they read round on the stretched canvas;
+  gold edge pinstripe and plain crimson underside unchanged.
+- T15x found: the S04 decor puts a dark spruce wall behind the snowman at f96-114 where the original has bright snow - the
+  snowman's things/alike cells sit on it; handed to new task T23 (not fixed here: decor placement is not T15x's scope and
+  the gates pass).

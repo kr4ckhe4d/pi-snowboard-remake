@@ -1525,7 +1525,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   each time. Done when: portrait median <= 11.2 with at most 6 cells over 14.5 (at least two of the
   four under 14.5), face still 85/85 and no line that passed at session start failing; OR a note in
   the handoff showing it is not reachable without breaking the gates.
-- [ ] **T15x Mittens, boots and the top of the board.** (added from outside the loop by Claude) These bullets of T15q had no number
+- [x] **T15x Mittens, boots and the top of the board.** (added from outside the loop by Claude) These bullets of T15q had no number
   and were left out. hw = the head's width.
   - Mittens: the rounded ends of the sleeves in the jacket's own colour, 0.17 hw wide (`build` measures them now: 0.13 to 0.23; yours
     0.31, boxing gloves), each with a small thumb; the sleeve is 0.2 hw thick at the shoulder and narrows evenly to the mitten.
@@ -1539,6 +1539,15 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   Done when: `check` passes `build`, `cloth`, `boots`, `deck`, `hands` and `things`; `still f49 f120 f309 f483 --samples 24` looked at beside
   the original, and the handoff answers each of these with yes or no: round toe and collar, sole with tread, two straps with
   buckles, no black plates, three big snowflakes and the stripes, mittens no thicker than the end of the sleeve.
+  NOTE session 140: DONE - mittens 0.17 hw (sphere 0.034 with a 0.016 thumb) on a sleeve that tapers 0.2 hw at the shoulder;
+  the boot is one rounded shoe (sole ellipse + 8 tread lugs, instep/toe/ankle spheres, collar torus, two pale strap rings
+  with silver buckles), albedo #182545; the board top is big flake / three stripes / [boot] / big middle flake / [boot] /
+  three stripes / big + three small flakes with the gold edge line and a plain crimson underside, no plates under the boots.
+  Full check (out/check-t15x-s140-run2.log): build/cloth/boots/deck/hands/things PASS, fail set = the seven other-task lines
+  (build fixed; nothing that passed at s139 fails; errors none, player 60). The first run (run1) regressed `things` 12->14:
+  the bulky first boot added a dark-indigo extra cluster to the board box and shifted a borderline snowman cluster; slimming
+  the boot (sole 0.060/0.104, straps 1.20, albedo #182545) put things back at 12. The moments sheet f49/f120/f309/f483 was
+  looked at: straps+buckles and tread read at f120, rounded toe and collar read, mittens are rounded sleeve ends.
 - [~] **T15s The spruces, second pass.** (added from outside the loop by Claude) `trees` passes, but beside the original the
   trees look wrong, and some stand where it has none. New lines in `check`: `forest` (the picture in cells of 40 pixels: is
   there fir green where the original has it; both maps of every key frame are in `out/check.json` under "forest") and
@@ -1861,3 +1870,10 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   check of project.md, all shots and models looked at once more, each element of the table mapped to a frame that
   shows it in the handoff.
   Done when: all acceptance checks pass this session; then call `goal_complete`.
+- [ ] **T23 The S04 background behind the snowman (f96-114).** (found in T15 session 140) At f96-114 the remake stands a
+  dark spruce wall right behind the snowman where the original shows bright snow and a blurred banner; the snowman's
+  things/alike cells (scarf highlights lacking, olive extra clusters) sit on this. Move or window the S04 decor trees behind
+  the snowman box so the background reads bright there, without losing the S04 forest gate (S04 big tree left of the middle,
+  f90 x 40-640 y 0-640, is a different tree).
+  Done when: `compare f96 f102 f108 f114 --zoom snowman` shows bright snow behind the snowman like the original, `forest`
+  and `things` still pass and the S04 forest score does not fall below its run of 0.88.
