@@ -3305,7 +3305,17 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   - Ears #6a4438: a dish at x +-0.121, y 0.143, radius 0.026, with a thick rim (0.0076) and a dark hollow #2b1012. Tuft of the same colour: three short fingers, radius 0.0108, at (-0.020 0.191 -0.026) leaning left, (0 0.195 -0.040) upright, (0.021 0.192 -0.026) leaning right.
   - Headphones: thick round shells #a6abb6 at x +-0.172, radius 0.0575, 0.036 thick, rounded edge; outside a disc of radius 0.0385 #8d95a3 and a ring of radius 0.0405 that always glows a little.
   Done when: `check` passes everything it passed before; the five frames looked at large beside the original.
-- [ ] **T46 The stocking: a knitted boot with a fleece cuff.** (added from outside the loop by Claude, 26 December; tried with exactly these numbers: all 67 checks pass, the code is yours) Look at f212 and f222 large: the original's foot is a round toe, not a box, and its cuff is white fleece, not a pink plate.
+- [x] **T46 The stocking: a knitted boot with a fleece cuff.** (added from outside the loop by Claude, 26 December; tried with exactly these numbers: all 67 checks pass, the code is yours) Look at f212 and f222 large: the original's foot is a round toe, not a box, and its cuff is white fleece, not a pink plate.
+  NOTE session 285: DONE - the boot is the task's two outline lines smoothed and lofted as
+  chord-ellipses 0.14 deep (bootRings/ringPoint/ringNormal, toe pole + top cap), wool #2e001a
+  with a V-stitch bumpMap and three rope cables (two leg at x -0.165/0.135, one along the foot,
+  pushed 0.004 proud along the normal), cuff 0.76x0.219x0.30 #c6b6bc at y 0.632 with curl bumps
+  and two dashed seams at +-0.081, name 0.742 wide #5e0036 unlit with a linear-above-1 lit
+  (withLabel's new optional `lit`), three pale-pink flakes r 0.0735 at the task's spots; the tag
+  rides on the shifted inner so it centres on the cuff. check 68/68 (out/check-t46-s285.log,
+  baseline out/check-t46-s285-base.log identical); f198 f212 f222 f239 looked at large beside
+  the original (out/t46-*.jpg): round toe, rope cables, fleece cuff and the lit warm-white name
+  all read alike.
   - Boot outline from the front, x y, inner line: -0.231 0.60 | -0.229 0.45 | -0.237 0.385 | -0.272 0.350 | -0.33 0.340 | -0.40 0.324 | -0.462 0.288 | -0.503 0.230 | -0.518 0.158; outer line: 0.213 0.60 | 0.216 0.40 | 0.222 0.24 | 0.221 0.15 | 0.207 0.085 | 0.170 0.033 | 0.10 0.006 | -0.10 0 | -0.25 0 | -0.38 0.008 | -0.455 0.036 | -0.503 0.090 | -0.518 0.158. Span a surface between the two lines, an ellipse at every step, 0.14 deep to each side, closing round at the toe. Then shift the whole boot 0.057 to the right; it stands on y 0.
   - Wool #2e001a with `noCut`, fillT 0.014, fillCol #66002e; a knit of small V stitches as bumps, two cables down the leg at x -0.165 and 0.135, one along the foot.
   - Cuff 0.76 x 0.219 x 0.30, rounded edges (0.035), middle at y 0.632, slightly lumpy; #c6b6bc with `noCut`, fillT 0.012, small curls as WEAK bumps, two sewn seams 0.081 above and below the middle, a dashed line each.

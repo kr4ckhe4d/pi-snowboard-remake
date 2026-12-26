@@ -1,73 +1,79 @@
 # Handoff
 
-## Current state (session 284 end)
+## Current state (session 285 end)
 
-**T45 (the head) is DONE.** The head was rebuilt in `src/models/capybara.js` per the plan the
-session-283 handoff carried: everything lives in an inner group `headIn` (child of `head`), built
-at the task's numbers, then lifted at init so the middle of the head's local box equals 0.0045
-(measured on the old head; the lift is exported as `HEAD_LIFT` and added by `updateNeckTube` to
-its two hood-ball ring rows). `main.js` wires the rim cyan-glow track (`RIM_TRACK` + `rimGlow`,
-smoothstep between the task's keys, drives `goggleRimMat.emissiveIntensity`) and the per-frame
-switches (spark visible f49-134; dash eyes swap to the happy arches f502-525 via
-`head.userData.spark/eyeDash/eyeArch`). `applyGlow` now lerps `goggleMat.color` from WHITE (the
-shell's tint lives in its vec4 vertex colours) to cyan with the gate's g; the ring keeps
-0.25 + g*2.4.
+**T46 (the stocking) is DONE.** `src/models/stocking.js` rebuilt per the task's table: the boot is
+ONE lofted surface - the two outline lines (inner = left/top silhouette, outer = right edge +
+heel + sole) are smoothed (Catmull-Rom, 64 steps by arc length) and at every step an ellipse spans
+the chord between them with the minor axis 0.14 in z (exported helpers: `bootRings`, `ringPoint`,
+`ringNormal`; toe closes in a pole fan, top in a cap hidden by the cuff), then the whole boot is
+shifted +0.057 and stands on y 0. Wool #2e001a noCut fillT 0.014 fillCol #66002e with a V-stitch
+bumpMap + knit ribs; three real rope cables (two helical strands each, TubeGeometry) sampled on
+the loft and pushed 0.004 proud along the ellipse normal: leg at x -0.165 / 0.135, one along the
+foot top (theta = pi-1.0, rings 32..58). Cuff 0.76 x 0.219 x 0.30 rounded 0.035, middle y 0.632,
+slightly lumpy (sine lumps on the extrude vertices), #c6b6bc noCut fillT 0.012 with a curl
+bumpMap, two dashed seams (22 dashes) at +-0.081. Name 0.742 wide centred on the cuff (the tag
+rides on the shifted `inner` so it is centred - the old model had it 5.7 cm off), #5e0036 unlit.
+Three flakes r 0.0735, rgba(236,212,220,0.8), at (-0.017,0.412) (-0.020,0.212) (-0.220,0.150).
+`withLabel` gained an optional 4th arg `lit` (a THREE.Color or hex); the stocking passes
+`setRGB(1.35,1.28,0.82)` - LINEAR values above 1, because the post-pass ACES compressed a hex lit
+to (234,226,220) and the glyph cores now saturate ~(255,255,253) vs the original's (255,255,243).
+`makeStocking` copies `inner.userData.label` onto the returned root (applyGlow reads
+`objects[name].userData.label`).
 
-`check` = **68/68** (out/check-t45-s284b.log; colour 6.5, worst 13.5). The five done-when frames
-(f122 f174 f222 f498 f508) were looked at large beside the original on out/t45-sheet.png: hood,
-visor, ears, tuft, cups, muzzle and T read alike; f508's arches switch is code-verified (the sheet
-crop is too small to see the arches individually - they are the same dark material as the dashes).
+`check` = **68/68** (out/check-t46-s285.log; session-start baseline out/check-t46-s285-base.log
+identical, 68/68). Done-when frames f198 f212 f222 f239 looked at large beside the original on
+out/t46-198/212/222/239.jpg: round toe, rope cables, fleece cuff with dashed seams, crimson name
+unlit / warm-white lit all read alike.
 
-### What the look pass corrected (decisions s284 - do not "restore the task's numbers")
+### What the look pass settled (decisions s285 - keep)
 
-- visor shell alpha = 0.12 + 0.18*t over |x|/0.163 (the task's 0.26/0.50 rendered a milky mask);
-  tint hues stay #6e5f85 -> #8a839d in a vec4 vertex colour on a MeshBasicMaterial (opacity 1).
-- brow shade hue from the MEASURED ratio behind the lens (original #895860 vs cheek #c07e67):
-  factors (1-0.62wb, 1-0.67wb, 1-0.15wb), wb = smoothstep(-0.02, 0.08, head-y). The task's
-  literal (0.20 0.35 1.06) rendered pink.
-- muzzle base albedo #4a2927 (the skin gate's muzzle median #8a473f pins it; #3d282b too dark,
-  #5a3a34 rendered #a56051 = too light); the T's factors (0.71/0.62 sets) multiply the sRGB BYTES
-  of a 512x384 canvas.
-- **the emissiveMap is a SEPARATE white-based canvas carrying the T's picture.** With the dark
-  albedo map as emissiveMap, the shade fill (emissive * emissiveMap) multiplied down to ~0 and the
-  muzzle's shaded side rendered BLACK (probed: f122 (420,700) = (44,0,0) with the map, (221,212,208)
-  without). Keep the two canvases separate.
-- straps: +-0.02 high ribbons at opacity 0.22 on a curve (0.155,0.030,0.100)->(0.170,0.028,0.065)
-  ->(0.178,0.024,0.020) per side (the task's 0.06-high at 0.45 rendered as grey sails).
-- ears: dish + rim torus + hollow r 0.011 at z -0.008 (#2b1012); tuft three capsules per table.
+- the task's "span a surface between the two lines, an ellipse at every step" = chord-ellipse
+  loft (above); the T30 flat extruded silhouette (bevel-rounded, flat front panel) read as a box
+  and is replaced - do not go back to it.
+- cables must ride PROUD of the surface (normal offset 0.004) or they sink into the foot bulge
+  and read as creases; the foot cable sits at theta pi-1.0 (front-top), not on the silhouette edge.
+- lit name colour: hex cannot reach (255,254,237) through the post ACES; use linear >1.
+- bumpScale 0.6 wool / 0.5 cuff read as subtle relief; the cuff's soft grey bevel edge is the
+  cuff's own side shading and matches the original's soft edge - do not "fix" it.
 
 ## NEXT SESSION
 
-T46 (the stocking, tasks.md ~line 3300) is the first `[ ]` in file order with deps `[x]` (T15n2
-and T18 stay stale `[~]`, do not pick them - decisions s253). Its text: boot outline table, wool
-#2e001a noCut fillT 0.014 fillCol #66002e, knit bumps + two cables, cuff 0.76x0.219x0.30 #c6b6bc
-with seams, name 0.742 wide #5e0036 unlit / warm-white lit (255,254,237) dark to f216 lit
-f217-235 dark from f237, three snowflakes. The cuff albedo pin #c9b0b6 in the gotchas below is
-the OLD cuff - T46's text supersedes it (it says the original's cuff is white fleece, not a pink
-plate); the stocking's SHAPE is T46's, the cuff luminance/knit fill pair stays load-bearing for
-labels/things unless T46's numbers replace them. Verify with the full check + f198 f212 f222 f239
-large.
+T51 (tasks.md line ~3325) is the first `[ ]` in file order with deps `[x]` (T15n2 and T18 stay
+stale `[~]`, do not pick them - decisions s253). Its text: S15 gate standing still at (-0.29,0,23.6)
+(1.26x at f498 shrinking by f501), digits 1.28x and matt gold until lit, cloth (82,0,15), posts
+(94,58,58), new sun + front light, his broad blue oval shadow (frame table), the furrow with lit
+bank from f503 (old groove/crumbs/spray of this shot GO; the map furrow only from f526), the
+take-off heap + crumbs + clumps, powder in three throws, board underside snowflake + cream line,
+sky top-right lightening + a pink cloud, then RE-RUN scripts/solve-snow.mjs for S15. Verify with
+the full check + f498 f501 f503 f504 f507 f510 f513 f516 large.
 
 ## What is done (history, newest first)
 
-- s284: T45 DONE - head rebuilt, look-corrected, check 68/68, five frames looked at.
-- s283: T45 recon only - plan written, no code.
+- s285: T46 DONE - stocking lofted per table, cables as ropes, fleece cuff, lit name linear>1;
+  check 68/68; four done-when frames looked at.
+- s284: T45 DONE - head rebuilt (headIn inner group, HEAD_LIFT, look-corrected visor/brow/muzzle);
+  68/68.
 - s282: T50 DONE - boots rebuild, TROUSER_MG, bridgeLegs thick, per-frame switches; 68/68.
-- s281: T50 joined regression fixed (neck tube = collar); 68/68.
-- s280: T50 half - jacket/furniture/sleeves/trousers/clip plane.
-- s279: T50 recon; s278: T49 DONE; s277: spray sources proven; s276: NaN fixed; s275: placement;
-  s274: pose data layer; s273: T49 recon.
+- s278: T49 DONE; s277 spray sources proven; s274 pose data layer.
 
 ## Verification state
 
-- Baseline: out/check-t45-s284b.log = 68/68 PASS (s284). Previous baseline out/check-t50-s282-final.log
-  was also 68/68 - no line that passed at s282 start fails now.
-- Stills on disk (24-48 samples): shots/still/0122 0174 0222 0498 0508 (POST-T45) plus the older
-  0009 0031 0039 0040 0049 0078 0084 0180 0264 0309 0426 0459 0487 (PRE-T45, regenerate before use).
-- out/t45-sheet.png = the five done-when pairs; out/t45-0122.jpg etc = full-frame pairs.
+- Baseline: out/check-t46-s285.log = 68/68 PASS (s285). Session-start baseline
+  out/check-t46-s285-base.log also 68/68 - no line that passed at s285 start fails now.
+- Stills on disk (post-T46): shots/still/0198 0212 0222 0239. Older stills (0122 0174 0498 0508
+  0009 0031 ... 0487) PRE-T46/T45 - regenerate before use.
+- out/t46-198/212/222/239.jpg = the four done-when pairs; out/t46-cuff.png / t46-boot.png =
+  enlarged crops.
 
 ## Carry-forward gotchas (still apply)
 
+- **T46: the stocking's boot is the chord-ellipse loft (bootRings/ringPoint/ringNormal exported
+  from stocking.js); the silhouette is exact at every step - do not "smooth" the outline further
+  or the place/size boxes move. The tag rides on `inner` (x+0.057); withLabel's 4th arg is the lit
+  colour and the stocking's is linear >1. Cables ride 0.004 proud along the normal. Wool #2e001a
+  fill #66002e, cuff #c6b6bc fill 0.012 (the OLD #c9b0b6 is superseded - T46 replaced it); the
+  cuff luminance/knit-fill pair stays load-bearing for labels/things.**
 - **T45: HEAD_LIFT is measured at init (target 0.0045) - never hardcode a lift; the neck tube's
   upper ring and flap row add it. The head's local box must stay x ~+-0.197, y middle 0.0045 or
   the whole placement moves. Keep `head.userData.face/goggles/spark/eyeDash/eyeArch` - the gates
@@ -88,16 +94,16 @@ large.
   SHOT_MODULES; every prop group gets thingPart. The scenery block of applyShot hides ALL props at
   the start of every frame (keep that line). BASE_SCALE = { snowman: 1.3 }; SCENERY_W values ARE
   the rendered natural widths INCLUDING BASE_SCALE. The bell dress line hides the dress only when
-  mod.id === "S11". sceneryAt(spec, f, camera, naturalW): spec may be { w, table, hold }; hold =
-  window end; past the last entry the place HOLDS. S15's seven props carry hold: 525.**
+  mod.id === "S11". sceneryAt(spec, f, camera, naturalW): spec may be { w, table, hold };
+  hold = window end; past the last entry the place HOLDS. S15's seven props carry hold: 525.**
 - **The `stay` gate: any visible mesh > 0.8 m world height that appears/disappears/jumps > 1 m
   mid-shot while in frame is a miss (cap 2). Skips meshes under F.objects and userData.thingPart.
   S16@537 is the one accepted miss.**
 - **The board/deck/pose math is closed: the board Euler YXZ in the channels (capybara.js); the T49
   placement writes board.QUATERNION directly; boot toes along board LOCAL Z; the contact line's
   five underside points use local (0,0.015,0), (+-0.24,0.015,0), (0,0.015,+-0.11). HIPS 0.072
-  (HIP_X), boots splay 0.16, board 0.27 x 0.030, 72 tanh rings. T50/T45 changes clothes/head ONLY
-  - do not touch placement, board shape or the boot-toe rule.**
+  (HIP_X), boots splay 0.16, board 0.27 x 0.030, 72 tanh rings. T50/T45/T46 changes clothes/
+  head/stocking ONLY - do not touch placement, board shape or the boot-toe rule.**
 - **S12 late left forest wall: CLOSED BY DECISION (s269). The s262 shade calibration (edge -1.6,
   multiplier (0.32 0.42 0.58)) is what took S12 from 6.0 to 4.2.**
 - **T42 band: the tail collapse targets the HIGHEST visible row; rows 0..529 gate-side chain is
@@ -145,8 +151,7 @@ large.
   are CLOSE-look gate loads. The map look is used ONLY by the map trees. GEO_CACHE in tree.js is
   keyed variant|lightsOut (and map|b) - geometry edits need a reload.
 - Stocking cuff luminance + S08 default sun + multiplier 1.4 + knit fill pair load-bearing for
-  labels/things; THE OLD CUFF ALBEDO #c9b0b6 is superseded by T46's #c6b6bc fleece (s284 note) -
-  keep the luminance/fill pair unless the render disagrees.
+  labels/things; the cuff albedo is T46's #c6b6bc (s285) - keep the luminance/fill pair.
 - Wreath/bauble look residuals in decisions s203 (do not reopen bauble band POSITIONS).
 - Greeting/stroke metric is mask AREA / edges; trail lit ribbon: narrow bright + wide DIM
   saturated pair.
@@ -186,15 +191,17 @@ large.
 Re-run it ONLY if a light in S01-S15 changes. The field is AT its solution for S12 (s268). Do not
 run it again for S12's colour. scripts/solve-head.mjs (T15 head channels) was deliberately NOT
 re-run for T49/T45 (decisions s278/s284); only touch it if a head gate goes red on a specific
-frame - and for head colour prefer the skin gate's medians over re-solving.
+frame - and for head colour prefer the skin gate's medians over re-solving. T51 ends with a
+solve-snow run for S15 (its own instruction).
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
 - out/probe-joined-gate.js = the check's OWN joined probe (run via `node tools/film.mjs eval
   "$(cat out/probe-joined-gate.js)" --t 1.4`); out/probe-joined3/4.js, out/probe-neck.js.
-- out/check-t45-s284b.log (68/68 current), out/check-t45-s284.log (67/68, skin), out/check-t50-*.log.
-- out/t45-sheet.png (five done-when pairs), out/t45-0122.jpg / t45-0174.jpg / t45-0498.jpg (full pairs),
-  out/t45-crop.png (enlarged head).
+- out/check-t46-s285.log (68/68 current) + out/check-t46-s285-base.log; out/check-t45-s284b.log;
+  out/check-t50-*.log.
+- out/t46-198/212/222/239.jpg (done-when pairs), out/t46-cuff.png, out/t46-boot.png.
+- out/t45-sheet.png (five T45 done-when pairs), out/t45-0122.jpg etc.
 - out/tallboot-ref.png, out/cap-0459/0487.png; out/t49/full-*.jpg; out/spray-forensics.py + out/refL.json;
   out/probe-spray*.js; out/probe-ray2.js.
 
@@ -222,13 +229,19 @@ frame - and for head colour prefer the skin gate's medians over re-solving.
   works in eval.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - node resolves "three" from node_modules/three - out/*.mjs tests and scripts/*.mjs can import src
-  modules and three (r187). (Models need `document` - they cannot be built in plain node.)
+  modules and three (r187). (Models need `document` - they cannot be built in plain node; but
+  stocking.js's pure geometry helpers bootRings/ringPoint/ringNormal import fine.)
 - Side-by-side composites: PIL paste original (0,0) + still (720,0) into out/*.jpg; a contact sheet
   of five half-size pairs in ONE png reads in a single tool call (out/t45-sheet.png pattern).
 - check's colour grid replicated in python (out/s268 cell maps).
+- Lit-glyph colour probes: crop the label box from keys.json, take the TOP-150 brightest pixels
+  (the median over a luminance mask is diluted by the halo).
 
 ## Failed / closed levers (do not retry blind)
 
+- s285: hex lit colours for names cannot reach (255,254,237) - the post-pass ACES compresses
+  lit*2.4; linear setRGB above 1 is the lever. The T30 extruded stocking silhouette is replaced
+  by the loft - do not restore it.
 - s284: the task's literal visor alpha / brow hue / muzzle albedo / emissiveMap=albedo look was
   rendered and rejected by the gates and the eye - the corrected values above are what passes.
   Do not "restore the task's numbers" without re-running check.

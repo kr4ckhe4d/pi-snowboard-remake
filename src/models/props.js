@@ -41,7 +41,7 @@ function haloTexture() {
   return _haloTex;
 }
 
-export function withLabel(group, mesh, unlit) {
+export function withLabel(group, mesh, unlit, lit) {
   group.add(mesh);
   mesh.material.color.set(unlit); // the stage never runs applyGlow: start at the unlit look
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({
@@ -57,6 +57,6 @@ export function withLabel(group, mesh, unlit) {
   halo.scale.set((bb.max.x - bb.min.x) * 1.25, (bb.max.y - bb.min.y) * 1.7, 1);
   mesh.add(halo);
   // T14: the mesh rides along so applyGlow can stand the label's light at its world position
-  group.userData.label = { mat: mesh.material, unlit: new THREE.Color(unlit), lit: new THREE.Color(LIT), mesh, halo };
+  group.userData.label = { mat: mesh.material, unlit: new THREE.Color(unlit), lit: new THREE.Color(lit || LIT), mesh, halo };
   return group;
 }

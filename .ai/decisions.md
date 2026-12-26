@@ -5286,3 +5286,25 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   - the straps shrank to +-0.02 high at opacity 0.22 (the task's 0.06-high ribbons rendered as
     grey sails in side views); the spark and the happy arches switch per frame in main.js.
 - The head box: x +-0.197, y middle 0.0045 by construction; z -0.205..0.207.
+
+## session 285 (T46, the stocking)
+
+- T46 built as the task's numbers say, with three interpretations of its own:
+  - "span a surface between the two lines, an ellipse at every step, 0.14 deep to each side" is
+    read as: smooth both outline lines (Catmull-Rom, 64 steps by arc length), and at every step
+    the cross-section is an ellipse whose major axis is the chord between the two lines (so the
+    silhouette is exact at each step) and whose minor axis is 0.14 in z; the toe closes in a pole
+    fan, the top in a cap fan hidden by the cuff. The foot is a round toe, the shaft a round
+    column - the old extruded-silhouette (T30) read as a box.
+  - the cables are real rope tubes (two helical strands, TubeGeometry) sampled on the loft via
+    bootRings/ringPoint/ringNormal and pushed 0.004 proud along the ellipse normal; the task's
+    "knit of V stitches as bumps" is a bumpMap (vStitchCanvas) + the knitCanvas ribs, not geometry.
+  - the lit name needs its linear colour ABOVE 1 (setRGB(1.35,1.28,0.82) passed to withLabel's
+    new optional `lit`): the post-pass ACES compressed lit*2.4 to (234,226,220) at hex #fff6e8;
+    the glyph cores then saturate at ~(255,255,253) vs the original's (255,255,243).
+- the old cuff #c9b0b6 is superseded (s284 note): wool #2e001a / fill #66002e, cuff #c6b6bc /
+  fill 0.012 per T46. bumpScale 0.6 (wool V) / 0.5 (cuff curls) read as subtle relief, kept.
+- the tag rides on `inner` (shifted +0.057) so it is centred on the cuff as the task says; the
+  old model had it centred 5.7 cm off the cuff. withLabel now takes an optional lit colour and
+  makeStocking copies inner.userData.label onto the returned root (applyGlow reads
+  objects[name].userData.label).

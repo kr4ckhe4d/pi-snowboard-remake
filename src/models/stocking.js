@@ -1,25 +1,182 @@
-// T12: the stocking - a crimson cable-knit stocking standing in the snow with the toe to
-// picture-left, a thick cream knit cuff carrying "Qwen3.8-Max" in crimson, and three white
-// snowflakes on the leg and foot. T30: the leg and foot are ONE outline seen from the side,
-// extruded and rounded with a bevel; the cuff is a soft slab with two stitch seams; three whole
-// flakes lie flat on the front. The envelope stays near the stand-in's so the measured boxes of
-// S07-S09/S16/S17 stay where the tracks put them.
+// T46: the stocking - a knitted boot with a fleece cuff. The boot is ONE lofted surface: the
+// task's two outline lines (inner = left/top silhouette, outer = right edge + heel + sole) are
+// smoothed; at every step an ellipse spans the chord between them, 0.14 deep to each side in z,
+// so the foot is a round toe, not a box. Wool #2e001a with V-stitch bumps and three real cable
+// ropes (two down the leg, one along the foot). The cuff is a soft fleece slab 0.76 x 0.219 x
+// 0.30 at y 0.632 with two dashed seams and the name 0.742 wide, #5e0036 unlit / warm white lit.
 import * as THREE from "three";
 import { textMesh, textTexture } from "../text.js";
 import { TEXTS } from "../labels.js";
 import { withLabel } from "./props.js";
 import { makeCanvas, toTexture, drawSnowflake, knitCanvas } from "./canvas.js";
 
-// T15t s199: the original's lit knit is a BLUE crimson; T15d round 6 darkened it rho
-const CRIMSON = "#42002a";
-// T18f s216: the cuff LOOKS white in the film's sun but the labels gate pins the albedo at the
-// T15t pink-white; keep it (the handoff pins the cuff at #c9b0b6)
-const CUFF = "#c9b0b6";
+const WOOL = "#2e001a";
+const CUFF = "#c6b6bc";
+
+// the task's boot outline, boot coordinates (toe to -x), to be shifted +0.057 in x
+const INNER = [
+  [-0.231, 0.60], [-0.229, 0.45], [-0.237, 0.385], [-0.272, 0.350], [-0.33, 0.340],
+  [-0.40, 0.324], [-0.462, 0.288], [-0.503, 0.230], [-0.518, 0.158],
+];
+const OUTER = [
+  [0.213, 0.60], [0.216, 0.40], [0.222, 0.24], [0.221, 0.15], [0.207, 0.085],
+  [0.170, 0.033], [0.10, 0.006], [-0.10, 0], [-0.25, 0], [-0.38, 0.008],
+  [-0.455, 0.036], [-0.503, 0.090], [-0.518, 0.158],
+];
+const DEPTH = 0.14;
+
+function smoothLine(pts, n) {
+  const v = pts.map((p) => new THREE.Vector3(p[0], p[1], 0));
+  const curve = new THREE.CatmullRomCurve3(v, false, "catmullrom", 0.5);
+  return curve.getSpacedPoints(n);
+}
+
+// the rings of the loft: at step i an ellipse spanning inner[i]..outer[i], DEPTH deep in z
+export function bootRings(steps = 64) {
+  const inner = smoothLine(INNER, steps);
+  const outer = smoothLine(OUTER, steps);
+  const rings = [];
+  for (let i = 0; i < steps; i++) {
+    const P = inner[i], Q = outer[i];
+    const M = new THREE.Vector3().addVectors(P, Q).multiplyScalar(0.5);
+    const d = new THREE.Vector3().subVectors(Q, P);
+    const a = d.length() / 2;
+    const u = d.clone().normalize();
+    rings.push({ M, u, a });
+  }
+  return rings;
+}
+
+function ringPoint(r, th, out = new THREE.Vector3()) {
+  return out
+    .copy(r.M)
+    .addScaledVector(r.u, Math.cos(th) * r.a)
+    .add(new THREE.Vector3(0, 0, Math.sin(th) * DEPTH));
+}
+
+// the outward normal of the ellipse at th, so a cable can ride proud of the surface
+function ringNormal(r, th, out = new THREE.Vector3()) {
+  return out
+    .copy(r.u).multiplyScalar(Math.cos(th) / Math.max(r.a, 1e-4))
+    .add(new THREE.Vector3(0, 0, Math.sin(th) / DEPTH))
+    .normalize();
+}
+
+function bootGeometry(rings, seg = 20) {
+  const n = rings.length;
+  const pos = [], uv = [], idx = [];
+  for (let i = 0; i < n; i++) {
+    const r = rings[i];
+    for (let s = 0; s < seg; s++) {
+      const th = (s / seg) * Math.PI * 2;
+      const p = ringPoint(r, th);
+      pos.push(p.x, p.y, p.z);
+      uv.push((s / seg) * 3, (i / (n - 1)) * 6);
+    }
+  }
+  for (let i = 0; i < n - 1; i++) {
+    for (let s = 0; s < seg; s++) {
+      const s2 = (s + 1) % seg;
+      const a = i * seg + s, b = i * seg + s2, c = (i + 1) * seg + s2, d = (i + 1) * seg + s;
+      idx.push(a, b, c, a, c, d);
+    }
+  }
+  // top cap (hidden by the cuff) and the toe pole
+  const topC = pos.length / 3;
+  pos.push(rings[0].M.x, rings[0].M.y, rings[0].M.z);
+  uv.push(0, 0);
+  for (let s = 0; s < seg; s++) idx.push(topC, (s + 1) % seg, s);
+  const toe = rings[n - 1];
+  const tip = new THREE.Vector3(-0.518, 0.158, 0);
+  const poleC = pos.length / 3;
+  pos.push(tip.x, tip.y, tip.z);
+  uv.push(1, 0);
+  for (let s = 0; s < seg; s++) idx.push(poleC, (n - 1) * seg + s, (n - 1) * seg + ((s + 1) % seg));
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  // the pole vertex has no side triangles of its own: give it the toe direction
+  const nrm = g.attributes.normal;
+  nrm.setXYZ(poleC, -0.96, -0.1, 0);
+  nrm.needsUpdate = true;
+  return g;
+}
+
+// a knitted rope along a curve sampled on the boot surface: two helical strands
+function cableTube(curvePts, radius = 0.0048, strand = 0.0042) {
+  const curve = new THREE.CatmullRomCurve3(curvePts);
+  const geos = [];
+  for (const ph of [0, Math.PI]) {
+    const pts = [];
+    const frames = curve.computeFrenetFrames(48, false);
+    for (let i = 0; i <= 48; i++) {
+      const t = i / 48;
+      const p = curve.getPoint(t);
+      const e1 = frames.normals[Math.min(i, 48)];
+      const e2 = frames.binormals[Math.min(i, 48)];
+      const phi = t * 60 + ph;
+      pts.push(new THREE.Vector3(
+        p.x + (Math.cos(phi) * strand) * e1.x + (Math.sin(phi) * strand) * e2.x,
+        p.y + (Math.cos(phi) * strand) * e1.y + (Math.sin(phi) * strand) * e2.y,
+        p.z + (Math.cos(phi) * strand) * e1.z + (Math.sin(phi) * strand) * e2.z,
+      ));
+    }
+    geos.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 64, radius, 6, false));
+  }
+  return geos;
+}
+
+// V-stitch bump map: rows of little Vs, dark crease with a light top edge
+function vStitchCanvas() {
+  const c = makeCanvas(256, 256);
+  const g = c.getContext("2d");
+  g.fillStyle = "#808080";
+  g.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y += 16) {
+    for (let x = 0; x < 256; x += 12) {
+      const j = ((x * 7 + y * 13) % 5) - 2;
+      g.strokeStyle = "rgba(40,40,40,0.55)";
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(x + j, y);
+      g.lineTo(x + 6 + j, y + 11);
+      g.lineTo(x + 12 + j, y);
+      g.stroke();
+      g.strokeStyle = "rgba(220,220,220,0.45)";
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.moveTo(x + 1 + j, y + 1);
+      g.lineTo(x + 6 + j, y + 10);
+      g.lineTo(x + 11 + j, y + 1);
+      g.stroke();
+    }
+  }
+  return c;
+}
+
+// weak curls for the fleece cuff
+function curlCanvas() {
+  const c = makeCanvas(256, 256);
+  const g = c.getContext("2d");
+  g.fillStyle = "#808080";
+  g.fillRect(0, 0, 256, 256);
+  for (let k = 0; k < 260; k++) {
+    const x = (k * 97) % 256, y = (k * 61) % 256;
+    g.strokeStyle = k % 2 ? "rgba(60,60,60,0.35)" : "rgba(210,210,210,0.35)";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.arc(x, y, 4 + (k % 3), 0.4 + (k % 4), 3.6 + (k % 5));
+    g.stroke();
+  }
+  return c;
+}
 
 function flakeTexture(seed) {
   const c = makeCanvas(128, 128);
   const g = c.getContext("2d");
-  drawSnowflake(g, 64, 64, 56, "rgba(250,246,244,0.85)", seed, 3.2);
+  drawSnowflake(g, 64, 64, 56, "rgba(236,212,220,0.8)", seed, 3.2);
   return toTexture(c);
 }
 
@@ -53,70 +210,91 @@ export function makeStocking() {
   const g = new THREE.Group();
   const inner = new THREE.Group();
   g.add(inner);
-  const knit = toTexture(knitCanvas(31, { base: CRIMSON, cables: [], ribs: 0.5, hi: "140,10,45" }));
+
+  const rings = bootRings(64);
+  const knit = toTexture(knitCanvas(31, { base: WOOL, cables: [], ribs: 0.5, hi: "140,10,45" }));
   knit.wrapS = knit.wrapT = THREE.RepeatWrapping;
-  knit.repeat.set(2, 2);
-  const knitMat = () => {
-    const m = new THREE.MeshStandardMaterial({ map: knit, roughness: 0.9 });
+  const vTex = toTexture(vStitchCanvas());
+  vTex.wrapS = vTex.wrapT = THREE.RepeatWrapping;
+  const woolMat = () => {
+    const m = new THREE.MeshStandardMaterial({ map: knit, bumpMap: vTex, bumpScale: 0.6, roughness: 0.9 });
     m.userData.noCut = true;
-    m.userData.fillT = 0.015;
-    m.userData.fillCol = "#8a3a56";
+    m.userData.fillT = 0.014;
+    m.userData.fillCol = "#66002e";
     return m;
   };
+  const wool = woolMat();
+  inner.add(new THREE.Mesh(bootGeometry(rings), wool));
 
-  // T30: leg and foot are ONE outline seen from the side, pushed out 0.02 deep and rounded with
-  // a bevel 0.13 deep and 0.11 inwards (bevelOffset -0.11, 14 steps)
-  const s = new THREE.Shape();
-  s.moveTo(-0.38, 0);
-  s.lineTo(0.10, 0);
-  s.quadraticCurveTo(0.24, 0.02, 0.225, 0.12);
-  s.lineTo(0.222, 0.53);
-  s.lineTo(-0.230, 0.53);
-  s.lineTo(-0.234, 0.35);
-  s.quadraticCurveTo(-0.26, 0.30, -0.30, 0.292);
-  s.lineTo(-0.44, 0.286);
-  s.quadraticCurveTo(-0.495, 0.285, -0.495, 0.23);
-  s.lineTo(-0.495, 0.14);
-  s.quadraticCurveTo(-0.495, 0.02, -0.38, 0);
-  const bodyGeo = new THREE.ExtrudeGeometry(s, {
-    depth: 0.02, bevelEnabled: true, bevelThickness: 0.13, bevelSize: 0.11,
-    bevelOffset: -0.11, bevelSegments: 14, curveSegments: 12,
-  });
-  bodyGeo.translate(0, 0, -0.01);
-  inner.add(new THREE.Mesh(bodyGeo, knitMat()));
-
-  // the cuff: a soft slab 0.76 x 0.205 x 0.30 at y 0.61, plain wool, two seams of 26 small
-  // stitches 0.075 above and below its middle
-  const cuffMat = new THREE.MeshStandardMaterial({ color: CUFF, roughness: 0.92 });
-  cuffMat.userData.noCut = true;
-  cuffMat.userData.fillT = 0.012;
-  const cuff = new THREE.Mesh(softSlab(0.76, 0.205, 0.30, 0.05, 0.02), cuffMat);
-  cuff.position.set(0, 0.61, 0);
-  inner.add(cuff);
-  const stitchMat = new THREE.MeshStandardMaterial({ color: "#8f7f7c", roughness: 0.9 });
-  for (const dy of [0.075, -0.075]) {
-    for (let i = 0; i < 26; i++) {
-      const x = -0.34 + (i / 25) * 0.68;
-      const st = new THREE.Mesh(new THREE.SphereGeometry(0.011, 6, 5), stitchMat);
-      st.scale.set(1.6, 0.7, 0.7);
-      st.position.set(x, 0.61 + dy, 0.151);
-      inner.add(st);
+  // the cables: two down the leg at x -0.165 and 0.135, one along the foot
+  const cableMat = woolMat();
+  const legPts = (xc) => {
+    const pts = [];
+    for (let i = 6; i <= 34; i += 3) {
+      const r = rings[i];
+      const cx = THREE.MathUtils.clamp((xc - r.M.x) / Math.max(r.a, 1e-4), -0.95, 0.95);
+      const th = Math.acos(cx);
+      const p = ringPoint(r, th).addScaledVector(ringNormal(r, th), 0.004);
+      pts.push(p);
     }
+    return pts;
+  };
+  const footPts = [];
+  for (let i = 32; i <= 58; i += 3) {
+    const r = rings[i];
+    const th = Math.PI - 1.0;
+    const p = ringPoint(r, th).addScaledVector(ringNormal(r, th), 0.004);
+    footPts.push(p);
+  }
+  for (const pts of [legPts(-0.165), legPts(0.135), footPts]) {
+    for (const geo of cableTube(pts)) inner.add(new THREE.Mesh(geo, cableMat));
   }
 
-  // three WHOLE flakes, 0.15 across, flat on the front at z 0.146
-  for (const [x, y] of [[-0.010, 0.393], [-0.017, 0.204], [-0.224, 0.138]]) {
-    const d = flakeDecal(0.0714, x * 7 + y);
-    d.position.set(x, y, 0.146);
+  // three whole flakes, radius 0.0735, pale pink at 80%
+  for (const [x, y, z] of [[-0.017, 0.412, 0.147], [-0.020, 0.212, 0.146], [-0.220, 0.150, 0.145]]) {
+    const d = flakeDecal(0.0735, x * 7 + y);
+    d.position.set(x, y, z);
     inner.add(d);
   }
 
-  // T30: shift the whole model +0.057 in x so the middle of its box is its position
+  // the cuff: fleece slab 0.76 x 0.219 x 0.30, middle y 0.632, slightly lumpy
+  const curlTex = toTexture(curlCanvas());
+  curlTex.wrapS = curlTex.wrapT = THREE.RepeatWrapping;
+  const cuffMat = new THREE.MeshStandardMaterial({ color: CUFF, roughness: 0.92, bumpMap: curlTex, bumpScale: 0.5 });
+  cuffMat.userData.noCut = true;
+  cuffMat.userData.fillT = 0.012;
+  const cuff = new THREE.Mesh(softSlab(0.76, 0.219, 0.30, 0.035, 0.02), cuffMat);
+  cuff.position.set(0, 0.632, 0);
+  const cp = cuff.geometry.attributes.position;
+  for (let i = 0; i < cp.count; i++) {
+    const x = cp.getX(i), y = cp.getY(i), z = cp.getZ(i);
+    const lump = 0.004 * Math.sin(x * 21 + 1.3) * Math.cos(z * 17 + y * 9) + 0.003 * Math.sin(x * 47 - z * 31);
+    cp.setZ(i, z + lump);
+  }
+  cuff.geometry.computeVertexNormals();
+  inner.add(cuff);
+
+  // two sewn seams, 0.081 above and below the middle, each a dashed line
+  const dashMat = new THREE.MeshStandardMaterial({ color: "#8f7f7c", roughness: 0.9 });
+  for (const dy of [0.081, -0.081]) {
+    for (let i = 0; i < 22; i++) {
+      const x = -0.33 + (i / 21) * 0.66;
+      const dash = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.0055, 0.005), dashMat);
+      dash.position.set(x, 0.632 + dy, 0.148);
+      inner.add(dash);
+    }
+  }
+
+  // T46: shift the whole boot 0.057 to the right; it stands on y 0
   inner.position.x = 0.057;
 
-  // the label lies ON the cuff, 0.70 wide
+  // the name 0.742 wide, centred on the cuff; #5e0036 unlit, warm white lit
   const { aspect } = textTexture(TEXTS.stocking, { color: "#ffffff" });
-  const tag = textMesh(TEXTS.stocking, { color: "#ffffff", size: 0.70 / aspect });
-  tag.position.set(0, 0.61, 0.16);
-  return withLabel(g, tag, "#55001b");
+  const tag = textMesh(TEXTS.stocking, { color: "#ffffff", size: 0.742 / aspect });
+  tag.position.set(0, 0.632, 0.156);
+  // T46: the original's lit name reads (255,254,237) in the picture; the post-pass ACES needs the
+  // linear colour above 1 to get there
+  withLabel(inner, tag, "#5e0036", new THREE.Color().setRGB(1.35, 1.28, 0.82));
+  g.userData.label = inner.userData.label;
+  return g;
 }
