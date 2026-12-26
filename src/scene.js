@@ -148,6 +148,10 @@ export function buildScene() {
   const shadeA = Array.from({ length: SHADE_MAX }, () => new THREE.Vector4(0, 0, 1, 0));
   const shadeB = Array.from({ length: SHADE_MAX }, () => new THREE.Vector4(1, 1, 0, 0));
   const shadeN = { value: 0 };
+  // T52: the line mask of S01's shade - (z of the line, half softness, strength, side); side -1
+  // shades everything farther than the line, +1 everything nearer. 0 strength keeps every other
+  // shot untouched
+  const shadeLine = { value: new THREE.Vector4(0, 1, 0, 1) };
   // T33: the shade colour is a SHARED handle (the shader uniform points at it), so a shot may
   // tint its own shade (S02's leg shadows are a deep blue, not the global violet)
   const SHADE_COL_DEFAULT = [0.345, 0.46, 0.69];
@@ -199,6 +203,7 @@ export function buildScene() {
     sh.uniforms.uShadeA = { value: shadeA };
     sh.uniforms.uShadeB = { value: shadeB };
     sh.uniforms.uShadeN = shadeN;
+    sh.uniforms.uShadeLine = shadeLine;
     // T18c: the shade colour with the red taken out (Lab a of the shade was 5-10, the
     // original's 2-4): less R, more G and B, same blue. T33: the shared handle above
     sh.uniforms.uShadeCol = { value: shadeCol };
@@ -243,6 +248,7 @@ uniform vec4 uThings[8];
 uniform vec4 uShadeA[16];
 uniform vec4 uShadeB[16];
 uniform int uShadeN;
+uniform vec4 uShadeLine;
 uniform vec3 uShadeCol;
 uniform float uGlintD;
 uniform float uLump;
@@ -403,6 +409,9 @@ float ghash(vec2 c) {
   // band and never read as two round spots. A pure function of the world position
   {
     float keep = 1.0;
+    // T52: the line across the picture - one mask over the whole snow, before the ovals melt on
+    float lt = (uShadeLine.w * (vWPos.z - uShadeLine.x)) / max(uShadeLine.y, 0.001);
+    keep *= 1.0 - uShadeLine.z * smoothstep(-1.0, 1.0, lt);
     for (int i = 0; i < 16; i++) {
       if (i >= uShadeN) break;
       vec4 A = uShadeA[i], B = uShadeB[i];
@@ -548,6 +557,25 @@ if (uGlintD > 0.0) {
     }
     shadeN.value = n;
   }
+  // T52: per-frame shade ovals (S01's tree shadows and his own, laid on twice) and the line
+  // mask, written by src/s0102bg.js after setShade has run for the shot
+  function setShadeOvals(list) {
+    const n = Math.min(list.length, SHADE_MAX);
+    for (let i = 0; i < SHADE_MAX; i++) {
+      if (i < n) {
+        const [x, z, a, rA, rB, s] = list[i];
+        shadeA[i].set(x, z, Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180));
+        shadeB[i].set(rA, rB, s, 0);
+      } else {
+        shadeA[i].set(0, 0, 1, 0);
+        shadeB[i].set(1, 1, 0, 0);
+      }
+    }
+    shadeN.value = n;
+  }
+  function setShadeLine(z, soft, strength, side) {
+    shadeLine.value.set(z, soft, strength, side);
+  }
 
-  return { scene, sun, hemi, sky, fill, amb, ground, rim, canopy, contact, groundCut, setShade, snowFx, forest };
+  return { scene, sun, hemi, sky, fill, amb, ground, rim, canopy, contact, groundCut, setShade, setShadeOvals, setShadeLine, snowFx, forest };
 }

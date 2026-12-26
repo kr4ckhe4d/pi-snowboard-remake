@@ -10,7 +10,7 @@ export default {
   fov: 30,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
-  lens: 0.05,
+  lens: 0.03,
   // T05 session 21: top left read (126,129,161) vs the original's (135,147,180) once the wide
   // halo was narrowed: the top colour goes a shade lighter and bluer
   // T15d: the sun itself stands in the picture, right of the rider, behind the backlit tree
@@ -25,7 +25,7 @@ export default {
   // right edge in f49. As directions from my camera (azimuth right of -z, elevation up):
   // 6.3 deg right and 11.3 up at f32, 7.8 right at f40, 9.5 right at f49 - so the direction
   // tracks over the shot; sunAmt 1.0
-  sky: { top: "#647fa4", hor: "#b09aa8", cloud: "#d8bcc8", cloudAmt: 0.25, sunDir: track([[32, [0.10758, 0.19595, -0.9747]], [40, [0.13309, 0.19595, -0.97155]], [49, [0.16185, 0.19595, -0.96718]]]), sunCol: "#ffcf9e", sunAmt: 1.0 },
+  sky: { top: "#647fa4", hor: "#b09aa8", cloud: "#d8bcc8", cloudAmt: 0.25, sunDir: track([[32, [0.10758, 0.19595, -0.9747]], [40, [0.13309, 0.19595, -0.97155]], [49, [0.16185, 0.19595, -0.96718]]]), sunCol: "#ffb487", sunAmt: 1.0 },
   // T15n2: the original's snow reads #dac1ce lit / #c1b3c5 near - mine rendered #ad8fad-#ba9db4
   snow: 1.0,
   // T33: the snow is pale and warm (#e7cdd0 beside the board, #d8c0ce in the middle, #a99eb9
@@ -116,21 +116,5 @@ export default {
     armR: track([[32, [1.3, 0, 0]], [39, [1.35, 0, 0]], [49, [1.4, 0, 0]]]),
     boardOff: track([[32, [0.04, 0.07, -0.29]], [39, [0.08, 0.04, -0.50]], [49, [0.04, 0.09, -0.39]]])
   },
-  decor: [
-    // T05: the sunset trees stand in the glow: backlit snow, pale lavender, not dark fir
-    // T15d: the right tree stands where the original's backlit one does (azimuth ~7 deg right,
-    // the sun glow behind its top); the left pair frames the rider as in f49
-    // T15n2 s159: the right tree moved right and shrunk so the sky-low calm point at f32
-    // (656,428) lands on sky, not on the canopy (the original has the gap there)
-    // T15n2 s159 round 2: the right tree back right-of-centre but farther and smaller so its
-    // canopy ends above the sky-low calm point; the original's small edge tree at the right and
-    // the rounded mound in front of the tree's base
-    // T15n2 s159: the left-edge tree of the original (f32 bright snowy fir with a bauble at
-    // x0-100, f49 its darker continuation at x0-60) - mine had nothing there (sky at x40 y440,
-    // #97aac8 vs the original's #14154e)
-    { t: "tree", p: [-3.5, -9], s: 1.2, look: "glow" }, { t: "tree", p: [-1.7, -11], s: 1.1, look: "snowy" }, { t: "tree", p: [1.25, -12], s: 1.1, look: "glow" }, { t: "tree", p: [2.4, -15], s: 0.9, look: "glow" }, { t: "tree", p: [0.5, -13], s: 1.0, look: "glow" },
-    // T15n2 s159: the left hill lowered - at f49 its crest sat at the sky-low/left cells and
-    // rendered cream (#f0e4de) where the original has pink-lavender sky
-    { t: "hill", p: [5, -20], s: 4 }, { t: "hill", p: [-4.5, -26], s: 2.8 },
-  ],
+  decor: [], // T52: the old backdrop is gone - src/s0102bg.js places the original's own trees, hills and balls
 };

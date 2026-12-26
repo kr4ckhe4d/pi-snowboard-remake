@@ -28,6 +28,10 @@ export default {
   // sunlit), partial at f21, gone at f31; no straight wall's shadow edge (dx/dz -1.72) ever
   // matched its shallower multi-tree edge.
   shade: [],
+  // T52: the opening's own backdrop (src/s0102bg.js): the shade colour of the task's table
+  shadeCol: [0.155, 0.3, 0.46],
+  // T52: the digits 2026 are 1.18 times as large in S01
+  digitScale: 1.18,
   cam: {
     pos: track([[0, [0.04, 1.23, -1.22]], [9, [-0.03, 0.92, -0.46]], [21, [-0.03, 0.85, 0.14]], [31, [0.03, 0.84, 1.54]]]),
     look: track([[0, [0.04, 0.56, -11.2]], [9, [-0.03, 0.43, -10.45]], [21, [-0.03, 0.36, -9.85]], [31, [0.03, 0.29, -8.44]]]),
@@ -77,29 +81,5 @@ export default {
     boardScale: track([[0, 0.85], [31, 0.85]]),
     boardOff: track([[0, [0.05, 0.04, -0.03]], [9, [0.02, 0.05, 0.01]], [21, [0.03, -0.01, -0.02]], [31, [0.03, -0.01, -0.02]]]),
   },
-  decor: [
-    // T15o s183 v4: the original's S01 backdrop is a wall of tall spruces left+centre (tips at
-    // the frame top in all four sky keys), a white lobe dome in the gap between them (top
-    // y~150-240), the centre spruce behind the banner (cols 14-20 top y0), the baseline right
-    // slivers + low domes (they hold the sky-low / snow-far backdrop calm points) and a pillow
-    // tree at col 21-22. Trees behind every measured plane (banner -9.4, rider -11.3..-3.9);
-    // nosh = no cast shadow (original f9 rows 700-870 read lit).
-    // T29 s205: the left wall's white snow pillows sat exactly on the spray gate's dark cells
-    // (x0-40 y580-620, orig L 10-36 vs mine 87-92); the original's wall reads dark needles down
-    // to the snow, so the wall takes the dark look (gray pillows, not white)
-    { t: "tree", p: [-2.7, -12.5], s: 3.2, sx: 0.8, nosh: true, dark: true },   // left wall, cols 0-5
-    { t: "tree", p: [-0.6, -16.0], s: 3.0, sx: 0.64, nosh: true },  // centre behind banner, cols 14-20 (T35 s240: 0.71 -> 0.64, the T35 crown's mid-height fringe covered the sky-low calm point at f31)
-    // T32: the three small trees the original does not have are OUT (the two dark ones beside
-    // the posts and the pillow behind the gate's right half); the right edge takes the original's
-    // big dark spruce whose lowest branches reach in to x 540 at y 600 (spray needs it there)
-    { t: "tree", p: [2.45, -13.5], s: 2.5, sx: 0.85, nosh: true, dark: true },
-    { t: "tree", p: [3.4, -17.0], s: 2.2, sx: 0.5, nosh: true },    // right sliver far
-    // T32: TWO separate round snow domes behind the middle tree, not one wide wall
-    // T49 s277: the three near domes sit at -36, not -32/-24: at 24-32 m their white flanks
-    // reached down into the spray gate's rows (y 560-620, where the original carries its blue
-    // mid-ground shade band); at 36 m the base of a dome projects at y ~557, above the band.
-    { t: "hill", p: [1.6, -36], s: 3.4, sy: 2.4 },                  // right dome
-    { t: "hill", p: [-3.4, -36], s: 4.2, sy: 1.8 },                 // left dome
-    { t: "hill", p: [0, -40], s: 7 }, { t: "hill", p: [6, -36], s: 5.5 }, { t: "hill", p: [-7, -28], s: 4.5 },
-  ],
+  decor: [], // T52: the old backdrop trees and hills are gone - src/s0102bg.js places the original's own
 };

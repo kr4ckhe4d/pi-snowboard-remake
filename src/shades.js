@@ -13,9 +13,8 @@ export const SHADE_BLOBS = {
   // above it; our snow read plain white there (the spray gate counted 22/19/15 fields at
   // f24/28/30). One soft ellipse on the snow at 24-34 m, x 0..4 m, strength 0.55: it lands the
   // band without touching the sunlit snow in front (y >= 640) or the white pocket at x 300-380.
-  S01: [
-    [2.0, -28.5, 0, 2.0, 4.6, 0.55],
-  ],
+  // T52: S01's shade is the task's own (src/s0102bg.js: the line mask, his broad shadow laid on
+  // twice and an oval under each tree, written every frame); the old fitted band is gone
   S02: [ // T33 HAND-TYPED: the two long blue leg shadows to the lower left (three blobs per
     // leg, direction 95/89 deg from +x towards +z) plus the darker snow in front; the solver
     // must leave this list alone (its fit chased the gate's violet cells)

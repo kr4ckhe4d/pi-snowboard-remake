@@ -33,6 +33,7 @@ import { makeFilm } from "./film.js";
 import { shadeFill } from "./shadefill.js";
 import { SNOW_FIELD } from "./snow-field.js";
 import { backgroundGroup, updateBackground, bgCache } from "./background.js";
+import { updateS0102 } from "./s0102bg.js";
 import { sceneryAt, makeSceneryBall } from "./scenery.js";
 import { HILL_PRESENTS, rulePlace, forestMatrix, projectHill, buildTrackData, updateTrackBand } from "./hillview.js";
 import SHOT_MODULES from "./shots/index.js";
@@ -52,7 +53,7 @@ renderer.setSize(W, H, false);
 renderer.localClippingEnabled = true;
 if (filmMode) document.body.classList.add("film");
 
-const { scene, sun, sky, hemi, fill, amb, ground, rim, contact, groundCut, setShade, snowFx, forest } = buildScene();
+const { scene, sun, sky, hemi, fill, amb, ground, rim, contact, groundCut, setShade, setShadeOvals, setShadeLine, snowFx, forest } = buildScene();
 // T37: the per-shot strength of the snow's lumps and the density of its glints (the task's
 // tables); S16/S17 carry no field and no lumps until T38 gives the map its own light
 const LUMP = { S01: 1, S02: 0.8, S03: 1.1, S04: 0.8, S05: 0.5, S06: 1.1, S07: 0.7, S08: 1.1, S09: 0.3, S10: 1.2, S11: 1.6, S12: 0.6, S13: 0, S14: 0.5, S15: 1.3, S16: 0, S17: 0 };
@@ -1166,7 +1167,7 @@ function applyShot(mod, t) {
         if (L51) L51.unlit.set(s15 ? "#98867c" : "#d6a793");
       }
       if (g.userData.digits) {
-        g.userData.digits.scale.setScalar(tk(map ? mod.digitScale : s15 ? 1.28 : undefined, 1));
+        g.userData.digits.scale.setScalar(tk(s15 ? 1.28 : mod.digitScale, 1));
         g.userData.digits.material.roughness = map || s15 ? 0.8 : 0.45;
         g.userData.digits.material.metalness = map || s15 ? 0 : 0.2;
       }
@@ -1410,6 +1411,9 @@ function applyShot(mod, t) {
   shadeWindow(mod, tf0);
   const dec = decorGroup(mod);
   dec.visible = true;
+  // T52: the opening's own backdrop (shots 1 and 2): trees, hills, balls and shade hung at a
+  // fixed distance from the camera; a no-op for every other shot (it resets the line mask)
+  updateS0102(mod.id, camera, tf0, scene, { setShadeOvals, setShadeLine });
   // T38: the map's trees lean with the pitch of the camera (the lean grows 0 -> 1 over
   // 30 -> 68.8 deg in the S16 climb; S17's resting camera holds it full)
   {
