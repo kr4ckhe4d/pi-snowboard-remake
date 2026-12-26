@@ -1245,6 +1245,7 @@ const _nq = new THREE.Quaternion(), _ni = new THREE.Matrix4();
 const _n0 = new THREE.Vector3(), _n1 = new THREE.Vector3(), _n2 = new THREE.Vector3(), _n3 = new THREE.Vector3(), _n4 = new THREE.Vector3(), _n5 = new THREE.Vector3(), _n6 = new THREE.Vector3();
 const _nU = Array.from({ length: 32 }, () => new THREE.Vector3());
 const _nL = Array.from({ length: 32 }, () => new THREE.Vector3());
+const _nF = Array.from({ length: 32 }, () => new THREE.Vector3());
 function updateNeckTube(rider) {
   const tube = rider.body.userData.neckTube;
   if (!tube) return;
@@ -1256,21 +1257,31 @@ function updateNeckTube(rider) {
   const down = _n5.set(0, -1, 0); // world down
   for (let i = 0; i < 32; i++) {
     const a = i / 32 * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
-    // upper ring: on the hood ball at head-space y = -0.085 - 0.06 cos(a)
-    const y = -0.085 - 0.06 * ca, dy = y - 0.005;
-    const rad = Math.sqrt(Math.max(0, 0.175 * 0.175 - dy * dy));
+    // upper ring: on the hood ball, a touch higher than the old -0.085 - 0.06 cos(a) and pushed
+    // 0.012 out along the ball's normal, so the cloth overlaps the hood from every angle (T18g:
+    // the joined probe found 1-2 px see-through slits between muzzle/face and the tube at the
+    // folded poses of S07/S10 when the ring sat exactly on the ball)
+    const y = -0.070 - 0.055 * ca, dy = y - 0.005;
+    const rad = Math.sqrt(Math.max(0, 0.175 * 0.175 - dy * dy)) + 0.012;
     _nU[i].set(rad * sa, y, -0.03 + rad * ca).applyMatrix4(head.matrixWorld);
+    // T18g: a flap row ABOVE the ring, hugging the hood ball 0.006 proud, so the cloth overlaps
+    // the hood's lower ball from every angle (the joined probe found 1-2 px see-through slits
+    // between head and collar at the folded poses of S07 f194-204 and S10 f316-354)
+    const yF = -0.045 - 0.035 * ca, dyF = yF - 0.005;
+    const radF = Math.sqrt(Math.max(0, 0.175 * 0.175 - dyF * dyF)) + 0.006;
+    _nF[i].set(radF * sa, yF, -0.03 + radF * ca).applyMatrix4(head.matrixWorld);
     // lower ring: on the jacket (body space; the torso's own scale is in ts)
     _nL[i].set(0.180 * sa * ts.x, HIP_Y + 0.147 * ts.y, 0.166 * ca * ts.z).applyMatrix4(body.matrixWorld);
   }
   for (let r = 0; r < 10; r++) {
     for (let i = 0; i < 32; i++) {
-      if (r === 0) _n2.copy(_nU[i]);
+      if (r === 0) _n2.copy(_nF[i]);
+      else if (r === 1) _n2.copy(_nU[i]);
       else if (r === 9) _n2.copy(_nL[i]);
       else {
         // cubic per point in world space: out of the hood straight downwards (L/2), into the
         // shoulders downwards and a little outwards (0.45 L against the tangent)
-        const t = r / 9, it = 1 - t;
+        const t = (r - 1) / 8, it = 1 - t;
         const P0 = _nU[i], P3 = _nL[i];
         const L = P0.distanceTo(P3);
         _n3.set(Math.sin(i / 32 * Math.PI * 2), 0, Math.cos(i / 32 * Math.PI * 2)).applyQuaternion(_nq);
@@ -1283,7 +1294,7 @@ function updateNeckTube(rider) {
           it * it * it * P0.z + 3 * it * it * t * _n3.z + 3 * it * t * t * _n6.z + t * t * t * P3.z);
         _n2.applyMatrix4(_ni);
       }
-      if (r !== 0 && r !== 9) { /* already in body space */ } else _n2.applyMatrix4(_ni);
+      if (r >= 2 && r <= 8) { /* already in body space */ } else _n2.applyMatrix4(_ni);
       pos.setXYZ(r * 32 + i, _n2.x, _n2.y, _n2.z);
     }
   }

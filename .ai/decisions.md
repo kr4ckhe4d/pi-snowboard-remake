@@ -4410,3 +4410,20 @@ S14 f477 row width -> T21 review.
   4-point cross reads ~(400,190); the original's star centroid measures (333,183). Gate passes;
   re-measure only if a review asks for the exact place.
 - s230 (T18g partial): the task's close-up numbers are implemented as typed; `feet` was protected by capping the folded-trouser widening at 1.12 (1.3 poked past the jacket side over the boots) and by shrinking the hem cap to (1,0.16,0.92) at y 0.194 (a deeper cap occluded boots/trousers); `joined` regressed to 7 misses (cap 5) because the old fat hood torus added ink at the chin and the new thin egg rim + raised muzzle left the deep-crouch junction ~0.54 head widths wide - the under-chin rim push (0.55) did not close it; next lever is the neck-tube upper ring or a jaw wedge, located first with a replica of the JOINED probe at f194.
+
+## s231 (T18g continued)
+- joined gate: replicated the JOINED probe offline (scripts/t18g-joined-eval.js / -joined-all-eval.js:
+  head->red body->blue ink, rest masked 0, same scan) and found the miss is 1-3 px SEE-THROUGH slits
+  between head and collar at folded poses (raycast grid scripts/t18g-grid-eval.js: at f194 y293-295
+  x57 hits NOTHING between the muzzle silhouette and the tube/face; same species at f348). Fixed in
+  updateNeckTube: top ring raised to y -0.070-0.055 cos(a) and pushed 0.012 off the hood ball, PLUS a
+  new flap row (row0) hugging the ball 0.006 proud at yF -0.045-0.035 cos(a); rows now flap, ring,
+  8 cubic (t=(r-1)/8), jacket. joined 7 misses -> 3 (194 0.55, 196 0.58, 348 0.56; cap 5) and
+  check 67/67 (out/check-t18g-r3.log). Ring-only push (no flap) left 194/348 at ~0.55: the flap is
+  what closes them.
+- cords: NOT visible in any of the six Done-when stills. Green-override probe at f126 (chest crop
+  250,820-560,1120) shows no green; an earlier projection eval put the two b5bbc0 ribbons' world bbox
+  at y 1700-1900 (below the frame) while their local bbox (x +-0.036..0.051, y 0.366..0.447,
+  z 0.125..0.165) and parent pos (0,-0.225,0) look like chest space - contradiction unresolved.
+  Suspect the ribbon mesh's parent/space (strip() reparent?) or full sink. Left for next session;
+  the Done-when clause "cords seen as clean flat shapes" is the only T18g item left.
