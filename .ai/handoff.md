@@ -1,64 +1,53 @@
 # Handoff
 
-## Current state (session 334 end)
+## Current state (session 335 end)
 
-**The map-tree shade residual is settled: T69b2 (the task this session's three lever rounds targeted)
-is ticked [x] as an accepted residual. T69 and T69b stay [~] ONLY because the harness allows one
-tick per session - their content is CLOSED (residual accepted, decisions s334); their ticks are
-deferred to the next two sessions. The T69 family is otherwise complete: T69a [x] (s322),
-T69c/T69c1/T69c2 [x] (s329/s333), T70 [x] (s328).**
+**T69 is ticked [x] (this session, s335): the parent's children were verified closed - T69a [x] (s322),
+T69c [x] with T69c1/T69c2 [x] (s329/s333), T69b2 [x] and T70 [x] (s328/s334), and T69b's CONTENT is
+CLOSED with the accepted f594 residual (decisions s334). T69b is the ONLY [~] left in the T69 family
+and is the next session's task: verify + tick (a light session, same recipe as s335 used for T69).**
 
-What happened this session (s334): the handoff's option (a) - ONE more round of single levers on the
-f594 R bands - was run as THREE single-lever rounds, all measured with out/t69b2/bands.py and all
-REVERTED, so option (b) applied and the tree question was settled:
-- Round 1, TINT cool stop 0.35 -> 0.20 + warm mid/top stops: R p50-70 blue share 0.52 -> 0.31
-  (toward the original's warm fringe) BUT L p30-50 blue 0.91 -> 0.82 vs the original's 0.89 - it
-  trades the landed bluer-shadow goal (s326) for the accepted R warmth. Reverted.
-- Round 2, narrow cool->warm transition (cool stop stays 0.35, warm stop at 0.45): same L-shade
-  regression. PROOF that the L window's shade faces and the R window's lit lobe faces occupy the SAME
-  shade-value range (s > 0.35): the vertex tint multiplies albedo, so the cool tint is right under the
-  cool shade light and wrong under the warm sun at the same s. NO TINT reshape can warm the lit lobes
-  without re-blueing the shade faces. This is the s328 "fill/hemi coupling family", proven
-  shape-independent. Reverted.
-- Round 3, map sunColor #ffdec9 -> #ffd6bc (s16 AND s17 identical): DUD - R p50-70
-  (159,151,166) -> (157,149,164). decomp.js shows why: the band is the stand-in wedge shadows'
-  penumbra (hiding the 183 stand-ins moves it to (203,187,188), warm-bright; the trees ADD +21 R to
-  it), and the wedge's place/length are verified (T70's soft edge + the map shade gate + B factors).
-  Reverted.
-- Code is now BYTE-IDENTICAL to the s333 baseline (git diff empty). Full check run at the end:
-  out/check-s334.log 69 PASS / 0 FAIL (only player timing 9.3 -> 9.2 s vs the session-start baseline
-  run, both PASS). shots/still/0594.jpg re-rendered at 8 samples; its bands match the baseline within
-  +-2. Fresh 3x side-by-side out/t69b2/s334-sbs-R-3x.png (original left, remake right) documents the
-  residual visually: the original's lobe faces read warm cream with blue only in the deep creases,
-  ours read lavender over the whole face.
+What happened this session (s335): the light verification session the s334 handoff scheduled.
+- Session-start check out/check-s335-base.log: 69 PASS / 0 FAIL, BYTE-IDENTICAL to out/check-s334.log.
+- Code is byte-identical to the s333 baseline (HEAD d524fb7, working tree clean).
+- shots/still/0594.jpg (s334 render, 8 samples) re-looked: thick lumpy snow rings with dark creases and
+  olive needle fringe, soft-edged stand-in wedges, the lit groove with the eight names - the documented
+  state. out/t69b2/bands.py re-measured on it: L p30-50 (98,96,119) blue 0.91, R p50-70 (158,151,166)
+  blue 0.49, R p70-100 (203,190,193) - the s334 baseline bands within +-2; the accepted residual
+  (R p50-70 vs the original's (185,176,172)) is unchanged.
+- T69 ticked [x] in tasks.md with a NOTE session 335 line. T69b NOT ticked (one tick per session).
 
 ## NEXT STEP
 
-The loop picks the first [~] task: **T69** (the parent; its children's content is CLOSED - verify
-that and tick it, a light session), then the session after ticks **T69b** (same: verify + tick).
-Do NOT redo the s334 lever rounds or reopen the residual - it is accepted and closed (decisions
-s334). After those two ticks the remaining [ ] tasks are: **T64 The closing light's grain and the
-band's gold (S17, f634-674)** - its note says T65 (done) already retook the blur and gave the sparks
-new sizes/strengths/tints, so MEASURE AGAIN FIRST (`still f645 f660 f670` crops beside
-reference/frames/645/660/670.jpg before changing anything; changes under k and tf >= 634 only, or in
-S17's light line, then verify backdrop + map) - then T68 (S15 polish residuals), the review tasks
-T19, T20, T21, then T47, T22. Do NOT reopen the closed levers listed below.
+The loop picks the first [~] task: **T69b** (the trees half). Its content is CLOSED (the lumpy-snow /
+dark-crease / needle-fringe clause landed s323-s324 and was re-looked; the percentile-tail residual is
+accepted per decisions s334) - so this is again a LIGHT session: verify the closed state the same way
+s335 verified T69 (session-start `node tools/film.mjs check`, re-look shots/still/0594.jpg and the f560
+still, re-run out/t69b2/bands.py), then TICK T69b with a NOTE line. Do NOT redo the s334 lever rounds
+(TINT reshapes, map sunColor) and do not reopen the residual - it is accepted and closed. After that
+tick the remaining [ ] tasks are: **T64 The closing light's grain and the band's gold (S17, f634-674)**
+- its note says T65 (done) already retook the blur and gave the sparks new sizes/strengths/tints, so
+MEASURE AGAIN FIRST (`still f645 f660 f670` crops beside reference/frames/645/660/670.jpg before
+changing anything; changes under k and tf >= 634 only, or in S17's light line, then verify backdrop +
+map) - then T68 (S15 polish residuals), the review tasks T19, T20, T21, then T47, T22.
 
 ## Verification state
 
-- out/check-s334.log = last full check (69 PASS / 0 FAIL), run THIS session against the current code
-  (byte-identical to the s333 baseline; the session-start baseline run is out/check-s334-base.log and
-  the two differ only in the player timing line, both PASS).
-- shots/still/0594.jpg on disk = current code (re-rendered s334 at 8 samples).
+- out/check-s335-base.log = last full check (69 PASS / 0 FAIL), run THIS session against the current
+  code (byte-identical to out/check-s334.log and to the s333 baseline).
+- shots/still/0594.jpg on disk = current code (s334 render, 8 samples); bands.py re-measured on it
+  s335 and matches the baseline within +-2.
 - out/t69b2/: bands.py (band means - the stable signal), decomp.js (works: buffers differ per hide;
   decomposes a window into stand-in / tree / ground contributions), floor-probe.js, hide-probe.js;
-  s334-sbs-R-3x.png = fresh 3x R-window side-by-side (the residual, documented).
+  s334-sbs-R-3x.png = 3x R-window side-by-side (the residual, documented).
 - out/t69c/: crop.py (6x side-by-side cropper; FEET table from mapthings.js), probe-s332.py,
   housefront.py; the 560/594-{bell,wreath,beanie,house}.png 6x crops are CURRENT. 560-house-front12x.png
   is STALE (glowing sign) - use *-housefront8x-fresh.png.
 
 ## Carry-forward gotchas (still apply)
 
+- **s335: T69 is ticked [x]; T69b is the only [~] of the family and its content is CLOSED - the next
+  session verifies and ticks it the same way (check + still re-look + bands.py), no new lever rounds.**
 - **s334: the map tree's TINT table cannot fix the f594 R lit-lobe band without regressing the L
   shade faces - they share shade value s > 0.35 and the tint multiplies albedo (cool tint right under
   cool shade light, wrong under warm sun at the same s). The R p50-70 band is the stand-in wedge
@@ -221,10 +210,10 @@ T19, T20, T21, then T47, T22. Do NOT reopen the closed levers listed below.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-s334.log = the last full check (69 PASS), run s334 against current code;
-  out/check-s334-base.log = the session-start baseline run (identical except player timing).
+- out/check-s335-base.log = the last full check (69 PASS), run s335 against current code (byte-identical
+  to out/check-s334.log).
 - out/t69b2/ = bands.py (band means, the stable signal), decomp.js (stand/tree/ground decomposition),
-  floor-probe.js, hide-probe.js, s334-sbs-R-3x.png (fresh 3x R side-by-side), older s32x crops.
+  floor-probe.js, hide-probe.js, s334-sbs-R-3x.png (3x R side-by-side), older s32x crops.
 - out/t69c/ = crop.py (the 6x side-by-side cropper; FEET table from mapthings.js), probe-s332.py,
   housefront.py (fresh 8x housefront); the per-model 6x crops 560/594-{bell,wreath,beanie,house}.png
   are CURRENT renders. 560-house-front12x.png is STALE (glowing sign) - use *-housefront8x-fresh.png.
@@ -266,6 +255,7 @@ T19, T20, T21, then T47, T22. Do NOT reopen the closed levers listed below.
 
 ## Failed / closed levers (do not retry blind)
 
+- s335 (T69 tick): nothing new - verification-only session, code untouched.
 - s334 (T69b2): TINT reshapes (cool stop down; narrow cool->warm transition) - CLOSED, they trade the
   landed L-shade blue for the accepted R warmth (same shade-value range, proven); map sunColor warm -
   CLOSED, DUD (the band is the wedge penumbra, not lit faces). The f594 R-band / percentile-tail
@@ -336,7 +326,7 @@ T19, T20, T21, then T47, T22. Do NOT reopen the closed levers listed below.
 ## Residuals accepted, not tasks
 
 the dark-band value floor (+14..+23 B, s327); the R p50-70/ p70-100 lobe-tint + wedge-penumbra gap
-(s328/s334, CLOSED with T69b2); the cap and widened scallops read smoother/more moulded than the
+(s328/s334, CLOSED with T69b2/T69); the cap and widened scallops read smoother/more moulded than the
 original's lumpy ones (T69b popcorn lineage); the bloom spike at the bell's gold at f582 (T64);
 the gate-stand-in shadow's blue slab left of the groove at f526-540; our fringe reads darker olive
 than the original's lit yellow-green; the 2027 gate's shadow reads fainter than the original's at
