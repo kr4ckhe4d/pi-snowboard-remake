@@ -1607,7 +1607,14 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   with `there`/`touch` lines): feet 11/96 still FAIL; NEW fails lean/slope/there/touch/face(7) - cascade from the
   stage-4 head slide into the chest rule's board half-flip, NOT yet separated from the new tool's own misses.
   Left: separate tool-vs-change fails, trouser bulge for the b misses (126/134), f204/f333/f342/f345/f357 look,
-  gaze re-solve at f126/f134, done-when sheets. New line `feet`: in 21 of 97 key frames (f114 to f134, f239, f342
+  gaze re-solve at f126/f134, done-when sheets.
+  NOTE session 148: separated (out/check-t15y-toolbase.log = old capybara + new tool: identical fail
+  set to r1 EXCEPT face - lean/slope/there/touch are the new tool's own measurements on the old rider,
+  T25's; only face is the T15y regression). Option (a) (slide reach torsoW) tried+reverted: feet 8->16
+  (the jacket, covTorso 0.34-0.81 vs covHead <=0.05, swings over the boots with u). Trouser bulge in:
+  replica feet 7/97 AT the cap (out/feet-run4.txt; 126 fixed, 134 a 0.644 just under). S01 boardYaw
+  1.55/boardPitch 0.115 typed for lean (T25's recipe), unverified by full check. LEFT: trouser reach
+  cap for margin + 357, head re-solve (solve-head.mjs) for face, full check, done-when sheets. New line `feet`: in 21 of 97 key frames (f114 to f134, f239, f342
   to f361, f444 to f463) the jacket hangs down over the boots, he looks like an egg on a board. In the original both boots can be seen
   in every one, with a strip of trousers above them, because in a crouch he bends forward and the jacket gets shorter.
   - In `unifyRider`, where the way from the boots to the head is too short for straight legs, do it in this order: fold the legs to 0.5 of
