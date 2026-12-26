@@ -221,21 +221,6 @@ All tasks also require: `node tools/film.mjs check` shows no error in the page, 
   with colour alone: the ten frames above 17 are pose (S05 120/126/134, S02 49), a missing
   background spruce wall (S04 96/108, decor density), the S01 foreground shade band + sky top
   (0/21/31) and S03 f54 framing - all owned below. Split into T05c.
-- [ ] **T05c Colour-gate finish (split of T05b).** The part of T05b's old done-when that colour
-  alone cannot reach: `check` colour mean <= 12 and no key frame above 17. Reached by the named
-  owners' work, not by more material edits (T05b exhausted them): S05 120/126/134 upright-vs-lean
-  pose and the snow shading it moves (T19), S02 49 black rider + missing sun/long shadow (T19/T15),
-  S04 96/108 missing background spruce wall (T19, decor density), S01 0/21/31 foreground shade band
-  and sky top (T06/T15; the note forbids shade walls/sky here), S03 54 framing (T21). Done when:
-  `check` colour mean <= 12 and no key frame above 17, after T15/T19/T20/T21 have done their part;
-  re-test then, do not attempt colour-only fixes (exhausted in T05b).
-  NOTE from outside the loop (Claude): the light is close, what is off are the materials. Colours in the finished
-  picture, original -> remake (medians of sunlit key frames): face #b47969 -> #c38247 (too orange), jacket #2f3170 ->
-  #343b90, red of the banners #7c0027 and #580011 -> #ce042e (far too bright), top of the board #7a1a42 -> #a10637,
-  dark parts of the trees #2e2f28 to #3c3631 -> #4b5764 to #75847a, whole trees 25 to 45 of 255 too bright. Change the
-  materials and the tree model, not lights, shade walls or the sky. A score that falls because of something the original
-  does not show (the grey area with a straight edge in S12) is a mistake, not progress.
-
 ## Part 3: the rider
 
 - [x] **T07 Head.** Face, muzzle with the carved T, eyes, hood, ears, hair tuft, headphones, goggles (transparent,
@@ -1532,15 +1517,6 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   339's best pose combo measures WORSE on the gate (15.3) and spends the face tilt miss; 204's residual is S07 hood
   SHADING (sunlit #877aac vs shaded #282e7a), a light-rig row, reverted. New offline scorer
   scripts/portrait-score.py ranks variants (replica of the gate's alike()); gotchas in the handoff.
-- [ ] **T24 The three portrait leftovers that need geometry or light, not gaze.** (split of T15w3 session 141)
-  The portrait gate passes (median 10.6, 6 over 14.5) but three cells stay over: 32/39 S02 (the hood rim covers the
-  left cheek where the original has cheek - head geometry: widen the face opening toward camera-left without moving
-  the face T out of its 0.13 margin, then gaze re-solve), 339 S10 (crouch: the jacket fills the head box's lower
-  right where the original has the shadowed jaw - collar/jaw geometry at the crouch), 204 S07 (the hood's left side
-  reads shaded #282e7a where the original is sunlit #877aac - S07 light rig or hood material at that angle). Each
-  must keep face 85/85, portrait median <= 11.2 and no line that passes at session start failing; one cell at a
-  time, scripts/portrait-score.py for ranking, FULL check after each. Done when: at least two of {32/39, 339, 204}
-  under 14.5 on `check` portrait with face 85/85 and the fail set no wider, or a note in the handoff why not.
 - [x] **T15x Mittens, boots and the top of the board.** (added from outside the loop by Claude) These bullets of T15q had no number
   and were left out. hw = the head's width.
   - Mittens: the rounded ends of the sleeves in the jacket's own colour, 0.17 hw wide (`build` measures them now: 0.13 to 0.23; yours
@@ -1564,33 +1540,154 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   the bulky first boot added a dark-indigo extra cluster to the board box and shifted a borderline snowman cluster; slimming
   the boot (sole 0.060/0.104, straps 1.20, albedo #182545) put things back at 12. The moments sheet f49/f120/f309/f483 was
   looked at: straps+buckles and tread read at f120, rounded toe and collar read, mittens are rounded sleeve ends.
-- [~] **T15s The spruces, second pass.** (added from outside the loop by Claude) `trees` passes, but beside the original the
-  trees look wrong, and some stand where it has none. New lines in `check`: `forest` (the picture in cells of 40 pixels: is
-  there fir green where the original has it; both maps of every key frame are in `out/check.json` under "forest") and
-  `spruce` (the model alone). `forest` agrees in 8 of 14 shots, not in S04, S05, S07, S08, S12 and S15.
-  - Place: S12 has two huge trees in the middle of the empty slope, right in front of the rider (f420 to 454): away with them;
-    the original has trees only at the top left corner and along the top edge. S04 needs its big tree left of the middle (f90:
-    x 40 to 640, y 0 to 640), S05 trees at the right edge instead of the left, S15 the row at the right from f488 on.
-    Work with the maps: put a tree, read both maps, move it.
-  - The shade in S12: soft pale violet bands that reach in from the left edge; yours are grey areas with hard edges.
-  - Never squeeze a tree: `sx` 0.5 to 0.66 makes them pillars and their balls ovals. The original's are 0.42 to 0.5 as wide as
-    high, all with the same scale in all directions. If a tree hides the rider or a thing, move it back or aside.
-  - Model (`reference/objects/trees.jpg`, frames 90 and 240): no smooth green cone with white discs floating around it. The
-    tree is made of boughs: each one a flat drooping tongue of needles, about a quarter of the tree's width long, with one
-    thick round pillow of snow lying on its outer two thirds, half sunk in, needles hanging out below it. About 9 rows,
-    10 boughs at the bottom, 4 at the top, each row turned by half a step, so that they overlap like roof tiles and nothing
-    of the inside is seen. The outline is a row of bough tips, not a straight line. The tip: a slender cone, white with
-    snow, no discs under it. 4 to 6 balls to a tree, dark red (#8c1d26, not pink), 0.07 of the tree's width, hanging under bough tips.
-    Needles grey green #454b3e to #565348.
-  Done when: `check` passes forest, spruce, trees, black and seen (or seen no worse), and no other line gets worse; `object tree`
-  and `compare S01 S04 S09 S12` looked at beside the original.
-  NOTE session 123 SPLIT (task too big for one session): the two explicitly-instructed placement
-  fixes landed - S12's two huge mid-slope trees (f420-454) REMOVED and S05's row mirrored to the
-  RIGHT edge - verified by a full check (out/check-t15s-s123.log). The REMAINDER is split out:
-  T15s2 = forest placement (S15 row right is MANDATORY, 0.28 < the 0.5 floor, plus S04 big tree
-  left, S07 middle tree, S12 top-edge row, S12 soft shade bands); T15s3 = the spruce MODEL bough
-  rebuild + spruce gate. forest cannot pass until S15 is fixed (a miss below 0.5 fails the line
-  regardless of the 3-miss allowance).
+- [~] **T15s2b S12 soft shade bands from the left edge.** (Claude, 26 December 09:30: stop here.) The shade on the snow is now one task for all shots,
+  T15n, and is done in the ground's own shader, S12 too: no transparent plane, no texture. Take the "band" decor type out again
+  (`src/main.js`, `src/shots/s12.js`), keep the trees that throw no hard bands any more, commit and tick this task.
+  Done when: no band code is left, and `check` shows `trees`, `forest` and `black` no worse than at the start of the session.
+- [~] **T15s The spruces: shape, snow and tones.** (rewritten from outside the loop by Claude, 26 December. This is the last round
+  of new measures; T05c, T15n, T23 and T24 are merged into the tasks from here to T15r. Take them in this order.) The old
+  `spruce` line knew only the width and a white tip, and a bare white spike met it. It now compares the model alone (`stage("tree")`)
+  with four trees of the original (f66, f240, f249), and the new line `pines` compares the tones inside the trees of the film shot by
+  shot. The boughs with the finer needles (session 142) are good; the shape and the colours are not yet the original's.
+  - Shape: width at 13, 27, 42, 56, 71, 85% of the height from the tip, in parts of the whole width: 0.21 0.41 0.57 0.66 0.75 0.88,
+    yours 0.10 0.28 0.50 0.62 0.76 0.89. So no thin spike: the top is a blunt cap of about 9 overlapping lumps of snow that grow from
+    the tip down.
+  - Snow covers 0.82 0.47 0.37 0.31 of the four quarters from the tip down, yours 0.49 0.26 0.22 0.19. The top third is almost closed;
+    below it lie egg-shaped clumps on the outer half of about three of four boughs, sizes x0.7 to x1.3, some with a small neighbour.
+    Not equal ovals in tidy rows: every row is turned irregularly, the boughs differ by 12% in length and droop.
+  - Colours in the film: needles grey green, a -2 to -5, b 2 to 6 (yours b 10 to 16, olive); snow on them a +2 to +4, b 0 to 4, its brightest
+    tenth L 70 to 79 (yours 85 to 93, greenish white). Tree snow #c9c0c6 or so instead of white.
+  - In the shade the snow on the trees is violet grey (#8d8794), never near black: the look "dark" gives black lumps at f438 and f450.
+  - Never squeeze a tree: `sx` 1 everywhere. Balls 1.3 times as big, shiny dark red, hanging free under the tips of the boughs.
+  - A trial from outside with 8000 triangles a tree passed `spruce` (snow 0.77 0.47 0.36 0.35) and `player`.
+  Done when: `check` passes `spruce`, `forest`, `trees`, `black` and `player`; in `pines` the needles and the snow have the right a and b in
+  at least 10 shots (the lightness comes with T15n); `object tree` and `still f90 f240 --samples 16` looked at beside the original.
+- [ ] **T15y He stands on his legs.** (added from outside the loop by Claude) New line `feet`: in 21 of 97 key frames (f114 to f134, f239, f342
+  to f361, f444 to f463) the jacket hangs down over the boots, he looks like an egg on a board. In the original both boots can be seen
+  in every one, with a strip of trousers above them, because in a crouch he bends forward and the jacket gets shorter.
+  - In `unifyRider`, where the way from the boots to the head is too short for straight legs, do it in this order: fold the legs to 0.5 of
+    their length; then make the jacket shorter along its own axis, down to x0.74 (and up to 3% wider); only then fold the legs on, to
+    0.2; only then slide the head. For that put everything in `body` except head and legs into one group and scale this group about
+    the hips; head, hood and legs keep their size.
+  - The check needs two new marks: `body.userData.legs = [legL, legR]` (the trouser legs) and `body.userData.neck`, an Object3D at the middle of
+    the collar inside that group. With it `neck` allows the jacket to shrink to x0.7 and only asks that collar and head stay together.
+  - A trial from outside went from 21 misses to 4 with `legs`, `portrait`, `rider`, `posture`, `stance`, `seen` still passing. `face` lost f126
+    and f134: solve the gaze again there. f204 (he lies on his side, the original stands), f333 and f339 need a look of their own.
+  - Jacket, seen at f49, f120 and f342: a silver zip from the chin to the hem, 0.03 hw wide, with teeth and a puller 0.09 hw long at its top; two
+    white cords 0.2 hw long beside it with metal ends; two slanted pockets, 0.16 hw long, 40 degrees, each a silver zip with a puller. Yours is
+    a white line with two dots.
+  Done when: `check` passes `feet`, `neck`, `legs`, `build`, `face`, `portrait`, `rider`, `cloth`, `hands`, `chest`, `ground`, `lean` and `things`; `compare S05
+  S10 S12 S13 --zoom rider` looked at; the handoff answers with yes or no: zip with puller, two cords, two pockets with zips, boots and
+  trousers seen at f126, f345, f354, f414, f459.
+- [ ] **T15n The light: shade on the snow, sky, S02.** (rewritten from outside the loop by Claude) New line `shade`: the original's snow is not evenly
+  white. In every shot a tenth to a half of it lies in soft violet shade; yours is flat white in S03, S04, S06, S07, S09, S10, S12 and S13 and
+  has hard dark stripes in S01 and S05. Both pictures of every key frame, lightness in cells of 40 pixels, are in `out/check.json` under
+  "shade".
+  - Do it in the ground's own shader (`groundMat.onBeforeCompile` in `src/scene.js` knows the place on the ground, `vWPos`), not with a transparent
+    plane (that was T15s2b: take the "band" type out again, leave its trees without shadow) and not with walls. Multiply the snow by a
+    violet factor (about 0.55 0.58 0.70 in linear light at full strength), given per shot as a list of soft blobs: place, two radii,
+    direction, strength; the edge fades over the whole radius.
+  - Find the blobs with a script (`scripts/solve-shade.mjs`): for every cell of a map where both have a number, shoot a ray from the camera of
+    that key frame to the ground (y 0) and note the place and the ratio original / yours in linear light; per shot fit 6 to 10 blobs to
+    these points. The shadows of the sun stay, but softer: a wider blur, and the shade under trees and things not darker than half.
+  - S02 is furthest off (`colour`: f49 24, at most 17). The rider is nearly black there: his cheek is #603b4b (yours #232471), his jacket lighter
+    and warmer from the right; low sun at x645 y245 with a wide warm glow, sky #8696b7 at the top, #c6adb3 above the hills; snow
+    pale pink in the light (#dbbfcc), violet in the shade, b -19.
+  - Sky (`backdrop`, 117 of 359 off, 71 may be): colour at the top, in the middle and above the hills for each shot. S07 is too dark (#6488a2 instead of
+    #86a3b3), S10 and S15 go from deep blue (#698daf, #5b8aa6) to pale blue (#96b3c1). A soft change of colour, no hard band above
+    the hills (S07, S08, S10). Thin pale clouds in S01, S03 and S04.
+  - S07: a white double blob falls through the sky from f196 to f202 (a snowflake much too close to the camera): away with it.
+  Done when: `check` passes `shade`, `backdrop`, `pines`, `colour`, `skin`, `cloth`, `things` and `black`; `compare S02 S07 S12 S13` shows the same light.
+- [ ] **T15o Trees and hills against the sky.** (added from outside the loop by Claude) New line `skyline`: the outline of trees and hills against the sky,
+  45 columns of 16 pixels in 75 key frames; both outlines are in `out/check.json` under "skyline" (y in the 1280 picture, -1 = not measured).
+  10 of 14 shots are off, S01, S03, S05 and S08 most. The original has groups of trees of very different height with gaps between
+  them, and behind them two to four big round hills of white snow; yours is an even row of equal trees in front of an empty sky.
+  - A peak in the original's line is the tip of a tree, a wide smooth arc is a hill. Write a script (like `forest-loop.py`) that prints both lines
+    of a shot in seconds: put a tree under every peak, a hill under every arc, look again. `skyline` and `forest` have to fit together.
+  - Hills (`{t:"hill"}`): smooth snow domes, sunlit on the left (#e6dedf), violet grey on the right (#b7b3c6), 200 to 500 pixels wide.
+  - S04 f96 to f114: behind the snowman there is bright snow and a blurred banner, no dark wall of trees (that was T23).
+  Done when: `check` passes `skyline`, `forest`, `trees`, `pines`, `seen`, `front` and `player`, and `things`, `backdrop` and `colour` are no worse.
+- [ ] **T15z What he has passed: small things and his track up the slope.** (added from outside the loop by Claude) In the original every thing he has
+  passed stays behind on the slope, small, at the bends of his track, just as on the closing map. Yours is empty there.
+  - New line `behind`: 62 places in S09 to S14, `far` in `reference/keys.json` ([x1, y1, x2, y2]); 2 of them fit. Each shot puts the thing up
+    there itself, place on the ground and size, the same model, its front to us, its name not lit. Work with a script that prints
+    place and size of each beside the wanted ones.
+  - `extra`: things in the picture that the original does not show there: the gift in S04 from f90; in S09 snowman and bell (f240 to
+    f258), stocking, 2026 banner and bauble around the rider (f258 to f272); the 2027 banner before f497.
+  - New line `track`: the thin track he has left, a furrow about 10 pixels wide, 6 to 14 darker (L) than the snow, soft, with a light edge. It
+    runs in wide curves from thing to thing down to him. The line names 22 places, f258 to f504; 16 are empty.
+  Done when: `check` passes `behind`, `extra`, `track`, `front`, `seen` and `things`; `compare S09 S12 S14` looked at.
+- [ ] **T15t The eight things and the lettering.** (added from outside the loop by Claude) The things carry the names, the eye
+  goes there first, and beside the original they are still plain. New line `alike`: every thing is scaled to its own box and
+  compared with the original's cell by cell (small shifts are allowed); it names the worst places with both colours. Today
+  0 of 8 pass, 6 of 8 are wanted; a rough snowman with the proportions below went from 14.2 to 10.7. The numbers are percent of the thing's own
+  box, x from the left, y from the top. Work thing by thing, one commit each: open `reference/objects/<thing>.jpg` and your
+  `object <thing>` sheet together, change the model, look again. Tones alone do not do it, the parts have to be in the right place.
+  - Lettering, all names and the digits of both banners: Montserrat 800 is too wide and too fat (`Qwen3.8-Max` 10.4 times as
+    wide as its capitals are high, original 8.9; `2026` 3.6, original 2.8). Liberation Sans Bold is almost the same as the
+    original: copy `/usr/share/fonts/liberation/LiberationSans-Bold.ttf` (SIL Open Font License) to `assets/fonts/` and credit
+    it. The greeting and its subtitle keep theirs.
+  - Snowman: the head is too small and sinks into a scarf twice as thick as it should be. Original: round knitted cap x26-79
+    y5-30 with white stripes and snow on it, fluffy pompom x47-65 y1-11; head x26-76 y25-50 with the whole face to be seen
+    (eyes y33, carrot y38, a smile of six small coals y41-46); scarf y46-63, its end x60-83 down to y89; body x15-88 y58-100, a
+    flattened ball, white also in the shade; three buttons at y68, 78, 89; dark brown twigs that rise from y64 at the body to
+    y47 at the edge and end in three fingers.
+  - Gift: lid y22-45, hardly wider than the box, its top can be seen; the bow is two open loops of satin ribbon x22-80 y2-22 (you
+    can see through them) with a knot; the tag x18-89 y39-77 hangs on a string from the knot, leans 5 degrees (right side up)
+    and has a pale border; the name x23-85, capitals 12 high; big thin pale six-armed snowflakes (12 to 15 wide), some cut by the
+    edges of the box, not small thick ones.
+  - Bauble: the green bands go from 16 to 41 degrees above and below the equator, the ball leans 6 degrees towards us (so all bands
+    bow down); ornaments thin and pale gold, snowflakes 8 wide; cap x37-66 y11-24 with a zigzag lower edge, brown gold with bright
+    reflections, not yellow; a thin ring y0-13; crimson #68001f (never brown); the name x12-93 y58-75.
+  - Stocking: cuff x15-100 y0-33 of white fleece with a seam; the leg x33-82 is much narrower than the cuff; foot x0-81 y57-100;
+    three thin pale rose snowflakes, 17 wide, at x56 y48, x55 y73, x33 y84, none half under the cuff; no lighter patches at the heel.
+  - Bell: two big jagged holly leaves with red berries x33-78 y2-20; velvet bow x27-88 y15-50 with two full loops and two tails
+    in front of the bell; body x30-80 y33-75; ribbon x9-100 y53-75 that hangs through like a smile, its ends folded back; the
+    mouth x10-100 y75-97 with an engraved band. No clapper.
+  - Wreath: the ribbon is only 1.16 times as long as the wreath is high (yours 1.48) and hangs through a little; long fresh needles
+    in all directions; the balls are half as big as yours, shiny gold with a dark reflection, and lie on the snow close to the
+    wreath, not further than a tenth of its height away.
+  - Beanie: the cuff y64-100 is one knitted band; yours has a round white rim above and below, like a pot: away with both. The name
+    x10-96, capitals 12 high (yours x15-82, 8 high); fluffy pompom x33-67 y1-19; the crown is knitted with thick cables and has
+    crumbs of snow on it.
+  - House: chimney at the left, x13-31 y2-22, snow on top; a thick layer of snow over tiles on the roof, ridge at x50 y3, eaves
+    at y40 and y50; white scalloped icing along gable and walls; a round-arched window x42-55 y29-45; the sign goes over the whole
+    front, x8-90 y46-61, letters x17-86; two windows y68-87 with snow on their arched tops; the door x38-62 y64-100 with its own
+    snowy gable and a wreath.
+  - Banners: the posts are dark red-brown wood (#7d3a2f in S01, #66333a in S15), yours golden brown (#b77429); the cloth has soft
+    folds and hangs a little between the posts.
+  - Things, dark / middle / bright tone of the same part, yours first: gift paper #bf8a75 #c79687 #d3be9f, original #ad8b6c
+    #c3a47d #dcc3b0 (kraft paper, no pink); gift ribbon #740036 #7c003b, original #60001a #820028 (crimson, no purple); bell
+    #957954 #d3bd92 #eadcba, original #75573c #b09979 #f0e1bc (polished gold with dark and bright reflections, not cream);
+    wreath needles #253718 #45542f #5e6d42, original #223e13 #3d6627 #789c5f (fresh green), its bows #7d002c #92003d #a73955,
+    original #49000f #620018 #7b122e (dark crimson velvet, not pink); bauble's green stripes in the middle #637f52, original
+    #4f7644; stocking #360000 #3b0001, original #420012 #4f0016 #620023 with a knitted pattern that can be seen. Snowman: at f96
+    his lower ball is dark grey, the original's is white in the shade too (#aba3b2 at the darkest).
+  Done when: `check` passes `alike`, `things` and `labels`, every name can be read in its key frames, and no other line gets
+  worse; one sheet with all eight things beside the original's has been looked at, and what still differs is written down.
+- [ ] **T15r The closing map beside the original.** (added from outside the loop by Claude) These are the last four seconds, and
+  they look very different. New line `map`, all numbers are measured in f560, f618 and f660:
+  - Things: the original shows the front of each one, 15 to 35 degrees from above: house with door, windows and snow on the
+    roof, hat with its lettering, box, bauble, bell. Yours are seen from 55 to 75 degrees above: the house is only a roof, the hat
+    a disc. Lean each thing back towards the camera while the camera rises (`lean`, as for the banners), foot at its place.
+    The snowman is half transparent, the bell stands on a white mound: neither is so in the original.
+  - Shade: hard blue shadows lie on 26% of the open snow, in the original 12%: soft, violet grey, they reach in from the trees
+    at the left edge; each thing has one short soft shadow to the right. The snow is a little rose (#d8cccc).
+  - The climb (S16, f526 to f550): at full quality the lens blurs banner, things and snow, the numbers are smeared; quick
+    pictures with 1 to 4 sub-frames show the 2027 doubled. The original is sharp from front to back: `lens` 0.06 is far too
+    wide open here, 0.005 is plenty. New line `sharp` (draws with 8 sub-frames).
+  - Furrow, S15 from f517 and S16 (new line `furrow`): one furrow with a dark left wall, a light right wall and crumbs beside
+    it runs from the first bend below the house straight down, under the banner and on to the lower edge of the picture,
+    where it is 170 px wide at f526 and 120 px at f530. Yours is a piece of three ridges that ends above the banner.
+  - Trail before the lights: one faint line about 8 px wide, only a little darker than the snow (6 in L, yours 25), not three
+    rails with blue walls. The deep groove belongs to the low cameras; let it become flat while the camera rises.
+  - Trail with the lights: a thin line, core 5 px, almost white (#fef7e9), around it a warm glow about 12 px to each side, and
+    many tiny golden sparks up to 30 px beside it, a few four-pointed golden stars near the names. Yours is a white band 20 px
+    wide. The names are golden (yellow 14, yours 8) with a soft glow.
+  - Blur behind the greeting: light, all things can still be recognised, and every spark becomes a small round golden spot.
+    Yours is twice as strong and made of squares. "Happy Holidays!" has thicker strokes in a deep crimson, all one colour.
+  Done when: `check` passes `map`, `sharp` and `furrow`, colour in S16 and S17 is lower than before and no other line gets worse; `compare S17` shows
+  the same picture as the original six times.
 - [x] **T15s2 Forest placement: S15, S04, S07, S12 top edge + S12 shade.** (split of T15s session 123)
   NOTE session 126 DONE: forest PASS ZERO misses (weakest 0.73), trees PASS 13/13 (S12 dark crest
   wall), backdrop 119->116, colour 11.6->11.4, things 12->11, seen 6/259 unchanged, same 8 external
@@ -1641,19 +1738,6 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   (original 31). Residuals: the S04 left camera-facing bough still reads plate-like at point-blank
   and the canopy L spread is narrower than the original's (no lit-needle tail: S04's shade wall
   puts that side in shadow); left for T19/T21 review or a future polish.
-- [~] **T15s2b S12 soft shade bands from the left edge.** (split of T15s2 session 126)
-  NOTE session 143 PARTIAL: hard caster shadows noshed on the four left dark trees, near-left
-  trees pushed back to [-13,-30]/[-17,-37], band decal wired (main.js `t: "band"` decor type +
-  per-frame opacity fade in applyShot) but its 256x256 canvas texture samples zero alpha on the
-  GPU (plain-color band renders, canvas-texture band does not) - next attempt THREE.DataTexture;
-  top-left ridge-wall mass extent (rows 0-451 vs original 0-~250-330) still open, measure the
-  trees-gate dark-share margin first. Full check NOT run since the edits. The original
-  S12 f426-454 has soft pale-violet bands reaching in from the left edge over the slope (rows ~350-
-  900); ours are flat with one thin horizontal band. T15h2 removed the hard grey wall (hard edges),
-  T05's shade walls failed on colour. Try shadow-casting left trees whose shadows read as one soft
-  violet band, or a slope gradient that fades before the picture edge; must not raise colour (11.4)
-  or add black points (f444 already 7% vs original 2%). Done when: `compare S12` shows the soft pale-
-  violet left band at 444/454 and `check` colour/black/backdrop/forest do not get worse.
 - [x] **T15s3 The spruce model: boughs and the slender bright tip.** (split of T15s session 123)
   NOTE session 127 DONE: tree.js rebuilt tier-cones -> boughs (flat drooping needle tongues, one
   sunk pillow each, half-step-offset rows 10..4 boughs, lobed needle body frustum, needle fringe
@@ -1674,29 +1758,6 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   sixth >= 0.75 (currently 0.46 / 0.35 / 0.68 - the tip must lose its discs and go bright). Keep the
   trees-gate dark share and black/seen/colour no worse. Done when: `check` passes spruce and trees/black
   no worse; `object tree` beside trees.jpg shows boughs, not a cone stack.
-- [ ] **T15r The closing map beside the original.** (added from outside the loop by Claude) These are the last four seconds, and
-  they look very different. New line `map`, all numbers are measured in f560, f618 and f660:
-  - Things: the original shows the front of each one, 15 to 35 degrees from above: house with door, windows and snow on the
-    roof, hat with its lettering, box, bauble, bell. Yours are seen from 55 to 75 degrees above: the house is only a roof, the hat
-    a disc. Lean each thing back towards the camera while the camera rises (`lean`, as for the banners), foot at its place.
-    The snowman is half transparent, the bell stands on a white mound: neither is so in the original.
-  - Shade: hard blue shadows lie on 26% of the open snow, in the original 12%: soft, violet grey, they reach in from the trees
-    at the left edge; each thing has one short soft shadow to the right. The snow is a little rose (#d8cccc).
-  - The climb (S16, f526 to f550): at full quality the lens blurs banner, things and snow, the numbers are smeared; quick
-    pictures with 1 to 4 sub-frames show the 2027 doubled. The original is sharp from front to back: `lens` 0.06 is far too
-    wide open here, 0.005 is plenty. New line `sharp` (draws with 8 sub-frames).
-  - Furrow, S15 from f517 and S16 (new line `furrow`): one furrow with a dark left wall, a light right wall and crumbs beside
-    it runs from the first bend below the house straight down, under the banner and on to the lower edge of the picture,
-    where it is 170 px wide at f526 and 120 px at f530. Yours is a piece of three ridges that ends above the banner.
-  - Trail before the lights: one faint line about 8 px wide, only a little darker than the snow (6 in L, yours 25), not three
-    rails with blue walls. The deep groove belongs to the low cameras; let it become flat while the camera rises.
-  - Trail with the lights: a thin line, core 5 px, almost white (#fef7e9), around it a warm glow about 12 px to each side, and
-    many tiny golden sparks up to 30 px beside it, a few four-pointed golden stars near the names. Yours is a white band 20 px
-    wide. The names are golden (yellow 14, yours 8) with a soft glow.
-  - Blur behind the greeting: light, all things can still be recognised, and every spark becomes a small round golden spot.
-    Yours is twice as strong and made of squares. "Happy Holidays!" has thicker strokes in a deep crimson, all one colour.
-  Done when: `check` passes `map`, `sharp` and `furrow`, colour in S16 and S17 is lower than before and no other line gets worse; `compare S17` shows
-  the same picture as the original six times.
 - [x] **T15f Snow and spray.** NOTE session 105 DONE: trail groove crumbly edges were per-sample
 independent jitter = white fins at the S15 point-blank views; now smoothstep-correlated noise at
 0.8 m wavelength (fins gone, map-distance carve kept, 0560 checked). Trail fade-in 508-512 ->
@@ -1799,68 +1860,6 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   522-525 when the camera looks back along the course; T15's transient ribbon cannot draw it (the camera-plane cut is
   correct there and the ribbon sinks into the snow lumps at close range) - the geometry groove must cover that
   stretch of the course too.
-- [ ] **T15t The eight things and the lettering.** (added from outside the loop by Claude) The things carry the names, the eye
-  goes there first, and beside the original they are still plain. New line `alike`: every thing is scaled to its own box and
-  compared with the original's cell by cell (small shifts are allowed); it names the worst places with both colours. Today
-  0 of 8 pass, 6 of 8 are wanted; a rough snowman with the proportions below went from 14.2 to 10.7. The numbers are percent of the thing's own
-  box, x from the left, y from the top. Work thing by thing, one commit each: open `reference/objects/<thing>.jpg` and your
-  `object <thing>` sheet together, change the model, look again. Tones alone do not do it, the parts have to be in the right place.
-  - Lettering, all names and the digits of both banners: Montserrat 800 is too wide and too fat (`Qwen3.8-Max` 10.4 times as
-    wide as its capitals are high, original 8.9; `2026` 3.6, original 2.8). Liberation Sans Bold is almost the same as the
-    original: copy `/usr/share/fonts/liberation/LiberationSans-Bold.ttf` (SIL Open Font License) to `assets/fonts/` and credit
-    it. The greeting and its subtitle keep theirs.
-  - Snowman: the head is too small and sinks into a scarf twice as thick as it should be. Original: round knitted cap x26-79
-    y5-30 with white stripes and snow on it, fluffy pompom x47-65 y1-11; head x26-76 y25-50 with the whole face to be seen
-    (eyes y33, carrot y38, a smile of six small coals y41-46); scarf y46-63, its end x60-83 down to y89; body x15-88 y58-100, a
-    flattened ball, white also in the shade; three buttons at y68, 78, 89; dark brown twigs that rise from y64 at the body to
-    y47 at the edge and end in three fingers.
-  - Gift: lid y22-45, hardly wider than the box, its top can be seen; the bow is two open loops of satin ribbon x22-80 y2-22 (you
-    can see through them) with a knot; the tag x18-89 y39-77 hangs on a string from the knot, leans 5 degrees (right side up)
-    and has a pale border; the name x23-85, capitals 12 high; big thin pale six-armed snowflakes (12 to 15 wide), some cut by the
-    edges of the box, not small thick ones.
-  - Bauble: the green bands go from 16 to 41 degrees above and below the equator, the ball leans 6 degrees towards us (so all bands
-    bow down); ornaments thin and pale gold, snowflakes 8 wide; cap x37-66 y11-24 with a zigzag lower edge, brown gold with bright
-    reflections, not yellow; a thin ring y0-13; crimson #68001f (never brown); the name x12-93 y58-75.
-  - Stocking: cuff x15-100 y0-33 of white fleece with a seam; the leg x33-82 is much narrower than the cuff; foot x0-81 y57-100;
-    three thin pale rose snowflakes, 17 wide, at x56 y48, x55 y73, x33 y84, none half under the cuff; no lighter patches at the heel.
-  - Bell: two big jagged holly leaves with red berries x33-78 y2-20; velvet bow x27-88 y15-50 with two full loops and two tails
-    in front of the bell; body x30-80 y33-75; ribbon x9-100 y53-75 that hangs through like a smile, its ends folded back; the
-    mouth x10-100 y75-97 with an engraved band. No clapper.
-  - Wreath: the ribbon is only 1.16 times as long as the wreath is high (yours 1.48) and hangs through a little; long fresh needles
-    in all directions; the balls are half as big as yours, shiny gold with a dark reflection, and lie on the snow close to the
-    wreath, not further than a tenth of its height away.
-  - Beanie: the cuff y64-100 is one knitted band; yours has a round white rim above and below, like a pot: away with both. The name
-    x10-96, capitals 12 high (yours x15-82, 8 high); fluffy pompom x33-67 y1-19; the crown is knitted with thick cables and has
-    crumbs of snow on it.
-  - House: chimney at the left, x13-31 y2-22, snow on top; a thick layer of snow over tiles on the roof, ridge at x50 y3, eaves
-    at y40 and y50; white scalloped icing along gable and walls; a round-arched window x42-55 y29-45; the sign goes over the whole
-    front, x8-90 y46-61, letters x17-86; two windows y68-87 with snow on their arched tops; the door x38-62 y64-100 with its own
-    snowy gable and a wreath.
-  - Banners: the posts are dark red-brown wood (#7d3a2f in S01, #66333a in S15), yours golden brown (#b77429); the cloth has soft
-    folds and hangs a little between the posts.
-  - Things, dark / middle / bright tone of the same part, yours first: gift paper #bf8a75 #c79687 #d3be9f, original #ad8b6c
-    #c3a47d #dcc3b0 (kraft paper, no pink); gift ribbon #740036 #7c003b, original #60001a #820028 (crimson, no purple); bell
-    #957954 #d3bd92 #eadcba, original #75573c #b09979 #f0e1bc (polished gold with dark and bright reflections, not cream);
-    wreath needles #253718 #45542f #5e6d42, original #223e13 #3d6627 #789c5f (fresh green), its bows #7d002c #92003d #a73955,
-    original #49000f #620018 #7b122e (dark crimson velvet, not pink); bauble's green stripes in the middle #637f52, original
-    #4f7644; stocking #360000 #3b0001, original #420012 #4f0016 #620023 with a knitted pattern that can be seen. Snowman: at f96
-    his lower ball is dark grey, the original's is white in the shade too (#aba3b2 at the darkest).
-  Done when: `check` passes `alike`, `things` and `labels`, every name can be read in its key frames, and no other line gets
-  worse; one sheet with all eight things beside the original's has been looked at, and what still differs is written down.
-- [ ] **T15n Sky, light and things beside the original.** (added from outside the loop by Claude) Three new or known lines:
-  - `backdrop` compares calm patches of sky and snow at the same place of the picture in all key frames (`calm` in
-    `keys.json`) and names frame, place and both colours. 118 of 359 are more than 10 apart. Give each shot its own sky (colour
-    at the top, in the middle, above the hills) and its own light on the snow. S02 is furthest off: mauve blue at the top
-    (#8696b7), rose above the hills (#c6adb3), the low sun at x645 y245 with a wide warm glow, pale pink snow (#dbbfcc);
-    yours is grey-white above and dark violet below. S07 is too dark (#6488a2 instead of #86a3b3), S10 and S15 go from deep
-    blue at the top (#698daf, #5b8aa6) to pale blue above the hills (#96b3c1), S13 lies in soft shade (snow #b2aebc). Thin
-    pale clouds in S01, S03 and S04.
-  - S07: a white double blob falls through the sky from f196 to f206 (a snowflake much too close to the camera): away with it.
-  - `extra`: things in the picture that the original does not show there: the gift in S04 from f90; in S09 snowman and bell
-    (f240 to 258), stocking (from f258), the 2026 banner and the bauble around the rider: he rides alone there; the 2027
-    banner before f497 (at f494 to 496 its post stands right in front of the rider: hide banner and posts until f497).
-  Done when: `check` passes backdrop, extra, things, skin and black, `colour` is lower than before, and no other line gets
-  worse; `compare S02 S09 S10 S13` shows the same light as the original.
 - [ ] **T17 Music.** `audio/make-music.mjs` (or Python with numpy) writes `audio/music.wav`, 48 kHz stereo, 22.5 s: your
   own melody and harmony (bells, plucked strings or music box, soft bass, light percussion, sleigh bells), notes on
   the pulse of `sound.json`, accents when the labels light up, the rising run at 18.6 to 20.0 s, the final chord at
@@ -1906,10 +1905,3 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   check of project.md, all shots and models looked at once more, each element of the table mapped to a frame that
   shows it in the handoff.
   Done when: all acceptance checks pass this session; then call `goal_complete`.
-- [ ] **T23 The S04 background behind the snowman (f96-114).** (found in T15 session 140) At f96-114 the remake stands a
-  dark spruce wall right behind the snowman where the original shows bright snow and a blurred banner; the snowman's
-  things/alike cells (scarf highlights lacking, olive extra clusters) sit on this. Move or window the S04 decor trees behind
-  the snowman box so the background reads bright there, without losing the S04 forest gate (S04 big tree left of the middle,
-  f90 x 40-640 y 0-640, is a different tree).
-  Done when: `compare f96 f102 f108 f114 --zoom snowman` shows bright snow behind the snowman like the original, `forest`
-  and `things` still pass and the S04 forest score does not fall below its run of 0.88.

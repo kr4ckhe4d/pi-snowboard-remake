@@ -52,7 +52,7 @@ call yourself, write the decision in `.ai/decisions.md` with one line of reasoni
 
 ## Finishing a task (required, in this order)
 
-1. Verify the task's **Done when** criteria, and run `node tools/film.mjs check`: no line that passed at the start
+1. Verify the task's **Done when** criteria, and run `node tools/film.mjs check` (about 75 seconds: run it in the foreground with a timeout of 240 s, `node tools/film.mjs check > out/check.log 2>&1; tail -1 out/check.log`; never start it in the background and then `sleep` for minutes): no line that passed at the start
    of the session may fail now.
 2. Tick it in `.ai/tasks.md`: `[x]` done, or `[~]` partial with a note of what is left. Tick only this
    one task.
