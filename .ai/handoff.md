@@ -1,82 +1,108 @@
 # Handoff
 
-## Current state (session 338 end)
+## Current state (session 339 end)
 
-**T64 is [x] DONE (this session, s338). The T64 family is closed. No `[~]` remains. The next
-session starts at the first `[ ]` task: T68.**
+**T68 is [~] PARTIAL (this session, s339). All three residuals have code in the tree and the
+three crop checks look right; what is missing is the full check, the four done-when sheets looked
+at side by side, and the optional plume see-through round. The next session finishes T68.**
 
-What happened this session (s338):
-- Session-start check out/check-s338-base.log: 69 PASS / 0 FAIL (byte-identical to s337/s336 except
-  the already-landed S17 colour 4.7->4.6 and player-timing noise).
-- T64's residual round (the handoff's "one round"): uOffK 1-.65k -> 1-.5k, re-render 645/660/670,
-  probe4 + crops. RESULT: the A/B (out/t64/0645-r8.jpg vs 0645-r9.jpg) shows the lift brightens the
-  far group by only ~0.4/255 mean (2 px >6, zero in the band column) - the original's sparse
-  mid-distance grains (probe4 W1/W2 far comps n=7/3 peak 235-236) stay under the base+18 probe
-  threshold because they are limited by base alpha/density, not the uOffK scalar. REVERTED to the
-  verified r8 values (uOffK 1-.65k, src/trail.js comment records the r9 attempt). Stills re-rendered.
-  Full check out/check-s338-t64.log 69 PASS / 0 FAIL, byte-diff vs session start only player timing.
-  Crops looked at (Z-645-W1-r9, Z-645-W2-r9, Z-660-band-r9): band keeps its warm gold centre
-  (probe5 rem (250,244,234) R-B 16 vs orig 23 = the accepted ACES/snow-floor residual), near-line
-  grain at the right size/dimness, no scattered discs. The far-grain residual is ACCEPTED per the
-  handoff option; T64 ticked [x] with a NOTE in tasks.md.
+What happened this session (s339):
+- Session-start check out/check-s339-base.log: 69 PASS / 0 FAIL (matches s338).
+- Item 1, the post heaps (banner.js makeBannerPosts): the old waves (10 and 21 rad/radius) cut
+  radial fins and the sphere pole kept a spike where the post enters. Now waves 3/7/13 with the
+  amplitude faded by (1 - up^2) so nothing converges at the pole, the cap leaned -x by
+  0.05*max(0,up) (the original's mound is off-centre), scale (1.3, 0.7, 1.1), sunk -0.015.
+  Crop out/t68/r3-postL.png: a soft low drift like the original's; the fan/shell read is gone.
+  The heap is shared with S16/S17 - NOT yet re-checked there.
+- Item 2, the apron at f503-506: two levers. (a) effects.js powder block: the disc throws
+  (ang null) now run their dist as an ellipse, dx 1.7 / dz 0.7 (directed throws keep the circle);
+  (b) s15fx.js adds an APRON mound of the ground's own snow under the board (centre (-0.28,
+  23.35), rx .55, rz .26, H .112, three broad swells, normals .75 own + .25 up, wound (a,c,b)
+  because r x theta points -y; rise smooth01((tf-502.6)/1.6), sink 1-smooth01((tf-506.8)/2.6),
+  visible only while both are > 0.001). s15 group children are now [band 3473 verts, patch
+  45451, apron 845, clumps 240 instanced]. Crop out/t68/r3-apron.png: a wide soft skirt under
+  the board, ~ the original's width (the first centre -0.35/23.40 read ~50 px left of the board).
+- Item 3, the plume at f509-516 (s15.js throw 3): from [-0.43] -> [-0.33], n 3100 -> 1300,
+  size 0.040 -> 0.046, op 0.15 -> 0.07, f1 508.5 -> 511, life 13 -> 15, high [0.20,0.56] ->
+  [0.16,0.48], spread 120 -> 130. Crops out/t68/r6-plume512/516.png and column probes (y 760-860,
+  x 240-290): no hard band stripe inside the powder region any more (remake >= 216 there vs the
+  original's 174-212 mottle). The band wall still shows through LESS than the original's mottle -
+  the optional round below.
+- Attribution done with out/t68/hide516.js (crops h516-base/noBand/noPatch/noApron/noClumps/
+  noLight.jpg): the smooth bright mass at x ~215-300, y ~747-887 at f516 IS powderLight (throw 3
+  + throw 4); hiding powderLight exposes the band's dark wall as a SOFT diagonal with grains on
+  it (character close to the original's mottled wall), still ~20 px left of the original's.
 
-## NEXT STEP
+## NEXT STEP (finish T68)
 
-Start at the first `[ ]` task in order: **T68** (S15 polish residuals: post heaps, disc spread,
-plume over the band), then T19, T20, T21 (reviews), T47, T22. One task per session.
+1. `node tools/film.mjs check` (foreground, timeout 240-400, log out/check-s340-t68.log).
+   Watch: spray (its cells at f512/f514 count white fields below the horizon where the original
+   shows plain snow; currently 1 of 20 bad, cap 3 frames), colour at f504-516, and S16/S17 (the
+   heap changed there). If a line that passed at s339 fails, back out the smallest lever that
+   owns it (heap shape vs apron vs plume are independent).
+2. Look at the four done-when sheets side by side: `compare f504 f509 f512 f516 --samples 8`
+   (or the crops out/t68/r3-*, r6-*): soft heaps at the post bases, apron width within ~1.5x of
+   the original's, no hard band stripe inside the powder region.
+3. OPTIONAL plume see-through round: n 1300 -> ~700 (op is DEAD, see gotchas) to let the band
+   wall mottle through like the original's f512/516 wall; probe column means y 760-860 x 240-290
+   (target remake ~190-215 with the grains on it). If any hard stripe returns, put n back to
+   1300 and accept the brighter mass (done-when is already met at 1300).
+4. Re-look S16/S17 (compare S16 S17 or stills f530 f560) after the heap change - the heaps are
+   the only shared edit.
+5. Then tick T68 [x] with a NOTE, rewrite this handoff, commit, task_complete.
 
 ## Verification state
 
-- out/check-s338-t64.log = check AFTER the (reverted) T64 round: 69 PASS / 0 FAIL; identical to
-  out/check-s338-base.log except player timing. The film code is byte-identical to the s337 T64
-  state (uOffK back at 1-.65k).
-- shots/still/0645.jpg, 0660.jpg, 0670.jpg = CURRENT code, 8 samples (r8 values).
+- out/check-s339-base.log = session-start check: 69 PASS / 0 FAIL. No check has been run since
+  the T68 edits - the tick waits for it.
+- shots/still/0503-0516.jpg = CURRENT code, 8 samples (f512/516 at n 1300 / op 0.07).
+- Crops on disk: out/t68/r3-postL, r3-postR(unused after r2), r3-apron, r6-plume512, r6-plume516,
+  r4-plume516, r5-plume516 (op rounds, identical pixels), h516-*.jpg (hide test).
 
 ## Carry-forward gotchas (still apply)
 
-- **s338: T64's levers all live in src/trail.js update() behind kb (0 until f634): sparks
-  uBlurK (1+3.4k,1+2.4k,1+1.3k) / uGain 1-.25k / uSizeK 1-.25k / uOffK 1-.65k / uSoftK .5k, beads
-  "uK * 1.1" + uSizeK 1+2.2k / uSoftK .5k, core/glow/wide uColor. The point uniforms default to
-  identity (1/1/1/0), so frames <=633 are bit-identical (verified with bands.py on f594). Do not add
-  a lever that is not kb-gated: the map gate measures 618 and T64's done-when forbids touching
-  earlier frames. uOffK is a DEAD lever for the far grains (s338: raising it to .5 moves ~0.4/255);
-  do not retry it - the far-grain residual is ACCEPTED and CLOSED.**
+- **s339: in the powder pools the per-sprite op is a DEAD lever once n overlaps saturate the
+  alpha (3100 sprites at op 0.07 still rendered an opaque mass; 0.17/0.13/0.07 were
+  pixel-identical). The COUNT is the lever (n 1300 opens the mass). Do not chase plume
+  transparency with op.**
+- **s339: s15 group (window.__film s15snow, found by the patch's position.count === 45451)
+  children are [0] band, [1] patch, [2] apron, [3] clumps. Hide-test recipe: out/t68/hide516.js
+  (seek samples 2, hide, re-seek, drawImage the region to a data URL).**
+- **s339: the f512/516 "hard stripe" the old task text names is TWO things: the band's dark wall
+  (soft diagonal, ~20 px left of the original's) and the patch bank's shade edge at x ~213-250.
+  Hiding powderLight shows the wall soft already; the plume mass covers it. The original's own
+  wall mottles through its powder - ours does not at n 1300 (see NEXT STEP 3).**
+- **s338: T64's levers all live in src/trail.js update() behind kb (0 until f634). Do not add a
+  lever that is not kb-gated; uOffK is a DEAD lever for the far grains - closed and accepted.**
 - **s337: the defocus disc is ~15 px diameter: a sprite of d px loses its post-blur peak by
-  (d/15)^2. The original's f618 grains are SHARP 2-4 px dots; the 8-12 px blobs at f645 are those
-  dots through the disc (stack2.png). Do NOT grow the spark sprites under kb (r3/r4 hazed the band);
-  fix grain by strength (uGain/uBlurK) and density (uOffK), not size.**
+  (d/15)^2. Do NOT grow the spark sprites under kb; fix grain by strength and density, not size.**
 - **s337: `flat` is a reserved GLSL keyword - the PT_FRAG falloff variable is named `disc`.**
 - **s337: grain probe regions must exclude the greeting boxes (map.json greeting line1
-  [42,552,672,670], line2 [170,676,548,716]) and the tree rows; out/t64/probe4.py does the
-  trail-distance classification (>30 px = far). A region that includes the greeting's anti-aliased
-  fringe lies.**
-- **s337: check's map gate `fine` cell at f660 (LIMIT [0.7,1.5] x the original's detail) is the only
-  gate inside T64's frame range; it passes with the r8 values. `wide`/`glow`/`gold` measure 618,
-  `groove` 560 - all kb=0 there.**
+  [42,552,672,670], line2 [170,676,548,716]) and the tree rows; out/t64/probe4.py classifies by
+  trail distance (>30 px = far).**
+- **s337: check's map gate `fine` cell at f660 is the only gate inside T64's frame range; it
+  passes with the r8 values. `wide`/`glow`/`gold` measure 618, `groove` 560 - all kb=0 there.**
 - **s336: the T69 family is fully closed. No new lever rounds for the trees.**
 - **s334: the map tree's TINT table cannot fix the f594 R lit-lobe band without regressing the L
-  shade faces - they share shade value s > 0.35. The R p50-70 band is the stand-in wedge shadows'
-  penumbra (decomp.js). Do not retry TINT reshapes, map sunColor, or sun-wobble for the bands; the
-  residual is CLOSED and accepted.**
+  shade faces; the residual is CLOSED and accepted.**
 - **s334: decomp.js (out/t69b2) attributes a window's gap: A_base / B_noStands / C_noTrees /
-  D_neither, each after a fresh seek. It works (buffers differ per hide).**
-- **s333: the map house sign is a PALE band at ALL map frames; the glowing lit sign is the standing
-  house's (S12/S13) and stays. A stale 12x crop showed a glowing map sign - regenerate before
-  judging.**
-- **s332: paint() applies bg() itself - paint callbacks return DISPLAY 0-255; feeding it bg()'d
-  triples double-backgrades to black. The merged-leaf loop writes COL directly from bg()'d BASE.**
-- **s332: the map wreath is a plump donut (R 28.5, T 15) + surface leaf shell; do not retry inner
-  shells, centreline roots or free 3D leaf directions. The torus still MUST carry position.y = CY.**
-- **s332: the map-house chimney's snow heap at y 58 covers most of the V skirt - raise the heap or
-  shorten the box, do not lengthen the box.**
+  D_neither, each after a fresh seek.**
+- **s333: the map house sign is a PALE band at ALL map frames; the glowing lit sign is the
+  standing house's (S12/S13). A stale 12x crop showed a glowing map sign - regenerate first.**
+- **s332: paint() applies bg() itself - paint callbacks return DISPLAY 0-255. Double-bg() turns
+  things black.**
+- **s332: the map wreath is a plump donut (R 28.5, T 15) + surface leaf shell; the torus still
+  MUST carry position.y = CY.**
+- **s332: the map-house chimney's snow heap at y 58 covers most of the V skirt - raise the heap
+  or shorten the box, do not lengthen the box.**
 - **s331: the bell gold/rim/band triples are the original's RENDERED amber, not the spec's cream.**
 - **s330: bell bow = flat extruded plates, holly IN FRONT of the bow at z 8; cone top 36.5.**
-- **s330: house porch block 12.6x23x7 at y 11.5 with posts at z 31.6 and ring at z 31.2 - posts/ring
-  IN FRONT of the block front face z 30.7.**
-- **s329: redFix() is per call site, not in bg(). Gift bow final geometry 150/30 deg, 0.5L middles,
-  knot (0,34.6,7); gift card at z 19.**
-- **s328: the map sunWobble is 0.18 (s16 AND s17 identical). Do not raise it for the bands; judge
-  it with the out/t70-crop2-*.png recipe, not the steepest-rise probe.**
+- **s330: house porch block 12.6x23x7 at y 11.5 with posts at z 31.6 and ring at z 31.2 -
+  posts/ring IN FRONT of the block front face z 30.7.**
+- **s329: redFix() is per call site, not in bg(). Gift bow final geometry 150/30 deg, 0.5L
+  middles, knot (0,34.6,7); gift card at z 19.**
+- **s328: the map sunWobble is 0.18 (s16 AND s17 identical). Judge it with the out/t70-crop2-*.png
+  recipe, not the steepest-rise probe.**
 - **s327: skyShadow is BLIND to the wedge; hemi 0.30 = the r4 coupling at half strength; the
   dark-band floor is accepted; T69b2's R-band gap is the lobe tint, accepted and CLOSED.**
 - **s327: the task's R p50/p70 triples differ from reference/frames/594.jpg by up to 13 in B; the
@@ -86,8 +112,8 @@ plume over the band), then T19, T20, T21 (reviews), T47, T22. One task per sessi
 - **s326: the tree shade's blue is hemi-LIT; do not cut hemi/sky/amb to darken the wedge without
   checking the L mids.**
 - **s326: judge T69b2 with bands.py (band means), not single-pixel percentile points.**
-- **s325: the wedge's brightness floor is the unshadowed fill+hemi+amb; bare lit ground matches the
-  original's top band at fill 1.50.**
+- **s325: the wedge's brightness floor is the unshadowed fill+hemi+amb; bare lit ground matches
+  the original's top band at fill 1.50.**
 - **s324: the f594 R-window blue pixels are the stand-ins' CAST shadows; the L mid band is the
   trees' own shade. Two levers, not one.**
 - **s324: hide-probe's FIRST seek reads stale pixels; re-seek (samples:1) after every visibility
@@ -100,64 +126,72 @@ plume over the band), then T19, T20, T21 (reviews), T47, T22. One task per sessi
 - **s323: ring radii x1.10 CLOSED; the cushion model is GONE.**
 - **s322: do not "simplify" TRAIL_LIGHT back to map.json shares (metres/44.9 over the extended
   path is correct).**
-- **s321: a ground-shader shade channel CANNOT shade the groove at f526-540; a broad uniform albedo
-  band renders a flat periwinkle slab (forbidden).**
-- **s320: the furrow gate passed only partly via tree-shadow wedges; any shade change re-trades it
-  (s328's softer wedges kept it PASS). The page cannot fetch /reference (403).**
+- **s321: a ground-shader shade channel CANNOT shade the groove at f526-540; a broad uniform
+  albedo band renders a flat periwinkle slab (forbidden).**
+- **s320: the furrow gate passed only partly via tree-shadow wedges; any shade change re-trades
+  it. The page cannot fetch /reference (403).**
 - **s319: the groove strip's straight table is used AS IS as linear multipliers; the RING MEDIAN
   (gate) sits at 4.74 vs the original's 6.40 - do not chase the median.**
 - **s319: the groove strip's winding is (r0, r1, r0+1, r1, r1+1, r0+1); the shadow copy needs
   customDepthMaterial with inject(); uEndZ/uWidth/uHeapK are shared uniforms.**
-- **s318: the map light line (.52/.40/.10/1.0/.60, sunWobble .18, sunColor #ffdec9) in s16 AND s17.**
-- **s318: the map gate's `groove` = L at 32 px from map.json's trail minus min L over rings 0-10 px
-  (cap 12); `wide` <= 14 px at 618; `glow` >= 3; `gold` >= 10.5; `shade` <= 17% at 618.**
+- **s318: the map light line (.52/.40/.10/1.0/.60, sunWobble .18, sunColor #ffdec9) in s16 AND
+  s17.**
+- **s318: the map gate's `groove` = L at 32 px from map.json's trail minus min L over rings
+  0-10 px (cap 12); `wide` <= 14 px at 618; `glow` >= 3; `gold` >= 10.5; `shade` <= 17% at 618.**
 - **s317: row trees wear look "row"; s = w / 0.94; sy = h / (2 s); do not scale by
   rowNativeWidth(). After any structural edit of tree.js grep the export list.**
-- **s316: the standing gates' digit plane MUST be enlarged to the ink bbox; the small gates stand at
-  y0 with NO sink and NO size track.**
+- **s316: the standing gates' digit plane MUST be enlarged to the ink bbox; the small gates stand
+  at y0 with NO sink and NO size track.**
 - **s315: T66a's camera table, fov track, mapSize tables, standing-gate places and stand-ins are
-  TYPED and verified; the 554/555 seam keeps the SAME lens (.011), focus (12), fov (40.85). `fov`
-  is a function of the frame; main.js reads it in poseBoardEdge and applyShot.**
-- **s315: on the map the gates cast NO shadow of their own; the upright stand-ins cast until f542,
-  the old small ones from f543 (SHADOW_S in S16, 1 in S17).**
+  TYPED and verified; the 554/555 seam keeps the SAME lens (.011), focus (12), fov (40.85).
+  `fov` is a function of the frame; main.js reads it in poseBoardEdge and applyShot.**
+- **s315: on the map the gates cast NO shadow of their own; the upright stand-ins cast until
+  f542, the old small ones from f543 (SHADOW_S in S16, 1 in S17).**
 - **s314: the resting map is SHARP - do not re-blur S16/S17.**
 - **s313: any hide-test must `await F.seek(t, {samples:1})` after every visibility change.**
-- **s312: the powder throws MUST stay above the draw-range/needsUpdate loop in effects.js update().**
-- **s312: patch mesh = position.count === 151*301; clumps = isInstancedMesh count 49; furrow band =
-  that group's children[0] (s15fx, NOT trail.js). Probe: seek first, then readPixels (y flipped).**
+- **s312: the powder throws MUST stay above the draw-range/needsUpdate loop in effects.js
+  update().**
+- **s312: patch mesh = position.count === 45451 (now the apron is 845, band 3473, clumps 240);
+  clumps = isInstancedMesh count 49; furrow band = s15 group children[0]. Probe: seek first,
+  then readPixels (y flipped).**
 - **s310: the S15 background block in background-data.js is HAND-TYPED; the post meshes cast no
   shadow by design (the unseen cylinder in banner.js does).**
 - **s311: lookup() in src/s15fx.js requires ASCENDING tables by its first column.**
 - **s309: the rightside rule flags FrontSide shapes with negative signed volume AND DoubleSide
-  shapes whose stored normals point against the winding.**
+  shapes whose stored normals point against the winding. (The s15fx apron is wound (a,c,b)
+  because r x theta = -y: the same mistake would hide it.)**
 - **s308: the boot's turn-towards-the-legs weight cosine is the pose turn ps[6] ALONE.**
 - **s307: the sharp gate measures S16 house/wreath/bell/banner2027 at keys 534-550 through OUR
   projected boxes; S17 excluded; labels gate frames all <=522. Lens CoC_px ~ 1718 * A * |1/fd - 1/z|.**
 - **s306: COMP_FRAG ends with the srgb + pow line - after ANY post-chain edit run still f9 + a
   pixel probe. compose() runs the disc chain ONLY when uR > 0.001.**
-- **s305: the fps gate plays only the first ~4 s; the colour gate has NO colour cells at S16/S17.**
-- **s303/s304: treeGeometry cache key `variant|lightsOut|skirt` (row key row|b). Map geometry seeded
-  809/811; row 913/917. The eow coat lathe and garland rings exist ONLY for skirt > 1.**
+- **s305: the fps gate plays only the first ~4 s; the colour gate has NO colour cells at
+  S16/S17.**
+- **s303/s304: treeGeometry cache key `variant|lightsOut|skirt` (row key row|b). Map geometry
+  seeded 809/811; row 913/917. The eow coat lathe and garland rings exist ONLY for skirt > 1.**
 - **s302: s0102bg groups must hide the OTHER shot's group every applyShot; hill vertex colours
   rewritten every frame in view space. solve-sky MUST run per shot (ONLY=Sxx).**
 - **T51: s15fx lofts' winding; S15 banner albedos with userData.t51Base; edgeLine hidden in S15;
   trail visible from 526; board underside texture GLOBAL; sky-corners S15 TR hand-edited.**
 - **T46: stocking boot = chord-ellipse loft; withLabel 4th arg = lit colour.**
-- **T50: boot outline table in bgOuter units; THE NECK TUBE'S MIDDLE CONTROL POINTS ARE LOAD-BEARING.**
+- **T50: boot outline table in bgOuter units; THE NECK TUBE'S MIDDLE CONTROL POINTS ARE
+  LOAD-BEARING.**
 - **T49: props NOT in window.__film.objects; BASE_SCALE {snowman 1.3}; S15's seven props carry
-  hold: 525. The post SNOW HEAPS are banner.js extras - T68 item 1 owns their read.**
-- **The `stay` gate: visible mesh > 0.8 m world height that appears/disappears/jumps > 1 m mid-shot
-  while in frame is a miss (cap 2); skips F.objects + thingPart.**
+  hold: 525. The post SNOW HEAPS are banner.js extras - T68 owns their read (done s339).**
+- **The `stay` gate: visible mesh > 0.8 m world height that appears/disappears/jumps > 1 m
+  mid-shot while in frame is a miss (cap 2); skips F.objects + thingPart.**
 - **Board/deck/pose math closed: board Euler YXZ; boot toes along board LOCAL Z; HIPS 0.072.**
 - **S12 forest wall CLOSED by decision (s269); s262 shade calibration load-bearing.**
 - **T42 band: tail collapse targets the HIGHEST visible row; band mesh found by
   material.polygonOffset && side===2; eval seek = window.__film.seek; FPS 30.**
 - **T41: shade edge = table edge - 1.6; ray-missing clamp 160 m; hill trees cast no shadow.**
 - **T47: lips ring shared; lp.scale = thing scale * min(1,10/d); vertex colour inner 0.12 -> 1.**
-- **T40: banner cloth position.y written EVERY frame by the scale loop; the end-of-applyShot reset
-  loop skips scen AND hill names - keep.**
-- **T39: place values functions/tracks; map block ORDER: extras copy position AFTER the lean shift.**
-- **T38: per-shot state on the wrapper `e`, never the entry `d`. T37: fragment pixel from vClip/w.**
+- **T40: banner cloth position.y written EVERY frame by the scale loop; the end-of-applyShot
+  reset loop skips scen AND hill names - keep.**
+- **T39: place values functions/tracks; map block ORDER: extras copy position AFTER the lean
+  shift.**
+- **T38: per-shot state on the wrapper `e`, never the entry `d`. T37: fragment pixel from
+  vClip/w.**
 - **film.mjs lettering() crops MY frame at MY label mesh's projected box; one-change-at-a-time.**
 - **Under the warm sun (R/G ~1.39) albedos with G/R below ~1.4 render red-brown; needles GREEN.**
 - **Vertex colours multiply into EVERY look's albedo; ExtrudeGeometry UVs world x/y; `touch` gate
@@ -168,10 +202,13 @@ plume over the band), then T19, T20, T21 (reviews), T47, T22. One task per sessi
   T #6b2b2a against original #454684 / #895860 / #c07e67 / #8a473f / #5a2429.**
 - **Banner extras not measured (cloth only); carry thingPart.**
 - **shadefill: every standard material under a root gets emissive fill (fillEm) + albedo cut;
-  fillT 0 kills fill; userData.nofill skips; idempotent; MeshBasicMaterial not filled; noCut keeps
-  albedo; fillCol overrides hue at fillT luminance; shadeFill runs at init AFTER makeCapybara;
-  fillMat early-returns if emissive > 1e-4. shadeFill is NOT run on the mapshadow group.**
-- **T43 stay drift 1 miss accepted; spray gate S01 f24/28/30 + S10 f345 levers CLOSED.**
+  fillT 0 kills fill; userData.nofill skips; idempotent; MeshBasicMaterial not filled; noCut
+  keeps albedo; fillCol overrides hue at fillT luminance; shadeFill runs at init AFTER
+  makeCapybara; fillMat early-returns if emissive > 1e-4. shadeFill is NOT run on the mapshadow
+  group. (The new apron material copies this pattern: nofill, ground colour every frame.)**
+- **T43 stay drift 1 miss accepted; spray gate S01 f24/28/30 + S10 f345 levers CLOSED. The spray
+  gate's 20 cells include f512 and f514 (horizon 620): white 20-px fields below it where the
+  original shows plain snow count - the plume/apron edits live in that window.**
 
 ## The solvers - scripts/solve-snow.mjs / solve-sky.mjs
 
@@ -182,28 +219,25 @@ plume over the band), then T19, T20, T21 (reviews), T47, T22. One task per sessi
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-s338-t64.log = check after the (reverted) T64 round (69 PASS); out/check-s338-base.log =
-  session-start.
-- out/t64/ = crop.py (side-by-side cropper: frame x0 y0 x1 y1 zoom out), probe.py, probe4.py (the
-  trail-distance grain probe, WINDOWS W1/W2/W3), probe5.py (band along/across profiles),
-  0645-r8.jpg / 0645-r9.jpg (the s338 A/B pair), Z-*-r9.png crops, stack2.png, masks.
-- out/t69b2/ = bands.py (band means; takes image paths as argv), decomp.js, floor-probe.js,
-  hide-probe.js, s334-sbs-R-3x.png.
-- out/t69c/ = crop.py (6x side-by-side cropper; FEET table from mapthings.js), probe-s332.py,
-  housefront.py; the 560/594-{bell,wreath,beanie,house}.png 6x crops are CURRENT.
+- out/check-s339-base.log = session-start check (69 PASS). out/t68/ = hide516.js + h516-*.jpg
+  (the f516 hide test), crop.py copies (r1..r6 crops of postL/postR/apron/plume512/plume516).
+- out/t64/ = crop.py (side-by-side cropper: frame x0 y0 x1 y1 zoom out - NOTE the zoom is
+  argv[6], the out path argv[7]), probe4.py, probe5.py, stack2.png.
+- out/t69b2/ = bands.py, decomp.js, floor-probe.js, hide-probe.js.
+- out/t69c/ = crop.py (6x), probe-s332.py, housefront.py.
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(
-  560/30, { samples: 4 }); ... })()" --t 18.67` (ALWAYS seek first; THREE from window.__dbg.THREE;
-  film handle window.__dbg.film; trail handle window.__trail; scene window.__dbg.scene).
-  window.__trail.path is the UNEXTENDED trail (405 pts, 40.34 m); the ribbons run over the
-  extended path (44.94 m). F.objects.<name> = the wrapper group; the mapthings model is the child
-  with userData.mapThing; the standing model's children are hidden on the map by main.js.
-- readPixels on the page canvas works but returned IDENTICAL buffers for every hide in the s331
-  hide-test - prefer the projection probe or a fresh still for identity; decomp.js's readPixels DID
-  work (s334).
-- Pixel probes of reference/frames vs shots/still (PIL, point rows) are the cheap way to judge the
-  small map presents' colours. At 6x the remake reads slightly larger than the original, so
-  identical coordinates can hit different features: confirm with a 10-12x crop before believing a
-  probe mismatch.
+  516/30, { samples: 4 }); ... })()" --t 17.2` (ALWAYS seek first; THREE from window.__dbg.THREE;
+  window.__dbg.{scene,camera,film}; window.__fx.dbg = the point pools (powderShade/powderLight/
+  powderGrain .pts); window.__trail.path is the UNEXTENDED trail). F.objects.<name> = wrapper.
+- Column-mean probes (PIL, reference/frames vs shots/still) are the cheap way to judge the S15
+  powder/wall columns: y 760-860 over x 190-340 at f512/516, y 790-880 at f504/506 (careful:
+  the board itself sits in that row at f504).
+- Chrome only through tools/film.mjs; never kill by name; leave nothing running.
+- node resolves "three" from node_modules; models need document; s15fx.js, s0102bg.js,
+  mapshadow.js, film.js, greeting.js and shots/s17.js import fine in node; trail.js imports
+  text.js - avoid it in node scripts; tree.js runs in node as-is.
+- check's colour grid replicated in python (out/s268 cell maps).
+- reference/keys.json is ONE huge line - never grep it raw; use python json to read a frame.
 
 ## Measurement loop (carry forward)
 
@@ -214,90 +248,52 @@ plume over the band), then T19, T20, T21 (reviews), T47, T22. One task per sessi
   rider root = scene child NOT in __film.objects. Projecting a world point:
   `new THREE.Vector3(x,y,z).project(cam)` after `cam.updateMatrixWorld()`.
 - Box3.setFromObject = WORLD coords; camera.matrixWorldInverse may be stale after manual moves.
-- Chrome only through tools/film.mjs; never kill by name; leave nothing running.
-- node resolves "three" from node_modules; models need document; s15fx.js, s0102bg.js, mapshadow.js,
-  film.js, greeting.js and shots/s17.js import fine in node; trail.js imports text.js - avoid it in
-  node scripts; tree.js runs in node as-is. mapshadow.js imports ./timeline.js (it lives in src/).
-  mapthings.js: `node --check` only (it builds canvases at call time, not import time).
-- check's colour grid replicated in python (out/s268 cell maps).
-- s307's edge-softness recipe: PIL 10-90 width of the luminance step across a house silhouette.
-- reference/keys.json is ONE huge line - never grep it raw; use python json to read a frame.
+- Eye-reading crop pixel positions at 3-4x has failed repeatedly this session (apron/plume
+  offsets): ALWAYS confirm a claimed offset with a column-mean probe or a hide test before
+  editing geometry for it.
 
 ## Failed / closed levers (do not retry blind)
 
-- s338 (T64): uOffK 1-.65k -> 1-.5k - MEASURED dead (~0.4/255 mean on the far group), REVERTED;
-  the far-grain residual is ACCEPTED and CLOSED. Do not retry uOffK or grow sprites for the grain.
-- s337 (T64 rounds): r1 uBlurK (1+1.5,1+1.1,1+0.7) + uOffK .2 + uSizeK .65 - grain gone, band
-  smooth pale; r2 beads .8 alpha + 2.5x - bulges faint; r3 sparks grown 2.1x + uGain .5 - HAZE
-  (1950 grown sprites merge); r4 sparks 1.5x + beads 3.2x alpha 1.5 - haze + discrete pearl chain;
-  r5 uGain .5 size 1 - grains too dim, far 0; r6 beads alpha 1.5 - pearl chain. r7/r8 landed (see
-  gotchas). r9 uOffK .5 - dead, reverted.
+- s339 (T68): powder per-sprite op - DEAD once n saturates the alpha (0.17/0.13/0.07 identical
+  at n 3100); the count n is the lever. Heap wave frequencies 10/21 rad - CLOSED (fins); the
+  sphere pole spike - CLOSED by the (1-up^2) fade. Apron centre -0.35/23.40 - CLOSED (read ~50 px
+  left of the board); -0.28/23.35 landed.
+- s338 (T64): uOffK raised - MEASURED dead, REVERTED; far-grain residual ACCEPTED and CLOSED.
+- s337 (T64 rounds): r1-r6 lever rounds all regressed (haze/pearl chains/dim grains); r7/r8
+  landed; r9 dead.
 - s336/s335: verification-only sessions, nothing new.
-- s334 (T69b2): TINT reshapes, warm map sunColor - CLOSED (bands are the wedge penumbra/lobe tint).
-- s333 (T69c2): nothing new failed; the stale glowing house sign was a render artifact.
-- s332 (T69c2): wreath leaf shells (centreline roots, free 3D directions, inner+outer shells) -
-  CLOSED; bell bow bottom notches CLOSED; uniform 520 leaf angles CLOSED -> 26 clusters.
-- s331 (T69c2): bell cone ivory read not a light bug; wreath hanging arcs were the unshifted torus.
-- s330 (T69c2): bell bow as oblate spheroids, holly behind the bow - CLOSED.
-- s329 (T69c1): gift bow 0.85L loops and lid cross-ribbons - CLOSED; gift card z 15-16 embeds.
+- s334 (T69b2): TINT reshapes, warm map sunColor - CLOSED. s333: stale crop artifact only.
+- s332 (T69c2): wreath leaf shells, bell bow notches, uniform leaf angles - CLOSED.
+- s331/s330/s329 (T69c2/c1): bell bow oblate spheroids, holly behind bow, gift bow 0.85L loops,
+  lid cross-ribbons, card z embeds - CLOSED.
 - s328 (T70): sunWobble 0.18 FINAL; steepest-rise probe UNSTABLE.
-- s327 (T69b2): skyShadow 1.0 dud; hemiInt 0.30 regression; dark-band floor ACCEPTED.
-- s326 (T69b2): fillInt 1.15 and hemiInt 0.20 reverted; r3 state is the baseline; fillT RAISE
-  fights the creases.
-- s325 (T69b2): sunWobble 0.16, per-shot skyWobble 0.14, skyShadow 0.90, fillInt 1.30, sunInt 4.10,
-  cooler 0.75 stop, dark stop x0.85 - ALL reverted.
-- s324 (T69b2): rounds 10-11 (darker needle tips + brighter lit-end tint; cool fill + sunInt 3.85 +
-  darker mid multipliers) - both REGRESSED.
-- s323 (T69b): ring radii x1.10 CLOSED; cushion model GONE.
-- s322 (T69a): nothing failed; do not "simplify" TRAIL_LIGHT.
-- s321 (T67): ground-shader shade channel cannot shade the groove at f526-540; broad albedo band
-  forbidden.
-- s320 (T67): furrow gate not recoverable by re-raising stand-ins nor by C; 1.5 scalar on winding
-  dent D CLOSED; first-index winding CLOSED.
-- s318 (T67): groove table "^2.7" CLOSED; Halton 13/17 AND 19/23 wobble rows CLOSED; sparks/ribbon
-  visible at share 0 CLOSED.
-- s317 (T66): row trees by rowNativeWidth() CLOSED; bright needle fringe CLOSED; small-gate sink/size
-  track CLOSED.
-- s314 (T65): resting map SHARP; glint yellow was the T67 lavender snow.
-- s313 (T63): powder grow/fade/base levers spent; s312 gray lumps f507/512 = T62 furrow band at
-  grazing angle; s311 flat-band-only furrow cannot give the 8-px line.
-- s309 (T61): head-box-fraction spot picking - use per-frame eye-picked spots.
-- s307 (T57): focus at map centre with wide aperture CLOSED; widening lit trail glow band CLOSED;
-  s306 (T55): "uR=0 bit-identical" was false once - re-verify with f9.
-- s304/s303 (T56): per-tier cushion cap, crown heights, inner-ring negative cr, paraboloid dome
-  tip, per-instance tint for end row, map look for end row, firIn lathe as coat - CLOSED.
-  s302 (T59): torus clump deform with CY-shifted ring angle; bows at z 7.5-9 or band centreline;
-  long outward cones - CLOSED.
-- s301/s300 (T58): linear depth-ratio x compensation; anchoring mapOff on S17 place constants;
-  camera pos/look retune at 526-540; world -Y offset on presents; uniform ridge raise; groove as
-  camera fiducial; gating house show before 534 - CLOSED.
-- s299: bauble u-flip; house show gate; in-page hide-tests via .visible on map children - CLOSED.
-- s288: backdrop group left visible over next shot - fixed by hiding the other group every
-  applyShot; do not optimize it away. s287: s286 furrow invisible from loft winding - CLOSED.
-- s285: hex lit colours cannot reach (255,254,237) through post ACES; s284: task's literal
-  visor/brow/muzzle values rejected.
-- s269/s268: S12 wall/colour CLOSED. T18e rim sprites, T38 map tree width/fringe, T37 glints
-  CLOSED. T35 backdrop greener SPRIG_COLS/fir lift/plump cushion REVERTED.
+- s327/s326/s325/s324 (T69b2): skyShadow, hemiInt, fillInt, sunInt, cooler stops, TINT rounds -
+  all reverted/closed; dark-band floor ACCEPTED.
+- s323/s322/s321/s320/s318/s317: ring radii, TRAIL_LIGHT simplification, groove table ^2.7,
+  Halton wobble rows, sparks at share 0, row trees by rowNativeWidth(), bright needle fringe,
+  small-gate sink/size track - CLOSED.
+- s314/s313/s312/s311/s309/s307/s306/s305/s304/s303/s302/s301/s300/s299: see earlier sessions'
+  notes in tasks.md; none reopened since.
+- s285/s284/s282/s281/s277/s276/s269/s268/s262: hex lit colours, visor/brow literals, tall boot
+  redesign, jacket profile, S01 spray white, side-burst cotton balls, S12 wall/colour, shade
+  calibration - CLOSED/accepted.
 - s235: code copied from outside taken back; every line written from the task texts.
 - s229: vertical-only sky gradient cannot give S10's warm/cool split. T34: no more solver rounds
   for S08/S01 per-shot colour.
 - Unmasked PIL quadrant means LIE for alike cells: use scripts/alike-replica.py.
 - f530 right gate post outside frame: ACCEPTED. T40 ~4 px cloth-y residual + f165 sliver ACCEPTED.
-- s276: task's literal side-burst sizes render as cotton balls. s277/s278: S01 spray white NOT the
-  mist and NOT the rider; hide-via-visible probes give FALSE readings without a re-seek.
-- s281: jacket slimming regression fixed via neck tube as collar; do not widen jacket prof.
-- s282: tall boot cone read accepted; do not redesign the tall boot.
 
 ## Residuals accepted, not tasks
 
 the dark-band value floor (+14..+23 B, s327); the R p50-70/p70-100 lobe-tint + wedge-penumbra gap
 (s328/s334, CLOSED); the cap and widened scallops read smoother/more moulded than the original's
-lumpy ones; the bloom spike at the bell's gold at f582 (T64 family, s306); the gate-stand-in
-shadow's blue slab left of the groove at f526-540; our fringe reads darker olive than the
-original's lit yellow-green; the 2027 gate's shadow reads fainter than the original's at
-sunWobble 0.18; the gift bow is a compact two-lobe mass, slightly smaller than the original's;
-the house reads a few percent larger than the original's at 6x; the map wreath's band reads ~+15%
-brighter with cleaner edges and its chimney heap still shows a small brown V at 12x (s332);
-T64's between-bulge band reads 234-239 L vs the original's 224-232 and its core R-B 16 vs 23
-(ACES + additive snow floor), and the original's sparse mid-distance grains (probe4 W1/W2 n=7/3,
-peak 235-236) read 0 in ours - the uOffK lever is DEAD for them (s338); ACCEPTED and CLOSED.
+lumpy ones; the bloom spike at the bell's gold at f582; the gate-stand-in shadow's blue slab left
+of the groove at f526-540; our fringe reads darker olive than the original's lit yellow-green;
+the 2027 gate's shadow reads fainter at sunWobble 0.18; the gift bow is a compact two-lobe mass;
+the house reads a few percent larger at 6x; the map wreath's band reads ~+15% brighter and its
+chimney heap shows a small brown V at 12x; T64's between-bulge band 234-239 L vs 224-232 and its
+far grains read 0 in ours (uOffK DEAD, ACCEPTED and CLOSED);
+NEW s339: the S15 band's dark wall sits ~20 px left of the original's groove wall at f509-516 and
+the plume mass over it reads smoother/brighter than the original's mottled see-through wall (the
+optional n round in NEXT STEP 3 is the only remaining lever); the apron skirt is a touch flatter
+and whiter than the original's fluffy one.
