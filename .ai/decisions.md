@@ -4626,3 +4626,17 @@ S14 f477 row width -> T21 review.
   run on several frames (f54 84.6% vs check 62%, f240 95.8/0.80 vs 81/0.07) at the same code:
   check's page state before the probe changes what it reads. Trust a full check for feet/spray
   calls; use the standalone only for relative moves on one frame.
+
+## Session 242 (T37 reconnaissance)
+- T37 is huge (7 numbered steps + a solver); session 242 spent its context on reading the code, the
+  gate tool and three.js r187 so the next session can code without re-deriving anything. The full
+  verified plan is in .ai/handoff.md. Nothing was coded, so no behaviour changed and no gate moved.
+- Decisions taken from the readings (all in the handoff plan): the glint's unshifted projection can
+  be captured in applyShot (no film.js change - lens() shifts after applyShot and the next
+  applyShot restores the projection); the field goes in as a per-shot DataTexture (6 x 15*nKeys
+  float RGBA, NEAREST, B-spline taps in the shader) because 180+ vec4 uniforms would risk the
+  fragment uniform limit; the solver reads the original frames from disk with python/PIL because
+  the tool's server 403s /reference/ for the film page and records `stolen`; the least-squares per
+  shot (up to 4320 unknowns for S10) needs a sparse CG solver, not a dense Cholesky; the mound
+  material must set userData.nofill explicitly because Material.clone() may not copy userData and
+  the extras ARE shade-filled.
