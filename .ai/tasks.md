@@ -2449,10 +2449,50 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
 
 ## Part 6: make it good
 
-- [ ] **T18 First full film.** `render --draft`, then strips of all 17 shots and the joins between them; score the
+- [~] **T18 First full film.** `render --draft`, then strips of all 17 shots and the joins between them; score the
   rubric honestly; list the ten most visible differences to the original with frame numbers in the handoff and fix as
   many as fit, the biggest first. Turn the rest into tasks here (T18a, T18b ...), each with a Done when.
   Done when: scores and list are in the handoff, `check` passes everything except video and sound.
+  NOTE session 208 PARTIAL: review DONE - `render --draft` -> out/draft.mp4 225 frames with sound; strips of all 17
+  shots and of all 16 joins rendered and looked at one by one; rubric scored (in the handoff: capybara 3, things 3,
+  snow/landscape 3, light/colour 3, motion 4, effects 4, map 4, sound 4) and the ten-difference list with frame
+  numbers written there; the biggest visible difference (the rider's face: eye dashes buried 2.5 mm inside the face
+  sphere, T groove too fat, goggle rim a bright white wire) FIXED and gate-verified (commit e3cd195; stills f121/f33
+  looked at; full check out/check-t18-s208-run1.log fail set identical to baseline: skyline+colour only). The other
+  nine differences are behind passing gates or owned elsewhere: split into T18a-T18e below. T19-T21 keep their
+  per-shot poses/notes. NOT done: the nine residual differences (T18a-e), so the rubric lines still sit at 3.
+- [ ] **T18a The tree rows read as snow-laden spruces, not white-spike walls.** (split of T18 session 208) In every
+  row shot the remake's spruces read as dark cones with wide white cone spires and hanging white pillows close to the
+  camera (S04 f78-119, S09 f240-272, S12 f401-454, S14 f464-487, strips looked at); the original (reference/objects/
+  trees.jpg, frames 066/125/240/345/471) shows green tiers with round snow caps ON the tiers, a SLENDER white spire,
+  red baubles and gaps of sky between trees. Fix the row read by distance/density/pillow scale and spire slenderness
+  (model or decor per shot), not by lightening the fir (the `trees` gate wants dark fir green).
+  Done when: `compare`/`strip` sheets of S04, S09 and S12 show rows like the original's (green tiers, round caps,
+  slender spires, gaps); `trees`, `spruce`, `pines`, `stay` keep passing and `skyline` no worse than its baseline fail.
+- [ ] **T18b The round white hills behind the shots.** (split of T18 session 208) The original has smooth white
+  snow domes on the horizon at S03 right (f50-77), S09 right (f240-268), S13 right (f455-463) and S14 left (f464-470);
+  the remake has none there (strips looked at; S01 already has domes). Add decor domes at the sheets' places/sizes.
+  Done when: `compare` S03 S09 S13 S14 shows the domes where the original has them and `backdrop`, `stay`, `extra`
+  keep passing with `skyline` no worse than baseline.
+- [ ] **T18c Shade and sky colour temperature.** (split of T18 session 208) The remake's shaded snow reads
+  lavender-pink and its sky top a saturated cyan against the original's blue-grey shade and pale warm horizon (S02
+  f32-49, S12 f401-454, S16-S17 f526-674; `backdrop` passes on its sample points, the eye does not); S02's sun is a
+  glow with no disc where the original shows a disc behind the tree. Calibrate shade light/sky gradient against
+  reference frames without moving the `backdrop`/`soft`/`shade` gates.
+  Done when: the `colour` mean moves from 10.7 toward 10 (worst frame f126 from 18.2 toward 17) with `backdrop`,
+  `soft`, `shade`, `stay` still passing.
+- [ ] **T18d Prop colour and detail residuals.** (split of T18 session 208) Gift paper too brown/dark vs the
+  original's beige-gold with too-large snowflakes (f50-88); bauble green bands dominate where the original is
+  crimson-dominant (f135-156 - T15t measured the band POSITIONS at the gate, the share was never re-opened);
+  bell body pale cream vs warm brass (f273-291, map f526-554); snowman loses its twig arms and face at distance
+  (f93-114); beanie name washes to cream-on-white when lit vs the original's dark brown (f369-392).
+  Done when: `things`, `alike` and `labels` keep passing and the `object` sheets plus `compare S03 S06 S10 S11`
+  show the original's colours and the snowman's arms/face at distance.
+- [ ] **T18e The closing map's trail and left tree column.** (split of T18 session 208) The lit trail reads as a
+  thick white pipe where the original's is a thin rut with a warm thin light (f555-674; the `map` gate passes at
+  wide 14, the original is 8), and the left tree column is sparse at the top where the original's runs unbroken.
+  Done when: the `map` gate still passes with the trail half-max width toward ~10 (glow >= 3, gold >= 10.5 kept)
+  and `compare S16 S17` sheets read like the original's map.
 - [ ] **T19 Review S01 to S06.** Shot by shot: `compare`, `strip`, `still --samples 48` of the best and the worst
   frame; fix what keeps the shot below 4 in any line of the rubric.
   SEEN FROM OUTSIDE at 21:25, look at these first: S02 the rider is almost black and the sun is missing (original:

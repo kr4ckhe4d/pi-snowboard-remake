@@ -3992,3 +3992,16 @@ final fix commit).
   thud 0.11 at the three air moments (frames 167-184, 346-361, 503-516 / 30).
 - make-music.mjs is deterministic (same md5 on re-run); peak/RMS gain stage had a sqrt(2) bug
   (sq summed both channels, divided by N) - fixed; do not "simplify" that division away again.
+
+## Session 208 (T18 First full film, PARTIAL)
+- Reviewed the whole film: draft render + 17 shot strips + 16 join strips looked at one by one; rubric scored
+  (capybara 3, things 3, snow/landscape 3, light/colour 3, motion 4, effects 4, map 4, sound 4); ten differences
+  with frame numbers in the handoff.
+- Fixed only the biggest difference this session (the face: eyes were buried 2.5 mm inside the face sphere, the T
+  groove was fat and dark, the goggle rim a bright white wire) because every other difference sits behind a PASSING
+  gate (backdrop, things, alike, labels, map) or is owned by T19-T21; those went to T18a-T18e with Done-when lines.
+- Did NOT re-open the bauble band positions (T15t s201 measured them at the gate); T18d re-opens only the green
+  SHARE and the other props (gift, bell, snowman distance detail, beanie lit-text contrast).
+- Did not attempt the tree-row or dome changes yet: the skyline gate already fails and the spruce/pines/trees
+  gates measure tones - the row read needs a measured pass, not an eye pass (T18a).
+- Face fix gate-verified: full check out/check-t18-s208-run1.log fail set byte-equal to baseline (skyline+colour).
