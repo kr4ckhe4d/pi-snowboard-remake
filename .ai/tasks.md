@@ -3533,7 +3533,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   - THE STRING LIGHTS are smaller and nearly white: size 7.2 px (now 9), glow .16 (.35), colour (1, .84, .80) x 3.0 (now (1, .58, .24) x 2.6), all moved .5 px to the right and 2.4 px down.
   Done when: at f570 f582 f594 the light's front stands within 1 m of the table; the ribbon and points fade within .006 before and .002 behind the front (share of the path); the string lights are 7.2 px with glow .16, colour (1,.84,.80) x 3.0, moved .5 px right and 2.4 px down; `check` passes everything it passed before.
   NOTE session 322: DONE - TRAIL_LIGHT retyped from the task's metre table (share = m/44.9; the old map.json share table applied over the 44.94 m extended path ran the front ~2 m ahead at f582-594); LIT_FRAG and PT_VERT fade to smoothstep(uShare-.002, uShare+.006, vS); the string lights shrunk 9 -> 7.2 px, glow .35 -> .16, colour (1,.58,.24)x2.6 -> (1,.84,.80)x3.0, every point unprojected at (x+0.5, y+2.4). Verified: at f582 the front reads at m 18-19 in both pictures (perpendicular pixel probes via out/t69-pathpx.json), the f570/f582/f594 side-by-sides (out/t69-sbs5*.png) agree at the bauble / bell / house-left bends; check out/check-t69a-r0.log 69 PASS / 0 FAIL.
-- [ ] **T69b The closing map's trees as thick lumpy snow (part 2 of T69, f526 to f674).** (split of T69, session 322; the code is yours) After T69a. Look at f560 and f594 beside the original first, each tree at 4x.
+- [~] **T69b The closing map's trees as thick lumpy snow (part 2 of T69, f526 to f674).** (split of T69, session 322; the code is yours) After T69a. Look at f560 and f594 beside the original first, each tree at 4x.
   - THE TREES are stacks of thick lumpy snow, not rings of separate balls. In the tree's own units (radius .51, height 1.78). Six snow rings, each ONE closed surface that runs round: lower edge, radius, number of lobes: .12 .50 12 | .36 .465 11 | .60 .405 10 | .83 .335 9 | 1.05 .262 7 | 1.25 .19 5. 108 points round, 11 rows from the rim to the inner end, 2 more underneath.
     The lobes are uneven: each .70 to 1.35 of the even width, reaching 1.04 to 1.22 of its half width, .65 to 1.2 of the height, .88 to 1.08 of the reach. A lobe's profile round the ring is a half circle: lobe = reach x sqrt(1 - d d), d = -1 to 1 over its width. The rim's radius = ring's radius x (.74 + .27 lobe) x (1 + .04 sin(2 angle + ring's number)); trees with balls (.80 + .21 lobe), flatter.
     From the rim (q 0) to the inner end (q 1) the surface runs in to .72 of the next ring's radius (power 1.15 of q) and up to .03 above the next ring's edge (power 1.25; top ring: radius .02, height 1.50), and on it sit the lobes as half balls: height (.072, with balls .045) x sqrt(ring's radius / .5) + .02, middle at .80 of the ring's radius, .27 of it deep; and a second inner row of lobes, 3 fewer, middle at .52 to .68, .17 deep, half width .30 to .52 rad, .8 as high. Noise of 15, 34 and 70 to the unit (.55 .30 .15) roughens it by 3% sideways and .016 upwards.
@@ -3543,6 +3543,24 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
     Colours: needles #54574c, snow with fillT .028 and fillCol #b4a294, a dark cone #2c3128 inside so that nothing shines through.
     To be reached at f594, colour at the 30th, 50th, 70th percentile of brightness: x 0-70 y 560-1000 original (88,90,104) (112,117,137) (128,132,152), with these numbers (119,119,130) (134,140,162) (145,147,165); x 610-720 y 300-1000 original (119,122,136) (159,153,153) (204,194,189), with these numbers (135,142,167) (166,158,160) (207,194,190).
   Done when: the trees show thick lumpy snow with dark creases and a fringe of needles at f560 and f594 4x beside the original, the f594 brightness-percentile windows reach the original's (88,90,104) (112,117,137) (128,132,152) at x 0-70 y 560-1000 and (119,122,136) (159,153,153) (204,194,189) at x 610-720 y 300-1000 (ours read (119,119,130) (134,140,162) (145,147,165) and (135,142,167) (166,158,160) (207,194,190) before), and `check` passes everything it passed before.
+  NOTE session 323: PARTIAL - the ring model is in (six closed scalloped snow rings, half-ball
+  lobes, needle fringe + crease tufts, lumpy cap, dark cone #2c3128, needles #54574c, snow
+  #cfc8c2 fillT .028 fillCol #b4a294, matte balls); the 4x sheets (out/t69b-4x-*-594.png, sbs
+  crops) show the thick lumpy snow, dark creases and olive fringe; check out/check-t69b-r1.log
+  69 PASS / 0 FAIL. The percentiles (out/t69b-pct.py, rec709 sort) moved from the task's "before"
+  to L (102,100,105) (127,122,128) (133,142,171) and R (132,135,154) (135,147,173) (192,174,164)
+  vs the original's (88,90,104) (112,117,137) (128,132,152) / (119,122,136) (159,153,153)
+  (204,194,189): within ~10% in luminance, hue off (ours less blue in shadow). Left: the blue is
+  the scene sky light, not the tree - T69b2.
+- [ ] **T69b2 The map trees' last shade: bluer shadow and the percentile tail (S16/S17, polish).**
+  (found s323; the code is yours) The f594 tree windows still read ~10% bright and the original's
+  dark pixels are bluer (B-R +27 vs our +3..+15). The blue lives in the scene sky light, not the
+  tree, so the levers are: a per-shot cool shade fill on the map snow (the map light line lives in
+  s16 AND s17 - keep identical), the map look's fillCol/fillT (currently #b4a294 / .028 per the
+  task - deviating needs the windows re-probed), or the tree's own vertex-colour tint toward
+  lavender in the shade. Done when: out/t69b-pct.py reads within ~5% of the task's six original
+  triples at f594, the 4x sheets still show the lumpy snow, and `check` passes everything it
+  passes now.
 - [ ] **T69c The small presents at map scale (part 3 of T69, f526 to f674).** (split of T69, session 322; the code is yours) After T69a. Look at f560 and f594 beside the original first, each present at 6x.
   - THE SMALL PRESENTS, src/models/mapthings.js, in its own units; three colours = lit side, front, shade side as seen.
     All: a dark red comes out too orange; before `bg`, with w = clamp((r - 2.2 max(g, 8)) / 30) x clamp((60 - g) / 25), red x (1 - .12 w), blue x (1 + .25 w).

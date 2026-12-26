@@ -642,13 +642,14 @@ export function lookMaterials(look) {
     // the baubles a dark wine, the lamps warm. The task's table: needles #474b3f fillT .014
     // fillCol #8a9078, snow #d8d1cb fillT .016 fillCol #8c93ac, balls #4c0820 roughness .4.
     mats = {
-      wood: std("#4a3527", 0.95), fir: std("#474b3f", 0.95),
-      // T56: the gap filler was #262b26 and the gaps between the cushions read as near-black
-      // hairlines at 4x; the original's map trees carry an olive needle mass between the rings
-      // (probed (133,127,115) mean over the right column at f553), so the body is a dark olive
-      firIn: new THREE.MeshBasicMaterial({ color: "#6e7260" }),
-      snow: std("#d8d1cb", 0.85),
-      bauble: std("#4c0820", 0.40), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.5, 0.85), transparent: true }),
+      // T69b: the needles #54574c and a dark cone #2c3128 inside so nothing shines through
+      wood: std("#4a3527", 0.95), fir: std("#54574c", 0.95),
+      firIn: new THREE.MeshBasicMaterial({ color: "#2c3128" }),
+      // T69b: one step down from the T53 white - the f594 brightness percentiles of the tree
+      // windows read 10-15% over the original's at the T53 albedo
+      snow: std("#cfc8c2", 0.85),
+      // T69b: the balls read matte and dark at map distance (the f594 left column), not glossy
+      bauble: std("#4c0820", 0.60), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.5, 0.85), transparent: true }),
     };
     // T53: the needles carry a whisper of shade fill (the task's .014) - the gaps between the
     // cushions stay dark; DoubleSide so a needle triangle can never be culled from above
@@ -678,27 +679,31 @@ export function lookMaterials(look) {
   for (const p of PARTS) mats[p].userData.fogKeep = true;
   // T53 s292: the map snow carries a little more of the blue-gray fill (0.04): the creases
   // between the cushions read lavender-gray like the original's instead of neutral gray
-  mats.snow.userData.fillT = look === "dark" ? 0.02 : look === "map" ? 0.04 : 0.05;
-  mats.snow.userData.fillCol = look === "map" ? "#8c93ac" : "#9a9793";
+  mats.snow.userData.fillT = look === "dark" ? 0.02 : look === "map" ? 0.028 : 0.05;
+  mats.snow.userData.fillCol = look === "map" ? "#b4a294" : "#9a9793";
   MAT_CACHE.set(look, mats);
   return mats;
 }
 
-// T53: the closing map's tree the way the original draws it from above, in its own units
-// (width 1.02, height 1.78): six tiers of LOOSE round snow cushions - squashed balls with a
-// slightly uneven surface - following each other at uneven steps, a second smaller ring of them
-// further in and higher, single-triangle needles looking out from under every tier's edge, a
-// blunt spire on top and a closed dark cone inside. b trees carry six dark red balls and a
-// chain of eight tiny warm lamps. Everything is seeded: the film is a function of time.
-// T56: fewer and larger cushions per tier (the original's lobes are big and soft where eleven
-// small ones read as cauliflower at 4x), so the olive needle mass shows between them
-const MAP_TIERS = [
-  [0.15, 0.50, 7],
-  [0.40, 0.475, 7],
-  [0.64, 0.42, 6],
-  [0.87, 0.35, 5],
-  [1.08, 0.275, 4],
-  [1.27, 0.195, 3],
+// T69b: the closing map's tree the way the original draws it from above, in its own units
+// (width 1.02, height 1.78): six snow rings, each ONE closed surface that runs round the tree
+// (11 rows from the rim to the inner end, 2 more underneath), uneven half-ball lobes on the
+// ring and a second inner row of them, a fringe of needle triangles under every rim with tufts
+// in the creases, a blunt lumpy cap on top and a closed dark cone inside so nothing shines
+// through. b trees carry one dark red ball per ring and a chain of eight tiny warm lamps.
+// Everything is seeded: the film is a function of time.
+const MAP_RINGS = [
+  [0.12, 0.50, 12],
+  [0.36, 0.465, 11],
+  [0.60, 0.405, 10],
+  [0.83, 0.335, 9],
+  [1.05, 0.262, 7],
+  [1.25, 0.19, 5],
+];
+// the top cap (radius, height), lumpy by 13%
+const MAP_CAP = [
+  [0.10, 1.29], [0.172, 1.30], [0.182, 1.345], [0.172, 1.41], [0.142, 1.50],
+  [0.100, 1.60], [0.062, 1.69], [0.028, 1.755], [0, 1.775],
 ];
 
 export function mapTreeGeometry(bFlag = 0) {
@@ -707,158 +712,223 @@ export function mapTreeGeometry(bFlag = 0) {
   const rng = makeRng(bFlag ? 811 : 809);
   const parts = { wood: [], fir: [], firIn: [], snow: [], bauble: [], light: [] };
   const TAU = Math.PI * 2;
-  const tiers = MAP_TIERS.map(([h, r, n]) => {
+  const DEG = Math.PI / 180;
+  const SEG = 108;
+  const wrapPi = d => { d = (d + Math.PI) % TAU; if (d < 0) d += TAU; return d - Math.PI; };
+
+  // the six rings: lower edge, radius, lobe count; every lobe uneven in width, height and reach
+  // (a 1.10 widening of the radii was tried and reverted: it moved the f594 right-window p30 the
+  // wrong way, out/t69b-pct.py)
+  const rings = MAP_RINGS.map(([h, R, L], i) => {
     const ph = rng.next() * TAU;
-    return {
-      h, r, n, ph,
-      // a tier's edge: its radius x (.94 + .04 sin 2a + .03 sin 3a), a the angle with the
-      // tier's own phase
-      edgeR: a => r * (0.94 + 0.04 * Math.sin(2 * (a + ph)) + 0.03 * Math.sin(3 * (a + ph))),
-    };
+    const lobes = [];
+    for (let j = 0; j < L; j++) {
+      lobes.push({
+        c: ph + (j / L) * TAU,
+        hw: (Math.PI / L) * rng.range(0.70, 1.35),
+        hf: rng.range(0.65, 1.2),
+        rf: rng.range(0.88, 1.08),
+      });
+    }
+    const L2 = Math.max(3, L - 3);
+    const ph2 = rng.next() * TAU;
+    const lobes2 = [];
+    for (let j = 0; j < L2; j++) {
+      lobes2.push({ c: ph2 + (j / L2) * TAU, rr0: rng.range(0.52, 0.68), hw: rng.range(0.30, 0.52) });
+    }
+    return { h, R, L, i, lobes, lobes2 };
   });
 
-  // the painted shade of a cushion: y the height on the unit ball, o the way outwards on it,
-  // both -1 to 1; bright on top and outside, dark underneath and inside
-  const cushShade = (y, o, mul) => {
-    const u = sstep(-0.12, 0.83, y);
-    const i = Math.min(1, Math.max(0, (o + 0.95) / 0.95));
-    // T53 s292: two floors. The raw power reached 0.10-0.3 on the in-facing tops and the inner
-    // cushions rendered as grey chrome domes at map distance (the done-when sheets of f553/618);
-    // with a pure floor the cushions then read as flat scallops with a bright outer rim. The
-    // height term and the outward term are now separate soft factors: the top of a dome stays
-    // white wherever it faces up, only the underside and the gaps go dark
-    const sh = (0.46 + 0.54 * u) * (0.66 + 0.34 * i);
-    return sh * mul;
+  // a lobe's profile round the ring is a half circle: reach x sqrt(1 - d d), d -1 to 1 over it
+  const lobeAt = (T, a) => {
+    let v = 0;
+    for (const lb of T.lobes) {
+      const d = wrapPi(a - lb.c) / lb.hw;
+      if (Math.abs(d) < 1) v = Math.max(v, lb.rf * lb.hf * Math.sqrt(1 - d * d));
+    }
+    return v;
   };
 
-  // one cushion: a squashed ball (A along the edge, B outwards, half height H), the surface
-  // uneven by 7%, tilted outwards by `tilt`, standing at azimuth `a` and radius `cr`, height `cy`
-  const cushion = (a, cr, cy, A, B, H, mul) => {
-    const tilt = 0.36;
-    // T56: 12 x 9 pieces - at 10 x 7 the cushions read as smooth eggs at 4x where the
-    // original's pillows are soft and broken
-    const g = new THREE.SphereGeometry(1, 12, 9);
-    const pos = g.getAttribute("position");
-    // the uneven surface: three soft modes over the unit sphere
-    const ds = [0, 0, 0].map(() => {
-      const d = [rng.next() * 2 - 1, rng.next() * 2 - 1, rng.next() * 2 - 1];
-      const l = Math.hypot(d[0], d[1], d[2]) || 1;
-      return [d[0] / l, d[1] / l, d[2] / l];
-    });
-    const fs = [rng.range(1.6, 3.0), rng.range(2.4, 4.0), rng.range(3.6, 5.5)];
-    const ps = [rng.next() * TAU, rng.next() * TAU, rng.next() * TAU];
-    const col = new Float32Array(pos.count * 3);
-    const st = Math.sin(tilt), ct = Math.cos(tilt);
-    const beta = Math.PI / 2 - a;
-    const cb = Math.cos(beta), sb = Math.sin(beta);
+  // the roughness: three modes of 15/34/70 to the unit (.55 .30 .15), 3% sideways and .016 up
+  const nP = [rng.next() * TAU, rng.next() * TAU, rng.next() * TAU];
+  const noise = (a, y) => {
     const ca = Math.cos(a), sa = Math.sin(a);
-    for (let v = 0; v < pos.count; v++) {
-      const x0 = pos.getX(v), y0 = pos.getY(v), z0 = pos.getZ(v);
-      const m = (0.07 / 2.4) * (
-        Math.sin(fs[0] * (x0 * ds[0][0] + y0 * ds[0][1] + z0 * ds[0][2]) + ps[0])
-        + 0.8 * Math.sin(fs[1] * (x0 * ds[1][0] + y0 * ds[1][1] + z0 * ds[1][2]) + ps[1])
-        + 0.6 * Math.sin(fs[2] * (x0 * ds[2][0] + y0 * ds[2][1] + z0 * ds[2][2]) + ps[2]));
-      const s = 1 + m;
-      const x = x0 * s * A, y = y0 * s * H, z = z0 * s * B;
-      // tilt outwards about the tangential axis, then turn the cushion to its azimuth
-      const y1 = y * ct - z * st, z1 = y * st + z * ct;
-      const x2 = x * cb + z1 * sb, z2 = -x * sb + z1 * cb;
-      pos.setXYZ(v, x2 + ca * cr, y1 + cy, z2 + sa * cr);
-      // the shade reads the UNIT direction: y the height, o the way outwards on the ball
-      const o = Math.min(1, Math.max(-1, -y0 * st + z0 * ct));
-      const sh = cushShade(y0, o, mul);
-      col[v * 3] = sh; col[v * 3 + 1] = sh; col[v * 3 + 2] = sh;
-    }
-    g.computeVertexNormals();
-    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
-    pushParts(parts.snow, g);
+    return 0.55 * Math.sin(1.8 * ca + 2.6 * sa + y * 3.1 + nP[0])
+      + 0.30 * Math.sin(4.4 * ca - 6.9 * sa + y * 5.2 + nP[1])
+      + 0.15 * Math.sin(8.6 * ca + 3.9 * sa + y * 7.7 + nP[2]);
   };
 
-  for (const T of tiers) {
-    // the uneven steps that close the ring
-    const steps = [];
-    let sum = 0;
-    for (let j = 0; j < T.n; j++) { const s = rng.range(0.72, 1.28); steps.push(s); sum += s; }
-    let a = rng.next() * TAU;
-    const A0 = (Math.PI * T.r) / T.n;
-    for (let j = 0; j < T.n; j++) {
-      a += (steps[j] / sum) * TAU;
-      const A = A0 * rng.range(0.86, 1.22);
-      const B = A * rng.range(0.92, 1.22);
-      // T56: the cushions a touch narrower (A was 0.98-1.36 of the step) so the olive needle
-      // mass between them is not sealed shut from above (the f553/f618 4x sheets)
-      cushion(a, T.edgeR(a) - 0.62 * B, T.h + rng.range(-0.035, 0.035), A, B, 0.52 * A, rng.range(0.90, 1));
-      // the smaller ring further in, .08 higher, at random angles, shade x .60
-      const f = rng.range(0.7, 1);
-      const ai = rng.next() * TAU;
-      const Ai = A * f, Bi = Ai * rng.range(0.92, 1.22);
-      // T53 s292: the inner ring keeps 0.80 of the shade, not 0.60: at 0.60 with the raw power
-      // it was the grey dome in the middle of every tier; 0.80 over the floored shade it reads
-      // as a shaded cushion like the original's
-      // T56: the radius is clamped at 0. edgeR - 2A goes NEGATIVE on the top tiers (0.27/0.195
-      // vs 2A ~0.44), which parked those cushions a half-metre out on the far side and made the
-      // tip bulge past the shoulders (maxR 0.44-0.48 at y 1.2-1.5 vs 0.40 at y 1.0); at 0 they
-      // sit on the axis and fill the cone interior under the crown instead
-      cushion(ai, Math.max(0, T.edgeR(ai) - 2 * A), T.h + 0.08, Ai, Bi, 0.52 * Ai, rng.range(0.90, 1) * 0.80);
+  // the rim's radius: ring radius x (.74 + .27 lobe) x (1 + .04 sin(2 angle + ring number)),
+  // trees with balls (.80 + .21 lobe), flatter
+  const rimR = (T, a) => {
+    const lv = Math.min(1, lobeAt(T, a));
+    return T.R * (bFlag ? 0.80 + 0.21 * lv : 0.74 + 0.27 * lv) * (1 + 0.04 * Math.sin(2 * a + T.i));
+  };
+
+  // the painted shade: between the lobes dark c + (1 - c) x min(1, up / .85)^1.1, the row
+  // multipliers, noise 10%, all to the power 1.25
+  const shade = (up, mul, a, y) => {
+    const c = bFlag ? 0.22 : 0.12;
+    // the creases stay dark and the lit lobe tops stay lit (the f594 bright tail read dim):
+    // a mild lift on the bright end of the shade, the power after it
+    const s0 = (c + (1 - c) * Math.pow(Math.min(1, up / 0.85), 1.1)) * mul * (1 + 0.10 * noise(a * 1.7 + 2.2, y * 2.3));
+    const base = s0 * (0.90 + 0.18 * Math.min(1, s0));
+    return Math.pow(Math.max(0.02, base), 1.25);
+  };
+
+  for (const T of rings) {
+    const nx = rings[T.i + 1];
+    const rNext = nx ? nx.R * 0.72 : 0.02;
+    const hNext = nx ? nx.h + 0.03 : 1.50;
+    const hh = (bFlag ? 0.045 : 0.072) * Math.sqrt(T.R / 0.5) + 0.02;
+    // the rows: 11 from the rim (q 0) to the inner end (q 1), then 2 underneath
+    const rows = [];
+    for (let q = 0; q <= 10; q++) {
+      // rim row x .36, the next x .78, the inner end falls to .6; the wide top between dips a
+      // little further so the creases stay dark like the original's (T69b calibration)
+      const t = (q - 1) / 9;
+      const mul = q === 0 ? 0.36 : q === 1 ? 0.78 : q === 10 ? 0.6 : lerp(0.78, 0.6, t) - 0.14 * Math.sin(Math.PI * t);
+      rows.push({ t: q / 10, mul });
     }
-    // the needles under this tier's edge: single thin triangles looking out and (mostly) down
-    const nn = T.r === 0.50 ? 2000 : Math.round((1500 * T.r) / 0.5);
-    const npos = [], ncol = [];
+    rows.push({ u: 0, mul: 0.18 });
+    rows.push({ u: 1, mul: 0.34 });
+    const grid = [];
+    for (const rw of rows) {
+      const row = [];
+      for (let s = 0; s < SEG; s++) {
+        const a = (s / SEG) * TAU;
+        const lv = Math.min(1, lobeAt(T, a));
+        let r, y, up = lv;
+        if (rw.u === undefined) {
+          const t = rw.t;
+          r = lerp(rimR(T, a), rNext, Math.pow(t, 1.15));
+          y = lerp(T.h + 0.06 * lv, hNext, Math.pow(t, 1.25));
+          // the lobes sit on the ring as half balls, and a second inner row of them
+          for (const lb of T.lobes) {
+            const u = ((r - 0.80 * T.R) / (0.34 * T.R)) ** 2 + (wrapPi(a - lb.c) / (lb.hw * 1.5)) ** 2;
+            if (u < 1) y += hh * Math.sqrt(1 - u);
+          }
+          for (const lb of T.lobes2) {
+            const u = ((r - lb.rr0 * T.R) / (0.25 * T.R)) ** 2 + (wrapPi(a - lb.c) / (lb.hw * 1.4)) ** 2;
+            if (u < 1) y += 0.8 * hh * Math.sqrt(1 - u);
+          }
+        } else if (rw.u === 0) {
+          r = rimR(T, a) * 0.97; y = T.h - 0.05; up = 0;
+        } else {
+          r = rimR(T, a) * 0.74; y = T.h - 0.11; up = 0;
+        }
+        const nz = noise(a, y);
+        r *= 1 + 0.03 * nz;
+        y += 0.016 * nz;
+        row.push([Math.cos(a) * r, y, Math.sin(a) * r, shade(up, rw.mul, a, y)]);
+      }
+      grid.push(row);
+    }
+    // the closed surface: consecutive rows joined, the last wrapping back to the first
+    const pos = [], col = [];
+    const NR = grid.length;
+    for (let j = 0; j < NR; j++) {
+      const r0 = grid[j], r1 = grid[(j + 1) % NR];
+      for (let s = 0; s < SEG; s++) {
+        const s2 = (s + 1) % SEG;
+        const A = r0[s], B = r0[s2], C = r1[s2], D = r1[s];
+        pos.push(A[0], A[1], A[2], D[0], D[1], D[2], B[0], B[1], B[2]);
+        pos.push(B[0], B[1], B[2], D[0], D[1], D[2], C[0], C[1], C[2]);
+        for (const V of [A, D, B, B, D, C]) col.push(V[3], V[3], V[3]);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pos), 3));
+    g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(col), 3));
+    g.computeVertexNormals();
+    // the winding must face up and out on the top surface
+    {
+      const n = g.getAttribute("normal"), p = g.getAttribute("position");
+      let ok = 0, bad = 0;
+      for (let j = 2; j < 8; j += 2) {
+        for (let s = 0; s < SEG; s += 7) {
+          const i = j * SEG + s;
+          const r = Math.hypot(p.getX(i), p.getZ(i)) || 1;
+          const d = (n.getX(i) * p.getX(i) + n.getZ(i) * p.getZ(i)) / r + n.getY(i);
+          if (d > 0) ok++; else bad++;
+        }
+      }
+      if (bad > ok) flipWinding(g);
+    }
+    pushParts(parts.snow, g);
+
+    // the needles: a fringe under every rim, rooted .86 to .97 of the rim and .015 below its
+    // edge, pointing out within .7 rad, +14 deg up to 30 down; above the lowest ring 7 of 10
+    // are left out where a lobe is full; tufts of 9 in three of four creases
+    const nn = T.i === 0 ? 1000 : Math.round((900 * T.R) / 0.5);
+    const npos = [], ncol = [], nnor = [];
+    const needle = (aa, rootR, ry, az, el, len) => {
+      const px = Math.cos(aa) * rootR, pz = Math.sin(aa) * rootR;
+      const wx = -Math.sin(az) * 0.0085, wz = Math.cos(az) * 0.0085;
+      const dx = Math.cos(az) * Math.cos(el), dy = Math.sin(el), dz = Math.sin(az) * Math.cos(el);
+      const tip = rng.range(0.9, 2.2);
+      npos.push(px - wx, ry, pz - wz, px + wx, ry, pz + wz, px + dx * len, ry + dy * len, pz + dz * len);
+      ncol.push(0.35, 0.36, 0.33, 0.35, 0.36, 0.33, tip, tip * 1.04, tip * 0.88);
+      const nx2 = 0.34 * Math.cos(az), nz2 = 0.34 * Math.sin(az);
+      const nl = Math.hypot(nx2, 0.94, nz2);
+      for (let v = 0; v < 3; v++) nnor.push(nx2 / nl, 0.94 / nl, nz2 / nl);
+    };
     for (let k = 0; k < nn; k++) {
       const aa = rng.next() * TAU;
-      // T56: the root ring widens inwards and lifts to the tier's top, and the elevation mixes
-      // up-look and down-look: from above the up-look needles show in the gaps between the
-      // cushions (the original's olive between the rings), from the side the down-look ones stay
-      // the thin olive band under every tier's edge
-      const rr = T.edgeR(aa) * rng.range(0.62, 1.0);
-      const ry = T.h + rng.range(-0.05, 0.05);
-      const az = aa + rng.range(-0.8, 0.8);
-      const el = rng.range(46, -34) * Math.PI / 180;
-      // T53 s292: the task's literal lengths (0.07-0.15 / 0.05-0.12) spike out as hard olive
-      // teeth at 4x; the original's fringe is a soft fuzz a third as long (f553/f618 4x sheets)
-      const len = T.r === 0.50 ? rng.range(0.05, 0.09) : rng.range(0.035, 0.07);
-      const px = Math.cos(aa) * rr, pz = Math.sin(aa) * rr;
-      const wx = -Math.sin(az) * 0.008, wz = Math.cos(az) * 0.008;
-      const dx = Math.cos(az) * Math.cos(el), dy = Math.sin(el), dz = Math.sin(az) * Math.cos(el);
-      const kk = rng.range(0.7, 1.35);
-      npos.push(px - wx, ry, pz - wz, px + wx, ry, pz + wz, px + dx * len, ry + dy * len, pz + dz * len);
-      // T56: the tip contrast dropped (1.1 -> 0.85): at 4x the up-look needles read as hard
-      // dark specks on the cushions where the original's mass is a soft olive fuzz
-      ncol.push(0.46, 0.49, 0.44, 0.46, 0.49, 0.44, 0.85 * kk, 0.88 * kk, 0.76 * kk);
-      // T56: a second, up-look fuzz carpet over the tier's shoulder (inward of the cushion
-      // rings): the olive needle mass the original shows between the cushions from above, and
-      // an olive band under every tier's edge from the side
-      {
-        const ca = rng.next() * TAU;
-        const crr = T.edgeR(ca) * rng.range(0.30, 0.95);
-        const cy2 = T.h + rng.range(0.0, 0.06);
-        const el2 = rng.range(25, 65) * Math.PI / 180;
-        const len2 = rng.range(0.04, 0.09);
-        const k2 = rng.range(0.7, 1.3);
-        const qx = Math.cos(ca) * crr, qz = Math.sin(ca) * crr;
-        const wx2 = -Math.sin(ca) * 0.008, wz2 = Math.cos(ca) * 0.008;
-        const d2x = Math.cos(ca) * Math.cos(el2), d2y = Math.sin(el2), d2z = Math.sin(ca) * Math.cos(el2);
-        npos.push(qx - wx2, cy2, qz - wz2, qx + wx2, cy2, qz + wz2,
-          qx + d2x * len2, cy2 + d2y * len2, qz + d2z * len2);
-        ncol.push(0.46, 0.49, 0.44, 0.46, 0.49, 0.44, 0.85 * k2, 0.88 * k2, 0.76 * k2);
+      const lv = lobeAt(T, aa);
+      if (T.i > 0 && lv > 0.72 && rng.next() > 0.3) continue;
+      const el = (14 - 44 * Math.pow(rng.next(), 1.2)) * DEG;
+      const len = T.i === 0 ? rng.range(0.07, 0.16) : rng.range(0.04, 0.09);
+      needle(aa, rimR(T, aa) * rng.range(0.86, 0.97), T.h + 0.06 * Math.min(1, lv) - 0.015, aa + rng.range(-0.7, 0.7), el, len);
+    }
+    // the crease tufts: between each pair of neighbours, three of four of them get nine
+    for (let j = 0; j < T.L; j++) {
+      if (rng.next() > 0.75) continue;
+      const va = (T.lobes[j].c + T.lobes[(j + 1) % T.L].c) / 2;
+      const vr = rimR(T, va) * 0.8;
+      for (let q = 0; q < 9; q++) {
+        needle(va + rng.range(-0.5, 0.5), vr * rng.range(0.9, 1.05), T.h - 0.02, va + rng.range(-0.6, 0.6), rng.range(10, 60) * DEG, rng.range(0.035, 0.065));
       }
     }
     const ng = new THREE.BufferGeometry();
     ng.setAttribute("position", new THREE.BufferAttribute(new Float32Array(npos), 3));
     ng.setAttribute("color", new THREE.BufferAttribute(new Float32Array(ncol), 3));
-    ng.computeVertexNormals();
+    ng.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(nnor), 3));
     pushParts(parts.fir, ng);
   }
 
-  // T56: the tip is a rounded cushion top, not a cone knob (the f553/f618 4x sheets): one
-  // central squashed ball closes the cone. It is sunk to 1.30 and a touch narrower than the top
-  // tier's ring: at 1.40/0.22 it sat on the cone apex like a smooth cherry above the cushions
+  // the top: one blunt lumpy cap, lumpy by 13% in three low angular modes so the mound reads
+  // as snow, not as a smooth lathe spike
   {
-    cushion(0.7, 0.0, 1.30, 0.20, 0.20, 0.22, 1.0);
+    // the mound sits on the top ring: the table's radii are widened a little (T69b calibration)
+    const pts = MAP_CAP.map(([r, y]) => new THREE.Vector2(r * 1.15, y));
+    const g = new THREE.LatheGeometry(pts, 24);
+    const p = g.getAttribute("position");
+    const v = new THREE.Vector3();
+    const c0 = rng.next() * TAU, c1 = rng.next() * TAU, c2 = rng.next() * TAU;
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i);
+      const r = Math.hypot(v.x, v.z);
+      if (r > 1e-5) {
+        const a = Math.atan2(v.z, v.x);
+        const s = 1 + 0.13 * (0.55 * Math.sin(3 * a + c0) + 0.30 * Math.sin(5 * a + c1) + 0.15 * Math.sin(8 * a + c2))
+          + 0.06 * noise(a, v.y * 2.2);
+        v.x *= s; v.z *= s;
+        v.y += 0.032 * noise(a * 1.7 + 0.8, v.y * 3.1);
+        p.setXYZ(i, v.x, v.y, v.z);
+      }
+    }
+    g.computeVertexNormals();
+    const col = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) {
+      const sh = shade(0.9, 0.62, Math.atan2(p.getZ(i), p.getX(i)), p.getY(i));
+      col[i * 3] = sh; col[i * 3 + 1] = sh; col[i * 3 + 2] = sh;
+    }
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    pushParts(parts.snow, g);
   }
 
-  // the closed inner body fills the gaps between the cushions (#262b26): one cone under the
-  // lower tiers, a second, steeper one carrying the upper ones up to the spire
+  // the closed dark cone inside, so nothing shines through
   {
     const g = new THREE.ConeGeometry(0.42, 1.5, 20);
     g.translate(0, 0.05, 0);
@@ -866,27 +936,27 @@ export function mapTreeGeometry(bFlag = 0) {
     const g2 = new THREE.ConeGeometry(0.24, 0.7, 16);
     g2.translate(0, 1.02, 0);
     pushParts(parts.firIn, g2);
-    // the hidden stub under it
     const w = new THREE.CylinderGeometry(0.05, 0.08, 0.3, 8);
     w.translate(0, 0.12, 0);
     pushParts(parts.wood, w);
   }
 
   if (bFlag) {
-    // six dark red balls, one per tier, each about 2.4 rad further round
+    // one ball on each ring at .98 of the rim and .045 above its edge, 2.4 rad further round
     const a0 = rng.next() * TAU;
-    tiers.forEach((T, k) => {
+    rings.forEach((T, k) => {
       const aa = a0 + k * 2.4;
-      const rr = T.edgeR(aa) * 0.98;
-      putBall(parts.bauble, Math.cos(aa) * rr, T.h + 0.045, Math.sin(aa) * rr, 0.057);
+      const rr = rimR(T, aa) * 0.98;
+      const lv = Math.min(1, lobeAt(T, aa));
+      putBall(parts.bauble, Math.cos(aa) * rr, T.h + 0.06 * lv + 0.045, Math.sin(aa) * rr, 0.072);
     });
-    // a short chain of eight tiny warm lamps winding down the tree
+    // a chain of eight tiny warm lamps winding down the tree
     const radiusAtY = y => {
       let i = 0;
-      while (i < tiers.length - 2 && y > tiers[i + 1].h) i++;
-      const A = tiers[i], B = tiers[i + 1];
+      while (i < rings.length - 2 && y > rings[i + 1].h) i++;
+      const A = rings[i], B = rings[i + 1];
       const t = Math.min(1, Math.max(0, (y - A.h) / (B.h - A.h)));
-      return (A.r + (B.r - A.r) * t) * 0.94;
+      return (A.R + (B.R - A.R) * t) * 0.94;
     };
     for (let i = 0; i < 8; i++) {
       const t = i / 7;

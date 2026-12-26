@@ -6092,3 +6092,27 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
 - s322: the sharp front (.006 ahead / .002 behind in aS) leaves a bloom spike where the band wraps
   the bell's gold body at f582 (additive core saturating into bloom); the original's band is softer
   there. Not in any task's numbers - T64 owns the band's gold at 634+; left as an observation.
+
+## Session 323 (T69b, the closing map's trees)
+
+- s323: T69b REPLACED mapTreeGeometry's loose-cushion model with the task's ring model (six closed
+  scalloped snow rings, 108 x 13 grid, half-ball lobes, needle fringe + crease tufts, lumpy cap,
+  dark cone). The ring interpretation of the task's ambiguous lobe sentences is mine: lobe =
+  half-circle profile per lobe with width .70-1.35 / height .65-1.2 / reach .88-1.08 of even;
+  rim radius R*(.74+.27 lobe)*(1+.04 sin 2a+i); the half-ball bumps' radial half-widths (.30 R /
+  .25 R) and angular widenings (x1.5 / x1.4) are calibration, the task gives only depths.
+- s323: the shade's unnamed middle rows dip 0.14*sin(pi t) under the .78->.6 line and carry a
+  bright-end lift s0*(0.90+0.18 s0): the task fixes rim .36 / next .78 / inner .6 / underneath
+  .18 .34 and c .12, the middle is free; without the dip+lift the f594 windows read 10-25% bright
+  (out/t69b-pct.py, rec709-sorted percentiles - rec709 reproduces the task's original numbers,
+  mean-sort does not).
+- s323: map look colours now needles #54574c, snow albedo #cfc8c2 (one step down from T53's
+  #d8d1cb - the f594 percentiles read 10-15% over at #d8d1cb), fillT .028 fillCol #b4a294,
+  firIn #2c3128, baubles roughness .60 (matte dark dots like the original, not glossy).
+- s323: CLOSED levers: ring radii x1.10 widening (moved the right-window p30 the wrong way,
+  reverted); cap lumpy 13% now in three low angular modes (3/5/8) + y lumps, base x1.15 - the
+  smooth spike cap was the worst 4x residual, now a lumpy mound but still smoother than the
+  original's at 4x. Residual left to T69b2: the percentiles land within ~10% (L 102/124/144 vs
+  91/117/132, R 134/148/178 vs 123/152/194 in rec709 luminance) and the original's shadow pixels
+  are bluer (B-R +27 vs our +3..+15) - the blue is the scene sky light, not the tree, so it is
+  not chased here.
