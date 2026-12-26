@@ -3486,3 +3486,30 @@ final fix commit).
   objects visible in it; a fresh dump of camera.matrixWorld is NOT the view matrix (view = its
   inverse), and the stored file's convention could not be re-derived. Do NOT place objects by
   projecting through these cams; place by render + scripts/t15o-delta.py / t15o-skyline.py.
+
+## T15o skyline, session 184 (S03 forensics, no film change)
+- S03 (14.4, the one shot over the 11 cap that MUST come down) was attacked empirically and is a
+  genuine camera-drift-vs-static-decor conflict; BOTH experiments were REVERTED (src == 275f8b1).
+  (a) right spruce [2.0,-16.5] s3.1 sx0.72 + centre-right dome [3,-24] s6.5 sy1.8 + moved side trees:
+      skyline f51-66 10.1/12.9/14.0/14.9/14.9 -> 9.3/8.5/11.0/10.8/10.1 but f72/f77 stayed 15.6/17.5
+      (mean 11.8) and backdrop S03 2 -> 9. (b) right spruce ONLY: mean 11.6, backdrop 2 -> 6.
+- Why the right side cannot be fixed: the right calm points are SKY-blue at f51 (536,472)=(179,180,200)
+  but WHITE at f72/f77 (680,388)=(242,235,229), (656,488)=(226,218,215), and the centre "sky low"
+  points are WHITE at f54-66 (near-horizon snow). The camera drifts right+back over 51->77, so one
+  static object cannot be sky at f51 and white at f72/77 in the same screen region; a dark right spruce
+  always lands on a snow-far/sky-low calm point at some frame (the flips were at snow-far x632/680/572).
+- The left side is the same problem inverted: f51 needs a tall left wall (cols 0-6 = 0) but at f72/77 the
+  original's left is LOW (233-334) because the tree has left the frame; a static tall tree stays in frame
+  and reads -200..-300 there. No static decor fits both.
+- CONCLUSION: with the backdrop at its 71 cap (zero margin) S03 cannot be brought <=11 by decor alone.
+  The only completion path is to first REDUCE the total backdrop below 71 (gaining budget) by removing /
+  nudging mispositioned dark decor that sits on white calm points in the high-miss shots, then spend that
+  budget on S03. The misses there ARE decor-caused (dark fir over white): S09 f249 (308,316)=(70,71,55),
+  f272 (440,476)=(61,63,49); S12 f399 (116,240)=(75,78,68), f426 (548,152)=(57,63,53), f435 (656,152),
+  f450 (248,228)=(42,49,42); S06 f138 (56,640)=(118,128,147), f150, f169; S10 sky-low/snow points.
+  That is a coupled S06/S09/S10/S12 change (each also moves forest/trees/pines/skyline) - too risky to
+  attempt blind in one session; left open with the per-point list above as the work order.
+- Cheap skyline wins (do NOT need S03) for after the budget exists: S15 7.8 (f492 8.9 is the whole miss:
+  positive cols 0-9 missing left content, negative cols 10-27 too tall), S09 7.7 (f272 11.7 missing a dense
+  top-reaching row), S05 7.9 (f120 9.4 / f126 10.0). All three are ~0.8 over and each needs content placed
+  off its own calm points.

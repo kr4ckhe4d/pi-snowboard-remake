@@ -1946,7 +1946,13 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   - Needles: green with a little yellow, not blue (a -2 to -6, b +4 to +6), and dark in the depth: the closed body inside about a third as bright as the
     sprigs in front of it. `pines` wants the darkest tenth of a tree at L 12 to 22; the trial still had 30 there, that part is yours to find.
   Done when: `check` passes `spruce`, `pines`, `trees`, `forest`, `black`, `seen`, `front` and `player` (`things` may stand at 14 here, T15t repairs it); `object tree` and `compare S04 S06 S09` looked at.
-- [~] **T15o Trees and hills against the sky.** (added from outside the loop by Claude) NOTE session 183 PARTIAL:
+- [~] **T15o Trees and hills against the sky.** (added from outside the loop by Claude) NOTE session 184 PARTIAL:
+  S03 forensics, NO film change (src == 275f8b1). Right-spruce and centre-dome experiments both REVERTED:
+  they help f51-66 skyline but stay >11 at f72/77 and flip backdrop 2->6/9. S03 is a camera-drift-vs-static-
+  decor conflict (right calm points sky@f51 vs white@f72/77; left tall@f51 vs low@f72/77) that decor alone
+  cannot fix. Backdrop is AT the 71 cap (zero margin), so S03 <=11 is blocked until the TOTAL is reduced by
+  removing mispositioned dark decor on white calm points in S06/S09/S10/S12 (per-point list in decisions s184),
+  then spending the budget on S03, then 2-3 of S05/S09/S15 to <=7. See handoff. NOTE session 183 PARTIAL:
   S01 FIXED by hand (left wall + centre spruce + pillow + lobe dome [-2.5,-32] s5.5 sy1.9, baseline
   right slivers/domes kept): skyline 11.4 -> 6.6, backdrop 4 misses (baseline). NEW
   scripts/t15o-delta.py (per-frame per-column delta). Fitter rejected twice; t15o-cams.json /
