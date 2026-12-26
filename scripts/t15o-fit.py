@@ -177,7 +177,9 @@ def fit(shot, ntree, nhill, restarts, seed, init=None):
             objs.append({"kind": "tree", "tree": [RNG.uniform(-8, 8), RNG.uniform(-35, -8), RNG.uniform(2.5, 12), RNG.uniform(0.5, 0.9)]})
         for i in range(nhill):
             for _try in range(40):
-                h = [RNG.uniform(-20, 20), RNG.uniform(-90, -15), RNG.uniform(3, 30), RNG.uniform(0.4, 3.2)]
+                # s181: hills constrained to the original's domes (world top ~6-10 m, s 3-9,
+                # sy 1.5-3.0); the old s 3-30 / sy 0.4 range let the fit build ramp walls.
+                h = [RNG.uniform(-20, 20), RNG.uniform(-90, -15), RNG.uniform(3, 9), RNG.uniform(1.5, 3.0)]
                 if hill_ok(h, frames):
                     break
             objs.append({"kind": "hill", "hill": h})
@@ -192,11 +194,16 @@ def fit(shot, ntree, nhill, restarts, seed, init=None):
                         cur = o["tree"] if o["kind"] == "tree" else o["hill"]
                         old = cur[p]
                         cur[p] = old + sgn * d
-                        if o["kind"] == "tree" and cur[2] < 1.0:
-                            cur[p] = old
-                            continue
+                        # s181: keep trees and hills at realistic sizes. A tree is a cone of the
+                        # model outline (base half-width 0.47 s sx); sx above ~1.05 turns it into a
+                        # wall and the fit builds a ramp instead of discrete trees. Hills above s 9 /
+                        # sy 3.2 become dome-walls filling the sky. Clamp to the original's ranges.
+                        if o["kind"] == "tree":
+                            if not (1.0 <= cur[2] <= 13.0) or not (0.35 <= cur[3] <= 1.05):
+                                cur[p] = old
+                                continue
                         if o["kind"] == "hill":
-                            if not (0.25 <= cur[3] <= 3.5) or not hill_ok(cur, frames):
+                            if not (3.0 <= cur[2] <= 9.0) or not (1.2 <= cur[3] <= 3.2) or not hill_ok(cur, frames):
                                 cur[p] = old
                                 continue
                         tv = err(objs, frames, origs)

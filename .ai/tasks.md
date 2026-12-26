@@ -1953,6 +1953,16 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   must be done together; placement is the open half. skyline still 8 misses (S03 14.4, S01 11.2 over 11).
   S05 narrow-cluster trim measured WORSE (forest 0.51, skyline 11.2) and was reverted to the union. Next:
   placement (fitter + forest-loop + calm points) for S03/S01/S04 hard fails and S05/S12 forest, to <=4 misses.
+  NOTE session 181 PARTIAL: placement half still open; NO film change committed (src/ == s180). Added
+  infrastructure: scripts/t15o-fit.py CONSTRAINED (trees sx<=1.05, hills s 3-9 sy 1.2-3.2 - was building ramp
+  walls/giant domes; S03 now projects 7.65 as discrete trees+domes) and NEW scripts/t15o-backdrop.py (offline
+  backdrop-gate replica, per-shot table, PASS 70 limit 71). Forensics: S03 full-replace with the fitter set
+  gave render skyline 14.5->11.4 BUT backdrop 3->8 and forest 0.69->0.65 and still >11 -> REVERTED; the
+  over-11 shots have a genuine skyline-vs-backdrop conflict (calm points are white HILLS in the original, the
+  cone projection overestimates the render). S12 forest diagnosed (u=0.99 v=0.53 k=0.69; f426 extras = close
+  right trees, original has fir only at top edge) - coupled with S12's passing skyline, left open. Next: fix
+  forest (tractable, fix any 1 of 4 to pass), then skyline per shot with the three replicas, hills over trees
+  where calm points are hills.
   NOTE session 179 PARTIAL:
   stay half-started and committed: STAY now skips `userData.thingPart` meshes (the banner posts /
   wreath balls the gate missed - tool fix, decisions s179), s16's 27 windows removed (static),

@@ -3422,3 +3422,26 @@ final fix commit).
   Start set (12): behind extra cloth map skyline alike track stay soft spray smooth colour. Delta: -stay +forest.
 - skyline per shot (final): S01 11.2 S03 14.4 S04 10.7 S05 7.9 S06 8.0 S08 9.7 S09 7.7 S15 7.7 (8 misses,
   S03+S01 over 11). Needs placement (fitter + forest-loop + calm points) to get <=4 misses, none over 11.
+
+## s181 (T15o placement: fitter constrained, backdrop replica, S03/S01/S12 forensics)
+
+- Constrained scripts/t15o-fit.py: trees sx clamped [0.35,1.05] + height [1,13], hills s [3,9] sy [1.2,3.2]
+  (init hills s 3-9 sy 1.5-3.0). Before, the fit built ramp walls (sx to 1.99) and giant domes (s to 24.7).
+  With the clamp S03 projects 7.65% (was 17.2 fresh / 14.5 current decor) with discrete trees + real domes.
+- NEW scripts/t15o-backdrop.py: offline replica of the `backdrop` gate (window.calm: 48px box -> 16x16 ->
+  per-channel median -> Lab dist, miss > 10). Reads shots/still vs reference/frames. `all` prints the
+  per-shot table + total (PASS at 70/359, limit 71). Use it before any decor swap to check calm points.
+- S03 full-replace with the fitter set: render skyline 14.5 -> 11.4 (better) BUT backdrop 3 -> 8 misses
+  (trees on the "sky low" calm points) and forest 0.69 -> 0.65, and 11.4 is still over the 11 cap. REVERTED.
+  Root cause: the cone projection OVERestimates the render (7.65 projected vs 11.4 rendered) because real
+  trees are spiky/thin; and the right-side calm points (f72 680,388 / f77 656,488) sit where the ORIGINAL has
+  white HILLS, so dark trees there flip backdrop while the skyline wants height. Skyline-vs-backdrop on the
+  over-11 shots is a genuine conflict: matching the original's silhouette needs trees in the original's gaps,
+  which a different camera cannot place. Not solvable by blind decor surgery.
+- S01 fitter set has a centre tree [0,-11.7] at the rider's start (z -11.26) = seen/occlusion risk; not
+  typed (same projection overestimate + backdrop risk as S03).
+- S12 forest diagnosis (replica, 9 frames): u=0.99 (original fully matched) but v=0.53 (too many extra fir
+  cells, b=1410 vs a=523), k=0.69, need >=0.7 -> only v must rise 0.53->0.54. f426 (k=0.47) extras are the
+  CLOSE right trees (cols 10-17 rows 2-24) while the original has fir only at the top edge (row 0-1 cols
+  14-17). Fix = push/thin the close right trees back so only crowns read at the top edge, BUT those trees
+  are the f444-454 right mass and feed S12's passing skyline (5.0) - coupled, risky, left open.
