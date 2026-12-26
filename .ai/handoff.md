@@ -67,8 +67,10 @@ WHAT LANDED THIS SESSION (s315, the T66a half), on top of the s314 code (all sti
       dedicated builder wired through decor's `look`), window [526,536].
    e. then the whole T66 done-when: no shift table left (already true), cloth within 12 px, posts
       standing in the snow at every frame until f542, check parity, seven frames looked at large.
-2. Then T67 (light line, comb in soft shadows, windings, narrow furrow, shade stand-ins, dug-up
-   snow - it also owns the lavender map snow that keeps the glint yellow), then T64, then T68,
+2. Then T67 (rewritten from outside the loop in 5531f5f: one crisp crumbly groove end to end,
+   measured dug-up snow, mottling - read its text in tasks.md; it also owns the lavender map snow
+   that keeps the glint yellow), then T69 (added in 5531f5f: the map's trees as lumpy snow rings,
+   small presents and string lights by measured colours, the light's run), then T64, then T68,
    then T19-T22/T47.
 3. If you touch the map light or snow again, re-still f560 f618 and look at out/t65/full618.png.
 
