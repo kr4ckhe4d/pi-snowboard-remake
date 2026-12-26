@@ -55,9 +55,9 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[144, -0.0297], [150, -0.0406], [156, -0.0678], [162, 0.3451], [169, 0.21]]),
-    headTurn: track([[144, -2.3735], [150, -1.6882], [156, -1.1799], [162, -1.2281], [169, -0.7687]]),
-    headTilt: track([[144, -0.3473], [150, -0.35], [156, -0.1039], [162, -0.2857], [169, 0.015]]),
+    headNod: track([[144, -0.0474], [150, -0.0581], [156, -0.0512], [162, 0.3383], [169, 0.1841]]),
+    headTurn: track([[144, -2.4246], [150, -1.7449], [156, -1.2681], [162, -1.3178], [169, -0.876]]),
+    headTilt: track([[144, -0.3506], [150, -0.35], [156, -0.1215], [162, -0.3296], [169, 0.0187]]),
     // T15k session 83: the 144/150 keys stay at their pre-solve values on purpose - the solved
     // gaze turns the face mass into the right-edge band of the bauble's measured middle-80% box at
     // 135-150 (the rider leans ON the bauble here, T09), and the remake's bauble box is 0.88x the
