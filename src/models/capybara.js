@@ -977,11 +977,14 @@ function centreLocal(group) {
 // applyShot, before the ground trick (which scales the rider about the camera and leaves every
 // line of sight and every ratio of lengths alone).
 const _w1 = new THREE.Vector3(), _w2 = new THREE.Vector3(), _w3 = new THREE.Vector3(), _w4 = new THREE.Vector3(), _w5 = new THREE.Vector3(), _w6 = new THREE.Vector3(), _w7 = new THREE.Vector3(), _w8 = new THREE.Vector3(), _w9 = new THREE.Vector3(), _w10 = new THREE.Vector3(), _w11 = new THREE.Vector3(), _w12 = new THREE.Vector3(), _w13 = new THREE.Vector3(), _w14 = new THREE.Vector3(), _w15 = new THREE.Vector3(), _w16 = new THREE.Vector3(), _w17 = new THREE.Vector3();
-const _uq = new THREE.Quaternion(), _uq2 = new THREE.Quaternion(), _uq3 = new THREE.Quaternion(), _uq4 = new THREE.Quaternion(), _uq5 = new THREE.Quaternion(), _uq6 = new THREE.Quaternion(), _um = new THREE.Matrix4(), _um2 = new THREE.Matrix4();
+const _uq = new THREE.Quaternion(), _uq2 = new THREE.Quaternion(), _uq3 = new THREE.Quaternion(), _uq4 = new THREE.Quaternion(), _uq5 = new THREE.Quaternion(), _uq6 = new THREE.Quaternion(), _uq7 = new THREE.Quaternion(), _uq8 = new THREE.Quaternion(), _uq9 = new THREE.Quaternion(), _um = new THREE.Matrix4(), _um2 = new THREE.Matrix4();
 // T15m: the toe limit (80 deg) and the chest turn it allows towards the toes (28 deg, inside the
 // 45 the chest gate allows)
 const TOE_MAX = 80 * Math.PI / 180, TOE_FIX = 28 * Math.PI / 180;
-export function unifyRider(rider, camPos, chestDeg, follow) {
+// T26: calmQ is the head's camera-relative anchor quaternion for this frame (headcalm.js
+// slerps it the short way between the shot's key frames), camQuat the camera's world
+// quaternion; both null/undefined keeps the channels' orientation (S16/S17 have no anchors).
+export function unifyRider(rider, camPos, chestDeg, follow, calmQ, camQuat) {
   const ud = rider.root.userData;
   if (!ud.cHead) {
     ud.cHead = centreLocal(rider.head);
@@ -1160,6 +1163,19 @@ export function unifyRider(rider, camPos, chestDeg, follow) {
   if (turned) {
     const hq = _uq5.copy(rider.head.quaternion);
     rider.head.quaternion.copy(_uq6.copy(qBody).invert().multiply(_uq4).multiply(hq));
+  }
+  // T26: the calm head - write the anchor quaternion as the head's WORLD rotation: with
+  // headLocal = qBody^-1 * camQuat * Q the measured camera-relative quaternion (the calm
+  // gate's T[f][15] = camera^-1 * headWorld) IS Q, so the head turns the short way between
+  // the key frames and never out of its way. At an anchor this is the orientation the
+  // channels had (the capture ran this code), so face and every head box stay; the middle
+  // of the head still lands on X below, which recomputes hp from the new quaternion. The
+  // channels' nod/turn/tilt still feed the line of sight above (Xh), only the orientation
+  // is taken over here.
+  if (calmQ && camQuat) {
+    _uq7.set(calmQ[0], calmQ[1], calmQ[2], calmQ[3]);
+    _uq8.copy(camQuat).multiply(_uq7);
+    rider.head.quaternion.copy(_uq9.copy(qBody).invert().multiply(_uq8));
   }
   // the head keeps its own rotation (the channels' nod/turn/tilt); only its place moves, so the
   // middle of the head lands on X

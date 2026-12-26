@@ -3216,3 +3216,36 @@ final fix commit).
   stay applied (they feed unifyRider's Xh line-of-sight) but their orientation effect is overridden.
   Verified by measurement that slerp-between-face-anchors makes the calm gate's sub-segment slerps
   match exactly (apart4 -> 0) for the non-face calm keys too (S07 186, S15 513/516 hold).
+
+## Session 172 (T26 calm cure: implemented, check-verified, task DONE)
+
+- BASELINE first (out/check-t26-s172-base.log): fail set 11 (joined, hem, calm, behind, extra, skyline,
+  pines, alike, track, spruce, colour), calm 15 of 419 - matches the s171 handoff exactly.
+- ANCHOR SET DECIDED: 99 anchors, not the 85 face frames of the s171 design. The 12 extra frames are
+  keys.json keys that are NOT head-channel keys (57 96 186 272 366 426 435 464 513 516 522 525) and S06
+  135/138 (the s171 handoff said ignore them; I include them). REASON: those frames are keys the place and
+  size gates measure the head at, and the calm gate anchors on them too. With anchors at every key the write
+  reproduces the CURRENT orientation there (the capture ran this very code), so every gate-measured head box
+  stays bit-identical - zero place/size regression risk - while the calm gate's between4 over consecutive
+  keys still matches exactly (every gate key lies on one slerp segment, so its sub-segment slerps are the
+  same arcs: d = 0). Holding T[144] over S06 135-143 instead would have rotated the head 8.3 deg at f135
+  (measured apart(135,144)) and moved those two place boxes for no calm benefit.
+- CAPTURE: scripts/capture-calm2.mjs (same eval recipe as capture-calm.mjs) took the 12 missing frames in
+  one run (~40 s) into out/solve-calm2.json; merged into src/headcalm.js CALM (99 entries, all norms 1,
+  max consecutive anchor angle 168.8 deg at the S10 spin 351->354 - slerp takes the short way, fine).
+- IMPLEMENTATION: src/headcalm.js exports CALM + calmAt(f) (per-shot lists via timeline SHOTS; snap to the
+  anchor within 1e-6; hold the nearest anchor before the first / after the last; between4 - copied verbatim
+  from tools/film.mjs line 327 - between the surrounding pair). main.js applyShot passes calmAt(tf) and
+  camera.quaternion to unifyRider, which (new calmQ/camQuat params) writes head.quaternion =
+  qBody^-1 * camQuat * Q just before its head-position line. headWorld = qBody * headLocal = camQuat * Q
+  exactly, so T[f][15] IS Q and the head centre still lands on X (the position line recomputes hp from the
+  new quaternion). S16/S17 have no anchors and no rider in the cast -> calmAt null -> channels untouched.
+- VERIFIED: eval of the page's T[f][15] vs the expected slerp at 15 frames (0 82 192 198 201 203 340 351
+  354 359 496 497 510 513 522): worst apart 3e-6 deg (decompose float noise). FULL check
+  (out/check-t26-s172-calm.log): fail set 11 -> 10, calm the ONLY flip, regressed = [] (line-by-line diff
+  of the two logs); place (median 1.1 / p90 2.7), size 98%, face 85/85, portrait 10.5, colour 10.7/18.5 -
+  all byte-identical to baseline; joined 189 -> 186 (improved, T27's); alike differs by one hex digit
+  1/255 in one cell (run-to-run noise, T15t's, fails 8/8 in both). Done-when stills f82 f118 f208 f246
+  f332 f338 f459 looked at: board lies in the snow in all seven.
+- TASK SELECTION: T15n2 (colour) stays [~] and LAST per the s170 decision - its residual is owned by
+  T27/T28/T15o/T15z. Next session: T27 (first [ ] in file order).

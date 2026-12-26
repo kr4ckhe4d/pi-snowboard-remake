@@ -1852,7 +1852,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     work) and S02's own light.
   (Claude, 26 December: the tones of the trees move to T28, which builds the spruce anew; leave `pines` to it.)
   Done when: `check` passes `backdrop`, `colour`, `skin`, `cloth`, `things` and `black`; `compare S02` shows the same light.
-- [~] **T26 The board lies in the snow, and the head turns calmly.** (added from outside the loop by Claude, 26 December) The person this film
+- [x] **T26 The board lies in the snow, and the head turns calmly.** (added from outside the loop by Claude, 26 December) The person this film
   is for wrote: "hopefully the board won't be floating over the ground in the final output". The contact shade of T25 is there, but the board
   still stands exactly ON the surface, on its lower long edge, and the other edge hangs over its own shade: look at f82, f118, f208, f246, f332,
   f338 and f459. The original's board digs into the snow.
@@ -1886,6 +1886,24 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   ends; S06 135-143 hold T[144], S15 511-525 hold T[510]), write to the head in unifyRider just before its
   head-position line (head.quaternion = qBody^-1*camQuat*Q_target so the centre still lands on X), re-run check,
   then the done-when stills. Full design in .ai/decisions.md session 171.
+  NOTE session 172: DONE - the calm cure is implemented and verified. src/headcalm.js exports CALM: 99
+  anchors = the 85 face frames + S06 135/138 (scripts/solve-calm.json, s171) + the 12 key frames that are
+  keys.json keys but not channel keys (57 96 186 272 366 426 435 464 513 516 522 525, new
+  scripts/capture-calm2.mjs -> out/solve-calm2.json). Capturing ALL keys (not just the 85 face frames) makes
+  the head write reproduce the CURRENT orientation at every gate-measured key, so place/size carry zero risk;
+  the calm gate's between4 over its own keys then matches to floating point. calmAt(f) slerps the short way
+  between a shot's anchors with the gate's own between4 formula, holds the nearest anchor at the shot's ends
+  and snaps exactly at anchors; unifyRider (new calmQ/camQuat params, called from applyShot with
+  camera.quaternion) writes head.quaternion = qBody^-1*camQuat*Q just before its head-position line, so the
+  head centre still lands on X and the measured T[f][15] IS Q (headWorld = camQuat*Q, immune to anything
+  below the head). Verified: eval of page T[f][15] vs the expected slerp at 15 frames incl. the old misses
+  (f201 was 160 deg off, f359 136, f497 59): worst deviation 3e-6 deg. FULL check (out/check-t26-s172-calm.log):
+  fail set 11 -> 10, calm FAIL -> PASS ("between the key frames the head turns the shortest way"), regressed
+  = none; place/size/face/colour/portrait/posture lines byte-identical to the baseline run; joined 189 -> 186
+  (T27's); alike identical except one hex digit by 1/255 (run noise, T15t's). All ten done-when gates PASS
+  (ground, touch, there, calm, face, goggles, portrait, boots, steady, player) and the seven done-when stills
+  (f82 f118 f208 f246 f332 f338 f459, samples 16) were looked at: the board lies in the snow in all seven,
+  its lowest edge under the surface with the contact shade touching it.
 - [ ] **T27 He is one piece: jacket, neck and hem.** (added from outside the loop by Claude, 26 December) Two of my older checks were wrong, that is not your
   fault: `neck` compared you only with yourself, and `feet` wanted trousers where the original shows none, so session 150 pressed the jacket to x0.60.
   Now the head floats over the collar (sky or snow between them at f124, f174, f178, f239, f258, f330, f355), and at f337 to f339 the jacket is an open

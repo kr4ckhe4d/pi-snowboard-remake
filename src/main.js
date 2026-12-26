@@ -11,6 +11,7 @@ import { makeTrail, trailShare } from "./trail.js";
 import { makeGreeting } from "./greeting.js";
 import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_Y, bridgeLegs, unifyRider, aimHands } from "./models/capybara.js";
 import { chestAt, handsAt } from "./riderdata.js";
+import { calmAt } from "./headcalm.js";
 import { makeTreeModel, lookMaterials, treeGeometry, treeYaw, PARTS as TREE_PARTS } from "./models/tree.js";
 import { makeGift } from "./models/gift.js";
 import { makeSnowman } from "./models/snowman.js";
@@ -600,7 +601,9 @@ function applyShot(mod, t) {
   // camera-ray axis. The original keeps his body more upright at 346-350 than this does; the
   // residual is the ray rig's head placement, T15w's (head/pose), not the lean solve's.
   const follow = mod.id === "S10" && tf >= 346 && tf <= 360 ? 1 : 0;
-  if (rider.root.visible) unifyRider(rider, camera.position, chestAt(mod.id, tf), follow);
+  // T26: the calm head - the shot's anchor quaternion for this frame (null where the shot has
+  // none); unifyRider writes it as the head's world rotation just before the head's place
+  if (rider.root.visible) unifyRider(rider, camera.position, chestAt(mod.id, tf), follow, calmAt(tf), camera.quaternion);
   // T15m: the legs keep the boot-line frame the body had before the chest turned it - the jacket,
   // arms and head turn over the hips, the trouser anchors stay on the boots (the legs gate)
   bridgeLegs(rider, true);
