@@ -3798,3 +3798,13 @@ final fix commit).
   the full check for a new sub-fail. The `labels` line is the real risk (weakest x0.52 vs floor
   x0.5): Liberation glyphs should read CLOSER to the original's than Montserrat 800's, but it is
   verified on the label frames before the full check.
+- s198: the things-gate offline replica (scripts/t15t-things.py) uses a BOX downscale to 20x20,
+  not LANCZOS (the alike replica's filter); calibrated against the s198 check's house lines
+  within 1-2 points on every share. LANCZOS moved cluster centres off the gate's.
+- s198: house/bauble/beanie tones are tuned with per-material shadefill levers (fillT/fillCol,
+  noCut) instead of touching the film's light rig: the rig is shared with every other gate
+  (backdrop, colour, soft, trees) and the house alone needed a gentle lit/shade range and a
+  pale-in-shade cuff.
+- s198: house alike ~11.1 is accepted as a miss for now: the one lever that helped alike
+  (darker house snow) added a `things` line (EXTRA #803b2b) and things has zero slack
+  elsewhere (snowman 3 + bauble 4 lines), so the 0-line snow tone (#b0a9be) won.

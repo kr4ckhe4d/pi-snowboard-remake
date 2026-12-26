@@ -2107,7 +2107,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   no regression (no src change). (c) confirmed this session: fresh full check out/check-t15zb3-
   s196.log - things 12/12, behind 1/62, extra 0, front 1/259, errors none, fail set IDENTICAL to
   s194 (7, all other tasks'), 58 PASS. Do NOT re-solve f399 or retype the group (see decisions s196).
-- [~] **T15t The eight things and the lettering.** (s197 PARTIAL: lettering swapped to Liberation Sans Bold and committed (508bdee); offline alike replica built+calibrated; house rebuilt once, UNVERIFIED beyond object-sheet smoke - see handoff)  (added from outside the loop by Claude) The things carry the names, the eye
+- [~] **T15t The eight things and the lettering.** (s198 PARTIAL: house v2 + bauble v1 + beanie v1 committed; `things` PASS 10/12 and `labels` PASS (weakest x0.51, margin 0.01); `alike` still 7 of 8 miss - beanie 6.31 PASS, house 11.15, bauble 13.5, the rest at their s197 medians; offline things-gate replica scripts/t15t-things.py calibrated; see handoff for the per-thing levers and work order)  (added from outside the loop by Claude) The things carry the names, the eye
   goes there first, and beside the original they are still plain. New line `alike`: every thing is scaled to its own box and
   compared with the original's cell by cell (small shifts are allowed); it names the worst places with both colours. Today
   0 of 8 pass, 6 of 8 are wanted; a rough snowman with the proportions below went from 14.2 to 10.7. The numbers are percent of the thing's own
