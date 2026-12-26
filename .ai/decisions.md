@@ -4338,3 +4338,16 @@ S14 f477 row width -> T21 review.
   session's only work on it is the tick.
 - Gotcha found: `film.mjs eval "<js>"` needs ONE expression; wrap multi-statement js in
   `(() => { ... })()` (top-level const/return throws SyntaxError).
+
+## s227 - T18b ticked (bookkeeping, no code change)
+- T18b's Done-when was verified s212-s214 (gates + five sheets) and s226 (S12 sheet + full check);
+  this session only the tick was left. Confirmed out/check-t18h2.log: 66/67 PASS, the only FAIL is
+  `colour` with its single pre-existing cell f49 17.1 vs 17 (mean 9.1 <= 10); commit 27fece2
+  touched .ai files only (code unchanged since fe77561), so the log is valid for the current tree.
+- No fresh check run: two `node tools/film.mjs check` processes were live in /tmp copies (verified
+  via /proc/<pid>/cwd) - starting a third Chrome here risks GPU contention - and the T18b note
+  explicitly allows confirming the existing log. Decided: use the log, tick, end the session
+  (one task per session; T18c is next session's first pick).
+- Session order note: T15n2 (line ~1761) is [~] but BLOCKED - its Done-when needs `colour`, whose
+  only failing cell is f49 = T18c's (S02 left glow hedge). T18 (parent) stays [~] until T18c,
+  T18g, T18e land. T18b was the first actionable [~] pick.
