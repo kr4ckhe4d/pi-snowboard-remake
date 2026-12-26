@@ -5545,3 +5545,25 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   the six B rows re-looked because the wreath changed in s298, 528C/532C/594C this session, A rows and the
   other C rows code-unchanged since their s295-s297 looks). Residuals moved to T58 (house+stocking mid-leg
   path) and T59 (wreath map-distance look); the accepted-looks list keeps the rest.
+
+## s300 T58: the house/stocking mid-leg path - levers tried and chosen
+- Measured (probe2, visibility-respecting walk): the gate (banner2027) matches keys at 526/534/537/540/546/550/554
+  (d <= 11 px), so the climb camera is consistent with the gate; the presents are NOT: house foot dy +64 (532, vs the
+  original's brown-wall mask 353-506), +45 (534 keys), +8 (537), +7 (540), -6 (546); stocking foot +26 (534); the
+  errors decay to ~0 at 553/554 where everything matches S17's keys. Ridge dy is larger than foot dy (house ridge +88
+  at 532, top d +87 at 534): our gable reads ~20% short at 534-540 and ~7% short at 546-554 vs keys.
+- Rejected levers (three+ attempts, logged per AGENTS): (a) camera pos/look retune at 526-540 - the gate boxes at
+  526/531/534+ constrain it and the gate's own place/scaleRoot tracks would have to be re-solved in the same breath;
+  a height error moves the near gate ~12x more than the presents, no single (h, pitch) split fixes both; (b) a world
+  -Y offset on the house/stocking - lifts them off the snow, the sits gate and the touch gate measure the foot;
+  (c) uniform ridge raise in the house map model - the 534 shortfall (+42 px) and the rest shortfall (+6 px) imply
+  ridge raises of 39 vs 13 model units, inconsistent; the 534-540 height gap is a projection/keys looseness, not one
+  proportion; (d) grooves as a camera fiducial - the shadow mask is too noisy (trees/gate/shadow all match);
+  (e) gating the house show before 534 - closed in s299 (the original shows the house at 532).
+- CHOSEN (local, testable, meets the done-when which asks dy): a decaying placement track on house and stocking in
+  s16.js - a -z offset (away from the camera, raises the foot on screen without leaving the snow) with the x scaled by
+  the depth ratio so the screen-x clipping at the left frame edge is unchanged, decaying to the constant place by
+  546-554 so S17's seam and the resting match are untouched. First-guess offsets from the foot dy / depression-angle
+  maths, to be iterated once on stills. Residual accepted and logged: the house ridge still reads ~30-40 px low at
+  532-534 after the foot lands (gable projection, not placement); the stocking's cuff cup vs the original's tag card
+  above the cloth at 528 is an orientation residual of the map stocking model (T54 family), not a place error.
