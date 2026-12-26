@@ -958,22 +958,6 @@ export function unifyRider(rider, camPos, chestDeg, follow) {
   else { leg = legMax; X = _w7.copy(P); } // legs straight, head as close as the ray gets
   const u = _w8.subVectors(X, M);
   if (u.lengthSq() < 1e-10) u.set(0, 1, 0); else u.normalize();
-  // T15v2/T15w: in the air spins the rider is glued to the board - the jacket's axis follows the
-  // board's deck normal (boardY) instead of staying on the camera ray, so the legs gate's q2
-  // (hem->boots vs board upright) does not spike when the board rolls to show its top deck (f348).
-  // follow (0..1) is 1 only inside the spin window; every other frame keeps the camera-ray axis.
-  // The head stays on its line of sight (its place in the picture does not move); only the jacket
-  // tilts, the neck taking up the difference.
-  if (follow > 0) {
-    rider.board.updateWorldMatrix(true, false);
-    const bu = _w13.setFromMatrixColumn(rider.board.matrixWorld, 1).normalize();
-    const ang = Math.acos(Math.max(-1, Math.min(1, u.dot(bu))));
-    const ax = _w14.crossVectors(u, bu);
-    if (ang > 1e-6 && ax.lengthSq() > 1e-12) {
-      _uq.setFromAxisAngle(ax.normalize(), follow * ang);
-      u.applyQuaternion(_uq);
-    }
-  }
   // the jacket's left-right axis along the boot line, perpendicular to the jacket's axis
   const x = _w9.subVectors(midR, midL);
   x.addScaledVector(u, -x.dot(u));
@@ -985,6 +969,28 @@ export function unifyRider(rider, camPos, chestDeg, follow) {
   _uq.setFromRotationMatrix(_um);
   // the old (boot-line) basis in world: the head keeps its world rotation from here
   _uq4.copy(_uq);
+  // T15v2/T15w: in the air spins the rider is glued to the board - the jacket's axis follows the
+  // board's deck normal (boardY) instead of staying on the camera ray, so the legs gate's q2
+  // (hem->boots vs board upright) does not spike when the board rolls to show its top deck (f348).
+  // follow (0..1) is 1 only inside the spin window; every other frame keeps the camera-ray axis.
+  // The head keeps the ray basis stored above (its place AND its orientation in the picture do not
+  // move); only the jacket, hips and boots side of the rig tilt, the neck taking up the difference.
+  if (follow > 0) {
+    rider.board.updateWorldMatrix(true, false);
+    const bu = _w13.setFromMatrixColumn(rider.board.matrixWorld, 1).normalize();
+    const ang = Math.acos(Math.max(-1, Math.min(1, u.dot(bu))));
+    const ax = _w14.crossVectors(u, bu);
+    if (ang > 1e-6 && ax.lengthSq() > 1e-12) {
+      _uq5.setFromAxisAngle(ax.normalize(), follow * ang);
+      u.applyQuaternion(_uq5);
+      x.addScaledVector(u, -x.dot(u));
+      if (x.lengthSq() > 1e-8) {
+        x.normalize();
+        _um.makeBasis(x, u, _w10.crossVectors(x, u));
+        _uq.setFromRotationMatrix(_um);
+      }
+    }
+  }
   // the hips one leg above the middle of the boots; the body origin HIP_Y below them along the axis
   const hip = _w11.copy(M).addScaledVector(u, leg);
   const O = _w12.copy(hip).addScaledVector(u, -HIP_Y * sW);

@@ -2512,3 +2512,10 @@ final fix commit).
   board - --type reads the current boardRoll as the old roll and would double-apply on top of
   session-130 (the session-132 bug). S10's board channels must be typed only from the bc44908
   baseline, and only after the rig fix makes the spin rolls legs-legal.
+
+- session 134: f348 follow window kept at [346,360] (jacket glued to the board through the whole
+  spin, q2 ~0) over [351,360] (original upright at 347-350 but q2 50.4 and a disconnected jacket at
+  f348 - both measured; [346,360] has the legs margin and reads coherent). The upright-at-348
+  mismatch is the ray rig's head placement, handed to T15w, not solved here.
+- session 134: head keeps place AND world orientation during the follow tilt (`_uq4` captured before
+  the tilt) - tilting the head with the body cost the skin gate (cheek median 13 apart) in run1.

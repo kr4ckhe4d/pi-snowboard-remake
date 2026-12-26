@@ -1321,7 +1321,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   sharp furrow colour) - no new failing line. smoke-lean-s130-run1: 2/60 misses as predicted. Sheets moments-
   rider-1.jpg (f90/f204/f342/f348) looked: board on the snow (f348 in the jump window) with its top deck showing,
   never the underside standing in the air. Solver and typed tracks committed.
-- [~] **T15v2 The last lean misses and the S07 edge frames.** (added session 130) T15v passes every gate but two key
+- [x] **T15v2 The last lean misses and the S07 edge frames.** (added session 130) T15v passes every gate but two key
   frames still miss `lean` and S07 keeps three `ground` edge misses: f90 (S04, err 16 - remake +12, original +28,
   one degree over the limit) and f348 (S10, err 35 - remake -16, original +19; inside the jump window 346-360 where
   the raw-rate cap is 45, so a bigger roll is legally possible), plus ground edge 40-69 at f198/f200/f202 (S07, the
@@ -1370,6 +1370,16 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   legs and it edits unifyRider). Next session: do T15w's body-derivation work (head/chin + body-follows-board
   during 346-360), which resolves f348 and lets T15v2 be ticked [x]; do NOT re-run --type (S10 must stay
   session-130 until the body follows the board).
+  NOTE session 134 DONE: the body-follows-board rig fix landed (unifyRider 4th arg `follow`,
+  capybara.js: the jacket axis tilts toward the board deck normal AFTER the head's ray basis `_uq4`
+  is captured, so the head keeps its place AND orientation; main.js: follow=1 only for S10 346-360).
+  New solve typed on bc44908 (`--type`), s04/s07 reproduced, only s10.js differs from session-133.
+  check out/check-t15v2-s134-run3.log: lean PASS **0/60** (f348 see +16.8 vs +19), ground PASS 2/242,
+  legs PASS 1/517 (f516), side/slope/steady/stance/boots/deck/skin/posture/chest PASS; the 11 fails
+  are EXACTLY the baseline set - no new failing line. Sheets moments-rider-1.jpg (f90 f204 f342 f348)
+  looked at: top deck at f90 and f348 as in the original. Residual: at f348-350 the remake's body
+  rolls with the board (27 deg) while the original stays upright - the ray rig's head placement tilts
+  the whole upper body there; T15w owns that (its done-when covers face/portrait/posture).
 - [ ] **T15w The head: his face, its size and where he looks.** (added from outside the loop by Claude) The eye goes to his face
   first and nothing measured it until now. New line `portrait`: the head is scaled to its own box and compared with the
   original's cell by cell; you have 13.4, the trial 10.3, wanted 11.2. `face` is stricter (the T within 0.13 of the head box, 15
@@ -1399,6 +1409,12 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   spiking the legs q2 (see T15v2 session-133 note and handoff). Until then S10 stays session-130 (f348 is
   the 1 lean miss). Do the unifyRider body-derivation change here, then re-probe q2 at f347-350/f361-364 and
   re-type S10's spin rolls (solve-lean --type needs the bc44908 baseline for S10's board channels).
+  NOTE session 134: the body-follows-board fix HAS LANDED (unifyRider `follow` arg, S10 346-360;
+  head keeps place AND orientation - the ray basis `_uq4` is captured before the tilt). S10's new
+  spin rolls are typed. T15w now starts at the head/portrait work (face, gaze, size,
+  jacket-over-chin). Residual it inherits: at f348-350 the ray rig tilts the whole upper body ~27-48
+  deg while the original stays upright (reference 347/348/350) - the head-on-ray placement is the
+  cause; fix it inside unifyRider's head derivation without moving the head's screen place.
 - [ ] **T15x Mittens, boots and the top of the board.** (added from outside the loop by Claude) These bullets of T15q had no number
   and were left out. hw = the head's width.
   - Mittens: the rounded ends of the sleeves in the jacket's own colour, 0.17 hw wide (`build` measures them now: 0.13 to 0.23; yours
