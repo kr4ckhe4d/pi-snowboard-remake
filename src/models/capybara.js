@@ -23,7 +23,10 @@ const C = {
   // original's hood reads a light blue where the remake read dark indigo); the jacket keeps the
   // old value (cloth gate) and the skin hood median has ~9 Lab of headroom under 12
   hood: "#2e3362", jacket: "#242955", jacketDark: "#262440", face: "#7a514c", muzzle: "#482c29",
-  pants: "#efe6d8", pad: "#f6efe3", rib: "#d9ceba", boots: "#182545", bootLite: "#5467a5",
+  // T29: sun.shadow.intensity 0.5 (soft gate) lifted the rider's self-shadowed lower legs; the
+  // cream trouser rendered #d7ccc3 vs the original's grey-pink #a49393 (21 apart). Render tracks
+  // albedo x~0.90 in sRGB, so the cream was pulled to a grey-pink that renders ~#bda8a2 (8.8 apart).
+  pants: "#b9a9a5", pad: "#bfb0ab", rib: "#a2958f", boots: "#182545", bootLite: "#5467a5",
   sole: "#23262c", board: "#6e1743", gold: "#c9a468", silver: "#dfe3e9", zip: "#cfd6dd",
   white: "#f2f4f6", ear: "#3f271e", tuft: "#38211a", goggle: "#eef3f8", lens: "#4a4452",
   dash: "#4a3a30", carve: "#331e2a", cyan: "#35e0e8",

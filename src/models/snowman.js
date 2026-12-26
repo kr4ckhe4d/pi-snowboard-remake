@@ -86,7 +86,7 @@ export function makeSnowman() {
   p.add(crown, brim, pom);
 
   // scarf: a thick knitted wrap plus a fringed end hanging to the picture-right with a snowflake
-  const knit = snowKnit(toTexture(knitCanvas(41, { hi: "255,30,50" })));
+  const knit = snowKnit(toTexture(knitCanvas(41, { base: "#7c364f", hi: "255,30,50" })));
   // T14b: the original's scarf is a THICK band about 1.5x as high as the word so the whole name
   // sits on crimson, not half on the white belly (a pale lower half reads as no contrast).
   // T15t s202: the scarf was a 23%-of-box band at 30-53% where the original's is 17% at 46-63%:
@@ -97,7 +97,7 @@ export function makeSnowman() {
   p.add(scarf);
   const tc = makeCanvas(128, 256);
   const tg = tc.getContext("2d");
-  tg.drawImage(knitCanvas(41, { hi: "255,30,50" }), 0, 0);
+  tg.drawImage(knitCanvas(41, { base: "#7c364f", hi: "255,30,50" }), 0, 0);
   drawSnowflake(tg, 64, 84, 32, "rgba(255,255,255,0.9)");
   const tail = new THREE.Mesh(
     new THREE.BoxGeometry(0.11, 0.3, 0.018),
