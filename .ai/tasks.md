@@ -3028,7 +3028,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   pre-existing colour f49 17.1 vs 17 (mean 9.1, T18c's cell): forest weakest 0.77, skyline PASS all
   14, stay 1 miss (the dome's sink at f404, cap 2), errors none, player 60, repeat 0.00 - the same
   passing set as the session-start check (out/check-t18h.log).
-- [~] **T41 Shot 12 is the map's hill, 1 of 2: a second camera, the presents, the trees, the shade.** (s262: VERIFICATION PASS 1 - check r1 66/67 with the shade band two times too wide (S12 colour 6.0); scene.js shade edge shifted -1.6 + multiplier (0.32 0.42 0.58) -> check r2 S12 colour 4.2, shade/soft/pines all improved, behind 4->2/62 via the 160 m clamp for ray-missing presents (hillview.js); s12.js crouch 454 0.9->0.78 for the feet fail; done-when frames 393/399/414/420/426 looked at and matched. LEFT: check rerun after the crouch edit, dw405/dw435/dw444/dw454 looked at, strip S12, S12 snow solver. (s261: THE WIRING IS DONE - scene.js forest uniforms (uForestH/uForestOn/uForestEW + the shade GLSL after the T15n block), main.js hill block + hillScale in the scale/cloth/reset loops + tr(sunShadow) + window.__hill, background.js hill trees/domes built by group and moved by updateHillDecor, background-data.js S12_TREES/S12_HILLS deleted, s12.js hillView + new 399/450/454 cam keys + sunShadow track + place/scale/groove deleted. The page loads clean at S12 and a f426 still renders the hill: 67 trees, 5 domes, house at the rule place (-1.8,-20.78), forest shade visible left. NOT yet verified: full check, S12 colour <=5, the nine done-when frames beside the original, strip S12, the S12 snow solver. s260 wrote hillview.js (node-verified); s259 verified the rule offline.) (added from outside the loop by Claude, 26 December; the numbers were tried together, the code is yours to write; with T42 the
+- [x] **T41 Shot 12 is the map's hill, 1 of 2: a second camera, the presents, the trees, the shade.** (s262: VERIFICATION PASS 1 - check r1 66/67 with the shade band two times too wide (S12 colour 6.0); scene.js shade edge shifted -1.6 + multiplier (0.32 0.42 0.58) -> check r2 S12 colour 4.2, shade/soft/pines all improved, behind 4->2/62 via the 160 m clamp for ray-missing presents (hillview.js); s12.js crouch 454 0.9->0.78 for the feet fail; done-when frames 393/399/414/420/426 looked at and matched. LEFT: check rerun after the crouch edit, dw405/dw435/dw444/dw454 looked at, strip S12, S12 snow solver. (s261: THE WIRING IS DONE - scene.js forest uniforms (uForestH/uForestOn/uForestEW + the shade GLSL after the T15n block), main.js hill block + hillScale in the scale/cloth/reset loops + tr(sunShadow) + window.__hill, background.js hill trees/domes built by group and moved by updateHillDecor, background-data.js S12_TREES/S12_HILLS deleted, s12.js hillView + new 399/450/454 cam keys + sunShadow track + place/scale/groove deleted. The page loads clean at S12 and a f426 still renders the hill: 67 trees, 5 domes, house at the rule place (-1.8,-20.78), forest shade visible left. NOT yet verified: full check, S12 colour <=5, the nine done-when frames beside the original, strip S12, the S12 snow solver. s260 wrote hillview.js (node-verified); s259 verified the rule offline.) (added from outside the loop by Claude, 26 December; the numbers were tried together, the code is yours to write; with T42 the
   colour difference of S12 falls from 9.7 to 3.5) In the original, shot 12 looks down on the SAME hill as the closing map: the same presents at the same places, the same winding track, the same trees, the same shade of the forest.
   Look at f396 f405 f414 f426 f435 f450 large beside the original: today your presents stand elsewhere, the trees are a wall across the top and a pale line crosses the picture.
   - THE HILL has the coordinates of the closing map (x z on the snow). THE HILL'S CAMERA exists only as numbers: opening angle from top to bottom 62.16 degrees, standing at x z, h above the hill, looking down by `pitch` and turned
@@ -3065,6 +3065,14 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   - I changed one rule of `check`: `stay` leaves S12 out, because there the trees move with the hill.
   Done when: `check` passes everything it passed before; the colour difference of S12 is at most 5; f393 f399 f405 f414 f420 f426 f435 f444 f454 looked at large beside the original: every present within a finger's width of its
   place, the trees on the right sunlit green under thick snow without balls, from f417 on long soft shadows from the left, the domes behind the trees, no pale line; `strip S12` runs evenly, nothing jumps or pops up.
+  NOTE session 263: DONE - check r3 and r4 both 67/67 (out/check-t41-r3.log, out/check-t41-r4.log), S12 colour 4.2
+  (<=5), feet back to 7/95 after the crouch 0.78, behind 2/62; the nine done-when frames looked at large (393/399/414/
+  420/426 in s262, 405/435/444/454 in s263: presents within a finger's width, right trees sunlit green without balls,
+  domes behind the trees at 454, no pale line); `strip S12` looked at and runs evenly; S12's snow field zeroed to
+  factors 1 and the solver run three rounds (S12 cells 2.92, out/solver-s263.log) then the final check 67/67 with
+  S12 colour 4.2 and the colour mean 6.8 unchanged. Residuals found in the look and handed on: the grey contact-ring
+  slab at the house foot under the high camera (new T47), the thin dark line right of the rider at 414-450 (T42's
+  track) and the unlit wreath/stocking ribbon text reading too legible beside the original's plain ribbon.
 - [ ] **T42 Shot 12, 2 of 2: the track, his way behind the house, the powder, two shadows.** (added from outside the loop by Claude, 26 December; the numbers were tried together, the code is yours to write) Look at f402 f408 f417
   f429 f432 f438 f447 large beside the original.
   - TRACK: a band painted on the snow of the hill. Its middle runs smoothly through these spots x z: -0.27 10.12 | 0.02 10.34 | 0.28 10.52 | 0.37 10.72 | 0.33 10.95 | 0.24 11.23 | 0.03 11.47 | -0.31 11.7 | -0.72 11.9 | -0.96 12.05
@@ -3160,6 +3168,18 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   (Claude, 26 December 18:15, S16, first frames: at f528 the original's cloth reaches from edge to edge of the picture, y 280 to 552, no posts in sight, letters matt gold, and the presents stand
   above it; yours lies higher, y 128 to 379, with white letters. From f534 on the two agree well.)
   Done when: as T19.
+- [ ] **T47 The contact ring at a thing's foot reads as a grey slab under S12's high camera.** (found in s263 while
+  looking at the T41 done-when frames) The ring (`lips` in src/main.js: a clone of the ground material with vertex
+  colours) draws as a flat grey-blue plate flanking the house foot in S12 (f444 still at (360,696) reads (119,122,146)
+  against snow (188,181,193) either side; hiding the vertex-coloured mesh at (-1.6,0,-20.4) removes it; hiding the
+  ground mesh flattens the pixel; NOT a shadow - every directional light's shadow.intensity pinned to 0 leaves it; NOT
+  the forest / contact / T15n / field / lump / bump / grain shader blocks - onBeforeCompile patched to switch each off
+  leaves it unchanged). The low cameras of S13 and before see the ring edge-on, so it never showed until T41's high
+  S12 camera; the original shows a clean white snow skirt there (reference/frames/444.jpg). The ring geometry and
+  material are shared by every shot and the sits/touch/alike gates ride them: find why the ring's top face reads grey
+  from a high view and fix it without moving any of those lines.
+  Done when: `compare S12` and stills at f435/f444/f454 show a white snow skirt at the house foot like the original's,
+  and `check` still passes all 67 lines.
 - [ ] **T22 Final review.** README.md, credits, `render --samples 48 --side` from the last commit, every acceptance
   check of project.md, all shots and models looked at once more, each element of the table mapped to a frame that
   shows it in the handoff.

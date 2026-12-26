@@ -5010,3 +5010,19 @@ S14 f477 row width -> T21 review.
   looked at. The slender tree silhouettes and the balls question are tree-model residuals
   (T19/T20); FULL_TREES matches (balls visible at 393), so only the four start trees carry
   balls as the task wants.
+
+## s263 (T41 closed)
+- T41 verified closed: check r3/r4 67/67, S12 colour 4.2, strip looked at even, snow solver re-run for S12 from
+  factors 1 (cells 2.92). The nine done-when frames all looked at large.
+- The grey slab at the house foot in S12 (dw435/444/454) is the contact RING (`lips`), not a shadow and not any
+  ground-shader block I could switch off (forest, contact board, contact things, T15n, field, lump, bump, grain -
+  each patched off via onBeforeCompile with no change; all shadow.intensity pinned to 0 with no change; hiding the
+  vertex-coloured mesh at the house foot removes it; hiding the ground flattens the pixel). Shared system, low
+  cameras never showed it -> new task T47, not chased inside T41.
+- The thin dark line right of the rider at 414-450 stays T42's accepted residual; its diagnosis (on the ground mesh,
+  isolated ~6-12 px dip of ~27 L with equal sides, world-continuous, sun ray from it hits nothing, no shader block or
+  shadow causes it) is in the handoff so it is not re-run.
+- The unlit wreath (and stocking) ribbon text reads white-legible in S12 where the original's ribbon is plain;
+  info().glow reads 0 there, so it is the model's unlit text colour from T12/T14, not a T41 reset bug. Residual.
+- S12's snow field was zeroed to factors 1 and re-solved (three rounds, 52 s); the pre-zero field is backed up at
+  out/snow-field-backup-s263.js in case a later session wants the old fit back.
