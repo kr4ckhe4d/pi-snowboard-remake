@@ -4448,3 +4448,21 @@ S14 f477 row width -> T21 review.
   centre of a strip hugging the lathe lies inside the lathe, so the ray hits the jacket first.
   Never judge thin-ribbon visibility by bbox-centre raycasts; use a material override + pixels.
 - Check re-run: 67/67 (out/check-t18g-r4.log). T18g ticked [x].
+
+## s233 - T32 DONE: the gate's posts behind the cloth, S01's trees and domes as the original
+
+- makeBannerPosts rebuilt exactly to the T32 spec (tried in Claude's copy, all gates pass):
+  posts x +-0.80, z -0.056, from the ground to y 1.58, radius 0.030 top / 0.034 foot, #4a2b27;
+  balls r 0.052 at y 1.625 z -0.03 (cloth top is 1.57, so the balls sit right on the upper edge);
+  heaps half sizes 0.21 x 0.07 x 0.17 centred on the snow line (y 0). The model is shared by
+  f57, f504, f511 and the map, which improve too (S15 colour 10.1 -> 9.8).
+- S01 decor: the three small trees the original does not have are OUT ([1.34,-11.4], [-1.0,-11.44],
+  [0.9,-17.5]); the right edge takes the big dark spruce [2.45,-13.5] s 2.5 sx 0.85 dark (nosh kept);
+  the one wide hill [-2.5,-32] s5.5 sy1.9 becomes TWO domes [1.6,-32] s3.4 sy2.4 and [-3.4,-32] s4.2 sy1.8.
+- Check: 67/67 both before (out/check-t32-base.log) and after (out/check-t32-r1.log). Side effects
+  all within budget or improvements: colour mean 9.3 -> 9.2, worst 16.4 -> 16.1; backdrop 62 -> 61;
+  shade S01 miss gone (2 -> 1); track 6 -> 5; spray 1 -> 3 frames over the per-frame field count
+  (cap "3 frames may have more" - PASS); soft f9 fields 12 -> 13 (PASS, cap 10). No FAIL line in
+  either log.
+- The five Done-when stills (f0 f9 f21 f31 f504, 24 samples) looked at large: posts behind the cloth
+  with the balls on its upper edge, cloth ends beyond the posts, no small trees, two domes.

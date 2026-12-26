@@ -17,7 +17,8 @@ const CRIMSON27 = "#200008";
 // T15j batch 2 round 2: the original's digits/line blurred over the cloth read a DESATURATED
 // tan-rose (#b1665f / #a16d53), not saturated yellow-gold; the gold is desaturated toward that.
 const GOLD = "#c99b7e";
-const WOOD = "#6b4a2c";
+// T32: the original's posts are thin red-brown wood behind the cloth, not tan timber
+const WOOD = "#4a2b27";
 
 function digitMesh(year) {
   // white-on-transparent canvas used as map + bump so the glyphs read as raised (bevelled) gold
@@ -80,15 +81,17 @@ export function makeBannerPosts() {
   const g = new THREE.Group();
   const wood = mat(WOOD, 0.9);
   for (const s of [-1, 1]) {
-    // T15d: the original's posts are thin brown wood, not thick gold-class timber
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.040, 1.78, 10), wood);
-    post.position.set(s * 0.95, 0.89, 0);
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), mat(GOLD, 0.4, 0.35));
-    ball.position.set(s * 0.95, 1.82, 0);
-    // a little heap of snow at the foot of each post
+    // T32: the cloth hangs IN FRONT of two thin red-brown posts (x +-0.80, z -0.056) whose ends
+    // reach a little beyond them; the posts rise to just above the cloth's upper edge and the
+    // golden balls sit right on it (ball middle 1.625, cloth top 1.57)
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.034, 1.58, 10), wood);
+    post.position.set(s * 0.80, 0.79, -0.056);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), mat(GOLD, 0.4, 0.35));
+    ball.position.set(s * 0.80, 1.625, -0.03);
+    // a little heap of snow at the new foot, half sizes 0.21 x 0.07 x 0.17, middle on the snow line
     const heap = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 8), mat("#f4f1ea", 0.96));
-    heap.scale.set(1.4, 0.42, 1.2);
-    heap.position.set(s * 0.95, 0.02, 0.02);
+    heap.scale.set(1.5, 0.5, 1.2143);
+    heap.position.set(s * 0.80, 0, -0.056);
     g.add(post, ball, heap);
   }
   return g;

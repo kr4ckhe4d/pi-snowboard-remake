@@ -1,47 +1,46 @@
 # Handoff
 
-## Current state (session 232 end)
+## Current state (session 233 end)
 
-**T18g is [x] DONE and every gate passes: `node tools/film.mjs check` = 67/67
-(out/check-t18g-r4.log).** What s232 did: closed the last T18g item, the "missing" cords - and
-found they were NEVER missing. Both s231 probes were buggy:
+**T32 is [x] DONE and every gate passes: `node tools/film.mjs check` = 67/67
+(out/check-t32-r1.log; baseline out/check-t32-base.log also 67/67).** What s233 did, in order:
 
-1. The two drawcord ribbons exist and draw: BufferGeometry 20 verts each, rendered material hex
-   `#b5bbc0`, `visible=true`, in `furn` with the correct chain (furn pos (0,-0.225,0) -> torso
-   (0,0.225,0) scale ~(1,1.05,1) at f126), projecting ON the chest in all six Done-when stills
-   (f126: cords (333,902)/(410,885) against neck (447,819), hem (509,1026); all six frames in
-   scripts/t18g-cord-frames-eval.js, which seeks with `await F.seek(f/30,{samples:1})` inside one
-   eval). s231's green-override / color filter looked for C.strap's SOURCE hex `#b6bcc2`, which no
-   material renders as (`mat()` converts; the rendered hex is `#b5bbc0`) - it found nothing, exactly
-   the trap my first filter hit; its "world bbox y 1700-1900 below the frame" projection was broken.
-2. Proof by pixels: a temporary MeshBasicMaterial green on the cord strips draws EXACTLY on the two
-   pale vertical bands flanking the zip at f126 (out/cord-green2.png). Reverted; tree byte-identical
-   to r3 (git diff empty). 48-sample crops of all six stills (out/cord-39.png, -47, -126b, -222,
-   -345, -504) show zip ladder+puller, cords, pocket zips+pullers, boot straps+buckles and closed
-   hem as clean flat shapes in every one. NO geometry change was needed or made.
-3. Check re-run 67/67 (out/check-t18g-r4.log), T18g ticked, decision logged (s232).
-
-Diagnostics on disk (keep): scripts/t18g-cord-diag-eval.js (parent chain + world bbox + screen
-projection + raycast; needs `rc.camera = camera` or the withLabel Sprites throw),
-scripts/t18g-cord-diag2-eval.js (furn child inventory), scripts/t18g-cord-frames-eval.js (cord
-projections over the six frames).
+1. `makeBannerPosts` (src/models/banner.js) rebuilt to the T32 spec: posts x +-0.80, z -0.056,
+   from the ground to y 1.58, radius 0.030 top / 0.034 foot, WOOD now #4a2b27; balls r 0.052 at
+   y 1.625 z -0.03 (cloth top is 1.57, balls sit right on its upper edge); heaps half sizes
+   0.21 x 0.07 x 0.17 centred on the snow line (y 0). The model is shared by f57, f504, f511 and
+   the map (S15 colour 10.1 -> 9.8). Before: thick tan posts at +-0.95 rising ABOVE the cloth with
+   the balls over it - the original hangs the cloth IN FRONT of thin red-brown posts.
+2. S01 decor (src/shots/s01.js): the three small trees the original does not have are OUT
+   ([1.34,-11.4], [-1.0,-11.44], [0.9,-17.5]); the right edge takes the big dark spruce
+   [2.45,-13.5] s 2.5 sx 0.85 dark (nosh kept); the one wide hill [-2.5,-32] s5.5 sy1.9 became TWO
+   domes [1.6,-32] s3.4 sy2.4 and [-3.4,-32] s4.2 sy1.8.
+3. Five Done-when stills (f0 f9 f21 f31 f504, `still ... --samples 24`) looked at large: posts
+   behind the cloth with the balls on its upper edge, cloth ends beyond the posts, heaps at the
+   feet, no small trees, two domes, big dark spruce at the right edge.
+4. Check 67/67 with side effects all improvements or inside budget: S01 colour 14.1 -> 13.2,
+   mean 9.3 -> 9.2, worst frame 16.4 -> 16.1, backdrop 62 -> 61, shade S01 miss gone, track 6 -> 5;
+   spray 1 -> 3 frames over the per-frame field count (cap "3 frames may have more" - PASS);
+   soft f9 fields 12 -> 13 (PASS, cap 10). No FAIL line in either log.
 
 ## Next session, in order
 
-1. **T32 The gate and the first shot** - the first `[ ]` task in file order, then T33 (S02's sun /
-   snow / leg shadows), T34 (the sky by its four corners), T35 (the trees' last pass), T36
-   (trousers-to-boots + snow rings). Claude tried T32-T36 TOGETHER in a copy of 054c4df: 67/67,
-   mean colour 8.6. Take them ONE per session, in order.
+1. **T33 Shot 2: the sun, the snow and the shadows of his legs** - the first `[ ]` task, then T34
+   (the sky by its four corners), T35 (the trees' last pass), T36 (trousers-to-boots + snow rings).
+   Claude tried T32-T36 TOGETHER in a copy of 054c4df: 67/67, mean colour 8.6. Take them ONE per
+   session, in order. T32 is now done in src/, so the remaining four are the copy's other deltas.
 2. Then **T18e** (closing map trail + left tree column), **T19-T21** reviews, **T22** final
    (goal_complete only when every acceptance check passes in that session).
-3. NOTE: the s231 neck-tube flap (capybara.js updateNeckTube) is NOT in Claude's T32-T36 copy. If
-   any of T32-T36 touches the rider or the neck, re-verify one joined frame afterwards with
+3. NOTE: the s231 neck-tube flap (capybara.js updateNeckTube) IS in the tree. If any of T33-T36
+   touches the rider or the neck, re-verify one joined frame afterwards with
    `node tools/film.mjs eval "$(cat scripts/t18g-joined-all-eval.js)" --t 0` (~100 s; expect
    {total 259, bad 3: f194 0.55, f196 0.58, f348 0.56, cap 5}).
 4. Optional polish from s229: per-shot shade colour for the S01/S05 b misses; the S02 disc place.
 
 ## Failed / closed levers (do not retry blind)
 
+- s233: T32's spec is typed and verified; do not re-derive the post numbers - they are the
+  outside trial's, in units of makeBannerPosts (cloth 1.81 wide, middle y 1.36).
 - s232: the cord "invisibility" is CLOSED - it was a probe bug, cords draw fine; do not reopen cord
   geometry or offsets. A raycast through a curved ribbon's world-AABB centre MISSES the ribbon (the
   AABB centre of a strip hugging the lathe lies inside the lathe) - never judge ribbon visibility
@@ -68,7 +67,7 @@ projections over the six frames).
 ## Measurement loop (carry forward)
 
 - `node tools/film.mjs check` authoritative, ~2 min, foreground, timeout 300, write to
-  out/check-*.log (latest: out/check-t18g-r4.log, 67/67). OTHER SESSIONS run checks in /tmp COPIES
+  out/check-*.log (latest: out/check-t32-r1.log, 67/67). OTHER SESSIONS run checks in /tmp COPIES
   and commit here: `pgrep -fx "node tools/film.mjs check"` first and check /proc/<pid>/cwd; never
   run two in THIS folder; re-read git log AND the task texts after every commit batch.
 - Joined-gate iteration WITHOUT a full check: `node tools/film.mjs eval "$(cat
@@ -77,7 +76,8 @@ projections over the six frames).
   expression; `--t` seeks first; a probe's own seeks inside are `await F.seek(f/30,{samples:1})`.
 - `CLOTH=1 node tools/film.mjs check` prints the board line/left/side numbers and the things' line.
 - `node tools/film.mjs still fN --samples 4` (arg needs the f prefix; writes shots/still/NNNN.jpg
-  4 digits); the film is 30 fps - f126 is t=4.20, do not assume 24.
+  4 digits); the film is 30 fps - f126 is t=4.20, do not assume 24. `still` accepts several f
+  args in one call.
 - `strip S03`; `compare S03 [--zoom rider]`; `object gift|tree|...`;
   `eval "<js>" --t 2.0` (eval argument must be ONE expression - wrap multi-statement js in
   `(() => { ... })()` or `(async () => { ... })()`); eval returning a string prints it RAW - a
@@ -128,7 +128,7 @@ projections over the six frames).
 - Tree model: recipe in tasks.md T18a + outside a-d notes are the CLOSE spec; spruce firTip/quarter/
   notch pin the CLOSE model; fir albedo #8d918a and rims 2.9 are CLOSE-look gate loads. The spruce
   gate's snow quarters are AT their floors (0.30/0.26); treat any darkening of tree snow as a spruce
-  fail.
+  fail. T35 will change baubles/cushions/needles-per-shot - re-check spruce/pines/streaks/forest after.
 - Stocking cuff luminance + S08 default sun + multiplier 1.4 + knit fill pair load-bearing for
   labels/things; THE CUFF ALBEDO IS PINNED AT #c9b0b6.
 - Wreath/bauble look residuals in decisions s203 (do not reopen bauble band POSITIONS).
@@ -149,7 +149,8 @@ projections over the six frames).
   over 720x1280; PIL sky masks (B-R>14) LEAK into shaded white domes - trust check.json for gate
   conventions. The shade gate's per-shot b is the mean b* of the darkest tenth CELLS - it mixes the
   shade colour, the contact-shade colours and tree bands, so one global colour cannot fit all shots.
-- colour gate: worst frame is f0 (16.4, limit 17); do not "clean up" S02 snow brightness.
+- colour gate: worst frame was f0 (16.4) until T32 moved it to f49 (16.1); limit 17 - do not "clean
+  up" S02 snow brightness.
 - T18g specifics (all verified, do not reopen): the JOINED probe inks head RED / body BLUE and
   measures the union run between head middle and hem; head-set includes hood, rim tube, face,
   muzzle, carve shell, eyes, ears, tuft, cups, rings, goggle rim, stubs, lens. `furn` must stay in
@@ -162,15 +163,18 @@ projections over the six frames).
 - Skin gate SPOTS are offsets from the T anchor in head-box fractions: hood [0.04,-0.53], face behind
   lens [0.04,-0.27], cheek [-0.2,0], muzzle [-0.09,0.1], T [0,0.13] - keep those surfaces where they
   are after any head reshape.
+- Banner extras (posts/balls/heaps) are NOT measured (cloth only); they are shared by every shot and
+  the map - a change there moves S01/S02/S15/S16/S17 at once (T32 relied on that: "they get better
+  too").
 
 ## Blocked / not to re-prove (carry forward)
 
 - S12 banner2026 f399 (9% off) accepted permanent residual of `behind`. S12 dome residuals ACCEPTED
   (decisions s225). The dome is DONE and verified - do not reopen it.
 - T15n2 `colour` blocked on f49 for sessions 158-228; T31 fixed it, T18c's shade kept it fixed
-  (r4: mean 9.4, worst f0 16.4). Do not re-prove the old f49 blocker.
+  (s233: mean 9.2, worst f49 16.1). Do not re-prove the old f49 blocker.
 - S03 f51 / S04 f114-119 sky-low backdrop misses are azimuth-mixed moments - inside the backdrop
-  budget (65 of 359, cap 71). Do not chase.
+  budget (61 of 359 now, cap 71). Do not chase.
 - T15t residuals and label-gate gotchas: decisions s200-s203; T29 close s206; T17 music s207; T18
-  review + face fix s208; T18a tree rows s209; s210-s231 in decisions.md; s232 = T18g DONE (the
-  cords were a probe bug, never a geometry bug).
+  review + face fix s208; T18a tree rows s209; s210-s232 in decisions.md; s232 = T18g DONE;
+  s233 = T32 DONE.
