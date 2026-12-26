@@ -4749,3 +4749,29 @@ S14 f477 row width -> T21 review.
   tolerates it (place miss budget, extra only catches extras); logged as new task T40. The foreground
   dents read softer than the original's in f200/f370 - the grain and lump amplitudes are the task's
   own numbers; left as is.
+
+## s248 (glint fix from Claude, then T38)
+- Claude (outside the loop) found the s246 world-disc glints read as rows of short flat dashes up
+  close (f9 f200 f370, 16 samples): a disc lying on the snow is torn apart by the lens blur because
+  the snow is off the focused plane and every sample draws its disc at its own lens parallax. His
+  fix, implemented in src/scene.js and committed dc0176c: ONLY the glint's world point goes through
+  the unshifted pair uLensPV; the pixel being drawn is this lens sample's own vClip/w (the shifted
+  projection). Every sample then lights the same picture pixels -> one sharp round dot. The s243
+  version's mistake was sending BOTH the glint and the snow under the pixel through the lens middle.
+  Verified: f9/f200/f370 16 samples, lower half 2x - single round dots 2-8 px (f370 clean rect: 32
+  round components, 0 dashes); check 67/67, snow x1.48 (in band x0.4-x2.5), colour 7.5/14.7,
+  spray 3/20, backdrop 37/359 - nothing that passed fails.
+
+## s248 (T38 reconnaissance - plan only, no code yet)
+- T38 read in full (tasks.md): LIGHT constants for S16+S17 (sun (-9.4 6.4 3.0) 3.487 #ffdec9,
+  fill (1.5 4 9) 1.10 #fff0e6, sky 0.479 #70b1ff, hemi 0.504 #85bfff over #77a5dc, amb 0.148
+  #9ed2ff, sunShadow 0.95 + skyShadow 0.3, sun wobble 0.09), the 73-entry tree list with the
+  lean rule, and the map tree's own look. Plan formed (handoff "Next step"): a shared
+  src/shots/map-trees.js unprojects the pixel list with S17's resting camera and builds the
+  decor entries + lean quaternions; tree.js gains a "map" look + mapTreeGeometry(); main.js
+  decorGroup gains look "map" (geometry key includes the b flag), a sy scale field and a
+  per-frame lean update (factor = clamp((pitch-30)/38.8, 0, 1) from mod.cam, S17 = 1);
+  film.js's sun wobble 0.021 becomes a shot value. NOTHING WRITTEN YET - the session ended at
+  reconnaissance (context full), so the next session writes the code from the handoff plan.
+- S17 resting camera for the unprojection: pos [0, 22.15, 26.5], look [0, 12.83, 22.88],
+  fov 40.85 -> f = 640/tan(20.425 deg) = 1718.7 px; pitch 68.8 deg (the lean's full point).
