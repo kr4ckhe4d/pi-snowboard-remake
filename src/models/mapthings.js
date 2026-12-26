@@ -279,14 +279,15 @@ function giftModel() {
     const lm = mesh(lg, mat);
     lm.scale.set(hl, hw * 1.25, hw * 0.7);
     lm.rotation.z = a;
-    lm.position.set(dx * hl * 0.55, 34 + dy * hl * 0.55, 0);
+    // s296: the loops stood on the knot and merged into one blob at map view; push them out
+    lm.position.set(dx * hl * 0.78, 34 + dy * hl * 0.78, 0);
     box.add(lm);
     const fg = new THREE.SphereGeometry(1, 10, 8);
     paint(fg, () => [58, 0, 6]);
     const fm = mesh(fg, mat);
     fm.scale.set(hl * 0.5, hw * 0.5, hw * 0.3);
     fm.rotation.z = a;
-    fm.position.set(dx * hl * 0.4, 34 + dy * hl * 0.4, hw * 0.6);
+    fm.position.set(dx * hl * 0.55, 34 + dy * hl * 0.55, hw * 0.6);
     box.add(fm);
   }
   const kg = new THREE.SphereGeometry(3.5, 12, 10);
@@ -337,9 +338,11 @@ function snowmanModel() {
   const ring = new THREE.CylinderGeometry(13.6, 13.9, 7.6, 24, 1, true);
   paint(ring, (nx) => side3([160, 6, 44], [132, 4, 38], [80, 0, 30], nx));
   scarf.add(mesh(ring, mat));
+  // the end hangs in FRONT of the body on the right, from y 23.5 down to 3 (the table) - it was
+  // inside the scarf group at a local height that put it across the face
   const end = new THREE.BoxGeometry(9, 20.5, 1.6);
   paint(end, (nx) => side3([108, 0, 32], [84, 0, 28], [84, 0, 28], nx));
-  const em = mesh(end, mat); em.position.set(5, 12.2, 12.6); em.rotation.x = 0.06; scarf.add(em);
+  const em = mesh(end, mat); em.position.set(5, 13.2, 15.4); em.rotation.x = 0.06; g.add(em);
   const st = bentText("Qwen3.6", `700 96px Montserrat, sans-serif`, [226, 116, 136], 18, 3.6, 14.1);
   st.position.set(0, 0.4, 0);
   scarf.add(st);
@@ -353,10 +356,10 @@ function snowmanModel() {
     const m = mesh(dg, mat); m.position.set(x, y, z); g.add(m);
   };
   for (const y of [15.3, 10.2, 5.1]) dot(1.25, 0, y, 15.2, [40, 36, 40]);
-  dot(1.35, -4.7, 35.4, 10.6, [40, 36, 40]);
-  dot(1.35, 3.4, 35.4, 10.6, [40, 36, 40]);
-  dot(1.1, -0.5, 31.6, 11.4, [92, 48, 40]);
-  for (const [x, y] of [[-4.2, 30.4], [-2.6, 29.3], [-0.7, 28.9], [1.2, 29.3], [2.8, 30.4]]) dot(0.5, x, y, 11.2, [40, 36, 40]);
+  dot(1.6, -4.7, 35.4, 10.6, [40, 36, 40]);
+  dot(1.6, 3.4, 35.4, 10.6, [40, 36, 40]);
+  dot(1.3, -0.5, 31.6, 11.4, [92, 48, 40]);
+  for (const [x, y] of [[-4.2, 30.4], [-2.6, 29.3], [-0.7, 28.9], [1.2, 29.3], [2.8, 30.4]]) dot(0.7, x, y, 11.2, [40, 36, 40]);
   const arm = (x0, y0, x1, y1) => {
     const len = Math.hypot(x1 - x0, y1 - y0);
     const ag = new THREE.CylinderGeometry(0.8, 0.6, len, 6);
@@ -477,7 +480,8 @@ function stockingModel() {
   // three six-armed stars on the front
   for (const [x, y] of [[5, 24], [5, 10.5], [-6.7, 5]]) {
     for (let k = 0; k < 3; k++) {
-      const sg = new THREE.BoxGeometry(4.6, 0.9, 0.8);
+      // s296: the whole span, not the arm - the original's stars read twice this wide at map view
+      const sg = new THREE.BoxGeometry(8.6, 1.1, 0.8);
       paint(sg, () => [232, 140, 160]);
       const m = mesh(sg, mat);
       m.position.set(x, y, 5.6);
@@ -490,12 +494,13 @@ function stockingModel() {
 
 // a digit plane whose bevel shading is baked in: a dark copy offset down-right behind a glyph
 // filled with a bright-to-mid vertical gradient, in a half-float texture like the other texts
-function bevelText(text, font, bright, mid, dark, width, height) {
+function bevelText(text, font, bright, mid, dark, width, height, spacingEm = 0) {
   const px = 96;
   const F = font.replace(/\d+px/, px + "px");
   const c0 = document.createElement("canvas");
   let g0 = c0.getContext("2d");
   g0.font = F;
+  if (spacingEm) g0.letterSpacing = spacingEm + "em";
   const m = g0.measureText(text);
   const l = m.actualBoundingBoxLeft ?? 0, r = m.actualBoundingBoxRight ?? m.width;
   const a = m.actualBoundingBoxAscent ?? px * 0.7, d = m.actualBoundingBoxDescent ?? 0;
@@ -507,6 +512,7 @@ function bevelText(text, font, bright, mid, dark, width, height) {
     c.width = w; c.height = h;
     const g2 = c.getContext("2d");
     g2.font = F;
+    if (spacingEm) g2.letterSpacing = spacingEm + "em";
     g2.textAlign = "left"; g2.textBaseline = "alphabetic";
     g2.fillStyle = "#fff";
     g2.fillText(text, l + pad + dx, a + pad + dy);
@@ -530,7 +536,9 @@ function bevelText(text, font, bright, mid, dark, width, height) {
   const tex = new THREE.DataTexture(half, w, h, THREE.RGBAFormat, THREE.HalfFloatType);
   tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter;
   tex.generateMipmaps = false; tex.needsUpdate = true;
-  const mm = mesh(new THREE.PlaneGeometry(width, height), textMat(tex));
+  // width 0 = derive it from the texture aspect, so the glyphs are never stretched
+  const pw = width || height * (w / h);
+  const mm = mesh(new THREE.PlaneGeometry(pw, height), textMat(tex));
   return mm;
 }
 
@@ -563,9 +571,12 @@ function bigGateModel() {
     return [97 * fold, 0 * fold, 30 * fold];
   });
   g.add(mesh(cg, mat));
-  const digits = bevelText("2027", `800 96px Montserrat, sans-serif`,
-    [238, 214, 160], [206, 170, 116], [140, 102, 66], 1.55, 0.34);
-  digits.position.set(0, 1.36, 0.045);
+  // the year reads in the same lettering as the 3D banners' digits (T15t: Montserrat is wider
+  // and rounder than the original's); the height was fitted to the original's ink at f528
+  // (196 px of 1280) with the width derived, so the glyphs keep their own aspect
+  const digits = bevelText("2027", `800 96px "Liberation Sans", sans-serif`,
+    [238, 214, 160], [206, 170, 116], [140, 102, 66], 0, 0.295, 0.07);
+  digits.position.set(0, 1.391, 0.045);
   g.add(digits);
   // the posts, the sleeves and the balls stand in the scene (thingPart), in the gate's space
   const posts = new THREE.Group();
@@ -596,8 +607,9 @@ function bellModel() {
   const prof = [[21, 0.4], [24, 0], [24.4, 1.4], [23.4, 4.2], [21, 6.4], [19.4, 9],
     [16.6, 14], [13.8, 19.5], [10.8, 25], [7, 30], [0.001, 33.4]];
   const lg = new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(p[0], p[1])), 28);
+  // s296: the table's gold read too pale and flat at f618 (probe: original body front ~170,118,84)
   paint(lg, (nx, ny, nz, x, y) => y < 9.6
-    ? side3([255, 234, 178], [206, 156, 102], [172, 122, 80], nx)
+    ? side3([238, 210, 152], [176, 124, 88], [150, 104, 70], nx)
     : side3([206, 150, 116], [150, 118, 58], [190, 126, 98], nx));
   g.add(mesh(lg, mat));
   // a bright line along the lower rim's front
@@ -696,37 +708,55 @@ function wreathModel() {
   // out (the lower half at map distance) the ring still reads as the original's green mass
   paint(tg, (nx, ny) => side3([64, 88, 44], [84, 110, 60], [52, 72, 36], ny * 0.6 + nx * 0.4));
   g.add(mesh(tg, mat));
-  // 520 leaves as one instanced cone: outwards and towards the viewer, three greens times
-  // .5 to 1, lighter on the upper left
+  // 520 leaves as ONE merged cone mesh (s296: an InstancedMesh drew its lower half nowhere at
+  // map view - three probe sessions exhausted; merged cones carry their own bounds and draw):
+  // outwards and towards the viewer, three greens times .5 to 1, lighter on the upper left
   const cone = new THREE.ConeGeometry(0.8, 1, 6);
   cone.translate(0, 0.5, 0);
-  const lmat = new THREE.MeshBasicMaterial({ fog: false, side: THREE.DoubleSide });
-  const inst = new THREE.InstancedMesh(cone, lmat, 520);
+  const cn = cone.toNonIndexed();
+  const cp = cn.attributes.position.array, cnn = cn.attributes.normal.array;
+  // r187 has no geometry.count getter - read it off the attribute
+  const NV = cn.attributes.position.count;
+  const POS = new Float32Array(520 * NV * 3);
+  const NOR = new Float32Array(520 * NV * 3);
+  const COL = new Float32Array(520 * NV * 3);
+  const BASE = [[66, 96, 50], [106, 136, 84], [168, 188, 146]].map(bg);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3();
   const P = new THREE.Vector3(), D = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
-  const col = new THREE.Color();
-  const BASE = [[66, 96, 50], [106, 136, 84], [168, 188, 146]].map(bg);
+  const NM = new THREE.Matrix3(), V = new THREE.Vector3();
   let seed = 7;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   for (let i = 0; i < 520; i++) {
     const a = i * 2.39996;
     const ca = Math.cos(a), sa = Math.sin(a);
     const rr = R + (rnd() - 0.5) * T * 0.9;
+    // s296 notes: a +4 z bias and a +0.3 D.z made the lower leaves end-on and fuse into a
+    // smooth mass (worse), and lifting the model +6 left a floating gap - both reverted; the
+    // lower arc still shows the core with no leaf tips at map view (residual, see handoff)
     P.set(ca * rr, CY + sa * rr, (rnd() - 0.5) * T * 0.8);
     const tw = (rnd() - 0.5) * 1.1;
     D.set(ca * Math.cos(tw), sa * Math.cos(tw), Math.sin(tw)).normalize();
     Q.setFromUnitVectors(UP, D);
-    S.set(1, 3.8 + rnd() * 3.0, 1);
+    S.set(1, 4.2 + rnd() * 3.2, 1);
     M.compose(P, Q, S);
-    inst.setMatrixAt(i, M);
+    NM.getNormalMatrix(M);
     const u = rnd();
     const b = BASE[u < 0.45 ? 0 : u < 0.85 ? 1 : 2];
-    const k = (0.62 + 0.38 * rnd()) * (1 + 0.25 * cl((-ca + sa) * 0.7, -0.5, 1));
-    col.setRGB(b[0] * k, b[1] * k, b[2] * k);
-    inst.setColorAt(i, col);
+    const k = (0.46 + 0.30 * rnd()) * (1 + 0.22 * cl((-ca + sa) * 0.7, -0.5, 1));
+    for (let v = 0; v < NV; v++) {
+      const o = (i * NV + v) * 3;
+      V.set(cp[v * 3], cp[v * 3 + 1], cp[v * 3 + 2]).applyMatrix4(M);
+      POS[o] = V.x; POS[o + 1] = V.y; POS[o + 2] = V.z;
+      V.set(cnn[v * 3], cnn[v * 3 + 1], cnn[v * 3 + 2]).applyMatrix3(NM).normalize();
+      NOR[o] = V.x; NOR[o + 1] = V.y; NOR[o + 2] = V.z;
+      COL[o] = b[0] * k; COL[o + 1] = b[1] * k; COL[o + 2] = b[2] * k;
+    }
   }
-  inst.instanceColor.needsUpdate = true;
-  g.add(inst);
+  const lgg2 = new THREE.BufferGeometry();
+  lgg2.setAttribute("position", new THREE.BufferAttribute(POS, 3));
+  lgg2.setAttribute("normal", new THREE.BufferAttribute(NOR, 3));
+  lgg2.setAttribute("color", new THREE.BufferAttribute(COL, 3));
+  g.add(mesh(lgg2, mat));
   // nine lights on the leaves
   for (let i = 0; i < 9; i++) {
     const a = i * 0.7 + 0.35;

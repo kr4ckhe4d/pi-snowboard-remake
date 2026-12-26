@@ -5471,3 +5471,15 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
 - s295: the original's map view (f526-620) is visibly softer than ours (depth of field: house and
   things out of focus while the rider carries focus). Not a model problem; added T57 for the
   S16/S17 lens instead of touching it inside T54.
+- s296 T54: sheet colours LIE for brightness (the 6x original is blurred + glowing): the bauble
+  probe matched within a few points per band while the sheet read "much darker" - trust readPixels
+  probes for colour, the sheets for shape/size only.
+- s296 T54: wreath lower arc: merged (non-instanced) leaf cones did NOT bring the lower tips at
+  map view; a +4 z-bias / +0.3 D.z made them end-on and fuse into a smooth mass and a +6 lift
+  floated the ring - both reverted. The ring's bottom stays the bare core at map view. Next
+  levers (untested): aim the lower leaves up-and-out instead of out-and-down, or give the core a
+  canvas alpha texture of leaf spikes so the silhouette is spiky everywhere. Do not retry
+  z-bias, lift or instancing.
+- s296 T54: big-gate digits in Montserrat 800 read 1.3x too wide (the plane stretched the ink
+  texture: width 1.55 vs texture aspect ~3.7) and the lettering wrong (T15t: Liberation Sans is
+  the original's); now width derived from the texture aspect, 0.295 high, 0.07em spacing.
