@@ -3547,3 +3547,14 @@ final fix commit).
   unlike dark fir) if the original's S03 skyline has hill arcs, and (b) the three ~0.8-over count shots
   S05 7.9 / S09 7.8 / S15 7.8. S03 <= 11 is mandatory (the only shot over the 11 cap) and s184 proved
   dark-fir decor gets it only to 11.8 while costing backdrop 2 -> 9.
+
+## T15o session 186 (conclusion: the budget path is a dead end)
+- Full check out/check-t15o-s186.log after the S12 mid-row push-back = the s184 baseline fail set EXACTLY
+  (11 of 65, no new). The S12 change is safe (forest 0.72->0.75, skyline 4.55->3.6, both already passing).
+- PROVEN by inspection + the s162/s184 records: the backdrop CANNOT be reduced below its 70/359 by removing
+  decor, because the decor-caused misses are load-bearing (S09 row = trees-gate dark share, removing 6 drops
+  dark 16->6.3 vs floor; S12 right cluster = f405/414 fir; S06 = shade not fir). So the old "reduce backdrop
+  <71 to afford S03 decor" plan cannot work. The skyline gate's only real paths are (A) beat s184's 11.8 on
+  S03 with white hills + one tall centre spruce placed for f72/77, (B) flip the three ~0.7-over count shots
+  S05/S09/S15 (does not pass the gate while S03 >11 but is the easier half), or (C) accept T15o cannot pass
+  and flag it. Logged in the handoff "What the next session does".

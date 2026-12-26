@@ -1946,7 +1946,20 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   - Needles: green with a little yellow, not blue (a -2 to -6, b +4 to +6), and dark in the depth: the closed body inside about a third as bright as the
     sprigs in front of it. `pines` wants the darkest tenth of a tree at L 12 to 22; the trial still had 30 there, that part is yours to find.
   Done when: `check` passes `spruce`, `pines`, `trees`, `forest`, `black`, `seen`, `front` and `player` (`things` may stand at 14 here, T15t repairs it); `object tree` and `compare S04 S06 S09` looked at.
-- [~] **T15o Trees and hills against the sky.** (added from outside the loop by Claude) NOTE session 185 PARTIAL:
+- [~] **T15o Trees and hills against the sky.** (added from outside the loop by Claude) NOTE session 186 PARTIAL:
+  S12 mid-right row [7] p=[4,-30] s4.2 / [8] p=[8,-30] s4.0 pushed back to z -58 / -64 (placed for the
+  f405/414 camera z+14..+21 where -30 = 44-51 m, but at the f426/435 camera z-2 that is only 28 m, so the
+  row grew into a fir mass over forest rows 3-19 cols 9-17 where the original has OPEN SNOW). S12 forest
+  0.72->0.75 (u 0.99->1.00), skyline 4.55->3.6 (f393 8.1->6.3), backdrop 9->9, darkshare f450 63.7%~64.7%;
+  full check out/check-t15o-s186.log = the s184 baseline fail set EXACTLY (11, no new). DID NOT clear the
+  f426 x548 y152 / f435 x656 y152 calm misses - those are the NEAR right-cluster ([10][12][5] z-22..-26),
+  which serves the original's f405/414 right fir band. CONFIRMED the skyline gate is NOT reachable by the
+  budget path this session: S03 14.4 (>11) is a camera-drift-vs-static-decor conflict (left tall@f51 vs
+  low@f72/77; centre-right short@f77 x208-448 sky ends y487 vs y192) that decor alone cannot fix (s184
+  dark-fir recipe reaches only 11.8, costs backdrop 2->9), and the backdrop budget to afford it CANNOT be
+  reduced - the decor-caused misses (S12 right cluster, S09 row, S06) are load-bearing for the trees-gate
+  dark share / other frames' fir (S09 comment: removing 6 drops dark 16->6.3). See handoff for the leads.
+  NOTE session 185 PARTIAL:
   no film change (src == 275f8b1). Repaired the measurement harness: the S03 stills on disk were STALE
   (s184 experiment) so the backdrop replica read 75; re-rendered f51-77 -> replica back to 71 (S03 2 miss).
   NEW scripts/t15o-attr.py (calm-miss -> decor-tree attribution). LOOKED at the S12 top-right miss crop
