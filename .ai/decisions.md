@@ -2677,3 +2677,25 @@ final fix commit).
   that texture fails in-page although tree.js's fir CanvasTexture works - next attempt: build the
   gradient as a THREE.DataTexture (Uint8Array RGBA), bypassing canvas upload; the gradient
   currently lives in the green channel for alphaMap.
+
+## Session 144 (T15s2b)
+- The S12 band decal's gradient now lives in RGBA VERTEX COLORS on a 96x96 plane, not in any
+  texture. In-page probe at f444: the band mesh blends correctly with a plain colour (0.72 red
+  over snow read (234,128,133)) but with an alphaMap (canvas OR DataTexture), a canvas map or a
+  DataTexture map the GPU samples the gradient channel as ZERO while the CPU buffer holds it
+  (alphaSum 6.8M) and a constant alpha=1 vertex color renders (234,128,133); a fresh minimal
+  vertexColors mesh renders too (231,63,80). tree.js's fir canvas map works on MeshStandard -
+  the failure is specific to texture slots on this decal path. Do not retry textures here.
+- The fades are in WORLD x/z (d.fx/fxe0/fz/fze/nz/nze), not u/v fractions: session 143's u-window
+  put the strong zone at x < -15, left of the frame (which spans x -5..+3 over rows 350-900), so
+  the band rendered at ~0.14 alpha where it was measured. A depth-tilted fade line (fxs) was
+  measured and rejected: it put a ~0.5-alpha patch at f444 rows 950-1050 middle where the
+  original is sunlit.
+- The dark ridge wall moved back to z -40/-37/-44: at z -26..-30 it filled rows 0-510 of the left
+  edge at f444 (original 0-~230). trees-gate margin measured first from out/check.json: S12 dark
+  median remake 29.4 vs original 36.2 (ratio 0.81, floor 0.5) and f444's 60.6 is the MAX, not the
+  median, so shrinking the mass cannot move the per-shot median the gate reads (session 99's
+  16.7 vs 15.2 thin margin is stale).
+- The harness runs its own `node tools/film.mjs check` against a view copy at an OLD commit
+  (cwd /tmp/claude-1000/.../scratchpad/view, tools/film.mjs modified there, has a `skyline` line
+  mine does not): ignore its log, but wait for it to finish before starting my own check.

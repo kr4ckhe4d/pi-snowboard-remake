@@ -223,29 +223,13 @@ const BASE_SCALE = { snowman: 1.3 };
 // shade wall for the same reason). alpha fades in x (strong over the left, zero before the
 // middle of the frame) and in z (none on the near snow, none at the far crest), with a faint
 // mottle so the band is not a clean gradient.
-function bandTexture(d) {
-  const c = document.createElement("canvas");
-  c.width = c.height = 256;
-  const g = c.getContext("2d");
-  const img = g.createImageData(256, 256);
-  const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  for (let y = 0; y < 256; y++) {
-    for (let x = 0; x < 256; x++) {
-      const u = x / 255, v = y / 255; // v 0 = canvas top = the far z edge, 1 = the near edge
-      let a = 1 - sstep(0.45, 0.8, u);
-      a *= sstep(0.02, 0.2, v) * (1 - sstep(0.7, 0.95, v));
-      a *= 0.92 + 0.08 * Math.sin(u * 21.7 + v * 13.1) * Math.sin(v * 17.3 - u * 9.7);
-      const i = (y * 256 + x) * 4;
-      img.data[i] = 255;
-      img.data[i + 1] = Math.round(255 * Math.max(0, a));
-      img.data[i + 2] = 255;
-      img.data[i + 3] = 255;
-    }
-  }
-  g.putImageData(img, 0, 0);
-  const t = new THREE.CanvasTexture(c); // alphaMap: the gradient lives in the green channel
-  return t;
-}
+// T15s2b s144: the gradient lives in RGBA VERTEX COLORS, not in any texture. Probed in-page at
+// f444: the band mesh blends correctly with a plain colour (0.72 red over snow read 234,128,133)
+// but with an alphaMap (canvas or DataTexture), a canvas map or a DataTexture map the GPU
+// samples the gradient channel as ZERO while the CPU-side buffer holds it (alphaSum 6.8M) -
+// every texture slot fails on this material while tree.js's fir canvas map works elsewhere.
+// Vertex alpha needs no texture: the 96x96 plane carries the gradient in color.a, rgb the band
+// colour in LINEAR space (vertex colors are not colour-managed), material.opacity the fade.
 
 const decorCache = new Map();
 function decorGroup(mod) {
@@ -282,11 +266,36 @@ function decorGroup(mod) {
       g.add(h);
     } else if (d.t === "band") {
       const [w, dp] = d.s;
+      const geo = new THREE.PlaneGeometry(w, dp, 96, 96);
+      const pos = geo.attributes.position;
+      const n = pos.count;
+      const carr = new Float32Array(n * 4);
+      const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+      const hex = (d.col || "#7c8fa6").slice(1);
+      const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+      const cr = lin(parseInt(hex.slice(0, 2), 16)), cg = lin(parseInt(hex.slice(2, 4), 16)), cb = lin(parseInt(hex.slice(4, 6), 16));
+      // The fades are in WORLD x/z, not in u/v fractions: session 143's u-window put the strong
+      // zone at x < -15, entirely left of the frame (which spans x -5..+3 over rows 350-900), so
+      // the band rendered at ~0.14 alpha where it was measured. d.fx/fxe = the x range over which
+      // the band fades out (1 at fx, 0 at fxe); d.fz/fze the far crest ramp-in; d.nz/nze the
+      // near-snow fade-out. The mottle keeps u/v.
+      for (let i = 0; i < n; i++) {
+        const u = pos.getX(i) / w + 0.5;            // 0 at the -x (picture-left) edge
+        const v = 1 - (pos.getY(i) / dp + 0.5);     // 0 at the far z edge (local +y -> world -z)
+        const wx = d.p[0] + pos.getX(i), wz = d.p[1] - pos.getY(i);
+        // a depth-tilted fade line (fxs) was measured and rejected: it put a ~0.5-alpha patch
+        // at rows 950-1050 middle in f444, where the original is sunlit; a constant line it is
+        const fxe = d.fxe0 ?? 3.5;
+        let a = 1 - sstep(d.fx ?? -6, fxe, wx);
+        a *= sstep(d.fz ?? -50, d.fze ?? -42, wz) * (1 - sstep(d.nz ?? -24, d.nze ?? -19, wz));
+        a *= 0.92 + 0.08 * Math.sin(u * 21.7 + v * 13.1) * Math.sin(v * 17.3 - u * 9.7);
+        carr[i * 4] = cr; carr[i * 4 + 1] = cg; carr[i * 4 + 2] = cb;
+        carr[i * 4 + 3] = Math.max(0, Math.min(1, a));
+      }
+      geo.setAttribute("color", new THREE.BufferAttribute(carr, 4));
       const m = new THREE.Mesh(
-        new THREE.PlaneGeometry(w, dp),
-        new THREE.MeshBasicMaterial({
-          color: d.col || "#6d7a94", alphaMap: bandTexture(d), transparent: true, depthWrite: false, opacity: 0,
-        })
+        geo,
+        new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, opacity: 0 })
       );
       m.rotation.x = -Math.PI / 2;
       m.position.set(d.p[0], 0.02, d.p[1]);
