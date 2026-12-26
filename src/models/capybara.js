@@ -402,31 +402,63 @@ export function makeCapybara() {
     }
     return prof[prof.length - 1].x;
   };
+  // T15y: the jacket's furniture, measured in head widths (hw = 0.404 body units, the head box
+  // cup to cup): a silver zip from the chin to the hem, 0.03 hw wide, with teeth and a puller
+  // 0.09 hw long at its top; two white cords 0.2 hw long beside it with metal ends; two slanted
+  // pockets, 0.16 hw long at 40 degrees, each a silver zip with a puller. The old cords and
+  // pockets sat at z 0.142, INSIDE the lathe (its surface is at z 0.16-0.17 there) - they never
+  // showed; every piece now rides the surface, surf(x, y) below.
+  const HW = 0.404;
+  const surf = (x, y) => 0.92 * Math.sqrt(Math.max(0, zipR(y) * zipR(y) - x * x));
   const zipPts = [];
-  for (let y = 0.21; y <= 0.465; y += 0.05) zipPts.push(new THREE.Vector3(0, y, zipR(y) * 0.92 - 0.004));
+  for (let y = 0.20; y <= 0.455; y += 0.04) zipPts.push(new THREE.Vector3(0, y, zipR(y) * 0.92 - 0.004));
   const zip = new THREE.Mesh(
-    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(zipPts), 12, 0.0065, 6), mat(C.zip, 0.35));
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(zipPts), 16, 0.006, 6), mat(C.zip, 0.35));
   body.add(zip);
-  const pull = new THREE.Mesh(new THREE.BoxGeometry(0.013, 0.032, 0.009), mat(C.silver, 0.35));
-  pull.position.set(0, 0.452, zipR(0.452) * 0.92 + 0.002);
+  // teeth: small silver blocks alternating sides along the zip line
+  const toothGeo = new THREE.BoxGeometry(0.007, 0.005, 0.006);
+  const toothMat = mat(C.silver, 0.4);
+  for (let i = 0, y = 0.212; y <= 0.448; y += 0.012, i++) {
+    const tooth = new THREE.Mesh(toothGeo, toothMat);
+    tooth.position.set((i % 2 ? 1 : -1) * 0.0035, y, zipR(y) * 0.92 - 0.001);
+    body.add(tooth);
+  }
+  // the puller: a ring at the top of the zip with a tab 0.09 hw long hanging from it
+  const pull = new THREE.Group();
+  const pullRing = new THREE.Mesh(new THREE.TorusGeometry(0.006, 0.002, 6, 12), mat(C.silver, 0.35));
+  pull.add(pullRing);
+  const pullTab = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.09 * HW, 0.004), mat(C.silver, 0.35));
+  pullTab.position.y = -0.09 * HW / 2 - 0.004;
+  pull.add(pullTab);
+  pull.position.set(0, 0.452, zipR(0.452) * 0.92 + 0.006);
   body.add(pull);
-  // white drawcords hanging from the collar
+  // white drawcords hanging from the collar, 0.2 hw long with metal ends
+  const cordMeshes = [];
   for (const s of [-1, 1]) {
-    const cord = new THREE.Mesh(new THREE.CapsuleGeometry(0.006, 0.06, 3, 6), mat(C.white, 0.8));
-    cord.position.set(s * 0.045, 0.385, 0.142);
+    const cord = new THREE.Mesh(new THREE.CapsuleGeometry(0.006, 0.2 * HW - 0.012, 3, 6), mat(C.white, 0.8));
+    cord.position.set(s * 0.045, 0.40, surf(0.045, 0.40) + 0.002);
     cord.rotation.z = s * 0.12;
     cord.rotation.x = -0.12;
     body.add(cord);
-    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.009, 8, 6), mat(C.white, 0.8));
-    tip.position.set(s * 0.041, 0.352, 0.138);
+    cordMeshes.push(cord);
+    const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.006, 0.012, 8), mat(C.silver, 0.35));
+    tip.position.set(s * 0.049, 0.40 - (0.2 * HW) / 2 - 0.004, surf(0.049, 0.35) + 0.002);
     body.add(tip);
+    cordMeshes.push(tip);
   }
-  // slanted zip pockets
+  // slanted zip pockets, 0.16 hw long at 40 degrees, each a silver zip with a puller
+  const pocketMeshes = [];
   for (const s of [-1, 1]) {
-    const pz = new THREE.Mesh(new THREE.CapsuleGeometry(0.006, 0.07, 3, 6), mat(C.zip, 0.5));
-    pz.position.set(s * 0.095, 0.285, 0.142);
-    pz.rotation.z = s * 0.5;
+    const pz = new THREE.Mesh(new THREE.CapsuleGeometry(0.005, 0.16 * HW - 0.010, 3, 6), mat(C.zip, 0.4));
+    pz.position.set(s * 0.095, 0.28, surf(0.095, 0.28) + 0.001);
+    pz.rotation.z = s * 40 * Math.PI / 180;
     body.add(pz);
+    pocketMeshes.push(pz);
+    const pp = new THREE.Mesh(new THREE.BoxGeometry(0.007, 0.014, 0.005), mat(C.silver, 0.35));
+    pp.position.set(s * (0.095 + 0.055 * Math.sin(40 * Math.PI / 180)), 0.28 - 0.055 * Math.cos(40 * Math.PI / 180), surf(0.095, 0.28) + 0.003);
+    pp.rotation.z = s * 40 * Math.PI / 180;
+    body.add(pp);
+    pocketMeshes.push(pp);
   }
 
   // ---- arms (T08): shoulder ball keeps the joint closed when the arm turns; sleeve with two
@@ -470,6 +502,24 @@ export function makeCapybara() {
   }
   // T15m: the two mittens the hands gate measures, first the one on the body's -x side
   body.userData.hands = [arms.armL.userData.mitten, arms.armR.userData.mitten];
+
+  // T15y: everything in the body except the head and the legs goes into one group that scales
+  // about the hips, so a crouch can shorten the jacket along its own axis (unifyRider writes its
+  // scale, down to x0.74 and up to 3% wider) while the head, the hood and the legs keep their
+  // size. The neck mark sits at the middle of the collar inside it (the neck gate reads it).
+  const torso = new THREE.Group();
+  torso.position.y = HIP_Y;
+  body.add(torso);
+  for (const part of [jacket, hem, hemMark, collar, zip, pull, ...cordMeshes, ...pocketMeshes, arms.armL, arms.armR]) {
+    part.position.y -= HIP_Y;
+    torso.add(part);
+  }
+  const neckMark = new THREE.Object3D();
+  neckMark.position.set(0, 0.45 - HIP_Y, 0);
+  torso.add(neckMark);
+  body.userData.neck = neckMark;
+  // T15y: the two trouser legs the feet gate measures
+  body.userData.legs = [legs.legL, legs.legR];
 
   // ---- head (T07): hood dome + rim, clay face, big rounded muzzle with carved T,
   // dash eyes, round ears, 3-finger tuft, silver cups with cyan rings, transparent goggles.
@@ -772,7 +822,7 @@ export function makeCapybara() {
     head.add(new THREE.Mesh(lensGeo, goggleMat));
   }
 
-  return { root, head, body, board, arms, boots, legs, goggleMat, goggleRimMat, ringMat };
+  return { root, head, body, board, arms, boots, legs, torso, goggleMat, goggleRimMat, ringMat };
 }
 
 // ---- T15m: the hands. The arm has a fixed length from the shoulder to the mitten (the mitten
@@ -949,7 +999,17 @@ export function unifyRider(rider, camPos, chestDeg, follow) {
   const sW = rider.root.scale.x * rider.body.scale.x;
   // T15w2: the legs fold to a FIFTH of their length instead of a half - at half, the hips sat so
   // high the jacket collar came over the chin in the frames where the head is close to the board
-  const torsoW = ud.torso * sW, legMax = LEG_LEN * sW, legMin = legMax * 0.2;
+  const torsoW = ud.torso * sW, legMax = LEG_LEN * sW, legMin = legMax * 0.2, legHalf = legMax * 0.5;
+  // T15y: where the way from the boots to the head is too short for straight legs the rig
+  // compresses in this order: the legs fold to a HALF of their length, then the jacket shortens
+  // along its own axis (the torso group - everything but head and legs - scales about the hips,
+  // down to x0.74 and up to 3% wider), then the legs fold on to a fifth, and only then the head
+  // slides along its line of sight. A shorter jacket keeps the hips - and with them the hem -
+  // above the boots, so the boots and a strip of trouser stay visible in a crouch (the feet
+  // gate); the collar drops with the jacket, so the collar-to-head length (the neck gate's c)
+  // stays exactly where it was.
+  const SJ_MIN = 0.74, COLLAR_UP = 0.45 - HIP_Y;
+  const dropMax = COLLAR_UP * (1 - SJ_MIN) * sW;
   const midL = _w1.copy(ud.cBL); rider.boots.bootL.localToWorld(midL);
   const midR = _w2.copy(ud.cBR); rider.boots.bootR.localToWorld(midR);
   const M = _w3.addVectors(midL, midR).multiplyScalar(0.5);
@@ -961,13 +1021,16 @@ export function unifyRider(rider, camPos, chestDeg, follow) {
   const s0 = Math.max(0, sp);
   const P = _w6.copy(camPos).addScaledVector(d, s0);
   const D = P.distanceTo(M);
-  const Lmin = legMin + torsoW, Lmax = legMax + torsoW;
+  const drop = Math.min(dropMax, Math.max(0, legMax + torsoW - D - (legMax - legHalf)));
+  const sj = 1 - drop / (COLLAR_UP * sW);
+  const torsoEff = torsoW - drop;
+  const Lmin = legMin + torsoEff, Lmax = legMax + torsoW;
   let leg, X;
   if (D < Lmin) {
-    // even fifth-length legs are too short: slide the head along its own line of sight until the
-    // length fits. T15w2: prefer the NEAR side (the head towards the camera) so the jacket stays
-    // behind the chin; if that lays the jacket more than 60 deg from the board's upright, take the
-    // other side instead (the old upright-closer rule).
+    // even fifth-length legs and the shortest jacket are too short: slide the head along its own
+    // line of sight until the length fits. T15w2: prefer the NEAR side (the head towards the
+    // camera) so the jacket stays behind the chin; if that lays the jacket more than 60 deg from
+    // the board's upright, take the other side instead (the old upright-closer rule).
     leg = legMin;
     const bu = _w13.setFromMatrixColumn(rider.board.matrixWorld, 1).normalize();
     const root = Math.sqrt(Math.max(0, Lmin * Lmin - D * D) / dd);
@@ -979,8 +1042,11 @@ export function unifyRider(rider, camPos, chestDeg, follow) {
     const side = tiltOf(s0 - root) <= 1.0472 ? -1 : (tiltOf(s0 + root) < tiltOf(s0 - root) ? 1 : -1);
     const s = s0 + side * root;
     X = _w7.copy(camPos).addScaledVector(d, Math.max(0, s));
-  } else if (D < Lmax) { leg = D - torsoW; X = _w7.copy(P); }
+  } else if (D < Lmax) { leg = D - torsoEff; X = _w7.copy(P); }
   else { leg = legMax; X = _w7.copy(P); } // legs straight, head as close as the ray gets
+  // T15y: the jacket group scales about the hips - shorter along its own axis, up to 3% wider
+  const wJ = 1 + 0.03 * (1 - sj) / (1 - SJ_MIN);
+  rider.torso.scale.set(wJ, sj, wJ);
   const u = _w8.subVectors(X, M);
   if (u.lengthSq() < 1e-10) u.set(0, 1, 0); else u.normalize();
   // the jacket's left-right axis along the boot line, perpendicular to the jacket's axis
