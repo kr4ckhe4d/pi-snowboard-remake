@@ -15,7 +15,7 @@ import { knitCanvas, textCanvas, toTexture } from "./canvas.js";
 // spread the gate reads as two crimson clusters.
 // T15j: a medium crimson so the sunlit side reaches the original's #890023 while noCut+low fill
 // keeps the shaded side dark (#570017); the old #2a0006 was too dark for either cluster.
-const RED = "#3d0012";
+const RED = "#480016";
 // T15j: the brim and the pompom are CREAM in the original (#e4d4cb rendered) - they were crimson
 // here, so the gate never saw the cream cluster; the crown knit gets a red rib highlight so the
 // shade fill stays crimson (a white highlight lifts the map mean and reads pink).
@@ -28,27 +28,27 @@ export function makeBeanie() {
   // the thick white ribbed brim, sitting on the snow. T14b: the brim is a shade warmer/darker
   // than pure white and the ribs deeper, so the glowing letters read against it (the original's
   // brim sits in soft shadow); a blinding white brim swallows the glow.
-  const brimTex = toTexture(knitCanvas(11, { base: "#b8ab9e", ribs: 1.9 }));
+  const brimTex = toTexture(knitCanvas(11, { base: "#c2b2a8", ribs: 1.9 }));
   const brimMat = new THREE.MeshStandardMaterial({
     map: brimTex, roughness: 0.96, bumpMap: brimTex, bumpScale: 0.6,
   });
+  // the original's cuff stays pale cream on its shaded side too: a higher fill floor
+  brimMat.userData.fillT = 0.17;
+  brimMat.userData.fillCol = "#d8c8bc";
   const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.335, 0.35, 0.26, 30, 1, false), brimMat);
   brim.position.y = 0.13;
   g.add(brim);
   // rounded rims top and bottom so the brim reads as a soft rolled band
-  const rimT = new THREE.Mesh(new THREE.TorusGeometry(0.335, 0.035, 10, 30), mat(CREAM, 0.96));
-  rimT.rotation.x = Math.PI / 2; rimT.position.y = 0.26;
-  const rimB = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.03, 10, 30), mat(CREAM, 0.96));
-  rimB.rotation.x = Math.PI / 2; rimB.position.y = 0.02;
-  g.add(rimT, rimB);
 
   // the ribbed crimson crown: a soft dome rising out of the brim
-  const crownTex = toTexture(knitCanvas(12, { base: RED, ribs: 1.6, hi: "255,60,80" }));
+  const crownTex = toTexture(knitCanvas(12, { base: RED, ribs: 1.6, hi: "220,40,70" }));
   // T15j: lowered fill floor + kept albedo so the crown shows a dark shaded side and a lit side
   // (the original's #560017 + #880021) instead of one bright fill cluster.
   const crownMat = new THREE.MeshStandardMaterial({ map: crownTex, roughness: 0.95, bumpMap: crownTex, bumpScale: 0.6 });
   crownMat.userData.noCut = true;
   crownMat.userData.fillT = 0.012;
+  // the original's shaded crown is a blue-red (#570018); a warm fill left mine red-black
+  crownMat.userData.fillCol = "#401828";
   const crown = new THREE.Mesh(
     new THREE.SphereGeometry(0.325, 30, 18, 0, Math.PI * 2, 0, Math.PI / 2),
     crownMat,
@@ -70,7 +70,7 @@ export function makeBeanie() {
     map: toTexture(textCanvas(TEXTS.beanie, { aspect: (0.35 * 1.7) / 0.15, color: "#ffffff", weight: 800 })),
     transparent: true, toneMapped: false, depthWrite: false, side: THREE.FrontSide,
   });
-  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.352, 0.362, 0.16, 28, 1, true, -0.85, 1.7), tagMat);
+  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.352, 0.362, 0.20, 28, 1, true, -0.85, 1.7), tagMat);
   tag.position.y = 0.13;
   g.add(tag);
 
