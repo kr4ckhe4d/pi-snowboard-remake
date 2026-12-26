@@ -1,0 +1,221 @@
+// T41: shot 12 is the map's hill. The original looks down on the SAME hill as the closing map:
+// the same presents at the same places, the same trees, the same shade of the forest. The hill
+// has the coordinates of the closing map (x z on the snow) and a camera of its own that exists
+// only as numbers (the HILL_CAM track below: frame, x h z pitch yaw, smooth in between). The
+// RULE puts a spot of the hill into this scene, anew in every frame: project the spot with the
+// hill's camera (a point of the 720x1280 picture and its depth there), send the ray of the
+// shot's OWN camera through the same point of the picture until it meets the snow (y 0); there
+// it stands. Size in this scene = size on the hill x (F1 / depth in the hill's camera) x (depth
+// of the new place in the shot's camera / F2). If the ray needs more than 160 m of depth or
+// never meets the snow, take the point of the ray at depth 160 m and set its y to 0 (trees and
+// hills only; a present waits outside). A present whose picture point is more than 170 px left
+// or right, 20 above or 120 below the picture waits at (0 -60 900), far behind the camera.
+// The math was verified offline against the task's eight test rows (out/t41-rule.mjs, session
+// 259) and ported here; the shade homography (scene snow -> hill, one 3x3 matrix per frame) is
+// the inverse map of the rule and rides the ground material's uniforms (src/scene.js uForestH).
+import * as THREE from "three";
+import { track, trackLinear } from "./timeline.js";
+import { mapTreeSource } from "./shots/map-trees.js";
+import { treeYaw } from "./models/tree.js";
+
+const DEG = Math.PI / 180;
+// the hill camera's opening angle 62.16 degrees: its focal length in pixels of the 720x1280
+// picture is 640 / tan(half the opening) = 1062
+export const F1 = 640 / Math.tan(31.08 * DEG);
+
+// frame: x h z pitch yaw (degrees; at yaw 0 it looks along -z, positive turns towards +x).
+// The times are already evened out (the original repeats every fifth picture)
+const HILL_CAM = track([
+  [393, [1.915, 0.629, 20.635, 18.49, -9.99]], [396, [1.815, 0.573, 20.566, 19.27, -7.89]],
+  [399, [1.557, 0.789, 20.645, 27.8, 1.17]], [402, [1.271, 1.18, 21.024, 34.32, 8]],
+  [405, [1.045, 1.501, 21.408, 35.9, 10.4]], [408, [0.778, 1.814, 21.808, 36.5, 10.84]],
+  [411, [0.484, 2.085, 22.286, 37.57, 8.51]], [414, [0.259, 2.17, 22.476, 38.07, 5.5]],
+  [417, [-0.045, 2.182, 22.606, 38.3, 0.02]], [420, [-0.216, 2.114, 22.553, 37.98, -5.34]],
+  [423, [-0.463, 2.07, 22.604, 37.35, -10.97]], [426, [-0.713, 2.009, 22.61, 36.91, -14.76]],
+  [429, [-0.797, 1.983, 22.637, 36.53, -16.68]], [432, [-0.936, 1.93, 22.636, 36.35, -17.76]],
+  [435, [-1.065, 1.798, 22.537, 36.04, -17.73]], [438, [-1.231, 1.567, 22.315, 35.61, -17.42]],
+  [441, [-1.39, 1.357, 22.122, 34.82, -16.46]], [444, [-1.582, 1.16, 21.916, 34.15, -14.98]],
+  [447, [-1.721, 0.95, 21.738, 32.3, -13.12]], [450, [-1.845, 0.816, 21.658, 30.31, -10.44]],
+  [453, [-1.935, 0.714, 21.606, 27.84, -7.73]], [454, [-1.953, 0.679, 21.585, 26.81, -6.92]],
+]);
+
+// the hill camera's basis at frame f: fwd = (sin yaw cos pitch, -sin pitch, -cos yaw cos pitch),
+// right = (cos yaw, 0, sin yaw), up = cross(right, fwd)
+function hillBasis(f) {
+  const v = HILL_CAM(f);
+  const Y = v[4] * DEG, P = v[3] * DEG;
+  const pos = new THREE.Vector3(v[0], v[1], v[2]);
+  const fwd = new THREE.Vector3(Math.sin(Y) * Math.cos(P), -Math.sin(P), -Math.cos(Y) * Math.cos(P));
+  const right = new THREE.Vector3(Math.cos(Y), 0, Math.sin(Y));
+  const up = new THREE.Vector3().crossVectors(right, fwd);
+  return { pos, fwd, right, up };
+}
+
+// a spot of the hill in the hill camera's picture: u v in the 720x1280 frame and the depth
+// along the direction of view
+export function projectHill(f, hx, hz) {
+  const c = hillBasis(f);
+  const rel = new THREE.Vector3(hx - c.pos.x, -c.pos.y, hz - c.pos.z);
+  const depth = rel.dot(c.fwd);
+  return { u: 360 + F1 * rel.dot(c.right) / depth, v: 640 - F1 * rel.dot(c.up) / depth, depth };
+}
+
+// the shot's own camera, read from its world matrix (applyShot has just written it): the rule
+// needs its position, its three axes and its focal length F2 = 640 / tan(fov / 2)
+function sceneCam(camera) {
+  const e = camera.matrixWorld.elements;
+  return {
+    pos: new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld),
+    right: new THREE.Vector3(e[0], e[1], e[2]),
+    up: new THREE.Vector3(e[4], e[5], e[6]),
+    fwd: new THREE.Vector3(-e[8], -e[9], -e[10]),
+    F2: 640 / Math.tan((camera.fov / 2) * DEG),
+  };
+}
+
+// THE RULE: a spot of the hill (hx hz) and its size on the hill (S, in hill metres) -> the place
+// and the size in this scene. mode "present": a picture point outside [-170, 890] x [-20, 1400]
+// or a ray that caps or misses waits at (0 -60 900) in its normal size; mode "tree": the ray is
+// capped at 160 m with y 0 and the point is always placed (the caller culls by u). Returns
+// { p: [x, y, z], s, on, u, v }.
+export function rulePlace(f, camera, hx, hz, S, mode) {
+  const pr = projectHill(f, hx, hz);
+  const c = sceneCam(camera);
+  const du = (pr.u - 360) / c.F2, dv = (640 - pr.v) / c.F2;
+  const dir = new THREE.Vector3(
+    c.fwd.x + c.right.x * du + c.up.x * dv,
+    c.fwd.y + c.right.y * du + c.up.y * dv,
+    c.fwd.z + c.right.z * du + c.up.z * dv,
+  ).normalize();
+  let t = dir.y < -1e-4 ? -c.pos.y / dir.y : Infinity;
+  if (mode === "present") {
+    const off = pr.u < -170 || pr.u > 890 || pr.v < -20 || pr.v > 1400;
+    if (off || !isFinite(t) || t > 160) return { p: [0, -60, 900], s: 1, on: false, u: pr.u, v: pr.v };
+  }
+  if (!isFinite(t) || t > 160) t = 160; // trees and hills: the ray's point at 160 m, y 0
+  const p = [c.pos.x + dir.x * t, 0, c.pos.z + dir.z * t];
+  const ds = (p[0] - c.pos.x) * c.fwd.x + (p[1] - c.pos.y) * c.fwd.y + (p[2] - c.pos.z) * c.fwd.z;
+  return { p, s: S * (F1 / pr.depth) * (ds / c.F2), on: true, u: pr.u, v: pr.v };
+}
+
+// ---- 3x3 helpers, row-major flat arrays (the offline recon's, out/t41-rule.mjs)
+function m3mul(A, B) {
+  const C = [];
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) C[i * 3 + j] = A[i * 3] * B[j] + A[i * 3 + 1] * B[3 + j] + A[i * 3 + 2] * B[6 + j];
+  return C;
+}
+function m3inv(A) {
+  const [a, b, c, d, e, f, g, h, i] = A;
+  const det = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
+  const s = 1 / det;
+  return [(e * i - f * h) * s, (c * h - b * i) * s, (b * f - c * e) * s,
+    (f * g - d * i) * s, (a * i - c * g) * s, (c * d - a * f) * s,
+    (d * h - e * g) * s, (b * g - a * h) * s, (a * e - b * d) * s];
+}
+
+// The shade homography: the snow point (X, 0, Z) of this scene -> the hill point (hx, hz). One
+// 3x3 matrix per frame: rows = the camera axes (right, up, -fwd) with the plane-Z column and
+// -R C; Ps = K A with K = [F 0 360; 0 -F 640; 0 0 1]; scene -> hill = Ah^-1 Kh^-1 Ps. The
+// shader multiplies it as uForestH * vec3(x, z, 1); Matrix3.set takes row-major arguments, so
+// the GLSL mat3 * vec3 gives the same numbers as the offline applyM (verified in out/t41-rule.mjs)
+export function forestMatrix(f, camera) {
+  const c = sceneCam(camera);
+  const rows = [c.right, c.up, c.fwd.clone().negate()];
+  const RC = rows.map(r => r.dot(c.pos));
+  const A = [rows[0].x, rows[0].z, -RC[0], rows[1].x, rows[1].z, -RC[1], rows[2].x, rows[2].z, -RC[2]];
+  const Ps = m3mul([c.F2, 0, 360, 0, -c.F2, 640, 0, 0, 1], A);
+  const hb = hillBasis(f);
+  const hrows = [hb.right, hb.up, hb.fwd.clone().negate()];
+  const hRC = hrows.map(r => r.dot(hb.pos));
+  const Ah = [hrows[0].x, hrows[0].z, -hRC[0], hrows[1].x, hrows[1].z, -hRC[1], hrows[2].x, hrows[2].z, -hRC[2]];
+  // scene -> hill = Ah^-1 * Kh^-1 * Ps
+  const R = m3mul(m3inv([F1, 0, 360, 0, -F1, 640, 0, 0, 1]), Ps);
+  const H = m3mul(m3inv(Ah), R);
+  return new THREE.Matrix3().set(H[0], H[1], H[2], H[3], H[4], H[5], H[6], H[7], H[8]);
+}
+
+// THE PRESENTS: foot on the hill x z and size on the hill (model scale). The beanie grows from
+// 1.36 at f393 to 1 by f405 (the original's own scale window). snowman's own 1.3 (BASE_SCALE in
+// main.js) comes on top of its 0.2154
+const beanieGrow = trackLinear([[393, 1.36], [396, 1.22], [399, 1.1], [405, 1]]);
+export const HILL_PRESENTS = {
+  banner2026: { hx: -0.34, hz: 10.1, S: 0.27 },
+  gift: { hx: 0.04, hz: 11.02, S: 0.27 },
+  snowman: { hx: -0.9, hz: 12.51, S: 0.2154 },
+  bauble: { hx: 0.6, hz: 14.03, S: 0.28 },
+  stocking: { hx: -1.38, hz: 15.43, S: 0.26 },
+  bell: { hx: 1.11, hz: 16.83, S: 0.25 },
+  wreath: { hx: -1.74, hz: 18.08, S: 0.26 },
+  beanie: { hx: 1.55, hz: 19.4, S: 0.28, grow: beanieGrow },
+  house: { hx: -2.09, hz: 20.49, S: 0.30 },
+};
+
+// THE TREES: the list of T38 (src/shots/map-trees.js), all of it, also the ten outside the
+// picture. Each stands at the spot of the hill where its foot is on the map, UPRIGHT, the
+// ordinary model of the other shots, as wide on the hill as on the map: s = width / 1.02 (the
+// map tree's own width). Hill x below 1.5, and the tree 582 6, wear the dark look; all others
+// stand on the right in the sun. Balls, lamps and trunks only on the four behind the start
+const FULL_TREES = new Set(["258,26", "325,22", "413,20", "582,6"]);
+export const HILL_TREES = mapTreeSource().map(e => ({
+  key: e.key, hx: e.hx, hz: e.hz, s: e.width / 1.02,
+  look: e.hx < 1.5 || e.key === "582,6" ? "dark" : "sun",
+  full: FULL_TREES.has(e.key),
+}));
+
+// THE DOMES behind the trees: five smooth white hills, x z radius height. The same rule, then
+// 1.35 times as far from the camera and as large, and only 0.4 as deep as wide
+export const HILL_DOMES = [
+  [-8.5, -4, 3, 1.7], [-4.1, -3.3, 3, 1.73], [-0.2, -4.2, 3, 1.73], [4, -4, 3, 1.73], [9, -4, 3.2, 1.7],
+];
+
+// THE SHADE of the forest on the snow: with s = hz + 0.24 (hx + 2) the shade lies to the left
+// of an edge e whose half softness is w. s = 8.625 and then every 0.25, linear in between,
+// constant beyond the ends - the 56 (e, w) pairs of the task, verbatim
+export const SHADE_EW = [
+  [-2.9, 1.3], [-2.84, 1.3], [-2.56, 1.3], [-2.12, 1.3], [-1.92, 1.3], [-2.36, 1.2],
+  [-2.88, 1.1], [-3.22, 1.2], [-3.24, 1.2], [-3.06, 1], [-3.02, 0.9], [-3.02, 1],
+  [-2.8, 1.2], [-2.6, 1.3], [-2.66, 1.2], [-2.72, 1], [-2.8, 0.9], [-2.92, 0.9],
+  [-3.06, 0.9], [-3.1, 0.9], [-3.18, 1], [-3.46, 1.1], [-3.58, 0.93], [-3.38, 0.75],
+  [-3.22, 0.82], [-2.96, 0.9], [-2.78, 1], [-2.64, 1.2], [-2.6, 1.3], [-2.5, 1.3],
+  [-2.18, 1.3], [-2.1, 1.3], [-2.32, 1.3], [-2.46, 1.2], [-2.78, 1], [-3.14, 1],
+  [-2.88, 1.2], [-2.72, 1.2], [-3, 1.1], [-3.16, 1.1], [-2.76, 1], [-2.58, 0.9],
+  [-2.48, 1], [-2.18, 1.2], [-1.68, 1.3], [-1.7, 1.3], [-2.02, 1.3], [-1.94, 1.3],
+  [-1.9, 1.3], [-2.08, 1.2], [-2.14, 1.1], [-2.46, 1.2], [-2.62, 1.3], [-2.22, 1.2],
+  [-1.84, 1.1], [-1.86, 1.2],
+];
+
+// every frame: the hill trees and the domes of the background group move by the rule. The trees
+// are cast into their instanced meshes (upright, one yaw each, uniform scale s); a tree more
+// than 500 px beside the picture (u < -500 or u > 1220) is left out. The domes stand 1.35 times
+// as far from the camera and as large, only 0.4 as deep as wide, their tops H above the snow
+export function updateHillDecor(g, tf, camera) {
+  const H = g.userData.hill;
+  if (!H) return;
+  const touched = new Set();
+  for (const t of H.trees) {
+    const at = rulePlace(tf, camera, t.e.hx, t.e.hz, t.e.s, "tree");
+    for (const im of t.ims) {
+      if (at.u < -500 || at.u > 1220) im.setMatrixAt(t.k, H.zero);
+      else {
+        _m.compose(_v.set(at.p[0], at.p[1], at.p[2]), t.q, _s.set(at.s, at.s, at.s));
+        im.setMatrixAt(t.k, _m);
+      }
+      touched.add(im);
+    }
+  }
+  for (const d of H.domes) {
+    const at = rulePlace(tf, camera, d.e[0], d.e[1], 1, "tree");
+    const dx = at.p[0] - camera.position.x, dz = at.p[2] - camera.position.z;
+    const R = 1.35 * d.e[2] * at.s, sy = 1.35 * d.e[3] * at.s / 0.7;
+    d.m.scale.set(R, sy, 0.4 * R);
+    d.m.position.set(camera.position.x + dx * 1.35, -0.3 * sy, camera.position.z + dz * 1.35);
+  }
+  for (const im of touched) im.instanceMatrix.needsUpdate = true;
+}
+
+const _m = new THREE.Matrix4(), _v = new THREE.Vector3(), _s = new THREE.Vector3();
+
+// the quaternions of the hill trees (one yaw each, deterministic), built once with the group
+export function hillTreeQuats() {
+  return HILL_TREES.map((e, i) => new THREE.Quaternion().setFromEuler(new THREE.Euler(0, treeYaw(i), 0)));
+}
