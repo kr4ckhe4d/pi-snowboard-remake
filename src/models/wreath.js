@@ -9,15 +9,16 @@ import { mat, withLabel } from "./props.js";
 import { makeRng } from "../rng.js";
 
 const R = 0.285, TUBE = 0.115, CY = 0.40;
-const BOW = "#55082b";
+// T15t s200: the original's bows are dark crimson velvet (#49000f/#620018/#7b122e), not plum
+const BOW = "#220009";
 // T14b: the original's wreath ribbon is a deep crimson (#6a001d); #a01828 read orange-red in the
 // sun and when the label lit, so drop it to the original's depth. T15j: deeper still - the lit
 // render read #a32a2b against the original's #781635.
-const RIBBON = "#4a0624";
+const RIBBON = "#2e0010";
 
 function bow(scale, tailLen = 0.15) {
   const g = new THREE.Group();
-  const m = mat(BOW, 0.62);
+  const m = mat(BOW, 0.85);
   for (const s of [-1, 1]) {
     // a flat wing: wider than tall, tilted a little up at the outer end
     const loop = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), m);
@@ -51,28 +52,28 @@ export function makeWreath() {
 
   // the base ring: a dark green torus, then a fringe of needle sprigs so the silhouette reads
   // bushy from front and side
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(R, TUBE * 0.82, 10, 36), mat("#2e382a", 0.95));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(R, TUBE * 0.82, 10, 36), mat("#2a3524", 0.95));
   ring.position.y = CY;
   g.add(ring);
-  const N = 1200;
+  // T15t s200: the original is a fresh-grown wreath - long thin needles radiating in ALL
+  // directions (the old short dark sprigs read as a thorny grey ring)
+  const N = 2200;
   const sprigs = new THREE.InstancedMesh(
-    new THREE.ConeGeometry(0.015, 0.075, 5),
-    // T15j batch 2: the fir read #51553a at only 10-12% vs the original's #5b543b at 30% - the
-    // sprigs were lifting into the snow cluster; a darker neutral fir keeps its own dark cluster.
-    mat("#333b2e", 0.9),
+    new THREE.ConeGeometry(0.010, 0.095, 5),
+    mat("#3a4632", 0.9),
     N,
   );
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler();
   const up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3(), pos = new THREE.Vector3(), sc = new THREE.Vector3();
   for (let i = 0; i < N; i++) {
     const a = rng.range(0, Math.PI * 2);
-    const tilt = rng.range(-0.9, 1.1); // mostly towards the viewer, some away
+    const tilt = rng.range(-1.35, 1.45); // every direction: viewer, away, up, down
     const rr = R + rng.range(-TUBE * 0.85, TUBE * 0.85);
     dir.set(Math.cos(a) * Math.cos(tilt), Math.sin(a) * Math.cos(tilt), Math.sin(tilt)).normalize();
     Q.setFromUnitVectors(up, dir);
     pos.set(Math.cos(a) * rr, CY + Math.sin(a) * rr, rng.range(-TUBE * 0.7, TUBE * 1.0));
     sc.setScalar(rng.range(0.75, 1.3));
-    E.set(0, 0, rng.range(-0.4, 0.4));
+    E.set(rng.range(-0.5, 0.5), rng.range(-0.5, 0.5), rng.range(-0.6, 0.6));
     Q.multiply(new THREE.Quaternion().setFromEuler(E));
     M.compose(pos, Q, sc);
     sprigs.setMatrixAt(i, M);
@@ -80,57 +81,61 @@ export function makeWreath() {
   sprigs.instanceMatrix.needsUpdate = true;
   g.add(sprigs);
 
-  // gold balls on the ring: matte champagne, small enough to sit in the needles
-  // T15j: the old #938177 metal 0.3 rendered a tan #9c6b58 the original does not have
-  const gold = mat("#c2ab84", 0.55, 0.05);
+  // gold balls on the ring: shiny gold with a dark reflection side, half the old size
+  // (the old #c2ab84 matte read as pale beige beads the original does not have)
+  const gold = mat("#a08040", 0.45, 0.15);
   const balls = [[0.55, 0.05], [1.35, -0.02], [2.35, 0.06], [3.05, 0.0], [4.05, 0.05], [4.85, -0.03], [5.65, 0.04], [1.85, 0.08]];
   for (const [a, dz] of balls) {
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 10), gold);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 10), gold);
     b.position.set(Math.cos(a) * R, CY + Math.sin(a) * R, TUBE * 0.75 + dz);
     g.add(b);
   }
 
   // two bows: top and bottom of the ring, both tails hanging down and out
-  const top = bow(1.0, 0.05);
+  const top = bow(0.8, 0.04);
   top.position.set(0, CY + R - 0.05, TUBE * 0.8);
-  const bottom = bow(0.92, 0.15);
+  const bottom = bow(1.0, 0.15);
   bottom.position.set(0, CY - R + 0.05, TUBE * 0.8);
   g.add(top, bottom);
 
   // the ribbon across the middle: a wide shallow arc with notched flags at the ends
+  // T15t s200: measured on the original's key frames - the band spans ~1.0x the box height
+  // (was 1.28), sits centred at ~43.6% from the top and is ~16% of the height tall
   const ribbon = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.15, 1.15, 0.19, 32, 1, true, -0.42, 0.84),
-    new THREE.MeshStandardMaterial({ color: RIBBON, roughness: 0.66, side: THREE.DoubleSide }),
+    new THREE.CylinderGeometry(1.15, 1.15, 0.15, 32, 1, true, -0.31, 0.62),
+    new THREE.MeshStandardMaterial({ color: RIBBON, roughness: 0.85, side: THREE.DoubleSide }),
   );
-  ribbon.position.set(0, CY + 0.03, -1.15 + 0.14);
-  ribbon.rotation.z = -0.05;
+  ribbon.position.set(0, CY + 0.06, -1.15 + 0.14);
+  ribbon.rotation.z = 0.05;
   g.add(ribbon);
   const flagShape = new THREE.Shape();
-  flagShape.moveTo(0, -0.095);
-  flagShape.lineTo(0.14, -0.088);
-  flagShape.lineTo(0.085, 0);
-  flagShape.lineTo(0.14, 0.088);
-  flagShape.lineTo(0, 0.095);
-  flagShape.lineTo(0, -0.095);
+  flagShape.moveTo(0, -0.075);
+  flagShape.lineTo(0.12, -0.07);
+  flagShape.lineTo(0.075, 0);
+  flagShape.lineTo(0.12, 0.07);
+  flagShape.lineTo(0, 0.075);
+  flagShape.lineTo(0, -0.075);
   const flagGeo = new THREE.ExtrudeGeometry(flagShape, { depth: 0.012, bevelEnabled: false });
+  // T15t s200: the notched ends come in to +-0.47 so the whole ribbon spans ~1.0x the height
   for (const s of [-1, 1]) {
-    const flag = new THREE.Mesh(flagGeo, mat(RIBBON, 0.66));
-    flag.position.set(s * 0.47, CY + 0.03, 0.02);
+    const flag = new THREE.Mesh(flagGeo, mat(RIBBON, 0.85));
+    flag.position.set(s * 0.35, CY + 0.06, 0.02);
     flag.rotation.set(0, -s * 0.42, 0);
     if (s < 0) flag.scale.x = -1;
     g.add(flag);
   }
-  const tag = textMesh(TEXTS.wreath, { color: "#ffffff", size: 0.18 });
-  tag.position.set(0.004, CY + 0.035, 0.155);
-  tag.rotation.z = -0.05;
+  const tag = textMesh(TEXTS.wreath, { color: "#ffffff", size: 0.12 });
+  tag.position.set(0.004, CY + 0.065, 0.155);
+  tag.rotation.z = 0.05;
   return withLabel(g, tag, "#ffffff");
 }
 
 // The loose gold balls on the snow around the wreath: not part of the measured box.
 export function makeWreathLoose() {
   const g = new THREE.Group();
-  const gold = mat("#c2ab84", 0.55, 0.05);
-  const spots = [[-0.60, 0.15, 0.048], [-0.52, -0.10, 0.042], [0.58, 0.12, 0.046], [0.50, -0.16, 0.040], [0.16, 0.34, 0.044], [-0.20, 0.36, 0.040]];
+  const gold = mat("#a08040", 0.45, 0.15);
+  // T15t s200: half size and lying WITHIN a tenth of the wreath's height of its edge
+  const spots = [[-0.46, 0.10, 0.026], [-0.42, -0.08, 0.022], [0.45, 0.08, 0.025], [0.40, -0.12, 0.021], [0.14, 0.30, 0.023], [-0.16, 0.32, 0.021]];
   for (const [x, z, r] of spots) {
     const b = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), gold);
     b.position.set(x, r, z);
