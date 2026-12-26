@@ -5266,3 +5266,23 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   instead of the task's literal +0.0134.
 - No code written this session (context ran out mid-recon); the full implementation plan is in
   .ai/handoff.md.
+
+## session 284 (T45, the head)
+
+- T45 built per the s283 plan (headIn inner group, box-middle lift measured at init to 0.0045 and
+  exported as HEAD_LIFT for updateNeckTube). The task's literal look numbers were rendered and
+  compared; where the render disagreed with the original or a gate, the render/gate won:
+  - visor shell alpha 0.12+0.18*t (task's 0.26/0.50 rendered a milky mask over the face);
+    the tint hues stay the task's (#6e5f85 -> #8a839d) in a vec4 vertex color.
+  - the brow shade's HUE comes from the measured render ratio behind the lens
+    (original #895860 vs cheek #c07e67 = x0.73 0.67 0.94, i.e. red/green down, blue barely),
+    not the task's literal (0.20 0.35 1.06) which rendered pink; ramp sm(-0.02, 0.08, hy).
+  - the muzzle's T factors multiply the sRGB BYTES (the original's groove is ~0.72 of the muzzle
+    in the picture); the base albedo is pinned by the skin gate's muzzle median (#8a473f) at
+    #4a2927 - #3d282b rendered too dark, #5a3a34 too light (#a56051 vs the gate's 12-Lab limit).
+  - emissiveMap is a SEPARATE white-based canvas carrying the T's picture: with the dark albedo
+    as emissiveMap the shade fill (emissive * emissiveMap) multiplied down to ~0 and the muzzle's
+    shaded side rendered black (probed at f122 (420,700) = (44,0,0); hiding the map gave (221,212,208)).
+  - the straps shrank to +-0.02 high at opacity 0.22 (the task's 0.06-high ribbons rendered as
+    grey sails in side views); the spark and the happy arches switch per frame in main.js.
+- The head box: x +-0.197, y middle 0.0045 by construction; z -0.205..0.207.

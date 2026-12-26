@@ -861,7 +861,23 @@ function applyMapLean(mod, factor) {
 }
 
 const CYAN = new THREE.Color("#35e0e8");
-const GOGGLE_BASE = new THREE.Color("#4a4452"); // T15c: the clear lens's constant tint
+// T45: the visor rim's cyan glow track, smooth (smoothstep) between the keys; the headphone ring
+// keeps its own little base glow and follows the gate's g on top of it
+const RIM_TRACK = [
+  [318, 0], [333, 0.22], [346, 0.38], [361, 0.42], [378, 0.30], [392, 0.18], [449, 0.05],
+  [456, 1], [463, 1], [465, 0.75], [471, 0.65], [483, 0.45], [498, 0.5], [507, 0.5], [525, 0.38],
+];
+function rimGlow(tf) {
+  if (tf <= RIM_TRACK[0][0]) return RIM_TRACK[0][1];
+  for (let i = 1; i < RIM_TRACK.length; i++) {
+    if (tf <= RIM_TRACK[i][0]) {
+      const [a, va] = RIM_TRACK[i - 1], [b, vb] = RIM_TRACK[i];
+      const w = (tf - a) / (b - a);
+      return va + (vb - va) * w * w * (3 - 2 * w);
+    }
+  }
+  return RIM_TRACK[RIM_TRACK.length - 1][1];
+}
 
 // T14: one warm light stands where the label that is lit now stands (the windows in
 // reference/keys.json never overlap), so the board, ribbon and snow around it pick up a
@@ -880,8 +896,10 @@ function applyGlow(t) {
     if (name === "goggles") {
       // T15c: the lens is a MeshBasicMaterial (no emissive); its tint lerps to cyan while the
       // rim and the headphone rings carry the glow
-      rider.goggleMat.color.copy(GOGGLE_BASE).lerp(CYAN, g);
-      rider.goggleRimMat.emissiveIntensity = g * 2.6;
+      // T45: the shell's tint lives in its vertex colours and the material colour stays white at
+      // rest, so the glow only adds the cyan sheen; the rim follows the task's track
+      rider.goggleMat.color.setRGB(1, 1, 1).lerp(CYAN, g);
+      rider.goggleRimMat.emissiveIntensity = rimGlow(t * FPS);
       rider.ringMat.emissiveIntensity = 0.25 + g * 2.4;
     } else {
       const L = objects[name]?.userData.label;
@@ -1138,6 +1156,12 @@ function applyShot(mod, t) {
   // (1.15) while the tall boots are on
   const tall = tf < 50;
   setBootStyle(rider, tall, tf >= 455 && tf <= 508);
+  // T45: the visor spark only f49-134; the dash eyes swap to the happy arches f502-525
+  const hu = rider.head.userData;
+  if (hu.spark) hu.spark.visible = tf >= 49 && tf <= 134;
+  const arches = tf >= 502 && tf <= 525;
+  for (const m of hu.eyeDash) m.visible = !arches;
+  for (const m of hu.eyeArch) m.visible = arches;
   for (const name of ["legL", "legR"]) {
     const pad = rider.legs[name].userData.pad;
     if (pad) {

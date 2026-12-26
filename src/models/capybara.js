@@ -128,23 +128,6 @@ const mat = (color, rough = 0.75) => new THREE.MeshStandardMaterial({ color, rou
 // (distance >= 0) is everything below the plane.
 export const trouserClipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6);
 
-// T18g: the hood opening is an EGG, widest at the cheeks - half width at height y (head units,
-// 0 0 the middle of the head, head box 0.404 wide)
-const EGG = [
-  [-0.176, 0.014], [-0.164, 0.062], [-0.140, 0.102], [-0.096, 0.137], [-0.040, 0.147],
-  [0, 0.145], [0.046, 0.135], [0.081, 0.118], [0.114, 0.089], [0.136, 0.054], [0.147, 0.022],
-];
-function eggW(y) {
-  if (y <= EGG[0][0] || y >= EGG[EGG.length - 1][0]) return 0;
-  for (let i = 1; i < EGG.length; i++) {
-    if (y <= EGG[i][0]) {
-      const t = (y - EGG[i - 1][0]) / (EGG[i][0] - EGG[i - 1][0]);
-      return EGG[i - 1][1] + (EGG[i][1] - EGG[i - 1][1]) * t;
-    }
-  }
-  return 0;
-}
-
 // T03d: the stand-in read ~15% small against the measured boxes (head 0.84, body 0.90, board 0.80);
 // scale the whole rig up about the board so head/body/board centred nearer 1.0.
 const RIDER_SCALE = 1.15;
@@ -168,6 +151,9 @@ export const LEG_LEN = 0.36; // T15p: short-branch floor lift (build [1] p90); s
 // origin; shared with main.js (the reset of the derived head place) and the torso constant of
 // unifyRider
 export const HEAD_Y = 0.638;
+// T45: the lift applied to the built head so the middle of its local box stays on the value the
+// placement pins (0.0045); updateNeckTube's rings ride the hood ball and add it
+export let HEAD_LIFT = 0;
 // T15p: the boots were 0.52 head widths high (wanted 0.24-0.42) - the shafts went away. The boot
 // group is scaled 0.632 about its sole-bottom origin (the box 0.211 -> 0.133 = 0.33 hw; the sole
 // bottom stays at the deck, so the boots gate holds) and the trouser anchor in bridgeLegs moves
@@ -867,328 +853,415 @@ export function makeCapybara() {
   body.add(neckTube);
   body.userData.neckTube = neckTube;
 
-  // ---- head (T07): hood dome + rim, clay face, big rounded muzzle with carved T,
-  // dash eyes, round ears, 3-finger tuft, silver cups with cyan rings, transparent goggles.
+  // ---- head (T45): the reference head rebuilt from the task's table (plan of session 283): the
+  // hood ball with its thick variable-radius hem, the cloth band bulging back to the ball and a
+  // thin crown seam; the egg face with the brow shade in the hood's shadow and the visor's shadow
+  // line; the pear muzzle with the pressed T carried in its colour map (which doubles as the
+  // emissive map, so the T stays dark in shade); the one bent clear visor shell with its strap,
+  // thin rim and the little spark; the dash eyes and the happy arches of the closing frames; the
+  // dish ears and three-finger tuft; the thick headphone shells with their discs and rings.
+  // Everything lives in `headIn`, lifted at init so the middle of the head's local box stays where
+  // the placement pins it (HEAD_LIFT, read by updateNeckTube).
   const head = new THREE.Group();
-  // T15g1: the head sits half as high again down the short torso - its box is now about half the
-  // body box, as in the original (the geometry itself is untouched, so the face solve holds)
-  // T15p: HEAD_Y 0.638 - the head centre 1.15 head widths above the hem (was 1.01, wanted
-  // 1.05-1.3); the cream trousers now show between jacket and boots as in the original
   head.position.y = HEAD_Y;
   body.add(head);
+  // T15b: the head's rotation order is YXZ so the channels read turn (y), nod (x), tilt (z)
+  head.rotation.order = "YXZ";
+  const headIn = new THREE.Group();
+  head.add(headIn);
 
   const hoodMat = mat(C.hood, 0.85);
-  const hood = new THREE.Mesh(new THREE.SphereGeometry(0.175, 24, 18), hoodMat);
-  hood.scale.set(1.0, 1.02, 0.98);
-  hood.position.set(0, 0.005, -0.03);
-  head.add(hood);
-  // T18g: the hood opens like an EGG, widest at the cheeks, not like a ring: the rim is a thin
-  // tube of radius 0.016 (the old 0.026 torus read as a thick ring) running 0.010 outside the
-  // egg, over the hood surface
-  const eggPts = [[0, -0.181]];
-  for (const [y, w] of EGG) eggPts.push([w, y]);
-  eggPts.push([0, 0.152]);
-  for (let i = EGG.length - 2; i >= 0; i--) eggPts.push([-EGG[i][1], EGG[i][0]]);
-  const rim3 = eggPts.map(([x, y]) => {
-    const dx = x, dy = y + 0.015, dl = Math.hypot(dx, dy) || 1;
-    const ox = x + (dx / dl) * 0.010, oy = y + (dy / dl) * 0.010;
-    const q = 1 - (ox / 0.175) ** 2 - ((oy - 0.005) / 0.1785) ** 2;
-    // T18g: the lower rim wraps forward under the chin (as in the reference), not deep on the
-    // sphere - the hood edge reads all round the opening
-    const under = Math.max(0, -oy - 0.06) * 0.55;
-    return new THREE.Vector3(ox, oy, -0.03 + 0.1715 * Math.sqrt(Math.max(0.02, q)) + 0.006 + under);
-  });
-  const hoodRim = new THREE.Mesh(
-    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rim3, true, "centripetal"), 96, 0.016, 8, true), hoodMat);
-  head.add(hoodRim);
+  hoodMat.side = THREE.DoubleSide;
+  const BALL_R = 0.175;
+  const ballC = new THREE.Vector3(0, 0.005, -0.03);
 
-  // T15c: the brow behind the lens is shaded in the original (the hood rim's shadow): bake it
-  // into vertex colours (multiplied over the albedo, light-independent) - a violet-darkening
-  // ramp over the upper front of the face sphere, full albedo on the cheeks and jaw.
-  const faceGeo = new THREE.SphereGeometry(0.15, 20, 16);
+  // the hood ball (scale 1, so updateNeckTube's ring math on the ball stays exact)
+  const hood = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 24, 18), hoodMat);
+  hood.position.copy(ballC);
+  headIn.add(hood);
+
+  // the hem: the hood opening's thick edge - a tube whose radius follows the task's table,
+  // closed through the right half and the mirrored left half
+  const HEM = [
+    [0, 0.158, 0.062, 0.0195], [0.060, 0.149, 0.067, 0.0195], [0.112, 0.113, 0.073, 0.0185],
+    [0.148, 0.056, 0.075, 0.017], [0.1605, -0.010, 0.074, 0.0155], [0.156, -0.075, 0.079, 0.0145],
+    [0.130, -0.126, 0.086, 0.0130], [0.078, -0.163, 0.096, 0.0125], [0.030, -0.185, 0.101, 0.0120],
+    [0, -0.198, 0.103, 0.0120],
+  ];
+  const hemPts = HEM.map(([x, y, z]) => new THREE.Vector3(x, y, z));
+  for (let i = HEM.length - 2; i >= 1; i--) hemPts.push(new THREE.Vector3(-HEM[i][0], HEM[i][1], HEM[i][2]));
+  const hemR = HEM.map(p => p[3]).concat(HEM.slice(1, -1).reverse().map(p => p[3]));
+  const hemCurve = new THREE.CatmullRomCurve3(hemPts, true, "centripetal");
+  // a tube whose radius varies along the curve: rings of `ring` points in the plane normal to the
+  // tangent, the outward direction = the point minus the curve's centroid
+  const varTube = (curve, radii, segs, ring) => {
+    const pos = [], nor = [], idx = [];
+    const P = new THREE.Vector3(), T = new THREE.Vector3(), N = new THREE.Vector3(), B = new THREE.Vector3();
+    const cen = new THREE.Vector3();
+    for (let i = 0; i < segs; i++) cen.add(curve.getPoint(i / segs));
+    cen.multiplyScalar(1 / segs);
+    for (let i = 0; i < segs; i++) {
+      const u = i / segs;
+      curve.getPoint(u, P);
+      curve.getTangent(u, T);
+      N.copy(P).sub(cen).normalize();
+      B.copy(T).cross(N).normalize();
+      const f = u * radii.length, k = Math.floor(f) % radii.length, fr = f - Math.floor(f);
+      const r = radii[k] * (1 - fr) + radii[(k + 1) % radii.length] * fr;
+      for (let j = 0; j < ring; j++) {
+        const a = (j / ring) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+        const nx = N.x * ca + B.x * sa, ny = N.y * ca + B.y * sa, nz = N.z * ca + B.z * sa;
+        pos.push(P.x + nx * r, P.y + ny * r, P.z + nz * r);
+        nor.push(nx, ny, nz);
+      }
+    }
+    for (let i = 0; i < segs; i++) for (let j = 0; j < ring; j++) {
+      const j2 = (j + 1) % ring, a = i * ring + j, b = i * ring + j2;
+      const c = ((i + 1) % segs) * ring + j, d = ((i + 1) % segs) * ring + j2;
+      idx.push(a, c, b, b, c, d);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+    g.setIndex(idx);
+    return g;
+  };
+  headIn.add(new THREE.Mesh(varTube(hemCurve, hemR, 96, 10), hoodMat));
+
+  // the cloth: a three-row ribbon from the hem back to the ball, bulging 0.012 out at the middle
   {
-    // T18g: shape the silhouette to the egg (a touch inside it) so the face fills the opening up
-    // to the thin rim - no brown and no gap beside it
+    const S = 64, pos = [], nor = [], idx = [];
+    const H = new THREE.Vector3(), dir = new THREE.Vector3(), Bp = new THREE.Vector3(), M = new THREE.Vector3();
+    const rows = [[], [], []];
+    for (let i = 0; i < S; i++) {
+      hemCurve.getPoint(i / S, H);
+      dir.copy(H).sub(ballC).normalize();
+      Bp.copy(ballC).addScaledVector(dir, BALL_R);
+      M.copy(H).lerp(Bp, 0.5).addScaledVector(dir, 0.012);
+      rows[0].push([H.x, H.y, H.z]); rows[1].push([M.x, M.y, M.z]); rows[2].push([Bp.x, Bp.y, Bp.z]);
+    }
+    for (let r = 0; r < 3; r++) for (let i = 0; i < S; i++) {
+      const [x, y, z] = rows[r][i];
+      pos.push(x, y, z);
+      const dx = x - ballC.x, dy = y - ballC.y, dz = z - ballC.z, dl = Math.hypot(dx, dy, dz) || 1;
+      nor.push(dx / dl, dy / dl, dz / dl);
+    }
+    for (let r = 0; r < 2; r++) for (let i = 0; i < S; i++) {
+      const j = (i + 1) % S, a = r * S + i, b = r * S + j, c = (r + 1) * S + i, d = (r + 1) * S + j;
+      idx.push(a, c, b, b, c, d);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+    g.setIndex(idx);
+    headIn.add(new THREE.Mesh(g, hoodMat));
+  }
+
+  // the seam: a thin tube over the crown, a meridian arc in the x=0 plane from the front-top over
+  // the top to the back-top, 0.001 proud of the ball
+  {
+    const pts = [];
+    for (let i = 0; i <= 16; i++) {
+      const a = (30 + 120 * i / 16) * Math.PI / 180;
+      pts.push(new THREE.Vector3(0, ballC.y + Math.sin(a) * (BALL_R + 0.001), ballC.z + Math.cos(a) * (BALL_R + 0.001)));
+    }
+    headIn.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.0022, 6, false), hoodMat));
+  }
+
+  // T45: the rounded-box SDF of the T's two strokes, in head-local coords; sm = smoothstep
+  const rbox = (px, py, cx, cy, hx, hy) => {
+    const dx = Math.abs(px) - hx, dy = Math.abs(py - cy) - hy;
+    return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0);
+  };
+  const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+  // the face: an egg at (0, -0.005, 0.055), half width 0.1485 and 10% wider halfway down, 0.150
+  // up, 0.180 down, 0.1275 deep. The brow lies in the hood's shade (from y 0.015 to 0.12 the
+  // colour goes to red x0.20, green x0.35, blue x1.06); a soft dark line 0.011 wide, 42% darker,
+  // follows the visor's lower edge 0.013 below it. Both live in vertex colours, front only.
+  const faceGeo = new THREE.SphereGeometry(1, 40, 32);
+  {
     const p = faceGeo.attributes.position;
     for (let i = 0; i < p.count; i++) {
-      const y = p.getY(i);
-      const S = Math.sqrt(Math.max(1e-6, 0.0225 - y * y));
-      const T = eggW(y - 0.005) * 0.99;
-      p.setX(i, p.getX(i) * Math.min(2.2, T / S));
+      const sx = p.getX(i), sy = p.getY(i), sz = p.getZ(i);
+      p.setXYZ(i, sx * 0.1485 * (1 + 0.10 * (1 - sy * sy)), sy >= 0 ? 0.150 * sy : 0.180 * sy, sz * 0.1275);
     }
-  }
-  {
-    const p = faceGeo.attributes.position, col = new Float32Array(p.count * 3);
-    const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const col = new Float32Array(p.count * 3);
+    const VSH = [[0.163, 0.036], [0.158, 0.002], [0.136, -0.026], [0.105, -0.032], [0.070, -0.016], [0.035, 0.010], [0, 0.021]];
     for (let i = 0; i < p.count; i++) {
-      const y = p.getY(i), z = p.getZ(i);
-      const w = sm(0.0, 0.1, y) * Math.min(1, Math.max(0, z / 0.15));
-      col[i * 3] = 1 - w * 0.746;
-      col[i * 3 + 1] = 1 - w * 0.708;
-      col[i * 3 + 2] = 1 - w * 0.246;
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      let cr = 1, cg = 1, cb = 1;
+      if (z > 0.02) {
+        const hy = y - 0.005; // head-local y
+        const wb = sm(-0.02, 0.08, hy);
+        // the original's brow: the measured shadow is ~ (0.38 0.33 0.50) of the lit face - a
+        // violet-dark shade, not the pink the task's literal blue boost rendered (s284 probe)
+        cr = 1 - wb * 0.62; cg = 1 - wb * 0.67; cb = 1 - wb * 0.15;
+        // distance in (x, y) to the visor's lower edge shifted 0.013 down, mirrored by |x|
+        let best = 1e9;
+        for (let s = 1; s < VSH.length; s++) {
+          const ax = VSH[s - 1][0], ay = VSH[s - 1][1] - 0.013, bx = VSH[s][0], by = VSH[s][1] - 0.013;
+          const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+          const tt = Math.min(1, Math.max(0, L ? ((x - ax) * dx + (y - ay) * dy) / L : 0));
+          best = Math.min(best, Math.hypot(x - (ax + dx * tt), y - (ay + dy * tt)));
+        }
+        const ws = 1 - sm(0.003, 0.010, best);
+        cr *= 1 - 0.42 * ws; cg *= 1 - 0.42 * ws; cb *= 1 - 0.42 * ws;
+      }
+      col[i * 3] = cr; col[i * 3 + 1] = cg; col[i * 3 + 2] = cb;
     }
-    // T15l: a soft violet shade where the hood rim shadows the brow stays; the muzzle blend is
-    // on the muzzle sphere itself (its rim fades to the face colour), not here
     faceGeo.setAttribute("color", new THREE.BufferAttribute(col, 3));
   }
   const faceMat = mat(C.face, 0.9);
   faceMat.vertexColors = true;
   const face = new THREE.Mesh(faceGeo, faceMat);
-  // T15l: the face is narrower and sits 15 mm deeper so the hood ring covers its silhouette
-  // T15w2: the face is the wide rounded square of the reference - 0.72-0.75 hw across at the
-  // cheeks (the old 0.87 x-scale left a 0.55 hw opening), still inside the ear cups (0.202) so
-  // the head box and the rider gate do not move
-  face.scale.set(1.0, 1.0, 0.85);
   face.position.set(0, -0.005, 0.055);
-  head.add(face);
+  headIn.add(face);
 
-  // muzzle: a soft pear-shaped bulge, 0.42 of the head box wide, whose rim fades to the face
-  // colour so it runs into the cheeks without an edge; carved T (bar + stem) in a darker tone
-  // rounded-box SDF of the two T strokes in head-local coords (bar y -0.03, stem y -0.075)
-  const rbox = (px, py, cx, cy, hx, hy) => {
-    const dx = Math.abs(px) - hx, dy = Math.abs(py - cy) - hy;
-    return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0);
-  };
-  // T15u: the T is a GROOVE pressed into the muzzle, not a raised dark-red tube (the reference
-  // close-up: a shallow channel with a darker floor, no protruding silhouette). The sphere gets
-  // the segments to carry the channel (36x28) and every vertex inside the T footprint (the old
-  // capsule dimensions, plus a 6 mm rounded falloff) is pushed 10 mm in along its radial and
-  // darkened a shade, so the walls read as a pressed edge.
-  const muzzleGeo = new THREE.SphereGeometry(0.095, 36, 28);
+  // the muzzle: a pear at (0, -0.08, 0.15), half width 0.079 (10% wider halfway down), 0.098 up,
+  // 0.083 down, 0.057 deep. The T is pressed in with soft edges (vertices pushed 0.005 in) and
+  // carried in the colour map - floor x0.71 0.69 0.73, edge x0.62 0.59 0.63 over the base #3d282b -
+  // which doubles as the emissive map so the T stays dark in shade; the rim fades to the face
+  // (x1.5 1.75 1.7). noCut + fillT 0.036 + fillCol #744a50 keep it from turning grey or black.
+  const muzGeo = new THREE.SphereGeometry(1, 64, 48);
   {
-    const p = muzzleGeo.attributes.position, col = new Float32Array(p.count * 3);
+    const p = muzGeo.attributes.position;
     for (let i = 0; i < p.count; i++) {
-      let x = p.getX(i), y = p.getY(i);
-      const z = p.getZ(i);
-      // pear: the upper half tapers inwards
-      if (y > 0) x *= 1 - 0.28 * (y / 0.095);
-      const rh = Math.sqrt(x * x + y * y) / 0.095;
-      const w = Math.min(1, Math.max(0, (rh - 0.7) / 0.3));
-      const sm2 = w * w * (3 - 2 * w);
-      // T15u groove: head-local = mesh local through the muzzle scale/position (0.842,0.947,0.6)+(0,-0.068,0.15)
-      const hx = x * 0.842, hy = y * 0.947 - 0.068;
-      // T18g: the T is engraved, hardly darker than the muzzle: bar 0.066 x 0.015 at y -0.024,
-      // stem 0.017 x 0.080 below it
-      const d = Math.min(rbox(hx, hy, 0, -0.024, 0.033, 0.0075), rbox(hx, hy, 0, -0.0715, 0.0085, 0.040));
-      let gw = 1 - Math.min(1, Math.max(0, d / 0.006));
+      const sx = p.getX(i), sy = p.getY(i), sz = p.getZ(i);
+      p.setXYZ(i, sx * 0.079 * (1 + 0.10 * (1 - sy * sy)), sy >= 0 ? 0.098 * sy : 0.083 * sy, sz * 0.057);
+    }
+    const col = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      const d = Math.min(rbox(x, y - 0.08, 0, -0.034, 0.039, 0.009), rbox(x, y - 0.08, 0, -0.078, 0.0095, 0.044));
+      let gw = 1 - Math.min(1, Math.max(0, d / 0.008));
       gw = gw * gw * (3 - 2 * gw);
       if (gw > 0) {
-        const rl = Math.hypot(x, y, z) || 1;
-        const push = 0.007 * gw;
+        const rl = Math.hypot(x, y, z) || 1, push = 0.002 * gw;
         p.setXYZ(i, x - (x / rl) * push, y - (y / rl) * push, z - (z / rl) * push);
-      } else {
-        p.setX(i, x);
       }
-      // at the rim the vertex colour becomes the face albedo over the muzzle albedo;
-      // the groove walls get a shade of AO
-      const g = 1 - 0.28 * gw;
-      col[i * 3] = (1 - sm2 * 0.458) * g;
-      col[i * 3 + 1] = (1 - sm2 * 0.481) * g;
-      col[i * 3 + 2] = (1 - sm2 * 0.342) * g;
+      const w = sm(0.7, 1.0, Math.hypot(x, y) / 0.0869);
+      col[i * 3] = 1 + 0.25 * w; col[i * 3 + 1] = 1 + 0.4 * w; col[i * 3 + 2] = 1 + 0.35 * w;
     }
-    muzzleGeo.setAttribute("color", new THREE.BufferAttribute(col, 3));
-    muzzleGeo.computeVertexNormals();
+    muzGeo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    muzGeo.computeVertexNormals();
   }
-  const muzzleMat = mat(C.muzzle, 0.9);
+  // the T's factors act on the sRGB bytes: the original's rendered groove is ~0.72 of the muzzle
+  // in the picture, not in linear light. The emissive map is a SEPARATE white-based picture of
+  // the T: with the dark albedo as emissiveMap the shade fill (emissive * emissiveMap) multiplied
+  // down to nothing and the muzzle's shaded side rendered black (session 284 probe)
+  const MZ = [0x4a, 0x29, 0x27];
+  const muzCanvas = (base) => {
+    const W = 512, H = 384;
+    const cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    const g = cv.getContext("2d");
+    const img = g.createImageData(W, H);
+    for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+      const th = (py / H) * Math.PI, ph = (px / W) * 2 * Math.PI;
+      const sx = -Math.cos(ph) * Math.sin(th), sy = Math.cos(th);
+      const hx = sx * 0.079 * (1 + 0.10 * (1 - sy * sy));
+      const hy = (sy >= 0 ? 0.098 : 0.083) * sy - 0.08;
+      const d = Math.min(rbox(hx, hy, 0, -0.034, 0.039, 0.009), rbox(hx, hy, 0, -0.078, 0.0095, 0.044));
+      const f = d < 0 ? [0.71, 0.69, 0.73] : d < 0.0045 ? [0.62, 0.59, 0.63] : null;
+      const o = (py * W + px) * 4;
+      for (let k = 0; k < 3; k++) img.data[o + k] = Math.round(base[k] * (f ? f[k] : 1));
+      img.data[o + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  const muzTex = muzCanvas(MZ);
+  const muzEmTex = muzCanvas([255, 255, 255]);
+  const muzzleMat = new THREE.MeshStandardMaterial({ color: "#ffffff", map: muzTex, emissiveMap: muzEmTex, roughness: 0.9 });
   muzzleMat.vertexColors = true;
-  const muzzle = new THREE.Mesh(muzzleGeo, muzzleMat);
-  muzzle.scale.set(0.842, 0.947, 0.6);
-  // T15p s114: the whole lower face (muzzle + carved T + face marker) sits 0.03 lower so the T
-  // reads at the original's 0.55-0.7 of the head box (the face gate). The muzzle moves WITH the T
-  // so the anchor-relative skin spots keep their surfaces: the cheek spot drops with the anchor but
-  // the muzzle drops out from under it, leaving the cheek on the fixed face sphere (the T-shift
-  // alone put the cheek spot ON the unmoved muzzle -> skin FAIL).
-  muzzle.position.set(0, -0.068, 0.15);
-  head.add(muzzle);
-  // T15l: the carved T is a groove in the original, dark in sun AND shade; the global shade fill
-  // (emissive = own colour x FILL_T/lum) would render any dark albedo at the fill luminance, so
-  // the T - and the eye dashes - carry a low fillT floor (the T15j per-material override)
-  // T15u: the dark floor of the groove - a shell of the same sphere 3.5 mm inside it, kept only
-  // over the T footprint (+5 mm so the edge hides where the pressed wall crosses it), so it
-  // follows the muzzle's curvature: no protruding silhouette, no broken stem. Same albedo and
-  // fillT floor as the old tube (dark in sun AND shade; the skin gate reads this patch).
-  const carveMat = mat(C.carve, 0.9);
-  carveMat.userData.fillT = 0.018;
-  const shellGeo = new THREE.SphereGeometry(0.0915, 72, 56).toNonIndexed();
-  {
-    const p = shellGeo.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      let x = p.getX(i), y = p.getY(i);
-      if (y > 0) x *= 1 - 0.28 * (y / 0.095);
-      p.setX(i, x);
-    }
-    const keep = [];
-    for (let t = 0; t < p.count; t += 3) {
-      let ok = true;
-      for (let i = t; i < t + 3; i++) {
-        const d = Math.min(rbox(p.getX(i) * 0.842, p.getY(i) * 0.947 - 0.068, 0, -0.024, 0.033, 0.0075),
-          rbox(p.getX(i) * 0.842, p.getY(i) * 0.947 - 0.068, 0, -0.0715, 0.0085, 0.040));
-        if (d > 0.005) ok = false;
-      }
-      if (ok) keep.push(t, t + 1, t + 2);
-    }
-    const pos = new Float32Array(keep.length * 3);
-    for (let i = 0; i < keep.length; i++) {
-      pos[i * 3] = p.getX(keep[i]); pos[i * 3 + 1] = p.getY(keep[i]); pos[i * 3 + 2] = p.getZ(keep[i]);
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    g.computeVertexNormals();
-    const shell = new THREE.Mesh(g, carveMat);
-    shell.scale.set(0.842, 0.947, 0.6);
-    shell.position.set(0, -0.068, 0.15);
-    head.add(shell);
-  }
+  muzzleMat.userData = { noCut: true, fillT: 0.036, fillCol: "#744a50" };
+  const muzzle = new THREE.Mesh(muzGeo, muzzleMat);
+  muzzle.position.set(0, -0.08, 0.15);
+  headIn.add(muzzle);
 
-  // T15b: the marker the face gate measures - an Object3D at the crossbar of the carved T, its
-  // own axes the head's (+z out of the face, +y to the top of the head). The head's rotation
-  // order is YXZ so the channels read turn (y), nod (x), tilt (z) about those axes
-  head.rotation.order = "YXZ";
-  const faceMark = new THREE.Object3D();
-  faceMark.position.set(0, -0.03, 0.198);
-  head.add(faceMark);
-  head.userData.face = faceMark;
-
-  // T15l: eyes - two THICK dark dashes #4a3a40, 0.11 of the head box long and 0.045 thick,
-  // 0.22 left/right of the T and 0.17 above it, inner ends 15 degrees lower
-  for (const s of [-1, 1]) {
-    const eyeMat = mat("#4f4644", 0.8);
-    eyeMat.userData.fillT = 0.015;
-    // T18 s208: the dashes sat 2.5 mm INSIDE the face sphere (surface 0.1486 at their xy) so every
-    // close-up showed a blank face; they now stand proud of the face and behind the 12%-clear lens
-    const eye = new THREE.Mesh(new THREE.CapsuleGeometry(0.009, 0.026, 4, 8), eyeMat);
-    eye.rotation.z = Math.PI / 2 + s * 0.24;
-    eye.position.set(s * 0.091, 0.039, 0.147);
-    head.add(eye);
-  }
-
-  // ears: small red-brown on the hood top with a darker hollow in front; tuft: three fingers
-  // T18g: ears round, radius 0.030, at the upper corners of the hood (x 0.117, y 0.146)
-  for (const s of [-1, 1]) {
-    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.030, 12, 10), mat("#5a352e", 0.9));
-    ear.scale.set(1, 1, 0.8);
-    ear.position.set(s * 0.117, 0.146, -0.03);
-    head.add(ear);
-    const hollow = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), mat("#54352a", 0.9));
-    hollow.scale.set(1, 1.2, 0.35);
-    hollow.position.set(s * 0.117, 0.148, 0.006);
-    head.add(hollow);
-  }
-  for (const [dx, rz] of [[-0.028, 0.5], [0, 0], [0.028, -0.5]]) {
-    const t = new THREE.Mesh(new THREE.CapsuleGeometry(0.016, 0.03, 4, 8), mat(C.tuft, 0.9));
-    t.position.set(dx, 0.185, -0.01);
-    t.rotation.z = rz;
-    head.add(t);
-  }
-
-  // headphones: silver cups with a pale-cyan ring on the outer face
-  const cupMat = mat(C.silver, 0.35);
+  // the goggles (T45): one bent clear shell over the outline, z = 0.2 sqrt(1 - (x/0.205)^2) +
+  // 0.004; the tint runs from #6e5f85 at 26% in the middle to #8a839d at 50% at the ends, carried
+  // in a per-vertex colour with alpha (the material colour stays white so the glow lerp in
+  // main.js only tints). A strap of the same stuff runs from each end to the headphone cup; the
+  // rim is one thin pale line; a small white spark stands at the upper left end until f134.
+  const VZ = x => 0.2 * Math.sqrt(Math.max(0, 1 - (x / 0.205) ** 2)) + 0.004;
+  const VUP = [[0, 0.058], [0.045, 0.064], [0.095, 0.085], [0.125, 0.088], [0.150, 0.072], [0.163, 0.036]];
+  const VLO = [[0, 0.021], [0.035, 0.010], [0.070, -0.016], [0.105, -0.032], [0.136, -0.026], [0.158, 0.002], [0.163, 0.036]];
+  const goggleMat = new THREE.MeshBasicMaterial({
+    color: "#ffffff", vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  });
+  // T14: the rim carries a cyan emissive that the glow track in main.js drives (smooth between
+  // the keys); the ring of the headphones always glows a little and follows the same gate
+  const goggleRimMat = new THREE.MeshStandardMaterial({
+    color: "#cdbfd2", roughness: 0.45, transparent: true, opacity: 0.80,
+    emissive: new THREE.Color(C.cyan), emissiveIntensity: 0,
+  });
   const ringMat = new THREE.MeshStandardMaterial({
     color: "#bfeef2", roughness: 0.3, emissive: new THREE.Color(C.cyan), emissiveIntensity: 0.25,
   });
-  for (const s of [-1, 1]) {
-    // T15c: flat discs close to the hood, not drums
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.058, 0.028, 16), cupMat);
-    cup.rotation.z = Math.PI / 2;
-    cup.position.set(s * 0.178, 0, -0.005);
-    head.add(cup);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.006, 8, 24), ringMat);
-    ring.rotation.y = Math.PI / 2;
-    ring.position.set(s * 0.196, 0, -0.005);
-    head.add(ring);
-  }
-
-  // goggles (T15c): the original's lens is CLEAR - a faint violet tint that only ever darkens,
-  // never a milky film - so the lens is an unlit constant tint (MeshBasicMaterial; light it
-  // cannot catch, so it cannot veil the face) over a narrow eye band. The rim is one thin pale
-  // line hugging the face: two rounded lobes over the eyes, dipping over the muzzle, bent
-  // around to the cups.
-  const goggleMat = new THREE.MeshBasicMaterial({
-    // T18g: one lens, very faintly violet, everywhere in front of face and hood, no patches
-    color: C.lens, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide,
-  });
-  // T14: the rim carries a cyan emissive that is dark until frames 450-463, when it lights up
-  // next to the headphone rings (applyGlow in main.js raises emissiveIntensity there)
-  // T15c: the rim is one THIN soft pale line (the original's reads faint, not a bright pipe)
-  const goggleRimMat = new THREE.MeshStandardMaterial({
-    // T18 s208: at 0.55 opacity the rim rendered as a bright white wireframe across the face; the
-    // reference's rim is a faint pale line
-    color: "#dfe6ee", roughness: 0.45, transparent: true, opacity: 0.40, emissive: new THREE.Color(C.cyan), emissiveIntensity: 0,
-  });
-  // T15l: one surface function for face, muzzle and hood; the rim and the lens ride 12 mm and
-  // 4 mm in front of whichever bulges out, so the sides wrap to the cups instead of hanging in
-  // the air in front of the face (f174-184)
-  // T15p: each bulge counts ONLY inside its own xy outline. Before, a bulge kept its base height
-  // outside its outline too, so at the rim's ends (x +-0.155) the muzzle's 0.15 base won over the
-  // hood surface (0.03) and the rim stood 0.09-0.14 head widths in front of the head in every
-  // side view (the lens gate). The hood's rim torus is the fourth bulge (the ring around the face
-  // opening, front surface 0.075 + the tube profile over the annulus 0.106..0.158).
-  const surfZ = (x, y) => {
-    const bulge = (bx, by, rx, ry, bz, rz) => {
-      const q = 1 - ((x - bx) / rx) ** 2 - ((y - by) / ry) ** 2;
-      return q <= 0 ? 0 : bz + rz * Math.sqrt(q);
-    };
-    return Math.max(
-      bulge(0, -0.005, 0.1485, 0.15, 0.055, 0.1275),
-      bulge(0, -0.05, 0.085, 0.095, 0.15, 0.057),
-      bulge(0, 0.005, 0.175, 0.1785, -0.03, 0.1715));
-  };
-  // T15w2: the outline the original shows, in head-local units (the head box is x +-0.202,
-  // y -0.175..0.184): x11-91% wide, upper edge dips to y37% mid, lower edge rises to y46% over
-  // the nose, the ends round and high (y36-52%); thin pale rim, almost clear lens
-  // T18g: the outline the task measured - right half from the middle of the upper edge round to
-  // the middle of the lower edge - mirrored for the left half; final head-local coords
-  const GOR = [
-    [0, 0.0745], [0.034, 0.078], [0.074, 0.094], [0.108, 0.105], [0.131, 0.105], [0.152, 0.092],
-    [0.163, 0.064], [0.166, 0.040], [0.157, 0.012], [0.138, -0.005], [0.105, -0.012], [0.080, -0.006],
-    [0.052, 0.012], [0.027, 0.032], [0, 0.038],
-  ];
-  const rimOutline = GOR.concat(GOR.slice(1, -1).reverse().map(([x, y]) => [-x, y]));
-  const rimPts = rimOutline.map(([x, y]) => new THREE.Vector3(x, y, surfZ(x, y) + 0.016));
-  // centripetal: no overshoot kinks where the outline turns at the cups
-  const rimCurve = new THREE.CatmullRomCurve3(rimPts, true, "centripetal");
-  const gRim = new THREE.Mesh(
-    new THREE.TubeGeometry(rimCurve, 96, 0.0032, 8, true), goggleRimMat);
-  head.add(gRim);
-  head.userData.goggles = gRim;
-  // T15l: two short stubs dive from the rim's ends into the headphone cups, so at yawed views
-  // (f510) the rim disappears into the cups instead of poking past the hood silhouette. They
-  // stay OUT of head.userData.goggles: the gate measures the rim's own bbox, and stubs in the
-  // cups widened it past the width limit (f222 x1.23)
-  for (const s of [-1, 1]) {
-    const stub = new THREE.Mesh(
-      new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-        new THREE.Vector3(s * 0.152, 0.03, surfZ(s * 0.152, 0.03) + 0.008),
-        new THREE.Vector3(s * 0.166, 0.012, 0.03),
-        new THREE.Vector3(s * 0.178, 0.0, 0.0),
-      ]), 8, 0.004, 6, false), goggleRimMat);
-    head.add(stub);
-  }
-
-  // T15l: the clear lens fills exactly the rim outline: a fan from the rim curve to its middle,
-  // every vertex on the surface 4 mm in front of face/muzzle/hood.
-  // T15p s118: a LENS_INSET shrink (0.87) was tried for the things board-extra regression and
-  // changed only 16 samples (all f426, +/-1-3 RGB) - the 202 base-vs-T1 board-box samples are
-  // RIM-driven (the s116 rim moved; the rim is locked at its 3/14 goggles edge), so the lens was
-  // reverted to filling the rim outline exactly; the fix went to the boot shade instead (fillT).
   {
-    const N = 72;
-    const pts = rimCurve.getSpacedPoints(N);
-    let cx = 0, cy = 0;
-    for (let i = 0; i < N; i++) { cx += pts[i].x; cy += pts[i].y; }
-    cx /= N; cy /= N;
-    const pos = [];
-    for (let i = 0; i < N; i++) pos.push(pts[i].x, pts[i].y, surfZ(pts[i].x, pts[i].y) + 0.002);
-    pos.push(cx, cy, surfZ(cx, cy) + 0.002);
-    const idx = [];
-    for (let i = 0; i < N; i++) idx.push(i, N, (i + 1) % N);
-    const lensGeo = new THREE.BufferGeometry();
-    lensGeo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    lensGeo.setIndex(idx);
-    lensGeo.computeVertexNormals();
-    head.add(new THREE.Mesh(lensGeo, goggleMat));
+    const yAt = (row, x) => {
+      for (let i = 1; i < row.length; i++) {
+        if (x <= row[i][0] || i === row.length - 1) {
+          const [ax, ay] = row[i - 1], [bx, by] = row[i];
+          const t = bx === ax ? 0 : Math.min(1, Math.max(0, (x - ax) / (bx - ax)));
+          return ay + (by - ay) * t;
+        }
+      }
+      return row[0][1];
+    };
+    const set = new Set();
+    for (const [x] of VUP) { set.add(x); set.add(-x); }
+    for (const [x] of VLO) { set.add(x); set.add(-x); }
+    const XS = [...set].sort((a, b) => a - b);
+    // the tint hues of the task, but the alpha much lower: the original's lens is nearly clear,
+    // a faint veil that thickens to the ends
+    const cA = new THREE.Color("#6e5f85"), cB = new THREE.Color("#8a839d");
+    const pos = [], col = [], idx = [];
+    const R = 3; // rows: lower edge, middle, upper edge
+    for (let i = 0; i < XS.length; i++) {
+      const x = XS[i], ax = Math.abs(x);
+      const yl = yAt(VLO, ax), yu = yAt(VUP, ax), z = VZ(x);
+      const t = ax / 0.163;
+      for (let r = 0; r < R; r++) {
+        const y = r === 0 ? yl : r === 1 ? (yl + yu) / 2 : yu;
+        pos.push(x, y, z);
+        col.push(cA.r + (cB.r - cA.r) * t, cA.g + (cB.g - cA.g) * t, cA.b + (cB.b - cA.b) * t, 0.12 + 0.18 * t);
+      }
+    }
+    for (let i = 0; i < XS.length - 1; i++) for (let r = 0; r < R - 1; r++) {
+      const a = i * R + r, b = i * R + r + 1, c = (i + 1) * R + r, d = (i + 1) * R + r + 1;
+      idx.push(a, c, b, b, c, d);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("color", new THREE.Float32BufferAttribute(col, 4));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    headIn.add(new THREE.Mesh(g, goggleMat));
+  }
+  // the rim: one thin pale line along the closed outline, 0.001 in front of the shell
+  {
+    const right = VUP.concat(VLO.slice().reverse().slice(1));
+    const outline = right.concat(right.slice(1, -1).reverse().map(([x, y]) => [-x, y]));
+    const rimPts = outline.map(([x, y]) => new THREE.Vector3(x, y, VZ(x) + 0.001));
+    const gRim = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPts, true, "centripetal"), 96, 0.0024, 8, true),
+      goggleRimMat);
+    headIn.add(gRim);
+    head.userData.goggles = gRim;
+  }
+  // the straps: ribbons 0.06 high from each outline end to the headphone cup
+  const visorStrapMat = new THREE.MeshBasicMaterial({
+    color: "#8a839d", transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide,
+  });
+  for (const s of [-1, 1]) {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(s * 0.155, 0.030, 0.100),
+      new THREE.Vector3(s * 0.170, 0.028, 0.065),
+      new THREE.Vector3(s * 0.178, 0.024, 0.020),
+    ]);
+    const pos = [], idx = [];
+    const N = 10;
+    for (let i = 0; i <= N; i++) {
+      const p = curve.getPoint(i / N);
+      pos.push(p.x, p.y + 0.02, p.z, p.x, p.y - 0.02, p.z);
+    }
+    for (let i = 0; i < N; i++) {
+      const a = i * 2;
+      idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    headIn.add(new THREE.Mesh(g, visorStrapMat));
+  }
+  // the spark: a small white plane at the upper left end of the rim, only f49-f134
+  const spark = new THREE.Mesh(new THREE.PlaneGeometry(0.005, 0.0066), new THREE.MeshBasicMaterial({ color: "#ffffff" }));
+  spark.position.set(-0.128, 0.071, VZ(-0.128) + 0.006);
+  spark.visible = false;
+  headIn.add(spark);
+  head.userData.spark = spark;
+
+  // T45: the eyes - dark dashes, outer ends 11 degrees higher; from f502 to f525 the happy arches
+  const eyeMat = mat("#4f4644", 0.8);
+  eyeMat.userData.fillT = 0.015;
+  const eyeDash = [], eyeArch = [];
+  for (const s of [-1, 1]) {
+    const eye = new THREE.Mesh(new THREE.CapsuleGeometry(0.007, 0.031, 4, 8), eyeMat);
+    eye.rotation.z = Math.PI / 2 + s * 0.192;
+    eye.position.set(s * 0.090, 0.032, 0.156);
+    headIn.add(eye);
+    eyeDash.push(eye);
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(0.0165, 0.0052, 8, 16, Math.PI), eyeMat);
+    arch.position.set(s * 0.090, 0.030, 0.156);
+    arch.visible = false;
+    headIn.add(arch);
+    eyeArch.push(arch);
+  }
+  head.userData.eyeDash = eyeDash;
+  head.userData.eyeArch = eyeArch;
+
+  // ears: dish of #6a4438 with a thick rim and a dark hollow in front; tuft: three fingers
+  for (const s of [-1, 1]) {
+    const earMat = mat("#6a4438", 0.9);
+    const dish = new THREE.Mesh(new THREE.SphereGeometry(0.026, 16, 12), earMat);
+    dish.scale.set(1, 1, 0.55);
+    dish.rotation.x = -0.3;
+    dish.position.set(s * 0.121, 0.143, -0.02);
+    headIn.add(dish);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.0076, 8, 20), earMat);
+    rim.rotation.x = -0.3;
+    rim.position.set(s * 0.121, 0.143, -0.02);
+    headIn.add(rim);
+    const hollow = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), mat("#2b1012", 0.9));
+    hollow.scale.set(1, 1, 0.4);
+    hollow.position.set(s * 0.121, 0.143, -0.008);
+    headIn.add(hollow);
+  }
+  for (const [dx, dy, dz, rz] of [[-0.020, 0.191, -0.026, 0.5], [0, 0.195, -0.040, 0], [0.021, 0.192, -0.026, -0.5]]) {
+    const t = new THREE.Mesh(new THREE.CapsuleGeometry(0.0108, 0.028, 4, 8), mat("#6a4438", 0.9));
+    t.position.set(dx, dy, dz);
+    t.rotation.z = rz;
+    headIn.add(t);
   }
 
+  // headphones: thick round shells, an outside disc and a ring that always glows a little
+  const shellMat = mat("#a6abb6", 0.4);
+  const discMat = mat("#8d95a3", 0.5);
+  for (const s of [-1, 1]) {
+    const shell = new THREE.Mesh(new THREE.SphereGeometry(0.0575, 20, 16), shellMat);
+    shell.scale.set(0.313, 1, 1);
+    shell.position.set(s * 0.172, 0, -0.005);
+    headIn.add(shell);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.0385, 0.0385, 0.006, 20), discMat);
+    disc.rotation.z = Math.PI / 2;
+    disc.position.set(s * 0.190, 0, -0.005);
+    headIn.add(disc);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0405, 0.005, 8, 24), ringMat);
+    ring.rotation.y = Math.PI / 2;
+    ring.position.set(s * 0.192, 0, -0.005);
+    headIn.add(ring);
+  }
+
+  // T15b: the marker the face gate measures - the crossbar of the pressed T, its own axes the
+  // head's (+z out of the face, +y to the top of the head)
+  const faceMark = new THREE.Object3D();
+  faceMark.position.set(0, -0.034, 0.198);
+  headIn.add(faceMark);
+  head.userData.face = faceMark;
+
+  // T45: the placement pins the MIDDLE of the head's local box; measure the built head and lift
+  // everything back onto the middle the old head measured (0.0045, session 283). HEAD_LIFT is read
+  // by updateNeckTube, whose rings ride the hood ball.
+  headIn.updateMatrixWorld(true);
+  const hb = new THREE.Box3().setFromObject(headIn);
+  HEAD_LIFT = 0.0045 - (hb.min.y + hb.max.y) / 2;
+  headIn.position.y = HEAD_LIFT;
   // T33: hoodMat and neckMat exported so applyLight can give the hood and the neck tube the
   // jacket's tone in S02 (they shone bright blue beside the dark jacket)
   return { root, head, body, board, arms, boots, legs, torso, goggleMat, goggleRimMat, ringMat, jacketMat, hoodMat, neckMat };
@@ -1542,13 +1615,13 @@ function updateNeckTube(rider) {
     // 0.012 out along the ball's normal, so the cloth overlaps the hood from every angle (T18g:
     // the joined probe found 1-2 px see-through slits between muzzle/face and the tube at the
     // folded poses of S07/S10 when the ring sat exactly on the ball)
-    const y = -0.070 - 0.055 * ca, dy = y - 0.005;
+    const y = -0.070 - 0.055 * ca + HEAD_LIFT, dy = y - (0.005 + HEAD_LIFT);
     const rad = Math.sqrt(Math.max(0, 0.175 * 0.175 - dy * dy)) + 0.012;
     _nU[i].set(rad * sa, y, -0.03 + rad * ca).applyMatrix4(head.matrixWorld);
     // T18g: a flap row ABOVE the ring, hugging the hood ball 0.006 proud, so the cloth overlaps
     // the hood's lower ball from every angle (the joined probe found 1-2 px see-through slits
     // between head and collar at the folded poses of S07 f194-204 and S10 f316-354)
-    const yF = -0.045 - 0.035 * ca, dyF = yF - 0.005;
+    const yF = -0.045 - 0.035 * ca + HEAD_LIFT, dyF = yF - (0.005 + HEAD_LIFT);
     const radF = Math.sqrt(Math.max(0, 0.175 * 0.175 - dyF * dyF)) + 0.006;
     _nF[i].set(radF * sa, yF, -0.03 + radF * ca).applyMatrix4(head.matrixWorld);
     // lower ring: on the jacket (body space; the torso's own scale is in ts). T50: the task's
