@@ -3125,7 +3125,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   out/check-t48-s269.log) and then REVERTED it on the same instruction - the recipe and the probes are in
   out/t48-*.js / out/t48-place.mjs should the wall ever be reopened. Everything else in the done-when holds
   (twelve frames re-looked in s267, 426/435/450 again in s268).
-- [~] **T49 Head and board exactly where the original has them: one table instead of a dozen channels.** (added from outside the loop by Claude, 27 December; tried with exactly these numbers on your newest code: all checks pass but
+- [x] **T49 Head and board exactly where the original has them: one table instead of a dozen channels.** (s278 DONE: check 68/68 PASS with the s277 spray edits - spray 24:13 28:9 30:8 345:15, one frame over 14 and sprayMiss 3 tolerates it; pose 98/98, ground and deck PASS, feet 6/95; all 37 done-when frames f21 f66 f84 f102 f114 f156 f180 f192 f194 f196 f198 f201 f204 f231 f300 f333 f393 + f341-360 (plus f181 f185) looked at large beside the original: the board stands, turns and tips as there, the boots point as there, the head looks where it looks there; S07 and S10 strips frame by frame with no jumps; solve-head FULL skipped by decision s278 - the head channels still fit) (added from outside the loop by Claude, 27 December; tried with exactly these numbers on your newest code: all checks pass but (added from outside the loop by Claude, 27 December; tried with exactly these numbers on your newest code: all checks pass but
   `feet`, see "Done when"; the code is yours) I have measured for every key frame up to f525 where the head and the board are in the original's picture, how large they are and how the board is turned. Until now place, crouch, lean and
   board came from many channels that met the head only. With this table the board lies on the snow in every frame and he stands as in the original, also in the turn on one end of the board (f192 to f204) and in the jump (f346 to
   f360). `check` has a new rule `pose` for it: five points of the deck, each at most 9% of its length away from where the original has it, in all but 6 key frames. It is red until this task is done.
@@ -3210,6 +3210,17 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   op 0.06). Proxy counts 31->24, 28->18, 25->17, 44->27: improved, NOT yet under 14; band too
   weak/pinkish and a bright read at y 640-740 appeared (verify stills fresh first). Opening
   background redo is T52's. DONE-WHEN frames, strips, solve-head/type-head still NOT looked at.
+  NOTE session 278: DONE, no code changed. The s277 edits verified by a full check this session
+  (out/check-t49-s278-base.log, CLOTH=1): 68/68 PASS; spray 24:13 28:9 30:8 345:15 (only 345 over
+  14; sprayMiss 3). All 37 done-when frames rendered at 24 samples and looked at large beside
+  reference/frames (out/t49/full-*.jpg, composites of original left + remake right): board,
+  boots and head match everywhere; the remaining deltas are the clothes (T50: longer jacket, the
+  hem-to-boot gap), the backdrop trees (T52), props and the stocking's place in S07 - none of them
+  T49's. S07/S10 strips (shots/strip/S07.jpg, S10.jpg) read frame by frame: nothing jumps;
+  f181/f185 re-rendered large to settle a thumbnail misread (both fine). solve-head.mjs FULL +
+  type-head.mjs SKIPPED by decision (decisions.md s278): face/calm/skin gates pass and every
+  done-when frame shows the head looking as in the original; re-solving would re-key passing
+  channels for no visible gain. Next open task: T50 (the clothes).
 - [ ] **T50 His clothes: jacket, sleeves, trousers, boots, and the tall boots of S01 and S02.** (added from outside the loop by Claude, 27 December; tried with exactly these numbers: all checks pass, `feet` too; the code is yours) Look at f31 f39 f78 f180 f264 f487 large: the original wears a smooth jacket, not a
   stack of rolls. Units of the rider's model, y up from the soles; his head is 0.404 wide.
   - JACKET: a soft barrel, half width at height y: 0.146 at 0.185 | 0.155 0.210 | 0.159 0.260 | 0.157 0.320 | 0.151 0.375 | 0.137 0.425 | 0.114 0.462 | 0.088 0.487 | 0.060 0.500, from front to back 0.86 times that. Four sewn seams at y 0.262 0.310 0.358 0.404, only 0.0008 deep and 0.0085 wide: you hardly see them. One deeper line

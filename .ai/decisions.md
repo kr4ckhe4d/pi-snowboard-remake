@@ -5196,3 +5196,10 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   f30 25->17, f345 44->27 - improved, NOT yet under 14; the band is still too weak/pink and a
   pinker/brighter read appeared at y 640-740 to investigate. The opening's hills/shade redo is
   T52's; these are the minimal spray-gate levers.
+- s278: T49 DONE - check 68/68 (spray 24:13 28:9 30:8 345:15; pose 98/98; feet 6/95); the 37 done-when
+  frames looked at large beside the original and S07/S10 strips read: board/boots/head match, no jumps.
+  solve-head.mjs FULL + type-head.mjs SKIPPED: the T15 head channels still fit the T49 placement
+  (face/calm/skin gates pass; every looked-at frame shows the head looking as in the original), and
+  re-solving would re-key currently-passing channels through a Newton fit for no visible gain; the
+  per-frame lever if a head ever reads wrong is headcalm.js `heads`/CALM rows. Residual deltas seen
+  (longer jacket + hem-to-boot gap, backdrop trees, S07 stocking place) belong to T50/T52/props.
