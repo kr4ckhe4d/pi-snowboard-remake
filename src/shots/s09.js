@@ -152,15 +152,22 @@ export default {
     // spots at 240-272 still stand on it - UNRESOLVED: removing or sinking the covering trees
     // loses too much dark (6 removed: 6.3; sunk -2.6: 4.3). Next session: shift those trees
     // SIDEWAYS out of the calm pixels, or f-window them per frame, keeping full height.
-    { t: "tree", p: [-4.0, -8], s: 3.6, sx: 0.9, y: -0.6, nosh: true }, { t: "tree", p: [-2.6, -11], s: 3.8, sx: 0.9, y: -0.6, nosh: true },
-    { t: "tree", p: [-1.2, -14], s: 3.6, sx: 0.88, y: -0.6, nosh: true }, { t: "tree", p: [0.4, -17], s: 3.5, sx: 0.86, y: -0.6, nosh: true },
-    { t: "tree", p: [2.0, -20], s: 3.8, sx: 0.84, y: -0.6, nosh: true }, { t: "tree", p: [3.8, -23], s: 4.0, sx: 0.8, y: -0.6, nosh: true },
-    { t: "tree", p: [5.6, -26], s: 4.2, sx: 0.76, y: -0.6, nosh: true }, { t: "tree", p: [7.6, -29.5], s: 4.3, sx: 0.72, y: -0.6, nosh: true },
-    { t: "tree", p: [9.4, -33], s: 4.3, sx: 0.7, y: -0.6, nosh: true },
-    { t: "tree", p: [-2.8, -17], s: 3.2, sx: 0.88, y: -0.7, nosh: true }, { t: "tree", p: [-1.2, -20], s: 3.4, sx: 0.86, y: -0.7, nosh: true },
-    { t: "tree", p: [0.6, -23], s: 3.3, sx: 0.84, y: -0.7, nosh: true }, { t: "tree", p: [2.4, -26], s: 3.5, sx: 0.8, y: -0.7, nosh: true },
-    { t: "tree", p: [4.4, -29], s: 3.7, sx: 0.76, y: -0.7, nosh: true }, { t: "tree", p: [6.4, -32], s: 3.8, sx: 0.72, y: -0.7, nosh: true },
-    { t: "tree", p: [8.4, -35], s: 3.8, sx: 0.7, y: -0.7, nosh: true },
+    // T18a s209: sx raised ~+40% - the original's S09 trees are lush (W/H ~0.55-0.6, trees.jpg
+    // 471/240) while sx 0.7-0.9 read as slender pickets with a dominant spire; the stage spruce
+    // gate measures sx 1 only, so row width is free to grow. Dark fir area grows with it (trees
+    // gate margin was 17.4 vs 11.1).
+    { t: "tree", p: [-4.0, -8], s: 3.6, sx: 1.25, y: -0.6, nosh: true }, { t: "tree", p: [-2.6, -11], s: 3.8, sx: 1.25, y: -0.6, nosh: true },
+    { t: "tree", p: [-1.2, -14], s: 3.6, sx: 1.23, y: -0.6, nosh: true }, { t: "tree", p: [0.4, -17], s: 3.5, sx: 1.2, y: -0.6, nosh: true },
+    { t: "tree", p: [2.0, -20], s: 3.8, sx: 1.18, y: -0.6, nosh: true }, { t: "tree", p: [3.8, -23], s: 4.0, sx: 1.12, y: -0.6, nosh: true },
+    { t: "tree", p: [5.6, -26], s: 4.2, sx: 1.06, y: -0.6, nosh: true }, { t: "tree", p: [7.6, -29.5], s: 4.3, sx: 1.0, y: -0.6, nosh: true },
+    { t: "tree", p: [9.4, -33], s: 4.3, sx: 1.0, y: -0.6, nosh: true },
+    // T18a s209: three of the seven interleaved trees removed - the two rows 2-3 m apart read as
+    // a continuous picket wall with no sky gaps; the original f240-272 shows individual crowns
+    // with sky between them. The right-hand row stays (the skyline's f272 right edge needs it).
+    // trees-gate margin was 17.5 vs 11.1 need.
+    { t: "tree", p: [-2.8, -17], s: 3.2, sx: 1.23, y: -0.7, nosh: true }, { t: "tree", p: [0.6, -23], s: 3.3, sx: 1.18, y: -0.7, nosh: true },
+    { t: "tree", p: [4.4, -29], s: 3.7, sx: 1.06, y: -0.7, nosh: true },
+    { t: "tree", p: [8.4, -35], s: 3.8, sx: 1.0, y: -0.7, nosh: true },
     { t: "hill", p: [-8, -70], s: 18 }, { t: "hill", p: [6, -80], s: 22 }, { t: "hill", p: [-1, -95], s: 26 },
     { t: "hill", p: [12, -65], s: 14 },
   ],

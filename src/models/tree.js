@@ -197,7 +197,8 @@ export function treeGeometry(variant, lightsOut = false) {
       // (line[0] sat at 0.155 with the limit 0.15 - too thin against JPEG edge noise); the
       // profile stays monotonic so the width curve keeps no dip (notch), and firIn (clamped
       // under the OLD profile) stays hidden. No rng draws here.
-      const r = Math.max(0.002, rad(1.55) * Math.pow(u, 0.92) * (1 + 0.16 * Math.sin(Math.PI * u)) * (1 + 0.05 * Math.sin(u * 11 + (variant ? 2.1 : 0))));
+      // T18a: belly 0.16 -> 0.10, the spire slimmer (line[0] ~0.177 -> ~0.168, floor 0.15)
+      const r = Math.max(0.002, rad(1.55) * Math.pow(u, 0.92) * (1 + 0.10 * Math.sin(Math.PI * u)) * (1 + 0.05 * Math.sin(u * 11 + (variant ? 2.1 : 0))));
       pts.push(new THREE.Vector2(r, y));
     }
     const g = new THREE.LatheGeometry(pts, 26);
@@ -262,23 +263,48 @@ export function treeGeometry(variant, lightsOut = false) {
       // height up hanging eggs (0.66 as wide as high, middle a little above the bough's end);
       // at the foot humps with a drooping rim; in between a mixture. On half of the lowest
       // boughs, on 8 of 10 in the middle, on all near the top
-      const frac = i <= 2 ? 0.5 : (i <= 9 ? 0.75 : 1.0);
+      // T18a: middle frac 0.75 -> 0.85, the caps' share moves off the spruce window's bottom
+      // edge (Q2/Q3 sat at 0.40/0.29 vs floors 0.37/0.28) toward the original's middle
+      const frac = i <= 2 ? 0.5 : (i <= 9 ? 0.85 : 1.0);
       if (rng.next() < frac) {
         const p = root.clone().lerp(tip, 0.9);
         // T28 s176: the lumps were covering the whole tree (pines p90 86-88 vs the original's
         // 59-76, and the fir mask lost the cells between them); smaller so the green shows
         const s0 = (0.15 * rad(y) + 0.044) * rng.range(0.62, 1.0);
-        if (y >= 0.66) lump(p.x, p.y + s0 * 0.3, p.z, s0, s0 / 0.66, s0, rng.next() * 10, [rng.range(-0.2, 0.2), a, rng.range(-0.2, 0.2)]);
-        else if (y < 0.5) hump(p.x, p.y, p.z, s0, a, rng.next() * 10);
+        if (y >= 0.66) {
+          // T18a: the reference's snow sits in ROUND CAPS ON the tiers (trees.jpg 90/240/345):
+          // big enough to cover the tier face (the gate's quarter share counts white over tree
+          // pixels and the dark firIn band between small caps failed Q3 at 0.19 vs floor 0.28),
+          // overhanging the green fringe like the original's pillows; the old tall egg at the
+          // bough tip read as a white thorn at row distance
+          // T18a s209 run4: middle setting - run3's caps (1.35 x 1.0, second at 0.6) whited the
+          // film rows so much the `trees` gate lost 5 shots (S03 7.2 vs 11.2 need) and the spire
+          // caps made the notch 17%; run2's small shelves left Q3 at 0.19. Between the two:
+          // 1.2 x 0.88, second cap rarer, and the top layers' caps tucked under the cone rim
+          const c = root.clone().lerp(tip, i >= 10 ? 0.55 : 0.78);
+          const sc = s0 * 1.2;
+          const hw = i >= 10 ? 0.8 : 1.25;
+          lump(c.x, c.y + sc * 0.32, c.z, sc * hw, sc * 0.88, sc * hw, rng.next() * 10, [rng.range(-0.15, 0.15), a, rng.range(-0.15, 0.15)]);
+          // a second, smaller cap lower and inboard on the same bough: fills the dark band
+          // between two cap rows without reaching past the silhouette
+          if (i >= 4 && i < 10 && rng.next() < 0.4) {
+            const c2 = root.clone().lerp(tip, 0.5);
+            const sc2 = sc * 0.5;
+            const a3 = a + 0.5;
+            const rr3 = Math.hypot(c2.x, c2.z);
+            lump(Math.cos(a3) * rr3, c2.y + sc2 * 0.32, Math.sin(a3) * rr3,
+              sc2 * 1.25, sc2 * 0.88, sc2 * 1.25, rng.next() * 10, [0, a3, 0]);
+          }
+        } else if (y < 0.5) hump(p.x, p.y, p.z, s0, a, rng.next() * 10);
         else lump(p.x, p.y + s0 * 0.1, p.z, s0, s0 * 0.78, s0, rng.next() * 10, [rng.range(-0.2, 0.2), a, rng.range(-0.2, 0.2)]);
-        // beside half of the upper ones a second one, 0.45 to 0.7 as large
+        // beside half of the upper ones a second one, 0.5 to 0.75 as large, also a cap
         if (i >= 8 && rng.next() < 0.5) {
           const a2 = a + 0.45;
-          const p2 = root.clone().lerp(tip, 0.72);
+          const p2 = root.clone().lerp(tip, 0.62);
           const rr2 = Math.hypot(p2.x, p2.z);
-          const s2 = s0 * rng.range(0.45, 0.7);
-          lump(Math.cos(a2) * rr2, p2.y + s2 * 0.2, Math.sin(a2) * rr2,
-            s2, y >= 0.66 ? s2 / 0.66 : s2 * 0.8, s2, rng.next() * 10, [0, a2, 0]);
+          const s2 = s0 * rng.range(0.5, 0.75);
+          lump(Math.cos(a2) * rr2, p2.y + s2 * 0.4, Math.sin(a2) * rr2,
+            s2 * 1.3, y >= 0.66 ? s2 * 0.72 : s2 * 0.8, s2 * 1.3, rng.next() * 10, [0, a2, 0]);
         }
       }
     }

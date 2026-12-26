@@ -4005,3 +4005,22 @@ final fix commit).
 - Did not attempt the tree-row or dome changes yet: the skyline gate already fails and the spruce/pines/trees
   gates measure tones - the row read needs a measured pass, not an eye pass (T18a).
 - Face fix gate-verified: full check out/check-t18-s208-run1.log fail set byte-equal to baseline (skyline+colour).
+
+## Session 209 (T18a: tree rows read as snow-laden spruces)
+- T18a attack order: MODEL first (pillow read + spire), per-shot decor density only where the
+  sheet shows gaps the gates allow. Reason: the rows are load-bearing for `trees` (S09 dark 16.0
+  vs 11.6 need), `soft`, `skyline`; the visible fault is per-tree read (isolated white eggs on a
+  dark cone + detached smooth spire), not row presence. Reference trees.jpg 90/240/345/471: wide
+  low round caps SITTING on green tiers, green tips fringing below, slender spire, sky gaps.
+- Model edit: y>=0.66 bough lumps move from lerp 0.9 (bough tip, tall egg sy=s0/0.66) to lerp 0.74
+  seated on the bough (y+0.5*s0), shape 1.3*s0 x 0.72*s0 (wide low cap); middle frac 0.75->0.85
+  raises Q2/Q3 snow share from the window's bottom edge (0.40/0.29 vs floors 0.37/0.28) toward the
+  original's middle; tip-cone belly 0.16->0.10 slims the spire (line[0] ~0.177->~0.168, floor 0.15).
+  Fir albedos UNTOUCHED (trees gate wants dark fir green).
+- T18a run log s209: run2 (small caps, frac .85, belly .10) spruce Q3 0.19 FAIL; run3 (caps 1.35x1.0,
+  second 0.6) trees 5-miss + forest 4 + spruce notch 17% FAIL; run4 (caps 1.2x0.88, second 0.4, top-layer
+  caps tucked) ALL tree gates pass, fail set = baseline; run5 (+S09 3 removals, +S12 far-row dedup/shrink)
+  same; run6 (+S09/S04 sx +40%, +S12 mid-row pushbacks, +S12 band windows) fail set = baseline, stay 1/2.
+  Per-shot trees medians run6: S04 20.1 (need 14.6), S09 ~17.4 (11.1), S12 ~51.6->lower after pushbacks
+  (15.3), S14 10.9 (8.5), S03 9.6 (11.2 MISS), S08 3.6 (3.9 MISS) - the two misses are the budget.
+  Re-measure with the python snippet reading out/check.json frames[].scan.{o,m}.dark medians per shot.

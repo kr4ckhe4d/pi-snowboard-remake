@@ -2461,7 +2461,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   looked at; full check out/check-t18-s208-run1.log fail set identical to baseline: skyline+colour only). The other
   nine differences are behind passing gates or owned elsewhere: split into T18a-T18e below. T19-T21 keep their
   per-shot poses/notes. NOT done: the nine residual differences (T18a-e), so the rubric lines still sit at 3.
-- [ ] **T18a The tree rows read as snow-laden spruces, not white-spike walls.** (split of T18 session 208) In every
+- [~] **T18a The tree rows read as snow-laden spruces, not white-spike walls.** (split of T18 session 208) In every
   row shot the remake's spruces read as dark cones with wide white cone spires and hanging white pillows close to the
   camera (S04 f78-119, S09 f240-272, S12 f401-454, S14 f464-487, strips looked at); the original (reference/objects/
   trees.jpg, frames 066/125/240/345/471) shows green tiers with round snow caps ON the tiers, a SLENDER white spire,
@@ -2469,6 +2469,23 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   (model or decor per shot), not by lightening the fir (the `trees` gate wants dark fir green).
   Done when: `compare`/`strip` sheets of S04, S09 and S12 show rows like the original's (green tiers, round caps,
   slender spires, gaps); `trees`, `spruce`, `pines`, `stay` keep passing and `skyline` no worse than its baseline fail.
+  NOTE session 209 PARTIAL: the model read is fixed (src/models/tree.js: body lumps are now wide low ROUND CAPS
+  sitting on the boughs at lerp 0.74-0.78 + a rarer lower inner cap + middle frac 0.85 + tip-cone belly 0.10; the
+  old tall eggs at the bough tips read as white thorns) and the gates hold (run6 out/check-t18a-s209-run6.log:
+  fail set = baseline skyline+colour; spruce 1.00 0.47 0.28 0.30 swing 0.22, trees 2/13 misses = the accepted
+  S03+S08, forest 2/14, pines 3/15, stay 1/2). S09: 3 of the 7 interleaved row-B trees removed AND both rows' sx
+  raised ~+40% (lush crowns, W/H ~0.55 like the original); strip looked at - reads as snow-laden spruces now.
+  S12: far row deduped (5 duplicate instances removed) + shrunk 30%; the mid row entries that made the 250 px dark
+  band over the open slope at f401-445 pushed back and shrunk to far slivers ((8,-40)->(8,-58) s3.0,
+  (0,-34)->(0,-50) s2.5, (4,-58)->(4,-76), (8,-64)->(8,-82), (2,-60)->(2,-78), (4.5,-70)->(4.5,-88)); the dark
+  left band (-14,-42)/(-9,-52)/(-13,-62) windowed f[426,454] and the right band (3.5,-70)/(6.5,-80) f[446,454];
+  strip looked at - the dive top centre is open snow like the original now. S04: all row trees' sx raised to
+  0.8-1.25 (lush) but its strip NOT re-looked since. LEFT: re-look S04 strip (and S09/S12 once more after any
+  further tweak), and judge the residuals: S09 still denser/darker than the original with no sky gaps at the left
+  and no hills visible right (hills = T18b), spires still a touch wide (firTip floors 0.15/0.32 pin them),
+  S12 climb 393-408 band a bit deep. Gate margins are THIN: trees sits at its 2-miss cap (S03 9.6 vs 11.2,
+  S08 3.6 vs 3.9), spruce swing 0.22 vs 0.23 cap, pines 3 vs 4, stay 1 vs 2 - any further whiting of the trees
+  or removal of dark fir will flip trees to FAIL; verify with the per-shot median script pattern in the handoff.
 - [ ] **T18b The round white hills behind the shots.** (split of T18 session 208) The original has smooth white
   snow domes on the horizon at S03 right (f50-77), S09 right (f240-268), S13 right (f455-463) and S14 left (f464-470);
   the remake has none there (strips looked at; S01 already has domes). Add decor domes at the sheets' places/sizes.

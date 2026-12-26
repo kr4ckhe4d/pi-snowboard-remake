@@ -115,9 +115,9 @@ export default {
   decor: [
     // T15e session 99: behind the gift (-12.5), the rider (-6.4..-9) and the banner sign
     // (-9.6..-16.6); the close wall covered the rider, the gift box and the right sky spots.
-    { t: "tree", p: [-2.0, -22], s: 2.8, sx: 0.55, nosh: true },  // s163: -1.6,-13.5 pushed back - stood on the f119 snow calm spot
-    { t: "tree", p: [-2.4, -21], s: 2.7, sx: 0.6, nosh: true },
-    { t: "tree", p: [2.9, -14], s: 1.6, sx: 0.5, nosh: true },     // right edge sliver
+    { t: "tree", p: [-2.0, -22], s: 2.8, sx: 0.85, nosh: true },  // s163: -1.6,-13.5 pushed back - stood on the f119 snow calm spot
+    { t: "tree", p: [-2.4, -21], s: 2.7, sx: 0.9, nosh: true },
+    { t: "tree", p: [2.9, -14], s: 1.6, sx: 0.8, nosh: true },     // right edge sliver
     // T15s2 s126: the original f78-102 is a DENSE snowy spruce wall left-of-middle (crowns cut
     // at row 0, bodies to the horizon): a row of big trees at x -1.2..1.4, z -13.5..-15.5 behind
     // the gift (-12.5) and the rider (-7.7..-9), plus a right spruce for the f90 cols 14-16 mass
@@ -126,19 +126,19 @@ export default {
     // sample at f78 x308 y72); the centre tree only exists 86-100; the right spruce moved to
     // x 3.2 s 1.5 so it leaves the picture by f108 instead of standing on the sky sample at
     // f108 x680 y360
-    { t: "tree", p: [-1.9, -23], s: 1.8 }, { t: "tree", p: [-0.6, -23], s: 3.6 },  // s163: -1.5,-16 and -0.4,-14.5 pushed back - stood on the f119/f90 snow calm spots
-    { t: "tree", p: [-1.0, -18], s: 2.0 },  // T15o s180: de-windowed (stay) - the f78/84 slender crown
-    { t: "tree", p: [1.0, -34], s: 4.6 },  // T15o s180: de-windowed (stay) - the centre tree; s180 pushed back - at f78/84 its crown stood on the sky-low calm spots
-    { t: "tree", p: [3.2, -17.5], s: 1.5, nosh: true },  // behind the 2026 banner (it stands in front of it)
+    { t: "tree", p: [-1.9, -23], s: 1.8, sx: 1.15 }, { t: "tree", p: [-0.6, -23], s: 3.6, sx: 1.2 },  // s163: -1.5,-16 and -0.4,-14.5 pushed back - stood on the f119/f90 snow calm spots
+    { t: "tree", p: [-1.0, -18], s: 2.0, sx: 1.15 },  // T15o s180: de-windowed (stay) - the f78/84 slender crown
+    { t: "tree", p: [1.0, -34], s: 4.6, sx: 1.25 },  // T15o s180: de-windowed (stay) - the centre tree; s180 pushed back - at f78/84 its crown stood on the sky-low calm spots
+    { t: "tree", p: [3.2, -17.5], s: 1.5, sx: 1.15, nosh: true },  // behind the 2026 banner (it stands in front of it)
     // session 24: giant shifted left (original f78 has it cut off at the left edge, f90-96
     // centre-left) and a medium spruce added at the left edge for f90-96 where the original
     // shows one there and the remake had bare snow
     // session 99: giant nudged right so the left pair reaches px ~200 at f78-96 as the original's,
     // and a far centre-left tree (z -22, behind the rider) for the second crown the original has
     // at x ~190-376 (f78-96) and centre-frame at f102-114
-    { t: "tree", p: [-4.2, -27], s: 4.4 }, { t: "tree", p: [-5.4, -17], s: 2.2 }, { t: "tree", p: [-3.8, -16], s: 2.6 }, { t: "tree", p: [-1.6, -19], s: 1.5 },  // s163: pushed back - their shadows banded the f90/f119 snow calm spots  // T15o s180: giant de-windowed (stay) and nudged left+back off the f108 sky-high calm spot
-    { t: "tree", p: [0.1, -26], s: 2.6, sx: 0.6, nosh: true },  // s163: pushed back - shadow band
-    { t: "tree", p: [3, -13], s: 1.4 }, { t: "tree", p: [4.5, -16], s: 1.6 },
+    { t: "tree", p: [-4.2, -27], s: 4.4, sx: 1.25 }, { t: "tree", p: [-5.4, -17], s: 2.2, sx: 1.2 }, { t: "tree", p: [-3.8, -16], s: 2.6, sx: 1.2 }, { t: "tree", p: [-1.6, -19], s: 1.5, sx: 1.15 },  // s163: pushed back - their shadows banded the f90/f119 snow calm spots  // T15o s180: giant de-windowed (stay) and nudged left+back off the f108 sky-high calm spot
+    { t: "tree", p: [0.1, -26], s: 2.6, sx: 0.95, nosh: true },  // s163: pushed back - shadow band
+    { t: "tree", p: [3, -13], s: 1.4, sx: 1.15 }, { t: "tree", p: [4.5, -16], s: 1.6, sx: 1.2 },
     { t: "hill", p: [8, -33], s: 5 },  // s163: right hill pushed right+back (f96 centre snow spot); the left hill removed - the original f78-119 shows trees, not a mound, at the left edge
   ],
 };

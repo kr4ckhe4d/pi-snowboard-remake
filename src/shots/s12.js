@@ -171,7 +171,11 @@ export default {
     // ramps put the strong violet over rows ~350-900 from the left edge, gone before the
     // middle and gone on the near snow, as in the original's f426-454
     { t: "tree", p: [-8, -44], s: 3.6 },    // T15e widen 393-404 row (s161: pushed back+shrunk - stood on the f399 sky calm spot)
-    { t: "tree", p: [8, -40], s: 4.2 },
+    // T18a s209: the mid row read as a dark band 250 px deep over the open slope at f401-445
+    // (raycast: (8,-40) 4 hits, (0,-34) 4, (4,-58) 3, (8,-64) 3 over the band); the original's
+    // top centre there is plain snow with a thin sliver at the very edge. Pushed back and shrunk
+    // to a far sliver instead of windowed (a window would pop them in mid-shot, `stay`).
+    { t: "tree", p: [8, -58], s: 3.0 },
     { t: "tree", p: [6, -18], s: 3.6, nosh: true },   // T15e right mass 446-454
     { t: "tree", p: [9, -24], s: 4.0, nosh: true },
     // T15o s182 forest fix: [3.5,-16] REMOVED. It was the single biggest source of fir-map extra
@@ -180,15 +184,15 @@ export default {
     // k 0.69 -> 0.72 (limit 0.7) with u held at 0.99; backdrop S12 9->9 and skyline 5.05->4.55
     // unchanged-or-better (scripts/t15o-proj-s12.py attributes the cells, forest-loop confirms).
     // T15s2 s126 round 2: the mid row sat left of the original's f405/414 right mass: shifted right
-    { t: "tree", p: [0, -34], s: 3.4 },  // s161: 0,-30 pushed back+shrunk - stood on the f414 sky calm spot
+    { t: "tree", p: [0, -50], s: 2.5 },  // s161: 0,-30 pushed back+shrunk - stood on the f414 sky calm spot; T18a s209: -34->-50, far sliver
     // T15o s186: the mid-right row was at z -30 for the f405/414 camera (z +14..+21, so -30 is
     // 44-51 m ahead); at the f426/435 camera (z -2) that is only 28 m ahead, so the row grew into
     // a thick fir mass over rows 3-19 cols 9-17 where the original has OPEN SNOW (forest fir map
     // f426: 117 extra cells right of col 9; backdrop calm f426 x548 y152 / f435 x656 y152 are dark
     // fir (57,63,53)/(65,70,59) over the original's white (218,210,208)). Pushed back to the far
     // band so only the crowns read at the top edge, as the original's thin row 0-2 band.
-    { t: "tree", p: [4, -58], s: 4.0 },
-    { t: "tree", p: [8, -64], s: 4.0 },
+    { t: "tree", p: [4, -76], s: 3.0 },
+    { t: "tree", p: [8, -82], s: 3.0 },
     // T15h2: the first beats keep a horizon row (grown - the original's 393/399 trees are big)
     // T15s2 s126 round 2: the 393-404 horizon row's outer pair and [2.2,-42] fired where the
     // original has sky (f393 cols 0-3/13-17, f399 cols 10-11): the row is the middle three now
@@ -222,25 +226,31 @@ export default {
     { t: "tree", p: [-7, -44], s: 4.8, y: 0, look: "dark", nosh: true },
     // the top band's right half (the original's row 0-1 cols 10-17 at 426/450-454): far and big so
     // only the crowns read at the top edge
-    { t: "tree", p: [3.5, -70], s: 6.0, y: -1.5, look: "dark", nosh: true },
-    { t: "tree", p: [6.5, -80], s: 6.5, y: -1.5, look: "dark", nosh: true },
+    // T18a s209: the right half of the band only from 446 (the original's row 0-1 cols 10-17);
+    // before that it stood mid-picture over plain snow
+    { t: "tree", p: [3.5, -70], s: 6.0, y: -1.5, look: "dark", nosh: true, f: [446, 454] },
+    { t: "tree", p: [6.5, -80], s: 6.5, y: -1.5, look: "dark", nosh: true, f: [446, 454] },
     // T15s2b: nosh - their shadows were the hard grey bands across the middle of the frame;
     // the soft violet band above replaces them
     { t: "tree", p: [-6.8, -17], s: 4.2, y: 0, look: "dark", nosh: true },
     { t: "tree", p: [-8, -24], s: 4.6, y: 0, look: "dark", nosh: true }, { t: "tree", p: [-11, -32], s: 5.2, y: 0, look: "dark", nosh: true },
     // T15s2 s126 round 2: the far dark row's shadow landed on the backdrop's snow-far sample at
     // f450 x248 y228 - nosh, its fir stays, the shadow goes
-    { t: "tree", p: [-14, -42], s: 5.6, y: 0, look: "dark", nosh: true }, { t: "tree", p: [-9, -52], s: 5.0, y: 0, look: "dark", nosh: true },
-    { t: "tree", p: [-13, -62], s: 5.4, y: 0, look: "dark", nosh: true },
+    // T18a s209: windowed - the original's left top band exists only from f426 (rows 0-250);
+    // at 401-424 the dive's top centre is plain snow in the original (f424 checked) and a full
+    // dark band here read as a wall over the open slope
+    { t: "tree", p: [-14, -42], s: 5.6, y: 0, look: "dark", nosh: true, f: [426, 454] }, { t: "tree", p: [-9, -52], s: 5.0, y: 0, look: "dark", nosh: true, f: [426, 454] },
+    { t: "tree", p: [-13, -62], s: 5.4, y: 0, look: "dark", nosh: true, f: [426, 454] },
     // T15h2: the far row only where the original has a top band (400-419 the climb, 446-454 the
     // dive); at 420-445 it floated as a row in mid-picture over plain snow
-    { t: "tree", p: [-7, -150], s: 6.5, y: -2.9 }, { t: "tree", p: [-4, -170], s: 7.0, y: -3.1 },
-    { t: "tree", p: [-1, -155], s: 6.6, y: -2.9 }, { t: "tree", p: [2, -175], s: 7.2, y: -3.2 },
-    { t: "tree", p: [5, -160], s: 6.7, y: -3.0 }, { t: "tree", p: [8, -180], s: 7.0, y: -3.1 },
-    { t: "tree", p: [2, -60], s: 4.2, y: 0 }, { t: "tree", p: [4.5, -70], s: 4.4, y: 0 },
-    { t: "tree", p: [-7, -150], s: 6.5, y: -2.9 }, { t: "tree", p: [-1, -155], s: 6.6, y: -2.9 },
-    { t: "tree", p: [2, -175], s: 7.2, y: -3.2 }, { t: "tree", p: [5, -160], s: 6.7, y: -3.0 },
-    { t: "tree", p: [8, -180], s: 7.0, y: -3.1 },
+    // T18a s209: the far row stood s 6.5-7.2 with five DUPLICATE instances at the same places;
+    // at 150 m they towered to a 250 px dark band over plain snow where the original f424 shows
+    // a thin pale sliver at the top edge (and the skyline's own ridge says ours sat 60-200 px too
+    // HIGH at f393/f454). Deduped and shrunk ~30%: one row, crowns at the top edge only.
+    { t: "tree", p: [-7, -150], s: 4.6, y: -2.9 }, { t: "tree", p: [-4, -170], s: 5.0, y: -3.1 },
+    { t: "tree", p: [-1, -155], s: 4.7, y: -2.9 }, { t: "tree", p: [2, -175], s: 5.1, y: -3.2 },
+    { t: "tree", p: [5, -160], s: 4.7, y: -3.0 }, { t: "tree", p: [8, -180], s: 5.0, y: -3.1 },
+    { t: "tree", p: [2, -78], s: 3.1, y: 0 }, { t: "tree", p: [4.5, -88], s: 3.2, y: 0 },
     // T05: the dark shaded spruces of the dive's top-left (original f426-454 rows 0-250 left read
     // (94,93,95)); session 19 let them stand on y 0 and they filled rows 0-412 (L-60..-119 at
     // 140-420). On a bank at y 2.1 their bases land at rows ~150-370 across the dive instead.
