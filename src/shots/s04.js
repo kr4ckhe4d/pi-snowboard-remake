@@ -48,7 +48,7 @@ export default {
     // camera ray through the pre-unify head place); the pos keys were fitted for the old
     // rig, so the head rode high; these shift the ray (and the figure above the boots)
     // down to the measured place. Solved in-page per head key frame (session 110).
-    headLift: trackLinear([[78, 0.06], [84, 0.04], [90, -0.057], [102, 0.183], [108, 0.066], [114, 0.166], [119, 0.1], [120, 0.1]]),
+    headLift: trackLinear([[78, 0.06], [84, 0.04], [90, -0.227], [102, 0.183], [108, 0.066], [114, 0.237], [119, 0.1], [120, 0.1]]),
     // T15p: the size of the whole rider - body, head, board and boots together -
     // on top of riderScale/boardScale; straight lines between the keys, 1 where
     // nothing is given (the neck and headScale channels are gone, T15p step 1)
