@@ -3361,3 +3361,9 @@ final fix commit).
   artefact (darker needles move the gate's white threshold), pre-existing and passing; my
   edits do not touch the rows it measures. Do not move the tree snow albedo/fill without
   re-running scripts/t28-pines.py AND the spruce gate (the white threshold couples them).
+- s177 re-verification: a concurrent session committed 7347681 mid-session (new T29 gate lines
+  stay/soft/spray/smooth + tightened cloth/map). The s177 run1 check had loaded the OLD 61-gate
+  tool, so the check was re-run with the current tool: out/check-t28-s177-run2.log, 12 of 65 fail
+  = the six (behind, extra, skyline, alike, track, colour) + cloth + map + the four new T29 lines,
+  every one of them outside T28's gates and predicted to fail by the other session's commit
+  message; spruce/pines/trees/forest/black/seen/front/player/backdrop all PASS in run2.

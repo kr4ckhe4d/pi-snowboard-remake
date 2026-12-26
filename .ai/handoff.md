@@ -24,6 +24,15 @@ no rng draw added or removed anywhere):
   the belly lifts it to 0.177 (outline dev 0.047 -> 0.043). The profile stays monotonic so the
   width curve keeps NO dip; firIn (clamped under the OLD profile) stays hidden.
 
+A CONCURRENT session committed 7347681 mid-session (new gate lines stay/soft/spray/smooth +
+tightened cloth/map for T29). Re-run with the current tool: out/check-t28-s177-run2.log -
+12 of 65 fail: the six above PLUS cloth (S02 jacket #2b0f3f vs #23215b), map (lit trail 22 px
+wide at half brightness, greeting strokes too fat) and the four new T29 lines (stay 26 frames,
+soft 34 of 91, spray 14 of 20, smooth) - all of them measure things T28 does not touch and the
+other session's commit message says they fail on the current film by design (T29's baseline).
+Every T28 gate passes in run2 too: spruce 0.043 / 1.00 0.40 0.29 0.30 / 0.19, pines 3/15,
+trees 1/13, forest 2/14, black, seen, front, player 60, backdrop 69/359, errors none.
+
 Verified offline before the check: scripts/notch-probe.js (moved into the repo from /tmp -
 prints per-yaw notch + the top-27% width curve) 0.000 everywhere; scripts/spruce-gate.js
 (wide/line/quarter/swing; it does NOT measure notch) wide 0.461, line dev 0.043, line[0] 0.177,
@@ -54,7 +63,8 @@ session: `object tree` and `compare S04 S06 S09`.
    the fir-cell band shares.
 3. Full check, foreground, timeout 600:
    `node tools/film.mjs check > out/check-t15o-sNNN.log 2>&1; tail -3 out/check-t15o-sNNN.log`.
-   Fail set at session start: behind, extra, skyline, alike, track, colour (6). WATCH backdrop
+   Fail set at session start (current tool): behind, extra, cloth, map, skyline, alike, track,
+   stay, soft, spray, smooth, colour (12 of 65). WATCH backdrop
    (69/359, margin 2) and the S10 calm point (56,252) after ANY change that moves tree pixels
    near S10 or the sky/snow boundaries.
 4. Residuals T28 left for T15o/T19 (do NOT re-fix them inside other tasks): the tip cone reads
@@ -86,7 +96,11 @@ session: `object tree` and `compare S04 S06 S09`.
 - colour (FAIL, T15n2 LAST): mean <= 10 AND worst <= 17; s176: 10.6/18-ish.
 - map gate 6 subchecks (probe scripts/t15r-map.py); sharp edge ratio >= 0.55 <= 4 misses; furrow
   cap 1 miss (f530 spent, do not chase).
-- Failing now (6): behind, extra (T15z), skyline (T15o), alike (T15t), track (T15z), colour (T15n2, LAST).
+- Failing now under the CURRENT tool (65 gates, run2): behind, extra (T15z), cloth (T29), map
+  (T29), skyline (T15o), alike (T15t), track (T15z), stay, soft, spray, smooth (T29), colour
+  (T15n2, LAST). Under the session-start tool (61 gates, run1): the six without cloth/map/stay/
+  soft/spray/smooth. T29 owns cloth/map/stay/soft/spray/smooth; do not "fix" them inside other
+  tasks and do not treat their failure as a regression.
 
 ## Calibration / gotchas (carry forward + NEW from s177)
 
