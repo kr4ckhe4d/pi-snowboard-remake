@@ -20,15 +20,7 @@ export default {
   // original's pale pink above the hills (#c9aeb3), sunAmt 1.0 -> 0.7 with the narrowed wash
   // T18c s229: the disc nudged 1.6 deg left and 1.1 deg up so the star sits at x ~345 y ~150
   // like the original's (was x ~400 y ~190)
-  // T33: that nudge was WRONG - the star at x 345 y 150 is the glint on his GOGGLES, not the
-  // sun. The original's sun stands at the RIGHT: x 622 y 239 at f32, x 689 y 239 at f40, just
-  // outside the right edge at f49 - as directions from the camera 6.3 deg right / 11.3 up at f32,
-  // 7.8 right at f40, 9.5 right at f49, so the direction tracks; sunAmt back to 1.0
-  sky: { top: "#647fa4", hor: "#b09aa8", cloud: "#d8bcc8", cloudAmt: 0.25, sunDir: track([[32, [0.1069, 0.1959, -0.9748]], [40, [0.1338, 0.1959, -0.9714]], [49, [0.1618, 0.1959, -0.9672]]]), sunCol: "#ffcf9e", sunAmt: 1.0 },
-  // T33: the snow is pale and warm here (#e7cdd0 beside the board, #d8c0ce in the middle,
-  // #a99eb9 at the lower edge), the shade of the leg shadows a deep blue, and the hood and neck
-  // tube take the jacket's tone (colour, emissive, emissive intensity)
-  snowTint: "#ece2dc", shadeCol: [0.06, 0.18, 0.36], hood: ["#242955", "#34394e", 0.45],
+  sky: { top: "#647fa4", hor: "#b09aa8", cloud: "#d8bcc8", cloudAmt: 0.25, sunDir: [0.082, 0.169, -0.982], sunCol: "#ffcf9e", sunAmt: 0.7 },
   // T15n2: the original's snow reads #dac1ce lit / #c1b3c5 near - mine rendered #ad8fad-#ba9db4
   snow: 1.0,
   // T05: the sunset shot: the sun stands low right, behind a tree; pink and purple everywhere.

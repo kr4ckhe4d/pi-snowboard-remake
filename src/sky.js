@@ -92,7 +92,7 @@ export function makeSky() {
     uniforms.uHor.value.set(s.hor);
     uniforms.uCloud.value.set(s.cloud);
     uniforms.uCloudAmt.value = s.cloudAmt;
-    uniforms.uSunDir.value.set(...(typeof s.sunDir === "function" ? s.sunDir(tf) : s.sunDir)).normalize();
+    uniforms.uSunDir.value.set(...s.sunDir).normalize();
     uniforms.uSunCol.value.set(s.sunCol);
     uniforms.uSunAmt.value = s.sunAmt;
     uniforms.uReach.value = s.reach;
