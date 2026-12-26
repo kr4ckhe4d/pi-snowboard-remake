@@ -1613,6 +1613,19 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   things) starting AT the edge and fading within ~0.1-0.3 m; the recipe rectangle/fades may need
   the rectangle widened or shifted camera-ward - iterate on the check's touch line. Plan, gate
   semantics and gotchas for both lines are in .ai/handoff.md.
+  NOTE session 154 PARTIAL - there FIXED and committed (probe: 0 fails of 506, budget 6; the three
+  typed fixes - S04 pos 96 [0.37,0,-7.9], S06 pos 135 [-0.52,0,-5.6] + new 138 [-0.22,0,-5.6],
+  S15 look 493/494 - landed in ONE iteration, 495-497 untouched as predicted). touch: the contact
+  shade is implemented (ground shader hook + main.js writes, see handoff); the BOARD half now
+  PASSES (10 of 47 fail, budget 14; out/check-t25-s154-r1.log). The THINGS half is 27 of 31 fail
+  (budget 9): measured with scripts/t25-under-remake.js - the JS uniforms are right (spot 0.2h
+  camera-ward, w=1) but at the grazing camera the spot lands ~3 px below the foot while the gate's
+  near band sits ~14-20 px BELOW the thing's box bottom (the 0.05h/0.02h SINK pushes the box bottom
+  down). Hypothesis: REMOVE the sink (the box bottom is already below the foot from the rounded
+  bottoms) - it likely fixes things-touch AND the things colour regression (12 -> 14, the sink
+  moved every thing box and flipped k-means pool entries; things sat at exactly 12). Then iterate
+  the spot camera-ward offset / radii on the touch line if still short. Left: sink decision,
+  touch iteration, full check, done-when sheets.
 - [x] **T15y He stands on his legs.** (added from outside the loop by Claude) NOTE session 147 PARTIAL: torso group
   (everything but head/legs) scales about the hips; `body.userData.neck` + `body.userData.legs` added; jacket zip
   teeth + 0.09 hw puller, cords 0.2 hw with metal ends, 40 deg pocket zips 0.16 hw with pullers; unifyRider

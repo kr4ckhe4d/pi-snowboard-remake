@@ -177,6 +177,9 @@ const modules = new Map(SHOT_MODULES.map(m => [m.id, m]));
 // T15w: debug handle for the tool's eval - the head solve patches mod.rider's head channels and
 // re-seeks the real pipeline (same pattern as __fx / __trail)
 window.__rig = { modules, rider };
+// T25: debug handle for the contact-shade probe (the gate reads the render, this reads the
+// uniforms main.js writes)
+window.__contact = contact;
 
 // T04: shadows. Everything opaque casts and receives; transparent bits (goggles, label texts)
 // do not cast. The backdrop banks and hills only receive.
