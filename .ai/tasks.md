@@ -2828,17 +2828,21 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   - The ring of snow round the bauble and the snowman is as wide as the ball at a QUARTER of its height, but the ball meets the snow much further in (at 0.08 of its height: 0.54 of its radius). So the ring stands round it like a broken plate, with
     a gap. For these two round ones take the outline where the thing crosses the snow line: cut its triangles at the height of its sink share and take the extent of the cut. The other things keep today's outline (`sits` fails for the house otherwise).
   Done when: `check` passes everything it passed before, `feet` and `sits` too; the stills looked at large: no snow between trousers and boots, the ball sits right in the snow.
-- [~] **T37 The snow: its colours, its lumps, its glints.** (session 245: Claude (outside the loop)
-  found the root cause - build() handed the two keys' B-spline shares the wrong way round, so every
-  key was fitted to its neighbour's picture (every frame lands on a key, w=0). FIXED + verified
-  (matches the shader mix and main.js keyW; round-1 medErr 0.116 -> 0.043, S11 runaway gone,
-  spray 17/20 -> 6/20). Recipe restored: all-1 start, three rounds, four solves/round, weights
-  recomputed from the last solution, one root-sum-of-squares error per cell over the 3 channels.
-  STILL OPEN: the field UNDER-CORRECTS - r6 check 64/67, backdrop 50 -> 63 (worse, need <=45),
-  colour 8.9 worst 17.8, S01 cell metric 12.57 vs the expected ~4; the ground correction is not
-  landing where the backdrop gate samples. Field reverted to all-1, r6 saved out/snow-field-r6.js.
-  See .ai/handoff.md for the exact next step.) (session 244: the solver RAN - mask-pass texture
-  switch, exact banded Cholesky replace the non-converging CG; IRLS-runaway was the mix swap.) (session 243:
+- [~] **T37 The snow: its colours, its lumps, its glints.** (session 245: DONE except the six
+  done-when stills. Claude (outside the loop) found TWO root causes, both FIXED + committed
+  (37ee748): (1) scripts/solve-snow.mjs build() handed the two keys' B-spline shares the wrong way
+  round (segment()'s w is the SECOND key's share), so every key was fitted to its neighbour's
+  picture; (2) src/scene.js divided gl_Position.xy by w AT THE CORNERS - wrong for the ground's
+  huge triangles behind the camera - now gl_Position is handed over undivided (varying vec4 vClip)
+  and x,y are divided by w PER PIXEL in the fragment shader, no behind-camera special case (red-spot
+  proof MATCH, out/t37-redproof.mjs; ringMat/moundMat share the code). Solver now converges to the
+  task's numbers (round-3 cell Lab S01 3.91, S05 7.92, all others 2.4-3.6; out/solve-snow-r7.log).
+  check 67/67 ALL PASS (out/check-t37-r7.log): backdrop 37/359 (<=45), colour mean 7.5 worst f126
+  14.7 (<=7.5), shade 1/15, spray 3/20, snow x1.41 - the three baseline fails are fixed and nothing
+  that passed regressed. REMAINING: the six done-when stills f9 f108 f150 f200 f370 f506 looked at
+  large beside the original (same white, soft shade, small crisp dents, sharp glints, no brown
+  stain, mounds not plates); if they hold, tick [x] and start T38. See .ai/handoff.md.) (session 244:
+  the solver RAN - mask-pass texture switch, exact banded Cholesky replace the non-converging CG.) (session 243:
   steps 1,3,4,5,6,7 CODED and committed (cfb6efd + 95368ca): the field infrastructure (src/snow-field.js
   all-1, the scene.js field/lump/glint shaders, shades.js keeps S02 only), skyShadow 0 in S01-S15,
   the grain at 0.08/0.12, the gate-post mounds; backdrop 70 -> 50.) (text new from Claude, 26 December 20:55; it replaces your plan to re-fit the shade ellipses. All numbers were tried together: every check passes; the code is yours to write.) The snow is half of every picture. Today it is blue-grey and smooth, 7.2 away from the original on average; the original's is warm white with soft violet shade, small crisp dents and a few glints. With the steps below the open snow is 3.5 away, the colour of the whole film falls from 9.0 to 6.5 and `backdrop` from 71 wrong places to 24.

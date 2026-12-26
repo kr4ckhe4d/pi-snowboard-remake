@@ -2,112 +2,102 @@
 
 ## Current state (session 245 end)
 
-**T37 is HALF DONE. The solver's root-cause bug is FIXED and committed; the field still UNDER-CORRECTS.**
+**T37 is DONE except its six done-when stills. The solver now works and `check` is 67/67.**
 
-Claude (outside the loop) found it: in `scripts/solve-snow.mjs` `build()` the two keys' B-spline
-shares were **the wrong way round**. `segment()` returns `w` = the SECOND key's share, but the code
-had `mixw = key === ka ? w : 1 - w`. Every sampled frame lands exactly on a key (w=0), so each key
-was fitted to its NEIGHBOUR's picture, and the last key got no cells. `cellLogs`, `wFrom`, the
-diagnostic, the shader (`mix(snowFieldKey(uKeyA..), snowFieldKey(uKeyB..), uKeyW)` = `(1-w)A + wB`)
-and `main.js` `keyW` were all already right — only `build()` was swapped. **FIXED** to
-`mixw = key === ka ? 1 - w : w`. Verified: round-1 medErr 0.116 -> 0.043, S11's bright runaway gone
-(r5 med +0.26/178 clipped -> r6 med -0.00/0 clipped), spray 17/20 -> 6/20.
+Claude (outside the loop) found TWO root causes; both are FIXED and committed (37ee748):
 
-Recipe restored to the task's: `SNOW_IRLS` default `"irls"` = four solves/round, it0 unweighted,
-it1-3 weights recomputed from the LAST solution, **one error per cell over the three channels
-together** (`sqrt` of the sum of squares), not one per channel. `none`/`fixed` kept as references.
+1. **The mix swap** in `scripts/solve-snow.mjs` `build()`: `segment()` returns `w` = the SECOND
+   key's share, but the code had `mixw = key === ka ? w : 1 - w`. Every sampled frame lands on a
+   key (w=0), so each key was fitted to its NEIGHBOUR's picture and the last key got no cells.
+   FIXED to `mixw = key === ka ? 1 - w : w`. (`cellLogs`/`wFrom`/the shader/`main.js keyW` were
+   already right.)
+2. **The perspective divide** in `src/scene.js`: the vertex shader divided `gl_Position.xy` by `w`
+   AT THE CORNERS (`vClip = gl_Position.w>0 ? xy/w : vec2(8,8)`). The ground is very large
+   triangles reaching behind the camera, so a corner-divided value is wrong everywhere in between
+   (and the (8,8) corner behind the camera bends it further) - the field landed somewhere other
+   than the solver's `cellUV`. FIXED: hand `gl_Position` over UNDIVIDED (`varying vec4 vClip`),
+   divide x,y by w PER PIXEL in the fragment shader (`vec2 ndc = vClip.xy / vClip.w`), NO
+   behind-camera special case (the GPU clips those fragments). `ringMat`/`moundMat` share this
+   `onBeforeCompile`, so one fix covers ground + rings + mounds.
 
-**BUT the r6 run (out/solve-snow-r6.log, check out/check-t37-r6.log) still misses:** cell metric
-round-3 S01 12.57 (Claude expects ~4), S13 14.67 (~3.3); check 64/67 with **backdrop 50 -> 63
-(WORSE — done-when needs <=45)**, colour mean 8.9 worst f9 17.8, shade 9/15, spray 6/20. The field
-is reverted to all-1 (the recipe's start); the r6 field is saved `out/snow-field-r6.js` for analysis
-but is NOT the answer. **Do not trust the r6 field; the under-correction must be solved first.**
+**Proof of fix 2** (`out/t37-redproof.mjs`): one control point (key0 col3 row10) at log 4 red; the
+solver's own keyLogs/cellUV predicts the reddest ground cell (23,47), the render puts it at (24,48),
+1.41 cells (28 px) - MATCH. The field now lands where the solver believes.
 
-## The remaining problem, measured (what the next session attacks)
+**The solver converges to the task's numbers** (`out/solve-snow-r7.log`, recipe: all-1 start, three
+rounds, four solves/round, weights recomputed from the last solution, one root-sum-of-squares error
+per cell over the 3 channels). Round-3 mean Lab distance of the cells: S01 3.91, S02 3.83, S03 3.02,
+S04 3.36, S05 7.92, S06 3.15, S07 2.53, S08 2.76, S09 3.56, S10 3.01, S11 3.38, S12 3.03, S13 3.23,
+S14 2.41, S15 3.13 - every one within rounding of the task's table (S01 4.0, S05 7.9, others 2.4-3.6).
 
-The ground correction is not landing where the backdrop gate samples. Concretely: S01 f9 x200 y1120
-(backdrop "snow near") goes `#ded5d6 -> #ddced1` under r6 — a ~1% change, and it shifts AWAY from the
-blue-dominant original `#99a3be`. Yet the S01 field med is -0.32. Resolution: the field med is the
-median over ALL control points including the unconstrained SKY rows (which stay near 0); the ground
-rows go dark but the FOREGROUND/mid rows the backdrop samples stay near-flat. gamma is NOT the
-missing factor — measured 0.42-0.66 on bright cells (out/t37-gamma.mjs). So suspect the SPATIAL
-distribution of the correction: the smoothness (second differences 1.0, key-difference 1.5) + the
-0.02 pull leave the sparse mid rows and the foreground near 0 while the dense lower rows absorb the
-darkening. Measure before changing weights (the handoff's old "Next step 3" still stands).
+**`check` is 67/67 ALL PASS** (`out/check-t37-r7.log`, EXIT 0): backdrop 37/359 (done-when <=45;
+baseline was 50), colour mean 7.5 worst f126 14.7 (done-when <=7.5; baseline 9.1/18.3), shade 1/15
+(baseline 10/15), spray 3/20 (baseline 17/20), snow x1.41. The three baseline fails (shade, spray,
+colour) are fixed and nothing that passed before regressed. `src/snow-field.js` holds this good
+round-3 field (committed).
 
-Ideas to try (measure first, one at a time): (a) dump the r6 field's control-point grid per row and
-see where the darkening actually lands vs where the backdrop cells are; (b) check whether the
-backdrop-sampled locations fall in mask cells the solver keeps (>=0.97 ground) at all; (c) whether
-more than three rounds or a weaker pull / different key-difference weight lets the foreground catch
-up; (d) whether the target for the foreground is being outvoted by the dense lower rows. Do NOT
-loosen the clip / 1.35 gain / 0.12 scale blindly — Claude's numbers were tried together; the open
-question is the spatial balance and possibly the round count.
+## Next step (exact) - finish T37, then T38
 
-## What is coded (verified against the page, carried from s243/s244 — unchanged this session)
+1. The LAST done-when clause: the six stills **f9 f108 f150 f200 f370 f506** looked at LARGE beside
+   the original (`node tools/film.mjs still fN --samples 16`, then read the jpgs; the original is
+   `reference/frames/009.jpg` etc, ZERO-PADDED). Check each: the same white, the same soft shade,
+   small crisp dents, a few sharp glints, NO brown stain under him in the jumps, mounds (not flat
+   plates) at the gate-post feet. The numerics all pass, so these should hold; if one shows a real
+   defect, fix it and re-run `check` (do not loosen a limit). If they hold, tick T37 `[x]`.
+2. Then start **T38** (read its full text in tasks.md - "The closing map, 1 of 3: its light, its
+   snow and its trees"). The closing map is T38 / T39 / T18e; do ONE per session.
 
-- `src/snow-field.js` - GENERATED, all-zero data (factor 1) for S01-S15; frames = every 6 from the
-  shot's first frame + last frame (S01 7 keys ... S10 16 keys, 108 frames total). The solver
-  rewrites it. Every rendered frame lands exactly on a key frame, so the field at the sampled frames
-  is ONE key's control points (w = 0 or 1), never a mix.
+## The solver - scripts/solve-snow.mjs (runs ~52 s, now CORRECT)
+
+Mask pass (texture switch 0 / log 0.15, NOT fieldAmt - applyLight rewrites fieldAmt every seek) +
+3 rounds x (render + solve + write) + 3 metric renders, all through `tools/film.mjs eval`; reads /
+writes src/snow-field.js + out/t37-orig.json. `solveShot` = exact per-channel banded Cholesky
+(channels decouple mod 3; banded storage row = the LARGER index of a pair). Rows: cells (16 unknowns
+via the 4x4 B-spline weights of the two keys around the frame), second differences across (4x15) and
+down (6x13) w 1.0, key-difference w 1.5, pull 0.02 to the shot median. Target per cell per channel:
+`cl + 1.35*log(0.98*orig/yours)`, clamp [-2.5,1.5]; clip [-1.6,0.9]. IRLS (`SNOW_IRLS` default
+`irls`): it0 unweighted, it1-3 weights `1/(1+(err/0.12)^2)`, err = the LAST solution's CROSS-CHANNEL
+(root-sum-of-squares) error vs the target. Run it LAST (after any light change in S01-S15) and
+whenever a light there changes. `none`/`fixed` modes are references only - do not use them.
+
+## What is coded (verified against the page, carried from s243/s244 - unchanged this session)
+
+- `src/snow-field.js` - GENERATED (the good r7 round-3 field); all-zero data would mean factor 1.
+  Frames = every 6 from the shot's first frame + last frame (S01 7 keys ... S10 16 keys, 108 frames
+  total). Every rendered frame lands exactly on a key frame, so the field at the sampled frames is
+  ONE key's control points (w = 0 or 1), never a mix.
 - `src/scene.js` - `snowFx` handles `{ glint, lump, fieldTex, fieldAmt, keyA, keyB, keyW, fieldH,
-  lensPV }` + 1x1 zero fallback; ground shader `vClip` from `gl_Position.xy/w` (8,8 when w<=0), the
-  uniform cubic B-spline field (6x15 per key, `snowFieldKey`, mixed by uKeyW between uKeyA/uKeyB),
-  `bandSlope` lumps as BRIGHTNESS after the field block, glints after `#include <opaque_fragment>`.
-  Field block `diffuseColor.rgb *= mix(vec3(1.0), exp(logs), uFieldAmt)`, `fuv = ((vClip.x+1)*1.5,
-  (1-vClip.y)*6)` - matches the solver's cellUV. Grain amplitudes 0.08/0.12.
+  lensPV }` + 1x1 zero fallback; ground shader `vClip` = **`gl_Position` undivided (vec4), divided
+  by w per pixel in the fragment shader (s245)**, the uniform cubic B-spline field (6x15 per key,
+  `snowFieldKey`, mixed by uKeyW between uKeyA/uKeyB), `bandSlope` lumps as BRIGHTNESS after the
+  field block, glints after `#include <opaque_fragment>`. Field block `diffuseColor.rgb *=
+  mix(vec3(1.0), exp(logs), uFieldAmt)`, `fuv = ((ndc.x+1)*1.5, (1-ndc.y)*6)` - matches the solver's
+  cellUV. Grain amplitudes 0.08/0.12.
 - `src/main.js` - LUMP/GLINT per-shot tables; one DataTexture per shot (6 x 15*nKeys, RGBA float,
-  nearest) built at init from SNOW_FIELD (layout key->col->row->ch into row-major (key*15+row)*6+col);
-  applyLight writes sun.shadow.intensity = L.sunShadow ?? 0.5, sky.shadow.intensity = L.skyShadow ?? 1,
-  snowFx.lump/glint/field*/keyA/keyB/keyW (segment of tf0 between frames, linear, clamped) - **applyLight
-  REWRITES fieldAmt to 1 on EVERY seek**; `tf0 = t*FPS = f` exactly, so keyW lands on the solver's keys.
-  applyShot captures `snowFx.lensPV` after updateMatrixWorld (UNSHIFTED pair); `moundMat` ground clone
-  without maps, `userData.nofill = true`, swapped onto `userData.mound` meshes, colour synced;
-  `window.__snow = { fieldTex: Map, frames: Map, fx: snowFx }`.
+  nearest) built at init from SNOW_FIELD (layout `buf[((k*15+row)*6+col)*4+ch]`); applyLight writes
+  sun.shadow.intensity = L.sunShadow ?? 0.5, sky.shadow.intensity = L.skyShadow ?? 1, snowFx
+  .lump/glint/field*/keyA/keyB/keyW (segment of tf0 between frames, linear, clamped) - **applyLight
+  REWRITES fieldAmt to 1 on EVERY seek**; `tf0 = t*FPS = f` exactly, so keyW lands on the solver's
+  keys. applyShot captures `snowFx.lensPV` after updateMatrixWorld (UNSHIFTED pair); `moundMat`
+  ground clone without maps, `userData.nofill = true`, swapped onto `userData.mound` meshes, colour
+  synced; `window.__snow = { fieldTex: Map, frames: Map, fx: snowFx }`.
 - `src/models/banner.js` - gate-post heaps are mounds (SphereGeometry 0.15, folded waves, scale
   (1.25,0.78,1.15), y=max(y,0), normals 0.58 up + 0.42 own); `userData.mound = true`.
 - `src/shades.js` - ONLY the S02 hand-typed list survives (the contract); the rest deleted.
 - `src/shots/s01..s15.js` - `skyShadow: 0`. S16/S17 keep 1 until T38.
 
-## The solver - scripts/solve-snow.mjs (runs ~52 s)
-
-Mask pass (texture switch 0 / log 0.15, NOT fieldAmt) + 3 rounds x (render + solve + write) + 3
-metric renders, all through `tools/film.mjs eval`; reads/writes src/snow-field.js + out/t37-orig.json.
-`solveShot` = exact per-channel banded Cholesky (channels decouple mod 3; row = the LARGER index of a
-pair). Row format: cells (16 unknowns via the 4x4 B-spline weights of the two keys around the frame),
-second differences across (4x15) and down (6x13) w 1.0, key-difference w 1.5, pull 0.02 to the shot
-median. Target per cell per channel: `cl + 1.35*log(0.98*orig/yours)`, clamp [-2.5,1.5]; clip [-1.6,0.9].
-IRLS (`irls`, the default): it0 unweighted, it1-3 weights `1/(1+(err/0.12)^2)` with err = the LAST
-solution's cross-channel (root-sum-of-squares) error vs the target. **The mix swap is FIXED (s245).**
-
-## Next step (exact)
-
-1. Diagnose the under-correction (see "The remaining problem" above). Start by dumping the r6 field's
-   control points per row (out/snow-field-r6.js) and comparing where the darkening lands against where
-   the backdrop cells / mask cells are. `node out/t37-direct-test.mjs structure S01 12` still works but
-   NOTE it carries the SAME mix swap bug in its own copy of build() - fix that copy or ignore its
-   solution column until then.
-2. Once the field reaches Claude's numbers (S01 ~4, S05 ~8, others 2.4-4 after round 3): restore the
-   all-1 field, `node scripts/solve-snow.mjs > out/solve-snow-r7.log 2>&1` (foreground, timeout 900),
-   then `node tools/film.mjs check > out/check-t37-r7.log 2>&1` - done-when needs backdrop <= 45 AND
-   colour mean <= 7.5 AND shade/spray/snow/colour-back-to-pass (baseline 64/67 minus the three expected
-   fails must all pass again). Anything else that fails is a regression - debug there, not the solver.
-3. Then the six done-when stills f9 f108 f150 f200 f370 f506 looked at large beside the original
-   (`node tools/film.mjs still fN --samples 16`, read the jpgs): same white, same soft shade, small
-   crisp dents, a few sharp glints, no brown stain, mounds instead of plates.
-4. Then tick T37 and move to T38 (read its full text in tasks.md; the closing map is T38/T39/T18e).
-
 ## Diagnostic tools (in out/, git-ignored but ON DISK for the next session)
 
 - `out/t37-orig.json` - the original's cells (108 frames, 12 MB); the solver regenerates it from
-  out/t37-orig.py if missing. `out/t37-mask.json` + `out/t37-yours-r0.json` - the mask shares and the
+  out/t37-orig.py if missing. `out/t37-mask.json` + `out/t37-yours-r0.json` - mask shares + the
   all-1 render's cells (regenerate with out/t37-diag.mjs, ~30 s).
-- `out/t37-diag.mjs` - baseline metric + per-shot log-ratio/target distributions. `out/t37-direct-test.mjs`
-  - offline exact solve (modes `<shot>`, `balance`, `structure <shot> <frame>`) - **carries the mix swap
-  bug in its build() copy; fix before trusting its solution column.** `out/t37-gamma.mjs` (s245) - the
-  per-shot display response gamma (bright cells ~0.42-0.66). `out/t37-mask-probe.js`, `out/t37-resp-probe.js`.
-- Fields/logs: `out/snow-field-r5.js` (no-IRLS, diverged), `out/snow-field-r6.js` (mix-fixed IRLS,
-  under-corrects), `out/solve-snow-r5.log`, `out/solve-snow-r6.log`, `out/check-t37-start.log` (64/67),
-  `out/check-t37-r6.log`, `out/t37-diag.log`.
+- `out/t37-redproof.mjs` (s245) - the red-spot proof that the field lands where cellUV says.
+  `out/t37-gamma.mjs` - per-shot display response gamma (bright cells ~0.42-0.66). `out/t37-diag.mjs`
+  - baseline metric + log-ratio distributions. `out/t37-direct-test.mjs` - offline exact solve; NOTE
+  its own copy of build() may still carry the OLD mix swap - fix that copy before trusting it.
+- Fields/logs: `out/snow-field-r5.js` (no-IRLS, diverged), `out/snow-field-r6.js` (mix-fixed, shader
+  NOT yet fixed - under-corrected), `out/solve-snow-r5/r6/r7.log`, `out/check-t37-start.log` (64/67),
+  `out/check-t37-r6.log`, `out/check-t37-r7.log` (67/67).
 
 ## Measurement loop (carry forward)
 
@@ -136,8 +126,8 @@ solution's cross-channel (root-sum-of-squares) error vs the target. **The mix sw
 ## Carry-forward gotchas (still apply)
 
 - **bandSlope's difference quotient is in NOISE CELLS (divide by 0.24), NOT metres**: the metre
-  quotient grows with f and every folded lump term sat on the +-0.35 clamp. Cell quotient: snow x1.12,
-  lump sum mean exactly 0, clamp never hit. Do not "fix" it back.
+  quotient grows with f and every folded lump term sat on the +-0.35 clamp. Cell quotient: snow x1.12
+  (now x1.41 with the field), lump sum mean exactly 0, clamp never hit. Do not "fix" it back.
 - The STAY probe's `turn` is the MEDIAN azimuth change of tracked tall meshes: NEVER put static tall
   decor back into a BG shot. bg group build must stay a pure function of time.
 - film.mjs `lettering()` crops MY frame at MY label mesh's projected box; keep other geometry out.
@@ -145,7 +135,7 @@ solution's cross-channel (root-sum-of-squares) error vs the target. **The mix sw
   toneMapped:false decal materials flood their cells at alpha ~1.
 - Under the warm sun (R/G ~1.39) albedos with G/R below ~1.4 render red-brown; needles must be GREEN
   (the gate side is satisfied - pines 2 of 15 - but the look wants green; the greener-albedo lever was
-  tried twice and REVERTED; with T37's field in place it is worth ONE retry with a full check).
+  tried twice and REVERTED; with T37's field now in place it is worth ONE retry with a full check).
 - Head solve: scripts/solve-head.mjs FULL + type-head.mjs after ANY head-affecting change.
 - s10.js focusDist+focus pin: ANY head-position change re-blurs every shot without it.
 - Board Euler YXZ; boot toes along board LOCAL Z; the contact line's five underside points use local
@@ -202,17 +192,18 @@ solution's cross-channel (root-sum-of-squares) error vs the target. **The mix sw
 - T37 SPECIFICS (s244/s245): the mask switch goes through the texture, never fieldAmt (applyLight
   rewrites it every seek); cell rows have exactly 16 non-zeros (frames land on keys); the channel block
   of the solve system decouples mod 3; banded storage needs row = the LARGER index; gamma (display
-  response to the field log) is ~0.42-0.66 measured at bright cells; **build()'s key shares were the
-  mix swap (s245, FIXED) - segment()'s w is the SECOND key's share.**
+  response to the field log) is ~0.42-0.66 at bright cells; **build()'s key shares were the mix swap
+  (s245, FIXED) - segment()'s w is the SECOND key's share**; **the vClip perspective divide was the
+  second cause (s245, FIXED) - hand gl_Position over undivided, divide by w per pixel in the fragment
+  shader**.
 
 ## Failed / closed levers (do not retry blind)
 
-- T37 s245: the r6 IRLS field (mix fixed) UNDER-CORRECTS - backdrop 50 -> 63, S01 cell metric 12.57 vs
-  ~4; the ground correction does not land on the backdrop-sampled foreground/mid rows. Reverted; the
-  spatial balance / round count is the open question (measure first). The no-IRLS variant (r5) DIVERGES
-  (S02/S11/S15 run away, fields hit the clip) - superseded by the mix fix anyway. The s244 IRLS
-  per-iteration flatness and the s244 fieldAmt-toggle mask (zero cells) and the Map+Jacobi-CG (never
-  converges) are all closed.
+- T37 s245: the r6 IRLS field (mix fixed, shader NOT yet fixed) UNDER-CORRECTED (backdrop 63, S01
+  cell metric 12.57) - superseded by the vClip fix; r7 (both fixes) converges and passes 67/67. The
+  no-IRLS variant (r5) DIVERGED. The s244 IRLS per-iteration flatness, the s244 fieldAmt-toggle mask
+  (zero cells) and the Map+Jacobi-CG (never converges) are all closed. Do NOT re-try the old
+  under-correcting paths; the current solver is correct.
 - T36: uniform mg 0.012 on the long legs = feet 9-10 of 95; cuff tapers 0.45/0.50 REVERTED. The
   per-shot TROUSER_MG is the answer (decisions s241).
 - T35 backdrop: greener SPRIG_COLS + fir lift = backdrop 73 -> 74, REVERTED (s239). Plump cushion =
@@ -242,13 +233,11 @@ solution's cross-channel (root-sum-of-squares) error vs the target. **The mix sw
   (accepted old misses, s240 list). S09 f249 sky-low accepted.
 - T15t residuals and label-gate gotchas: decisions s200-s203; T29 close s206; T17 music s207; T18
   review + face fix s208; T18a tree rows s209; s210-s241 in decisions.md; s242 = T37 reconnaissance;
-  s243 = T37 steps 1+3+4+5+6+7 coded, solver written unrun; s244 = mask fix + exact solve + IRLS
-  runaway; s245 = the mix swap found (Claude) + fixed + verified, recipe restored, but the field still
-  under-corrects (backdrop 63) - the spatial balance is the open blocker.
+  s243 = T37 steps coded; s244 = mask fix + exact solve; s245 = the TWO root causes (mix swap +
+  vClip divide) found by Claude, fixed + proven, solver converges to the task's numbers, check 67/67 -
+  T37 done except its six stills.
 
 ## Next task (exact)
 
-See "Next step (exact)" above: diagnose the under-correction (where the darkening lands vs where the
-backdrop/mask cells are), fix the spatial balance or round count, re-run the solver from all-1, full
-check (backdrop <= 45, colour <= 7.5, shade/spray/snow/colour pass), then the six done-when stills,
-then tick T37 and start T38.
+See "Next step (exact)" above: look at the six done-when stills f9 f108 f150 f200 f370 f506 large
+beside the original; if they hold, tick T37 `[x]` and start T38 (the closing map, 1 of 3).
