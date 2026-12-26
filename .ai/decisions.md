@@ -4133,3 +4133,23 @@ S14 f477 row width -> T21 review.
   OUTLINE cells inside each picture's OWN box; background leaking into the box counts as a colour
   error (narrow legs / high hats cause it).
 - scripts/colour-delta.py written: exact PIL replica of the colour metric (verified 17.7 = gate).
+
+## Session 218 (T18f)
+- Adopted the outside smooth-ring recipe (tasks.md T18f, eb64b91) over my own lumpy-lip variants:
+  lumps read as white pebbles (outside note), and the ring measured equal or better on the alike
+  replica (patchy lumps 7.45, ring 7.43, old eggs 7.60). The ring shares ground.material, so the
+  per-shot snow tint and the shader's world-anchored fine grain come free; static uv = world xz/800
+  matches CircleGeometry(400) mapping for the map (repeat 9) and normalMap (repeat 70).
+- Stocking alike solved by POSITION/WEIGHT of the flakes, not albedo: the foot flake sat on the
+  toe tip (white flood in the x0-25 column at every gated frame) and the arms were 3.6x too dense
+  (24.8% white coverage vs the original's 6.9%); move + thin arms took the replica median 8.50 ->
+  7.60 before any lip work. scripts/alike-replica.py replicates window.alike byte-exact (validated
+  on run3's f198 hexes #993e59/#972560, #98576d/#842456) and runs the 7 gated frames in seconds.
+- The measured-colour batch in tasks.md T18f (reds #5a0018 family, gift paper multipliers, bauble
+  green, bell brass, snowman scarf end + smile, bauble word proportions) is NOT started: gates
+  (things/labels/alike) pin several of these albedos, so each must go in alone and let a check
+  decide. Order: ring look + full check first (the labels beanie x0.49 fail of the lumpy-lip run
+  may be the ring's to cure), then the colour batch one surface at a time.
+- Outside sessions commit here between my commits (eb64b91 landed mid-session: tasks.md rewrite +
+  film.mjs limits streakMiss 5 and firQuarter widened for T18i); re-read git log and the T18f text
+  after every commit batch.

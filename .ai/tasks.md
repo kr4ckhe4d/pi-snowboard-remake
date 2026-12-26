@@ -2525,6 +2525,16 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   now stocking + bell + wreath = 3 (cap 2): ONE of stocking/wreath must still land, or the six
   compare sheets / lips re-look must close with alike still failing. See handoff for the tried
   levers and the measurement facts (alike = median per-frame d over OUTLINE cells).
+  NOTE session 218 PARTIAL: the stocking alike levers landed and are gate-replicated: foot flake
+  moved off the toe tip to the foot mass centre, leg flakes 0.12 left, flake arms thinned
+  (drawSnowflake lw 3.2) - scripts/alike-replica.py (byte-exact on the gate: f198 d 8.50 with the
+  s217 hexes) median 8.50 -> 7.60; the smooth ring of this task's recipe then implemented in
+  main.js (ground.material, uv = world xz/800, vWPos grain inherited) -> median 7.43. NOT yet
+  verified: no full check since the ring, the ring's look not yet opened (stills in
+  shots/still/0057,0096,0192,0198), the measured-colour batch below NOT started, and the six
+  compare sheets not looked at. The lumpy-lip check (out/check-t18f-s218-run1.log) failed ONLY
+  labels (beanie x0.49/0.45 vs x0.5) - the ring may cure it (the lumps whitened the brim crop);
+  verify first.
 - [ ] **T18i The trees: dark needles, needle tufts, round pillows.** (added from outside the loop by Claude, 26 December 18:00; tried on your version c7e12a9 together with the snow rings of
   T18f: 1 of 67 fails, `alike`) Look at `compare S04` at f96: the green shows pale zigzag steps like roof tiles, and the far trees have lost most of their snow. All of it in
   src/models/tree.js:
