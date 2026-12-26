@@ -107,6 +107,21 @@ export function mapTreeDecor() {
   return DECOR;
 }
 
+// T41: the raw source of the list - the foot on the snow (hill x z), the ground chord width and
+// the b flag of every entry, with the lean and the windows left out. S12 stands the same trees
+// UPRIGHT on the hill with the ordinary model, so it needs the feet and the widths, not the
+// leaned decor entries.
+export function mapTreeSource() {
+  const out = [];
+  for (const [x, y, w, b] of LIST) {
+    unproject(x, y, _p0);
+    unproject(x - w / 2, y, _pL);
+    unproject(x + w / 2, y, _pR);
+    out.push({ key: `${x},${y}`, hx: _p0.x, hz: _p0.z, width: _pL.distanceTo(_pR), b: !!b });
+  }
+  return out;
+}
+
 // T39: the END OF THE WORLD behind the 2026 gate, seen only in S16 until f536. The snow stops at
 // z 6.0 (the ground's uCutZ, main.js) so the sky begins right behind these. Ten white hills at
 // z 6.6 and a row of slim upright firs of the map's look. The firs are UPRIGHT (no lean field):

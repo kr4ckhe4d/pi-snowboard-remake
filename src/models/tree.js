@@ -571,6 +571,16 @@ export function lookMaterials(look) {
       snow: std("#d4d2d6", 0.85),
       bauble: std("#46001e", 0.30), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 1.4, 0.8), transparent: true }),
     };
+  } else if (look === "sun") {
+    // T41: the trees on the right of the hill, standing in the sun: olive-green needles under
+    // thick snow, a grey-green body, warm grey snow and an olive shade fill (the task's table)
+    mats = {
+      wood: std("#6a4630", 0.95), fir: std("#808462", 0.95, sprigTex, 0.30),
+      firIn: new THREE.MeshBasicMaterial({ color: "#979c73", map: baseTex }),
+      snow: std("#cbcbca", 0.85), bauble: std("#46001e", 0.30),
+      light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 0.95) }),
+    };
+    mats.fir.userData.fillT = 0.035; mats.fir.userData.noCut = true; mats.fir.userData.fillCol = "#545940";
   } else if (look === "map") {
     // T38/T43: the closing map's own look - round white cushions seen from above with nearly
     // black gaps. The fir carries NO sprig texture (the fringe needles are plain triangles), the

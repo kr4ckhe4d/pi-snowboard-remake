@@ -3028,7 +3028,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   pre-existing colour f49 17.1 vs 17 (mean 9.1, T18c's cell): forest weakest 0.77, skyline PASS all
   14, stay 1 miss (the dome's sink at f404, cap 2), errors none, player 60, repeat 0.00 - the same
   passing set as the session-start check (out/check-t18h.log).
-- [ ] **T41 Shot 12 is the map's hill, 1 of 2: a second camera, the presents, the trees, the shade.** (added from outside the loop by Claude, 26 December; the numbers were tried together, the code is yours to write; with T42 the
+- [~] **T41 Shot 12 is the map's hill, 1 of 2: a second camera, the presents, the trees, the shade.** (s259: rule math VERIFIED offline against all 8 test rows + the shade homography, out/t41-rule.mjs; map-trees.js gained mapTreeSource(), tree.js a "sun" look; the hillview module + wiring are the next step.) (added from outside the loop by Claude, 26 December; the numbers were tried together, the code is yours to write; with T42 the
   colour difference of S12 falls from 9.7 to 3.5) In the original, shot 12 looks down on the SAME hill as the closing map: the same presents at the same places, the same winding track, the same trees, the same shade of the forest.
   Look at f396 f405 f414 f426 f435 f450 large beside the original: today your presents stand elsewhere, the trees are a wall across the top and a pale line crosses the picture.
   - THE HILL has the coordinates of the closing map (x z on the snow). THE HILL'S CAMERA exists only as numbers: opening angle from top to bottom 62.16 degrees, standing at x z, h above the hill, looking down by `pitch` and turned

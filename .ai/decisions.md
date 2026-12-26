@@ -4924,3 +4924,25 @@ S14 f477 row width -> T21 review.
   right of the original's at that one blurred frame: the paint is world-space and matched at
   f528/f560, so this is the S15 f522 camera path's residual, not the furrow's.
 - check 67/67 (out/check-t18e-r3.log), errors none.
+
+## s259 (T41 recon + first code)
+
+- The T41 rule was re-derived from the task text and VERIFIED offline (out/t41-rule.mjs, pure
+  math): hill camera basis fwd=(sin yaw cos pitch, -sin pitch, -cos yaw cos pitch), right=
+  (cos yaw, 0, sin yaw), up=cross(right,fwd); F1 = 640/tan(31.08 deg) = 1062.0; u = 360 + F1*xc/depth,
+  v = 640 - F1*yc/depth; scene ray dir = fwd_s + right_s*(u-360)/F2 + up_s*(640-v)/F2 with
+  F2 = 640/tan(fov/2); s = S*(F1/depthH)*(depthScene/F2). All 8 test rows reproduce to 3 decimals
+  (393 beanie 251/783 -> (-0.07,0) s 0.939 ... 454 house 357/729 -> (-1.6,-20.25) s 0.89).
+  Linear interpolation between the given keys already matches; the page will use track() (Hermite)
+  for the hill camera and the scene camera as s12 already does.
+- The shade homography (scene snow -> hill) is analytic, not point-sampled: A = [r0.x r0.z -RC.x;
+  r1.x r1.z -RC.y; r2.x r2.z -RC.z] rows (camera axes r0/r1/r2 = right/up/-fwd, RC = axes dot C),
+  Ps = K*A with K = [F 0 360; 0 -F 640; 0 0 1]; scene->hill = Ah^-1 * Kh^-1 * Ps. Verified:
+  f426 house (-1.8,-20.78) -> (-2.09,20.49), wreath -> (-1.74,18.08) exactly.
+- DECIDED readings of the ambiguous task text: "s = z + 0.24 (x + 2)" = s = hz + 0.24*(hx + 2)
+  in HILL coordinates; "shadow strength of the sun" = the per-frame sunShadow track on
+  light.shadow.intensity (applyLight must take a function like sunInt); the five domes stand on
+  y 0 at their pushed x/z (the rule's p.y is ignored for them, else the 1.35 push floats them);
+  hill trees cast NO shadow (the bands come from the shade shader; sunShadow then fades the
+  rider/present shadows); trees cull at u < -500 or u > 1220, presents wait at (0,-60,900) when
+  their point is outside [-170,890] x [-20,1400].
