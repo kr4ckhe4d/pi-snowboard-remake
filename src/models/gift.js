@@ -12,7 +12,7 @@ import { makeCanvas, toTexture, scatterFlakes } from "./canvas.js";
 // T15t s199: the original's paper is kraft tan (#ad8b6c #c3a47d #dcc3b0, no pink) and the
 // ribbon a crimson (#60001a #820028, no purple); the old mauve-brown paper and near-black
 // ribbon read pink-lit and maroon against those
-const RIBBON = "#46001c";
+const RIBBON = "#3a001a";
 
 function paperTexture(seed, base, flakes, rmin, rmax) {
   const c = makeCanvas(512, 512);
@@ -45,14 +45,14 @@ export function makeGift() {
     new THREE.BoxGeometry(0.66, 0.48, 0.6),
     // T15t s199: flakes 12-15% of the box wide, scattered (the old band of small ones read
     // as a diagonal stripe)
-    paper(paperTexture(11, "#776052", 22, 24, 44)),
+    paper(paperTexture(11, "#725e54", 22, 24, 44)),
   );
   body.position.y = 0.24;
   const lid = new THREE.Mesh(
     // T15t s199: the lid is a shallow slab, hardly wider than the box (the old 0.11-deep
     // 0.72 slab overhung like a hat)
     new THREE.BoxGeometry(0.70, 0.085, 0.64),
-    paper(paperTexture(23, "#856a52", 9, 6, 15)),
+    paper(paperTexture(23, "#7f6858", 9, 6, 15)),
   );
   lid.position.y = 0.522;
   g.add(body, lid);
@@ -95,9 +95,9 @@ export function makeGift() {
   // the glowing white letters only read against a card that is clearly darker than they are.
   // T15t s199: the original's tag is a cream card with a PALE border and leans 5 deg
   // right-side-up; the dull tan read gray against it
-  tg.fillStyle = "#c9b69e";
+  tg.fillStyle = "#b3a396";
   tg.fillRect(0, 0, 256, 140);
-  tg.strokeStyle = "#e2d4bf";
+  tg.strokeStyle = "#cfc4b4";
   tg.lineWidth = 3;
   tg.strokeRect(9, 9, 238, 122);
   tg.fillStyle = "#6b5233";
