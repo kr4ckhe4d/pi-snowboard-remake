@@ -1759,6 +1759,21 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   Residual polish (not required, both inside the miss budget): S01's shade b (likely S01/S02 warm
   light = T15n2) and S05's edge hardness + quarter overshoot (handoff step 3 lever).
 - [~] **T15n2 The light: sky colours, S02, pines tones, the colour mean.** (split off T15n, session 156)
+  NOTE session 165 PARTIAL - THE SKY-REACH LEVER LANDED, `backdrop` NOW PASSES. Added a per-shot `reach`
+  to src/sky.js (uReach, the d.y where the hor->top smoothstep completes; default 0.12) so a pale-warm `hor`
+  shows at sky-low (d.y 0.05-0.13) while sky-high stays `top`. Fitted per-shot (top,hor,reach) with
+  scripts/t15n2-reachfit.py (LM + Huber on the original's sky calm colours via the validated pipe fn).
+  Applied to S01 (#75899e/#a2919d/0.179), S03 (#929eb4/#e6d2cf/0.277), S04 (#93a7b4/#e8e0dc/0.20),
+  S08 (#5f738d/#8f92a1/0.12), S11 (#5c718a/#d2d7db/0.195), S15 (#386084/#859aa9/0.40). Backdrop 91 -> 70
+  (check, PASS); forest/trees/shade/things/skin/cloth/black all still PASS; no line that passed at start fails.
+  GOTCHA: S15's deep-blue sky wants a very dark top, but the forest gate's fir detector (tools/film.mjs
+  `firs`) reads ANY rendered-L<46 & |a|<16 pixel as fir, so a dark top (#00385a -> L19.8) made the whole
+  up-look sky read as fir and dropped forest S15 0.64 -> 0.46 (< the 0.5 floor) = a PASSING line broken.
+  Fixed by capping S15's top at rendered-L>=46 (#386084 -> L46.3). LESSON: any new sky top must render
+  L>=46 or it breaks `forest`. colour still FAILS (mean 10.8, worst f526 18.9 = T15r's S16 map frame); the
+  residual 70 backdrop misses are S10 clouds (16), S09 wall occlusion (9), S06 clouds+snow (10), snow-tone
+  shade placement (~30, deferred) - not reachable by a constant gradient. Done-when needs `colour`, which
+  needs T15r, so the task stays open.
   NOTE session 164 PARTIAL, NO src kept (all four s163 quick levers proven dead, reverted; tree = 4eaf469):
   (1) S12 "6 mesh misses" are a raycast MISATTRIBUTION (decorCache raycast is blind to INSTANCED trees;
   the dark occluder is the crest-wall TREE, hills sit below the horizon) - removing the hills was neutral.

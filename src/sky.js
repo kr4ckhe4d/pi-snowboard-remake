@@ -8,6 +8,9 @@ import * as THREE from "three";
 const DEFAULTS = {
   top: "#7892a6",      // renders near keys.json skyTop of the plain shots
   hor: "#c9c2c1",      // warm pale band at the hills
+  reach: 0.12,         // T15n2 s165: d.y where the hor->top blend completes; larger = the pale
+                       // hor band shows further up the sky (the original's low sky is pale-warm
+                       // up to d.y ~0.13, which a 0.12 reach buried under top)
   cloud: "#e6d6d8",    // pinkish white puffs
   cloudAmt: 0.25,
   sunDir: [0, 0.12, -1],
@@ -24,6 +27,7 @@ export function makeSky() {
     uSunDir: { value: new THREE.Vector3(...DEFAULTS.sunDir).normalize() },
     uSunCol: { value: new THREE.Color(DEFAULTS.sunCol) },
     uSunAmt: { value: DEFAULTS.sunAmt },
+    uReach: { value: DEFAULTS.reach },
   };
   const mat = new THREE.ShaderMaterial({
     uniforms,
@@ -34,12 +38,12 @@ export function makeSky() {
       void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `
       uniform vec3 uTop, uHor, uCloud, uSunCol, uSunDir;
-      uniform float uCloudAmt, uSunAmt;
+      uniform float uCloudAmt, uSunAmt, uReach;
       varying vec3 vDir;
       float blob(vec3 d, vec3 c, float r) { return smoothstep(r, r * 0.3, distance(d, c)); }
       void main() {
         vec3 d = normalize(vDir);
-        vec3 col = mix(uHor, uTop, smoothstep(0.0, 0.12, d.y));
+        vec3 col = mix(uHor, uTop, smoothstep(0.0, uReach, d.y));
         // a few small static puffs high in the sky: the clouds do not move within a shot
         vec3 c1 = normalize(vec3(-0.50, 0.42, -0.75));
         vec3 c2 = normalize(vec3(0.62, 0.35, -0.70));
@@ -76,5 +80,6 @@ export function makeSky() {
     uniforms.uSunDir.value.set(...s.sunDir).normalize();
     uniforms.uSunCol.value.set(s.sunCol);
     uniforms.uSunAmt.value = s.sunAmt;
+    uniforms.uReach.value = s.reach;
   } };
 }

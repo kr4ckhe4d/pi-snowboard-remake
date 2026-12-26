@@ -17,7 +17,7 @@ export default {
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
   lens: 0.015,
-  sky: { top: "#93a7b4" },
+  sky: { top: "#93a7b4", hor: "#e8e0dc", reach: 0.20 },
   snow: 1.03,
   shade: [{ p: [-11.5, 0], h: 3, w: 14, yaw: -1.044 }],  // s163: moved left - its shadow band stood on the f90/f119 snow calm spots
   cam: {

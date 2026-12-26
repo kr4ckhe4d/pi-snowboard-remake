@@ -26,7 +26,7 @@ export default {
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
   lens: 0.02,
-  sky: { top: "#536f84" },
+  sky: { top: "#386084", hor: "#859aa9", reach: 0.40 },
   snow: 0.99,
   cam: {
     // T03e: 488/492 yaw ~19/26.5 deg to picture-right so the 2027 banner and its posts leave

@@ -3080,3 +3080,17 @@ final fix commit).
   (smoothstep 0->~0.06 instead of 0->0.12) or make it per-shot, so a pale-warm hor actually shows at
   sky-low (d.y 0.05-0.10) while sky-high (d.y>0.12) stays pure top. Shared sky.js change: re-verify
   every shot's sky after, it invalidates the s160 per-shot top/hor tuning.
+- s165 DONE: the sky-reach lever. src/sky.js gained a per-shot `reach` (uReach = d.y where the hor->top
+  smoothstep completes; default 0.12) and six shots got fitted (top,hor,reach) from scripts/t15n2-reachfit.py
+  (LM+Huber on the original's sky calm colours through the validated pipe transfer fn). backdrop 91 -> 70
+  (check PASS); forest/trees/shade/things/skin/cloth/black unchanged-PASS. The s164 "steepen to 0.06" idea was
+  BACKWARDS: sky-low is 60-85% top because the blend SATURATES by d.y 0.12; the fix is a WIDER reach (0.18-0.40)
+  so the pale hor survives up to d.y ~0.13. S10/S06 stayed put (their sky-low/high run opposite within a shot =
+  clouds, a constant gradient cannot fit). S09/S12/S07/S13/S14 residuals are tree/snow occlusion, not sky colour.
+- s165 GOTCHA (forest gate): tools/film.mjs `firs` counts a pixel as fir when (L<46 & |a|<16) or (L<60 & a<-5 &
+  b>-4). A very dark sky top renders L<46 with |a|<16 and is read as FIR, inflating the forest mask at up-look
+  frames. S15 top #00385a (rendered L19.8) dropped forest S15 0.64 -> 0.46 (< 0.5 floor) and broke the PASSING
+  forest gate. RULE: every mod.sky top must RENDER to L>=46 (check via t15n2-pipe.py before typing). S15 settled
+  at #386084 (renders L46.3). This also caps how dark any shot's sky may go.
+- s165 NOT done: colour (mean 10.8 > 10, worst f526 18.9 > 17). f526 is T15r's S16 map frame. The mean is held
+  above 10 by the ~30 snow-tone misses (shade placement) + S10/S06 clouds - deferred, not a sky lever.
