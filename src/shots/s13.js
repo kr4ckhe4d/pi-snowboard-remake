@@ -64,9 +64,9 @@ export default {
   // hills beyond (like S09-S11 but farther, the camera is lower here than the S12 high view)
   decor: [
     { t: "tree", p: [-6, -38], s: 2.8 },   // T15e nearer row
-    { t: "tree", p: [-3, -40], s: 3.0 },
-    { t: "tree", p: [0, -38], s: 2.8 },
-    { t: "tree", p: [3, -40], s: 3.0 },
+    { t: "tree", p: [-3.5, -44], s: 2.5 },  // s161: -3,-40 pushed back+shrunk - stood on the f459 sky calm spot
+    { t: "tree", p: [0, -42], s: 2.4 },     // s161: 0,-38 pushed back+shrunk - stood on the f455 sky calm spot
+    { t: "tree", p: [3.5, -44], s: 2.5 },   // s161: 3,-40 pushed back+shrunk - stood on the f463 snow calm spot
     { t: "tree", p: [6, -38], s: 2.8 },
     { t: "tree", p: [-11, -58], s: 3.2, y: -1.4 }, { t: "tree", p: [-8, -64], s: 3.5, y: -1.5 },
     { t: "tree", p: [-5, -60], s: 3.3, y: -1.4 }, { t: "tree", p: [-2, -66], s: 3.6, y: -1.6 },

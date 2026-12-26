@@ -911,6 +911,8 @@ let player = null;
     time: () => (player ? player.time() : lastT),
   };
   window.__film.ready = true;
+  // T15n2 s161: debug handle - raycast which decor tree covers a picture point (backdrop work)
+  window.__dbg = { decorCache, scene, camera, THREE };
 })().catch(e => console.error("init failed:", e));
 
 function startPlayerIfPlayer() {

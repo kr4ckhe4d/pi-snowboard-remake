@@ -118,9 +118,9 @@ export default {
     // sample at f78 x308 y72); the centre tree only exists 86-100; the right spruce moved to
     // x 3.2 s 1.5 so it leaves the picture by f108 instead of standing on the sky sample at
     // f108 x680 y360
-    { t: "tree", p: [-1.2, -13.5], s: 2.2 }, { t: "tree", p: [-0.4, -14.5], s: 2.6 },
+    { t: "tree", p: [-1.5, -16], s: 1.9 }, { t: "tree", p: [-0.4, -14.5], s: 2.6 },  // s161: -1.2,-13.5 pushed back - stood on the f90/f119 left snow calm spots
     { t: "tree", p: [-0.9, -14], s: 1.7, f: [78, 86] },
-    { t: "tree", p: [0.6, -15.5], s: 2.8, f: [86, 100] }, { t: "tree", p: [1.4, -14], s: 2.4 },
+    { t: "tree", p: [0.6, -15.5], s: 2.8, f: [86, 100] }, { t: "tree", p: [1.9, -17], s: 1.9 },  // s161: 1.4,-14 pushed back+shrunk - stood on six right-side calm spots
     { t: "tree", p: [3.2, -17.5], s: 1.5, nosh: true },  // behind the 2026 banner (it stands in front of it)
     // session 24: giant shifted left (original f78 has it cut off at the left edge, f90-96
     // centre-left) and a medium spruce added at the left edge for f90-96 where the original

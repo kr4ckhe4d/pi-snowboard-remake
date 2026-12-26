@@ -171,7 +171,7 @@ export default {
     { t: "tree", p: [9.9, 6.6], s: 3.4, y: -0.4, nosh: true, f: [486, 490] },
     { t: "tree", p: [9.1, 8, 1.4], s: 1.4, y: -0.4, nosh: true, f: [491, 496] },
     { t: "tree", p: [8.6, 7.4], s: 2.2, y: -0.4, nosh: true, f: [486, 496] },
-    { t: "tree", p: [7.2, 8.2], s: 2.0, y: -0.4, nosh: true, f: [486, 496] },
+    { t: "tree", p: [7.2, 8.2], s: 2.0, y: -0.4, nosh: true, f: [490, 496] },  // s161: windowed off 486-489 - stood on the f488 snow calm spot
     // L: the left row beside the course (498-523) - brought in from z -3..-40 to -3..-30 and a
     // touch bigger: at 45-69 m our spruces sit on the 12% fir threshold (0.10-0.14 per cell);
     // at 31-55 m they fire (the original's horizon trees fire on their dark shaded sides)

@@ -3015,3 +3015,15 @@ final fix commit).
   (ground 230/242, joined 188/259, hem 19/73, calm 15/419, spruce) which belong to T26/T27/T28 and
   never passed; not this task's. T15n2 owns: cloth, backdrop, colour (+ keep skin/things/black).
 - Pines explicitly moved to T28 by the commissioner (tasks.md line 1801): leave pines alone.
+- s161: cloth regression root-caused: shadefill.fillMat writes a non-black emissive (own colour x
+  k) and leaves emissiveIntensity at 1; s159's applyLight `else if (emissiveIntensity) = 0` killed
+  that lift in all 17 non-S02 shots while the albedo cut stayed. Fix: shadefill records
+  userData.fillEm; applyLight restores it (intensity 1) outside S02. Verified by gate replica
+  scripts/t15n2-cloth.py (jacket 15 -> 7.8).
+- s161: backdrop occlusion vs colour split done by raycast (window.__dbg = {decorCache, scene,
+  camera, THREE}; scripts/t15n2-raycast.js): 48 of 111 misses are my trees over open sky/snow,
+  63 are colour. compare sheets (moments-1.jpg f90/f108/f144/f264) show my S04/S06/S09 walls are
+  denser/closer than the original's sparse trees; single push-backs expose the next tree in dense
+  rows, so the remaining 35 need tree-count/size reduction or d.f windows - check forest/trees
+  budgets (trees 2/13, forest 2/14) before windowing.
+- s161: pines left to T28 per the commissioner's note in tasks.md (line ~1801).

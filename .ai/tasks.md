@@ -1761,6 +1761,15 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
 - [~] **T15n2 The light: sky colours, S02, pines tones, the colour mean.** (split off T15n, session 156)
   (Claude, 26 December 11:30: since 7166711 the jacket is nearly black in every shot but S02; `cloth` fails, #362850 instead of #2c2f6e. The new
   `else` branch in `src/main.js` sets the jacket's emissiveIntensity to 0, but the jacket had a glow of its own before. Give that one back outside S02.)
+  NOTE session 161 PARTIAL: cloth FIXED per Claude's note - shadefill now records the fill's own
+  emissive (userData.fillEm) and applyLight restores it (intensity 1) outside S02 instead of
+  zeroing it; jacket #433980 vs #2c2f6e = 7.8 (limit 13), gate replica scripts/t15n2-cloth.py.
+  Backdrop: raycast (window.__dbg + scripts/t15n2-raycast.js) split the 112 misses into 48
+  tree-occlusions + 63 colour; a first pass of decor edits in 10 shot files (push-back/shrink/
+  window) cleared 13 of the 48 - ON DISK, NOT check-verified. compare f90/f108/f144/f264 shows my
+  S04/S06/S09 walls are DENSER and CLOSER than the original's sparse trees; the remaining 35
+  need fewer/smaller trees or d.f windows (watch trees 2/13 and forest 2/14 budgets). colour
+  untouched (11.1 mean / f526 18.9). pines left to T28.
   NOTE session 160 PARTIAL: built + validated the render-pipeline transfer function
   (scripts/t15n2-pipe.py, exact to 0.5 Lab on 84 pure-sky points) and a per-shot top/hor sky
   fitter (scripts/t15n2-skyfit.py, Levenberg-Marquardt on the original's calm colours); measured

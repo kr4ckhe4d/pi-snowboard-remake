@@ -104,7 +104,7 @@ export default {
     // has bare snow. REVERTED to the session-23 row; the size/position residual stays for a
     // camera-owning or colour-only pass (see decisions.md)
     { t: "tree", p: [-4.5, -10], s: 1.6 }, { t: "tree", p: [-2, -13], s: 1.2 },
-    { t: "tree", p: [3.5, -11], s: 1.7 }, { t: "tree", p: [1.5, -15], s: 1.2 },
+    { t: "tree", p: [3.5, -11], s: 1.7 }, { t: "tree", p: [1.9, -18], s: 1.1 },  // s161: 1.5,-15 pushed back - stood on the f51/f77 snow-far calm spots
     { t: "hill", p: [5, -26], s: 5 }, { t: "hill", p: [-5, -30], s: 4.5 },
   ],
 };

@@ -82,11 +82,11 @@ export default {
     { t: "tree", p: [-1.6, -15], s: 1.8 },
     { t: "tree", p: [0.4, -14], s: 1.6 },
     { t: "tree", p: [-5.6, -15], s: 1.6 },
-    { t: "tree", p: [2.2, -16], s: 1.5 },
+    { t: "tree", p: [2.6, -19], s: 1.2 },   // s161: 2.2,-16 pushed back+shrunk - stood on the f144/150 right calm spots
     // T06 session 23: the original's cluster sits LEFT of the props at every key; the row was
     // centred on x 0 and put trees at the picture-right where the original has open snow
-    { t: "tree", p: [-7.5, -11], s: 1.4 }, { t: "tree", p: [-5.5, -13], s: 1.2 }, { t: "tree", p: [-2.5, -14], s: 1.5 },
-    { t: "tree", p: [-0.2, -12], s: 1.3 }, { t: "tree", p: [1.6, -14], s: 1.2 },
+    { t: "tree", p: [-7.5, -11], s: 1.4 }, { t: "tree", p: [-5.5, -13], s: 1.2 }, { t: "tree", p: [-3.0, -17], s: 1.2 },  // s161: -2.5,-14 pushed back - stood on the f138 left snow calm spot
+    { t: "tree", p: [-0.2, -15], s: 1.1 },   // s161: -0.2,-12 pushed back+shrunk - stood on the f135/138 sky + f169 snow calm spots { t: "tree", p: [2.0, -17], s: 1.0 },  // s161: 1.6,-14 pushed back - stood on the f144 snow calm spot
     { t: "hill", p: [6, -26], s: 5 }, { t: "hill", p: [-6, -30], s: 4 },
   ],
 };

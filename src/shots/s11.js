@@ -98,7 +98,7 @@ export default {
   decor: [
     // T15e session 99: row grown 15% - pass 4's thinner pillows cost dark% and S11 sat at
     // 3.0 against a 2.8 need
-    { t: "tree", p: [-5, -28], s: 2.8, sx: 0.7 },
+    { t: "tree", p: [-5, -32], s: 2.5, sx: 0.7 },  // s161: -5,-28 pushed back+shrunk - stood on the f366-392 left sky calm spots
     { t: "tree", p: [-2.5, -30], s: 3.0, sx: 0.7 },
     { t: "tree", p: [0, -28], s: 2.8, sx: 0.7 },
     { t: "tree", p: [2.5, -30], s: 3.0, sx: 0.7 },

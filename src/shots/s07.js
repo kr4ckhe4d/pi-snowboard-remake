@@ -101,9 +101,9 @@ export default {
     // Placed with scripts/cam-proj2.py, checked with scripts/forest-loop.py
     // T15s2 s126 round 2: nosh - the original's far trees cast no visible shadow on the snow at
     // f180-211, and the right cluster's shadow sat on the backdrop's snow-far sample at f186
-    { t: "tree", p: [-2.0, -11.5], s: 1.6, nosh: true }, { t: "tree", p: [-1.2, -13], s: 1.8, nosh: true },
+    { t: "tree", p: [-2.4, -14.5], s: 1.3, nosh: true }, { t: "tree", p: [-1.2, -13], s: 1.8, nosh: true },  // s161: -2,-11.5 pushed back+shrunk - stood on the f170/174/211 left calm spots
     { t: "tree", p: [-0.4, -12], s: 1.6, nosh: true }, { t: "tree", p: [0.05, -12.5], s: 0.9, nosh: true },
-    { t: "tree", p: [0.9, -12], s: 1.7, nosh: true }, { t: "tree", p: [1.2, -13.5], s: 1.4, nosh: true },
+    { t: "tree", p: [1.2, -15], s: 1.4, nosh: true }, { t: "tree", p: [1.2, -13.5], s: 1.4, nosh: true },  // s161: 0.9,-12 pushed back+shrunk - stood on the f180 sky calm spot
     { t: "hill", p: [5, -22], s: 4 }, { t: "hill", p: [-5, -26], s: 3.5 },
   ],
 };

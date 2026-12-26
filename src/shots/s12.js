@@ -150,13 +150,13 @@ export default {
     // s144: the plane covers x -18..+2, z -56..-10; the world-x fade (-6..+1.5) and the z
     // ramps put the strong violet over rows ~350-900 from the left edge, gone before the
     // middle and gone on the near snow, as in the original's f426-454
-    { t: "tree", p: [-8, -40], s: 4.2, f: [393, 404] },    // T15e widen 393-404 row
+    { t: "tree", p: [-8, -44], s: 3.6, f: [393, 404] },    // T15e widen 393-404 row (s161: pushed back+shrunk - stood on the f399 sky calm spot)
     { t: "tree", p: [8, -40], s: 4.2, f: [393, 404] },
     { t: "tree", p: [6, -18], s: 3.6, nosh: true, f: [446, 454] },   // T15e right mass 446-454
     { t: "tree", p: [9, -24], s: 4.0, nosh: true, f: [446, 454] },
     { t: "tree", p: [3.5, -16], s: 3.2, nosh: true, f: [446, 454] },
     // T15s2 s126 round 2: the mid row sat left of the original's f405/414 right mass: shifted right
-    { t: "tree", p: [0, -30], s: 4.0, f: [405, 419] },
+    { t: "tree", p: [0, -34], s: 3.4, f: [405, 419] },  // s161: 0,-30 pushed back+shrunk - stood on the f414 sky calm spot
     { t: "tree", p: [4, -30], s: 4.2, f: [405, 419] },
     { t: "tree", p: [8, -30], s: 4.0, f: [405, 419] },
     // T15h2: the first beats keep a horizon row (grown - the original's 393/399 trees are big)

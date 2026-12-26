@@ -8,6 +8,7 @@ from PIL import Image
 
 K = json.load(open("reference/keys.json"))
 KEYS = K["keys"]
+MISS_PTS = []
 CHK = json.load(open("out/check.json"))
 FRBOX = {str(r["f"]): r.get("boxes") or {} for r in CHK["frames"]}
 FRCOL = {str(r["f"]): r for r in CHK["frames"]}
@@ -173,6 +174,8 @@ for f in frames:
             if d > 10:
                 off_bq += 1
                 bad_pts.setdefault((shot_of(f), name), []).append((f, d, cm, co, [pm[j] - po[j] for j in range(3)]))
+                MISS_PTS.append({ "f": f, "shot": shot_of(f), "name": name, "x": x, "y": y, "d": round(d, 1),
+                                  "mine": hexs(cm), "orig": hexs(co), "dl": [round(pm[j] - po[j], 1) for j in range(3)] })
     # ---- colour (cmp)
     A, B = colour_cells(o), colour_cells(m)
     ssum = 0.0
@@ -210,6 +213,7 @@ for f in frames:
 
 print(f"\n== colour: mean {col_sum/max(1,col_n):.2f} over {col_n} frames, worst f{col_worst[1]} {col_worst[0]:.1f}")
 print(f"== backdrop: {off_bq} of {tot_bq} places off (>10 Lab); need <= {(1-0.8)*tot_bq:.0f}")
+json.dump(MISS_PTS, open("out/t15n2-misses.json", "w"), indent=1)
 if show_top:
     for key, l in sorted(bad_pts.items(), key=lambda kv: -sum(q[1] for q in kv[1])):
         f, d, cm, co, dl = sorted(l, key=lambda q: -q[1])[len(l) // 2]

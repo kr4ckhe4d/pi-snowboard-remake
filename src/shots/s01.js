@@ -78,7 +78,7 @@ export default {
     // (backdrop). Sizes from the original f9 footprints: left cluster inner edge ~px 170.
     { t: "tree", p: [-2.3, -13.5], s: 2.8, sx: 0.66, nosh: true },
     { t: "tree", p: [-3.2, -16.5], s: 2.8, sx: 0.66, nosh: true },
-    { t: "tree", p: [-0.2, -14.5], s: 2.8, sx: 0.5, nosh: true },  // centre-left behind banner
+    { t: "tree", p: [-0.2, -18], s: 2.2, sx: 0.5, nosh: true },  // centre-left behind banner (s161: pushed back, was over the f31 sky calm spot)
     { t: "tree", p: [2.4, -13.5], s: 2.0, sx: 0.5, nosh: true },   // right edge sliver
     { t: "tree", p: [3.4, -17.0], s: 2.2, sx: 0.5, nosh: true },
     // nosh: original f9 rows 700-870 (the ground behind the band) reads lit (190,179,193);
@@ -90,7 +90,7 @@ export default {
     // T09 session 28 strip: at z -9.5 this tree stood IN FRONT of the far rider (z -10.7) and hid
     // him at f0-4; the original's centre-left spruce is BEHIND the rider. Pushed past his path.
     { t: "tree", p: [-0.5, -12.5], s: 1.3, sx: 0.85, nosh: true },
-    { t: "tree", p: [-0.7, -15.5], s: 1.6, sx: 0.55, nosh: true }, { t: "tree", p: [0.7, -11.0], s: 1.25, sx: 0.7, nosh: true },
+    { t: "tree", p: [-0.7, -15.5], s: 1.6, sx: 0.55, nosh: true }, { t: "tree", p: [1.5, -13.5], s: 1.1, sx: 0.7, nosh: true },  // s161: 0.7,-11 pushed back - stood on the f0 snow-far calm spot
     { t: "tree", p: [1.7, -8.5], s: 1.4, sx: 0.6, nosh: true },
     { t: "hill", p: [6, -24], s: 5.5 }, { t: "hill", p: [-7, -28], s: 4.5 }, { t: "hill", p: [0, -40], s: 7 },
   ],
