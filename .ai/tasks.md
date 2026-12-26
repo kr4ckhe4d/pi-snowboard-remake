@@ -1954,7 +1954,15 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     of a shot in seconds: put a tree under every peak, a hill under every arc, look again. `skyline` and `forest` have to fit together.
   - Hills (`{t:"hill"}`): smooth snow domes, sunlit on the left (#e6dedf), violet grey on the right (#b7b3c6), 200 to 500 pixels wide.
   - S04 f96 to f114: behind the snowman there is bright snow and a blurred banner, no dark wall of trees (that was T23).
-  Done when: `check` passes `skyline`, `forest`, `trees`, `pines`, `seen`, `front` and `player`, and `things`, `backdrop` and `colour` are no worse.
+  - New line `stay` (26 December, seen when the film runs): trees and hills are switched on and off in the middle of a shot, 26 times: S04 at f86
+    f87 f101 f105, S05 at f124 f125 f131 (the row jumps from his right to his left), S10 at f346 and every three frames after it, S12 at f400 f405 f414
+    f420 f446 f447, S15 at f491 f496 f498 f524, S16 at f529. That flickers. No more windows (`f: [a, b]`) for trees and hills we can see: every shot gets ONE set that
+    stands still from its first to its last frame; two frames of the whole film may still switch (f346 is a good place, the original jumps there too).
+    `skyline` and `forest` are averages of a shot, one set that fits all its key frames roughly is right. Where the trees of two key frames cannot
+    stand in one world, the camera is what differs: in S05 the original's camera moves around him, so the trees slide 460 pixels to
+    the left behind him from f120 to f134 while he stays where he is; in S12 it comes down the slope with him, past one dense wood on the left.
+  - From f346 to f360 the original has a dense row of trees and white hills behind his jump. Yours is an empty foggy plain with one white mound.
+  Done when: `check` passes `stay`, `skyline`, `forest`, `trees`, `pines`, `seen`, `front` and `player`, and `things`, `backdrop` and `colour` are no worse.
 - [ ] **T15z What he has passed: small things and his track up the slope.** (added from outside the loop by Claude) In the original every thing he has
   passed stays behind on the slope, small, at the bends of his track, just as on the closing map. Yours is empty there.
   - New line `behind`: 62 places in S09 to S14, `far` in `reference/keys.json` ([x1, y1, x2, y2]); 2 of them fit. Each shot puts the thing up
@@ -1964,7 +1972,12 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     f258), stocking, 2026 banner and bauble around the rider (f258 to f272); the 2027 banner before f497.
   - New line `track`: the thin track he has left, a furrow about 10 pixels wide, 6 to 14 darker (L) than the snow, soft, with a light edge. It
     runs in wide curves from thing to thing down to him. The line names 22 places, f258 to f504; 16 are empty.
-  Done when: `check` passes `behind`, `extra`, `track`, `front`, `seen` and `things`; `compare S09 S12 S14` looked at.
+  - New line `smooth` (26 December): in S12 from f414 to f430 a pale line runs from him DOWN to the lower edge of the picture and back up, like a big V.
+    His track lies behind him, never in front of him. It comes from the ribbon of the groove: its points are his board's past places, those jump
+    to and fro, and in 128 of 187 frames the ribbon folds back on itself (turns of 45 to 179 degrees between neighbours; also to be seen
+    as pale rags under the board at f87, f106, f116, f163, f320). Throw it away: the track is one smooth curve per shot, drawn once,
+    through the things he has passed, and it ends at his board.
+  Done when: `check` passes `smooth`, `behind`, `extra`, `track`, `front`, `seen` and `things`; `compare S09 S12 S14` looked at.
 - [ ] **T15t The eight things and the lettering.** (added from outside the loop by Claude) The things carry the names, the eye
   goes there first, and beside the original they are still plain. New line `alike`: every thing is scaled to its own box and
   compared with the original's cell by cell (small shifts are allowed); it names the worst places with both colours. Today
@@ -2269,6 +2282,23 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   522-525 when the camera looks back along the course; T15's transient ribbon cannot draw it (the camera-plane cut is
   correct there and the ribbon sinks into the snow lumps at close range) - the geometry groove must cover that
   stretch of the course too.
+- [ ] **T29 Shadows, spray, the jacket in S02, the last seconds.** (added from outside the loop by Claude, 26 December; the last new checks) Seen when the whole
+  film runs beside the original. Five small things, one commit each:
+  - `soft`: the shadows of rider, things and trees on the snow are much too dark, in 39 of 91 key frames: down to L 20 to 45 where the original's darkest
+    snow is 60 to 70. Its light is a soft glow, its shadows are pale violet. A trial from outside with the shadow of the sun at half
+    strength (three.js has `light.shadow.intensity`) came to 12 frames and the colour mean went down by 0.2; 10 may stay. The contact shade
+    of `touch` stays as it is. `trees` wants its dark green: if it fails after this, darken the needles, not the snow.
+  - `spray`: the snow he throws up lies there like balls of cotton: f24 to f31 behind his shoulders, f154, f168 and f169 under the landing, f345 to f351 one white ball as big
+    as he is, f512 to f514 round dots on the snow and in the sky. In the original (`reference/objects/spray.jpg`) it is a fan of many fine grains of 1 to 3 pixels close to
+    the board, with a thin haze you can see through. No big soft discs. Do not take the spray away: f104 f199 f232 f285 f357 f399 f453 f459 need it.
+  - `cloth`: in the close-up S02 the jacket is #2b0f3f, nearly black and purple, under a bright blue hood. Original #23215b, one navy for hood,
+    sleeves and jacket. The cause is the emissive colour #4a3644 you give it there.
+  - `map`: the lit trail of the closing map is 22 pixels wide at half its brightness, white like a neon tube; the original's is 8 wide (f618; 18 at f640),
+    and beside it there is only faint peach glow (8 pixels from the middle: L 87, a +4, b +9) with single sparks.
+  - `map`: the strokes of the greeting are too fat: subtitle 9.5 pixels instead of 4.7, title 12.1 instead of 9.1 (f660). The outline you draw around
+    the letters (`strokeText`, 7 wide) makes them so.
+  Done when: `check` passes `soft`, `spray`, `cloth`, `map`, `touch`, `shade`, `trees`, `backdrop` and `player`; `compare S01 S02 S06 S10` and
+  `still f24 f40 f168 f349 f513 f618 f660 --samples 16` looked at.
 - [ ] **T17 Music.** `audio/make-music.mjs` (or Python with numpy) writes `audio/music.wav`, 48 kHz stereo, 22.5 s: your
   own melody and harmony (bells, plucked strings or music box, soft bass, light percussion, sleigh bells), notes on
   the pulse of `sound.json`, accents when the labels light up, the rising run at 18.6 to 20.0 s, the final chord at
@@ -2301,6 +2331,8 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   change) and the spin board's dark middle at 345-351 (face/roll orientation in the back phase).
   SEEN FROM OUTSIDE at 21:25: S09 at f258 the forest is a wall close behind the rider, and snowman, gift, bell and
   banner are two to three times too big (original: small, far away, white hills and a few single trees behind them).
+  (Claude, 26 December: f346 to f352, the spin: his body hangs beside the boots and the trousers are pulled into a long white bag. Let him stand over
+  the boots, turn body and board together; the original shows the back of the hood at f349 to f352.)
   Done when: as T19.
 - [ ] **T21 Review S12 to S17.** As T19. (Claude: from f504 to f510 the original's head is
   in front of the 2027 banner, yours is hidden behind it.) NOTE session 32 carried in: S14 keeps the tree-row band at
