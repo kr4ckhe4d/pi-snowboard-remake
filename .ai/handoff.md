@@ -1,77 +1,80 @@
 # Handoff
 
-## Current state (session 339 end)
+## Current state (session 340 end)
 
-**T68 is [~] PARTIAL (this session, s339). All three residuals have code in the tree and the
-three crop checks look right; what is missing is the full check, the four done-when sheets looked
-at side by side, and the optional plume see-through round. The next session finishes T68.**
+**T68 is [x] DONE (this session, s340). No task-level `[~]` remains anywhere: the first `[ ]` is
+T19 (review S01 to S06). The next session starts a fresh review task.**
 
-What happened this session (s339):
-- Session-start check out/check-s339-base.log: 69 PASS / 0 FAIL (matches s338).
-- Item 1, the post heaps (banner.js makeBannerPosts): the old waves (10 and 21 rad/radius) cut
-  radial fins and the sphere pole kept a spike where the post enters. Now waves 3/7/13 with the
-  amplitude faded by (1 - up^2) so nothing converges at the pole, the cap leaned -x by
-  0.05*max(0,up) (the original's mound is off-centre), scale (1.3, 0.7, 1.1), sunk -0.015.
-  Crop out/t68/r3-postL.png: a soft low drift like the original's; the fan/shell read is gone.
-  The heap is shared with S16/S17 - NOT yet re-checked there.
-- Item 2, the apron at f503-506: two levers. (a) effects.js powder block: the disc throws
-  (ang null) now run their dist as an ellipse, dx 1.7 / dz 0.7 (directed throws keep the circle);
-  (b) s15fx.js adds an APRON mound of the ground's own snow under the board (centre (-0.28,
-  23.35), rx .55, rz .26, H .112, three broad swells, normals .75 own + .25 up, wound (a,c,b)
-  because r x theta points -y; rise smooth01((tf-502.6)/1.6), sink 1-smooth01((tf-506.8)/2.6),
-  visible only while both are > 0.001). s15 group children are now [band 3473 verts, patch
-  45451, apron 845, clumps 240 instanced]. Crop out/t68/r3-apron.png: a wide soft skirt under
-  the board, ~ the original's width (the first centre -0.35/23.40 read ~50 px left of the board).
-- Item 3, the plume at f509-516 (s15.js throw 3): from [-0.43] -> [-0.33], n 3100 -> 1300,
-  size 0.040 -> 0.046, op 0.15 -> 0.07, f1 508.5 -> 511, life 13 -> 15, high [0.20,0.56] ->
-  [0.16,0.48], spread 120 -> 130. Crops out/t68/r6-plume512/516.png and column probes (y 760-860,
-  x 240-290): no hard band stripe inside the powder region any more (remake >= 216 there vs the
-  original's 174-212 mottle). The band wall still shows through LESS than the original's mottle -
-  the optional round below.
-- Attribution done with out/t68/hide516.js (crops h516-base/noBand/noPatch/noApron/noClumps/
-  noLight.jpg): the smooth bright mass at x ~215-300, y ~747-887 at f516 IS powderLight (throw 3
-  + throw 4); hiding powderLight exposes the band's dark wall as a SOFT diagonal with grains on
-  it (character close to the original's mottled wall), still ~20 px left of the original's.
+What happened this session (s340):
+- Session-start check out/check-s340-t68.log (code as s339 left it, plume n 1300): 69 PASS / 0 FAIL.
+  The only diffs vs the s339 baseline were spray 1->3 of 20 (f345 + f512 + f514 cells, cap 3,
+  still PASS - exactly AT the cap), the furrow gate gaining a 1-miss note at f522 (cap 1), player
+  timing and +-0.01 structure wobble.
+- Ran the handoff's OPTIONAL plume see-through round: src/shots/s15.js throw 3 n 1300 -> 700
+  (op 0.07 untouched - it is DEAD once n saturates; the count is the lever). Measured with
+  out/t68/colprobe.py (new: column means y 760-860 over x 200-340, reference/frames vs
+  shots/still) and crops out/t68/r7-plume512.png / r7-plume516.png: the band's soft diagonal wall
+  with grains on it now shows through at f512/516 - the original's character (dark mottled band
+  left of the bright powder bank), NO hard stripe. And the f522 furrow dip recovered: region
+  x240-290 remake 177.4 vs ref 176.8 (was 184.6 at n 1300), so the furrow gate's miss note is
+  gone.
+- Final check out/check-s340-t68-n700.log: 69 PASS / 0 FAIL, exit 0. Diff vs the s339 baseline:
+  ONLY spray 1->3 of 20 (still PASS at its cap), player timing, S01/S15 structure +-0.01. No line
+  that passed at session start fails.
+- Done-when sheets looked at side by side: shots/compare/moments-1.jpg (compare f504 f509 f512
+  f516 --samples 8): soft low heaps at both post bases at f504/f509/f516, the f504 apron skirt ~
+  the original's width, no hard band stripe inside the powder region at f512/516.
+- S16/S17 re-looked after the shared heap edit (NEXT STEP 4 of the s339 handoff): compare S16 S17
+  sheets (shots/compare/S16-*.jpg, S17-*.jpg regenerated 07:35) + 6x crops out/t68/r8-postL540.png
+  / r8-post560.png. All S16/S17 gates identical to baseline; posts/balls/cloth read like the
+  original at map distance. Residual seen and ACCEPTED: at f540 the mound is ~3 px of
+  same-coloured snow where the original shows ~8 px of bulge and the post tip reads a touch
+  exposed - the flat cap (scale y 0.7, sunk -0.015) is what the f504 close read needed.
+- T68 ticked [x] with a session-340 NOTE in tasks.md; the n-700 rationale is in decisions.md.
 
-## NEXT STEP (finish T68)
+## NEXT STEP (session 341)
 
-1. `node tools/film.mjs check` (foreground, timeout 240-400, log out/check-s340-t68.log).
-   Watch: spray (its cells at f512/f514 count white fields below the horizon where the original
-   shows plain snow; currently 1 of 20 bad, cap 3 frames), colour at f504-516, and S16/S17 (the
-   heap changed there). If a line that passed at s339 fails, back out the smallest lever that
-   owns it (heap shape vs apron vs plume are independent).
-2. Look at the four done-when sheets side by side: `compare f504 f509 f512 f516 --samples 8`
-   (or the crops out/t68/r3-*, r6-*): soft heaps at the post bases, apron width within ~1.5x of
-   the original's, no hard band stripe inside the powder region.
-3. OPTIONAL plume see-through round: n 1300 -> ~700 (op is DEAD, see gotchas) to let the band
-   wall mottle through like the original's f512/516 wall; probe column means y 760-860 x 240-290
-   (target remake ~190-215 with the grains on it). If any hard stripe returns, put n back to
-   1300 and accept the brighter mass (done-when is already met at 1300).
-4. Re-look S16/S17 (compare S16 S17 or stills f530 f560) after the heap change - the heaps are
-   the only shared edit.
-5. Then tick T68 [x] with a NOTE, rewrite this handoff, commit, task_complete.
+1. Start **T19** (the first `[ ]`, deps all `[x]`): review S01 to S06 with compare / strip /
+   still --samples 48, fix what keeps a shot below 4 in any rubric line. Its text carries an
+   outside-view list (S02 rider almost black / sun missing, etc.) - read it and .ai/project.md's
+   rubric first. T20/T21 follow in later sessions; T47 and T22 close the project.
+2. BEFORE touching anything in S15's f503-f526 powder: the spray gate sits at its 3-frame CAP
+   (f345 + f512 + f514) and the furrow gate at its 1-miss cap history. Adding or re-thickening
+   white powder below the horizon in f512-516 FAILS spray; re-running a full check after any S15
+   powder edit is mandatory. The plume n is FINAL at 700 (do not raise it: the f522 furrow dip
+   and the wall see-through are why 700 beat 1300).
+3. The remaining accepted residuals (handoff last section) are not tasks; do not re-open them
+   without a new measurement that shows a gate actually at risk.
 
 ## Verification state
 
-- out/check-s339-base.log = session-start check: 69 PASS / 0 FAIL. No check has been run since
-  the T68 edits - the tick waits for it.
-- shots/still/0503-0516.jpg = CURRENT code, 8 samples (f512/516 at n 1300 / op 0.07).
-- Crops on disk: out/t68/r3-postL, r3-postR(unused after r2), r3-apron, r6-plume512, r6-plume516,
-  r4-plume516, r5-plume516 (op rounds, identical pixels), h516-*.jpg (hide test).
+- out/check-s340-t68-n700.log = CURRENT code, 69 PASS / 0 FAIL, exit 0. out/check-s340-t68.log =
+  session-start (n 1300), also 69 PASS. out/check-s339-base.log = the s339 baseline (69 PASS).
+- shots/still/0512/0514/0516/0522/0540/0560.jpg = CURRENT code, 8 samples.
+- shots/compare/moments-1.jpg = the four done-when sheets (current code); S16-*/S17-* regenerated.
+- Crops on disk: out/t68/r7-plume512.png, r7-plume516.png (n 700 wall see-through), r8-postL540.png,
+  r8-post560.png, r8-postbase540.png, r8-postbase560.png (map-distance post bases), plus the s339
+  r1..r6 crops and h516-* hide-test files. out/t68/colprobe.py = the column-mean probe.
 
 ## Carry-forward gotchas (still apply)
 
+- **s340: the spray gate is at its 3-frame cap (f345, f512, f514) and the plume n is FINAL at 700.
+  Any S15 powder edit that adds white below the horizon in f512-516 fails spray; any edit that
+  thickens the plume again re-closes the f522 furrow dip (furrow gate cap 1 miss). Full check after
+  every S15 powder edit.**
+- **s340: at map distance (f540-594) the post mound is ~3 px of same-coloured snow and the post
+  tip reads a touch exposed vs the original's ~8 px bulge - ACCEPTED; do not "fix" it by growing
+  the mound (the f504 close read depends on the flat cap).**
 - **s339: in the powder pools the per-sprite op is a DEAD lever once n overlaps saturate the
   alpha (3100 sprites at op 0.07 still rendered an opaque mass; 0.17/0.13/0.07 were
-  pixel-identical). The COUNT is the lever (n 1300 opens the mass). Do not chase plume
-  transparency with op.**
+  pixel-identical). The COUNT is the lever (n 1300 opened the mass, n 700 re-opened it to the
+  wall see-through). Do not chase plume transparency with op.**
 - **s339: s15 group (window.__film s15snow, found by the patch's position.count === 45451)
   children are [0] band, [1] patch, [2] apron, [3] clumps. Hide-test recipe: out/t68/hide516.js
   (seek samples 2, hide, re-seek, drawImage the region to a data URL).**
-- **s339: the f512/516 "hard stripe" the old task text names is TWO things: the band's dark wall
-  (soft diagonal, ~20 px left of the original's) and the patch bank's shade edge at x ~213-250.
-  Hiding powderLight shows the wall soft already; the plume mass covers it. The original's own
-  wall mottles through its powder - ours does not at n 1300 (see NEXT STEP 3).**
+- **s339: the f512/516 "hard stripe" is TWO things: the band's dark wall (soft diagonal, ~20 px
+  left of the original's) and the patch bank's shade edge at x ~213-250. At n 700 the wall shows
+  through as the original's character; the patch shade edge remains.**
 - **s338: T64's levers all live in src/trail.js update() behind kb (0 until f634). Do not add a
   lever that is not kb-gated; uOffK is a DEAD lever for the far grains - closed and accepted.**
 - **s337: the defocus disc is ~15 px diameter: a sprite of d px loses its post-blur peak by
@@ -177,7 +180,7 @@ What happened this session (s339):
 - **T50: boot outline table in bgOuter units; THE NECK TUBE'S MIDDLE CONTROL POINTS ARE
   LOAD-BEARING.**
 - **T49: props NOT in window.__film.objects; BASE_SCALE {snowman 1.3}; S15's seven props carry
-  hold: 525. The post SNOW HEAPS are banner.js extras - T68 owns their read (done s339).**
+  hold: 525. The post SNOW HEAPS are banner.js extras - T68 owned their read (done s340).**
 - **The `stay` gate: visible mesh > 0.8 m world height that appears/disappears/jumps > 1 m
   mid-shot while in frame is a miss (cap 2); skips F.objects + thingPart.**
 - **Board/deck/pose math closed: board Euler YXZ; boot toes along board LOCAL Z; HIPS 0.072.**
@@ -205,10 +208,11 @@ What happened this session (s339):
   fillT 0 kills fill; userData.nofill skips; idempotent; MeshBasicMaterial not filled; noCut
   keeps albedo; fillCol overrides hue at fillT luminance; shadeFill runs at init AFTER
   makeCapybara; fillMat early-returns if emissive > 1e-4. shadeFill is NOT run on the mapshadow
-  group. (The new apron material copies this pattern: nofill, ground colour every frame.)**
+  group. (The s15fx apron material copies this pattern: nofill, ground colour every frame.)**
 - **T43 stay drift 1 miss accepted; spray gate S01 f24/28/30 + S10 f345 levers CLOSED. The spray
   gate's 20 cells include f512 and f514 (horizon 620): white 20-px fields below it where the
-  original shows plain snow count - the plume/apron edits live in that window.**
+  original shows plain snow count - the plume/apron edits live in that window and the gate is AT
+  its 3-frame cap (s340).**
 
 ## The solvers - scripts/solve-snow.mjs / solve-sky.mjs
 
@@ -219,8 +223,10 @@ What happened this session (s339):
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-s339-base.log = session-start check (69 PASS). out/t68/ = hide516.js + h516-*.jpg
-  (the f516 hide test), crop.py copies (r1..r6 crops of postL/postR/apron/plume512/plume516).
+- out/check-s340-t68-n700.log = CURRENT check (69 PASS). out/check-s340-t68.log = session-start.
+- out/t68/: colprobe.py (column means y 760-860 x 200-340, ref vs still), r7-plume512/516.png
+  (n 700 wall see-through), r8-postL540/post560/postbase540/postbase560 (map-distance post
+  bases), hide516.js + h516-*.jpg (the f516 hide test), r1..r6 crops.
 - out/t64/ = crop.py (side-by-side cropper: frame x0 y0 x1 y1 zoom out - NOTE the zoom is
   argv[6], the out path argv[7]), probe4.py, probe5.py, stack2.png.
 - out/t69b2/ = bands.py, decomp.js, floor-probe.js, hide-probe.js.
@@ -231,13 +237,15 @@ What happened this session (s339):
   powderGrain .pts); window.__trail.path is the UNEXTENDED trail). F.objects.<name> = wrapper.
 - Column-mean probes (PIL, reference/frames vs shots/still) are the cheap way to judge the S15
   powder/wall columns: y 760-860 over x 190-340 at f512/516, y 790-880 at f504/506 (careful:
-  the board itself sits in that row at f504).
+  the board itself sits in that row at f504). out/t68/colprobe.py does this for f512/514/516/522.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - node resolves "three" from node_modules; models need document; s15fx.js, s0102bg.js,
   mapshadow.js, film.js, greeting.js and shots/s17.js import fine in node; trail.js imports
   text.js - avoid it in node scripts; tree.js runs in node as-is.
 - check's colour grid replicated in python (out/s268 cell maps).
 - reference/keys.json is ONE huge line - never grep it raw; use python json to read a frame.
+- shots/ and reference/frames/ are NOT in git; compare sheets on disk can be stale - check
+  mtimes before trusting one (the s340 S16 sheets were regenerated before looking).
 
 ## Measurement loop (carry forward)
 
@@ -248,12 +256,15 @@ What happened this session (s339):
   rider root = scene child NOT in __film.objects. Projecting a world point:
   `new THREE.Vector3(x,y,z).project(cam)` after `cam.updateMatrixWorld()`.
 - Box3.setFromObject = WORLD coords; camera.matrixWorldInverse may be stale after manual moves.
-- Eye-reading crop pixel positions at 3-4x has failed repeatedly this session (apron/plume
-  offsets): ALWAYS confirm a claimed offset with a column-mean probe or a hide test before
-  editing geometry for it.
+- Eye-reading crop pixel positions at 3-4x has failed repeatedly (apron/plume offsets): ALWAYS
+  confirm a claimed offset with a column-mean probe or a hide test before editing geometry for it.
 
 ## Failed / closed levers (do not retry blind)
 
+- s340 (T68): the n 700 see-through round LANDED (furrow recovered, wall shows through). Do not
+  raise n back to 1300 (re-closes the f522 furrow dip and the see-through); do not thin below 700
+  without a sheet (the original's powder bank at f509-516 must stay). The f540 post-tip exposure
+  and the ~3 px map-distance mound are ACCEPTED, not levers.
 - s339 (T68): powder per-sprite op - DEAD once n saturates the alpha (0.17/0.13/0.07 identical
   at n 3100); the count n is the lever. Heap wave frequencies 10/21 rad - CLOSED (fins); the
   sphere pole spike - CLOSED by the (1-up^2) fade. Apron centre -0.35/23.40 - CLOSED (read ~50 px
@@ -293,7 +304,12 @@ the 2027 gate's shadow reads fainter at sunWobble 0.18; the gift bow is a compac
 the house reads a few percent larger at 6x; the map wreath's band reads ~+15% brighter and its
 chimney heap shows a small brown V at 12x; T64's between-bulge band 234-239 L vs 224-232 and its
 far grains read 0 in ours (uOffK DEAD, ACCEPTED and CLOSED);
-NEW s339: the S15 band's dark wall sits ~20 px left of the original's groove wall at f509-516 and
-the plume mass over it reads smoother/brighter than the original's mottled see-through wall (the
-optional n round in NEXT STEP 3 is the only remaining lever); the apron skirt is a touch flatter
-and whiter than the original's fluffy one.
+s339: the S15 band's dark wall sits ~20 px left of the original's groove wall at f509-516 (at
+n 700 it shows through as the original's character but still ~20 px left) and the patch bank's
+shade edge at x ~213-250; the apron skirt is a touch flatter and whiter than the original's
+fluffy one;
+NEW s340: the spray gate sits at its 3-frame cap (f345/f512/f514) - a margin, not a residual to
+fix now, but a trap for any future S15 powder edit; the plume bank still reads ~15-30 brighter in
+the column means (rem 213-227 vs ref 171-212 at f512-516) though its character (dark wall +
+bright bank + grains) matches; at map distance f540-594 the post mound is ~3 px of same-coloured
+snow (original ~8 px bulge) and the post tip reads a touch exposed.

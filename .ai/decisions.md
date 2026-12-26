@@ -6404,3 +6404,18 @@ session start only player timing). The far-grain residual is ACCEPTED per the ha
 ticked [x] with a NOTE. Rationale: the round's goal was unreachable by this lever and 0.35 is the
 state that already passes every gate with the visual criteria met; shipping 0.5 would add an
 unvalidated-by-eye change for no measured benefit.
+
+s340 (T68 ticked [x]): ran the handoff's optional plume see-through round instead of accepting the
+n 1300 mass as-is. Rationale: at n 1300 the powderLight mass read smoother/brighter than the
+original's mottled see-through wall (the one residual the task text still names), and two gates
+sit at their caps because of the same plume - spray 3 of 20 (cap 3, f512/f514 cells) and furrow
+1 miss of 1 (cap 1, f522). n 700 (op untouched, dead once n saturates) let the band's soft
+diagonal wall with grains show through at f512/516 (r7 crops: the original's character, no hard
+stripe) and recovered the f522 furrow dip (region mean 177.4 vs ref 176.8, was 184.6). Full check
+69 PASS / 0 FAIL; spray stays 3/20 PASS so no line that passed at session start fails. Kept 700;
+thinning further would erase the powder bank the original shows at f509-516, and raising n back
+would re-close the furrow. Residuals accepted: spray at its cap; the plume bank still ~15-30
+brighter in the column means than the original's mottle; at map distance (f540) the post mound is
+~3 px of same-coloured snow where the original shows ~8 px of bulge and the post tip reads a touch
+exposed - the flat cap is what the f504 close read needed, and every S16/S17 gate is identical to
+baseline.

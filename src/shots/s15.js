@@ -29,8 +29,11 @@ export default {
       { f0: 501, f1: 505, n: 2300, size: 0.048, op: 0.14, from: [-0.32, 23.74], ang: null, spread: 360, far: [0.03, 0.30], high: [0.04, 0.24], life: 10, seed: 172, pool: "light" },
       // T68: the plume stood ~40 px left of the original's powder wall and was too thin to
       // soften the furrow band's grazing wall behind it; moved right (+0.15), denser and a
-      // little taller-lived so it still covers the wall at f516
-      { f0: 503, f1: 511, n: 1300, size: 0.046, op: 0.07, from: [-0.33, 23.66], ang: 178, spread: 130, far: [0.02, 0.20], high: [0.16, 0.48], life: 15, seed: 173, pool: "light" },
+      // little taller-lived so it still covers the wall at f516.
+      // s340: n 1300 -> 700 - the dense mass read smoother/brighter than the original's
+      // mottled see-through wall (op is dead once n saturates, the count is the lever); 700
+      // lets the band's soft wall mottle through like the original's f512/516 wall
+      { f0: 503, f1: 511, n: 700, size: 0.046, op: 0.07, from: [-0.33, 23.66], ang: 178, spread: 130, far: [0.02, 0.20], high: [0.16, 0.48], life: 15, seed: 173, pool: "light" },
       { f0: 504.5, f1: 508.5, n: 1100, size: 0.032, op: 0.15, from: [-0.08, 23.80], ang: -5, spread: 70, far: [0.04, 0.34], high: [0.08, 0.32], life: 9, seed: 174, pool: "light" },
       { f0: 502.5, f1: 509, n: 420, size: 0.012, op: 0.9, from: [-0.24, 23.76], ang: null, spread: 360, far: [0.10, 0.75], high: [0.10, 0.62], life: 12, seed: 175, pool: "grain" },
     ],
