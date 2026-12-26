@@ -2778,7 +2778,23 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   S07 7.2 -> 6.5, S10 9.2 -> 8.6, S11 7.5 -> 7.3, S01/S08 +0.4/+0.7 accepted (decisions s238).
   compare S01 S07 S10 S11 S15 looked at: pale-warm left / blue right, clouds and sun on top,
   no banding seam at y 512.
-- [ ] **T35 The trees, last pass.** (added from outside the loop by Claude, 26 December; the numbers were tried, `spruce` and `forest` pass; the code is yours to write) Look at f54 f96 f126 f300 large beside the original.
+- [~] **T35 The trees, last pass.** (added from outside the loop by Claude, 26 December; the numbers were tried, `spruce` and `forest` pass; the code is yours to write) Look at f54 f96 f126 f300 large beside the original.
+  NOTE session 239: PARTIAL - all five recipe points are in src/models/tree.js (ten dark wine
+  baubles #46001e @0.30 with brown caps hanging 0.045 out / 0.035 below the tips on rows
+  9 8 7 6 5 4 3 2 1 5 at the branch nearest 0.4+2.4b (+1.1 variant 1), fillT 0.006; cushions
+  1.25 up / 0.5 down per vertex blending to the old form over rows 1.0-1.4, rim droop 0.40,
+  unevenness 0.035+0.025, radius (0.16R+0.043)x(0.72-1.2), top balls 0.025+0.0030j; 44-needle
+  skirts under every cushion below y 1.55; inner body canvas #1a1f18 + 1500 strokes;
+  TREE_SHOT per-shot haze+factor applied by applyTreeShot (main.js applyShot, stage() resets
+  it for the spruce gate). check 66/67: only `backdrop` fails, 73 of cap 71 (baseline 69); the
+  four new misses are all "sky low" cells - S01 f31, S04 f90, S09 f240+f249 - where the
+  taller/denser crown covers low sky the original leaves open. Measured and REVERTED: greener
+  sprig/fir albedo and firIn colour lift (73->74), plump sy=1.0 cushion (73->74). The factor
+  and fog are innocent (run with applyTreeShot off = same count). spruce quarters improved
+  (0.71 0.34 0.40 0.28 vs floors 0.64/0.30/0.26/0.18), streaks 3 of 14, pines 2 of 14, trees,
+  forest, black, colour 9.0/15.5 all pass. NEXT: open the four sky-low points again (trim the
+  crown silhouette at mid height: skirt lateral reach or cushion top reach) until backdrop
+  <= 71, then the four done-when stills.
   - Baubles hang inside the tree today and shine bright red (#8b1e30). In the original they are DARK wine red (#56001d), about 1.4 times larger and hang free at the tips. Ten per tree, one on each of the rows 9 8 7 6 5 4 3 2 1 5 (0 = the lowest
     of the 12), at the branch whose direction is nearest to 0.4 + 2.4 b (b = 0 to 9; the second variant + 1.1); the ball's middle 0.045 further out than the tip and 0.035 below it; radius 0.060, 18 x 12 faces; a brown cap on top
     (radius 0.014 to 0.017, 0.02 high). Colour #46001e, roughness 0.30, and a shade fill of their own of only 0.006: the usual 0.035 of `shadefill.js` lifts every dark red to a bright one.

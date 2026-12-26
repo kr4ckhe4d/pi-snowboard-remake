@@ -13,7 +13,7 @@ import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_
 import { chestAt, handsAt } from "./riderdata.js";
 import { calmAt } from "./headcalm.js";
 import { hemAt } from "./hemtrack.js";
-import { makeTreeModel, lookMaterials, treeGeometry, treeYaw, PARTS as TREE_PARTS } from "./models/tree.js";
+import { makeTreeModel, lookMaterials, treeGeometry, treeYaw, applyTreeShot, PARTS as TREE_PARTS } from "./models/tree.js";
 import { makeGift } from "./models/gift.js";
 import { makeSnowman } from "./models/snowman.js";
 import { makeBauble } from "./models/bauble.js";
@@ -824,6 +824,8 @@ function applyShot(mod, t) {
   shadeWindow(mod, tf0);
   const dec = decorGroup(mod);
   dec.visible = true;
+  // T35: the per-shot needle haze and darkness factor (scene fog + fir/firIn colours)
+  if (!new URLSearchParams(location.search).has('notrees')) applyTreeShot(scene, mod.id);
   const bg = backgroundGroup(mod, scene, SNOW_COLOR);
   if (bg) { bg.visible = true; updateBackground(mod, camera, tf0); }
   snowAir.update(t, camera);
@@ -1024,6 +1026,9 @@ async function stage(name, yaw = 0, pitch = 8) {
   ensureStage();
   for (const c of [...stageScene.children]) if (c.userData.isStageModel) stageScene.remove(c);
   let model;
+  // T35: the stage tree shares the cached look materials; reset the per-shot needle factor so
+  // the spruce gate measures the filled base colours whatever shot was last on screen
+  if (name === "tree") applyTreeShot(scene, null);
   if (name === "capybara") model = makeCapybara().root;
   else if (name === "tree") model = makeTreeModel(0, "snowy");
   else if (name === "board") model = makeCapybara().board;

@@ -4560,3 +4560,18 @@ S14 f477 row width -> T21 review.
   done-when (check passes everything but video/sound) holds at 67/67. The next task is T35 as
   the s237 handoff ordered; a session may first tick these two as bookkeeping if it wants the
   "[~] first" rule read strictly.
+
+## s239 (T35 partial)
+- T35 recipe implemented as written in tasks.md (baubles at tips with caps in the wood part,
+  per-vertex cushion squash 1.25/0.5 blended over rows 1.0-1.4, droop 0.40, 44-needle skirts
+  below y 1.55, dark inner-body canvas, TREE_SHOT per-shot haze+factor via applyTreeShot with a
+  ratio delta so shadefill's cut survives). Stage tree reset inside stage() keeps the spruce gate
+  on filled base colours.
+- REVERTED after measurement: greener sprig/fir albedo + firIn colour lift (backdrop 73->74) and
+  plump cushion sy=1.0 below height 1.0 (73->74). The factor/fog per shot is innocent (run with
+  applyTreeShot off via ?notrees=1 gives the same count). The four new backdrop misses are all
+  "sky low" cells (S01 f31, S04 f90, S09 f240/249): the taller/denser crown covers low sky the
+  original leaves open. Next lever: trim mid-height crown reach (skirt drop bias or cushion top
+  reach), not albedo.
+- Bookkeeping rule read strictly: T15n2/T18 stale [~] ticks were NOT done this session (T35 took
+  it); the s238 handoff allowed going straight to T35.

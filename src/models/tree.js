@@ -64,6 +64,8 @@ const sstep = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a)
 // Repeat 1 x 1: every bough strip carries the whole sprig, so the needles run along the bough.
 // T18a s211 (outside a-d): one step darker - mostly #383e36/#545b50 at the root, mostly
 // #747a6d at the end, #979c8e only here and there (no near-white tips).
+// T35 note: a greener albedo was tried (SPRIG_COLS one step toward green) and REVERTED - it
+// moved the backdrop gate 73 -> 74; the red-brown read is left to the shade/fill side.
 const SPRIG_COLS = ["#383e36", "#545b50", "#747a6d"];
 function sprigCanvas() {
   const S = 256, cv = document.createElement("canvas");
@@ -109,18 +111,19 @@ function sprigCanvas() {
   }
   return cv;
 }
-// ---- the closed interior body's texture (recipe step 1): base #393f36 with 2600 short strokes
-// of 10-22 px in #292f27 #454c41 #656c60, repeated 4 x 4
+// ---- the closed interior body's texture (recipe step 1; T35: the inner body's picture is the
+// original's dark needle mass): base #1a1f18 with 1500 short strokes of 10-22 px in #12160f
+// #3a4136 #5f665a, repeated 4 x 4
 function baseCanvas() {
   const S = 256, cv = document.createElement("canvas");
   cv.width = cv.height = S;
   const ctx = cv.getContext("2d");
-  ctx.fillStyle = "#393f36";
+  ctx.fillStyle = "#1a1f18";
   ctx.fillRect(0, 0, S, S);
   const rng = makeRng(555);
   ctx.lineCap = "round";
-  const C = ["#292f27", "#454c41", "#656c60"];
-  for (let i = 0; i < 2600; i++) {
+  const C = ["#12160f", "#3a4136", "#5f665a"];
+  for (let i = 0; i < 1500; i++) {
     const x = rng.next() * S, y = rng.next() * S;
     const a = rng.range(0, Math.PI * 2);
     const l = rng.range(10, 22);
@@ -212,25 +215,61 @@ export function treeGeometry(variant, lightsOut = false) {
     pushParts(parts.firIn, g);
   }
 
-  // step 5 helper: a pillow - a ball of 14 x 9 pieces, its outer rim drooping by 0.30 d^2,
-  // tilted outwards; widths per height (0.5 below: 1.10 x 0.76, 1.1 above: 0.9 x 1.0).
+  // step 5 helper: a pillow - a ball of 14 x 9 pieces, tilted outwards; widths per height
+  // (0.5 below: 1.10 x 0.76, 1.1 above: 0.9 x 1.0).
   // T18i step 6: painted shade - vertex colour 0.46 0.46 0.54 underneath to 0.92 0.90 0.92 on
   // top, smooth between -0.55 and +0.70 of the unit ball BEFORE it is squeezed and drooped.
+  // T35: the cushion - its upper half 1.25 times as high and its lower half 0.5 times (a dome
+  // lying on the bough), the rim drooping by 0.40 d^2, the surface uneven by 0.06; the rows from
+  // height 1.0 to 1.4 blend back to the old round form. Under every cushion below y 1.55 a
+  // skirt of 44 single-triangle needles looks out and down (the green under the white).
   const pillow = (x, y, z, r, y0, tilt, a, seed) => {
     const g = new THREE.SphereGeometry(1, 14, 9);
     const p = g.getAttribute("position");
     const v = new THREE.Vector3();
     const col = new Float32Array(p.count * 3);
+    const tb = sstep(1.0, 1.4, y0);
+    const upS = lerp(1.25, 1.0, tb), dnS = lerp(0.5, 1.0, tb);
     for (let i = 0; i < p.count; i++) {
       v.fromBufferAttribute(p, i);
       const c = mix3([0.50, 0.50, 0.56], [0.97, 0.95, 0.96], sstep(-0.55, 0.70, v.y));
       col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2];
       const d = Math.min(1, Math.hypot(v.x, v.z));
-      const j = 1 + 0.06 * Math.sin(v.x * 4.7 + seed * 13.7) + 0.05 * Math.sin(v.y * 6.3 + seed * 29.1);
-      p.setXYZ(i, v.x * j, v.y * j - 0.30 * d * d, v.z * j);
+      const j = 1 + 0.035 * Math.sin(v.x * 4.7 + seed * 13.7) + 0.025 * Math.sin(v.y * 6.3 + seed * 29.1);
+      const yy = v.y * j;
+      p.setXYZ(i, v.x * j, yy * (yy > 0 ? upS : dnS) - 0.40 * d * d, v.z * j);
     }
     g.setAttribute("color", new THREE.BufferAttribute(col, 3));
     g.computeVertexNormals();
+    if (y < 1.55) {
+      for (let j = 0; j < 44; j++) {
+        const az = a + trng.range(-1.7, 1.7);
+        const rr = r * trng.range(0.45, 0.8);
+        const below = r * trng.range(0.05, 0.38);
+        const drop = trng.range(0.15, 1.3);
+        const L = r * trng.range(0.55, 1.05);
+        const kk = trng.range(0.7, 1.25);
+        const hx = Math.cos(az), hz = Math.sin(az);
+        const rx = x + hx * rr, ry = y - below, rz = z + hz * rr;
+        const dl = Math.hypot(1, drop);
+        const dx = hx / dl, dy = -drop / dl, dz = hz / dl;
+        const wx = -hz * 0.011, wz = hx * 0.011;
+        const ng = new THREE.BufferGeometry();
+        ng.setAttribute("position", new THREE.BufferAttribute(new Float32Array([
+          rx - wx, ry, rz - wz,
+          rx + wx, ry, rz + wz,
+          rx + dx * L, ry + dy * L, rz + dz * L,
+        ]), 3));
+        ng.setAttribute("normal", new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
+        ng.setAttribute("uv", new THREE.BufferAttribute(new Float32Array([0.5, 0.5, 0.5, 0.5, 0.5, 0.5]), 2));
+        ng.setAttribute("color", new THREE.BufferAttribute(new Float32Array([
+          0.6 * kk, 0.65 * kk, 0.55 * kk,
+          0.6 * kk, 0.65 * kk, 0.55 * kk,
+          2.0 * kk, 2.3 * kk, 1.75 * kk,
+        ]), 3));
+        pushParts(parts.fir, ng);
+      }
+    }
     let sx = 1.05, sy = 0.72;
     if (y0 >= 1.1) { sx = 0.9; sy = 1.0; }
     else if (y0 > 0.5) { const t = (y0 - 0.5) / 0.6; sx = lerp(1.05, 0.9, t); sy = lerp(0.72, 1.0, t); }
@@ -289,6 +328,9 @@ export function treeGeometry(variant, lightsOut = false) {
   };
 
   const T = 12;
+  // T35: every bough's direction and tip, per row, so the ten baubles can hang at the branch
+  // whose direction is nearest their target angle
+  const rowsB = [];
   for (let i = 0; i < T; i++) {
     const y = 0.17 + 1.45 * Math.pow(i / 11, 0.94);
     const R0 = rad(y);
@@ -301,6 +343,7 @@ export function treeGeometry(variant, lightsOut = false) {
       const root = new THREE.Vector3(ca * 0.03, y + 0.06, sa * 0.03);
       const tip = new THREE.Vector3(ca * R, y + 0.06 - (0.42 * R + 0.03), sa * R);
       tips.push(tip);
+      (rowsB[i] = rowsB[i] || []).push({ a, tip });
       const dir = tip.clone().sub(root);
       const len = dir.length();
       dir.normalize();
@@ -363,7 +406,7 @@ export function treeGeometry(variant, lightsOut = false) {
       const q = k + 2 * i;
       const hasPillow = i < 3 ? q % 3 !== 0 : i <= 7 ? q % 2 === 0 : i <= 9 ? q % 4 !== 0 : true;
       if (hasPillow) {
-        const r = (0.15 * R + 0.040) * trng.range(0.72, 1.2);
+        const r = (0.16 * R + 0.043) * trng.range(0.72, 1.2);
         const c = root.clone().lerp(tip, (i >= 10 ? 0.68 + trng.range(-0.10, 0.10) : Math.min(0.95, Math.max(0.45, 0.78 + trng.range(-0.35, 0.35)))));
         const a1 = a + trng.range(-0.5, 0.5), rr1 = Math.hypot(c.x, c.z);
         pillow(Math.cos(a1) * rr1, c.y + r * trng.range(0.25, 0.75), Math.sin(a1) * rr1, r, y, 0.38, a1, trng.next() * 10);
@@ -374,22 +417,6 @@ export function treeGeometry(variant, lightsOut = false) {
           const c2 = root.clone().lerp(tip, 0.55);
           pillow(Math.cos(a2) * rr2, c2.y + r2 * 0.45, Math.sin(a2) * rr2, r2, y, 0.38, a2, trng.next() * 10);
         }
-      }
-    }
-  }
-
-  // step 4: every strip's normal 0.34 outwards and 0.94 up - the low sun must not paint an
-  // upright bright stripe on every bough (the `streaks` gate)
-  {
-    const v = new THREE.Vector3();
-    for (const g of parts.fir) {
-      const p = g.getAttribute("position"), n = g.getAttribute("normal");
-      for (let i = 0; i < p.count; i++) {
-        v.fromBufferAttribute(p, i);
-        const r = Math.hypot(v.x, v.z) || 1;
-        const nx = 0.34 * v.x / r, nz = 0.34 * v.z / r;
-        const l = Math.hypot(nx, 0.94, nz);
-        n.setXYZ(i, nx / l, 0.94 / l, nz / l);
       }
     }
   }
@@ -418,24 +445,51 @@ export function treeGeometry(variant, lightsOut = false) {
     for (let j = 0; j < 13; j++) {
       const y = 1.83 - 0.033 * j;
       const a = j * 2.4;
-      const r = 0.030 + 0.0032 * j;
+      const r = 0.025 + 0.0030 * j;
       const rr = rad(y) - 0.55 * r;
       pillow(Math.cos(a) * rr, y, Math.sin(a) * rr, r, y, 0.2, a, j * 3.1);
     }
   }
 
-  // step 7: balls - three at y 1.42 on the outline, five or six below, radius 0.045
-  for (let b = 0; b < 3; b++) {
-    const a = 0.4 + b * 2.094 + rng.range(-0.3, 0.3);
-    const rr = rad(1.42) * 0.95;
-    put("bauble", new THREE.SphereGeometry(1, 8, 6), Math.cos(a) * rr, 1.42, Math.sin(a) * rr, 0.045, 0.045, 0.045);
+  // step 4: every strip's normal 0.34 outwards and 0.94 up - the low sun must not paint an
+  // upright bright stripe on every bough (the `streaks` gate). After the top block so the
+  // cushions' needle skirts (T35) get the same normals as the bough strips.
+  {
+    const v = new THREE.Vector3();
+    for (const g of parts.fir) {
+      const p = g.getAttribute("position"), n = g.getAttribute("normal");
+      for (let i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i);
+        const r = Math.hypot(v.x, v.z) || 1;
+        const nx = 0.34 * v.x / r, nz = 0.34 * v.z / r;
+        const l = Math.hypot(nx, 0.94, nz);
+        n.setXYZ(i, nx / l, 0.94 / l, nz / l);
+      }
+    }
   }
-  const nbb = variant ? 5 : 6;
-  for (let b = 0; b < nbb; b++) {
-    const y = 0.32 + 0.85 * ((b * 0.37 + 0.11) % 1);
-    const a = rng.next() * Math.PI * 2;
-    const rr = rad(y) * 0.85;
-    put("bauble", new THREE.SphereGeometry(1, 7, 5), Math.cos(a) * rr, y, Math.sin(a) * rr, 0.045, 0.045, 0.045);
+
+  // step 7 (T35): ten dark wine baubles hang free at the tips - one on each of the rows
+  // 9 8 7 6 5 4 3 2 1 5 (0 = the lowest of the 12), at the branch whose direction is nearest
+  // 0.4 + 2.4 b (+1.1 on the second variant); the ball's middle 0.045 further out than the tip
+  // and 0.035 below it, radius 0.060 in 18 x 12 faces, a brown cap on top.
+  const BROWS = [9, 8, 7, 6, 5, 4, 3, 2, 1, 5];
+  const TAU = Math.PI * 2;
+  for (let b = 0; b < 10; b++) {
+    const list = rowsB[BROWS[b]] || [];
+    const target = 0.4 + 2.4 * b + (variant ? 1.1 : 0);
+    let best = null, bd = 1e9;
+    for (const br of list) {
+      let d = (br.a - target) % TAU;
+      if (d > Math.PI) d -= TAU;
+      if (d < -Math.PI) d += TAU;
+      if (Math.abs(d) < bd) { bd = Math.abs(d); best = br; }
+    }
+    if (!best) continue;
+    const t = best.tip;
+    const rl = Math.hypot(t.x, t.z) || 1;
+    const cx = t.x + (t.x / rl) * 0.045, cy = t.y - 0.035, cz = t.z + (t.z / rl) * 0.045;
+    put("bauble", new THREE.SphereGeometry(1, 18, 12), cx, cy, cz, 0.060, 0.060, 0.060);
+    put("wood", new THREE.CylinderGeometry(0.014, 0.017, 0.02, 8), cx, cy + 0.060, cz, 1, 1, 1);
   }
 
   // tiny warm lights on the boughs (the closing map hangs a garland along every row)
@@ -488,14 +542,14 @@ export function lookMaterials(look) {
     mats = {
       wood: std("#2a2018", 0.95), fir: std("#566058", 0.95, sprigTex, 0.30),
       firIn: new THREE.MeshBasicMaterial({ color: "#8f9690", map: baseTex }),
-      snow: std("#8b899c", 0.9), bauble: std("#360d16", 0.4), light: std("#1f352c", 0.9),
+      snow: std("#8b899c", 0.9), bauble: std("#46001e", 0.30), light: std("#1f352c", 0.9),
     };
     mats.fir.userData.fillT = 0.035; mats.fir.userData.noCut = true; mats.fir.userData.fillCol = "#5c625a";
   } else if (look === "glow") {
     mats = {
       wood: std("#6b5a66", 0.95), fir: std("#a89e94", 0.95, sprigTex, 0.45),
       firIn: new THREE.MeshBasicMaterial({ color: "#cfd4ca", map: baseTex }),
-      snow: std("#ffffff", 0.9), bauble: std("#7a2438", 0.4), light: std("#c0b0b6", 0.9),
+      snow: std("#ffffff", 0.9), bauble: std("#46001e", 0.30), light: std("#c0b0b6", 0.9),
     };
     mats.fir.emissive = new THREE.Color("#4d4438"); mats.fir.emissiveIntensity = 0.5;
     mats.snow.emissive = new THREE.Color("#5a5058"); mats.snow.emissiveIntensity = 1.5;
@@ -505,17 +559,24 @@ export function lookMaterials(look) {
       wood: std("#6a4630", 0.95), fir: std("#66716b", 0.95, sprigTex, 0.45),
       firIn: new THREE.MeshBasicMaterial({ color: "#cfd4ca", map: baseTex }),
       snow: std("#d4d2d6", 0.85),
-      bauble: std("#8c1d26", 0.25), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 1.4, 0.8), transparent: true }),
+      bauble: std("#46001e", 0.30), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 1.4, 0.8), transparent: true }),
     };
   } else {
     mats = {
       wood: std("#6a4630", 0.95), fir: std("#8d918a", 0.95, sprigTex, 0.30),
       firIn: new THREE.MeshBasicMaterial({ color: "#a6aba2", map: baseTex }),
-      snow: std("#c6cace", 0.85), bauble: std("#4a0019", 0.3),
+      snow: std("#c6cace", 0.85), bauble: std("#46001e", 0.30),
       light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 0.95) }),
     };
     mats.fir.userData.fillT = 0.035; mats.fir.userData.noCut = true; mats.fir.userData.fillCol = "#5c625a";
   }
+  // T35: the baubles keep their own dark wine in every look, and a shade fill of only 0.006 -
+  // the usual 0.035 lifts every dark red to a bright one. The fir/firIn bases and the fir's
+  // emissive intensity are the handles the per-shot needle factor (applyTreeShot) scales.
+  mats.bauble.userData.fillT = 0.006;
+  mats.fir.userData.baseCol = mats.fir.color.clone();
+  mats.firIn.userData.baseCol = mats.firIn.color.clone();
+  mats.fir.userData.baseEmInt = mats.fir.emissiveIntensity;
   // the vertex colours of step 4 ride on the fir strips (dark at the trunk, pale at the rim)
   mats.fir.vertexColors = true;
   // T18i step 6: the pillows carry a painted shade (dark underneath, pale on top)
@@ -545,3 +606,27 @@ export function makeTreeModel(variant = 0, look = "snowy") {
 
 // per-instance yaw so rows do not look stamped
 export function treeYaw(i) { return hash1(i * 7 + 3) * Math.PI * 2; }
+
+// T35: how dark the needles are differs from shot to shot in the original. Per shot: haze near,
+// haze far, factor on the colours of `fir` and `firIn` and on fir's emissiveIntensity; every
+// other shot keeps 25 900 1.
+export const TREE_SHOT = {
+  S03: [25, 900, 0.76], S04: [25, 900, 0.58], S05: [12, 420, 1.15],
+  S06: [25, 900, 0.95], S07: [14, 560, 1.1], S09: [25, 900, 0.9],
+  S10: [12, 480, 0.8], S11: [18, 700, 1.05],
+};
+// idempotent: the fir colour moves by the ratio of the new factor to the last one applied, so a
+// shadefill albedo cut in between is not undone; stage() resets with id null to keep the spruce
+// gate on the filled base colours whatever shot was last on screen.
+export function applyTreeShot(scene, id) {
+  const [nf, ff, k] = TREE_SHOT[id] || [25, 900, 1];
+  if (scene && scene.fog) { scene.fog.near = nf; scene.fog.far = ff; }
+  for (const look of ["snowy", "dark", "glow", "lit"]) {
+    const m = lookMaterials(look);
+    const last = m.fir.userData.treeK === undefined ? 1 : m.fir.userData.treeK;
+    m.fir.color.multiplyScalar(k / last);
+    m.fir.userData.treeK = k;
+    m.fir.emissiveIntensity = m.fir.userData.baseEmInt * k;
+    m.firIn.color.copy(m.firIn.userData.baseCol).multiplyScalar(k);
+  }
+}
