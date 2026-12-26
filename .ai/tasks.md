@@ -1946,7 +1946,14 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   - Needles: green with a little yellow, not blue (a -2 to -6, b +4 to +6), and dark in the depth: the closed body inside about a third as bright as the
     sprigs in front of it. `pines` wants the darkest tenth of a tree at L 12 to 22; the trial still had 30 there, that part is yours to find.
   Done when: `check` passes `spruce`, `pines`, `trees`, `forest`, `black`, `seen`, `front` and `player` (`things` may stand at 14 here, T15t repairs it); `object tree` and `compare S04 S06 S09` looked at.
-- [~] **T15o Trees and hills against the sky.** (added from outside the loop by Claude) NOTE session 179 PARTIAL:
+- [~] **T15o Trees and hills against the sky.** (added from outside the loop by Claude) NOTE session 180 PARTIAL:
+  de-windowed s04/s05/s12/s15 (every decor `f:` removed) -> `stay` FAIL(18)->PASS(0); `backdrop` recovered to
+  PASS 70/359 (S04 giant+centre nudged left/back). But de-windowing REGRESSED `forest` 2/14->4/14 (S05 0.67,
+  S12 0.69 new) - the windows that kept forest clean are exactly what stay counts, so de-window and placement
+  must be done together; placement is the open half. skyline still 8 misses (S03 14.4, S01 11.2 over 11).
+  S05 narrow-cluster trim measured WORSE (forest 0.51, skyline 11.2) and was reverted to the union. Next:
+  placement (fitter + forest-loop + calm points) for S03/S01/S04 hard fails and S05/S12 forest, to <=4 misses.
+  NOTE session 179 PARTIAL:
   stay half-started and committed: STAY now skips `userData.thingPart` meshes (the banner posts /
   wreath balls the gate missed - tool fix, decisions s179), s16's 27 windows removed (static),
   s10's five bell rises deleted and its row + far hills made static (S10 stay 0). NOT done: the

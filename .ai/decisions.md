@@ -3405,3 +3405,20 @@ final fix commit).
   row + far hills stand for the whole shot (stay 0): the original has its dense row and white
   hills behind the jump at 346-360 too. Residual: the far bell reads slightly floaty over flat
   snow at 351-360 (its seat rises are gone) - left for T19.
+
+## s180 (T15o de-window + coupled gates)
+
+- De-windowed s04/s05/s12/s15 (removed every `f: [a,b]` from decor trees/hills) -> `stay` FAIL(18)->PASS(0).
+  This is the stay half of T15o and is correct: stay is a hard gate and 26/18 frames was flicker.
+- Coupling measured: de-windowing REGRESSED `forest` 2/14->4/14 (S05 0.67, S12 0.69 new; S03/S10 pre-existing)
+  and `backdrop` 69->73. forest+backdrop cannot be restored while stay passes (the windows that kept forest/
+  backdrop clean are exactly what stay counts). So de-window + placement must be done TOGETHER; placement is
+  the remaining multi-session work.
+- S05: tried a narrow middle cluster (drop far left/right edge trees) -> forest 0.67->0.51 and skyline
+  8.0->11.2 (worse). REVERTED to the 16-tree union (forest 0.67, skyline 7.9-8.0). The union is the lesser miss.
+- S04: nudged the giant [-3.2,-24]s4.6 -> [-4.2,-27]s4.4 and centre [1.0,-30]s5.0 -> [1.0,-34]s4.6 to lift them
+  off the f108 sky-high and f78/84 sky-low calm spots -> `backdrop` 73->70 (PASS). Cost: S04 skyline 9.5->10.7.
+- Final s180 fail set (12): behind extra cloth map forest skyline alike track soft spray smooth colour.
+  Start set (12): behind extra cloth map skyline alike track stay soft spray smooth colour. Delta: -stay +forest.
+- skyline per shot (final): S01 11.2 S03 14.4 S04 10.7 S05 7.9 S06 8.0 S08 9.7 S09 7.7 S15 7.7 (8 misses,
+  S03+S01 over 11). Needs placement (fitter + forest-loop + calm points) to get <=4 misses, none over 11.

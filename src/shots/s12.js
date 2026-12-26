@@ -142,34 +142,34 @@ export default {
     // corner and along the top edge there (forest map f426). Adding the top-edge row is T15s2.
     // T15s2b: pushed left and back - at [-4.5,-12]/[-7,-16] they filled rows 0-510 of the left
     // edge as a near-black mass where the original shows snow and the shade band (f444)
-    { t: "tree", p: [-13, -30], s: 3.8, nosh: true, f: [426, 454] },  // nearer left
-    { t: "tree", p: [-17, -37], s: 4.2, nosh: true, f: [426, 454] },
+    { t: "tree", p: [-13, -30], s: 3.8, nosh: true },  // nearer left
+    { t: "tree", p: [-17, -37], s: 4.2, nosh: true },
     // T15s2b: the original's dive shade - a soft pale-violet band reaching in from the left
     // edge over rows ~350-900 and fading before the middle (f426-454). A gradient decal on
     // the snow: the shadow casters' bands were hard grey edges across the whole frame.
     // s144: the plane covers x -18..+2, z -56..-10; the world-x fade (-6..+1.5) and the z
     // ramps put the strong violet over rows ~350-900 from the left edge, gone before the
     // middle and gone on the near snow, as in the original's f426-454
-    { t: "tree", p: [-8, -44], s: 3.6, f: [393, 404] },    // T15e widen 393-404 row (s161: pushed back+shrunk - stood on the f399 sky calm spot)
-    { t: "tree", p: [8, -40], s: 4.2, f: [393, 404] },
-    { t: "tree", p: [6, -18], s: 3.6, nosh: true, f: [446, 454] },   // T15e right mass 446-454
-    { t: "tree", p: [9, -24], s: 4.0, nosh: true, f: [446, 454] },
-    { t: "tree", p: [3.5, -16], s: 3.2, nosh: true, f: [446, 454] },
+    { t: "tree", p: [-8, -44], s: 3.6 },    // T15e widen 393-404 row (s161: pushed back+shrunk - stood on the f399 sky calm spot)
+    { t: "tree", p: [8, -40], s: 4.2 },
+    { t: "tree", p: [6, -18], s: 3.6, nosh: true },   // T15e right mass 446-454
+    { t: "tree", p: [9, -24], s: 4.0, nosh: true },
+    { t: "tree", p: [3.5, -16], s: 3.2, nosh: true },
     // T15s2 s126 round 2: the mid row sat left of the original's f405/414 right mass: shifted right
-    { t: "tree", p: [0, -34], s: 3.4, f: [405, 419] },  // s161: 0,-30 pushed back+shrunk - stood on the f414 sky calm spot
-    { t: "tree", p: [4, -30], s: 4.2, f: [405, 419] },
-    { t: "tree", p: [8, -30], s: 4.0, f: [405, 419] },
+    { t: "tree", p: [0, -34], s: 3.4 },  // s161: 0,-30 pushed back+shrunk - stood on the f414 sky calm spot
+    { t: "tree", p: [4, -30], s: 4.2 },
+    { t: "tree", p: [8, -30], s: 4.0 },
     // T15h2: the first beats keep a horizon row (grown - the original's 393/399 trees are big)
     // T15s2 s126 round 2: the 393-404 horizon row's outer pair and [2.2,-42] fired where the
     // original has sky (f393 cols 0-3/13-17, f399 cols 10-11): the row is the middle three now
-    { t: "tree", p: [-2.6, -41], s: 4.5, y: -1.0, f: [393, 404] },
-    { t: "tree", p: [-0.2, -38.5], s: 4.3, y: -0.95, f: [393, 404] },
+    { t: "tree", p: [-2.6, -41], s: 4.5, y: -1.0 },
+    { t: "tree", p: [-0.2, -38.5], s: 4.3, y: -0.95 },
     // T15h2: the top band of the steep view - a right cluster for 400-419 (the original 405/414
     // cut trees at the top right) and a near-left row for the whole steep view: its crowns cut
     // by the top/left edge as the original's band, and (no nosh) its shadows reach in from the
     // left as the original's soft bands instead of the old hard shade wall
-    { t: "tree", p: [7, -26], s: 4.2, y: 0, f: [400, 420] }, { t: "tree", p: [10, -34], s: 4.6, y: 0, f: [400, 420] },
-    { t: "tree", p: [13, -22], s: 4.0, y: 0, f: [400, 420] }, { t: "tree", p: [9, -46], s: 4.4, y: 0, f: [400, 420] },
+    { t: "tree", p: [7, -26], s: 4.2, y: 0 }, { t: "tree", p: [10, -34], s: 4.6, y: 0 },
+    { t: "tree", p: [13, -22], s: 4.0, y: 0 }, { t: "tree", p: [9, -46], s: 4.4, y: 0 },
     // session 99 bisect: at f426 the crowns in the middle of the frame (seen: board 43%) are the
     // TOP-RIGHT row {1.5,-20}/{4,-24}/{7.5,-30} f420-454, NOT this dark row (render identical
     // with the window gated to 432); the window stays as T15h2 verified it. The 426 board sliver
@@ -187,30 +187,30 @@ export default {
     // edge like the original's band. trees-gate margin measured first: S12 dark median 29.4
     // vs original 36.2 (ratio 0.81, floor 0.5) and f444's 60.6 is the MAX not the median,
     // so shrinking the mass does not move the per-shot median the gate reads.
-    { t: "tree", p: [-2, -40], s: 4.4, y: 0, look: "dark", nosh: true, f: [420, 446] },
-    { t: "tree", p: [-4.5, -37], s: 4.6, y: 0, look: "dark", nosh: true, f: [420, 446] },
-    { t: "tree", p: [-7, -44], s: 4.8, y: 0, look: "dark", nosh: true, f: [420, 446] },
+    { t: "tree", p: [-2, -40], s: 4.4, y: 0, look: "dark", nosh: true },
+    { t: "tree", p: [-4.5, -37], s: 4.6, y: 0, look: "dark", nosh: true },
+    { t: "tree", p: [-7, -44], s: 4.8, y: 0, look: "dark", nosh: true },
     // the top band's right half (the original's row 0-1 cols 10-17 at 426/450-454): far and big so
     // only the crowns read at the top edge
-    { t: "tree", p: [3.5, -70], s: 6.0, y: -1.5, look: "dark", nosh: true, f: [414, 454] },
-    { t: "tree", p: [6.5, -80], s: 6.5, y: -1.5, look: "dark", nosh: true, f: [414, 454] },
+    { t: "tree", p: [3.5, -70], s: 6.0, y: -1.5, look: "dark", nosh: true },
+    { t: "tree", p: [6.5, -80], s: 6.5, y: -1.5, look: "dark", nosh: true },
     // T15s2b: nosh - their shadows were the hard grey bands across the middle of the frame;
     // the soft violet band above replaces them
-    { t: "tree", p: [-6.8, -17], s: 4.2, y: 0, look: "dark", nosh: true, f: [420, 444] },
-    { t: "tree", p: [-8, -24], s: 4.6, y: 0, look: "dark", nosh: true, f: [420, 454] }, { t: "tree", p: [-11, -32], s: 5.2, y: 0, look: "dark", nosh: true, f: [420, 454] },
+    { t: "tree", p: [-6.8, -17], s: 4.2, y: 0, look: "dark", nosh: true },
+    { t: "tree", p: [-8, -24], s: 4.6, y: 0, look: "dark", nosh: true }, { t: "tree", p: [-11, -32], s: 5.2, y: 0, look: "dark", nosh: true },
     // T15s2 s126 round 2: the far dark row's shadow landed on the backdrop's snow-far sample at
     // f450 x248 y228 - nosh, its fir stays, the shadow goes
-    { t: "tree", p: [-14, -42], s: 5.6, y: 0, look: "dark", nosh: true, f: [420, 454] }, { t: "tree", p: [-9, -52], s: 5.0, y: 0, look: "dark", nosh: true, f: [420, 454] },
-    { t: "tree", p: [-13, -62], s: 5.4, y: 0, look: "dark", nosh: true, f: [420, 454] },
+    { t: "tree", p: [-14, -42], s: 5.6, y: 0, look: "dark", nosh: true }, { t: "tree", p: [-9, -52], s: 5.0, y: 0, look: "dark", nosh: true },
+    { t: "tree", p: [-13, -62], s: 5.4, y: 0, look: "dark", nosh: true },
     // T15h2: the far row only where the original has a top band (400-419 the climb, 446-454 the
     // dive); at 420-445 it floated as a row in mid-picture over plain snow
-    { t: "tree", p: [-7, -150], s: 6.5, y: -2.9, f: [400, 419] }, { t: "tree", p: [-4, -170], s: 7.0, y: -3.1, f: [400, 419] },
-    { t: "tree", p: [-1, -155], s: 6.6, y: -2.9, f: [400, 419] }, { t: "tree", p: [2, -175], s: 7.2, y: -3.2, f: [400, 419] },
-    { t: "tree", p: [5, -160], s: 6.7, y: -3.0, f: [400, 419] }, { t: "tree", p: [8, -180], s: 7.0, y: -3.1, f: [400, 419] },
-    { t: "tree", p: [2, -60], s: 4.2, y: 0, f: [400, 419] }, { t: "tree", p: [4.5, -70], s: 4.4, y: 0, f: [400, 419] },
-    { t: "tree", p: [-7, -150], s: 6.5, y: -2.9, f: [446, 454] }, { t: "tree", p: [-1, -155], s: 6.6, y: -2.9, f: [446, 454] },
-    { t: "tree", p: [2, -175], s: 7.2, y: -3.2, f: [446, 454] }, { t: "tree", p: [5, -160], s: 6.7, y: -3.0, f: [446, 454] },
-    { t: "tree", p: [8, -180], s: 7.0, y: -3.1, f: [446, 454] },
+    { t: "tree", p: [-7, -150], s: 6.5, y: -2.9 }, { t: "tree", p: [-4, -170], s: 7.0, y: -3.1 },
+    { t: "tree", p: [-1, -155], s: 6.6, y: -2.9 }, { t: "tree", p: [2, -175], s: 7.2, y: -3.2 },
+    { t: "tree", p: [5, -160], s: 6.7, y: -3.0 }, { t: "tree", p: [8, -180], s: 7.0, y: -3.1 },
+    { t: "tree", p: [2, -60], s: 4.2, y: 0 }, { t: "tree", p: [4.5, -70], s: 4.4, y: 0 },
+    { t: "tree", p: [-7, -150], s: 6.5, y: -2.9 }, { t: "tree", p: [-1, -155], s: 6.6, y: -2.9 },
+    { t: "tree", p: [2, -175], s: 7.2, y: -3.2 }, { t: "tree", p: [5, -160], s: 6.7, y: -3.0 },
+    { t: "tree", p: [8, -180], s: 7.0, y: -3.1 },
     // T05: the dark shaded spruces of the dive's top-left (original f426-454 rows 0-250 left read
     // (94,93,95)); session 19 let them stand on y 0 and they filled rows 0-412 (L-60..-119 at
     // 140-420). On a bank at y 2.1 their bases land at rows ~150-370 across the dive instead.
@@ -228,9 +228,9 @@ export default {
     // horizon. Moved to -56..-64 and sunk (y -0.6) so the trunks stay inside the foliage
     // T15h2: the dark row moved further left and back so it reads as the shaded far end of the
     // left band, not a mass filling the top left (the original 426-444 left band is snowy)
-    { t: "tree", p: [-16, -50], s: 4.4, y: 0.4, look: "dark", nosh: true, f: [420, 454] },
-    { t: "tree", p: [-19, -58], s: 4.8, y: 0.4, look: "dark", nosh: true, f: [420, 454] },
-    { t: "hill", p: [-40, -260], s: 40, f: [400, 454] }, { t: "hill", p: [30, -300], s: 55, f: [400, 454] },
-    { t: "hill", p: [-10, -340], s: 70, f: [400, 454] },
+    { t: "tree", p: [-16, -50], s: 4.4, y: 0.4, look: "dark", nosh: true },
+    { t: "tree", p: [-19, -58], s: 4.8, y: 0.4, look: "dark", nosh: true },
+    { t: "hill", p: [-40, -260], s: 40 }, { t: "hill", p: [30, -300], s: 55 },
+    { t: "hill", p: [-10, -340], s: 70 },
   ],
 };
