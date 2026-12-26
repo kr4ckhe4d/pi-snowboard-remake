@@ -2513,6 +2513,17 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   Remaining: f126 snowman track (farther/smaller), the two alike cells, then the six compare
   sheets + the lips re-look. Several albedo guesses had to be restored to the s214 tuned values
   where the gates bind (see decisions s216).
+  NOTE session 217 PARTIAL: colour PASSES (the S05 snowman went to 7.5 m at scale 0.75 with a
+  denser sweep: f126 17.7 -> 16.4, every S05 frame <= 16.7; the f126 worst cell left is the
+  board nose = T19 rider). SNOWMAN ALIKE PASSES (hat crown+brim to the scarf #7c364f base with
+  340 seeded white snow flecks, and the name tag cylinder 0.29 -> 0.305: at 0.29 it sat INSIDE
+  the scarf torus and the depth test ate the glyph band, so the lit name at 108/114 read as a
+  dim halo wash). STOCKING alike still over (8.5 vs 8, median frame 198): the leg+ankle grew
+  left (the 192/222 cells were background through a too-narrow leg), the toe grew and was
+  reverted (it broke the 240 cell), fillCol #8a2a5e was tried and reverted (8.5 -> 9.2). Misses
+  now stocking + bell + wreath = 3 (cap 2): ONE of stocking/wreath must still land, or the six
+  compare sheets / lips re-look must close with alike still failing. See handoff for the tried
+  levers and the measurement facts (alike = median per-frame d over OUTLINE cells).
 - [ ] **T18g The rider in the close-ups.** (added from outside the loop by Claude, 26 December; tried in a copy, all checks of head, jacket and boots pass with these numbers) Look at f39 f47
   f126 f222 f345 f504 large beside the original. Units of `capybara.js`, 0 0 is the middle of the head (head box 0.404 wide):
   - The hood opens like an EGG, widest at the cheeks, not like a ring. Half width at height y: -0.176 0.014, -0.164 0.062, -0.140 0.102, -0.096 0.137, -0.040 0.147, 0 0.145, 0.046 0.135, 0.081 0.118,

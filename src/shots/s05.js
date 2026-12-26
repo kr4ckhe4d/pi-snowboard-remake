@@ -24,7 +24,16 @@ export default {
   // 120/126/134 linear sweep was ~4 frames late behind the rider). No snowman box is gated here.
   // T18f s216: the original's snowman is IN frame at the left through 120-134 (its absence is
   // the f126 colour delta); the sweep now crosses the left of frame instead of off-screen
-  place: { snowman: track([[120, [0.8, 0, -4.5]], [124, [-0.1, 0, -4.5]], [128, [-0.9, 0, -4.5]], [134, [-1.9, 0, -4.5]]]) },
+  // T18f s217: at 4.5 m it read ~1.6x the original's apparent width and sharp against its
+  // blurred small one (f126 colour 17.7 vs cap 17). The original's sits ~7.5 m out: half the
+  // width, DoF-blurred, centre x ~130 at 124, ~94 at 126, a sliver at the left edge by 128 and
+  // gone by 132. x keys re-solved for the new depth (ndc held by x/dist)
+  // T18f s217: the original's snowman is ~300 px tall at f126 (hat to foot), the remake's at
+  // 7.5 m was 414: scale 0.75 about the base brings it to ~310. The sweep keys are denser so
+  // the smoothstep legs stay linear in frame: centre x ~155 at 124, ~92 at 126, off-frame left
+  // by 129 (the original's is gone by 128)
+  place: { snowman: track([[120, [0.5, 0, -7.5]], [124, [-0.91, 0, -7.5]], [126, [-0.97, 0, -7.5]], [128, [-1.5, 0, -7.5]], [134, [-2.4, 0, -7.5]]]) },
+  scale: { snowman: 0.75 },
   // face-on close-up: the yaw search lands on back-facing local optima; keep it face-on
   fitLock: (ch, f) => (ch === "yaw" ? { 120: -0.1, 126: 0.05, 134: 0.2 }[f] : undefined),
   rider: {

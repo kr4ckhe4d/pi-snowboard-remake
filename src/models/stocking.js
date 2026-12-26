@@ -42,6 +42,9 @@ function flakeDecal(r, seed) {
 // flake texture mapped across the patch (a flat plane would float off the rounded toe).
 // FOOT holds the foot ellipsoid's scale/centre so the patch and the flake stay on its skin.
 // T18f: ONE foot - a single wide mass (the old heel + fillet spheres left a cleft at the heel)
+// T18f s217: the toe grew 0.04 left in round 1 and the f240 alike cell (x0-25 y75-100) went mauve
+// against the original's dark crimson - the toe is back at its s214 extent; the LEG and ankle
+// keep the leftward growth (the 192/222 cells were leg-zone)
 const FOOT = { s: [0.38, 0.2, 0.165], p: [-0.045, 0.2, 0] };
 function flakePatch(seed) {
   const m = new THREE.Mesh(
@@ -106,12 +109,18 @@ export function makeStocking() {
     // to near-black (B 0-9): a mauve emissive floor at the T15j level lifts the shade into the
     // original's dark/mauve pair without touching the lit side
     m.userData.fillT = 0.015;
+    // T18f s217: fillCol #8a2a5e (less green, more blue) was tried for the 198 shade cells and
+    // the gate went the wrong way (8.5 -> 9.2, the 192 toe cell pinked up): back to the s216
+    // #8a3a56, which is also inside the things gate's #883a59 shade cluster
     m.userData.fillCol = "#8a3a56";
     return m;
   };
-  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.275, 0.38, 22), knitMat());
+  // T18f s217: the alike cells at 192/222 read mauve because the remake's crimson mass sat
+  // ~0.07-0.13 world right of the original's (the cells caught pale background): the leg and the
+  // toe grow LEFT into the original's extent, the right edges stay under the cuff
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.29, 0.38, 22), knitMat());
   leg.scale.set(1, 1, 0.62);
-  leg.position.set(0.08, 0.45, 0);
+  leg.position.set(0.02, 0.45, 0);
   g.add(leg);
 
   // the foot: one tall toe-to-heel mass, an ankle blend filling the L and a heel bulge
@@ -119,15 +128,15 @@ export function makeStocking() {
   foot.scale.set(...FOOT.s);
   foot.position.set(...FOOT.p);
   const ankle = new THREE.Mesh(new THREE.SphereGeometry(0.155, 16, 12), knitMat());
-  ankle.scale.set(1.05, 1.25, 1.0);
-  ankle.position.set(0.08, 0.3, 0);
+  ankle.scale.set(1.15, 1.25, 1.0);
+  ankle.position.set(0.05, 0.3, 0);
   g.add(foot, ankle);
 
   // three white snowflakes: two down the leg, one on the toe
   // T15t s199: the original's flakes are ~17% of the box wide; mine read ~13% - 1.3x bigger
   const spots = [
-    [0.15, 0.52, 0.098, 1.1, 0.168],
-    [0.13, 0.3, 0.088, 2.2, 0.168],
+    [0.1, 0.52, 0.098, 1.1, 0.168],
+    [0.08, 0.3, 0.088, 2.2, 0.168],
   ];
   for (const [x, y, r, rot, z] of spots) {
     const d = flakeDecal(r, rot * 7);

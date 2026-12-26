@@ -4117,3 +4117,19 @@ S14 f477 row width -> T21 review.
   the S05 snowman track needs a farther/smaller sweep next session. S06 bauble leg pushed behind
   the rider (z -5.5..-5.6 at 157-162) fixes the front gate. S07 stocking 186 key y 0.1->0 fixes
   the sits float.
+
+## s217 (T18f partial)
+- S05 snowman: 7.5 m + scale 0.75 + denser sweep keys instead of 4.5 m: the original's is ~half
+  our old apparent width and DoF-blurred at the left; f126 colour 17.7 -> 16.4 and every S05
+  frame <= 16.7, so colour PASSES again. The f126 residual worst cell is the board nose = T19.
+- Snowman alike: hat crown+brim to the scarf #7c364f + 340 seeded snow flecks + tag cylinder
+  0.29 -> 0.305. The tag radius was the real bug: inside the scarf torus the depth test ate the
+  glyph band and the lit name read as a halo wash at 108/114 (the alike median frame).
+- Stocking: leg+ankle grew left (cells were background through a narrow leg); toe growth and
+  fillCol #8a2a5e both REVERTED (toe broke f240; fill sent the gate 8.5 -> 9.2 - things wants the
+  fill's G ~58, the 198 alike cells want ~36: a flat fill cannot serve both).
+- Wreath sprig tint lift REVERTED after sampling showed the 327 cells are ribbon/text dominated.
+- alike metric understood: median over gated frames of mean symmetric-near Lab distance over
+  OUTLINE cells inside each picture's OWN box; background leaking into the box counts as a colour
+  error (narrow legs / high hats cause it).
+- scripts/colour-delta.py written: exact PIL replica of the colour metric (verified 17.7 = gate).

@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { TEXTS } from "../labels.js";
 import { mat, withLabel } from "./props.js";
 import { makeCanvas, toTexture, knitCanvas, drawSnowflake, textCanvas } from "./canvas.js";
+import { makeRng } from "../rng.js";
 
 const COAL = "#191512";
 // T18f: the original's arms are thin DARK twigs (mine rendered as golden arrows)
@@ -75,21 +76,34 @@ export function makeSnowman() {
     m.userData.fillT = 0.012;
     return m;
   };
-  // T18f: the hat is a round knitted DOME (the old flat-scaled crown read as a drum); the white
-  // stripe sits high on the dome under the pompom, as in frame 096
-  // T18f: the hat is the same crimson as the scarf (the old default near-black base rendered
-  // maroon against the original's red hat)
+  // T18f: the hat is a round knitted DOME (the old flat-scaled crown read as a drum)
+  // T18f s217: the alike gate's snowman top cell at 114 (#794f48 vs the original's #886075) was
+  // the near-black crown/brim: the original's hat is ONE crimson mass as red-bright as its
+  // scarf, with no white band. Crown and brim take the scarf's #7c364f base and the stripe is
+  // gone (the original's hat shows snow flecks, not a knit band)
+  // T18f s217: the original's crown carries white SNOW FLECKS over the knit; they lift the
+  // alike top cell's G/B (remake #8c474f vs the original's #885e74) without touching the albedo
+  const crownCv = knitCanvas(31, { base: "#7c364f", hi: "255,30,50" });
+  {
+    const cg = crownCv.getContext("2d");
+    const rng = makeRng(3107);
+    for (let i = 0; i < 340; i++) {
+      const x = rng.range(0, 256), y = rng.range(0, 256), r = rng.range(2, 6);
+      cg.fillStyle = `rgba(240,236,232,${rng.range(0.35, 0.8)})`;
+      cg.beginPath();
+      cg.ellipse(x, y, r * 1.4, r, 0, 0, 7);
+      cg.fill();
+    }
+  }
   const crown = new THREE.Mesh(
     new THREE.SphereGeometry(0.18, 24, 16),
-    // T18f s216: the hat base goes back to the s214 near-black red - #6e1228 rendered a salmon
-    // #c55e64 against the original's #9c395b alike cell at 114
-    snowKnit(toTexture(knitCanvas(31, { stripes: [[74, 90]], hi: "255,30,50", stripe: "#e8e0d6" }))),
+    snowKnit(toTexture(crownCv)),
   );
   crown.scale.set(1.02, 0.88, 1.02);
   crown.position.y = 0.86;
   const brim = new THREE.Mesh(
     new THREE.CylinderGeometry(0.20, 0.208, 0.10, 24, 1, true),
-    snowKnit(toTexture(knitCanvas(37, { hi: "255,30,50" })), { side: THREE.DoubleSide }),
+    snowKnit(toTexture(knitCanvas(37, { base: "#7c364f", hi: "255,30,50" })), { side: THREE.DoubleSide }),
   );
   brim.position.y = 0.845;
   const pom = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), mat("#e0d7cf", 1));
@@ -162,7 +176,10 @@ export function makeSnowman() {
     map: toTexture(textCanvas(TEXTS.snowman, { aspect: 3.21, color: "#ffffff" })),
     transparent: true, toneMapped: false, depthWrite: false, side: THREE.FrontSide,
   });
-  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.12, 24, 1, true, -1, 2), tagMat);
+  // T18f s217: r 0.29 sat INSIDE the scarf torus (its front bulges to z 0.295 at the centre
+  // line): the depth test ate the glyph band and only the halo sprite showed, so the lit name
+  // read as a dim wash at 108/114 (the alike median frames). 0.305 clears the scarf by 1 cm
+  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.305, 0.305, 0.12, 24, 1, true, -1, 2), tagMat);
   tag.position.y = 0.50;
   // T03d: the 1.3 map scale lives in main.js BASE_SCALE, so a per-shot scale field can
   // multiply it without overwriting it.

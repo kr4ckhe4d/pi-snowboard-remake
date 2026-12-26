@@ -88,6 +88,9 @@ export function makeWreath() {
     const t = rng.range(0, 1);
     // T15t s201: per-instance tint (lit tips over dark gaps). A brighter range (0.85..2.1) was
     // tried and scored WORSE (11.33 vs 10.80): the lifted shade side flooded the mid rows
+    // T18f s217: a blue-weighted tint lift was tried for the 327 alike cells and moved them
+    // ~nothing (mid cell B stayed 62 vs the original's 92): those cells are ribbon/text
+    // dominated, not needle dominated; the s201 tint stays
     col.setRGB(0.55 + 0.95 * t, 0.60 + 1.15 * t, 0.50 + 0.85 * t);
     sprigs.setColorAt(i, col);
   }
