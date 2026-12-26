@@ -1871,7 +1871,7 @@ const mapBaseP = {};
   };
   window.__film.ready = true;
   // T15n2 s161: debug handle - raycast which decor tree covers a picture point (backdrop work)
-  window.__dbg = { decorCache, bgCache, scene, camera, THREE };
+  window.__dbg = { decorCache, bgCache, scene, camera, THREE, film };
 })().catch(e => console.error("init failed:", e));
 
 function startPlayerIfPlayer() {

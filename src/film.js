@@ -87,8 +87,11 @@ void main() {
   c = (c - 0.5) * uCon + 0.5;
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   c = mix(vec3(l), c, uSat);
-  // T55: after sRGB the three colours are raised to the powers 1 + (R/7.5) x (-.20, -.16, -.26)
-  c = pow(max(c, vec3(0.0)), vec3(1.0) + (uR / 7.5) * vec3(-0.20, -0.16, -0.26));
+  // T55: after sRGB the three colours are raised to the powers 1 + (R/7.5) x (-.20, -.16, -.26);
+  // at R = 0 the power is 1 and this is the old line, bit for bit (s306: the first version of
+  // this wrote c without the srgb() encode - the whole film came out dark)
+  c = srgb(max(c, vec3(0.0)));
+  c = pow(c, vec3(1.0) + (uR / 7.5) * vec3(-0.20, -0.16, -0.26));
   gl_FragColor = vec4(c, 1.0);
 }
 `;
