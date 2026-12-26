@@ -1,5 +1,16 @@
 import { track, trackLinear } from "../timeline.js";
 
+// T27: the baseline auto-focus distances (camera to the OLD rider head) per key. The hem/neck
+// recipe moved the head (the lens focus point) ~0.15 m at the spin keys; the depth-of-field
+// shift re-blurred the tree crowns behind the rider and flipped one boundary backdrop point
+// (S10 342, x56 y252) over the line. As in s11 (T15g1), pin the focus to the distances the
+// gates saw before the rider change.
+const focusDist = track([
+  [273, 7.88], [282, 8.5], [291, 8.41], [300, 7.62], [309, 6.41], [315, 6.4], [321, 6.47],
+  [327, 6.61], [333, 5.94], [339, 5.27], [342, 4.66], [345, 4.89], [348, 3.55], [351, 4.06],
+  [354, 7.98], [357, 5.19], [360, 5.44],
+]);
+
 // S10 273-360: bell at the left, rider very low to the right of it; rides left upright (300-312);
 // the wreath sweeps in from the left front (315-319) and stands while the rider passes behind it;
 // crouch (339), take-off (346) and a full spin in the air (348 side-back, 351 back, 354 from
@@ -28,6 +39,8 @@ export default {
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
   lens: 0.04,
+  // T27: pin the focus to the baseline auto distances (see focusDist above)
+  focus: tf => focusDist(tf),
   sky: { top: "#6e8499" },
   snow: 1.02,
   cam: {

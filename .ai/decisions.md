@@ -3269,3 +3269,30 @@ final fix commit).
   hood straight down, meeting the shoulders down + 0.3 outward). body.userData.neckTube.
 - Smoke: page loads, seek at t = 0/4.5/11.5/15/17/20 clean, tube vertices all finite, hem/neck
   marks present. FULL CHECK NOT YET RUN - that is the next session's first step.
+
+## Session 174 (T27 done)
+- BACKDROP REGRESSION ROOT-CAUSED AND FIXED: the T27 head recipe moved the head 0.15 m at the S10
+  spin keys (dist 4.663 -> 4.814 at 342); autofocus (focus = rider head world distance) followed,
+  the DoF re-blurred the tree crowns and the boundary calm point S10 342 (56,252) - which sits on
+  a tree pillow where the original has bright horizon sky - flipped from d 9.47 to 10.54 (Lab,
+  center-sampled medians, which reproduce the gate; box-sampled said 9.90/9.14 and MISSED the
+  flip - the gate's drawImage downscale behaves like center sampling). Shadow cameras are fixed frusta (film.js), NOT head-following - DoF was the only mechanism (lens 0 test: median moved
+  to (151,161,180), proving blur dominates that region).
+- FIX: s10.js gained a focusDist track = the pre-T27 auto-focus distances measured at all 17 S10
+  keys in a worktree of c8e8493 (git worktree + symlinked reference/ - the technique that
+  attributed the regression), and focus: tf => focusDist(tf), the s11/T15g1 pattern. The point
+  returned to 9.87; full check backdrop 71/359 PASS.
+- FRAGILITY NOTE: that point now sits at d 9.87 of a 10 limit - 0.13 of margin, on a wrongly
+  placed tree (S10 tree line is T15o/T28's). If a future session (T28 tree rebuild!) flips
+  backdrop by one point, re-measure S10's calm points and the focus pin BEFORE touching anything
+  else. Moving the left tree out of the point would make it WORSE (remake sky there is flat
+  (135,165,189), d 12 against the original's bright horizon (172,190,204)).
+- T27 DONE-when met: joined PASS (median 0.70 widths, was 186 misses/0.53), hem PASS (0 of 73,
+  was 19 + 11 opens), legs 5/517, feet 5/95, neck, build 1.15/0.72/0.33, chest, hands 3/133,
+  face 85/85, portrait, rider, cloth, boots, stance 6/517, posture 0/71, place, between, player
+  60, backdrop 71, errors none. Fail set 8 = baseline 10 minus joined+hem: behind, extra,
+  skyline, pines, alike, track, spruce, colour (owners T15z/T15o/T28/T15t/T15n2).
+- SHEETS LOOKED AT (done-when clause 2): compare S05-1, S07-1, S10-4, S12-2 and stills f124
+  f174 f258 f330 f338 f355 --samples 16: chin in the collar, neck tube joins hood to shoulders,
+  no gap and no open hoop in any of them; spin 348-357 reads as one piece.
+- TASK SELECTION: T15n2 stays [~] and LAST per s170. Next session: T28 (first [ ] in file order).
