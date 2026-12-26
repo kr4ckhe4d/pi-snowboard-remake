@@ -6182,3 +6182,26 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   fillT RAISE the handoff planned would fight L p00-30. Decide from the rounds: if the fill
   cut lands the L bands, no fillEm compensation; the stand-ins and the ground are NOT
   shadeFilled (nofill), so fillT only moves the trees anyway.
+- s326 r1 (fillInt 1.50->1.15): R p00-30 +16->+10, R p30-50 centred, BUT L p70-100 (was a
+  match) -> -9,-7,-1 and L p30-50 G/B -> -10/-12, R p70-100 drag unmoved (-14): the warm fill
+  feeds the tree's lit/mid shade too. REVERTED to 1.50.
+- s326 r2 (KEPT): map snow fillCol #b4a294 -> #9a94b8 at fillT .028. The crease floor IS the
+  fillEm (its albedo path is ~20 units, s325), so the hue lands there: L p30-50 -> (102,100,125)
+  vs the original's (101,104,121), blue shares 0.90/0.91/0.75 vs 0.89/0.94/0.72 - the task's
+  "bluer shadow" goal; L p70-100 unmoved (the albedo cut is fillCol-independent, lit side safe).
+  Creases over-blue (+29 B) -> r3.
+- s326 r3 (KEPT): fillT .028 -> .020 (the task's number, deviated - the T69b2 note allows it with
+  re-probing). Crease L p00-30 (67,67,97) -> (60,61,91): R/G land (+6/+6), B +23 left - that B is
+  the WEDGE/ground-shadow pixels in the band (ground is nofill), not the crease. check 69 PASS.
+- s326 r4 (hemiInt 0.40->0.20, REVERTED): wedge blue improves (R p00-30 B +17 -> +10, R p30-50
+  centred) but the tree shade's blue is hemi-LIT (L p30-50 G -13, blue share 0.90 -> 0.87): every
+  unshadowed-source cut that darkens the wedge darkens the tree shade. Totals tie (sum|delta| excl
+  the T70 fringe: r3 147, r4 149) but r3 keeps the task's bluer-shade goal and near-perfect L mids.
+  FINAL s326 state = r3: fill 1.50 #fff0e6, hemi 0.40 (s325 line) + map snow fillT .020 fillCol
+  #9a94b8. Remaining gaps vs the original's bands: R p00-30 +8,+5,+17 and L p00-30 +6,+6,+23
+  (wedge/ground blue+value), R p70-100 -13,-17,-8 (wedge drag), R p50-70 -29,-27,-6 (T70 fringe).
+  The wedge and the tree shade share hemi/sky-leak/amb, so wedge-only darkening needs an
+  asymmetric lever: skyShadow 1.0 (probe: sky on wedge (3,6,13) at the 0.60 leak - smaller than
+  hemi, same tension), a hemi 0.30 midpoint, or accepting that T70's soft wedge edge reshapes
+  both wedge-edge bands (fringe + drag). The ~5% percentile-point target is NOT reachable while
+  the points flip identity; the bands are the signal and are within +17 on the dark bands.
