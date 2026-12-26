@@ -1641,7 +1641,13 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   (original 31). Residuals: the S04 left camera-facing bough still reads plate-like at point-blank
   and the canopy L spread is narrower than the original's (no lit-needle tail: S04's shade wall
   puts that side in shadow); left for T19/T21 review or a future polish.
-- [ ] **T15s2b S12 soft shade bands from the left edge.** (split of T15s2 session 126) The original
+- [~] **T15s2b S12 soft shade bands from the left edge.** (split of T15s2 session 126)
+  NOTE session 143 PARTIAL: hard caster shadows noshed on the four left dark trees, near-left
+  trees pushed back to [-13,-30]/[-17,-37], band decal wired (main.js `t: "band"` decor type +
+  per-frame opacity fade in applyShot) but its 256x256 canvas texture samples zero alpha on the
+  GPU (plain-color band renders, canvas-texture band does not) - next attempt THREE.DataTexture;
+  top-left ridge-wall mass extent (rows 0-451 vs original 0-~250-330) still open, measure the
+  trees-gate dark-share margin first. Full check NOT run since the edits. The original
   S12 f426-454 has soft pale-violet bands reaching in from the left edge over the slope (rows ~350-
   900); ours are flat with one thin horizontal band. T15h2 removed the hard grey wall (hard edges),
   T05's shade walls failed on colour. Try shadow-casting left trees whose shadows read as one soft

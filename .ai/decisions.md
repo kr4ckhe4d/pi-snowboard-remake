@@ -2658,3 +2658,22 @@ final fix commit).
 - T15s4 texture dashes stay inside the reference band #454b3e..#565348 (plus one #3a4034 gap):
   the round-2 yellows (#6b685c, #767263) made a second needle population the things gate counted
   as an extra in the bauble box (#4c4f41).
+
+## Session 143 (T15s2b S12 soft shade bands)
+
+- Mechanism chosen: the task's second option, a gradient decal on the snow (new decor type
+  `t: "band"` in main.js, one entry in s12.js), NOT shadow casters: the casters' bands were hard
+  grey edges across the whole frame (the four left dark trees {-6.8,-17},{-8,-24},{-11,-32},
+  {-14,-42} now nosh for that reason) and T15h2 already removed the old wall for hard edges.
+- Diagnosis 1: the near-black mass at the S12 left edge rows 0-510 (f444) is the DARK RIDGE WALL
+  {-2,-28},{-4.5,-26},{-7,-30} (base row ~451), not the two near snowy trees; moving the near
+  trees to [-13,-30]/[-17,-37] did not change the mass. The original's top-left band is rows
+  0-~230-330. Fixing the extent by pushing the ridge wall back shrinks its screen area by ~(18/38)^2
+  and could flip the trees gate (S12's dark share feeds it, 0 misses left in the allowance):
+  measure S12's scan.dark margin in out/check.json FIRST, then move or compensate.
+- Diagnosis 2: the band decal with a plain color renders correctly (red test, alpha correct in
+  linear space) but with map OR alphaMap from a 256x256 canvas NOTHING renders (alpha samples 0
+  on the GPU although getImageData on the same canvas shows 253). Canvas upload/sampling of
+  that texture fails in-page although tree.js's fir CanvasTexture works - next attempt: build the
+  gradient as a THREE.DataTexture (Uint8Array RGBA), bypassing canvas upload; the gradient
+  currently lives in the green channel for alphaMap.

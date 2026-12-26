@@ -140,8 +140,14 @@ export default {
     // T15s session 123: the two huge trees that stood in the middle of the empty slope right in
     // front of the rider (f420-454) are REMOVED - the original has trees only at the top-left
     // corner and along the top edge there (forest map f426). Adding the top-edge row is T15s2.
-    { t: "tree", p: [-4.5, -12], s: 3.4, nosh: true, f: [426, 454] },  // nearer left
-    { t: "tree", p: [-7, -16], s: 3.8, nosh: true, f: [426, 454] },
+    // T15s2b: pushed left and back - at [-4.5,-12]/[-7,-16] they filled rows 0-510 of the left
+    // edge as a near-black mass where the original shows snow and the shade band (f444)
+    { t: "tree", p: [-13, -30], s: 3.8, nosh: true, f: [426, 454] },  // nearer left
+    { t: "tree", p: [-17, -37], s: 4.2, nosh: true, f: [426, 454] },
+    // T15s2b: the original's dive shade - a soft pale-violet band reaching in from the left
+    // edge over rows ~350-900 and fading before the middle (f426-454). A gradient decal on
+    // the snow: the shadow casters' bands were hard grey edges across the whole frame.
+    { t: "band", p: [-13, -33], s: [44, 46], a: 0.72, f: [418, 454] },
     { t: "tree", p: [-8, -40], s: 4.2, f: [393, 404] },    // T15e widen 393-404 row
     { t: "tree", p: [8, -40], s: 4.2, f: [393, 404] },
     { t: "tree", p: [6, -18], s: 3.6, nosh: true, f: [446, 454] },   // T15e right mass 446-454
@@ -180,11 +186,13 @@ export default {
     // only the crowns read at the top edge
     { t: "tree", p: [3.5, -70], s: 6.0, y: -1.5, look: "dark", nosh: true, f: [414, 454] },
     { t: "tree", p: [6.5, -80], s: 6.5, y: -1.5, look: "dark", nosh: true, f: [414, 454] },
-    { t: "tree", p: [-6.8, -17], s: 4.2, y: 0, look: "dark", f: [420, 444] },
-    { t: "tree", p: [-8, -24], s: 4.6, y: 0, look: "dark", f: [420, 454] }, { t: "tree", p: [-11, -32], s: 5.2, y: 0, look: "dark", f: [420, 454] },
+    // T15s2b: nosh - their shadows were the hard grey bands across the middle of the frame;
+    // the soft violet band above replaces them
+    { t: "tree", p: [-6.8, -17], s: 4.2, y: 0, look: "dark", nosh: true, f: [420, 444] },
+    { t: "tree", p: [-8, -24], s: 4.6, y: 0, look: "dark", nosh: true, f: [420, 454] }, { t: "tree", p: [-11, -32], s: 5.2, y: 0, look: "dark", nosh: true, f: [420, 454] },
     // T15s2 s126 round 2: the far dark row's shadow landed on the backdrop's snow-far sample at
     // f450 x248 y228 - nosh, its fir stays, the shadow goes
-    { t: "tree", p: [-14, -42], s: 5.6, y: 0, look: "dark", f: [420, 454] }, { t: "tree", p: [-9, -52], s: 5.0, y: 0, look: "dark", nosh: true, f: [420, 454] },
+    { t: "tree", p: [-14, -42], s: 5.6, y: 0, look: "dark", nosh: true, f: [420, 454] }, { t: "tree", p: [-9, -52], s: 5.0, y: 0, look: "dark", nosh: true, f: [420, 454] },
     { t: "tree", p: [-13, -62], s: 5.4, y: 0, look: "dark", nosh: true, f: [420, 454] },
     // T15h2: the far row only where the original has a top band (400-419 the climb, 446-454 the
     // dive); at 420-445 it floated as a row in mid-picture over plain snow

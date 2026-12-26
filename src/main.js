@@ -217,6 +217,36 @@ const BASE_SCALE = { snowman: 1.3 };
 
 // ---- backdrop per shot: cone trees and sphere hills at the places the sheets show them.
 // T06 replaces these with real spruces; for now they give every shot its skyline.
+// T15s2b: the soft pale-violet shade band of the original's S12 dive (rows ~350-900 reach in
+// from the left edge and fade before the middle). A gradient decal on the snow, not a shadow
+// caster: the casters' bands were hard grey edges across the whole frame (T15h2 removed the old
+// shade wall for the same reason). alpha fades in x (strong over the left, zero before the
+// middle of the frame) and in z (none on the near snow, none at the far crest), with a faint
+// mottle so the band is not a clean gradient.
+function bandTexture(d) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const g = c.getContext("2d");
+  const img = g.createImageData(256, 256);
+  const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  for (let y = 0; y < 256; y++) {
+    for (let x = 0; x < 256; x++) {
+      const u = x / 255, v = y / 255; // v 0 = canvas top = the far z edge, 1 = the near edge
+      let a = 1 - sstep(0.45, 0.8, u);
+      a *= sstep(0.02, 0.2, v) * (1 - sstep(0.7, 0.95, v));
+      a *= 0.92 + 0.08 * Math.sin(u * 21.7 + v * 13.1) * Math.sin(v * 17.3 - u * 9.7);
+      const i = (y * 256 + x) * 4;
+      img.data[i] = 255;
+      img.data[i + 1] = Math.round(255 * Math.max(0, a));
+      img.data[i + 2] = 255;
+      img.data[i + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); // alphaMap: the gradient lives in the green channel
+  return t;
+}
+
 const decorCache = new Map();
 function decorGroup(mod) {
   if (decorCache.has(mod.id)) return decorCache.get(mod.id);
@@ -250,6 +280,20 @@ function decorGroup(mod) {
       h.receiveShadow = true;
       if (d.f) win.push({ o: h, f0: d.f[0], f1: d.f[1] });
       g.add(h);
+    } else if (d.t === "band") {
+      const [w, dp] = d.s;
+      const m = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, dp),
+        new THREE.MeshBasicMaterial({
+          color: d.col || "#6d7a94", alphaMap: bandTexture(d), transparent: true, depthWrite: false, opacity: 0,
+        })
+      );
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(d.p[0], 0.02, d.p[1]);
+      m.renderOrder = 3;
+      if (d.f) win.push({ o: m, f0: d.f[0], f1: d.f[1] });
+      (g.userData.bands = g.userData.bands || []).push({ mat: m.material, f0: d.f[0], a: d.a ?? 0.72 });
+      g.add(m);
     }
   }
   // T06: every tree of the shot becomes instanced draws: one InstancedMesh per part per
@@ -610,6 +654,10 @@ function applyShot(mod, t) {
   for (const w of dec.userData.win) {
     const on = tf >= w.f0 && tf <= w.f1;
     if (w.set) w.set(on); else w.o.visible = on;
+  }
+  // T15s2b: the shade band fades in over 8 frames instead of popping with its window
+  for (const b of dec.userData.bands || []) {
+    b.mat.opacity = b.a * Math.min(1, Math.max(0, (tf - b.f0) / 8));
   }
   for (const name of Object.keys(objects)) if (!mod.place?.[name]) objects[name].position.set(0, 0, 0);
   applyGlow(t);
