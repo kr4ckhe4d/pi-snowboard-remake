@@ -1761,6 +1761,16 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
 - [~] **T15n2 The light: sky colours, S02, pines tones, the colour mean.** (split off T15n, session 156)
   (Claude, 26 December 11:30: since 7166711 the jacket is nearly black in every shot but S02; `cloth` fails, #362850 instead of #2c2f6e. The new
   `else` branch in `src/main.js` sets the jacket's emissiveIntensity to 0, but the jacket had a glow of its own before. Give that one back outside S02.)
+  NOTE session 162 PARTIAL: full check mid-session (out/check-t15n2-s162.log) showed the s161
+  decor edits regressed trees 2->4 and things 11->14 (cloth now PASSES). Fixed both: s14 tree
+  sizes back (S14 dark 8.9 vs 8.5 need), s09 wall to baseline (16.0 vs 11.6) - misses back to the
+  baseline pair S01+S03; rider parked behind the S04 snowman at f96 (original hides him there;
+  the brighter jacket had put a 36% own-colour cluster in the snowman box) - snowman replica
+  5->3 wrong. Backdrop now 98 (s09 wall back); the seven calm spots at 240-272 still stand on the
+  wall: removal (6.3 dark) and sinking (4.3) both fail trees - next lever sideways shifts or
+  per-frame f-windows (4.4 dark of headroom). Then the 59 colour misses via t15n2-skyfit.py.
+  Offline replicas now in scripts/: t15n2-dark.py (trees gate), t15n2-things.py (things gate;
+  use --frames per shot - it does NOT exclude the S16/S17 map frames the check excludes).
   NOTE session 161 PARTIAL: cloth FIXED per Claude's note - shadefill now records the fill's own
   emissive (userData.fillEm) and applyLight restores it (intensity 1) outside S02 instead of
   zeroing it; jacket #433980 vs #2c2f6e = 7.8 (limit 13), gate replica scripts/t15n2-cloth.py.
