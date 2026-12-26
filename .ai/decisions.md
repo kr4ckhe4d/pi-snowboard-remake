@@ -2950,3 +2950,11 @@ final fix commit).
   near fade (smoothstep 0..1.5 m) still lets a flake at ~0.5 m draw a ~90 px white blob. Fix:
   fade 0.4..2.6 m and cap gl_PointSize at 26 px - away with the close ones, keep the distant
   snowfall the project brief asks for.
+- Sun wobble stays at 0.021 (not the trial's 0.07): the r1 check's `cloth` FAIL traced to the
+  wobble via the 8x8 dots() medians at the remake's trouser points (f90 trousers +16 at 0.07 in
+  a 13x13 window; all 18 cloth frames render pixel-identical at 0.021). The soft-shadow work now
+  rests on the blobs; S05's edge residual gets its own lever if it survives r2.
+- Solver strength cap stays 0.85 ("no shade darker than half"); if r2/r3 shows the darkest
+  decile unreachable, darken uShadeCol before raising the cap (one lever at a time).
+- S05 gets one blob only (17 deficit cells after the wall came out): its shade need is small;
+  its gate residual is the edge hardness, not the darkness.

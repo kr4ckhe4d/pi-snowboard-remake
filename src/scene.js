@@ -6,6 +6,7 @@
 // stand outside the picture (src/shots/*.js `shade`, drawn in main.js).
 import * as THREE from "three";
 import { makeRng } from "./rng.js";
+import { SHADE_BLOBS } from "./shades.js";
 
 // ---- the snow surface: periodic value noise -> a normal map (soft lumps) and a mottle map
 function noiseField(size, cells, seed) {
@@ -94,6 +95,12 @@ export function buildScene() {
     boardRect: new THREE.Vector4(0.352, 0.099, 0, 0),  // halfLen, halfW, jump fade, active
     things: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 1, 0)), // cx, cz, h, active
   };
+  // T15n: the soft violet shade of the original's snow - per shot a list of soft ellipses
+  // (src/shades.js, fitted by scripts/solve-shade.mjs); setShade(id) fills the uniforms
+  const SHADE_MAX = 16;
+  const shadeA = Array.from({ length: SHADE_MAX }, () => new THREE.Vector4(0, 0, 1, 0));
+  const shadeB = Array.from({ length: SHADE_MAX }, () => new THREE.Vector4(1, 1, 0, 0));
+  const shadeN = { value: 0 };
 
   // T05: the rig. The sun carries almost all the light on the snow; hemi, ambient, the bluish
   // sky light and the fill only set the shade. Values calibrated against keys.json (see handoff).
@@ -135,6 +142,10 @@ export function buildScene() {
     sh.uniforms.uBoard = { value: contact.board };
     sh.uniforms.uBoardRect = { value: contact.boardRect };
     sh.uniforms.uThings = { value: contact.things };
+    sh.uniforms.uShadeA = { value: shadeA };
+    sh.uniforms.uShadeB = { value: shadeB };
+    sh.uniforms.uShadeN = shadeN;
+    sh.uniforms.uShadeCol = { value: new THREE.Vector3(0.36, 0.41, 0.66) };
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos = (modelMatrix * vec4(position, 1.0)).xyz;");
@@ -144,6 +155,10 @@ varying vec3 vWPos;
 uniform vec4 uBoard;
 uniform vec4 uBoardRect;
 uniform vec4 uThings[8];
+uniform vec4 uShadeA[16];
+uniform vec4 uShadeB[16];
+uniform int uShadeN;
+uniform vec3 uShadeCol;
 float h21(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -184,6 +199,23 @@ float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
     }
     if (cb > 0.0 || ct > 0.0)
       diffuseColor.rgb *= mix(vec3(1.0), vec3(0.16, 0.15, 0.24), cb) * mix(vec3(1.0), vec3(0.09, 0.08, 0.14), ct);
+  }
+  // T15n: the soft violet shade patches of the original's snow. Each blob is an ellipse on the
+  // snow (centre, direction, two radii) with a strength; the edge fades over the whole radius
+  // (1 - smoothstep(0,1,q)); overlapping blobs take the darkest (max), so no patch is ever
+  // darker than its own full strength. A pure function of the world position
+  {
+    float sh = 0.0;
+    for (int i = 0; i < 16; i++) {
+      if (i >= uShadeN) break;
+      vec4 A = uShadeA[i], B = uShadeB[i];
+      vec2 rel = vWPos.xz - A.xy;
+      vec2 u = vec2(dot(rel, A.zw), dot(rel, vec2(-A.w, A.z)));
+      float q = (u.x * u.x) / (B.x * B.x) + (u.y * u.y) / (B.y * B.y);
+      if (q >= 1.0) continue;
+      sh = max(sh, B.z * (1.0 - q * q * (3.0 - 2.0 * q)));
+    }
+    if (sh > 0.0) diffuseColor.rgb *= mix(vec3(1.0), uShadeCol, sh);
   }`);
   };
   const ground = new THREE.Mesh(new THREE.CircleGeometry(400, 64), groundMat);
@@ -191,5 +223,22 @@ float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
   ground.receiveShadow = true;
   scene.add(ground);
 
-  return { scene, sun, hemi, sky, fill, amb, ground, rim, canopy, contact };
+  // T15n: fill the shade uniforms for one shot (main.js calls this from applyLight)
+  function setShade(id) {
+    const blobs = SHADE_BLOBS[id] || [];
+    const n = Math.min(blobs.length, SHADE_MAX);
+    for (let i = 0; i < SHADE_MAX; i++) {
+      if (i < n) {
+        const [x, z, a, rA, rB, s] = blobs[i];
+        shadeA[i].set(x, z, Math.cos(a), Math.sin(a));
+        shadeB[i].set(rA, rB, s, 0);
+      } else {
+        shadeA[i].set(0, 0, 1, 0);
+        shadeB[i].set(1, 1, 0, 0);
+      }
+    }
+    shadeN.value = n;
+  }
+
+  return { scene, sun, hemi, sky, fill, amb, ground, rim, canopy, contact, setShade };
 }

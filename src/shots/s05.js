@@ -11,7 +11,11 @@ export default {
   lens: 0.015,
   sky: { top: "#96a3b0" },
   snow: 1.03,
-  shade: [{ p: [-5.6, 0.1], h: 2.6, w: 18, yaw: -1.044 }],
+  // T15n: the wide shade wall is OUT - the original has snow where this wall put a dark band
+  // (the trial's "S05 trees where the original has snow"; the shade gate read the remake's
+  // darkest tenth 52 vs the original's 65 with hard edges 7.5 vs 2.0). The soft blobs of
+  // src/shades.js cover what shade the original really has here.
+  shade: [],
   cam: {
     pos: track([[120, [0, 0.75, 0]], [134, [0, 0.75, 0]]]),
     look: track([[120, [0, 0.75, -10]], [134, [0, 0.7, -10]]]),

@@ -32,9 +32,12 @@ export function makeSnow() {
         p.x += sin(uTime * 0.4 + aPhase) * 0.35;   // drift
         vec3 hb = uBox * 0.5;
         p = mod(p - uCam + hb, uBox) - hb + uCam;
-        vA = 0.55 * smoothstep(0.0, 1.5, length(p - uCam));
+        vA = 0.55 * smoothstep(0.4, 2.6, length(p - uCam));
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
-        gl_PointSize = 0.022 * 2095.0 / -mv.z;
+        // T15n: the original has no snowflake much closer than a few metres; a flake at 0.5 m
+        // used to draw a ~90 px white blob across the sky (S07 f196-202): fade the near ones
+        // out and cap the size
+        gl_PointSize = min(26.0, 0.022 * 2095.0 / -mv.z);
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: `

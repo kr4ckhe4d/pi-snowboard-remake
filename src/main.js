@@ -40,7 +40,7 @@ renderer.setPixelRatio(1);
 renderer.setSize(W, H, false);
 if (filmMode) document.body.classList.add("film");
 
-const { scene, sun, sky, hemi, fill, amb, ground, rim, contact } = buildScene();
+const { scene, sun, sky, hemi, fill, amb, ground, rim, contact, setShade } = buildScene();
 const camera = new THREE.PerspectiveCamera(34, W / H, 0.1, 600);
 // T05: the sky dome and the air/surface snow live in the main scene; the stage has its own light
 const skyDome = makeSky();
@@ -86,6 +86,7 @@ function applyLight(mod) {
   // from 185 in S13 to 229 in S16), so each shot may scale the snow albedo
   ground.material.color.set(SNOW_COLOR).multiplyScalar(mod.snow ?? 1);
   skyDome.setShot(mod);
+  setShade(mod.id); // T15n: the shot's soft violet shade patches on the snow
 }
 
 // T05: the blue shadow bands of trees outside the picture. mod.shade lists low stand-in firs

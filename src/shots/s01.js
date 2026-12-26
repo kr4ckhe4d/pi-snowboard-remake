@@ -14,24 +14,14 @@ export default {
   lens: 0.045,
   sky: { top: "#7a94a8" },
   snow: 1.0,
-  // T05: firs outside the picture cast the blue bands across the foreground snow. Measured on the
-  // original f9: the band is a near-horizontal strip at rows ~870-1280 (world z -2..-7), the trees
-  // behind it stay lit. Two low walls along x to the left: their shadow strips (along the sun,
-  // (0.86,0,-0.5)) cover that strip without reaching the trees at z -7..-12.
-  // T05 session 20: the original band is rows ~870-1280 at f9 (left shaded, right sunlit),
-  // partial at f21, gone at f31: h 2.6 puts the strip at z -0.5..-6.3 (rows 867-1280 at f9),
-  // the walls end at x -7.1 so the shadow edge runs near picture centre, and f [0,24] removes
-  // the band by f31 where the original has none.
-  // A straight wall's shadow edge runs at dx/dz -1.72 (sun azimuth) while the original's band
-  // edge is far shallower (it is a multi-tree shadow, T06/T15), and the foreground frame is
-  // only +-1 m wide at z -2..-6, so no wall placement makes "left shaded, right sunlit":
-  // h 2.6 walls put the whole strip outside the frame and h 3.2 (session 19) covers rows
-  // 750-1280 full width. Kept session 19's geometry, gated to f 0-24 where the original has
-  // the band (gone by f31); the band's darkness/width residual is logged for T06/T15.
-  shade: [
-    { p: [-9.9, -2.2], h: 3.2, w: 7, yaw: 0, box: true, f: [0, 24] },
-    { p: [-7, -0.5], h: 3.2, w: 10, yaw: 0, box: true, f: [0, 24] },
-  ],
+  // T15n: the two shade walls are OUT - their shadow edges were the `shade` gate's hard-edge
+  // fail (edges 6.7 vs the original's 3.1) and the task says the shade is done in the ground's
+  // own shader, not with walls. The soft violet blob over this band is fitted from the deficit
+  // data by scripts/solve-shade.mjs (src/shades.js).
+  // T05 session 20 history: the original band is rows ~870-1280 at f9 (left shaded, right
+  // sunlit), partial at f21, gone at f31; no straight wall's shadow edge (dx/dz -1.72) ever
+  // matched its shallower multi-tree edge.
+  shade: [],
   cam: {
     pos: track([[0, [0.04, 1.23, -1.22]], [9, [-0.03, 0.92, -0.46]], [21, [-0.03, 0.85, 0.14]], [31, [0.03, 0.84, 1.54]]]),
     look: track([[0, [0.04, 0.56, -11.2]], [9, [-0.03, 0.43, -10.45]], [21, [-0.03, 0.36, -9.85]], [31, [0.03, 0.29, -8.44]]]),
