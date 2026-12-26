@@ -5332,3 +5332,43 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   f522 sample is then carried by s15fx's own furrow - verify it reads at (310,860).
 - The S15 banner albedos live in main.js as T51_CLOTH / T51_POST (per-frame branch, base colours
   saved in userData.t51Base); probe targets: cloth (82,0,15), posts (94,58,58) in the picture.
+
+## s287 (T51 finish)
+
+- Post probe round closed: #262d37->#262d3a renders posts (98,51,52)/(102,58,58) vs target
+  (94,58,58). Right post exact on G/B; the left/right split is the two posts' different light
+  (one number cannot fit both), remaining error <=8/255 on R only. Accepted without a third
+  round (handoff: one probe round each is enough).
+- Sky TR S15: [0.069,0.127,0.175] rendered (84,128,153) at (660,20) (the original there is
+  (64,120,149), measured from reference/frames/504.jpg - a number read out, typed in). Two-step
+  tune with the measured local exponent ~1.4 (output-linear vs input-linear): 0.053 -> (70,124,151),
+  final [0.047,0.112,0.167] -> (64,121,150). DONE. Both S15 keys (495/510) carry the same TR.
+
+## s287 (T51 finish)
+
+- THE WINDING BUG: every s15fx loft (furrow band, both ridges, heap) indexed its quads as
+  (a,c,b)(b,c,e), which yields DOWNWARD normals; with FrontSide materials the whole furrow was
+  backface-culled from above - the "furrow" of s286 never rendered (the dark crescent at f522 was
+  the heap's inside). Flipped to (a,b,c)(b,e,c) in all three; the furrow, ridges and heap now draw.
+  Probe recipe that found it: toggle band.visible and diff readPixels (the colour-scan red test
+  false-positives on the crimson cloth).
+- After the flip: ridges sat CENTRED on 0.9*half-width covering the tinted columns and read as
+  beads (lump floor 0.25); they now START at 0.9*half-width and grow outward (d = d0 + v*w*side)
+  with a lump floor 0.55 and smaller amplitudes (0.15/0.09/0.06) - one soft line, no beads.
+  The heap's rim ended coplanar with the ground (hard ellipse): it now fades from r 0.80 and sinks
+  0.014 under the snow plane; ripples 0.16/0.10 -> 0.22/0.13 (crumbs use the same rip).
+- Dark wall tint deepened to 0.40/0.34/0.36 so the furrow gate's across() at f522 (310,860)
+  measures ~52 light-to-dark against the original's ~85 (needs >= 0.5x; it was 41 before).
+- Residual accepted: from the left camera at f516 the dark wall column hides behind the left ridge
+  (the task prescribes ridges on BOTH sides at 0.030; a cut wall cannot show its inside from
+  outside). The tint is per spec; the gate passes; the embankment reads as a furrow.
+- Digits unlit at f501 render (175,141,115) vs the task's (173,140,98): R/G on target, B +17.
+  Accepted (the task says "about #98867c"; a per-shot digit tint for 17/255 of blue is not worth
+  a probe round and risks the gold family).
+- Posts: #262d3a renders (98,51,52)/(102,58,58) vs (94,58,58); the left/right split is the two
+  posts' different light. Sky TR S15 [0.047,0.112,0.167] renders (64,121,150) at (660,20) vs the
+  original's (64,120,149) - DONE.
+- track gate ended at 7-8 of 22 misses (cap 8) - it passes with zero to one of margin; the s15fx
+  band now covers some track samples. Watch it in future S15/S16 edits.
+- SNOW_ONLY=S15 solver run after the furrow fixes: S15 colour 6.9 -> 6.5, check 68/68 again
+  (out/check-t51-s287.log pre-solver, out/check-t51-s287-snow.log post).

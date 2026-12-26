@@ -338,7 +338,7 @@ for (const [name, make] of Object.entries(factories)) {
 // T51: the 2027 gate's S15 albedos - the cloth and the posts land on (82,0,15) and (94,58,58)
 // in the picture under this shot's own light (probed and tuned against reference f504/f510)
 const T51_CLOTH = new THREE.Color("#1c001a");
-const T51_POST = new THREE.Color("#282b37");
+const T51_POST = new THREE.Color("#262d3a");
 const SINK_SHARE = { gift: 0.035, snowman: 0.085, bauble: 0.08, stocking: 0.045, bell: 0.04, beanie: 0.03, house: 0.03, wreath: 0.09 };
 // the banner posts and the wreath's loose snow balls are drawn with their thing but are not
 // part of the measured object

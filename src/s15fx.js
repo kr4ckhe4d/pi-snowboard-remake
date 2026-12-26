@@ -54,8 +54,8 @@ const PROF = [
 ];
 // the tint of each column: dark wall left, groove core, lit warm bank right
 const COL = [
-  [0.90, 0.92, 0.97], [0.86, 0.88, 0.94], [0.50, 0.53, 0.64], [0.44, 0.47, 0.58],
-  [0.44, 0.47, 0.58], [0.76, 0.79, 0.87], [0.95, 0.94, 0.92], [1.10, 1.06, 1.00], [1.06, 1.02, 0.97],
+  [0.90, 0.92, 0.97], [0.86, 0.88, 0.94], [0.40, 0.43, 0.54], [0.34, 0.37, 0.48],
+  [0.36, 0.39, 0.50], [0.62, 0.65, 0.74], [0.95, 0.94, 0.92], [1.10, 1.06, 1.00], [1.06, 1.02, 0.97],
 ];
 const profY = d => {
   for (let i = 1; i < PROF.length; i++) {
@@ -102,7 +102,7 @@ export function makeS15Snow() {
     for (let i = 0; i < N; i++) {
       for (let j = 0; j < PROF.length - 1; j++) {
         const a = i * PROF.length + j, b = a + 1, c = (i + 1) * PROF.length + j, e = c + 1;
-        idx.push(a, c, b, b, c, e);
+        idx.push(a, b, c, b, e, c);
       }
     }
     bandGeo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
@@ -131,15 +131,16 @@ export function makeS15Snow() {
       tx /= tl; tz /= tl;
       const rx = -tz, rz = tx;
       const u = sA * 16; // arc length in metres, for the lumps
-      // height: 0.030, half as high again at the near end, 45% of it far away; lumps of three sizes
+      // height: 0.030, half as high again at the near end, 45% of it far away; lumps of three
+      // sizes over a high floor so the ridge stays one soft line, no beads
       const h = 0.030 * (1.5 - 1.05 * sA) *
-        Math.max(0.25, Math.min(1.3, 0.62 + 0.28 * Math.sin(u * 7 + 1.3) + 0.18 * Math.sin(u * 19 + 4.1) + 0.12 * Math.sin(u * 41 + 2.2)));
+        Math.max(0.55, Math.min(1.25, 0.75 + 0.15 * Math.sin(u * 7 + 1.3) + 0.09 * Math.sin(u * 19 + 4.1) + 0.06 * Math.sin(u * 41 + 2.2)));
       const w = 0.10 + 0.10 * (0.5 + 0.5 * Math.sin(u * 3.1 + 0.7));
-      const d0 = side * 0.9 * 0.135 + (w / 2 - 0.05) * 0.0; // starts at 0.9 of the half width
+      const d0 = side * 0.9 * 0.135; // starts at 0.9 of the half width, grows outward
       const r = rise(z);
       for (let j = 0; j < A; j++) {
         const v = j / (A - 1);
-        const d = d0 + (v - 0.5) * w;
+        const d = d0 + v * w * side;
         const y = Math.max(-0.006, h * Math.pow(Math.sin(Math.PI * v), 1.15) - 0.006) + r + profY(d) * 0.5;
         pos.push(x + rx * d, y, z + rz * d);
       }
@@ -147,7 +148,7 @@ export function makeS15Snow() {
     for (let i = 0; i < N; i++) {
       for (let j = 0; j < A - 1; j++) {
         const a = i * A + j, b = a + 1, c = (i + 1) * A + j, e = c + 1;
-        idx.push(a, c, b, b, c, e);
+        idx.push(a, b, c, b, e, c);
       }
     }
     geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
@@ -171,8 +172,9 @@ export function makeS15Snow() {
       const r = i / R;
       for (let j = 0; j < S; j++) {
         const th = (j / S) * Math.PI * 2;
-        const rip = 1 + 0.16 * Math.sin(3 * th + 0.5) * r + 0.10 * Math.sin(7 * th + 2.0) * r;
-        const y = 0.07 * Math.pow(Math.max(0, 1 - r * r), 1.4) * rip - (r >= 1 ? 0.006 : 0);
+        const rip = 1 + 0.22 * Math.sin(3 * th + 0.5) * r + 0.13 * Math.sin(7 * th + 2.0) * r;
+        // the rim melts into the field and sinks under the snow plane instead of ending in a cliff
+        const y = 0.07 * Math.pow(Math.max(0, 1 - r * r), 1.4) * rip * (1 - smooth01((r - 0.80) / 0.20)) - 0.014 * smooth01((r - 0.80) / 0.20);
         pos.push(Math.cos(th) * 0.65 * r, y, Math.sin(th) * 0.31 * r);
       }
     }
@@ -180,7 +182,7 @@ export function makeS15Snow() {
       for (let j = 0; j < S; j++) {
         const j2 = (j + 1) % S;
         const a = i * S + j, b = i * S + j2, c = (i + 1) * S + j, e = (i + 1) * S + j2;
-        idx.push(a, c, b, b, c, e);
+        idx.push(a, b, c, b, e, c);
       }
     }
     geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
@@ -197,7 +199,7 @@ export function makeS15Snow() {
     for (let i = 0; i < 60; i++) {
       const r = Math.sqrt(hash(i * 3 + 1)) * 0.55, th = hash(i * 3 + 2) * Math.PI * 2;
       const x = Math.cos(th) * 0.65 * r, z = Math.sin(th) * 0.31 * r;
-      const rip = 1 + 0.16 * Math.sin(3 * th + 0.5) * r + 0.10 * Math.sin(7 * th + 2.0) * r;
+      const rip = 1 + 0.22 * Math.sin(3 * th + 0.5) * r + 0.13 * Math.sin(7 * th + 2.0) * r;
       const y = 0.07 * Math.pow(Math.max(0, 1 - r * r), 1.4) * rip;
       const s = 0.003 + 0.007 * hash(i * 3 + 3);
       M.makeScale(s, s * 0.7, s);
