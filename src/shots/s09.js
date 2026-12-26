@@ -8,6 +8,16 @@ import { track, trackLinear } from "../timeline.js";
 export default {
   id: "S09",
   cast: ["rider", "stocking", "bell", "gift", "snowman", "bauble", "banner2026"],
+  // T15z-a: the track he has left - one smooth world curve through the places he passed (the
+  // unprojected track places of keys f258/f264), a wide curve from the things down to him
+  fx: {
+    groove: {
+      abs: [{
+        f0: 240, f1: 272, w: 0.24, op: 0.6,
+        p: [[-2.6, -12.5], [-2.0, -9.18], [-1.26, -3.88], [0.44, -4.5], [3.25, -5.35], [6.0, -6.6], [8.75, -7.85]],
+      }],
+    },
+  },
   fov: 40,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)

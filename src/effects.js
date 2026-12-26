@@ -248,6 +248,28 @@ export function makeEffects() {
   gmesh.visible = false;
   group.add(gmesh);
 
+  // T15z-a: the track he has left - one smooth world curve per window (G.abs segments: a
+  // Catmull-Rom through typed world points, the places the board passed), drawn with the same
+  // furrow texture. Two pooled meshes so two windows can cross-fade at a switch; the
+  // samplePath groove above keeps gmesh for itself.
+  const ribbonMesh = () => {
+    const g = new THREE.BufferGeometry();
+    const pos = new Float32Array((M + 1) * 2 * 3);
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute("uv", new THREE.BufferAttribute(guv.slice(), 2));
+    g.setIndex(idx.slice());
+    g.setDrawRange(0, 0);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({
+      map: gmap, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    }));
+    m.frustumCulled = false;
+    m.renderOrder = 2;
+    m.visible = false;
+    group.add(m);
+    return m;
+  };
+  const absPool = [ribbonMesh(), ribbonMesh()];
+
   // ---- the star glint of S02, standing on the goggle lens
   const glint = new THREE.Sprite(new THREE.SpriteMaterial({
     map: starTex(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true,
@@ -257,6 +279,58 @@ export function makeEffects() {
   group.add(glint);
 
   const centers = new Float32Array((M + 1) * 2);
+
+  // the ribbon's vertices from a flat [x,z,...] centre line: width taper, the smooth undulation
+  // and the small crumbly offsets of the groove (was inside the samplePath block, T15z-a
+  // shares it with the authored tracks)
+  function ribbonVerts(pos, ctr, n, w0) {
+    for (let k = 0; k < n; k++) {
+      const x = ctr[k * 2], z = ctr[k * 2 + 1];
+      const k2 = Math.min(n - 1, k + 1), k1 = Math.max(0, k - 1);
+      let dx = ctr[k2 * 2] - ctr[k1 * 2], dz = ctr[k2 * 2 + 1] - ctr[k1 * 2 + 1];
+      const dl = Math.hypot(dx, dz) || 1e-6;
+      dx /= dl; dz /= dl;
+      const px = -dz, pz = dx;
+      // T15f: a smooth undulation, not per-vertex noise - the hash sawtooth read as a
+      // row of spikes at grazing views (S15 f498-530)
+      const wk = w0 * (1 + 0.5 * (k / M)) * (1 + 0.12 * Math.sin(k * 0.9 + 1.7) + 0.08 * (hash1(k * 13 + 1) - 0.5));
+      const j0 = (Math.sin(k * 1.7 + 0.6) * 0.6 + (hash1(k * 7 + 2) - 0.5) * 0.4) * 0.05;
+      const j1 = (Math.sin(k * 1.3 + 2.1) * 0.6 + (hash1(k * 7 + 3) - 0.5) * 0.4) * 0.05;
+      const y = 0.015;
+      pos[k * 6] = x + px * (wk / 2 + j0); pos[k * 6 + 1] = y; pos[k * 6 + 2] = z + pz * (wk / 2 + j0);
+      pos[k * 6 + 3] = x - px * (wk / 2 + j1); pos[k * 6 + 4] = y; pos[k * 6 + 5] = z - pz * (wk / 2 + j1);
+    }
+  }
+
+  // a Catmull-Rom through typed world points (x,z), resampled at n places evenly by arc
+  // length so the ribbon's quads are even along the whole curve
+  function curveCenters(p, n) {
+    const at = i => p[Math.max(0, Math.min(p.length - 1, i))];
+    const dense = [];
+    for (let i = 0; i < p.length - 1; i++) {
+      const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
+      for (let k = 0; k < 12; k++) {
+        const u = k / 12, u2 = u * u, u3 = u2 * u;
+        dense.push([
+          0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * u + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * u2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * u3),
+          0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * u + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u3),
+        ]);
+      }
+    }
+    dense.push(p[p.length - 1].slice());
+    const cum = [0];
+    for (let i = 1; i < dense.length; i++) cum.push(cum[i - 1] + Math.hypot(dense[i][0] - dense[i - 1][0], dense[i][1] - dense[i - 1][1]));
+    const total = cum[cum.length - 1] || 1e-6;
+    const out = [];
+    let j = 0;
+    for (let i = 0; i < n; i++) {
+      const s = (i / (n - 1)) * total;
+      while (j < cum.length - 2 && cum[j + 1] < s) j++;
+      const f = (s - cum[j]) / Math.max(1e-9, cum[j + 1] - cum[j]);
+      out.push(dense[j][0] + (dense[j + 1][0] - dense[j][0]) * f, dense[j][1] + (dense[j + 1][1] - dense[j][1]) * f);
+    }
+    return out;
+  }
 
   // one flight of powder/crumbs: window w, particle i, pool pc
   function flight(pc, w, i, seed0, tf, anchor, vel, pathAt) {
@@ -404,7 +478,30 @@ export function makeEffects() {
 
     // ---- the groove
     const G = fx.groove;
-    if (riderVisible && G && samplePath && tf >= (G.f0 ?? -1e9) && tf <= (G.f1 ?? 1e9)) {
+    // T15z-a: the authored track curves (G.abs) first - they are the track he has left, one
+    // smooth world curve per window; the samplePath groove below is the carve behind the board
+    const segs = G && G.abs;
+    if (segs) {
+      let used = 0;
+      for (const sg of segs) {
+        if (used >= 2) break;
+        const xf = sg.xf ?? 0;
+        const env = xf > 0
+          ? smooth01((tf - sg.f0) / xf) * (1 - smooth01((tf - (sg.f1 - xf)) / xf))
+          : (tf >= sg.f0 && tf <= sg.f1 ? 1 : 0);
+        if (env <= 0.01) continue;
+        const ctr = curveCenters(sg.p, M + 1);
+        const mesh = absPool[used++];
+        ribbonVerts(mesh.geometry.attributes.position.array, ctr, M + 1, sg.w ?? 0.22);
+        mesh.geometry.attributes.position.needsUpdate = true;
+        mesh.geometry.setDrawRange(0, M * 6);
+        mesh.material.opacity = env * (sg.op ?? 0.55);
+        mesh.visible = true;
+      }
+      for (let i = used; i < 2; i++) absPool[i].visible = false;
+    } else for (const m of absPool) m.visible = false;
+    if (riderVisible && G && !G.abs && samplePath && tf >= (G.f0 ?? -1e9) && tf <= (G.f1 ?? 1e9)
+      && !(G.off && tf >= G.off[0] && tf <= G.off[1])) {
       // a sample behind the camera plane would stretch its ribbon segment across the whole
       // screen (S12's high dive looks back along the path), so stop at the camera
       const cf = camera.getWorldDirection(_v1);
@@ -454,22 +551,7 @@ export function makeEffects() {
       }
       if (n >= 3) {
         const w0 = G.w ?? 0.3;
-        for (let k = 0; k < n; k++) {
-          const x = centers[k * 2], z = centers[k * 2 + 1];
-          const k2 = Math.min(n - 1, k + 1), k1 = Math.max(0, k - 1);
-          let dx = centers[k2 * 2] - centers[k1 * 2], dz = centers[k2 * 2 + 1] - centers[k1 * 2 + 1];
-          const dl = Math.hypot(dx, dz) || 1e-6;
-          dx /= dl; dz /= dl;
-          const px = -dz, pz = dx;
-          // T15f: a smooth undulation, not per-vertex noise - the hash sawtooth read as a
-          // row of spikes at grazing views (S15 f498-530)
-          const wk = w0 * (1 + 0.5 * (k / M)) * (1 + 0.12 * Math.sin(k * 0.9 + 1.7) + 0.08 * (hash1(k * 13 + 1) - 0.5));
-          const j0 = (Math.sin(k * 1.7 + 0.6) * 0.6 + (hash1(k * 7 + 2) - 0.5) * 0.4) * 0.05;
-          const j1 = (Math.sin(k * 1.3 + 2.1) * 0.6 + (hash1(k * 7 + 3) - 0.5) * 0.4) * 0.05;
-          const y = 0.015;
-          gpos[k * 6] = x + px * (wk / 2 + j0); gpos[k * 6 + 1] = y; gpos[k * 6 + 2] = z + pz * (wk / 2 + j0);
-          gpos[k * 6 + 3] = x - px * (wk / 2 + j1); gpos[k * 6 + 4] = y; gpos[k * 6 + 5] = z - pz * (wk / 2 + j1);
-        }
+        ribbonVerts(gpos, centers, n, w0);
         ggeo.attributes.position.needsUpdate = true;
         ggeo.setDrawRange(0, (n - 1) * 6);
         gmesh.visible = true;

@@ -3591,3 +3591,30 @@ final fix commit).
   too big, move on", pick the first [ ] task whose dependencies pass: T15z (behind/extra/track/smooth are its
   own four failing lines; front/seen/things already pass). T15z is big (4 gates) - work it in order of
   tractability, split (T15z-a/b) if it does not fit the session.
+
+## s189 (T15z-a partial)
+
+- `smooth` cured with the task-sanctioned window: s12 groove `off: [414, 425]` (the folding
+  samplePath ribbon is hidden 414-425; the authored curve carries 426-454 as before). Full check
+  out/check-t15za-s189.log: smooth PASS, fail set 11 -> 10 (behind, extra, cloth, map, skyline,
+  alike, track, soft, spray, colour), 55 PASS, no regression from the effects.js refactor.
+- T15z-a mechanism built (effects.js): `G.abs` segments = typed world Catmull-Rom curves drawn
+  with the groove furrow texture (absPool of 2 meshes, `xf` cross-fade at window edges, `op`
+  opacity, `w` width), plus `G.off` hide window; the samplePath vertex loop was extracted into
+  `ribbonVerts` (shared). Verified the ribbon renders at the unprojected gate pixels
+  (window.__fx.group traverse, projection of vertex 0 at 264 = (47,530)).
+- WHY the track curves still miss: `dips()` needs a near-HORIZONTAL dark band (row means over a
+  40 px window; a steep line smears over many rows and the dip collapses). My cameras scatter
+  from the original's, so one fixed world curve cannot be screen-horizontal through all gate
+  points of a shot: S09's 258 row (y 572-590) vs the 264 point (60,555) force contradictory
+  screen orientations in my cameras (world (-2.0,-9.18) sits at (63,551) at 264 but the 258 row
+  needs y ~580 at x ~100 while (-1.26,-3.88) projects to (40,610) at 264 - a steep leg); S14's
+  471/477/483 gate points scatter by metres in world (per-window segments, each still needing a
+  screen-horizontal tangent at its own gate frame). Next session: fit control points per gate
+  frame (project -> measure dy at the gate x -> move the control point along the view-ray
+  perpendicular), i.e. a small solver, then raise `op` to ~1.0 (op 0.6 reads too faint: dips did
+  not move at 264 x60 / 258 x100/300).
+- Leave as misses (cap 8): f258 x600 (the bell body occludes - T15z-b's extra bell), f459 x660 /
+  f463 x640 (my decor tree row edge is where the original has open snow - T15o/T06 decor, and
+  backdrop margin is 1), and possibly f258 x300 if the curve's dip pushes its 10.7 over the
+  15.75 cap. 13 empty places are the fixable set.

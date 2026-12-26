@@ -16,6 +16,9 @@ export default {
     // in over the dive; before that the carve loop behind the board is the path trail
     groove: {
       w: 0.12, step: 0.8, warm: true, spark: 26,
+      // T15z-a: the original's snow below the rider is smooth through 414-430 (the stray line
+      // of the fold); the groove is windowed off there and the authored curve carries 426-454
+      off: [414, 425],
       curve: {
         f0: 420,
         p: [[0, 0], [1.6, 0.45], [3.0, 0.8], [4.2, 0.95], [5.2, 0.9], [6.0, 0.75], [6.6, 0.35], [7.0, -0.3]],
