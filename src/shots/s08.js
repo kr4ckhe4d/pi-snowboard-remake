@@ -14,7 +14,10 @@ export default {
   // the rider's own shadow fell across the stocking's front at 239 (raycast: rider mesh 0.5-0.6 m
   // up-sun of the front face) and the whole thing read #3a0207 against the original's lit crimson.
   // The contact shades are decals (T25), so touch does not depend on the sun's elevation.
-  light: { sunPos: [-6, 5.0, 3.5] },
+  // T15t s199 NOTE: the raised sun ([-6,5,3.5]) lit the stocking front at 239 but brightened the
+  // cuff behind the lit name at 231 and labels fell to x0.47 (floor 0.5) - reverted; the
+  // stocking alike miss at S08 stays accepted.
+  // light: { sunPos: [-6, 5.0, 3.5] },
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
   lens: 0.02,

@@ -18,7 +18,7 @@ import { makeCanvas, toTexture, drawSnowflake, knitCanvas } from "./canvas.js";
 // cuff is a pink-white (#dccccf lit, #bb9fac shade), not the tan #d6c0b3 the old #cdb5ac
 // rendered under the same sun.
 const CRIMSON = "#42002a";
-const CUFF = "#cfc3c9";
+const CUFF = "#cdb5ac";
 
 function flakeTexture(seed) {
   const c = makeCanvas(128, 128);
@@ -76,10 +76,10 @@ export function makeStocking() {
   // with a low fill floor so the sky light tints the shade mauve instead of the bright fill.
   const cuffMat = new THREE.MeshStandardMaterial({ map: cuffKnit, roughness: 0.92 });
   cuffMat.userData.noCut = true;
-  // T15t s199: the cuff's shaded end read gray-blue (#897586) against the original's pink-mauve
-  // #bb9fac; a mauve fill floor lifts the shade into it (the beanie cuff lever, cooler hue)
-  cuffMat.userData.fillT = 0.06;
-  cuffMat.userData.fillCol = "#b58ba0";
+  // T15t s199: a mauve fill floor (0.06 #b58ba0) lifted the cuff shade into the original's
+  // pink-mauve but brightened the cuff behind the lit name at 222/231 and labels fell to x0.40
+  // (floor 0.5) - the label gate wins, the floor stays at the T15j value
+  cuffMat.userData.fillT = 0.012;
   const cuff = new THREE.Mesh(
     new THREE.ExtrudeGeometry(shape, { depth: 0.20, bevelEnabled: true, bevelSize: 0.016, bevelThickness: 0.016, bevelSegments: 3, curveSegments: 10 }),
     cuffMat,

@@ -34,23 +34,30 @@ function paperTexture(seed, base, flakes, rmin, rmax) {
 
 export function makeGift() {
   const g = new THREE.Group();
+  // T15t s199: the paper's shaded side read #c8987e against the original's #b07f75 - the
+  // default fill floor (0.035) lifts it; a lower floor darkens the shade without moving the lit side
+  const paper = (map) => {
+    const m = new THREE.MeshStandardMaterial({ map, roughness: 0.62 });
+    m.userData.fillT = 0.035;
+    return m;
+  };
   const body = new THREE.Mesh(
     new THREE.BoxGeometry(0.66, 0.48, 0.6),
     // T15t s199: flakes 12-15% of the box wide, scattered (the old band of small ones read
     // as a diagonal stripe)
-    new THREE.MeshStandardMaterial({ map: paperTexture(11, "#776052", 22, 24, 44), roughness: 0.62 }),
+    paper(paperTexture(11, "#776052", 22, 24, 44)),
   );
   body.position.y = 0.24;
   const lid = new THREE.Mesh(
     // T15t s199: the lid is a shallow slab, hardly wider than the box (the old 0.11-deep
     // 0.72 slab overhung like a hat)
     new THREE.BoxGeometry(0.70, 0.085, 0.64),
-    new THREE.MeshStandardMaterial({ map: paperTexture(23, "#856a52", 9, 6, 15), roughness: 0.6 }),
+    paper(paperTexture(23, "#856a52", 9, 6, 15)),
   );
   lid.position.y = 0.522;
   g.add(body, lid);
 
-  const rib = mat(RIBBON, 0.5);
+  const rib = mat(RIBBON, 0.7);
   const band = (w, h, d, x, y, z) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), rib);
     m.position.set(x, y, z);
@@ -69,7 +76,7 @@ export function makeGift() {
     const loop = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.026, 10, 24), rib);
     loop.scale.set(1, 0.62, 0.55);
     loop.position.set(s * 0.088, 0.652, 0);
-    loop.rotation.set(0.12, s * 0.25, s * 0.5);
+    loop.rotation.set(-0.2, s * 0.25, s * 0.5);
     g.add(loop);
     const tail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.016, 0.15), rib);
     tail.position.set(s * 0.065, 0.585, 0.1);

@@ -3808,3 +3808,16 @@ final fix commit).
 - s198: house alike ~11.1 is accepted as a miss for now: the one lever that helped alike
   (darker house snow) added a `things` line (EXTRA #803b2b) and things has zero slack
   elsewhere (snowman 3 + bauble 4 lines), so the 0-line snow tone (#b0a9be) won.
+
+## s199 (T15t)
+- Stocking cuff stays #cdb5ac + fillT 0.012 + glyph multiplier 1.4: a pinker cuff (#cfc3c9) or a
+  mauve fill lift (0.03-0.06 #b58ba0) brightens the background behind the lit name and labels
+  falls to x0.40-0.47 (floor 0.5) at 222/231. The label gate outranks the cuff quadrant of alike.
+- S08 sun stays default [-6,2.2,3.5]: the raised sun ([-6,5,3.5], fixes the rider's shadow across
+  the stocking front at 239) also brightened the cuff and broke labels; not re-triable without a
+  label-safe way to darken the cuff. S07 sun [-7,2.4,1.8] (side-on terminator) is kept - S07 has
+  no lit name frames.
+- Gift ribbon pink (#8x3b4x vs original #812541, G +20) survived roughness 0.7, specularIntensity
+  0.25 (Physical) and albedo darkening: it is light-derived, not albedo; left at 7.5-7.6 vs cap 7.5.
+- scripts/t15t-alike.py / t15t-things.py remain the iteration loop; /tmp/letters.py (offline label
+  probe) is UNFAITHFUL to the gate (wrong label box) - never trust it for label decisions.
