@@ -1,143 +1,126 @@
 # Handoff
 
-## Current state (session 302 end)
+## Current state (session 303 end)
 
-**T59 is DONE [x]. The map wreath is a plump filled donut with the bows on the ring edge at
-f544/553/594/618; check 68/68 at session start AND end (out/check-t59-s302-base.log / -final.log).**
+**T56 is [~] PARTIAL and is the task to finish. T15n2 was closed [x] (stale [~] parent: all six
+done-when gates PASS - backdrop 27/359, colour 6.4/13.5, skin/cloth/things/black; compare S02
+8.2/8.3 per frame). Base check out/check-t56-s303-base.log 68/68; mid-leg check
+out/check-t56-s303-mid.log 68/68 with ALL T56 edits in.**
 
-**THE ROOT BUG (found by a per-mesh screen-box probe, out/t59/mesh-eval-594.js):** the clump deform
-in wreathModel (src/models/mapthings.js) computed the ring angle as `atan2(V.y - CY, V.x)` on a
-THREE.TorusGeometry that is centred on the ORIGIN. Every vertex therefore took a near -pi/2 angle
-and the whole tube collapsed into a blob under the ring centre - that blob was the "detached lower
-fragment" of every sheet since s294, and the ring that appeared on the sheets was ALWAYS only the
-merged leaf cones (missing side bands, thin top band, sky through the "hoop"). Fixed to
-`atan2(V.y, V.x)` with CY applied only in the output y. The s297 "raycast proved the lower arc is
-the tube top face" story was describing the blob; do not trust it any more.
+**WHAT T56 LANDED THIS SESSION (all on disk, committed 6b92ffb):**
+- ITEM 1 (end row f526-536): a NEW look "eow" - src/models/tree.js `lookMaterials("eow")` +
+  `treeGeometry(variant, lightsOut, skirt)` (cache key now includes skirt); main.js decorGroup
+  routes `look === "eow"` to `treeGeometry(+v, false, 1.25)`; map-trees.js EOW_FIRS now
+  `look: "eow"` and `s = (w * 1.25) / 0.96` (plumper). The coat: with skirt > 1 the step-1 lathe
+  body becomes 1.02*rad(y) (OUTSIDE the fir roofs) with white vertex colours and an olive garland
+  ring (vertex colour 0.34, |y-ring| < 0.062) at bough layers 0/2/4/6/8/10; step 7 places only
+  four balls when skirt > 1; fir #bfb8aa, firIn std white coat (vertexColors true, fillT 0.05),
+  bauble #38041a. The band reads plump white cones with horizontal olive tier bands and sparse
+  dots (out/t56/band-528.png / band-532.png, original above, ours below - looked at).
+- ITEM 2 (olive between the map cushions): MAP_TIERS n 11/11/9/8/7/5 -> 7/7/6/5/4/3, cushion
+  half-height 0.60*A -> 0.52*A, cushion spheres 10x7 -> 12x9, a second UP-look fuzz carpet per
+  tier (root rr 0.30-0.95 edgeR, ry T.h+0..0.06, el 25-65 deg, len 0.04-0.09, tip colour 0.85*kk
+  not 1.1), fringe elevation mixed 46..-34 deg with root lifted to T.h +- 0.05, map firIn
+  #262b26 -> #575b4c -> #6e7260 (unlit MeshBasic: renders near its sRGB through post). The olive
+  mass is there at 4x (out/t56/r553-4x.png looked at), speckled where the original is soft (T57's
+  blur will soften it).
+- ITEM 3 (tip): the lathe spire knob is DELETED; one crown cushion (0.7, 0.0, 1.40, 0.22, 0.22,
+  0.20) closes the cone; firIn cone2 translated 0.95 -> 1.02. BUT the top tier's own three
+  cushions (A0 = pi*0.195/3 ~ 0.20, radial extent to ~0.30) stick out past the 0.22 crown, so the
+  tip still reads as a ball cluster at 4x - THE OPEN RESIDUAL.
 
-**WHAT LANDED (src/models/mapthings.js wreathModel, all s302):** R 23.6->22.25, T 8.6->19.5 with the
-OUTER radius held at 27.9 (the sash-bound place/size boxes do not move; hole/outer ~0.42 vs the
-original's ~0.39, probed); clump k (0.90+0.10 clump)*(1-0.06 down), push 0.55 (pleats damped);
-900 cones (was 520) base radius 1.15 (was 0.8), length 2.4-4.0 (was 4.2-7.4), upper-arc rr = R +-
-0.275 T with tips inside the silhouette, lower-arc cones are top-face tufts (base R+1..2.2, z
-T*0.26+, D (0.72ca, 0.72sa, 0.68), tips inside the outer radius) - no detached fragment; mottle
-base (1.0+0.45 spike)*(0.90+0.16 sin43+0.14 sin2.9)*(1-0.08 down) and cone k (0.62+0.34 rnd) after
-probing the original's band mean (ref 81-85,103-104,59-65 at 544/594; ours now 79-89,102-109,57-63);
-lights at R+1.4, z 7.5; bows: loops scale (7.5,5.6,1.8)*k at z 8.2, knot 2.4k at z 8.8, tails
-(3.8,7,1.2)*k at z 8.4 hanging to ~3 px below the ring edge, top bow at (-2.5, 53.2), bottom at
-(1.5, 15.8) - i.e. y 3.5 INSIDE the band centreline: the steep camera magnifies z radially outward
-(z 8-9 floats the bows off the ring) while the fat tube's front face (z ~8.8) swallows anything
-below it.
-
-**MEASURED RESULT:** dense wreath aspects 1.24-1.27 at 534-618 vs the original's 1.08-1.19 -> shape
-k 1.06-1.18 (the old "1% margin / 0.697" was an artefact of the collapsed blob stretching the box
-down); boxes 594 [183,613,262,676] vs original [183,608,262,680] (w identical, h 67 vs 72); place
-median improved 0.6 -> 0.5; shape/sits/things/size/ground/slope/side/boots/glow/labels lines
-IDENTICAL base vs final; colour PASS 6.4/13.5. dw544/553/594/618 B rows regenerated from fresh
-6-sample stills + patched out/t54b/boxes.json wreath boxes (out/crop6.py) and all four looked at:
-filled donut, bows on the edge, sprig texture, no fragment.
-
-**NEXT TASK:** per the loop rule the first `[~]` is **T15n2** (session 156 partial) - BUT it is
-stale: its done-when waited on the colour gate ("Done-when needs colour, which needs T15r") and
-colour now PASSES (6.4 mean / 13.5 worst); its levers (sky reach per shot, S02 sunset, pine tones)
-landed in s165/T05b/tree tasks. Verify that in one look and close it [x] with a note; then the open
-`[ ]` chain: **T56** (map end-row/trees polish) and **T57** (map lens softness) are the closest
-family to what this session touched, then T55, T19-T22, T47, T18 (stale partial: its rubric scores
-and ten-difference list lived in the session-208 handoff and were never carried forward - the
-reviews T19-T22 supersede them; close or re-score in that session's judgement).
+**EXACT NEXT STEP (T56):** (a) fix the tip: either cap the top-tier cushion width (per-tier
+`A = Math.min(A, T.r * 0.55)` in the tier loop - check it does not open holes in mid tiers: tier
+caps are 0.275/0.26/0.231/0.19/0.15 vs A ~0.26/0.25/0.22/0.22/0.22, so only the top two tiers
+shrink) or grow the crown to A ~0.30 or delete the top ring ([1.27, 0.195, 3]) and let the crown
+be the tip (tree height then 1.60 not 1.78 - free, s is width-based); (b) re-render
+`still f528 f532 f553 f618 --samples 6` and look band-528/532 stacks + r553 4x + a f618 4x crop
+(0618 has NOT been re-rendered since the changes; make the crop like out/t56/r553-4x.png from
+reference/frames/618.jpg + shots/still/0618.jpg, right column x 560-720 y 40-520 at 3x);
+(c) `node tools/film.mjs check` (68/68 must hold; colour/map/black are the gates that watch
+S16/S17); (d) tick T56 [x] with a note, rewrite this handoff, commit, task_complete done. If the
+tip still reads wrong after (a), accept the ball-cluster crown as "no beige knob" met and note it.
 
 ## What is done (history, newest first)
 
-- s302: T59 DONE - torus collapse bug fixed (ring angle vs origin-centred TorusGeometry), wreath
-  retuned in five measured steps (band thickness at constant outer radius, cone density/length,
-  top-face tufts, bows on the visible band half at z ~8.2, mottle to the probed original); dw B
-  rows regenerated and looked at; check 68/68 both ends; decisions s302.
-- s301: T58 DONE - mapOff hook (mapBaseP + per-frame delta before placeMapThings), s16 mapOff
-  tracks with exact per-key x solves, inert place tracks deleted; residuals closed with no second
-  iteration; check 68/68 both ends. s300: T58 partial - diagnosis only (th.P lever, mapOff recipe).
-- s299: T54 DONE - bauble mirror closed as not-a-fault; house show-gate rejected; eighteen dw
-  sheets regenerated; check 68/68. s298: per-mesh setShown toggle; clump wreath re-applied.
-  s297: wreath lower-arc raycast (NOW KNOWN TO DESCRIBE THE BLOB); s296/s295/s294/s293: the ten
-  map models and the flat BIG 2027 gate. s292: T53 DONE. s289: T52 DONE. s287: T51 DONE.
+- s303: T56 partial - eow look + map-tree cushion/carpet/crown changes (above); T15n2 closed [x];
+  decisions s303; check 68/68 base and mid-leg.
+- s302: T59 DONE - torus collapse bug fixed, wreath retuned; s301: T58 DONE - mapOff hook;
+  s299: T54 DONE; s292: T53 DONE; s289: T52 DONE.
 
 ## Verification state
 
-- check: 68/68 at session start AND end (out/check-t59-s302-base.log / -final.log). Residual lines
-  identical except place improved (0.6 -> 0.5 median, p90 2%); the informational bell 327/333 and
-  gift 51 lines pre-existing.
-- Stills re-rendered THIS session at 6 samples: 0544 0553 0594 0618 (the wreath frames). 0528-0537
-  on disk are s301-state (house path correct, wreath STALE - re-render before judging the wreath
-  there). out/t54b/boxes.json wreath boxes patched for 544/553/594/618; the other entries are s299.
-- out/t59/: wreath-{553,594}.png crops (mid-session states, pre-final-bows), box-eval-many.js /
-  box-eval-dw.js (dense wreath box at several frames), mesh-eval-594.js (per-mesh screen boxes -
-  the probe that found the collapse). out/t54b/: dw*B.png rows for 544/553/594/618 regenerated and
-  looked at; dw528/532 B rows are s299-state (stale wreath).
+- check: 68/68 at session start (out/check-t56-s303-base.log) AND mid-leg with all T56 edits
+  (out/check-t56-s303-mid.log). No FAIL lines either run.
+- Stills re-rendered THIS session at 6 samples: 0528 0532 0553 (current state). 0534-0537, 0538+,
+  0618 and everything else on disk PREDATE the T56 edits - re-render before judging trees there.
+  The dw sheets out/t54b/dw* are s302-state (pre-T56 trees; thing boxes unaffected).
+- out/t56/: band-528.png band-532.png (ref above / ours below, 2x), r553-4x.png (ref left / ours
+  right, 3x) - all looked at this session at the crown-cushion state.
 
 ## Carry-forward gotchas (still apply)
 
+- **s303: treeGeometry's cache key is `variant|lightsOut|skirt`; the eow coat lathe and its garland
+  vertex rings exist ONLY for skirt > 1 - the map look and snowy keep the 0.70*rad interior body.
+  lookMaterials("eow") firIn is a LIT std material with vertexColors true (the other looks' firIn
+  are unlit MeshBasic without colours).**
+- **s303: the trees/forest/pines/skyline gates SKIP S16/S17 (tools/film.mjs lines ~572/576/586),
+  so end-row and map-tree look changes are watched only by colour/black/backdrop/map and the
+  done-when looks. The `map` gate measures trail/groove/gold/names/blur, not trees.**
+- **s303: the giant pillow stack at the f528/f532 top-left is a MAP-look left-column tree close to
+  the camera (side view), not the end row; its lumpy side view is the s292 map-look complaint and
+  is NOT in T56's scope (the fringe/carpet changes touch it a little).**
+- **s303: hue-class probing over a region (white = min channel > 175, olive = g>=r-8 & g>b+2 &
+  50<L<175, sky = b>r+22) is the fast way to compare tree tone/area against the original
+  (f528 band: ref olive 6337 px (117,117,100) vs ours pre-change 18369 px (82,92,80); f553 right
+  column: ref olive 8713 px (133,127,115) vs ours 658 px).**
 - **s302: THREE.TorusGeometry (and any primitive) is centred on the ORIGIN - a deform that wants
   ring/sector angles must use the SOURCE vertex angle (atan2(V.y, V.x)) and add the offset only in
-  the output. Per-mesh screen boxes (out/t59/mesh-eval-594.js pattern) find this class of bug in
-  one probe; a whole mesh spanning only part of the expected screen region is the tell.**
+  the output. Per-mesh screen boxes (out/t59/mesh-eval-594.js pattern) find this class of bug.**
 - **s302: the steep map camera magnifies +z radially outward from the screen centre (perspective):
-  anything at z 8-9 on the map models floats off its surface on screen; sit map details at z just
-  above their local face (fat tube front ~8.8) and on the VISIBLE half of the band (a fat tube
-  hides anything below its centreline on the top arc, on its top face on the bottom arc).**
-- **s302: the wreath shape-gate margin is now wide (k 1.06-1.18); the old "dense re-measure at 534
-  AND 537 before any change" caution still applies to ANY wreath geometry change (use
-  out/wreath-box-eval2.js / out/t59/box-eval-many.js; a sparse eval misreads merged leaf tips), but
-  the 0.6897 floor is no longer close.**
-- **s302: dw sheets come from out/crop6.py <frame> over out/t54b/boxes.json; after a geometry change
-  patch that frame's wreath box from the dense eval or the crop window goes stale.**
-- **T58/s301: baseP (unprojectSnow of the FEET pixels) is NOT the S17 place constant (house z
-  20.6533 vs 20.449, stocking 15.5937 vs 15.423). mapOff deltas are anchored on mapBaseP and must
-  die to EXACTLY 0 by 546 or the 554->555 seam jumps. The per-key x compensation must be solved
-  exactly (bisection on the foot's screen x); the linear depth-ratio guess is ~40% off. Screen
-  rise per m of -z: house 40/53/60/79/88/98/101/94/88 px at 526/528/530/532/534/537/540/543/546,
-  stocking 16/25/26/36/44/55/63/68/68.**
+  sit map details at z just above their local face and on the VISIBLE half of a fat band.**
+- **s302: the wreath shape-gate margin is wide (k 1.06-1.18); still re-measure dense (out/t59/
+  box-eval-many.js) before ANY wreath geometry change; out/wreath-box-eval.js is sparse, MISLEADING.**
+- **s302: dw sheets come from out/crop6.py <frame> over out/t54b/boxes.json; patch that frame's
+  wreath box from the dense eval after a geometry change or the crop window goes stale.**
+- **T58/s301: baseP is NOT the S17 place constant; mapOff deltas die to EXACTLY 0 by 546; the
+  per-key x compensation is an exact screen-x bisection (the linear depth-ratio guess is ~40% off).
+  Screen rise per m of -z: house 40..101 px, stocking 16..68 px over 526..546.**
 - **T58/s300: placeMapThings rebuilds every map model from th.P each frame - a place track on a map
-  thing moves ONLY the hidden close-up parts; the foot lever is th.P (the mapOff hook in main.js,
-  before the placeMapThings call). th.u (size) stays at the init depth: moving P shrinks the screen
-  size ~1/d (house 534 -5.6%, inside the size gate at 99%).**
+  thing moves ONLY the hidden close-up parts; the foot lever is th.P (the mapOff hook in main.js).
+  th.u (size) stays at the init depth.**
 - **T58/s300: an in-page box probe MUST respect ancestor visibility (walk and return on !o.visible
-  like film.mjs MEASURE); THREE traverse() ignores it and measures hidden close-up parts
-  (out/t58/probe1.js is the bad pattern, probe2.js the good one).**
-- **T54/s299: the bauble map name is NOT mirrored - do not flip its u; the compressed end glyphs at
-  the +-48 deg wrap are the look (decisions.md s299).**
-- **T54/s299: hide-tests on map children are INVALID via .visible (setShown resets it every seek);
-  remove the mesh from the graph to test (out/bauble-id2-eval.js pattern).**
-- **T54/s298: setShown must stay per-mesh in BOTH directions and the house sign/pane rewrite must
-  stay AFTER the placeMapThings loop; the sits gate walks meshes of hidden groups (per-mesh
-  .visible only).**
-- **T54/s296: SHEET COLOURS LIE for brightness - the 6x original is blurred and glowing. Trust
-  readPixels probes for colour, sheets for shape/size only (the green-pixel mean probe over the
-  band region, as in s302, is the colour lever; the blurred sheet mean is not).**
+  like film.mjs MEASURE); THREE traverse() ignores it (out/t58/probe1.js bad, probe2.js good).**
+- **T54/s299: the bauble map name is NOT mirrored; the compressed end glyphs at the +-48 deg wrap
+  are the look. Hide-tests on map children are INVALID via .visible (setShown resets it); remove
+  the mesh from the graph to test.**
+- **T54/s298: setShown stays per-mesh in BOTH directions; the house sign/pane rewrite stays AFTER
+  the placeMapThings loop; the sits gate walks meshes of hidden groups.**
+- **T54/s296: SHEET COLOURS LIE for brightness (the 6x original is blurred and glowing) - trust
+  readPixels probes for colour, sheets for shape/size only.**
 - **T54/r187: no geometry.count getter - read geometry.attributes.position.count / index.count.**
 - **T54/paint: paint() applies bg() itself - callbacks return DISPLAY rgb (0-255). Merged vertex
   colours written by hand are the same linear values setColorAt used.**
-- **T54/mapthings: the group is a child of its named thing (matrix = inv(parent.matrixWorld)*M) but
-  the gate posts (small and big) are SCENE children. Text DataTexture rows are written backwards.
-  Half float. placeMapThings runs at the END of applyShot; it toggles the house panes AND the sign
-  at f594 (userData.panes / userData.sign). The big gate shows while tf < 543 (big.group child +
-  big.posts scene child with thingPart, posts.matrix = banner2027.matrixWorld); the small gates
-  from f543; banner2026 keeps its 3D body until f543; lips and contact spots are off on the map.
-  bevelText with width 0 derives the plane from the texture aspect.**
-- **T54/big gate: the cloth is 0.42 tall (Y0 1.15 Y1 1.57) - anything added must fit inside;
-  textMat is transparent (a black band means an opaque plane or a black cloth).**
+- **T54/mapthings: the group is a child of its named thing but the gate posts (small and big) are
+  SCENE children. Text DataTexture rows are written backwards. placeMapThings runs at the END of
+  applyShot; it toggles house panes AND the sign at f594. The big gate shows while tf < 543; the
+  small gates from f543; banner2026 keeps its 3D body until f543; lips and contact spots are off
+  on the map. bevelText with width 0 derives the plane from the texture aspect.**
+- **T54/big gate: the cloth is 0.42 tall (Y0 1.15 Y1 1.57); textMat is transparent.**
 - **T54/map trees: the cushion shade's floors (0.46/0.66 split) and the inner ring's 0.80 mul are
-  load-bearing; the spire needs 0.88 to read white; the needle fringe needs the middle length
-  range.**
+  load-bearing; the needle fringe's middle length range matters; s303 added the carpet and the
+  crown on top of them.**
 - **T53/banks: W stays CONSTANT 0.076; lumps swing 0.35..1.10 plus the 120/m term are HEIGHT-only;
   sin(pi v) profile; band at 0.006; aBase added after y *= uK; shadowSide BackSide; the banks
   discard z > uEndZ like the furrow - do not remove that clip.**
 - **T53: the stand-in material writes neither colour nor depth and carries thingPart; the disc
-  casts with shadowSide DoubleSide, the cone stays default. Map trees wear nosh: 1. The gates keep
-  their own cast until f543. The instanceColor tint lives on the snow and fir InstancedMeshes
-  only.**
+  casts with shadowSide DoubleSide. Map trees wear nosh: 1. The gates keep their own cast until
+  f543. The instanceColor tint lives on the snow and fir InstancedMeshes of the map look only.**
 - **T53/trail: vColor is vec4 (USE_COLOR_ALPHA) in one compiled furrow program - any fragment
   injection that touches vColor must cast vec3(vColor). The ground grain fade uses uBumpAmt,
   declared before the grain block in scene.js - keep the order.**
-- **T52: s0102bg groups must hide the OTHER shot's group every applyShot. Tree sy from top y and sx
-  from width are separate. The balls' emissive material is load-bearing. Hill vertex colours
+- **T52: s0102bg groups must hide the OTHER shot's group every applyShot. Tree sy from top y and
+  sx from width are separate. The balls' emissive material is load-bearing. Hill vertex colours
   rewritten every frame in view space - out of MAT_CACHE.**
 - **T52/solvers: solve-sky MUST run per shot (ONLY=Sxx); writeData's merge keeps blocks of shots
   NOT in SHOTS. ML/MR corners of S01/S02 are tree-covered -> unfitted -> ratio 1.0; do not "fix".**
@@ -183,8 +166,8 @@ reviews T19-T22 supersede them; close or re-score in that session's judgement).
   only at 526/531 and the things+house from 534 on; S17 house/stocking/wreath keys exist at 560/
   594 ([154,756,246,863] / [236,431,290,494] / [183,608,262,680]); the wreath keys stop at 594.**
 - **Tree model: spruce firTip/quarter/notch pin the CLOSE model; GEO_CACHE keyed variant|lightsOut
-  (geometry edits need reload); applyTreeShot scales the SHARED snowy/dark/glow/lit fir colours per
-  shot (map look is NOT in its list). The map geometry is seeded 809/811.**
+  (|skirt since s303; geometry edits need reload); applyTreeShot scales the SHARED snowy/dark/glow/
+  lit fir colours per shot (map AND eow are NOT in its list). The map geometry is seeded 809/811.**
 - **Wreath/bauble look residuals in decisions s203; greeting/stroke metric mask AREA/edges; trail lit
   ribbon narrow bright + wide DIM pair.**
 - **LIPS/RINGS keep out of measured groups; frustumCulled=false; uShadeCol shared handle; MOUNDs
@@ -198,7 +181,7 @@ reviews T19-T22 supersede them; close or re-score in that session's judgement).
 - **shadefill: every standard material under a root gets emissive fill (fillEm) + albedo cut; fillT 0
   kills fill; userData.nofill skips; idempotent; MeshBasicMaterial not filled; noCut keeps albedo;
   fillCol overrides hue at fillT luminance; shadeFill runs at init AFTER makeCapybara; fillMat
-  early-returns if emissive > 1e-4. NOTE: shadeFill is NOT run on the mapshadow group.**
+  early-returns if emissive > 1e-4. shadeFill is NOT run on the mapshadow group.**
 - **T43 stay drift 1 miss accepted; spray gate S01 f24/28/30 + S10 f345 levers CLOSED.**
 
 ## The solvers - scripts/solve-snow.mjs / solve-sky.mjs
@@ -212,21 +195,18 @@ reviews T19-T22 supersede them; close or re-score in that session's judgement).
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-t59-s302-{base,final}.log = 68/68 (s302). out/check-t58-s301-{base,final}.log = 68/68.
-- out/t59/: mesh-eval-594.js (PER-MESH screen boxes of the wreath - the collapse-finding probe),
-  box-eval-many.js / box-eval-dw.js (dense wreath box + aspect at 534..618), wreath-{553,594}.png
-  (mid-session ref|ours crops, pre-final-bows - stale for the bows, fine for the ring bug history).
-- out/wreath-box-eval2.js = the dense MEASURE-exact wreath box eval (USE THIS);
-  out/wreath-box-eval.js = sparse, MISLEADING; out/wreath-mesh-eval.js = per-mesh screen boxes at 534;
-  out/bauble-*-eval.js = the s299 mirror diagnosis probes (dead ends marked in decisions.md);
-  out/mapthings-wreath-s297.js = the superseded s297 wreath attempt.
+- out/check-t56-s303-{base,mid}.log = 68/68 (s303). out/check-t59-s302-{base,final}.log = 68/68.
+- out/t56/: band-528.png band-532.png (ref above / ours below 2x), r553-4x.png (ref left / ours
+  right 3x, right column x 560-720 y 40-520) - the T56 look sheets.
+- out/t59/: mesh-eval-594.js (PER-MESH screen boxes - the collapse-finding probe), box-eval-many.js
+  / box-eval-dw.js (dense wreath box + aspect at 534..618); out/wreath-box-eval2.js = the dense
+  MEASURE-exact wreath box eval (USE THIS); out/wreath-box-eval.js sparse, MISLEADING.
 - out/crop6.py <frame> = rebuilds out/t54b/dw{frame}{A,B,C}.png from shots/still/0{frame}.jpg +
   reference/frames/{frame}.jpg + out/t54b/boxes.json (patch the box first if geometry moved).
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(
   618/30, { samples: 1 }); ... })()" --t 20.6` (ALWAYS seek first in the same eval; readPixels y
-  flipped; THREE comes from window.__dbg.THREE and must be declared inside the eval; JPEG stills can
-  differ from live reads by chroma artifacts; a SECOND WebGLRenderer inside the page works for
-  isolated renders - out/bauble-isolate-eval.js).
+  flipped; THREE from window.__dbg.THREE declared inside the eval; JPEG stills differ from live
+  reads by chroma artifacts; a SECOND WebGLRenderer inside the page works for isolated renders).
 - Side-by-side composites: PIL paste original (0,0) + still (w,0); pairs in one png read in a
   single tool call; 4x/6x edge crops upscaled LANCZOS (NEAREST for pixel truth).
 - STILL FILES ARE ZERO-PADDED (shots/still/0618.jpg) while reference/frames are NOT (618.jpg).
@@ -249,28 +229,29 @@ reviews T19-T22 supersede them; close or re-score in that session's judgement).
 
 ## Failed / closed levers (do not retry blind)
 
-- s302 (T59): the torus clump deform with the CY-shifted ring angle - CLOSED (the collapse bug);
-  bows at z 7.5-9 or at the band centreline - CLOSED (float off the ring / swallowed by the face);
-  long outward cones - CLOSED (spiky fringe with sky gaps); judging the wreath from sheets whose
-  boxes.json entry predates the geometry - re-patch and re-sheet first.
-- s301 (T58): the linear depth-ratio x compensation - closed, replaced by the exact screen-x
-  bisection per key; anchoring mapOff on the S17 place constants - closed (0.2 m seam jump);
-  a second magnitude iteration - not needed.
+- s303 (T56): per-instance tint alone for the end row - closed WITHOUT trying (a tint cannot cut
+  the fir AREA, probed 3x); the map look for the end row - closed at s291 (loses the cone
+  silhouette from the side); the firIn lathe as coat at 0.70*rad - closed (hidden behind the fir
+  roofs from the side; the coat only works at 1.02*rad); the paraboloid dome tip - closed (read as
+  a smooth cone knob anyway; the crown cushion replaced it but the top-tier cushions still stick
+  out - that is the open residual).
+- s302 (T59): the torus clump deform with the CY-shifted ring angle - CLOSED (collapse bug);
+  bows at z 7.5-9 or at the band centreline - CLOSED; long outward cones - CLOSED (spiky fringe);
+  judging the wreath from sheets whose boxes.json entry predates the geometry - re-patch first.
+- s301 (T58): the linear depth-ratio x compensation - closed, replaced by exact screen-x bisection;
+  anchoring mapOff on the S17 place constants - closed (0.2 m seam jump).
 - s300 (T58): camera pos/look retune at 526-540; world -Y offset on the presents; uniform ridge
   raise in the house map model; the groove as a camera fiducial; gating the house show before 534.
 - s299: the bauble u-flip - closed WITHOUT trying; the house show gate - closed; in-page hide-tests
-  via .visible on map children - closed.
-- s298: the shape gate box with a sparse vertex eval - closed; the un-damped clump torus - closed.
-- s297: wreath clump/mottle/top-face-cone attempts as a look fix - the REAL fix was the deform bug;
-  judging frames from stills that predate the code change - closed.
-- s296: wreath lower-half leaves; z-bias +4 / D.z +0.3 / +6 lift - closed. s296: sheet colour reads
-  for brightness - closed.
-- s295: house board unlit colour - task-table pale kept; the 2px magenta speck = JPEG chroma; closed.
-- s294: the house lattice as one 78-long box per line; the slope topUp - closed.
-- s293: the flat text plane upside down before the row-flip - closed; do not simplify back.
-- s292: the end row with look "map" - reverted; the needle lengths outside 0.035-0.15 - closed.
-- s291: the bank's W five-waves-per-metre lateral wander - closed. s290: vec3(vColor) cast -
-  mandatory. s289: T52 residuals ACCEPTED.
+  via .visible on map children - closed. s298: the shape gate box with a sparse vertex eval -
+  closed; the un-damped clump torus - closed. s297: wreath clump/mottle/top-face-cone attempts as a
+  look fix - the REAL fix was the deform bug; judging frames from stills that predate the code
+  change - closed. s296: wreath lower-half leaves; z-bias +4 / D.z +0.3 / +6 lift - closed.
+  s295: house board unlit colour - task-table pale kept; the 2px magenta speck = JPEG chroma.
+  s294: the house lattice as one 78-long box per line; the slope topUp - closed. s293: the flat text
+  plane upside down before the row-flip - closed. s292: the end row with look "map" - reverted;
+  needle lengths outside 0.035-0.15 - closed. s291: the bank's W five-waves-per-metre lateral
+  wander - closed. s290: vec3(vColor) cast - mandatory. s289: T52 residuals ACCEPTED.
 - s288: a backdrop group left visible over the next shot - fixed by hiding the other group every
   applyShot; do not optimize it away. s287: the s286 furrow invisible from loft winding - closed.
 - s285: hex lit colours cannot reach (255,254,237) through post ACES; the T30 extruded stocking
