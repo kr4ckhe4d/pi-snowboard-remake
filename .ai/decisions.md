@@ -5690,3 +5690,28 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   blur-652.png) is NOT in the recipe. The colour gate has no colour cells at S16/S17 frames (keys.json
   560-674 carry boxes only), so the shared S16/S17 light line can be warmed/lightened without touching
   colour; verify with backdrop + map gates. Left for after the recipe items if context allows.
+
+## Session 306 (T55 closed)
+
+- The s305 film.js COMP_FRAG wrote `gl_FragColor = vec4(c, 1.0)` after the power lift and DROPPED the
+  srgb() encode the old line carried inside it: linear light straight to an sRGB canvas, the whole
+  film dark (17 of 69 gates failing at the start of s306, backdrop/skin/black/shade/alike/portrait
+  all "too dark"). Bisected by checking out the file pairs (old film+main bright, new film+main dark,
+  the uR line off still dark, the pow line not the cause) until the shader body was read line by line.
+  Fixed: srgb(max(c,0)) then the T55 power lift; at uR=0 that is the old line bit for bit. LESSON: the
+  "bit-identical at uR=0" claim in a handoff is a claim, not a fact - render one cheap frame of another
+  shot (f9) before trusting it; `still f9 --samples 4` + a PIL pixel probe against reference/frames is
+  the fastest tripwire (reference/frames IS zero-padded: 009.jpg).
+- GREETING subtitle: the ink box measured off reference/frames/660.jpg (green mask g>r+18, g>b+8) is
+  x 173-543, y 679-714 - the task's "capitals 680-706" leaves out the y/p descenders; the plane and
+  the crop carry the whole ink. The crop bug itself: out.height took the PICTURE box height (28) from
+  a 4x canvas, a 7 px strip of the capitals.
+- T55 closed [x] with three residuals logged as T64 instead of chased blind: (1) the spark grain at
+  k>0 reads ~1.5-2x the original's brightness/size and scatters a metre off the line - the recipe's
+  literal numbers (strength .25+.75 r^1.6 with r a free random, uBlurK x4.4 at k=1, .030-.062 m sizes
+  through a R=7.5 disc) produce it; (2) the band centre clips to white where the original keeps gold
+  (core+glow+wide additive sum over 1 before ACES); (3) the map snow's shade blue (s305's note, the
+  shared S16/S17 light line, colour gate blind there). None of the three moves a gate.
+- rightside (the 27 December rule) fails on board/body/s0102 lathes/scenery windings: the rule text
+  says T60-T62 repair it and it is no fault of any other task; left failing, pass set otherwise
+  identical to out/check-s305-base.log (68 gates).

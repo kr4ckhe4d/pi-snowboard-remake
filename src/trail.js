@@ -28,15 +28,16 @@ const TRAIL_LIGHT = [
   [593, 0.728], [595, 0.778], [597, 0.872], [599, 1], [601, 1], [603, 1],
 ];
 // the eight names: box in pixels of the resting camera, first/last frame of the ramp in
+// T55: the boxes are the LETTERS alone (the glow grows past them on the plane)
 const LABELS = [
-  { text: "Qwen3.5", box: [210, 203, 310, 228], from: 558, to: 562 },
-  { text: "Qwen3.6", box: [414, 288, 514, 313], from: 566, to: 570 },
-  { text: "Qwen3.7", box: [179, 368, 279, 393], from: 574, to: 579 },
-  { text: "Qwen3.8-Max", box: [414, 450, 570, 474], from: 580, to: 585 },
-  { text: "Qwen3.8-27B", box: [127, 540, 280, 565], from: 587, to: 591 },
-  { text: "Qwen3.8-Flash", box: [411, 634, 580, 660], from: 595, to: 600 },
-  { text: "Qwen4-Max", box: [130, 725, 268, 748], from: 602, to: 606 },
-  { text: "Qwen4-35B-A3B", box: [410, 810, 587, 834], from: 608, to: 612 },
+  { text: "Qwen3.5", box: [211, 205, 308, 224], from: 558, to: 562 },
+  { text: "Qwen3.6", box: [416, 290, 512, 309], from: 566, to: 570 },
+  { text: "Qwen3.7", box: [181, 370, 276, 388], from: 574, to: 579 },
+  { text: "Qwen3.8-Max", box: [416, 452, 567, 470], from: 580, to: 585 },
+  { text: "Qwen3.8-27B", box: [129, 542, 278, 561], from: 587, to: 591 },
+  { text: "Qwen3.8-Flash", box: [413, 636, 578, 654], from: 595, to: 600 },
+  { text: "Qwen4-Max", box: [131, 727, 267, 745], from: 602, to: 606 },
+  { text: "Qwen4-35B-A3B", box: [412, 813, 585, 831], from: 608, to: 612 },
 ];
 const FADE_OUT = [628, 634];
 // T18e: the ten soft stars - x y in the resting picture and the frame they appear (over 4 frames)
@@ -448,7 +449,8 @@ function litRibbon(path, halfW, y, color, fall, order) {
   const pos = new Float32Array(N * 2 * 3), aS = new Float32Array(N * 2), aSide = new Float32Array(N * 2);
   const idx = [];
   for (let i = 0; i < N; i++) {
-    const a0 = pts[Math.max(0, i - 1)], a1 = pts[Math.min(N - 1, i + 1)];
+    // T55: the direction from four steps before and after, so the bends stay smooth
+    const a0 = pts[Math.max(0, i - 4)], a1 = pts[Math.min(N - 1, i + 4)];
     let tx = a1.x - a0.x, tz = a1.z - a0.z;
     const tl = Math.hypot(tx, tz) || 1e-6;
     tx /= tl; tz /= tl;
@@ -489,13 +491,17 @@ function litRibbon(path, halfW, y, color, fall, order) {
   return mesh;
 }
 
-// ---- points (sparks): size in metres through the live focal, alpha from aS/uShare
+// ---- points (sparks, beads): size in metres through the live focal, alpha from aS/uShare
+// T55: the tint runs from aTint (0 warm near the line to 1 white far off it), the blur lifts
+// the whole cloud by uBlurK, and uK is the bead's own rise (the sparks carry their strength
+// in aPhase instead)
 const PT_VERT = (alphaExpr) => `
-attribute float aS; attribute float aPhase; attribute float aSize;
-uniform float uShare; uniform float uTime; uniform float uFocal; uniform float uEndZ;
-varying float vA; varying vec3 vWPos;
+attribute float aS; attribute float aPhase; attribute float aSize; attribute float aTint;
+uniform float uShare; uniform float uTime; uniform float uFocal; uniform float uEndZ; uniform float uK;
+varying float vA; varying vec3 vWPos; varying float vTint;
 void main() {
   vWPos = position;
+  vTint = aTint;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   float lit = 1.0 - smoothstep(uShare - 0.03, uShare + 0.03, aS);
   vA = lit * (${alphaExpr});
@@ -504,28 +510,31 @@ void main() {
 }
 `;
 const PT_FRAG = `
-uniform vec3 uColor; uniform float uEndZ; varying float vA; varying vec3 vWPos;
+uniform vec3 uColA; uniform vec3 uColB; uniform vec3 uBlurK; uniform float uEndZ;
+varying float vA; varying vec3 vWPos; varying float vTint;
 void main() {
   if (vWPos.z > uEndZ) discard;
   float r = length(gl_PointCoord - 0.5) * 2.0;
   float a = (1.0 - smoothstep(0.25, 1.0, r)) * vA;
   if (a < 0.004) discard;
-  gl_FragColor = vec4(uColor * a, 1.0);
+  gl_FragColor = vec4(mix(uColA, uColB, vTint) * uBlurK * a, 1.0);
 }
 `;
 
-function pointCloud(positions, aS, aPhase, aSize, color, alphaExpr, order) {
+function pointCloud(positions, aS, aPhase, aSize, aTint, colA, colB, alphaExpr, order) {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   g.setAttribute("aS", new THREE.Float32BufferAttribute(aS, 1));
   g.setAttribute("aPhase", new THREE.Float32BufferAttribute(aPhase, 1));
   g.setAttribute("aSize", new THREE.Float32BufferAttribute(aSize, 1));
+  g.setAttribute("aTint", new THREE.Float32BufferAttribute(aTint, 1));
   const mat = new THREE.ShaderMaterial({
     vertexShader: PT_VERT(alphaExpr), fragmentShader: PT_FRAG,
     uniforms: {
       uShare: { value: 0 }, uTime: { value: 0 }, uFocal: { value: 1719 },
-      uEndZ: { value: 28.4 },
-      uColor: { value: new THREE.Color(...color) },
+      uEndZ: { value: 28.4 }, uK: { value: 0 },
+      uColA: { value: new THREE.Color(...colA) }, uColB: { value: new THREE.Color(...colB) },
+      uBlurK: { value: new THREE.Vector3(1, 1, 1) },
     },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   });
@@ -535,18 +544,19 @@ function pointCloud(positions, aS, aPhase, aSize, color, alphaExpr, order) {
   return pts;
 }
 
-// T18e: 2100 sparks close to the light. 78 of 100 at 0.02 + 0.20 r^1.3 from its middle, the
-// others at 0.2 + 0.55 r^1.5, left and right, y 0.04; 12 of 100 of them bigger
+// T55: 1950 sparks. 64 of 100 lie .05 to .25 m from the line evenly (.030 to .052 m large),
+// the rest .25 + .95 r^1.1 m out (.036 to .062 m); each has a strength of its own,
+// .25 + .75 r^1.6; warm (1 .88 .68) under .35 m from the line, white (1 1.15 1.5) from there
 function buildSparks(path) {
   const { pts } = path;
-  const P = [], S = [], PH = [], SZ = [];
-  const rng = makeRng(2100);
-  for (let i = 0; i < 2100; i++) {
+  const P = [], S = [], PH = [], SZ = [], TN = [];
+  const rng = makeRng(1950);
+  for (let i = 0; i < 1950; i++) {
     const s = rng.next();
     const idx = Math.min(pts.length - 1, Math.round(s * (pts.length - 1)));
-    const near = rng.next() < 0.78;
+    const near = rng.next() < 0.64;
     const r = rng.next();
-    const d = near ? 0.02 + 0.20 * Math.pow(r, 1.3) : 0.2 + 0.55 * Math.pow(r, 1.5);
+    const d = near ? 0.05 + 0.20 * r : 0.25 + 0.95 * Math.pow(r, 1.1);
     const a0 = pts[Math.max(0, idx - 1)], a1 = pts[Math.min(pts.length - 1, idx + 1)];
     let tx = a1.x - a0.x, tz = a1.z - a0.z;
     const tl = Math.hypot(tx, tz) || 1e-6;
@@ -555,12 +565,113 @@ function buildSparks(path) {
     const lat = side * d;
     P.push(pts[idx].x - tz * lat, 0.04, pts[idx].z + tx * lat);
     S.push(s);
-    PH.push(rng.next() * Math.PI * 2);
-    const big = rng.next() < 0.12;
-    SZ.push(big ? 0.075 + 0.03 * rng.next() : 0.028 + 0.035 * rng.next());
+    PH.push(0.25 + 0.75 * Math.pow(rng.next(), 1.6));
+    SZ.push(near ? 0.030 + 0.022 * rng.next() : 0.036 + 0.026 * rng.next());
+    TN.push(d < 0.35 ? 0 : 1);
   }
-  return pointCloud(P, S, PH, SZ, [2.7, 1.9, 1.25],
-    "0.45 + 0.55 * pow(max(0.0, sin(3.0 * uTime + aPhase)), 2.0)", 4);
+  return pointCloud(P, S, PH, SZ, TN,
+    [2.7, 1.9, 1.25].map(c => c * 1.0).map((c, i) => c * [1, 0.88, 0.68][i]),
+    [2.7, 1.9, 1.25].map((c, i) => c * [1, 1.15, 1.5][i]),
+    "aPhase", 4);
+}
+
+// T55: 150 beads of light on the line from its beginning to the gate (z <= LIGHT_END), at even
+// distances a little shaken, .035 to .08 m mostly small, (2.6 1.7 .85) x k
+function buildBeads(path) {
+  const { pts } = path;
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1]));
+  let end = pts.length - 1;
+  for (let i = 1; i < pts.length; i++) if (pts[i].z > LIGHT_END) { end = i - 1; break; }
+  const P = [], S = [], PH = [], SZ = [], TN = [];
+  const rng = makeRng(150);
+  const N = 150;
+  for (let j = 0; j < N; j++) {
+    const target = (cum[end] * (j + 0.5)) / N + (rng.next() - 0.5) * 0.05;
+    let i = 1;
+    while (i < end && cum[i] < target) i++;
+    const f = (target - cum[i - 1]) / Math.max(1e-6, cum[i] - cum[i - 1]);
+    const x = pts[i - 1].x + (pts[i].x - pts[i - 1].x) * f;
+    const z = pts[i - 1].z + (pts[i].z - pts[i - 1].z) * f;
+    const a0 = pts[Math.max(0, i - 1)], a1 = pts[Math.min(pts.length - 1, i + 1)];
+    let tx = a1.x - a0.x, tz = a1.z - a0.z;
+    const tl = Math.hypot(tx, tz) || 1e-6;
+    tx /= tl; tz /= tl;
+    const lat = (rng.next() - 0.5) * 0.05;
+    P.push(x - tz * lat, 0.05, z + tx * lat);
+    S.push(i / (pts.length - 1));
+    PH.push(0);
+    const r = rng.next();
+    SZ.push(0.035 + 0.045 * Math.pow(r, 2.5));
+    TN.push(0);
+  }
+  return pointCloud(P, S, PH, SZ, TN, [2.6, 1.7, 0.85], [2.6, 1.7, 0.85], "uK", 4);
+}
+
+// T55: the strings of small lights in the trees, added to the picture over everything: a bright
+// core about 5 px with a faint glow of 9 px, (1 .58 .24) x 2.6; four groups come up in order
+// across their ramp; from 634 they grow (1 + 1.3 k u_i), u_i 2.6 about every third
+const STRING_GROUPS = [
+  { from: 558, to: 565, pts: [[75, 51], [82, 56], [89, 63], [94, 71], [97, 80], [99, 89], [45, 127], [54, 130], [61, 132], [71, 129], [78, 126], [86, 120], [336, 7], [342, 16], [343, 24], [336, 34], [290, 63], [299, 66], [307, 66], [315, 64], [324, 61], [332, 56], [574, 82], [583, 87], [613, 73], [620, 79], [632, 80], [659, 190], [666, 196], [673, 202], [679, 210], [686, 215], [687, 226]] },
+  { from: 566, to: 572, pts: [[53, 306], [60, 310], [66, 317], [71, 325], [74, 334], [76, 343], [22, 379], [31, 383], [39, 384], [48, 382], [56, 378], [63, 373]] },
+  { from: 574, to: 581, pts: [[659, 434], [669, 467], [660, 472], [651, 476], [652, 555], [650, 562], [644, 566], [638, 568], [647, 600], [22, 605], [12, 601]] },
+  { from: 587, to: 594, pts: [[25, 697], [20, 705], [15, 711], [12, 721], [5, 726], [65, 690], [73, 695], [79, 702], [85, 710], [88, 719], [89, 729], [35, 766], [42, 770], [50, 771], [59, 770], [68, 766], [76, 761], [624, 988], [619, 992], [611, 996], [602, 998], [593, 997], [584, 994]] },
+];
+const STR_VERT = `
+attribute float aFrom; attribute float aU; attribute float aSize;
+uniform float uFrame; uniform float uFocal; uniform float uK;
+varying float vA;
+void main() {
+  vA = smoothstep(aFrom - 0.5, aFrom + 1.5, uFrame);
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  gl_PointSize = uFocal * aSize * (1.0 + 1.3 * uK * aU) / max(0.1, -mv.z);
+  gl_Position = projectionMatrix * mv;
+}
+`;
+const STR_FRAG = `
+uniform vec3 uColor; varying float vA;
+void main() {
+  if (vA < 0.004) discard;
+  float r = length(gl_PointCoord - 0.5) * 2.0;
+  if (r > 1.0) discard;
+  float core = exp(-9.0 * pow(r * 1.8, 2.0));
+  float glow = 0.35 * exp(-3.0 * r * r);
+  float a = (core + glow) * vA;
+  if (a < 0.004) discard;
+  gl_FragColor = vec4(uColor * a, 1.0);
+}
+`;
+
+function buildStringLights() {
+  const cam = restCamera();
+  const focal = (H / 2) / Math.tan((CAM_FOV * Math.PI) / 360);
+  const P = [], FR = [], U = [], SZ = [];
+  const rng = makeRng(5580);
+  STRING_GROUPS.forEach((G, gi) => {
+    G.pts.forEach(([x, y], j) => {
+      const w = unprojectSnow(cam, x, y);
+      const dist = Math.hypot(w.x - CAM_POS[0], w.y - CAM_POS[1], w.z - CAM_POS[2]);
+      P.push(w.x, 0.06, w.z);
+      FR.push(G.from + ((G.to - G.from) * j) / Math.max(1, G.pts.length - 1));
+      U.push(j % 3 === 0 ? 2.6 : 0.22 + 0.5 * rng.next());
+      SZ.push((9 * dist) / focal); // a 9 px glow in the resting picture
+      void gi;
+    });
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute("aFrom", new THREE.Float32BufferAttribute(FR, 1));
+  g.setAttribute("aU", new THREE.Float32BufferAttribute(U, 1));
+  g.setAttribute("aSize", new THREE.Float32BufferAttribute(SZ, 1));
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: STR_VERT, fragmentShader: STR_FRAG,
+    uniforms: { uFrame: { value: 0 }, uFocal: { value: 1719 }, uK: { value: 0 }, uColor: { value: new THREE.Color(1, 0.58, 0.24).multiplyScalar(2.6) } },
+    transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+  });
+  const pts = new THREE.Points(g, mat);
+  pts.frustumCulled = false;
+  pts.renderOrder = 7;
+  return pts;
 }
 
 // ---- T18e: the ten stars. Eight thin rays, four long and four short (0.65), over a round glow
@@ -580,25 +691,27 @@ void main() {
   gl_Position = projectionMatrix * mv;
 }
 `;
+// T55: one flat colour (1.9 1.75 .5); r runs 0 in the middle to 1 at 32 px; the strength is
+// .4 x (1.5 exp(-9 r) + .55 exp(-9 r^2)) + .5 exp(-9 r) + .8 x rays, each ray
+// .55 exp(-420 q^2) exp(-4.2 a / l), l 1 for the upright and level rays, .5 for the slanting
 const STAR_FRAG = `
 uniform vec3 uColor; varying float vA;
 void main() {
   vec2 p = (gl_PointCoord - 0.5) * 2.0;
   float r = length(p);
   if (r > 1.0 || vA < 0.004) discard;
-  float glow = exp(-r * 5.0);
   float rays = 0.0;
   for (int i = 0; i < 8; i++) {
     float ang = float(i) * 0.7853981634;
-    float len = mod(float(i), 2.0) < 0.5 ? 1.0 : 0.65;
+    float l = mod(float(i), 2.0) < 0.5 ? 1.0 : 0.5;
     vec2 d = vec2(cos(ang), sin(ang));
-    float al = abs(dot(p, d)), pe = abs(dot(p, vec2(-d.y, d.x)));
-    rays += exp(-pe * pe * 120.0) * exp(-al / len * 4.5);
+    float a = abs(dot(p, d)), q = dot(p, vec2(-d.y, d.x));
+    rays += 0.55 * exp(-420.0 * q * q) * exp(-4.2 * a / l);
   }
-  vec3 c = mix(vec3(1.0, 1.0, 0.80), vec3(0.94, 0.88, 0.51), smoothstep(0.0, 0.9, r));
-  float a = (glow * 0.4 + exp(-r * 9.0) * 0.5 + rays * 0.8) * vA;
+  float st = 0.4 * (1.5 * exp(-9.0 * r) + 0.55 * exp(-9.0 * r * r)) + 0.5 * exp(-9.0 * r) + 0.8 * rays;
+  float a = st * vA;
   if (a < 0.004) discard;
-  gl_FragColor = vec4(uColor * c * a, 1.0);
+  gl_FragColor = vec4(uColor * a, 1.0);
 }
 `;
 
@@ -622,8 +735,8 @@ function buildStars() {
   g.setAttribute("aSize", new THREE.Float32BufferAttribute(SZ, 1));
   const mat = new THREE.ShaderMaterial({
     vertexShader: STAR_VERT, fragmentShader: STAR_FRAG,
-    uniforms: { uFrame: { value: 0 }, uFocal: { value: 1719 }, uColor: { value: new THREE.Color(1.9, 1.75, 1.0) } },
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uFrame: { value: 0 }, uFocal: { value: 1719 }, uColor: { value: new THREE.Color(1.9, 1.75, 0.5) } },
+    transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
   });
   const pts = new THREE.Points(g, mat);
   pts.frustumCulled = false;
@@ -698,7 +811,7 @@ function buildLabels() {
       new THREE.PlaneGeometry(worldW, worldH),
       new THREE.MeshBasicMaterial({
         map: tex, transparent: true, opacity: 0,
-        color: new THREE.Color(1.55, 1.38, 0.84),
+        color: new THREE.Color(1.62, 1.36, 0.86),
         toneMapped: false, depthWrite: false, side: THREE.DoubleSide,
       }),
     );
@@ -726,15 +839,18 @@ export function makeTrail() {
   const group = new THREE.Group();
   const gpath = extendPath(path, 4.6);
   const furrow = buildFurrow(gpath);
-  // T18e: the light in the furrow, three ribbons: core half width 0.045 (1 0.78 0.50) x1.6,
-  // glow 0.12 (1 0.62 0.22) x1.3, wide glow 0.28 (1 0.50 0.17) x0.42; falling off as before
-  const core = litRibbon(gpath, 0.045, 0.05, [1, 0.78, 0.50].map(c => c * 1.6), 0.7, 3);
-  const glow = litRibbon(gpath, 0.12, 0.06, [1, 0.62, 0.22].map(c => c * 1.3), 3.2, 3);
-  const wide = litRibbon(gpath, 0.28, 0.055, [1, 0.50, 0.17].map(c => c * 0.42), 1.7, 2);
+  // T55: the light in the furrow, three ribbons: core half width 0.045 (1.6 1.25 .8) falling
+  // .7, glow 0.12 (1.3 .806 .286) falling 3.2, wide 0.36 (1 .52 .17) x .55 falling 1.4; from
+  // 634 the core cools to (1.04 .75 .40) and the glow to .8 of itself
+  const core = litRibbon(gpath, 0.045, 0.05, [1.6, 1.25, 0.8], 0.7, 3);
+  const glow = litRibbon(gpath, 0.12, 0.06, [1.3, 0.806, 0.286], 3.2, 3);
+  const wide = litRibbon(gpath, 0.36, 0.055, [1, 0.52, 0.17].map(c => c * 0.55), 1.4, 2);
   const sparks = buildSparks(gpath);
+  const beads = buildBeads(gpath);
   const stars = buildStars();
+  const strings = buildStringLights();
   const banks = buildBanks(gpath);
-  group.add(furrow, core, glow, wide, sparks, stars, ...banks);
+  group.add(furrow, core, glow, wide, sparks, beads, stars, strings, ...banks);
   group.visible = false;
   let labels = null;
   const labelGroup = new THREE.Group();
@@ -758,14 +874,26 @@ export function makeTrail() {
     const lightEnd = tf >= 550 ? LIGHT_END : endZ;
     const share = trailShare(tf);
     const focal = (H / 2) / Math.tan((camera.fov * Math.PI) / 360);
-    for (const m of [core, glow, wide]) {
+    // T55: k rises 0 to 1 over 634-640: the core cools, the glow dims, the beads rise, the
+    // sparks and the string lights swell in the defocus
+    const kb = Math.min(1, Math.max(0, (tf - 634) / 6));
+    for (const m of [core, glow, wide, beads]) {
       m.material.uniforms.uShare.value = share;
       m.material.uniforms.uEndZ.value = lightEnd;
     }
+    core.material.uniforms.uColor.value.set(
+      1.6 + (1.04 - 1.6) * kb, 1.25 + (0.75 - 1.25) * kb, 0.8 + (0.40 - 0.8) * kb);
+    glow.material.uniforms.uColor.value.set(
+      1.3 * (1 - 0.2 * kb), 0.806 * (1 - 0.2 * kb), 0.286 * (1 - 0.2 * kb));
+    beads.material.uniforms.uK.value = kb;
     sparks.material.uniforms.uShare.value = share;
     sparks.material.uniforms.uTime.value = tf / 30;
     sparks.material.uniforms.uFocal.value = focal;
     sparks.material.uniforms.uEndZ.value = lightEnd;
+    sparks.material.uniforms.uBlurK.value.set(1 + 3.4 * kb, 1 + 2.4 * kb, 1 + 1.3 * kb);
+    strings.material.uniforms.uFrame.value = tf;
+    strings.material.uniforms.uFocal.value = focal;
+    strings.material.uniforms.uK.value = kb;
     stars.material.uniforms.uFrame.value = tf;
     stars.material.uniforms.uFocal.value = focal;
     if (!labels) {
