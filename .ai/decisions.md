@@ -2744,3 +2744,24 @@ final fix commit).
 - Did NOT touch the dark-look snow (it is dark and carries the trees-gate share; lightening it to
   #8d8794 would drop trees back to 3 misses). The "black lumps" it causes are inside black's 3-point
   allowance (S02 rider, not trees).
+
+## T15y (session 147) - the legs/jacket round, first pass
+- The torso group scales about the hips and the neck mark sits at the collar: with that mapping the
+  collar-to-head length (reach()[4]) stays EXACTLY constant (torsoEff - 0.225*sj = torsoW - 0.225), so the
+  neck gate's c never moves; k (reach()[3]) drops to ~0.85*nm at full compression, inside the 0.7 squash
+  floor. The proportional mapping (torsoEff = torsoW*sj) would double the hip rise but push k to 0.74*nm and
+  q0 to ~0.83 hw - rejected for the build gate's 1.05 floor.
+- The feet misses that remain are NOT fixed by jacket length alone: at the deep frames (f126/134/239/342/345)
+  the hip sits 0.05-0.12 above the boot middle and the hem lands AT or BELOW the boot top, so the jacket skirt
+  silhouettes over the boots from any camera; at f357 (spin, board rolled 47 deg) the TROUSER stub covers the
+  boots (bootCoverl 0.41). Raising legMin to clear the hem pushes the stage-4 head slide further along the ray
+  (the head is pinned to the camera ray) and moves the picture - rejected without a re-solve.
+- The full check's new lean/slope/there/touch/face fails appeared together with an EXTERNAL tool update
+  (a84cb63 added `there` and `touch`; 5e02dcd reshuffled tasks) mid-session: the baseline log (check-t15y-base)
+  predates it. Two candidate causes are unseparated: (a) the stage-4 head slide (Lmin now legMin+torsoEff) moves
+  the jacket axis u and the body origin O, and the chest rule's phi>TOE_MAX board half-flip is sensitive to O -
+  a flip that fires/not-fires differently moves lean/slope/there/touch; (b) the new tool's own misses on the
+  old render. Next session MUST run one check with capybara.js reverted (git show a3202b4^:src/models/capybara.js)
+  to split them before touching anything else.
+- scripts/feet-gate.js (97 key frames, the gate's own FEET pixel logic + reach()) runs in ~60 s vs a 4-min
+  check and reproduced the gate's feet numbers; scripts/feet-occ.js splits boot/trouser occlusion by body part.

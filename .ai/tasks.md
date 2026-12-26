@@ -1599,7 +1599,15 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     behind it (x260 to x320). At f493 and f494 the original has him at x148 and x72, then he comes back at f497.
   Done when: `check` passes `touch`, `there`, `slope`, `lean`, `ground`, `boots`, `place`, `between`, `front`, `seen`, `steady`, `face`, `portrait` and
   `player`; `strip S01`, `compare S04 S06` and `still f21 f84 f138 f300 f393 --samples 16` looked at with one question: does anything hover?
-- [ ] **T15y He stands on his legs.** (added from outside the loop by Claude) New line `feet`: in 21 of 97 key frames (f114 to f134, f239, f342
+- [~] **T15y He stands on his legs.** (added from outside the loop by Claude) NOTE session 147 PARTIAL: torso group
+  (everything but head/legs) scales about the hips; `body.userData.neck` + `body.userData.legs` added; jacket zip
+  teeth + 0.09 hw puller, cords 0.2 hw with metal ends, 40 deg pocket zips 0.16 hw with pullers; unifyRider
+  compresses legs->0.5, jacket->0.74 (+3% wider), legs->0.2, then head slide. Fast replica scripts/feet-gate.js:
+  feet misses 21->8 (cap 7), neck gate clean (c constant). Full check r1 (out/check-t15y-r1.log, NEW tool a84cb63
+  with `there`/`touch` lines): feet 11/96 still FAIL; NEW fails lean/slope/there/touch/face(7) - cascade from the
+  stage-4 head slide into the chest rule's board half-flip, NOT yet separated from the new tool's own misses.
+  Left: separate tool-vs-change fails, trouser bulge for the b misses (126/134), f204/f333/f342/f345/f357 look,
+  gaze re-solve at f126/f134, done-when sheets. New line `feet`: in 21 of 97 key frames (f114 to f134, f239, f342
   to f361, f444 to f463) the jacket hangs down over the boots, he looks like an egg on a board. In the original both boots can be seen
   in every one, with a strip of trousers above them, because in a crouch he bends forward and the jacket gets shorter.
   - In `unifyRider`, where the way from the boots to the head is too short for straight legs, do it in this order: fold the legs to 0.5 of
