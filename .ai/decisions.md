@@ -2519,3 +2519,28 @@ final fix commit).
   mismatch is the ray rig's head placement, handed to T15w, not solved here.
 - session 134: head keeps place AND world orientation during the follow tilt (`_uq4` captured before
   the tilt) - tilting the head with the body cost the skin gate (cheek median 13 apart) in run1.
+
+## Session 135 (T15w, head solve)
+
+- Added `window.__rig = { modules, rider }` in src/main.js (same debug-handle pattern as __fx/__trail):
+  the head solve patches mod.rider.headNod/headTurn/headTilt and re-seeks, so it refines on the REAL
+  pipeline (camera, unifyRider, ground trick, box walk all exactly what `check` measures) instead of
+  an analytical replica of the rig.
+- Rewrote scripts/solve-head.mjs around three rig facts verified exact in-page at f120: (1) the head's
+  world rotation is B * hq with B = rootWorldQuat * root.userData.baseQuat (the boot-line/ray basis
+  captured before the chest turn), NOT the body quaternion the old solve assumed; (2) the face marker
+  is not straight ahead - its offset from the head centre is w = faceMark.position - cHead; (3) the
+  head pivots about its middle, so markerWorld = X + sT * (B*hq) * w with sT the head's world scale
+  (root build x riderScale) - the old solve's sphere was centred on the head origin with radius |m|.
+- The marker equation has several discrete (nod, turn) branches (ray meets the marker sphere at two
+  roots and the roll about the face axis moves on); f345 and f510 sit on branches whose nearest seed
+  satisfies the T place but faces away or misses the tilt. Added a branch scan retry: coarse turn
+  grid with a 1-D Newton on nod, scored by facing, reachable tilt (three z probes) and head
+  uprightness, the two best re-solved in full. The tilt scan went to +-1.5 rad with the wrapped
+  difference (f102 needs z 0.97 for tilt 4; +-0.7 could not reach it), and a best-keeping joint
+  3-equation Newton (marker x, y, screen tilt) polishes - it must recompute the target from the box
+  it just measured: a fixed target from an older box silently converges 27 px off (f510).
+- Result typed into all 15 shots: face PASS 85/85 (was 27 fails), portrait 13.2 -> 11.6, goggles
+  3 -> 1 miss, posture 2 -> 1, neck 3 -> 4 (limit 5), no new failing line (out/check-t15w-s135-run1.log).
+- Portrait 11.6 vs 11.2 and the rider gate 14/85 are NOT solve work: portrait needs the face
+  geometry (T15w2), rider needs the build/headLift size rounds (T15w's remaining clause).

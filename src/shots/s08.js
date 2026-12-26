@@ -45,9 +45,9 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[212, 0.1945], [222, 0.2846], [231, 0.1421], [239, 0.136]]),
-    headTurn: track([[212, 2.1984], [222, 2.3347], [231, 1.9825], [239, 1.6588]]),
-    headTilt: track([[212, 0.04], [222, 0.2], [231, 0.06], [239, 0.06]]),
+    headNod: track([[212, -0.4778], [222, 0.3372], [231, 0.4377], [239, 0.3556]]),
+    headTurn: track([[212, 2.2592], [222, 2.2359], [231, 1.8666], [239, 1.5178]]),
+    headTilt: track([[212, -0.093], [222, 0.1689], [231, 0.1915], [239, 0.1381]]),
     // T09: the right arm reaches out and touches the stocking cuff (222-234), the left
     // arm balances out left; both open again at 239
     // T09 session 28: 212/239 the right mitten is folded at the chest (pitch ~-0.9), 222/231 it

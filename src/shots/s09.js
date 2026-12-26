@@ -64,9 +64,9 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[240, 0.2563], [249, 0.156], [258, 0.1868], [264, 0.2709]]),
-    headTurn: track([[240, 1.107], [249, 0.7451], [258, 0.7444], [264, 0.7093]]),
-    headTilt: track([[240, 0.06], [249, -0.04], [258, -0.12], [264, -0.18]]),
+    headNod: track([[240, 0.6988], [249, 0.1978], [258, -0.4101], [264, -0.4551]]),
+    headTurn: track([[240, 1.0428], [249, 0.7301], [258, 0.9081], [264, 1.0172]]),
+    headTilt: track([[240, 0.15], [249, -0.0964], [258, -0.3368], [264, -0.4472]]),
     // face towards the camera on the sheet at every key (front, front-right at 264): the fitter
     // cannot see facing, so it is locked (fitLock) and typed by eye
     yaw: track([[240, -0.3], [249, -0.1], [258, 0], [264, 0.3], [272, 0.5]]),

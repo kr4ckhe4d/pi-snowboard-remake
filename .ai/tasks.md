@@ -1380,7 +1380,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   looked at: top deck at f90 and f348 as in the original. Residual: at f348-350 the remake's body
   rolls with the board (27 deg) while the original stays upright - the ray rig's head placement tilts
   the whole upper body there; T15w owns that (its done-when covers face/portrait/posture).
-- [ ] **T15w The head: his face, its size and where he looks.** (added from outside the loop by Claude) The eye goes to his face
+- [~] **T15w The head: his face, its size and where he looks.** (added from outside the loop by Claude) The eye goes to his face
   first and nothing measured it until now. New line `portrait`: the head is scaled to its own box and compared with the
   original's cell by cell; you have 13.4, the trial 10.3, wanted 11.2. `face` is stricter (the T within 0.13 of the head box, 15
   degrees, at most a third of a shot may miss it) and so is `rider` (x0.86 to x1.16). hw = the head's width from cup to cup.
@@ -1415,6 +1415,45 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   jacket-over-chin). Residual it inherits: at f348-350 the ray rig tilts the whole upper body ~27-48
   deg while the original stays upright (reference 347/348/350) - the head-on-ray placement is the
   cause; fix it inside unifyRider's head derivation without moving the head's screen place.
+  NOTE session 135: PARTIAL - the gaze solve was REBUILT and landed: `scripts/solve-head.mjs` now
+  runs the REAL pipeline (patches mod.rider's head channels through the new `window.__rig` handle,
+  re-seeks, measures with the tool's own walk) on the rig's actual math - head world rotation =
+  B * hq with B = rootWorldQuat * root.userData.baseQuat (boot-line basis, NOT the chest frame),
+  marker offset w = faceMark.position - cHead (the T is not straight ahead), head pivots about its
+  MIDDLE (markerWorld = X + sT * (B*hq) * w, sT = root build x riderScale). All three verified
+  exact in-page. Analytical seed + damped Newton on (marker x, y) + wrapped +-1.5 tilt scan +
+  best-keeping joint 3-equation Newton (x, y, tilt) + a branch scan retry when a frame fails the
+  gate (the marker equation has several discrete (nod, turn) branches; f345/f510 needed it).
+  Typed into all 15 shots: `check` face PASS 85/85 (was 27 fails), portrait 13.2 -> 11.6 (13 over
+  14.5, was 26), goggles 3 -> 1 miss, posture 2 -> 1, no new failing line (out/check-t15w-s135-run1.log).
+  LEFT: the size/height rounds (build / headLift per key frame, then re-solve gaze) for the rider
+  gate (14/85 fails), and the geometry work split into T15w2 (portrait 11.6 vs 11.2).
+- [ ] **T15w2 The head's geometry: the wider face, the chin slide, the upright spin body.** (split
+  of T15w session 135; the solve/typing part of T15w is done, this is the model-and-rig part)
+  - Face proportions at f120, percent of the head box x from the left y from the top (task text):
+    hood opening x13-88 y17-99 rounded square, widest at y50-78 at 0.72-0.75 hw (yours 0.55: the
+    face sphere is 0.87 scaled in x and the hood rim torus 0.132/0.026 - widen both, keep the box
+    inside the ear cups so the rider gate does not move); hood a thin soft rim x8-93 top y7; muzzle
+    x33-73 y47-97 hardly darker than the cheeks; eyes #4f4644 bars 0.10 hw long 0.035 thick at
+    +-0.225 hw, 0.17 hw above the T crossbar, inner ends 12-15 deg lower (yours 0.07 too high);
+    ears x14-27/x73-86 y10-24 lighter inside; tuft x41-59 y1-8.
+  - Goggles x11-91 y29-59: upper edge dips to y37 mid, lower rises to y46 over the nose, ends
+    round and high (y36-52); thin pale rim, almost clear lens; follows the wider face. The goggles
+    gate (1 miss at 357) and the lens gate must stay passing.
+  - Jacket-over-chin (24 of 84 key frames, original never): in unifyRider where head and board are
+    closer than the shortest legs, slide the head to the NEAR side (towards the camera) unless the
+    jacket would then lean more than 60 deg from the board's upright; let the legs fold to a fifth
+    of their length instead of a half (legMin factor 0.5 -> 0.2 in unifyRider and bridgeLegs' tuck).
+  - The f348-350 residual from session 134: at the S10 spin the ray rig tilts the whole upper body
+    ~27-48 deg while the original stays upright; fix inside unifyRider's head derivation (the head
+    on the ray through the fitted place) WITHOUT moving the head's screen place; re-probe q2 at
+    346-360 after (any change to u or X moves q2); do NOT narrow the follow window.
+  - Portrait is the gate this part owns: 11.6 now, 11.2 wanted, at most 9 frames over 14.5 (13 now:
+    455/463/459 S13, 348 S10, 32/39 S02, 192/204 S07, 339/342 S10, 240 S09, 134 S05, 454 S12).
+    Skin (12) and face (85/85) must stay passing; the head box width feeds the rider gate.
+  Done when: `check` passes `portrait` and the T15w list it shares (face, rider after the size
+  rounds, goggles, lens, skin, legs, posture, stance, place, size, lean); `compare S05 S06 S10 S13
+  --zoom rider` looked at: whole face visible, no jacket over the chin.
 - [ ] **T15x Mittens, boots and the top of the board.** (added from outside the loop by Claude) These bullets of T15q had no number
   and were left out. hw = the head's width.
   - Mittens: the rounded ends of the sleeves in the jacket's own colour, 0.17 hw wide (`build` measures them now: 0.13 to 0.23; yours

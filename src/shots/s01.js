@@ -66,9 +66,9 @@ export default {
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the
     // head box, level (the tilt the gate reads) and looking where the original's looks
-    headNod: track([[0, 0.3393], [9, 0.4871], [21, 0.3859], [31, 0.2036]]),
-    headTurn: track([[0, -1.3953], [9, -1.4255], [21, -1.399], [31, -1.3463]]),
-    headTilt: track([[0, -0.1], [9, -0.1], [21, -0.1], [31, -0.1]]),
+    headNod: track([[0, 0.2698], [9, 0.1173], [21, 0.3287], [31, 0.1264]]),
+    headTurn: track([[0, -1.3779], [9, -1.3647], [21, -1.3891], [31, -1.3328]]),
+    headTilt: track([[0, -0.0929], [9, -0.0159], [21, -0.05], [31, -0.05]]),
     // T09: the start-gate rider reads ~1.25x the measured world height (the original starts
     // small under the banner); scale the body per shot and lift the board to keep the boots on
     riderScale: track([[0, 0.85], [31, 0.85]]),

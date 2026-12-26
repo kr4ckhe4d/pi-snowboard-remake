@@ -174,6 +174,9 @@ for (const name of ["banner2026", "banner2027"]) {
   extras.wreath = p;
 }
 const modules = new Map(SHOT_MODULES.map(m => [m.id, m]));
+// T15w: debug handle for the tool's eval - the head solve patches mod.rider's head channels and
+// re-seeks the real pipeline (same pattern as __fx / __trail)
+window.__rig = { modules, rider };
 
 // T04: shadows. Everything opaque casts and receives; transparent bits (goggles, label texts)
 // do not cast. The backdrop banks and hills only receive.
