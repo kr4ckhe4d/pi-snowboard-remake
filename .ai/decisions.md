@@ -5254,3 +5254,15 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   a 40-px detail). Done-when frames f9/f39/f40 (tall+pads), f84 (short), f426 (wide, no trouser bag
   above the hem), f459/f487 (cap range) looked at: smooth jacket, no trousers above the hem,
   straps and soles present.
+
+## s283 (T45 recon, partial)
+- Task pick: the file-order rule governs (s253 precedent); T15n2/T18 are stale [~] parents
+  (s~4846) and not pickable; the first [ ] in file order with deps met is T45 (the head). T51's
+  "after T49 and T50" is satisfied but T51 is later in the file than T45/T46.
+- The head's local box middle measured in-page TODAY is y 0.0045 (box -0.207..0.216; the -0.207
+  bottom is the hoodRim tube), NOT the task text's 0.0125 (26-Dec stale). The placement pins the
+  box middle (main.js pose table subtracts cHead; unifyRider aims it), so the new head is lifted
+  at init in code to 0.0045 (HEAD_LIFT exported, updateNeckTube's ball constants shifted by it)
+  instead of the task's literal +0.0134.
+- No code written this session (context ran out mid-recon); the full implementation plan is in
+  .ai/handoff.md.
