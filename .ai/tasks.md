@@ -1759,6 +1759,14 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   Residual polish (not required, both inside the miss budget): S01's shade b (likely S01/S02 warm
   light = T15n2) and S05's edge hardness + quarter overshoot (handoff step 3 lever).
 - [~] **T15n2 The light: sky colours, S02, pines tones, the colour mean.** (split off T15n, session 156)
+  NOTE session 164 PARTIAL, NO src kept (all four s163 quick levers proven dead, reverted; tree = 4eaf469):
+  (1) S12 "6 mesh misses" are a raycast MISATTRIBUTION (decorCache raycast is blind to INSTANCED trees;
+  the dark occluder is the crest-wall TREE, hills sit below the horizon) - removing the hills was neutral.
+  (2) S09 sx shrink dropped trees dark% 16.0->10.1 < 11.6 need (breaks the passing trees gate) for 1 miss.
+  (3) S03/S10 sky (top,hor) fits no improvement (sky-low is 60-85% top, hor diluted). (4) snow-tone is
+  shade-PLACEMENT (shade covers sunlit snow), not albedo (SNOW_COLOR already #ded5d7). Backdrop 93 stays;
+  <=71 not reachable by quick levers; colour worst f526 18.9 is T15r's. Next: try steepening the shared
+  sky gradient reach (sky.js) so pale hor shows at sky-low (the 55 sky-tone block), else re-scope. See handoff.
   NOTE session 163 PARTIAL: start check 16/61 = exactly the baseline fail set (trees 2/13, things 11/12,
   cloth, black, forest 3/14 all PASS). Backdrop 98 -> 93 (probe): S04 9 -> 4 by pushing its whole wall
   back to the horizon (z -16..-30, left hill removed, right hill (8,-33), giant windowed f[78,104]);

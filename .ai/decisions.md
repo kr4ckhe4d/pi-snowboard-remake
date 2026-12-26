@@ -3058,3 +3058,25 @@ final fix commit).
   discrete spruces like the original sheet shows.
 - s163 skyfit --fit-hor printed extrapolated hors (#0000ff, #ffffff, #9099a6) on shots with few
   low-d.y points: never apply its hex without sanity checks; probe-verify every sky change.
+
+## session 164 (T15n2, four dead ends confirmed, no src kept)
+- s164 S12 "6 mesh misses" are a RAYCAST MISATTRIBUTION: the decorCache raycast is blind to
+  INSTANCED trees (sees only non-instanced decor meshes), so tree-covered pixels reported the hill
+  mesh behind. Removing the three far hills was backdrop/colour/trees NEUTRAL (hills sit below the
+  horizon in the steep S12 cameras; the dark occluder at f426 (548,152) is the dark crest-wall TREE).
+  Reverted. Do NOT chase S12 hills again.
+- s164 S09 sx shrink (0.9->0.5-0.55 on the six covering trees) dropped trees dark% 16.0->10.1, BELOW
+  the 11.6 need (S09 is not one of the 2 allowed misses S01/S03) and gained only 1 backdrop. Reverted.
+  The S09 wall density is LOCKED by the trees gate; its 9 misses are stuck unless the gate budget moves.
+- s164 S03/S10 sky (top,hor) fits gave NO improvement: the gradient smoothstep(0,0.12,d.y) makes
+  sky-low 60-85% TOP, so brightening/warming hor is diluted (S10 sky-low stayed d~25-29); S03 fit made
+  51 worse. Reverted. Per-shot constant (top,hor) cannot fit S10 (pale-warm low + deep-blue high in one
+  shot) nor S03 (51 vs 60-72 opposite).
+- s164 snow-tone (34, the biggest tractable block): SNOW_COLOR is already warm #ded5d7; the cool-violet
+  cast on mid/far snow is the SHADE (sky-light-only) covering snow the original leaves sunlit = a
+  shade-PLACEMENT problem (T15n/T15o), not albedo; moving shade blobs risks the passing shade gate
+  (2/14, cap 3) and 5 points run the opposite way (mine brighter). Not a quick lever.
+- s164 PROMISING untried lever for the 55 sky-tone misses: steepen the shared sky gradient reach
+  (smoothstep 0->~0.06 instead of 0->0.12) or make it per-shot, so a pale-warm hor actually shows at
+  sky-low (d.y 0.05-0.10) while sky-high (d.y>0.12) stays pure top. Shared sky.js change: re-verify
+  every shot's sky after, it invalidates the s160 per-shot top/hor tuning.
