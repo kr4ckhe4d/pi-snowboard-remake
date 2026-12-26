@@ -3928,3 +3928,23 @@ final fix commit).
   mechanism itself now matches spray.jpg (fine grains + thin haze, no discs): replica 14 -> 7.
 - Built scripts/t29-spray.py + out/t29-measure.js (extracted MEASURE) because the check has no
   subset mode and CLOTH=1 only prints counts from a full 5-min run.
+
+## session 205 (T29)
+- 24/28/30 spray residual: chose a limited (b) from the s204 options - S01 left wall tree gets
+  `dark: true` plus two low dark spruces (s0.5, nosh) at (1.34,-11.4) and (-1.0,-11.44) covering
+  the right and middle clusters; replica 22/28/24 -> 8/12/10, gate 17/18/17 -> 5/2/4. Rejected
+  (a) accept at zero margin and (c) darken S01 snow (would not reach the L threshold and risks
+  shade/soft). The s204 note said prefer (b) if gate counts > 14 - they were (17/18/17), so (b) it is.
+- 168/169 accepted as the allowed spray misses (2 <= sprayMiss 3): their cells are a shade/brightness
+  residual on the pitch-up camera band of S06 (my open snow 92-95 vs the original's plume-hazed
+  85-88 at y760-880) plus ground-projected burst speckle at y905-990; adding spray there RAISES L,
+  so it cannot be fixed spray-side. Do not reopen without shade work in S06.
+- trail glow/wide trade-off OPEN: glow fall 0.8 -> wide 22 / glow 4.7; fall 3.4 -> wide 14 (cap) /
+  glow 1.9 (floor 3 fails). Next attempt: intermediate fall (~2.0-2.6) plus a brighter glow colour
+  or a second mid-width ribbon so rings 2-12 stay >= far+3 while the half-max stays <= 14 px
+  (original 8). Measure with scripts/t15r-map.py (gained wide+stroke this session; matches the
+  gate text exactly on wide/stroke). Unresolved: an inline ring-median table for orig 618 showed
+  flat b* (~7.2) contradicting the replica's glow orig 5.0 - trust the replica and the gate.
+- greeting: stroke width is per line now; a THICKER halo made line 1 worse (12.19 -> 15.78 at
+  lw 12) because the gate metric is mask area / edges; lw 3 gives x1.07. Line 2: no stroke and
+  weight 500 gives x0.68 (thin is fine, there is no lower bound).

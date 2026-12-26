@@ -1,84 +1,56 @@
 # Handoff
 
-## Current state (session 204 end)
+## Current state (session 205 end)
 
 **T29 (shadows, spray, jacket, map) is [~] PARTIAL - the only open task; everything else is [x]
 except T15o (skyline, unreachable) and T15n2 (colour, blocked) and T17/T18-T22 (not started,
-later parts).** Commits this session: b064ef8 (T15z ticked [x], docs-only), 6a7b934 (T29 cloth),
-a0012c3 (T29 spray partial + replica tooling).
+later parts).** Commits this session: d0ab296 (spray fixes + S01 decor), 1d5591d (soft 0.5 +
+map wip + replica wide/stroke + stills).
 
-- **T15z ticked [x]**: children done, run3 gates (smooth/behind/extra/track/front/seen/things) all
-  PASS in out/check-t15t-s202-run3.log, tree unchanged since -> no re-run needed.
-- **T29 cloth DONE** (6a7b934): main.js S02 jacket emissive #4a3644@0.42 -> **#34394e@0.45**
-  (desaturated navy). Replica scripts/t15n2-cloth.py (gained frame 39 in FRAMES; its probe
-  positions merged into out/t15n2-cloth-pos.json): f39 6.1 / f49 1.2 apart (limit clothClose 7),
-  19-frame jacket median 7.5 -> 6.8 (limit 13). Five measured render points fitted the per-channel
-  gains: pure #23215b@0.42 renders #06015d (24.7 - too dark/blue), warm #4a3644 was the old fail.
-- **T29 spray PARTIAL** (a0012c3): effects.js spray-window puffs now capped size 0.06 / op 0.16
-  (were 0.14/0.32), grains 0.055 -> 0.028; burst soft pass capped size 0.09 / op 0.16 / n 55
-  (were w.size 0.2-0.24 / op 0.28-0.4 / n 90-180), burst powder 0.045/0.7 -> 0.032/0.55;
-  s01 mist size 0.8/op 0.12/n 70/life 45 -> 0.24/0.05/120/30; s10 glitter op 1.0/n 1500/size 0.04/
-  life 26 -> 0.6/1200/0.032/18; s15 crumbs size 0.05/op 0.9 -> 0.034/0.65.
-  Replica **scripts/t29-spray.py** (NEW, calibrated: its counts run +2..+9 over the gate's;
-  needs shots/still/NNNN.jpg at --samples 4 for the 20 SPRAY frames + out/t29-spray-boxes.json
-  (my per-frame boxes, dumped with out/t29-measure.js - the extracted MEASURE probe, eval per
-  frame at t=f/30) + keys.json near-frame boxes; gate fails at n > 14, cap 3 frames):
-  fail frames 14 -> **7**: 24:22 28:28 30:24 168:23 169:34 512:23 514:22; 345-351, 363, 153/154,
-  190/196, 232, 375, 110 all pass now (348/351 are 0).
-- **Remaining spray work (next session, in this order)**:
-  1. **168/169** (S06 burst f167): the scatter grains (gb pass: edge*1.8, lat*2.2, turb 1.4)
-     form a wide white streak right of the take-off (cells x540-720 y760-860, x400-520 y920-940);
-     the original is a compact soft plume under the board (out/t29-band-168.jpg shows it).
-     Narrow it: s06.js burst push/lat/turb down and/or effects.js gb edge 1.8 -> 1.2, lat 2.2 -> 1.4.
-  2. **512/514** (S15): spray grains extrapolate BACKWARD from the AIRBORNE anchor during the
-     fly-past, so they sit in the sky/horizon band (x520-680 y680-720) plus a snow band
-     (x160-440 y800-840). Fix: give the s15.js spray window `ground: true` (like its crumbs) so
-     particles emit at the snow path, and narrow lat/turb; re-render f512 f514 + replica.
-  3. **24/28/30**: NOT spray any more - the bad cells are decor/colour residuals: the original
-     has dark spruce at the picture edges y560-620 (orig L 20-60) where mine has open bright snow
-     (mine L 90-94, d +36..+54), and a shade band at x680 y860-900 (orig 67/73, mine 86/87).
-     Options: (a) accept - after 1+2 the remaining fails are exactly 3 = the sprayMiss cap, zero
-     margin (gate would see ~14-22 there; replica bias +2..+9); (b) add static S01 decor spruce at
-     the left/right edges for the whole shot (stay-safe; then re-check forest/skyline/soft/backdrop);
-     (c) darken S01 ground snow (snow 1.0 -> ~0.94) so the +4.5..+19.6 cells fall under L 87 -
-     risks the shade and soft gates (both read S01 shade lightness). Decide with the replica after
-     1+2; prefer (b) if (a) shows any gate count > 14.
-- **T29 soft NOT started**: film.js lines ~115-126 set sun/sky shadow maps. Outside trial:
-  `sun.shadow.intensity = 0.5` -> 12 fail frames (cap softMiss 10), colour mean -0.2. If still
-  >10 add `sky.shadow.intensity = 0.5` (the bad cells need b* < -5 and the sky light is the blue
-  one). Measure with `CLOTH=1 node tools/film.mjs check` - it prints per-frame soft counts
-  ("f:n") AND spray counts AND verifies cloth in the same 5-min run. Watch: touch (contact shade
-  is the ground shader, unaffected by shadow.intensity - keep it), trees (if it fails after,
-  darken needles not snow), shade, backdrop, black.
-- **T29 map NOT started**: two sub-items. (a) lit trail 22 px wide at half brightness (limit
-  mapLine 14; original 8 at f618, 18 at f640) -> thin bright line + faint peach glow (gate wants
-  glow >= 3, gold >= 10.5, groove <= 12, shade <= 0.17) + single sparks; files src/trail.js (537
-  lines), src/shots/s17.js. (b) greeting strokes too fat at f660 (subtitle 9.5 vs 4.7, title 12.1
-  vs 9.1, limit x1.25): the 7-wide `strokeText` outline in src/greeting.js (97 lines) is the
-  cause; the gate's stroke() masks crimson (a*>28, L<48) and green (a*<-9, L<62) and measures
-  n/(0.395*edges).
-- **T29 Done-when still owed**: full check passes soft, spray, cloth, map, touch, shade, trees,
+- **spray gate PASSES** (out/check-t29-s205-run1.log, CLOTH=1): 2 of 20 frames over the 14-field
+  cap - 168:17, 169:29 - inside sprayMiss 3. 24:5 28:2 30:4 512:13 514:11 all pass. The two misses
+  are ACCEPTED (decisions s205): they are a shade/brightness residual on S06's pitch-up band
+  (my open snow 92-95 vs the original's plume-hazed 85-88 at y760-880) plus ground-projected burst
+  speckle at y905-990; spray-side changes cannot fix them (adding plume raises L).
+- **cloth PASSES** (jacket #33367a vs #2b2e6d, medians of 19 key frames).
+- **soft APPLIED but NOT verified**: film.js `sun.shadow.intensity = 0.5` (after normalBias).
+  Outside trial predicted 12 fail frames vs cap softMiss 10 and colour mean -0.2. Baseline
+  per-frame soft counts (pre-change, run1 log, the line `0:0 9:6 21:6 ...`): frames >= 8 are
+  57:29 60:44 66:14 78:23 84:22 90:31 96:57 119:12 135:55 138:25 144:19 150:14 186:18 315:66
+  321:18 339:24 342:20 345:17 372:12 454:12 455:21 459:21 463:12 (+72:10 212:8 231:8 239:10
+  483:8 487:14 ...) = 32 over. If the 0.5 run still shows > 10, add `sky.shadow.intensity = 0.5`
+  (the blue light; bad cells need b* < -5) and re-measure. Watch touch (contact shade is the
+  ground shader, unaffected) and trees (if it fails, darken needles not snow).
+- **map HALF done**: greeting strokes FIXED (replica x1.07 line 1, x0.68 line 2; was x1.34/x2.00)
+  via src/greeting.js per-line `stroke` (line 1 lw 3, line 2 lw 0 + weight 500). Trail: glow fall
+  0.8 -> 3.4 gave wide 22 -> 14 (cap 14, ZERO margin) but glow 4.7 -> 1.9 UNDER the floor 3 -
+  OPEN trade-off (decisions s205): try fall ~2.0-2.6 with a brighter glow colour (x1.8 -> x2.2+)
+  or a second mid-width ribbon, so rings 2-12 stay >= far+3 while half-max <= 14 (original 8).
+  Measure with `python3 scripts/t15r-map.py --map 618` / `--map 660` after `still f560 f618 f660
+  --samples 4`. Other map numbers have margin: shade 9.0% (cap 17), groove -3.8 (cap 12), gold
+  17.0 (floor 10.5), fine ratio 660 0.77 (want 0.7-1.5).
+- **Done-when still owed**: full check passes soft, spray, cloth, map, touch, shade, trees,
   backdrop, player (skyline + colour stay the allowed pre-existing fails); compare S01 S02 S06
-  S10 + stills f24 f40 f168 f349 f513 f618 f660 --samples 16 looked at.
+  S10 + stills f24 f40 f168 f349 f513 f618 f660 --samples 16 looked at. None looked at yet this
+  session.
 
-## The measurement loop for T29 (new this session)
+## The measurement loop for T29
 
-- `python3 scripts/t29-spray.py [frames...]` - spray replica (white() logic, BOX downscale,
-  merged my+near-key boxes). Inputs: shots/still/NNNN.jpg (--samples 4, re-render after ANY fx
-  change), out/t29-spray-boxes.json (re-dump with out/t29-dump.sh if rider geometry moves),
-  keys.json. Gate column printed for calibration; replica bias +2..+9.
-- `out/t29-measure.js` = MEASURE extracted from tools/film.mjs (W/H/OBJECTS substituted);
-  `node tools/film.mjs eval "$(cat out/t29-measure.js)" --t <f/30>` dumps my boxes at frame f.
-- `CLOTH=1 node tools/film.mjs check` prints soft and spray per-frame counts - the authoritative
-  iteration loop for soft/spray/cloth (one 5-min run, ~240-600 s foreground timeout 600).
-- `python3 scripts/t15n2-cloth.py [--part jacket]` - cloth replica (now 19 frames incl. 39).
-- Diagnostic crops: out/t29-cmp-<f>.jpg (full-frame pairs), out/t29-band-<f>.jpg (y500-1000 crop,
-  original left / mine right) - regenerate with the inline PIL snippets in decisions s204.
+- `python3 scripts/t29-spray.py [frames...]` - spray replica; inputs shots/still/NNNN.jpg
+  (--samples 4, re-render after ANY fx change), out/t29-spray-boxes.json, keys.json. Bias +2..+9
+  over the gate (at 168 it over-counted by ~9).
+- `python3 scripts/t15r-map.py [--map 618|--map 660|--fur]` - map replica, NOW with `wide` and
+  `stroke` lines (added s205); matches the gate text exactly on wide/stroke.
+- `CLOTH=1 node tools/film.mjs check` - authoritative; prints per-frame soft counts and spray
+  counts and verifies cloth in one run (foreground, timeout 600).
+- `node tools/film.mjs still fN fN --samples 4` writes shots/still/NNNN.jpg.
+- Diagnostic crops: out/t29-band-<f>.jpg, out/t29-zoom*.jpg (inline PIL snippets in decisions s204/s205).
+- Per-cell bad-cell dump for spray: inline python in decisions s204/s205 notes (white() logic).
 
 ## Carry-forward gotchas (still apply)
 
 - film.mjs `lettering()` crops MY frame at MY label mesh's projected box; glyph share must stay
-  ~0.8+ of the canvas width (tag aspect cap); keep other geometry out of the tag's projected box.
+  ~0.8+ of the canvas width; keep other geometry out of the tag's projected box.
 - alike: per thing MEDIAN Lab over whole-frame cells with a 2-cell shift inside the OUTLINE
   silhouette, at most 2 of 8 may miss (bell 13.4 / wreath 10.8 are the accepted misses). things:
   11/12. labels PASS x0.51. behind 1/62 (S12 banner2026 f399 accepted, do NOT re-solve).
@@ -100,35 +72,43 @@ a0012c3 (T29 spray partial + replica tooling).
 - Board Euler YXZ; boot toes along board LOCAL Z; board LENGTH = LOCAL X; grazing cameras:
   vertical world motion ~240px/m. S07 TURN budget minimal-turn chain; S08 232/234 ground misses.
 - TWO other sessions may run film.mjs against copies AND commit here: never run two checks at
-  once (`pgrep -fx "node tools/film.mjs check"`), verify logs with ps before trusting; re-read
+  once (`pgrep -fx "node tools/film.mjs check"`), verify logs with ps before trusting; a check
+  started by another session may run in a COPY and write no files here (s205: one did); re-read
   git log at start; start Chrome only through tools/film.mjs; never kill by name.
 - reference/ is UNTRACKED (68M); keys.json frames are 720x1280 PORTRAIT; `absent` = [[banner2027,
   488,496]]; reference/frames NNN.jpg (3 digits), stills shots/still/NNNN.jpg (4 digits).
-- Offline gate replicas exist for: t15n2-*.py, t15r-map.py, t15r2-*.py, t28-*.py, notch-probe.js,
-  t15o-*.py, forest-loop.py, t15za-*.py, t15zb-*.py, t15t-alike.py, t15t-things.py, t15t-grid.py,
-  t29-spray.py (new). /tmp/letters.py disagrees with the gate - do not use.
+- Offline gate replicas: t15n2-*.py, t15r-map.py (+wide/stroke s205), t15r2-*.py, t28-*.py,
+  notch-probe.js, t15o-*.py, forest-loop.py, t15za-*.py, t15zb-*.py, t15t-alike.py,
+  t15t-things.py, t15t-grid.py, t29-spray.py. /tmp/letters.py disagrees with the gate - do not use.
+- S01 decor is LOAD-BEARING for the spray gate now: the dark-look left wall tree
+  (-2.7,-12.5) and the two s0.5 dark spruces at (1.34,-11.4) and (-1.0,-11.44) cover the gate's
+  right/middle clusters; removing them puts 24/28/30 back over the cap. Keep their tops below
+  the banner (y~490) and under the existing silhouettes (skyline).
+- Greeting/stroke metric is mask AREA / edges: a thicker strokeText halo makes line 1 WORSE;
+  thinner or no halo makes it better. Line 2 has no lower bound (x0.68 fine).
+- Trail lit ribbon: wide = half-max width of the additive cross-section; glow = mean b* of rings
+  2..12 minus ring 32. Fall exponent trades them against each other (0.8: 22/4.7; 3.4: 14/1.9).
 
 ## Blocked / not to re-prove (carry forward)
 
 - S12 banner2026 f399 (9% off) accepted permanent residual of `behind`; T15o `skyline` UNREACHABLE;
-  T15n2 `colour` (mean 11.0 vs 10) BLOCKED behind T19/T29 - both stay allowed fails in any check.
+  T15n2 `colour` (mean 10.9-11.0 vs 10) BLOCKED behind T19/T29 - both stay allowed fails in any check.
 - S03 skyline unreachable; S12 mid-row push-back committed; decor tree rows load-bearing;
   f452-454 S12 tail gap intentional.
 - Stocking cuff luminance + S08 default sun + multiplier 1.4 + knit fill pair load-bearing for
   labels/things; raised S08/S10 sun not retryable without a label-safe fix.
 - Wreath/bauble/snowman look residuals are written in decisions s203 (T15t closed, do not reopen).
+- 168/169 spray misses accepted (decisions s205); 24/28/30 fixed by S01 decor (do not revert).
 - T15t residuals and label-gate gotchas: see decisions s200-s203.
 
 ## What the next session does
 
-1. Run `node tools/film.mjs check` once FIRST to fix the starting state (nothing ran this session
-   after a0012c3; expect fail set = cloth? NO - cloth is fixed in src but UNVERIFIED at the gate;
-   expect soft/spray/map/skyline/colour failing, cloth possibly passing now).
-2. Spray: fix 168/169 (narrow the S06 burst scatter), 512/514 (s15 spray ground:true + narrower),
-   then 24/28/30 by the decision in "Remaining spray work" (a/b/c). Iterate with
-   scripts/t29-spray.py (re-render the 20 stills + re-dump boxes if geometry moved).
-3. Soft: film.js sun.shadow.intensity 0.5 (+ sky 0.5 if needed); verify with CLOTH=1 check.
-4. Map: trail width + greeting stroke (src/trail.js, src/greeting.js, src/shots/s17.js).
-5. Full check (timeout 600): Done-when lines soft/spray/cloth/map/touch/shade/trees/backdrop/
+1. `pgrep -fx "node tools/film.mjs check"` (a parallel session may be running one), then
+   `CLOTH=1 node tools/film.mjs check > out/check-t29-s205-run2.log 2>&1` (timeout 600): reads
+   the soft per-frame counts with sun.shadow.intensity 0.5 and re-confirms spray/cloth.
+2. If soft still > 10 frames: add `sky.shadow.intensity = 0.5` in film.js next to the sun one,
+   re-run; then verify touch/trees/backdrop lines did not flip.
+3. Map: fix the glow/wide trade-off (decisions s205 recipe), re-render f560 f618 f660, replica.
+4. Full check (timeout 600): Done-when lines soft/spray/cloth/map/touch/shade/trees/backdrop/
    player PASS, skyline/colour the only fails; then look at compare S01 S02 S06 S10 and the seven
    stills --samples 16; tick T29; rewrite this handoff; commit; task_complete.
