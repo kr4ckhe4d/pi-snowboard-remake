@@ -180,11 +180,11 @@ float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
   // width at its place and direction - inside the snow is multiplied by a dark violet, outside
   // that fades with the distance from the rectangle; in a jump the whole patch fades with the
   // board's height (uBoardRect.z, 1 on the snow, gone at 0.45). Each thing gets one dark spot at
-  // its foot moved 0.35 of its height towards the camera (the camera is so low that five pixels
-  // are a quarter of a unit on the snow), a wide core (0.85 h, 1.0 - s219: 0.92 left the ring's
-  // lit inner band brighter than the dip it covers, touch) with a long faint tail
-  // (1.6 h, 0.08) so the touch gate's near band below the box lands on the dark part. Both are
-  // a pure function of the world position, so the film stays a pure function of time
+  // its foot, strength 0.6 with ONE term of reach 0.45 h and no long tail (T30: the old 0.85 h
+  // core + 1.6 h tail left a patch as wide as the thing, which reads as the shadow of something
+  // that hovers; the thin dark line now lives on the ring's vertex colours, and this spot only
+  // shades the snow right at the foot). Both are a pure function of the world position, so the
+  // film stays a pure function of time
   {
     float cb = 0.0, ct = 0.0;
     if (uBoardRect.w > 0.5) {
@@ -199,7 +199,7 @@ float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
       if (th.w < 0.5) continue;
       float dd = length(vWPos.xz - th.xy);
       if (dd > 3.0 * th.z) continue;
-      ct = max(ct, 1.0 * exp(-dd / (0.85 * th.z)) + 0.08 * exp(-dd / (1.6 * th.z)));
+      ct = max(ct, 0.6 * exp(-dd / (0.45 * th.z)));
     }
     if (cb > 0.0 || ct > 0.0)
       diffuseColor.rgb *= mix(vec3(1.0), vec3(0.16, 0.15, 0.24), cb) * mix(vec3(1.0), vec3(0.09, 0.08, 0.14), ct);

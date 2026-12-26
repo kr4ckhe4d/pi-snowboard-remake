@@ -1,113 +1,45 @@
-// T12: the bell - a polished gold bell with an engraved ornament band and a crown ornament, a
-// clapper peeking below the rim, a dark-red bow with holly leaves and berries on top, and a
-// crimson ribbon with folded notched ends around the skirt carrying "Qwen3.8-27B" in cream.
-// T15i (session 76): reshaped to the original's silhouette (reference/objects/bell.jpg, frames
-// 273/276/288): a SLENDER dome over a WIDE FLARED rim (the rim is the widest thing and the box
-// width is rim-driven, aspect w/h 0.78 like the measured boxes), a flat wide bow whose wings are
-// ~0.78 of the rim width with notched tails hanging over the shoulders, a small three-leaf holly
-// (~2/3 of the old fan), and the name band at ~69% of the box height with its ends near full width.
-// The envelope is ~0.68 x 0.88 world (the bow and holly are part of the measured box).
+// T12: the bell - a polished brass bell (a mirror, not matt clay) with a word band, a deep-crimson
+// bow and two big holly leaves on top. T30: the body is turned through a smooth curve (not a
+// cone), the brass is metalness 1 with a painted equirectangular envMap so it reads as polished
+// metal, and the orange folds are gone. Envelope ~0.68 x 0.88 world.
 import * as THREE from "three";
-import { textMesh } from "../text.js";
+import { textMesh, textTexture } from "../text.js";
 import { TEXTS } from "../labels.js";
 import { mat, withLabel } from "./props.js";
 import { makeRibbonBow } from "./bows.js";
 import { makeCanvas, toTexture } from "./canvas.js";
 
-// T15j batch 2: the bow/ribbon albedos were near-black (#25040c/#330407, almost no blue) so the
-// render read #881533 against the original's #711629; lifting them toward a true crimson (more
-// blue) lands the ribbon cluster on the original's.
-const BOW = "#360a16";
-// T14b: deepen the ribbon crimson so it does not read orange-red when the label lights.
-const RIBBON = "#450a1a";
-const HOLLY = "#276e2f";
+const HOLLY = "#3a6a34";
 
-// Gold with the engraved bands: a row of little engraved bells and leaves low on the flare and
-// a scroll ornament on the dome (frame 273 of the close-ups). LatheGeometry spreads v evenly over
-// the PROFILE POINTS; with the 13 points below the flare sits at v 0.25-0.33 (canvas y 343-384)
-// and the dome top at v 0.67-1.0 (canvas y 0-170).
-function goldTexture() {
-  const c = makeCanvas(512, 512);
+// T30: the brass mirrors the world: a painted equirectangular envMap (sky above, a dark belt of
+// trees, snow below) is what makes the light/dark stripes of polished metal
+function brassEnv() {
+  const c = makeCanvas(256, 128);
   const g = c.getContext("2d");
-  const grad = g.createLinearGradient(0, 0, 0, 512);
-  // T05b: the original's brass reads #b99d76 in sun AND stays warm in shade; the old stops
-  // rendered #d09d17 sunlit and #8a5f0e in shade (metal too high), so desaturate + metal down
-  // T15d round 2: the brass goes back to champagne (round 1's rho turned it green) with a slight
-  // lift; the reds that dominated the box median are darkened to the original's deep crimson
-  // T15d round 6: the brass was a touch too dark at the gate (#a2705c vs #ae907e); the four
-  // stops lifted x1.12 in linear (uniform, so G stays <= R); the reds are NOT touched
-  // T15j: pale bronze, not yellow brass - the gate's original body clusters are the gray-tan
-  // #9f846c (shade) and #e1d4c6 (highlight); the old stops rendered #d8c591/#d6bf61 (extra)
-  grad.addColorStop(0, "#dcc9b0");
-  grad.addColorStop(0.45, "#c0a488");
-  grad.addColorStop(0.8, "#a89078");
-  grad.addColorStop(1, "#8f7663");
+  const grad = g.createLinearGradient(0, 0, 0, 128);
+  grad.addColorStop(0, "#d8dcea");
+  grad.addColorStop(0.30, "#f6efe2");
+  grad.addColorStop(0.40, "#fff6e0");
+  grad.addColorStop(0.44, "#3a3328");
+  grad.addColorStop(0.53, "#2a241c");
+  grad.addColorStop(0.57, "#e8dfda");
+  grad.addColorStop(0.75, "#cfc4c8");
+  grad.addColorStop(1, "#8f8690");
   g.fillStyle = grad;
-  g.fillRect(0, 0, 512, 512);
-  g.strokeStyle = "rgba(110,74,10,0.85)";
-  g.lineWidth = 3;
-  // engraved band on the flare, just above the rim (the close-up reads it at ~70-75% of the
-  // body height): v 0.25-0.33 of the profile below -> canvas y 343-384
-  for (const y of [512 * 0.68, 512 * 0.75]) {
+  g.fillRect(0, 0, 256, 128);
+  // four dark triangles rising from the tree belt
+  g.fillStyle = "#2a241c";
+  for (const x of [40, 100, 160, 220]) {
     g.beginPath();
-    g.moveTo(0, y);
-    g.lineTo(512, y);
-    g.stroke();
-    g.strokeStyle = "rgba(255,236,170,0.5)";
-    g.beginPath();
-    g.moveTo(0, y + 3);
-    g.lineTo(512, y + 3);
-    g.stroke();
-    g.strokeStyle = "rgba(110,74,10,0.85)";
-  }
-  g.fillStyle = "rgba(110,74,10,0.8)";
-  for (let x = 16; x < 512; x += 42) {
-    const y = 512 * 0.715;
-    // a little engraved bell: body + rim + clapper dot
-    g.beginPath();
-    g.moveTo(x - 12, y + 8);
-    g.quadraticCurveTo(x - 10, y - 10, x, y - 12);
-    g.quadraticCurveTo(x + 10, y - 10, x + 12, y + 8);
+    g.moveTo(x - 12, 56);
+    g.lineTo(x, 22);
+    g.lineTo(x + 12, 56);
     g.closePath();
     g.fill();
-    g.fillRect(x - 14, y + 8, 28, 4);
-    g.beginPath();
-    g.arc(x, y + 16, 3.2, 0, 7);
-    g.fill();
   }
-  // scroll ornament on the dome (the close-up shows it just under the bow)
-  g.strokeStyle = "rgba(122,84,14,0.45)";
-  g.lineWidth = 4;
-  for (const s of [-1, 1]) {
-    g.beginPath();
-    g.moveTo(256, 512 * 0.24);
-    g.quadraticCurveTo(256 + s * 60, 512 * 0.18, 256 + s * 90, 512 * 0.25);
-    g.stroke();
-    g.beginPath();
-    g.arc(256 + s * 96, 512 * 0.265, 7, 0, 7);
-    g.stroke();
-  }
-  g.beginPath();
-  g.arc(256, 512 * 0.22, 9, 0, 7);
-  g.stroke();
-  return toTexture(c);
-}
-
-function hollyLeaf(len, wid) {
-  // a spiky holly leaf: a lobed triangle pointing up +y
-  const s = new THREE.Shape();
-  s.moveTo(0, 0);
-  s.lineTo(wid * 0.52, len * 0.22);
-  s.lineTo(wid * 0.34, len * 0.40);
-  s.lineTo(wid * 0.62, len * 0.58);
-  s.lineTo(wid * 0.30, len * 0.72);
-  s.lineTo(0, len);
-  s.lineTo(-wid * 0.30, len * 0.72);
-  s.lineTo(-wid * 0.62, len * 0.58);
-  s.lineTo(-wid * 0.34, len * 0.40);
-  s.lineTo(-wid * 0.52, len * 0.22);
-  s.lineTo(0, 0);
-  return new THREE.ExtrudeGeometry(s, { depth: 0.012, bevelEnabled: false });
+  const t = toTexture(c);
+  t.mapping = THREE.EquirectangularReflectionMapping;
+  return t;
 }
 
 // a flat ribbon wing / tail with a notched outer end, in XY, growing along +x from the origin
@@ -124,91 +56,107 @@ function wingShape(len, hgt, notch) {
   return new THREE.ExtrudeGeometry(s, { depth: 0.045, bevelEnabled: false });
 }
 
+function hollyLeaf(len) {
+  const s = new THREE.Shape();
+  s.moveTo(0, 0);
+  s.lineTo(len * 0.26, len * 0.22);
+  s.lineTo(len * 0.17, len * 0.40);
+  s.lineTo(len * 0.31, len * 0.58);
+  s.lineTo(len * 0.15, len * 0.72);
+  s.lineTo(0, len);
+  s.lineTo(-len * 0.15, len * 0.72);
+  s.lineTo(-len * 0.31, len * 0.58);
+  s.lineTo(-len * 0.17, len * 0.40);
+  s.lineTo(-len * 0.26, len * 0.22);
+  s.lineTo(0, 0);
+  return new THREE.ExtrudeGeometry(s, { depth: 0.012, bevelEnabled: false });
+}
+
 export function makeBell() {
   const g = new THREE.Group();
-  // T15i: the measured boxes want the envelope ~0.68 x 0.88 world (aspect 0.78 like the
-  // original's); 0.95 puts the slender body + small holly inside it
   const inner = new THREE.Group();
   inner.scale.setScalar(0.95);
   g.add(inner);
-  // T18f: polished brass - the original's bell is a mirror (bright highlight, dark reflection),
-  // the old metalness 0.3 / roughness 0.4 read matt beige clay
-  const gold = new THREE.MeshStandardMaterial({ map: goldTexture(), roughness: 0.3, metalness: 0.5 });
 
-  // the body: a slender lathed bell - narrow rounded dome, a waist, then a wide flare that ends
-  // in a thin flat lip (the original's mouth). Local y 0 (rim) to 0.68 (dome top); the rim is the
-  // widest point at 0.36, the dome only ~0.21 where the band sits (half the rim, like frame 273)
+  // T30: polished brass - metalness 1, roughness 0.30, no picture, painted envMap
+  const gold = new THREE.MeshStandardMaterial({
+    color: "#a5936c", roughness: 0.30, metalness: 1,
+    envMap: brassEnv(), envMapIntensity: 0.9,
+  });
+
+  // the body turned through a smooth curve, radius at height, closed at 0.645; no clapper
   const prof = [
-    [0.0, 0.33], [0.018, 0.36], [0.044, 0.352], [0.088, 0.32], [0.141, 0.275], [0.194, 0.245],
-    [0.229, 0.235], [0.3, 0.215], [0.406, 0.185], [0.494, 0.15], [0.547, 0.115], [0.582, 0.07],
-    [0.6, 0.0],
-  ].map(([y, r]) => new THREE.Vector2(r, y));
-  const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 28), gold);
-  inner.add(body);
+    [0.29, 0], [0.325, 0.012], [0.348, 0.045], [0.358, 0.085], [0.352, 0.125], [0.335, 0.165],
+    [0.308, 0.205], [0.275, 0.24], [0.250, 0.31], [0.228, 0.40], [0.210, 0.47], [0.192, 0.53],
+    [0.160, 0.585], [0.095, 0.63], [0, 0.645],
+  ].map(([r, y]) => new THREE.Vector2(r, y));
+  inner.add(new THREE.Mesh(new THREE.LatheGeometry(prof, 32), gold));
 
-  // the clapper: a gold ball peeking in front of the rim, on the snow
-  const clapper = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), gold);
-  clapper.position.set(0, 0.05, 0.3);
-  inner.add(clapper);
+  // thin rings round the body
+  for (const [y, r] of [[0.186, 0.322], [0.222, 0.293], [0.545, 0.184]]) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.005, 6, 32), gold);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = y;
+    inner.add(ring);
+  }
 
-  // T18f look batch: the bow is the shared ribbon recipe (bows.js) - loops seen from the front,
-  // a grooved knot and two tails hanging over the shoulders (the old flattened tori read as puffy
-  // rings); much darker than one would think, the light makes #7a1020 of it
+  // the bow: W 0.165, deep crimson, on top
   const bow = makeRibbonBow({
     loop: [[.02, 0, .10], [.34, .10, .75], [.72, .20, 1], [1, .26, .10], [.74, .20, -.8], [.34, .10, -.6], [.02, 0, -.10]]
       .map(([x, y, z]) => [x * 0.235, y * 0.1, z * 0.06]),
-    W: 0.2, b: 1.4,
+    W: 0.165, b: 1.4,
     knot: [0.045, 0.055, 0.05],
     tails: { pts: [[.02, -.02, .03], [.07, -.07, .08], [.12, -.14, .11], [.17, -.21, .12]], W: 0.13, b: 1.35 },
-    color: "#1a0207", rough: 0.75,
+    color: "#1c0208", rough: 0.75,
   });
-  bow.position.set(0, 0.62, 0.07);
+  bow.position.set(0, 0.70, 0.10);
   inner.add(bow);
 
-  // holly: a small three-leaf fan above the bow, berries at their base (frame 276)
+  // holly: two big leaves up and out, spiny edge, lighter vein; three berries above the knot
   const hollyMat = mat(HOLLY, 0.7);
-  // T18f s216: the fan is taller than the bow (the alike bell cells want green at the top of the
-  // box, the bow was covering it)
-  const leaves = [[-0.85, 0.21], [0, 0.24], [0.85, 0.21]];
-  for (const [ang, len] of leaves) {
-    const leaf = new THREE.Mesh(hollyLeaf(len, len * 0.55), hollyMat);
-    // T18f: the fan rises ABOVE the knot behind the bow like frame 276 (the old low base hid
-    // the leaves behind the plump loops)
-    leaf.position.set(Math.sin(ang) * 0.05, 0.625, -0.03 - Math.abs(ang) * 0.015);
-    leaf.rotation.set(-0.55, 0, -ang);
+  const veinMat = mat("#5a8a4a", 0.7);
+  for (const s of [-1, 1]) {
+    const leaf = new THREE.Mesh(hollyLeaf(0.235), hollyMat);
+    leaf.position.set(s * 0.015, 0.735, 0.05);
+    leaf.rotation.set(-0.5, 0, -s * 0.62);
     inner.add(leaf);
+    const vein = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.20, 0.006), veinMat);
+    vein.position.set(s * 0.05, 0.83, 0.062);
+    vein.rotation.z = -s * 0.62;
+    inner.add(vein);
   }
-  const berry = mat("#860722", 0.4);
-  for (const [x, y] of [[-0.03, 0.61], [0.035, 0.605], [0.0, 0.65]]) {
+  const berry = mat("#22020a", 0.4);
+  for (const [x, y] of [[-0.03, 0.71], [0.03, 0.71], [0.0, 0.735]]) {
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), berry);
-    b.position.set(x, y, 0.1);
+    b.position.set(x, y, 0.10);
     inner.add(b);
   }
 
-  // the ribbon: a band across the flare at ~69% of the box height with notched, folded ends near
-  // full width and the label across the front
-  // T15i: the name ribbon WRAPS the bell (frame 560 shows it round the sides), so a full cone
+  // the word band: a cylinder standing off the bell, #2a0410, thin dark rims; the word 0.56 wide
   const band = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.21, 0.3, 0.13, 24, 1, true),
-    new THREE.MeshStandardMaterial({ color: RIBBON, roughness: 0.66, side: THREE.DoubleSide }),
+    new THREE.CylinderGeometry(0.312, 0.320, 0.165, 28, 1, true),
+    new THREE.MeshStandardMaterial({ color: "#2a0410", roughness: 0.6, side: THREE.DoubleSide }),
   );
-  band.position.y = 0.31;
+  band.position.y = 0.33;
   inner.add(band);
-  const endGeo = wingShape(0.18, 0.13, 0.045);
+  for (const dy of [0.0825, -0.0825]) {
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(dy > 0 ? 0.313 : 0.319, 0.006, 6, 32), mat("#1c0209", 0.6));
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = 0.33 + dy;
+    inner.add(rim);
+  }
+  const { aspect } = textTexture(TEXTS.bell, { color: "#ffffff" });
+  const tag = textMesh(TEXTS.bell, { color: "#ffffff", size: 0.56 / aspect });
+  tag.position.set(0, 0.33, 0.328);
+  // the ends are flat swallowtails, darker
+  const endGeo = wingShape(0.15, 0.14, 0.04);
   for (const s of [-1, 1]) {
-    const end = new THREE.Mesh(endGeo, mat(RIBBON, 0.66));
-    end.position.set(s * 0.2, 0.31, 0.22);
+    const end = new THREE.Mesh(endGeo, mat("#1c0209", 0.66));
+    end.position.set(s * 0.235, 0.355, 0.12);
     end.rotation.set(0, s > 0 ? 0.55 : Math.PI - 0.55, 0);
     inner.add(end);
-    const fold = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.11, 0.016), mat("#6d0f1c", 0.7));
-    fold.position.set(s * 0.21, 0.31, 0.23);
-    fold.rotation.set(0, s * 0.95, 0);
-    inner.add(fold);
   }
-  const tag = textMesh(TEXTS.bell, { color: "#ffffff", size: 0.11 });
-  // T14b: hang the tag clear in front of the band cone so the middle letters stay whole
-  tag.position.set(0, 0.31, 0.32);
   const grp = withLabel(g, tag, "#f3e2c0");
-  inner.add(tag); // the label rides with the ribbon, inside the inner group
+  inner.add(tag);
   return grp;
 }

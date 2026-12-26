@@ -2603,7 +2603,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   Two limits of the tool gave way to this, they were mine and too narrow: `streaks` (5 shots may miss it) and the share of snow in `spruce`.
   Done when: `check` passes `trees`, `pines`, `streaks`, `spruce`, `forest`, `skyline`, `stay` and `colour`; `object tree` and `compare S03 S04 S09 S10` looked at: no zigzag steps, needle tufts
   under round pillows that lie apart, no band across S09.
-- [ ] **T30 The presents, second pass: a thin line of shade at the foot, four of them rebuilt to measure.** (added from outside the loop by Claude, 26 December 18:55; all of it tried together in a copy
+- [x] **T30 The presents, second pass: a thin line of shade at the foot, four of them rebuilt to measure.** (added from outside the loop by Claude, 26 December 18:55; all of it tried together in a copy
   of your version 9076319: all 67 checks pass with it, and S03 S04 S06 S09 S16 S17 come closer to the original's colours) The person this film is for looks first at whether anything floats.
   1. SHADE. My check `touch` was wrong about the things: it had partly measured the original's own dark lower edges, and so it made you paint dark patches as wide as the thing. Such a patch looks
      like the shadow of something that hovers. Measured properly: right at the foot the original's snow is 31 L darker than further away, 3% of the thing's height below it 14, at 5% 6, at 8% 3.

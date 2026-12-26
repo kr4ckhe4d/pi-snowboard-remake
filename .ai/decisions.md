@@ -4278,3 +4278,26 @@ S14 f477 row width -> T21 review.
   framing and row placement (forest/skyline gates pass; T19/T06 territory), S04 close-range
   spikiness is the recipe's tufts at extreme close range.
 - T18i ticked [x] with the two excused FAILs noted in its task text.
+
+## s224 (T30) - the presents' second pass: shade line + five rebuilds
+- T30 DONE. The corrected `touch` wide-patch clause was the gate T30 owns: 26/54 miss at session
+  start. Fixed by the recipe's SHADE part: ground spot strength 0.6 with its middle AT the thing
+  (scene.js, one term reach 0.45 h, no long tail; main.js contact.things write no longer offsets
+  0.35 h towards the camera), the thin dark line moved onto the ring's VERTEX COLOURS (0.12 inner /
+  0.42 @0.16 / 0.80 @0.38 / 1 from 0.65, blue 1-0.86(1-v)) via a CLONE of the ground material
+  (ringMat) whose onBeforeCompile is shared and whose colour follows the ground per shot, and the
+  house ring 1.4x high (0.045). touch wide clause fell 26 -> 3 misses (within the 20% cap); the
+  board clause stays within its cap. check now 66/67, only colour fails (worst f49 17.1 vs 17,
+  the PRE-EXISTING T18i tree/shade residual excused to T18c - mean improved 9.4 -> 9.1).
+- The five rebuilds (stocking single outline + bevel + cuff slab + stitch seams + 3 whole flakes +
+  +0.057 x; snowman ONE turned body, no middle ball, slimmer; bell turned body, metalness 1 brass
+  with a painted equirect envMap, no clapper, no orange folds; house oval-tile roof + rounded snow
+  + #33060d sign + smaller lower windows; gift lid #857865 as light as the box) all pass: alike
+  bell 13.4 is the 1 miss (cap 2), things 6 wrong (cap 12), labels/place/size/sits/touch all pass.
+  The slimmer snowman rebuilt also corrects the f96/f102 over-size (size 96%), so no s04 track
+  scale was added (adding one risks size/place for nothing).
+- Look pass: object gift/snowman/stocking/bell/house and compare S04/S07/S13 opened - round boot,
+  whole flakes, slim snowman, brass-shining bell, light gift lid, tiled roof; no dark patch wider
+  than a thin line at any foot.
+- Skipped the stocking's "mean of corner normals" post-step (the 14-step bevel already rounds the
+  edges; not worth the regression risk) and left the snow albedo / cuff / knit albedos pinned.

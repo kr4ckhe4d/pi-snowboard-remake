@@ -87,12 +87,12 @@ export function makeGift() {
     paper(bodyTex),
   );
   body.position.y = 0.24;
-  // T18f look batch: the lid's paper is a shade darker and greener (linear x 0.65 0.75 0.73)
+  // T30: the lid's paper as light as the box, #857865 (the 17:55 number made it too brown)
   const lid = new THREE.Mesh(
     // T15t s199: the lid is a shallow slab, hardly wider than the box (the old 0.11-deep
     // 0.72 slab overhung like a hat)
     roundedBox(0.70, 0.085, 0.64, 0.03, 0.02),
-    paper(paperTexture(23, "#7b675b", 9, 6, 15)),
+    paper(paperTexture(23, "#857865", 9, 6, 15)),
   );
   lid.position.y = 0.522;
   g.add(body, lid);

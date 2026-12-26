@@ -120,6 +120,8 @@ function applyLight(mod, tf0 = 0) {
   // T15r2 s169: the map's snow reads rose where the world's reads neutral (the original's own
   // map snow is #d8cccc); mod.snowTint tints the field per shot, mod.snow still scales it
   ground.material.color.set(mod.snowTint || SNOW_COLOR).multiplyScalar(mod.snow ?? 1);
+  // T30: the rings' clone follows the ground's colour every shot
+  if (ringMat) ringMat.color.copy(ground.material.color);
   skyDome.setShot(mod);
   setShade(mod.id); // T15n: the shot's soft violet shade patches on the snow
 }
@@ -232,8 +234,27 @@ for (const name of ["banner2026", "banner2027"]) {
 // views carried white collars the original does not have (colour f526));
 // thing, falling to 0 outwards as the smoothstep f f (3 - 2 f); w1 and w2 are sums of three sine
 // waves with 3, 7 and 13 bumps round the ring (weights 0.4 0.35 0.25).
+// T30: the ring's vertex-colour brightness across its width - 0.12 at the inner edge, 0.42 at
+// 0.16, 0.80 at 0.38, 1 from 0.65 outwards; blue a touch brighter so the thin line reads as a
+// cool shadow, not a burnt edge
+const ringBright = fo => {
+  const pts = [[0, 0.12], [0.16, 0.42], [0.38, 0.8], [0.65, 1]];
+  if (fo <= 0) return 0.12;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [a, va] = pts[i], [b, vb] = pts[i + 1];
+    if (fo <= b) return va + (vb - va) * (fo - a) / (b - a);
+  }
+  return 1;
+};
 const lips = {};
+let ringMat = null;
 {
+  // T30: the rings carry the thin dark line at the foot in their vertex colours, so they need a
+  // CLONE of the ground material with vertexColors on; same onBeforeCompile (the same contact
+  // spot, grain and shade uniforms), and its colour follows the ground's per shot
+  ringMat = ground.material.clone();
+  ringMat.onBeforeCompile = ground.material.onBeforeCompile;
+  ringMat.vertexColors = true;
   const rng = makeRng(4187);
   const NA = 96, NR = 8;
   const v = new THREE.Vector3();
@@ -266,18 +287,21 @@ const lips = {};
     const wave = (t, p, k) => 0.5 + 0.5 * Math.sin(k * t + p);
     const w1 = t => 0.4 * wave(t, p1, 3) + 0.35 * wave(t, p2, 7) + 0.25 * wave(t, p3, 13);
     const w2 = t => 0.4 * wave(t, p2 + 2.1, 3) + 0.35 * wave(t, p3 + 1.3, 7) + 0.25 * wave(t, p1 + 4.2, 13);
-    const pos = [], idx = [];
+    const pos = [], idx = [], col = [];
+    const hBase = name === "house" ? 0.045 : 0.032; // T30: the house's ring 1.4x as high
     for (let j = 0; j <= NR; j++) {
       const fo = j / NR;                     // 0 at the thing, 1 at the outer edge
       const fall = (1 - fo) * (1 - fo) * (3 - 2 * (1 - fo));  // smoothstep: 1 at the thing, 0 outside
+      const br = ringBright(fo);
       for (let i = 0; i <= NA; i++) {
         const t = (i % NA) / NA * Math.PI * 2;
         const [ox, oz] = outline(t);
         const dl = Math.hypot(ox, oz) || 1;
         const dx = ox / dl, dz = oz / dl;
         const w = 0.12 * (0.6 + 0.8 * w1(t));
-        const h = 0.032 * (0.55 + 0.9 * w2(t)) * fall;
+        const h = hBase * (0.55 + 0.9 * w2(t)) * fall;
         pos.push(cx + ox * 0.97 + dx * w * fo, h, cz + oz * 0.97 + dz * w * fo);
+        col.push(br, br, 1 - 0.86 * (1 - br));
       }
     }
     for (let j = 0; j < NR; j++) for (let i = 0; i < NA; i++) {
@@ -292,6 +316,7 @@ const lips = {};
     const uvs = [];
     for (let i = 0; i < pos.length; i += 3) uvs.push(pos[i] / 800, -pos[i + 2] / 800);
     geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
     geo.setIndex(idx);
     geo.computeVertexNormals();
     // s219: the ring's normals keep 30% of their horizontal component - the slope still shades
@@ -306,7 +331,7 @@ const lips = {};
       }
       n.needsUpdate = true;
     }
-    const im = new THREE.Mesh(geo, ground.material);
+    const im = new THREE.Mesh(geo, ringMat);
     im.receiveShadow = true;
     im.frustumCulled = false;
     const lp = new THREE.Group();
@@ -840,14 +865,14 @@ function applyShot(mod, t) {
   // spots alone read as contact; the snow lips and the sink carry the rest. Written after every
   // position reset, so nothing accumulates
   {
-    const C = camera.position;
     let slot = 0;
     for (const name of THING_NAMES) {
       const g = objects[name], u = contact.things[slot++];
       if (!g.visible) { u.w = 0; continue; }
       const h = thingH[name] * g.scale.y;
-      const dx = C.x - g.position.x, dz = C.z - g.position.z, dl = Math.hypot(dx, dz) || 1;
-      u.set(g.position.x + (dx / dl) * 0.35 * h, g.position.z + (dz / dl) * 0.35 * h, h, 1);
+      // T30: the spot's middle AT the thing (the old 0.35 h offset towards the camera dragged the
+      // dark patch below the foot and made it as wide as the thing)
+      u.set(g.position.x, g.position.z, h, 1);
     }
   }
   applyGlow(t);
