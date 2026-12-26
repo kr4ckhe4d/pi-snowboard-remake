@@ -10,7 +10,7 @@ import { makeEffects } from "./effects.js";
 import { makeS15Snow } from "./s15fx.js";
 import { makeTrail, trailShare, MAP_BUMPS } from "./trail.js";
 import { makeMapShadows } from "./mapshadow.js";
-import { makeMapThings, placeMapThings, MAP_NAMES } from "./models/mapthings.js";
+import { makeMapThings, placeMapThings, setShown, MAP_NAMES } from "./models/mapthings.js";
 import { makeGreeting } from "./greeting.js";
 import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_Y, bridgeLegs, unifyRider, aimHands, riderCentres, TROUSER_MG, trouserClipPlane, setBootStyle } from "./models/capybara.js";
 import { poseAt } from "./pose.js";
@@ -1543,20 +1543,21 @@ function applyShot(mod, t) {
         if (name.startsWith("banner") && extras[name]) extras[name].visible = gateOld;
         if (th && th.big) {
           const showBig = tf0 < 543;
-          th.big.group.visible = showBig;
-          th.big.posts.visible = showBig;
+          setShown(th.big.group, showBig);
+          setShown(th.big.posts, showBig);
           if (showBig) { g.updateWorldMatrix(true, false); th.big.posts.matrix.copy(g.matrixWorld); }
         }
       } else {
         g.children.forEach((c, i) => { c.visible = c.userData.mapThing ? false : base[i] !== false; });
-        if (th && th.big) { th.big.group.visible = false; th.big.posts.visible = false; }
+        if (th && th.big) { setShown(th.big.group, false); setShown(th.big.posts, false); }
       }
     }
     if (mod.map) placeMapThings(mapThings, tf0, camera, objects);
     else for (const th of Object.values(mapThings)) {
-      th.group.visible = false;
-      if (th.posts) th.posts.visible = false;
-      if (th.big) { th.big.group.visible = false; th.big.posts.visible = false; }
+      // s298: per-mesh, so the sits gate (which walks the meshes of hidden groups) skips them
+      setShown(th.group, false);
+      if (th.posts) setShown(th.posts, false);
+      if (th.big) { setShown(th.big.group, false); setShown(th.big.posts, false); }
     }
   }
   applyGlow(t);

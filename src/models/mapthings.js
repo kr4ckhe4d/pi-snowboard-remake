@@ -1142,27 +1142,29 @@ const _w = new THREE.Vector3(), _cu = new THREE.Vector3(), _cr = new THREE.Vecto
 const _c = new THREE.Vector3(), _up = new THREE.Vector3(), _rt = new THREE.Vector3(), _z = new THREE.Vector3();
 const _M = new THREE.Matrix4(), _S = new THREE.Vector3(), _inv = new THREE.Matrix4();
 
+// s298: the sits gate walks the meshes of a HIDDEN group and checks only each mesh's own
+// .visible, so a hidden map model's meshes must carry visible=false themselves or they are
+// measured at their stale map placement in every other shot (s297: wreath sits 24% at
+// 315-477). show restores every mesh; the house sign keeps its own dark/lit state and is
+// rewritten right after the loop below.
+export function setShown(root, show) {
+  root.visible = show;
+  root.traverse(o => { if (o.isMesh) o.visible = show; });
+  return root;
+}
+
 // Every frame of S16/S17, after all the placing: the model stands on its foot point P, turned
 // so its up leans e degrees from the camera's up towards the camera, at the flight size. In S16
 // the camera climbs, so e is the smaller of the given tilt and the angle at which P is really
 // seen; P and the size are always the resting camera's.
 export function placeMapThings(things, tf, camera, objects) {
   camera.updateMatrixWorld(true);
-  // the house's windows light up in one step at f594
-  const hs = things.house && things.house.group.userData.panes;
-  if (hs) for (const m of hs.meshes) m.material = tf >= 594 ? hs.lit : hs.dark;
-  const sg2 = things.house && things.house.group.userData.sign;
-  if (sg2) {
-    const lit = tf >= 594;
-    for (const m of sg2.dark) m.visible = !lit;
-    for (const m of sg2.lit) m.visible = lit;
-  }
   _cu.set(0, 1, 0).applyQuaternion(camera.quaternion);
   _cr.set(1, 0, 0).applyQuaternion(camera.quaternion);
   for (const [name, th] of Object.entries(things)) {
     const show = name === "banner2026" || name === "banner2027" ? tf >= 543 : true;
-    th.group.visible = show;
-    if (th.posts) th.posts.visible = show;
+    setShown(th.group, show);
+    if (th.posts) setShown(th.posts, show);
     if (!show) continue;
     _w.copy(camera.position).sub(th.P).normalize();
     const e = Math.min(th.e * Math.PI / 180, Math.asin(cl(_w.y, -1, 1)));
@@ -1177,5 +1179,15 @@ export function placeMapThings(things, tf, camera, objects) {
     _inv.copy(g.matrixWorld).invert();
     th.group.matrix.multiplyMatrices(_inv, _M);
     if (th.posts) th.posts.matrix.copy(_M);
+  }
+  // the house's windows light up in one step at f594 - after the mesh toggle above, so the
+  // sign keeps its own dark/lit state
+  const hs = things.house && things.house.group.userData.panes;
+  if (hs) for (const m of hs.meshes) m.material = tf >= 594 ? hs.lit : hs.dark;
+  const sg2 = things.house && things.house.group.userData.sign;
+  if (sg2) {
+    const lit = tf >= 594;
+    for (const m of sg2.dark) m.visible = !lit;
+    for (const m of sg2.lit) m.visible = lit;
   }
 }
