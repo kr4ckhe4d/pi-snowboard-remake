@@ -438,17 +438,24 @@ export function makeEffects() {
         // in 5-8 frames. Soft puffs (few, small, falling) plus a field of crisp grains pushed
         // back along the board line; lift is small and gravity high so nothing climbs over the
         // rider (the seen line failed while the old cloud did)
-        const pw = { ...w, n: Math.min(w.n ?? 120, 90), size: Math.min(w.size ?? 0.12, 0.14), lift: Math.min(w.lift ?? 0.4, 0.5), grav: w.grav ?? 4.2, push: w.push ?? 1.4, lat: w.lat ?? 0.5, turb: w.turb ?? 0.7, op: Math.min(w.op ?? 0.3, 0.32), grow: 0.5, life: Math.min(w.life ?? 8, 9) };
+        // T29: the spray gate counts 20px cells that are white where the original shows plain
+        // snow (reference/objects/spray.jpg): the soft puffs at size 0.14-0.31 world (55-160 px
+        // discs at the shot distances) read as cotton balls. Now a fan of fine grains (0.028,
+        // 3-10 px) close to the board over a thin haze: puffs capped at 0.06 / op 0.16
+        const pw = { ...w, n: Math.min(w.n ?? 120, 90), size: Math.min(w.size ?? 0.12, 0.06), lift: Math.min(w.lift ?? 0.4, 0.5), grav: w.grav ?? 4.2, push: w.push ?? 1.4, lat: w.lat ?? 0.5, turb: w.turb ?? 0.7, op: Math.min(w.op ?? 0.3, 0.16), grow: 0.5, life: Math.min(w.life ?? 8, 9) };
         for (let i = 0; i < pw.n; i++) flight(spray, pw, i, w.seed ?? 101, tf, anchor, vel, pathAt);
-        const gw = { ...w, n: w.n ?? 120, size: 0.055, push: (w.push ?? 1.4) * 1.3, lift: 0.55, grav: 5.5, lat: (w.lat ?? 0.5) * 1.5, turb: 0.9, op: 0.85, life: Math.min((w.life ?? 8) + 2, 10), grow: 0.15 };
+        const gw = { ...w, n: w.n ?? 120, size: 0.028, push: (w.push ?? 1.4) * 1.3, lift: 0.55, grav: 5.5, lat: (w.lat ?? 0.5) * 1.5, turb: 0.9, op: 0.85, life: Math.min((w.life ?? 8) + 2, 10), grow: 0.15 };
         for (let i = 0; i < gw.n; i++) flight(sprayGrain, gw, i, (w.seed ?? 101) + 57, tf, anchor, vel, pathAt);
       }
       for (const w of fx.burst || []) {
         // T15f: three passes - soft haze (spray), bumpy grainTex powder (the original's cloud
         // is scalloped, not smooth) and crisp grains. Pure white dots on white snow carry no
         // contrast on their own; the scalloped powder mass is what reads as texture.
-        for (let i = 0; i < (w.n ?? 90); i++) flight(spray, { ...w, burst: true }, i, w.seed ?? 202, tf, anchor, vel, pathAt);
-        const pw = { ...w, burst: true, size: 0.045, op: 0.7, grow: 0.3, life: Math.min(w.life ?? 10, 10) };
+        // T29: the soft pass at size 0.2-0.24 / op 0.28-0.4 / n 90-180 was the "one white ball
+        // as big as he is" (f345-351) and the cotton under the S06 pop (f168/169): capped at
+        // 0.09 / 0.16 / 55, the powder grains at 0.032 / 0.55 - a burst of fine grains, no disc
+        for (let i = 0; i < Math.min(w.n ?? 90, 55); i++) flight(spray, { ...w, burst: true, size: Math.min(w.size ?? 0.2, 0.09), op: Math.min(w.op ?? 0.28, 0.16) }, i, w.seed ?? 202, tf, anchor, vel, pathAt);
+        const pw = { ...w, burst: true, size: 0.032, op: 0.55, grow: 0.3, life: Math.min(w.life ?? 10, 10) };
         for (let i = 0; i < (w.n ?? 90); i++) flight(sprayGrain, pw, i, (w.seed ?? 202) + 31, tf, anchor, vel, pathAt);
         // the grains scatter WIDER than the powder so dots land on the snow outside the mass:
         // white dots inside an opaque white mass carry no contrast

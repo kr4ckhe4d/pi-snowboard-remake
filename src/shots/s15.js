@@ -23,7 +23,9 @@ export default {
     // T15f: ground - without it the crumbs extrapolated backwards from the AIRBORNE anchor of
     // the fly-past and stood as white dots in the sky at 511-516 (the original's are the kick-up
     // of the hop landing, at the snow)
-    crumbs: [{ f0: 503, f1: 508, n: 80, life: 20, size: 0.05, push: 1.0, lift: 1.8, grav: 7, op: 0.9, grow: 0.2, ground: true, seed: 151 }],
+    // T29: size 0.05 / op 0.9 soft discs at the fly-past distance read as round dots on the
+    // snow and in the sky (the spray gate: 47/35 white fields at f512/514); finer and thinner
+    crumbs: [{ f0: 503, f1: 508, n: 80, life: 20, size: 0.034, push: 1.0, lift: 1.8, grav: 7, op: 0.65, grow: 0.2, ground: true, seed: 151 }],
     // T14b: the fly-past veil used to climb over the 2027 digits and wash them (the label gate
     // reads f513); keep it a low, thinner puff that stays below the banner.
     spray: [{ f0: 507, f1: 516, n: 70, life: 20, size: 0.18, push: 1.8, lift: 0.3, grav: 2.6, lat: 0.7, op: 0.16, seed: 152 }],
