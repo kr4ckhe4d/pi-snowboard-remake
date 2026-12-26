@@ -2,8 +2,11 @@
 
 ## Current state (session 334 end)
 
-**T69b, T69b2 and T69 are CLOSED and ticked [x] as an accepted residual. The whole T69 family
-(T69a, T69b, T69b2, T69c, T69c1, T69c2, T70) is now [x]. No [~] tasks remain.**
+**The map-tree shade residual is settled: T69b2 (the task this session's three lever rounds targeted)
+is ticked [x] as an accepted residual. T69 and T69b stay [~] ONLY because the harness allows one
+tick per session - their content is CLOSED (residual accepted, decisions s334); their ticks are
+deferred to the next two sessions. The T69 family is otherwise complete: T69a [x] (s322),
+T69c/T69c1/T69c2 [x] (s329/s333), T70 [x] (s328).**
 
 What happened this session (s334): the handoff's option (a) - ONE more round of single levers on the
 f594 R bands - was run as THREE single-lever rounds, all measured with out/t69b2/bands.py and all
@@ -31,13 +34,15 @@ REVERTED, so option (b) applied and the tree question was settled:
 
 ## NEXT STEP
 
-The loop picks the first [ ] task: **T64 The closing light's grain and the band's gold (S17,
-f634-674)**. Its note says T65 (done) already retook the blur and gave the sparks new sizes/strengths/
-tints - MEASURE AGAIN FIRST: `still f645 f660 f670` crops beside reference/frames/645/660/670.jpg
-before changing anything. Changes must live under k and tf >= 634 only, or in S17's light line (then
-verify backdrop + map). After T64: T68 (S15 polish residuals), then the review tasks T19, T20, T21,
-then T47, T22. Do NOT reopen the closed levers listed below, and do NOT reopen T69/T69b/T69b2 - their
-residual is accepted and closed.
+The loop picks the first [~] task: **T69** (the parent; its children's content is CLOSED - verify
+that and tick it, a light session), then the session after ticks **T69b** (same: verify + tick).
+Do NOT redo the s334 lever rounds or reopen the residual - it is accepted and closed (decisions
+s334). After those two ticks the remaining [ ] tasks are: **T64 The closing light's grain and the
+band's gold (S17, f634-674)** - its note says T65 (done) already retook the blur and gave the sparks
+new sizes/strengths/tints, so MEASURE AGAIN FIRST (`still f645 f660 f670` crops beside
+reference/frames/645/660/670.jpg before changing anything; changes under k and tf >= 634 only, or in
+S17's light line, then verify backdrop + map) - then T68 (S15 polish residuals), the review tasks
+T19, T20, T21, then T47, T22. Do NOT reopen the closed levers listed below.
 
 ## Verification state
 
