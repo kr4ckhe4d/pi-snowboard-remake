@@ -4036,3 +4036,22 @@ final fix commit).
   T18b will replace these decor rows with rotating groups; they stay as the interim state.
 - `sits` (T18f) and `streaks` (T18a) fail at ccd556c baseline too (the gates were added with the tasks, not
   fixed): run3 of my session fails skyline+sits+streaks+colour. streaks is mine (T18a); sits is T18f's.
+
+## session 211 (T18a tree model, outside a-d fixes)
+- The outside note (17:00, on 7535147 in a copy) is authoritative: the pale "maple leaf" needles were a
+  GEOMETRY problem, not colour. Do NOT darken the albedo (kept #8d918a) or the rims (kept 2.9 2.95 2.55).
+  My earlier session-211 darkening (albedo #566058/#4c5c46/#4a5a4e, rims 1.5, green inner body) was REVERTED.
+- Applied a-d: (a) needle picture rotated 90 deg so the stem lies on the ridge (root at trunk, end at bough
+  tip); each roof half shows one half of the picture (stem->side), the curtain the whole picture hanging
+  (strip uvMode roofP/roofN/pair/curtain). (b) roofP (s>0) and curtain windings reversed (flipWinding) so an
+  outside viewer sees their BACK and the sun leaves the green dark; only the pale rims stand out.
+  (c) the steeper pair starts at the same ridge as the roof and runs the whole bough (not at the roof rim).
+  (d) pillows on 60% of boughs up to layer 7 (75% lowest three) rising to all; sprig one step darker.
+- flipWinding swaps vertices t and t+1 of every triangle (a 3-cycle would preserve winding - I caught that).
+- fir alphaTest 0.40->0.30 (more needle pixels at distance; the dark interior body blocks sky show-through).
+  It did not move the trees/pines numbers, so it is not the cure; kept because it is harmless.
+- Result run6: streaks/spruce/forest PASS; trees 5 misses and pines 6/12 remain. The outside's copy passes
+  trees/pines at one miss each (within caps) and says T18b's rotating background groups cure them, so the
+  residual is placement/coverage at distance, not the model's look. T18a left PARTIAL.
+- Gotcha: if the needles ever read pale again, the flip choice (roofP+curtain) is the first suspect - flip
+  roofN instead; the UV rotation is what makes the sprigs point outward/forward.

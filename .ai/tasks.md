@@ -2408,6 +2408,19 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   once: reads as a snow-laden spruce with round pillows and green between them; pillows read a
   touch small/sparse mid-tree and the lowest strips as flat plates. FULL CHECK NOT RUN since the
   rewrite: streaks/trees/spruce/pines unverified under the new model.
+  NOTE session 211 PARTIAL: applied the outside a-d fixes (commit pending) to src/models/tree.js:
+  (a) needle picture rotated 90 deg - stem on the ridge, root at trunk, each roof half shows half
+  the picture stem->side, curtain whole (strip uvMode roofP/roofN/pair/curtain);
+  (b) winding of roofP (s>0) + curtain reversed (flipWinding) so they show their BACK outside and
+  the green stays dark; (c) steeper pair starts at the same ridge and runs the whole bough;
+  (d) pillows frac by layer (i<3 .75, i<=7 .6, then rise to 1), r=(0.15R+0.040)*(0.72-1.2), second
+  .28; sprig one step darker. Colours KEPT #8d918a + rims 2.9 per the outside (do NOT darken).
+  fir alphaTest 0.40->0.30. Result (out/check-t18a-s211-run6.log): streaks PASS (2/12), spruce PASS
+  (0.87 0.53 0.47 0.32, swing 0.19), forest PASS (3/14); trees still 5 misses (S01 12 S03 5.8 S06
+  3.9 S08 2.3 S14 7.6 vs halves of 29/22/9/8/17) and pines 6/12 (lightness +10..22, needles b +8..10
+  vs +2..4) - the outside's copy had these at one miss each, which T18b's rotating groups cure.
+  object tree + compare S04/S09/S10 looked at: no bare cones, no upright streaks, green between the
+  pillows. Baseline fails unchanged (skyline 7, sits 39/52, colour 10.4/17.8); errors none.
 - [ ] **T18b Where the trees and hills stand: they turn with the camera.** (split of T18 session 208; rewritten from outside the loop by Claude, 26 December;
   this replaces T15o, which is gone) What nobody saw in 40 sessions: the original has ONE set of trees and hills per shot, far away, and its camera TURNS. Yours never turns, that is
   why no set of trees could fit both ends of S03 (T15o was right about that). You need not touch the camera: hang trees and hills on it and turn them as one piece.

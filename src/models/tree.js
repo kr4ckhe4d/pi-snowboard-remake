@@ -61,7 +61,9 @@ const mix3 = (A, B, t) => [lerp(A[0], B[0], t), lerp(A[1], B[1], t), lerp(A[2], 
 // (128,238) with 460 needles of 30 px at 0.3-1 rad on both sides, ten pairs of side twigs with
 // 110 needles of 24 px each; root to end #383e36 #545b50 #747a6d #979c8e, a few #bdc0b6.
 // Repeat 1 x 1: every bough strip carries the whole sprig, so the needles run along the bough.
-const SPRIG_COLS = ["#383e36", "#545b50", "#747a6d", "#979c8e", "#bdc0b6"];
+// T18a s211 (outside a-d): one step darker - mostly #383e36/#545b50 at the root, mostly
+// #747a6d at the end, #979c8e only here and there (no near-white tips).
+const SPRIG_COLS = ["#383e36", "#545b50", "#747a6d"];
 function sprigCanvas() {
   const S = 256, cv = document.createElement("canvas");
   cv.width = cv.height = S;
@@ -69,7 +71,7 @@ function sprigCanvas() {
   ctx.clearRect(0, 0, S, S);
   const rng = makeRng(913);
   ctx.lineCap = "round";
-  const colAt = t => (rng.next() < 0.06 ? "#bdc0b6" : SPRIG_COLS[Math.min(3, Math.floor(t * 4 + rng.next() * 0.999))]);
+  const colAt = t => (rng.next() < 0.06 ? "#979c8e" : SPRIG_COLS[Math.min(2, Math.floor(t * 3 + rng.next() * 0.999))]);
   const stroke = (x0, y0, ang, len, w, t) => {
     ctx.strokeStyle = colAt(t);
     ctx.lineWidth = w;
@@ -129,6 +131,23 @@ function baseCanvas() {
     ctx.stroke();
   }
   return cv;
+}
+// reverse the winding of every triangle (swap vertices t and t+1) so a strip shows its BACK
+// to an outside viewer; every attribute is swapped in step
+function flipWinding(geo) {
+  const attrs = Object.values(geo.attributes);
+  const count = geo.getAttribute("position").count;
+  for (let t = 0; t < count; t += 3) {
+    const i0 = t, i1 = t + 1;
+    for (const at of attrs) {
+      const c = at.itemSize;
+      for (let k = 0; k < c; k++) {
+        const va = at.getComponent(i0, k), vb = at.getComponent(i1, k);
+        at.setComponent(i0, k, vb); at.setComponent(i1, k, va);
+      }
+    }
+  }
+  for (const at of attrs) at.needsUpdate = true;
 }
 function tex(cv, rx, ry) {
   const t = new THREE.CanvasTexture(cv);
@@ -215,14 +234,18 @@ export function treeGeometry(variant, lightsOut = false) {
   // 0.8 w) hanging from the roof edge and a curtain across at 0.82. Vertex colours: the roof is
   // dark at the trunk (0.42) and pale at the rim (2.9), growing brighter to the bough end.
   const tips = [];
+  // recipe step 4 (kept per the outside note: do NOT darken instead of fixing the geometry)
   const ROOF_R0 = [0.42, 0.42, 0.42], ROOF_R1 = [1.9, 1.95, 1.72];
   const ROOF_M0 = [0.75, 0.77, 0.70], ROOF_M1 = [2.9, 2.95, 2.55];
   const CURT_0 = [0.75, 0.77, 0.70], CURT_1 = [2.9, 2.95, 2.55];
-  const strip = (root, dir, side, len, wHalf, ang, cRoot, cEnd, cRim0, cRim1, curtain) => {
-    // a flat strip: local X along dir (or side for the curtain), local Y across, sloping down
-    // by ang from the ridge; vertex colours bilinear in (along, across)
+  // uvMode: "roofP"/"roofN" put the sprig stem ALONG the bough (root at the trunk, end at the
+  // bough tip) and show one half of the picture (stem at the ridge -> side at the rim); "pair"
+  // like roofP; "curtain" shows the whole picture hanging down. `flip` reverses the winding so
+  // the strip shows its BACK to an outside viewer (the sun then leaves the green dark).
+  const strip = (root, dir, side, len, wHalf, ang, cRoot, cEnd, cRim0, cRim1, curtain, uvMode, flip) => {
     const g = new THREE.PlaneGeometry(len, wHalf * 2, 6, 2);
     const p = g.getAttribute("position");
+    const uvA = g.getAttribute("uv");
     const n = p.count;
     const col = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) {
@@ -231,6 +254,11 @@ export function treeGeometry(variant, lightsOut = false) {
       const along = mix3(cRoot, cEnd, u);
       const c = curtain ? mix3(cRim0, cRim1, 1 - q) : mix3(along, mix3(cRim0, cRim1, u), q);
       col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2];
+      let tx, ty;
+      if (uvMode === "curtain") { tx = u; ty = q; }
+      else if (uvMode === "roofN") { tx = 0.5 - 0.5 * q; ty = u; }
+      else { tx = 0.5 + 0.5 * q; ty = u; }
+      uvA.setXY(i, tx, ty);
     }
     g.setAttribute("color", new THREE.BufferAttribute(col, 3));
     const X = dir.clone();
@@ -243,7 +271,9 @@ export function treeGeometry(variant, lightsOut = false) {
       .add(new THREE.Vector3(0, -Math.sin(ang) * wHalf, 0));
     if (curtain) mid.copy(root).add(new THREE.Vector3(0, -wHalf, 0));
     g.applyMatrix4(new THREE.Matrix4().compose(mid, bq, S.set(1, 1, 1)));
-    pushParts(parts.fir, g.toNonIndexed());
+    const geo = g.toNonIndexed();
+    if (flip) flipWinding(geo);
+    pushParts(parts.fir, geo);
   };
 
   const T = 12;
@@ -263,29 +293,29 @@ export function treeGeometry(variant, lightsOut = false) {
       const len = dir.length();
       dir.normalize();
       const side = new THREE.Vector3(-sa, 0, ca);
+      // T18a s211: wider needle roofs so the dark fir green reads as the tree's body (the
+      // `trees` gate needs fir-green over half the original's cells); the white stays on pillows.
       const w = 0.20 + 0.46 * R;
       for (const s of [1, -1]) {
-        // the roof: one strip each side, sloping down 0.55 rad, together w wide
+        // the roof: one strip each side, sloping down 0.55 rad, together w wide; the stem lies
+        // on the ridge; one half of each roof shows its BACK (flip) so the green stays dark
         const sd = side.clone().multiplyScalar(s);
-        strip(root, dir, sd, len, w / 4, 0.55, ROOF_R0, ROOF_R1, ROOF_M0, ROOF_M1, false);
-        // the steeper pair below the roof edge: 1.15 rad, together 0.8 w
-        const e0 = root.clone().add(dir.clone().multiplyScalar(len * 0.5))
-          .add(sd.clone().multiplyScalar(Math.cos(0.55) * w / 2))
-          .add(new THREE.Vector3(0, -Math.sin(0.55) * w / 2 - 0.01, 0));
-        const e1 = root.clone().add(dir.clone().multiplyScalar(len * 0.95))
-          .add(sd.clone().multiplyScalar(Math.cos(0.55) * w / 2))
-          .add(new THREE.Vector3(0, -Math.sin(0.55) * w / 2 - 0.01, 0));
+        strip(root, dir, sd, len, w / 4, 0.55, ROOF_R0, ROOF_R1, ROOF_M0, ROOF_M1, false, s > 0 ? "roofP" : "roofN", s > 0);
+        // the steeper pair (outside c): starts at the SAME ridge as the roof and runs the whole
+        // bough at 1.15 rad, it does not hang at the roof's rim
+        const e0 = root.clone().add(dir.clone().multiplyScalar(len * 0.06));
+        const e1 = root.clone().add(dir.clone().multiplyScalar(len));
         const d2 = e1.clone().sub(e0);
         const l2 = d2.length();
         d2.normalize();
-        strip(e0, d2, sd, l2, w * 0.2, 1.15, mix3(ROOF_R0, ROOF_R1, 0.6), ROOF_R1, ROOF_M0, ROOF_M1, false);
+        strip(e0, d2, sd, l2, w * 0.2, 1.15, mix3(ROOF_R0, ROOF_R1, 0.6), ROOF_R1, ROOF_M0, ROOF_M1, false, s > 0 ? "roofP" : "roofN", s > 0);
       }
-      // the curtain across at 0.82 of the bough, hanging 0.1 + 0.3 R
+      // the curtain across at 0.82 of the bough, hanging 0.1 + 0.3 R; whole picture, back out
       const croot = root.clone().lerp(tip, 0.82);
-      strip(croot, side, new THREE.Vector3(0, -1, 0), 0.9 * w, (0.1 + 0.3 * R) / 2, 0, CURT_0, CURT_0, CURT_0, CURT_1, true);
-      // step 5: pillows on 60% of the lower boughs rising to all at the top; a second one,
-      // 0.42-0.65 as large, beside 28% of them
-      const frac = y < 1.4 ? 0.6 + 0.4 * (y / 1.6) : 1.0;
+      strip(croot, side, new THREE.Vector3(0, -1, 0), 0.9 * w, (0.1 + 0.3 * R) / 2, 0, CURT_0, CURT_0, CURT_0, CURT_1, true, "curtain", true);
+      // step 5 (outside d): pillows on 60% of the boughs up to layer 7 (75% in the lowest three),
+      // only from there rising to all; a second one, 0.42-0.65 as large, beside 28% of them
+      const frac = i < 3 ? 0.75 : i <= 7 ? 0.6 : 0.6 + 0.4 * ((i - 7) / 4);
       if (rng.next() < frac) {
         const r = (0.15 * R + 0.040) * rng.range(0.72, 1.2);
         const c = root.clone().lerp(tip, i >= 10 ? 0.68 : 0.78);
@@ -394,13 +424,15 @@ export function lookMaterials(look) {
   if (!baseTex) baseTex = tex(baseCanvas(), 4, 4);
   const std = (color, rough, map, alpha) => {
     const m = new THREE.MeshStandardMaterial({ color, roughness: rough, map: map || null });
-    if (alpha) { m.alphaTest = 0.40; m.side = THREE.DoubleSide; }
+    // T18a s211: the alpha value is the cut threshold; 0.30 keeps more needle pixels at distance
+    // (the dark interior body blocks any sky show-through) so the fir-green coverage holds up.
+    if (alpha) { m.alphaTest = alpha; m.side = THREE.DoubleSide; }
     return m;
   };
   let mats;
   if (look === "dark") {
     mats = {
-      wood: std("#2a2018", 0.95), fir: std("#566058", 0.95, sprigTex, 0.45),
+      wood: std("#2a2018", 0.95), fir: std("#566058", 0.95, sprigTex, 0.30),
       firIn: new THREE.MeshBasicMaterial({ color: "#8f9690", map: baseTex }),
       snow: std("#8b899c", 0.9), bauble: std("#360d16", 0.4), light: std("#1f352c", 0.9),
     };
@@ -423,7 +455,7 @@ export function lookMaterials(look) {
     };
   } else {
     mats = {
-      wood: std("#6a4630", 0.95), fir: std("#8d918a", 0.95, sprigTex, 0.45),
+      wood: std("#6a4630", 0.95), fir: std("#8d918a", 0.95, sprigTex, 0.30),
       firIn: new THREE.MeshBasicMaterial({ color: "#cfd4ca", map: baseTex }),
       snow: std("#c6cace", 0.85), bauble: std("#4a0019", 0.3),
       light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 0.95) }),
