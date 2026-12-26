@@ -758,14 +758,17 @@ function bellModel() {
     [16.6, 14], [13.8, 19.5], [11, 25], [9, 30], [6.5, 34], [0.001, 36.5]];
   const lg = new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(p[0], p[1])), 28);
   // T69c2: the task's seen colours by height - a bright rim, a darker band above it, gold above
+  // s331: the spec's gold triples render ivory/cream against the original's amber cone at 6x
+  // (probe f560/594: original cone (132-170,98-122,53-99) vs ours (191-232,157-208,132-172));
+  // the done-when is the side-by-side read, so the triples sit at the original's rendered amber
   paint(lg, (nx, ny, nz, x, y) => (y < 1.6
-    ? side3([242, 224, 192], [208, 180, 150], [172, 142, 118], nx)
-    : y < 5 ? side3([190, 158, 122], [140, 108, 84], [122, 92, 74], nx)
-      : side3([236, 214, 178], [186, 156, 128], [154, 122, 98], nx)));
+    ? side3([214, 182, 132], [176, 140, 96], [140, 108, 78], nx)
+    : y < 5 ? side3([162, 124, 84], [120, 90, 62], [104, 76, 56], nx)
+      : side3([196, 142, 92], [152, 102, 62], [140, 98, 72], nx)));
   g.add(mesh(lg, mat));
   // the task's edge line at the rim
   const rim = new THREE.TorusGeometry(23.6, 0.7, 8, 28);
-  paint(rim, () => [236, 216, 184]);
+  paint(rim, () => [206, 172, 128]);
   const rm = mesh(rim, mat);
   rm.rotation.x = Math.PI / 2; rm.position.y = 1.1;
   g.add(rm);
@@ -798,12 +801,16 @@ function bellModel() {
   const bowCol = nx => side3(rf([116, 0, 20]), rf([98, 0, 10]), rf([84, 0, 14]), nx);
   for (const s of [-1, 1]) {
     // a flat rounded plate, facing us, 14 wide and 13 high
+    // s331: the original's bow is two rounded lobes - a deeper dip at the top centre and a
+    // notch at the bottom centre where the cone shows between the lobes
     const lw = 7, lh = 6.5, rr = 2;
     const sh = new THREE.Shape();
-    sh.moveTo(-lw + rr, -lh); sh.lineTo(lw - rr, -lh); sh.quadraticCurveTo(lw, -lh, lw, -lh + rr);
+    sh.moveTo(-lw + rr, -lh);
+    sh.lineTo(-2.6, -lh); sh.lineTo(0, -lh + 4.4); sh.lineTo(2.6, -lh);
+    sh.lineTo(lw - rr, -lh); sh.quadraticCurveTo(lw, -lh, lw, -lh + rr);
     sh.lineTo(lw, lh - rr); sh.quadraticCurveTo(lw, lh, lw - rr, lh);
-    sh.quadraticCurveTo(lw * 0.45, lh - 1.6, 0, lh - 1.2);
-    sh.quadraticCurveTo(-lw * 0.45, lh - 1.6, -lw + rr, lh);
+    sh.quadraticCurveTo(lw * 0.45, lh - 2.6, 0, lh - 2.2);
+    sh.quadraticCurveTo(-lw * 0.45, lh - 2.6, -lw + rr, lh);
     sh.quadraticCurveTo(-lw, lh, -lw, lh - rr);
     sh.lineTo(-lw, -lh + rr); sh.quadraticCurveTo(-lw, -lh, -lw + rr, -lh);
     const lg = new THREE.ExtrudeGeometry(sh, { depth: 2.5, bevelEnabled: false });
@@ -811,14 +818,17 @@ function bellModel() {
     const lm = mesh(lg, mat);
     lm.position.set(s * 7, 41, 5);
     g.add(lm);
+    // s331: the tails hang at the SIDES of the cone down to the name ribbon (at +-3.4 they read
+    // as two detached triangles in the middle of the cone), notched like the original's
     const th = new THREE.Shape();
-    th.moveTo(-3.2, 0); th.lineTo(3.2, 0); th.lineTo(1.8, -7.5);
-    th.lineTo(0, -11); th.lineTo(-1.8, -7.5);
+    th.moveTo(-4.0, 0); th.lineTo(4.0, 0); th.lineTo(2.3, -7.5);
+    th.lineTo(0.5, -11); th.lineTo(-2.3, -7.5);
     th.closePath();
     const tg = new THREE.ExtrudeGeometry(th, { depth: 1.2, bevelEnabled: false });
     paint(tg, bowCol);
     const tm = mesh(tg, mat);
-    tm.position.set(s * 3.4, 34, 10.2);
+    tm.position.set(s * 9.2, 35, 7.5);
+    tm.rotation.z = s * 0.10;
     g.add(tm);
   }
   const kg = new THREE.SphereGeometry(1, 10, 8);
@@ -839,17 +849,20 @@ function bellModel() {
     const fg = new THREE.ExtrudeGeometry(sh, { depth: 1.2, bevelEnabled: false });
     paint(fg, nx => side3([72, 104, 66], [40, 74, 44], [28, 52, 32], nx));
     const m = mesh(fg, mat);
-    m.position.set(0, 46.6, 8);
+    // s331: fatter and splayed like the original's two broad leaves (thin spikes read as thorns)
+    m.position.set(s * 1.2, 46.4, 8);
+    m.scale.set(1.15, 1.5, 1);
+    m.rotation.z = -s * 0.26;
     g.add(m);
-    const sg = new THREE.BoxGeometry(6.5, 0.9, 0.5);
+    const sg = new THREE.BoxGeometry(7.5, 1.1, 0.5);
     paint(sg, () => [92, 128, 84]);
     const sm = mesh(sg, mat);
-    sm.position.set(s * 5.6, 46.6 + 4.2, 9.4);
-    sm.rotation.z = s * 0.6;
+    sm.position.set(s * 6.2, 46.4 + 4.4, 9.4);
+    sm.rotation.z = s * 0.34;
     g.add(sm);
   };
   leaf(-1); leaf(1);
-  const st = bentText("Qwen3.8-27B", `700 96px Montserrat, sans-serif`, [240, 160, 158], 36, 5, 21.5);
+  const st = bentText("Qwen3.8-27B", `700 96px Montserrat, sans-serif`, [226, 140, 140], 36, 5, 21.5);
   st.position.set(0, 11.4 + 2.5, 0);
   g.add(st);
   return { group: g, posts: null };
@@ -879,7 +892,11 @@ function wreathModel() {
   const CY = 34.5, R = 23.6, T = 8.6;
   const tg = new THREE.TorusGeometry(R, T * 0.5, 10, 96);
   paint(tg, (nx, ny, nz, x, y) => side3([58, 72, 38], [40, 52, 24], [30, 38, 18], ny * 0.6 + nx * 0.4));
-  g.add(mesh(tg, mat));
+  const tm0 = mesh(tg, mat);
+  // s331: the torus is centred on the local origin but the foliage ring is centred at CY - left
+  // unshifted its top arc hung below the ring as two dark leaves (the s330 "hanging arcs")
+  tm0.position.y = CY;
+  g.add(tm0);
   // leaves as ONE merged cone mesh (s296: an InstancedMesh drew its lower half nowhere at
   // map view - three probe sessions exhausted; merged cones carry their own bounds and draw).
   // T69c2: 520 cones 1.35 thick and 3.2 to 6.2 long that stand off the tube in ALL directions
@@ -911,13 +928,15 @@ function wreathModel() {
       D.set(ca * 0.7, sa * 0.7 + 0.3, 0.72 + (rnd() - 0.5) * 0.2).normalize();
       S.set(1, 3.2 + rnd() * 1.4, 1);
     } else {
-      P.set(ca * rr, CY + sa * rr, (rnd() - 0.5) * T * 0.9);
-      // one angle b round the tube's cross-section: outward-biased radial, full front/back, plus a
-      // twist along it - the needles face every way, not only outwards
+      // s331: the leaves root ON the tube's surface and point out of it round the cross-section,
+      // so their lengths build a shell over the tube; rooted at the centreline and aimed every
+      // which way they left the ring a thin scalloped wire with the dark tube showing between
       const b = (rnd() - 0.5) * Math.PI * 2;
-      const cb = 0.35 + 0.65 * Math.cos(b);
-      const tw = (rnd() - 0.5) * 1.2;
-      D.set(ca * cb - sa * tw * 0.5, sa * cb + ca * tw * 0.5 + 0.15, Math.sin(b) * 1.1).normalize();
+      const cb = Math.cos(b), sb = Math.sin(b);
+      const rr2 = R + T * 0.42 * cb;
+      const tw = (rnd() - 0.5) * 0.9;
+      P.set(ca * rr2, CY + sa * rr2, T * 0.42 * sb);
+      D.set(ca * cb - sa * tw * 0.3, sa * cb + ca * tw * 0.3 + 0.1, sb + 0.15).normalize();
       S.set(1, 3.2 + rnd() * 3.0, 1);
     }
     Q.setFromUnitVectors(UP, D);
@@ -1397,10 +1416,12 @@ export function placeMapThings(things, tf, camera, objects, msz) {
   // sign keeps its own dark/lit state
   const hs = things.house && things.house.group.userData.panes;
   if (hs) for (const m of hs.meshes) m.material = tf >= 594 ? hs.lit : hs.dark;
+  // s331: the original's map sign stays the pale snow-dusted band at f560 AND f594 (probed: the
+  // band does not change between the two frames); only the windows light at f594. The glowing
+  // lit sign belonged to the standing house, not to the map.
   const sg2 = things.house && things.house.group.userData.sign;
   if (sg2) {
-    const lit = tf >= 594;
-    for (const m of sg2.dark) m.visible = !lit;
-    for (const m of sg2.lit) m.visible = lit;
+    for (const m of sg2.dark) m.visible = true;
+    for (const m of sg2.lit) m.visible = false;
   }
 }

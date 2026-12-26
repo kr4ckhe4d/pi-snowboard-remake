@@ -6300,3 +6300,25 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
 - House "porch 12.6 x 23" read as the protruding block's width x height (top y 23); posts (19 high)
   and the roof ring (r 7, 2.1 thick, at 17.5) placed in FRONT of the block (z 31.6/31.2) because
   the block's front face is at z 30.7.
+
+## s331 (T69c2 continue)
+
+- Bell cone gold triples resaturated from the spec's cream (236,214,178)/(186,156,128)/(154,122,98)
+  to the original's RENDERED amber (196,142,92)/(152,102,62)/(140,98,72); rim (206,172,128) and
+  band (162,124,84) family likewise. Reason (the done-when clause the s330 handoff warned about):
+  at 6x the original's cone reads amber everywhere (f560/594 probe max (170,122,99)) while ours
+  read ivory (232,208,172) - the bow-shadow theory cannot close a +60 R / +80 B gap, and the
+  snow around matches in both, so it is albedo, not light. Do not revert to the cream triples.
+- The wreath's "two hanging leaf arcs" were NEVER the lower-arc leaf tufts: a vertex-projection
+  probe showed the second torus in objects.wreath (the new one) centered at local y=0 (the code
+  added it without position.y = CY while the foliage ring sits at CY=34.5), so its top arc hung
+  below the ring. Fixed by tm0.position.y = CY. The old standing wreath (makeWreath) inside
+  objects.wreath is hidden on the map by main.js (c.visible = false for non-mapThing children),
+  so there is no double model - the projection probe's bboxes ignore .visible, beware.
+- Wreath leaves re-rooted ON the tube surface pointing out of it round the cross-section (shell),
+  because centreline-rooted leaves with cb = 0.35+0.65cos(b) wasted half their length inside the
+  tube and the ring read as a thin scalloped wire with the dark tube between (band 7-10 px vs the
+  original's 12-15 px at f560/f594 rows 624/660).
+- The house's map sign stays the pale snow-dusted band at ALL map frames (original's band pixels
+  at f560 and f594 are the same); only the panes light at f594. The glowing lit sign belongs to
+  the standing house in S12/S13, not to the map.

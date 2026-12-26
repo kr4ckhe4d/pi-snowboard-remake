@@ -1,80 +1,87 @@
 # Handoff
 
-## Current state (session 330 end)
+## Current state (session 331 end)
 
-**T69c2 is PARTIAL: the four small presents (bell, wreath, beanie, house) are respecified in
-src/models/mapthings.js to the T69c block's numbers (BELL, WREATH, BEANIE, HOUSE paragraphs +
-the "All:" red fix via rf()). Beanie and house are VERIFIED on 6x crops (f560) and pixel probes
-and look like the original's; their names are legible. The bell was iterated twice (flat plate
-bow loops, tails at z 10.2 over the cone, holly in front at z 8, taller cone top 36.5) and the
-wreath's first render showed two hanging leaf arcs below the ring + a thin pale ring; the
-lower-arc tuft fix is in the code but NOTHING of the last two passes has been rendered or
-looked at yet, and `check` has NOT been re-run this session.**
+**T69c2 is PARTIAL. The four small presents (bell, wreath, beanie, house) are respecified in
+src/models/mapthings.js to the T69c block's numbers. s330 verified beanie and house (6x crops
+f560 + pixel probes); s331 rendered f560/f594 at 48 samples, looked at all four at 6x/10x/12x,
+and edited bell, wreath and house again (see below). NONE of the s331 edits has been rendered,
+looked at, or checked yet - `node --check` passes, nothing else.**
 
-What is in the code now (commit 8792def):
-- BELL: body painted by height (rim <1.6 / darker band <5 / gold above, task triples via side3),
-  rim edge line (236,216,184), band + small forked flags at band height, flat extruded bow plates
-  14x13 centered (+-7, 41, 5) with a top-centre dip, pointed tails y 34->23 at z 10.2, egg knot
-  scale (3,5,3) at (0,42.4,8.5), four-tooth holly leaves 13.4 long from y 46.6 at z 8 (IN FRONT of
-  the bow) with a light streak at z 9.4; cone profile top raised to [6.5,34],[0.001,36.5] so the
-  bow sits on the cone.
-- WREATH: CY 34.5, R 23.6, thin dark tube T 8.6 (58,72,38)/(40,52,24)/(30,38,18); 520 merged leaf
-  cones 0.675 radius, 3.2-6.2 long, directions round the tube's cross-section (cb = 0.35+0.65cos b,
-  z = sin b * 1.1, twist) EXCEPT the lower arc (sa < -0.25) where short tufts (3.2-4.6) sit ON the
-  tube's top face (z T*0.26+) pointing out-and-front; leaf colours 2/5 (70,108,56), 2/5 (110,152,92),
-  1/5 (168,198,150) with upper-left-bright k 0.55-1.2; nine tiny near-white lights (250,246,206)
-  r 0.75-1.14 at z 6.5; ribbon z 12.5, name (226,158,164) 61x7 at z 13.4, bows loops 5.6x6.6 at
-  z 11.2 (knot 11.8, tails 11.4).
-- BEANIE: rounder profile (top 50.2), cuff whiter (236,220,220)/(214,198,198)/(188,170,176),
-  crown rf() reds, pompom scale (8.6,8.2,4.4) at (1.8,50.6,5), name weight 900 60x8.2 rf([32,8,16])
-  drawn twice 0.5 apart at y 10.6.
-- HOUSE: walls left (112,50,46) / front (86,36,40) / gable (88,40,44); corner edges 1.3 thick
-  (188,120,102)/(156,96,88); window frames (206,148,128)/(176,122,110) with a round arch on every
-  window (torus band + arched extruded pane); panes unlit (116,76,64); roof plates (178,130,104)/
-  (128,104,110) lines (230,196,172)/(168,154,170); all snow (222,202,206)/(192,176,190)/
-  (160,148,176) top (216,200,210) with rolls spaced 0.6r and +-10% ball jitter; foot heaps
-  2.1-3.6; porch 12.6x23x7 at y 11.5, posts 19 high at z 31.6, snow roof ring r 7 tube 2.1 at
-  y 17.5 z 31.2, round-top door 8.4x15.5 (74,34,36). The f594 lit sign/pane step (placeMapThings)
-  is untouched.
+What s331 found and changed (commit follows):
+- WREATH: the "two hanging leaf arcs below the ring" were NEVER the lower-arc leaf tufts. A
+  vertex-projection probe (project every mesh vertex of objects.wreath, compare bboxes with the
+  arc pixels) showed the new torus centered at local y=0 - the code added it without
+  `position.y = CY` while the foliage ring sits at CY=34.5 - so its top arc hung below the ring.
+  Fixed (`tm0.position.y = CY`). The ring read as a thin scalloped wire (band 7-10 px vs the
+  original's 12-15 px on rows 624/660 of f560/f594) because the leaves were rooted at the
+  centreline (rr = R +- T*0.45) and aimed by cb = 0.35+0.65cos(b), wasting half their length
+  inside the tube. They are now rooted ON the tube surface (rr2 = R + T*0.42*cos b, z = T*0.42*sin
+  b) pointing out of it round the cross-section (D = radial*cos b + z*sin b + twist, +0.1 y bias),
+  lengths still 3.2-6.2, so they build a shell over the dark tube. The sa < -0.25 lower-arc tuft
+  branch is UNCHANGED (tufts on the tube's top face pointing out-and-front).
+- BELL: the spec's gold triples render ivory/cream while the original's cone reads amber at 6x in
+  BOTH frames (probe f560/594: original cone (132-170,98-122,53-99) across the cone; ours
+  (191-232,157-208,132-172); the snow around matches in both, so it is albedo, not light - the
+  s330 "bow shadow" theory cannot close a +60 R / +80 B gap). Triples now above-5
+  (196,142,92)/(152,102,62)/(140,98,72), rim (206,172,128), band (162,124,84)/(120,90,62)/
+  (104,76,56). Bow lobes: deeper top dip (lh-2.2/-2.6) + a bottom-centre notch (cone shows between
+  the lobes). Tails: were two detached triangles in the middle of the cone at x +-3.4; now at
+  x +-9.2, y 35, z 7.5, width 8, notched tip, rotation.z +-0.10 (they hang at the cone sides down
+  to the name ribbon like the original's). Holly: fatter and splayed (scale 1.15/1.5,
+  rotation.z -s*0.26, position s*1.2/46.4), streak box 7.5x1.1 at rotation s*0.34. Name text
+  (226,140,140) instead of (240,160,158).
+- HOUSE: the map sign NEVER lights: the original's sign band pixels are the same pale snow-dusted
+  band at f560 and f594 (probed rows 808-816); only the panes light at f594. placeMapThings now
+  keeps sg2.dark visible and sg2.lit hidden at all map frames. The glowing lit sign belongs to the
+  standing house (models/house.js, S12/S13), untouched.
+- BEANIE: verified in s330 (f560 crop + probes) and re-looked at f594 in s331 (594-beanie.png):
+  dome, pompom, white cuff and legible name all read like the original's. No s331 edit.
 
 ## NEXT STEP
 
 1. **Render and look**: `node tools/film.mjs still f560 f594 --samples 48`, then
    `python3 out/t69c/crop.py 560 bell` (and wreath, beanie, house; 594 too) and READ the crops.
-   Judge bell: bow should read as one squat mass sitting on the cone with the two pointed tails
-   visible ON the cone (they were hidden behind the cone surface at z 7.5 - now z 10.2) and the
-   holly leaves overlapping the bow top. Judge wreath: the hanging arcs below the ring must be
-   gone and the ring must read as a dense green mass, not a thin pale scallop; if the ring still
-   reads thin, the levers are leaf length/density within the spec's 3.2-6.2 and the k gradient.
-2. Then one full `node tools/film.mjs check` (timeout 240-400, log to out/check-s330.log): the
-   size/place gates measure the map props' boxes - the beanie pompom is now much bigger and the
-   house porch taller, so watch the size line (baseline 99%, 2 misses = banner2026) and the sharp
-   gate (house/wreath/bell at 534-550). 69 PASS / 0 FAIL is the baseline (out/check-s329.log).
-3. Only when the four crops and check hold: tick T69c2 [x], and T69c/T69 (their remaining items
-   are then done - check their done-whens: T69c "every name legible at 6x + outlines/colours +
-   check"; T69 same). Then T64, T68, T19-T22, T47. Do NOT open new lever rounds on T69b/T69b2
-   (accepted residuals below).
+   Judge the bell: cone amber not ivory; bow = two rounded lobes with top dip and bottom notch;
+   tails at the cone sides reaching the name ribbon; holly two broad leaves. Judge the wreath:
+   the hanging arcs GONE and the ring a dense green band ~12-15 px (rows 624/660) not a wire;
+   if the band still reads thin or the pale leaves dominate, the levers are the leaf root factor
+   (T*0.42) and the k gradient within the spec's 3.2-6.2 / .55-1.2. Judge the house at f594: the
+   sign band pale like f560, panes lit.
+2. Then one full `node tools/film.mjs check` (timeout 240-400, log to out/check-s331.log): watch
+   the size line (baseline 99%, 2 misses = banner2026) and the sharp gate (house/wreath/bell at
+   534-550) - the wreath torus moved from local y 0 to CY, which changes the wreath's measured
+   box bottom; if the size or sits line moves, compare against out/check-s329.log (69 PASS / 0
+   FAIL) and decide. 69 PASS / 0 FAIL is the baseline.
+3. Only when the crops and check hold: tick T69c2 [x], then T69c and T69 (check their done-whens:
+   T69c "every name legible at 6x + outlines/colours + check"; T69 same). Then T64, T68, T19-T22,
+   T47. Do NOT open new lever rounds on T69b/T69b2 (accepted residuals below).
 
 ## Verification state
 
-- out/check-s329.log = the last full check (69 PASS / 0 FAIL), code = s329 + s330's four-model
-  respec EXCEPT the bell bow/holly/cone-top pass and the wreath lower-arc tuft fix (unrendered).
-- shots/still/0560.jpg and 0594.jpg on disk = rendered AFTER the beanie/house/wreath-first-respec
-  but BEFORE the bell shape pass and the wreath tuft fix - regenerate before trusting them.
-- out/t69c/ = crops: crop.py <560|594> <name> [zoom] (FEET table from mapthings.js); 560/594-{bell,
-  wreath, beanie, house}.png are the s330 renders of the four (bell/wreath stale as above).
+- out/check-s329.log = the last full check (69 PASS / 0 FAIL). The s330 respec and the s331 edits
+  are both uncheck-checked.
+- shots/still/0560.jpg and 0594.jpg on disk = rendered in s331 BEFORE the s331 edits - regenerate
+  before trusting them.
+- out/t69c/ = crop.py <560|594> <name> [zoom] (FEET table from mapthings.js); the s331 crops
+  560-{bell,wreath,beanie,house}.png, 594-{bell,wreath,beanie,house}.png, 560-bell-top10x.png,
+  594-wreath-bottom.png, 560-house-front12x.png are renders of the s330 code (pre-s331 edits).
 
 ## Carry-forward gotchas (still apply)
 
-- **s330: bell bow = flat extruded plates (NOT oblate spheroids), tails at z 10.2 (at z 7.5 the
-  cone surface hides them), holly leaves IN FRONT of the bow at z 8 (behind it, the steep camera
-  shows only their tips). The bell cone top is raised to 36.5 so the bow sits on it. The spec's
-  bell gold triples render paler than the original's shadowed cone read (~(150,105,60) at f560/594)
-  because the original's cone carries the bow's shadow; the spec numbers match the original's
-  left/middle gradient - do not "fix" them toward the probe without a done-when reason.**
-- **s330: wreath lower arc (sa < -0.25): leaves must sit ON the tube's top face pointing
-  out-and-front with lengths 3.2-4.6; free 3D directions there hang as detached arcs below the
-  ring (the s330 first render). The old s302 "tufts on the top face" lesson still holds.**
+- **s331: the wreath torus MUST carry position.y = CY (34.5); unshifted its top arc hangs below
+  the ring as two dark leaves. Leaves root ON the tube surface and point out of it (shell);
+  centreline-rooted leaves with cb = 0.35+0.65cos(b) leave a thin scalloped wire. The sa < -0.25
+  tuft-on-top-face branch stays. A vertex-projection probe (project every mesh vertex, bbox vs the
+  suspect pixels) is the way to identify which mesh draws an artifact; the earlier readPixels
+  hide-test silently returned identical buffers (stale/wrong context) - do not trust it.**
+- **s331: the bell gold/rim/band triples are the original's RENDERED amber, not the spec's cream;
+  do not revert them without a new probe showing the original's cone at ivory somewhere.**
+- **s331: the map house sign never lights (pale band at f560 AND f594); the panes light at f594.
+  The glowing sign is the standing house's (S12/S13) and stays.**
+- **s330: bell bow = flat extruded plates (NOT oblate spheroids), holly IN FRONT of the bow at
+  z 8 (behind it, the steep camera shows only their tips). The cone top is 36.5 so the bow sits
+  on it.**
 - **s330: house porch/door/arch: porch block 12.6x23x7 at y 11.5 with posts at z 31.6 and ring at
   z 31.2 - the posts/ring sit IN FRONT of the block (block front face z 30.7), else they embed.**
 - **s329: redFix() is per call site in the respecified models; do not put it in bg() (the gates'
@@ -214,18 +221,24 @@ What is in the code now (commit 8792def):
 
 - out/check-s329.log = the last full check (69 PASS).
 - out/t69c/ = crop.py (the 6x side-by-side cropper; FEET table from mapthings.js) + the per-model
-  crops named in Verification state; 560-gift-tight.png (the gift bow at 8x) from s329.
+  crops; 560-bell-top10x.png (bell upper at 10x), 594-wreath-bottom.png (wreath bottom at 10x),
+  560-house-front12x.png (house front at 12x, 2x2 = f560 orig/rem + f594 orig/rem) from s331.
 - out/t70/, out/t69b2/ (bands.py, floor-probe.js, decomp.js), out/t69b-pct.py (unstable points)
   as before.
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(
   560/30, { samples: 4 }); ... })()" --t 18.67` (ALWAYS seek first; THREE from window.__dbg.THREE;
   film handle window.__dbg.film; trail handle window.__trail; scene window.__dbg.scene).
   window.__trail.path is the UNEXTENDED trail (405 pts, 40.34 m); the ribbons run over the
-  extended path (44.94 m).
-- readPixels on the page canvas works (y flipped); a single fresh seek matches the still.
+  extended path (44.94 m). F.objects.<name> = the wrapper group; the mapthings model is the child
+  with userData.mapThing; the standing model's children are hidden on the map by main.js.
+- Vertex-projection probe (s331): project every mesh vertex of a wrapper (camera.project after
+  cam.updateMatrixWorld) to find which mesh covers suspect pixels; bboxes ignore .visible.
+- readPixels on the page canvas works but returned IDENTICAL buffers for every hide in the s331
+  hide-test (stale/wrong context) - prefer the projection probe or a fresh still for identity.
 - Pixel probes of reference/frames vs shots/still (PIL, point rows) are the cheap way to judge the
-  small map presents' colours - used for the house this session (front wall, slope match the spec
-  triples within ~10-15 per channel).
+  small map presents' colours - used for the bell cone and the house sign this session. At 6x the
+  remake reads slightly larger than the original, so identical coordinates can hit different
+  features: confirm with a 10-12x crop before believing a probe mismatch.
 
 ## Measurement loop (carry forward)
 
@@ -243,13 +256,17 @@ What is in the code now (commit 8792def):
   mapthings.js: `node --check` only (it builds canvases at call time, not import time).
 - check's colour grid replicated in python (out/s268 cell maps).
 - s307's edge-softness recipe: PIL 10-90 width of the luminance step across a house silhouette.
+- reference/keys.json is ONE huge line - never grep it raw; use python json to read a frame.
 
 ## Failed / closed levers (do not retry blind)
 
+- s331 (T69c2): the bell cone's ivory read is NOT a light bug and NOT the bow shadow - albedo
+  resaturated, closed. The wreath's hanging arcs were the unshifted torus, NOT the lower tufts -
+  closed. readPixels hide-tests on the wreath returned identical buffers - closed, use projection.
 - s330 (T69c2): bell bow as oblate-spheroid lobes (round cherries) and holly BEHIND the bow (thin
   spikes) - CLOSED, flat plates + front holly. Wreath leaves with free 3D directions on the lower
-  arc hang as detached arcs - CLOSED, tufts on the top face. The bell cone's pale read vs the
-  original's shadowed cone is NOT a colour bug - do not desaturate the spec triples for it.
+  arc hang as detached arcs - CLOSED, tufts on the top face. Wreath leaves rooted at the
+  centreline with cb = 0.35+0.65cos(b) - CLOSED (s331), surface-rooted shell.
 - s329 (T69c1): the gift bow's 0.85L diagonal loops (paddles/ears) and the lid cross-ribbons -
   CLOSED at 150/30 deg, 0.5L, no lid cross. The gift card z 15-16 embeds in the box corner - z 19.
 - s328 (T70): sunWobble 0.18 is the FINAL map wobble; the steepest-rise probe is UNSTABLE.
@@ -308,4 +325,5 @@ and widened scallops read smoother/more moulded than the original's lumpy ones (
 lineage); the bloom spike at the bell's gold at f582 (T64); the gate-stand-in shadow's blue slab
 left of the groove at f526-540; our fringe reads darker olive than the original's lit yellow-
 green; the 2027 gate's shadow reads fainter than the original's at sunWobble 0.18 (s328 trade);
-the gift bow is a compact two-lobe mass, slightly smaller than the original's (s329).
+the gift bow is a compact two-lobe mass, slightly smaller than the original's (s329); the house
+reads a few percent larger than the original's at 6x (inside the size gate's band).
