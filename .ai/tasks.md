@@ -1599,7 +1599,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     behind it (x260 to x320). At f493 and f494 the original has him at x148 and x72, then he comes back at f497.
   Done when: `check` passes `touch`, `there`, `slope`, `lean`, `ground`, `boots`, `place`, `between`, `front`, `seen`, `steady`, `face`, `portrait` and
   `player`; `strip S01`, `compare S04 S06` and `still f21 f84 f138 f300 f393 --samples 16` looked at with one question: does anything hover?
-- [~] **T15y He stands on his legs.** (added from outside the loop by Claude) NOTE session 147 PARTIAL: torso group
+- [x] **T15y He stands on his legs.** (added from outside the loop by Claude) NOTE session 147 PARTIAL: torso group
   (everything but head/legs) scales about the hips; `body.userData.neck` + `body.userData.legs` added; jacket zip
   teeth + 0.09 hw puller, cords 0.2 hw with metal ends, 40 deg pocket zips 0.16 hw with pullers; unifyRider
   compresses legs->0.5, jacket->0.74 (+3% wider), legs->0.2, then head slide. Fast replica scripts/feet-gate.js:
@@ -1661,6 +1661,20 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   as a compressed ball) and S10 (crouch/spin frames read, boots+trousers visible). LEFT: look at the
   generated S12-rider-1..3/S13-rider-1 sheets, re-measure boots/trousers at f126/f345/f354/f414/f459
   with scripts/feet-cover.js on this geometry, then tick [x].
+  NOTE session 152 DONE - done-when met, ticked. Full check this session
+  (out/check-t15y-s152-final.log): feet 7/96, neck, build, face 85/85, portrait 10.5, rider, cloth,
+  hands, chest, ground, lean, slope, legs, things 12, place, size, errors none; the 14 fails are
+  exactly the other-tasks' set (there/touch T25, behind/extra/track T15z, skyline T15o, pines/shade/
+  backdrop/colour T15n, alike/map/sharp/furrow T15t/T15r). All four done-when sheets
+  (compare S05 S10 S12 S13 --zoom rider) looked at: S12-rider-1..3 + S13-rider-1 this session (pose
+  families match; residuals = crouch depth 426/444, rider scale 435, jacket-detail brightness - T19/
+  T15t), S05/S10 re-looked (S05 120/126/134 compressed-ball jacket = T19 pose residual). Boots/
+  trousers re-measured on the shipped geometry with scripts/feet-probe.js __NOHOOK=1 (gate-verbatim
+  a/b; the gate's own feet line agrees): f126 a0.892 b0.105, f345 a0.428 b0.055, f354 a0.928 b0.233,
+  f414 a0.938 b0.461, f459 a0.907 b0.338. Answers in the handoff: zip+puller YES, two cords YES,
+  two pockets with zips YES (torso-group meshes unchanged since s147); boots seen f126 YES, f345
+  PARTIAL (41%, hem+spray = the deep-crouch spin pose residual, one of the gate's tolerated 7),
+  f354/f414/f459 YES; trouser strip present at all five, thin at f126/f345.
 - [ ] **T15n The light: shade on the snow, sky, S02.** (rewritten from outside the loop by Claude) New line `shade`: the original's snow is not evenly
   white. In every shot a tenth to a half of it lies in soft violet shade; yours is flat white in S03, S04, S06, S07, S09, S10, S12 and S13 and
   has hard dark stripes in S01 and S05. Both pictures of every key frame, lightness in cells of 40 pixels, are in `out/check.json` under

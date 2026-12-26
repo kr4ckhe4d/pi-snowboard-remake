@@ -2865,3 +2865,22 @@ final fix commit).
   no albedo could own the flip; the fill lifts the shade family the gate reads as wrong.
 - Leg margin restored to the verified feet-passing config (0.05 on L>0.20) since it is provably
   irrelevant to the stocking pool.
+
+## Session 152 (T15y finish)
+
+- T15y ticked [x]: every done-when clause met and verified this session - gates in
+  out/check-t15y-s152-final.log (feet 7/96, neck, build, face 85/85, portrait 10.5, rider, cloth,
+  hands, chest, ground, lean, slope, legs, things 12, errors none; the 14 fails are exactly the
+  other-tasks' set), all four compare S05/S10/S12/S13 --zoom rider sheets looked at, yes/no answers
+  measured and written in the handoff.
+- f345 boots answered PARTIAL/NO (gate 41%, probe a 0.428) rather than YES: the deep-crouch spin
+  frame has the hem and the snow spray over most of the boots; it is one of the gate's tolerated 7
+  misses and the pose (T19) owns it, not the rig. Same pattern as s149's "345 only 39%".
+- Measurement tool choice: scripts/feet-probe.js with __NOHOOK=1 (gate-verbatim a/b on the shipped
+  geometry) instead of the handoff's feet-cover.js suggestion - it reproduces the gate's own numbers
+  (126 "boots 90% trousers 0.10", 345 "boots 41% trousers 0.03") and answers "boots/trousers seen"
+  directly; feet-cover.js stays for the occlusion breakdown (which group covers the boots).
+- No new tasks added: every residual seen on the S12/S13 sheets is owned (crouch depth and rider
+  scale = T19/T03d3 residuals, jacket-detail brightness and prop tones = T15t, hover/there = T25,
+  behind/extra/track = T15z, skyline = T15o, shade/backdrop/pines/colour = T15n, map/sharp/furrow =
+  T15r).

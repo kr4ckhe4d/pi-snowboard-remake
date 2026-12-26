@@ -1,59 +1,53 @@
 # Handoff
 
-## Current state (session 151 end)
+## Current state (session 152 end)
 
-**T15y is [~] with EVERY GATE IN ITS DONE-WHEN PASSING.** Full check out/check-t15y-s151-r2.log
-(14 fail = the session-start list minus feet; the ONLY diff vs out/check-t15y-s150-base.log is
-feet FAIL->PASS): feet 7/96, neck, build (q0 1.13/q1 0.61), face 85/85, portrait 10.5, rider,
-cloth, hands, chest, ground, lean, slope, **things 12 (PASS)**, errors none, alike 8/8 (pre-existing,
-T15t - identical numbers in base/r1/r2 logs, NOT caused by this session's edits).
+**T15y is [x] DONE.** Every done-when clause verified this session: full check
+out/check-t15y-s152-final.log (feet 7/96, neck, build, face 85/85, portrait 10.5, rider, cloth,
+hands, chest, ground, lean, slope, legs, things 12, place, size, errors none); the 14 failing lines
+are exactly the other-tasks' set (there/touch T25, behind/extra/track T15z, skyline T15o,
+pines/shade/backdrop/colour T15n, alike/map/sharp/furrow T15t/T15r, colour T05c-ish) - identical to
+out/check-t15y-s151-r2.log. All four done-when sheets (compare S05 S10 S12 S13 --zoom rider) looked
+at: S05/S10 in s151 and re-looked in s152, S12-rider-1..3 and S13-rider-1 looked at in s152.
 
-Geometry at session end (commit 64bdb6f):
-1. `src/models/capybara.js` unifyRider: torso sj remap `SJ_MIN = 0.60, SJ_SHIP = 0.74` (dropMax,
-   torsoEff, Lmin, head slide at the shipped x0.74 cap - the remap is the jacket's LOOK only);
-   bridgeLegs `mg = L > 0.20 ? 0.05 : 0.02` (restored as shipped - session 151 proved the margin is
-   byte-irrelevant to the stocking pool: stills with mg 0.02 were IDENTICAL at f231/239/240).
-2. `src/models/stocking.js` knit material ONLY: albedo CRIMSON "#40001c" UNCHANGED, cuff untouched,
-   but `fillT 0.015` + `fillCol "#8a3a56"` (was fillT 0.012, no fillCol). This is what put `things`
-   back to 12: the original's shaded side of the knit is a lifted pink-mauve (B 18-26 in-film), the
-   remake's shade fell to near-black (B 0-9); the mauve emissive floor lifts the shade into the
-   original's dark/mauve pair. Do NOT revert fillT/fillCol, and do NOT brighten CRIMSON: an albedo
-   brightening (#460727 + fillT 0.02 + fillCol #6a1030) was oracle-tested and REJECTED - things 14
-   (extra #8b042d 62%, new lack #510016): the original's in-film crimson is FLAT DARK (median
-   (76-91,0,22-26) at f212/222/231, lit:shade spread only 1.2x), so albedo chasing per-frame medians
-   overfits.
+T15y geometry (unchanged since 64bdb6f, s151): torso sj remap `SJ_MIN = 0.60, SJ_SHIP = 0.74` in
+unifyRider; bridgeLegs trouser margin `mg = L > 0.20 ? 0.05 : 0.02`, reach cap floor 0.12; stocking
+knit albedo #40001c UNCHANGED with fillT 0.015 + fillCol #8a3a56 (the original's shaded side is a
+lifted pink-mauve, B 18-26 in-film; mine fell to near-black without the fill). Do NOT revert
+fillT/fillCol and do NOT brighten CRIMSON (oracle-tested and rejected: things 14).
 
-How the regression was owned (for the record): the s150 remap changed only 2-5 of the 3200 pool
-pixels at f231/239/240 - the RIDER'S SHADOW on the stocking (shorter jacket silhouette -> lighter
-shade cells inside the stocking box); the gate's 5-seed k-means lands in a different basin on them
-and base sat at exactly 12 = LIMIT.thingsMiss, so the extra entry (#7e0523 46%) is a chaos flip at
-the cap. Handoff lever (a) from session 150 (skip the remap when the jacket axis is far from the
-board upright) is DEAD: measured ang(body +Y vs board normal) = 0 deg at f231/239/240 and 42.9 deg
-at f444 (the feet flip frame); sj is saturated 0.6 at all of them. scripts/things-pool.py (new)
-reproduces the gate's mixAdd pool + grouping in Python but is NOT a gate substitute (it reads 0
-stocking entries where the gate reads 1-2); use it only for per-frame colour measurement, and use
-full-check oracle runs for the gate verdict.
+The T15y yes/no answers (done-when, measured this session with scripts/feet-probe.js `__NOHOOK = 1`
+= gate-verbatim a/b on the shipped geometry; the gate's own feet line agrees):
+- zip with puller: YES; two cords with metal ends: YES; two 40 deg pockets with zips + pullers: YES
+  (torso-group meshes in src/models/capybara.js ~lines 395-462, unchanged since s147; they compress
+  with sj but are present - visible as the white zip/cord marks on the remake jacket in the sheets).
+- boots seen: f126 YES (a 0.892; gate "boots 90%"), f345 PARTIAL/NO (a 0.428; gate "boots 41%" - the
+  hem and snow spray cover the rest at the deep-crouch spin; a T19 pose residual and one of the
+  gate's tolerated 7 misses), f354 YES (0.928), f414 YES (0.938), f459 YES (0.907).
+- trouser strip: present at all five, thin at f126 (b 0.105, just under the gate's 0.12) and f345
+  (b 0.055; gate 0.03), solid at f354 (0.233), f414 (0.461), f459 (0.338).
+Sheet residuals seen and OWNED elsewhere: S05 120/126/134 remake crouches where the original stands
+with a compressed-ball jacket and a white band at the hem (T19 pose); S12 426/444 original crouches
+deeper with the board edge-on while the remake stands more upright with a flat board (T19 pose),
+S12 435 rider reads small (per-shot rider-scale residual); S13 jacket zip/cord marks read brighter
+and whiter than the original's faint lines and the arms are stubbier (T15t/T19 tones and pose).
 
 ## What the next session does (in order)
 
-1. **T15y finish (small):** look at the already-generated sheets `shots/compare/S12-rider-1..3.jpg`
-   and `shots/compare/S13-rider-1.jpg` (read tool); then re-measure boots% and the trouser strip at
-   f126, f345, f354, f414, f459 with `scripts/feet-cover.js` on the CURRENT geometry (s149 numbers:
-   126 boots 86-90% Y, 345 only 39% N, 354/414/459 Y thin - re-confirm); then write the yes/no
-   answers into the handoff and tick T15y [x] in .ai/tasks.md (zip with puller YES s147, two cords
-   YES, two pockets with zips YES - the jacket detail meshes are unchanged since s147; they sit in
-   the torso group so they compress with sj but are present). S05/S10 sheets were looked at this
-   session: S05 120/126/134 carries the known T19 pose residual (remake crouches where the original
-   stands) plus the compressed-ball jacket; S10 333/339/342/345 crouch/spin reads with boots and a
-   trouser strip visible.
-2. If the sheets hold: T15y [x]. Remaining fail set is other tasks': there/touch (T25), behind/extra/
-   track (T15z), skyline (T15o), pines/shade/backdrop/colour (T15n/T05c), alike/map/sharp/furrow
-   (T15t/T15r/T25). Then pick the next [ ] task whose deps are [x] (T15n shade/sky/S02, T15o
-   skyline, T15z behind/extra/track, T25 touch/there are open).
-3. `alike` 8/8 (cap 2 misses) is the single worst pre-existing line; its worst cells (gift 9.1/7.5,
-   snowman 14.6/10.5, bauble 15.3/12, stocking 14.1/8, bell 13.7/10.5, wreath 13.3/10, beanie
-   8.5/6.5, house 13.3/9.5) are per-cell colour mismatches of the PROPS in their boxes - a candidate
-   new task (prop cell-colour calibration) if no task owns it; T15t owns `alike` per the tasks list.
+1. Pick **T25** (the first `[ ]` task in .ai/tasks.md, and its note says "Do this one next"): the
+   contact shade under board and things (`touch`), the rider passing behind things at S04 93-99 /
+   S06 135-138 / S15 493-494 (`there`), plus its done-when list (slope, lean, ground, boots, place,
+   between, front, seen, steady, face, portrait, player). The S01 board keys boardYaw 1.55 /
+   boardPitch 0.115 are ALREADY typed (s148) and lean/slope PASS - verify they still do after the
+   contact patch, do not re-solve them. The patch goes in groundMat.onBeforeCompile AFTER the T10b
+   ground trick in src/main.js; the recipe (rectangles, fade lengths, per-thing feet offsets, sink
+   0.02 h / 0.05 h for round things) is in the task text and an outside trial passed `touch` 40/47
+   and 26/31 with player 60.
+2. Then, in file order: T15n (shade/sky/S02/backdrop/pines/colour), T15o (skyline), T15z
+   (behind/extra/track), T15t (alike + lettering), T15r (map/sharp/furrow).
+3. `alike` 8/8 (cap 2 misses) is the worst pre-existing line; its worst cells are per-cell colour
+   mismatches of the PROPS in their boxes (gift 9.1/7.5, snowman 14.6/10.5, bauble 15.3/12,
+   stocking 9.8/8, bell 13.7/10.5, wreath 13.3/10, beanie 8.5/6.5, house 13.3/9.5) - T15t owns it.
 
 ## Gate semantics that decide work (verified by reading tools/film.mjs)
 
@@ -62,14 +56,18 @@ full-check oracle runs for the gate verdict.
   body => counts as body coverage. The gate's regime needs the warm-up recipe for
   scripts/feet-probe.js (warm-up sweep OUTSIDE the probe, in the same eval, with
   `window.__NOWARM = 1`; hooks `window.__VP` re-solve trouser sy/sxz + torso sj; `__NOHOOK = 1` =
-  shipped geometry). scripts/feet-gate.js reads the fresh regime and ranks variants wrongly - never
-  use it for marginal frames. 97-frame list in /tmp/fr97.txt (recreate from the handoff if gone).
+  shipped geometry - THIS is what measures the shipped config, because the probe's default
+  __VP margin 0.02 is stale: shipped is 0.05 on legs L > 0.20; or pass
+  __VP = {marginHi: 0.05, Lhi: 0.2}). scripts/feet-gate.js reads the fresh regime and ranks variants
+  wrongly - never use it for marginal frames. feet-cover.js = occlusion breakdown (which group
+  covers the boots), WORKS: paint then SEEK again.
 - things: per-thing colour shares in its box over all its key frames (mixAdd pools 20x20 LAB samples
   of the centre 80% of each key frame box; original box from keys.json, remake box measured); <= 12
   wrong entries (lack: remake share < .5x original's; extra: original share < .4x remake's) over 8
   things. Rider pixels inside a thing's box count. BASE SITS AT EXACTLY 12: ANY pixel change anywhere
-  in a thing's box can flip an entry (chaotic k-means basins). After ANY material/geometry change
-  that touches a thing's pixels, run the FULL check and read the things line - do not trust replicas.
+  in a thing's box can flip an entry (chaotic k-means basins; session 150's 2-5 pool pixels at
+  f231/239/240 flipped it). After ANY material/geometry change that touches a thing's pixels, run
+  the FULL check and read the things line - do not trust replicas.
 - neck: WITH body.userData.neck: k/nm in [0.7,1.12] AND |c-nc| <= 0.2*nm. Clean.
 - build: q0 = hem->head-middle / hw p85 in [1.05,1.3] (now 1.13); q1 p90 [0.6,0.85] (now 0.61);
   q2 boots p50 [0.24,0.42] (now 0.33). The crouch frames are the LOW tail, so percentiles have room.
@@ -104,15 +102,17 @@ full-check oracle runs for the gate verdict.
 - Type ONLY on the bc44908 baseline for the LEAN solve; the HEAD solve has no such baseline.
 - S05 120/134 carry the upright-vs-lean POSE residual (T19's colour clause), face fully visible;
   with the sj remap the jacket reads as a compressed ball there - the pose, not the rig, is the fix.
+  The white band at the hem in those frames is part of the same compression read, not a mesh bug.
 - Spin: follow gain 0.35 inside unifyRider keeps q2 8-44 (cap 70); do not widen without re-probing.
 - Boot toes point along the board's LOCAL Z (rig convention the gates accept).
 - T15w3 portrait cells 32/39 (hood rim over cheek), 339 S10, 204 S07: scripts/portrait-score.py
   ranks variants; the remake box must be RE-MEASURED per pose variant; face gate |x-w0|,|y-w1| <= 0.13.
-- scripts/: feet-probe.js (THE feet gate replica, recipe above), things-pool.py (pool/colour
-  measurement, NOT a gate substitute), size-probe.mjs, solve-head.mjs, type-head.mjs, solve-lean.mjs,
-  portrait-score.py, spruce-probe.js, spruce-gate.js, feet-gate.js (fresh regime only), feet-occ.js,
-  feet-cover.js (WORKS: paint then SEEK again), feet-span.js, feet-diag.js (stale-canvas bug in its
-  a/b columns), cam-proj2.py, forest-loop.py: reuse, do not rebuild.
+- scripts/: feet-probe.js (THE feet gate replica, recipe above; __NOHOOK=1 = shipped geometry),
+  things-pool.py (pool/colour measurement, NOT a gate substitute - reads 0 stocking entries where
+  the gate reads 1-2), feet-cover.js, feet-occ.js, feet-span.js, feet-diag.js (stale-canvas bug in
+  its a/b columns), feet-gate.js (fresh regime only), size-probe.mjs, solve-head.mjs, type-head.mjs,
+  solve-lean.mjs, portrait-score.py, spruce-probe.js, spruce-gate.js, cam-proj2.py, forest-loop.py:
+  reuse, do not rebuild.
 - TWO other sessions may run film.mjs against copies AND commit to this repo: never run two checks
   at once, guard with `pgrep -fx "node tools/film.mjs check"`, verify with
   `ps -eo pid,etime,command | grep "[f]ilm.mjs"` before trusting a log; re-read `git log` at session
@@ -126,8 +126,7 @@ full-check oracle runs for the gate verdict.
   silhouette change re-probe with scripts/spruce-gate.js AND re-check trees/forest.
 - The crouch channel (CROUCH_DROP/CROUCH_FOLD) does NOT reach the body transform: unifyRider
   overwrites body.position and body.quaternion every frame.
-- Out files: check-t15y-s150-base.log (session-150 start, feet 8/96, things 12), check-t15y-s150-r1.log
-  (remap: feet PASS 7/96, things 13), check-t15y-s151-r1.log (it1 albedo: things 14 - rejected),
-  check-t15y-s151-r2.log (FINAL: everything as base except feet PASS, things 12), check.json (last
-  run's per-frame data), diag-base/diag-new/diag-it1/diag-nomargin (stocking stills sets),
-  diag-stocking-crops.jpg, diag-it1-sheet.jpg, diag-diff-231/239/240.jpg.
+- Out files: check-t15y-s150-base.log (session-150 start), check-t15y-s150-r1.log (remap),
+  check-t15y-s151-r1.log (it1 albedo, rejected), check-t15y-s151-r2.log (s151 final),
+  check-t15y-s152-final.log (s152 verification = current tree), check.json (last run's per-frame
+  data), diag-* stills sets from s151.
