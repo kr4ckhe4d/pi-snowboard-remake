@@ -6,6 +6,7 @@
 //
 //   node scripts/size-probe.mjs            -> all key frames of the 7 affected shots
 //   node scripts/size-probe.mjs --fail     -> only the 14 rider-gate failing frames (+ sensitivity)
+//   node scripts/size-probe.mjs --r2       -> round-2 set: non-spin frames with |dy| > 10 px (+ sensitivity)
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -15,10 +16,14 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const KEYS = JSON.parse(readFileSync(join(ROOT, "reference/keys.json"), "utf8"));
 const shotOf = f => { const s = KEYS.shots.find(s => f >= s.from && f <= s.to); return s ? s.id : null; };
 const FAIL = [77, 90, 114, 120, 204, 231, 239, 291, 339, 342, 348, 354, 357, 393];
+// round 2 (session 137): the non-spin frames whose head centre sat >10 px off after round 1
+const R2 = [120, 273, 282, 315, 454];
 const SHOTS = ["S03", "S04", "S05", "S07", "S08", "S10", "S12"];
 const failOnly = process.argv.includes("--fail");
+const r2Only = process.argv.includes("--r2");
 let frames;
-if (failOnly) frames = FAIL;
+if (r2Only) frames = R2;
+else if (failOnly) frames = FAIL;
 else frames = SHOTS.flatMap(id => KEYS.shots.find(s => s.id === id).keys).filter(f => KEYS.keys[f]?.boxes?.head && !KEYS.keys[f].covered?.head);
 frames = [...new Set(frames)].sort((a, b) => a - b);
 
@@ -63,7 +68,7 @@ const js = `(async () => {
     return x2 - x1 > 1 && y2 - y1 > 1 ? [x1, y1, x2, y2].map(Math.round) : null;
   };
   const headCy = () => { const b = box("head"); return b ? (b[1] + b[3]) / 2 : null; };
-  const FR = ${JSON.stringify(frames)}, FAIL = ${JSON.stringify(FAIL)};
+  const FR = ${JSON.stringify(frames)}, FAIL = ${JSON.stringify(r2Only ? R2 : FAIL)};
   const SB = ${JSON.stringify(KEYS.shots.map(s => [s.id, s.from, s.to]))};
   const sidOf = f => { const s = SB.find(s => f >= s[1] && f <= s[2]); return s ? s[0] : null; };
   const out = [];

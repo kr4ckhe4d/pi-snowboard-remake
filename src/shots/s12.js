@@ -82,7 +82,7 @@ export default {
     // camera ray through the pre-unify head place); the pos keys were fitted for the old
     // rig, so the head rode high; these shift the ray (and the figure above the boots)
     // down to the measured place. Solved in-page per head key frame (session 110).
-    headLift: trackLinear([[393, 0.237], [399, 0.117], [405, 0.147], [414, 0.1058], [426, 0.0819], [444, 0.064], [450, -0.038], [454, 0.015], [455, 0.015]]),
+    headLift: trackLinear([[393, 0.237], [399, 0.117], [405, 0.147], [414, 0.1058], [426, 0.0819], [444, 0.064], [450, -0.038], [454, -0.031], [455, 0.015]]),
     // T15w s136: build - the rider gate reads the head x0.82 at 393; grow the whole rider there,
     // pinned back to 1 by 399 so the other S12 keys do not move
     build: trackLinear([[393, 1.22], [399, 1]]),
