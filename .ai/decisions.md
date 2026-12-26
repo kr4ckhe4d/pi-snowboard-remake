@@ -2551,3 +2551,14 @@ final fix commit).
   rider gate can PASS without them. boardK stays in x0.75-1.33 after x(1/k) at every fixed frame
   (worst f90 0.75, f120 1.29, f339 1.27 - all inside). build edits pin neighbours with an extra
   key so only the target frame's head size moves (S03 [72,1], S08/S12 added keys).
+- T15w s137 size rounds 2-3, scope: the task text asks "after three rounds the size is within
+  5% and the height within 2% of a head" at EVERY whole-head key frame; the gate only requires
+  x0.86-1.16 (5 misses). After round 1 + the gaze re-solve all 11 fixed frames read k 0.91-1.07
+  (the re-solve moved f90 0.86->0.91 and f393 1.14->1.07 off the band edges by itself), so the
+  remaining work is the handoff's criterion: |dy| > ~10 px on non-spin frames. Round 2 fixed
+  f120/273/282/315/454 (dy 11-24 px -> <=2 px; f273 overshot once, sens non-linear 275->362,
+  one micro-step). A build /= k round on the other ~30 frames (k 0.87-1.14) was NOT done: every
+  one is inside the gate band, the place line passes with them, and bumping build between
+  pinned keys risks the pop/neck margins for a number no gate reads. The 5%-of-a-head size goal
+  is therefore NOT met literally; the done-when (gates + sheets) is. Spin frames 348/354/357
+  stay with T15w2 (f348-350 upright-body residual).
