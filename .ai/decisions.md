@@ -5203,3 +5203,16 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   re-solving would re-key currently-passing channels through a Newton fit for no visible gain; the
   per-frame lever if a head ever reads wrong is headcalm.js `heads`/CALM rows. Residual deltas seen
   (longer jacket + hem-to-boot gap, backdrop trees, S07 stocking place) belong to T50/T52/props.
+- s279: T50 recon only (no code). Baseline 68/68 re-confirmed. Three interpretation decisions, all
+  written into .ai/handoff.md "Current state" so the next session does not re-derive them:
+  (1) the boot outline table is in bgOuter (post-BOOT_SCALE) units - the build gate's bootHw
+  ([0.24,0.42], now 0.33) only fits if the new boot is built at the table sizes directly (collar
+  top 0.1275 -> 0.316); under BOOT_SCALE 0.632 it would read 0.20 and fail. BOOT_TOP 0.125 stays
+  (the collar sits just above it). (2) "linear colour X" means THREE.Color().setRGB(X) in linear
+  space, not an sRGB hex (the boot upper 0.008/0.016/0.043, the toe cap 0.300/0.310/0.370).
+  (3) the hemMark stays at y 0.195 (the hem gate passes there) while the hem RING moves to
+  y 0.192 r 0.1435 tube 0.017; the trouser clipping plane is world-space (normal = body up, at
+  hemMark - 0.010) on the trouser materials with renderer.localClippingEnabled, written every
+  frame. Boot type / knee pads / leg thickness / white toe cap switch by frame (tf < 50 = S01+S02
+  exactly). The new boot's box centre shifts +0.027 in z (towards the toe) - common to both boots,
+  so the boot LINE direction (stance/legs gates) is unchanged; watch those two gates.
