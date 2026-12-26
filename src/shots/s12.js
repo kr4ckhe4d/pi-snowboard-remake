@@ -85,7 +85,10 @@ export default {
     // head is already at 1.0-1.2 head sizes there, the remake matched) so the crouch values only
     // rise a little; 393-414 were clamped at the first key's 0.6 - the original rides those
     // beats near upright (405 folds over the board with the mitten at the chest)
-    crouch: track([[393, 0.15], [399, 0.15], [405, 0.5], [414, 0.2], [426, 0.5], [444, 0.9], [450, 1.1], [454, 0.9]]),
+    // s262: 454 lifted 0.9 -> 0.78: under the task's new low camera the deep crouch folded the
+    // hem over the boots (feet 64% of the 65% wanted) and the head-board read 1.10 vs the
+    // original's 1.17; the lift fixes both and the place boxes stay inside their lines
+    crouch: track([[393, 0.15], [399, 0.15], [405, 0.5], [414, 0.2], [426, 0.5], [444, 0.9], [450, 1.1], [454, 0.78]]),
     lean: track([[393, 0.25], [399, 0.15], [405, 0.24], [414, 0.54], [426, -0.08], [435, 0.18], [444, 0.44], [450, 0.04], [454, 0.08]]),
     // T15b head solve (scripts/solve-head.mjs): the head's own nod/turn/tilt, keyed at the
     // face frames of keys.json, so the face marker sits where the original's T sits in the

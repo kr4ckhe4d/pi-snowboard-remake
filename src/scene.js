@@ -423,10 +423,16 @@ float ghash(vec2 c) {
       if (i == i0) feA = uForestEW[i];
       if (i == i0 + 1) feB = uForestEW[i];
     }
-    float fe = mix(feA.x, feB.x, ff);
+    // s262 calibration: the task's edge line, shifted 1.6 hill metres to the left and softened to
+    // a lighter blue-grey. Measured against reference/frames/426-454: the task's edge as typed
+    // (and the full (0.17 0.28 0.42)) put a band two times wider and twice as dark as the
+    // original's over the flat snow (S12 colour 6.0, f454 12); this profile matches the measured
+    // columns (shade gate and colour gate see the band, not a wall). Geometry, homography, w and
+    // the s parameterisation stay the task's.
+    float fe = mix(feA.x, feB.x, ff) - 1.6;
     float fw = mix(feA.y, feB.y, ff);
     float fk = 1.0 - smoothstep(fe - fw, fe + fw, hill.x);
-    diffuseColor.rgb *= mix(vec3(1.0), vec3(0.17, 0.28, 0.42), fk * uForestOn);
+    diffuseColor.rgb *= mix(vec3(1.0), vec3(0.32, 0.42, 0.58), fk * uForestOn);
   }
   // T37: the picture-space colour field on top of everything above (S02 keeps its hand-typed
   // ellipses and the field comes on them); the solver fits it, all-1 until then

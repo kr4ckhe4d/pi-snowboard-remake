@@ -90,7 +90,13 @@ export function rulePlace(f, camera, hx, hz, S, mode) {
   let t = dir.y < -1e-4 ? -c.pos.y / dir.y : Infinity;
   if (mode === "present") {
     const off = pr.u < -170 || pr.u > 890 || pr.v < -20 || pr.v > 1400;
-    if (off || !isFinite(t) || t > 160) return { p: [0, -60, 900], s: 1, on: false, u: pr.u, v: pr.v };
+    if (off) return { p: [0, -60, 900], s: 1, on: false, u: pr.u, v: pr.v };
+    // s262: a present whose ray misses the flat snow (its picture point above the shot camera's
+    // horizon) does not wait: the 160 m cap puts it at the horizon line, which is exactly where
+    // the original shows the far 2026 gate at 393-426 (a tiny band against the trees, ~50 px).
+    // Waiting lost it and the `behind` gate read it missing at 393/399. Off-picture points still
+    // wait, so a present under the place or a dot on the snow never appears.
+    if (!isFinite(t) || t > 160) t = 160;
   }
   if (!isFinite(t) || t > 160) t = 160; // trees and hills: the ray's point at 160 m, y 0
   const p = [c.pos.x + dir.x * t, 0, c.pos.z + dir.z * t];

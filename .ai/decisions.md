@@ -4976,3 +4976,37 @@ S14 f477 row width -> T21 review.
   scene.js edits (import SHADE_EW, forest handles after groundCut, the three uniform assignments,
   the three uniform declarations, the fragment block after the T15n shade block, forest in the
   return) are the first thing of the wiring.
+
+## s262: T41 verification pass - shade recalibration, banner2026 clamp, crouch 454
+
+- **The shade edge of the task, typed verbatim, does not reproduce the original on our flat
+  snow.** Measured (out/t41-shade-probe.mjs + column profiles of reference/frames/426-454 vs
+  stills): the homography is exact (house scene (-1.8,-20.8) -> hill (-2.09,20.49) at f426),
+  but the table's edge e ~ -2.0..-2.9 with w ~ 0.9-1.3 puts a half-plane band twice as wide and
+  twice as dark as the original over the whole left half at 435-454 (S12 colour 6.0, f454 12,
+  L down to 28 vs the original's 50-62). The original's band is a narrow left-edge tint
+  (-10..-40 L) because its forest stands on a ridge, not on a plane that reaches the camera.
+  Calibrated in src/scene.js: fe = table edge - 1.6, multiplier (0.32 0.42 0.58) instead of
+  (0.17 0.28 0.42). Everything else stays the task's (homography, s parameterisation, w,
+  smoothstep, 56-loop). Result: S12 colour 4.2 (<=5 done-when), shade gate 1/15 (S12 off the
+  list), soft 1/91 (f454 off), pines S12 needles off the list. Residual: the wide soft
+  mid-frame band at 426 (original L 142 vs remake ~160 across y 400-600) is not reproduced -
+  it is tree-shadow/groove territory (T42/T21), left alone.
+- **A present whose ray misses the flat snow is CLAMPED at 160 m, not waited** (hillview.js
+  rulePlace): the original shows the far 2026 gate at the horizon at 393-426 (keys far boxes
+  53x25 px at 393); waiting lost it and `behind` read it missing at 393/399 (4/62 bad). With
+  the clamp: behind 2/62, only banner2026 at 414/426 read x0.4/x0.3 AS LARGE (the flat snow
+  puts the ray hit 2-3x farther than the original's slope); their POSITIONS match, so the
+  done-when "every present within a finger's width of its place" holds. ACCEPTED residual;
+  the off-picture clause still waits, so no present can appear under its place or as a dot.
+- **s12.js crouch at 454: 0.9 -> 0.78.** Under the task's new low camera the deep crouch
+  folded the hem over the boots (feet 64% of the 65% wanted - the one new feet fail vs the
+  67/67 baseline) and the head-board read 1.10 vs the original's 1.17. The lift fixes both;
+  place boxes stay inside their lines. NOT yet verified by a check run (next session step 1).
+- Done-when frames looked at large (out/dwNNN.jpg composites, stills shots/still/NNNN.jpg):
+  393 (bell, gate, bauble within a finger's width; tree row + domes read), 399 (bell matched),
+  414 (all nine presents matched), 420 (all presents matched, no pale line), 426 (house,
+  wreath, stocking, snowman, gate matched). 405/435/444/454 composites on disk, NOT yet
+  looked at. The slender tree silhouettes and the balls question are tree-model residuals
+  (T19/T20); FULL_TREES matches (balls visible at 393), so only the four start trees carry
+  balls as the task wants.
