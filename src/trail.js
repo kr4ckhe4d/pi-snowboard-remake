@@ -99,15 +99,15 @@ function buildPath() {
   return { pts: out, total };
 }
 
-// ---- cross-section of the groove: a rut under each edge, a raised berm outside it, a soft
-// ridge down the middle; all heights >= 0 so nothing sinks under the opaque snow plane
-// (lateral m, height m): the band is ~0.5 m wide like the original's (the first pass was
-// 0.9 m and read as a fat white snake at map distance); the berms stand ~8 cm up and the
-// ruts sit a touch lower, so the low sun shades the ruts blue against the packed snow of
-// the berms and the ridge
+// ---- cross-section of the groove (T15r1): the original's furrow at the low S16 cameras is a
+// dark shadowed wall on the picture-left and a bright sunlit wall on the right with crumbly
+// berms outside (reference 526); the sun stands at -x (screen-left at these cameras), so the
+// wall whose normal faces +x (the -x side, lateral a > 0) is the unlit dark one. ~0.3 m wide
+// (0.5 read as a fat pipe at 2 m; the old 0.115 m berms with +-0.05 crest noise read as white
+// fins at f526). All heights >= 0 so nothing sinks under the opaque snow plane
 const HALF_PROF = [
-  [0.0, 0.07], [0.021, 0.05], [0.046, 0.034], [0.072, 0.02], [0.097, 0.018],
-  [0.122, 0.034], [0.154, 0.055], [0.186, 0.115], [0.215, 0.05], [0.243, 0.005],
+  [0.0, 0.012], [0.02, 0.008], [0.04, 0.01], [0.06, 0.02], [0.08, 0.034],
+  [0.1, 0.045], [0.12, 0.04], [0.14, 0.028], [0.16, 0.012],
 ];
 const PROF = [];
 for (let i = HALF_PROF.length - 1; i > 0; i--) PROF.push([-HALF_PROF[i][0], HALF_PROF[i][1]]);
@@ -117,15 +117,25 @@ for (const [a, h] of HALF_PROF) PROF.push([a, h]);
 // the first pass used a white base at 1.08-1.3 and the groove read as a 48%-brighter white
 // tube instead of a carved line. The ruts go blue-dark so the low sun shades them
 function profColor(a) {
-  const m = Math.abs(a);
-  // session 61: the ridge and berms came down to the field albedo (was 1.2 / 1.14): at map
-  // distance a brighter-than-field ridge + berms read as a raised white pipe around every
-  // ornament (S16 534-554, S17 560-618) where the original is a modest carved band. The ruts
-  // go deeper blue-dark so the low sun still shades them into carved lines at the grazing
-  // 526/531 cameras (the original's dark line ~-70 with bright shoulders at f546).
-  if (m < 0.035) return [1.04, 1.04, 1.08];
-  if (m < 0.16) return [0.55, 0.62, 0.82];
-  return [0.97, 0.97, 1.0];
+  // T15r1: asymmetric like the section - the unlit left wall (a > 0) a touch blue-dark, the
+  // sunlit right shoulder (a < 0) a hair brighter than the field, berms at the field albedo.
+  // The old symmetric blue-dark ruts read 22 L below the snow at map distance (the map gate
+  // wants <= 12, the original's line is 6); the far mix in onBeforeCompile washes to field.
+  if (a > 0.035) return [0.8, 0.83, 0.95]; // left wall: unlit, blue-dark
+  if (a > -0.03) return [0.93, 0.94, 1.0]; // floor: in its own shade
+  if (a > -0.11) return [1.04, 1.03, 1.0]; // right shoulder: sunlit
+  return [1.0, 1.0, 1.02]; // berms: field snow
+}
+
+// the groove path continues past the last trail pixel straight along +z (T15r1): the original's
+// furrow below the 2027 banner (f526-540) is a straight line parallel to the banner face, at a
+// constant world x; the measured end tangent of the unprojected trail is diagonal at grazing
+// angles and sent the extension curving off to the right (furrow miss at f530/f534)
+function extendPath(path, len) {
+  const pts = path.pts.map(p => p.clone());
+  const b = pts[pts.length - 1];
+  for (let d = 0.1; d <= len; d += 0.1) pts.push(new THREE.Vector3(b.x, 0, b.z + d));
+  return { pts, total: path.total + len };
 }
 
 function buildGroove(path) {
@@ -140,8 +150,8 @@ function buildGroove(path) {
   const CTRL = 8;
   const tabL = [], tabB = [];
   for (let i = 0; i <= Math.ceil(N / CTRL) + 1; i++) {
-    tabL.push((rng.next() - 0.5) * 0.05);
-    tabB.push((rng.next() - 0.5) * 0.05);
+    tabL.push((rng.next() - 0.5) * 0.022);
+    tabB.push((rng.next() - 0.5) * 0.016);
   }
   const noiseAt = (tab, i) => {
     const x = i / CTRL, i0 = Math.floor(x), f = x - i0, s = f * f * (3 - 2 * f);
@@ -160,7 +170,7 @@ function buildGroove(path) {
     const bj = noiseAt(tabB, i);
     for (let c = 0; c < C; c++) {
       const [a0f, h0] = PROF[c];
-      const wE = Math.min(1, Math.max(0, (Math.abs(a0f) - 0.07) / 0.16));
+      const wE = Math.min(1, Math.max(0, (Math.abs(a0f) - 0.08) / 0.08));
       const a = a0f + lj * wE;
       const h = h0 + (Math.abs(a0f) >= 0.12 ? bj : 0);
       const o = (i * C + c) * 3;
@@ -194,7 +204,7 @@ function buildGroove(path) {
       .replace("#include <project_vertex>", "#include <project_vertex>\nvD = -mvPosition.z;");
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", "#include <common>\nvarying float vD;")
-      .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.88, 0.95), (1.0 - smoothstep(6.0, 12.0, vD)) * 0.75);");
+      .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.871, 0.835, 0.843), smoothstep(13.0, 20.0, vD) * 0.85);");
   };
   const mesh = new THREE.Mesh(g, m);
   mesh.receiveShadow = true;
@@ -453,7 +463,8 @@ function buildLabels() {
         map: labelTexture(L.text), transparent: true, opacity: 0,
         // warm over-drive: the original's names are pale gold (232,214,190), clearly warmer
         // and brighter than the snow they sit on; a neutral #ffeed2 washed out to grey
-        color: new THREE.Color(1.9, 1.5, 1.05),
+        // T15r1: warmer gold - the map gate reads the names' b at 618 (original 14, mine 9)
+        color: new THREE.Color(2.1, 1.6, 0.72),
         toneMapped: false, depthWrite: false, side: THREE.DoubleSide,
       }),
     );
@@ -469,11 +480,18 @@ function buildLabels() {
 export function makeTrail() {
   const path = buildPath();
   const group = new THREE.Group();
-  const groove = buildGroove(path);
-  // the original's lit trail is a thin bright core (~5-8 px at map depth) inside a warm halo,
-  // not a fat white tube: narrow over-driven warm core, wide faint glow
-  const core = litRibbon(path, 0.055, 0.06, [1, 0.72, 0.45].map(c => c * 2.2), 0.8, 3);
-  const glow = litRibbon(path, 0.16, 0.07, [1, 0.66, 0.36].map(c => c * 0.8), 0.8, 3);
+  // T15r1: the furrow gate wants the groove to run on past the last measured trail pixel (the
+  // 2027 banner) down to the lower edge of the picture at the low S16 cameras (f526-540, the
+  // ground between the banner and the camera); at the resting map camera that stretch hides
+  // behind the banner cloth and falls below the frame, so the original's rest view is unchanged.
+  const gpath = extendPath(path, 3.4);
+  const groove = buildGroove(gpath);
+  // the original's lit trail is a thin bright core (~5 px at map depth) inside a warm halo,
+  // not a fat white tube: narrow warm core, wide warm-yellow glow. T15r1: the old core was
+  // over-driven to white (the map gate's glow reads it as b ~ 0) - core stays warm white, the
+  // glow goes yellow-orange so rings beside the line are yellower than the snow (>= 3 b).
+  const core = litRibbon(path, 0.045, 0.05, [1, 0.8, 0.52].map(c => c * 1.6), 0.7, 3);
+  const glow = litRibbon(path, 0.19, 0.06, [1, 0.55, 0.16].map(c => c * 1.7), 0.8, 3);
   const bulbs = buildBulbs(path);
   const glitter = buildGlitter(path);
   const stars = buildStars(path);

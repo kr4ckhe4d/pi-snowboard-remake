@@ -7,9 +7,10 @@ export default {
   id: "S16",
   cast: ["gift", "snowman", "bauble", "stocking", "bell", "wreath", "beanie", "house", "banner2026", "banner2027"],
   fov: 40.85,
-  // T04: lens radius in world units at the focused plane: small for the close shots so the
-  // subject stays sharp, large for the wide shots so the background goes soft (project.md)
-  lens: 0.06,
+  // T04: lens radius in world units at the focused plane. T15r1: the original's S16 climb is
+  // sharp from front to back - 0.06 smeared the banner and its digits (the sharp gate read
+  // x0.39 at f526); 0.005 keeps the whole pull-back crisp
+  lens: 0.005,
   // T15h1: the map diorama lean (see main.js): target (pitch - tilt) per thing, from the shape
   // gate's x at the resting camera; the cloths also stand taller on the map (clothY)
   lean: { banner2026: 28.1, banner2027: 28.8, wreath: 6.3, stocking: 13.8, snowman: 16.1 },

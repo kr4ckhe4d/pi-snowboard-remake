@@ -3094,3 +3094,9 @@ final fix commit).
   at #386084 (renders L46.3). This also caps how dark any shot's sky may go.
 - s165 NOT done: colour (mean 10.8 > 10, worst f526 18.9 > 17). f526 is T15r's S16 map frame. The mean is held
   above 10 by the ~30 snow-tone misses (shade placement) + S10/S06 clouds - deferred, not a sky lever.
+
+## Session 166: task pick
+- Picked T15r (closing map) over continuing T15n2 [~]: T15n2's done-when needs `colour`, whose worst frame
+  f526 (18.9) and much of its mean (10.8 vs 10) are the S16/S17 map look = T15r's own work. The handoff
+  (s165) names T15r as the productive next move. T15r is [ ] with no unmet dependencies. The snow-tone
+  block stays deferred (high-risk, would be its own task after T15r).

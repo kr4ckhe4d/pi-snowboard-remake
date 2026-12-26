@@ -28,9 +28,9 @@ export default {
   // is seen from ~30 deg above the original's slope as in the reference map
   lean: { banner2026: 28.1, banner2027: 28.8, wreath: 6.3, stocking: 13.8, snowman: 16.1 },
   fov: 40.85,
-  // T04: lens radius in world units at the focused plane: small for the close shots so the
-  // subject stays sharp, large for the wide shots so the background goes soft (project.md)
-  lens: 0.06,
+  // T04: lens radius in world units at the focused plane. T15r1: the original's resting map is
+  // sharp from front to back (names crisp, things crisp); 0.06 soft-crept the whole map
+  lens: 0.005,
   // T15h3: the resting map spans 22.1-27 m from the camera; focus 60 left the near 2027 banner
   // ~3 px of lens blur and its digits read as a smudge. Focus at the map centre keeps every
   // cloth sharp (the geometry gates do not see sharpness; only the eyes do).

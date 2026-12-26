@@ -1977,7 +1977,30 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
     his lower ball is dark grey, the original's is white in the shade too (#aba3b2 at the darkest).
   Done when: `check` passes `alike`, `things` and `labels`, every name can be read in its key frames, and no other line gets
   worse; one sheet with all eight things beside the original's has been looked at, and what still differs is written down.
-- [ ] **T15r The closing map beside the original.** (added from outside the loop by Claude) These are the last four seconds, and
+- [~] **T15r1 The trail: the furrow, the lit line and the sharp S16.** (split of T15r, session 166) The trail
+  system of S15 517-525 / S16 / S17 and the S16 lens. Session 166 did: asymmetric groove section (dark unlit
+  left wall, sunlit right shoulder, 0.3 m wide, low berms - the old 0.5 m pipe with 0.115 m berms read as a
+  white curtain at f526 and 22 L dark at map distance); far vertex-colour mix to the field albedo
+  (smoothstep(13,20,vD)*0.85 in src/trail.js onBeforeCompile); the groove path extended 3.4 m straight along
+  +z past the last trail pixel (the furrow below the 2027 banner at f526-540; the measured end tangent is
+  diagonal at grazing angles and curved off); lit core 0.045 m warm white + glow 0.19 m yellow-orange
+  *1.7 fall 0.8; map names colour (2.1,1.6,0.72); S16+S17 lens 0.06 -> 0.005. Probe (scripts/t15r-map.py,
+  replicates mapLook + across offline, verified against the check): groove 560 22.2 -> 5.8 (cap 12), glow 618
+  1.3 -> 4.5 (floor 3), gold 618 8.5 -> 16.1 (floor 10.5), furrow misses 7 -> 1 (cap 1; the last miss is
+  f530 x350 y900, mine 6.2 vs 32.1 - the groove bend there sits ~100 px right of the original's). NOT verified:
+  the full check (sharp with the new lens, furrow through the browser downsample, no regressions).
+  Done when: `check` passes `sharp` and `furrow` and the map gate's groove(560)/glow(618)/gold(618) subchecks
+  (the rest of `map` may still fail), colour in S16/S17 no worse, no line that passed at session 166 start fails.
+- [ ] **T15r2 The map diorama read: the lean, the shade, the blur, the greeting.** (split of T15r, session 166)
+  The resting-map look of S16 534-554 and S17: the five top-down things leaned back towards the camera (the
+  map gate's `above`: gift 55, bauble 61, bell 66, beanie 72, house 75, cap 42; the lean lever is mod.lean in
+  main.js - tilt = max(0, pitch - lean), pitch 68.8 deg at rest; solved first guesses: gift ~42, bauble ~36.5,
+  bell ~31, beanie ~24.5, house ~22.5, then re-measure with the ABOVE eval and adjust); the shade on the open
+  snow at 618 (29.4% vs cap 17, original 12: the tree shadows cross the whole map - the original has soft
+  violet-grey shade only reaching in from the left tree row, and one short soft shadow to the right of each
+  thing); the blur behind the greeting at 660 (fine ratio 0.53, want 0.7-1.5: weaken the mod.blur ramp in
+  s17.js, currently [[633,0],[645,1]], and make the blurred sparks round spots, not squares); "Happy Holidays!"
+  strokes. Then the original T15r Done-when below. These are the last four seconds, and
   they look very different. New line `map`, all numbers are measured in f560, f618 and f660:
   - Things: the original shows the front of each one, 15 to 35 degrees from above: house with door, windows and snow on the
     roof, hat with its lettering, box, bauble, bell. Yours are seen from 55 to 75 degrees above: the house is only a roof, the hat
