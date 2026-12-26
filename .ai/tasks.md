@@ -1946,7 +1946,12 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   - Needles: green with a little yellow, not blue (a -2 to -6, b +4 to +6), and dark in the depth: the closed body inside about a third as bright as the
     sprigs in front of it. `pines` wants the darkest tenth of a tree at L 12 to 22; the trial still had 30 there, that part is yours to find.
   Done when: `check` passes `spruce`, `pines`, `trees`, `forest`, `black`, `seen`, `front` and `player` (`things` may stand at 14 here, T15t repairs it); `object tree` and `compare S04 S06 S09` looked at.
-- [~] **T15o Trees and hills against the sky.** (added from outside the loop by Claude) NOTE session 178 PARTIAL:
+- [~] **T15o Trees and hills against the sky.** (added from outside the loop by Claude) NOTE session 179 PARTIAL:
+  stay half-started and committed: STAY now skips `userData.thingPart` meshes (the banner posts /
+  wreath balls the gate missed - tool fix, decisions s179), s16's 27 windows removed (static),
+  s10's five bell rises deleted and its row + far hills made static (S10 stay 0). NOT done: the
+  s04/s05/s12/s15 de-windows, all skyline placement (S01 11.2 S03 14.4 S04 11.8 still over 11),
+  no full check yet. NOTE session 178 PARTIAL:
   nothing in src/ changed yet. Built and verified the gate replica scripts/t15o-skyline.py (orig-side noise
   worst 4.8%, `all` mode prints the per-shot baseline from the stills) and the offline fitter
   scripts/t15o-fit.py (projects static trees/hills through the real cameras in out/t15o-cams.json and

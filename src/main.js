@@ -201,6 +201,10 @@ for (const name of ["banner2026", "banner2027"]) {
   scene.add(p);
   extras.wreath = p;
 }
+// T15o: the stay gate skips the things (F.objects); the extras are the same things' posts and
+// balls drawn beside them (they lean and shrink with the cloth by design), so they carry the
+// same tag and the gate does not count them as trees coming and go
+for (const g of Object.values(extras)) g.traverse(m => { m.userData.thingPart = true; });
 const modules = new Map(SHOT_MODULES.map(m => [m.id, m]));
 // T15w: debug handle for the tool's eval - the head solve patches mod.rider's head channels and
 // re-seeks the real pipeline (same pattern as __fx / __trail)

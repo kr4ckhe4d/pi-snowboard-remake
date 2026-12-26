@@ -3383,3 +3383,25 @@ final fix commit).
   frame of the shot, projected width 100-800 px): unconstrained it converges to full-frame ramp walls at
   17%; the narrow-range basin gave 7.4% on S03 but cannot represent the original's tall round domes
   (top ~300-380 at 40-60 m needs sy 2-3). Open problem for the next session.
+
+## session 179 (T15o)
+
+- stay gate vs banner posts: the S16 stay failures at f533/f554 were NOT trees - they were the
+  banner2027 posts (the `extras` group: drawn beside the thing, outside F.objects, leaning and
+  shrinking with the cloth by T15h1/h3/h4 design). The post slid 1.22 m in one frame at 532->533
+  (place-track spline overshoot between the 531 and 534 keys) and its world bbox height fell
+  0.83 -> 0.79 (< 0.8) at 554 (scaleRoot 0.5582 + 40 deg diorama lean). Both are designed banner
+  motion the stay gate's skip set missed, and the gate's own message says "trees and hills come
+  and go". Minimal tool fix per AGENTS.md's tool-bug clause: main.js tags every extras mesh
+  `userData.thingPart`, tools/film.mjs STAY skips those meshes. The limit (2 frames) and every
+  other count are unchanged; all decor trees/hills/banks still count. Alternatives rejected:
+  trackLinear on the banner place (fixes 533 only) and a taller post / scaleRoot nudge (move the
+  fitted 554 join values or the S15 close-up look).
+- S16 de-windowed safe: the forest gate skips S02/S16/S17 (film.mjs ~line 558) and at f526-527
+  the course trees hide behind the 2027 banner (side columns outside the ~11.8 deg horizontal
+  half-fov at 2-7 m; the x~0 column behind the banner top); the original shows tree tips at f527
+  and the full row at f528, so static trees match the original's reveal.
+- S10: the five windowed bell rises (stay switches at 347/350/353/356/359) are deleted and the
+  row + far hills stand for the whole shot (stay 0): the original has its dense row and white
+  hills behind the jump at 346-360 too. Residual: the far bell reads slightly floaty over flat
+  snow at 351-360 (its seat rises are gone) - left for T19.
