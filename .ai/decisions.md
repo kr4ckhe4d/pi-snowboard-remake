@@ -6162,3 +6162,23 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   back its value through the map look's fillEm (fillT 0.028 -> ~0.06; the stand-ins are NOT
   shadeFilled, so their wedge does not rise); the warm fringe at R p50-70 needs the soft wedge
   edge = T70.
+
+## Session 326 (T69b2 tail, the wedge-core chain redone)
+
+- s326: the handoff's hemi-cut chain was derived from a wrong floor decomposition. A light-pin
+  probe (out/t69b2/floor-probe.js: hide every map-tree part incl. the MeshBasic firIn cone,
+  mask = darkest 20% + brightest 30% of each window fixed from the baseline, pin each light's
+  intensity to 0 with a getter/setter that survives applyLight, seek 8 samples per config)
+  measures the wedge floor at f594: FILL dominates (R window ~(84,52,33) of the darkest-20%
+  mean at fillInt 1.50, warm), hemi second (~(8,16,27), blue), sky ~(3,6,13), amb ~(3,4,6),
+  sun leak ~(5,1,2) (the wobble). s325's "fillInt 1.50->1.30 barely moved the wedge core" was
+  reading the unstable percentile POINTS; the masked means move a lot. So the chain is a
+  fillInt cut, not a hemi cut. The lit ground pays too: fill is ~(31,25,17) of its brightest-30%
+  mean, sun ~(56,42,26); compensation levers if the top band falls: snow albedo (mod.snow),
+  then sunInt (s325 closed 4.10 WITH fill 1.50 - a fill cut is the new mechanism).
+- s326: the L window's dark bands want the SAME direction as the wedge (L p00-30 +18/+13/+16,
+  L p50-70 +12 R): the tree shade side rides the same warm fill light and the warm fillEm
+  (fillT .028 fillCol #b4a294); s325 showed the deep creases are fillEm-dominated, so the
+  fillT RAISE the handoff planned would fight L p00-30. Decide from the rounds: if the fill
+  cut lands the L bands, no fillEm compensation; the stand-ins and the ground are NOT
+  shadeFilled (nofill), so fillT only moves the trees anyway.
