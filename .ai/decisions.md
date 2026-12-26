@@ -4251,3 +4251,30 @@ S14 f477 row width -> T21 review.
   close range); (b) S02 decor: the left hedge is a decor tree - check s02.js decor scale/placement
   of the left glow tree against the original hedge (its pillow size in blur); (c) leave 17.1 and
   re-check whether the gate rounds to 17 (it did not in run7). Do NOT widen LIMIT.colourWorst.
+
+## s223 T18i finished (look pass only, no code change)
+
+- Claude 18:49 (commit b8bdb92, already in the tree at session start): the `touch` gate was
+  corrected - it now also measures a WIDE dark patch a tenth of the thing's height below its
+  foot (LIMIT.touchLeft 10, touchWideMiss 0.2) and fails 26 of 54 on the current remake; that is
+  T30's work, NOT T18i. T18j was deleted, its points folded into T30. And the colour worst frame
+  f49 17.1 vs 17 "may wait for T18c, which changes the shade of S02" - so T18i's Done-when is
+  met with all lines except touch and that one frame passing plus the compare sheets looked
+  right. The s222 handoff's "full check must end with colour passing (all 67)" is superseded.
+- Therefore NO code was changed this session for f49: the three s222 levers (soften tuft vertex
+  colours, S02 left-hedge decor scale, shade floor 0.62) are all left unapplied. T18c owns the
+  S02 shade the failing cell (row 9 col 0, the left glow hedge) lives in, and the shade-floor
+  lever would touch the spruce snow quarters that sit EXACTLY on their floors (0.30/0.26) -
+  applying an unverified shade change now risks the zero-margin spruce line for nothing.
+- Look pass on the FINAL code (out/check-s223-b8bdb92.log = 65 PASS, FAIL only touch + colour):
+  object tree opened - no zigzag roof-tile steps on any bough half, round pillows lie apart on
+  the boughs with the needle tufts under/around them, smooth snowy spire, baubles and lights
+  read; the close-range differences from the original (smaller/sparser pillows, tuft spikes
+  poking past the silhouette, darker grey-green) are the documented gate-forced state (pillow
+  width 1.10x0.76 tried and closed, pure q-rings closed, tufts-OFF closed).
+  compare S03 S04 S09 S10 opened and read: no zigzag steps anywhere (S04 f96 wall clean),
+  tufts under spaced round pillows, NO band across S09 (the two bank boxes are gone; f240/249/
+  258/264/272 show trees on snow with hills behind, no cream stripe). S03/S09 residuals are
+  framing and row placement (forest/skyline gates pass; T19/T06 territory), S04 close-range
+  spikiness is the recipe's tufts at extreme close range.
+- T18i ticked [x] with the two excused FAILs noted in its task text.
