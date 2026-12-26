@@ -6116,3 +6116,25 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   91/117/132, R 134/148/178 vs 123/152/194 in rec709 luminance) and the original's shadow pixels
   are bluer (B-R +27 vs our +3..+15) - the blue is the scene sky light, not the tree, so it is
   not chased here.
+
+## s324 (T69b2)
+- The f594 R-window blue pixels are the stand-ins' CAST shadows on the ground (hide-test: trees
+  hidden -> R window 53% blue mean (132,141,167); stands also hidden -> ground alone warm
+  (212,199,203)); the L-window mid-band that reads neutral in ours is the trees' own shade.
+  So the fix is two levers, not one: the cast-shadow darkening lives in the map light line
+  (skyShadow up, sunShadow to ~1 so the 5% residual warm sun stops flattening the shadow hue),
+  the tree shade tint in mapTreeGeometry's vertex colours. The task's three suggested levers are
+  therefore combined, as its "the blue lives in the scene sky light" note implies.
+- Percentile target is the TASK's six triples (not the reference jpg's, which differ by a few
+  units); the probe recipe is out/t69b-pct.py on an 8-sample still of f594.
+- s324 round 5: the f594 windows cannot land within 5% by shade alone - the 4x sheets show the
+  remake's popcorn lobes leave holes in the silhouette through which the SHADOWED GROUND (mid
+  blue-lavender) shows, while the original's tree is a solid rose cluster whose gaps read as dark
+  creases. T69b2 therefore also widens the lobes (hw x1.45 first row, x1.5 second row) so the
+  rings overlap into a solid mass; the ring model and all its tables stay, the 4x sheets must keep
+  showing thick lumpy snow with dark creases and a fringe.
+- s324 round 12 (kept): hh x1.5 + hf 0.45-1.35 + noise .035/.022 restored lumpy scallops after the
+  widened lobes read as smooth onion rings; median |delta| to the task's six f594 triples 5.7%
+  (was ~10-12% at the s323 end), check 69 PASS. The two ~19% warm-band cells and the R wedge are
+  left as the T69b2 tail - the sorted populations interleave, so the next session changes ONE lever
+  per round and re-probes (rounds 10-11 changed two at once and regressed).

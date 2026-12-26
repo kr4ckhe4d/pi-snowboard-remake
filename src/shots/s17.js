@@ -43,13 +43,14 @@ export default {
   // T38: the closing map's light, ONE constant line in S16 and in S17 (no tracks, so nothing
   // jumps between them); both shadow strengths as shot values, and the wider sun wobble
   light: {
-    sunPos: [-9.4, 6.4, 3.0], sunInt: 3.487, sunColor: "#ffdec9",
-    fillPos: [1.5, 4, 9], fillInt: 1.10, fillColor: "#fff0e6",
-    // T67: the task's map light (ONE constant line in S16 and S17 - see s16.js)
-    skyInt: 0.479, skyColor: "#70b1ff",
-    hemiInt: 0.504, hemiColor: "#85bfff", hemiGround: "#77a5dc",
-    ambInt: 0.148, ambColor: "#9ed2ff",
-    sunShadow: 0.95, skyShadow: 0.30,
+    sunPos: [-9.4, 6.4, 3.0], sunInt: 3.75, sunColor: "#ffdec9",
+    fillPos: [1.5, 4, 9], fillInt: 1.50, fillColor: "#fff0e6",
+    // T67: the task's map light (ONE constant line in S16 and S17 - see s16.js); T69b2 keeps
+    // this line identical to s16's
+    skyInt: 0.52, skyColor: "#70b1ff",
+    hemiInt: 0.40, hemiColor: "#85bfff", hemiGround: "#77a5dc",
+    ambInt: 0.10, ambColor: "#9ed2ff",
+    sunShadow: 1.0, skyShadow: 0.60,
   },
   sunWobble: 0.09,
   // T15r2 s169: the original's map snow is rose (#d8cccc), the world's neutral #ded5d7 read

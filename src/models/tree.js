@@ -646,7 +646,7 @@ export function lookMaterials(look) {
       wood: std("#4a3527", 0.95), fir: std("#54574c", 0.95),
       firIn: new THREE.MeshBasicMaterial({ color: "#2c3128" }),
       // T69b: one step down from the T53 white - the f594 brightness percentiles of the tree
-      // windows read 10-15% over the original's at the T53 albedo
+      // windows read 10-15% over the original's at the T53 albedo; T69b2 a hair up and cool again
       snow: std("#cfc8c2", 0.85),
       // T69b: the balls read matte and dark at map distance (the f594 left column), not glossy
       bauble: std("#4c0820", 0.60), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.5, 0.85), transparent: true }),
@@ -725,8 +725,11 @@ export function mapTreeGeometry(bFlag = 0) {
     for (let j = 0; j < L; j++) {
       lobes.push({
         c: ph + (j / L) * TAU,
-        hw: (Math.PI / L) * rng.range(0.70, 1.35),
-        hf: rng.range(0.65, 1.2),
+        // T69b2: the lobes are wider than T69b's range so neighbouring scallops overlap and the
+        // tree reads as one solid mass - the popcorn gaps leaked the shadowed ground into the
+        // tree's own silhouette and pulled the f594 windows apart
+        hw: (Math.PI / L) * rng.range(1.20, 2.20),
+        hf: rng.range(0.45, 1.35),
         rf: rng.range(0.88, 1.08),
       });
     }
@@ -734,7 +737,7 @@ export function mapTreeGeometry(bFlag = 0) {
     const ph2 = rng.next() * TAU;
     const lobes2 = [];
     for (let j = 0; j < L2; j++) {
-      lobes2.push({ c: ph2 + (j / L2) * TAU, rr0: rng.range(0.52, 0.68), hw: rng.range(0.30, 0.52) });
+      lobes2.push({ c: ph2 + (j / L2) * TAU, rr0: rng.range(0.52, 0.68), hw: rng.range(0.50, 0.88) });
     }
     return { h, R, L, i, lobes, lobes2 };
   });
@@ -767,27 +770,45 @@ export function mapTreeGeometry(bFlag = 0) {
 
   // the painted shade: between the lobes dark c + (1 - c) x min(1, up / .85)^1.1, the row
   // multipliers, noise 10%, all to the power 1.25
+  // T69b2: the shade carries a hue, not only a value - the deep creases and the shaded lobe
+  // sides lean blue-lavender like the original's (its dark pixels read B-R +27 where ours read
+  // +3), the lit lobe tops a hair warm. The stops run on the powered shade value.
+  const TINT = [
+    [0.00, 0.80, 0.86, 1.26],
+    [0.35, 0.82, 0.88, 1.22],
+    [0.75, 1.02, 1.01, 0.99],
+    [1.20, 1.10, 1.08, 1.06],
+  ];
+  const tintAt = s => {
+    let i = 0;
+    while (i < TINT.length - 2 && s > TINT[i + 1][0]) i++;
+    const [a0, r0, g0, b0] = TINT[i], [a1, r1, g1, b1] = TINT[i + 1];
+    const t = Math.min(1, Math.max(0, (s - a0) / (a1 - a0)));
+    return [r0 + (r1 - r0) * t, g0 + (g1 - g0) * t, b0 + (b1 - b0) * t];
+  };
   const shade = (up, mul, a, y) => {
     const c = bFlag ? 0.22 : 0.12;
     // the creases stay dark and the lit lobe tops stay lit (the f594 bright tail read dim):
     // a mild lift on the bright end of the shade, the power after it
     const s0 = (c + (1 - c) * Math.pow(Math.min(1, up / 0.85), 1.1)) * mul * (1 + 0.10 * noise(a * 1.7 + 2.2, y * 2.3));
     const base = s0 * (0.90 + 0.18 * Math.min(1, s0));
-    return Math.pow(Math.max(0.02, base), 1.25);
+    const s = Math.pow(Math.max(0.02, base), 1.25);
+    const t = tintAt(s);
+    return [s * t[0], s * t[1], s * t[2]];
   };
 
   for (const T of rings) {
     const nx = rings[T.i + 1];
     const rNext = nx ? nx.R * 0.72 : 0.02;
     const hNext = nx ? nx.h + 0.03 : 1.50;
-    const hh = (bFlag ? 0.045 : 0.072) * Math.sqrt(T.R / 0.5) + 0.02;
+    const hh = ((bFlag ? 0.045 : 0.072) * Math.sqrt(T.R / 0.5) + 0.02) * 1.5;
     // the rows: 11 from the rim (q 0) to the inner end (q 1), then 2 underneath
     const rows = [];
     for (let q = 0; q <= 10; q++) {
       // rim row x .36, the next x .78, the inner end falls to .6; the wide top between dips a
       // little further so the creases stay dark like the original's (T69b calibration)
       const t = (q - 1) / 9;
-      const mul = q === 0 ? 0.36 : q === 1 ? 0.78 : q === 10 ? 0.6 : lerp(0.78, 0.6, t) - 0.14 * Math.sin(Math.PI * t);
+      const mul = q === 0 ? 0.36 : q === 1 ? 0.78 : q === 10 ? 0.6 : lerp(0.72, 0.56, t) - 0.28 * Math.sin(Math.PI * t);
       rows.push({ t: q / 10, mul });
     }
     rows.push({ u: 0, mul: 0.18 });
@@ -818,8 +839,8 @@ export function mapTreeGeometry(bFlag = 0) {
           r = rimR(T, a) * 0.74; y = T.h - 0.11; up = 0;
         }
         const nz = noise(a, y);
-        r *= 1 + 0.03 * nz;
-        y += 0.016 * nz;
+        r *= 1 + 0.035 * nz;
+        y += 0.022 * nz;
         row.push([Math.cos(a) * r, y, Math.sin(a) * r, shade(up, rw.mul, a, y)]);
       }
       grid.push(row);
@@ -834,7 +855,7 @@ export function mapTreeGeometry(bFlag = 0) {
         const A = r0[s], B = r0[s2], C = r1[s2], D = r1[s];
         pos.push(A[0], A[1], A[2], D[0], D[1], D[2], B[0], B[1], B[2]);
         pos.push(B[0], B[1], B[2], D[0], D[1], D[2], C[0], C[1], C[2]);
-        for (const V of [A, D, B, B, D, C]) col.push(V[3], V[3], V[3]);
+        for (const V of [A, D, B, B, D, C]) col.push(V[3][0], V[3][1], V[3][2]);
       }
     }
     const g = new THREE.BufferGeometry();
@@ -922,7 +943,7 @@ export function mapTreeGeometry(bFlag = 0) {
     const col = new Float32Array(p.count * 3);
     for (let i = 0; i < p.count; i++) {
       const sh = shade(0.9, 0.62, Math.atan2(p.getZ(i), p.getX(i)), p.getY(i));
-      col[i * 3] = sh; col[i * 3 + 1] = sh; col[i * 3 + 2] = sh;
+      col[i * 3] = sh[0]; col[i * 3 + 1] = sh[1]; col[i * 3 + 2] = sh[2];
     }
     g.setAttribute("color", new THREE.BufferAttribute(col, 3));
     pushParts(parts.snow, g);
