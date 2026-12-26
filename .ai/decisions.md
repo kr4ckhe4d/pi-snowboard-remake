@@ -5169,3 +5169,4 @@ hips/splay/board shape, main.js applyShot + boot rule, effects) is not written y
 stays red by design. The deck gate was re-measured live this session (slab only: bend 28 deg,
 rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 0.04, from
 0.325, 72 tanh-sampled rings) must be tuned against it, not against estimates.
+- s275: T49 placement code in (capybara.js board/hips/boots/riderCentres + main.js poseAt placement, boot toe rule, edge anchor, poseBoardEdge) but the page throws NaN geometry errors - open, first job next session; effects remainder and the check still open.

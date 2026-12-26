@@ -3174,6 +3174,21 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   hips 0.072, board shape + prints), main.js applyShot placement + boot toe rule, the effects
   (edge anchor, poseBoardEdge, burst specs), then check and the done-when frames. The plan in the
   handoff is unchanged and still exact; the DECK numbers measured this session are in it.
+  NOTE session 275: PLACEMENT CODE IN (partial, REGRESSED). capybara.js: riderCentres export,
+  HIP_X 0.072 (legs + the three bridgeLegs hx lines), boots splay 0.16, board 0.27 x 0.030 with
+  72 tanh rings / (1-u^2.7)^0.45 plan from 0.325 / rock A 0.72 w 0.04 no cap / linear-in-x uv,
+  deck prints through the x/z->px transform (commit 2709d00). main.js: poseAt+riderCentres
+  imports, DEG + scratch vectors + spareCam + MID_ANCHOR, poseBoardEdge(mod, fk), the placement
+  block (board quaternion = camera * Euler(roll,turn,pitch,YZX), root 0.03 S under the board
+  point, body 0/0/1, head rotation 0 + position from the head point), the boot toe rule after
+  unifyRider, effects anchor = lower long edge (MID_ANCHOR S04 102 / S10 333 +-1.5 from the
+  middle), vel/samplePath/pathAt from poseBoardEdge, right/jumps/edgeAt into effects.update.
+  **THE PAGE NOW THROWS NaN GEOMETRY ERRORS (computeBoundingSphere radius NaN; bad geometries
+  Points:180/4000/4000, Mesh:54, Mesh:320 = the neck tube; they fire at init's applyShot(S01,0)
+  and the pools keep stale NaN). FIX FIRST - probe recipe in the handoff. NO check run since.**
+  NOT DONE: the NaN fix, effects.js side/speed/off + soft-pass bursts + the take-off/landing burst
+  speed rule, s06 spray life 9 + the two burst specs, s01 mist op 0.035, the deck probe, the full
+  check, the done-when frames, solve-head/type-head.
 - [ ] **T50 His clothes: jacket, sleeves, trousers, boots, and the tall boots of S01 and S02.** (added from outside the loop by Claude, 27 December; tried with exactly these numbers: all checks pass, `feet` too; the code is yours) Look at f31 f39 f78 f180 f264 f487 large: the original wears a smooth jacket, not a
   stack of rolls. Units of the rider's model, y up from the soles; his head is 0.404 wide.
   - JACKET: a soft barrel, half width at height y: 0.146 at 0.185 | 0.155 0.210 | 0.159 0.260 | 0.157 0.320 | 0.151 0.375 | 0.137 0.425 | 0.114 0.462 | 0.088 0.487 | 0.060 0.500, from front to back 0.86 times that. Four sewn seams at y 0.262 0.310 0.358 0.404, only 0.0008 deep and 0.0085 wide: you hardly see them. One deeper line

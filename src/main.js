@@ -9,7 +9,8 @@ import { makeSnow } from "./snow.js";
 import { makeEffects } from "./effects.js";
 import { makeTrail, trailShare, MAP_BUMPS } from "./trail.js";
 import { makeGreeting } from "./greeting.js";
-import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_Y, bridgeLegs, unifyRider, aimHands, TROUSER_MG } from "./models/capybara.js";
+import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_Y, bridgeLegs, unifyRider, aimHands, riderCentres, TROUSER_MG } from "./models/capybara.js";
+import { poseAt } from "./pose.js";
 import { chestAt, handsAt } from "./riderdata.js";
 import { calmAt } from "./headcalm.js";
 import { hemAt } from "./hemtrack.js";
@@ -254,6 +255,56 @@ const _v = new THREE.Vector3(), _d = new THREE.Vector3();
 // snow, inside them it keeps the height its own track gives it
 const JUMP_FRAMES = [[167, 184], [346, 360], [503, 516]];
 const smooth01 = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+// T49: the placement reads the measured table; degrees and the scratch vectors it needs
+const DEG = Math.PI / 180;
+const _pq = new THREE.Quaternion(), _pe = new THREE.Euler(), _pv = new THREE.Vector3(), _pv2 = new THREE.Vector3(), _pv3 = new THREE.Vector3(), _pv4 = new THREE.Vector3(), _bi2 = new THREE.Matrix4();
+const spareCam = new THREE.PerspectiveCamera();
+// T49: the frames whose white blobs in front of the board's underside come from the board's
+// MIDDLE instead of the cutting edge (the exception of the spray anchor rule)
+const MID_ANCHOR = { S04: 102, S10: 333 };
+// T49: where the board cuts the snow at ANOTHER frame of the shot: a spare camera where the
+// shot's camera is at fk, the board placed with the row of that frame, its lowest long edge
+// point, and the ray from the camera through it down to the snow (y = 0). Null where the shot
+// has no rows (S16/S17).
+function poseBoardEdge(mod, fk) {
+  const ps = poseAt(mod.id, fk);
+  if (!ps) return null;
+  const cm = mod.cam;
+  const p = cm.pos(fk), l = cm.look(fk);
+  spareCam.fov = mod.fov;
+  spareCam.aspect = W / H;
+  spareCam.near = camera.near;
+  spareCam.far = camera.far;
+  spareCam.position.set(p[0], p[1], p[2]);
+  spareCam.up.set(0, 1, 0);
+  spareCam.lookAt(l[0], l[1], l[2]);
+  if (cm.roll) spareCam.rotateZ(cm.roll(fk));
+  spareCam.updateProjectionMatrix();
+  spareCam.updateMatrixWorld(true);
+  const S = RIDER_BASE * (mod.rider?.build ? mod.rider.build(fk) : 1);
+  const FP = spareCam.projectionMatrix.elements[5] * (H / 2);
+  const Db = (S * FP) / ps[5];
+  _pe.set(ps[8] * DEG, ps[6] * DEG, ps[7] * DEG, "YZX");
+  _pq.copy(spareCam.quaternion).multiply(_pe);
+  // the board's point at its own depth, then the root 0.03 S below it along the board's up
+  _pv.set(((ps[3] - W / 2) * Db) / FP, ((H / 2 - ps[4]) * Db) / FP, -Db);
+  spareCam.localToWorld(_pv);
+  _pv2.set(0, 1, 0).applyQuaternion(_pq);
+  _pv.addScaledVector(_pv2, -0.03 * S);
+  // the two long edge midpoints at deck height; the lower one in the world
+  let best = null;
+  for (const z of [-0.13, 0.13]) {
+    _pv3.set(0, 0.03, z).applyQuaternion(_pq).multiplyScalar(S).add(_pv);
+    if (!best || _pv3.y < best.y) best = _pv3;
+  }
+  // the ray from the camera through it down to the snow
+  _pv4.subVectors(best, spareCam.position);
+  if (_pv4.y < -1e-6) {
+    const t = -spareCam.position.y / _pv4.y;
+    if (t > 0) return [spareCam.position.x + _pv4.x * t, 0, spareCam.position.z + _pv4.z * t];
+  }
+  return [best.x, best.y, best.z];
+}
 
 const factories = {
   gift: makeGift, snowman: makeSnowman, bauble: makeBauble, stocking: makeStocking,
@@ -1159,6 +1210,40 @@ function applyShot(mod, t) {
   // the last seek's derived head place as the channels' pose and the derivation would feed on
   // itself (the repeat and place gates caught exactly that)
   rider.head.position.set(0, HEAD_Y - hl, 0);
+  // T49: the head and the board are PLACED from the measured table (src/pose.js): the board's
+  // point, its size and its turn (the camera's quaternion times Euler(roll, turn, pitch, YZX)),
+  // the root 0.03 S below the board's point along the board's own up so the deck's middle
+  // (0, 0.03, 0) lands exactly on it; the head's middle at its own point and depth with no
+  // rotation; body offset 0 rotation 0 scale 1 - the lean, the crouch and the twist now come out
+  // of where the head and the board are (unifyRider derives the body from head + boots). The
+  // channels above still run and are superseded here; S16/S17 have no rows and keep them.
+  const ps = rider.root.visible ? poseAt(mod.id, tf) : null;
+  if (ps) {
+    riderCentres(rider);
+    const S = RIDER_BASE * bd;
+    const FP = camera.projectionMatrix.elements[5] * (H / 2);
+    const Db = (S * FP) / ps[5], Dh = (S * FP) / ps[2];
+    _pe.set(ps[8] * DEG, ps[6] * DEG, ps[7] * DEG, "YZX");
+    _pq.copy(camera.quaternion).multiply(_pe);
+    rider.board.quaternion.copy(_pq);
+    rider.board.position.set(0, 0, 0);
+    rider.board.scale.setScalar(1);
+    rider.root.rotation.set(0, 0, 0);
+    rider.root.scale.setScalar(S);
+    _pv.set(((ps[3] - W / 2) * Db) / FP, ((H / 2 - ps[4]) * Db) / FP, -Db);
+    camera.localToWorld(_pv);
+    _pv2.set(0, 1, 0).applyQuaternion(_pq);
+    rider.root.position.copy(_pv).addScaledVector(_pv2, -0.03 * S);
+    rider.body.position.set(0, 0, 0);
+    rider.body.rotation.set(0, 0, 0);
+    rider.body.scale.setScalar(1);
+    rider.head.rotation.set(0, 0, 0);
+    rider.root.updateMatrixWorld(true);
+    _pv.set(((ps[0] - W / 2) * Dh) / FP, ((H / 2 - ps[1]) * Dh) / FP, -Dh);
+    camera.localToWorld(_pv);
+    rider.head.position.copy(rider.body.worldToLocal(_pv)).sub(rider.root.userData.cHead);
+    rider.root.updateMatrixWorld(true);
+  }
   // T36: the trouser margin above the boot top on the long legs is per shot (0.012 in S02/S05
   // where the snow showed between trouser and boot, the fitted 0.05 elsewhere)
   const mgLong = TROUSER_MG[mod.id] ?? 0.05;
@@ -1175,6 +1260,27 @@ function applyShot(mod, t) {
   // T26: the calm head - the shot's anchor quaternion for this frame (null where the shot has
   // none); unifyRider writes it as the head's world rotation just before the head's place
   if (rider.root.visible) unifyRider(rider, camera.position, chestAt(mod.id, tf), follow, calmAt(tf), camera.quaternion, hemAt(tf));
+  // T49: the boots' toes point to the board's toe side (+z local); where that side faces away
+  // from us (the table's turn cosine below -0.2, in full from -0.8, smooth in between) both
+  // boots turn on the spot towards where the chest points, at most 100 degrees. A pure function
+  // of time: reset to 0 whenever the rule is off. The half turn unifyRider may have given the
+  // board counts 180 degrees further. The bridgeLegs anchor (0, BOOT_TOP, 0) is invariant under
+  // a turn about the boot's own y.
+  rider.boots.bootL.rotation.y = 0;
+  rider.boots.bootR.rotation.y = 0;
+  if (ps) {
+    const c = Math.cos((ps[6] + (rider.root.userData.flip ? 180 : 0)) * DEG);
+    const k = c < -0.2 ? smooth01((-0.2 - c) / 0.6) : 0;
+    if (k > 0) {
+      rider.root.updateMatrixWorld(true);
+      _bi2.copy(rider.board.matrixWorld).invert();
+      for (const name of ["bootL", "bootR"]) {
+        _pv.set(0, 0, 1).transformDirection(rider.body.matrixWorld).transformDirection(_bi2);
+        const ang = Math.atan2(_pv.x, _pv.z);
+        rider.boots[name].rotation.y = Math.sign(ang) * Math.min(Math.abs(ang), 100 * DEG) * k;
+      }
+    }
+  }
   // T15m: the legs keep the boot-line frame the body had before the chest turned it - the jacket,
   // arms and head turn over the hips, the trouser anchors stay on the boots (the legs gate)
   bridgeLegs(rider, true, mgLong);
@@ -1321,7 +1427,17 @@ function applyShot(mod, t) {
     vel.set(0, 0, 0);
     if (riderOn) {
       rider.root.updateMatrixWorld(true);
-      anchor = rider.board.localToWorld(_anchor.set(0, 0, 0));
+      // T49: the spray and the furrow start where the board cuts - the LOWER one of its two long
+      // edges, not its middle. EXCEPTION: the white blobs in front of the board's underside at
+      // f102 (S04) and f333 (S10) come from the middle.
+      const midA = MID_ANCHOR[mod.id];
+      if (midA !== undefined && Math.abs(tf - midA) <= 1.5) {
+        anchor = rider.board.localToWorld(_anchor.set(0, 0, 0));
+      } else {
+        const e1 = rider.board.localToWorld(_anchor.set(0, 0.03, -0.13));
+        const e2 = rider.board.localToWorld(_anchor2.set(0, 0.03, 0.13));
+        anchor = e1.y <= e2.y ? e1 : e2;
+      }
       // T31: the board's shade is a thin soft line at its lower edge, not a mat. Take the world
       // positions of five points of the underside after the trick and derive the outline (centre,
       // along/across axes, half length/width), the edge heights (middle, slopes, tip start) and
@@ -1351,33 +1467,30 @@ function applyShot(mod, t) {
       contact.boardCam.set(Cc.x, Cc.z, reachC, 0.05);
       // T26: the patch grew with the sunk board; z is the jump fade, w the active flag
       contact.boardRect.set(0.46, 0.20, contactFade, 1);
-      if (r.pos) {
-        const p0 = r.pos(tf - 1.5), p1 = r.pos(tf + 1.5);
-        vel.set((p1[0] - p0[0]) / 0.1, (p1[1] - p0[1]) / 0.1, (p1[2] - p0[2]) / 0.1);
-      }
+      // T49: the speed of the board at the cutting edge, from 1.5 frames before to 1.5 after
+      const v0 = poseBoardEdge(mod, tf - 1.5), v1 = poseBoardEdge(mod, tf + 1.5);
+      if (v0 && v1) vel.set((v1[0] - v0[0]) / 0.1, (v1[1] - v0[1]) / 0.1, (v1[2] - v0[2]) / 0.1);
       goggle = rider.head.localToWorld(_goggle.set(0.09, 0.03, 0.17));
     } else {
       contact.boardRect.w = 0;
     }
-    const C = camera.position;
+    // T49: the furrow and the ground events read the same table-driven cutting edge; nothing
+    // from 2 frames before to 2 frames after a jump (the board is in the air there)
     const samplePath = fk => {
-      const rr = mod.rider || {};
-      if (!rr.pos) return null;
       for (const [A, B] of JUMP_FRAMES) if (fk >= A - 2 && fk <= B + 2) return null;
-      const p = rr.pos(fk);
-      const off = rr.boardOff ? rr.boardOff(fk) : null;
-      const h = Math.max(0.01, p[1] + (off ? off[1] : 0) - 0.03);
-      const H = C.y;
-      let k = H / (H - h);
-      if (!(k > 0.3) || k > 3) k = 1;
-      return [C.x + (p[0] - C.x) * k, C.z + (p[2] - C.z) * k];
+      const p = poseBoardEdge(mod, fk);
+      return p ? [p[0], p[2]] : null;
     };
-    const pathAt = fk => (mod.rider?.pos ? mod.rider.pos(fk) : null);
-    effects.update({ tf, mod, camera, anchor, vel, samplePath, labels: labelSlots, riderVisible: riderOn, goggle, pathAt });
+    const pathAt = fk => poseBoardEdge(mod, fk);
+    const rightV = _pv.set(1, 0, 0).applyQuaternion(camera.quaternion);
+    rightV.y = 0;
+    if (rightV.lengthSq() < 1e-8) rightV.set(1, 0, 0); else rightV.normalize();
+    effects.update({ tf, mod, camera, anchor, vel, samplePath, labels: labelSlots, riderVisible: riderOn, goggle, pathAt, right: rightV, jumps: JUMP_FRAMES, edgeAt: fk => poseBoardEdge(mod, fk) });
   }
 }
 const _vel = new THREE.Vector3();
 const _anchor = new THREE.Vector3();
+const _anchor2 = new THREE.Vector3();
 const _goggle = new THREE.Vector3();
 // T31: the five world points of the board's underside (middle, +-0.24 along, +-0.11 across)
 const _bp = Array.from({ length: 5 }, () => new THREE.Vector3());
