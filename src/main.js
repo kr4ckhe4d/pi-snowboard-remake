@@ -273,6 +273,8 @@ function decorGroup(mod) {
       const im = new THREE.InstancedMesh(geos[p], mats[p], list.length);
       im.castShadow = nosh === "0";
       im.receiveShadow = true;
+      // T15s4: only the snowy-look fir sees the canopy bounce light (layer 2, scene.js)
+      if (p === "fir" && look === "snowy") im.layers.enable(2);
       im.frustumCulled = false; // the instances span the shot, the geometry's own bound does not
       list.forEach((e, k) => {
         const sc = e.d.s || 1, sw = e.d.sx ?? 1;

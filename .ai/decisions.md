@@ -2638,3 +2638,23 @@ final fix commit).
   463 14.6), 348 fixed; face 85/85; fail set unchanged (the seven other-task lines). The Done-when's "at least two of the
   four under 14.5" is met only via its OR clause (unreachable note in the handoff); the three leftovers need head
   geometry or light-rig work owned elsewhere (new task T24), not gaze nudges.
+
+## Session 142 (T15s4 close-range spruce polish)
+
+- T15s4 brightness lever chosen as fir fillT 0.055 + a layer-2 canopy bounce light, NOT a global
+  albedo lift: the trees gate counts L<42 pixels above the horizon and S11/S14/S08 sit at ratios
+  0.58-0.65 with only the 2-miss allowance already used by S01/S03; a global lift pushes the
+  row-distance sunlit side over 42 and flips a third shot (measured: a x1.3 texture lift alone left
+  f90 at L19 because the close canopy faces sit in the shade walls' shadow and only the uniform
+  fill emissive showed - a flat plate no texture can break).
+- T15s4 gotcha, cost one full check: shadefill's albedo cut RISES with fillT; at fillT 0.055-0.07
+  the cut darkened the fir albedo enough that its shade side picked up the blue sky light and
+  rendered indigo (#2d336d), which the things gate read as extra clusters in the board and bauble
+  boxes (12 -> 14 at the zero-headroom cap). userData.noCut on the fir keeps the full green
+  albedo; run2 things 12 again. Any future fillT raise on a mapped material must remember the cut.
+- T15s4: the canopy light sits alone on layer 2 and only snowy-look fir meshes enable it (decor
+  InstancedMesh fir + stage tree); the dark and glow looks keep the default fill so S01/S12's wall
+  dark share and S02's backlit silhouettes are untouched.
+- T15s4 texture dashes stay inside the reference band #454b3e..#565348 (plus one #3a4034 gap):
+  the round-2 yellows (#6b685c, #767263) made a second needle population the things gate counted
+  as an extra in the bauble box (#4c4f41).

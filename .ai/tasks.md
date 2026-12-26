@@ -1620,13 +1620,27 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   edges. Never squeeze a tree (sx 0.5-0.66 = pillars); the original's are 0.42-0.5 wide:high, uniform.
   Done when: `check` passes forest (<=3 misses, none <0.5) and trees/black/seen no worse and no other
   line gets worse; `compare S04 S12 S15` looked at beside the original.
-- [ ] **T15s4 Close-range spruce polish.** (split of T15s3 session 127) The bough tongues read as
+- [x] **T15s4 Close-range spruce polish.** (split of T15s3 session 127) The bough tongues read as
   flat paddles and the canopy renders darker than the original at close range (f90 needle median
   L20 vs the original's L36); the stage sheet's body still reads smooth between pillow rows. Keep
   the trees/forest/spruce gates passing while doing it: more needle break-up per tongue (or a
   second finer tongue layer), a touch more light on the sunlit side without crossing L42 at row
   distance. Done when: `still f90 f240 --samples 16`-style close trees show boughs and needles,
   not paddles; `check` trees/forest/spruce/black still pass.
+  NOTE session 142 DONE: geometry - jittered 8x4 flat-facet tongues, two fanned sub-tongues and
+  eight needle sprigs per bough (i < top row), multi-lobe frustum body; texture lifted ~x1.3 and
+  contrasted INSIDE the reference band #454b3e..#565348; fir fillT 0.055 + noCut; new layer-2
+  canopy bounce light (#dfe4d2, 1.5, from above-front) that only the snowy-look fir meshes carry
+  (decor instanced + stage), so the camera-facing needles get normal-dependent light instead of
+  the uniform fill plate. check run2 (out/check-t15s4-s142-run2.log): trees PASS (2 allowed misses
+  S01 12.4/29.3, S03 10/22.4), forest PASS (S10 0.69), spruce PASS (0.45/0.19/90%), black 3/117,
+  things back to 12, fail set = the seven other-task lines, player 60, errors none. run1's things
+  12->14 was the shadefill albedo cut (rising with fillT) darkening the fir albedo so its shade
+  side picked up blue sky light (#2d336d indigo clusters in the board/bauble boxes); noCut +
+  band-limited dashes fixed it. f90 canopy needle median 19->29 (original 27), f240 26->32
+  (original 31). Residuals: the S04 left camera-facing bough still reads plate-like at point-blank
+  and the canopy L spread is narrower than the original's (no lit-needle tail: S04's shade wall
+  puts that side in shadow); left for T19/T21 review or a future polish.
 - [ ] **T15s2b S12 soft shade bands from the left edge.** (split of T15s2 session 126) The original
   S12 f426-454 has soft pale-violet bands reaching in from the left edge over the slope (rows ~350-
   900); ours are flat with one thin horizontal band. T15h2 removed the hard grey wall (hard edges),

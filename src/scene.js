@@ -101,7 +101,16 @@ export function buildScene() {
   // so only the rider ever sees it (the intersect of the two layer masks is layer 1)
   const rim = new THREE.DirectionalLight("#ff8a5e", 0);
   rim.layers.set(1);
-  scene.add(hemi, sun, sky, fill, amb, rim);
+  // T15s4: the canopy bounce. The original's spruce needles read lit from above-front even on
+  // the camera-facing side (soft sky + snow bounce); here the shade walls put that side in
+  // shadow, where only the uniform fill emissive shows and the canopy renders as one flat
+  // plate. This light sits alone on layer 2 and only the snowy-look fir meshes carry layer 2,
+  // so the needles get real normal-dependent light (texture mottling and facet break-up read)
+  // while snow, things, rider and the dark/glow looks keep their own light
+  const canopy = new THREE.DirectionalLight("#dfe4d2", 1.5);
+  canopy.position.set(-5, 7, 8);
+  canopy.layers.set(2);
+  scene.add(hemi, sun, sky, fill, amb, rim, canopy);
 
   const surf = makeSnowSurface();
   const groundMat = new THREE.MeshStandardMaterial({
@@ -141,5 +150,5 @@ float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
   ground.receiveShadow = true;
   scene.add(ground);
 
-  return { scene, sun, hemi, sky, fill, amb, ground, rim };
+  return { scene, sun, hemi, sky, fill, amb, ground, rim, canopy };
 }

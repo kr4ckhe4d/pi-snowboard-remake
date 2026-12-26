@@ -48,18 +48,26 @@ function needleTexture() {
   // the shaded side near #2a322c like the original's.
   // T15s3: the needle dashes sit in the reference's grey-green band #454b3e..#565348
   // (measured on reference/frames 090/125/240/471: Lab L 22-34, a -5..-7, b +4..+6)
-  ctx.fillStyle = "#474e41";
+  // T15s4: the close-range canopy rendered L20 against the original's L36 (f90); base and
+  // dashes lifted ~x1.3 linear so the sunlit needles land near L32-38 up close while the
+  // sunlit side at row distance stays under L42 (the trees gate counts L<42 as dark fir)
+  // T15s4 round 2: high-contrast needles - dark gaps between light dashes so the canopy
+  // mottles like the original's fine foliage instead of reading as one flat plate
+  ctx.fillStyle = "#454b3e";
   ctx.fillRect(0, 0, S, S);
   const rng = makeRng(77);
   // T15e pass 2: a few lighter dashes so the needle texture reads at row distance instead of
   // one flat dark cone (the original's canopy has sun/shade and needle break-up everywhere)
-  const cols = ["#454b3e", "#565348", "#3e4439", "#4e4c42", "#525a49", "#5a574b"];
-  for (let i = 0; i < 900; i++) {
+  // T15s4 round 3: the dashes stay inside the reference's grey-green band #454b3e..#565348
+  // (plus one dark gap colour); the round-2 yellows (#6b685c, #767263) made a second needle
+  // population that the things gate read as extras in the bauble and board boxes
+  const cols = ["#4f5546", "#565348", "#474d40", "#4e4c42", "#525a49", "#5a574b", "#3a4034"];
+  for (let i = 0; i < 1600; i++) {
     const x = rng.next() * S, y = rng.next() * S;
     const a = Math.PI / 2 + rng.range(-0.6, 0.6);
-    const l = rng.range(3, 8);
+    const l = rng.range(4, 11);
     ctx.strokeStyle = cols[rng.int(0, cols.length - 1)];
-    ctx.lineWidth = rng.range(1, 1.8);
+    ctx.lineWidth = rng.range(1, 2.2);
     ctx.beginPath();
     ctx.moveTo(x, y);
     ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
@@ -68,7 +76,9 @@ function needleTexture() {
   firTex = new THREE.CanvasTexture(cv);
   firTex.colorSpace = THREE.SRGBColorSpace;
   firTex.wrapS = firTex.wrapT = THREE.RepeatWrapping;
-  firTex.repeat.set(4, 2);
+  // T15s4: finer tiling so the needles read as needles at close range instead of large soft
+  // dashes on a paddle (the original's canopy is fine-grained everywhere)
+  firTex.repeat.set(6, 3);
   return firTex;
 }
 
@@ -118,29 +128,71 @@ export function treeGeometry(variant, lightsOut = false) {
     const nb = NB[i];
     // half a step off the row below, so the boughs overlap like tiles
     const off = (i % 2) * (Math.PI / nb) + rng.range(-0.1, 0.1);
-    // one tongue: a flat drooping cone from (r0, y0) out to (rr, y1)
-    const tongue = (ca, sa, r0, y0, rr, y1, w) => {
-      const root = new THREE.Vector3(ca * r0, y0, sa * r0);
-      const tip = new THREE.Vector3(ca * rr, y1, sa * rr);
+    // one tongue: a flat drooping cone from (r0, y0) out to (rr, y1). T15s4: not a smooth
+    // paddle any more - a 7-sided, 2-segment cone with seeded radial jitter and FLAT facets,
+    // so at close range the surface breaks up into needle clumps instead of one shiny plate
+    const tongueV = (root, tip, w, jit) => {
       const d = tip.clone().sub(root);
       const len = d.length();
       d.normalize();
       const q = new THREE.Quaternion().setFromUnitVectors(UP, d);
       const mid = root.clone().add(tip).multiplyScalar(0.5);
-      const g = new THREE.ConeGeometry(1, 1, 6, 1, false);
-      g.applyMatrix4(new THREE.Matrix4().compose(mid, q, new THREE.Vector3(w, len, w * 0.4)));
+      let g = new THREE.ConeGeometry(1, 1, jit ? 8 : 5, 4, false);
+      if (jit) {
+        const p = g.getAttribute("position");
+        const v = new THREE.Vector3();
+        for (let vi = 0; vi < p.count; vi++) {
+          v.fromBufferAttribute(p, vi);
+          const t = v.y + 0.5; // 0 at the base, 1 at the tip
+          const aa = Math.atan2(v.z, v.x);
+          // T15s4 round 2: small-amplitude, higher-frequency jitter - needle CLUMPS, not the
+          // big origami shards the first facet pass made (check s142 still f90)
+          const j = 1 + 0.15 * Math.sin(aa * 5 + vi * 2.3) + 0.09 * Math.sin(t * 13 + aa * 7);
+          v.x *= j; v.z *= j;
+          p.setXYZ(vi, v.x, v.y, v.z);
+        }
+      }
+      g.applyMatrix4(new THREE.Matrix4().compose(mid, q, new THREE.Vector3(w, len, w * (jit ? 0.4 : 0.5))));
+      g = g.toNonIndexed();
+      g.computeVertexNormals(); // flat facets: every face reads as a clump of needles
       pushParts(parts.fir, g);
       return tip;
     };
+    const tongue = (ca, sa, r0, y0, rr, y1, w) =>
+      tongueV(new THREE.Vector3(ca * r0, y0, sa * r0), new THREE.Vector3(ca * rr, y1, sa * rr), w, true);
     for (let k = 0; k < nb; k++) {
       const a = (k / nb) * Math.PI * 2 + off + rng.range(-0.09, 0.09);
       const ca = Math.cos(a), sa = Math.sin(a);
       const r0 = 0.03;
       const drop = 0.4 * (Rt - r0) + 0.06; // the tip hangs below the row line
+      const root = new THREE.Vector3(ca * r0, yRow + 0.04, sa * r0);
       const tip = tongue(ca, sa, r0, yRow + 0.04, Rt, yRow - drop, 0.15 * (1 - 0.3 * f));
       // the second, steeper tongue under it: the body of the canopy is boughs too, so the
       // silhouette stays a row of pointed tips instead of one smooth cone (check s127c sheet)
       tongue(ca, sa, 0.02, yRow + 0.07, Rt * 0.62, yRow - 0.45 * Rt - 0.04, 0.1 * (1 - 0.3 * f));
+      // T15s4: two fine sub-tongues fanned off the main one at 60% and 85% of its length,
+      // swung +-0.5 rad and hanging lower - twig tips break the paddle edge at close range
+      if (i < T - 1) {
+        for (const [fr, da, dl] of [[0.6, 0.55, 0.1], [0.85, -0.5, 0.16]]) {
+          const p0 = root.clone().lerp(tip, fr);
+          const aa = a + da;
+          const p1 = new THREE.Vector3(Math.cos(aa) * Rt * 0.97, p0.y - dl, Math.sin(aa) * Rt * 0.97);
+          tongueV(p0, p1, 0.062 * (1 - 0.3 * f), false);
+        }
+        // T15s4 round 2: five fine needle sprigs standing off the tongue surface, drooping
+        // outward - the clumps break the paddle into needles at close range and fuzz the
+        // silhouette with bough tips at row distance (the original's outline is tip fuzz)
+        for (let s = 0; s < 8; s++) {
+          const fs = 0.4 + 0.55 * ((s * 0.37 + 0.13) % 1);
+          const p0 = root.clone().lerp(tip, fs);
+          const aa2 = a + rng.range(-1.1, 1.1);
+          const dl2 = 0.25 + 0.3 * fs;
+          const len2 = rng.range(0.08, 0.13) * (1 - 0.3 * f);
+          const p1 = new THREE.Vector3(
+            p0.x + Math.cos(aa2) * len2 * 0.8, p0.y + len2 * (0.35 - dl2), p0.z + Math.sin(aa2) * len2 * 0.8);
+          tongueV(p0, p1, 0.02 * (1 - 0.3 * f), false);
+        }
+      }
       // the one pillow: thick, round, on the outer two thirds, half sunk into the tongue
       const pr = 0.056 + 0.066 * (1 - f);
       const pp = new THREE.Vector3(ca * r0, yRow + 0.04, sa * r0).lerp(tip, 0.6);
@@ -161,7 +213,10 @@ export function treeGeometry(variant, lightsOut = false) {
         fv.fromBufferAttribute(fp, v);
         if (fv.y < 0) {
           const aa = Math.atan2(fv.z, fv.x);
-          const lob = 1 + 0.16 * Math.cos(aa * Math.max(2, (NB[i] / 2) | 0) * 2 + i);
+          // T15s4: two extra higher-frequency lobes so the body between the pillow rows is
+          // not a smooth plate at close range (the stage sheet read smooth before)
+          const lob = 1 + 0.16 * Math.cos(aa * Math.max(2, (NB[i] / 2) | 0) * 2 + i)
+            + 0.1 * Math.cos(aa * 7 + fv.y * 13 + i * 2) + 0.07 * Math.sin(aa * 11 - fv.y * 21);
           fv.x *= lob; fv.z *= lob;
           fv.y -= 0.05;
         }
@@ -274,6 +329,18 @@ export function lookMaterials(look) {
       wood: std("#6a4630", 0.95), fir: std("#808c82", 0.95, tex), snow: std("#e2e8ee", 0.85),
       bauble: std("#8c1d26", 0.3), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 0.95) }),
     };
+    // T15s4: the close-range canopy rendered L18-19 against the original's L27-31 because the
+    // camera-facing needle faces sit in the shade walls' shadow and only the tiny default fill
+    // lifted them. fillT 0.07 doubles the fill on the snowy look's fir: shade needles land near
+    // the original's shade while the row-distance SUNLIT side is protected twice - the albedo
+    // cut rises with fillT, so lit pixels fall (they were the L>42 ones the trees gate loses)
+    // and shade pixels stay under 42, keeping the dark share. The dark look keeps the default
+    // fill: S01/S12's walls NEED their dark share.
+    // noCut: the albedo cut that rises with fillT darkened the fir enough that its shade side
+    // picked up the blue sky light and rendered indigo (#2d336d) inside the board/bauble boxes
+    // (things gate, session 142); the full green albedo keeps every canopy face green
+    mats.fir.userData.fillT = 0.055;
+    mats.fir.userData.noCut = true;
     // T15e: the shade floor stays at the rig default (FILL_T): at fillT 0.014 the shaded
     // needles sank to L 5-10 and the `black` gate failed in 10 frames; the default keeps
     // shade at L ~22 (still < 42, so the trees gate keeps its dark share)
@@ -293,6 +360,8 @@ export function makeTreeModel(variant = 0, look = "snowy") {
     const m = new THREE.Mesh(geos[p], mats[p]);
     m.castShadow = true;
     m.receiveShadow = true;
+    // T15s4: the stage tree carries the canopy bounce layer like the world's snowy fir
+    if (p === "fir" && look === "snowy") m.layers.enable(2);
     g.add(m);
   }
   return g;
