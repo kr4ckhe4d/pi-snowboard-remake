@@ -3008,3 +3008,10 @@ final fix commit).
 - s160: `cloth` is a PRE-EXISTING regression from session 159 (never full-checked); it fails identically
   with and without the sky edit, so it is not this session's to silently carry - documented in handoff as
   the first thing to fix (suspect S02 jacket emissive / S02 light), not "fixed" by reverting unrelated work.
+
+## Session 161 (T15n2 continue)
+- Baseline check s161 (out/check-t15n2-s161-base.log): 17/61 fail = s160's 12 (behind, extra, cloth,
+  map, backdrop, skyline, pines, alike, sharp, furrow, track, colour) + 5 NEW gates from 77df8bc
+  (ground 230/242, joined 188/259, hem 19/73, calm 15/419, spruce) which belong to T26/T27/T28 and
+  never passed; not this task's. T15n2 owns: cloth, backdrop, colour (+ keep skin/things/black).
+- Pines explicitly moved to T28 by the commissioner (tasks.md line 1801): leave pines alone.

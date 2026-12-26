@@ -107,6 +107,10 @@ function fillMat(m) {
   const k = Math.min(K_MAX, ft / Math.max(flum, 1e-4));
   m.userData.fillK = k;
   m.emissive.setRGB(fr * k, fg * k, fb * k);
+  // T15n2 s161: remember the fill's own emissive so a per-shot light rig can restore it after
+  // overriding it (the s159 jacket bug: zeroing emissiveIntensity killed the fill's lift while
+  // the albedo cut below stayed, and the jacket rendered dark in every shot but S02 - cloth)
+  m.userData.fillEm = m.emissive.clone();
   // the sunlit side back to where it was: the albedo cut that cancels the fill there; a material
   // whose albedo is darker than the fill loses its albedo entirely (it then reads as the fill)
   const cut = noCut ? 0 : Math.min(1, ft / (mapLum(m.map) * Math.max(lum, 1e-4) * FILL_LIT));

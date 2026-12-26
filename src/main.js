@@ -91,8 +91,13 @@ function applyLight(mod) {
   if (mod.id === "S02") {
     rider.jacketMat.emissive.set("#4a3644");
     rider.jacketMat.emissiveIntensity = 0.42;
-  } else if (rider.jacketMat.emissiveIntensity) {
-    rider.jacketMat.emissiveIntensity = 0;
+  } else {
+    // T15n2 s161 fix: s159 zeroed the jacket's emissiveIntensity in every other shot, which
+    // killed the shadefill's indigo lift (fillEm) while its albedo cut stayed - the jacket read
+    // #362850 instead of #433a80 and the cloth gate failed. Restore the fill instead.
+    const fm = rider.jacketMat.userData.fillEm;
+    if (fm) rider.jacketMat.emissive.copy(fm);
+    rider.jacketMat.emissiveIntensity = 1;
   }
   // T05: the original's snow reads different bright in different shots (keys.json snowLit runs
   // from 185 in S13 to 229 in S16), so each shot may scale the snow albedo
