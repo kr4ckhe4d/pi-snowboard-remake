@@ -1,63 +1,52 @@
 # Handoff
 
-## Current state (session 332 end)
+## Current state (session 333 end)
 
-**T69c2 is PARTIAL. The s332 edits are rendered and looked at (f560/f594 at 48 samples, 6x/8x/12x
-crops, pixel probes) but the FULL CHECK has NOT been run against them - that is the first step.**
+**T69c2 is DONE and ticked [x]; its parent T69c is DONE and ticked [x]. T69 (parent of T69a+T69b+T69c)
+stays [~] because its tree half T69b/T69b2 still carries the accepted R-band / percentile-tail residual.**
 
-What s332 found and changed (all in src/models/mapthings.js, commit follows):
-- BELL: the s331 bow's bottom-centre notches read as two WHITE holes (snow behind the plate above the
-  cone tip at 36.5) - lobe bottoms are now flat. Holly bases meet at the centre (position s*0.5,
-  rotation.z -s*0.18, scale 1.25; streaks s*5.6 / 0.30). Tails reach the name ribbon's fork (shape
-  tip -15, position y 34). Verified at 6x: solid lobes, tails to ribbon, cone amber (probe f560:
-  orig (148,100,74) vs rem (151,102,68); f594 orig (165,106,73) vs rem (154,105,70)).
-- WREATH: rebuilt as a PLUMP DONUT after three leaf-shell rounds failed. R 28.5, tube T 15 (hole 21,
-  tube outer 36) + the 520 leaf cones as a surface shell (rooted ON the tube, 26 clusters of 20 at
-  golden-angle centres, lengths 4.2-6.2, z tilt 0.8, twist). The task's R 23.6 + thin 8.6 tube +
-  3.2-6.2 leaves cap the band at 8.6 px/side while the original reads 16-18 px/side (probes: original
-  band runs 13-22 px on rows 624/660, outer 67 px, hole 35 px; ours were 3-10) and an inner leaf
-  shell is occluded by the tube from the high camera. Torus painted with 16 angular clumps of the
-  three greens + per-vertex noise, k = (0.5+0.35t)*(0.78+0.44*h2); leaf k = (0.62+0.3t)*(0.92+0.16r).
-  Bows ON the band's inner edge (y 57.5 / 11.5, z 9.5-10.1), ribbon z 11.5, name z 12.4, lights z 9,
-  radius R-1..R+1, colour (238,234,206), radii 0.75-0.95. Probes: outer 67 px = original's, hole ~34
-  px, green median (90,113,75) vs orig (77,97,62) = ~+15% brighter with cleaner edges than the
-  original's deep fluff - ACCEPTED texture residual.
-- BUG FIX (s332): the torus paint fed bg()'d triples into paint(), which applies bg() ITSELF - double
-  backgrade left the colour attribute flat at 0.017 (black band). Paint callbacks return DISPLAY
-  0-255; only the merged-leaf loop writes bg()'d colours directly.
-- HOUSE: chimney box 26 -> 16 long (centre y 68) + a squat snow heap at its foot (sphere scale
-  (9,4.5,9) at (-14.6,58,-9.6), snow triple + topUp): the symmetric V skirt was the box's own two
-  bottom edges; the heap covers most but a small brown V still silhouettes above it at 12x
-  (out/t69c/560-chim-s332.png) - accepted residual, 20 px detail.
-- BEANIE: no s332 edit (verified s330/s331).
+What happened this session (s333): ran the full check that s332 left pending, against the s332 edits.
+- `node tools/film.mjs check` -> out/check-s332.log: **69 PASS / 0 FAIL**. Byte-diff vs the s329 baseline
+  (out/check-s329.log) shows ONLY player timing 5.3->5.2 s and S17 colour 4.6->4.7 (both still PASS).
+  No line that passed at baseline fails. The size line reads 99% (2 misses = banner2026, as baseline),
+  sits PASS, sharp PASS.
+- Re-looked the four 6x crops (out/t69c/{560,594}-{bell,wreath,beanie,house}.png): bell "Qwen3.8-27B",
+  wreath "Qwen3.8-Flash", beanie "Qwen4-Max" all legible; house is a pale lettered sign band matching the
+  original's faint band. Outlines and colours match the original's beside it (amber bell cone, plump green
+  wreath donut with red bows, crimson beanie dome + white cuff + pompom, brown lattice-roof house with
+  arched windows and lit panes at f594).
+- Fresh 8x housefront crops from the CURRENT stills (out/t69c/{560,594}-housefront8x-fresh.png, script
+  out/t69c/housefront.py) confirm the map house sign is a PALE band at BOTH frames (NOT glowing) and the
+  panes light at f594 - consistent with the s331 gotcha. The earlier out/t69c/560-house-front12x.png that
+  showed a glowing orange sign was a STALE mid-round render; do not trust it.
+- Ticked T69c2 [x] and T69c [x] (both halves T69c1+T69c2 done, identical done-when clause now satisfied).
+  Left T69 [~] (tree half open). Decisions logged in .ai/decisions.md (s333).
 
 ## NEXT STEP
 
-1. **Full check first**: `node tools/film.mjs check > out/check-s332.log 2>&1` (timeout 240-400,
-   foreground). Baseline 69 PASS / 0 FAIL (out/check-s329.log). WATCH: the size line (baseline 99%,
-   2 misses = banner2026), the sits line and the sharp gate (house/wreath/bell at keys 534-550) -
-   the wreath's measured box moved (R 23.6 -> 28.5, tube 8.6 -> 15); if a line moves, compare against
-   out/check-s329.log and decide (the wreath now reads ~1.0x of the original's box, was 0.82x).
-2. If check and crops hold: tick T69c2 [x], then T69c and T69 (their done-whens are the same clause:
-   names legible at 6x + outlines/colours + check). Then T64, T68, T19-T22, T47.
-3. If the check regresses on wreath lines, the levers are R/T (28.5/15), leaf length (4.2-6.2) and the
-   k ranges; the bow/ribbon/name z (9.5-12.4) only affects occlusion. Do NOT reopen: the bell cone
-   triples (amber verified), the house sign (never lit on the map), the beanie, the bell bow colour.
+The loop picks the first [~] task: that is T69 (parent) whose only open child is T69b/T69b2 (the map
+trees' shade). Their percentile-tail / R-band residual is ACCEPTED (see "Residuals accepted"), so the next
+session should either (a) attempt ONE more single-lever round on the f594 R bands with out/t69b2/bands.py
+as the stable signal, or (b) if no lever lands, close T69b/T69b2/T69 as accepted-residual and move on.
+Do NOT reopen the closed levers listed below. After the tree question is settled, the remaining [ ] tasks
+are T64, T68, T19, T20, T21, T47, T22.
 
 ## Verification state
 
-- NO full check run in s332 (context limit). out/check-s329.log = last full check (69 PASS / 0 FAIL).
-- shots/still/0560.jpg and 0594.jpg on disk = CURRENT s332 code (rendered after the last edit).
-- out/t69c/: crop.py <560|594> <name> [zoom] (FEET table from mapthings.js), probe-s332.py;
-  560/594-{bell,wreath,beanie,house}.png are s332 renders; 560-chim-s332.png is post-heap;
-  594-chim-s332.png is PRE-heap (not regenerated after the heap edit); 560-belltop-s332.png /
-  594-belltop-s332.png / 560-wreath-s332.png / 594-wreath-s332.png are mid-round renders.
+- out/check-s332.log = last full check (69 PASS / 0 FAIL), run THIS session against the current code.
+- shots/still/0560.jpg and 0594.jpg on disk = current code (rendered s332, unchanged since).
+- out/t69c/: crop.py <560|594> <name> [zoom] (FEET table from mapthings.js); probe-s332.py; housefront.py
+  (fresh 8x housefront); the per-model 6x crops 560/594-{bell,wreath,beanie,house}.png are CURRENT.
+  560-house-front12x.png is STALE (glowing sign) - regenerated as *-housefront8x-fresh.png instead.
 
 ## Carry-forward gotchas (still apply)
 
-- **s332: paint() applies bg() itself - paint callbacks return DISPLAY 0-255; feeding it bg()'d
-  triples double-backgrades to black (the torus read 0.017 flat). The merged-leaf loop writes COL
-  directly from bg()'d BASE and is correct.**
+- **s333: the map house sign is a PALE band at ALL map frames (f560 AND f594); the panes light at f594.
+  The glowing lit sign is the standing house's (S12/S13) and stays. A stale 12x crop showed a glowing map
+  sign - always regenerate from the current stills before judging.**
+- **s332: paint() applies bg() itself - paint callbacks return DISPLAY 0-255; feeding it bg()'d triples
+  double-backgrades to black (the torus read 0.017 flat). The merged-leaf loop writes COL directly from
+  bg()'d BASE and is correct.**
 - **s332: the map wreath is a plump donut (R 28.5, T 15) + surface leaf shell; the task's R 23.6 /
   T 8.6 cannot build the original's 16-18 px/side band and inner-shell leaves are occluded by the
   tube from the high camera - do not retry inner shells, centreline roots or free 3D leaf
@@ -66,8 +55,6 @@ What s332 found and changed (all in src/models/mapthings.js, commit follows):
   covers most of it. If it still reads, raise the heap or shorten the box - do not lengthen the box.**
 - **s331: the bell gold/rim/band triples are the original's RENDERED amber, not the spec's cream;
   do not revert them without a new probe showing the original's cone at ivory somewhere.**
-- **s331: the map house sign never lights (pale band at f560 AND f594); the panes light at f594.
-  The glowing sign is the standing house's (S12/S13) and stays.**
 - **s330: bell bow = flat extruded plates (NOT oblate spheroids), holly IN FRONT of the bow at z 8.
   The cone top is 36.5 so the bow sits on it.**
 - **s330: house porch/door/arch: porch block 12.6x23x7 at y 11.5 with posts at z 31.6 and ring at
@@ -207,11 +194,10 @@ What s332 found and changed (all in src/models/mapthings.js, commit follows):
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-s329.log = the last full check (69 PASS). s330/s331/s332 edits are all unchecked-checked
-  until the s333 run.
-- out/t69c/ = crop.py (the 6x side-by-side cropper; FEET table from mapthings.js), probe-s332.py
-  (wreath band runs on rows 624/645/660, bell cone/bow medians), and the per-model crops listed in
-  Verification state.
+- out/check-s332.log = the last full check (69 PASS), run s333 against current code.
+- out/t69c/ = crop.py (the 6x side-by-side cropper; FEET table from mapthings.js), probe-s332.py,
+  housefront.py (fresh 8x housefront); the per-model 6x crops 560/594-{bell,wreath,beanie,house}.png
+  are CURRENT renders. 560-house-front12x.png is STALE (glowing sign) - use *-housefront8x-fresh.png.
 - out/t70/, out/t69b2/ (bands.py, floor-probe.js, decomp.js), out/t69b-pct.py (unstable points)
   as before.
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(
@@ -250,6 +236,8 @@ What s332 found and changed (all in src/models/mapthings.js, commit follows):
 
 ## Failed / closed levers (do not retry blind)
 
+- s333 (T69c2): nothing new failed - the s332 edits checked clean. The stale glowing house sign was a
+  render artifact, not a code bug; regenerated crops are correct.
 - s332 (T69c2): wreath leaf shells - centreline roots (s331 wire), free 3D directions (s330 hanging
   arcs), inner+outer two shells at R 28/30 (inner shell occluded by the tube from the high camera,
   hole stayed 40+ px) - ALL CLOSED, plump donut + surface shell is the landed approach. Bell bow

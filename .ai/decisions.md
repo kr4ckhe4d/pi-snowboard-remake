@@ -6337,3 +6337,13 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   with cleaner edges than the original's deep fluff - texture residual, rounds exhausted, accepted.
 - s332 (T69c2): paint() applies bg() itself; the torus paint fed bg()'d triples into it (double
   backgrade -> colour attribute flat at 0.017 -> black band). Paint callbacks return DISPLAY 0-255.
+- s333 (T69c2): full check run against the s332 edits - out/check-s332.log 69 PASS / 0 FAIL, byte-diff
+  vs out/check-s329.log shows only player timing 5.3->5.2 s and S17 colour 4.6->4.7 (both still PASS).
+  The four 6x crops (out/t69c/{560,594}-{bell,wreath,beanie,house}.png) confirm the four names legible
+  (bell Qwen3.8-27B, wreath Qwen3.8-Flash, beanie Qwen4-Max, house pale lettered sign) and the four
+  outlines/colours match the original's beside it. Fresh 8x housefront crop from the CURRENT stills
+  confirms the map house sign is a pale band (NOT glowing) at f594 - the earlier 560-house-front12x.png
+  that showed a glowing sign was a stale mid-round render. T69c2 done-when met; ticked [x].
+- s333 (T69c2): T69c (parent of T69c1+T69c2) ticked [x] - both halves done, its done-when clause
+  (every name legible at 6x + outlines/colours + check) now fully satisfied. T69 left [~]: its tree
+  half T69b/T69b2 still carry the accepted R-band / percentile-tail residual, so the parent stays open.
