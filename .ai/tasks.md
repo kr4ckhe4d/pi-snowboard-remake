@@ -1578,7 +1578,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   - A trial from outside with 8000 triangles a tree passed `spruce` (snow 0.77 0.47 0.36 0.35) and `player`.
   Done when: `check` passes `spruce`, `forest`, `trees`, `black` and `player`; in `pines` the needles and the snow have the right a and b in
   at least 10 shots (the lightness comes with T15n); `object tree` and `still f90 f240 --samples 16` looked at beside the original.
-- [~] **T25 Everything touches the snow, and he stays in the picture.** (added from outside the loop by Claude, 26 December. Do this one
+- [x] **T25 Everything touches the snow, and he stays in the picture.** (added from outside the loop by Claude, 26 December. Do this one
   next. It is the one wish of the person this film is for: "hopefully the board won't be floating over the ground in the final output".)
   The board lies on the snow (`ground` passes), but to the eye it hovers. New line `touch`: right under the board the original's snow is 20 to
   70 darker (L) than a little further down, yours 0 to 4 in most of the 47 key frames measured; under the eight things it is the same.
@@ -1626,6 +1626,16 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   moved every thing box and flipped k-means pool entries; things sat at exactly 12). Then iterate
   the spot camera-ward offset / radii on the touch line if still short. Left: sink decision,
   touch iteration, full check, done-when sheets.
+  NOTE session 155 DONE - sink REMOVED (the box bottom was already below the foot from the rounded
+  bottoms; the sink only moved the measured box off the spot and had flipped `things` 12 -> 14);
+  spot widened to centre 0.35h camera-ward with ct = 0.92 exp(-dd/0.85h) + 0.08 exp(-dd/1.6h)
+  (two rounds on the new gate-verbatim band probe scripts/t25-band.js, L* scale). Full check
+  out/check-t25-s155-r1.log: touch PASS (board 10/47, things 9/31 = the budget, bells on the decor
+  mounds accepted), things PASS 12, there 0/506, and the 12 fails are exactly the other-tasks' set
+  (behind extra map backdrop skyline pines shade alike sharp furrow track colour). Done-when
+  sheets looked at (strip S01, compare S04-1/2 S06-1/2, stills 0021 0084 0138 0300 0393 --samples
+  16): nothing hovers, the jump fade works at f169. Margins thin (stocking 1.11x, beanie 1.09x,
+  house 1.34x over needed) - do not weaken the spot without re-probing those frames.
 - [x] **T15y He stands on his legs.** (added from outside the loop by Claude) NOTE session 147 PARTIAL: torso group
   (everything but head/legs) scales about the hips; `body.userData.neck` + `body.userData.legs` added; jacket zip
   teeth + 0.09 hw puller, cords 0.2 hw with metal ends, 40 deg pocket zips 0.16 hw with pullers; unifyRider

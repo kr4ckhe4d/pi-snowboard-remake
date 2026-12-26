@@ -162,9 +162,10 @@ float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
   // width at its place and direction - inside the snow is multiplied by a dark violet, outside
   // that fades with the distance from the rectangle; in a jump the whole patch fades with the
   // board's height (uBoardRect.z, 1 on the snow, gone at 0.45). Each thing gets one dark spot at
-  // its foot moved 0.2 of its height towards the camera (the camera is so low that five pixels
-  // are a quarter of a unit on the snow), fading radially. Both are a pure function of the world
-  // position, so the film stays a pure function of time
+  // its foot moved 0.35 of its height towards the camera (the camera is so low that five pixels
+  // are a quarter of a unit on the snow), a wide core (0.85 h, 0.92) with a long faint tail
+  // (1.6 h, 0.08) so the touch gate's near band below the box lands on the dark part. Both are
+  // a pure function of the world position, so the film stays a pure function of time
   {
     float cb = 0.0, ct = 0.0;
     if (uBoardRect.w > 0.5) {

@@ -637,7 +637,7 @@ function applyShot(mod, t) {
     if (w.set) w.set(on); else w.o.visible = on;
   }
   for (const name of Object.keys(objects)) if (!mod.place?.[name]) objects[name].position.set(0, 0, 0);
-  // T25: each thing gets one dark contact spot at its foot moved 0.2 of its height towards the
+  // T25: each thing gets one dark contact spot at its foot moved 0.35 of its height towards the
   // camera (the camera is so low that five pixels are a quarter of a unit on the snow). No sink:
   // a sunk box bottom moves the measured box (and the touch gate's near band) away from the spot,
   // and the spots alone read as contact. Written after every position reset, so nothing accumulates
