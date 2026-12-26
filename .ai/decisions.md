@@ -6322,3 +6322,18 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
 - The house's map sign stays the pale snow-dusted band at ALL map frames (original's band pixels
   at f560 and f594 are the same); only the panes light at f594. The glowing lit sign belongs to
   the standing house in S12/S13, not to the map.
+
+- s332 (T69c2): wreath ring respecified from the task's R 23.6 + thin 8.6 tube + 3.2-6.2 leaves to a
+  PLUMP DONUT R 28.5 + 15-thick tube + 520 leaf cones as a surface shell (4.2-6.2 long): probes show
+  the spec's numbers cap the band at 8.6 px/side while the original reads 16-18 px/side (rows 624/660:
+  orig runs 13-22 vs ours 3-10), and an inner leaf shell is occluded by the tube from the high camera
+  (three rounds tried). Deviation from the spec's ring numbers logged here.
+- s332 (T69c2): bell bow's s331 bottom notches removed (they read as two white holes - snow behind
+  the plate above the cone tip at 36.5); holly bases meet at the centre; tails reach the name ribbon.
+- s332 (T69c2): map-house chimney box shortened 26->16 and a squat snow heap added at its foot: the
+  symmetric V was the box's own two bottom edges; a small V still silhouettes above the heap at 12x
+  (accepted residual, 20 px detail).
+- s332 (T69c2): wreath band reads ~+15% brighter than the original's median (90,113,75 vs 77,97,62)
+  with cleaner edges than the original's deep fluff - texture residual, rounds exhausted, accepted.
+- s332 (T69c2): paint() applies bg() itself; the torus paint fed bg()'d triples into it (double
+  backgrade -> colour attribute flat at 0.017 -> black band). Paint callbacks return DISPLAY 0-255.

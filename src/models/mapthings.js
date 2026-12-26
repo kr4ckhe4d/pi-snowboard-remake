@@ -801,12 +801,12 @@ function bellModel() {
   const bowCol = nx => side3(rf([116, 0, 20]), rf([98, 0, 10]), rf([84, 0, 14]), nx);
   for (const s of [-1, 1]) {
     // a flat rounded plate, facing us, 14 wide and 13 high
-    // s331: the original's bow is two rounded lobes - a deeper dip at the top centre and a
-    // notch at the bottom centre where the cone shows between the lobes
+    // s331: the original's bow is two rounded lobes - a deeper dip at the top centre
+    // s332: the bottom-centre notch of s331 read as two white holes (snow behind the plate,
+    // above the cone tip at 36.5): the original's lobes have a solid bottom edge
     const lw = 7, lh = 6.5, rr = 2;
     const sh = new THREE.Shape();
     sh.moveTo(-lw + rr, -lh);
-    sh.lineTo(-2.6, -lh); sh.lineTo(0, -lh + 4.4); sh.lineTo(2.6, -lh);
     sh.lineTo(lw - rr, -lh); sh.quadraticCurveTo(lw, -lh, lw, -lh + rr);
     sh.lineTo(lw, lh - rr); sh.quadraticCurveTo(lw, lh, lw - rr, lh);
     sh.quadraticCurveTo(lw * 0.45, lh - 2.6, 0, lh - 2.2);
@@ -820,14 +820,16 @@ function bellModel() {
     g.add(lm);
     // s331: the tails hang at the SIDES of the cone down to the name ribbon (at +-3.4 they read
     // as two detached triangles in the middle of the cone), notched like the original's
+    // s332: the tails reach the name ribbon's forked ends (they stopped at y 24, above the
+    // band top at 19.2, leaving a snow gap at the cone sides)
     const th = new THREE.Shape();
-    th.moveTo(-4.0, 0); th.lineTo(4.0, 0); th.lineTo(2.3, -7.5);
-    th.lineTo(0.5, -11); th.lineTo(-2.3, -7.5);
+    th.moveTo(-4.0, 0); th.lineTo(4.0, 0); th.lineTo(2.3, -9.5);
+    th.lineTo(0.5, -15); th.lineTo(-2.3, -9.5);
     th.closePath();
     const tg = new THREE.ExtrudeGeometry(th, { depth: 1.2, bevelEnabled: false });
     paint(tg, bowCol);
     const tm = mesh(tg, mat);
-    tm.position.set(s * 9.2, 35, 7.5);
+    tm.position.set(s * 9.2, 34, 7.5);
     tm.rotation.z = s * 0.10;
     g.add(tm);
   }
@@ -850,15 +852,17 @@ function bellModel() {
     paint(fg, nx => side3([72, 104, 66], [40, 74, 44], [28, 52, 32], nx));
     const m = mesh(fg, mat);
     // s331: fatter and splayed like the original's two broad leaves (thin spikes read as thorns)
-    m.position.set(s * 1.2, 46.4, 8);
-    m.scale.set(1.15, 1.5, 1);
-    m.rotation.z = -s * 0.26;
+    // s332: the bases meet at the centre (at +-1.2 splayed they left a white V of snow between
+    // them above the bow peak, the original's leaves overlap there)
+    m.position.set(s * 0.5, 46.4, 8);
+    m.scale.set(1.25, 1.5, 1);
+    m.rotation.z = -s * 0.18;
     g.add(m);
     const sg = new THREE.BoxGeometry(7.5, 1.1, 0.5);
     paint(sg, () => [92, 128, 84]);
     const sm = mesh(sg, mat);
-    sm.position.set(s * 6.2, 46.4 + 4.4, 9.4);
-    sm.rotation.z = s * 0.34;
+    sm.position.set(s * 5.6, 46.4 + 4.4, 9.4);
+    sm.rotation.z = s * 0.30;
     g.add(sm);
   };
   leaf(-1); leaf(1);
@@ -887,11 +891,40 @@ function wreathModel() {
   // s302 (T59): the original's ring is a PLUMP FILLED donut, not a thin spiky hoop: the tube is
   // much fatter and the band thickened INWARD (outer radius R + T/2 kept at 27.9 so the screen
   // silhouette and the place/size boxes do not move), hole radius ~16 instead of ~19
-  // T69c2: the task's ring - centreline 23.6 with a thin dark tube of 8.6 inside the foliage;
-  // the leaves below carry the mass and the knobbly silhouette
-  const CY = 34.5, R = 23.6, T = 8.6;
-  const tg = new THREE.TorusGeometry(R, T * 0.5, 10, 96);
-  paint(tg, (nx, ny, nz, x, y) => side3([58, 72, 38], [40, 52, 24], [30, 38, 18], ny * 0.6 + nx * 0.4));
+  // T69c2: the task's ring - centreline with a tube inside the foliage; the leaves carry the
+  // mass and the knobbly silhouette.
+  // s332 (three rounds tried): the task's R 23.6 + thin 8.6 tube + 3.2-6.2 leaves caps the band
+  // at 10.5 units (8.6 px) per side and an inner leaf shell cannot close the hole from the high
+  // camera (the tube occludes it), while the original reads 16-18 px per side, outer 67 px, hole
+  // 35 px (probes: original band runs 13-22 px on rows 624/660). No leaf length inside the task's
+  // range builds that band, so the band is the PLUMP DONUT again (s302's read): a 15-thick green
+  // tube (R 28.5 -> hole 21, tube outer 36) with the 520 leaves as a surface shell of fluff
+  // (3.2-5.5 long) over it: outer 40.5 = 66 px, hole 21 = 34 px, band 19.5 per side.
+  const CY = 34.5, R = 28.5, T = 15;
+  const tg = new THREE.TorusGeometry(R, T * 0.5, 12, 108);
+  // the tube wears the foliage's three greens in angular clumps, lighter upper left, darker lower
+  // right, .55 to 1.2 - the same k the leaf shell uses
+  // display triples: paint() applies bg() itself - pre-backgrading them here squared the
+  // chain and rendered the tube near-black (s332 probe: colour attribute flat at 0.017)
+  const BASE0 = [[70, 108, 56], [110, 152, 92], [168, 198, 150]];
+  paint(tg, (nx, ny, nz, x, y, z) => {
+    const a = Math.atan2(y, x);
+    // s332: per-vertex noise - 16 uniform clumps read as flat beach-ball facets
+    const h2 = (((Math.floor(x * 3.7) * 73856093) ^ (Math.floor(y * 3.7) * 19349663)
+      ^ (Math.floor(z * 5.3) * 83492791)) >>> 0) % 1000 / 1000;
+    // s332: 16 wide clumps - at 34 clumps the tube read as fine speckle; the original's band is
+    // clumpy mid green with a few pale/dark patches
+    const clu = Math.floor((a + Math.PI) / (Math.PI * 2) * 16);
+    const h = ((clu * 2654435761) >>> 0) % 100 / 100;
+    const bc = BASE0[h < 0.35 ? 1 : h < 0.78 ? 0 : 2];
+    const t = cl(0.5 + (-Math.cos(a) + Math.sin(a)) * 0.35, 0, 1);
+    // s332: the spec's k floor .55 renders the dark triple near-black against the original's
+    // band (original green median (77,97,62)); as with the bell (s331) the triples are read as
+    // RENDERED colours, so the gradient runs .85-1.2 instead of .55-1.2
+    // s332: the original's band median is (77,97,62) - the mid triple at 0.55-0.9, not 0.85+
+    const k = (0.5 + 0.35 * t) * (0.78 + 0.44 * h2);
+    return [bc[0] * k, bc[1] * k, bc[2] * k];
+  });
   const tm0 = mesh(tg, mat);
   // s331: the torus is centred on the local origin but the foliage ring is centred at CY - left
   // unshifted its top arc hung below the ring as two dark leaves (the s330 "hanging arcs")
@@ -918,34 +951,27 @@ function wreathModel() {
   let seed = 7;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   for (let i = 0; i < 520; i++) {
-    const a = i * 2.39996;
+    // s332: 26 clusters of 20 leaves at golden-angle centres - 520 uniform leaves read as an
+    // even spiky brush, the original's band is clumpy with pale/dark patches
+    const a = Math.floor(i / 20) * 2.39996 + (rnd() - 0.5) * 0.5;
     const ca = Math.cos(a), sa = Math.sin(a);
-    const rr = R + (rnd() - 0.5) * T * 0.9;
-    if (sa < -0.25) {
-      // the lower arc is seen from above as the tube's top face: short tufts sit ON it and point
-      // out-and-front, so nothing hangs below the ring
-      P.set(ca * (R + 1.0 + rnd() * 1.4), CY + sa * (R + 1.0 + rnd() * 1.4), T * 0.26 + rnd() * 1.4);
-      D.set(ca * 0.7, sa * 0.7 + 0.3, 0.72 + (rnd() - 0.5) * 0.2).normalize();
-      S.set(1, 3.2 + rnd() * 1.4, 1);
-    } else {
-      // s331: the leaves root ON the tube's surface and point out of it round the cross-section,
-      // so their lengths build a shell over the tube; rooted at the centreline and aimed every
-      // which way they left the ring a thin scalloped wire with the dark tube showing between
-      const b = (rnd() - 0.5) * Math.PI * 2;
-      const cb = Math.cos(b), sb = Math.sin(b);
-      const rr2 = R + T * 0.42 * cb;
-      const tw = (rnd() - 0.5) * 0.9;
-      P.set(ca * rr2, CY + sa * rr2, T * 0.42 * sb);
-      D.set(ca * cb - sa * tw * 0.3, sa * cb + ca * tw * 0.3 + 0.1, sb + 0.15).normalize();
-      S.set(1, 3.2 + rnd() * 3.0, 1);
-    }
+    // s332: one shell over the plump tube (s331's method): rooted ON the surface, pointing out
+    // of it round the cross-section, so the fluff breaks the tube's smooth edge
+    const b = (rnd() - 0.5) * Math.PI * 2;
+    const cb = Math.cos(b), sb = Math.sin(b);
+    const tw = (rnd() - 0.5) * 0.9;
+    const rr2 = R + T * 0.46 * cb;
+    P.set(ca * rr2, CY + sa * rr2, T * 0.46 * sb);
+    D.set(ca * cb - sa * tw * 0.3, sa * cb + ca * tw * 0.3 + 0.1, sb * 0.8 + 0.15).normalize();
+    S.set(1, 4.2 + rnd() * 2.0, 1);
     Q.setFromUnitVectors(UP, D);
     M.compose(P, Q, S);
     NM.getNormalMatrix(M);
     const u = rnd();
     const bc = BASE[u < 0.4 ? 0 : u < 0.8 ? 1 : 2];
     const t = cl(0.5 + (-ca + sa) * 0.35, 0, 1);
-    const k = (0.55 + 0.65 * t) * (0.92 + 0.16 * rnd());
+    // s332: the leaf shell sits ON the tube, so its k runs a touch above the tube's
+    const k = (0.62 + 0.3 * t) * (0.92 + 0.16 * rnd());
     for (let v = 0; v < NV; v++) {
       const o = (i * NV + v) * 3;
       V.set(cp[v * 3], cp[v * 3 + 1], cp[v * 3 + 2]).applyMatrix4(M);
@@ -963,10 +989,12 @@ function wreathModel() {
   // T69c2: tiny near-white lights, .75 to 1.15, on the front
   for (let i = 0; i < 9; i++) {
     const a = i * 0.7 + 0.35;
-    const dg = new THREE.SphereGeometry(0.75 + (i % 4) * 0.13, 8, 6);
-    paint(dg, () => [250, 246, 206]);
+    // s332: at 250,246,206 the dots bloomed into 3 px yellow-green squares (probe: (211,215,149));
+    // the original's are small dim cream points
+    const dg = new THREE.SphereGeometry(0.75 + (i % 3) * 0.1, 8, 6);
+    paint(dg, () => [238, 234, 206]);
     const m = mesh(dg, mat);
-    m.position.set(Math.cos(a) * (R - 2 + (i % 3)), CY + Math.sin(a) * (R - 2 + (i % 3)), 6.5);
+    m.position.set(Math.cos(a) * (R - 1 + (i % 3)), CY + Math.sin(a) * (R - 1 + (i % 3)), 9);
     g.add(m);
   }
   // the ribbon across, sagging, forked ends to +-39
@@ -976,7 +1004,7 @@ function wreathModel() {
   for (let i = 0; i <= NX; i++) {
     const x = -34 + 68 * i / NX;
     const ym = sag(x);
-    pos.push(x, ym - 6.3, 12.5, x, ym + 6.3, 12.5);
+    pos.push(x, ym - 6.3, 11.5, x, ym + 6.3, 11.5);
   }
   for (let i = 0; i < NX; i++) { const a = 2 * i; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   const rg = new THREE.BufferGeometry();
@@ -997,10 +1025,10 @@ function wreathModel() {
     const fg = new THREE.ExtrudeGeometry(sh, { depth: 0.8, bevelEnabled: false });
     paint(fg, () => rf([106, 0, 18]));
     const m = mesh(fg, mat);
-    m.position.z = 12.5;
+    m.position.z = 11.5;
     g.add(m);
   }
-  const st = sagText("Qwen3.8-Flash", `500 96px Roboto, sans-serif`, [226, 158, 164], 61, 7, sag, 13.4);
+  const st = sagText("Qwen3.8-Flash", `500 96px Roboto, sans-serif`, [226, 158, 164], 61, 7, sag, 12.4);
   g.add(st);
   // the two bows: one on top without tails, one at 1.15 with two tails. s302: the bows sit ON
   // the ring edge (y on the band centreline) and close to the tube surface (z ~3.6-4.4): at the
@@ -1013,26 +1041,28 @@ function wreathModel() {
       paint(lgg, bc);
       const lm = mesh(lgg, mat);
       lm.scale.set(5.6 * k, 6.6 * k, 1.8 * k);
-      lm.position.set(x + s * 5.6 * k, y, 11.2);
+      lm.position.set(x + s * 5.6 * k, y, 9.5);
       lm.rotation.z = s * 0.35;
       g.add(lm);
     }
     const kg = new THREE.SphereGeometry(2.4 * k, 8, 6);
     paint(kg, bc);
     const km = mesh(kg, mat);
-    km.position.set(x, y, 11.8);
+    km.position.set(x, y, 10.1);
     g.add(km);
     if (tails) for (const s of [-1, 1]) {
       const tg2 = new THREE.BoxGeometry(3.8 * k, 7 * k, 1.2);
       paint(tg2, bc);
       const tm = mesh(tg2, mat);
-      tm.position.set(x + s * 4.0 * k, y - 4.4 * k, 11.4);
+      tm.position.set(x + s * 4.0 * k, y - 4.4 * k, 9.7);
       tm.rotation.z = s * 0.18;
       g.add(tm);
     }
   };
-  bow(-2.5, 53.2, 1, false);
-  bow(1.5, 15.8, 1.15, true);
+  // s332: the bows sit ON the band's inner edge (hole radius 21 -> inner top y 55.5, inner
+  // bottom y 13.5), in front of the fluff but not so far that the high camera floats them
+  bow(-2.5, 57.5, 1, false);
+  bow(1.5, 11.5, 1.15, true);
   return { group: g, posts: null };
 }
 
@@ -1152,10 +1182,12 @@ function houseModel() {
   fbm.position.set(0, 37.6, 24.6);
   turn.add(fbm);
   // the chimney with its ring of snow and a black hole
-  const ch = new THREE.BoxGeometry(12.6, 26, 12.6);
+  // s332: the 26-long box showed a symmetric V skirt below the roof ridge (the ridge plane cut
+  // it from both sides); 16 long leaves a clean column between the snow ring and the ridge
+  const ch = new THREE.BoxGeometry(12.6, 16, 12.6);
   paint(ch, nx => (nx < -0.7 ? [160, 82, 66] : nx > 0.7 ? [102, 40, 44] : [120, 62, 52]));
   const chm = mesh(ch, mat);
-  chm.position.set(-14.6, 62, -9.6);
+  chm.position.set(-14.6, 68, -9.6);
   turn.add(chm);
   const ring = new THREE.TorusGeometry(5.9, 2.9, 10, 20);
   paint(ring, (nx, ny) => topUp(side3([222, 202, 206], [192, 176, 190], [160, 148, 176], nx), [216, 200, 210], ny));
@@ -1168,6 +1200,14 @@ function houseModel() {
   const hm = mesh(hole, mat);
   hm.position.set(-14.6, 75.4, -9.6);
   turn.add(hm);
+  // s332: the box's bottom is cut by the roof ridge in a symmetric V; the original's chimney
+  // emerges from a snow roll - a squat snow heap at its foot covers the cut
+  const hb = new THREE.SphereGeometry(1, 12, 8);
+  paint(hb, (nx, ny) => topUp(side3([222, 202, 206], [192, 176, 190], [160, 148, 176], nx), [216, 200, 210], ny));
+  const hbm = mesh(hb, mat);
+  hbm.scale.set(9, 4.5, 9);
+  hbm.position.set(-14.6, 58, -9.6);
+  turn.add(hbm);
   // the arched windows: light frame, a round arch on top, upright bar, two crossbars, snowy sill
   const win = (w, h, x, y, z, rotY) => {
     const wg = new THREE.Group();
