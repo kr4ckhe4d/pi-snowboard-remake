@@ -6347,3 +6347,23 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
 - s333 (T69c2): T69c (parent of T69c1+T69c2) ticked [x] - both halves done, its done-when clause
   (every name legible at 6x + outlines/colours + check) now fully satisfied. T69 left [~]: its tree
   half T69b/T69b2 still carry the accepted R-band / percentile-tail residual, so the parent stays open.
+- s334 (T69b/T69b2): the f594 R-band / percentile-tail residual was given three single-lever rounds
+  (handoff option (a)) and all three were measured with out/t69b2/bands.py and REVERTED:
+  (1) TINT cool stop 0.35 -> 0.20 + warm mid stop [0.55, 1.08, 1.03, 0.94] + top [1.20, 1.14, 1.10, 1.04]:
+  R p50-70 (159,151,166) -> (164,153,161), blue share 0.52 -> 0.31 (toward the original's (185,176,172)
+  / 0.16) BUT L p30-50 blue 0.91 -> 0.82 vs the original's 0.89 - it trades the landed bluer-shadow
+  goal (s326's lavender fill + cool tint) for the accepted R warmth. Reverted.
+  (2) narrow transition instead (cool stop stays 0.35, warm stop 0.45 [1.08, 1.03, 0.94]): same result
+  as (1) on the L shade - proof that the L window's shade faces and the R window's lit lobe faces occupy
+  the SAME shade-value range (s > 0.35), so no TINT reshape can warm the lit lobes without re-blueing
+  the shade faces (the cool tint multiplies albedo: right under cool shade light, wrong under warm sun).
+  This is the s328 "fill/hemi coupling family", now proven shape-independent. Reverted.
+  (3) map sunColor #ffdec9 -> #ffd6bc (s16 AND s17 identical): DUD - R p50-70 (159,151,166) ->
+  (157,149,164), blue 0.52 -> 0.47. The band is the stand-in wedge shadows' penumbra (decomp.js:
+  hiding the 183 stand-ins moves it to (203,187,188), warm-bright; the trees actually ADD +21 R to it),
+  and the wedge's place/length are verified (T70's soft edge + the map shade gate + the B factors).
+  Reverted. Conclusion: the residual is unreachable with the remaining levers; per the handoff's
+  option (b), T69b / T69b2 / T69 are CLOSED as accepted residual. Code is byte-identical to the s333
+  baseline (git diff empty); check out/check-s334.log 69 PASS / 0 FAIL (only player timing 9.3 -> 9.2 s
+  vs the session-start baseline, both PASS); shots/still/0594.jpg re-rendered at 8 samples and matches
+  the baseline bands within +-2.

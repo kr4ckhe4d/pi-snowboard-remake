@@ -1,52 +1,73 @@
 # Handoff
 
-## Current state (session 333 end)
+## Current state (session 334 end)
 
-**T69c2 is DONE and ticked [x]; its parent T69c is DONE and ticked [x]. T69 (parent of T69a+T69b+T69c)
-stays [~] because its tree half T69b/T69b2 still carries the accepted R-band / percentile-tail residual.**
+**T69b, T69b2 and T69 are CLOSED and ticked [x] as an accepted residual. The whole T69 family
+(T69a, T69b, T69b2, T69c, T69c1, T69c2, T70) is now [x]. No [~] tasks remain.**
 
-What happened this session (s333): ran the full check that s332 left pending, against the s332 edits.
-- `node tools/film.mjs check` -> out/check-s332.log: **69 PASS / 0 FAIL**. Byte-diff vs the s329 baseline
-  (out/check-s329.log) shows ONLY player timing 5.3->5.2 s and S17 colour 4.6->4.7 (both still PASS).
-  No line that passed at baseline fails. The size line reads 99% (2 misses = banner2026, as baseline),
-  sits PASS, sharp PASS.
-- Re-looked the four 6x crops (out/t69c/{560,594}-{bell,wreath,beanie,house}.png): bell "Qwen3.8-27B",
-  wreath "Qwen3.8-Flash", beanie "Qwen4-Max" all legible; house is a pale lettered sign band matching the
-  original's faint band. Outlines and colours match the original's beside it (amber bell cone, plump green
-  wreath donut with red bows, crimson beanie dome + white cuff + pompom, brown lattice-roof house with
-  arched windows and lit panes at f594).
-- Fresh 8x housefront crops from the CURRENT stills (out/t69c/{560,594}-housefront8x-fresh.png, script
-  out/t69c/housefront.py) confirm the map house sign is a PALE band at BOTH frames (NOT glowing) and the
-  panes light at f594 - consistent with the s331 gotcha. The earlier out/t69c/560-house-front12x.png that
-  showed a glowing orange sign was a STALE mid-round render; do not trust it.
-- Ticked T69c2 [x] and T69c [x] (both halves T69c1+T69c2 done, identical done-when clause now satisfied).
-  Left T69 [~] (tree half open). Decisions logged in .ai/decisions.md (s333).
+What happened this session (s334): the handoff's option (a) - ONE more round of single levers on the
+f594 R bands - was run as THREE single-lever rounds, all measured with out/t69b2/bands.py and all
+REVERTED, so option (b) applied and the tree question was settled:
+- Round 1, TINT cool stop 0.35 -> 0.20 + warm mid/top stops: R p50-70 blue share 0.52 -> 0.31
+  (toward the original's warm fringe) BUT L p30-50 blue 0.91 -> 0.82 vs the original's 0.89 - it
+  trades the landed bluer-shadow goal (s326) for the accepted R warmth. Reverted.
+- Round 2, narrow cool->warm transition (cool stop stays 0.35, warm stop at 0.45): same L-shade
+  regression. PROOF that the L window's shade faces and the R window's lit lobe faces occupy the SAME
+  shade-value range (s > 0.35): the vertex tint multiplies albedo, so the cool tint is right under the
+  cool shade light and wrong under the warm sun at the same s. NO TINT reshape can warm the lit lobes
+  without re-blueing the shade faces. This is the s328 "fill/hemi coupling family", proven
+  shape-independent. Reverted.
+- Round 3, map sunColor #ffdec9 -> #ffd6bc (s16 AND s17 identical): DUD - R p50-70
+  (159,151,166) -> (157,149,164). decomp.js shows why: the band is the stand-in wedge shadows'
+  penumbra (hiding the 183 stand-ins moves it to (203,187,188), warm-bright; the trees ADD +21 R to
+  it), and the wedge's place/length are verified (T70's soft edge + the map shade gate + B factors).
+  Reverted.
+- Code is now BYTE-IDENTICAL to the s333 baseline (git diff empty). Full check run at the end:
+  out/check-s334.log 69 PASS / 0 FAIL (only player timing 9.3 -> 9.2 s vs the session-start baseline
+  run, both PASS). shots/still/0594.jpg re-rendered at 8 samples; its bands match the baseline within
+  +-2. Fresh 3x side-by-side out/t69b2/s334-sbs-R-3x.png (original left, remake right) documents the
+  residual visually: the original's lobe faces read warm cream with blue only in the deep creases,
+  ours read lavender over the whole face.
 
 ## NEXT STEP
 
-The loop picks the first [~] task: that is T69 (parent) whose only open child is T69b/T69b2 (the map
-trees' shade). Their percentile-tail / R-band residual is ACCEPTED (see "Residuals accepted"), so the next
-session should either (a) attempt ONE more single-lever round on the f594 R bands with out/t69b2/bands.py
-as the stable signal, or (b) if no lever lands, close T69b/T69b2/T69 as accepted-residual and move on.
-Do NOT reopen the closed levers listed below. After the tree question is settled, the remaining [ ] tasks
-are T64, T68, T19, T20, T21, T47, T22.
+The loop picks the first [ ] task: **T64 The closing light's grain and the band's gold (S17,
+f634-674)**. Its note says T65 (done) already retook the blur and gave the sparks new sizes/strengths/
+tints - MEASURE AGAIN FIRST: `still f645 f660 f670` crops beside reference/frames/645/660/670.jpg
+before changing anything. Changes must live under k and tf >= 634 only, or in S17's light line (then
+verify backdrop + map). After T64: T68 (S15 polish residuals), then the review tasks T19, T20, T21,
+then T47, T22. Do NOT reopen the closed levers listed below, and do NOT reopen T69/T69b/T69b2 - their
+residual is accepted and closed.
 
 ## Verification state
 
-- out/check-s332.log = last full check (69 PASS / 0 FAIL), run THIS session against the current code.
-- shots/still/0560.jpg and 0594.jpg on disk = current code (rendered s332, unchanged since).
-- out/t69c/: crop.py <560|594> <name> [zoom] (FEET table from mapthings.js); probe-s332.py; housefront.py
-  (fresh 8x housefront); the per-model 6x crops 560/594-{bell,wreath,beanie,house}.png are CURRENT.
-  560-house-front12x.png is STALE (glowing sign) - regenerated as *-housefront8x-fresh.png instead.
+- out/check-s334.log = last full check (69 PASS / 0 FAIL), run THIS session against the current code
+  (byte-identical to the s333 baseline; the session-start baseline run is out/check-s334-base.log and
+  the two differ only in the player timing line, both PASS).
+- shots/still/0594.jpg on disk = current code (re-rendered s334 at 8 samples).
+- out/t69b2/: bands.py (band means - the stable signal), decomp.js (works: buffers differ per hide;
+  decomposes a window into stand-in / tree / ground contributions), floor-probe.js, hide-probe.js;
+  s334-sbs-R-3x.png = fresh 3x R-window side-by-side (the residual, documented).
+- out/t69c/: crop.py (6x side-by-side cropper; FEET table from mapthings.js), probe-s332.py,
+  housefront.py; the 560/594-{bell,wreath,beanie,house}.png 6x crops are CURRENT. 560-house-front12x.png
+  is STALE (glowing sign) - use *-housefront8x-fresh.png.
 
 ## Carry-forward gotchas (still apply)
 
-- **s333: the map house sign is a PALE band at ALL map frames (f560 AND f594); the panes light at f594.
-  The glowing lit sign is the standing house's (S12/S13) and stays. A stale 12x crop showed a glowing map
-  sign - always regenerate from the current stills before judging.**
-- **s332: paint() applies bg() itself - paint callbacks return DISPLAY 0-255; feeding it bg()'d triples
-  double-backgrades to black (the torus read 0.017 flat). The merged-leaf loop writes COL directly from
-  bg()'d BASE and is correct.**
+- **s334: the map tree's TINT table cannot fix the f594 R lit-lobe band without regressing the L
+  shade faces - they share shade value s > 0.35 and the tint multiplies albedo (cool tint right under
+  cool shade light, wrong under warm sun at the same s). The R p50-70 band is the stand-in wedge
+  shadows' penumbra (decomp.js: hide-stands -> (203,187,188)). Do not retry TINT reshapes, map
+  sunColor, or sun-wobble for the bands; the residual is CLOSED and accepted.**
+- **s334: decomp.js (out/t69b2) is the way to attribute a window's gap: A_base / B_noStands /
+  C_noTrees / D_neither, each after a fresh seek. It works (buffers differ per hide) - the s331
+  identical-buffer readPixels problem was that script, not the technique.**
+- **s333: the map house sign is a PALE band at ALL map frames (f560 AND f594); the panes light at
+  f594. The glowing lit sign is the standing house's (S12/S13) and stays. A stale 12x crop showed a
+  glowing map sign - always regenerate from the current stills before judging.**
+- **s332: paint() applies bg() itself - paint callbacks return DISPLAY 0-255; feeding it bg()'d
+  triples double-backgrades to black (the torus read 0.017 flat). The merged-leaf loop writes COL
+  directly from bg()'d BASE and is correct.**
 - **s332: the map wreath is a plump donut (R 28.5, T 15) + surface leaf shell; the task's R 23.6 /
   T 8.6 cannot build the original's 16-18 px/side band and inner-shell leaves are occluded by the
   tube from the high camera - do not retry inner shells, centreline roots or free 3D leaf
@@ -65,10 +86,11 @@ are T64, T68, T19, T20, T21, T47, T22.
 - **s328: the map sunWobble is 0.18 (s16 AND s17 identical). It softens the wedges (done-when of
   T70) and moves NO f594 band; do not raise it for the bands, and do not judge it with the
   steepest-rise probe (unstable) - use the crops out/t70-crop2-*.png recipe.**
-- **s327: skyShadow is BLIND to the wedge - the sky light (2.5,9,-2) is near-vertical, the
-  stand-ins' sky shadows lie under them, and the wedge (sun shadow, +x) is not in that shadow map.
+- **s327: skyShadow is BLIND to the wedge - the sky light (2.5,9,-2) is near-vertical, the stand-ins'
+  sky shadows lie under them, and the wedge (sun shadow, +x) is not in that shadow map.
   Do not retry skyShadow for the wedge. hemi 0.30 = the r4 coupling at half strength. The
-  dark-band floor is accepted; T69b2's R-band gap is the lobe tint (s328), also accepted.**
+  dark-band floor is accepted; T69b2's R-band gap is the lobe tint (s328/s334), also accepted and
+  now CLOSED.**
 - **s327: the task's R p50/p70 triples differ from the reference/frames/594.jpg read by up to 13
   in B; the frame is the canonical reference - quote both point medians, steer by the bands.**
 - **s326: the floor probe (out/t69b2/floor-probe.js) is the way to price a light lever: pin the
@@ -117,8 +139,8 @@ are T64, T68, T19, T20, T21, T47, T22.
   original's 6.40 - do not chase the median.**
 - **s319: the groove strip's winding is (r0, r1, r0+1, r1, r1+1, r0+1); the shadow copy needs
   customDepthMaterial with inject(); uEndZ/uWidth/uHeapK are shared uniforms.**
-- **s318: the map light line (.52/.40/.10/1.0/.60 since s324, sunWobble .18 since s328) in s16 AND
-  s17 - keep the two identical.**
+- **s318: the map light line (.52/.40/.10/1.0/.60 since s324, sunWobble .18 since s328, sunColor
+  #ffdec9) in s16 AND s17 - keep the two identical.**
 - **s318: the map gate's `groove` = L at 32 px from map.json's trail minus min L over rings 0-10 px
   (cap 12); `wide` <= 14 px at 618; `glow` >= 3; `gold` >= 10.5; `shade` <= 17% at 618.**
 - **s317: the row trees wear look "row"; s = w / 0.94; sy = h / (2 s); do not scale by
@@ -194,12 +216,14 @@ are T64, T68, T19, T20, T21, T47, T22.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-s332.log = the last full check (69 PASS), run s333 against current code.
+- out/check-s334.log = the last full check (69 PASS), run s334 against current code;
+  out/check-s334-base.log = the session-start baseline run (identical except player timing).
+- out/t69b2/ = bands.py (band means, the stable signal), decomp.js (stand/tree/ground decomposition),
+  floor-probe.js, hide-probe.js, s334-sbs-R-3x.png (fresh 3x R side-by-side), older s32x crops.
 - out/t69c/ = crop.py (the 6x side-by-side cropper; FEET table from mapthings.js), probe-s332.py,
   housefront.py (fresh 8x housefront); the per-model 6x crops 560/594-{bell,wreath,beanie,house}.png
   are CURRENT renders. 560-house-front12x.png is STALE (glowing sign) - use *-housefront8x-fresh.png.
-- out/t70/, out/t69b2/ (bands.py, floor-probe.js, decomp.js), out/t69b-pct.py (unstable points)
-  as before.
+- out/t70/, out/t69b-pct.py (unstable points) as before.
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(
   560/30, { samples: 4 }); ... })()" --t 18.67` (ALWAYS seek first; THREE from window.__dbg.THREE;
   film handle window.__dbg.film; trail handle window.__trail; scene window.__dbg.scene).
@@ -210,7 +234,8 @@ are T64, T68, T19, T20, T21, T47, T22.
   to catch degenerate vertex colours (the s332 black-torus bug); project every mesh vertex
   (camera.project after cam.updateMatrixWorld) to find which mesh draws an artifact.
 - readPixels on the page canvas works but returned IDENTICAL buffers for every hide in the s331
-  hide-test (stale/wrong context) - prefer the projection probe or a fresh still for identity.
+  hide-test (stale/wrong context) - prefer the projection probe or a fresh still for identity;
+  decomp.js's readPixels DID work (s334).
 - Pixel probes of reference/frames vs shots/still (PIL, point rows) are the cheap way to judge the
   small map presents' colours. At 6x the remake reads slightly larger than the original, so identical
   coordinates can hit different features: confirm with a 10-12x crop before believing a probe
@@ -236,6 +261,10 @@ are T64, T68, T19, T20, T21, T47, T22.
 
 ## Failed / closed levers (do not retry blind)
 
+- s334 (T69b2): TINT reshapes (cool stop down; narrow cool->warm transition) - CLOSED, they trade the
+  landed L-shade blue for the accepted R warmth (same shade-value range, proven); map sunColor warm -
+  CLOSED, DUD (the band is the wedge penumbra, not lit faces). The f594 R-band / percentile-tail
+  residual is CLOSED and ACCEPTED with T69b/T69b2/T69.
 - s333 (T69c2): nothing new failed - the s332 edits checked clean. The stale glowing house sign was a
   render artifact, not a code bug; regenerated crops are correct.
 - s332 (T69c2): wreath leaf shells - centreline roots (s331 wire), free 3D directions (s330 hanging
@@ -301,12 +330,12 @@ are T64, T68, T19, T20, T21, T47, T22.
 
 ## Residuals accepted, not tasks
 
-the dark-band value floor (+14..+23 B, s327); the R p50-70/ p70-100 lobe-tint gap (s328); the cap
-and widened scallops read smoother/more moulded than the original's lumpy ones (T69b popcorn
-lineage); the bloom spike at the bell's gold at f582 (T64); the gate-stand-in shadow's blue slab
-left of the groove at f526-540; our fringe reads darker olive than the original's lit yellow-
-green; the 2027 gate's shadow reads fainter than the original's at sunWobble 0.18 (s328 trade);
-the gift bow is a compact two-lobe mass, slightly smaller than the original's (s329); the house
-reads a few percent larger than the original's at 6x (inside the size gate's band); the map
-wreath's band reads ~+15% brighter with cleaner edges than the original's deep fluff and its
-chimney heap still shows a small brown V at 12x (s332).
+the dark-band value floor (+14..+23 B, s327); the R p50-70/ p70-100 lobe-tint + wedge-penumbra gap
+(s328/s334, CLOSED with T69b2); the cap and widened scallops read smoother/more moulded than the
+original's lumpy ones (T69b popcorn lineage); the bloom spike at the bell's gold at f582 (T64);
+the gate-stand-in shadow's blue slab left of the groove at f526-540; our fringe reads darker olive
+than the original's lit yellow-green; the 2027 gate's shadow reads fainter than the original's at
+sunWobble 0.18 (s328 trade); the gift bow is a compact two-lobe mass, slightly smaller than the
+original's (s329); the house reads a few percent larger than the original's at 6x (inside the size
+gate's band); the map wreath's band reads ~+15% brighter with cleaner edges than the original's deep
+fluff and its chimney heap still shows a small brown V at 12x (s332).
