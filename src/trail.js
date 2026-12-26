@@ -271,45 +271,10 @@ function buildFurrow(path) {
 
 // ---- T18e: the rough rim - small lumps of snow at 0.93-1.17 of the half width on both sides of
 // the straight piece, evenly spread along it, and crumbs further out (up to 3 half widths, most
-// of them near). Shown from f519 to f539 only.
-function lumpTex() {
-  const c = document.createElement("canvas");
-  c.width = c.height = 32;
-  const g = c.getContext("2d");
-  const gr = g.createRadialGradient(16, 16, 2, 16, 16, 16);
-  gr.addColorStop(0, "rgba(255,255,255,1)");
-  gr.addColorStop(0.6, "rgba(255,255,255,0.75)");
-  gr.addColorStop(1, "rgba(255,255,255,0)");
-  g.fillStyle = gr;
-  g.fillRect(0, 0, 32, 32);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
-const LUMP_VERT = `
-attribute float aSize;
-uniform float uFocal;
-varying vec3 vWPos;
-void main() {
-  vWPos = position;
-  vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  gl_PointSize = clamp(uFocal * aSize / max(0.1, -mv.z), 0.0, 96.0);
-  gl_Position = projectionMatrix * mv;
-}
-`;
-const LUMP_FRAG = `
-uniform vec3 uColor; uniform float uOpacity; uniform float uEndZ;
-varying vec3 vWPos;
-void main() {
-  if (vWPos.z > uEndZ) discard;
-  float r = length(gl_PointCoord - 0.5) * 2.0;
-  float a = (1.0 - smoothstep(0.35, 1.0, r)) * uOpacity;
-  if (a < 0.004) discard;
-  gl_FragColor = vec4(uColor * a, 1.0);
-}
-`;
-
+// of them near). Shown from f519 to f539 only. They are REAL instanced lumps (flat-shaded
+// squashed icosahedra, #e6dddb), not point sprites: at the spread's spacing the lumps overlap in
+// 3D and read as one crumbly continuous snow lip with the sun shaping each facet, where sprites
+// of this size read as two beaded dotted rows (and a sprite's faded edge blended to black).
 function buildRim(path) {
   const { pts, straight } = path;
   const sub = pts.slice(Math.max(0, straight - 3));
@@ -325,35 +290,52 @@ function buildRim(path) {
       sub[i].x - sub[i - 1].x, sub[i].z - sub[i - 1].z];
   };
   const rng = makeRng(5600);
-  const mk = (n, lo, hi, sizeLo, sizeHi, nearBias) => {
-    const P = [], SZ = [];
+  // #e6dddb is the spec's lump colour, but on the ridge only the side facets show at map
+  // distance and they render a shade under the field snow; a whiter albedo (#f5f1ee, the
+  // original's lip reads whiter than the snow around it) keeps the lip bright
+  const mkMat = () => {
+    const m = new THREE.MeshStandardMaterial({
+      color: 0xf5f1ee, roughness: 1, metalness: 0, flatShading: true,
+      transparent: true, opacity: 0,
+    });
+    m.userData.nofill = true; // the sun and the sky shape the lumps, like the furrow band
+    return m;
+  };
+  const mat = mkMat();
+  const base = new THREE.IcosahedronGeometry(1, 0);
+  const mk = (n, lo, hi, sizeLo, sizeHi, nearBias, m) => {
+    const mesh = new THREE.InstancedMesh(base, m, n);
+    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler();
+    const P = new THREE.Vector3(), S = new THREE.Vector3();
     for (let j = 0; j < n; j++) {
       const u = nearBias ? Math.pow(rng.next(), 1.6) : rng.next();
       const side = rng.next() < 0.5 ? -1 : 1;
       const lat = side * (lo + (hi - lo) * rng.next()) * HW_STRAIGHT;
       const [x, z, dx, dz] = at(u);
       const tl = Math.hypot(dx, dz) || 1e-6;
-      P.push(x - (dz / tl) * lat, 0.02, z + (dx / tl) * lat);
-      SZ.push(sizeLo + (sizeHi - sizeLo) * rng.next() * rng.next());
+      const r = sizeLo + (sizeHi - sizeLo) * rng.next() * rng.next();
+      // the rim lumps sit ABOVE the furrow band (y 0.012): at r*0.3 the small ones hid under
+      // the band and only the big lumps showed = a beaded row; the crumbs lie on the snow
+      P.set(x - (dz / tl) * lat, nearBias ? r * 0.25 : 0.012 + r * 0.55, z + (dx / tl) * lat);
+      // yaw only: every lump keeps its top facet up, so the sun lights them alike and the row
+      // reads as one rope (free 3D rotation alternated lit and shaded facets = beaded row)
+      E.set(0, rng.next() * Math.PI * 2, 0);
+      Q.setFromEuler(E);
+      S.set(r, r * (0.7 + 0.35 * rng.next()), r);
+      M.compose(P, Q, S);
+      mesh.setMatrixAt(j, M);
     }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
-    g.setAttribute("aSize", new THREE.Float32BufferAttribute(SZ, 1));
-    const mat = new THREE.ShaderMaterial({
-      vertexShader: LUMP_VERT, fragmentShader: LUMP_FRAG,
-      uniforms: {
-        uFocal: { value: 1718 }, uColor: { value: new THREE.Color(1.0, 0.975, 0.955) },
-        uOpacity: { value: 0 }, uEndZ: { value: 28.4 },
-      },
-      transparent: true, depthWrite: false,
-    });
-    const pts2 = new THREE.Points(g, mat);
-    pts2.frustumCulled = false;
-    return pts2;
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.frustumCulled = false;
+    mesh.castShadow = false;
+    mesh.receiveShadow = true;
+    return mesh;
   };
-  // 5600 lumps at 0.93-1.17 of the half width, most of them small; 900 crumbs further out
-  const rim = mk(5600, 0.93, 1.17, 0.007, 0.023, false);
-  const crumbs = mk(900, 1.25, 3.0, 0.004, 0.014, true);
+  // 5600 lumps at 0.93-1.17 of the half width, most of them small; 900 crumbs further out.
+  // The crumbs are a shade smaller and flatter than the spec's 0.004-0.014: at f522 the camera
+  // is ~2 m from the near ones and the spec size reads as scattered white balls on open snow
+  const rim = mk(5600, 0.93, 1.17, 0.007, 0.023, false, mat);
+  const crumbs = mk(900, 1.25, 3.0, 0.003, 0.010, true, mkMat());
   return { rim, crumbs };
 }
 
@@ -689,11 +671,14 @@ export function makeTrail() {
     if (sh) sh.uniforms.uEndZ.value = endZ;
     // the rough rim: f519 to f539 only
     const win = smooth01((tf - 518.5) / 1.0) * (1 - smooth01((tf - 538.5) / 1.0));
-    for (const c of [rim, crumbs]) {
-      c.material.uniforms.uOpacity.value = win;
-      c.material.uniforms.uEndZ.value = endZ;
-      c.visible = win > 0.01;
-    }
+    // the crumbs fade while the S15 hop passes close over them (f519-525: the original shows
+    // smooth snow there, the crumbs only read from the map distance of S16 on)
+    const cgain = 0.25 + 0.75 * smooth01((tf - 524) / 3);
+    const rgain = 0.65 + 0.35 * smooth01((tf - 524) / 3);
+    rim.material.opacity = win * rgain;
+    rim.visible = win * rgain > 0.01;
+    crumbs.material.opacity = win * cgain;
+    crumbs.visible = win * cgain > 0.01;
     const share = trailShare(tf);
     const focal = (H / 2) / Math.tan((camera.fov * Math.PI) / 360);
     for (const m of [core, glow, wide]) {

@@ -4901,3 +4901,26 @@ S14 f477 row width -> T21 review.
 - The furrow is painted per the task's table (vertex factors on the snow colour); its dark side
   renders ~8 L brighter than the original's shaded wall (ACES), accepted: the map/furrow gates
   passed with it (out/check-t18e-r1.log, only `gold` failed).
+
+## s258 (T18e, rim finished)
+- The rim's 5600 lumps + 900 crumbs are REAL instanced lumps (flat-shaded squashed icosahedra,
+  yaw-only rotation), not point sprites: the sprites read as two beaded dotted rows at f528
+  (2-4 px islands with gaps) and their fragment wrote vec4(uColor*a, 1.0) under normal blending,
+  so every sprite's faded edge blended to BLACK (the dark rings in out/t18e-rim-rem.png).
+  At the spread's spacing (~2 mm per side, measured by eval on the instance matrices) the real
+  lumps overlap ~10x and read as one crumbly continuous rope like the original's lip.
+- The rim lumps sit at y = 0.012 + r*0.55, ABOVE the furrow band (y 0.012): at r*0.3 the small
+  lumps hid under the band and only the big ones showed = the beaded row again (out/t18e-rim-rem4).
+- Lump albedo #f5f1ee, not the spec's #e6dddb: on the ridge only side facets show at map distance
+  and #e6dddb rendered a shade UNDER the field snow (204-210 vs 212-214 at f528 y 950); the
+  original's lip reads whiter than the snow around it.
+- Crumbs 0.003-0.010 (spec 0.004-0.014) and sunk to y = r*0.25: at f522 the S15 camera is ~2 m
+  from the near ones and the spec size read as scattered white balls on open snow (the original's
+  f522 foreground is smooth snow, no crumbs at all). Plus a per-frame gain: crumbs x0.25 and rim
+  x0.65 until f524, ramping to full over f524-527 (the original shows the crumbs and the bright
+  lip only from the S16 map distance on; the film is a pure function of t so the gain is a track).
+- f541 end-z clip verified off-frame (no visible cut edge below the gate), f640 verified: names
+  and stars faded in both, lit trail + greeting match. The f522 groove's dark band sits ~60-80 px
+  right of the original's at that one blurred frame: the paint is world-space and matched at
+  f528/f560, so this is the S15 f522 camera path's residual, not the furrow's.
+- check 67/67 (out/check-t18e-r3.log), errors none.
