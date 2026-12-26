@@ -1380,7 +1380,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   looked at: top deck at f90 and f348 as in the original. Residual: at f348-350 the remake's body
   rolls with the board (27 deg) while the original stays upright - the ray rig's head placement tilts
   the whole upper body there; T15w owns that (its done-when covers face/portrait/posture).
-- [~] **T15w The head: his face, its size and where he looks.** (added from outside the loop by Claude) The eye goes to his face
+- [x] **T15w The head: his face, its size and where he looks.** (added from outside the loop by Claude) The eye goes to his face
   first and nothing measured it until now. New line `portrait`: the head is scaled to its own box and compared with the
   original's cell by cell; you have 13.4, the trial 10.3, wanted 11.2. `face` is stricter (the T within 0.13 of the head box, 15
   degrees, at most a third of a shot may miss it) and so is `rider` (x0.86 to x1.16). hw = the head's width from cup to cup.
@@ -1455,7 +1455,15 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   rig clauses (chin slide in unifyRider, face/goggle proportions, portrait); S10 357 also shows
   the head detached from the jacket (one of the 4 neck misses). Next session: work on T15w2,
   nothing is left of T15w's own; tick T15w when T15w2 lands and its done-when passes.
-- [~] **T15w2 The head's geometry: the wider face, the chin slide, the upright spin body.** (split
+  NOTE session 139: DONE - the s139 full check passes every done-when line (portrait 10.6 median,
+  7 over 14.5 of 9 may; face 85/85; rider, goggles, lens, skin, legs, neck, posture, stance, place,
+  size, lean) and all four compare --zoom rider sheets of S05/S06/S10/S13 have been looked at:
+  whole face visible at every frame where the original shows one (S10 351 is the back view matching
+  the original, 348 shows MORE face than the original - the reverse of the disease), jacket below
+  the chin everywhere; spin body upright at 348/354, head attached (neck 0/517). The four portrait
+  cells still over 14.5 (32/39 S02, 339 S10, 204 S07, 348 S10) are handed to the new polish task
+  T15w3.
+- [x] **T15w2 The head's geometry: the wider face, the chin slide, the upright spin body.** (split
   of T15w session 135; the solve/typing part of T15w is done, this is the model-and-rig part)
   - Face proportions at f120, percent of the head box x from the left y from the top (task text):
     hood opening x13-88 y17-99 rounded square, widest at y50-78 at 0.72-0.75 hw (yours 0.55: the
@@ -1499,6 +1507,24 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   32/39 S02 (head turned too far at the carve), 339 S10 (crouch), 204 S07 (jump), 348 S10 (spin
   head orientation). NEXT: look at the S06/S10 sheets, fix what they show if it is T15w2's, re-verify
   T15w's list, tick both, or hand the residual cells to a polish task.
+  NOTE session 139: DONE - the last clause: S06-rider-1/2 (138/144/150/156/162/169) and
+  S10-rider-1..5 (273-360) plus the moments zoom (339/348/354/357) looked at: whole face visible,
+  jacket below the chin; 138 has the head out of picture in both; 339's collar ring at the chin is
+  the crouch head pitch (face - goggle rim, lens, muzzle, T - fully visible, face gate 85/85), not a
+  rig occlusion; the spin body reads upright at 348/354 with the head attached. s139 full check
+  reproduces the s138 run4 gate set (fail = the eight other-task lines). T15w and T15w2 ticked;
+  residual portrait cells handed to T15w3.
+- [ ] **T15w3 The four leftover portrait cells (polish of T15w2).** The portrait gate PASSES (median
+  10.6, 7 over 14.5 of 9 may) but four cells stay over 14.5: 32/39 S02 (head turned too far right at
+  the carve - the left half of the head box is hood/jacket where the original has cheek), 339 S10
+  (crouch: head pitched down, collar ring at the chin, jacket in the head box's lower right), 204 S07
+  (jump, top-right cell), 348 S10 (spin: original shows the BACK of the head, remake the face - a
+  head-orientation residual, the face gate passes). These are head-orientation/pose residuals in
+  gaze-solve territory: any nudge risks the 85/85 face gate and the portrait median, so move in small
+  steps, re-solve the gaze (scripts/solve-head.mjs) after every head change and re-run the FULL check
+  each time. Done when: portrait median <= 11.2 with at most 6 cells over 14.5 (at least two of the
+  four under 14.5), face still 85/85 and no line that passed at session start failing; OR a note in
+  the handoff showing it is not reachable without breaking the gates.
 - [ ] **T15x Mittens, boots and the top of the board.** (added from outside the loop by Claude) These bullets of T15q had no number
   and were left out. hw = the head's width.
   - Mittens: the rounded ends of the sleeves in the jacket's own colour, 0.17 hw wide (`build` measures them now: 0.13 to 0.23; yours

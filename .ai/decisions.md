@@ -2586,3 +2586,12 @@ final fix commit).
   455/459/463) dropped with the hood lift. LEFT over 14.5: 32/39 S02 (head turned too far right at
   the carve), 339 S10 (crouch head pitch, hem ring at the chin), 204 S07 (jump), 348 S10 (spin
   head-orientation: original shows the back of the head, remake the face) - 4 cells, budget 9.
+- T15w2 s139: the S06/S10 sheets (the done-when's last clause) looked at: whole face visible and
+  jacket below the chin at every frame where the original shows a face (S06 138 head out of picture
+  in both; S10 351 the back view matching the original; 348 shows MORE face than the original - the
+  reverse of the disease). 339's collar ring at the chin is the crouch head pitch - the face (goggle
+  rim, lens, muzzle, T) is fully visible, so not the rig occlusion the chin slide fixed; the four
+  portrait cells still over 14.5 (32/39 S02, 339 S10, 204 S07, 348 S10) go to the new polish task
+  T15w3 instead of a risky gaze nudge (face gate is 85/85). The moments zoom (339/348/354/357)
+  confirms the spin body reads upright at 348/354 and the head is attached (neck 0/517). s139 full
+  check = the s138 run4 set (fail = the eight other-task lines); T15w and T15w2 ticked.

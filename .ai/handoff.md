@@ -2,49 +2,32 @@
 
 ## Current state
 
-**T15w2 is [~]: every gate it owns PASSES (portrait 10.6 median, 7 over 14.5 of 9 may; face 85/85;
-skin; rider; goggles; lens; legs 5/517; neck 0/517; posture 67/67; stance; place; size; lean), and the
-fail set is back to the eight other-task lines {build, extra, map, backdrop, alike, sharp, furrow,
-colour} (out/check-t15w2-s138-run4.log; baseline was out/check-t15w2-s138-base.log, same eight +
-portrait).** The only thing left of T15w2 is its Done-when's sheet clause: S05 (120/126/134) and S13
-(455/459/463) were looked at and show the WHOLE FACE with the jacket below the chin - the clause's
-disease is gone. S06/S10 sheets (S06-rider-1/2, S10-rider-1..5, regenerated with the final code by
-`compare S05 S06 S10 S13 --zoom rider`) were NOT looked at yet. T15w is still [~]: its unmet clauses
-were T15w2's; re-verify T15w's done-when and tick both once the S06/S10 sheets are read.
+**T15w and T15w2 are [x] (session 139).** Every done-when line passes in the s139 full check
+(out/check-t15w2-s139-run1.log, identical fail set to s138 run4: the eight other-task lines
+{build, extra, map, backdrop, alike, sharp, furrow, colour}): portrait 10.6 median / 7 over 14.5 of
+9 may; face 85/85; rider, goggles, lens, skin, legs 5/517, neck 0/517, posture 67/67, stance, place
+p50 1.1/p90 2.7, size 98%, lean, plus ground/side/slope/steady/boots/chest/seen/front/cloth/trees.
+The done-when's last clause (the sheets) is COMPLETE: S05 120/126/134 and S13 455/459/463 looked at
+in s138; S06-rider-1/2 (138/144/150/156/162/169), S10-rider-1..5 (273-360) and the moments zoom
+(339/348/354/357) looked at in s139: whole face visible and jacket below the chin at every frame
+where the original shows a face (S06 138 head out of picture in BOTH; S10 351 the back view matching
+the original; 348 shows MORE face than the original - the reverse of the disease). 339's collar ring
+at the chin is the crouch head pitch - the face (goggle rim, lens, muzzle, T) is fully visible, so
+not the rig occlusion the chin slide fixed. The spin body reads upright at 348/354 with the head
+attached (neck 0/517; follow gain 0.35 inside unifyRider, window untouched). The four portrait cells
+still over 14.5 (32/39 S02 carve head-turn, 339 S10 crouch pitch, 204 S07 jump, 348 S10 spin head
+orientation) are handed to the NEW polish task **T15w3** (tasks.md, after T15w2) - do not chase them
+inside a gate task: the face gate is 85/85 and a gaze nudge is high-risk.
 
-Session 138 did, in order: geometry round 1 (face 0.87->0.99 x, hood rim torus 0.132->0.160, eyes
-#4f4644 at the task's +-0.225 hw / 0.17 hw above the T with 14-deg inner drop, goggle rim outline
-retyped to the task's x11-91 y29-59 percentages); gaze re-solved + typed; the rig chin fix (legMin
-0.5->0.2, near-side head slide with the 60-deg cap, bridgeLegs trouser floor 0.2, collar + drawcords
-0.04 lower); gaze re-solved again; size round 3 (build+headLift at 84/120/126/134/231/342, probe
-gained --r3); rim height restored (first outline was too short: goggles gate x0.65); spin follow gain
-0.35 inside unifyRider (window untouched, q2 measured 8-44 across 344-362 vs cap 70); carve albedo
-#331e2a (skin T); hood albedo #2e3362 (portrait's sunlit top cells dropped 192/204/455/459/463).
-Four FULL checks: run1 (rider+goggles regressions), run2 (they pass, skin T fails), run3 (skin
-passes, portrait 10 over), run4 (portrait 7 over = PASS).
+## What the next session does
 
-Portrait's four cells still over 14.5 (budget 9, 7 now - these are the leftovers, NOT required to
-pass the gate): 32/39 S02 (remake's head turned too far right at the carve, left half of the box is
-hood/jacket where the original has cheek), 339 S10 (crouch: head pitched down, hem ring at the chin),
-204 S07 (jump, top-right cell), 348 S10 (spin: original shows the BACK of the head, remake the face -
-a head-orientation residual, face gate passes anyway).
-
-## What the next session does (T15w2, then T15w)
-
-1. Read the S06/S10 sheets (shots/compare/S06-rider-1.jpg, S06-rider-2.jpg, S10-rider-1..5.jpg are
-   on disk from session 138; or `compare S06 S10 --zoom rider` to regenerate). Name the three biggest
-   differences per sheet. The done-when clause is "whole face visible, no jacket over the chin" - if
-   the S06/S10 sheets show that, nothing more is needed geometry-wise.
-2. Re-verify T15w's done-when (gaze, size rounds, sheets) and tick T15w AND T15w2 if the sheets pass;
-   if a sheet shows a live jacket-over-chin or face-hidden cell that is T15w2's, fix it first
-   (collar/shoulder/jacket-top geometry or unifyRider; re-solve gaze after any head change).
-3. If you want to push the four portrait leftovers: 348 wants the spin head turned away (headTurn/
-   headNod are solved channels - the gaze solve matched the T, the hood/back of head is the mismatch;
-   do NOT chase it - the face gate passes and the cell is 15.0); 32/39 and 339 want the head less
-   turned/pitched at carve and crouch - that is gaze-solve territory again and the face gate is at
-   85/85, so a nudge there is high-risk for the gate. Better to log them as polish.
-4. The spin body now follows 0.35*ang: check `compare f348 f354 f357 --zoom rider` once to see the
-   spin reads upright-ish and the head is not detached (neck 0/517 now).
+Pick **T15x** (first `[ ]` task in file order whose prerequisites are met; it owns the failing
+`build` line: mittens 0.31 hw vs wanted 0.13-0.23 with thumbs, the one-round-shoe boot with collar
+and tread sole and two instep straps, and the board-top pattern - snowflakes/stripes/boots sequence,
+golden edge line, plain crimson underside). Other open tasks: T15w3 (polish, optional), T15s4,
+T15s2b, T15r, T15t, T15n, T17, T18, T19, T20, T21, T22, T05c (gated on T15/T19/T20/T21 doing their
+part - not next). If a T15x edit touches head geometry, unifyRider, build or headLift: re-solve the
+gaze and run the FULL check; watch face/portrait/place/skin/neck.
 
 ## The size probe, as built (scripts/size-probe.mjs - reuse, do not rebuild)
 
@@ -63,7 +46,7 @@ a head-orientation residual, face gate passes anyway).
 - `node scripts/solve-head.mjs` solves all 85 face frames (~15 s); `--only`/`--chunk` exist (NEVER
   `--only` before typing - partial file). Writes out/solve-head.json (GITIGNORED). `node scripts/type-head.mjs`
   replaces the three `// T15b head solve` blocks (`--dry` previews). Session 138: 0 predicted fails
-  after the final geometry.
+  after the final geometry; the s139 check confirms face 85/85.
 - Re-solve after ANY head geometry, unifyRider, build or headLift change. Rig facts (verified f120):
   head world rotation = `B * hq`, B = rootWorldQuat * root.userData.baseQuat; marker offset
   `w = faceMark.position - cHead`; head pivots about its MIDDLE.
@@ -71,24 +54,26 @@ a head-orientation residual, face gate passes anyway).
 ## The lean solve, as built (scripts/solve-lean.mjs - reuse, do not rebuild)
 
 Phase 2 types on the bc44908 baseline ONLY (`git checkout bc44908 -- src/shots` first). Not needed
-for T15w2's remainder unless the chin slide moves the board channels (it did not).
+unless the board channels change.
 
 ## Gate semantics that decide other work (verified by reading tools/film.mjs)
 
-- portrait: median <= 11.2 over 82 key frames, at most 9 cells over 14.5. skin 12 per spot (hood
-  margin is THIN now: render #56519c vs #454684 after the albedo lift - do NOT lift the hood more).
+- portrait: median <= 11.2 over 82 key frames, at most 9 cells over 14.5 (7 now). skin 12 per spot
+  (hood margin is THIN: render #56519c vs #454684 - do NOT lift the hood more).
 - legs q2 = angle(hem->boots, board deck normal) <= 70, 8 misses may; spin window 346-360 measured
-  8-44 with follow gain 0.35. neck: hem->head within 12%, 5 may miss (0 now - the detached 357 head
-  is gone). rider k x0.86-1.16, 5 may miss (0 now). goggles 0.12/1.2/1.4, 4 may miss (0 now).
+  8-44 with follow gain 0.35. neck: hem->head within 12%, 5 may miss (0 now). rider k x0.86-1.16,
+  5 may miss (0 now). goggles 0.12/1.2/1.4, 4 may miss (0 now).
 - face 0.13/15deg/0.88 (85/85). stance 17/517. place p50 1.1 / p90 2.7. size 98%.
 - The check measures key frames only; `pop`-style comparison lives inside the rider line.
+- `build` (T15x's line) currently fails on mittens width 0.31 only.
 
 ## Probe workflow (reuse)
 
 - `node tools/film.mjs compare S05 S06 S10 S13 --zoom rider` writes one sheet per shot per frame
-  group; `compare f348 f455 --zoom rider` writes moments-rider-1; `strip S07`; `still f60 --samples 48`.
+  group; `compare f339 f348 f354 f357 --zoom rider` writes moments-rider-1; `strip S07`;
+  `still f60 --samples 48`.
 - Open sheets with read and name the three biggest differences. "flip moved 2" in smoke-lean is a
-  FALSE ALARM. A FULL check takes ~5 min: `nohup node tools/film.mjs check > out/... &` as its OWN
+  FALSE ALARM. A FULL check takes ~3-5 min: `nohup node tools/film.mjs check > out/... &` as its OWN
   command (a `&&` chain before `&` dies with the tool call), then poll the log.
 - `node tools/film.mjs eval "<js>" --t 2.0` is fast; /tmp/q2probe.mjs (session 138) prints q2 and the
   body-vs-board-normal angle per frame 344-362.
@@ -105,5 +90,8 @@ for T15w2's remainder unless the chin slide moves the board channels (it did not
 - The lit-label recipe (T14/T14b/T16) is unchanged: labels/glow/texts PASS.
 - Type ONLY on the bc44908 baseline for the LEAN solve. The HEAD solve has no such baseline.
 - S05 120/134 still carry the upright-vs-lean POSE residual (the body leans more than the original -
-  T19's colour clause), but the FACE is now fully visible there; that is what T15w2's sheet clause
-  reads, and it passes.
+  T19's colour clause), but the FACE is fully visible there.
+- Do NOT chase the four portrait leftovers (32/39/204/339/348) outside T15w3: they are pose/gaze
+  residuals with the face gate at 85/85; a nudge that moves one can break the gate that passes.
+- Spin: follow gain 0.35 inside unifyRider keeps q2 8-44 (cap 70) and the body upright-ish; do not
+  widen the follow window or raise the gain without re-probing q2 at 344-362.
