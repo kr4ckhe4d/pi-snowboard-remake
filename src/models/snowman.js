@@ -27,8 +27,9 @@ function twig(side) {
     f.rotation.z = s * 0.7;
     a.add(f);
   }
-  a.position.set(side * 0.20, 0.36, 0.01);
-  a.rotation.z = -side * 1.05; // up and out, rising from the body
+  // T15t s202: the original's twigs rise ~45 deg, mine stood horizontal (the box read wide)
+  a.position.set(side * 0.20, 0.40, 0.01);
+  a.rotation.z = -side * 0.85; // up and out, rising from the body
   a.rotation.x = -0.12;
   return a;
 }
@@ -38,8 +39,10 @@ export function makeSnowman() {
   // T11: the whole body sits in an inner group at 0.72: the old stand-in's envelope under
   // main.js's BASE_SCALE 1.3 rendered 1.34x the measured box at S04 f96 (564 px tall against the
   // original's 391); 0.72 brings the world height to ~0.94 and the projected box back onto keys.
+  // T15t s202: the box measured x0.84 the original's height and the centre ~25 px low (the
+  // hat/head/scarf block sat a fifth of the box too high); 0.80 lifts the world height back
   const p = new THREE.Group();
-  p.scale.setScalar(0.72);
+  p.scale.setScalar(0.80);
   g.add(p);
   // T15d: the albedo retune (things gate): the balls were too light; tempered rho toward a
   // neutral scale so the white does not go lavender - the hat/scarf knit carries the mauve
@@ -49,8 +52,9 @@ export function makeSnowman() {
   base.scale.set(1, 0.92, 1);
   const mid = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 18), snow);
   mid.position.y = 0.52;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 22, 16), snow);
-  head.position.y = 0.76;
+  // T15t s202: the original's head is ~0.7 of the body's width (x26-76 vs x15-88), mine 0.53
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 22, 16), snow);
+  head.position.y = 0.70;
   p.add(base, mid, head, twig(1), twig(-1));
 
   // hat: ribbed crimson crown with two white knit stripes, a wide brim band, white pompom
@@ -69,24 +73,27 @@ export function makeSnowman() {
     new THREE.SphereGeometry(0.18, 24, 16),
     snowKnit(toTexture(knitCanvas(31, { stripes: [[104, 118]], hi: "255,30,50", stripe: "#e8e0d6" }))),
   );
-  crown.scale.set(1.05, 0.72, 1.05);
-  crown.position.y = 0.9;
+  // T15t s202: crown a touch wider than the new head, lower dome; the pompom stands clear of it
+  crown.scale.set(1.05, 0.62, 1.05);
+  crown.position.y = 0.88;
   const brim = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.185, 0.192, 0.09, 24, 1, true),
+    new THREE.CylinderGeometry(0.20, 0.208, 0.10, 24, 1, true),
     snowKnit(toTexture(knitCanvas(37, { hi: "255,30,50" })), { side: THREE.DoubleSide }),
   );
-  brim.position.y = 0.875;
-  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), mat("#e0d7cf", 1));
-  pom.position.y = 0.985;
+  brim.position.y = 0.845;
+  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), mat("#e0d7cf", 1));
+  pom.position.y = 1.02;
   p.add(crown, brim, pom);
 
   // scarf: a thick knitted wrap plus a fringed end hanging to the picture-right with a snowflake
   const knit = snowKnit(toTexture(knitCanvas(41, { hi: "255,30,50" })));
   // T14b: the original's scarf is a THICK band about 1.5x as high as the word so the whole name
   // sits on crimson, not half on the white belly (a pale lower half reads as no contrast).
-  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.12, 12, 28), knit);
+  // T15t s202: the scarf was a 23%-of-box band at 30-53% where the original's is 17% at 46-63%:
+  // thinner tube, wider ring, dropped to the neck between head and body
+  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.10, 12, 28), knit);
   scarf.rotation.x = Math.PI / 2;
-  scarf.position.y = 0.6;
+  scarf.position.y = 0.50;
   p.add(scarf);
   const tc = makeCanvas(128, 256);
   const tg = tc.getContext("2d");
@@ -96,7 +103,8 @@ export function makeSnowman() {
     new THREE.BoxGeometry(0.11, 0.3, 0.018),
     snowKnit(toTexture(tc)),
   );
-  tail.position.set(0.14, 0.38, 0.26);
+  // T15t s202: the tail top must stay clear of the tag's projected box (bottom edge 0.44)
+  tail.position.set(0.16, 0.27, 0.24);
   tail.rotation.set(-0.25, 0, 0.1);
   p.add(tail);
   for (let i = 0; i < 5; i++) {
@@ -107,13 +115,13 @@ export function makeSnowman() {
 
   // face: coal bead eyes, a coal-dot smile, carrot nose; four coal buttons down the front
   for (const s of [-1, 1]) {
-    const e = coalBall(0.026);
-    e.position.set(s * 0.06, 0.8, 0.154);
+    const e = coalBall(0.028);
+    e.position.set(s * 0.075, 0.74, 0.192);
     p.add(e);
   }
   const smile = [
-    [-0.098, 0.716, 0.135], [-0.062, 0.694, 0.147], [-0.022, 0.684, 0.153],
-    [0, 0.682, 0.154], [0.022, 0.684, 0.153], [0.062, 0.694, 0.147], [0.098, 0.716, 0.135],
+    [-0.115, 0.632, 0.148], [-0.073, 0.607, 0.162], [-0.026, 0.596, 0.168],
+    [0, 0.594, 0.169], [0.026, 0.596, 0.168], [0.073, 0.607, 0.162], [0.115, 0.632, 0.148],
   ];
   for (const [x, y, z] of smile) {
     const d = coalBall(0.013);
@@ -122,7 +130,7 @@ export function makeSnowman() {
   }
   const nose = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.15, 10), mat("#e07020", 0.7));
   nose.rotation.x = Math.PI / 2;
-  nose.position.set(0, 0.75, 0.16);
+  nose.position.set(0, 0.675, 0.20);
   p.add(nose);
   const buttons = [[0, 0.317, 0.318, 0.024], [0, 0.21, 0.313, 0.024], [0, 0.093, 0.256, 0.024]];
   for (const [x, y, z, r] of buttons) {
@@ -132,12 +140,15 @@ export function makeSnowman() {
   }
 
   // the name curves round the wrap on a cylinder section just outside it
+  // T15t s202: the gate crops at the tag's projected box; at aspect 4.83 the glyphs covered only
+  // 55% of the canvas (the height cap binds) and the dark scarf margins flooded the crop - the
+  // old 3.21 keeps them at ~83% like the original's tight name box
   const tagMat = new THREE.MeshBasicMaterial({
-    map: toTexture(textCanvas(TEXTS.snowman, { aspect: (0.225 * 2) / 0.14, color: "#ffffff" })),
+    map: toTexture(textCanvas(TEXTS.snowman, { aspect: 3.21, color: "#ffffff" })),
     transparent: true, toneMapped: false, depthWrite: false, side: THREE.FrontSide,
   });
-  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.13, 24, 1, true, -1, 2), tagMat);
-  tag.position.y = 0.6;
+  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.12, 24, 1, true, -1, 2), tagMat);
+  tag.position.y = 0.50;
   // T03d: the 1.3 map scale lives in main.js BASE_SCALE, so a per-shot scale field can
   // multiply it without overwriting it.
   withLabel(p, tag, "#eac57e");

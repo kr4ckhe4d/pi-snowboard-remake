@@ -3844,3 +3844,22 @@ final fix commit).
   (LABELBOX(n)), the original's at the keys box. So moving a name is label-SAFE as long as
   the glyphs stay on a dark scarf/tag; the s200 snowman failure was likely the THINNED scarf
   (tube 0.085) leaving bright background inside the (unchanged-size) glyph box, not the move.
+
+## Session 202 (T15t)
+
+- s202 bauble v3: halo (0.62,0.4) + lower band v(0.65,0.745) + sprigs [0.17,0.875] h*0.055 +
+  motifs h*0.024 + tag y 0.32 arc 2.6 -> alike 12.17->11.58 (replica; gate agreed). The v4 commit
+  that added a red fill floor (#7a2030, fillT 0.02) and GREEN #45693c on top jumped to 16.10: the
+  fill floor's hue tints the band albedo on the same material (red fill -> gold bands) and the
+  darker green lost the lit-side value; both reverted in v5. One-change-at-a-time thereafter.
+- s202 snowman rebuild from the reference ratios (head ~0.70 of body width, scarf band ~17% of the
+  box at the neck, pom proud of the crown, twigs ~45 deg), NOT the s201 handoff recipe (its head
+  r 0.14 contradicted reference/objects/snowman.jpg where the head is the widest thing but the hat):
+  12.24->10.12 replica, gate PASS. p.scale 0.80 about the snow root lifted the box from x0.84 tall
+  to ~x0.96 and the centre from 25 px low to ~10.
+- s202 labels regression root cause: the gate crops at the tag's PROJECTED box; widening the tag
+  canvas aspect to the physical arc/height (4.83) let the height cap bind so glyphs covered 55% of
+  the canvas and the dark scarf margins inside the box tripped the dark check at 108/114. Aspect
+  3.21 (glyph share ~83%) + tail top below the tag bottom restores PASS x0.51.
+- s202 added scripts/t15t-grid.py (full 24x24 cell dump, original/mine/per-cell d) - the fastest
+  band/name/halo locator; used for both fixes above.
