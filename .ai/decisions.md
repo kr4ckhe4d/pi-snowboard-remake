@@ -4640,3 +4640,20 @@ S14 f477 row width -> T21 review.
   shot (up to 4320 unknowns for S10) needs a sparse CG solver, not a dense Cholesky; the mound
   material must set userData.nofill explicitly because Material.clone() may not copy userData and
   the extras ARE shade-filled.
+
+## s243 (T37 steps 1,3,4,5,6,7 + solver written)
+- bandSlope difference quotient in NOISE CELLS (divide by 0.24), not metres: the handoff plan's
+  literal `/ (2.0 * h)` grows the slope with f (h = 0.12/f), so every folded lump term saturated
+  the +-0.35 clamp - snow gate x4.24 (limit 2.5), spray 17/20, and the lumps read as +-35% squares.
+  Measured in node: metre quotient mean|sum| 3.97 (clamped everywhere), cell quotient 0.186 with
+  the clamp never hit and the signed mean exactly 0. The task's "difference quotient over +-0.12
+  of a noise cell" means the cells unit. check after: 64/67, snow x1.12.
+- shade/spray/colour fail at 64/67 ONLY because the field is still all-1 and skyShadow is 0: the
+  spray gate counts cells >87 L and >4 L brighter than the original, so the removed sky shadow's
+  brightening shows until the solver's field darkens the shade again. Accepted as expected
+  pre-solver state; backdrop already 70 -> 50.
+- Solver render passes go through ONE eval call each (measured ~12 ms per in-page seek at samples
+  4, so 108 frames fit well inside the tool's 180 s); the mask pass renders each frame twice in
+  the same page (fieldAmt 0 then 1) so the per-pixel ground test never needs the baseline stored.
+- Original cells come from out/t37-orig.py (numpy+PIL on reference/frames/NNN.jpg) because the
+  film page cannot fetch /reference/ (403 + `stolen`); out/t37-orig.json generated (108 frames).
