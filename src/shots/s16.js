@@ -60,7 +60,7 @@ export default {
   },
   // T67: the task's wobble for the map light (0.13 combed the soft shadow edges with the old
   // Halton rows; T67's R2 rows spread the wobble evenly, so 0.09 stays soft)
-  sunWobble: 0.09,
+  sunWobble: 0.18,
   // T39: the plain #5a6a7d sky for the WHOLE shot (after f536 the sky is out of frame - the
   // original's f537 is all snow - so one constant line, no track); top = horizon = no clouds
   sky: { top: "#5a6a7d", hor: "#5a6a7d", cloudAmt: 0 },

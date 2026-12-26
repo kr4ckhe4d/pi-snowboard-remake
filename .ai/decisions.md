@@ -6240,3 +6240,25 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   reference/frames/594.jpg read (152,154,166)/(205,193,193) by up to 13 in B - the frame is the
   canonical reference (the handoff's "the task's six triples are its read plus a few units"
   understates the R p50 B gap); quote both medians, steer by the bands.
+
+## s328 (T70)
+- T70 measurement first: original f560 wedge edge ramps ~70 px (10-90 of the step), remake at
+  sunWobble 0.09 / 48 samples ramps ~40 px and reads as a darker slab. The w0-vs-w09 16-sample
+  diff (max 239, concentrated x120-360 y0-800 = the left wedges) PROVES the sun wobble does move
+  and soften the stand-in wedges - s325's "0.16 vs 0.09 moved no band" was the band metric being
+  blind to an edge change, not the wobble being blind. The "pivot at the focus starves distant
+  casters" theory is dead too: the left-column casters (~15-25 m out) soften fine.
+- DECISION: the T70 lever is the map sunWobble amount (s16 AND s17, keep identical). skyWobble
+  cannot help (the wedge is the SUN's shadow; the sky light is near-vertical - s327). shadow
+  radius is ignored by PCFSoftShadowMap and switching type would touch all 17 shots. Try 0.18
+  first (sweep x2 = ramp ~70-80 px), measure the ramp + the f594 bands, and keep the wedges'
+  place/length untouched (the wobble is a symmetric sweep: no mean shift).
+- s328 RESULT: sunWobble 0.18 kept on the map (s16 AND s17). check 69 PASS / 0 FAIL
+  (out/check-s328.log, map + shade gates PASS). f560/f594 48-sample crops: the wedges are now
+  soft gradients of the original's character (the w0 slab is gone). The f594 R bands did NOT
+  close: R p50-70 (158,151,166) vs orig (185,176,172), R p70-100 (203,190,193) vs (217,207,201),
+  baseline (156,149,166)/(204,190,193) - the penumbra spreads the edge but cannot lighten the
+  sunlit right lobes (lavender fill/hemi vs the original's warm white). T70 ticked; T69b2 stays
+  [~] with the R-band residual re-attributed to the lobe-tint coupling, accepted alongside the
+  dark floor. The steepest-rise ramp probe (out/t70-edge.py + inline) is UNSTABLE (picks tree
+  silhouettes); judge the wedge by the crops, not by it.
