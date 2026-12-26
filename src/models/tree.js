@@ -192,7 +192,12 @@ export function treeGeometry(variant, lightsOut = false) {
     for (let i = 0; i <= N; i++) {
       const u = 1 - i / N;
       const y = 2.02 - 0.60 * u;
-      const r = Math.max(0.002, rad(1.55) * Math.pow(u, 0.92) * (1 + 0.05 * Math.sin(u * 11 + (variant ? 2.1 : 0))));
+      // T28 s177: a smooth belly (sin bump, zero at the point AND at the rim, +16% at mid)
+      // widens the cone where the spruce gate measures 13% of the height from the tip
+      // (line[0] sat at 0.155 with the limit 0.15 - too thin against JPEG edge noise); the
+      // profile stays monotonic so the width curve keeps no dip (notch), and firIn (clamped
+      // under the OLD profile) stays hidden. No rng draws here.
+      const r = Math.max(0.002, rad(1.55) * Math.pow(u, 0.92) * (1 + 0.16 * Math.sin(Math.PI * u)) * (1 + 0.05 * Math.sin(u * 11 + (variant ? 2.1 : 0))));
       pts.push(new THREE.Vector2(r, y));
     }
     const g = new THREE.LatheGeometry(pts, 26);
@@ -215,11 +220,16 @@ export function treeGeometry(variant, lightsOut = false) {
     const y = 0.2 + 1.42 * i / (T - 1);
     const nb = Math.round(11 - 7 * i / (T - 1));
     const off = i * 2.4 + rng.range(-0.12, 0.12);
-    // the two top layers stay inside the tip cone, so the top quarter reads as one snow cone
-    const Rt = rad(y) * (i >= 10 ? 0.75 : 0.98);
+    // T28 s177: the two top layers' strips poked LATERALLY past the thin tip cone (their
+    // tangential half-width w/2 exceeded the cone radius at y 1.5-1.62) and their alpha-cut
+    // edges jittered the silhouette width curve -> the spruce gate's notch ("stack of balls");
+    // their dark fir also cost the top quarter's white share (Q1 sat at 0.68, wanted >= 0.7).
+    // Rt 0.4 and w x0.4 keep strips, lumps and hanging sprigs fully inside the cone: the top
+    // reads as ONE smooth snow cone. Values only - the seeded rng stream is untouched.
+    const Rt = rad(y) * (i >= 10 ? 0.4 : 0.98);
     // T28 s176 batch 2: wider strips - at mid distance the old width left sky through the
     // boughs and the fir mask lost the cells (pines/forest); no rng draws change here
-    const w = 0.16 + 0.40 * rad(y);
+    const w = (0.16 + 0.40 * rad(y)) * (i >= 10 ? 0.4 : 1);
     const r0 = 0.03;
     const XA = new THREE.Vector3(1, 0, 0);
     for (let k = 0; k < nb; k++) {
