@@ -6205,3 +6205,38 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   hemi, same tension), a hemi 0.30 midpoint, or accepting that T70's soft wedge edge reshapes
   both wedge-edge bands (fringe + drag). The ~5% percentile-point target is NOT reachable while
   the points flip identity; the bands are the signal and are within +17 on the dark bands.
+- s327: the two untried levers s326 listed are MEASURED at f594 (one edit -> 8-sample still ->
+  out/t69b2/bands.py per round) and both FAILED; the final code is byte-identical to the session
+  baseline (check 69 PASS, out/check-s327-base.log == -final.log).
+  - skyShadow 0.60 -> 1.0 (s16+s17): DUD. Every band moved <=2 (L p00-30 B -1, R p00-30 B -1,
+    rest unchanged). Mechanism: the sky light (2.5,9,-2) is near-vertical, so the stand-ins' sky
+    shadows lie under the stand-ins; the wedge (the SUN shadow, running +x) is NOT in that shadow
+    map, so the (3,6,13) sky leak on the wedge core is unshadowed light skyShadow cannot touch.
+    REVERTED. Do not retry skyShadow for the wedge.
+  - hemiInt 0.40 -> 0.30: NET REGRESSION, REVERTED. The dark bands improved a little (L p00-30
+    B +23 -> +19, blue share 0.87 -> 0.86 = the original's; R p00-30 B +17 -> +14) but the
+    matched tree-shade band regressed (L p30-50 G -9 -> -11, B -2 -> -6; L p50-70 B -1 -> -5)
+    and the percentile median went 5.55% -> 6.55% (L p30 5.7 -> 7.7, R p50 5.4 -> 7.2, R p70
+    14.9 -> 15.7). The same hemi coupling as s326 r4 at half strength; the Done-when metric
+    (the points) is what got worse, and s326's r3-vs-r4 tie-break (keep the bluer-shade goal +
+    the near-perfect L mids) says the same.
+- s327 DECISION: the dark-band floor (L p00-30 +6,+6,+23 / R p00-30 +8,+5,+17 vs the original)
+  is ACCEPTED as a residual, not chased. The wedge core, the creases and the lit lobes share the
+  unshadowed fill/hemi/sky/amb, so every global cut that darkens the dark bands damages the
+  matched mid/lit bands - proven four times now (s326 r1 fill 1.15, s326 r4 hemi 0.20, s327
+  hemi 0.30; skyShadow is structurally blind to the wedge). The hue goal is landed and the p00-30
+  blue shares match (0.87/0.83 vs 0.86/0.70); the value floor stays ~+14..+23 B.
+- s327: what is LEFT of T69b2 is T70's penumbra, both R bands: R p50-70 (-29,-27,-6) is the
+  original's warm lit-fringe band (the penumbra's grazing snow) and R p70-100 (-13,-17,-8) is the
+  wedge-fringe drag on the bare-ground band (decomp: bare ground alone 216,203,205 matches the
+  original's 217,207,201; the hard wedge edge drags the band to 204,190,193). A soft wedge edge
+  spreads the same shadow over more, lighter penumbra pixels: it closes BOTH. Next session does
+  T70's lever (per-caster wobble pivot, map-only wider sun wobble, or shadow radius), then
+  re-measures out/t69b-pct.py + bands.py at f594; if R p50/p70 land the ~5% point clause is met
+  and T69b2 + T70 tick together. Point state s327 (8 samples, baseline code): L (75,85,121)
+  (109,109,137)(138,140,161) R (129,123,149)(135,146,168)(179,162,172); median |deltaL| 5.55%
+  vs the task's triples, 4.65% vs the reference/frames/594.jpg read; worst cell R p70 14.9%.
+- s327: the task's R p50/p70 triples (159,153,153)/(204,194,189) differ from the actual
+  reference/frames/594.jpg read (152,154,166)/(205,193,193) by up to 13 in B - the frame is the
+  canonical reference (the handoff's "the task's six triples are its read plus a few units"
+  understates the R p50 B gap); quote both medians, steer by the bands.
