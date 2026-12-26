@@ -86,9 +86,9 @@ export default {
     // y ~244 and covered the sky calm spots (404,344) f464 and (524,216) f477; the original's
     // band tops sit at y ~380-430 with sky gaps between (f464).
     { t: "tree", p: [-5, -30], s: 1.9 },
-    { t: "tree", p: [-2.5, -35], s: 1.7 },  // s161: -2,-32 pushed back+shrunk - stood on the f464 sky calm spot
-    { t: "tree", p: [1.5, -33], s: 1.6 },   // s161: 1,-30 pushed back+shrunk - stood on the f464 snow calm spot
-    { t: "tree", p: [4.5, -35], s: 1.7 },   // s161: 4,-32 pushed back+shrunk - stood on the f477 sky calm spot
+    { t: "tree", p: [-2.5, -35], s: 2.0 },  // s161 pushed back; s162 size back (trees gate: S14
+    { t: "tree", p: [1.5, -33], s: 1.9 },   // dark% 8.3 vs 8.5 need - the push-back alone kept the
+    { t: "tree", p: [4.5, -35], s: 2.0 },   // calm spots clear but cost too much fir green
     { t: "tree", p: [-8, -26], s: 2.8 },   // diagonal upper-left
     { t: "tree", p: [-10.5, -30], s: 3.0 },
     // session 24: the original S14 row is a CLOSE dense forest edge (crowns 26-40% of frame,

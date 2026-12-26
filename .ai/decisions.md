@@ -3027,3 +3027,23 @@ final fix commit).
   rows, so the remaining 35 need tree-count/size reduction or d.f windows - check forest/trees
   budgets (trees 2/13, forest 2/14) before windowing.
 - s161: pines left to T28 per the commissioner's note in tasks.md (line ~1801).
+
+## s162 (T15n2 continue)
+- `things` 11->14 regression diagnosed with scripts/t15n2-things.py (offline mixSay replica): the
+  S04 rider stands IN the snowman's box at f96 (original f96 has NO rider box - he is hidden there);
+  the s161 cloth fix brightened the jacket #362850->#433980, so the jacket now forms its own >=12%
+  cluster (#5d596e 36%) inside the box instead of merging with the original's dark-tree cluster.
+  FIX: move the rider at f96 behind the snowman (x 0.55 like it, z -8.3), matching the original's
+  visible truth; seen gate +1 miss (budget 10), place has no rider box at 96, there-gate interp of
+  90/102 boxes passes through the snowman's x anyway.
+- `trees` 2->4 regression: the s161 S09 wall shrink+sink cleared 5 backdrop calm points (raycast3
+  vs raycast2) but dropped S09 dark% 11+->8.4 (need 11.1); S14 8.3 vs 8.5. S01/S03 were baseline
+  misses (the 2 allowed). FIX plan: S14 size bump on the pushed-back trees (+0.2 needed), S09
+  un-sink + grow neighbours; iterate with an offline scan.dark replica (scripts/t15n2-dark.py).
+- s162 S09 outcome: baseline wall restored (dark 16.0, trees gate ok); the six removal (6.3) and
+  four sunk (4.3) variants both fail the trees gate, so the seven calm spots at 240-272 stay on
+  the wall for now - sideways shifts or per-frame f-windows are the next lever (4.4 dark points
+  of headroom over the 11.6 need).
+- s162 rider at f96: x 0.66 z -8.9 hides most of him behind the snowman; a head sliver right and
+  board tips remain - accepted; if `things` still fails at 13 the levers are a slightly darker
+  jacket (cloth has 5.2 of headroom) or a further nudge.

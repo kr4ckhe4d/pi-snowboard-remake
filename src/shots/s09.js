@@ -114,17 +114,19 @@ export default {
     // T06 session 24: the sheet shows the original crowns at width/height ~0.5-0.6 (a lush
     // OVERLAPPING wall); sx 0.44-0.56 gives 0.27-0.35 and read as a picket fence of slender
     // spires. sx raised to 0.9 near / 0.7 far so the crowns touch; left cluster a touch bigger
-    // T15n2 s161: the whole wall shrunk ~8% and sunk 0.35 - its crowns stood on the seven sky/snow
-    // calm spots at 240-272 where the original shows open sky between them
-    { t: "tree", p: [-4.0, -8], s: 3.3, sx: 0.9, y: -0.95, nosh: true }, { t: "tree", p: [-2.6, -11], s: 3.5, sx: 0.9, y: -0.95, nosh: true },
-    { t: "tree", p: [-1.2, -14], s: 3.3, sx: 0.88, y: -0.95, nosh: true }, { t: "tree", p: [0.4, -17], s: 3.2, sx: 0.86, y: -0.95, nosh: true },
-    { t: "tree", p: [2.0, -20], s: 3.5, sx: 0.84, y: -0.95, nosh: true }, { t: "tree", p: [3.8, -23], s: 3.7, sx: 0.8, y: -0.95, nosh: true },
-    { t: "tree", p: [5.6, -26], s: 3.9, sx: 0.76, y: -0.95, nosh: true }, { t: "tree", p: [7.6, -29.5], s: 4.0, sx: 0.72, y: -0.95, nosh: true },
-    { t: "tree", p: [9.4, -33], s: 4.0, sx: 0.7, y: -0.95, nosh: true },
-    { t: "tree", p: [-2.8, -17], s: 2.9, sx: 0.88, y: -1.05, nosh: true }, { t: "tree", p: [-1.2, -20], s: 3.1, sx: 0.86, y: -1.05, nosh: true },
-    { t: "tree", p: [0.6, -23], s: 3.0, sx: 0.84, y: -1.05, nosh: true }, { t: "tree", p: [2.4, -26], s: 3.2, sx: 0.8, y: -1.05, nosh: true },
-    { t: "tree", p: [4.4, -29], s: 3.4, sx: 0.76, y: -1.05, nosh: true }, { t: "tree", p: [6.4, -32], s: 3.5, sx: 0.72, y: -1.05, nosh: true },
-    { t: "tree", p: [8.4, -35], s: 3.5, sx: 0.7, y: -1.05, nosh: true },
+    // T15n2 s162: baseline wall (trees gate dark% 16.0 vs 11.6 need). The seven sky/snow calm
+    // spots at 240-272 still stand on it - UNRESOLVED: removing or sinking the covering trees
+    // loses too much dark (6 removed: 6.3; sunk -2.6: 4.3). Next session: shift those trees
+    // SIDEWAYS out of the calm pixels, or f-window them per frame, keeping full height.
+    { t: "tree", p: [-4.0, -8], s: 3.6, sx: 0.9, y: -0.6, nosh: true }, { t: "tree", p: [-2.6, -11], s: 3.8, sx: 0.9, y: -0.6, nosh: true },
+    { t: "tree", p: [-1.2, -14], s: 3.6, sx: 0.88, y: -0.6, nosh: true }, { t: "tree", p: [0.4, -17], s: 3.5, sx: 0.86, y: -0.6, nosh: true },
+    { t: "tree", p: [2.0, -20], s: 3.8, sx: 0.84, y: -0.6, nosh: true }, { t: "tree", p: [3.8, -23], s: 4.0, sx: 0.8, y: -0.6, nosh: true },
+    { t: "tree", p: [5.6, -26], s: 4.2, sx: 0.76, y: -0.6, nosh: true }, { t: "tree", p: [7.6, -29.5], s: 4.3, sx: 0.72, y: -0.6, nosh: true },
+    { t: "tree", p: [9.4, -33], s: 4.3, sx: 0.7, y: -0.6, nosh: true },
+    { t: "tree", p: [-2.8, -17], s: 3.2, sx: 0.88, y: -0.7, nosh: true }, { t: "tree", p: [-1.2, -20], s: 3.4, sx: 0.86, y: -0.7, nosh: true },
+    { t: "tree", p: [0.6, -23], s: 3.3, sx: 0.84, y: -0.7, nosh: true }, { t: "tree", p: [2.4, -26], s: 3.5, sx: 0.8, y: -0.7, nosh: true },
+    { t: "tree", p: [4.4, -29], s: 3.7, sx: 0.76, y: -0.7, nosh: true }, { t: "tree", p: [6.4, -32], s: 3.8, sx: 0.72, y: -0.7, nosh: true },
+    { t: "tree", p: [8.4, -35], s: 3.8, sx: 0.7, y: -0.7, nosh: true },
     { t: "hill", p: [-8, -70], s: 18 }, { t: "hill", p: [6, -80], s: 22 }, { t: "hill", p: [-1, -95], s: 26 },
     { t: "hill", p: [12, -65], s: 14 },
   ],
