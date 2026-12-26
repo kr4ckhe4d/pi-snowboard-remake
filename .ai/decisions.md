@@ -2890,3 +2890,20 @@ final fix commit).
   frames so the next session aims the recipe without guessing. Chose not to type unverified keys
   into src at the end of a nearly-full context (a broken commit or a wrong guess inherited blind
   is worse than a clean handoff).
+
+## Session 154 (T25)
+- there fixes typed from the s153 handoff computations (S04 pos 96, S06 pos 135 + new 138, S15
+  look 493/494) and verified with the head probe in ONE iteration: every `there` frame now within
+  the 153.6 px cap (gate budget 6 misses). The handoff's predicted heads were ~30 px off the
+  actual (its smoothstep hand-math vs the real Hermite track) but all inside tolerance; S15 495-497
+  unchanged as predicted (the tangent at 495 stays a local extreme with look.x 4.6 at 494).
+- touch implementation follows the task recipe literally (board rect 0.8L x 0.9W multiply
+  (0.16,0.15,0.24) + fade 0.7exp(-d/0.06)+0.3exp(-d/0.22); things radial 0.2h camera-ward,
+  (0.09,0.08,0.14), 0.8exp(-d/0.22h)+0.2exp(-d/0.6h); sink 0.02h / 0.05h bauble+snowman). The
+  s153 worry (rect edge 0.099 m may leave the measured band too bright) is deferred to the first
+  check's touch numbers: widen to 1.0 W or shift 0.05-0.1 m camera-ward if m is short.
+- Jump fade uses the ground trick's TARGET height a (post-trick lowest point): 1 on the snow
+  (a=0), clamp(1-a/0.45,0,1) in the jumps. Using the pre-trick float h would dim the patch on
+  snow frames that float before the trick (h up to 0.35).
+- Far bells 351-357 stand on windowed decor rises (not the ground plane): their contact shade
+  cannot land there from the ground shader; the things budget (9 of 31) absorbs them.
