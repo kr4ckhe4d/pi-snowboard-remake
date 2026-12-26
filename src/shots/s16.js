@@ -15,12 +15,12 @@ export default {
   id: "S16",
   cast: ["gift", "snowman", "bauble", "stocking", "bell", "wreath", "beanie", "house", "banner2026", "banner2027"],
   fov: 40.85,
-  // T04: lens radius in world units at the focused plane. The original's S16 climb starts crisp at
-  // the 2027 gate and goes out of focus as the map comes up (T57, measured at f526-f554: the gate
-  // stays sharp, the mid-map softens over ~1-2 px and the resting map reads a ~2 px disc): the
-  // aperture and the focus distance ramp together so the disc radius stays ~0.6 px at 526 and ~2 px
-  // at 554 (the sharp gate measures these frames at 8 samples and keeps x0.63 at R2)
-  lens: track([[526, 0.004], [531, 0.005], [534, 0.008], [540, 0.011], [546, 0.017], [550, 0.023], [554, 0.028]]),
+  // T04: lens radius in world units at the focused plane. T65 (the resting map is SHARP): the
+  // original's steps inside the eight thing boxes read 63 73 53 56 68 55 60 50 at f560 and the same
+  // from f556 to f630 - what looked soft from f526 to f550 is the camera's movement, not the lens.
+  // The aperture stays .005 until f540 and only rises to .011 at f554; the focus rack below carries
+  // the climb (T57's .028 at rest went back)
+  lens: track([[526, 0.005], [540, 0.005], [554, 0.011]]),
   // T15r2: the map keeps a lower bloom pair (the veil washed the detail the fine subcheck reads)
   bloom: [0.16, 0.12],
   // T39: the closing map's gates - plain cloth, emissive, matt digits, posts leaning with the
@@ -123,12 +123,11 @@ export default {
   clothEm: track([[526, 0.15], [530, 0.35], [534, 0.45], [541, 0.5], [554, 0.12]]),
   digitScale: track([[526, 1.29], [534, 1.33], [537, 1.33], [541, 1.2], [546, 1.05], [554, 0.86]]),
   postThick: track([[526, 1.1], [554, 1.6]]),
-  // T16: the pull-back was a deep-focus map shot. T15h3: a rack focus down to the map centre.
-  // T57: the original racks focus NEAR instead - the gate close to the climbing camera stays sharp
-  // while the map behind it softens; 12 m at rest is the distance the whole resting map sits at
-  // (22-28 m seen through a 12 m focus = the original's out-of-focus map), and 554 must equal
-  // S17's constant (the join)
-  focus: track([[526, 4], [531, 5], [534, 7], [540, 8.5], [546, 10], [550, 11], [554, 12]]),
+  // T16: the pull-back was a deep-focus map shot. T65: the focus starts far (60 m at 526, where
+  // everything is beyond it but the aperture is tiny) and racks NEAR to 12 m by the seam, so the
+  // resting map sits ON the focused plane and reads sharp (the names on stocking, hat and bauble
+  // are readable in the original there); 554 must equal S17's constant (the join)
+  focus: track([[526, 60], [534, 45], [540, 26], [554, 12]]),
   // T39: the camera of the climb; 554 = the resting camera of S17 (no cut between the two)
   cam: {
     pos: track([

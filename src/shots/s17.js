@@ -32,11 +32,11 @@ export default {
   // is seen from ~30 deg above the original's slope as in the reference map
   lean: { banner2026: 28.1, banner2027: 28.8, wreath: 6.3, stocking: 13.8, snowman: 16.1, gift: 42, bauble: 36.5, bell: 31, beanie: 24.5, house: 22.5 },
   fov: 40.85,
-  // T04: lens radius in world units at the focused plane. The original's resting map is OUT of
-  // focus (T57, measured at f553-f618: house silhouettes read a ~4-5 px gradient where ours read
-  // 2-3): a ~2 px disc over the whole map, held from the S16 seam (0.028 at 12 m focus) and handed
-  // over to the defocus disc (bokeh) at 634-638 so the 660 blur stays the disc's alone
-  lens: track([[555, 0.028], [634, 0.028], [636, 0.010], [638, 0.005]]),
+  // T04: lens radius in world units at the focused plane. T65 (the resting map is SHARP): held at
+  // .011 from the S16 seam to f634 (the original's steps inside the eight thing boxes read 52-73
+  // at f560-f618, which .011 at 12 m focus gives), then handed over to the defocus disc (bokeh)
+  // at 634-638 as it was, so the 660 blur stays the disc's alone
+  lens: track([[555, 0.011], [634, 0.011], [636, 0.010], [638, 0.005]]),
   // T15r2: the map keeps a lower bloom pair (the veil washed the detail the fine subcheck reads)
   // T55: the defocus disc takes over the veil - the bloom drops to a pair of hints
   bloom: [0.07, 0.03],
@@ -55,9 +55,9 @@ export default {
   // +5 b (yellow) on the map cells where the original's reads b -1..+3. S16 ramps to this by f550
   snowTint: "#cfc3c1",
   snow: 1.0,
-  // T15h3: the resting map spans 22.1-27 m from the camera. T57: the original's focus carries
-  // NEAR (12 m), so the whole resting map sits outside the focused plane and reads soft; S16's
-  // track lands on the same 12 at 554 (the join)
+  // T15h3: the resting map spans 22.1-27 m from the camera. T65: the map is SHARP - the focus
+  // carries the map (S16's track lands on the same 12 at 554, the join), so the names on the
+  // stocking, hat and bauble read at f560-f618 as in the original
   focus: 12,
   sky: { top: "#6f8b9c" },
   // T55: the true lens defocus of the closing map: the disc radius R in px per frame, 0

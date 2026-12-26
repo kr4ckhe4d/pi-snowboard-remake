@@ -40,10 +40,12 @@ const LABELS = [
   { text: "Qwen4-35B-A3B", box: [412, 813, 585, 831], from: 608, to: 612 },
 ];
 const FADE_OUT = [628, 634];
-// T18e: the ten soft stars - x y in the resting picture and the frame they appear (over 4 frames)
+// T65: the eleven soft stars - x y in the resting picture and the frame at which each is HALF
+// there (they come up over four frames round it); all go out between f626 and f631
 const STARS = [
-  [262, 247, 562], [469, 340, 570], [190, 420, 578], [469, 501, 584], [162, 584, 590],
-  [232, 583, 592], [504, 676, 599], [163, 710, 605], [247, 763, 607], [470, 860, 612],
+  [261, 250, 565], [471, 338, 571], [190, 420, 578], [468, 500, 586], [164, 585, 593],
+  [234, 583, 593], [506, 674, 600], [246, 761, 606], [164, 709, 607], [449, 867, 613],
+  [524, 855, 613],
 ];
 // T18e: the soft bumps of the map snow - x y radius in pixels of the resting picture and k
 const BUMPS_PX = [
@@ -544,9 +546,11 @@ function pointCloud(positions, aS, aPhase, aSize, aTint, colA, colB, alphaExpr, 
   return pts;
 }
 
-// T55: 1950 sparks. 64 of 100 lie .05 to .25 m from the line evenly (.030 to .052 m large),
-// the rest .25 + .95 r^1.1 m out (.036 to .062 m); each has a strength of its own,
-// .25 + .75 r^1.6; warm (1 .88 .68) under .35 m from the line, white (1 1.15 1.5) from there
+// T65: 1950 sparks. 64 of 100 lie .05 to .25 m from the line evenly, wide and faint (.038 to
+// .072 m large, strength .18 + .50 r^1.6), the rest .25 + .95 r^1.1 m out, small and brighter
+// (.036 to .066 m, .16 + .70 r^2.2), r evenly spread 0 to 1; warm (1 .88 .68) under .35 m from the
+// line, none bluish from there: (1 1.02 1.06). The original counts 17 13 8.6 4 2.8 per 1000 px^2
+// at 5-8 8-12 12-18 18-26 26-40 px from the line at f618
 function buildSparks(path) {
   const { pts } = path;
   const P = [], S = [], PH = [], SZ = [], TN = [];
@@ -565,13 +569,13 @@ function buildSparks(path) {
     const lat = side * d;
     P.push(pts[idx].x - tz * lat, 0.04, pts[idx].z + tx * lat);
     S.push(s);
-    PH.push(0.25 + 0.75 * Math.pow(rng.next(), 1.6));
-    SZ.push(near ? 0.030 + 0.022 * rng.next() : 0.036 + 0.026 * rng.next());
+    PH.push(near ? 0.18 + 0.50 * Math.pow(rng.next(), 1.6) : 0.16 + 0.70 * Math.pow(rng.next(), 2.2));
+    SZ.push(near ? 0.038 + 0.034 * rng.next() : 0.036 + 0.030 * rng.next());
     TN.push(d < 0.35 ? 0 : 1);
   }
   return pointCloud(P, S, PH, SZ, TN,
     [2.7, 1.9, 1.25].map(c => c * 1.0).map((c, i) => c * [1, 0.88, 0.68][i]),
-    [2.7, 1.9, 1.25].map((c, i) => c * [1, 1.15, 1.5][i]),
+    [2.7, 1.9, 1.25].map((c, i) => c * [1, 1.02, 1.06][i]),
     "aPhase", 4);
 }
 
@@ -682,18 +686,21 @@ attribute float aFrom; attribute float aPhase; attribute float aSize;
 uniform float uFrame; uniform float uFocal;
 varying float vA;
 void main() {
-  float appear = smoothstep(0.0, 4.0, uFrame - aFrom);
-  float fade = 1.0 - smoothstep(628.0, 634.0, uFrame);
-  float breath = 0.72 + 0.28 * sin(0.45 * uFrame + aPhase);
+  float appear = smoothstep(aFrom - 2.0, aFrom + 2.0, uFrame);
+  float fade = 1.0 - smoothstep(626.0, 631.0, uFrame);
+  float breath = 0.95 + 0.05 * sin(0.45 * uFrame + aPhase);
   vA = appear * fade * breath;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   gl_PointSize = uFocal * aSize * breath / max(0.1, -mv.z);
   gl_Position = projectionMatrix * mv;
 }
 `;
-// T55: one flat colour (1.9 1.75 .5); r runs 0 in the middle to 1 at 32 px; the strength is
-// .4 x (1.5 exp(-9 r) + .55 exp(-9 r^2)) + .5 exp(-9 r) + .8 x rays, each ray
-// .55 exp(-420 q^2) exp(-4.2 a / l), l 1 for the upright and level rays, .5 for the slanting
+// T65: one flat colour (1.9 1.75 .10, so little blue they do not turn white); r runs 0 in the
+// middle to 1 at 32 px; the strength is .34 x exp(-9.5 r r) + .30 x exp(-14 r) + .30 x rays, each
+// ray .85 exp(-560 q^2) exp(-4.2 a / l), l 1 for the upright and level rays, .5 for the slanting
+// (the rays thin and strengthened until the eight short spikes read as in the original's f618).
+// The original's yellow (min(R,G) - B - 8) reads 32 30 28 25 23 18 13 6 at 0 1.5 3 4.5 6 8 10 12
+// pixels from the middle
 const STAR_FRAG = `
 uniform vec3 uColor; varying float vA;
 void main() {
@@ -706,9 +713,9 @@ void main() {
     float l = mod(float(i), 2.0) < 0.5 ? 1.0 : 0.5;
     vec2 d = vec2(cos(ang), sin(ang));
     float a = abs(dot(p, d)), q = dot(p, vec2(-d.y, d.x));
-    rays += 0.55 * exp(-420.0 * q * q) * exp(-4.2 * a / l);
+    rays += 0.85 * exp(-560.0 * q * q) * exp(-4.2 * a / l);
   }
-  float st = 0.4 * (1.5 * exp(-9.0 * r) + 0.55 * exp(-9.0 * r * r)) + 0.5 * exp(-9.0 * r) + 0.8 * rays;
+  float st = 0.34 * exp(-9.5 * r * r) + 0.30 * exp(-14.0 * r) + 0.30 * rays;
   float a = st * vA;
   if (a < 0.004) discard;
   gl_FragColor = vec4(uColor * a, 1.0);
@@ -735,7 +742,7 @@ function buildStars() {
   g.setAttribute("aSize", new THREE.Float32BufferAttribute(SZ, 1));
   const mat = new THREE.ShaderMaterial({
     vertexShader: STAR_VERT, fragmentShader: STAR_FRAG,
-    uniforms: { uFrame: { value: 0 }, uFocal: { value: 1719 }, uColor: { value: new THREE.Color(1.9, 1.75, 0.5) } },
+    uniforms: { uFrame: { value: 0 }, uFocal: { value: 1719 }, uColor: { value: new THREE.Color(1.9, 1.75, 0.10) } },
     transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
   });
   const pts = new THREE.Points(g, mat);

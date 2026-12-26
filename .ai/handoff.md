@@ -1,60 +1,69 @@
 # Handoff
 
-## Current state (session 313 end)
+## Current state (session 314 end)
 
-**T63 is [x] DONE and committed. `check` = out/check-t63-r2.log: 69 PASS / 0 FAIL, exit 0 -
-the same line set as the t62 baseline (spray 1/20 with only the f345 cell, stay 1, rightside
-PASS, track 7/22, colour 6.3 / worst 13.6). The seven done-when frames f503 f504 f505 f507
-f509 f512 f516 were looked at large beside the original (out/t63/sbs63d-*, sbs63e-*).**
+**T65 is [x] DONE and committed. `check` = out/check-t65-r1.log: 69 PASS / 0 FAIL, exit 0 -
+the same line set as the t63 baseline (colour 6.3 / worst 13.6, track 7/22, sharp weakest x0.61
+with ZERO misses, map/labels/glow/rightside/stay all as baseline).**
 
-WHAT LANDED THIS SESSION (s313), on top of the s312 code (order fix + three pools + five typed
-throws + patch + 49 clumps, all still in):
+WHAT LANDED THIS SESSION (s314), on top of the s313 code (all still in):
 
-1. **src/effects.js** - the powder emission levers, the two the handoff names: size multiplier
-   `w.size * (0.9 + 0.7 * r5) * (1 + 1.6 * u)` (was `(0.7+0.6*r5)*(1+0.6*u)`) and the fade
-   window `(u - 0.7) / 0.3` (was `(u - 0.6) / 0.4`). The throw block is STILL before the
-   draw-range/needsUpdate loop (s312's ordering is the whole bug - see gotchas).
-2. **src/s15fx.js** - the ~90 left-edge domes are now 15 stratified chains of 6 (chain centre
-   `zc = 20.9 + 2.7 * ((c+0.5)/15)^0.7`, domes at `zc + (j-2.5)*0.06 +- 0.01`, `r = 0.024+0.022 h`,
-   `H = 0.006+0.016 h`, `x = borderX(z) - (d0 + 0.03 h)` with d0 = 0.28+0.29 h per chain): the
-   .06 spacing is inside 1.6r1+1.6r2 and the .30 chains overlap at ~.18 centre spacing, so the
-   whole row melts into one low undulating bank; the typed BIG domes read as its higher lumps.
-   The ~70 disc round (-.18,23.92) tightened to `rr = 0.42 * sqrt(h)` so its domes melt too.
-3. **ATTRIBUTION of the s312 mysteries (re-seeked hide-tests, scripts in out/t63/):**
-   - the gray lumps at f507/512 = the T62 FURROW BAND (s15snow group child[0]) seen at a grazing
-     angle from the f512 camera (z 29.4): its colour columns run along z and project to vertical
-     stripes (dark band full ~250-281, 764-857; bright column ~280-315, 755-860). Hiding the band
-     removes both; powder pools, clumps and patch change nothing there. It is gate-verified T62
-     furrow - it STAYS; the remake's plume is simply too thin to cover it (T68 item 3).
-   - the smooth double hemisphere at the LEFT frame edge (f504-516, full ~61-125, 830-870, and
-     the right post) = the banner POST'S SNOW HEAP (T49 extras), NOT the patch (hiding the patch
-     at f509 leaves it). -> T68 item 1.
-   - the f503-506 apron is ~135 px wide where the original's is ~394 px: capped by the typed
-     `far` ranges (.17/.24) plus the small u at those frames; no lever inside the task text
-     closes it. -> T68 item 2.
+1. **src/shots/s16.js** - T57's blur went back: `lens` is now `track([[526, 0.005], [540, 0.005],
+   [554, 0.011]])` and `focus` `track([[526, 60], [534, 45], [540, 26], [554, 12]])`. The resting
+   map is SHARP (the task's measured steps inside the eight thing boxes: original 63 73 53 56 68 55
+   60 50 at f560, the new rack gives 70 66 63 52 64 68 64 51).
+2. **src/shots/s17.js** - `lens` `track([[555, 0.011], [634, 0.011], [636, 0.010], [638, 0.005]])`
+   (.011 held to f634, the hand-over to the disc at 634-638 untouched), `focus` stays 12. The
+   554/555 seam carries .011 and 12 on both sides.
+3. **src/trail.js** - the eleven star glints at the task's x y and half-frames; appear ramp
+   `smoothstep(aFrom-2, aFrom+2, uFrame)` (the typed frame IS the half-there frame); fade
+   `1 - smoothstep(626, 631, uFrame)`; breath `.95 + .05 sin`; strength `.34 exp(-9.5 r r) +
+   .30 exp(-14 r) + .30 rays`; flat colour `(1.9, 1.75, 0.10)`. The ray SHAPE (mine from T18e) was
+   A/B tested: peak .55 -> .85 and width `exp(-420 q^2)` -> `exp(-560 q^2)` so the eight short thin
+   spikes read as in the original's f618 (with the typed strength alone they were soft blobs).
+   Sparks: near .038-.072 m at strength .18 + .50 r^1.6, far .036-.066 m at .16 + .70 r^2.2, far
+   tint (1 1.02 1.06); count and distance split unchanged from T55.
+4. Done-when looked at: the five thing tags (stocking cuff "Qwen3.6-Max", hat brim "Qwen4-Max",
+   bauble band "Qwen3.7", bell band "Qwen3.8-27B", wreath ribbon "Qwen3.8-Flash") read at f560 and
+   f618 (out/t65/n560-*, n618-* sheets); the eight map names read in the full sheets
+   (out/t65/full560/594/618.png); the glints at f618 read as the original's stars (g618-g1b,
+   g618-g3b).
 
 ## NEXT STEP (in order)
 
-1. **T65** (first `[ ]` in tasks.md): the resting map is SHARP - T57's blur goes back; star
-   glints and sparks by measured numbers (S16, S17). Look at f560 f594 f618 large beside the
-   original first (names on stocking/hat/bauble readable there); the lever is the s16/s17
-   focus rack + lens ramp typed in T57 (src/shots/s16.js, s17.js, film.js lens), and the T55
-   spark/strength recipe in trail.js. Remember s306: COMP_FRAG ends with the srgb encode;
-   re-verify with still f9 + a pixel probe after any post-chain edit.
-2. Then T66 (closing climb zoom), T67 (after T66), T64 (after T65), then T68/T19-T22/T47/T22.
-3. If you touch src/effects.js powder or s15fx.js again, re-still f504 f509 f512 f516 and look
-   at out/t63/sbs63e-* first; the cloud read is now settled and narrow changes regress it.
+1. **T66** (first `[ ]` in tasks.md): the closing climb f526-554 - the camera ZOOMS while it climbs
+   (the task's per-frame pos/look/fov table), every thing gets its own size table, the 2027/2026
+   gates stand still until f542 with the task's cloth/post/digit numbers, the shadow stand-ins, the
+   row of trees behind and their seven-skirt model. `mapOff` for house and stocking goes away. Look
+   at f526 f529 f532 f535 f538 f542 f546 large beside the original first. The T65 lens/focus tracks
+   in s16.js are the CURRENT line - do not revert them while re-fitting the cameras.
+2. Then T67 (after T66: the comb in soft shadows, the S16/S17 light line - which also owns the
+   lavender map snow that keeps the glint yellow ~10 levels under the original's on lit snow -
+   the winding sides, the new narrow furrow, the shade stand-ins, the dug-up snow), then T64
+   (unlocked now that T65 is done), then T68/T19-T22/T47.
+3. If you touch the map light or snow again, re-still f560 f618 and look at out/t65/full618.png:
+   the remake's snow reads lavender where the original's is warm white; that is the glint-yellow
+   residual, not a glint-recipe gap.
 
 ## Verification state
 
-- out/check-t63-r2.log = 69 PASS / 0 FAIL exit 0 = the baseline (same set as out/check-t62-r1.log).
-- Stills on disk shots/still/0503..0516 = POST-s313 8-sample renders; sbs sheets out/t63/sbs63d-*,
-  sbs63e-* (orig|remake 2x of crop (60,640,620,1120)).
-- out/t63/: hide512.js (per-pool/per-mesh hide + mean rects), noband512.js, nopatch504.js,
-  hide509.js (base/noPatch/noS15snow crops), zone512*.png, nb-*.jpg, h509-*.jpg.
+- out/check-t65-r1.log = 69 PASS / 0 FAIL exit 0 = the baseline (same set as out/check-t63-r2.log).
+- Stills on disk shots/still/0560.jpg 0594.jpg 0618.jpg = 8-sample renders AFTER the lens change;
+  0618 also after the ray tweak. Sheets out/t65/: sbs.py (the pair script), full560/594/618.png,
+  n560-*/n618-* name crops, g618-g* glint crops, g618-g1b/g3b after the ray tweak,
+  trail.js.bak = the trail.js before the ray tweak (only if you ever need the A/B back).
 
 ## Carry-forward gotchas (still apply)
 
+- **s314: T65's lens/focus numbers are TYPED and verified - do not put T57's blur back (the
+  resting map is sharp in the original; the steps inside the thing boxes are the measurement).
+  The 554/555 seam must keep the SAME lens (.011) and focus (12) on both shots.**
+- **s314: the glint yellow gap on LIT snow (~20 vs the original's 27-32 at the centre, ~0 vs 2-6 at
+  12 px) tracks the lavender map snow - T67 owns it. On shade snow our glint already matches (33).
+  Do not scale the typed strength or colour to close it; the ray shape (.85, exp(-560 q^2)) is what
+  made the stars read.**
+- **s314: the star appear ramp centres on the typed half-frame (smoothstep(aFrom-2, aFrom+2)); the
+  fade is ONE window 626-631 for all eleven.**
 - **s313: the old out/t62r/hidetest.js is VOID - it hid meshes and re-grabbed WITHOUT re-seeking,
   so its readings were the unhidden frame. Any hide-test must `await F.seek(t, {samples:1})`
   after every visibility change before readPixels/drawImage.**
@@ -87,7 +96,8 @@ throws + patch + 49 clumps, all still in):
 - **s308: the boot's turn-towards-the-legs weight cosine is the pose turn ps[6] ALONE.**
 - **s307: the sharp gate measures S16 house/wreath/bell/banner2027 at keys 534-550 through OUR
   projected boxes, 8 samples vs 1; a 2 px disc costs house x0.46-0.52 there (2 of 4 allowed
-  misses SPENT). S17 excluded from sharp; labels gate frames all <=522.**
+  misses SPENT). S17 excluded from sharp; labels gate frames all <=522. Since T65 (s314) the
+  weakest is x0.61 with zero misses - the sharper lens only helped.**
 - **s307: lens CoC_px ~ 1718 * A * |1/fd - 1/z| (f_px = 640/tan(fov/2)); the 554/555 seam must
   carry the SAME lens and focus on both shots.**
 - **s306: COMP_FRAG ends `c = srgb(max(c,0)); c = pow(c, 1 + (uR/7.5)*(-.20,-.16,-.26));` - the
@@ -168,7 +178,9 @@ throws + patch + 49 clumps, all still in):
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-t63-r2.log = the baseline to beat (69 PASS, 0 FAIL).
+- out/check-t65-r1.log = the baseline to beat (69 PASS, 0 FAIL).
+- out/t65/: sbs.py (orig|remake pair script), full560/594/618.png, n560-*/n618-* (name crops),
+  g618-g* (glint crops), g618-g1b/g3b (after the ray tweak), trail.js.bak (pre-tweak trail.js).
 - out/t63/: sbs63d-<f>.png + sbs63e-<f>.png (orig|remake 2x), hide512.js / noband512.js /
   nopatch504.js / hide509.js (hide-test evals), zone512*.png, nb-*.jpg, h509-*.jpg.
 - out/t62r/: gates.py (dips/across gate replicas), sbs-/bot-/top-<f>.png, line-sbs.png,
@@ -183,8 +195,8 @@ throws + patch + 49 clumps, all still in):
 ## Measurement loop (carry forward)
 
 - `node tools/film.mjs check` authoritative ~2 min, timeout 240-400, write out/check-*.log;
-  `still fN --samples N` (f-prefix REQUIRED); `compare Sxx [--zoom rider]`; `strip Sxx`;
-  `object <name>`; `eval "<js>" --t 2.0` ONE expression async IIFE ending JSON.stringify.
+  `still fN --samples N` (f-prefix REQUIRED, writes shots/still/0NNN.jpg); `compare Sxx [--zoom rider]`;
+  `strip Sxx`; `object <name>`; `eval "<js>" --t 2.0` ONE expression async IIFE ending JSON.stringify.
 - In-page: window.__film.objects/rings/info()/camera; window.__dbg.{scene,camera,THREE,film};
   rider root = scene child NOT in __film.objects; head found by userData.face && userData.goggles.
 - Box3.setFromObject = WORLD coords; camera.matrixWorldInverse may be stale after manual moves.
@@ -197,6 +209,9 @@ throws + patch + 49 clumps, all still in):
 
 ## Failed / closed levers (do not retry blind)
 
+- s314 (T65): the resting map is SHARP - do not re-blur S16/S17 (T57's .028 is gone for good); the
+  glint yellow on lit snow is the T67 lavender snow, not the recipe; the spark count/distance split
+  stays T55's (the task's numbers are size/strength/tint only).
 - s313 (T63): the powder grow/fade/base levers are spent - the f503-506 apron stays ~135 px vs
   the original's ~394 because the typed far ranges cap the spread; T68 item 2 wants a lever
   outside the table. The f512 band stripes and the left-edge hemispheres are NOT powder/patch

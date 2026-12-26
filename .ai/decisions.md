@@ -5869,3 +5869,30 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
 - The seven done-when frames f503 f504 f505 f507 f509 f512 f516 were looked at large beside
   the original (out/t63/sbs63d-*, sbs63e-*): the cloud is soft lumps in place, lilac-grey on
   its shade side, no cones; the lit powder reads ~220 against the original's 225-228 (residual).
+- s314 (T65): the resting map is SHARP - T57's blur went back. Typed the task's numbers as-is:
+  S16 lens .005 until f540 rising to .011 at f554, focus 60/45/26/12 at 526/534/540/554; S17 lens
+  .011 held to f634 with the hand-over keys (636 .010, 638 .005) untouched, focus 12. The 554/555
+  seam carries .011 and 12 on both sides. check out/check-t65-r1.log 69 PASS / 0 FAIL, sharp now
+  weakest x0.61 with ZERO misses (T57 had spent 2 of 4 on the blurred map).
+- s314 (T65): the star glints: eleven positions and half-frames typed as given; the appear ramp is
+  smoothstep(aFrom-2, aFrom+2, uFrame) so the typed frame IS the half-there frame; "all go out
+  between f626 and f631" read as ONE fade window smoothstep(626,631); breath .95+.05 sin; strength
+  .34 exp(-9.5 r r) + .30 exp(-14 r) + .30 rays and flat colour (1.9 1.75 .10) typed as given.
+- s314 (T65): the ray SHAPE is mine (T18e), the task fixes only the .30 weight in the sum. With the
+  typed strength the rays read too faint against the glow (the original's f618 glints are crisp
+  8-spike stars, ours were soft blobs - out/t65/g618-g1 vs g1b). A/B kept: per-ray peak .55 -> .85
+  and width exp(-420 q^2) -> exp(-560 q^2); the eight short thin spikes now read. Do not raise the
+  strength or the colour to chase this - the shape was the gap.
+- s314 (T65): the measured yellow (min(R,G)-B-8) at the glint centres reads ~20-23 on lit snow where
+  the original's is 27-32, and ~0-2 at 12 px where the original's is 2-6; on SHADE snow (glint
+  164,585) ours reads 33, matching. The gap tracks the remake's lavender map snow (T67 owns the
+  S16/S17 light line: ours (143,157,188) vs the original's (131,140,170)), not the glint recipe -
+  do not scale the typed strength/colour to close it.
+- s314 (T65): the sparks keep the T55 count (1950) and distance split (64% near .05-.25 m, far
+  .25+.95 r^1.1); the task's new numbers are only size (.038-.072 near / .036-.066 far), strength
+  (.18+.50 r^1.6 / .16+.70 r^2.2) and the far tint (1 1.02 1.06 instead of 1 1.15 1.5). Typed.
+- s314 (T65): done-when looked at: the five thing tags (stocking cuff, hat brim, bauble band, bell
+  band, wreath ribbon) read at f560 and f618 (out/t65/n560-*, n618-*), the eight map names read in
+  the full sheets (out/t65/full560/594/618.png), the glints at f618 read as the original's stars
+  (g618-g1b/g3b). The hat/stocking tag SIZE residual (ours a hair smaller on the brim/cuff) is a
+  model residual, not a lens one - left.
