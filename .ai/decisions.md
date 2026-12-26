@@ -5790,3 +5790,28 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
 - Furrow band height y = f*(0.012 + 0.0035*max(0,23.4-z) + 0.062*(1-t)*wall(d)) + (1-f)*0.004
   with f the near-end fade over the last .16 m at z 23.6; the 4 mm floor keeps it off the ground
   plane when f = 0 (no z-fight, invisible at the end).
+
+## session 311 (T62 verified and closed)
+
+- The far-wall stand-up never rendered because lookup() walks its table ASCENDING by x and the
+  WALL table was typed descending ([0 .. -0.62]); for every d <= 0 it returned the first row
+  (height 0). Reordered WALL to ascending. That single fix is the whole s311 code change; the
+  f504 line then reads dips 3.8/3.9 against the original's 4.2/3.9 (gate band [0.4, 2.5]x) and
+  the f522 furrow gate is unchanged (19.6 vs 18.9). The flat dark columns alone can never give
+  the 8-px line: at this grazing angle a flat flank ~0.16 m wide projects to 1-2 px; the line is
+  the 0.062 m stand-up's camera-facing slope (~8 px), which is what the task's numbers describe.
+- The gray vertical column under the board at f507-516 is the T51 powder throw (Points, not a
+  mesh - raycast and hide-tests on trail/band/clumps change nothing); the pre-T62 render had an
+  even worse white cake at the same spot, so it improved, not regressed. T63 owns it.
+- The small crimson bar with thin dangling lines at world (~-1, 1.1, 5.4) (screen ~x 270-310,
+  row ~610-627 at f509-522) is PRE-EXISTING (in out/t62/sbs-516.png); the original shows a soft
+  red bow at a similar spot. Left alone; polish residual.
+- The four white hills show hard vertical silhouette seams where neighbouring domes intersect
+  (f511/f516) and read sharper than the original's soft domes. They are at the task's heights
+  (tops ~row 590 vs original ~597); blending them is a polish residual, not T62's contract.
+- Rider reads ~100-130 px right of the original at f509-516 and head-yaws camera-right at f509
+  where the original faces camera-left: pose/place residuals under the new cameras (no key boxes
+  at 509/511/514; the place gate passes). T19/T21 review territory.
+- Tree row is sparser and greener than the original's frosted wall at f504-522; the task's
+  17-tree table is the contract and the remake follows it (directions beyond +-11.6 deg horizontal
+  half-FOV are off-frame by construction). Density/look residual for a polish pass.

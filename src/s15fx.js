@@ -31,9 +31,9 @@ const FACT = [
 ];
 
 // the far wall's stand-up across d: 0 at the border, .25 at -.07, .65 at -.15, 1 from -.23 to
-// -.35, .6 at -.45, 0 at -.62
+// -.35, .6 at -.45, 0 at -.62.  ASCENDING by d - lookup() walks the table from the first row up
 const WALL = [
-  [0, 0], [-0.07, 0.25], [-0.15, 0.65], [-0.23, 1], [-0.35, 1], [-0.45, 0.6], [-0.62, 0],
+  [-0.62, 0], [-0.45, 0.6], [-0.35, 1], [-0.23, 1], [-0.15, 0.65], [-0.07, 0.25], [0, 0],
 ];
 
 // the band's columns across (the factor table's knots, denser where the left edge is ragged)
