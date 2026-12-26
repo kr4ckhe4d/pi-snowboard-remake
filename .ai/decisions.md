@@ -5498,3 +5498,22 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   only; moving the house or that camera leg risks the gated 534+ boxes. Diagnosed in the handoff.
 - s297 (T54): the bauble's mirrored name at map view is left for the next session (the stocking's bent
   text on the same bentText reads correctly, so the fault is in the bauble's call/placement).
+- s298 (T54): the per-mesh visibility toggle landed (setShown in mapthings.js, used in main.js and in
+  placeMapThings; the house sign dark/lit rewrite moved AFTER the loop so the blanket mesh show does not
+  clobber it). check 68/68 with it. The sits leak is closed: hidden map models now carry mesh.visible=false.
+- s298 (T54): the clump wreath re-applied from out/mapthings-wreath-s297.js WITH one change: the lower-arc
+  bumps damped (k *(1-0.10*down), push *(1-0.55*down)) because the clump torus bottom bump reached 2 px past
+  HEAD's leaf-tip bottom edge and the shape gate's aspect floor is 1% under HEAD's own margin (HEAD k=0.697,
+  clump k=0.687 vs floor 0.6897; damped clump k=0.721). The lower-arc mottle brightened (base 0.72->0.84,
+  down-darken 0.30->0.10) after eyeballing f594: the original's lower arc is a mid-green mass, not the dark
+  one. check 68/68 on the final state (out/check-t54-s298-final.log).
+- s298 (T54): the bauble's mirrored map name is STILL open, and the fault is now narrower: at f594 the
+  rendered ink distribution matches the texture's own alpha distribution (readPixels vs DataTexture dump),
+  the model basis faces the camera (z dot cam 0.93, x dot right 1.0) and u=0 lands screen-LEFT, the bauble
+  map group holds exactly ONE textured mesh, and the stocking's bent text (same bentText, same font) reads
+  correctly. So the mirror is in what the bauble's texture stores, not in the mesh mapping or the placement.
+  Probes on disk: out/bauble-dump-eval.js (texture ASCII + rendered ASCII), out/tex-dump-eval.js (both
+  textures), out/bauble-text-eval.js, out/bauble-basis-eval.js, out/tex-count-eval.js. Next lever: flip the
+  u coordinate of the bauble band (bentText optional flip param or a uv edit) and verify on a 10x NEAREST
+  crop of shots/still/0594.jpg at the text box [388,388,418,397]; if that reads correctly, also explain why
+  the stocking differs (bell's st is g.add() like the bauble's and reads correctly - compare the bell too).
