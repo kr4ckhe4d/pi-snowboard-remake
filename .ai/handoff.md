@@ -2,32 +2,47 @@
 
 ## Current state
 
-**T15w and T15w2 are [x] (session 139).** Every done-when line passes in the s139 full check
-(out/check-t15w2-s139-run1.log, identical fail set to s138 run4: the eight other-task lines
-{build, extra, map, backdrop, alike, sharp, furrow, colour}): portrait 10.6 median / 7 over 14.5 of
-9 may; face 85/85; rider, goggles, lens, skin, legs 5/517, neck 0/517, posture 67/67, stance, place
-p50 1.1/p90 2.7, size 98%, lean, plus ground/side/slope/steady/boots/chest/seen/front/cloth/trees.
-The done-when's last clause (the sheets) is COMPLETE: S05 120/126/134 and S13 455/459/463 looked at
-in s138; S06-rider-1/2 (138/144/150/156/162/169), S10-rider-1..5 (273-360) and the moments zoom
-(339/348/354/357) looked at in s139: whole face visible and jacket below the chin at every frame
-where the original shows a face (S06 138 head out of picture in BOTH; S10 351 the back view matching
-the original; 348 shows MORE face than the original - the reverse of the disease). 339's collar ring
-at the chin is the crouch head pitch - the face (goggle rim, lens, muzzle, T) is fully visible, so
-not the rig occlusion the chin slide fixed. The spin body reads upright at 348/354 with the head
-attached (neck 0/517; follow gain 0.35 inside unifyRider, window untouched). The four portrait cells
-still over 14.5 (32/39 S02 carve head-turn, 339 S10 crouch pitch, 204 S07 jump, 348 S10 spin head
-orientation) are handed to the NEW polish task **T15w3** (tasks.md, after T15w2) - do not chase them
-inside a gate task: the face gate is 85/85 and a gaze nudge is high-risk.
+**T15x is [x] (session 140).** Done-when met and verified by the full check
+(out/check-t15x-s140-run2.log): `build` PASS (mittens 0.17 hw, boots 0.33, hem-to-head 1.13,
+soles-to-hem 0.61), `cloth` PASS (boots #3f467a vs #314373), `boots` 259/259, `deck` 28 deg/0.10,
+`hands` 133/133, `things` PASS at 12; fail set is the seven other-task lines {extra, map, backdrop,
+alike, sharp, furrow, colour} - a subset of the s139 set minus build; errors none, player 60.
+The moments sheet f49/f120/f309/f483 (--samples 24, original|remake) was looked at. The six yes/no
+answers the Done-when demands: **round toe and collar YES** (toe sphere rises to the ankle, collar
+torus closes round the trouser leg, reads at f120); **sole with tread YES** (dark ellipse sole +
+8 lug teeth, notched dark line at f49/f120); **two straps with buckles YES** (two pale rings across
+the instep with silver buckles, clear at f120, subtle at the backlit f49); **no black plates YES**
+(boots stand on the red deck, texture has no plate); **three big snowflakes and the stripes YES**
+(big flake at each third of the deck + two three-stripe groups + three small flakes at the far tip,
+gold edge line, plain crimson underside); **mittens no thicker than the end of the sleeve YES**
+(0.17 hw mitten on a sleeve that tapers 0.2 hw at the shoulder).
+
+What changed in src/models/capybara.js: mittens sphere 0.034 (0.17 hw) + 0.016 thumb on a tapered
+sleeve (0.041->0.035); the boot rebuilt as one rounded shoe (sole ellipse 0.060/0.104 + 8 tread
+lugs, instep/toe/ankle spheres, collar torus, two full strap rings 1.20 scale with buckles),
+albedo #1d2d53 -> #182545, bgOuter z offset 0 (box z-symmetric); board-top canvas retyped tip to
+tip (big flake u40 r38, stripes u92, middle flake u256, stripes u368, flake u452 + three small at
+480-498; flakes squashed 0.727 in v so they read round). scripts/dbg-mix.py reproduces the things
+gate's mixSay clusters offline (reference/frames vs shots/still) - reuse, do not rebuild.
+
+**The things gate has ZERO headroom (12 of 12).** Run1 (bulky first boot) took it to 14: the boot
+added a dark-indigo extra cluster to the board box (the original boot is ONE #2d2e69 cluster,
+18.7%) and shifted a borderline snowman cluster; slimming the boot fixed both. Any future rider
+pixel change (mittens, boots, sleeves, head geometry) can flip it again - if `things` fails after
+an edit, first look at whether the board box or the snowman box gained a cluster, and slim/darken
+or re-hue the rider material before touching the things.
+
+**New task T23**: the S04 decor stands a dark spruce wall behind the snowman at f96-114 where the
+original shows bright snow - it is what the snowman's things/alike cells sit on. Do not "fix" it
+inside another task; T23 owns it.
 
 ## What the next session does
 
-Pick **T15x** (first `[ ]` task in file order whose prerequisites are met; it owns the failing
-`build` line: mittens 0.31 hw vs wanted 0.13-0.23 with thumbs, the one-round-shoe boot with collar
-and tread sole and two instep straps, and the board-top pattern - snowflakes/stripes/boots sequence,
-golden edge line, plain crimson underside). Other open tasks: T15w3 (polish, optional), T15s4,
-T15s2b, T15r, T15t, T15n, T17, T18, T19, T20, T21, T22, T05c (gated on T15/T19/T20/T21 doing their
-part - not next). If a T15x edit touches head geometry, unifyRider, build or headLift: re-solve the
-gaze and run the FULL check; watch face/portrait/place/skin/neck.
+Pick **T15w3** (first `[ ]` in file order, line ~1517): the four leftover portrait cells (32/39 S02,
+339 S10, 204 S07, 348 S10) - high-risk gaze territory, move in small steps, re-solve the gaze after
+every head change, FULL check each time. Other open tasks: T15s4, T15r (map), T15t, T15n, T17-T22,
+T23, T05c (gated on T15/T19/T20/T21). If a T15w3 edit touches head geometry, unifyRider, build or
+headLift: re-solve the gaze and run the FULL check; watch face/portrait/place/skin/neck/things.
 
 ## The size probe, as built (scripts/size-probe.mjs - reuse, do not rebuild)
 
@@ -45,8 +60,7 @@ gaze and run the FULL check; watch face/portrait/place/skin/neck.
 
 - `node scripts/solve-head.mjs` solves all 85 face frames (~15 s); `--only`/`--chunk` exist (NEVER
   `--only` before typing - partial file). Writes out/solve-head.json (GITIGNORED). `node scripts/type-head.mjs`
-  replaces the three `// T15b head solve` blocks (`--dry` previews). Session 138: 0 predicted fails
-  after the final geometry; the s139 check confirms face 85/85.
+  replaces the three `// T15b head solve` blocks (`--dry` previews). s138/s139: face 85/85.
 - Re-solve after ANY head geometry, unifyRider, build or headLift change. Rig facts (verified f120):
   head world rotation = `B * hq`, B = rootWorldQuat * root.userData.baseQuat; marker offset
   `w = faceMark.position - cHead`; head pivots about its MIDDLE.
@@ -65,33 +79,37 @@ unless the board channels change.
   5 may miss (0 now). goggles 0.12/1.2/1.4, 4 may miss (0 now).
 - face 0.13/15deg/0.88 (85/85). stance 17/517. place p50 1.1 / p90 2.7. size 98%.
 - The check measures key frames only; `pop`-style comparison lives inside the rider line.
-- `build` (T15x's line) currently fails on mittens width 0.31 only.
+- `things` (12 misses, ZERO headroom) and `alike` (8/8 fail, pre-existing) are the things-colour
+  lines; `build` now PASSES - its mittHw band is 0.13-0.23 and bootHw 0.24-0.42.
+- Failing lines now: extra, map, backdrop, alike, sharp, furrow, colour (other tasks' work).
 
 ## Probe workflow (reuse)
 
 - `node tools/film.mjs compare S05 S06 S10 S13 --zoom rider` writes one sheet per shot per frame
-  group; `compare f339 f348 f354 f357 --zoom rider` writes moments-rider-1; `strip S07`;
-  `still f60 --samples 48`.
-- Open sheets with read and name the three biggest differences. "flip moved 2" in smoke-lean is a
-  FALSE ALARM. A FULL check takes ~3-5 min: `nohup node tools/film.mjs check > out/... &` as its OWN
-  command (a `&&` chain before `&` dies with the tool call), then poll the log.
-- `node tools/film.mjs eval "<js>" --t 2.0` is fast; /tmp/q2probe.mjs (session 138) prints q2 and the
-  body-vs-board-normal angle per frame 344-362.
+  group; `--zoom board`/`--zoom snowman` exist too; `compare f339 f348 --zoom rider` writes
+  moments-rider-1; `strip S07`; `still f60 --samples 48`.
+- Open sheets with read and name the three biggest differences. A FULL check takes ~3-5 min:
+  `nohup node tools/film.mjs check > out/... &` as its OWN command (a `&&` chain before `&` dies
+  with the tool call), then poll the log.
+- `node tools/film.mjs eval "<js>" --t 2.0` is fast; /tmp/q2probe.mjs (session 138) prints q2 and
+  the body-vs-board-normal angle per frame 344-362. scripts/dbg-mix.py prints the things clusters.
 
 ## Calibration / gotchas (carry forward)
 
 - The head solve's rig relations hold under geometry changes, but cHead and the box move - re-solve.
 - unifyRider is shared rig code: after ANY change run the FULL check and diff the failing set; the
-  head moves with u/X, so face/portrait/place/skin/neck are the watch rows.
+  head moves with u/X, so face/portrait/place/skin/neck/things are the watch rows.
 - hood albedo #2e3362 and carve #331e2a are s138's portrait/skin fixes - do not revert blindly; the
-  jacket keeps #242955 (cloth gate).
+  jacket keeps #242955 (cloth gate). Boot albedo is now #182545 (T15x) with fillT 0.045 / fillCol
+  #3a3f5e - the cloth boot median is #3f467a vs target #314373, do not brighten it back.
 - S07's TURN budget forced the minimal-turn chain at f180/192/204; S07 dip {-6 deg, 197..202}; S08
   232/234 ground misses are baseline-own; the ground gate rounds edge (keep margin below 40).
 - The lit-label recipe (T14/T14b/T16) is unchanged: labels/glow/texts PASS.
 - Type ONLY on the bc44908 baseline for the LEAN solve. The HEAD solve has no such baseline.
 - S05 120/134 still carry the upright-vs-lean POSE residual (the body leans more than the original -
   T19's colour clause), but the FACE is fully visible there.
-- Do NOT chase the four portrait leftovers (32/39/204/339/348) outside T15w3: they are pose/gaze
-  residuals with the face gate at 85/85; a nudge that moves one can break the gate that passes.
-- Spin: follow gain 0.35 inside unifyRider keeps q2 8-44 (cap 70) and the body upright-ish; do not
-  widen the follow window or raise the gain without re-probing q2 at 344-362.
+- Do NOT chase the four portrait leftovers (32/39/204/339/348) outside T15w3.
+- Spin: follow gain 0.35 inside unifyRider keeps q2 8-44 (cap 70); do not widen the follow window or
+  raise the gain without re-probing q2 at 344-362.
+- The boot's toes point along the board's LOCAL Z (the width axis) - a long-standing rig convention
+  the gates and sheets accept; do not "fix" the stance inside T15w3-style polish without a new task.
