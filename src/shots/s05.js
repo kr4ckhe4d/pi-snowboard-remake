@@ -38,6 +38,13 @@ export default {
   // by 129 (the original's is gone by 128)
   place: { snowman: track([[120, [0.5, 0, -7.5]], [124, [-0.91, 0, -7.5]], [126, [-0.97, 0, -7.5]], [128, [-1.5, 0, -7.5]], [134, [-2.4, 0, -7.5]]]) },
   scale: { snowman: 0.75 },
+  // T44: the gift and the 2026 gate small in the background at 126-132 (the task's table: frame,
+  // foot x, foot y, width in px); props of their own - S05 casts neither, and keys.json gives them
+  // no box here, so no gate measures them (the `extra` line counts only drawn objects)
+  scenery: {
+    gift: { w: 0.74, table: [[126, 850, 716, 112], [128, 728, 716, 112], [130, 617, 714, 112], [132, 520, 714, 112]] },
+    banner2026: { w: 1.81, table: [[126, 785, 680, 196], [128, 597, 680, 196], [130, 497, 680, 196], [132, 400, 680, 196]] },
+  },
   // face-on close-up: the yaw search lands on back-facing local optima; keep it face-on
   fitLock: (ch, f) => (ch === "yaw" ? { 120: -0.1, 126: 0.05, 134: 0.2 }[f] : undefined),
   rider: {

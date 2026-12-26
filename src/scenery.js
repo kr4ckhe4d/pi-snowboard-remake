@@ -22,6 +22,29 @@ export const SCENERY_W = { banner2026: 1.81, banner2027: 1.81, snowman: 0.86, gi
 
 const v = new THREE.Vector3(), r = new THREE.Vector3(), u = new THREE.Vector3(), dir = new THREE.Vector3();
 
+// T44: the balls of S15 - glossy dark red with one cream band (reference frame 495: a maroon
+// sphere with a specular glint and a cream stripe low round the body). Natural width 1 (the
+// diameter); the group's origin is the foot, the ball sunk 0.03 into the snow the way the named
+// things are, so the table's foot lands on the snow and nothing hovers.
+export function makeSceneryBall() {
+  const g = new THREE.Group();
+  const ball = new THREE.Mesh(
+    new THREE.SphereGeometry(0.5, 24, 16),
+    new THREE.MeshStandardMaterial({ color: "#7c0f22", roughness: 0.22, metalness: 0 }),
+  );
+  ball.position.y = 0.47;
+  ball.castShadow = true;
+  g.add(ball);
+  // the band hugs the sphere: its radius follows the section at the band's top and bottom
+  const band = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.44, 0.36, 0.1, 24, 1, true),
+    new THREE.MeshStandardMaterial({ color: "#e8d7c3", roughness: 0.5, side: THREE.DoubleSide }),
+  );
+  band.position.y = 0.17;
+  g.add(band);
+  return g;
+}
+
 // table in, place and scale out at frame f of the shot's own camera
 export function sceneryAt(spec, f, camera, naturalW) {
   // spec is either the table itself or a { w, table } spec (what the shots carry)

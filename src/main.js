@@ -31,7 +31,7 @@ import { makeFilm } from "./film.js";
 import { shadeFill } from "./shadefill.js";
 import { SNOW_FIELD } from "./snow-field.js";
 import { backgroundGroup, updateBackground, bgCache } from "./background.js";
-import { sceneryAt } from "./scenery.js";
+import { sceneryAt, makeSceneryBall } from "./scenery.js";
 import { HILL_PRESENTS, rulePlace, forestMatrix, projectHill, buildTrackData, updateTrackBand } from "./hillview.js";
 import SHOT_MODULES from "./shots/index.js";
 
@@ -291,6 +291,27 @@ for (const name of ["banner2026", "banner2027"]) {
   p.visible = false;
   scene.add(p);
   extras.wreath = p;
+}
+// T44: the background things he has already passed are scenery, not the named object of the
+// shot. A table entry is the shot's NAMED object when the shot casts it (S04's gift and gate and
+// S11's bell and gate - the `behind` gate measures those boxes); otherwise it is a PROP of its
+// own: a second instance of the same model (S05's gift and gate, S07/S08's three, S06's gift and
+// snowman, S15's gate), or one of the S15 balls, that no gate measures. Built once here, hidden,
+// and the scenery block of applyShot shows and places this shot's entries every frame
+const scenProps = new Map();
+for (const s of SHOT_MODULES) for (const name of Object.keys(s.scenery ?? {})) {
+  const key = `${s.id}|${name}`;
+  if (scenProps.has(key) || (objects[name] && s.cast.includes(name))) continue;
+  let g;
+  if (name.startsWith("ball")) g = makeSceneryBall();
+  else if (name === "banner2026") {
+    g = new THREE.Group();
+    g.add(makeBanner(2026));
+    g.add(makeBannerPosts());
+  } else g = factories[name]();
+  g.visible = false;
+  scene.add(g);
+  scenProps.set(key, g);
 }
 // T18f: a low, lumpy, crumbly lip of loose snow around each foot (frames 057, 141, 192, 378).
 // The lip is NOT inside the measured group: place/size/sits walk every drawn mesh under
@@ -589,7 +610,7 @@ for (const root of [rider.root, ...Object.values(objects), ...Object.values(extr
     o.receiveShadow = true;
   });
 // T15d: the shade fill - light that does not come from the sun on everything that is not snow
-for (const root of [rider.root, ...Object.values(objects), ...Object.values(extras)]) shadeFill(root);
+for (const root of [rider.root, ...Object.values(objects), ...Object.values(extras), ...scenProps.values()]) shadeFill(root);
 // T18a step 7: the haze (scene.fog 25..900) is for the trees and the hills only; everything
 // that exists here (ground, sky, things, rider) opts out of it once and for all
 scene.traverse(o => {
@@ -868,16 +889,30 @@ function applyShot(mod, t) {
   // width). Outside the table's window the thing waits far below the snow, out of the picture.
   const scen = mod.scenery || {};
   const scenS = {};
+  // T44: only this shot's props are shown - every prop of every other shot waits hidden
+  for (const g of scenProps.values()) g.visible = false;
   for (const [name, spec] of Object.entries(scen)) {
-    const g = objects[name];
+    const named = !!(objects[name] && cast.has(name));
+    const g = named ? objects[name] : scenProps.get(`${mod.id}|${name}`);
     if (!g) continue;
     const at = sceneryAt(spec, tf0, camera, spec.w);
     g.position.set(at.p[0], at.p[1], at.p[2]);
-    if (extras[name]) extras[name].position.set(at.p[0], at.p[1], at.p[2]);
-    g.visible = cast.has(name) && at.on;
-    if (extras[name]) extras[name].visible = cast.has(name) && at.on;
-    scenS[name] = at.on ? at.s : 1;
+    if (named) {
+      if (extras[name]) extras[name].position.set(at.p[0], at.p[1], at.p[2]);
+      g.visible = at.on;
+      if (extras[name]) extras[name].visible = at.on;
+      scenS[name] = at.on ? at.s : 1;
+    } else {
+      // a prop is one rigid piece about its foot: the scale of the group carries the size and
+      // the banner's cloth stands at its model height above the root on its own
+      g.visible = at.on;
+      g.scale.setScalar((BASE_SCALE[name] || 1) * at.s);
+    }
   }
+  // T44: S11's background bell is plain gold - the original shows no bow, holly or word band
+  // there (reference frame 372); everywhere else the dress is on
+  const dress = objects.bell.userData.dress;
+  if (dress) for (const d of dress) d.visible = mod.id !== "S11";
   // T41: shot 12 is the map's hill. Whatever the hill's camera sees is there: every present is
   // placed by THE RULE (projectHill -> the shot's own camera ray -> the snow), anew in every
   // frame, and the forest shade homography (forestMatrix) rides the ground's uniforms. The old

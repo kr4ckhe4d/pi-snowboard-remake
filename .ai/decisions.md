@@ -5094,3 +5094,15 @@ S14 f477 row width -> T21 review.
   out/check-t48-s269.log) was REVERTED on the same instruction - recipe and probes kept in out/t48-*.js and
   out/t48-place.mjs should the wall ever be reopened. Reasoning: the owner accepts the residual; no code changes
   for the wall.
+
+- s270 (T44, partial): the background presents are ONE scenery system. A table entry is the shot's
+  NAMED object when the shot casts it (S04 gift+banner2026, S11 bell+banner2026 - the `behind`
+  gate measures those boxes at S11 372/384, so they must stay in objects); otherwise it is a PROP:
+  a second instance of the same model or a makeSceneryBall, built at init into main.js scenProps
+  (key "Sxx|name"), hidden every frame except this shot's. S05's gift+gate are props on purpose:
+  as named objects they would cost 2 `extra` events at f126 (gift 1.29% + gate 1.42% of the frame,
+  no keys entry there) - exactly the extraMiss budget, no margin. S11's bell is plain gold in S11
+  only (bell.js userData.dress, 14 parts, hidden when mod.id === "S11"; reference 372 shows no bow
+  or band). The S15 balls: glossy #7c0f22 sphere r 0.5 sunk 0.03, cream #e8d7c3 tapered band at
+  y 0.17 (reference 495 crop out/t44-495-ballA.jpg). The new `pose` rule (tool ddd7e44) is RED at
+  the session start (76 of 98) and is T49's - not chased here.

@@ -50,8 +50,11 @@ export default {
   // so no static world place can follow the original's pan - the helper re-solves the foot pixel
   // every frame instead. keys.json has no banner box in S06 and the cloth is ~0.3% of the frame,
   // under the `extra` line's 1%, so no gate measures it.
+  // T44: with the gift and the snowman of the same tables (props - S06 casts neither)
   scenery: {
     banner2026: { w: 1.81, table: [[135, 355, 566, 106], [138, 348, 556, 100], [144, 319, 538, 102], [150, 302, 514, 97], [156, 371, 537, 98], [159, 456, 579, 99], [162, 490, 632, 100], [165, 492, 730, 100]] },
+    gift: { w: 0.74, table: [[147, 285, 532, 44], [150, 278, 531, 44], [156, 347, 552, 44]] },
+    snowman: { w: 0.86, table: [[159, 1, 602, 58], [162, 113, 660, 58], [165, 143, 736, 58], [168, 82, 783, 58]] },
   },
   rider: {
     // T15p: headLift - the derived head place (unifyRider puts the head middle on the

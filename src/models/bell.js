@@ -77,6 +77,9 @@ export function makeBell() {
   const inner = new THREE.Group();
   inner.scale.setScalar(0.95);
   g.add(inner);
+  // T44: the dress - bow, holly, word band and tag. S11's background bell is plain gold (the
+  // original shows no bow or ribbon there, reference frame 372), so main.js hides these there
+  const dress = [];
 
   // T30: polished brass - metalness 1, roughness 0.30, no picture, painted envMap
   const gold = new THREE.MeshStandardMaterial({
@@ -111,6 +114,7 @@ export function makeBell() {
   });
   bow.position.set(0, 0.70, 0.10);
   inner.add(bow);
+  dress.push(bow);
 
   // holly: two big leaves up and out, spiny edge, lighter vein; three berries above the knot
   const hollyMat = mat(HOLLY, 0.7);
@@ -124,12 +128,14 @@ export function makeBell() {
     vein.position.set(s * 0.05, 0.83, 0.062);
     vein.rotation.z = -s * 0.62;
     inner.add(vein);
+    dress.push(leaf, vein);
   }
   const berry = mat("#22020a", 0.4);
   for (const [x, y] of [[-0.03, 0.71], [0.03, 0.71], [0.0, 0.735]]) {
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), berry);
     b.position.set(x, y, 0.10);
     inner.add(b);
+    dress.push(b);
   }
 
   // the word band: a cylinder standing off the bell, #2a0410, thin dark rims; the word 0.56 wide
@@ -139,15 +145,18 @@ export function makeBell() {
   );
   band.position.y = 0.33;
   inner.add(band);
+  dress.push(band);
   for (const dy of [0.0825, -0.0825]) {
     const rim = new THREE.Mesh(new THREE.TorusGeometry(dy > 0 ? 0.313 : 0.319, 0.006, 6, 32), mat("#1c0209", 0.6));
     rim.rotation.x = Math.PI / 2;
     rim.position.y = 0.33 + dy;
     inner.add(rim);
+    dress.push(rim);
   }
   const { aspect } = textTexture(TEXTS.bell, { color: "#ffffff" });
   const tag = textMesh(TEXTS.bell, { color: "#ffffff", size: 0.56 / aspect });
   tag.position.set(0, 0.33, 0.328);
+  dress.push(tag);
   // the ends are flat swallowtails, darker
   const endGeo = wingShape(0.15, 0.14, 0.04);
   for (const s of [-1, 1]) {
@@ -155,8 +164,10 @@ export function makeBell() {
     end.position.set(s * 0.235, 0.355, 0.12);
     end.rotation.set(0, s > 0 ? 0.55 : Math.PI - 0.55, 0);
     inner.add(end);
+    dress.push(end);
   }
   const grp = withLabel(g, tag, "#f3e2c0");
   inner.add(tag);
+  grp.userData.dress = dress;
   return grp;
 }
