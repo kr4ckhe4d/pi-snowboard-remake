@@ -1560,7 +1560,7 @@ done. (added from outside the loop by Claude) `things` used to compare only the 
   breakdown (house #6d4547 17% vs 45%, bauble #4b5042 13% extra, snowman #7c364f 1%) - it was
   already failing at session start (the s142 "things back to 12" note is stale); NOT a regression
   of this task. No band code left (grep: all main.js hits prose).
-- [~] **T15s The spruces: shape, snow and tones.** (rewritten from outside the loop by Claude, 26 December. This is the last round
+- [x] **T15s The spruces: shape, snow and tones.** (rewritten from outside the loop by Claude, 26 December. This is the last round
   of new measures; T05c, T15n, T23 and T24 are merged into the tasks from here to T15r. Take them in this order.) The old
   `spruce` line knew only the width and a white tip, and a bare white spike met it. It now compares the model alone (`stage("tree")`)
   with four trees of the original (f66, f240, f249), and the new line `pines` compares the tones inside the trees of the film shot by

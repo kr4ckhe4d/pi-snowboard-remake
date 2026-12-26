@@ -2722,3 +2722,25 @@ final fix commit).
   two-file checkout reproduces the session-start render exactly; reference/ is untracked (68M),
   so a git worktree of an old commit cannot run the check without copying it - the two-file
   swap is the cheap equivalent.
+
+## T15s (session 146) - the spruce shape/snow/tones round
+- Rebuilt the tip as a blunt cap of 9 overlapping snow lumps (was a thin white cone that failed
+  firTip) and the bough snow as egg-shaped clumps on the outer half, sizes x0.75-1.25, some with a
+  small neighbour, rows turned irregularly; the canopy body frustum widened (Rt*0.5..0.95, h 0.52)
+  and the whole tree widened (Rt x1.25) so the film's trees read as full green cones, not spires.
+- Iterated with a fast in-page replica of the gate (scripts/spruce-gate.js) instead of full checks:
+  it stages the tree at the gate's yaws 0/60/120 and runs the same fir() logic, returning averaged
+  wide/line/quarter/swing; it reproduced the gate's failing numbers exactly, so geometry could be
+  tuned in ~10 s per probe. Final: wide 0.52, line 0.165 0.374 0.541 0.626 0.798 0.927 (avg 0.04
+  off, firTip ok), quarter 0.90 0.61 0.32 0.38, swing 0.20.
+- The trees/forest gates pull AGAINST snow: more snow hides the dark needles. Resolved by widening
+  the tree (more green area) + desaturating the needle texture to grey-green (b 13 -> ~4, also fixes
+  pines needles a/b) + darkening the snowy fir tint, instead of removing snow. trees went 10->2
+  misses, forest 8->2, things 13->12 (PASS), spruce PASS.
+- pines GATE still fails on lightness (our trees brighter) which is T15n's clause; the T15s done-when
+  only needs needles+snow a/b right in >=10 shots, met at 11 (bad-on-a/b = S04 S05 S06 S08, the
+  shade-lit trees whose needles read blue under the sky fill - a lighting effect, not albedo;
+  raising fillT would regress trees, so left alone).
+- Did NOT touch the dark-look snow (it is dark and carries the trees-gate share; lightening it to
+  #8d8794 would drop trees back to 3 misses). The "black lumps" it causes are inside black's 3-point
+  allowance (S02 rider, not trees).

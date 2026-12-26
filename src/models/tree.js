@@ -53,7 +53,7 @@ function needleTexture() {
   // sunlit side at row distance stays under L42 (the trees gate counts L<42 as dark fir)
   // T15s4 round 2: high-contrast needles - dark gaps between light dashes so the canopy
   // mottles like the original's fine foliage instead of reading as one flat plate
-  ctx.fillStyle = "#454b3e";
+  ctx.fillStyle = "#414741";
   ctx.fillRect(0, 0, S, S);
   const rng = makeRng(77);
   // T15e pass 2: a few lighter dashes so the needle texture reads at row distance instead of
@@ -61,7 +61,7 @@ function needleTexture() {
   // T15s4 round 3: the dashes stay inside the reference's grey-green band #454b3e..#565348
   // (plus one dark gap colour); the round-2 yellows (#6b685c, #767263) made a second needle
   // population that the things gate read as extras in the bauble and board boxes
-  const cols = ["#4f5546", "#565348", "#474d40", "#4e4c42", "#525a49", "#5a574b", "#3a4034"];
+  const cols = ["#4a5049", "#504e48", "#444a43", "#494741", "#4c5449", "#545149", "#3a4039"];
   for (let i = 0; i < 1600; i++) {
     const x = rng.next() * S, y = rng.next() * S;
     const a = Math.PI / 2 + rng.range(-0.6, 0.6);
@@ -123,7 +123,7 @@ export function treeGeometry(variant, lightsOut = false) {
   for (let i = 0; i < T; i++) {
     const f = i / (T - 1);
     const yRow = 0.3 + f * 1.24; // 0.3 low .. 1.54 high
-    const Rt = 0.45 * Math.pow(1 - f, 0.8) + 0.11 * f; // bough-tip radius of the row
+    const Rt = (0.45 * Math.pow(1 - f, 0.8) + 0.11 * f) * 1.25; // bough-tip radius of the row (T15s: wider, the film's trees must read as full cones)
     tiers.push({ yRow, Rt, f });
     const nb = NB[i];
     // half a step off the row below, so the boughs overlap like tiles
@@ -193,19 +193,28 @@ export function treeGeometry(variant, lightsOut = false) {
           tongueV(p0, p1, 0.02 * (1 - 0.3 * f), false);
         }
       }
-      // the one pillow: thick, round, on the outer two thirds, half sunk into the tongue
-      const pr = 0.056 + 0.066 * (1 - f);
-      const pp = new THREE.Vector3(ca * r0, yRow + 0.04, sa * r0).lerp(tip, 0.6);
-      pp.y += pr * 0.3;
+      // T15s: egg-shaped snow clumps on the OUTER half of the bough, sizes varied x0.7-1.3, some
+      // with a small neighbour, rows turned irregularly (the reference's snow lies in overlapping
+      // clumps, not tidy rows); they form the outer silhouette in the upper half and the snow share
+      const pr = (0.095 + 0.07 * f) * rng.range(0.75, 1.25) * (i <= 1 ? 1.7 : 1);
+      const pp = new THREE.Vector3(ca * r0, yRow + 0.04, sa * r0).lerp(tip, 0.66);
+      pp.y += pr * 0.25;
       put("snow", new THREE.SphereGeometry(1, 8, 6), pp.x, pp.y, pp.z,
-        pr, pr * 0.6, pr * 0.82, [rng.range(-0.18, 0.18), a, rng.range(-0.18, 0.18)]);
+        pr, pr * 0.62, pr * 0.85, [rng.range(-0.2, 0.2), a + rng.range(-0.35, 0.35), rng.range(-0.2, 0.2)]);
+      if (rng.next() < 0.45) {
+        const nr = pr * rng.range(0.4, 0.62);
+        const np = new THREE.Vector3(ca * r0, yRow + 0.04, sa * r0).lerp(tip, 0.9);
+        np.y += nr * 0.2;
+        put("snow", new THREE.SphereGeometry(1, 7, 5), np.x, np.y, np.z,
+          nr, nr * 0.6, nr * 0.85, [rng.range(-0.2, 0.2), a, rng.range(-0.2, 0.2)]);
+      }
     }
     // the canopy body: a lobed needle frustum from the trunk out to the boughs, so the tree
     // reads as one dense mass of needles under the pillows instead of tongues in empty air;
     // wide enough (0.8 Rt) to carry the trees-gate dark share like the old tier cones did
     // no body on the top row: its frustum would reach into the spruce gate's top sixth and
     // darken the slender white tip (check s127b: snow fell to 35%)
-    const fr = i === T - 1 ? null : new THREE.CylinderGeometry(Rt * 0.4, Rt * 0.8, 0.46, 12, 1, false);
+    const fr = i === T - 1 ? null : new THREE.CylinderGeometry(Rt * 0.5, Rt * 0.95, 0.52, 12, 1, false);
     if (fr) {
       const fp = fr.getAttribute("position");
       const fv = new THREE.Vector3();
@@ -239,9 +248,15 @@ export function treeGeometry(variant, lightsOut = false) {
       }
     }
   }
-  // the tip: a slender WHITE cone of snow, no discs under it (the spruce gate measures the top
-  // sixth: slender and bright); it rises straight out of the top bough row
-  put("snow", new THREE.ConeGeometry(0.062, variant ? 0.38 : 0.42, 9), 0, variant ? 1.79 : 1.79, 0, 1, 1, 1);
+  // T15s: the tip is a BLUNT cap of ~9 overlapping snow lumps that grow from the tip down, not a
+  // thin spike (the spruce gate wants width 0.21/0.41 at 13/27% of the height from the tip and the
+  // top quarter almost closed with snow). The lumps stack along the axis, widening downward.
+  for (let k = 0; k < 9; k++) {
+    const t = k / 8, rr = 0.056 + 0.135 * Math.pow(1 - t, 1.25);
+    put("snow", new THREE.SphereGeometry(1, 8, 6),
+      rng.range(-0.02, 0.02), 1.40 + t * 0.62, rng.range(-0.02, 0.02),
+      rr, rr * 0.85, rr, [rng.range(-0.2, 0.2), rng.next() * Math.PI, rng.range(-0.2, 0.2)]);
+  }
   // 4-6 dark-red balls (#8c1d26, not pink) hanging under bough tips, 0.07 of the tree's width
   const nba = variant ? 4 : 5;
   for (let b = 0; b < nba; b++) {
@@ -326,7 +341,7 @@ export function lookMaterials(look) {
       // T15s3: the tint sits ~13% under the baseline: the trees gate counts only L<42 above
       // the horizon and the sunlit side of a row was reading L45-55 with the old tint, while
       // the dark look (S01/S12 walls) has its own tint and keeps its share
-      wood: std("#6a4630", 0.95), fir: std("#808c82", 0.95, tex), snow: std("#e2e8ee", 0.85),
+      wood: std("#6a4630", 0.95), fir: std("#5b6764", 0.95, tex), snow: std("#c8c2cf", 0.85),
       bauble: std("#8c1d26", 0.3), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 0.95) }),
     };
     // T15s4: the close-range canopy rendered L18-19 against the original's L27-31 because the
