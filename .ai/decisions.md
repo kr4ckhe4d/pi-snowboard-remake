@@ -4845,3 +4845,19 @@ S14 f477 row width -> T21 review.
   map-tree look (S16/S17 only), independent of T18e.
 - Stale [~] parents: T15n2 (line ~1761) and T18 (line ~2351) are split parents, not live partials -
   T15n2's colour blocker was fixed by T31, T18's remainder is T18e. Do not pick them as "first [~]".
+
+## s254 (T43 done)
+- T43 coded verbatim from the task text, map branch of src/models/tree.js only: half-circle lobe
+  profile, notch sink/darken, piecewise painted shade, inner cone RADIUS 0.42 h 1.5 middle 0.8 in
+  #24272a, needles #3c4038 with fillT 0, droop -6..48 deg. Metric strip f560 darkest tenth 60.5
+  (limit 65, start 108.6, original 37.3 as measured). Check 67/67 twice.
+- "Share of the radius" in the notch depth read as the lobe's radius share (0.74 + 0.30 c^0.7):
+  at the cut that gives not ~= 0.96, sink 0.082, darken 0.26 - within any reading of the phrase;
+  the alternative readings (layer radius in metres, len) change the look by less than a pixel.
+- The notch sink keeps T38's v/0.30 weight (sinks the top, leaves the scalloped rim edge crisp);
+  the task's "sinks by 0.085 x that" holds at the top of the cushion where it reads from above.
+- `stay` drift 0 -> 1 miss (S16 537, cap 2, PASS) accepted and documented in tasks.md NOTE +
+  handoff gotchas; probe data out/t43-stay-cur.json (the changing meshes at 537 are the designed
+  EOW/top-row window handoff). Do not "fix" by moving the windows - they are T39's join.
+- Residual accepted: the remake's under-fringe is a touch denser/spikier than the original's soft
+  green edge (lobe counts are the task's typed ones; fringe count per layer is T38's formula).

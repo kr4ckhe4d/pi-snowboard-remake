@@ -572,16 +572,18 @@ export function lookMaterials(look) {
       bauble: std("#46001e", 0.30), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 1.4, 0.8), transparent: true }),
     };
   } else if (look === "map") {
-    // T38: the closing map's own look - thick white scalloped towers seen from above. The fir
-    // carries NO sprig texture (the fringe needles are plain triangles), the snow is the map's
-    // warm white, the inner body a plain grey-green, the baubles a dark wine, the lamps warm.
+    // T38/T43: the closing map's own look - round white cushions seen from above with nearly
+    // black gaps. The fir carries NO sprig texture (the fringe needles are plain triangles), the
+    // snow is the map's warm white, the inner body a near-black #24272a that fills the gaps,
+    // the baubles a dark wine, the lamps warm.
     mats = {
-      wood: std("#4a3527", 0.95), fir: std("#6f7362", 0.95),
-      firIn: new THREE.MeshBasicMaterial({ color: "#6b6e60" }),
+      wood: std("#4a3527", 0.95), fir: std("#3c4038", 0.95),
+      firIn: new THREE.MeshBasicMaterial({ color: "#24272a" }),
       snow: std("#d9cdc8", 0.85),
       bauble: std("#5a0820", 0.30), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.5, 0.85), transparent: true }),
     };
-    mats.fir.userData.fillT = 0.05;
+    // T43: the needles carry NO lifted shade fill - the gaps between the cushions must stay dark
+    mats.fir.userData.fillT = 0;
   } else {
     mats = {
       wood: std("#6a4630", 0.95), fir: std("#8d918a", 0.95, sprigTex, 0.30),
@@ -653,8 +655,9 @@ export function mapTreeGeometry(bFlag = 0) {
   const rng = makeRng(bFlag ? 811 : 809);
   const parts = { wood: [], fir: [], firIn: [], snow: [], bauble: [], light: [] };
   const TAU = Math.PI * 2;
-  // per layer: the lobe lengths (0.82-1.08), seeded per lobe; radius(theta) = r * (0.74 +
-  // (len - 0.74) * sin^2(pi*phi)), phi the phase inside a lobe (notch at phi 0/1 = 0.74 r)
+  // per layer: the lobe lengths (0.82-1.08), seeded per lobe; T43: radius(theta) =
+  // r * len * (0.74 + 0.30 c^0.7) with c = sqrt(1 - (2 phi - 1)^2), phi the phase inside a
+  // lobe (the notch at phi 0/1 is the narrow cut at 0.74 * len * r)
   const layers = MAP_LAYERS.map(([h, r, lobes]) => {
     const lens = [];
     for (let l = 0; l < lobes; l++) lens.push(rng.range(0.82, 1.08));
@@ -663,14 +666,19 @@ export function mapTreeGeometry(bFlag = 0) {
       const i = Math.floor(u) % lobes;
       return [u - Math.floor(u), lens[(i + lobes) % lobes]];
     };
+    // T43: a lobe is a HALF CIRCLE, not a sine squared: with p across the lobe,
+    // c = sqrt(1 - (2p - 1)^2) and radius = R * len * (0.74 + 0.30 c^0.7) - wide round lobes
+    // with narrow cuts. The notch depth is (1 - c) * 1.3 * the lobe's share of the radius,
+    // at most 1.
+    const shareAt = phi => 0.74 + 0.30 * Math.pow(Math.sqrt(Math.max(0, 1 - (2 * phi - 1) ** 2)), 0.7);
     const radiusAt = th => {
       const [phi, len] = phase(th);
-      const s = Math.sin(Math.PI * phi);
-      return r * (0.74 + (len - 0.74) * s * s);
+      return r * len * shareAt(phi);
     };
     const notchAt = th => {
       const [phi] = phase(th);
-      return 1 - Math.sin(Math.PI * phi) ** 2;
+      const c = Math.sqrt(Math.max(0, 1 - (2 * phi - 1) ** 2));
+      return Math.min(1, (1 - c) * 1.3 * shareAt(phi));
     };
     return { h, r, lobes, radiusAt, notchAt, u: 0.62 + 0.62 * r };
   });
@@ -695,12 +703,16 @@ export function mapTreeGeometry(bFlag = 0) {
         const R = q * L.radiusAt(th);
         const not = L.notchAt(th);
         let y = L.h + v * L.u;
-        // the notches sink 0.085 above the rim, weighted by v/0.30 so the scalloped rim edge stays
+        // T43: the notch sinks by 0.085 x its depth (weighted by v/0.30 so the scalloped rim
+        // edge stays) and is darker by 0.28 x its square
         if (v > 0) y -= 0.085 * not * Math.min(1, v / 0.30);
         pos.push(Math.cos(th) * R, y, Math.sin(th) * R);
-        // painted shade: 0.97 on top to 0.72 at the rim, 0.46 below, notches 0.28 darker
-        let sh = v >= 0 ? lerp(0.97, 0.72, q) : 0.46;
-        sh *= 1 - 0.28 * not;
+        // T43 painted shade: 0.97 up to 0.78 of the radius, then 0.90 at 0.92, 0.72 at the rim,
+        // 0.46 below - not a slope over the whole cushion
+        let sh = v >= 0
+          ? (q <= 0.78 ? 0.97 : q <= 0.92 ? lerp(0.97, 0.90, (q - 0.78) / 0.14) : lerp(0.90, 0.72, (q - 0.92) / 0.08))
+          : 0.46;
+        sh *= 1 - 0.28 * not * not;
         col.push(sh, sh, sh);
       }
     }
@@ -727,10 +739,9 @@ export function mapTreeGeometry(bFlag = 0) {
       const rx = Math.cos(th) * rr, rz = Math.sin(th) * rr;
       const ry = L.h - 0.04 * L.u;
       const az = th + rng.range(-0.8, 0.8);
-      // T38: the droop takes the STEEP end of the task's 0-45 deg range: from the map's 68.8 deg
-      // viewpoint a horizontal fringe reads as a green starburst around every cushion, while the
-      // original's needles hide under the snow rim and only show at the silhouette edge
-      const dep = rng.range(0.45, Math.PI / 4);
+      // T43: the droop runs from -6 to 48 degrees - steep enough that from the map's 68.8 deg
+      // viewpoint the needles hide under the snow rim and only show at the silhouette edge
+      const dep = rng.range(-6 * Math.PI / 180, 48 * Math.PI / 180);
       const len = rng.range(0.07, 0.13);
       const dx = Math.cos(az) * Math.cos(dep), dy = -Math.sin(dep), dz = Math.sin(az) * Math.cos(dep);
       const wx = -Math.sin(az) * 0.010, wz = Math.cos(az) * 0.010;
@@ -767,10 +778,11 @@ export function mapTreeGeometry(bFlag = 0) {
     pushParts(parts.snow, g);
   }
 
-  // the closed inner body: a cone 0.42 wide (r 0.21), 1.5 high, at the centre
+  // T43: the closed inner body fills the gaps between the cushions: a cone of RADIUS 0.42 (the
+  // T38 text's "0.42 wide" meant the radius), 1.5 high, middle at 0.8, in #24272a
   {
-    const g = new THREE.ConeGeometry(0.21, 1.5, 20);
-    g.translate(0, 0.75, 0);
+    const g = new THREE.ConeGeometry(0.42, 1.5, 20);
+    g.translate(0, 0.05, 0);
     pushParts(parts.firIn, g);
     // the hidden stub under it
     const w = new THREE.CylinderGeometry(0.05, 0.08, 0.3, 8);

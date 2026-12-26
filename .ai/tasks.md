@@ -2918,12 +2918,27 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   - SNOW of S16: tint rgb(217 213 211) until f534, then in 16 frames to today's #d8cccc.
   Done when: `check` passes everything it passed before; f526 f528 f530 f534 f541 f550 looked at large beside the original: sky, hills and slim firs behind the gate, plain crimson cloths with gold digits that do not glow, every present within a
   finger's width of its place; f554 and f555 show the same picture, nothing jumps.
-- [ ] **T43 The map's trees: round cushions with dark gaps.** (added from outside the loop by Claude, 26 December; tried and measured, the code is yours) At f560 and f600 your trees are pale green stars, the original's are round white cushions with nearly black gaps. Four causes, the second is a mistake in my text of T38:
+- [x] **T43 The map's trees: round cushions with dark gaps.** (added from outside the loop by Claude, 26 December; tried and measured, the code is yours) At f560 and f600 your trees are pale green stars, the original's are round white cushions with nearly black gaps. Four causes, the second is a mistake in my text of T38:
   - A lobe is a HALF CIRCLE, not a sine squared: with p from 0 to 1 across the lobe, c = square root of (1 - (2p - 1) squared); radius = R x length of the lobe x (0.74 + 0.30 x c to the power 0.7). That gives wide round lobes with narrow cuts. Depth of the notch = (1 - c) x 1.3 x share of the radius, at most 1: it sinks by 0.085 x that and is darker by 0.28 x its square.
   - The dark inner cone has a RADIUS of 0.42 (I wrote "0.42 wide"), height 1.5, middle at 0.8; colour #24272a. It fills the gaps between the cushions.
   - The painted shade stays 0.97 up to 0.78 of the radius, then 0.90 at 0.92, 0.72 at the rim, 0.46 below; not a slope over the whole cushion.
   - Needles #3c4038 instead of #6f7362, without the lifted shade fill, drooping between -6 and 48 degrees.
   Done when: `check` passes everything it passed before; in the strip x 0-60, y 0-900 of f560 the darkest tenth of the pixels has a mean brightness of at most 65 (original 34, today 109); f560 and f600 looked at large beside the original: round cushions, dark gaps, no pale green fringe.
+  NOTE session 254: DONE - all four causes coded in src/models/tree.js, map branch only (half-circle
+  lobe profile c = sqrt(1-(2p-1)^2), radius R*len*(0.74+0.30 c^0.7); notch depth min(1,(1-c)*1.3*share)
+  with share the lobe's radius share, sinks 0.085*not (v-weighted as before) and darkens by
+  0.28*not^2; piecewise shade 0.97/0.90@0.92/0.72@rim/0.46 below; inner cone RADIUS 0.42 h 1.5
+  middle 0.8 in #24272a (firIn, unlit); needles #3c4038 with fillT 0 (no lifted fill) and droop
+  -6..48 deg. Metric: strip f560 darkest tenth 60.5 at 48 samples (61.0 at 24), limit 65, start 108.6.
+  f560/f600 looked at large beside the original (out/s254-cols-560/600.jpg): round cushions, dark
+  gaps, dark-green under-fringe like the original's, no pale green fringe. Check 67/67 twice
+  (out/check-t43-r1.log, out/check-t43-final.log); S16 colour 6.2->5.9, S17 6.3->5.8, map PASS.
+  RESIDUAL (accepted): the remake's under-fringe needles read a touch denser/spikier than the
+  original's softer green edge; lobe counts per layer are the task's typed ones (11/10/9/8/6/5).
+  METRIC NOTE: `stay` went 0 -> 1 miss (S16 at 537, cap 2, still PASS): at 537 the EOW window
+  [526,536] closes and the top-row window [537,674] opens (both designed in T39); the probe counts
+  4 of the changing meshes as visible in both cameras (out/t43-stay-cur.json). Mechanism unresolved
+  (the tracked feet/heights do not depend on the lobe profile); if stay ever reaches 2, start there.
 - [ ] **T40 The 2026 banner mid-ground in S06.** (found on the T37 done-when stills, s246: at f144-
   f156 the original still shows the 2026 banner small in the mid-ground ahead, while the remake does
   not draw it at all in S06 - `objects.banner2026.visible` is false at t=5.0; every gate tolerates
