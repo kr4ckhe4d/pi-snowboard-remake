@@ -2430,13 +2430,22 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   Done when: `check` passes `soft`, `spray`, `cloth`, `map`, `touch`, `shade`, `trees`, `backdrop` and `player`; `compare S01 S02 S06 S10` and
   `still f24 f40 f168 f349 f513 f618 f660 --samples 16` looked at.
   NOTE session 204 PARTIAL: cloth DONE (commit 6a7b934: S02 jacket emissive #4a3644@0.42 -> #34394e@0.45; replica f39 6.1 / f49 1.2 vs limit 7, jacket median 7.5->6.8; scripts/t15n2-cloth.py gained frame 39). spray PARTIAL (commit a0012c3): effects.js spray puffs capped size 0.06 / op 0.16, grains 0.028; burst soft pass capped 0.09 / 0.16 / n 55, powder 0.032 / 0.55; s01 mist size 0.24 op 0.05 n 120 life 30; s10 glitter op 0.6 size 0.032 n 1200 life 18; s15 crumbs size 0.034 op 0.65. Replica scripts/t29-spray.py (calibrated: counts +2..+9 over the gate) went 14 -> 7 fail frames: 24 22, 28 28, 30 24, 168 23, 169 34, 512 23, 514 22; 345-351/363/153/154/190/196/232/375/110 now pass. NOT DONE: 168/169 (S06 burst scatter grains form a wide streak right of the take-off), 512/514 (S15 spray grains extrapolated from the AIRBORNE anchor sit in the sky/horizon band - give the s15 spray window ground:true and a narrower spread), 24/28/30 (NOT spray: the original has dark spruce at the picture edges y560-620 and a shade band at x680 y860-900 where mine has open bright snow - decor/colour residual; either accept as the 3 allowed spray misses after the other four pass, or add static S01 edge spruce / darken S01 ground snow, checking stay/forest/skyline/soft/shade first). soft NOT started (film.js sun.shadow.intensity ~0.5, outside trial 12 frames vs cap 10; add sky.shadow.intensity if needed; measure with CLOTH=1 check which prints per-frame soft counts). map NOT started (trail 22 px -> 8 px wide at half brightness, keep glow >= 3 and gold >= 10.5; greeting strokeText outline 7 wide too fat). Full check NOT run this session; no Done-when sheet looked at. NOTE session 205: spray gate PASSES (2 of 20 over: 168 17, 169 29 vs miss cap 3) - 24/28/30 fixed by S01 decor (left wall dark look + two low dark spruces at (1.34,-11.4)/(-1.0,-11.44) s0.5, commit d0ab296), 512/514 by s15 spray ground:true; cloth PASS, touch PASS. soft applied sun.shadow.intensity 0.5 in film.js but UNVERIFIED at gate. map: greeting strokes fixed (x1.07 / x0.68) but trail glow 1.9 under floor 3 with wide 14 at cap 14 - open trade-off in trail.js (glow fall 0.8->3.4). Full check still owed. NOTE session 206 DONE (run3 out/check-t29-s206-run3.log): only skyline+colour fail (allowed/blocked); soft 6/91, spray 2/20, cloth trousers #b9a39a (8.8), map two-ribbon PASS, touch/shade/trees/backdrop/player/labels all PASS. Fixes: sun.shadow.intensity 0.5 kept; trousers albedo -> #b9a9a5; snowman scarf knit base -> #7c364f; trail glow two-ribbon (narrow bright + wide dim yellow). compare S01 S02 S06 S10 + stills 40 168 513 618 660 looked at. See decisions s206.
-- [ ] **T17 Music.** `audio/make-music.mjs` (or Python with numpy) writes `audio/music.wav`, 48 kHz stereo, 22.5 s: your
+- [x] **T17 Music.** `audio/make-music.mjs` (or Python with numpy) writes `audio/music.wav`, 48 kHz stereo, 22.5 s: your
   own melody and harmony (bells, plucked strings or music box, soft bass, light percussion, sleigh bells), notes on
   the pulse of `sound.json`, accents when the labels light up, the rising run at 18.6 to 20.0 s, the final chord at
   21.2 s; reverb; soft limiting. Small sounds of the ride (carving, jumps, landings) quietly under it. The original's
   melody is not used.
   Done when: `render --draft` has sound; a script of yours shows onsets within 40 ms of the eight accents, a peak
   below -1 dB and an average between -22 and -14 dB.
+  NOTE session 207 DONE: audio/make-music.mjs (deterministic, no reference/ files - pulse grid, nine accent
+  moments, run 18.62+9x0.165 and chord 21.2 typed from sound.json) writes audio/music.wav 48 kHz stereo 22.5 s:
+  music-box melody on the pulse grid, bell+strum+sleigh accents at ALL NINE label-light moments (the task says
+  "eight", sound.json lists nine - all nine covered, decisions s207), harp KS plucks, sine bass, shaker/tick,
+  rising run G4->A5 18.62-19.94 s, final D chord 21.2 s, Schroeder reverb, tanh soft limit, quiet carve/whoosh/
+  thud ride sounds at the three air moments. scripts/check-music.mjs (spectral-flux onsets, value-first NMS):
+  9/9 accents within 4-13 ms, run 9/9, chord OK, peak -4.2 dB, RMS -16.9 dB (ffmpeg mean -16.9 / max -4.2).
+  `render --draft` -> out/draft.mp4 "with sound" (AAC 22.5 s 48 kHz stereo). CLOTH=1 check
+  (out/check-t17-s207-run1.log) byte-identical fail set to baseline run3: only skyline+colour (allowed).
 
 ## Part 6: make it good
 

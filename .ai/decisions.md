@@ -3968,3 +3968,27 @@ final fix commit).
   gate (or keep replica wide <=12 for margin).
 - T29 DONE: run3 (out/check-t29-s206-run3.log) only skyline+colour fail (both allowed/blocked).
   compare S01 S02 S06 S10 + stills 40 168 513 618 660 looked at (24/349 via the S01/S10 sheets).
+
+## session 207 (T17 Music)
+- accents: the task says "eight accents" but reference/sound.json lists NINE accent moments
+  (gift 2.06, snowman 3.44, bauble 4.67, stocking 7.19, bell 9.47, wreath 10.78, beanie 12.61,
+  house 14.95, banner2027 16.86 - all nine land exactly on pulse indices 6/12/17/26/34/38/45/53/59).
+  Decided: strong accents (bell + chord strum + sleigh shake) at ALL NINE, so any 8-accent reading
+  is covered; scripts/check-music.mjs verifies all nine have an onset within 40 ms (they do, 4-13 ms).
+- "average" metric: ffmpeg volumedetect mean_volume is per-channel RMS (verified: full-scale 1 kHz
+  sine -> -3.0 dB). T17 wants -22..-14; aimed -16.5 (matches the original's ~-15.5 mean), got -16.9.
+  Peak -4.2 dB (< -1). The check tool's own sound gate (only runs with --final + out/remake.mp4)
+  wants mean -26..-10, max <= -0.5: also satisfied.
+- onset detector: spectral flux (1024-pt FFT, hop 256, Hann) + adaptive median threshold (1.6x,
+  +-21 frames) + VALUE-FIRST non-maximum suppression (40 ms clusters). The NMS order matters: a
+  sustained bass note's frame-to-frame magnitude jitter makes a weak false flux bump ~40 ms before
+  the gift accent (2.016 s, flux 45 vs the accent's 113 at 2.048 s); time-ordered NMS let the weak
+  bump block the real one (MISS at 44 ms), value-first picks the real one. Detected onsets sit
+  ~10 ms early (Hann window-centre convention) - inside the 40 ms budget everywhere.
+- the music is composed here in D major (music box melody on the typed pulse grid, harp KS plucks,
+  sine bass, shaker/tick, sleigh bells, Schroeder reverb, tanh soft limit); the original's melody is
+  not used and no reference/ file is loaded at runtime (timing numbers typed from sound.json, which
+  the rules allow). Ride sounds quiet under it: carve 0.04 (3.45/4.95/14.25 s), whoosh 0.055 +
+  thud 0.11 at the three air moments (frames 167-184, 346-361, 503-516 / 30).
+- make-music.mjs is deterministic (same md5 on re-run); peak/RMS gain stage had a sqrt(2) bug
+  (sq summed both channels, divided by N) - fixed; do not "simplify" that division away again.

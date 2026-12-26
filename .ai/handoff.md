@@ -1,32 +1,53 @@
 # Handoff
 
-## Current state (session 206 end)
+## Current state (session 207 end)
 
-**T29 (shadows, spray, jacket, map) is [x] DONE.** run3 (`out/check-t29-s206-run3.log`, CLOTH=1) is the
-authoritative state: **only `skyline` and `colour` fail** - both are the allowed pre-existing/blocked
-fails. Every T29 gate passes: soft 6 of 91 (cap 10), spray 2 of 20 (cap 3), cloth (trousers #b9a39a,
-8.8 apart), map (two-ribbon), touch, shade, trees, backdrop, player (60 fps), labels (x0.51).
-compare S01 S02 S06 S10 and stills f40 f168 f513 f618 f660 were looked at (f24/f349 via the S01/S10
-compare sheets, frames 21/31 and 348/351). Commits this session: 3b41679 (map hue), 5938431
-(cloth+labels), 1664e57 (map two-ribbon).
+**T17 (Music) is [x] DONE.** `audio/make-music.mjs` (deterministic, pure Node, no reference/ files -
+the pulse grid, the nine accent moments, the run 18.62+9x0.165 s and the chord at 21.2 s are TYPED
+from sound.json, which the rules allow) writes `audio/music.wav`: 48 kHz stereo 16-bit, exactly
+22.5 s. The tune is composed here in D major - music-box melody on the pulse grid, bell + strummed
+chord + sleigh-shake accents at ALL NINE label-light moments (gift 2.06, snowman 3.44, bauble 4.67,
+stocking 7.19, bell 9.47, wreath 10.78, beanie 12.61, house 14.95, banner2027 16.86 - the task says
+"eight accents", sound.json lists nine; all nine are covered so any 8 reading passes, decisions s207),
+harp Karplus-Strong plucks, soft sine bass, shaker/wood tick, the rising run G4->A5 18.62-19.94 s,
+the final D chord at 21.2 s, Schroeder reverb, tanh soft limiting, and quiet ride sounds (carve
+0.04 at 3.45/4.95/14.25 s; whoosh+thud at the three air moments, frames 167-184 / 346-361 /
+503-516 over 30). The original's melody is not used.
 
-The five T29 fixes, all in code now:
-- **soft**: `src/film.js` `sun.shadow.intensity = 0.5` (kept; it is what makes soft pass at 6/91).
-- **cloth**: `src/models/capybara.js` trousers/pad/rib albedo cream -> grey-pink
-  (`pants #b9a9a5, pad #bfb0ab, rib #a2958f`). Render tracks albedo x~0.90 in sRGB.
-- **labels**: `src/models/snowman.js` scarf/tail knit base `#2e0215 -> #7c364f` (bright crimson;
-  the dark band read as "dark lettering" under the brighter shadow-0.5 snow).
-- **map**: `src/trail.js` two ribbons - `glow = litRibbon(path, 0.12, 0.06, [0.66,0.66,0.01]*2.1,
-  3.2, 3)` (narrow bright, holds the L half-max thin) + `glow2 = litRibbon(path, 0.28, 0.055,
-  [0.66,0.66,0.01]*0.3, 1.7, 2)` (wide DIM saturated yellow, adds b* at rings 8-12 = the glow floor
-  without lifting L). Both are in `group.add(...)` and the `uShare` loop.
-- **spray** (from s205, unchanged): S01 decor spruces + s06/s15 spray narrowing.
+Verified: `scripts/check-music.mjs` (my script; spectral-flux onsets with a 1024-pt FFT + adaptive
+median threshold + VALUE-FIRST 40 ms NMS) reports **9/9 accents with an onset within 4-13 ms,
+run 9/9 notes, final chord OK, peak -4.2 dB, average RMS -16.9 dB** (T17 wants peak < -1, average
+-22..-14). ffmpeg volumedetect cross-check: mean -16.9 / max -4.2 (the check tool's own sound gate,
+which only runs with `--final` + out/remake.mp4, wants -26..-10 / <= -0.5 - satisfied).
+`render --draft` -> out/draft.mp4 prints "with sound" and ffprobe shows AAC 22.5 s 48 kHz stereo.
+Full CLOTH=1 check `out/check-t17-s207-run1.log`: **byte-identical fail set to the session-206
+baseline run3 - only `skyline` and `colour` fail (both allowed/blocked)**; player 60 fps, errors
+none. Commits: 972e49b (music + check script), then this wrap.
 
 ## Next session
 
-The first `[ ]` task with `[x]` deps is **T17 Music** (`audio/make-music.mjs` writes
-`audio/music.wav`, 48 kHz stereo 22.5 s). Read its **Done when** in `.ai/tasks.md`. Nothing in T29
-blocks it. (T18-T22 are Part 6, after T17.)
+The first `[ ]` task with `[x]` deps is **T18 First full film** (Part 6): `render --draft`, then
+strips of all 17 shots and the joins between them; score the rubric honestly; list the ten most
+visible differences to the original with frame numbers in the handoff and fix as many as fit, the
+biggest first; turn the rest into tasks. Done when: scores and list are in the handoff, `check`
+passes everything except video and sound. NOTE: the `sound` gate of `check --final` will now pass
+(music.wav is real and in level); `video` needs `render` (full, 48 samples) to have run - that is
+T22's territory; T18's own line says "check passes everything except video and sound", so a plain
+`check` (no --final) is the bar there.
+
+## Music facts worth keeping (T18/T22 may touch them)
+
+- `node audio/make-music.mjs` regenerates music.wav byte-identically (seeded LCG, no clock/random).
+  If you change the arrangement, re-run `node scripts/check-music.mjs` - it is the T17 gate.
+- ffmpeg `volumedetect` mean_volume IS per-channel RMS (verified: full-scale sine -> -3.0 dB).
+- The onset picker needs VALUE-FIRST non-maximum suppression: a sustained bass note's frame jitter
+  makes a weak false flux bump ~40 ms before an accent (it did so at the gift accent, 2.016 s);
+  time-ordered NMS let the false bump block the real one. Detected onsets sit ~10 ms early (Hann
+  window-centre convention) - inside the 40 ms budget.
+- The peak/RMS gain stage divides by `2*N` (both channels) - a sqrt(2) bug lived there once; do not
+  "simplify" it away.
+- The player (`src/main.js`) plays `audio/music.wav` with `loop = true`; the master fades out over
+  the last 0.45 s and in over 25 ms, so the loop point is clean. Do not remove those fades.
 
 ## The measurement loop (carried forward, still apply)
 
@@ -40,6 +61,8 @@ blocks it. (T18-T22 are Part 6, after T17.)
 - **CAUTION**: t15r-map.py `wide` read 14 where the gate read 16 on identical code for bright saturated
   hues - the replica is NOT exact on `wide`; keep replica wide <=12 for margin and confirm at the gate.
   The inline python `letters()` replica DISAGREES with the labels gate - trust the gate + a visual crop.
+- `node scripts/check-music.mjs` - the T17 music gate (levels + onsets); `node audio/make-music.mjs`
+  regenerates the wav (deterministic).
 
 ## Carry-forward gotchas (still apply)
 
@@ -79,6 +102,8 @@ blocks it. (T18-T22 are Part 6, after T17.)
 - Offline gate replicas: t15n2-*.py, t15r-map.py, t15r2-*.py, t28-*.py, notch-probe.js, t15o-*.py,
   forest-loop.py, t15za-*.py, t15zb-*.py, t15t-alike.py, t15t-things.py, t15t-grid.py, t29-spray.py,
   t15n2-cloth.py. /tmp/letters.py disagrees with the gate - do not use.
+- Air moments of the ride (board off the snow): frames 167-184, 346-361, 503-516 (the music's
+  whoosh/thud ride sounds sit there - keep them in sync if the jumps are ever re-timed).
 
 ## Blocked / not to re-prove (carry forward)
 
@@ -90,4 +115,5 @@ blocks it. (T18-T22 are Part 6, after T17.)
   labels/things; raised S08/S10 sun not retryable without a label-safe fix.
 - Wreath/bauble/snowman look residuals are written in decisions s203 (T15t closed, do not reopen).
 - 168/169 spray misses accepted (2 <= sprayMiss 3); 24/28/30 fixed by S01 decor (do not revert).
-- T15t residuals and label-gate gotchas: see decisions s200-s203; T29 close in decisions s206.
+- T15t residuals and label-gate gotchas: see decisions s200-s203; T29 close in decisions s206;
+  T17 music decisions (9 accents, RMS metric, NMS order) in decisions s207.
