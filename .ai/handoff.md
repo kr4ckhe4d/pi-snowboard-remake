@@ -1,53 +1,92 @@
 # Handoff
 
-## Current state (session 256 end)
+## Current state (session 257 end)
 
-**T40 is DONE and closed (67/67 twice: out/check-t40-r1.log before the cloth fix,
-out/check-t40-r2.log after; errors none; S06 colour 7.3, place 1.1).** The S06 2026 banner
-mid-ground is placed by the src/scenery.js helper and measured on the original's boxes:
+**T18e is CODED and the gates pass (out/check-t18e-r2.log: 67/67, errors none), but it is
+[~] PARTIAL: two visual items of its done-when are left.** What landed this session:
 
-- cloth box (out/t40-cloth.py mask) f144 [267,450,367,470] vs original [268,446,367,467];
-  f150 [253,430,348,448] vs [251,426,350,445]; f156 [321,452,419,470] vs [323,448,417,466]
-  (x within 2 px, y within 4 px). compare sheets shots/compare/S06-1.jpg / S06-2.jpg looked at:
-  the gate stands in the mid-ground at 135/138/144/150/156 like the original, is hidden behind the
-  rider at 162 in both, gone at 169 in both.
-- Two bugs were closed this session (decisions s256): (1) the position reset loop at the END of
-  applyShot (`for ... if (!mod.place?.[name]) objects[name].position.set(0,0,0)`, ~line 1080) ran
-  AFTER the scenery block and wiped the helper's place - it now also skips `scen[name]`; (2) the
-  cloth read ~32-35 px high because the scale loop scales clothParts about the cloth's OWN centre
-  while the extras (posts) shrink toward the root - the cloth's `position.y` is now written EVERY
-  frame in the banner branch of the scale loop as `(userData.baseY ?? 1.36) * (scenS[name] !==
-  undefined ? s : 1)`, with `baseY` saved in banner.js next to `cloth.position.y = 1.36`. The
-  unconditional write resets S15/S16/S17 (verified clothY 1.36 at t 6.0/16.6/18.0).
-- The ~4 px y residual is model proportion (cloth centre 1.36 over a 1.58 post) vs the measured
-  foot pixel. Do NOT chase it by moving T44's table or the shared banner model.
-- ACCEPTED residual f165 (tail frame, outside the done-when): the gate is placed exactly per the
-  table (cloth centre projects to (492,655), 100 px wide, eval-verified) but the remake's rider
-  torso (to x ~503) and one background tree at 23.8 m (x ~520-542) cover all but a ~25 px sliver;
-  the original shows it fully in its gap. Raycast evidence in decisions s256. Do not chase by
-  moving the S06 tree row (skyline/stay/backdrop gates) or the rider at 165 (place/ground gates).
+- `src/trail.js` REWRITTEN for T18e: the old two-humped 3D groove (`buildGroove`, `buildBulbs`,
+  `buildGlitter`, `buildStars` 64 random, old labels) is GONE. In its place:
+  - the PAINTED furrow: a flat band at y 0.012 (`buildFurrow`), vertex factors from the task's
+    SECT table (piecewise linear over the knots -1.6..1.6), negative side = the side the sun comes
+    from (`SUN_H = (-0.953, 0.304)`), the section mixed toward a faint line (0.90 inside / 1.02
+    outside) by `along = |tangent . sunDir|`, windings get dark factors 0.62 / bright 0.35 of the
+    way (`sb` blends straight 0.145 half-width against windings 0.062, detected by walking back
+    from the path end to the bend), both edges wander 0.13 hw (correlated noise), DoubleSide,
+    material color copied from the ground colour every frame (`trail.update(tf, camera, color)` -
+    main.js passes `ground.material.color`).
+  - the near end clipped per frame: `FURROW_END` track 28.4 until f537, 25.9@541, 24.4@546,
+    24.15@550+, written as `uEndZ` + fragment discard on the band, the ribbons, the sparks and the
+    rim (straight piece lengthened 4.6 by `extendPath(path, 4.6)`).
+  - the rough rim (`buildRim`): 5600 lumps (#e6dddb-ish, 0.007-0.023 m) at 0.93-1.17 hw and 900
+    crumbs (0.004-0.014 m, up to 3 hw, biased to the near end) along the straight piece only,
+    window f519-f539 (`uOpacity`), custom Points shaders with `uFocal`/`uEndZ`.
+  - three light ribbons with the task's colours/falls: core 0.045 (1 0.78 0.50)x1.6 fall 0.7,
+    glow 0.12 (1 0.62 0.22)x1.3 fall 3.2, wide 0.28 (1 0.50 0.17)x0.42 fall 1.7.
+  - 2100 sparks (`buildSparks`): 78% at 0.02+0.20 r^1.3, 22% at 0.2+0.55 r^1.5, left/right,
+    y 0.04, sizes 0.028-0.063 (12% 0.075-0.105), colour (2.7 1.9 1.25), brightness
+    0.45+0.55 max(0,sin(3 t+phase))^2, gated by uShare like before.
+  - the ten STARS (`STARS` table, `buildStars`): Points billboards unprojected onto the snow with
+    the resting camera, 64 px tip to tip (aSize = 64*dist/focal), appear over 4 frames from their
+    frame, fade with FADE_OUT, breathe 0.72+0.28 sin(0.45 f+phase); fragment: round glow
+    exp(-r*5)*0.4 + core exp(-r*9)*0.5 + 8 rays (4 long, 4 short 0.65) exp(-pe^2*120)*exp(-al/len*4.5),
+    colour ramp (255 255 205)->(240 225 130) added x (1.9 1.75 1.0).
+  - the NAMES (`labelTexture`/`buildLabels`): Montserrat weight 500 (`FONT_SANS`, added to
+    loadFonts in text.js), letters #fff2d0 over the same letters blurred #ffcf78 (blur 17 px = a
+    quarter of the cap, half strength, twice), plane grown by the glow margin so the ink fills the
+    measured box; material colour (1.55 1.38 0.84) - SEE decisions s257 for the 0.84 deviation.
+- `src/scene.js`: `snowFx.bumpAmt`/`snowFx.bumps` handles + the ground shader block after the
+  grain block: 12 bumps (x, z, radius, k; brighter x(0.7 0.7 0.62), darker x(1.25 1.15 0.85),
+  k (d . sun) exp(-|d|^2)) + a faint wave of 0.03 (sines of wavelength 3.4/4.6/5.8 m), gated by
+  uBumpAmt.
+- `src/main.js`: `MAP_BUMPS` written into snowFx.bumps at init; `snowFx.bumpAmt.value =
+  (S16||S17) ? 1 : 0` per shot; `trail.update(tf0, camera, ground.material.color)`.
+- `src/trail.js` exports `MAP_BUMPS` (the 12 bump pixels unprojected to world, radius px -> m).
+
+## What is HALF-done (the [~] of T18e)
+
+1. **The rim reads as two beaded rows at f528** (out/check-r2 passed anyway - `furrow` and `map`
+   do not measure the rim). shots/still/0528.jpg: the lumps at 0.93-1.17 hw show as discrete dots
+   ~10-15 px apart along both edges instead of the original's crumbly continuous snow edge
+   (reference/frames/528.jpg). Suspects to try, one at a time: the crumbs (900, nearBias, up to
+   3 hw) are the sparse outer dots - dim/thin them; the rim lumps may render as isolated dots
+   because their screen size (uFocal*aSize/dist) is small at f528's distance while uFocal is the
+   DEFAULT 1718 (never written per frame in update() - add `c.material.uniforms.uFocal.value =
+   focal` there); lower uOpacity a little and widen the lateral jitter so rows stop reading as
+   lines. Look at f522/f528/f534 after the change.
+2. **The done-when frames f522, f541, f640 were NOT looked at** (f528 looked, f560/f600 looked and
+   fixed). Render them (`still f522 f541 f640 --samples 24`) and compare with
+   reference/frames/NNN.jpg large: f541 tests the end-z clip mid-climb (25.9), f640 the blur +
+   name/star fade (628-634).
+3. Then tick T18e [x] (nothing else is left in it).
+
+## Verification state
+
+- `node tools/film.mjs check` = 67/67 (out/check-t18e-r2.log) AFTER the name colour and star
+  fragment fixes. Baseline at session start was also 67/67 (out/check-t18e-base.log).
+- Probe tools: `python3 out/t18e-ring.py <imgs>` (trail rings/groove/glow) and
+  `python3 out/t18e-ring.py gold <imgs>` (the map gate's name-yellow metric: original 618 = 14.1,
+  original 600 = 14.0, remake 600 now 14.3). Crops out/t18e-bot-{orig,rem}.jpg,
+  out/t18e-star-{orig,rem}.jpg.
+- Cross-section profiles (y=1000 at f560): original snow 83 / lip 88-91 / trough 61-63 / shoulder
+  85-92; remake 83 / 87 / 70 / 84 - the painted dark side renders ~8 L lighter than the original's
+  shaded wall (ACES); ACCEPTED (decisions s257), gates pass with it.
 
 ## Next step (exact)
 
-1. **T18e** (the first `[ ]` task in tasks.md, ~line 2951): the closing map, 3 of 3 - the furrow,
-   its light, the stars and the names. Read its full text (the paint recipe with the factor table
-   and the half-widths 0.145/0.062 is typed there), look at f528, f560 and f600 large beside
-   reference/frames/528.jpg 560.jpg 600.jpg before coding. The furrow is a painted flat band
-   (y 0.012) with vertex colours; mind the winding (back faces come out navy) and the mirrored join
-   where the band crosses the sun direction.
-2. Then T41/T42 (S12 is the map's hill), T44 (the scenery helper is ready - its tables are the
-   S04/S05/S07/S08/S11/S15 rows; `sceneryAt(spec, f, camera, naturalW)` + `SCENERY_W` in
-   src/scenery.js), T45, T46, then T19-T21.
-3. One task per session; check first (`node tools/film.mjs check`, ~2 min, timeout 300, log to
-   out/check-*.log) - baseline now 67/67 (out/check-t40-r2.log).
+1. Fix the rim beads (item 1 above), look at f528 (and f522/f534).
+2. Look at f522/f541/f640 beside the originals (item 2).
+3. `node tools/film.mjs check` (timeout 300, log out/check-t18e-r3.log) - must stay 67/67.
+4. Tick T18e [x], commit.
+Then T41/T42 (S12 is the map's hill), T44 (scenery helper ready: `sceneryAt(spec, f, camera,
+naturalW)` + `SCENERY_W` in src/scenery.js; tables are the S04/S05/S07/S08/S11/S15 rows), T45,
+T46, then T19-T21. One task per session.
 
 ## What is coded (relevant; this session)
 
-- `src/main.js`: the reset-loop skip (`&& !scen[name]`, ~line 1080) and the cloth position write in
-  the banner branch of the scale loop (~line 795).
-- `src/models/banner.js`: `cloth.userData.baseY = cloth.position.y` (data only, no render change).
-- Unchanged from s255 but load-bearing: `src/scenery.js` (helper + SCENERY_W), the `mod.scenery`
-  block in main.js (~line 767), the S06 cast + scenery table in src/shots/s06.js.
+- `src/trail.js` (rewritten, ~700 lines - read it top to bottom before touching it; the header
+  comment lists every piece), `src/scene.js` (bump block + handles), `src/main.js` (4 lines:
+  import, bumps init, bumpAmt, update arg), `src/text.js` (Montserrat 500 load job).
 
 ## Measurement loop (carry forward)
 
@@ -56,146 +95,130 @@ mid-ground is placed by the src/scenery.js helper and measured on the original's
   `object gift`; `eval "<js>" --t 2.0` (ONE expression, async IIFE, end with JSON.stringify).
 - In-page pixel reads: after `await window.__film.seek(t,{samples})`, read the #film canvas via
   drawImage into an OffscreenCanvas + getImageData. Frame joins: stills fN/fN+1 + numpy abs diff.
-- `__film.extras` is NOT on the contract; find an extras group by traversing `window.__dbg.scene`
-  and matching `position` to the object's (done in the f165 diagnosis).
-- The T43 strip metric: `python3 out/t43-strip.py shots/still/0560.jpg` (darkest tenth of x0-60,
-  y0-900; limit 65).
+- The T43 strip metric: `python3 out/t43-strip.py shots/still/0560.jpg` (limit 65).
 - NEVER JSON.stringify scene/camera (circular). Object.keys on a Map returns [] - use Array.from.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 
 ## Carry-forward gotchas (still apply)
 
-- **T40 (s256): the banner cloth's position.y is written EVERY frame by the scale loop**
-  (baseY * s for scenery banners, baseY * 1 elsewhere). Any future per-shot cloth height must go
-  through that write or it will leak between shots. The end-of-applyShot position reset loop skips
-  scen names - keep it that way or the helper's place dies again.
-- **T43 stay drift (s254, accepted)**: `stay` reads 1 miss (S16 at 537, cap 2, PASS) where s253 read
-  0. At f537 the EOW window [526,536] closes and the top-row window [537,674] opens (both designed
-  in T39); the probe counts 4 of the changing meshes as visible in both cameras (probe data
-  out/t43-stay-cur.json, probe source out/t43-stay.js). Mechanism unresolved - the tracked feet and
-  world heights do not depend on the lobe profile. If stay ever reaches 2, start there; do NOT
-  "fix" it by moving the windows (they are T39's 536/537 join).
-- **T43 fringe residual (accepted)**: the remake's under-fringe needles read a touch denser and
-  spikier than the original's soft green edge; lobe counts are the task's typed 11/10/9/8/6/5 and
-  the fringe count per layer is T38's formula. Do not thin them without re-reading the T43 text.
-- **T39 residual (s253, accepted)**: the original's f530 shows the 2027 gate's RIGHT post leaning
-  into the frame bottom-right; the remake's post lands just outside that edge (out/s253-pole-530.jpg).
-  Unmeasured extra, not in the done-when; at f541/f550 the remake's posts read right. If you ever
-  "fix" it, re-check f526-f532 AND f541/f550 - moving posts is a shared-model change.
-- **T39 map cloth emissive**: base (0.32,0,0.032) x clothEm (decisions s252). The task's
-  (0.045,0,0.026) renders the cloth near-black in the map light. Do NOT revert without re-checking
-  the `black` gate and the "plain crimson cloths" done-when.
-- **T39 place values must be functions/tracks** (main.js calls `tr(tf0)`); constant places use
-  `() => [x,y,z]`.
-- **T39 map block ORDER**: extras copy `g.position` AFTER the lean shift, and the digit colour runs
-  AFTER `applyGlow(t)`; moving either breaks the join or the colour.
-- **T39 windows**: the top-row trees and the EOW row ride the decor `f` windows; `w.base` is the
-  LEANED matrix - keep it leaned; the EOW firs have NO lean field (upright). S17's frames 555-674
-  are all inside the top-row window [537,674], so S17 keeps them on.
-- **T38 map trees: the shared decor array is wrapped per decorGroup call** - per-shot state lives on
-  the wrapper `e`, never on the entry object `d`. S16's decor is a NEW array (spread) whose entry
-  objects are shared with S17's - entries stay read-only.
-- **T38 lean: the base instance matrix is LEANED** (factor 1).
-- **T37 glints (s248): the fragment's drawn pixel comes from vClip/w; only the glint's world point
-  goes through uLensPV.**
+- **T18e (s257): the names' material colour is (1.55 1.38 0.84), NOT the task's (1.55 1.38 1.05)**
+  - the recipe's blue renders `gold` 10.0 < the gate's 10.5 (ACES desaturates over-driven
+    highlights); 0.84 renders 14.3 vs the original's 14.0-14.1. Do not revert to 1.05 without
+    re-checking the `map` line.
+- **T18e (s257): the star sprite is 64 px tip to tip but the rays taper exp(-al/len*4.5)** - the
+  original's visible spikes span ~35-45 px at f600 (they breathe); fatter rays read as thick bars.
+- **T18e (s257): the furrow band's colour is the GROUND colour copied every frame** (third arg of
+  trail.update); the SECT factors multiply it. The band, ribbons, sparks and rim all discard
+  beyond uEndZ (FURROW_END track) - keep the discard when editing those shaders.
+- **T40 (s256): the banner cloth's position.y is written EVERY frame by the scale loop** (baseY * s
+  for scenery banners). The end-of-applyShot position reset loop skips scen names - keep it.
+- **T43 stay drift (s254, accepted)**: `stay` reads 1 miss (S16 at 537, cap 2). Probe data
+  out/t43-stay-cur.json. Do NOT "fix" by moving the T39 windows.
+- **T43 fringe residual (accepted)**: lobe counts are the task's typed 11/10/9/8/6/5.
+- **T39 residuals (accepted)**: f530 right gate post just outside the remake's frame edge; map
+  cloth emissive base (0.32,0,0.032) x clothEm - do not revert to the task's (0.045,0,0.026).
+- **T39 place values must be functions/tracks**; map block ORDER: extras copy position AFTER the
+  lean shift, digit colour AFTER applyGlow(t).
+- **T38 map trees: per-shot state lives on the wrapper `e`, never on the entry object `d`.**
+- **T37 glints: the fragment's drawn pixel comes from vClip/w; only the glint's world point goes
+  through uLensPV.**
 - **bandSlope's difference quotient is in NOISE CELLS (divide by 0.24), NOT metres.**
-- The STAY probe's `turn` is the MEDIAN azimuth change of tracked tall meshes: NEVER put static tall
-  decor back into a BG shot.
+- The STAY probe's `turn` is the MEDIAN azimuth change of tracked tall meshes: NEVER put static
+  tall decor back into a BG shot.
 - film.mjs `lettering()` crops MY frame at MY label mesh's projected box; keep other geometry out.
-- One-change-at-a-time in the alike loop; a fill floor's HUE tints any albedo on the same material;
-  toneMapped:false decal materials flood their cells at alpha ~1.
-- Under the warm sun (R/G ~1.39) albedos with G/R below ~1.4 render red-brown; needles must be GREEN.
+- One-change-at-a-time in the alike loop; a fill floor's HUE tints any albedo on the same
+  material; toneMapped:false decal materials flood their cells at alpha ~1.
+- Under the warm sun (R/G ~1.39) albedos with G/R below ~1.4 render red-brown; needles must be
+  GREEN.
 - Head solve: scripts/solve-head.mjs FULL + type-head.mjs after ANY head-affecting change.
 - s10.js focusDist+focus pin: ANY head-position change re-blurs every shot without it.
-- Board Euler YXZ; boot toes along board LOCAL Z; the contact line's five underside points use local
-  (0,0.015,0), (+-0.24,0.015,0), (0,0.015,+-0.11).
-- reference/ is UNTRACKED (68M); keys.json frames 720x1280 PORTRAIT; `absent` = [[banner2027,488,496]];
-  frames 141/378 have no keys boxes; 526 only banner2027; sheets reference/shots/Sxx.jpg (S10/S12/
-  S15/S17 a/b); reference/objects/<name>.jpg; reference/frames/NNN.jpg ZERO-PADDED TO THREE DIGITS.
-- lit windows: gift 62-87, snowman 102-119, bauble 142-169, stocking 217-234, bell 284-302, wreath
-  323-339, beanie 380-406, house 423-465, banner2027 508-525, goggles 450-463 - pick UNLIT frames.
+- Board Euler YXZ; boot toes along board LOCAL Z; the contact line's five underside points use
+  local (0,0.015,0), (+-0.24,0.015,0), (0,0.015,+-0.11).
+- reference/ is UNTRACKED (68M); keys.json frames 720x1280 PORTRAIT; `absent` = [[banner2027,488,
+  496]]; frames 141/378 have no keys boxes; 526 only banner2027; sheets reference/shots/Sxx.jpg
+  (S10/S12/S15/S17 a/b); reference/objects/<name>.jpg; reference/frames/NNN.jpg ZERO-PADDED TO
+  THREE DIGITS.
+- lit windows: gift 62-87, snowman 102-119, bauble 142-169, stocking 217-234, bell 284-302,
+  wreath 323-339, beanie 380-406, house 423-465, banner2027 508-525, goggles 450-463 - pick UNLIT
+  frames.
 - Tree model: spruce firTip/quarter/notch pin the CLOSE model; fir albedo #8d918a and rims 2.9 are
-  CLOSE-look gate loads. The skirt's spec numbers are DEVIATED (s240). The map look is used ONLY by
-  the map trees (map-trees.js list + mapEndDecor firs): S01-S15 never read it and the solver does
-  NOT need a re-run for map-look changes.
+  CLOSE-look gate loads. The skirt's spec numbers are DEVIATED (s240). The map look is used ONLY
+  by the map trees (map-trees.js list + mapEndDecor firs): S01-S15 never read it.
 - Stocking cuff luminance + S08 default sun + multiplier 1.4 + knit fill pair load-bearing for
   labels/things; THE CUFF ALBEDO IS PINNED AT #c9b0b6.
 - Wreath/bauble look residuals in decisions s203 (do not reopen bauble band POSITIONS).
-- Greeting/stroke metric is mask AREA / edges; trail lit ribbon: narrow bright + wide DIM saturated pair.
+- Greeting/stroke metric is mask AREA / edges; trail lit ribbon: narrow bright + wide DIM
+  saturated pair.
 - S12's tree group is STATIC in world (userData.static); the S12 HILL turns - keep that split.
-- LIPS/RINGS: keep out of measured groups; frustumCulled=false, receiveShadow=true; ring inner radius
-  from the thing's outline AT LOAD; uv = world xz/800. Rings carry a CLONE of the ground material + a
-  vertex-colour dark line - keep the clone's onBeforeCompile. uShadeCol is a SHARED handle written by
-  setShade(id,col). MOUNDs (T37) work the same way.
+- LIPS/RINGS: keep out of measured groups; frustumCulled=false, receiveShadow=true; ring inner
+  radius from the thing's outline AT LOAD; uv = world xz/800. Rings carry a CLONE of the ground
+  material + a vertex-colour dark line - keep the clone's onBeforeCompile. uShadeCol is a SHARED
+  handle written by setShade(id,col). MOUNDs (T37) work the same way.
 - THE ALIKE GATE IS THE CONTRACT for thing albedos; change ONE thing albedo at a time.
 - ExtrudeGeometry UVs are world x/y: set map.repeat/offset to map a canvas onto a face (gift body).
 - Vertex colours multiply into EVERY look's albedo - compensate per look.
 - The `touch` gate has TWO clauses. Do not "fix" touch by touching tree or rider code.
-- T18g specifics (all verified, do not reopen): JOINED probe inks head RED / body BLUE; `furn` stays
-  in the torso-reparent list; strip() z = surf(q)+off; the lathe is 24-segment faceted - keep ribbon
-  offsets >= 0.003; the neck tube rows order is load-bearing.
+- T18g specifics (all verified, do not reopen): JOINED probe inks head RED / body BLUE; `furn`
+  stays in the torso-reparent list; strip() z = surf(q)+off; the lathe is 24-segment faceted -
+  keep ribbon offsets >= 0.003; the neck tube rows order is load-bearing.
 - Cord material: source C.strap "#b6bcc2" RENDERS as hex #b5bbc0; boot straps share C.strap at
   roughness 0.55, cords at 0.7. Any color filter on jacket furniture must use the RENDERED hex.
 - Skin gate SPOTS are offsets from the T anchor in head-box fractions. In S02 the hood renders the
   jacket's tone by design (T33).
-- Banner extras (posts/balls/mounds) are NOT measured (cloth only); shared by every shot and the map -
-  a change there moves S01/S02/S15/S16/S17 at once. T39's gate tracks touch the shared banner model.
-- shadefill.js: every standard material under a root gets an emissive fill (fillEm saved in userData)
-  and an albedo cut; `fillT: 0` kills the fill (k = ft/lum = 0). A per-shot material override must
-  save and restore that state. Materials with userData.nofill are skipped (line 69).
+- Banner extras (posts/balls/mounds) are NOT measured (cloth only); shared by every shot and the
+  map - a change there moves S01/S02/S15/S16/S17 at once. T39's gate tracks touch the shared
+  banner model.
+- shadefill.js: every standard material under a root gets an emissive fill (fillEm saved in
+  userData) and an albedo cut; `fillT: 0` kills the fill. Materials with userData.nofill are
+  skipped (line 69) - the furrow band carries nofill.
 - GEO_CACHE in tree.js is keyed variant|lightsOut (and map|b) - geometry edits need a page reload.
-- **T40 (s255/s256): the S06 gate's foot pixel is at or above the horizon in the original** (it
-  stands on a far rise); a helper that flattens a capped ray to y 0 hides the gate behind the
-  rider's head at 144/150. The fy0 deviation in scenery.js is the fix - do not revert it.
+- **T40 (s255/s256): the S06 gate's foot pixel is at or above the horizon in the original**; the
+  fy0 deviation in scenery.js is the fix - do not revert it.
 
 ## The solver - scripts/solve-snow.mjs (runs ~52 s, CORRECT)
 
-Re-run it ONLY if a light in S01-S15 changes - T40 touched S06 scenery placement only (no lights),
-so it did NOT need a re-run this session.
+Re-run it ONLY if a light in S01-S15 changes. T18e touched S16/S17 snow shading via uBumpAmt
+(S16/S17 only) - no S01-S15 light changed, so NO re-run was needed this session.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- `out/t40-cloth.py` - the S06 cloth-band mask measurement (args: frame paths; y window 330-560 by
-  default, pass 560 900 for the f165 tail); `out/t40-165-cols.jpg`, `out/t40-165-zoom.jpg` - the
-  f165 original/remake crops; `out/t40-fit.mjs`, `out/t40-fit2.mjs` - the superseded offline fits.
-- `out/t43-strip.py`, `out/t43-stay.js` + `out/t43-stay-cur.json`, `out/s254-cols-560.jpg`,
-  `out/s254-cols-600.jpg`, `out/t37-orig.json`, `out/check-t40-r1.log`, `out/check-t40-r2.log`
-  (67/67), `out/check-t43-final.log` (67/67), `out/check-t39-final.log`, `out/s253-signoff-*.jpg`,
-  `out/s253-pole-530.jpg`, `out/t37stills/`, `out/t38glint/`.
+- `out/t18e-ring.py` - trail ring/groove/glow replica + `gold` metric (args: image paths; first
+  arg "gold" switches mode); `out/t18e-bot-{orig,rem}.jpg`, `out/t18e-star-{orig,rem}.jpg` - the
+  f560 bottom and f600 star crops; `out/check-t18e-base.log` (67/67), `out/check-t18e-r1.log`
+  (1 fail: map gold), `out/check-t18e-r2.log` (67/67).
+- `out/t40-cloth.py`, `out/t43-strip.py`, `out/t43-stay.js` + `out/t43-stay-cur.json`,
+  `out/t37-orig.json`, `out/check-t40-r2.log`, `out/check-t43-final.log`, `out/s253-*`,
+  `out/t37stills/`, `out/t38glint/`.
 
 ## Failed / closed levers (do not retry blind)
 
-- T38 map tree picture width: the contract's `s = W/1.02` vs the original's ~1.6x wider trees -
-  CLOSED; the left-column f560 gap is an accepted residual (decisions s250).
-- T38 fringe droop at 0-20 deg: green starburst rings from above - CLOSED. (T43's -6..48 deg is the
-  task's own range and passes; do not reopen.)
-- T37 s246/s248 glints: both variants CLOSED; the s248 split test is the answer.
-- T35 backdrop: greener SPRIG_COLS + fir lift REVERTED; plump cushion REVERTED; skirt on the shared
-  trng stream closed; x0.72 on BG S09 entries 1/7 is the passing value.
-- s235: T33/T34 code copied from outside was taken back; every line is written from the task texts.
-  (NOTE: Claude's T40/T44 texts are not code - they are measurements and a recipe; the helper in
-  src/scenery.js is written from the recipe, which AGENTS.md allows: "the numbers may be typed into
-  the code".)
-- s229: vertical-only sky gradient cannot give S10's warm/cool split; do NOT reopen the shade SHAPE.
+- T38 map tree picture width: CLOSED; the left-column f560 gap is an accepted residual (s250).
+- T38 fringe droop at 0-20 deg: CLOSED. T37 glints both variants CLOSED.
+- T35 backdrop: greener SPRIG_COLS + fir lift REVERTED; plump cushion REVERTED.
+- s235: T33/T34 code copied from outside was taken back; every line is written from the task
+  texts (the T40/T44/T18e numbers are measurements/recipes, allowed).
+- s229: vertical-only sky gradient cannot give S10's warm/cool split.
 - A STATIC S12 dome; the camera-hung turn track IS the answer (T18h done, dome closed).
-- T34: do not chase S08/S01 per-shot colour with more solver rounds (decisions s238).
+- T34: do not chase S08/S01 per-shot colour with more solver rounds (s238).
 - Unmasked PIL quadrant means LIE for alike cells: use scripts/alike-replica.py.
-- f530 right gate post outside the remake's frame edge: ACCEPTED residual (s253), do not chase.
-- T43 stay 0->1 drift: accepted (s254); the probe data is the starting point, not a fix.
-- **T40 (s255): the per-frame world place TRACK with a free root y (v2 fit) floats the gate's post
-  foot against the sky at f144/150 - CLOSED by Claude ("never at 46 m in the air" / "always stands
-  on the snow"); the scenery helper with the fy0 deviation replaces it.**
-- **T40 (s256): the ~4 px cloth-y residual vs the table and the f165 occlusion sliver are ACCEPTED
-  (decisions s256); do not chase with the table, the shared banner model, the S06 tree row or the
-  rider at 165.**
+- f530 right gate post outside the remake's frame edge: ACCEPTED residual (s253).
+- T43 stay 0->1 drift: accepted (s254).
+- T40: the per-frame world place TRACK floats the gate's post - CLOSED by the scenery helper;
+  the ~4 px cloth-y residual and the f165 occlusion sliver are ACCEPTED (s256).
+- **T18e (s257): the painted furrow's dark side renders ~8 L lighter than the original's shaded
+  wall (ACES) - ACCEPTED, gates pass; do not chase it by darkening the SECT table without
+  re-reading the mapGroove/furrow gates (cap 12 and across x0.5).**
 
 ## Blocked / not to re-prove (carry forward)
 
-- S12 banner2026 f399 (9% off) accepted permanent residual of `behind`. S12 dome residuals ACCEPTED.
-- T15n2 `colour` was blocked on f49 for sessions 158-228; T31 fixed it. Do not re-prove the old f49 blocker.
-- S03 f51 / S04 f114-119 sky-low backdrop misses are azimuth-mixed moments - inside the backdrop budget.
+- S12 banner2026 f399 (9% off) accepted permanent residual of `behind`. S12 dome residuals
+  ACCEPTED.
+- T15n2 `colour` was blocked on f49 for sessions 158-228; T31 fixed it. Do not re-prove.
+- S03 f51 / S04 f114-119 sky-low backdrop misses are azimuth-mixed moments - inside the backdrop
+  budget.
 - T38 left-column f560 gap (y ~120-190): accepted residual (decisions s250).
-- T15t residuals and label-gate gotchas: decisions s200-s203; T29 close s206; T17 music s207; T18
-  review + face fix s208; s210-s241 in decisions.md; s242 = T37 reconnaissance; s246 = T37 closed
-  (67/67); s250 = T38 CODED and closed (67/67); s252 = T39 code COMPLETE; s253 = T39 CLOSED (67/67);
-  s254 = T43 CLOSED (67/67); s255 = T40 PARTIAL; s256 = T40 CLOSED (67/67, out/check-t40-r2.log).
+- T15t residuals and label-gate gotchas: decisions s200-s203; T29 close s206; T17 music s207;
+  T18 review + face fix s208; s210-s241 in decisions.md; s242 = T37 reconnaissance; s246 = T37
+  closed (67/67); s250 = T38 CODED and closed; s252 = T39 code COMPLETE; s253 = T39 CLOSED;
+  s254 = T43 CLOSED; s256 = T40 CLOSED (67/67); s257 = T18e CODED, gates 67/67, rim beads +
+  f522/f541/f640 look left.

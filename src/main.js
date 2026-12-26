@@ -7,7 +7,7 @@ import { buildScene, SNOW_COLOR } from "./scene.js";
 import { makeSky } from "./sky.js";
 import { makeSnow } from "./snow.js";
 import { makeEffects } from "./effects.js";
-import { makeTrail, trailShare } from "./trail.js";
+import { makeTrail, trailShare, MAP_BUMPS } from "./trail.js";
 import { makeGreeting } from "./greeting.js";
 import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_Y, bridgeLegs, unifyRider, aimHands, TROUSER_MG } from "./models/capybara.js";
 import { chestAt, handsAt } from "./riderdata.js";
@@ -83,6 +83,8 @@ window.__fx = effects; // debug handle for the tool's eval
 // is drawn sharp over the defocused map (its own ortho pixel scene, rendered after compose)
 const trail = makeTrail();
 scene.add(trail.group);
+// T18e: the map snow's soft bumps, unprojected with the resting camera in src/trail.js
+MAP_BUMPS.forEach(([x, z, r, k], i) => snowFx.bumps.value[i].set(x, z, r, k));
 const greet = makeGreeting();
 window.__trail = trail; // debug handle for the tool's eval
 
@@ -174,6 +176,8 @@ function applyLight(mod, tf0 = 0) {
   // T37: the lumps and the glints of this shot
   snowFx.lump.value = LUMP[mod.id] ?? 0;
   snowFx.glint.value = GLINT[mod.id] ?? 0;
+  // T18e: the map snow's bumps and faint wave only in S16 and S17
+  snowFx.bumpAmt.value = mod.id === "S16" || mod.id === "S17" ? 1 : 0;
   // T37: the picture-space colour field: this shot's texture and the two keys around tf0
   const fld = SNOW_FIELD[mod.id];
   if (fld) {
@@ -1069,7 +1073,7 @@ function applyShot(mod, t) {
   const bg = backgroundGroup(mod, scene, SNOW_COLOR);
   if (bg) { bg.visible = true; updateBackground(mod, camera, tf0); }
   snowAir.update(t, camera);
-  trail.update(tf0, camera);
+  trail.update(tf0, camera, ground.material.color);
   // T16: the map trees' garlands brighten with the trail's light schedule (the original's
   // tree dots are faint at 560 and strung bright by 618): k lifts the "lit" look's dots from
   // near-dark to full; at 546-554 (share 0) the trees show baubles only, like the original

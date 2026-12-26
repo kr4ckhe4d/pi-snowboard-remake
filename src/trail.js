@@ -1,19 +1,25 @@
-// T16: the closing map's carved trail and its fairy lights. The 181 measured pixels of the
-// groove (src/trailPath.js, read off reference/map.json) are unprojected once onto the snow
-// plane with the resting S17 camera; from there the groove is ordinary world geometry (a
-// ribbon with two ruts, raised berms and crumbly edges) that S15 516-525, S16 and S17 all see.
-// On top of it: an additive lit ribbon that runs down the path on the measured trailLight
-// schedule, warm bulbs and glitter as points, and the eight map names at their measured
-// pixel boxes. Everything is a pure function of time: the randomness is seeded at build time,
-// the animation is uniforms (uShare/uTime) written from t every frame.
+// T16/T18e: the closing map's trail. The 181 measured pixels of the groove (src/trailPath.js,
+// read off reference/map.json) are unprojected once onto the snow plane with the resting S17
+// camera; from there the trail is ordinary world geometry that S15 516-525, S16 and S17 all see.
+// T18e replaced the old two-humped rut with what the original shows: a PAINTED flat band on the
+// snow (y 0.012) whose vertex colours follow the light - the section lies across the band, its
+// negative side always the side the sun comes from (horizontal direction to the sun
+// (-0.953, 0.304)), dark on the sun side (the rut's sun-facing wall looks into the shade), bright
+// on the far shoulder. On top of it: three additive light ribbons down the path on the measured
+// trailLight schedule, 2100 sparks, the ten soft stars under the names, and the eight map names
+// in thin Montserrat with a blurred glow. Everything is a pure function of time: the randomness
+// is seeded at build time, the animation is uniforms (uShare/uTime/uFrame/uEndZ) written from t
+// every frame.
 import * as THREE from "three";
 import { TRAIL_PX } from "./trailPath.js";
 import { makeRng } from "./rng.js";
-import { FONT_NAME } from "./text.js";
+import { FONT_SANS } from "./text.js";
 
 const W = 720, H = 1280;
 // the resting map camera (S17, and where S16 ends): pos/look/fov from src/shots/s17.js
 const CAM_POS = [0, 22.15, 26.5], CAM_LOOK = [0, 12.83, 22.88], CAM_FOV = 40.85;
+// horizontal direction TOWARDS the sun (x, z), from S16/S17's sunPos (-9.4, 6.4, 3.0)
+const SUN_H = [-0.953, 0.304];
 // share of the trail lit, per frame (reference/map.json trailLight), linear between keys
 const TRAIL_LIGHT = [
   [557, 0], [559, 0.028], [561, 0.033], [563, 0.078], [565, 0.089], [567, 0.144],
@@ -33,6 +39,21 @@ const LABELS = [
   { text: "Qwen4-35B-A3B", box: [410, 810, 587, 834], from: 608, to: 612 },
 ];
 const FADE_OUT = [628, 634];
+// T18e: the ten soft stars - x y in the resting picture and the frame they appear (over 4 frames)
+const STARS = [
+  [262, 247, 562], [469, 340, 570], [190, 420, 578], [469, 501, 584], [162, 584, 590],
+  [232, 583, 592], [504, 676, 599], [163, 710, 605], [247, 763, 607], [470, 860, 612],
+];
+// T18e: the soft bumps of the map snow - x y radius in pixels of the resting picture and k
+const BUMPS_PX = [
+  [500, 212, 22, 0.22], [516, 365, 24, 0.24], [404, 478, 28, 0.14], [203, 956, 26, 0.75],
+  [232, 962, 20, 0.45], [256, 958, 22, 0.35], [214, 1002, 20, 0.25], [470, 165, 26, 0.10],
+  [570, 1040, 40, 0.10], [330, 1180, 46, 0.08], [150, 1190, 40, 0.10], [450, 1130, 40, 0.09],
+];
+// T18e: the furrow's straight piece is lengthened 4.6 towards the camera and its near end is
+// clipped per frame (nothing is drawn beyond that z); at rest the furrow ends at the gate
+const FURROW_END = [[507, 28.4], [537, 28.4], [541, 25.9], [546, 24.4], [550, 24.15], [674, 24.15]];
+const HW_STRAIGHT = 0.145, HW_WIND = 0.062;
 
 export function trailShare(tf) {
   if (tf <= TRAIL_LIGHT[0][0]) return 0;
@@ -47,22 +68,40 @@ export function trailShare(tf) {
   return 1;
 }
 
+function furrowEnd(tf) {
+  const T = FURROW_END;
+  if (tf <= T[0][0]) return T[0][1];
+  for (let i = 1; i < T.length; i++) {
+    if (tf <= T[i][0]) {
+      const [f0, z0] = T[i - 1], [f1, z1] = T[i];
+      return z0 + ((tf - f0) / (f1 - f0)) * (z1 - z0);
+    }
+  }
+  return T[T.length - 1][1];
+}
+
 const smooth01 = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
 // ---- the path: unproject the 181 pixels onto y = 0, Catmull-Rom smooth, resample at 0.1 m
-function buildPath() {
+function restCamera() {
   const cam = new THREE.PerspectiveCamera(CAM_FOV, W / H, 0.1, 600);
   cam.position.set(...CAM_POS);
   cam.up.set(0, 1, 0);
   cam.lookAt(...CAM_LOOK);
   cam.updateMatrixWorld(true);
   cam.updateProjectionMatrix();
+  return cam;
+}
+function unprojectSnow(cam, px, py) {
   const v = new THREE.Vector3();
-  const pts = TRAIL_PX.map(([px, py]) => {
-    v.set((px / W) * 2 - 1, 1 - (py / H) * 2, 0.5).unproject(cam).sub(cam.position).normalize();
-    const t = -cam.position.y / v.y;
-    return new THREE.Vector3(cam.position.x + v.x * t, 0, cam.position.z + v.z * t);
-  });
+  v.set((px / W) * 2 - 1, 1 - (py / H) * 2, 0.5).unproject(cam).sub(cam.position).normalize();
+  const t = -cam.position.y / v.y;
+  return new THREE.Vector3(cam.position.x + v.x * t, 0, cam.position.z + v.z * t);
+}
+
+function buildPath() {
+  const cam = restCamera();
+  const pts = TRAIL_PX.map(([px, py]) => unprojectSnow(cam, px, py));
   // Catmull-Rom through the points, 12 sub-steps per segment
   const dense = [];
   const at = i => pts[Math.max(0, Math.min(pts.length - 1, i))];
@@ -78,7 +117,7 @@ function buildPath() {
     }
   }
   dense.push(pts[pts.length - 1].clone());
-  // resample at ~0.1 m with the arc fraction kept per sample
+  // resample at ~0.1 m
   const out = [dense[0].clone()];
   let carry = 0;
   const STEP = 0.1;
@@ -95,93 +134,107 @@ function buildPath() {
     }
     carry += seg;
   }
+  // T18e: the straight piece in front of the bend by the 2027 gate - walk back from the end
+  // while the direction keeps the end's; the first real turn is the bend
+  const dirEnd = Math.atan2(out[out.length - 1].z - out[out.length - 2].z, out[out.length - 1].x - out[out.length - 2].x);
+  let straight = out.length - 1;
+  for (let i = out.length - 1; i > 1; i--) {
+    const a = Math.atan2(out[i].z - out[i - 1].z, out[i].x - out[i - 1].x);
+    let d = Math.abs(a - dirEnd) % (Math.PI * 2);
+    if (d > Math.PI) d = Math.PI * 2 - d;
+    if (d > 0.3) { straight = i + 1; break; }
+  }
   const total = out.reduce((s, p, i) => s + (i ? p.distanceTo(out[i - 1]) : 0), 0);
-  return { pts: out, total };
+  return { pts: out, total, straight };
 }
 
-// ---- cross-section of the groove (T15r1): the original's furrow at the low S16 cameras is a
-// dark shadowed wall on the picture-left and a bright sunlit wall on the right with crumbly
-// berms outside (reference 526); the sun stands at -x (screen-left at these cameras), so the
-// wall whose normal faces +x (the -x side, lateral a > 0) is the unlit dark one. ~0.3 m wide
-// (0.5 read as a fat pipe at 2 m; the old 0.115 m berms with +-0.05 crest noise read as white
-// fins at f526). All heights >= 0 so nothing sinks under the opaque snow plane
-const HALF_PROF = [
-  [0.0, 0.012], [0.02, 0.008], [0.04, 0.01], [0.06, 0.02], [0.08, 0.034],
-  [0.1, 0.045], [0.12, 0.04], [0.14, 0.028], [0.16, 0.012],
-];
-const PROF = [];
-for (let i = HALF_PROF.length - 1; i > 0; i--) PROF.push([-HALF_PROF[i][0], HALF_PROF[i][1]]);
-for (const [a, h] of HALF_PROF) PROF.push([a, h]);
-// vertex colour per column: the ruts read a touch darker and bluer, the berms white snow
-// vertex colors are MULTIPLIERS on the groove base, which is the field snow albedo (#ded5d7):
-// the first pass used a white base at 1.08-1.3 and the groove read as a 48%-brighter white
-// tube instead of a carved line. The ruts go blue-dark so the low sun shades them
-function profColor(a) {
-  // T15r1: asymmetric like the section - the unlit left wall (a > 0) a touch blue-dark, the
-  // sunlit right shoulder (a < 0) a hair brighter than the field, berms at the field albedo.
-  // The old symmetric blue-dark ruts read 22 L below the snow at map distance (the map gate
-  // wants <= 12, the original's line is 6); the far mix in onBeforeCompile washes to field.
-  if (a > 0.035) return [0.8, 0.83, 0.95]; // left wall: unlit, blue-dark
-  if (a > -0.03) return [0.93, 0.94, 1.0]; // floor: in its own shade
-  if (a > -0.11) return [1.04, 1.03, 1.0]; // right shoulder: sunlit
-  return [1.0, 1.0, 1.02]; // berms: field snow
-}
-
-// the groove path continues past the last trail pixel straight along +z (T15r1): the original's
-// furrow below the 2027 banner (f526-540) is a straight line parallel to the banner face, at a
-// constant world x; the measured end tangent of the unprojected trail is diagonal at grazing
-// angles and sent the extension curving off to the right (furrow miss at f530/f534)
+// the groove path continues past the last trail pixel straight along +z (T15r1, T18e: +4.6)
 function extendPath(path, len) {
   const pts = path.pts.map(p => p.clone());
   const b = pts[pts.length - 1];
   for (let d = 0.1; d <= len; d += 0.1) pts.push(new THREE.Vector3(b.x, 0, b.z + d));
-  return { pts, total: path.total + len };
+  return { pts, total: path.total + len, straight: path.straight };
 }
 
-function buildGroove(path) {
-  const { pts } = path;
-  const N = pts.length, C = PROF.length;
-  const rng = makeRng(1616);
-  // crumbly edges as CORRELATED noise (T15f session 105): control points every CTRL samples
-  // (0.8 m), smoothstep-interpolated. The old per-sample independent jitter made the berm
-  // crests a 10 cm sawtooth; at the S15 point-blank views (511-525) the crests read as a row
-  // of white fins in the snow. Correlated noise keeps the crumbly banks at map distance and a
-  // soft edge up close.
-  const CTRL = 8;
-  const tabL = [], tabB = [];
-  for (let i = 0; i <= Math.ceil(N / CTRL) + 1; i++) {
-    tabL.push((rng.next() - 0.5) * 0.022);
-    tabB.push((rng.next() - 0.5) * 0.016);
+// ---- T18e: the painted section. Share of the half width -> factor on the snow colour. The
+// negative side is the side the sun comes from; its wall looks into the shade, the far shoulder
+// catches the light. Outside the band the snow colour returns to 1.
+const SECT = [
+  [-1.6, 1, 1, 1], [-1.45, 1, 1, 1], [-1.08, 1.10, 1.12, 1.05], [-0.94, 0.84, 0.87, 0.92],
+  [-0.72, 0.48, 0.52, 0.66], [-0.50, 0.25, 0.345, 0.49], [-0.24, 0.25, 0.345, 0.49],
+  [-0.07, 0.50, 0.54, 0.68], [0.02, 1, 1, 0.98], [0.11, 1.42, 1.44, 1.26], [0.42, 1.45, 1.47, 1.28],
+  [0.52, 0.95, 0.96, 0.97], [0.63, 0.70, 0.73, 0.83], [0.86, 0.74, 0.77, 0.86], [1.0, 0.92, 0.93, 0.97],
+  [1.22, 1.05, 1.05, 1.02], [1.6, 1, 1, 1],
+];
+function sectAt(p) {
+  if (p <= SECT[0][0]) return [1, 1, 1];
+  for (let i = 1; i < SECT.length; i++) {
+    if (p <= SECT[i][0]) {
+      const [p0, r0, g0, b0] = SECT[i - 1], [p1, r1, g1, b1] = SECT[i];
+      const t = (p - p0) / (p1 - p0);
+      return [r0 + (r1 - r0) * t, g0 + (g1 - g0) * t, b0 + (b1 - b0) * t];
+    }
   }
-  const noiseAt = (tab, i) => {
+  return [1, 1, 1];
+}
+// the section at one sample: sb = 0 on the windings (the dark factors go only 0.62 of the way,
+// the bright ones 0.35), 1 on the straight piece; `along` = |tangent . sunDir| - where the band
+// runs along the light only a faint line is left (0.90 inside, 1.02 outside), in between a
+// smooth mix
+function sectionColor(p, along, sb, out) {
+  const t = sectAt(p);
+  const m = along * along * (3 - 2 * along);
+  const faintIn = 0.90, faintOut = 1.02;
+  const fo = faintIn + (faintOut - faintIn) * smooth01((Math.abs(p) - 0.85) / 0.3);
+  for (let c = 0; c < 3; c++) {
+    const f = t[c];
+    const w = f < 1 ? 1 + (f - 1) * 0.62 : 1 + (f - 1) * 0.35;
+    const v = w + (f - w) * sb;
+    out[c] = v + (fo - v) * m;
+  }
+  return out;
+}
+
+// T18e: the furrow - a flat painted band on the snow at y 0.012, vertex colours following the
+// light; both edges wander by 0.13 of the half width
+function buildFurrow(path) {
+  const { pts, straight } = path;
+  const N = pts.length;
+  const rng = makeRng(20260);
+  // correlated wander (control points every 6 samples, smoothstep)
+  const CTRL = 6;
+  const tab = [];
+  for (let i = 0; i <= Math.ceil(N / CTRL) + 1; i++) tab.push(rng.next() * 2 - 1);
+  const wander = i => {
     const x = i / CTRL, i0 = Math.floor(x), f = x - i0, s = f * f * (3 - 2 * f);
     return tab[i0] * (1 - s) + tab[i0 + 1] * s;
   };
+  const C = SECT.length;
   const pos = new Float32Array(N * C * 3), col = new Float32Array(N * C * 3);
   const idx = [];
+  const cc = [0, 0, 0];
   for (let i = 0; i < N; i++) {
     const a0 = pts[Math.max(0, i - 1)], a1 = pts[Math.min(N - 1, i + 1)];
     let tx = a1.x - a0.x, tz = a1.z - a0.z;
     const tl = Math.hypot(tx, tz) || 1e-6;
     tx /= tl; tz /= tl;
     const px = -tz, pz = tx; // lateral
-    // crumbly edges: smooth lateral shift (wavy banks) and smooth noise on the berm crests
-    const lj = noiseAt(tabL, i);
-    const bj = noiseAt(tabB, i);
+    const along = Math.abs(tx * SUN_H[0] + tz * SUN_H[1]);
+    // straight-piece share: blend over the last few samples before the bend
+    const sb = smooth01((i - (straight - 3)) / 6);
+    const hw = HW_WIND + (HW_STRAIGHT - HW_WIND) * sb;
+    const w = 0.13 * wander(i);
     for (let c = 0; c < C; c++) {
-      const [a0f, h0] = PROF[c];
-      const wE = Math.min(1, Math.max(0, (Math.abs(a0f) - 0.08) / 0.08));
-      const a = a0f + lj * wE;
-      const h = h0 + (Math.abs(a0f) >= 0.12 ? bj : 0);
+      const p = SECT[c][0];
       const o = (i * C + c) * 3;
-      pos[o] = pts[i].x + px * a;
-      pos[o + 1] = h;
-      pos[o + 2] = pts[i].z + pz * a;
-      const [r, g, b] = profColor(a0f);
-      col[o] = r; col[o + 1] = g; col[o + 2] = b;
+      pos[o] = pts[i].x + px * (p + w) * hw;
+      pos[o + 1] = 0.012;
+      pos[o + 2] = pts[i].z + pz * (p + w) * hw;
+      sectionColor(p, along, sb, cc);
+      col[o] = cc[0]; col[o + 1] = cc[1]; col[o + 2] = cc[2];
     }
     // wound counter-clockwise seen from ABOVE (the map cameras look down on it): the other
-    // winding made the whole groove a backface and culled it out of the picture
+    // winding made the whole band a backface and culled it out of the picture
     if (i < N - 1) for (let c = 0; c < C - 1; c++) {
       const r0 = i * C + c, r1 = (i + 1) * C + c;
       idx.push(r0, r0 + 1, r1, r1, r0 + 1, r1 + 1);
@@ -192,37 +245,132 @@ function buildGroove(path) {
   g.setAttribute("color", new THREE.BufferAttribute(col, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
-  // the groove is snow: no shade fill (T15d)
-  const m = new THREE.MeshStandardMaterial({ color: "#ded5d7", vertexColors: true, roughness: 0.95, userData: { nofill: true } });
-  // T15f: at map distance (vD 22-27 m) the rut/berm vertex colours read as the original's
-  // carved line; at the S15 close views (518-525, vD < 8 m) the same colours read as a deep
-  // blue wave, where the original's furrow is a smooth channel with a soft shade side. Mix
-  // towards a soft grey-blue by view depth: surgical, the map look is untouched.
-  m.onBeforeCompile = (sh) => {
+  // the furrow is snow: no shade fill; DoubleSide so a winding slip can never navy it out
+  const m = new THREE.MeshStandardMaterial({
+    color: "#d8cccc", vertexColors: true, roughness: 0.95,
+    side: THREE.DoubleSide, userData: { nofill: true },
+  });
+  // the near end is clipped per frame (nothing drawn beyond uEndZ)
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uEndZ = { value: 28.4 };
     sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying float vD;")
-      .replace("#include <project_vertex>", "#include <project_vertex>\nvD = -mvPosition.z;");
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos = (modelMatrix * vec4(position, 1.0)).xyz;");
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying float vD;")
-      .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.871, 0.835, 0.843), smoothstep(13.0, 20.0, vD) * 0.85);");
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nuniform float uEndZ;")
+      .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (vWPos.z > uEndZ) discard;");
+    m.userData.shader = sh;
   };
   const mesh = new THREE.Mesh(g, m);
   mesh.receiveShadow = true;
   mesh.castShadow = false;
   mesh.frustumCulled = false;
+  mesh.userData.endZ = 28.4;
   return mesh;
+}
+
+// ---- T18e: the rough rim - small lumps of snow at 0.93-1.17 of the half width on both sides of
+// the straight piece, evenly spread along it, and crumbs further out (up to 3 half widths, most
+// of them near). Shown from f519 to f539 only.
+function lumpTex() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 32;
+  const g = c.getContext("2d");
+  const gr = g.createRadialGradient(16, 16, 2, 16, 16, 16);
+  gr.addColorStop(0, "rgba(255,255,255,1)");
+  gr.addColorStop(0.6, "rgba(255,255,255,0.75)");
+  gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 32, 32);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const LUMP_VERT = `
+attribute float aSize;
+uniform float uFocal;
+varying vec3 vWPos;
+void main() {
+  vWPos = position;
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  gl_PointSize = clamp(uFocal * aSize / max(0.1, -mv.z), 0.0, 96.0);
+  gl_Position = projectionMatrix * mv;
+}
+`;
+const LUMP_FRAG = `
+uniform vec3 uColor; uniform float uOpacity; uniform float uEndZ;
+varying vec3 vWPos;
+void main() {
+  if (vWPos.z > uEndZ) discard;
+  float r = length(gl_PointCoord - 0.5) * 2.0;
+  float a = (1.0 - smoothstep(0.35, 1.0, r)) * uOpacity;
+  if (a < 0.004) discard;
+  gl_FragColor = vec4(uColor * a, 1.0);
+}
+`;
+
+function buildRim(path) {
+  const { pts, straight } = path;
+  const sub = pts.slice(Math.max(0, straight - 3));
+  // arc length along the straight piece for the even spread
+  const cum = [0];
+  for (let i = 1; i < sub.length; i++) cum.push(cum[i - 1] + sub[i].distanceTo(sub[i - 1]));
+  const at = u => {
+    const d = u * cum[cum.length - 1];
+    let i = 1;
+    while (i < cum.length - 1 && cum[i] < d) i++;
+    const t = (d - cum[i - 1]) / Math.max(1e-6, cum[i] - cum[i - 1]);
+    return [sub[i - 1].x + (sub[i].x - sub[i - 1].x) * t, sub[i - 1].z + (sub[i].z - sub[i - 1].z) * t,
+      sub[i].x - sub[i - 1].x, sub[i].z - sub[i - 1].z];
+  };
+  const rng = makeRng(5600);
+  const mk = (n, lo, hi, sizeLo, sizeHi, nearBias) => {
+    const P = [], SZ = [];
+    for (let j = 0; j < n; j++) {
+      const u = nearBias ? Math.pow(rng.next(), 1.6) : rng.next();
+      const side = rng.next() < 0.5 ? -1 : 1;
+      const lat = side * (lo + (hi - lo) * rng.next()) * HW_STRAIGHT;
+      const [x, z, dx, dz] = at(u);
+      const tl = Math.hypot(dx, dz) || 1e-6;
+      P.push(x - (dz / tl) * lat, 0.02, z + (dx / tl) * lat);
+      SZ.push(sizeLo + (sizeHi - sizeLo) * rng.next() * rng.next());
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
+    g.setAttribute("aSize", new THREE.Float32BufferAttribute(SZ, 1));
+    const mat = new THREE.ShaderMaterial({
+      vertexShader: LUMP_VERT, fragmentShader: LUMP_FRAG,
+      uniforms: {
+        uFocal: { value: 1718 }, uColor: { value: new THREE.Color(1.0, 0.975, 0.955) },
+        uOpacity: { value: 0 }, uEndZ: { value: 28.4 },
+      },
+      transparent: true, depthWrite: false,
+    });
+    const pts2 = new THREE.Points(g, mat);
+    pts2.frustumCulled = false;
+    return pts2;
+  };
+  // 5600 lumps at 0.93-1.17 of the half width, most of them small; 900 crumbs further out
+  const rim = mk(5600, 0.93, 1.17, 0.007, 0.023, false);
+  const crumbs = mk(900, 1.25, 3.0, 0.004, 0.014, true);
+  return { rim, crumbs };
 }
 
 // ---- the additive lit ribbon (core + wide glow), lit where aS < uShare
 const LIT_VERT = `
 attribute float aS; attribute float aSide;
-varying float vS; varying float vSide;
-void main() { vS = aS; vSide = aSide; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+varying float vS; varying float vSide; varying vec3 vWPos;
+void main() {
+  vS = aS; vSide = aSide; vWPos = position;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
 `;
 const LIT_FRAG = `
-uniform float uShare; uniform vec3 uColor; uniform float uFall;
-varying float vS; varying float vSide;
+uniform float uShare; uniform vec3 uColor; uniform float uFall; uniform float uEndZ;
+varying float vS; varying float vSide; varying vec3 vWPos;
 void main() {
+  if (vWPos.z > uEndZ) discard;
   float lit = 1.0 - smoothstep(uShare - 0.03, uShare + 0.03, vS);
   float fall = max(0.0, 1.0 - abs(vSide));
   float a = lit * pow(fall, uFall);
@@ -268,6 +416,7 @@ function litRibbon(path, halfW, y, color, fall, order) {
       uShare: { value: 0 },
       uColor: { value: new THREE.Color(...color) },
       uFall: { value: fall },
+      uEndZ: { value: 28.4 },
     },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
   });
@@ -277,12 +426,13 @@ function litRibbon(path, halfW, y, color, fall, order) {
   return mesh;
 }
 
-// ---- points (bulbs, glitter): size in metres through the live focal, alpha from aS/uShare
+// ---- points (sparks): size in metres through the live focal, alpha from aS/uShare
 const PT_VERT = (alphaExpr) => `
 attribute float aS; attribute float aPhase; attribute float aSize;
-uniform float uShare; uniform float uTime; uniform float uFocal;
-varying float vA;
+uniform float uShare; uniform float uTime; uniform float uFocal; uniform float uEndZ;
+varying float vA; varying vec3 vWPos;
 void main() {
+  vWPos = position;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   float lit = 1.0 - smoothstep(uShare - 0.03, uShare + 0.03, aS);
   vA = lit * (${alphaExpr});
@@ -291,25 +441,11 @@ void main() {
 }
 `;
 const PT_FRAG = `
-uniform vec3 uColor; varying float vA;
+uniform vec3 uColor; uniform float uEndZ; varying float vA; varying vec3 vWPos;
 void main() {
+  if (vWPos.z > uEndZ) discard;
   float r = length(gl_PointCoord - 0.5) * 2.0;
   float a = (1.0 - smoothstep(0.25, 1.0, r)) * vA;
-  if (a < 0.004) discard;
-  gl_FragColor = vec4(uColor * a, 1.0);
-}
-`;
-// the original's lit trail carries four-point star flares (reference 576-618): a round
-// sprite cannot read as a star, so the star cloud uses its own cross-flare fragment
-const STAR_FRAG = `
-uniform vec3 uColor; varying float vA;
-void main() {
-  vec2 p = (gl_PointCoord - 0.5) * 2.0;
-  float r = length(p);
-  float core = exp(-r * 5.0);
-  float flare = exp(-abs(p.x) * 9.0) * exp(-abs(p.y) * 2.2)
-              + exp(-abs(p.y) * 9.0) * exp(-abs(p.x) * 2.2);
-  float a = (core + 0.8 * flare) * vA;
   if (a < 0.004) discard;
   gl_FragColor = vec4(uColor * a, 1.0);
 }
@@ -325,6 +461,7 @@ function pointCloud(positions, aS, aPhase, aSize, color, alphaExpr, order) {
     vertexShader: PT_VERT(alphaExpr), fragmentShader: PT_FRAG,
     uniforms: {
       uShare: { value: 0 }, uTime: { value: 0 }, uFocal: { value: 1719 },
+      uEndZ: { value: 28.4 },
       uColor: { value: new THREE.Color(...color) },
     },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
@@ -335,119 +472,153 @@ function pointCloud(positions, aS, aPhase, aSize, color, alphaExpr, order) {
   return pts;
 }
 
-function buildBulbs(path) {
+// T18e: 2100 sparks close to the light. 78 of 100 at 0.02 + 0.20 r^1.3 from its middle, the
+// others at 0.2 + 0.55 r^1.5, left and right, y 0.04; 12 of 100 of them bigger
+function buildSparks(path) {
   const { pts } = path;
   const P = [], S = [], PH = [], SZ = [];
-  const rng = makeRng(4545);
-  for (let i = 0; i < pts.length; i += 3) { // every ~0.3 m
-    P.push(pts[i].x, 0.1, pts[i].z);
-    S.push(i / (pts.length - 1));
-    PH.push(rng.next() * Math.PI * 2);
-    SZ.push(0.1 * (0.9 + 0.2 * rng.next()));
-  }
-  return pointCloud(P, S, PH, SZ, [2.8, 2.2, 1.5], "0.7 + 0.3 * sin(uTime * 6.0 + aPhase)", 4);
-}
-
-function buildStars(path) {
-  const { pts } = path;
-  const P = [], S = [], PH = [], SZ = [];
-  const rng = makeRng(3131);
-  for (let i = 0; i < 64; i++) {
+  const rng = makeRng(2100);
+  for (let i = 0; i < 2100; i++) {
     const s = rng.next();
     const idx = Math.min(pts.length - 1, Math.round(s * (pts.length - 1)));
+    const near = rng.next() < 0.78;
+    const r = rng.next();
+    const d = near ? 0.02 + 0.20 * Math.pow(r, 1.3) : 0.2 + 0.55 * Math.pow(r, 1.5);
     const a0 = pts[Math.max(0, idx - 1)], a1 = pts[Math.min(pts.length - 1, idx + 1)];
     let tx = a1.x - a0.x, tz = a1.z - a0.z;
     const tl = Math.hypot(tx, tz) || 1e-6;
     tx /= tl; tz /= tl;
-    const lat = (rng.next() - 0.5) * 0.9;
-    P.push(pts[idx].x - tz * lat, 0.12 + rng.next() * 0.1, pts[idx].z + tx * lat);
+    const side = rng.next() < 0.5 ? -1 : 1;
+    const lat = side * d;
+    P.push(pts[idx].x - tz * lat, 0.04, pts[idx].z + tx * lat);
     S.push(s);
     PH.push(rng.next() * Math.PI * 2);
-    SZ.push(0.22 + rng.next() * 0.1);
+    const big = rng.next() < 0.12;
+    SZ.push(big ? 0.075 + 0.03 * rng.next() : 0.028 + 0.035 * rng.next());
+  }
+  return pointCloud(P, S, PH, SZ, [2.7, 1.9, 1.25],
+    "0.45 + 0.55 * pow(max(0.0, sin(3.0 * uTime + aPhase)), 2.0)", 4);
+}
+
+// ---- T18e: the ten stars. Eight thin rays, four long and four short (0.65), over a round glow
+// of 0.7 of the length; rgb(255 255 205) in the middle to rgb(240 225 130), added x (1.9 1.75
+// 1.0); size and strength breathe 0.72 + 0.28 sin(0.45 f + phase)
+const STAR_VERT = `
+attribute float aFrom; attribute float aPhase; attribute float aSize;
+uniform float uFrame; uniform float uFocal;
+varying float vA;
+void main() {
+  float appear = smoothstep(0.0, 4.0, uFrame - aFrom);
+  float fade = 1.0 - smoothstep(628.0, 634.0, uFrame);
+  float breath = 0.72 + 0.28 * sin(0.45 * uFrame + aPhase);
+  vA = appear * fade * breath;
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  gl_PointSize = uFocal * aSize * breath / max(0.1, -mv.z);
+  gl_Position = projectionMatrix * mv;
+}
+`;
+const STAR_FRAG = `
+uniform vec3 uColor; varying float vA;
+void main() {
+  vec2 p = (gl_PointCoord - 0.5) * 2.0;
+  float r = length(p);
+  if (r > 1.0 || vA < 0.004) discard;
+  float glow = exp(-r * 5.0);
+  float rays = 0.0;
+  for (int i = 0; i < 8; i++) {
+    float ang = float(i) * 0.7853981634;
+    float len = mod(float(i), 2.0) < 0.5 ? 1.0 : 0.65;
+    vec2 d = vec2(cos(ang), sin(ang));
+    float al = abs(dot(p, d)), pe = abs(dot(p, vec2(-d.y, d.x)));
+    rays += exp(-pe * pe * 120.0) * exp(-al / len * 4.5);
+  }
+  vec3 c = mix(vec3(1.0, 1.0, 0.80), vec3(0.94, 0.88, 0.51), smoothstep(0.0, 0.9, r));
+  float a = (glow * 0.4 + exp(-r * 9.0) * 0.5 + rays * 0.8) * vA;
+  if (a < 0.004) discard;
+  gl_FragColor = vec4(uColor * c * a, 1.0);
+}
+`;
+
+function buildStars() {
+  const cam = restCamera();
+  const focal = (H / 2) / Math.tan((CAM_FOV * Math.PI) / 360);
+  const P = [], FR = [], PH = [], SZ = [];
+  const rng = makeRng(6120);
+  for (const [x, y, f] of STARS) {
+    const w = unprojectSnow(cam, x, y);
+    const dist = Math.hypot(w.x - CAM_POS[0], w.y - CAM_POS[1], w.z - CAM_POS[2]);
+    P.push(w.x, 0.06, w.z);
+    FR.push(f);
+    PH.push(rng.next() * Math.PI * 2);
+    SZ.push(64 * dist / focal); // 64 pixels tip to tip in the resting picture
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
-  g.setAttribute("aS", new THREE.Float32BufferAttribute(S, 1));
+  g.setAttribute("aFrom", new THREE.Float32BufferAttribute(FR, 1));
   g.setAttribute("aPhase", new THREE.Float32BufferAttribute(PH, 1));
   g.setAttribute("aSize", new THREE.Float32BufferAttribute(SZ, 1));
   const mat = new THREE.ShaderMaterial({
-    vertexShader: PT_VERT("pow(max(0.0, sin(uTime * 2.2 + aPhase)), 6.0)"), fragmentShader: STAR_FRAG,
-    uniforms: {
-      uShare: { value: 0 }, uTime: { value: 0 }, uFocal: { value: 1719 },
-      uColor: { value: new THREE.Color(3.2, 2.6, 1.8) },
-    },
+    vertexShader: STAR_VERT, fragmentShader: STAR_FRAG,
+    uniforms: { uFrame: { value: 0 }, uFocal: { value: 1719 }, uColor: { value: new THREE.Color(1.9, 1.75, 1.0) } },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   });
-  const pts2 = new THREE.Points(g, mat);
-  pts2.frustumCulled = false;
-  pts2.renderOrder = 4;
-  return pts2;
+  const pts = new THREE.Points(g, mat);
+  pts.frustumCulled = false;
+  pts.renderOrder = 5;
+  return pts;
 }
 
-function buildGlitter(path) {
-  const { pts } = path;
-  const P = [], S = [], PH = [], SZ = [];
-  const rng = makeRng(9090);
-  for (let i = 0; i < 700; i++) {
-    const s = rng.next();
-    const idx = Math.min(pts.length - 1, Math.round(s * (pts.length - 1)));
-    const a0 = pts[Math.max(0, idx - 1)], a1 = pts[Math.min(pts.length - 1, idx + 1)];
-    let tx = a1.x - a0.x, tz = a1.z - a0.z;
-    const tl = Math.hypot(tx, tz) || 1e-6;
-    tx /= tl; tz /= tl;
-    // lateral gaussian (sum of two uniforms), clamped to the berm width
-    let lat = (rng.next() + rng.next() - 1) * 0.6;
-    lat = Math.max(-0.8, Math.min(0.8, lat));
-    const y = 0.03 + rng.next() * 0.15;
-    P.push(pts[idx].x - tz * lat, y, pts[idx].z + tx * lat);
-    S.push(s);
-    PH.push(rng.next() * Math.PI * 2);
-    const big = rng.next() < 0.08;
-    SZ.push(big ? 0.09 : 0.02 + rng.next() * 0.03);
-  }
-  return pointCloud(P, S, PH, SZ, [2.0, 1.7, 1.35],
-    "0.35 + 0.65 * pow(max(0.0, sin(uTime * 3.0 + aPhase)), 3.0)", 4);
-}
-
-// ---- the eight map names: a camera-facing plane standing 0.3 m above the snow on the ray
-// through the measured box centre, sized so the ink lands exactly on the box
+// ---- T18e: the eight map names in thin Montserrat (weight 500) with the same letters blurred
+// as a glow; the letters without the glow fill the box, the plane grows by the glow's margin
 function labelTexture(text) {
-  const cv = document.createElement("canvas");
-  const g = cv.getContext("2d");
-  g.font = `600 96px ${FONT_NAME}`;
-  const w = Math.ceil(g.measureText(text).width) + 24;
-  cv.width = w; cv.height = 160;
-  const g2 = cv.getContext("2d");
-  g2.font = `600 96px ${FONT_NAME}`;
-  g2.textAlign = "center"; g2.textBaseline = "middle";
-  g2.fillStyle = "#ffeed2";
-  g2.fillText(text, cv.width / 2, cv.height / 2 + 4);
-  // crop to the ink so the plane's ink fills the box
-  const d = g2.getImageData(0, 0, cv.width, cv.height).data;
-  let x1 = cv.width, y1 = cv.height, x2 = 0, y2 = 0;
-  for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) {
-    if (d[(y * cv.width + x) * 4 + 3] > 8) { if (x < x1) x1 = x; if (x > x2) x2 = x; if (y < y1) y1 = y; if (y > y2) y2 = y; }
+  const font = `500 96px ${FONT_SANS}`;
+  const m = document.createElement("canvas").getContext("2d");
+  m.font = font;
+  const tw = Math.ceil(m.measureText(text).width);
+  const N = 17;          // blur radius: a quarter of the letter height (cap ~0.7 of 96 px)
+  const pad = 40;        // the glow's margin
+  const cw = tw + pad * 2, ch = 150 + pad * 2;
+  const cx = cw / 2, cy = ch / 2 + 4;
+  const draw = (g, fill, alpha) => {
+    g.font = font; g.textAlign = "center"; g.textBaseline = "middle";
+    g.globalAlpha = alpha; g.fillStyle = fill;
+    g.fillText(text, cx, cy);
+  };
+  // the ink box of the sharp letters, measured first
+  const probe = document.createElement("canvas");
+  probe.width = cw; probe.height = ch;
+  const pg = probe.getContext("2d");
+  draw(pg, "#fff", 1);
+  const d = pg.getImageData(0, 0, cw, ch).data;
+  let x1 = cw, y1 = ch, x2 = 0, y2 = 0;
+  for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+    if (d[(y * cw + x) * 4 + 3] > 8) { if (x < x1) x1 = x; if (x > x2) x2 = x; if (y < y1) y1 = y; if (y > y2) y2 = y; }
   }
-  x1 = Math.max(0, x1 - 3); y1 = Math.max(0, y1 - 3);
-  x2 = Math.min(cv.width, x2 + 4); y2 = Math.min(cv.height, y2 + 4);
+  // the glow: the same letters blurred, #ffcf78 at half strength, twice
+  const cv = document.createElement("canvas");
+  cv.width = cw; cv.height = ch;
+  const g2 = cv.getContext("2d");
+  g2.filter = `blur(${N}px)`;
+  draw(g2, "#ffcf78", 0.5);
+  draw(g2, "#ffcf78", 0.5);
+  g2.filter = "none";
+  g2.globalAlpha = 1;
+  draw(g2, "#fff2d0", 1);
+  // crop to the ink box grown by the glow's margin
+  const rx = Math.max(0, x1 - pad), ry = Math.max(0, y1 - pad);
+  const rw = Math.min(cw, x2 + pad) - rx, rh = Math.min(ch, y2 + pad) - ry;
   const out = document.createElement("canvas");
-  out.width = x2 - x1; out.height = y2 - y1;
-  out.getContext("2d").drawImage(cv, x1, y1, out.width, out.height, 0, 0, out.width, out.height);
+  out.width = rw; out.height = rh;
+  out.getContext("2d").drawImage(cv, rx, ry, rw, rh, 0, 0, rw, rh);
   const tex = new THREE.CanvasTexture(out);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
-  return tex;
+  return { tex, inkW: x2 - x1, inkH: y2 - y1, rw, rh };
 }
 
 function buildLabels() {
-  const cam = new THREE.PerspectiveCamera(CAM_FOV, W / H, 0.1, 600);
-  cam.position.set(...CAM_POS);
-  cam.up.set(0, 1, 0);
-  cam.lookAt(...CAM_LOOK);
-  cam.updateMatrixWorld(true);
-  cam.updateProjectionMatrix();
+  const cam = restCamera();
   const focal = (H / 2) / Math.tan((CAM_FOV * Math.PI) / 360);
-  const fwd = new THREE.Vector3(...CAM_LOOK).sub(new THREE.Vector3(...CAM_POS)).normalize();
   const v = new THREE.Vector3();
   const meshes = [];
   for (const L of LABELS) {
@@ -456,15 +627,15 @@ function buildLabels() {
     const t = (0.3 - CAM_POS[1]) / v.y;
     const anchor = new THREE.Vector3(CAM_POS[0] + v.x * t, 0.3, CAM_POS[2] + v.z * t);
     const depth = anchor.distanceTo(cam.position);
-    const worldH = ((by2 - by1) * depth) / focal, worldW = ((bx2 - bx1) * depth) / focal;
+    const { tex, inkW, inkH, rw, rh } = labelTexture(L.text);
+    // the ink fills the measured box; the plane grows by the glow's margin
+    const worldW = ((bx2 - bx1) * rw / inkW) * depth / focal;
+    const worldH = ((by2 - by1) * rh / inkH) * depth / focal;
     const mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(worldW, worldH),
       new THREE.MeshBasicMaterial({
-        map: labelTexture(L.text), transparent: true, opacity: 0,
-        // warm over-drive: the original's names are pale gold (232,214,190), clearly warmer
-        // and brighter than the snow they sit on; a neutral #ffeed2 washed out to grey
-        // T15r1: warmer gold - the map gate reads the names' b at 618 (original 14, mine 9)
-        color: new THREE.Color(2.1, 1.6, 0.72),
+        map: tex, transparent: true, opacity: 0,
+        color: new THREE.Color(1.55, 1.38, 0.84),
         toneMapped: false, depthWrite: false, side: THREE.DoubleSide,
       }),
     );
@@ -477,61 +648,64 @@ function buildLabels() {
   return meshes;
 }
 
+// T18e: the map snow's soft bumps, unprojected onto the snow with the resting camera; x, z,
+// world radius, k (read off by scene.js's ground shader from the shared handles)
+export const MAP_BUMPS = BUMPS_PX.map(([x, y, r, k]) => {
+  const cam = restCamera();
+  const focal = (H / 2) / Math.tan((CAM_FOV * Math.PI) / 360);
+  const w = unprojectSnow(cam, x, y);
+  const dist = Math.hypot(w.x - CAM_POS[0], CAM_POS[1], w.z - CAM_POS[2]);
+  return [w.x, w.z, r * dist / focal, k];
+});
+
 export function makeTrail() {
   const path = buildPath();
   const group = new THREE.Group();
-  // T15r1: the furrow gate wants the groove to run on past the last measured trail pixel (the
-  // 2027 banner) down to the lower edge of the picture at the low S16 cameras (f526-540, the
-  // ground between the banner and the camera); at the resting map camera that stretch hides
-  // behind the banner cloth and falls below the frame, so the original's rest view is unchanged.
-  const gpath = extendPath(path, 3.4);
-  const groove = buildGroove(gpath);
-  // the original's lit trail is a thin bright core (~5 px at map depth) inside a warm halo,
-  // not a fat white tube: narrow warm core, wide warm-yellow glow. T15r1: the old core was
-  // over-driven to white (the map gate's glow reads it as b ~ 0) - core stays warm white, the
-  // glow goes yellow-orange so rings beside the line are yellower than the snow (>= 3 b).
-  const core = litRibbon(path, 0.045, 0.05, [1, 0.8, 0.52].map(c => c * 1.6), 0.7, 3);
-  // T15r2: the glow at x1.7 additive over the bright snow clipped to a flat white rope;
-  // the original's halo is a warm yellow that keeps its colour. x1.05 with a steeper fall
-  // T29 s205: the gate's `wide` read 22 px at half brightness (original 8, cap 14) - the flat
-  // fall 0.8 kept the halo bright out to 11 px. A steep fall keeps the thin bright half-max
-  // (4-5 px) while rings 2-12 stay yellower than the snow (the glow floor is 3).
-  // T29 s206: fall 3.4 left glow 1.9 (floor 3) at wide 14 (cap). `wide` is the L half-max width,
-  // `glow` the b* of rings 2-12 over ring 32, so the lever that raises glow without widening L is
-  // hue, not gain: a more yellow, slightly brighter glow (less blue, more green) keeps the same
-  // thin bright core but makes rings 2-12 clearly yellower than the snow.
-  const glow = litRibbon(path, 0.12, 0.06, [0.66, 0.66, 0.01].map(c => c * 2.1), 3.2, 3);
-  // T29 s206: narrow bright glow keeps `wide` (the L half-max) thin but leaves rings 8-12 too
-  // pale for the b* glow floor. A second, WIDE but DIM saturated-yellow ribbon adds b* out at
-  // rings 8-12 (glow) without adding L at the peak, so `wide` stays narrow.
-  const glow2 = litRibbon(path, 0.28, 0.055, [0.66, 0.66, 0.01].map(c => c * 0.3), 1.7, 2);
-  const bulbs = buildBulbs(path);
-  const glitter = buildGlitter(path);
-  const stars = buildStars(path);
-  group.add(groove, core, glow, glow2, bulbs, glitter, stars);
+  const gpath = extendPath(path, 4.6);
+  const furrow = buildFurrow(gpath);
+  // T18e: the light in the furrow, three ribbons: core half width 0.045 (1 0.78 0.50) x1.6,
+  // glow 0.12 (1 0.62 0.22) x1.3, wide glow 0.28 (1 0.50 0.17) x0.42; falling off as before
+  const core = litRibbon(gpath, 0.045, 0.05, [1, 0.78, 0.50].map(c => c * 1.6), 0.7, 3);
+  const glow = litRibbon(gpath, 0.12, 0.06, [1, 0.62, 0.22].map(c => c * 1.3), 3.2, 3);
+  const wide = litRibbon(gpath, 0.28, 0.055, [1, 0.50, 0.17].map(c => c * 0.42), 1.7, 2);
+  const sparks = buildSparks(gpath);
+  const stars = buildStars();
+  const { rim, crumbs } = buildRim(gpath);
+  group.add(furrow, core, glow, wide, sparks, stars, rim, crumbs);
   group.visible = false;
   let labels = null;
   const labelGroup = new THREE.Group();
   group.add(labelGroup);
 
-  function update(tf, camera) {
-    // T15f: the original's S15 snow is smooth until the camera turns back along the course
-    // (reference 511/516 are smooth snow with the hop spray, the furrow reads clearly at
-    // 520-525); with the group on from 496 the berms stood at point-blank range in front of
-    // the rider as white spikes (f498-502). The groove fades in over 517-521 so the smooth
-    // stretch matches the original and the turn does not pop (session 105).
+  function update(tf, camera, snowColor) {
+    // the furrow reads clearly from 517 on; before that the snow is smooth (S15's hop)
     group.visible = tf >= 507;
     if (!group.visible) return;
-    groove.material.transparent = true;
-    groove.material.opacity = smooth01((tf - 517) / 4);
+    const endZ = furrowEnd(tf);
+    furrow.material.transparent = true;
+    furrow.material.opacity = smooth01((tf - 517) / 4);
+    if (snowColor) furrow.material.color.copy(snowColor);
+    const sh = furrow.material.userData.shader;
+    if (sh) sh.uniforms.uEndZ.value = endZ;
+    // the rough rim: f519 to f539 only
+    const win = smooth01((tf - 518.5) / 1.0) * (1 - smooth01((tf - 538.5) / 1.0));
+    for (const c of [rim, crumbs]) {
+      c.material.uniforms.uOpacity.value = win;
+      c.material.uniforms.uEndZ.value = endZ;
+      c.visible = win > 0.01;
+    }
     const share = trailShare(tf);
     const focal = (H / 2) / Math.tan((camera.fov * Math.PI) / 360);
-    for (const m of [core, glow, glow2]) m.material.uniforms.uShare.value = share;
-    for (const p of [bulbs, glitter, stars]) {
-      p.material.uniforms.uShare.value = share;
-      p.material.uniforms.uTime.value = tf / 30;
-      p.material.uniforms.uFocal.value = focal;
+    for (const m of [core, glow, wide]) {
+      m.material.uniforms.uShare.value = share;
+      m.material.uniforms.uEndZ.value = endZ;
     }
+    sparks.material.uniforms.uShare.value = share;
+    sparks.material.uniforms.uTime.value = tf / 30;
+    sparks.material.uniforms.uFocal.value = focal;
+    sparks.material.uniforms.uEndZ.value = endZ;
+    stars.material.uniforms.uFrame.value = tf;
+    stars.material.uniforms.uFocal.value = focal;
     if (!labels) {
       labels = buildLabels();
       for (const L of labels) labelGroup.add(L.mesh);

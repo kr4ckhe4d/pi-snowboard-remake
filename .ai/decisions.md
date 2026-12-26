@@ -4890,3 +4890,14 @@ S14 f477 row width -> T21 review.
   hidden below the snow by the helper. Matches the original (no gate at 162/169).
 - check 67/67 twice (out/check-t40-r1.log before the cloth fix, out/check-t40-r2.log after);
   errors none; S06 colour 7.3, place 1.1.
+
+## s257 (T18e, partial)
+- The names' colour factor is (1.55 1.38 0.84), NOT the task's (1.55 1.38 1.05): the map gate's
+  `gold` needs >= 10.5 and the recipe's blue renders 10.0 (ACES desaturates over-driven
+  highlights); 0.84 renders 14.3 against the original's 14.0-14.1 (probe out/t18e-ring.py gold).
+- The star sprite is 64 px tip to tip as typed, but the rays taper exp(-al/len*4.5) and the glow
+  is exp(-r*5)*0.4 over a exp(-r*9)*0.5 core: the original's visible spikes at f600 span ~35-45 px
+  (they breathe 0.72+0.28), and fatter rays read as thick bars beside the original's thin ones.
+- The furrow is painted per the task's table (vertex factors on the snow colour); its dark side
+  renders ~8 L brighter than the original's shaded wall (ACES), accepted: the map/furrow gates
+  passed with it (out/check-t18e-r1.log, only `gold` failed).

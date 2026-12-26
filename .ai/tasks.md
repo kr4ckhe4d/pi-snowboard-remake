@@ -2959,7 +2959,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   shows it where the original has it. Done when: `compare S06` shows the banner
   in the mid-ground at 144-156 like the original, the place/extra/skyline lines still pass and a full
   `check` shows no line that passed before failing.
-- [ ] **T18e The closing map, 3 of 3: the furrow, its light, the stars and the names.** (split of T18 session 208, rewritten from outside the loop by Claude, 26 December; the numbers were tried, the code is yours to write; with it S17 reaches 5.7) Look at f528, f560
+- [~] **T18e The closing map, 3 of 3: the furrow, its light, the stars and the names.** (split of T18 session 208, rewritten from outside the loop by Claude, 26 December; the numbers were tried, the code is yours to write; with it S17 reaches 5.7) Look at f528, f560
   and f600 large beside the original.
   - The FURROW is seen in S15 (from f517), S16 and S17. Yours has two humps, the original's is a rut whose two sides look different because the sun comes from one side. The easiest way that looks right: paint it. A flat band on the snow (y 0.012) with
     vertex colours that follow the light: the section below lies ACROSS the band, its negative side always the side the sun comes from (horizontal direction to the sun (-0.953, 0.304)). Share of the half width: factors on the snow colour #d8cccc:
@@ -2984,6 +2984,11 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
     330 1180 46 0.08 | 150 1190 40 0.10 | 450 1130 40 0.09, and over all a faint wave of 0.03 with a length of 3 to 6 m. Only in S16 and S17.
   Done when: `check` passes everything it passed before, `map` too; f522 f528 f541 f560 f600 f640 looked at large beside the original: a rut with one dark and one bright side and rough rims, a thin warm line of light with many small sparks, thin glowing
   names, soft stars under them.
+  NOTE session 257: PARTIAL - coded and 67/67 (out/check-t18e-r2.log): the painted furrow band
+  (SECT table, straight/windings half widths, wander, FURROW_END clip), rim lumps+crumbs f519-539,
+  three light ribbons, 2100 sparks, ten stars, Montserrat 500 names with glow, snow bumps+wave in
+  the ground shader (S16/S17 only). LEFT: the rim lumps read as two beaded rows at f528 (fix per
+  handoff item 1) and f522/f541/f640 not yet looked at (item 2).
 - [x] **T18h S12's dome: the near right hill of the high view.** (split of T18b session 214) The
   original's S12 has ONE smooth white dome on the right of the groove that slides LEFT through
   f393-414 (forest masks: u 0.5-1.0 at f393, 0.33-0.55 at f399, 0.22-0.39 at f405, gone by f414)

@@ -11,6 +11,7 @@ export const FONT_NAME = '"Liberation Sans", sans-serif';
 export async function loadFonts() {
   const jobs = [
     `400 96px ${FONT_SCRIPT}`,
+    `500 96px ${FONT_SANS}`,
     `600 96px ${FONT_SANS}`,
     `700 96px ${FONT_SANS}`,
     `800 96px ${FONT_SANS}`,

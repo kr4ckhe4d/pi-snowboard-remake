@@ -101,6 +101,10 @@ export function buildScene() {
     keyW: { value: 0 },       // and the share of the second
     fieldH: { value: 15 },    // the texture's height in rows (15 per key)
     lensPV: new THREE.Matrix4(), // the UNSHIFTED projection * view (the glints measure in pixels)
+    // T18e: the map snow's soft bumps and the faint wave - x, z, radius, k per bump (filled from
+    // src/trail.js MAP_BUMPS by main.js) and the amount (1 in S16/S17, 0 everywhere else)
+    bumpAmt: { value: 0 },
+    bumps: { value: Array.from({ length: 12 }, () => new THREE.Vector4(0, 0, 1, 0)) },
   };
   // T18a step 7: the far haze - trees and hills only (their materials carry userData.fogKeep;
   // main.js turns fog off on everything else once, at init)
@@ -196,6 +200,8 @@ export function buildScene() {
     sh.uniforms.uFieldH = snowFx.fieldH;
     sh.uniforms.uLensPV = { value: snowFx.lensPV };
     sh.uniforms.uCutZ = groundCut;
+    sh.uniforms.uBumps = snowFx.bumps;
+    sh.uniforms.uBumpAmt = snowFx.bumpAmt;
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nvarying vec4 vClip;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos = (modelMatrix * vec4(position, 1.0)).xyz;")
@@ -230,6 +236,8 @@ uniform float uKeyW;
 uniform float uFieldH;
 uniform mat4 uLensPV;
 uniform float uCutZ;
+uniform vec4 uBumps[12];
+uniform float uBumpAmt;
 float h21(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -292,6 +300,26 @@ float ghash(vec2 c) {
             + (vnoise(vWPos.xz * 11.0) - 0.5) * 0.08 * (1.0 - smoothstep(10.0, 40.0, d))
             + (vnoise(vWPos.xz * 3.1) - 0.5) * 0.06 * (1.0 - smoothstep(18.0, 60.0, d));
     diffuseColor.rgb *= 1.0 + g;
+  }
+  // T18e: the map snow is not flat - soft bumps brighter on the side of the sun (x (0.7 0.7 0.62))
+  // and darker on the other (x (1.25 1.15 0.85)), plus a faint wave of 0.03 over all (wavelengths
+  // 3.4 / 4.6 / 5.8 m). Only in S16 and S17 (uBumpAmt)
+  if (uBumpAmt > 0.001) {
+    vec3 acc = vec3(0.0);
+    for (int i = 0; i < 12; i++) {
+      vec4 B = uBumps[i];
+      if (B.w <= 0.0) continue;
+      vec2 d = (vWPos.xz - B.xy) / B.z;
+      float r2 = dot(d, d);
+      if (r2 > 6.0) continue;
+      float ds = dot(d, vec2(-0.953, 0.304));
+      float ch = B.w * ds * exp(-r2);
+      acc += ch * (ds > 0.0 ? vec3(0.7, 0.7, 0.62) : vec3(1.25, 1.15, 0.85));
+    }
+    float wv = sin(dot(vWPos.xz, vec2(0.906, -0.423)) * 1.848 + 0.7) * 0.012
+             + sin(dot(vWPos.xz, vec2(-0.275, 0.961)) * 1.366 + 2.9) * 0.010
+             + sin(dot(vWPos.xz, vec2(0.643, 0.766)) * 1.085 + 4.4) * 0.008;
+    diffuseColor.rgb *= 1.0 + uBumpAmt * (wv + acc);
   }
   // T25: the contact shade. The board gets a rectangle of 0.8 of its length and 0.9 of its
   // width at its place and direction - inside the snow is multiplied by a dark violet, outside
