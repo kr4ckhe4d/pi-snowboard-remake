@@ -10,6 +10,9 @@ import { makeCanvas, toTexture, drawSnowflake, drawSprig, textCanvas } from "./c
 // T15t s201: the render read salmon #cd7772 against the original's crimson #7e0e2c-#a55356 -
 // the albedo was ~2x too light; the original's mid green is #4f7644, the motifs pale gold
 const CRIMSON = "#40060f";
+// T15t s202 round 2: the warm sun (R/G 1.39) turned #4f7644 into pale yellow-olive #b6b073
+// (the things gate's "not in the original" cluster); the original's band renders #577549 -
+// raise G/R a touch and drop the value
 const GREEN = "#4f7644";
 const GOLD = "#a8845c";
 
@@ -31,7 +34,8 @@ function ballTexture() {
     for (let i = 0; i < n; i++) {
       const x = ((i + 0.5) / n) * w;
       const y = ((v0 + v1) / 2) * h;
-      const s = h * 0.042;
+      // T15t s202: the original's motifs are half as big (7% of the box, not 14%)
+      const s = h * 0.024;
       const k = i % 4;
       if (k === 0) drawSnowflake(g, x, y, s * 1.5, GOLD);
       else if (k === 1 || k === 3) {
@@ -53,17 +57,21 @@ function ballTexture() {
   // T15t s201 round 3: the lower band and the name measured ~12% of the box above the
   // original's (name y45-60 vs y60-75, lower band y62-76 vs y80-90)
   band(0.31, 0.45);
-  band(0.68, 0.82);
+  // T15t s202: the lower band measured ~1.5 box rows too low (olive at rows 20-22 where the
+  // original's is 19-21) - lift it and its pinstripes with it
+  band(0.65, 0.745);
   line(0.29, 0.31);
   line(0.45, 0.47);
-  line(0.66, 0.68);
-  line(0.82, 0.84);
-  // rows of upright fir sprigs above and below the bands, with dots between
-  for (const v of [0.23, 0.90]) {
+  line(0.63, 0.65);
+  line(0.745, 0.765);
+  // rows of upright fir sprigs above and below the bands, with dots between. T15t s202: at
+  // h*0.09 the 16 sprigs merged into a near-continuous gold ring at high latitude (salmon rows
+  // 5-8, grey row 23); the original's sprig rows are one thin row hugging cap and base
+  for (const v of [0.17, 0.875]) {
     const n = 16;
     for (let i = 0; i < n; i++) {
       const x = ((i + 0.5) / n) * w;
-      drawSprig(g, x, v * h, h * 0.09, GOLD);
+      drawSprig(g, x, v * h, h * 0.055, GOLD);
       if (i % 2 === 0) {
         g.fillStyle = GOLD;
         g.beginPath();
@@ -90,8 +98,9 @@ export function makeBauble() {
   // T15j: keep the band albedo (noCut) with a low fill floor so the crimson/olive bands read under
   // sun and shade instead of being lifted to one bright cluster by the fill + clearcoat.
   ballMat.userData.noCut = true;
+  // T15t s202 round 2: a red fill floor (#7a2030) turned the GREEN bands gold (the fill is a
+  // bigger share of the band albedo than of the crimson) - the mauve floor stays
   ballMat.userData.fillT = 0.03;
-  // T15t s201: the original's shaded glass sits on a mauve floor (#9b7269/#514440), not black
   ballMat.userData.fillCol = "#8a5a66";
   const ball = new THREE.Mesh(new THREE.SphereGeometry(0.38, 40, 28), ballMat);
   ball.position.y = 0.38;
@@ -112,19 +121,21 @@ export function makeBauble() {
 
   // the name on a cylinder section just outside the ball, centred on +z
   const tagMat = new THREE.MeshBasicMaterial({
-    map: toTexture(textCanvas(TEXTS.bauble, { aspect: (0.385 * 2.2) / 0.3, color: "#ffffff" })),
+    map: toTexture(textCanvas(TEXTS.bauble, { aspect: (0.385 * 2.6) / 0.3, color: "#ffffff" })),
     transparent: true, toneMapped: false, depthWrite: false, side: THREE.FrontSide,
   });
   // T15t s201: the name measured at y45-70 of the box, the original's at y60-75 (and the
   // label's glyph box at 150 is y56-71) - drop it below the ball's equator and shorten it
-  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.385, 0.385, 0.15, 32, 1, true, -1.1, 2.2), tagMat);
-  tag.position.y = 0.27;
+  // T15t s202: the name measured 1.5 rows low and ~4 columns narrow (the original's glow warms
+  // rows 14-16 out to x93%); raise it and open the arc so the glyphs reach the original's width
+  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.385, 0.385, 0.15, 32, 1, true, -1.3, 2.6), tagMat);
+  tag.position.y = 0.32;
   p.add(tag);
 
   withLabel(p, tag, "#ecc9a0");
   // T15t s201: the 1.7x halo flooded the cells above and below the name with cream (#d4d093
   // against the original's crimson); the original's glow hugs the glyphs
-  p.userData.label.halo.scale.multiply(new THREE.Vector3(0.7, 0.55, 1));
+  p.userData.label.halo.scale.multiply(new THREE.Vector3(0.62, 0.4, 1));
   g.userData.label = p.userData.label;
   return g;
 }
