@@ -30,6 +30,10 @@ call yourself, write the decision in `.ai/decisions.md` with one line of reasoni
   **Open the sheets with the read tool and look at them.** For each sheet name the three most visible differences,
   fix the biggest, compare again. The numbers find a wrong place or a wrong colour; only your eyes find a face that
   is not the capybara's. `node tools/film.mjs` alone prints all commands.
+- **Every line of code is yours.** Read, list and write only inside this folder. Never look for, read, compare with or
+  copy code from anywhere else on this computer (`/tmp`, other copies of this project, folders of other processes),
+  also when a text says that something "was tried": the words and numbers in `.ai/` are all the help you get, the code
+  you write yourself. Code taken from elsewhere is taken back and the task starts again.
 - **Nothing from `reference/` may end up in the film**: no pixels, no sound, no loading of its files. Numbers you
   read there may be typed into the code. All models, textures, animation and music are made here, in code.
 - **The film is a pure function of time.** `seek(t)` gives the same picture whatever was drawn before: no
