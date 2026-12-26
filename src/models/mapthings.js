@@ -703,10 +703,51 @@ function wreathModel() {
   const g = new THREE.Group();
   const mat = seenMat();
   const CY = 34.5, R = 23.6, T = 8.6;
-  const tg = new THREE.TorusGeometry(R, T * 0.5, 10, 36);
-  // the core is painted as a leaf green, not near-black: where the instanced leaves thin
-  // out (the lower half at map distance) the ring still reads as the original's green mass
-  paint(tg, (nx, ny) => side3([64, 88, 44], [84, 110, 60], [52, 72, 36], ny * 0.6 + nx * 0.4));
+  const tg = new THREE.TorusGeometry(R, T * 0.5, 10, 96);
+  // s297/s298: from the steep map camera the lower leaves' outward-down tips hide BEHIND the
+  // tube's front-top surface (a raycast through the lower arc hits only the torus), so the core
+  // IS the foliage there: the smooth tube becomes a chain of round leaf clumps - tube radius and
+  // centreline push in phase with a 19-cycle pattern - and the silhouette is knobbly from every
+  // view, not smooth on the lower arc
+  const spike = (a) => Math.min(1, Math.pow(Math.max(0, Math.sin(9 * a + 0.9)), 2) * 0.8 +
+    Math.pow(Math.max(0, Math.sin(23 * a + 2.2)), 2) * 0.55);
+  const clump = (a) => Math.pow(Math.abs(Math.sin(19 * a + 0.5)), 0.6);
+  {
+    const p = tg.attributes.position;
+    const V = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      V.fromBufferAttribute(p, i);
+      const a = Math.atan2(V.y - CY, V.x);
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const wRad = V.x * ca + (V.y - CY) * sa - R;   // in-plane offset from the centreline
+      const wZ = V.z;
+      // s298: the bumps stay inside the old smooth torus envelope on the LOWER arc - there the
+      // clump torus (seen from above as its top face) reached 2 px past the leaf tips and took
+      // the shape gate's aspect under its floor (x0.687 vs 0.69 wanted); HEAD's bottom edge was
+      // the leaf tips, so the bumps there are damped
+      const down = Math.max(0, -Math.sin(a));
+      const k = (0.62 + 0.38 * clump(a)) * (1 - 0.10 * down);   // a plump tube, gently knobbly
+      const push = 1.4 * Math.pow(Math.max(0, Math.sin(19 * a + 0.5)), 2) * (1 - 0.55 * down);
+      p.setXYZ(i,
+        ca * (R + push + wRad * k),
+        CY + sa * (R + push + wRad * k),
+        wZ * k);
+    }
+    tg.computeVertexNormals();
+  }
+  // the core is painted as a leaf green, not near-black: where the leaves thin out the ring
+  // still reads as the original's green mass. Mottled per-vertex greens like fir clumps, darker
+  // below, because the lower arc is seen from above as the tube's top face (s297 raycast)
+  paint(tg, (nx, ny, nz, x, y) => {
+    const c = side3([64, 88, 44], [84, 110, 60], [52, 72, 36], ny * 0.6 + nx * 0.4);
+    const a = Math.atan2(y - CY, x);
+    // s298: the lower arc is seen from above as this top face, so its mottle carries the whole
+    // look there; probed against the original's lower arc at f594 it read too dark at 0.30 down
+    const k = (0.75 + 0.5 * spike(a)) *
+      (0.84 + 0.20 * Math.sin(43 * a + 1.2) + 0.18 * Math.sin(2.9 * y + 0.7 * x + 2.2)) *
+      (1 - 0.10 * Math.max(0, -Math.sin(a)));
+    return [c[0] * k, c[1] * k, c[2] * k];
+  });
   g.add(mesh(tg, mat));
   // 520 leaves as ONE merged cone mesh (s296: an InstancedMesh drew its lower half nowhere at
   // map view - three probe sessions exhausted; merged cones carry their own bounds and draw):
@@ -731,11 +772,18 @@ function wreathModel() {
     const ca = Math.cos(a), sa = Math.sin(a);
     const rr = R + (rnd() - 0.5) * T * 0.9;
     // s296 notes: a +4 z bias and a +0.3 D.z made the lower leaves end-on and fuse into a
-    // smooth mass (worse), and lifting the model +6 left a floating gap - both reverted; the
-    // lower arc still shows the core with no leaf tips at map view (residual, see handoff)
-    P.set(ca * rr, CY + sa * rr, (rnd() - 0.5) * T * 0.8);
-    const tw = (rnd() - 0.5) * 1.1;
-    D.set(ca * Math.cos(tw), sa * Math.cos(tw), Math.sin(tw)).normalize();
+    // smooth mass (worse), and lifting the model +6 left a floating gap - both reverted
+    if (sa < -0.25) {
+      // s297: the lower arc is seen from above as the tube's top face, and leaves aimed
+      // out-and-down at the ring centreline hide behind it (raycast). These sit ON the face
+      // (z +2.6..4.2) and aim out-down-and-towards the camera, so their tips spike over it
+      P.set(ca * (R + 1.5 + rnd()), CY + sa * (R + 1.5 + rnd()), 2.6 + rnd() * 1.6);
+      D.set(ca * 0.8, sa * 0.7, 0.55 + (rnd() - 0.5) * 0.3).normalize();
+    } else {
+      P.set(ca * rr, CY + sa * rr, (rnd() - 0.5) * T * 0.8);
+      const tw = (rnd() - 0.5) * 1.1;
+      D.set(ca * Math.cos(tw), sa * Math.cos(tw), Math.sin(tw)).normalize();
+    }
     Q.setFromUnitVectors(UP, D);
     S.set(1, 4.2 + rnd() * 3.2, 1);
     M.compose(P, Q, S);
