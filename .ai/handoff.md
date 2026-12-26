@@ -2,67 +2,101 @@
 
 ## Current state
 
-**T15s is [x] (done this session, session 146).** The spruce was rebuilt: the thin white tip cone is
-now a BLUNT cap of 9 overlapping snow lumps (`rr = 0.056 + 0.135*(1-t)^1.25`, stacked y 1.40..2.02),
-the bough snow is egg-shaped clumps on the outer half (`pr = (0.095 + 0.07*f) * rng(0.75,1.25) *
-(i<=1 ? 1.7 : 1)`, lerp 0.66, plus a 45%-chance small neighbour at lerp 0.9), the canopy body frustum
-widened to `Rt*0.5, Rt*0.95, h 0.52`, and the whole tree widened `Rt x1.25` so the film's trees read
-as full green cones. The needle texture was desaturated to grey-green (base `#414741`, dashes a
-grey-green set) and the snowy fir tint darkened to `#5b6764`, snowy snow to `#c8c2cf`.
+**T15y is [~] (partial, session 147).** The rider rig got its T15y mechanics, committed as a3202b4 (now
+under external commits a84cb63 + 5e02dcd - HEAD moved twice mid-session; `git log` shows them):
 
-Done-when verified with full check `out/check-t15s-j.log`: **spruce, forest, trees, black, player
-all PASS**; things improved 13 -> 12 (PASS). Fail set fell 15 -> 13 (only other-task lines remain:
-feet behind extra map backdrop skyline pines shade alike sharp furrow track colour). pines GATE still
-fails on lightness (T15n's clause) but the T15s clause "needles+snow a/b right in >=10 shots" is MET
-at 11 (bad-on-a/b = S04 S05 S06 S08 only). `object tree` and `still f90 f240` looked at.
+- `src/models/capybara.js`: a `torso` group (everything in `body` except head and legs: jacket, hem,
+  hemMark, collar, zip+teeth+puller, cords+metal ends, pocket zips+pullers, both arms) at y = HIP_Y,
+  scaled about the hips by unifyRider; `body.userData.neck` (Object3D at the collar middle, torso-local
+  y 0.225) and `body.userData.legs = [legL, legR]`; `torso` is in makeCapybara's return.
+- unifyRider: compression order when the way boots->head is short - legs fold to 0.5, then the torso group
+  scales to sj = 0.74 along its axis (w = 1 + 0.03*(1-sj)/0.26 wider), then legs to 0.2, then the head
+  slides. `drop = min(dropMax, max(0, legMax + torsoW - D - 0.5*legMax))`, `sj = 1 - drop/(0.225*sW)`,
+  `torsoEff = torsoW - drop`, `Lmin = legMin + torsoEff`. Consequence verified: reach()[4] (neck->head)
+  stays EXACTLY constant (0.2 at every frame) and reach()[3] (k) drops to ~0.85*nm at full compression.
+- Jacket detail per the task bullet: zip chin-to-hem 0.03 hw with alternating teeth and a 0.09 hw puller
+  (ring + tab); two white cords 0.2 hw with silver cylinder ends; two 40 deg pocket zips 0.16 hw each with
+  a silver puller. The old cords/pockets were BURIED inside the lathe (z 0.142 vs surface 0.16-0.17) -
+  everything now rides `surf(x, y) = 0.92*sqrt(zipR(y)^2 - x^2)`. HW = 0.404 body units.
+- Fast iteration tools (NEW): `scripts/feet-gate.js` (the gate's own FEET pixel logic over the 97 key
+  frames + reach(); run with the frame list injected: `node tools/film.mjs eval "(window.__T15Y_FRAMES = [...], $(cat scripts/feet-gate.js))"`, ~60 s) and
+  `scripts/feet-occ.js` (boot/trouser occlusion split by body part: head / torso / legs).
 
-**Fast iteration tool added: `scripts/spruce-gate.js`** - an in-page replica of the gate's `fir()`.
-Run `node tools/film.mjs eval "$(cat scripts/spruce-gate.js)"`; it stages the tree at yaw 0/60/120 and
-returns averaged wide/line/quarter/swing, reproducing the gate's numbers exactly (~10 s vs a 4-min
-check). Tune geometry against it, confirm with a full check. Final: wide 0.52, line avg 0.04 off,
-quarter 0.90 0.61 0.32 0.38, swing 0.20.
+**Fast-replica feet result (out/feet-run1.txt): 8 misses of 97 (cap 7):** 126 (a .804 b .080), 134 (a .678
+b .112), 204 (a .26), 239 (a .572 b .078), 333 (a .183), 342 (a .444), 345 (a .397), 357 (a .59). f339 now
+PASSES (a .892 b .37). Neck gate clean (nm 0.455, nc 0.2, no bad frames). legs q0max 0.676 (the pre-existing
+S03 f77 0.68, now 0.676), q2max 69.7 (pre-existing f108, under the 70 cap).
 
-**The next task is T15y** (feet/jacket, the only next `[ ]`; T15n, T15o, T15z, T15t, T15r follow).
+**Full check r1 (out/check-t15y-r1.log) - DO NOT TRUST YET:** the tool changed mid-session (external
+commit a84cb63 added the `there` and `touch` lines; 5e02dcd reshuffled tasks), so the session baseline
+(out/check-t15y-base.log, 43 PASS / 13 FAIL) predates them. r1 shows NEW fails vs that baseline: lean,
+slope (6/84), there (13/506), touch, face (7 of 8x), and feet 11/96. build/rider/neck/legs/cloth/hands/
+portrait/boots/ground all still PASS. The face/lean/slope/there/touch cluster is EITHER the stage-4 head
+slide cascading into the chest rule's board half-flip (unifyRider's phi > TOE_MAX flip rotates the board;
+it is sensitive to the body origin O, which moves when Lmin changes) OR the new tool's own misses on the
+old render. UNSEPARATED - see Next step 1.
 
 ## What the next session does
 
-Take **T15y**. It adds the `feet`/`neck` marks and re-folds the rider (legs to 0.5, jacket shorter
-along its own axis to x0.74, then legs 0.2, then slide head), putting everything but head/legs in a
-group scaled about the hips; needs `body.userData.legs` and `body.userData.neck`. A trial went 21 -> 4
-feet misses. Re-solve the gaze at f126/f134 after; f204/f333/f339 need their own look. Do NOT edit
-tree.js for this task (T15s is closed); the spruce is settled.
+1. **Split tool-vs-change.** `git show a3202b4^:src/models/capybara.js > /tmp/cap-old.js`, swap it in,
+   run `node tools/film.mjs check > out/check-t15y-toolbase.log 2>&1` (foreground, timeout 400), restore.
+   That log is the true baseline under the NEW tool. Diff its fail set against check-t15y-r1.log: whatever
+   fails in BOTH is the tool's/old code's business (not T15y's); whatever fails only in r1 is the cascade.
+2. **Fix the cascade if real.** If lean/slope/there/touch fail only with the new unifyRider: the likely
+   lever is the stage-4 slide reach (Lmin = legMin + torsoEff moved the head on slide frames). Options in
+   order of preference: (a) keep the slide reach at legMin + torsoW (old) while stages 1-3 keep the new
+   jacket scale - the slide frames then behave exactly as baseline and the jacket shortening still helps
+   the non-slide frames; (b) re-solve the head gaze on the moved frames. Verify with the replica + a full
+   check; watch face (the trial lost f126/f134 to gaze), place, posture, rider.
+3. **The b misses (126, 134).** The trouser strip between hem and boots is too thin: from the high camera
+   the jacket hem DISC (r ~0.175 world) hides it and the stub pokes only ~0.02 outside the jacket at the
+   sides. Tried-and-measured facts: hem sits 0.118 (f126) / 0.093 (f134) above the boot middle vs boot top
+   0.073/0.069. Next lever (not yet tried): widen the trouser when folded - in bridgeLegs, `lg.scale.set(sxz,
+   sy, sxz)` with sxz = min(1.3, 1 + 1.2*(0.45 - sy)) for sy < 0.45 - and re-run scripts/feet-gate.js; watch
+   `a` (a wider trouser covers boot pixels: f114 a = 0.689 has the least headroom). A knee/shin split of the
+   trouser (thigh forward under the jacket, shin vertical in front of the boot top) is the structural fix if
+   the bulge is not enough - the FEET probe traverses userData.legs so two meshes per leg are fine.
+4. **The a misses (204, 239, 333, 342, 345, 357).** At 204/333 the TORSO covers 0.72/0.81 of the boots -
+   the task says these "need a look of their own" (204: he lies on his side, the original stands - a pose
+   issue, T19-class); at 342/345 hem is BELOW the boot top (0.051/0.059 vs 0.060/0.072) - only a higher hip
+   clears it and that moves the pinned head; at 357 (spin) the TROUSER stub covers 0.41 of the boots -
+   shorten the trouser's reach to boot top + 0.02 when the span is long (sy = (span - 0.02)/LEG_LEN) so the
+   cuff shows. Cap is 7 misses: fixing 126+134 alone (b) gets to 6 and PASSES feet.
+5. Then the done-when: full check passes feet, neck, legs, build, face, portrait, rider, cloth, hands,
+   chest, ground, lean, things; `compare S05 S10 S12 S13 --zoom rider` looked at; handoff answers yes/no:
+   zip with puller (YES, built this session), two cords with metal ends (YES), two pockets with zips +
+   pullers (YES), boots and trousers seen at f126, f345, f354, f414, f459 (f354/f414/f459 YES per
+   feet-run1; f126 boots YES/trousers NO; f345 NO - re-measure after the fixes).
 
-## Gate semantics that decide work (verified by reading tools/film.mjs)
+## Gate semantics that decide work (verified by reading tools/film.mjs, updated by a84cb63)
 
-- spruce: `stage("tree")` at yaw 0/60/120, averaged wide in [0.36,0.62], line avg <=0.08 off
-  [0.21,0.41,0.57,0.66,0.75,0.88], firTip line[0]>=0.15 line[1]>=0.32, quarter in [[0.7,1],[0.37,0.72],
-  [0.28,0.62],[0.24,0.52]], swing <=0.23. Now passing with margins.
-- trees: per shot MEDIAN scan.o.dark/scan.m.dark, fail if m<0.5*o, 2 misses (now S01 13.9/29.3,
-  S03 9.7/22.4). scan.dark = L<42 above horizon. Driven by visible GREEN area: widening the tree +
-  desaturating/darkening needles raised it; MORE SNOW lowers it (snow hides needles). Do not add snow
-  or lighten needles without re-checking trees.
-- forest: 18x32 cells, agreement >=0.7, 3 misses, none <0.5 (now S10 0.51, S15 0.60).
-- black: <=4 points above original (3: S02 49/39/32). The dark-look snow is dark and CARRIES the trees
-  share - do not lighten it to #8d8794 (would drop trees to 3 misses); its black lumps sit inside the
-  3-point allowance.
-- things: 12/13 now PASS. pines: gate fails on lightness (T15n); a/b-good = 11/15 (S04 S05 S06 S08 are
-  shade-lit trees reading blue needles - a lighting effect; raising fir fillT would regress trees).
-- This session's fail set (13): feet, behind, extra, map, backdrop, skyline, pines, shade, alike,
-  sharp, furrow, track, colour.
-- Gates that fail until their task runs (do not read as regressions): feet/behind (T15y), skyline
-  (T15o), pines-lightness/shade/colour (T15n), track/extra (T15z), alike/map/sharp/furrow (T15t/T15r).
+- feet: per key frame (f <= 516, >= 60 boot px): a = boot px not covered by body+legs / boot px >= 0.65,
+  b = trouser px (body+boots hidden) / boot px >= 0.12; at most 8% of frames may miss. Needs
+  body.userData.legs. r1 measured 11/96 - the replica said 8/97; the gate's frame set differs slightly.
+- neck: WITH body.userData.neck: k/nm in [0.7, 1.12] AND |c - nc| <= 0.2*nm (nm = p85 k, nc = median c).
+  Now clean and c is constant by construction.
+- build: q0 = hem->head-middle / hw at p85 in [1.05, 1.3] (now 1.13); q1 = soles->hem p90 in [0.6, 0.85]
+  (now 0.61 - compression RAISES the hem, moves q1 up, safe direction); boots q2 p50 in [0.24, 0.42].
+- legs: q0 = hem->boots-mid / hem->head <= 0.6, q1 beside <= 0.35, q2 vs board upright <= 70; <= 8 misses
+  (now 5: S03 76-77, S15 513-516 - pre-existing).
+- NEW lines `there` (rider place) and `touch` (hover: snow under the board) - a84cb63; r1 fails both;
+  unseparated from the tool baseline (Next step 1).
+- Gates that fail until their task runs (do not read as regressions): behind/extra/track (T15z), skyline
+  (T15o), pines-lightness/shade/colour-sky (T15n), alike/map/sharp/furrow (T15t/T15r/T25), colour (T05c-ish).
 
 ## Calibration / gotchas (carry forward)
 
 - The head solve's rig relations hold under geometry changes, but cHead and the box move - re-solve
   (scripts/solve-head.mjs + scripts/type-head.mjs; NEVER --only before typing).
 - unifyRider is shared rig code: after ANY change run the FULL check and diff the failing set; watch
-  face/portrait/place/skin/neck/things.
+  face/portrait/place/skin/neck/things/lean/slope/there/touch.
+- The chest rule's board half-flip (phi > TOE_MAX 80 deg, fix 28 deg) rotates rider.board - ANY change to
+  the body origin O or the jacket axis u can flip it differently: that is the suspected lean/slope/there/
+  touch cascade. If it bites again, compare ud.flip per frame old-vs-new with an eval before editing.
 - hood albedo #2e3362 and carve #331e2a are s138's portrait/skin fixes - do not revert blindly; jacket
   keeps #242955; boot albedo #182545 with fillT 0.045 / fillCol #3a3f5e - do not brighten.
 - shadefill: fillT raises the albedo cut; a mapped material with a raised fillT and no noCut goes
-  indigo in shade (session 142). fill colour for mapped materials = the map's mean colour; the fir's
-  shade reads blue under the sky fill in S04/S05/S06 - raising fillT fixes b but regresses trees.
+  indigo in shade (session 142). fill colour for mapped materials = the map's mean colour.
 - S07's TURN budget forced the minimal-turn chain at f180/192/204; S07 dip {-6 deg, 197..202}; S08
   232/234 ground misses are baseline-own; the ground gate rounds edge (keep margin below 40).
 - The lit-label recipe (T14/T14b/T16) is unchanged: labels/glow/texts PASS.
@@ -73,14 +107,17 @@ tree.js for this task (T15s is closed); the spruce is settled.
 - T15w3 portrait cells 32/39 (hood rim over cheek), 339 S10, 204 S07: scripts/portrait-score.py ranks
   variants; the remake box must be RE-MEASURED per pose variant; face gate |x-w0|,|y-w1| <=0.13, tilt 15.
 - scripts/size-probe.mjs, solve-head.mjs, solve-lean.mjs, portrait-score.py, spruce-probe.js,
-  spruce-gate.js (NEW, the fast spruce-gate replica), cam-proj2.py, forest-loop.py: reuse, do not rebuild.
-- TWO other sessions may run film.mjs against copies: never run two checks at once, guard with
-  `pgrep -fx "node tools/film.mjs check"`, verify with `ps -eo pid,etime,command | grep "[f]ilm.mjs"`
-  before trusting a log; start Chrome only through tools/film.mjs; never kill by name.
-- A FULL check takes ~3-5 min; run it in the foreground with a timeout of 240+ s
-  (`node tools/film.mjs check > out/log.log 2>&1; tail -1 out/check.log`), never background+sleep.
+  spruce-gate.js, feet-gate.js (NEW), feet-occ.js (NEW), cam-proj2.py, forest-loop.py: reuse, do not rebuild.
+- TWO other sessions may run film.mjs against copies AND commit to this repo (a84cb63, 5e02dcd landed
+  mid-session): never run two checks at once, guard with `pgrep -fx "node tools/film.mjs check"`, verify
+  with `ps -eo pid,etime,command | grep "[f]ilm.mjs"` before trusting a log; re-read `git log` at session
+  start - HEAD may not be where the handoff says; start Chrome only through tools/film.mjs; never kill by name.
+- A FULL check takes ~3-5 min; run it in the foreground with a timeout of 400 s, never background+sleep.
 - reference/ is UNTRACKED (68M): a git worktree of an old commit cannot run the check. To test an old
   src state, check out just the changed src files from that commit, run, restore.
-- The spruce is settled: wide 0.52 (ceiling 0.62), line/quarter/swing all in range. Any future
-  silhouette change re-probe with scripts/spruce-gate.js AND re-check trees/forest (snow vs green is
-  the binding trade-off).
+- The spruce is settled: wide 0.52 (ceiling 0.62), line/quarter/swing all in range. Any future silhouette
+  change re-probe with scripts/spruce-gate.js AND re-check trees/forest (snow vs green is the binding
+  trade-off).
+- The crouch channel (CROUCH_DROP/CROUCH_FOLD) does NOT reach the body transform: unifyRider overwrites
+  body.position and body.quaternion every frame; crouch/headLift only act through the PRE-unify head place
+  (the camera ray), which is what unifyRider then derives the whole rig from.
