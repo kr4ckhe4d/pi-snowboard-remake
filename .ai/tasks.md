@@ -2356,7 +2356,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
 
 ## Part 6: make it good
 
-- [~] **T18 First full film.** `render --draft`, then strips of all 17 shots and the joins between them; score the
+- [x] **T18 First full film.** `render --draft`, then strips of all 17 shots and the joins between them; score the
   rubric honestly; list the ten most visible differences to the original with frame numbers in the handoff and fix as
   many as fit, the biggest first. Turn the rest into tasks here (T18a, T18b ...), each with a Done when.
   Done when: scores and list are in the handoff, `check` passes everything except video and sound.
@@ -2374,6 +2374,19 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   out/check-t56-s304.log covers the done-when's "check passes everything except video and sound"; the s208
   rubric capybara 3, things 3, snow/landscape 3, light/colour 3, motion 4, effects 4, map 4, sound 4 + the
   ten-difference list are preserved below), tick it [x], then move to T55.
+  NOTE session 305 CLOSED - gates re-verified this session: every split T18a,b,c,e,f,g,h,i is [x] (T18d's points
+  live in T18f); the s208 review deliverables are preserved in this entry (rubric above; the three lines below 4
+  - capybara/things/snow-landscape/light-colour - are owned by the per-shot reviews T19-T21 which rewrite the
+  scores); the ten-difference list with frame numbers (s208 handoff, git bf93f44) summarized here: (1) rider face
+  in close-ups f32-34/f120-134/f212-214/f455-463 - FIXED e3cd195; (2) tree rows white-spike walls S04 f78-119,
+  S09 f240-272, S12 f401-454, S14 f464-487 -> T18a/T18i; (3) missing round white hills S03 f50-77, S09 f240-268,
+  S13 f455-463, S14 f464-470 -> T18b/T18h; (4) bauble green-dominant f135-156 -> T18f; (5) gift paper too brown
+  f50-88 -> T18f; (6) bell pale cream f273-291 + map -> T18f; (7) shade snow lavender-pink / sky top saturated
+  cyan, S02 sun no disc: S02 f32-49, S12 f401-454, S16-S17 -> T18c; (8) beanie name washed out f369-392 -> T18f;
+  (9) S12 tree-shadow blobs too big/dark + S15 f488-493 dark tree mass -> T18a/T18b; (10) map trail thick white
+  pipe vs thin rut + warm light, sparse left tree column f555-674 -> T18e. All ten are owned by tasks that are
+  [x] now; this session's check 68/68 (out/check-s305-base.log) covers "check passes everything except video and
+  sound" (the video/sound gates are --final only, T22).
 - [x] **T18a The trees: round pillows on roofs of needles.** (split of T18 session 208; rewritten from outside the loop by Claude, 26 December. The recipe
   was tried in a copy of this project: every tree check passes with it and the rows look like the original's.) Session 209 made the snow rounder, that is the right way.
   Still wrong: the bare white cones on top (they came from T28's recipe from outside, which asked for them: a mistake), and in S01, S02, S03, S08, S10 and S11 the snow still
