@@ -6393,3 +6393,14 @@ rise 0.0955, m.y pinned at 0.032) - the new board's first-guess rock (A 0.72, w 
   continuous warm-gold band with bead bulges, no scattered white discs); check 69 PASS / 0 FAIL,
   only S17 colour 4.7 -> 4.6; f594 bands.py exact (frames <=633 bit-identical). LEFT: probe4 W1/W2
   far comps orig n=7/3 peak 235-236 vs remake 0 - one uOffK round (1-.65k -> ~1-.5k) then tick.
+
+s338 (T64 ticked [x]): ran the handoff's residual round (uOffK 1-.65k -> 1-.5k), re-rendered
+645/660/670, and A/B-diffed r8 vs r9 (out/t64/0645-r8.jpg vs -r9.jpg). The lift brightened the far
+(vTint=1) group by only ~0.4/255 mean (2 px >6, zero in the band column), so the original's sparse
+mid-distance grains (probe4 W1/W2 far n=7/3 peak 235-236) stay under the base+18 threshold - they
+are limited by base alpha/density, not the uOffK scalar. REVERTED to the verified r8 values so the
+film stays at its fully-checked s337 state (full check out/check-s338-t64.log 69 PASS, byte-diff vs
+session start only player timing). The far-grain residual is ACCEPTED per the handoff option; T64
+ticked [x] with a NOTE. Rationale: the round's goal was unreachable by this lever and 0.35 is the
+state that already passes every gate with the visual criteria met; shipping 0.5 would add an
+unvalidated-by-eye change for no measured benefit.

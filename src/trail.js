@@ -1038,7 +1038,11 @@ export function makeTrail() {
     // T64 r6: the original's grains at f618 are sharp 2-4 px dots; the 8-12 px blobs at f645 are
     // those dots through the defocus disc, whose peak is (d/15)^2 of the sprite - so the sprite
     // keeps most of its strength (uGain .75), shrinks a little (uSizeK .75 -> eq ~10 px), and the
-    // far group (vTint 1) dims to .35 - the original's far grains are sparse and warm, not discs
+    // far group (vTint 1) dims - the original's far grains are sparse and warm, not discs
+    // T64 r9 (tried, reverted): lifting uOffK to .5 (1-.5k) brightened the far group by only
+    // ~0.4/255 mean - the original's sparse mid-distance grains (probe4 W1/W2 far comps n=7/3,
+    // peak 235-236) stay under the base+18 probe threshold because they are limited by base
+    // alpha/density, not this scalar; the far grains are accepted as a residual (handoff option)
     sparks.material.uniforms.uBlurK.value.set(1 + 3.4 * kb, 1 + 2.4 * kb, 1 + 1.3 * kb);
     sparks.material.uniforms.uOffK.value = 1 - 0.65 * kb;
     sparks.material.uniforms.uSizeK.value = 1 - 0.25 * kb;

@@ -1,78 +1,59 @@
 # Handoff
 
-## Current state (session 337 end)
+## Current state (session 338 end)
 
-**T64 is [~] PARTIAL (this session, s337): the closing light's grain and the band's gold re-landed
-inside the recipe, all changes kb-gated so every frame up to f633 is bit-identical. One residual
-round left (the original's sparse mid-distance grains still read 0 in probe4 W1/W2).**
+**T64 is [x] DONE (this session, s338). The T64 family is closed. No `[~]` remains. The next
+session starts at the first `[ ]` task: T68.**
 
-What happened this session (s337):
-- Bookkeeping: the s336 NOTE said "T69b is now [x]" but the checkbox was never flipped; flipped it
-  to [x] (commit 8232437), logged in decisions. T69 family fully closed, no [~] remained.
-- Session-start check out/check-s337-base.log: 69 PASS / 0 FAIL, BYTE-IDENTICAL to s336/s335/s334.
-- T64: re-measured first per Claude's note (still f645/660/670 --samples 8 beside
-  reference/frames/645/660/670.jpg; out/t64/crop.py side-by-side croppers, probe.py band top-60,
-  probe4.py grain components classified by distance to map.json's trail, probe5.py band profiles).
-  Eight lever rounds (r1-r8 in src/trail.js, all multiplied by kb = clamp((tf-634)/6,0,1)):
-  landed state = sparks uBlurK (1+3.4k, 1+2.4k, 1+1.3k) [r0 values kept], uGain 1-.25k,
-  uSizeK 1-.25k, uOffK 1-.65k, uSoftK .5k; beads alphaExpr "uK * 1.1" with uSizeK 1+2.2k,
-  uSoftK .5k; core lerp to (1.00, .66, .30) at kb 1, glow *(1-.3k), wide *(1-.5k).
-  New point uniforms uOffK/uSizeK/uGain/uSoftK (defaults 1/1/1/0 = identity) in PT_VERT/PT_FRAG
-  and pointCloud(); PT_FRAG mixes the flat disc against exp(-3 r r) by uSoftK.
-- Result at 645/660/670 (out/t64/Z-*-final.png, A-*-final.png): grain is sparse soft 8-12 px warm
-  blobs hugging the line (band core (250,244,234) R-B 16, bulge contrast +10..13), band continuous
-  warm gold-cream with bead bulges, no flat white discs off the line. check
-  out/check-s337-t64.log 69 PASS / 0 FAIL; the ONLY line that moved vs baseline: S17 colour
-  4.7 -> 4.6 (improvement). f594 re-rendered: bands.py exact (L p30-50 (98,96,119) blue .91,
-  R p50-70 (158,151,166) blue .49, R p70-100 (203,190,193)) - frames <=633 untouched.
-- LEFT (the one round): probe4 W1/W2 (open snow >30 px off the line): orig far comps n=7/3 with
-  peak L 235-236, eq 4-13 px; remake 0. The far group at uOffK .35 is still under the probe
-  threshold. Round: uOffK 1-.65k -> ~1-.5k, re-render f645/660/670, probe4 645, look at the Z
-  crops; if the far grains read at the original's dimness and the band keeps its gold centre with
-  no scattered discs, tick T64 [x]; otherwise accept and tick with a note.
+What happened this session (s338):
+- Session-start check out/check-s338-base.log: 69 PASS / 0 FAIL (byte-identical to s337/s336 except
+  the already-landed S17 colour 4.7->4.6 and player-timing noise).
+- T64's residual round (the handoff's "one round"): uOffK 1-.65k -> 1-.5k, re-render 645/660/670,
+  probe4 + crops. RESULT: the A/B (out/t64/0645-r8.jpg vs 0645-r9.jpg) shows the lift brightens the
+  far group by only ~0.4/255 mean (2 px >6, zero in the band column) - the original's sparse
+  mid-distance grains (probe4 W1/W2 far comps n=7/3 peak 235-236) stay under the base+18 probe
+  threshold because they are limited by base alpha/density, not the uOffK scalar. REVERTED to the
+  verified r8 values (uOffK 1-.65k, src/trail.js comment records the r9 attempt). Stills re-rendered.
+  Full check out/check-s338-t64.log 69 PASS / 0 FAIL, byte-diff vs session start only player timing.
+  Crops looked at (Z-645-W1-r9, Z-645-W2-r9, Z-660-band-r9): band keeps its warm gold centre
+  (probe5 rem (250,244,234) R-B 16 vs orig 23 = the accepted ACES/snow-floor residual), near-line
+  grain at the right size/dimness, no scattered discs. The far-grain residual is ACCEPTED per the
+  handoff option; T64 ticked [x] with a NOTE in tasks.md.
 
 ## NEXT STEP
 
-1. T64's residual round above (one uniform value + three stills + probe4 + two crop looks).
-2. Then the remaining [ ] tasks in order: T68 (S15 polish residuals), T19, T20, T21 (reviews),
-   T47, T22.
+Start at the first `[ ]` task in order: **T68** (S15 polish residuals: post heaps, disc spread,
+plume over the band), then T19, T20, T21 (reviews), T47, T22. One task per session.
 
 ## Verification state
 
-- out/check-s337-t64.log = check AFTER the T64 edits (69 PASS / 0 FAIL); out/check-s337-base.log =
-  session-start (byte-identical to out/check-s336-base.log, s335, s334). Diff base->t64: only
-  "S17 colour 4.7 -> 4.6".
-- shots/still/0645.jpg, 0660.jpg, 0670.jpg = CURRENT code, 8 samples (r8/uOffK .35). 0594.jpg and
-  0618.jpg re-rendered this session too; 0594 bands.py exact.
-- out/t64/: crop.py (side-by-side cropper: frame x0 y0 x1 y1 zoom out), probe.py (band top-60 +
-  off-line snow), probe2.py/probe3.py (grain components, superseded), probe4.py (grain comps
-  classified by distance to map.json trail, greeting boxes excluded, WINDOWS W1/W2/W3), probe5.py
-  (band along/across profiles), Z-*-r*.png round crops, A-*-final.png, stack2.png (ref 618 / ref
-  645 / ours 645 / ours 660 - the stack that showed the original's f618 grains are sharp 2-4 px
-  dots), mask-*.png.
-- out/t69b2/bands.py still the stable f594 signal; out/t69c/crop.py for the map presents.
+- out/check-s338-t64.log = check AFTER the (reverted) T64 round: 69 PASS / 0 FAIL; identical to
+  out/check-s338-base.log except player timing. The film code is byte-identical to the s337 T64
+  state (uOffK back at 1-.65k).
+- shots/still/0645.jpg, 0660.jpg, 0670.jpg = CURRENT code, 8 samples (r8 values).
 
 ## Carry-forward gotchas (still apply)
 
-- **s337: T64's levers all live in src/trail.js update() behind kb (0 until f634): sparks
-  uBlurK/uGain/uSizeK/uOffK/uSoftK, beads "uK * 1.1" + uSizeK/uSoftK, core/glow/wide uColor.
-  The point uniforms default to identity (1/1/1/0), so frames <=633 are bit-identical - verified
-  with bands.py on f594. Do not add a lever that is not kb-gated: the map gate measures 618 and
-  the done-when forbids touching earlier frames.**
+- **s338: T64's levers all live in src/trail.js update() behind kb (0 until f634): sparks
+  uBlurK (1+3.4k,1+2.4k,1+1.3k) / uGain 1-.25k / uSizeK 1-.25k / uOffK 1-.65k / uSoftK .5k, beads
+  "uK * 1.1" + uSizeK 1+2.2k / uSoftK .5k, core/glow/wide uColor. The point uniforms default to
+  identity (1/1/1/0), so frames <=633 are bit-identical (verified with bands.py on f594). Do not add
+  a lever that is not kb-gated: the map gate measures 618 and T64's done-when forbids touching
+  earlier frames. uOffK is a DEAD lever for the far grains (s338: raising it to .5 moves ~0.4/255);
+  do not retry it - the far-grain residual is ACCEPTED and CLOSED.**
 - **s337: the defocus disc is ~15 px diameter: a sprite of d px loses its post-blur peak by
   (d/15)^2. The original's f618 grains are SHARP 2-4 px dots; the 8-12 px blobs at f645 are those
-  dots through the disc (stack2.png). Do NOT grow the spark sprites under kb (rounds r3/r4 hazed
-  the band); fix grain by strength (uGain/uBlurK) and density (uOffK), not size.**
+  dots through the disc (stack2.png). Do NOT grow the spark sprites under kb (r3/r4 hazed the band);
+  fix grain by strength (uGain/uBlurK) and density (uOffK), not size.**
 - **s337: `flat` is a reserved GLSL keyword - the PT_FRAG falloff variable is named `disc`.**
-- **s337: grain probe regions must exclude the greeting boxes (map.json greeting line1 [42,552,672,670],
-  line2 [170,676,548,716]) and the tree rows; out/t64/probe4.py does the trail-distance
-  classification (>30 px = far). A region that includes the greeting's anti-aliased fringe lies
-  (it read 5x scatter that was mostly text).**
-- **s337: check's map gate `fine` cell at f660 (LIMIT [0.7,1.5] x the original's detail) is the
-  only gate inside T64's frame range; it passes with the r8 values. `wide`/`glow`/`gold` measure
-  618, `groove` 560 - all kb=0 there.**
-- **s336: the T69 family is fully closed; T69b's checkbox was flipped in s337 (the s336 NOTE had
-  said ticked but the marker was missed). No new lever rounds for the trees.**
+- **s337: grain probe regions must exclude the greeting boxes (map.json greeting line1
+  [42,552,672,670], line2 [170,676,548,716]) and the tree rows; out/t64/probe4.py does the
+  trail-distance classification (>30 px = far). A region that includes the greeting's anti-aliased
+  fringe lies.**
+- **s337: check's map gate `fine` cell at f660 (LIMIT [0.7,1.5] x the original's detail) is the only
+  gate inside T64's frame range; it passes with the r8 values. `wide`/`glow`/`gold` measure 618,
+  `groove` 560 - all kb=0 there.**
+- **s336: the T69 family is fully closed. No new lever rounds for the trees.**
 - **s334: the map tree's TINT table cannot fix the f594 R lit-lobe band without regressing the L
   shade faces - they share shade value s > 0.35. The R p50-70 band is the stand-in wedge shadows'
   penumbra (decomp.js). Do not retry TINT reshapes, map sunColor, or sun-wobble for the bands; the
@@ -201,16 +182,15 @@ What happened this session (s337):
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- out/check-s337-t64.log = check after the T64 edits (69 PASS); out/check-s337-base.log =
-  session-start (byte-identical to s336/s335/s334).
-- out/t64/ = crop.py, probe.py, probe2.py, probe3.py, probe4.py (the trail-distance grain probe),
-  probe5.py (band profiles), Z-*-r*.png / Z-*-final.png / A-*-final.png crops, stack2.png, masks.
+- out/check-s338-t64.log = check after the (reverted) T64 round (69 PASS); out/check-s338-base.log =
+  session-start.
+- out/t64/ = crop.py (side-by-side cropper: frame x0 y0 x1 y1 zoom out), probe.py, probe4.py (the
+  trail-distance grain probe, WINDOWS W1/W2/W3), probe5.py (band along/across profiles),
+  0645-r8.jpg / 0645-r9.jpg (the s338 A/B pair), Z-*-r9.png crops, stack2.png, masks.
 - out/t69b2/ = bands.py (band means; takes image paths as argv), decomp.js, floor-probe.js,
   hide-probe.js, s334-sbs-R-3x.png.
 - out/t69c/ = crop.py (6x side-by-side cropper; FEET table from mapthings.js), probe-s332.py,
-  housefront.py; the 560/594-{bell,wreath,beanie,house}.png 6x crops are CURRENT. 560-house-front12x.png
-  is STALE (glowing sign) - use *-housefront8x-fresh.png.
-- out/t70/, out/t69b-pct.py (unstable points) as before.
+  housefront.py; the 560/594-{bell,wreath,beanie,house}.png 6x crops are CURRENT.
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(
   560/30, { samples: 4 }); ... })()" --t 18.67` (ALWAYS seek first; THREE from window.__dbg.THREE;
   film handle window.__dbg.film; trail handle window.__trail; scene window.__dbg.scene).
@@ -245,13 +225,13 @@ What happened this session (s337):
 
 ## Failed / closed levers (do not retry blind)
 
+- s338 (T64): uOffK 1-.65k -> 1-.5k - MEASURED dead (~0.4/255 mean on the far group), REVERTED;
+  the far-grain residual is ACCEPTED and CLOSED. Do not retry uOffK or grow sprites for the grain.
 - s337 (T64 rounds): r1 uBlurK (1+1.5,1+1.1,1+0.7) + uOffK .2 + uSizeK .65 - grain gone, band
   smooth pale; r2 beads .8 alpha + 2.5x - bulges faint; r3 sparks grown 2.1x + uGain .5 - HAZE
   (1950 grown sprites merge); r4 sparks 1.5x + beads 3.2x alpha 1.5 - haze + discrete pearl chain;
-  r5 uGain .5 size 1 - grains too dim, far 0; r6 beads alpha 1.5 - pearl chain. r7 landed: beads
-  alpha 1.1 + 3.2x size, core (1.00,.66,.30), glow *(1-.3k), wide *(1-.5k), sparks uGain .75
-  uSizeK .75 uBlurK 3.4/2.4/1.3 uSoftK .5k; r8 uOffK .35 (current, far grains still under probe
-  threshold).
+  r5 uGain .5 size 1 - grains too dim, far 0; r6 beads alpha 1.5 - pearl chain. r7/r8 landed (see
+  gotchas). r9 uOffK .5 - dead, reverted.
 - s336/s335: verification-only sessions, nothing new.
 - s334 (T69b2): TINT reshapes, warm map sunColor - CLOSED (bands are the wedge penumbra/lobe tint).
 - s333 (T69c2): nothing new failed; the stale glowing house sign was a render artifact.
@@ -320,4 +300,4 @@ the house reads a few percent larger than the original's at 6x; the map wreath's
 brighter with cleaner edges and its chimney heap still shows a small brown V at 12x (s332);
 T64's between-bulge band reads 234-239 L vs the original's 224-232 and its core R-B 16 vs 23
 (ACES + additive snow floor), and the original's sparse mid-distance grains (probe4 W1/W2 n=7/3,
-peak 235-236) read 0 in ours at uOffK .35 - the pending round may close the last two.
+peak 235-236) read 0 in ours - the uOffK lever is DEAD for them (s338); ACCEPTED and CLOSED.
