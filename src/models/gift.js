@@ -9,7 +9,10 @@ import { TEXTS } from "../labels.js";
 import { mat, withLabel } from "./props.js";
 import { makeCanvas, toTexture, scatterFlakes } from "./canvas.js";
 
-const RIBBON = "#3e0624";
+// T15t s199: the original's paper is kraft tan (#ad8b6c #c3a47d #dcc3b0, no pink) and the
+// ribbon a crimson (#60001a #820028, no purple); the old mauve-brown paper and near-black
+// ribbon read pink-lit and maroon against those
+const RIBBON = "#46001c";
 
 function paperTexture(seed, base, flakes, rmin, rmax) {
   const c = makeCanvas(512, 512);
@@ -33,17 +36,21 @@ export function makeGift() {
   const g = new THREE.Group();
   const body = new THREE.Mesh(
     new THREE.BoxGeometry(0.66, 0.48, 0.6),
-    new THREE.MeshStandardMaterial({ map: paperTexture(11, "#916862", 18, 10, 44), roughness: 0.62 }),
+    // T15t s199: flakes 12-15% of the box wide, scattered (the old band of small ones read
+    // as a diagonal stripe)
+    new THREE.MeshStandardMaterial({ map: paperTexture(11, "#776052", 22, 24, 44), roughness: 0.62 }),
   );
   body.position.y = 0.24;
   const lid = new THREE.Mesh(
-    new THREE.BoxGeometry(0.72, 0.11, 0.66),
-    new THREE.MeshStandardMaterial({ map: paperTexture(23, "#997270", 9, 6, 15), roughness: 0.6 }),
+    // T15t s199: the lid is a shallow slab, hardly wider than the box (the old 0.11-deep
+    // 0.72 slab overhung like a hat)
+    new THREE.BoxGeometry(0.70, 0.085, 0.64),
+    new THREE.MeshStandardMaterial({ map: paperTexture(23, "#856a52", 9, 6, 15), roughness: 0.6 }),
   );
-  lid.position.y = 0.535;
+  lid.position.y = 0.522;
   g.add(body, lid);
 
-  const rib = mat(RIBBON, 0.32);
+  const rib = mat(RIBBON, 0.5);
   const band = (w, h, d, x, y, z) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), rib);
     m.position.set(x, y, z);
@@ -52,16 +59,17 @@ export function makeGift() {
   };
   band(0.105, 0.48, 0.014, 0, 0.24, 0.303);  // front of the body
   band(0.105, 0.48, 0.014, 0, 0.24, -0.303); // back
-  band(0.105, 0.11, 0.014, 0, 0.535, 0.333); // lid front edge
-  band(0.105, 0.11, 0.014, 0, 0.535, -0.333);
-  band(0.105, 0.014, 0.66, 0, 0.594, 0);     // over the lid top
+  band(0.105, 0.085, 0.014, 0, 0.522, 0.323); // lid front edge
+  band(0.105, 0.085, 0.014, 0, 0.522, -0.323);
+  band(0.105, 0.014, 0.64, 0, 0.568, 0);      // over the lid top
 
-  // the bow: two solid flattened satin loops rising from the knot, plus two short tails
+  // the bow: two OPEN satin loops (you see through them, the original's) rising from the
+  // knot, plus two short tails
   for (const s of [-1, 1]) {
-    const loop = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), rib);
-    loop.scale.set(0.105, 0.048, 0.04);
-    loop.position.set(s * 0.095, 0.655, 0);
-    loop.rotation.set(-0.15, 0, s * 0.35);
+    const loop = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.026, 10, 24), rib);
+    loop.scale.set(1, 0.62, 0.55);
+    loop.position.set(s * 0.088, 0.652, 0);
+    loop.rotation.set(0.12, s * 0.25, s * 0.5);
     g.add(loop);
     const tail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.016, 0.15), rib);
     tail.position.set(s * 0.065, 0.585, 0.1);
@@ -78,9 +86,11 @@ export function makeGift() {
   const tg = c.getContext("2d");
   // T14b: the card is a DULL TAN like the original's (#dbc3af rendered), not a near-white cream -
   // the glowing white letters only read against a card that is clearly darker than they are.
-  tg.fillStyle = "#96847c";
+  // T15t s199: the original's tag is a cream card with a PALE border and leans 5 deg
+  // right-side-up; the dull tan read gray against it
+  tg.fillStyle = "#c9b69e";
   tg.fillRect(0, 0, 256, 140);
-  tg.strokeStyle = "#a98f6c";
+  tg.strokeStyle = "#e2d4bf";
   tg.lineWidth = 3;
   tg.strokeRect(9, 9, 238, 122);
   tg.fillStyle = "#6b5233";
@@ -92,11 +102,11 @@ export function makeGift() {
     new THREE.MeshStandardMaterial({ map: toTexture(c), roughness: 0.7 }),
   );
   card.position.set(0.012, 0.29, 0.312);
-  card.rotation.set(-0.05, 0, 0.02);
+  card.rotation.set(-0.05, 0, 0.087);
   g.add(card);
   const tag = textMesh(TEXTS.gift, { color: "#ffffff", size: 0.185 });
   tag.position.set(0.012, 0.283, 0.321);
-  tag.rotation.set(-0.05, 0, 0.02);
+  tag.rotation.set(-0.05, 0, 0.087);
   g.add(tag);
 
   const from = new THREE.Vector3(0.005, 0.63, 0.03);
