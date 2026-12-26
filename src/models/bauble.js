@@ -7,12 +7,11 @@ import { TEXTS } from "../labels.js";
 import { mat, withLabel } from "./props.js";
 import { makeCanvas, toTexture, drawSnowflake, drawSprig, textCanvas } from "./canvas.js";
 
-// T15d: albedo retune (things gate): the bands were too light
-const CRIMSON = "#6a0a30";
-// T15j batch 2 round 2: the bauble is glass (clearcoat) - reflections lift the whole ball, so a
-// darker olive only widened the extra (#8f8a50); back to the batch-1 green.
-const GREEN = "#45684a";
-const GOLD = "#8a5248";
+// T15t s201: the render read salmon #cd7772 against the original's crimson #7e0e2c-#a55356 -
+// the albedo was ~2x too light; the original's mid green is #4f7644, the motifs pale gold
+const CRIMSON = "#40060f";
+const GREEN = "#4f7644";
+const GOLD = "#a8845c";
 
 function ballTexture() {
   const w = 1024, h = 512;
@@ -50,14 +49,17 @@ function ballTexture() {
       }
     }
   };
-  band(0.27, 0.41);
-  band(0.59, 0.73);
-  line(0.25, 0.27);
-  line(0.41, 0.43);
-  line(0.57, 0.59);
-  line(0.73, 0.75);
+  // T15t s201: measured on the original's green mask - the bands sat ~4% of the box too high
+  // T15t s201 round 3: the lower band and the name measured ~12% of the box above the
+  // original's (name y45-60 vs y60-75, lower band y62-76 vs y80-90)
+  band(0.31, 0.45);
+  band(0.68, 0.82);
+  line(0.29, 0.31);
+  line(0.45, 0.47);
+  line(0.66, 0.68);
+  line(0.82, 0.84);
   // rows of upright fir sprigs above and below the bands, with dots between
-  for (const v of [0.19, 0.81]) {
+  for (const v of [0.23, 0.90]) {
     const n = 16;
     for (let i = 0; i < n; i++) {
       const x = ((i + 0.5) / n) * w;
@@ -77,26 +79,34 @@ export function makeBauble() {
   const g = new THREE.Group();
   // T11: inner group at 0.83: the stand-in's r 0.4 ball read x1.23-1.30 against the S06 boxes;
   // 0.83 puts the projected box back on keys (w x1.02, h x0.99 at f138).
+  // T15t s201: 0.83 measured x0.875 the original's box at f144 - the margins flooded the alike
+  // cells; 0.92 puts the projected box at ~x0.98 (place/size still inside their bands)
   const p = new THREE.Group();
-  p.scale.setScalar(0.83);
+  p.scale.setScalar(0.92);
   g.add(p);
-  const ballMat = new THREE.MeshPhysicalMaterial({ map: ballTexture(), roughness: 0.5, clearcoat: 0.12, clearcoatRoughness: 0.5 });
+  // T15t s201: clearcoat 0.12 frosted the whole ball (salmon + pale bands); the original's
+  // glass is deep with a tight highlight
+  const ballMat = new THREE.MeshPhysicalMaterial({ map: ballTexture(), roughness: 0.5, clearcoat: 0.05, clearcoatRoughness: 0.5 });
   // T15j: keep the band albedo (noCut) with a low fill floor so the crimson/olive bands read under
   // sun and shade instead of being lifted to one bright cluster by the fill + clearcoat.
   ballMat.userData.noCut = true;
-  ballMat.userData.fillT = 0.012;
+  ballMat.userData.fillT = 0.03;
+  // T15t s201: the original's shaded glass sits on a mauve floor (#9b7269/#514440), not black
+  ballMat.userData.fillCol = "#8a5a66";
   const ball = new THREE.Mesh(new THREE.SphereGeometry(0.38, 40, 28), ballMat);
   ball.position.y = 0.38;
   p.add(ball);
 
-  const gold = mat("#7d5c28", 0.45, 0.4);
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.1, 0.09, 12), gold.clone());
+  // T15t s201: metal without an envMap read as a dark shade side and a yellow lit side; the
+  // original's cap is tan gold (#a87d63 lit, #9b7269 shade) - cut the metal, tan-er base
+  const gold = mat("#9b7a5c", 0.5, 0.2);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.086, 0.09, 12), gold.clone());
   cap.material.flatShading = true;
   cap.position.y = 0.79;
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.098, 0.012, 8, 20), gold);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.084, 0.010, 8, 20), gold);
   collar.rotation.x = Math.PI / 2;
   collar.position.y = 0.75;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.012, 8, 22), gold);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.009, 8, 22), gold);
   ring.position.y = 0.885;
   p.add(cap, collar, ring);
 
@@ -105,11 +115,16 @@ export function makeBauble() {
     map: toTexture(textCanvas(TEXTS.bauble, { aspect: (0.385 * 2.2) / 0.3, color: "#ffffff" })),
     transparent: true, toneMapped: false, depthWrite: false, side: THREE.FrontSide,
   });
-  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.385, 0.385, 0.22, 32, 1, true, -1.1, 2.2), tagMat);
-  tag.position.y = 0.38;
+  // T15t s201: the name measured at y45-70 of the box, the original's at y60-75 (and the
+  // label's glyph box at 150 is y56-71) - drop it below the ball's equator and shorten it
+  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.385, 0.385, 0.15, 32, 1, true, -1.1, 2.2), tagMat);
+  tag.position.y = 0.27;
   p.add(tag);
 
   withLabel(p, tag, "#ecc9a0");
+  // T15t s201: the 1.7x halo flooded the cells above and below the name with cream (#d4d093
+  // against the original's crimson); the original's glow hugs the glyphs
+  p.userData.label.halo.scale.multiply(new THREE.Vector3(0.7, 0.55, 1));
   g.userData.label = p.userData.label;
   return g;
 }

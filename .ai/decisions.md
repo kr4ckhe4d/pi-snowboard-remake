@@ -3833,3 +3833,14 @@ final fix commit).
   floods the mid rows; darker bows (#0d0004) also worse. The residual is sub-cell silhouette
   boundary error (ring edge/hole/bow placement within ~1 cell); further chasing is low-yield.
   Two more alike passes still needed overall: bauble and snowman are the remaining targets.
+- s201 bauble v2: inner group 0.83->0.92 (my box measured x0.875 the original's at f144 - the
+  margins flooded every alike cell), crimson #6a0a30->#40060f, green stays #4f7644 (#3a6a2a
+  G/R 1.9 scored WORSE 12.61: the darker albedo lost the lit-side value), motifs #a8845c,
+  clearcoat 0.12->0.05 (frosted the ball), cap/ring/collar shrunk + tan #9b7a5c metal 0.2,
+  halo shrunk 0.7/0.55, name dropped to y0.27 h0.15 and lower band to v0.68-0.82:
+  alike 13.53 -> 12.17 (replica), still 0.17 over; worst cells now the bottom row
+  (my pale gold #b99c6b vs original #896957): try lower sprig v0.90->0.87 or GOLD darker.
+- s201 labels gate re-read (film.mjs line 358): MY frame is cropped at MY glyph box
+  (LABELBOX(n)), the original's at the keys box. So moving a name is label-SAFE as long as
+  the glyphs stay on a dark scarf/tag; the s200 snowman failure was likely the THINNED scarf
+  (tube 0.085) leaving bright background inside the (unchanged-size) glyph box, not the move.
