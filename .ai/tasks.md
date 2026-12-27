@@ -4030,6 +4030,19 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   from a high view and fix it without moving any of those lines.
   Done when: `compare S12` and stills at f435/f444/f454 show a white snow skirt at the house foot like the original's,
   and `check` still passes all 67 lines.
+  NOTE session 384 PARTIAL - the ring half is FIXED and in: a ring-only wrapper (main.js, after
+  ringMat.vertexColors) fades the dark inner vertex colour to a soft skirt ramp (1 + 0.25*(1-vFo)^1.3,
+  vFo = the new aFo radial attribute) and the field grade toward 1 by T47W = smoothstep(0.35, 0.7,
+  dot(normalize(vViewPosition), viewMatrix[1].xyz)), and sinks the bank to 12% of its height from a
+  high camera (vertex shader, same T47W); the house bank is uniform round the ring (w 0.11,
+  h = hBase*fall, hBase 0.045). The grey seam at f444 (260,702) 142 vs snow 202 is gone and check
+  is 69/69 exit 0 (out/check-t47-s384b.log). Attribution proven this session: the seam was the FIELD
+  block darkening the ring x0.5 while the ground at the same pixel stays neutral (kill=field lifts
+  142->211; kill=glint/forest/powder/ovals/ct-only do not); kill=field ALONE is wrong (hard white
+  plate, out/t47-s384-tri-kfield.png); the cotton blobs are the HOUSE MODEL's nine foot lumps, not
+  the ring (present with noring=1) - they are T84 now. LEFT for T47: f435/f454 stills and the
+  compare S12 sheet not yet re-looked with the current code, and the skirt's subtlety from the
+  other high views (S09 pan) unverified.
 - [ ] **T22 Final review.** README.md, credits, `render --samples 48 --side` from the last commit, every acceptance
   check of project.md, all shots and models looked at once more, each element of the table mapped to a frame that
   shows it in the handoff.
@@ -4067,3 +4080,30 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   mesh near the tail) and remove it without moving sits/touch/alike.
   Done when: stills at f455 f458 f461 f463 show clean snow there like the original's at 3x and
   `check` passes everything it passed before.
+
+- [ ] **T84 The house foot: nine discrete snow lumps read as cotton balls; the original shows one
+  continuous soft skirt.** (split out of T47, s384: the lumps proved to be the house model's, not
+  the ring's - present with the ring hidden.) The overlapping chain tried in s384 (sphere r 0.07,
+  scale (1.3, 0.42, 1.0), sunk -0.02, chains: front x -0.5..-0.16 and 0.16..0.5 n=3, back n=10,
+  sides front 60% n=6, mat(ROOF_SNOW, 0.96)) removed the blobs and the side pillars read acceptably
+  at f444 BUT failed `sits`: house must keep >= 3% of its vertices under y 0 at 450/454/455/459 and
+  the flatter 0.42 caps cut the share too far (out/check-t47-s384.log). Sits-safe levers: taller
+  caps (flat 0.5-0.55, the original height), a deeper sink (-0.03 with flat >= 0.5 keeps ~1 cm
+  above the snow), or a few invisible fully-submerged spheres (centre y -0.12, r 0.11) added only
+  to carry the vertex share. Material levers: ROOF_SNOW + shadefill blows the skirt to ~240 where
+  the original's holds ~200-215; a nofill soft-snow mat (#cfcfda) went too dark in shade (front-
+  middle lumps invisible at f444) - both reverted; a mid albedo WITH fill, or fill on a darker
+  colour, is the open knob. Done when: f435/f444/f454/f455 stills and compare S12/S13 show a
+  continuous soft white skirt at the house foot like the original's (no cotton balls, no pillars
+  up the wall edges), and `check` passes all 69 lines.
+- [ ] **T85 The snow field's picture-space placement is suspect on the ground.** (found in the T47
+  bisect, s384) A render with the ground's field ndc taken from gl_FragCoord instead of vClip moved
+  567k pixels at f444 (mean 22/255) - but that wrapper also caught the trackBand/mound/s15fx clones
+  (they capture ground.material.onBeforeCompile after main.js wraps), so the diff may be the track,
+  not the ground; unresolved. The ring/ground field-factor mismatch at the same pixel (ring x0.5,
+  ground x1.0 at (260,702) f444) is also unexplained and the T47 view-fade wrapper works around it.
+  Investigate which mesh owns the diff, whether the solver's intended placement (scripts/solve-snow.mjs)
+  matches the runtime ground, and fix the placement or the forward model - without moving the colour
+  gate's passing lines. Done when: the ground's field ndc equals the true-pixel ndc on every mesh
+  (a gcoord-style A/B render differs by <= 2/255 everywhere) or the solver's forward model is proved
+  to match the runtime, and `check` passes all 69 lines.

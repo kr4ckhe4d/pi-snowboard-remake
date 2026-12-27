@@ -1,105 +1,90 @@
 # Handoff
 
-## Current state (session 383 end)
+## Current state (session 384 end)
 
-**T47 is [~] PARTIAL - diagnosis only, no src change.** src/main.js is byte-identical to the s382
-baseline (git clean at commit df16274); the baseline `check` is 69/69 exit 0 (out/check-t47-base.log).
-What the session did: ran the whole attribution chain for the S12 house-foot ring as temporary
-CODE edits + `still f444 --samples 48`, then reverted everything:
+**T47 is [~] PARTIAL - the ring half is FIXED and in; verification of the Done-when sheets is left.**
+src/main.js carries the fix (ring-only wrapper after `ringMat.vertexColors = true;`, ~line 747):
+- fragment: the field grade is scaled by `(1.0 - T47W)` and `diffuseColor.rgb *= vColor;` is patched
+  to `mix(vColor.rgb, vec3(1.0 + 0.25 * pow(1.0 - vFo, 1.3)), T47W)` - the dark inner contact line
+  fades to a soft skirt ramp from a high camera;
+- vertex: `transformed.y *= mix(1.0, 0.12, t47wv)` sinks the bank from above, `vFo = aFo;` carries
+  the radial parameter (new `aFo` attribute on every ring geometry);
+- `T47W = smoothstep(0.35, 0.7, dot(normalize(vViewPosition), viewMatrix[1].xyz))` (vertex uses the
+  same expression on `-modelViewMatrix*position`);
+- house bank geometry: uniform round the ring (`w = 0.11`, `h = hBase * fall`, hBase 0.045) - the
+  3/7/13 wave read as discrete crests from above.
+The grey seam at f444 (260,702) 142 vs snow 202 is GONE (out/t47-s384-tri-fix7.png left vs ref right:
+no seam, no plate, no ring-side blobs) and **check is 69/69 exit 0** (out/check-t47-s384b.log).
+src/models/house.js is BASELINE GEOMETRY + comments only (git diff = comment block): the foot lump
+chain was tried (fix5-fix7) and reverted because it failed `sits` (see T84).
 
-1. The s263 symptom named in T47 (flat grey-blue plate at (360,696) vs snow (188,181,193)) is
-   **GONE**: at f444 that pixel (and (350,696)) renders identically with the ring hidden
-   (`--query noring=1`) and is grey-blue in reference/frames/444.jpg too - it is the ground's own
-   shadow band, not the ring. T42's wall-footprint re-cut of the house ring (rx .28 rz .24) removed
-   the old slab.
-2. What REMAINS (the real Done-when work): from S12's high camera the ring's top band reads as a
-   flat grey-blue seam with discrete white cotton blobs at the house foot, where the original shows
-   a continuous soft white snow skirt. Sheet out/t47-tri444.png = ring | noring | reference at 7x
-   of (228,645)-(385,725). House ring = the vertexColors mesh with 873 verts, ring6 in out/t47-probe.js,
-   screen box (238,666)-(360,709) at f444.
-3. Attribution at f444 (260,702) - ring surface world (-1.837,-20.380,0.014), ground behind it
-   (-1.837,-20.388,0.010) (out/t47-ray.js): ring grey (144,142,166), noring ground bright
-   (202,186,197), reference (140,128,152). The grey SURVIVES: white vertex colours, flat-up normals,
-   ringMat.map/normalMap = null, receiveShadow = false; it LIFTS a little (144->156) when the
-   contact spot `ct` is killed on the ring only. With a PLAIN MeshStandardMaterial (onBeforeCompile
-   = noop) the ring renders BRIGHT (206-226). So a block of the SHARED ground onBeforeCompile
-   darkens the ring but not the ground at the same pixel, and no static reading of scene.js explains
-   it (every block reads vWPos / vClip / shared uniform handles). The bisect is NOT finished: next
-   step below.
-4. The map-null change (ring's local-frame uv samples one 7x7 corner texel of the 256 normal map,
-   repeat 70 - a real latent quirk) was PROVEN not the cause and was REVERTED; maps stay on.
+Attribution proven this session (all with temporary ?kill= wrappers, since reverted):
+- the seam was the FIELD block of the shared ground OBC darkening the RING x~0.5 while the ground at
+  the same pixel stays neutral: kill=field lifts (260,702) 142->211; kill=glint / forest,powder /
+  ovals change nothing; ct alone +16; grain,skin,lumps +7. Same kill changes NOTHING on the ground
+  at that pixel (noring 202 both ways) and the ground's field over all of S12 is near-neutral
+  (full-image kill diff = a few /255 scattered);
+- kill=field ALONE on the ring is WRONG: the ring reads as a hard white plate (out/t47-s384-tri-kfield.png
+  middle) - the field darkening was hiding its silhouette;
+- the ring's vClip ndc equals the true-pixel ndc (fcoord test, max diff 14/255); a gcoord-style test
+  on the ground moved 567k px at f444 (mean 22/255) but that wrapper also caught the trackBand/mound/
+  s15fx clones, so it is NOT proof about the ground -> T85;
+- the cotton blobs are the HOUSE MODEL's nine foot lumps, not the ring (present with noring=1) -> T84.
 
-**Open after T47: T83 (mauve rectangle f455-463), T22 (final review).** T83 is an independent bug
-hunt; T22 closes the project (README, credits, render --samples 48 --side, all acceptance checks,
-goal_complete).
+## T47 next step (the rest of the Done-when)
 
-## T47 next step (the bisect, exact strings)
-
-Wrapper pattern (trackBand at src/main.js ~898 is the precedent): right after
-`ringMat.vertexColors = true;` (main.js ~746) put
-
-    const gOBC2 = ground.material.onBeforeCompile;
-    ringMat.onBeforeCompile = sh => {
-      gOBC2(sh);
-      sh.fragmentShader = sh.fragmentShader.replace(KILL_A, "").replace(KILL_B, "");
-    };
-
-and `still f444 --samples 48`, sampling y702 x260-340 step 20 (bright ~200+ = killed block owns
-the grey). Kill strings, all in src/scene.js inside the ground fragment:
-
-- grain:  `diffuseColor.rgb *= 1.0 + g;`
-- skin:   `diffuseColor.rgb *= e > 0.0 ? 1.0 + e * vec3(1.0, 1.0, 0.93) : 1.0 + e * vec3(1.06, 1.0, 0.84);`
-- lumps:  `diffuseColor.rgb *= e > 0.0 ? 1.0 + e * vec3(0.45, 0.45, 0.42) : 1.0 + e * vec3(1.05, 1.02, 0.86);`
-- forest: `diffuseColor.rgb *= mix(vec3(1.0), vec3(0.32, 0.42, 0.58), fk * uForestOn);`
-- powder: `diffuseColor.rgb *= mix(vec3(1.0), vec3(0.36, 0.43, 0.62), pk);`
-- field:  `diffuseColor.rgb *= mix(vec3(1.0), exp(logs), uFieldAmt);`
-- ovals:  `if (sh > 0.0) diffuseColor.rgb *= mix(vec3(1.0), uShadeCol, sh);`
-- contact (done, partial lift 144->156): `ct = max(ct, 0.6 * exp(-dd / (0.45 * th.z)));`
-- glints live in the `#include <opaque_fragment>` replacement (screen space) - kill those too if
-  kill-all still leaves grey.
-
-Plan: kill ALL of them on the ring at once -> expect bright -> then halve the list (3-4 renders) to
-the owner. THEN the fix itself: the ring's top face must read as a soft white skirt from high
-cameras (and keep its thin dark contact line from low ones). Options to weigh: a ring-only uniform
-that lifts the ring's albedo where the owning block's strength is high; a view-dependent fade of the
-ring's vertex colour in a ring-only wrapper (fade vColor toward 1 when dot(view,normal) is high, so
-low cameras keep the contact line); or geometry (flatter/whiter band). Whatever lands must not move
-sits/touch/alike: touch for things only flags TOO-WIDE dark (tcWide), so a brighter skirt is safe
-there; the ring is outside every measured group. Verify with stills f435/f444/f454 + `compare S12`
-(look at the sheets), then a FULL check (69 lines; nothing that passes may fail). Revert every debug
-edit before the check; `git status` must show only out/ + .ai/.
+1. `compare S12` (look at the sheet), `still f435 --samples 48`, `still f454 --samples 48` with the
+   CURRENT code; crop the house foot at 7x (box (228,645)-(385,725) at f444; find the foot in the
+   f435/f454 frames) beside reference/frames/435.jpg and 454.jpg. The ring skirt must read soft and
+   continuous there too; the cotton LUMPS will still be there (T84 owns them) - judge the ring part.
+2. Glance the ring skirt from the other high view: `still f285` or the S09 pan frames (bell foot) -
+   T47W fades every ring from high cameras; make sure no foot shows a halo or a missing contact line.
+3. Low cameras must be untouched: `compare S03` or `still f060 --samples 48` foot crops (T47W = 0
+   below the fade window, so the ring is bit-identical to baseline there; verify once).
+4. Then tick T47 and run the full check once more (it passed at 69/69 at session end).
+If the skirt reads too subtle from f435/f454, raise the ramp lift 0.25 -> 0.32 or widen the fade to
+smoothstep(0.3, 0.65, ...) - one still per change, look, then compare + check.
 
 ## Still open
 
-- **T47**: see above - bisect + fix the grey seam / cotton blobs at the house foot from S12's high
-  camera; Done when: `compare S12` and stills f435/f444/f454 show a white snow skirt at the house
-  foot like the original's, and `check` still passes all 69 lines.
+- **T47**: above - Done-when sheets (f435/f444/f454 + compare S12) re-looked with current code, then tick.
+- **T84** (new): house foot lumps -> continuous soft skirt, sits-safe (chain recipe + material knobs
+  in the task text; the chain FAILED sits at flat 0.42: house needs >= 3% of vertices under y 0 at
+  450/454/455/459; nofill #cfcfda too dark in shade; ROOF_SNOW+fill blows to ~240 vs original ~200-215).
+- **T85** (new): the ground/track field-ndc question (gcoord A/B) and the ring-vs-ground field-factor
+  mismatch - unexplained; the T47 wrapper works around it.
 - **T83**: the hard mauve rectangle on the snow at (45-85, 762-777) in S13 f455-463; PRE-EXISTING
-  (present with furrows.js stashed and with sun shadows off; not the furrow strip); find the
-  caster (contact/lips quad, T78 shade oval edge, board-shade end cap, shadow-casting mesh near
-  the tail) and remove it without moving sits/touch/alike.
+  (present with furrows.js stashed and with sun shadows off; not the furrow strip); find the caster
+  (contact/lips quad, T78 shade oval edge, board-shade end cap, shadow-casting mesh near the tail)
+  and remove it without moving sits/touch/alike.
 - **T22**: final review - README.md, credits, `render --samples 48 --side` from the last commit,
   every acceptance check of project.md, all shots and models looked at once more, then goal_complete.
 
 ## Carry-forward gotchas (still apply)
 
-- **s383: `--query noring=1` hides EVERY lips group (applyShot reads location.search) - the clean
-  way to attribute ring pixels without code edits; used for all ring-vs-ground diffs.**
-- **s383: the ring's uv is the thing's LOCAL frame (pos/800, +-0.03 at the foot), so every ring
-  samples one 7x7 corner texel of the 256 normal map (repeat 70): a real latent quirk, PROVEN not
-  the cause of the S12 grey (maps off changed nothing); maps stay on.**
+- **s384: `vColor` is a read-only input in the fragment shader - patch the `diffuseColor.rgb *= vColor;`
+  line (the colour_fragment body), never assign vColor ("l-value required" kills the shader and the
+  page draws nothing).**
+- **s384: the ring's field darkening (x0.5 on the ring, x1.0 on the ground at the same pixel) is
+  UNEXPLAINED; the ring-only view-fade wrapper (T47W) works around it. Do not "fix" the shared field
+  block for it - the ground's field is near-neutral where the ring's is dark and the gates are fitted
+  against the current state.**
+- **s384: house lump chain (flat 0.42 caps) FAILS sits (house >= 3% of vertices under y 0 at
+  450/454/455/459); the nofill soft-snow lump material goes too dark in shade; ROOF_SNOW + shadefill
+  blows out. See T84 for the levers.**
+- **s384: `--query noring=1` hides EVERY lips group (applyShot reads location.search) - the clean
+  way to attribute ring pixels without code edits.**
+- **s384: the ring's uv is the thing's LOCAL frame (pos/800), so every ring samples one 7x7 corner
+  texel of the 256 normal map (repeat 70): a real latent quirk, PROVEN not the cause of the S12 grey
+  (maps off changed nothing); maps stay on.**
 - **s383: patching src with python/sed replacements once left a dangling tail (`}; plain material`)
   -> SyntaxError before any render ("The page has errors and never set window.__film.ready"); after
   every debug edit, read the patched region back.**
-- **s383: the ring's grey from high cameras survives white vertex colours, flat-up normals, no maps
-  and receiveShadow=false, but a PLAIN material (onBeforeCompile noop) renders bright: a shared
-  ground-OBC block owns it; bisect with a ring-only wrapper, strings above.**
 - **s382: compare's banner2027 box is NOT the whole visible-mesh projection of objects.banner2027
   (out/probe531.js with step 5 read centre 322 at f531 where compare said x-3 of 360): trust
   compare/check for the gate, use the probe only for RELATIVE deltas (two probes, Jacobian).**
 - **s381: a pose/occlusion flag read on a compare sheet (0.625 scale) can be false - verify on a
-  full-res still or an eval projection (the S13/S14 "arms horizontal" flag died that way: mittens
-  within 7 px of keys).**
+  full-res still or an eval projection.**
 - **s380: the gold env mirror patches r187 by replacing the exact fragment string
   `vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;` in meshphysical;
   varyings go in at `#include <common>` and `#include <fog_vertex>`; a raw texture2D() on an
@@ -107,18 +92,14 @@ edit before the check; `git status` must show only out/ + .ai/.
 - **s380: bell boxes are measured with the eval projection snippet (traverse visible meshes,
   project every 7th vertex, px = (ndc*.5+.5)*720/1280); `compare` only prints a % - keep the
   snippet in out/ notes when re-fitting.**
-- **s380: the task's typed bell numbers (width 1.06, leaf feet .800/lean .86) break the 12 px
-  box budget; the measured box wins, deviations are commented in bell.js and in decisions.md.**
-- **s379: the remake's clouds read sparser/patchier than the original's dense plumes at f150
-  f246 f291 f294 f332 (as at f285/f328) - the spray gate's budget owns it; do not raise cloud
-  gains without re-running check. The spray gate counts 20 px cells below horizon+45 where the
-  remake is > 4 L brighter than the original (outside the thing boxes); S15 authored powder owns
-  frames 512/514 (2 of the 3 allowed over-budget frames).**
+- **s379: the remake's clouds read sparser/patchier than the original's dense plumes at f150 f246
+  f291 f294 f332 - the spray gate's budget owns it; do not raise cloud gains without re-running
+  check. The spray gate counts 20 px cells below horizon+45 where the remake is > 4 L brighter than
+  the original (outside the thing boxes); S15 authored powder owns frames 512/514.**
 - **s379: attribute a suspicious blob with a temporary CODE edit + `still` (e.g. group.visible =
-  false), never an in-page toggle; revert and re-render the still afterwards.**
+  false), never an in-page toggle.**
 - **s378: THREE.MultiplyBlending requires material.premultipliedAlpha = true in r187 (a
-  console.error otherwise - zero errors is a hard rule); with the fragment's alpha 1 the
-  premultiplied factor pair (DST_COLOR, ONE_MINUS_SRC_ALPHA) gives exactly dst * src.**
+  console.error otherwise - zero errors is a hard rule).**
 - **s378: a strip's 73 samples sit ~4 px apart on the long windows; any per-sample noise of a
   period under ~8 px aliases into a sawtooth on a shader edge - low-pass it (1-2-1 pass) or
   stretch it.**
@@ -128,24 +109,21 @@ edit before the check; `git status` must show only out/ + .ai/.
   furrows for it and do not "fix" it inside furrows.js.**
 - **s377: re-render shots/still/NNNN.jpg after ANY code change before cropping with cmp79.py -
   stale stills made healthy clouds look absent for a whole sub-session.**
-- **s376: clouds.js scratch regions are BASE = [0, 3000, 6000] per class in ONE set of
-  Float32Arrays; never index the scratch by a per-class counter again.**
+- **s376: clouds.js scratch regions are BASE = [0, 3000, 6000] per class in ONE set of Float32Arrays.**
 - **s376: the cloud point sizes are PIXELS and the colours go into the linear scene buffer as-is
   (hex via THREE.Color = sRGB->linear, then x1.3 for the hex lights); compose() applies exposure
   + ACES + sRGB afterwards. No lighting, no fog on the cloud material.**
-- **s376: a puff's ray ALWAYS stops at its snow hit (y .015) when the ray runs down into the
-  snow - do not re-add a `tg < dist` condition.**
+- **s376: a puff's ray ALWAYS stops at its snow hit (y .015) when the ray runs down into the snow.**
 - **s375: the GLSL in src/scene.js (and clouds.js, furrows.js, bell.js onBeforeCompile strings)
   lives inside JS strings - a backtick anywhere in a shader comment terminates the template and
   the page dies with a SyntaxError before any render.**
 - **s375: the board-shade line fade in src/scene.js uLineOn uses the TRUE distance `best` to the
-  nearest of the 16 points (not the perpendicular bestD); do not revert - that is the string
-  fault.**
+  nearest of the 16 points (not the perpendicular bestD); do not revert - that is the string fault.**
 - **s374: scripts/solve-snow.mjs is FAST (~61 s) - run it in the foreground as the LAST step of
   any snow-skin/oval change.**
 - **s373: T78 ovals are written at the END of applyShot and ONLY for shots in T78_OVALS.**
 - **s372: roundedBox(w,h,d,r,bev) = ExtrudeGeometry whose bevel grows the shape plane: solid is
-  (w+2bev, h+2bev, d).**
+  (w+2bev, h+2bev, d). ExtrudeGeometry bevelSize grows the slab OUTWARD.**
 - **s372: the S15 keys cloth dots sample our wide silver strap torus - per-shot S15 keys-dot
   medians are meaningless; use blue-filter region medians.**
 - **s366: objects.beanie (and every thing group) carries a HIDDEN map-model subtree with
@@ -169,8 +147,7 @@ edit before the check; `git status` must show only out/ + .ai/.
 - **shadefill: every standard material under a root gets emissive fill + albedo cut; fillT 0 kills
   fill; userData.nofill skips; noCut keeps the full albedo; materials that already have emissive
   are SKIPPED entirely. A mapped material's fill colour is frozen at init from the first map.
-  clone() may NOT carry userData (moundMat sets nofill explicitly at main.js ~981); ringMat has
-  no nofill tag - if a fill ever matters for it, that is where to look.**
+  clone() may NOT carry userData (moundMat sets nofill explicitly); ringMat has no nofill tag.**
 - **The `stay` gate: visible mesh > 0.8 m that appears/disappears/jumps > 1 m mid-shot in frame
   is a miss (cap 2).**
 - **withLabel halo is sized from the mesh boundingBox; the labels gate projects userData.label
@@ -182,8 +159,8 @@ edit before the check; `git status` must show only out/ + .ai/.
   model units.**
 - **s363: `compare` and `still` take f-PREFIXED frames; `still` writes shots/still/NNNN.jpg. The
   compare sheet file is moments-<zoom>-1.jpg and OVERWRITTEN by the next compare.**
-- **s364: ExtrudeGeometry bevelSize grows the slab OUTWARD. The wreath's `sits` lower bound is
-  -0.5%. keys `lit` for the wreath is [323,339] - the name glows at 327 ON PURPOSE.**
+- **s364: the wreath's `sits` lower bound is -0.5%. keys `lit` for the wreath is [323,339] - the
+  name glows at 327 ON PURPOSE.**
 - **s365: a canvas picture's canvas axes map to a BoxGeometry face as u->local x, v->local z.
   `alike` cap is 2 misses and wreath 10.3 + beanie 7.4 spend them - run check before believing
   a look win.**
@@ -191,36 +168,28 @@ edit before the check; `git status` must show only out/ + .ai/.
 - **s367: `Vector3.applyMatrix4` DIVIDES by w - go world -> matrixWorldInverse -> projectionMatrix
   for NDC. applyShot REWRITES contact.boardLine every seek - judge by stills, not canvas copies.**
 - **s367: a 6 px shader feature is invisible in 360x640 JPEG sheets - debug renders must be
-  cropped FULL RES (out/t79/cmp79.py, or NEAREST 6x) before judging.**
+  cropped FULL RES (out/t79/cmp79.py, or NEAREST 6-7x) before judging.**
 - **s366: the gates swap rider materials for single ink ones mid-seek - any code reading a rider
   mesh's material must tolerate a non-array. The board mesh is a Material ARRAY [paint, wall].**
-- **s375: `node tools/film.mjs eval "<js>"` wraps words[0] in `(async () => (EXPR))()` - words[0]
-  must be ONE expression; write statements as `(() => { ...; return x; })()`. THREE from
-  window.__dbg.THREE; window.__dbg.{scene,camera,film}; F.objects.<name>; window.__rig.rider;
-  window.__contact; window.__clouds; window.__furrows. NOTE: THREE.Vector3.project takes the
-  CAMERA, not its projectionMatrix (passing the matrix dies with "reading 'elements'").**
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **out/t47-px.py** - prints RGB of 10 fixed pixels from any still(s): `python3 out/t47-px.py a.jpg:label b.jpg:label`.
+- **out/t47-tri444.png / t47-s384-tri-{kfield,fix,fix2..fix7,noring-fix4}.png** - 7x crops (228,645)-(385,725)
+  of the house foot, stack order as named (ring|noring|ref, fix|ref, noring|fix4...).
+- **out/t47-444-{ring,noring,white,flatn,fixed,kfield,kglint,kfield-noring,gcoord-noring,fcoord,fix..fix7}.jpg|png**
+  - the attribution and fix renders at f444.
 - **out/t47-probe.js** - projects every ring mesh (vertexColors && 873 verts) to screen at any t;
   house ring = ring6 (world (-1.58,0,-20.67), screen box (238,666)-(360,709) at f444).
-- **out/t47-ray.js** - raycasts given pixels, returns the first hits' world xz/y and material tag
-  ('vc' = ring, 'plain' = ground): the ring-vs-ground world coords behind one pixel.
-- **out/t47-tri444.png** - ring | noring | reference at 7x of (228,645)-(385,725), f444.
-- **out/t47-444-{ring,noring,white,flatn,fixed}.png** - the attribution renders (coloured, ring
-  hidden, white vertex colours, flat-up normals, maps off).
-- **out/probe531.js** - the s382 banner/control pixel-box probe (one expression, JSON out);
-  copy it for any per-object box at any t with `--t N/30`.
+- **out/t47-ray.js** - raycasts given pixels, returns the first hits' world xz/y and material tag.
+- **out/probe531.js** - the s382 banner/control pixel-box probe (one expression, JSON out).
 - **out/t79/cmp79.py** - 3x NEAREST crop-compare: `python3 out/t79/cmp79.py <frame> <x> <y> <w> <h>`
   writes out/t79/c79-<frame>.png (original left / remake right). ONE file per frame. RE-RENDER
   THE STILL FIRST.
-- **out/t79/lab.py** - Lab L/A/B of boxes in reference vs still. **out/t79/white.py** - spray-gate
-  replica. **out/t78/cropsnow.py** - snow crops. **out/t77/band.py, gate.py, gate16.py, prof16.py** -
-  board shade. **out/t74/measure.py** - cloth gate replay. **out/t21-*.png** - s381 side-by-sides
-  and the s382 stacked compare crops (cmp531-cloth, cmp426-fixB, cmp444-fixB, cmp454-fixB).
+- **out/t79/lab.py** - Lab L/A/B of boxes in reference vs still. **out/t78/cropsnow.py** - snow crops.
 - Probe recipe: `node tools/film.mjs eval "<js>" --t T` (t is SECONDS at FPS=30; the js must be
   ONE word - `(() => { ... })()`); remember the stale-buffer trap for pixel reads (s378).
-- `still fN --samples N [--query noring=1]` (shots/still/NNNN.jpg, 720x1280); `compare Sxx` /
+- `still fN --samples N [--query "a=1&b=2"]` (shots/still/NNNN.jpg, 720x1280); `compare Sxx` /
   `compare fN fM --boxes`; `object <name>`; `check` authoritative ~2 min, timeout 400, write
   out/check-*.log. Reference crops: reference/frames/NNN.jpg (THREE digits).
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
@@ -228,7 +197,10 @@ edit before the check; `git status` must show only out/ + .ai/.
 
 ## Residuals accepted, not tasks
 
-- s383: none new (no src change); the T47 grey seam and cotton blobs are the open task, not a residual.
+- s384: none new beyond the open tasks (the ring skirt at f444 reads soft and continuous but a
+  shade brighter than the original's in the crest band - inside the look call; the house cotton
+  lumps are T84, the field ndc question T85).
+- s383: the T47 grey seam (now fixed in s384) and cotton blobs (now T84).
 - s382: S16 f531 right post + gold ball peek at the frame edge (worst cell 22.2 at x680 y760)
   where the original's posts sit just outside; S14 tree band at the top 476-481 (fix C accept);
   the S12/S13 house cream walls + white lattice roof (T82); S12 merged tree-shade region;

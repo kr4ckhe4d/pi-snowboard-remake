@@ -7218,3 +7218,32 @@ original's sun-lit ball, colour gate 7.1 passes.
   comes from a block of the shared ground onBeforeCompile, not from the ring's own attributes.
 - The `--query noring=1` flag (applyShot reads location.search and hides every lips group) is the
   clean way to attribute ring pixels without code edits; used for the ring-vs-ground diffs.
+
+## s384 (T47 bisect + fix direction)
+
+- The grey seam at the house foot in S12 is owned by the FIELD block of the shared ground OBC:
+  kill=field on the ring lifts (260,702) 142->211 at f444; kill=glint/forest/powder/ovals change
+  nothing; ct only +16; grain/skin/lumps +7. BUT the same kill changes NOTHING on the ground at
+  the same pixel (noring 202 both ways) and the ground's field over all of S12 is near-neutral
+  (full-image kill diff = a few /255 scattered). The ring's field factor (~x0.5 linear there)
+  and the ground's (~1.0) differ at the same true-pixel ndc (ring fcoord test: vClip ndc == true
+  ndc on the ring, max diff 14/255; ground gcoord test changed 567k px - but that diff is most
+  likely the trackBand clone, which also captured the wrapper, not the ground). Mechanism NOT
+  resolved - logged as a gotcha; the fix is empirical and view-limited.
+- kill=field ALONE on the ring is NOT the fix: the ring then reads as a hard white plate
+  (out/t47-s384-tri-kfield.png middle) - the field darkening was hiding its silhouette.
+- Fix chosen: ring-only wrapper fading (a) the dark inner vertex colour toward white and
+  (b) the field grade toward 1, both by smoothstep(0.35, 0.7, dot(viewRay, worldUp)) so low
+  cameras keep the contact line and the grade; plus house-ring geometry: flatter height wave
+  and a lower bank so the wave crests stop reading as discrete cotton blobs from above.
+- Found, NOT fixed (new task T84): the ground's field ndc via vClip differs from true-pixel ndc
+  somewhere on screen (gcoord render moved 567k px at f444, mean 22/255) - either the ground's
+  vClip path or the trackBand clone owns it; the solver's intended placement needs re-checking.
+- s384 continued: the lump chain (flat 0.42) FAILED sits (house >= 3% of vertices under y 0 at
+  450/454/455/459); the nofill #cfcfda lump material went too dark in shade (front-middle lumps
+  invisible at f444); ROOF_SNOW+fill blows out to ~240 vs the original's ~200-215. Both reverted;
+  house.js geometry is back to the nine baseline lumps; the chain + a sits-safe tuning is T84.
+  check 69/69 exit 0 with the ring fix in (out/check-t47-s384b.log).
+- s384: vColor is a read-only input in the fragment shader - the skirt ramp patches the
+  `diffuseColor.rgb *= vColor;` line instead of assigning vColor (a first attempt died with
+  "l-value required").

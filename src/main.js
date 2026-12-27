@@ -744,6 +744,40 @@ let moundMat = null;
   ringMat = ground.material.clone();
   ringMat.onBeforeCompile = ground.material.onBeforeCompile;
   ringMat.vertexColors = true;
+  // T47: the contact ring seen from a HIGH camera. From above, the ring's dark inner
+  // vertex-colour contact line spreads across the whole top band into a flat grey-blue plate,
+  // and the field's picture-space grade darkens that band a second time (measured at f444:
+  // (260,702) 142 against 202 for the snow beside it), while the height wave's crests catch
+  // the sun as discrete white cotton blobs; the original shows one continuous soft white
+  // skirt. Both darkeners fade with how top-down the view is - smoothstep(0.35, 0.7, the view
+  // ray's dot with world up) - so a low camera still sees the thin dark line and the grade,
+  // and a high camera sees the band as plain bright snow. The house's bank is also flatter
+  // and a little lower (below) so its crests stop reading as blobs from above.
+  {
+    const gOBCr = ground.material.onBeforeCompile;
+    const T47W = "smoothstep(0.35, 0.7, dot(normalize(vViewPosition), viewMatrix[1].xyz))";
+    ringMat.onBeforeCompile = sh => {
+      gOBCr(sh);
+      sh.fragmentShader = sh.fragmentShader
+        .replace("#include <common>", "#include <common>\nvarying float vFo;")
+        .replace(
+          "diffuseColor.rgb *= mix(vec3(1.0), exp(logs), uFieldAmt);",
+          `diffuseColor.rgb *= mix(vec3(1.0), exp(logs), uFieldAmt * (1.0 - ${T47W}));`)
+        .replace(
+          "diffuseColor.rgb *= vColor;",
+          `diffuseColor.rgb *= mix(vColor.rgb, vec3(1.0 + 0.25 * pow(1.0 - vFo, 1.3)), ${T47W});`);
+      sh.vertexShader = sh.vertexShader
+        .replace("#include <common>", "#include <common>\nattribute float aFo;\nvarying float vFo;")
+        .replace("#include <begin_vertex>", `#include <begin_vertex>
+  // T47: from a high camera the bank sinks into the snow (12% of its height) and the ring
+  // becomes the flat soft skirt decal the vertex-colour mix paints; a low camera keeps the
+  // raised bank and its contact line
+  vec4 t47mv = modelViewMatrix * vec4( position, 1.0 );
+  float t47wv = smoothstep(0.35, 0.7, dot(normalize(-t47mv.xyz), normalize(viewMatrix[1].xyz)));
+  transformed.y *= mix(1.0, 0.12, t47wv);
+  vFo = aFo;`);
+    };
+  }
   const rng = makeRng(4187);
   const NA = 96, NR = 8;
   const v = new THREE.Vector3();
@@ -808,7 +842,7 @@ let moundMat = null;
     const wave = (t, p, k) => 0.5 + 0.5 * Math.sin(k * t + p);
     const w1 = t => 0.4 * wave(t, p1, 3) + 0.35 * wave(t, p2, 7) + 0.25 * wave(t, p3, 13);
     const w2 = t => 0.4 * wave(t, p2 + 2.1, 3) + 0.35 * wave(t, p3 + 1.3, 7) + 0.25 * wave(t, p1 + 4.2, 13);
-    const pos = [], idx = [], col = [];
+    const pos = [], idx = [], col = [], foA = [];
     const hBase = name === "house" ? 0.045 : 0.032; // T30: the house's ring 1.4x as high
     for (let j = 0; j <= NR; j++) {
       const fo = j / NR;                     // 0 at the thing, 1 at the outer edge
@@ -819,10 +853,14 @@ let moundMat = null;
         const [ox, oz] = outline(t);
         const dl = Math.hypot(ox, oz) || 1;
         const dx = ox / dl, dz = oz / dl;
-        const w = 0.12 * (0.6 + 0.8 * w1(t));
-        const h = hBase * (0.55 + 0.9 * w2(t)) * fall;
+        // T47: the house's bank is uniform round the ring - the 3/7/13-bump wave on width and
+        // height read as discrete cotton blobs from S12's high camera, the original's skirt is
+        // one continuous soft band; the other things keep their wave
+        const w = name === "house" ? 0.11 : 0.12 * (0.6 + 0.8 * w1(t));
+        const h = hBase * (name === "house" ? 1.0 : 0.55 + 0.9 * w2(t)) * fall;
         pos.push(cx + ox * 0.97 + dx * w * fo, h, cz + oz * 0.97 + dz * w * fo);
         col.push(br, br, 1 - 0.86 * (1 - br));
+        foA.push(fo);
       }
     }
     for (let j = 0; j < NR; j++) for (let i = 0; i < NA; i++) {
@@ -838,6 +876,7 @@ let moundMat = null;
     for (let i = 0; i < pos.length; i += 3) uvs.push(pos[i] / 800, -pos[i + 2] / 800);
     geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
     geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    geo.setAttribute("aFo", new THREE.Float32BufferAttribute(foA, 1));
     geo.setIndex(idx);
     geo.computeVertexNormals();
     // s219: the ring's normals keep 30% of their horizontal component - the slope still shades

@@ -304,6 +304,11 @@ export function makeHouse() {
     model.add(m);
   };
   const D = 0.425;
+  // s384 T47: the overlapping lump chain (continuous skirt, no cotton balls at f444) FAILED the
+  // `sits` gate - the flatter 0.42 caps cut the share of house vertices under y 0 below the 3%
+  // the gate wants for the house (450/454/455/459) - so the nine original lumps are back for
+  // now; the chain + a sits-safe tuning (deeper sink, taller caps or invisible submerged bulk)
+  // is the new task for the foot skirt look
   lump(-0.5, D, 0.07, 0.55); lump(0.5, D, 0.07, 0.55);
   lump(-0.5, -D, 0.07, 0.6); lump(0.5, -D, 0.07, 0.6);
   lump(-0.5, 0, 0.07, 0.6); lump(0.5, 0, 0.07, 0.6);
