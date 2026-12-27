@@ -851,30 +851,37 @@ export function makeCapybara() {
     const sleeve = new THREE.Mesh(new THREE.LatheGeometry(sleeveProf, 28), jacketMat);
     arm.add(sleeve);
     // T73 PART 9: two folds, not four, tube .0062, ring radius .0045 less than the sleeve
+    // T74 (Claude): the folds and the wrist ring are 12 round the tube and 32 round the ring - at
+    // 6 x 14 their flat facets lay under the 28-sided sleeve and the rings read as polygons
     for (const fy of [-0.134, -0.174]) {
-      const fold = new THREE.Mesh(new THREE.TorusGeometry(sleeveR(fy) - 0.0045, 0.0062, 6, 14), jacketMat);
+      const fold = new THREE.Mesh(new THREE.TorusGeometry(sleeveR(fy) - 0.0045, 0.0062, 12, 32), jacketMat);
       fold.rotation.x = Math.PI / 2;
       fold.position.y = fy;
       arm.add(fold);
     }
     const bandMat = mat(C.band, 0.8);
+    // T74 (Claude): the stripes 28 sides like the sleeve - at 12 the band's flat sides lay under
+    // the cloth (the 12-gon's inscribed radius is .966 r, inside the sleeve) and showed as rows of
+    // small triangles instead of two clean closed lines
     for (const by of [-0.072, -0.0955]) {
       const r = sleeveR(by) + 0.0012;
-      const band = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.0125, 12, 1, true), bandMat);
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.0125, 28, 1, true), bandMat);
       band.position.y = by;
       arm.add(band);
     }
-    const wrist = new THREE.Mesh(new THREE.TorusGeometry(0.0450, 0.0070, 6, 14), jacketMat);
+    const wrist = new THREE.Mesh(new THREE.TorusGeometry(0.0450, 0.0070, 12, 32), jacketMat);
     wrist.rotation.x = Math.PI / 2;
     wrist.position.y = -0.215;
     arm.add(wrist);
-    const mitten = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), jacketMat);
+    // T74 (Claude): the mitten 28 x 20 and the thumb 12 x 9 - the 12 x 10 and 8 x 6 spheres read
+    // angular at close range
+    const mitten = new THREE.Mesh(new THREE.SphereGeometry(0.052, 28, 20), jacketMat);
     mitten.position.y = -0.254;
     arm.add(mitten);
     // T15m: the hands gate projects body.userData.hands - the two mittens, first the one on the
     // body's -x side (armL); the mesh origin IS the mitten's centre
     arm.userData.mitten = mitten;
-    const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.0215, 8, 6), jacketMat);
+    const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.0215, 12, 9), jacketMat);
     thumb.position.set(s * 0.038, -0.242, 0.024);
     arm.add(thumb);
     arm.rotation.z = s * 0.16; // arms hang close to the body, as in the clip
