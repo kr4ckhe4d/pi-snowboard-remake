@@ -1564,16 +1564,13 @@ function applyShot(mod, t) {
       rider.root.scale.setScalar(RIDER_BASE * bd * k);
     }
   }
-  // T50: the trouser clipping plane, world space, written after the rider is placed (the ground
-  // trick included) and before the draw: everything above the hem plane (0.010 below the hem's
-  // mark) is cut, the shadows too (clipShadows on the trouser materials). normal points down the
-  // body so the kept side (distance >= 0) is below the plane.
+  // T74 PART 2: the trouser cut is a body-space shader discard on the trouser cloth now (pantsMat's
+  // uInvBody), not a world clip plane - it cuts only INSIDE the jacket so a bent knee outside it is
+  // kept. Hand the cloth the body's inverse world matrix this frame, after the rider is placed (the
+  // ground trick included) and before the draw.
   if (rider.root.visible) {
     rider.root.updateMatrixWorld(true);
-    _clipUp.set(0, 1, 0).transformDirection(rider.body.matrixWorld);
-    _clipP.setFromMatrixPosition(rider.body.userData.hem.matrixWorld);
-    trouserClipPlane.normal.copy(_clipUp).negate();
-    trouserClipPlane.constant = _clipP.dot(_clipUp) - 0.010;
+    if (rider.body.userData.updateTrouserCut) rider.body.userData.updateTrouserCut();
   }
   applyLight(mod, tf0);
   for (const [id, g] of decorCache) g.visible = id === mod.id;

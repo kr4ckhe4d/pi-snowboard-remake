@@ -266,94 +266,116 @@ function makeBoard() {
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx);
   g.computeVertexNormals();
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: boardTexture(), roughness: 0.68 }));
+  // T74 PART 3: the board is a matte physical material - roughness .72, reflections .25; the canvas
+  // carries the colour (base #56043a), so material.color is NOT set
+  const m = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ map: boardTexture(BOARD_VARIANTS.base), roughness: 0.72, specularIntensity: 0.25 }));
   m.position.y = 0.032;
   group.add(m);
+  group.userData.mesh = m;
   return group;
 }
 
-// top canvas: crimson, white snowflakes and stripe groups; plain crimson bottom; gold pinstripe
-// on the sides at the top/side edge. v bands from sectionPoints: bottom [0,8/22), rim [8/22,11/22),
-// top [11/22,19/22), rim [19/22,1)
-function boardTexture() {
+// T74 PART 3: the board's texture variants, cached - the deck's prints change by shot and frame
+// (dashes in S05/S10/S11/S12/S14/S15, no big flakes in S12 from f418, a lit underside in the
+// jumps, an S15 underside flake). Each is {bigFlakes, smallFlakes, dashes, underFlakes, lit}.
+const BOARD_VARIANTS = {
+  base: { bigFlakes: 4, smallFlakes: 4, dashes: false, underFlakes: false, lit: false },
+  dash: { bigFlakes: 4, smallFlakes: 4, dashes: true, underFlakes: false, lit: false },
+  nodes: { bigFlakes: 0, smallFlakes: 4, dashes: true, underFlakes: false, lit: false },
+  litBase: { bigFlakes: 4, smallFlakes: 4, dashes: false, underFlakes: false, lit: true },
+  litDash: { bigFlakes: 4, smallFlakes: 4, dashes: true, underFlakes: false, lit: true },
+  s15: { bigFlakes: 4, smallFlakes: 4, dashes: true, underFlakes: true, lit: false },
+};
+const boardTexCache = {};
+function boardVariantTex(name) {
+  if (!boardTexCache[name]) boardTexCache[name] = boardTexture(BOARD_VARIANTS[name]);
+  return boardTexCache[name];
+}
+// T74 PART 3: switch the board's texture for this shot and frame (called from applyShot)
+export function setBoardStyle(rider, id, tf) {
+  const mesh = rider.board.userData.mesh;
+  if (!mesh) return;
+  let name = "base";
+  if (id === "S15") name = "s15";
+  else if (id === "S12") name = tf >= 418 ? "nodes" : "dash";
+  else if (id === "S05" || id === "S14") name = "dash";
+  else if (id === "S11") name = tf <= 368 ? "dash" : "base";
+  else if (id === "S10") name = tf >= 346 ? "litDash" : tf >= 340 ? "dash" : "base";
+  else if (id === "S04") name = tf >= 110 ? "litBase" : "base";
+  else if (id === "S06") name = tf >= 164 ? "litBase" : "base";
+  const tex = boardVariantTex(name);
+  if (mesh.material.map !== tex) { mesh.material.map = tex; mesh.material.needsUpdate = true; }
+}
+
+// T74 PART 3: the deck's canvas. Base fill #56043a (the canvas carries the colour); the snowflakes
+// are six fat closed petals each, #d9cfd8, not lines; three white dashes across at each boot's
+// outer side only where the variant asks; the underside is plain (no print, no cream line), lit
+// #a83658 in the jumps and carrying a flake at either end only in S15. v bands from sectionPoints:
+// bottom [0,8/22), rim [8/22,11/22), top [11/22,19/22), rim [19/22,1)
+function boardTexture(opts) {
   const cv = document.createElement("canvas");
   cv.width = 512; cv.height = 256;
   const cx = cv.getContext("2d");
-  const crimson = C.board;
-  cx.fillStyle = crimson; cx.fillRect(0, 0, 512, 256);
+  cx.fillStyle = "#56043a"; cx.fillRect(0, 0, 512, 256);
   const topY = (11 / 22) * 256, topH = (8 / 22) * 256;
   // rim pinstripes (adjacent to the top band)
   cx.fillStyle = C.gold;
   cx.fillRect(0, topY - 5, 512, 5);
   cx.fillRect(0, topY + topH - 5, 512, 5);
-  // T49 deck prints, small and white, drawn through an explicit x/z -> px transform so they read
-  // round on the deck: PX px per unit of length (512 over 0.88), and the flat top band maps
-  // z +0.1161..-0.1161 (1.72 * a with a = 0.135) onto topH px -> PZ per unit of width
+  // an explicit x/z -> px transform so the prints read round on the deck: PX px per unit of
+  // length (512 over 0.88), and the flat top band maps z +0.1161..-0.1161 onto topH px -> PZ
   const PX = 512 / 0.88, PZ = topH / (1.72 * 0.135);
   const px = x => (x + 0.44) * PX;
   const pz = z => topY + (0.1161 - z) * PZ;
-  // snowflake: six spokes with a tick, unit radius, scaled to the flake's own size
-  const flake = (x, z, r) => {
-    cx.save(); cx.translate(px(x), pz(z)); cx.scale(PX * r, PZ * r);
-    cx.strokeStyle = C.white; cx.lineWidth = 0.22; cx.lineCap = "round";
+  // one six-petal flake: each petal a fat closed leaf from the centre out, drawn in unit space and
+  // scaled by (PX r, PZ r) so it reads round on the deck (the deck's x and z differ in px density)
+  const petalFlake = (X, Z, r, toY) => {
+    cx.save(); cx.translate(px(X), toY(Z)); cx.scale(PX * r, (toY === pz ? PZ : (8 / 22) * 256 / 0.2322) * r);
+    cx.fillStyle = "#d9cfd8";
     for (let k = 0; k < 6; k++) {
-      const an = (k / 6) * Math.PI * 2;
-      const dx = Math.cos(an), dy = Math.sin(an);
-      cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(dx, dy); cx.stroke();
+      cx.save(); cx.rotate((k / 6) * Math.PI * 2);
       cx.beginPath();
-      cx.moveTo(dx * 0.62 - dy * 0.22, dy * 0.62 + dx * 0.22);
-      cx.lineTo(dx * 0.62, dy * 0.62);
-      cx.lineTo(dx * 0.62 + dy * 0.22, dy * 0.62 - dx * 0.22);
-      cx.stroke();
+      cx.moveTo(0, 0);
+      cx.bezierCurveTo(0.32, -0.32, 0.82, -0.26, 1.0, 0);
+      cx.bezierCurveTo(0.82, 0.26, 0.32, 0.32, 0, 0);
+      cx.closePath();
+      cx.fill();
+      cx.restore();
     }
     cx.restore();
   };
-  // three thin stripes straight across at each boot's outer side
-  const stripes = xs => {
+  // three white dashes straight across at each boot's outer side
+  const dashes = xs => {
     cx.strokeStyle = C.white; cx.lineWidth = 0.0075 * PX; cx.lineCap = "round";
     for (const x of xs) {
       cx.beginPath(); cx.moveTo(px(x), pz(-0.095)); cx.lineTo(px(x), pz(0.095)); cx.stroke();
     }
   };
-  // the deck's prints (model units): two flakes near each end, a tiny one at the +x end, three
-  // stripes outside each boot, two small flakes between the boots
-  flake(-0.352, -0.050, 0.036); flake(-0.338, 0.052, 0.036);
-  flake(0.340, 0.048, 0.032); flake(0.352, -0.054, 0.032);
-  flake(0.392, 0, 0.015);
-  stripes([-0.272, -0.255, -0.238]);
-  stripes([0.238, 0.255, 0.272]);
-  flake(0.004, 0.030, 0.028); flake(-0.024, -0.052, 0.018);
-  // T51: the underside is not bare in the original (seen f507-513): a white-pink flake near
-  // each end and a thin cream line along one long edge. The bottom band is canvas rows
-  // 0..(8/22)*256 with flipY false - row 0 the z -0.1161 edge, row 93 the +0.1161 edge
+  // the deck's prints (model units): four big petals near the ends, four smaller inboard; the big
+  // ones drop in the S12-from-f418 "nodes" variant
+  if (opts.bigFlakes) {
+    petalFlake(-0.350, -0.050, 0.046, pz); petalFlake(-0.318, 0.058, 0.046, pz);
+    petalFlake(0.318, -0.058, 0.044, pz); petalFlake(0.350, 0.050, 0.044, pz);
+  }
+  if (opts.smallFlakes) {
+    petalFlake(0.262, 0.020, 0.024, pz); petalFlake(-0.255, -0.010, 0.022, pz);
+    petalFlake(0.006, 0.060, 0.030, pz); petalFlake(-0.014, -0.055, 0.026, pz);
+  }
+  if (opts.dashes) {
+    dashes([-0.272, -0.255, -0.238]);
+    dashes([0.238, 0.255, 0.272]);
+  }
+  // the underside: plain, no cream line; lit #a83658 in the jumps; a flake at either end in S15.
+  // The bottom band is canvas rows 0..(8/22)*256 with flipY false
   {
-    const botH = (8 / 22) * 256, PZb = botH / 0.2322;
-    const flakeB = (x, r) => {
-      cx.save(); cx.translate(px(x), botH * 0.5); cx.scale(PX * r, PZb * r);
-      cx.strokeStyle = "#f2dade"; cx.lineWidth = 0.22; cx.lineCap = "round";
-      for (let k = 0; k < 6; k++) {
-        const an = (k / 6) * Math.PI * 2;
-        const dx = Math.cos(an), dy = Math.sin(an);
-        cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(dx, dy); cx.stroke();
-        cx.beginPath();
-        cx.moveTo(dx * 0.62 - dy * 0.22, dy * 0.62 + dx * 0.22);
-        cx.lineTo(dx * 0.62, dy * 0.62);
-        cx.lineTo(dx * 0.62 + dy * 0.22, dy * 0.62 - dx * 0.22);
-        cx.stroke();
-      }
-      cx.restore();
-    };
-    flakeB(-0.35, 0.040); flakeB(0.35, 0.040);
-    cx.fillStyle = "#ead9c6";
-    cx.fillRect(0, botH - 6, 512, 4);
+    const botH = (8 / 22) * 256;
+    if (opts.lit) { cx.fillStyle = "#a83658"; cx.fillRect(0, 0, 512, botH); }
+    if (opts.underFlakes) { petalFlake(-0.35, 0, 0.040, Z => botH * 0.5 + (0 - Z) * (botH / 0.2322)); petalFlake(0.35, 0, 0.040, Z => botH * 0.5 + (0 - Z) * (botH / 0.2322)); }
   }
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
-  // T10c: with the default flipY the canvas rows run the other way round the cross-section, so the
-  // snowflake band [11/22,19/22) landed on the geometric BOTTOM and the plain band on the top the
-  // boots stand on - the opposite of the original (top with snowflakes, plain underneath). flipY
-  // false puts the drawn band back on the deck; the pinstripes follow it to the top/side edges.
+  // T10c: flipY false puts the drawn petal band back on the deck (the boots stand on it)
   tex.flipY = false;
   return tex;
 }
@@ -399,8 +421,23 @@ export function makeCapybara() {
   hoodMat.userData.fillCol = "#4d4f76";
   const hoodRollMat = hoodMat.clone();
   const pantsMat = mat(C.pants, 0.9);
-  pantsMat.clippingPlanes = [trouserClipPlane];
-  pantsMat.clipShadows = true;
+  // T74 PART 2: the trousers are cut away only INSIDE the jacket - a body-space box discard (the
+  // old world clip plane also cut a bent knee that swung outside the jacket). uInvBody is the
+  // body's matrixWorld inverted, written by main.js every frame after the rider is placed; a point
+  // goes only where it lies inside the jacket's lower box (above the hem, within the sides).
+  // trouserInvBody holds the latest inverse so the program, compiled on the first draw, seeds the
+  // uniform with it (updateTrouserCut runs in applyShot, before any draw) - no identity first frame
+  let trouserInvBody = new THREE.Matrix4();
+  pantsMat.onBeforeCompile = shader => {
+    shader.uniforms.uInvBody = { value: trouserInvBody.clone() };
+    pantsMat.userData.shader = shader;
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nuniform mat4 uInvBody;\nvarying vec3 vBodyPos;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\n\tvBodyPos = ( uInvBody * modelMatrix * vec4( transformed, 1.0 ) ).xyz;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vBodyPos;")
+      .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n\tif ( vBodyPos.y > 0.185 && abs( vBodyPos.x ) < 0.150 && abs( vBodyPos.z ) < 0.128 ) discard;");
+  };
 
   // ---- boots (T08, T10b): blue mass, black sole, two silver buckle straps. T10b: the boots are
   // STRAPPED TO THE BOARD - each hangs in its own group on the board at +/-0.12 along the deck,
@@ -680,10 +717,12 @@ export function makeCapybara() {
   // T60: ONE closed lathe per leg, from inside the boot up to the hip, no second cylinder in it:
   // a smooth curve through the task's (radius, height) table, bottom to top (outward faces), 48
   // rows, 28 around - a fat roll that sits on the boot and a soft fold above it
+  // T74 PART 2: the leg's outline from the task's table (radius, height from the hip), a smooth
+  // curve through it, 48 rows, 28 around; it runs INTO the boot's shaft (no cuff, no gap)
   const legGeo = new THREE.LatheGeometry(
-    smoothCurve([[0.040, -0.425], [0.042, -0.385], [0.050, -0.366], [0.064, -0.356], [0.0735, -0.342],
-      [0.0745, -0.326], [0.068, -0.312], [0.0625, -0.303], [0.067, -0.285], [0.069, -0.24],
-      [0.068, -0.15], [0.066, -0.06], [0.058, 0.0]].map(p => [p[1], p[0]]), 48)
+    smoothCurve([[0.030, -0.392], [0.050, -0.376], [0.0566, -0.360], [0.0570, -0.335], [0.0580, -0.300],
+      [0.0600, -0.25], [0.0640, -0.18], [0.0680, -0.10], [0.0680, -0.04], [0.0620, -0.005],
+      [0.0450, 0.018], [0.0220, 0.028], [0.0015, 0.030]].map(p => [p[1], p[0]]), 48, -0.392, 0.030)
       .map(([y, r]) => new THREE.Vector2(r, y)), 28);
   for (const s of [-1, 1]) {
     const lg = new THREE.Group();
@@ -692,14 +731,18 @@ export function makeCapybara() {
     lg.position.set(s * HIP_X, HIP_Y, 0);
     const leg = new THREE.Mesh(legGeo, pantsMat);
     lg.add(leg);
+    // T74 PART 2: a ball closes the leg's lower end inside the boot's shaft; bridgeLegs scales it
+    // back (1/sxz, 1/sy, 1/sxz) so it stays round while the leg folds
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.0565, 14, 10), pantsMat);
+    ball.position.set(0, -0.392, 0);
+    lg.add(ball);
+    lg.userData.ball = ball;
     // T50: the quilted knee pad - 0.12 high, five rolls lying across, the trousers' own cloth at
     // 62% of the leg's length below the hip; only in S01/S02 (f < 50), hidden from f50 on.
     // bridgeLegs keeps its height when the leg folds (scale.y = 1/sy); main.js turns it 4 / 24
     // degrees from the leg's front towards -x
     const pad = new THREE.Group();
     const padMat = mat(C.pad, 0.9);
-    padMat.clippingPlanes = [trouserClipPlane];
-    padMat.clipShadows = true;
     const padBall = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), padMat);
     padBall.scale.set(0.81, 1.09, 0.5);
     pad.add(padBall);
@@ -715,6 +758,20 @@ export function makeCapybara() {
     body.add(lg);
     legs[s < 0 ? "legL" : "legR"] = lg;
   }
+  // T74 PART 2: under the hem a seat - an ellipsoid that fills the space between the two trouser
+  // legs and the jacket; bridgeLegs writes its half sizes from the lean and the legs' mean length;
+  // it shares the trousers' cloth, so its top is cut away inside the jacket anyway
+  const seat = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), pantsMat);
+  seat.position.set(0, 0.186, 0);
+  body.add(seat);
+  body.userData.seat = seat;
+  // T74 PART 2: hand the trouser cloth's discard the body's inverse world matrix each frame
+  // (main.js calls this after the rider is placed, the ground trick included)
+  body.userData.updateTrouserCut = () => {
+    trouserInvBody.copy(body.matrixWorld).invert();
+    const sh = pantsMat.userData.shader;
+    if (sh) sh.uniforms.uInvBody.value.copy(trouserInvBody);
+  };
 
   // ---- jacket (T08, T15g1): puffy lathe body, hem band, collar, silver zip, drawcords, pocket
   // zips. The original's jacket is a short flared coat: hem right above the boots, collar just
@@ -1515,7 +1572,7 @@ export function makeCapybara() {
   // T33: hoodMat and neckMat exported so applyLight can give the hood and the neck tube the
   // jacket's tone in S02 (they shone bright blue beside the dark jacket)
   // T73: face (brow/visor masks), the goggle glow material and the ear/tuft cloth exported too
-  return { root, head, body, board, arms, boots, legs, torso, goggleMat, goggleRimMat, ringMat, jacketMat, hoodMat, hoodRollMat, neckMat, face, goggleGlowMat, earSkinMat };
+  return { root, head, body, board, arms, boots, legs, torso, goggleMat, goggleRimMat, ringMat, jacketMat, hoodMat, hoodRollMat, neckMat, face, goggleGlowMat, earSkinMat, seat, bootMats: { up: shortUpMat, shaft: shaftMat, dark: soleDarkMat, line: soleLineMat } };
 }
 
 // ---- T15m: the hands. The arm has a fixed length from the shoulder to the mitten (the mitten
@@ -2000,12 +2057,16 @@ export function setBootStyle(rider, tall, cap, pipe) {
 // useBase: place the hip anchors in the boot-line frame unifyRider stored (the legs stay with the
 // board while the chest turns the jacket over them); without it the anchors sit where the body
 // channels put them (the first call of applyShot, and every shot without a chest key)
-export function bridgeLegs(rider, useBase, mgLong = 0.05, thick = 1) {
+export function bridgeLegs(rider, useBase, lean = 0, thick = 1) {
   const LMAX = LEG_LEN * 1.12;
   rider.root.updateMatrixWorld(true);
   const ud = rider.root.userData;
   const base = useBase && ud.baseQuat;
   let tuckY = 0;
+  // T74 PART 2: the hips sit 0.85 of HIP_X to each side and 0.028 below HIP_Y; the leg aims at a
+  // point INSIDE the boot's shaft (0, 0.168 - 0.046 lean, -0.004 boot-local), so the trouser runs
+  // into the shaft - no cuff, no gap, no margin above the boot (0 at both places)
+  const hxx = 0.85 * HIP_X, hy = HIP_Y - 0.028, aimY = 0.168 - 0.046 * lean;
   if (base) {
     const rk = rider.body.scale.x;
     _bm.compose(ud.basePos, ud.baseQuat, _bs.set(rk, rk, rk));
@@ -2020,76 +2081,70 @@ export function bridgeLegs(rider, useBase, mgLong = 0.05, thick = 1) {
     if (ud.flip) _bb.multiply(FLIP_M);
     for (const name of ["legL", "legR"]) {
       const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
-      const hx = name === "legL" ? -HIP_X : HIP_X; // T49: hips 0.072 to each side (was 0.11)
-      _bv.set(0, BOOT_TOP, 0).applyMatrix4(boot.matrix); // the boot top in board-local coordinates (T15p: the scaled cuff, was 0.185)
+      const hx = name === "legL" ? -hxx : hxx;
+      _bv.set(0, aimY, -0.004).applyMatrix4(boot.matrix); // the aim point in the boot's own space
       _bv.applyMatrix4(_bb).applyMatrix4(_bi);        // ... through the pre-flip board into the base frame
-      const dy = _bv.y - HIP_Y, L = _bd.set(_bv.x - hx, dy, _bv.z).length() || 1e-6;
+      const dy = _bv.y - hy, L = _bd.set(_bv.x - hx, dy, _bv.z).length() || 1e-6;
       if (L > LMAX) tuckY = Math.min(tuckY, (dy / L) * (L - LMAX));
     }
   } else {
     for (const name of ["legL", "legR"]) {
       const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
-      const hx = name === "legL" ? -HIP_X : HIP_X; // T49: hips 0.072 to each side (was 0.11)
-      boot.localToWorld(_bv.set(0, BOOT_TOP, 0));
+      const hx = name === "legL" ? -hxx : hxx;
+      boot.localToWorld(_bv.set(0, aimY, -0.004));
       rider.body.worldToLocal(_bv);
-      const dy = _bv.y - HIP_Y, L = _bd.set(_bv.x - hx, dy, _bv.z).length() || 1e-6;
+      const dy = _bv.y - hy, L = _bd.set(_bv.x - hx, dy, _bv.z).length() || 1e-6;
       if (L > LMAX) tuckY = Math.min(tuckY, (dy / L) * (L - LMAX));
     }
   }
+  let sySum = 0;
   for (const name of ["legL", "legR"]) {
     const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
     const lg = rider.legs[name];
-    const hx = name === "legL" ? -HIP_X : HIP_X; // T49: hips 0.072 to each side (was 0.11)
-    boot.localToWorld(_bv.set(0, BOOT_TOP, 0));
+    const hx = name === "legL" ? -hxx : hxx;
+    boot.localToWorld(_bv.set(0, aimY, -0.004));
     if (base) {
-      // the anchor stays on the boot line; the trouser reaches from there to the boot top, both
+      // the anchor stays on the boot line; the trouser reaches from there into the shaft, both
       // expressed in the CURRENT body frame (the leg group hangs off the body)
       _bb.copy(rider.body.matrixWorld).invert();
-      _ba.set(hx, HIP_Y, 0).applyMatrix4(_bw).applyMatrix4(_bb);
+      _ba.set(hx, hy, 0).applyMatrix4(_bw).applyMatrix4(_bb);
       _bv.applyMatrix4(_bb);
       _bd.subVectors(_bv, _ba);
       const L = _bd.length() || 1e-6;
       lg.position.copy(_ba);
       lg.quaternion.setFromUnitVectors(_DOWN, _bd.multiplyScalar(1 / L));
       // T15w2: the trouser folds to a fifth of its length at most-compressed, not less
-      // T15y: a folded trouser also WIDENS (up to x1.3 at a fifth): from a high camera the jacket
-      // hem hides the strip between hem and boots and the feet gate's b read 0.08-0.11 at
-      // f126/f134/f174; the wider cuff pokes out beside the jacket so the strip shows.
-      // T15y s149: the reach cap - in the deep fold the fifth floor made the trouser LONGER than
-      // the hip-to-boot span, so the cuff hung past the boot top and covered the boots (the feet
-      // gate's a at f126/f134/f239/f342/f345). End it 0.02 ABOVE the boot top there; the floor
-      // drops to 0.12 so a very deep fold still stops short instead of stabbing into the boot.
-      // (exact-span measured WORSE on the gate: meeting the boot lets the cuff cover the boot
-      // top, 9/96 vs 8/96 - out/check-t15y-r3.log.)
-      // T15y s150: on the long legs (L > 0.20, the near-straight crouch of S10's spin and S12's
-      // wreath crouch) the hem stops above the boot top instead of 0.02: at f444 that was the
-      // last point of the boots the jacket's hem was still shadowing (feet-probe: a 0.64 -> 0.653);
-      // the short folded legs keep 0.02, where the strip between cuff and boot IS the visible
-      // trouser (f114/f174 lose their strip when it grows). T36: the margin on the long legs is
-      // per shot (TROUSER_MG) - 0.012 in S02/S05 where the snow showed between the two, 0.05
-      // elsewhere where 0.012 puts the cuff over the boot from the high cameras.
-      const mg = L > 0.20 ? mgLong : 0.02;
-      const sy = Math.max(0.12, (Math.min(L, LMAX * 1.02) - mg) / LEG_LEN);
-      // T18g: the widening stops at 1.12 - at 1.3 the folded trouser poked past the jacket's side
-      // as a white wedge over the boots (feet gate)
+      // T15y: a folded trouser also WIDENS (up to x1.12 at a fifth) so the strip beside the jacket
+      // still shows; T74: the margin above the boot is 0 - the leg runs INTO the shaft
+      const sy = Math.max(0.12, Math.min(L, LMAX * 1.02) / LEG_LEN);
       const sxz = (sy < 0.45 ? Math.min(1.12, 1 + 0.7 * (0.45 - sy)) : 1) * thick;
       lg.scale.set(sxz, sy, sxz);
       if (lg.userData.pad) lg.userData.pad.scale.y = 1 / sy;
+      if (lg.userData.ball) lg.userData.ball.scale.set(1 / sxz, 1 / sy, 1 / sxz);
     } else {
       rider.body.worldToLocal(_bv);
-      _bd.set(_bv.x - hx, _bv.y - (HIP_Y + tuckY), _bv.z);
+      _bd.set(_bv.x - hx, _bv.y - (hy + tuckY), _bv.z);
       const L = _bd.length() || 1e-6;
-      lg.position.set(hx, HIP_Y + tuckY, 0);
+      lg.position.set(hx, hy + tuckY, 0);
       lg.quaternion.setFromUnitVectors(_DOWN, _bd.multiplyScalar(1 / L));
-      // T15w2: same fifth-of-length floor as the base branch; T15y: same widening when folded
-      // T15y s149: same reach cap as the base branch (end above the boot top in the deep fold)
-      // T15y s150: same margin on the long legs as the base branch (T36: TROUSER_MG per shot)
-      const mg = L > 0.20 ? mgLong : 0.02;
-      const sy = Math.max(0.12, (Math.min(L, LMAX * 1.02) - mg) / LEG_LEN);
+      // T15w2: same fifth-of-length floor as the base branch; T15y: same widening when folded;
+      // T74: the margin above the boot is 0 - the leg runs INTO the shaft
+      const sy = Math.max(0.12, Math.min(L, LMAX * 1.02) / LEG_LEN);
       const sxz = (sy < 0.45 ? Math.min(1.12, 1 + 0.7 * (0.45 - sy)) : 1) * thick;
       lg.scale.set(sxz, sy, sxz);
       if (lg.userData.pad) lg.userData.pad.scale.y = 1 / sy;
+      if (lg.userData.ball) lg.userData.ball.scale.set(1 / sxz, 1 / sy, 1 / sxz);
     }
+    sySum += lg.scale.y;
+  }
+  // T74 PART 2: the seat's half sizes from the lean and the legs' mean length (q grows smoothly
+  // with the reach); stored on the root so a probe can read it
+  const meanSy = sySum / 2;
+  ud.meanSy = meanSy;
+  const seat = rider.body.userData.seat;
+  if (seat) {
+    const q = ss01(Math.min(1, Math.max(0, meanSy / 0.55 - 0.30)));
+    seat.scale.set(0.140 - 0.030 * lean, Math.max(0.045 * lean, 0.012 + 0.076 * q * (1 - 0.8 * lean)), 0.119 - 0.026 * lean);
   }
   rider.body.position.y += tuckY;
   rider.root.updateMatrixWorld(true);
