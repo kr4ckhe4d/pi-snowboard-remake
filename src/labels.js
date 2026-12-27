@@ -22,7 +22,7 @@ export const LIT = {
   stocking: [217, 234],
   bell: [284, 302],
   wreath: [323, 339],
-  beanie: [380, 406],
+  beanie: [380, 426], // T97: until the hat has left the picture, f426
   house: [423, 465],
   banner2027: [508, 525],
   goggles: [450, 463],

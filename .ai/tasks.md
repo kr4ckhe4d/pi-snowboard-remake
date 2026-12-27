@@ -4835,7 +4835,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   f108/f112/f116/f455/f458/f461 (out/t96c/clouds4.jpg, z3-*.jpg) show the whole board and both
   boots with the cloud below and behind; f214/f285/f328/f344/f402 look as before (ab2-*.jpg,
   ab4.jpg, ab4b.jpg). check 69/69 exit 0 (out/check-t96c-s445-wip2.log).
-- [ ] **T97 The hat of scenes 11 and 12 is made of wool.** (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. After T96b, before T22.)
+- [~] **T97 The hat of scenes 11 and 12 is made of wool.** (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. After T96b, before T22.)
   Yours is a smooth plastic cap. In the original one sees knitted stitches, short fuzz along the outline and a fluffy pompon. Shape, size, place and text stay as they are.
   1. **Fuzz**: crown, brim and pompon each become a stack of thin shells, one over the other along the surface's direction; every shell shows only the hairs that are still there at its height, so the outline gets soft and hairy. Crown 14 shells, all together .050 high; brim 10 shells, .030; pompon 18 shells, .080, hairs in cells of 230 by 116 round it, density .90, strongly curled (.95).
   2. **Stitches**: a painted picture (2048 by 512) of small V stitches in upright ribs: crown 40 ribs round by 26 rows, brim 56 by 30; the gaps between the ribs dark (.30 of the colour), a few pale loose fibres over them.
@@ -4844,6 +4844,25 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   Wanted colours, dark / middle / light tenth of the pixels: f367 crown left (123,0,17) / (166,10,38) / (206,37,63), crown middle (81,0,14) / (101,0,20) / (136,2,33), crown right (63,0,13) / (86,0,19) / (103,1,27), brim (163,156,158) / (201,189,181) / (234,221,212), pompon (154,134,133) / (194,178,173) / (229,221,211); f384 crown left (108,0,19) / (149,0,38) / (180,5,70).
   A trap: do not make the shells new in every frame, and give none of them a material that changes per frame, the tool exchanges materials while it measures.
   Done when: sheets of the original above yours with the hat at least 500 pixels high at f362, f367, f372, f378, f384, f390, f396, f402, f410, f418 show knitted ribs, a hairy outline and a fluffy pompon in the wanted colours within 20; the text glows until the hat is gone; nothing flickers from frame to frame between f378 and f390; the small hat in other scenes looks as before; `check` passes everything it passed before (mine passes all 69).
+  NOTE session 446 PARTIAL - the wool rewrite LANDED and is colour-calibrated but the looks and
+  the checks are NOT done: src/models/beanie.js rebuilt (fuzz shells 14/10/18 stand-off along the
+  normals with per-hair length gates, 2048x512 stitch canvases 40x26 / 56x30 with .30 gaps and pale
+  fibres, one unlit ShaderMaterial family: k = a+b*max(0,N.L)^p per mesh CORNER, hair-to-hair var
+  .75-1.50 / .62-1.16, no per-frame materials, shells built once); labels.js LIT.beanie [380,426];
+  tag lit colour = wanted linear / 2.4 because applyGlow multiplies by 1+1.4 g. Colour round: the
+  film's con step ((c-.5)*1.02+.5) ZEROES any post-aces channel below ~.0098, so the brief's g
+  formula alone renders g=0 across the crown; the decile table is the acceptance criterion and the
+  coefficients were calibrated empirically against the reference's own deciles (out/t97/dec.py):
+  crown g = .002+.045*d^2.5+.05k^2 with d inverted out of k, b = .010+.190k, a .098, p 1.7; brim
+  mode-2 cream = k*3.2*(1,.955,.84); pompon a .34 b .68. f367 deciles now within 20 everywhere
+  except crownL mid b +21 (one over); f384 crownL within 20 ONCE THE BOX IS ALIGNED TO MY HAT
+  (my hat reads ~+20-40 px right of the reference at f384 - the per-shot size family; my box
+  (120,610,200,740) vs ref (60,600,140,740) gives (96,0,16)/(147,2,46)/(186,16,75) vs ref
+  (113,0,22)/(149,0,40)/(183,10,76)). LEFT: the look pass (crown stitch chevrons read heavier
+  than the reference's fine ribs, the pompon fuzz reads too sparse/smooth at f384, brim ribs too
+  chevron-y), the ten done-when sheets at >=500 px, the flicker grid f378-390, the small-hat
+  frames f393-426, and the full check (baseline this session 69/69, out/check-t97-base.log;
+  check NOT yet run since the rewrite).
 - [ ] **T22 Final review.** README.md, credits, `render --samples 48 --side` from the last commit, every acceptance
   check of project.md, all shots and models looked at once more, each element of the table mapped to a frame that
   shows it in the handoff.
