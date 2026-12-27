@@ -8905,3 +8905,11 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   the wreath ribbon at f327/f331). No fix was forced, so the only code state is the s461 one;
   `check` was still re-run this session per AGENTS.md: 69/69 exit 0 (out/check-t99j-s462.log).
   T99j ticked [x]; T83/T85 stay [ ] for their own sessions (harness one-tick cap).
+
+- s463 (T83 ticked): the four 4x crops (out/t99i-t83-{455,458,461,463}.jpg) re-looked at with the
+  read tool; both stacked panels of each frame show soft white powder + grey-mauve churn left of the
+  board's tail and no hard-edged mauve parallelogram (the wide grey band under the board at f463 is
+  the T99i churn/shade row with DoF-blurred organic edges, not the s378 broken quad on clean snow).
+  check re-run this session per AGENTS.md step 4: 69/69 exit 0 (out/check-t83-s463.log); git diff
+  7d434ad..HEAD shows only .ai/ changes since the s462 code state. T83 ticked [x]; T85 stays [ ]
+  for its own session (harness one-tick cap).

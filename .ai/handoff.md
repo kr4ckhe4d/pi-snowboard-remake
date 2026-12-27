@@ -1,57 +1,46 @@
 # Handoff
 
-## Current state (session 462 end)
+## Current state (session 463 end)
 
-**T99j is [x] DONE: all twenty-one done-when sheets looked at (s461: f3 f21 f31 f32 f48 f84 f204
-f335 f337 f338 f339 f340 f342 f324; s462: f9 f40 f78 f90 f211 f327 f331). All four Done-when
-clauses hold: the shade begins at the board's lower edge with no light gap in every riding frame;
-no white dots on the tan rim in scene 2 (full-res crops: the white crumbs sit on the sole/deck
-junction exactly where the original has them, the snow grains are fine specks); no white strip and
-no separate patch at f335-339; cream letters on the dark red wreath ribbon with no orange glow.
-`check` re-run THIS session: 69/69 exit 0 (out/check-t99j-s462.log); no code changed since the
-s461 run (last code commit 7d434ad, the two commits after it touch only .ai/). T83 and T85 stay
-[ ] (look-only, verified in s460 and re-looked in s461; the harness refuses two ticks in one
-session - each must be ticked in its own session). Working tree clean after this commit.**
+**T83 is [x] DONE (look-only session): the four 4x crops out/t99i-t83-{455,458,461,463}.jpg were
+re-looked at with the read tool - both stacked panels of each frame show soft white powder and
+grey-mauve churn left of the board's tail like the original's, no hard-edged mauve parallelogram in
+any of the four (the wide grey band under the board at f463 is the T99i churn/shade row with
+DoF-blurred organic edges, not the s378 broken quad on clean snow). `check` re-run THIS session per
+AGENTS.md step 4: 69/69 exit 0 (out/check-t83-s463.log); git diff 7d434ad..HEAD touches only .ai/,
+so the s462 code state (last code commit 7d434ad) is the current one. No code changed. Working tree
+clean after this commit. T85 stays [ ] for its own session (harness one-tick cap).**
 
-What session 462 did:
-1. Looked at the seven remaining T99j sheets with the read tool. Verdicts: f9 (S01), f78/f90
-   (S04), f211 (S07) - the soft grey-mauve shade begins right at the board's lower edge, no light
-   gap (softer and thinner than the original's band at f78/f90/f211 = the accepted residual
-   family, the gate's six missing dark lines, the task's own try-out count); f40 (S02) - shade
-   touches the rim and full-res rim crops (out/t99j-f40-rim-my.jpg / -ref.jpg, crop (0,760)-
-   (720,900) of shots/still/0040.jpg and reference/frames/040.jpg at 3x) show the tan rim clean:
-   crumbs on the sole/deck junction as in the original, grains fine on the snow; f327/f331
-   (wreath) - cream letters on dark red ribbon, no orange glow.
-2. Ran `node tools/film.mjs check` this session per AGENTS.md (no code had changed, but the
-   Done-when includes the 69): 69/69, exit 0, out/check-t99j-s462.log.
-3. Ticked T99j [x] with a NOTE; logged the look verdicts in .ai/decisions.md s462; rewrote this
-   handoff. No code edit at all this session.
+What session 463 did:
+1. Looked at the four T83 crops with the read tool (they are stacked original/remake pairs of the
+   (20,700)-(160,830) region at 4x). Verdict per frame: soft powder + grey-mauve churn, no hard
+   mauve parallelogram; the f463 under-board band is soft-edged churn, not a straight-edged quad.
+2. Confirmed via git that no code changed since the s462 check (7d434ad..HEAD = .ai/ only), then ran
+   `node tools/film.mjs check` once per AGENTS.md step 4 anyway: 69/69, exit 0, out/check-t83-s463.log.
+3. Ticked T83 [x] with a NOTE; logged the s463 line in .ai/decisions.md; rewrote this handoff.
 
 ## Next step (in order)
 
-1. **T83** in its OWN session: look-only. Re-look at the four 4x crops out/t99i-t83-{455,458,
-   461,463}.jpg (region (20,700)-(160,830)): soft white powder + grey-mauve churn left of the
-   board's tail like the original's, no hard-edged mauve parallelogram in any of the four. Then
-   tick [x], commit, task_complete - a few minutes, no code, no check re-run unless a look forces
-   a fix (if it does: fix, then check against out/check-t99j-s462.log).
-2. **T85** in its OWN session: same with out/t99i-t85-{430,444,454}.jpg - no edge between ground,
-   ring and strip (skirt, house shadow band and track all soft); the decisions line already stands
-   in .ai/decisions.md s460. Tick, commit, task_complete.
-3. **T99k** (scene-2 close-up f32-49: round knee pads with a thin seam, sole grooves, tan rim to
-   the nose tip, GLINT 0 for S02): four typed items, then the done-when sheets f33 f36 f41 f46
-   f48 at >=2x (x 40-680, y 480-980) plus one picture each of f10 and f24; check 69/69.
-4. **T99m** (scene 1's own firs + the powder veil): new src/models/openingtree.js per the typed
+1. **T85** in its OWN session: look-only. Re-look at the three full-res crops out/t99i-t85-{430,
+   444,454}.jpg - no edge between ground, ring and strip (skirt, house shadow band and track all
+   soft); the decisions line already stands in .ai/decisions.md s460. Run `check` once per AGENTS.md
+   (expected 69/69, code unchanged since s463), then tick [x], commit, task_complete - a few minutes,
+   no code unless a look forces a fix (if it does: fix, then check against out/check-t83-s463.log).
+2. **T99k** (scene-2 close-up f32-49: round knee pads with a thin seam, sole grooves, tan rim to the
+   nose tip, GLINT 0 for S02): four typed items, then the done-when sheets f33 f36 f41 f46 f48 at
+   >=2x (x 40-680, y 480-980) plus one picture each of f10 and f24; check 69/69.
+3. **T99m** (scene 1's own firs + the powder veil): new src/models/openingtree.js per the typed
    spec, powderCanvas in src/opening.js becomes one veil; upright trees, baubles 1.3 m in front;
    done-when sheets f0 f6 f12 f18 f26 f31 whole (x 0-720, y 0-1000) + f0 f12 f31 at 1.5x
    (x 0-440, y 0-440); check 69/69. reference/opening-trees.json is READ-ONLY numbers.
-5. **T99o** (after T99m, before T22): the board's painted underside + picture, the light line on
+4. **T99o** (after T99m, before T22): the board's painted underside + picture, the light line on
    the rim, the deck reds, the powder washes, the hat's wool TONE/brim/pompom, the S11 ridge rows;
    done-when = board-box + 25 px pairs at 27 frames and hat-box pairs at 7 frames; check 69/69.
    reference/board-colours.json is READ-ONLY.
-6. **T99n** (flake size law in src/snow.js: 3-6 m flakes read as 2-4 px specks, not 8-15 px
+5. **T99n** (flake size law in src/snow.js: 3-6 m flakes read as 2-4 px specks, not 8-15 px
    discs, at f424/f436, without moving the far flakes or the white fields): check 69/69; the
    spray gate's three-over budget is exactly used by f345/f512/f514.
-7. **T22** final review last (README, credits, render --samples 48 --side, every acceptance check,
+6. **T22** final review last (README, credits, render --samples 48 --side, every acceptance check,
    then goal_complete).
 
 ## Carry-forward gotchas (still apply)
@@ -111,8 +100,8 @@ What session 462 did:
   with large margin - read them as absorbed, not regressions, unless the cap is near.**
 - **s455: a green-dominant pixel mask over the top of the frame is contaminated by the wreath and
   laden trees; judge needle tone on sheets or restrict the region.**
-- **s455: my tree needles are crisper than the original's soft DoF masses even in untouched
-  shots; the sharpness residual is a model family, not a per-shot lens miss.**
+- **s455: my tree needles are crisper than the original's soft DoF masses even in untouched shots;
+  the sharpness residual is a model family, not a per-shot lens miss.**
 - **s454: the ground shader's uniforms live in the COMPILED program (onBeforeCompile), not on
   material.uniforms - probe with a temporary window.__tX handle next to __dbg in main.js.**
 - **s454: before calling a dark band on the snow an artifact, look at the WHOLE frame.**
@@ -206,6 +195,7 @@ What session 462 did:
 
 ## Residuals accepted, not tasks
 
+- s463 -> T83 done: no new residuals; the four crops read exactly as the s460/s461 NOTEs claimed.
 - s462 -> T99j done: (a) S04 f78/f90 and S07 f211 the shade under the board is softer and thinner
   than the original's mauve band (the touch gate's six missing dark lines, the task's own
   try-out count); (b) the wreath's needles read spikier and brighter than the original's soft
@@ -279,6 +269,7 @@ do not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s463: out/check-t83-s463.log (69/69, exit 0).**
 - **s462: out/check-t99j-s462.log (69/69, exit 0) + out/t99j-f40-rim-my.jpg / -ref.jpg (full-res
   rim crops of f40).**
 - **s461: out/t99j-sheet.py (per-frame 3x sheets, board box + 30 px margin and 90 px below from
