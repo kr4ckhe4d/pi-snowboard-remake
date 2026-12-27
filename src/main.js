@@ -2508,7 +2508,8 @@ const mapBaseP = {};
   };
   window.__film.ready = true;
   // T15n2 s161: debug handle - raycast which decor tree covers a picture point (backdrop work)
-  window.__dbg = { decorCache, bgCache, scene, camera, THREE, film };
+  // T88: renderer added so a debug eval can render mask passes (sky dome on/off) offscreen
+  window.__dbg = { decorCache, bgCache, scene, camera, THREE, film, renderer };
 })().catch(e => console.error("init failed:", e));
 
 function startPlayerIfPlayer() {

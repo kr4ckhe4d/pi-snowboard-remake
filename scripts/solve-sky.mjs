@@ -1,5 +1,10 @@
 // scripts/solve-sky.mjs - T34: the sky's four picture-space corner colours.
 //
+// SUPERSEDED by T88 (session 398): src/sky-corners.js now carries SKY_GRID (nine cube-root
+// colours per key frame), written by scripts/make-sky-grid.mjs from reference/sky.json, and
+// src/sky.js no longer reads SKY_CORNERS. DO NOT run this script any more - it would overwrite
+// the new file in the old format. Kept for the record of how the four-corner sky was solved.
+//
 // The original's sky runs from left to right as much as from top to bottom (pale and warm at
 // the left, blue at the right); ours only ran top to bottom. src/sky.js now paints, in the
 // shots listed below, a field of four colours that belong to the PICTURE: top left, top right,

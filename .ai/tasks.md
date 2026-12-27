@@ -4244,7 +4244,24 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   **6. The red balls far behind.** They are too dark and look like brown balls with a pattern. In the original they are glossy crimson domes standing flat on the snow: .70 wide, .625 high, widest a little above the foot, with one cream band .085 high at .205 above the foot (#b39a70) and a small golden cap on top (up to .73); colour of the near bauble's crimson, a small highlight, no pattern. Add these last rows to your tables so that they go on moving (frame, x middle, y foot, width in px): the four balls at f524: 182 427 27 | 264 416 23 | 414 417 29 | 511 432 37; the far 2026 gate: 521 308 532 47 | 522 315 498 48 | 524 330 425 50.
   **7. Blur.** The far trees and balls are too soft: the lens radius of scene 15 is .007 (now .02).
   Done when: sheets at 3x of f497, f498, f500, f505, f507, f508, f512, f519, f523 and f525 lie beside the original and you have written into the handoff what still differs; the gate reads as a cloth round two posts, no wide haze round the digits; the gates of scenes 1 to 14 and of the map were looked at once and are not worse; `check` passes everything it passed before.
-- [ ] **T88 The sky of the whole film as the original has it.** (added from outside the loop by Claude, 27 December; measured in 85 frames and tried out. Words and numbers only: the code is yours. Do this task before T22.)
+- [x] **T88 The sky of the whole film as the original has it.** (added from outside the loop by Claude, 27 December; measured in 85 frames and tried out. Words and numbers only: the code is yours. Do this task before T22.)
+  NOTE session 398: DONE - src/sky-corners.js is now SKY_GRID (nine cube-root linear colours per
+  key frame, 86 frames, S01-S15) written by scripts/make-sky-grid.mjs, which solves the film's
+  round per colour in closed form (sRGB decode, saturation/contrast undo, ACES quadratic,
+  exposure /1.1; the task's two examples reproduced exactly, 774-colour round trip lossless);
+  src/sky.js blends the cube roots in straight lines across (pc.x 0/.5/1), down (pc.y 0/.175/.35,
+  last row below) and in time, then cubes; the four-corner mechanism and scripts/solve-sky.mjs are
+  superseded (the old solver is marked DO NOT RUN). S02's sun, the clouds and the flakes stay on
+  top; S16/S17 keep the gradient. Done-when: scripts/sky-delta.py + the out/t88-mask.js eval mask
+  (remake dome-visible and cloud-free via __dbg.renderer, original = softened pixel within 18 of
+  the field) give mean 1.94 and worst frame 2.86 over f57 84 105 142 160 222 252 285 306 327 345
+  372 395 459 485 505 (limits 4 / 7), both pictures softened 3 px; the nine look-frames 40 57 80
+  105 150 222 285 372 459 looked at beside the original (out/t86-fullNNN.png) - the sky reads like
+  the original's, the diffs left are tree/hill silhouettes (T89) and cloud placement (left as the
+  task says); cut parity: the remake's sky jump equals the original's within ~0.5 steps at all
+  fourteen cuts where the original shows sky at both sides (454->455 has 5 true-sky points).
+  check 69/69 (out/check-t88.log): colour mean 5.5 -> 4.8, backdrop misses 31 -> 17, every other
+  line identical to the baseline (out/check-t88-base.log).
   Measured at about 280 points of open sky per frame, your sky is on average 10.4 steps (of 255) away from the original, and nearly always too LIGHT (red +7 to +19): the white hills cannot be told from the sky and the pictures look washed out. With the numbers below my trial is 2.4 steps away. Two causes:
   - Your four corner colours are blended in linear light. That makes the middle of the picture too light. The original's sky runs evenly in the colours one SEES.
   - One or two key frames per scene and four colours are too few: the original has a third row (the warm band low on the left in scenes 3, 4 and 10) and changes within a scene.

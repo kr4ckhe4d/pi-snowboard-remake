@@ -3,15 +3,21 @@
 // the low sun standing in the picture. The colours are typed per shot in mod.sky and calibrated
 // so that, after the film pipeline (exposure 1.1, ACES, grade, sRGB), the rendered sky matches
 // the skyTop / horizon colours measured in reference/keys.json.
-// T34: in the shots listed in src/sky-corners.js the gradient is replaced by FOUR colours that
-// belong to the PICTURE, not to the world: top left, top right, left at y 512 (0.4 of the
-// height) and right at y 512, linear in x and y between them and the lower two below y 512;
-// the data file is written by scripts/solve-sky.mjs, which solves the input colours so the
-// rendered corners land on the original's measured free-sky colours. Between the keys the four
-// colours run linear in time; clouds and sun sit on top as before and the T18c warm glow is
-// not needed where the corners are fitted. Shots without an entry keep the gradient above.
+// T88: in the shots listed in src/sky-corners.js (SKY_GRID) the gradient is replaced by NINE
+// colours that belong to the PICTURE, not to the world: left, middle and right edge (x 0, 360,
+// 720) at y 0, 224 and 448 of 1280, measured in the original as they are to be SEEN. They are
+// stored as the CUBE ROOTS of the unlit linear colours (scripts/make-sky-grid.mjs solves the
+// film's round - exposure 1.1, ACES, contrast 1.02, saturation 1.05, sRGB - numerically per
+// colour); the dome blends the cube roots in straight lines across the picture, down it (rows
+// at y 0, 224, 448; below 448 the last row goes on) and in time between two key frames, and
+// cubes the result - the original's sky runs evenly in the colours one SEES, so blending in
+// linear light (the old four corners) made the middle of the picture too light. The data file
+// reference/sky.json is never loaded by the film. Between the keys the colours run linear in
+// time; clouds, the low sun of S02 and the flakes sit on top as before, and the T18c warm
+// horizon glow is not needed where the grid is fitted (the colours contain it). Shots without
+// an entry keep the gradient above.
 import * as THREE from "three";
-import { SKY_CORNERS } from "./sky-corners.js";
+import { SKY_GRID } from "./sky-corners.js";
 
 const DEFAULTS = {
   top: "#7892a6",      // renders near keys.json skyTop of the plain shots
@@ -48,12 +54,10 @@ export function makeSky() {
     uWarmDir: { value: new THREE.Vector3(...DEFAULTS.warmDir) },
     uWarmAmt: { value: DEFAULTS.warmAmt },
     uWarmCol: { value: new THREE.Color(DEFAULTS.warmCol) },
-    // T34: the four picture-space corner colours (linear light) and their share
-    uCTL: { value: new THREE.Color(0.5, 0.5, 0.5) },
-    uCTR: { value: new THREE.Color(0.5, 0.5, 0.5) },
-    uCML: { value: new THREE.Color(0.5, 0.5, 0.5) },
-    uCMR: { value: new THREE.Color(0.5, 0.5, 0.5) },
-    uCornerAmt: { value: 0 },
+    // T88: the nine picture-space cube-root colours (rows y 0, 224, 448 of 1280; left, middle,
+    // right) and their share
+    uGR: { value: Array.from({ length: 9 }, () => new THREE.Color(0.5, 0.5, 0.5)) },
+    uGridAmt: { value: 0 },
   };
   const mat = new THREE.ShaderMaterial({
     uniforms,
@@ -66,23 +70,39 @@ export function makeSky() {
     fragmentShader: `
       uniform vec3 uTop, uHor, uCloud, uSunCol, uSunDir, uWarmDir, uWarmCol;
       uniform float uCloudAmt, uSunAmt, uReach, uWarmAmt, uC4;
-      uniform vec3 uCTL, uCTR, uCML, uCMR;
-      uniform float uCornerAmt;
+      uniform vec3 uGR[9];
+      uniform float uGridAmt;
       varying vec3 vDir;
       varying vec2 vNdc;
       float blob(vec3 d, vec3 c, float r) { return smoothstep(r, r * 0.3, distance(d, c)); }
       // T87: one ellipse's angular metric (soft over its outer half) plus a little waviness
       float ellq(vec2 off, vec2 o, vec2 h, float wav) { return length((off - o) / h) + wav; }
       float ellc(float q, float s) { return s * smoothstep(1.0, 0.5, q); }
+      // T88: one row of the grid (r 0, 1, 2) blended across the picture in cube-root space -
+      // straight lines left->middle->right through x 0, .5, 1
+      vec3 gridRow(int r, float x) {
+        vec3 a = uGR[r * 3], b = uGR[r * 3 + 1], c = uGR[r * 3 + 2];
+        float t = x * 2.0;
+        return t <= 1.0 ? mix(a, b, t) : mix(b, c, t - 1.0);
+      }
+      // and the whole grid down the picture: straight lines y 0 -> 224 -> 448 (pc.y 0, .175,
+      // .35); below 448 the last row goes on; then the cube back to linear light
+      vec3 gridCol(vec2 pc) {
+        float x = clamp(pc.x, 0.0, 1.0);
+        float y = clamp(pc.y, 0.0, 1.0);
+        vec3 r0 = gridRow(0, x), r1 = gridRow(1, x), r2 = gridRow(2, x);
+        vec3 cr = y <= 0.175 ? mix(r0, r1, y / 0.175)
+                : y <= 0.35 ? mix(r1, r2, (y - 0.175) / 0.175)
+                : r2;
+        return cr * cr * cr;
+      }
       void main() {
         vec3 d = normalize(vDir);
         vec3 col = mix(uHor, uTop, smoothstep(0.0, uReach, d.y));
-        // T34: the picture-space corner field - u across the picture, v down it, the middle
-        // row at v 0.4 (y 512 of 1280); below it the field is the middle row alone
+        // T88: the picture-space grid field - u across the picture, v down it, the rows at
+        // v 0, .175 and .35 (y 0, 224, 448 of 1280); below .35 the last row goes on
         vec2 pc = vec2(vNdc.x * 0.5 + 0.5, 0.5 - vNdc.y * 0.5);
-        vec3 topRow = mix(uCTL, uCTR, pc.x);
-        vec3 midRow = mix(uCML, uCMR, pc.x);
-        col = mix(col, mix(topRow, midRow, clamp(pc.y / 0.4, 0.0, 1.0)), uCornerAmt);
+        col = mix(col, gridCol(pc), uGridAmt);
         // a few small static puffs high in the sky: the clouds do not move within a shot
         vec3 c1 = normalize(vec3(-0.50, 0.42, -0.75));
         vec3 c2 = normalize(vec3(0.62, 0.35, -0.70));
@@ -150,23 +170,23 @@ export function makeSky() {
     uniforms.uWarmDir.value.set(...s.warmDir).normalize();
     uniforms.uWarmAmt.value = typeof s.warmAmt === "function" ? s.warmAmt(tf) : s.warmAmt;
     uniforms.uWarmCol.value.set(s.warmCol);
-    // T34: the four picture-space corners, linear in time between the keys (clamped at the
-    // ends); where they are fitted the warm horizon glow is not needed any more
-    const ck = SKY_CORNERS[mod?.id];
-    if (ck && ck.length) {
+    // T88: the nine picture-space cube-root colours, linear in time between the keys (clamped
+    // at the ends); where the grid is fitted the warm horizon glow is not needed any more
+    const gk = SKY_GRID[mod?.id];
+    if (gk && gk.length) {
       let i = 0;
-      while (i + 1 < ck.length && ck[i + 1][0] <= tf) i++;
-      const a = ck[i], b = ck[Math.min(i + 1, ck.length - 1)];
+      while (i + 1 < gk.length && gk[i + 1][0] <= tf) i++;
+      const a = gk[i], b = gk[Math.min(i + 1, gk.length - 1)];
       const t = b[0] === a[0] ? 0 : Math.min(1, Math.max(0, (tf - a[0]) / (b[0] - a[0])));
-      const set = (u, k) => {
+      for (let k = 0; k < 9; k++) {
         const ca = a[1][k], cb = b[1][k];
-        u.value.setRGB(ca[0] + (cb[0] - ca[0]) * t, ca[1] + (cb[1] - ca[1]) * t, ca[2] + (cb[2] - ca[2]) * t);
-      };
-      set(uniforms.uCTL, 0); set(uniforms.uCTR, 1); set(uniforms.uCML, 2); set(uniforms.uCMR, 3);
-      uniforms.uCornerAmt.value = 1;
+        uniforms.uGR.value[k].setRGB(
+          ca[0] + (cb[0] - ca[0]) * t, ca[1] + (cb[1] - ca[1]) * t, ca[2] + (cb[2] - ca[2]) * t);
+      }
+      uniforms.uGridAmt.value = 1;
       uniforms.uWarmAmt.value = 0;
     } else {
-      uniforms.uCornerAmt.value = 0;
+      uniforms.uGridAmt.value = 0;
     }
   } };
 }

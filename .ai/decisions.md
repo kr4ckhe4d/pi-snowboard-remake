@@ -7569,3 +7569,38 @@ original's sun-lit ball, colour gate 7.1 passes.
 7. **check 69/69** after the cloth (out/check-t87-a.log) and after the cloud/balls/tables
    (out/check-t87-b.log). Done-when sheets built for f497 498 500 505 507 508 512 519 523 525;
    looked at 497 498 505 508 519 524 525 + S01 f010 (2026 gate not worse).
+
+## Session 398 - T88, the nine-colour-per-frame sky
+
+1. **The inverse is exact, not iterative.** scripts/make-sky-grid.mjs solves the film's round
+   per colour in closed form: sRGB decode, saturation undo (the luminance is invariant under
+   mix(l, c, 1.05), so l = lum(c4)), contrast undo, the ACES quadratic (2.51-2.43y)x^2 +
+   (0.03-0.59y)x - 0.14y = 0 positive root, ACES clips at x = 7.2417), exposure /1.1. It
+   reproduces the task's examples exactly (236 -> 1.047; 250 243 226 -> 2.436 1.480 0.756) and
+   the 774-colour round trip is lossless (worst step 0). No render rounds, no capping at 1.
+2. **The dome blends CUBE ROOTS** (uGR[9] + uGridAmt in src/sky.js): straight lines across
+   (pc.x 0/.5/1), down (pc.y 0/.175/.35 = y 0/224/448; below .35 the last row goes on), then
+   cube. The four-corner SKY_CORNERS mechanism is gone; scripts/solve-sky.mjs is marked
+   SUPERSEDED and must not be run (it would write the old format over the new file).
+3. **sky.json's nine values are the open-sky FIELD, not the pixels at those coordinates** - the
+   original has trees at most of them (f0 (0,0) is (72,82,71) in the frame, (201,213,218) in the
+   file). The done-when script therefore compares remake vs original at points where BOTH show
+   sky: the remake's mask is exact (out/t88-mask.js eval - a render with the dome hidden marks
+   where the dome shows, a clouds-off/clouds-on pair marks the clouds; points 6 px inside the
+   mask and 4 px clear of clouds), the original's is "softened pixel within 18 of the field
+   evaluated at that pixel" (scripts/sky-delta.py). Result: mean 1.94, worst frame 2.86 over the
+   16 gate frames (limits 4 / 7), with both pictures softened by 3 px.
+4. **window.__dbg carries the renderer now** (a debug handle like __clouds/__fx) so an eval can
+   render mask passes offscreen; nothing in the film reads it.
+5. **Cut parity measured, not assumed**: at all fourteen cuts the remake's sky jump equals the
+   original's within ~0.5 steps when the original really shows sky at both sides (454->455 has
+   only 5 true-sky points - the band there is snow glare, not sky - so its +4 on raw points is
+   not a sky jump). S12 holds its f396 field to 454 as the task says ("its sky is out of the
+   picture after that").
+6. **S02's sun stays on top and lands**: f40 disc (655,255) remake (254,249,243) vs original
+   (253,254,249); the grid's warm right column already contains the measured wash, the disc adds
+   on top of it as before. Clouds stay as they are (the task says so): a few of mine sit where
+   the original has clear sky (f57 (600,150)) - left alone.
+7. **check 69/69** (out/check-t88.log): colour mean 5.5 -> 4.8, worst 120/11.8 -> 525/11.5,
+   backdrop misses 31 -> 17; every other line byte-identical to the baseline
+   (out/check-t88-base.log).
