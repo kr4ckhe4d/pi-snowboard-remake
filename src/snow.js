@@ -114,7 +114,7 @@ export function makeSnow() {
     gscr[i * 2] = grng.next();                          // picture column over 720
     gscr[i * 2 + 1] = (800 + grng.next() * 480) / 1280; // picture rows 800-1280, even
     gstr[i] = 0.05 + 0.30 * Math.pow(grng.next(), 5);
-    grad[i] = 1.7 + 1.5 * grng.next();
+    grad[i] = 0.9 + 0.9 * grng.next(); // T99j item 3: fine grains, .9 to 1.8 px
   }
   const ggeo2 = new THREE.BufferGeometry();
   ggeo2.setAttribute("position", new THREE.BufferAttribute(new Float32Array(GRAINS * 3), 3));

@@ -303,9 +303,10 @@ export function makeWreath() {
   // 0.095 strip with fill 0.62 drew them at half the size
   const tag = bentName(TEXTS.wreath, 0.115);
   near.add(tag);
-  // T99d: the lit name is (1.12 .77 .26) in linear light handed to withLabel, before applyGlow's
-  // factor 1 + 1.4 g
-  withLabel(near, tag, "#f3e6d8", new THREE.Color().setRGB(1.12, 0.77, 0.26));
+  // T99d: the lit name went to withLabel in linear light; T99j item 6: the original's letters
+  // turn cream at f324 with NO halo and the ribbon stays dark red, so the lit colour is the
+  // dim cream (.60 .52 .34) and the label is quiet like the gift's and the stocking's
+  withLabel(near, tag, "#f3e6d8", new THREE.Color().setRGB(0.60, 0.52, 0.34), true);
 
   // T76 (s364): the model's snow torus at the foot is gone - its front stood 9 cm in front of the
   // needles and read as a raised white ridge across the lower bow, and its near edge set the

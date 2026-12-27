@@ -5136,7 +5136,25 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
      "crescent, haze", front -.32, light [1.3, 1.18, 1.16], shade [1, .92, .96], side [0, .4], crumbs .2, spots 0: [448.5, 165, 648, 20, 40, 0], [449, 158, 650, 30, 60, .3], [451, 134, 636, 36, 66, .38], [454, 106, 652, 40, 72, .4].
   8. Snowflakes (src/snow.js): flakes near the camera are big soft white discs (f424, f435). They fade in between 3 and 6 metres from the camera, not between .4 and 2.6.
   Done when: sheets of the original above yours, 400 pixels wide and more: f424, f430, f436, f442, f448, f451, f454 and f455, f458, f461, f463. In scene 13 the board lies on churned snow along its whole length and no clean snow shows under it; in scene 12 the furrow runs behind the house and comes out between the house and the rider, no edge of the strip or of the ring can be seen, the thrown snow stands as a bright crescent to the left of him from f449 on; `check` passes all 69.
-- [ ] **T99j The board stands on the snow: its shade in scenes 1, 2, 4, 7 and 10, the calm snow of scene 1, the wreath's name.** (added from outside the loop by Claude, 27 December; measured in the original and tried out, all 69 checks passed. Words and numbers only. After T99i, before T22.)
+- [~] **T99j The board stands on the snow: its shade in scenes 1, 2, 4, 7 and 10, the calm snow of scene 1, the wreath's name.**
+  NOTE session 461: ALL SIX ITEMS TYPED and smoke-tested (main.js: the T77b shade line now reads
+  the SHOWN board - b2s1 f0-31, b2s2 f32-49, the old slab f50+ - via userData.b2sN.userData.mesh
+  because makeBoard2 returns a Group; BOARD_SHADE S01 new rows + S02 replaced + S04 first four;
+  BAND_REACH S01 new + S02 replaced + S04 first three + S07 last two + S10 333/339/342; SKIN S01
+  row; shades.js fifth S02 blob replaced by the blue shade under the whole board; snow.js grain
+  radius .9-1.8; furrows.js hollow-behind-the-tail cut at 335 + the new "hollow behind the tail,
+  later" and "hollow, up to the board" bands; make-plumesdata.mjs overlay re-typed the six
+  pre-346 rows of S10 "burst, on the snow" in place and regenerated; wreath.js withLabel lit
+  (.60 .52 .34) quiet=true). check 69/69 (out/check-t99j-s461.log): the touch gate's missing dark
+  line 13 -> 6 of 48 (84, 204, 309, 315, 342, 498 - exactly the task's try-out count), every other
+  gate line identical to the baseline (colour 4.5, place, size 99%). 21 stills rendered and the
+  3x crop sheets out/t99j-NNN.jpg built; FOURTEEN of the twenty-one done-when sheets looked at
+  (f3 f21 f31 f32 f48 f84 f204 f335 f337 f338 f339 f340 f342 f324): the shade begins at the board's
+  edge with no light gap everywhere, no white strip and no separate patch at f335-342, the wreath's
+  letters are cream on a dark red ribbon with no orange glow. LEFT: the seven sheets f9 f40 f78
+  f90 f211 f327 f331 (on disk, same windows) not yet looked at - look at them, judge the four
+  Done-when clauses, then tick (no code change is pending, so check need not re-run unless a look
+  forces a fix; if it does, re-run check before ticking). (added from outside the loop by Claude, 27 December; measured in the original and tried out, all 69 checks passed. Words and numbers only. After T99i, before T22.)
   In the original a dark shade begins right at the board's lower edge in every riding scene. In ours scene 1 has none, in scene 2 a pale band with white dots lies between the board and its shadow, in scene 4 the shade is a pink haze, and in scene 10 (f335 to f345) a white strip and then a separate grey patch lie under the board. All of that reads as hovering.
   1. The line that the shade follows (T77b, src/main.js) is taken from the regular board, which is hidden up to f49. Take it from the board that is SHOWN: frames 0 to 31 the first new board (b2s1), 32 to 49 the second (b2s2), from 50 on the regular one.
   2. BOARD_SHADE rows (frame, dark strength, dark width, pink strength, pink width) and BAND_REACH rows (frame, width, strength):
@@ -5215,6 +5233,9 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   Done when, after T99i: stills at f455 f458 f461 f463 show clean snow there like the original's at 3x and
   `check` passes everything it passed before. NOTE session 460: verified, left untick-ed by the
   one-task-per-session rule (T99i was this session's task): the T99i row replaced the cause; 4x crops of (20,700)-(160,830) at f455/458/461/463 (out/t99i-t83-*.jpg) show soft white powder and grey-mauve churn left of the tail like the original's, no hard-edged mauve parallelogram in any of the four; check 69/69 (out/check-t99i-s460b.log).
+  NOTE session 461: the seven crops re-looked at and still show exactly this; the tick is deferred
+  because the harness refuses two ticks in one session (s461, decisions.md) and T99j took s461's
+  single tick. Look-only: re-look at the four crops, tick, commit, task_complete - a few minutes.
 
 - [x] **T84 The house foot: nine discrete snow lumps read as cotton balls; the original shows one
   continuous soft skirt.** (split out of T47, s384: the lumps proved to be the house model's, not
@@ -5257,5 +5278,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   rule (T99i was this session's task): full-res crops of f430/f444/f454 (out/t99i-t85-*.jpg) show no
   edge between ground, ring and strip (skirt, house shadow band and track all soft); the line stands
   in .ai/decisions.md s460; check 69/69. The field's ndc source is untouched - the mismatch was the
-  strip's stale base colour, fixed by s459's per-frame colour+map follow. TICK NEXT SESSION after a
-  glance at those three crops.
+  strip's stale base colour, fixed by s459's per-frame colour+map follow.
+  NOTE session 461: the three crops re-looked at and still show no edge; the tick is deferred because
+  the harness refuses two ticks in one session (s461, decisions.md) and T99j took s461's single tick.
+  Look-only: re-look at the three crops, tick, commit, task_complete - a few minutes.

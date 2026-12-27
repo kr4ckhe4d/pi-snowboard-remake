@@ -22,7 +22,10 @@ export const SHADE_BLOBS = {
     [-0.2, -2.7, 95, 1.55, 0.135, 0.92],
     [-0.56, -4.5, 91, 0.95, 0.135, 0.85],
     [-0.52, -3.0, 91, 1.55, 0.13, 0.85],
-    [0.24, -3.85, 95, 1.03, 0.175, 0.85],
+    // T99j item 3: the fifth of the eight was almost the same as the sixth and goes; its place
+    // takes the blue shade under the whole board (the white grains die out there by themselves,
+    // they read these ovals as uniforms in src/snow.js)
+    [-0.1, -4.4, 0, 1.0, 0.85, 0.95],
     [0.24, -3.85, 95, 1.0, 0.17, 0.9],
     [-0.26, -4.28, 54, 0.66, 0.15, 0.85],
     [0, -0.6, 0, 4.0, 1.75, 0.6],

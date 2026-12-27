@@ -14,6 +14,17 @@ const d = JSON.parse(readFileSync("reference/plumes.json", "utf8"));
   ub.frames = [[455, 140, 754, 34, 9, 0.55, 0.18], [458, 128, 760, 42, 10, 0.55, 0.12],
     [461, 104, 766, 60, 13, 0.75, 0.08], [464, 70, 779, 106, 16, 0.85, 0.05]];
 }
+// T99j item 5: the white strip under the board at f335-345 - the S10 "burst, on the snow" rows
+// before 346 become the task's six (the 337/338 rows go and the strengths drop, so the strip no
+// longer reads as a white band); from 346 on it stays. In place: the row's noise seed is its
+// place in the table
+{
+  const b = d.plumes.find(r => r.shot === "S10" && r.name === "burst, on the snow");
+  if (!b) throw new Error("T99j: the S10 'burst, on the snow' row is gone from plumes.json");
+  b.frames = [[339, 125, 836, 120, 10, 0], [340, 180, 842, 80, 11, 0.3], [341, 180, 842, 80, 11, 0.3],
+    [342, 130, 860, 105, 11, 0.3], [344, 110, 870, 92, 10, 0.3], [345, 110, 870, 92, 10, 0.4]]
+    .concat(b.frames.filter(f => f[0] >= 346));
+}
 const j = v => (Array.isArray(v) ? "[" + v.map(j).join(", ") + "]"
   : typeof v === "number" && Number.isInteger(v) ? String(v) : JSON.stringify(v));
 const rowOf = r => {

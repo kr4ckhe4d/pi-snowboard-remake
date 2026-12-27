@@ -67,10 +67,12 @@ const LUMP = { S01: 1, S02: 0.8, S03: 1.1, S04: 0.8, S05: 0.5, S06: 1.1, S07: 0.
 const GLINT = { S01: 0.05, S02: 0.05, S03: 0.06, S04: 0.03, S06: 0.12, S07: 0.06, S08: 0.10, S10: 0.03, S11: 0.2, S14: 0.02, S15: 0.15 };
 // T78 PART 1: the snow's skin - K squeezes the mottles back in depth (Q = (x, K z)) and the six
 // A are the strengths of the six sizes j = 0..5, coarse to fine (src/scene.js draws them).
-// S01, S02, S16 and S17 keep the old grain, lumps and normal map; S10 swaps its strengths
+// S02, S16 and S17 keep the old grain, lumps and normal map; S10 swaps its strengths
 // at f301; T99i item 4: S12 gets its own calm row - the original's snow there is calm and ours
-// had 2 to 5 times its grain (the normal-map lumps and the bandSlope went with the skin)
+// had 2 to 5 times its grain (the normal-map lumps and the bandSlope went with the skin);
+// T99j item 4: S01's snow is four to five times as rough as the original's, same calm row
 const SKIN = {
+  S01: { K: 0.45, A: [0.10, 0.08, 0.06, 0.06, 0.06, 0.05], comb: 0.5, clump: 0.09 },
   S03: { K: 0.29, A: [0.16, 0.12, 0.17, 0.17, 0.16, 0.17] },
   S04: { K: 0.29, A: [0.12, 0.15, 0.10, 0.19, 0.26, 0.16] },
   S05: { K: 0.21, A: [0.40, 0.31, 0.25, 0.07, 0.08, 0.17] },
@@ -482,14 +484,17 @@ const JUMP_FRAMES = [[167, 184], [346, 360], [503, 516]];
 // the pink reach reads BAND_REACH, interpolated like the strengths and capped at 30% of n. The
 // shader (src/scene.js) fades each over its last 65% (a plateau, not a gradient).
 const BAND_REACH = {
-  S02: [[39, 36, 1], [49, 12, 1]],
+  // T99j item 2: S01 gets its rows from -1 to 32 so no half frame at the scene's ends is
+  // left without shade; S02's old rows go (the pale band with the white dots was the gap)
+  S01: [[-1, 18, 0.6], [9, 16, 0.6], [21, 26, 0.9], [32, 38, 1]],
+  S02: [[32, 30, 0], [49, 30, 0]],
   S03: [[51, 5, 1], [60, 82, 1], [62, 52, 1], [66, 6, 1], [72, 4, 1], [76, 7, 1], [77, 7, 1]],
-  S04: [[78, 30, 1], [84, 17, 1], [90, 3, .32], [102, 4, .86], [104, 4, .8], [108, 8, .86], [114, 3, .52], [118, 2, 0], [119, 2, 0]],
+  S04: [[78, 18, .7], [84, 12, .7], [90, 8, .5], [102, 4, .86], [104, 4, .8], [108, 8, .86], [114, 3, .52], [118, 2, 0], [119, 2, 0]],
   S06: [[144, 47, 1], [150, 38, 1], [156, 41, 1], [158, 34, 1], [162, 29, 1], [169, 7, .85]],
-  S07: [[170, 64, 1], [174, 2, 0], [180, 2, 0], [192, 2, 0], [198, 2, 0], [204, 17, 1], [206, 22, 1], [211, 5, 1]],
+  S07: [[170, 64, 1], [174, 2, 0], [180, 2, 0], [192, 2, 0], [198, 2, 0], [204, 17, 1], [206, 24, .7], [211, 26, .7]],
   S08: [[212, 18, 1], [222, 3, .52], [231, 5, .84], [236, 10, .81], [239, 2, 0]],
   S09: [[240, 2, 0], [249, 5, .99], [258, 2, 0], [264, 3, .09]],
-  S10: [[273, 51, 1], [282, 9, 1], [291, 18, 1], [300, 20, 1], [306, 6, 1], [309, 8, 1], [315, 29, 1], [321, 20, 1], [327, 13, 1], [332, 7, 1], [333, 2, 0], [339, 12, 1], [342, 7, 1], [345, 13, 1], [348, 3, .3], [351, 5, 1], [354, 90, 1], [357, 53, 1], [360, 3, .33]],
+  S10: [[273, 51, 1], [282, 9, 1], [291, 18, 1], [300, 20, 1], [306, 6, 1], [309, 8, 1], [315, 29, 1], [321, 20, 1], [327, 13, 1], [332, 7, 1], [333, 6, .6], [339, 20, .8], [342, 12, .9], [345, 13, 1], [348, 3, .3], [351, 5, 1], [354, 90, 1], [357, 53, 1], [360, 3, .33]],
   S11: [[361, 9, 1], [372, 78, 1], [374, 76, 1], [384, 56, 1], [392, 34, 1]],
   S12: [[393, 6, 1], [399, 31, 1], [405, 9, 1], [414, 6, 1], [426, 6, 0.5], [436, 16, 0.5], [444, 30, 0.45], [450, 38, 0.45], [454, 42, 0.45]],
   S13: [[455, 24, 0.9], [459, 24, 0.9], [462, 24, 1], [463, 27, 1]],
@@ -497,9 +502,12 @@ const BAND_REACH = {
   S15: [[488, 3, .67], [492, 15, 1], [498, 7, 1], [501, 7, 1], [504, 67, 1], [507, 2, 0], [510, 2, 0], [513, 2, 0], [516, 3, .41]],
 };
 const BOARD_SHADE = {
-  S02: [[49, .60, 12, 0, 30]],
+  // T99j item 2: S01's shade from -1 to 32, S02's rows replaced (the dark line starts at the
+  // board's edge with no light gap), S04's first four rows re-measured
+  S01: [[-1, 0.90, 8, 0.60, 18], [9, 0.95, 8, 0.60, 16], [21, 1, 8, 0.90, 26], [32, 1, 8, 1, 38]],
+  S02: [[32, 0.90, 8, 0, 30], [49, 0.90, 8, 0, 30]],
   S03: [[51, .38, 23, .44, 20], [54, .30, 31, .54, 20], [60, .24, 46, .13, 27], [66, .57, 43, .40, 45], [72, .87, 62, .53, 45], [77, 1, 62, .93, 45]],
-  S04: [[78, .39, 48, .62, 43], [81, .36, 41, .65, 39], [87, .28, 11, .09, 32], [93, .18, 9, .15, 46], [99, .69, 14, .26, 52], [105, .46, 17, .83, 38], [111, .36, 33, .80, 40], [117, .46, 20, .80, 37], [119, .68, 12, .80, 41]],
+  S04: [[78, 0.75, 48, 0.60, 43], [81, 0.80, 41, 0.60, 39], [87, 0.75, 11, 0.40, 32], [93, 0.65, 9, 0.30, 46], [99, .69, 14, .26, 52], [105, .46, 17, .83, 38], [111, .36, 33, .80, 40], [117, .46, 20, .80, 37], [119, .68, 12, .80, 41]],
   S05: [[120, 0, 20, 0, 30], [123, 0, 20, 0, 30], [129, 0, 20, .34, 32], [134, 0, 20, .75, 32]],
   S06: [[135, .01, 20, .09, 59], [138, .06, 62, .38, 54], [144, .38, 56, .95, 25], [150, .89, 61, .81, 54], [156, .98, 62, .98, 59], [162, .89, 48, .89, 39], [166.9, .96, 37, .96, 34]],
   S07: [[186, .03, 26, .12, 60], [189, .13, 27, .45, 60], [195, .16, 30, .82, 48], [201, .76, 14, .81, 23], [207, .91, 31, .91, 42], [211, .82, 38, .82, 56]],
@@ -2380,7 +2388,10 @@ function applyShot(mod, t) {
       // pixels of the 720 x 1280 picture, the board's middle pixel and the per-frame strengths
       // go to the snow shader (src/scene.js). The T31 line under the footprint is gone
       const bw = rider.board;
-      const mesh = bw.userData.mesh;
+      // T99j item 1: the line follows the board that is SHOWN - the regular slab (userData.mesh)
+      // is hidden up to f49 while the two new boards of body2.js wear (f0-31 b2s1, f32-49 b2s2)
+      const b2g = tf < 32 - 1e-6 ? bw.userData.b2s1 : tf < 50 - 1e-6 ? bw.userData.b2s2 : null;
+      const mesh = b2g ? b2g.userData.mesh : bw.userData.mesh;
       const str = boardShadeAt(mod.id, tf);
       const L = contact.boardLine;
       L.on.value = 0;
