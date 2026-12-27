@@ -47,10 +47,13 @@ export function makeBeanie() {
 
   // the crown: from y .60, 1.10 high, radius .905 x (1 - t^2.5)^.4545, 40 ribs of .030 the same
   // way; its open bottom hides inside the brim
+  // s357: noCut removed and the fill's blue raised (#580026 -> #580030) against the alike
+  // gate's quadrants at f392: the shade side had no blue (1-13 vs the original's 15-24);
+  // the cut darkens it toward #5c182a (replica d 6.7 -> 6.0, out/t75/alike.py)
   const crownMat = new THREE.MeshStandardMaterial({ color: "#3a031c", roughness: 0.95 });
-  crownMat.userData.noCut = true;
+  // no cut removed (s357): the albedo cut darkens the shade side toward the original's #5c182a
   crownMat.userData.fillT = 0.015;
-  crownMat.userData.fillCol = "#580026";
+  crownMat.userData.fillCol = "#580030";
   const crownBump = knitTexture(43, 40);
   crownMat.bumpMap = crownBump;
   crownMat.bumpScale = 0.0132;

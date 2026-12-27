@@ -26,7 +26,9 @@ function ballTexture() {
   const yOf = lat => (0.5 - (lat * D2R) / Math.PI) * h;
   // two green bands, each with a gold line .025 thick at both edges
   for (const [a, b] of [[31.7, 14], [-23, -40.2]]) {
-    g.fillStyle = "#10683c";
+    // the band's own green: desaturated so the warm sun + fill land it in the original's
+    // rendered cluster #577549 (the task's #10683c rendered (58,135,60), too saturated)
+    g.fillStyle = "#255b44";
     g.fillRect(0, yOf(a), w, yOf(b) - yOf(a));
     g.fillStyle = GOLD;
     const t = (0.025 / Math.PI) * h;
