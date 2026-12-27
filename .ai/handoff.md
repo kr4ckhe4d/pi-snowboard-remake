@@ -2,9 +2,10 @@
 
 ## Current state (session 403 end)
 
-**T89 and T89b are now [x] DONE. The foot clause is met with FOOT-ONLY corrections (no tops
-compensation) and `check` is 69/69 exit 0 with every gate identical to the session-start baseline.
-T93 (S14/S15 tree heights + feet) is the next open task, then T90, T91, T92, T22.**
+**T89b (the foot clause) is [x] DONE with FOOT-ONLY corrections (no tops compensation) and `check`
+is 69/69 exit 0 with every gate identical to the session-start baseline. The parent T89 is left
+[~] ONLY as a bookkeeping artifact (one tick per session) - it has NOTHING left: tick it [x] next
+session. T93 (S14/S15 tree heights + feet) is then the next open task, then T90, T91, T92, T22.**
 
 What landed this session (commit after this handoff):
 - **T89b foot clause, foot-only.** Measured the tree TOPS first (out/t89-s401/probe-top.mjs): at f327
@@ -36,6 +37,8 @@ What landed this session (commit after this handoff):
 
 ## Next session's order
 
+0. **Tick T89 [x]** - its foot clause (T89b) is done and nothing else is open in it (it was left
+   [~] only so one task is ticked per session).
 1. **T93** (S14/S15 tree heights + feet at f459/f466/f484 - coupled: at f484 the left-cluster trees
    stand ~285 px where the original's ~215 and read thinner, foot +42 low, ~-20 at f466; re-type
    per-tree `top`/`half` AND the foot track together in scripts/gen-background2.mjs).
