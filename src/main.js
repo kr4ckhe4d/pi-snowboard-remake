@@ -750,34 +750,56 @@ let moundMat = null;
   // (260,702) 142 against 202 for the snow beside it), while the height wave's crests catch
   // the sun as discrete white cotton blobs; the original shows one continuous soft white
   // skirt. Both darkeners fade with how top-down the view is - smoothstep(0.35, 0.7, the view
-  // ray's dot with world up) - so a low camera still sees the thin dark line and the grade,
-  // and a high camera sees the band as plain bright snow. The house's bank is also flatter
-  // and a little lower (below) so its crests stop reading as blobs from above.
+  // ray's dot with world up) - so a low camera still sees the thin dark line and the grade.
+  // s385: what replaces them is not plain snow but the skirt PROFILE of the original's foot
+  // (row means over the foot at f444: contact L118-127 at the wall, pile top L143-148, open
+  // snow L150+): a thin soft contact line at the inner edge (x0.82), a white pile band just
+  // outside it (peak x1.16 at vFo ~0.4) fading to plain snow by the outer edge - continuous
+  // round the foot, so the band reads as the edge of a snow skirt instead of a grey slab or
+  // nothing at all. The house's bank is also flatter and a little lower (below) so its crests
+  // stop reading as blobs from above. NOTE the vColor mix enters through #include <color_fragment>
+  // (see below): the chunk body is not present at onBeforeCompile time in r187.
   {
     const gOBCr = ground.material.onBeforeCompile;
-    const T47W = "smoothstep(0.35, 0.7, dot(normalize(vViewPosition), viewMatrix[1].xyz))";
+    // s385: the view-ray dot with world up read ~0.4 in the fragment at f444 where the true
+    // elevation sin is 0.93 (cause not found), so the gate is taken from the world
+    // elevation itself: the fragment-to-camera direction's y
+    const T47W = "smoothstep(0.35, 0.7, normalize(cameraPosition - vWPos).y)";
     ringMat.onBeforeCompile = sh => {
       gOBCr(sh);
+
       sh.fragmentShader = sh.fragmentShader
         .replace("#include <common>", "#include <common>\nvarying float vFo;")
         .replace(
           "diffuseColor.rgb *= mix(vec3(1.0), exp(logs), uFieldAmt);",
           `diffuseColor.rgb *= mix(vec3(1.0), exp(logs), uFieldAmt * (1.0 - ${T47W}));`)
-        .replace(
-          "diffuseColor.rgb *= vColor;",
-          `diffuseColor.rgb *= mix(vColor.rgb, vec3(1.0 + 0.25 * pow(1.0 - vFo, 1.3)), ${T47W});`);
+        // s385: r187's color_fragment chunk is "diffuseColor *= vColor;" inside an #if and is
+        // only resolved AFTER onBeforeCompile, so the chunk's BODY cannot be a replace target -
+        // the include itself is, with the body expanded here (a dead target left the dark inner
+        // vertex colour in place from every camera, s383-s384)
+        .replace("#include <color_fragment>", `#if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
+  diffuseColor.rgb *= mix(vColor.rgb, vec3(
+    1.0
+    - 0.18 * (1.0 - smoothstep(0.02, 0.16, vFo))
+    + 0.16 * smoothstep(0.08, 0.38, vFo) * (1.0 - smoothstep(0.55, 0.98, vFo))
+  ), ${T47W});
+#endif`);
       sh.vertexShader = sh.vertexShader
         .replace("#include <common>", "#include <common>\nattribute float aFo;\nvarying float vFo;")
         .replace("#include <begin_vertex>", `#include <begin_vertex>
   // T47: from a high camera the bank sinks into the snow (12% of its height) and the ring
   // becomes the flat soft skirt decal the vertex-colour mix paints; a low camera keeps the
   // raised bank and its contact line
-  vec4 t47mv = modelViewMatrix * vec4( position, 1.0 );
-  float t47wv = smoothstep(0.35, 0.7, dot(normalize(-t47mv.xyz), normalize(viewMatrix[1].xyz)));
+  vec4 t47wp = modelMatrix * vec4( position, 1.0 );
+  float t47wv = smoothstep(0.35, 0.7, normalize(cameraPosition - t47wp.xyz).y);
   transformed.y *= mix(1.0, 0.12, t47wv);
   vFo = aFo;`);
     };
   }
+  // s385: three caches the compiled program in a GLOBAL map under a cache key computed BEFORE
+  // onBeforeCompile, so two materials with the same parameters share one program and the first
+  // one's shader wins; the ring gets its own key so its patched shader cannot be replaced
+  ringMat.customProgramCacheKey = () => "t47ring";
   const rng = makeRng(4187);
   const NA = 96, NR = 8;
   const v = new THREE.Vector3();
