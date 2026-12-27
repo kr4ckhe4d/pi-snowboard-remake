@@ -4368,11 +4368,17 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   are within 15% of the original's and every tree foot is within 12 px of the original's at f459
   f463 f466 f484 f505 f522; `check` keeps all 69.
 - [~] **T90 The close-up of scene 2 (frames 32 to 49), first part: where he is and his head.**
-  NOTE session 405 PARTIAL - step 1 done: the S02 data is typed (pose 15 rows via T90_POSE,
+  NOTE session 406 PARTIAL - step 1 done (s405): the S02 data is typed (pose 15 rows via T90_POSE,
   headDirection via T90_CALM, hands 6 rows via T90_HANDS, hem row in hemtrack.js) and check is
-  69/69 (out/check-t90-data.log). NOT done: the new head model (src/models/head2.js), its
-  unlit two-tone painting shader, the glint rework, the main.js/capybara.js swap wiring
-  (headIn/h2 visibility, userData.goggles/face/neckBall, headScale .952 via Dh, tall tf<32).
+  69/69 (out/check-t90-data.log). Session 406: src/models/head2.js WRITTEN (all parts: hood bowl
+  skin, face egg, muzzle with T, eye dash, goggle rim tube + pane + band strips, headphone lathes
+  + disc + lit ring, ears + bump, ten-ray glint sprite; unlit two-tone paint ShaderMaterial with
+  aMul/aMask vertex attributes; T88 invert(); syntax-checked with node --check) but NOT imported,
+  NOT wired, NOT rendered, check NOT re-run. NOT done: the capybara.js/main.js swap wiring
+  (headIn/h2 visibility, ancestor-aware centreLocal/headVertexCache, cHeadOld/cHeadNew,
+  userData.goggles/face/neckBall re-point, headScale .952 via Dh, tall tf<32), deleting fx.glint
+  from src/shots/s02.js, and the whole Done-when verification (sheets f32..f49, f31/f50/f57/f123/
+  f250 unchanged, check 69/69).
   The swap mechanism is decided in .ai/decisions.md s405; the head geometry/paint specs are in
   reference/start.json parts head + colours.scene2 + scene2.glint. (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. Do T90, T91 and T92 in this order, after T89 and before T22.)
   This is the only big close-up of the film, his head fills half of the picture's width, and it still shows the early model: a square dark block for the ear hole, a flat hood without a thick edge, goggles that end in the air, no strap, a face without shading. He also stands 10 to 30 pixels off between the three old key frames. The head below is seen ONLY in frames 32 to 49. All other scenes keep their head exactly as it is.
