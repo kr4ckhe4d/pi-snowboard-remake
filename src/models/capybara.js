@@ -538,7 +538,7 @@ export function makeCapybara() {
   shaftMat.userData.noCut = true;
   shaftMat.userData.fillT = 0.030;
   shaftMat.userData.fillCol = "#3a4170";
-  const soleDarkMat = mat("#1b1c22", 0.9); // T77c: the dark sole reads near-black
+  const soleDarkMat = mat("#241a1a", 0.9); // T95c: brown-black; x .35 in scenes 13 and 15 (main.js)
   const soleLineMat = mat("#989ba8", 0.8);
   // T74: the two instep straps are soft pills of #878a9c (the tongue roll and the buckle cubes go)
   const strapMat = mat("#878a9c", 0.55);
@@ -572,26 +572,28 @@ export function makeCapybara() {
     if (nx * px + ny * (py - 0.03) < 0) { nx = -nx; ny = -ny; }
     return [nx, ny];
   };
-  // T74: a pale strap band over the short boot's instep: a closed rectangular-section tube swept
-  // along the top arc at z0, `proud` above the surface, 2*w wide in z; the ends round over the
-  // last fifth of the band (the taper), so the strap reads as a soft pill and not a flat band
-  const strapBand = (z0, w, proud, m) => {
-    const N = 12, rings = [];
-    const pt = (t, z, nc) => {
-      const [hw, h] = shortHW(z);
-      const [px, py] = shortArc(h, t);
-      const [nx, ny] = shortN(h, t);
-      return [px * hw + nx * nc, py + ny * nc, z];
-    };
+  // T95c: one pale OVAL pad over an arc of the short boot's cross-section - an elliptical section
+  // (half width .0122 across the boot, .007 proud above the surface, the inner half hidden inside)
+  // swept over the arc [tA, tB] of the half circle; the ends round over the first 34 % of the arc
+  const padBand = (z0, tA, tB) => {
+    const [hw, h] = shortHW(z0);
+    const N = 24, rings = [];
     for (let i = 0; i <= N; i++) {
       const u = i / N;
-      const proud0 = proud * ss01(Math.min(1, Math.min(u, 1 - u) / 0.2));
-      const t = (0.165 + 0.67 * u) * Math.PI;
-      rings.push([
-        pt(t, z0 - w, 0), pt(t, z0 - w, proud0), pt(t, z0 + w, proud0), pt(t, z0 + w, 0), pt(t, z0 - w, 0),
-      ]);
+      const taper = ss01(Math.min(1, Math.min(u, 1 - u) / 0.34));
+      const t = (tA + (tB - tA) * u) * Math.PI;
+      const [px, py] = shortArc(h, t);
+      const [nx, ny] = shortN(h, t);
+      const ring = [];
+      for (let j = 0; j < 10; j++) {
+        const ph = (j / 10) * Math.PI * 2;
+        const cz = Math.cos(ph) * 0.0122 * taper;
+        const cn = Math.sin(ph) * 0.007 * taper;
+        ring.push([px + nx * cn, py + ny * cn, z0 + cz]);
+      }
+      rings.push(ring);
     }
-    return tubeRings(rings, m);
+    return tubeRings(rings, strapMat);
   };
   // the tall boot's cross-section at height y (hw / hl / zc lerp, bottom 0.030 -> top 0.122)
   const tallCS = y => {
@@ -633,12 +635,13 @@ export function makeCapybara() {
       // per frame by main.js (bootShaftK); the group's origin sits at the shaft's bottom (y .046)
       const gShaft = new THREE.Group();
       gShaft.position.set(0, 0.046, 0);
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.072, 0.088, 28), shaftMat);
+      // T95c: shaft and collar wear the shoe's own blue and cloth, 48 pieces round
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.072, 0.088, 48), shortUpMat);
       shaft.position.set(0, 0.044, -0.034);
       shaft.rotation.x = -0.06;
       shaft.scale.z = 1.08;
       gShaft.add(shaft);
-      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.013, 12, 28), shaftMat);
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.013, 12, 48), shortUpMat);
       collar.rotation.x = Math.PI / 2;
       collar.position.set(0, 0.088, -0.037);
       gShaft.add(collar);
@@ -655,42 +658,73 @@ export function makeCapybara() {
       gShort.add(gShaft);
       bgOuter.userData.shaft = gShaft;
       bgOuter.userData.pipes = pipes;
-      for (const z0 of [0.054, 0.090]) gShort.add(strapBand(z0, 0.0125, 0.008, strapMat));
+      // T95c: two straps at z .052 and .084, each two pale oval pads beside the middle of the
+      // shoe (arcs .215-.488 and .512-.785 of the half circle); no buckles
+      for (const z0 of [0.052, 0.084]) {
+        gShort.add(padBand(z0, 0.215, 0.488));
+        gShort.add(padBand(z0, 0.512, 0.785));
+      }
     }
-    // ---- white toe (f418-508): a low band round the toe only, its upper edge at .036 at z .004
-    // rising to .062 at the tip, .0045 proud of the upper - not a cap over the whole toe. Where
-    // the edge passes the upper's own top (the last stretch) the band wraps the whole section
+    // ---- white toe (T95c item 4): a smooth wall from z .010 round the tip (.1385), a little
+    // outside the sole, reaching DOWN to the board; its top is the edge .014 + .046 (z/.136)^1.5,
+    // at most .034 high; the wall stands .0035 out at the bottom, .0052 at 35 %, .0056 at 75 %,
+    // .0036 at 93 % and .002 inside at the top. Triangles face outward (the sole wall's winding).
+    const gPad = new THREE.Group();
+    bs.add(gPad);
     {
-      const full = [], stripA = [], stripB = [];
-      for (const z of [0.004, 0.02, 0.04, 0.06, 0.08, 0.1, 0.112, 0.122, 0.132, 0.136]) {
-        const [hw, h] = shortHW(z);
-        const yEdge = 0.036 + 0.026 * (z - 0.004) / 0.132;
-        const q = Math.min(1, Math.max(0, (yEdge - 0.03) / Math.max(1e-6, h - 0.03))) ** (1 / 0.74);
-        const pt = t => {
-          const [px, py] = shortArc(h, t);
-          const [nx, ny] = shortN(h, t);
-          return [px * hw + nx * 0.0045, py + ny * 0.0045, z];
-        };
-        if (q >= 0.999) {
-          const ring = [];
-          for (let j = 0; j < 15; j++) ring.push(pt((j / 14) * Math.PI));
-          full.push(ring);
-        } else {
-          const t1 = Math.asin(q);
-          const ra = [], rb = [];
-          for (let j = 0; j < 6; j++) {
-            ra.push(pt((j / 5) * t1));
-            rb.push(pt(Math.PI - (j / 5) * t1));
-          }
-          stripA.push(ra);
-          stripB.push(rb);
-        }
+      const rows = SHORT_ROWS;
+      const chain = [];
+      chain.push([shortHW(0.010)[0], 0.010]);
+      for (const [z, hw] of rows) if (z > 0.010) chain.push([hw, z]);
+      chain.push([0, 0.1385]);
+      for (let i = rows.length - 1; i >= 0; i--) if (rows[i][0] >= 0.010) chain.push([-rows[i][1], rows[i][0]]);
+      // the outward plan normal at every chain point (away from the boot's middle)
+      const nrm = [];
+      for (let i = 0; i < chain.length; i++) {
+        const a = chain[Math.max(0, i - 1)], b = chain[Math.min(chain.length - 1, i + 1)];
+        let tx = b[0] - a[0], tz = b[1] - a[1];
+        const tl = Math.hypot(tx, tz) || 1;
+        tx /= tl; tz /= tl;
+        let nx = tz, nz = -tx;
+        const px = chain[i][0], pz = chain[i][1];
+        if (nx * px + nz * (pz - 0.02) < 0) { nx = -nx; nz = -nz; }
+        nrm.push([nx, nz]);
       }
-      if (full.length > 1) gCap.add(tubeRings(full, capMat));
-      if (stripA.length > 1) {
-        gCap.add(tubeRings(stripA, capMat));
-        gCap.add(tubeRings(stripB, capMat));
+      const yTop = z => Math.min(0.034, 0.014 + 0.046 * Math.pow(Math.max(0, z) / 0.136, 1.5));
+      const FR = [[0, 0.0035], [0.35, 0.0052], [0.75, 0.0056], [0.93, 0.0036], [1, -0.002]];
+      const rings = FR.map(([f, off]) => chain.map(([x, z], i) => [
+        x + nrm[i][0] * off, f * yTop(z), z + nrm[i][1] * off,
+      ]));
+      gCap.add(tubeRings(rings, capMat));
+    }
+    // ---- the white pad at the ankle (T95c item 5): a piece of a ring (ring radius .0710, tube
+    // .0165, 2.1 radians, its middle at the front, round ends), height .082, z -.036, tilted
+    // forward by .12; shown with the white toe and also in f393 to f417
+    {
+      const R = 0.0710, r = 0.0165;
+      const pt = (phi, psi) => {
+        const rr = R + r * Math.cos(psi);
+        return [rr * Math.sin(phi), r * Math.sin(psi), rr * Math.cos(phi)];
+      };
+      const rings = [];
+      const NP = 24, NS = 12;
+      for (let i = 0; i <= NP; i++) {
+        const phi = -1.05 + (2.1 * i) / NP;
+        const ring = [];
+        for (let j = 0; j < NS; j++) ring.push(pt(phi, (j / NS) * Math.PI * 2));
+        rings.push(ring);
       }
+      const arc = tubeRings(rings, capMat);
+      // round ends: a ball at each end of the arc
+      const e1 = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), capMat);
+      e1.position.set(...pt(-1.05, 0));
+      const e2 = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), capMat);
+      e2.position.set(...pt(1.05, 0));
+      const tilt = new THREE.Group();
+      tilt.rotation.x = 0.12;
+      tilt.add(arc, e1, e2);
+      tilt.position.set(0, 0.082, -0.036);
+      gPad.add(tilt);
     }
     // ---- tall boot (S01/S02, f < 50): notched dark sole, dark-blue upper, thick padded collar,
     // two pale straps with a square metal buckle each
@@ -774,7 +808,7 @@ export function makeCapybara() {
     }
 
     const collect = g => { const out = []; g.traverse(o => { if (o.isMesh) out.push(o); }); return out; };
-    bgOuter.userData.variants = { short: collect(gShort), tall: collect(gTall), cap: collect(gCap) };
+    bgOuter.userData.variants = { short: collect(gShort), tall: collect(gTall), cap: collect(gCap), pad: collect(gPad) };
     // the piping rings are part of gShort (hidden with the tall boot) but show on their own window
     bgOuter.userData.variants.pipe = bgOuter.userData.pipes;
     board.add(bgOuter);
@@ -1101,6 +1135,33 @@ export function makeCapybara() {
     board.add(holder);
     boots2[name] = holder;
   }
+  // T95c: the trousers of frames 50 to 525 - one puffy tube per side whose outline goes by the
+  // TRUE distance from its lower end, rebuilt every frame by bridgeLegs3 (body2's legs2 stay for
+  // the close-ups), plus the round ball that closes the leg inside the boot's collar
+  const legs3 = {};
+  for (const [name, s] of [["L", -1], ["R", 1]]) {
+    const holder = new THREE.Group();
+    holder.visible = false;
+    const R = 44, M = 48;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(R * M * 3), 3));
+    const idx = [];
+    for (let i = 0; i < R - 1; i++) for (let j = 0; j < M; j++) {
+      const j2 = (j + 1) % M;
+      const a = i * M + j, b = i * M + j2, c = (i + 1) * M + j, d = (i + 1) * M + j2;
+      idx.push(a, b, c, b, d, c);
+    }
+    g.setIndex(idx);
+    const tube = new THREE.Mesh(g, pantsMat);
+    // the positions are rewritten every frame: keep a wide bounding sphere so culling never
+    // drops the leg between seeks
+    tube.frustumCulled = false;
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.0575, 36, 24), pantsMat);
+    holder.add(tube, ball);
+    holder.userData = { tube, ball, R, M };
+    body.add(holder);
+    legs3[name] = holder;
+  }
   // T91c: the seat under the hem in the new trousers' cloth, mirroring the old seat every frame
   // the seat's cloth wears the paint shader, which reads the baked aMul/aMask: a raw sphere would
   // read them as 0 and render black (the band under the hem at f36)
@@ -1139,7 +1200,7 @@ export function makeCapybara() {
   body.userData.neck = neckMark;
   // T15y: the two trouser legs the feet gate measures - T91c: the new legs beside the old ones
   // from the start (the tool reads this list once at the beginning)
-  body.userData.legs = [legs.legL, legs.legR, legs2.L, legs2.R];
+  body.userData.legs = [legs.legL, legs.legR, legs2.L, legs2.R, legs3.L, legs3.R];
 
   // T27: the neck - a closed tube of the jacket's cloth between hood and shoulders, its points
   // set anew in every frame (unifyRider writes them in body space): the upper ring on the hood
@@ -2060,7 +2121,7 @@ export function makeCapybara() {
   // T33: hoodMat and neckMat exported so applyLight can give the hood and the neck tube the
   // jacket's tone in S02 (they shone bright blue beside the dark jacket)
   // T73: face (brow/visor masks), the goggle glow material and the ear/tuft cloth exported too
-  return { root, head, body, board, arms, boots, legs, legs2, boots2, seat2, torso, jacket2, arms2, neckTube2, jacketOld, handsOld: body.userData.handsOld, goggleMat, goggleRimMat, ringMat, jacketMat, hoodMat, hoodRollMat, neckMat, face, face2, goggleGlowMat, earSkinMat, seat, bootMats: { up: shortUpMat, shaft: shaftMat, dark: soleDarkMat, line: soleLineMat } };
+  return { root, head, body, board, arms, boots, legs, legs2, boots2, legs3, seat2, torso, jacket2, arms2, neckTube2, jacketOld, handsOld: body.userData.handsOld, goggleMat, goggleRimMat, ringMat, jacketMat, hoodMat, hoodRollMat, neckMat, face, face2, goggleGlowMat, earSkinMat, seat, bootMats: { up: shortUpMat, shaft: shaftMat, dark: soleDarkMat, line: soleLineMat } };
 }
 
 // ---- T15m: the hands. The arm has a fixed length from the shoulder to the mitten (the mitten
@@ -2571,7 +2632,7 @@ function updateNeckTube(rider, slimNeck = false) {
 export const TROUSER_MG = { S01: 0.020, S02: 0.040, S05: 0.012 };
 // T50: switch the boot variants per frame. The gates' box scans read each MESH's visible flag, so
 // write the flag on every mesh of each variant group (not on the group itself).
-export function setBootStyle(rider, tall, cap, pipe) {
+export function setBootStyle(rider, tall, cap, pipe, ankle) {
   for (const name of ["bootL", "bootR"]) {
     const v = rider.boots[name].userData.variants;
     if (!v) continue;
@@ -2579,6 +2640,7 @@ export function setBootStyle(rider, tall, cap, pipe) {
     for (const m of v.tall) m.visible = tall;
     for (const m of v.cap) m.visible = cap;
     for (const m of v.pipe || []) m.visible = !!pipe;
+    for (const m of v.pad || []) m.visible = !!ankle;
   }
 }
 // useBase: place the hip anchors in the boot-line frame unifyRider stored (the legs stay with the
@@ -2677,4 +2739,98 @@ export function bridgeLegs(rider, useBase, lean = 0, thick = 1) {
   rider.root.updateMatrixWorld(true);
   ud.tuck = tuckY;
   return tuckY;
+}
+
+// T95c: the legs of frames 50 to 525. Both hips stand INSIDE the hem of the jacket as it stands
+// in that frame: in the jacket's own frame at height .212 (the torso's scale and the shear's lift
+// carry it there), .046 to each side of its axis along the line from boot to boot. The leg ends
+// in the collar of the boot: aim height .168 - .046 * lean - .088 * (1 - the shaft's height
+// factor). The length is no longer cut off above; the smallest stretch stays .12. The trouser is
+// a tube rebuilt at the TRUE length: its outline goes by the true distance d from the lower end
+// through the task's table (the smooth curve), over the last .050 at the hip it closes round like
+// a ball, and the lower ball stays round; strongly folded legs read a little slimmer
+// (width x .88 + .12 x a smooth step of ((stretch - .30) / .35)).
+const LEG3_PTS = [[0, 0.0575], [0.020, 0.0600], [0.050, 0.0690], [0.080, 0.0725], [0.110, 0.0710],
+  [0.140, 0.0672], [0.170, 0.0692], [0.210, 0.0755], [0.260, 0.0780], [0.330, 0.0765], [0.480, 0.0760]];
+const LEG3_CURVE = smoothCurve(LEG3_PTS, 97, 0, 0.480);
+function leg3R(d) {
+  if (d <= 0) return LEG3_CURVE[0][1];
+  if (d >= 0.480) return LEG3_CURVE[LEG3_CURVE.length - 1][1];
+  const t = (d / 0.480) * (LEG3_CURVE.length - 1);
+  const i = Math.min(LEG3_CURVE.length - 2, Math.floor(t));
+  const f = t - i;
+  return LEG3_CURVE[i][1] + (LEG3_CURVE[i + 1][1] - LEG3_CURVE[i][1]) * f;
+}
+export function bridgeLegs3(rider, useBase, lean, thick, shaftK) {
+  const ud = rider.root.userData;
+  rider.root.updateMatrixWorld(true);
+  const base = useBase && ud.baseQuat;
+  const s = rider.torso.scale.y, w = rider.torso.scale.x;
+  const leanU = ud.lean || 0;
+  // the hips in the jacket's own frame: height .212 with the torso's scale and the shear's lift
+  const hy = HIP_Y + s * (-0.013 + 0.03 * leanU / w);
+  const hxx = 0.046;
+  const aimY = 0.168 - 0.046 * lean - 0.088 * (1 - shaftK);
+  let sySum = 0;
+  for (const name of ["legL", "legR"]) {
+    const boot = rider.boots[name === "legL" ? "bootL" : "bootR"];
+    const lg = rider.legs3[name === "legL" ? "L" : "R"];
+    const hx = name === "legL" ? -hxx : hxx;
+    boot.updateWorldMatrix(true, false);
+    if (base) {
+      const rk = rider.body.scale.x;
+      _bm.compose(ud.basePos, ud.baseQuat, _bs.set(rk, rk, rk));
+      _bw.multiplyMatrices(rider.root.matrixWorld, _bm);
+      _bi.copy(_bw).invert();
+      rider.body.updateWorldMatrix(true, false);
+      _bb.copy(rider.body.matrixWorld).invert();
+      _ba.set(hx, hy, 0).applyMatrix4(_bw).applyMatrix4(_bb);
+      boot.localToWorld(_bv.set(0, aimY, -0.004));
+      _bv.applyMatrix4(_bb);
+    } else {
+      _ba.set(hx, hy, 0);
+      boot.localToWorld(_bv.set(0, aimY, -0.004));
+      rider.body.worldToLocal(_bv);
+    }
+    _bd.subVectors(_bv, _ba);
+    const L = _bd.length() || 1e-6;
+    lg.position.copy(_ba);
+    lg.quaternion.setFromUnitVectors(_DOWN, _bd.multiplyScalar(1 / L));
+    const stretch = Math.max(0.12, L / LEG_LEN);
+    const widthF = (0.88 + 0.12 * ss01((stretch - 0.30) / 0.35)) * thick;
+    const { tube, ball, R, M } = lg.userData;
+    const pos = tube.geometry.attributes.position;
+    const capStart = Math.min(Math.max(L - 0.05, 0), 0.480);
+    const rCap = leg3R(capStart);
+    for (let i = 0; i < R; i++) {
+      const d = (L * i) / (R - 1);
+      const y = d - L;
+      let r;
+      if (d > L - 0.05) {
+        const u = (d - (L - 0.05)) / 0.05;
+        r = rCap * Math.sqrt(Math.max(0, 1 - u * u));
+      } else {
+        r = leg3R(Math.min(d, 0.480));
+      }
+      r *= widthF;
+      for (let j = 0; j < M; j++) {
+        const th = (j / M) * Math.PI * 2;
+        pos.setXYZ(i * M + j, r * Math.sin(th), y, r * Math.cos(th));
+      }
+    }
+    pos.needsUpdate = true;
+    tube.geometry.computeVertexNormals();
+    ball.position.set(0, -L, 0);
+    sySum += stretch;
+  }
+  // the seat under the hem follows the mean stretch as before; the tuck is gone (the leg stretches)
+  const meanSy = sySum / 2;
+  ud.meanSy = meanSy;
+  ud.tuck = 0;
+  const seat = rider.body.userData.seat;
+  if (seat) {
+    const q = ss01(Math.min(1, Math.max(0, meanSy / 0.55 - 0.30)));
+    seat.scale.set(0.140 - 0.030 * lean, Math.max(0.045 * lean, 0.012 + 0.076 * q * (1 - 0.8 * lean)), 0.119 - 0.026 * lean);
+  }
+  rider.root.updateMatrixWorld(true);
 }

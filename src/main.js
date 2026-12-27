@@ -14,7 +14,7 @@ import { makeTrail, trailShare, MAP_BUMPS, MAP_PATCHES } from "./trail.js";
 import { makeMapShadows } from "./mapshadow.js";
 import { makeMapThings, placeMapThings, setShown, MAP_NAMES } from "./models/mapthings.js";
 import { makeGreeting } from "./greeting.js";
-import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_Y, bridgeLegs, unifyRider, aimHands, riderCentres, TROUSER_MG, trouserClipPlane, setBootStyle, setBoardStyle } from "./models/capybara.js";
+import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_Y, bridgeLegs, bridgeLegs3, unifyRider, aimHands, riderCentres, TROUSER_MG, trouserClipPlane, setBootStyle, setBoardStyle } from "./models/capybara.js";
 import { placeLegs2 } from "./models/body2.js";
 import { poseAt } from "./pose.js";
 import { chestAt, handsAt, hiddenShare } from "./riderdata.js";
@@ -163,22 +163,38 @@ const T74_BOOT_F = {
   S04: [0.88, 0.90, 0.80], S05: [0.55, 0.45, 0.65], S06: [0.68, 0.92, 0.86],
   S07: [2.4, 1.9, 1.25], S08: [2.1, 1.85, 1.15], S09: [2.1, 1.6, 0.85],
   S10: [1.52, 1.35, 0.95], S11: [0.85, 1.05, 0.85],
-  S13: [0.70, 0.85, 1.0], S14: [1.55, 1.65, 1.10],
+  S13: [1.15, 1.10, 0.70], S14: [1.55, 1.65, 1.10],
 };
-// the shots where the light line round the sole is seen (elsewhere its colour and fill go x 0.06)
-const T74_LINE = new Set(["S03", "S08", "S09", "S10", "S13", "S14", "S15"]);
+// T95c: the thin pale line round the sole - scenes 3, 8 and 9, scene 10 except f330 to f345,
+// scene 12 before f418, scenes 14 and 15 up to f508; not in scene 13 (elsewhere its colour and
+// fill go x 0.06 as before)
+function t74LineOn(id, tf) {
+  if (id === "S03" || id === "S08" || id === "S09" || id === "S14") return true;
+  if (id === "S10") return !(tf >= 330 && tf <= 345);
+  if (id === "S12") return tf < 418;
+  if (id === "S15") return tf <= 508;
+  return false;
+}
+// T95c: the white toe's windows and the white ankle pad's (the pad also in f393 to f417)
+function t95cCapOn(tf) {
+  return (tf >= 340 && tf <= 343) || (tf >= 346 && tf <= 348) || (tf >= 418 && tf <= 454) || (tf >= 464 && tf <= 508);
+}
+function t95cAnkleOn(tf) {
+  return t95cCapOn(tf) || (tf >= 393 && tf <= 417);
+}
 function t74BootF(id, tf) {
   // T77c: the two in-shot steps are part of the table again
   if (id === "S12") return tf >= 418 ? [1.70, 1.38, 0.95] : [0.70, 0.76, 0.58];
   if (id === "S15") return tf > 508 ? [0.60, 0.42, 0.62] : [1.45, 1.40, 0.90];
   return T74_BOOT_F[id] || T74_ONE3;
 }
-// T74 PART 1: the shaft's height by frame - the shortest (0.55) in the white toe's first window
-// 418-454, low shoes (0.82) in 312-345, 414-417 and 455-508, full height everywhere else
+// T74 PART 1 / T95c: the shaft's height by frame - .55 in the big jump and from far away
+// (346-360, 418-454), 1 in 361-413, .78 in all other frames from f50 on
 function t74ShaftK(tf) {
+  if (tf >= 346 && tf <= 360) return 0.55;
+  if (tf >= 361 && tf <= 413) return 1;
   if (tf >= 418 && tf <= 454) return 0.55;
-  if ((tf >= 312 && tf <= 345) || (tf >= 414 && tf <= 417) || (tf >= 455 && tf <= 508)) return 0.82;
-  return 1;
+  return 0.78;
 }
 // PART 5: the painted brow shade's strength, indexed by shot (a single value holds across the
 // shot, interior keys ramp within it)
@@ -1456,11 +1472,17 @@ function applyRiderT74(mod, tf) {
     m.color.set(b.color.r * f[0], b.color.g * f[1], b.color.b * f[2]);
     if (b.fillEm) m.emissive.set(b.fillEm.r * f[0], b.fillEm.g * f[1], b.fillEm.b * f[2]);
   }
-  const fl = T74_LINE.has(mod.id) ? 1 : 0.06;
+  const fl = t74LineOn(mod.id, tf) ? 1 : 0.06;
   const ml = rider.bootMats.line, bl = ml.userData.t74;
   if (bl) {
     ml.color.copy(bl.color).multiplyScalar(fl);
     if (bl.fillEm) ml.emissive.copy(bl.fillEm).multiplyScalar(fl);
+  }
+  // T95c: the dark sole is brown-black, x .35 in scenes 13 and 15
+  const md = rider.bootMats.dark, bd = md.userData.t74;
+  if (bd) {
+    const sf = (mod.id === "S13" || mod.id === "S15") ? 0.35 : 1;
+    md.color.set(bd.color.r * sf, bd.color.g * sf, bd.color.b * sf);
   }
 }
 
@@ -1744,8 +1766,9 @@ function applyShot(mod, t) {
   // S01 (f < 32; T90: the extra long neck of scenes 1 and 2 ends with frame 31), the white toe
   // cap only f455-508; the legs are thicker in S01 (1.3) / S02 (1.15) while the tall boots are on
   const tall = tf < 32;
-  // T74: the white toe's window moved to 418-508, and the spin's white piping is f346-360
-  setBootStyle(rider, tall, tf >= 418 && tf <= 508, tf >= 346 && tf <= 360);
+  // T74: the spin's white piping is f346-360; T95c: the white toe in its four windows, the white
+  // ankle pad with it and in f393 to f417
+  setBootStyle(rider, tall, t95cCapOn(tf), tf >= 346 && tf <= 360, t95cAnkleOn(tf));
   // T74 PART 1: the shaft and its ring scale in height per frame (low shoes in 312-345, 414-417
   // and 455-508; the shortest 418-454); the group's origin sits at the shaft's bottom
   const shaftK = t74ShaftK(tf);
@@ -1954,6 +1977,8 @@ function applyShot(mod, t) {
     const setMeshVis = (o, v) => o.traverse(m => { if (m.isMesh) m.visible = v; });
     rider.legs2.L.visible = j2on;
     rider.legs2.R.visible = j2on;
+    rider.legs3.L.visible = !j2on;
+    rider.legs3.R.visible = !j2on;
     for (const o of [rider.legs.legL, rider.legs.legR]) o.visible = !j2on;
     rider.seat.visible = !j2on;
     rider.seat2[0].visible = s1;
@@ -1973,7 +1998,10 @@ function applyShot(mod, t) {
   // margin (the margin is 0 now - the leg runs INTO the shaft); hemAt's third column is the
   // lean-away angle in degrees, at most 1 over 30
   const lean = Math.min(1, Math.max(0, (hemAt(tf) || [0, 0, 0])[2] / 30));
-  bridgeLegs(rider, false, lean, thick);
+  // T95c: from frame 50 on the new puffy legs of bridgeLegs3 replace the old bridge (the hips
+  // inside the hem, the tube rebuilt at its true length); the old bridge keeps frames 0-49
+  if (tf >= 50 - 1e-6) bridgeLegs3(rider, false, lean, thick, shaftK);
+  else bridgeLegs(rider, false, lean, thick);
   // T15k: the body is derived from the board - boots on the board, head on its line of sight, the
   // jacket's axis along the way from the boots to the head - so the rider is one piece in every
   // frame (the legs gate); the legs are bridged again in the new body frame after it
@@ -2044,7 +2072,9 @@ function applyShot(mod, t) {
   }
   // T15m: the legs keep the boot-line frame the body had before the chest turned it - the jacket,
   // arms and head turn over the hips, the trouser anchors stay on the boots (the legs gate)
-  bridgeLegs(rider, true, lean, thick);
+  // T95c: and again in the new body frame unifyRider just wrote
+  if (tf >= 50 - 1e-6) bridgeLegs3(rider, true, lean, thick, shaftK);
+  else bridgeLegs(rider, true, lean, thick);
   // T91c: the new legs of frames 0 to 49 stand boot-to-hem in the body frame the bridge just
   // wrote; the new boots take the old boots' turn about their own uprights, and the new seat
   // mirrors the old one's size from the lean
