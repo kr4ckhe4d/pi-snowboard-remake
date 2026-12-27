@@ -1731,6 +1731,31 @@ function applyShot(mod, t) {
     b2.b2s2.visible = b2on && tf >= 32 - 1e-6;
     if (b2.mesh) b2.mesh.visible = !b2on;
   }
+  // T91b: the new jacket and arms of frames 0 to 49 (body2.js); the neck wears the new jacket's
+  // colour in the same window. Only visibility flags and the hands pointer change per frame - no
+  // material is ever assigned anew (the tool exchanges materials, T90)
+  {
+    const j2on = tf < 50 - 1e-6;
+    const s1 = j2on && tf < 32 - 1e-6;
+    rider.jacket2[0].visible = s1;
+    rider.jacket2[1].visible = j2on && !s1;
+    for (const m of rider.jacketOld) m.visible = !j2on;
+    rider.neckTube2[0].visible = s1;
+    rider.neckTube2[1].visible = j2on && !s1;
+    rider.body.userData.neckTube.visible = !j2on;
+    for (const name of ["armL", "armR"]) {
+      const a2 = rider.arms2[name];
+      a2.visible = j2on;
+      a2.userData.s1.visible = s1;
+      a2.userData.s2.visible = j2on && !s1;
+      rider.arms[name].visible = !j2on;
+    }
+    const ud = rider.body.userData;
+    ud.hands = j2on
+      ? (s1 ? [rider.arms2.armL.userData.s1.userData.mitten, rider.arms2.armR.userData.s1.userData.mitten]
+        : [rider.arms2.armL.userData.s2.userData.mitten, rider.arms2.armR.userData.s2.userData.mitten])
+      : rider.handsOld;
+  }
   // T45: the visor spark only f49-134; the dash eyes swap to the happy arches f502-525
   const hu = rider.head.userData;
   // T90: the close-up head of frames 32-49 (head2.js) swaps in here - BEFORE the pose block's
@@ -1821,6 +1846,7 @@ function applyShot(mod, t) {
     const a = r[name] ? r[name](tf) : [0.16, 0, 0];
     const arm = rider.arms[name];
     arm.rotation.set(a[1] ?? 0, a[2] ?? 0, s * (a[0] ?? 0.16));
+    rider.arms2[name].rotation.copy(arm.rotation);
   }
   // T03d3/T15p: headScale is gone - the head scales with the body like every other part (the
   // build gate reads the head/body ratio and fails when one part scales alone); the whole rider
@@ -1955,9 +1981,13 @@ function applyShot(mod, t) {
       const h = hid[name === "armL" ? 0 : 1];
       arm.position.x = s * (0.120 - 0.036 * h);
       arm.scale.setScalar(1 - 0.22 * h);
+      const a2 = rider.arms2[name];
+      const sh = a2.userData.shift;
+      a2.position.set(s * (0.120 - 0.036 * h) + sh[0], 0.438 + sh[1] - HIP_Y, 0);
+      a2.scale.setScalar(1 - 0.22 * h);
     }
     const hd = handsAt(mod.id, tf);
-    if (hd) { hd.hid = hid; aimHands(rider, camera, hd); }
+    if (hd) { hd.hid = hid; aimHands(rider, camera, hd, tf < 50 - 1e-6 ? rider.arms2 : rider.arms); }
   }
   // T10b ground: enlarging the whole rider about the CAMERA by k = (H - a) / (H - h) leaves every
   // projected box untouched (the points only slide along their view rays) but brings the board's

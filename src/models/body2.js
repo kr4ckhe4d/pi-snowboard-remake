@@ -323,3 +323,300 @@ export function makeBoard2(scene1) {
   group.userData.mesh = m;
   return group;
 }
+
+// ---------------------------------------------------------------- the jacket and the arms (T91b)
+// The measured table (reference/start.json parts body.jacket / body.arm, transcribed) and the
+// paint colours (colours.scene2 with the colours.scene1 overrides). Every surface point is painted
+// by the scaffold above: the seen picture colours go through invert() and the film round puts them
+// back on the unlit material (s413: the raw picture colours read a shade bright).
+const JACKET = {
+  profile: [
+    [0.12, 0.172], [0.14, 0.1735], [0.151, 0.177], [0.1562, 0.183], [0.158, 0.19], [0.157, 0.199],
+    [0.1545, 0.2045], [0.1518, 0.2075], [0.1516, 0.21], [0.1536, 0.2135], [0.156, 0.224],
+    [0.159, 0.26], [0.157, 0.32], [0.151, 0.375], [0.137, 0.425], [0.114, 0.462], [0.088, 0.487],
+    [0.06, 0.5],
+  ],
+  depth: 0.86,
+  zip: {
+    xAtY: [-0.0174, 0.177, 0.0947],
+    barsFrom: 0.187, barsTo: 0.404, every: 0.0063, barHalf: [0.0056, 0.0021],
+    seam: 0.0305,
+    endBlock: { y: 0.1775, half: [0.0078, 0.0062] },
+    slider: { y: 0.458, half: [0.0098, 0.013] },
+    puller: { y: 0.4215, halfHeight: 0.023, halfWidthTop: 0.007, halfWidthBottom: 0.0112, hole: [0.0076, 0.0052, -0.0135] },
+  },
+  pockets: [
+    { pullerFrom: [-0.0875, 0.3515], pullerTo: [-0.1056, 0.3143], barsTo: [-0.1337, 0.2512] },
+    { pullerFrom: [0.0525, 0.3372], pullerTo: [0.0683, 0.3021], barsTo: [0.1009, 0.2409] },
+  ],
+  pocketEvery: 0.0052, pocketBarHalf: [0.0034, 0.0016],
+  furrow: 0.0016, furrowSigma: 0.0075,
+};
+const ARM = {
+  profile: [
+    [0.03, -0.128], [0.0345, -0.1265], [0.0362, -0.12], [0.0366, -0.11], [0.035, -0.1025],
+    [0.0338, -0.099], [0.0372, -0.0995], [0.0392, -0.096], [0.0402, -0.089], [0.0396, -0.082],
+    [0.0416, -0.072], [0.044, -0.045], [0.0464, -0.012], [0.0475, 0.02], [0.047, 0.05],
+    [0.038, 0.075], [0.001, 0.085],
+  ],
+  mitten: { y: -0.145, half: [0.0325, 0.037, 0.0325] },
+  // s414: the table's y [0.001, -0.0125] puts the rings INSIDE the jacket at the sheet frames
+  // (measured on the original f36: the bands cross the visible sleeve 43 px and 31 px out along
+  // the arm from the shoulder, 13-14 px apart); the rings sit that far out along the arm here
+  stripes: { y: [-0.035, -0.0525], width: 0.0088, out: 0.0009 },
+  shoulderShift: { left: [0.004, 0.026], right: [-0.01, 0.002] },
+  reach: 0.145,
+};
+export { ARM };
+
+const COLS2 = {
+  jacket: { dark: [28, 25, 80], light: [43, 44, 112], edge: [97, 72, 104], outline: [226, 203, 224], from: -0.6, to: 0.95, lightFrom: [-0.35, 0.9, -0.05], edgeWidth: 0.4, edgeStrength: 0.7, outlineWidth: 0.16, outlineStrength: 1, outlineLeast: 0.4 },
+  mitten: { dark: [32, 28, 92], light: [47, 47, 122], edge: [97, 72, 104], outline: [226, 203, 224], from: -0.6, to: 0.95, lightFrom: [-0.35, 0.9, -0.05], edgeWidth: 0.4, edgeStrength: 0.7, outlineWidth: 0.16, outlineStrength: 1, outlineLeast: 0.4 },
+  stripes: { dark: [150, 140, 172], light: [228, 220, 234], edge: [246, 236, 242], from: -0.7, to: 0.6, lightFrom: [0.2, 0.6, 0.5], edgeWidth: 0.45, edgeStrength: 0.5 },
+  metal: { dark: [104, 86, 100], light: [206, 196, 200], edge: [236, 226, 228], from: -0.6, to: 0.9, lightFrom: [-0.3, 0.8, 0.5], edgeWidth: 0.45, edgeStrength: 0.3 },
+  metalBack: { dark: [66, 50, 74], light: [82, 64, 88] },
+};
+const COLS1 = {
+  jacket: { dark: [16, 29, 84], light: [50, 46, 106], from: 0.45, to: 1.05, lightFrom: [-0.9, 0.15, 0.42], edgeStrength: 0.15, outlineStrength: 0.12 },
+  mitten: { dark: [18, 29, 100], light: [44, 44, 134], from: 0.1, to: 1.0, lightFrom: [-0.5, 0.6, 0.62], edgeStrength: 0.15, outlineStrength: 0.12 },
+  metal: { dark: [92, 78, 100], light: [226, 206, 214], from: 0.3, to: 1.05, lightFrom: [-0.9, 0.08, 0.42] },
+};
+// scene 1 replaces what it names, the rest stays (the task's colours.scene1 rule)
+const colFor = (name, scene1) => (scene1 ? { ...COLS2[name], ...COLS1[name] } : COLS2[name]);
+
+// linear interpolation over the profile table (radius, height)
+function profR(P, y) {
+  if (y <= P[0][1]) return P[0][0];
+  for (let i = 1; i < P.length; i++) {
+    if (y <= P[i][1]) {
+      const t = (y - P[i - 1][1]) / (P[i][1] - P[i - 1][1]);
+      return P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t;
+    }
+  }
+  return P[P.length - 1][0];
+}
+const zipX = y => JACKET.zip.xAtY[0] + (y - JACKET.zip.xAtY[1]) * JACKET.zip.xAtY[2];
+// the cloth surface in front: depth times the lathe's half width at x, y
+const surf = (x, y) => JACKET.depth * Math.sqrt(Math.max(0, profR(JACKET.profile, y) ** 2 - x * x));
+
+// a THREE geometry into the baked aMul/aMask form (mul per vertex is one number here)
+function paintFrom(geo, mulV = 1) {
+  const n = geo.attributes.position.count;
+  const g = bakedGeo(Array.from(geo.attributes.position.array), Array.from(geo.index.array),
+    new Array(n * 3).fill(mulV), new Array(n).fill(1));
+  return g;
+}
+// a flat prism from a convex quad in xy (counter-clockwise not required), z0..z1
+function flatPrism(poly, z0, z1, mulV = 1) {
+  const pos = [];
+  const push = (x, y, z) => pos.push(x, y, z);
+  const quad = (a, b, c, d) => { push(...a); push(...b); push(...c); push(...a); push(...c); push(...d); };
+  const [p0, p1, p2, p3] = poly;
+  quad([p0[0], p0[1], z1], [p1[0], p1[1], z1], [p2[0], p2[1], z1], [p3[0], p3[1], z1]);
+  quad([p3[0], p3[1], z0], [p2[0], p2[1], z0], [p1[0], p1[1], z0], [p0[0], p0[1], z0]);
+  for (let i = 0; i < 4; i++) {
+    const a = poly[i], b = poly[(i + 1) % 4];
+    quad([a[0], a[1], z0], [b[0], b[1], z0], [b[0], b[1], z1], [a[0], a[1], z1]);
+  }
+  const n = pos.length / 3;
+  return bakedGeo(pos, Array.from({ length: n }, (_, i) => i), new Array(n * 3).fill(mulV), new Array(n).fill(1));
+}
+// a ribbon of width w following a polyline (x, y) on the lathe surface, `off` proud of it
+function ribbon(pts, w, off, mulV) {
+  const pos = [], idx = [];
+  pts.forEach(([x, y], i) => {
+    const [px, py] = pts[Math.max(0, i - 1)], [nx, ny] = pts[Math.min(pts.length - 1, i + 1)];
+    let tx = nx - px, ty = ny - py;
+    const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+    for (const s of [-1, 1]) {
+      const qx = x + ty * s * w / 2, qy = y - tx * s * w / 2;
+      pos.push(qx, qy, surf(qx, qy) + off);
+    }
+    if (i) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  });
+  const n = pos.length / 3;
+  return bakedGeo(pos, idx, new Array(n * 3).fill(mulV), new Array(n).fill(1));
+}
+
+// the new jacket: ONE turned shape (the profile carries the hem roll and the groove after it),
+// depth 0.86 front to back, the slanted zip as a furrow with a ladder of metal bars, two sewn
+// seams beside it, the end block, the slider and the slotted puller, two slanted zip pockets.
+export function makeJacket2(scene1) {
+  const group = new THREE.Group();
+  const matJ = paintMat(colFor("jacket", scene1), { side: THREE.DoubleSide });
+  const matM = paintMat(colFor("metal", scene1), { side: THREE.DoubleSide });
+  const matB = paintMat(COLS2.metalBack, { side: THREE.DoubleSide });
+  const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); group.add(m); return m; };
+
+  // the turned shape: rows over the profile (3 between each table point), 72 around; the zip's
+  // furrow is a shallow groove in the front with the cloth a shade darker in it (the dark gaps
+  // between the bars read in it)
+  const ys = [];
+  for (let i = 0; i < JACKET.profile.length - 1; i++) {
+    const y0 = JACKET.profile[i][1], y1 = JACKET.profile[i + 1][1];
+    for (let k = 0; k < 3; k++) ys.push(y0 + ((y1 - y0) * k) / 3);
+  }
+  ys.push(JACKET.profile[JACKET.profile.length - 1][1]);
+  const M = 72, R = ys.length;
+  const pos = [], mul = [], idx = [];
+  for (let i = 0; i < R; i++) {
+    const y = ys[i];
+    const r0 = profR(JACKET.profile, y), zx = zipX(y);
+    for (let j = 0; j < M; j++) {
+      const th = (j / M) * Math.PI * 2;
+      const sn = Math.sin(th), cs = Math.cos(th);
+      let fac = 0;
+      if (cs > 0.05) {
+        const d = r0 * sn - zx;
+        fac = Math.exp(-((d / JACKET.furrowSigma) ** 2));
+      }
+      const r = r0 - JACKET.furrow * fac;
+      pos.push(r * sn, y, r * cs * JACKET.depth);
+      mul.push(1 - 0.28 * fac);
+    }
+  }
+  for (let i = 0; i < R - 1; i++) for (let j = 0; j < M; j++) {
+    const j2 = (j + 1) % M;
+    const a = i * M + j, b = i * M + j2, c = (i + 1) * M + j, d = (i + 1) * M + j2;
+    idx.push(a, c, b, b, c, d);
+  }
+  const nV = pos.length / 3;
+  const gLathe = new THREE.BufferGeometry();
+  gLathe.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  gLathe.setIndex(idx);
+  gLathe.computeVertexNormals();
+  gLathe.setAttribute("aMul", new THREE.Float32BufferAttribute(
+    mul.flatMap(v => [v, v, v]), 3));
+  gLathe.setAttribute("aMask", new THREE.Float32BufferAttribute(new Array(nV).fill(1), 1));
+  add(gLathe, matJ);
+  // the lining cap closes the turned shape's open bottom (the trousers come out below it)
+  const cap = new THREE.SphereGeometry(1, 24, 12);
+  cap.scale(0.125, 0.045, 0.125 * JACKET.depth);
+  cap.translate(0, 0.176, 0);
+  add(paintFrom(cap, 0.45), matJ);
+
+  const Z = JACKET.zip;
+  // the ladder of light metal bars, one every `every`, flush with the cloth in the furrow
+  const barGeo = paintFrom(new THREE.BoxGeometry(2 * Z.barHalf[0], 2 * Z.barHalf[1], 2 * 0.0012));
+  for (let y = Z.barsFrom; y <= Z.barsTo + 1e-9; y += Z.every) {
+    const m = new THREE.Mesh(barGeo, matM);
+    m.position.set(zipX(y), y, surf(zipX(y), y) - 0.0012);
+    group.add(m);
+  }
+  // the fine sewn seam on both sides of the zip, a shade darker than the cloth
+  for (const s of [-1, 1]) {
+    const pts = Array.from({ length: 26 }, (_, i) => {
+      const y = 0.19 + (0.452 - 0.19) * i / 25;
+      return [zipX(y) + s * Z.seam, y];
+    });
+    add(ribbon(pts, 0.0018, 0.0005, 0.72), matJ);
+  }
+  // the end block at the bottom, the slider at the top
+  const eb = new THREE.Mesh(paintFrom(new THREE.BoxGeometry(2 * Z.endBlock.half[0], 2 * Z.endBlock.half[1], 2 * 0.0014)), matM);
+  eb.position.set(zipX(Z.endBlock.y), Z.endBlock.y, surf(zipX(Z.endBlock.y), Z.endBlock.y) - 0.0006);
+  group.add(eb);
+  const sl = new THREE.Mesh(paintFrom(new THREE.BoxGeometry(2 * Z.slider.half[0], 2 * Z.slider.half[1], 2 * 0.0016)), matM);
+  sl.position.set(zipX(Z.slider.y), Z.slider.y, surf(zipX(Z.slider.y), Z.slider.y) - 0.0008);
+  group.add(sl);
+  // the puller hanging from the slider: wider at the bottom, a dark slot near its lower end
+  const P = Z.puller;
+  const cx = zipX(P.y), yT = P.y + P.halfHeight, yB = P.y - P.halfHeight;
+  const zs = surf(cx, P.y);
+  const pull = new THREE.Mesh(flatPrism([
+    [cx - P.halfWidthTop, yT], [cx + P.halfWidthTop, yT],
+    [cx + P.halfWidthBottom, yB], [cx - P.halfWidthBottom, yB],
+  ], zs + 0.0006, zs + 0.0022), matM);
+  group.add(pull);
+  const hole = new THREE.Mesh(paintFrom(new THREE.BoxGeometry(2 * P.hole[0], 2 * P.hole[1], 2 * 0.0008)), matB);
+  hole.position.set(cx, P.y + P.hole[2], zs + 0.0016);
+  group.add(hole);
+  // the two slanted zip pockets: a puller tab, then bars on a dark strip
+  for (const pk of JACKET.pockets) {
+    const dx = pk.barsTo[0] - pk.pullerTo[0], dy = pk.barsTo[1] - pk.pullerTo[1];
+    const len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+    const tapePts = Array.from({ length: 10 }, (_, i) => [
+      pk.pullerTo[0] + ux * len * i / 9, pk.pullerTo[1] + uy * len * i / 9,
+    ]);
+    add(ribbon(tapePts, 0.009, 0.0004, 0.55), matJ);
+    const pBar = paintFrom(new THREE.BoxGeometry(2 * JACKET.pocketBarHalf[0], 2 * JACKET.pocketBarHalf[1], 2 * 0.001));
+    const ang = Math.atan2(uy, ux) - Math.PI / 2;
+    for (let t = 0; t <= len; t += JACKET.pocketEvery) {
+      const x = pk.pullerTo[0] + ux * t, y = pk.pullerTo[1] + uy * t;
+      const m = new THREE.Mesh(pBar, matM);
+      m.position.set(x, y, surf(x, y) + 0.0012);
+      m.rotation.z = ang;
+      group.add(m);
+    }
+    // the puller tab from pullerFrom to pullerTo with its dark slot
+    const tx = (pk.pullerFrom[0] + pk.pullerTo[0]) / 2, ty = (pk.pullerFrom[1] + pk.pullerTo[1]) / 2;
+    const tl = Math.hypot(pk.pullerTo[0] - pk.pullerFrom[0], pk.pullerTo[1] - pk.pullerFrom[1]);
+    const tAng = Math.atan2(uy, ux) - Math.PI / 2;
+    const tab = new THREE.Mesh(paintFrom(new THREE.BoxGeometry(0.008, tl, 2 * 0.0012)), matM);
+    tab.position.set(tx, ty, surf(tx, ty) + 0.0018);
+    tab.rotation.z = tAng;
+    group.add(tab);
+    const slot = new THREE.Mesh(paintFrom(new THREE.BoxGeometry(0.0052, tl * 0.42, 2 * 0.0008)), matB);
+    slot.position.set(tx, ty, surf(tx, ty) + 0.0026);
+    slot.rotation.z = tAng;
+    group.add(slot);
+  }
+  return group;
+}
+
+// the jacket's cloth as a paint material (the neck tube wears it in frames 0 to 49)
+export const jacketPaint = (scene1, opt) => paintMat(colFor("jacket", scene1), opt);
+
+// the new arm: a turned sleeve (0 = shoulder, minus towards the hand) with the bulging cuff and
+// the groove, two white stripe rings, and the mitten as an egg at y -0.145. userData.mitten is the
+// egg's mesh (its origin is the mitten's middle, what the hands gate projects).
+export function makeArm2(scene1) {
+  const group = new THREE.Group();
+  const matJ = paintMat(colFor("jacket", scene1), { side: THREE.DoubleSide });
+  const matM = paintMat(colFor("mitten", scene1), { side: THREE.DoubleSide });
+  const matS = paintMat(COLS2.stripes, { side: THREE.DoubleSide });
+  const ys = [];
+  for (let i = 0; i < ARM.profile.length - 1; i++) {
+    const y0 = ARM.profile[i][1], y1 = ARM.profile[i + 1][1];
+    for (let k = 0; k < 3; k++) ys.push(y0 + ((y1 - y0) * k) / 3);
+  }
+  ys.push(ARM.profile[ARM.profile.length - 1][1]);
+  const M = 28, R = ys.length;
+  const pos = [], idx = [];
+  for (let i = 0; i < R; i++) for (let j = 0; j < M; j++) {
+    const th = (j / M) * Math.PI * 2;
+    const r = profR(ARM.profile, ys[i]);
+    pos.push(r * Math.sin(th), ys[i], r * Math.cos(th));
+  }
+  for (let i = 0; i < R - 1; i++) for (let j = 0; j < M; j++) {
+    const j2 = (j + 1) % M;
+    const a = i * M + j, b = i * M + j2, c = (i + 1) * M + j, d = (i + 1) * M + j2;
+    idx.push(a, c, b, b, c, d);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  const nV = pos.length / 3;
+  g.setAttribute("aMul", new THREE.Float32BufferAttribute(new Array(nV * 3).fill(1), 3));
+  g.setAttribute("aMask", new THREE.Float32BufferAttribute(new Array(nV).fill(1), 1));
+  group.add(new THREE.Mesh(g, matJ));
+  // the two white stripes as rings standing `out` proud of the sleeve
+  for (const y of ARM.stripes.y) {
+    const w = ARM.stripes.width;
+    const bg = new THREE.CylinderGeometry(
+      profR(ARM.profile, y + w / 2) + ARM.stripes.out,
+      profR(ARM.profile, y - w / 2) + ARM.stripes.out,
+      w, 28, 1, true);
+    const m = new THREE.Mesh(paintFrom(bg), matS);
+    m.position.y = y;
+    group.add(m);
+  }
+  // the mitten: the egg at y -0.145
+  const egg = new THREE.SphereGeometry(1, 24, 16);
+  egg.scale(...ARM.mitten.half);
+  const mitten = new THREE.Mesh(paintFrom(egg), matM);
+  mitten.position.y = ARM.mitten.y;
+  group.add(mitten);
+  group.userData.mitten = mitten;
+  return group;
+}

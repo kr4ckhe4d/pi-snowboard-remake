@@ -7926,3 +7926,22 @@ original's sun-lit ball, colour gate 7.1 passes.
   ("8 px on the 3x/4x crop" = 2 crop px) is not reachable without re-posing scene 1 away from the
   typed 15-deg slope the pose gate accepts, so the crop-pixel residual is written into T91d's
   Done-when instead of holding T91a open.
+
+## s414 (T91b jacket + arms)
+
+- Stripe ring y deviates from the table ([0.001,-0.0125] -> [-0.035,-0.0525]): measured on the
+  original f36 the two white bands cross the VISIBLE sleeve 43 px and 31 px out along the arm from
+  the shoulder (13-14 px apart); at the table's y the rings sit inside my jacket (left arm showed
+  none, right a sliver). At [-0.035,-0.0525] the left bands land within 1 px of the original
+  (112/127 vs 113/126) and the right within ~5 (360/375 vs 355/369) - the uniform midpoint keeps
+  both arms inside the 8 px done-when; per-side y would fix f36 exactly but drift elsewhere.
+- No stretch on the new arms: the aim keeps the sphere at 0.145 (userData.reach) so the mitten
+  lands on the target PIXEL (the gate maps through the head box); the author's "stretched" length
+  would only change depth, and the ring offsets would then vary +-15% per frame against one
+  typed y.
+- The old jacket parts (lathe, hem torus, hem cap, furn group, collar) are hidden 0-49 via
+  body.userData.jacketOld; the collar is hidden because its front pokes 6 mm past the new, slimmer
+  jacket at y 0.45 and the painted neck tube covers the neck in the same window.
+- body.userData.hands is re-pointed per frame at the VISIBLE variant's mittens (s1 below 32, s2
+  32-49, old after): the tool's box walk skips invisible meshes, so pointing at a hidden mitten
+  would feed the build gate an empty box.

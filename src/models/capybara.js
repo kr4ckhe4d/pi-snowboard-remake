@@ -6,8 +6,9 @@
 import * as THREE from "three";
 // T90: the close-up head of frames 32-49 (head2.js), swapped in by applyShot in main.js
 import { makeHead2 } from "./head2.js";
-// T91a: the finer body of frames 0-49 (body2.js) - the new board, swapped in by applyShot
-import { makeBoard2 } from "./body2.js";
+// T91a/b: the finer body of frames 0-49 (body2.js) - the new board, jacket and arms, swapped in
+// by applyShot
+import { makeBoard2, makeJacket2, makeArm2, jacketPaint, ARM } from "./body2.js";
 
 const C = {
   // T05b: the finished picture reads these albedos through sun + ACES; the originals of every
@@ -1025,6 +1026,26 @@ export function makeCapybara() {
   // T15m: the two mittens the hands gate measures, first the one on the body's -x side
   body.userData.hands = [arms.armL.userData.mitten, arms.armR.userData.mitten];
 
+  // T91b: the new jacket and arms of frames 0 to 49 (body2.js): two colour variants each (scene 1
+  // light from the left, scene 2), hidden until applyShot switches them on; they hang under the
+  // shear like the old jacket and arms. The arms carry their shoulder shift and the .145 reach the
+  // aim works with (userData.reach), and the mitten of each variant for the hands pointer.
+  const jacket2 = [makeJacket2(true), makeJacket2(false)];
+  for (const g of jacket2) { g.visible = false; body.add(g); }
+  const arms2 = {};
+  for (const [name, s] of [["armL", -1], ["armR", 1]]) {
+    const shift = ARM.shoulderShift[s < 0 ? "left" : "right"];
+    const g = new THREE.Group();
+    g.position.set(s * 0.120 + shift[0], 0.438 + shift[1], 0);
+    const v1 = makeArm2(true), v2 = makeArm2(false);
+    v1.visible = false; v2.visible = false;
+    g.add(v1, v2);
+    g.userData = { s1: v1, s2: v2, shift, reach: ARM.reach };
+    body.add(g);
+    arms2[name] = g;
+  }
+  const jacketOld = [jacket, hem, hemCap, furn, collar];
+
   // T15y: everything in the body except the head and the legs goes into one group that scales
   // about the hips, so a crouch can shorten the jacket along its own axis (unifyRider writes its
   // scale, down to x0.74 and up to 3% wider) while the head, the hood and the legs keep their
@@ -1039,7 +1060,7 @@ export function makeCapybara() {
   const shear = new THREE.Group();
   shear.matrixAutoUpdate = false;
   torso.add(shear);
-  for (const part of [jacket, hem, collar, furn, arms.armL, arms.armR]) {
+  for (const part of [jacket, hem, collar, furn, arms.armL, arms.armR, ...jacket2, arms2.armL, arms2.armR]) {
     part.position.y -= HIP_Y;
     shear.add(part);
   }
@@ -1093,6 +1114,27 @@ export function makeCapybara() {
   neckTube.frustumCulled = false;
   body.add(neckTube);
   body.userData.neckTube = neckTube;
+  // T91b: in frames 0 to 49 the neck wears the new jacket's colour - the same tube geometry under
+  // two painted meshes (the paint shader reads aMul/aMask, which the tube now carries as flat
+  // ones); the old dark tube stays for frame 50 on. applyShot flips the three flags together.
+  {
+    const nV = NECK_ROWS * NECK_SEGS;
+    neckGeo.setAttribute("aMul", new THREE.BufferAttribute(new Float32Array(nV * 3).fill(1), 3));
+    neckGeo.setAttribute("aMask", new THREE.BufferAttribute(new Float32Array(nV).fill(1), 1));
+  }
+  const neckTube2 = [jacketPaint(true, { side: THREE.DoubleSide }), jacketPaint(false, { side: THREE.DoubleSide })]
+    .map(m => {
+      const t = new THREE.Mesh(neckGeo, m);
+      t.frustumCulled = false;
+      t.visible = false;
+      body.add(t);
+      return t;
+    });
+  body.userData.neckTube2 = neckTube2;
+  body.userData.jacket2 = jacket2;
+  body.userData.arms2 = arms2;
+  body.userData.jacketOld = jacketOld;
+  body.userData.handsOld = body.userData.hands;
 
   // ---- head (T45): the reference head rebuilt from the task's table (plan of session 283): the
   // hood ball with its thick variable-radius hem, the cloth band bulging back to the ball and a
@@ -1646,7 +1688,7 @@ export function makeCapybara() {
   // T33: hoodMat and neckMat exported so applyLight can give the hood and the neck tube the
   // jacket's tone in S02 (they shone bright blue beside the dark jacket)
   // T73: face (brow/visor masks), the goggle glow material and the ear/tuft cloth exported too
-  return { root, head, body, board, arms, boots, legs, torso, goggleMat, goggleRimMat, ringMat, jacketMat, hoodMat, hoodRollMat, neckMat, face, goggleGlowMat, earSkinMat, seat, bootMats: { up: shortUpMat, shaft: shaftMat, dark: soleDarkMat, line: soleLineMat } };
+  return { root, head, body, board, arms, boots, legs, torso, jacket2, arms2, neckTube2, jacketOld, handsOld: body.userData.handsOld, goggleMat, goggleRimMat, ringMat, jacketMat, hoodMat, hoodRollMat, neckMat, face, goggleGlowMat, earSkinMat, seat, bootMats: { up: shortUpMat, shaft: shaftMat, dark: soleDarkMat, line: soleLineMat } };
 }
 
 // ---- T15m: the hands. The arm has a fixed length from the shoulder to the mitten (the mitten
@@ -1715,7 +1757,7 @@ export function headBoxScreen(rider, cam) {
 // aim both mittens at their original places. data = handsAt(shot, frame): the two original
 // mitten pixels (a null keeps the arm where its channel left it), the original head box centre
 // and width the gate maps them through.
-export function aimHands(rider, cam, data) {
+export function aimHands(rider, cam, data, armsMap) {
   const box = headBoxScreen(rider, cam);
   if (!box) return;
   const qx = (box[0] + box[2]) / 2, qy = (box[1] + box[3]) / 2, w = box[2] - box[0];
@@ -1725,14 +1767,17 @@ export function aimHands(rider, cam, data) {
   body.updateWorldMatrix(true, false);
   const bm = body.matrixWorld;
   const sW = Math.hypot(bm.elements[0], bm.elements[1], bm.elements[2]) || 1;
-  const L = ARM_REACH * sW;
+  const map = armsMap || rider.arms;
   _ao.setFromMatrixPosition(bm);
   _am.setFromMatrixColumn(bm, 0).normalize(); // the body's left-right axis
   _az.setFromMatrixColumn(bm, 2).normalize(); // the body's front (the chest)
   for (const [name, s] of [["armL", -1], ["armR", 1]]) {
     const o = data.o[name === "armL" ? 0 : 1];
     if (!o) continue;
-    const arm = rider.arms[name];
+    const arm = map[name];
+    // T91b: the new arms aim with their own reach (.145 - the mitten's place); the old ones with
+    // ARM_REACH. The sphere of that length about the shoulder is what the mitten lands on.
+    const L = (arm.userData.reach ?? ARM_REACH) * sW;
     // the target pixel, then the ray from the camera through it
     const tx = qx + (o[0] - data.p[0]) * k, ty = qy + (o[1] - data.p[1]) * k;
     _av.set(tx / 360 - 1, 1 - ty / 640, 0.5).unproject(cam).sub(cam.position);
