@@ -75,7 +75,10 @@ So the budgets are 20%/40%, NOT zero. `CLOTH=1 node tools/film.mjs check` prints
 
 ## Still open
 
-T77b (the visual sheets above), T77c (PART 0), T78/T79/T80/T81.
+T77b (the visual sheets above), T77c (PART 0), T78, T79, T82. (An outside commit during s369
+merged the old T80 far-bell and T81 f540 into a new **T82** - bell / wreath name band / stocking
+cuff / far bell, and says T81 needs NO work: f540 in the original is a doubled picture, compare
+f539/f541 instead. Read T82 in tasks.md before touching the bell.)
 
 ## Carry-forward gotchas (still apply)
 
@@ -218,8 +221,9 @@ T77b (the visual sheets above), T77c (PART 0), T78/T79/T80/T81.
   wreath alike 10.4 (at most 10, one of the two allowed misses), wreath needle granularity and top
   bow loops slightly angular (s364), stocking cuff still a little plate-like (s364),
   far bell one step pale butter at 3x + knob lacks the original's bright specular core + skirt
-  reads pale (s365; T80 owns the env-reflection fix), S16 f540 y+13..+19 on house/bell/wreath
-  (s365; T81), house roof tiles a touch coarser than the original's feathery scallops (s365).
+  reads pale (s365; now T82 item 4 owns the env-reflection / strip-fix), S16 f540 y+13..+19 on
+  house/bell/wreath (s365; T81 needs no work - f540 is a doubled picture, compare f539/f541),
+  house roof tiles a touch coarser than the original's feathery scallops (s365).
 - s366: board deck prints sparser than the original's dense flower clusters at f374 (the task says
   "flakes and dashes where they are now" - kept as-is); board middle medians up to ~15 off the
   PART 1 table under a crude mask (f158 +17 R, f236 -15 R).
