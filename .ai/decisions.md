@@ -8960,3 +8960,16 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   wall are unlit materials now and never sample those canvas rows; (f) done-when stills were
   rendered at 12 samples for the first look pass (out/stills-t99o-*.log); re-render at 48 where a
   tone judgement needs it (s407).
+- s469 (T99o done): the 30 remaining done-when sheets were looked at and NO code change was made.
+  Reasoning: every sheet shows the same red family, the light line where the camera is above the
+  deck plane and the spec's LOW when below, the cream brim and the TONE track; the two "misses"
+  that survived full-res judgement are accepted residuals, not bugs: (a) f222's pale tail deck in
+  the original is between-key pose plus its spray plume - my camera catches the tail's underside
+  there, and the powder wash itself renders (green-band paint over canvas rows 256-419 turned the
+  nose deck green under gl.readPixels, and the untouched still's mid-deck (140,870) G=69 is the
+  washed colour); (b) the f510 underside centre (142,63,85) equals row(510) (142,62,85) at the
+  pixel, so the flat-vs-gradient difference is the original's own rim highlight and spatial
+  gradient, which the unlit spec model does not reproduce (residual since s468). The spec's
+  rows/picture/wall formulas are the contract and were tried out by their author; re-tuning them
+  by eye is forbidden, so only gross misses (wrong picture variant, missing flake, missing rim
+  line, wrong deck-red window) would have been fixed - there were none.

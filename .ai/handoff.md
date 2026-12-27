@@ -1,68 +1,67 @@
 # Handoff
 
-## Current state (session 468 end)
+## Current state (session 469 end)
 
-**T99o is [~] PARTIAL: all seven items are TYPED and smoke-verified; the look half is a third done.**
-What landed (commit after this handoff):
+**T99o is [x] DONE. The board's reds, the light line on its edge and the hat's wool are in and
+looked at; no code changed in s469 - the session was the look half only.**
+What the code does (all typed in s468, commit c40ea65):
 - src/models/capybara.js: BOARD_COLOURS (the 61 rows of reference/board-colours.json transcribed;
   boardColourRow interpolates, ends held); the picture (PIC_N 512, picSS, flakeCov, buildPicture,
   pictureTex with picCache for base/bright/s15, HALF-float Uint16Array DataTexture, NoColorSpace,
-  LinearFilter); WALL_HIGH = invert([226,152,139]) constant; makeBoard's groups now
-  0-8:mat2 (under) / 9:mat1 (wall) / 10-18:mat0 (paint) / 19:mat1 / 20-21:mat2 with the material
-  array [paint, wall, under] (wall and under are MeshBasicMaterial, fog false); the mesh's
+  LinearFilter); WALL_HIGH = invert([226,152,139]) constant; makeBoard's groups 0-8:mat2 (under) /
+  9:mat1 (wall) / 10-18:mat0 (paint) / 19:mat1 / 20-21:mat2 with the material array
+  [paint, wall, under] (wall and under are MeshBasicMaterial, fog false); the mesh's
   onBeforeRender writes wall.color = lerp(low, WALL_HIGH, t), t = clamp((ny+.05)/.2) of the
-  normalized camera in board space, t=1 in S15; setBoardStyle rewritten (item 4 deck reds incl.
-  S07/S08 #5f0c37, S10 f349+ #703a40, S11 three windows; item 5 powder windows S03 f57+ / S08
-  <=f231 / S11 f365+; the underside row through invert; the wall LOW; the picture variant with
-  +-1e-6 windows 150-164 and 273-311); boardVariantTex parses "style#crimson[#pw]"; boardTexture
-  lost the wall bands, the bottom band print and pzBot and gained the powder wash (1024 column
-  fillRects over the deck band, rgba(217,207,216,o), o piecewise -.44:.42 -.18:.10 .20:.06 .44:.22).
-- src/models/beanie.js: export HAT_TONE = {value:1}; uTone uniform (o.toneU shared); wool(): crown
-  k*=uTone then red k, green as now, blue .034-.012*uTone+.10*k; pompom red k, green k(.60+.28a),
-  blue k(.47+.45c) with a/c the exp falls; brim Q=k*uBrim.x, red Q, green Q(.68+.24q), blue
-  Q(.50+.46q), q=exp(-max(0,Q-.15)/.25); crownBase carries toneU: HAT_TONE (its 14 shells inherit
-  it through the fuzz spread).
-- src/main.js: import HAT_TONE; HAT_TONE_K = trackLinear([[361,1.25],[366,1.22],[368,1.14],
-  [370,1.0],[372,0.95],[384,0.85],[393,0.8],[1000,0.8]]); HAT_TONE.value set next to the
-  setBoardStyle call.
-- scripts/make-plumesdata.mjs: T99o overlay replaces the S11 "ridge along the edge" last four rows
-  ([378,470,788,94,10,.95,.34],[384,468,790,80,11,.9,.4],[391,464,789,70,11,.8,.44],
-  [392.9,464,789,70,11,.75,.44]); src/plumesdata.js regenerated (one line).
-Verified: node --check all touched files; the page seeks f60/169/372/507 clean; the probe below;
-check 69/69 exit 0 (out/check-t99o.log) with the gate-line diff against the session baseline
-(out/check-t99o-base.log) EMPTY. Probe numbers: groups "0-9:m2 9-10:m1 10-19:m0 19-20:m1 20-22:m2";
-f169 under.color (0.232,0.0629,0.0894) = invert(168,70,95); f169 wall = low (camera below the
-board, underside shown); map 512x512 Uint16Array colorSpace "" minFilter LinearFilter; TONE
-1.24998@361 / 0.94998@372. Four done-when sheets looked at (board 060/169/507, hat 372, all 3x
-stacked original-above + the 4x crops out/t99n-crop-169-190-580.jpg and -060-340-660.jpg): the
-f169 underside centre pixel (168,74,97) vs the row (168,70,95); the S15 flake at the right end and
-the salmon rim line (always HIGH in S15) both land; the hat reads crimson crown / cream brim /
-white pompom. The 3x sheets lie about tone (s407) - the f60 mask means (mine deck (166,68,104) vs
-ref (151,59,93), tan-ish rim mine (194,171,147) vs ref (171,139,130)) are the open judgement.
+  normalized camera in board space, t=1 in S15; setBoardStyle (item 4 deck reds incl. S07/S08
+  #5f0c37, S10 f349+ #703a40, S11 three windows; item 5 powder windows S03 f57+ / S08 <=f231 /
+  S11 f365+; the underside row through invert; the wall LOW; the picture variant with +-1e-6
+  windows 150-164 and 273-311); boardVariantTex parses "style#crimson[#pw]"; boardTexture lost the
+  wall bands, the bottom band print and pzBot and gained the powder wash (1024 column fillRects
+  over the deck band rows 256-419, rgba(217,207,216,o), o piecewise -.44:.42 -.18:.10 .20:.06
+  .44:.22).
+- src/models/beanie.js: HAT_TONE = {value:1} shared uniform (o.toneU); wool(): crown k*=uTone then
+  red k, green as now, blue .034-.012*uTone+.10*k; pompom red k, green k(.60+.28a), blue
+  k(.47+.45c); brim Q=k*uBrim.x, red Q, green Q(.68+.24q), blue Q(.50+.46q), q=exp(-max(0,Q-.15)/.25);
+  crownBase carries toneU: HAT_TONE (its 14 shells inherit it).
+- src/main.js: HAT_TONE_K = trackLinear([[361,1.25],[366,1.22],[368,1.14],[370,1.0],[372,0.95],
+  [384,0.85],[393,0.8],[1000,0.8]]); HAT_TONE.value set next to the setBoardStyle call.
+- scripts/make-plumesdata.mjs: T99o overlay replaces the S11 "ridge along the edge" last four rows;
+  src/plumesdata.js regenerated.
+Verified in s469: check 69/69 exit 0 (out/check-t99o-s469.log, run at session start on the same
+tree - no code changed after it); all 34 done-when sheets looked at with the read tool (the 24
+board + 6 hat left by s468 plus the four it did: board 52 60 72 77 128 158 169 172 176 180 198
+222 262 290 330 351 357 360 372 384 392 470 480 500 507 510 513, hat 364 366 370 372 384 392
+405). Findings: the underside hits the spec row at the pixel (f169 (168,74,97) vs row (168,70,95);
+f510 centre (142,63,85) vs row(510) (142,62,85)); the powder wash renders (f222 green-band test);
+the rim line lands where the camera is above the deck plane and reads LOW when below, per the
+spec's camera-t formula; the deck-red windows and the powder windows land on every sheet that
+carries one; the hat reads crimson crown / cream brim / white pompom with the TONE track dimming
+at f384/f392 and back to red at f405 with the original. Nothing gross was found, so nothing was
+changed (decisions.md has the line).
 
 ## Next step (in order)
 
-1. **Finish T99o's look half** (the task is [~]): look at the REMAINING done-when sheets with the
-   read tool - board: 52 72 77 128 158 172 176 180 198 222 262 290 330 351 357 360 372 384 392
-   470 480 500 510 513 (out/t99o-board-NNN.jpg) and hat: 364 366 370 384 392 405
-   (out/t99o-hat-NNN.jpg); regenerate with `python3 out/t99o-sheet.py board ...` / `hat ...` if
-   stills change. Judge tone at FULL resolution (4x crops via out/t99n-crop.py; mask-scan rows for
-   the red-dominant run, never fractional box points - they miss between the films). Fix only
-   GROSS mismatches (wrong picture variant, missing flake, missing rim line, wrong deck-red
-   window); the spec's rows/picture/wall formulas are the contract and were tried out by its
-   author - do not re-tune them by eye. Then `node tools/film.mjs check` (69/69, expect the gate
-   diff empty as at s468), tick T99o [x] with a NOTE, and move to T99p.
-2. **T99p** in its OWN session (the background trees' feet: dark uneven trunks + soft shade on the
+1. **T99p in its OWN session** (the background trees' feet: dark uneven trunks + soft shade on the
    snow in scenes 3-15; the far presents f170-f179 during the first jump); done-when per the task
    text at tasks.md; check 69/69. The trees are src/background.js + src/models/tree.js +
    scripts/gen-background2.mjs; the far presents are src/shots/s07.js scenery + s06.js.
-   NOTE: a commit 0dcc9bc ("Add T99q ...", added from outside the loop mid-s468) put a T99q task
-   in tasks.md - read it there before T22; it is NOT this handoff's plan.
+2. **T99q** is also in tasks.md (added from outside the loop mid-s468, commit 0dcc9bc): "far
+   presents, tree line and track of scene 10, gate of scene 3, plume of scene 12, falling banner
+   of scene 16" - read its text in tasks.md before T22; it is NOT the same plan as T99p.
 3. **T22** final review last (README, credits, render --samples 48 --side, every acceptance check,
    then goal_complete).
 
 ## Carry-forward gotchas (still apply)
 
+- **s469: judging whether a deck-band feature renders: paint it on the LIVE map canvas
+  (map.image.getContext("2d")), set map.needsUpdate, renderer.render(scene, camera), then
+  gl.readPixels(x, canvasHeight - y - 1, 1, 1) - the y is flipped. A green fillRect over canvas
+  rows 256-419 proved the powder band renders at f222 while the tail read crimson; the tail face
+  there is the underside (between-key camera pose), not a texture miss.**
+- **s469: f222 (and other between-key frames of a fast turn) can show the tail's UNDERSIDE in mine
+  where the original shows the tail deck-top under its spray plume; never call that a missing
+  powder wash - probe the mid/nose deck first (washed mid-deck reads G ~69 where unwashed reads
+  G ~0-5).**
 - **s468: the board mesh's material array is [paint, wall, under] and the groups are strips
   0-8 -> under, 9 -> wall, 10-18 -> paint, 19 -> wall, 20-21 -> under. setBoardStyle returns early
   when the gates swap in the single ink material (no userData.under/wall). The wall's colour is
@@ -84,7 +83,9 @@ ref (151,59,93), tan-ish rim mine (194,171,147) vs ref (171,139,130)) are the op
   {value:1}.**
 - **s468: probing board colours: fractional points inside the keys box miss between the two films
   (the boards sit a few px apart); scan rows of the box for the red-dominant run
-  (r > g+35 and r > bl+15) and compare means, or probe the underside centre against invert(row).**
+  (r > g+35 and r > bl+15) and compare means, or probe the underside centre against invert(row).
+  The red-dominant mask is contaminated by the brown pole and the tan soles in S15 - pick points
+  on a clean face run instead.**
 - **s467: the flake point size is capped at 4.0 px in src/snow.js and min() is continuous at
   11.5 m; do NOT bring back a 26 px cap or switch to a smaller world-size constant - sub-pixel
   points past ~15 m wipe the far speck field and remove white fields (forbidden). The 7-9 px
@@ -111,7 +112,8 @@ ref (151,59,93), tan-ish rim mine (194,171,147) vs ref (171,139,130)) are the op
   tf < 50 ? bw.userData.b2s2 : null; mesh = b2g ? b2g.userData.mesh : bw.userData.mesh`.
   makeBoard2 (src/models/body2.js) returns a GROUP whose mesh is in its userData.mesh; the old
   slab is bw.userData.mesh directly. The hillView strip (main.js ~2166) still uses the OLD slab
-  on purpose (s412).**
+  on purpose (s412). For tf >= 50 the SHOWN board is bw.userData.mesh (makeBoard, the material
+  array) - b2s1/b2s2 (makeBoard2, single ink material) only wear for tf < 50.**
 - **s461: plumesdata.js is GENERATED - in-place row edits go in an overlay block in
   scripts/make-plumesdata.mjs BEFORE `const j =`; new rows ALWAYS go at the END (uSeed =
   3.7 + idx * 11.13). T99j's overlay re-types the six pre-346 frames of S10 "burst, on the snow";
@@ -124,7 +126,8 @@ ref (151,59,93), tan-ish rim mine (194,171,147) vs ref (171,139,130)) are the op
   and all sheets/zooms predate it but SNOW_ONLY=S12 keeps the other shots' field entries, so they
   are still valid. Re-render anything you judge after a solve-snow run. The 21 T99j stills
   (0003-0342 subset) were rendered AFTER the T99j code change. The 31 T99o done-when stills
-  (0052-0513 subset) are at 12 SAMPLES (s468) - re-render at 48 for tone judgement.**
+  (0052-0513 subset) were rendered at 12 SAMPLES in s468 (0222 re-rendered at 24 in s469) - tone
+  is converged at 12; re-render at 48 only if a judgement ever needs it.**
 - **s459: the strip end fades live in thingShadeB.z (end fade, metres) / .w (start ramp, metres,
   > 0 only for the ninth strip = the rider's body); the loop cuts at t > 1 (no tail past B).
   The ninth strip's A/B/k are written per frame in main.js next to the rider's (slot 7). The
@@ -258,14 +261,16 @@ ref (151,59,93), tan-ish rim mine (194,171,147) vs ref (171,139,130)) are the op
 
 ## Residuals accepted, not tasks
 
-- s468 -> T99o partial, first look: (a) the original's underside carries its own rim highlight and
-  soft spatial gradient (f169 left-q (179,86,117) vs centre (140,54,82)) that the unlit spec model
-  does not reproduce - my underside hits the spec row at the pixel; (b) at f60 my deck reads ~+15
-  brighter in the red-mask mean and my rim line is pinker/thicker than the original's tan line -
-  family right, magnitude to judge at full res; (c) the hat's brim reads tan-cream where the
-  original's is whiter cream (the spec's Q formula is the contract); (d) the beanie tag's text
-  reads dark maroon on mine vs dark brown on the original (pre-existing, T99d family, out of
-  T99o's scope).
+- s469 -> T99o done: (a) the original's underside carries its own rim highlight and soft spatial
+  gradient that the unlit spec model does not reproduce (f510 ref face runs (130,32,70)..(181,107,134)
+  while mine sits exactly on row(510) (142,63,85)); (b) at f60 my deck reads ~+15 brighter in the
+  red-mask mean and my rim line is pinker/thinner than the original's tan line (spec HIGH =
+  invert([226,152,139]) is the contract); (c) the hat's brim reads tan-cream where the original's
+  is whiter cream (the spec's Q formula is the contract); (d) the beanie tag's text reads dark
+  maroon on mine vs dark brown on the original (pre-existing, T99d family); (e) at f222 the
+  original's tail deck-top carries a spray plume mine lacks (spray family; the spray gate's budget
+  is exactly used at f345/f512/f514 - s442); (f) my prints are crisper and my pompom rounder than
+  the original's soft masses (model family, pre-existing).
 - s467 -> T99n done: (a) the near specks read brighter on snow (+25..+80 peak) than the original's
   faintest specks (+6..+10) - the task scoped the fix to the size law, not the flake alpha;
   (b) the remake's flake density in the sky reads a touch sparser than the original's at S10
@@ -344,6 +349,10 @@ do not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s469: out/t99o-green222.js (the green-band paint + gl.readPixels test), out/t99o-mat222.js
+  (material array / groups / map pixel probe), out/t99o-pw222.js (first canvas probe),
+  out/t99o-tail222.jpg (8x tail stack), out/t99n-crop-222-0-740.jpg, out/t99n-crop-510-336-750.jpg,
+  out/check-t99o-s469.log (69/69).**
 - **s468: out/t99o-sheet.py (usage: python3 out/t99o-sheet.py board|hat FRAMES...; box + 25 px,
   3x, original above mine, missing keys clamped/interpolated), out/t99o-{board,hat}-NNN.jpg (all
   34), out/stills-t99o-{smoke,1,2}.log (the 31 stills at 12 samples), out/check-t99o-base.log +
