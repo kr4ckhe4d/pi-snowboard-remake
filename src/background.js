@@ -103,8 +103,13 @@ function build2(mod, scene, spec) {
     const laden = kind === "laden";
     // trees 0 to 5% apart so that they do not cut each other
     const d = D * (1 + 0.05 * hash1(i * 13 + 7));
+    const x = d * Math.sin(b * DEG), z = -d * Math.cos(b * DEG);
     trees.push({
-      i, x: d * Math.sin(b * DEG), z: -d * Math.cos(b * DEG),
+      i, x, z,
+      // T99h: a laden tree's needle side (+x, the middle) points to the camera's right and a
+      // little towards it: turned by -b - .45 + .35 sin(2.7 i), b the bearing in the group's
+      // frame (atan2 of x and -z); all other trees keep treeYaw
+      ly: laden ? (-Math.atan2(x, -z) - 0.45 + 0.35 * Math.sin(2.7 * i)) : null,
       wx: (d * Math.tan(half * DEG)) / (laden ? 0.5 : 0.48),
       h0: d * (Math.tan(top * DEG) - footRefT),
       small: !laden && top - spec.footRef < spec.small,
@@ -344,7 +349,7 @@ export function updateBackground(mod, camera, tf) {
   // the trees: vertical stretch only, never sideways
   for (const { im, list } of g.userData.ims) {
     list.forEach((t, j) => {
-      tmpE.set(0, treeYaw(t.i), 0);
+      tmpE.set(0, t.ly === null || t.ly === undefined ? treeYaw(t.i) : t.ly, 0);
       tmpQ.setFromEuler(tmpE);
       tmpM.compose(tmpV.set(t.x, 0, t.z), tmpQ, tmpS.set(t.wx, (k * t.h0) / 2.02, t.wx));
       im.setMatrixAt(j, tmpM);

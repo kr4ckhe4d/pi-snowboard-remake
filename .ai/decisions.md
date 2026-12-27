@@ -8851,3 +8851,15 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   21-tree fit list of the json (a coarse summary of a longer row) and the original's soft DoF tips.
   Re-deriving the tree list per frame is outside the task's numbers and would move the forest /
   skyline gates; logged as residuals, not tasks.
+- s458 (T99h): the task's white->dark blend gives its ends (u .30 white, u .42 dark) and the
+  angular ends (1.0 rad dark, 1.45 rad white) but says only "smooth in between"; both blends are
+  implemented as smoothsteps over exactly those ranges (vertical sstep(.30,.42,u), angular
+  1-sstep(1.0,1.45,|ang|)), product of the two - the only reading that changes nothing about the
+  silhouette and keeps the cone's vertex colours C1-continuous.
+- s458 (T99h): "within 1.2 radians of the middle every second one is left out at random" is typed
+  as a per-row random parity: each row picks drop = rng<.5 and leaves out the middle lumps of one
+  parity, so exactly every second middle lump goes and which ones is random per row.
+- s458 (T99h): the laden trees' shade ellipses (built once in build2 with treeYaw) are LEFT at
+  treeYaw. The task scopes the -b-.45+.35 sin(2.7 i) turn to "src/background.js, where the trees
+  are turned every frame" (the updateBackground BG2 loop); the ellipses are not turned every frame
+  and read as soft near-round puddles whose orientation was random per tree anyway.

@@ -574,9 +574,10 @@ export function treeGeometry(variant, lightsOut = false, skirt = 1, opt = null) 
 // 15): six tiers (heights h and radii r kept) of GREEN fir - 7000 r needle triangles a tier,
 // rooted over the whole disc and aimed out and down, dark inside and light at the rim - with
 // five lumpy snow cushions lying on each tier (an ellipsoid plus 1-3 smaller lumps beside it)
-// and 3000 needles at the foot so no sky shows under the lowest branches. The narrow top
-// (1.02 to 2.02) is ONE white lumpy cone with 420 short needles on one side of its lower 70 %.
-// ONE red ball at the full radius of the second tier. Parts: fir = the needles (vertex colours),
+// and 3000 needles at the foot so no sky shows under the lowest branches. The top (height 1.0
+// to 2.02, T99h) is ONE lumpy cone - white .93 down to u .30, dark green-grey (.16, .20, .13)
+// within 1.0 rad of the middle from u .42 on - with six rows of snow lumps on it and 2600
+// needles within 1.35 rad of the middle. ONE red ball at the full radius of the second tier. Parts: fir = the needles (vertex colours),
 // firIn = the dark inside (skirt to -0.06 at radius .40), snow = the cushions and the top cone,
 // bauble = one ball, wood = the stub and the ball's cap, light = EMPTY (instancing skips it).
 // Seeded.
@@ -724,16 +725,21 @@ export function ladenTreeGeometry(variant = 0) {
   }
   flushFir();
 
-  // the top, from 1.02 to 2.02: one lightly lumpy white cone (7 % in rings, 10 % round it)
+  // ---- T99h: the top, from height 1.0 to 2.02; u = 2.02 - y is the distance below the tip in
+  // the tree's own units, and the needle side is the tree's own +x (the "middle", turned towards
+  // the camera's right by background.js). The cone: radius .012 + .225 u^.95, lightly lumpy
+  // (5 % along its height, 7 % round it). White .93 down to u .30; from u .42 on it is dark
+  // green-grey (.16, .20, .13) within 1.0 radians of the middle, back to white at 1.45, smooth
+  // in between. Six rows of snow lumps on it, then 2600 needles instead of the old 420.
+  const topR = (u) => 0.012 + 0.225 * Math.pow(u, 0.95);
   {
     const pts = [];
-    const N = 16;
+    const N = 20;
     for (let i = 0; i <= N; i++) {
-      const y = 1.02 + i / N;
-      const u = 2.02 - y;
-      pts.push(new THREE.Vector2(Math.max(0.003, 0.012 + 0.165 * Math.pow(u, 0.95)), y));
+      const u = 1.02 * i / N;
+      pts.push(new THREE.Vector2(Math.max(0.003, topR(u)), 2.02 - u));
     }
-    const g = new THREE.LatheGeometry(pts, 22);
+    const g = new THREE.LatheGeometry(pts, 24);
     const p = g.getAttribute("position");
     const v = new THREE.Vector3();
     for (let i = 0; i < p.count; i++) {
@@ -741,31 +747,67 @@ export function ladenTreeGeometry(variant = 0) {
       const r = Math.hypot(v.x, v.z);
       if (r > 1e-5) {
         const ang = Math.atan2(v.z, v.x);
-        const rr = r * (1 + 0.07 * Math.sin(v.y * 9.0 + variant * 2.3) + 0.10 * Math.sin(ang * 5 + v.y * 3.1 + variant));
+        const rr = r * (1 + 0.05 * Math.sin(v.y * 9.0 + variant * 2.3) + 0.07 * Math.sin(ang * 5 + v.y * 3.1 + variant));
         v.x *= rr / r; v.z *= rr / r;
         p.setXYZ(i, v.x, v.y, v.z);
       }
     }
     g.computeVertexNormals();
     const col = new Float32Array(p.count * 3);
-    for (let i = 0; i < p.count; i++) { col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = 0.93; }
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i);
+      const u = 2.02 - v.y;
+      const ad = Math.abs(Math.atan2(v.z, v.x)); // the middle is +x
+      const t = sstep(0.30, 0.42, u) * (1 - sstep(1.0, 1.45, ad));
+      col[i * 3] = 0.93 + (0.16 - 0.93) * t;
+      col[i * 3 + 1] = 0.93 + (0.20 - 0.93) * t;
+      col[i * 3 + 2] = 0.93 + (0.13 - 0.93) * t;
+    }
     g.setAttribute("color", new THREE.BufferAttribute(col, 3));
     pushParts(parts.snow, g);
   }
 
-  // 420 short needles on one side of the top's lower 70 percent
+  // T99h: six rows of snow lumps on the top cone (the same shaded ellipsoids as the cushions):
+  // u .40, .515, .63, .745, .86, .975; one lump for every .19 of the girth, at least 3, each up
+  // to .3 of the spacing off its place; within 1.2 radians of the middle every second one is
+  // left out at random. Half sizes outward .050, height .056, round the tree .092, all times
+  // (.55 + .6 u) times a random .7 to 1.3; the middle lies at .98 of the cone's radius, up to
+  // .03 higher or lower.
+  for (const u of [0.40, 0.515, 0.63, 0.745, 0.86, 0.975]) {
+    const r = topR(u);
+    const n = Math.max(3, Math.round((TAU * r) / 0.19));
+    const sp = TAU / n;
+    const ph = rng.next() * TAU;
+    const drop = rng.next() < 0.5;
+    let mid = 0;
+    for (let k = 0; k < n; k++) {
+      const a = ph + k * sp + rng.range(-0.3 * sp, 0.3 * sp);
+      const ad = Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
+      if (ad < 1.2) {
+        const skip = mid % 2 === 0 ? drop : !drop;
+        mid++;
+        if (skip) continue;
+      }
+      const s = (0.55 + 0.6 * u) * rng.range(0.7, 1.3);
+      const rc = 0.98 * r;
+      const cy = 2.02 - u + rng.range(-0.03, 0.03);
+      put("snow", cushion(0.050 * s, 0.056 * s, 0.092 * s, -a), Math.cos(a) * rc, cy, Math.sin(a) * rc, 1, 1, 1);
+    }
+  }
+
+  // T99h: 2600 needles instead of the 420, within 1.35 radians of the middle, at
+  // u = .33 + .69 sqrt(random), roots at .90 to 1.04 of the radius, pointing outward (up to
+  // .6 radians off) and down by 20 to 65 degrees, .05 to .09 long, .014 wide at the root;
+  // brightness .18 at the root, .85 at the tip, times a random .7 to 1.25
   {
-    // s451: the task's one-sided needles read as green speckles on the white cone when the side
-    // faces the camera; the original's top is clean at f488-f510, so the side faces away from the
-    // S14/S15 cameras (they look from the +x/+z quadrant) and the needles stay a dark fir
-    const a0 = Math.PI + Math.PI / 4 + variant * 0.5;
-    for (let j = 0; j < 420; j++) {
-      const y = 1.02 + 0.7 * rng.next();
-      const rr = (0.012 + 0.165 * Math.pow(2.02 - y, 0.95)) * 0.9;
-      const a = a0 + rng.range(-1.1, 1.1);
-      const el = -(35 + 30 * rng.next()) * DEG;
-      const kk = rng.range(0.75, 1.25);
-      addNeedle(Math.cos(a) * rr, y, Math.sin(a) * rr, a, el, rng.range(0.05, 0.085), 0.007, 0.35 * kk, 0.6 * kk);
+    for (let j = 0; j < 2600; j++) {
+      const u = 0.33 + 0.69 * Math.sqrt(rng.next());
+      const a = rng.range(-1.35, 1.35);
+      const rr = rng.range(0.90, 1.04) * topR(u);
+      const aa = a + rng.range(-0.6, 0.6);
+      const el = -(20 + 45 * rng.next()) * DEG;
+      const kk = rng.range(0.7, 1.25);
+      addNeedle(Math.cos(a) * rr, 2.02 - u, Math.sin(a) * rr, aa, el, rng.range(0.05, 0.09), 0.007, 0.18 * kk, 0.85 * kk);
     }
     flushFir();
   }
