@@ -4036,7 +4036,19 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   dot(normalize(vViewPosition), viewMatrix[1].xyz)), and sinks the bank to 12% of its height from a
   high camera (vertex shader, same T47W); the house bank is uniform round the ring (w 0.11,
   h = hBase*fall, hBase 0.045). The grey seam at f444 (260,702) 142 vs snow 202 is gone and check
-  is 69/69 exit 0 (out/check-t47-s384b.log). Attribution proven this session: the seam was the FIELD
+  is 69/69 exit 0 (out/check-t47-s384b.log). NOTE s385 PARTIAL: the s384 wrapper proved INERT -
+  r187's color_fragment body is "diffuseColor *= vColor;" inside an #if and is resolved AFTER
+  onBeforeCompile, so the vColor replace target never matched (the grey seam at (260,702) 145 vs
+  noring 202 was NEVER fixed); the include is now patched with the expanded body carrying the
+  skirt profile (contact x0.82 inner, pile x1.16 at vFo ~0.4, neutral outer), ringMat got a
+  customProgramCacheKey (r187 caches programs in a GLOBAL map under a key computed BEFORE
+  onBeforeCompile), and the T47W gate moved to smoothstep(0.35,0.7,normalize(cameraPosition -
+  vWPos).y) in fragment and vertex after the view-ray dot read ~0.4 in-fragment against a true
+  elevation sin of 0.93. Proven by marker renders: a constant-red mix reaches the draw (red on
+  the ring band), the gated versions do not lift (260,702) - the gate still reads low in the
+  ring fragment; bisect it with visible markers next session (see handoff). LEFT for T47: the
+  gate bisect, then f435/f444/f454 + f285 + f060 stills and foot crops (out/t47-foot.py, HB
+  boxes below), compare S12, full check. Attribution proven this session: the seam was the FIELD
   block darkening the ring x0.5 while the ground at the same pixel stays neutral (kill=field lifts
   142->211; kill=glint/forest/powder/ovals/ct-only do not); kill=field ALONE is wrong (hard white
   plate, out/t47-s384-tri-kfield.png); the cotton blobs are the HOUSE MODEL's nine foot lumps, not

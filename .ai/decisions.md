@@ -7247,3 +7247,24 @@ original's sun-lit ball, colour gate 7.1 passes.
 - s384: vColor is a read-only input in the fragment shader - the skirt ramp patches the
   `diffuseColor.rgb *= vColor;` line instead of assigning vColor (a first attempt died with
   "l-value required").
+
+## s385 (T47)
+- The s384 ring wrapper's vColor patch targeted "diffuseColor.rgb *= vColor;", the body of
+  r187's color_fragment chunk; the chunk body only exists AFTER three resolves #includes, i.e.
+  after onBeforeCompile, and in r187 the body is "diffuseColor *= vColor;" inside an #if anyway.
+  The patch was dead from day one: the seam at (260,702) was never fixed. Decision: patch
+  "#include <color_fragment>" with the body expanded in place (the project's own T42 patch on
+  trackBand shows the include-name target works), carrying the skirt profile.
+- Skirt profile (high camera only, T47W gate): contact line x0.82 at vFo 0 fading by 0.16, pile
+  band peak x1.16 at vFo ~0.4 fading to neutral by 0.98 - the original's foot reads contact-dark
+  then white pile then open snow (row means at f444: L118-127 / L143-148 / L150+).
+- ringMat.customProgramCacheKey = () => "t47ring": r187 acquireProgram caches in a GLOBAL
+  programsMap under a key computed BEFORE onBeforeCompile, so identical-parameter materials
+  share one program and the first compile wins; the unique key makes the ring's own program
+  unavoidable. Kept even though the collision was not this bug's cause.
+- The T47W gate: dot(normalize(vViewPosition), viewMatrix[1].xyz) read ~0.35-0.5 in the ring
+  fragment at f444 where the true fragment-to-camera elevation sin is 0.93 (JS-computed), and
+  smoothstep(0.35,0.7,.) of it left the seam; moved the gate to normalize(cameraPosition -
+  vWPos).y (fragment) and the same on the vertex world position (bank sink). Marker renders
+  proved the fragment patch reaches the draw (constant red shows on the ring band) but the new
+  gate still does not lift (260,702) - cause open, bisect with markers next session.
