@@ -1,51 +1,100 @@
 # Handoff
 
-## Current state (session 432 end)
+## Current state (session 433 end)
 
-**T92b is [x] DONE.** All four Done-when fields pass, the five sheets were looked at, the identity
-frames are byte-identical to 1e7bcc4, and `check` is 69/69 (out/check-t92b-s432-final2.log).
+**T95c is [~] PARTIAL.** All five items of the task are CODED (commits db03413 + 81c0dec), the page
+loads with no console errors (eval at t3.0), four stills were rendered (f84/f142/f396/f507, 12
+samples) - but NOTHING is verified yet: `check` has NOT been re-run since the change (the session-start
+base is 69/69, out/check-t95c-base.log), and the one look I took (out/t95c/new-0084-legs.jpg, the
+f84 hem-to-board crop) shows two faults: the trouser tube + its lower ball droop IN FRONT of the
+boots (a cream mass over the instep instead of the leg entering the collar), and the boots read as
+flat slabs. The strap pads, the white toe and the ankle pad were not readable at that crop.
 
-- The f44 y738-750 field (the s431 open number, R +16) is fixed. The raycast stack at rows
-  720-744, x 520-720 at f40-f49 is NOT the snow plane: it is the sun veil's tail (29.6 m, ~8%
-  violet) over the DEFOCUSED WHITE TREE SKIRT of s0102bg at 38-42 m, with the snow at 30.8 m and
-  the fir beyond; rows 745-750 are snow at z -22. A snow-plane shade oval cannot reach it, so the
-  blind oval was removed from SHADE_BLOBS.S02 (it read +1/255 on the f32-f36 rows; the f44 field
-  really was byte-identical because the skirt covers the snow there) and replaced by the
-  handoff-allowed picture-space shade: a multiply band in src/s0102bg.js (MeshBasicMaterial,
-  MultiplyBlending + premultipliedAlpha, depthWrite false, 4x128 canvas rewritten per frame,
-  M = 1 - a(ramp)(1-C), C = (0.78,0.86,1.0), profile peaked 34% down) hung on the camera ray at
-  26 m, 760x110 px, centred 16 px below the average tree foot row, ramp 0 until f36 -> 1 at f42.
-  Multiply because the band also covers dark fir and must never add light.
-- Fields (12-sample stills): f36 738-750 (213.1,190.8,203.0) sd3.5 vs (211,192,208); f36 930-990
-  (222.5,200.4,209.5) sd3.1 vs (222,194,205); f44 738-750 (191.6,172.3,192.2) sd18.9 vs
-  (183,169,192) sd10; f44 930-990 (218.1,196.8,208.3) sd3.6 vs (210,187,202). All within 14;
-  the front spread 3.1-4.0 is inside 2-5 (f40 3.0, f49 4.0 too).
-- Sheets: out/t92b/final-full.jpg (side 0.5, f32/f36/f40/f44/f49), final-crop-1.jpg (stack 1.0,
-  box 0,650,720,1000, f32/f36/f40), final-crop-2.jpg (f44/f49) - no white band, no glow round
-  boots and board, no grains over them at any of the five. The round dots on the remake's snow
-  are the effects crumb pools (s431 gotcha), not glitter.
-- Identity: f0/f14/f31/f50 byte-identical between a worktree at 1e7bcc4 and the current tree
-  (12 samples both). The worktree needs `ln -s ../../reference reference` inside it or the tool
-  refuses to start.
-- check 69/69 with the same PASS set as the session-start base (out/check-t92b-s431-base.log);
-  only internals of PASS lines moved (cloth boots #404575 -> #3e4475, snow x1.34 -> x1.36,
-  streaks S02 0.81 -> 0.84, touch f32 4 -> 6), all from the oval removal / the band, every line
-  still inside its limit.
+What is coded (all in the model of frames 50 to 525 only; frames 0-49 untouched):
 
-## Next step
+- **src/models/capybara.js**
+  - `soleDarkMat` = mat("#241a1a", 0.9) (was #1b1c22). Its per-frame x .35 in S13/S15 lives in
+    main.js applyRiderT74 off `userData.t74.color` (saved at init after shadefill).
+  - `padBand(z0, tA, tB)` replaces `strapBand`: an elliptical section (half width .0122 across the
+    boot, .007 proud, inner half hidden inside) swept over the arc [tA,tB]x pi, 24 steps x 10
+    round, ends rounding over 34 % (ss01 taper), material strapMat. Two straps at z .052 and .084,
+    each TWO pads (arcs .215-.488 and .512-.785); no buckles.
+  - Shaft and collar: CylinderGeometry(.068,.072,.088,48) and TorusGeometry(.062,.013,12,48), both
+    in `shortUpMat` (the shoe's blue + cloth + per-shot T74 factors now ride them too).
+  - `gCap` (white toe) rebuilt: a chain from z .010 (interpolated hw) round the tip (0,.1385) and
+    back down the left side; plan normals away from (0,.02); top edge yTop(z) = min(.034,
+    .014+.046*(z/.136)^1.5); five height rows f = 0/.35/.75/.93/1 with plan offsets .0035/.0052/
+    .0056/.0036/-.002; one `tubeRings` strip, outward winding (rows ascending y, chain right->tip->
+    left gives (a,c,b) outward - same as the boot lofts).
+  - `gPad` (white ankle pad): custom sweep, ring radius .0710, tube .0165, arc 2.1 rad centred on
+    +z (phi from -1.05 to +1.05 measured from +z), 24x12, round ends = two spheres r .0165 at the
+    arc ends, in a group tilted rotation.x = .12 at (0, .082, -.036); material capMat.
+  - `bgOuter.userData.variants` gains `pad: collect(gPad)`; `setBootStyle(rider, tall, cap, pipe,
+    ankle)` writes the pad flags too.
+  - `legs3`: per side a holder group (child of body, hidden by default) with a 44-row x 48-round
+    BufferGeometry tube in `pantsMat` (frustumCulled = false - positions are rewritten per frame)
+    plus a SphereGeometry(.0575, 36, 24) ball. `body.userData.legs` now ends with legs3.L, legs3.R
+    (the FEET gate reads that list). makeCapybara returns `legs3`.
+  - `bridgeLegs3(rider, useBase, lean, thick, shaftK)` (exported, after bridgeLegs): hips at
+    +-0.046 along the boot line, height hy = HIP_Y + s*(-0.013 + 0.03*leanU/w) (s, w = torso
+    scale; leanU = root.userData.lean) - the jacket's own frame at .212 with the shear's lift;
+    aim = boot.localToWorld(0, .168 - .046*lean - .088*(1-shaftK), -0.004); the tube is rebuilt at
+    the TRUE length L (rows d = L*i/43 from the lower end, y = d - L, radius leg3R(min(d,.480)) x
+    widthF, the last .050 closing sqrt(1-u^2) from leg3R(capStart)); widthF = (.88 + .12*ss01((
+    stretch-.30)/.35)) * thick with stretch = max(.12, L/LEG_LEN); ball at (0,-L,0); no tuck, no
+    length cap; the seat scale is written from meanSy as before; ud.tuck = 0. LEG3_CURVE =
+    smoothCurve(LEG3_PTS, 97, 0, 0.480) over the task's (d, r) table; leg3R interpolates it.
+- **src/main.js**
+  - imports bridgeLegs3. `t74ShaftK`: .55 in 346-360 and 418-454, 1 in 361-413, .78 otherwise.
+  - `T74_BOOT_F.S13` = [1.15, 1.10, 0.70] (was .70,.85,1.0).
+  - `t74LineOn(id, tf)` replaces the T74_LINE set: S03/S08/S09/S14 true; S10 except 330-345; S12
+    before 418; S15 up to 508; else false (factor 0.06 as before). `t95cCapOn(tf)`: 340-343,
+    346-348, 418-454, 464-508. `t95cAnkleOn(tf)`: cap or 393-417. setBootStyle gets both.
+  - applyRiderT74 also writes bootMats.dark = t74 base x .35 in S13/S15.
+  - T91c block: legs3.L/R visible = !j2on. The two bridgeLegs calls are gated: tf >= 50 ->
+    bridgeLegs3(rider, false/true, lean, thick, shaftK), else bridgeLegs as before (frames 0-49
+    byte-identical path).
 
-T95c (trousers and boots, the third part of the rider) is next - T96/T96b/T97/T98 all sit behind
-it. Its block in .ai/tasks.md carries items 1-5 (hips inside the hem, puffy trouser outline by
-true distance, one blue boot with oval strap pads, the white toe and ankle pad windows, shaft
-height factors). The leg/boot geometry lives in capybara.js + body2.js (makeLeg2/makeBoot2/
-trouserPaint/placeLegs2, gotcha s412) and the pose bridge in main.js applyShot (gotchas
-s416/s419/s420); f10/f20 (tf < 32) show the OLD legs, so a variant gate or per-frame drivers like
-T95a's head gate (gotcha s427: headNew gated at tf>=50) is the pattern. Start by running the
-session-start check once, then reading reference/frames of the Done-when list and the T95a sheet
-recipe (out/t95a-sheet.py) for the hem-to-board crops.
+## Next step (in order)
+
+1. `node tools/film.mjs check > out/check-t95c-s433.log 2>&1; tail -3 ...` (timeout 240) - the base
+   is out/check-t95c-base.log (69/69). Expect the gates feet/joined/build/rightside/stay to move:
+   read every changed line against the base before touching anything else.
+2. Debug the f84 droop (out/t95c/new-0084-legs.jpg vs reference/frames/084.jpg crop
+   out/t95c/ref-084-legs2.jpg): probe with eval where the leg ball and tube lower end land in world
+   (`window.__rig.rider.legs3.L`, holder position/quaternion, ball.position, boot matrixWorld) and
+   where the boot collar top is; the ball (r .0575) centred at the aim point likely stands proud of
+   the instep because the aim is LOW (shaftK .78 -> aimY .1486) and/or the tube axis leans forward.
+   Candidates: raise the aim back toward the collar (the task's formula is the spec - check the
+   ball radius vs the collar height first), or let the ball sit deeper (the old ball was .0565 at
+   the tube end inside a shaft whose collar was at .134; at .78 the collar is ~.115). Do not "fix"
+   by editing the task's numbers without measuring first.
+3. Then the puffy outline: at f84 the tube reads as ONE smooth mass, not two legs with a knee
+   bulge - check L per frame (eval leg3R + stretch), the widthF, and whether the hem discard
+   (pantsMat clip, body-space y > .185 box) cuts too much of the bulge; compare with
+   out/t95c/ref-084-legs2.jpg (thickest at the knee, two legs, dark gap between).
+4. Then the Done-when sheets: 31 frames (f57 ... f507, list in the task) hem-to-board crops >= 400 px
+   (the recipe: out/t95a-sheet.py is head-only; write a small legs sheet like out/t95c/ref-*.jpg
+   pairs), plus every frame of f340-f361 and f392-f418 as small pictures (nothing jumps), plus
+   f10/f20/f36/f44 pixel-identical to 8cd250a (worktree recipe, needs `ln -s ../../reference
+   reference` inside the worktree), plus the full check 69/69.
+5. Tick T95c, rewrite this handoff, commit, task_complete.
+
+Reference pictures already on disk: out/t95c/ref-084-legs2.jpg (the design target: puffy cream
+down trousers out of both sides of the hem, one-blue boots, two pale oval pads per strap, dark
+sole), ref-396-legs.jpg (white ankle ring at f396), ref-507-legs.jpg (white toe down to the board
+at f507), ref-347-legs.jpg (spin), ref-full-*.jpg. Remake crops: out/t95c/new-*.jpg (re-render the
+stills first - gotcha s377).
 
 ## Carry-forward gotchas (still apply)
 
+- **s433: bridgeLegs3 replaces bridgeLegs at tf>=50 for BOTH calls; the old bridge's tuck (body
+  position.y) must NOT run at tf>=50 - it is gated in main.js. Frames 0-49 keep the old path.**
+- **s433: the legs3 tube geometry is rewritten per frame (positions + computeVertexNormals); keep
+  frustumCulled = false and remember paintMat is NOT the material here - pantsMat (clipped in
+  body space above y .185 inside |x|<.15,|z|<.128).**
+- **s433: the FEET gate traverses body.userData.legs - the new tubes must stay in that list or the
+  gate measures nothing.**
 - **s432: degenerating the S02 bleed band (scale 1e-6) while its ramp is 0 makes `stay` count its
   first full-size frame (f37) as a mid-shot appearance - stay FAILED. Keep the plane at full size
   from the shot's first frame with its neutral M = 1 canvas; it passes.**
@@ -60,9 +109,9 @@ recipe (out/t95a-sheet.py) for the hem-to-board crops.
 - **s431: the s424 gotcha "do not restore .05 + .30 r^5" is OVERRIDDEN by T92b (measured in the
   original: .60 + .50 was the bug). The pipeline lesson stays: per-grain strength .05-.35 reads
   +1-5/255, so DENSITY is the dial (N = 14000), not strength.**
-- **s431: SHADE_BLOBS.S02 carries 8 ovals again (the T92b tree-base oval is gone); SHADE_MAX is
-  16 and the grain shader in snow.js reads only the first 8 - bump the shader arrays if a new
-  oval ever sits where grains live (grains at z -0.7..-5.5).**
+- **s431: SHADE_BLOBS.S02 carries 8 ovals; SHADE_MAX is 16 and the grain shader in snow.js reads
+  only the first 8 - bump the shader arrays if a new oval ever sits where grains live (grains at
+  z -0.7..-5.5).**
 - **s431: the ~8 soft dots that stay on the snow in front of the board with grains hidden are
   the effects system (crumb/spray pools), not glitter; the clumps at the boot/sole junctions
   match the original's snow-on-deck. Do not chase them as glitter.**
@@ -76,8 +125,10 @@ recipe (out/t95a-sheet.py) for the hem-to-board crops.
   new head geometry must be added after the HEAD_LIFT box measurement (or hung outside headIn);
   the custom walks (centreLocal, headVerts, the tool's MEASURE) DO skip invisible chains.**
 - **s429: head-box probes: `window.__rig = { modules, rider }`, `window.__dbg.THREE` exists
-  (`__dbg` is also the error-log array). Project with view-space first: skip `v.z > -cam.near`
-  and non-finite results, else a vertex at the camera plane yields +-Infinity and JSON null.**
+  (`__dbg` is also the error-log array - but it is an OBJECT, not an array, s433: use
+  JSON.stringify(Object.entries(...)) or the tool's own error report). Project with view-space
+  first: skip `v.z > -cam.near` and non-finite results, else a vertex at the camera plane yields
+  +-Infinity and JSON null.**
 - **s429: T95a sheets: out/t95a-sheet.py OUT fNN [fNN] reads the head boxes typed in BOXES (from
   out/t95a-headbox.js); head >= 500 px; original above remake. Still images 12 samples.**
 - **s428: `compare <frames> --zoom rider` writes shots/compare/Sxx-rider-N.jpg (or
@@ -94,9 +145,9 @@ recipe (out/t95a-sheet.py) for the hem-to-board crops.
 - **s426: the old strings' uColor is (1,.68,.46)x2.4 (warm gold); do not revert to the x3.0
   (1,.84,.80) white - it sat on the ACES shoulder. Stills are 4-digit shots/still/NNNN.jpg,
   reference frames 3-digit NNN.jpg; out/t92-sheet.py wants f-PREFIXED frame args.**
-- **s425: the T42 band's tail collapse makes zero-area triangles; the card interpolates the varyings
-  BEYOND their corners - every corner input must be clamped in the fragment (main.js T94 block).
-  The pre-bloom sweep probe is out/t94-ball.js (film.accum exposed, half-float decoded;
+- **s425: the T42 band's tail collapse makes zero-area triangles; the card interpolates the
+  varyings BEYOND their corners - every corner input must be clamped in the fragment (main.js T94
+  block). The pre-bloom sweep probe is out/t94-ball.js (film.accum exposed, half-float decoded;
   y from the BOTTOM).**
 - **s425: the lights-list flag-0 lights sit on the 79 string points (+2 px y); flag-1 = 115 new
   blur-only lights. k = (tf-634)/4 for the handover; the ribbons/beads keep kb = (tf-634)/6.**
@@ -231,19 +282,12 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- **s432: out/t92b-probe1..6.js (the visible-chain raycast stack at the S02 field; probe6 also
-  prints each s0102 tree's foot row per frame), out/t92b/final-full.jpg + final-crop-1/2.jpg
-  (the five Done-when sheets), out/t92b/pre/ (the step-5 stills, byte-identical to final),
-  out/check-t92b-s432-final2.log (69/69), out/check-t92b-s432.log / -s432-final.log (the stay
-  fail of the degenerate band, kept as the warning).**
-- **s431: out/t92b/ (s36-mid-v4.png, s36-board-v4.png, s44-band.png, o-band-frames.png,
-  *-nograin.png), out/still-t92b-v1..v5-*.log, out/check-t92b-s431-base.log / -s431.log
-  (69/69). The grain shader lives in src/snow.js between the "T92/T92b" comment and
-  `const grains = new THREE.Points(...)`; the density dial is `const GRAINS = 14000`. The
-  bleed band lives in src/s0102bg.js (BAND_STOPS / BAND_C / bandProfile + the S02 branch of
-  place()).**
-- **s430: out/t95a-sheet.py + out/t95a-headbox.js + out/t95a-fNN.png (the 24 Done-when sheets),
-  out/t95a-s430-probe.js (raycast over the visible chain), out/t95a-s430-285-crop.png.**
+- **s433: out/t95c/ref-*.jpg (the original's legs/boots crops: 084 the design target, 347, 396,
+  441, 480, 507, 111, 057), new-*.jpg (the remake's first stills, FAULTY - keep for the A/B),
+  ref-full-*.jpg, ref-084-grid.jpg; out/check-t95c-base.log (the 69/69 base).**
+- **s432: out/t92b-probe1..6.js, out/t92b/final-full.jpg + final-crop-1/2.jpg, out/check-t92b-s432-final2.log.**
+- **s431: out/t92b/ (s36-mid-v4.png, s44-band.png, *-nograin.png), out/check-t92b-s431-base.log.**
+- **s430: out/t95a-sheet.py + out/t95a-headbox.js + out/t95a-fNN.png (the 24 head sheets).**
 - **s428: out/t95-s428-hem-0399.png / -0402.png, shots/compare/b2-* b3-* b4-* a1-* S12-rider-*.jpg,
   out/t94-ball.js (pre-bloom sweep).**
 - Probe recipe: `node tools/film.mjs eval "$(cat out/x.js)" --t f36` (seek is ASYNC, await it;
