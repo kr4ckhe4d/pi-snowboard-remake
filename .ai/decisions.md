@@ -8248,3 +8248,39 @@ original's sun-lit ball, colour gate 7.1 passes.
 - f516: the ORIGINAL's key 516 carries no head/body box (board only) - the head is out of picture
   in both films; the Done-when "head >= 500 px" cannot apply there, the sheet shows the right-edge
   strip instead. f496 the remake's head clips the left edge; sheet box overridden.
+
+## s430 (T95a finished: the 20 remaining Done-when sheets looked at)
+
+- All 20 sheets (f118-f516) opened with the read tool; per sheet the three most visible differences
+  were named and mapped to an owner. f118 milky veil + wide rim / crisp T outline / frontal yaw vs
+  the original's three-quarter (pose); f127 head large in frame (rider scale) / milky veil / ear
+  hollow a flat dark disc vs the original's soft shadow; f142 milky veil / cyan ring glow / frontal
+  yaw; f150 milky veil / ring glow / face saturation; f166 milky veil / T relief from the side /
+  ear interior tone; f178 dark zone right of muzzle / milky veil / ring glow; f225 dark zone / tuft
+  reads 2 prongs vs 3 (T07 hood parts, not the six items) / milky veil; f236 dark zone / head scale
+  / milky veil; f285 dark zone / milky veil / ring glow; f312 dark zone on the muzzle's right /
+  milky veil + rim / head scale; f334 ear hollow tone / milky veil / head scale; f354 muzzle in
+  shadow (lighting) / lens rim glow / sleeve stripes on the raised arm (T95b spec, kept); f372 dark
+  zone / milky veil / ear hollow; f396 dark zone / milky veil / head scale; f458 glow track
+  (T14/T45) / milky veil / face colour; f468 contact-shade streak on the cheek / face saturation /
+  milky veil; f480 hood-top seam (pre-existing hood geometry) / T crisp / face colour; f496 head
+  clips the left edge (known); f507 happy arches fatter (spec item 4) / milky veil + glow / dark
+  zone softer; f516 head out of picture in both films (known). None of these is owned by the six
+  head items except the dark-zone read, chased below.
+- The dark crescent hugging one side of the muzzle (f178/f225/f236/f285/f312/f372/f396/f468/f507):
+  chased at full resolution. Raycast probe at f285: the band's pixels hit face2 (vc 7081) and
+  muzzle2 (vc 15805), so both meshes contribute there. A/B render at f285 with the contact shade
+  zeroed (`cm = 0.00`): row y620 x300-350 (147,77,67)/(123,62,57)/(47,5,15)/(167,98,82)/(128,68,60)/
+  (97,49,49) vs with the shade (147,77,67)/(123,62,57)/(48,4,17)/(151,85,69)/(122,63,57)/(96,48,48)
+  - at most 16/255 from the shade, and the near-black stem groove (47,5,15) is there either way.
+  The original at the same rows (reference/frames/285.jpg y620, x310-360) is (101,42,44)/(109,53,54)/
+  (106,51,57)/(100,47,57)/(131,73,71)/(121,58,49): it darkens AT the silhouette too, in a wider,
+  more uniform zone. Verdict: the read is the original's own muzzle-side shading + the accepted
+  s429 T-relief residual (the pressed stem's groove walls read near-black at strong yaw), not a
+  fault of the contact shade or the new muzzle. The 1.85x fade widening tried on the way was
+  REVERTED (the A/B shows it moves <= 16/255; the task's 1.34x stands); capybara.js is byte-
+  identical to the s429 state afterwards (git diff empty), so the f10/f20/f36/f44 identity proof
+  and every sheet read carry over unchanged.
+- T95a ticked [x]: the Done-when's 24 sheets all looked at, muzzle smaller/higher with the T under
+  the goggles and the eyes whole on the face at every one, f10/f20/f36/f44 identical to e97d23b
+  (s429 worktree proof, code unchanged since), check 69/69 at session start and end.
