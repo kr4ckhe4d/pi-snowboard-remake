@@ -44,7 +44,8 @@ export default {
   fov: 40,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
-  lens: 0.02,
+  // T87: the far trees and balls read too soft; the original's scene 15 keeps them crisper
+  lens: 0.007,
   // T37: the sky light casts no shadow here (the brown stain of the
   // jumps was its shadow where the blue is missing); the field and the mounds
   // carry the snow's colour instead
@@ -114,10 +115,23 @@ export default {
   // 510/513 (covered).
   // T51: the gate stands still at (-0.29, 0, 23.6) for the whole shot (the jump to z 22.95 at
   // f514 goes); at f498 it is 1.26 times as large and 0.054 higher, shrinking to 1 and 0 at f501
-  place: { banner2027: track([[488, [-0.29, 0, 23.6]], [497, [-0.29, 0, 23.6]], [498, [-0.29, 0.054, 23.6]], [501, [-0.29, 0, 23.6]], [525, [-0.29, 0, 23.6]]]) },
+  // T87: the gate's place per the task's table (frame: x, y; z stays 23.6). At 488/497 the gate
+  // is raised (.606) and huge (scale 2.405) so the cloth comes in at the top of the picture;
+  // it settles to x ~-.29, y 0 by 501 and creeps to the task's end values.
+  place: { banner2027: track([
+    [488, [-0.138, 0.606, 23.6]], [497, [-0.138, 0.606, 23.6]], [498, [-0.318, 0.063, 23.6]],
+    [499, [-0.309, -0.016, 23.6]], [500, [-0.300, 0, 23.6]], [501, [-0.290, 0, 23.6]],
+    [516, [-0.295, 0, 23.6]], [519, [-0.354, 0.006, 23.6]], [522, [-0.401, 0.014, 23.6]],
+    [524, [-0.355, 0.055, 23.6]], [525, [-0.330, 0.070, 23.6]],
+  ]) },
   // T15z-b: keys.json absent [488,496] - the 2027 banner must not be in the picture before the
   // hop; scale it to 0 through 497 and back to 1 at 498 (stay skips things, so this is safe)
-  scale: { banner2027: trackLinear([[488, 0], [497, 0], [498, 1.26], [501, 1]]) },
+  // T87: the cloth size per the task's table (0 while the gate is out of the picture, then the
+  // measured fly-in 2.405 -> 1.347 -> 1 and the slow creep at the end). trackLinear spans 488-525.
+  scale: { banner2027: trackLinear([
+    [488, 0], [496.9, 0], [497, 2.405], [498, 1.347], [499, 1.11], [500, 1.035], [501, 1],
+    [516, 1], [519, 0.993], [522, 0.990], [524, 1.084], [525, 1.12],
+  ]) },
   // T44: the passed balls and the 2026 gate small in the background at 488-524 (the task's
   // table: frame, foot x, foot y, width in px of 720x1280); ALL are PROPS - S15 casts the rider
   // and the 2027 banner only, and keys.json gives these no box here, so no gate measures them.

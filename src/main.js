@@ -1354,11 +1354,14 @@ function applyGlow(t) {
         // T14b: the banner digits are a MeshStandardMaterial (gold, lit by the sun) so the colour
         // alone cannot make them glow; drive their emissive with the glow so they light up like
         // the other names (the flat glyph materials are already over-driven above 1).
-        if (L.mat.emissive) L.mat.emissive.copy(L.lit).multiplyScalar(0.7 * g);
+        // T87: the 2027 digits light with only a NARROW glow - less emissive drive and a fainter
+        // halo than the other names, so the wide yellow haze is gone
+        const narrow = name === "banner2027";
+        if (L.mat.emissive) L.mat.emissive.copy(L.lit).multiplyScalar((narrow ? 0.35 : 0.7) * g);
         // T14b: a strong uniform halo sprite washed the card/brim and flattened the letters' local
         // contrast; the bloom of the over-driven glyphs is the localized glow of the original, so
         // the sprite stays a faint warm breath rather than a veil over the whole label.
-        L.halo.material.opacity = 0.1 * g;
+        L.halo.material.opacity = (narrow ? 0.04 : 0.1) * g;
         const slot = labelSlots[GLOW_NAMES.indexOf(name)];
         slot.g = g;
         L.mesh.getWorldPosition(slot.pos);
@@ -1658,8 +1661,21 @@ function applyShot(mod, t) {
         g.traverse(o => { if (o.userData.plainHide) o.visible = true; });
         ex.traverse(o => { if (o.userData.mound) o.visible = true; });
         for (const o of ex.children) {
-          if (o.userData.ball) o.position.set(0.80 * o.userData.ball, 1.625, -0.03);
-          else if (!o.userData.mound) o.scale.set(1, 1, 1);
+          if (o.userData.ball) {
+            // T87: scene 15 only - balls 1.16x at |x| .845 y 1.645, polished brass
+            o.position.set((s15 ? 0.845 : 0.80) * o.userData.ball, s15 ? 1.645 : 1.625, -0.03);
+            o.scale.setScalar(s15 ? 1.16 : 1);
+            const bm = o.material;
+            if (s15) { bm.color.set("#a89878"); bm.metalness = 1; bm.roughness = 0.34; }
+            else { bm.color.set("#c99b7e"); bm.metalness = 0.4; bm.roughness = 0.35; }
+          } else if (o.userData.foot) {
+            // T87: the small crimson foot under each ball, scene 15 only
+            o.visible = s15;
+            o.position.set(0.845 * o.userData.foot, 1.583, -0.03);
+          } else if (!o.userData.mound) {
+            // T87: posts 1.12x as thick in scene 15
+            o.scale.set(s15 ? 1.12 : 1, 1, s15 ? 1.12 : 1);
+          }
         }
         if (m.userData.fillEm) m.emissive.copy(m.userData.fillEm);
         m.emissiveIntensity = 1;
@@ -1670,14 +1686,22 @@ function applyShot(mod, t) {
           if (!pm.userData.t51Base) pm.userData.t51Base = pm.color.clone();
           pm.color.copy(s15 ? T51_POST : pm.userData.t51Base);
         }
-        g.traverse(o => { if (o.userData.edgeLine) o.visible = !s15; });
+        // T87: the cords replace the old gold lines in every shot (hidden on the map only)
         const L51 = g.userData.label;
-        if (L51) L51.unlit.set(s15 ? "#98867c" : "#d6a793");
+        if (L51) {
+          if (s15) { L51.unlit.set("#ffffff"); L51.lit.setRGB(1.5, 1.17, 0.47); }
+          else { L51.unlit.set("#d6a793"); L51.lit.set("#ffcf80"); }
+        }
       }
       if (g.userData.digits) {
-        g.userData.digits.scale.setScalar(tk(s15 ? 1.28 : mod.digitScale, 1));
-        g.userData.digits.material.roughness = map || s15 ? 0.8 : 0.45;
-        g.userData.digits.material.metalness = map || s15 ? 0 : 0.2;
+        const dm = g.userData.digits;
+        dm.scale.setScalar(tk(s15 ? 1.28 : mod.digitScale, 1));
+        dm.material.roughness = map || s15 ? 0.8 : 0.45;
+        dm.material.metalness = map || s15 ? 0 : 0.2;
+        // T87: scene 15 digits are flat painted (no bump); elsewhere the bevelled gold
+        if (s15) { dm.material.map = dm.userData.paint; dm.material.bumpMap = null; }
+        else { dm.material.map = dm.userData.bevel; dm.material.bumpMap = dm.userData.bevel; dm.material.bumpScale = 0.7; }
+        dm.material.needsUpdate = true;
       }
     }
     if (extras.wreath) extras.wreath.visible = cast.has("wreath") && !map;
