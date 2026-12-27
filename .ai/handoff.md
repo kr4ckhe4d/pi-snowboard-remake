@@ -1,48 +1,84 @@
 # Handoff
 
-## Current state (session 428 end)
+## Current state (session 429 end)
 
-**T95b is DONE and verified** (ticked [x] with a NOTE). No src code changed this session - the
-work was the verification the previous session left:
+**T95a is PARTIAL ([~]).** All six head items (muzzle, face, goggles, eyes, ears, headphones) are
+coded in `src/models/capybara.js` + `src/main.js` as per-frame VARIANTS:
 
-1. All 24 Done-when frames looked at on `compare --zoom rider` sheets: f58 f66 f84 f104 f118
-   f127 (batch 1, overwritten but seen), f142 f150 f166 f178 f225 f236 (shots/compare/b2-1.jpg,
-   b2-2.jpg), f285 f312 f334 f354 f372 f396 (b3-1.jpg, b3-2.jpg), f458 f468 f480 f496 f507 f516
-   (b4-1.jpg, b4-2.jpg), plus `compare S12 --zoom rider` (S12-rider-1.jpg) and the fresh 12-sample
-   stills f399/f402 cropped 2x (out/t95-s428-hem-0399.png, -0402.png) and the f470 still beside
-   reference/frames/470.jpg. What the sheets show: smooth puffed sleeves with no tubes, seam-less
-   jacket with the plain zip band + middle line running to the hem edge, pocket lines, slim
-   six-arm flakes, the tip print on the S11/S14 decks, the pale wall line ONLY along the upper
-   edge (f312/f372/f396/f480/f516), the hem lining dark blue-black (not brown), the S14 roll
-   falling away (f468 none, f470 faint = the table's .30, f480+ none). Nothing needed a fix.
-2. **f10/f20/f36/f44 pixel-identical to the baseline c0c7e98**: worktree recipe (gotcha s417),
-   `--samples 12` in both trees, PIL max diff 0 on all four frames.
-3. `node tools/film.mjs check` 69/69 twice: out/check-t95-s428-base.log (session start) and
-   out/check-t95-s428.log (end). The worktree was removed (`git worktree remove out/wt9b --force`).
+- New parts live in a `headNew` group under `headIn`, added AFTER the HEAD_LIFT `Box3.setFromObject`
+  measurement (three r187's `expandByObject` does NOT skip invisible nodes) and BEFORE the
+  `centreLocal`/`headVerts` caches (those walks DO skip invisible nodes), `visible = false` at build.
+- `head.userData.t95a = { group: headNew, old: [muzzle, face, gRimHolder, spark, ...earsOld, ...hpOld],
+  spark2, eyeDash2, eyeArch2 }`. applyShot (main.js, after the h2on block) sets
+  `group.visible = !h2on && hNew` (`hNew = tf >= 50 - 1e-6`), each old mesh `!h2on && !hNew`,
+  spark2 on f49-134, dash2/arch2 on the arches gate (502-525); the old spark/dash/arch lines got
+  `&& !hNew`.
+- applyRiderT73 drives a SECOND face: `rider.face2.geometry.userData {wb, ws, cm}` - visor line
+  `1 - sm(0.001, 0.014, d)` at strength .30 (old face keeps .003-.010 at .42) plus the contact
+  shade `cm` (stored already scaled by .30; driver multiplies `1 - cm`).
+- Muzzle2: egg x = sign(sx)|sx|^.86 * .0590 * (1 - .14 sy + .10 (1 - sy sy)), y = .100 sy^.94 /
+  -.068 |sy|^.86, z = sz .057, 144x108, at (0, -.070, .168); T = rounded-box SDFs (bar centre
+  -.0215 half .0300 x .0085 corner .004 RAISED .0016; stem -.020..-.108 half .0084->.0062 corner
+  .003 PRESSED .0022; relief smoothing .0015 chosen, not in the task); picture 1024x768 over the
+  FRONT half only (custom uv: u = ph/PI front, mirrored behind), T inside x .84 .80 .82, bell line
+  x .60 .54 .58 width .0016, all x .93, upper half 35%-95% into x 1.55 1.95 1.95 at the top,
+  lower-half rim x .78; own material (noCut, fillT .036, fillCol #744a50), white-based emissive map.
+- Face2: 96x72 on the same egg + the T61 draw-in behind the roll; contact shade from the muzzle
+  outline's radius in the point's direction (gone at 1.34x it, faded over 10%-70% of the face's
+  upper half). Eyes2: flat curved patches - rounded-rect grid (hx .0185, hy .0082, r .0022, tilt
+  s*.21, centre s*.0905/.034) projected onto the face egg and lifted .002 along its normal;
+  arches TorusGeometry(.0180, .0070). Ears2: LatheGeometry through a centripetal Catmull-Rom of
+  the 11 (radius, depth) pairs rotated so depth = ear z, + flat disc r .0196 at depth .0040
+  #2c1815 (own material). Headphones2: shell 48x32, disc 64 sides, ring TorusGeometry(.0405,
+  .0030, 10, 64). Rim2: tube .0013 over 240 segments; spark2: CircleGeometry .0030 scaled
+  (1, 1.3, 1), white opacity .9, renderOrder 3.
+
+Verified this session:
+
+1. f10/f20/f36/f44 pixel-identical to HEAD e97d23b (worktree recipe, `--samples 12` both trees,
+   PIL max diff 0 on all four).
+2. `node tools/film.mjs check` 69/69 (out/check-t95a-s429.log; session start
+   out/check-t95a-s429-base.log). Diffs vs base: `joined` still PASS but now flags 2 of 257 frames
+   under 0.6 (S07 176-200, 0.59 at f176; cap 5) - the new head box narrowed the margin; `skin`
+   closer to the original (muzzle #8f4c43 vs original #8a473f, was #954f48; T #602526 vs #5a2429,
+   was #6e302f); `build` hem-to-head 1.18 (was 1.17). Everything else identical.
+3. Done-when sheets built for all 24 frames: out/t95a-fNN.png (original above remake, head >= 500 px
+   in the cut-out) from out/t95a-sheet.py with the head boxes probed by out/t95a-headbox.js.
+   LOOKED AT: f58, f66, f104, plus f84 (crop out/t95a-h84.png) and the f125 side-by-side
+   (out/t95a-h125.png) and the S03 compare sheets (shots/compare/a1-1.jpg, a1-2.jpg). The muzzle
+   reads smaller/higher with the T right under the goggles, the eyes lie whole on the face, the
+   ears read as cups, nothing new faults. The differences that remain at those frames are
+   pre-existing (see residuals).
 
 ## Next step
 
-**T95a (the head, items 1-6 of the old T95: muzzle, face, goggles, eyes, ears, headphones).**
-headIn is SEEN at f10/f20 (tf < 32), so every change needs per-frame VARIANTS (old geometry for
-tf<32, new for tf>=50, head2 stays for 32-49) or per-frame driver gates - see the note in the
-T95a block. The face vertex-colour driver in applyRiderT73 (rider.face.geometry) and the
-.42->.30 brow change must follow the visible variant; HEAD_LIFT/cHeadOld/vertsOld are measured
-from headIn with the OLD variant visible so f10/f20 keep their pixels; the worktree proof must
-still show f10/f20/f36/f44 pixel-identical. Then the 24 head frames of the T95a Done-when as
-`compare --zoom rider` batches (RENAME moments-rider-* after each batch, gotcha s428), his head
->= 500 px in the cut-outs, and a full check (69/69 now).
+**Look at the other 19 sheets** (out/t95a-f118.png, f127, f142, f150, f166, f178, f225, f236,
+f285, f312, f334, f354, f372, f396, f458, f468, f480, f496, f507, f516 - f516's head is out of
+picture in BOTH films, the sheet shows the right-edge strip; f496's head clips the left edge and
+its sheet box is overridden in t95a-sheet.py). Name the three most visible differences per sheet;
+fix only what T95a's six items own (the residuals below are NOT it); then re-render the touched
+stills, re-run `check` (69/69 now), tick T95a, handoff, commit. If a sheet shows the new muzzle/
+T/eyes/ears wrong (sinking eyes, hard muzzle edge, T in the wrong place), fix capybara.js and
+re-prove f10/f20/f36/f44 identity with the worktree recipe before ticking.
 
 ## Carry-forward gotchas (still apply)
 
-- **s428: `compare <frames> --zoom rider` writes shots/compare/moments-rider-N.jpg and
-  OVERWRITES it on every run - rename after each batch (b2-*/b3-*/b4-* are on disk).**
+- **s429: three r187's `Box3.setFromObject`/`expandByObject` does NOT skip invisible nodes - any
+  new head geometry must be added after the HEAD_LIFT box measurement (or hung outside headIn);
+  the custom walks (centreLocal, headVerts, the tool's MEASURE) DO skip invisible chains.**
+- **s429: head-box probes: `window.__rig = { modules, rider }`, `window.__dbg.THREE` exists
+  (`__dbg` is also the error-log array). Project with view-space first: skip `v.z > -cam.near`
+  and non-finite results, else a vertex at the camera plane yields +-Infinity and JSON null.**
+- **s429: T95a sheets: out/t95a-sheet.py OUT fNN [fNN] reads the head boxes typed in BOXES (from
+  out/t95a-headbox.js); head >= 500 px; original above remake. Still images 12 samples.**
+- **s428: `compare <frames> --zoom rider` writes shots/compare/Sxx-rider-N.jpg (or
+  moments-rider-N.jpg) and OVERWRITES it on every run - rename after each batch (a1-* on disk).**
 - **s428: the worktree identity recipe works with IDENTICAL --samples in both trees (JPEG encode
   is deterministic, max diff 0); the original keeps a teal goggle/hood rim at f470 although
   T73_ROLL is .30 there - the table is the spec, do not raise the glow beyond it.**
-- **s427: the old rider BODY parts (jacketOld, arms, old board slab) are hidden at tf<50, so
-  capybara body changes cannot touch f10/f20/f36/f44; the HEAD (headIn) IS visible at tf<32 -
-  head changes need variants/gates. Sheen on hoodMat/hoodRollMat/jacketMat is written per frame
-  in applyLight, 0 below f50.**
+- **s427: the old rider BODY parts (jacketOld, arms, old board slab) are hidden at tf<50; the HEAD
+  (headIn) IS visible at tf<32 and again at tf>=50 - head changes need the t95a variant gate.
+  Sheen on hoodMat/hoodRollMat/jacketMat is written per frame in applyLight, 0 below f50.**
 - **s427: the old board canvas is flipY=false (canvas row = v*H, v = strip/22); the wall material
   shares the deck canvas (userData.wall) so both maps are set together in setBoardStyle; the hem
   roll front stands at z .1234+.0146 over y .175-.209 - the zip rides it via rollZ.**
@@ -86,7 +122,8 @@ still show f10/f20/f36/f44 pixel-identical. Then the 24 head frames of the T95a 
   NaN and kills the mesh silently.**
 - **s417: f50+ invariance proof recipe: `git worktree add out/wt9b <baseline>`, symlink
   `ln -s ../../reference out/wt9b/reference`, `mkdir -p out/wt9b/shots/still`, same-sample stills
-  in both trees, PIL max-diff, `git worktree remove out/wt9b --force`.**
+  in both trees, PIL max-diff, `git worktree remove out/wt9b --force`. (out/wt95a still exists on
+  disk from this session - remove or reuse.)**
 - **s416: the T91c visibility block in applyShot must stay AFTER the pose block; boots hide per
   MESH and per GROUP; the leg tube's origin is the boot point.**
 - **s414: body.userData.hands must name the VISIBLE variant's mittens; never a material per
@@ -147,16 +184,27 @@ still show f10/f20/f36/f44 pixel-identical. Then the 24 head frames of the T95a 
 - **The `trees`/`forest`/`skyline` gates as in earlier handoffs.**
 - **tools/film.mjs eval takes ONE expression (it wraps the argument in parens): write probes as
   `(async () => { ... })()`. window.__dbg carries scene/camera/THREE/renderer/film for probes;
-  window.__film has seek/objects/rings. A Raycaster over the scene needs `rc.camera = camera`.**
+  window.__film has seek/objects/rings; window.__rig carries {modules, rider}. A Raycaster over
+  the scene needs `rc.camera = camera`.**
 - **out/t92-sheet.py: `python3 out/t92-sheet.py OUT stack|side SCALE [X0 Y0 X1 Y1] f1 f2 ...` -
   original above/left, remake below/right; remake read from shots/still/NNNN.jpg (re-render
   first).**
 
 ## Residuals accepted, not tasks
 
+- s429 -> the headphone ring glows cyan at f58/f66/f125 where the original's cups read unlit
+  silver (ringMat base emissive .25 + the glow track; T95a item 6 changes the ring's THICKNESS
+  only). The goggle lens veil reads milky against the original's near-clear lens and the rim +
+  additive glow band reads wider than the original's thin line (lens alpha .105+.18t is T45/T73).
+  The T relief and its outline line read crisper/stronger than the original's soft groove (the
+  task's numbers implemented as given). Left.
+- s429 -> `joined` flags 2 of 257 frames under 0.6 head-widths (S07 176-200, 0.59 at f176; the
+  gate caps 5 and PASSES) - the new head box narrowed the margin; watch it if the head moves again.
+- s429 -> f516: the head is out of picture in BOTH films (the original's key 516 carries no
+  head/body box, board only); f496: the remake's head clips the left edge. The Done-when's
+  "head >= 500 px" cannot apply at f516; its sheet shows the right-edge strip.
 - s428 -> the original keeps a brighter teal goggle/hood rim at f470 than the remake's spec
-  .30 roll; the f458 hood rim also reads a touch weaker at 1x. The glow SHAPE (hood rim vs goggle
-  rim vs headphone ring) is head/goggles territory = T95a/T14. Left.
+  .30 roll; the f458 hood rim also reads a touch weaker at 1x.
 - s427 -> the old jacket keeps its two drawcords and the zip puller (the task names neither; only
   teeth and the pocket pullers go). The reference f129 shows a toothed zip chain at 1x but the
   task text is the spec: plain band, no teeth.
@@ -184,15 +232,18 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- **out/t95-s428-hem-0399.png / -0402.png** (2x hem crops of fresh 12-sample stills),
-  **out/check-t95-s428-base.log / out/check-t95-s428.log** (69/69), shots/compare/b2-1 b2-2
-  b3-1 b3-2 b4-1 b4-2.jpg + S12-rider-1..3.jpg (Done-when sheets).
-- **out/t95-s427-cuff.png**, **out/check-t95-s427-base.log**, **out/t94-ball.js** (pre-bloom
-  accum sweep), **out/t94-s426-*.png**, **out/t92-glitter-probe.js, out/t92-glitter-foot.js,
-  out/t92-glitter-band.js, out/t92-cloth-probe.js, out/t92-cloth-why.js, out/t92-gate-probe.js,
-  out/t92-sheet.py, out/t92-sundir.js.**
+- **out/t95a-sheet.py + out/t95a-headbox.js + out/t95a-fNN.png** (the 24 Done-when sheets, head
+  boxes typed in BOXES), **out/t95a-h125.png / -h84.png** (2x head side-by-sides),
+  **out/t95a-516.png**, **out/check-t95a-s429-base.log / out/check-t95a-s429.log** (69/69),
+  **out/wt95a/** (worktree at e97d23b - still on disk; remove with `git worktree remove out/wt95a
+  --force` when done with it).
+- **out/t95-s428-hem-0399.png / -0402.png**, **out/check-t95-s428*.log**, shots/compare/b2-* b3-*
+  b4-* a1-* S12-rider-* .jpg, **out/t95-s427-cuff.png**, **out/t94-ball.js**,
+  **out/t92-glitter-*.js, out/t92-cloth-*.js, out/t92-gate-probe.js, out/t92-sheet.py,
+  out/t92-sundir.js.**
 - Probe recipe: `node tools/film.mjs eval "$(cat out/x.js)" --t f36` (seek is ASYNC, await it;
   --t takes SECONDS or fN). `still fN --samples N`, `compare Sxx`, `strip`, `object <name>`,
   `check` ~75 s, timeout 240-400, write out/check-*.log.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
-- reference/keys.json is ONE huge line - use python json. shots/ and reference/frames NOT in git.
+- reference/keys.json is ONE huge line - use python json; keys exist only at measured key frames
+  (58/104/... are NOT keys - probe head boxes instead). shots/ and reference/frames NOT in git.
