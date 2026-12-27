@@ -634,11 +634,14 @@ float ghash(vec2 c) {
       if (ab2 < 1e-9) continue;
       vec2 rel0 = hill - A.xy;
       float t = dot(rel0, ab) / ab2;
-      if (t < 0.0 || t > 1.0) continue;
+      if (t < 0.0 || t > 3.0) continue;
       float hw = A.z * (1.0 - 0.35 * t);
       vec2 rel = rel0 - ab * t;
       float prof = 1.0 - smoothstep(0.65 * hw, 1.3 * hw, length(rel));
-      bestS = max(bestS, A.w * (1.0 - 0.3 * t) * prof);
+      // s454: the task gives k at A and .7 k at B and says nothing past B; a cut at B read as a
+      // hard grey stripe, so the strength fades on over two more strip lengths (untouched inside A..B)
+      float tail = 1.0 - smoothstep(0.0, 2.0, t - 1.0);
+      bestS = max(bestS, A.w * (1.0 - 0.3 * t) * prof * tail);
     }
     if (bestS > 0.0) diffuseColor.rgb *= mix(vec3(1.0), vec3(0.30, 0.37, 0.49), bestS);
   }

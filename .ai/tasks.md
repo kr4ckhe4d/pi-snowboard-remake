@@ -4993,7 +4993,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   the wreath band reads salmon at f333 and the snowman scarf / beanie brim albedos are
   pre-existing; per-shot framing family (wreath reads 1.76x larger at f333, house sign ~27 px
   lower at f459).
-- [~] **T99e The slope of scene 12: a furrow that shows, and shadows under the rider and the things.** (added from outside the loop by Claude, 27 December; measured on the slope's ground plan in the original and tried out. Words and numbers only. After T99d, before T22.)
+- [x] **T99e The slope of scene 12: a furrow that shows, and shadows under the rider and the things.** (added from outside the loop by Claude, 27 December; measured on the slope's ground plan in the original and tried out. Words and numbers only. After T99d, before T22.)
   Look at f410 to f454 beside the original. His track is nearly invisible in ours (at most 13 percent darker than the snow, and gone far away, because `fadeDark` in src/main.js fades it with the distance; the whole band is also 4 percent too light). The things on the slope cast no shadow at all. The rider's own shadow is a pale streak off the tail of the board at a wrong angle, so the board looks as if it hovered: that is the worst of the three, the film must show the board standing on the snow.
   1. The track band (src/hillview.js, src/main.js). TRACK_COLS: -.15, -.075, -.055, -.04, -.022, -.005, .012, .027, .042, .06, .10, .15. TRACK_FAC, every number then times .965 (this takes the light band away):
      A: 1, .985, .88, .72, .56, .47, .46, .56, .85, 1.02, 1, 1.
@@ -5028,6 +5028,15 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   whole f418 f430 f454 - stills are in shots/still/NNNN.jpg, out/t99e-sheet.py rebuilds them),
   then tick. Bisect backups out/t99e-scene.bak.js / -main.bak.js (scene.js already restored from
   the former; main.js debug line removed).
+  NOTE s454 DONE - the rest of the done-when look: rider 407/410/414/418/422/425/429 and whole
+  412/418/424/430/442/454 all looked at (out/t99e-*.jpg, original above). The one thing the sheets
+  showed that the numbers do not dictate was the strip's hard cut at B (a grey stripe end); the
+  strength now fades to 0 over two more strip lengths past B (src/scene.js tail term), untouched
+  inside A..B. The f425 "stray rectangle" is the house's own strip, correctly placed (house left
+  of the crop). Furrow reads as one clear line from gate to rider; all seven things have their
+  blue-grey shadow to the right; the rider's begins under the board, lies right, core 0.60-0.70 of
+  clean snow vs the original's 0.71-0.79. check 69/69 (out/check-t99e-s454.log), S12 colour 3.2,
+  touch 7 with the expected f414, player 60; no solve-snow re-run (strips-only).
   Done when: sheets of the original above yours: whole pictures f412, f418, f424, f430, f442, f454, and pictures 300 pixels wide round the rider f407, f410, f414, f418, f422, f425, f429. The track reads as one clear furrow from the gate down to the rider; every thing has its blue shadow to the right; the rider's shadow begins under the board and lies to its right, as dark as in the original; `check` passes all 69.
 - [ ] **T99f Needle brightness and background blur, scene by scene.** (added from outside the loop by Claude, 27 December; measured in all key frames and tried out. Only numbers change. After T99e, before T22.)
   The needles of the background trees are far too dark in some scenes and too light in others, and in eight scenes the background is much more blurred than in the original.

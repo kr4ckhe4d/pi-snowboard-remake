@@ -8780,3 +8780,14 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
 - The touch gate counts the new rider shadow at f414 as one of its "dark patch BESIDE the board"
   misses (6 -> 7 of 68; cap 0.2*68 = 13.6) - the original HAS a shadow there, so the gate's miss
   list is expected to carry S12 frames now; margin is large.
+- s454 (T99e done): the strip loop cut strength to 0 at t>1, so every strip ended in a hard
+  vertical cut at B that read as a painted grey stripe on the rider sheets. The task gives k at A
+  and .7 k at B and says nothing past B, so the strength now fades to 0 over two more strip
+  lengths past B (smoothstep, C1 at t=1); nothing inside A..B changed, so all typed numbers hold.
+  No solve-snow re-run: strips-only change, same reasoning as s453. Check 69/69, S12 3.2 unchanged.
+- s454: the "stray hard rectangle" at the bottom-left of the f425 rider crop is the HOUSE's own
+  shadow strip, correctly placed (hill -1.88, 20.37, contribution .33); the house itself sits left
+  of the 300 px crop at that frame. Whole-frame stills show house + band together, as at f429.
+  Not a bug; look at the whole frame before calling a band an artifact.
+- s454: task order after T99e follows tasks.md: T99f, T99g, T99h (each "after T99e, before T22"),
+  then T83, T85, and T22 last as the old handoff had it.

@@ -1,75 +1,77 @@
 # Handoff
 
-## Current state (session 453 end)
+## Current state (session 454 end)
 
-**T99e is [~] PARTIAL - the code is all in and check is 69/69; the done-when LOOK is half looked at.**
-What landed (all three parts of the task's numbers, typed as written):
-1. src/hillview.js: TRACK_COLS [-.15,-.075,-.055,-.04,-.022,-.005,.012,.027,.042,.06,.1,.15];
-   TRACK_KIND_AT the task's 34 stops; TRACK_FAC the task's six rows with every number times .965
-   (applied once at module load over the table); TRACK_CRUMB.F .08; TRACK_SHIFT_AT the task's 25
-   stops ("and on" = hold the last value; the curve L = 25.0026 so the tail stops do bite) added to
-   every column in buildTrackData. src/main.js band shader: fadeDark = 1.0 everywhere, vertex cap
-   1.2 -> 1.3.
-2. src/scene.js: THING_SHADE (the seven things' A/B/w/k plus slot 7 for the rider), uThingShadeA/B
-   vec4[8] uniforms, the strip loop inside the uForestOn block (half width w -> .65 w, full to .65,
-   gone at 1.3, smooth between; strength k -> .7 k; max of the strips wins; snow x (.30,.37,.49)).
-   thingShade returned from buildScene and destructured in main.js.
-3. src/main.js: RIDER_SHADE trackLinear([[393,0],[402,0],[406,1],[432,1],[437,0],[454,0]]) (explicit
-   0 keys - trackLinear reads 1 outside its keys); shadowOff extended to (403.5, 437); the rider's
-   strip block AFTER the ground trick (T10b ground, ~line 2141) and the pose block: board bbox
-   centre -> ray from camera.position (t = -cam.y/dir.y, point = camera.position + dir*t) -> ground
-   y 0 -> forestMatrix -> hill; A = +( .03,-.012), B = +(.40,-.075), w .06, k by RIDER_SHADE.
-Two bugs found by bisect and fixed (both were the "floating hard band" at f424 (256-328,319-327)):
-(a) the block first sat right after the pose block, where the board still hangs ~4 m up (the ground
-trick lowers it later) so the ray landed 41 m away; (b) the ray added dir*t to the CENTRE instead of
-to camera.position. Verified at f424: hx hz (-1.458, 20.013), matching an independent recomputation.
-
-Verified: check 69/69 at start (out/check-t99e-base.log) and now (out/check-t99e-wip.log); S12
-colour 3.3 -> 3.2, worst 11.1 unchanged, touch gate 6 -> 7 "dark patch beside the board" misses at
-f414 (cap 13.6 - the original HAS a shadow there, expected), player 60 fps. Rider strip measured at
-f414 along its projected line A(427,648) B(533,630): core (131,125,143)..(151,147,165) = 0.60-0.70
-of the clean snow (217,208,209) against the original's 0.71-0.79 - as dark as the original.
-LOOKED at: out/t99e-whole-412/424/442.jpg (original above), out/t99e-rider-414.jpg, 2x crops
-out/t99e-z2b-424.jpg: shadows right of wreath/rider/house present and blue-grey; the furrow reads as
-a line with a white ridge but thinner than the original's soft wide groove; the wreath/rider strips
-read as thin hard-edged bands where the original's shadows are wide and soft (DoF) - the task's w
-values are what they are; judge whether that reads acceptably on the sheets.
+**T99e is [x] DONE.** All three parts of its numbers are in (s453) and the done-when LOOK is now
+complete (s454): rider 300 px crops f407 f410 f414 f418 f422 f425 f429 and whole pictures f412
+f418 f424 f430 f442 f454, original above / remake below (out/t99e-rider-NNN.jpg,
+out/t99e-whole-NNN.jpg, rebuilt from the 24-sample stills of shots/still/NNNN.jpg). What the look
+added on top of s453:
+1. The strip loop in src/scene.js cut strength to 0 at t>1, so every strip (things AND rider) ended
+   in a hard vertical cut at B that read as a painted grey stripe on the rider sheets. The task
+   gives k at A and .7 k at B and says nothing past B, so the strength now fades to 0 over two
+   more strip lengths past B: `float tail = 1.0 - smoothstep(0.0, 2.0, t - 1.0);` multiplied into
+   bestS, loop cut moved to t > 3.0. Nothing inside A..B changed (tail is exactly 1 there), so all
+   typed numbers hold; C1 continuous at t=1. Measured at f418 y=642: core 132 -> smooth rise to
+   178 by x 490 instead of a step; the plateau beyond is the pre-existing powder shade.
+2. The "stray hard rectangle" bottom-left of the f425 rider crop is the HOUSE's own shadow strip
+   (hill -1.88, 20.37, contribution .33; probe out/t99e-probe10.js with a temporary window.__t99e
+   handle, since removed): the house itself sits left of the 300 px crop at that frame. Whole-frame
+   stills (out/t99e-left-425.jpg) show house + band together, as at f429. Not a bug.
+Look verdict per sheet (three biggest differences each, all in the residuals below): the furrow
+reads as one clear line with a white ridge from the gate down to the rider (thinner and harder
+than the original's soft groove); every thing has its blue-grey shadow to the right (thinner than
+the original's wide DoF-soft band - the task's w values are what they are); the rider's shadow
+begins under the board, lies to its right, core 0.60-0.70 of clean snow against the original's
+0.71-0.79, and now fades out at its tail; per-shot framing families (rider reads larger/closer,
+S12 horizon row inside the picture at some frames, house reads larger) are pre-existing.
+Verified: check 69/69 (out/check-t99e-s454.log), identical lines to the session-start baseline:
+touch 7 of 68 with the expected S12 f414, colour mean 4.6 worst 525 11.1, S12 by-shot colour 3.2
+structure .75 place .5%, player 60 fps. No solve-snow re-run: strips-only change, same reasoning
+as s453 (the field fits snow colour, the strips are a separate multiply; s453 added them without a
+re-solve and S12 colour did not move).
 
 ## Next step (in order)
 
-1. Finish T99e's done-when LOOK: the rider 300 px crops f407 f410 f418 f422 f425 f429 and the whole
-   pictures f418 f430 f454. Stills are already rendered in shots/still/NNNN.jpg (f407,410,412,414,
-   418,422,424,425,429,430,442,454 at 24 samples); `python3 out/t99e-sheet.py rider 1 f407 ...` and
-   `... whole 0.5 f418 ...` rebuild the sheets. Look, name the three biggest differences on each,
-   fix only what the task's numbers do not already dictate, re-render, then tick T99e [x].
-2. If a fix changes S12's snow skin or shade blocks: re-run `SNOW_ONLY=S12 node scripts/solve-snow.mjs`
-   (fast) as the LAST step and re-check. The strips/track themselves did NOT need it (decisions s453).
-3. T83 (mauve rectangle S13 f455-463): re-check first whether it still shows after T96c (stills).
-4. T85 (snow field picture-space placement), then T22 last.
+1. T99f (needle brightness TREE_SHOT third number + `lens` per shot in src/shots - typed numbers
+   only). Then T99g, T99h (each "after T99e, before T22"), then T83 (mauve rectangle S13 f455-463:
+   re-check first whether it still shows after T96c, on the stills), T85 (snow field picture-space
+   placement), and T22 last. Decided in s454: follow tasks.md order for the T99f-h blocks; the old
+   handoff's "T83 next" skipped them.
+2. If a fix changes S12's snow skin or the slope-shade table (slopeshadedata.js): re-run
+   `SNOW_ONLY=S12 node scripts/solve-snow.mjs` as the LAST step and re-check. The S12 strips/track
+   did NOT need it (s453, s454).
 
 ## Carry-forward gotchas (still apply)
 
+- **s454: the ground shader's uniforms (uForestH, uThingShadeA/B) live in the COMPILED program
+  (onBeforeCompile), not on material.uniforms - a traverse for them finds nothing. To probe them,
+  add a temporary `window.__tX = { forest, thingShade }` next to the __dbg assignment in main.js
+  and remove it before committing.**
+- **s454: before calling a dark band on the snow an artifact, look at the WHOLE frame: at f425 the
+  house is left of the 300 px rider crop while its shadow strip is inside it.**
+- **s454: the strip tail fade (two strip lengths past B) lives in the src/scene.js shader loop; do
+  not revert to `t > 1.0 continue` - the hard cut at B reads as a grey stripe.**
 - **s453: in applyShot the board's world matrix is only final AFTER the ground trick (T10b ground,
   ~line 2141) - anything reading the board's placed place (shadows, rays, contact) must sit below
   it; and a ray from the camera is point = camera.position + dir * t, never centre + dir * t.**
-- **s453: the touch gate's "dark patch BESIDE the board" list now carries S12 f414 (and will carry
-  other S12 rider-shadow frames if it trips again) - the original has a shadow there; cap 13.6,
-  currently 7. Do not "fix" the gate miss by weakening the rider shadow.**
+- **s453: the touch gate's "dark patch BESIDE the board" list carries S12 f414 (and will carry
+  other S12 rider-shadow frames if it trips again) - the original has a shadow there; 7 of 68,
+  cap 13.6. Do not "fix" the gate miss by weakening the rider shadow.**
 - **s452: T99d's lit colours are the withLabel `lit` argument AS WRITTEN (applyGlow multiplies by
-  1 + 1.4 g, so final = x2.4); the "pass L/2.4" rule below applies only when L is a wanted FINAL
-  linear colour. house.js draws its sign text in NAME (#f3dfc0), not white - the lit letters are
-  NAME-tinted and the task's house-blue ~199 relaxation assumes that tint; do NOT whiten the
-  texture.**
-- **s452: letter-interior measurement for a done-when like T99d's uses an absolute bright-pixel
-  mask (R>245, G>235, B>210; house B>195) on BOTH films; the check gate's L* high-pass mask includes
-  stroke edges and background texture and misreads warm letters on dark/printed grounds.**
+  1 + 1.4 g, so final = x2.4); the "pass L/2.4" rule applies only when L is a wanted FINAL linear
+  colour. house.js draws its sign text in NAME (#f3dfc0), not white - the task's house-blue ~199
+  relaxation assumes that tint; do NOT whiten the texture.**
+- **s452: letter-interior measurement for a done-when uses an absolute bright-pixel mask (R>245,
+  G>235, B>210; house B>195) on BOTH films; the check gate's L* high-pass mask includes stroke
+  edges and background texture and misreads warm letters on dark/printed grounds.**
 - **s452: withLabel's 5th argument `quiet` zeroes the halo sprite and skips the shared labelLight
   (gift/stocking). The sparkle grains orbit 0.16-0.36 m from the label - outside a 5 px card ring;
   do not zero the sparkles for quiet labels.**
-- **s449/s448: external processes keep adding task blocks on top of HEAD WHILE a session runs (four
-  landed during s453: T99e..T99h). Before committing .ai/tasks.md run `git log --oneline | head -3`;
-  if HEAD moved past your session-start commit, re-read tasks.md from the new HEAD and apply your
-  tick on top - a stale working copy deletes the new blocks.**
+- **s449/s448: external processes keep adding task blocks on top of HEAD WHILE a session runs.
+  Before committing .ai/tasks.md run `git log --oneline | head -3`; if HEAD moved past your
+  session-start commit, re-read tasks.md from the new HEAD and apply your tick on top - a stale
+  working copy deletes the new blocks.**
 - **s451: after splicing/replacing a whole geometry function, PROBE the geometry before judging a
   render: `node tools/film.mjs eval "(async()=>{const m=await import('/src/models/tree.js'); ...})()"
   with bbox/vertex counts per part.**
@@ -191,10 +193,13 @@ values are what they are; judge whether that reads acceptably on the sheets.
 
 ## Residuals accepted, not tasks
 
-- s453 -> T99e partial: the thing/rider strips read as thin hard-edged bands where the original's
-  shadows are wide and soft (the original's blur is DoF; the task's w values are small); the S12
-  furrow reads thinner than the original's soft groove at f418-424 between the things; my S12 slope
-  reads a shade brighter than the original's in the open snow between shade bands.
+- s454 -> T99e done: the thing/rider strips read thinner and harder-edged laterally than the
+  original's wide DoF-soft shadows (the task's w values are what they are; only the tail now fades);
+  the S12 furrow reads as a line with a white ridge, thinner than the original's soft groove at
+  f418-424 between the things; my S12 slope reads a shade brighter than the original's in the open
+  snow between shade bands; per-shot S12 framing families (rider reads larger/closer at 393-397 and
+  426, horizon tree row inside the picture at 412/418/430/454, house reads larger at 429-454).
+- s453 -> T99e (superseded by s454 for the hard cut): keep the tail fade; the rest as above.
 - s452 -> T99d done: my glow spread is tighter than the original's bloom bleed; the wreath band
   reads salmon at f333 and the snowman scarf / beanie brim albedos are pre-existing; per-shot
   framing family (wreath reads 1.76x larger at f333, house sign ~27 px lower at f459); the labels
@@ -257,11 +262,14 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- **s453: out/t99e-sheet.py (whole/rider done-when sheets; rider = 300 px round the board from
-  POSE_S12 rows), out/t99e-whole-412/418/424/430/442/454.jpg, out/t99e-rider-*.jpg, out/t99e-z2-424.jpg,
-  out/t99e-z2b-418/424.jpg (2x original above / remake below), out/t99e-half-424.jpg,
-  out/t99e-base-424.jpg (HEAD baseline render), out/t99e-scene.bak.js / -main.bak.js (pre-bisect
-  backups), out/t99e-probe*.js (ray/project/uniform probes), out/t99e-len.mjs (curve length 25.0026),
+- **s454: out/t99e-sheet.py (whole/rider done-when sheets; rider = 300 px round the board from
+  POSE_S12 rows), out/t99e-whole-412/418/424/430/442/454.jpg, out/t99e-rider-407..429.jpg,
+  out/t99e-left-422/425/429.jpg + out/t99e-leftref-425.jpg (2x left crops), out/t99e-418-top/bot.jpg
+  (full-res halves, original above), out/t99e-probe10.js (hill-project the strip contributions of
+  a pixel - needs the temporary __t99e handle), out/check-t99e-s454.log (69/69).**
+- **s453: out/t99e-z2-424.jpg, out/t99e-z2b-418/424.jpg (2x original above / remake below),
+  out/t99e-half-424.jpg, out/t99e-base-424.jpg (HEAD baseline render), out/t99e-scene.bak.js /
+  -main.bak.js (pre-bisect backups), out/t99e-probe*.js, out/t99e-len.mjs (curve length 25.0026),
   out/check-t99e-base.log + -wip.log (69/69 both).**
 - **s452: out/t99d/ - measure.py, boxes.js, myboxes.json, sheet-066/074/108/150/222/291/333/384/459.jpg,
   check-t99d-base.log + -s452.log.**
