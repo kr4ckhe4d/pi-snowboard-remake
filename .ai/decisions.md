@@ -8888,3 +8888,12 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   reads larger/closer at 429-463 - pre-existing per-shot family (s454).
 - s460 (solve-snow order): SNOW_ONLY=S12 solve-snow ran AFTER the look (s374), S12 colour
   3.1 -> 3.0, touch 444 overreach 27 -> 24, check 69/69 both before and after.
+
+- s461 (T83/T85 tick deferral): the handoff's step 1 asked to tick BOTH after a glance; the
+  goal-loop harness refuses task_complete when more than one task was newly ticked in a session
+  (.pi/extensions/goal-loop.ts: newlyDone.length > 1). The seven crops (out/t99i-t83-{455,458,461,463}.jpg,
+  out/t99i-t85-{430,444,454}.jpg) were re-looked at in s461 and still show what their NOTEs claim
+  (soft powder + grey-mauve churn left of the tail, no hard mauve parallelogram; no ground/ring/
+  strip edge), so both stay [ ] with an updated NOTE: tick each in its own session (look-only,
+  a couple of minutes). T99j is the first [ ] task in file order with dependencies met and takes
+  this session's single tick.
