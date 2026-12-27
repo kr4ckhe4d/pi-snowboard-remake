@@ -3721,7 +3721,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   the boots, turn body and board together; the original shows the back of the hood at f349 to f352.)
   (Claude, 26 December 18:15, f351: the original shows him from BEHIND: a round blue hood, one brown ear at its upper left, no goggles, no headphone; yours shows the profile with the headphone.)
   Done when: as T19.
-- [ ] **T71 The closing map's trees are heaps of white snow with dark green gaps, not grey-lilac pine cones (f526 to f674).** (added from outside the loop by Claude, 27 December; tried with exactly these numbers on your newest state; the code is yours) Look at f560 and f594 at 48 samples beside the original first: the original's trees are the WHITEST thing beside the snow, each a pile of small round lumps with dark green needles in the gaps; yours are smooth grey-lilac petals. T69b and T69b2 left T69's numbers to reach percentiles; with the numbers below the look AND the percentiles fit better.
+- [x] **T71 The closing map's trees are heaps of white snow with dark green gaps, not grey-lilac pine cones (f526 to f674).** (added from outside the loop by Claude, 27 December; tried with exactly these numbers on your newest state; the code is yours) Look at f560 and f594 at 48 samples beside the original first: the original's trees are the WHITEST thing beside the snow, each a pile of small round lumps with dark green needles in the gaps; yours are smooth grey-lilac petals. T69b and T69b2 left T69's numbers to reach percentiles; with the numbers below the look AND the percentiles fit better.
   - WHY THEY LOOK LIKE PINE CONES. In mapTreeGeometry the painted shade of every row takes `up` from the lobe's profile at the rim, which knows only the angle: so one lobe is one long petal from the rim to the inner end. `up` has to be the height of the half balls AT THAT PLACE (angle and distance from the middle), and 0 where no half ball stands. Outer half balls: sqrt(1 - d d - f f), d = angle from the lobe's middle / its half width, f = (r / ring's radius - .80) / .27, times the lobe's height share. Inner ones the same with f = (r / ring's radius - their middle) / .17, times .8. `up` = the largest of all of them; the surface rises by the same `up` x (.072, with balls .045, x sqrt(ring's radius / .5) + .02), without the x 1.5.
   - LOBES back to T69: the lobes of a ring share the round in uneven parts (.70 to 1.35 of the even part, together exactly one round), each reaching 1.04 to 1.22 of ITS half part, height share .65 to 1.2, reach .88 to 1.08. Now they are 1.20 to 2.20 of the even half part and once more x 1.5 wide in the half balls, so they melt together. Inner lobes: half width .30 to .52 rad (now .50 to .88 x 1.4), any angle, height share .5 to 1.
   - SHADE: crease c .03, with balls .08; shade = (c + (1 - c) x min(1, up / .85)^1.1) x the row's factor x (1 + .10 noise), all to the power 2.1 (now 1.25). Row factors: rim .36, the next .78, EVERY other row 1 (now .72 to .56 less up to .28: that greys the whole top), from q .75 on falling to .6 at the inner end; underneath .18 and .34. Red, green and blue get the same value: the TINT table goes.
@@ -3737,6 +3737,31 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
     WREATH: thinner and darker. The tube's RADIUS is 8.6 (17 thick) round a ring of radius 23.6 (now 28.5) in (58,72,38) (40,52,24) (30,38,18), so that dark gaps show between the leaves; the 520 leaves are cones of RADIUS 1.35 (now .675), 3.2 to 6.2 long, spread evenly at random over the whole ring and all round the tube's front half (no clusters), standing off in all directions; brightness .55 + .6 x (.5 - .32 cos + .25 sin of the angle on the ring); lights (250,246,206), radius .75 to 1.15, on the ring's middle line 13 in front. Ribbon at 12.5, name 13.4, bows 12.2 in front.
     BEANIE: the pompom is a ball, 8.2 deep like it is high (now 4.4).
   Done when: at f560 and f594 the trees are as white as the original's, lumps small and separate with dark gaps and green needles between them, beside the original at 4x; each of the five presents looks like the original's at 6x; `check` passes everything it passed before.
+  NOTE session 344 DONE - all of the task's numbers typed into src/models/tree.js (mapTreeGeometry:
+  half-ball `up` for the shade, row factors 1 between rim and the .6 inner end, c .03/.08 to the
+  power 2.1 with the TINT table gone, lattice value-noise 15/34/70 with 3%/.016, lobes sharing the
+  round .70-1.35 normalized x 1.04-1.22 of their half, inner lobes any angle hw .30-.52 hf .5-1,
+  needles #475038 with 18-needle tufts in EVERY crease, one dark cone r .42 h 1.5 middle .25) and
+  src/models/mapthings.js (gift ribbon down the front right + lid cross + FOUR bow loops, snowman
+  deep-red brim, bell broad holly from the task's outline, wreath R 23.6 with the tube RADIUS 8.6
+  carried as T = 17.2, even random leaves, k = .55 + .6(.5 - .32cos + .25sin), lights on the middle
+  line 13 in front, ribbon 12.5 / name 13.4 / bows 12.2, beanie pompom a ball); s16+s17 light line
+  back to sunInt 3.487 / fillInt 1.10 / skyInt .479 / hemiInt .504 / ambInt .148 / sunShadow .95 /
+  skyShadow .30 (wobble .18 kept). 4x sheets at f560/f594 looked at: white heaps of small separate
+  lumps with dark gaps and green needles; the five presents at 6x each read like the original's.
+  Residuals accepted per "the LOOK decides": the f594 L-window p30 reads warm (115,104,82) against
+  the original's (85,90,112) - the spec's own #475038 needles and #b4a294 fill - and p50/p70 sit
+  15-30 over the original's; the tree tops keep a smooth cap cone and the rim fringe reads spikier
+  than the original's. check 69 PASS / 0 FAIL exit 0 (out/check-t71-s344.log; the only delta vs the
+  session-start baseline is colour 6.1 -> 6.0 and the player line).
+- [ ] **T72 The closing map's tree tops and rim fringe (f526 to f674).** (found in s344 while doing T71)
+  At 4x the remake's map trees keep a smooth cap cone on top (MAP_CAP lathe + the top ring's inner
+  cone) where the original's tops are small round lumps, and the needle fringe under every rim
+  reads as a spiky olive halo where the original's hugs the rim darker and tighter. The T71 shade,
+  lobes and needles are the spec's - do not re-open them; the cap's lump amplitude (0.13 over three
+  angular modes) and the fringe's length/lean are the levers. Done when: at f560 and f594 4x the
+  tree tops read as lumps and the fringe hugs the rim like the original's, and `check` still passes
+  everything it passes now (69/69).
 - [ ] **T21 Review S12 to S17.** As T19. (Claude: from f504 to f510 the original's head is
   in front of the 2027 banner, yours is hidden behind it.) NOTE session 32 carried in: S14 keeps the tree-row band at
   the top of the picture during the 476-481 camera rise where the original is pure snow; S13 arms

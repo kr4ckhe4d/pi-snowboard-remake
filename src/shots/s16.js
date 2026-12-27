@@ -46,17 +46,18 @@ export default {
   // jumps between them): the sun from the left and a little from the front, the shade rig of the
   // map, and both shadow strengths as shot values (the world shots keep 0.5 / 1)
   light: {
-    sunPos: [-9.4, 6.4, 3.0], sunInt: 3.75, sunColor: "#ffdec9",
-    fillPos: [1.5, 4, 9], fillInt: 1.50, fillColor: "#fff0e6",
+    // T71: the map light back to the task's line (T67/T69b2 had retuned it for the old trees)
+    sunPos: [-9.4, 6.4, 3.0], sunInt: 3.487, sunColor: "#ffdec9",
+    fillPos: [1.5, 4, 9], fillInt: 1.10, fillColor: "#fff0e6",
     // T67: the task's map light - with these the trees' shade on the snow reads (133,142,170)
     // against the original's (131,140,170) (the old line read 143,157,188, too light, too blue)
     // T69b2: the f594 windows read the stand-ins' cast shadows ~20% light and the lit snow ok;
     // hemi+amb cannot be shadowed, so they are cut and the lit side bought back with sun+sky,
     // and both shadow strengths raised so the wedges keep their blue instead of the 5% warm sun
-    skyInt: 0.52, skyColor: "#70b1ff",
-    hemiInt: 0.40, hemiColor: "#85bfff", hemiGround: "#77a5dc",
-    ambInt: 0.10, ambColor: "#9ed2ff",
-    sunShadow: 1.0, skyShadow: 0.60,
+    skyInt: 0.479, skyColor: "#70b1ff",
+    hemiInt: 0.504, hemiColor: "#85bfff", hemiGround: "#77a5dc",
+    ambInt: 0.148, ambColor: "#9ed2ff",
+    sunShadow: 0.95, skyShadow: 0.30,
   },
   // T67: the task's wobble for the map light (0.13 combed the soft shadow edges with the old
   // Halton rows; T67's R2 rows spread the wobble evenly, so 0.09 stays soft)

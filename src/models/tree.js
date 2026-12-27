@@ -642,12 +642,12 @@ export function lookMaterials(look) {
     // the baubles a dark wine, the lamps warm. The task's table: needles #474b3f fillT .014
     // fillCol #8a9078, snow #d8d1cb fillT .016 fillCol #8c93ac, balls #4c0820 roughness .4.
     mats = {
-      // T69b: the needles #54574c and a dark cone #2c3128 inside so nothing shines through
-      wood: std("#4a3527", 0.95), fir: std("#54574c", 0.95),
+      // T71: the needles #475038 and a dark cone #2c3128 inside so nothing shines through
+      wood: std("#4a3527", 0.95), fir: std("#475038", 0.95),
       firIn: new THREE.MeshBasicMaterial({ color: "#2c3128" }),
-      // T69b: one step down from the T53 white - the f594 brightness percentiles of the tree
-      // windows read 10-15% over the original's at the T53 albedo; T69b2 a hair up and cool again
-      snow: std("#cfc8c2", 0.85),
+      // T71: the task's snow white again - with the half-ball shade the f594 percentiles land on
+      // the original's without T69b's step down (which greyed the tops)
+      snow: std("#d8d1cb", 0.85),
       // T69b: the balls read matte and dark at map distance (the f594 left column), not glossy
       bauble: std("#4c0820", 0.60), light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.5, 0.85), transparent: true }),
     };
@@ -686,8 +686,10 @@ export function lookMaterials(look) {
   // then read B +29 over the original's, and the crease IS the fillEm (its albedo path is ~20
   // units), so fillT 0.028 -> 0.020 scales the floor onto the original's (54,55,68); the mid
   // bands lose only the emissive share (~4) and the albedo cut lifts the lit side back
-  mats.snow.userData.fillT = look === "dark" ? 0.02 : look === "map" ? 0.020 : 0.05;
-  mats.snow.userData.fillCol = look === "map" ? "#9a94b8" : "#9a9793";
+  // T71: the map's warm fill and its .028 back (T69b2's cool lavender was chasing percentiles
+  // the half-ball shade now lands on its own)
+  mats.snow.userData.fillT = look === "dark" ? 0.02 : look === "map" ? 0.028 : 0.05;
+  mats.snow.userData.fillCol = look === "map" ? "#b4a294" : "#9a9793";
   MAT_CACHE.set(look, mats);
   return mats;
 }
@@ -729,22 +731,25 @@ export function mapTreeGeometry(bFlag = 0) {
   const rings = MAP_RINGS.map(([h, R, L], i) => {
     const ph = rng.next() * TAU;
     const lobes = [];
+    // T71: the lobes share the round unevenly (.70 to 1.35 of the even part, together exactly
+    // one round) and each reaches 1.04 to 1.22 of ITS half part - T69b2's 1.20-2.20 made the
+    // scallops melt together into one smooth mass
+    const ws = [];
+    let wsum = 0;
+    for (let j = 0; j < L; j++) { const w = rng.range(0.70, 1.35); ws.push(w); wsum += w; }
     for (let j = 0; j < L; j++) {
       lobes.push({
         c: ph + (j / L) * TAU,
-        // T69b2: the lobes are wider than T69b's range so neighbouring scallops overlap and the
-        // tree reads as one solid mass - the popcorn gaps leaked the shadowed ground into the
-        // tree's own silhouette and pulled the f594 windows apart
-        hw: (Math.PI / L) * rng.range(1.20, 2.20),
-        hf: rng.range(0.45, 1.35),
+        hw: ((TAU * ws[j]) / wsum / 2) * rng.range(1.04, 1.22),
+        hf: rng.range(0.65, 1.2),
         rf: rng.range(0.88, 1.08),
       });
     }
     const L2 = Math.max(3, L - 3);
-    const ph2 = rng.next() * TAU;
     const lobes2 = [];
     for (let j = 0; j < L2; j++) {
-      lobes2.push({ c: ph2 + (j / L2) * TAU, rr0: rng.range(0.52, 0.68), hw: rng.range(0.50, 0.88) });
+      // T71: inner lobes at any angle, half width .30 to .52 rad, height share .5 to 1
+      lobes2.push({ c: rng.next() * TAU, rr0: rng.range(0.52, 0.68), hw: rng.range(0.30, 0.52), hf: rng.range(0.5, 1) });
     }
     return { h, R, L, i, lobes, lobes2 };
   });
@@ -759,14 +764,29 @@ export function mapTreeGeometry(bFlag = 0) {
     return v;
   };
 
-  // the roughness: three modes of 15/34/70 to the unit (.55 .30 .15), 3% sideways and .016 up
-  const nP = [rng.next() * TAU, rng.next() * TAU, rng.next() * TAU];
-  const noise = (a, y) => {
-    const ca = Math.cos(a), sa = Math.sin(a);
-    return 0.55 * Math.sin(1.8 * ca + 2.6 * sa + y * 3.1 + nP[0])
-      + 0.30 * Math.sin(4.4 * ca - 6.9 * sa + y * 5.2 + nP[1])
-      + 0.15 * Math.sin(8.6 * ca + 3.9 * sa + y * 7.7 + nP[2]);
+  // T71: the roughness is smooth random noise in SPACE - random values on an integer lattice,
+  // blended, three octaves of 15/34/70 to the unit (.55 .30 .15). The old sum of sines of the
+  // angle made every lobe one smooth petal. A seeded hash lattice: deterministic, no wrap seams
+  const SEED = bFlag ? 811 : 809;
+  const ihash = (X, Y, Z) => {
+    let n = (Math.imul(X, 374761393) + Math.imul(Y, 668265263) + Math.imul(Z, 1274126177) + Math.imul(SEED, 144665)) | 0;
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    n ^= n >>> 16;
+    return ((n >>> 0) / 2147483647.5) - 1;
   };
+  const fade = t => t * t * t * (t * (t * 6 - 15) + 10);
+  const latt = (x, y, z) => {
+    const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z);
+    const u = fade(x - X), v = fade(y - Y), w = fade(z - Z);
+    const l = (a, b, t) => a + (b - a) * t;
+    return l(
+      l(l(ihash(X, Y, Z), ihash(X + 1, Y, Z), u), l(ihash(X, Y + 1, Z), ihash(X + 1, Y + 1, Z), u), v),
+      l(l(ihash(X, Y, Z + 1), ihash(X + 1, Y, Z + 1), u), l(ihash(X, Y + 1, Z + 1), ihash(X + 1, Y + 1, Z + 1), u), v),
+      w);
+  };
+  const noise = (x, y, z) => 0.55 * latt(x * 15, y * 15, z * 15)
+    + 0.30 * latt(x * 34 + 11.3, y * 34 + 7.1, z * 34 + 3.7)
+    + 0.15 * latt(x * 70 + 23.9, y * 70 + 17.7, z * 70 + 29.3);
 
   // the rim's radius: ring radius x (.74 + .27 lobe) x (1 + .04 sin(2 angle + ring number)),
   // trees with balls (.80 + .21 lobe), flatter
@@ -775,49 +795,28 @@ export function mapTreeGeometry(bFlag = 0) {
     return T.R * (bFlag ? 0.80 + 0.21 * lv : 0.74 + 0.27 * lv) * (1 + 0.04 * Math.sin(2 * a + T.i));
   };
 
-  // the painted shade: between the lobes dark c + (1 - c) x min(1, up / .85)^1.1, the row
-  // multipliers, noise 10%, all to the power 1.25
-  // T69b2: the shade carries a hue, not only a value - the deep creases and the shaded lobe
-  // sides lean blue-lavender like the original's (its dark pixels read B-R +27 where ours read
-  // +3), the lit lobe tops a hair warm. The stops run on the powered shade value.
-  const TINT = [
-    [0.00, 0.80, 0.86, 1.26],
-    // s325: the mid stop leans a shade cooler - the f594 warm band (L p70 / R p30 read
-    // R +19%) sits at this shade value, and the original's mid band is its bluest
-    [0.35, 0.78, 0.86, 1.26],
-    [0.75, 1.02, 1.01, 0.99],
-    [1.20, 1.10, 1.08, 1.06],
-  ];
-  const tintAt = s => {
-    let i = 0;
-    while (i < TINT.length - 2 && s > TINT[i + 1][0]) i++;
-    const [a0, r0, g0, b0] = TINT[i], [a1, r1, g1, b1] = TINT[i + 1];
-    const t = Math.min(1, Math.max(0, (s - a0) / (a1 - a0)));
-    return [r0 + (r1 - r0) * t, g0 + (g1 - g0) * t, b0 + (b1 - b0) * t];
-  };
-  const shade = (up, mul, a, y) => {
-    const c = bFlag ? 0.22 : 0.12;
-    // the creases stay dark and the lit lobe tops stay lit (the f594 bright tail read dim):
-    // a mild lift on the bright end of the shade, the power after it
-    const s0 = (c + (1 - c) * Math.pow(Math.min(1, up / 0.85), 1.1)) * mul * (1 + 0.10 * noise(a * 1.7 + 2.2, y * 2.3));
-    const base = s0 * (0.90 + 0.18 * Math.min(1, s0));
-    const s = Math.pow(Math.max(0.02, base), 1.25);
-    const t = tintAt(s);
-    return [s * t[0], s * t[1], s * t[2]];
+  // T71: the painted shade follows the half balls: between the lobes dark c + (1 - c) x
+  // min(1, up / .85)^1.1, the row's factor, noise 10%, all to the power 2.1; red, green and blue
+  // get the same value (the T69b2 TINT table goes - its hue was chasing percentiles the
+  // half-ball shade now lands on its own)
+  const shade = (up, mul, nz) => {
+    const c = bFlag ? 0.08 : 0.03;
+    const s = Math.pow(Math.max(0.02, (c + (1 - c) * Math.pow(Math.min(1, up / 0.85), 1.1)) * mul * (1 + 0.10 * nz)), 2.1);
+    return [s, s, s];
   };
 
   for (const T of rings) {
     const nx = rings[T.i + 1];
     const rNext = nx ? nx.R * 0.72 : 0.02;
     const hNext = nx ? nx.h + 0.03 : 1.50;
-    const hh = ((bFlag ? 0.045 : 0.072) * Math.sqrt(T.R / 0.5) + 0.02) * 1.5;
+    // T71: the surface rises by the half balls' own height, without the x 1.5
+    const hh = (bFlag ? 0.045 : 0.072) * Math.sqrt(T.R / 0.5) + 0.02;
     // the rows: 11 from the rim (q 0) to the inner end (q 1), then 2 underneath
     const rows = [];
     for (let q = 0; q <= 10; q++) {
-      // rim row x .36, the next x .78, the inner end falls to .6; the wide top between dips a
-      // little further so the creases stay dark like the original's (T69b calibration)
-      const t = (q - 1) / 9;
-      const mul = q === 0 ? 0.36 : q === 1 ? 0.78 : q === 10 ? 0.6 : lerp(0.72, 0.56, t) - 0.28 * Math.sin(Math.PI * t);
+      // T71: rim row x .36, the next x .78, EVERY other row 1 (the T69b dip greys the whole
+      // top), from q .75 on falling to .6 at the inner end
+      const mul = q === 0 ? 0.36 : q === 1 ? 0.78 : q <= 7 ? 1 : lerp(1, 0.6, (q - 7.5) / 2.5);
       rows.push({ t: q / 10, mul });
     }
     rows.push({ u: 0, mul: 0.18 });
@@ -828,29 +827,31 @@ export function mapTreeGeometry(bFlag = 0) {
       for (let s = 0; s < SEG; s++) {
         const a = (s / SEG) * TAU;
         const lv = Math.min(1, lobeAt(T, a));
-        let r, y, up = lv;
+        let r, y, up = 0;
         if (rw.u === undefined) {
           const t = rw.t;
           r = lerp(rimR(T, a), rNext, Math.pow(t, 1.15));
           y = lerp(T.h + 0.06 * lv, hNext, Math.pow(t, 1.25));
-          // the lobes sit on the ring as half balls, and a second inner row of them
-          for (const lb of T.lobes) {
-            const u = ((r - 0.80 * T.R) / (0.34 * T.R)) ** 2 + (wrapPi(a - lb.c) / (lb.hw * 1.5)) ** 2;
-            if (u < 1) y += hh * Math.sqrt(1 - u);
-          }
-          for (const lb of T.lobes2) {
-            const u = ((r - lb.rr0 * T.R) / (0.25 * T.R)) ** 2 + (wrapPi(a - lb.c) / (lb.hw * 1.4)) ** 2;
-            if (u < 1) y += 0.8 * hh * Math.sqrt(1 - u);
-          }
+          // T71: `up` is the height of the half balls AT THIS PLACE (angle and distance from the
+          // middle), 0 where no half ball stands; the surface rises by the same `up` x hh
+          const ball = (lb, rr0, fw, mul) => {
+            const d = wrapPi(a - lb.c) / lb.hw;
+            const f = (r / T.R - rr0) / fw;
+            const q2 = 1 - d * d - f * f;
+            return q2 > 0 ? lb.hf * mul * Math.sqrt(q2) : 0;
+          };
+          for (const lb of T.lobes) up = Math.max(up, ball(lb, 0.80, 0.27, 1));
+          for (const lb of T.lobes2) up = Math.max(up, ball(lb, lb.rr0, 0.17, 0.8));
+          y += up * hh;
         } else if (rw.u === 0) {
-          r = rimR(T, a) * 0.97; y = T.h - 0.05; up = 0;
+          r = rimR(T, a) * 0.97; y = T.h - 0.05;
         } else {
-          r = rimR(T, a) * 0.74; y = T.h - 0.11; up = 0;
+          r = rimR(T, a) * 0.74; y = T.h - 0.11;
         }
-        const nz = noise(a, y);
-        r *= 1 + 0.035 * nz;
-        y += 0.022 * nz;
-        row.push([Math.cos(a) * r, y, Math.sin(a) * r, shade(up, rw.mul, a, y)]);
+        const nz = noise(Math.cos(a) * r, y, Math.sin(a) * r);
+        r *= 1 + 0.03 * nz;
+        y += 0.016 * nz;
+        row.push([Math.cos(a) * r, y, Math.sin(a) * r, shade(up, rw.mul, nz)]);
       }
       grid.push(row);
     }
@@ -892,13 +893,14 @@ export function mapTreeGeometry(bFlag = 0) {
     // are left out where a lobe is full; tufts of 9 in three of four creases
     const nn = T.i === 0 ? 1000 : Math.round((900 * T.R) / 0.5);
     const npos = [], ncol = [], nnor = [];
-    const needle = (aa, rootR, ry, az, el, len) => {
+    const needle = (aa, rootR, ry, az, el, len, w = 0.0085, bright = null) => {
       const px = Math.cos(aa) * rootR, pz = Math.sin(aa) * rootR;
-      const wx = -Math.sin(az) * 0.0085, wz = Math.cos(az) * 0.0085;
+      const wx = -Math.sin(az) * w, wz = Math.cos(az) * w;
       const dx = Math.cos(az) * Math.cos(el), dy = Math.sin(el), dz = Math.sin(az) * Math.cos(el);
-      const tip = rng.range(0.9, 2.2);
+      const tip = bright === null ? rng.range(0.9, 2.2) : bright;
       npos.push(px - wx, ry, pz - wz, px + wx, ry, pz + wz, px + dx * len, ry + dy * len, pz + dz * len);
-      ncol.push(0.35, 0.36, 0.33, 0.35, 0.36, 0.33, tip, tip * 1.04, tip * 0.88);
+      if (bright === null) ncol.push(0.35, 0.36, 0.33, 0.35, 0.36, 0.33, tip, tip * 1.04, tip * 0.88);
+      else ncol.push(0.30, 0.30, 0.30, 0.30, 0.30, 0.30, bright, bright, bright);
       const nx2 = 0.34 * Math.cos(az), nz2 = 0.34 * Math.sin(az);
       const nl = Math.hypot(nx2, 0.94, nz2);
       for (let v = 0; v < 3; v++) nnor.push(nx2 / nl, 0.94 / nl, nz2 / nl);
@@ -911,13 +913,16 @@ export function mapTreeGeometry(bFlag = 0) {
       const len = T.i === 0 ? rng.range(0.07, 0.16) : rng.range(0.04, 0.09);
       needle(aa, rimR(T, aa) * rng.range(0.86, 0.97), T.h + 0.06 * Math.min(1, lv) - 0.015, aa + rng.range(-0.7, 0.7), el, len);
     }
-    // the crease tufts: between each pair of neighbours, three of four of them get nine
+    // T71: EVERY crease gets a tuft of 18 needles .05 to .10 long, half width .007, brightness
+    // .30 at the root to .75 at the tip, rooted at .70 to .90 of the ring's radius and .035 +
+    // .25 x (1 - that share) above the ring's lower edge, spread 1.2 rad to either side, standing
+    // up 10 to 60 degrees
     for (let j = 0; j < T.L; j++) {
-      if (rng.next() > 0.75) continue;
       const va = (T.lobes[j].c + T.lobes[(j + 1) % T.L].c) / 2;
-      const vr = rimR(T, va) * 0.8;
-      for (let q = 0; q < 9; q++) {
-        needle(va + rng.range(-0.5, 0.5), vr * rng.range(0.9, 1.05), T.h - 0.02, va + rng.range(-0.6, 0.6), rng.range(10, 60) * DEG, rng.range(0.035, 0.065));
+      for (let q = 0; q < 18; q++) {
+        const share = rng.range(0.70, 0.90);
+        const ra = va + rng.range(-1.2, 1.2);
+        needle(ra, T.R * share, T.h + 0.035 + 0.25 * (1 - share), ra + rng.range(-0.25, 0.25), rng.range(10, 60) * DEG, rng.range(0.05, 0.10), 0.007, 0.75);
       }
     }
     const ng = new THREE.BufferGeometry();
@@ -941,17 +946,18 @@ export function mapTreeGeometry(bFlag = 0) {
       const r = Math.hypot(v.x, v.z);
       if (r > 1e-5) {
         const a = Math.atan2(v.z, v.x);
+        const nz2 = noise(v.x, v.y, v.z);
         const s = 1 + 0.13 * (0.55 * Math.sin(3 * a + c0) + 0.30 * Math.sin(5 * a + c1) + 0.15 * Math.sin(8 * a + c2))
-          + 0.06 * noise(a, v.y * 2.2);
+          + 0.06 * nz2;
         v.x *= s; v.z *= s;
-        v.y += 0.032 * noise(a * 1.7 + 0.8, v.y * 3.1);
+        v.y += 0.032 * nz2;
         p.setXYZ(i, v.x, v.y, v.z);
       }
     }
     g.computeVertexNormals();
     const col = new Float32Array(p.count * 3);
     for (let i = 0; i < p.count; i++) {
-      const sh = shade(0.9, 0.62, Math.atan2(p.getZ(i), p.getX(i)), p.getY(i));
+      const sh = shade(1.0, 1.0, noise(p.getX(i), p.getY(i), p.getZ(i)));
       col[i * 3] = sh[0]; col[i * 3 + 1] = sh[1]; col[i * 3 + 2] = sh[2];
     }
     g.setAttribute("color", new THREE.BufferAttribute(col, 3));
@@ -960,15 +966,10 @@ export function mapTreeGeometry(bFlag = 0) {
 
   // the closed dark cone inside, so nothing shines through
   {
+    // T71: inside ONLY the one dark cone, radius .42, height 1.5, its middle .25 above the ground
     const g = new THREE.ConeGeometry(0.42, 1.5, 20);
-    g.translate(0, 0.05, 0);
+    g.translate(0, 0.25, 0);
     pushParts(parts.firIn, g);
-    const g2 = new THREE.ConeGeometry(0.24, 0.7, 16);
-    g2.translate(0, 1.02, 0);
-    pushParts(parts.firIn, g2);
-    const w = new THREE.CylinderGeometry(0.05, 0.08, 0.3, 8);
-    w.translate(0, 0.12, 0);
-    pushParts(parts.wood, w);
   }
 
   if (bFlag) {
