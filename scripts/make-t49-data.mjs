@@ -37,6 +37,14 @@ const T86_POSE = {
 };
 for (const [id, rows] of Object.entries(T86_POSE)) POSE[id] = rows.map(r => r.slice());
 
+// T90 (s405): the close-up's measured rows - 15 rows at 32 to 49 (the original repeats a picture
+// at 35/36, 40/41 and 45/46, so the rows sit at 35.5, 40.5 and 45.5); they replace the three
+// keys.json rows of S02. reference/start.json scene2.pose, typed here so a re-run reproduces it.
+const T90_POSE = {
+  S02: [[32,200.6,307,715.6,297.8,809.9,712.6,321.7,-0.1,1.1],[33,203.5,302.9,721,303.1,813.1,724.2,319.5,0,0.5],[34,209.4,298,727.5,308.3,816.2,735.9,318,0.1,0],[35.5,213.4,293.4,739.1,313.5,819.3,753.4,316.7,0.1,-0.4],[37,208.6,285,752.9,314.9,822.7,770.7,316.5,0,-0.5],[38,205.7,281.8,763.1,314.8,826.3,782.2,317,-0.1,-0.5],[39,204.8,279.4,774.2,314.7,829.9,793.4,317.8,-0.1,-0.5],[40.5,202.9,275.8,792.1,314.6,831.6,810,319.6,-0.1,-0.5],[42,199.2,267.2,811.4,314.5,833.3,826.1,322,-0.1,-0.7],[43,197,262,825,314.2,836.3,836.6,323.9,0,-0.9],[44,196.1,254.6,839.1,313.9,839.3,846.7,325.9,0.2,-1.3],[45.5,195.5,244.8,861.1,314.3,844.6,861.2,329.1,0.6,-2.3],[47,189.1,235.8,883.8,311.3,850.2,874.9,332.3,1.2,-3.8],[48,182.6,229.5,899.2,310.9,851.2,883.6,334.4,1.8,-5.2],[49,174.9,222.6,914.9,312.1,852.4,891.7,336.4,2.4,-6.9]],
+};
+for (const [id, rows] of Object.entries(T90_POSE)) POSE[id] = rows.map(r => r.slice());
+
 // s395: the rows of these six shots in src/pose.js differ from keys.json - hand-typed
 // refinements made after T49 (they are the truth the film runs with, the pose/compare gates
 // pass on them); like the T86 rows above they override keys.json so a re-run reproduces the file.
@@ -144,6 +152,15 @@ const TYPED_CALM = {
   358: [-0.09, -0.124, 0.076, 0.985],
 };
 for (const [f, q] of Object.entries(TYPED_CALM)) merged[f] = q.join(", ");
+// T90 (s405): the close-up's headDirection (reference/start.json scene2.headDirection) replaces
+// the four S02 anchors - he looks 44 deg to the picture's right, nearly level, tilted 9 to 7 deg
+const T90_CALM = {
+  32: [-0.0582, 0.3711, -0.0777, 0.9235],
+  39: [-0.0511, 0.3719, -0.0707, 0.9242],
+  45: [-0.0455, 0.3724, -0.0651, 0.9247],
+  49: [-0.0411, 0.3728, -0.0607, 0.925],
+};
+for (const [f, q] of Object.entries(T90_CALM)) merged[f] = q.join(", ");
 const lines = Object.keys(merged).map(Number).sort((a, b) => a - b)
   .map(f => `  ${f}: [${merged[f]}],`);
 calm = calm.replace(blockRe, `$1$2${lines.join("\n")}$4`);
