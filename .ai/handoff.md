@@ -1,66 +1,57 @@
 # Handoff
 
-## Current state (session 435 end)
+## Current state (session 436 end)
 
-**T95c is [~] PARTIAL - the feet gate is FIXED and `check` is 69/69** (out/check-t95c-s435c.log,
-run AFTER the pad fixes). What this session changed:
+**T95c is [x] DONE and `check` is 69/69 exit 0** (out/check-t95c-s436.log, run at the end of
+session 436 on the final tree; feet 7/88 within the 7.04 cap, joined 2/257, build and
+rightside PASS). What the last session closed:
 
-- **src/models/capybara.js, bridgeLegs3**: the s434 sink `L - min(0.06, max(0.02, L*0.75))` lifted
-  the tube's rim and closing ball ABOVE the collar top on carved/airborne frames (measured f240:
-  rim .298 vs collar .257; f516 .559 vs .490) - a gap between hem and boots where the feet gate
-  saw NO trouser (that was the whole 19-frame fail, not the short-L stubs). Now
-  `L2 = L - min(0.02, max(0.008, L*0.25))`: the rim tucks onto the collar, the ball reads as the
-  trouser bulging over the collar opening (ref-084/ref-396), no gap. And `widthF` base .88 -> .98
-  (folded x.98 to straight x1.10 of the table: the reference's down trousers are puffier).
-  Result: feet 19 fails -> 7 (7 <= (1-.92)*88 = 7.04): the 7 left are 211 (trousers .10),
-  339/426/435/444/483 (boots 54-66%, jacket over boots at crouch/dive - all failing at base too)
-  and 516 (trousers 0, airborne tuck). Margin is ZERO - one more pixel of jacket and it is 8.
-- **src/models/capybara.js, padBand**: two fixes. (1) The task's arcs .215-.488 / .512-.785 are
-  RADIANS of the cross-section (12-28 and 29-45 deg = the two stacked bands on the SIDE of the
-  shoe where the reference's ovals sit); the old `* Math.PI` put the pads on the instep top under
-  the trouser (invisible, slivers poking at the toe top = the jagged white strip at f84).
-  (2) Each ring point now stands on the surface at ITS OWN z (`shortHW(z)` / `shortArc(h2,t)` /
-  `shortN(h2,t)` per j, not per i): the shoe's height falls .02 over the pad's .024 of length -
-  as much as the .007 proud - so one section height at z0 sank the pad into the slope.
-  Residual: the pads read as small pale dots/claws, the reference's as clean flat ovals/tabs.
-- **out/t95c-legbox.js + out/t95c-legbox.json + out/t95c-legs-sheet.py**: the Done-when legs
-  sheets. Box per frame = projection of the hem mark + both boot holders (full 720x1280 coords,
-  pad .30*d above hem, .55*d below boots, .9*d sideways), f57 OVERRIDDEN to (430,620,700,900)
-  because in BOTH pictures the gift hides the legs there (parity crop of the board sliver right
-  of the gift). Sheet = original above remake, crop scaled to 460 px high, LANCZOS. 31 sheets
-  regenerated with the final geometry: out/t95c/s435-legs-NNN.jpg.
-- **Sheets LOOKED at (16 of 31)**: f57 (parity), 66, 84, 111, 118, 127, 142, 150, 178, 192, 204,
-  225, 236, 264, 285, 312. Verdict: legs come out of the hem's opening, puffy, thickest at the
-  knee, no gap between leg and boot, one blue for the whole boot, white toe/ankle only in their
-  windows - the sheet criteria HOLD. Recurring residuals (see below): pads = dots vs the
-  reference's ovals; soleDarkMat #241a1a renders a mid-BROWN slab (f127/192/204/236 heel blocks)
-  where the original's sole reads near-black; at some angles the trouser reads as one fused mass
-  instead of two legs with a gap (f84/142).
+- **The 15 remaining Done-when legs sheets (334/341/347/354/360/372/381/396/404/441/458/468/
+  480/496/507) looked at** (out/t95c/s435-legs-*.jpg, original above remake): the criteria hold
+  on all 31 - legs out of the hem's opening, thickest at the knee, no gap leg-to-boot, one blue
+  for the whole boot, white toe down to the board only in its windows (340-343, 346-348,
+  418-454, 464-508; ankle pad also 393-417). Three differences named per sheet in decisions s436.
+  NO new fault: the pale band at boot bottoms that the f354/f360/f372 sheets seemed to show was
+  sheet-scale lying (s407 gotcha again) - full-res crops of shots/still/NNNN.jpg show f372 (S11,
+  t74LineOn false) with a DARK sole and no band at all, and f354/f360 (S10, line true) with the
+  intended thin pale sole line above the dark sole; the gates in main.js (t74LineOn, t95cCapOn,
+  the 346-360 spin pipes, the ankle window) match spec items 3-5 exactly. The original's white
+  mass on the near boot at f360 is landing powder, not a toe cap - the spec windows exclude
+  354/360 and the remake obeys them; do not "fix" that.
+- **Nothing jumps**: grids of every frame of f340-f361 (out/t95c/jump-340-361.jpg: smooth
+  approach, takeoff ~345, one continuous airborne spin with the board turning with the rider,
+  landing 359-360, shot cut at 361) and f392-f418 (out/t95c/jump-392-418.jpg: continuous
+  pull-back and travel; 392->393 is the intended S11->S12 cut). The 393-400 side-by-side
+  (out/t95c/cut-393-400.jpg) shows the remake's pull-back from the beanie close view starting
+  ~4 frames later than the original's - camera-path parity, place gate S12 1.7 passes, left as a
+  residual.
+- **f10/f20/f36/f44 byte-identical to 8cd250a**: worktree recipe (`git worktree add out/wt8cd
+  8cd250a`, `ln -sfn ../../reference out/wt8cd/reference`, run the worktree's OWN tools/film.mjs
+  - ROOT is derived from the tool path), identical `--samples 6`, numpy max diff 0 on all four.
+  Frames 0-49 keep the old bridgeLegs path and the tall boots; the T95c parts live in gShort/
+  legs3 which are hidden or tf-gated there. Worktree removed afterwards.
+- Residuals named and ACCEPTED on the new sheets (decisions s436): S12 (<418) boots read
+  saturated navy where the original's read grey-blue (T74 fitted factors [0.70,0.76,0.58] +
+  scene light; colour gate is a pre-existing fail owned elsewhere); pads still dots vs the
+  reference's ovals; soleDarkMat still browner than the original's near-black sole (heel blocks
+  f127/192/204/236, tilted-sole slabs f458); trouser bulge rounder/larger at f441/496 than the
+  original's compressed trousers (S12/S15 rider-scale residuals, size gate passes); the remake's
+  board shows crisp snowflake/pinstripe pattern where the original's reads plainer at some angles.
 
 ## Next step (in order)
 
-1. **The 15 unlooked sheets**: out/t95c/s435-legs-334/341/347/354/360/372/381/396/404/441/458/
-   468/480/496/507.jpg (already on disk, final geometry). For each name three differences, fix
-   only real faults (the three residuals above are ACCEPTED unless one of these sheets shows a
-   gap/jump/wrong-window toe). Special attention: f341/347/354/360 and f441 are INSIDE the white
-   toe windows (f340-343, 346-348, 418-454, 464-508) - the toe must reach DOWN to the board there;
-   f396/404 are ankle-pad-only (f393-417), no white toe; f507 the ankle pad + toe.
-2. **Nothing jumps**: every frame of f340-f361 and f392-f418 as small pictures. The 2-sample
-   stills are on disk (shots/still/NNNN.jpg, rendered BEFORE the pad fixes - geometry motion is
-   the same; re-render at `--samples 2` if you want the pads in them). Montage with PIL into
-   grids of 8-11 per row and look: no position/size jump between consecutive frames (the S10
-   spin 346-360 and the S12 dive are intended motion, not jumps).
-3. **f10/f20/f36/f44 pixel-identical to 8cd250a**: worktree recipe (`git worktree add` at
-   8cd250a, `ln -s ../../reference reference` inside it), render those four frames in both trees
-   with IDENTICAL --samples, compare bytes (max diff 0). Frames 0-49 take the old bridgeLegs
-   path; this session only touched bridgeLegs3 and padBand (tf>=50), so they should be identical.
-4. **Full `node tools/film.mjs check`** (69/69 expected; ~90 s, timeout 400, write out/check-*.log).
-5. Tick T95c [x] in .ai/tasks.md, rewrite this handoff, commit, task_complete.
-
-If the zero-margin feet gate (7 bad of 88) flips to 8 in some future change: the cheapest dials
-are widthF's base (.98) and the rim tuck (.02) in bridgeLegs3; the seven are 211 (trousers .10,
-S07 jump), 339/426/435/444/483 (boots under the jacket at crouch/dive), 516 (trousers 0,
-airborne tuck, hem .709 over the tube).
+1. **Start T96** (the first `[ ]` task: "The snow, first part: the grooves and the fountain of
+   the big jump", added from outside the loop). Read its full block in .ai/tasks.md and the
+   frames it names in the original (reference/frames/NNN.jpg, 3 digits) before coding; the
+   existing powder system lives in src/effects.js + src/snow.js and the T79 family (clouds and
+   furrows, done) - T96 is about the big jump's grooves and fountain, so look at the jump frames
+   (f340-360) and the T79 furrow/cloud code first. One task per session.
+2. Nothing in T95c remains; do not re-open capybara.js leg/boot work unless a gate or sheet says
+   so. The feet gate passes with ZERO margin (7 bad of 88, limit 7.04): the seven are 211, 339,
+   426, 435, 444, 483, 516 - if a future change flips it to 8, the cheapest dials are widthF's
+   base (.98) and the rim tuck (.02) in bridgeLegs3.
+3. If you touch any shared system (light, camera, snow), compare two or three other shots and
+   finish with a full `node tools/film.mjs check` (~90 s, timeout 400, write out/check-*.log).
 
 ## Carry-forward gotchas (still apply)
 
@@ -70,9 +61,8 @@ airborne tuck, hem .709 over the tube).
 - **s435: padBand's arc numbers (.215-.488, .512-.785) are RADIANS, not fractions of PI; and each
   ring point uses the surface at its own z (shortHW(z0+cz)), never one height at z0.**
 - **s435: a standalone FEET-mimicking probe (out/t95c-probe-feet2/3.js) reported DIFFERENT
-  trousers numbers from the check's own FEET (cause never found; the sweep prefix did not change
-  it). Trust `check`'s feet line, and for what the gate sees use the shot-3 pixel capture
-  (out/t95c-probe-feet5.js: legs red, body+boots black, everything else mask 0, PNG out).**
+  trousers numbers from the check's own FEET (cause never found). Trust `check`'s feet line, and
+  for what the gate sees use the shot-3 pixel capture (out/t95c-probe-feet5.js).**
 - **s435: the legs sheets read out/t95c-legbox.json (full-res boxes); the probe projects with
   (s.x+1)*360 / (1-s.y)*640 which IS full 720x1280 - do not double it.**
 - **s434: padBand's section multiplies shortArc's px by hw and runs in reverse
@@ -84,8 +74,7 @@ airborne tuck, hem .709 over the tube).
   use; stretch/widthF/seat still use the spec's L. The FEET gate's trousers area = legs3 pixels
   not covered by body/boots: the tuck and any width change move it directly.**
 - **s434: soleDarkMat needs noCut + fillT 0 or the shade fill turns the brown-black into a brown
-  slab (a material darker than the fill loses its whole albedo to the cut). It STILL renders
-  browner than the original's sole - open residual.**
+  slab. It STILL renders browner than the original's sole - open residual.**
 - **s434: the ankle pad rides the shaft group (local y .088) with tapered arc ends; static rings
   at the spec's .082 are inside the shoe's loft and end balls knob out of the shoe's side.**
 - **s433: bridgeLegs3 replaces bridgeLegs at tf>=50 for BOTH calls; the old bridge's tuck (body
@@ -101,7 +90,8 @@ airborne tuck, hem .709 over the tube).
 - **s432: the S02 field x 560-700 y 738-750 at f40-f49 is the sun veil's tail over the defocused
   white tree skirt (38-42 m), not the snow plane - probe with a visible-chain raycast filtering
   isMesh before blaming the ground shader or the shade ovals.**
-- **s432: a worktree for the identity recipe needs `ln -s ../../reference reference` inside it.**
+- **s432: a worktree for the identity recipe needs `ln -s ../../reference reference` inside it,
+  and run the worktree's OWN tools/film.mjs (ROOT = tool's parent dir).**
 - **s431: GLSL ES rejects vec4(vec2, float) - only three components; write vec4(ndc, z, 1.0).**
 - **s431: inverse(projection * view) = matrixWorld * inverse(projection); the other order makes
   every unprojected ray miss and the draw call emits NOTHING with no console error. When a
@@ -193,7 +183,7 @@ airborne tuck, hem .709 over the tube).
 - **s409: riderCentres must keep using cHeadOld for the new head too.**
 - **s408: the glint place solve must use per-frame min-norm deltas averaged over f34/42/48.**
 - **s407: the 3x LANCZOS sheets LIE about small parts: probe pixels with PIL at eval-projected
-  coordinates before rebuilding a part.**
+  coordinates before rebuilding a part (s436: the f354/360/372 "white band" was this lie).**
 - **s406: head2 paint is a ShaderMaterial - shadefill.js skips it; never assign a material per
   picture in applyShot.**
 - **s405: the tool's head-box walk skips visible=false nodes; capybara.js centreLocal/headVerts
@@ -248,11 +238,16 @@ airborne tuck, hem .709 over the tube).
 
 ## Residuals accepted, not tasks
 
+- s436 -> the S12 (<418) boots read saturated navy where the original's read grey-blue (T74
+  fitted factors + scene light); the remake's S12 pull-back from the beanie close view starts
+  ~4 frames later than the original's; the remake's board shows crisp snowflake/pinstripe
+  pattern where the original's reads plainer at some angles (f404/468/480/496).
 - s435 -> the strap pads read as small pale dots/claws where the reference shows clean flat
   ovals/tabs (spec numbers kept: half width .0122, .007 proud, arcs .215-.488/.512-.785 rad);
-  the soleDarkMat #241a1a renders a mid-brown slab (heel blocks at f127/192/204/236) where the
-  original's sole reads near-black; at some angles the trouser reads as one fused mass instead of
-  two legs with a gap (f84/142).
+  the soleDarkMat #241a1a renders a mid-brown slab (heel blocks at f127/192/204/236, tilted-sole
+  slabs at f458) where the original's sole reads near-black; at some angles the trouser reads as
+  one fused mass instead of two legs with a gap (f84/142); the trouser bulge reads rounder/larger
+  than the original's compressed trousers at f441/496.
 - s435 -> the feet gate passes with ZERO margin (7 bad of 88, limit 7.04): 211, 339, 426, 435,
   444, 483, 516. All seven failed at base except 211/516's trouser half; do not add jacket
   coverage over the boots without re-checking.
@@ -277,7 +272,8 @@ airborne tuck, hem .709 over the tube).
   scene-1 powder fan clumpier; scene-1/2 trees darker/greener.
 - s421 -> open nuance: at f42 the right gradient / hem-roll salmon reads ~1.3x stronger.
 - PRE-EXISTING: the rider reads ~1.1-1.18x large at the S01/S02 keys; at f42 the jacket silhouette
-  sits ~8 px right; banner2026 at f0 projects ~35 px higher and ~33 px taller than the original's.
+  sits ~8 px right; banner2026 at f0 projects ~35 px higher and ~33 px taller than the original's;
+  S12 393-397 the rider reads larger/closer than the original's mid-pull-back.
 
 ## T84 residual (accepted, not a task)
 
@@ -286,12 +282,15 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s436: out/t95c/jump-340-361.jpg + jump-392-418.jpg (the nothing-jumps grids), cut-393-400.jpg
+  (original above remake 393-400), rm-354/360/372/381.jpg (full-res leg crops),
+  check-t95c-s436.log (69/69), wt8cd-still.log + cur-still.log (the identity renders).**
 - **s435: out/t95c-legbox.js + out/t95c-legbox.json (hem/boot projection boxes, full-res),
   out/t95c-legs-sheet.py OUT fNN... (the 31 Done-when legs sheets, original above remake),
-  out/t95c/s435-legs-NNN.jpg (16 looked at, 15 left), out/t95c-probe-feet5.js (shot-3 pixel
+  out/t95c/s435-legs-NNN.jpg (ALL 31 now looked at), out/t95c-probe-feet5.js (shot-3 pixel
   capture: what the feet gate actually sees), out/t95c-probe-feet2/3.js (feet-mimic probe -
   UNTRUSTWORTHY, s435), out/t95c-probe-zig.js / -pad3.js / -pad4.js (pad identification: raycast
-  + dye strapMat #85889a), out/check-t95c-s435b.log and -s435c.log (69/69),
+  + dye strapMat #85889a), out/check-t95c-s435b.log and -s435c.log and -s436.log (69/69),
   out/check-t95c-s434.log (68/69, the feet fail list), out/check-t95c-base.log (base feet fail
   list).**
 - **s434: out/t95c-padprobe.mjs (pad winding/volume replica), out/t95c-probe-legs.js,

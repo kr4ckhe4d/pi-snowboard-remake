@@ -8401,3 +8401,23 @@ original's sun-lit ball, colour gate 7.1 passes.
   point also stands on the surface at its OWN z (shortHW(z)), because the shoe's height falls
   .02 over the pad's .024 length - as much as the .007 proud - so a single section height sank
   the pad into the slope (the jagged strip at f84).
+- s436: T95c close-out - the 15 remaining Done-when legs sheets (334-507) looked at, three
+  differences named per sheet; NO new fault to fix. The pale band at the boot bottoms on the
+  f354/f360/f372 sheets was sheet-scale lying (s407 gotcha again): full-res crops of
+  shots/still show f372 (S11, line off) with a DARK sole and no band at all, and f354/f360
+  (S10, t74LineOn true) with the intended thin pale sole line above the dark sole - the gates
+  in main.js (t74LineOn, t95cCapOn, pipes 346-360, ankle 393-417+windows) match spec items 3-5
+  exactly, so nothing leaks. The original's white mass on the near boot at f360 is landing
+  powder, not a toe cap: the spec's toe windows (340-343, 346-348, 418-454, 464-508) exclude
+  354/360 and the remake obeys them - kept.
+- s436: accepted residuals named on the new sheets, not fixed: the S12 (<418) boots read
+  saturated navy where the original's read grey-blue (the T74 fitted colour factors
+  [0.70,0.76,0.58] + scene light; the colour gate is pre-existing fail, owned elsewhere);
+  the remake's S12 pull-back from the beanie close view starts ~4 frames later than the
+  original's (camera-path parity, place gate S12 1.7 passes); pads still dots vs the
+  reference's ovals; soleDarkMat still browner than the original's near-black sole; at
+  f441/496 the remake's trouser bulge reads rounder/larger than the original's compressed
+  trousers (S12/S15 rider-scale residuals, size gate passes).
+- s436: f10/f20/f36/f44 re-rendered in both trees (worktree at 8cd250a, identical --samples 6)
+  are BYTE-IDENTICAL (max diff 0) - frames 0-49 untouched by T95c as designed (old bridgeLegs
+  path, tall boots, pads live in the hidden gShort variant).
