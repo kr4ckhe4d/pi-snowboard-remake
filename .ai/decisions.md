@@ -8913,3 +8913,9 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   check re-run this session per AGENTS.md step 4: 69/69 exit 0 (out/check-t83-s463.log); git diff
   7d434ad..HEAD shows only .ai/ changes since the s462 code state. T83 ticked [x]; T85 stays [ ]
   for its own session (harness one-tick cap).
+- s464 (T85 settled and ticked): the three full-res crops out/t99i-t85-{430,444,454}.jpg re-looked
+  with the read tool - in both panels of each frame the house skirt, the house shadow band and the
+  track strip melt into the snow field with soft DoF-blurred edges; no hard ring edge, no pale strip
+  band, no ground/ring/strip boundary. The s460 line above stands. `check` re-run per AGENTS.md step
+  4: 69/69 exit 0 (out/check-t85-s464.log). T85 ticked [x]. HEAD moved to 87a13b8 mid-session
+  (external add of task T99p, tasks.md only); no code changed since 7d434ad.

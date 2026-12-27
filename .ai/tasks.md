@@ -5300,7 +5300,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   foot there is a terrain drift with soft shading gradients); raising the skirt over the bank
   crest was tried and reverted (worse at f444); a tonal lever is the untried knob - logged in
   decisions.md and the handoff as an accepted residual.
-- [ ] **T85 The snow field's picture-space placement is suspect on the ground.** (found in the T47
+- [x] **T85 The snow field's picture-space placement is suspect on the ground.** (found in the T47
   bisect, s384) A render with the ground's field ndc taken from gl_FragCoord instead of vClip moved
   567k pixels at f444 (mean 22/255) - but that wrapper also caught the trackBand/mound/s15fx clones
   (they capture ground.material.onBeforeCompile after main.js wraps), so the diff may be the track,
@@ -5319,3 +5319,9 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   NOTE session 461: the three crops re-looked at and still show no edge; the tick is deferred because
   the harness refuses two ticks in one session (s461, decisions.md) and T99j took s461's single tick.
   Look-only: re-look at the three crops, tick, commit, task_complete - a few minutes.
+  NOTE session 464 DONE: the three full-res crops out/t99i-t85-{430,444,454}.jpg re-looked with the
+  read tool - in both stacked panels of each frame the house skirt, the house shadow band and the
+  track strip melt into the snow field with soft DoF-blurred edges; no hard ring edge, no pale strip
+  band, no ground/ring/strip boundary anywhere in the three. The decisions line stands in
+  .ai/decisions.md s460 (T85 settled). `check` re-run this session per AGENTS.md step 4: 69/69 exit 0
+  (out/check-t85-s464.log); no code changed since the s462 code state (last code commit 7d434ad).
