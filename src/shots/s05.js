@@ -24,21 +24,12 @@ export default {
     pos: track([[120, [0, 0.75, 0]], [134, [0, 0.75, 0]]]),
     look: track([[120, [0, 0.75, -10]], [134, [0, 0.7, -10]]]),
   },
-  // T09 session 28 strip: the original snowman crosses right-to-left by f124-126 (the remake's
-  // 120/126/134 linear sweep was ~4 frames late behind the rider). No snowman box is gated here.
-  // T18f s216: the original's snowman is IN frame at the left through 120-134 (its absence is
-  // the f126 colour delta); the sweep now crosses the left of frame instead of off-screen
-  // T18f s217: at 4.5 m it read ~1.6x the original's apparent width and sharp against its
-  // blurred small one (f126 colour 17.7 vs cap 17). The original's sits ~7.5 m out: half the
-  // width, DoF-blurred, centre x ~130 at 124, ~94 at 126, a sliver at the left edge by 128 and
-  // gone by 132. x keys re-solved for the new depth (ndc held by x/dist)
-  // T18f s217: the original's snowman is ~300 px tall at f126 (hat to foot), the remake's at
-  // 7.5 m was 414: scale 0.75 about the base brings it to ~310. The sweep keys are denser so
-  // the smoothstep legs stay linear in frame: centre x ~155 at 124, ~92 at 126, off-frame left
-  // by 129 (the original's is gone by 128)
-  // s358: the model grew x1.33 (PART 1.08), the track divides by it - the render holds
-  place: { snowman: track([[120, [0.5, 0, -7.5]], [124, [-0.91, 0, -7.5]], [126, [-0.97, 0, -7.5]], [128, [-1.5, 0, -7.5]], [134, [-2.4, 0, -7.5]]]) },
-  scale: { snowman: 0.564 },
+  // T86: the snowman's place and height are the task's measured rows (frame, x, z, and how high
+  // it stands above the snow in world units); it passes the rider and leaves to the left.
+  // scale = H / thingH (thingH 1.2335 measured at runtime; the sink block preserves the visible
+  // height, so this is exact): 1.15 / 1.2335 = 0.9323 over the whole shot.
+  place: { snowman: track([[120, [0.84, 0, -5.86]], [121, [0.54, 0, -6.21]], [123, [-0.25, 0, -7.11]], [126, [-0.96, 0, -8.36]], [128, [-1.86, 0, -9.11]], [130, [-2.91, 0, -9.80]], [134, [-4.50, 0, -10.50]]]) },
+  scale: { snowman: trackLinear([[120, 0.9323], [134, 0.9323]]) },
   // T44: the gift and the 2026 gate small in the background at 126-132 (the task's table: frame,
   // foot x, foot y, width in px); props of their own - S05 casts neither, and keys.json gives them
   // no box here, so no gate measures them (the `extra` line counts only drawn objects)

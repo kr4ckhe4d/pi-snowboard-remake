@@ -22,8 +22,13 @@ export default {
     pos: track([[170, [0.07, 0.35, -0.34]], [174, [0.07, 0.4, -0.34]], [180, [0.07, 0.5, -0.34]], [186, [0.07, 0.8, -0.34]], [192, [0.07, 0.81, -0.34]], [198, [-0.07, 0.78, 0.34]], [204, [-0.07, 0.76, 0.34]], [211, [-0.07, 0.72, 0.34]]]),
     look: track([[170, [0.07, 1.31, -10.29]], [174, [0.07, 1.43, -10.29]], [180, [0.07, 0.84, -10.33]], [186, [0.07, 0.52, -10.34]], [192, [0.07, 0.26, -10.32]], [198, [-0.07, 0.23, -9.64]], [204, [-0.07, 0.21, -9.64]], [211, [-0.07, 0.17, -9.64]]]),
   },
-  // T18f s216: the 186 key sat 0.1 too high - the stocking floated 7% over the snow (sits)
-  place: { stocking: track([[182, [-2.8, 0, -3.2]], [185, [-0.5, 0, -4.05]], [186, [-0.25, 0, -4.23]], [187, [-0.4, 0, -4.6]], [192, [0.34, 0, -5.66]], [211, [0.34, 0, -5.66]]]) },
+  // T86: the stocking's place and height are the task's measured rows (frame, x, z, and how high
+  // it stands above the snow); it sweeps in from the left front as the rider lands (184) and
+  // stands right. scale = H / thingH (thingH 0.7852): per row, and the track spans the whole
+  // shot (170 repeats the first value - the stocking is off-frame left before 184, and
+  // trackLinear returns 1 outside its key range, which would pop it at 184).
+  place: { stocking: track([[184, [-0.96, 0, -4.12]], [186, [-0.42, 0, -4.36]], [187, [-0.10, 0, -5.01]], [188, [0.01, 0, -5.16]], [189, [0.10, 0, -5.27]], [191, [0.24, 0, -5.41]], [192, [0.34, 0, -5.73]], [194, [0.36, 0, -5.79]], [198, [0.33, 0, -5.76]], [200, [0.34, 0, -5.96]], [204, [0.32, 0, -6.18]], [209, [0.27, 0, -6.37]], [211, [0.23, 0, -6.31]]]) },
+  scale: { stocking: trackLinear([[170, 1.2099], [184, 1.2099], [186, 1.1207], [187, 1.0698], [188, 1.0188], [189, 1.0061], [191, 0.9552], [192, 0.9424], [194, 0.9297], [198, 0.9170], [200, 0.9042], [204, 0.9042], [209, 0.8788], [211, 0.8660]]) },
   // T44: the 2026 gate, the snowman and the gift small in the background at 180-211 (the task's
   // table: frame, foot x, foot y, width in px of 720x1280); all three are PROPS - S07 casts only
   // the rider and the stocking, and keys.json gives them no box here, so no gate measures them

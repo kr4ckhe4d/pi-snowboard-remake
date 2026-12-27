@@ -45,8 +45,10 @@ export default {
     ]),
   },
   place: {
-    // the house is not measured here; slide it out to the left so it leaves the picture as in the original
-    house: track([[464, [-6.5, 0, -19]], [467, [-5, 0, -16]], [471, [-10, 0, -12]], [477, [-12, 0, -10]], [483, [-12, 0, -10]], [487, [-12, 0, -10]]]),
+    // T86: the house he has just passed - the task's measured rows (frame, x, z, and how high it
+    // stands above the snow); it is not measured here, and after 471 it is away to the left
+    // (track() clamps after the last row)
+    house: track([[464, [-4.60, 0, -14.00]], [466, [-4.60, 0, -14.00]], [467, [-3.50, 0, -15.00]], [468, [-4.04, 0, -17.00]], [469, [-7.57, 0, -17.50]], [471, [-14.00, 0, -17.00]]]),
     wreath: track([[464, [-0.06, 0, -37.46]], [471, [0.08, 0, -44.07]], [477, [-0.52, 0, -43.71]]]),
     // T15z-b2: the passed things at their `far` boxes (scripts/t15zb-place.py); the scale
     // windows hide them outside their frames (483/487 bauble, 471/477 snowman+stocking)
@@ -56,6 +58,10 @@ export default {
     stocking: track([[471, [6.0, 0, -80.0]], [477, [6.0, 0, -80.0]]]),
   },
   scale: {
+    // T86: the house height above the snow (H / thingH, thingH 0.7987): 1.00 at 464/466,
+    // 0.87 from 467 on; the tail key at 487 keeps the track inside its range (trackLinear
+    // returns 1 outside it - without the tail the house would pop to scale 1 at f470)
+    house: trackLinear([[464, 1.2520], [466, 1.2520], [467, 1.0892], [487, 1.0892]]),
     // T15z-b2: passed things only around their far frames; snowman over BASE_SCALE 1.3
     banner2026: trackLinear([[464, 0], [469, 0], [471, 0.5], [477, 0.8], [483, 0.5], [487, 0.5]]),
     bauble: trackLinear([[464, 0], [481, 0], [483, 1.1], [487, 0.8]]),

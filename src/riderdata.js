@@ -4,6 +4,13 @@
 // mitten pixels for the frame (each interpolated between the nearest keys where that hand is not
 // hidden, clamped at the ends; a hand hidden in every key of the shot is null) together with the
 // original head box centre and width the gate maps them through.
+// T86 (s390): HANDS_S05, HANDS_S14 and HANDS_S15 are HAND-TYPED from the task's measured rows;
+// they differ from keys.json (S05 gains the 123/129 rows and right-hand pixels at 126/134 that
+// keys.json does not gate, S14 gains 464/466, S15 gains 493-497/502-509/513 and the behind mark
+// at 503-507). A row may carry a 6th element [behindL, behindR] (0/1): that arm goes up BEHIND
+// the head there (the head hides the mitten; aimHands takes the FARTHER sphere root). scripts/
+// make-t15m-data.mjs carries these rows as an explicit override table so a re-run reproduces
+// this file. CHEST rows are NOT given by the task and stay as generated.
 export const CHEST_S01 = [[0,-40],[9,-40],[21,-40],[31,-45]];
 export const HANDS_S01 = [[0,[285,629],[370,656],[320.5,588.5],99],[9,[277,632],[371,658],[315,577],112],[21,[253,634],[384,649],[303.5,554.5],145],[31,[243,631],[391,631],[298.5,536.5],155]];
 export const CHEST_S02 = [[32,0],[39,0],[49,0]];
@@ -13,7 +20,7 @@ export const HANDS_S03 = [[51,[221,634],[397,600],[279.5,541],153],[54,[254,642]
 export const CHEST_S04 = [[78,-70],[84,-75],[90,-75],[102,0],[108,0],[114,0],[119,0]];
 export const HANDS_S04 = [[78,null,[376,592],[391.5,541.5],141],[84,null,[332,589],[369,522.5],150],[90,null,[245,599],[275,517],146],[102,[323,524],[322,725],[319.5,589],141],[108,[344,531],[363,720],[363.5,592.5],119],[114,[329,533],[369,709],[394.5,593],123],[119,[238,548],[396,671],[354,542],134]];
 export const CHEST_S05 = [[120,-35],[126,-35],[134,-35]];
-export const HANDS_S05 = [[120,[121,727],[629,931],[370.5,602],437],[126,[150,846],null,[366.5,623],439],[134,[215,853],null,[354.5,611.5],451]];
+export const HANDS_S05 = [[120,[121,727],[629,931],[370.5,602],437],[123,[130,790],[735,905],[368,612],438],[126,[150,846],[800,883],[366.5,623],439],[129,[180,850],[844,813],[362,619],444],[134,[215,853],[843,729],[354.5,611.5],451]];
 export const CHEST_S06 = [[144,-50],[150,-50],[156,-65],[162,-80],[169,-70]];
 export const HANDS_S06 = [[144,null,[425,579],[341,543.5],148],[150,[333,625],[406,584],[356,542.5],136],[156,null,[403,592],[409.5,532.5],143],[162,null,[371,597],[442.5,527.5],159],[169,null,[350,518],[381,435.5],170]];
 export const CHEST_S07 = [[170,-75],[174,-80],[180,-60],[192,-120],[198,-220],[204,-325],[211,-355]];
@@ -31,9 +38,9 @@ export const HANDS_S12 = [[393,[414,643],[465,556],[432,557.5],138],[399,null,[4
 export const CHEST_S13 = [[455,-25],[459,-20],[463,-20]];
 export const HANDS_S13 = [[455,[75,594],[232,624],[157.5,550.5],133],[459,[55,599],[245,622],[159,547.5],148],[463,[63,606],[275,613],[172.5,533.5],147]];
 export const CHEST_S14 = [[464,-35],[471,-40],[477,-40],[483,-50],[487,-50]];
-export const HANDS_S14 = [[471,[178,610],[371,610],[261,524],160],[477,[191,602],[354,618],[249.5,541],151],[483,[313,650],[514,628],[361.5,574],173],[487,[407,656],[612,582],[469,550],172]];
+export const HANDS_S14 = [[464,null,[182,606],[90.5,526],153],[466,null,[182,606],[90.5,526],153],[467,[64,602],[240,596],[152,519],154],[468,[130,612],[322,608],[227,516],159],[469,[156,616],[345,610],[249,519],159],[471,[178,610],[371,610],[261,524],160],[477,[191,602],[354,618],[249.5,541],151],[483,[313,650],[514,628],[361.5,574],173],[487,[407,656],[612,582],[469,550],172]];
 export const CHEST_S15 = [[488,-55],[492,-65],[498,-50],[501,-50],[504,-25],[507,-30],[510,-15],[513,-15]];
-export const HANDS_S15 = [[488,[555,636],[641,581],[575,541.5],146],[492,[483,653],[524,610],[505,565],148],[498,[247,681],[351,668],[271,571.5],170],[501,null,[402,725],[263,609.5],204],[504,[232,592],null,[330.5,530],191],[507,[262,560],null,[368,499.5],204],[510,[393,519],[685,519],[519.5,447.5],219],[513,[522,490],[892,470],[686,416],244],[516,[665,494],[1010,470],[844,408],268]];
+export const HANDS_S15 = [[488,[555,636],[641,581],[575,541.5],146],[492,[483,653],[524,610],[505,565],148],[493,null,[150,627],[131,574],149],[494,null,[86,631],[66,579],149],[495,null,[62,628],[43,578],149],[496,null,[62,628],[43,578],149],[497,[114,660],[158,633],[137,576],150],[498,[247,681],[351,668],[271,571.5],170],[501,null,[402,725],[263,609.5],204],[502,[207,676],[424,684],[290,588],200],[503,[211,606],[413,590],[329,554],194,[0,1]],[504,[226,590],[406,572],[331,530],191,[0,1]],[507,[260,559],[432,556],[368,499.5],204,[0,1]],[508,[320,525],[585,514],[455,466],207],[509,[352,514],[648,517],[487,456],212],[510,[393,519],[685,519],[519.5,447.5],219],[513,[522,490],[892,470],[686,416],244],[516,[665,494],[1010,470],[844,408],268]];
 
 // linear interpolation over [[frame, value], ...], clamped at both ends (the chest gate's way)
 function lin(keys, f) {
@@ -77,7 +84,9 @@ export function hiddenShare(id, f) {
 
 // the two original mitten pixels for frame f of shot id, plus the original head box centre and
 // width to map them through; a hand hidden (null) in the surrounding keys keeps the direction of
-// its neighbours (the interpolation between the nearest keys where it is not hidden)
+// its neighbours (the interpolation between the nearest keys where it is not hidden).
+// T86: b = [behindL, behindR], the behind mark of the NEARER row (a step: for f between two rows
+// the flag of the row with the smaller |f - rowFrame| counts; a tie takes the earlier row).
 export function handsAt(id, f) {
   const H = HANDS[id];
   if (!H || !H.length) return null;
@@ -97,5 +106,10 @@ export function handsAt(id, f) {
   const t = a === b ? 0 : (f - a[0]) / (b[0] - a[0]);
   const p = [a[3][0] + (b[3][0] - a[3][0]) * t, a[3][1] + (b[3][1] - a[3][1]) * t];
   const w = a[4] + (b[4] - a[4]) * t;
-  return { o: [hand(0), hand(1)], p, w };
+  // T86: the behind mark of the nearer row (rows in ascending frame; a strict < keeps the
+  // earlier row on a tie)
+  let nr = null;
+  for (const h of H) { const d = Math.abs(f - h[0]); if (!nr || d < nr.d) nr = { h, d }; }
+  const bf = (nr && nr.h[5]) || [0, 0];
+  return { o: [hand(0), hand(1)], p, w, b: [bf[0] || 0, bf[1] || 0] };
 }

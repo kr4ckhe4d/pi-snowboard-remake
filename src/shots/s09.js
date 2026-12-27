@@ -51,27 +51,23 @@ export default {
       [264, [1.4, 0.48, 0.81]], [272, [1.74, 0.83, 0.24]],
     ]),
   },
+  // T86: the places and heights of the five things are the task's measured rows (frame, x, z,
+  // and how high the thing stands above the snow in world units; go straight from row to row).
+  // scale = H / thingH per row (the sink block preserves the visible height, so this is exact);
+  // every scale window spans the whole shot [240,272] with 0 keys outside its seen window
+  // (trackLinear returns 1 outside its key range). The half-frame seen-edges ramp the scale over
+  // the frame straddling the edge: 0 at 249 -> full at 250 crosses 249.5 at half.
   place: {
-    stocking: track([[240, [0, 0, 0]], [272, [0, 0, 0]]]),
-    // T15u: the bell STANDS ON THE FLAT SNOW (rim y 0), seated by solving each key's snow point
-    // so the rim keeps the screen place the old raised track had (scripts/probe-t15u-bell.mjs);
-    // the mod.scale bell track keeps the screen size (s' = D'/D). The old white dome under it is
-    // gone - the original has flat snow there.
-    bell: track([[240, [2.4, 0, -1.6]], [258, [2.49, 0, -0.89]], [264, [3.38, 0, 2.02]], [272, [2.15, 0, -0.04]]]),
-    // T15z-b2: the passed row at its `far` boxes (scripts/t15zb-place.py, per-box solves):
-    // each far frame gets its own place+scale; the row follows its moving far boxes because my
-    // camera does not pan like the original's. The scale windows below hide them elsewhere.
-    // T15z-b2 s194: re-solved IN FRONT of the decor tree wall (the s193 solves knew nothing of
-    // the trees and hid 44 of the 62 far boxes behind it: scripts/t15zb-occl.js + t15zb-place2.py)
-    // T20 (s342): the far row re-solved against the ORIGINAL's screen boxes at 258 (snowman
-    // x115-175 top 392, cloth x327-427 y315-342 post foot 422, gift x427-485 y395-450,
-    // bauble x657-719 y437-499) and 264 (bauble x97-175 y417-525): the old places stood the row
-    // 50-80 px low (too close) with the banner 1.7x wide; depth from the foot ray on the snow
-    // plane, scale from the screen height at the new depth (out/s342 solver)
-    snowman: track([[258, [-2.3, 0, -15.8]]]),
+    stocking: track([[240, [0.01, 0, -0.24]], [246, [0.09, 0, -0.39]], [248, [-0.09, 0, -0.47]], [250, [-0.60, 0, -0.95]], [251, [-0.62, 0, -0.98]], [252, [-0.88, 0, -1.27]], [253, [-1.20, 0, -1.52]], [254, [-1.85, 0, -1.69]]]),
+    // the bell comes in from the right at the end (not in the picture before f262.5)
+    bell: track([[263, [4.10, 0, 1.50]], [264, [3.51, 0, 1.28]], [265, [2.97, 0, 1.07]], [266, [2.94, 0, 0.89]], [267, [2.89, 0, 0.48]], [268, [2.72, 0, 0.14]], [269, [2.52, 0, -0.25]], [270, [2.19, 0, -0.53]], [271, [2.19, 0, -0.76]], [272, [2.21, 0, -1.30]]]),
+    // the far snowman (seen f249.5-260.5), the far gift (f253.5-262.5) and the bauble
+    // (f255.5-266.5) cross behind the row
+    snowman: track([[250, [6.29, 0, -19.76]], [252, [5.35, 0, -18.56]], [254, [3.08, 0, -19.69]], [256, [0.43, 0, -19.18]], [258, [-2.81, 0, -20.04]], [260, [-6.20, 0, -20.90]]]),
+    // banner2026's far row is NOT given by the task and stays as it was
     banner2026: track([[258, [1.77, 0, -71.7]]]),
-    gift: track([[258, [3.57, 0, -36.4]]]),
-    bauble: track([[258, [6.05, 0, -16.0]], [264, [-1.68, 0, -13.5]]]),
+    gift: track([[254, [12.36, 0, -32.52]], [256, [8.27, 0, -34.52]], [258, [3.60, 0, -37.12]], [260, [-4.60, 0, -39.92]], [262, [-13.00, 0, -42.00]]]),
+    bauble: track([[256, [8.00, 0, -7.00]], [258, [4.72, 0, -8.70]], [260, [1.63, 0, -10.60]], [262, [0.84, 0, -12.23]], [264, [-1.73, 0, -13.66]], [266, [-4.60, 0, -15.20]]]),
   },
   rider: {
     // T15p: headLift - the derived head place (unifyRider puts the head middle on the
@@ -119,22 +115,16 @@ export default {
     boardRoll: track([[240, -0.6], [241, -0.6004], [242, -0.5998], [243, -0.6002], [244, -0.5996], [245, -0.6001], [246, -0.5996], [247, -0.6001], [248, -0.5996], [249, -0.6002], [250, -0.5052], [251, -0.4103], [252, -0.3152], [253, -0.2202], [254, -0.1242], [255, -0.0292], [256, 0.0658], [257, 0.1608], [258, 0.2558], [259, 0.3051], [260, 0.3534], [261, 0.4027], [262, 0.452], [263, 0.5003], [264, 0.5496], [265, 0.4995], [266, 0.4493], [267, 0.3992], [268, 0.349], [269, 0.2988], [270, 0.2486], [271, 0.1984], [272, 0.1482]]),
     boardPitch: track([[240, -0.1156], [241, -0.1152], [242, -0.1145], [243, -0.1143], [244, -0.1127], [245, -0.1108], [246, -0.1084], [247, -0.1068], [248, -0.1038], [249, -0.1005], [250, -0.0968], [251, -0.0931], [252, -0.0915], [253, -0.0906], [254, -0.0894], [255, -0.09], [256, -0.0912], [257, -0.0921], [258, -0.0948], [259, -0.0961], [260, -0.0977], [261, -0.0996], [262, -0.1019], [263, -0.1044], [264, -0.1074], [265, -0.1043], [266, -0.1017], [267, -0.0994], [268, -0.0974], [269, -0.0958], [270, -0.0945], [271, -0.0934], [272, -0.0926]]),
   },
-  // T15u: per-key bell scale = distance ratio of the seated solve (screen size stays as fitted)
-  // T15z-b: the passed things are shown ONLY where keys.json shows them (258 far row, 264/272
-  // bell+bauble); scale them to 0 elsewhere so the around-rider cluster leaves the picture
-  // (stay skips things, so these windows are safe). bell keeps its fitted size at 264/272.
+  // T86: the scale windows of the task's seen edges; scale = H / thingH per row
+  // (snowman 1.2335, bell 0.8432, stocking 0.7852, gift 0.7363, bauble 0.8817)
   scale: {
-    // T15z-b2: the row visible only around its far frames (258, and the bauble also 264);
-    // snowman scale is over its BASE_SCALE 1.3 (the solver's s was on the unit box)
-    // s358: the model grew x1.33 (PART 1.08), 1.2 -> .902 keeps the 258 render
-    snowman: trackLinear([[240, 0], [256, 0], [258, 0.902], [260, 0], [272, 0]]),
-    // T76: the non-zero values x 0.95/0.874 = 1.08696 (the new bell model is x .874) keep the
-    // fitted screen size; the 0 keys (hidden windows) stay 0
-    bell: trackLinear([[240, 0], [260, 0], [262, 1.141], [264, 1.116], [272, 1.142]]),
-    stocking: trackLinear([[240, 1], [250, 1], [252, 0], [272, 0]]),
+    snowman: trackLinear([[240, 0], [249, 0], [250, 1.1755], [252, 1.1512], [254, 1.1593], [256, 1.1593], [258, 1.1593], [260, 1.1188], [261, 0], [272, 0]]),
+    bell: trackLinear([[240, 0], [262, 0], [263, 1.1385], [264, 1.1741], [265, 1.2334], [266, 1.2690], [267, 1.3045], [268, 1.3401], [269, 1.3638], [270, 1.3994], [271, 1.4706], [272, 1.5417]]),
+    stocking: trackLinear([[240, 0.9679], [255, 0.9679], [256, 0], [272, 0]]),
+    // banner2026's window is NOT given by the task and stays as it was
     banner2026: trackLinear([[240, 0], [256, 0], [258, 2.58], [260, 0], [272, 0]]),
-    bauble: trackLinear([[240, 0], [256, 0], [258, 0.96], [264, 1.455], [266, 0], [272, 0]]),
-    gift: trackLinear([[240, 0], [256, 0], [258, 1.7], [260, 0], [272, 0]]),
+    bauble: trackLinear([[240, 0], [255, 0], [256, 1.1001], [258, 1.2135], [260, 1.3496], [262, 1.4630], [264, 1.4857], [266, 1.4403], [267, 0], [272, 0]]),
+    gift: trackLinear([[240, 0], [253, 0], [254, 1.7656], [256, 1.7792], [258, 1.7792], [260, 1.9693], [262, 2.0236], [263, 0], [272, 0]]),
   },
   // read ONLY by the offline fitters: the yaw is set by eye from the sheet
   fitLock: (ch, f) => (ch === "yaw" ? { 240: -0.3, 249: -0.1, 258: 0, 264: 0.3, 272: 0.5 }[f] : undefined),
