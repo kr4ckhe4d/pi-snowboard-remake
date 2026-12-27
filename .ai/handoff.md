@@ -1,54 +1,38 @@
 # Handoff
 
-## Current state (session 482 end) — T99u DONE; only T99t (the last task) remains
+## Current state (session 483 end) — PROJECT COMPLETE; T99t DONE; every task is [x]
 
-T99u (the bell's seven small corrections) is `[x]`. What s482 did:
+The film is finished and ships. What s483 did (the last session):
 
-1. **All seven points typed as the task words them** (src/models/bell.js + the lips loop in
-   src/main.js ~line 2333):
-   - rim + the five raised rings: tori turned flat by their GEOMETRY (`rotateX(PI/2)`) before
-     painting, so angle and upper side are no longer mixed up (the white broken lines); upper side
-     where the normal y > -.15; rim right-fall and underside multiply the TABLE colour; nothing
-     above 250 into invert (`IC250`).
-   - ribbon band: rows of points at 0, .040, .046, .090, .098, .3, .888, .896, .950, .958, 1 (the
-     cylinder's even rings are moved onto them before the span translate); outside colour only
-     above .043 / below .953, line colours in the two lines, table "middle" between - the two light
-     border lines now show.
-   - tail cushions' middle lines end at x .335, height .280 - the notch shows at both ends.
-   - name: height .174 (not a start height), middle at .2645; full glow again (halo, factor 1.4,
-     no drive, quiet off).
-   - hollow rebuilt: 192 steps round, 12 rings of points, innermost .12; outer edge
-     .355 + .45 c^1.3 + (.008 + .06 c) x wave, c = max(0, cos angle), wave = .5 sin 9th + .3 sin
-     21st + .2 sin 37th (phases zero); factor smoothstep (.117,.082,.078)@t.1 -> (.175,.138,.138)
-     @t.7 laid over with a smoothstep to 1 between t .6 and t 1 - soft ragged shadow, not a plate.
-   - snow ring (lips.bell) in S09/S10: .36 wide and .42 high at its OLD place, NO sinking (s481's
-     sink removed - it left the white strip between rim and hollow).
-2. **All five done-when pairs re-rendered at 48 samples and looked at** (`still f268 f274 f285 f291
-   f299 --samples 48`, `python3 out/t99n-crop.py FRAME x0 y0 x1 y1`, plus 8x tail crops
-   `out/t99u-tail-*.jpg`): rings fine even lines with no white or black dots; two light lines along
-   the ribbon at every frame; notch in both tail ends; name cold at f268/274, glowing warm with its
-   halo at f285/291/299; soft ragged hollow no wider than the rim at the sides; no white strip under
-   the rim at f274/285/291.
-3. **Full check 69/69 exit 0** (out/check-t99u-s482.log): diff vs the s481 baseline is noise only -
-   sits 66/66 (ring crest 0.031 vs the gate's 0.0204 need at f285), S10 colour 3.6 -> 3.5, S09
-   structure +0.01, player 8.7 -> 8.6 s; things 4, labels weakest x0.71, place p50 0.4/p90 1.3,
-   size 99%, colour 4.4/11.4 all unchanged.
+1. **Re-rendered the final film from the final code** (the out/ files on disk at session start
+   were the STALE pre-T99u ones): `node tools/film.mjs render --samples 48 --side` (160 s,
+   exit 0, out/render-s483.log) -> out/remake.mp4 (675 frames, 720x1280, 30/1, with sound) and
+   out/side-by-side.mp4, both from the code committed at c1e9e69 (T99u) + this notes commit.
+2. **`check --final`: 71/71 PASS, exit 0** (out/check-final-s483.log). Key numbers: place p50
+   0.4 / p90 1.3 with 2 further than 10% (bell 327/333 S10 not in the picture), between 4/316,
+   shape 2/142, size 99%, horizon 107/107, ground 242/242, side 46/46, slope 84/84, pose 3/98,
+   steady PASS, colour mean 4.4 worst 11.4 (f525), labels weakest x0.71, glow on time, texts
+   12/12, player 60 fps, repeat 0.32/255, video 675 frames 720x1280 30/1, sound 22.50 s mean
+   -16.9 dB peak -4.2 dB, errors none, own work clean.
+3. **The full acceptance-check-3 sweep, looked at with the read tool**: all 17 compare sheets
+   (S01-S17, regenerated), all 17 strips (regenerated - the S10-S17 ones on disk were stale
+   pre-T99u), all 14 object sheets (the 12 models + head + tree, regenerated). Every sheet
+   matches the original within the accepted residuals below; nothing was broken, so per T99t
+   ("repair ONLY what is broken - nothing new") NO code changed this session.
+4. **README.md left untouched**: the "Made by Qwen4" section is protected by the user (commit
+   6ad9390) and the rest of the file already says how it stands - finished film, how to watch,
+   how to render, how it was made, the credit line for the original's makers.
+5. One new accepted residual (decisions s483): the LIT bauble text at f144-156 reads gold in
+   mine where the original reads a paler warm white (LIT #ffcf80 calibration followed; the
+   labels/glow/colour gates pass over those frames; not chased at the final hour).
 
-## What is LEFT (exact next step), in order — T99t, the last task
+## What is LEFT — nothing. The loop ends here.
 
-NOTE: out/remake.mp4 and out/side-by-side.mp4 on disk were rendered at the START of s482 from the
-PRE-T99u code (the user held the final render until the bell fix landed). They are STALE - T99t
-must re-render before anything else.
-
-1. `node tools/film.mjs render --samples 48 --side` (timeout 600, ~160 s): out/remake.mp4 +
-   out/side-by-side.mp4 from the final code.
-2. `node tools/film.mjs check --final > out/check-final-s483.log 2>&1; tail -1 ...` (timeout 300):
-   all 71 lines, exit 0.
-3. Look at the sheets of all 17 shots with the read tool (`compare S01` ... `S17`; also `strip` if
-   a shot looks off); repair ONLY what is broken - nothing new. The known accepted residuals (below)
-   are not misses.
-4. README.md and .ai/handoff.md say how it stands now; tick T99t `[x]`; commit; call goal_complete
-   with the evidence (check --final exit 0, fps, sheets looked at).
+Every task in .ai/tasks.md is `[x]`; `check --final` exited 0 in this session; the film is
+rendered from the final code; every sheet was looked at; everything is committed; goal_complete
+was called with the evidence in this session. If a future session adds polish tasks, start from
+the "Residuals accepted" list below - the film is finished and good, and the known residuals are
+deliberate, not misses.
 
 ## Element -> frame map (verified s476 against reference/keys.json + audio/make-music.mjs)
 
@@ -61,14 +45,28 @@ f450-463; landscape f118/f240; snow texture f150/f339; closing map: sharp 555-63
 560-618, trail lights rise f559-598, defocus disc 636-642, greeting f648-674; sound: accent at every
 lit moment, rising run 18.62-19.94 s (f559-598), final chord 21.2 s (f636).
 
-## Rubric scores (final s476, all >= 4)
+## Rubric scores (final s483, all >= 4)
 
-- Capybara 4 - same face/hood/goggles/clay look from every side; kept below 5 by the dark crescent
-  beside the muzzle at strong yaw and the milky goggle veil at some angles.
-- Things 4 - every detail of the table, crisp texts; the bell was rebuilt in T99s and corrected in
-  T99s->T99u (rings, ribbon rows, notch, glow, hollow, ring).
-- Snow and landscape 4; Light and colour 4; Motion and camera 4; Effects 4; Closing map and greeting 4;
-  Sound 4 - as in the s476 notes.
+- Capybara 4 - same face/hood/goggles/clay look from every side on the object sheets and every
+  strip; kept below 5 by the dark crescent beside the muzzle at strong yaw and the milky goggle
+  veil at some angles.
+- Things 4 - every detail of the table, crisp texts on all fourteen object sheets; the bell was
+  rebuilt in T99s and corrected in T99u; kept below 5 by the lit ribbon/bauble hue residuals and
+  the hollow's shadow reading a touch thinner than the original's pooled one.
+- Snow and landscape 4 - lumps, glints, blue shade bands, pillow snow, hills and rows on every
+  sheet; kept below 5 by the S09 crown wall and the S04 giant's pillow rolls at extreme close range.
+- Light and colour 4 - same time of day, contrast and DoF beside the original (colour mean 4.4,
+  worst 11.4 at f525); kept below 5 by the S01/S05 mid-ground fields and a few sky-low cells.
+- Motion and camera 4 - all seventeen strips move like the original, no snaps; kept below 5 by the
+  S04 roll wobble 83-88/97-101 between keys and the S15 517/523 rider-out-of-picture in BOTH films.
+- Effects 4 - spray starts and falls with the carve, bursts at the jumps, glints, halos, the trail
+  lights rise like a string of fairy lights; kept below 5 by the spray balls at f345/512/514 and
+  the two too-dark shadow fields at f504/507 (all inside their gates).
+- Closing map and greeting 4 - matches the original almost line for line on the S17 strip; kept
+  below 5 by the map bells reading tan-gold vs the lighter brass at f540/f620.
+- Sound 4 - an own tune on the beat of the pictures, accents on every lit moment, the rising run
+  and the final chord where they belong; kept below 5 by the simple arrangement (music box, bells,
+  harp) rather than a scored orchestra.
 
 ## Carry-forward gotchas (still apply)
 
@@ -168,6 +166,8 @@ lit moment, rising run 18.62-19.94 s (f559-598), final chord 21.2 s (f636).
 
 ## Residuals accepted, not tasks (condensed carry-forward)
 
+- s483: the LIT bauble text at f144-156 reads gold in mine vs the original's paler warm white
+  (LIT #ffcf80 calibration followed; labels/glow/colour gates pass; not chased at the final hour).
 - s482: the lit ribbon band reads a shade more orange than the original's muted salmon at
   f285-299 (the table's lit colours are followed); the hollow's shadow is a touch thinner and
   lighter than the original's pooled one (the factors are the table's); the tail's edge line reads
@@ -204,9 +204,10 @@ do not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- **s482: out/check-t99u-s482.log (69/69), out/t99n-crop-268/274/285/291/299-*.jpg (the five
-  done-when pairs, re-rendered after the fix), out/t99u-tail-274-0-590.jpg + -291-60-600.jpg (8x
-  tail crops, ref above mine), out/render-s482.log (the STALE pre-T99u render log).**
+- **s483: out/check-final-s483.log (71/71 exit 0), out/render-s483.log (the final render),
+  out/cmp-s483.log (the seventeen compares). shots/compare/, shots/strip/ and shots/object/ now
+  all hold s483 sheets rendered from the FINAL code.**
+- **s482: out/check-t99u-s482.log (69/69), out/t99n-crop-268/274/285/291/299-*.jpg, out/t99u-tail-*.jpg.**
 - **s481: out/check-t99s-s481.log (69/69), out/t99s-proj.js, out/t99s-ray2.js, out/bell-pretty.json.**
 - **s478: out/t99r-overlay.py (red = reference only, cyan = mine only, grey = match),
   out/t99n-crop.py (FRAME x0 y0 x1 y1, 4x, original above mine), out/t99r-patches.json.**

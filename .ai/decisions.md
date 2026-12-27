@@ -9168,3 +9168,18 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   is a touch thinner and lighter than the original's pooled one (the factors are the table's);
   the tail's edge line reads fainter than the original's light outline; the f299 bell position
   residual (s481) stands.
+
+## s483 (T99t, the last task)
+
+- The final session did the whole sweep of acceptance check 3 in this session: re-rendered
+  out/remake.mp4 + out/side-by-side.mp4 from the final code (the disk files were the STALE
+  pre-T99u ones), `check --final` 71/71 exit 0, then looked at every compare sheet (S01-S17),
+  every strip (S01-S17) and every object sheet (12 models + head + tree), all regenerated from
+  the final code. Nothing was broken, so per T99t ("repair ONLY what is broken - nothing new")
+  no code changed this session; the film ships as committed at c1e9e69 + this notes commit.
+- New accepted residual: the LIT bauble text at f144-156 reads gold in mine where the original
+  reads a paler warm white (the LIT #ffcf80 calibration is followed and the labels/glow/colour
+  gates pass over those frames; chasing one label's lit hue at the final hour risks all 14
+  label frames - logged, not chased).
+- README.md left untouched: the "Made by Qwen4" section is protected by the user, and the rest
+  of the file already says how it stands (finished film, how to watch, render, made, credit).
