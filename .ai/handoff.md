@@ -1,103 +1,84 @@
 # Handoff
 
-## Current state (session 406 end)
+## Current state (session 407 end)
 
-**T90 is [~]. Step 1 (the S02 data) DONE in s405 (check 69/69, out/check-t90-data.log). Session 406
-wrote the head model file `src/models/head2.js` (NEW source file, ~470 lines, syntax-checked with
-`node --check` after copying to a .mjs) but did NOT wire, render or re-check it. Nothing imports
-head2.js yet, so the film is UNCHANGED from the s405 state (old head everywhere, check would still
-be 69/69). T91, T92, T22 follow T90.**
+**T90 is [~]. Step 1 (S02 data) done in s405. Step 2 (wiring) DONE in s407 and committed: head2.js
+is imported by capybara.js, added under `head` (hidden), swapped per frame by applyShot in main.js
+(headIn/h2group visible flags, headVariant, userData.goggles/face/neckBall re-point, glint.visible,
+cHeadOld/cHeadNew + vertsOld/vertsNew ancestor-aware caches in makeCapybara, neck ball per variant
+in updateNeckTube, tall = tf < 32), fx.glint deleted from s02.js. Three head2 geometry bugs fixed
+(pane bin fan -> sorted-angle interpolation; hood lining sliver -> variable lining radius
+RlIn 0.140 -> Rl 0.161; shell rotation back to the s406 s*PI/2). check 69/69 (out/check-t90-wire.log).
+compare S02: head place 0.5-1.6% off (tolerance 2.5) but head size x1.05-1.10 and the glint core
+7-11 px LEFT / 4-16 px HIGH of the original. The film RENDERS the new head in 32-49; the Done-when
+sheet verification and two fixes are left (order below).**
 
-What head2.js contains (all numbers transcribed from reference/start.json parts head,
-colours.scene2, scene2.glint - typed into the file, page never loads reference/):
-- `invert()` = the T88 round (invSrgb -> saturation undo /1.05 -> contrast undo /1.02 -> invAces ->
-  /1.1), copy of scripts/gen-background2.mjs.
-- `paintMat(spec, opt)` = one UNLIT ShaderMaterial per part: two-tone by dot(n_view, lightFrom)
-  through smoothstep(from,to), times vertex attr aMul (vec3), + edge ramp/side term, + outline term
-  (o * strength * outlineLeast-on-sun-away-side * vertex attr aMask); `gl_FrontFacing` flips n so
-  DoubleSide parts (hood, pane, band) shade their back side. Transparent when opacity<1, depthWrite
-  off for pane/band/bandLine. litRing gets opt.boost 2.6 (>1 linear so bloom halos it).
-- VSH/FSH are JS template strings - NO backticks inside the GLSL (s375).
-- Parts, in head2.js order: `buildHood()` ONE open bowl skin (lining sphere R-2r=0.161 from
-  thetaIn=max(6deg,alpha-26deg) to alpha, roll semicircle psi PI..2PI about Rc=R-r, ball R from
-  alpha to the back pole; 192 phi cols x 33 rows; aMask 0 on lining+roll rows and on ball rows with
-  y_local<-0.05 (neck start); winding (i,j)->(i+1,j)->(i,j+1) = outward); `openingFn()` = periodic
-  Catmull-Rom (sampled closed CatmullRomCurve3 over the 20 (phi,alpha) pairs, the duplicate [180,62]
-  dropped, binary-search lookup); `buildFace()` egg + rim(.55 from 72->98% polar)/chin(.45 from .07
-  to .17 below middle)/under-hood band(.65 at y .05-.15) baked into aMul; `buildMuzzle()` pear with
-  the T (bar raised .0016 bright .56, stem pressed .0022 bright .76, stem edge lines .64, lower end
-  .68) displaced along the radial and baked into aMul; the eye = flat ShapeGeometry rounded dash at
-  EYE.middle, rotation (0, -28.6deg, -12deg), renderOrder 4; the goggle rim = closed CatmullRom tube
-  (upperNear+far+lowerNear reversed) radius .0012, renderOrder 5, returned as `goggles`; `buildPane()`
-  star disc on paneBall (slerp mean->boundary per angle, max polar at duplicate angles), renderOrder
-  1; two band quad strips (renderOrder 2) + two bandLine tubes (.0008, renderOrder 3); headphones =
-  LatheGeometry(prof,32) rotated z=+-90deg at (+-0.15,-0.0014,0.026) + disc cylinder at out .0408 +
-  litRing torus at out .04 (rotation.y 90deg); ears mirrored (rotation (x, s*y, s*z), hole at
-  (s*at0,at1,at2)) + the single bump ball; the glint = Sprite (canvas 256: warm core radius S*0.125
-  + ten thin rays, additive, depthTest false, renderOrder 10, material color setRGB(3.0,2.85,2.6))
-  at GLINT.place, scale 0.105, CHILD of the h2 group (== head coords); `faceMark` Object3D at
-  (0, MUZZLE.middle[1]+MUZZLE.bar.y, 0.215) returned as `face`.
-- `makeHead2()` returns { group, face, goggles, glint, neckBall: {center:(0,-0.015,-0.006),
-  radius:0.189} }.
+What the wiring consists of (do not rebuild, only extend):
+- capybara.js: `import { makeHead2 } from "./head2.js";` in makeCapybara after faceMark:
+  `const h2 = makeHead2(); head.add(h2.group); h2.group.visible = false;` + the userData pointers
+  (headIn, h2group, gogglesOld/New, faceOld/New, glint, neckBallNew/Old, headVariant "old");
+  after HEAD_LIFT: `neckBallOld.center.y = 0.005 + HEAD_LIFT`, then toggle visibility and compute
+  `root.userData.cHeadNew/vertsNew` (h2 visible) and `cHeadOld/vertsOld` (headIn visible), restore.
+- `headVerts(head, key)` replaces the old headVertexCache: ancestor-aware walk (vis flag down the
+  parent chain), cached under vertsOld/vertsNew; `headVertexCache(rider, variant)` picks the key;
+  `headBoxScreen` picks by `rider.head.userData.headVariant`; `centreLocal` is ancestor-aware too;
+  `riderCentres` picks cHeadOld/cHeadNew by variant and refreshes ud.cHead + ud.torso on a flip.
+- updateNeckTube reads `head.userData.neckBall` (default neckBallOld); upper ring radius
+  `nb.radius - 0.004`, flap `nb.radius - 0.025`.
+- main.js applyShot: `const tall = tf < 32;`; at `const hu = rider.head.userData;` the h2on block
+  (`tf >= 32 - 1e-6 && tf <= 49 + 1e-6`): flags, variant, goggles/face/neckBall re-point,
+  `hu.glint.visible = h2on`. The pose block's Dh line still carries `* (h2on ? 1 / 0.952 : 1)` -
+  PROVED A NO-OP (below), delete it when you apply the real scale.
+- s02.js: `fx: { groove: ... }` only (the effects star sprite stays hidden; starTex still used by
+  the snow spark).
 
-## Next session's order (T90 - the wiring + verification; head2.js is written, do not rewrite it)
+## Next session's order (T90 remainder; head2.js exists, the sheets below are its first look)
 
-1. **capybara.js**: `import { makeHead2 } from "./head2.js";` In makeCapybara after
-   `head.userData.face = faceMark;` (~line 1587) add the h2 group and the pointers:
-   `const h2 = makeHead2(); head.add(h2.group); h2.group.visible = false;` then
-   `head.userData.headIn = headIn; head.userData.h2group = h2.group;`
-   `head.userData.gogglesOld = head.userData.goggles; head.userData.faceOld = faceMark;`
-   `head.userData.gogglesNew = h2.goggles; head.userData.faceNew = h2.face; head.userData.glint = h2.glint;`
-   `head.userData.neckBallNew = h2.neckBall;`
-   `head.userData.neckBallOld = { center: new THREE.Vector3(0, 0.005 + HEAD_LIFT, -0.03), radius: 0.175 };`
-   `head.userData.headVariant = "old";`
-   Then make `centreLocal()` and `headVertexCache()` ANCESTOR-AWARE (recursive walk skipping any
-   node with visible=false - the tool's MEASURE walk does this, s405 gotcha) and key their caches by
-   variant: centreLocal stays as-is but is called per variant; in makeCapybara after the HEAD_LIFT
-   block compute BOTH: toggle headIn.visible/h2group.visible, `root.userData.cHeadOld =
-   centreLocal(head)` (headIn visible), `root.userData.cHeadNew = centreLocal(head)` (h2 visible),
-   restore old visible; same for `headVertexCache` -> ud.vertsOld / ud.vertsNew (refactor its
-   signature to take the variant and cache under those keys; headBoxScreen reads
-   `rider.head.userData.headVariant`). `riderCentres()` picks
-   `ud[want]` by headVariant and refreshes ud.cHead/ud.torso when the variant flips.
-2. **updateNeckTube** (capybara.js ~1984): read `head.userData.neckBall` (default the old ball
-   (0,0.005+HEAD_LIFT,-0.03) r .175); ballW = nb.center in head space -> world; the upper ring
-   radius 0.171 -> nb.radius-0.004, the flap 0.150 -> nb.radius-0.025.
-3. **main.js applyShot**: near `const tall = tf < 50;` (~1715) set `const tall = tf < 32;` and
-   `const h2on = tf >= 32 - 1e-6 && tf <= 49 + 1e-6;` (s393 epsilon). At the `const hu =
-   rider.head.userData;` line (~1728) add the swap (BEFORE the pose block's riderCentres at ~1826):
-   `hu.headIn.visible = !h2on; hu.h2group.visible = h2on; hu.headVariant = h2on ? "new" : "old";`
-   `hu.goggles = h2on ? hu.gogglesNew : hu.gogglesOld; hu.face = h2on ? hu.faceNew : hu.faceOld;`
-   `hu.neckBall = h2on ? hu.neckBallNew : hu.neckBallOld; if (hu.glint) hu.glint.visible = h2on;`
-   In the pose block: `const Dh = (S * FP) / ps[2] * (h2on ? 1 / 0.952 : 1);` (do NOT scale the
-   group - the box middle must stay on the pose point). NEVER set mesh.material per picture.
-4. **src/shots/s02.js**: delete `glint: { f0: 32, f1: 49, s: 0.15 },` from `fx:` (keep groove); the
-   effects.js sprite then stays hidden (starTex stays, the snow spark uses it).
-5. **Verify** (Done-when): `compare S02`, `still fN --samples 48` for f32 f34 f36 f39 f42 f45 f48
-   f49; head crops x 40-400 y 60-420 at 3x (out/t86-full.py is the side-by-side helper; reference
-   frames reference/frames/0NN.jpg three digits). Check: hood thick edge, shaded face, round muzzle
-   with T, eye dash, strap to the headphone, lit ring, both ears, ten-rayed sparkle within 8 px of
-   seen places f34 (344,249) f42 (348,211) f48 (347,167) - project the glint with eval to confirm;
-   nothing of the old head shows; f31 f50 f57 f123 f250 unchanged; `node tools/film.mjs check`
-   69/69 (write out/check-t90-head.log). Likely first faults to look for: a see-through/indigo sliver
-   at the face sides (extend thetaIn, i.e. raise the 26 deg toward alpha), the hood winding/normals
-   (rightside gate), the lining ring width, the eye/pane render order, the glint placement.
-6. Then T91 (early body), T92 (S01/S02 surroundings), T22 (final review).
+1. **headScale .952 the way that works**: in makeCapybara right after `const h2 = makeHead2();` add
+   `h2.group.scale.setScalar(0.952); h2.neckBall.center.multiplyScalar(0.952); h2.neckBall.radius *= 0.952;`
+   (the caches are computed later in the function and read matrixWorld, so the scaled box middle
+   stays on the pose point). In main.js revert the Dh line to `const Db = (S * FP) / ps[5],
+   Dh = (S * FP) / ps[2];` - unifyRider slides the head middle to the ray point nearest the boots
+   and that point is invariant along the ray (measured f40: headDepth 4.606 = PDepth 4.597, Dh
+   formula 10.8), so Dh cannot carry any scale (s407 decisions). Expect head size x1.05-1.10 ->
+   ~x1.00-1.05 on compare.
+2. **glint place**: re-measure the core centroids (recipe below) after the 0.952 scale; the scale
+   moves the glint toward the head centre = worse left, so expect to tune GLINT.place in head2.js
+   (project GLINT.place with the head matrix via eval, solve the head-space offset that lands the
+   core on the original centroid at f34/f42/f48; tolerance 8 px).
+3. **far-side ring sliver**: at f40 my remake shows a cyan ring sliver at (340-350, 290-320) where
+   the original has muzzle/face pixels ((340,320)=(160,99,80)); the far (+x) headphone ring peeks
+   past the right silhouette. Judge on the full frame after step 1; if unacceptable pull the whole
+   headphone assembly inwards ~0.008 (HEADPH.middle[0] toward 0) and re-check the near cup.
+4. **face/muzzle/band/eye pass on the 3x sheets** (out/t90-head.py F F F...): current reads vs
+   out/t90-ref-039.png - my face shading is flatter (original brighter top-right, soft shadow at
+   the left rim), my muzzle sits a shade narrower/inside the face edge (original's muzzle right edge
+   is flush with the face right edge), the clear band ribbon between cup and rim reads as a small
+   tab instead of a wide strap, the eye dash reads lighter/smaller than the original's dark dash.
+   Fix the biggest first, re-sheet, stop when the sheet reads alike.
+5. **Done-when verification**: `still f32 f34 f36 f39 f42 f45 f48 f49 --samples 48` +
+   `python3 out/t90-head.py 32 34 36 39 42 45 48 49` (3x head crops, original left); whole-figure
+   compare S02; f31/f50/f57/f123/f250 stills look as before (old head, tall boots at 31, short
+   boots gone from 50 on); `node tools/film.mjs check` 69/69 into out/check-t90-head.log. Then tick
+   T90 [x] and move to T91.
 
 ## Carry-forward gotchas (still apply)
 
-- **s406: head2.js is written but UNWIRED - the film still shows the old head in 32-49. Do the
-  wiring (order above) before any visual judgement; head2.js itself is syntax-checked only.**
-- **s406: head2 paint is a ShaderMaterial - shadefill.js skips it (it only touches
-  isMeshStandard/Physical), lamps/fog never touch it. The tool's colour-swap gates
-  (tools/film.mjs ~326/336) exchange mesh.material for a moment and restore it: never assign a
-  material per picture in applyShot; only visibility flags and userData pointers change per frame.**
-- **s405: the tool's head-box walk (tools/film.mjs MEASURE) skips any node whose visible=false
-  (groups included), but capybara.js centreLocal()/headVertexCache() check only mesh-own visible -
-  make them ancestor-aware or the hidden variant leaks into the pin and the aim cache.**
-- **s405: pose headScale reaches the picture through the head's DEPTH (Dh = S*FP/ps[2]) - scale the
-  head with 1/0.952 on Dh in scene 2, not with group.scale (the box middle must stay on the pose
-  point; riderCentres caches cHead once and ud.torso follows it).**
+- **s407: Dh is a no-op for the head (unifyRider's ray slide); never use it for a head scale. The
+  headScale .952 goes on h2.group.scale at BUILD time, before cHeadNew/vertsNew/neckBallNew.**
+- **s407: the 3x LANCZOS sheets LIE about small parts: the "dark headphone cup" was actually the
+  grey disc (pixel (169,171,184) at its projected centre). Probe pixels with PIL at eval-projected
+  coordinates before rebuilding a part.**
+- **s407: glint core centroid recipe: pure-white pixels (r>250,g>250,b>240) in x 250-450, y 80-420
+  of reference/frames/NNN.jpg vs shots/still/NNNN.jpg, centroid of the cluster. Originals: f34
+  (343,249), f40 (346,219), f42 (344,215), f48 (342,175).**
+- **s406: head2 paint is a ShaderMaterial - shadefill.js skips it (only isMeshStandard/Physical),
+  lamps/fog never touch it. The tool's colour-swap gates (tools/film.mjs ~326/336) exchange
+  mesh.material for a moment and restore: never assign a material per picture in applyShot; only
+  visibility flags and userData pointers change per frame.**
+- **s405: the tool's head-box walk (MEASURE) skips any node with visible=false (groups included);
+  capybara.js centreLocal/headVerts are ancestor-aware now - keep them so, or the hidden variant
+  leaks into the pin and the aim cache.**
 - **s405: T90 data lives in generator override tables (T90_POSE/T90_CALM in make-t49-data.mjs,
   T90_HANDS in make-t15m-data.mjs) + one hand row in hemtrack.js; regenerate, never hand-edit
   src/pose.js / src/riderdata.js / the CALM block of headcalm.js.**
@@ -134,8 +115,8 @@ colours.scene2, scene2.glint - typed into the file, page never loads reference/)
   never trip it; instance keys are mesh.id + index and stay stable across frames.**
 - **s399: fpx in 1280-space = 640/tan(fov/2); keys.json `sky` rows are in 640-space (half);
   keys.json `horizon` is a fraction of the picture height. Shot fovs: S03-S12,S14 = 36, S13 = 34,
-  S15 = 40 (S01 = 30? check timeline; S02 = 30). The horizon gate's tolerance (0.06 of height =
-  77 px) hides a 1 deg pitch error at non-key frames. The picture is 720 wide x 1280 tall (portrait).**
+  S15 = 40 (S02 = 30). The horizon gate's tolerance (0.06 of height = 77 px) hides a 1 deg pitch
+  error at non-key frames. The picture is 720 wide x 1280 tall (portrait).**
 - **s399: the tree/hill band is RIGID and slides with the foot edge; do not re-derive footRef/topMax
   from keys.json rows - they do not reconcile; the typed footRef/topMax are the contract.**
 - **s398: src/sky-corners.js exports SKY_GRID (9 cube-root triples per key frame), generated by
@@ -151,7 +132,8 @@ colours.scene2, scene2.glint - typed into the file, page never loads reference/)
 - **s397: far balls are natural width 1 (SCENERY_W.ball); the dome's .70 x .625 proportions are
   scaled by 1/.70 at build.**
 - **s396: compare sheets sample a FIXED SUBSET per shot - an off-sheet Done-when frame needs a
-  single-still stack; out/t86-full.py is the full-frame side-by-side judging tool.**
+  single-still stack; out/t86-full.py is the full-frame side-by-side judging tool, out/t90-head.py
+  the 3x head-crop one.**
 - **s396: judge per frame by original<->remake parity, never by one absolute picture-box number.**
 - **s395: the generators carry override tables (T86_POSE/TYPED_POSE/TYPED_CALM in make-t49,
   T86_HANDS/T86_S10 in make-t15m). Any NEW hand-typed row in src/pose.js / src/riderdata.js must
@@ -210,7 +192,8 @@ colours.scene2, scene2.glint - typed into the file, page never loads reference/)
 
 ## Still open
 
-- **T90** (next, [~]): the wiring + verification above; head2.js is written (s406), unwired.
+- **T90** (next, [~]): the remainder above (0.952 group scale + Dh delete, glint tune, far-ring
+  sliver, face/muzzle/band/eye sheet pass, Done-when verification + final check).
 - **T91, T92** after it, then **T22**.
 - **T83**: the hard mauve rectangle on the snow at (45-85, 762-777) in S13 f455-463; PRE-EXISTING.
 - **T85**: the ground/track field-ndc question (gcoord A/B) and the ring-vs-ground field-factor
@@ -218,10 +201,13 @@ colours.scene2, scene2.glint - typed into the file, page never loads reference/)
 
 ## Residuals accepted, not tasks
 
-- s406: head2.js unverified visually (written blind); expect first-render faults (winding, lining
-  sliver, glint placement) - the wiring session owns them.
-- s405: the S02 data is typed but the OLD head still draws in 32-49 until head2 is wired (the
-  sheets of S02 will show the old head at the new pose places - expected, not a regression).
+- s407: head size x1.05-1.10 and glint 7-11 px off pending the 0.952 scale + place tune; the
+  far-side headphone ring sliver at f40 (340-350, 290-320); face shading flatter than the
+  original's, muzzle a shade narrow/inside the face edge, band ribbon reads as a tab, eye dash
+  lighter than the original's (all on the s407 3x sheet, order step 4).
+- s406: head2.js was written blind; the pane fan / lining sliver / cup rotation were its first-
+  render faults and are fixed (s407); anything left in head2 is unverified until step 4-5.
+- s405: the S02 data is typed but was first rendered with head2 only in s407.
 - s404: f484 cluster x-offset (~60-80 px left), dome placement vs the original's mid-band trees,
   the missing right-edge foreground snow tree, spikier pillows than the original's (tree model);
   f466 middle trees read ~20-30% tall on a leaf-bottom read but match at f470 and f483 (the read
@@ -257,26 +243,25 @@ are the side chain's receding far end; do not "fix" them by shrinking the side c
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **out/t90-head.py** - the 3x head-crop side-by-side (x 40-400, y 60-420): `python3 out/t90-head.py
+  34 40 ...` -> out/t90-headNNN.png (left original, right remake). out/t90-ref-032/039/049.png:
+  the original head crops at 2x.
 - **out/t90-head.json / out/t90-colours.json / out/t90-scene2.json**: the start.json parts dumped
-  for transcription (s406). out/t90-ref-032/039/049.png: the original head crops at 2x.
-- **out/t90-pose-row.txt / out/t90-hands-row.txt**: the formatted S02 rows as typed (for diffing).
-- **out/t93/probe.mjs**: per-tree bg instance projection (i, look, x, footY, topY, h, w, vis) at
-  459/463/466/484/505/522 via `node tools/film.mjs eval "$(cat out/t93/probe.mjs)" --t 15.0`;
-  probe-base.json / probe-fix1.json / probe-fix2.json are the s404 before/after.
-- **out/t89-s401/**: sweep.mjs (foot mean + sensitivity, the foot-clause record), feet3.mjs,
-  stack.py (--band sheets), grid.py (gridded parity crops - CONFOUNDED by foreground decor at the
-  foot, see caveat), probe-top.mjs, profile.py/foot.py/measure.py/footband.py (UNRELIABLE foot
-  detectors - retired).
-- **out/t93/**: f483-stack.png (the 481->484 ramp check), f481-top.png/f483-top.png.
-- **out/t89/**: s10-band.png (rigidity evidence), tree-compare.png, f484 crops.
-- **scripts/sky-delta.py** - T88 done-when rig. **out/t86-full.py** - full-frame side-by-side.
+  for transcription (s406). out/t90-pose-row.txt / out/t90-hands-row.txt: the formatted S02 rows.
+- **out/check-t90-base.log / out/check-t90-wire.log**: 69/69 at the s407 session start and after
+  the wiring (the two record runs of this task).
+- **out/t93/probe.mjs**: per-tree bg instance projection at 459/463/466/484/505/522 via
+  `node tools/film.mjs eval "$(cat out/t93/probe.mjs)" --t 15.0`; probe-base/probe-fix jsons.
+- **out/t89-s401/**: sweep.mjs (foot mean, the foot-clause record), feet3.mjs, stack.py, grid.py
+  (CONFOUNDED at the foot), probe-top.mjs; **out/t89/**: s10-band.png, tree-compare.png, f484 crops.
+- **scripts/sky-delta.py** - T88 rig. **out/t86-full.py** - full-frame side-by-side.
 - Probe recipe: `node tools/film.mjs eval "<js>" --t T` (window.__dbg has { decorCache, bgCache,
   scene, camera, THREE, film, renderer, uTrim, uTrimCol }; window.__fx the effects handle).
-  seek() is ASYNC; await it. The bg group's per-frame handles live in bgCache.get(id).userData
-  ({bg2:{D,footRefT,topMaxT,farSnowLin}, foot, tops, turn, footFix, ims, hills2, wall}); D ~ 90-110
-  in S13-S15. To find the current bg group: scene.traverse for userData.foot && userData.bg2 &&
-  visible. An eval script passed as `"$(cat file)"` must avoid backticks and bare `$` (bash);
-  the tool wraps it as `(async () => (expr))()`.
+  seek() is ASYNC; await it. __film.objects has head/body/board/bootL/bootR + the 10 things; the
+  rider root is head.parent.parent (userData.cHead/cHeadOld/cHeadNew/lean/tuck live there). To find
+  the current bg group: scene.traverse for userData.foot && userData.bg2 && visible. An eval script
+  passed as `"$(cat file)"` must avoid backticks and bare `$` (bash); the tool wraps it as
+  `(async () => (expr))()`.
 - `still fN --samples N` (check uses 4), `compare Sxx`, `object <name>`, `check` ~2 min,
   timeout 300, write out/check-*.log. Reference crops: reference/frames/NNN.jpg.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.

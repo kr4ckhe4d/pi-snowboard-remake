@@ -4,8 +4,10 @@ import { track, trackLinear } from "../timeline.js";
 // The camera stands nearly on the snow and creeps toward the rider.
 export default {
   id: "S02",
-  // T15: the star glint on the goggles and a light groove under the gliding board
-  fx: { glint: { f0: 32, f1: 49, s: 0.15 }, groove: { w: 0.26, step: 2.0 } },
+  // T15: a light groove under the gliding board. T90: the star glint on the goggles moved into
+  // the close-up head (head2.js, its own ten-rayed sprite at frames 32-49); the effects sprite
+  // stays hidden (starTex is still used by the snow spark)
+  fx: { groove: { w: 0.26, step: 2.0 } },
   cast: ["rider"],
   fov: 30,
   // T04: lens radius in world units at the focused plane: small for the close shots so the

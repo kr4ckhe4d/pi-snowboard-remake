@@ -7771,3 +7771,32 @@ original's sun-lit ball, colour gate 7.1 passes.
 - swap: head.userData.headVariant + cHeadOld/cHeadNew + vertsOld/vertsNew computed in makeCapybara
   (centreLocal/headVertexCache made ancestor-aware); applyShot sets headIn/h2group visible, re-points
   userData.goggles/face/neckBall, glint.visible, Dh *= 1/0.952 in [32,49]; tall = tf < 32.
+
+## s407 (T90 wiring)
+
+- Dh IS A NO-OP: unifyRider puts the head middle on P = the point of the head's line-of-sight ray
+  nearest the boot midpoint, and P is invariant along the ray (sp scales 1/k while d scales k).
+  Measured at f40: headDepth 4.606 = PDepth 4.597 while the Dh formula gives 10.8. So the task's
+  "head is drawn at headScale .952 in scene 2" CANNOT go through Dh (the s405 belief): apply it as
+  h2.group.scale.setScalar(0.952) in makeCapybara BEFORE cHeadNew/vertsNew are computed (the
+  caches read matrixWorld, so the scaled box middle stays on the pose point) and scale
+  neckBallNew center/radius by 0.952 too. The Dh line in main.js is dead - delete it.
+- pane fan: buildPane binned the loop directions into 96 angle bins; the ~69 empty bins collapsed
+  to the centre (bPol 0) and fanned the pane. Fixed: sort the loop directions by their angle in the
+  (e1,e2) plane, interpolate the polar per bin, duplicate angles take the wider polar.
+- hood lining sliver: the R-2r = 0.161 lining sphere sits 2-7 mm IN FRONT of the face egg over the
+  whole side band (checked numerically) and showed as a jagged indigo patch on the cheek. Fixed
+  with a variable lining radius: RlIn 0.140 at thetaIn growing to Rl 0.161 where the roll begins
+  (the roll starts at Rc - r = Rl, so the skin stays connected); the lining is now behind the face
+  all the way, a few mm at the seam read as the shadow seam.
+- headphone shell rotation: s*PI/2 (the s406 value) is RIGHT (middle[0] is signed -0.15, so s=+1
+  puts the cup at -0.15 with out->-x); this session's intermediate "-s*PI/2" was wrong (both cups
+  inwards) and is reverted. The disc (|middle[0]|+out) and ring sit on the near side regardless;
+  with the shell facing out the cup side shows. NOTE the pixel probe: the disc IS drawn (grey
+  169,171,184 at its projected centre) - the "dark cup" read off the 3x sheet was an illusion.
+- glint core centroids (pure-white cluster) remake vs original: f34 (332,242)/(343,249),
+  f40 (338,215)/(346,219), f42 (337,203)/(344,215), f48 (331,159)/(342,175): the remake sits
+  7-11 px left and 4-16 px high. Tolerance 8 px. Re-measure after the 0.952 group scale (it moves
+  the glint toward the head centre, i.e. worse left); then tune GLINT.place by eval projection.
+- tall = tf < 32 (the extra long neck ends with frame 31) and the fx.glint removal from s02.js:
+  check stays 69/69 (out/check-t90-wire.log), boots/feet/face/goggles gates all hold with head2.

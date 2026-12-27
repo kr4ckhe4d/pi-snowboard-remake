@@ -4,6 +4,8 @@
 // pads, blue boots with black soles and buckle straps, and a crimson board with rocker tips, a
 // gold edge line and a white snowflake/stripes top pattern.
 import * as THREE from "three";
+// T90: the close-up head of frames 32-49 (head2.js), swapped in by applyShot in main.js
+import { makeHead2 } from "./head2.js";
 
 const C = {
   // T05b: the finished picture reads these albedos through sun + ACES; the originals of every
@@ -1586,6 +1588,23 @@ export function makeCapybara() {
   headIn.add(faceMark);
   head.userData.face = faceMark;
 
+  // T90: the close-up head (head2.js) - its own group under `head` (its numbers live in the OUTER
+  // head frame, the pose point's, so no HEAD_LIFT here), hidden until frames 32-49. applyShot in
+  // main.js flips the two group flags and re-points userData.goggles/face/neckBall per frame.
+  const h2 = makeHead2();
+  head.add(h2.group);
+  h2.group.visible = false;
+  head.userData.headIn = headIn;
+  head.userData.h2group = h2.group;
+  head.userData.gogglesOld = head.userData.goggles;
+  head.userData.faceOld = faceMark;
+  head.userData.gogglesNew = h2.goggles;
+  head.userData.faceNew = h2.face;
+  head.userData.glint = h2.glint;
+  head.userData.neckBallNew = h2.neckBall;
+  head.userData.neckBallOld = { center: new THREE.Vector3(0, 0.005 + HEAD_LIFT, -0.03), radius: 0.175 };
+  head.userData.headVariant = "old";
+
   // T45: the placement pins the MIDDLE of the head's local box; measure the built head and lift
   // everything back onto the middle the old head measured (0.0045, session 283). HEAD_LIFT is read
   // by updateNeckTube, whose rings ride the hood ball.
@@ -1593,6 +1612,16 @@ export function makeCapybara() {
   const hb = new THREE.Box3().setFromObject(headIn);
   HEAD_LIFT = 0.0045 - (hb.min.y + hb.max.y) / 2;
   headIn.position.y = HEAD_LIFT;
+  head.userData.neckBallOld.center.y = 0.005 + HEAD_LIFT;
+  // T90: BOTH variants' head centres and vertex caches, computed once here (centreLocal and
+  // headVertexCache are ancestor-aware now, so the hidden variant drops out); riderCentres and
+  // headBoxScreen pick by head.userData.headVariant every frame.
+  headIn.visible = false; h2.group.visible = true;
+  root.userData.cHeadNew = centreLocal(head);
+  headVerts(head, "vertsNew");
+  h2.group.visible = false; headIn.visible = true;
+  root.userData.cHeadOld = centreLocal(head);
+  headVerts(head, "vertsOld");
   // T33: hoodMat and neckMat exported so applyLight can give the hood and the neck tube the
   // jacket's tone in S02 (they shone bright blue beside the dark jacket)
   // T73: face (brow/visor masks), the goggle glow material and the ear/tuft cloth exported too
@@ -1614,29 +1643,39 @@ const A_DOWN = new THREE.Vector3(0, -1, 0), A_FLIP = new THREE.Quaternion().setF
 // chest rule applied to the board (Ry(180) is its own inverse, and the board's scale is uniform)
 const FLIP_M = new THREE.Matrix4().makeRotationY(Math.PI);
 
-function headVertexCache(rider) {
-  const ud = rider.head.userData;
-  if (ud.verts) return ud.verts;
-  const head = rider.head;
+// T90: the head's drawn vertices in head space, cached per head variant ("old" = headIn, the
+// close-up head2 group = "new"). Ancestor-aware like the tool's MEASURE walk: a mesh under an
+// invisible group (the hidden variant) drops out, or it would leak into the aim hands' head box.
+function headVerts(head, key) {
+  const ud = head.userData;
+  if (ud[key]) return ud[key];
   head.updateWorldMatrix(true, true);
   const inv = head.matrixWorld.clone().invert();
   const drawn = o => [].concat(o.material).some(m => m && m.visible && m.colorWrite && !(m.transparent && m.opacity < 0.1));
   const list = [];
   const v = new THREE.Vector3();
-  head.traverse(o => {
-    if (!o.isMesh || !drawn(o) || !o.geometry?.attributes.position) return;
-    const T = inv.clone().multiply(o.matrixWorld);
-    const p = o.geometry.attributes.position;
-    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(T); list.push(v.x, v.y, v.z); }
-  });
-  ud.verts = new Float32Array(list);
-  return ud.verts;
+  const walk = (o, vis) => {
+    vis = vis && o.visible;
+    if (vis && o.isMesh && drawn(o) && o.geometry?.attributes.position) {
+      const T = inv.clone().multiply(o.matrixWorld);
+      const p = o.geometry.attributes.position;
+      for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(T); list.push(v.x, v.y, v.z); }
+    }
+    for (const c of o.children) walk(c, vis);
+  };
+  walk(head, true);
+  ud[key] = new Float32Array(list);
+  return ud[key];
+}
+
+function headVertexCache(rider, variant) {
+  return headVerts(rider.head, variant === "new" ? "vertsNew" : "vertsOld");
 }
 
 // the head box in pixels, exactly the tool's MEASURE walk for the head (every drawn vertex
-// projected, clamped to the frame, rounded)
+// projected, clamped to the frame, rounded) - over the variant applyShot has switched in
 export function headBoxScreen(rider, cam) {
-  const verts = headVertexCache(rider);
+  const verts = headVertexCache(rider, rider.head.userData.headVariant === "new" ? "new" : "old");
   cam.updateMatrixWorld(true);
   const m = rider.head.matrixWorld, inv = cam.matrixWorldInverse;
   let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
@@ -1753,15 +1792,20 @@ function centreLocal(group) {
   group.updateWorldMatrix(true, true);
   const inv = group.matrixWorld.clone().invert();
   const v = new THREE.Vector3(), a = new THREE.Vector3(Infinity, Infinity, Infinity), z = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
-  group.traverse(m => {
-    const p = m.isMesh && m.visible && m.geometry?.attributes.position;
-    if (!p) return;
-    const T = inv.clone().multiply(m.matrixWorld);
-    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(T); a.min(v); z.max(v); }
-  });
+  // T90: ancestor-aware (the tool's MEASURE walk skips any node with visible=false, group
+  // included) - the hidden head variant must not leak into the centre
+  const walk = (o, vis) => {
+    vis = vis && o.visible;
+    const p = vis && o.isMesh && o.geometry?.attributes.position;
+    if (p) {
+      const T = inv.clone().multiply(o.matrixWorld);
+      for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(T); a.min(v); z.max(v); }
+    }
+    for (const c of o.children) walk(c, vis);
+  };
+  walk(group, true);
   return a.add(z).multiplyScalar(0.5);
 }
-
 // T15k: the rider is one piece. The board keeps the place the place/slope/side/ground gates like it
 // and the boots stay strapped to it; the head keeps its line of sight - the camera ray through the
 // middle of the head the channels put it at - so its place in the picture does not move; and the
@@ -1788,10 +1832,17 @@ const TOE_MAX = 80 * Math.PI / 180, TOE_FIX = 28 * Math.PI / 180;
 // this is its own export; unifyRider calls it too (it caches).
 export function riderCentres(rider) {
   const ud = rider.root.userData;
-  if (!ud.cHead) {
-    ud.cHead = centreLocal(rider.head);
+  if (!ud.cBL) {
     ud.cBL = centreLocal(rider.boots.bootL);
     ud.cBR = centreLocal(rider.boots.bootR);
+  }
+  // T90: the head centre follows the variant applyShot switched in (cHeadOld/cHeadNew were
+  // computed once in makeCapybara); the hips-to-head length follows it
+  const want = rider.head.userData.headVariant === "new" ? "cHeadNew" : "cHeadOld";
+  if (!ud[want]) ud[want] = centreLocal(rider.head);
+  if (ud.cHeadKey !== want) {
+    ud.cHead = ud[want];
+    ud.cHeadKey = want;
     ud.torso = HEAD_Y - HIP_Y + ud.cHead.y; // hips to the middle of the head, body units
   }
   return ud;
@@ -2004,7 +2055,11 @@ function updateNeckTube(rider) {
       (0.129 - 0.016 * frL) * ca * ts.z + leanZ).applyMatrix4(body.matrixWorld);
   }
   // the lower ring's middle (centroid) and the axis from the ball's middle to it
-  const ballW = _n7.set(0, 0.005 + HEAD_LIFT, -0.03).applyMatrix4(head.matrixWorld);
+  // T90: the ball is the head variant's (the old hood ball 0.175, the close-up head2's 0.189);
+  // the upper ring and the flap ride its surface
+  const nb = head.userData.neckBall || head.userData.neckBallOld;
+  const ballW = _n7.copy(nb.center).applyMatrix4(head.matrixWorld);
+  const ringR = nb.radius - 0.004, flapR = nb.radius - 0.025;
   const lowC = _n8.set(0, 0, 0);
   for (let i = 0; i < 32; i++) lowC.add(_nL[i]);
   lowC.multiplyScalar(1 / 32);
@@ -2030,12 +2085,12 @@ function updateNeckTube(rider) {
     const cosFF = dx * ff.x + dy * ff.y + dz * ff.z;
     const A = A0 + D5 * Math.min(0, cosBF) - D22 * Math.max(0, cosFF) ** 2;
     const cA = Math.cos(A), sA = Math.sin(A);
-    _nU[i].set(ballW.x + 0.171 * (cA * axis.x + sA * rx), ballW.y + 0.171 * (cA * axis.y + sA * ry),
-      ballW.z + 0.171 * (cA * axis.z + sA * rz));
-    // T18g: a flap row 10deg further out at .150, hugging the ball, so the cloth overlaps it
+    _nU[i].set(ballW.x + ringR * (cA * axis.x + sA * rx), ballW.y + ringR * (cA * axis.y + sA * ry),
+      ballW.z + ringR * (cA * axis.z + sA * rz));
+    // T18g: a flap row 10deg further out at flapR, hugging the ball, so the cloth overlaps it
     const AF = A + D10, cF = Math.cos(AF), sF = Math.sin(AF);
-    _nF[i].set(ballW.x + 0.150 * (cF * axis.x + sF * rx), ballW.y + 0.150 * (cF * axis.y + sF * ry),
-      ballW.z + 0.150 * (cF * axis.z + sF * rz));
+    _nF[i].set(ballW.x + flapR * (cF * axis.x + sF * rx), ballW.y + flapR * (cF * axis.y + sF * ry),
+      ballW.z + flapR * (cF * axis.z + sF * rz));
   }
   for (let r = 0; r < 10; r++) {
     for (let i = 0; i < 32; i++) {

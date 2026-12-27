@@ -216,6 +216,10 @@ function openingFn() {
 // ---- the hood: ONE closed skin - lining sphere, the round roll at the opening, the ball ----
 function buildHood() {
   const C = HOOD.middle, R = HOOD.radius, r = HOOD.edgeRoll, Rc = R - r, Rl = R - 2 * r;
+  // T90: the lining band starts BEHIND the face egg (a 0.161 sphere at the sides sits ~4 mm in
+  // front of the face surface and showed as an indigo sliver over the cheek), so its radius grows
+  // from RlIn at the inner edge to Rl where the roll begins - behind the face all the way
+  const RlIn = 0.140;
   const alphaFn = openingFn();
   const NP = 192, NL = 4, NR = 8, NB = 20, NRw = NL + 1 + NR + NB;
   const pos = [], mul = flatMul(NP * NRw), msk = new Array(NP * NRw).fill(0);
@@ -228,7 +232,7 @@ function buildHood() {
     const alpha = alphaFn(-180 + 360 * i / NP) * D2R;
     const thIn = Math.max(6 * D2R, alpha - 26 * D2R);
     let row = 0;
-    for (let j = 0; j <= NL; j++) { put(i, row, thIn + (alpha - thIn) * j / NL, Rl); row++; }
+    for (let j = 0; j <= NL; j++) { const f = j / NL; put(i, row, thIn + (alpha - thIn) * f, RlIn + (Rl - RlIn) * f); row++; }
     for (let k = 1; k <= NR; k++) { const psi = Math.PI + Math.PI * k / NR; put(i, row, alpha + r * Math.sin(psi) / Rc, Rc + r * Math.cos(psi)); row++; }
     for (let m = 1; m <= NB; m++) { put(i, row, alpha + (Math.PI - alpha) * m / NB, R); row++; }
   }
@@ -325,18 +329,29 @@ function buildPane() {
   const e1 = new THREE.Vector3(0, 1, 0).cross(mean).normalize();
   if (e1.lengthSq() < 1e-6) e1.set(1, 0, 0);
   const e2 = new THREE.Vector3().crossVectors(mean, e1);
-  // boundary per angle around mean, max polar at duplicate angles
   const NS = 96, NR = 8;
-  const bAng = new Float64Array(NS).fill(-9), bPol = new Float64Array(NS).fill(0);
-  for (const d of dirs) {
-    const a = Math.atan2(d.dot(e2), d.dot(e1));
-    const pol = Math.acos(clamp(d.dot(mean), -1, 1));
-    let k = Math.round((a + Math.PI) / (2 * Math.PI) * NS) % NS;
-    if (pol > bPol[k] || bAng[k] < -8) { bAng[k] = a; bPol[k] = pol; }
+  // boundary per angle around mean: the loop directions sorted by their angle in the (e1,e2)
+  // plane, the polar interpolated between consecutive directions for every bin (empty bins
+  // collapsed to the centre before and fanned the pane); duplicate angles take the wider polar
+  const items = dirs.map(d => ({ a: Math.atan2(d.dot(e2), d.dot(e1)), p: Math.acos(clamp(d.dot(mean), -1, 1)) }))
+    .sort((u, v) => u.a - v.a);
+  const M = items.length;
+  const ang = items.map(q => q.a), pol = items.map(q => q.p);
+  const bAng = new Float64Array(NS), bPol = new Float64Array(NS);
+  for (let k = 0; k < NS; k++) {
+    let A = -Math.PI + (2 * Math.PI * k) / NS;
+    if (A < ang[0]) A += 2 * Math.PI;
+    let i = M - 1;
+    for (let j = 0; j < M; j++) if (ang[j] <= A) i = j;
+    const a0 = ang[i], a1 = i + 1 < M ? ang[i + 1] : ang[0] + 2 * Math.PI;
+    const p0 = pol[i], p1 = i + 1 < M ? pol[i + 1] : pol[0];
+    const t = clamp((A - a0) / (a1 - a0 || 1), 0, 1);
+    bAng[k] = A;
+    bPol[k] = a1 - a0 < 1e-9 ? Math.max(p0, p1) : p0 + (p1 - p0) * t;
   }
   const pos = [], mul = [], msk = [], idx = [];
   const dirAt = k => {
-    const a = bAng[k] < -8 ? 0 : bAng[k];
+    const a = bAng[k];
     return new THREE.Vector3()
       .addScaledVector(mean, Math.cos(bPol[k]))
       .addScaledVector(e1, Math.sin(bPol[k]) * Math.cos(a))
@@ -476,6 +491,9 @@ export function makeHead2() {
     }
     const shell = add(lg, paintMat(COLS.headphone));
     shell.position.set(s * HEADPH.middle[0], HEADPH.middle[1], HEADPH.middle[2]);
+    // T90: middle[0] is already signed (-0.15), so s*PI/2 turns the lathe's +y (out) to -x on the
+    // -0.15 side and +x on the +0.15 side - the cup faces OUT on both (s*90 was right; the
+    // -s*90 "fix" of s406 pointed both cups inwards and the open bowl showed instead of the cup)
     shell.rotation.z = s * Math.PI / 2;
     const dg = new THREE.CylinderGeometry(HEADPH.disc.radius, HEADPH.disc.radius, 0.002, 32);
     {

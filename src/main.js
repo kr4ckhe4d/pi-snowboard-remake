@@ -1710,9 +1710,9 @@ function applyShot(mod, t) {
   const r = mod.rider || {};
   const tf = t * FPS; // the shot tracks are keyed in frames
   // T50: the boot variant / knee pads / leg thickness switch by frame - tall boots + pads only in
-  // S01+S02 (f < 50), the white toe cap only f455-508; the legs are thicker in S01 (1.3) / S02
-  // (1.15) while the tall boots are on
-  const tall = tf < 50;
+  // S01 (f < 32; T90: the extra long neck of scenes 1 and 2 ends with frame 31), the white toe
+  // cap only f455-508; the legs are thicker in S01 (1.3) / S02 (1.15) while the tall boots are on
+  const tall = tf < 32;
   // T74: the white toe's window moved to 418-508, and the spin's white piping is f346-360
   setBootStyle(rider, tall, tf >= 418 && tf <= 508, tf >= 346 && tf <= 360);
   // T74 PART 1: the shaft and its ring scale in height per frame (low shoes in 312-345, 414-417
@@ -1724,6 +1724,17 @@ function applyShot(mod, t) {
   setBoardStyle(rider, mod.id, tf);
   // T45: the visor spark only f49-134; the dash eyes swap to the happy arches f502-525
   const hu = rider.head.userData;
+  // T90: the close-up head of frames 32-49 (head2.js) swaps in here - BEFORE the pose block's
+  // riderCentres, so the head centre, the aim hands' head box and the neck ball all follow the
+  // variant; a pure function of tf, and never a material assignment (the tool exchanges materials)
+  const h2on = tf >= 32 - 1e-6 && tf <= 49 + 1e-6;
+  hu.headIn.visible = !h2on;
+  hu.h2group.visible = h2on;
+  hu.headVariant = h2on ? "new" : "old";
+  hu.goggles = h2on ? hu.gogglesNew : hu.gogglesOld;
+  hu.face = h2on ? hu.faceNew : hu.faceOld;
+  hu.neckBall = h2on ? hu.neckBallNew : hu.neckBallOld;
+  if (hu.glint) hu.glint.visible = h2on;
   if (hu.spark) hu.spark.visible = tf >= 49 && tf <= 134;
   const arches = tf >= 502 && tf <= 525;
   for (const m of hu.eyeDash) m.visible = !arches;
@@ -1828,7 +1839,7 @@ function applyShot(mod, t) {
     riderCentres(rider);
     const S = RIDER_BASE * bd;
     const FP = camera.projectionMatrix.elements[5] * (H / 2);
-    const Db = (S * FP) / ps[5], Dh = (S * FP) / ps[2];
+    const Db = (S * FP) / ps[5], Dh = (S * FP) / ps[2] * (h2on ? 1 / 0.952 : 1);
     _pe.set(ps[8] * DEG, ps[6] * DEG, ps[7] * DEG, "YZX");
     _pq.copy(camera.quaternion).multiply(_peq.setFromEuler(_pe));
     rider.board.quaternion.copy(_pq);

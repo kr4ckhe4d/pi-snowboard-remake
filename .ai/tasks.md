@@ -4379,6 +4379,15 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   userData.goggles/face/neckBall re-point, headScale .952 via Dh, tall tf<32), deleting fx.glint
   from src/shots/s02.js, and the whole Done-when verification (sheets f32..f49, f31/f50/f57/f123/
   f250 unchanged, check 69/69).
+  NOTE session 407 PARTIAL - step 2 (wiring) DONE: head2 imported and swapped in makeCapybara +
+  applyShot (headIn/h2group flags, goggles/face/neckBall re-point, glint.visible, headVariant,
+  cHeadOld/cHeadNew + vertsOld/vertsNew ancestor-aware caches, neck ball per variant, tall tf<32,
+  fx.glint deleted); head2 geometry fixes (pane bin fan, variable lining radius 0.140->0.161, shell
+  rotation back to s*PI/2); check 69/69 (out/check-t90-wire.log); compare S02 head place 0.5-1.6%
+  but size x1.05-1.10 and the glint 7-11 px left of the original. LEFT: the headScale .952 as a
+  BUILD-TIME h2.group scale (Dh proved a no-op, s407 decisions), the glint place tune, and the
+  whole Done-when sheet verification (f32..f49 head crops 3x, f31/f50/f57/f123/f250 unchanged,
+  final check).
   The swap mechanism is decided in .ai/decisions.md s405; the head geometry/paint specs are in
   reference/start.json parts head + colours.scene2 + scene2.glint. (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. Do T90, T91 and T92 in this order, after T89 and before T22.)
   This is the only big close-up of the film, his head fills half of the picture's width, and it still shows the early model: a square dark block for the ear hole, a flat hood without a thick edge, goggles that end in the air, no strap, a face without shading. He also stands 10 to 30 pixels off between the three old key frames. The head below is seen ONLY in frames 32 to 49. All other scenes keep their head exactly as it is.
