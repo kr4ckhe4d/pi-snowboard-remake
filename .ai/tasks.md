@@ -4416,6 +4416,17 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   - The tool finds the goggles by `head.userData.goggles`, the T by `head.userData.face`, the head's box by all visible meshes of `head`. In frames 32 to 49 they have to belong to the new head, before and after to the old one, also when one jumps straight from a frame of scene 2 to a frame of scene 9 and back.
   Done when: sheets of the original above yours at f32, f34, f36, f39, f42, f45, f48, f49 (whole figure, and the head alone at 3x: about x 40 to 400, y 60 to 420) show the hood with its thick edge, the shaded face, the round muzzle with the T, the dash of the eye, the strap running to the headphone, the lit ring, both ears and the ten-rayed sparkle at the original's places (at most 8 pixels off); nothing of the old head shows through; f31, f50, f57, f123 and f250 look exactly as before; `check` passes everything it passed before (mine passes all 69).
 - [~] **T90b The close-up head's look (frames 32 to 49): the paint and the muzzle, refined.**
+  NOTE s410 PARTIAL - the far (+x) ear and cup are no longer built (the original never shows them
+  in 32-49; our far ear was a brown blob over the hood edge, our far cup a grey sliver) and the
+  headphone shell sign was fixed for the single near cup; the head vertex box (compare's size)
+  went x1.06/1.01/1.06 to x1.05/1.00/1.04 at f32/39/49, place 1.2/0.6/0.5%; muzzle lightFrom
+  re-aimed to [0.5,0.62,0.45] and the T bar bright 0.56 -> 0.65 with a 0.7 edge ring (bar was a
+  dark slot (87,39,35) vs the original's (100,49,52), now (95,47,43)); hood light re-aimed top-right
+  ([0.45,0.8,0.4], light [46,48,110], edge [104,64,96]) per the author's item 3, shadow side still
+  on the s409 points; disc toned to render (157,150,168) vs (160,158,172); ring boost 1.2; goggle
+  rim boost 1.25. NOT done: full check since the hood/disc/ring/goggle batch and the 3x sheets not
+  re-looked since (stills fresh, sheets stale); residuals (stem +10-12 px right, muzzle ~8 px large,
+  face left rim x150-170, hood top-right ~10 px inside, f32 y+16) in the handoff. Commit 1460c41.
   NOTE s409 PARTIAL - the author's correction landed and is the big fix: the pose rows place the
   OLD head's middle, so riderCentres now ALWAYS uses cHeadOld (capybara.js) and the head origin
   projects within 0.6 px of the author's targets at f32/36/40/44/48 (out/t90b-origin.js). My first
