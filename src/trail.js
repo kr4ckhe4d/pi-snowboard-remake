@@ -777,7 +777,9 @@ function buildStringLights() {
   g.setAttribute("aSize", new THREE.Float32BufferAttribute(SZ, 1));
   const mat = new THREE.ShaderMaterial({
     vertexShader: STR_VERT, fragmentShader: STR_FRAG,
-    uniforms: { uFrame: { value: 0 }, uFocal: { value: 1719 }, uOut: { value: 1 }, uColor: { value: new THREE.Color(1, 0.84, 0.80).multiplyScalar(3.0) } },
+    uniforms: { uFrame: { value: 0 }, uFocal: { value: 1719 }, uOut: { value: 1 }, // T94: (1 .84 .80) x 3 sat the ACES shoulder and read white; the original's dots are warm
+// gold (R-B +19 measured at f634), so the hue is deeper and the gain lower
+uColor: { value: new THREE.Color(1, 0.68, 0.46).multiplyScalar(2.4) } },
     transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
   });
   const pts = new THREE.Points(g, mat);

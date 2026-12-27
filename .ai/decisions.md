@@ -8185,3 +8185,18 @@ original's sun-lit ball, colour gate 7.1 passes.
   radius .034); GATES_EARLY (f526-542, the standing gates) keeps its own places and .027.
 - T94 item 5: the pale-pink digits went into the SMALL gate models (BUILD banner2026/2027 digit
   colour); the standing gates' BIG2026 face colours were already pink and stay.
+
+## session 426
+
+- T94 finished: the s425 look-list done. f520/f540/f554 side sheets (0.5) read as before apart
+  from the shadow edges and the known residuals (tree pillows, house sign); the 2x f600 crops
+  (left bank x0-260 y300-700 and right bank x460-720) show broad clean shadow wedges with bright
+  bays and NO comb pattern at full res; the letters/gates/sweep numbers were verified in s425 and
+  nothing in this session touches them.
+- The old strings measured NEUTRAL at f634 (arc-dot median R-B +3, original +19, and 4x more
+  bright pixels): uColor (1,.84,.80)x3.0 sits on the ACES white shoulder. Changed to
+  (1,.68,.46)x2.4 in src/trail.js buildStringLights - the dots read warm gold at f634/f636 and
+  check stays 69/69 (out/check-t94-s426.log). Gain lower as well so the core stops clipping.
+- Residual kept: the remake's string dots sit over the snow where the original's hug the dark
+  tree edges, so they stay a touch softer/paler; that is a map-fit placement matter and the new
+  3 px points take over from f638 anyway. Accepted, not a task.

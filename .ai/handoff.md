@@ -1,71 +1,47 @@
 # Handoff
 
-## Current state (session 425 end)
+## Current state (session 426 end)
 
-**T94 is PARTIAL ([~])** - all eight items are coded in src and the main measurements pass;
-what is left is a short verification list (below). Commit 9d3b237, check 69/69
-(out/check-t94-s425.log).
+**T94 is DONE ([x])**. All eight items were coded in s425 (commit 9d3b237) and verified; this
+session finished the look-list and closed it:
 
-Done and verified this session:
+1. **f520/f540/f554 as-before look** (Done-when): `still f520 f540 f554 --samples 12` + side
+   sheets 0.5 (out/t94-s426-520.png) read as the originals apart from the shadow edges
+   (sunWobble .07, intended) and the known residuals (tree pillows, house sign, small-gate
+   digits). Nothing moved that should not have.
+2. **Full-res tree-shadow wedges**: f600 re-rendered at 48 samples, 2x crops of both banks
+   (left x0-260 y300-700 = out/t94-s426-wedgeL.png, right x460-720 = wedgeR.png) show broad
+   clean soft wedges with bright bays and NO comb pattern at full res.
+3. **Strings warmed** (the s425 open nuance): the old strings measured NEUTRAL at f634 (arc-dot
+   median R-B +3, original +19) because uColor (1,.84,.80)x3.0 sits on the ACES white shoulder.
+   src/trail.js buildStringLights now uses (1,.68,.46)x2.4; the dots read warm gold at f634/f636
+   (out/t94-s426-str634b.png / str636b.png). Residual kept: our dots sit over the snow where the
+   original's hug the dark tree edges, so they stay a touch softer - placement, not colour; the
+   new 3 px points take over from f638 anyway.
+4. **check 69/69** before (out/check-t94-s426-base.log) and after the string change
+   (out/check-t94-s426.log). The pre-bloom sweep (max 3.5, 0 pixels over 12, f393-454) and the
+   letter/gate measurements were verified in s425 and nothing since touches them.
 
-1. **White balls (item 1)**: the fault reproduces on THIS card - the pre-bloom half-float sweep
-   (out/t94-ball.js, reads film.accum via readRenderTargetPixels, half-float decoded in JS)
-   found ONE pixel per frame at 21-1364 on f395/398/407/414/419/424/430/440/444/446/... (the
-   task's frame list is off by one or two; f407 (527,662 from top) = 317 matches exactly).
-   Fix = the task's clamp list in the T42 band fragment (main.js ~line 1009): ef = clamp(vEnd,0,1),
-   vs = clamp(vStr,0,1), vc0 = clamp(vColor,.05,1.2) used in BOTH the mix and the division,
-   snow = clamp(diffuse/vc0, 0, 1), colour factor max(0, 1 + vs*ef*c*mask). After: sweep of
-   f393-454 at 12 samples = max 3.5, 0 pixels over 12 (out/t94-ball-before.json / -after.json).
-   film.js now returns `accum, W, H` for the probe.
-2. **Tree lights (item 2)**: src/lightsdata.js (generated once from reference/lights.json, 194
-   rows [x,y,r,g,b,flag]); trail.js buildTreeLights() - 3 px points (aSize = 3*dist/focal),
-   colour = rgb*25 per point (aCol attribute), additive, depthTest false, renderOrder 8, at
-   y 0.06 unprojected from (x+.5, y+.5). k = (tf-634)/4, k2 = (tf-636)/4; flag0 alpha = k,
-   flag1 = k*k2. Strings: STR_VERT lost the (1 + 1.3*uK*aU) swell and carries uOut = 1-k.
-   Sparks: uGain = 1-k and uBlurK/uOffK/uSizeK/uSoftK frozen at 1/1/1/1/0 (the T64 blur levers
-   are dead now). Beads and the three ribbons KEEP their kb = (tf-634)/6 behaviour (the task
-   names only strings and sparks - decision in .ai/decisions.md).
-3. **Bokeh (item 3)**: s17.js bokeh = track([[636,0],[637,4],[638,6],[639,6.6],[640,7.2],[642,7.5]]).
-4. **Gate zones (item 4)**: film.js DISC_FRAG rewritten - y converted from the TOP (y_bottom =
-   1280 - y_top): 2027 cloth x 289-390 y_bot 196-221 + posts (14 px round 297.5/382) y_bot
-   180-221; 2026 cloth y_bot 1122-1149 + posts y_bot 1108-1149; 4 px soft edges; inside radius
-   .22 of outside (R = uR*(1 - 0.78*m)).
-5. **Digits (item 5)**: mapthings.js BUILD banner2026 digit [238,190,192], banner2027 [238,190,190].
-6. **Gate shadows (item 6)**: mapshadow.js GATES posts measured FROM the gate middle: 2027
-   [-0.545, 0.428], 2026 [-0.700, 0.553], buildGate radius 0.034 (GATES_EARLY untouched).
-7. **sunWobble (item 7)**: 0.07 in s16.js and s17.js.
-8. **Letters (item 8)**: greeting.js RAMP_GREET = [[635.2,0],[636,.11],[637,.36],[638,.57],[639,.62],
-   [640,.64],[641,.81],[642,.955],[643,1]] and the greet plane's material.color = (1.12, 1, b),
-   b = 3.0 to f640 then max(1.12, 3 - 1.88*((f-640)/10)^.45). Measured inside-letter medians
-   (12 stroke centres, python): f636 (194,177,177) vs (186,166,172); f638 (165,91,127) vs
-   (161,94,129); f641 (146,43,87) vs (153,42,93); f644 (127,1,46) vs (131,0,47); f674 (126,1,34)
-   vs (129,0,37) - all within 12.
+Sheets looked at this session: out/t94-s426-520.png (f520/540/554 side 0.5), wedgeL/wedgeR (f600
+2x), full634/full636 (0.5 side), str634/str634b/str636b (string band 2x).
 
-Sheets looked at: out/t94-A.png (f638/f674 side 0.5), out/t94-B.png (f634/636/641), out/t94-C/D
-(1x tree crops f638), out/t94-E/F (2x gate crops f674), out/t94-G.png (f600 side 0.5). The
-golden discs read in the trees and beside the path at f638-674; no white blob; both gates
-legible at f674 with posts and the shadow wedge starting at the post feet; the f600 tree-shadow
-wedges read broad and soft at 0.5 scale.
+## Next step
 
-## Next step (finish T94, then tick)
+T95 (rider of scenes 3-15 part 1: face, goggles, hood, jacket, board) is the first `[ ]` task;
+then T95b (trousers and boots); then the residuals T83/T85 BEFORE T22 (see tasks.md).
 
-1. **f520/f540/f554 as-before look** (Done-when clause): render `still f520 f540 f554 --samples 12`
-   and side-sheet them against the originals (out/t92-sheet.py side 0.5). Expect: identical apart
-   from the shadow edges (sunWobble) and the small-gate digits (pink from f543 - intended).
-   If anything else moved, bisect with the worktree recipe (gotcha s417).
-2. **Full-res look at the tree-shadow wedges** (no comb pattern): crop f600 (48-sample still,
-   shots/still/0600.jpg exists) at 2x over a shadow wedge (e.g. x 0-260 y 300-700 left bank)
-   original vs remake; the 0.5 sheet read clean but the comb was a fine pattern.
-3. **Strings at f634/f636**: the remake's fading strings read as white dots where the original's
-   read warm faint dots (out/t94-B.png middle row). If it bothers, warm the string uColor or fade
-   the strings faster - but the task only says they go out with 1-k, so this may be accepted.
-4. Re-run `node tools/film.mjs check` (69/69 now), tick T94 [x] with a note, rewrite handoff,
-   commit, task_complete.
-
-Then in order: T95 (rider of scenes 3-15 part 1), T95b, then the residuals T83/T85 BEFORE T22.
+T95 is large and measured to the model's units; its "was" values are today's code values, so
+start by opening the cited places (capybara.js head/muzzle/eyes/ears, the sleeve/jacket paint in
+body2.js or main.js applyRiderT73, the board canvas in body2.js) and work item by item, sheeting
+with big cut-outs (his head and jacket at least 500 px high) at the listed frames. f10/f20/f36/
+f44 (scene 1-2 close-ups) must stay pixel-identical: the scene gate is tf < 50; prove invariance
+with the worktree recipe (gotcha s417).
 
 ## Carry-forward gotchas (still apply)
 
+- **s426: the old strings' uColor is (1,.68,.46)x2.4 (warm gold); do not revert to the x3.0
+  (1,.84,.80) white - it sat on the ACES shoulder. Stills are 4-digit shots/still/NNNN.jpg,
+  reference frames 3-digit NNN.jpg; out/t92-sheet.py wants f-PREFIXED frame args.**
 - **s425: the T42 band's tail collapse makes zero-area triangles; the card interpolates the
   varyings BEYOND their corners - every corner input must be clamped in the fragment (main.js
   T94 block). The pre-bloom sweep probe is out/t94-ball.js (film.accum exposed, half-float
@@ -162,8 +138,9 @@ Then in order: T95 (rider of scenes 3-15 part 1), T95b, then the residuals T83/T
 
 ## Residuals accepted, not tasks
 
-- s425 -> open nuance: the remake's fading strings at f634/f636 read white dots where the
-  original's read warm faint dots (out/t94-B.png); the task only asks the strings to go out.
+- s426 -> the old string dots sit over the snow (original's hug the dark tree edges) so they read
+  a touch softer/paler even when warm; the 3 px points take over from f638. Accepted.
+- s425 -> (the strings' white-dot nuance is FIXED in s426; what remains is the line above.)
 - s424 -> accepted: f38's lower glitter-crop band reads smoother than the original's faint
   sparkle there; f38's thr8 component count 15 vs the original's 33.
 - s424 -> PRE-EXISTING, unowned: two fixed bright dots at ~(152,952) and ~(180,973) at f38.
@@ -187,11 +164,13 @@ not "fix" by shrinking the side chains.
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
 - **out/t94-ball.js** (pre-bloom accum sweep: half-float decode, max + count over 12 per frame;
-  edit the frames list in the file), **out/t94-ball-before.json / -after.json**, **out/t94-A..G.png**
-  (T94 sheets).
+  edit the frames list in the file), **out/t94-ball-before.json / -after.json**.
+- **out/t94-s426-*.png** (this session's sheets: 520 side 0.5, wedgeL/R, full634/636,
+  str634/634b/636b), **out/t94-A..G.png** (s425 sheets).
 - **out/t92-glitter-probe.js, out/t92-glitter-foot.js, out/t92-glitter-band.js, out/t92-cloth-probe.js,
   out/t92-cloth-why.js, out/t92-gate-probe.js, out/t92-sheet.py, out/t92-sundir.js.**
-- **out/check-t94-s425.log**: 69/69 at session end; **out/check-t94-base.log**: 69/69 at start.
+- **out/check-t94-s426-base.log / out/check-t94-s426.log**: 69/69 at session end; **out/check-t94-s425.log**:
+  69/69 at s425 end; **out/check-t94-base.log**: 69/69 at s425 start.
 - Probe recipe: `node tools/film.mjs eval "$(cat out/x.js)" --t f36` (seek is ASYNC, await it;
   --t takes SECONDS or fN). `still fN --samples N`, `compare Sxx`, `strip`, `object <name>`,
   `check` ~75 s, timeout 240-400, write out/check-*.log.
