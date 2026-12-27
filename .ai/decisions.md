@@ -6711,3 +6711,13 @@ Rubric for S01-S06 scored >=4 on every line; scores written in the handoff.
 - The gift's second child group (white 30-unit shell + 9 unit spheres under F.objects.gift) is
   UNRESOLVED at session end; handoff carries the probe recipe and the suspects. Not committed as
   fixed; the commit is the build side only (kit + gift + snowman rewrite, seeks clean).
+
+## Session 356 (T75 finish)
+
+- The gift's "second child" (Group(11), white 30-unit shell boxes + 9 spheres at local y 33..44)
+  is the S16/S17 MAP gift model from src/models/mapthings.js giftModel() (BoxGeometry(28.6,
+  30.5, 26.7) is literally there), parented under objects.gift by makeMapThings and hidden in
+  every non-map shot via userData.mapThing (verified by eval at f54: children[1].visible ===
+  false, mapThing === true). Box3.setFromObject ignores .visible, so the s355 probe saw it.
+  NOT a bug; no code change. Probe recipe from now on: traverse with a visible filter (or use
+  the check tool's own walk). Pre-existing since T54, not caused by the s355 rewrite.
