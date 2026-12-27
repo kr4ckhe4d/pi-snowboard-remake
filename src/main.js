@@ -14,7 +14,7 @@ import { makeMapThings, placeMapThings, setShown, MAP_NAMES } from "./models/map
 import { makeGreeting } from "./greeting.js";
 import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_Y, bridgeLegs, unifyRider, aimHands, riderCentres, TROUSER_MG, trouserClipPlane, setBootStyle } from "./models/capybara.js";
 import { poseAt } from "./pose.js";
-import { chestAt, handsAt } from "./riderdata.js";
+import { chestAt, handsAt, hiddenShare } from "./riderdata.js";
 import { calmAt } from "./headcalm.js";
 import { hemAt } from "./hemtrack.js";
 import { makeTreeModel, lookMaterials, treeGeometry, mapTreeGeometry, rowTreeGeometry, treeYaw, applyTreeShot, PARTS as TREE_PARTS } from "./models/tree.js";
@@ -108,6 +108,64 @@ MAP_PATCHES.forEach(([x, z, hw, hh, rot, k], i) => {
 const greet = makeGreeting();
 window.__trail = trail; // debug handle for the tool's eval
 
+// ---- T73: the rider's per-shot cloth factors and per-frame tables. Every table interpolates
+// LINEARLY between its keys and clamps at the ends (decisions s347); the bases they multiply are
+// saved once at init (userData.t73 / rider.earT73) so seek() stays a pure function of time.
+const T73_F = {
+  S01: [0.53, 0.63, 0.64], S04: [1.17, 1.28, 1.10], S05: [0.64, 0.67, 0.74],
+  S07: [1.55, 1.45, 1.30], S09: [1.30, 1.23, 1.07], S10: [1.38, 1.32, 1.15],
+  S11: [0.92, 1, 1], S12: [1.05, 1.06, 0.78], S13: [0.95, 1.30, 1.05],
+  S14: [1.07, 1.15, 1.04], S15: [1.18, 1.17, 1.08],
+};
+const T73_ONE = [1, 1, 1];
+// PART 5: the painted brow shade's strength, indexed by shot (a single value holds across the
+// shot, interior keys ramp within it)
+const T73_BROW = {
+  S01: [[0, 0.93]], S02: [[0, 1]], S03: [[0, 0.50]], S04: [[0, 0.48]], S05: [[0, 1]],
+  S06: [[135, 0.62], [162, 0.50]],
+  S07: [[170, 0.45], [204, 0.65]],
+  S08: [[0, 0.68]],
+  S09: [[240, 0.70], [249, 0.62], [262, 0.97]],
+  S10: [[273, 0.50], [291, 0.36], [309, 0.62], [330, 0.68], [345, 0.42]],
+  S11: [[0, 0.30]],
+  S12: [[393, 0.35], [450, 0.93]],
+  S13: [[0, 0.83]], S14: [[0, 0.93]],
+  S15: [[488, 0.30], [495, 0.32], [501, 0.82], [507, 0.95], [510, 0.80]],
+};
+// PART 6: the goggle glow tube's [frame, k, c, g] - k the strength, c the share of cyan, g the
+// share of green
+const T73_GOG = [
+  [0, 0.015, 0, 0], [60, 0.03, 0, 0], [90, 0.02, 0, 0], [145, 0.04, 0, 0], [162, 0.03, 0, 0],
+  [205, 0.03, 0, 0], [222, 0.14, 0.35, 0], [239, 0.12, 0.25, 0], [262, 0.07, 0.10, 0],
+  [330, 0.10, 0.20, 0], [342, 0.14, 0.40, 0], [348, 0.20, 0.60, 0], [354, 0.45, 0.90, 0],
+  [360, 0.60, 1, 0], [361, 0.10, 0.30, 0], [392, 0.10, 0.30, 0], [440, 0.08, 0.20, 0],
+  [446, 0.25, 0.80, 0.7], [450, 0.55, 1, 1], [463, 0.62, 1, 1], [471, 0.55, 1, 0.6],
+  [477, 0.35, 0.90, 0.2], [483, 0.22, 0.60, 0], [488, 0.22, 0.60, 0], [495, 0.30, 0.70, 0],
+  [498, 0.55, 0.95, 0], [506, 0.70, 0.90, 0], [525, 0.70, 0.90, 0],
+];
+// PART 6: the goggle light's share on the hood's roll
+const T73_ROLL = [[440, 0], [446, 0.35], [450, 0.70], [454, 1], [463, 1], [464, 0.60], [471, 0.50], [477, 0.20], [483, 0.05], [488, 0]];
+// PART 7: the ears' and tuft's darkening share (red x k^.8, green and blue x k, linear light)
+const T73_EAR = [
+  [0, 0.8], [211, 0.8], [212, 0.45], [239, 0.45], [240, 0.32], [272, 0.32], [273, 0.80],
+  [300, 0.80], [315, 0.60], [330, 0.52], [342, 0.90], [360, 0.90], [361, 0.75], [399, 0.75],
+  [414, 0.45], [444, 0.38], [450, 0.24], [463, 0.24], [464, 0.32], [471, 0.32], [477, 0.48],
+  [487, 0.62], [488, 0.70], [498, 0.36], [504, 0.26], [525, 0.26],
+];
+const _t73o = [0, 0, 0, 0];
+// the interpolated row of a key table at frame f (values of every column but the frame), clamped
+function t73Row(keys, f) {
+  const n = keys.length;
+  if (f <= keys[0][0] || n === 1) { const K = keys[0]; for (let j = 1; j < K.length; j++) _t73o[j] = K[j]; return _t73o; }
+  if (f >= keys[n - 1][0]) { const K = keys[n - 1]; for (let j = 1; j < K.length; j++) _t73o[j] = K[j]; return _t73o; }
+  let i = 0;
+  while (i < n - 2 && f > keys[i + 1][0]) i++;
+  const A = keys[i], B = keys[i + 1];
+  const w = (f - A[0]) / (B[0] - A[0]);
+  for (let j = 1; j < A.length; j++) _t73o[j] = A[j] + (B[j] - A[j]) * w;
+  return _t73o;
+}
+
 // T05: per-shot light. Every frame the rig is written from mod.light (or the defaults in
 // scene.js), so nothing leaks from one shot to the next; mod.sky feeds the dome (src/sky.js).
 function applyLight(mod, tf0 = 0) {
@@ -151,29 +209,38 @@ function applyLight(mod, tf0 = 0) {
   // gains, and #34394e @ 0.45 (a desaturated navy, R~G, moderate B) renders f39 #15164b (6.1)
   // and f49 #1a1b54 (1.2) - both inside the 7, and the 19-frame jacket median 7.5 -> 6.8.
   if (mod.id === "S02") {
+    // T73 PART 8: S02 stays as it was before the cloth rebuild - the jacket's base moved to
+    // #1c2156, so the special case sets its colour explicitly (decisions s347) and keeps the
+    // reflections at 1; the hood, the neck tube and the roll (one cloth, the roll a clone of the
+    // hood's) take the tone the jacket already has in this shot
+    rider.jacketMat.color.set("#242955");
     rider.jacketMat.emissive.set("#34394e");
     rider.jacketMat.emissiveIntensity = 0.45;
-    // T33: the hood and the neck tube take the tone the jacket already has in this shot
-    // (they shone bright blue beside the dark jacket); the saved base is the shadefill state
-    for (const m of [rider.hoodMat, rider.neckMat]) {
+    rider.jacketMat.specularIntensity = 1;
+    for (const m of [rider.hoodMat, rider.neckMat, rider.hoodRollMat]) {
       if (!m.userData.t33Base) m.userData.t33Base = { color: m.color.clone(), emissive: m.emissive.clone() };
       m.color.set("#242955");
       m.emissive.set("#34394e");
       m.emissiveIntensity = 0.45;
+      m.specularIntensity = 1;
     }
   } else {
-    // T15n2 s161 fix: s159 zeroed the jacket's emissiveIntensity in every other shot, which
-    // killed the shadefill's indigo lift (fillEm) while its albedo cut stayed - the jacket read
-    // #362850 instead of #433a80 and the cloth gate failed. Restore the fill instead.
-    const fm = rider.jacketMat.userData.fillEm;
-    if (fm) rider.jacketMat.emissive.copy(fm);
-    rider.jacketMat.emissiveIntensity = 1;
-    // T33: hood and neck tube back to their own tones in every other shot
-    for (const m of [rider.hoodMat, rider.neckMat]) {
-      const b = m.userData.t33Base;
-      if (b) { m.color.copy(b.color); m.emissive.copy(b.emissive); }
+    // T73 PART 8: the per-shot factor on colour AND fill of the jacket, the hood, the roll (with
+    // the hood) and the neck tube, from the shade-filled bases saved at init; the factor-1 shots
+    // reproduce the t15n2 s161 / T33 restore exactly (fillEm at intensity 1)
+    const f = T73_F[mod.id] || T73_ONE;
+    const cloth = (m, fac) => {
+      const b = m.userData.t73;
+      if (!b) return;
+      m.color.copy(b.color).multiplyScalar(fac);
+      if (b.fillEm) m.emissive.copy(b.fillEm).multiplyScalar(fac);
       m.emissiveIntensity = 1;
-    }
+      m.specularIntensity = 0.3;
+    };
+    cloth(rider.jacketMat, f[0]);
+    cloth(rider.hoodMat, f[1]);
+    cloth(rider.hoodRollMat, f[1]);
+    cloth(rider.neckMat, f[2]);
   }
   // T05: the original's snow reads different bright in different shots (keys.json snowLit runs
   // from 185 in S13 to 229 in S16), so each shot may scale the snow albedo
@@ -660,7 +727,7 @@ let trackBand = null;
     if (o.isMesh && o.userData.mound) {
       o.material = moundMat;
       o.castShadow = true;
-      o.receiveShadow = true;
+      o.receiveShadow = o.userData.noRecv !== true;
     }
   });
 }
@@ -698,10 +765,16 @@ for (const root of [rider.root, ...Object.values(objects), ...Object.values(extr
     if (!o.isMesh) return;
     const m = Array.isArray(o.material) ? o.material[0] : o.material;
     o.castShadow = !m.transparent;
-    o.receiveShadow = true;
+    // T73 PART 5: the face and the muzzle receive no cast shadows (userData.noRecv)
+    o.receiveShadow = o.userData.noRecv !== true;
   });
 // T15d: the shade fill - light that does not come from the sun on everything that is not snow
 for (const root of [rider.root, ...Object.values(objects), ...Object.values(extras), ...scenProps.values()]) shadeFill(root);
+// T73: the shade-filled bases the per-frame drivers multiply - the cloth factors (PART 8) read
+// userData.t73, the ear cloth (PART 7) reads rider.earT73; saved once so seeks stay pure
+for (const m of [rider.jacketMat, rider.hoodMat, rider.hoodRollMat, rider.neckMat])
+  m.userData.t73 = { color: m.color.clone(), fillEm: m.userData.fillEm ? m.userData.fillEm.clone() : null };
+rider.earT73 = { color: rider.earSkinMat.color.clone(), fillEm: rider.earSkinMat.userData.fillEm ? rider.earSkinMat.userData.fillEm.clone() : null };
 // T18a step 7: the haze (scene.fog 25..900) is for the trees and the hills only; everything
 // that exists here (ground, sky, things, rider) opts out of it once and for all
 scene.traverse(o => {
@@ -975,6 +1048,41 @@ function applyGlow(t) {
       }
     }
   }
+}
+
+// T73: the rider's per-frame drivers - the painted brow shade (PART 5), the goggle glow tube and
+// the rim's opacity and the hood roll's light (PART 6) and the ear/tuft cloth (PART 7). Pure
+// functions of the frame number; runs after applyLight so the roll's light adds on top of the
+// cloth factor's write (applyLight rewrites the emissive every frame, so nothing accumulates).
+function applyRiderT73(mod, tf) {
+  // PART 5: the brow shade's strength by shot; the face's vertex colours are rewritten from the
+  // masks cached at build (faceGeo.userData {wb, ws})
+  const brow = T73_BROW[mod.id] ? t73Row(T73_BROW[mod.id], tf)[1] : 1;
+  const fg = rider.face.geometry;
+  const { wb, ws } = fg.userData;
+  const col = fg.attributes.color;
+  for (let i = 0; i < wb.length; i++) {
+    const w = 1 - 0.42 * ws[i];
+    col.setXYZ(i, (1 - 0.86 * brow * wb[i]) * w, (1 - 0.89 * brow * wb[i]) * w, (1 - 0.82 * brow * wb[i]) * w);
+  }
+  col.needsUpdate = true;
+  // PART 6: the additive glow tube's colour - k(1 - .75c), k(.88 + .32c), k(1.08 + .10c)(1 - .25g)
+  const g = t73Row(T73_GOG, tf);
+  rider.goggleGlowMat.color.setRGB(g[1] * (1 - 0.75 * g[2]), g[1] * (0.88 + 0.32 * g[2]), g[1] * (1.08 + 0.10 * g[2]) * (1 - 0.25 * g[3]));
+  // the rim's opacity: .5 up to f205, .8 from f222
+  rider.goggleRimMat.opacity = 0.5 + 0.3 * smooth01((tf - 205) / 17);
+  // PART 6: the goggle light on the hood's roll
+  const rl = t73Row(T73_ROLL, tf)[1];
+  if (rl > 0) {
+    const em = rider.hoodRollMat.emissive;
+    em.r += 0.022 * rl; em.g += 0.082 * rl; em.b += 0.072 * rl;
+  }
+  // PART 7: the ears and tuft darken by frame (linear light: red x k^.8, green and blue x k); the
+  // fill's emissive scales with them so the shade darkens too (decisions s349)
+  const k = t73Row(T73_EAR, tf)[1];
+  const e = rider.earT73, er = Math.pow(k, 0.8);
+  rider.earSkinMat.color.setRGB(e.color.r * er, e.color.g * k, e.color.b * k);
+  if (e.fillEm) rider.earSkinMat.emissive.setRGB(e.fillEm.r * er, e.fillEm.g * k, e.fillEm.b * k);
 }
 
 function applyShot(mod, t) {
@@ -1408,8 +1516,18 @@ function applyShot(mod, t) {
   // T15m: each mitten aims at its place in the original (the hands gate), mapped through the
   // head box the gate reads; a shot or frame without a target keeps the arm channels' pose
   if (rider.root.visible) {
+    // T73 PART 9: a mitten the original does not show (null in HANDS) is behind the body - the
+    // shoulder tucks in by .036, the arm shrinks to 1 - .22 of the share, and aimHands swings the
+    // hidden hand's direction over, by that share, to .80 down along the body and .60 away
+    const hid = hiddenShare(mod.id, tf);
+    for (const [name, s] of [["armL", -1], ["armR", 1]]) {
+      const arm = rider.arms[name];
+      const h = hid[name === "armL" ? 0 : 1];
+      arm.position.x = s * (0.120 - 0.036 * h);
+      arm.scale.setScalar(1 - 0.22 * h);
+    }
     const hd = handsAt(mod.id, tf);
-    if (hd) aimHands(rider, camera, hd);
+    if (hd) { hd.hid = hid; aimHands(rider, camera, hd); }
   }
   // T10b ground: enlarging the whole rider about the CAMERA by k = (H - a) / (H - h) leaves every
   // projected box untouched (the points only slide along their view rays) but brings the board's
@@ -1590,6 +1708,7 @@ function applyShot(mod, t) {
     }
   }
   applyGlow(t);
+  applyRiderT73(mod, tf);
   // T39: the map's digits are matt gold #ac9970 until f534, fading to today's gold by f554;
   // applyGlow rewrites the colour every frame (to the unlit value at g = 0), so this runs after it
   if (mod.map) for (const name of ["banner2026", "banner2027"]) {
