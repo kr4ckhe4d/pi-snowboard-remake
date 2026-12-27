@@ -3,9 +3,11 @@
 // numbers are typed here (the film never loads reference/). Within a shot dx and dy run
 // in straight lines between its hem keys and hold before the first and after the last.
 const HEM = [
-  // S01 (0-31)
-  [0, 0.27, 0.94],
-  [21, 0.3, 1.07],
+  // S01 (0-31) - T91 (s412): the measured scene-1 hem rows (reference/start.json scene1.hem)
+  [0, 0.27, 1.01],
+  [9, 0.285, 1.05],
+  [21, 0.3, 1.05],
+  [31, 0.31, 1.17],
   // S02 (32-49) - T90: the close-up's measured hem row (reference/start.json scene2.hem)
   [39, 0.22, 0.95],
   // S03 (50-77)

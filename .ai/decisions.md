@@ -7884,3 +7884,15 @@ original's sun-lit ball, colour gate 7.1 passes.
   accepted as residual.
 - Goggle rim boost stays 1.25: the 3x sheet reads a shade thick but the original's rim is also a
   visible white line at f32/f34, and s407 warns the 3x LANCZOS sheets lie about thin parts.
+
+## s412 - T91 split and scene-1 data
+
+- T91 (the finer body for scenes 1 and 2) is too big for one session (jacket+arms+trousers+boots+board
+  each with measured geometry and paint). Split into T91a (paint scaffold + board + scene1 data +
+  ground-walk fix), T91b (jacket+arms), T91c (trousers+boots), T91d (per-scene colours + whole-figure
+  verification). Reason: one task per session and the Done-when demands all five parts; a partial that
+  leaves the rider half-old half-new is worse than clean subtasks.
+- scene1.pose typed as T91_POSE override in scripts/make-t49-data.mjs (applied after TYPED_POSE so a
+  re-run reproduces src/pose.js); scene1.hem typed directly in src/hemtrack.js (the S01 hem rows are
+  hand-typed there, the generator only patches the S10 block). The board now slopes ~15 deg towards
+  us (turn ~-17, boardY lower) so the deck is seen from above, as in the original.
