@@ -1,95 +1,61 @@
 # Handoff
 
-## Current state (session 441 end)
+## Current state (session 442 end)
 
-**T96b is [~] PARTIAL. ALL the code landed this session; the Done-when sheets are built but only
-three were looked at; the full `check` was NOT run this session** (baseline at session start:
-T95d 69/69, out/check-t95d-s439.log). What session 441 did (commit afea334):
+**T96b is [x] DONE.** All the code landed in s440/s441 (commit afea334); s442 looked at the
+14 remaining Done-when sheets (q-60-108, q-112-145, q-150-198, q-214-228, q-246-262,
+q-285-328, q-339-340, q-341-342, q-347-348, q-372-384, q-406-410, q-458 + the two
+flicker grids flick-339-349 / flick-396-412) and ran the full check:
+**69/69 exit 0 (out/check-t96b-s442.log)**, every gate that passed at T95d still passes.
+The numbers that moved are inside their caps: seen 1/259 (the burst veil at S10 342, cap
+10), spray 3/20 (the allowed three-over frames f345/f512/f514), touch 10/68 beside-board
+(20% of 68 may miss), backdrop 17/359 (80% must be within 10). colour PASS 4.7 / worst
+11.2 on baseline AND now (the "12.2 pre-existing fail" in older handoffs is stale - colour
+passes). skin/feet/stay/extra/sits/ground/slope/side/steady/stance/legs/face/posture/
+goggles/boots/place/size/horizon/glow/labels/things/black/snow/trees/joined/errors all
+gate-identical to out/check-t95d-s439.log.
 
-- **src/clouds.js REWRITTEN** to the s440 design, one sheet mesh per PLUMES row (31 meshes in
-  clouds.group): .01x.01 quad geometry (position +-0.005; the `stay` gate tracks only meshes
-  whose world bbox height > .8 m, verified in tools/film.mjs STAY), frustumCulled false,
-  renderOrder 6, transparent, depthWrite false, depthTest true, DoubleSide. Vertex shader:
-  q = position.xy*100; offR = q*4.4*uHalf; rotate by slope (d=(1,s)/hyp, p=(-d.y,d.x);
-  offI = offR.x*d + offR.y*p); X = uCenter + offI; ndc = (X/360-1, 1-Y/640);
-  wp = uInvVP * vec4(ndc,-1,1); wp /= wp.w; rd = normalize(wp.xyz - uCamPos);
-  **wpos = uCamPos + rd*uDepth** (THE BUG FIXED THIS SESSION: leaving wpos = wp.xyz put all
-  four corners on the near plane = thin white streaks); snow-win: if (rd.y < -1e-6) and
-  tg = -uCamPos.y/rd.y in (0, uDepth) then wpos = uCamPos + rd*tg, wpos.y += 0.03.
-  Varyings vOffR/vOffI. Fragment: lump = clamp(.95*sqrt(RX*RY),12,70);
-  q = (vOffI + uDrift*(uTime-uF0))/lump; z = uTime*0.05 + uSeed; n = fbm4(vec3(q,z))
-  (4 octaves, amps 1/.5/.25/.125 over 1.875, **p.xy *= 2 per octave, z NOT scaled** - slow
-  morph, no flicker); n2 = fbm4(q*2.6 + vec2(31.7,11.3), z); soft 0: cover = 1 -
-  smoothstep(.45,1.2, r + 1.25(n-.5) + .35(n2-.5)), a = 1 - pow(1-min(S,.985),
-  1.55*cover*(.45+1.1n)); soft 1: a = S*exp(-1.7 r r)*(.7+.6n); r = length(vOffR/uHalf),
-  dxy = vOffI/uHalf. Tone: rise = (fbm4(q+L*.35) - fbm4(q-L*.35))/.7 with L = (-.707,-.707);
-  tone = smoothstep(-.62,.62, bright - 3*rise - dot(dxy, side)); col = mix(shade, light,
-  .06+.94*tone). Crumbs: three grids 5.5/8/17 px on ip = vOffI, radii .7-1.5/.9-2.2/1.2-3.4
-  x grainScale, fill .05/.10/.14 x crumbs x S x (0.35+1.3*vnoise2(ip/46)) x grainScale x
-  **rw = 1 - smoothstep(1.15,1.7,r) (rim gate ADDED beyond the design - ungated the specks
-  scattered over the whole rectangle)**; centres jittered in the cell, round mask
-  smoothstep(rad+.6, rad-.6); share `spots` dark #7d7488 else light; core > 0: kinds 0/1
-  second fill .75/.50 x core x S x (1-smoothstep(.2,.7,r at the crumb)), light colour;
-  composite crumb OVER body, discard A < .004. Colours: hex light x1.3 linear, triple lights
-  linear as given, hex shade linear no gain. Shared uniform objects uInvVP/uCamPos/uTime/
-  uDark across all 31 materials (one program); per-row uniforms incl. uSeed = 3.7 + idx*11.13
-  (SMALL - the fbm z must stay inside hash precision). update() keeps main.js's call signature
-  ({tf, mod, camera, riderOn, boardDepth}); uInvVP = camera.matrixWorld *
-  camera.projectionMatrixInverse (the s431 order; applyShot updates the camera at its line
-  ~1509 before clouds.update). Exports makeClouds() -> {group, update, rows}; window.__clouds
-  still set in main.js.
-- **src/effects.js**: the T42 hill-powder block (comment + uColor ternary + the whole
-  `if (mod.hillView && tf >= 387 && tf <= 422)` block, old lines 610-682) DELETED; the
-  hillview import removed (nothing else in effects.js used it); the pool-size comment at
-  ~line 300 reworded. The S12 fan rows in plumesdata take its place.
-- **src/scene.js**: snowFx gains skinComb {1} / skinClump {0}; contact.boardLine gains
-  tip {0}; wired sh.uniforms.uSkinComb/uSkinClump/uPinkTip; shader declares them; the skin
-  block now does e *= uSkinComb then (if clump > .001) e += uSkinClump*(soft-.5) with
-  soft = .62*vnoise(Q*2.2+3.7) + .38*vnoise(Q*5.1+9.1); the contact block does
-  cp *= smoothstep(.52,.72,bestS) when uPinkTip > .5 (bestS 0 = picture-LEFT end of the
-  16-point line, 1 = right; S11's nose tip is the right end at 361-392).
-- **src/main.js**: SKIN.S11 gains comb: 0.45, clump: 0.75; the skin block writes
-  snowFx.skinComb/skinClump (defaults 1/0 in the else branch); `contact.boardLine.tip.value =
-  riderOn && mod.id === "S11" ? 1 : 0` each frame; the clouds comment reworded.
-- **Sheets (out/t96b/, on disk)**: mksheets.py builds q-<a>-<b>.jpg (per frame: original above
-  remake, the two frames side by side) + flick-<range>.jpg (remake-only crops on ONE fixed
-  union crop box, 4 cols, 0.5 scale); sheet.py/same recipe crops round the ACTIVE plume union
-  (centre +-2.2 half sizes from out/t96b/plumes.json, height = clamp(2.6*unionH, 440, 1280));
-  p-<f>.jpg are single-frame org-over-rem crops. Stills for EVERY Done-when frame + all
-  consecutive flicker frames are rendered in shots/still at --samples 8: f60 f108 f112 f145
-  f150 f198 f214 f228 f246 f262 f285 f328 f339-f349 f372 f384 f396-f412 f458.
-- **LOOKED AT (3 of 16)**: q-398-402 (S12 fan: soft body, position/size right, lit left,
-  violet lower-right present but LIGHT - see residual), q-343-344 and q-345-346 (S10 burst:
-  soft wash over boot/tail with front > 0, rim specks, no heaps). Pixel probe at f402:
-  orig (620,600) = (154,162,181) dark slate = the plume's CAST SHADOW on the snow (the
-  remake's own rider shadow matches orig at (640,640) = (147,145,169) vs (158,160,183));
-  the row's shade colour [0.5,0.44,0.55] linear tops out near sRGB (200,190,205), so the
-  remake's violet side is a lighter lavender wash - ACCEPTED residual, T96b does not model
-  a plume shadow (decisions s441).
+Sheet verdicts (three biggest differences each, decisions s442): every sheet shows soft
+bodies with a lit and a violet side and no heap of balls; the front>0 rows cover the boots
+(f214 over the front boot, f344 burst over boot/tail, f372 ridge along the board edge);
+the S11 snow reads clumpy at f372/f384; nothing flickers frame to frame in 339-349 or
+396-412. Residuals are magnitudes only: washes a touch thinner/brighter than the original's
+diffuse wash (f108, f198, f246, f285, f339 streak, f406-410 fan), crumbs a touch crisper
+(f347-349, f458), f340 burst core hotter (the light [2.5,2.45,2.9] is the reference data's
+own). The spec formulas and the reference S values are fixed, so these stay accepted.
 
 ## Next step (in order)
 
-1. **T96b (finish it)**: look at the REMAINING sheets with the read tool: q-60-108,
-   q-112-145, q-150-198, q-214-228, q-246-262, q-285-328, q-339-340, q-341-342, q-347-348,
-   q-372-384 (ridge + S11 pink tip + clumpy skin), q-406-410, q-458, then flick-339-349 and
-   flick-396-412 (no flicker: bodies and specks must move smoothly frame to frame). For each:
-   name the three biggest differences, fix the biggest if it is in clouds.js, re-render the
-   affected stills (`node tools/film.mjs still fNN ... --samples 8`), rebuild sheets
-   (`python3 out/t96b/mksheets.py`). Check the front > 0 rows cover his boots (f214 S08 front
-   boot, f344 burst, f372 ridge) and the S11 skin reads clumpy with the pink band only near
-   the nose at f372/f384.
-2. Full `node tools/film.mjs check` (~90 s, foreground, timeout 400):
-   `node tools/film.mjs check > out/check-t96b-s441.log 2>&1; tail -1 out/check-t96b-s441.log`
-   - no line that passed at T95d (out/check-t95d-s439.log, 69/69) may fail; colour was already
-     a pre-existing fail (12.2/12.3 vs 10) - it may not get much worse. NOTE: the skin/
-     contact shader changes touch EVERY skin shot and every board shade (defaults keep them
-     identical) - if `skin` or a shade gate moves, suspect uSkinComb/uSkinClump/uPinkTip
-     defaults first. The clouds rewrite also removed the old Points system: `spray`/`extra`/
-     `sits`/`stay` gates must not move.
-3. Then T98 (board stays on the snow until f166 in scene 6), T97 (wool hat), T22.
+1. **T98 (first [ ] in file order)**: scene 6's board must stay on the snow until f166.
+   Numbers in `reference/liftoff.json` (read only) and in the task text. Levers: the scene-6
+   pose/camera tables in `src/shots/s06.js` (six new pose rows f163-168; six camera rows
+   f163-168 with the board's lowest point in -.02..-.01 for f160-166, .16/.33/.65 at
+   f167/168/169), `BOARD_SHADE` in `src/main.js` (its last row ends at 166.9 today), new
+   groove rows (dark hollow f158-166, thin mark f167-169) at the END of `src/furrows.js`
+   rows and a low soft plume f167-169 at the END of `src/plumesdata.js` rows (rows read
+   their noise from their table place; spray is at its three-over limit). Done when: the
+   lowest board point measured f156-169 as said; sheets f160-169 x180-720 y440-960 show
+   the board in its hollow until f166 and air under it from f167; no scene-6 ride frame
+   hangs over the snow outside f167-185 / f346-360; check 69/69.
+2. **T97**: the S11/S12 beanie is wool (fuzz shells, painted stitches, its own soft light,
+   lit text until f426). Shape/size/place/text stay. Traps: no per-frame materials, no new
+   shells per frame.
+3. **T83** (open, found s378): the hard mauve rectangle on the snow left of the board in
+   S13 f455-463 (visible at 1x on the q-458 sheet as a pink-mauve smudge under the board
+   tail). PRE-EXISTING (survives stashing furrows and sun.shadow.intensity 0). Find the
+   caster, remove without moving sits/touch/alike.
+4. **T85** (open, found s384): the snow field's picture-space placement suspicion (ground
+   field ndc from gl_FragCoord vs vClip; ring x0.5 vs ground x1.0 at one f444 pixel).
+   Investigate which mesh owns the diff; fix placement or forward model without moving
+   colour's passing lines.
+5. **T22** last: README, credits, render --samples 48 --side, every acceptance check,
+   goal_complete only when every task is [x] and all checks pass in-session.
 
 ## Carry-forward gotchas (still apply)
 
+- **s442: the spray gate's three-over budget is exactly used by f345/f512/f514; `seen`
+  counts the burst veil at 342 (1/259, cap 10); `touch` beside-board misses are at 10/68
+  (20% cap). Any new white field or veil frame needs a check re-run against these caps.**
 - **s441: the plume quad's world position is uCamPos + rd*uDepth (ray EXTENDED to the row's
   depth); the near-plane point wp.xyz is only a direction source. uInvVP = matrixWorld *
   projectionMatrixInverse. uSeed must stay small (fbm z precision).**
@@ -188,34 +154,38 @@ T95d 69/69, out/check-t95d-s439.log). What session 441 did (commit afea334):
   kills fill; userData.nofill skips; noCut keeps full albedo; materials already having emissive
   are SKIPPED; MeshBasicMaterial is never touched; a mapped material's fill colour is frozen at
   init.**
-- **The `stay` gate: visible mesh > 0.8 m that appears/disappears/jumps > 1 m mid-shot is a miss
-  (cap 2); stay SKIPS things, so thing scale windows are safe.**
+- **The `stay` gate: visible mesh > 0.8 m that appears/disappears/jumps > 1 m mid-shot is a
+  miss (cap 2); stay SKIPS things, so thing scale windows are safe.**
 - **withLabel halo is sized from the mesh boundingBox.**
 - **The `trees`/`forest`/`skyline` gates as in earlier handoffs.**
 - **tools/film.mjs eval takes ONE expression (it wraps the argument in parens): write probes as
   `(async () => { ... })()`. window.__dbg carries scene/camera/THREE/renderer/film for probes;
-  window.__film has seek/objects/rings; window.__rig carries {modules, rider}; window.__fountain
-  and window.__clouds / __furrows are debug handles. A Raycaster over the scene needs
-  `rc.camera = camera`. To get a PNG out of an eval: OffscreenCanvas + convertToBlob + btoa.**
+  window.__film has seek/objects/rings; window.__rig carries {modules, rider};
+  window.__fountain and window.__clouds / __furrows are debug handles. A Raycaster over the
+  scene needs `rc.camera = camera`. To get a PNG out of an eval: OffscreenCanvas +
+  convertToBlob + btoa.**
 - **out/t92-sheet.py: `python3 out/t92-sheet.py OUT stack|side SCALE [X0 Y0 X1 Y1] f1 f2 ...` -
   original above/left, remake below/right; remake read from shots/still/NNNN.jpg (re-render
   first).**
 
 ## Residuals accepted, not tasks
 
-- s441 -> T96b is [~]: ~14 Done-when sheets + both flicker grids not looked at; full check not
-  run; the f402 violet wash is lighter than the original's (the original's dark slate is the
-  plume's cast shadow on the snow, unmodelled); the remake's burst wash at f344 is thinner
-  than the original's dense spray; the remake's S12 pull-back and rider-size residuals below
-  stand.
-- s440 -> T96b design proven on f402; per-row side vectors are measured asymmetries, not a
-  global light direction (row 0 lights upper-right under this convention - trust the sheet).
+- s442 -> T96b done: wash magnitudes (f108/f198/f246/f285 thinner or brighter than the
+  original's diffuse wash, f339 streak a thin line vs the original's soft band, f406-410 fan
+  a touch larger, f340 burst core hotter - the [2.5,2.45,2.9] light is the reference data's);
+  crumbs crisper at f347-349/f458; the original's magenta smear on the board TAIL and snow
+  behind the ridge at f372/f384 is unmodelled (s441's uPinkTip gate keeps the pink near the
+  picture-right end, measured 361-392); the f402 violet wash is lighter than the original's
+  (the original's dark slate is the plume's cast shadow on the snow, unmodelled); the
+  remake's S12 pull-back and rider-size residuals below stand.
+- s440 -> per-row side vectors are measured asymmetries, not a global light direction (row 0
+  lights upper-right under this convention - trust the sheet).
 - s439 -> at f150 (S06) the remake's board/boot yaw turns the strapped instep away from the
-  camera where the original's shows it; at f66/f225 the remake's pads read a touch stubbier and
-  its boot reads smaller at f225 (per-shot rider-size residual).
+  camera where the original's shows it; at f66/f225 the remake's pads read a touch stubbier
+  and its boot reads smaller at f225 (per-shot rider-size residual).
 - s438 -> at f350-352 the original's fountain column is soft out-of-focus blobs while the
-  remake's grains read sharper; the remake's column at f352 reaches ~100 px lower; at f348 the
-  furrows shadow wedge starts ~20-70 px right of the original's; the veil reads smoother.
+  remake's grains read sharper; the remake's column at f352 reaches ~100 px lower; at f348
+  the furrows shadow wedge starts ~20-70 px right of the original's; the veil reads smoother.
 - s436 -> the S12 (<418) boots read saturated navy where the original's read grey-blue; the
   remake's S12 pull-back starts ~4 frames later; the remake's board shows crisp snowflake/
   pinstripe pattern where the original's reads plainer at some angles.
@@ -253,6 +223,8 @@ do not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s442: out/check-t96b-s442.log (69/69), out/t96b/p-372-orig2x.jpg + p-372-board2x.jpg
+  (the f372 board/ridge 2x pair).**
 - **s441: out/t96b/mksheets.py (q-*.jpg pairs + flick-*.jpg grids), out/t96b/sheet.py,
   out/t96b/plumes.json (dump of src/plumesdata.js), out/t96b/p-*.jpg single-frame crops,
   out/t96b/q-*.jpg, out/t96b/flick-339-349.jpg, out/t96b/flick-396-412.jpg,

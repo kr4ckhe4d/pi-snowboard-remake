@@ -8518,3 +8518,20 @@ original's sun-lit ball, colour gate 7.1 passes.
   at (620,600)) is the plume's CAST SHADOW on the snow (the remake's own rider shadow
   matches at (640,640)); the row's shade colour tops out near (200,190,205), so the
   remake's violet side is a lighter lavender wash. T96b does not model a plume shadow.
+
+## s442 (T96b done)
+- All 14 remaining Done-when sheets + both flicker grids looked at; criteria hold: soft
+  bodies with lit + violet sides, no heaps, front>0 rows cover the boots (f214 over the
+  front boot, f344 burst, f372 ridge along the edge), nothing flickers 339-349 / 396-412.
+  Residuals are magnitudes only (wash a touch thinner/brighter than the original's diffuse
+  wash at f108/198/246/285; crumbs a touch crisper at f347-349/458) - the spec formulas and
+  the reference S values are fixed, so these stay accepted, like the s441 f344 thinness.
+- f372/f384: the original shows a magenta smear on the board TAIL and on the snow behind
+  the ridge that the remake lacks; s441's uPinkTip gate keeps the pink band near the
+  picture-right end (measured 361-392). Flipping the side per frame would need a per-frame
+  end measurement and risks the measured frames; the smear is cosmetic at 1x (invisible on
+  the sheets). Accepted residual, not a task.
+- Full check 69/69 exit 0 (out/check-t96b-s442.log): every gate that passed at T95d still
+  passes; the numbers that moved are inside their caps (seen 1/259 = the burst veil at 342,
+  spray 3/20 = the allowed three over, f345/512/514; touch 10/68 beside-board within 20%;
+  backdrop 17/359). colour PASS 4.7/11.2 on both baseline and now.
