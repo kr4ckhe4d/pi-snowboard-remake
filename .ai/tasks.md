@@ -4640,7 +4640,17 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   gate cloth box probed at f0/5/10/14/20/26/31: x and y within 1.6 px, width within 4 px, but the
   projected height reads ~9% over the table at f0/f5 (111.3 vs 101.7) although the solve is exact in
   world units - open. NOT done: no sheet looked at except the f5 gate, no strip, no check since the
-  edits, powder/cloud/sun/grains/shadows/tree/balls unverified by eye. (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. After T91, before T22.)
+  edits, powder/cloud/sun/grains/shadows/tree/balls unverified by eye.
+  NOTE session 423: gate height CLOSED as a probe misread (the table's width/clothHeight are the
+  cloth FACE dims; the original's own f0 bbox is 461x111 with the same tilt spread - full-vertex
+  probe: face 451.2x102.0 vs table 451x101.7, centre <=0.3 px). All Done-when sheets looked at
+  (f0-f31 gate/shadow/tree/powder/cloud; f32-f49 sun/trees/leg shadows/tip patch/glitter), strip
+  0-31 no jumps, f50/f57/f540/f600 pixel-identical to pre-T92 (worktree vs 4c50f21), check 69/69.
+  Fixed on the way: sun glow recalibrated down (sky lobes + core + veil summed +34 over the
+  original), and opening.js's non-S01 reset narrowed to rotation.z (the quaternion reset erased the
+  S16 map lean, 89 px at f540). LEFT: the glitter reads as ~2 discrete dots per 1x crop where the
+  original shows a fine continuous sparkle (42000 grains coded per the table) - probe the grain
+  positions/strengths/point-size path in src/snow.js before touching anything. (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. After T91, before T22.)
   Numbers: `reference/start.json`, parts `scene1` and `scene2`. It is all about frames 0 to 49; from frame 50 on nothing changes.
   **Scene 1 (frames 0 to 31)**
   1. The picture is sharp from front to back: `lens` .008 (yours .045 blurs gate, trees and hills).

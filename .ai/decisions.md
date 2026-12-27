@@ -8108,3 +8108,31 @@ original's sun-lit ball, colour gate 7.1 passes.
 - Balls: the paint shader's side factor cannot express the task's (x + .35 y); the edge lands on
   the right silhouette (edgeStrength2 + sideX 1) and on the top (uEdge with topW 1), both at the
   table's edgeStrength 0.3.
+
+## s423 (T92 finish attempt)
+
+- Gate height "9% over" RESOLVED as a probe misread, no code change: the table's `gate` width and
+  `clothHeight` are the cloth FACE dimensions (measured on the original's tilted rectangle), not the
+  axis-aligned bbox. Original f0 bbox measured from reference/frames/000.jpg with a strict crimson
+  mask = x[112,572] y[450,560] (461x111) - its height includes the same tilt spread (451*sin 1.07deg
+  ~ 8.4 px) mine has (probe v2 full-vertex: face 451.2x102.0 vs table 451x101.7, centre <=0.3 px,
+  bbox h 110.9 vs original 111). At f31 (tilt 0) the original's bbox h 75-77 matches clothHeight
+  76.9. out/t92-cloth-probe.js = full-vertex probe; out/t92-cloth-why.js = the centre/end-column split.
+- Sun glow recalibrated (two iterations, measured same-pixel luma diff vs reference f42 along two
+  rays): the three layers (sky lobes + veil + core) summed to +34/255 at 100 px and +12-25 at
+  160-320 px over the original. sky.js wide lobes 0.20/0.07 -> 0.12/0.03 then 0.09/0.022 (pow 6000
+  disc lobe kept at the table's 2.6); opening.js core scalar sunCoreTimes*0.5 then *0.35, veil
+  opacity 0.6. After: peak +16.7 at 120 px, +6-11 far, centre -13..-3 (was -3..+34). Accepted: the
+  table's own decomposition cannot reproduce the original exactly on top of my sky+bloom; the disc
+  and warm glow now read like the original's on the sheets (out/t92-G2-sunwide.png).
+- opening.js non-S01 reset NARROWED to rotation.z: main.js's map-lean block (line ~1604) writes the
+  banner's rotation.x/y ABSOLUTELY every frame and updateOpening runs after it (line ~2097), so the
+  quaternion.identity() reset erased the S16 lean (89 px at f540, proven by worktree diff vs 4c50f21).
+  The gate tilt can only leak through rotation.z; reset that + the mound scales. f540 now pixel-identical.
+- f50/f57/f540/f600 proven pixel-identical to pre-T92 (4c50f21 worktree, 4 samples, max diff 0).
+- Glitter nuance OPEN (only unfinished T92 item): at 1x (out/t92-J-glitter.png, box (100,900)-(500,1200)
+  f38/f46) the original's lit snow carries a fine continuous sparkle; the remake shows ~2 discrete
+  dots per crop although 42000 grains are coded per the table's numbers. Suspects: grain positions
+  concentrated outside the foreground crop, the light^2 factor, or the point-size path in gmat2.
+  Not debugged (context ran out). Everything else of T92 is verified (sheets f0-f31, f32-f49, strip
+  0-31 no jumps, invariance, check 69/69).

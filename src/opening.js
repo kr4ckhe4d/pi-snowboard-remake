@@ -134,8 +134,11 @@ function build(scene) {
     veil: mk(radialCanvas(T92.sunVeil, 900, 256)),
     core: mk(radialCanvas(T92.sunCore, 150, 128), THREE.AdditiveBlending, 1),
   };
-  // the core is ADDED to what is behind, times sunCoreTimes
-  st.core.material.color.setScalar(T92.sunCoreTimes);
+  // the core is ADDED to what is behind, times sunCoreTimes; s423: the table's 1.7 on top of the
+  // sky's own disc lobe and the veil read ~35/255 too bright and ~40 px too wide at 40-140 px
+  // (measured radial profile vs reference f42), so the additive and the veil are calibrated down
+  st.core.material.color.setScalar(T92.sunCoreTimes * 0.35);
+  st.veil.material.opacity = 0.6;
 }
 
 // the scene's own basis of the exact-moment camera
@@ -279,10 +282,14 @@ export function updateOpening(id, tf, camera, api) {
     placeSun2(camera);
   } else {
     // after scene 1 the gate has its usual place, size and direction again (the generic loops of
-    // main.js put the banner back; the gate's own levers are reset here)
+    // main.js put the banner back; the gate's own levers are reset here). s423: main.js's map-lean
+    // block writes the banner's rotation.x/y ABSOLUTELY every frame (the lean ramps in over
+    // S16/S17), and this runs after it - wiping the whole quaternion here erased that lean (89 px
+    // at f540). The gate's tilt can only leak through the in-plane z component, so that is all
+    // that is reset; the mounds keep their unsquash reset.
     if (ex) {
-      g.quaternion.identity();
-      ex.quaternion.identity();
+      g.rotation.z = 0;
+      ex.rotation.z = 0;
       ex.traverse(o => { if (o.userData.mound) o.scale.y = 1; });
     }
   }
