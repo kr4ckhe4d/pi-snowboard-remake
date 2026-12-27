@@ -1,5 +1,6 @@
 // plumesdata.js: T96b - the 31 plume rows of the original, typed from
-// reference/plumes.json (read-only reference; the numbers only). One row per
+// reference/plumes.json, plus T98's lift-off puff of scene 6 from
+// reference/liftoff.json (read-only reference; the numbers only). One row per
 // picture-space plume: shot, name, front (metres: + in front of the board's
 // middle, - behind), light/shade colours (hex sRGB or three numbers in linear
 // light), bright, low, side (light asymmetry, picture ellipse units, y down),
@@ -70,4 +71,6 @@ export const PLUMES = [
     frames: [[455, 46, 649, 56, 79, 0.5], [458, 19, 687, 61, 61, 0.35], [461, 18, 714, 63, 42, 0.2], [464, 27, 719, 66, 37, 0.1]] },
   { shot: "S13", name: "under the board", front: -0.08, light: "#a293a4", shade: "#5b4e5c", bright: 0.15, low: 0.35, side: [0, 0.55], crumbs: 1, core: null, spots: 0.2, soft: 0, grainScale: 1, drift: [0, 0],
     frames: [[455, 145, 748, 49, 33, 0.6], [458, 113, 744, 84, 50, 0.7], [461, 88, 749, 74, 46, 0.6], [464, 86, 744, 77, 44, 0.5]] },
+  { shot: "S06", name: "puff at the lift-off", front: -0.1, light: [1.22, 1.02, 1.04], shade: [0.5, 0.45, 0.55], bright: 0.35, low: 0.35, side: [0.45, 0.55], crumbs: 0.5, core: 0.05, spots: 0.1, soft: 1, grainScale: 1, drift: [0, 0],
+    frames: [[166.6, 520, 848, 120, 8, 0], [167, 530, 842, 150, 18, 0.75], [168, 520, 844, 165, 26, 0.72], [169, 525, 850, 165, 38, 0.58], [169.9, 525, 852, 165, 44, 0.5]] },
 ];
