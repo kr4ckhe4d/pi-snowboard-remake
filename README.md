@@ -16,17 +16,17 @@ makers; this project is an unofficial fan recreation made for the love of the cr
 
 ## Made by Qwen4
 
-This film was built entirely by **Qwen4-35B-A3B**, an open-weight language model running on
-one home PC with two graphics cards (6-bit). It wrote every line of the film's code: the 3D
-models, the textures, the animation, the camera, the light, the snow, the effects and the
-music. All 521 commits that touch this code were made in its own sessions. No person and no
-other model wrote any of it.
+This film was built entirely by **Qwen4-35B-A3B**, an open-weight language model that ran as
+a 6-bit version on one home PC with two graphics cards. It wrote every line of the film's
+code: the 3D models, the textures, the animation, the camera, the light, the snow, the
+effects and the music. All 521 commits that touch this code were made in its own sessions.
+No person and no other model wrote any of it.
 
 It worked in a loop inside the `pi` coding agent. Every session reads the notes of the one
 before, does one task, compares its pictures with the original, commits, and leaves notes
 for the next.
 
-| From the empty folder to the finished film | |
+| From the first line to the finished film | |
 |---|---|
 | Time | about 57 hours (25 to 28 December 2026) |
 | Sessions | 479 |
