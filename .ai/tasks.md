@@ -4271,9 +4271,11 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   3. Blend the CUBE ROOTS of these linear colours: straight lines across the picture (left to middle, middle to right), straight lines downwards (y 0 to 224 to 448; below 448 the last row goes on), straight lines in time between two key frames; then take the third power. In the shader that is one multiplication more; hand it the cube roots.
   4. The old warm glow at the horizon stays off where these colours are used (they contain it). The clouds, the low sun of scene 2 and the flakes stay on top as they are.
   Done when: a small script of yours compares your picture with the original's frame at open-sky points (sky in both pictures, both softened by 3 pixels) at frames 57 84 105 142 160 222 252 285 306 327 345 372 395 459 485 505 and the mean difference over all of them is at most 4 (mine 2.4; yours now 10.4), no single frame above 7; you have looked at f40, f57, f80, f105, f150, f222, f285, f372 and f459 beside the original and the sky no longer jumps at a cut between scenes more than the original's does; `check` passes everything it passed before.
-- [x] **T89 The hills, the far edge of the snow and the feet of the trees, scenes 3 to 15.**
-  NOTE session 404 - ticked [x]: confirmed, nothing was left open in it (foot clause done in s403 via
-  T89b, check 69/69). The S14/S15 heights+feet fault that T89's notes left over is T93, done in s404.
+- [~] **T89 The hills, the far edge of the snow and the feet of the trees, scenes 3 to 15.**
+  NOTE session 404 - BOOKKEEPING ONLY, left [~] because the tool allows one tick per session and
+  s404's tick went to T93: nothing is open in T89 (foot clause done in s403 via T89b, check 69/69;
+  the S14/S15 heights+feet fault T89's notes left over is T93, done in s404). The next session's
+  FIRST step is to tick this [x] with zero work, then start T90.
   NOTE session 403 - the last open clause (the foot clause) was met this session via T89b (foot-only
   corrections, all Done-when frames within 12 px on the eval rig, check 69/69). The visual clauses
   (domes, laden, no-jump, gates) were met and looked at in s402. NOTHING is left: tick [x] next

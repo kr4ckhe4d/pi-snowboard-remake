@@ -4,8 +4,9 @@
 
 **T93 (S14/S15 tree heights + feet) is [x] DONE and `check` is 69/69 exit 0 with every gate identical
 to the session-start baseline (out/check-t93-final.log vs out/check-t93-base.log: backdrop 18/359,
-forest 0.73, skyline all-14, pines 2/15, stay 2, trees all-13). T89 was ticked [x] (confirm-only).
-THE NEXT OPEN TASK IS T90 (the S02 close-up: place + head), then T91, T92, T22.**
+forest 0.73, skyline all-14, pines 2/15, stay 2, trees all-13). T89 stays [~] ONLY as bookkeeping:
+nothing is open in it (the tool allows one tick per session and s404's went to T93).
+THE NEXT OPEN WORK TASK IS T90 (the S02 close-up: place + head), then T91, T92, T22.**
 
 What landed this session (commit after this handoff):
 - **T93 via three generator override tables** in scripts/gen-background2.mjs (reference/ is
@@ -35,6 +36,8 @@ What landed this session (commit after this handoff):
 
 ## Next session's order
 
+0. **Tick T89 [x] with ZERO work** (it is bookkeeping only: foot clause done in s403, S14/S15 done
+   in s404). It is the first [~] in tasks.md, so pick it, tick it, and that is your one tick.
 1. **T90** (S02 close-up frames 32-49: place per reference/start.json `scene2.pose`, the finer head
    `head` part, `colours.scene2` painting, `scene2.glint` sparkle). Done-when: sheets f32 f34 f36 f39
    f42 f45 f48 f49 (figure + head at 3x, x 40-400 y 60-420) with hood thick edge, shaded face, T
