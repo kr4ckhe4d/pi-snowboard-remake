@@ -20,11 +20,17 @@ Only `src/models/house.js` changed this session. Everything else on disk is the 
 
 ## What the next session picks
 
-The remaining open tasks, in the order this handoff has always listed them: **T85** (ground/track
-field-ndc question), **T83** (hard mauve rectangle S13 f455-463), **T22** (final review) LAST.
-NOTE for the picker: in tasks.md FILE ORDER T22 sits above T83/T84, but T22's Done-when needs
-every task [x] and every acceptance check - do NOT pick it while T83/T85 are open; take T85
-first (no dependencies between T85 and T83).
+Open tasks in tasks.md FILE ORDER (the picker rule): **T86** (rider pose S05/S14/S15 + things'
+places S05/S07/S09/S14, frame by frame; added from outside the loop by Claude, commit 0347366),
+**T87** (the 2027 gate as cloth round two posts + S15 cloud and far balls; commit b27a1fc),
+**T83** (hard mauve rectangle S13 f455-463), **T85** (ground/track field-ndc question), **T22**
+(final review) LAST. NOTE for the picker: T86/T87 appeared MID-SESSION (s388) from an outside
+process - both commits touched .ai/tasks.md only, no src - and both say "before T22"; they have
+no dependencies between them or on T83/T85, so the file order stands: T86 first. T22's Done-when
+needs every task [x] and every acceptance check - never pick it while anything above it is open.
+Both new tasks carry their own measured numbers and a Done-when inside tasks.md; read them in
+full before starting (T87 is long: cloth profile, cords, rivets, flat digits, lit switch f507->
+f508, posts/balls, gate placement table, S15 cloud ellipses, far crimson domes, lens .007).
 
 ## T84 residual (accepted, not a task)
 
@@ -50,6 +56,11 @@ the same way; do not "fix" them by shrinking the side chains.
 
 ## Still open
 
+- **T86**: rider pose in S05/S14/S15 and things' places in S05/S07/S09/S14, frame by frame, with
+  the outside-measured numbers in tasks.md (commit 0347366 reworded it: his right arm goes up
+  behind his head at 503-507).
+- **T87**: the 2027 gate as cloth round two posts (flat board + 8 studs today), S15 cloud and far
+  crimson domes, lens .007 - full recipe in tasks.md (commit b27a1fc).
 - **T85**: the ground/track field-ndc question (gcoord A/B) and the ring-vs-ground field-factor
   mismatch - unexplained; the ring's field now fades with T47W, the ground's does not.
 - **T83**: the hard mauve rectangle on the snow at (45-85, 762-777) in S13 f455-463; PRE-EXISTING;
