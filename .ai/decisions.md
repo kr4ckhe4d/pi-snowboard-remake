@@ -7141,3 +7141,23 @@ original's sun-lit ball, colour gate 7.1 passes.
   so the residual list is extended instead of raising cloud gains.
 - f357's furrow top reads SMOOTHER than the original's bumpy top (the other frames read bumpier);
   both directions are inside the same DoF look call, left as typed.
+
+## s380 (T82)
+
+- T79 was ticked [x] at session start (its Done-when verified in s379) but the guard allows ONE newly
+  ticked task per session and this session's work was T82, so T79 went back to [~] with a "tick
+  straight away" note and T82 carries the tick.
+- Bell width stays at .874: the task's "1.06 times as wide" read x1.11 (31 px too wide) once the new
+  bow and leaves were in - the projected-box measurement (eval projection snippet) beat the typed
+  number; the 12 px Done-when budget is the hard rule.
+- Holly leaf feet at .722 with lean 1.02 rad instead of the typed (.800, .86 rad): with the typed
+  numbers the leaf tips set the projected box top 46 px above the original's at f273/f291; the
+  deviation is in a bell.js comment.
+- The thin dark-red vertical streak on the bell's right side is the env picture's red patch
+  (120,30,34 at 225,140) reflected - intended by the task's env spec; bisected (tails hidden, wings
+  hidden: streak stays) and it matches the original's dark red right-side reflection.
+- Far bell emissiveIntensity .35, not a full-bright strip: with 1.0 the bell rendered pale cream
+  with a blown knob; .35 matches the original's copper (f345/f357/f366 looked at 3x).
+- Stocking cuff keeps the task's mottle strengths (.045 colour, .42 relief at scale 1.0) even though
+  at 3x the fleece reads a touch coarser/stucco than the original's soft pink - logged as residual,
+  not re-tuned, because the numbers are the spec.

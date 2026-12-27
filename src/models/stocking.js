@@ -9,7 +9,7 @@ import { textMesh, textTexture } from "../text.js";
 import { TEXTS } from "../labels.js";
 import { withLabel } from "./props.js";
 import { makeCanvas, toTexture, drawSnowflake, knitCanvas } from "./canvas.js";
-import { mottleTexture } from "./kit.js";
+import { makeRng } from "../rng.js";
 
 const WOOL = "#26001a"; // T76: the wool a little darker
 const CUFF = "#b0999a"; // T76 s364: the cuff's grey-tan read beige-yellow at 3x; the original's
@@ -265,17 +265,61 @@ export function makeStocking() {
     inner.add(d);
   }
 
-  // T76: the cuff is a box 0.76 x 0.219 x 0.30 with edges rounded 0.040 and faint soft MOTTLES
-  const mottleTex = mottleTexture(41, 70, 256);
-  // T76 s364: the mottle at 0.15 left the cuff flat as a plate; the original's fleece is soft and
-  // irregular, and its silhouette tilts a few degrees (the right end up)
-  const cuffMat = new THREE.MeshStandardMaterial({ color: CUFF, roughness: 0.92, bumpMap: mottleTex, bumpScale: 0.8 });
-  cuffMat.userData.noCut = true;
-  cuffMat.userData.fillT = 0.18;
-  cuffMat.userData.fillCol = "#d9c9cd";
+  // T82: the cuff is level, falling 1 to 2 degrees to the right (a turn of -.02 radians)
+  // T76: the cuff is a box 0.76 x 0.219 x 0.30 with edges rounded 0.040
+  // the fleece: base #b3a3a2 with ~1500 round soft mottles of 6 to 30 px across on a 512 px
+  // picture at strength .045 lightening and darkening alike, and a height relief from 2600 round
+  // spots of 3 to 13 px across at strength .42, relief scale 1.0
+  const fleeceMat = () => {
+    const rng = makeRng(63);
+    const c = makeCanvas(512, 512);
+    const g = c.getContext("2d");
+    g.fillStyle = "#b3a3a2";
+    g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 1500; i++) {
+      const x = rng.range(0, 512), y = rng.range(0, 512), r = rng.range(3, 15);
+      const up = rng.next() > 0.5;
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      const a = "rgba(" + (up ? "255,255,255" : "40,30,30") + ",0.045)";
+      gr.addColorStop(0, a);
+      gr.addColorStop(0.6, a);
+      gr.addColorStop(1, "rgba(128,128,128,0)");
+      g.fillStyle = gr;
+      g.beginPath();
+      g.arc(x, y, r, 0, 7);
+      g.fill();
+    }
+    const rc = makeCanvas(512, 512);
+    const rg = rc.getContext("2d");
+    rg.fillStyle = "#808080";
+    rg.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 2600; i++) {
+      const x = rng.range(0, 512), y = rng.range(0, 512), r = rng.range(1.5, 6.5);
+      const up = rng.next() > 0.5;
+      const gr = rg.createRadialGradient(x, y, 0, x, y, r);
+      const a = "rgba(" + (up ? "255,255,255" : "0,0,0") + ",0.42)";
+      gr.addColorStop(0, a);
+      gr.addColorStop(0.6, a);
+      gr.addColorStop(1, "rgba(128,128,128,0)");
+      rg.fillStyle = gr;
+      rg.beginPath();
+      rg.arc(x, y, r, 0, 7);
+      rg.fill();
+    }
+    const map = toTexture(c);
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+    const bump = new THREE.CanvasTexture(rc); // linear, not sRGB
+    bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
+    const m = new THREE.MeshStandardMaterial({ color: "#ffffff", map, bumpMap: bump, bumpScale: 1.0, roughness: 0.92 });
+    m.userData.noCut = true;
+    m.userData.fillT = 0.06;
+    m.userData.fillCol = "#d9c9cd";
+    return m;
+  };
+  const cuffMat = fleeceMat();
   const cuffGroup = new THREE.Group();
   cuffGroup.position.set(0, 0.632, 0);
-  cuffGroup.rotation.z = 0.07;
+  cuffGroup.rotation.z = -0.02;
   inner.add(cuffGroup);
   const cuff = new THREE.Mesh(softSlab(0.76, 0.219, 0.30, 0.040, 0.02), cuffMat);
   cuffGroup.add(cuff);

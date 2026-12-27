@@ -18,14 +18,14 @@ import { makeRng } from "../rng.js";
 const R = 0.285, TUBE = 0.106, CY = 0.423;
 const VELVET = "#38021a";
 
-// the bend of the band: its middle .095 above the ring's middle (the original's band crosses
-// just under the top bow, not across the middle) and tilted up to the right end, bulging towards
-// the camera
+// T82: the band lies in FRONT of the ring (.190 forward in the middle, less towards the ends by
+// .16 x squared), is not tilted but bent into a shallow smile: middle .050 above the ring's
+// middle, both ends .088 higher, the right end only .004 higher than the left
 const bandY = x => {
-  const t = x / 0.385;
-  return CY + 0.095 + 0.060 * t;
+  const t = x / 0.43;
+  return CY + 0.050 + 0.088 * t * t + 0.002 * t;
 };
-const bandZ = x => 0.12 + 0.02 * (1 - (x / 0.385) * (x / 0.385));
+const bandZ = x => 0.190 - 0.16 * x * x;
 
 // 2100 tufts of 7 needles: each needle .100 long (x .8 to 1.25 by chance), .0098 half width,
 // pointed, kinked once at .6 of its length; a tuft sits at .45 to .85 of the tube, points
@@ -131,7 +131,7 @@ function cushion(len, hgt, thick) {
 function bandStrip(nx = 48, ny = 4) {
   const pos = [], uv = [], ix = [];
   for (let i = 0; i <= nx; i++) {
-    const x = -0.385 + (0.770 * i) / nx;
+    const x = -0.43 + (0.860 * i) / nx;
     for (let j = 0; j <= ny; j++) {
       const v = j / ny;
       pos.push(x, bandY(x) + (v - 0.5) * 0.138, bandZ(x));
@@ -156,7 +156,7 @@ function bentName(text, hgt) {
   const nx = 40, ny = 4;
   const pos = [], uv = [], ix = [];
   for (let i = 0; i <= nx; i++) {
-    const x = -0.375 + (0.745 * i) / nx;
+    const x = -0.43 + (0.860 * i) / nx;
     for (let j = 0; j <= ny; j++) {
       const v = j / ny;
       pos.push(x, bandY(x) + (v - 0.5) * hgt, bandZ(x) + 0.006);
@@ -174,7 +174,7 @@ function bentName(text, hgt) {
   g.setIndex(ix);
   g.computeVertexNormals();
   const tagMat = new THREE.MeshBasicMaterial({
-    map: toTexture(textCanvas(text, { aspect: 0.745 / hgt, color: "#ffffff", fill: 0.87, widthShare: 0.97 })),
+    map: toTexture(textCanvas(text, { aspect: 0.860 / hgt, color: "#ffffff", fill: 0.87, widthShare: 0.97 })),
     transparent: true, toneMapped: false, depthWrite: false, side: THREE.DoubleSide,
   });
   return new THREE.Mesh(g, tagMat);
@@ -236,10 +236,12 @@ export function makeWreath() {
     b.position.set(Math.cos(a) * R, CY + Math.sin(a) * R, TUBE * 1.42);
     near.add(b);
   }
+  // T82: the outside balls move a little BEHIND the band plane - nothing may stand in front of
+  // the name band (the band sits at .190 - .16 x^2, these at .140)
   for (const [deg, r] of [[248, .030], [293, .030]]) {
     const a = (deg * Math.PI) / 180;
     const b = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), gold);
-    b.position.set(Math.cos(a) * R * 1.1, CY + Math.sin(a) * R * 1.1, TUBE * 1.42);
+    b.position.set(Math.cos(a) * R * 1.1, CY + Math.sin(a) * R * 1.1, 0.140);
     near.add(b);
   }
 
@@ -283,15 +285,16 @@ export function makeWreath() {
   const wing = wingShape(0.065, 0.130, 0.040);
   for (const s of [-1, 1]) {
     const fold = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.138, 0.008), foldMat);
-    fold.position.set(s * 0.395, bandY(s * 0.395), bandZ(s * 0.395) - 0.03);
+    fold.position.set(s * 0.425, bandY(s * 0.425), bandZ(s * 0.425) - 0.03);
     fold.rotation.y = -s * 0.9;
     near.add(fold);
     const tail = new THREE.Mesh(wing, bandMat);
-    tail.position.set(s * 0.385, bandY(s * 0.385), bandZ(s * 0.385) - 0.01);
+    tail.position.set(s * 0.415, bandY(s * 0.415), bandZ(s * 0.415) - 0.01);
     tail.rotation.y = s * 0.5;
     // T76 (s364): upright the wing read as a blocky red tab at the band's ends; the original's
     // folded tails hang down along the ring's side
-    tail.rotation.z = -s * 0.45;
+    // T82: the new wider band ends need a stronger droop or the wings stay vertical tabs
+    tail.rotation.z = -s * 0.80;
     if (s < 0) tail.scale.x = -1;
     near.add(tail);
   }

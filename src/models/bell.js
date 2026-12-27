@@ -263,13 +263,14 @@ export function makeBell() {
   for (const s of [-1, 1]) {
     const cush = new THREE.Mesh(cushion(0.238, 0.182, 0.036, 0.072), velvet);
     cush.position.set(s * 0.016, 0.006, 0);
-    cush.rotation.z = s * 0.05;
+    cush.rotation.z = -s * 0.06;
     if (s < 0) cush.scale.x = -1;
     bow.add(cush);
   }
   const knot = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), velvet);
-  knot.scale.set(0.020, 0.044, 0.032);
-  knot.position.set(0, 0.006, 0.020);
+  // T82: the taller knot closes the V the two loops left open above it at 3x
+  knot.scale.set(0.024, 0.052, 0.032);
+  knot.position.set(0, 0.012, 0.020);
   bow.add(knot);
   // the two tails hang in FRONT of the bell, from the knot down over the plain gold
   const tailPath = [[.030, .710, .210], [.060, .640, .250], [.090, .570, .270], [.110, .500, .280]];
@@ -361,7 +362,7 @@ export function makeBell() {
   // T82: white base colour not cut by the shade cut, metalness .60, roughness .30, fill share
   // .30 with a white fill colour, the strip as colour map and as emissive map, no further glow
   const bronze = new THREE.MeshStandardMaterial({
-    color: "#ffffff", map: strip, emissive: "#ffffff", emissiveMap: strip, emissiveIntensity: 1.0,
+    color: "#ffffff", map: strip, emissive: "#ffffff", emissiveMap: strip, emissiveIntensity: 0.35,
     metalness: 0.60, roughness: 0.30,
   });
   bronze.userData.noCut = true;
