@@ -9038,3 +9038,13 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   the s473 rule (Z=1 band crop + grid + probed foot line) stands.
 - check 69/69 exit 0 at session start (out/check-t99q-s474.log) and no code changed afterwards, so
   the sheet-verified state is the check-verified state.
+
+## s475 (T22 partial)
+
+- The stage("capybara") grey shell was NOT a film bug: applyShot never runs on the stage, so the
+  fresh instance's seat ellipsoid kept unit scale and the stage fit box counted hidden nodes
+  (s429). Fixed stage-only in src/main.js (seat resting size 0.125/0.05/0.106 + visible-only fit
+  box); the film is untouched and check stayed 69/69. The stage's default rig pose (legs hanging
+  under the board) is accepted for the model sheet - previous stage sheets looked the same.
+- README.md written from the repo's own facts (player, render command, averaging look, procedural
+  models, generated music, OFL fonts) plus the required remake disclaimer.

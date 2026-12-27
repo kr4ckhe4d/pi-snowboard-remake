@@ -5324,10 +5324,19 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   lower = per-column row-depth difference, a uniform footFix shift would push the left band out;
   accepted family) and f456 (probe 12, visual 5-12, at/inside the limit). check 69/69 exit 0 at
   session start (out/check-t99q-s474.log), no code changed after it. Residuals in decisions s474.
-- [ ] **T22 Final review.** README.md, credits, `render --samples 48 --side` from the last commit, every acceptance
+- [~] **T22 Final review.** README.md, credits, `render --samples 48 --side` from the last commit, every acceptance
   check of project.md, all shots and models looked at once more, each element of the table mapped to a frame that
   shows it in the handoff.
   Done when: all acceptance checks pass this session; then call `goal_complete`.
+  NOTE session 475 PARTIAL - done: baseline check 69/69 (out/check-t22-base.log); README.md written;
+  credits verified (4 OFL fonts, git ls-files clean of reference/); all 17 compares re-run and
+  looked at, all 17 strips looked at; a stage bug found and fixed (fresh makeCapybara seat at unit
+  scale enveloped the stage rider + setFromObject counted hidden tubes: stage() now gives the seat
+  its resting size and a visible-only box; gotchas s475); object capybara and gift looked at
+  post-fix; all 13 object sheets regenerated after the fix; check 69/69 again
+  (out/check-t22-s475.log); commit 5c2a6fb. LEFT: look at the 11 remaining object sheets on disk,
+  `render --samples 48 --side`, `check --final`, finish the element->frame map + rubric in the
+  handoff (drafts are there), tick, goal_complete.
 - [x] **T56 The closing map's last polish: the end row's side view, the olive mass, the spire knob.**
   NOTE session 303 PARTIAL - all three items landed and the check is 68/68 mid-leg
   (out/check-t56-s303-mid.log); the last look-judgement and the tip are left. (1) END ROW: a new

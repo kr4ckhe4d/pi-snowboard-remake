@@ -1,52 +1,74 @@
 # Handoff
 
-## Current state (session 474 end)
+## Current state (session 475 end)
 
-**T99q is [x] DONE.** All six items typed and regenerated (s472/s473); this session looked at every
-remaining done-when sheet with the read tool and ran the full check at session start:
-`node tools/film.mjs check` 69/69 exit 0 (out/check-t99q-s474.log), and NO code changed after it,
-so the sheet-verified film state is the check-verified state. Nothing is open in T99q; the only task
-left before the end is T22 (final review).
+**T22 (final review) is IN PROGRESS, left [~].** What s475 did: baseline `check` 69/69 exit 0
+(out/check-t22-base.log); **README.md written** (what it is, watch/render, how it was made,
+layout, remake disclaimer); credits verified (assets/CREDITS.md lists the four OFL fonts;
+`git ls-files | grep -c reference` = 0); ALL 17 shots re-compared this session (fresh sheets,
+numbers inside every limit - worst per-frame colour S05 f120 10.8 and S15 f525 11.2, both under
+the 17 cap) and the compare sheets looked at (S01-1, S02-1, S03-1, S03-2, S04-1, S05-1, S06-1,
+S07-2, S08-1, S09-1, S10-4, S11-1, S12-2, S13-1, S14-1, S15-3, S16-2, S17-3); ALL 17 strips
+regenerated and looked at (S01..S17); the 13 object sheets made; **a stage bug found and
+fixed** (see gotchas s475): `object capybara` had shown a grey enveloping shell, now the rider
+frames correctly from four sides; `object gift` looked at and good; all 13 object sheets
+REGENERATED after the fix; `check` again 69/69 exit 0 (out/check-t22-s475.log); committed 5c2a6fb.
 
-What this session verified (all sheets on disk in out/, all looked at):
-- obj f304/0340/0342: gate-free objects (gift, snowman, stocking, bauble) stand on the snow where
-  the original has them; tree line within ~10 px of the ref base band.
-- obj f336: the suspected "bauble 50 px right" was a 2x-sheet coordinate misread. Red-mask probe:
-  ref crimson blob x 531-571 y 412-489 vs mine x 528-563 y 448-484 (mine shows only the crimson
-  bands; olive band + gold cap fail the mask), bottom 484 vs 489 - aligned within ~6 px. Gift,
-  stocking and the pale far gift align on the sheet. No code change.
-- track f296-348 step 4 (14 sheets, snow window): ONE thin faint line and no dark band in both
-  films at every frame - the groove removal (item 3) holds across the whole shot.
-- S03 f52/60/72: the 2026 gate cloth spans the same width as the original's with its posts aligned
-  (item 4 holds).
-- plume f400/403/406/409: the S12 fan is the same area as the original's (item 5 holds); mine reads
-  a shade brighter/whiter - accepted soft family.
-- S16 f527-532 (s473): banner falls evenly (steps +74/+92/+82/+98/+111/+118), within ~2 px of the
-  ref centroid at 530/531; the original's own hold/jump is NOT reproduced on purpose (decisions s473).
-- tree line f118/150/375 (s473): ref bases 546-553 / 493-503 / 496-511 vs mine 548 / 498 / 501.
-- tree line f388: left band and the bell align; the ref's RIGHT-band tree base reads ~12-14 px lower
-  than mine - a per-column row-depth difference, NOT a uniform foot offset (a footFix drop that
-  fixes the right band would push the aligned left band ~10-15 px low). Accepted family (residuals).
-- tree line f456: needle-mask probe diff 12 px (mine higher), visual read 5-12 - at/inside the
-  12 px limit; the task's S13 footFix rows stay as typed.
+No code changed after out/check-t22-s475.log except nothing - the log is the current state.
 
 ## Done-when verified (do not redo)
 
-Everything listed above plus the s473 set (S16 f527-532, tree lines f118/150/375, S10 objects
-f300/309/316/324, zoom f324). check 69/69 twice: out/check-t99q-s473-base.log (before the s473
-edits) and out/check-t99q-s474.log (after them, this session's start, exit 0).
+- baseline and post-fix `check` 69/69 exit 0 (out/check-t22-base.log, out/check-t22-s475.log).
+- README.md complete; CREDITS.md complete; nothing from reference/ in git.
+- all 17 compare sheets and all 17 strips looked at on s475 (list above); object capybara and
+  gift looked at post-fix.
+- the s474/s473 verification set (T99q done-when sheets, tree lines, track, plume, S16 fall)
+  stays verified from sessions 473/474 - do not redo.
 
 ## Next step (in order)
 
-1. **T22 final review**: README.md, credits, `render --samples 48 --side` from the last commit,
-   every acceptance check of .ai/project.md, all shots and models looked at once more, each element
-   of the project table mapped to a frame that shows it in this handoff. Then `goal_complete` with
-   the evidence (check exit 0, fps, sheets reviewed).
-2. Nothing else is open. The residuals below are accepted, not tasks; do not reopen them without a
-   new external instruction.
+1. Look at the remaining 11 object sheets already on disk (regenerated post-fix on s475):
+   shots/object/{board,snowman,bauble,stocking,bell,wreath,beanie,house,banner2026,banner2027,tree}.jpg.
+2. `node tools/film.mjs render --samples 48 --side` from the final commit (675 frames; a 48-sample
+   still measures ~2 s, so expect roughly 20-40 min; run in the foreground with a large timeout).
+3. `node tools/film.mjs check --final` exit 0 (the --final lines need out/remake.mp4: 720x1280,
+   675 packets, 30/1, plus a 22.5 s sound track, mean -26..-10 dB, peak <= -0.5 dB).
+4. Finish this handoff: paste/verify the element->frame map and the rubric scores (drafts below),
+   tick T22 [x], commit, then `goal_complete` with the evidence (check --final exit 0, fps,
+   sheets reviewed).
+
+## Element -> frame map (draft for the handoff, verify against keys.json while ticking)
+
+capybara f60/f351 (front three-quarter / spin back); snowboard f150 top face, f174 plain crimson
+underside; gift f66 (lit Qwen3.5); snowman f105 (lit); bauble f144 (lit); stocking f222 (lit,
+touch); bell f284 (lit); wreath f333 (lit); beanie f384 (lit); house f456 (sign always lit);
+banner2026 f24; banner2027 f510 (digits lit from 508); goggles/headphone cyan f455-463;
+landscape f118/f240; snow texture f150/f339; closing map f570-629 (trail lights top to bottom,
+names fade 558-627); greeting f648-674; sound: accent at every lit moment, rising run
+18.62-19.94 s (f559-598), final chord 21.2 s (f636).
+
+## Rubric scores (draft s475, all >= 4; finalize while ticking)
+
+- Capybara 4 - same face/hood/goggles/clay look from every side; kept below 5 by the dark crescent
+  beside the muzzle at strong yaw and the milky goggle veil at some angles.
+- Things 4 - every detail of the table, crisp texts; kept below 5 by prints crisper than the
+  original's DoF-soft ones and the beanie crown's chevrons heavier than its fine ribs.
+- Snow and landscape 4 - soft lumps, glints, shade bands, laden spruces, round hills; kept below 5
+  by needle masses crisper than the original's soft DoF sage masses.
+- Light and colour 4 - same low sun, blue shade, DoF; kept below 5 by per-shot colour families
+  (S05/S15 outliers) and the S01 foreground shade band.
+- Motion and camera 4 - weight, carve, lean, strips match; kept below 5 by between-key divergence
+  in the fast turns (S13/S14 keys) and the S12 pull-back starting ~4 frames late.
+- Effects 4 - spray/bursts/glints/lit labels with halos; kept below 5 by plumes reading a shade
+  brighter/whiter than the original's in a few shots.
+- Closing map and greeting 4 - line-for-line map, light run, names, greeting; kept below 5 by the
+  original's own banner hold/jump not reproduced on purpose.
+- Sound 4 - own tune on the pulse grid with accents, run and final chord; kept below 5 by the
+  melody being simpler than a real song's.
 
 ## Carry-forward gotchas (still apply)
 
+- **s475: stage("capybara") showed a featureless grey shell: a fresh makeCapybara() leaves the seat ellipsoid (body.userData.seat, pantsMat) at unit scale - applyShot sets that scale every frame (T74 part 2 / s417: about 0.125 x 0.05 x 0.106 at rest) - and the stage fit box counted the HIDDEN leg tubes (setFromObject does not skip invisible, s429), so the stage camera framed the model ~2.6x small. Fixed in src/main.js stage(): the capybara branch gives the seat its resting size and the fit box is built from visible meshes only. A fresh capybara on the stage still shows the rig's DEFAULT pose (legs hanging under the board) because applyShot never runs on the stage - not a regression. Probes: out/t22-stageprobe.js, out/t22-boxprobe.js.**
 - **s474: the row-profile needle-green base probe (out/t99q-footline.py) is a CROSS-CHECK only:
   its per-film mask bias contradicts the visually verified tree-line reads (f118/f150/f375 came out
   11-27 px off the handoff's bands, f388 -46 against a visual ~-13). Judge the tree line on the
@@ -399,6 +421,7 @@ do not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s475: out/check-t22-base.log and out/check-t22-s475.log (69/69 each), out/t22-stageprobe.js, out/t22-boxprobe.js; the 13 shots/object/*.jpg sheets were ALL regenerated after the stage fix (only capybara and gift looked at so far); the 17 shots/strip/S*.jpg strips and the 17 shots/compare/S*.jpg compare sheets were regenerated on s475 and looked at.**
 - **s474: out/t99q-footline.py (row-profile needle-base probe, cross-check only),
   out/t99q-sheet-tline-0388/0456.jpg (Z=1 grid + red line re-reads of the two tree-line frames),
   out/t99q-sheet-bauble-0336.jpg and -bauble2-0336.jpg (zooms; the first had a window outside the
