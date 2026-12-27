@@ -2330,13 +2330,13 @@ function applyShot(mod, t) {
     lp.quaternion.copy(g.quaternion);
     lp.scale.set(g.scale.x * s, g.scale.y * s, g.scale.z * s);
     // T99s: in S09/S10 the bell's snow ring shrinks under the bell (snow_ring_in_scenes_9_and_10:
-    // width .36); the hollow disc carries the foot. s481: the sits gate reads the ring's crest,
-    // which must stay above the snow, so the ring is sunk only until a thin lip shows (the
-    // hollow's multiply darkens it over the front half, the rest reads as the soft snow edge the
-    // original has at the rim); the table's .42 is the hollow's depth, not a sink of the ring
+    // width .36); the hollow disc carries the foot. T99u: the table means the ring is .36 times
+    // as wide AND .42 times as high as it was before, at its old place - s481's sinking left a
+    // white strip between rim and hollow; the ring's crest still clears the sits gate's 0.012
     if (name === "bell" && (mod.id === "S09" || mod.id === "S10")) {
-      lp.scale.multiplyScalar((0.36 * 0.874) / lp.userData.w0);
-      lp.position.y -= Math.max(0, lp.userData.crest * lp.scale.y - 0.03);
+      lp.scale.x *= 0.36;
+      lp.scale.y *= 0.42;
+      lp.scale.z *= 0.36;
     }
   }
   // T99s: the foot hollow follows the near bell - its place, turn and scale at height 0. After

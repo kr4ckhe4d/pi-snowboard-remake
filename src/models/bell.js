@@ -262,32 +262,36 @@ export function makeBell() {
   paint(lid.geometry, () => IC([60, 38, 32]));
   turn.add(lid);
 
+  // T99u: the rim and the five raised rings are turned flat by their GEOMETRY before they are
+  // painted - painted while they still stood upright, angle and upper side were mixed up and the
+  // rings glittered with white broken lines; nothing above 250 may go into invert (the rings'
+  // top shade is brass x 1.13 and the table reaches 255)
+  const IC250 = p => IC(p.map(v => Math.min(250, v)));
   // the rim: a thin torus, bright on the left, falling to .72 from 5 to 40 degrees on the right,
-  // its underside .55 of it
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(BD.rim.radius, BD.rim.thickness, 10, 144), paintMat);
-  rim.rotation.x = Math.PI / 2;
+  // its underside .55 of it; the upper side counts where the normal's y is above -.15
+  const rimGeo = new THREE.TorusGeometry(BD.rim.radius, BD.rim.thickness, 10, 144);
+  rimGeo.rotateX(Math.PI / 2);
+  const rim = new THREE.Mesh(rimGeo, paintMat);
   rim.position.y = BD.rim.height;
-  {
-    const base = IC(BD.rim.colour);
-    paint(rim.geometry, (x, y, z, nx, ny) => {
-      const ang = Math.atan2(x, z) / D2R;
-      const f = ang < 5 ? 1 : lin(1, BD.rim.rightFall[2], ss(5, 40, ang));
-      const u = ny < -0.25 ? BD.rim.underShade : 1;
-      return [base[0] * f * u, base[1] * f * u, base[2] * f * u];
-    });
-  }
+  paint(rim.geometry, (x, y, z, nx, ny) => {
+    const ang = Math.atan2(x, z) / D2R;
+    const f = ang < BD.rim.rightFall[0] ? 1 : lin(1, BD.rim.rightFall[2], ss(BD.rim.rightFall[0], BD.rim.rightFall[1], ang));
+    const u = ny < -0.15 ? BD.rim.underShade : 1;
+    return IC250(BD.rim.colour.map(v => v * f * u));
+  });
   turn.add(rim);
 
-  // the five fine raised rings: brass colour x 1.13 on top, x .56 on the underside
+  // the five fine raised rings: brass colour x 1.13 on top (normal y above -.15), x .56 below
   for (const [h, t] of BD.raised_rings.rows) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(profileR(h) + 0.0005, t, 8, 144), paintMat);
-    ring.rotation.x = Math.PI / 2;
+    const ringGeo = new THREE.TorusGeometry(profileR(h) + 0.0005, t, 8, 144);
+    ringGeo.rotateX(Math.PI / 2);
+    const ring = new THREE.Mesh(ringGeo, paintMat);
     ring.position.y = h;
     paint(ring.geometry, (x, y, z, nx, ny) => {
       const ang = Math.atan2(x, z) / D2R;
       const c = brassAt(h, ang);
-      const f = ny > 0.25 ? BD.raised_rings.topShade : BD.raised_rings.underShade;
-      return IC([c[0] * f, c[1] * f, c[2] * f]);
+      const f = ny > -0.15 ? BD.raised_rings.topShade : BD.raised_rings.underShade;
+      return IC250([c[0] * f, c[1] * f, c[2] * f]);
     });
     turn.add(ring);
   }
@@ -468,8 +472,23 @@ export function makeBell() {
   const R = BD.ribbon;
   const glowU = { value: 0 };
   near.userData.glowU = glowU;
-  const bandGeo = new THREE.CylinderGeometry(R.radius_top, R.radius_bottom, R.to_height - R.from_height,
-    72, 1, true, -R.angle * D2R, 2 * R.angle * D2R);
+  // T99u: the band carries rows of points at the border lines' heights - with points only at its
+  // two edges the outside colour covered the whole middle and the two light lines never showed.
+  // The rows: 0, .040, .046, .090, .098, .3, .888, .896, .950, .958 and 1 of its height; the
+  // outside colour only above .043 and below .953, the line colours in the two lines, the table's
+  // "middle" everywhere between them
+  const ROWS = [0, 0.040, 0.046, 0.090, 0.098, 0.3, 0.888, 0.896, 0.950, 0.958, 1];
+  const BH = R.to_height - R.from_height;
+  const bandGeo = new THREE.CylinderGeometry(R.radius_top, R.radius_bottom, BH,
+    72, ROWS.length - 1, true, -R.angle * D2R, 2 * R.angle * D2R);
+  {
+    // the cylinder's rings are evenly spaced; move each to its row's height
+    const p = bandGeo.getAttribute("position");
+    for (let i = 0; i < p.count; i++) {
+      const k = clamp(Math.round((BH / 2 - p.getY(i)) / BH * (ROWS.length - 1)), 0, ROWS.length - 1);
+      p.setY(i, BH / 2 - ROWS[k] * BH);
+    }
+  }
   // the cylinder is built about its own middle; move it to the ribbon's span so the vertex
   // colours' ft (from to_height down) and the picture agree
   bandGeo.translate(0, (R.from_height + R.to_height) / 2, 0);
@@ -480,16 +499,16 @@ export function makeBell() {
     for (let i = 0; i < p.count; i++) {
       v.fromBufferAttribute(p, i);
       const ang = Math.atan2(v.x, v.z) / D2R;
-      const ft = (R.to_height - v.y) / (R.to_height - R.from_height);
-      const wU = ss(0.040, 0.050, ft) * (1 - ss(0.086, 0.096, ft));
-      const wL = ss(0.890, 0.900, ft) * (1 - ss(0.946, 0.956, ft));
-      const wO = Math.max(0, 1 - wU - wL);
+      const ft = (R.to_height - v.y) / BH;
       const mid = angTable(R.unlit.middle, ang);
-      const out = R.unlit.outside_the_lines;
       const up = angTable(R.unlit.upper_line, ang), lo = angTable(R.unlit.lower_line, ang);
-      const un2 = [0, 1, 2].map(q => wO * out[q] + wU * up[q] + wL * lo[q] + Math.max(0, 1 - wO - wU - wL) * mid[q]);
-      const liC = [0, 1, 2].map(q => wO * R.lit.outside_the_lines[q] + (wU + wL) * R.lit.lines[q] +
-        Math.max(0, 1 - wO - wU - wL) * angTable(R.lit.middle, ang)[q]);
+      const lmid = angTable(R.lit.middle, ang);
+      let un2, liC;
+      if (ft <= 0.043) { un2 = R.unlit.outside_the_lines; liC = R.lit.outside_the_lines; }
+      else if (ft <= 0.094) { un2 = up; liC = R.lit.lines; }
+      else if (ft <= 0.892) { un2 = mid; liC = lmid; }
+      else if (ft <= 0.953) { un2 = lo; liC = R.lit.lines; }
+      else { un2 = R.unlit.outside_the_lines; liC = R.lit.outside_the_lines; }
       const a = IC(un2), b = IC(liC);
       un[i * 3] = a[0]; un[i * 3 + 1] = a[1]; un[i * 3 + 2] = a[2];
       li[i * 3] = b[0]; li[i * 3 + 1] = b[1]; li[i * 3 + 2] = b[2];
@@ -525,7 +544,9 @@ export function makeBell() {
   // the notched tails behind the bell
   for (const side of [-1, 1]) {
     const outline = R.tail_outline.map(([x, y]) => [side * x, y]);
-    const geo = cushion(outline, [[side * 0.25, 0.276], [side * 0.40, 0.29]], 0.006, () => R.tail_z);
+    // T99u: the middle line of these two cushions ran out past the notch and filled it; it ends
+    // at x .335, height .280 so the notch shows
+    const geo = cushion(outline, [[side * 0.25, 0.276], [side * 0.335, 0.280]], 0.006, () => R.tail_z);
     const base = side < 0 ? R.tail_unlit_left : R.tail_unlit_right;
     paintCushion(geo, (x, y, z, nx, ny, nz, tt) => {
       let c = base;
@@ -558,20 +579,18 @@ export function makeBell() {
   // the name on the band, .001 outside it; applyGlow drives its colour and the ribbon's glow
   {
     const N = BD.name;
-    const hgt = 0.334 - N.height;
+    // T99u: .174 is how tall the label is, not where it begins; its middle lies at height .2645
+    const hgt = N.height;
     const tagMat = new THREE.MeshBasicMaterial({
       map: toTexture(textCanvas(TEXTS.bell, { aspect: (N.radius_top * 2.24) / hgt, color: "#ffffff" })),
       transparent: true, toneMapped: false, depthWrite: false, side: THREE.FrontSide,
     });
     const tag = new THREE.Mesh(
       new THREE.CylinderGeometry(N.radius_top, N.radius_bottom, hgt, 48, 1, true, -1.12, 2.24), tagMat);
-    tag.position.y = N.height + hgt / 2;
-    // T99s: quiet like the gift and the stocking - the sprite washed the whole band orange;
-    // the over-driven glyphs' bloom is the localized glow of the original
-    withLabel(turn, tag, "#ebaaac", new THREE.Color().setRGB(1.12, 0.77, 0.26), true);
-    // T99s: a lower over-drive than the other names - at 1.4 the glyph bloom washed the whole
-    // band orange; the original's glow is a tight halo round the letters, so less energy
-    turn.userData.label.drive = 0.35;
+    tag.position.y = 0.2645;
+    // T99u: the name glows like the other names again - with its halo, factor 1.4, no drive of
+    // its own; the orange band that made s480 quiet it was the ribbon's missing border rows
+    withLabel(turn, tag, "#ebaaac", new THREE.Color().setRGB(1.12, 0.77, 0.26));
     near.userData.label = turn.userData.label;
   }
 
@@ -619,25 +638,25 @@ export function makeBell() {
 // ground (renderOrder -1) and before the things (0), at -0.5.
 export function makeBellHollow() {
   const H = BD.hollow;
-  const NA = 96, NR = 6;
-  const rngPh = [1.7, 4.2, 0.6];
-  const wave = th => 0.008 + 0.030 * (1 + Math.sin(3 * th + rngPh[0]) * 0.5 + Math.sin(7 * th + rngPh[1]) * 0.3 + Math.sin(11 * th + rngPh[2]) * 0.2);
+  // T99u: 192 steps round, 12 rings of points, the innermost at radius .12. The outer edge lies
+  // at .355 + .45 c^1.3 + (.008 + .06 c) x wave, c the cosine of the angle (0 at the sides and
+  // behind) and wave .5 x a sine with 9 periods round the circle + .3 x one with 21 + .2 x one
+  // with 37 - a ragged edge, not a plate
+  const NA = 192, NR = 11;
+  const wave = th => 0.5 * Math.sin(9 * th) + 0.3 * Math.sin(21 * th) + 0.2 * Math.sin(37 * th);
   const outerR = th => {
-    const c = Math.cos(th);
-    const front = c > 0 ? H.outer_front * Math.pow(c, H.outer_pow) : 0;
-    return H.outer_base + front + wave(th);
+    const c = Math.max(0, Math.cos(th));
+    return H.outer_base + H.outer_front * Math.pow(c, H.outer_pow) +
+      (H.wave[0] + (H.wave[1] - H.wave[0]) * c) * wave(th);
   };
+  // t: the share of the way from radius .30 to the outer edge; the factor goes with a smoothstep
+  // from (.117 .082 .078) at t .1 to (.175 .138 .138) at t .7, laid over with a smoothstep to 1
+  // between t .6 and t 1 - a soft shadow that fades out, not a brown plate with a hard edge
   const facAt = (r, th) => {
     const R = outerR(th);
-    const f0 = H.factor_at_the_rim, f1 = H.factor_at_seven_tenths;
-    if (r <= 0.37) return f0;
-    if (r < 0.7 * R) {
-      const t = (r - 0.37) / (0.7 * R - 0.37);
-      return [0, 1, 2].map(q => lin(f0[q], f1[q], t));
-    }
-    const t = (r - 0.7 * R) / (R - 0.7 * R);
-    const s = ss(H.clear_from, 1, t);
-    return [0, 1, 2].map(q => lin(f1[q], 1, s));
+    const t = (r - H.starts) / (R - H.starts);
+    const base = mix3(H.factor_at_the_rim, H.factor_at_seven_tenths, ss(0.1, 0.7, t));
+    return mix3(base, [1, 1, 1], ss(H.clear_from, H.clear_at, t));
   };
   const pos = [], fac = [], idx = [];
   for (let k = 0; k <= NR; k++) {

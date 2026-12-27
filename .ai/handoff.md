@@ -1,41 +1,51 @@
 # Handoff
 
-## Current state (session 481 end) — T99s DONE; only T99t (the last task) remains
+## Current state (session 482 end) — T99u DONE; only T99t (the last task) remains
 
-T99s (the golden bell of scenes 9 and 10) is `[x]`. What s481 did on top of s480:
+T99u (the bell's seven small corrections) is `[x]`. What s482 did:
 
-1. **The sits regression fixed.** s480 sank the bell's snow ring 0.62 below the snow in S09/S10
-   (reading `snow_ring_in_scenes_9_and_10`'s height .42 as a sink); the `sits` gate reads the ring's
-   crest and requires it >= 0.012 x the bell's scale for its close frames (272/273/282/291/300), so
-   sits failed 5 of 40 at session start. Fix in the lips loop (src/main.js ~line 2320): the ring
-   keeps s480's shrink to width .36 but is sunk only until its crest stands 0.03 above the snow
-   (`lp.position.y -= Math.max(0, lp.userData.crest * lp.scale.y - 0.03)`; `crest` = max geometry y,
-   stored in `lp.userData.crest` at build next to `w0`). The front half of the lip is darkened away
-   by the hollow's multiply (transparent, depthTest off, drawn after the opaque ring) and the sides
-   read as the soft snow edge the original has at the rim. Probe at f285: crest 0.03 vs need 0.0204,
-   off 0.041 vs 0.255.
-2. **All seven done-when pairs re-rendered and looked at** (`still f268 f274 f285 f291 f299 f540
-   f620 --samples 48`, then `python3 out/t99n-crop.py FRAME x0 y0 x1 y1`, original above mine, read
-   with the read tool): outlines of bow/ribbon/body/rim within a few px at f268/274/285/291; brass
-   bright left with the dark red reflection right (accepted residual); ribbon cold dark crimson with
-   pale letters at f274, warm cream letters with a tight glow at f285/f291; no pale strip between
-   rim and hollow, no gap loops/knot; the thin ring lip shows NO white collar. f299: the bell
-   mid-exit is the right model but sits ~45 px right and ~1.1-1.2x big of the original's - the whole
-   S10 set reads slightly closer at that transition (trees and snowman too), place gate passes S10
-   at 1.6% and T12 accepted the f300 bell box as clipped/biased: track-depth residual, logged.
-   f540/f620: the map bells (no hollow, no ring on the map) look right.
-3. **Full check 69/69 exit 0** (out/check-t99s-s481.log): the one line that failed at session start
-   (sits) passes, every other line identical to session start (colour 4.4/11.4, labels weakest
-   x0.71, things 4 wrong, place p50 0.4/p90 1.3, size 99%).
+1. **All seven points typed as the task words them** (src/models/bell.js + the lips loop in
+   src/main.js ~line 2333):
+   - rim + the five raised rings: tori turned flat by their GEOMETRY (`rotateX(PI/2)`) before
+     painting, so angle and upper side are no longer mixed up (the white broken lines); upper side
+     where the normal y > -.15; rim right-fall and underside multiply the TABLE colour; nothing
+     above 250 into invert (`IC250`).
+   - ribbon band: rows of points at 0, .040, .046, .090, .098, .3, .888, .896, .950, .958, 1 (the
+     cylinder's even rings are moved onto them before the span translate); outside colour only
+     above .043 / below .953, line colours in the two lines, table "middle" between - the two light
+     border lines now show.
+   - tail cushions' middle lines end at x .335, height .280 - the notch shows at both ends.
+   - name: height .174 (not a start height), middle at .2645; full glow again (halo, factor 1.4,
+     no drive, quiet off).
+   - hollow rebuilt: 192 steps round, 12 rings of points, innermost .12; outer edge
+     .355 + .45 c^1.3 + (.008 + .06 c) x wave, c = max(0, cos angle), wave = .5 sin 9th + .3 sin
+     21st + .2 sin 37th (phases zero); factor smoothstep (.117,.082,.078)@t.1 -> (.175,.138,.138)
+     @t.7 laid over with a smoothstep to 1 between t .6 and t 1 - soft ragged shadow, not a plate.
+   - snow ring (lips.bell) in S09/S10: .36 wide and .42 high at its OLD place, NO sinking (s481's
+     sink removed - it left the white strip between rim and hollow).
+2. **All five done-when pairs re-rendered at 48 samples and looked at** (`still f268 f274 f285 f291
+   f299 --samples 48`, `python3 out/t99n-crop.py FRAME x0 y0 x1 y1`, plus 8x tail crops
+   `out/t99u-tail-*.jpg`): rings fine even lines with no white or black dots; two light lines along
+   the ribbon at every frame; notch in both tail ends; name cold at f268/274, glowing warm with its
+   halo at f285/291/299; soft ragged hollow no wider than the rim at the sides; no white strip under
+   the rim at f274/285/291.
+3. **Full check 69/69 exit 0** (out/check-t99u-s482.log): diff vs the s481 baseline is noise only -
+   sits 66/66 (ring crest 0.031 vs the gate's 0.0204 need at f285), S10 colour 3.6 -> 3.5, S09
+   structure +0.01, player 8.7 -> 8.6 s; things 4, labels weakest x0.71, place p50 0.4/p90 1.3,
+   size 99%, colour 4.4/11.4 all unchanged.
 
 ## What is LEFT (exact next step), in order — T99t, the last task
 
+NOTE: out/remake.mp4 and out/side-by-side.mp4 on disk were rendered at the START of s482 from the
+PRE-T99u code (the user held the final render until the bell fix landed). They are STALE - T99t
+must re-render before anything else.
+
 1. `node tools/film.mjs render --samples 48 --side` (timeout 600, ~160 s): out/remake.mp4 +
-   out/side-by-side.mp4 from this session's code.
-2. `node tools/film.mjs check --final > out/check-final-s482.log 2>&1; tail -1 ...` (timeout 300):
+   out/side-by-side.mp4 from the final code.
+2. `node tools/film.mjs check --final > out/check-final-s483.log 2>&1; tail -1 ...` (timeout 300):
    all 71 lines, exit 0.
-3. Look at the sheets of all 17 shots with the read tool (`compare S01` ... `S17`; also `strip` if a
-   shot looks off); repair ONLY what is broken - nothing new. The known accepted residuals (below)
+3. Look at the sheets of all 17 shots with the read tool (`compare S01` ... `S17`; also `strip` if
+   a shot looks off); repair ONLY what is broken - nothing new. The known accepted residuals (below)
    are not misses.
 4. README.md and .ai/handoff.md say how it stands now; tick T99t `[x]`; commit; call goal_complete
    with the evidence (check --final exit 0, fps, sheets looked at).
@@ -55,22 +65,25 @@ lit moment, rising run 18.62-19.94 s (f559-598), final chord 21.2 s (f636).
 
 - Capybara 4 - same face/hood/goggles/clay look from every side; kept below 5 by the dark crescent
   beside the muzzle at strong yaw and the milky goggle veil at some angles.
-- Things 4 - every detail of the table, crisp texts; the bell was rebuilt in T99s (s479-s481).
+- Things 4 - every detail of the table, crisp texts; the bell was rebuilt in T99s and corrected in
+  T99s->T99u (rings, ribbon rows, notch, glow, hollow, ring).
 - Snow and landscape 4; Light and colour 4; Motion and camera 4; Effects 4; Closing map and greeting 4;
   Sound 4 - as in the s476 notes.
 
 ## Carry-forward gotchas (still apply)
 
-- **s481: the sits gate reads the bell ring's CREST (needs >= 0.012 x the bell's scale above y 0 in
-  S09/S10) - never sink lips.bell below that; the hollow's multiply (transparent, depthTest off)
-  darkens whatever the ring lip puts in the front half, which is what makes the thin lip invisible
-  there.**
+- **s482: the bell's snow ring in S09/S10 is .36 wide and .42 high AT ITS OLD PLACE - never sink it
+  again (s481's sink left a white strip); its crest clears the sits gate (0.012 x scale) through
+  the .42 height scale alone. The ribbon band's rows are the ten non-uniform heights (ROWS in
+  bell.js) - a regenerated band must move the cylinder's even rings onto them BEFORE the span
+  translate; the tail middle lines end at .335/.280; the name's middle is .2645 and it glows with
+  the default factor 1.4 + halo (no drive, no quiet); the hollow is 192 x 12 with the ragged edge
+  and the smoothstep factor; nothing above 250 goes into invert.**
 - **s480: the ribbon band/strip cylinders are built about their own middle - they MUST be
   translated to their span (translate before reading v.y in the vertex-colour loop); the bell's
-  label is quiet + drive 0.35; the body's dark right-side reflection reads light in MY render
-  because of the film's bloom/DoF bleed (vertex colours proven faithful by out/t99s-proj.js +
-  out/t99s-ray2.js - the ray must filter .visible along the PARENT chain or it hits the hidden
-  far bell and the snowflake Points).**
+  body's dark right-side reflection reads light in MY render because of the film's bloom/DoF bleed
+  (vertex colours proven faithful by out/t99s-proj.js + out/t99s-ray2.js - the ray must filter
+  .visible along the PARENT chain or it hits the hidden far bell and the snowflake Points).**
 - **s479: belldata.js keys are camelCase (widerInX, rightFall, fromTop...); bell.js reads those.
   The bell's painted parts must stay unlit (MeshBasicMaterial / raw ShaderMaterial - shadefill never
   touches them); the hollow is a SCENE mesh (renderOrder -0.5, MultiplyBlending, premultipliedAlpha,
@@ -155,15 +168,18 @@ lit moment, rising run 18.62-19.94 s (f559-598), final chord 21.2 s (f636).
 
 ## Residuals accepted, not tasks (condensed carry-forward)
 
-- s481: f268 - the bell's hollow reads wider/darker/flatter than the original's soft shadow (the
-  table's rim factors .08-.12 are followed) and my holly leaves sit ~20 px lower/shorter at that
-  angle (at f274/285/291 within ~10 px - the readings disagree, leaf placement not chased); f299 -
-  my bell ~45 px right and ~1.1-1.2x big mid-exit (S10 set reads slightly closer at the transition,
-  place passes 1.6%, T12 accepted f300 biased); f540/f620 - map bells tan-gold vs lighter brass.
+- s482: the lit ribbon band reads a shade more orange than the original's muted salmon at
+  f285-299 (the table's lit colours are followed); the hollow's shadow is a touch thinner and
+  lighter than the original's pooled one (the factors are the table's); the tail's edge line reads
+  fainter than the original's light outline; the f299 bell ~45 px right / ~1.1-1.2x big mid-exit
+  (s481 track-depth residual, place passes S10 at 1.6%).
+- s481: f268 - my holly leaves sit ~20 px lower/shorter at that angle (at f274/285/291 within
+  ~10 px - the readings disagree, leaf placement not chased); f540/f620 - map bells tan-gold vs
+  lighter brass.
 - s480: the bell's dark red right-side reflection reads lighter/browner than the original's maroon
   band (bloom/DoF bleed; vertex colours proven faithful - decisions s480); the ribbon's bright
-  border lines are ~3 px and read faint at 1x; the holly leaves sit a few px higher and read a shade
-  brighter than the original's (at f274-291).
+  border lines read ~3 px at 1x (they are the table's); the holly leaves sit a few px higher and
+  read a shade brighter than the original's (at f274-291).
 - s478: at f142/f266-272 my boots read sole-print where the original shows strap/side; the
   scene6_flank ridge sits ~25-90 px right of the original's flank left edge.
 - s477: at f15 the original has a bright sunlit mid-ground field where mine is flat lavender.
@@ -188,13 +204,10 @@ do not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- **s481: out/check-t99s-s481.log (69/69), out/check-t99s-s481-start.log (sits failed at start),
-  out/t99n-crop-285-40-330.jpg etc. (the seven pairs), out/s481-map-540.jpg / -620.jpg,
-  out/s481-mine-285-foot.jpg / out/s481-ref-285-foot.jpg (foot crops), out/t99n-crop-299-2x.jpg.**
-- **s480: out/t99s-probe.js (hollow/lips/glow state), out/t99s-proj.js (vertex -> screen probe),
-  out/t99s-ray2.js (parent-chain-visible raycast), out/t99s-bandleft-285.jpg +
-  out/t99s-band-285.jpg (6x/8x band crops recipe in the command history).**
-- **s479: out/t99s-nan*.js (NaN probes), out/t99s-cush.js (cushion math replica), out/bell-pretty.json.**
+- **s482: out/check-t99u-s482.log (69/69), out/t99n-crop-268/274/285/291/299-*.jpg (the five
+  done-when pairs, re-rendered after the fix), out/t99u-tail-274-0-590.jpg + -291-60-600.jpg (8x
+  tail crops, ref above mine), out/render-s482.log (the STALE pre-T99u render log).**
+- **s481: out/check-t99s-s481.log (69/69), out/t99s-proj.js, out/t99s-ray2.js, out/bell-pretty.json.**
 - **s478: out/t99r-overlay.py (red = reference only, cyan = mine only, grey = match),
   out/t99n-crop.py (FRAME x0 y0 x1 y1, 4x, original above mine), out/t99r-patches.json.**
 - **s476: out/render-s476.log, out/check-t22-final.log (71/71).**

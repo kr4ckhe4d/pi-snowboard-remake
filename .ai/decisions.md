@@ -9146,3 +9146,25 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   1.6%, and T12 already accepted the f300 bell box as clipped/biased - a track-depth residual, not
   a bell-model miss; (c) the map bells at f540/f620 read tan-gold where the original's read lighter
   brass - same family as the accepted right-reflection residual, map scale, not chased.
+- s482 T99u - the seven bell corrections typed exactly as the task words them; where the task and
+  an earlier session disagreed, the task's table reading wins: (a) the snow ring is .36 wide and
+  .42 high AT ITS OLD PLACE with no sinking - s481's sink (crest held 0.03 above the snow) is
+  removed because it left the white strip between rim and hollow; the sits gate still passes
+  because .42 x the ring's own crest (~0.0435) is ~1.5x the gate's 0.012 x scale (probed at f285:
+  crest 0.031 vs need 0.0204), so the sink was never needed once the height factor is a scale and
+  not a move. (b) The rim's underside threshold is -0.15 like the rings' ("the same for the rim");
+  the rim's right fall and underside now multiply the TABLE colour before invert (clamped at 250),
+  not the inverted colour, so the shading is the table's. (c) The hollow's wave phases are zero -
+  the task gives frequencies (.5 sine 9 periods + .3 one 21 + .2 one 37) and amplitudes, not
+  phases; zero phases are deterministic and the edge reads ragged either way. "12 rings of points"
+  read as 12 rings (k = 0..11), innermost at .12. (d) The name's glow: quiet and drive 0.35 removed
+  - halo back, factor 1.4 (the default), because the orange band that made s480 quiet it was the
+  ribbon's missing border rows, fixed in the same session. (e) The ribbon band's rows are the ten
+  heights the task lists; the cylinder's evenly spaced rings are moved onto them before painting,
+  and the colour per row is classified by ft (outside <= .043, upper line <= .094, middle <= .892,
+  lower line <= .953, outside above) - the vertices sit exactly on the rows so the thresholds only
+  separate them. Residuals accepted: the lit ribbon band reads a shade more orange than the
+  original's muted salmon at f285-299 (the table's lit colours are followed); the hollow's shadow
+  is a touch thinner and lighter than the original's pooled one (the factors are the table's);
+  the tail's edge line reads fainter than the original's light outline; the f299 bell position
+  residual (s481) stands.
