@@ -1415,6 +1415,18 @@ function applyRiderT73(mod, tf) {
     col.setXYZ(i, (1 - 0.86 * brow * wb[i]) * w, (1 - 0.89 * brow * wb[i]) * w, (1 - 0.82 * brow * wb[i]) * w);
   }
   col.needsUpdate = true;
+  // T95a: the new face (frames 50 on) carries its own masks - the visor line run from .001 to
+  // .014 at strength .30 instead of .42, plus the contact shade round the muzzle (cm)
+  const fg2 = rider.face2 ? rider.face2.geometry : null;
+  if (fg2 && fg2.userData.cm) {
+    const { wb: wb2, ws: ws2, cm: cm2 } = fg2.userData;
+    const col2 = fg2.attributes.color;
+    for (let i = 0; i < wb2.length; i++) {
+      const w = 1 - 0.30 * ws2[i], c = 1 - cm2[i];
+      col2.setXYZ(i, (1 - 0.86 * brow * wb2[i]) * w * c, (1 - 0.89 * brow * wb2[i]) * w * c, (1 - 0.82 * brow * wb2[i]) * w * c);
+    }
+    col2.needsUpdate = true;
+  }
   // PART 6: the additive glow tube's colour - k(1 - .75c), k(.88 + .32c), k(1.08 + .10c)(1 - .25g)
   const g = t73Row(T73_GOG, tf);
   rider.goggleGlowMat.color.setRGB(g[1] * (1 - 0.75 * g[2]), g[1] * (0.88 + 0.32 * g[2]), g[1] * (1.08 + 0.10 * g[2]) * (1 - 0.25 * g[3]));
@@ -1790,10 +1802,22 @@ function applyShot(mod, t) {
   hu.face = h2on ? hu.faceNew : hu.faceOld;
   hu.neckBall = h2on ? hu.neckBallNew : hu.neckBallOld;
   if (hu.glint) hu.glint.visible = h2on;
-  if (hu.spark) hu.spark.visible = tf >= 49 && tf <= 134;
+  // T95a: the head of frames 50 on is a second variant of the head parts (muzzle, face, goggle
+  // rim, spark, eyes, ears, headphones); frames 0-49 keep the old ones exactly, so f10/f20 and
+  // the f36-49 close-up head stay pixel-identical
+  const hNew = tf >= 50 - 1e-6;
   const arches = tf >= 502 && tf <= 525;
-  for (const m of hu.eyeDash) m.visible = !arches;
-  for (const m of hu.eyeArch) m.visible = arches;
+  const t95 = hu.t95a;
+  if (t95) {
+    t95.group.visible = !h2on && hNew;
+    for (const m of t95.old) m.visible = !h2on && !hNew;
+    t95.spark2.visible = tf >= 49 && tf <= 134;
+    for (const m of t95.eyeDash2) m.visible = !arches;
+    for (const m of t95.eyeArch2) m.visible = arches;
+  }
+  if (hu.spark) hu.spark.visible = tf >= 49 && tf <= 134 && !hNew;
+  for (const m of hu.eyeDash) m.visible = !arches && !hNew;
+  for (const m of hu.eyeArch) m.visible = arches && !hNew;
   for (const name of ["legL", "legR"]) {
     const pad = rider.legs[name].userData.pad;
     if (pad) {

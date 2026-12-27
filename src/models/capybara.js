@@ -1565,6 +1565,7 @@ export function makeCapybara() {
   }
   // the rim: one thin pale line along the closed outline, 0.001 in front of the shell
   let goggleGlowMat = null;
+  let gRimHolder = null; // T95a: the old rim mesh, hidden from f50 on (headNew's thinner rim takes over)
   {
     const right = VUP.concat(VLO.slice().reverse().slice(1));
     const outline = right.concat(right.slice(1, -1).reverse().map(([x, y]) => [-x, y]));
@@ -1574,6 +1575,7 @@ export function makeCapybara() {
       new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPts, true, "centripetal"), 160, 0.0018, 8, true),
       goggleRimMat);
     headIn.add(gRim);
+    gRimHolder = gRim;
     head.userData.goggles = gRim;
     // T73 PART 6: a SECOND additive tube .0034 round the same outline, its own mesh under headIn
     // (NOT a child of the rim - the GOGGLES probe traverses userData.goggles), additive, no depth
@@ -1663,6 +1665,7 @@ export function makeCapybara() {
   // = TWO short plump sprouts; ears and tuft one shared cloth that main.js darkens per frame
   const earSkinMat = mat("#765650", 0.8);
   const earHollowMat = mat("#1d0c0b", 0.9);
+  const earsOld = []; // T95a: the old ear groups, hidden from f50 on (the new cup takes over)
   for (const s of [-1, 1]) {
     const ear = new THREE.Group();
     ear.position.set(s * 0.126, 0.137, -0.012);
@@ -1678,6 +1681,7 @@ export function makeCapybara() {
     hollow.position.z = 0.002;
     ear.add(hollow);
     headIn.add(ear);
+    earsOld.push(ear);
   }
   for (const [dx, dy, dz, rz, r, l] of [[-0.019, 0.190, -0.030, 0.80, 0.0150, 0.013], [0.018, 0.193, -0.032, -0.66, 0.0138, 0.021]]) {
     const t = new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 4, 8), earSkinMat);
@@ -1690,6 +1694,7 @@ export function makeCapybara() {
   // T73 PART 7: .012 further forward (z +.007), disc #cfc6c2
   const shellMat = mat("#a6abb6", 0.4);
   const discMat = mat("#cfc6c2", 0.5);
+  const hpOld = []; // T95a: the old shell/disc/ring meshes, hidden from f50 on
   for (const s of [-1, 1]) {
     const shell = new THREE.Mesh(new THREE.SphereGeometry(0.0575, 20, 16), shellMat);
     shell.scale.set(0.313, 1, 1);
@@ -1703,6 +1708,7 @@ export function makeCapybara() {
     ring.rotation.y = Math.PI / 2;
     ring.position.set(s * 0.192, 0, 0.002);
     headIn.add(ring);
+    hpOld.push(shell, disc, ring);
   }
 
   // T15b: the marker the face gate measures - the crossbar of the pressed T, its own axes the
@@ -1745,6 +1751,303 @@ export function makeCapybara() {
   HEAD_LIFT = 0.0045 - (hb.min.y + hb.max.y) / 2;
   headIn.position.y = HEAD_LIFT;
   head.userData.neckBallOld.center.y = 0.005 + HEAD_LIFT;
+
+  // ---- T95a: the head of frames 50 to 525, rebuilt from the task's measurements: the smaller
+  // higher muzzle (a softly squared egg, the T raised bar and pressed stem in its picture and
+  // relief), the face at 96 x 72 with the soft contact shade round the muzzle and the softer
+  // visor line, the thinner goggle rim and the round spark, the dash eyes laid whole on the
+  // face's egg, the one-piece lathe ear cup, the thinner headphone ring on a finer shell.
+  // EVERYTHING lives in `headNew`, added AFTER the HEAD_LIFT box above (three's Box3 walk does
+  // not skip invisible nodes) and BEFORE the centre/vertex caches below (those walks do skip
+  // invisible nodes), hidden at build; applyShot in main.js switches it on at tf >= 50 and the
+  // old parts off, so frames 0-49 keep the old head pixel for pixel (f10/f20).
+  const headNew = new THREE.Group();
+  headNew.visible = false;
+  headIn.add(headNew);
+  let muz2Geo;
+  // the new muzzle's egg: with sx, sy, sz the unit ball's point, x = sign(sx)|sx|^.86 times
+  // .0590 (1 - .14 sy + .10 (1 - sy sy)), y = .100 sy^.94 up and -.068 |sy|^.86 down, z = sz .057
+  const muz2X = (sx, sy) => Math.sign(sx) * Math.pow(Math.abs(sx), 0.86) * 0.0590 * (1 - 0.14 * sy + 0.10 * (1 - sy * sy));
+  const muz2Y = (sy) => (sy >= 0 ? 0.100 * Math.pow(sy, 0.94) : -0.068 * Math.pow(Math.abs(sy), 0.86));
+  // the T's two strokes as rounded-box SDFs in head-local heights (bar centre -.0215, stem
+  // -.020 to -.108 with its half width tapering .0084 to .0062)
+  const rboxR = (px, py, cx, cy, hx, hy, r) => {
+    const dx = Math.abs(px - cx) - (hx - r), dy = Math.abs(py - cy) - (hy - r);
+    return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - r;
+  };
+  const tStem2 = (x, yh) => rboxR(x, yh, 0, -0.064, 0.0084 + (0.0062 - 0.0084) * Math.min(1, Math.max(0, (yh + 0.020) / -0.088)), 0.044, 0.003);
+  const tBar2 = (x, yh) => rboxR(x, yh, 0, -0.0215, 0.0300, 0.0085, 0.004);
+  {
+    const g = new THREE.SphereGeometry(1, 144, 108);
+    const p = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < p.count; i++) {
+      const sx = p.getX(i), sy = p.getY(i), sz = p.getZ(i);
+      const x = muz2X(sx, sy), y = muz2Y(sy), z = sz * 0.057;
+      // the relief: the bar raised .0016, the stem pressed .0022 in, soft over .0015
+      const yh = y - 0.070;
+      const wB = 1 - sm(0, 0.0015, tBar2(x, yh));
+      const wS = 1 - sm(0, 0.0015, tStem2(x, yh));
+      const push = 0.0016 * wB - 0.0022 * wS * (1 - wB);
+      const rl = Math.hypot(x, y, z) || 1;
+      p.setXYZ(i, x - (x / rl) * push, y - (y / rl) * push, z - (z / rl) * push);
+      // the picture covers the FRONT half only: u across it, the hidden back mirrored
+      const ph = Math.atan2(sz, -sx), th = Math.acos(Math.min(1, Math.max(-1, sy)));
+      uv.setXY(i, ph <= Math.PI ? ph / Math.PI : (2 * Math.PI - ph) / Math.PI, 1 - th / Math.PI);
+    }
+    g.computeVertexNormals();
+    muz2Geo = g;
+  }
+  // the muzzle's picture, 1024 by 768 over the front half: all of it x .93, the T inside x
+  // .84 .80 .82 with a bell-shaped dark line x .60 .54 .58 of width .0016 along its outline,
+  // the upper half running over into the face colour (x 1.55 1.95 1.95 at the top) from 35 % to
+  // 95 % of it and the lower half's rim x .78
+  const muz2Canvas = (base) => {
+    const W = 1024, H = 768;
+    const cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    const g = cv.getContext("2d");
+    const img = g.createImageData(W, H);
+    for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+      const th = (py / H) * Math.PI, ph = (px / W) * Math.PI;
+      const sy = Math.cos(th), sth = Math.sin(th);
+      const sx = -Math.cos(ph) * sth;
+      const x = muz2X(sx, sy), y = muz2Y(sy), yh = y - 0.070;
+      const d = Math.min(tBar2(x, yh), tStem2(x, yh));
+      const ad = Math.abs(d);
+      const bell = ad < 0.0016 ? (1 - (ad / 0.0016) * (ad / 0.0016)) ** 2 : 0;
+      let fr = d < 0 ? 0.84 : 1, fg = d < 0 ? 0.80 : 1, fb = d < 0 ? 0.82 : 1;
+      fr += (0.60 - fr) * bell; fg += (0.54 - fg) * bell; fb += (0.58 - fb) * bell;
+      if (y > 0) {
+        const w = sm(0.35, 0.95, y / 0.100);
+        fr += (1.55 - 1) * w; fg += (1.95 - 1) * w; fb += (1.95 - 1) * w;
+      } else {
+        const w = sm(0.7, 1.0, Math.hypot(x, y) / 0.068);
+        fr += (0.78 - 1) * w; fg += (0.78 - 1) * w; fb += (0.78 - 1) * w;
+      }
+      const o = (py * W + px) * 4;
+      img.data[o] = Math.round(base[0] * 0.93 * fr);
+      img.data[o + 1] = Math.round(base[1] * 0.93 * fg);
+      img.data[o + 2] = Math.round(base[2] * 0.93 * fb);
+      img.data[o + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  const muz2Mat = new THREE.MeshStandardMaterial({
+    color: "#ffffff", map: muz2Canvas(MZ), emissiveMap: muz2Canvas([255, 255, 255]), roughness: 0.9,
+  });
+  muz2Mat.userData = { noCut: true, fillT: 0.036, fillCol: "#744a50" };
+  const muzzle2 = new THREE.Mesh(muz2Geo, muz2Mat);
+  muzzle2.position.set(0, -0.070, 0.168);
+  muzzle2.userData.noRecv = true;
+  headNew.add(muzzle2);
+
+  // the face at 96 x 72 on the same egg as the old one, with the soft contact shade round the
+  // muzzle (.30 at its outline, gone at 1.34 times it, none along the upper part) and the visor
+  // line run from .001 to .014 beside the rim instead of .003 to .010
+  const face2Geo = new THREE.SphereGeometry(1, 96, 72);
+  {
+    const p = face2Geo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const sx = p.getX(i), sy = p.getY(i), sz = p.getZ(i);
+      p.setXYZ(i, sx * 0.1485 * (1 + 0.10 * (1 - sy * sy)), sy >= 0 ? 0.150 * sy : 0.180 * sy, sz * 0.1275);
+    }
+    // the T61 draw-in behind the opening, as on the old face
+    const RZ = [];
+    for (let i = 0; i < 256; i++) {
+      const q = hemCurve.getPoint(i / 256);
+      RZ.push([Math.atan2(q.y + 0.02, q.x), q.z]);
+    }
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i) + 0.055;
+      const a = Math.atan2(y + 0.015, x);
+      let best = 1e9, rz = 0.08;
+      for (const [ba, bz] of RZ) {
+        let dd = a - ba; dd -= 2 * Math.PI * Math.round(dd / (2 * Math.PI));
+        if (Math.abs(dd) < best) { best = Math.abs(dd); rz = bz; }
+      }
+      const t = Math.min(1, Math.max(0, (rz - z) / 0.03));
+      const f = 1 - 0.16 * (t * t * (3 - 2 * t));
+      p.setX(i, x * f); p.setY(i, y * f);
+    }
+    // the muzzle's outline in (x, y): its widest point at every height, as a star-shaped list
+    const CON = [];
+    for (let i = 0; i < 128; i++) {
+      const sy = -1 + 2 * i / 128;
+      const y = -0.070 + muz2Y(sy), hw = muz2X(1, sy);
+      CON.push([hw, y, Math.atan2(y + 0.070, hw), Math.hypot(hw, y + 0.070)]);
+      CON.push([-hw, y, Math.atan2(y + 0.070, -hw), Math.hypot(hw, y + 0.070)]);
+    }
+    const col = new Float32Array(p.count * 3);
+    const wbArr = new Float32Array(p.count), wsArr = new Float32Array(p.count), cmArr = new Float32Array(p.count);
+    const VSH2 = [[0.151, 0.046], [0.146, 0.012], [0.126, -0.012], [0.097, -0.018], [0.065, -0.003], [0.033, 0.020], [0, 0.029]];
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), yE = p.getY(i), z = p.getZ(i);
+      let wb = 0, ws = 0, cm = 0;
+      if (z > 0.02) {
+        const hy = yE - 0.005; // head-local y
+        wb = sm(-0.02, 0.08, hy);
+        let best = 1e9;
+        for (let s = 1; s < VSH2.length; s++) {
+          const ax = VSH2[s - 1][0], ay = VSH2[s - 1][1] - 0.013, bx = VSH2[s][0], by = VSH2[s][1] - 0.013;
+          const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+          const tt = Math.min(1, Math.max(0, L ? ((x - ax) * dx + (yE - ay) * dy) / L : 0));
+          best = Math.min(best, Math.hypot(x - (ax + dx * tt), yE - (ay + dy * tt)));
+        }
+        ws = 1 - sm(0.001, 0.014, best);
+        // the contact shade: R out from the muzzle's middle against the outline's radius in the
+        // same direction, faded out over the upper half of the face
+        const yh = hy + 0.070;
+        const R = Math.hypot(x, yh);
+        const ang = Math.atan2(yh, x);
+        let rLoc = 0.06;
+        for (const [cx, cy, ca, cr] of CON) {
+          let dd = ang - ca; dd -= 2 * Math.PI * Math.round(dd / (2 * Math.PI));
+          if (Math.abs(dd) < 0.05 && cr > rLoc * 0.5) rLoc = Math.max(rLoc, cr);
+        }
+        if (R > rLoc) cm = 0.30 * (1 - sm(rLoc, 1.34 * rLoc, R));
+        cm *= 1 - sm(0.10, 0.70, Math.max(0, yE) / 0.150);
+      }
+      wbArr[i] = wb; wsArr[i] = ws; cmArr[i] = cm;
+      const w = 1 - 0.30 * ws, c = 1 - cm;
+      col[i * 3] = (1 - 0.86 * wb) * w * c;
+      col[i * 3 + 1] = (1 - 0.89 * wb) * w * c;
+      col[i * 3 + 2] = (1 - 0.82 * wb) * w * c;
+    }
+    face2Geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    face2Geo.userData = { wb: wbArr, ws: wsArr, cm: cmArr };
+  }
+  const face2 = new THREE.Mesh(face2Geo, faceMat);
+  face2.position.set(0, -0.005, 0.055);
+  face2.userData.noRecv = true;
+  headNew.add(face2);
+
+  // the goggle rim thinner: .0013 round over 240 pieces; the spark a round disc .0030, 1.3 times
+  // as high as wide, white at opacity .9
+  {
+    const right2 = VUP.concat(VLO.slice().reverse().slice(1));
+    const outline2 = right2.concat(right2.slice(1, -1).reverse().map(([x, y]) => [-x, y]));
+    const rimPts2 = outline2.map(([x, y]) => new THREE.Vector3(x, y, VZ(x) + 0.001));
+    const gRim2 = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPts2, true, "centripetal"), 240, 0.0013, 8, true),
+      goggleRimMat);
+    headNew.add(gRim2);
+  }
+  const spark2 = new THREE.Mesh(
+    new THREE.CircleGeometry(0.0030, 24),
+    new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.9, depthWrite: false }));
+  spark2.scale.set(1, 1.3, 1);
+  spark2.position.set(-0.128, 0.071, VZ(-0.128) + 0.006);
+  spark2.renderOrder = 3;
+  spark2.visible = false;
+  headNew.add(spark2);
+
+  // the eyes: every point of the dash laid on the face's egg (middle (0, -.005, .055), half
+  // sizes .1625 .150 .1275) and lifted .002 along its normal; the arches fatter
+  const eggSolve = (x, y) => {
+    const yp = y + 0.005;
+    const sy = yp >= 0 ? yp / 0.150 : yp / 0.180;
+    const hx = 0.1485 * (1 + 0.10 * (1 - sy * sy));
+    const sx = x / hx;
+    const sz = Math.sqrt(Math.max(0, 1 - sx * sx - sy * sy));
+    return [x, y, 0.055 + 0.1275 * sz];
+  };
+  const eggNorm = (x, y) => {
+    const h = 0.0005;
+    const p0 = eggSolve(x, y), p1 = eggSolve(x + h, y), p2 = eggSolve(x, y + h);
+    const ax = p1[0] - p0[0], ay = p1[1] - p0[1], az = p1[2] - p0[2];
+    const bx = p2[0] - p0[0], by = p2[1] - p0[1], bz = p2[2] - p0[2];
+    let nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+    const l = Math.hypot(nx, ny, nz) || 1;
+    nx /= l; ny /= l; nz /= l;
+    if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+    return [nx, ny, nz];
+  };
+  const eyeDash2 = [], eyeArch2 = [];
+  for (const s of [-1, 1]) {
+    const hx = 0.0185, hy = 0.0082, cr = 0.0022, tl = s * 0.21;
+    const ct = Math.cos(tl), st = Math.sin(tl);
+    const NU = 25, NV = 9;
+    const pos = [], idx = [];
+    for (let r = 0; r < NV; r++) {
+      const v = -hy + (2 * hy) * r / (NV - 1);
+      const a = Math.abs(v), hr = hy - cr;
+      const hw = a <= hr ? hx : hx - cr + Math.sqrt(Math.max(0, cr * cr - (a - hr) * (a - hr)));
+      for (let c = 0; c < NU; c++) {
+        const u = -hw + 2 * hw * c / (NU - 1);
+        const x = s * 0.0905 + u * ct - v * st;
+        const y = 0.034 + u * st + v * ct;
+        const p = eggSolve(x, y), n = eggNorm(x, y);
+        pos.push(p[0] + n[0] * 0.002, p[1] + n[1] * 0.002, p[2] + n[2] * 0.002);
+      }
+    }
+    for (let r = 0; r < NV - 1; r++) for (let c = 0; c < NU - 1; c++) {
+      const a = r * NU + c, b = a + 1, d = a + NU + 1, e = a + NU;
+      idx.push(a, b, d, a, d, e);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    const eye = new THREE.Mesh(g, eyeMat);
+    eye.renderOrder = 2;
+    headNew.add(eye);
+    eyeDash2.push(eye);
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(0.0180, 0.0070, 8, 16, Math.PI), eyeMat);
+    arch.position.set(s * 0.090, 0.030, 0.156);
+    arch.visible = false;
+    arch.renderOrder = 2;
+    headNew.add(arch);
+    eyeArch2.push(arch);
+  }
+
+  // the ears: ONE soft cup turned on a lathe through the task's radius/depth pairs, with the
+  // dark hollow a flat disc of radius .0196 at depth .0040 (#2c1815)
+  const earHollow2Mat = mat("#2c1815", 0.9);
+  {
+    const PAIRS = [[0.0001, -0.020], [0.012, -0.0185], [0.022, -0.0135], [0.0285, -0.006],
+      [0.0305, 0.002], [0.0298, 0.0080], [0.0270, 0.0112], [0.0235, 0.0108], [0.0205, 0.0075],
+      [0.0190, 0.0036], [0.0001, 0.0010]];
+    const curve = new THREE.CatmullRomCurve3(PAIRS.map(([r, d]) => new THREE.Vector3(r, d, 0)), false, "centripetal");
+    const pts = curve.getPoints(47).map(v => new THREE.Vector2(Math.max(0.00005, v.x), v.y));
+    const cup = new THREE.LatheGeometry(pts, 32);
+    cup.rotateX(Math.PI / 2); // the lathe's axis becomes the ear's depth (+z out of the head)
+    for (const s of [-1, 1]) {
+      const ear = new THREE.Group();
+      ear.position.set(s * 0.126, 0.137, -0.012);
+      ear.rotation.x = -0.3;
+      ear.add(new THREE.Mesh(cup, earSkinMat));
+      const hollow = new THREE.Mesh(new THREE.CircleGeometry(0.0196, 28), earHollow2Mat);
+      hollow.position.z = 0.0040;
+      ear.add(hollow);
+      headNew.add(ear);
+    }
+  }
+
+  // the headphones: the lit ring thinner (.0030, 10 by 64), the shell 48 by 32, the disc 64 sides
+  for (const s of [-1, 1]) {
+    const shell = new THREE.Mesh(new THREE.SphereGeometry(0.0575, 48, 32), shellMat);
+    shell.scale.set(0.313, 1, 1);
+    shell.position.set(s * 0.172, 0, 0.002);
+    headNew.add(shell);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.0385, 0.0385, 0.006, 64), discMat);
+    disc.rotation.z = Math.PI / 2;
+    disc.position.set(s * 0.190, 0, 0.002);
+    headNew.add(disc);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0405, 0.0030, 10, 64), ringMat);
+    ring.rotation.y = Math.PI / 2;
+    ring.position.set(s * 0.192, 0, 0.002);
+    headNew.add(ring);
+  }
+
+  head.userData.t95a = {
+    group: headNew,
+    old: [muzzle, face, gRimHolder, spark, ...earsOld, ...hpOld],
+    spark2, eyeDash2, eyeArch2,
+  };
+
   // T90: BOTH variants' head centres and vertex caches, computed once here (centreLocal and
   // headVertexCache are ancestor-aware now, so the hidden variant drops out); riderCentres and
   // headBoxScreen pick by head.userData.headVariant every frame.
@@ -1757,7 +2060,7 @@ export function makeCapybara() {
   // T33: hoodMat and neckMat exported so applyLight can give the hood and the neck tube the
   // jacket's tone in S02 (they shone bright blue beside the dark jacket)
   // T73: face (brow/visor masks), the goggle glow material and the ear/tuft cloth exported too
-  return { root, head, body, board, arms, boots, legs, legs2, boots2, seat2, torso, jacket2, arms2, neckTube2, jacketOld, handsOld: body.userData.handsOld, goggleMat, goggleRimMat, ringMat, jacketMat, hoodMat, hoodRollMat, neckMat, face, goggleGlowMat, earSkinMat, seat, bootMats: { up: shortUpMat, shaft: shaftMat, dark: soleDarkMat, line: soleLineMat } };
+  return { root, head, body, board, arms, boots, legs, legs2, boots2, seat2, torso, jacket2, arms2, neckTube2, jacketOld, handsOld: body.userData.handsOld, goggleMat, goggleRimMat, ringMat, jacketMat, hoodMat, hoodRollMat, neckMat, face, face2, goggleGlowMat, earSkinMat, seat, bootMats: { up: shortUpMat, shaft: shaftMat, dark: soleDarkMat, line: soleLineMat } };
 }
 
 // ---- T15m: the hands. The arm has a fixed length from the shoulder to the mitten (the mitten

@@ -8224,3 +8224,27 @@ original's sun-lit ball, colour gate 7.1 passes.
   it; the glow SHAPE (hood rim vs goggle rim) is head territory = T95a/T14. Left as is.
 - The hem lining check was done as 2x PIL crops of fresh 12-sample stills (gotcha s377/s407: the
   0.5-scale compare sheets cannot show a 3 px lining) - out/t95-s428-hem-0399.png / -0402.png.
+
+## session 429 (T95a, partial)
+
+- T95a head items 1-6 implemented as per-frame VARIANTS: new parts in a `headNew` group under
+  headIn (added AFTER the HEAD_LIFT Box3 measurement - three r187's expandByObject does NOT skip
+  invisible nodes - and BEFORE the centreLocal/headVerts caches, whose walks do skip them),
+  hidden at build; applyShot switches headNew on and t95a.old off at tf >= 50. f10/f20/f36/f44
+  proven pixel-identical to HEAD e97d23b (worktree recipe, max diff 0).
+- Muzzle upper fade read as: base MZ x .93 times a smoothstep 35%-95% of the upper half reaching
+  (1.55,1.95,1.95) at the top; lower-half rim band x .78 over the outer 30% of r/.068. The task's
+  parenthetical is ambiguous (base x mult vs face colour); the base-x reading keeps the muzzle
+  darker than the face at the top, which the measured render agrees with (skin gate muzzle
+  #8f4c43 vs original #8a473f, was #954f48).
+- T relief smoothing width .0015 is NOT in the task (bar raised .0016 / stem pressed .0022 are);
+  chosen .0015 for a soft clay edge.
+- Eye dashes rebuilt as a FLAT curved patch (grid over the rounded rect, every point projected
+  onto the face egg and lifted .002 along its normal) instead of the old extruded bar - the task
+  says "lay every point of the dash on the face's egg", which only a patch can do.
+- Ear cup: LatheGeometry through a centripetal Catmull-Rom of the 11 (radius, depth) pairs,
+  rotated so depth runs along the ear's z; hollow disc #2c1815 at depth .0040 exactly as specified
+  (it reads as a crisp ring at close range - the spec's numbers, kept).
+- f516: the ORIGINAL's key 516 carries no head/body box (board only) - the head is out of picture
+  in both films; the Done-when "head >= 500 px" cannot apply there, the sheet shows the right-edge
+  strip instead. f496 the remake's head clips the left edge; sheet box overridden.
