@@ -5,13 +5,9 @@ import { track, trackLinear } from "../timeline.js";
 // right in front of the snowman.
 export default {
   id: "S04",
-  // T15: the carve behind the board (hand on the snow, body flat) throws a big plume 100-113
-  fx: {
-    groove: { w: 0.55 },
-    // T15f: push 0.9 not 2.0 - the straight-line extrapolation of a carving rider laid a soft
-    // band over the board (seen: board 31% at 110/114); the original's spray sits at the tail
-    spray: [{ f0: 100, f1: 113, n: 340, life: 18, size: 0.16, push: 0.9, lift: 0.9, grav: 2.6, lat: 0.9, turb: 1.3, op: 0.24, seed: 41 }],
-  },
+  // T79 TAKE AWAY: the groove and the spray of S04 are gone (the splinters) - the original's
+  // powder here is the picture-space cloud of src/clouds.js (T79 PART 1)
+  fx: {},
   cast: ["rider", "gift", "snowman", "banner2026"],
   fov: 36,
   // T04: lens radius in world units at the focused plane: small for the close shots so the

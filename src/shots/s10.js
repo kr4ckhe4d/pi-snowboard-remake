@@ -31,16 +31,9 @@ export default {
         p: [[-7.608, -12.847], [-4.536, -9.203], [-2.348, -8.814], [-0.93, -7.39], [1.486, -7.914], [0.584, -9.889], [4.043, -14.022], [4.605, -17.397], [5.712, -19.491]],
       }],
     },
-    // T15f: push 0.9 not 2.0 - at push 2.0 the straight-line extrapolation of a turning
-    // rider laid a 4 m soft band across the snow (seen: board 28-31% at 330/332); the
-    // original's turn spray is a few grains at the tail of the board
-    spray: [{ f0: 324, f1: 334, n: 280, life: 18, size: 0.16, push: 0.9, lift: 0.9, grav: 2.6, lat: 0.8, turb: 1.3, op: 0.22, seed: 101 }],
-    // T15f: f 343 not 345 - the original's scrub cloud is up at 342; push 1.6 and op 0.35 keep
-    // it behind and below the board so the seen line (board >= 50%) keeps passing at 344/346
-    // T49 s277: tuned down again - at n 220 / op 0.18 the plume covered the spray gate's band
-    // right of the rider (33 fields at f345; the original shows plain snow there). Half the
-    // grains, a third of the life, lower opacity and a thinner soft pass.
-    burst: [{ f: 342, n: 120, ng: 150, life: 4, size: 0.09, edge: 0.34, push: 0.5, lift: 0.6, grav: 4.5, lat: 0.28, turb: 0.6, op: 0.11, side: -1, speed: 0.5, off: -0.2, ground: true, seed: 102, soft: { n: 36, size: 0.06, op: 0.06, edge: 0.4 } }],
+    // T79 TAKE AWAY: the turn spray and the take-off burst of S10 are gone - the original's
+    // powder here is the picture-space cloud of src/clouds.js (T79 PART 1); the glitter and
+    // the authored track stay
     // T15f: the original's take-off column stands from 344 on, is narrow and leans; f0 348
     // spread 1.3 left a faint low smudge at the picture edge instead of the dense grain column.
     // at [-2.6,-1.0]: the old [-7.55,-36.93] sat ~45 m deep, so the column read as a smudge;

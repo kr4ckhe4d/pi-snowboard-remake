@@ -4,10 +4,9 @@ import { track, trackLinear } from "../timeline.js";
 // touches the cuff of the stocking (222-234); the camera eases back.
 export default {
   id: "S08",
-  // T15: board on its edge throwing spray while it reaches for the stocking cuff
-  fx: {
-    spray: [{ f0: 212, f1: 228, n: 150, life: 24, size: 0.28, push: 1.6, lift: 1.6, lat: 0.8, op: 0.5, seed: 81 }],
-  },
+  // T79 TAKE AWAY: the spray of S08 is gone - the original's powder here is the picture-space
+  // cloud of src/clouds.js (T79 PART 1)
+  fx: {},
   cast: ["rider", "stocking"],
   fov: 32,
   // T15t s199: the original's S08 sun is high (shadows short, ~37 deg): at the default 17 deg

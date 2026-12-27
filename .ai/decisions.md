@@ -7068,3 +7068,8 @@ original's sun-lit ball, colour gate 7.1 passes.
   backticks in a shader comment (even in prose like `best`) terminate the template and the
   page dies with "SyntaxError: missing ) after argument list" before any render. node -e
   import('./src/scene.js') is the 1-second way to catch it.
+
+## s376
+- T79 is too big for one session: split into T79a (TAKE AWAY + PART 1 CLOUDS) and T79b (PART 2 FURROWS), tables stay in the T79 block. One task per session, so T79a is this session's.
+- The clouds are ONE Points object with a own shader (the task's "one object, at most 9000"), filled per frame from fixed seeds into three scratch regions (shade 0, light 3000, grains 6000) and written to the buffer in draw order shade-light-grains; point sizes are pixels as the task says (gl_PointSize = aSize), colours linear in the buffer (hex through THREE.Color, the linear triples as-is), no lighting and no fog.
+- The furrows (T79b) will be a 72-piece strip mesh on the ground at y .006 with THREE.MultiplyBlending (the task's "multiplies the snow by a factor ... linear light"), vertices placed by unprojecting the picture points onto the ground plane, NOT a new ground-shader block (the ground shader's uniform budget is already ~130 vec4 and every gate rides it).

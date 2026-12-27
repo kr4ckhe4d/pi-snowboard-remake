@@ -7,6 +7,7 @@ import { buildScene, SNOW_COLOR } from "./scene.js";
 import { makeSky } from "./sky.js";
 import { makeSnow } from "./snow.js";
 import { makeEffects } from "./effects.js";
+import { makeClouds } from "./clouds.js";
 import { makeS15Snow } from "./s15fx.js";
 import { makeTrail, trailShare, MAP_BUMPS, MAP_PATCHES } from "./trail.js";
 import { makeMapShadows } from "./mapshadow.js";
@@ -104,6 +105,10 @@ scene.add(snowAir.group);
 // T15: groove, spray, bursts, glitter, crumbs, mist, glint and label sparkles
 const effects = makeEffects();
 scene.add(effects.group);
+// T79 PART 1: the powder clouds - picture-space ellipses of src/clouds.js
+const clouds = makeClouds();
+scene.add(clouds.group);
+window.__clouds = clouds; // debug handle
 window.__fx = effects; // debug handle for the tool's eval
 // T16: the closing map's carved trail with its fairy lights and names, and the greeting that
 // is drawn sharp over the defocused map (its own ortho pixel scene, rendered after compose)
@@ -2149,6 +2154,10 @@ function applyShot(mod, t) {
     rightV.y = 0;
     if (rightV.lengthSq() < 1e-8) rightV.set(1, 0, 0); else rightV.normalize();
     effects.update({ tf, mod, camera, anchor, vel, samplePath, labels: labelSlots, riderVisible: riderOn, goggle, pathAt, right: rightV, jumps: JUMP_FRAMES, edgeAt: fk => poseBoardEdge(mod, fk) });
+    // T79 PART 1: the clouds stand on the rays of their pixels at the board's depth less the
+    // window's front; the board's middle is its world position's distance to the camera
+    const bd = riderOn ? _bd.setFromMatrixPosition(rider.board.matrixWorld).distanceTo(camera.position) : 0;
+    clouds.update({ tf, mod, camera, riderOn, boardDepth: bd });
   }
   // T78 PART 2: the shot's soft shade ovals (the board's own place feeds the b ovals; the board's
   // matrixWorld is fresh from the riderOn block above). Shots without a table keep the shade
@@ -2167,6 +2176,7 @@ function applyShot(mod, t) {
   }
 }
 const _vel = new THREE.Vector3();
+const _bd = new THREE.Vector3();
 const _anchor = new THREE.Vector3();
 const _anchor2 = new THREE.Vector3();
 const _goggle = new THREE.Vector3();

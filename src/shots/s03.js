@@ -8,11 +8,9 @@ const riderPos = track([[51, [-0.32, 0.17, -7.99]], [54, [-0.60, 0.24, -11.28]],
 
 export default {
   id: "S03",
-  // T15: groove + spray from the cutting edge while the board carves round the gift
-  fx: {
-    groove: { w: 0.5 },
-    spray: [{ f0: 56, f1: 77, n: 320, life: 18, size: 0.16, push: 2.0, lift: 0.9, grav: 2.6, lat: 0.8, turb: 1.3, op: 0.32, seed: 31 }],
-  },
+  // T79 TAKE AWAY: the groove and the spray of S03 are gone (the splinters) - the original's
+  // powder here is the picture-space cloud of src/clouds.js (T79 PART 1)
+  fx: {},
   cast: ["rider", "gift", "banner2026"],
   // T03d2: the 2026 cloth reads x1.34 at 51; 0.92 about the cloth centre brings 51/77/102/108 in
   // T75: the gift's measured size there, straight lines between the keys

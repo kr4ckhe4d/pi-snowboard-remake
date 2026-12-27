@@ -8,14 +8,9 @@ const focusDist = track([[361, 7.57], [372, 6.44], [384, 6.07], [392, 5.94]]);
 // Camera solved from the beanie boxes at 372/384/392 (h 0.86-0.95, D 5.4-6.0), beanie at [-1.1,-0.2].
 export default {
   id: "S11",
-  // T15: the landing of the S10 spin bursts the snow at 361
-  fx: {
-    // T15f: burst and spray gone by +10/+8 frames so 374-384 show no cloud over the rider (seen)
-    // T15f s105: the original shows NO puff over the board at 361-368 (reference 361/364/368
-    // are clean snow), so the burst is a faint trace only: ground:true, low op/size, short life
-    burst: [{ f: 361, n: 100, life: 7, size: 0.16, push: 1.8, lift: 1.2, grav: 4.5, op: 0.2, ground: true, seed: 111 }],
-    spray: [{ f0: 362, f1: 372, n: 90, life: 8, size: 0.12, push: 1.4, lift: 0.4, grav: 4.2, op: 0.3, seed: 112 }],
-  },
+  // T79 TAKE AWAY: the landing burst and the spray of S11 are gone - the original's powder
+  // here is the picture-space cloud of src/clouds.js (T79 PART 1)
+  fx: {},
   cast: ["rider", "beanie", "banner2026", "bell"],
   fov: 34,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
