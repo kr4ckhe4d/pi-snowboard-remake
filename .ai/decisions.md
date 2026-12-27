@@ -7660,3 +7660,29 @@ original's sun-lit ball, colour gate 7.1 passes.
   tier): as a diameter it rendered as a needle spike the original never shows.
 - S03 hillFromTo narrowed to [0, 0.45] (typed override HILL_FROMTO_FIX): the dome's shade side
   rendered ~213 where the original reaches ~195 - the wide [0.12, 0.8] S-curve never reached shade.
+
+## s402 (T89 foot clause measured properly; laden finished; T89 split)
+
+- The foot-clause measurement of record is now: MY foot = eval projection of the tree-instance
+  feet (out/t89-s401/feet3.mjs: local (t.x,0,t.z) of every bg instance, projected; flat across x
+  because the foot plane is horizontal) and the ORIGINAL foot = pillow-bottom read on gridded
+  crops (out/t89-s401/grid.py, y gridlines every 20 px, 2-3x). The s401 profile/foot.py reads are
+  retired: their clean-read errors disagree with grid parity by up to 50 px on f150/f463 (bumped
+  frames still +27/+28 on grid parity) while agreeing on f189/f388 - the profile rig was
+  frame-dependent (mid-ground bridges), and a bump typed from it can miss.
+- CORRECTION to the s401 gotcha: the bg group ORIGIN is at the camera's XZ (position = camera +
+  D tan foot in y), so projecting the origin gives infinity, not the foot line. The exact foot is
+  the instance feet (feet3.mjs), or the foot plane height camY + D tan(foot).
+- Foot errors on grid parity (R minus O, px): f118 +27, f150 +28, f189 -7, f222 +3, f264 +23,
+  f285 +1, f300 +31 (eval-backed), f303 +30, f327 +51, f388 -11, f463 +27, f466 +2, f505 +3,
+  f522 -11; f459 unmeasured. The error SWINGS within one shot (S10: +1 at f285 to +51 at f327),
+  so no constant bump can fix a shot: the foot TRACKS must be re-typed per frame (T93-class work,
+  now scoped as T89b). T89's other clauses (domes, laden, no-jump, gates) are met and verified.
+- Laden fringe: s401's fringe (rooted 0.40-0.80 r, elevation -6..-46 deg, len 0.06-0.105) hid
+  INSIDE the pads - the middle tiers showed no olive line. s402: rooted at tier height (0.30-0.85 r,
+  ry = h - 0..0.05), elevation -30..-75 deg, len 0.10-0.17*(0.55+r): needles emerge below the pad
+  underside so every tier wears an olive line. Plus a base pillow (sphere 0.30x0.14x0.30 at y 0.07)
+  over the wood stub: at f484 the bare stub read as three orange stumps at the foot.
+- Dome contrast (hillFromTo [0,0.45]) verified by patch means at f57: dome-mid R (228,220,218) vs
+  O (220,213,215); the "faint dome" impression was dome-vs-SNOW edge softness, not dome-vs-sky:
+  both stand out from the sky (sky ~135). Accepted as done.

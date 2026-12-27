@@ -4291,6 +4291,16 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   NOT done: the fixed frames and the laden/dome sheets not yet LOOKED at; the remaining
   Done-when sheets not looked at; f484's foot+height fault (json tree tops/halves too tall and
   thin, wide left-cluster trees project off-screen left) is T93.
+  NOTE session 402 PARTIAL - the visual clauses are DONE and looked at: domes stand out from the
+  sky (f57 patch means R (228,220,218) vs O (220,213,215), hillFromTo [0,0.45] held); the laden
+  trees at f484/f522 are recognizable (cone + one dense pad mass + olive fringe under the cone and
+  at the foot; s402 fixed the hidden middle-tier fringe and the bare wood stub at the foot);
+  between-frames f80 97 111 303 330 466 493 show no jump and no sky under hills; check 69/69
+  (out/check-t89-s402.log). The FOOT clause is NOT met and is split out as T89b: grid-parity
+  errors (my eval foot plane minus the original's pillow bottom) are +27 f118, +28 f150, +23 f264,
+  +31 f300, +30 f303, +51 f327, +27 f463, within 12 at f189 f222 f285 f388 f466 f505 f522; the
+  error swings inside one shot (S10 +1..+51) so the foot TRACKS need per-frame re-typing, not
+  bumps. f484 stays with T93.
   NOTE session 399 PARTIAL - step 1 done: scripts/gen-background2.mjs writes src/background-data2.js (new module, baseline untouched, colour round-trip lossless, footRef/topMax anchors typed); the geometry reading and the whole implementation plan are in .ai/handoff.md and .ai/decisions.md (s399). NOT done: the src/background.js rewrite (foot slide, rigid band, k(f) stretch, wall, shade ellipses, ball/dome hills with unlit vertex shading), the ground trim in src/scene.js + main.js, the tree.js `shade`/`laden`/`small` kinds; no check re-run yet (baseline 69/69, out/check-t89-base.log).
   New file `reference/background2.json` (as always not loaded by the film: your generator turns it into `src/background-data.js`). It takes the place of `background.json` for scenes 3 to 11 and 13 to 15. New in it, and why:
   **1. The hills are DOMES, not plateaus.** Your hills are up to four times too wide, so they fill the picture behind the trees like one white wall. `hills`: direction, height of the top, half width (degrees), as before, but where the half width is smaller than the height of the top, the hill is a BALL: radius = distance times tan(half width), its top at the given height, the rest hangs down and is half hidden behind the edge of the snow (depth .8 of the radius). Only where the half width is larger than the height is it a flat dome as now. Scene 9 has a hill more than before, scene 11 has three instead of one, scenes 13 to 15 have rows of balls. Give them at least 48 by 32 fields so that the outline is round.
@@ -4303,6 +4313,19 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   **5. The kinds of trees** (fourth entry in `trees`): none = your normal tree. `shade` = the same tree in the shadow of the wood: needles .52 times as bright, its snow .78 times (a little bluer). `laden` = a tree under heavy snow, only at the right of scenes 14 and 15 and different from all others: at height 2.02 it has six tiers of branches (height above the foot, radius): .17 .50 | .36 .46 | .54 .405 | .71 .34 | .86 .275 | 1.00 .215. On every tier lie broad flat pads of snow side by side (half width a third of the tier's radius, half to three quarters as high as wide), out to the ends of the branches, with a fringe of olive-green needles hanging out below them all round (#7f8a58, the inside dark #2c3320); the whole upper half, from 1.04 to 2.02, is one smooth white slightly wavy cone of snow, .215 wide at its foot, with no needles. One red ball at most.
   - `small`: trees less high than this many degrees above their foot are seen small. For them use fewer and bigger parts than for the near ones: 8 rings instead of 12, lumps of snow .124 wide at the bottom and .068 at the top, balls of radius .080 (tree 2.02 high), no hanging little lamps larger than a pixel. Otherwise they look like popcorn and glitter when they move.
   Done when: sheets at 3x of the background at f57, f80, f118, f150, f189, f222, f264, f285, f327, f388, f459, f463, f484, f505 and f522 lie beside the original: the hills are separate round domes that stand out from the sky, every tree has a visible foot on the edge of the snow at the original's height (at most 12 pixels off), the laden trees at the right of f484 and f522 are recognizable as such; between the key frames (f97, f111, f303, f330, f466, f493) nothing jumps and no sky is seen under a hill or a tree; `backdrop`, `trees`, `forest`, `skyline`, `pines`, `stay` and everything else in `check` pass as before (my trial passes all 69).
+- [ ] **T89b The feet of the background trees sit on the original's snow edge, per frame (the foot clause of T89).**
+  The s401 profile rig gave frame-dependent errors (a bump typed from it still missed at f150/f463),
+  so the measurement of record is now: MY foot = out/t89-s401/feet3.mjs (eval projection of every
+  bg instance foot, exact); the ORIGINAL foot = pillow-bottom on gridded crops (out/t89-s401/grid.py).
+  Errors (R-O, px) at s402: f118 +27, f150 +28, f189 -7, f222 +3, f264 +23, f285 +1, f300 +31,
+  f303 +30, f327 +51, f388 -11, f459 unmeasured, f463 +27, f466 +2, f505 +3, f522 -11. The error
+  swings within a shot (S10 +1 at f285 to +51 at f327), so re-type each shot's foot track per frame
+  in scripts/gen-background2.mjs (flat segments or per-frame bumps), and where a foot fix moves the
+  tree tops, compensate `tops` over the same range so the tops stay put (k(f) contract: tan(top) is
+  foot-independent, so pair footFix with a tops bump of the same pixel size). Regenerate
+  src/background-data2.js only through the script. Done when: on f118 f150 f189 f222 f264 f285
+  f303 f327 f388 f459 f463 f466 f505 f522 the grid-parity foot error is within 12 px everywhere,
+  the skyline gate still passes, and `check` keeps all 69.
 - [ ] **T93 The background trees of scenes 14 and 15 stand at the original's heights and feet.**
   (added from outside the loop by the session-401 agent; measured in out/t89-s401/profiles.txt)
   At f484 the remake's visible left-cluster trees stand ~285 px tall where the original's stand

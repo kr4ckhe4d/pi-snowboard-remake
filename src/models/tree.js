@@ -594,6 +594,22 @@ export function ladenTreeGeometry(variant = 0) {
 
   // the wood stub
   put("wood", new THREE.CylinderGeometry(0.05, 0.09, 0.42, 8), 0, 0.2, 0, 1, 1, 1);
+  // s402: a base pillow over the stub - the original's laden trees reach the snow with no bare
+  // trunk showing at the foot (the stub read as three orange stumps at f484)
+  {
+    const g = new THREE.SphereGeometry(1, 12, 8);
+    const p = g.getAttribute("position");
+    const v = new THREE.Vector3();
+    const col = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i);
+      const c = mix3([0.55, 0.55, 0.6], [0.97, 0.95, 0.96], sstep(-0.5, 0.65, v.y));
+      col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2];
+    }
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    g.computeVertexNormals();
+    put("snow", g, 0, 0.07, 0, 0.30, 0.14, 0.30);
+  }
 
   // the dark inside: a closed cone from the foot to just under the snow cone, so nothing shines
   // through between the pads
@@ -646,13 +662,14 @@ export function ladenTreeGeometry(variant = 0) {
     const npos = [], ncol = [], nnor = [];
     for (let j = 0; j < nn; j++) {
       const aa = rng.next() * TAU;
-      // s401: the fringe hangs UNDER the pad rim (rooted further in, steeper, shorter) so the
-      // silhouette is the pad edge with an olive line below it, not needles sticking out
-      const rr = r * rng.range(0.40, 0.80);
-      const ry = h - rng.range(0.02, 0.09);
+      // s402: the fringe must EMERGE BELOW the pad rim: rooted at tier height (inside the pad
+      // body) and aimed steeply down with length past the pad's underside, so every tier shows
+      // an olive line under it (s401's shallow fringe hid inside the pads)
+      const rr = r * rng.range(0.30, 0.85);
+      const ry = h - rng.range(0.0, 0.05);
       const az = aa + rng.range(-0.35, 0.35);
-      const el = (-6 - 40 * Math.pow(rng.next(), 1.3)) * Math.PI / 180;
-      const len = rng.range(0.06, 0.105) * (0.55 + r);
+      const el = (-30 - 45 * Math.pow(rng.next(), 1.2)) * Math.PI / 180;
+      const len = rng.range(0.10, 0.17) * (0.55 + r);
       const kk = rng.range(0.85, 1.15);
       const px = Math.cos(aa) * rr, pz = Math.sin(aa) * rr;
       const wx = -Math.sin(az) * 0.010, wz = Math.cos(az) * 0.010;
