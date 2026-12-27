@@ -6,6 +6,8 @@
 import * as THREE from "three";
 // T90: the close-up head of frames 32-49 (head2.js), swapped in by applyShot in main.js
 import { makeHead2 } from "./head2.js";
+// T91a: the finer body of frames 0-49 (body2.js) - the new board, swapped in by applyShot
+import { makeBoard2 } from "./body2.js";
 
 const C = {
   // T05b: the finished picture reads these albedos through sun + ACES; the originals of every
@@ -410,6 +412,17 @@ export function makeCapybara() {
 
   // ---- board (T08): parametric crimson slab, rocker tips, patterned top
   const board = makeBoard();
+  // T91a: the new board of frames 0 to 49 (body2.js), two variants (scene 1 seen from above with
+  // the flat front tip, scene 2), hidden until applyShot switches them on; the old slab stays for
+  // frame 50 on. They hang in the board group so the boots and the ground step follow the SEEN one.
+  const board2s1 = makeBoard2(true);
+  const board2s2 = makeBoard2(false);
+  board2s1.visible = false;
+  board2s2.visible = false;
+  board.add(board2s1);
+  board.add(board2s2);
+  board.userData.b2s1 = board2s1;
+  board.userData.b2s2 = board2s2;
   // T10c: Euler order YXZ (matrix = Ry*Rx*Rz) so the three channels mean what the sheets need:
   // rotation.y is the yaw about the vertical and the long axis stays horizontal while pitch is 0,
   // rotation.x is the roll about the board's own length (the carve: one edge in the snow, the deck

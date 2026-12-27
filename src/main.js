@@ -1722,6 +1722,15 @@ function applyShot(mod, t) {
   rider.boots.bootR.userData.shaft.scale.y = shaftK;
   // T74 PART 3: the board's deck print by shot and frame (dashes, the lit underside, S15)
   setBoardStyle(rider, mod.id, tf);
+  // T91a: the new board of frames 0 to 49 (body2.js). The SEEN board is the one the ground step
+  // (below) and the boxes read: the old slab is hidden while a new variant is on, and vice versa.
+  {
+    const b2 = rider.board.userData;
+    const b2on = tf < 50 - 1e-6;
+    b2.b2s1.visible = b2on && tf < 32 - 1e-6;
+    b2.b2s2.visible = b2on && tf >= 32 - 1e-6;
+    if (b2.mesh) b2.mesh.visible = !b2on;
+  }
   // T45: the visor spark only f49-134; the dash eyes swap to the happy arches f502-525
   const hu = rider.head.userData;
   // T90: the close-up head of frames 32-49 (head2.js) swaps in here - BEFORE the pose block's

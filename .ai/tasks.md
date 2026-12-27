@@ -4473,7 +4473,17 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   Done when: the 3x head sheets at f32/34/40/42/48/49 read alike (muzzle centred with its T, dark eye
   dash, warm periwinkle hood, shaded face, no far-cup sliver), compare S02 head place <=2.5% and size
   x0.97-1.05, the glint still <=8 px, frames outside 32-49 unchanged, and `check` passes all 69.
-- [ ] **T91a The finer body for scenes 1 and 2, first part: the paint scaffold and the board.** (split of T91, session 412; added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. After T90, before T92 and T22.)
+- [~] **T91a The finer body for scenes 1 and 2, first part: the paint scaffold and the board.**
+  NOTE session 412 PARTIAL - done: scene1 pose (T91_POSE) + hem rows typed (check 69/69); the unlit
+  paint scaffold (invert/paintMat/bakedGeo) exported from src/models/body2.js for T91b/c reuse; the
+  new board (makeBoard2, new rise flatTo .25 / tipRise .082 / power 1.6, thickness .0125, deck top
+  .047 so the boots stay put, canvas with deck gradient + 3 rim stripes + flowers, scene1 front-tip
+  rise .018) wired as board2s1/board2s2 in the board group, old slab hidden while a variant is on so
+  the ground step reads the SEEN board; check 69/69, no console errors, f50+ unchanged by
+  construction. LEFT (fold into T91d or a polish pass): paint fidelity - deck gradient stops read a
+  shade bright/saturated vs the original's deeper crimson, scene1 deck should be dark crimson with
+  five flowers (only some read), the 3-stripe rim is a thin first pass; and the 8 px flower/stripe
+  placement measurement on the 3x/4x board crops not yet done. (split of T91, session 412; added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. After T90, before T92 and T22.)
   NOTE session 412: T91 is too big for one session; split into T91a (this: the unlit paint scaffold in a new src/models/body2.js, the new board with its edge stripes / deck colours / flowers / scene1 variant, the scene1 pose+hem rows, and the ground-walk fix so the SEEN board is what the snow step reads), T91b (jacket + arms), T91c (trousers + boots), T91d (per-scene colour finish + the whole-figure verification). The full spec is kept below as the shared reference; T91a owns only its own part.
   In scenes 1 and 2 he still wears the early jacket, trousers and boots. The original shows there a jacket with a metal zip and slanted zip pockets, trousers with stitched knee pads, boots with two buckled straps and a notched sole, and a board with a dark red, a cream and again a dark red stripe along its edge. The parts below are seen ONLY in frames 0 to 49; from frame 50 on everything stays exactly as it is. In scene 1 he keeps the old head (it is right there), in scene 2 he has the head of T90.
   Numbers: `reference/start.json`, parts `body`, `colours` (how to paint: T90, point 3) and `scene1`.
