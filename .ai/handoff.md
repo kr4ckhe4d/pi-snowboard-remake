@@ -1,34 +1,43 @@
 # Handoff
 
-## Current state (session 387 end)
+## Current state (session 388 end)
 
-**T72 is [x] DONE - ticked with NO new work.** The map-tree tops/fringe work was finished and
-verified in s345 (commit aca3565, "T72 done (s345)", its NOTE says DONE with check 69/69) but the
-checkbox was left `[ ]`. s387 re-verified the Done-when on the current code and ticked it:
-- baseline `node tools/film.mjs check` 69/69 exit 0 (out/check-t72-s387-base.log) - identical to
-  the s386 baseline, nothing regressed;
-- fresh 48-sample stills f560/f594 (shots/still/0560.jpg, 0594.jpg) and four 4x side-by-side
-  crops (out/t72/crop2.py -> out/t72/v-560-Ltop.png, v-560-Rtop.png, v-594-Ltop.png,
-  v-594-Rtop.png; original LEFT / remake RIGHT): apexes read as round dome lumps and the olive
-  fringe hugs every rim as a tight band - the same judgement s345 recorded;
-- `git log aca3565..HEAD -- src/shots/map-trees.js src/models/mapthings.js` is EMPTY, so s345's
-  verdict transfers to the current code unchanged.
-- decisions.md carries the s387 entry (why a tick-without-work is legitimate here: AGENTS.md says
-  the first `[ ]` task is the session's task; the one-tick-per-session guard allows it).
+**T84 is [x] DONE.** The nine discrete snow lumps at the house foot are replaced by ONE
+continuous soft skirt in `src/models/house.js`: a dense chain of overlapping flat spheres along
+all four walls (front `chainX(D, -0.5, -0.16..0.14..0.5, 3+3)` stopping at the door posts, back
+`n=7`, sides `chainZ n=7`, r 0.095, flat 0.65, scale (1.25|0.65, 0.65, 0.65|1.25), sink .02) plus
+four corner mounds (r 0.085, flat 0.9, scale 1.05, sink .028). The mounds carry the `sits` share:
+measured 6.8% at f450/454/455/459 with `out/t84-sits.js` (gate 3%, cap 20%; the s384 chain's
+0.42 caps had left ~2.9%). Height was set by MEASURING the reference band (0.041 m at f444):
+chain top +0.030, mounds +0.036. `check` 69/69 exit 0 twice (out/check-t84-s388-final.log,
+-final2.log); compare S12 house 0.9% / size 0.94 as baseline, S13 unchanged. 4x and stacked
+sheets looked at: out/t72/v-444-final.png, v-435-final.png, out/t84/sbs444.png, sbs454.png,
+sbs455.png, h444-435.png. The s388 look iterations and the two attribution findings are in
+decisions.md (wings = ring, not mounds; grazing blend accepted).
 
-**No src/ file changed this session.** The tree on disk is exactly the s386 end state: T47's ring
-gate (T47W smoothstep(0.32, 0.36, y) in main.js, house ring width 0.15, pile peak 0.24), scene.js
-ct mix with the s386 decision comment, and everything before. check 69/69 exit 0.
+Only `src/models/house.js` changed this session. Everything else on disk is the s387 end state
+(T47's ring gate, T47W smoothstep(0.32, 0.36, y), house ring width 0.15, pile peak 0.24).
 
 ## What the next session picks
 
-The remaining open tasks, in the order this handoff has always listed them: **T84** (house foot
-lumps -> continuous soft skirt; the chain recipe + material knobs are in the task text), **T85**
-(ground/track field-ndc question), **T83** (hard mauve rectangle S13 f455-463), **T22** (final
-review) LAST. NOTE for the picker: in tasks.md FILE ORDER T22 sits above T83/T84/T85, but T22's
-Done-when needs every task [x] and every acceptance check - do NOT pick it while T83/T84/T85 are
-open; take the first of T84/T85/T83 whose dependencies are met (they have none between them).
-T47 follow-ups below are polish knobs, not tasks.
+The remaining open tasks, in the order this handoff has always listed them: **T85** (ground/track
+field-ndc question), **T83** (hard mauve rectangle S13 f455-463), **T22** (final review) LAST.
+NOTE for the picker: in tasks.md FILE ORDER T22 sits above T83/T84, but T22's Done-when needs
+every task [x] and every acceptance check - do NOT pick it while T83/T85 are open; take T85
+first (no dependencies between T85 and T83).
+
+## T84 residual (accepted, not a task)
+
+At the GRAZING frames f454/f455 (elevation sine 0.29-0.32) the house skirt, the door steps and
+the ring bank are all white-on-white and the foot reads as wall meeting snow; the original's foot
+there is a terrain drift whose shape comes from soft shading gradients our flat ground does not
+reproduce. Raising the skirt above the ring-bank crest (flat 1.0/1.3, top +0.049) was tried and
+REVERTED: f454 no better, f444 read as a row of snowballs. The untried knob is TONAL (a slightly
+darker/bluer skirt albedo, or a grazing-angle shade term on the skirt mat) - it risks the f444
+brightness that now matches the original, so it is a look call, not a gate fix. The small white
+bumps at the wall EDGES at f454/f455 are the side chain's receding far end (the lean lifts the
+back of the house ~4.5 cm) peeking past the silhouette - the original's drift wraps those corners
+the same way; do not "fix" them by shrinking the side chains.
 
 ## T47 follow-ups (optional polish, NOT tasks yet)
 
@@ -36,14 +45,11 @@ T47 follow-ups below are polish knobs, not tasks.
   anyone asks: pile peak 0.24 -> 0.30 or a softer outer fade (0.55, 0.98) -> (0.45, 0.90), one
   still per change. Do not widen w further (the f454 wing came from width + grazing angle).
 - The wedge shape residual (house ct spot's clipped lens at the f444 door step; level matches the
-  reference 143 vs 140) and the corner cotton lumps (T84) are the two visible foot residuals.
+  reference 143 vs 140) is the one visible foot residual left next to T84's corner lumps (now a
+  continuous skirt).
 
 ## Still open
 
-- **T84**: house foot lumps -> continuous soft skirt, sits-safe (chain recipe + material knobs in
-  the task text; the chain FAILED sits at flat 0.42: house needs >= 3% of vertices under y 0 at
-  450/454/455/459; nofill #cfcfda too dark in shade; ROOF_SNOW+fill blows to ~240 vs original
-  ~200-215).
 - **T85**: the ground/track field-ndc question (gcoord A/B) and the ring-vs-ground field-factor
   mismatch - unexplained; the ring's field now fades with T47W, the ground's does not.
 - **T83**: the hard mauve rectangle on the snow at (45-85, 762-777) in S13 f455-463; PRE-EXISTING;
@@ -54,18 +60,30 @@ T47 follow-ups below are polish knobs, not tasks.
 
 ## Carry-forward gotchas (still apply)
 
+- **s388: judge a foot/skirt look with MEASURED heights, not eyes at 3x - six look passes flipped
+  both ways until the reference band was measured in metres (0.041 at f444); out/t72/crop2.py (4x
+  side-by-side) and stacked sheets (out/t84/sbsNNN.png, ref top / remake bottom) are the judging
+  tools; a 3x compare sheet hides a 4 px band.**
+- **s388: attribute a blob with a temporary CODE gate + raycast before resizing anything: the
+  f444 side "wings" were the RING's bank/decal plus the side chain's receding end, not the corner
+  mounds (out/t84-ray.js tags hits RING/HOUSE/OTHER); shrinking mounds for them would have been
+  wrong.**
+- **s388: out/t84-sits.js prints the sits ratio AND the mesh owning the lowest vertex at
+  450/454/455/459 in one eval - use it before and after any foot-geometry change (the gate reads
+  min world y over sampled visible vertices; sunk geometry counts, place/size clamp at y 0).**
+- **s388: at grazing elevation (sine 0.29-0.32) white skirt + steps + ring bank + ground all
+  blend into one white; the original's separation comes from soft shading gradients, so a height
+  fix cannot win there - see the T84 residual.**
 - **s387: a task whose work is DONE and committed but whose box is `[ ]` is still "the first [ ]
   task" - verify its Done-when on CURRENT code (fresh stills + check) and tick it; do not invent
-  new work for it. out/t72/crop2.py <frame> <x0> <y0> <x1> <y1> <tag> makes 4x side-by-side
-  crops for exactly this kind of re-verification; the old crop4x.py sheets are too tall to judge
-  through the read tool (it downscales a 3548-px-tall sheet to 2000).**
+  new work for it.**
 - **s386: before bisecting a shader gate with markers, MEASURE its input in JS first - the s384/
   s385 "broken gate" hunt cost two sessions chasing a miscalculated expectation (elevation sine
   0.93 vs true 0.391; the camera's horizontal distance was forgotten). out/t47-rawy.js prints
   per-ring-vertex elevation sines for any frame list in one eval.**
-- **s386: out/t47-sim/sim.mjs runs the real scene.js OBC + the ring wrapper sliced out of
-  main.js against the real r187 chunks with a canvas stub and a "three" loader hook - use it to
-  verify any OBC string patch without Chrome (register("./loader.mjs") for the bare specifier).**
+- **s386: out/t47-sim/sim.mjs runs the real scene.js OBC + the ring wrapper sliced out of main.js
+  against the real r187 chunks with a canvas stub and a "three" loader hook - use it to verify any
+  OBC string patch without Chrome (register("./loader.mjs") for the bare specifier).**
 - **s386: a flat skirt decal gated on at a grazing camera reads as a white wing; gate bands must
   be checked at EVERY frame of the shot, not only the frame that motivated them (f454 0.29-0.32
   vs f444 0.37-0.39).**
@@ -82,7 +100,8 @@ T47 follow-ups below are polish knobs, not tasks.
   the still for pure red (g<45, b<45, r>100); crimson/brown need the tight mask. Canvas drawImage
   readback in eval returns [0,0,0] - use stills, not eval pixels.**
 - **s384: `--query noring=1` hides EVERY lips group (applyShot reads location.search) - the clean
-  way to attribute ring pixels without code edits.**
+  way to attribute ring pixels without code edits. (s388 used the same trick in reverse with a
+  `nomound` search flag in house.js, since removed.)**
 - **s384: the ring's uv is the thing's LOCAL frame (pos/800), so every ring samples one 7x7 corner
   texel of the 256 normal map (repeat 70): a real latent quirk, PROVEN not the cause of the S12
   grey (maps off changed nothing); maps stay on.**
@@ -135,7 +154,8 @@ T47 follow-ups below are polish knobs, not tasks.
   medians are meaningless; use blue-filter region medians.**
 - **s366: objects.beanie (and every thing group) carries a HIDDEN map-model subtree with
   MeshBasicMaterial meshes at absurd coordinates - any traverse probe must filter .visible along
-  the parent chain and skip Sprites.**
+  the parent chain and skip Sprites. (s388's skirt probe hit exactly that: a 117-vertex sphere at
+  y 58 scale 9; filter or you will read it as a vertex.)**
 - **withLabel(group, mesh) RE-PARENTS the mesh into group - pass the group that must keep it.**
 - **s360: the map-things child reset re-shows every direct child of every object from its init
   visibility; any new near/far variant pair must set userData.nearFar on both.**
@@ -182,10 +202,14 @@ T47 follow-ups below are polish knobs, not tasks.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **out/t84-sits.js** - eval: sits ratio + lowest-vertex owner at 450/454/455/459 in one run.
+- **out/t84-ray.js / out/t84-ray454.js** - eval raycast tagging first visible hit RING/HOUSE/
+  OTHER at given pixels (f444 / f454); the attribution that settled the wings.
+- **out/t84/sbsNNN.png, h444-NNN.png, remNNN-foot.png, refNNN-foot.png, spikeL/R.png** - stacked
+  ref-top/remake-bottom sheets and 6x crops of the f444/f454/f455 foot.
 - **out/t72/crop2.py** - 4x side-by-side crop (original LEFT / remake RIGHT): `python3
-  out/t72/crop2.py <frame> <x0> <y0> <x1> <y1> <tag>` -> out/t72/v-<frame>-<tag>.png. Use it for
-  any "does this still look right at 4x" re-verification; keep crops <= ~150x150 px so the read
-  tool shows them at full size.
+  out/t72/crop2.py <frame> <x0> <y0> <x1> <y1> <tag>` -> out/t72/v-<frame>-<tag>.png. Keep crops
+  <= ~160x75 px so the read tool shows them at full size.
 - **out/t72/crop4x.py** - the old tall L/R window sheets (too tall to judge through the read tool).
 - **out/t47-sim/sim.mjs + loader.mjs** - offline OBC string verification (no Chrome): runs the
   real scene.js ground OBC + the ring wrapper sliced verbatim from main.js on the real r187
@@ -200,7 +224,9 @@ T47 follow-ups below are polish knobs, not tasks.
   house foot, remake top / reference bottom -> out/t47-foot-<frame>.png.
 - **out/t47-housebox.js** - eval projecting the house group's visible meshes to a screen box at
   --t; boxes at f435/f444/f454: [189,589,280,689] / [230,558,365,708] / [261,523,462,735]; the
-  foot crops use HB 187,626,300,706 / 228,645,385,725 / 259,672,482,752 at zoom 7/7/6.
+  foot crops use HB 187,626,300,706 / 228,645,385,725 / 259,672,482,752 at zoom 7/7/6. NOTE s388:
+  at f454/f455 the remake's foot sits ~10-20 px off the reference's window - crop a TALLER window
+  (y 620-780) or the remake's foot falls out of the crop.
 - **out/t47-px.py** - prints RGB of 10 fixed pixels from any still(s).
 - **out/t47-s385-444-noring.jpg** - f444 with the lips hidden (the (260,702) 202 reference).
 - **out/t47-s385-060-before.jpg / -285-before.jpg** - pre-gate-fix low/other stills; the
@@ -222,17 +248,21 @@ T47 follow-ups below are polish knobs, not tasks.
 
 ## Residuals accepted, not tasks
 
+- s388: T84 - the grazing f454/f455 foot blends white-on-white (see T84 residual above); the f444
+  skirt band reads a shade brighter/lobed-er than the original's soft band at 4x; the door-step
+  grey wedge is the ct spot (s386); the side-chain end bumps at the wall edges are the lean's
+  lifted back (see T84 residual).
 - s387: T72 re-verified at 4x and re-logged: the map trees' bodies read as regular rows of
   discrete lobes with crease lines where the original's lumps fuse softer; the rim fringe green is
   a shade more saturated than the original's dark olive; a tree can carry one brighter gold-ish
   glint - all T69/T71 lobe-lineage residuals, NOT T72's tops/fringe. Do not re-open T71/T69 for them.
-- s386: the f444 door-step wedge is the ct spot's clipped lens shape (level matches the
-  reference step 143 vs 140; shape differs at 7x only); the f435/f454 skirt is a shade thinner/
+- s386: the f444 door-step wedge is the ct spot's clipped lens shape (level matches the reference
+  step 143 vs 140; shape differs at 7x only); the f435/f454 skirt is a shade thinner/
   harder-edged than the reference's soft band; the f454 gate is OFF so its skirt is the raised
   bank's band, not the decal profile.
 - s385: none new beyond the open tasks (the ring skirt profile is in and gated correctly now).
 - s384: (superseded - the wrapper is live and gated).
-- s383: cotton blobs at the house wall corners are T84.
+- s383: cotton blobs at the house wall corners are T84 (now fixed by the continuous skirt).
 - s382: S16 f531 right post + gold ball peek at the frame edge (worst cell 22.2 at x680 y760)
   where the original's posts sit just outside; S14 tree band at the top 476-481 (fix C accept);
   the S12/S13 house cream walls + white lattice roof (T82); S12 merged tree-shade region;

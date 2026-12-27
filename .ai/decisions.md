@@ -7297,3 +7297,23 @@ original's sun-lit ball, colour gate 7.1 passes.
   the map trees' bodies read as regular rows of discrete lobes with crease lines where the
   original's lumps fuse softer; the rim fringe green is a shade more saturated; a tree can carry
   one brighter gold-ish glint. Logged in the handoff so nobody re-opens T71/T69 for them.
+- T84 (s388) DONE - the nine discrete house-foot lumps are replaced by ONE continuous skirt:
+  a dense chain of overlapping flat spheres along all four walls (front x -0.5..-0.14 and
+  0.14..0.5 n=3, back n=7, sides n=7, r 0.095 scale (1.25|0.65, 0.65, 0.65|1.25), sink .02)
+  plus four corner mounds (r 0.085, flat 0.9, scale 1.05, sink .028). The s384 chain failed
+  `sits` at ~2.9% because its 0.42 caps left almost no vertex under y 0; the mounds now carry
+  the share (measured 6.8% at 450/454/455/459 via out/t84-sits.js, gate 3%, cap 20%) and the
+  chain's own bottoms add margin. Height was set by MEASURING the reference's band (0.041 m at
+  f444): chain top +0.030, mounds +0.036 - the first pass (flat 0.7/0.85 r 0.09) read as two
+  white wings and the thin pass (flat 0.38) vanished at f454.
+- T84 (s388) the side "wings" at f444 are NOT the house skirt: a nomound code-gate bisect +
+  raycast (out/t84-ray.js) put those pixels on the RING's bank/decal (pre-existing T47/T30 look,
+  also present in the original as its own corner drift) plus the side chain's receding far end.
+  The ring was left untouched.
+- T84 (s388) ACCEPTED RESIDUAL, diagnosed not fixed: at the grazing frames f454/f455 (elevation
+  sine 0.29-0.32) the skirt/steps/ring bank are all white-on-white and read as wall meeting
+  snow; the original's foot there is a terrain drift whose shape comes from soft shading
+  gradients. Raising the skirt above the bank crest (flat 1.0/1.3, top +0.049) made f454 no
+  better and f444 read as a row of snowballs - REVERTED to the locked 0.65/0.9. A tonal lever
+  (slightly darker/bluer skirt albedo at grazing angles) is the untried knob if anyone reopens
+  it; it risks the f444 brightness that now matches.

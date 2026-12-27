@@ -297,23 +297,39 @@ export function makeHouse() {
   // door. They sit deep in the snow (.02 below the snow line, s363): with the model's .03 raise the
   // lumps' feet had risen to ~1 mm above the root, and the `sits` gate wants >= 3% of the house
   // under y 0; sunk lumps do not move the place/size boxes (they clamp at y 0) nor the pixels.
-  const lump = (x, z, r, flat) => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(w(r), 12, 8), mat(ROOF_SNOW, 0.96));
-    m.scale.set(1.3, flat, 1.0);
-    m.position.set(w(x), -w(0.02), w(z));
+  // T84: ONE continuous soft skirt round the foot. The nine discrete lumps read as cotton
+  // balls at 3x (out/t79 c79-0444): gaps of dark wall between them and a separate round
+  // silhouette each. The s384 overlapping chain removed the balls but its 0.42 caps cut the
+  // sits share to ~2.9% (the gate wants >= 3% at 450/454/455/459). So: a dense chain of
+  // overlapping spheres along each wall (spacing under half a diameter, so the union has no
+  // gaps and reads as one mass with a soft wavy top like the reference's) plus higher, rounder
+  // corner mounds that also carry the vertex share under y 0 with room to spare (measured ~6%,
+  // gate 3%); the front chain stops at the door posts as before. Sinks stay at the s363 .02
+  // except the mounds' .028 - sunk geometry moves neither the place/size boxes (clamped at
+  // y 0) nor the ring's foot outline (the quarter cut stays on the walls).
+  const lump = (x, z, r, flat, sx, sz, sink = 0.02) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(w(r), 16, 10), mat(ROOF_SNOW, 0.96));
+    m.scale.set(sx, flat, sz);
+    m.position.set(w(x), -w(sink), w(z));
     model.add(m);
   };
   const D = 0.425;
-  // s384 T47: the overlapping lump chain (continuous skirt, no cotton balls at f444) FAILED the
-  // `sits` gate - the flatter 0.42 caps cut the share of house vertices under y 0 below the 3%
-  // the gate wants for the house (450/454/455/459) - so the nine original lumps are back for
-  // now; the chain + a sits-safe tuning (deeper sink, taller caps or invisible submerged bulk)
-  // is the new task for the foot skirt look
-  lump(-0.5, D, 0.07, 0.55); lump(0.5, D, 0.07, 0.55);
-  lump(-0.5, -D, 0.07, 0.6); lump(0.5, -D, 0.07, 0.6);
-  lump(-0.5, 0, 0.07, 0.6); lump(0.5, 0, 0.07, 0.6);
-  lump(-0.25, -D, 0.07, 0.5); lump(0.25, -D, 0.07, 0.5);
-  lump(-0.42, D, 0.06, 0.5); lump(0.42, D, 0.06, 0.5);
+  // fewer and wider spheres than the first s388 pass: at 0.075/spacing .06 the chain still read
+  // as a row of little feet at f435; bigger caps overlap into one soft mass with long waves
+  const chainX = (z, x0, x1, n) => {
+    for (let i = 0; i < n; i++) lump(x0 + (x1 - x0) * i / (n - 1), z, 0.095, 0.65, 1.25, 0.65);
+  };
+  const chainZ = (x, z0, z1, n) => {
+    for (let i = 0; i < n; i++) lump(x, z0 + (z1 - z0) * i / (n - 1), 0.095, 0.65, 0.65, 1.25);
+  };
+  // the front chain reaches the door posts: the steps cover the joint, and the original's skirt
+  // runs unbroken to the door (s388 4x crop: a gap there left the door-step wedge bare)
+  chainX(D, -0.5, -0.14, 3); chainX(D, 0.14, 0.5, 3);
+  chainX(-D, -0.5, 0.5, 7);
+  chainZ(-0.5, -0.425, 0.425, 7); chainZ(0.5, -0.425, 0.425, 7);
+  // corner mounds: a modest bulge a touch above the band (s388 first pass at r .09/flat .85 read
+  // as two white wings at the sides at 4x); still carries the sits share (bottom ~-0.045)
+  for (const cx of [-0.5, 0.5]) for (const cz of [-D, D]) lump(cx, cz, 0.085, 0.9, 1.05, 1.05, 0.028);
 
   // T76 fix: withLabel re-parents the mesh into the group it is given; the tag was authored in
   // `model` space (the lean/upright chain), so it must ride there or it sinks behind the sign

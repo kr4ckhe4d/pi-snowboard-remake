@@ -4216,7 +4216,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   Done when: stills at f455 f458 f461 f463 show clean snow there like the original's at 3x and
   `check` passes everything it passed before.
 
-- [ ] **T84 The house foot: nine discrete snow lumps read as cotton balls; the original shows one
+- [x] **T84 The house foot: nine discrete snow lumps read as cotton balls; the original shows one
   continuous soft skirt.** (split out of T47, s384: the lumps proved to be the house model's, not
   the ring's - present with the ring hidden.) The overlapping chain tried in s384 (sphere r 0.07,
   scale (1.3, 0.42, 1.0), sunk -0.02, chains: front x -0.5..-0.16 and 0.16..0.5 n=3, back n=10,
@@ -4231,6 +4231,17 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   colour, is the open knob. Done when: f435/f444/f454/f455 stills and compare S12/S13 show a
   continuous soft white skirt at the house foot like the original's (no cotton balls, no pillars
   up the wall edges), and `check` passes all 69 lines.
+  NOTE session 388 DONE - the nine lumps are now ONE continuous skirt: overlapping sphere chain
+  along all four walls (front n=3+3 stopping at the door posts, back n=7, sides n=7, r 0.095
+  flat 0.65) + four corner mounds (r 0.085 flat 0.9 sink 0.028) that carry the sits share
+  (6.8% at 450/454/455/459, gate 3%); height set by measuring the reference band (0.041 at
+  f444). check 69/69 exit 0 twice (out/check-t84-s388-final.log, -final2.log); compare S12
+  house 0.9% / size 0.94 as baseline. The f444 side "wings" were proven to be the RING's
+  bank/decal + the side chain's receding end (nomound bisect + raycast), not the skirt. LEFT:
+  at the grazing f454/f455 the white-on-white skirt blends into the bank/ground (the original's
+  foot there is a terrain drift with soft shading gradients); raising the skirt over the bank
+  crest was tried and reverted (worse at f444); a tonal lever is the untried knob - logged in
+  decisions.md and the handoff as an accepted residual.
 - [ ] **T85 The snow field's picture-space placement is suspect on the ground.** (found in the T47
   bisect, s384) A render with the ground's field ndc taken from gl_FragCoord instead of vClip moved
   567k pixels at f444 (mean 22/255) - but that wrapper also caught the trackBand/mound/s15fx clones
