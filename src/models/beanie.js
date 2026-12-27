@@ -14,7 +14,9 @@
 //    formula in k, linear light. From hair to hair the brightness varies: crown .75 to 1.50,
 //    pompom .62 to 1.16.
 // Nothing here is new per frame and no material changes per frame: the shells and their
-// materials are built once in makeBeanie.
+// materials are built once in makeBeanie. T99o item 6 adds one exception to the colour: the
+// crown's TONE, a uniform (HAT_TONE below) whose VALUE main.js sets for every frame; the
+// materials themselves stay built once.
 import * as THREE from "three";
 import { TEXTS } from "../labels.js";
 import { withLabel } from "./props.js";
@@ -23,6 +25,11 @@ import { makeRng } from "../rng.js";
 import { toTexture, textCanvas, makeCanvas } from "./canvas.js";
 
 const B = 0.352;
+
+// T99o item 6: the hat's wool TONE - one uniform shared by the crown's surface and its 14 shells,
+// set for every frame in main.js where setBoardStyle is called (f361 1.25 ... f393 .80 and so to
+// the end, straight lines; 1 before f361)
+export const HAT_TONE = { value: 1 };
 
 // the chance depth of each rib (.5 to 1.4 of the given depth), one per rib
 function ribDepths(n, depth, seed) {
@@ -134,17 +141,33 @@ uniform float uHairW;
 uniform float uShell;
 uniform float uShellAlpha;
 uniform float uMode;
+uniform float uTone;
 uniform vec3 uBrim;
 uniform float uA;
 uniform float uB;
 uniform float uP;
 vec3 wool(float k) {
-  // the green of the lit side needs to rise steeply with how much the surface faces the light,
-  // not with k: d is inverted back out of k (k = a + b d^p) so the term can use d^2.5
+  // T99o item 6, crown only: first k = k times TONE; red k, green as now, blue .034 - .012 TONE
+  // plus .10 k
+  if (uMode < 0.5) {
+    k = k * uTone;
+    // the green of the lit side needs to rise steeply with how much the surface faces the light,
+    // not with k: d is inverted back out of k (k = a + b d^p) so the term can use d^2.5
+    float d = pow(clamp((k - uA) / uB, 0.0, 1.0), 1.0 / uP);
+    return vec3(k, 0.002 + 0.045 * pow(d, 2.5) + 0.05 * k * k, 0.034 - 0.012 * uTone + 0.10 * k);
+  }
   float d = pow(clamp((k - uA) / uB, 0.0, 1.0), 1.0 / uP);
-  if (uMode < 0.5) return vec3(k, 0.002 + 0.045 * pow(d, 2.5) + 0.05 * k * k, 0.010 + 0.190 * k);
-  if (uMode < 1.5) return vec3(1.10 * k, 0.90 * k, 0.84 * k);
-  return vec3(1.0, uBrim.y, uBrim.z) * (k * uBrim.x);
+  if (uMode < 1.5) {
+    // T99o: the pompom - red k, green k (.60 + .28 a), blue k (.47 + .45 c), a and c exp falls
+    float a = exp(-max(0.0, k - 0.2) / 0.5);
+    float c = exp(-max(0.0, k - 0.2) / 0.4);
+    return vec3(k, k * (0.60 + 0.28 * a), k * (0.47 + 0.45 * c));
+  }
+  // T99o: the brim with Q = k times its gain: red Q, green Q (.68 + .24 q), blue Q (.50 + .46 q),
+  // q = e to the power of minus max(0, Q - .15) / .25 - cream in the light, mauve in the shade
+  float Q = k * uBrim.x;
+  float q = exp(-max(0.0, Q - 0.15) / 0.25);
+  return vec3(Q, Q * (0.68 + 0.24 * q), Q * (0.50 + 0.46 * q));
 }
 void main() {
   vec2 id = floor(vUv * uCells);
@@ -188,6 +211,8 @@ function woolMaterial(o) {
       uHairW: { value: o.hairW ?? 0.30 },
       uShell: { value: o.shell ?? 0 }, uShellAlpha: { value: o.shellAlpha ?? 0.9 },
       uMode: { value: o.mode },
+      // T99o item 6: the crown's surface and its 14 shells share ONE TONE uniform object
+      uTone: o.toneU || { value: 1 },
       uBrim: { value: new THREE.Vector3(o.gain ?? 1, o.tintG ?? 0.955, o.bK ?? (o.tintG ?? 0.955) * 0.94) },
     },
     vertexShader: VSH, fragmentShader: FSH,
@@ -259,7 +284,7 @@ export function makeBeanie() {
   const crownTex = toTexture(stitchCanvas(40, 26, 73, 0.30, 0.72, 0.15));
   const crownBase = {
     tex: crownTex, light: RED_LIGHT, a: RED_A, b: RED_B, p: RED_P,
-    varLo: 0.75, varHi: 1.50, cells: [200, 72], density: 0.85, curl: 0.5, mode: 0,
+    varLo: 0.75, varHi: 1.50, cells: [200, 72], density: 0.85, curl: 0.5, mode: 0, toneU: HAT_TONE,
   };
   const crown = new THREE.Mesh(TURNED(prof, { sides: 320, rows: 64, rib: ribDepths(40, 0.030, 59) }),
     woolMaterial(crownBase));

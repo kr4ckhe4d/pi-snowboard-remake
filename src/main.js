@@ -29,7 +29,7 @@ import { makeBauble } from "./models/bauble.js";
 import { makeStocking } from "./models/stocking.js";
 import { makeBell } from "./models/bell.js";
 import { makeWreath, makeWreathLoose } from "./models/wreath.js";
-import { makeBeanie } from "./models/beanie.js";
+import { makeBeanie, HAT_TONE } from "./models/beanie.js";
 import { makeHouse } from "./models/house.js";
 import { makeBanner, makeBannerPosts } from "./models/banner.js";
 import { makeRng } from "./rng.js";
@@ -953,6 +953,11 @@ const TRACK_END = trackLinear([
 // T42: the powder's blue shade on the snow: in from f389 to f395, 0.3 of it from f405 to f412,
 // gone at f422
 const POWDER_SHADE = trackLinear([[389, 0], [395, 1], [405, 1], [412, 0.3], [422, 0]]);
+// T99o item 6: the hat's wool TONE (crown only) - f361 1.25 down to f393 .80 and so to the end,
+// straight lines; trackLinear reads 1 before f361, which is what the hat wants there, and the
+// last key holds .80 to the end of the film
+const HAT_TONE_K = trackLinear([[361, 1.25], [366, 1.22], [368, 1.14], [370, 1.0], [372, 0.95],
+  [384, 0.85], [393, 0.8], [1000, 0.8]]);
 // T99e: the rider's shadow strip - 0 at f402, 1 from f406 to f432, 0 again at f437; the shot's
 // two ends carry explicit 0 keys (trackLinear reads 1 outside its keys)
 const RIDER_SHADE = trackLinear([
@@ -1781,6 +1786,8 @@ function applyShot(mod, t) {
   rider.boots.bootR.userData.shaft.scale.y = shaftK;
   // T74 PART 3: the board's deck print by shot and frame (dashes, the lit underside, S15)
   setBoardStyle(rider, mod.id, tf);
+  // T99o item 6: the hat's wool TONE, set for every frame here where setBoardStyle is called
+  HAT_TONE.value = HAT_TONE_K(tf);
   // T91a: the new board of frames 0 to 49 (body2.js). The SEEN board is the one the ground step
   // (below) and the boxes read: the old slab is hidden while a new variant is on, and vice versa.
   {

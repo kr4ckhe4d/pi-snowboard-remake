@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { makeHead2 } from "./head2.js";
 // T91a/b: the finer body of frames 0-49 (body2.js) - the new board, jacket and arms, swapped in
 // by applyShot
-import { makeBoard2, makeJacket2, makeArm2, jacketPaint, makeLeg2, makeBoot2, trouserPaint, ARM, bakedGeo, flatMul, flatMask } from "./body2.js";
+import { makeBoard2, makeJacket2, makeArm2, jacketPaint, makeLeg2, makeBoot2, trouserPaint, ARM, bakedGeo, flatMul, flatMask, invert } from "./body2.js";
 
 const C = {
   // T05b: the finished picture reads these albedos through sun + ACES; the originals of every
@@ -238,6 +238,122 @@ function sectionHalf(w, ht) {
   return pts;
 }
 
+// T99o item 1: the underside's colour in the FINISHED picture, as measured in the original
+// (reference/board-colours.json, read-only; rows [frame, red, green, blue] 0 to 255, straight
+// lines between the rows, the first and the last held). Transcribed here - the page never loads
+// reference/.
+const BOARD_COLOURS = [
+  [50, 112, 8, 48], [77, 114, 8, 50], [77.5, 98, 10, 42], [90, 110, 20, 55], [119, 112, 10, 46],
+  [150, 102, 20, 51], [158, 84, 20, 41], [163, 90, 20, 42], [166, 112, 38, 56], [169, 168, 70, 95],
+  [170, 141, 38, 82], [174, 143, 38, 82], [176, 148, 46, 87], [178, 138, 48, 86], [180, 128, 20, 70],
+  [196, 117, 6, 45], [198, 140, 20, 64], [200, 142, 52, 78], [204, 100, 27, 60], [211, 110, 10, 48],
+  [212, 131, 20, 66], [239, 131, 6, 50], [240, 112, 10, 46], [272, 130, 14, 64], [273, 110, 10, 60],
+  [286, 103, 2, 46], [294, 86, 0, 36], [300, 82, 24, 48], [309, 110, 12, 60], [327, 134, 24, 68],
+  [330, 126, 18, 60], [333, 115, 4, 48], [339, 104, 28, 57], [344, 150, 52, 72], [347, 112, 42, 63],
+  [349, 152, 57, 76], [351, 175, 60, 80], [353, 134, 48, 58], [356, 145, 44, 66], [358, 156, 45, 62],
+  [360, 189, 64, 78], [361, 165, 70, 82], [372, 115, 28, 58], [392, 110, 28, 57], [393, 109, 24, 50],
+  [405, 105, 32, 59], [426, 100, 18, 56], [454, 98, 16, 53], [455, 110, 22, 52], [463, 95, 6, 42],
+  [464, 101, 18, 43], [477, 138, 16, 63], [487, 152, 20, 70], [488, 118, 6, 44], [500, 105, 18, 48],
+  [504, 118, 28, 62], [507, 135, 55, 83], [510, 142, 62, 85], [513, 130, 50, 80], [516, 150, 77, 100],
+  [525, 150, 77, 100],
+];
+// the underside colour of frame tf: straight lines between the rows, the ends held
+function boardColourRow(tf) {
+  const R = BOARD_COLOURS;
+  if (tf <= R[0][0]) return [R[0][1], R[0][2], R[0][3]];
+  for (let i = 1; i < R.length; i++) {
+    if (tf <= R[i][0]) {
+      const a = R[i - 1], b = R[i], w = (tf - a[0]) / (b[0] - a[0]);
+      return [a[1] + (b[1] - a[1]) * w, a[2] + (b[2] - a[2]) * w, a[3] + (b[3] - a[3]) * w];
+    }
+  }
+  const l = R[R.length - 1];
+  return [l[1], l[2], l[3]];
+}
+
+// T99o item 2: the underside's picture - a float map without a colour space, 512 square, linear
+// filter, the same u and v as the board (half float: linear filtering of 32F needs an extension,
+// 16F is core in WebGL2). It multiplies the underside's colour: with x the distance from the
+// board's middle along its length (0 to .44), t = 1 up to x .16 falling smoothly to 0 at x .40,
+// factor = tip + (1 - tip) t; tip = (.92, .35, .70) as a rule and (1.7, .9, 1.45) in frames 150
+// to 164 and 273 to 311, where the tips are the brighter part. The s15 variant carries the
+// underside's two flakes.
+const PIC_N = 512;
+const PIC_TIP = { base: [0.92, 0.35, 0.7], bright: [1.7, 0.9, 1.45], s15: [0.92, 0.35, 0.7] };
+const picCache = {};
+function pictureTex(variant) {
+  if (!picCache[variant]) picCache[variant] = buildPicture(variant);
+  return picCache[variant];
+}
+const picSS = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+// one slim flake's coverage in model units around the middle: six arms to r, half width .05 to
+// .11 of the radius with a soft edge, two twigs at each arm from .50 to (.72, .22 to each side)
+function flakeCov(dx, dz, r) {
+  if (dx * dx + dz * dz > (r * 1.4) * (r * 1.4)) return 0;
+  let cov = 0;
+  const k = Math.round(Math.atan2(dz, dx) / (Math.PI / 3));
+  const aa = k * (Math.PI / 3), ca = Math.cos(aa), sa = Math.sin(aa);
+  const along = dx * ca + dz * sa, perp = Math.abs(-dx * sa + dz * ca);
+  if (along > -0.02 * r && along <= r) {
+    const hw = r * (0.05 + 0.06 * Math.max(0, along) / r);
+    cov = Math.max(cov, 1 - picSS(hw * 0.75, hw * 1.45, perp));
+  }
+  const seg = (ax, az, bx, bz) => {
+    const vx = bx - ax, vz = bz - az, wx = dx - ax, wz = dz - az;
+    const h = Math.min(1, Math.max(0, (wx * vx + wz * vz) / (vx * vx + vz * vz)));
+    return Math.hypot(wx - h * vx, wz - h * vz);
+  };
+  for (const s of [1, -1]) {
+    const d = seg(0.5 * r * ca, 0.5 * r * sa,
+      0.72 * r * ca - 0.22 * r * s * sa, 0.72 * r * sa + 0.22 * r * s * ca);
+    const hw = 0.06 * r;
+    cov = Math.max(cov, 1 - picSS(hw * 0.75, hw * 1.45, d));
+  }
+  return cov;
+}
+function buildPicture(variant) {
+  const tip = PIC_TIP[variant];
+  // the s15 flakes' factor: invert(214,150,172) divided by invert(142,62,85)
+  let flakeF = null;
+  if (variant === "s15") {
+    const a = invert([214, 150, 172]), b = invert([142, 62, 85]);
+    flakeF = [a[0] / b[0], a[1] / b[1], a[2] / b[2]];
+  }
+  const data = new Uint16Array(PIC_N * PIC_N * 4);
+  for (let j = 0; j < PIC_N; j++) {
+    const v = (j + 0.5) / PIC_N;
+    // the underside's z at this v: the bottom band maps z +-0.1161 onto it, as the canvas did
+    const z = (7 / 44 - v) * (0.2322 * 22 / 7);
+    for (let i = 0; i < PIC_N; i++) {
+      const u = (i + 0.5) / PIC_N;
+      const xs = (u - 0.5) * 0.88;
+      const t = 1 - picSS(0.16, 0.4, Math.abs(xs));
+      let f0 = tip[0] + (1 - tip[0]) * t, f1 = tip[1] + (1 - tip[1]) * t, f2 = tip[2] + (1 - tip[2]) * t;
+      if (flakeF) {
+        const cov = flakeCov(Math.abs(xs) - 0.35, z, 0.042);
+        if (cov > 0) {
+          f0 += (flakeF[0] - f0) * cov; f1 += (flakeF[1] - f1) * cov; f2 += (flakeF[2] - f2) * cov;
+        }
+      }
+      const o = (j * PIC_N + i) * 4;
+      data[o] = THREE.DataUtils.toHalfFloat(f0);
+      data[o + 1] = THREE.DataUtils.toHalfFloat(f1);
+      data[o + 2] = THREE.DataUtils.toHalfFloat(f2);
+      data[o + 3] = THREE.DataUtils.toHalfFloat(1);
+    }
+  }
+  const tex = new THREE.DataTexture(data, PIC_N, PIC_N, THREE.RGBAFormat, THREE.HalfFloatType);
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  return tex;
+}
+// T99o item 3: the wall's HIGH colour, (226,152,139) through invert - the same every frame
+const WALL_HIGH = invert([226, 152, 139]);
+const WALL_HIGH_COL = new THREE.Color().setRGB(...WALL_HIGH);
+
 function makeBoard() {
   const group = new THREE.Group();
   const N = 110, M = 23;                       // 111 rings, 22 places + the seam vertex
@@ -266,11 +382,15 @@ function makeBoard() {
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx);
-  g.addGroup(0, 8 * N * 6, 0);                 // bottom + right corner: paint
-  g.addGroup(8 * N * 6, 2 * N * 6, 1);         // right rim: the side wall
-  g.addGroup(10 * N * 6, 9 * N * 6, 0);        // top + corners: paint
-  g.addGroup(19 * N * 6, 2 * N * 6, 1);        // left rim: the side wall
-  g.addGroup(21 * N * 6, 1 * N * 6, 0);        // left corner: paint
+  // T99o item 1: the underside is painted, not lit - strips 0 to 7 (the flat bottom and its
+  // corner), 8 (the lower half of one rim), 20 (the lower half of the other rim) and 21 (the
+  // other corner) take the third material; strips 10 to 18 keep the paint and 9 and 19 (the
+  // upper halves of the rims) keep the side wall's material
+  g.addGroup(0, 9 * N * 6, 2);                  // underside: bottom + corner + lower right rim
+  g.addGroup(9 * N * 6, 1 * N * 6, 1);          // strip 9: upper right rim - the side wall
+  g.addGroup(10 * N * 6, 9 * N * 6, 0);         // strips 10 to 18: top + corners - paint
+  g.addGroup(19 * N * 6, 1 * N * 6, 1);         // strip 19: upper left rim - the side wall
+  g.addGroup(20 * N * 6, 2 * N * 6, 2);         // strips 20 to 21: lower left rim + corner
   g.computeVertexNormals();
   // the seam: one normal on both points of it (the 23rd duplicates the 1st)
   const nrm = g.getAttribute("normal");
@@ -281,21 +401,40 @@ function makeBoard() {
     nrm.setXYZ(b, nx, ny, nz);
   }
   // T77 PART 1: the paint is a physical material (roughness .55, reflections .30, fill #560435
-  // at .016, no albedo cut) and the side wall is a material of its own (#a87070, rough .6,
-  // reflections .3, fillT .07, no cut). The canvas carries the crimson (per shot) and the prints.
+  // at .016, no albedo cut). The canvas carries the crimson (per shot) and the prints.
   const paint = new THREE.MeshPhysicalMaterial({ map: boardVariantTex("base#4c0433"), roughness: 0.55, specularIntensity: 0.30 });
   paint.userData.paint = true;
   paint.userData.fillT = 0.016;
   paint.userData.fillCol = "#560435";
   paint.userData.noCut = true;
-  const wall = new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.6, specularIntensity: 0.3 });
-  // T95b: the side wall carries the same picture as the deck (crimson below, the pale line in the
-  // two bands of strips 9/19), shade fill .045 (was #a87070, .07)
+  // T99o item 3: the side wall is UNLIT now - a MeshBasicMaterial without a picture and without
+  // fog (was the physical wall of T95b carrying the deck's picture and its pale line bands, which
+  // the canvas no longer feeds); setBoardStyle writes its LOW per frame and the mesh's
+  // onBeforeRender below mixes LOW + (HIGH - LOW) t by the camera's height in the board's space
+  const wall = new THREE.MeshBasicMaterial({ color: WALL_HIGH_COL.clone(), fog: false });
   wall.userData.wall = true;
-  wall.userData.fillT = 0.045;
-  wall.userData.noCut = true;
-  const m = new THREE.Mesh(g, [paint, wall]);
+  // T99o item 1: the underside is UNLIT too - its colour is the original's measured underside
+  // through invert and its picture (item 2) multiplies it
+  const under = new THREE.MeshBasicMaterial({
+    map: pictureTex("base"), color: new THREE.Color().setRGB(...invert(BOARD_COLOURS[0].slice(1))), fog: false,
+  });
+  under.userData.under = true;
+  const m = new THREE.Mesh(g, [paint, wall, under]);
   m.position.y = 0.0375;                       // the deck's top at .047 in the board's space
+  m.userData.low = new THREE.Color().setRGB(...invert(BOARD_COLOURS[0].slice(1)));
+  m.userData.s15 = false;
+  // T99o item 3: three.js calls this once per material group; on the wall's groups it takes the
+  // camera's place in the board's own space, makes its length 1, and t = (y + .05) / .2 kept
+  // between 0 and 1 mixes LOW and HIGH (always HIGH in S15)
+  const _bcv = new THREE.Vector3();
+  m.onBeforeRender = (renderer, scene, camera, geometry, material) => {
+    if (material !== wall) return;
+    _bcv.copy(camera.position);
+    m.worldToLocal(_bcv);
+    _bcv.normalize();
+    const t = m.userData.s15 ? 1 : Math.min(1, Math.max(0, (_bcv.y + 0.05) / 0.2));
+    wall.color.lerpColors(m.userData.low, WALL_HIGH_COL, t);
+  };
   group.add(m);
   group.userData.mesh = m;
   return group;
@@ -305,18 +444,24 @@ function makeBoard() {
 // change by shot and frame (dashes in S05/S10/S11/S12/S14/S15, no big flakes in S12 from f418,
 // an S15 underside flake); the crimson by shot. No lit underside any more.
 const BOARD_VARIANTS = {
-  base: { bigFlakes: 4, smallFlakes: 4, dashes: false, underFlakes: false },
-  dash: { bigFlakes: 4, smallFlakes: 4, dashes: true, underFlakes: false },
-  nodes: { bigFlakes: 0, smallFlakes: 4, dashes: true, underFlakes: false },
-  s15: { bigFlakes: 4, smallFlakes: 4, dashes: true, underFlakes: true },
+  base: { bigFlakes: 4, smallFlakes: 4, dashes: false },
+  dash: { bigFlakes: 4, smallFlakes: 4, dashes: true },
+  nodes: { bigFlakes: 0, smallFlakes: 4, dashes: true },
+  s15: { bigFlakes: 4, smallFlakes: 4, dashes: true },
   // T95b: the tip print of scene 11 (all) and scene 14
   tip: { tip: true },
+  // T99o: powder on the deck is a variant of the pictures base and tip (setBoardStyle adds the
+  // flag per shot and frame); the underside's flakes moved to the picture texture (item 2)
 };
 const boardTexCache = {};
 function boardVariantTex(name) {
   if (!boardTexCache[name]) {
-    const h = name.lastIndexOf("#");
-    boardTexCache[name] = boardTexture(BOARD_VARIANTS[name.slice(0, h)], name.slice(h));
+    const h = name.indexOf("#");
+    const rest = name.slice(h + 1);                 // "4c0433" or "4c0433#pw"
+    const q = rest.indexOf("#");
+    const crimson = "#" + (q < 0 ? rest : rest.slice(0, q));
+    const base = BOARD_VARIANTS[name.slice(0, h)];
+    boardTexCache[name] = boardTexture(q < 0 ? base : { ...base, powder: true }, crimson);
   }
   return boardTexCache[name];
 }
@@ -324,6 +469,11 @@ function boardVariantTex(name) {
 export function setBoardStyle(rider, id, tf) {
   const mesh = rider.board.userData.mesh;
   if (!mesh) return;
+  const mats = [].concat(mesh.material);
+  const under = mats.find(m => m && m.userData.under);
+  const wall = mats.find(m => m && m.userData.wall);
+  const paint = mats.find(m => m && m.userData.paint);
+  if (!under || !wall) return;                    // the gates' ink material is in place
   let style = "base";
   if (id === "S15") style = "s15";
   else if (id === "S12") style = tf >= 418 ? "nodes" : "dash";
@@ -331,46 +481,59 @@ export function setBoardStyle(rider, id, tf) {
   // T95b: the tip print in all of scene 11 and in scene 14
   else if (id === "S11" || id === "S14") style = "tip";
   else if (id === "S10") style = tf >= 346 ? "dash" : "base";
+  // T99o item 4: the deck's reds per shot and frame; the other scenes stay
   let crimson = "#4c0433";
-  if (id === "S03") crimson = "#330329";
-  else if (id === "S05") crimson = "#44042f";
+  if (id === "S03") crimson = "#3f0a21";
+  else if (id === "S05") crimson = "#530424";
   else if (id === "S06") crimson = tf < 148 ? "#32032a" : "#4c0433";
+  else if (id === "S07" || id === "S08") crimson = "#5f0c37";
   else if (id === "S09") crimson = "#40042f";
-  else if (id === "S11") crimson = "#2f0327";
+  else if (id === "S10") crimson = tf >= 349 - 1e-6 ? "#703a40" : "#4c0433";
+  else if (id === "S11") crimson = tf < 365 - 1e-6 ? "#642c34" : tf < 369 - 1e-6 ? "#48162c" : "#3a0a26";
+  // T99o item 5: powder on the deck in S03 from f57, S08 up to f231 and S11 from f365
+  const powder = (id === "S03" && tf >= 57 - 1e-6) || (id === "S08" && tf <= 231 + 1e-6) ||
+    (id === "S11" && tf >= 365 - 1e-6);
+  // T99o item 1: the underside's colour - the original's measured row through invert, set as a
+  // linear colour; the wall's LOW is .72 of the row plus .28 of (226,150,140), through invert
+  const row = boardColourRow(tf);
+  const lin = invert(row);
+  under.color.setRGB(lin[0], lin[1], lin[2]);
+  const lo = invert([0.72 * row[0] + 0.28 * 226, 0.72 * row[1] + 0.28 * 150, 0.72 * row[2] + 0.28 * 140]);
+  mesh.userData.low.setRGB(lo[0], lo[1], lo[2]);
+  mesh.userData.s15 = id === "S15";
+  // T99o item 2: the picture - the bright tips in frames 150 to 164 and 273 to 311, the flakes
+  // in S15
+  const pic = id === "S15" ? "s15"
+    : (tf >= 150 - 1e-6 && tf <= 164 + 1e-6) || (tf >= 273 - 1e-6 && tf <= 311 + 1e-6) ? "bright" : "base";
+  const ptex = pictureTex(pic);
+  if (under.map !== ptex) { under.map = ptex; under.needsUpdate = true; }
   // the gates temporarily swap the mesh's material for a single ink one; only the paint slot
   // carries the picture
-  const paint = [].concat(mesh.material).find(m => m && m.userData.paint);
   if (!paint) return;
-  const tex = boardVariantTex(style + crimson);
+  const tex = boardVariantTex(style + crimson + (powder ? "#pw" : ""));
   if (paint.map !== tex) { paint.map = tex; paint.needsUpdate = true; }
-  // T95b: the side wall reads the same picture (its pale line bands live in it)
-  const wall = [].concat(mesh.material).find(m => m && m.userData.wall);
-  if (wall && wall.map !== tex) { wall.map = tex; wall.needsUpdate = true; }
 }
 
-// T77 PART 1 / T95b: the deck's canvas, twice as fine (1024 by 512). The base fill is the shot's
-// crimson; the side wall's pale line lies only in the two bands 9.2-10 and 19-19.8 of the 22
-// strips (#8e5656), the rest of the wall is the crimson like the paint; the snowflakes are slim
-// six-armed stars with twigs, #d9cfd8, not fat petals; three white dashes across at each boot's
-// outer side only where the variant asks; S15 carries a flake on the plain underside at either
-// end; the tip variant (scene 11 and 14) carries the tip print.
+// T77 PART 1 / T95b / T99o: the deck's canvas, twice as fine (1024 by 512). The base fill is the
+// shot's crimson (T99o item 4's reds per shot and frame); the snowflakes are slim six-armed stars
+// with twigs, #d9cfd8, not fat petals; three white dashes across at each boot's outer side only
+// where the variant asks; the tip variant (scene 11 and 14) carries the tip print; T99o item 5's
+// powder wash lies over the deck's band where the variant asks. The side wall no longer samples
+// this canvas (T99o item 3: an unlit material of its own) and neither does the underside (item 1:
+// its picture is pictureTex), so the canvas's wall bands and bottom band are never seen.
 function boardTexture(opts, crimson) {
   const cv = document.createElement("canvas");
   cv.width = 1024; cv.height = 512;
   const cx = cv.getContext("2d");
   cx.fillStyle = crimson; cx.fillRect(0, 0, 1024, 512);
-  // T95b: the pale line on the UPPER half of the side wall only
-  cx.fillStyle = "#8e5656";
-  cx.fillRect(0, (9.2 / 22) * 512, 1024, (0.8 / 22) * 512);
-  cx.fillRect(0, (19 / 22) * 512, 1024, (0.8 / 22) * 512);
+  // T99o: the pale line of the side wall used to lie in the two bands 9.2-10 and 19-19.8 of the
+  // 22 strips here; the wall is an unlit material of its own now (item 3), so the bands are gone
   const topY = (11 / 22) * 512, topH = (7 / 22) * 512;
   // an explicit x/z -> px transform so the prints read round on the deck: PX px per unit of
   // length (1024 over 0.88), and the top band maps z +0.1161..-0.1161 onto topH px -> PZ
   const PX = 1024 / 0.88, PZ = topH / (1.72 * 0.1161);
   const px = x => (x + 0.44) * PX;
   const pz = z => topY + (0.1161 - z) * PZ;
-  const botH = (7 / 22) * 512;
-  const pzBot = Z => botH * 0.5 + (0 - Z) * (botH / 0.2322);
   // T95b: one slim flake - six arms from the middle to a blunt end (half width at most .10 of its
   // length, the line .075 of it), two twigs at each arm from .50 of its length outwards to (.72,
   // .22 to each side). Drawn point by point in pixels so the width stays round on the deck's x/z
@@ -431,9 +594,24 @@ function boardTexture(opts, crimson) {
       dashes([0.238, 0.255, 0.272], 0.0075);
     }
   }
-  // the underside: plain crimson; a flake at either end in S15.
-  // The bottom band is canvas rows 0..(7/22)*512 with flipY false
-  if (opts.underFlakes) { slimFlake(-0.35, 0, 0.040, pzBot); slimFlake(0.35, 0, 0.040, pzBot); }
+  // T99o item 2: the underside's flakes are no longer painted here - the underside is an unlit
+  // material whose picture (pictureTex) carries them, and the canvas's bottom band is never
+  // sampled any more
+  // T99o item 5: powder on the deck - after the prints, a wash over the deck's band of the
+  // picture only, colour (217,207,216), opacity .42 at x -.44, .10 at -.18, .06 at .20, .22 at
+  // .44, straight between
+  if (opts.powder) {
+    const PW = [-0.44, -0.18, 0.2, 0.44], PO = [0.42, 0.1, 0.06, 0.22];
+    for (let i = 0; i < 1024; i++) {
+      const x = ((i + 0.5) / 1024) * 0.88 - 0.44;
+      let o = PO[0];
+      if (x > PW[0] && x < PW[3]) {
+        for (let q = 1; q < 4; q++) if (x <= PW[q]) { o = PO[q - 1] + (PO[q] - PO[q - 1]) * (x - PW[q - 1]) / (PW[q] - PW[q - 1]); break; }
+      }
+      cx.fillStyle = `rgba(217,207,216,${o.toFixed(3)})`;
+      cx.fillRect(i, topY, 1, topH);
+    }
+  }
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;

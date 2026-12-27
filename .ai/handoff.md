@@ -1,41 +1,90 @@
 # Handoff
 
-## Current state (session 467 end)
+## Current state (session 468 end)
 
-**T99n is [x] DONE: the falling flakes are specks now. src/snow.js caps the flake point size at
-4.0 px - `gl_PointSize = min(4.0, 0.022 * 2095.0 / -mv.z)` - instead of the old min(26.0, ...):
-0.022*2095/z is already below 4 px past 11.5 m, so min() is continuous there and the far speck
-field keeps its EXACT look while the 3-6 m discs (7.7-15.4 px) and the 6-11.5 m mid dots (4-7.7 px)
-become 4 px specks. The fragment falloff (smoothstep(0.5,0.15,d)) turns a 4 px point into a ~2-3 px
-soft speck, the original's family. Measured with out/t99n-flakes.py (15x15-box background, thr 4,
-blob bbox): the f424 flake at (278,750) went 6x6 -> 4x4 bbox, the f436 dots (34,666)/(12,803)
-5x5 -> 4x4; the 4x stacked crops (out/t99n-crop.py, original above mine) show specks, not discs;
-the full f424/f436 frames and the f455 crops were looked at with the read tool; S01 and S10 compare
-sheets (out/cmp-t99n-s01.log / -s10.log) show the same speck family, no discs, colours unchanged.
-The gate-line diff of out/check-t99n.log against the s466 baseline (out/check-t99m.log) is EMPTY:
-spray still 3/20 at exactly f345/f512/f514, snow texture x1.34, colour 4.5/11.2, seen/touch/behind
-identical. check 69/69 exit 0. T99n ticked with a NOTE; s467 line in .ai/decisions.md; working tree
-clean at commit time. The 7-9 px blobs left of f455 are the GLINTS (uncapped snow sparkles, a
-separate system) and the original shows 7-9 px sparkles of the same size in the same region, so
-that family matches - not part of T99n. Remaining unchecked tasks: T99o, T99p, T22.**
+**T99o is [~] PARTIAL: all seven items are TYPED and smoke-verified; the look half is a third done.**
+What landed (commit after this handoff):
+- src/models/capybara.js: BOARD_COLOURS (the 61 rows of reference/board-colours.json transcribed;
+  boardColourRow interpolates, ends held); the picture (PIC_N 512, picSS, flakeCov, buildPicture,
+  pictureTex with picCache for base/bright/s15, HALF-float Uint16Array DataTexture, NoColorSpace,
+  LinearFilter); WALL_HIGH = invert([226,152,139]) constant; makeBoard's groups now
+  0-8:mat2 (under) / 9:mat1 (wall) / 10-18:mat0 (paint) / 19:mat1 / 20-21:mat2 with the material
+  array [paint, wall, under] (wall and under are MeshBasicMaterial, fog false); the mesh's
+  onBeforeRender writes wall.color = lerp(low, WALL_HIGH, t), t = clamp((ny+.05)/.2) of the
+  normalized camera in board space, t=1 in S15; setBoardStyle rewritten (item 4 deck reds incl.
+  S07/S08 #5f0c37, S10 f349+ #703a40, S11 three windows; item 5 powder windows S03 f57+ / S08
+  <=f231 / S11 f365+; the underside row through invert; the wall LOW; the picture variant with
+  +-1e-6 windows 150-164 and 273-311); boardVariantTex parses "style#crimson[#pw]"; boardTexture
+  lost the wall bands, the bottom band print and pzBot and gained the powder wash (1024 column
+  fillRects over the deck band, rgba(217,207,216,o), o piecewise -.44:.42 -.18:.10 .20:.06 .44:.22).
+- src/models/beanie.js: export HAT_TONE = {value:1}; uTone uniform (o.toneU shared); wool(): crown
+  k*=uTone then red k, green as now, blue .034-.012*uTone+.10*k; pompom red k, green k(.60+.28a),
+  blue k(.47+.45c) with a/c the exp falls; brim Q=k*uBrim.x, red Q, green Q(.68+.24q), blue
+  Q(.50+.46q), q=exp(-max(0,Q-.15)/.25); crownBase carries toneU: HAT_TONE (its 14 shells inherit
+  it through the fuzz spread).
+- src/main.js: import HAT_TONE; HAT_TONE_K = trackLinear([[361,1.25],[366,1.22],[368,1.14],
+  [370,1.0],[372,0.95],[384,0.85],[393,0.8],[1000,0.8]]); HAT_TONE.value set next to the
+  setBoardStyle call.
+- scripts/make-plumesdata.mjs: T99o overlay replaces the S11 "ridge along the edge" last four rows
+  ([378,470,788,94,10,.95,.34],[384,468,790,80,11,.9,.4],[391,464,789,70,11,.8,.44],
+  [392.9,464,789,70,11,.75,.44]); src/plumesdata.js regenerated (one line).
+Verified: node --check all touched files; the page seeks f60/169/372/507 clean; the probe below;
+check 69/69 exit 0 (out/check-t99o.log) with the gate-line diff against the session baseline
+(out/check-t99o-base.log) EMPTY. Probe numbers: groups "0-9:m2 9-10:m1 10-19:m0 19-20:m1 20-22:m2";
+f169 under.color (0.232,0.0629,0.0894) = invert(168,70,95); f169 wall = low (camera below the
+board, underside shown); map 512x512 Uint16Array colorSpace "" minFilter LinearFilter; TONE
+1.24998@361 / 0.94998@372. Four done-when sheets looked at (board 060/169/507, hat 372, all 3x
+stacked original-above + the 4x crops out/t99n-crop-169-190-580.jpg and -060-340-660.jpg): the
+f169 underside centre pixel (168,74,97) vs the row (168,70,95); the S15 flake at the right end and
+the salmon rim line (always HIGH in S15) both land; the hat reads crimson crown / cream brim /
+white pompom. The 3x sheets lie about tone (s407) - the f60 mask means (mine deck (166,68,104) vs
+ref (151,59,93), tan-ish rim mine (194,171,147) vs ref (171,139,130)) are the open judgement.
 
 ## Next step (in order)
 
-1. **T99o** in its OWN session (the board's painted underside + picture, the light line on the rim,
-   the deck reds, the powder washes, the hat's wool TONE/brim/pompom, the S11 ridge rows): the task
-   text at tasks.md line ~5208 carries the measured numbers; reference/board-colours.json is
-   READ-ONLY; the board lives in src/models/capybara.js (makeBoard, boardTexture, setBoardStyle,
-   22-strip cross-section). Done when: board-box + 25 px pairs at 27 frames and hat-box pairs at 7
-   frames; check 69/69. Look at the sheets beside the original at FULL resolution before judging
-   tones (s407: 3x LANCZOS sheets lie about small parts).
-2. **T99p** (the background trees' feet: dark uneven trunks + soft shade on the snow in scenes 3-15;
-   the far presents f170-f179 during the first jump); done-when per the task text; check 69/69.
-   The trees are src/background.js + scripts/gen-background2.mjs (regenerates src/background-data2.js).
+1. **Finish T99o's look half** (the task is [~]): look at the REMAINING done-when sheets with the
+   read tool - board: 52 72 77 128 158 172 176 180 198 222 262 290 330 351 357 360 372 384 392
+   470 480 500 510 513 (out/t99o-board-NNN.jpg) and hat: 364 366 370 384 392 405
+   (out/t99o-hat-NNN.jpg); regenerate with `python3 out/t99o-sheet.py board ...` / `hat ...` if
+   stills change. Judge tone at FULL resolution (4x crops via out/t99n-crop.py; mask-scan rows for
+   the red-dominant run, never fractional box points - they miss between the films). Fix only
+   GROSS mismatches (wrong picture variant, missing flake, missing rim line, wrong deck-red
+   window); the spec's rows/picture/wall formulas are the contract and were tried out by its
+   author - do not re-tune them by eye. Then `node tools/film.mjs check` (69/69, expect the gate
+   diff empty as at s468), tick T99o [x] with a NOTE, and move to T99p.
+2. **T99p** in its OWN session (the background trees' feet: dark uneven trunks + soft shade on the
+   snow in scenes 3-15; the far presents f170-f179 during the first jump); done-when per the task
+   text at tasks.md; check 69/69. The trees are src/background.js + src/models/tree.js +
+   scripts/gen-background2.mjs; the far presents are src/shots/s07.js scenery + s06.js.
+   NOTE: a commit 0dcc9bc ("Add T99q ...", added from outside the loop mid-s468) put a T99q task
+   in tasks.md - read it there before T22; it is NOT this handoff's plan.
 3. **T22** final review last (README, credits, render --samples 48 --side, every acceptance check,
    then goal_complete).
 
 ## Carry-forward gotchas (still apply)
 
+- **s468: the board mesh's material array is [paint, wall, under] and the groups are strips
+  0-8 -> under, 9 -> wall, 10-18 -> paint, 19 -> wall, 20-21 -> under. setBoardStyle returns early
+  when the gates swap in the single ink material (no userData.under/wall). The wall's colour is
+  written in the mesh's onBeforeRender when material === wall (it fires once per group, twice per
+  frame, idempotent); do NOT move that colour into setBoardStyle (the camera is only known at
+  render time).**
+- **s468: the underside picture is a HALF-float DataTexture (Uint16Array, RGBAFormat, NoColorSpace,
+  LinearFilter, 512 square, cached per variant in picCache; bright = frames 150-164 and 273-311
+  with +-1e-6). Do NOT switch it to FloatType: linear filtering of 32F needs
+  OES_texture_float_linear, 16F is core; the factors 0.35..1.7 fit half float.**
+- **s468: boardVariantTex's cache key is "style#crimson" or "style#crimson#pw" (the crimson keeps
+  its leading #; powder is the #pw suffix). The canvas's wall bands (9.2-10, 19-19.8), the bottom
+  band print and pzBot are GONE - the underside and the wall are unlit materials and never sample
+  those rows; do not re-add them.**
+- **s468: HAT_TONE is ONE shared uniform object (beanie.js export); main.js sets its .value per
+  frame from HAT_TONE_K (trackLinear with the sentinel key [1000,0.8] - trackLinear returns 1
+  OUTSIDE its keys (s448), which is what the hat wants before f361). The crown's base and its 14
+  shells share it through crownBase.toneU; the brim's and pompom's materials get a fresh
+  {value:1}.**
+- **s468: probing board colours: fractional points inside the keys box miss between the two films
+  (the boards sit a few px apart); scan rows of the box for the red-dominant run
+  (r > g+35 and r > bl+15) and compare means, or probe the underside centre against invert(row).**
 - **s467: the flake point size is capped at 4.0 px in src/snow.js and min() is continuous at
   11.5 m; do NOT bring back a 26 px cap or switch to a smaller world-size constant - sub-pixel
   points past ~15 m wipe the far speck field and remove white fields (forbidden). The 7-9 px
@@ -65,7 +114,8 @@ that family matches - not part of T99n. Remaining unchecked tasks: T99o, T99p, T
   on purpose (s412).**
 - **s461: plumesdata.js is GENERATED - in-place row edits go in an overlay block in
   scripts/make-plumesdata.mjs BEFORE `const j =`; new rows ALWAYS go at the END (uSeed =
-  3.7 + idx * 11.13). T99j's overlay re-types the six pre-346 frames of S10 "burst, on the snow".**
+  3.7 + idx * 11.13). T99j's overlay re-types the six pre-346 frames of S10 "burst, on the snow";
+  T99o's re-types the S11 ridge's last four rows in place.**
 - **s461: the S02 grains are now .9-1.8 px radius (src/snow.js grad) and the fifth SHADE_BLOBS.S02
   oval is the blue shade under the whole board; the grains read SHADE_BLOBS.S02 as uniforms, so
   the two changes couple. S01 now has an SKIN row (K .45, comb .5, clump .09) - S01/S02/S16/S17
@@ -73,7 +123,8 @@ that family matches - not part of T99n. Remaining unchecked tasks: T99o, T99p, T
 - **s460: the S12 stills 0424-0454 in shots/still/ are POST-solve-snow; the S13 stills 0455-0463
   and all sheets/zooms predate it but SNOW_ONLY=S12 keeps the other shots' field entries, so they
   are still valid. Re-render anything you judge after a solve-snow run. The 21 T99j stills
-  (0003-0342 subset) were rendered AFTER the T99j code change.**
+  (0003-0342 subset) were rendered AFTER the T99j code change. The 31 T99o done-when stills
+  (0052-0513 subset) are at 12 SAMPLES (s468) - re-render at 48 for tone judgement.**
 - **s459: the strip end fades live in thingShadeB.z (end fade, metres) / .w (start ramp, metres,
   > 0 only for the ninth strip = the rider's body); the loop cuts at t > 1 (no tail past B).
   The ninth strip's A/B/k are written per frame in main.js next to the rider's (slot 7). The
@@ -207,6 +258,14 @@ that family matches - not part of T99n. Remaining unchecked tasks: T99o, T99p, T
 
 ## Residuals accepted, not tasks
 
+- s468 -> T99o partial, first look: (a) the original's underside carries its own rim highlight and
+  soft spatial gradient (f169 left-q (179,86,117) vs centre (140,54,82)) that the unlit spec model
+  does not reproduce - my underside hits the spec row at the pixel; (b) at f60 my deck reads ~+15
+  brighter in the red-mask mean and my rim line is pinker/thicker than the original's tan line -
+  family right, magnitude to judge at full res; (c) the hat's brim reads tan-cream where the
+  original's is whiter cream (the spec's Q formula is the contract); (d) the beanie tag's text
+  reads dark maroon on mine vs dark brown on the original (pre-existing, T99d family, out of
+  T99o's scope).
 - s467 -> T99n done: (a) the near specks read brighter on snow (+25..+80 peak) than the original's
   faintest specks (+6..+10) - the task scoped the fix to the size law, not the flake alpha;
   (b) the remake's flake density in the sky reads a touch sparser than the original's at S10
@@ -221,24 +280,13 @@ that family matches - not part of T99n. Remaining unchecked tasks: T99o, T99p, T
   thin lines (the spec's own .09/.05 brightness over the .0045-wide ridge); (b) the sole's 19 dark
   bars read finer than the original's chunkier lugs; (c) the strap/buckle family and the trouser
   fold family as before.
-- s464 -> T85 done: no new residuals; the three crops read exactly as the s460/s461 NOTEs claimed.
-- s463 -> T83 done: no new residuals; the four crops read exactly as the s460/s461 NOTEs claimed.
 - s462 -> T99j done: (a) S04 f78/f90 and S07 f211 the shade under the board is softer and thinner
   than the original's mauve band (the touch gate's six missing dark lines, the task's own
   try-out count); (b) the wreath's needles read spikier and brighter than the original's soft
   masses and its bows flatter (model family, pre-existing); (c) f40 the remake's snow grains read
   a shade rounder than the original's specks (near-flake disc family = T99n, now capped).
-- s461 -> T99j partial, look residuals judged at 3x: (a) S02 f32/f48 keep round white dots on the
-  sole/deck junction and on the defocused foreground snow (plume crumbs + grains); the original's
-  kicked-up snow sits in the same places but irregular - not on the tan rim, so the Done-when
-  clause holds; (b) S04 f84 / S07 f204 the shade under the board is softer and thinner than the
-  original's mauve band (the gate's six missing dark lines, identical to the task's try-out);
-  (c) S10 f340/f342 the burst veil sits a touch lower/centred than the original's rising veil
-  (pre-existing burst family, s442); (d) S01/S10 the remake's churn band is cleaner (fewer powder
-  specks) than the original's.
-- s460 -> T99i done: see the s461 NOTE in tasks.md; the S13 churn reads fluffier/whiter than the
-  original's smooth grey-mauve band; near flakes read as discs vs specks (T99n, now done); the
-  house reads larger at 429-463 (s454 family).
+- s460 -> T99i done: the S13 churn reads fluffier/whiter than the original's smooth grey-mauve
+  band; the house reads larger at 429-463 (s454 family).
 - s458 -> T99h done: the laden green still reads a shade darker/more saturated than the
   original's soft sage; needles crisper than the original's soft DoF masses; the laden trees'
   shade ellipses keep treeYaw while the trees turn by `ly`.
@@ -296,47 +344,43 @@ do not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s468: out/t99o-sheet.py (usage: python3 out/t99o-sheet.py board|hat FRAMES...; box + 25 px,
+  3x, original above mine, missing keys clamped/interpolated), out/t99o-{board,hat}-NNN.jpg (all
+  34), out/stills-t99o-{smoke,1,2}.log (the 31 stills at 12 samples), out/check-t99o-base.log +
+  out/check-t99o.log (69/69 both, gate diff empty), out/g-base.txt + out/g-new.txt.**
 - **s467: out/t99n-flakes.py (blob detector: 15x15 box-mean background, thr 4, blob bbox <= 10,
   y-window args y0/y1; usage python3 out/t99n-flakes.py FILE...), out/t99n-crop.py (usage
   python3 out/t99n-crop.py FRAME x0 y0 x1 y1 -> out/t99n-crop-FRAME-x0-y0.jpg, 4x, original above
-  remake), out/t99n-crop-{424-220-690,436-0-620,436-600-380,455-0-540,455-250-620}.jpg,
-  out/check-t99m-base.log + out/check-t99m.log (s466 baseline 69/69) and out/check-t99n.log
-  (69/69, gate-line diff empty), out/cmp-t99n-s01.log / -s10.log, out/stills-t99n-base.log /
-  -1.log.**
+  remake), out/t99n-crop-{424-220-690,436-0-620,436-600-380,455-0-540,455-250-620,169-190-580,
+  060-340-660}.jpg, out/check-t99m-base.log + out/check-t99m.log (s466 baseline 69/69) and
+  out/check-t99n.log (69/69, gate-line diff empty).**
 - **s466: out/t99m-sheet.py (the nine done-when sheets: whole at 0.5 x 360x1000 stacked, zoom at
   1.5 x 660x1320 stacked, original above mine), out/t99m-whole-{000,006,012,018,026,031}.jpg,
-  out/t99m-zoom-{000,012,031}.jpg, out/check-t99m-base.log and out/check-t99m.log (69/69 both,
-  gate lines identical apart from player noise and S01 colour/structure).**
+  out/t99m-zoom-{000,012,031}.jpg, out/check-t99m-base.log and out/check-t99m.log.**
 - **s465: out/t99k-sheet.py (2x stacked original/remake crops x 40-680 y 480-980 + the two scene-1
   pictures), out/t99k-sheet-{033,036,041,046,048}.jpg, out/t99k-s1-{010,024}.jpg,
-  out/t99k-mine-010.jpg / -024.jpg / -mine24crop.jpg / -ref-010.jpg / -ref-024.jpg,
-  out/stills-t99k.log, out/check-t99k-base.log and out/check-t99k.log (69/69 both, gate lines
-  identical).**
-- **s464: out/check-t85-s464.log (69/69, exit 0).**
-- **s463: out/check-t83-s463.log (69/69, exit 0).**
-- **s462: out/check-t99j-s462.log (69/69, exit 0) + out/t99j-f40-rim-my.jpg / -ref.jpg (full-res
-  rim crops of f40).**
+  out/check-t99k-base.log and out/check-t99k.log.**
+- **s462: out/check-t99j-s462.log (69/69, exit 0) + out/t99j-f40-rim-my.jpg / -ref.jpg.**
 - **s461: out/t99j-sheet.py (per-frame 3x sheets, board box + 30 px margin and 90 px below from
   keys.json, wreath frames crop the wreath box; usage: python3 out/t99j-sheet.py 3 9 ...) +
-  out/t99j-{003..342}.jpg (21 sheets, ALL twenty-one looked at) + out/check-t99j-s461-base.log
-  and out/check-t99j-s461.log (69/69 both) + out/stills-t99j-s461.log + out/t99j-probe1.js.**
-- **s460: out/check-t99i-s460.log + out/check-t99i-s460b.log (69/69), out/solve-snow-s460.log,
+  out/t99j-{003..342}.jpg + out/check-t99j-s461-base.log and out/check-t99j-s461.log.**
+- **s460: out/check-t99i-s460.log + out/check-t99i-s460b.log, out/solve-snow-s460.log,
   out/stills-s460.log, out/t99i-t85-{430,444,454}.jpg, out/t99i-t83-{455,458,461,463}.jpg.**
 - **s459: out/t99i-sheet.py + out/t99i-sheet-424..463.jpg + out/t99i-zoom-455/458/461/463.jpg;
   out/check-t99i-base.log; out/plumesdata.before.js.**
-- **s458: out/t99h/ - sheets, probes, check logs.**
-- **s457: out/t99g-sheet.py, out/t99g-line.py, out/t99g-treeprobe.js, out/t99g-*.jpg, check logs.**
-- **s456: out/t99g-scenery.mjs + .txt, out/t99g-smoke.js, out/t99g-probe2.js, check log.**
-- **s455: out/t99f-sheet.py, out/t99f-needles.py, out/t99f-*.jpg, check logs.**
-- **s454: out/t99e-sheet.py, out/t99e-*.jpg, out/t99e-probe10.js, check logs.**
-- **s453: out/t99e-z2-424.jpg, out/t99e-half-424.jpg, out/t99e-scene.bak.js, check logs.**
-- **s452: out/t99d/ - measure.py, boxes.js, myboxes.json, sheets, check logs.**
-- **s451: out/t99c/ - newfn.js, tree.bak.js, probe1.js, sheets, masks, check logs.**
-- **s450: out/t99b-sheet.py, out/t99b-*.jpg/.png, out/t99b-proj.js + .json, check logs.**
+- **s458: out/t99h/ - sheets, probes, check logs. s457: out/t99g-sheet.py, out/t99g-line.py,
+  out/t99g-treeprobe.js, out/t99g-*.jpg, check logs. s456: out/t99g-scenery.mjs + .txt,
+  out/t99g-smoke.js, out/t99g-probe2.js, check log. s455: out/t99f-sheet.py, out/t99f-needles.py,
+  out/t99f-*.jpg, check logs. s454: out/t99e-sheet.py, out/t99e-*.jpg, out/t99e-probe10.js,
+  check logs. s453: out/t99e-z2-424.jpg, out/t99e-half-424.jpg, out/t99e-scene.bak.js, check
+  logs. s452: out/t99d/ - measure.py, boxes.js, myboxes.json, sheets, check logs. s451: out/t99c/
+  - newfn.js, tree.bak.js, probe1.js, sheets, masks, check logs. s450: out/t99b-sheet.py,
+  out/t99b-*.jpg/.png, out/t99b-proj.js + .json, check logs.**
 - **Probe recipe: `node tools/film.mjs eval "$(cat out/x.js)" --t 2.8` (seek is ASYNC and takes
   SECONDS; --t takes SECONDS or fN; timeout 240). `still fN --samples N` (several frames in ONE
   call), `compare Sxx`, `strip`, `object <name>`, `check` ~90 s, timeout 240, write
   out/check-*.log.**
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
-- reference/keys.json is ONE huge line - use python json; keys exist only at measured key
-  frames. shots/ and reference/frames NOT in git.
+- reference/keys.json is ONE huge line - use python json; keys exist only at measured key frames
+  (the T99o done-when list has 11 board frames and 2 hat frames with NO key - out/t99o-sheet.py
+  interpolates/clamps them). shots/ and reference/frames NOT in git.

@@ -8947,3 +8947,16 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   7-9 px sparkles of the same size in the same region (+8..+25), so that family matches.
   Residual accepted: my specks read brighter on snow (+25..+80) than the original's faintest (+6..+10) -
   the task scoped the fix to the size law, not the flake alpha.
+- s468: T99o implemented as specced; the calls I made: (a) the wall's LOW mixes in DISPLAY space -
+  invert(0.72*row + 0.28*(226,150,140)) - and HIGH = invert(226,152,139) is constant, reading
+  "both through invert" as one invert over a display-space mix; (b) the underside picture is a
+  HALF-float DataTexture (Uint16Array RGBA, NoColorSpace, LinearFilter, 512 square, one per
+  variant base/bright/s15 in picCache) because linear filtering of 32F needs an extension while
+  16F is core - the factors 0.35..1.7 fit half float; (c) the hat TONE track carries a sentinel
+  key [1000, 0.8] so trackLinear (which returns 1 OUTSIDE its keys, s448) holds .80 past f393 and
+  reads 1 before f361, which is what the hat wants there; (d) powder is a boardTexture variant
+  behind a "#pw" suffix on the cache key ("a variant of the pictures base and tip"); (e) the
+  canvas's wall bands and bottom band and the underFlakes print are gone - the underside and the
+  wall are unlit materials now and never sample those canvas rows; (f) done-when stills were
+  rendered at 12 samples for the first look pass (out/stills-t99o-*.log); re-render at 48 where a
+  tone judgement needs it (s407).

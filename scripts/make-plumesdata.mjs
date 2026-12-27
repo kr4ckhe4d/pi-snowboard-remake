@@ -25,6 +25,15 @@ const d = JSON.parse(readFileSync("reference/plumes.json", "utf8"));
     [342, 130, 860, 105, 11, 0.3], [344, 110, 870, 92, 10, 0.3], [345, 110, 870, 92, 10, 0.4]]
     .concat(b.frames.filter(f => f[0] >= 346));
 }
+// T99o item 7: the S11 "ridge along the edge" row's last four rows become the task's (in place:
+// the row's noise seed is its place in the table, and the rows before 378 stay)
+{
+  const r = d.plumes.find(r => r.shot === "S11" && r.name === "ridge along the edge");
+  if (!r) throw new Error("T99o: the S11 'ridge along the edge' row is gone from plumes.json");
+  r.frames = r.frames.filter(f => f[0] < 378)
+    .concat([[378, 470, 788, 94, 10, 0.95, 0.34], [384, 468, 790, 80, 11, 0.9, 0.4],
+      [391, 464, 789, 70, 11, 0.8, 0.44], [392.9, 464, 789, 70, 11, 0.75, 0.44]]);
+}
 const j = v => (Array.isArray(v) ? "[" + v.map(j).join(", ") + "]"
   : typeof v === "number" && Number.isInteger(v) ? String(v) : JSON.stringify(v));
 const rowOf = r => {
