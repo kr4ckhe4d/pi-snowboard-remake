@@ -9117,3 +9117,13 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   white collar; the hollow disc carries the foot shade. The name band's height .174 is read as
   its BOTTOM (the band then spans .174-.334, the ribbon's span). belldata.js keys use camelCase
   (widerInX, rightFall) - bell.js reads those.
+- s480 T99s: the bell's name label is quiet (no halo sprite, no label point light - the sprite
+  washed the whole band orange at f285) and carries drive 0.35 instead of the global 1.4 over-drive
+  (the glyph bloom then falls off like the original's tight halo instead of washing the band).
+  Residual accepted: the dark red brass reflection on the right of the body reads lighter and
+  browner than the original's maroon band. Proven NOT a data error: the body vertex colours at
+  (h .088, ang 40-45) are (0.09-0.15) linear = the table's dark columns through invert, and the
+  projected pixel does not change with the label drive (0 vs 0.35 identical), so the lift is the
+  film's own bloom/DoF bleeding the bright snow, rim edge and left body into the dark zone (the
+  original's lens is tighter). Compensating by darkening the table zone per-pixel would overfit to
+  one frame; left as is.

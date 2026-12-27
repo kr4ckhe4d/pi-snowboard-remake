@@ -1,73 +1,69 @@
 # Handoff
 
-## Current state (session 479 end) — T99s PARTIAL: the bell is rebuilt in code, main.js wiring left
+## Current state (session 480 end) — T99s PARTIAL: wiring + band/ribbon fixes done, sheets + check left
 
 T99s (the golden bell of scenes 9 and 10, made again from measured shapes and colours) is `[~]`.
-What is DONE and verified this session (s479):
+What is DONE and verified this session (s480), on top of s479's belldata.js + painted near bell:
 
-1. **src/models/belldata.js** written by **scripts/make-belldata.mjs** (node scripts/make-belldata.mjs
-   regenerates it from reference/bell.json; the page never loads reference/). It carries every table:
-   profile, brass (heights x angles x colours), rim, raised_rings, engraved (shapes + line params),
-   bow (outlines/thick/z/colours/middle lines/knot/tails + thinAt .45 thinFull .12 thinAtX .03,
-   darkAt .42 darkFull .11 darkAtX .03), leaves, berries, ribbon (unlit/lit/strip_below/tail),
-   name, hollow, clapper, snow_ring_in_scenes_9_and_10, turn 5.8. Keys are camelCase
-   (widerInX, rightFall) - bell.js reads those.
-2. **src/models/bell.js: the `near` group rebuilt PAINTED** (the far bell untouched). Everything
-   unlit: MeshBasicMaterial vertexColors (paintMat / paintDS) or raw ShaderMaterial (glowMat with a
-   shared uGlow uniform); colours = the finished-picture colours through `invert` (body2.js). One
-   group `turn` with rotation.y = +5.8 deg. Parts: body TURNED from profile (144 sides, 120 rows)
-   with brassAt(y, ang) (smoothstep over angle, nearest outside); dark lid (60,38,32) at y .002;
-   rim torus (.3685/.0065) with the right-side fall to .72 (5..40 deg) and underside .55; five
-   raised rings (brass x 1.13 top / .56 underside); engraved row = one merged dark strip geometry +
-   one light strip geometry (light = same lines +0.55 deg and -0.0036 lower, x 1.12 / x .76), half
-   width .0026, lift .002 on the surface; bow cushions via the new `cushion()` loft (outline =
-   edge, middle line ridge standing thick in front, quarter-circle between, back fan closes on the
-   edge ring; loops thin .45->1 over x .03..12 and dark .42->1 over x .03..11 near the knot,
-   velvet dark->light by light_from (-.55,.45,.6) with folds +-20% running out from the knot;
-   knot = middle outline x 1.12 behind the loops, shade .38->.68 by height; tails darker just below
-   the knot); two leaf cushions (flat, light edge + vein + side-vein bands by the ridge fraction);
-   two berries; ribbon band (cylinder section +-88 deg, .195-.334) + strip below (+-24 deg,
-   .178-.197) + two notched tails behind (z -.1) as aUnlit/aLit vertex pairs blended by uGlow;
-   name cylinder (.174 bottom, radii .3375/.3155, 2.24 rad) via withLabel("#ebaaac", (1.12,.77,.26));
-   clapper sphere (.042, scale 1.12/.8) at (.005,-.012,.42). `near.userData.glowU` carries the
-   shared uniform. **makeBellHollow()** exported: a multiply disc (NA 96 x NR 6, outer radius
-   .355 + .45 cos^1.3 front + waves .008-.068, factors .117/.082/.078 at the rim, .175/.138/.138 at
-   .7R, clear 1 at the rim-to-outer edge from .6), MultiplyBlending + premultipliedAlpha,
-   transparent:false, depthTest:false, depthWrite:false, renderOrder -0.5, visible false.
-3. Verified: page loads with ZERO console errors at f285 (a first pass had NaN in the knot cushion
-   - the wider_in_x/widerInX key mismatch - fixed); still f285 renders (shots/still/0285.jpg,
-   24 samples) and out/t99n-crop-285-40-330.jpg was regenerated (NOT yet looked at).
+1. **main.js wiring (all five items of the s479 handoff):**
+   - line ~30: `import { makeBell, makeBellHollow } from "./models/bell.js";` plus
+     `import { BELLDATA } from "./models/belldata.js";`
+   - after the lips block (~line 957): `const bellHollow = makeBellHollow(); scene.add(bellHollow);`
+   - lips build (~line 950): `lp.userData.w0` = max radius of the ring about (cx, cz) (for the
+     bell 0.515);
+   - lips loop (~line 2310): for name === "bell" and mod.id S09/S10
+     `lp.scale.multiplyScalar((0.36 * 0.874) / lp.userData.w0); lp.position.y -= 0.42 * 0.874 * g.scale.y;`
+     then a new block AFTER the lips loop: `bellHollow.visible = (mod.id === "S09" || mod.id === "S10")
+     && !bellFar && g.visible && !mod.map;` and when visible position (g.x, 0, g.z),
+     rotation.y = BELLDATA.turn * PI/180, scale = g.scale x .874. It sits after the sink so the
+     disc matches the bell as drawn (the s479 handoff said "right after the bellFar switch"; the
+     switch is at ~line 1583 and only defines bellFar, which the block uses).
+   - contact loop (~line 2330): the bell's slot `u.w = 0` in S09/S10 (same guard as hidden/map).
+   - after `applyGlow(t)` (~line 2380): `objects.bell.userData.near.userData.glowU.value =
+     labelSlots[GLOW_NAMES.indexOf("bell")].g;`
+   - applyGlow (~line 1415): the over-drive is now `1 + (L.drive === undefined ? 1.4 : L.drive) * g`
+     (per-label knob; only the bell sets it).
+2. **bell.js fixes:**
+   - THE BIG ONE: the ribbon band and the strip below were `CylinderGeometry` centred on the
+     origin and never moved to their spans - the band sat at y ~0 inside the rim and was
+     INVISIBLE at f285 (only the side tails showed). Fixed with `bandGeo.translate(0,
+     (R.from_height + R.to_height) / 2, 0)` (0.2645) and `geo.translate(0, (S.heights[0] +
+     S.heights[1]) / 2, 0)` (0.1875). The vertex-colour loop reads local v.y, so the translate
+     is what makes the border-line weights (ft) correct too.
+   - the name label is `quiet` (5th withLabel arg true: no halo sprite, no label point light -
+     the sprite washed the whole band orange at f285) and `turn.userData.label.drive = 0.35`
+     (the global 1.4 over-drive bloomed the glyphs into a wide orange wash; the original's glow
+     is a tight halo). drive 0.0 was tried: the letters went duller and the band gap too dark;
+     0.35 matches the reference at the 8x crop.
+3. Verified this session: page loads with ZERO console errors (f285, f274); stills render;
+   probe out/t99s-probe.js at f285: hollow visible, pos (-0.128, 0, -1.943), rotY 0.1012 (5.8 deg),
+   scale 1.483 (= 1.697 x .874), renderOrder -0.5; bell group scale 1.697, y -0.041 (sink);
+   glow 1; lips bell w0 0.515 shrunk to scale 1.038 and sunk to y -0.623 (hidden under the snow).
+   f274 crop: ribbon cold dark crimson with pale pink letters, band at the right height/width.
+   f285 crop: band present with warm cream letters and a tight glow; no pale strip between rim
+   and hollow; loops joined to the knot.
 
 ## What is LEFT (exact next step), in order
 
-1. **main.js wiring** (all four, small):
-   a. import makeBellHollow from ./models/bell.js (line ~30); create `const bellHollow =
-      makeBellHollow(); scene.add(bellHollow);` next to the lips block (~line 950).
-   b. per frame, right after the near/far switch (~line 1586, `const bellFar = ...`):
-      `bellHollow.visible = (mod.id === "S09" || mod.id === "S10") && !bellFar && objects.bell.visible
-      && !mod.map;` and when visible copy the bell's place/turn/scale at height 0:
-      position (g.position.x, 0, g.position.z), rotation.y = BD turn 5.8 deg (same constant as the
-      model's `turn`), scale = g.scale x .874.
-   c. lips loop (~line 2299): store `lp.userData.w0` at build (max radius extent of the ring about
-      its centre); in the loop, for name === "bell" and mod.id S09/S10: multiply lp.scale by
-      (0.36 * 0.874) / w0 and lp.position.y -= 0.42 * 0.874 * g.scale.y (the ring shrinks under the
-      bell and sinks below the snow - decisions s479).
-   d. contact loop (~line 2320): the bell's slot gets `u.set(..., 0)` (spot off) in S09/S10.
-   e. after applyGlow(t) (~line 2375): `objects.bell.userData.near.userData.glowU.value =
-      labelSlots[GLOW_NAMES.indexOf("bell")].g;` (labelSlots is module-level in main.js).
-2. Render the done-when stills `node tools/film.mjs still f268 f274 f285 f291 f299 f540 f620
-   --samples 48`; crops with `python3 out/t99n-crop.py FRAME x0 y0 x1 y1` for f268 (380-720,
-   520-790), f274 (0-430, 310-800), f285 (40-450, 330-790), f291 (80-460, 360-790), f299; look at
-   them with the read tool. Done-when: bow/leaves/ribbon/body/rim outlines within 10 px; brass
-   bright left with the dark red reflection right; no pale strip between rim and hollow; no gap
-   between loops and knot; ribbon cold and dark at f274, warm at f285/f291; f540/f620 map bell ok;
-   `check` 69/69.
-3. Likely fixes after the first look: the turn sign (+5.8 vs -5.8) if the name band reads turned
-   the wrong way; cushion normals/lighting if the velvet reads flat; the engraved lines' lift if
-   they z-fight; the hollow's factor anchors if the foot reads too dark or too light; the leaves'
-   z (zLeaf slope -0.2) if they float.
-4. Then tick T99s, and T99t is the last task (check --final, render --samples 48 --side, look at
-   all 17 sheets, README + handoff, goal_complete).
+1. **RE-RENDER the stills - the ones on disk are stale:** shots/still/0285.jpg was rendered with
+   drive 0.0 and 0291/0299 predate quiet+drive (f291/f299 are lit frames); 0268/0274 are fine but
+   re-render anyway for one consistent set: `node tools/film.mjs still f268 f274 f285 f291 f299
+   f540 f620 --samples 48` (~40 s each frame pair, one call).
+2. Crops with `python3 out/t99n-crop.py FRAME x0 y0 x1 y1` (ref above mine, 4x) and LOOK at them
+   with the read tool: f268 (380-720, 520-790), f274 (0-430, 310-800), f285 (40-450, 330-790),
+   f291 (80-460, 360-790), f299 (0-720, 200-900 to find it; the bell is mid-exit there).
+   f540/f620: look at the full stills (map bell, small) - "looks right too".
+   Done-when: outlines of bow/leaves/ribbon/body/rim within 10 px; brass bright left with the dark
+   red reflection right (the reflection reads lighter/browner than the original - ACCEPTED
+   residual, decisions s480, do not chase per-pixel); no pale strip between rim and hollow; no
+   gap loops/knot; ribbon cold dark at f274, warm at f285/f291; map bells ok.
+3. Full `node tools/film.mjs check > out/check-t99s-s480.log 2>&1; tail -1 out/check-t99s-s480.log`
+   (timeout 240, foreground): baseline was 69/69 at the end of T99r - no line that passed at the
+   start of the session may fail. Watch especially `labels` (the bell's letters at f291 now carry
+   drive 0.35 and no halo), `things` (the bell's box colours changed with the band back) and
+   `colour`/`black` (the hollow darkens the snow under the bell in S09/S10).
+4. If all hold: tick T99s `[x]`, then T99t is the last task (check --final, render --samples 48
+   --side, look at all 17 sheets, README + handoff, goal_complete).
 
 ## Element -> frame map (verified s476 against reference/keys.json + audio/make-music.mjs)
 
@@ -90,6 +86,12 @@ lit moment, rising run 18.62-19.94 s (f559-598), final chord 21.2 s (f636).
 
 ## Carry-forward gotchas (still apply)
 
+- **s480: the ribbon band/strip cylinders are built about their own middle - they MUST be
+  translated to their span (translate before reading v.y in the vertex-colour loop); the bell's
+  label is quiet + drive 0.35; the body's dark right-side reflection reads light in MY render
+  because of the film's bloom/DoF bleed (vertex colours proven faithful by out/t99s-proj.js +
+  out/t99s-ray2.js - the ray must filter .visible along the PARENT chain or it hits the hidden
+  far bell and the snowflake Points).**
 - **s479: belldata.js keys are camelCase (widerInX, rightFall, fromTop...); bell.js reads those.
   The bell's painted parts must stay unlit (MeshBasicMaterial / raw ShaderMaterial - shadefill never
   touches them); the hollow is a SCENE mesh (renderOrder -0.5, MultiplyBlending, premultipliedAlpha,
@@ -151,8 +153,8 @@ lit moment, rising run 18.62-19.94 s (f559-598), final chord 21.2 s (f636).
 - **s380: the gold env mirror patches r187 by replacing the exact fragment string (far bell only).**
 - **s378: THREE.MultiplyBlending requires material.premultipliedAlpha = true in r187.**
 - **s377: re-render shots/still/NNNN.jpg after ANY code change before cropping.**
-- **s375: GLSL in src/*.js AND any .mjs generator lives inside JS strings - a backtick anywhere in a
-  shader or comment terminates the template and the page dies.**
+- **s375: GLSL in src/*.js AND any .mjs generator lives inside JS strings - a backtick anywhere in
+  a shader or comment terminates the template and the page dies.**
 - **s372: roundedBox(w,h,d,r,bev) bevel grows the shape plane: solid is (w+2bev,h+2bev,d).**
 - **s366: objects.<thing> carries a HIDDEN map-model subtree; traverse probes must filter .visible
   along the parent chain and skip Sprites; the board is a Material ARRAY.**
@@ -174,6 +176,10 @@ lit moment, rising run 18.62-19.94 s (f559-598), final chord 21.2 s (f636).
 
 ## Residuals accepted, not tasks (condensed carry-forward)
 
+- s480: the bell's dark red right-side reflection reads lighter/browner than the original's maroon
+  band (bloom/DoF bleed of bright neighbours; vertex colours proven faithful - decisions s480);
+  the ribbon's bright border lines are ~3 px and read faint at 1x; the holly leaves sit a few px
+  higher and read a shade brighter than the original's.
 - s478: at f142/f266-272 my boots read sole-print where the original shows strap/side; the
   scene6_flank ridge sits ~25-90 px right of the original's flank left edge.
 - s477: at f15 the original has a bright sunlit mid-ground field where mine is flat lavender.
@@ -198,6 +204,9 @@ do not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s480: out/t99s-probe.js (hollow/lips/glow state), out/t99s-proj.js (vertex -> screen probe),
+  out/t99s-ray2.js (parent-chain-visible raycast), out/t99s-bandleft-285.jpg +
+  out/t99s-band-285.jpg (6x/8x band crops recipe in the command history).**
 - **s479: out/t99s-nan*.js (NaN probes), out/t99s-cush.js (cushion math replica), out/bell-pretty.json.**
 - **s478: out/t99r-overlay.py (red = reference only, cyan = mine only, grey = match),
   out/t99n-crop.py (FRAME x0 y0 x1 y1, 4x, original above mine), out/t99r-patches.json.**

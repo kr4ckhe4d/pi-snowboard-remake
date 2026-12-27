@@ -27,7 +27,8 @@ import { makeGift } from "./models/gift.js";
 import { makeSnowman } from "./models/snowman.js";
 import { makeBauble } from "./models/bauble.js";
 import { makeStocking } from "./models/stocking.js";
-import { makeBell } from "./models/bell.js";
+import { makeBell, makeBellHollow } from "./models/bell.js";
+import { BELLDATA } from "./models/belldata.js";
 import { makeWreath, makeWreathLoose } from "./models/wreath.js";
 import { makeBeanie, HAT_TONE } from "./models/beanie.js";
 import { makeHouse } from "./models/house.js";
@@ -946,10 +947,21 @@ let moundMat = null;
     lp.add(im);
     lp.visible = false;
     lp.userData.c = [cx, cz];
+    // T99s: the ring's largest radius about its centre - in S09/S10 the bell's ring shrinks to
+    // the bell's own rim width (snow_ring_in_scenes_9_and_10: width .36), so the loop needs the
+    // start size to scale from
+    let w0 = 0;
+    for (let i = 0; i < pos.length; i += 3) w0 = Math.max(w0, Math.hypot(pos[i] - cx, pos[i + 2] - cz));
+    lp.userData.w0 = w0;
     scene.add(lp);
     lips[name] = lp;
   }
 }
+// T99s: the bell's foot hollow in S09/S10 - a multiply disc painted on the snow like the strips
+// of furrows.js. A mesh of the SCENE, not a child of the bell (else the snow ring would grow
+// with it); applyShot gives it the near bell's place, turn and scale at height 0 every frame
+const bellHollow = makeBellHollow();
+scene.add(bellHollow);
 // T42: THE TRACK - the band painted on the hill snow. src/hillview.js builds the hill-space grid
 // once (rows every 0.015 along the task's curve, twelve columns across, the factor of the kind
 // as vertex colours); every frame the rule's homography brings every point into the scene and
@@ -1400,7 +1412,7 @@ function applyGlow(t) {
     } else {
       const L = objects[name]?.userData.label;
       if (L) {
-        L.mat.color.copy(L.unlit).lerp(L.lit, g).multiplyScalar(1 + 1.4 * g);
+        L.mat.color.copy(L.unlit).lerp(L.lit, g).multiplyScalar(1 + (L.drive === undefined ? 1.4 : L.drive) * g);
         // T14b: the banner digits are a MeshStandardMaterial (gold, lit by the sun) so the colour
         // alone cannot make them glow; drive their emissive with the glow so they light up like
         // the other names (the flat glyph materials are already over-driven above 1).
@@ -2313,6 +2325,24 @@ function applyShot(mod, t) {
     lp.position.set(g.position.x + g.scale.x * cx * (1 - s), g.position.y + (k - 1) * thingH[name] * g.scale.y / k, g.position.z + g.scale.z * cz * (1 - s));
     lp.quaternion.copy(g.quaternion);
     lp.scale.set(g.scale.x * s, g.scale.y * s, g.scale.z * s);
+    // T99s: in S09/S10 the bell's snow ring shrinks under the bell and sinks below the snow
+    // (snow_ring_in_scenes_9_and_10: width .36, height .42); the hollow disc carries the foot
+    if (name === "bell" && (mod.id === "S09" || mod.id === "S10")) {
+      lp.scale.multiplyScalar((0.36 * 0.874) / lp.userData.w0);
+      lp.position.y -= 0.42 * 0.874 * g.scale.y;
+    }
+  }
+  // T99s: the foot hollow follows the near bell - its place, turn and scale at height 0. After
+  // the sink and the lips so the disc matches the bell as it is drawn; the far bell and the map
+  // carry no hollow
+  {
+    const g = objects.bell;
+    bellHollow.visible = (mod.id === "S09" || mod.id === "S10") && !bellFar && g.visible && !mod.map;
+    if (bellHollow.visible) {
+      bellHollow.position.set(g.position.x, 0, g.position.z);
+      bellHollow.rotation.y = BELLDATA.turn * Math.PI / 180;
+      bellHollow.scale.set(g.scale.x * 0.874, g.scale.y * 0.874, g.scale.z * 0.874);
+    }
   }
   // T25: each thing gets one dark contact spot at its foot moved 0.35 of its height towards the
   // camera (the camera is so low that five pixels are a quarter of a unit on the snow). The
@@ -2322,7 +2352,8 @@ function applyShot(mod, t) {
     let slot = 0;
     for (const name of THING_NAMES) {
       const g = objects[name], u = contact.things[slot++];
-      if (!g.visible || mod.map) { u.w = 0; continue; }
+      // T99s: in S09/S10 the bell's round contact spot is off - the snow hollow carries the contact
+      if (!g.visible || mod.map || (name === "bell" && (mod.id === "S09" || mod.id === "S10"))) { u.w = 0; continue; }
       const h = thingH[name] * g.scale.y;
       // T30: the spot's middle AT the thing (the old 0.35 h offset towards the camera dragged the
       // dark patch below the foot and made it as wide as the thing)
@@ -2373,6 +2404,8 @@ function applyShot(mod, t) {
     }
   }
   applyGlow(t);
+  // T99s: the bell's ribbon blends its unlit and lit colours with the name's glow
+  objects.bell.userData.near.userData.glowU.value = labelSlots[GLOW_NAMES.indexOf("bell")].g;
   applyRiderT73(mod, tf);
   applyRiderT74(mod, tf);
   // T39: the map's digits are matt gold #ac9970 until f534, fading to today's gold by f554;

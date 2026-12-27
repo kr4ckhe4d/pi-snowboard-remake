@@ -470,6 +470,9 @@ export function makeBell() {
   near.userData.glowU = glowU;
   const bandGeo = new THREE.CylinderGeometry(R.radius_top, R.radius_bottom, R.to_height - R.from_height,
     72, 1, true, -R.angle * D2R, 2 * R.angle * D2R);
+  // the cylinder is built about its own middle; move it to the ribbon's span so the vertex
+  // colours' ft (from to_height down) and the picture agree
+  bandGeo.translate(0, (R.from_height + R.to_height) / 2, 0);
   {
     const p = bandGeo.getAttribute("position");
     const un = new Float32Array(p.count * 3), li = new Float32Array(p.count * 3);
@@ -504,6 +507,7 @@ export function makeBell() {
     const S = R.strip_below;
     const geo = new THREE.CylinderGeometry(S.radius[0], S.radius[1], S.heights[0] - S.heights[1],
       32, 1, true, -S.angle * D2R, 2 * S.angle * D2R);
+    geo.translate(0, (S.heights[0] + S.heights[1]) / 2, 0);
     const p = geo.getAttribute("position");
     const un = new Float32Array(p.count * 3), li = new Float32Array(p.count * 3);
     const a = IC(S.unlit), b = IC(S.lit);
@@ -562,7 +566,12 @@ export function makeBell() {
     const tag = new THREE.Mesh(
       new THREE.CylinderGeometry(N.radius_top, N.radius_bottom, hgt, 48, 1, true, -1.12, 2.24), tagMat);
     tag.position.y = N.height + hgt / 2;
-    withLabel(turn, tag, "#ebaaac", new THREE.Color().setRGB(1.12, 0.77, 0.26));
+    // T99s: quiet like the gift and the stocking - the sprite washed the whole band orange;
+    // the over-driven glyphs' bloom is the localized glow of the original
+    withLabel(turn, tag, "#ebaaac", new THREE.Color().setRGB(1.12, 0.77, 0.26), true);
+    // T99s: a lower over-drive than the other names - at 1.4 the glyph bloom washed the whole
+    // band orange; the original's glow is a tight halo round the letters, so less energy
+    turn.userData.label.drive = 0.35;
     near.userData.label = turn.userData.label;
   }
 

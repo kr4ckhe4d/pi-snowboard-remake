@@ -5464,6 +5464,23 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   original's own plume; accepted, decisions s478). Full `check` 69/69 exit 0 (out/check-t99r.log),
   no line that passed at out/check-t99r-base.log fails; snow gates hold.
 - [~] **T99s The golden bell of scenes 9 and 10, made again from measured shapes and colours.**
+  NOTE session 480: PARTIAL - main.js wiring DONE (makeBellHollow import + scene mesh; hollow
+  follows the near bell in S09/S10 at height 0 with turn 5.8 deg and scale g.scale x .874, after
+  the sink; lips.bell shrinks to (0.36*.874)/w0 and sinks 0.42*.874*g.scale.y in S09/S10 with
+  lp.userData.w0 stored at build; the bell's contact spot off in S09/S10; glowU set from
+  labelSlots after applyGlow; applyGlow gained a per-label `drive` knob). bell.js FIXED: the
+  ribbon band and the strip below were built about the origin and never moved to their span -
+  bandGeo/geo.translate to (from+to)/2 (0.2645 / 0.1875); the band was invisible at f285 before
+  this. The name label is quiet (no halo sprite/point light - it washed the band orange) with
+  drive 0.35 (tight glyph bloom like the original). Verified: zero console errors; f274 ribbon
+  cold dark crimson with pale letters; f285 band present at the right height with warm letters;
+  hollow follows (probe: scale 1.483 = 1.697x.874, rotY 5.8 deg, y 0; ring shrunk to 1.038 and
+  sunk to y -0.623). Residual accepted + logged in decisions s480: the dark red brass reflection
+  on the right of the body reads lighter/browner than the original's maroon (vertex colours
+  PROVEN faithful to the table by probe; the lift is the film's bloom/DoF bleeding bright
+  neighbours into the dark zone - do not chase per-pixel). LEFT: re-render the stills (the ones
+  on disk for f285/f291/f299 predate drive 0.35), look at f268/274/285/291/299/540/620 pairs,
+  full check 69, then tick.
   NOTE session 479: PARTIAL - src/models/belldata.js written (scripts/make-belldata.mjs types
   reference/bell.json into it; page never loads reference/). The near group of src/models/bell.js
   rebuilt painted (unlit vertex colours through invert, one group turned 5.8 deg): body from the
