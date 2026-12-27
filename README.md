@@ -30,8 +30,8 @@ the next.
 |---|---|
 | Time | about 57 hours, 25 to 28 December 2026, 54 of them at work |
 | Sessions | 480 |
-| Tasks finished | 193 |
-| Commands, reads and edits | 33,700 |
+| Tasks finished | 194 |
+| Commands, reads and edits | 33,800 |
 | Tokens written, thinking included | 40 million |
 
 What it was given: a brief with the list of shots, measurements of the original, the tool
