@@ -1,89 +1,75 @@
 # Handoff
 
-## Current state (session 393 end)
+## Current state (session 394 end)
 
-**T86 is [~] PARTIAL and src/ CHANGED this session: the seven hard windows became TWENTY-TWO
-single-frame hard windows (464-485) with per-frame LM-fitted rows; effects.js got a +-1e-6
-epsilon on the hard-window env and TWO TEMP query flags (nogroove, redgroove) that must be
-removed before the final commit. All S14 dips probes pass and the line looks right on the strips
-at 469-485, BUT at f464 the ribbon rasterizes ZERO pixels and f467 loses its right end - that is
-the one OPEN fault and the first thing to attack. NO full `check` has been run since the
-per-frame change (baseline at s391/s392 was 69/69, out/check-t86-s391-base.log). Generator
-overrides and the Done-when sheets are untouched.**
+**T86 is [~] and BOTH s393 open faults are CLOSED and committed (53c1773 + tasks note a23354b).
+src/shots/s14.js carries: the 464 window widened to `f1: 464.01`, and NEW shallow-tail rows for
+465/466/467 (guarded refit, cost 0.0; the other 19 windows byte-identical to out/t86-fit4.log).
+src/effects.js still carries THREE TEMP query flags that must be removed before the final commit:
+nogroove (~line 738), redgroove (~line 761), flatgroove (~line 762). Stills shots/still/0464-0485.jpg
+are FRESH (rendered after the new rows). Baseline check at session start: 69/69
+(out/check-t86-s394-base.log). NO full check has been run since the row change - that is the
+next verification step after the strips.**
 
-### What is typed and measured (s393)
+### What was fixed this session (s394), with the proof
 
-1. **src/shots/s14.js** - `fx.groove.abs` is now 22 hard single-frame windows, one per frame
-   464-485, each `{ f0: N, f1: N, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [...] }`. The rows come
-   from out/t86-fit4.mjs (LM fit through the real runtime camera; log out/t86-fit4.log). Targets
-   per frame: the reference line MEASURED by out/t86-line.py (narrow-dip detector, clean x's only)
-   + the task's picture points + the check's track probes at weight 4. Costs 0-107 (worst +-7 px
-   at 477 x400; F482 +-5 at x700). Measured reference line per frame (x400/x550/x700 Lab-L dip
-   rows): 464-466 650/649/649 (FLAT across three frames while the camera walks), 467 641/639/638,
-   468 609/608/608, 469 584/585/586, 470-471 558/559/562, 472 528/531/534, 473 466/473/479,
-   474 428/436/443, 475 395/403/410, 476 395/403/-, 477 360/368/378, 478 -/307/313, 479 -/291/294,
-   480 -/288/287, 481 -/288/287, 482 -/291/278, 483 (x60/150/250) 359/359/357, 484 406/404/400,
-   485 (x60 none, x150) 394. The line steps at (nearly) every frame and is flat across
-   464-466/470-471 against a walking camera - the s391 proof per pair - hence one window per frame.
-   486/487 get no window (the reference's line is gone; f487's gate probe stays an accepted miss).
-2. **src/effects.js** - (a) the hard-window env is now
-   `(tf >= sg.f0 - 1e-6 && tf <= sg.f1 + 1e-6 ? 1 : 0)`: N/30*30 lands on N+4e-14 for N in
-   {481,483,485,...} and a bare [N,N] window silently missed those frames (measured: lines gone
-   at 481/483/485, dips b=0.0 at the 483 probes). (b) TEMP bisect flags, REMOVE BEFORE FINAL
-   COMMIT: `const NOGROOVE = ... location.search.includes("nogroove")` (skips the abs loop AND
-   the carve) and, in the abs loop, `redgroove=1` sets map=null + red color + needsUpdate.
-3. **Measured after the change**: `python3 out/t86-dips.py still 471 477 483 487 459 463` ->
-   471 (6.4/9.2, 7.7/10.2), 477 (14.6/8.5, 11.9/8.7, 13.4/8.2), 483 (12.2/8.7, 12.3/9.8) all
-   pass; misses exactly the expected 4 (f300, f459, f463, f487). `out/t86-where.py` shows the
-   line at its target depth on 469, 471, 473, 476, 477, 480, 481, 482, 483, 484 and weak-but-
-   there at 485; 464 and 467 are the open ones.
+1. **f464 zero pixels = seek()'s first-frame clamp, not the scene.** main.js seek() clamps each
+   drawing time into `[shot.from/30 + 1e-4, (shot.to+1)/30 - 1e-4]` ("never across a cut"); on a
+   shot's FIRST frame `t == shot.from/30` exactly, so every drawing sits at frame N+0.003 and a
+   hard `[N,N] +-1e-6` window misses it. Proven: an onBeforeRender hook (await the seek - it is
+   async!) counts 0 calls at f464, 1 at f465-485 on the same mesh; the post-seek state dump reads
+   the HITTING state because the final `applyShot(mod, t)` at exact t runs after the loop and
+   draws nothing. Fix: widen ONLY the 464 window to f1 464.01. The clamp is left alone (it guards
+   every shot; 0.003 frames of camera drift is invisible elsewhere). Verified: redgroove 14 ->
+   10061 red px; where.py dips on target at 464; sheet out/t86-464-fixedband.png looked at.
+2. **f467's lost right end (and f465/f466's) = a receding tail, not occlusion.** Old tails
+   (p[3] 14-20 m deeper than p[2]) made the far quads rasterise edge-on: a tall wedge at the
+   right edge that FILLED the dip detector's window - hence d0.4 at f467 x700 while the pixels
+   WERE there (lilac render RGB 182,172,196 at (700,560-655); raycast through (700,560) hits
+   u 0.79 = far cross-sections; redgroove blob rows 544-661 at x690-710). Fix: tail-recession
+   guard in out/t86-fit4.mjs (recession <= 0.5*lateral + 1.5 m, weight 3, **conditional on frames
+   465/466/467 only** - a global guard fires at other windows' INITS and derails their basins:
+   global run moved F482 to cost 1825, F485 to a swapped left tail; the no-guard run reproduces
+   out/t86-fit4.log exactly = out/t86-fit4-noguard.log; conditional run = out/t86-fit6.log with
+   only 465/466/467 changed). New rows typed in s14.js. Verified: f467 x700 d0.4 -> d9.1 at y638
+   (target 638), 465/466 x700 d8.3/d8.6; dips probes 471/477/483 all pass; sheets
+   out/t86-465667fixed.png and out/t86-467right4x.png looked at - thin lilac line at the
+   reference's height, wedge gone.
 
-### The OPEN fault (first thing to attack)
+### The remaining order for T86 (unchanged shape, s393's list minus the closed faults)
 
-At f464 the ribbon geometry is correct (in-page projection of the drawn mesh: cross-sections
-k0..k6 at screen x 158..710, y 639..669; the raycast through (400,650)/(550,655)/(700,650) hits
-the ribbon FIRST at y 0.015; uv u along the length, texture alpha 0.9 at v 0.5; opacity 1;
-frustumCulled false) but the still shows NO pixels from it: the `nogroove=1` diff is ZERO pixels
-and the `redgroove=1` still has only 274 red px (house red + board), while f477 with the same
-flags draws 23933 px (the band at y 320-385). f467 loses only its right end (x700 d0.4; x400/550
-fine). Same mesh, same material, same texture - so the difference is the window/curve or what
-covers it at the low camera (464: cam y 1.04, ribbon 12.7-13.5 m away, grazing) vs f477 (cam y
-2.3, 18-25 m). Untried bisects, in order:
-1. temp query flag `flatgroove=1` -> `mesh.material.depthTest = false` in the abs loop; still
-   f464: if the band appears, something in front depth-writes there (then hunt the occluder:
-   candidates are the house's T84 skirt/skirt mounds and ring bank at (-4.6,-14) - the ribbon's
-   visible span at 464 runs right through that zone - or a flat decal overlay).
-2. if not depth: a per-window y lift (ribbonVerts hardcodes y = 0.015; add `sg.y ?? 0.015`)
-   tried at 0.05 for the 464-467 windows only - if it appears, it is a ground/overlay depth fight.
-3. if neither: hide candidates one by one with temporary code gates (s388: attribute a blob
-   with a temporary CODE gate + raycast; s379: never an in-page toggle) - the house group and
-   the shade are the suspects; compare two other shots after any shared change.
-Do NOT re-litigate the per-frame window design or the rows: the fit is measured and the probes
-pass; only the 464/467 rasterisation is open. If the mechanism turns out to be an occluder that
-cannot be moved, the fallback is to accept the 464-467 look (they are NOT gate probes) and say
-so in residuals - but try the three bisects first.
+1. **In-between strips** 465, 468, 470, 472, 473, 475, 478, 480, 482, 485
+   (`python3 out/t86-sbs.py <frame> <yc>` -> out/t86-sbsNNN.png, original top / remake bottom;
+   stills are fresh as of the new rows). Check for hooks or stray bands; the far tails and
+   W3-style p[0] x -12 rows should stay off-screen - verify by eye. The 465/466/467 rows are new:
+   give those three an extra look at the left end too (467's new p[0] is -2.92, the curve now
+   starts at screen x ~171, behind rider+house - confirm nothing pops at x 0-171).
+2. **ONE full `check`** (timeout 300, `node tools/film.mjs check > out/check-t86-s394.log 2>&1`):
+   expect 69/69 with the track line at 4 expected misses (f300, f459, f463, f487). The per-frame
+   windows cut 22 times mid-shot: watch the `stay` gate and the extra-line counts.
+3. **Remove the three temp flags** from src/effects.js (nogroove, redgroove, flatgroove - all
+   query-string gated, default pixels identical without them; re-run the dips replica once after
+   removing: `python3 out/t86-dips.py still 471 477 483`).
+4. **Generator overrides** (HAZARD, open): scripts/make-t49-data.mjs and scripts/make-t15m-data.mjs
+   rewrite src/pose.js / src/riderdata.js from keys.json and would WIPE the T86 rows on a re-run.
+   Add the T86 rows as an explicit override table applied AFTER the keys.json generation, run each,
+   `git diff` must be IDENTICAL to the typed files.
+5. **The Done-when sheets** (tasks.md T86): f120, f123, f126, f129, f134, f186, f189, f200, f211,
+   f240, f250, f252, f264, f268, f272, f464, f467, f469, f477, f484, f492, f494, f496, f498, f503,
+   f509, f514, f519 beside the original (compare/still; f494/f495/f496 one by one); he and the
+   things stand where the original has them; no frame-to-frame jumps; the task's picture boxes
+   (snowman f120/f123/f126, stocking f186/f189/f192/f200/f211 + S09 f240/f246/f250/f252, bell
+   f264/f267/f270/f272, house right edge x 148 at f464 / x 140 at f467). Then tick T86.
 
-### Then, in order (unchanged from s392)
+### Typed and measured (carry-over, s393 - do NOT re-litigate)
 
-1. In-between strips 465, 468, 470, 472, 473, 475, 478, 480, 482, 485 (`python3 out/t86-sbs.py
-   <frame> <yc>`, RE-RENDER THE STILLS FIRST - s377; note 0464.jpg/0477.jpg on disk are RED
-   bisect renders): check for hooks or stray bands; W3's p[0] x -12 and the far tails (F465/466
-   z -36, F482 p[3] z -37 then p[4] z -20) should stay off-screen - verify by eye.
-2. ONE full `check` (timeout 300, out/check-t86-s393.log): expect 69/69 with the track line at
-   4 misses. Fix anything else it breaks (the per-frame windows cut 22 times mid-shot: watch the
-   `stay` gate and the extra-line counts).
-3. Remove the temp nogroove/redgroove flags from effects.js, re-render, dips replica once more.
-4. **Generator overrides** (HAZARD, still open): scripts/make-t49-data.mjs and
-   scripts/make-t15m-data.mjs rewrite src/pose.js / src/riderdata.js from keys.json and would
-   WIPE the T86 rows on a re-run. Add the T86 rows as an explicit override table applied AFTER
-   the keys.json generation, run each, `git diff` must be IDENTICAL to the typed files.
-5. **The Done-when sheets** (tasks.md T86): f120, f123, f126, f129, f134, f186, f189, f200,
-   f211, f240, f250, f252, f264, f268, f272, f464, f467, f469, f477, f484, f492, f494, f496,
-   f498, f503, f509, f514, f519 beside the original (compare/still; f494/f495/f496 one by one);
-   he and the things stand where the original has them; no frame-to-frame jumps; the task's
-   picture boxes (snowman f120/f123/f126, stocking f186/f189/f192/f200/f211 + S09 f240/f246/
-   f250/f252, bell f264/f267/f270/f272, house right edge x 148 at f464 / x 140 at f467).
-   Then tick T86.
+src/shots/s14.js `fx.groove.abs` = 22 hard single-frame windows (464-485; 464 now f1 464.01;
+465/466/467 new rows), each `{ xf: 0, w: 1.6, op: 1.0, lilac: true, p: [...] }` from
+out/t86-fit4.mjs (log out/t86-fit6.log) against the reference line measured by out/t86-line.py +
+the task's picture points + the check's track probes at weight 4. Costs 0-107 (worst +-7 px at
+477 x400). 486/487 get no window (the reference's line is gone; f487's gate probe an accepted
+miss). The hard-window env in effects.js has the +-1e-6 epsilon (N/30*30 lands on N+4e-14 for
+some N).
 
 ## T84 residual (accepted, not a task)
 
@@ -96,13 +82,14 @@ not "fix" them by shrinking the side chains.
 
 ## Still open
 
-- **T86** (this session's [~]): the f464/f467 rasterisation (above), the in-between strips, ONE
-  full check, the generator overrides, the Done-when sheets.
+- **T86** (this session's [~]): the strips, ONE full check, the flag removal, the generator
+  overrides, the Done-when sheets (order above).
 - **T89** (outside task, commit c0e459e): the hills, the far edge of the snow and the feet of
   the trees, scenes 3 to 15. NOT started. The S14 groove finding and T89's "far edge of the
   snow" are the same family of terrain features our flat ground lacks.
 - **T87**: the 2027 gate as cloth round two posts (flat board + 8 studs today), S15 cloud and
   far crimson domes, lens .007 - full recipe in tasks.md (commit b27a1fc). Long task.
+- **T88**: the nine-colour-per-frame sky (tasks.md). NOT started.
 - **T83**: the hard mauve rectangle on the snow at (45-85, 762-777) in S13 f455-463; PRE-EXISTING.
 - **T85**: the ground/track field-ndc question (gcoord A/B) and the ring-vs-ground field-factor
   mismatch - unexplained.
@@ -112,15 +99,23 @@ not "fix" them by shrinking the side chains.
 
 ## Carry-forward gotchas (still apply)
 
+- **s394: seek() clamps a shot's FIRST frame's drawing to shot.from/30 + 1e-4 s (= frame N+0.003):
+  any hard [N,N] window at a shot's first frame must be widened (464 uses f1 464.01) or it
+  silently misses. Proven with an onBeforeRender hook - and seek() IS async: await it inside eval
+  or the hook reads 0.**
+- **s394: a dip detector whose search window is FILLED by a wide band reads d~0 while the pixels
+  are there - judge absence by RGB, not by the dip depth alone. A curve tail that RECEDES from
+  the camera rasterises its far quads edge-on as a tall wedge at the picture edge; keep tail
+  recession <= 0.5*lateral + 1.5 m (guard in out/t86-fit4.mjs, conditional on 465/466/467 -
+  globalising it derails other windows' LM basins).**
 - **s393: N/30*30 lands on N or N+4e-14 depending on N - any hard [N,N] window needs the +-1e-6
-  epsilon (in effects.js now); without it a third of the frames silently lose their groove.**
+  epsilon (in effects.js now).**
 - **s393: the reference S14 line is a per-frame 2D element (s391) AND steps at nearly every frame
   with flat spans against a walking camera - one static curve per multi-frame window cannot hold
   it; the settled shape is one hard single-frame window per frame, rows from out/t86-fit4.mjs
   against out/t86-line.py measurements. film.jitter dt = 0, so [N,N] covers every sub-sample.**
 - **s393: a row-profile or dip detector that does not bracket the line picks up the rider's edges
-  and the shade band (the "f468 x250 y579", "f469 x150" artifacts): always use clean x's and
-  judge a strip by eye too.**
+  and the shade band: always use clean x's and judge a strip by eye too.**
 - **s392: out/t86-dips.py replicates the dips gate in python (reference side calibrated against
   the baseline log). Use `python3 out/t86-dips.py still <frames>` after `still --samples 4`
   BEFORE any full check; and `ref` for the reference a values.**
@@ -133,7 +128,7 @@ not "fix" them by shrinking the side chains.
   the correct `+ p3[0]) * u3`.**
 - **s391/s390: trackLinear returns 1 OUTSIDE its key range - every scale track must span the whole
   shot. The check `track` gate measures a Lab-L dip at 22 fixed probes, misses <= 8; baseline 6,
-  s393 expects 4. The `pose` gate reads keys.json `pose` DIRECTLY and passes with 3 misses
+  s393/s394 expect 4. The `pose` gate reads keys.json `pose` DIRECTLY and passes with 3 misses
   (S05 126/134, S15 513), cap 6 - do not chase them. The `extra` line counts a rendered box
   >=1% of the screen where keys.json has no box; the house sliver at S14 f464 spends 1 of 2.**
 - **s390: scripts/make-t49-data.mjs / make-t15m-data.mjs REGENERATE src/pose.js / src/riderdata.js
@@ -214,8 +209,8 @@ not "fix" them by shrinking the side chains.
 - **s364: the wreath's `sits` lower bound is -0.5%. keys `lit` for the wreath is [323,339] - the
   name glows at 327 ON PURPOSE.**
 - **s365: a canvas picture's canvas axes map to a BoxGeometry face as u->local x, v->local z.
-  `alike` cap is 2 misses and wreath 10.3 + beanie 7.4 spend them - run check before believing
-  a look win. The touch gate's boardShade must not be lab-red itself or it moves the measured edge.**
+  `alike` cap is 2 misses and wreath 10.3 + beanie 7.4 spend them - run check before believing a
+  look win. The touch gate's boardShade must not be lab-red itself or it moves the measured edge.**
 - **s367: `Vector3.applyMatrix4` DIVIDES by w - go world -> matrixWorldInverse -> projectionMatrix
   for NDC. applyShot REWRITES contact.boardLine every seek - judge by stills, not canvas copies.**
 - **s367: a 6 px shader feature is invisible in 360x640 JPEG sheets - debug renders must be
@@ -231,21 +226,26 @@ not "fix" them by shrinking the side chains.
   clean of rider/house): the measured per-frame line the fit4 rows target. `ref`-side only.
 - **out/t86-where.py** - the same narrow-look on the REMAKE stills per frame/x (depth d below the
   local median): the quick "is the line there and how strong" check. WIN tables per frame.
-- **out/t86-fit4.mjs + out/t86-fit4.log** - the per-frame LM fitter (22 windows, targets as
-  typed in s14.js) and its last run's rows/costs. out/t86-fit3.mjs = the old seven-window fitter.
+  WARNING (s394): d~0 can mean the window is FILLED by a wide band, not absence - check RGB.
+- **out/t86-fit4.mjs + logs** - the per-frame LM fitter (22 windows, targets as typed in s14.js,
+  tail-recession guard conditional on 465/466/467). out/t86-fit4.log = the s393 rows (reproduced
+  exactly by out/t86-fit4-noguard.log), out/t86-fit5.log = the accidental GLOBAL guard,
+  out/t86-fit6.log = the conditional-guard rows now typed. out/t86-fit3.mjs = the old seven-window
+  fitter.
 - **out/t86-sbs.py** - stacked strip: `python3 out/t86-sbs.py <frame> <yc>` -> out/t86-sbsNNN.png
   (original top / remake bottom, crop yc+-70). RE-RENDER THE STILLS FIRST (s377).
-- **out/t86-proj.mjs** - projects a window's ribbon locus through the real camera per frame (the
-  sign-typo caution above). out/t86-groove.mjs - the s391 back-projection proof.
-- **out/t86-464-groove.jpg / -nogroove.jpg / -477-*.jpg** - the s393 bisect pair (zero / 18k
-  changed px). out/t86-refstack464.png - the reference line at 464-471 stacked.
+- **out/t86-proj.mjs** - projects a window's ribbon locus through the real camera per frame.
+  out/t86-groove.mjs - the s391 back-projection proof.
+- **out/t86-464-fixedband.jpg/.png, out/t86-465667fixed.png, out/t86-467right4x.png,
+  out/t86-467red.png, out/t86-refstack464.png** - the s394/s393 bisect and verification sheets.
 - **out/t84-sits.js**, **out/t84-ray.js**, **out/t84-ray454.js**, **out/t72/crop2.py** (4x
   side-by-side), **out/t79/cmp79.py**, **out/t79/lab.py**, **out/t78/cropsnow.py**,
   **out/t47-sim/sim.mjs + loader.mjs** - as in earlier handoffs.
 - Probe recipe: `node tools/film.mjs eval "<js>" --t T` (t is SECONDS at FPS=30; the js must be
-  ONE word; window.__dbg is an error array until main.js ~2487 replaces it); window.__fx is the
-  effects handle (group.children: the two abs pool Meshes + the carve gmesh); walk
-  `F.objects.house` parents for the scene; `await import("three")` for classes.
+  ONE word; window.__dbg = { decorCache, bgCache, scene, camera, THREE, film } after main.js
+  ~2487; window.__fx = the effects handle, group.children = spray/.../gmesh/abs0/abs1/glint).
+  seek() is ASYNC - await it inside eval before reading post-draw state. Walk `F.objects.house`
+  parents for the scene; `await import("three")` for classes.
 - `still fN --samples N` (check uses 4), `compare Sxx`, `object <name>`, `check` ~2 min timeout
   300, write out/check-*.log. Reference crops: reference/frames/NNN.jpg (THREE digits).
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
@@ -256,9 +256,11 @@ not "fix" them by shrinking the side chains.
 
 ## Residuals accepted, not tasks
 
-- s393: f464/f467 rasterisation OPEN (above), not accepted; fit residuals up to 7 px at
-  non-probe targets (477 x400 -7, 482 x700 +-5, 475 +-2); the 485 line is weak by design (the
-  reference's own dip there is s6.5 and absent at x60).
+- s394: f464/f465/f466/f467 lines read a shade WIDER/softler than the reference's thin streak
+  (the settled w 1.6 + wide lilac core of s392); f467's curve now starts at screen x ~171
+  (behind rider+house) instead of running under them.
+- s393: fit residuals up to 7 px at non-probe targets (477 x400 -7, 482 x700 +-5, 475 +-2);
+  the 485 line is weak by design (the reference's own dip there is s6.5 and absent at x60).
 - s392/s391/s390: left-edge task points (f469 x20, f473 x20, f475 x20, f478/480/482 x0) and
   f482's right point stay ~15-40 px off by design; the S14 house sliver at f464 spends 1 of the
   2 `extra` misses; the S07 stocking is hidden 170-183 and ramps in over 184->186; the pose
