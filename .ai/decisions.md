@@ -8935,3 +8935,15 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   model family: the spec fixes the tuft/needle counts and the share law, and pixel probes show the
   pads already match the original's measured pairs ((165,163,176) vs (162,160,174)), so no further
   colour tuning was done.
+- s467: T99n done with a 4.0 px point-size cap, not a smaller world-size constant: min(4.0,
+  0.022*2095/z) is continuous at 11.5 m, so every flake past 11.5 m (where 46.09/z < 4 px) keeps
+  its EXACT look and the 3-6 m discs (7.7-15.4 px) become 4 px specks; a smaller constant (e.g.
+  0.006 m) would push flakes past ~15 m under 1 px, wiping the far speck field and removing white
+  fields, which the task forbids. Measured: the f424 flake blob (278,750) went 6x6 -> 4x4 bbox,
+  the f436 dots (34,666)/(12,803) 5x5 -> 4x4; the 4x stacked crops show specks; the gate-line diff
+  against out/check-t99m.log is empty (spray still 3/20 at f345/f512/f514, snow x1.34, colour 4.5);
+  check 69/69 exit 0 (out/check-t99n.log); S01/S10 compare sheets show the same speck family. The
+  7-9 px blobs left of f455 are GLINTS (the uncapped snow-sparkle Points), and the original shows
+  7-9 px sparkles of the same size in the same region (+8..+25), so that family matches.
+  Residual accepted: my specks read brighter on snow (+25..+80) than the original's faintest (+6..+10) -
+  the task scoped the fix to the size law, not the flake alpha.

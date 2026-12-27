@@ -39,8 +39,12 @@ export function makeSnow() {
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         // T15n: the original has no snowflake much closer than a few metres; a flake at 0.5 m
         // used to draw a ~90 px white blob across the sky (S07 f196-202): fade the near ones
-        // out and cap the size
-        gl_PointSize = min(26.0, 0.022 * 2095.0 / -mv.z);
+        // out and cap the size.
+        // T99n: the cap is 4 px, not 26. The original's flakes are 2-4 px specks at every
+        // distance (f424/f436/f455: soft 6-15 px discs here, specks there); 0.022*2095/z is
+        // already below 4 px past 11.5 m, so the far speck field keeps its exact look and only
+        // the near half of the box turns into specks. min() keeps it continuous at 11.5 m.
+        gl_PointSize = min(4.0, 0.022 * 2095.0 / -mv.z);
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: `

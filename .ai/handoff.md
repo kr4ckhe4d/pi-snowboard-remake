@@ -1,50 +1,45 @@
 # Handoff
 
-## Current state (session 466 end)
+## Current state (session 467 end)
 
-**T99m is [x] DONE: scene 1's own firs and the powder veil landed. New src/models/openingtree.js
-carries the typed tables of reference/opening-trees.json (inside/colourPairs/body/tip lines, the
-three trees' track/wide/lightFrom/needles/tip/pads) plus OPENING_BALLS, and makes ONE painted
-geometry per tree on an unlit two-sided no-fog vertexColour material: the dark inside (body line at
-.84, .02-1.72), needle tufts on the camera half (rows .05-1.66 by .062, R*3.46/.062 tufts of at
-least 4 over -1.75..+1.75 rad, 60 needles each, colours mixed after invert with the frost add),
-the closed 30x20 pads (hanging-end pull, picture-plane tilt, turn .75 of the sitting angle, behind
-pads unturned at z -.06, shade from -(n . lightFrom) because the grid winds inward) and the uneven
-24-face white top. src/s0102bg.js places them upright in the picture from the track (lower end at
-the foot's picture height, upper at the track top y, both at the foot's depth; basis from the
-camera right made square to the tree up; matrix decomposed onto the group), drops T92.middleTree
-and the lean, and hangs the baubles at treeD - 1.3 (treeD - 2.1 below picture y 300) with
-OPENING_BALLS paint. src/opening.js powderCanvas is ONE 256px value-noise veil (b = .30+.60 ss(0,.65,v),
-n = .6 vn(.25,.2) + .4 vn(.11,.1) - .5, the three opacity factors and the left .85 fall). The nine
-done-when sheets were looked at with the read tool (out/t99m-whole-{000,006,012,018,026,031}.jpg at
-0.5 and out/t99m-zoom-{000,012,031}.jpg at 1.5, original above mine): three dense dark green firs
-with rows of pads, the middle upright with its top bauble in front of it, no brown cubes, no needle
-fans, one soft veil behind him. check 69/69 exit 0 (out/check-t99m.log); diff of the gate lines
-against the baseline (out/check-t99m-base.log) is the player timing noise plus S01 colour 6.4 -> 5.3
-and structure 0.62 -> 0.68. T99m ticked with a NOTE; s466 line in .ai/decisions.md; working tree
-clean at commit time. Remaining unchecked tasks: T99n, T99o, T99p, T22.**
+**T99n is [x] DONE: the falling flakes are specks now. src/snow.js caps the flake point size at
+4.0 px - `gl_PointSize = min(4.0, 0.022 * 2095.0 / -mv.z)` - instead of the old min(26.0, ...):
+0.022*2095/z is already below 4 px past 11.5 m, so min() is continuous there and the far speck
+field keeps its EXACT look while the 3-6 m discs (7.7-15.4 px) and the 6-11.5 m mid dots (4-7.7 px)
+become 4 px specks. The fragment falloff (smoothstep(0.5,0.15,d)) turns a 4 px point into a ~2-3 px
+soft speck, the original's family. Measured with out/t99n-flakes.py (15x15-box background, thr 4,
+blob bbox): the f424 flake at (278,750) went 6x6 -> 4x4 bbox, the f436 dots (34,666)/(12,803)
+5x5 -> 4x4; the 4x stacked crops (out/t99n-crop.py, original above mine) show specks, not discs;
+the full f424/f436 frames and the f455 crops were looked at with the read tool; S01 and S10 compare
+sheets (out/cmp-t99n-s01.log / -s10.log) show the same speck family, no discs, colours unchanged.
+The gate-line diff of out/check-t99n.log against the s466 baseline (out/check-t99m.log) is EMPTY:
+spray still 3/20 at exactly f345/f512/f514, snow texture x1.34, colour 4.5/11.2, seen/touch/behind
+identical. check 69/69 exit 0. T99n ticked with a NOTE; s467 line in .ai/decisions.md; working tree
+clean at commit time. The 7-9 px blobs left of f455 are the GLINTS (uncapped snow sparkles, a
+separate system) and the original shows 7-9 px sparkles of the same size in the same region, so
+that family matches - not part of T99n. Remaining unchecked tasks: T99o, T99p, T22.**
 
 ## Next step (in order)
 
-1. **T99n** in its OWN session (the flake size law in src/snow.js): the 3-6 m flakes read as 8-15 px
-   round soft discs at f424/f436 while the original's are 2-4 px specks; a smaller size law (or a
-   size cap in metres) must make them specks WITHOUT moving the far flakes or adding/removing white
-   fields; the spray gate's three-over budget is exactly used by f345/f512/f514 and the snow gate
-   reads the front texture, so re-run check and look at f424/f436/f455 sheets beside the original.
-   Done when: the f424/f436 crops show specks, not discs; no gate line that passes now fails;
-   check 69/69.
-2. **T99o** (the board's painted underside + picture, the light line on the rim, the deck reds, the
-   powder washes, the hat's wool TONE/brim/pompom, the S11 ridge rows); done-when = board-box +
-   25 px pairs at 27 frames and hat-box pairs at 7 frames; check 69/69.
-   reference/board-colours.json is READ-ONLY.
-3. **T99p** (the background trees' feet: dark uneven trunks + soft shade on the snow in scenes
-   3-15; the far presents f170-f179 during the first jump); done-when per the task text;
-   check 69/69.
-4. **T22** final review last (README, credits, render --samples 48 --side, every acceptance check,
+1. **T99o** in its OWN session (the board's painted underside + picture, the light line on the rim,
+   the deck reds, the powder washes, the hat's wool TONE/brim/pompom, the S11 ridge rows): the task
+   text at tasks.md line ~5208 carries the measured numbers; reference/board-colours.json is
+   READ-ONLY; the board lives in src/models/capybara.js (makeBoard, boardTexture, setBoardStyle,
+   22-strip cross-section). Done when: board-box + 25 px pairs at 27 frames and hat-box pairs at 7
+   frames; check 69/69. Look at the sheets beside the original at FULL resolution before judging
+   tones (s407: 3x LANCZOS sheets lie about small parts).
+2. **T99p** (the background trees' feet: dark uneven trunks + soft shade on the snow in scenes 3-15;
+   the far presents f170-f179 during the first jump); done-when per the task text; check 69/69.
+   The trees are src/background.js + scripts/gen-background2.mjs (regenerates src/background-data2.js).
+3. **T22** final review last (README, credits, render --samples 48 --side, every acceptance check,
    then goal_complete).
 
 ## Carry-forward gotchas (still apply)
 
+- **s467: the flake point size is capped at 4.0 px in src/snow.js and min() is continuous at
+  11.5 m; do NOT bring back a 26 px cap or switch to a smaller world-size constant - sub-pixel
+  points past ~15 m wipe the far speck field and remove white fields (forbidden). The 7-9 px
+  near blobs in S13 are glints (gmat, aSize*2095/z, uncapped) - a different system.**
 - **s466: the opening pad grid (theta round, polar down) winds INWARD: the outward normal is -n and
   the pad shade reads -(n . lightFrom); with +n every pad stays at the dark share and reads as flat
   grey-lavender slabs. The tuft frost is the RAW amount above .6 (fr-.6), not normalised.**
@@ -212,6 +207,11 @@ clean at commit time. Remaining unchecked tasks: T99n, T99o, T99p, T22.**
 
 ## Residuals accepted, not tasks
 
+- s467 -> T99n done: (a) the near specks read brighter on snow (+25..+80 peak) than the original's
+  faintest specks (+6..+10) - the task scoped the fix to the size law, not the flake alpha;
+  (b) the remake's flake density in the sky reads a touch sparser than the original's at S10
+  f333/f342 (the cap changes size only; adding flakes would add white fields); (c) the 7-9 px
+  near glints of S13 match the original's own 7-9 px sparkles in the same region.
 - s466 -> T99m done: (a) the needle mass reads darker and crisper than the original's soft DoF
   sage masses and the dark inside shows between the whorls (s455 model family); (b) the white top
   reads as a cleaner spire than the original's soft snow bullet at f12/f26/f31; (c) the pads are a
@@ -227,7 +227,7 @@ clean at commit time. Remaining unchecked tasks: T99n, T99o, T99p, T22.**
   than the original's mauve band (the touch gate's six missing dark lines, the task's own
   try-out count); (b) the wreath's needles read spikier and brighter than the original's soft
   masses and its bows flatter (model family, pre-existing); (c) f40 the remake's snow grains read
-  a shade rounder than the original's specks (near-flake disc family = T99n).
+  a shade rounder than the original's specks (near-flake disc family = T99n, now capped).
 - s461 -> T99j partial, look residuals judged at 3x: (a) S02 f32/f48 keep round white dots on the
   sole/deck junction and on the defocused foreground snow (plume crumbs + grains); the original's
   kicked-up snow sits in the same places but irregular - not on the tan rim, so the Done-when
@@ -237,8 +237,8 @@ clean at commit time. Remaining unchecked tasks: T99n, T99o, T99p, T22.**
   (pre-existing burst family, s442); (d) S01/S10 the remake's churn band is cleaner (fewer powder
   specks) than the original's.
 - s460 -> T99i done: see the s461 NOTE in tasks.md; the S13 churn reads fluffier/whiter than the
-  original's smooth grey-mauve band; near flakes read as discs vs specks (T99n); the house reads
-  larger at 429-463 (s454 family).
+  original's smooth grey-mauve band; near flakes read as discs vs specks (T99n, now done); the
+  house reads larger at 429-463 (s454 family).
 - s458 -> T99h done: the laden green still reads a shade darker/more saturated than the
   original's soft sage; needles crisper than the original's soft DoF masses; the laden trees'
   shade ellipses keep treeYaw while the trees turn by `ly`.
@@ -296,6 +296,13 @@ do not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s467: out/t99n-flakes.py (blob detector: 15x15 box-mean background, thr 4, blob bbox <= 10,
+  y-window args y0/y1; usage python3 out/t99n-flakes.py FILE...), out/t99n-crop.py (usage
+  python3 out/t99n-crop.py FRAME x0 y0 x1 y1 -> out/t99n-crop-FRAME-x0-y0.jpg, 4x, original above
+  remake), out/t99n-crop-{424-220-690,436-0-620,436-600-380,455-0-540,455-250-620}.jpg,
+  out/check-t99m-base.log + out/check-t99m.log (s466 baseline 69/69) and out/check-t99n.log
+  (69/69, gate-line diff empty), out/cmp-t99n-s01.log / -s10.log, out/stills-t99n-base.log /
+  -1.log.**
 - **s466: out/t99m-sheet.py (the nine done-when sheets: whole at 0.5 x 360x1000 stacked, zoom at
   1.5 x 660x1320 stacked, original above mine), out/t99m-whole-{000,006,012,018,026,031}.jpg,
   out/t99m-zoom-{000,012,031}.jpg, out/check-t99m-base.log and out/check-t99m.log (69/69 both,
