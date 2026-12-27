@@ -1,63 +1,57 @@
 # Handoff
 
-## Current state (session 414 end)
+## Current state (session 415 end)
 
-**T91b is PARTIAL (s414): the new jacket and arms are BUILT AND WIRED and the check is 69/69 with
-a clean console (out/check-s414-t91b.log), but the Done-when sheets have not been looked at one by
-one yet and the small furniture (zip puller, pockets) has not been zoom-compared against the
-original.** What landed: `makeJacket2` / `makeArm2` in src/models/body2.js (profile lathe with the
-slanted zip furrow baked into aMul, bar ladder, two seams, end block, slider, slotted puller, two
-slanted pockets with tab + bars on a dark tape; sleeve lathe with cuff bulge and groove, two white
-stripe rings, egg mitten at y -.145), two colour variants each (scene 1 / scene 2) hung under the
-shear; the neck tube shares its geometry under two painted meshes (`neckTube2`) for 0-49; the old
-jacket parts (lathe, hem torus, hem cap, furn, collar) hide 0-49 via `body.userData.jacketOld`;
-`aimHands` takes an arms map and per-arm reach (`.145` via `userData.reach`); `body.userData.hands`
-is re-pointed per frame at the VISIBLE variant's mittens. f36 verified on crops: jacket, zip
-ladder, pockets, hem roll and egg mittens all read like the original's, hands on target, stripe
-rings visible on both sleeves. Stripe ring y moved from the table's [0.001,-0.0125] to
-[-0.035,-0.0525] (the table's y hides the rings inside my jacket - measured on the original f36:
-the bands cross the visible sleeve 43 px / 31 px out along the arm; decisions s414).
+**T91b is DONE (s415).** The new jacket + arms (s414) passed their Done-when this session: the
+sheets f1/f14/f24/f31 (50% blends of original+remake, rider region), f36 (4x/6x crops: zip stack,
+pockets, sleeves) and f42/f48 (1x blends) were looked at one by one. Zip slider body top 6 px from
+the original, ladder top 3 px (barsTo 0.404->0.388), puller tab at the original's place (450-470 vs
+448-465, but it renders DARK - T91e), pockets +-5 px, two stripe bands per sleeve with x columns
+within 3 px and tops within 8 px; no hole between jacket and trousers on any sheet; f50/f57/f123/
+f250 pixel-identical to 696c4b1 (max diff 0, rendered at the detached commit and diffed); check
+69/69 (out/check-s415-t91b.log).
 
-What s414 did:
-- src/models/body2.js: JACKET / ARM tables + COLS2/COLS1 (scene1 overrides merged by colFor),
-  profR/zipX/surf helpers, paintFrom/flatPrism/ribbon builders, makeJacket2(scene1),
-  makeArm2(scene1), jacketPaint export. All colours through invert() (the T88 round).
-- src/models/capybara.js: jacket2/arms2/neckTube2 built in makeCapybara and added to the shear
-  move-loop; aMul/aMask added to neckGeo; body.userData gains jacket2/arms2/neckTube2/jacketOld/
-  handsOld; the return object carries them for main.js; aimHands(rider, cam, data, armsMap).
-- src/main.js: the T91b visibility block after the T91a board block (flags + hands pointer only);
-  the arm channel loop copies the rotation to arms2; the T15m tuck block sets arms2 position
-  (shoulder shift + tuck) and scale; the aimHands call passes arms2 while tf < 50.
-- Verified: f36 crops (jacket, zip, pockets, stripes, mittens), mitten probe at f36 (mittens
-  45,483 / 446,425 - on the gate's mapped targets), stripe band pixels vs the original f36,
-  check 69/69.
+What s415 changed (all in src/models/body2.js, committed c4c3f58):
+- ARM.profile radii x1.25 (the original's sleeve reads ~72-77 px thick at f36 where mine read ~53)
+  and the sleeve end tapered to [0.02,-0.15],[0.03,-0.14],[0.042,-0.125] so it sinks INSIDE the
+  mitten egg (the old -0.128 end was fatter than the egg and showed a hard rim). Mittens NOT
+  scaled (build gate mittHw at f12 is zero-tolerance).
+- ARM.stripes.width 0.0088->0.0062 (the original's bands are 6-7 px fine at 1x, mine read 10).
+- JACKET.zip barsTo 0.404->0.388 (ladder top 462->470, the original's 467).
+- JACKET.zip slider/puller RESTORED to s414's y (0.458/0.4215/0.023) with a comment: raising
+  slider.y buries the body in the neck curve (two renders: +0.02 and +0.028 both moved the visible
+  body DOWN). Do not "fix" the slider by y again.
 
 ## Next session's order
 
-1. **Finish T91b's Done-when**: look at the sheets f1/f14/f24/f31/f36/f42/f48 (3x crops of the
-   figure, `compare S01/S02 --zoom rider` or PIL crops of shots/still vs reference/frames) - zip,
-   pullers, pockets and TWO stripes per sleeve at the original's places (<=8 px), no hole between
-   jacket and trousers; then 4x zooms of zip/puller/pockets on f36 against the original
-   (out/t91b-zoom-f36-*.png are the original's); probe the hem-bottom edge against the original
-   (my cream outline at the hem reads stronger than the original's - decide whether to lower
-   outlineLeast or leave it); verify f50/f57/f123/f250 pixel-unchanged; `check` 69/69.
-2. Then **T91c** (trousers + boots), **T91d** (per-scene colours + whole-figure verification +
-   the s413 board residuals), then T92, T94, T95, T95b, T22.
-3. Start with `node tools/film.mjs check` once before changing anything (expect 69/69).
-4. Known open looks on f36 (from the side-by-side out/t91b-cmp-f36.png): my zip bars read a shade
-   bright/thick vs the original's fine ladder; my puller tab reads narrow and its slot does not
-   show at 1x (check the 4x zoom before rebuilding); my jacket cloth reads a shade flatter than
-   the original's (the original has a warmer lit side + soft rim on the right); pockets' bar rows
-   read as dashes vs the original's finer texture. All paint/size nuance, not structure.
+1. **T91c** (trousers + boots), then **T91d** (per-scene colours + whole-figure verification + the
+   s413 board residuals), then **T91e** (the look polish this session's residuals moved to), T92,
+   T94, T95, T95b, T22.
+2. Start with `node tools/film.mjs check` once before changing anything (expect 69/69).
+3. T91c spec: one-tube legs (profileLeft/Right, bootPoint/hemPoint, scene2 parallel-to-picture
+   rule, scene1 32-deg turn, soft folds, knee pads with stitched outline + cross ridges, darker at
+   boot/hem) and boots (shaft rows, collar roll, higher heel, notched sole, two buckled straps,
+   scene2 crumbs, scene1 scale/back) in body.userData.legs/hands from the start. The CURRENT
+   trousers/boots at f24-f48 are the old ones: cream legs with a high knee pad on the left leg and
+   blue boots with grey straps; the original's knee pads sit ~20-30 px lower and its boot shafts
+   carry two buckled straps each (reference/frames/036.jpg crop (60,520,380,720) shows both).
 
 ## Carry-forward gotchas (still apply)
 
+- **s415: JACKET.zip.slider.y does not follow the ladder's linear y map - raising it buries the
+  slider in the neck curve (visible body moves DOWN). Keep 0.458; only barsTo was fixable.**
+- **s415: the sleeve lathe end must end INSIDE the mitten egg (profile [0.02,-0.15] start); a fatter
+  end shows a hard rim ~25 px before the cuff.**
+- **s415: a quick read of a downscaled 3x sheet can mislabel its grid - measure stripe bands with
+  the grid crops (out/s415-f36-grid-*.png) or 4x NEAREST zooms, never by eye on a resized sheet.**
+- **s415: the puller tab renders dark (downward face unlit); its place is right. Brightness is
+  T91e, do not move it.**
 - **s414: the stripe rings' y is NOT the table's - my jacket covers the sleeve top, so the rings
   sit at [-0.035,-0.0525] (visible sleeve, original's pixels at f36). Do not "restore" the table's
   [0.001,-0.0125]: the rings disappear into the jacket again.**
 - **s414: body.userData.hands must name the VISIBLE variant's mittens (s1 <32, s2 32-49, old
-  after): the tool's box walk skips invisible meshes and would feed the build gate an empty box
-  if it pointed at a hidden mitten. Only visibility flags and userData pointers change per frame -
+  after): the tool's box walk skips invisible meshes and would feed the build gate an empty box if
+  it pointed at a hidden mitten. Only visibility flags and userData pointers change per frame -
   never a material (T90/s406).**
 - **s414: the old jacket's collar is hidden 0-49 (its front pokes past the slimmer new jacket);
   the painted neck tube (neckTube2, sharing neckGeo) covers the neck in the same window. The neck
@@ -129,10 +123,15 @@ What s414 did:
 
 ## Residuals accepted, not tasks
 
-- s414: f36 side-by-side (out/t91b-cmp-f36.png): zip bars a shade bright/thick vs the original's
-  fine ladder; puller tab narrow, slot invisible at 1x; jacket cloth flatter than the original's
-  (missing warm lit side + right rim); pocket bars read as dashes; hem-bottom cream outline stronger
-  than the original's plain hem. All look-pass items for the T91b finish session.
+- s415 -> T91e: puller tab dark at f36 (place right); scene-2 cuff ridge + mitten egg ~25 px
+  towards the shoulder (mine cuff 410-442 + egg 442-475, original ridge 435-460 + egg 465-495);
+  zip bars a shade bright/thick; pocket bar rows read as dashes; jacket cloth lacks the original's
+  warm lit side + soft right rim; stripe band tops 8 px low at f36.
+- s415: banner2026 at f0 projects ~35 px higher and ~33 px taller than the original's key box
+  ([117,390,586,531] vs [110,451,575,559]); the place gate's median/p90 absorbs it; pre-existing
+  since T02, a prop polish item, NOT a rider part.
+- s414: hem-bottom cream outline left as it is (1-2 px at 1x; the original has a warm rim on the
+  same side; lowering outlineLeast would kill rims the original shows elsewhere).
 - s413: f24 flower row ~5 px low and front rim arc half the original's height (scene-1 slope nuance
   of the typed pose - T91d verifies); old boot sole near-black at f40 (T91c); board unlit two-tone
   finish (T91d).
@@ -150,17 +149,25 @@ At the GRAZING frames f454/f455 the house skirt, door steps and ring bank are wh
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- **out/t91b-ref-s1-f{1,14,24,31}.png / t91b-ref-s2-f{36,42,48}.png**: the original's rider crops
-  (scene 1 3x, scene 2 1.8x). out/t91b-zoom-f36-{zip,pockL,pockR,armL,armR}.png: the original's
-  furniture at 4-8x. out/t91b-grid-{R,L}.png: the original's f36 stripe bands with a pixel grid
-  (R bands x 352-358 / 366-372; L bands x ~113 / ~126 at y 460).
-- **out/t91b-rem2-f{1,24,36,48}.png, t91b-remR-zoom.png, t91b-remL-zoom.png, t91b-cmp-f36.png**:
-  my s414 renders and the f36 side-by-side.
-- **out/t91-ref-*.png / t91-body.json / t91-colours.json / t91-scene1.json / t91-scene2.json /
-  check-s413-*.log**: the s412-s413 board crops, start.json dumps and record runs.
+- **out/s415-sheet-f{1,14,24,31,36,42,48}.png**: absolute-coordinate side-by-side rider sheets
+  (out/s415-sheet.py; scene 1 3x, scene 2 1.8x, box from keys.json bracketing boxes).
+- **out/s415-rblend{,2,3,4}-f{1,14,24,31,42,48}.png**: 50% blends original+remake (the alignment
+  truth - side-by-sides lie about size), out/s415-rblend-f{42,48}.png at 1x.
+- **out/s415-f36-grid-{ref,rem}.png** (50 px grid), **out/s415-z4-{R,L}-{ref,rem}.png** (4x 10 px
+  grid), **out/s415-jkt{,2}-{ref,rem}.png** (3x jacket front with 10 px grid), **out/s415-zip6-*.png**
+  (6x zip stack), **out/s415-sleeve{,2}-{ref,rem}.png** (4x sleeve), **out/s415-hem3-{ref,rem}.png**
+  (3x hem), **out/s415-banner-{ref,rem}-f0.png** (2x banner).
+- **out/s415-pre/ vs out/s415-post/**: f50/f57/f123/f250 rendered at 696c4b1 and at HEAD (max diff 0).
+- **out/check-s415-t91b.log**: 69/69 after the s415 edits (the session-start check wrote the same
+  filename and was also 69/69; the file on disk is the final one).
+- **out/t91b-ref-s1-f{1,14,24,31}.png / t91b-ref-s2-f{36,42,48}.png**: the original's rider crops;
+  out/t91b-zoom-f36-{zip,pockL,pockR,armL,armR}.png: the original's furniture at 4-8x;
+  out/t91b-grid-{R,L}.png: the original's f36 stripe bands with a pixel grid (R bands x 352-358 /
+  366-372; L bands x ~113 / ~126 at y 460).
 - Probe recipe: `node tools/film.mjs eval "<js>" --t T` (window.__film; seek() is ASYNC, await it;
-  arms2/jacket2 live on the rider, reachable as window.__film.objects.body.userData.arms2).
-  `still fN --samples N`, `compare Sxx`, `object <name>`, `check` ~2 min, timeout 240-300, write
+  arms2/jacket2 live on the rider, reachable as window.__film.objects.body.userData.arms2; project a
+  mesh with `new V(...).applyMatrix4(m.matrixWorld).project(F.camera)`, V = m.position.constructor).
+  `still fN --samples N`, `compare Sxx`, `object <name>`, `check` ~2 min, timeout 240-400, write
   out/check-*.log. Reference crops: reference/frames/NNN.jpg.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - reference/keys.json is ONE huge line - use python json. shots/ and reference/frames NOT in git.

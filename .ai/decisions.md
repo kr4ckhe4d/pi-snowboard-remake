@@ -7945,3 +7945,30 @@ original's sun-lit ball, colour gate 7.1 passes.
 - body.userData.hands is re-pointed per frame at the VISIBLE variant's mittens (s1 below 32, s2
   32-49, old after): the tool's box walk skips invisible meshes, so pointing at a hidden mitten
   would feed the build gate an empty box.
+
+## s415 (T91b finish)
+
+- Stripe bands: verified by the x columns at y 460 (s414's grid: original 352-358/366-372, mine
+  within 3 px) and by the band TOP against the sleeve top silhouette (was 17 px low). A quick read
+  of a downscaled 3x sheet mislabeled the grid and sent me chasing a phantom 15 px band offset -
+  from now on measure bands with the grid crops (out/s415-f36-grid-*.png) or a 4x NEAREST zoom.
+- Sleeve radii x1.25 (ARM.profile) and band width 0.0062: the original's sleeve reads ~72-77 px
+  thick across at f36 where mine read ~53; the mittens are NOT scaled (the build gate's mittHw is
+  measured at f12 and is zero-tolerance).
+- The sleeve lathe end must end INSIDE the mitten egg: the old -0.128 end (r 0.0375) was fatter
+  than the egg (0.0325) and showed a hard rim ~25 px before the cuff; the profile now tapers
+  [0.02,-0.15],[0.03,-0.14],[0.042,-0.125] so the end sinks into the egg.
+- JACKET.zip.slider.y does NOT follow the ladder's linear y map: raising it (+0.02 then +0.028)
+  moved the VISIBLE body DOWN (the neck curve buries it). Two renders tried; s414's 0.458 kept
+  (body top 6 px from the original). Only barsTo was fixable (0.404->0.388 put the ladder top on
+  the original's 470). Do not "fix" the slider by y again.
+- The hem-bottom cream outline is LEFT as it is: at 3x it is a 1-2 px pale edge at 1x and the
+  original has a warm rim on the same side of the hem; lowering outlineLeast would kill rims the
+  original shows elsewhere.
+- f50+ unchanged verified the hard way: stills f50/f57/f123/f250 rendered at 696c4b1 (detached
+  checkout) and at HEAD diff to max 0. The T91b window (0-49) hides jacket2/arms2 at 50+, so the
+  geometry edits cannot touch them.
+- banner2026 residual noted, not fixed: at f0 my banner board projects ~35 px higher and ~33 px
+  taller than the original's key box ([117,390,586,531] vs [110,451,575,559]); the place gate's
+  median/p90 absorbs the single 3.5% box. Pre-existing since T02, not a rider part - left for a
+  prop polish pass, listed in the handoff residuals.
