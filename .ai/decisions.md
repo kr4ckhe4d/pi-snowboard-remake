@@ -6483,3 +6483,13 @@ Rubric for S01-S06 scored >=4 on every line; scores written in the handoff.
   alternative (fixed 0.8, share unused) would leave a listed number dead.
 - T71 row factors "every other row 1": read as "all the rows that are not rim/next/inner-end are 1"
   (the parenthetical criticises the current smooth dip, not an alternating pattern).
+- T72 (s345): my own two cap attempts (lump amplitude 0.26/0.30 pinched down the height on the old
+  cone lathe, then a rounded-dome MAP_CAP table) were superseded mid-session by Claude's tried
+  numbers appended to T72: the lathe is GONE, the top is one heap of seven balls as a single
+  closed radial surface from (0,1.45,0) with its own shade; fringe lengths .06-.12/.035-.075 with
+  tips .6-1.5 on T71's lean/root; blanket shading (c .16->.62 within .30 with balls, .05->.25
+  within .45 without), outer half balls .72/.36 on b trees, balls .052 with two per lower ring.
+  Claude's numbers replace mine wherever they differ; my fringe lean/root edit was reverted to
+  T71's because his numbers specify only length and tips. 4x f560/f594 tops read as lumps, fringe
+  hugs; check 69/69 exit 0 (out/check-t72-s345.log), only deltas vs baseline colour 6.0->6.1 and
+  player 9.2->9.3 s, both PASS.

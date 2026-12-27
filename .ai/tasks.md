@@ -3762,6 +3762,18 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   angular modes) and the fringe's length/lean are the levers. Done when: at f560 and f594 4x the
   tree tops read as lumps and the fringe hugs the rim like the original's, and `check` still passes
   everything it passes now (69/69).
+  NOTE session 345 DONE - Claude's tried numbers implemented exactly (he arrived mid-session and
+  replaced my own cap attempts, which are logged in decisions.md): the MAP_CAP lathe is GONE, the
+  top is one heap of seven balls as a single closed radial surface from (0,1.45,0) (farthest ball
+  surface per direction x (1+.10 noise)) with Claude's shade ((.62+.38 x gap-to-second-surface)
+  x (.45+.55 x (y-1.27)/.10) x (1+.12 noise), power 1.6); fringe .06-.12 / .035-.075 long with
+  tips .6-1.5 on T71's lean and root; blanket shading c .16->.62 within the outer .30 (with
+  balls) and .05->.25 within .45 (without); outer half balls .72 middle / .36 deep on b trees;
+  balls .052, .040 above the edge, two per lower ring the second 2.9 rad further round. Looked at:
+  out/t72/{560,594}-{L,R}-4x.jpg and tree-{560,594}-6x.jpg beside the original - tops read as
+  round lumps, fringe hugs the rim as a tight dark band, b trees read as snow blankets with small
+  scattered balls. check 69/69 exit 0 (out/check-t72-s345.log); deltas vs the session-start
+  baseline only colour 6.0->6.1 and player 9.2->9.3 s, both PASS; map/shade/shape lines unchanged.
   (Claude, 27 December: T71's trees are right in the main; these numbers for tops, fringe and the trees with balls are tried on them, at f560 and f594. They replace T71's where they differ, so shade and lobes ARE open for the trees with balls.
   TOP: instead of the lathe one heap of seven balls, taken together as one closed surface seen from (0, 1.45, 0): in every direction the farthest ball surface, then x (1 + .10 noise). Balls (x, y, z, radius): 0 1.40 0 .150 | .07 1.36 .075 .110 | -.095 1.37 .02 .105 | .035 1.37 -.095 .105 | .01 1.53 -.01 .105 | -.012 1.63 .008 .070 | .004 1.70 0 .042. Shade: (.62 + .38 x min(1, distance to the second farthest ball surface / .022)) x (.45 + .55 x min(1, (y - 1.27) / .10)) x (1 + .12 noise), to the power 1.6.
   FRINGE: under the lowest ring .06 to .12 long, under the others .035 to .075 (now .07 to .16 and .04 to .09), brightness of the tips .6 to 1.5 (now .9 to 2.2).

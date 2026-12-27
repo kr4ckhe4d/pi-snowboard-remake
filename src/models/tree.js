@@ -709,11 +709,8 @@ const MAP_RINGS = [
   [1.05, 0.262, 7],
   [1.25, 0.19, 5],
 ];
-// the top cap (radius, height), lumpy by 13%
-const MAP_CAP = [
-  [0.10, 1.29], [0.172, 1.30], [0.182, 1.345], [0.172, 1.41], [0.142, 1.50],
-  [0.100, 1.60], [0.062, 1.69], [0.028, 1.755], [0, 1.775],
-];
+// T72 (Claude): the top cap's lathe table is gone - the top is one heap of seven balls taken
+// together as one closed surface (see mapTreeGeometry's top block)
 
 export function mapTreeGeometry(bFlag = 0) {
   const key = `map|${bFlag ? 1 : 0}`;
@@ -799,8 +796,11 @@ export function mapTreeGeometry(bFlag = 0) {
   // min(1, up / .85)^1.1, the row's factor, noise 10%, all to the power 2.1; red, green and blue
   // get the same value (the T69b2 TINT table goes - its hue was chasing percentiles the
   // half-ball shade now lands on its own)
-  const shade = (up, mul, nz) => {
-    const c = bFlag ? 0.08 : 0.03;
+  const shade = (up, mul, nz, t = 0) => {
+    // T72 (Claude): c is not one value but rises from the rim inward, so a dark line shows only
+    // between the rings: .16 at the rim to .62 within the outer .30 (trees with balls),
+    // .05 at the rim to .25 within .45 (without)
+    const c = bFlag ? lerp(0.16, 0.62, Math.min(1, t / 0.30)) : lerp(0.05, 0.25, Math.min(1, t / 0.45));
     const s = Math.pow(Math.max(0.02, (c + (1 - c) * Math.pow(Math.min(1, up / 0.85), 1.1)) * mul * (1 + 0.10 * nz)), 2.1);
     return [s, s, s];
   };
@@ -840,7 +840,9 @@ export function mapTreeGeometry(bFlag = 0) {
             const q2 = 1 - d * d - f * f;
             return q2 > 0 ? lb.hf * mul * Math.sqrt(q2) : 0;
           };
-          for (const lb of T.lobes) up = Math.max(up, ball(lb, 0.80, 0.27, 1));
+          // T72 (Claude): with balls the outer half balls are flatter - middle .72 of the ring
+          // radius, .36 deep - so the tree reads as a snow blanket, not as corn
+          for (const lb of T.lobes) up = Math.max(up, ball(lb, bFlag ? 0.72 : 0.80, bFlag ? 0.36 : 0.27, 1));
           for (const lb of T.lobes2) up = Math.max(up, ball(lb, lb.rr0, 0.17, 0.8));
           y += up * hh;
         } else if (rw.u === 0) {
@@ -851,7 +853,7 @@ export function mapTreeGeometry(bFlag = 0) {
         const nz = noise(Math.cos(a) * r, y, Math.sin(a) * r);
         r *= 1 + 0.03 * nz;
         y += 0.016 * nz;
-        row.push([Math.cos(a) * r, y, Math.sin(a) * r, shade(up, rw.mul, nz)]);
+        row.push([Math.cos(a) * r, y, Math.sin(a) * r, shade(up, rw.mul, nz, rw.u === undefined ? rw.t : 1)]);
       }
       grid.push(row);
     }
@@ -909,9 +911,12 @@ export function mapTreeGeometry(bFlag = 0) {
       const aa = rng.next() * TAU;
       const lv = lobeAt(T, aa);
       if (T.i > 0 && lv > 0.72 && rng.next() > 0.3) continue;
+      // T72 (Claude's tried numbers): .06 to .12 under the lowest ring and .035 to .075 under
+      // the others (T71 had .07 to .16 and .04 to .09), tips .6 to 1.5 (T71 had .9 to 2.2);
+      // the lean and the root stay T71's
       const el = (14 - 44 * Math.pow(rng.next(), 1.2)) * DEG;
-      const len = T.i === 0 ? rng.range(0.07, 0.16) : rng.range(0.04, 0.09);
-      needle(aa, rimR(T, aa) * rng.range(0.86, 0.97), T.h + 0.06 * Math.min(1, lv) - 0.015, aa + rng.range(-0.7, 0.7), el, len);
+      const len = T.i === 0 ? rng.range(0.06, 0.12) : rng.range(0.035, 0.075);
+      needle(aa, rimR(T, aa) * rng.range(0.86, 0.97), T.h + 0.06 * Math.min(1, lv) - 0.015, aa + rng.range(-0.7, 0.7), el, len, 0.0085, rng.range(0.6, 1.5));
     }
     // T71: EVERY crease gets a tuft of 18 needles .05 to .10 long, half width .007, brightness
     // .30 at the root to .75 at the tip, rooted at .70 to .90 of the ring's radius and .035 +
@@ -932,35 +937,68 @@ export function mapTreeGeometry(bFlag = 0) {
     pushParts(parts.fir, ng);
   }
 
-  // the top: one blunt lumpy cap, lumpy by 13% in three low angular modes so the mound reads
-  // as snow, not as a smooth lathe spike
+  // the top: T72 (Claude's tried numbers) - instead of the lathe, ONE heap of seven balls taken
+  // together as one closed surface seen from (0, 1.45, 0): in every direction the farthest ball
+  // surface, then x (1 + .10 noise). The shade darkens where a second ball surface lies just
+  // under the first (the crease between two lumps) and below y 1.37
   {
-    // the mound sits on the top ring: the table's radii are widened a little (T69b calibration)
-    const pts = MAP_CAP.map(([r, y]) => new THREE.Vector2(r * 1.15, y));
-    const g = new THREE.LatheGeometry(pts, 24);
-    const p = g.getAttribute("position");
-    const v = new THREE.Vector3();
-    const c0 = rng.next() * TAU, c1 = rng.next() * TAU, c2 = rng.next() * TAU;
-    for (let i = 0; i < p.count; i++) {
-      v.fromBufferAttribute(p, i);
-      const r = Math.hypot(v.x, v.z);
-      if (r > 1e-5) {
-        const a = Math.atan2(v.z, v.x);
-        const nz2 = noise(v.x, v.y, v.z);
-        const s = 1 + 0.13 * (0.55 * Math.sin(3 * a + c0) + 0.30 * Math.sin(5 * a + c1) + 0.15 * Math.sin(8 * a + c2))
-          + 0.06 * nz2;
-        v.x *= s; v.z *= s;
-        v.y += 0.032 * nz2;
-        p.setXYZ(i, v.x, v.y, v.z);
+    const C = new THREE.Vector3(0, 1.45, 0);
+    const balls = [
+      [0, 1.40, 0, 0.150], [0.07, 1.36, 0.075, 0.110], [-0.095, 1.37, 0.02, 0.105],
+      [0.035, 1.37, -0.095, 0.105], [0.01, 1.53, -0.01, 0.105], [-0.012, 1.63, 0.008, 0.070],
+      [0.004, 1.70, 0, 0.042],
+    ].map(([x, y, z, r]) => ({ m: new THREE.Vector3(x - C.x, y - C.y, z - C.z), r }));
+    const NA = 48, NR = 26;
+    const grid2 = [];
+    for (let j = 0; j <= NR; j++) {
+      const th = -Math.PI / 2 + (Math.PI * j) / NR;
+      const row = [];
+      for (let s = 0; s < NA; s++) {
+        const ph = (s / NA) * TAU;
+        const dx = Math.cos(th) * Math.cos(ph), dy = Math.sin(th), dz = Math.cos(th) * Math.sin(ph);
+        let f1 = 0, f2 = 0;
+        for (const b of balls) {
+          const dm = dx * b.m.x + dy * b.m.y + dz * b.m.z;
+          const disc = dm * dm - (b.m.lengthSq() - b.r * b.r);
+          if (disc < 0) continue;
+          const t = dm + Math.sqrt(disc);
+          if (t > f1) { f2 = f1; f1 = t; } else if (t > f2) { f2 = t; }
+        }
+        const nz2 = noise(dx, dy, dz);
+        const rr = f1 * (1 + 0.10 * nz2);
+        const vy = C.y + dy * rr;
+        const g1 = 0.62 + 0.38 * Math.min(1, (f1 - f2) / 0.022);
+        const g2 = 0.45 + 0.55 * Math.min(1, Math.max(0, (vy - 1.27) / 0.10));
+        const sh = Math.pow(g1 * g2 * (1 + 0.12 * nz2), 1.6);
+        row.push([C.x + dx * rr, vy, C.z + dz * rr, sh]);
+      }
+      grid2.push(row);
+    }
+    const pos = [], col = [];
+    for (let j = 0; j < NR; j++) {
+      for (let s = 0; s < NA; s++) {
+        const s2 = (s + 1) % NA;
+        const A = grid2[j][s], B = grid2[j][s2], D = grid2[j + 1][s], E = grid2[j + 1][s2];
+        pos.push(A[0], A[1], A[2], D[0], D[1], D[2], B[0], B[1], B[2]);
+        pos.push(B[0], B[1], B[2], D[0], D[1], D[2], E[0], E[1], E[2]);
+        for (const V of [A, D, B, B, D, E]) col.push(V[3], V[3], V[3]);
       }
     }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pos), 3));
+    g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(col), 3));
     g.computeVertexNormals();
-    const col = new Float32Array(p.count * 3);
-    for (let i = 0; i < p.count; i++) {
-      const sh = shade(1.0, 1.0, noise(p.getX(i), p.getY(i), p.getZ(i)));
-      col[i * 3] = sh[0]; col[i * 3 + 1] = sh[1]; col[i * 3 + 2] = sh[2];
+    // the winding must face away from the heap's middle
+    {
+      const n = g.getAttribute("normal"), p = g.getAttribute("position");
+      let ok = 0, bad = 0;
+      for (let i = 0; i < p.count; i += 7) {
+        const vx = p.getX(i) - C.x, vy = p.getY(i) - C.y, vz = p.getZ(i) - C.z;
+        const d = n.getX(i) * vx + n.getY(i) * vy + n.getZ(i) * vz;
+        if (d > 0) ok++; else bad++;
+      }
+      if (bad > ok) flipWinding(g);
     }
-    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
     pushParts(parts.snow, g);
   }
 
@@ -973,13 +1011,16 @@ export function mapTreeGeometry(bFlag = 0) {
   }
 
   if (bFlag) {
-    // one ball on each ring at .98 of the rim and .045 above its edge, 2.4 rad further round
+    // T72 (Claude): smaller and more - radius .052, .040 above the edge, two on each of the
+    // lower four rings, the second 2.9 rad further round (T71 had one .072 ball per ring)
     const a0 = rng.next() * TAU;
     rings.forEach((T, k) => {
-      const aa = a0 + k * 2.4;
-      const rr = rimR(T, aa) * 0.98;
-      const lv = Math.min(1, lobeAt(T, aa));
-      putBall(parts.bauble, Math.cos(aa) * rr, T.h + 0.06 * lv + 0.045, Math.sin(aa) * rr, 0.072);
+      for (let q = 0; q < (k < 4 ? 2 : 1); q++) {
+        const aa = a0 + k * 2.4 + q * 2.9;
+        const rr = rimR(T, aa) * 0.98;
+        const lv = Math.min(1, lobeAt(T, aa));
+        putBall(parts.bauble, Math.cos(aa) * rr, T.h + 0.06 * lv + 0.040, Math.sin(aa) * rr, 0.052);
+      }
     });
     // a chain of eight tiny warm lamps winding down the tree
     const radiusAtY = y => {
