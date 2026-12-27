@@ -7604,3 +7604,26 @@ original's sun-lit ball, colour gate 7.1 passes.
 7. **check 69/69** (out/check-t88.log): colour mean 5.5 -> 4.8, worst 120/11.8 -> 525/11.5,
    backdrop misses 31 -> 17; every other line byte-identical to the baseline
    (out/check-t88-base.log).
+
+## s399 (T89, partial)
+
+- T89 step 1: the generator scripts/gen-background2.mjs turns reference/background2.json into
+  src/background-data2.js (NEW module; the old src/background-data.js BG stays wired to
+  background.js until the rewrite lands, so the baseline stays green). farSnow/hillLight/
+  hillShade are stored BOTH as picture colours and as the unlit linear triples from T88's
+  inversion (worst round-trip step 0). footRef (mean of the foot track) and topMax are typed
+  per shot so background.js and any fitter agree on the anchors.
+- T89 geometry reading (from the original's frames 273/309/327, out/t89/s10-band.png: the tree
+  band moves vertically but every tree keeps its size): the band of trees+hills is ONE RIGID
+  piece. Tree feet stand at the foot edge angle foot(f) (group y = camY + D tan foot(f)); tree
+  heights are built once from footRef (h0 = d (tan top - tan footRef)) and the whole band slides
+  with the edge; the `tops` pixel track is a per-frame vertical stretch k(f) = 1 - tops /
+  (fpx (tan topMax - tan footRef)) about the foot line, applied to tree heights and hill heights,
+  NEVER sideways (stay). Hill local top offset from the foot line at the wall distance is
+  0.35 D tan foot (hills at 1.35 D); the wall (radius 1.09 D, unlit farSnow, BackSide, no fog)
+  top sits at 0.09 D tan foot so its edge is exactly the foot line at every frame.
+- The ground trim (foot below our horizon): uTrim (inner, outer, amount) + uTrimCol in the ground
+  shader; edge noise-modulated between 0.55 L and 1.0 L (L = 0.97 camY / tan(-foot)), colour
+  faded to uTrimCol across the band then discarded beyond - "the wall behind goes on in nearly
+  the same tone" is why a flat fade is safe. Amount ramps 0 at foot >= -0.05 deg so shots and
+  frames without a low foot never change.
