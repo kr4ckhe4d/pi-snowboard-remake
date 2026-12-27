@@ -1,53 +1,113 @@
 # Handoff
 
-## Current state (session 439 end)
+## Current state (session 440 end)
 
-**T95d is [x] DONE and `check` is 69/69 exit 0 with ZERO console errors** (out/check-t95d-s439.log;
-gate lines identical to the session-start baseline out/check-t95d-base.log except repeat 0.32->0.33
-noise, feet 7->6 bad of 88 (IMPROVED: the pads now cover boot pixels the gate counts) and the cloth
-boot median #3d4673->#3c4572). What session 439 changed:
+**T96b is [~] PARTIAL. `check` was NOT re-run this session (no render change yet); the tree at
+session start was T95d DONE, 69/69 exit 0 (out/check-t95d-s439.log).** What session 440 did, and
+nothing else (all investigation, one new file):
 
-- **src/models/capybara.js, padBand only** (the short boot's strap pads; the tall boot and
-  frames 0-49 are untouched):
-  - the arcs .215-.488 / .512-.785 are now multiplied by PI (the task's shares of the half circle:
-    39-88 and 92-141 deg). The s435 "arcs are radians" reading is OVERRIDDEN by the task; the s435
-    surface repair (every ring point on the surface at its own z via shortHW(z)/shortArc/shortN,
-    proud .007) and the s434 width repair are kept. Half width .0122, straps at z .052/.084, no
-    buckles: unchanged.
-  - the taper is no longer `ss01(min(1, min(u,1-u)/0.34))` (that shrank the whole section to a
-    point at both ends: lens stubs, and the gap inside each pair read 2.5x the reference's thin
-    4-deg notch). Now a circular plan-cap `capR(d,f) = sqrt(m(2-m))` with m = min(1, d/f): f = 0.34
-    at the FREE side end (the task's number), f = 0.06 at the TOP end (`topIsB` picks which end of
-    u is the top: the end nearer t = 0.5), so the two pads of a strap meet nearly at the top with
-    the dark gap reading thin, as the reference's flat tabs do.
-- **Done-when sheets looked at** (out/t95d/sheet.py OUT fNN... = original above / remake below,
-  leg-box crop scaled so the crop is >= 800 px so the boots are >= 350 px; boxes from
-  out/t95c-legbox.json): sheet-066/142/150/225/372/468/480/496.jpg. f66/f142/f225/f372/f468/f480/
-  f496 show two rows of two long pale ovals/tabs across the front of each shoe, none under the
-  trouser, none sunk into the shoe. f150 does NOT: the remake's board/boot yaw (the T09 "S06 board
-  orientation at 144/150" residual) turns the strapped instep away from the camera; the pads peek
-  at the boot's left edge. Pad LENGTH is right: the arc is 0.0633 world on a 0.235 boot = 0.27 of
-  boot length, the same ratio the original's tab shows at f225 (out/t95d/padprobe.mjs, no THREE);
-  they only LOOKED short because the remake's boot reads smaller at f225 (pre-existing rider-size
-  residual).
-- **f10/f20/f36/f44 byte-identical** to a worktree at c3e901d (the T95d baseline), identical
-  --samples 12: copies kept as out/t95d/wt-head-*.jpg; the worktree was removed after. The 19:22
-  stills that were on disk at session start were session-436-era (pre-T96 clouds) and diffed
-  against everything T96 changed - never use stale stills as an identity baseline.
+- **src/plumesdata.js (NEW, committed)**: the 31 plume rows of the original, generated from
+  reference/plumes.json by **scripts/make-plumesdata.mjs** (`node scripts/make-plumesdata.mjs`,
+  needs reference/ on disk). Row fields: shot, name, front, light, shade, bright, low, side,
+  crumbs, core (null or number), spots, soft, grainScale, drift, frames
+  ([frame, x, y, half width, half height, S, slope?] - slope only on rows 11/12 (S09 bank),
+  24/25 (S12 fan) and 26 (S11 ridge, frames 366.5-392.9 FRACTIONAL); 0 elsewhere). Verified:
+  `node -e "import('./src/plumesdata.js')..."` gives 31 rows, row 16 "burst, core" 11 frames,
+  row 24 12 frames.
+- **Design for the rest, settled this session** (look at the reference crops in out/t96b/:
+  ref-066/104/344/347/402/372-board.jpg):
+  - **Convention (proved on f402, S12 fan side [0.75, 0.25]: lit upper-left, violet lower-right):**
+    (dx, dy) = ((X-cx)/RX, (Y-cy)/RY) in PICTURE units, y DOWN; tone = smoothstep(-.62, .62,
+    bright - 3*rise - (dx, dy) . side) with rise = the noise's rise toward the light
+    (L = (-.707, -.707) in picture coords, central difference eps ~ 0.35 in noise units);
+    r = length of the offset in the SLOPE-ROTATED ellipse frame (1 = on the ellipse); the side
+    term uses the IMAGE frame. The per-row side vector is a measured asymmetry, not a global
+    light direction (row 0 lights upper-right under this convention - trust the sheet).
+  - **clouds.js rewrite = ONE SHEET MESH PER ROW**, 31 meshes in clouds.group:
+    - geometry = 4-vertex quad, position attribute +-0.005 (the task's .01 by .01) so the
+      `stay` gate (world bbox height > .8 m only, and it skips meshes under F.objects) never
+      sees it; `extra`/`sits` read only named F.objects boxes - verified in tools/film.mjs.
+      frustumCulled = false; renderOrder 6; transparent, depthWrite false, depthTest true,
+      DoubleSide.
+    - vertex shader: q = position.xy * 100 ([-.5, .5]); offR = q * 4.4 * (RX, RY); rotate by
+      slope (d = (1, slope)/hyp, p = (-d.y, d.x); offI = offR.x*d + offR.y*p); pixel
+      X = uCenter + offI; ndc = (X/360 - 1, 1 - Y/640); world ray: wp = uInvVP * vec4(ndc,
+      -1, 1) (uInvVP = inverse(projectionMatrix * matrixWorldInverse) - the s431 gotcha),
+      rd = normalize(wp - uCamPos), dist = uDepth (= boardDepth - front, set in JS per frame);
+      if (rd.y < -1e-6) { tg = -uCamPos.y / rd.y; if (tg > 0 && tg < dist) { wp = uCamPos +
+      rd * tg; wp.y += 0.03; } }  <- THIS is the task's "snow always wins" fault fix: rows with
+      front > 0 stand in front of the rider unless the snow is nearer; varyings vOffR/vOffI are
+      screen-linear so perspective-correct interpolation is exact.
+    - fragment: lump = clamp(.95 * sqrt(RX*RY), 12, 70); noise coords q = (vOffI +
+      drift * (uTime - uF0)) / lump with z = uTime * 0.05 + seed (slow time morph, no flicker);
+      n = 4-octave value-noise fbm (amps 1, .5, .25, .125 over 1.875, p *= 2 per octave,
+      trilinear smoothstep lattice hash); n2 = fbm(q * 2.6 + offset); soft 0:
+      cover = 1 - smoothstep(.45, 1.2, r + 1.25 (n - .5) + .35 (n2 - .5)),
+      a = 1 - pow(1 - min(S, .985), 1.55 * cover * (.45 + 1.1 n)); soft 1:
+      a = S * exp(-1.7 r r) * (.7 + .6 n); colour = mix(shade, light, .06 + .94 tone).
+    - crumbs: three cell grids 5.5 / 8 / 17 px anchored at the plume centre (ip = vOffI),
+      crumb radii .7-1.5 / .9-2.2 / 1.2-3.4 px x grainScale, fill share 5 / 10 / 14 % x crumbs
+      x S x a cluster factor (.35 + 1.3 * vnoise(ip/46) - "in clusters"), centre jittered in
+      the cell by per-cell hashes, round dot mask smoothstep(rad +- .6); core > 0: kinds 0 and 1
+      get a second fill up to 75 % / 50 % x core x S x (1 - smoothstep(.2, .7, r at the crumb));
+      the share `spots` of crumbs dark #7d7488, the rest the light colour; composite crumb OVER
+      body: A = a + ca (1 - a), col = (colBody a + colCrumb ca (1 - a)) / A; discard A < .004.
+      Inner crumbs hide under the body, so the visible ones read "mostly at the rim".
+    - colours: light hex -> linear x 1.3; light [r,g,b] -> linear as given; shade hex -> linear
+      with NO gain. Per-row uniforms (centre, half, slope, S, depth, colours, bright, side,
+      soft, crumbs, core, spots, grainScale, drift, seed, f0); SHARED uniform objects
+      (uInvVP, uCamPos, uTime) referenced by every material (three shares the compiled program
+      for identical shader source). update() keeps main.js's call
+      clouds.update({ tf, mod, camera, riderOn, boardDepth }); active = riderOn &&
+      mod.id === row.shot && f0 <= tf <= f1, interpolate cx cy RX RY S slope between frames.
+  - **effects.js**: delete the T42 hill-powder block (the `if (mod.hillView && tf >= 387 && tf
+    <= 422) { ... }` at ~line 616 and the uColor ternary at ~line 615 -> always "#ffffff");
+    PLUMES rows 24/25 (S12 fan) take its place.
+  - **S11 pink light near the tip**: scene.js contact-shade block (~line 495): new uniform
+    uPinkTip (float, default 0); cp *= uPinkTip > .5 ? smoothstep(.52, .72, bestS) : 1.0.
+    bestS 0 = picture-LEFT end of the 16-point board line, 1 = right (S11's nose tip is the
+    right end at 361-392). Wire through contact.boardLine + sh.uniforms (scene.js ~136/220);
+    main.js sets 1 for S11 only.
+  - **S11 snow skin clumpy not combed**: scene.js skin block (~line 377): new uniforms
+    uSkinComb (default 1) and uSkinClump (default 0): e = uSkinComb * slopeSum +
+    uSkinClump * (soft - .5) with soft = .62 * vnoise(Q * 2.2 + 3.7) + .38 * vnoise(Q * 5.1 +
+    9.1), Q = (x, K z) as now. main.js: SKIN.S11 gains comb: 0.45, clump: 0.75; set
+    snowFx.skinComb/skinClump (default 1/0) in the skin block (~line 360).
+- **Reference look notes**: f66/f104 plumes are faint white-on-white washes; the readable ones
+  are the S10 burst (f344/f347: soft white body + specks around) and the S12 fan (f402: lit
+  left, violet right, grainy rim). The S11 ridge (row 26) is the white powder ridge along the
+  board's lower edge (see out/t96b/ref-372-board.jpg).
 
 ## Next step (in order)
 
-1. **T96b** (the next [ ] task): every plume one shaded cloud; it also owns the s438 fountain-
-   softness residual (the take-off plume at f350-352) and the T96 shadow-wedge nuance (f348 row
-   starts x 548 vs the original's ~525).
-2. **T98** (the board stays on the snow until frame 166 in scene 6), **T97** (wool hat), then T22.
-3. If you touch any shared system (light, camera, snow, the boot loft), compare two or three other
-   shots and finish with a full `node tools/film.mjs check` (~90 s, timeout 400), write
-   out/check-*.log.
+1. **T96b (finish it)**: rewrite src/clouds.js exactly as designed above (keep the exported
+   makeClouds() signature and window.__clouds); delete the effects.js T42 block; add the S11
+   pink-tip and skin-clump uniforms; then the Done-when sheets.
+2. **Sheets**: render remake stills first (`node tools/film.mjs still f60 f108 ... --samples 8`,
+   several frames in ONE call), then out/t96b/sheet.py OUT fNN... : crop original (reference/
+   frames/NNN.jpg) and remake (shots/still/NNNN.jpg) around the ACTIVE plume of that frame
+   (centre + half sizes from PLUMES), crop height >= 400 px (use ~2.6 x max(RY) clamped to
+   >= 440), original above remake below. Done-when frames: f60, f108, f112, f145, f150, f198,
+   f214, f228, f246, f262, f285, f328, f339 f340 ... f348 (each), f372, f384, f398, f402,
+   f406, f410, f458. Look at every sheet: soft body, lit + violet side, no heap of balls.
+   Also check: plumes with front > 0 cover his boots (f214 S08 front boot, f344 burst, f372
+   ridge); NO flicker frame-to-frame at f339-f349 and f396-f412 (render the consecutive stills
+   and tile the crops in a grid); S12 fan replaces the old hill cloud at f392-412; S11 skin
+   reads clumpy and the pink band only near the nose at f372/f384.
+3. Full `node tools/film.mjs check` (~90 s, timeout 400, foreground):
+   `node tools/film.mjs check > out/check-t96b-s440.log 2>&1; tail -1 out/check-t96b-s440.log`
+   - no line that passed at T95d (out/check-t95d-s439.log, 69/69) may fail; colour was already
+     a pre-existing fail (12.2/12.3 vs 10) - it may not get much worse.
+4. Then T98 (board stays on the snow until f166 in scene 6), T97 (wool hat), T22.
+5. If you touch a shared system (light, camera, snow, the contact shade), compare two or three
+   other shots too before finishing.
 
 ## Carry-forward gotchas (still apply)
 
-- **s439: identity baselines must be a worktree at the CURRENT HEAD commit** (`git worktree add
+- **s440: the T96b sheets are MESHES with .01x.01 geometry - the `stay` gate tracks only meshes
+  whose world bbox height exceeds .8 m and skips meshes under F.objects; `extra`/`sits` read only
+  named F.objects boxes. Do not "fix" stay by moving the meshes; the tiny geometry is the point.**
+- **s440: identity baselines must be a worktree at the CURRENT HEAD commit** (`git worktree add
   out/wt-head <commit>`, `ln -s ../../reference reference` inside, run the worktree's own
   tools/film.mjs, remove with `--force` after). The stills in shots/still may predate global
   changes (T96's clouds) and will diff against them. Never use another run's worktree (/tmp/wt-pre).
@@ -246,6 +306,9 @@ boot median #3d4673->#3c4572). What session 439 changed:
 
 ## Residuals accepted, not tasks
 
+- s440 -> T96b is [~]: only src/plumesdata.js + scripts/make-plumesdata.mjs exist; the clouds.js
+  rewrite, effects.js T42 removal, S11 pink-tip/skin changes and every Done-when sheet are left
+  (design above).
 - s439 -> at f150 (S06) the remake's board/boot yaw turns the strapped instep away from the camera
   where the original's shows it (the pads peek at the boot's left edge): the T09 "S06 board
   orientation at 144/150" residual. At f66/f225 the remake's pads read a touch stubbier/rounder and
@@ -301,6 +364,9 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s440: out/t96b/ref-066-plume.jpg, ref-104-plume.jpg, ref-344-plume.jpg, ref-347-plume.jpg,
+  ref-402-plume.jpg, ref-372-board.jpg (the original's plumes, crops); src/plumesdata.js and
+  scripts/make-plumesdata.mjs (the T96b data, committed).**
 - **s439: out/t95d/sheet.py (OUT fNN... = original-above/remake-below leg crops, boots >= 350 px),
   out/t95d/sheet-*.jpg (the eight Done-when sheets), out/t95d/padprobe.mjs (padBand math without
   THREE: arc 0.0633 world), out/t95d/wt-head-*.jpg (the c3e901d identity stills), out/t95d/

@@ -8484,3 +8484,21 @@ original's sun-lit ball, colour gate 7.1 passes.
 - check 69/69 zero console errors (out/check-t95d-s439.log); feet improved 7->6 bad of 88 (the
   pads now cover boot pixels the gate counts), cloth boot median #3c4572 (was #3d4673), all other
   gate lines identical to the session-start baseline out/check-t95d-base.log.
+
+## s440 (T96b wip)
+
+- T96b light-side convention settled from reference f402 (S12 fan, side [0.75, 0.25]): the
+  original's fan is lit upper-left and violet lower-right, so (dx, dy) in the tone formula
+  smoothstep(-.62, .62, bright - 3*rise - (dx/RX, dy/RY) . side) are the offset in PICTURE
+  ellipse units with y DOWN, and r (the ellipse radius) is measured in the slope-ROTATED
+  frame. Row 0's side [-0.65, 0.45] then lights its upper-right; the per-row side vector is
+  the measured asymmetry, not a global light direction - trust the sheet, not the phrase.
+- T96b sheets as MESHES with .01x.01 geometry are gate-safe: the `stay` gate (tools/film.mjs
+  STAY) only tracks meshes whose WORLD bbox height exceeds .8 m and skips meshes under
+  F.objects; `extra` and `sits` read only named F.objects boxes. A tiny quad whose vertices
+  the vertex shader moves into picture space is invisible to all three.
+- T96b data: src/plumesdata.js generated from reference/plumes.json by
+  scripts/make-plumesdata.mjs (31 rows, verified importable). The old clouds.js TABLE is
+  REPLACED by these rows: front signs differ from the old table on S04 low streak (-0.08 not
+  +0.1), S07 (-0.1 not +0.12), S13 left (-0.45 not -0.05) and under the board (-0.08 not
+  +0.12); S08 right/left frames differ slightly; the one S10 burst row becomes eight.
