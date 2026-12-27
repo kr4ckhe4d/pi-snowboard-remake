@@ -8502,3 +8502,19 @@ original's sun-lit ball, colour gate 7.1 passes.
   REPLACED by these rows: front signs differ from the old table on S04 low streak (-0.08 not
   +0.1), S07 (-0.1 not +0.12), S13 left (-0.45 not -0.05) and under the board (-0.08 not
   +0.12); S08 right/left frames differ slightly; the one S10 burst row becomes eight.
+
+## s441 (T96b wip)
+- The plume quad's corners must be EXTENDED along the unprojected ray to uDepth
+  (wpos = uCamPos + rd*uDepth); leaving them on the near plane (wp.xyz) drew four
+  near-coincident corners = thin streaks. The design text only spelled out the snow
+  branch; the base case is implicit.
+- Crumb grids get a radial gate rw = 1 - smoothstep(1.15, 1.7, r) beyond the design:
+  ungated, the 5.5/8/17 px cells scattered specks over the whole 2.2x rectangle while
+  the original's specks cluster at the rim.
+- rise = (fbm(q+L*eps) - fbm(q-L*eps)) / 0.7 (central difference, eps 0.35) kept as the
+  design says; the tone window then reads lit upper-left / violet lower-right as proved.
+- uSeed per row = 3.7 + idx*11.13 (small: the fbm z must stay in hash precision).
+- f402 residual accepted: the original's dark slate wash right of the fan ((154,162,181)
+  at (620,600)) is the plume's CAST SHADOW on the snow (the remake's own rider shadow
+  matches at (640,640)); the row's shade colour tops out near (200,190,205), so the
+  remake's violet side is a lighter lavender wash. T96b does not model a plume shadow.

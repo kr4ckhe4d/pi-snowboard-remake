@@ -119,6 +119,9 @@ export function buildScene() {
     skinOn: { value: 0 },
     skinK: { value: 0.3 },
     skinA: { value: [0, 0, 0, 0, 0, 0] },
+    // T96b: the skin's slope part weakened (comb) and soft clumps added (clump) - S11 only
+    skinComb: { value: 1 },
+    skinClump: { value: 0 },
   };
   // T18a step 7: the far haze - trees and hills only (their materials carry userData.fogKeep;
   // main.js turns fog off on everything else once, at init)
@@ -139,6 +142,8 @@ export function buildScene() {
       centre: new THREE.Vector2(360, 640),
       dark: new THREE.Vector2(0, 20),
       pink: new THREE.Vector2(0, 30),
+      // T96b: 1 limits the pink band to the nose tip (the right end of the line, S11)
+      tip: { value: 0 },
     },
     things: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 1, 0)), // cx, cz, h, active
   };
@@ -222,6 +227,7 @@ export function buildScene() {
     sh.uniforms.uLineC = { value: contact.boardLine.centre };
     sh.uniforms.uDark = { value: contact.boardLine.dark };
     sh.uniforms.uPink = { value: contact.boardLine.pink };
+    sh.uniforms.uPinkTip = contact.boardLine.tip;
     sh.uniforms.uThings = { value: contact.things };
     sh.uniforms.uShadeA = { value: shadeA };
     sh.uniforms.uShadeB = { value: shadeB };
@@ -258,6 +264,8 @@ export function buildScene() {
     sh.uniforms.uSkinOn = snowFx.skinOn;
     sh.uniforms.uSkinK = snowFx.skinK;
     sh.uniforms.uSkinA = { value: snowFx.skinA.value };
+    sh.uniforms.uSkinComb = snowFx.skinComb;
+    sh.uniforms.uSkinClump = snowFx.skinClump;
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nvarying vec4 vClip;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos = (modelMatrix * vec4(position, 1.0)).xyz;")
@@ -277,6 +285,7 @@ uniform vec2 uLine[16];
 uniform vec2 uLineC;
 uniform vec2 uDark;
 uniform vec2 uPink;
+uniform float uPinkTip;
 uniform vec4 uThings[8];
 uniform vec4 uShadeA[16];
 uniform vec4 uShadeB[16];
@@ -307,6 +316,8 @@ uniform vec2 uForestEW[56];
 uniform float uSkinOn;
 uniform float uSkinK;
 uniform float uSkinA[6];
+uniform float uSkinComb;
+uniform float uSkinClump;
 float h21(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -397,6 +408,13 @@ float ghash(vec2 c) {
       float px = 1758.0 * cameraPosition.y / (uSkinK * fj * dcam * dcam);
       float v = smoothstep(1.5, 3.5, px);
       e += uSkinA[j] * v * (vnoise(q + d) - vnoise(q - d));
+    }
+    // T96b: S11's skin reads clumpy, not combed - the slope part weakens (uSkinComb) and a
+    // soft noise adds clumps of (soft - .5) (uSkinClump); every other shot keeps comb 1 clump 0
+    e *= uSkinComb;
+    if (uSkinClump > 0.001) {
+      float soft = 0.62 * vnoise(Q * 2.2 + 3.7) + 0.38 * vnoise(Q * 5.1 + 9.1);
+      e += uSkinClump * (soft - 0.5);
     }
     diffuseColor.rgb *= e > 0.0 ? 1.0 + e * vec3(1.0, 1.0, 0.93) : 1.0 + e * vec3(1.06, 1.0, 0.84);
   }
@@ -493,6 +511,9 @@ float ghash(vec2 c) {
       float rD = max(uDark.y, 0.5), rP = max(uPink.y, 0.5);
       cb = uDark.x * lenF * above * (1.0 - smoothstep(0.35 * rD, rD, best));
       cp = uPink.x * lenF * above * (1.0 - smoothstep(0.35 * rP, rP, best));
+      // T96b: S11's pink band shows only near the nose tip - the right end of the 16-point
+      // line (bestS 1) - fading in from 52 to 72 % of the board's length
+      if (uPinkTip > 0.5) cp *= smoothstep(0.52, 0.72, bestS);
     }
     for (int i = 0; i < 8; i++) {
       vec4 th = uThings[i];

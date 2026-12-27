@@ -78,7 +78,7 @@ const SKIN = {
   S08: { K: 0.27, A: [0.05, 0.12, 0.19, 0.28, 0.35, 0.25] },
   S09: { K: 0.40, A: [0.13, 0.10, 0.07, 0.14, 0.17, 0.06] },
   S10: { K: 0.32, A: [0.35, 0.27, 0.25, 0.50, 0.49, 0.15], A2: [0.06, 0.05, 0.07, 0.21, 0.31, 0.13], swap: 301 },
-  S11: { K: 0.29, A: [0.46, 0.40, 0.36, 0.39, 0.38, 0.18] },
+  S11: { K: 0.29, A: [0.46, 0.40, 0.36, 0.39, 0.38, 0.18], comb: 0.45, clump: 0.75 },
   S13: { K: 0.36, A: [0.15, 0.16, 0.14, 0.12, 0.12, 0.16] },
   S14: { K: 0.36, A: [0.02, 0.02, 0.03, 0.02, 0.01, 0.01] },
   S15: { K: 0.33, A: [0.00, 0.00, 0.11, 0.19, 0.10, 0.08] },
@@ -109,7 +109,7 @@ scene.add(snowAir.group);
 // T15: groove, spray, bursts, glitter, crumbs, mist, glint and label sparkles
 const effects = makeEffects();
 scene.add(effects.group);
-// T79 PART 1: the powder clouds - picture-space ellipses of src/clouds.js
+// T96b: the powder clouds - one shaded sheet per plume row of src/plumesdata.js
 const clouds = makeClouds();
 scene.add(clouds.group);
 window.__clouds = clouds; // debug handle
@@ -366,9 +366,14 @@ function applyLight(mod, tf0 = 0) {
       snowFx.skinK.value = sk.K;
       const A = sk.A2 && tf0 >= sk.swap ? sk.A2 : sk.A;
       for (let i = 0; i < 6; i++) snowFx.skinA.value[i] = A[i];
+      // T96b: S11's skin is clumpy, not combed
+      snowFx.skinComb.value = sk.comb ?? 1;
+      snowFx.skinClump.value = sk.clump ?? 0;
       ground.material.normalScale.set(0, 0);
     } else {
       snowFx.skinOn.value = 0;
+      snowFx.skinComb.value = 1;
+      snowFx.skinClump.value = 0;
       ground.material.normalScale.set(0.55, 0.55);
     }
   }
@@ -2338,6 +2343,8 @@ function applyShot(mod, t) {
   {
     const riderOn = rider.root.visible;
     let anchor = null, goggle = null;
+    // T96b: the pink contact band is limited to the nose tip in S11 alone
+    contact.boardLine.tip.value = riderOn && mod.id === "S11" ? 1 : 0;
     const vel = _vel;
     vel.set(0, 0, 0);
     if (riderOn) {
