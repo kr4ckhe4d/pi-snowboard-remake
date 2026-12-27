@@ -1,65 +1,88 @@
 # Handoff
 
-## Current state (session 436 end)
+## Current state (session 437 end)
 
-**T95c is [x] DONE and `check` is 69/69 exit 0** (out/check-t95c-s436.log, run at the end of
-session 436 on the final tree; feet 7/88 within the 7.04 cap, joined 2/257, build and
-rightside PASS). What the last session closed:
+**T96 is [~] PARTIAL and `check` is 69/69 exit 0 with ZERO console errors** (out/check-t96-wip.log,
+run on the final tree of the session, commit 27d006c). What session 437 did of T96:
 
-- **The 15 remaining Done-when legs sheets (334/341/347/354/360/372/381/396/404/441/458/468/
-  480/496/507) looked at** (out/t95c/s435-legs-*.jpg, original above remake): the criteria hold
-  on all 31 - legs out of the hem's opening, thickest at the knee, no gap leg-to-boot, one blue
-  for the whole boot, white toe down to the board only in its windows (340-343, 346-348,
-  418-454, 464-508; ankle pad also 393-417). Three differences named per sheet in decisions s436.
-  NO new fault: the pale band at boot bottoms that the f354/f360/f372 sheets seemed to show was
-  sheet-scale lying (s407 gotcha again) - full-res crops of shots/still/NNNN.jpg show f372 (S11,
-  t74LineOn false) with a DARK sole and no band at all, and f354/f360 (S10, line true) with the
-  intended thin pale sole line above the dark sole; the gates in main.js (t74LineOn, t95cCapOn,
-  the 346-360 spin pipes, the ankle window) match spec items 3-5 exactly. The original's white
-  mass on the near boot at f360 is landing powder, not a toe cap - the spec windows exclude
-  354/360 and the remake obeys them; do not "fix" that.
-- **Nothing jumps**: grids of every frame of f340-f361 (out/t95c/jump-340-361.jpg: smooth
-  approach, takeoff ~345, one continuous airborne spin with the board turning with the rider,
-  landing 359-360, shot cut at 361) and f392-f418 (out/t95c/jump-392-418.jpg: continuous
-  pull-back and travel; 392->393 is the intended S11->S12 cut). The 393-400 side-by-side
-  (out/t95c/cut-393-400.jpg) shows the remake's pull-back from the beanie close view starting
-  ~4 frames later than the original's - camera-path parity, place gate S12 1.7 passes, left as a
-  residual.
-- **f10/f20/f36/f44 byte-identical to 8cd250a**: worktree recipe (`git worktree add out/wt8cd
-  8cd250a`, `ln -sfn ../../reference out/wt8cd/reference`, run the worktree's OWN tools/film.mjs
-  - ROOT is derived from the tool path), identical `--samples 6`, numpy max diff 0 on all four.
-  Frames 0-49 keep the old bridgeLegs path and the tall boots; the T95c parts live in gShort/
-  legs3 which are hidden or tf-gated there. Worktree removed afterwards.
-- Residuals named and ACCEPTED on the new sheets (decisions s436): S12 (<418) boots read
-  saturated navy where the original's read grey-blue (T74 fitted factors [0.70,0.76,0.58] +
-  scene light; colour gate is a pre-existing fail owned elsewhere); pads still dots vs the
-  reference's ovals; soleDarkMat still browner than the original's near-black sole (heel blocks
-  f127/192/204/236, tilted-sole slabs f458); trouser bulge rounder/larger at f441/496 than the
-  original's compressed trousers (S12/S15 rider-scale residuals, size gate passes); the remake's
-  board shows crisp snowflake/pinstripe pattern where the original's reads plainer at some angles.
+- **src/furrows.js rewritten** around the new per-row fields. TABLE now holds the six OLD rows
+  untouched in look (S04 foot of the thrown snow, S07 furrow of the take-off, S09 body/foot of
+  the bank, S10 hollow behind the tail, S13 hollow under the tail - each with soft [0.6,1.3],
+  lowerEdge 0, leftFade 26, rightFade = the old rf, edgeRule 0) PLUS the eight rows of
+  reference/grooves.json: S10 "groove of the jump" (345-350), S10 "groove of the jump, later"
+  (350.01-360), S10 "lit lip at the groove's end" (pad 1, 346-360), S10 "his shadow as he lifts
+  off" (345.9-351, lowerEdge .22), S11 "broad shade under hat and board" (365.5-392.9,
+  lowerEdge .42), S11 "groove he came from" (361-392), S12 "groove left of the hat" (393-402,
+  overThings 1), S14 "groove behind the board" (464-487, 24 frames). The two old rows they
+  replace ("furrow of the jump", old S14 row) are gone.
+- Shader: strip branch m = strength * vEnd * lowerFade * (1 - smoothstep(soft.a, soft.b, v/top))
+  with v = aV*ext, ext = soft.b*(1+bumps) so the strip reaches at least to b; lowerFade =
+  smoothstep(0, lowerEdge, v) when lowerEdge > 0. Pad branch m = strength * (1 - smoothstep(.35,
+  1, aV)). End fades: leftFade px unless edgeRule 1 and the interpolated px[0] <= 8 (then no
+  left fade), rightFade px always. overThings rows get depthTest false.
+- Pad geometry (lit lip): 9 radial rings (step .125) x 26 angles + centre fan; centre = the
+  MIDDLE line point raised h/2, rim R = 1.4 x the middle height, rim radius wobbled by the bump
+  noise; aV = radial fraction. NOT yet looked at on a sheet - the first sheet pass may re-tune
+  R (measured bright cores of f348/f360 agree with R ~ 1.4h and core = .35R, decisions s437).
+- **src/fountaindata.js**: FOUNTAIN_FRAMES [350,352,353,355,357,358,360] + FOUNTAIN_GRID (7 x
+  23 rows x 10 cols, cell centres x = 20+40 i, y = 60+40 j) - typed out of reference/plumes.json
+  and diffed back against it ("all match").
 
 ## Next step (in order)
 
-1. **Start T96** (the first `[ ]` task: "The snow, first part: the grooves and the fountain of
-   the big jump", added from outside the loop). Read its full block in .ai/tasks.md and the
-   frames it names in the original (reference/frames/NNN.jpg, 3 digits) before coding; the
-   existing powder system lives in src/effects.js + src/snow.js and the T79 family (clouds and
-   furrows, done) - T96 is about the big jump's grooves and fountain, so look at the jump frames
-   (f340-360) and the T79 furrow/cloud code first. One task per session.
-2. Nothing in T95c remains; do not re-open capybara.js leg/boot work unless a gate or sheet says
-   so. The feet gate passes with ZERO margin (7 bad of 88, limit 7.04): the seven are 211, 339,
-   426, 435, 444, 483, 516 - if a future change flips it to 8, the cheapest dials are widthF's
-   base (.98) and the rim tuck (.02) in bridgeLegs3.
+1. **Finish T96** (the [~] task): 
+   a. **src/fountain.js** (new): one THREE.Points, MAX ~9000, own shader (kind 0 veil soft
+   (1-rr)^2, kind 1 grain 1-smoothstep(.45,1,rr), gl_PointSize in px), depthTest true,
+   depthWrite false, renderOrder 2, NO snow clamp (snow in front hides a grain by depth alone).
+   Design decided this session (decisions s437): env(tf) = 0 outside [349,360], (tf-349) for
+   349-350, else 1. C(x,y,tf): linear between FOUNTAIN_FRAMES keys, smooth (smoothstep-weighted
+   bilinear over cell centres, clamped at the edges) in space. VEIL: ~13 px grid over
+   x -13..403 / y 27..962 (~2.4k points), alpha .60*C^1.7*env, size ~15 px. GRAINS: six layers,
+   cell 5.5/6.5/8.5/11/19/34 px, radius ranges .8-1.7/1.0-2.0/1.3-2.5/1.6-3.0/2.4-4.2/3.0-5.0 px
+   with r = rmin+(rmax-rmin)*u*u (u = fixed hash - "square the chance", outside-loop); one grain
+   per cell; fill f = min(1, .62*(-ln(max(.05,1-C)))) times .8 on layers 4 and 5 and 1.1 on
+   layer 6 (1-indexed); presence a = smooth01((f-u2)/0.12+0.5)*env; lattices rotated per layer
+   (theta_l = l*0.61 rad + a per-layer offset) so no grid shows; cell pattern positions and
+   hashes PRECOMPUTED at init, per frame p = q + drift with drift = (20, 1.5)*(tf-349) px,
+   sample C at p, emit when a > 0.004 (~30k cell tests/frame with early skip - fine). Colour in
+   linear light: white (2.5, 2.45, 2.9); layers 0-2: 22/22/18 % of grains shaded at x.95/.92/
+   1.15. Depth: stand every point on its pixel ray at boardDepth + 0.35 (the same unproject as
+   clouds.js placeDepth but WITHOUT its snow clamp).
+   b. **main.js**: import makeFountain, scene.add, and call fountain.update({tf, mod, camera,
+   boardDepth: bd}) right after clouds.update (~line 2458). Item 2 of the task: the rider's own
+   cast shadow OFF for tf > 345.5 && tf < 351 only - save o.userData.castBase = o.castShadow at
+   the T04 shadow init (~line 1118) for rider.root meshes and per frame traverse rider.root
+   setting castShadow = castBase && !off (pure in tf, so a jump between frames is safe).
+   c. **clouds.js**: delete the S10 "drift left" row (~line 106) - the fountain takes its place.
+   d. **src/shots/s10.js**: delete the fx.glitter array (line 43) - the big dots are gone.
+   e. **src/shots/s14.js**: add `off: [485.99, 487.01]` to fx.groove (the carve branch of
+   effects.js already honours G.off; the 486/487 thin line IS that branch running because the
+   abs windows end at 485 - decisions s437).
+   f. Done-when sheets: original above remake f344..f361 (18 frames, dark groove ending in a
+   lit lip + shadow leaving + dense grain fountain left/behind), f364/f372/f384 (S11),
+   f393/f396 (S12), f464/f468/f472/f486 (S14) grooves at the original's places; then a full
+   `node tools/film.mjs check` (write out/check-t96-sNNN.log).
+2. **Then T95d** (the strap pads: the arcs .215-.488/.512-.785 are SHARES of the half circle -
+   multiply by pi - NOT radians; the s435 gotcha below is OVERRIDDEN by T95d). The outside-loop
+   note of session 437 says T95d comes AFTER T96 even though tasks.md says "Before T96"; the
+   note wins.
 3. If you touch any shared system (light, camera, snow), compare two or three other shots and
-   finish with a full `node tools/film.mjs check` (~90 s, timeout 400, write out/check-*.log).
+   finish with a full `node tools/film.mjs check` (~90 s, timeout 400).
 
 ## Carry-forward gotchas (still apply)
 
-- **s435: bridgeLegs3's rim tuck is min(0.02, max(0.008, L*0.25)) - NOT s434's .06 sink: the sink
+- **s437: __dbg carries scene/camera/THREE/renderer/film handles - JSON.stringify of its entries
+  hangs the page ("no answer from the page within 180 s"). Read named fields only. And a cold
+  Chrome can take > 120 s: give eval calls timeout 240.**
+- **s437: the `stay` trap is about visible MESHES > 0.8 m; Points never entered it - the
+  fountain's veil and grains are Points for that reason (clouds precedent).**
+- **s436: bridgeLegs3's rim tuck is min(0.02, max(0.008, L*0.25)) - NOT s434's .06 sink: the sink
   lifted the rim above the collar on carved/airborne frames and opened a hem-to-collar gap the
   feet gate counts as no trouser. widthF base .98 (puffier than the spec table on purpose).**
 - **s435: padBand's arc numbers (.215-.488, .512-.785) are RADIANS, not fractions of PI; and each
-  ring point uses the surface at its own z (shortHW(z0+cz)), never one height at z0.**
+  ring point uses the surface at its own z (shortHW(z0+cz)), never one height at z0. OVERRIDDEN
+  by T95d (the arcs are shares of the half circle, multiply by pi) - do the T95d fix when you
+  reach it.**
 - **s435: a standalone FEET-mimicking probe (out/t95c-probe-feet2/3.js) reported DIFFERENT
   trousers numbers from the check's own FEET (cause never found). Trust `check`'s feet line, and
   for what the gate sees use the shot-3 pixel capture (out/t95c-probe-feet5.js).**
@@ -243,18 +266,18 @@ rightside PASS). What the last session closed:
   ~4 frames later than the original's; the remake's board shows crisp snowflake/pinstripe
   pattern where the original's reads plainer at some angles (f404/468/480/496).
 - s435 -> the strap pads read as small pale dots/claws where the reference shows clean flat
-  ovals/tabs (spec numbers kept: half width .0122, .007 proud, arcs .215-.488/.512-.785 rad);
-  the soleDarkMat #241a1a renders a mid-brown slab (heel blocks at f127/192/204/236, tilted-sole
-  slabs at f458) where the original's sole reads near-black; at some angles the trouser reads as
-  one fused mass instead of two legs with a gap (f84/142); the trouser bulge reads rounder/larger
-  than the original's compressed trousers at f441/496.
+  ovals/tabs (T95d owns the fix: arcs are shares of the half circle); the soleDarkMat #241a1a
+  renders a mid-brown slab where the original's sole reads near-black; at some angles the
+  trouser reads as one fused mass instead of two legs with a gap (f84/142); the trouser bulge
+  reads rounder/larger than the original's compressed trousers at f441/496.
 - s435 -> the feet gate passes with ZERO margin (7 bad of 88, limit 7.04): 211, 339, 426, 435,
   444, 483, 516. All seven failed at base except 211/516's trouser half; do not add jacket
-  coverage over the boots without re-checking.
-- s434 -> the ankle pad's 2.1-rad arc is centred on the toe, so from the rear-side frames only its
-  rounded ends read (the reference's cuff wraps more); the spec's arc is kept.
-- s432 -> the f44 y738-750 field's spread reads sd 18.9 against the wanted 10: the field straddles
-  the hard fir-to-skirt edge at row ~738. The Done-when gates the FRONT spread only (3.1-4.0, pass).
+  coverage over the boots without re-checking. If a change flips it to 8, the cheapest dials are
+  widthF's base (.98) and the rim tuck (.02) in bridgeLegs3.
+- s434 -> the ankle pad's 2.1-rad arc is centred on the toe, so from the rear-side frames only
+  its rounded ends read (the reference's cuff wraps more); the spec's arc is kept.
+- s432 -> the f44 y738-750 field's spread reads sd 18.9 against the wanted 10: the field
+  straddles the hard fir-to-skirt edge at row ~738. The Done-when gates the FRONT spread only.
 - s431 -> the remake's S02 background trees read sharper than the original's "strongly blurred"
   masses; the tree foot line sits ~10 px lower than the original's.
 - s430 -> the dark crescent beside the muzzle on strong-yaw frames: the original's own
@@ -282,27 +305,19 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- **s436: out/t95c/jump-340-361.jpg + jump-392-418.jpg (the nothing-jumps grids), cut-393-400.jpg
-  (original above remake 393-400), rm-354/360/372/381.jpg (full-res leg crops),
-  check-t95c-s436.log (69/69), wt8cd-still.log + cur-still.log (the identity renders).**
-- **s435: out/t95c-legbox.js + out/t95c-legbox.json (hem/boot projection boxes, full-res),
-  out/t95c-legs-sheet.py OUT fNN... (the 31 Done-when legs sheets, original above remake),
-  out/t95c/s435-legs-NNN.jpg (ALL 31 now looked at), out/t95c-probe-feet5.js (shot-3 pixel
-  capture: what the feet gate actually sees), out/t95c-probe-feet2/3.js (feet-mimic probe -
-  UNTRUSTWORTHY, s435), out/t95c-probe-zig.js / -pad3.js / -pad4.js (pad identification: raycast
-  + dye strapMat #85889a), out/check-t95c-s435b.log and -s435c.log and -s436.log (69/69),
-  out/check-t95c-s434.log (68/69, the feet fail list), out/check-t95c-base.log (base feet fail
-  list).**
-- **s434: out/t95c-padprobe.mjs (pad winding/volume replica), out/t95c-probe-legs.js,
-  out/t95c-probe-hem.js (hip/ball/L), out/t95c/ref-*.jpg (the original's legs/boots crops:
-  084 the design target, 347, 396, 441, 480, 507, 111, 057), s434-*-ab.jpg, s434-four-half.jpg.**
-- **s433: out/t95c/new-*.jpg (the remake's first stills, FAULTY - keep for the A/B),
-  ref-full-*.jpg, ref-084-grid.jpg.**
-- **s432: out/t92b-probe1..6.js, out/t92b/final-full.jpg + final-crop-1/2.jpg.**
-- **s430: out/t95a-sheet.py + out/t95a-headbox.js (head sheets).**
+- **s437: out/t96/ref-full-344-361.jpg (the jump montage), ref-348-groove.jpg (the dark groove +
+  lit lip + the shadow wedge at 1.4x), ref-346-shadow.jpg, ref-350/357-fountain.jpg (the grain
+  column + veil), check-t96-base.log and check-t96-wip.log (69/69).**
+- **s436: out/t95c/jump-340-361.jpg + jump-392-418.jpg (the nothing-jumps grids), cut-393-400.jpg,
+  rm-354/360/372/381.jpg (full-res leg crops), check-t95c-s436.log (69/69).**
+- **s435: out/t95c-legbox.js + .json (hem/boot projection boxes, full-res), out/t95c-legs-sheet.py
+  OUT fNN... (the 31 Done-when legs sheets), out/t95c-probe-feet5.js (shot-3 pixel capture),
+  check-t95c-s435b/c/s436.log.**
+- **s434: out/t95c-padprobe.mjs, out/t95c-probe-legs.js, out/t95c-probe-hem.js, out/t95c/ref-*.jpg.**
 - **Probe recipe: `node tools/film.mjs eval "$(cat out/x.js)" --t 2.8` (seek is ASYNC; --t takes
-  SECONDS or fN). `still fN --samples N` (several frames in ONE call: `still f1 f2 --samples 12`),
-  `compare Sxx`, `strip`, `object <name>`, `check` ~90 s, timeout 240-400, write out/check-*.log.**
+  SECONDS or fN; timeout 240 - cold Chrome can be slow). `still fN --samples N` (several frames
+  in ONE call), `compare Sxx`, `strip`, `object <name>`, `check` ~90 s, timeout 400, write
+  out/check-*.log.**
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - reference/keys.json is ONE huge line - use python json; keys exist only at measured key frames.
   shots/ and reference/frames NOT in git.
