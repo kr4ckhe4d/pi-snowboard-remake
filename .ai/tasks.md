@@ -4114,7 +4114,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
       518 1065 386 685 1050 950 640 343.2 0 -10
       519 1200 380 700 1180 960 650 343.2 0 -10
       525 1500 380 720 1470 980 670 343.2 2.1 -8
-  **2. Hand rows** (src/riderdata.js: frame | left hand x y | right hand x y | head centre x y | head width; "none" = not seen). They REPLACE the present rows.
+  **2. Hand rows** (src/riderdata.js: frame | left hand x y | right hand x y | head centre x y | head width; "none" = not seen). They REPLACE the present rows. "behind" (scene 15, frames 503 to 507) means that this arm goes up BEHIND his head, so that the head hides the mitten and only the sleeve with its two white bands shows beside the hood: of the two points of the line of sight that lie an arm's length from the shoulder take the FARTHER one there (everywhere else the nearer one, as now); between two rows the mark of the nearer row counts.
     HANDS_S05:
       120 | 121 727 | 629 931 | 370.5 602 | 437
       123 | 130 790 | 735 905 | 368 612 | 438
@@ -4142,9 +4142,9 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
       498 | 247 681 | 351 668 | 271 571.5 | 170
       501 | none | 402 725 | 263 609.5 | 204
       502 | 207 676 | 424 684 | 290 588 | 200
-      503 | 211 606 | 413 590 | 329 554 | 194
-      504 | 226 590 | 406 572 | 331 530 | 191
-      507 | 260 559 | 432 556 | 368 499.5 | 204
+      503 | 211 606 | 413 590 behind | 329 554 | 194
+      504 | 226 590 | 406 572 behind | 331 530 | 191
+      507 | 260 559 | 432 556 behind | 368 499.5 | 204
       508 | 320 525 | 585 514 | 455 466 | 207
       509 | 352 514 | 648 517 | 487 456 | 212
       510 | 393 519 | 685 519 | 519.5 447.5 | 219
