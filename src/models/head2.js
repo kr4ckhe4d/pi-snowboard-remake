@@ -49,7 +49,9 @@ const HOOD = {
 const FACE = { middle: [0, -0.005, 0.03], halfWidth: 0.15, up: 0.15, down: 0.185, depth: 0.115 };
 const MUZZLE = {
   middle: [0, -0.072, 0.166], halfWidth: 0.0605, up: 0.1, down: 0.074, depth: 0.057,
-  bar: { y: 0.0505, half: [0.03, 0.0088], raised: 0.0016, bright: 0.56 },
+  // T90b: the bar at 0.56 rendered a dark slot (87,39,35) at f40 against the original's
+  // (100,49,52); 0.65 + a thin dark ring at the bar edge (the original's bar outline) reads right
+  bar: { y: 0.0505, half: [0.03, 0.0088], raised: 0.0016, bright: 0.65, edge: 0.7 },
   stem: { from: 0.05, to: -0.038, halfWidthTop: 0.0084, halfWidthBottom: 0.0062, pressedIn: 0.0022, bright: 0.76, edgeLine: 0.64 },
 };
 const EYE = {
@@ -89,11 +91,20 @@ const GLINT = {
 const COLS = {
   // T90b: hood - the colour stands as measured (s409: original f40 (82,310)=(40,35,90),
   // (116,350)=(33,30,83), (168,373)=(29,24,80), the remake within 9 of those); no warm rim
-  hood: { dark: [30, 24, 80], light: [50, 53, 128], edge: [88, 58, 112], outline: [235, 210, 225], from: -0.55, to: 0.95, lightFrom: [-0.35, 0.9, -0.1], edgeWidth: 0.45, edgeStrength: 0.8, outlineWidth: 0.15, outlineStrength: 1, outlineLeast: 0.45 },
+  // T90b: the light came from the top-LEFT (lightFrom [-0.35,0.9,-0.1]) so the left rim read light
+  // and the right rim dark indigo; the original's lit side and warm rim are top-RIGHT ((300,160)
+  // (203,179,205) at f40) and its mid-left is a dim cool grey ((80,260) (40,43,88)), so the light
+  // re-aims right and the light tone loses some blue
+  hood: { dark: [30, 24, 80], light: [46, 48, 110], edge: [104, 64, 96], outline: [235, 210, 225], from: -0.55, to: 0.95, lightFrom: [0.45, 0.8, 0.4], edgeWidth: 0.45, edgeStrength: 0.8, outlineWidth: 0.15, outlineStrength: 1, outlineLeast: 0.45 },
   // T90b: face - the original's face runs dark at the left rim (128,70,68) to light at the
   // right (158,100,88); the old lightFrom put the light tone everywhere (flat 156,96,85)
   face: { dark: [128, 72, 66], light: [156, 97, 84], edge: [214, 150, 140], from: 0.0, to: 0.8, lightFrom: [0.5, 0.35, 0.75], edgeWidth: 0.3, edgeStrength: 0.5 },
-  muzzle: { dark: [112, 56, 52], light: [128, 72, 68], edge: [168, 104, 84], outline: [246, 226, 204], from: -0.6, to: 0.7, lightFrom: [0.1, 0.8, 0.4], edgeWidth: 0.35, edgeStrength: 0.75, outlineWidth: 0.24, outlineStrength: 1, outlineLeast: 0 },
+  // T90b: lightFrom up-front saturated the whole muzzle to the light tone (the f40 y=293 row read
+  // (125-127,70-72,67-69) against the original's (111-119,56-65,53-61)); aiming it more to the
+  // picture-right drops the left/centre to the original's dark-mid and lifts the right edge as the
+  // original's does (122 at x330, 165 at x340)
+  muzzle: { dark: [112, 56, 52], light: [128, 72, 68], edge: [168, 104, 84], outline: [246, 226, 204], from: -0.6, to: 0.7, lightFrom: [0.5, 0.62, 0.45], edgeWidth: 0.35, edgeStrength: 0.75, outlineWidth: 0.24, outlineStrength: 1, outlineLeast: 0 },
+  // T90b: the original's rim is a soft glowing band (bloom), ours a thin hard line: a small boost
   goggleLine: { dark: [206, 186, 218], light: [226, 206, 232] },
   // T90b: pane - at 0.24 over the face the spec's emission read (172,124,138) against the
   // original's (153,104,108): the emission is toned down to a cooler, dimmer wash
@@ -101,7 +112,8 @@ const COLS = {
   band: { dark: [92, 86, 124], light: [122, 118, 156], opacity: 0.8 },
   bandLine: { dark: [168, 156, 196], light: [190, 176, 212], opacity: 0.75 },
   headphone: { dark: [74, 60, 78], light: [186, 180, 198], edge: [214, 208, 220], outline: [206, 202, 218], from: -0.75, to: 0.95, lightFrom: [0.25, 0.85, 0.35], edgeWidth: 0.45, edgeStrength: 0.3, outlineWidth: 0.08, outlineStrength: 1, outlineLeast: 0.45 },
-  disc: { dark: [150, 142, 162], light: [168, 160, 178] },
+  // T90b: the disc read (168,161,177) against the original's (153-165,151-166,165-176)
+  disc: { dark: [142, 135, 154], light: [156, 150, 168] },
   litRing: { dark: [158, 226, 222], light: [172, 240, 235] },
   ear: { dark: [104, 54, 46], light: [150, 88, 76], edge: [206, 150, 134], outline: [240, 206, 210], from: -0.8, to: 0.8, edgeWidth: 0.45, edgeStrength: 0.8, outlineWidth: 0.36, outlineStrength: 1, outlineLeast: 0.45 },
   earHole: { dark: [58, 24, 24], light: [84, 38, 36] },
@@ -313,11 +325,13 @@ function buildMuzzle() {
     const dS = Math.abs(x) - hwS;
     const wS = (1 - ss(0, 0.0015, dS)) * yM;
     const wE = (1 - ss(0.0004, 0.0014, Math.abs(dS))) * yM * (1 - wS);
+    const wBe = (1 - ss(0.0002, 0.0016, dB)) * (1 - wB);
     const rl = Math.hypot(x, y, z) || 1, push = B.raised * wB - S.pressedIn * wS;
     x -= (x / rl) * push; y -= (y / rl) * push; z -= (z / rl) * push;
     p.setXYZ(i, x, y, z);
     let m = 1;
     m *= 1 + (B.bright - 1) * wB;
+    m *= 1 + (B.edge - 1) * wBe;
     m *= 1 + (S.bright - 1) * wS;
     m *= 1 + (S.edgeLine - 1) * wE;
     m *= 1 - 0.32 * ss(-0.45, -1.0, sy);
@@ -481,7 +495,7 @@ export function makeHead2() {
     rimGeo.setAttribute("aMul", new THREE.Float32BufferAttribute(flatMul(n), 3));
     rimGeo.setAttribute("aMask", new THREE.Float32BufferAttribute(flatMask(n), 1));
   }
-  const rim = add(rimGeo, paintMat(COLS.goggleLine), 5);
+  const rim = add(rimGeo, paintMat(COLS.goggleLine, { boost: 1.25 }), 5);
 
   // the clear pane, the band's two strips and their light lines
   add(buildPane(), paintMat(COLS.pane, { side: THREE.DoubleSide, depthWrite: false }), 1);
@@ -496,8 +510,10 @@ export function makeHead2() {
     add(tg, paintMat(COLS.bandLine, { depthWrite: false }), 3);
   }
 
-  // the headphones: lathe round the x axis, disc and lit ring in the face, mirrored
-  for (const s of [-1, 1]) {
+  // the headphones: lathe round the x axis, disc and lit ring in the face. T90b: only the near
+  // (-x) cup is added - the original shows no far cup in frames 32-49 (sky lies right of the
+  // muzzle at f49) and the far one peeked past the silhouette as a grey sliver
+  for (const s of [-1]) {
     const prof = HEADPH.profile.map(([rad, out]) => new THREE.Vector2(rad, out));
     const lg = new THREE.LatheGeometry(prof, 32);
     {
@@ -506,11 +522,13 @@ export function makeHead2() {
       lg.setAttribute("aMask", new THREE.Float32BufferAttribute(flatMask(n), 1));
     }
     const shell = add(lg, paintMat(COLS.headphone));
-    shell.position.set(s * HEADPH.middle[0], HEADPH.middle[1], HEADPH.middle[2]);
+    // T90b: middle[0] is signed (-0.15) while the disc/ring below use s*(abs+out); with the far
+    // cup gone the two signs must agree - the near shell sits at -0.15 with rotation +PI/2
+    shell.position.set(-s * HEADPH.middle[0], HEADPH.middle[1], HEADPH.middle[2]);
     // T90: middle[0] is already signed (-0.15), so s*PI/2 turns the lathe's +y (out) to -x on the
     // -0.15 side and +x on the +0.15 side - the cup faces OUT on both (s*90 was right; the
     // -s*90 "fix" of s406 pointed both cups inwards and the open bowl showed instead of the cup)
-    shell.rotation.z = s * Math.PI / 2;
+    shell.rotation.z = -s * Math.PI / 2;
     const dg = new THREE.CylinderGeometry(HEADPH.disc.radius, HEADPH.disc.radius, 0.002, 32);
     {
       const n = dg.attributes.position.count;
@@ -526,13 +544,15 @@ export function makeHead2() {
       rg.setAttribute("aMul", new THREE.Float32BufferAttribute(flatMul(n), 3));
       rg.setAttribute("aMask", new THREE.Float32BufferAttribute(flatMask(n), 1));
     }
-    const ring = add(rg, paintMat(COLS.litRing, { boost: 1.4 }), 6);
+    const ring = add(rg, paintMat(COLS.litRing, { boost: 1.2 }), 6);
     ring.position.set(s * (Math.abs(HEADPH.middle[0]) + HEADPH.litRing.out), HEADPH.middle[1], HEADPH.middle[2]);
     ring.rotation.y = Math.PI / 2;
   }
 
-  // the ears mirrored at +-x and the tuft bump
-  for (const s of [1, -1]) {
+  // the ears and the tuft bump. T90b: only the near (-x) ear is added - the original never shows
+  // the far ear in frames 32-49 (f32/f40/f49 show tan and sky where ours put a brown blob over
+  // the hood edge) and the far one sat outside the head box the gate measures
+  for (const s of [-1]) {
     const ear = new THREE.Group();
     ear.position.set(s * EARS.middle[0], EARS.middle[1], EARS.middle[2]);
     ear.rotation.set(EARS.turn[0] * D2R, s * EARS.turn[1] * D2R, s * EARS.turn[2] * D2R);

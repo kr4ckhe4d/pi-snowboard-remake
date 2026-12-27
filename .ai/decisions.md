@@ -7834,3 +7834,31 @@ original's sun-lit ball, colour gate 7.1 passes.
   pane emission dimmed, eye dash lifted in front of the pane (transparent 0.999, renderOrder 2,
   colour [82,58,62]), ring boost 2.6->1.4, GLINT.place [0.062,0.056,0.169] (table + min-norm trim,
   glint <=6 px). Hood left as measured (author: within 9 already, do not warm it).
+
+## s410 (T90b finish pass)
+
+- Far (+x) ear and cup are NOT BUILT (loops `for (const s of [-1])` in makeHead2). The original
+  never shows them in frames 32-49 (f32/f40 show tan and sky where ours put a brown ear blob over
+  the hood edge; f49 shows sky right of the muzzle where ours put a grey cup sliver), and removing
+  them brought the head vertex box from x1.06 to x1.05/x1.00/x1.04 at f32/39/49 (Done-when band
+  x0.97-1.05). The old loop accidentally paired each side's shell with the OTHER side's disc/ring
+  (shell used s*middle[0] with middle[0] already signed -0.15, disc/ring s*(abs+out)); with one
+  iteration the signs must agree: shell -s*middle[0] and rotation -s*PI/2, disc/ring unchanged.
+- The head vertex box over-counts the hood ball's hidden bottom below the collar (the OLD head
+  measures x1.14 against its own silhouette at f31, so this is inherent to vertex boxes vs the
+  keys' silhouette boxes). A constant local-y trim of the hood skin cannot be hidden at every
+  frame 32-49 (the collar contact sits ~30 px lower at f39 than f32), so NO trim was made; the
+  residual x1.05 at f32 is accepted if check holds.
+- Muzzle two-tone lightFrom re-aimed [0.1,0.8,0.4] -> [0.5,0.62,0.45]: the old direction saturated
+  the whole muzzle to the light tone (f40 y=293 read (125-127,70-72,67-69) vs the author's
+  (111-119,56-65,53-61)); now the left/centre read (120-126,65-71,62-68) and the stem/outline
+  offsets remain (author forbids moving muzzle/T). Bar bright 0.56 -> 0.65 + a 0.7 edge ring: the
+  bar rendered a dark slot (87,39,35) vs the original's (100,49,52); now (95,47,43).
+- Hood per the author's T90b item 3 (warm periwinkle with a warm rim top-right): lightFrom
+  [-0.35,0.9,-0.1] -> [0.45,0.8,0.4], light [50,53,128] -> [46,48,110], edge [88,58,112] ->
+  [104,64,96]. The shadow-side points of s409 still match ((80,260) (32,35,88) vs (40,43,88),
+  (140,380) (29,24,80) vs (31,26,80)). The warm rim at (300,160)/(320,200) still does not land
+  because our hood silhouette sits ~10 px inside the original's top-right (shape residual, not paint).
+- Ring disc [168,160,178]->[156,150,168] light: renders (157,150,168) vs the original's
+  (160,158,172); ring boost 1.4 -> 1.2; goggle rim paintMat boost 1.25 so the thin line blooms like
+  the original's soft band (NOT verified on a sheet yet - the sheets predate this batch).
