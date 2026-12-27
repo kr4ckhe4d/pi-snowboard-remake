@@ -12,9 +12,11 @@ export default {
   // powder here is the picture-space cloud of src/clouds.js (T79 PART 1)
   fx: {},
   cast: ["rider", "gift", "banner2026"],
-  // T03d2: the 2026 cloth reads x1.34 at 51; 0.92 about the cloth centre brings 51/77/102/108 in
+  // T99q item 4 TAKE AWAY: the 2026 gate left `scale` (the old 0.92 about the cloth centre left
+  // it a third too wide from f52 to f77) - the scenery block below sizes it from the task's
+  // measured width pixels instead, one rigid piece about its foot
   // T75: the gift's measured size there, straight lines between the keys
-  scale: { banner2026: 0.92, gift: trackLinear([[50, 0.96], [51, 0.96], [54, 0.96], [55, 1], [56, 1], [57, 1.08], [58, 1.09], [60, 1.145], [77, 1.145]]) },
+  scale: { gift: trackLinear([[50, 0.96], [51, 0.96], [54, 0.96], [55, 1], [56, 1], [57, 1.08], [58, 1.09], [60, 1.145], [77, 1.145]]) },
   fov: 36,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md).
@@ -38,7 +40,15 @@ export default {
   },
   place: {
     gift,
-    banner2026: track([[51, [-0.55, 0, -12.98]], [54, [-0.79, 0, -14.66]], [57, [-0.95, 0, -13.27]], [60, [-0.96, 0, -13.02]], [66, [-1.03, 0, -12.07]], [72, [-1.39, 0, -8.99]], [77, [-2.25, 0, -10.09]]]),
+    // T99q item 4 TAKE AWAY: the 2026 gate left `place` - the scenery block stands it on the
+    // snow under this shot's own camera ray at the task's measured foot pixels
+  },
+  // T99q item 4: the 2026 gate behind him, the task's measured table (frame, foot x, foot y,
+  // width in px of 720x1280; reference/far-things.json "scene3", read-only - the numbers typed
+  // here): src/scenery.js stands it on the snow and sizes the cloth from the width. It stays in
+  // `cast`, so the place/size gates read its box at 51-77.
+  scenery: {
+    banner2026: { w: 1.81, table: [[50, 340, 641, 244], [51, 333, 639, 242], [54, 299, 621, 230], [57, 263, 613, 218], [60, 221, 594, 202], [66, 182, 569, 197], [72, 117, 563, 196], [77, -12, 575, 194]] },
   },
   // the fitter cannot resolve yaw at f54 (the gift hides the body): keep it between the keys
   fitLock: (ch, f) => (ch === "yaw" && f === 54 ? 0.49 : undefined),

@@ -5274,7 +5274,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   0-30 px sliver), the gate at 178 sits behind my rider (lower in picture than the original's at
   that instant), the far banner cloth reads shorter than the original's at 178-184, and the things
   line gained a 5th entry (the trunk foot's dark plum inside the bauble box, 7%, gate still PASS).
-- [ ] **T99q Scene 10: far presents, tree line and track; the gate of scene 3, the plume of scene 12, the falling banner of scene 16.** (added from outside the loop by Claude, 27 December; measured in the original and tried out, all 69 checks passed. Words and numbers only. After T99p, before T22.) The checks look at key frames only, so these slipped through. All numbers: `reference/far-things.json` (read only; type them into your own files).
+- [~] **T99q Scene 10: far presents, tree line and track; the gate of scene 3, the plume of scene 12, the falling banner of scene 16.** (added from outside the loop by Claude, 27 December; measured in the original and tried out, all 69 checks passed. Words and numbers only. After T99p, before T22.) The checks look at key frames only, so these slipped through. All numbers: `reference/far-things.json` (read only; type them into your own files).
   1. Scene 10 (src/shots/s10.js), f298 to f345: the small far gate falls apart, its cloth hangs in the air above its posts, and the gift floats. Reason: `scale` shrinks a gate's cloth about its own middle and leaves the posts. Take banner2026, gift, snowman and stocking out of `place` and out of `scale` (they stay in the cast) and give them and the bauble rows in a `scenery` block like the one of scene 7: file, "scene10" (natural width w, rows [frame, foot x, foot y, width in px]).
   2. The tree line stands 18 to 54 px too high between the key frames of scenes 4, 6 and 10 and wrong in 11 and 13. `FOOT_FIX` in scripts/gen-background2.mjs: take S04, S06 and S10 out (the measured foot rows alone are right); S11 becomes [[369, 0], [373, .6], [392, .6]]; new: S13 [[455, -.5], [463, -.5]]; S07 and S09 stay. Then write src/background-data2.js again with the script; only the foot rows of these five scenes may change in it.
   3. The dark zigzag band on the snow of scene 10 is the `groove` entry in `fx` of src/shots/s10.js: take the whole entry out. The original has one thin, faint, nearly straight line there. Two new rows at the END of the table in src/furrows.js: file, "track10" (frame, strength, points with x, y of the lower edge and height).
@@ -5282,6 +5282,24 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   5. Scene 12 (src/plumesdata.js): from f398 to f410 the plume covers two to three times the area it has in the original and is almost twice as bright. The two rows of this scene that begin at frame 392 and at frame 398 get the frames of file, "plume12"; everything else in these rows stays.
   6. Scene 16 (src/shots/s16.js, the `look` keys of the camera): the falling 2027 banner hesitates at f529 and then jumps. Key 528 becomes (-.05, -2.80, 15.83), key 530 (-.11, -2.46, 16.36), key 532 (-.14, -3.05, 17.07), and a new key 531 is (-.13, -2.91, 16.71). The other keys stay.
   Done when: enlarged pairs, the original above yours: f300, 304, 309, 316, 324, 336, 340, 342 (y 360 to 620) show the gate on its posts, gift, snowman, stocking and bauble standing on the snow where the original has them, and the tree line within 10 px of it; f296 to f349 in steps of 4 (y 440 to 800) show one thin faint line and no dark band; f52, 60, 72 (y 360 to 720) the gate as wide as in the original; f400, 403, 406, 409 the plume as small as there; f527 to f532 one by one, the banner falls evenly; f118, 150, 375, 388, 456 the tree line within 12 px; `check` passes all 69.
+  NOTE session 472 PARTIAL - items 1, 3 and 4 typed and syntax-checked; items 2, 5, 6 and ALL
+  done-when verification left. Done: s10.js - fx.groove out (the dark zigzag band), banner2026/
+  gift/snowman/stocking out of place AND scale (they stay in cast), scenery block with the five
+  "scene10" tables typed (banner2026 w 1.81, gift 0.68, snowman 0.72, stocking 0.84, bauble 0.64;
+  every table verified row-for-row against reference/far-things.json); s03.js - banner2026 out of
+  scale (the 0.92) and place, scenery block with the "scene3" table (8 rows); furrows.js - the two
+  "thin track across the slope" rows (far-things "track10") at the END of the TABLE, node --check
+  OK; eval smoke at f300: page loads, the banner shows, no error. out/t99q-typed.txt carries the
+  generated text of every table (scenery rows, track10 rows, plume12 groups P0/P1) - the next
+  session can copy from it instead of re-typing. LEFT: item 2 (gen-background2.mjs FOOT_FIX: out
+  S04/S06/S10, S11 -> [[369,0],[373,.6],[392,.6]], new S13 [[455,-.5],[463,-.5]], S07/S09 stay;
+  then `node scripts/gen-background2.mjs`; only the foot rows of S04/S06/S10/S11/S13 may change in
+  src/background-data2.js); item 5 (make-plumesdata.mjs overlay before `const j =`: S12 "fan at
+  the hat" + "foot of the fan" frames <- far-things plume12 P0/P1; then `node scripts/
+  make-plumesdata.mjs`); item 6 (s16.js look: 528 [-.05,-2.80,15.83], 530 [-.11,-2.46,16.36],
+  new 531 [-.13,-2.91,16.71], 532 [-.14,-3.05,17.07]); then the done-when sheets (40 pairs:
+  f300 304 309 316 324 336 340 342 y360-620; f296-349 step 4 y440-800; f52 60 72 y360-720;
+  f400 403 406 409; f527-532; tree line f118 150 375 388 456 within 12 px) and check 69/69.
 - [ ] **T22 Final review.** README.md, credits, `render --samples 48 --side` from the last commit, every acceptance
   check of project.md, all shots and models looked at once more, each element of the table mapped to a frame that
   shows it in the handoff.

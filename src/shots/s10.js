@@ -19,24 +19,15 @@ const focusDist = track([
 export default {
   id: "S10",
   // T15: spray at the turn (327), the take-off burst (345) and the glittering cloud of the spin
-  fx: {
-    // T15z-a: the track he has left - one smooth world curve through the unprojected track
-    // places of f300/f342/f345 (scripts/t15za-fit.py fitted the control points so the band is
-    // screen-horizontal at each gate); it yields to the carve groove only while it is on screen,
-    // and the carve is null inside the spin jump anyway
-    groove: {
-      w: 0.5,
-      abs: [{
-        f0: 273, f1: 348, xf: 3, w: 1.25, op: 0.86,
-        p: [[-7.608, -12.847], [-4.536, -9.203], [-2.348, -8.814], [-0.93, -7.39], [1.486, -7.914], [0.584, -9.889], [4.043, -14.022], [4.605, -17.397], [5.712, -19.491]],
-      }],
-    },
-    // T79 TAKE AWAY: the turn spray and the take-off burst of S10 are gone - the original's
-    // powder here is the picture-space cloud of src/clouds.js (T79 PART 1); the authored track
-    // stays
-    // T96 TAKE AWAY: the big dots of the spin (glitter) are gone - the fountain of
-    // src/fountain.js (f349-360) is the original's column here
-  },
+  // T99q item 3 TAKE AWAY: the dark zigzag band on the snow of f298-345 was the authored track
+  // fx.groove - the original has one thin, faint, nearly straight line there instead: the two
+  // "thin track across the slope" rows at the END of src/furrows.js (picture-space strips, the
+  // task's measured ones, reference/far-things.json "track10" - the numbers typed there)
+  // T79 TAKE AWAY: the turn spray and the take-off burst of S10 are gone - the original's
+  // powder here is the picture-space cloud of src/clouds.js (T79 PART 1)
+  // T96 TAKE AWAY: the big dots of the spin (glitter) are gone - the fountain of
+  // src/fountain.js (f349-360) is the original's column here
+  fx: {},
   cast: ["rider", "bell", "wreath", "banner2026", "gift", "snowman", "stocking"],
   fov: 36,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
@@ -125,13 +116,10 @@ export default {
       [338, [-0.54, 0.012, 0.674]], [339, [-0.87, 0.012, 0.654]], [340, [-1.103, 0.012, 0.669]],
       [341, [-1.496, 0.012, 0.676]], [343, [-3, 0, 1.5]], [345, [-4, 0, 3]],
     ]),
-    // T15z-b2: the passed things at their `far` boxes (scripts/t15zb-place.py): one solved
-    // place+scale per far frame, the thing following its moving far boxes (my camera does not
-    // pan like the original's); the scale windows hide them elsewhere.
-    banner2026: track([[300, [-0.91, 0, -14.97]], [309, [1.0, 0, -12.0]], [321, [3.0, 0, -21.0]], [333, [0.0, 0, -24.0]], [342, [-3.0, 0, -10.0]]]),
-    gift: track([[309, [3.0, 0, -27.0]], [321, [5.0, 0, -24.0]], [333, [2.0, 0, -42.25]], [342, [-4.0, 0, -24.0]]]),
-    snowman: track([[300, [-4.0, 0, -24.0]], [309, [0.0, 0, -28.0]], [333, [-0.47, 0, -25.69]]]),
-    stocking: track([[309, [-4.0, 0, -24.0]], [321, [2.0, 0, -14.0]], [333, [5.0, 0, -26.0]]]),
+    // T99q item 1 TAKE AWAY: the far banner2026, gift, snowman and stocking left `place` - the
+    // scenery block below stands them on the snow under this shot's own camera ray at the task's
+    // measured foot pixels (the old tracks shrank the gate's cloth about its own middle and left
+    // the posts, and the gift floated)
   },
   rider: {
     // T15p: headLift - the derived head place (unifyRider puts the head middle on the
@@ -202,12 +190,20 @@ export default {
     // T76: every value x 0.95/0.874 = 1.08696 (the new bell model is x .874, the old was x .95);
     // the task's 345-on sizes 1.39/1.31/3.26/2.60/4.80/1.535 are exactly old x 1.087
     bell: trackLinear([[273, 1.639], [282, 1.658], [291, 1.622], [293, 1.523], [294, 1.478], [298, 1.291], [300, 1.215], [315, 1.087], [342, 1.087], [345, 1.393], [348, 1.309], [351, 3.263], [354, 2.605], [357, 4.801], [360, 1.535]]),
-    // T15z-b2: passed things only around their far frames; snowman over BASE_SCALE 1.3
-    // s358: the model grew x1.33 (PART 1.08), the snowman track divided by it - renders hold
-    banner2026: trackLinear([[273, 0], [298, 0], [300, 0.63], [309, 0.5], [321, 0.7], [333, 0.6], [342, 0.5], [344, 0], [360, 0]]),
-    gift: trackLinear([[273, 0], [307, 0], [309, 0.8], [321, 0.6], [333, 1.0], [342, 0.6], [344, 0], [360, 0]]),
-    snowman: trackLinear([[273, 0], [298, 0], [300, 0.462], [309, 0.52], [333, 0.457], [335, 0], [360, 0]]),
-    stocking: trackLinear([[273, 0], [307, 0], [309, 1.4], [321, 0.8], [333, 0.8], [335, 0], [360, 0]]),
+    // T99q item 1 TAKE AWAY: the far things' scale windows left `scale` - the scenery block's
+    // table sizes them (width in px at the foot's depth), one rigid piece about the foot
+  },
+  // T99q item 1: the far presents and the gate of f298-345, the task's measured table (frame,
+  // foot x, foot y, width in px of 720x1280; reference/far-things.json "scene10", read-only -
+  // the numbers typed here): src/scenery.js stands each on the snow under this shot's own camera
+  // ray through the foot and sizes it from the width. The four presents and the gate stay in
+  // `cast` (the named objects, the `behind` gate reads their far boxes); the bauble is a prop.
+  scenery: {
+    banner2026: { w: 1.81, table: [[298, 351, 508, 60], [300, 379, 471, 58], [302, 396, 463, 57], [304, 420, 446, 57], [306, 452, 443, 59], [308, 487, 444, 59], [309, 502, 446, 60], [310, 535, 454, 61], [312, 550, 457, 62], [314, 566, 467, 62], [316, 573, 477, 62], [318, 576, 488, 62], [320, 563, 503, 62], [322, 557, 509, 61], [324, 542, 521, 60], [326, 526, 530, 60], [328, 503, 537, 59], [329, 487, 535, 58], [330, 437, 526, 58], [332, 404, 513, 58], [333, 366, 500, 58], [334, 318, 487, 58], [336, 237, 463, 56], [338, 157, 433, 56], [339, 116, 418, 56], [340, 98, 419, 57], [341, 65, 408, 57], [342, 25, 402, 57], [344, -4, 417, 57]] },
+    gift: { w: 0.68, table: [[298, 367, 518, 36], [300, 395, 484, 34], [302, 411, 472, 33], [304, 444, 460, 33], [306, 490, 456, 32], [308, 536, 458, 32], [309, 555, 460, 32], [310, 602, 468, 31], [312, 622, 470, 32], [314, 648, 479, 31], [316, 661, 488, 31], [318, 667, 499, 31], [320, 658, 513, 31], [322, 651, 519, 30], [324, 637, 530, 29], [326, 622, 539, 29], [328, 596, 545, 29], [329, 579, 544, 29], [330, 531, 536, 28], [332, 499, 525, 28], [333, 460, 511, 28], [334, 412, 498, 28], [336, 329, 472, 28], [338, 249, 443, 27], [339, 208, 428, 27], [340, 192, 429, 27], [341, 160, 418, 27], [342, 117, 412, 26], [344, 88, 431, 27], [345, 88, 431, 27]] },
+    snowman: { w: 0.72, table: [[273, 16, 596, 31], [279, 36, 597, 31], [284, 55, 588, 31], [289, 75, 574, 31], [291, 85, 569, 31], [294, 103, 557, 31], [296, 116, 550, 32], [298, 141, 531, 33], [300, 187, 497, 33], [302, 209, 484, 33], [304, 252, 472, 33], [306, 310, 467, 33], [308, 371, 468, 33], [309, 397, 471, 33], [310, 454, 478, 33], [312, 481, 482, 32], [314, 516, 487, 33], [316, 539, 498, 31], [318, 554, 505, 30], [320, 551, 513, 30], [322, 548, 519, 30], [324, 543, 529, 29], [326, 527, 538, 29], [328, 506, 545, 29], [329, 490, 543, 28], [330, 437, 534, 28], [332, 405, 523, 28], [333, 366, 509, 28], [334, 317, 496, 28], [336, 235, 471, 28], [338, 148, 442, 28], [339, 106, 427, 27], [340, 86, 436, 27], [341, 53, 426, 27], [342, 12, 421, 26], [344, -20, 436, 26]] },
+    stocking: { w: 0.84, table: [[306, -30, 520, 75], [308, 103, 520, 75], [309, 160, 521, 75], [310, 286, 526, 73], [312, 341, 528, 71], [314, 419, 531, 71], [316, 473, 539, 72], [318, 510, 545, 68], [320, 529, 555, 69], [322, 536, 561, 66], [324, 524, 572, 64], [326, 508, 581, 64], [328, 487, 587, 63], [329, 471, 585, 63], [330, 423, 575, 62], [332, 392, 561, 62], [333, 358, 547, 61], [334, 312, 533, 60], [336, 238, 506, 59], [338, 143, 486, 61], [339, 102, 470, 58], [340, 72, 473, 56], [341, 40, 463, 56], [342, -2, 457, 56], [343, -34, 460, 56]] },
+    bauble: { w: 0.64, table: [[298, 367, 571, 45], [300, 448, 516, 45], [302, 477, 505, 46], [304, 541, 491, 47], [306, 625, 489, 48], [308, 705, 489, 48], [309, 728, 490, 48], [310, 780, 497, 48], [329, 800, 560, 40], [331, 759, 552, 37], [332, 725, 539, 37], [333, 683, 526, 37], [334, 630, 515, 37], [336, 548, 487, 35], [338, 466, 460, 34], [339, 425, 445, 34], [340, 401, 446, 33], [341, 366, 436, 33], [342, 316, 432, 33], [344, 284, 445, 34], [345, 284, 445, 34]] },
   },
   fitLock: (ch, f) => (ch === "yaw" ? { 273: -0.7, 282: -0.6, 291: -0.5, 300: -0.15, 309: -1.1, 315: -0.7, 321: -0.4, 327: -0.2, 333: -0.3, 339: 0.6, 345: 0, 348: 2.2, 351: 3.14, 354: 4.71, 357: 5.6, 360: 6.28 }[f] : undefined),
   // skyline (T03f): like S09 but the camera is lower and nearer the tree line: the original's
