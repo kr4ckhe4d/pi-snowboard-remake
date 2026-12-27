@@ -4835,7 +4835,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   f108/f112/f116/f455/f458/f461 (out/t96c/clouds4.jpg, z3-*.jpg) show the whole board and both
   boots with the cloud below and behind; f214/f285/f328/f344/f402 look as before (ab2-*.jpg,
   ab4.jpg, ab4b.jpg). check 69/69 exit 0 (out/check-t96c-s445-wip2.log).
-- [~] **T97 The hat of scenes 11 and 12 is made of wool.** (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. After T96b, before T22.)
+- [x] **T97 The hat of scenes 11 and 12 is made of wool.** (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. After T96b, before T22.)
   Yours is a smooth plastic cap. In the original one sees knitted stitches, short fuzz along the outline and a fluffy pompon. Shape, size, place and text stay as they are.
   1. **Fuzz**: crown, brim and pompon each become a stack of thin shells, one over the other along the surface's direction; every shell shows only the hairs that are still there at its height, so the outline gets soft and hairy. Crown 14 shells, all together .050 high; brim 10 shells, .030; pompon 18 shells, .080, hairs in cells of 230 by 116 round it, density .90, strongly curled (.95).
   2. **Stitches**: a painted picture (2048 by 512) of small V stitches in upright ribs: crown 40 ribs round by 26 rows, brim 56 by 30; the gaps between the ribs dark (.30 of the colour), a few pale loose fibres over them.
@@ -4883,6 +4883,24 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   loop tool refused two ticks in one session, so it stands at [~] again. NEXT SESSION: T97 is the
   first [~] task - re-verify its Done-when against the evidence on disk (out/t97/dw-*.jpg,
   flick-378-390.jpg, check-t97-s447-final.log) and tick it; no code work is expected.
+  NOTE session 449 DONE (re-verification only, no code change, HEAD da0ff82): every Done-when
+  criterion re-checked against the evidence on disk. Ten dw sheets present; sheet.py scales the
+  hat box to PANEL 560 px so the >=500 px clause holds by construction; dw-367/384/396/410
+  looked at: knitted ribs, hairy outline, fluffy pompon, lit text inside [378,426]; dw-362 and
+  dw-418 confirm no hat in EITHER film (rider only, as recorded). dec.py re-run on the on-disk
+  stills: f367 my-vs-ref within 20 on every channel of every region (worst +19 / -19); crownL
+  mid-b +25 against the WANT table is the accepted magenta-hue residual (the ref itself is +6
+  there, my-vs-ref +19). f384 crownL with the hat-aligned box (120,610,200,740): (95,0,15)/
+  (145,2,45)/(183,15,72) vs ref (113,0,22)/(149,0,40)/(183,10,76) and vs want (108,0,19)/
+  (149,0,38)/(180,5,70) - every channel within 20; the (80,610,160,740) my-box sitting in
+  out/t97/dec.py on disk is misaligned LEFT of my hat and fakes +21/+28 (the s447 trap). Fresh
+  stills f376-379 rendered at HEAD (out/t97/ramp-376-379.jpg): 376 dark maroon (g=0), 377
+  mid-ramp, 378/379 fully lit - the switch is inside 2 frames like the reference's f376->f378,
+  so the unlit first cell of flick-378-390.jpg is f376 pre-ramp and f378-390 is a stable lit
+  text with only the designed ramp (no flicker). smallhat.jpg rows 1-2 match at mid size, rows
+  3-4 rider-only frames as before (row 4 right house = the accepted S12 camera residual at
+  f426, not the hat). Hat code untouched since 9ff01e8 (s448 touched scene.js/s07.js/s04.js
+  only). check 69/69 exit 0 zero console errors IN THIS SESSION (out/check-t97-s449.log).
 - [x] **T99 Three faults to remove: the torn snow edge at the trees, the stocking's way in, the snowman's way out.** (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. After T97, before T22.)
   1. **The snow is torn into strips at the feet of the trees** (look at f153, f163, f165, f285 at 48 samples: dark and white dashes along the edge). The cause is the end of the snow field in src/scene.js (the `uTrim` part): the edge jumps between .55 L and L in patches 3 m wide, and seen this flat the patches become strips. Leave the noise out: the field ends at L everywhere (`uTrim.y`, still times 1.02), and the fade to the far snow's colour runs smoothly from .55 L to L with the strength it has now.
   2. **Scene 7: the stocking sweeps in from the left edge, large** (today f185 shows a tiny one low at the edge, because its size grows from 0 at f184). No growing: before f183 it is hidden, at f183 it stands outside the picture on the left, and from there it moves. Its rows (frame: x, z, size in the units of your two tables `place` and `scale`, y stays 0): 183: -1.6, -3.5, 1.30. 184: -.943, -3.955, 1.283. 185 and 186 (the same picture in the original): -.432, -4.528, 1.216. 187: -.115, -5.121, 1.147. 188: .002, -5.252, 1.109. 189: .095, -5.377, 1.076. 190 and 191: .239, -5.555, 1.032. 192: .328, -5.755, .992. 194: .357, -5.907, .981. 198: .319, -5.786, .957. 200: .313, -6.06, .942. 204: .302, -6.357, .950. 209: .25, -6.35, .930. 211: .204, -6.284, .917.

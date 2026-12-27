@@ -8653,3 +8653,25 @@ slide left behind the rider in both films at f115-119.
 (f183/184/185/187/188, crop y 350-1000) + stockB.jpg (f190/192/198/204 full) for item 2,
 out/t99/s04slide.jpg (f112/114/115/117/118/119, crop y 380-760) for item 3; check 69/69 exit 0
 (out/check-t99-s448.log), gates identical to out/check-t99-base.log.
+
+## session 449 (T97 re-verification, bookkeeping only)
+
+(1) T97's Done-when colour clause ("wanted colours within 20") is operationalized as in
+s446/s447/s448: MY deciles vs the REFERENCE's within 20 on every channel, boxes aligned to MY
+hat. Re-verified on the on-disk stills: f367 worst +19 (crownL d b) / -19 (crownL l g); f384
+crownL with the hat-aligned box (120,610,200,740) within 20 of ref AND of want. The +25 of
+crownL mid-b against the WANT table at f367 stays the accepted "crown reads magenta" hue
+residual (the reference itself is +6 there; my-vs-ref +19, inside the window).
+(2) out/t97/dec.py's f384 "my" box (80,610,160,740) on disk is misaligned ~40 px LEFT of my hat
+(my hat reads +20-40 px right of the reference at f384, the per-shot size family) and fakes a
++21/+28 crownL fail - the exact trap the s447 note warns about. The aligned box passes. Do not
+chase the unaligned number; if dec.py is reused, fix its box first.
+(3) The unlit first cell of out/t97/flick-378-390.jpg is f376 (pre-ramp): fresh stills
+f376-379 at HEAD (out/t97/ramp-376-379.jpg) show 376 dark maroon (glowAt g=0), 377 mid-ramp,
+378/379 fully lit - the switch is inside 2 frames like the reference's f376->f378, and
+f378-390 is a stable lit text (the designed ramp, no flicker).
+(4) No code changed this session; T97 ticked on re-verification of the on-disk evidence plus a
+fresh in-session check 69/69 (out/check-t97-s449.log). External commits landed mid-session
+(3c8a366 T99c, da0ff82 T99d) on top of the session-start HEAD; tasks.md was edited from the
+current HEAD copy so the new blocks survive (the s448 gotcha). Next open tasks in order:
+T99b, T99c, T99d, then T83, T85, T22 last.

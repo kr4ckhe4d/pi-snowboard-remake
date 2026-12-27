@@ -1,63 +1,77 @@
 # Handoff
 
-## Current state (session 448 end)
+## Current state (session 449 end)
 
-**T99 is [x] DONE.** The three faults are fixed with the task's own numbers: (1) the torn snow edge
-at the tree feet - the uTrim shader's per-patch noise is GONE (src/scene.js: the field ends at
-`uTrim.y * 1.02` everywhere, the fade to the far-snow tone runs `uTrim.x -> uTrim.y` with the same
-0.85 strength; the ring/mound clones share the same onBeforeCompile and pick it up); (2) the S07
-stocking sweeps in from the left edge at FULL size (s07.js place+scale are the task's rows: hidden
-to f182 via the [170,0],[182,0] anchors, 1.30 outside the picture at f183, no ramp ever seen;
-paired frames 185/186 and 190/191 typed as two equal keys); (3) the S04 snowman and the 2026 gate
-slide behind the rider at f115-119 (s04.js tail rows; the gate's scenery window used to end at
-114+0.6, which WAS the "gate is gone after f114" fault). Done-when sheets: out/t99/fix-{153,163,
-165,285}-my3x.jpg (item 1, 3x, dashes gone), out/t99/stockA.jpg (f183/184/185/187/188, crop
-y 350-1000) + stockB.jpg (f190/192/198/204 full) for item 2, out/t99/s04slide.jpg (f112/114/115/
-117/118/119, crop y 380-760) for item 3. check 69/69 exit 0 (out/check-t99-s448.log) with EVERY
-gate line byte-identical to the session-start log (out/check-t99-base.log).
+**T97 is [x] DONE.** Session 449 was the bookkeeping session s448 left: NO code changed in src/.
+Every T97 Done-when criterion was re-verified against the evidence on disk at HEAD da0ff82 and
+ticked, with these fresh artifacts: out/t97/ramp-376-379.jpg (brim crops of freshly rendered
+f376-379 at HEAD: 376 dark maroon g=0, 377 mid-ramp, 378/379 fully lit - the 2-frame switch the
+brief asks and the reference's f376->f378), out/check-t97-s449.log (69/69 exit 0, zero console
+errors, IN this session), and dec.py re-run on the on-disk stills (f367 my-vs-ref within 20 on
+every channel, worst +19/-19; f384 crownL within 20 of ref AND want with the hat-aligned box
+(120,610,200,740): (95,0,15)/(145,2,45)/(183,15,72)). The ten dw sheets and flick/smallhat sheets
+were looked at again (hat 560 px by sheet.py's PANEL; dw-362/418 = no hat in EITHER film; the
+flick grid's unlit first cell is f376 pre-ramp; smallhat rows 3-4 rider-only as before, row 4
+right house = the accepted S12 camera residual at f426). The crownL mid-b +25 against the WANT
+table at f367 stays the accepted "crown reads magenta" hue residual (ref itself +6 there).
+Hat code untouched since 9ff01e8; s448's scene.js/s07.js/s04.js changes do not touch it.
 
-Bookkeeping this session: T97's checkbox was left `[~]` by s447 although its NOTE/commit/handoff
-all say DONE. I flipped it to `[x]` and the loop tool REFUSED two ticks in one session (its rule:
-one task per session), so T97 stands at `[~]` again with a NOTE saying the next session should
-re-verify its Done-when against the evidence on disk and tick it (bookkeeping only, no code work).
-And an EXTERNAL process committed T99b ("Scene 12: the long
-shadows of the forest on the slope", 50a90e8) on top of HEAD mid-session; my working tasks.md was
-based on the older HEAD, so I restored it from HEAD (`git checkout HEAD -- .ai/tasks.md`) and
-re-applied my T97 flip + T99 tick on top - the T99b block survives.
+Bookkeeping: external processes committed TWO new task blocks on top of the session-start HEAD
+mid-session (3c8a366 "T99c the trees under heavy snow", da0ff82 "T99d one warm light for the
+names"); my tasks.md edit was made from the current HEAD copy so both blocks survive (the s448
+gotcha applied again). decisions.md s449 records the decile-criterion reading and the two sheet
+traps. shots/still/0376-0379.jpg are freshly rendered at HEAD.
 
-What changed this session in src/:
-- `src/scene.js`: the T89 uTrim block lost its two `ghash(floor(vWPos.xz * ...))` noise terms and
-  the `mix(uTrim.x, uTrim.y, n)` edge; comments updated (T89/T99).
-- `src/main.js`: only the uTrim comment (the writes at ~2215 are unchanged - inner/outer/amount
-  still mean 0.55 L / L / ws).
-- `src/shots/s07.js`: stocking place+scale replaced by the task's rows, T86 comment replaced.
-- `src/shots/s04.js`: snowman place tail rows (112-119) and banner2026 scenery tail rows
-  (115-119) added, T75/T99 comments.
+What changed this session: only .ai/tasks.md (T97 tick + NOTE), .ai/decisions.md (s449),
+.ai/handoff.md (this file), and out/ artifacts (ramp-376-379.jpg, check-t97-s449.log, stills
+0376-0379). No src/, scripts/ or tools/ change.
 
 ## Next step (in order)
 
-0. **T97** (the first `[~]`): bookkeeping only - its work was verified in s447 (out/t97/ evidence,
-   check-t97-s447-final.log 69/69); re-verify the Done-when and tick it. Then:
-1. **T99b** (open, added externally mid-s448): the S12 forest's long violet shadows f417-454.
-   `reference/slope-shade.json` (read only) is a 146x46 table (hill z = 8 + .1*row, hill x =
-   -5 + .1*col, k in percent) that replaces the SHADE_EW edge table's shift/softness: read k as a
-   small texture smooth between the numbers, border values outside, none right of hill x -.5;
-   multiply the snow by 1 at k 0 and by (.14,.22,.36) at k 1 (was .32,.42,.58); THEN re-solve the
-   S12 colour field (`SNOW_ONLY=S12 node scripts/solve-snow.mjs`, ~25 s, the author's run ended at
-   mean 1.8). Done when: whole-picture sheets at f418/426/432/438/444/450/454 show the same
-   shadows with the same tips; f417-425 one by one (move with the slope, no steps/hard edges);
-   f396, f405 and one frame of every other scene as before; check 69/69 (shade, colour, steady).
-2. **T83** (open, found s378): hard mauve rectangle on the snow left of the board in S13
+1. **T99b** (the first `[ ]`): the S12 forest's long violet shadows f417-454. Read the task block
+   (tasks.md ~line 4903) for the numbers: `reference/slope-shade.json` (READ ONLY; make your own
+   data file in src from it) is a 146x46 table (hill z = 8 + .1*row from 0, hill x = -5 + .1*col,
+   k in percent) replacing the SHADE_EW edge table's shift/softness - read k as a small smooth
+   texture, border values outside, none right of hill x -.5; multiply the snow by 1 at k 0 and by
+   (.14,.22,.36) at k 1 (was .32,.42,.58); THEN re-solve the S12 colour field
+   (`SNOW_ONLY=S12 node scripts/solve-snow.mjs`, ~25 s, the author's run ended at mean 1.8).
+   Done when: whole-picture sheets f418/426/432/438/444/450/454 show the same shadows with the
+   same tips; f417-425 one by one (move with the slope, no steps/hard edges); f396, f405 and one
+   frame of every other scene as before; check 69/69 (shade, colour, steady above all).
+2. **T99c** (external, tasks.md ~line 4910): the laden trees at the right of S14/S15 f484-510 -
+   all in `ladenTreeGeometry` (src/models/tree.js); the five numbered items are the author's
+   measured numbers (cushions 5/tier with ellipsoid sizes, 7000 r needles/tier with the root disc
+   and brightness law, 3000 foot needles, the white top 1.02-2.02 with 420 side needles, laden
+   colours fir #5b6a44 fillT .012, one red ball). Done when: right-half sheets f484/488/491/494/
+   500/510 (green firs with lumpy snow, white only at top, no sky below), the green-pixel share
+   of the (480,330)-(720,560) crops of f488/f491 at .25-.35 (original .35/.30), check 69/69.
+3. **T99d** (external, tasks.md ~line 4919): one warm light for the glowing names - the per-label
+   lit colours to give withLabel (gift/stocking (.92,.74,.31), hat (1.33,.96,.31), house
+   (1.33,.98,.45), bauble/bell/snowman/wreath (1.12,.77,.26); 2027 gate unchanged) and halo +
+   label point light ZERO for gift and stocking only. Done when: name sheets >=400 px wide at
+   f66/74/222/108/150/291/333/384/459 (letter interiors within 8 of (253,249,222), house blue
+   down to 198; gift card 5 px beside a letter no lighter than (230,212,186)), check 69/69 above
+   all labels.
+4. **T83** (open, found s378): hard mauve rectangle on the snow left of the board in S13
    f455-463 at (45-85, 762-777). PRE-EXISTING. After T96c the S13 cloud no longer covers that
    area - re-check whether the rectangle is still visible at f455-463 before chasing it (stills
    first; it may read clean now and become a no-op).
-3. **T85** (open, found s384): snow field's picture-space placement suspicion (ground field ndc
+5. **T85** (open, found s384): snow field's picture-space placement suspicion (ground field ndc
    from gl_FragCoord vs vClip; ring x0.5 vs ground x1.0 at one f444 pixel).
-4. **T22** last: README, credits, render --samples 48 --side, every acceptance check,
+6. **T22** last: README, credits, render --samples 48 --side, every acceptance check,
    goal_complete only when every task is [x] and all checks pass in-session.
 
 ## Carry-forward gotchas (still apply)
 
+- **s449: out/t97/dec.py's f384 "my" box (80,610,160,740) is misaligned ~40 px LEFT of my hat
+  (my hat reads +20-40 px right of the reference at f384, the per-shot size family) and fakes a
+  +21/+28 crownL colour fail; the hat-aligned box is (120,610,200,740). And the unlit first cell
+  of out/t97/flick-378-390.jpg is f376 (pre-ramp), not f378 - at HEAD the ramp runs 376 dark /
+  377 mid / 378 lit (out/t97/ramp-376-379.jpg).**
+- **s449: external processes keep adding task blocks on top of HEAD WHILE a session runs (T99c
+  3c8a366 and T99d da0ff82 landed mid-s449). Before committing .ai/tasks.md run
+  `git log --oneline | head -3`; if HEAD moved past your session-start commit, re-read tasks.md
+  from the new HEAD and apply your tick on top - a stale working copy deletes the new blocks.**
 - **s448: an external "Claude" process can commit new tasks (e.g. T99b) on top of HEAD WHILE a
   session runs. Before committing .ai/tasks.md, `git log --oneline | head -3`: if HEAD moved past
   the commit your session started on, restore tasks.md from HEAD and re-apply your tick(s) -
@@ -146,8 +160,8 @@ What changed this session in src/:
 - **s430: an A/B with a per-vertex shade ZEROED in the source is the cheapest way to own a dark
   band; pair it with a raycast probe that filters `h.object.isMesh` AND walks the visible chain.**
 - **s429: three r187's `Box3.setFromObject`/`expandByObject` does NOT skip invisible nodes.**
-- **s428: `compare <frames> --zoom rider` writes shots/compare/Sxx-rider-N.jpg and OVERWRITES it on
-  every run - rename after each batch.**
+- **s428: `compare <frames> --zoom rider` writes shots/compare/Sxx-rider-N.jpg and OVERWRITES it
+  on every run - rename after each batch.**
 - **s427: the old rider BODY parts (jacketOld, arms, old board slab) are hidden at tf<50; the HEAD
   (headIn) IS visible at tf<32 and again at tf>=50.**
 - **s426: stills are 4-digit shots/still/NNNN.jpg, reference frames 3-digit NNN.jpg.**
@@ -222,8 +236,9 @@ What changed this session in src/:
 - s447 -> T97 done: the crown's chevrons and black gap stripes read heavier and harder than the
   reference's fine ribs (their softness is DoF - the reference's hat is slightly out of focus at
   f367-390, mine in focus); the crown reads magenta vs the reference's crimson inside the decile
-  window (crownL m g -13, l g -19, both within 20); the pompom reads larger/rounder than the
-  reference's; hat place/size per-shot family (my hat +20-40 px right of the reference at f384).
+  window (crownL m g -13, l g -19, both within 20; crownL m b +25 vs the WANT table, ref itself
+  +6 there); the pompom reads larger/rounder than the reference's; hat place/size per-shot family
+  (my hat +20-40 px right of the reference at f384).
 - s446 -> the hat's lit side cannot track the reference's f367->f384 dimming with one static light
   and no per-frame material changes (the task's trap forbids per-frame uniforms).
 - s445 -> T96c done: the S13 "under the board" plume reads a grey-mauve smudge where the
@@ -275,18 +290,21 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s449: out/t97/ramp-376-379.jpg (brim-tag crops of freshly rendered f376-379 at HEAD: the
+  glow ramp), out/check-t97-s449.log (69/69 in-session), shots/still/0376-0379.jpg re-rendered.**
 - **s448: out/t99/ - fix-153/163/165/285-my3x.jpg (the torn-edge frames after the uTrim fix, 3x),
   base-153-ref/my3x.jpg + base-163/165/285-my3x.jpg (the BEFORE crops), stockA.jpg / stockB.jpg
   (stocking done-when sheets), s04slide.jpg (snowman+gate slide sheet), strip-base.jpg (unused
   first attempt). check-t99-base.log + check-t99-s448.log (69/69, gates identical).**
 - **s447: out/t97/ - sheet.py (done-when sheets: largest-red-component hat box, union, original
-  above remake, hat 560 px), letters.py (replica of the gate's letters() high-pass: ref/my dark
-  and clear per frame), probe-labelbox.js (my tag's projected box), dec.py (decile comparer),
-  dw-362..418.jpg (the ten done-when sheets), flick-378-390.jpg, smallhat.jpg (f393/406/422/426
-  ref-left my-right at up to 4x), ref-glow-ramp.jpg (f370-378 ref text crops), my-glow-377/378.jpg,
-  box-my384.jpg / box-ref384.jpg (label boxes at 3x), contact.jpg (10-frame half-scale contact),
-  my-367-hat.jpg / my-384-hat.jpg (2-3x hat crops), beanie.bak.js (pre-s446 backup),
-  check-t97-base.log (68/69 session start), check-t97-s447.log + -final.log (69/69).**
+  above remake, hat 560 px = PANEL), letters.py (replica of the gate's letters() high-pass:
+  ref/my dark and clear per frame), probe-labelbox.js (my tag's projected box), dec.py (decile
+  comparer; NOTE its f384 my-box is misaligned, see gotchas), dw-362..418.jpg (the ten done-when
+  sheets), flick-378-390.jpg, smallhat.jpg (f393/406/422/426 ref-left my-right at up to 4x),
+  ref-glow-ramp.jpg (f370-378 ref text crops), my-glow-377/378.jpg, box-my384.jpg / box-ref384.jpg
+  (label boxes at 3x), contact.jpg (10-frame half-scale contact), my-367-hat.jpg / my-384-hat.jpg
+  (2-3x hat crops), beanie.bak.js (pre-s446 backup), check-t97-base.log (68/69 session start),
+  check-t97-s447.log + -final.log (69/69).**
 - **s446: out/t97/dec.py boxes and masks; my-367.jpg / ref-367.jpg / my-384.jpg / ref-384.jpg;
   my-brim-367.jpg / ref-brim-367.jpg; my-glyph-6x.jpg; probe1-5.js.**
 - **s445: out/t96c/ - cmp-*.jpg, fix-*.jpg, z2/z3-*.jpg, cl-*.jpg, clouds4.jpg, f48-356..359.jpg,
