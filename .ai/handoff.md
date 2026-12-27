@@ -1,98 +1,110 @@
 # Handoff
 
-## Current state (session 361 end)
+## Current state (session 362 end)
 
-**T76 is [~] PARTIAL.** Baseline at session start: full check 69/69 exit 0
-(out/check-t76-base.log, s360). Landed THIS session (committed):
+**T76 is [~] PARTIAL.** Session-start check (out/check-t76-s362-base.log) FAILED 3 of 69
+(front, alike, labels) — the s361 session's baseline claim of 69/69 was STALE (out/check-t76-base.log
+is pre-s360-swap). What landed THIS session (committed a88d253):
 
-- **src/shots/s10.js**: bell place keys 273/282/291 -> task's [-.004,0,-.61] / [-.148,0,-2.0] /
-  [-.071,0,-1.78] (y 0; 293..360 untouched). bell scale trackLinear x 0.95/0.874 = 1.08696 written
-  out (273 1.639 ... 360 1.535; the task's 345-on 1.39/1.31/3.26/2.60/4.80/1.535 match). wreath
-  place REPLACED by the task's full per-frame table 309..345 (every frame typed, y 0).
-- **src/shots/s09.js**: bell scale non-zero keys x 1.087 (262 1.141 / 264 1.116 / 272 1.142; the 0
-  windows stay 0).
-- **src/main.js**: SINK_SHARE.bell 0.04 -> 0.03.
-- **src/models/house.js REWRITTEN** to T76 PART 4 (W=.557, w(x)=x*W, y from snow): walls 1 x .85 x
-  .66 gable to 1.055 #3e2220 w/ MOTTLES bump; gable prism; roof slabs ridge y1.135 eaves x.632
-  y.668 with an 8-row oval-tile canvas (#5b3a34/#74503f on white); snow rolls ridge .052 / eaves
-  .047 / front+back barge .057; gingerbread board #4a2822 .02-.108 below roof line w/ 6 scallops;
-  icing lines; arched gable window .150x.165 y.705; sign #30040f .995x.205 y.508 + name .895
-  #f3dfc0; icing .620/.398 + 10 lamps y.362; two windows .172x.205 x -.33/.335 y.205 (frame
-  #b4a8ac + cross, pane #a88458 emissive #c89a58 x.62) + sill/cap; door .215x.345 #26120f + middle
-  line + posts + porch gable + snow roll .0265 + wreath .052 + red bow + two steps; chimney .195x.20
-  x -.305 to y1.17 brick #4e1e1a + 5 dark lines + snow cap .235x.085 + hollow + 4 drips; snow lumps
-  at the foot. Lean .10 about the front foot z .22 built in (lean/upright/model groups like gift).
-  **The raise .085 is NOT applied** (built base at y 0; fit via place/compare if the box reads off).
-- **src/models/stocking.js cuff**: rounding .035->.040, curl bump -> mottleTexture bumpScale .15,
-  CUFF #c6b6bc->#b3a3a2, fillT .012->.06, seams 22->30 stitches, WOOL #2e001a->#26001a. (curlCanvas
-  now unused - harmless.)
-- **src/shots/s13.js**: house track -> the task's 7 keys 455/457/459/460/461/462/463 (y 0) +
-  `house: 0.93` in the scale block.
-- **src/hillview.js**: house hz 20.49 -> 20.44.
+- **src/models/wreath.js**: needleGeometry vertex colours were broken — every needle triangle pushed
+  black for 2 of its 3 vertices (only the last was overwritten), so the whole needle shell rendered
+  as a black blob. THAT was the f456 "black box in sky" (far wreath, S13) and also the near wreath's
+  occluder at S10 332-338 and the cover of the wreath name at 333 (labels x0.00). Fixed: per-vertex
+  factors foot 0.3 / middle 1.0 / tip 1.7 times the tuft brightness. Verified: still f456 shows the
+  far wreath as a green ring with band; still f333 shows needles + glowing name.
+- **src/models/house.js**: (a) withLabel(g, tag) RE-PARENTED the tag from `model` to the root, so
+  the name sank behind the leaned sign — now withLabel(model, tag) + g.userData.label =
+  model.userData.label; compare f459 reads "lit label of house: readable, x0.97". (b) inner
+  model.position.y = 0.03 raise (the task's .085 with our lean read y+1/+15/+8 px at
+  f444/f454/f459; .03 lands all three inside 12 px).
+- **src/models/bell.js**: (a) same withLabel re-parent bug — the name cylinder was authored in
+  `band` space but passed to `near`, dropping it inside the body (plain band, labels x0.20);
+  now withLabel(band, tag) + near.userData.label = band.userData.label; still f291 shows the
+  glowing "Qwen3.8-27B" on the band. (b) gold body now uvByHeight(-.040, .660) so the painted
+  picture reads top-to-bottom (TURNED's own uv left the body on the bright band). (c) holly
+  leafMat #31522b->#27441f, roughness .7->.45 (the render still reads brighter/greener than the
+  original's dark glossy leaves — NOT verified, next session's eyes).
+- .ai/decisions.md has the s362 block.
 
-## BUG to fix first (introduced by the house rewrite)
+## Still failing at session start (must fix before T76 can be ticked)
 
-`still f456` shows a **black rectangle with single-pixel coloured fringes (magenta/cyan/red/blue/
-yellow) in the sky, upper-right of the house** (~x395-555, y295-475 of 720x1280), plus a stray small
-orange square at ~(590,365). The house itself renders correctly at centre. A probe of
-objects.house child bboxes found NOTHING in that screen region, so it is not a house-child bbox
-there - isolate by bisection: (1) temporarily `return g` early in makeHouse (empty) and re-render
-f456 - if the box persists it is NOT the house; (2) else comment out the tag/withLabel, then the
-lamps, then the roof tile texture, re-rendering each time. Suspects: a mesh added with a broken
-material/texture, or the label halo. Fix before judging the done-when.
+1. **front** (S10 332 334 336 338, "at 338 wreath hides 35% of him"): the task's wreath place table
+   puts our wreath in front of the rider there where the original has none (original: at 333 the
+   name peeks RIGHT of the rider with the ring BEHIND him; at 336 only a left fragment behind his
+   torso; gone by 339). keys.json has NO wreath box at 330-342 (only the 333 label box
+   [336,583,488,621]), so the s10 wreath place z at 332-345 is free to adjust: push the ring behind
+   the rider's plane (compare our f333/f336 stills in shots/still against reference/frames) until
+   front passes with <=1 frame. The near-wreath needle fix may already have changed the read —
+   re-measure before editing.
+2. **alike**: s362 start read wreath 49.8 (black shell — now fixed, expect pass), beanie 7.5
+   (pre-existing miss, cap 2), house 9.9 (at 459: x25-50% y75-100% #977666 vs #563533 — our lower
+   band reads too light/pink, likely snow lumps/sills where the original has dark wall; and
+   x25-50% y50-75% #99383a vs #83514b — sign too bright/red). Re-run check first: with wreath fixed
+   and the tag+raise landed, house may still miss at 9.9 vs cap 9.5 — then tune the house wall/
+   sign albedo or fill (house.js WALL #3e2220, SIGN #30040f, mat(SIGN, .6)).
+3. **labels**: bell 291 and wreath 333 should now pass (names render); house 459 passes x0.97.
+   Verify with a full check.
 
 ## Next step (T76 continued, in this order)
 
-1. Fix the f456 black box (above).
-2. **Fit the house raise/lean**: `compare f456 f454 f444` and stills; if the house box reads high/
-   low, add an inner `model.position.y` (the task's .085 raise) or adjust s13 place y. Done-when
-   boxes within 12 px at f444/f454/f459.
-3. **Look at the four done-when sets at 3x** and fix the biggest differences, naming three each:
-   bell f273/f282/f291/f345/f366, wreath f315/f321/f327, cuff f189/f200, house f444/f454/f459
-   (`compare f273 f282 ...` sheets land in shots/compare/; stills f276 bell, f324 wreath, f456
-   house, f189 cuff for the names/lighting).
-4. **s16/s17**: do NOT scale the bell sz (the mapthings bell is independent - see decisions). Only
-   if a compare shows the S16/S17 house/wreath/bell boxes off (house.js envelope changed) fit them.
-5. Full check (~2 min, timeout 400, out/check-t76-*.log): nothing that passed at the s360 baseline
-   (out/check-t76-base.log, 69/69) may fail. Watch the house/stocking/bell/wreath box gates and the
-   alike/labels gates.
+1. Full check (out/check-t76-s362-*.log, timeout 400): see which of front/alike/labels still fail
+   after this session's fixes. Nothing that passed at out/check-t76-base.log may fail.
+2. front gate: adjust s10 wreath place z (and x if needed) at 332-345 so the ring tucks behind the
+   rider like the original (still f332/f336/f338 vs reference/frames); keep the 333 name peeking
+   right (labels gate). Re-run check.
+3. alike house: re-read the cells; tune house.js albedo/fill if still >9.5.
+4. The four done-when 3x sets, looked at and the biggest three differences each fixed and named:
+   bell f273/f282/f291/f345/f366 (at f291 the gold still reads pale butter-yellow vs the original's
+   warm mirror gold median 160,120,90 — the uvByHeight fix landed but the hue was NOT re-measured;
+   holly leaves still too bright/flat; bow loops too rectangular), wreath f315/f321/f327, cuff
+   f189/f200, house f444/f454/f459 (roof tiles read blue-grey in shade vs the original's warm brown;
+   scalloped barge trim missing on our roof edge; door-wreath bow at the bottom, original's at top).
+5. s16/s17: do NOT scale the bell sz; only fit S16/S17 house/wreath/bell if a compare shows the
+   boxes off (house.js envelope changed: +.03 raise, tag, bell uv).
+6. Optional visual residual: S13 stocking place [0,0,-38] projects onto the far wreath at 455-463
+   (white cuff board over the ring). keys has no stocking box in S13 — the track is free to move
+   (original shows the passed stocking far right at ~(605-635, 280-302) at 456).
 
 ## Carry-forward gotchas (still apply)
 
+- **withLabel(group, mesh) RE-PARENTS the mesh into group.** Authored-in-inner-group tags must be
+  passed the inner group and userData.label copied up (house.js, bell.js fixed this session;
+  stocking.js always did).
 - **s360: the map-things child reset in main.js (~1787) re-shows every direct child of every object
-  from its init visibility; any new near/far variant pair must set userData.nearFar on both. The
-  bell/wreath near+far inner groups already do.**
-- **s360: RIBBON's bulge is real now (band stands .10 of its width proud, normals from the surface).
-  Judge bows against the reference, not against old flat strips.**
+  from its init visibility; any new near/far variant pair must set userData.nearFar on both.** The
+  bell/wreath near+far inner groups already do.
+- **s360: RIBBON's bulge is real now. Judge bows against the reference, not against old flat strips.**
 - **s359: TURNED's normals include the rib gradient; a rib function must be defined at th - eps and
-  per-rib indices wrap modulo n twice, or NaN normals -> black bloom tiles. A ribbed body needs 8
-  sides per rib.**
+  per-rib indices wrap modulo n twice, or NaN normals -> black bloom tiles.**
 - **s359: the beanie's alike is 7.5 on purpose (knit ribs); do not "fix" with albedo.**
 - **s358: the snowman's world scale is internal (PART 1.08); BASE_SCALE is EMPTY. thingH uses
   Box3.setFromObject which IGNORES .visible - every thing's thingH is contaminated by its hidden
-  map-child (bell's far variant now also enters thingH). Sink drop = (k-1)*thingH*s.**
-- **s356: probes of F.objects[name] MUST filter .visible (walk the parent chain) AND skip Sprites.
-  The hidden map model is a CHILD of every objects[name].**
+  map-child. Sink drop = (k-1)*thingH*s.**
+- **s356: probes of F.objects[name] MUST filter .visible (walk the parent chain) AND skip Sprites.**
 - **s356: bauble parts in parts of R under a scaled group; beanie in parts of B; both leans (gift
   .09 about z .30, beanie .15 about z .33) are built into the models. track() (Hermite, clamped) for
   place arrays; trackLinear ONLY for scalars and INSIDE its key range.**
-- **s355: SINK_SHARE.bauble .075, snowman .085, bell .03 (this session). The sink block at the end
-  of applyShot enlarges by 1/(1-share) about the base and lowers by (k-1)*thingH*s.**
+- **s355: SINK_SHARE.bauble .075, snowman .085, bell .03. The sink block at the end of applyShot
+  enlarges by 1/(1-share) about the base and lowers by (k-1)*thingH*s.**
 - **s354: `seek(t)` takes SECONDS at FPS=30 - frame N is t = N/30. Boot factors are PER MATERIAL.
   Cloth albedo (capybara.js setRGB) is the hue lever; do not re-inflate T74_BOOT_F without
   out/t74/measure.py.**
-- **s352: trouser cut is a BODY-SPACE shader discard; updateTrouserCut runs after the rider is
-  placed.**
+- **s352: trouser cut is a BODY-SPACE shader discard; updateTrouserCut runs after the rider is placed.**
 - **s344: wreath tube RADIUS 8.6 = TorusGeometry TUBE radius (mapthings wreath, untouched by T76).
   paint() applies bg() itself - callbacks return DISPLAY 0-255.**
 - **Under the warm sun (R/G ~1.39) albedos with G/R below ~1.4 render red-brown; needles GREEN.**
 - **shadefill: every standard material under a root gets emissive fill + albedo cut; fillT 0 kills
   fill; userData.nofill skips; shadeFill runs at init AFTER makeCapybara; MeshBasicMaterial not
   filled. shadeFill ALSO cuts albedo of every new material unless noCut.**
-- **The `stay` gate: visible mesh > 0.8 m that appears/disappears/jumps > 1 m mid-shot in frame is a
-  miss (cap 2).**
-- **withLabel(group, mesh, unlit, lit): lit is a THREE.Color; the labels gate projects
-  userData.label.mesh's vertices - keep the mesh tight round the letters.**
+- **The `stay` gate: visible mesh > 0.8 m that appears/disappears/jumps > 1 m mid-shot in frame is
+  a miss (cap 2).**
+- **withLabel halo is sized from the mesh boundingBox; the labels gate projects
+  userData.label.mesh's vertices and measures bright pixels INSIDE that projected box against the
+  keys label box - a hidden or displaced tag reads x~0.**
+- **Bisect trick that works (s362): Object.defineProperty(obj, "visible", {get:()=>false, set:()=>{}})
+  survives applyShot's per-frame visibility resets; re-seek inside the same eval and read pixels
+  from a 2D canvas copy of the WebGL canvas. applyShot RESETS objects[name].visible and the
+  near/far children every seek - overrides on those do not stick.**
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
@@ -109,6 +121,9 @@ material/texture, or the label halo. Fix before judging the done-when.
 - Gated box frames for T76 things: bell 264/272 (S09), 273/282/291/300/327/333 (S10 near),
   345/348/351/354/357/360 (S10 far), 534-546+ (S16); wreath 315/321/327 (S10), 426-463 (S12/S13),
   464-477 (S14), 534+ (S16); house 426-459 (S12/S13), 534+ (S16); stocking 186-240 (S07-S09).
+- NEW from outside the loop: **T77** (commit 493c48b) — "the board as measured with the shade at its
+  visible lower edge; corrections to boots, gift, hat, bauble, snowman". Not started; read its full
+  text in .ai/tasks.md before taking it.
 
 ## Residuals accepted, not tasks
 
@@ -116,4 +131,4 @@ material/texture, or the label halo. Fix before judging the done-when.
   boot per-shot medians S06/S12 off, S07 186 stocking sweep, S09 far banner ~65 px low, S10 354
   raised arm, S11 361/366 sky top, gift bow loops flatter + card larger, house size (T76 replaces),
   map wreath band, T64 far grains, S15 band/plume, f540 post-tip, f354 rust hem, remake trees denser
-  in S04, bell/wreath things clusters (pre-existing).
+  in S04, bell/wreath things clusters (pre-existing), S13 stocking-over-far-wreath visual overlap.
