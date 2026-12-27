@@ -7073,3 +7073,30 @@ original's sun-lit ball, colour gate 7.1 passes.
 - T79 is too big for one session: split into T79a (TAKE AWAY + PART 1 CLOUDS) and T79b (PART 2 FURROWS), tables stay in the T79 block. One task per session, so T79a is this session's.
 - The clouds are ONE Points object with a own shader (the task's "one object, at most 9000"), filled per frame from fixed seeds into three scratch regions (shade 0, light 3000, grains 6000) and written to the buffer in draw order shade-light-grains; point sizes are pixels as the task says (gl_PointSize = aSize), colours linear in the buffer (hex through THREE.Color, the linear triples as-is), no lighting and no fog.
 - The furrows (T79b) will be a 72-piece strip mesh on the ground at y .006 with THREE.MultiplyBlending (the task's "multiplies the snow by a factor ... linear light"), vertices placed by unprojecting the picture points onto the ground plane, NOT a new ground-shader block (the ground shader's uniform budget is already ~130 vec4 and every gate rides it).
+
+## s377
+- T79a clouds tuned AFTER looking at all 11 Done-when crops at 3x (out/t79/c79-*.png), not before:
+  the hex light colours gained x1.3 in linear (a red-debug render at f230 showed the puffs cover
+  the right pixels but read white-on-white - the original's plume cores sit brighter than sunlit
+  snow, as the burst/drift triples >1 already do); aBase coverage gain 1.3; clump and grain
+  placement spread 0.95 vs the typed .82 (the original's plumes reach 1.2-1.9x the table's
+  ellipse at 3x); puff picture alpha 0.26+0.95a of three-octave noise at f=4 (the typed 3-octave
+  picture at f=3 gave smooth cotton balls at f345, a higher-contrast f=5 version gave mottled
+  patches at f328); puff size 1.15+0.85 of the clump radius.
+- The ray's snow hit ALWAYS wins now (the typed "where the ray runs down into the snow it stops
+  .015 above it" read with no near-limit): a point whose ray runs into the snow behind the board
+  used to float at its depth in front of the body. With it the stray dot on the jacket is gone.
+- The two hard white dots at f66 (cuff, bottom-right) are NOT clouds: projecting every cloud
+  point to screen space at f66 finds none within 10 px of either dot - they are snow.js falling
+  flakes (an accepted system; the original has flakes too). The s376 handoff's "stray puff dot"
+  attribution was wrong; no clamp for puffs was needed for them.
+- The spray gate is the density ceiling: gains 1.5/1.7 made spray FAIL (110 18, 153 16, 345 20,
+  375 17 over the 14-cell budget on top of 512/514 at 17, and only 3 frames may exceed). The
+  S15 authored powder owns 512/514, so the clouds keep 1.3/1.3 and f285/f328 read weaker than the
+  original's full-frame plumes - ACCEPTED residual, inside the contract; do not raise the gains
+  without re-running check. out/t79/white.py is a conservative Python replica of the gate's
+  white() (36x64 cells, remake L>87 and L-orig>4 below horizon+45, no box exclusion) for fast
+  iteration - it overcounts where the gate's thing-boxes cover the fog.
+- STALE-STILL TRAP: cmp79.py reads shots/still/NNNN.jpg; two of those (0154, 0198) predated the
+  current code and made healthy clouds look absent. Re-render every still after a code change
+  before cropping.

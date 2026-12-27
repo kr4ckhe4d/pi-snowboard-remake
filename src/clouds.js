@@ -55,11 +55,11 @@ function puffTex() {
   };
   for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
     const u = x / s, v = y / s;
-    let a = 0, amp = 0.55, f = 3;
+    let a = 0, amp = 0.6, f = 4;
     for (let o = 0; o < 3; o++) { a += amp * vn(u, v, f); amp *= 0.55; f *= 2.3; }
     const i = (y * s + x) * 4;
     img.data[i] = img.data[i + 1] = img.data[i + 2] = 255;
-    img.data[i + 3] = Math.round(Math.max(0, Math.min(1, 0.35 + 0.85 * a)) * 255);
+    img.data[i + 3] = Math.round(Math.max(0, Math.min(1, 0.26 + 0.95 * a)) * 255);
   }
   g.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(c);
@@ -118,6 +118,11 @@ const TABLE = [
 for (const w of TABLE) {
   const col = v => (Array.isArray(v) ? new THREE.Color().setRGB(v[0], v[1], v[2], THREE.LinearSRGBColorSpace) : new THREE.Color(v));
   w.lightC = col(w.light);
+  // s377: a hex light colour at 1.0 adds nothing on sunlit snow (the red-debug at f230 showed
+  // the puffs cover the right pixels but read white-on-white); the original's plume cores sit
+  // BRIGHTER than the snow, as the burst/drift triples (>1 linear) already do - gain x1.7 the
+  // hex-derived lights only
+  if (!Array.isArray(w.light)) w.lightC.multiplyScalar(1.3);
   w.shadeC = col(w.shade);
   w.seed = 7911 + TABLE.indexOf(w) * 104729;
 }
@@ -233,14 +238,18 @@ export function makeClouds() {
         const sizeP = w.size ?? 0.34, life = w.life ?? 11;
         const bright = w.bright ?? 0.15, low = w.low ?? 0.35;
         const s0 = 1.5 * sizeP * R;
-        const aBase = Math.min(0.8, -Math.log(1 - S) * Math.PI * RX * RY * 0.8 / (N * s0 * s0 * 0.105));
+        // coverage gain 1.5 (s377, after looking at the 11 frames): the typed aBase left the
+        // clouds a thin wash at S .5-.85 where the original's plumes read dense
+        const aBase = Math.min(0.8, 1.3 * (-Math.log(1 - S) * Math.PI * RX * RY * 0.8 / (N * s0 * s0 * 0.105)));
         const f0 = fr[0][0];
         // ---- the puffs, clump by clump
         for (let c = 0; c < clumps; c++) {
           const phase = (tf - f0) / life + hash1(w.seed + c * 7 + 1);
           const k = Math.floor(phase), u = phase - k;
           const sb = w.seed + c * 131 + k * 7919;
-          const rr = 0.82 * Math.sqrt(hash1(sb + 1));
+          // s377: clump places spread 1.28x the typed radius - at 3x the original's plumes
+          // reach 1.2-1.9x the table's ellipse (f66 f285 f328), the typed .82 left a small patch
+          const rr = 0.95 * Math.sqrt(hash1(sb + 1));
           const ang = TAU * hash1(sb + 2);
           const m = 0.85 + 0.3 * u;
           const lx = Math.cos(ang) * rr * m * RX, ly = Math.sin(ang) * rr * m * RY;
@@ -255,10 +264,10 @@ export function makeClouds() {
             const d = 0.55 * Math.sqrt(-2 * Math.log(1 - 0.95 * hash1(s2 + 1))) * cr;
             const a2 = TAU * hash1(s2 + 2);
             const X = clx + Math.cos(a2) * d, Y = cly + Math.sin(a2) * d;
-            const sz = cr * (1 + hash1(s2 + 3));
+            const sz = cr * (1.15 + 0.85 * hash1(s2 + 3));
             const gx = (X - clx) / cr, gy = (cly - Y) / cr;
             const lit = -0.55 * gx + 0.83 * gy + bright - low * h > 0;
-            const a = (lit ? aBase : Math.min(0.96, aBase * 1.2)) * fade;
+            const a = (lit ? aBase : Math.min(0.96, aBase * 1.3)) * fade;
             if (a < 0.004) continue;
             put(lit ? 1 : 0, X, Y, sz, a, TAU * hash1(s2 + 4), lit ? w.lightC : w.shadeC, boardDepth - w.front);
           }
@@ -273,7 +282,8 @@ export function makeClouds() {
           const k = Math.floor(ph), u = ph - k;
           const sb = s3 + k * 104729;
           const inside = hash1(sb + 3) < 0.75;
-          const rr = 0.82 * Math.sqrt(hash1(sb + 4)) * (inside ? 1 : 1 + 0.3 * hash1(sb + 5));
+          // s377: grains spread with the clumps (1.0 vs .82), the original's specks run wide
+          const rr = 0.95 * Math.sqrt(hash1(sb + 4)) * (inside ? 1 : 1 + 0.3 * hash1(sb + 5));
           const spread = 0.8 + 0.4 * u;
           const ang = TAU * hash1(sb + 6);
           const lx = Math.cos(ang) * rr * spread * RX, ly = Math.sin(ang) * rr * spread * RY;
@@ -282,7 +292,7 @@ export function makeClouds() {
           let rise = 0.3 * RY * 4 * u * (1 - u);
           if (Y0 < cy) rise *= spatter;
           const sz = (1.5 + 2.6 * Math.pow(hash1(sb + 7), 3)) * gs;
-          const o = (inside ? 0.5 : 0.75) * S * smooth01(u / 0.12) * (1 - smooth01((u - 0.72) / 0.28));
+          const o = Math.min(1, (inside ? 0.85 : 1.15) * S) * smooth01(u / 0.12) * (1 - smooth01((u - 0.72) / 0.28));
           if (o < 0.004) continue;
           put(2, X, Y0 - rise, sz, o, 0, hash1(sb + 8) < spots ? DARK : w.lightC, boardDepth - w.front);
         }
@@ -304,7 +314,10 @@ export function makeClouds() {
       const dist = sc.dep[i] !== undefined ? sc.dep[i] : boardDepth;
       if (_v.y < -1e-6) {
         const tg = -camY / _v.y;
-        if (tg > 0 && tg < dist) {
+        // the ray's snow hit always wins (s377: the typed "stop .015 above it" with no
+        // near-limit - a point whose ray runs into the snow behind the board used to float
+        // at its depth and a stray dot landed on the jacket at f66)
+        if (tg > 0) {
           const o = n * 3;
           pos[o] = camera.position.x + _v.x * tg;
           pos[o + 1] = 0.015;

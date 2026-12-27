@@ -1,87 +1,76 @@
 # Handoff
 
-## Current state (session 376 end)
+## Current state (session 377 end)
 
-**T79 was SPLIT and T79a is [~] PARTIAL. `node tools/film.mjs check` was 69/69 exit 0 at session
-start (out/check-t79-base.log) and has NOT been run since the code changes - the first thing the
-next session must do is run it (the TAKE AWAY removed spray/burst/groove windows; the clouds are
-new).** Nothing else is `[~]`; open: T79a `[~]`, T79b `[ ]`, T79 parent `[~]`, T82, T21, T47, T22.
+**T79a is [x] DONE. `node tools/film.mjs check` = 69/69 exit 0 (out/check-t79a-s377b.log), spray
+2/20 (the same 512/514 S15-authored frames as baseline, inside the 3-frame budget), seen PASS.**
+Nothing else is `[~]`; open: T79b `[ ]`, T79 parent `[~]`, T82, T21, T47, T22.
 
-What s376 did (committed):
-1. **Split T79** into T79a (TAKE AWAY + PART 1 CLOUDS) and T79b (PART 2 FURROWS) in .ai/tasks.md;
-   the tables stay in the T79 block. Decision logged in .ai/decisions.md s376.
-2. **TAKE AWAY done**: the `spray`/`burst` windows of S03 S04 S06 S07 S08 S10 S11 and the
-   `groove` of S03 S04 S06 are removed from src/shots/s03..s11.js (each fx block now `fx: {}`
-   except S10, which keeps its authored groove.abs and glitter). S15 powder, S01 mist, S02
-   groove/glint, S09/S10/S14 authored grooves untouched.
-3. **src/clouds.js created** (T79 PART 1): the 23-window picture-space ellipse table exactly as
-   typed in T79 (x y RX RY S, slope as 6th number in the two S09 banks; front; light/shade
-   colours - hex through THREE.Color (sRGB->linear), the S10 burst/drift triples as linear;
-   bright/low/clumps/puffs/size/life/grains/grainsize/spots/spatter), the filling algorithm as
-   typed (clumps cycling on `life` with new places per birth, puffs bell-shaped round the clump,
-   light/shade test -.55 gx + .83 gy + bright - low h, opacity -ln(1-S) pi RX RY .8/(N s0^2 .105)
-   capped .8 x fade, shade x1.2, grains 1.5+2.6 c^3 px with rise .3 RY 4u(1-u) x spatter above
-   the middle), ONE Points object (MAX 9000) with its own shader (puff picture (1-r)^1.15 x a
-   baked 128 px three-octave cloudy noise turned per point; grains sharp dots), points standing
-   on the ray of their pixel at boardDepth - front, stopped y .015 where the ray runs into the
-   snow, buffer written shade->light->grains, renderOrder 6, depthWrite false.
-4. **Wired in main.js**: `makeClouds()` group added after effects.group; inside the applyShot
-   effects block, after effects.update, `clouds.update({ tf, mod, camera, riderOn, boardDepth })`
-   with boardDepth = distance camera->board world position (`_bd`, new Vector3). Debug handle
-   window.__clouds.
-5. **One real bug found and fixed**: the scratch px/py/sz/op/ro/cr/dep arrays were indexed by
-   per-class counter, so the light and grain fills overwrote the shade puffs (the first render
-   showed 3-4 px grain-sized "puffs"). Fixed with per-class BASE offsets [0, 3000, 6000] in
-   clouds.js; placeDepth adds BASE[cls] to its index.
-6. **Verified so far**: draw counts per frame (f66 543, f104 1340, f261 2023, f345 2426,
-   f458 978, f15 0 - nothing outside a window); probe at f66 showed shade puffs at the right
-   pixels (496,670 / 557,641 ...) after the fix; stills f66 f104 f345 rendered (shots/still/)
-   and out/t79/cmp79.py crops made (c79-0066.png looked at: a soft powder mass now sits behind
-   the board like the original's, but coverage/clumpiness need tuning and one stray puff dot
-   lands on the jacket; c79-0104.png and c79-0345.png rendered but NOT looked at).
+What s377 did (committed):
+1. **Baseline first**: check 69/69 before any change (out/check-t79a-base.log) - the s376 TAKE
+   AWAY + clouds did not regress anything.
+2. **Stale-still trap found**: two of the s376 stills (0154, 0198) predated the current code and
+   made healthy clouds look absent. Re-rendered all 11 Done-when stills (f66 f104 f154 f198 f230
+   f252 f285 f328 f345 f382 f458, --samples 8) and cropped each at its ellipse region with
+   out/t79/cmp79.py; looked at every one.
+3. **Tuned src/clouds.js after looking** (all deviations logged in .ai/decisions.md s377): hex
+   light colours x1.3 in linear (red-debug at f230 proved puffs cover the right pixels but read
+   white-on-white; the original's plume cores sit brighter than sunlit snow); aBase coverage gain
+   1.3; clump and grain placement spread 0.95 vs typed .82; puff picture alpha 0.26+0.95a of the
+   3-octave noise at f=4 (typed f=3 gave smooth cotton balls, an intermediate f=5 gave mottled
+   patches); puff size 1.15+0.85 of the clump radius; shade alpha x1.3; grains opacity up to
+   min(1, (inside .85 / outside 1.15) x S).
+4. **The ray's snow hit always wins** in placeDepth (removed the `tg < dist` condition): the
+   typed "where the ray runs down into the snow it stops .015 above it" read with no near-limit.
+   This removed the floating-in-front-of-the-body puffs.
+5. **The f66 white dots are NOT clouds**: projecting every cloud point to screen space finds
+   none near the cuff dot or the bottom-right dot - they are snow.js falling flakes (accepted
+   system). The s376 "stray puff dot on the jacket" attribution was wrong.
+6. **Spray gate is the density ceiling**: gains 1.5/1.7 made spray FAIL (6 frames over the
+   14-cell budget). Final 1.3/1.3 keeps it at the baseline 2/20. f285 and f328 read weaker than
+   the original's full-frame plumes - ACCEPTED residual, inside the contract.
+7. Built **out/t79/white.py**, a conservative Python replica of the gate's white() for fast
+   iteration (36x64 cells, remake Lab L > 87 and L-orig > 4 below horizon+45, no box exclusion -
+   it overcounts where the gate's thing-boxes cover the fog).
 
 ## Next step (next session)
 
-**T79a, finish it.** In order:
-1. `node tools/film.mjs check > out/check-t79a-base.log 2>&1; tail -1` FIRST (baseline 69/69;
-   the TAKE AWAY may move spray/seen/soft - find out).
-2. Look at out/t79/c79-0104.png and c79-0345.png (3x crops, original left / remake right) and
-   the f66 crop again; then render stills of f154 f198 f230 f252 f285 f328 f382 f458 and crop
-   them with `python3 out/t79/cmp79.py <f> <x> <y> <w> <h>` (regions: the cloud ellipses of the
-   table tell you x y RX RY). Name the three biggest differences each, fix the biggest.
-   Expected tuning knobs: puff opacity/coverage (aBase formula is typed - do not change it
-   before looking), clump count/size, the stray-puff-on-jacket case (a puff whose ray's ground
-   hit is beyond `dist` floats in front of the body - consider clamping puffs whose pixel is
-   above the snow line to the snow as well, or accept), grain brightness (the spray gate counts
-   20 px cells with L>87 and remake-original L diff >4 below y0+45: f110 f153 f154 f168 f169
-   f190 f196 f232 f345 f348-351 f363 f375 are gate frames).
-3. When the sheets look right: re-run check; then tick T79a [x] and hand off to T79b.
-**T79b (after T79a): the furrows.** Design decided in decisions.md s376: a 72-piece strip mesh
-on the ground at y .006, THREE.MultiplyBlending (frag = mix(vec3(1), factor, m), alpha 1),
-vertices by unprojecting each picture point (and the point h px above it) onto the ground plane,
-73 samples resampled by arc length from a Catmull-Rom through the typed points, per-fragment
-m = strength x (1 - smoothstep(.6, 1.3, v/top)), top = 1 + bumps x noise of 19 and 7 px along
-the strip, end fades 26 px left / 18 px right (130 px right for the two S09 banks), renderOrder
-1 (before the clouds at 6), depthTest on so rider and things cover it. Table: the PART 2 block
-of T79 (S04 foot 107-119, S07 take-off 168-188, S09 bank body 247-272 + bank foot 248-272,
+**T79b, the furrows.** Design decided in decisions.md s376: a 72-piece strip mesh on the ground at
+y .006, THREE.MultiplyBlending (frag = mix(vec3(1), factor, m), alpha 1), vertices by unprojecting
+each picture point (and the point h px above it) onto the ground plane, 73 samples resampled by
+arc length from a Catmull-Rom through the typed points, per-fragment m = strength x
+(1 - smoothstep(.6, 1.3, v/top)), top = 1 + bumps x noise of 19 and 7 px along the strip, end
+fades 26 px left / 18 px right (130 px right for the two S09 banks), renderOrder 1 (before the
+clouds at 6), depthTest on so rider and things cover it. Table: the PART 2 block of T79 in
+.ai/tasks.md (S04 foot 107-119, S07 take-off 168-188, S09 bank body 247-272 + bank foot 248-272,
 S10 hollow 329-344 + jump 344-360, S13 hollow 455-463, S14 groove 464-472).
+Start with `node tools/film.mjs check` for the baseline, then build the strip, then look at
+f110 f118 f172 f182 f252 f258 f267 f334 f344 f351 f458 f467 at 3x (crop pattern of cmp79.py; the
+snow crops of T78, out/t78/cropsnow.py, are the other look tool). The furrows MULTIPLY the snow,
+so the `snow` and `soft` gates are the ones to watch in check - same budget logic as the spray
+gate: if a check line fails, thin the factor or the strength, never loosen the gate.
 
 ## Still open
 
-T79a `[~]`, T79b `[ ]`, T79 `[~]` (parent), T82, T21, T47, T22.
+T79b `[ ]`, T79 `[~]` (parent - tick it when T79b is done), T82, T21, T47, T22.
 
 ## Carry-forward gotchas (still apply)
 
+- **s377: re-render shots/still/NNNN.jpg after ANY code change before cropping with cmp79.py -
+  stale stills made healthy clouds look absent for a whole sub-session.**
+- **s377: the spray gate counts 20 px cells below horizon+45 where the remake is > 4 L brighter
+  than the original (outside the thing boxes); hex light colours stay at x1.3 or it fails. The
+  S15 authored powder owns frames 512/514 (17 cells each, 2 of the 3 allowed over-budget frames).**
 - **s376: clouds.js scratch regions are BASE = [0, 3000, 6000] per class (shade/light/grains) in
   ONE set of Float32Arrays - placeDepth adds BASE[cls]; never index the scratch by a per-class
-  counter again (that was the overwrite bug: light and grains clobbered the shade puffs).**
+  counter again.**
 - **s376: the cloud point sizes are PIXELS (gl_PointSize = aSize, canvas is 720x1280 at
   pixelRatio 1) and the colours go into the linear scene buffer as-is (hex via THREE.Color =
-  sRGB->linear; the S10 burst/drift triples are already linear); compose() applies exposure +
-  ACES + sRGB afterwards. No lighting, no fog on the cloud material.**
-- **s376: a puff whose pixel's ray hits the snow BEYOND `dist` floats in the air at
-  boardDepth - front and can land in front of the jacket (the stray dot at f66); the .015 snow
-  clamp only fires when tg < dist. Judge whether to clamp more or accept.**
+  sRGB->linear, then x1.3 for the hex lights; the S10 burst/drift triples are already linear);
+  compose() applies exposure + ACES + sRGB afterwards. No lighting, no fog on the cloud material.**
+- **s376: a puff's ray now ALWAYS stops at its snow hit (y .015) when the ray runs down into the
+  snow, at any distance - do not re-add a `tg < dist` condition (that floated puffs in front of
+  the jacket).**
 - **s375: the GLSL in src/scene.js lives inside JS TEMPLATE LITERALS - a backtick anywhere in a
   shader comment terminates the template and the page dies with "SyntaxError: missing ) after
   argument list" before any render. clouds.js keeps the same rule for its own shaders.**
@@ -174,20 +163,21 @@ T79a `[~]`, T79b `[ ]`, T79 `[~]` (parent), T82, T21, T47, T22.
 - **s375: `node tools/film.mjs eval "<js>"` wraps words[0] in `(async () => (EXPR))()` - words[0]
   must be ONE expression (no top-level `;` or `return`): write statements as
   `(() => { ...; return x; })()`. THREE from window.__dbg.THREE; window.__dbg.{scene,camera,film};
-  F.objects.<name>; window.__rig.rider; window.__contact; window.__clouds (s376).**
+  F.objects.<name>; window.__rig.rider; window.__contact; window.__clouds.**
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- **out/t79/cmp79.py** - s376's 3x NEAREST crop-compare: `python3 out/t79/cmp79.py <frame> <x> <y>
+- **out/t79/white.py** - s377's conservative replica of the spray gate's white() over the 20
+  SPRAY frames (reads reference/frames + shots/still; `python3 out/t79/white.py [frames]`).
+- **out/t79/cmp79.py** - 3x NEAREST crop-compare: `python3 out/t79/cmp79.py <frame> <x> <y>
   <w> <h>` (or `--full`) writes out/t79/c79-<frame>.png (original left / remake right) from
-  reference/frames/NNN.jpg over shots/still/NNNN.jpg. The T79a Done-when look.
-- **out/t79/c79-*.png** - the crops made so far (0066 looked at; 0104, 0345 rendered, NOT looked
-  at; 0154, 0198, 0261, 0345 full-frame sheets from earlier).
-- **out/t78/cropsnow.py** - 3x NEAREST snow crop-compare (T78 Done-when look).
-- **out/t77fix/cmp.py** - before/after of the s375 string fix. **out/t78/snow-*.png** - T78 crops.
-- **out/t74/measure.py** - replays the cloth gate's dots()/pct()/lab() for the 19 cloth frames.
-- **out/t77/cmp.py** - crops original over remake at 3x from out/t77/box77b.json (board frames).
+  reference/frames/NNN.jpg over shots/still/NNNN.jpg. RE-RENDER THE STILL FIRST (s377).
+- **out/t79/c79-*.png** - the 11 Done-when crops at the final tuning (all looked at, s377).
+- **out/t78/cropsnow.py** - 3x NEAREST snow crop-compare (T78/T79b Done-when look).
+- **out/t77fix/cmp.py** - before/after of the s375 string fix. **out/t77/cmp.py** - crops
+  original over remake at 3x from out/t77/box77b.json (board frames).
 - **out/t77/band.py, gate.py, gate16.py, prof16.py** - board shade measurement/replica/profile.
+- **out/t74/measure.py** - replays the cloth gate's dots()/pct()/lab() for the 19 cloth frames.
 - Probe recipe: `node tools/film.mjs eval "<js>" --t T` (t is SECONDS at FPS=30; the js must be
   ONE word - `(() => { ... })()`). Raycaster: filter to meshes and remember the hidden
   map-subtree trap.
@@ -199,6 +189,11 @@ T79a `[~]`, T79b `[ ]`, T79 `[~]` (parent), T82, T21, T47, T22.
 
 ## Residuals accepted, not tasks
 
+- s377: at f285 and f328 the clouds read weaker/sparser than the original's full-frame plumes -
+  the spray gate's 14-cell budget with 512/514 owned by the S15 powder leaves no room for more
+  density. Do not raise the cloud gains without re-running check.
+- s377: the two hard white dots near the rider at f66 are snow.js flakes (projection proof),
+  not clouds; the original has flakes too.
 - Beanie alike 7.4 (ribs), bauble f163 cap reads a shade smaller/narrower at 3x, snowman box
   ~5% narrow, thingH contamination ~1 px, boot per-shot medians: S06/S12 off AND S10/S15
   blue-side medians 15-19 Lab low in G, S07 keys dots absent, S07 186 stocking sweep, S09 far
@@ -217,8 +212,8 @@ T79a `[~]`, T79b `[ ]`, T79 `[~]` (parent), T82, T21, T47, T22.
   medians up to ~15 off the PART 1 table under a crude mask.
 - s367: the remake board's side wall reads pinker than the original's cream-brown at 3x.
 - s368: at f77 the shade's mid zone reads a touch bluer/pinker than the original's mauve.
-- s370: the contact band renders a step paler and pinker on some frames; at f158 the T49 spray
-  cloud covers the band's middle (T79a clouds should now cover it better - re-look).
+- s370: the contact band renders a step paler and pinker on some frames; at f158 the remake's
+  powder cloud (s377 clouds) now sits over the band's middle like the original's does.
 - s369: touch residuals INSIDE budget, left: f444 f450 tcDark (S12 dive); the 6-7 tcMat frames
   (108 144 384 392 463 483 487); the 13 tcBad; wreath 455 tcWide.
 - s371: the beanie cap renders ~54 px at f372 vs the original's ~45-49.
