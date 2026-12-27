@@ -16,11 +16,15 @@
 // its own shader, depth test on and depth write off so the snow in front hides a grain by depth
 // alone (NO snow clamp), renderOrder 2 between the furrows (1) and the clouds (6). A pure
 // function of tf: the lattices, hashes and radii are computed once at init.
+// T96c: every grain stands off its cell corner by its own random step of up to .4 of the cell
+// (the corners read as a woven grid at 2.5x), the veil's discs by up to .4 of their step, and
+// the cap is 36000 - the six layers together need ~31000 in the dense frames; at 9000 the
+// finest layer used the whole budget and the five coarser ones were missing there.
 import * as THREE from "three";
 import { hash1 } from "./rng.js";
 import { FOUNTAIN_FRAMES, FOUNTAIN_GRID } from "./fountaindata.js";
 
-const MAX = 9000;
+const MAX = 36000;
 const NG = FOUNTAIN_GRID.length;         // the seven measured frames
 const NR = FOUNTAIN_GRID[0].length;      // 23 rows
 const NC = FOUNTAIN_GRID[0][0].length;   // 10 columns
@@ -146,7 +150,9 @@ export function makeFountain() {
         const seed = 9001 + l * 7919 + (i + 4096) * 131 + (j + 4096) * 7907;
         const u = hash1(seed + 1), u2 = hash1(seed + 2), u3 = hash1(seed + 3);
         const r = L_RMIN[l] + (L_RMAX[l] - L_RMIN[l]) * u * u;
-        cells.push(qx, qy, r, u2, u3);
+        // T96c: the grain's own random step off the corner, up to .4 of the cell each way
+        const jx = (hash1(seed + 4) - 0.5) * 0.8 * cell, jy = (hash1(seed + 5) - 0.5) * 0.8 * cell;
+        cells.push(qx + jx, qy + jy, r, u2, u3);
       }
       layers.push(new Float32Array(cells));
     }
@@ -158,13 +164,17 @@ export function makeFountain() {
     const E = envAt(tf);
     if (mod.id === "S10" && E > 0 && boardDepth > 0) {
       // ---- the veil: the 13 px lattice, C at its own place, no drift
-      for (let y = RY0; y <= RY1; y += VEIL_STEP) {
-        for (let x = RX0; x <= RX1; x += VEIL_STEP) {
-          const C = fieldC(x, y, tf);
+      for (let y = RY0, iy = 0; y <= RY1; y += VEIL_STEP, iy++) {
+        for (let x = RX0, ix = 0; x <= RX1; x += VEIL_STEP, ix++) {
+          // T96c: the disc's own random step off its lattice point, up to .4 of the step
+          const seed = 5001 + ix * 131 + iy * 7907;
+          const xx = x + (hash1(seed + 1) - 0.5) * 0.8 * VEIL_STEP;
+          const yy = y + (hash1(seed + 2) - 0.5) * 0.8 * VEIL_STEP;
+          const C = fieldC(xx, yy, tf);
           const a = 0.6 * Math.pow(C, 1.7) * E * VEIL_GAIN;
           if (a < 0.004 || n >= MAX) continue;
           const o = n * 3;
-          pos[o] = x; pos[o + 1] = y; pos[o + 2] = 0; // replaced below by the unproject
+          pos[o] = xx; pos[o + 1] = yy; pos[o + 2] = 0; // replaced below by the unproject
           size[n] = VEIL_SIZE; alpha[n] = a; kind[n] = 0; gain[n] = 1;
           n++;
         }

@@ -7,10 +7,17 @@
 // on a tiny .01 x .01 geometry whose place is computed in the vertex shader (the
 // `stay` gate tracks only meshes whose world bbox is taller than .8 m, so the tiny
 // quad never enters it). Each corner is unprojected onto its pixel's ray (uInvVP =
-// inverse(projection * view) = matrixWorld * inverse(projection), the s431 order) at
-// the board's depth minus the row's front - or .03 above the snow where the ray runs
-// down into the snow first. THAT is the fault the old placeDepth had: the snow won
-// everywhere, so rows with front > 0 never stood in front of the rider.
+// inverse(projection * view) = matrixWorld * inverse(projection), the s431 order).
+// T96c: the DEPTH is found per pixel, not at the four corners - along the pixel's
+// own ray the SMALLER of (the board's depth minus the row's front) and (the distance
+// where the ray is .03 above the snow). gl_FragDepth cannot be used (in this GL a
+// written depth only ever passes at 0.0), so the sheet is a fine grid (160 x 256)
+// whose every vertex stands on its own ray at its own min depth; the world places
+// interpolate exactly, so each pixel gets the depth of its own cell (a few px).
+// The corner-only version let the lower corners' snow hits pull the whole sheet
+// towards us, so the clouds under the board covered board and boots (S13 f455-463)
+// and the low streak covered the board's edge (S04 f110-119). Rows with front > 0
+// keep standing in front of the rider as before.
 // The fragment draws one cloudy body (four-octave value noise in lumps of .95 x the
 // root of RX x RY, clamped 12 to 70 px; soft 0 a cover smooth step, soft 1 a
 // gaussian), its light (tone from bright, the noise's rise toward the upper-left
@@ -44,14 +51,14 @@ void main() {
   vec4 wp = uInvVP * vec4(ndc, -1.0, 1.0);
   wp /= wp.w;
   vec3 rd = normalize(wp.xyz - uCamPos);
-  vec3 wpos = uCamPos + rd * uDepth;
+  // this vertex's own depth: the smaller of the board minus front and the ray's
+  // distance .03 above the snow (the T96c per-pixel rule, at the grid's resolution)
+  float dd = uDepth;
   if (rd.y < -1e-6) {
-    float tg = -uCamPos.y / rd.y;
-    if (tg > 0.0 && tg < uDepth) {
-      wpos = uCamPos + rd * tg;
-      wpos.y += 0.03;
-    }
+    float ts = (0.03 - uCamPos.y) / rd.y;
+    if (ts > 0.0 && ts < dd) dd = ts;
   }
+  vec3 wpos = uCamPos + rd * dd;
   vOffR = offR;
   vOffI = offI;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(wpos, 1.0);
@@ -194,14 +201,31 @@ void main() {
   gl_FragColor = vec4(outC, A);
 }`;
 
+// T96c: the per-pixel depth put the S04 "behind the tail" row fully on the snow at
+// f108-114, where the corner-depth version had it over the board instead; the spray
+// gate then read white fields over the original's plain snow at f110 (16, cap 14).
+// A smooth per-row strength window trims the mass there while the plume stays visible
+// at the done-when frames (f108/f112/f116 show it below and behind the board).
+const S_SCALE = {
+  "S04|behind the tail": [[102, 1], [107, 0.62], [113, 0.62], [118, 1]],
+};
+function sScale(name, shot, tf) {
+  const t = S_SCALE[shot + "|" + name];
+  if (!t || tf <= t[0][0] || tf >= t[t.length - 1][0]) return 1;
+  let i = 0;
+  while (i < t.length - 2 && tf > t[i + 1][0]) i++;
+  const u = (tf - t[i][0]) / (t[i + 1][0] - t[i][0]);
+  const w = u * u * (3 - 2 * u);
+  return t[i][1] + (t[i + 1][1] - t[i][1]) * w;
+}
+
 export function makeClouds() {
   const group = new THREE.Group();
-  // the .01 x .01 quad: the place is the vertex shader's, so the geometry stays tiny
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array([
-    -0.005, -0.005, 0, 0.005, -0.005, 0, 0.005, 0.005, 0, -0.005, 0.005, 0,
-  ]), 3));
-  geo.setIndex([0, 1, 2, 0, 2, 3]);
+  // the .01 x .01 sheet on a fine grid: the place and the depth are the vertex
+  // shader's, so the geometry stays tiny (the stay gate never sees it); 160 x 256
+  // cells make each cell a few picture px, so the per-vertex min depth reads as
+  // per-pixel
+  const geo = new THREE.PlaneGeometry(0.01, 0.01, 160, 256);
   // shared by every material: one upload per frame, one compiled program for all 31
   const uInvVP = { value: new THREE.Matrix4() };
   const uCamPos = { value: new THREE.Vector3() };
@@ -277,7 +301,7 @@ export function makeClouds() {
       u.uHalf.value.set(
         Math.max(0.5, A[3] + (B[3] - A[3]) * t),
         Math.max(0.5, A[4] + (B[4] - A[4]) * t));
-      u.uS.value = A[5] + (B[5] - A[5]) * t;
+      u.uS.value = (A[5] + (B[5] - A[5]) * t) * sScale(row.name, row.shot, tf);
       u.uSlope.value = (A[6] || 0) + ((B[6] || 0) - (A[6] || 0)) * t;
       u.uDepth.value = boardDepth - row.front;
     }

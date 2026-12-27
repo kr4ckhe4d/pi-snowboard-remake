@@ -8570,3 +8570,26 @@ original's sun-lit ball, colour gate 7.1 passes.
   pose/camera rows are the reference's own. ACCEPTED and noted, NOT re-typed (the task's own rule).
 - No src/ change this session: the 69/69 exit-0 check of the session start (out/check-t98-s444-
   base.log) is the current state; T98 ticked [x].
+
+## session 445 (T96c)
+
+- The fountain's woven grid (f356-359) was the grains standing exactly on their lattice
+  corners plus the 9000 cap starving the five coarser layers: grains and veil discs now take
+  their own hash step of up to .4 of the cell (grains baked at init, veil per lattice index)
+  and MAX went 9000 -> 36000. 48-sample crops f356-359 show no rows/columns and large grains
+  between the fine ones.
+- The clouds' corner-only depth was replaced by per-pixel min(board-front, .03-above-snow).
+  FIRST attempt used gl_FragDepth in the fragment (three r187 compiles ShaderMaterial as
+  #version 300 es, so it is core syntax) - but a bisect proved gl_FragDepth is unusable in
+  this GL: a written depth passes the depth test ONLY at 0.0 (0.0 visible covering the board;
+  0.02/0.05/0.2/0.5/0.9 and the computed value all invisible; a scene-child hide-bisect first
+  blamed the ground, which was only the blocker-by-test). The sheet is therefore a
+  PlaneGeometry(0.01,0.01,160,256) whose every vertex stands on its own ray at its own min
+  depth; world places interpolate exactly, so each pixel gets its cell's depth (a few px).
+- The per-pixel depth put the S04 "behind the tail" row fully on the snow at f108-114 (the
+  corner version had it over the board): the spray gate read 16 white fields at f110 (cap 14,
+  the 3-frame over-budget f345/512/514 untouched). clouds.js gained an S_SCALE window
+  ("S04|behind the tail" x0.62 over f107-113, smoothstep) - check back to 69/69 and the
+  done-when frames f108/f112/f116 still show the plume below and behind the board.
+- eval gotcha: window.__film.seek(t) takes SECONDS (f461 = 15.37), a probe that passed 461
+  silently landed on S17.

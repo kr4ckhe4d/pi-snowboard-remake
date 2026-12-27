@@ -1,53 +1,55 @@
 # Handoff
 
-## Current state (session 444 end)
+## Current state (session 445 end)
 
-**T98 is [x] DONE.** The fault (board hanging in the air at f165/f166) was fixed and verified in
-s443 (six pose rows f163-168 via T98_POSE in scripts/make-t49-data.mjs, six camera rows f163-168
-in s06.js, BOARD_SHADE S06 last row 166.9, two furrows rows at the END of TABLE, plume appended at
-the END of PLUMES); s444 added the two remaining looks and ticked:
-(a) 82 on-snow ride frames sampled every ~6-8 frames over S01-S15 (out/t98-frames.txt), stills
-re-rendered (--samples 4), board screen centres probed (out/t98-centers.js -> out/t98-centers.json),
-two grids out/t98-grid-0.jpg / out/t98-grid-1.jpg (original left / remake right per panel, 480 px
-crops at 1/3 scale, frame labels) looked at one by one: the remake's board lies on the snow in
-every panel with the original's tilt; the only rider-less panels (f517/f523, S15 fly-past) are out
-of picture in the ORIGINAL too (out/t98-ref-517-523.jpg). ground 242/242 covers the in-between
-frames numerically.
-(b) full-res hood-top probe out/t98-headprobe.py (indigo mask, x 150-500, y 250-800): ORIG/RMK top
-f166 485/382, f167 436/402, f168 396/394, f169 366/365. The s443 "head ~30-50 px higher at
-f168/f169" was the y440-crop/sheet-scale artefact (s407 gotcha) - at full res the tops MATCH within
-1-2 px there. The real offset (f166/f167, 103/34 px) is the per-shot rider-size family:
-out/t98-full-166.jpg shows the remake's rider uniformly larger (head, body, board) at the same
-camera; the size gate passes (all S06 boxes x0.75-1.33); pose/camera rows are the reference's own.
-Accepted and noted in decisions s444; rows NOT re-typed (the task's own rule).
-No src/ change in s444: session-start check 69/69 exit 0 (out/check-t98-s444-base.log) is the
-current state. Board-low measurements (s443, out/t98-low.js): f150-164 -0.018, f165/166 -0.017,
-f167-169 0.145/0.313/0.653 (wanted about .16/.33/.65; the 0.015-0.017 shortfall is rig geometry,
-decisions s443).
+**T96c is [x] DONE.** Both faults fixed and verified. (1) Fountain (src/fountain.js): every
+grain and veil disc now stands off its lattice point by its own hash step of up to .4 of the
+cell (grains baked at init, veil per lattice index) and MAX 9000 -> 36000, so all six grain
+layers draw in the dense frames; 48-sample crops f356-359 (out/t96c/f48-*.jpg) show no rows or
+columns of dots at 2.5x and large grains between the fine ones. (2) Clouds (src/clouds.js):
+depth is now per pixel - along each pixel's ray the smaller of (boardDepth - front) and the
+distance where the ray is .03 above the snow. gl_FragDepth was tried first and PROVED UNUSABLE
+in this GL (a written depth passes the depth test only at 0.0 - bisected: 0.0 visible,
+0.02/0.05/0.2/0.5/0.9/computed all invisible); the sheet is therefore
+PlaneGeometry(0.01,0.01,160,256) whose every vertex stands on its own ray at its own min depth
+(world places interpolate exactly, so each pixel gets its cell's depth). The corner-only version
+had let the clouds cover board+boots (S13 f455-463) and the board's edge (S04 f110-119); the
+sheets f108/f112/f116/f455/f458/f461 now show the whole board and both boots with the cloud
+below and behind (out/t96c/clouds4.jpg, z3-*.jpg, cl-*.jpg). The depth fix also put the S04
+"behind the tail" mass fully on the snow at f108-114 and the spray gate read 16 white fields at
+f110 (cap 14; f345/512/514 hold the 3-frame over-budget): clouds.js gained an S_SCALE window
+("S04|behind the tail" x0.62 over f107-113, smoothstep). check 69/69 exit 0
+(out/check-t96c-s445-wip2.log); f214/f285/f328/f344/f402 look as before (ab2-*.jpg, ab4.jpg,
+ab4b.jpg). Session-start baseline was 69/69 (out/check-t98-s444-base.log, re-run as
+out/check-t96c-s445-base.log).
 
 ## Next step (in order)
 
-1. **T96c** (next, external, before T97): (i) src/fountain.js f356-359 woven grid: move every grain
-   by its own random step up to .4 of the cell each way, raise the grain cap 9000 -> 36000 (six
-   layers together need ~31000; the finest layer was starving the five coarser ones in dense
-   frames), move the veil's soft discs by up to .4 of their step. (ii) src/clouds.js per-pixel
-   depth for rows with `front` < 0: along the pixel's own ray take the SMALLER of (distance of the
-   board minus `front`) and (distance where the ray is .03 above the snow), write it as the pixel's
-   own depth; rows with `front` > 0 stay in front as now. Fixes the cloud covering board+boots in
-   S13 f455-463 and the low streak covering the board edge in S04 f110-119. Watch the s441 gotchas
-   below (plume/sheet geometry, uSeed small, stay gate reads only named F.objects boxes > 0.8 m).
-2. **T97**: S11/S12 beanie is wool (fuzz shells, painted stitches, its own soft light, lit text
-   until f426). Shape/size/place/text stay. Traps: no per-frame materials, no new shells per frame.
-3. **T83** (open, found s378): hard mauve rectangle on the snow left of the board in S13 f455-463.
-   PRE-EXISTING (survives stashing furrows and sun.shadow.intensity 0). Find the caster, remove
-   without moving sits/touch/alike.
-4. **T85** (open, found s384): snow field's picture-space placement suspicion (ground field ndc
+1. **T97**: S11/S12 beanie is wool (fuzz shells, painted stitches, its own soft light, lit text
+   until f426). Shape/size/place/text stay. Traps: no per-frame materials, no new shells per
+   frame. (Task text in .ai/tasks.md carries the numbers: crown 14 shells .050, brim 10 .030,
+   pompon 18 .080 cells 230x116 density .90 curl .95; stitches 2048x512; light k-formulas and
+   the wanted colours; lit text 1.60/1.08/.44 from f380 to f426.)
+2. **T83** (open, found s378): hard mauve rectangle on the snow left of the board in S13
+   f455-463 at (45-85, 762-777). PRE-EXISTING. Find the caster, remove without moving
+   sits/touch/alike. NOTE: after T96c the S13 cloud no longer covers that area - re-check
+   whether the rectangle is still visible at f455-463 before chasing it (it may now read as
+   clean snow; then it may become a no-op - verify with stills first).
+3. **T85** (open, found s384): snow field's picture-space placement suspicion (ground field ndc
    from gl_FragCoord vs vClip; ring x0.5 vs ground x1.0 at one f444 pixel).
-5. **T22** last: README, credits, render --samples 48 --side, every acceptance check, goal_complete
-   only when every task is [x] and all checks pass in-session.
+4. **T22** last: README, credits, render --samples 48 --side, every acceptance check,
+   goal_complete only when every task is [x] and all checks pass in-session.
 
 ## Carry-forward gotchas (still apply)
 
+- **s445: gl_FragDepth is UNUSABLE in this GL - a written depth passes the depth test only at
+  0.0 (bisected with constants and a computed value; a scene-child hide-bisect first blamed the
+  ground mesh, which was only the blocker-by-test). Per-pixel depth must go through geometry
+  (subdivided sheet, per-vertex depth) or another route.**
+- **s445: window.__film.seek(t) takes SECONDS (frame 461 = 15.37 s); an eval probe passed 461
+  silently landed on the S17 camera. tools/film.mjs eval --t fN is the frame form.**
+- **s445: clouds.js S_SCALE trims "S04|behind the tail" to x0.62 over f107-113 - do not remove
+  it without re-running the spray gate (f110 was 16 fields at cap 14).**
 - **s443: the ground trick's jump window w = min(smooth01(tf-164.5), 1-smooth01(tf-185.5)) for
   [167,184]: w=0.5 at f165, w=1 from f166 - so from f166 the board's lowest point is the pose
   row's NATURAL height (no grounding) and f165 is half-grounded. Re-tune S06 lift-off by measuring
@@ -63,7 +65,8 @@ decisions s443).
   projectionMatrixInverse. uSeed must stay small (fbm z precision).**
 - **s441: the plume sheets are MESHES with .01x.01 geometry - the `stay` gate tracks only meshes
   whose world bbox height exceeds .8 m and skips meshes under F.objects; `extra`/`sits` read only
-  named F.objects boxes. Do not "fix" stay by moving the meshes.**
+  named F.objects boxes. Do not "fix" stay by moving the meshes.** (s445: the clouds sheet is now
+  a 160x256 grid but still .01 x .01 in geometry space - stay still skips it.)
 - **s440: identity baselines must be a worktree at the CURRENT HEAD commit** (`git worktree add
   out/wt-head <commit>`, `ln -s ../../reference reference` inside, run the worktree's own
   tools/film.mjs, remove with `--force` after). Never use another run's worktree (/tmp/wt-pre).
@@ -72,9 +75,8 @@ decisions s443).
   reference's.** The pads' arc length (0.0633) is correct as the task's shares give it.
 - **s438: out/t96-grid.py OUT SCALE [Y0 Y1] f1 f2 ... = 3-column grid, ORIGINAL left / REMAKE
   right per panel, frames row-major; remake read from shots/still/NNNN.jpg (re-render first).**
-- **s438: the fountain's veil/grain counts: veil 2409 slots first, grains after, MAX 9000 caps the
-  grains (peak emission ~5k). The grains' q lattice must extend 220 px LEFT of the sheet.**
-  (T96c raises the grain cap to 36000 and jitters grains/veil - re-check this budget then.)
+- **s438: the fountain's veil/grain counts: veil 2409 slots first, grains after; the grain cap is
+  now 36000 (T96c) and the grains' q lattice extends 220 px LEFT of the sheet for the drift.**
 - **s437: __dbg carries scene/camera/THREE/renderer/film handles - JSON.stringify of its entries
   hangs the page. Read named fields only. And a cold Chrome can take > 120 s: give eval calls
   timeout 240.**
@@ -166,13 +168,16 @@ decisions s443).
 
 ## Residuals accepted, not tasks
 
+- s445 -> T96c done: the S13 "under the board" plume reads a grey-mauve smudge where the
+  original's reads whiter (the row's measured light/shade colours, kept); the fountain's core is
+  a touch sparser/harder than the original's soft mass at f356-359 (the measured C grid + the
+  design's fill curve, kept); the remake's S13 rider reads larger than the original's at the same
+  camera (per-shot rider-size family, gates pass).
 - s444 -> T98 done: the f166/f167 hood-top offset (103/34 px) is the per-shot rider-size family
   (remake reads uniformly larger at the same camera; out/t98-full-166.jpg); f168/f169 hood tops
   match within 1-2 px at full res; f165/f166 hollow reads softer than a true pit (the furrows row
   multiplies the snow, it is not geometry); f167/f168 board low 0.145/0.313 vs wanted about
   .16/.33 (rig geometry, decisions s443).
-- s443: (superseded by s444 for the head item; keep for history) the f165/f166 hollow reads softer
-  than a true pit.
 - s442 -> T96b done: wash magnitudes (f108/f198/f246/f285 thinner or brighter than the original's
   diffuse wash, f339 streak a thin line vs the original's soft band, f406-410 fan a touch larger,
   f340 burst core hotter - the [2.5,2.45,2.9] light is the reference data's); crumbs crisper at
@@ -226,6 +231,10 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s445: out/t96c/ - cmp-*.jpg (before-fix pairs), fix-*.jpg / z2-*.jpg / z3-*.jpg / cl-*.jpg /
+  clouds4.jpg (cloud looks, orig left-above remake), f48-356..359.jpg (48-sample fountain grids),
+  ab2-*.jpg / ab4.jpg / ab4b.jpg (as-before frames), spray-110*.jpg, probe1/2/4/5.js (eval probes),
+  clouds.bak.js (pre-T96c backup of clouds.js), check-t96c-s445-base.log + -wip.log + -wip2.log.**
 - **s444: out/t98-frames.txt (82 sampled on-snow frames), out/t98-centers.js + .json (board screen
   centres), out/t98-grid.py (2-sheet grid, original left / remake right), out/t98-grid-0/1.jpg,
   out/t98-headprobe.py (hood-top probe), out/t98-full-166/167.jpg, out/t98-head-166..169.jpg,
@@ -244,9 +253,9 @@ not "fix" by shrinking the side chains.
   check-t95c-s436.log.**
 - **s435: out/t95c-legbox.js + .json, legs-sheet.py, probe-feet5.js, check-t95c-*.log.**
 - **s434: out/t95c-padprobe.mjs, probe-legs.js, probe-hem.js.**
-- **Probe recipe: `node tools/film.mjs eval "$(cat out/x.js)" --t 2.8` (seek is ASYNC; --t takes
-  SECONDS or fN; timeout 240). `still fN --samples N` (several frames in ONE call), `compare Sxx`,
-  `strip`, `object <name>`, `check` ~90 s, timeout 400, write out/check-*.log.**
+- **Probe recipe: `node tools/film.mjs eval "$(cat out/x.js)" --t 2.8` (seek is ASYNC and takes
+  SECONDS; --t takes SECONDS or fN; timeout 240). `still fN --samples N` (several frames in ONE
+  call), `compare Sxx`, `strip`, `object <name>`, `check` ~90 s, timeout 400, write out/check-*.log.**
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - reference/keys.json is ONE huge line - use python json; keys exist only at measured key frames.
   shots/ and reference/frames NOT in git.

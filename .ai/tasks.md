@@ -4821,10 +4821,20 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   (103/34 px) is the per-shot rider-size family (remake reads uniformly larger at the same camera,
   out/t98-full-166.jpg; size gate passes) - accepted and noted, rows NOT re-typed. No src change;
   session-start check 69/69 exit 0 (out/check-t98-s444-base.log) is the current state.
-- [ ] **T96c Two faults to remove in the snow: the grid in the fountain, and clouds that lie over the board.** (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. Before T97.)
+- [x] **T96c Two faults to remove in the snow: the grid in the fountain, and clouds that lie over the board.** (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. Before T97.)
   1. **The fountain shows a woven grid in f356 to f359** (look at x 0 to 260, y 340 to 680 large). Two causes in src/fountain.js. The grains sit exactly on the corners of their cells: move every grain by its own random step, up to .4 of the cell to each side in both directions. And the limit of 9000 grains is used up by the finest layer in the dense frames, so the five layers with the larger grains are missing just there: all six layers together need about 31000, set the limit to 36000. The veil behind them is a little too even as well: move its soft discs by up to .4 of their step.
   2. **The cloud under the board covers board and boots in S13 (f455 to f463)** and the low streak covers the board's edge in S04 (f110 to f119). Both rows have `front` -.08, so they belong behind the board. The cause in src/clouds.js: the depth is computed at the four corners of a sheet only and runs evenly between them; the lower corners meet the snow early and pull the whole sheet towards us. The depth has to be found for EVERY PIXEL of the sheet: along the pixel's own ray the smaller one of (distance of the board minus `front`) and (distance where the ray is .03 above the snow), then written as the pixel's own depth. Rows with `front` above 0 stay in front of him as they are now.
   Done when: at 48 samples f356, f357, f358 and f359 show no rows and columns of dots at 2.5 times enlargement, and large grains between the fine ones as in the original; sheets of the original above yours at f108, f112, f116, f455, f458, f461 show the whole board and both boots with the cloud below and behind them; f214, f285, f328, f342 to f346, f402 look as before; `check` passes all 69, above all seen, spray and stay.
+  NOTE session 445 DONE: fountain grains/veil jittered by their own hash step (<= .4 of the
+  cell) and MAX 9000 -> 36000 (src/fountain.js); clouds depth is now per pixel - gl_FragDepth
+  proved unusable in this GL (passes only at 0.0, bisected), so src/clouds.js stands the sheet
+  on a PlaneGeometry(0.01,0.01,160,256) with per-vertex min(board-front, .03-above-snow) depth;
+  an S_SCALE window (x0.62, f107-113) keeps the spray gate at its 3-frame budget after the
+  depth fix put the S04 behind-the-tail mass on the snow. Done-when looked at: f356-359 at 48
+  samples (out/t96c/f48-*.jpg, no dot rows, large grains between fine ones); cloud sheets
+  f108/f112/f116/f455/f458/f461 (out/t96c/clouds4.jpg, z3-*.jpg) show the whole board and both
+  boots with the cloud below and behind; f214/f285/f328/f344/f402 look as before (ab2-*.jpg,
+  ab4.jpg, ab4b.jpg). check 69/69 exit 0 (out/check-t96c-s445-wip2.log).
 - [ ] **T97 The hat of scenes 11 and 12 is made of wool.** (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. After T96b, before T22.)
   Yours is a smooth plastic cap. In the original one sees knitted stitches, short fuzz along the outline and a fluffy pompon. Shape, size, place and text stay as they are.
   1. **Fuzz**: crown, brim and pompon each become a stack of thin shells, one over the other along the surface's direction; every shell shows only the hairs that are still there at its height, so the outline gets soft and hairy. Crown 14 shells, all together .050 high; brim 10 shells, .030; pompon 18 shells, .080, hairs in cells of 230 by 116 round it, density .90, strongly curled (.95).
