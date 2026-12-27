@@ -7161,3 +7161,27 @@ original's sun-lit ball, colour gate 7.1 passes.
 - Stocking cuff keeps the task's mottle strengths (.045 colour, .42 relief at scale 1.0) even though
   at 3x the fleece reads a touch coarser/stucco than the original's soft pink - logged as residual,
   not re-tuned, because the numbers are the spec.
+
+## s381 (T21 review, checkpoint before any src change)
+
+- T79 ticked [x] with no new work: its Done-when was verified in s379 and nothing touched
+  clouds/furrows since; the session-381 baseline is 69/69 (out/check-t21-base.log).
+- The loop guard allows ONE newly-ticked [x] per session. s381 gives the tick to T79 (zero
+  work), so T21 - the task actually worked on - stays [~] even if its review finishes; the
+  next session works on T21 and takes its own tick when the fixes land.
+- Sheet-scale misreads cost a false lead: at compare-sheet scale (0.625) the S13/S14 rider
+  arms READ horizontal, but at full res with an eval projection the mittens land within 7 px
+  of the keys' hand boxes (the hands gate passes). Pose/occlusion flags must be checked on
+  full-res stills (or eval), never on the compare sheet.
+- S16 f531: the remake's 2027 cloth sits ~80 px low (compare: x-11 y+80, the one 6%+ miss)
+  and that single offset is the whole f531 colour 12.1 (worst cell 58.3 at x40 y600 = snow
+  where the original has cloth). Fix the 530/532 camera leg or the banner track, not the
+  cloth size (size x0.98 is in band).
+- S12 track: the recent furrow behind the rider renders ~3 px (the band's dark core is 4 of
+  12 columns at factor 0.5-0.68); the original's is a soft ~10 px crumbly furrow at f426.
+  Widen the core in hillview.js rather than adding a second strip: one mesh, one gate set.
+- S12 tree shade: the remake merges the left row's shadows into one soft blue region where
+  the original shows several distinct diagonal bands; both are soft, gates pass, accepted
+  as a residual (splitting the row's shadows would fight the shade gate).
+- House paleness in S12/S13 (cream walls, white lattice roof vs the original's brown):
+  T82 ordered the house left alone after T76; recorded as an accepted residual, not fixed.
