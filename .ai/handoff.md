@@ -1,78 +1,58 @@
 # Handoff
 
-## Current state (session 427 end)
+## Current state (session 428 end)
 
-**T95 was SPLIT** (recorded in `.ai/decisions.md`): T95a = the head (old T95 items 1-6), T95b = the
-body (old items 7-12: jacket, sleeves, board, hem, roll light), T95c = the old T95b (trousers and
-boots). This session coded **all of T95b** and verified it partly:
+**T95b is DONE and verified** (ticked [x] with a NOTE). No src code changed this session - the
+work was the verification the previous session left:
 
-1. **Sheen (item 7)**: main.js applyLight writes `sheen = tf0 >= 50 ? 1 : 0`, sheenRoughness .38,
-   sheenColor (.050,.038,.058) linear on jacketMat/hoodMat/hoodRollMat EVERY frame - the gate is
-   needed because the hood (headIn) shows in f10/f20.
-2. **Sleeves (item 8)**: capybara.js arm loop - the two fold tori and the wrist torus are gone; the
-   sleeve is a 96-row x 48-round LatheGeometry over `sleeveR(y) + puff`, puff = .0022 w
-   (|sin(pi(y+.104)/.0425)|^.7 - .5), w = ss01((y+.232)/.018)*(1-ss01((y+.118)/.014)); stripes now
-   48 round; a cuff taper `(1 - .12*(1-ss01((y+.232)/.017)))` hides the open tube edge inside the
-   mitten (without it f129 showed a ring at the cuff - fixed and gone in out/t95-s427-cuff.png).
-3. **Jacket (item 9)**: the four seam rings gone from the jprof groove list; the .217 hem groove
-   .0035 deep; zip = plain band .0115 #9d8b95 (y .175..462, 24 rows) + middle line .0022 #7b6c78,
-   no teeth, base z = max(surf, rollZ) with rollZ = .1234 + .0146*sqrt(1-((y-.192)/.017)^2) inside
-   .175..209 so it rides OVER the hem roll; the puller is kept (not named by the task); pocket
-   strips .0105 #b9b2bd without pullers; liningMat #12142c with userData.fillT .012. strip() now
-   takes an optional base-z function (5th argument).
-4. **Hemtrack (item 10)**: hemtrack.js S12 rows replaced by f393 (.47,.93), f396 (.42,.94),
-   f399 (.36,.95), f402 (.29,.95), f405 (.24,.93).
-5. **Board (item 11)**: capybara.js boardTexture rewritten - canvas 1024x512 (flipY false: canvas
-   row = v*H); the two old cream rim bands are gone; pale line bands #8e5656 at v 9.2-10 and 19-19.8
-   of 22; petals replaced by slimFlake (six arms, twigs (.50,0)->(.72,±.22), lineWidth .075 r PX,
-   round caps); the wall material is white with the SAME canvas map (userData.wall, setBoardStyle
-   sets both maps), fillT .045; BOARD_VARIANTS gains `tip`; setBoardStyle: S11 and S14 -> "tip"
-   (five small tip flakes + (-.335,-.018,.048) tail flake + three kept inboard flakes + three short
-   dashes .0095 at .226/.248/.270 + the three LONG tail dashes; the (.262,.020) flake gone there).
-6. **Roll light (item 12)**: T73_ROLL = [[440,0],[446,.35],[450,.70],[454,1],[463,1],[464,.45],
-   [470,.30],[476,0],[488,0]].
-
-Verified so far: eval smoke clean (t2.0, t12.9); `still f58 f84 f129 f372 f396 f470 f507
---samples 12`; f84 (full frame), f129 (full frame + 2x cuff crop) and f372 (full frame) LOOKED at:
-seams gone, plain zip with middle line to the hem, pocket lines, smooth puffed sleeves, slim
-flakes, tip print on the S11 deck. Baseline check 69/69 at session start:
-**out/check-t95-s427-base.log**.
+1. All 24 Done-when frames looked at on `compare --zoom rider` sheets: f58 f66 f84 f104 f118
+   f127 (batch 1, overwritten but seen), f142 f150 f166 f178 f225 f236 (shots/compare/b2-1.jpg,
+   b2-2.jpg), f285 f312 f334 f354 f372 f396 (b3-1.jpg, b3-2.jpg), f458 f468 f480 f496 f507 f516
+   (b4-1.jpg, b4-2.jpg), plus `compare S12 --zoom rider` (S12-rider-1.jpg) and the fresh 12-sample
+   stills f399/f402 cropped 2x (out/t95-s428-hem-0399.png, -0402.png) and the f470 still beside
+   reference/frames/470.jpg. What the sheets show: smooth puffed sleeves with no tubes, seam-less
+   jacket with the plain zip band + middle line running to the hem edge, pocket lines, slim
+   six-arm flakes, the tip print on the S11/S14 decks, the pale wall line ONLY along the upper
+   edge (f312/f372/f396/f480/f516), the hem lining dark blue-black (not brown), the S14 roll
+   falling away (f468 none, f470 faint = the table's .30, f480+ none). Nothing needed a fix.
+2. **f10/f20/f36/f44 pixel-identical to the baseline c0c7e98**: worktree recipe (gotcha s417),
+   `--samples 12` in both trees, PIL max diff 0 on all four frames.
+3. `node tools/film.mjs check` 69/69 twice: out/check-t95-s428-base.log (session start) and
+   out/check-t95-s428.log (end). The worktree was removed (`git worktree remove out/wt9b --force`).
 
 ## Next step
 
-Finish T95b's Done-when, then T95a:
-1. Look at the already-rendered stills f58, f396, f470, f507 (shots/still/NNNN.jpg) and at two or
-   three `compare Sxx --zoom rider` sheets (S04, S12, S14) for the board wall line (pale only on the
-   upper half), the hem lining (dark blue, not brown) and the S14 roll light fall-away; fix what the
-   sheets show wrong.
-2. Prove f10/f20/f36/f44 pixel-identical with the worktree recipe (gotcha s417): worktree at the
-   baseline commit c0c7e98, symlink reference, same-sample stills in both trees, PIL max-diff = 0.
-   The body parts are hidden at tf<50 and the sheen is gated, so the diff SHOULD be zero - if it is
-   not, the gate leaks.
-3. Full `node tools/film.mjs check` (foreground, timeout 240, out/check-t95-s427.log): must stay
-   69/69. Then tick T95b [x] with a NOTE and hand off.
-4. T95a (the head): headIn is SEEN at f10/f20, so items 1-6 need per-frame VARIANTS (old geometry
-   for tf<32, new for tf>=50, head2 stays for 32-49) or per-frame driver gates - see the note in
-   the T95a block. The face vertex-colour driver in applyRiderT73 (rider.face.geometry) and the
-   .42->.30 brow change must follow the visible variant; HEAD_LIFT/cHeadOld/vertsOld are measured
-   from headIn with the old variant visible so f10/f20 keep their pixels.
+**T95a (the head, items 1-6 of the old T95: muzzle, face, goggles, eyes, ears, headphones).**
+headIn is SEEN at f10/f20 (tf < 32), so every change needs per-frame VARIANTS (old geometry for
+tf<32, new for tf>=50, head2 stays for 32-49) or per-frame driver gates - see the note in the
+T95a block. The face vertex-colour driver in applyRiderT73 (rider.face.geometry) and the
+.42->.30 brow change must follow the visible variant; HEAD_LIFT/cHeadOld/vertsOld are measured
+from headIn with the OLD variant visible so f10/f20 keep their pixels; the worktree proof must
+still show f10/f20/f36/f44 pixel-identical. Then the 24 head frames of the T95a Done-when as
+`compare --zoom rider` batches (RENAME moments-rider-* after each batch, gotcha s428), his head
+>= 500 px in the cut-outs, and a full check (69/69 now).
 
 ## Carry-forward gotchas (still apply)
 
-- **s427: the old rider BODY parts (jacketOld, arms, old board slab) are hidden at tf<50, so capybara
-  body changes cannot touch f10/f20/f36/f44; the HEAD (headIn) IS visible at tf<32 - head changes
-  need variants/gates. Sheen on hoodMat/hoodRollMat/jacketMat is written per frame in applyLight,
-  0 below f50.**
+- **s428: `compare <frames> --zoom rider` writes shots/compare/moments-rider-N.jpg and
+  OVERWRITES it on every run - rename after each batch (b2-*/b3-*/b4-* are on disk).**
+- **s428: the worktree identity recipe works with IDENTICAL --samples in both trees (JPEG encode
+  is deterministic, max diff 0); the original keeps a teal goggle/hood rim at f470 although
+  T73_ROLL is .30 there - the table is the spec, do not raise the glow beyond it.**
+- **s427: the old rider BODY parts (jacketOld, arms, old board slab) are hidden at tf<50, so
+  capybara body changes cannot touch f10/f20/f36/f44; the HEAD (headIn) IS visible at tf<32 -
+  head changes need variants/gates. Sheen on hoodMat/hoodRollMat/jacketMat is written per frame
+  in applyLight, 0 below f50.**
 - **s427: the old board canvas is flipY=false (canvas row = v*H, v = strip/22); the wall material
   shares the deck canvas (userData.wall) so both maps are set together in setBoardStyle; the hem
   roll front stands at z .1234+.0146 over y .175-.209 - the zip rides it via rollZ.**
 - **s426: the old strings' uColor is (1,.68,.46)x2.4 (warm gold); do not revert to the x3.0
   (1,.84,.80) white - it sat on the ACES shoulder. Stills are 4-digit shots/still/NNNN.jpg,
   reference frames 3-digit NNN.jpg; out/t92-sheet.py wants f-PREFIXED frame args.**
-- **s425: the T42 band's tail collapse makes zero-area triangles; the card interpolates the varyings
-  BEYOND their corners - every corner input must be clamped in the fragment (main.js T94 block). The
-  pre-bloom sweep probe is out/t94-ball.js (film.accum exposed, half-float decoded; y from the
-  BOTTOM).**
+- **s425: the T42 band's tail collapse makes zero-area triangles; the card interpolates the
+  varyings BEYOND their corners - every corner input must be clamped in the fragment (main.js T94
+  block). The pre-bloom sweep probe is out/t94-ball.js (film.accum exposed, half-float decoded;
+  y from the BOTTOM).**
 - **s425: the lights-list flag-0 lights sit on the 79 string points (+2 px y); flag-1 = 115 new
   blur-only lights. k = (tf-634)/4 for the handover; the ribbons/beads keep kb = (tf-634)/6.**
 - **s425: film.js DISC zone y's are BOTTOM-up; the task's zone numbers are TOP-down - convert.**
@@ -88,7 +68,8 @@ Finish T95b's Done-when, then T95a:
 - **s423: the sun's three layers SUM; calibrate the combined radial profile against the reference
   with same-pixel luma diffs along two rays.**
 - **s422: the probe trap: Box3.setFromObject(cloth) INCLUDES the label halo sprite.**
-- **s422: paintMat's VSH reads aMul/aMask; ANY geometry under it must carry them or renders BLACK.**
+- **s422: paintMat's VSH reads aMul/aMask; ANY geometry under it must carry them or renders
+  BLACK.**
 - **s422: the gate's posts carry the vertical stretch; clothHeight is the cloth's natural picture
   height.**
 - **s421: COLS1.jacket/COLS1.mitten must keep topW 0, edgeStrength2 0, rimStrength 0.**
@@ -97,7 +78,8 @@ Finish T95b's Done-when, then T95a:
 - **s420: a zip part on the curved lathe must stand PROUD of the cloth (~0.0035).**
 - **s419: aimHands puts the egg exactly at _at only when the egg offset equals the reach.**
 - **s419: uSideX in the body2/head2 paint shader is a signed side-rim weight (default 0).**
-- **s419: S02 hand rows live in T91E_HANDS in scripts/make-t15m-data.mjs; regenerate riderdata.js.**
+- **s419: S02 hand rows live in T91E_HANDS in scripts/make-t15m-data.mjs; regenerate
+  riderdata.js.**
 - **s418: the scene-1 leg yaw turn is +turnAboutItsOwnAxis*D2R; scene 2 must stay at yaw 0.**
 - **s418: the pad patch base (0.0036) must stay above the tube fold peaks (0.0026).**
 - **s417: paintMat reads baked aMul/aMask; raw primitives render BLACK. ss(a,b) without x returns
@@ -107,7 +89,8 @@ Finish T95b's Done-when, then T95a:
   in both trees, PIL max-diff, `git worktree remove out/wt9b --force`.**
 - **s416: the T91c visibility block in applyShot must stay AFTER the pose block; boots hide per
   MESH and per GROUP; the leg tube's origin is the boot point.**
-- **s414: body.userData.hands must name the VISIBLE variant's mittens; never a material per frame.**
+- **s414: body.userData.hands must name the VISIBLE variant's mittens; never a material per
+  frame.**
 - **s414: the old jacket's collar is hidden 0-49; neckTube2 covers the neck in the same window.**
 - **s413: board canvas colours must go through pc() in body2.js; thickness .019.**
 - **s412: the new board hangs as board2s1/board2s2; the OLD slab is board.userData.mesh.**
@@ -124,8 +107,8 @@ Finish T95b's Done-when, then T95a:
 - **s405: the tool's head-box walk skips visible=false nodes; capybara.js centreLocal/headVerts
   are ancestor-aware.**
 - **s405: T90 data lives in generator override tables; regenerate, never hand-edit.**
-- **s404: per-shot track/tree overrides live in scripts/gen-background2.mjs; reference/background2.json
-  is READ-ONLY.**
+- **s404: per-shot track/tree overrides live in scripts/gen-background2.mjs;
+  reference/background2.json is READ-ONLY.**
 - **s399: the `stay` gate measures HORIZONTAL movement only; the tree/hill band is RIGID.**
 - **s398: src/sky-corners.js exports SKY_GRID; DO NOT run scripts/solve-sky.mjs.**
 - **s394: seek() clamps a shot's FIRST frame's drawing to shot.from/30 + 1e-4; seek() IS async.**
@@ -134,25 +117,30 @@ Finish T95b's Done-when, then T95a:
 - **s386: before bisecting a shader gate, MEASURE its input in JS first.**
 - **s385: r187's color_fragment chunk resolves AFTER onBeforeCompile - patch the include NAME.**
 - **s382: compare's banner2027 box is NOT the visible-mesh projection; trust compare/check.**
-- **s381: a pose/occlusion flag read on a compare sheet (0.5 scale) can be false - verify full-res.**
-- **s380: the gold env mirror patches r187 by replacing the exact fragment string in meshphysical.**
+- **s381: a pose/occlusion flag read on a compare sheet (0.5 scale) can be false - verify
+  full-res.**
+- **s380: the gold env mirror patches r187 by replacing the exact fragment string in
+  meshphysical.**
 - **s378: THREE.MultiplyBlending requires material.premultipliedAlpha = true in r187.**
 - **s377: re-render shots/still/NNNN.jpg after ANY code change before cropping.**
 - **s376: clouds.js scratch regions are BASE = [0,3000,6000]; cloud point sizes are PIXELS.**
-- **s375: GLSL in src/*.js AND any .mjs generator lives inside JS strings - a backtick anywhere in
-  a shader or comment terminates the template and the page dies.**
+- **s375: GLSL in src/*.js AND any .mjs generator lives inside JS strings - a backtick anywhere
+  in a shader or comment terminates the template and the page dies.**
 - **s374: scripts/solve-snow.mjs is FAST - run it as the LAST step of any snow-skin/oval change.**
 - **s372: roundedBox(w,h,d,r,bev) bevel grows the shape plane: solid is (w+2bev,h+2bev,d).**
-- **s366: objects.<thing> carries a HIDDEN map-model subtree; traverse probes must filter .visible
-  along the parent chain and skip Sprites; the board is a Material ARRAY.**
+- **s366: objects.<thing> carries a HIDDEN map-model subtree; traverse probes must filter
+  .visible along the parent chain and skip Sprites; the board is a Material ARRAY.**
 - **s363: `sits` measures -a/(b-a) of ALL visible vertices; `compare`/`still` take f-PREFIXED
-  frames; still writes shots/still/NNNN.jpg. Reference frames are reference/frames/NNN.jpg (THREE
-  digits). Render is 720x1280 portrait.**
-- **s365: `alike` cap is 2 misses. s367: a 6 px shader feature is invisible in 360x640 JPEG sheets.**
-- **Under the warm sun (R/G ~1.39) albedos with G/R below ~1.4 render red-brown; needles GREEN.**
-- **shadefill: every standard material under a root gets emissive fill + albedo cut; fillT 0 kills
-  fill; userData.nofill skips; noCut keeps full albedo; materials already having emissive are
-  SKIPPED; MeshBasicMaterial is never touched; a mapped material's fill colour is frozen at init.**
+  frames; still writes shots/still/NNNN.jpg. Reference frames are reference/frames/NNN.jpg
+  (THREE digits). Render is 720x1280 portrait.**
+- **s365: `alike` cap is 2 misses. s367: a 6 px shader feature is invisible in 360x640 JPEG
+  sheets.**
+- **Under the warm sun (R/G ~1.39) albedos with G/R below ~1.4 render red-brown; needles
+  GREEN.**
+- **shadefill: every standard material under a root gets emissive fill + albedo cut; fillT 0
+  kills fill; userData.nofill skips; noCut keeps full albedo; materials already having emissive
+  are SKIPPED; MeshBasicMaterial is never touched; a mapped material's fill colour is frozen at
+  init.**
 - **The `stay` gate: visible mesh > 0.8 m that appears/disappears/jumps > 1 m mid-shot is a miss
   (cap 2); stay SKIPS things, so thing scale windows are safe.**
 - **withLabel halo is sized from the mesh boundingBox.**
@@ -161,13 +149,17 @@ Finish T95b's Done-when, then T95a:
   `(async () => { ... })()`. window.__dbg carries scene/camera/THREE/renderer/film for probes;
   window.__film has seek/objects/rings. A Raycaster over the scene needs `rc.camera = camera`.**
 - **out/t92-sheet.py: `python3 out/t92-sheet.py OUT stack|side SCALE [X0 Y0 X1 Y1] f1 f2 ...` -
-  original above/left, remake below/right; remake read from shots/still/NNNN.jpg (re-render first).**
+  original above/left, remake below/right; remake read from shots/still/NNNN.jpg (re-render
+  first).**
 
 ## Residuals accepted, not tasks
 
+- s428 -> the original keeps a brighter teal goggle/hood rim at f470 than the remake's spec
+  .30 roll; the f458 hood rim also reads a touch weaker at 1x. The glow SHAPE (hood rim vs goggle
+  rim vs headphone ring) is head/goggles territory = T95a/T14. Left.
 - s427 -> the old jacket keeps its two drawcords and the zip puller (the task names neither; only
-  teeth and the pocket pullers go). The reference f129 shows a toothed zip chain at 1x but the task
-  text is the spec: plain band, no teeth.
+  teeth and the pocket pullers go). The reference f129 shows a toothed zip chain at 1x but the
+  task text is the spec: plain band, no teeth.
 - s426 -> the old string dots sit over the snow (original's hug the dark tree edges) so they read
   a touch softer/paler even when warm; the 3 px points take over from f638. Accepted.
 - s424 -> accepted: f38's lower glitter-crop band reads smoother than the original's faint
@@ -192,10 +184,13 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- **out/t95-s427-cuff.png** (this session's 2x cuff crop of f129 after the taper), **out/check-t95-s427-base.log**
-  (69/69 at session start), **out/t94-ball.js** (pre-bloom accum sweep), **out/t94-s426-*.png**,
-  **out/t92-glitter-probe.js, out/t92-glitter-foot.js, out/t92-glitter-band.js, out/t92-cloth-probe.js,
-  out/t92-cloth-why.js, out/t92-gate-probe.js, out/t92-sheet.py, out/t92-sundir.js.**
+- **out/t95-s428-hem-0399.png / -0402.png** (2x hem crops of fresh 12-sample stills),
+  **out/check-t95-s428-base.log / out/check-t95-s428.log** (69/69), shots/compare/b2-1 b2-2
+  b3-1 b3-2 b4-1 b4-2.jpg + S12-rider-1..3.jpg (Done-when sheets).
+- **out/t95-s427-cuff.png**, **out/check-t95-s427-base.log**, **out/t94-ball.js** (pre-bloom
+  accum sweep), **out/t94-s426-*.png**, **out/t92-glitter-probe.js, out/t92-glitter-foot.js,
+  out/t92-glitter-band.js, out/t92-cloth-probe.js, out/t92-cloth-why.js, out/t92-gate-probe.js,
+  out/t92-sheet.py, out/t92-sundir.js.**
 - Probe recipe: `node tools/film.mjs eval "$(cat out/x.js)" --t f36` (seek is ASYNC, await it;
   --t takes SECONDS or fN). `still fN --samples N`, `compare Sxx`, `strip`, `object <name>`,
   `check` ~75 s, timeout 240-400, write out/check-*.log.

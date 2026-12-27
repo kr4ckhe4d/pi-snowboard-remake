@@ -8213,3 +8213,14 @@ original's sun-lit ball, colour gate 7.1 passes.
   are kept because the task names neither.
 - The sleeve's open cuff edge showed as a ring at f129 once the wrist torus went: tapered the last
   .017 of the cuff 12% inside the mitten ball instead of adding a ring back.
+
+## s428 - T95b verified and closed
+- T95b's Done-when is a LOOK, not a number: all 24 frames were rendered on `compare --zoom
+  rider` sheets (batches renamed b2-*/b3-*/b4-* in shots/compare because the tool overwrites
+  moments-rider-N.jpg on every run) and opened; nothing the sheets showed needed a code fix, so
+  this session changed no src code - the verification IS the work.
+- The original at f470 still shows a teal goggle/hood rim although the spec table puts T73_ROLL
+  at .30 there: the table is the spec (its author measured and tried it out), the remake follows
+  it; the glow SHAPE (hood rim vs goggle rim) is head territory = T95a/T14. Left as is.
+- The hem lining check was done as 2x PIL crops of fresh 12-sample stills (gotcha s377/s407: the
+  0.5-scale compare sheets cannot show a 3 px lining) - out/t95-s428-hem-0399.png / -0402.png.
