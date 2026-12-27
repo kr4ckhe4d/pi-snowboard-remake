@@ -7442,3 +7442,19 @@ original's sun-lit ball, colour gate 7.1 passes.
   clear band (the fitters hit the target x's but the mid-span look is unverified); W3's x-12
   left hook, W6's z wobble and W7's tail hook unverified on the in-between frames. Full check
   NOT run yet this session; generator overrides and the Done-when sheets untouched.
+
+## s393 (T86, partial)
+
+- The seven hard windows became TWENTY-TWO single-frame hard windows (464-485): out/t86-line.py
+  (narrow-dip detector) shows the reference line steps at nearly every frame (466/467 -10,
+  467/468 -31, 468/469 -24, 469/470 -27, 472/473 -62, 476/477 -35, 477/478 -53, 482/483 +66)
+  and is FLAT across 464-466 / 470-471 while the camera walks 14-20 px of drift - a static
+  curve per multi-frame window cannot hold it (s391's proof, now per pair). Rows LM-fitted per
+  frame through the real camera (out/t86-fit4.mjs, targets = measured line + task points +
+  probes w4); all 22 windows land on their targets (cost 0-107, worst +-7 px at 477 x400).
+- film.jitter dt = 0 (no temporal sub-frame), so a hard [N,N] window covers every sub-sample -
+  but N/30*30 lands on N or N+4e-14: the hard-window env needed +-1e-6 epsilon in effects.js
+  or frames 481/483/485 silently lost their groove (they did).
+- OPEN at the checkpoint: at f464 the ribbon rasterizes ZERO pixels (redgroove=1 bisect: 274
+  red px = house/board only; f477: 23933 px = the band). f467 loses its right end (x700).
+  Mechanism unknown; next bisect: depthTest=false flag, then y-lift, then occluder hunt.

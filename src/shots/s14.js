@@ -9,32 +9,42 @@ export default {
   cast: ["rider", "wreath", "house", "banner2026", "bauble", "snowman", "stocking"],
   // T86: the far track - the original shows ONE thin, soft, greyish-lilac line there, not two
   // dark blue ones. Its picture points are NOT one static world curve under our (verified)
-  // camera: the three points of one frame run across the picture and the line's depth walks
-  // (decisions s391), and between 468 and 472 it walks -28 px/frame AWAY from the approaching
-  // camera - the opposite of the drift a static curve gets from the camera - so no single
-  // window fits there. Seven HARD windows (xf 0), cut at every pair where the original's own
-  // line steps (467/468, 469/470, 471/472, 472/473, 477/478, 482/483): each cut shows our line
-  // step by the original's own step, so it reads as the line's fast motion. The rows are
-  // least-squares fitted through the real runtime camera (out/t86-fit3.mjs) to the task's
-  // picture points and the check's track probes (probes weigh 4x). W7 stops at 485 so f487
-  // keeps the snow it has. `lilac` picks the soft greyish-lilac trackTexLilac map per window.
+  // camera (decisions s391/s393): the reference line steps at (nearly) every frame (466/467
+  // -10, 467/468 -31, 468/469 -24, 469/470 -27, 472/473 -62, 476/477 -35, 477/478 -53,
+  // 482/483 +66 px, measured by out/t86-line.py) and is FLAT across 464-466 and 470-471 while
+  // the camera walks 14-20 px of drift - so no static curve per multi-frame window can hold it:
+  // ONE HARD single-frame window per frame (464-485), each fitted through the real runtime
+  // camera (out/t86-fit4.mjs) to that frame's own measured line + the task's picture points +
+  // the check's track probes (probes weigh 4x); every frame lands on its targets (cost 0-107,
+  // worst +-7 px at 477 x400). seek() has no temporal jitter (film.jitter dt 0), so a hard
+  // [N,N] window covers every sub-sample. 486/487 get no window: the reference's line is gone
+  // there (f487 keeps the snow it has, its gate probe an accepted miss). `lilac` picks the
+  // soft greyish-lilac trackTexLilac map per window.
   fx: {
     groove: {
       abs: [
-        { f0: 464, f1: 467, xf: 0, w: 1.6, op: 1.0, lilac: true,
-          p: [[-4.41, -14.67], [-1.69, -16.41], [0.31, -16.93], [4.62, -35.3]] },
-        { f0: 468, f1: 469, xf: 0, w: 1.6, op: 1.0, lilac: true,
-          p: [[-4.27, -11.47], [-3.78, -19.32], [1.35, -20.1], [1.83, -23.59]] },
-        { f0: 470, f1: 471, xf: 0, w: 1.6, op: 1.0, lilac: true,
-          p: [[-12.0, -11.99], [-3.98, -23.46], [1.43, -22.65], [2.0, -22.22]] },
-        { f0: 472, f1: 472, xf: 0, w: 1.6, op: 1.0, lilac: true,
-          p: [[-7.37, -18.19], [-3.11, -23.88], [2.29, -23.73], [3.59, -21.87]] },
-        { f0: 473, f1: 477, xf: 0, w: 1.6, op: 1.0, lilac: true,
-          p: [[-3.03, -28.15], [-1.32, -25.99], [2.2, -24.49], [4.86, -23.34], [6.74, -21.28]] },
-        { f0: 478, f1: 482, xf: 0, w: 1.6, op: 1.0, lilac: true,
-          p: [[-1.46, -23.89], [-0.97, -31.83], [3.86, -29.64], [6.37, -26.39], [8.8, -38.24]] },
-        { f0: 483, f1: 485, xf: 0, w: 1.6, op: 1.0, lilac: true,
-          p: [[-3.23, -27.37], [0.0, -26.4], [4.13, -29.09], [4.38, -30.92]] },
+        { f0: 464, f1: 464, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-4.38, -14.70], [-2.20, -15.47], [4.80, -15.87], [12.00, -19.42]] },
+        { f0: 465, f1: 465, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-4.46, -14.92], [-1.62, -15.60], [0.26, -16.84], [5.25, -36.48]] },
+        { f0: 466, f1: 466, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-4.68, -15.04], [-1.39, -15.74], [0.32, -16.88], [4.66, -36.23]] },
+        { f0: 467, f1: 467, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-7.95, -15.23], [-1.04, -16.56], [0.31, -17.03], [3.14, -31.41]] },
+        { f0: 468, f1: 468, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-3.80, -18.72], [-2.18, -18.92], [2.39, -18.66], [6.27, -14.39]] },
+        { f0: 469, f1: 469, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-10.31, -18.14], [-2.79, -21.02], [2.18, -21.08], [3.47, -23.43]] },
+        { f0: 470, f1: 470, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-11.08, -22.25], [-4.25, -23.39], [0.50, -23.63], [4.34, -22.04]] },
+        { f0: 471, f1: 471, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-12.00, -12.00], [-5.45, -21.75], [1.62, -22.71], [2.00, -22.09]] },
+        { f0: 472, f1: 472, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-12.00, -17.93], [-2.96, -23.97], [2.76, -23.56], [3.96, -22.37]] },
+        { f0: 473, f1: 473, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-7.08, -13.71], [-3.30, -28.47], [4.85, -25.54], [12.00, -31.17]] },
+        { f0: 474, f1: 474, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-5.49, -27.77], [0.63, -25.75], [2.01, -25.52], [5.96, -22.12], [6.46, -12.00]] },
+        { f0: 475, f1: 475, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-3.27, -27.85], [-1.46, -25.89], [2.15, -24.47], [4.78, -23.29], [6.82, -21.25]] },
+        { f0: 476, f1: 476, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-3.03, -22.38], [-2.51, -24.98], [0.28, -24.10], [4.02, -21.90], [8.28, -23.59]] },
+        { f0: 477, f1: 477, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-2.26, -30.21], [-1.77, -26.13], [1.97, -24.49], [5.10, -23.19], [5.63, -22.66]] },
+        { f0: 478, f1: 478, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-2.55, -31.68], [0.52, -30.19], [3.46, -28.43], [6.65, -27.19], [9.65, -25.55]] },
+        { f0: 479, f1: 479, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-1.23, -31.05], [1.73, -30.08], [2.76, -28.86], [6.46, -29.07], [8.42, -27.28]] },
+        { f0: 480, f1: 480, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-1.85, -31.21], [1.26, -30.94], [4.57, -29.43], [8.63, -29.68], [10.32, -28.90]] },
+        { f0: 481, f1: 481, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-2.08, -31.37], [2.37, -30.03], [3.01, -29.84], [8.72, -30.20], [11.79, -26.23]] },
+        { f0: 482, f1: 482, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-2.11, -33.61], [-1.19, -32.79], [5.86, -32.73], [8.53, -37.29], [9.03, -20.10]] },
+        { f0: 483, f1: 483, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-3.75, -31.17], [0.57, -26.72], [2.22, -27.41], [2.98, -25.45]] },
+        { f0: 484, f1: 484, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-12.00, -27.12], [1.03, -26.41], [3.61, -29.59], [5.76, -29.83]] },
+        { f0: 485, f1: 485, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-10.76, -30.39], [-10.26, -31.67], [-0.69, -45.00], [7.45, -45.00]] },
       ],
     },
   },
