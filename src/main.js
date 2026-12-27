@@ -1212,10 +1212,16 @@ function applyShot(mod, t) {
       g.scale.setScalar((BASE_SCALE[name] || 1) * at.s);
     }
   }
-  // T44: S11's background bell is plain gold - the original shows no bow, holly or word band
-  // there (reference frame 372); everywhere else the dress is on
-  const dress = objects.bell.userData.dress;
-  if (dress) for (const d of dress) d.visible = mod.id !== "S11";
+  // T76: the far bell (S10 from f338 on, S11) and the far wreath (S12-S14) are another, plainer
+  // thing; each model carries both in ONE inner group and main.js switches the two direct
+  // children anew for every picture (T44's dress list is gone with the old bell)
+  const bellFar = mod.id === "S11" || (mod.id === "S10" && tf0 >= 338);
+  const wreathFar = mod.id === "S12" || mod.id === "S13" || mod.id === "S14";
+  const bNear = objects.bell.userData.near, bFar = objects.bell.userData.far;
+  if (bNear) { bNear.visible = !bellFar; bFar.visible = bellFar; }
+  const wNear = objects.wreath.userData.near, wFar = objects.wreath.userData.far;
+  if (wNear) { wNear.visible = !wreathFar; wFar.visible = wreathFar; }
+  if (extras.wreath) extras.wreath.visible = cast.has("wreath") && !wreathFar;
   // T41: shot 12 is the map's hill. Whatever the hill's camera sees is there: every present is
   // placed by THE RULE (projectHill -> the shot's own camera ray -> the snow), anew in every
   // frame, and the forest shade homography (forestMatrix) rides the ground's uniforms. The old
@@ -1778,7 +1784,7 @@ function applyShot(mod, t) {
           if (showBig) { g.updateWorldMatrix(true, false); th.big.posts.matrix.copy(g.matrixWorld); }
         }
       } else {
-        g.children.forEach((c, i) => { c.visible = c.userData.mapThing ? false : base[i] !== false; });
+        g.children.forEach((c, i) => { if (c.userData.nearFar) return; c.visible = c.userData.mapThing ? false : base[i] !== false; });
         if (th && th.big) { setShown(th.big.group, false); setShown(th.big.posts, false); }
       }
     }

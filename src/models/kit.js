@@ -4,6 +4,8 @@
 // Every closed shape winds counter-clockwise seen from outside - the check `rightside` reads the
 // signed volume of every drawn mesh and fails an inside-out one - so TURNED measures its own
 // volume and flips the winding and the normals when the outline was listed the wrong way round.
+// A rib needs at least 8 sides of its own, else 56 ribs turn into a few broad folds: give every
+// ribbed body 8 sides per rib (brim 448, crown 320, the bell's and other ribbed parts the same).
 // RIBBON: a band of a given width along a path, both sides visible; the width points along
 // (0, -sin tilt, cos tilt) made square to the path; bulged .10 of the width; three soft
 // lengthwise folds .10 of the width deep near the knot, gone after a third of the way; a loop
@@ -119,7 +121,7 @@ export function TURNED(points, { sides = 72, rows = 96, rib = null, edge = null,
 export function RIBBON(path, width, tilt, { kind = "loop", steps = 72, across = 8 } = {}) {
   const curve = new THREE.CatmullRomCurve3(path.map(([x, y, z]) => V(x, y, z)), false, "centripetal", 0.5);
   const w0 = V(0, -Math.sin(tilt), Math.cos(tilt));
-  const pos = [], nor = [], uv = [], ix = [];
+  const pos = [], uv = [], ix = [];
   const P = new THREE.Vector3(), T = new THREE.Vector3(), W = new THREE.Vector3(), N = new THREE.Vector3();
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
@@ -133,17 +135,24 @@ export function RIBBON(path, width, tilt, { kind = "loop", steps = 72, across = 
     if (kind === "loop") share = 0.38 + 0.62 * Math.pow(Math.sin(Math.PI * t), 0.55);
     else share = t < 2 / 3 ? 0.42 + 0.58 * (t / (2 / 3)) : 1;
     const half = (width * share) / 2;
-    // three soft lengthwise folds near the knot, gone after a third of the way
-    const fold = 0.10 * width * Math.max(0, 1 - t * 3);
+    // three soft lengthwise folds .10 of the width deep: near BOTH ends of a loop (both ends are
+    // the knot), near the start of a tail; gone after a third of the way
+    const e = Math.min(t, 1 - t);
+    const fold = 0.10 * width * (kind === "loop" ? Math.max(0, 1 - e * 3) : Math.max(0, 1 - t * 3));
     for (let j = 0; j <= across; j++) {
       const s = (j / across) * 2 - 1;
-      // a bulge of .10 of the width across, the folds rippling it, the tail's notch pulling the
-      // middle of its last fifth back along the path
+      // the arch across the width (.10 of the width at the middle), the folds rippling it, the
+      // tail's notch pulling the middle of its last fifth back along the path
       const bulge = 0.10 * width * (1 - s * s) + fold * Math.sin(3 * Math.PI * ((s + 1) / 2));
       let back = 0;
       if (kind === "tail" && t > 0.8) back = 0.55 * width * ((t - 0.8) / 0.2) * (1 - Math.abs(s));
-      pos.push(P.x + W.x * s * half - T.x * back, P.y + W.y * s * half - T.y * back, P.z + W.z * s * half - T.z * back);
-      nor.push(N.x, N.y, N.z);
+      // the bulge stands proud along N (Claude s360: it was computed and never used - every ribbon
+      // was a flat strip of paper), so the ribbon is a soft band
+      pos.push(
+        P.x + W.x * s * half + N.x * bulge - T.x * back,
+        P.y + W.y * s * half + N.y * bulge - T.y * back,
+        P.z + W.z * s * half + N.z * bulge - T.z * back,
+      );
       uv.push(t, j / across);
     }
   }
@@ -154,9 +163,10 @@ export function RIBBON(path, width, tilt, { kind = "loop", steps = 72, across = 
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(ix);
+  // the normals come from the finished surface (arch and folds included), not from the flat N
+  g.computeVertexNormals();
   return g;
 }
 

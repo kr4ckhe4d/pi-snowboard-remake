@@ -6784,3 +6784,9 @@ wider than the task's latitudes predict because the pass-by camera height is not
 there (no gated box at f163; the gated f135-150 frames pass and f144's sheet was accepted in
 s357); the cap flutes now shade with the TURNED normal fix; the remake reads darker than the
 original's sun-lit ball, colour gate 7.1 passes.
+- s360 T76 partial: Claude's two kit fixes landed (RIBBON bulge along N + normals from the
+  finished surface + folds at both loop ends; TURNED note: 8 sides per rib). Bell and wreath
+  rebuilt to the T76 numbers; near/far are two inner groups per model and main.js switches the
+  direct children (the map-things child-reset at main.js ~1787 had to skip them via
+  userData.nearFar, or it re-showed the far variant every frame). House + stocking cuff + all
+  shot tracks still on the old numbers: check NOT run since the model swap.
