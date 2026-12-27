@@ -6538,3 +6538,35 @@ Rubric for S01-S06 scored >=4 on every line; scores written in the handoff.
 - T73 PART 10: hemAt grows a third column a (degrees); unifyRider reads hemXY[2] and moves the
   head 1.15 d tan a and the hem 0.15 d tan a AWAY from the camera, d = hem-to-head distance in
   the picture plane (the gate's hw units x the head width).
+
+## s348 (T73 parts 2-10, partial)
+- PART 2 typed (pose.js 17 head rows, hemtrack rows + the third angle column a + hemAt now
+  returns [dx, dy, a] with a lerped and 0 where no row gives one; riderdata HANDS_S10 key 330).
+- PART 3 typed (HEM first four points; the roll wears hoodRollMat = hoodMat.clone() made BEFORE
+  shadeFill - r187 Material.copy deep-copies userData (three.core.js:22349), so the clone carries
+  fillT/fillCol and shadeFill fills it separately; main.js must save its t73 base too).
+  stretchBack = the CONTINUOUS variant anchored at the plane: z' = -0.005 + (z + 0.005) * 1.22
+  for head-local z < -0.005 (a plain z*1.22 would leave a 0.0011 crack at the plane); applied to
+  the ball (off = ballC.z), the cloth ribbon and the seam (off 0), normals recomputed. The roll
+  and the face lie wholly in front of the plane - untouched.
+- PART 4 (NOT yet coded) interpretation: A is PER-POINT - for each ring direction the cosines are
+  read against the body's front (+z of body) and the face direction (head's +z), A = 50deg +
+  5*min(0, cosBF) - 22*max(0, cosFF)^2, computed in one correction pass from a base-angle (50deg)
+  direction estimate; flap row at A + 10deg and radius .150, upper ring at A and .171, both
+  inside the .175 ball; the ring's azimuth 0 = the body's front projected perpendicular to the
+  axis (e1), e2 = axis x e1, so the tube does not twist; axis = ball middle -> lower-ring middle
+  (the centroid of the 32 lower points); first control point .35 L down (world down), the second
+  control point and the front draw-in masks as they are.
+- PART 5 (NOT yet coded) interpretations: the muzzle's relief-loop frame offset (y - 0.08) becomes
+  -0.074 TOO - it is the same head-space frame as muzCanvas's hy offset (the handoff names the
+  position and the canvas offset; the relief must agree or the painted T leaves the carved one);
+  the T numbers are the task's (bar cy -.034 half .0265 x .0060, stem cy -.072 half .0052 x .038);
+  inside [.90 .87 .88], edge width .0028 with the edge factors as they are. Eyes: rounded-bar
+  ExtrudeGeometry (Shape rounded rect hx .0205 hy .0082 r .0022, depth .005 centred), rotation.y
+  = s*.50 then rotation.z = s*.21 (default XYZ Euler; the order cross-term at these angles is
+  negligible), MeshBasicMaterial #4a3e40 transparent opacity 1, renderOrder 2 (the lens is
+  renderOrder 0, depthWrite false) - the arches too, positions unchanged. "receive no cast
+  shadows": face.userData.noRecv = true + muzzle too, and main.js's init shadow loop (which runs
+  AFTER makeCapybara and would overwrite receiveShadow) must honour userData.noRecv.
+- PART 6 (NOT yet coded): the face's painted visor line (VSH) must be rebuilt from the NEW VLO
+  table reversed (the line follows the new lower outline, shifted 0.013 down as now).

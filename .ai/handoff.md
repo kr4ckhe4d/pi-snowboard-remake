@@ -1,124 +1,125 @@
 # Handoff
 
-## Current state (session 347 end)
+## Current state (session 348 end)
 
-**T73 is [~] PARTIAL (s347): PART 1 of 10 landed. Only src/headcalm.js changed.**
-Baseline confirmed at session start: out/check-t73-s347-base.log = 69 PASS / 0 FAIL exit 0
-(code 6c07ff0 + this session's two commits; working tree clean at handoff).
+**T73 is [~] PARTIAL (s348): PARTS 1-3 DONE, PART 8 half done. Parts 4-7, 9, 10 and ALL main.js
+drivers NOT started. NO full check run this session (page seeks clean at f162/204/345/354/450).**
+Baseline (unchanged, still the reference): out/check-t73-s347-base.log = 69 PASS / 0 FAIL exit 0.
 
-What happened (s347):
-- Read handoff, project.md, tasks.md (T73/T74 in full), reference/README.md; read in full:
-  src/models/capybara.js (1890 lines), src/headcalm.js, src/pose.js, src/hemtrack.js,
-  src/riderdata.js, src/shadefill.js, and main.js applyLight (~113) / rimGlow+applyGlow (~916) /
-  applyShot (~980, rider block ~1210-1470) / the init shadeFill loop (~704); the gate probes in
-  tools/film.mjs (CLOTH/REACH/BUILD/GOGGLES/OUT/JOINED/HANDS/HEM, LIMIT line 42).
-- **PART 1 DONE**: out/t73-calm.mjs transformed src/headcalm.js - the 56 task rows typed verbatim
-  (3-decimal values are fine: a quaternion's rotation is scale-invariant). 3 new anchors
-  (45 262 330), 53 replaced, 113 rows total, every other row kept verbatim. Page seeks clean
-  (eval ready=true at t 6.8). NO full check run since (data-only change, low risk; run it next
-  session before/while building).
-- All other parts: NOTHING changed yet. The complete spec readings decided this session are in
-  .ai/decisions.md (s347) - read them before coding.
+What landed this session (committed, working tree clean at handoff):
+- **PART 2 (data, done):** src/pose.js - the 17 head rows' cols 1-3 typed (21 162 192 204 211 339
+  342 345 399 405 414 426 444 471 477 483 498; every other col untouched). src/hemtrack.js -
+  rows 204 -.39 .87 | 211 -.15 .93 | 240 .08 1.05 (new) | 291 .55 .385 | 300 .24 1.03 | 330 -.11
+  1.04 (new); the third column a on rows 350-358 (18 22 36 46 48 42 14 10); hemAt returns
+  [dx, dy, a], a lerped, 0 where no row gives one. src/riderdata.js - HANDS_S10 key 330
+  [126,605],[345,650],[252,551],161 inserted between 327 and 333.
+- **PART 3 (hood, done):** HEM roll first four points typed ([0,.137,.099,.0180] etc.); the roll
+  mesh wears hoodRollMat (= hoodMat.clone(), made before shadeFill so it is filled separately -
+  r187 Material.copy deep-copies userData); stretchBack(geo, off) = z' = -0.005 + (z+0.005)*1.22
+  for head-local z < -0.005, applied to the hood ball (off = ballC.z), the cloth ribbon and the
+  seam (off 0), computeVertexNormals after. The roll/face are wholly in front - untouched.
+- **PART 8 (half):** C.hood #272c62, C.jacket #1c2156, C.face #865b56; jacketMat/hoodMat/neckMat
+  are MeshPhysicalMaterial with specularIntensity 0.3 and fillCol #4d4f76 (fillT .030 stays);
+  the collar is hoodMat now (hoodMat's definition was MOVED up next to jacketMat - the collar at
+  ~line 714 needs it); the hem cap is liningMat #24100f rough .95 radius .147 (own material, NO
+  factor). STILL OF PART 8: sleeves/mittens/thumbs/wrist rings move to jacketMat (jacketDark
+  unused); S02 verbatim (jacketMat.color #242955 + emissive #34394e x .45 + reflections 1 - the
+  base moved so S02 must set the colour explicitly); per-shot factors on colour AND fill in
+  applyLight; the t73 bases saved ONCE after the shadeFill loop.
+- Nothing else changed. The eyes are still the old capsules; the neck tube is still the old math;
+  the goggles are still the old tables; the ears/tuft/headphones and the arms are untouched.
 
-## NEXT STEP (session 348) - implement T73 parts 2-10, then look, then check
+## NEXT STEP (session 349) - T73 parts 4-10 + drivers, in this order
 
 Numbers are TYPED in .ai/tasks.md under T73 (grep -n "T73 The rider" .ai/tasks.md and read the
-block; the 56 CALM rows are already in). "The numbers belong together: in between, single checks
-may fail; put in the remaining parts first instead of bending a number." Do ALL parts before
-judging a check. Order (from the s346 handoff, still the plan):
+block). Interpretations decided this session are in .ai/decisions.md s348 - READ THEM FIRST (the
+neck's per-point A, the muzzle frame offset, the eyes' material/rotation, VSH from the new VLO,
+noRecv). "The numbers belong together: in between, single checks may fail; put in the remaining
+parts first instead of bending a number." Do ALL parts before judging a check.
 
-1. **Data tables:**
-   - PART 2: src/pose.js - ONLY columns headX headY headScale (cols 1,2,3) of rows
-     21 162 192 204 211 339 342 345 399 405 414 426 444 471 477 483 498 (all rows exist; e.g.
-     "21 304 552 324" = frame 21, headX 304, headY 552, headScale 324). Do not touch other cols.
-     src/hemtrack.js HEM: 204 -.39 .87 | 211 -.15 .93 | 240 .08 1.05 (NEW row) | 291 .55 .385 |
-     300 .24 1.03 | 330 -.11 1.04 (NEW row); plus PART 10's third column a (degrees):
-     350 18 | 351 22 | 352 36 | 353 46 | 354 48 | 356 42 | 357 14 | 358 10, others 0.
-     Extend hemAt to return [dx, dy, a] (a lerped like dx/dy, 0 where no row gives one);
-     main.js passes it to unifyRider as hemXY; unifyRider must read hemXY[2] (undefined-safe).
-   - PART 9 tail: src/riderdata.js HANDS_S10 gets key 330 [126,605],[345,650],[252,551],161
-     (insert between 327 and 333; row format [frame, handL|null, handR, headCentre, headWidth]).
-2. **capybara.js geometry/materials** (parts 3-10; decisions.md s347 has the spec readings):
-   - PART 3 hood: HEM roll table first four points [0 .137 .099 .0180 | .058 .128 .097 .0180 |
-     .107 .098 .088 .0175 | .143 .047 .078 .0170], rest as is; everything of the hood behind
-     z -.005 stretched backwards x1.22 (new normals); the roll gets its OWN material clone of
-     hoodMat (same cloth incl. fill userData) for PART 6's hood-roll light - store it (return as
-     e.g. hoodRollMat) so main.js can drive its emission.
-   - PART 4 updateNeckTube rewrite: axis from hood-ball middle (0,.005,-.03+HEAD_LIFT) to the
-     lower ring's middle (not straight down); upper ring at .171 from the ball middle at angle
-     A = 50deg + 5 x min(0, cos to body front) - 22 x (cos to face direction, not below 0)^2;
-     flap row 10 deg further out at .150 so both lie INSIDE the ball; lower ring half axes
-     .150 (.012 less in front) across, .129 (.016 less in front) deep; first control point at
-     .35 of the length (now .5); crease in the shade: vertex colours by row flap->shoulder
-     .42 .42 .50 .62 .75 .87 .95 1 1 1 (neck tube needs a color attribute now).
-   - PART 5 face: skin #865b56 (C.face), muzzle (70,42,41) (MZ base), muzzle middle y -.074
-     (position and the muzCanvas hy offset -0.074), face and muzzle receive no cast shadows
-     (receiveShadow=false on those meshes); T bar half .0265 x .0060, stem .0052 x .038 middle
-     -.072 (rbox calls + muzCanvas), inside x (.90 .87 .88) edge .0028 as is; EYES = flat dark
-     bars half .0205 x .0082 corners .0022 depth .005 at (.090,.034,.1535) turned .50 rad y
-     (outer end back) then .21 rad outer-end-up, #4a3e40 MeshBasicMaterial TRANSPARENT opacity 1
-     renderOrder above the lens, no fill; arches likewise after the lens; BROW shade per-frame:
-     cache per-vertex wb (brow mask sm(-0.02,0.08,hy)) and ws (visor line) at build, rewrite the
-     colour attribute per frame from main.js: [(1-.86 s wb)(1-.42 ws), (1-.89 s wb)(1-.42 ws),
-     (1-.82 s wb)(1-.42 ws)]; expose faceGeo/mask arrays (return or userData).
-   - PART 6 goggles: VZ x-denominator .185 (z = .2 sqrt(1-(x/.185)^2)+.004); new VUP/VLO tables
-     (task verbatim, outer x now .151); strap from (.145,.042,.112); glass #9095b2->#9a9cbc,
-     alpha .105+.18 x (x/.151); rim tube radius .0018, opacity .5 to f205 / .8 from f222
-     (smoothstep between, per frame); SECOND additive tube .0034 (separate mesh under headIn,
-     NOT a child of the rim; MeshBasicMaterial additive depthWrite false; ONLY the material in
-     userData/returned): colour = k(1-.75c), k(.88+.32c), k(1.08+.10c)(1-.25g) from the k/c/g
-     table (linear interp); hood-roll emission (.022,.082,.072) x the 440-488 table ADDED to the
-     roll material's fillEm x f_hood.
-   - PART 7 ears/tuft/headphones: ear = GROUP at (.126,.137,-.012) rot.x -.3 (mirror x): ball
-     .0265 scale.z .5 at z -.010, ring (torus) .0235 tube .0088 at z 0, flat ball .0190
-     scale.z .25 at z .002 #1d0c0b; tuft TWO sprouts: (-.019,.190,-.030) rot +.80 r .0150
-     l .013 and (.018,.193,-.032) rot -.66 r .0138 l .021 (capsule radius/length); ears+tuft
-     #765650 rough .8 ONE shared material, per-frame darkened: linear x (k^.8, k, k) from the k
-     table (linear interp); headphones z +.007 (shell/disc/ring), disc #cfc6c2.
-   - PART 8 cloth: C.jacket #1c2156, C.hood #272c62, neck #171948; jacketMat/hoodMat/neckMat +
-     collar become MeshPhysicalMaterial (specularIntensity .3 - only effective on physical in
-     r187), fillCol #4d4f76 (fillT .030 stays); sleeves, mittens, thumbs, wrist rings MOVE to
-     jacketMat (jacketDark unused); per-shot factors [jacket,hood,dark] on colour AND fill
-     (fillEm x f) per frame in applyLight from bases saved after shadeFill; S02 verbatim
-     (#242955 incl. jacketMat.color, emissive #34394e x .45, reflections 1); lining cap =
-     hemCap radius .147 #24100f rough .95 own material, NO factor.
-   - PART 9 arms: shoulder y .438 (arm group position), x = .156 - .036 side - .036 hidden
-     (side = +-1; hidden = the hidden-mitten share); shoulder ball .066 28x20; sleeve radius
-     table .049@-.232 .051@-.202 .054@-.172 .058@-.110 .061@-.05 .060@0, 28 segments; TWO folds
-     at -.134/-.174 tube .0062 ring radius .0045 less than sleeve; white stripes -.072/-.0955;
-     wrist ring .0450 tube .0070 at -.215; mitten ball .052 at -.254, thumb .0215 at
-     (.038,-.242,.024); ARM_REACH .257 (export - aimHands uses it); HIDDEN MITTENS: hidden = 1
-     where a mitten is null in HANDS (up to f510), 0 where shown, smooth between (linear over
-     the key gap); arm direction goes over by that share to .80 down along the body and .60
-     away from the camera; arm shrinks to 1 - .22 x hidden. (Implement hidden share where the
-     arm aim/pose happens - main.js after handsAt, or in aimHands; keep it pure from tf.)
-   - PART 10 jacket shear: shift every jacket point along the chest direction (+z of body) by
-     (height above y .195) x lean, lean = -.03 + .115 x side at the head's middle height;
-     side = 0 up to |sin(chest angle)| .5 smoothly to 1 at .95 (chest angle from chestAt / the
-     body's turn vs camera); neck lower ring + axis go along. BIG AIR: hemtrack third column a;
-     head moves 1.15 x d x tan a away from camera, hem .15 x d x tan a, d = hem-to-head distance
-     in the picture plane (apply in unifyRider where hemXY is used).
-3. **main.js per-frame drivers** (all pure functions of tf; put where the existing per-shot
-   material writes live): cloth factors + lining in applyLight (~113, replace the S02/else block
+1. **PART 4 neck (capybara.js):** neckGeo gets a color attribute - 10 rows x 32, the row values
+   .42 .42 .50 .62 .75 .87 .95 1 1 1 (flap to shoulder); neckMat.vertexColors = true. Rewrite
+   updateNeckTube per decisions s348: axis from the ball middle (0,.005,-.03+HEAD_LIFT in head
+   space, via head.matrixWorld) to the lower ring's middle (centroid of the 32 lower points);
+   lower ring half axes .150 (.012 less in front via the existing frL mask) across and .129 (.016
+   less in front) deep at (sa*, HIP_Y + 0.147*ts.y, ca*) * body.matrixWorld; upper ring .171 from
+   the ball middle at angle A (per point, one correction pass from a 50deg estimate; bf = body +z
+   world, ff = head +z world); flap row A+10deg at .150; both rings' azimuth 0 = e1 (body front
+   projected perpendicular to the axis), e2 = axis x e1; rows 2-8 cubic as now but the FIRST
+   control point at .35 L (was .5) down world-down, the second control point and the front
+   draw-in (.012 - .030*frC, -0.055 down) as now; world->body via _ni for every row. Need a few
+   more module temporaries (_n7.._n10) and the head's world quaternion for ff.
+2. **PART 5 face (capybara.js + main.js):** MZ = [0x46, 0x2a, 0x29] (70,42,41); the T rbox calls
+   (BOTH the muzGeo relief loop and muzCanvas): bar (0,-0.034, 0.0265, 0.0060), stem
+   (0,-0.072, 0.0052, 0.038); the relief loop's frame offset y - 0.08 -> y - 0.074 AND muzCanvas's
+   hy offset -0.08 -> -0.074; muzzle.position (0,-0.074,0.15); painted floor [.90,.87,.88], edge
+   width .0028 (edge factors as is). Brow: cache per-vertex wb = sm(-0.02,0.08,hy) and ws (the
+   visor line distance mask, VSH = the NEW VLO reversed - do this with PART 6's tables) at build,
+   store on faceGeo.userData { wb, ws }, initial colour at strength 1; main.js rewrites the colour
+   attribute per frame: [(1-.86 s wb)(1-.42 ws), (1-.89 s wb)(1-.42 ws), (1-.82 s wb)(1-.42 ws)]
+   with s from the brow table (typed near the top of main.js, linear between keys, clamped - the
+   table is in the task text). Eyes: flat rounded bars per decisions s348 (ExtrudeGeometry rounded
+   rect, #4a3e40 MeshBasicMaterial transparent opacity 1, renderOrder 2, rotation.y = s*.50,
+   rotation.z = s*.21, at (s*.090,.034,.1535)); the arches get the same material + renderOrder 2;
+   face.userData.noRecv = muzzle.userData.noRecv = true AND main.js's init shadow loop honours
+   userData.noRecv (o.receiveShadow = o.userData.noRecv !== true).
+3. **PART 6 goggles (capybara.js):** VZ denominator .185; new VUP [[0,.071],[.042,.076],[.088,.092],
+   [.115,.095],[.139,.080],[.151,.046]] and VLO [[0,.029],[.033,.020],[.065,-.003],[.097,-.018],
+   [.126,-.012],[.146,.012],[.151,.046]]; the strap curve starts at (.145,.042,.112); glass
+   #9095b2 middle to #9a9cbc outside, alpha .105 + .18*(x/.151); rim tube radius .0018; the rim's
+   opacity .5 to f205 / .8 from f222 (smoothstep between, per frame in main.js); the SECOND
+   additive tube radius .0034 as a SEPARATE mesh under headIn (NOT a child of the rim - the
+   GOGGLES probe traverses userData.goggles) with a MeshBasicMaterial additive depthWrite false
+   whose colour = k(1-.75c), k(.88+.32c), k(1.08+.10c)(1-.25g) from the k/c/g table (linear
+   interp, clamped) - keep ONLY that material in userData/returned; the hood-roll emission
+   (.022,.082,.072) x the 440-488 table ADDED to hoodRollMat's fillEm x f_hood per frame.
+   ALSO: VSH (the face's painted visor line) = the new VLO reversed, shifted 0.013 down as now.
+4. **PART 7 ears/tuft/headphones (capybara.js):** ear = GROUP at (s*.126,.137,-.012) rot.x -.3
+   (mirror x): ball .0265 scale.z .5 at z -.010, torus ring .0235 tube .0088 at z 0, flat ball
+   .0190 scale.z .25 at z .002 #1d0c0b; tuft TWO sprouts (-.019,.190,-.030) rot +.80 r .0150
+   l .013 and (.018,.193,-.032) rot -.66 r .0138 l .021 (capsule radius/length); ears+tuft
+   #765650 rough .8 ONE shared material, darkened per frame: linear x (k^.8, k, k) from the k
+   table (linear interp); headphones z +.007 (shell/disc/ring), disc #cfc6c2.
+5. **PART 8 rest:** sleeves, mittens, thumbs, wrist rings -> jacketMat; in applyLight S02 sets
+   jacketMat.color #242955 explicitly (the base moved) + emissive #34394e x .45 (verbatim,
+   reflections 1); the per-shot factors [jacket, hood, dark] on colour AND fill (fillEm x f) of
+   jacketMat/hoodMat/neckMat (+ the roll clone follows f_hood) per frame from bases saved ONCE
+   after the shadeFill loop (~line 704): userData.t73 = { color, fillEm } for all four.
+6. **PART 9 arms (capybara.js):** shoulder y .438 (arm group position), x = s*(.156 - .036 -
+   hiddenShare*.036)... NO: x = .156 - .036*side - .036*hidden (side = +-1; hidden = the
+   hidden-mitten share, 0..1); shoulder ball .066 28x20 segments; sleeve radius table .049@-.232
+   .051@-.202 .054@-.172 .058@-.110 .061@-.05 .060@0, 28 segments; TWO folds at -.134/-.174,
+   tube .0062, ring radius .0045 less than the sleeve; white stripes -.072/-.0955; wrist ring
+   .0450 tube .0070 at -.215; mitten ball .052 at -.254; thumb .0215 at (s*.038,-.242,.024);
+   ARM_REACH .257 (exported - aimHands reads it); HIDDEN MITTENS: hidden = 1 where a mitten is
+   null in HANDS (up to f510), 0 where shown, linear over the key gap (compute per frame in
+   main.js from handsAt's raw table or a small exported helper); the arm's direction goes over by
+   that share to .80 down along the body and .60 away from the camera; the arm shrinks to
+   1 - .22*hidden. (Implement where the arm aim happens - main.js after handsAt, or aimHands;
+   keep it pure from tf.)
+7. **PART 10 (capybara.js unifyRider + main.js):** the jacket shear - shift every jacket point
+   along the chest direction (body +z) by (height above y .195)*lean, lean = -.03 + .115*side at
+   the head's middle height; side = 0 up to |sin(chest angle)| .5, smoothly (smoothstep) to 1 at
+   .95; the chest angle = the chestDeg unifyRider already receives (main.js must PASS it - it
+   does: chestAt(mod.id, tf)); the neck's lower ring + axis go along (updateNeckTube reads the
+   same lean). A shear group inside torso (matrixAutoUpdate false, matrix composed per frame) is
+   the clean way - the head must NOT shear. BIG AIR: unifyRider reads hemXY[2] (a, degrees,
+   undefined-safe): d = hw*hypot(dx,dy) (the hem-to-head distance in the picture plane), the head
+   moves 1.15*d*tan(a) and the hem 0.15*d*tan(a) AWAY from the camera (along the line of sight,
+   the already-computed d direction) - the screen places do not move, the axis tilts away.
+8. **main.js per-frame drivers** (all pure functions of tf; put where the existing per-shot
+   material writes live): cloth factors + lining (applyLight ~113, replace the S02/else block
    with the factor machinery, keep S02 verbatim); brow strength; goggle k/c/g + rim opacity +
-   hood-roll emission + ear/tuft k in applyGlow (~938) or applyShot; hidden-mitten share; the
-   per-shot tables typed as consts near the top. Save material bases ONCE after the shadeFill
-   loop (~line 704): userData.t73 = {color, fillEm} for jacketMat/hoodMat/neckMat (+ roll clone).
-4. **Look (required by done-when):** `compare f162 f192 f204 f211 f249 f309 f345 f450 f501`
-   and `compare f354` (or stills at 3x) beside the original - heads look the same way with the
-   same outline, hood ball stands off the shoulders with a soft dark crease, f354 leaning away
-   with arm up. Fix what the eyes find; do NOT bend a typed number for one frame.
-5. **Full check** (timeout 240-400, write out/check-t73-s348.log): everything the baseline
-   (out/check-t73-s347-base.log, 69 PASS) passed must still pass. Expect cloth to move toward
-   the targets (per-shot jacket medians must come within 3-6 of the task's targets; the gate
-   itself only checks OVERALL Lab median <= 13 + S02 <= 7). If cloth/boots FAIL after a faithful
-   implementation, the per-channel factor reading is the fallback (decisions.md s346/s347).
-
-Harness from s346 (still on disk, out/): out/t73-pos.json (fresh CLOTH probe positions for the
-19 cloth frames), out/t73-sample.js (seek+sample eval), scripts/t15n2-cloth.py reads
-out/t73-pos.json + shots/still/. The 19 stills in shots/still/ are BASELINE code - re-render
-before reusing. BOOT points in check.json are NOISY (land on snow/board) - do not trust
-single-frame boot medians; T74 boots verified by eye at 3x.
+   hood-roll emission + ear/tuft k in applyGlow (~938) or applyShot; hidden-mitten share.
+9. **Look (required by done-when):** `compare f162 f192 f204 f211 f249 f309 f345 f450 f501` and
+   `compare f354` (or stills at 3x) beside the original - heads look the same way with the same
+   outline, hood ball stands off the shoulders with a soft dark crease, f354 leaning away with
+   arm up. Fix what the eyes find; do NOT bend a typed number for one frame.
+10. **Full check** (timeout 240-400, write out/check-t73-s348b.log): everything the baseline
+    (out/check-t73-s347-base.log, 69 PASS) passed must still pass. Expect cloth to move toward
+    the targets (per-shot jacket medians within 3-6 of the task's targets; the gate only checks
+    OVERALL Lab median <= 13 + S02 <= 7). If cloth/boots FAIL after a faithful implementation,
+    the per-channel factor reading is the fallback (decisions.md s346/s347).
 
 Then T74 (same file, boots/trousers/board/leap/stocking), then T21, T47, T22.
 
@@ -128,8 +129,8 @@ Then T74 (same file, boots/trousers/board/leap/stocking), then T21, T47, T22.
   reasons in git history (c8e2205); S02 under-lit rider fixed with a scoped fill/sky/amb lift.
 - S07: capybara 4. things 4. snow/landscape 4. light/colour 4. motion 4. effects 4.
 - S08: capybara 4. things 4. snow 4. light/colour 4. motion 4. effects 4.
-- S09: capybara 4. things 4 (snowman stubbier, banner ~65 px low). snow 4. light/colour 4. motion 4.
-  effects 4.
+- S09: capybara 4. things 4 (snowman stubbier, banner ~65 px low). snow 4. light/colour 4.
+  motion 4. effects 4.
 - S10: capybara 4 (354 raised arm shorter than our reach, 348 lens hides from the side). things 4.
   snow 4. light/colour 4. motion 4. effects 4.
 - S11: capybara 4. things 4. snow 4. light/colour 4. motion 4. effects 4.
@@ -137,15 +138,24 @@ Then T74 (same file, boots/trousers/board/leap/stocking), then T21, T47, T22.
 ## Verification state
 
 - Baseline: out/check-t73-s347-base.log = 69 PASS / 0 FAIL exit 0 (same as out/check-t72-s345-base.log).
-- s347 changed src/headcalm.js only (data); page seeks clean; NO full check since - run one early
-  next session if in doubt, but the priority is parts 2-10 (single checks may fail in between).
+- s347 changed src/headcalm.js only (data). s348 changed pose.js/hemtrack.js/riderdata.js (data)
+  + capybara.js (parts 3, 8-half); page seeks clean at f162/204/345/354/450 (eval, samples 1);
+  NO full check since - single checks may fail in between until all parts are in.
 
 ## Carry-forward gotchas (still apply)
 
-- **s347: T73 spec readings for parts 2-10 are in decisions.md s347 (physical materials for
-  specularIntensity, glow tube separate from the rim mesh + material-only in userData, eyes
-  transparent+renderOrder to draw after the lens, brow per-vertex masks, hemAt third column,
-  collar on hoodMat, lining cap unfactored). PART 1's CALM rows are typed; do not re-do.**
+- **s348: the collar is hoodMat now and hoodMat's definition moved UP next to jacketMat (the
+  collar at ~line 714 needs it) - do not move it back down. hoodRollMat exists (clone of hoodMat,
+  pre-shadeFill); main.js must save its t73 base and drive its emission (PART 6). stretchBack is
+  the CONTINUOUS variant anchored at z=-0.005. hemCap is liningMat #24100f radius .147 (no
+  factor). The hood ball's back is 1.22 stretched - the head box is ~0.04 deeper in z; the pose
+  headScale table (PART 2) carries 17 frames, the others were tried by Claude and passed.**
+- **s348: PART 4's A is per-point (decisions s348); the muzzle relief frame offset becomes -0.074
+  too; eyes = transparent MeshBasicMaterial + renderOrder 2 (the lens is depthWrite false,
+  renderOrder 0); face/muzzle need userData.noRecv honoured by main.js's init shadow loop (it runs
+  AFTER makeCapybara and would overwrite receiveShadow). VSH (face visor line) = new VLO reversed.**
+- **s347: T73 spec readings for parts 2-10 are in decisions.md s347 + s348. PART 1's CALM rows are
+  typed; do not re-do.**
 - **s346: T73 factors = per-material scalar on colour AND fill (decisions.md); "dark #171948"
   = neck tube cloth; mittens/thumbs/wrist rings move to the jacket's cloth; S02 untouched.
   Boot CLOTH points in check.json are noisy (snow/board) - verify T74 boots by eye at 3x.**
@@ -220,6 +230,7 @@ Then T74 (same file, boots/trousers/board/leap/stocking), then T21, T47, T22.
   `check` authoritative ~2 min, timeout 240-400, write out/check-*.log.
 - Cloth-gate replica: scripts/t15n2-cloth.py (reads out/t73-pos.json + shots/still/);
   out/t69b-pct.py, out/t72/crop4x.py as before. out/t73-calm.mjs = the PART 1 transformer (done).
+  The 19 stills in shots/still/ are BASELINE code - re-render before reusing.
 - reference/keys.json is ONE huge line - never grep raw; use python json. shots/ and
   reference/frames/ are NOT in git; compare sheets on disk can be stale - check mtimes.
 

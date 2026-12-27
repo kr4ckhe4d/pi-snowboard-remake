@@ -23,7 +23,7 @@ const C = {
   // original's hood reads a light blue where the remake read dark indigo); the jacket keeps the
   // old value (cloth gate) and the skin hood median has ~9 Lab of headroom under 12
   // T61: the skin to the task's #8e6863 (was #7a514c, too dark and too red beside the original)
-  hood: "#2e3362", jacket: "#242955", jacketDark: "#262440", face: "#8e6863", muzzle: "#523430",
+  hood: "#272c62", jacket: "#1c2156", jacketDark: "#262440", face: "#865b56", muzzle: "#523430",
   // T29: sun.shadow.intensity 0.5 (soft gate) lifted the rider's self-shadowed lower legs; the
   // cream trouser rendered #d7ccc3 vs the original's grey-pink #a49393 (21 apart). Render tracks
   // albedo x~0.90 in sRGB, so the cream was pulled to a grey-pink that renders ~#bda8a2 (8.8 apart).
@@ -376,12 +376,26 @@ export function makeCapybara() {
   body.position.y = 0.07;
   root.add(body);
 
-  const jacketMat = mat(C.jacket, 0.8);
+  const jacketMat = new THREE.MeshPhysicalMaterial({ color: C.jacket, roughness: 0.8 });
+  // T73 PART 8: jacket, hood and neck are one cloth with reflections .3 (specularIntensity only
+  // takes effect on a physical material in r187) and the fill's own colour #4d4f76
+  jacketMat.specularIntensity = 0.3;
   // T15p: the jacket is the same navy as the hood and carries a lower fill of its own (0.02 vs
   // the global 0.035): the shade fill lifted the old #2e2c48 to a #4f4075 read against the
   // original's #2c2f6e, and a darker albedo alone changes little under the fill
   jacketMat.userData.fillT = 0.030;
-  jacketMat.userData.fillCol = "#46466c";
+  jacketMat.userData.fillCol = "#4d4f76";
+  // T73 PART 3/8: the hood's cloth lives up here too - the collar (below) and the hood roll both
+  // wear it; the roll gets its OWN clone of it so the goggle light of PART 6 can drive the roll's
+  // emission alone. Both are filled separately by shadeFill at init (a clone carries the fill's
+  // userData but not its fillDone).
+  const hoodMat = new THREE.MeshPhysicalMaterial({ color: C.hood, roughness: 0.85 });
+  hoodMat.side = THREE.DoubleSide;
+  hoodMat.specularIntensity = 0.3;
+  // T60: jacket, hood and neck tube are one cloth - the same shade fill on all three
+  hoodMat.userData.fillT = 0.030;
+  hoodMat.userData.fillCol = "#4d4f76";
+  const hoodRollMat = hoodMat.clone();
   const pantsMat = mat(C.pants, 0.9);
   pantsMat.clippingPlanes = [trouserClipPlane];
   pantsMat.clipShadows = true;
@@ -694,8 +708,10 @@ export function makeCapybara() {
   hem.scale.set(1.0, 0.86, 1.0);
   body.add(hem);
   // T18g: the hem is closed all round - a rounded band closing the lathe's bottom so the trousers
-  // cannot burst through the front as a white bag (f126); the two legs come out below it
-  const hemCap = new THREE.Mesh(new THREE.SphereGeometry(0.150, 20, 12), jacketMat);
+  // cannot burst through the front as a white bag (f126); the two legs come out below it.
+  // T73 PART 8: inside the jacket's lower end one sees the dark lining - its own material, no factor
+  const liningMat = mat("#24100f", 0.95);
+  const hemCap = new THREE.Mesh(new THREE.SphereGeometry(0.147, 20, 12), liningMat);
   hemCap.scale.set(1, 0.16, 0.86);
   hemCap.position.y = 0.194;
   body.add(hemCap);
@@ -705,7 +721,8 @@ export function makeCapybara() {
   hemMark.position.set(0, 0.195, 0);
   body.add(hemMark);
   body.userData.hem = hemMark;
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 8, 20), mat(C.hood, 0.85));
+  // T73 PART 8: the collar is the hood's cloth now (it carries the hood's per-shot factor)
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 8, 20), hoodMat);
   collar.rotation.x = Math.PI / 2;
   // T15w2: the collar sat AT the chin - from a high camera its ring (z +-0.107) crossed the
   // lower head box in front of the muzzle (the portrait's indigo cells). It hangs below the chin
@@ -901,10 +918,12 @@ export function makeCapybara() {
     }
     neckGeo.setIndex(idx);
   }
-  const neckMat = new THREE.MeshStandardMaterial({ color: C.jacket, roughness: 0.85, side: THREE.DoubleSide });
+  const neckMat = new THREE.MeshPhysicalMaterial({ color: C.jacket, roughness: 0.85, side: THREE.DoubleSide });
+  // T73 PART 8: the neck cloth takes the jacket's tone, reflections .3 and the fill's colour
+  neckMat.specularIntensity = 0.3;
   // T60: one cloth with the jacket and the hood
   neckMat.userData.fillT = 0.030;
-  neckMat.userData.fillCol = "#46466c";
+  neckMat.userData.fillCol = "#4d4f76";
   const neckTube = new THREE.Mesh(neckGeo, neckMat);
   neckTube.frustumCulled = false;
   body.add(neckTube);
@@ -927,11 +946,6 @@ export function makeCapybara() {
   const headIn = new THREE.Group();
   head.add(headIn);
 
-  const hoodMat = mat(C.hood, 0.85);
-  hoodMat.side = THREE.DoubleSide;
-  // T60: jacket, hood and neck tube are one cloth - the same shade fill on all three
-  hoodMat.userData.fillT = 0.030;
-  hoodMat.userData.fillCol = "#46466c";
   const BALL_R = 0.175;
   const ballC = new THREE.Vector3(0, 0.005, -0.03);
 
@@ -939,13 +953,27 @@ export function makeCapybara() {
   // T61: the roll 120 x 18 segments and the ball 48 x 36, so the cloth reads smooth
   const hood = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 48, 36), hoodMat);
   hood.position.copy(ballC);
+  // T73 PART 3: everything of the hood behind z -.005 is stretched backwards by 1.22 (head-local
+  // z, `off` the mesh's z in head space - the ball sits at ballC), so from the side it is a round
+  // ball; the normals are new after the stretch. The roll and the face stay in front of the plane.
+  const stretchBack = (geo, off) => {
+    const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const z = p.getZ(i) + off;
+      if (z < -0.005) p.setZ(i, -0.005 + (z + 0.005) * 1.22 - off);
+    }
+    p.needsUpdate = true;
+    geo.computeVertexNormals();
+  };
+  stretchBack(hood.geometry, ballC.z);
   headIn.add(hood);
 
   // the hem: the hood opening's thick edge - a tube whose radius follows the task's table,
-  // closed through the right half and the mirrored left half
+  // closed through the right half and the mirrored left half. T73 PART 3: the first four points
+  // (the forehead) come down and forward - the forehead shows less
   const HEM = [
-    [0, 0.158, 0.062, 0.0195], [0.060, 0.149, 0.067, 0.0195], [0.112, 0.113, 0.073, 0.0185],
-    [0.148, 0.056, 0.075, 0.017], [0.1605, -0.010, 0.074, 0.0155], [0.156, -0.075, 0.079, 0.0145],
+    [0, 0.137, 0.099, 0.0180], [0.058, 0.128, 0.097, 0.0180], [0.107, 0.098, 0.088, 0.0175],
+    [0.143, 0.047, 0.078, 0.0170], [0.1605, -0.010, 0.074, 0.0155], [0.156, -0.075, 0.079, 0.0145],
     [0.130, -0.126, 0.086, 0.0130], [0.078, -0.163, 0.096, 0.0125], [0.030, -0.185, 0.101, 0.0120],
     [0, -0.198, 0.103, 0.0120],
   ];
@@ -989,7 +1017,9 @@ export function makeCapybara() {
     g.setIndex(idx);
     return g;
   };
-  headIn.add(new THREE.Mesh(varTube(hemCurve, hemR, 120, 18), hoodMat));
+  // T73 PART 3: the roll wears its OWN material (a clone of the hood's cloth, fill userData and
+  // all) so PART 6's goggle light can drive the roll's emission alone
+  headIn.add(new THREE.Mesh(varTube(hemCurve, hemR, 120, 18), hoodRollMat));
 
   // the cloth: a three-row ribbon from the hem back to the ball. T61: over crown and sides the two
   // ends nearly met (3.5 mm) and the ribbon read as a thin line, so the rear end lies on the ball up
@@ -1028,6 +1058,7 @@ export function makeCapybara() {
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
     g.setIndex(idx);
+    stretchBack(g, 0); // T73 PART 3: the ribbon's back half follows the stretched ball
     headIn.add(new THREE.Mesh(g, hoodMat));
   }
 
@@ -1039,7 +1070,9 @@ export function makeCapybara() {
       const a = (30 + 120 * i / 16) * Math.PI / 180;
       pts.push(new THREE.Vector3(0, ballC.y + Math.sin(a) * (BALL_R + 0.001), ballC.z + Math.cos(a) * (BALL_R + 0.001)));
     }
-    headIn.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.0022, 6, false), hoodMat));
+    const seamGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.0022, 6, false);
+    stretchBack(seamGeo, 0); // T73 PART 3: the seam's back half follows the stretched ball
+    headIn.add(new THREE.Mesh(seamGeo, hoodMat));
   }
 
   // T45: the rounded-box SDF of the T's two strokes, in head-local coords; sm = smoothstep
