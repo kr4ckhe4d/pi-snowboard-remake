@@ -6658,3 +6658,16 @@ Rubric for S01-S06 scored >=4 on every line; scores written in the handoff.
   seat ellipsoid's half sizes are written at the end of bridgeLegs from lean and meanSy (stored on
   rider.root.userData.meanSy). NOTE: main.js still passes the OLD mgLong as the 3rd arg (now read
   as lean) - the next session must pass the real lean = clamp(hemAt(tf)[2]/30, 0, 1).
+
+## s353 (T74 drivers)
+- The task's boot factor triples are PER MATERIAL (upper/shaft/soleDark), not per colour channel:
+  applyRiderT74 multiplies each material's base colour+fill by its own factor; verified by probe
+  (up = base*f[0] on all channels). The s352 handoff's "colour AND fill of upper + shaft +
+  soleDark" reads that way and reproduces the cloth gate.
+- seek() takes seconds at FPS=30 (frame N = t N/30); an early probe at f/60 landed one shot early
+  and looked like broken drivers - the drivers were correct.
+- Side-turn sign kept exactly as specified (-sign(cross(toeWorldDir, camDirFromBoot).y) * 1.15 * k);
+  probe shows it adds +-1.15 rad to the far boot with the sign flipping with geometry (f174 +,
+  f198 -), which is the rule's intent ("away from us").
+- S15 leap rows replace 510/513/519/525 with six rows 510..525; hemtrack gains 512/514/516; the
+  new pose rows make 512/516 keys, so the `hands`/`there` gates now measure them.
