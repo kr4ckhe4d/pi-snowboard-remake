@@ -2,9 +2,10 @@
 
 ## Current state (session 345 end)
 
-**T72 is [x] DONE (this session, s345).** The open tasks left, in file order: **T21** (review
-S12 to S17, the next one), **T73** (Claude's tried rider numbers, "After T72" - now eligible),
-T47 (contact-ring grey slab under S12's high camera) and T22 (final review).
+**T72 is [x] DONE (this session, s345).** Claude added T73 and T74 to the list mid-session, ABOVE
+T21, so the open tasks in file order are: **T73** (Claude's tried rider head/neck/arms/jacket
+numbers - the next one), **T74** (boots/trousers/board + the leap, after T73), **T21** (review
+S12 to S17), T47 (contact-ring grey slab under S12's high camera) and T22 (final review).
 
 What happened this session (s345):
 - Session-start check out/check-t72-s345-base.log: 69 PASS / 0 FAIL exit 0 (code = 570a825, the
@@ -42,7 +43,12 @@ What happened this session (s345):
 
 ## NEXT STEP (session 346)
 
-1. T21 (review S12 to S17 the way T19/T20 did - compare + --zoom rider + strip, look at every
+1. T73 (Claude's rider numbers are TYPED in .ai/tasks.md under T73 - the headcalm.js rows, the
+   mittens limit now .16-.28 of the head's width; "The numbers belong together: in between, single
+   checks may fail; put in the remaining parts first instead of bending a number"; look at f162
+   f204 f211 f249 f309 f345 f354 f450 beside the original at 3x first). Then T74 (same rule, on
+   top of T73; look at f60 f84 f162 f204 f309 f330 f354 f435 f459 f501 f516 from the hem down).
+2. T21 (review S12 to S17 the way T19/T20 did - compare + --zoom rider + strip, look at every
    sheet, fix what keeps a rubric line below 4, score S12-S17 with one sentence per sub-5 line).
    Carried flags: (Claude) from f504 to f510 the original's head is in front of the 2027 banner,
    yours is hidden behind it; S15 at f503-507 the head is behind the 2027 banner (original: in
@@ -54,14 +60,13 @@ What happened this session (s345):
    (T15 spray is final - do not re-open the S15 powder); S16 first frames: at f528 the original's
    cloth reaches edge to edge y 280-552 with matt gold letters and no posts in sight, yours lies
    higher y 128-379 with white letters (from f534 the two agree).
-2. Then T73 (Claude's rider head/neck/arms/jacket numbers - the headcalm.js rows are typed in the
-   task text; "put in the remaining parts first instead of bending a number"; the mitten limit was
-   corrected to .16-.28 of the head's width). Remember the S10 lesson before touching pose: check
-   whether the shot has a pose-table row / hem track / CALM anchors / HANDS rows that supersede the
-   shot's channel tracks.
+   Remember the S10 lesson before touching pose: check whether the shot has a pose-table row / hem
+   track / CALM anchors / HANDS rows that supersede the shot's channel tracks.
 3. Then T47, then T22.
 4. Full check at the end (timeout 240-400): baseline 69 PASS / 0 FAIL (out/check-t72-s345-base.log
-   = out/check-t72-s345.log, both 69/69).
+   = out/check-t72-s345.log, both 69/69). NOTE: T73/T74 change the rider model - re-check place /
+   size / ground / boots / slope / side after them; Claude tried them on the s345 state with all
+   checks passing, so the typed numbers should land clean.
 
 ## Rubric reviews S01-S11 (T19/T20, DONE - kept for the scoring style T21 copies)
 
