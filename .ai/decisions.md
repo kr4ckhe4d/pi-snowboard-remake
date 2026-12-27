@@ -6988,3 +6988,17 @@ original's sun-lit ball, colour gate 7.1 passes.
   stand 0.003 proud of the flat face and are seen crossing there (original f54 confirms).
 - TURNED edge now takes (theta, y) and lifts EVERY row when given a 2-arg function; only the
   bauble cap uses it (verified by grep), the 1-arg form keeps the old first-row-only behaviour.
+- s372: T77c gift - the s371 "bands cross the lid top" fix could not show because roundedBox's
+  ExtrudeGeometry bevel grows the shape plane (local x, y) by bev (depth stays d-2bev+2bev = d):
+  lid top is at y .562 and sides at x .368 (lid) / .342 (box), so the lid-top bands (y .55), the
+  lid-top flakes (.5515) and the four side bands were buried in the paper. Moved them onto the real
+  faces; z-facing bands/decals were already right (z is not grown). Verified at f54 and object gift;
+  check 69/69 before and after.
+- s372: boot upper medians measured three ways: pooled keys-dot (the gate) 4.8 Lab vs #314371;
+  per-shot keys-dot S08 11.4 / S10 7.5 (inside the gate's 13); blue-filter region medians
+  (b-r>25, b-g>20, 25<L<85) original-vs-remake: S07 6.3 and S08 4.7 Lab (faithful), S10 15.3 and
+  S15 19.5 (ours 15-19 low in G against the original's warm-lit blue). T74_BOOT_F left as typed:
+  the handoff rule says adjust within the task's numbers only if a gate fails, and none does.
+- s372: the S15 keys cloth dots sample our wide silver strap torus, not the upper (the original's
+  straps are thinner), so the per-shot S15 keys-dot median is meaningless - use blue-filter or
+  hand-placed dots on blue for S15.
