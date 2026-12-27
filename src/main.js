@@ -15,6 +15,7 @@ import { makeMapShadows } from "./mapshadow.js";
 import { makeMapThings, placeMapThings, setShown, MAP_NAMES } from "./models/mapthings.js";
 import { makeGreeting } from "./greeting.js";
 import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_Y, bridgeLegs, unifyRider, aimHands, riderCentres, TROUSER_MG, trouserClipPlane, setBootStyle, setBoardStyle } from "./models/capybara.js";
+import { placeLegs2 } from "./models/body2.js";
 import { poseAt } from "./pose.js";
 import { chestAt, handsAt, hiddenShare } from "./riderdata.js";
 import { calmAt } from "./headcalm.js";
@@ -1755,6 +1756,25 @@ function applyShot(mod, t) {
       ? (s1 ? [rider.arms2.armL.userData.s1.userData.mitten, rider.arms2.armR.userData.s1.userData.mitten]
         : [rider.arms2.armL.userData.s2.userData.mitten, rider.arms2.armR.userData.s2.userData.mitten])
       : rider.handsOld;
+    // T91c: the new trousers and boots of the same window: the old legs and the old seat hide
+    // while the new ones show. The boots hide PER MESH, not per group: the tool's contact and
+    // build walks read each mesh's own visible flag and descend through hidden groups, so a
+    // group flag alone would still feed the old boots to the deck measurement. The old boots
+    // themselves are left to setBootStyle from frame 50 on (it rewrites every mesh flag there).
+    const setMeshVis = (o, v) => o.traverse(m => { if (m.isMesh) m.visible = v; });
+    rider.legs2.L.visible = j2on;
+    rider.legs2.R.visible = j2on;
+    for (const o of [rider.legs.legL, rider.legs.legR]) o.visible = !j2on;
+    rider.seat.visible = !j2on;
+    rider.seat2[0].visible = s1;
+    rider.seat2[1].visible = j2on && !s1;
+    for (const n of ["bootL", "bootR"]) {
+      const h = rider.boots2[n];
+      setMeshVis(h.userData.v1, s1);
+      setMeshVis(h.userData.v2, j2on && !s1);
+      if (j2on) setMeshVis(rider.boots[n], false);
+    }
+    ud.bootPtr = { bootL: s1 ? rider.boots2.bootL.userData.v1 : rider.boots2.bootL.userData.v2, bootR: s1 ? rider.boots2.bootR.userData.v1 : rider.boots2.bootR.userData.v2 };
   }
   // T45: the visor spark only f49-134; the dash eyes swap to the happy arches f502-525
   const hu = rider.head.userData;
@@ -1969,6 +1989,15 @@ function applyShot(mod, t) {
   // T15m: the legs keep the boot-line frame the body had before the chest turned it - the jacket,
   // arms and head turn over the hips, the trouser anchors stay on the boots (the legs gate)
   bridgeLegs(rider, true, lean, thick);
+  // T91c: the new legs of frames 0 to 49 stand boot-to-hem in the body frame the bridge just
+  // wrote; the new boots take the old boots' turn about their own uprights, and the new seat
+  // mirrors the old one's size from the lean
+  if (tf < 50 - 1e-6) {
+    placeLegs2(rider, camera, tf);
+    for (const n of ["bootL", "bootR"]) rider.boots2[n].rotation.copy(rider.boots[n].rotation);
+    const seat = rider.body.userData.seat;
+    for (const s of rider.seat2) { s.position.copy(seat.position); s.scale.copy(seat.scale); }
+  }
   // T15m: each mitten aims at its place in the original (the hands gate), mapped through the
   // head box the gate reads; a shot or frame without a target keeps the arm channels' pose
   if (rider.root.visible) {
@@ -2562,8 +2591,8 @@ const mapBaseP = {};
       get head() { return rider.head; },
       get body() { return rider.body; },
       get board() { return rider.board; },
-      get bootL() { return rider.boots.bootL; },
-      get bootR() { return rider.boots.bootR; },
+      get bootL() { return rider.body.userData.bootPtr && rider.legs2.L.visible ? rider.body.userData.bootPtr.bootL : rider.boots.bootL; },
+      get bootR() { return rider.body.userData.bootPtr && rider.legs2.L.visible ? rider.body.userData.bootPtr.bootR : rider.boots.bootR; },
       gift: objects.gift, snowman: objects.snowman, bauble: objects.bauble,
       stocking: objects.stocking, bell: objects.bell, wreath: objects.wreath,
       beanie: objects.beanie, house: objects.house,

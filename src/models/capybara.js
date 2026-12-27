@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { makeHead2 } from "./head2.js";
 // T91a/b: the finer body of frames 0-49 (body2.js) - the new board, jacket and arms, swapped in
 // by applyShot
-import { makeBoard2, makeJacket2, makeArm2, jacketPaint, ARM } from "./body2.js";
+import { makeBoard2, makeJacket2, makeArm2, jacketPaint, makeLeg2, makeBoot2, trouserPaint, ARM } from "./body2.js";
 
 const C = {
   // T05b: the finished picture reads these albedos through sun + ACES; the originals of every
@@ -1046,6 +1046,39 @@ export function makeCapybara() {
   }
   const jacketOld = [jacket, hem, hemCap, furn, collar];
 
+  // T91c: the new trousers and boots of frames 0 to 49 (body2.js): one tube leg per side with its
+  // knee pad and one lofted boot per side, two colour variants each (scene 1 / scene 2), hidden
+  // until applyShot switches them on. The legs hang in the body at the hem's height and are aimed
+  // from boot to hem every frame (placeLegs2); the boots hang on the board at the old boots' place
+  // so the boots gate reads them. body.userData.legs names both generations from the start (the
+  // tool reads it once at the beginning).
+  const legs2 = {};
+  for (const [name, s, side] of [["L", -1, "left"], ["R", 1, "right"]]) {
+    const holder = new THREE.Group();
+    const v1 = makeLeg2(side, true), v2 = makeLeg2(side, false);
+    v1.visible = false; v2.visible = false;
+    holder.add(v1, v2);
+    holder.visible = false;
+    holder.userData = { v1, v2 };
+    body.add(holder);
+    legs2[name] = holder;
+  }
+  const boots2 = {};
+  for (const [name, s, side] of [["bootL", -1, "left"], ["bootR", 1, "right"]]) {
+    const holder = new THREE.Group();
+    holder.position.set(s * 0.112, 0.044, 0);
+    const v1 = makeBoot2(true, side), v2 = makeBoot2(false, side);
+    v1.visible = false; v2.visible = false;
+    holder.add(v1, v2);
+    holder.visible = false;
+    holder.userData = { v1, v2 };
+    board.add(holder);
+    boots2[name] = holder;
+  }
+  // T91c: the seat under the hem in the new trousers' cloth, mirroring the old seat every frame
+  const seat2 = [trouserPaint(true, { side: THREE.DoubleSide }), trouserPaint(false, { side: THREE.DoubleSide })]
+    .map(m => { const s = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), m); s.visible = false; body.add(s); return s; });
+
   // T15y: everything in the body except the head and the legs goes into one group that scales
   // about the hips, so a crouch can shorten the jacket along its own axis (unifyRider writes its
   // scale, down to x0.74 and up to 3% wider) while the head, the hood and the legs keep their
@@ -1069,8 +1102,9 @@ export function makeCapybara() {
   neckMark.position.set(0, 0.45 - HIP_Y, 0);
   torso.add(neckMark);
   body.userData.neck = neckMark;
-  // T15y: the two trouser legs the feet gate measures
-  body.userData.legs = [legs.legL, legs.legR];
+  // T15y: the two trouser legs the feet gate measures - T91c: the new legs beside the old ones
+  // from the start (the tool reads this list once at the beginning)
+  body.userData.legs = [legs.legL, legs.legR, legs2.L, legs2.R];
 
   // T27: the neck - a closed tube of the jacket's cloth between hood and shoulders, its points
   // set anew in every frame (unifyRider writes them in body space): the upper ring on the hood
@@ -1688,7 +1722,7 @@ export function makeCapybara() {
   // T33: hoodMat and neckMat exported so applyLight can give the hood and the neck tube the
   // jacket's tone in S02 (they shone bright blue beside the dark jacket)
   // T73: face (brow/visor masks), the goggle glow material and the ear/tuft cloth exported too
-  return { root, head, body, board, arms, boots, legs, torso, jacket2, arms2, neckTube2, jacketOld, handsOld: body.userData.handsOld, goggleMat, goggleRimMat, ringMat, jacketMat, hoodMat, hoodRollMat, neckMat, face, goggleGlowMat, earSkinMat, seat, bootMats: { up: shortUpMat, shaft: shaftMat, dark: soleDarkMat, line: soleLineMat } };
+  return { root, head, body, board, arms, boots, legs, legs2, boots2, seat2, torso, jacket2, arms2, neckTube2, jacketOld, handsOld: body.userData.handsOld, goggleMat, goggleRimMat, ringMat, jacketMat, hoodMat, hoodRollMat, neckMat, face, goggleGlowMat, earSkinMat, seat, bootMats: { up: shortUpMat, shaft: shaftMat, dark: soleDarkMat, line: soleLineMat } };
 }
 
 // ---- T15m: the hands. The arm has a fixed length from the shoulder to the mitten (the mitten

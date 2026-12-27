@@ -385,11 +385,21 @@ const COLS2 = {
   stripes: { dark: [150, 140, 172], light: [228, 220, 234], edge: [246, 236, 242], from: -0.7, to: 0.6, lightFrom: [0.2, 0.6, 0.5], edgeWidth: 0.45, edgeStrength: 0.5 },
   metal: { dark: [104, 86, 100], light: [206, 196, 200], edge: [236, 226, 228], from: -0.6, to: 0.9, lightFrom: [-0.3, 0.8, 0.5], edgeWidth: 0.45, edgeStrength: 0.3 },
   metalBack: { dark: [66, 50, 74], light: [82, 64, 88] },
+  // T91c: the cream trousers, the blue boot, its dark sole, the light straps and the snow crumbs
+  trousers: { dark: [138, 110, 108], light: [188, 167, 164], edge: [240, 220, 218], outline: [250, 236, 230], from: -0.45, to: 0.75, lightFrom: [0.0, 0.62, 0.78], edgeWidth: 0.32, edgeStrength: 0.75, outlineWidth: 0.2, outlineStrength: 1, outlineLeast: 0.7 },
+  boot: { dark: [28, 23, 76], light: [41, 49, 114], edge: [112, 84, 122], outline: [216, 194, 214], from: -0.35, to: 0.85, lightFrom: [-0.35, 0.75, 0.5], edgeWidth: 0.4, edgeStrength: 0.6, outlineWidth: 0.15, outlineStrength: 1, outlineLeast: 0.25 },
+  sole: { dark: [36, 29, 38], light: [70, 59, 65], edge: [140, 112, 122], outline: [214, 190, 190], from: -0.5, to: 0.8, lightFrom: [-0.3, 0.5, 0.7], edgeWidth: 0.3, edgeStrength: 0.7, outlineWidth: 0.12, outlineStrength: 1, outlineLeast: 0.2 },
+  strap: { dark: [108, 94, 110], light: [166, 158, 170], edge: [214, 200, 208], from: -0.5, to: 0.8, lightFrom: [-0.1, 0.7, 0.6], edgeWidth: 0.45, edgeStrength: 0.4 },
+  crumbs: { dark: [176, 150, 182], light: [228, 206, 220], from: -0.8, to: 0.5 },
 };
 const COLS1 = {
   jacket: { dark: [16, 29, 84], light: [50, 46, 106], from: 0.45, to: 1.05, lightFrom: [-0.9, 0.15, 0.42], edgeStrength: 0.15, outlineStrength: 0.12 },
   mitten: { dark: [18, 29, 100], light: [44, 44, 134], from: 0.1, to: 1.0, lightFrom: [-0.5, 0.6, 0.62], edgeStrength: 0.15, outlineStrength: 0.12 },
   metal: { dark: [92, 78, 100], light: [226, 206, 214], from: 0.3, to: 1.05, lightFrom: [-0.9, 0.08, 0.42] },
+  trousers: { dark: [146, 136, 143], light: [226, 204, 196], from: 0.4, to: 1.08, lightFrom: [-0.9, 0.08, 0.42], edgeStrength: 0.25, outlineStrength: 0.35 },
+  boot: { dark: [17, 33, 84], light: [64, 58, 108], from: 0.4, to: 1.08, lightFrom: [-0.9, 0.08, 0.42], edgeStrength: 0.12, outlineStrength: 0.12 },
+  sole: { dark: [30, 26, 34], light: [52, 38, 48], from: 0.4, to: 1.08, lightFrom: [-0.9, 0.08, 0.42], edgeStrength: 0.15, outlineStrength: 0.1 },
+  strap: { dark: [100, 86, 108], light: [240, 214, 222], from: 0.35, to: 1.05, lightFrom: [-0.9, 0.08, 0.42], edgeStrength: 0.1 },
 };
 // scene 1 replaces what it names, the rest stays (the task's colours.scene1 rule)
 const colFor = (name, scene1) => (scene1 ? { ...COLS2[name], ...COLS1[name] } : COLS2[name]);
@@ -629,4 +639,351 @@ export function makeArm2(scene1) {
   group.add(mitten);
   group.userData.mitten = mitten;
   return group;
+}
+
+// ---------------------------------------------------------------- the trousers and the boots (T91c)
+// The measured table (reference/start.json parts body.leg / body.boot, transcribed) and the paint
+// colours (colours.scene2 with the colours.scene1 overrides). The leg is ONE tube per side: 0 at
+// the boot's bootPoint, 1 under the hem's hemPoint, the profile's heights in leg units and its
+// radii in model units; the tube's front looks at the camera and in scene 1 it is turned by 32
+// degrees so the knee pad looks to the left of the picture. The boot is lofted over the shaft
+// rows, with the padded collar roll, the notched sole, two buckled straps and (scene 2 only) the
+// snow crumbs where sole and deck meet.
+const LEG = {
+  profileLeft: [[0.05, -0.1], [0.064, -0.02], [0.0705, 0.07], [0.0738, 0.25], [0.0725, 0.42], [0.07, 0.5], [0.0722, 0.6], [0.0715, 0.8], [0.07, 1.0], [0.068, 1.5]],
+  profileRight: [[0.05, -0.1], [0.063, -0.02], [0.0715, 0.07], [0.0775, 0.24], [0.0768, 0.42], [0.072, 0.52], [0.0748, 0.62], [0.0738, 0.74], [0.0705, 0.8], [0.0725, 0.9], [0.07, 1.02], [0.066, 1.5]],
+  pads: {
+    left: { around: -39, height: 0.33, half: [0.043, 0.04], tilt: 5.7 },
+    right: { around: -19, height: 0.42, half: [0.0435, 0.044], tilt: -13.8 },
+  },
+  padCorner: 0.031, ridgesEvery: 0.0165,
+  scene2: {
+    bootPoint: { left: [-0.004, 0.112, 0.036], right: [-0.012, 0.112, 0.036] },
+    hemPoint: { left: [-0.065, -0.05, -0.03], right: [0.065, -0.05, -0.03] },
+  },
+  scene1: {
+    bootPoint: { left: [-0.004, 0.13, -0.008], right: [-0.012, 0.13, -0.008] },
+    hemPoint: { left: [-0.045, -0.05, 0], right: [0.045, -0.05, 0] },
+    turnAboutItsOwnAxis: -32,
+  },
+};
+const BOOT = {
+  // height, half width, half length, how far the middle lies towards the toe
+  shaft: [[0.029, 0.083, 0.0805, 0.056], [0.038, 0.085, 0.083, 0.0565], [0.052, 0.0838, 0.0815, 0.056], [0.064, 0.0808, 0.0775, 0.054], [0.076, 0.0755, 0.0715, 0.049], [0.086, 0.07, 0.0655, 0.0425], [0.0945, 0.0672, 0.0625, 0.039], [0.097, 0.069, 0.0645, 0.0395], [0.102, 0.072, 0.0675, 0.0415], [0.109, 0.0732, 0.0688, 0.042], [0.116, 0.072, 0.0675, 0.0415], [0.1215, 0.0675, 0.063, 0.04], [0.123, 0.06, 0.0555, 0.0385], [0.118, 0.054, 0.05, 0.038]],
+  sole: { half: [0.09, 0.0875], middleForward: 0.056, height: 0.034, notches: 19, notchHeight: 0.017 },
+  straps: {
+    halfLength: 0.0474, halfHeight: 0.0106, heights: [0.0965, 0.0665], secondFalls: 6,
+    around: { left: 12, right: 30 }, thick: 0.0047, buckleHalf: [0.0128, 0.0112],
+  },
+  scene1: { scale: [1.12, 1.22, 1.1], back: 0.05 },
+};
+
+// the cross-section of the boot at a height: between an ellipse and a rounded box
+const se = v => Math.sign(v) * Math.abs(v) ** 0.8;
+function bootCS(y) {
+  const R = BOOT.shaft;
+  if (y <= R[0][0]) return [R[0][1], R[0][2], R[0][3]];
+  for (let i = 1; i < R.length; i++) {
+    if (y <= R[i][0]) {
+      const t = (y - R[i - 1][0]) / (R[i][0] - R[i - 1][0]);
+      return [1, 2, 3].map(k => R[i - 1][k] + (R[i][k] - R[i - 1][k]) * t);
+    }
+  }
+  const l = R[R.length - 1];
+  return [l[1], l[2], l[3]];
+}
+// the cross-section point at the angle t away from the toe (+z)
+const csPt = (hw, hl, zc, t) => [hw * se(Math.sin(t)), zc + hl * se(Math.cos(t))];
+
+// the soft irregular folds of the trouser cloth, .0009 deep
+function fold(θ, s) {
+  return 0.55 * Math.sin(3 * θ + 1.9 * Math.sin(2.3 * s) + 0.7) * Math.sin(6.1 * s + 1.1 * Math.sin(1.9 * θ))
+    + 0.45 * Math.sin(7.3 * s - 2.2 * θ + 1.1) * Math.sin(2.7 * s + 0.6);
+}
+// the trouser cloth darker at the boot (.84) and under the hem (.78)
+const legMul = s => (s < 0.5 ? 0.84 + 0.16 * ss(0.0, 0.35, s) : 1 - 0.22 * ss(0.72, 1.0, s));
+
+// the knee pad: a rounded square lying .0022 higher than the cloth, a pressed-in stitched
+// outline and five cross ridges
+function makePad(P, side, mat) {
+  const pad = LEG.pads[side];
+  const [hw, hh] = pad.half;
+  const g = new THREE.Group();
+  const N = 22, pos = [], mul = [], idx = [];
+  const domeH = 0.0032, sunk = 0.001;
+  for (let i = 0; i <= N; i++) {
+    for (let j = 0; j <= N; j++) {
+      const u = (i / N) * 2 - 1, v = (j / N) * 2 - 1;
+      const x = hw * se(u), y = hh * se(v);
+      const edge = Math.max(Math.abs(u), Math.abs(v));
+      const ring = ss(0.86, 0.94, edge) * (1 - ss(0.99, 1.0, edge));
+      const z = -sunk + domeH * Math.sqrt(Math.max(0, 1 - u * u * 0.8 - v * v * 0.8)) - 0.0009 * ring;
+      pos.push(x, y, z);
+      mul.push(1 - 0.28 * ring);
+    }
+  }
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const a = i * (N + 1) + j, b = a + 1, c = a + N + 1, d = c + 1;
+    idx.push(a, c, b, b, c, d);
+  }
+  const nV = pos.length / 3;
+  g.add(new THREE.Mesh(bakedGeo(pos, idx, mul.flatMap(v => [v, v, v]), new Array(nV).fill(1)), mat));
+  // the cross ridges: capsules lying across the pad every ridgesEvery
+  const nR = Math.floor((2 * hh - 0.012) / LEG.ridgesEvery) + 1;
+  const ridgeGeo = new THREE.CapsuleGeometry(0.0021, 2 * hw * 0.72, 3, 8);
+  for (let k = 0; k < nR; k++) {
+    const y = -((nR - 1) / 2) * LEG.ridgesEvery + k * LEG.ridgesEvery;
+    const u = y / hh;
+    const z = -sunk + domeH * Math.sqrt(Math.max(0, 1 - u * u * 0.8)) + 0.0008;
+    const m = new THREE.Mesh(ridgeGeo, g.userData.mat);
+    m.rotation.z = Math.PI / 2;
+    m.position.set(0, y, z);
+    m.scale.set(1, 1, 0.75);
+    g.add(m);
+  }
+  return g;
+}
+
+// one new trouser leg: the tube plus the knee pad, hung so the frame can place it
+export function makeLeg2(side, scene1) {
+  const P = side === "left" ? LEG.profileLeft : LEG.profileRight;
+  const pts = (scene1 ? LEG.scene1 : LEG.scene2);
+  const mat = paintMat(colFor("trousers", scene1), { side: THREE.DoubleSide });
+  const group = new THREE.Group();
+  const yaw = new THREE.Group();
+  const scaleN = new THREE.Group();
+  group.add(yaw); yaw.add(scaleN);
+  // the tube in leg units (the height the frame scales by the boot-to-hem distance)
+  const hs = [];
+  for (let i = 0; i < P.length - 1; i++) {
+    const y0 = P[i][1], y1 = P[i + 1][1];
+    for (let k = 0; k < 3; k++) hs.push(y0 + ((y1 - y0) * k) / 3);
+  }
+  hs.push(P[P.length - 1][1]);
+  const M = 36, R = hs.length;
+  const pos = [], mul = [], idx = [];
+  for (let i = 0; i < R; i++) {
+    const s = hs[i];
+    const r0 = profR(P, s), m0 = legMul(s);
+    for (let j = 0; j < M; j++) {
+      const th = (j / M) * Math.PI * 2;
+      const r = r0 + 0.0009 * fold(th, s);
+      pos.push(r * Math.sin(th), s, r * Math.cos(th));
+      mul.push(m0, m0, m0);
+    }
+  }
+  for (let i = 0; i < R - 1; i++) for (let j = 0; j < M; j++) {
+    const j2 = (j + 1) % M;
+    const a = i * M + j, b = i * M + j2, c = (i + 1) * M + j, d = (i + 1) * M + j2;
+    idx.push(a, c, b, b, c, d);
+  }
+  // the cap closes the tube's bottom inside the boot's collar
+  const capZ = pos.length / 3;
+  pos.push(0, P[0][1], 0); mul.push(0.84, 0.84, 0.84);
+  for (let j = 0; j < M; j++) idx.push(capZ, ((j + 1) % M) * 1, j * 1);
+  const g = bakedGeo(pos, idx, mul, new Array(pos.length / 3).fill(1));
+  const tube = new THREE.Mesh(g, mat);
+  scaleN.add(tube);
+  // the knee pad on its own holder, so the frame can put it at its height on the tube
+  const padH = new THREE.Group();
+  yaw.add(padH);
+  const pad = makePad(P, side, mat);
+  pad.position.z = profR(P, LEG.pads[side].height) + 0.0022 - 0.0032;
+  pad.rotation.z = LEG.pads[side].tilt * D2R;
+  padH.add(pad);
+  group.userData = { side, pts, yaw, scaleN, padH, padS: LEG.pads[side].height, padAround: LEG.pads[side].around };
+  return group;
+}
+
+// the new boot: the lofted shaft over the rows, the padded collar roll, the notched sole, the two
+// buckled straps; scene 2 adds the snow crumbs where sole and deck meet, scene 1 scales it and
+// moves it back. The group's origin stays at the sole bottom, hung on the board like the old boots.
+export function makeBoot2(scene1, side) {
+  const group = new THREE.Group();
+  const bi = new THREE.Group();
+  group.add(bi);
+  if (scene1) { bi.scale.set(...BOOT.scene1.scale); bi.position.z -= BOOT.scene1.back; }
+  const matB = paintMat(colFor("boot", scene1), { side: THREE.DoubleSide });
+  const matS = paintMat(colFor("sole", scene1), { side: THREE.DoubleSide });
+  const matP = paintMat(colFor("strap", scene1), { side: THREE.DoubleSide });
+  const matC = paintMat(COLS2.crumbs, { side: THREE.DoubleSide });
+  // the shaft: the rows lofted, the top curling in and down over the opening
+  const ys = [];
+  for (let i = 0; i < BOOT.shaft.length - 1; i++) {
+    const y0 = BOOT.shaft[i][0], y1 = BOOT.shaft[i + 1][0];
+    for (let k = 0; k < 2; k++) ys.push(y0 + ((y1 - y0) * k) / 2);
+  }
+  ys.push(BOOT.shaft[BOOT.shaft.length - 1][0]);
+  const M = 28, pos = [], mul = [], idx = [];
+  for (const y of ys) {
+    const [hw, hl, zc] = bootCS(y);
+    for (let j = 0; j < M; j++) {
+      const t = (j / M) * Math.PI * 2;
+      const [x, z] = csPt(hw, hl, zc, t);
+      pos.push(x, y, z);
+      mul.push(1, 1, 1);
+    }
+  }
+  for (let i = 0; i < ys.length - 1; i++) for (let j = 0; j < M; j++) {
+    const j2 = (j + 1) % M;
+    const a = i * M + j, b = i * M + j2, c = (i + 1) * M + j, d = (i + 1) * M + j2;
+    idx.push(a, c, b, b, c, d);
+  }
+  const nV = pos.length / 3;
+  const gShaft = bakedGeo(pos, idx, mul, new Array(nV).fill(1));
+  bi.add(new THREE.Mesh(gShaft, matB));
+  // the padded collar: the roll at the top, a shade proud of the shaft
+  const collar = new THREE.TorusGeometry(0.0645, 0.0145, 12, 28);
+  collar.rotateX(Math.PI / 2);
+  const cm = new THREE.Mesh(paintFrom(collar, 1.04), matB);
+  cm.position.y = 0.1125;
+  cm.scale.set(1.06, 1, 1.0);
+  bi.add(cm);
+  // the sole: dark and thick, about 19 notches in its lower half
+  const S = BOOT.sole;
+  const sp = [], sm = [], si = [];
+  const NR = 38, rowsY = [0, 0.0085, 0.017, 0.0255, S.height];
+  for (let i = 0; i < rowsY.length; i++) {
+    const y = rowsY[i];
+    for (let j = 0; j < NR; j++) {
+      const th = (j / NR) * Math.PI * 2;
+      const notch = y <= S.notchHeight && (Math.floor((j / NR) * S.notches * 2) % 2 === 0) ? -0.0035 : 0;
+      const [x, z] = csPt(S.half[0] + notch, S.half[1] + notch, S.middleForward, th);
+      sp.push(x, y, z);
+      sm.push(y < 0.004 ? 0.8 : 1, y < 0.004 ? 0.8 : 1, y < 0.004 ? 0.8 : 1);
+    }
+  }
+  for (let i = 0; i < rowsY.length - 1; i++) for (let j = 0; j < NR; j++) {
+    const j2 = (j + 1) % NR;
+    const a = i * NR + j, b = i * NR + j2, c = (i + 1) * NR + j, d = (i + 1) * NR + j2;
+    si.push(a, c, b, b, c, d);
+  }
+  // the sole's top and bottom caps
+  const cT = sp.length / 3; sp.push(0, S.height, S.middleForward); sm.push(1, 1, 1);
+  const cB = sp.length / 3; sp.push(0, 0, S.middleForward); sm.push(0.8, 0.8, 0.8);
+  for (let j = 0; j < NR; j++) {
+    const j2 = (j + 1) % NR;
+    si.push(cT, (rowsY.length - 1) * NR + j, (rowsY.length - 1) * NR + j2);
+    si.push(cB, j2, j);
+  }
+  const gSole = bakedGeo(sp, si, sm, new Array(sp.length / 3).fill(1));
+  bi.add(new THREE.Mesh(gSole, matS));
+  // the two straps lying flat on the boot, each with its square buckle
+  const ST = BOOT.straps;
+  for (let k = 0; k < 2; k++) {
+    const h = ST.heights[k];
+    const [hw, hl, zc] = bootCS(h);
+    const t0 = ST.halfLength / ((hw + hl) / 2);
+    const fall = k === 1 ? Math.tan(ST.secondFalls * D2R) : 0;
+    const ring = [];
+    const N = 14;
+    for (let i = 0; i <= N; i++) {
+      const u = i / N;
+      const t = -t0 + 2 * t0 * u;
+      const taper = Math.min(1, Math.min(u, 1 - u) / 0.16);
+      const [px, pz] = csPt(hw, hl, zc, t);
+      const [qx, qz] = csPt(hw + 0.01, hl + 0.01, zc, t);
+      const [rx, rz] = csPt(hw - 0.01, hl - 0.01, zc, t);
+      let nx = qx - rx, nz = qz - rz;
+      const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl;
+      const y = h - fall * (pz - zc);
+      const hh = ST.halfHeight * (0.35 + 0.65 * taper);
+      const th = ST.thick * (0.35 + 0.65 * taper);
+      ring.push([
+        [px - nx * th, y - hh, pz - nz * th], [px - nx * th, y + hh, pz - nz * th],
+        [px + nx * th, y + hh, pz + nz * th], [px + nx * th, y - hh, pz + nz * th],
+        [px - nx * th, y - hh, pz - nz * th],
+      ]);
+    }
+    const rp = [], ri = [];
+    ring.forEach(r => r.forEach(p => rp.push(...p)));
+    for (let i = 0; i < ring.length - 1; i++) for (let j = 0; j < 4; j++) {
+      const a = i * 5 + j, b = i * 5 + ((j + 1) % 4), c = (i + 1) * 5 + j, d = (i + 1) * 5 + ((j + 1) % 4);
+      ri.push(a, c, b, b, c, d);
+    }
+    const gStrap = bakedGeo(rp, ri, flatMul(rp.length / 3), flatMask(rp.length / 3));
+    const mStrap = new THREE.Mesh(gStrap, matP);
+    // the strap and its buckle turn together about the boot's own upright axis
+    const wrap = new THREE.Group();
+    wrap.rotation.y = ST.around[side] * D2R;
+    wrap.add(mStrap);
+    bi.add(wrap);
+    // the buckle: frame, dark hole, three bars, on the strap's front
+    const [bx, bz] = csPt(hw, hl, zc, 0);
+    const buck = new THREE.Group();
+    const [fh, ff] = ST.buckleHalf;
+    const bar = (w, hgt, x, y, m, z) => {
+      const b = new THREE.Mesh(paintFrom(new THREE.BoxGeometry(w, hgt, 0.0035), 1), m);
+      b.position.set(x, y, z);
+      buck.add(b);
+    };
+    const zm = 0.0028;
+    bar(2 * fh, 0.0032, 0, ff, matP, zm); bar(2 * fh, 0.0032, 0, -ff, matP, zm);
+    bar(0.0032, 2 * ff, -fh, 0, matP, zm); bar(0.0032, 2 * ff, fh, 0, matP, zm);
+    const hole = new THREE.Mesh(paintFrom(new THREE.BoxGeometry(2 * fh - 0.004, 2 * ff - 0.004, 0.002), 1), matS);
+    hole.position.z = zm - 0.0012;
+    buck.add(hole);
+    for (const by of [-0.004, 0, 0.004]) bar(2 * fh - 0.005, 0.0018, 0, by, matP, zm + 0.0008);
+    buck.position.set(bx, h, bz + 0.004);
+    wrap.add(buck);
+  }
+  // scene 2: crumbs of snow where sole and deck meet
+  if (!scene1) {
+    const cr = new THREE.SphereGeometry(1, 8, 6);
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2 + 0.35 * Math.sin(k * 2.7);
+      const [hw, hl] = [S.half[0], S.half[1]];
+      const [px, pz] = csPt(hw * 0.98, hl * 0.98, S.middleForward, a);
+      const r = 0.004 + 0.004 * Math.abs(Math.sin(k * 3.1));
+      const m = new THREE.Mesh(paintFrom(cr.clone(), 1), matC);
+      m.scale.set(r * 1.5, r * 0.8, r * 1.2);
+      m.position.set(px * (0.97 + 0.06 * Math.abs(Math.sin(k * 1.9))), r * 0.4, pz);
+      bi.add(m);
+    }
+  }
+  group.userData.bootPoint = (scene1 ? LEG.scene1 : LEG.scene2).bootPoint[side];
+  return group;
+}
+
+// the trouser cloth as a paint material (the seat under the hem wears it in frames 0 to 49)
+export const trouserPaint = (scene1, opt) => paintMat(colFor("trousers", scene1), opt);
+
+const _pv1 = new THREE.Vector3(), _pv2 = new THREE.Vector3(), _pv3 = new THREE.Vector3(), _pv4 = new THREE.Vector3(), _pq1 = new THREE.Quaternion();
+const UP = new THREE.Vector3(0, 1, 0);
+// capybara.js's HIP_Y (the hips above the body's zero); body2 cannot import it, capybara imports
+// this file
+const HIP_Y2 = 0.225;
+// Place the new legs of frames 0 to 49: each tube stands on its boot's bootPoint and ends at its
+// hemPoint (body space), stretched to the frame's distance; its front looks at the camera (scene
+// 1 turned by 32 degrees) and the knee pad rides at its height on the tube
+export function placeLegs2(rider, camera, tf) {
+  const s1 = tf < 32 - 1e-6;
+  for (const [name, side] of [["L", "left"], ["R", "right"]]) {
+    const holder = rider.legs2[name];
+    const v = s1 ? holder.userData.v1 : holder.userData.v2;
+    const w = s1 ? holder.userData.v2 : holder.userData.v1;
+    v.visible = true; w.visible = false;
+    const boot = rider.boots2[name === "L" ? "bootL" : "bootR"];
+    boot.updateWorldMatrix(true, false);
+    const Bw = _pv1.set(...v.userData.pts.bootPoint[side]).applyMatrix4(boot.matrixWorld);
+    const Hb = _pv2.set(v.userData.pts.hemPoint[side][0], v.userData.pts.hemPoint[side][1] + HIP_Y2, v.userData.pts.hemPoint[side][2]);
+    // the boot point in body space, and the direction boot -> hem
+    const Bb = _pv4.copy(Bw);
+    rider.body.worldToLocal(Bb);
+    const d = _pv3.copy(Hb).sub(Bb);
+    const L = d.length() || 1e-6;
+    v.position.copy(Hb);
+    _pq1.setFromUnitVectors(UP, d.multiplyScalar(1 / L));
+    v.quaternion.copy(_pq1);
+    // the front looks at the camera: the direction to the camera in body space, turned into the
+    // leg's own frame, made square to the leg's axis by the yaw
+    const cw = _pv3.copy(camera.position);
+    rider.body.worldToLocal(cw);
+    cw.sub(Bb);
+    cw.applyQuaternion(_pq1.clone().invert());
+    v.userData.yaw.rotation.y = Math.atan2(cw.x, cw.z) + (s1 ? -LEG.scene1.turnAboutItsOwnAxis * D2R : 0);
+    v.userData.scaleN.scale.set(1, L, 1);
+    v.userData.padH.position.y = v.userData.padS * L;
+    v.userData.padH.rotation.y = v.userData.padAround * D2R;
+  }
 }
