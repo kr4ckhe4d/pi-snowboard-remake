@@ -1,4 +1,4 @@
-// furrows.js: T79 PART 2 - the furrows and edges he leaves, as the original's sit in the
+// furrows.js: T79 PART 2 + T96 - the furrows and edges he leaves, as the original's sit in the
 // PICTURE. A furrow is a band on the snow with ONE sharp edge, the lower one: a strip of 72
 // pieces whose lower edge is a smooth line (Catmull-Rom, resampled by arc length) through the
 // table's picture points with the height given at each; put on the ground .006 above the snow,
@@ -6,22 +6,30 @@
 // 6). Every vertex stands on the ray of its pixel: the lower edge on the ray of (x, y), the
 // upper on the ray of (x, y - EXT h), both met with the ground plane, so the band lies exactly
 // where the picture puts it whatever the camera. It MULTIPLIES the snow by a factor (red green
-// blue, linear light) mixed in by m = strength x (1 - smoothstep(.6, 1.3, v/top)), v = the
-// height above the lower edge in parts of the given height, top = 1 + bumps x a noise of 19 and
-// 7 pixels along the strip, so the upper edge is soft and bumpy; EXT = 1.3 x (1 + bumps) makes
-// the mesh tall enough that m reaches 0 at its own top everywhere. The ends fade within 26 px
-// at the left and 18 px at the right (130 at the right for the two S09 banks), not where the
-// strip leaves the picture. Straight lines between the table's frames; nothing before the first
+// blue, linear light) mixed in by m = strength x endFade x lowerFade x (1 - smoothstep(a, b,
+// v/top)), v = the height above the lower edge in parts of the given height, top = 1 + bumps x
+// a noise of 19 and 7 pixels along the strip, so the upper edge is soft and bumpy; a, b = the
+// row's `soft` (the shade fades out between them; the mesh reaches at least to b); lowerFade
+// fades the sharp lower edge in over the row's `lowerEdge` share of the height when that is
+// above 0. The ends fade within `leftFade` / `rightFade` px (a strip beginning at x 8 or less
+// has no left fade); `pad` rows are not strips but a round patch on the ground, full up to
+// .35 of the way from its middle to its rim and gone at the rim; `overThings` rows draw
+// without the depth test. Straight lines between the table's frames; nothing before the first
 // and after the last. A pure function of tf.
 import * as THREE from "three";
 
 const NS = 72;                 // pieces -> 73 samples
 const STRIP_Y = 0.006;         // above the snow
 const PW = 720, PH = 1280;
+// pad rings: radial fractions (the fade is smoothstep(.35, 1) of this) and angular pieces
+const PRING = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1.0];
+const PSEG = 26;
 
-// name; factor (linear light); bumps; right end fades over `rf` px; frame strength: x,y,height
+// id; name; factor (linear light); bumps; soft [a, b]; lowerEdge; leftFade/rightFade px;
+// pad (round patch); overThings (no depth test); edgeRule (file rows: no left fade when the
+// strip begins at x 8 or less); frame strength: x,y,height of the sharp lower edge
 const TABLE = [
-  { id: "S04", name: "foot of the thrown snow", factor: [0.369, 0.35, 0.402], bumps: 0.3, rf: 18,
+  { id: "S04", name: "foot of the thrown snow", factor: [0.369, 0.35, 0.402], bumps: 0.3, soft: [0.6, 1.3], lowerEdge: 0, leftFade: 26, rightFade: 18, pad: 0, overThings: 0, edgeRule: 0,
     frames: [
       [107, 0, [[130, 732, 5], [170, 736, 6], [212, 742, 7]]],
       [111, 0.45, [[100, 726, 6], [165, 734, 8], [232, 743, 7]]],
@@ -29,7 +37,7 @@ const TABLE = [
       [118, 1, [[0, 727, 9], [65, 736, 8], [127, 743, 9], [250, 756, 9]]],
       [119, 1, [[0, 728, 9], [65, 737, 8], [127, 744, 9], [250, 757, 9]]],
     ] },
-  { id: "S07", name: "furrow of the take-off", factor: [0.433, 0.439, 0.511], bumps: 0.35, rf: 18,
+  { id: "S07", name: "furrow of the take-off", factor: [0.433, 0.439, 0.511], bumps: 0.35, soft: [0.6, 1.3], lowerEdge: 0, leftFade: 26, rightFade: 18, pad: 0, overThings: 0, edgeRule: 0,
     frames: [
       [168, 0, [[395, 905, 8], [500, 905, 12], [610, 900, 13], [720, 896, 18]]],
       [170, 0.85, [[372, 909, 6], [443, 913, 13], [590, 907, 13], [720, 902, 21]]],
@@ -40,7 +48,7 @@ const TABLE = [
       [186, 0.5, [[200, 760, 6], [330, 758, 14], [456, 748, 18], [720, 728, 18]]],
       [188, 0, [[200, 735, 6], [330, 733, 14], [456, 723, 18], [720, 703, 18]]],
     ] },
-  { id: "S09", name: "body of the bank", factor: [0.478, 0.494, 0.58], bumps: 0.55, rf: 130,
+  { id: "S09", name: "body of the bank", factor: [0.478, 0.494, 0.58], bumps: 0.55, soft: [0.6, 1.3], lowerEdge: 0, leftFade: 26, rightFade: 130, pad: 0, overThings: 0, edgeRule: 0,
     frames: [
       [247, 0, [[0, 650, 22], [110, 671, 20], [215, 692, 10]]],
       [250, 0.7, [[0, 652, 26], [110, 673, 22], [222, 694, 10]]],
@@ -53,20 +61,20 @@ const TABLE = [
       [270, 0.4, [[0, 710, 20], [167, 707, 15], [365, 706, 7]]],
       [272, 0.2, [[0, 709, 12], [167, 706, 10], [365, 705, 6]]],
     ] },
-  { id: "S09", name: "foot of the bank", factor: [0.328, 0.34, 0.37], bumps: 0.45, rf: 130,
+  { id: "S09", name: "foot of the bank", factor: [0.328, 0.34, 0.37], bumps: 0.45, soft: [0.6, 1.3], lowerEdge: 0, leftFade: 26, rightFade: 130, pad: 0, overThings: 0, edgeRule: 0,
     frames: [
       [248, 0, [[40, 655, 8], [120, 674, 8], [215, 692, 8]]],
       [250, 0.7, [[0, 652, 8], [110, 673, 8], [222, 694, 7]]],
       [252, 0.9, [[0, 663, 9], [96, 681, 8], [235, 700, 7]]],
       [255, 1, [[0, 689, 9], [127, 700, 8], [250, 710, 7]]],
-      [258, 1, [[0, 698, 9], [157, 707, 8], [285, 713, 7]]],
+      [258, 1, [[0, 698, 9], [157, 707, 9], [285, 713, 8]]],
       [261, 0.95, [[0, 709, 14], [115, 712, 12], [320, 717, 7]]],
       [264, 0.9, [[0, 715, 16], [126, 714, 13], [365, 713, 8]]],
       [267, 0.7, [[0, 713, 12], [167, 712, 11], [390, 711, 8]]],
-      [270, 0.5, [[0, 710, 9], [167, 707, 8], [365, 706, 8]]],
-      [272, 0.3, [[0, 709, 8], [167, 706, 7], [365, 705, 7]]],
+      [270, 0.4, [[0, 710, 10], [167, 707, 8], [365, 705, 5]]],
+      [272, 0.3, [[0, 709, 8], [167, 706, 7], [365, 705, 4]]],
     ] },
-  { id: "S10", name: "hollow behind the tail", factor: [0.26, 0.258, 0.311], bumps: 0.25, rf: 18,
+  { id: "S10", name: "hollow behind the tail", factor: [0.26, 0.258, 0.311], bumps: 0.25, soft: [0.6, 1.3], lowerEdge: 0, leftFade: 26, rightFade: 18, pad: 0, overThings: 0, edgeRule: 0,
     frames: [
       [329, 0, [[20, 770, 20], [60, 772, 34], [110, 778, 20]]],
       [332, 0.8, [[34, 776, 20], [76, 786, 44], [112, 794, 40], [140, 792, 16]]],
@@ -77,37 +85,126 @@ const TABLE = [
       [342, 0.95, [[0, 905, 28], [58, 900, 22], [112, 891, 18], [165, 880, 7]]],
       [344, 0.95, [[0, 924, 42], [50, 917, 34], [110, 907, 27], [180, 892, 8]]],
     ] },
-  { id: "S10", name: "furrow of the jump", factor: [0.33, 0.38, 0.464], bumps: 0.2, rf: 18,
+  // T96: the file's rows (reference/grooves.json) take the place of the old "furrow of the
+  // jump" (S10) and "groove behind the board" (S14) and add the new ones
+  { id: "S10", name: "groove of the jump", factor: [0.335, 0.385, 0.5], bumps: 0.16, soft: [0.12, 1.7], lowerEdge: 0, leftFade: 26, rightFade: 26, pad: 0, overThings: 0, edgeRule: 1,
     frames: [
-      [344, 0, [[0, 924, 42], [80, 912, 31], [140, 902, 22], [200, 886, 8]]],
-      [345, 1, [[0, 925, 44], [80, 912, 31], [140, 902, 22], [200, 886, 8]]],
-      [346, 1, [[0, 925, 44], [80, 912, 31], [140, 902, 22], [200, 886, 8]]],
-      [348, 1, [[0, 1021, 44], [107, 1011, 46], [211, 1001, 44], [300, 990, 16]]],
-      [349, 1, [[0, 1064, 48], [152, 1048, 46], [226, 1041, 45], [318, 1030, 14]]],
-      [351, 0.98, [[0, 1108, 54], [126, 1099, 52], [248, 1090, 44], [340, 1080, 14]]],
-      [352, 0.9, [[0, 1106, 46], [126, 1099, 44], [248, 1093, 40], [355, 1088, 14]]],
-      [354, 0.75, [[0, 1102, 33], [145, 1099, 33], [286, 1097, 33], [395, 1094, 14]]],
-      [357, 0.85, [[0, 973, 25], [167, 976, 25], [331, 977, 25], [455, 978, 14]]],
-      [360, 0.55, [[0, 938, 24], [182, 942, 18], [361, 947, 20], [505, 952, 14]]],
+      [345, 0.95, [[-24, 927.1, 36], [66, 914.9, 36], [132, 904.1, 36], [200, 891.1, 20]]],
+      [346, 1, [[-24, 948, 42], [85, 935.1, 42], [170, 923.9, 42], [258, 911.7, 23]]],
+      [347, 1, [[-24, 983.5, 46], [90, 970.7, 46], [180, 959.9, 46], [272, 948.3, 25]]],
+      [348, 1, [[-24, 1023.7, 48], [97, 1012.6, 48], [193, 1002.9, 48], [293, 992.1, 26]]],
+      [349, 1, [[-24, 1066.3, 50], [101, 1052.7, 50], [201, 1042.9, 50], [305, 1033.8, 28]]],
+      [350, 1, [[-24, 1068.9, 52], [102, 1057.4, 52], [203, 1048, 52], [308, 1038.4, 29]]],
     ] },
-  { id: "S13", name: "hollow under the tail", factor: [0.245, 0.25, 0.286], bumps: 0.4, rf: 18,
+  { id: "S10", name: "groove of the jump, later", factor: [0.43, 0.46, 0.58], bumps: 0.32, soft: [0.5, 1.35], lowerEdge: 0, leftFade: 26, rightFade: 26, pad: 0, overThings: 0, edgeRule: 1,
     frames: [
-      [455, 0.5, [[95, 752, 16], [140, 764, 26], [185, 762, 14]]],
-      [458, 0.7, [[80, 770, 16], [125, 784, 26], [175, 780, 12]]],
-      [461, 0.9, [[40, 768, 16], [85, 786, 28], [150, 782, 14]]],
-      [463, 0.9, [[0, 762, 20], [60, 772, 26], [125, 764, 14]]],
+      [350.01, 1, [[-24, 1110, 50], [106, 1101.1, 50], [213, 1093.1, 50], [322, 1084.3, 28]]],
+      [351, 1, [[-24, 1110, 50], [106, 1101.1, 50], [213, 1093.1, 50], [322, 1084.3, 28]]],
+      [352, 1, [[-24, 1148.4, 42], [114, 1140.6, 42], [228, 1135.2, 42], [345, 1130.7, 23]]],
+      [353, 1, [[-24, 1134.4, 38], [123, 1129.7, 38], [246, 1125.2, 38], [372, 1120, 21]]],
+      [354, 0.86, [[-24, 1102.7, 30], [130, 1099.6, 30], [261, 1097.3, 30], [395, 1095.5, 16]]],
+      [355, 0.86, [[-24, 1102.5, 30], [130, 1099.8, 30], [261, 1097.3, 30], [395, 1094.6, 16]]],
+      [356, 0.93, [[-24, 1052.8, 27], [140, 1053.9, 27], [280, 1053.1, 27], [425, 1050.4, 15]]],
+      [357, 0.93, [[-24, 972.3, 24], [149, 975.4, 24], [298, 977.2, 24], [452, 978.2, 13]]],
+      [358, 0.93, [[-24, 935.1, 21], [162, 939, 21], [323, 942.2, 21], [490, 945.3, 12]]],
+      [359, 0.72, [[-24, 937.3, 20], [176, 941.5, 20], [351, 946.4, 20], [532, 952.4, 11]]],
+      [360, 0.72, [[-24, 937.5, 20], [176, 941.3, 20], [351, 946.3, 20], [532, 953, 11]]],
     ] },
-  { id: "S14", name: "groove behind the board", factor: [0.212, 0.205, 0.229], bumps: 0.1, rf: 18,
+  { id: "S10", name: "lit lip at the groove's end", factor: [1.42, 1.38, 1.33], bumps: 0.1, soft: [0.5, 1.35], lowerEdge: 0, leftFade: 1, rightFade: 1, pad: 1, overThings: 0, edgeRule: 1,
     frames: [
-      [464, 1, [[0, 750, 24], [46, 756, 25], [88, 752, 20], [120, 744, 6]]],
-      [467, 0.95, [[0, 748, 22], [50, 755, 20], [96, 759, 18], [135, 752, 6]]],
-      [469, 0.7, [[0, 743, 20], [50, 750, 19], [96, 757, 18], [135, 756, 7]]],
-      [471, 0.3, [[0, 740, 18], [50, 747, 18], [96, 755, 17], [135, 757, 7]]],
-      [472, 0, [[0, 740, 18], [50, 747, 18], [96, 755, 17], [135, 757, 7]]],
+      [346, 0, [[220, 919, 40], [267, 913.5, 40], [298, 908, 30]]],
+      [347, 1, [[232, 955, 50], [284, 951, 50], [320, 947, 34]]],
+      [348, 1, [[254, 999, 48], [306.5, 996, 48], [343, 993, 34]]],
+      [349, 1, [[266, 1041, 48], [326, 1036, 48], [370, 1031, 34]]],
+      [350, 1, [[268, 1044, 48], [329, 1039, 48], [374, 1034, 34]]],
+      [351, 1, [[282, 1092, 50], [346, 1087.5, 50], [394, 1083, 36]]],
+      [352, 1, [[308, 1136, 50], [371, 1131.5, 50], [418, 1127, 34]]],
+      [353, 1, [[332, 1127, 42], [392, 1124, 42], [436, 1121, 30]]],
+      [354, 1, [[354, 1102, 24], [404, 1100.5, 24], [438, 1099, 18]]],
+      [355, 1, [[354, 1102, 24], [404, 1100.5, 24], [438, 1099, 18]]],
+      [356, 1, [[382, 1058, 24], [433, 1057, 24], [468, 1056, 18]]],
+      [357, 1, [[412, 984, 22], [469, 983, 22], [510, 982, 16]]],
+      [358, 1, [[450, 951, 22], [504.5, 950.5, 22], [543, 950, 16]]],
+      [359, 1, [[494, 959, 28], [554, 958.5, 28], [598, 958, 22]]],
+      [360, 1, [[494, 959, 28], [554, 958.5, 28], [598, 958, 22]]],
+    ] },
+  { id: "S10", name: "his shadow as he lifts off", factor: [0.4, 0.51, 0.64], bumps: 0, soft: [0.8, 1.16], lowerEdge: 0.22, leftFade: 30, rightFade: 1, pad: 0, overThings: 0, edgeRule: 1,
+    frames: [
+      [345.9, 0, [[238, 886, 6], [273, 891, 40], [420, 878, 52], [570, 864, 53], [724, 850, 52]]],
+      [346, 1, [[238, 886, 6], [273, 891, 40], [420, 878, 52], [570, 864, 53], [724, 850, 52]]],
+      [347, 1, [[363, 893, 6], [415, 925, 45], [450, 930, 60], [590, 908, 64], [724, 885, 65]]],
+      [348, 1, [[548, 944, 4], [600, 966, 40], [660, 974, 72], [700, 977, 90], [724, 978, 100]]],
+      [349, 1, [[655, 967, 4], [672, 971, 14], [690, 975, 25], [706, 978, 35], [724, 980, 45]]],
+      [350.5, 1, [[655, 967, 4], [672, 971, 14], [690, 975, 25], [706, 978, 35], [724, 980, 45]]],
+      [351, 0, [[655, 967, 4], [672, 971, 14], [690, 975, 25], [706, 978, 35], [724, 980, 45]]],
+    ] },
+  { id: "S11", name: "broad shade under hat and board", factor: [0.74, 0.82, 0.94], bumps: 0.1, soft: [0.62, 1.25], lowerEdge: 0.42, leftFade: 60, rightFade: 1, pad: 0, overThings: 0, edgeRule: 1,
+    frames: [
+      [365.5, 0, [[430, 905, 70], [560, 900, 80], [724, 890, 90]]],
+      [367, 0.8, [[400, 915, 60], [560, 918, 90], [724, 910, 110]]],
+      [369, 0.9, [[-24, 850, 60], [250, 880, 70], [480, 872, 76], [724, 858, 92]]],
+      [372, 1, [[-24, 838, 62], [250, 872, 66], [480, 864, 74], [724, 850, 90]]],
+      [381, 1, [[-24, 836, 62], [250, 862, 62], [480, 860, 74], [724, 850, 92]]],
+      [391, 1, [[-24, 830, 62], [250, 852, 60], [480, 852, 74], [724, 846, 92]]],
+      [392.9, 1, [[-24, 830, 62], [250, 852, 60], [480, 852, 74], [724, 846, 92]]],
+    ] },
+  { id: "S11", name: "groove he came from", factor: [0.42, 0.445, 0.56], bumps: 0.3, soft: [0.55, 1.35], lowerEdge: 0, leftFade: 26, rightFade: 18, pad: 0, overThings: 0, edgeRule: 1,
+    frames: [
+      [361, 1, [[-24, 848.6, 18], [185, 857.2, 18], [370, 864.9, 18], [560, 872.8, 10]]],
+      [362, 1, [[-24, 827, 16], [185, 835.8, 16], [370, 844.1, 16], [560, 853.1, 9]]],
+      [363, 1, [[-24, 807.1, 16], [185, 817.7, 16], [370, 828.6, 16], [560, 840.9, 9]]],
+      [364, 1, [[-24, 787.8, 16], [185, 799.5, 16], [370, 812, 16], [560, 825.7, 9]]],
+      [365, 1, [[-24, 787.8, 16], [185, 799.5, 16], [370, 812, 16], [560, 825.7, 9]]],
+      [366, 1, [[-24, 765.3, 14], [109, 774.5, 14], [218, 783.4, 14], [330, 793.7, 8]]],
+      [367, 1, [[-24, 758.5, 16], [91, 764.8, 16], [182, 772.2, 16], [275, 781.9, 9]]],
+      [368, 1, [[-24, 752.8, 14], [73, 759.2, 14], [145, 765.6, 14], [220, 773.5, 8]]],
+      [369, 1, [[-24, 742.7, 15], [61, 750.5, 15], [122, 756.1, 15], [185, 761.8, 8]]],
+      [370, 1, [[-24, 732.1, 14], [48, 738.3, 14], [96, 742.4, 14], [145, 746.7, 8]]],
+      [372, 1, [[-24, 728.9, 14], [41, 734.4, 14], [82, 738, 14], [125, 741.6, 8]]],
+      [375, 1, [[-24, 727.3, 14], [38, 732.6, 14], [76, 735.9, 14], [115, 739.2, 8]]],
+      [378, 1, [[-24, 721.7, 14], [35, 727.4, 14], [69, 730.8, 14], [105, 734.3, 8]]],
+      [381, 1, [[-24, 718.4, 16], [33, 723.7, 16], [66, 726.9, 16], [100, 730.1, 9]]],
+      [384, 1, [[-24, 714.9, 15], [32, 720.2, 15], [65, 723.2, 15], [98, 726.4, 8]]],
+      [387, 1, [[-24, 712.4, 14], [31, 717.4, 14], [63, 720.1, 14], [95, 723, 8]]],
+      [390, 1, [[-24, 711.2, 15], [35, 716.7, 15], [69, 719.9, 15], [105, 723.3, 8]]],
+      [392, 1, [[-24, 711.2, 15], [35, 716.7, 15], [69, 719.9, 15], [105, 723.3, 8]]],
+    ] },
+  { id: "S12", name: "groove left of the hat", factor: [0.62, 0.63, 0.67], bumps: 0.45, soft: [0.55, 1.35], lowerEdge: 0, leftFade: 26, rightFade: 18, pad: 0, overThings: 1, edgeRule: 1,
+    frames: [
+      [393, 1, [[-24, 646.4, 18], [58, 658.2, 18], [116, 666.6, 18], [175, 675.2, 10]]],
+      [396, 1, [[-24, 631.3, 15], [66, 644.3, 15], [132, 653.8, 15], [200, 663.7, 8]]],
+      [399, 0.6, [[-24, 590.8, 14], [79, 601.8, 14], [158, 610.3, 14], [240, 619.1, 7]]],
+      [402, 0, [[-24, 590.8, 14], [79, 601.8, 14], [158, 610.3, 14], [240, 619.1, 7]]],
+    ] },
+  { id: "S14", name: "groove behind the board", factor: [0.3, 0.305, 0.335], bumps: 0.2, soft: [0.3, 1.5], lowerEdge: 0, leftFade: 26, rightFade: 14, pad: 0, overThings: 0, edgeRule: 1,
+    frames: [
+      [464, 1, [[-24, 751.8, 24], [37, 753.5, 24], [74, 754.6, 24], [112, 755.7, 13]]],
+      [466, 1, [[-24, 751.8, 24], [37, 753.5, 24], [74, 754.6, 24], [112, 755.7, 13]]],
+      [467, 1, [[-24, 745.3, 24], [54, 755.8, 24], [109, 763.1, 24], [165, 770.6, 13]]],
+      [468, 1, [[-24, 741.8, 24], [79, 757.9, 24], [158, 768.8, 24], [240, 779.2, 13]]],
+      [469, 0.92, [[-24, 736.5, 24], [84, 755.3, 24], [168, 769.9, 24], [255, 784.7, 13]]],
+      [470, 0.74, [[-24, 734, 25], [94, 755.9, 25], [188, 772.3, 25], [285, 788.2, 14]]],
+      [471, 0.72, [[-24, 733.8, 25], [94, 756.1, 25], [188, 772.5, 25], [285, 788.3, 14]]],
+      [472, 0.66, [[-24, 724.5, 26], [107, 750.1, 26], [214, 768.3, 26], [325, 784.6, 14]]],
+      [473, 0.5, [[-24, 704.3, 26], [107, 734.7, 26], [214, 757, 26], [325, 778.6, 14]]],
+      [474, 0.4, [[-24, 692.2, 28], [106, 724.2, 28], [211, 749.9, 28], [320, 776.2, 15]]],
+      [475, 0.4, [[-24, 682.8, 28], [89, 714.2, 28], [178, 738, 28], [270, 761.7, 15]]],
+      [476, 0.4, [[-24, 684.5, 28], [89, 712.6, 28], [178, 736.5, 28], [270, 762.1, 15]]],
+      [477, 0.4, [[-24, 667.8, 28], [89, 699, 28], [178, 724.2, 28], [270, 750.4, 15]]],
+      [478, 0.4, [[-24, 649, 28], [94, 686.2, 28], [188, 712.1, 28], [285, 736.6, 15]]],
+      [479, 0.4, [[-24, 656.2, 28], [94, 689.4, 28], [188, 715.5, 28], [285, 742, 15]]],
+      [480, 0.4, [[-24, 673.5, 28], [116, 703.7, 28], [231, 733.8, 28], [350, 768.8, 15]]],
+      [481, 0.4, [[-24, 673.5, 28], [116, 703.7, 28], [231, 733.8, 28], [350, 768.8, 15]]],
+      [482, 0.4, [[-24, 687, 28], [122, 715.7, 28], [244, 744.5, 28], [370, 778.1, 15]]],
+      [483, 0.4, [[-24, 715.5, 28], [129, 740.9, 28], [257, 761.4, 28], [390, 781.9, 15]]],
+      [484, 0.4, [[-24, 731.4, 28], [130, 751.8, 28], [261, 772.4, 28], [395, 796.6, 15]]],
+      [485, 0.4, [[-24, 747.8, 28], [135, 764.3, 28], [271, 780.5, 28], [410, 799.2, 15]]],
+      [486, 0.4, [[-24, 747.8, 28], [135, 764.7, 28], [271, 780.5, 28], [410, 798, 15]]],
+      [487, 0.4, [[-24, 753.2, 28], [140, 764.5, 28], [280, 777.3, 28], [425, 793.3, 15]]],
     ] },
 ];
 TABLE.forEach((w, wi) => {
-  w.ext = 1.3 * (1 + w.bumps);
+  w.ext = w.soft[1] * (1 + w.bumps);   // the strip reaches at least to b of the height
   w.seed = 4177 + wi * 6151;
   w.cache = w.frames.map(() => null);
 });
@@ -164,28 +261,44 @@ export function makeFurrows() {
   const group = new THREE.Group();
   const meshes = TABLE.map(w => {
     const geo = new THREE.BufferGeometry();
-    const nv = (NS + 1) * 2;
+    let nv;
+    if (w.pad) nv = 1 + PRING.length * PSEG;
+    else nv = (NS + 1) * 2;
     geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(nv * 3), 3).setUsage(THREE.DynamicDrawUsage));
     geo.setAttribute("aV", new THREE.BufferAttribute(new Float32Array(nv), 1).setUsage(THREE.DynamicDrawUsage));
     geo.setAttribute("aTop", new THREE.BufferAttribute(new Float32Array(nv), 1).setUsage(THREE.DynamicDrawUsage));
     geo.setAttribute("aEnd", new THREE.BufferAttribute(new Float32Array(nv), 1).setUsage(THREE.DynamicDrawUsage));
     const idx = [];
-    for (let i = 0; i < NS; i++) {
-      const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
-      idx.push(a, c, b, b, c, d);
+    if (w.pad) {
+      for (let k = 0; k < PSEG; k++) idx.push(0, 1 + k, 1 + (k + 1) % PSEG);
+      for (let r = 0; r < PRING.length - 1; r++) {
+        const b0 = 1 + r * PSEG, b1 = b0 + PSEG;
+        for (let k = 0; k < PSEG; k++) {
+          const k2 = (k + 1) % PSEG;
+          idx.push(b0 + k, b1 + k, b0 + k2, b0 + k2, b1 + k, b1 + k2);
+        }
+      }
+    } else {
+      for (let i = 0; i < NS; i++) {
+        const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+        idx.push(a, c, b, b, c, d);
+      }
     }
     geo.setIndex(idx);
     const mat = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      depthTest: true,
+      depthTest: !w.overThings,
       side: THREE.DoubleSide,
       blending: THREE.MultiplyBlending,
       premultipliedAlpha: true,
       uniforms: {
         uFactor: { value: new THREE.Vector3(w.factor[0], w.factor[1], w.factor[2]) },
         uStrength: { value: 0 },
-        uExt: { value: w.ext },
+        uExt: { value: w.pad ? 1 : w.ext },
+        uSoft: { value: new THREE.Vector2(w.soft[0], w.soft[1]) },
+        uLower: { value: w.lowerEdge },
+        uPad: { value: w.pad ? 1 : 0 },
       },
       vertexShader: `
         attribute float aV;
@@ -202,12 +315,21 @@ export function makeFurrows() {
         uniform vec3 uFactor;
         uniform float uStrength;
         uniform float uExt;
+        uniform vec2 uSoft;
+        uniform float uLower;
+        uniform float uPad;
         varying float vV;
         varying float vTop;
         varying float vEnd;
         void main() {
-          float v = vV * uExt;
-          float m = uStrength * vEnd * (1.0 - smoothstep(0.6, 1.3, v / vTop));
+          float m;
+          if (uPad > 0.5) {
+            m = uStrength * vEnd * (1.0 - smoothstep(0.35, 1.0, vV));
+          } else {
+            float v = vV * uExt;
+            float lf = uLower > 0.001 ? smoothstep(0.0, uLower, v) : 1.0;
+            m = uStrength * vEnd * lf * (1.0 - smoothstep(uSoft.x, uSoft.y, v / vTop));
+          }
           if (m < 0.002) discard;
           gl_FragColor = vec4(mix(vec3(1.0), uFactor, m), 1.0);
         }`,
@@ -246,6 +368,45 @@ export function makeFurrows() {
       if (!w.cache[i]) w.cache[i] = resample(A[2]);
       if (!w.cache[i + 1]) w.cache[i + 1] = resample(B[2]);
       const ca = w.cache[i], cb = w.cache[i + 1];
+      if (w.pad) {
+        // the round patch: middle of the line, half its height up; rim = 1.4 x the height
+        const mid = 1;
+        const cx = ca[mid * 3] + (cb[mid * 3] - ca[mid * 3]) * t;
+        const cy = ca[mid * 3 + 1] + (cb[mid * 3 + 1] - ca[mid * 3 + 1]) * t;
+        const h = ca[mid * 3 + 2] + (cb[mid * 3 + 2] - ca[mid * 3 + 2]) * t;
+        const ccx = cx, ccy = cy - h * 0.5;
+        const R = h * 1.4;
+        const pos = M.geo.attributes.position.array;
+        const aV = M.geo.attributes.aV.array;
+        const aTop = M.geo.attributes.aTop.array;
+        const aEnd = M.geo.attributes.aEnd.array;
+        aV[0] = 0; aTop[0] = 1; aEnd[0] = 1;
+        if (!groundHit(camera, ccx, ccy, lo)) { M.mesh.visible = false; continue; }
+        pos[0] = lo.x; pos[1] = lo.y; pos[2] = lo.z;
+        for (let r = 0; r < PRING.length; r++) {
+          const rf = PRING[r];
+          for (let k = 0; k < PSEG; k++) {
+            const th = (k / PSEG) * Math.PI * 2;
+            const rb = R * (1 + w.bumps * noiseRaw(rf * R * th, w.seed));
+            const X = ccx + Math.cos(th) * rb * rf;
+            const Y = ccy + Math.sin(th) * rb * rf;
+            const vi = 1 + r * PSEG + k;
+            aV[vi] = rf; aTop[vi] = 1; aEnd[vi] = 1;
+            if (groundHit(camera, X, Y, lo)) {
+              pos[vi * 3] = lo.x; pos[vi * 3 + 1] = lo.y; pos[vi * 3 + 2] = lo.z;
+            } else {
+              pos[vi * 3] = ccx; pos[vi * 3 + 1] = STRIP_Y; pos[vi * 3 + 2] = ccy;
+            }
+          }
+        }
+        M.mat.uniforms.uStrength.value = strength;
+        M.mesh.visible = strength > 0.004;
+        M.geo.attributes.position.needsUpdate = true;
+        M.geo.attributes.aV.needsUpdate = true;
+        M.geo.attributes.aTop.needsUpdate = true;
+        M.geo.attributes.aEnd.needsUpdate = true;
+        continue;
+      }
       const pos = M.geo.attributes.position.array;
       const aV = M.geo.attributes.aV.array;
       const aTop = M.geo.attributes.aTop.array;
@@ -264,9 +425,12 @@ export function makeFurrows() {
       for (let s = 0; s <= NS; s++) {
         topB[s] = 0.25 * topN[Math.max(0, s - 1)] + 0.5 * topN[s] + 0.25 * topN[Math.min(NS, s + 1)];
       }
+      // the ends: a file row whose strip begins at x 8 or less runs off the picture edge and
+      // does not fade on the left
+      const noLeft = w.edgeRule === 1 && px[0] <= 8;
       for (let s = 0; s <= NS; s++) {
         const h = ca[s * 3 + 2] + (cb[s * 3 + 2] - ca[s * 3 + 2]) * t;
-        const endF = smooth01((px[s] - px[0]) / 26) * smooth01((px[NS] - px[s]) / w.rf);
+        const endF = (noLeft ? 1 : smooth01((px[s] - px[0]) / w.leftFade)) * smooth01((px[NS] - px[s]) / w.rightFade);
         const top = 1 + w.bumps * topN[s];
         const okLo = groundHit(camera, px[s], py[s], lo);
         const okHi = groundHit(camera, px[s], py[s] - w.ext * h, hi);

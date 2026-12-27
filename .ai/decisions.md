@@ -8421,3 +8421,22 @@ original's sun-lit ball, colour gate 7.1 passes.
 - s436: f10/f20/f36/f44 re-rendered in both trees (worktree at 8cd250a, identical --samples 6)
   are BYTE-IDENTICAL (max diff 0) - frames 0-49 untouched by T95c as designed (old bridgeLegs
   path, tall boots, pads live in the hidden gShort variant).
+
+## s437 (T96 part 1)
+- T95d vs T96 order: tasks.md says T95d "Before T96" but the outside-loop note of session 437
+  says T95d was added after T96 started and COMES AFTER T96; the live note wins - T96 first,
+  T95d next session. tasks.md left un-reordered.
+- Fountain grains+veil are POINTS, not meshes: the `stay` trap is about visible MESH > 0.8 m;
+  Points never entered it (clouds precedent). The veil is a ~13 px grid of soft disks (2.4k
+  points), grains one per cell of six rotated lattices (~5k at peak) - MAX 9000.
+- Lit lip (pad row): centre = middle line point raised h/2, rim R = 1.4 x the middle height,
+  radial profile full to .35 then smoothstep to 0 at 1 (measured core of f348/f360 agrees with
+  R ~ 1.4h, core = .35R); NOT yet looked at on a sheet - first sheet pass may re-tune R.
+- Grain radius "square the chance" = rmin + (rmax-rmin)*u*u with u a fixed hash (outside-loop
+  clarification, session 437).
+- S14 "thin light blue line at 486/487" identified: the carve-groove branch of effects.js runs
+  whenever fx.groove.abs has no active window (s14's abs windows end at 485), so samplePath
+  draws the ribbon behind the board at 486/487; the fix is an `off: [485.99, 487.01]` window on
+  s14 fx.groove (the branch already honours G.off), NOT a change to effects.js.
+- __dbg holds scene/camera/THREE/renderer/film: JSON.stringify(Object.entries(__dbg)) gave
+  "no answer from the page within 180 s" - never stringify it; read named fields only.
