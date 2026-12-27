@@ -16,8 +16,8 @@ const w = x => x * W;
 
 const WALL = "#3e2220";
 const ROOF_SNOW = "#a59cae";
-const TILE = "#5b3a34";
-const TILE_MID = "#74503f";
+const TILE = "#5f3d31";
+const TILE_MID = "#77523e";
 const BOARD = "#4a2822";
 const ICING = "#b8a8a4";
 const SIGN = "#30040f";
@@ -38,28 +38,51 @@ function roll(a, b, r) {
   return m;
 }
 
-// the roof slope picture: 8 rows of 6 and 5 oval brown tiles on white, a lighter middle
+// the roof slope picture: 8 rows of 6 and 5 oval brown tiles on white, a lighter middle.
+// s365 round 2: the original's slope is BROWN-DOMINANT - scalloped shingles nearly touching with
+// only thin white seams between them - and isolated ovals on white (however big) read as dots on
+// snow. So brown is the base and the white is drawn as the seams: a wavy line between the rows
+// and a dash between the columns of each row (staggered), plus a lighter middle per tile. The
+// rows STACK ALONG THE SLOPE: the slab's u runs ridge-to-eave, so rows vary in the canvas x and
+// the shingles run along the eave (canvas y).
 function tileCanvas() {
   const c = makeCanvas(256, 256);
   const g = c.getContext("2d");
-  g.fillStyle = "#ffffff";
+  g.fillStyle = TILE;
   g.fillRect(0, 0, 256, 256);
   const rows = 8;
-  const ch = 256 / rows;
+  const cr = 256 / rows;
+  g.strokeStyle = "#ffffff";
+  g.lineCap = "round";
+  // seams between the rows: wavy lines at x = r * cr
+  g.lineWidth = cr * 0.13;
+  for (let r = 1; r < rows; r++) {
+    g.beginPath();
+    for (let y = 0; y <= 256; y += 8) {
+      const x = r * cr + Math.sin(y * 0.11 + r * 1.7) * cr * 0.09;
+      if (y === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+  }
   for (let r = 0; r < rows; r++) {
     const cols = r % 2 === 0 ? 6 : 5;
-    const cw = 256 / cols;
+    const cc = 256 / cols;
+    // seams between the columns of this row: staggered dashes
+    g.lineWidth = cc * 0.11;
+    for (let i = 1; i < cols; i++) {
+      const y = (i * cc + (r % 2 ? cc / 2 : 0)) % 256;
+      g.beginPath();
+      g.moveTo(r * cr + cr * 0.10, y);
+      g.lineTo((r + 1) * cr - cr * 0.10, y);
+      g.stroke();
+    }
+    // a lighter middle per tile
     for (let i = 0; i < cols; i++) {
-      const x = i * cw + cw / 2 + (r % 2 ? cw / 2 : 0);
-      const y = r * ch + ch / 2;
+      const y = i * cc + cc / 2 + (r % 2 ? cc / 2 : 0);
       g.save();
-      g.translate(x % 256, y);
+      g.translate(r * cr + cr / 2, y % 256);
       g.beginPath();
-      g.ellipse(0, 0, cw * 0.34, ch * 0.32, 0, 0, 7);
-      g.fillStyle = TILE;
-      g.fill();
-      g.beginPath();
-      g.ellipse(0, ch * 0.04, cw * 0.22, ch * 0.20, 0, 0, 7);
+      g.ellipse(0, 0, cr * 0.28, cc * 0.26, 0, 0, 7);
       g.fillStyle = TILE_MID;
       g.fill();
       g.restore();
@@ -80,7 +103,7 @@ function windowUnit(wd, ht) {
   const frame = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(shape.getPoints(24).map(p => p.clone().multiplyScalar(1.14))), 24), mat(FRAME, 0.9));
   frame.position.z = 0.004;
   const pane = new THREE.Mesh(new THREE.ShapeGeometry(shape, 24),
-    new THREE.MeshStandardMaterial({ color: PANE, emissive: "#c89a58", emissiveIntensity: 0.62 }));
+    new THREE.MeshStandardMaterial({ color: PANE, emissive: "#c89a58", emissiveIntensity: 0.30 }));
   pane.position.z = 0.008;
   const mv = new THREE.Mesh(new THREE.BoxGeometry(0.006, ht, 0.005), mat(FRAME, 0.9));
   mv.position.z = 0.011;
@@ -130,7 +153,7 @@ export function makeHouse() {
   for (const s of [-1, 1]) {
     const slab = new THREE.Mesh(
       new THREE.BoxGeometry(slopeLen, w(0.055), w(1.08)),
-      new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.9, bumpMap: tileTex, bumpScale: 0.3 }),
+      new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.9, bumpMap: tileTex, bumpScale: 0.10 }),
     );
     slab.rotation.z = -ang * s;
     slab.position.set(s * w(0.316), w((1.135 + 0.668) / 2), 0);
@@ -138,29 +161,46 @@ export function makeHouse() {
   }
 
   // thick rounded snow: ridge .052, eaves .047, front and back edges .057, slightly wavy
+  // s365: the original's rolls read fatter than the task's radii at 3x (a plump tube with drips,
+  // not a slim band), so they are a third over
   const rz = w(0.54);
-  model.add(roll([0, w(1.135), -rz], [0, w(1.135), rz], w(0.052)));
+  model.add(roll([0, w(1.135), -rz], [0, w(1.135), rz], w(0.068)));
   for (const s of [-1, 1]) {
-    model.add(roll([s * w(0.632), w(0.668), -rz], [s * w(0.632), w(0.668), rz], w(0.047)));
+    model.add(roll([s * w(0.632), w(0.668), -rz], [s * w(0.632), w(0.668), rz], w(0.060)));
     for (const e of [-1, 1]) {
-      model.add(roll([0, w(1.135), e * rz], [s * w(0.632), w(0.668), e * rz], w(0.057)));
+      model.add(roll([0, w(1.135), e * rz], [s * w(0.632), w(0.668), e * rz], w(0.072)));
     }
   }
 
-  // gingerbread board under the front snow, .02 to .108 below the roof line, 6 scallops below
-  const board = new THREE.Mesh(new THREE.BoxGeometry(w(1), w(0.088), w(0.02)), mat(BOARD, 0.9));
-  board.position.set(0, w(0.668 - 0.064), FZ);
-  model.add(board);
-  for (let i = 0; i < 6; i++) {
-    const sc = new THREE.Mesh(new THREE.SphereGeometry(w(0.030), 12, 8), mat(BOARD, 0.9));
-    sc.scale.set(1, 0.55, 0.4);
-    sc.position.set(w(-0.42 + i * 0.168), w(0.668 - 0.108), FZ);
-    model.add(sc);
+  // gingerbread board on the wall under the front snow: a band .02 to .108 BELOW THE ROOF LINE
+  // (the gable slope, both sides - s365: the original's trim runs down the slope under each barge
+  // roll, it is not a horizontal board), its lower edge in 6 scallops of .030 a side, and a thin
+  // icing line below. The old horizontal board sat behind the sign and the gable window and read
+  // as nothing.
+  const angR = Math.atan2(w(1.135 - 0.668), w(0.632));
+  for (const s of [-1, 1]) {
+    const dx = s * 0.632, dy = 0.668 - 1.135;
+    const L = Math.hypot(dx, dy);
+    const ux = dx / L, uy = dy / L;            // along the slope, ridge to eave
+    const nx = -s * 0.467 / L, ny = -0.632 / L; // into the wall, square to the slope
+    const mx = dx / 2, my = (1.135 + 0.668) / 2;
+    const off = 0.064;
+    const band = new THREE.Mesh(new THREE.BoxGeometry(w(L), w(0.088), w(0.02)), mat(BOARD, 0.9));
+    band.rotation.z = s === 1 ? -angR : angR;
+    band.position.set(w(mx + nx * off), w(my + ny * off), FZ);
+    model.add(band);
+    for (let i = 0; i < 6; i++) {
+      const t = (-0.5 + (i + 0.5) / 6) * L * 0.96;
+      const sc = new THREE.Mesh(new THREE.SphereGeometry(w(0.030), 12, 8), mat(BOARD, 0.9));
+      sc.scale.set(1, 1, 0.4);
+      sc.position.set(w(mx + ux * t + nx * (off + 0.044)), w(my + uy * t + ny * (off + 0.044)), FZ);
+      model.add(sc);
+    }
+    const ic = new THREE.Mesh(new THREE.BoxGeometry(w(L * 0.96), w(0.012), w(0.012)), mat(ICING, 0.9));
+    ic.rotation.z = s === 1 ? -angR : angR;
+    ic.position.set(w(mx + nx * (off + 0.058)), w(my + ny * (off + 0.058)), FZ + 0.004);
+    model.add(ic);
   }
-  // thin wavy icing line below the board
-  const icing = new THREE.Mesh(new THREE.BoxGeometry(w(0.96), w(0.012), w(0.012)), mat(ICING, 0.9));
-  icing.position.set(0, w(0.668 - 0.125), FZ + 0.004);
-  model.add(icing);
 
   // arched gable window .150 x .165 at y .705
   const gw = windowUnit(w(0.150), w(0.165));
@@ -169,6 +209,10 @@ export function makeHouse() {
 
   // sign .995 x .205 at y .508, name .895 wide; icing lines at .620 and .398, lamps at .362
   const sign = new THREE.Mesh(new THREE.BoxGeometry(w(0.995), w(0.205), w(0.02)), mat(SIGN, 0.6));
+  // s365: the sign's own luminance is ~0.006, so shadeFill's k = .035/lum clamps the albedo cut
+  // to 1 and the plate rendered as a flat bright crimson emissive; a small fillT keeps it the
+  // original's dark maroon in shade and lit
+  sign.material.userData.fillT = 0.012;
   sign.position.set(0, w(0.508), FZ + 0.006);
   model.add(sign);
   const { aspect } = textTexture(TEXTS.house, { color: NAME });
@@ -200,6 +244,7 @@ export function makeHouse() {
 
   // door .215 x .345 with a middle line, posts, porch gable, snow roll, wreath, steps
   const door = new THREE.Mesh(new THREE.BoxGeometry(w(0.215), w(0.345), w(0.02)), mat(DOOR, 0.9));
+  door.material.userData.fillT = 0.010; // s365: same albedo-zero fill as the sign, the door read mid-brown
   door.position.set(0, w(0.1725), FZ + 0.008);
   const dline = new THREE.Mesh(new THREE.BoxGeometry(w(0.006), w(0.345), w(0.006)), mat("#160a08", 0.9));
   dline.position.set(0, w(0.1725), FZ + 0.02);
@@ -219,7 +264,7 @@ export function makeHouse() {
   const wreath = new THREE.Mesh(new THREE.TorusGeometry(w(0.052), w(0.016), 8, 16), mat("#274a28", 0.95));
   wreath.position.set(0, w(0.19), FZ + 0.024);
   const bow = new THREE.Mesh(new THREE.SphereGeometry(w(0.016), 8, 6), mat("#8a0f22", 0.8));
-  bow.position.set(0, w(0.19 - 0.052), FZ + 0.03);
+  bow.position.set(0, w(0.19 + 0.052), FZ + 0.03); // s362/s365: the bow rides the wreath's TOP
   model.add(wreath, bow);
   for (const [sw, sz2] of [[0.285, 0.05], [0.315, 0.07]]) {
     const step = new THREE.Mesh(new THREE.BoxGeometry(w(sw), w(0.018), w(sz2)), mat(ROOF_SNOW, 0.95));
