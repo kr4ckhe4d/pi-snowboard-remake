@@ -9048,3 +9048,23 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   under the board) is accepted for the model sheet - previous stage sheets looked the same.
 - README.md written from the repo's own facts (player, render command, averaging look, procedural
   models, generated music, OFL fonts) plus the required remake disclaimer.
+
+## Session 476 (T22 done)
+
+- The element->frame map's s475 draft had two unverified lines; verified against reference/keys.json
+  and audio/make-music.mjs and corrected in the handoff: the goggles/headphone cyan window is
+  f450-463 (keys.json lit.goggles), not 455-463; and there is NO "names fade 558-627" track anywhere
+  in src - src/shots/s17.js says the map is SHARP 555-634 and the names on the stocking/hat/bauble
+  read at f560-f618 (T65), the trail lights rise with the music run f559-598 (RUN_FROM 18.62 s,
+  9 notes x 0.165 s), the defocus disc takes over at 636-642 and the greeting closes 648-674.
+- House object sheet: the only visible difference beyond the accepted stage-light/crispness
+  families is the roof tile/snow ratio (the remake's slopes read brown-tile-dominant with thin
+  white grout where the original's read white-snow-dominant with brown tile rows). At every in-film
+  angle (S12 dive, S13/S16 grazing, S17 map) the compare sheets read inside every limit and the
+  pattern family matches, so it is logged as an accepted residual, not reopened at final review.
+- Wreath object sheet shows a thin dark arc under the ring that the original lacks: it is the
+  intentional sits-gate skirt arc behind the ring's foot (src/models/wreath.js ~line 320), hidden
+  behind the needles in film; removing it would break the sits gate. Accepted, stage-only artifact.
+- Final render + final check are the closing evidence: render --samples 48 --side (675 frames,
+  160 s) and check --final 71/71 exit 0 (out/render-s476.log, out/check-t22-final.log); the video
+  lines read 720x1280, 675 frames, 30/1 and sound 22.50 s, mean -16.9 dB, peak -4.2 dB.

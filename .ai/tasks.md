@@ -5324,7 +5324,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   lower = per-column row-depth difference, a uniform footFix shift would push the left band out;
   accepted family) and f456 (probe 12, visual 5-12, at/inside the limit). check 69/69 exit 0 at
   session start (out/check-t99q-s474.log), no code changed after it. Residuals in decisions s474.
-- [~] **T22 Final review.** README.md, credits, `render --samples 48 --side` from the last commit, every acceptance
+- [x] **T22 Final review.** README.md, credits, `render --samples 48 --side` from the last commit, every acceptance
   check of project.md, all shots and models looked at once more, each element of the table mapped to a frame that
   shows it in the handoff.
   Done when: all acceptance checks pass this session; then call `goal_complete`.
@@ -5337,6 +5337,19 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   (out/check-t22-s475.log); commit 5c2a6fb. LEFT: look at the 11 remaining object sheets on disk,
   `render --samples 48 --side`, `check --final`, finish the element->frame map + rubric in the
   handoff (drafts are there), tick, goal_complete.
+  NOTE session 476 DONE - the 11 remaining object sheets (board, snowman, bauble, stocking, bell,
+  wreath, beanie, house, banner2026, banner2027, tree) looked at: all hold the close-ups' shapes,
+  colours and texts; the differences are the accepted stage-light/crispness families (house roof
+  tile/snow ratio noted in the handoff residuals; the wreath's thin skirt arc is the sits-gate
+  piece, hidden in film). ALL 18 compare sheets looked at again this session (S01-1, S02-1, S03-1,
+  S03-2, S04-1, S05-1, S06-1, S07-2, S08-1, S09-1, S10-4, S11-1, S12-2, S13-1, S14-1, S15-3,
+  S16-2, S17-3) plus final-video frames f60/f600 beside original 600. `render --samples 48 --side`
+  done (675 frames, 160 s, out/remake.mp4 + out/side-by-side.mp4, out/render-s476.log);
+  `check --final` 71/71 exit 0 (out/check-t22-final.log: video 720x1280 675 frames 30/1, sound
+  22.50 s mean -16.9 dB peak -4.2 dB); element->frame map verified against keys.json (goggles cyan
+  450-463, not 455-463; no name-fade track exists - the map is sharp 555-634 and the names read
+  560-618 per src/shots/s17.js) and make-music.mjs (run 18.62-19.94 s = f559-598, chord 21.2 s =
+  f636). goal_complete called.
 - [x] **T56 The closing map's last polish: the end row's side view, the olive mass, the spire knob.**
   NOTE session 303 PARTIAL - all three items landed and the check is 68/68 mid-leg
   (out/check-t56-s303-mid.log); the last look-judgement and the tip are left. (1) END ROW: a new
