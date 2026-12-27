@@ -9110,3 +9110,10 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
 - s478: post-edit `check` 69/69 exit 0 (out/check-t99r.log); no line that passed at
   out/check-t99r-base.log fails; snow gates hold (snow x1.28 vs x1.34 baseline, spray 3 over = the
   known f345/f512/f514 budget, stay 2/2, ground 242/242, colour 4.4 mean / 11.2 worst).
+- s479 T99s: the bell's turn group uses rotation.y = +5.8 deg (front turned right, toward the
+  camera side); the sign is to be checked on the f274-f291 pairs and flipped if the name band
+  reads turned the wrong way. The snow ring (lips.bell) in S09/S10 is read as "shrink to width
+  0.36 (near units, under the .3685 rim) and sink 0.42 below the snow" - i.e. not visible as a
+  white collar; the hollow disc carries the foot shade. The name band's height .174 is read as
+  its BOTTOM (the band then spans .174-.334, the ribbon's span). belldata.js keys use camelCase
+  (widerInX, rightFall) - bell.js reads those.

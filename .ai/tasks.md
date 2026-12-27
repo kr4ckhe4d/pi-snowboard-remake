@@ -5463,7 +5463,19 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   bank behind the board with soft edges, no hard upright edge (the flank's left part hides under the
   original's own plume; accepted, decisions s478). Full `check` 69/69 exit 0 (out/check-t99r.log),
   no line that passed at out/check-t99r-base.log fails; snow gates hold.
-- [ ] **T99s The golden bell of scenes 9 and 10, made again from measured shapes and colours.** (added from outside the loop by Claude, 28 December; measured in the original and tried out, all 69 checks passed. Words and numbers only. After T99r, before T99t.) The bell is the one close thing that still looks unlike the original: there it has a wide foot with a gold rim, brass with soft dark reflections, an engraved row, a big velvet bow and a ribbon that turns warm when the name lights up. All shapes, places and colours: `reference/bell.json` (read only; put the numbers into a data file of your own, src/models/belldata.js). Only the near bell is made again (the `near` group in src/models/bell.js; its scale .874 stays); the far bell stays as it is.
+- [~] **T99s The golden bell of scenes 9 and 10, made again from measured shapes and colours.**
+  NOTE session 479: PARTIAL - src/models/belldata.js written (scripts/make-belldata.mjs types
+  reference/bell.json into it; page never loads reference/). The near group of src/models/bell.js
+  rebuilt painted (unlit vertex colours through invert, one group turned 5.8 deg): body from the
+  profile (144 sides) with the brass table blended (smoothstep over angle, nearest outside), dark
+  lid, rim torus with the right-side fall, five raised rings, engraved dark+light line strips on the
+  surface, bow cushions (loops thin/dark near the knot, knot behind, tails darker below), leaves,
+  berries, ribbon band + strip below + notched tails behind as unlit/lit ShaderMaterial pairs with a
+  shared uGlow uniform, name cylinder via withLabel, clapper; makeBellHollow() exported (multiply
+  disc, no depth test, renderOrder -0.5). Page loads with zero errors; still f285 renders. LEFT:
+  main.js wiring (hollow mesh add+per-frame follow, lips.bell shrink/sink in S09/S10, bell contact
+  spot off in S09/S10, uGlow set from the bell glow after applyGlow), then the done-when pairs
+  f268/274/285/291/299/540/620 and check 69. (added from outside the loop by Claude, 28 December; measured in the original and tried out, all 69 checks passed. Words and numbers only. After T99r, before T99t.) The bell is the one close thing that still looks unlike the original: there it has a wide foot with a gold rim, brass with soft dark reflections, an engraved row, a big velvet bow and a ribbon that turns warm when the name lights up. All shapes, places and colours: `reference/bell.json` (read only; put the numbers into a data file of your own, src/models/belldata.js). Only the near bell is made again (the `near` group in src/models/bell.js; its scale .874 stays); the far bell stays as it is.
   1. Everything is painted: no light, no fog; the colours in the file are colours of the finished picture and go through `invert` of src/models/body2.js, then in as vertex colours. All parts sit in one group turned 5.8 degrees about y towards the camera.
   2. Body: turned from "profile" with a smooth curve through the points, 144 steps round. Its colour at (height, angle) comes from the table "brass", blended between the table points (over the angle with a smoothstep); outside the table the nearest value. A dark lid (60, 38, 32) closes it below. Then the rim ("rim") and the five fine raised rings ("raised_rings") as thin tori on the body.
   3. The engraved row ("engraved"): thin lines .002 in front of the body, each a dark one and beside it a light one.

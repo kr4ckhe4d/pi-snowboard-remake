@@ -1,182 +1,197 @@
-// T82 PART 1: the near bell as POLISHED GOLD. The painted picture of the surroundings is an
-// EQUIRECTANGULAR ENVIRONMENT picture (512 x 256, upper edge the sky, lower edge the snow) that
-// is REFLECTED like a mirror - 74 % of the reflection over 26 % of the diffuse-shaded base
-// #54451f - on ONE material shared by the body, the raised lines and the clapper. No metalness,
-// no lamp highlights (diffuse shading only), no fill light of its own, no glow of its own. The
-// bow is two full rounded cushions (tails hanging in FRONT of the bell), a small knot with dark
-// crimson berries and one pale frosted berry, two broad smooth holly leaves. Fine engraved line
-// patterns on the upper rim and under the bow; the painted row of little bells is gone.
+// T99s: the near bell of scenes 9 and 10, made again from the measured table
+// (reference/bell.json typed into src/models/belldata.js by scripts/make-belldata.mjs).
+// Everything is PAINTED: no light, no fog - the colours of the finished picture go through the
+// invert of body2.js and in as vertex colours on unlit materials (MeshBasicMaterial / raw
+// ShaderMaterial, both never touched by the shade fill). One group (`turn`) is turned 5.8 degrees
+// about y towards the camera, the camera standing 5.8 degrees to the right of the bell's front.
+// The body is turned from "profile" with 144 steps round and its brass table blended between the
+// points (smoothstep over the angle, nearest value outside); a dark lid closes it below; the rim
+// and the five fine raised rings are thin tori; the engraved row is thin dark lines with a light
+// line beside each, .002 in front of the body. The bow is cushions (the outline the edge, the
+// middle line standing thick in front, quarter-circle round between), the knot behind the loops'
+// inner ends, the tails hanging darker just below the knot; two holly leaves behind the bow and
+// two berries in front of the knot. The ribbon round the bell carries two light border lines, a
+// short darker strip below and notched tails behind; every ribbon point carries an unlit and a
+// lit colour and one number (the name's glow, set by main.js from applyGlow) blends them. The
+// clapper shows a little under the rim. The foot's hollow is a mesh of the SCENE (makeBellHollow,
+// a disc multiplying the snow like the furrows' strips, no depth test, after the ground and before
+// the things) - not a part of the bell - and the snow ring (lips.bell) shrinks under the bell in
+// these two scenes.
 // FAR OFF (S10 from f338, S11) the original's bell is another, rounder bronze one with a knob,
 // no bow, leaves, band or name: both live in ONE inner group each and main.js switches the two
 // direct children of the returned group anew for every picture.
 import * as THREE from "three";
-import { TURNED, RIBBON } from "./kit.js";
+import { TURNED } from "./kit.js";
 import { TEXTS } from "../labels.js";
 import { withLabel } from "./props.js";
 import { makeCanvas, toTexture, textCanvas } from "./canvas.js";
+import { invert } from "./body2.js";
+import { BELLDATA as BD } from "./belldata.js";
 
-const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const D2R = Math.PI / 180;
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const lin = (a, b, t) => a + (b - a) * t;
+const IC = p => invert(p);
+const mix3 = (a, b, t) => [lin(a[0], b[0], t), lin(a[1], b[1], t), lin(a[2], b[2], t)];
+const nrm3 = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
 
-// the gold's painted picture of the surroundings, 512 x 256: colour by height from the upper
-// edge (0, the sky) to the lower edge (1, the snow), then the soft dark patches (reflections of
-// the trees, the rider, the ribbon) at full strength out to .6 of their half size and fading out
-// after. Patches are painted three times 512 pixels apart so the wrap shows no seam.
-function goldEnvCanvas() {
-  const c = makeCanvas(512, 256);
-  const g = c.getContext("2d");
-  const gr = g.createLinearGradient(0, 0, 0, 256);
-  for (const [v, col] of [[0, "#a8945f"], [.25, "#cdb97e"], [.40, "#fff2cc"], [.49, "#cdb681"],
-    [.56, "#83693a"], [.68, "#cbb585"], [.82, "#98804c"], [1, "#5f4a26"]]) gr.addColorStop(v, col);
-  g.fillStyle = gr;
-  g.fillRect(0, 0, 512, 256);
-  const patch = (x, y, hx, hy, col, strength) => {
-    g.save();
-    g.translate(x, y);
-    g.scale(hx, hy);
-    const rg = g.createRadialGradient(0, 0, 0, 0, 0, 1);
-    rg.addColorStop(0, `rgba(${col},${strength})`);
-    rg.addColorStop(0.6, `rgba(${col},${strength})`);
-    rg.addColorStop(1, `rgba(${col},0)`);
-    g.fillStyle = rg;
-    g.beginPath();
-    g.arc(0, 0, 1, 0, 7);
-    g.fill();
-    g.restore();
-  };
-  for (const dx of [-512, 0, 512]) {
-    [[40, 38, .82], [140, 20, .66], [222, 42, .82], [330, 22, .66], [425, 40, .80]].forEach(([x, hx, st]) => {
-      patch(x + dx, 118, hx, 62, "66,50,26", st);
-    });
-    patch(140 + dx, 172, 60, 16, "80,58,30", .70);
-    patch(330 + dx, 178, 70, 18, "80,58,30", .70);
-    patch(225 + dx, 140, 16, 40, "120,30,34", .55);
-  }
-  return c;
+// ---- the brass table: colour at (height, angle), smoothstep over the angle, nearest outside ----
+function brassAt(y, ang) {
+  const H = BD.brass.heights, A = BD.brass.angles, C = BD.brass.colours;
+  const yc = clamp(y, H[0], H[H.length - 1]);
+  const ac = clamp(ang, A[0], A[A.length - 1]);
+  let i = 0;
+  while (i < H.length - 2 && yc > H[i + 1]) i++;
+  let k = 0;
+  while (k < A.length - 2 && ac > A[k + 1]) k++;
+  const tv = ss(H[i], H[i + 1], yc), ta = ss(A[k], A[k + 1], ac);
+  const c00 = C[i][k], c01 = C[i][k + 1], c10 = C[i + 1][k], c11 = C[i + 1][k + 1];
+  const out = [0, 0, 0];
+  for (let q = 0; q < 3; q++) out[q] = lin(lin(c00[q], c01[q], ta), lin(c10[q], c11[q], ta), tv);
+  return out;
 }
 
-// the one gold material: diffuse shading of #54451f only (the lamp's highlight is dropped) with
-// 74 % of the equirectangular picture reflected about the surface normal in for 26 % of the base
-function goldMaterial(envTex) {
-  const m = new THREE.MeshStandardMaterial({ color: "#54451f", roughness: 1, metalness: 0 });
-  m.userData.nofill = true; // no fill light of its own
-  m.onBeforeCompile = (sh) => {
-    sh.uniforms.uEnv = { value: envTex };
-    sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vEnvPos;\nvarying vec3 vEnvNrm;")
-      .replace("#include <fog_vertex>",
-        "#include <fog_vertex>\nvEnvPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvEnvNrm = normalize(mat3(modelMatrix) * objectNormal);");
-    sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vEnvPos;\nvarying vec3 vEnvNrm;\nuniform sampler2D uEnv;")
-      .replace("vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;",
-        "vec3 envN = normalize(vEnvNrm);\n" +
-        "vec3 envV = normalize(cameraPosition - vEnvPos);\n" +
-        "vec3 envR = reflect(-envV, envN);\n" +
-        "vec2 envUv = vec2(atan(envR.z, envR.x) * 0.1591549 + 0.5, acos(clamp(envR.y, -1.0, 1.0)) * 0.3183099);\n" +
-        "vec3 outgoingLight = mix(totalDiffuse, texture2D(uEnv, envUv).rgb, 0.74);");
-  };
-  return m;
-}
-
-// a bow cushion: a pillow `len` long and `hgt` high growing along +x from the knot; the height
-// along it is .36 + .64 u^.8 of the full height; the cross section is an oval `t0` thick at the
-// knot to `t1` at the thickest place, with a few soft folds towards the knot
-function cushion(len, hgt, t0, t1) {
-  const nu = 26, nv = 14;
-  const pos = [], ix = [];
-  for (let i = 0; i <= nu; i++) {
-    const u = i / nu;
-    const hh = (hgt / 2) * (0.36 + 0.64 * Math.pow(u, 0.8));
-    const hw = (t0 + (t1 - t0) * u) / 2;
-    const fold = 1 + 0.06 * Math.sin(u * 24 + 0.7) * Math.max(0, 1 - u * 3);
-    // the outer end rounds off so the loop is a full rounded cushion, not a board
-    const e0 = (u - 0.90) / 0.10;
-    const round = e0 > 0 ? Math.sqrt(Math.max(0, 1 - e0 * e0)) : 1;
-    for (let j = 0; j <= nv; j++) {
-      const th = (j / nv) * Math.PI * 2;
-      const cs = Math.cos(th), sn = Math.sin(th);
-      // T82: an oval cross section (no superellipse) - the 2/3 superellipse read as a flat board
-      // with sharp corners at 3x
-      pos.push(u * len, hh * cs * fold * round, hw * sn * fold * round);
+// the profile radius at a height (linear between the table's rows)
+function profileR(y) {
+  const R = BD.profile.rows;
+  if (y <= R[0][0]) return R[0][1];
+  for (let i = 1; i < R.length; i++) {
+    if (y <= R[i][0]) {
+      const [y0, r0] = R[i - 1], [y1, r1] = R[i];
+      return lin(r0, r1, (y - y0) / (y1 - y0));
     }
   }
-  const row = nv + 1;
-  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
-    const a = i * row + j, b = a + row, c2 = b + 1, d = a + 1;
-    ix.push(a, b, c2, a, c2, d);
+  return R[R.length - 1][1];
+}
+
+// a small [angle, rgb] table (ribbon border lines), linear between the entries
+function angTable(list, ang) {
+  if (ang <= list[0][0]) return list[0][1];
+  for (let i = 1; i < list.length; i++) {
+    if (ang <= list[i][0]) {
+      const t = (ang - list[i - 1][0]) / (list[i][0] - list[i - 1][0]);
+      return mix3(list[i - 1][1], list[i][1], t);
+    }
   }
-  // caps at both ends so no open hole shows
-  const c0 = pos.length / 3; pos.push(0, 0, 0);
-  const c1 = pos.length / 3; pos.push(len, 0, 0);
-  for (let j = 0; j < nv; j++) {
-    ix.push(c0, j + 1, j);
-    ix.push(c1, nu * row + j, nu * row + j + 1);
+  return list[list.length - 1][1];
+}
+
+// ---- painting helpers ----
+const paintMat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
+const paintDS = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide });
+
+function paint(geo, fn) {
+  const p = geo.getAttribute("position");
+  const n = geo.getAttribute("normal");
+  const col = new Float32Array(p.count * 3);
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    const c = fn(v.x, v.y, v.z, n ? n.getX(i) : 0, n ? n.getY(i) : 1, n ? n.getZ(i) : 0, i);
+    col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2];
   }
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  return geo;
+}
+
+// ---- the cushion: a closed pillow over an outline polygon ----
+// The outline is the edge (z at the base plane), the middle line stands `thick` in front of it
+// and the cross section is a quarter circle between (full at the ridge, zero at the edge).
+// `zOf(x, y)` gives the front plane (the leaves tilt with their height). aux[i] = [tt, tr]:
+// tt 0 at the ridge to 1 at the edge, tr 0..1 along the ridge.
+function resamplePoly(pts, M) {
+  const P = pts.map(p => [p[0], p[1]]);
+  const seg = [];
+  let per = 0;
+  for (let i = 0; i < P.length; i++) {
+    const a = P[i], b = P[(i + 1) % P.length];
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    seg.push(L);
+    per += L;
+  }
+  const out = [];
+  for (let k = 0; k < M; k++) {
+    let s = (k / M) * per, i = 0;
+    while (i < seg.length - 1 && s > seg[i]) { s -= seg[i]; i++; }
+    const a = P[i], b = P[(i + 1) % P.length];
+    const t = seg[i] > 0 ? s / seg[i] : 0;
+    out.push([lin(a[0], b[0], t), lin(a[1], b[1], t)]);
+  }
+  return out;
+}
+const signedArea = pts => {
+  let a = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % pts.length];
+    a += x0 * y1 - x1 * y0;
+  }
+  return a / 2;
+};
+
+function cushion(outline, mid, thick, zOf) {
+  const th = typeof thick === "function" ? thick : () => thick;
+  let pts = resamplePoly(outline, 72);
+  if (signedArea(pts) < 0) pts = pts.slice().reverse();
+  const M = pts.length, K = 8;
+  const a = mid[0], b = mid[1];
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const L2 = dx * dx + dy * dy || 1e-9;
+  const pos = [], aux = [], idx = [];
+  const info = [];
+  for (let i = 0; i < M; i++) {
+    const p = pts[i];
+    const t = clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2, 0, 1);
+    info.push({ p, q: [a[0] + dx * t, a[1] + dy * t], t });
+  }
+  for (let k = 0; k <= K; k++) {
+    const tt = k / K;
+    const shape = Math.sqrt(Math.max(0, 1 - tt * tt));
+    for (let i = 0; i < M; i++) {
+      const { p, q, t } = info[i];
+      const x = lin(q[0], p[0], tt), y = lin(q[1], p[1], tt);
+      pos.push(x, y, zOf(x, y) - th(x, y) * (1 - shape));
+      aux.push(tt, t);
+    }
+  }
+  for (let k = 0; k < K; k++) {
+    for (let i = 0; i < M; i++) {
+      const i2 = (i + 1) % M;
+      const r0 = k * M + i, r1 = k * M + i2, r2 = (k + 1) * M + i2, r3 = (k + 1) * M + i;
+      idx.push(r0, r2, r1, r0, r3, r2);
+    }
+  }
+  // the back fan closes the cushion on the edge ring, its normals away from the front
+  let cx = 0, cy = 0;
+  for (const p of pts) { cx += p[0] / M; cy += p[1] / M; }
+  const cIdx = pos.length / 3;
+  pos.push(cx, cy, zOf(cx, cy) - th(cx, cy));
+  aux.push(1, 0.5);
+  for (let i = 0; i < M; i++) idx.push(cIdx, K * M + ((i + 1) % M), K * M + i);
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  g.setIndex(ix);
+  g.setIndex(idx);
   g.computeVertexNormals();
+  g.userData.aux = aux;
   return g;
 }
 
-// a broad holly leaf with smooth normals: `len` long, greatest half width `halfW`; the half
-// width as a share of `halfW` from foot (0) to tip (1) by the table; bent forward by .10 of the
-// length; vertex colours: rim 1.5 and middle line 1.25 times as bright as the leaf
-const LEAF_PROFILE = [[0, .02], [.06, .14], [.13, .36], [.20, .52], [.30, .30], [.42, .32],
-  [.50, .58], [.60, .34], [.72, .34], [.80, .50], [.88, .18], [1, 0]];
-function leafWidth(u) {
-  for (let i = 1; i < LEAF_PROFILE.length; i++) {
-    if (u <= LEAF_PROFILE[i][0]) {
-      const [u0, w0] = LEAF_PROFILE[i - 1], [u1, w1] = LEAF_PROFILE[i];
-      return w0 + (w1 - w0) * ((u - u0) / (u1 - u0));
-    }
+function paintCushion(geo, fn) {
+  const p = geo.getAttribute("position");
+  const n = geo.getAttribute("normal");
+  const aux = geo.userData.aux;
+  const col = new Float32Array(p.count * 3);
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    const c = fn(v.x, v.y, v.z, n.getX(i), n.getY(i), n.getZ(i), aux[i * 2], aux[i * 2 + 1]);
+    col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2];
   }
-  return 0;
-}
-function hollyLeaf(len, halfW) {
-  const nu = 48, nv = 12;
-  const pos = [], col = [], ix = [];
-  for (let i = 0; i <= nu; i++) {
-    const u = i / nu;
-    for (let j = 0; j <= nv; j++) {
-      const v = -1 + (2 * j) / nv;
-      pos.push(v * halfW * leafWidth(u), u * len,
-        0.10 * len * u * u + 0.012 * Math.abs(v) * (1 - u * 0.4));
-      const av = Math.abs(v);
-      const f = av >= 0.85 ? 1.5 : av <= 0.2 ? 1.25 : 1.0;
-      col.push(f, f, f);
-    }
-  }
-  const row = nv + 1;
-  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
-    const a = i * row + j, b = a + row, c2 = b + 1, d = a + 1;
-    ix.push(a, b, c2, a, c2, d);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-  g.setIndex(ix);
-  g.computeVertexNormals();
-  return g;
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  return geo;
 }
 
-// a flat swallowtail wing in XY growing along +x from the origin
-function wingShape(len, hgt, notch) {
-  const s = new THREE.Shape();
-  s.moveTo(0, -hgt * 0.5);
-  s.lineTo(len * 0.72, -hgt * 0.5);
-  s.lineTo(len, -hgt * 0.5 + notch);
-  s.lineTo(len * 0.8, 0);
-  s.lineTo(len, hgt * 0.5 - notch);
-  s.lineTo(len * 0.72, hgt * 0.5);
-  s.lineTo(0, hgt * 0.5);
-  s.closePath();
-  return new THREE.ExtrudeGeometry(s, { depth: 0.012, bevelEnabled: false });
-}
-
-// the painted strip by height for the far bell, used as map and emissiveMap alike. T82: the
-// stops are painted from the canvas's LOWER edge (height -.02, the rim) to its UPPER edge
-// (height .812, the knob) - the old top-down mapping put copper on the knob and pale gold on
-// the rim, upside down.
+// ---- the far (bronze) bell: rounder, a knob, no dress ----
 function bronzeStrip() {
   const c = makeCanvas(16, 256);
   const g = c.getContext("2d");
@@ -198,6 +213,22 @@ function uvByHeight(g, y0, y1) {
   return g;
 }
 
+// the unlit/lit blend material of the ribbon: every point carries two colours and the name's
+// glow (uGlow, set by main.js from applyGlow) blends all of them between unlit and lit
+function glowMat() {
+  return new THREE.ShaderMaterial({
+    uniforms: { uGlow: { value: 0 } },
+    vertexShader:
+      "attribute vec3 aUnlit;\nattribute vec3 aLit;\nvarying vec3 vU;\nvarying vec3 vL;\n" +
+      "void main() {\n  vU = aUnlit; vL = aLit;\n" +
+      "  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\n}",
+    fragmentShader:
+      "uniform float uGlow;\nvarying vec3 vU;\nvarying vec3 vL;\n" +
+      "void main() { gl_FragColor = vec4(mix(vU, vL, uGlow), 1.0); }",
+    side: THREE.DoubleSide,
+  });
+}
+
 export function makeBell() {
   const g = new THREE.Group();
   // one inner group each; main.js switches the two direct children (near / far) every picture
@@ -211,158 +242,346 @@ export function makeBell() {
     part.userData.nearFar = true;
     g.add(part);
   }
-  // T82: the task's 1.06 width was measured on the old silhouette; with the new bow and leaves
-  // the projected box read x1.11 (31 px too wide), so the bell stays at .874 and the 12 px box
-  // budget is met by the shape instead
-  near.scale.setScalar(0.874);
+  // T82: the task's 1.06 width was measured on the old silhouette; the bell stays at .874
 
-  // ---- the near (dressed) bell ----
-  const gold = goldMaterial(toTexture(goldEnvCanvas()));
-  const body = new THREE.Mesh(TURNED([
-    [0, -.040], [.366, -.018], [.378, -.004], [.390, .025], [.396, .055], [.391, .088],
-    [.374, .118], [.346, .146], [.322, .178], [.306, .210], [.284, .250], [.264, .300],
-    [.248, .350], [.236, .400], [.222, .450], [.204, .510], [.184, .560], [.150, .610],
-    [.105, .642], [.05, .656], [0, .660],
-  ], { sides: 80, rows: 110 }), gold);
-  near.add(body);
+  // ---- the near (painted) bell ----
+  const turn = new THREE.Group();
+  turn.rotation.y = BD.turn * D2R; // towards the camera, standing 5.8 degrees to the right
+  near.add(turn);
 
-  // the dark ring under the rim
-  near.add(new THREE.Mesh(TURNED([
-    [0, -.050], [.300, -.045], [.340, -.030], [.366, -.015], [.378, -.004],
-  ], { sides: 80, rows: 40 }), (() => {
-    const m = new THREE.MeshStandardMaterial({ color: "#4a3322", roughness: 0.8 });
-    m.userData.fillT = 0.01;
-    return m;
-  })()));
+  // the body, turned from the profile, 144 steps round
+  const body = new THREE.Mesh(TURNED(BD.profile.rows.map(([h, r]) => [r, h]),
+    { sides: 144, rows: 120 }), paintMat);
+  paint(body.geometry, (x, y, z) => IC(brassAt(y, Math.atan2(x, z) / D2R)));
+  turn.add(body);
 
-  // the fine engraved line patterns: two on the upper rim (the crown gold above the bow) and two
-  // under the bow (below the name band, where the original's engraved row sits)
-  for (const [y, r] of [[.575, .178], [.605, .157], [.115, .376], [.145, .352], [.095, .383]]) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0035, 8, 72), gold);
+  // the dark lid closing the body below
+  const lid = new THREE.Mesh(new THREE.CircleGeometry(0.366, 72), paintDS);
+  lid.rotation.x = Math.PI / 2;
+  lid.position.y = 0.002;
+  paint(lid.geometry, () => IC([60, 38, 32]));
+  turn.add(lid);
+
+  // the rim: a thin torus, bright on the left, falling to .72 from 5 to 40 degrees on the right,
+  // its underside .55 of it
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(BD.rim.radius, BD.rim.thickness, 10, 144), paintMat);
+  rim.rotation.x = Math.PI / 2;
+  rim.position.y = BD.rim.height;
+  {
+    const base = IC(BD.rim.colour);
+    paint(rim.geometry, (x, y, z, nx, ny) => {
+      const ang = Math.atan2(x, z) / D2R;
+      const f = ang < 5 ? 1 : lin(1, BD.rim.rightFall[2], ss(5, 40, ang));
+      const u = ny < -0.25 ? BD.rim.underShade : 1;
+      return [base[0] * f * u, base[1] * f * u, base[2] * f * u];
+    });
+  }
+  turn.add(rim);
+
+  // the five fine raised rings: brass colour x 1.13 on top, x .56 on the underside
+  for (const [h, t] of BD.raised_rings.rows) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(profileR(h) + 0.0005, t, 8, 144), paintMat);
     ring.rotation.x = Math.PI / 2;
-    ring.position.y = y;
-    near.add(ring);
+    ring.position.y = h;
+    paint(ring.geometry, (x, y, z, nx, ny) => {
+      const ang = Math.atan2(x, z) / D2R;
+      const c = brassAt(h, ang);
+      const f = ny > 0.25 ? BD.raised_rings.topShade : BD.raised_rings.underShade;
+      return IC([c[0] * f, c[1] * f, c[2] * f]);
+    });
+    turn.add(ring);
   }
 
-  // the clapper peeps out under the rim in front
-  const clapper = new THREE.Mesh(new THREE.SphereGeometry(0.038, 20, 14), gold);
-  clapper.position.set(0, -0.015, 0.300);
-  near.add(clapper);
+  // ---- the engraved row: thin dark lines .002 in front of the body, a light line beside each ----
+  {
+    const L = BD.engraved.line;
+    const surf = (ang, y, lift) => {
+      const r = profileR(y) + lift;
+      const a = ang * D2R;
+      return [r * Math.sin(a), y, r * Math.cos(a)];
+    };
+    const dark = [], dcol = [], light = [], lcol = [];
+    const addLine = (poly, col) => {
+      // subdivide every segment, then lay a strip of half width L.halfWidth on the surface
+      const pts = [];
+      for (let i = 0; i < poly.length - 1; i++) {
+        const [a0, y0] = poly[i], [a1, y1] = poly[i + 1];
+        for (let k = 0; k < 3; k++) {
+          const t = k / 3;
+          pts.push([lin(a0, a1, t), lin(y0, y1, t)]);
+        }
+      }
+      pts.push(poly[poly.length - 1]);
+      const P = pts.map(([a, y]) => surf(a, y, 0.002));
+      const start = (col === 0 ? dark : light).length / 3;
+      for (let i = 0; i < P.length; i++) {
+        const p = P[i];
+        const p0 = P[Math.max(0, i - 1)], p1 = P[Math.min(P.length - 1, i + 1)];
+        const T = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
+        const tl = Math.hypot(T[0], T[1], T[2]) || 1;
+        const rad = nrm3([p[0], 0, p[2]]);
+        let N = [T[1] * rad[2] - T[2] * rad[1], T[2] * rad[0] - T[0] * rad[2], T[0] * rad[1] - T[1] * rad[0]];
+        const nl = Math.hypot(N[0], N[1], N[2]) || 1;
+        N = [N[0] / nl, N[1] / nl, N[2] / nl];
+        const c = IC(brassAt(pts[i][1], pts[i][0]).map(v => v * (col === 0 ? L.dark : L.light)));
+        for (const s of [-1, 1]) {
+          (col === 0 ? dark : light).push(p[0] + N[0] * L.halfWidth * s, p[1] + N[1] * L.halfWidth * s, p[2] + N[2] * L.halfWidth * s);
+          (col === 0 ? dcol : lcol).push(c[0], c[1], c[2]);
+        }
+      }
+      for (let i = 0; i < P.length - 1; i++) {
+        const a = start + i * 2, b = a + 1, c2 = a + 2, d = a + 3;
+        (col === 0 ? dIdx : lIdx).push(a, b, c2, a, c2, d);
+      }
+    };
+    const dIdx = [], lIdx = [];
+    const starPoly = ang => {
+      const r = profileR(BD.engraved.star.height);
+      const out = [];
+      for (let k = 0; k <= 10; k++) {
+        const ph = (k / 10) * Math.PI * 2;
+        const rad = k % 2 === 0 ? BD.engraved.star.outer : BD.engraved.star.inner;
+        const s = Math.sin(ph) * rad, yy = BD.engraved.star.height + Math.cos(ph) * rad;
+        out.push([ang + (s / r) / D2R, yy]);
+      }
+      return out;
+    };
+    for (const [ang] of BD.engraved.small_bell_at.map(a => [a])) {
+      for (const poly of BD.engraved.shapes.small_bell) addLine(poly.map(([a, y]) => [a + ang, y]), 0);
+    }
+    for (const ang of BD.engraved.garland_at) {
+      for (const poly of BD.engraved.shapes.garland) addLine(poly.map(([a, y]) => [a + ang, y]), 0);
+    }
+    for (const ang of BD.engraved.leaf_on_the_crown_at) {
+      for (const poly of BD.engraved.shapes.leaf_on_the_crown) addLine(poly.map(([a, y]) => [a + ang, y]), 0);
+    }
+    for (const ang of BD.engraved.star_at) addLine(starPoly(ang), 0);
+    // the light line beside every dark one: .55 degrees to the right and .0036 lower
+    const shift = poly => poly.map(([a, y]) => [a + 0.55, y - 0.0036]);
+    for (const [ang] of BD.engraved.small_bell_at.map(a => [a])) {
+      for (const poly of BD.engraved.shapes.small_bell) addLine(shift(poly.map(([a, y]) => [a + ang, y])), 1);
+    }
+    for (const ang of BD.engraved.garland_at) {
+      for (const poly of BD.engraved.shapes.garland) addLine(shift(poly.map(([a, y]) => [a + ang, y])), 1);
+    }
+    for (const ang of BD.engraved.leaf_on_the_crown_at) {
+      for (const poly of BD.engraved.shapes.leaf_on_the_crown) addLine(shift(poly.map(([a, y]) => [a + ang, y])), 1);
+    }
+    for (const ang of BD.engraved.star_at) addLine(shift(starPoly(ang)), 1);
+    const dg = new THREE.BufferGeometry();
+    dg.setAttribute("position", new THREE.Float32BufferAttribute(dark, 3));
+    dg.setAttribute("color", new THREE.Float32BufferAttribute(dcol, 3));
+    dg.setIndex(dIdx);
+    dg.computeVertexNormals();
+    const lg = new THREE.BufferGeometry();
+    lg.setAttribute("position", new THREE.Float32BufferAttribute(light, 3));
+    lg.setAttribute("color", new THREE.Float32BufferAttribute(lcol, 3));
+    lg.setIndex(lIdx);
+    lg.computeVertexNormals();
+    turn.add(new THREE.Mesh(dg, paintDS));
+    turn.add(new THREE.Mesh(lg, paintDS));
+  }
 
-  // the bow of velvet: two full rounded cushions full at the outer end, a small knot with the
-  // berries on it, the two tails hanging in FRONT of the bell
-  // s363: the render read 92,4,26 against the original's bow 70,5,14 - one step darker
-  const velvet = new THREE.MeshStandardMaterial({ color: "#260112", roughness: 0.85, side: THREE.DoubleSide });
-  velvet.userData.fillT = 0.009;
-  velvet.userData.fillCol = "#33001a";
-  // T82: the bow's middle at (0, .722, .19), cushions .238 long and .182 high, oval section
-  // .036 at the knot to .072 at the thickest place
-  const bow = new THREE.Group();
-  bow.position.set(0, 0.722, 0.19);
-  near.add(bow);
-  for (const s of [-1, 1]) {
-    const cush = new THREE.Mesh(cushion(0.238, 0.182, 0.036, 0.072), velvet);
-    cush.position.set(s * 0.016, 0.006, 0);
-    cush.rotation.z = -s * 0.06;
-    if (s < 0) cush.scale.x = -1;
-    bow.add(cush);
+  // ---- the bow: two velvet cushions, the knot behind their inner ends, the tails below ----
+  const B = BD.bow;
+  const LF = nrm3(B.colours.light_from);
+  const velvetLit = (x, y, z, nx, ny, nz) => {
+    const g = ss(-0.3, 0.7, nx * LF[0] + ny * LF[1] + nz * LF[2]);
+    return mix3(B.colours.velvet_dark, B.colours.velvet_light, g);
+  };
+  const folds = (x, y, base) => {
+    const a = Math.atan2(x, y - 0.62);
+    const dK = Math.hypot(x, y - 0.62);
+    const w = ss(0.03, 0.09, dK) * ss(0.30, 0.16, dK);
+    const f = 1 + 0.2 * Math.sin(a * 6 + 1.3) * w;
+    return [base[0] * f, base[1] * f, base[2] * f];
+  };
+  for (const side of [-1, 1]) {
+    const outline = side < 0 ? B.outlines.loopL : B.outlines.loopR;
+    const mid = side < 0 ? B.loop_middle_lines.left : B.loop_middle_lines.right;
+    const geo = cushion(outline, mid,
+      x => B.thick.loops * (B.thinAt + (1 - B.thinAt) * ss(B.thinAtX, B.thinFull, Math.abs(x))),
+      () => B.z.loops);
+    paintCushion(geo, (x, y, z, nx, ny, nz) => {
+      const dk = B.darkAt + (1 - B.darkAt) * ss(B.darkAtX, B.darkFull, Math.abs(x));
+      return folds(x, y, IC(velvetLit(x, y, z, nx, ny, nz).map(v => v * dk)));
+    });
+    turn.add(new THREE.Mesh(geo, paintDS));
   }
-  const knot = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), velvet);
-  // T82: the taller knot closes the V the two loops left open above it at 3x
-  knot.scale.set(0.024, 0.052, 0.032);
-  knot.position.set(0, 0.012, 0.020);
-  bow.add(knot);
-  // the two tails hang in FRONT of the bell, from the knot down over the plain gold
-  const tailPath = [[.030, .710, .210], [.060, .640, .250], [.090, .570, .270], [.110, .500, .280]];
-  for (const s of [-1, 1]) {
-    const t = new THREE.Mesh(RIBBON(tailPath.map(([x, y, z]) => [x * s, y, z]), 0.110, 1.5, { kind: "tail" }), velvet);
-    near.add(t);
+  // the knot: the middle outline, wider in x, behind the loops' inner ends
+  {
+    const mid = B.knot.middle_line;
+    const outline = B.outlines.middle.map(([x, y]) => [x * B.knot.widerInX, y]);
+    const geo = cushion(outline, mid, B.thick.middle, () => B.z.middle);
+    paintCushion(geo, (x, y, z, nx, ny, nz) => {
+      const sh = lin(B.knot.shadeLow, B.knot.shadeHigh, ss(B.knot.shadeLowAt, B.knot.shadeHighAt, y));
+      return IC(velvetLit(x, y, z, nx, ny, nz).map(v => v * sh));
+    });
+    turn.add(new THREE.Mesh(geo, paintDS));
+  }
+  // the tails hanging down, darker just below the knot
+  for (const side of [-1, 1]) {
+    const outline = side < 0 ? B.outlines.tailL : B.outlines.tailR;
+    const mid = side < 0 ? B.tails_middle_lines.left : B.tails_middle_lines.right;
+    const geo = cushion(outline, mid, B.thick.tails, () => B.z.tails);
+    const base = side < 0 ? B.colours.tail_left : B.colours.tail_right;
+    paintCushion(geo, (x, y, z, nx, ny, nz) => {
+      const dk = 0.55 + 0.45 * ss(0.572, 0.49, y);
+      const g = ss(-0.3, 0.7, nx * LF[0] + ny * LF[1] + nz * LF[2]);
+      const c = mix3(base.map(v => v * 0.85), base.map(v => Math.min(255, v * 1.25)), g);
+      return IC(c.map(v => v * dk));
+    });
+    turn.add(new THREE.Mesh(geo, paintDS));
   }
 
-  // two broad holly leaves leaning .86 radians outward from feet at (+- .012, .800, .165)
-  // T76: the original's leaves are dark and glossy, not flat mid-green
-  const leafMat = new THREE.MeshStandardMaterial({
-    color: "#27441f", roughness: 0.45, side: THREE.DoubleSide, vertexColors: true,
-  });
-  leafMat.userData.fillT = 0.03;
-  for (const s of [-1, 1]) {
-    const grp = new THREE.Group();
-    // T82: feet lowered and the lean opened a little from the typed .86/.800 - with those the
-    // leaf tips set the projected box top 46 px above the original's (the 12 px box budget wins)
-    grp.position.set(s * 0.012, 0.722, 0.150);
-    grp.rotation.set(-0.12, 0, -s * 1.02);
-    const leaf = new THREE.Mesh(hollyLeaf(0.240, 0.125), leafMat);
-    grp.add(leaf);
-    near.add(grp);
+  // ---- two holly leaves behind the bow, two berries in front of the knot ----
+  const LV = BD.leaves;
+  const zLeaf = y => LV.z.at_height_0_70 + (LV.z.at_height_0_85 - LV.z.at_height_0_70) * ((y - 0.70) / 0.15);
+  for (const side of [-1, 1]) {
+    const geo = cushion(side < 0 ? LV.outlines.leafL : LV.outlines.leafR,
+      side < 0 ? LV.middle_lines.left : LV.middle_lines.right, LV.thick, zLeaf);
+    paintCushion(geo, (x, y, z, nx, ny, nz, tt) => {
+      let c = mix3(LV.colours.low, LV.colours.high, ss(0.68, 0.86, y));
+      const g = ss(-0.2, 0.8, nx * -0.3 + ny * 0.7 + nz * 0.6);
+      c = c.map(v => v * (0.9 + 0.25 * g));
+      c = mix3(c, LV.colours.side_veins, 0.5 * Math.max(0, 1 - Math.abs(tt - 0.52) / 0.10));
+      c = mix3(c, LV.colours.vein, ss(0.20, 0.06, tt));
+      c = mix3(c, LV.colours.edge, ss(0.80, 0.97, tt));
+      return IC(c);
+    });
+    turn.add(new THREE.Mesh(geo, paintDS));
   }
-  // dark crimson berries on the knot, one pale frosted berry between the leaves
-  const berryMat = new THREE.MeshStandardMaterial({ color: "#8a0f22", roughness: 0.5 });
-  for (const [bx, by] of [[0, 0.752], [-0.026, 0.742], [0.026, 0.742]]) {
-    const berry = new THREE.Mesh(new THREE.SphereGeometry(0.015, 12, 8), berryMat);
-    berry.position.set(bx, by, 0.215);
-    near.add(berry);
+  for (const [bx, by, bz, br] of BD.berries.rows) {
+    const geo = new THREE.SphereGeometry(br, 16, 12);
+    paint(geo, (x, y, z, nx, ny, nz) => {
+      const g = ss(-0.2, 0.9, nx * -0.35 + ny * 0.75 + nz * 0.55);
+      let c = mix3(BD.berries.colours.dark, BD.berries.colours.light, g);
+      if (nx * -0.35 + ny * 0.75 + nz * 0.55 > 0.955) c = BD.berries.colours.dot;
+      return IC(c);
+    });
+    const m = new THREE.Mesh(geo, paintMat);
+    m.position.set(bx, by, bz);
+    turn.add(m);
   }
-  const frostMat = new THREE.MeshStandardMaterial({ color: "#7d8468", roughness: 0.6 });
-  const frost = new THREE.Mesh(new THREE.SphereGeometry(0.012, 12, 8), frostMat);
-  frost.position.set(0, 0.760, 0.140);
-  near.add(frost);
 
-  // the word band: radius .336, .165 high, 2.66 wide, middle y .325, hanging .030 lower in front
-  // s363: rendered 140,35,55 against the original's band 97,10,22 - one step darker
-  const bandMat = new THREE.MeshStandardMaterial({ color: "#33021a", roughness: 0.8, side: THREE.DoubleSide });
-  bandMat.userData.fillT = 0.012;
-  bandMat.userData.fillCol = "#460026";
-  const band = new THREE.Group();
-  band.position.y = 0.325;
-  band.rotation.x = 0.0893; // .030 lower in front at radius .336
-  near.add(band);
-  band.add(new THREE.Mesh(new THREE.CylinderGeometry(0.336, 0.336, 0.165, 48, 1, true, -1.33, 2.66), bandMat));
-  const edgeMat = new THREE.MeshStandardMaterial({ color: "#4d1426", roughness: 0.8, side: THREE.DoubleSide });
-  for (const dy of [0.075, -0.075]) {
-    const edge = new THREE.Mesh(new THREE.CylinderGeometry(0.3375, 0.3375, 0.015, 48, 1, true, -1.33, 2.66), edgeMat);
-    edge.position.y = dy;
-    band.add(edge);
+  // ---- the ribbon round the bell: unlit and lit colours at every point, blended by the glow ----
+  const R = BD.ribbon;
+  const glowU = { value: 0 };
+  near.userData.glowU = glowU;
+  const bandGeo = new THREE.CylinderGeometry(R.radius_top, R.radius_bottom, R.to_height - R.from_height,
+    72, 1, true, -R.angle * D2R, 2 * R.angle * D2R);
+  {
+    const p = bandGeo.getAttribute("position");
+    const un = new Float32Array(p.count * 3), li = new Float32Array(p.count * 3);
+    const v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i);
+      const ang = Math.atan2(v.x, v.z) / D2R;
+      const ft = (R.to_height - v.y) / (R.to_height - R.from_height);
+      const wU = ss(0.040, 0.050, ft) * (1 - ss(0.086, 0.096, ft));
+      const wL = ss(0.890, 0.900, ft) * (1 - ss(0.946, 0.956, ft));
+      const wO = Math.max(0, 1 - wU - wL);
+      const mid = angTable(R.unlit.middle, ang);
+      const out = R.unlit.outside_the_lines;
+      const up = angTable(R.unlit.upper_line, ang), lo = angTable(R.unlit.lower_line, ang);
+      const un2 = [0, 1, 2].map(q => wO * out[q] + wU * up[q] + wL * lo[q] + Math.max(0, 1 - wO - wU - wL) * mid[q]);
+      const liC = [0, 1, 2].map(q => wO * R.lit.outside_the_lines[q] + (wU + wL) * R.lit.lines[q] +
+        Math.max(0, 1 - wO - wU - wL) * angTable(R.lit.middle, ang)[q]);
+      const a = IC(un2), b = IC(liC);
+      un[i * 3] = a[0]; un[i * 3 + 1] = a[1]; un[i * 3 + 2] = a[2];
+      li[i * 3] = b[0]; li[i * 3 + 1] = b[1]; li[i * 3 + 2] = b[2];
+    }
+    bandGeo.setAttribute("aUnlit", new THREE.BufferAttribute(un, 3));
+    bandGeo.setAttribute("aLit", new THREE.BufferAttribute(li, 3));
   }
-  // flat swallowtails behind it at both sides, x .235 to .395
-  const wing = wingShape(0.160, 0.115, 0.038);
-  for (const s of [-1, 1]) {
-    const end = new THREE.Mesh(wing, bandMat);
-    end.position.set(s * 0.235, 0.010, -0.16);
-    end.rotation.set(0, s > 0 ? 0.42 : Math.PI - 0.42, 0);
-    if (s < 0) end.scale.x = -1;
-    band.add(end);
-  }
-  // the name on radius .342, .165 high, 2.06 wide
-  const tagMat = new THREE.MeshBasicMaterial({
-    map: toTexture(textCanvas(TEXTS.bell, { aspect: (0.342 * 2.06) / 0.165, color: "#ffffff" })),
-    transparent: true, toneMapped: false, depthWrite: false, side: THREE.FrontSide,
-  });
-  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.342, 0.342, 0.165, 48, 1, true, -1.03, 2.06), tagMat);
-  band.add(tag);
-  // T76 fix: withLabel re-parents the mesh into the group it is given; the tag was authored in
-  // `band` space (the band rides at y .325 and tilts), so it must stay there or the name sinks
-  // to the bell's origin inside the body
-  // T99d: the lit name is (1.12 .77 .26) in linear light handed to withLabel, before applyGlow's
-  // factor 1 + 1.4 g
-  withLabel(band, tag, "#f3e2c0", new THREE.Color().setRGB(1.12, 0.77, 0.26));
-  near.userData.label = band.userData.label;
+  const bandMat = glowMat();
+  bandMat.uniforms.uGlow = glowU;
+  const band = new THREE.Mesh(bandGeo, bandMat);
+  turn.add(band);
 
-  // the snow ring at the foot, .010 high
-  // T76 s363: .352 not .372 - at .372 the ring's outer .402 was wider than the body and set the
-  // box width 25 px past the original's (the task fixes only the ring's .010 height)
-  // s363: the original's foot is a DARK wet-snow contact ring (76,53,55 at f273 row 780); a lit
-  // white ring read as the bell standing on snow instead of in it
-  const snow = new THREE.Mesh(new THREE.TorusGeometry(0.352, 0.030, 10, 48),
-    new THREE.MeshStandardMaterial({ color: "#6f6068", roughness: 0.95 }));
-  snow.rotation.x = Math.PI / 2;
-  snow.scale.set(1, 1, 0.33);
-  snow.position.y = 0.002;
-  near.add(snow);
+  // the short darker strip below the band
+  {
+    const S = R.strip_below;
+    const geo = new THREE.CylinderGeometry(S.radius[0], S.radius[1], S.heights[0] - S.heights[1],
+      32, 1, true, -S.angle * D2R, 2 * S.angle * D2R);
+    const p = geo.getAttribute("position");
+    const un = new Float32Array(p.count * 3), li = new Float32Array(p.count * 3);
+    const a = IC(S.unlit), b = IC(S.lit);
+    for (let i = 0; i < p.count; i++) {
+      un[i * 3] = a[0]; un[i * 3 + 1] = a[1]; un[i * 3 + 2] = a[2];
+      li[i * 3] = b[0]; li[i * 3 + 1] = b[1]; li[i * 3 + 2] = b[2];
+    }
+    geo.setAttribute("aUnlit", new THREE.BufferAttribute(un, 3));
+    geo.setAttribute("aLit", new THREE.BufferAttribute(li, 3));
+    const m = new THREE.Mesh(geo, glowMat());
+    m.material.uniforms.uGlow = glowU;
+    turn.add(m);
+  }
+
+  // the notched tails behind the bell
+  for (const side of [-1, 1]) {
+    const outline = R.tail_outline.map(([x, y]) => [side * x, y]);
+    const geo = cushion(outline, [[side * 0.25, 0.276], [side * 0.40, 0.29]], 0.006, () => R.tail_z);
+    const base = side < 0 ? R.tail_unlit_left : R.tail_unlit_right;
+    paintCushion(geo, (x, y, z, nx, ny, nz, tt) => {
+      let c = base;
+      c = mix3(c, R.tail_lines.unlit, ss(0.80, 0.97, tt));
+      return IC(c);
+    });
+    // the lit colour lives in the same blend: store per-vertex pairs
+    const p = geo.getAttribute("position");
+    const n = geo.getAttribute("normal");
+    const aux = geo.userData.aux;
+    const un = new Float32Array(p.count * 3), li = new Float32Array(p.count * 3);
+    const v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i);
+      const tt = aux[i * 2];
+      const cu = mix3(base, R.tail_lines.unlit, ss(0.80, 0.97, tt));
+      const cl = mix3(R.tail_lit, R.tail_lines.lit, ss(0.80, 0.97, tt));
+      const a = IC(cu), b = IC(cl);
+      un[i * 3] = a[0]; un[i * 3 + 1] = a[1]; un[i * 3 + 2] = a[2];
+      li[i * 3] = b[0]; li[i * 3 + 1] = b[1]; li[i * 3 + 2] = b[2];
+    }
+    geo.setAttribute("aUnlit", new THREE.BufferAttribute(un, 3));
+    geo.setAttribute("aLit", new THREE.BufferAttribute(li, 3));
+    geo.deleteAttribute("color");
+    const m = new THREE.Mesh(geo, glowMat());
+    m.material.uniforms.uGlow = glowU;
+    turn.add(m);
+  }
+
+  // the name on the band, .001 outside it; applyGlow drives its colour and the ribbon's glow
+  {
+    const N = BD.name;
+    const hgt = 0.334 - N.height;
+    const tagMat = new THREE.MeshBasicMaterial({
+      map: toTexture(textCanvas(TEXTS.bell, { aspect: (N.radius_top * 2.24) / hgt, color: "#ffffff" })),
+      transparent: true, toneMapped: false, depthWrite: false, side: THREE.FrontSide,
+    });
+    const tag = new THREE.Mesh(
+      new THREE.CylinderGeometry(N.radius_top, N.radius_bottom, hgt, 48, 1, true, -1.12, 2.24), tagMat);
+    tag.position.y = N.height + hgt / 2;
+    withLabel(turn, tag, "#ebaaac", new THREE.Color().setRGB(1.12, 0.77, 0.26));
+    near.userData.label = turn.userData.label;
+  }
+
+  // the clapper, a little under the rim in front
+  {
+    const C = BD.clapper;
+    const geo = new THREE.SphereGeometry(C.radius, 20, 14);
+    paint(geo, (x, y, z, nx, ny, nz) => {
+      const g = ss(-0.2, 0.9, nx * -0.2 + ny * 0.9 + nz * 0.35);
+      return IC(mix3(C.dark, C.light, g));
+    });
+    const m = new THREE.Mesh(geo, paintMat);
+    m.scale.set(C.wide, C.flat, 1);
+    m.position.set(C.place[0], C.place[1], C.place[2]);
+    turn.add(m);
+  }
 
   // ---- the far (bronze) bell: rounder, a knob, no dress ----
   const strip = bronzeStrip();
-  // T82: white base colour not cut by the shade cut, metalness .60, roughness .30, fill share
-  // .30 with a white fill colour, the strip as colour map and as emissive map, no further glow
   const bronze = new THREE.MeshStandardMaterial({
     color: "#ffffff", map: strip, emissive: "#ffffff", emissiveMap: strip, emissiveIntensity: 0.35,
     metalness: 0.60, roughness: 0.30,
@@ -383,4 +602,73 @@ export function makeBell() {
   g.userData.far = far;
   g.userData.label = near.userData.label;
   return g;
+}
+
+// T99s item 7: the hollow in the snow at the bell's foot, a mesh of the SCENE (main.js adds it,
+// gives it the bell's place, turn and scale every frame at height 0, and shows it only in scenes
+// 9 and 10). A disc multiplying the snow like the furrows' strips: no depth test, drawn after the
+// ground (renderOrder -1) and before the things (0), at -0.5.
+export function makeBellHollow() {
+  const H = BD.hollow;
+  const NA = 96, NR = 6;
+  const rngPh = [1.7, 4.2, 0.6];
+  const wave = th => 0.008 + 0.030 * (1 + Math.sin(3 * th + rngPh[0]) * 0.5 + Math.sin(7 * th + rngPh[1]) * 0.3 + Math.sin(11 * th + rngPh[2]) * 0.2);
+  const outerR = th => {
+    const c = Math.cos(th);
+    const front = c > 0 ? H.outer_front * Math.pow(c, H.outer_pow) : 0;
+    return H.outer_base + front + wave(th);
+  };
+  const facAt = (r, th) => {
+    const R = outerR(th);
+    const f0 = H.factor_at_the_rim, f1 = H.factor_at_seven_tenths;
+    if (r <= 0.37) return f0;
+    if (r < 0.7 * R) {
+      const t = (r - 0.37) / (0.7 * R - 0.37);
+      return [0, 1, 2].map(q => lin(f0[q], f1[q], t));
+    }
+    const t = (r - 0.7 * R) / (R - 0.7 * R);
+    const s = ss(H.clear_from, 1, t);
+    return [0, 1, 2].map(q => lin(f1[q], 1, s));
+  };
+  const pos = [], fac = [], idx = [];
+  for (let k = 0; k <= NR; k++) {
+    const tf = k / NR;
+    for (let i = 0; i <= NA; i++) {
+      const th = (i / NA) * Math.PI * 2;
+      const r = lin(H.inner_radius, outerR(th), tf);
+      pos.push(r * Math.sin(th), 0, r * Math.cos(th));
+      const f = facAt(r, th);
+      fac.push(f[0], f[1], f[2]);
+    }
+  }
+  for (let k = 0; k < NR; k++) {
+    for (let i = 0; i < NA; i++) {
+      const a = k * (NA + 1) + i, b = a + 1, c = a + NA + 1, d = c + 1;
+      idx.push(a, c, b, b, c, d);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("aFac", new THREE.Float32BufferAttribute(fac, 3));
+  geo.setIndex(idx);
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {},
+    vertexShader:
+      "attribute vec3 aFac;\nvarying vec3 vF;\n" +
+      "void main() {\n  vF = aFac;\n" +
+      "  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\n}",
+    fragmentShader:
+      "varying vec3 vF;\nvoid main() { gl_FragColor = vec4(vF, 1.0); }",
+    side: THREE.DoubleSide,
+    blending: THREE.MultiplyBlending,
+    premultipliedAlpha: true,
+    transparent: false,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const m = new THREE.Mesh(geo, mat);
+  m.renderOrder = -0.5;
+  m.frustumCulled = false;
+  m.visible = false;
+  return m;
 }
