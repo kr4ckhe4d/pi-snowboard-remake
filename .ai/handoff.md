@@ -1,71 +1,82 @@
 # Handoff
 
-## Current state (session 477 end) — T99r PARTIAL, all four items coded
+## Current state (session 478 end) — T99r DONE, the film's last small round begins at T99s
 
-T99r (the last small round after the finished film: T99r, T99s, T99t added by Claude in commit
-0ca0f3e) is `[~]`. What landed this session, all committed together:
+T99r (snow brightness, rider rows S06/S09, scene 9 groove out + two furrows rows, scene 6 flank +
+liftoff puff light/side) is `[x]` and fully verified:
 
-1. **Snow brightness (item 1).** src/scene.js: `snowFx.snowLow` / `snowFx.snowHigh` (Vector3
-   handles), wired as `uSnowLow` / `uSnowHigh` in the ground material's onBeforeCompile (declared in
-   the fragment `#include <common>` block), and the blend inserted in the `#include <opaque_fragment>`
-   replacement BETWEEN the include and the glints: `l = dot(gl_FragColor.rgb, (.2126,.7152,.0722))`,
-   `f = mix(low, high, smoothstep(.29,.41,l))`, then `f = mix(f, min(f, (1.055,1.045,1.055)),
-   smoothstep(.45,.56,l))`, `gl_FragColor.rgb *= f`. The ring / mound / track-strip clones share the
-   onBeforeCompile and take it over free. src/main.js: `SNOW_BRIGHT` table (other / S02 / S16 / S17,
-   typed from reference/last-round.json "snow") written per shot next to LUMP/GLINT.
-2. **Rider rows (item 2).** scripts/make-t49-data.mjs gained `T99R_POSE` applied AFTER T98_POSE:
-   the five measured rows 135-142 PREPEND to S06 and 266-272 APPEND to S09 (merge, not re-type, so
-   "no other row may change" holds by construction). `node scripts/make-t49-data.mjs` re-run: git
-   diff shows only the POSE_S06 / POSE_S09 lines; headcalm / riderdata / hemtrack reproduce
-   byte-identical.
-3. **Scene 9 (item 3).** src/shots/s09.js: the whole `fx: { groove: ... }` block is OUT (it was the
-   only fx entry; effects.js reads `mod.fx || {}` and hides absPool + skips the carve when
-   fx.groove is absent). The two S09 furrows rows ("body/foot of the bank", the LEFT-bank feature at
-   x 0-390) STAY - the task names only the fx groove as the wide dark band. New furrows row
-   `{ id: "S09", name: "thin line behind him", ... }` at the END of src/furrows.js TABLE, typed
-   row-for-row from last-round.json "scene9_line" (verified programmatically).
-4. **Scene 6 flank (item 4).** furrows row `{ id: "S06", name: "shaded flank of the lift-off bank",
-   ... }` after it (from "scene6_flank", verified). scripts/make-plumesdata.mjs: reference/liftoff.json
-   is now loaded into `LIFT_PLUME` BEFORE the formatter with the T99r overlay (light [1.12,.89,.84],
-   side [1.6,.55]); the old try-block at the table end reads LIFT_PLUME. Regenerated plumesdata.js
-   differs in exactly that one row's light and side.
+1. **Snow brightness.** src/scene.js `snowFx.snowLow`/`snowHigh` uniforms wired as `uSnowLow`/
+   `uSnowHigh` in the ground material's onBeforeCompile (declared in the fragment `#include <common>`,
+   blend inserted in the `#include <opaque_fragment>` replacement BETWEEN the include and the glints:
+   `l = dot(gl_FragColor.rgb, (.2126,.7152,.0722))`, `f = mix(low, high, smoothstep(.29,.41,l))`,
+   `f = mix(f, min(f, (1.055,1.045,1.055)), smoothstep(.45,.56,l))`, `gl_FragColor.rgb *= f`).
+   Ring/mound/track-strip clones share the onBeforeCompile. src/main.js `SNOW_BRIGHT` table per shot.
+2. **Rider rows.** scripts/make-t49-data.mjs `T99R_POSE` applied AFTER T98_POSE: rows 135-142
+   PREPEND to S06 and 266-272 APPEND to S09 (merge, so untouched rows cannot change); pose.js
+   regenerated, git diff only the POSE_S06/POSE_S09 lines.
+3. **Scene 9.** s09.js `fx: { groove: ... }` block OUT (it was the only fx entry; effects.js hides
+   absPool + skips the carve when fx.groove is absent). New furrows rows at the END of the TABLE:
+   `scene9_line` and `scene6_flank`, typed row-for-row from reference/last-round.json.
+4. **Scene 6 flank / liftoff puff.** scripts/make-plumesdata.mjs loads reference/liftoff.json into
+   `LIFT_PLUME` BEFORE the `const j =` formatter with the T99r overlay (light [1.12,.89,.84],
+   side [1.6,.55]); plumesdata.js differs in exactly that one row.
 
-**Verified so far:** the ten snow-colour patches (out/t99r-patches.json; f15 = the foreground field
-(60,980)-(360,1240), the other nine the auto-picked brightest fully-common plain-snow windows) are
-all within 4 levels, worst channel +3.0 (f440 blue). The done-when pairs f135, f138, f140 were
-looked at: head and board within ~10 px of the original. Smoke eval at f135/167/242/266/600 clean.
-
-**NOT yet done (the rest of T99r):** look at the remaining done-when pairs and run the full check.
-The post-edit `check` has NOT been run this session (only the pre-change baseline: 69/69,
-out/check-t99r-base.log).
+**Verified this session (s478):** the remaining done-when pairs with red/cyan luminance overlays
+(out/t99r-overlay.py: red = reference only, cyan = mine only, grey = match) plus the 4x stacked
+crops - f137/f142 and f266/268/270/272: head+board fringes a few frame px, inside the 15 px limit;
+f242/254/262: one thin faint line, no dark band; f167/168/169: shaded bank behind the board, soft
+edges, no hard upright edge. Full `check` 69/69 exit 0 (out/check-t99r.log); diff vs the pre-change
+baseline (out/check-t99r-base.log, 69/69) shows only absorbed-list growth inside PASS lines
+(touch 8->9, feet 6->7, backdrop 15->14 places, bell hex on things/alike); no line that passed
+fails. Snow gates hold: snow x1.28 (base x1.34), spray 3 over = the known f345/f512/f514 budget,
+stay 2/2, ground 242/242, colour 4.4 mean / 11.2 worst.
 
 ## Done-when verified (do not redo)
 
-- Snow-colour gate: 10/10 patches within 4 levels (measured this session, numbers above).
-- Pairs f135 / f138 / f140 looked at (head + board within ~10 px; the bauble reading a shade bigger
-  is the pre-existing object family, not the rider).
-- The furrows rows verified row-for-row against reference/last-round.json by script; pose.js rows
-  verified (S06 frames 135..169, S09 240..272); plumesdata diff = one row's light+side.
+- Snow-colour gate: 10/10 patches within 4 levels (s477; out/t99r-patches.json).
+- All done-when pairs looked at: f135/137/138/140/142 and f266/268/270/272 (head+board inside
+  15 px), f242/254/262 (thin faint line, no band), f167/168/169 (shaded bank, no hard edge).
+- Furrows rows verified row-for-row against reference/last-round.json; pose.js rows verified;
+  plumesdata diff = one row's light+side.
+- `check` 69/69 exit 0 after all four items (out/check-t99r.log).
 
-## Next step (exact)
+## Next step (exact): T99s, the golden bell of scenes 9 and 10
 
-1. Look at the remaining done-when pairs with the read tool (crops already on disk, original above
-   mine, 4x): `out/t99n-crop-137-80-440.jpg`, `-142-80-440.jpg` (head+board within 15 px),
-   `out/t99n-crop-266/268/270/272-200-520.jpg` (same), `out/t99n-crop-242/254/262-0-540.jpg` (one
-   thin faint line, NO dark band - the groove is gone), `out/t99n-crop-167/168/169-240-660.jpg`
-   (the shaded bank behind the board, no hard upright edge). Regenerate a crop with
-   `python3 out/t99n-crop.py FRAME x0 y0 x1 y1` if a still is stale (stills for all 25 frames are in
-   shots/still/, rendered at 48 samples this session).
-2. If a pair shows a real miss (>15 px head/board, a dark band left in S09, a hard edge in S06),
-   fix it; the typed rows are the task's measured truth, so a miss means a fit or a gate problem,
-   not a re-type.
-3. Run `node tools/film.mjs check > out/check-t99r.log 2>&1; tail -1 out/check-t99r.log` (timeout
-   240): expect 69/69. WATCH the snow-sensitive gates after the brightness lift: colour (pre-existing
-   fail at baseline - it may move), `snow` (front texture), `spray` (white-field caps - the lift
-   brightens snow; the three-over budget is f345/f512/f514), `stay`, `ground`. A line that passed at
-   out/check-t99r-base.log must not fail now.
-4. Then tick T99r `[x]` in .ai/tasks.md, rewrite this handoff, commit, `task_complete` done. T99s
-   (the golden bell, reference/bell.json -> src/models/belldata.js) and T99t come after.
+Read the task text in .ai/tasks.md (T99s) in full, then reference/bell.json (read only). Plan:
+
+1. Write src/models/belldata.js with the numbers from reference/bell.json (tables: profile, brass,
+   rim, raised_rings, engraved, bow, leaves, berries, ribbon, name, hollow, clapper,
+   snow_ring_in_scenes_9_and_10). Everything painted: colours of the finished picture, through
+   `invert` of src/models/body2.js, in as vertex colours; no light, no fog; one group turned 5.8
+   degrees about y towards the camera.
+2. Rebuild ONLY the `near` group in src/models/bell.js (its scale .874 stays); the far bell stays.
+   Body turned from "profile" with a smooth curve, 144 steps round; brass table blended between
+   points (over angle with a smoothstep), nearest value outside; dark lid (60,38,32) below; rim +
+   five fine raised rings as thin tori; engraved thin lines .002 in front (dark + light beside);
+   bow loops as cushions (edge outline, middle line "thick" in front, quarter-circle round between,
+   thinner .45 and darker .42 near the knot, full from x .12/.11), velvet dark->light with light
+   from upper left, soft folds out from the knot (a fifth lighter and darker), knot behind the
+   loops' inner ends wide enough that no gap shows, tails hang down darker just below the knot;
+   two holly leaves (flat cushions, light edge + veins) behind the bow, two berries in front of the
+   knot; ribbon strip with two light border lines + short darker strip below + notched tail behind,
+   every point two colours unlit/lit blended 0..1 by the name's glow (the number applyGlow in
+   src/main.js sets); foot only in scenes 9/10: hollow disc multiplying the snow like src/furrows.js
+   strips (no depth test, after the ground and before the things), a SCENE mesh not a bell part,
+   taking the bell's place/turn/scale every frame at height 0; clapper shows a little under the rim;
+   in scenes 9/10 the bell's snow ring (`lips.bell`) shrinks under the bell and the round contact
+   spot is off.
+3. Verify with the done-when pairs (original above mine, 4x): f268 (x 380-720, y 520-790),
+   f274 (0-430, 310-800), f285 (40-450, 330-790), f291 (80-460, 360-790), f299 - outline of bow,
+   leaves, ribbon, body and rim within 10 px; brass bright left with dark red reflection right; no
+   pale strip between rim and hollow; no gap between loops and knot; ribbon cold and dark at f274,
+   warm at f285/f291; f540 and f620 map bell looks right; `check` 69/69.
+   Stills for those frames: render with `node tools/film.mjs still f268 f274 f285 f291 f299 f540
+   f620 --samples 48` (stills are 4-digit shots/still/NNNN.jpg), crops with
+   `python3 out/t99n-crop.py FRAME x0 y0 x1 y1`, overlays with `python3 out/t99r-overlay.py FRAME
+   x0 y0 x1 y1 Z`.
+
+After T99s: T99t (final film: `check --final` all 71, `render --samples 48 --side`, look at all 17
+sheets, README + handoff, then goal_complete).
 
 ## Element -> frame map (verified s476 against reference/keys.json + audio/make-music.mjs)
 
@@ -102,6 +113,11 @@ src - the s475 draft line was wrong); sound: accent at every lit moment, rising 
 
 ## Carry-forward gotchas (still apply)
 
+- **s478: T99s builds the bell from measured painted colours: run every table colour through
+  `invert` (src/models/body2.js) and in as vertex colours on unlit geometry - the bell must NOT
+  pick up scene light; the hollow is a scene mesh (furrows-strip style multiply, no depth test,
+  after ground before things) that follows the bell's place/turn/scale at height 0 every frame,
+  NOT a child of the bell group (else the snow ring grows with it).**
 - **s477: this film's snow is BLUE-white - sunlit snow has b - r up to ~35, shade ~49. A "plain
   sunlit snow" patch mask must NOT demand r >= b; use lum > 100, sat < 60, b - r < 45, g - r < 25
   and a window fully masked in BOTH pictures (out/t99r-patches.json carries the ten windows).**
@@ -113,9 +129,9 @@ src - the s475 draft line was wrong); sound: accent at every lit moment, rising 
   (T86/T90/TYPED/T91/T98/T99R_POSE, applied in that order); a new shot's rows must PREPEND/APPEND via
   a merge so untouched rows cannot change; verify with git diff that only the intended POSE_ lines
   move and the other generated files stay byte-identical.**
-- **s477: scripts/make-plumesdata.mjs loads reference/liftoff.json into LIFT_PLUME BEFORE the `const
-  j =` formatter (the s461 in-place rule); the table-end block only reads LIFT_PLUME. In-place row
-  edits still go in overlay blocks before `const j =`; new rows ALWAYS at the END.**
+- **s477: scripts/make-plumesdata.mjs loads reference/liftoff.json into LIFT_PLUME BEFORE the
+  `const j =` formatter (the s461 in-place rule); the table-end block only reads LIFT_PLUME. In-place
+  row edits still go in overlay blocks before `const j =`; new rows ALWAYS at the END.**
 - **s477: the ground shader's T99r lift sits between `#include <opaque_fragment>` and the glints and
   multiplies gl_FragColor.rgb (linear, pre-ACES); the ring/mound/track-strip clones share the
   onBeforeCompile. Do not move it after the glints (the glints would get lifted too) and do not put
@@ -291,8 +307,8 @@ src - the s475 draft line was wrong); sound: accent at every lit moment, rising 
 - **s378: THREE.MultiplyBlending requires material.premultipliedAlpha = true in r187.**
 - **s377: re-render shots/still/NNNN.jpg after ANY code change before cropping.**
 - **s376: fountain/furrows scratch regions are BASE = [0,3000,6000]; point sizes are PIXELS.**
-- **s375: GLSL in src/*.js AND any .mjs generator lives inside JS strings - a backtick anywhere in a
-  shader or comment terminates the template and the page dies.**
+- **s375: GLSL in src/*.js AND any .mjs generator lives inside JS strings - a backtick anywhere in
+  a shader or comment terminates the template and the page dies.**
 - **s374: scripts/solve-snow.mjs is FAST - run it as the LAST step of any snow-skin/oval change.**
 - **s372: roundedBox(w,h,d,r,bev) bevel grows the shape plane: solid is (w+2bev,h+2bev,d).**
 - **s366: objects.<thing> carries a HIDDEN map-model subtree; traverse probes must filter .visible
@@ -312,15 +328,19 @@ src - the s475 draft line was wrong); sound: accent at every lit moment, rising 
 - **The `trees`/`forest`/`skyline` gates as in earlier handoffs.**
 - **tools/film.mjs eval takes ONE expression (wraps the argument in parens): probes as
   `(async () => { ... })()`. window.__dbg carries scene/camera/THREE/renderer/film/bgCache;
-  window.__film has seek/objects/rings; window.__rig carries {modules, rider}; __fountain/__clouds/
-  __furrows/__fx are debug handles. A Raycaster over the scene needs `rc.camera = camera`. Dynamic
-  `import("/src/<mod>.js")` in an eval gives the live module. The eval harness SEEKS to --t before
-  running - probe with --t 0 when a specific shot is broken.**
+  window.__film has seek/objects/rings; window.__rig carries {modules, rider};
+  __fountain/__clouds/__furrows/__fx are debug handles. A Raycaster over the scene needs
+  `rc.camera = camera`. Dynamic `import("/src/<mod>.js")` in an eval gives the live module. The
+  eval harness SEEKS to --t before running - probe with --t 0 when a specific shot is broken.**
 - **reference/keys.json is ONE huge line - use python json; keys exist only at measured key frames.**
 - **Chrome only through tools/film.mjs; never kill by name; leave nothing running between checks.**
 
 ## Residuals accepted, not tasks (condensed carry-forward)
 
+- s478: at f142/f266-272 my boots read sole-print where the original shows strap/side (board
+  orientation family); the scene6_flank ridge sits ~25-90 px right of the original's flank left
+  edge, which hides under the original's own plume (thinner in mine); the bell bow/ribbon offsets in
+  the S09 overlays are the old near-bell model - T99s owns them.
 - s477: at f15 the original has a bright sunlit mid-ground field (and its shade band has gone) where
   mine is flat lavender - the accepted S01 shade-band / lighting-layout residual; a per-pixel lift
   cannot create it. The done-when's f15 patch is the foreground field instead (decisions s477).
@@ -392,11 +412,15 @@ do not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s478: out/t99r-overlay.py (usage: python3 out/t99r-overlay.py FRAME x0 y0 x1 y1 [Z]; red =
+  reference only, cyan = mine only, grey = match), out/t99r-probe142.py (face/board masks - the
+  bauble edge contaminates them, overlays are the better judge), out/t99r-ovl-{142,266,268,270,272}.jpg.**
 - **s477: out/t99r-patches.json (the ten snow patches), out/t99r-contact.jpg (10-frame contact
   sheet), out/t99r-f15-left.jpg, out/t99n-crop-{135,137,138,140,142}-80-440.jpg,
   -{266,268,270,272}-200-520.jpg, -{242,254,262}-0-540.jpg, -{167,168,169}-240-660.jpg (the
   done-when pairs, original above mine, 4x), out/t99r-stills.log, out/check-t99r-base.log (69/69
-  pre-change baseline). Stills for f15..f600 (25 frames, 48 samples) in shots/still/.**
+  pre-change baseline), out/check-t99r.log (69/69 post-change). Stills for f15..f600 (25 frames, 48
+  samples) in shots/still/.**
 - **s476: out/render-s476.log, out/check-t22-final.log (71/71), out/final-f{60,222,333,456,510,600,660}.jpg.**
 - **s475: out/check-t22-base.log and out/check-t22-s475.log (69/69 each), out/t22-stageprobe.js,
   out/t22-boxprobe.js; shots/object/*.jpg (14 sheets); shots/strip/S*.jpg; shots/compare/S*.jpg.**

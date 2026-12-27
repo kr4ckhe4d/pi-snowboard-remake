@@ -9094,3 +9094,19 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   formatter (`const j =`) and carries the T99r light/side overlay there (the s461 in-place rule);
   the old try-block at the table end reads LIFT_PLUME. Regenerated plumesdata.js differs in exactly
   the one row's light and side.
+- s478: the remaining T99r done-when pairs were judged with red/cyan luminance overlays
+  (out/t99r-overlay.py: red = reference only, cyan = mine only, grey = match) plus the 4x stacked
+  crops: f137/f142 and f266/268/270/272 show head+board fringes of a few frame px (well inside the
+  15 px limit); the boot reading sole-print instead of strap at f142/f266-272 is the board
+  orientation family (boots hang on the board), not a position miss.
+- s478: the bell bow/ribbon offsets visible in the S09 rider overlays (f266-272) are the OLD near
+  bell model, which T99s rebuilds from reference/bell.json - not a T99r miss; T99r's item 2 is the
+  rider rows only.
+- s478: the scene6_flank shaded ridge renders ~25-90 px right / ~25 px below the original's flank
+  left edge; in the original that left part of the flank lies under its own lift-off plume, which is
+  thinner in mine (pre-existing plume family), and the furrows row is the typed measured truth
+  verified row-for-row against last-round.json. The done-when for f167-169 is qualitative ("the
+  shaded bank behind the board, without a hard upright edge") and both hold - accepted, not re-tuned.
+- s478: post-edit `check` 69/69 exit 0 (out/check-t99r.log); no line that passed at
+  out/check-t99r-base.log fails; snow gates hold (snow x1.28 vs x1.34 baseline, spray 3 over = the
+  known f345/f512/f514 budget, stay 2/2, ground 242/242, colour 4.4 mean / 11.2 worst).
