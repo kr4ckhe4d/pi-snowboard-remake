@@ -7100,3 +7100,26 @@ original's sun-lit ball, colour gate 7.1 passes.
 - STALE-STILL TRAP: cmp79.py reads shots/still/NNNN.jpg; two of those (0154, 0198) predated the
   current code and made healthy clouds look absent. Re-render every still after a code change
   before cropping.
+
+## s378
+- T79b built as src/furrows.js: the PART 2 table as typed (8 windows), one strip mesh per
+  window, 72 pieces, vertices by unprojecting each picture point (and the point EXT*h px
+  above it) onto the ground plane y .006; MultiplyBlending needs material.premultipliedAlpha
+  = true in r187 (console.error otherwise) and with alpha 1 the premultiplied factor pair
+  (DST_COLOR, ONE_MINUS_SRC_ALPHA) gives exactly dst*src. renderOrder 1, DoubleSide,
+  depthTest on, depthWrite off.
+- EXT = 1.3 x (1 + bumps) per window so m = strength x (1 - smoothstep(.6, 1.3, v/top))
+  reaches 0 at the mesh's own top everywhere (the typed smoothstep alone leaves .39 x
+  strength at v = top, a second hard edge); the bumpy top then lives in the fade, visible
+  edge at aV = top/(1+bumps).
+- The 7 px octave of the top noise ALIASES: 73 samples sit ~4 px apart on the long windows,
+  an unblurred 7 px noise is a sawtooth comb on the top edge (f348 at 3x). Kept both scales
+  (0.75/0.25) plus one 1-2-1 pass along the strip: the 7 px octave falls to ~9% and the edge
+  reads gentle like the original's. The typed "19 and 7 pixels" is honoured in spirit.
+- Band depths measured with out/t79/lab.py boxes: remake minus original L within -4.8..+0.5
+  on the band cores of f118 f258 f351 f467 and -2.1..+0.5 on f172 f267 f334 f348 - the typed
+  factors and strengths stand; no global gain added.
+- The hard mauve rectangle at (45-85, 762-777) in the remake at f458 is PRE-EXISTING (present
+  with the furrows stashed away and with sun.shadow.intensity = 0; a red-factor render proves
+  it is not the strip: the strip's hollow turns red, the rectangle does not). Not T79b's; new
+  task T83 opened for it.

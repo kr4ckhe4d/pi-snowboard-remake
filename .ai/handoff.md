@@ -1,61 +1,73 @@
 # Handoff
 
-## Current state (session 377 end)
+## Current state (session 378 end)
 
-**T79a is [x] DONE. `node tools/film.mjs check` = 69/69 exit 0 (out/check-t79a-s377b.log), spray
-2/20 (the same 512/514 S15-authored frames as baseline, inside the 3-frame budget), seen PASS.**
-Nothing else is `[~]`; open: T79b `[ ]`, T79 parent `[~]`, T82, T21, T47, T22.
+**T79b is [~] PARTIAL. `node tools/film.mjs check` = 69/69 exit 0 twice this session
+(out/check-t79b-s378.log before the noise fix, out/check-t79b-s378b.log after it).**
+src/furrows.js is written and wired (main.js: import, `makeFurrows()`, group added, update call
+right after clouds.update in the applyShot effects block; debug handle `window.__furrows`).
+The 8 PART 2 windows are typed as in the task table; band depths measured against the original
+are within 5 Lab L (out/t79/lab.py), so the typed factors and strengths stand unchanged.
+Open after T79b: T79 parent `[~]` (tick when T79b is done), T82, T21, T47, T22, and the NEW T83.
 
-What s377 did (committed):
-1. **Baseline first**: check 69/69 before any change (out/check-t79a-base.log) - the s376 TAKE
-   AWAY + clouds did not regress anything.
-2. **Stale-still trap found**: two of the s376 stills (0154, 0198) predated the current code and
-   made healthy clouds look absent. Re-rendered all 11 Done-when stills (f66 f104 f154 f198 f230
-   f252 f285 f328 f345 f382 f458, --samples 8) and cropped each at its ellipse region with
-   out/t79/cmp79.py; looked at every one.
-3. **Tuned src/clouds.js after looking** (all deviations logged in .ai/decisions.md s377): hex
-   light colours x1.3 in linear (red-debug at f230 proved puffs cover the right pixels but read
-   white-on-white; the original's plume cores sit brighter than sunlit snow); aBase coverage gain
-   1.3; clump and grain placement spread 0.95 vs typed .82; puff picture alpha 0.26+0.95a of the
-   3-octave noise at f=4 (typed f=3 gave smooth cotton balls, an intermediate f=5 gave mottled
-   patches); puff size 1.15+0.85 of the clump radius; shade alpha x1.3; grains opacity up to
-   min(1, (inside .85 / outside 1.15) x S).
-4. **The ray's snow hit always wins** in placeDepth (removed the `tg < dist` condition): the
-   typed "where the ray runs down into the snow it stops .015 above it" read with no near-limit.
-   This removed the floating-in-front-of-the-body puffs.
-5. **The f66 white dots are NOT clouds**: projecting every cloud point to screen space finds
-   none near the cuff dot or the bottom-right dot - they are snow.js falling flakes (accepted
-   system). The s376 "stray puff dot on the jacket" attribution was wrong.
-6. **Spray gate is the density ceiling**: gains 1.5/1.7 made spray FAIL (6 frames over the
-   14-cell budget). Final 1.3/1.3 keeps it at the baseline 2/20. f285 and f328 read weaker than
-   the original's full-frame plumes - ACCEPTED residual, inside the contract.
-7. Built **out/t79/white.py**, a conservative Python replica of the gate's white() for fast
-   iteration (36x64 cells, remake Lab L > 87 and L-orig > 4 below horizon+45, no box exclusion -
-   it overcounts where the gate's thing-boxes cover the fog).
+What s378 did (committed):
+1. Baseline check 69/69 first (out/check-t79b-base.log).
+2. **src/furrows.js**: per window one strip mesh, 72 pieces / 73 samples; lower edge = Catmull-Rom
+   through the frame's picture points resampled by arc length (73 samples), heights lerped along
+   it; frames lerped element-wise between the table's frames (cached per table frame); every
+   vertex on the ray of its pixel met with the plane y = .006 (lower at (x, y), upper at
+   (x, y - EXT*h)); EXT = 1.3 x (1 + bumps) per window so m = strength x (1 - smoothstep(.6, 1.3,
+   v/top)) reaches 0 at the mesh's own top everywhere (the typed smoothstep alone leaves
+   .39 x strength at v = top - a second hard edge); the bumpy top lives in the fade, visible edge
+   at aV = top/(1+bumps); end fades smooth01 over 26 px left / 18 px right (130 px right on the
+   two S09 banks); noise = 0.75 x 19 px + 0.25 x 7 px value noise along the arc, one 1-2-1 pass
+   (the unblurred 7 px octave aliased into a sawtooth comb at 4 px sample spacing - f348 at 3x);
+   shader mix(vec3(1), uFactor, m), alpha 1, THREE.MultiplyBlending WITH
+   premultipliedAlpha = true (r187 console-errors without it), DoubleSide, depthTest on,
+   depthWrite off, renderOrder 1 (clouds are 6), frustumCulled false; failed ground hits collapse
+   the column to one point with aEnd 0.
+3. Looked at f110 f118 f172 f252 f258 f267 f334 f344 f348 f458 f467 at 3x (out/t79/c79-*.png)
+   BEFORE the noise fix: places right everywhere, f172/f348 tops too combed; after the fix f172
+   and f348 tops read gentle. f118/f258/f334/f458 read right in place; the S09 banks and the S10
+   hollow/jump sit where the original's sit.
+4. **The hard mauve rectangle at (45-85, 762-777) at f458 is PRE-EXISTING, not the strip**: it is
+   there with furrows.js stashed away, it survives sun.shadow.intensity = 0, and a red-factor
+   render of the S13 window turns the strip's hollow red while leaving the rectangle mauve.
+   Logged as new task T83; left alone this session.
+5. out/t79/lab.py added: Lab L/A/B of boxes in reference/frames vs shots/still (band core + snow
+   below per frame) - the fast depth check for any furrow tuning.
 
 ## Next step (next session)
 
-**T79b, the furrows.** Design decided in decisions.md s376: a 72-piece strip mesh on the ground at
-y .006, THREE.MultiplyBlending (frag = mix(vec3(1), factor, m), alpha 1), vertices by unprojecting
-each picture point (and the point h px above it) onto the ground plane, 73 samples resampled by
-arc length from a Catmull-Rom through the typed points, per-fragment m = strength x
-(1 - smoothstep(.6, 1.3, v/top)), top = 1 + bumps x noise of 19 and 7 px along the strip, end
-fades 26 px left / 18 px right (130 px right for the two S09 banks), renderOrder 1 (before the
-clouds at 6), depthTest on so rider and things cover it. Table: the PART 2 block of T79 in
-.ai/tasks.md (S04 foot 107-119, S07 take-off 168-188, S09 bank body 247-272 + bank foot 248-272,
-S10 hollow 329-344 + jump 344-360, S13 hollow 455-463, S14 groove 464-472).
-Start with `node tools/film.mjs check` for the baseline, then build the strip, then look at
-f110 f118 f172 f182 f252 f258 f267 f334 f344 f351 f458 f467 at 3x (crop pattern of cmp79.py; the
-snow crops of T78, out/t78/cropsnow.py, are the other look tool). The furrows MULTIPLY the snow,
-so the `snow` and `soft` gates are the ones to watch in check - same budget logic as the spray
-gate: if a check line fails, thin the factor or the strength, never loosen the gate.
+**Finish T79b**: look at the Done-when frames after the noise fix. Looked at BEFORE it: f110
+f118 f252 f258 f267 f334 f344 f458 (all read right in place; f172 f348 tops were combed, fixed).
+Looked at AFTER it: f172 f348 only (tops now gentle). So next: f110 f118 f182 f252 f258 f267
+f334 f344 f351 f458 f467 (f182 f351 f467 were never looked at at all) with `node tools/film.mjs still fN --samples 8` then
+`python3 out/t79/cmp79.py <frame> <x> <y> <w> <h>` (crops used: 110 (20,660,300,160), 118
+(0,680,300,120), 172 (430,760,290,200), 258 (0,620,420,160), 267 (0,660,420,100), 334
+(0,760,200,200), 348 (0,950,350,120), 458 (0,720,220,100), 467 (0,710,180,90)). If a top still
+reads combed or a band too dark, the levers are the noise weights/blur in furrows.js and the
+per-window factor/strength - never loosen a gate. Then run `node tools/film.mjs check` (must stay
+69/69, `snow` and `soft` among them), tick T79b [x] AND parent T79 [x] in .ai/tasks.md, and note
+the residuals in the handoff. If instead something regressed, thin the factor first.
 
 ## Still open
 
-T79b `[ ]`, T79 `[~]` (parent - tick it when T79b is done), T82, T21, T47, T22.
+T79b `[~]`, T79 `[~]` (parent - tick with T79b), T82, T21, T47, T22, T83 (new, the f458 rectangle).
 
 ## Carry-forward gotchas (still apply)
 
+- **s378: THREE.MultiplyBlending requires material.premultipliedAlpha = true in r187 (a
+  console.error otherwise - zero errors is a hard rule); with the fragment's alpha 1 the
+  premultiplied factor pair (DST_COLOR, ONE_MINUS_SRC_ALPHA) gives exactly dst * src.**
+- **s378: a strip's 73 samples sit ~4 px apart on the long windows; any per-sample noise of a
+  period under ~8 px aliases into a sawtooth on a shader edge - low-pass it (1-2-1 pass) or
+  stretch it. The typed "19 and 7 pixels" is honoured at 0.75/0.25 + blur.**
+- **s378: eval's canvas drawImage reads a STALE buffer within one task (all reads return the
+  frame composited before the eval): to bisect "what draws this pixel", use a temporary CODE
+  edit (red factor, shadow off) plus `still`, or stash/unstash - never in-page toggles.**
+- **s378: the f458 rectangle (45-85, 762-777) is pre-existing geometry (T83); do not blame the
+  furrows for it and do not "fix" it inside furrows.js.**
 - **s377: re-render shots/still/NNNN.jpg after ANY code change before cropping with cmp79.py -
   stale stills made healthy clouds look absent for a whole sub-session.**
 - **s377: the spray gate counts 20 px cells below horizon+45 where the remake is > 4 L brighter
@@ -73,7 +85,7 @@ T79b `[ ]`, T79 `[~]` (parent - tick it when T79b is done), T82, T21, T47, T22.
   the jacket).**
 - **s375: the GLSL in src/scene.js lives inside JS TEMPLATE LITERALS - a backtick anywhere in a
   shader comment terminates the template and the page dies with "SyntaxError: missing ) after
-  argument list" before any render. clouds.js keeps the same rule for its own shaders.**
+  argument list" before any render. clouds.js and furrows.js keep the same rule.**
 - **s375: the board-shade line fade in src/scene.js uLineOn uses the TRUE distance `best` to the
   nearest of the 16 points (not the perpendicular bestD) so the shade cannot run on past the
   line's ends; the normal component gives only the sign. Do not revert to bestD - that is the
@@ -163,24 +175,25 @@ T79b `[ ]`, T79 `[~]` (parent - tick it when T79b is done), T82, T21, T47, T22.
 - **s375: `node tools/film.mjs eval "<js>"` wraps words[0] in `(async () => (EXPR))()` - words[0]
   must be ONE expression (no top-level `;` or `return`): write statements as
   `(() => { ...; return x; })()`. THREE from window.__dbg.THREE; window.__dbg.{scene,camera,film};
-  F.objects.<name>; window.__rig.rider; window.__contact; window.__clouds.**
+  F.objects.<name>; window.__rig.rider; window.__contact; window.__clouds; window.__furrows.**
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **out/t79/lab.py** - s378: Lab L/A/B of boxes in reference/frames/NNN.jpg vs shots/still/NNNN.jpg
+  (edit the BOXES dict); the fast band-depth check for furrow tuning.
 - **out/t79/white.py** - s377's conservative replica of the spray gate's white() over the 20
-  SPRAY frames (reads reference/frames + shots/still; `python3 out/t79/white.py [frames]`).
+  SPRAY frames (`python3 out/t79/white.py [frames]`).
 - **out/t79/cmp79.py** - 3x NEAREST crop-compare: `python3 out/t79/cmp79.py <frame> <x> <y>
   <w> <h>` (or `--full`) writes out/t79/c79-<frame>.png (original left / remake right) from
-  reference/frames/NNN.jpg over shots/still/NNNN.jpg. RE-RENDER THE STILL FIRST (s377).
-- **out/t79/c79-*.png** - the 11 Done-when crops at the final tuning (all looked at, s377).
-- **out/t78/cropsnow.py** - 3x NEAREST snow crop-compare (T78/T79b Done-when look).
+  reference/frames/NNN.jpg over shots/still/NNNN.jpg. ONE file per frame - re-run per crop.
+  RE-RENDER THE STILL FIRST (s377).
+- **out/t78/cropsnow.py** - 3x NEAREST snow crop-compare (T78 look tool).
 - **out/t77fix/cmp.py** - before/after of the s375 string fix. **out/t77/cmp.py** - crops
   original over remake at 3x from out/t77/box77b.json (board frames).
 - **out/t77/band.py, gate.py, gate16.py, prof16.py** - board shade measurement/replica/profile.
 - **out/t74/measure.py** - replays the cloth gate's dots()/pct()/lab() for the 19 cloth frames.
 - Probe recipe: `node tools/film.mjs eval "<js>" --t T` (t is SECONDS at FPS=30; the js must be
-  ONE word - `(() => { ... })()`). Raycaster: filter to meshes and remember the hidden
-  map-subtree trap.
+  ONE word - `(() => { ... })()`); remember the stale-buffer trap for pixel reads (s378).
 - `still fN --samples N` (shots/still/NNNN.jpg, 720x1280); `compare Sxx` / `compare fN fM
   --boxes`; `object <name>`; `check` authoritative ~2 min, timeout 400, write out/check-*.log.
   Reference crops: reference/frames/NNN.jpg (THREE digits: 375.jpg exists, 054.jpg does not).
@@ -189,6 +202,11 @@ T79b `[ ]`, T79 `[~]` (parent - tick it when T79b is done), T82, T21, T47, T22.
 
 ## Residuals accepted, not tasks
 
+- s378: the furrow bands read a touch bumpier on top and a touch grainier in the fade than the
+  original's at 3x on the closest windows (f172 f348); the original's snow there is softer from
+  its own DoF. Inside the look call after the 1-2-1 pass; do not re-open without a new look.
+- s378: the hard mauve rectangle at f458 (45-85, 762-777) is pre-existing = T83, not accepted
+  silently; it stays until T83 owns it.
 - s377: at f285 and f328 the clouds read weaker/sparser than the original's full-frame plumes -
   the spray gate's 14-cell budget with 512/514 owned by the S15 powder leaves no room for more
   density. Do not raise the cloud gains without re-running check.
@@ -206,8 +224,8 @@ T79b `[ ]`, T79 `[~]` (parent - tick it when T79b is done), T82, T21, T47, T22.
   house/bell/wreath (f540 is a doubled picture - compare f539/f541), house roof tiles a touch
   coarser than the original's feathery scallops.
 - s374: at the three closest snow shots (f330 f375 f378, S10/S11) the remake's mottle reads a
-  touch more directional than the original's - the accepted close-range skin residual, inside the
-  snow gate (x1.31), all snow/soft/shade gates PASS. Left as typed.
+  touch more directional than the original's - the accepted close-range skin residual, inside
+  the snow gate (x1.31), all snow/soft/shade gates PASS. Left as typed.
 - s366: board deck prints sparser than the original's dense flower clusters at f374; board middle
   medians up to ~15 off the PART 1 table under a crude mask.
 - s367: the remake board's side wall reads pinker than the original's cream-brown at 3x.

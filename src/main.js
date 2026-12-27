@@ -8,6 +8,7 @@ import { makeSky } from "./sky.js";
 import { makeSnow } from "./snow.js";
 import { makeEffects } from "./effects.js";
 import { makeClouds } from "./clouds.js";
+import { makeFurrows } from "./furrows.js";
 import { makeS15Snow } from "./s15fx.js";
 import { makeTrail, trailShare, MAP_BUMPS, MAP_PATCHES } from "./trail.js";
 import { makeMapShadows } from "./mapshadow.js";
@@ -109,6 +110,10 @@ scene.add(effects.group);
 const clouds = makeClouds();
 scene.add(clouds.group);
 window.__clouds = clouds; // debug handle
+// T79 PART 2: the furrows - picture-space strips on the snow that multiply it (src/furrows.js)
+const furrows = makeFurrows();
+scene.add(furrows.group);
+window.__furrows = furrows; // debug handle
 window.__fx = effects; // debug handle for the tool's eval
 // T16: the closing map's carved trail with its fairy lights and names, and the greeting that
 // is drawn sharp over the defocused map (its own ortho pixel scene, rendered after compose)
@@ -2158,6 +2163,8 @@ function applyShot(mod, t) {
     // window's front; the board's middle is its world position's distance to the camera
     const bd = riderOn ? _bd.setFromMatrixPosition(rider.board.matrixWorld).distanceTo(camera.position) : 0;
     clouds.update({ tf, mod, camera, riderOn, boardDepth: bd });
+    // T79 PART 2: the furrows stand on the rays of their picture points, .006 above the snow
+    furrows.update({ tf, mod, camera });
   }
   // T78 PART 2: the shot's soft shade ovals (the board's own place feeds the b ovals; the board's
   // matrixWorld is fresh from the riderOn block above). Shots without a table keep the shade
