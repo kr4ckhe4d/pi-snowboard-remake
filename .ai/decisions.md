@@ -7206,3 +7206,15 @@ original's sun-lit ball, colour gate 7.1 passes.
   so a pitch dip clearing it shifts every pixel ~130 px - far more than "a few px" for the
   rider between the 477/483 keys, and the horizon/place/there gates ride that leg. Per the
   s381 handoff fallback this is the accept branch; recorded, not probed further.
+
+## Session 383 (T47 diagnosis)
+
+- T47 kept [~] with diagnosis only: every attribution experiment (white vertex colours, flat-up
+  normals, ringMat maps off, receiveShadow off, contact-spot kill on the ring, plain material on
+  the ring) was run as a temporary CODE edit + `still f444` and ALL reverted; src is byte-identical
+  to the s382 baseline (git clean). Reason: the ring material and geometry are shared by every
+  shot and the sits/touch/alike gates ride them, so nothing lands without a full check, and the
+  bisect is not finished. The plain-material test is the key fact for the next session: the grey
+  comes from a block of the shared ground onBeforeCompile, not from the ring's own attributes.
+- The `--query noring=1` flag (applyShot reads location.search and hides every lips group) is the
+  clean way to attribute ring pixels without code edits; used for the ring-vs-ground diffs.
