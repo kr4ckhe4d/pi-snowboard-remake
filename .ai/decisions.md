@@ -6493,3 +6493,19 @@ Rubric for S01-S06 scored >=4 on every line; scores written in the handoff.
   T71's because his numbers specify only length and tips. 4x f560/f594 tops read as lumps, fringe
   hugs; check 69/69 exit 0 (out/check-t72-s345.log), only deltas vs baseline colour 6.0->6.1 and
   player 9.2->9.3 s, both PASS.
+
+## s346 (T73)
+- T73 PART 8/74 factors "on colour AND fill of all three": read as ONE scalar per
+  material (jacket / hood / dark-neck), applied to the material's colour AND its fill
+  (emissive). The jacket sentence names exactly three colours before the triples
+  ("Jacket #1c2156, hood #272c62, dark #171948 ... of all three") and the boot sentence
+  lists three coloured parts (upper+shaft, straps, dark). Per-channel R/G/B was the rival
+  reading; rejected because the triples then contradict the named-material order and the
+  boot triples would need a fourth material (sole line) they do not name. If the full check's
+  cloth or boots line fails after a faithful implementation, retry per-channel and note it.
+- T73 factor mechanics: colour = base albedo x f; fill = the shadefill emissive x f
+  (userData.fillEm x f), computed per frame in applyLight from saved bases so seeks stay pure;
+  S02 keeps its special case verbatim.
+- Verified the task's per-shot jacket targets ARE the original's medians at the cloth gate's
+  own frames (f21 orig (20,29,88) vs target S01 (23,30,87) etc.), and that the remake's S01
+  jacket renders (103,92,142) - far over - so the factors correct a real per-shot spread.
