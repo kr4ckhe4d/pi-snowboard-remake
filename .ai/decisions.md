@@ -7754,3 +7754,20 @@ original's sun-lit ball, colour gate 7.1 passes.
   the head's pixel size through Dh; scaling the group would move the box middle off the pose point).
 - "the extra long neck of scenes 1 and 2 ('tall') now ends with frame 31" = the only `tall` in the
   codebase is the boot variant switch (main.js `const tall = tf < 50`): change to tf < 32.
+
+## s406 (T90 head model)
+
+- head2.js numbers are TYPED into the new source file (handoff s405 order step 0 says "typed into
+  the file"); reference/start.json is read now (python) only to transcribe them, never at runtime.
+- hood = ONE open bowl skin (lining sphere R-2r -> roll semicircle -> ball R to the back pole),
+  DoubleSide paint with gl_FrontFacing normal flip so the lining's inner side shades as inner;
+  aMask 0 on the lining+roll rows and the neck-start ball rows so the outline line only rims the
+  hood against the sky. thetaIn = max(6deg, alpha-26deg); verify no see-through sliver at the face
+  sides on the sheet, extend thetaIn (smaller) if one shows.
+- paint = one ShaderMaterial factory per part (unlit, two-tone by dot(n_view, lightFrom) through an
+  S-curve from..to, x aMul, + edge ramp/side, + outline o*sun*mask); colours are the T88 invert() of
+  the 0-255 seen values (copy of scripts/gen-background2.mjs invert), litRing boosted >1 for bloom.
+- eye/pane/band/bandLine/line/glint renderOrder 4/1/2/3/5/10, transparent parts depthWrite false.
+- swap: head.userData.headVariant + cHeadOld/cHeadNew + vertsOld/vertsNew computed in makeCapybara
+  (centreLocal/headVertexCache made ancestor-aware); applyShot sets headIn/h2group visible, re-points
+  userData.goggles/face/neckBall, glint.visible, Dh *= 1/0.952 in [32,49]; tall = tf < 32.
