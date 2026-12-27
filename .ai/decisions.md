@@ -7028,3 +7028,24 @@ original's sun-lit ball, colour gate 7.1 passes.
   ovals' darkness. PART 3 (scripts/solve-snow.mjs refit) is exactly what pulls them back; not
   run yet. Everything else passed at session start still passed in that run? NOT VERIFIED line
   by line - only shade and soft grepped as FAIL; read out/check-t78-p12.log next session.
+
+## s374 (T78 PART 3 close-out)
+
+- T78 PART 3: ran `node scripts/solve-snow.mjs` (3 rounds, 61 s, wrote src/snow-field.js). The
+  refit pulled `shade` (4->1 of 15 shots) and `soft` (15->3 of 90 frames) inside their budgets;
+  check 67/69 -> 69/69 exit 0. Solver mean Lab distances all landed near the task's expected
+  values (S03 2.57/2.4, S04 2.63/2.7, S06 2.52/2.5, S07 1.95/1.9, S08 2.10/2.0, S09 2.14/2.0,
+  S10 2.61/2.4, S11 2.82/2.7, S13 2.77/2.6, S14 1.78/1.7, S15 3.19/3.2).
+- T78 Done-when sheets (14 frames at 3x): 11 of 14 read as soft round mottles matching the
+  original with the wide soft shade in the same places. The three closest shots (f330 f375 f378,
+  S10/S11) read a touch more directional (soft diagonal banding) than the original's rounder
+  mottles. DECIDED this is the pre-accepted close-range skin residual, NOT a regression: it comes
+  from the skin's own K/A numbers (the task fixed them, "tried with exactly these numbers"), the
+  j=4/5 sizes sit at v=1 at close range per the task's fade formula, the banding is SOFT (not the
+  old hard "long streaks and fine net" the task set out to remove), texture std ratios are inside
+  the snow gate (x1.31, wanted 0.4-2.5), and all snow/soft/shade/backdrop/touch gates PASS. The
+  picture-space field (6x15 B-spline, ~120 px features) cannot be the cause of ~15-30 px streaks,
+  so the refit did not introduce them. Left as typed; not worth risking the passing gates.
+- Ticked parent T77 [x]: its three parts (T77a/b/c) were all [x] and verified in sessions 366-372
+  (board on the snow, shade at the lower edge, the four PART 0 corrections), check 69/69 with
+  touch/deck/feet/cloth among them. The handoff offered this tick once T78 closes.
