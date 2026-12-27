@@ -205,132 +205,155 @@ export const CROUCH_DROP = 0.10;
 // with the arms wrapped in front (compare S12 426-454). Shared with main.js and fit-t02.mjs.
 export const CROUCH_FOLD = 0.45;
 
-// ---- board: parametric slab with rocker tips and rounded plan ends. Cross-section is a
-// rounded rectangle (flat top/bottom, rounded corners); v runs around it so one canvas texture
-// can carry the patterned top, the plain bottom and the gold pinstripe on the sides.
-// Cross-section order (seam on the plain bottom): bottom 8, right rim 3, top 8, left rim 3.
-function sectionPoints() {
-  // T49: the board is 0.27 wide and 0.030 thick now (was 0.22 / 0.034); same 22-point layout
-  const a = 0.135, b = 0.015;
+// ---- board (T77 PART 1): the measured thin plate. x along the board, y up, z across, half
+// sizes. Half length .44; half width .114 in the middle growing with (x/.312)^2 to .133 at
+// x .312, then .133 x (1 - u^2.9)^.66 to the tip; the ends rise .076 x ((x-.215)/.225)^2.1
+// from x .215; half thickness .0095, thinner only where the half width falls under .03.
+// The deck's top stands at y .047 in the board's space (the soles fit). Cross-section order
+// (seam on the plain bottom): bottom 8, right rim 3, top 8, left rim 3, and then THE FIRST
+// PLACE ONCE MORE with v = 1 (23 vertices; without the 23rd the whole picture runs backwards
+// through one strip - the white tick on the rim).
+function halfWidth(x) {
+  const ax = Math.abs(x);
+  if (ax <= 0.312) return 0.114 + 0.019 * (ax / 0.312) ** 2;
+  const u = Math.min(1, (ax - 0.312) / 0.128);
+  return 0.133 * Math.max(0, 1 - u ** 2.9) ** 0.66;
+}
+const boardRise = x => (Math.abs(x) <= 0.215 ? 0 : 0.076 * ((Math.abs(x) - 0.215) / 0.225) ** 2.1);
+function sectionHalf(w, ht) {
   const pts = [];
-  const push = (z, y) => pts.push([z, y]);
-  for (let i = 0; i < 8; i++) push(-a * 0.86 + (1.72 * a * i) / 7, -b);            // bottom -a..+a
-  push(a * 0.97, -b * 0.55); push(a, 0); push(a * 0.97, b * 0.55);                  // right rim
-  for (let i = 0; i < 8; i++) push(a * 0.86 - (1.72 * a * i) / 7, b);               // top +a..-a
-  push(-a * 0.97, b * 0.55); push(-a, 0); push(-a * 0.97, -b * 0.55);               // left rim
-  return pts; // 8+3+8+3 = 22
+  for (let i = 0; i < 8; i++) pts.push([-w * 0.86 + (1.72 * w * i) / 7, -ht]);   // bottom -w..+w
+  pts.push([w * 0.97, -ht * 0.55], [w, 0], [w * 0.97, ht * 0.55]);              // right rim
+  for (let i = 0; i < 8; i++) pts.push([w * 0.86 - (1.72 * w * i) / 7, ht]);     // top +w..-w
+  pts.push([-w * 0.97, ht * 0.55], [-w, 0], [-w * 0.97, -ht * 0.55]);            // left rim
+  pts.push(pts[0]);                                                              // the 23rd, v = 1
+  return pts;
 }
 
 function makeBoard() {
   const group = new THREE.Group();
-  // dimensions match the old stand-in's measured silhouette (span 0.88, side-on height ~0.14,
-  // width 0.22) so the size gate keeps passing; the shape itself is smooth now
-  const L = 0.88, x2 = L / 2, xr = 0.325;
-  const sec = sectionPoints();
-  const M = sec.length, N = 71;
+  const N = 110, M = 23;                       // 111 rings, 22 places + the seam vertex
   const pos = [], uv = [], idx = [];
-  // T49 deck: bent up from 0.325 off the middle on, a C1 blend - a parabola of width w into a
-  // straight ramp of slope A (no cap any more). The deck gate measures the tip bands (0.78-0.88
-  // and 0.93-1.0 of the half length) against the original's ~28 deg and ~0.10 rise (limits: at
-  // most 38 deg, rise 0.06-0.135); A 0.72 w 0.04 measured ~36 deg and ~0.067 with the tanh
-  // rings below (probe out/t49-deck)
-  const rock = x => {
-    const t = Math.max(0, Math.abs(x) - xr), w = 0.04, A = 0.72;
-    if (t <= 0) return 0;
-    return t <= w ? (A * t * t) / (2 * w) : A * (t - w / 2);
-  };
-  // T49: 72 rings lying closer together near the tips (tanh spacing); the plan ends round and
-  // full: half width * (1 - u^2.7)^0.45 with u from 0 at 0.325 to 1 at the tip. The texture u
-  // runs LINEARLY in x (not with the ring index) so the deck prints read round on the deck
-  const TH = Math.tanh(1.5);
   for (let i = 0; i <= N; i++) {
-    const x = x2 * Math.tanh(1.5 * (2 * (i / N) - 1)) / TH;
-    const u = Math.min(1, Math.max(0, (Math.abs(x) - xr) / (x2 - xr)));
-    const s = Math.max(0.05, Math.pow(Math.max(0, 1 - Math.pow(u, 2.7)), 0.45));
-    const sb = 0.5 + 0.5 * s;
-    const y = rock(x);
+    const th = -Math.PI / 2 + (Math.PI * i) / N;
+    const x = 0.44 * Math.sin(th);             // sine spacing: closer together towards the tips
+    const w = halfWidth(x);
+    const ht = 0.0095 * (w < 0.03 ? 0.25 + 0.75 * (w / 0.03) : 1);
+    const sec = sectionHalf(w, ht);
+    const y0 = boardRise(x);
     for (let j = 0; j < M; j++) {
-      pos.push(x, y + sec[j][1] * sb, sec[j][0] * s);
-      uv.push((x + x2) / L, j / M);
+      pos.push(x, y0 + sec[j][1], sec[j][0]);
+      uv.push((x + 0.44) / 0.88, j / 22);
     }
   }
-  for (let i = 0; i < N; i++) {
-    for (let j = 0; j < M; j++) {
-      const j2 = (j + 1) % M;
-      const p = i * M + j, q = i * M + j2, r = (i + 1) * M + j, t2 = (i + 1) * M + j2;
-      idx.push(p, r, q, q, r, t2);
+  // strip-major index order: strip j is a contiguous run, so the side wall (the two rim strips
+  // either side, j 8,9 and 19,20) lands in its own geometry groups
+  for (let j = 0; j < 22; j++) {
+    for (let i = 0; i < N; i++) {
+      const p = i * M + j, q = i * M + j + 1, r = (i + 1) * M + j, t = (i + 1) * M + j + 1;
+      idx.push(p, r, q, q, r, t);
     }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx);
+  g.addGroup(0, 8 * N * 6, 0);                 // bottom + right corner: paint
+  g.addGroup(8 * N * 6, 2 * N * 6, 1);         // right rim: the side wall
+  g.addGroup(10 * N * 6, 9 * N * 6, 0);        // top + corners: paint
+  g.addGroup(19 * N * 6, 2 * N * 6, 1);        // left rim: the side wall
+  g.addGroup(21 * N * 6, 1 * N * 6, 0);        // left corner: paint
   g.computeVertexNormals();
-  // T74 PART 3: the board is a matte physical material - roughness .72, reflections .25; the canvas
-  // carries the colour (base #56043a), so material.color is NOT set
-  const m = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ map: boardTexture(BOARD_VARIANTS.base), roughness: 0.72, specularIntensity: 0.25 }));
-  m.position.y = 0.032;
+  // the seam: one normal on both points of it (the 23rd duplicates the 1st)
+  const nrm = g.getAttribute("normal");
+  for (let i = 0; i <= N; i++) {
+    const a = i * M, b = a + 22;
+    const nx = (nrm.getX(a) + nrm.getX(b)) / 2, ny = (nrm.getY(a) + nrm.getY(b)) / 2, nz = (nrm.getZ(a) + nrm.getZ(b)) / 2;
+    nrm.setXYZ(a, nx, ny, nz);
+    nrm.setXYZ(b, nx, ny, nz);
+  }
+  // T77 PART 1: the paint is a physical material (roughness .55, reflections .30, fill #560435
+  // at .016, no albedo cut) and the side wall is a material of its own (#a87070, rough .6,
+  // reflections .3, fillT .07, no cut). The canvas carries the crimson (per shot) and the prints.
+  const paint = new THREE.MeshPhysicalMaterial({ map: boardVariantTex("base#4c0433"), roughness: 0.55, specularIntensity: 0.30 });
+  paint.userData.paint = true;
+  paint.userData.fillT = 0.016;
+  paint.userData.fillCol = "#560435";
+  paint.userData.noCut = true;
+  const wall = new THREE.MeshPhysicalMaterial({ color: "#a87070", roughness: 0.6, specularIntensity: 0.3 });
+  wall.userData.fillT = 0.07;
+  wall.userData.noCut = true;
+  const m = new THREE.Mesh(g, [paint, wall]);
+  m.position.y = 0.0375;                       // the deck's top at .047 in the board's space
   group.add(m);
   group.userData.mesh = m;
   return group;
 }
 
-// T74 PART 3: the board's texture variants, cached - the deck's prints change by shot and frame
-// (dashes in S05/S10/S11/S12/S14/S15, no big flakes in S12 from f418, a lit underside in the
-// jumps, an S15 underside flake). Each is {bigFlakes, smallFlakes, dashes, underFlakes, lit}.
+// T77 PART 1: the board's texture variants, cached by print style + crimson - the deck's prints
+// change by shot and frame (dashes in S05/S10/S11/S12/S14/S15, no big flakes in S12 from f418,
+// an S15 underside flake); the crimson by shot. No lit underside any more.
 const BOARD_VARIANTS = {
-  base: { bigFlakes: 4, smallFlakes: 4, dashes: false, underFlakes: false, lit: false },
-  dash: { bigFlakes: 4, smallFlakes: 4, dashes: true, underFlakes: false, lit: false },
-  nodes: { bigFlakes: 0, smallFlakes: 4, dashes: true, underFlakes: false, lit: false },
-  litBase: { bigFlakes: 4, smallFlakes: 4, dashes: false, underFlakes: false, lit: true },
-  litDash: { bigFlakes: 4, smallFlakes: 4, dashes: true, underFlakes: false, lit: true },
-  s15: { bigFlakes: 4, smallFlakes: 4, dashes: true, underFlakes: true, lit: false },
+  base: { bigFlakes: 4, smallFlakes: 4, dashes: false, underFlakes: false },
+  dash: { bigFlakes: 4, smallFlakes: 4, dashes: true, underFlakes: false },
+  nodes: { bigFlakes: 0, smallFlakes: 4, dashes: true, underFlakes: false },
+  s15: { bigFlakes: 4, smallFlakes: 4, dashes: true, underFlakes: true },
 };
 const boardTexCache = {};
 function boardVariantTex(name) {
-  if (!boardTexCache[name]) boardTexCache[name] = boardTexture(BOARD_VARIANTS[name]);
+  if (!boardTexCache[name]) {
+    const h = name.lastIndexOf("#");
+    boardTexCache[name] = boardTexture(BOARD_VARIANTS[name.slice(0, h)], name.slice(h));
+  }
   return boardTexCache[name];
 }
-// T74 PART 3: switch the board's texture for this shot and frame (called from applyShot)
+// T77 PART 1: switch the board's texture for this shot and frame (called from applyShot)
 export function setBoardStyle(rider, id, tf) {
   const mesh = rider.board.userData.mesh;
   if (!mesh) return;
-  let name = "base";
-  if (id === "S15") name = "s15";
-  else if (id === "S12") name = tf >= 418 ? "nodes" : "dash";
-  else if (id === "S05" || id === "S14") name = "dash";
-  else if (id === "S11") name = tf <= 368 ? "dash" : "base";
-  else if (id === "S10") name = tf >= 346 ? "litDash" : tf >= 340 ? "dash" : "base";
-  else if (id === "S04") name = tf >= 110 ? "litBase" : "base";
-  else if (id === "S06") name = tf >= 164 ? "litBase" : "base";
-  const tex = boardVariantTex(name);
-  if (mesh.material.map !== tex) { mesh.material.map = tex; mesh.material.needsUpdate = true; }
+  let style = "base";
+  if (id === "S15") style = "s15";
+  else if (id === "S12") style = tf >= 418 ? "nodes" : "dash";
+  else if (id === "S05" || id === "S14") style = "dash";
+  else if (id === "S11") style = tf <= 368 ? "dash" : "base";
+  else if (id === "S10") style = tf >= 346 ? "dash" : "base";
+  let crimson = "#4c0433";
+  if (id === "S03") crimson = "#330329";
+  else if (id === "S05") crimson = "#44042f";
+  else if (id === "S06") crimson = tf < 148 ? "#32032a" : "#4c0433";
+  else if (id === "S09") crimson = "#40042f";
+  else if (id === "S11") crimson = "#2f0327";
+  // the gates temporarily swap the mesh's material for a single ink one; only the paint slot
+  // carries the picture
+  const paint = [].concat(mesh.material).find(m => m && m.userData.paint);
+  if (!paint) return;
+  const tex = boardVariantTex(style + crimson);
+  if (paint.map !== tex) { paint.map = tex; paint.needsUpdate = true; }
 }
 
-// T74 PART 3: the deck's canvas. Base fill #56043a (the canvas carries the colour); the snowflakes
-// are six fat closed petals each, #d9cfd8, not lines; three white dashes across at each boot's
-// outer side only where the variant asks; the underside is plain (no print, no cream line), lit
-// #a83658 in the jumps and carrying a flake at either end only in S15. v bands from sectionPoints:
-// bottom [0,8/22), rim [8/22,11/22), top [11/22,19/22), rim [19/22,1)
-function boardTexture(opts) {
+// T77 PART 1: the deck's canvas. The base fill is the shot's crimson; the snowflakes are six
+// fat closed petals each, #d9cfd8, not lines; three white dashes across at each boot's outer
+// side only where the variant asks; the side wall's cream runs in the two rim bands, wide enough
+// to cover the corner strips (rows 7/22..11/22 and 18/22..22/22). No golden lines on the deck's
+// edge, no lit underside; S15 carries a flake on the plain underside at either end.
+function boardTexture(opts, crimson) {
   const cv = document.createElement("canvas");
   cv.width = 512; cv.height = 256;
   const cx = cv.getContext("2d");
-  cx.fillStyle = "#56043a"; cx.fillRect(0, 0, 512, 256);
-  const topY = (11 / 22) * 256, topH = (8 / 22) * 256;
-  // rim pinstripes (adjacent to the top band)
-  cx.fillStyle = C.gold;
-  cx.fillRect(0, topY - 5, 512, 5);
-  cx.fillRect(0, topY + topH - 5, 512, 5);
+  cx.fillStyle = crimson; cx.fillRect(0, 0, 512, 256);
+  const topY = (11 / 22) * 256, topH = (7 / 22) * 256;
+  cx.fillStyle = "#a87070";
+  cx.fillRect(0, (7 / 22) * 256, 512, (4 / 22) * 256);
+  cx.fillRect(0, (18 / 22) * 256, 512, (4 / 22) * 256);
   // an explicit x/z -> px transform so the prints read round on the deck: PX px per unit of
-  // length (512 over 0.88), and the flat top band maps z +0.1161..-0.1161 onto topH px -> PZ
-  const PX = 512 / 0.88, PZ = topH / (1.72 * 0.135);
+  // length (512 over 0.88), and the top band maps z +0.1161..-0.1161 onto topH px -> PZ
+  const PX = 512 / 0.88, PZ = topH / (1.72 * 0.1161);
   const px = x => (x + 0.44) * PX;
   const pz = z => topY + (0.1161 - z) * PZ;
   // one six-petal flake: each petal a fat closed leaf from the centre out, drawn in unit space and
   // scaled by (PX r, PZ r) so it reads round on the deck (the deck's x and z differ in px density)
   const petalFlake = (X, Z, r, toY) => {
-    cx.save(); cx.translate(px(X), toY(Z)); cx.scale(PX * r, (toY === pz ? PZ : (8 / 22) * 256 / 0.2322) * r);
+    cx.save(); cx.translate(px(X), toY(Z)); cx.scale(PX * r, (toY === pz ? PZ : (7 / 22) * 256 / 0.2322) * r);
     cx.fillStyle = "#d9cfd8";
     for (let k = 0; k < 6; k++) {
       cx.save(); cx.rotate((k / 6) * Math.PI * 2);
@@ -365,11 +388,10 @@ function boardTexture(opts) {
     dashes([-0.272, -0.255, -0.238]);
     dashes([0.238, 0.255, 0.272]);
   }
-  // the underside: plain, no cream line; lit #a83658 in the jumps; a flake at either end in S15.
-  // The bottom band is canvas rows 0..(8/22)*256 with flipY false
+  // the underside: plain crimson; a flake at either end in S15.
+  // The bottom band is canvas rows 0..(7/22)*256 with flipY false
   {
-    const botH = (8 / 22) * 256;
-    if (opts.lit) { cx.fillStyle = "#a83658"; cx.fillRect(0, 0, 512, botH); }
+    const botH = (7 / 22) * 256;
     if (opts.underFlakes) { petalFlake(-0.35, 0, 0.040, Z => botH * 0.5 + (0 - Z) * (botH / 0.2322)); petalFlake(0.35, 0, 0.040, Z => botH * 0.5 + (0 - Z) * (botH / 0.2322)); }
   }
   const tex = new THREE.CanvasTexture(cv);

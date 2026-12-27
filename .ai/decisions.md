@@ -6873,3 +6873,14 @@ original's sun-lit ball, colour gate 7.1 passes.
   side. Kept only the knob sides 32 / rows 24 and roughness .40 (bead-aliasing softener).
   T80 owns the env-reflection fix; T81 owns the S16 f540 y+13..+19 jitter (one camera key, all
   three map props at once; place gate passes; not a T76-named frame).
+
+## s366: T77 split; PART 1 board rebuild decisions
+- T77 is too big for one session: split into T77a (PART 1 shape), T77b (PART 2 shade), T77c
+  (PART 0 corrections), in that order. T77a done this session.
+- Side wall = the two strips BETWEEN the three rim points either side (right strips 8,9; left
+  19,20 of the 22-place ring); the four corner strips stay on the paint material but the canvas
+  paints its rim band wide (rows 7/22..11/22 and 18/22..22/22) so the whole edge reads cream.
+- Half thickness taper where half width < .03: ht = .0095 * (.25 + .75 * w/.03) - the spec only
+  says "thinner", the factor is my call so the tip keeps a visible edge.
+- Paint fillCol #560435 constant (task-given), so the per-shot crimson map swap does not move the
+  shade fill (shadeFill freezes the map average at init).
