@@ -22,6 +22,9 @@ export default {
   // soft greyish-lilac trackTexLilac map per window.
   fx: {
     groove: {
+      // T96: the thin light blue line at 486/487 is the carve branch of effects.js running
+      // once the last abs window (485) ends; off switches it off for those two frames
+      off: [485.99, 487.01],
       abs: [
         // T86 s394: seek() clamps the drawing time into [shot.from/30 + 1e-4, ...] (never
         // across a cut), so the FIRST frame of the shot is drawn at tf = 464.003, not 464.000;

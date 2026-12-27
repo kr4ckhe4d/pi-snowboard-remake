@@ -32,15 +32,10 @@ export default {
       }],
     },
     // T79 TAKE AWAY: the turn spray and the take-off burst of S10 are gone - the original's
-    // powder here is the picture-space cloud of src/clouds.js (T79 PART 1); the glitter and
-    // the authored track stay
-    // T15f: the original's take-off column stands from 344 on, is narrow and leans; f0 348
-    // spread 1.3 left a faint low smudge at the picture edge instead of the dense grain column.
-    // at [-2.6,-1.0]: the old [-7.55,-36.93] sat ~45 m deep, so the column read as a smudge;
-    // the original's stands ~9 m out at the picture's left edge (grains 4-10 px, ~4 m tall)
-    // T29: op 1.0 / n 1500 / life 26 made the column a dense white mass (the gate counted 17
-    // white fields at f363 and fed the 345-351 ball); thinner, finer, shorter-lived grains
-    glitter: [{ f0: 344, f1: 360, n: 1200, life: 18, spread: 0.8, colH: 6.0, size: 0.032, op: 0.6, lean: 1.0, at: [-2.6, -1.0], seed: 103 }],
+    // powder here is the picture-space cloud of src/clouds.js (T79 PART 1); the authored track
+    // stays
+    // T96 TAKE AWAY: the big dots of the spin (glitter) are gone - the fountain of
+    // src/fountain.js (f349-360) is the original's column here
   },
   cast: ["rider", "bell", "wreath", "banner2026", "gift", "snowman", "stocking"],
   fov: 36,

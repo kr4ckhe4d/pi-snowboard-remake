@@ -8,6 +8,7 @@ import { makeSky } from "./sky.js";
 import { makeSnow } from "./snow.js";
 import { makeEffects } from "./effects.js";
 import { makeClouds } from "./clouds.js";
+import { makeFountain } from "./fountain.js";
 import { makeFurrows } from "./furrows.js";
 import { makeS15Snow } from "./s15fx.js";
 import { makeTrail, trailShare, MAP_BUMPS, MAP_PATCHES } from "./trail.js";
@@ -112,6 +113,10 @@ scene.add(effects.group);
 const clouds = makeClouds();
 scene.add(clouds.group);
 window.__clouds = clouds; // debug handle
+// T96: the big jump's fountain - the picture-space sheet of src/fountain.js (f349 to f360)
+const fountain = makeFountain();
+scene.add(fountain.group);
+window.__fountain = fountain; // debug handle
 // T79 PART 2: the furrows - picture-space strips on the snow that multiply it (src/furrows.js)
 const furrows = makeFurrows();
 scene.add(furrows.group);
@@ -1122,6 +1127,9 @@ for (const root of [rider.root, ...Object.values(objects), ...Object.values(extr
     // T73 PART 5: the face and the muzzle receive no cast shadows (userData.noRecv)
     o.receiveShadow = o.userData.noRecv !== true;
   });
+// T96: the rider's base cast values, kept so the lift-off window (345.5-351) can switch his
+// own cast shadow off and back on every frame without losing what was cast before
+rider.root.traverse(o => { if (o.isMesh) o.userData.castBase = o.castShadow; });
 // T15d: the shade fill - light that does not come from the sun on everything that is not snow
 for (const root of [rider.root, ...Object.values(objects), ...Object.values(extras), ...scenProps.values()]) shadeFill(root);
 // T73: the shade-filled bases the per-frame drivers multiply - the cloth factors (PART 8) read
@@ -1517,6 +1525,13 @@ function applyShot(mod, t) {
         if (root) root.traverse(o => { if (o.isMesh) o.castShadow = off ? false : o.userData.baseCast !== false; });
     }
     mapShadows.update(mod.id, tf0);
+  }
+  // T96: his shadow as he lifts off - the rider's own cast shadow (body, board, both boots) is
+  // off for the frames above 345.5 and below 351 only, and back on afterwards; pure in tf, so a
+  // jump between frames is safe (the furrows row "his shadow as he lifts off" draws it there)
+  {
+    const shadowOff = tf0 > 345.5 && tf0 < 351;
+    rider.root.traverse(o => { if (o.isMesh) o.castShadow = o.userData.castBase !== false && !shadowOff; });
   }
 
   if (mod.place) for (const [name, tr] of Object.entries(mod.place)) {
@@ -2456,6 +2471,8 @@ function applyShot(mod, t) {
     // window's front; the board's middle is its world position's distance to the camera
     const bd = riderOn ? _bd.setFromMatrixPosition(rider.board.matrixWorld).distanceTo(camera.position) : 0;
     clouds.update({ tf, mod, camera, riderOn, boardDepth: bd });
+    // T96: the fountain stands .35 m behind the board's middle on the rays of its pixels
+    fountain.update({ tf, mod, camera, boardDepth: bd });
     // T79 PART 2: the furrows stand on the rays of their picture points, .006 above the snow
     furrows.update({ tf, mod, camera });
   }

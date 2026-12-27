@@ -8440,3 +8440,20 @@ original's sun-lit ball, colour gate 7.1 passes.
   s14 fx.groove (the branch already honours G.off), NOT a change to effects.js.
 - __dbg holds scene/camera/THREE/renderer/film: JSON.stringify(Object.entries(__dbg)) gave
   "no answer from the page within 180 s" - never stringify it; read named fields only.
+
+## s438 (T96 done)
+- Veil sprites: the s437 design's ~15 px soft discs on a 13 px lattice sum to a 0..1 field
+  (a dot grid, measured in out/t96/veilcalc.mjs: R=7.5 -> variation 200%); 44 px discs sum to
+  .60 x C^1.7 within +-25% (R=22: min 1.39 max 1.78), so the per-point alpha carries 1/1.584.
+  The "~15 px" is overridden; the 13 px lattice and the .60 x C^1.7 total are kept.
+- Grain presence gate: the design's a = smooth01((f-u2)/.12+.5) gives a up to .5 where C = 0
+  (u2 ~ 0), which sprinkled stray dots over the clean sky at f350 (seen on the first still);
+  multiplied by smooth01(C/.05) - zero at C=0, full density wherever C is meaningful.
+- T96 shadow wedge nuance kept: at f348 the furrows row "his shadow as he lifts off" starts at
+  x 548 while the original's wedge reads from ~x 525 - ~20-70 px narrow on the left for one or
+  two frames; the hand-off from the cast shadow (off 345.5-351) reads correctly. Residual.
+- Fountain softness at f350-352: the original's column there is soft out-of-focus blobs (the
+  take-off plume still hanging); the remake's grains read sharper and the column reaches ~100 px
+  lower at f352. The plume bodies are T96b's ("every plume one shaded cloud"); left to it.
+- Done-when sheets: out/t96-grid.py OUT SCALE [Y0 Y1] f... = 3-col grid, ORIGINAL left / REMAKE
+  right per panel (t92-sheet.py stacks only two frames per panel; 18 jump frames needed a grid).

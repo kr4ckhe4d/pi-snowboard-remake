@@ -1,76 +1,73 @@
 # Handoff
 
-## Current state (session 437 end)
+## Current state (session 438 end)
 
-**T96 is [~] PARTIAL and `check` is 69/69 exit 0 with ZERO console errors** (out/check-t96-wip.log,
-run on the final tree of the session, commit 27d006c). What session 437 did of T96:
+**T96 is [x] DONE and `check` is 69/69 exit 0 with ZERO console errors** (out/check-t96-s438.log,
+every gate line identical to the session-start baseline out/check-t96-wip.log). What session 438
+finished of T96 (the s437 partial):
 
-- **src/furrows.js rewritten** around the new per-row fields. TABLE now holds the six OLD rows
-  untouched in look (S04 foot of the thrown snow, S07 furrow of the take-off, S09 body/foot of
-  the bank, S10 hollow behind the tail, S13 hollow under the tail - each with soft [0.6,1.3],
-  lowerEdge 0, leftFade 26, rightFade = the old rf, edgeRule 0) PLUS the eight rows of
-  reference/grooves.json: S10 "groove of the jump" (345-350), S10 "groove of the jump, later"
-  (350.01-360), S10 "lit lip at the groove's end" (pad 1, 346-360), S10 "his shadow as he lifts
-  off" (345.9-351, lowerEdge .22), S11 "broad shade under hat and board" (365.5-392.9,
-  lowerEdge .42), S11 "groove he came from" (361-392), S12 "groove left of the hat" (393-402,
-  overThings 1), S14 "groove behind the board" (464-487, 24 frames). The two old rows they
-  replace ("furrow of the jump", old S14 row) are gone.
-- Shader: strip branch m = strength * vEnd * lowerFade * (1 - smoothstep(soft.a, soft.b, v/top))
-  with v = aV*ext, ext = soft.b*(1+bumps) so the strip reaches at least to b; lowerFade =
-  smoothstep(0, lowerEdge, v) when lowerEdge > 0. Pad branch m = strength * (1 - smoothstep(.35,
-  1, aV)). End fades: leftFade px unless edgeRule 1 and the interpolated px[0] <= 8 (then no
-  left fade), rightFade px always. overThings rows get depthTest false.
-- Pad geometry (lit lip): 9 radial rings (step .125) x 26 angles + centre fan; centre = the
-  MIDDLE line point raised h/2, rim R = 1.4 x the middle height, rim radius wobbled by the bump
-  noise; aV = radial fraction. NOT yet looked at on a sheet - the first sheet pass may re-tune
-  R (measured bright cores of f348/f360 agree with R ~ 1.4h and core = .35R, decisions s437).
-- **src/fountaindata.js**: FOUNTAIN_FRAMES [350,352,353,355,357,358,360] + FOUNTAIN_GRID (7 x
-  23 rows x 10 cols, cell centres x = 20+40 i, y = 60+40 j) - typed out of reference/plumes.json
-  and diffed back against it ("all match").
+- **src/fountain.js** (new, ~230 lines): ONE THREE.Points, MAX 9000, own shader (kind 0 veil
+  (1-rr)^2, kind 1 grain 1-smoothstep(.45,1,rr), gl_PointSize in px), depthTest true, depthWrite
+  false, renderOrder 2, NO snow clamp (the snow in front hides a grain by depth alone). env(tf) =
+  0 outside [349,360], (tf-349) for 349-350, else 1. C(x,y,tf): smoothstep-weighted bilinear over
+  the FOUNTAIN_GRID cell centres (x = 20+40i, y = 60+40j), clamped at the edges, straight lines
+  between the FOUNTAIN_FRAMES keys. VEIL: 13 px lattice over x -13..403 / y 27..962 (33x73 = 2409
+  points), summed to .60*C^1.7*env via per-point alpha .60*C^1.7*env/1.584 at SIZE 44 px (the
+  s437 "~15 px" leaves the field a dot grid - out/t96/veilcalc.mjs; decisions s438). GRAINS: six
+  rotated lattices (theta = l*0.61 + l*0.83), cells 5.5/6.5/8.5/11/19/34 px, radii
+  rmin+(rmax-rmin)*u*u, one grain per cell, f = min(1, .62*-ln(max(.05,1-C))) * L_FILL
+  ([1,1,1,.8,.8,1.1]), presence a = smooth01((f-u2)/.12+.5) * **smooth01(C/.05)** (the C gate is
+  the s438 fix: the design formula leaks a=.5 at C=0) * env; lattices precomputed at init over
+  x -233..409 / y 21..978 (the sheet plus the whole drift, so the left edge stays filled as the
+  pattern moves); per frame p = q + (20,1.5)*(tf-349), emitted only inside the sheet x -13..403 /
+  y 27..962; colour white (2.5,2.45,2.9) linear, layers 0-2 shade 22/22/18 % at x.95/.92/1.15.
+  Every point stands on its pixel ray at boardDepth + 0.35 (the clouds unproject without its snow
+  clamp). Pure in tf.
+- **src/main.js**: `makeFountain` imported and added after the clouds; `fountain.update({ tf, mod,
+  camera, boardDepth: bd })` right after clouds.update; `o.userData.castBase = o.castShadow` saved
+  for rider.root meshes at the T04 shadow init; per frame (in applyShot, right after the MAP_CAST
+  block, using tf0) `rider.root.traverse(o => { if (o.isMesh) o.castShadow = o.userData.castBase
+  !== false && !shadowOff })` with shadowOff = tf0 > 345.5 && tf0 < 351 - pure in tf, so a jump
+  between frames is safe.
+- **src/clouds.js**: the S10 "drift left" row deleted (the fountain takes its place).
+- **src/shots/s10.js**: the fx.glitter array deleted. **src/shots/s14.js**: `off: [485.99,
+  487.01]` added to fx.groove (the carve branch of effects.js honours G.off; it was the thin light
+  blue line at 486/487).
+- **Done-when sheets looked at**: out/t96/sheet-j1.jpg (f344-352) and sheet-j2.jpg (f353-361),
+  3-col grid ORIGINAL left / REMAKE right (out/t96-grid.py); sheet-grooves.jpg (f364/372/384 S11,
+  f393/396 S12, f464/468/472/486 S14 - grooves at the original's places, no blue line at f486);
+  cmp-lip.png (the lit lip at the groove's end on f348/f350, full-res crop); cmp-352-left.png (the
+  fountain column at f352). 27 stills rendered at samples 12 (shots/still/0344-0361, 0364...0486).
 
 ## Next step (in order)
 
-1. **Finish T96** (the [~] task): 
-   a. **src/fountain.js** (new): one THREE.Points, MAX ~9000, own shader (kind 0 veil soft
-   (1-rr)^2, kind 1 grain 1-smoothstep(.45,1,rr), gl_PointSize in px), depthTest true,
-   depthWrite false, renderOrder 2, NO snow clamp (snow in front hides a grain by depth alone).
-   Design decided this session (decisions s437): env(tf) = 0 outside [349,360], (tf-349) for
-   349-350, else 1. C(x,y,tf): linear between FOUNTAIN_FRAMES keys, smooth (smoothstep-weighted
-   bilinear over cell centres, clamped at the edges) in space. VEIL: ~13 px grid over
-   x -13..403 / y 27..962 (~2.4k points), alpha .60*C^1.7*env, size ~15 px. GRAINS: six layers,
-   cell 5.5/6.5/8.5/11/19/34 px, radius ranges .8-1.7/1.0-2.0/1.3-2.5/1.6-3.0/2.4-4.2/3.0-5.0 px
-   with r = rmin+(rmax-rmin)*u*u (u = fixed hash - "square the chance", outside-loop); one grain
-   per cell; fill f = min(1, .62*(-ln(max(.05,1-C)))) times .8 on layers 4 and 5 and 1.1 on
-   layer 6 (1-indexed); presence a = smooth01((f-u2)/0.12+0.5)*env; lattices rotated per layer
-   (theta_l = l*0.61 rad + a per-layer offset) so no grid shows; cell pattern positions and
-   hashes PRECOMPUTED at init, per frame p = q + drift with drift = (20, 1.5)*(tf-349) px,
-   sample C at p, emit when a > 0.004 (~30k cell tests/frame with early skip - fine). Colour in
-   linear light: white (2.5, 2.45, 2.9); layers 0-2: 22/22/18 % of grains shaded at x.95/.92/
-   1.15. Depth: stand every point on its pixel ray at boardDepth + 0.35 (the same unproject as
-   clouds.js placeDepth but WITHOUT its snow clamp).
-   b. **main.js**: import makeFountain, scene.add, and call fountain.update({tf, mod, camera,
-   boardDepth: bd}) right after clouds.update (~line 2458). Item 2 of the task: the rider's own
-   cast shadow OFF for tf > 345.5 && tf < 351 only - save o.userData.castBase = o.castShadow at
-   the T04 shadow init (~line 1118) for rider.root meshes and per frame traverse rider.root
-   setting castShadow = castBase && !off (pure in tf, so a jump between frames is safe).
-   c. **clouds.js**: delete the S10 "drift left" row (~line 106) - the fountain takes its place.
-   d. **src/shots/s10.js**: delete the fx.glitter array (line 43) - the big dots are gone.
-   e. **src/shots/s14.js**: add `off: [485.99, 487.01]` to fx.groove (the carve branch of
-   effects.js already honours G.off; the 486/487 thin line IS that branch running because the
-   abs windows end at 485 - decisions s437).
-   f. Done-when sheets: original above remake f344..f361 (18 frames, dark groove ending in a
-   lit lip + shadow leaving + dense grain fountain left/behind), f364/f372/f384 (S11),
-   f393/f396 (S12), f464/f468/f472/f486 (S14) grooves at the original's places; then a full
-   `node tools/film.mjs check` (write out/check-t96-sNNN.log).
-2. **Then T95d** (the strap pads: the arcs .215-.488/.512-.785 are SHARES of the half circle -
-   multiply by pi - NOT radians; the s435 gotcha below is OVERRIDDEN by T95d). The outside-loop
-   note of session 437 says T95d comes AFTER T96 even though tasks.md says "Before T96"; the
-   note wins.
+1. **T95d** (the next [ ] task; the s437 note put it AFTER T96, which is now done): the strap pads
+   of the short boots. In `padBand` (src/models/capybara.js) the arcs .215-.488 and .512-.785 are
+   taken as RADIANS but are SHARES of the half circle over the shoe (0 one side, .5 top, 1 the
+   other): multiply by pi (39-88 deg and 92-141 deg). Each strap becomes two long pads meeting
+   nearly at the top with a 4-deg dark gap, three times as long as today. KEEP the s435 repair
+   (the ring points stand on the surface at their own z, shortHW(z0+cz)) and the s434 width repair
+   (the arcs were unitless px once = slabs). Half width .0122, .007 proud, ends round over 34 % of
+   the length, straps at z .052 and .084: all as it is. Done when: sheets of the original above
+   yours, the boots at least 350 pixels high, at f66, f142, f150, f225, f372, f468, f480, f496
+   show two rows of two long pale ovals across the front of each shoe, as long as the shoe's half,
+   none under the trouser and none sunk into the shoe; f10, f20, f36, f44 look exactly as before;
+   `check` passes all 69. (The s435 gotcha below about the arcs being radians is OVERRIDDEN by
+   this task - do the fix when you reach it.)
+2. **Then T96b** (every plume one shaded cloud; it also owns the s438 fountain-softness residual
+   below - the take-off plume at f350-352).
 3. If you touch any shared system (light, camera, snow), compare two or three other shots and
-   finish with a full `node tools/film.mjs check` (~90 s, timeout 400).
+   finish with a full `node tools/film.mjs check` (~90 s, timeout 400), write out/check-*.log.
 
 ## Carry-forward gotchas (still apply)
 
+- **s438: out/t96-grid.py OUT SCALE [Y0 Y1] f1 f2 ... = 3-column grid, ORIGINAL left / REMAKE
+  right per panel, frames row-major; remake read from shots/still/NNNN.jpg (re-render first).
+  t92-sheet.py stacks only two frames per panel - use the grid for 9+ frames.**
+- **s438: the fountain's veil/grain counts: veil 2409 slots first, grains after, MAX 9000 caps
+  the grains (peak emission ~5k). The grains' q lattice must extend 220 px LEFT of the sheet or
+  the left edge empties as the pattern drifts right; the region check on p (not q) drops the
+  grains that drift off the right edge.**
 - **s437: __dbg carries scene/camera/THREE/renderer/film handles - JSON.stringify of its entries
   hangs the page ("no answer from the page within 180 s"). Read named fields only. And a cold
   Chrome can take > 120 s: give eval calls timeout 240.**
@@ -79,10 +76,6 @@ run on the final tree of the session, commit 27d006c). What session 437 did of T
 - **s436: bridgeLegs3's rim tuck is min(0.02, max(0.008, L*0.25)) - NOT s434's .06 sink: the sink
   lifted the rim above the collar on carved/airborne frames and opened a hem-to-collar gap the
   feet gate counts as no trouser. widthF base .98 (puffier than the spec table on purpose).**
-- **s435: padBand's arc numbers (.215-.488, .512-.785) are RADIANS, not fractions of PI; and each
-  ring point uses the surface at its own z (shortHW(z0+cz)), never one height at z0. OVERRIDDEN
-  by T95d (the arcs are shares of the half circle, multiply by pi) - do the T95d fix when you
-  reach it.**
 - **s435: a standalone FEET-mimicking probe (out/t95c-probe-feet2/3.js) reported DIFFERENT
   trousers numbers from the check's own FEET (cause never found). Trust `check`'s feet line, and
   for what the gate sees use the shot-3 pixel capture (out/t95c-probe-feet5.js).**
@@ -252,15 +245,21 @@ run on the final tree of the session, commit 27d006c). What session 437 did of T
 - **The `trees`/`forest`/`skyline` gates as in earlier handoffs.**
 - **tools/film.mjs eval takes ONE expression (it wraps the argument in parens): write probes as
   `(async () => { ... })()`. window.__dbg carries scene/camera/THREE/renderer/film for probes;
-  window.__film has seek/objects/rings; window.__rig carries {modules, rider}. A Raycaster over
-  the scene needs `rc.camera = camera`. To get a PNG out of an eval: OffscreenCanvas +
-  convertToBlob + btoa, then `base64 -d` outside.**
+  window.__film has seek/objects/rings; window.__rig carries {modules, rider}; window.__fountain
+  and window.__clouds / __furrows are debug handles. A Raycaster over the scene needs
+  `rc.camera = camera`. To get a PNG out of an eval: OffscreenCanvas + convertToBlob + btoa, then
+  `base64 -d` outside.**
 - **out/t92-sheet.py: `python3 out/t92-sheet.py OUT stack|side SCALE [X0 Y0 X1 Y1] f1 f2 ...` -
   original above/left, remake below/right; remake read from shots/still/NNNN.jpg (re-render
   first).**
 
 ## Residuals accepted, not tasks
 
+- s438 -> at f350-352 the original's fountain column is soft out-of-focus blobs (the take-off
+  plume still hanging) while the remake's grains read sharper, and the remake's column at f352
+  reaches ~100 px lower; the plume bodies are T96b's. At f348 the furrows shadow wedge starts
+  ~20-70 px right of the original's (row's first point x 548 vs ~525). The veil reads smoother
+  than the original's blobbier wash.
 - s436 -> the S12 (<418) boots read saturated navy where the original's read grey-blue (T74
   fitted factors + scene light); the remake's S12 pull-back from the beanie close view starts
   ~4 frames later than the original's; the remake's board shows crisp snowflake/pinstripe
@@ -296,7 +295,8 @@ run on the final tree of the session, commit 27d006c). What session 437 did of T
 - s421 -> open nuance: at f42 the right gradient / hem-roll salmon reads ~1.3x stronger.
 - PRE-EXISTING: the rider reads ~1.1-1.18x large at the S01/S02 keys; at f42 the jacket silhouette
   sits ~8 px right; banner2026 at f0 projects ~35 px higher and ~33 px taller than the original's;
-  S12 393-397 the rider reads larger/closer than the original's mid-pull-back.
+  S12 393-397 the rider reads larger/closer than the original's mid-pull-back; S10 by-shot place
+  3.6% (bell out of picture at 327/333).
 
 ## T84 residual (accepted, not a task)
 
@@ -305,6 +305,9 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s438: out/t96-grid.py (the 3-col ORIGINAL-left/REMAKE-right grid), out/t96/sheet-j1.jpg,
+  sheet-j2.jpg, sheet-grooves.jpg, cmp-lip.png, cmp-352-left.png, veilcalc.mjs (the veil lattice
+  smoothing numbers), check-t96-s438.log (69/69).**
 - **s437: out/t96/ref-full-344-361.jpg (the jump montage), ref-348-groove.jpg (the dark groove +
   lit lip + the shadow wedge at 1.4x), ref-346-shadow.jpg, ref-350/357-fountain.jpg (the grain
   column + veil), check-t96-base.log and check-t96-wip.log (69/69).**
