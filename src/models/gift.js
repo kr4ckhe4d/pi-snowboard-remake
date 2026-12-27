@@ -107,7 +107,9 @@ export function makeGift() {
   lidTop.forEach(([fx, fy, fr], i) => {
     const f = flakeDecal(fr * 0.712, 80 + i);
     f.rotation.x = -Math.PI / 2;
-    f.position.set((fx - 0.5) * 0.712, 0.5515, -0.326 + fy * 0.652);
+    // T77c: roundedBox's bevel grows the shape plane by bev, so the lid's top face is at
+    // 0.492 + 0.058 + 0.012 = 0.562, not 0.55 - the flakes sat buried in the lid
+    f.position.set((fx - 0.5) * 0.712, 0.5635, -0.326 + fy * 0.652);
     model.add(f);
   });
 
@@ -126,14 +128,16 @@ export function makeGift() {
   };
   band(0.094, 0.455, 0.006, 0, 0.2075, 0.30);   // box front
   band(0.094, 0.455, 0.006, 0, 0.2075, -0.30);  // box back
-  band(0.006, 0.455, 0.094, 0.33, 0.2075, 0);   // box sides
-  band(0.006, 0.455, 0.094, -0.33, 0.2075, 0);
+  // T77c: the bevel grows the box/lid by bev in x and y (their faces are at 0.342/0.368 and the
+  // lid top at 0.562) but not in z, so the side and lid-top bands sat buried inside the paper
+  band(0.006, 0.455, 0.094, 0.342, 0.2075, 0);   // box sides
+  band(0.006, 0.455, 0.094, -0.342, 0.2075, 0);
   band(0.094, 0.116, 0.006, 0, 0.492, 0.326);   // lid front
   band(0.094, 0.116, 0.006, 0, 0.492, -0.326);  // lid back
-  band(0.006, 0.116, 0.094, 0.356, 0.492, 0);   // lid sides
-  band(0.006, 0.116, 0.094, -0.356, 0.492, 0);
-  band(0.718, 0.006, 0.094, 0, 0.55, 0);        // over the lid top, crossing
-  band(0.094, 0.006, 0.658, 0, 0.55, 0);
+  band(0.006, 0.116, 0.094, 0.368, 0.492, 0);   // lid sides
+  band(0.006, 0.116, 0.094, -0.368, 0.492, 0);
+  band(0.742, 0.006, 0.094, 0, 0.562, 0);       // over the lid top, crossing
+  band(0.094, 0.006, 0.658, 0, 0.562, 0);
 
   // the bow: two loops and two tails of RIBBON, a knotted ball between them
   const bow = new THREE.Group();
