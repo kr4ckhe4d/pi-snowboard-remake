@@ -60,6 +60,7 @@ uniform float uEdgeStrength;
 uniform float uOutlineWidth;
 uniform float uOutlineStrength;
 uniform float uOutlineLeast;
+uniform float uSideX;
 uniform float uOpacity;
 uniform float uHasEdge;
 uniform float uHasOutline;
@@ -75,7 +76,7 @@ void main() {
   vec3 col = mix(uDark, uLight, w) * vMul;
   if (uHasEdge > 0.5) {
     float ramp = 1.0 - smoothstep(0.0, uEdgeWidth, n.z);
-    float side = smoothstep(-0.35, 0.75, uSideW * abs(n.x) + 0.35 * n.y);
+    float side = smoothstep(-0.35, 0.75, uSideW * abs(n.x) + uSideX * n.x + 0.35 * n.y);
     col = mix(col, uEdge, ramp * side * uEdgeStrength);
   }
   if (uHasOutline > 0.5) {
@@ -104,6 +105,7 @@ export function paintMat(spec, opt = {}) {
     uHasEdge: { value: spec.edge ? 1 : 0 },
     uHasOutline: { value: spec.outline ? 1 : 0 },
     uSideW: { value: spec.sideW ?? 0 },
+    uSideX: { value: spec.sideX ?? 0 },
   };
   if (opt.boost) { uni.uDark.value.multiplyScalar(opt.boost); uni.uLight.value.multiplyScalar(opt.boost); }
   const op = uni.uOpacity.value;
@@ -344,7 +346,9 @@ const JACKET = {
   depth: 0.86,
   zip: {
     xAtY: [-0.0174, 0.177, 0.0947],
-    barsFrom: 0.187, barsTo: 0.388, every: 0.0063, barHalf: [0.0056, 0.0021],
+    // s419: the table's bars read a shade bright/thick against the original's fine ladder; the
+    // bars are finer (the task lists barHalf as the lever) and wear their own darker metal
+    barsFrom: 0.187, barsTo: 0.388, every: 0.0063, barHalf: [0.0047, 0.0016],
     seam: 0.0305,
     endBlock: { y: 0.1775, half: [0.0078, 0.0062] },
     // s415: the slider does NOT follow the ladder's linear y map - raising slider.y buries it
@@ -358,37 +362,54 @@ const JACKET = {
     { pullerFrom: [-0.0875, 0.3515], pullerTo: [-0.1056, 0.3143], barsTo: [-0.1337, 0.2512] },
     { pullerFrom: [0.0525, 0.3372], pullerTo: [0.0683, 0.3021], barsTo: [0.1009, 0.2409] },
   ],
-  pocketEvery: 0.0052, pocketBarHalf: [0.0034, 0.0016],
+  // s419: the pocket bar rows read as dashes - denser and finer, on the bar metal
+  pocketEvery: 0.0036, pocketBarHalf: [0.0032, 0.0013],
   furrow: 0.0016, furrowSigma: 0.0075,
 };
 const ARM = {
   // s415: radii x1.25 - on f36 the original's sleeve reads ~77 px thick across where mine
   // read ~53 (top silhouette 12-14 px too low, band tops 17 px too low); the mittens stay
   // (the build gate's mittHw is measured at f12 and is zero-tolerance)
+  // s419: the reach went 0.145 -> 0.19 with the egg and the cuff roll out along the arm: in scene
+  // 2 the camera ray through the hand pixel passed 0.25-0.29 from the shoulder while the arm
+  // sphere only reached 0.20-0.23, so the aim fell to its nearest-point branch and the egg sat
+  // 20-40 px towards the shoulder (original f36 ridge 435-460 + egg 465-495, mine 410-442 +
+  // 442-475). At reach .19 the ray meets the sphere in every scene-2 frame and the egg lands on
+  // the pixel; the cuff roll moved out with it (the task: "move the cuff bulge along the arm").
+  // The taper between the cuff and the egg stays inside the egg (s415: a fatter end shows a hard
+  // rim): egg centre -0.19, half .037, so the sleeve tip at -0.19 (r .030) hides inside it.
   profile: [
-    // s415: the sleeve end must end INSIDE the mitten egg (the old -0.128 end was fatter than
-    // the egg and showed a hard rim 25 px before the cuff); the taper now sinks into the egg
-    [0.02, -0.15], [0.03, -0.14], [0.042, -0.125], [0.0458, -0.11], [0.0438, -0.1025],
-    [0.0423, -0.099], [0.0465, -0.0995], [0.049, -0.096], [0.0503, -0.089], [0.0495, -0.082],
-    [0.052, -0.072], [0.055, -0.045], [0.058, -0.012], [0.0594, 0.02], [0.0588, 0.05],
-    [0.0475, 0.075], [0.001, 0.085],
+    // s419: the cuff roll sits right before the egg (its first try at -0.132 left a thin waist
+    // between roll and egg top -0.153 that read as a gap); the roll at -0.138..-0.146 flows into
+    // the egg like the original f36
+    [0.03, -0.19], [0.022, -0.168], [0.016, -0.156], [0.038, -0.146], [0.046, -0.138],
+    [0.042, -0.13], [0.048, -0.116], [0.052, -0.072], [0.055, -0.045], [0.058, -0.012],
+    [0.0594, 0.02], [0.0588, 0.05], [0.0475, 0.075], [0.001, 0.085],
   ],
-  mitten: { y: -0.145, half: [0.0325, 0.037, 0.0325] },
+  mitten: { y: -0.19, half: [0.0325, 0.037, 0.0325] },
   // s414: the table's y [0.001, -0.0125] puts the rings INSIDE the jacket at the sheet frames
   // (measured on the original f36: the bands cross the visible sleeve 43 px and 31 px out along
   // the arm from the shoulder, 13-14 px apart); the rings sit that far out along the arm here
   // s415: width 0.0062 - the original's bands are 6-7 px fine at 1x, mine read 10
-  stripes: { y: [-0.035, -0.0525], width: 0.0062, out: 0.0009 },
+  // s419: tops read 8 px low at f36 - the pair moved 0.009 towards the shoulder
+  stripes: { y: [-0.026, -0.0435], width: 0.0062, out: 0.0009 },
   shoulderShift: { left: [0.004, 0.026], right: [-0.01, 0.002] },
-  reach: 0.145,
+  reach: 0.19,
 };
 export { ARM };
 
 const COLS2 = {
-  jacket: { dark: [28, 25, 80], light: [43, 44, 112], edge: [97, 72, 104], outline: [226, 203, 224], from: -0.6, to: 0.95, lightFrom: [-0.35, 0.9, -0.05], edgeWidth: 0.4, edgeStrength: 0.7, outlineWidth: 0.16, outlineStrength: 1, outlineLeast: 0.4 },
+  // s419: the jacket cloth read flat against the original's warm lit side and soft right rim -
+  // lightFrom swung left-and-front, edgeStrength up, and a signed side term (uSideX) so the rim
+  // lands on the picture-right edge (the scene-2 sun sits behind right)
+  jacket: { dark: [28, 25, 80], light: [43, 44, 112], edge: [97, 72, 104], outline: [226, 203, 224], from: -0.6, to: 0.95, lightFrom: [-0.55, 0.72, 0.42], edgeWidth: 0.4, edgeStrength: 0.85, outlineWidth: 0.16, outlineStrength: 1, outlineLeast: 0.4, sideX: 0.9 },
   mitten: { dark: [32, 28, 92], light: [47, 47, 122], edge: [97, 72, 104], outline: [226, 203, 224], from: -0.6, to: 0.95, lightFrom: [-0.35, 0.9, -0.05], edgeWidth: 0.4, edgeStrength: 0.7, outlineWidth: 0.16, outlineStrength: 1, outlineLeast: 0.4 },
   stripes: { dark: [150, 140, 172], light: [228, 220, 234], edge: [246, 236, 242], from: -0.7, to: 0.6, lightFrom: [0.2, 0.6, 0.5], edgeWidth: 0.45, edgeStrength: 0.5 },
   metal: { dark: [104, 86, 100], light: [206, 196, 200], edge: [236, 226, 228], from: -0.6, to: 0.9, lightFrom: [-0.3, 0.8, 0.5], edgeWidth: 0.45, edgeStrength: 0.3 },
+  // s419: the ladder and pocket bars wear a shade darker metal (the white dashes read a shade
+  // bright against the original's silver chain) and the puller its own bright metal
+  bar: { dark: [86, 72, 92], light: [186, 178, 186], edge: [216, 206, 212], from: -0.6, to: 0.9, lightFrom: [-0.3, 0.8, 0.5], edgeWidth: 0.45, edgeStrength: 0.3 },
+  pull: { dark: [120, 108, 124], light: [242, 234, 240], edge: [250, 244, 248], from: -0.5, to: 0.8, lightFrom: [-0.3, 0.75, 0.6], edgeWidth: 0.45, edgeStrength: 0.35 },
   metalBack: { dark: [66, 50, 74], light: [82, 64, 88] },
   // T91c: the cream trousers, the blue boot, its dark sole, the light straps and the snow crumbs
   trousers: { dark: [138, 110, 108], light: [188, 167, 164], edge: [240, 220, 218], outline: [250, 236, 230], from: -0.45, to: 0.75, lightFrom: [0.0, 0.62, 0.78], edgeWidth: 0.32, edgeStrength: 0.75, outlineWidth: 0.2, outlineStrength: 1, outlineLeast: 0.7 },
@@ -401,6 +422,8 @@ const COLS1 = {
   jacket: { dark: [16, 29, 84], light: [50, 46, 106], from: 0.45, to: 1.05, lightFrom: [-0.9, 0.15, 0.42], edgeStrength: 0.15, outlineStrength: 0.12 },
   mitten: { dark: [18, 29, 100], light: [44, 44, 134], from: 0.1, to: 1.0, lightFrom: [-0.5, 0.6, 0.62], edgeStrength: 0.15, outlineStrength: 0.12 },
   metal: { dark: [92, 78, 100], light: [226, 206, 214], from: 0.3, to: 1.05, lightFrom: [-0.9, 0.08, 0.42] },
+  bar: { dark: [80, 68, 88], light: [200, 184, 192], from: 0.3, to: 1.05, lightFrom: [-0.9, 0.08, 0.42] },
+  pull: { dark: [110, 96, 116], light: [238, 224, 232], from: 0.2, to: 1.0, lightFrom: [-0.9, 0.08, 0.42] },
   trousers: { dark: [146, 136, 143], light: [226, 204, 196], from: 0.4, to: 1.08, lightFrom: [-0.9, 0.08, 0.42], edgeStrength: 0.25, outlineStrength: 0.35 },
   boot: { dark: [17, 33, 84], light: [64, 58, 108], from: 0.4, to: 1.08, lightFrom: [-0.9, 0.08, 0.42], edgeStrength: 0.12, outlineStrength: 0.12 },
   sole: { dark: [30, 26, 34], light: [52, 38, 48], from: 0.4, to: 1.08, lightFrom: [-0.9, 0.08, 0.42], edgeStrength: 0.15, outlineStrength: 0.1 },
@@ -470,6 +493,8 @@ export function makeJacket2(scene1) {
   const group = new THREE.Group();
   const matJ = paintMat(colFor("jacket", scene1), { side: THREE.DoubleSide });
   const matM = paintMat(colFor("metal", scene1), { side: THREE.DoubleSide });
+  const matBar = paintMat(colFor("bar", scene1), { side: THREE.DoubleSide });
+  const matPull = paintMat(colFor("pull", scene1), { side: THREE.DoubleSide });
   const matB = paintMat(COLS2.metalBack, { side: THREE.DoubleSide });
   const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); group.add(m); return m; };
 
@@ -526,7 +551,7 @@ export function makeJacket2(scene1) {
   // the ladder of light metal bars, one every `every`, flush with the cloth in the furrow
   const barGeo = paintFrom(new THREE.BoxGeometry(2 * Z.barHalf[0], 2 * Z.barHalf[1], 2 * 0.0012));
   for (let y = Z.barsFrom; y <= Z.barsTo + 1e-9; y += Z.every) {
-    const m = new THREE.Mesh(barGeo, matM);
+    const m = new THREE.Mesh(barGeo, matBar);
     m.position.set(zipX(y), y, surf(zipX(y), y) - 0.0012);
     group.add(m);
   }
@@ -545,18 +570,26 @@ export function makeJacket2(scene1) {
   const sl = new THREE.Mesh(paintFrom(new THREE.BoxGeometry(2 * Z.slider.half[0], 2 * Z.slider.half[1], 2 * 0.0016)), matM);
   sl.position.set(zipX(Z.slider.y), Z.slider.y, surf(zipX(Z.slider.y), Z.slider.y) - 0.0008);
   group.add(sl);
-  // the puller hanging from the slider: wider at the bottom, a dark slot near its lower end
+  // the puller hanging from the slider: wider at the bottom, a dark slot near its lower end.
+  // s419: the tab rendered dark (a flat face facing the camera reads mid-tone and the slot sat
+  // coplanar with it): the tab and its slot now hang in a subgroup tilted 0.30 rad about x so the
+  // face turns up into the light, on its own bright metal, and the slot stands proud of it
   const P = Z.puller;
-  const cx = zipX(P.y), yT = P.y + P.halfHeight, yB = P.y - P.halfHeight;
+  const cx = zipX(P.y), yT = P.y + P.halfHeight;
   const zs = surf(cx, P.y);
+  const pgrp = new THREE.Group();
+  pgrp.position.set(cx, yT, zs);
+  pgrp.rotation.x = -0.3;
+  const yB = P.y - P.halfHeight;
   const pull = new THREE.Mesh(flatPrism([
-    [cx - P.halfWidthTop, yT], [cx + P.halfWidthTop, yT],
-    [cx + P.halfWidthBottom, yB], [cx - P.halfWidthBottom, yB],
-  ], zs + 0.0006, zs + 0.0022), matM);
-  group.add(pull);
-  const hole = new THREE.Mesh(paintFrom(new THREE.BoxGeometry(2 * P.hole[0], 2 * P.hole[1], 2 * 0.0008)), matB);
-  hole.position.set(cx, P.y + P.hole[2], zs + 0.0016);
-  group.add(hole);
+    [cx - P.halfWidthTop - cx, yT - yT], [cx + P.halfWidthTop - cx, yT - yT],
+    [cx + P.halfWidthBottom - cx, yB - yT], [cx - P.halfWidthBottom - cx, yB - yT],
+  ], 0.0006, 0.0022), matPull);
+  pgrp.add(pull);
+  const hole = new THREE.Mesh(paintFrom(new THREE.BoxGeometry(2 * P.hole[0], 2 * P.hole[1], 2 * 0.0015)), matB);
+  hole.position.set(0, P.hole[2] - P.halfHeight, 0.0035);
+  pgrp.add(hole);
+  group.add(pgrp);
   // the two slanted zip pockets: a puller tab, then bars on a dark strip
   for (const pk of JACKET.pockets) {
     const dx = pk.barsTo[0] - pk.pullerTo[0], dy = pk.barsTo[1] - pk.pullerTo[1];
@@ -569,7 +602,7 @@ export function makeJacket2(scene1) {
     const ang = Math.atan2(uy, ux) - Math.PI / 2;
     for (let t = 0; t <= len; t += JACKET.pocketEvery) {
       const x = pk.pullerTo[0] + ux * t, y = pk.pullerTo[1] + uy * t;
-      const m = new THREE.Mesh(pBar, matM);
+      const m = new THREE.Mesh(pBar, matBar);
       m.position.set(x, y, surf(x, y) + 0.0012);
       m.rotation.z = ang;
       group.add(m);
@@ -578,7 +611,7 @@ export function makeJacket2(scene1) {
     const tx = (pk.pullerFrom[0] + pk.pullerTo[0]) / 2, ty = (pk.pullerFrom[1] + pk.pullerTo[1]) / 2;
     const tl = Math.hypot(pk.pullerTo[0] - pk.pullerFrom[0], pk.pullerTo[1] - pk.pullerFrom[1]);
     const tAng = Math.atan2(uy, ux) - Math.PI / 2;
-    const tab = new THREE.Mesh(paintFrom(new THREE.BoxGeometry(0.008, tl, 2 * 0.0012)), matM);
+    const tab = new THREE.Mesh(paintFrom(new THREE.BoxGeometry(0.008, tl, 2 * 0.0012)), matPull);
     tab.position.set(tx, ty, surf(tx, ty) + 0.0018);
     tab.rotation.z = tAng;
     group.add(tab);
