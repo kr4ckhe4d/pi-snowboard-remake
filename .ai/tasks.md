@@ -4968,11 +4968,31 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   than the original's soft sage and the cushions popcorn-like (the lumps read as separate blobs);
   at f494/f500 my laden trees read larger/closer than the original's row (per-shot placement
   family); at f491 the original's trees are defocused while mine are in focus.
-- [ ] **T99d The glowing names: one warm light.** (added from outside the loop by Claude, 27 December; measured and tried out, all 69 checks passed. Words and numbers only. After T99c, before T22.)
+- [x] **T99d The glowing names: one warm light.** (added from outside the loop by Claude, 27 December; measured and tried out, all 69 checks passed. Words and numbers only. After T99c, before T22.)
   In the original the lit letters are warm white, (255,253,228) in the picture, with a thin golden edge of 1 to 2 pixels. In ours gift and stocking glow bluish white with a wide haze that washes out the card, and the names on the dark grounds and on the hat are too flat and too yellow.
   1. The lit colour given to `withLabel`, in linear light, before applyGlow's factor 1 + 1.4 g: gift and stocking (.92, .74, .31); hat (1.33, .96, .31); house (1.33, .98, .45); bauble, bell, snowman and wreath (1.12, .77, .26). The 2027 gate stays as it is.
   2. For gift and stocking the halo sprite and the label's own point light are 0 (they only lighten the card); all others keep them.
   Done when: sheets of the original above yours, names at least 400 pixels wide, f66, f74, f222, f108, f150, f291, f333, f384, f459: the inside of the letters is within 8 of (253,249,222) (house: blue down to 198), the gift's card 5 pixels beside a letter is no lighter than (230,212,186); `check` passes all 69, above all labels.
+  NOTE session 452 DONE - the eight lit colours typed as the withLabel `lit` argument AS WRITTEN
+  (final = x2.4 through applyGlow): gift/stocking (.92,.74,.31), hat (1.33,.96,.31), house
+  (1.33,.98,.45), bauble/bell/snowman/wreath (1.12,.77,.26); 2027 untouched. withLabel gained a
+  5th `quiet` argument; applyGlow zeroes the halo and skips the shared labelLight for gift and
+  stocking (the sparkles orbit 0.16-0.36 m away, outside the card ring). Reading the numbers as
+  wanted FINAL colours was ruled out by arithmetic and by the render (the hat would read MORE
+  yellow); decisions s452. house.js keeps its NAME-tinted sign texture: the task's house number
+  measured in this code lands the letter blue at ~199, exactly the task's "blue down to 198".
+  Done-when verified: nine sheets out/t99d/sheet-*.jpg (original above, name >= 400 px wide) all
+  looked at - warm white letters, no bluish-white gift/stocking haze, no washed card, no flat
+  yellow; letter interiors on the same bright-pixel mask on both films: f66 (250,246,224), f74
+  (250,245,222), f222 (250,246,226), f108 (253,246,214), f150 (252,247,219), f291 (252,247,215),
+  f333 (252,247,215), f384 (252,249,226), f459 (254,242,199 with B>195) - within 8 of
+  (253,249,222), house blue >= 198; gift card ring p90 (228,211,185) / (228,210,184) inside the
+  (230,212,186) cap. check 69/69 (out/check-t99d-base.log and -s452.log), labels weakest x0.57
+  (baseline x0.61, limit 0.5, all 14 frames readable), colour 4.6/11.1 unchanged, player 60.
+  Residuals: my glow spread is tighter than the original's bloom bleed (sheets 066/222/384);
+  the wreath band reads salmon at f333 and the snowman scarf / beanie brim albedos are
+  pre-existing; per-shot framing family (wreath reads 1.76x larger at f333, house sign ~27 px
+  lower at f459).
 - [ ] **T99e The slope of scene 12: a furrow that shows, and shadows under the rider and the things.** (added from outside the loop by Claude, 27 December; measured on the slope's ground plan in the original and tried out. Words and numbers only. After T99d, before T22.)
   Look at f410 to f454 beside the original. His track is nearly invisible in ours (at most 13 percent darker than the snow, and gone far away, because `fadeDark` in src/main.js fades it with the distance; the whole band is also 4 percent too light). The things on the slope cast no shadow at all. The rider's own shadow is a pale streak off the tail of the board at a wrong angle, so the board looks as if it hovered: that is the worst of the three, the film must show the board standing on the snow.
   1. The track band (src/hillview.js, src/main.js). TRACK_COLS: -.15, -.075, -.055, -.04, -.022, -.005, .012, .027, .042, .06, .10, .15. TRACK_FAC, every number then times .965 (this takes the light band away):

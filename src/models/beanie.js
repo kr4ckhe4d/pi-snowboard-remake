@@ -306,9 +306,9 @@ export function makeBeanie() {
   const tag = new THREE.Mesh(new THREE.CylinderGeometry(1.028, 1.028, 0.392, 48, 1, true, -1.03, 2.06), tagMat);
   tag.position.y = 0.375;
   part.add(tag);
-  // T97: the lit text is 1.60, 1.08, .44 in linear light; applyGlow multiplies the colour by
-  // 1 + 1.4 g, so at full glow the value it multiplies is the target over 2.4
-  withLabel(part, tag, "#4a2218", new THREE.Color().setRGB(1.60 / 2.4, 1.08 / 2.4, 0.44 / 2.4));
+  // T99d: the lit text is (1.33 .96 .31) in linear light handed to withLabel, before applyGlow's
+  // factor 1 + 1.4 g (T97's 1.60/1.08/.44 over 2.4 read too flat and too yellow)
+  withLabel(part, tag, "#4a2218", new THREE.Color().setRGB(1.33, 0.96, 0.31));
   g.userData.label = part.userData.label;
   return g;
 }

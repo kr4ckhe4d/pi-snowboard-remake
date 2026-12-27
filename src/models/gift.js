@@ -196,7 +196,10 @@ export function makeGift() {
   const name = textMesh(TEXTS.gift, { size: 0.172, color: "#ffffff" });
   name.position.set(0, -0.012, 0.008);
   card.add(name);
-  withLabel(card, name, "#5e0634", new THREE.Color().setRGB(1.18, 1.10, 0.84));
+  // T99d: the lit letters are (.92 .74 .31) in linear light handed to withLabel, before
+  // applyGlow's factor 1 + 1.4 g; quiet = no halo sprite and no label point light, they only
+  // lightened the card
+  withLabel(card, name, "#5e0634", new THREE.Color().setRGB(0.92, 0.74, 0.31), true);
   g.userData.label = card.userData.label;
 
   card.updateMatrix();

@@ -1409,11 +1409,12 @@ function applyGlow(t) {
         // T14b: a strong uniform halo sprite washed the card/brim and flattened the letters' local
         // contrast; the bloom of the over-driven glyphs is the localized glow of the original, so
         // the sprite stays a faint warm breath rather than a veil over the whole label.
-        L.halo.material.opacity = (narrow ? 0.04 : 0.1) * g;
+        // T99d: gift and stocking carry no halo sprite - it only lightened the card they sit on
+        L.halo.material.opacity = L.quiet ? 0 : (narrow ? 0.04 : 0.1) * g;
         const slot = labelSlots[GLOW_NAMES.indexOf(name)];
         slot.g = g;
         L.mesh.getWorldPosition(slot.pos);
-        if (g > 0.02) {
+        if (g > 0.02 && !L.quiet) {
           L.mesh.getWorldPosition(_gv);
           // the tag board sits ~1 cm behind the glyph plane: standing the light ON the tag
           // would blow the board out (I/d^2 at 0.03 m), so it hangs 0.22 m towards the camera

@@ -128,7 +128,9 @@ export function makeBauble() {
   tag.position.y = -0.085;
   tag.rotation.z = Math.atan(0.055 / (2 * 1.012 * Math.sin(0.97)));
   u.add(tag);
-  withLabel(u, tag, "#ecc9a0");
+  // T99d: the lit name is (1.12 .77 .26) in linear light handed to withLabel, before applyGlow's
+  // factor 1 + 1.4 g
+  withLabel(u, tag, "#ecc9a0", new THREE.Color().setRGB(1.12, 0.77, 0.26));
   u.userData.label.halo.scale.multiply(new THREE.Vector3(0.62, 0.4, 1));
   g.userData.label = u.userData.label;
   return g;

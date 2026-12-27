@@ -342,7 +342,9 @@ export function makeBell() {
   // T76 fix: withLabel re-parents the mesh into the group it is given; the tag was authored in
   // `band` space (the band rides at y .325 and tilts), so it must stay there or the name sinks
   // to the bell's origin inside the body
-  withLabel(band, tag, "#f3e2c0");
+  // T99d: the lit name is (1.12 .77 .26) in linear light handed to withLabel, before applyGlow's
+  // factor 1 + 1.4 g
+  withLabel(band, tag, "#f3e2c0", new THREE.Color().setRGB(1.12, 0.77, 0.26));
   near.userData.label = band.userData.label;
 
   // the snow ring at the foot, .010 high

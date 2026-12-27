@@ -41,7 +41,10 @@ function haloTexture() {
   return _haloTex;
 }
 
-export function withLabel(group, mesh, unlit, lit) {
+// T99d: `quiet` marks a label whose halo sprite and point light stay at 0 (gift and stocking:
+// they only lightened the card/tag they sit on); the lit colours of all names are the linear
+// values handed to withLabel, before applyGlow's factor 1 + 1.4 g.
+export function withLabel(group, mesh, unlit, lit, quiet = false) {
   group.add(mesh);
   mesh.material.color.set(unlit); // the stage never runs applyGlow: start at the unlit look
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({
@@ -57,6 +60,6 @@ export function withLabel(group, mesh, unlit, lit) {
   halo.scale.set((bb.max.x - bb.min.x) * 1.25, (bb.max.y - bb.min.y) * 1.7, 1);
   mesh.add(halo);
   // T14: the mesh rides along so applyGlow can stand the label's light at its world position
-  group.userData.label = { mat: mesh.material, unlit: new THREE.Color(unlit), lit: new THREE.Color(lit || LIT), mesh, halo };
+  group.userData.label = { mat: mesh.material, unlit: new THREE.Color(unlit), lit: new THREE.Color(lit || LIT), mesh, halo, quiet };
   return group;
 }

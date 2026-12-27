@@ -333,7 +333,9 @@ export function makeHouse() {
 
   // T76 fix: withLabel re-parents the mesh into the group it is given; the tag was authored in
   // `model` space (the lean/upright chain), so it must ride there or it sinks behind the sign
-  withLabel(model, tag, NAME);
+  // T99d: the lit sign is (1.33 .98 .45) in linear light handed to withLabel, before applyGlow's
+  // factor 1 + 1.4 g
+  withLabel(model, tag, NAME, new THREE.Color().setRGB(1.33, 0.98, 0.45));
   g.userData.label = model.userData.label;
   return g;
 }

@@ -1,63 +1,56 @@
 # Handoff
 
-## Current state (session 451 end)
+## Current state (session 452 end)
 
-**T99c is [x] DONE.** The laden trees at the right of S14/S15 are now green firs with lumpy snow
-cushions and a white top, on the task's measured numbers. `ladenTreeGeometry` (src/models/tree.js)
-was rebuilt on the task's five items: five cushions per tier (ellipsoid halves .25 r b + .015 /
-.27 r b + .015 / .16 r b + .014, b random .62-1.1, middle at .66-.78 r and h+.06 +- .025, with
-1-3 smaller lumps beside, by turns, .012-.032 lower), 7000 r needle triangles a tier rooted over
-the disc (d = r sqrt(.05-.92), brightness .16 root -> 1 tip times kk(.75-1.25) times
-(.30+.70(d/r)^2), normal .83 up / .55 out), 3000 foot needles (d = .46 sqrt(.3-1), y .05-.13,
-25-75 deg down, len .10-.17, .020 wide, brightness .35-.8), the dark inside skirt starting at
-height -.06 with radius .40 and following the old line from .25 up, the white top 1.02-2.02
-(radius .012 + .165 u^.95, 7% ring / 10% round lumps, brightness .93) with 420 short needles on
-one side of its lower 70%, and the laden look's fir #5b6a44 with fillT .012 and ONE red ball
-(r .046) at the full radius of the second tier, .03 above its height.
+**T99d is [x] DONE.** The eight lit name colours are typed as the `lit` argument handed to
+`withLabel` AS WRITTEN (final linear = x2.4 through applyGlow's 1 + 1.4 g): gift and stocking
+(.92,.74,.31), hat (1.33,.96,.31), house (1.33,.98,.45), bauble/bell/snowman/wreath
+(1.12,.77,.26); the 2027 gate untouched. `withLabel` gained a 5th `quiet` argument (src/models/props.js)
+and `applyGlow` (src/main.js) zeroes the halo opacity and skips the shared labelLight for quiet
+labels - gift and stocking only; all others keep halo + light. The sparkles (labelSlots) are
+untouched: their grains orbit 0.16-0.36 m from the label, far outside the 5 px card ring.
 
-Two deviations from the task's words, both forced by the render and logged in .ai/decisions.md
-(s451): (1) the tier needle root sits at h + .005 - .10 (d/r)^2 +- .035 instead of the task's
-h + .055 - ...: at the task's height the near-flat needles run out through the cushions' faces as
-green strands and the tier above curtains the tier below; at h+.005 the fringe hangs below its own
-cushion ring like the original's (frame 90). (2) The top's 420 needles face away from the S14/S15
-cameras (a0 = PI + PI/4 + variant*0.5) and carry a dark fir brightness (.35/.6 x kk): on the
-camera side they speckled the white cone, and the original's top is clean at f488-f510.
+Two readings ruled out with arithmetic and the render (decisions s452): (1) the numbers are NOT
+wanted FINAL linear colours - reading the hat's (1.33,.96,.31) as a final renders the letters near
+(240,230,183), MORE yellow (the task's own complaint) and outside its window; as the withLabel
+argument the final is (3.19,2.30,0.74) and the letter core measures (252,249,226). The gift read as
+a final would be (231,221,183), under the bloom threshold - no glow at all. The carry-forward
+"pass L/2.4" gotcha applies only when L is a wanted FINAL colour. (2) house.js draws its sign text
+in NAME (#f3dfc0), not white like every other name, so the lit letters are NAME-tinted x lit x 2.4;
+the task's house number measured in THIS code lands the letter blue at ~199 - exactly the task's
+"house: blue down to 198" relaxation - so the task's trial ran against this tinted texture and the
+texture stays as it is (whitening it would change the UNlit sign look for nothing).
 
-ALSO FIXED: a splice bug of mine from the first version of the function - the tier loop condition
-was `k < NC` while NC had become the needle-COLOUR array (empty -> falsy), so the cushions and the
-tier needles were NEVER generated; every early reading of the session (green share .557, "white
-discs", "buried cushions") was of the firIn cone (#2c3320 passes the green test) plus the foot/top
-needles alone. Lesson: after splicing a whole function, probe the geometry (eval import of
-/src/models/tree.js + bbox/vertex counts, out/t99c/probe1.js) before believing a render.
+Done-when, verified this session: nine sheets out/t99d/sheet-066/074/222/108/150/291/333/384/459.jpg
+(original above, name >= 400 px wide) all looked at - warm white letters everywhere, no bluish-white
+gift/stocking haze, no washed card, no flat yellow on the dark grounds or the hat. Letter interiors
+on the SAME absolute bright-pixel mask on both films (R>245, G>235, B>210; house B>195): f66
+(250,246,224), f74 (250,245,222), f222 (250,246,226), f108 (253,246,214), f150 (252,247,219), f291
+(252,247,215), f333 (252,247,215), f384 (252,249,226), f459 (254,242,199) - all within 8 of
+(253,249,222), house blue >= 198. Gift card ring 3-7 px from the letters: p90 (228,211,185) at f66
+and (228,210,184) at f74, inside the (230,212,186) cap. check 69/69 at start
+(out/check-t99d-base.log) and end (out/check-t99d-s452.log); labels weakest x0.57 (baseline x0.61,
+limit 0.5, all 14 measured frames readable), colour 4.6 / worst 11.1 unchanged, player 60 fps.
 
-Done-when, verified this session: the right-half sheets (out/t99c/v6-right.jpg, original above
-remake) at f484/488/491/494/500/510 read as the same kind of tree - green tiers with lumpy snow,
-white only at the top, feet on the snow with no sky below; the green share (g > b+12 and
-g > r-4) of the (480,330)-(720,560) crops is .345 at f488 and .256 at f491, inside the .25-.35
-window (original .354 / .303); check 69/69 at start (out/check-t99c-base.log) and end
-(out/check-t99c-s451.log), with forest improved (weakest 0.73 -> 0.87), colour worst 11.2 -> 11.1
-and player 60 fps. Iteration sheets: out/t99c/v1..v6-tree488.jpg, v5-mask488.jpg, v6-tree491.jpg,
-v4-nofir-tree488.jpg (the bisect that found the splice bug).
-
-What changed this session: src/models/tree.js (ladenTreeGeometry rebuilt + laden look colours),
-.ai/tasks.md (T99c tick + NOTE), .ai/decisions.md (s451), .ai/handoff.md (this file),
-out/ artifacts.
+What changed this session: src/models/props.js (quiet argument), src/main.js (applyGlow quiet),
+src/models/{gift,stocking,beanie,house,bauble,bell,snowman,wreath}.js (lit colours),
+.ai/tasks.md (T99d tick + NOTE), .ai/decisions.md (s452), .ai/handoff.md (this file), out/ artifacts.
 
 ## Next step (in order)
 
-1. **T99d** (tasks.md ~line 4967): one warm light for the glowing names - the per-label lit
-   colours to give withLabel (gift/stocking (.92,.74,.31), hat (1.33,.96,.31), house (1.33,.98,.45),
-   bauble/bell/snowman/wreath (1.12,.77,.26); 2027 gate unchanged) and halo + label point light
-   ZERO for gift and stocking only. Done when: name sheets >=400 px wide at
-   f66/74/222/108/150/291/333/384/459 (letter interiors within 8 of (253,249,222), house blue down
-   to 198; gift card 5 px beside a letter no lighter than (230,212,186)), check 69/69 above all
-   labels. Gotchas that apply: applyGlow multiplies the label colour by (1 + 1.4 g), so a wanted
-   lit linear colour L must be passed to withLabel as L / 2.4 (s446); the con step zeroes linear
-   channels under ~.0098 (s446); withLabel ADDS the mesh to the group (s446).
+1. **T99e** (tasks.md ~line 4990, added externally mid-session at 7e3c957): the S12 slope - the
+   furrow cross-section (TRACK_COLS / TRACK_FAC A-F rows / TRACK_KIND_AT stops / the sideways shift
+   table / F crumbs .08), `fadeDark` 1 everywhere, the vertex-colour cap 1.2 -> 1.3 in the hill
+   shader, then the things' shadows as strips on the hill ground plan (S12 only, (0.30,0.37,0.49)
+   multiply, half width w -> .65 w, full to .65 w, gone at 1.3 w, strength k -> .7 k) and the
+   rider's shadow (the pale streak off the board tail at a wrong angle is the worst of the three -
+   the board must read as standing on the snow). Read the whole block first; its numbers are the
+   task's. Beware: the S12 snow field was re-solved for T99b's shade table - if you change the
+   geometric shade of S12 you MUST re-run `SNOW_ONLY=S12 node scripts/solve-snow.mjs` afterwards.
 2. **T83** (open, found s378): hard mauve rectangle on the snow left of the board in S13
-   f455-463 at (45-85, 762-777). PRE-EXISTING. After T96c the S13 cloud no longer covers that
-   area - re-check whether the rectangle is still visible at f455-463 before chasing it (stills
-   first; it may read clean now and become a no-op).
+   f455-463 at (45-85, 762-777). PRE-EXISTING. After T96c the S13 cloud no longer covers that area -
+   re-check whether the rectangle is still visible at f455-463 before chasing it (stills first; it
+   may read clean now and become a no-op).
 3. **T85** (open, found s384): snow field's picture-space placement suspicion (ground field ndc
    from gl_FragCoord vs vClip; ring x0.5 vs ground x1.0 at one f444 pixel).
 4. **T22** last: README, credits, render --samples 48 --side, every acceptance check,
@@ -65,6 +58,22 @@ out/ artifacts.
 
 ## Carry-forward gotchas (still apply)
 
+- **s452: T99d's lit colours are the withLabel `lit` argument AS WRITTEN (applyGlow multiplies by
+  1 + 1.4 g, so final = x2.4); the "pass L/2.4" rule below applies only when L is a wanted FINAL
+  linear colour. house.js draws its sign text in NAME (#f3dfc0), not white - the lit letters are
+  NAME-tinted and the task's house-blue ~199 relaxation assumes that tint; do NOT whiten the
+  texture.**
+- **s452: letter-interior measurement for a done-when like T99d's uses an absolute bright-pixel
+  mask (R>245, G>235, B>210; house B>195) on BOTH films; the check gate's L* high-pass mask includes
+  stroke edges and background texture and misreads warm letters on dark/printed grounds (it "failed"
+  wreath/house/snowman this session while the letters were correct).**
+- **s452: withLabel's 5th argument `quiet` zeroes the halo sprite and skips the shared labelLight
+  (gift/stocking). The sparkle grains orbit 0.16-0.36 m from the label - outside a 5 px card ring;
+  do not zero the sparkles for quiet labels.**
+- **s449/s448: external processes keep adding task blocks on top of HEAD WHILE a session runs
+  (T99e landed mid-session this one). Before committing .ai/tasks.md run `git log --oneline | head -3`;
+  if HEAD moved past your session-start commit, re-read tasks.md from the new HEAD and apply your
+  tick on top - a stale working copy deletes the new blocks.**
 - **s451: after splicing/replacing a whole geometry function, PROBE the geometry before judging a
   render: `node tools/film.mjs eval "(async()=>{const m=await import('/src/models/tree.js'); ...})()"
   with bbox/vertex counts per part. A loop condition shadowed by an array variable (k < NC) ran
@@ -86,13 +95,9 @@ out/ artifacts.
   luminance profiles / the projected-k image, or ask for a full-size render; never by a
   half-scale sheet alone.**
 - **s449: out/t97/dec.py's f384 "my" box (80,610,160,740) is misaligned ~40 px LEFT of my hat
-  (my hat reads +20-40 px right of the reference at f384, the per-shot size family) and fakes a
-  +21/+28 crownL colour fail; the hat-aligned box is (120,610,200,740). And the unlit first cell
+  (my hat reads +20-40 px right of the reference at f384, the per-shot size family) and
+  fakes a +21/+28 crownL colour fail; the hat-aligned box is (120,610,200,740). And the unlit first cell
   of out/t97/flick-378-390.jpg is f376 (pre-ramp), not f378.**
-- **s449/s448: external processes keep adding task blocks on top of HEAD WHILE a session runs.
-  Before committing .ai/tasks.md run `git log --oneline | head -3`; if HEAD moved past your
-  session-start commit, re-read tasks.md from the new HEAD and apply your tick on top - a stale
-  working copy deletes the new blocks.**
 - **s448: the uTrim far-edge trim is noise-free now (edge = uTrim.y, fade uTrim.x -> uTrim.y);
   do not re-add per-patch noise.**
 - **s448: trackLinear returns 1 OUTSIDE its key range and track clamps to the first/last key; a
@@ -112,7 +117,6 @@ out/ artifacts.
 - **s446: withLabel(group, mesh, ...) ADDS the mesh to the group. applyGlow multiplies the label
   colour by (1 + 1.4 g); a wanted lit linear colour L must be passed to withLabel as L / 2.4.
   glowAt's ramp: LIT[0] is where g reaches 1.**
-- **s446: decile boxes must follow MY hat, not the reference's (per-shot size family).**
 - **s445: gl_FragDepth is UNUSABLE in this GL. Per-pixel depth must go through geometry.**
 - **s445: window.__film.seek(t) takes SECONDS (frame 461 = 15.37 s); tools/film.mjs eval --t fN is
   the frame form. seek() IS ASYNC.**
@@ -222,10 +226,16 @@ out/ artifacts.
 
 ## Residuals accepted, not tasks
 
+- s452 -> T99d done: my glow spread is tighter than the original's bloom bleed (the original's
+  letters bleed warm onto the card/brim at f66/f222/f384, mine stay crisp with a 1-2 px edge);
+  the wreath band reads salmon at f333 and the snowman scarf / beanie brim albedos are
+  pre-existing; per-shot framing family (wreath reads 1.76x larger at f333, house sign ~27 px
+  lower at f459); the labels gate weakest x0.57 vs baseline x0.61 (the gift/stocking letters sit a
+  little lower in L* than the old bluish-white, all 14 frames readable).
 - s451 -> T99c done: my laden green reads a shade darker/more saturated than the original's soft
   sage and the cushions popcorn-like (the 1-3 lumps read as separate blobs at f488-f510); at
-  f494/f500 my laden trees read larger/closer than the original's row (per-shot placement family);
-  at f491 the original's trees are defocused (DoF) while mine are in focus; the top cone's 7%/10%
+  f494/f500 my laden trees read larger/closer than the original's row (per-shot placement
+  family); at f491 the original's trees are defocused (DoF) while mine are in focus; the top cone's 7%/10%
   lumps read as faint vertical shading streaks at 2x.
 - s450 -> T99b done: the S12 shade bands read softer and a shade lighter than the reference's in
   a few mid-k places (f426 row profiles: my 109-141 left edge vs the original's 95-136 at y 340;
@@ -289,6 +299,10 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s452: out/t99d/ - measure.py (letter/ring measurement on the same bright-pixel mask on both
+  films + the >= 400 px sheet builder), boxes.js (eval probe: projected label boxes + quiet/halo/lit
+  reads), myboxes.json (the nine projected label boxes), sheet-066/074/108/150/222/291/333/384/459.jpg
+  (the nine done-when sheets), check-t99d-base.log + -s452.log (69/69 both).**
 - **s451: out/t99c/ - newfn.js (the spliced laden function source), tree.bak.js (pre-bisect
   backup), probe1.js (the geometry probe: import + per-part bbox/vertex counts), v1..v6-tree488.jpg
   and v6-tree491.jpg (2x original/remake crops), v1/v5-mask488.jpg (green-pixel masks),

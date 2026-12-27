@@ -347,7 +347,10 @@ export function makeStocking() {
   // linear colour above 1 to get there
   // T76 s364: withLabel re-parents the tag into the group it is given, so the group must be the
   // tilted cuff's group or the name would leave it
-  withLabel(cuffGroup, tag, "#5e0036", new THREE.Color().setRGB(1.35, 1.28, 0.82));
+  // T99d: the lit letters are (.92 .74 .31) in linear light handed to withLabel, before
+  // applyGlow's factor 1 + 1.4 g; quiet = no halo sprite and no label point light, they only
+  // lightened the cuff
+  withLabel(cuffGroup, tag, "#5e0036", new THREE.Color().setRGB(0.92, 0.74, 0.31), true);
   g.userData.label = cuffGroup.userData.label;
   return g;
 }

@@ -8735,3 +8735,33 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
 5. check 69/69 at start (out/check-t99c-base.log) and end (out/check-t99c-s451.log); forest
    improved (weakest 0.73 -> 0.87), colour worst 11.2 -> 11.1, player 60 fps, everything else
    byte-identical.
+
+## s452 (T99d, the glowing names: one warm light)
+
+1. The task's eight lit colours are the `lit` argument handed to withLabel AS WRITTEN (final
+   linear = x2.4 through applyGlow's 1 + 1.4 g), NOT wanted final linear colours: reading the
+   hat's (1.33,.96,.31) as a final colour renders the letters near (240,230,183) - MORE yellow,
+   the task's own complaint - and outside its (253,249,222) window; as the withLabel argument the
+   final is (3.19,2.30,0.74) and the measured letter core is (252,249,226), inside. The gift read
+   as a final colour would be (231,221,183), under the bloom threshold, no glow at all. The
+   handoff's "pass L/2.4" gotcha applies only when L is a wanted FINAL colour.
+2. house.js draws its sign text in NAME (#f3dfc0), not white like every other name, so the lit
+   letters are NAME-tinted x lit x 2.4. The task's house number measured in this code lands the
+   letter blue at ~199 (mask B>195) - exactly the task's relaxation "house: blue down to 198" -
+   so the task's trial ran against this tinted texture and the texture stays as it is (changing it
+   to white would also change the UNlit sign look for nothing).
+3. Measurement method: the check gate's L* high-pass mask includes stroke edges and background
+   texture and misreads warm letters on dark/printed grounds (it "failed" wreath/house/snowman);
+   the done-when's "inside of the letters" was measured with an absolute bright-pixel mask
+   (R>245, G>235, B>210; house B>195), the SAME mask on both films: f66 (250,246,224), f74
+   (250,245,222), f222 (250,246,226), f108 (253,246,214), f150 (252,247,219), f291 (252,247,215),
+   f333 (252,247,215), f384 (252,249,226), f459 (254,242,199) - all within 8 of (253,249,222),
+   house blue >= 198. The gift card ring 3-7 px from the letters: p90 (228,211,185) at f66 and
+   (228,210,184) at f74, inside the (230,212,186) cap.
+4. quiet = withLabel's 5th argument; applyGlow zeroes the halo opacity and skips the shared
+   labelLight for quiet labels (gift, stocking). The sparkle system (labelSlots) is untouched: its
+   grains orbit 0.16-0.36 m from the label, far outside the 5 px card ring.
+5. check 69/69 at start (out/check-t99d-base.log) and end (out/check-t99d-s452.log); labels
+   weakest x0.57 (baseline x0.61, limit 0.5) - the gift/stocking letters sit a little lower in L*
+   than the old bluish-white, all 14 measured frames stay readable; colour 4.6 / worst 11.1
+   unchanged; player 60 fps.

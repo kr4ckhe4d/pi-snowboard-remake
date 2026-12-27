@@ -166,7 +166,9 @@ export function makeSnowman() {
   });
   const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.2555, 0.2555, 0.150, 28, 1, true, -0.87, 1.74), tagMat);
   scarf.add(tag);
-  withLabel(scarf, tag, "#e6c79a");
+  // T99d: the lit name is (1.12 .77 .26) in linear light handed to withLabel, before applyGlow's
+  // factor 1 + 1.4 g
+  withLabel(scarf, tag, "#e6c79a", new THREE.Color().setRGB(1.12, 0.77, 0.26));
   g.userData.label = scarf.userData.label;
 
   // the end hangs .62 to his left over the belly, with eight tassels and one faint snowflake.
