@@ -8072,3 +8072,17 @@ original's sun-lit ball, colour gate 7.1 passes.
 - s420 (T91f added): the jacket cloth's warm lit side / soft right rim and the mitten egg's warm
   top light do not read at f36 (uSideX mixes the dark mauve uEdge [97,72,104], not a warm light
   band); outside T91e's done-when, so a new task T91f owns it rather than a blind relight here.
+- s421 (T91f done): the warm light is painted, not relit - the body2 paint shader's edge block was
+  restructured into two coloured silhouette bands (top sheen uEdge [95,62,113] gated by a new
+  uTopW*smoothstep(0.55,0.9,n.y); right warm gradient uEdge2 [105,60,95] gated by the old grazing
+  ramp * sright * edgeStrength2) plus a new narrow cream rim term (uRim [255,236,232], uRimW 0.5,
+  uRimFrom (0.7,0.6,0.3), uRimStrength 1) on the jacket and a mauve one on the mitten; COLS2.jacket
+  lightFrom swung to [0.35,0.8,0.45] (the original's scene-2 sun is right-behind: this also darkens
+  the left silhouette to its 28,27,84) and COLS2.mitten to a warm mauve light [92,64,110] with
+  lightFrom [0.5,0.75,0.35] and from 0 so the egg front stays indigo. Measured on the original
+  f36/f42 first with PIL: top sheen (95,62,113), right gradient (76,59,95)-(101,79,100), cream rim
+  (255,235,234), egg top (84,54,108)-(101,70,102), egg body (55,38,98).
+- s421: scene 1 (COLS1) zeroes the new levers (topW 0, edgeStrength2 0, rimStrength 0), so frames
+  0-31 only lose the old <=0.15-weight mauve edge band: the scene-1 sheets keep their structure
+  (looked at f14/f24/f31) but are NOT pixel-identical to s420 - accepted, the done-when asks for
+  structure there, and f50+ IS pixel-identical (worktree proof f50/f57/f123 maxdiff 0).

@@ -65,6 +65,13 @@ uniform float uOpacity;
 uniform float uHasEdge;
 uniform float uHasOutline;
 uniform float uSideW;
+uniform float uTopW;
+uniform vec3 uEdge2;
+uniform float uEdgeStrength2;
+uniform vec3 uRim;
+uniform float uRimW;
+uniform vec3 uRimFrom;
+uniform float uRimStrength;
 varying vec3 vN;
 varying vec3 vMul;
 varying float vMask;
@@ -76,13 +83,20 @@ void main() {
   vec3 col = mix(uDark, uLight, w) * vMul;
   if (uHasEdge > 0.5) {
     float ramp = 1.0 - smoothstep(0.0, uEdgeWidth, n.z);
-    float side = smoothstep(-0.35, 0.75, uSideW * abs(n.x) + uSideX * n.x + 0.35 * n.y);
-    col = mix(col, uEdge, ramp * side * uEdgeStrength);
+    float sright = smoothstep(-0.35, 0.75, uSideW * abs(n.x) + uSideX * n.x);
+    float stop = uTopW * smoothstep(0.55, 0.9, n.y);
+    col = mix(col, uEdge, stop * uEdgeStrength);
+    col = mix(col, uEdge2, ramp * sright * uEdgeStrength2);
   }
   if (uHasOutline > 0.5) {
     float o = 1.0 - smoothstep(0.6 * uOutlineWidth, uOutlineWidth, n.z);
     float sun = smoothstep(-0.3, 0.3, dot(n, uLightFrom));
     col = mix(col, uOutline, o * uOutlineStrength * mix(uOutlineLeast, 1.0, sun) * vMask);
+  }
+  if (uRimStrength > 0.0) {
+    float al = smoothstep(0.3, 0.8, dot(n, uRimFrom));
+    float gr = 1.0 - smoothstep(0.0, uRimW, n.z);
+    col = mix(col, uRim, al * gr * uRimStrength);
   }
   gl_FragColor = vec4(col, uOpacity);
 }`;
@@ -106,6 +120,13 @@ export function paintMat(spec, opt = {}) {
     uHasOutline: { value: spec.outline ? 1 : 0 },
     uSideW: { value: spec.sideW ?? 0 },
     uSideX: { value: spec.sideX ?? 0 },
+    uTopW: { value: spec.topW ?? 0 },
+    uEdge2: { value: new THREE.Vector3(...invert(spec.edge2 || spec.edge || spec.dark)) },
+    uEdgeStrength2: { value: spec.edgeStrength2 ?? 0 },
+    uRim: { value: new THREE.Vector3(...invert(spec.rim || spec.dark)) },
+    uRimW: { value: spec.rimW ?? 0.2 },
+    uRimFrom: { value: new THREE.Vector3(...(spec.rimFrom || [0.7, 0.6, 0.3])).normalize() },
+    uRimStrength: { value: spec.rimStrength ?? 0 },
   };
   if (opt.boost) { uni.uDark.value.multiplyScalar(opt.boost); uni.uLight.value.multiplyScalar(opt.boost); }
   const op = uni.uOpacity.value;
@@ -406,8 +427,11 @@ const COLS2 = {
   // s419: the jacket cloth read flat against the original's warm lit side and soft right rim -
   // lightFrom swung left-and-front, edgeStrength up, and a signed side term (uSideX) so the rim
   // lands on the picture-right edge (the scene-2 sun sits behind right)
-  jacket: { dark: [28, 25, 80], light: [43, 44, 112], edge: [97, 72, 104], outline: [226, 203, 224], from: -0.6, to: 0.95, lightFrom: [-0.55, 0.72, 0.42], edgeWidth: 0.4, edgeStrength: 0.85, outlineWidth: 0.16, outlineStrength: 1, outlineLeast: 0.4, sideX: 0.9 },
-  mitten: { dark: [32, 28, 92], light: [47, 47, 122], edge: [97, 72, 104], outline: [226, 203, 224], from: -0.6, to: 0.95, lightFrom: [-0.35, 0.9, -0.05], edgeWidth: 0.4, edgeStrength: 0.7, outlineWidth: 0.16, outlineStrength: 1, outlineLeast: 0.4 },
+  // s421: scene-2 sun is right-behind: the cloth's warm side is the RIGHT (lightFrom swung right,
+  // left silhouette darkens to the original's 28,27,84), the top edge carries the mauve sheen
+  // (uSideY lifts the edge term onto n.y), and a narrow cream rim sits on the grazing silhouette
+  jacket: { dark: [28, 25, 80], light: [43, 44, 112], edge: [95, 62, 113], edge2: [105, 60, 95], outline: [226, 203, 224], from: -0.6, to: 0.95, lightFrom: [0.35, 0.8, 0.45], edgeWidth: 0.75, edgeStrength: 0.95, edgeStrength2: 0.9, outlineWidth: 0.16, outlineStrength: 1, outlineLeast: 0.4, sideX: 0.9, topW: 1, rim: [255, 236, 232], rimW: 0.5, rimFrom: [0.7, 0.6, 0.3], rimStrength: 1 },
+  mitten: { dark: [42, 32, 88], light: [92, 64, 110], edge: [92, 64, 110], outline: [226, 203, 224], from: 0, to: 0.95, lightFrom: [0.5, 0.75, 0.35], edgeWidth: 0.4, edgeStrength: 0.7, outlineWidth: 0.16, outlineStrength: 1, outlineLeast: 0.4, rim: [250, 232, 240], rimW: 0.22, rimFrom: [0.6, 0.7, 0.35], rimStrength: 0.8 },
   stripes: { dark: [150, 140, 172], light: [228, 220, 234], edge: [246, 236, 242], from: -0.7, to: 0.6, lightFrom: [0.2, 0.6, 0.5], edgeWidth: 0.45, edgeStrength: 0.5 },
   metal: { dark: [104, 86, 100], light: [206, 196, 200], edge: [236, 226, 228], from: -0.6, to: 0.9, lightFrom: [-0.3, 0.8, 0.5], edgeWidth: 0.45, edgeStrength: 0.3 },
   // s419: the ladder and pocket bars wear a shade darker metal (the white dashes read a shade
@@ -424,8 +448,8 @@ const COLS2 = {
   crumbs: { dark: [176, 150, 182], light: [228, 206, 220], from: -0.8, to: 0.5 },
 };
 const COLS1 = {
-  jacket: { dark: [16, 29, 84], light: [50, 46, 106], from: 0.45, to: 1.05, lightFrom: [-0.9, 0.15, 0.42], edgeStrength: 0.15, outlineStrength: 0.12 },
-  mitten: { dark: [18, 29, 100], light: [44, 44, 134], from: 0.1, to: 1.0, lightFrom: [-0.5, 0.6, 0.62], edgeStrength: 0.15, outlineStrength: 0.12 },
+  jacket: { dark: [16, 29, 84], light: [50, 46, 106], from: 0.45, to: 1.05, lightFrom: [-0.9, 0.15, 0.42], edgeStrength: 0.15, outlineStrength: 0.12, edgeStrength2: 0, topW: 0, rimStrength: 0 },
+  mitten: { dark: [18, 29, 100], light: [44, 44, 134], from: 0.1, to: 1.0, lightFrom: [-0.5, 0.6, 0.62], edgeStrength: 0.15, outlineStrength: 0.12, rimStrength: 0 },
   metal: { dark: [92, 78, 100], light: [226, 206, 214], from: 0.3, to: 1.05, lightFrom: [-0.9, 0.08, 0.42] },
   bar: { dark: [80, 68, 88], light: [200, 184, 192], from: 0.3, to: 1.05, lightFrom: [-0.9, 0.08, 0.42] },
   pull: { dark: [110, 96, 116], light: [238, 224, 232], from: 0.2, to: 1.0, lightFrom: [-0.9, 0.08, 0.42] },

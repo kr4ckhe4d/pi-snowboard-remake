@@ -1,49 +1,59 @@
 # Handoff
 
-## Current state (session 420 end)
+## Current state (session 421 end)
 
-**T91e is DONE ([x]).** The jacket/arms look polish is closed and verified; T91f was added for the
-cloth-warmth residuals it could not own. What session 420 changed:
-- **The missing zip slider at f36 was the neck tube, not the slider.** The tube's front ring (fitted
-  to the OLD jacket's chest, 0.129 deep) sat ~2 cm in front of the new slimmer jacket; the same-colour
-  painted tube (neckTube2) hid the slider behind a plain blue bulge (raycast probe: a 320-vert mesh,
-  i.e. the 10x32 neckGeo, 0.0216 in front of the slider centre). Fix at the window: `unifyRider` and
-  `updateNeckTube` (src/models/capybara.js) take `slimNeck`; main.js passes `tf < 50 - 1e-6`; with it
-  the lower ring's front depth is 0.129 - 0.070*frL and the middle control point's radial term
-  0.012 - 0.075*frC (was 0.016 / 0.030). f50+ keeps the old numbers (old jacket + old tube fit) and
-  is pixel-identical.
-- **Slider + puller re-anchored to the original's f36 pixels** (src/models/body2.js JACKET.zip):
-  slider y 0.458 -> 0.4435 and standing 0.0035 PROUD of the cloth (sunk in the curved lathe it showed
-  half its height), half [0.0098, 0.0155]; puller y 0.410, halfHeight 0.020, halfWidths
-  0.008/0.0095, hole [0.0076, 0.0052, -0.0155] (the hole's absolute height is unchanged by the
-  halfHeight change: hole abs = yT + hole[2] - halfHeight). f36 probes: slider centre x 251 vs the
-  original's 252, slider y 426-440 vs 424-444, tab 445-460 vs 446-468, slot 458-465 vs 462-467,
-  chain top 470 vs 474.
-- **Chain density**: the furrow shade deepened (mul 1 - 0.28*fac -> 1 - 0.40*fac, jacket lathe) and
-  COLS2.bar light/edge lifted to [206,197,204]/[232,222,228] so the teeth read bright silver in dark
-  gaps (the original's chain peaks 214-240).
-- Verified: the 4x zip/puller/pockets crop and the 3x sleeve crop looked at; scene-1 sheets
-  f1/f14/f24/f31 (out/t91d-fig-fNN.png) keep their structure (ladder + slider at the ladder top,
-  pockets, stripes, mittens, boots, board; no neck-bulge artefact); f50/f57/f123 pixel-identical to
-  f986964 in a worktree (max diff 0); `check` 69/69 at start (out/check-s420-base.log) and end
-  (out/check-s420-final.log).
-- NOT done, owned by T91f: the jacket cloth's warm lit side and the original's soft right rim do not
-  read at f36 (uSideX mixes COLS2.jacket.edge [97,72,104], a dark mauve, at edgeStrength .85 where
-  the original's band is a light warm cream; the 2x torso crop out/t91e-crop-f36-330-430.png shows
-  flat indigo vs the original's warm edge), and the mitten egg has none of the original's warm top
-  light (flat dark indigo vs warm mauve).
+**T91f is DONE ([x]).** The jacket's warm lit side / soft right rim and the mitten egg's warm top
+light now read at f36/f42. What session 421 changed (all in src/models/body2.js):
+- **The paint shader's edge block was restructured** (FSH + paintMat): the old single
+  `ramp * side(uSideW, uSideX, 0.35 n.y) * edgeStrength` mix became two coloured bands plus a rim:
+  top sheen `uEdge` gated by `uTopW * smoothstep(0.55, 0.9, n.y)`; right warm gradient `uEdge2`
+  gated by `ramp * sright * uEdgeStrength2` (sright = the old side term without the n.y term);
+  and a new narrow cream rim `uRim` gated by `smoothstep(0.3, 0.8, dot(n, uRimFrom)) *
+  (1 - smoothstep(0, uRimW, n.z))` * uRimStrength. New uniforms uTopW, uEdge2, uEdgeStrength2,
+  uRim, uRimW, uRimFrom, uRimStrength; **uSideY was added mid-session and then REMOVED - do not
+  re-add it** (the top sheen uses uTopW now).
+- **COLS2.jacket** (scene 2, frames 32-49): edge [95,62,113] (the original's top sheen), edge2
+  [105,60,95] (the original's right gradient), edgeWidth 0.75, edgeStrength 0.95, edgeStrength2 0.9,
+  lightFrom [0.35,0.8,0.45] (swung right-up: the scene-2 sun is right-behind; this also darkens the
+  left silhouette to the original's 28,27,84), sideX 0.9, topW 1, rim [255,236,232], rimW 0.5,
+  rimFrom [0.7,0.6,0.3], rimStrength 1.
+- **COLS2.mitten**: dark [42,32,88], light [92,64,110] (warm mauve top), from 0 (NOT -0.6: at -0.6
+  the egg FRONT reads w 0.67 and the whole egg turns warm), to 0.95, lightFrom [0.5,0.75,0.35],
+  edge [92,64,110] (now unused by the egg - uEdge is gated by uTopW which the mitten leaves 0),
+  rim [250,232,240], rimW 0.22, rimFrom [0.6,0.7,0.35], rimStrength 0.8.
+- **COLS1.jacket / COLS1.mitten** (scene 1) zero the new levers: topW 0, edgeStrength2 0,
+  rimStrength 0 (COLS1.jacket also keeps edgeStrength 0.15, now inert). Scene 1 therefore only
+  LOST the old <=0.15-weight mauve edge band: its sheets keep their structure but are NOT
+  pixel-identical to s420 - accepted (the done-when asks structure there).
+- Measured first, with PIL on reference/frames/036.jpg and 042.jpg: top sheen (95,62,113), right
+  gradient (76,59,95)-(101,79,100), cream rim (255,235,234), egg top (84,54,108)-(101,70,102), egg
+  body (55,38,98), jacket left silhouette (28,27,84), jacket front (35,35,95). The remake now
+  matches the top sheen (92-99,58-60,102-114), the right gradient (61-83,52-61,100-107) and the egg
+  rows (y430: 68..92,50..63,98..109 vs the original's 58..93,38..64,99..112).
+- Verified: the 2x torso crops out/t91f-sbs-f36-200-350.png and -f42-200-350.png looked at (warm lit
+  side, soft right rim, warm-lit egg at the original's places); scene-1 sheets f14/f24/f31 looked at
+  (out/t91d-fig-fNN.png: ladder + slider, pockets, stripes, mittens, boots, board; no warm artefact);
+  f50/f57/f123 pixel-identical to 5abb25f in a worktree (max diff 0); `check` 69/69 at start
+  (out/check-s421-base.log) and end (out/check-s421-final.log), colour gate rider boxes S01 7.3 /
+  S02 6.4 unchanged, worst frame still 525 at 11.2.
 
 ## Next session's order
 
-1. **T91f** (new): measure the original's warm lit side / right rim / egg top light at f36 and f42
-   with PIL probes on the 2x torso crop box (330,430)-(560,620), then tune COLS2.jacket.edge /
-   edgeStrength / sideX (or the uSideX sign term in the body2 paint shader) and COLS2.mitten;
-   re-check the colour gate's rider boxes; done-when in tasks.md.
-2. Then T92, T94, T95, T95b; T83 and T85 are old optional residuals that sit after T22 in the file -
+1. **T92** (next todo): scenes 1 and 2 surroundings - gate re-placement per frame, tree, his shadow
+   attached to the board, powder fan, cloud, scene-2 shades, narrow sun disc + veil/core, soft
+   glitter. Numbers in `reference/start.json`. Done-when in tasks.md.
+2. Then T94, T95, T95b; T83 and T85 are old optional residuals that sit after T22 in the file -
    do them before T22 (the final review), not after.
 
 ## Carry-forward gotchas (still apply)
 
+- **s421: the body2 paint shader's edge block is two coloured bands + rim now (uTopW top sheen,
+  uEdge2 right gradient, uRim cream rim); uSideY is GONE. COLS1.jacket/COLS1.mitten must keep
+  topW 0, edgeStrength2 0, rimStrength 0 or the warm bands leak into frames 0-31.**
+- **s421: COLS2.mitten `from: 0` keeps the egg front indigo; restoring -0.6 turns the whole egg
+  warm (front w 0.67).**
+- **s421: scene 1 is NOT pixel-identical after s421 (the old <=0.15 edge band was removed); only
+  f50+ carries the invariance proof (worktree recipe below).**
 - **s420: slimNeck is a WINDOW (tf < 50) inside updateNeckTube; do not make it unconditional (f50+
   would change) and do not "restore" the 0.129/0.030 front terms in 0-49 (that bulge hid the slider).**
 - **s420: a zip part on the curved lathe must stand PROUD of the cloth (~0.0035) or the curve swallows
@@ -171,15 +181,15 @@ cloth-warmth residuals it could not own. What session 420 changed:
 
 ## Residuals accepted, not tasks
 
-- s420 -> T91f (open): the jacket cloth's warm lit side + soft right rim and the mitten egg's warm
-  top light do not read at f36 (flat indigo vs the original's warm cream edge and warm mauve egg;
-  2x torso crop out/t91e-crop-f36-330-430.png); the mid-chain ladder sits 4-8 px right of the
-  original's at f36 (xAtY slope/offset nuance, not in the done-when).
+- s421 -> open nuance (no task): at f42 the right gradient / hem-roll salmon reads ~1.3x stronger
+  and ~12 px wide where the original's is ~8 px, and the cream rim is 1-2 px vs the original's 2 px
+  (sub-pixel at 48 samples); the egg centre stays ~6 px left of the original's (known). None moves
+  a gate; do not spend a session on them alone.
+- s420: the mid-chain ladder sits 4-8 px right of the original's at f36 (xAtY slope/offset nuance).
 - s419 -> accepted: the arm junction keeps 5-6 px sky slits at 1x (2-3 px at y425/y455, a 16 px sky
   run at y460 at the bottom edge) where the original's soft blur is continuous; the cuff roll reads
-  ~10 px left of the task's ridge numbers (mine 416-449 vs 435-460) - moving it further along the arm
-  is impossible without it entering the egg span with a radius over the egg's (hard rim); the egg
-  centre ~(472,437) vs the original blob's (478,440-445).
+  ~10 px left of the task's ridge numbers (mine 416-449 vs 435-460); the egg centre ~(472,437) vs
+  the original blob's (478,440-445).
 - s418 -> the scene-1 front rim arc is a distinct tan band ~7 px where the original's is ~10-12 px
   plus a crimson underside band (my flower->board-bottom stack is 16 px, the original's 37 px with
   the arc at its top): the scene-1 deck foreshortens more than the original's - a pose-slope
@@ -192,7 +202,8 @@ cloth-warmth residuals it could not own. What session 420 changed:
 - PRE-EXISTING, not a rider-part fault: at the S01/S02 keys the rider reads ~1.1-1.18x large in
   frame (banner and props match; size gate 99%) - a camera/scale read of T03d2/T03d3; it bounds how
   tight any part-vs-original crop comparison can get on those frames (pad sizes at f24 are
-  grazing-view compressed, cos 44 deg).
+  grazing-view compressed, cos 44 deg). At f42 the remake's jacket silhouette sits ~8 px right of
+  the original's (same read): compare warm bands by SHAPE, not by x.
 - s415: banner2026 at f0 projects ~35 px higher and ~33 px taller than the original's key box;
   the place gate's median/p90 absorbs it; pre-existing since T02, a prop polish item, NOT a
   rider part.
@@ -211,6 +222,11 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **out/t91f-sbs-f36-200-350.png / -f42-200-350.png**: T91f's done-when sheets, original|remake 2x
+  of box (200,350)-(560,700) (regenerate with the PIL snippet in the s421 commands; stills first
+  via `still f36 f42 --samples 48`).
+- **out/t91f-o36-left.png / -rrim.png / -egg.png / -sleeve.png**: 4x/3x crops of the ORIGINAL f36
+  (left chest, right rim, egg, sleeve top) the warm colours were measured from.
 - **out/t91e-crop.py**: original|remake crop sheet, `python3 out/t91e-crop.py f x0 y0 x1 y1 zoom`
   -> out/t91e-crop-fNN-x0-y0.png (LANCZOS). Crops used for T91e's done-when: 36 (225,415,290,645) 4x
   zip, (155,480,365,600) 3x pockets, (370,350,560,520) 3x sleeve, (330,430,560,620) 2x torso.
@@ -223,8 +239,8 @@ not "fix" by shrinking the side chains.
   **out/t91e-f36-half.png** (stale, pre-s420). **out/t920-neck-6x.png**, **out/t91e-slider-8x.png**.
 - **out/t91d-pad-f24.png / -f36.png**, **out/t91d-zip-f36-4x.png**, **out/t91d-board-f24-6x*.png**,
   **out/t91c-sbs-*.png**, **out/t91c-3x-036.png**, **out/t91c-legs-*.png**.
-- **out/check-s420-base.log / -final.log**: 69/69 at s420 start (post-s419 edits) and end.
-  **out/check-s419-start.log**: 69/69 before the T91e edits.
+- **out/check-s421-base.log / -final.log**: 69/69 at s421 start and end.
+  **out/check-s420-base.log / -final.log**: 69/69 at s420 start and end.
 - Probe recipe: `node tools/film.mjs eval "$(cat out/x.js)" --t f36` (seek is ASYNC, await it;
   --t takes SECONDS or fN). window.__film.objects: head/body/board/bootL/bootR; window.__dbg:
   scene/camera/THREE for raycasts; body.children hold legs2 holders (userData.v1/v2 + crease),
@@ -233,6 +249,8 @@ not "fix" by shrinking the side chains.
   timeout 240-400, write out/check-*.log.
 - Pixel probes: classify per row over a TIGHT box (arm: indigo b>r+25 & b>70, sky r>150 & g>130;
   metal: sum>430 bright / >300 mid) and print runs - the junction and the zip read exactly this way;
-  a 3x LANCZOS sheet over-reads both.
+  a 3x LANCZOS sheet over-reads both. For the warm bands probe 2D grids (x step 12 / y step 20 over
+  the jacket, x step 4-8 over the rim/egg) and compare orig vs remake rows side by side; a 1-2 px
+  cream rim aliases away in 4-px samples, so judge the rim on the 2x sheet.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - reference/keys.json is ONE huge line - use python json. shots/ and reference/frames NOT in git.

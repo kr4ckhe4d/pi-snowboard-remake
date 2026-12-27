@@ -4606,7 +4606,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   original's soft right rim do not read (uSideX mixes uEdge [97,72,104] - a dark mauve - not a warm
   light band) and the mitten egg has none of the original's warm top light; the mid-chain ladder sits
   4-8 px right of the original's at f36 (xAtY slope/offset nuance).
-- [ ] **T91f The jacket cloth's warm lit side and right rim, and the mitten egg's warm top light
+- [x] **T91f The jacket cloth's warm lit side and right rim, and the mitten egg's warm top light
   (T91e residuals).** (added session 420) At f36 (and the scene-2 keys) the original's jacket cloth
   carries a warm lit side and a soft warm rim along the picture-right silhouette, and the mitten egg
   reads warm mauve lit from above; ours is flat indigo on all three (the 2x torso crop
@@ -4618,6 +4618,21 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   gate's rider boxes afterwards. Done when: the f36 and f42 torso crops at 2x show the warm lit side
   and the soft right rim and a warm-lit egg at the original's places, the scene-1 sheets keep their
   structure, f50+ unchanged, `check` 69/69.
+  NOTE session 421 DONE - measured the original f36/f42 with PIL first (top sheen (95,62,113),
+  right gradient (76,59,95)-(101,79,100), cream rim (255,235,234), egg top (84,54,108)-(101,70,102),
+  egg body (55,38,98)); restructured the body2 paint shader's edge block into two coloured silhouette
+  bands (top sheen uEdge gated by new uTopW*smoothstep(0.55,0.9,n.y); right warm gradient uEdge2
+  gated by ramp*sright*edgeStrength2) plus a narrow cream rim term (uRim/uRimW/uRimFrom/uRimStrength);
+  COLS2.jacket lightFrom swung right-up [0.35,0.8,0.45] (also darkens the left silhouette to the
+  original's 28,27,84), COLS2.mitten warm mauve light [92,64,110] / lightFrom [0.5,0.75,0.35] /
+  from 0. COLS1 zeroes topW/edgeStrength2/rimStrength so scene 1 only loses the old <=0.15 edge band
+  (sheets f14/f24/f31 keep structure, not pixel-identical); the 2x torso crops f36/f42 looked at
+  (out/t91f-sbs-f36/f42-200-350.png): warm lit side, soft right rim, warm-lit egg at the original's
+  places; f50/f57/f123 pixel-identical to 5abb25f in a worktree (maxdiff 0); check 69/69
+  (out/check-s421-base.log at start, -final.log at end), colour gate rider boxes S01 7.3 / S02 6.4
+  unchanged. Residuals: the f42 right gradient/hem salmon ~1.3x stronger and ~12 px wide vs the
+  original's ~8 px, the cream rim 1-2 px vs the original's 2 px, egg centre still left of the
+  original's (known).
 - [ ] **T92 What stands around him in scenes 1 and 2: gate, tree, shadows, powder, sun, glitter.** (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. After T91, before T22.)
   Numbers: `reference/start.json`, parts `scene1` and `scene2`. It is all about frames 0 to 49; from frame 50 on nothing changes.
   **Scene 1 (frames 0 to 31)**
