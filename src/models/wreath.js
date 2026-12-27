@@ -57,22 +57,17 @@ function needleGeometry(rng) {
         d2.clone().addScaledVector(p.clone().normalize(), kink).normalize(), 0.4 * L);
       const ml = mid.clone().addScaledVector(p, 0.8), mr = mid.clone().addScaledVector(p, -0.8);
       const rl = C.clone().add(p), rr = C.clone().addScaledVector(p, -1);
-      const tri = [[rl, rr, mr], [rl, mr, ml], [ml, mr, tip]];
-      const shades = [[0.3, 0.3, 1.0], [0.3, 0.3, 1.0], [1.0, 1.0, 1.7]];
-      tri.forEach((t2, ti) => {
-        for (const v of t2) {
-          pos.push(v.x, v.y, v.z);
-          const s = shades[ti][0] === 0.3 ? shades[ti][0] : shades[ti][0];
-          col.push(0, 0, 0);
-        }
-        // foot vertices dark, tip bright
-        for (let q = 0; q < 3; q++) {
-          const f = ti === 2 ? 1.7 : 0.3;
-          col[col.length - 3 + q] = f * bright;
-          col[col.length - 2 + q] = f * bright;
-          col[col.length - 1 + q] = f * bright;
-        }
-      });
+      // per-vertex shade: dark at the foot, light at the middle, x 1.7 at the tip, times the
+      // tuft's brightness (T76: the old code pushed black for every vertex and overwrote only
+      // the last one of each triangle, so the whole shell rendered as a black blob)
+      const tri = [[rl, 0.3, rr, 0.3, mr, 1.0], [rl, 0.3, mr, 1.0, ml, 1.0], [ml, 1.0, mr, 1.0, tip, 1.7]];
+      for (let q = 0; q < 3; q++) {
+        const v = tri[q][0], f0 = tri[q][1], v2 = tri[q][2], f1 = tri[q][3], v3 = tri[q][4], f2 = tri[q][5];
+        pos.push(v.x, v.y, v.z, v2.x, v2.y, v2.z, v3.x, v3.y, v3.z);
+        col.push(f0 * bright, f0 * bright, f0 * bright,
+          f1 * bright, f1 * bright, f1 * bright,
+          f2 * bright, f2 * bright, f2 * bright);
+      }
     }
   }
   const geo = new THREE.BufferGeometry();

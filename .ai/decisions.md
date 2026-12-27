@@ -6802,3 +6802,22 @@ original's sun-lit ball, colour gate 7.1 passes.
 - f456 shows a BLACK RECTANGLE w/ coloured fringes in the sky (upper-right of the house) that is
   NOT a house-child bbox in that region (probe) - isolate first next session (empty makeHouse
   test, then bisect tag/lamps/tile texture).
+
+## s362 (T76 continued)
+- The f456 black box was NOT the house: wreath needleGeometry pushed black vertex colour for 2 of
+  3 vertices of every needle triangle (only the last was overwritten), so the whole needle shell
+  rendered black (the "black rectangle" was the shell's blob at both near and far wreaths; it also
+  covered the wreath name at 333 -> labels x0.00). Fixed with per-vertex factors foot .3 / middle
+  1.0 / tip 1.7 times the tuft brightness.
+- withLabel(group, mesh) RE-PARENTS the mesh into group. house.js and bell.js authored their tag in
+  an inner group (model / band) and passed the root/near, so the tag sank behind the sign / into
+  the body. Fix pattern: withLabel(the inner group, tag) then copy userData.label up the chain
+  (stocking.js already did this).
+- House raise: the task's .085 with our lean .10 and place y 0 read y+1/+15/+8 px at f444/f454/
+  f459; an inner model.position.y = .03 lands all three inside 12 px (compare prints).
+- The s361 session's baseline claim (69/69) was stale: out/check-t76-base.log (s360, pre-swap)
+  passed front/alike/labels; the s361 edits (tracks + house/cuff rewrite) broke them. s362 check
+  at session start: 3 fail (front, alike, labels) - see handoff for the fix list.
+- S13 stocking place [0,0,-38] projects ONTO the far wreath at 455-463 (white cuff board over the
+  ring); keys.json has no stocking/gift/banner boxes in S13, so the track is free to move - left
+  for a later session (visual only, no gate reads it).

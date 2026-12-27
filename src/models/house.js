@@ -99,6 +99,9 @@ export function makeHouse() {
   const upright = new THREE.Group();
   upright.position.set(0, 0, -0.22);
   const model = new THREE.Group();
+  // T76: the raise. The task says .085; with our lean .10 and the S13 place y 0 the measured
+  // boxes read +1/+15/+8 px at f444/f454/f459, so .03 lands them inside 12 px (decisions s362)
+  model.position.y = 0.03;
   lean.add(upright);
   upright.add(model);
   g.add(lean);
@@ -259,5 +262,9 @@ export function makeHouse() {
   lump(-0.25, -D, 0.07, 0.5); lump(0.25, -D, 0.07, 0.5);
   lump(-0.42, D, 0.06, 0.5); lump(0.42, D, 0.06, 0.5);
 
-  return withLabel(g, tag, NAME);
+  // T76 fix: withLabel re-parents the mesh into the group it is given; the tag was authored in
+  // `model` space (the lean/upright chain), so it must ride there or it sinks behind the sign
+  withLabel(model, tag, NAME);
+  g.userData.label = model.userData.label;
+  return g;
 }

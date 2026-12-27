@@ -169,12 +169,14 @@ export function makeBell() {
   // ---- the near (dressed) bell ----
   const gold = new THREE.MeshStandardMaterial({ map: toTexture(goldCanvas()), roughness: 0.85, metalness: 0 });
   gold.userData.fillT = 0.02;
-  const body = new THREE.Mesh(TURNED([
+  // T76 fix: the picture of the surroundings reads top to bottom of the bell, so the gold body
+  // takes its uv from its height (TURNED's own uv left the whole body on the bright band)
+  const body = new THREE.Mesh(uvByHeight(TURNED([
     [0, -.040], [.366, -.018], [.378, -.004], [.390, .025], [.396, .055], [.391, .088],
     [.374, .118], [.346, .146], [.322, .178], [.306, .210], [.284, .250], [.264, .300],
     [.248, .350], [.236, .400], [.222, .450], [.204, .510], [.184, .560], [.150, .610],
     [.105, .642], [.05, .656], [0, .660],
-  ], { sides: 80, rows: 110 }), gold);
+  ], { sides: 80, rows: 110 }), -.040, .660), gold);
   near.add(body);
 
   // the dark ring under the rim
@@ -225,7 +227,8 @@ export function makeBell() {
 
   // two holly leaves leaning .86 to the sides, tips towards the camera, folded along a lighter
   // middle line; one dull berry between them
-  const leafMat = new THREE.MeshStandardMaterial({ color: "#31522b", roughness: 0.7, side: THREE.DoubleSide });
+  // T76: the original's leaves are dark and glossy, not flat mid-green
+  const leafMat = new THREE.MeshStandardMaterial({ color: "#27441f", roughness: 0.45, side: THREE.DoubleSide });
   leafMat.userData.fillT = 0.03;
   const veinMat = new THREE.MeshStandardMaterial({ color: "#4d7a40", roughness: 0.7 });
   for (const s of [-1, 1]) {
@@ -275,7 +278,11 @@ export function makeBell() {
   });
   const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.342, 0.342, 0.165, 48, 1, true, -1.03, 2.06), tagMat);
   band.add(tag);
-  withLabel(near, tag, "#f3e2c0");
+  // T76 fix: withLabel re-parents the mesh into the group it is given; the tag was authored in
+  // `band` space (the band rides at y .325 and tilts), so it must stay there or the name sinks
+  // to the bell's origin inside the body
+  withLabel(band, tag, "#f3e2c0");
+  near.userData.label = band.userData.label;
 
   // the snow ring at the foot, .010 high
   const snow = new THREE.Mesh(new THREE.TorusGeometry(0.372, 0.030, 10, 48),
