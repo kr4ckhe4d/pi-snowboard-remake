@@ -8593,3 +8593,13 @@ original's sun-lit ball, colour gate 7.1 passes.
   done-when frames f108/f112/f116 still show the plume below and behind the board.
 - eval gotcha: window.__film.seek(t) takes SECONDS (f461 = 15.37), a probe that passed 461
   silently landed on S17.
+
+- s446 T97: the brief's crown g formula (.002+.022k+.05k^2) cannot reach the wanted deciles through
+  this pipeline - the con step ((c-.5)*1.02+.5) zeroes post-aces channels below ~.0098 and the
+  formula's max g is .0275 - so the decile table (the acceptance criterion) wins and the shader's g
+  became .002+.045*d^2.5+.05k^2 (d inverted out of k), b .010+.190k, a .098, p 1.7 (p 1.5/1.8 left
+  the lit mid +21..+26 over the reference at f384). The brim's cream needs a gain of 3.2 on k (the
+  brief gives light params for it but no colour formula); b tint .84. Pompom a .34 b .68 (brief's
+  .40/.72 read +8..+12 hot). Lit text = wanted linear / 2.4 because applyGlow multiplies by 1+1.4 g.
+  f384 decile boxes must follow my hat (it reads +20-40 px right of the reference there, per-shot
+  size family) or the compare fakes a +23 fail.
