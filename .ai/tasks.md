@@ -3847,6 +3847,13 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   the bell name glows at f291; house raised .03 (boxes y+1/+15/+8 -> inside 12 px). LEFT: front gate
   S10 332-338, bell gold hue + holly shade, alike house colour cells, the 3x done-when sheets, s16/s17,
   full check not re-run since these edits.
+  NOTE s363 PARTIAL: sits fixed (house foot lumps sunk .02 - the .03 raise had lifted them; check
+  69/69); front/alike/labels PASS now; near bell box inside 12 px (was y-24: bow+holly lowered,
+  cushions taller, snow ring .352, tails behind the sides) and its dress re-read at 3x (gold stops
+  twice darker, engraved rim row painted into the gold canvas, holly 2.5:1 horizontal fan, three
+  red berries, darker band/velvet, dark contact ring); check 69/69 again. LEFT: the wreath f315/
+  321/327, cuff f189/f200 and house f444/454/459 3x sheets looked at and their biggest differences
+  fixed, far bell f345/f366 hue/knob/skirt, s16/s17 fit check, final check + tick.
   - PART 4, HOUSE. W = .557 is the front wall's width, all other numbers in parts of W, y from the snow; the model raised by .085. Walls 1 wide, .85 deep, .66 high, gable to y 1.055, #3e2220, faint MOTTLES. Roof: ridge at y 1.135, eaves at x .632, y .668, slabs 1.08 deep and .055 thick; on the snow of each slope 8 rows of 6 and 5 oval brown tiles (#5b3a34 with a lighter middle #74503f), a white margin all round. Thick round snow #a59cae (fillT .10): a roll of .057 along the front and the back edge, .052 on the ridge, .047 along the eaves, slightly wavy.
     Front, on the wall: under the front snow a gingerbread board #4a2822 from .02 to .108 below the roof's line, its lower edge in 6 scallops of .030 a side; below it a thin wavy icing line #b8a8a4. Arched gable window .150 x .165 at y .705. Sign #30040f .995 x .205 at y .508, name .895 wide, #f3dfc0; wavy icing lines at y .620 and .398, below them 10 tiny warm lamps at y .362. Two windows .172 x .205 at x -.33 and .335, y .205, frames #b4a8ac with a cross, panes warm (#a88458, glowing #c89a58 x .62), a snowy sill and a snowy cap. Door .215 x .345 #26120f with a middle line, posts at x -.125 and .125, a small porch gable, half width .172, top at y .372, under a round roll of snow of .0265; on the door a green wreath .052 with a red bow; two steps .285 and .315 wide.
     Chimney .195 wide, .20 deep at x -.305 up to y 1.17, brick #4e1e1a with 5 dark lines, on it a cap of snow .235 x .085 with a hollow in the middle and four drips in front. Snow lumps along the foot of all four walls, flat (.5 to .7), radius .070, higher at the corners, none in front of the door.

@@ -6821,3 +6821,26 @@ original's sun-lit ball, colour gate 7.1 passes.
 - S13 stocking place [0,0,-38] projects ONTO the far wreath at 455-463 (white cuff board over the
   ring); keys.json has no stocking/gift/banner boxes in S13, so the track is free to move - left
   for a later session (visual only, no gate reads it).
+
+## s363 (T76 continued)
+- sits failure at 450/454/455/459 fixed by sinking the house foot lumps .01 deeper (-w(0.02)):
+  the .03 raise had lifted their feet to ~1 mm above the root; lumps are sub-snow so the place/size
+  boxes (MEASURE clamps v.y at 0 for close things) and the pixels do not move. All house frames
+  frac 0.0357 >= 0.03. Chosen over lowering the place tracks (would move the rendered house and
+  touch the place line in two shot files).
+- near bell box y-24 diagnosed as a TALL bell (bottoms matched the original at 783/741/716; the
+  top was 44-49 px high), so the fix is in the model dress, not the place track: bow .722->.655
+  with taller cushions, holly lowered and made a 2.5:1 horizontal fan, snow ring .372->.352 (it
+  set the box width), tails behind the sides (the original's gold front is plain at 273-291).
+  Box now dx0/dy-3 .. dx-1/dy-7, size x1.07-1.10, inside the done-when 12 px.
+- gold picture stops rescaled twice against row medians down the bell column (ref 126,96,63 body /
+  162,144,115 rim vs our 214,193,136): final stops ~x0.6 of the task's with the light end moved to
+  the canvas bottom (flipY: canvas top = v1 = head; the original's brightest zone is the rim).
+  Render now ~ (180,145,100) vs target (160,120,90) - one step light left, accepted as residual.
+- engraved rim row: painted into the gold canvas at y 207-233 instead of a cylinder mesh (a
+  cylinder at body radius hid inside the surface, .400+ stepped the silhouette).
+- hollyLeaf(0.260, 0.085): at the task's .240 x .125 half width the leaf is wider than the
+  reference's long narrow leaves and its zigzag WIDTH edges read as a spiky crown at 3x.
+- check 69/69 after the sits fix (out/check-t76-s363-sits.log) and after the bell work
+  (out/check-t76-s363-bell.log). T76 stays [~]: wreath/cuff/house 3x sheets, far bell f345/f366,
+  s16/s17 fit check remain.

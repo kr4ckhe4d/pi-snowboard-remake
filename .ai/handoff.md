@@ -1,78 +1,83 @@
 # Handoff
 
-## Current state (session 362 end)
+## Current state (session 363 end)
 
-**T76 is [~] PARTIAL.** Session-start check (out/check-t76-s362-base.log) FAILED 3 of 69
-(front, alike, labels) — the s361 session's baseline claim of 69/69 was STALE (out/check-t76-base.log
-is pre-s360-swap). What landed THIS session (committed a88d253):
+**T76 is [~] PARTIAL.** Session start: check FAILED 1 of 69 (`sits`: house 450/454/455/459 at 3%
+vs the >=3% floor) — front/alike/labels had been FIXED by s362's wreath-needle + tag re-parent
+work and now PASS. What landed THIS session (commits 3b8de74, 1a2741b):
 
-- **src/models/wreath.js**: needleGeometry vertex colours were broken — every needle triangle pushed
-  black for 2 of its 3 vertices (only the last was overwritten), so the whole needle shell rendered
-  as a black blob. THAT was the f456 "black box in sky" (far wreath, S13) and also the near wreath's
-  occluder at S10 332-338 and the cover of the wreath name at 333 (labels x0.00). Fixed: per-vertex
-  factors foot 0.3 / middle 1.0 / tip 1.7 times the tuft brightness. Verified: still f456 shows the
-  far wreath as a green ring with band; still f333 shows needles + glowing name.
-- **src/models/house.js**: (a) withLabel(g, tag) RE-PARENTED the tag from `model` to the root, so
-  the name sank behind the leaned sign — now withLabel(model, tag) + g.userData.label =
-  model.userData.label; compare f459 reads "lit label of house: readable, x0.97". (b) inner
-  model.position.y = 0.03 raise (the task's .085 with our lean read y+1/+15/+8 px at
-  f444/f454/f459; .03 lands all three inside 12 px).
-- **src/models/bell.js**: (a) same withLabel re-parent bug — the name cylinder was authored in
-  `band` space but passed to `near`, dropping it inside the body (plain band, labels x0.20);
-  now withLabel(band, tag) + near.userData.label = band.userData.label; still f291 shows the
-  glowing "Qwen3.8-27B" on the band. (b) gold body now uvByHeight(-.040, .660) so the painted
-  picture reads top-to-bottom (TURNED's own uv left the body on the bright band). (c) holly
-  leafMat #31522b->#27441f, roughness .7->.45 (the render still reads brighter/greener than the
-  original's dark glossy leaves — NOT verified, next session's eyes).
-- .ai/decisions.md has the s362 block.
+- **src/models/house.js**: foot snow lumps sunk from `-w(0.01)` to `-w(0.02)`. The s362 `.03`
+  raise had lifted the lumps' feet to ~1 mm above the root origin and `sits` (>= 3% of the house
+  height under y 0) failed at four frames. Sunk lumps are hidden under the snow and the place/size
+  boxes CLAMP v.y at 0 for house (MEASURE in tools/film.mjs), so neither moves. All house frames
+  now frac 0.0357. Check 69/69 (out/check-t76-s363-sits.log).
+- **src/models/bell.js** (near bell), done-when box + look at f273/f282/f291:
+  - BOX was y-24 px / size x1.11-1.13 (bell TALLER than the original, not floating: bottoms
+    matched at 783/741/716). Fixed by lowering/shrinking the dress, not the track: bow y .722 ->
+    .655 with taller plumper cushions (0.185 x 0.195, rot z s*0.05), knot .038, holly grp y .740
+    with 2.5:1 leaves, snow ring radius .372 -> .352 (it set the box WIDTH), tails moved BEHIND
+    the sides (z -.02..-.12, x .05-.23, width .19) because the original's gold front between bow
+    and band is PLAIN at 273/282/291. Now dx0/dy-3, dx1/dy-6, dx-1/dy-7, size x1.07-1.10 — inside
+    12 px. (track y stays 0 per the task's places.)
+  - LOOK: gold picture stops rescaled twice (task's stops rendered body (214,193,136) vs the
+    original's (126,96,63)); final stops #82706a/#8c7a76/#9a867c/#887266/#5c4a3e/#7a6456/#6c5648/
+    #40342c — render now ~ (180,145,100) vs target (160,120,90), closer but one step light still.
+    NOTE the flipY: canvas top = v1 = bell HEAD, so the original's BRIGHTEST zone (rim flare,
+    v near 0) is the canvas BOTTOM stop. Engraved rim row of little bells painted INTO the gold
+    canvas at canvas y 207-233 (rim v .09-.19) — a separate cylinder hid inside the body and a
+    protruding one stepped the silhouette. Band #33021a / edges #4d1426 / velvet #260112 (one step
+    darker; were rendering (140,35,55) and (92,4,26) vs original (97,10,22) and (70,5,14)).
+    Holly leaves: hollyLeaf(0.260, 0.085) — at (0.200,0.125) the leaf was a stubby panel whose
+    zigzag WIDTH edges read as a spiky crown; grp rotation (-0.12, 0, -s*1.50) lays them as a
+    near-horizontal fan behind the bow; three red berries (.016, #8a0f22) at the knot replaced one
+    pale olive ball. Foot snow ring darkened to #6f6068 (original's foot is a dark wet contact
+    ring (76,53,55), ours read as bright snow).
+  - End check 69/69 (out/check-t76-s363-bell.log). Labels bell readable x1.87 at 291.
 
-## Still failing at session start (must fix before T76 can be ticked)
+## Still open in T76 (must finish before it can be ticked)
 
-1. **front** (S10 332 334 336 338, "at 338 wreath hides 35% of him"): the task's wreath place table
-   puts our wreath in front of the rider there where the original has none (original: at 333 the
-   name peeks RIGHT of the rider with the ring BEHIND him; at 336 only a left fragment behind his
-   torso; gone by 339). keys.json has NO wreath box at 330-342 (only the 333 label box
-   [336,583,488,621]), so the s10 wreath place z at 332-345 is free to adjust: push the ring behind
-   the rider's plane (compare our f333/f336 stills in shots/still against reference/frames) until
-   front passes with <=1 frame. The near-wreath needle fix may already have changed the read —
-   re-measure before editing.
-2. **alike**: s362 start read wreath 49.8 (black shell — now fixed, expect pass), beanie 7.5
-   (pre-existing miss, cap 2), house 9.9 (at 459: x25-50% y75-100% #977666 vs #563533 — our lower
-   band reads too light/pink, likely snow lumps/sills where the original has dark wall; and
-   x25-50% y50-75% #99383a vs #83514b — sign too bright/red). Re-run check first: with wreath fixed
-   and the tag+raise landed, house may still miss at 9.9 vs cap 9.5 — then tune the house wall/
-   sign albedo or fill (house.js WALL #3e2220, SIGN #30040f, mat(SIGN, .6)).
-3. **labels**: bell 291 and wreath 333 should now pass (names render); house 459 passes x0.97.
-   Verify with a full check.
+1. **The three other 3x done-when sheets, looked at and the biggest three differences each named
+   and the biggest fixed**: wreath f315/f321/f327 (`compare f315 f321 f327 --zoom wreath --boxes`),
+   cuff f189/f200 (`--zoom stocking`), house f444/f454/f459 (`--zoom house`). House boxes were
+   verified inside 12 px at s362; wreath/stocking boxes NOT yet checked at their frames — probe or
+   read the compare `--boxes` output first.
+2. **Far bell f345/f366** (the plain bronze one): at f345 it reads pale butter-yellow vs the
+   original's warm bronze, its knob is an ORANGE DOT BEADS cluster vs the original's smooth round
+   knob, and its foot skirt is pale vs the original's dark copper ring. Its box at 345 is fine
+   (x-4 y+1). f366 has NO keys box (visual only).
+3. **Bell residuals accepted this session** (not blocking): the head's palmette ornament fan under
+   the bow is missing (original shows it on the dome); band swallowtail wings read as flat arrows
+   at 180 deg; tails still thinner than the original's; gold one step light.
+4. **S16/S17**: do NOT scale the bell sz; compare S16/S17 and fit house/wreath/bell ONLY if a
+   compare shows the boxes off (house.js envelope changed: +.03 raise, sunk lumps, bell dress).
+5. Optional visual residual: S13 stocking place [0,0,-38] projects onto the far wreath at 455-463
+   (white cuff board over the ring); keys has no stocking box in S13 — the track is free to move.
+6. Then the final full check and the tick.
+
+NOTE: a NEW task T79 (commit 48a54f5, "powder clouds and furrows as measured") was added from
+outside the loop after s363's first commit. Read its full text in .ai/tasks.md before taking it;
+it comes AFTER T76.
 
 ## Next step (T76 continued, in this order)
 
-1. Full check (out/check-t76-s362-*.log, timeout 400): see which of front/alike/labels still fail
-   after this session's fixes. Nothing that passed at out/check-t76-base.log may fail.
-2. front gate: adjust s10 wreath place z (and x if needed) at 332-345 so the ring tucks behind the
-   rider like the original (still f332/f336/f338 vs reference/frames); keep the 333 name peeking
-   right (labels gate). Re-run check.
-3. alike house: re-read the cells; tune house.js albedo/fill if still >9.5.
-4. The four done-when 3x sets, looked at and the biggest three differences each fixed and named:
-   bell f273/f282/f291/f345/f366 (at f291 the gold still reads pale butter-yellow vs the original's
-   warm mirror gold median 160,120,90 — the uvByHeight fix landed but the hue was NOT re-measured;
-   holly leaves still too bright/flat; bow loops too rectangular), wreath f315/f321/f327, cuff
-   f189/f200, house f444/f454/f459 (roof tiles read blue-grey in shade vs the original's warm brown;
-   scalloped barge trim missing on our roof edge; door-wreath bow at the bottom, original's at top).
-5. s16/s17: do NOT scale the bell sz; only fit S16/S17 house/wreath/bell if a compare shows the
-   boxes off (house.js envelope changed: +.03 raise, tag, bell uv).
-6. Optional visual residual: S13 stocking place [0,0,-38] projects onto the far wreath at 455-463
-   (white cuff board over the ring). keys has no stocking box in S13 — the track is free to move
-   (original shows the passed stocking far right at ~(605-635, 280-302) at 456).
+1. `node tools/film.mjs compare f315 f321 f327 --zoom wreath --boxes` — open shots/compare/
+   moments-wreath-1.jpg, name the three most visible differences, fix the biggest, re-look.
+   (s362 fixed the needle vertex colours; the wreath's black-shell era is over.)
+2. `compare f189 f200 --zoom stocking --boxes` — same loop for the cuff.
+3. `compare f444 f454 f459 --zoom house --boxes` — same loop for the house; s362's handoff named
+   roof tiles blue-grey in shade vs warm brown, missing scalloped barge trim, door-wreath bow at
+   the bottom instead of the top — verify which remain.
+4. Far bell: bronzeStrip + knob + skirt at f345/f366 (stage view `object bell` does not show the
+   far variant — probe or compare sheets).
+5. S16/S17 compare, then full check (out/check-t76-s363-*.log pattern, timeout 400), tick T76.
 
 ## Carry-forward gotchas (still apply)
 
 - **withLabel(group, mesh) RE-PARENTS the mesh into group.** Authored-in-inner-group tags must be
-  passed the inner group and userData.label copied up (house.js, bell.js fixed this session;
-  stocking.js always did).
+  passed the inner group and userData.label copied up (house.js, bell.js fixed s362; stocking.js
+  always did).
 - **s360: the map-things child reset in main.js (~1787) re-shows every direct child of every object
-  from its init visibility; any new near/far variant pair must set userData.nearFar on both.** The
-  bell/wreath near+far inner groups already do.
+  from its init visibility; any new near/far variant pair must set userData.nearFar on both.**
 - **s360: RIBBON's bulge is real now. Judge bows against the reference, not against old flat strips.**
 - **s359: TURNED's normals include the rib gradient; a rib function must be defined at th - eps and
   per-rib indices wrap modulo n twice, or NaN normals -> black bloom tiles.**
@@ -105,25 +110,34 @@ is pre-s360-swap). What landed THIS session (committed a88d253):
   survives applyShot's per-frame visibility resets; re-seek inside the same eval and read pixels
   from a 2D canvas copy of the WebGL canvas. applyShot RESETS objects[name].visible and the
   near/far children every seek - overrides on those do not stick.**
+- **s363: `sits` measures -a/(b-a) of ALL visible vertices; a raised model must keep its foot lumps
+  sunk. place/size boxes clamp v.y at 0 for the eight close things, so sub-snow geometry is free.**
+- **s363: calibrate px/m before converting a px box error to model units: at f273 the bell runs
+  ~440-500 px/m (bell box 367 px for ~0.73 m), NOT the 281 of a 7 m guess.**
+- **s363: `compare` and `still` take f-PREFIXED frames (`compare f273 ...`); bare 273 is seconds.
+  `still` writes shots/still/NNNN.jpg (three-digit zero pad).**
+- **s363: the stage view (`object bell`) is the fastest way to see a MODEL shape fault; scene rows
+  through the compare crops mislead about which mesh is which.**
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(t,
   {samples:4}); ... })()" --t T` (ALWAYS seek first; t is SECONDS at FPS=30). THREE from
   window.__dbg.THREE; window.__dbg.{scene,camera,film}; F.objects.<name>. Filter visible meshes
-  yourself and skip Sprites.
-- `still fN --samples N` (f-prefix REQUIRED; sheets/still/NNNN.jpg, 720x1280); `compare Sxx` /
-  `compare fN fM --boxes` (sheets in shots/compare/, not in git); `object <name>`; `check`
-  authoritative ~2 min, timeout 400, write out/check-*.log. Reference crops: reference/frames/NNN.jpg
-  (three-digit zero pad).
+  yourself and skip Sprites. NOTE: when projecting points, skip v.z > -cam.near (camera space is
+  NEGATIVE in front) - an inverted test silently returns an empty box.
+- `still fN --samples N` (f-prefix REQUIRED; shots/still/NNNN.jpg, 720x1280); `compare Sxx` /
+  `compare fN fM --boxes` (sheets in shots/compare/, not in git; the sheet file is
+  moments-<zoom>-1.jpg and OVERWRITTEN by the next compare - regenerate before reading);
+  `object <name>`; `check` authoritative ~2 min, timeout 400, write out/check-*.log. Reference
+  crops: reference/frames/NNN.jpg (three-digit zero pad).
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - reference/keys.json is ONE huge line - use python json. shots/ and reference/frames/ NOT in git.
 - Gated box frames for T76 things: bell 264/272 (S09), 273/282/291/300/327/333 (S10 near),
   345/348/351/354/357/360 (S10 far), 534-546+ (S16); wreath 315/321/327 (S10), 426-463 (S12/S13),
   464-477 (S14), 534+ (S16); house 426-459 (S12/S13), 534+ (S16); stocking 186-240 (S07-S09).
-- NEW from outside the loop: **T77** (commit 493c48b) — "the board as measured with the shade at its
-  visible lower edge; corrections to boots, gift, hat, bauble, snowman". Not started; read its full
-  text in .ai/tasks.md before taking it.
+- Keys boxes of the done-when frames: bell 273 [14,416,299,783], 282 [39,440,279,742],
+  291 [118,440,334,719], 345 [669,419,720,492] (clipped right), 366 none.
 
 ## Residuals accepted, not tasks
 
@@ -131,4 +145,6 @@ is pre-s360-swap). What landed THIS session (committed a88d253):
   boot per-shot medians S06/S12 off, S07 186 stocking sweep, S09 far banner ~65 px low, S10 354
   raised arm, S11 361/366 sky top, gift bow loops flatter + card larger, house size (T76 replaces),
   map wreath band, T64 far grains, S15 band/plume, f540 post-tip, f354 rust hem, remake trees denser
-  in S04, bell/wreath things clusters (pre-existing), S13 stocking-over-far-wreath visual overlap.
+  in S04, bell/wreath things clusters (pre-existing), S13 stocking-over-far-wreath visual overlap,
+  bell head palmette ornament missing, bell band wings flat at 180 deg, bell gold one step light,
+  wreath alike 10.5 (at most 10, one of the two allowed misses).
