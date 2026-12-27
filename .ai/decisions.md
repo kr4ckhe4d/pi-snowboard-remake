@@ -8919,3 +8919,8 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   band, no ground/ring/strip boundary. The s460 line above stands. `check` re-run per AGENTS.md step
   4: 69/69 exit 0 (out/check-t85-s464.log). T85 ticked [x]. HEAD moved to 87a13b8 mid-session
   (external add of task T99p, tasks.md only); no code changed since 7d434ad.
+- s465 (T99k done): the four items typed as the task's numbers; the centre grid point of the new
+  pad mapping needed a p>0 guard (0/0 = NaN killed the geometry, caught by the still render's
+  console-error line). Done-when sheets f33/36/41/46/48 + f10/f24 pictures looked at; check 69/69
+  with gate lines identical to baseline. Residuals accepted: the pad ridges read softer/wider than
+  the original's crisp lines (the spec's .09/.05), the sole bars finer than the original's lugs.

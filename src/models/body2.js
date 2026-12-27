@@ -167,7 +167,9 @@ const DECK2 = {
   toRight: [[0.27, [226, 172, 168]], [0.4, [160, 84, 122]]],
   toLeft: [[0.27, [104, 16, 48]], [0.43, [160, 88, 112]]],
   under: [[0.32, [66, 0, 27]], [0.44, [128, 30, 62]]],
-  stripes: { dark: [114, 6, 38], cream: [[0.36, [176, 112, 94]], [0.43, [240, 212, 206]]], darkest: [84, 0, 33] },
+  // T99k: the rim's cream is light tan all round, not white at the nose:
+  // (190,128,98) up to .36 and (222,172,140) from .43 on
+  stripes: { dark: [114, 6, 38], cream: [[0.36, [190, 128, 98]], [0.43, [222, 172, 140]]], darkest: [84, 0, 33] },
   flower: [250, 232, 228],
 };
 const DECK1 = {
@@ -782,7 +784,11 @@ const legMul = s => (s < 0.5 ? 0.84 + 0.16 * ss(0.0, 0.35, s) : 1 - 0.22 * ss(0.
 // outline and cross ridges as bumps of the same mesh; the tilt turns the whole quilt in its plane
 function makePad(P, side, mat) {
   const pad = LEG.pads[side];
-  const [hw, hh] = pad.half;
+  // T99k: the original's pad is a square pulled into a circle's direction. Every grid point lies
+  // on the round shape: with u and v from -1 to 1, m the larger of |u| and |v| and p the 2.6th
+  // root of |u|^2.6 + |v|^2.6, the point sits at u m/p and v m/p times 1.08 of the half sizes
+  const [hw0, hh0] = pad.half;
+  const hw = hw0 * 1.08, hh = hh0 * 1.08;
   const g = new THREE.Group();
   const N = 56, pos = [], mul = [], idx = [];
   const r0 = profR(P, pad.height);
@@ -793,33 +799,34 @@ function makePad(P, side, mat) {
   for (let i = 0; i <= N; i++) {
     for (let j = 0; j <= N; j++) {
       const u = (i / N) * 2 - 1, v = (j / N) * 2 - 1;
-      const px = hw * se(u), py = hh * se(v);
-      const edge = Math.max(Math.abs(u), Math.abs(v));
-      const ring = ss(0.78, 0.9, edge) * (1 - ss(0.96, 1.0, edge));
+      const m = Math.max(Math.abs(u), Math.abs(v));
+      const p = (Math.abs(u) ** 2.6 + Math.abs(v) ** 2.6) ** (1 / 2.6);
+      const s = p > 0 ? m / p : 0; // the centre grid point is 0/0 without this guard
+      const px = hw * u * s, py = hh * v * s;
+      // T99k: the seam is a thin line near the edge - in from .86 to .92 of m and out from
+      // .95 to 1, 22 % darker; the cross ridges run over the whole width but fade out from
+      // .72 to .88 of m
+      const seam = ss(0.86, 0.92, m) * (1 - ss(0.95, 1.0, m));
+      const rf = 1 - ss(0.72, 0.88, m);
       // the pad's own frame turned by the tilt, then back to the leg frame for the warp
       const xf = px * ct - py * st, yf = px * st + py * ct;
       // the base sits above the cloth's fold peaks (0.0026) so the panel never sinks in
       let z = Math.sqrt(Math.max(r0 * r0 - xf * xf, 1e-6)) + 0.0036
-        + 0.0012 * Math.sqrt(Math.max(0, 1 - u * u * 0.8 - v * v * 0.8)) - 0.0008 * ring;
-      // the cross ridges: bumps across the pad (py), fading at its sides (px)
-      const xt = 1 - ss(0.6, 0.76, Math.abs(px) / hw);
+        + 0.0012 * Math.sqrt(Math.max(0, 1 - u * u * 0.8 - v * v * 0.8));
+      // the cross ridges: bumps across the pad (py), fading at the rim (rf)
+      let crest = 0;
       for (const ry of rows) {
         const dy = (py - ry) / 0.0045;
-        if (dy * dy < 9) z += 0.0018 * Math.exp(-dy * dy) * xt;
+        if (dy * dy < 9) z += 0.0018 * Math.exp(-dy * dy) * rf;
+        crest = Math.max(crest, Math.exp(-dy * dy));
       }
       pos.push(xf, yf, z);
       // s418: the original's quilt reads as a LIT pad - bright crests, dark valleys between the
       // ridges, a darker stitched border. Unlit paint has no AO, so the contrast lives in aMul:
-      // per-vertex mul from the ridge height field (warm cream crests ~1.04, valleys ~0.80),
-      // the ring pressed a shade darker, the outside of the pad the cloth itself
-      let crest = 0;
-      for (const ry of rows) {
-        const dy = (py - ry) / 0.0045;
-        crest = Math.max(crest, Math.exp(-dy * dy));
-      }
-      const inPanel = 1 - ss(0.78, 0.9, edge);
-      const quilt = 0.90 + 0.14 * crest - 0.10 * (1 - crest);
-      const mm0 = (1 - 0.18 * ring) * (1 - inPanel + inPanel * quilt);
+      // the brightness is .94 plus .09 on a crest minus .05 in a valley, the seam 22 % darker
+      const crestF = crest * rf;
+      const quilt = 0.94 + 0.09 * crestF - 0.05 * (1 - crestF);
+      const mm0 = quilt * (1 - 0.22 * seam);
       mul.push(mm0 * 1.04, mm0, mm0 * 0.96);
     }
   }
@@ -961,10 +968,14 @@ export function makeBoot2(scene1, side) {
     const y = rowsY[i];
     for (let j = 0; j < NR; j++) {
       const th = (j / NR) * Math.PI * 2;
-      const notch = y <= S.notchHeight && (Math.floor((j / NR) * S.notches * 2) % 2 === 0) ? -0.0035 : 0;
+      const isNotch = y <= S.notchHeight && (Math.floor((j / NR) * S.notches * 2) % 2 === 0);
+      const notch = isNotch ? -0.0035 : 0;
       const [x, z] = csPt(S.half[0] + notch, S.half[1] + notch, S.middleForward, th);
       sp.push(x, y, z);
-      sm.push(y < 0.004 ? 0.8 : 1, y < 0.004 ? 0.8 : 1, y < 0.004 ? 0.8 : 1);
+      // T99k: the notches are cut AND dark - .45 of the sole's brightness, so the grooves read
+      // as dark upright bars in the lower half
+      const mv = isNotch ? 0.45 : (y < 0.004 ? 0.8 : 1);
+      sm.push(mv, mv, mv);
     }
   }
   for (let i = 0; i < rowsY.length - 1; i++) for (let j = 0; j < NR; j++) {
