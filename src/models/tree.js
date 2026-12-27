@@ -570,31 +570,73 @@ export function treeGeometry(variant, lightsOut = false, skirt = 1, opt = null) 
   return out;
 }
 
-// ---- T89: the tree under heavy snow (the task's model, the right of scenes 14 and 15): six
-// tiers of broad flat snow pads side by side out to the ends of the branches (height above the
-// foot, radius: .17 .50 | .36 .46 | .54 .405 | .71 .34 | .86 .275 | 1.00 .215), a fringe of
-// olive needles (#7f8a58, the inside dark #2c3320) hanging below every pad all round, and the
-// whole upper half (1.04 to 2.02) ONE smooth slightly wavy white cone of snow, 0.1075 in radius
-// at its foot, with no needles. ONE red ball, no lamps. Parts: fir = the olive fringe (vertex
-// colours), firIn = the dark inside, snow = the pads and the cone, bauble = one ball, wood =
-// the stub and the ball's cap, light = EMPTY (the instancing loop skips it). Seeded.
+// ---- T99c: the tree under heavy snow (the task's measured numbers, the right of scenes 14 and
+// 15): six tiers (heights h and radii r kept) of GREEN fir - 7000 r needle triangles a tier,
+// rooted over the whole disc and aimed out and down, dark inside and light at the rim - with
+// five lumpy snow cushions lying on each tier (an ellipsoid plus 1-3 smaller lumps beside it)
+// and 3000 needles at the foot so no sky shows under the lowest branches. The narrow top
+// (1.02 to 2.02) is ONE white lumpy cone with 420 short needles on one side of its lower 70 %.
+// ONE red ball at the full radius of the second tier. Parts: fir = the needles (vertex colours),
+// firIn = the dark inside (skirt to -0.06 at radius .40), snow = the cushions and the top cone,
+// bauble = one ball, wood = the stub and the ball's cap, light = EMPTY (instancing skips it).
+// Seeded.
 const LADEN_TIERS = [[0.17, 0.50], [0.36, 0.46], [0.54, 0.405], [0.71, 0.34], [0.86, 0.275], [1.00, 0.215]];
 export function ladenTreeGeometry(variant = 0) {
   const key = `laden|${variant}`;
   if (GEO_CACHE.has(key)) return GEO_CACHE.get(key);
   const rng = makeRng(variant ? 557 : 553);
   const parts = { wood: [], fir: [], firIn: [], snow: [], bauble: [], light: [] };
-  const TAU = Math.PI * 2;
+  const TAU = Math.PI * 2, DEG = Math.PI / 180;
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3();
   const put = (part, geo, x, y, z, sx, sy, sz) => {
     M.compose(V.set(x, y, z), Q.identity(), S.set(sx, sy, sz));
     geo.applyMatrix4(M);
     pushParts(parts[part], geo);
   };
+  // a snow ellipsoid with the painted shade (dark underneath, pale on top), long axis on x
+  const cushion = (hl, hh, hw, rot) => {
+    const g = new THREE.SphereGeometry(1, 12, 8);
+    const p = g.getAttribute("position");
+    const v = new THREE.Vector3();
+    const col = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i);
+      const c = mix3([0.55, 0.53, 0.58], [0.98, 0.95, 0.95], sstep(-0.5, 0.65, v.y));
+      col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2];
+    }
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    g.computeVertexNormals();
+    E.set(0, rot, 0);
+    Q.setFromEuler(E);
+    M.compose(V.set(0, 0, 0), Q, S.set(hl, hh, hw));
+    g.applyMatrix4(M);
+    return g;
+  };
+  // one needle triangle: root edge 2*hw wide across the aim, tip along the aim; the normal is
+  // .83 up and .55 outward
+  const NP = [], NC = [], NN = [];
+  const addNeedle = (px, py, pz, aa, el, len, hw, c0, c1) => {
+    const ca = Math.cos(aa), sa = Math.sin(aa);
+    const wx = -sa * hw, wz = ca * hw;
+    const dx = ca * Math.cos(el), dy = Math.sin(el), dz = sa * Math.cos(el);
+    NP.push(px - wx, py, pz - wz, px + wx, py, pz + wz, px + dx * len, py + dy * len, pz + dz * len);
+    NC.push(c0, c0, c0, c0, c0, c0, c1, c1, c1);
+    const nx = ca * 0.55, nz = sa * 0.55;
+    const nl = Math.hypot(nx, 0.83, nz);
+    for (let q = 0; q < 3; q++) NN.push(nx / nl, 0.83 / nl, nz / nl);
+  };
+  const flushFir = () => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(NP), 3));
+    g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(NC), 3));
+    g.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(NN), 3));
+    pushParts(parts.fir, g);
+    NP.length = 0; NC.length = 0; NN.length = 0;
+  };
 
   // the wood stub
   put("wood", new THREE.CylinderGeometry(0.05, 0.09, 0.42, 8), 0, 0.2, 0, 1, 1, 1);
-  // s402: a base pillow over the stub - the original's laden trees reach the snow with no bare
+  // a base pillow over the stub - the original's laden trees reach the snow with no bare
   // trunk showing at the foot (the stub read as three orange stumps at f484)
   {
     const g = new THREE.SphereGeometry(1, 12, 8);
@@ -611,96 +653,87 @@ export function ladenTreeGeometry(variant = 0) {
     put("snow", g, 0, 0.07, 0, 0.30, 0.14, 0.30);
   }
 
-  // the dark inside: a closed cone from the foot to just under the snow cone, so nothing shines
-  // through between the pads
+  // the dark inside: a closed cone whose skirt starts at height -0.06 with radius 0.40 (no sky
+  // under the lowest branches) and follows its old line only from 0.25 up
   {
-    const pts = [];
-    for (let i = 0; i <= 10; i++) {
-      const t = i / 10;
-      const y = 0.05 + 1.03 * t;
-      const r = lerp(0.24, 0.02, Math.pow(t, 0.9)) * (1 + 0.08 * Math.sin(t * 9 + variant * 2));
-      pts.push(new THREE.Vector2(Math.max(0.004, r), y));
+    const oldR = (y) => {
+      const t = (y - 0.05) / 1.03;
+      return Math.max(0.004, lerp(0.24, 0.02, Math.pow(Math.max(0, t), 0.9)) * (1 + 0.08 * Math.sin(t * 9 + variant * 2)));
+    };
+    const pts = [new THREE.Vector2(0.40, -0.06), new THREE.Vector2(oldR(0.25), 0.25)];
+    for (let i = 1; i <= 10; i++) {
+      const y = 0.25 + (1.08 - 0.25) * i / 10;
+      pts.push(new THREE.Vector2(oldR(y), y));
     }
     const g = new THREE.LatheGeometry(pts, 18);
     g.computeVertexNormals();
     pushParts(parts.firIn, g);
   }
 
-  // the six tiers: every tier wears eight broad flat pads of snow side by side, their outer
-  // edge at the branch end (the tier's radius); the pad's height is 0.5 to 0.75 of its width;
-  // under every pad a fringe of olive needles hangs down all round
+  // the six tiers: five cushions lying on each, uneven round the tree, and 7000 r needles
   for (const [h, r] of LADEN_TIERS) {
-    const NP = 8;
+    const NCU = 5;
+    const sp = TAU / NCU;
     const ph = rng.next() * TAU;
-    const hw = r / 2.8;                      // the pad's half width (s401: wider, the pads
-    // overlapped into one mass instead of reading as separate discs)
-    const rad = r * 0.40;                    // the pad's half length (radially)
-    for (let k = 0; k < NP; k++) {
-      const a = ph + (k / NP) * TAU + rng.range(-0.1, 0.1);
+    for (let k = 0; k < NCU; k++) {
+      const a = ph + k * sp + rng.range(-0.3 * sp, 0.3 * sp);
+      const b = rng.range(0.62, 1.1);
+      const hl = 0.25 * r * b + 0.015, hw = 0.27 * r * b + 0.015, hh = 0.16 * r * b + 0.014;
+      const rc = rng.range(0.66, 0.78) * r;
+      const cy = h + 0.06 + rng.range(-0.025, 0.025);
       const ca = Math.cos(a), sa = Math.sin(a);
-      const rc = r - rad;                    // the outer edge reaches the branch end
-      const hh = (0.55 + 0.25 * rng.next()) * 2 * hw; // the pad's full height
-      const g = new THREE.SphereGeometry(1, 12, 8);
-      const p = g.getAttribute("position");
-      const v = new THREE.Vector3();
-      const col = new Float32Array(p.count * 3);
-      for (let i = 0; i < p.count; i++) {
-        v.fromBufferAttribute(p, i);
-        const c = mix3([0.52, 0.52, 0.58], [0.97, 0.95, 0.96], sstep(-0.5, 0.65, v.y));
-        col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2];
+      put("snow", cushion(hl, hh, hw, -a), ca * rc, cy, sa * rc, 1, 1, 1);
+      // 1-3 smaller lumps beside it, by turns left and right, a little lower
+      const nl = 1 + rng.int(0, 2);
+      for (let j = 0; j < nl; j++) {
+        const f = rng.range(0.5, 0.8);
+        const off = rng.range(0.75, 1.05) * hw * (j % 2 === 0 ? 1 : -1);
+        put("snow", cushion(hl * f, hh * f, hw * f, -a),
+          ca * rc - sa * off, cy - rng.range(0.012, 0.032), sa * rc + ca * off, 1, 1, 1);
       }
-      g.setAttribute("color", new THREE.BufferAttribute(col, 3));
-      g.computeVertexNormals();
-      E.set(0, -a, 0);
-      Q.setFromEuler(E);
-      M.compose(V.set(0, 0, 0), Q, S.set(rad, hh / 2, hw));
-      g.applyMatrix4(M);
-      put("snow", g, ca * rc, h + 0.02 + rng.range(-0.015, 0.02), sa * rc, 1, 1, 1);
     }
-    // the fringe: needles rooted under the pad's rim, looking out and down
-    const nn = Math.round(520 * r);
-    const npos = [], ncol = [], nnor = [];
+    const nn = Math.round(7000 * r);
     for (let j = 0; j < nn; j++) {
+      const u = rng.range(0.05, 0.92);
+      const d = r * Math.sqrt(u);
       const aa = rng.next() * TAU;
-      // s402: the fringe must EMERGE BELOW the pad rim: rooted at tier height (inside the pad
-      // body) and aimed steeply down with length past the pad's underside, so every tier shows
-      // an olive line under it (s401's shallow fringe hid inside the pads)
-      const rr = r * rng.range(0.30, 0.85);
-      const ry = h - rng.range(0.0, 0.05);
-      const az = aa + rng.range(-0.35, 0.35);
-      const el = (-30 - 45 * Math.pow(rng.next(), 1.2)) * Math.PI / 180;
-      const len = rng.range(0.10, 0.17) * (0.55 + r);
-      const kk = rng.range(0.85, 1.15);
-      const px = Math.cos(aa) * rr, pz = Math.sin(aa) * rr;
-      const wx = -Math.sin(az) * 0.010, wz = Math.cos(az) * 0.010;
-      const dx = Math.cos(az) * Math.cos(el), dy = Math.sin(el), dz = Math.sin(az) * Math.cos(el);
-      npos.push(px - wx, ry, pz - wz, px + wx, ry, pz + wz, px + dx * len, ry + dy * len, pz + dz * len);
-      ncol.push(0.42 * kk, 0.42 * kk, 0.42 * kk, 0.42 * kk, 0.42 * kk, 0.42 * kk, 1.25 * kk, 1.25 * kk, 1.25 * kk);
-      const nx = 0.34 * Math.cos(az), nz = 0.34 * Math.sin(az);
-      const nl = Math.hypot(nx, 0.94, nz);
-      for (let q = 0; q < 3; q++) nnor.push(nx / nl, 0.94 / nl, nz / nl);
+      // s451: rooted at the task's h+.055 the near-flat needles run out through the cushion's
+      // own face and strand it (the cushions read small); rooted at the cushion's LOWER edge
+      // (h-.02) the fringe hangs below the ring, the faces stay white and the skirt reads as
+      // the original's (frame 90, f488)
+      const ry = h + 0.005 - 0.10 * u + rng.range(-0.035, 0.035);
+      const az = aa + rng.range(-0.5, 0.5);
+      const el = -(8 + 50 * Math.pow(rng.next(), 1.3)) * DEG;
+      const len = rng.range(0.09, 0.16) * (0.55 + r);
+      const kk = rng.range(0.75, 1.25);
+      const sh = 0.30 + 0.70 * u;
+      addNeedle(Math.cos(aa) * d, ry, Math.sin(aa) * d, az, el, len, 0.009, 0.16 * kk * sh, kk * sh);
     }
-    const ng = new THREE.BufferGeometry();
-    ng.setAttribute("position", new THREE.BufferAttribute(new Float32Array(npos), 3));
-    ng.setAttribute("color", new THREE.BufferAttribute(new Float32Array(ncol), 3));
-    ng.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(nnor), 3));
-    pushParts(parts.fir, ng);
+    flushFir();
   }
 
-  // the upper half: one smooth slightly wavy white cone from 1.04 to 2.02, no needles
+  // the foot: 3000 more needles so no sky shows under the lowest branches
+  for (let j = 0; j < 3000; j++) {
+    const d = 0.46 * Math.sqrt(rng.range(0.3, 1));
+    const aa = rng.next() * TAU;
+    const ry = rng.range(0.05, 0.13);
+    const az = aa + rng.range(-0.3, 0.3);
+    const el = -(25 + 50 * rng.next()) * DEG;
+    const br = rng.range(0.35, 0.8);
+    addNeedle(Math.cos(aa) * d, ry, Math.sin(aa) * d, az, el, rng.range(0.10, 0.17), 0.010, br, br);
+  }
+  flushFir();
+
+  // the top, from 1.02 to 2.02: one lightly lumpy white cone (7 % in rings, 10 % round it)
   {
     const pts = [];
     const N = 16;
     for (let i = 0; i <= N; i++) {
-      const y = 1.04 + 0.98 * i / N;
-      const u = (2.02 - y) / 0.98;
-      // s401: the cone's foot is as wide as the top tier (0.215 as RADIUS, as the original's cap
-      // reads): 0.1075 gave a needle spike above the pads
-      const r = (0.015 + 0.225 * Math.pow(u, 0.85)) * (1 + 0.05 * Math.sin(y * 8.5 + variant * 2.3));
-      pts.push(new THREE.Vector2(Math.max(0.003, r), y));
+      const y = 1.02 + i / N;
+      const u = 2.02 - y;
+      pts.push(new THREE.Vector2(Math.max(0.003, 0.012 + 0.165 * Math.pow(u, 0.95)), y));
     }
     const g = new THREE.LatheGeometry(pts, 22);
-    // a little wave round the cone as well
     const p = g.getAttribute("position");
     const v = new THREE.Vector3();
     for (let i = 0; i < p.count; i++) {
@@ -708,25 +741,42 @@ export function ladenTreeGeometry(variant = 0) {
       const r = Math.hypot(v.x, v.z);
       if (r > 1e-5) {
         const ang = Math.atan2(v.z, v.x);
-        const rr = r * (1 + 0.045 * Math.sin(ang * 5 + v.y * 3.1 + variant));
+        const rr = r * (1 + 0.07 * Math.sin(v.y * 9.0 + variant * 2.3) + 0.10 * Math.sin(ang * 5 + v.y * 3.1 + variant));
         v.x *= rr / r; v.z *= rr / r;
         p.setXYZ(i, v.x, v.y, v.z);
       }
     }
     g.computeVertexNormals();
     const col = new Float32Array(p.count * 3);
-    for (let i = 0; i < p.count; i++) { col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = 0.9; }
+    for (let i = 0; i < p.count; i++) { col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = 0.93; }
     g.setAttribute("color", new THREE.BufferAttribute(col, 3));
     pushParts(parts.snow, g);
   }
 
-  // ONE red ball on the second tier, and its cap
+  // 420 short needles on one side of the top's lower 70 percent
+  {
+    // s451: the task's one-sided needles read as green speckles on the white cone when the side
+    // faces the camera; the original's top is clean at f488-f510, so the side faces away from the
+    // S14/S15 cameras (they look from the +x/+z quadrant) and the needles stay a dark fir
+    const a0 = Math.PI + Math.PI / 4 + variant * 0.5;
+    for (let j = 0; j < 420; j++) {
+      const y = 1.02 + 0.7 * rng.next();
+      const rr = (0.012 + 0.165 * Math.pow(2.02 - y, 0.95)) * 0.9;
+      const a = a0 + rng.range(-1.1, 1.1);
+      const el = -(35 + 30 * rng.next()) * DEG;
+      const kk = rng.range(0.75, 1.25);
+      addNeedle(Math.cos(a) * rr, y, Math.sin(a) * rr, a, el, rng.range(0.05, 0.085), 0.007, 0.35 * kk, 0.6 * kk);
+    }
+    flushFir();
+  }
+
+  // ONE red ball at the full radius of the second tier, hanging in front of the needles
   {
     const a = 0.9 + variant * 1.7;
     const r = LADEN_TIERS[1][1];
-    const bx = Math.cos(a) * r * 0.72, bz = Math.sin(a) * r * 0.72, by = LADEN_TIERS[1][0] + 0.09;
-    put("bauble", new THREE.SphereGeometry(1, 14, 10), bx, by, bz, 0.055, 0.055, 0.055);
-    put("wood", new THREE.CylinderGeometry(0.013, 0.016, 0.02, 8), bx, by + 0.055, bz, 1, 1, 1);
+    const bx = Math.cos(a) * r, bz = Math.sin(a) * r, by = LADEN_TIERS[1][0] + 0.03;
+    put("bauble", new THREE.SphereGeometry(1, 14, 10), bx, by, bz, 0.046, 0.046, 0.046);
+    put("wood", new THREE.CylinderGeometry(0.011, 0.014, 0.018, 8), bx, by + 0.046, bz, 1, 1, 1);
   }
 
   const out = {};
@@ -850,15 +900,15 @@ export function lookMaterials(look) {
     };
     mats.fir.userData.fillT = 0.035; mats.fir.userData.noCut = true; mats.fir.userData.fillCol = "#5c625a";
   } else if (look === "laden") {
-    // T89: the tree under heavy snow (ladenTreeGeometry): the olive fringe, the dark inside,
-    // the white pads and cone
+    // T99c: the tree under heavy snow (ladenTreeGeometry): the green needles, the dark inside,
+    // the white cushions and top; the task's fir #5b6a44 with only a whisper of shade fill
     mats = {
-      wood: std("#6a4630", 0.95), fir: std("#7f8a58", 0.95),
+      wood: std("#6a4630", 0.95), fir: std("#5b6a44", 0.95),
       firIn: new THREE.MeshBasicMaterial({ color: "#2c3320" }),
       snow: std("#c6cace", 0.85), bauble: std("#46001e", 0.30),
       light: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 0.95) }),
     };
-    mats.fir.userData.fillT = 0.035; mats.fir.userData.noCut = true; mats.fir.userData.fillCol = "#5c625a";
+    mats.fir.userData.fillT = 0.012; mats.fir.userData.noCut = true; mats.fir.userData.fillCol = "#5c625a";
   } else {
     mats = {
       wood: std("#6a4630", 0.95), fir: std("#8d918a", 0.95, sprigTex, 0.30),

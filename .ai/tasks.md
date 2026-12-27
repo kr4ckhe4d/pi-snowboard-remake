@@ -4942,7 +4942,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   steps, no hard edges; f396/f405 + one frame of S01-S17 in out/t99b-allsenes.jpg as before.
   check 69/69 exit 0 (out/check-t99b-s450.log): shade 1/15 miss (S05, as at baseline), colour
   4.7 -> 4.6, steady/forest/labels identical; baseline out/check-t99b-base.log 69/69.
-- [ ] **T99c The trees under heavy snow on the right of scenes 14 and 15.** (added from outside the loop by Claude, 27 December; measured in the original and tried out, all 69 checks passed. Words and numbers only: the code is yours. After T99b, before T22.)
+- [x] **T99c The trees under heavy snow on the right of scenes 14 and 15.** (added from outside the loop by Claude, 27 December; measured in the original and tried out, all 69 checks passed. Words and numbers only: the code is yours. After T99b, before T22.)
   In the original (f484 to f510) these are green firs: thick needles on every tier, a few lumpy snow cushions lying on them, only the narrow top is white. In ours the pads are so large that they hide every needle: white discs under a smooth white cone.
   All of it in `ladenTreeGeometry` (src/models/tree.js); the six tiers keep their heights h and radii r:
   1. Cushions: 5 on each tier (was 8), uneven round the tree (each up to .3 of the spacing off its place). Each has its own size factor b, random .62 to 1.1, and is an ellipsoid: half length along the branch .25 r b + .015, half width .27 r b + .015, half height .16 r b + .014; its middle at .66 to .78 of r and at height h + .06 (give or take .025). Beside it 1 to 3 smaller lumps, .5 to .8 of its size, moved sideways round the tree by .75 to 1.05 of its half width, by turns left and right, .012 to .032 lower. Colour from (.55 .53 .58) underneath to (.98 .95 .95) on top.
@@ -4951,6 +4951,23 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   4. The top, from height 1.02 to 2.02: radius .012 + .165 u to the power .95 (u = share of the height counted from the tip, 1 at the bottom), lightly lumpy (7 percent in rings, 10 percent round it), brightness .93. On one side of its lower 70 percent (within 1.1 radians of one direction) 420 short needles, .05 to .085 long, .014 wide, down by 35 to 65 degrees.
   5. Colours of the "laden" look: fir #5b6a44 (was #7f8a58), fillT .012 (was .035). The one red ball: radius .046, at the full radius of the second tier and .03 above its height, so it hangs in front of the needles.
   Done when: sheets of the original above yours, right half of the picture, f484, f488, f491, f494, f500, f510: the same kind of tree, green tiers with lumpy snow, white only at the top, no sky below; in the crop (480,330) to (720,560) of f488 and f491 the green pixels (g above b + 12 and above r - 4) are .25 to .35 of all (original .35 and .30); `check` passes all 69.
+  NOTE session 451 DONE - ladenTreeGeometry rebuilt on the task's five items (5 cushions/tier with
+  b .62-1.1 + 1-3 lumps, 7000 r needles/tier with the brightness law, 3000 foot needles, the foot
+  cone skirt to -0.06 r 0.40, the white top 1.02-2.02 with 7%/10% lumps and 420 side needles,
+  fir #5b6a44 fillT .012, one red ball at the second tier's full radius). Two deviations, both
+  forced by the render and logged in decisions s451: the needle root sits at h+.005-.10(d/r)^2
+  (the task's h+.055 strands the cushions' faces with near-flat needles) and the top's 420 needles
+  face away from the S14/S15 cameras with a dark fir brightness (the original's top is clean at
+  f488-f510). Also fixed a splice bug of mine: the tier loop ran `k < NC` (the needle-colour
+  array) so cushions/tier needles were absent in the first renders - probe the geometry before
+  believing a render. Done-when verified: right-half sheets out/t99c/v6-right.jpg (f484/488/491/
+  494/500/510) read as the same kind of tree, green tiers with lumpy snow, white only at the top,
+  feet on the snow; green share of the (480,330)-(720,560) crops f488 .345 and f491 .256 (window
+  .25-.35, original .354/.303); check 69/69 (out/check-t99c-base.log and -s451.log), forest
+  weakest 0.73 -> 0.87, player 60 fps. Residuals: my green reads a shade darker/more saturated
+  than the original's soft sage and the cushions popcorn-like (the lumps read as separate blobs);
+  at f494/f500 my laden trees read larger/closer than the original's row (per-shot placement
+  family); at f491 the original's trees are defocused while mine are in focus.
 - [ ] **T99d The glowing names: one warm light.** (added from outside the loop by Claude, 27 December; measured and tried out, all 69 checks passed. Words and numbers only. After T99c, before T22.)
   In the original the lit letters are warm white, (255,253,228) in the picture, with a thin golden edge of 1 to 2 pixels. In ours gift and stocking glow bluish white with a wide haze that washes out the card, and the names on the dark grounds and on the hat are too flat and too yellow.
   1. The lit colour given to `withLabel`, in linear light, before applyGlow's factor 1 + 1.4 g: gift and stocking (.92, .74, .31); hat (1.33, .96, .31); house (1.33, .98, .45); bauble, bell, snowman and wreath (1.12, .77, .26). The 2027 gate stays as it is.

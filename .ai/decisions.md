@@ -8706,3 +8706,32 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
 "fix" the multiplier against those numbers.
 (5) check 69/69 at start and end (out/check-t99b-base.log / -s450.log); shade gate 1/15 miss
 (S05, unchanged from baseline), colour 4.7 -> 4.6, steady/forest/labels byte-identical.
+
+## s451 (T99c, the laden trees of S14/S15)
+
+1. The splice bug first: my first version of ladenTreeGeometry kept the tier loop condition as
+   `k < NC` while NC had become the needle-COLOUR array (empty -> 0): the cushions and the tier
+   needles were never generated, and every early reading (.557 green share, "white discs",
+   "buried cushions") was of the firIn cone (#2c3320 passes the green test) plus foot/top
+   needles alone. Fixed to `k < NCU`; from there on the task's own numbers landed close
+   (f488 .389 / f491 .295). LESSON: after splicing a whole function, probe the geometry
+   (eval import + bbox/vertex counts) before believing a render.
+2. Needle root height: the task's h + .055 - .10(d/r)^2 puts mid-disc roots at the cushions' own
+   height, and the near-flat needles (8-58 deg, most flat) then run out through the cushion FACES
+   as green strands (cushions read small) and of the tier above curtain the tier below. Root
+   moved to h + .005 - .10(d/r)^2 +- .035 (the cushion's lower edge): faces stay white, the
+   fringe hangs below its own ring as the original's does (frame 90, f488). This is the one place
+   the render demanded a deviation from the task's law; .005 was tuned between f488 (.345) and
+   f491 (.256), both inside the .25-.35 window.
+3. The top's 420 needles: on the camera-facing side they speckle the white cone, and the
+   original's top is clean at f488-f510 (frames 90/240/560). Their one side now faces away from
+   the S14/S15 cameras (a0 = PI + PI/4 + variant*0.5) and they carry a dark fir brightness
+   (.35/.6 x kk) so even a seen side reads as texture, not speckle.
+4. Everything else is the task's numbers as written: 5 cushions/tier with b .62-1.1, the ellipsoid
+   halves, the middle at .66-.78 r and h+.06, 1-3 lumps beside, 7000 r needles/tier with the
+   brightness law, 3000 foot needles, the foot cone skirt to -0.06 r 0.40, the top 1.02-2.02 with
+   7%/10% lumps and brightness .93, fir #5b6a44 with fillT .012, the one red ball at the full
+   radius of the second tier and .03 above it.
+5. check 69/69 at start (out/check-t99c-base.log) and end (out/check-t99c-s451.log); forest
+   improved (weakest 0.73 -> 0.87), colour worst 11.2 -> 11.1, player 60 fps, everything else
+   byte-identical.
