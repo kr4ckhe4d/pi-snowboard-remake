@@ -7123,3 +7123,21 @@ original's sun-lit ball, colour gate 7.1 passes.
   with the furrows stashed away and with sun.shadow.intensity = 0; a red-factor render proves
   it is not the strip: the strip's hollow turns red, the rectangle does not). Not T79b's; new
   task T83 opened for it.
+
+## s379 (T79b done, T79 parent ticked)
+
+- The dark smudge at (109-136, 692-715) in the remake at f110 is a CLOUD shade puff of the S04
+  behind-the-tail window, not a furrow: a temporary `clouds.group.visible = false` code edit plus
+  `still f110` makes both the smudge and the wide grey wash under the powder vanish while the
+  furrow stays the thin table line at y~725-732 (strength .45, heights 6-8 px). In-page toggles
+  were avoided (stale-buffer gotcha); the edit was reverted and the still re-rendered. Not fixed:
+  a fill change would re-roll all 23 cloud windows against the 11 tuned T79a crops and the spray
+  gate; logged as a residual instead.
+- The parent T79's Done-when names 12 frames no child's Done-when names (f72 f76 f150 f158 f206
+  f246 f261 f291 f294 f332 f338 f357). Rather than tick the parent blind, all 12 were rendered and
+  looked at 3x: same places, no white balls/jets/splinters; the remake's clouds read sparser/
+  patchier than the original's dense plumes at f150 f246 f291 f294 f332 - the same cause as the
+  accepted f285/f328 residual (spray gate's 14-cell budget, 512/514 own 2 of 3 over-budget frames),
+  so the residual list is extended instead of raising cloud gains.
+- f357's furrow top reads SMOOTHER than the original's bumpy top (the other frames read bumpier);
+  both directions are inside the same DoF look call, left as typed.

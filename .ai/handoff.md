@@ -1,62 +1,59 @@
 # Handoff
 
-## Current state (session 378 end)
+## Current state (session 379 end)
 
-**T79b is [~] PARTIAL. `node tools/film.mjs check` = 69/69 exit 0 twice this session
-(out/check-t79b-s378.log before the noise fix, out/check-t79b-s378b.log after it).**
-src/furrows.js is written and wired (main.js: import, `makeFurrows()`, group added, update call
-right after clouds.update in the applyShot effects block; debug handle `window.__furrows`).
-The 8 PART 2 windows are typed as in the task table; band depths measured against the original
-are within 5 Lab L (out/t79/lab.py), so the typed factors and strengths stand unchanged.
-Open after T79b: T79 parent `[~]` (tick when T79b is done), T82, T21, T47, T22, and the NEW T83.
+**T79b is [x] DONE and the parent T79 is [x] DONE (T79a was already [x]). `node tools/film.mjs check`
+= 69/69 exit 0 twice this session: out/check-t79b-s379-base.log (before any change) and
+out/check-t79b-s379-final.log (snow x1.32, soft 3/90, spray 2/20, all PASS).**
+src/furrows.js stands as typed in s378 (8 PART 2 windows, strip meshes at y .006, MultiplyBlending +
+premultipliedAlpha, renderOrder 1, EXT = 1.3 x (1+bumps), 1-2-1-low-passed top noise, 26/18 px end
+fades, 130 px right on the two S09 banks). No code changed this session - only the looks, the task
+ticks and this file. Open after T79: **T82 (first `[ ]`), T21, T47, T83, T22.**
 
-What s378 did (committed):
-1. Baseline check 69/69 first (out/check-t79b-base.log).
-2. **src/furrows.js**: per window one strip mesh, 72 pieces / 73 samples; lower edge = Catmull-Rom
-   through the frame's picture points resampled by arc length (73 samples), heights lerped along
-   it; frames lerped element-wise between the table's frames (cached per table frame); every
-   vertex on the ray of its pixel met with the plane y = .006 (lower at (x, y), upper at
-   (x, y - EXT*h)); EXT = 1.3 x (1 + bumps) per window so m = strength x (1 - smoothstep(.6, 1.3,
-   v/top)) reaches 0 at the mesh's own top everywhere (the typed smoothstep alone leaves
-   .39 x strength at v = top - a second hard edge); the bumpy top lives in the fade, visible edge
-   at aV = top/(1+bumps); end fades smooth01 over 26 px left / 18 px right (130 px right on the
-   two S09 banks); noise = 0.75 x 19 px + 0.25 x 7 px value noise along the arc, one 1-2-1 pass
-   (the unblurred 7 px octave aliased into a sawtooth comb at 4 px sample spacing - f348 at 3x);
-   shader mix(vec3(1), uFactor, m), alpha 1, THREE.MultiplyBlending WITH
-   premultipliedAlpha = true (r187 console-errors without it), DoubleSide, depthTest on,
-   depthWrite off, renderOrder 1 (clouds are 6), frustumCulled false; failed ground hits collapse
-   the column to one point with aEnd 0.
-3. Looked at f110 f118 f172 f252 f258 f267 f334 f344 f348 f458 f467 at 3x (out/t79/c79-*.png)
-   BEFORE the noise fix: places right everywhere, f172/f348 tops too combed; after the fix f172
-   and f348 tops read gentle. f118/f258/f334/f458 read right in place; the S09 banks and the S10
-   hollow/jump sit where the original's sit.
-4. **The hard mauve rectangle at (45-85, 762-777) at f458 is PRE-EXISTING, not the strip**: it is
-   there with furrows.js stashed away, it survives sun.shadow.intensity = 0, and a red-factor
-   render of the S13 window turns the strip's hollow red while leaving the rectangle mauve.
-   Logged as new task T83; left alone this session.
-5. out/t79/lab.py added: Lab L/A/B of boxes in reference/frames vs shots/still (band core + snow
-   below per frame) - the fast depth check for any furrow tuning.
+What s379 did (committed):
+1. Baseline check 69/69 first (out/check-t79b-s379-base.log).
+2. Re-rendered ALL 13 T79b Done-when stills (the ones on disk predated the s378 noise fix) at
+   --samples 8 and looked at every one at 3x with out/t79/cmp79.py (crops: 110 (20,660,300,160),
+   118 (0,680,300,120), 172 (430,760,290,200), 182 (200,750,520,110), 252 (0,620,420,160),
+   258 (0,620,420,160), 267 (0,660,420,100), 334 (0,760,200,200), 344 (0,840,260,140),
+   348 (0,950,350,120), 351 (0,1030,400,140), 458 (0,720,220,100), 467 (0,710,180,90)):
+   one sharp lower edge, soft bumpy top, in the same places everywhere. f182 and f351 were never
+   looked at before s379; both read right (f351's top is scalloped like f348's = accepted family).
+3. **The f110 dark smudge at (109-136, 692-715) is a CLOUD shade puff, not a furrow**: a temporary
+   `clouds.group.visible = false` code edit + `still f110` makes the smudge and the wide grey wash
+   under the powder vanish while the furrow stays the thin table line at y~725-732 (strength .45,
+   heights 6-8 px, exactly what the table types). Edit reverted, still re-rendered, tree clean.
+   Not fixed: any fill change re-rolls all 23 cloud windows against the 11 tuned T79a crops and the
+   spray gate; logged as a residual.
+4. Looked at the 12 parent-T79-only frames no child named (f72 f76 f150 f158 f206 f246 f261 f291
+   f294 f332 f338 f357, crops in out/t79/c79-*.png): clouds and furrows sit where the original's
+   sit, no white balls/jets/splinters anywhere; the remake reads sparser/patchier than the
+   original's dense plumes at f150 f246 f291 f294 f332 (accepted spray-gate density residual,
+   extended); f338's furrow band is tighter than the original's broader wash; f357's top reads
+   SMOOTHER than the original's bumpy top (the other way round; same DoF look call).
+5. Final check 69/69 exit 0. Ticked T79b [x] and T79 [x]; decisions appended in .ai/decisions.md.
 
 ## Next step (next session)
 
-**Finish T79b**: look at the Done-when frames after the noise fix. Looked at BEFORE it: f110
-f118 f252 f258 f267 f334 f344 f458 (all read right in place; f172 f348 tops were combed, fixed).
-Looked at AFTER it: f172 f348 only (tops now gentle). So next: f110 f118 f182 f252 f258 f267
-f334 f344 f351 f458 f467 (f182 f351 f467 were never looked at at all) with `node tools/film.mjs still fN --samples 8` then
-`python3 out/t79/cmp79.py <frame> <x> <y> <w> <h>` (crops used: 110 (20,660,300,160), 118
-(0,680,300,120), 172 (430,760,290,200), 258 (0,620,420,160), 267 (0,660,420,100), 334
-(0,760,200,200), 348 (0,950,350,120), 458 (0,720,220,100), 467 (0,710,180,90)). If a top still
-reads combed or a band too dark, the levers are the noise weights/blur in furrows.js and the
-per-window factor/strength - never loosen a gate. Then run `node tools/film.mjs check` (must stay
-69/69, `snow` and `soft` among them), tick T79b [x] AND parent T79 [x] in .ai/tasks.md, and note
-the residuals in the handoff. If instead something regressed, thin the factor first.
+**No partial tasks remain. Take T82** (first `[ ]` in .ai/tasks.md: the near bell as polished gold
+with an equirectangular environment picture, the wreath's name band in front, the stocking's cuff,
+the far bell's upside-down strip) - it is big; split it if it does not fit one session (T82a/b).
+T83 (the pre-existing hard mauve rectangle at f458 (45-85, 762-777), owned by nobody until then) is
+a small adjacent task if a warm-up is wanted, but the loop rule is the first `[ ]`: T82. Before any
+cloud/furrow polish remember the spray gate's 14-cell budget (512/514 own 2 of the 3 over-budget
+frames): do not raise cloud gains without re-running check.
 
 ## Still open
 
-T79b `[~]`, T79 `[~]` (parent - tick with T79b), T82, T21, T47, T22, T83 (new, the f458 rectangle).
+T82, T21, T47, T83 (the f458 rectangle), T22.
 
 ## Carry-forward gotchas (still apply)
 
+- **s379: the remake's clouds read sparser/patchier than the original's dense plumes at f150 f246
+  f291 f294 f332 (as at f285/f328) - the spray gate's budget owns it; do not raise cloud gains
+  without re-running check.**
+- **s379: attribute a suspicious blob with a temporary CODE edit + `still` (e.g. group.visible =
+  false), never an in-page toggle; revert and re-render the still afterwards.**
 - **s378: THREE.MultiplyBlending requires material.premultipliedAlpha = true in r187 (a
   console.error otherwise - zero errors is a hard rule); with the fragment's alpha 1 the
   premultiplied factor pair (DST_COLOR, ONE_MINUS_SRC_ALPHA) gives exactly dst * src.**
@@ -65,11 +62,13 @@ T79b `[~]`, T79 `[~]` (parent - tick with T79b), T82, T21, T47, T22, T83 (new, t
   stretch it. The typed "19 and 7 pixels" is honoured at 0.75/0.25 + blur.**
 - **s378: eval's canvas drawImage reads a STALE buffer within one task (all reads return the
   frame composited before the eval): to bisect "what draws this pixel", use a temporary CODE
-  edit (red factor, shadow off) plus `still`, or stash/unstash - never in-page toggles.**
+  edit (red factor, shadow off, group hidden) plus `still`, or stash/unstash - never in-page
+  toggles.**
 - **s378: the f458 rectangle (45-85, 762-777) is pre-existing geometry (T83); do not blame the
   furrows for it and do not "fix" it inside furrows.js.**
 - **s377: re-render shots/still/NNNN.jpg after ANY code change before cropping with cmp79.py -
-  stale stills made healthy clouds look absent for a whole sub-session.**
+  stale stills made healthy clouds look absent for a whole sub-session (and in s379 the 13 T79b
+  stills on disk predated the noise fix and were re-rendered first).**
 - **s377: the spray gate counts 20 px cells below horizon+45 where the remake is > 4 L brighter
   than the original (outside the thing boxes); hex light colours stay at x1.3 or it fails. The
   S15 authored powder owns frames 512/514 (17 cells each, 2 of the 3 allowed over-budget frames).**
@@ -186,7 +185,7 @@ T79b `[~]`, T79 `[~]` (parent - tick with T79b), T82, T21, T47, T22, T83 (new, t
 - **out/t79/cmp79.py** - 3x NEAREST crop-compare: `python3 out/t79/cmp79.py <frame> <x> <y>
   <w> <h>` (or `--full`) writes out/t79/c79-<frame>.png (original left / remake right) from
   reference/frames/NNN.jpg over shots/still/NNNN.jpg. ONE file per frame - re-run per crop.
-  RE-RENDER THE STILL FIRST (s377).
+  RE-RENDER THE STILL FIRST (s377/s379). Crops used in s379 are listed in "What s379 did".
 - **out/t78/cropsnow.py** - 3x NEAREST snow crop-compare (T78 look tool).
 - **out/t77fix/cmp.py** - before/after of the s375 string fix. **out/t77/cmp.py** - crops
   original over remake at 3x from out/t77/box77b.json (board frames).
@@ -202,6 +201,16 @@ T79b `[~]`, T79 `[~]` (parent - tick with T79b), T82, T21, T47, T22, T83 (new, t
 
 ## Residuals accepted, not tasks
 
+- s379: the remake's clouds read sparser/patchier than the original's dense plumes at f150 f246
+  f291 f294 f332 (as at f285/f328 from s377) - the spray gate's 14-cell budget with 512/514 owning
+  2 of the 3 over-budget frames leaves no room for more density. Do not raise the cloud gains
+  without re-running check.
+- s379: the dark smudge at (109-136, 692-715) at f110 is a lone cloud shade puff of the S04
+  behind-the-tail window where the original has bright powder mottling (hide-clouds bisect proof);
+  a fill fix would re-roll all 23 cloud windows against the tuned T79a crops - left as typed.
+- s379: f338's furrow band is tighter than the original's broader soft wash; f357's furrow top
+  reads smoother than the original's bumpy top (f172 f344 f348 f351 read bumpier) - all inside the
+  DoF look call, left as typed.
 - s378: the furrow bands read a touch bumpier on top and a touch grainier in the fade than the
   original's at 3x on the closest windows (f172 f348); the original's snow there is softer from
   its own DoF. Inside the look call after the 1-2-1 pass; do not re-open without a new look.
@@ -225,7 +234,7 @@ T79b `[~]`, T79 `[~]` (parent - tick with T79b), T82, T21, T47, T22, T83 (new, t
   coarser than the original's feathery scallops.
 - s374: at the three closest snow shots (f330 f375 f378, S10/S11) the remake's mottle reads a
   touch more directional than the original's - the accepted close-range skin residual, inside
-  the snow gate (x1.31), all snow/soft/shade gates PASS. Left as typed.
+  the snow gate (x1.32), all snow/soft/shade gates PASS. Left as typed.
 - s366: board deck prints sparser than the original's dense flower clusters at f374; board middle
   medians up to ~15 off the PART 1 table under a crude mask.
 - s367: the remake board's side wall reads pinker than the original's cream-brown at 3x.
