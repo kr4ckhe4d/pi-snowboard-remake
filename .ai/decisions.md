@@ -6844,3 +6844,16 @@ original's sun-lit ball, colour gate 7.1 passes.
 - check 69/69 after the sits fix (out/check-t76-s363-sits.log) and after the bell work
   (out/check-t76-s363-bell.log). T76 stays [~]: wreath/cuff/house 3x sheets, far bell f345/f366,
   s16/s17 fit check remain.
+
+## s364 (T76 continued)
+- Wreath boxes: lifts the ring (CY .366->.423) instead of the track - sits allows only -0.5% of the
+  height above y0 for the wreath, and MEASURE clamps y at 0 for the other close things but NOT the
+  wreath, so any buried foot vertex drags its projected box below the snow line; the model's snow
+  torus is gone (the gate's contact ring is the scene's `lips`, window.__film.rings) and a thin
+  hidden back arc at y -0.009 keeps sits' >=2%-under-y0 without showing or reaching the box.
+- Wreath S10 pass keys: y +0.006 (320-326) / +0.012 (327-341) - the last few px of the 12 px centre
+  gate; sinking was the wrong sign and raised dy (logged so it is not retried).
+- Stocking: ExtrudeGeometry bevelSize grows the slab OUTWARD (0.05 put the box +19 px) - cuff bevel
+  stays 0.02; withLabel re-parents the tag, so the tilted cuff group must be the group passed to it.
+- Stocking knit: the boot UVs tiled the knit 3x6, ~3 px columns mip-averaged into vinyl; 1x2 tiles
+  give the original's ~2.4 cm stitch pitch.

@@ -12,7 +12,8 @@ import { makeCanvas, toTexture, drawSnowflake, knitCanvas } from "./canvas.js";
 import { mottleTexture } from "./kit.js";
 
 const WOOL = "#26001a"; // T76: the wool a little darker
-const CUFF = "#b3a3a2"; // T76: the cuff's grey-tan
+const CUFF = "#b0999a"; // T76 s364: the cuff's grey-tan read beige-yellow at 3x; the original's
+// fleece is a pinker white (render target 203,181,177)
 
 // the task's boot outline, boot coordinates (toe to -x), to be shifted +0.057 in x
 const INNER = [
@@ -72,7 +73,9 @@ function bootGeometry(rings, seg = 20) {
       const th = (s / seg) * Math.PI * 2;
       const p = ringPoint(r, th);
       pos.push(p.x, p.y, p.z);
-      uv.push((s / seg) * 3, (i / (n - 1)) * 6);
+      // T76 s364: 3x6 tiles put the knit columns ~3 px wide and mip-mapping averaged them into
+      // smooth vinyl; 1x2 tiles give the original's ~2.4 cm stitch pitch
+      uv.push((s / seg) * 1, (i / (n - 1)) * 2);
     }
   }
   for (let i = 0; i < n - 1; i++) {
@@ -177,7 +180,9 @@ function curlCanvas() {
 function flakeTexture(seed) {
   const c = makeCanvas(128, 128);
   const g = c.getContext("2d");
-  drawSnowflake(g, 64, 64, 56, "rgba(236,212,220,0.8)", seed, 3.2);
+  // T76 s364: the original's flakes are soft pale pink, not crisp white decals
+  g.filter = "blur(1.5px)";
+  drawSnowflake(g, 64, 64, 56, "rgba(236,212,220,0.62)", seed, 3.2);
   return toTexture(c);
 }
 
@@ -213,12 +218,14 @@ export function makeStocking() {
   g.add(inner);
 
   const rings = bootRings(64);
-  const knit = toTexture(knitCanvas(31, { base: WOOL, cables: [], ribs: 0.5, hi: "140,10,45" }));
+  // T76 s364: ribs 0.5 left the wool reading as smooth vinyl; the original's leg and foot show
+  // clear knit columns and rows at 3x
+  const knit = toTexture(knitCanvas(31, { base: WOOL, cables: [], ribs: 1.6, hi: "140,10,45" }));
   knit.wrapS = knit.wrapT = THREE.RepeatWrapping;
   const vTex = toTexture(vStitchCanvas());
   vTex.wrapS = vTex.wrapT = THREE.RepeatWrapping;
   const woolMat = () => {
-    const m = new THREE.MeshStandardMaterial({ map: knit, bumpMap: vTex, bumpScale: 0.6, roughness: 0.9 });
+    const m = new THREE.MeshStandardMaterial({ map: knit, bumpMap: vTex, bumpScale: 1.6, roughness: 0.9 });
     m.userData.noCut = true;
     m.userData.fillT = 0.014;
     m.userData.fillCol = "#4c0022";
@@ -260,12 +267,18 @@ export function makeStocking() {
 
   // T76: the cuff is a box 0.76 x 0.219 x 0.30 with edges rounded 0.040 and faint soft MOTTLES
   const mottleTex = mottleTexture(41, 70, 256);
-  const cuffMat = new THREE.MeshStandardMaterial({ color: CUFF, roughness: 0.92, bumpMap: mottleTex, bumpScale: 0.15 });
+  // T76 s364: the mottle at 0.15 left the cuff flat as a plate; the original's fleece is soft and
+  // irregular, and its silhouette tilts a few degrees (the right end up)
+  const cuffMat = new THREE.MeshStandardMaterial({ color: CUFF, roughness: 0.92, bumpMap: mottleTex, bumpScale: 0.8 });
   cuffMat.userData.noCut = true;
-  cuffMat.userData.fillT = 0.06;
+  cuffMat.userData.fillT = 0.18;
+  cuffMat.userData.fillCol = "#d9c9cd";
+  const cuffGroup = new THREE.Group();
+  cuffGroup.position.set(0, 0.632, 0);
+  cuffGroup.rotation.z = 0.07;
+  inner.add(cuffGroup);
   const cuff = new THREE.Mesh(softSlab(0.76, 0.219, 0.30, 0.040, 0.02), cuffMat);
-  cuff.position.set(0, 0.632, 0);
-  inner.add(cuff);
+  cuffGroup.add(cuff);
 
   // T76: two seams of 30 short stitches 0.081 above and below the middle
   const dashMat = new THREE.MeshStandardMaterial({ color: "#8f7f7c", roughness: 0.9 });
@@ -273,8 +286,8 @@ export function makeStocking() {
     for (let i = 0; i < 30; i++) {
       const x = -0.34 + (i / 29) * 0.68;
       const dash = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.0055, 0.005), dashMat);
-      dash.position.set(x, 0.632 + dy, 0.148);
-      inner.add(dash);
+      dash.position.set(x, dy, 0.148);
+      cuffGroup.add(dash);
     }
   }
 
@@ -284,10 +297,13 @@ export function makeStocking() {
   // the name 0.742 wide, centred on the cuff; #5e0036 unlit, warm white lit
   const { aspect } = textTexture(TEXTS.stocking, { color: "#ffffff" });
   const tag = textMesh(TEXTS.stocking, { color: "#ffffff", size: 0.742 / aspect });
-  tag.position.set(0, 0.632, 0.156);
+  tag.position.set(0, 0, 0.156);
+  cuffGroup.add(tag);
   // T46: the original's lit name reads (255,254,237) in the picture; the post-pass ACES needs the
   // linear colour above 1 to get there
-  withLabel(inner, tag, "#5e0036", new THREE.Color().setRGB(1.35, 1.28, 0.82));
-  g.userData.label = inner.userData.label;
+  // T76 s364: withLabel re-parents the tag into the group it is given, so the group must be the
+  // tilted cuff's group or the name would leave it
+  withLabel(cuffGroup, tag, "#5e0036", new THREE.Color().setRGB(1.35, 1.28, 0.82));
+  g.userData.label = cuffGroup.userData.label;
   return g;
 }
