@@ -8897,3 +8897,11 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   strip edge), so both stay [ ] with an updated NOTE: tick each in its own session (look-only,
   a couple of minutes). T99j is the first [ ] task in file order with dependencies met and takes
   this session's single tick.
+
+- s462 (T99j look + tick): the seven remaining done-when sheets (f9 f40 f78 f90 f211 f327 f331)
+  were looked at and all four clauses hold (shade at the board's edge with no light gap; no white
+  dots on the tan rim in scene 2 - full-res crops show the crumbs on the sole/deck junction as in
+  the original and fine grains on the snow; no white strip/patch at f335-339 (s461); no orange on
+  the wreath ribbon at f327/f331). No fix was forced, so the only code state is the s461 one;
+  `check` was still re-run this session per AGENTS.md: 69/69 exit 0 (out/check-t99j-s462.log).
+  T99j ticked [x]; T83/T85 stay [ ] for their own sessions (harness one-tick cap).

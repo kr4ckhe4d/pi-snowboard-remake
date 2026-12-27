@@ -5136,7 +5136,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
      "crescent, haze", front -.32, light [1.3, 1.18, 1.16], shade [1, .92, .96], side [0, .4], crumbs .2, spots 0: [448.5, 165, 648, 20, 40, 0], [449, 158, 650, 30, 60, .3], [451, 134, 636, 36, 66, .38], [454, 106, 652, 40, 72, .4].
   8. Snowflakes (src/snow.js): flakes near the camera are big soft white discs (f424, f435). They fade in between 3 and 6 metres from the camera, not between .4 and 2.6.
   Done when: sheets of the original above yours, 400 pixels wide and more: f424, f430, f436, f442, f448, f451, f454 and f455, f458, f461, f463. In scene 13 the board lies on churned snow along its whole length and no clean snow shows under it; in scene 12 the furrow runs behind the house and comes out between the house and the rider, no edge of the strip or of the ring can be seen, the thrown snow stands as a bright crescent to the left of him from f449 on; `check` passes all 69.
-- [~] **T99j The board stands on the snow: its shade in scenes 1, 2, 4, 7 and 10, the calm snow of scene 1, the wreath's name.**
+- [x] **T99j The board stands on the snow: its shade in scenes 1, 2, 4, 7 and 10, the calm snow of scene 1, the wreath's name.**
   NOTE session 461: ALL SIX ITEMS TYPED and smoke-tested (main.js: the T77b shade line now reads
   the SHOWN board - b2s1 f0-31, b2s2 f32-49, the old slab f50+ - via userData.b2sN.userData.mesh
   because makeBoard2 returns a Group; BOARD_SHADE S01 new rows + S02 replaced + S04 first four;
@@ -5173,6 +5173,15 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
      The white strip is the S10 snow cloud "burst, on the snow" in src/plumesdata.js. Its rows before 346 become: 339 125 836 120 10 0; 340 180 842 80 11 .3; 341 180 842 80 11 .3; 342 130 860 105 11 .3; 344 110 870 92 10 .3; 345 110 870 92 10 .4. From 346 on it stays.
   6. The wreath's name: in the original the letters turn cream at f324 without any halo and the ribbon stays dark red; in ours they throw an orange glow on the ribbon. The lit colour given to `withLabel` is (.60, .52, .34), and it is quiet like gift and stocking.
   Done when: sheets of the original above yours, cut out large (at least 3 times), the board's lower edge with 60 pixels of snow under it: f3, f9, f21, f31, f32, f40, f48, f78, f84, f90, f204, f211, f335, f337, f338, f339, f340, f342, and the wreath's name f324, f327, f331. The shade begins at the board's edge with no light gap, no white dots on the board's rim in scene 2, no white strip and no separate patch in f335 to f339, no orange on the wreath's ribbon. `check` passes all 69 (in the try-out the dark line right under the board was missing in 6 of 48 key frames; before it was 13).
+  NOTE session 462: DONE - the seven remaining sheets looked at (out/t99j-009/040/078/090/211/327/331.jpg):
+  f9 f78 f90 f211 the soft grey-mauve shade begins right at the board's lower edge with no light gap
+  (softer and thinner than the original's band at f78/f90/f211 - the accepted residual family, the
+  gate's six missing dark lines, the task's own try-out count); f40 full-res rim crops
+  (out/t99j-f40-rim-my.jpg / -ref.jpg) show the tan rim clean - the white crumbs sit on the
+  sole/deck junction exactly where the original has them and the snow grains are fine specks;
+  f327 f331 cream letters on the dark red ribbon with no orange glow. With the fourteen sheets of
+  s461 all four Done-when clauses hold. check re-run this session: 69/69 (out/check-t99j-s462.log,
+  exit 0; no code change since the s461 run).
 - [ ] **T99k The close-up of scene 2 (f32 to f49): knee pads, soles, the board's rim, white dots.** (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only. After T99j, before T22.)
   1. The knee pads (`makePad` in src/models/body2.js) are hard rectangles; the original's are round, a square pulled into a circle's direction. Pull every point of the pad's grid onto the round shape: with u and v from -1 to 1, m the larger of |u| and |v|, and p the 2.6th root of |u|^2.6 + |v|^2.6, the point lies at u m/p and v m/p, times 1.08 of the half width and half height. The seam is a thin line near the edge: it comes in from .86 to .92 of m and goes out from .95 to 1, 22 % darker. The cross ridges run over the whole width: they fade out from .72 to .88 of m, with the brightness .94 plus .09 on a crest minus .05 in a valley.
   2. The soles look like flat black boxes, because their 19 notches are only cut in and not darker. The points of a notch get .45 of the sole's brightness, so that the grooves show as dark upright bars in the lower half.
