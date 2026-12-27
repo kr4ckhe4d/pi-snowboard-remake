@@ -2611,7 +2611,14 @@ async function stage(name, yaw = 0, pitch = 8) {
   // T35: the stage tree shares the cached look materials; reset the per-shot needle factor so
   // the spruce gate measures the filled base colours whatever shot was last on screen
   if (name === "tree") applyTreeShot(scene, null);
-  if (name === "capybara") model = makeCapybara().root;
+  if (name === "capybara") {
+    // the seat ellipsoid under the hem only gets its size from applyShot (T74 part 2 / s417:
+    // about 0.125 x 0.05 x 0.106 at rest); a fresh instance keeps unit scale and on the stage
+    // it envelopes the whole rider in a grey shell - give it the resting size here (stage only)
+    const c = makeCapybara();
+    c.seat.scale.set(0.125, 0.05, 0.106);
+    model = c.root;
+  }
   else if (name === "tree") model = makeTreeModel(0, "snowy");
   else if (name === "board") model = makeCapybara().board;
   else if (name === "head") model = makeCapybara().head;
@@ -2622,7 +2629,16 @@ async function stage(name, yaw = 0, pitch = 8) {
   model.rotation.y = (yaw * Math.PI) / 180;
   stageScene.add(model);
   model.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(model);
+  // s429: setFromObject does NOT skip invisible nodes - a fresh capybara's hidden leg tubes
+  // (y 1.84) and wide helpers inflate its box ~2.6x and the stage camera then frames the model
+  // tiny; measure only what is visible along the parent chain
+  const box = new THREE.Box3();
+  model.traverse(o => {
+    if (!o.isMesh && !o.isSprite) return;
+    let p = o, v = o.visible;
+    while (p && p !== model.parent) { v = v && p.visible; p = p.parent; }
+    if (v) box.expandByObject(o);
+  });
   const center = box.getCenter(new THREE.Vector3());
   const sphere = box.getBoundingSphere(new THREE.Sphere());
   const r = Math.max(sphere.radius, 0.15);
