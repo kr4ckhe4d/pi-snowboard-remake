@@ -4183,6 +4183,19 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   overrides, the Done-when sheets. NOTE shots/still/0464.jpg and 0477.jpg on disk are RED bisect
   renders - re-render before judging. Temp nogroove/redgroove query flags live in src/effects.js
   (remove before the final commit).
+  NOTE session 394 PARTIAL - the two open s393 faults are CLOSED and committed (53c1773):
+  f464's zero pixels was seek()'s first-frame clamp (the drawing sits at tf = 464.003, outside
+  the [464,464] window - window widened to f1 464.01); f467's lost right end (and f465/f466's)
+  was a receding tail rendering its far quads edge-on as a tall wedge at the right edge (the dip
+  detector read d~0 because the wedge FILLED its window) - refit with a tail-recession guard in
+  out/t86-fit4.mjs (conditional on frames 465/466/467; a global guard derails other windows'
+  basins), rows typed at cost 0.0, the other 19 windows byte-identical. Verified: where.py dips
+  on target at 464-467, dips probes 471/477/483 pass, sheets out/t86-464-fixedband.png and
+  out/t86-465667fixed.png looked at. Baseline check at session start 69/69
+  (out/check-t86-s394-base.log). LEFT, in order: the in-between strips (465 468 470 472 473 475
+  478 480 482 485; stills 464-485 are FRESH as of the new rows), ONE full check, removing the
+  three temp query flags in effects.js (nogroove/redgroove/flatgroove), the generator overrides
+  in scripts/make-t49-data.mjs / make-t15m-data.mjs, and the Done-when sheets.
 - [ ] **T87 The 2027 gate as the original has it, and the sky and far balls of scene 15.** (added from outside the loop by Claude, 27 December; measured in enlarged frames f497 to f525 and tried out: all 69 checks pass with these numbers. Words and numbers only: the code is yours. Do this task before T22.)
   Now the gate is a flat red board with four pairs of studs, wide yellow haze round the digits and dull balls. In the original it is a CLOTH drawn round two posts. All lengths in the gate's own units (cloth 1.81 wide, .42 high, middle at y 1.36); |x| means the distance from the middle to either side.
   **1. The cloth** (both gates have it; on the closing map they stay plain as they are). A finely divided box, about 160 fields across and 16 high, so that it can bend. Its back lies flat .020 behind the middle plane. Its front:
