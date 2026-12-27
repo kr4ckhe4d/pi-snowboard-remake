@@ -7124,7 +7124,7 @@ original's sun-lit ball, colour gate 7.1 passes.
   it is not the strip: the strip's hollow turns red, the rectangle does not). Not T79b's; new
   task T83 opened for it.
 
-## s379 (T79b done, T79 parent ticked)
+## s379 (T79b done; T79 parent verified, left [~] by the one-tick-per-session guard)
 
 - The dark smudge at (109-136, 692-715) in the remake at f110 is a CLOUD shade puff of the S04
   behind-the-tail window, not a furrow: a temporary `clouds.group.visible = false` code edit plus

@@ -2,7 +2,10 @@
 
 ## Current state (session 379 end)
 
-**T79b is [x] DONE and the parent T79 is [x] DONE (T79a was already [x]). `node tools/film.mjs check`
+**T79b is [x] DONE (T79a was already [x]). The parent T79 stays [~] ONLY because the loop guard
+allows one tick per session: its whole Done-when was verified this session (both children's frames
+plus the 12 parent-only frames looked at 3x, check 69/69), so the next session may tick it straight
+away with no new work or fold the tick into its first task. `node tools/film.mjs check`
 = 69/69 exit 0 twice this session: out/check-t79b-s379-base.log (before any change) and
 out/check-t79b-s379-final.log (snow x1.32, soft 3/90, spray 2/20, all PASS).**
 src/furrows.js stands as typed in s378 (8 PART 2 windows, strip meshes at y .006, MultiplyBlending +
@@ -31,13 +34,16 @@ What s379 did (committed):
    original's dense plumes at f150 f246 f291 f294 f332 (accepted spray-gate density residual,
    extended); f338's furrow band is tighter than the original's broader wash; f357's top reads
    SMOOTHER than the original's bumpy top (the other way round; same DoF look call).
-5. Final check 69/69 exit 0. Ticked T79b [x] and T79 [x]; decisions appended in .ai/decisions.md.
+5. Final check 69/69 exit 0. Ticked T79b [x]; the T79 [x] tick was refused by the guard (one tick
+   per session) and reverted to [~] with a "already verified" note. decisions appended in
+   .ai/decisions.md.
 
 ## Next step (next session)
 
-**No partial tasks remain. Take T82** (first `[ ]` in .ai/tasks.md: the near bell as polished gold
-with an equirectangular environment picture, the wreath's name band in front, the stocking's cuff,
-the far bell's upside-down strip) - it is big; split it if it does not fit one session (T82a/b).
+**First tick T79 [x] (its Done-when is verified, no new work needed), then take T82** (first `[ ]`
+in .ai/tasks.md: the near bell as polished gold with an equirectangular environment picture, the
+wreath's name band in front, the stocking's cuff, the far bell's upside-down strip) - it is big;
+split it if it does not fit one session (T82a/b).
 T83 (the pre-existing hard mauve rectangle at f458 (45-85, 762-777), owned by nobody until then) is
 a small adjacent task if a warm-up is wanted, but the loop rule is the first `[ ]`: T82. Before any
 cloud/furrow polish remember the spray gate's 14-cell budget (512/514 own 2 of the 3 over-budget
@@ -45,7 +51,7 @@ frames): do not raise cloud gains without re-running check.
 
 ## Still open
 
-T82, T21, T47, T83 (the f458 rectangle), T22.
+T79 ([~], verified - tick first), T82, T21, T47, T83 (the f458 rectangle), T22.
 
 ## Carry-forward gotchas (still apply)
 
