@@ -1592,6 +1592,14 @@ export function makeCapybara() {
   // head frame, the pose point's, so no HEAD_LIFT here), hidden until frames 32-49. applyShot in
   // main.js flips the two group flags and re-points userData.goggles/face/neckBall per frame.
   const h2 = makeHead2();
+  // T90: the head is drawn at headScale .952 in scene 2 (the pose's head size includes the
+  // headphones). Dh cannot carry it (unifyRider slides the head middle along the sight ray and
+  // that point is invariant - s407), so it is a BUILD-TIME group scale, before cHeadNew/vertsNew
+  // are computed below (they read matrixWorld, so the scaled box middle stays on the pose point).
+  // The neck ball is re-pointed per frame in head space, so its center/radius scale with it.
+  h2.group.scale.setScalar(0.952);
+  h2.neckBall.center.multiplyScalar(0.952);
+  h2.neckBall.radius *= 0.952;
   head.add(h2.group);
   h2.group.visible = false;
   head.userData.headIn = headIn;

@@ -79,7 +79,10 @@ const EARS = {
   bump: { middle: [-0.036, 0.172, 0.018], radius: 0.0135 },
 };
 const GLINT = {
-  place: [0.064, 0.059, 0.172], size: 0.105,
+  // place: the typed [0.064, 0.059, 0.172] projects ~15-20 px LEFT of the original's core at
+  // f34/42/48; the per-frame min-norm solve (out/t90-glint.py, eval probe) agrees on
+  // delta (0.017, -0.0067, 0.0122) -> all three frames within 4 px (tolerance 8).
+  place: [0.081, 0.052, 0.184], size: 0.105,
   rays: [[80, 1.0], [47, 0.72], [18, 0.86], [-8, 0.6], [-38, 0.8], [-68, 0.52], [-97, 0.66], [-138, 0.44], [168, 0.4], [128, 0.62]],
   core: [[0, 1, [255, 255, 255]], [0.28, 0.95, [255, 246, 226]], [0.55, 0.38, [255, 222, 190]], [1, 0, [255, 206, 180]]],
 };

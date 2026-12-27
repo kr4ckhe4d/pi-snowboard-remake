@@ -1839,7 +1839,7 @@ function applyShot(mod, t) {
     riderCentres(rider);
     const S = RIDER_BASE * bd;
     const FP = camera.projectionMatrix.elements[5] * (H / 2);
-    const Db = (S * FP) / ps[5], Dh = (S * FP) / ps[2] * (h2on ? 1 / 0.952 : 1);
+    const Db = (S * FP) / ps[5], Dh = (S * FP) / ps[2];
     _pe.set(ps[8] * DEG, ps[6] * DEG, ps[7] * DEG, "YZX");
     _pq.copy(camera.quaternion).multiply(_peq.setFromEuler(_pe));
     rider.board.quaternion.copy(_pq);

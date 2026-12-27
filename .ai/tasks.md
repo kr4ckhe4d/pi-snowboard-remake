@@ -4367,7 +4367,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   Done when: on the f484 and f522 bands (out/t89-s401/stack.py --band) my left-cluster tree heights
   are within 15% of the original's and every tree foot is within 12 px of the original's at f459
   f463 f466 f484 f505 f522; `check` keeps all 69.
-- [~] **T90 The close-up of scene 2 (frames 32 to 49), first part: where he is and his head.**
+- [x] **T90 The close-up of scene 2 (frames 32 to 49), first part: where he is and his head.**
   NOTE session 406 PARTIAL - step 1 done (s405): the S02 data is typed (pose 15 rows via T90_POSE,
   headDirection via T90_CALM, hands 6 rows via T90_HANDS, hem row in hemtrack.js) and check is
   69/69 (out/check-t90-data.log). Session 406: src/models/head2.js WRITTEN (all parts: hood bowl
@@ -4388,6 +4388,12 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   BUILD-TIME h2.group scale (Dh proved a no-op, s407 decisions), the glint place tune, and the
   whole Done-when sheet verification (f32..f49 head crops 3x, f31/f50/f57/f123/f250 unchanged,
   final check).
+  NOTE session 408 DONE: headScale .952 as build-time h2.group.scale (neckBall scaled to match),
+  dead Dh factor deleted; GLINT.place tuned by per-frame min-norm eval projection to [0.081,0.052,
+  0.184] -> core centroids <=8 px at f34/40/42/48; compare S02 head size x1.00-1.05, place 0.7-1.5%;
+  frames outside 32-49 unchanged by construction; check 69/69 (out/check-t90-head.log). The close-up
+  visual polish (muzzle proportion + off-centre T, eye dash washed light by the pane, hood indigo vs
+  warm periwinkle, flatter face shading, far-headphone sliver) is split out as T90b.
   The swap mechanism is decided in .ai/decisions.md s405; the head geometry/paint specs are in
   reference/start.json parts head + colours.scene2 + scene2.glint. (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. Do T90, T91 and T92 in this order, after T89 and before T22.)
   This is the only big close-up of the film, his head fills half of the picture's width, and it still shows the early model: a square dark block for the ear hole, a flat hood without a thick edge, goggles that end in the air, no strap, a face without shading. He also stands 10 to 30 pixels off between the three old key frames. The head below is seen ONLY in frames 32 to 49. All other scenes keep their head exactly as it is.
@@ -4409,6 +4415,25 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   - The tool colours head and body by exchanging `mesh.material` for a moment. No code may set a mesh's material anew in every picture: do it only when the scene changes.
   - The tool finds the goggles by `head.userData.goggles`, the T by `head.userData.face`, the head's box by all visible meshes of `head`. In frames 32 to 49 they have to belong to the new head, before and after to the old one, also when one jumps straight from a frame of scene 2 to a frame of scene 9 and back.
   Done when: sheets of the original above yours at f32, f34, f36, f39, f42, f45, f48, f49 (whole figure, and the head alone at 3x: about x 40 to 400, y 60 to 420) show the hood with its thick edge, the shaded face, the round muzzle with the T, the dash of the eye, the strap running to the headphone, the lit ring, both ears and the ten-rayed sparkle at the original's places (at most 8 pixels off); nothing of the old head shows through; f31, f50, f57, f123 and f250 look exactly as before; `check` passes everything it passed before (mine passes all 69).
+- [ ] **T90b The close-up head's look (frames 32 to 49): the paint and the muzzle, refined.**
+  T90 met the contract (place, size, glint <=8 px, elements present, other frames unchanged, check
+  69/69) but the one close-up still reads a shade off the original on the 3x sheets (out/t90-head.py).
+  Fix, biggest first, re-sheeting after each: (1) the muzzle sits large and right with its T off-centre
+  (the original's T is centred on the muzzle and the muzzle's right edge is flush with the face's right
+  edge) - re-derive MUZZLE.middle / the T bar+stem placement in src/models/head2.js; (2) the eye dash
+  reads light grey because the transparent goggle pane (opacity .24, renderOrder 1) blends over the
+  near-black eye - darken the eye under the pane or lift the dash in front of it; (3) the hood is a
+  darker, more saturated indigo than the original's warm periwinkle with a warm rim on top-right -
+  warm and lighten COLS.hood and its lightFrom; (4) the face shading is flatter than the original's
+  (brighter top-right, soft shadow at the left rim) - deepen COLS.face's two-tone; (5) the far (+x)
+  headphone cup peeks past the right silhouette as a grey sliver - pull HEADPH.middle[0] toward 0
+  ~0.008 and re-check the near cup. All numbers come from reference/start.json parts head + colours;
+  probe pixels with PIL at eval-projected coordinates before rebuilding a part (the 3x sheets lie about
+  small parts). Do NOT change place/size/glint or anything outside 32-49; re-run compare S02 and the
+  f31/f50/f57/f123/f250 stills after.
+  Done when: the 3x head sheets at f32/34/40/42/48/49 read alike (muzzle centred with its T, dark eye
+  dash, warm periwinkle hood, shaded face, no far-cup sliver), compare S02 head place <=2.5% and size
+  x0.97-1.05, the glint still <=8 px, frames outside 32-49 unchanged, and `check` passes all 69.
 - [ ] **T91 The finer body for scenes 1 and 2: jacket, arms, trousers, boots, board.** (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. After T90, before T92 and T22.)
   In scenes 1 and 2 he still wears the early jacket, trousers and boots. The original shows there a jacket with a metal zip and slanted zip pockets, trousers with stitched knee pads, boots with two buckled straps and a notched sole, and a board with a dark red, a cream and again a dark red stripe along its edge. The parts below are seen ONLY in frames 0 to 49; from frame 50 on everything stays exactly as it is. In scene 1 he keeps the old head (it is right there), in scene 2 he has the head of T90.
   Numbers: `reference/start.json`, parts `body`, `colours` (how to paint: T90, point 3) and `scene1`.

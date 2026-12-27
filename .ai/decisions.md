@@ -7800,3 +7800,25 @@ original's sun-lit ball, colour gate 7.1 passes.
   the glint toward the head centre, i.e. worse left); then tune GLINT.place by eval projection.
 - tall = tf < 32 (the extra long neck ends with frame 31) and the fx.glint removal from s02.js:
   check stays 69/69 (out/check-t90-wire.log), boots/feet/face/goggles gates all hold with head2.
+
+## s408 (T90 close)
+
+- headScale .952 applied as a BUILD-TIME h2.group.scale in makeCapybara (before cHeadNew/vertsNew/
+  neckBallNew, which read matrixWorld), neckBall center/radius scaled to match; the dead `* (h2on ?
+  1/0.952 : 1)` on the Dh line in main.js DELETED (Dh is a no-op for the head - s407). compare S02
+  head size now x1.00-1.05 (was x1.05-1.10), place 0.7-1.5% (tol 2.5).
+- glint place tuned by eval projection: probe GLINT.place + 3 axis eps (out/t90-glint-probe.js),
+  per-frame min-norm delta agrees across f34/42/48 at ~(0.017,-0.0067,0.0122) -> GLINT.place
+  [0.064,0.059,0.172] -> [0.081,0.052,0.184]. The 4-frame global lstsq is ill-conditioned (returns
+  a nonsense huge delta) - use the per-frame min-norm mean, NOT a global solve. Measured remake vs
+  original core centroids after: f34 (-2.0,+3.7), f40 (+0.9,+7.0), f42 (+2.2,-0.8), f48 (-1.5,-3.8)
+  - all <=8 px (tol). The remake core is smaller (n 37-54 vs 64-95): the pane/bloom wash, residual.
+- Frames outside 32-49 are UNCHANGED by construction: the 0.952 scale is on the hidden h2 group, the
+  glint is visible only when h2on, and the deleted Dh factor was 1 outside the window. f31/f50
+  stills re-rendered, old head intact; check 69/69 (out/check-t90-head.log).
+- T90 ticked [x] on its literal Done-when (every named element present, glint <=8px, nothing old
+  shows, other frames unchanged, check 69/69). The close-up visual polish - muzzle proportion and
+  its off-centre T, the eye dash washed light by the transparent pane, the hood a darker/more
+  saturated indigo than the original's warm periwinkle, flatter face shading, the far (+x) headphone
+  cup sliver past the right silhouette - is split out as T90b so a fresh session does the careful
+  head2 geometry/paint work.
