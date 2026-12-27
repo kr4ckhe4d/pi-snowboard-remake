@@ -6473,3 +6473,13 @@ Rubric for S01-S06 scored >=4 on every line; scores written in the handoff.
 - s343: T20 DONE - S07-S11 all rubric lines >= 4 with reasons in the handoff; full check
   out/check-s343-t20.log 69 PASS / 0 FAIL exit 0, only delta vs the s342 baseline the behind line
   (2->3 misses, still PASS); sheets of S09/S10/S11 compared and looked at this session.
+
+## s344 (T71)
+- T71 vs T21 order: T71 was added from outside the loop (commit da53623) AFTER the s343 handoff wrote
+  "next starts T21", and sits FIRST among the open tasks in tasks.md; AGENTS.md says the first open task
+  wins, and T71's tree changes land in S16/S17 which T21 would then review. T71 this session.
+- T71 inner-lobe height share: the spec lists "height share .5 to 1" for inner lobes AND says the inner
+  half-ball is "times .8". Read both as multipliers: inner value = hf2 * 0.8 * sqrt(1-d^2-f^2). The
+  alternative (fixed 0.8, share unused) would leave a listed number dead.
+- T71 row factors "every other row 1": read as "all the rows that are not rim/next/inner-end are 1"
+  (the parenthetical criticises the current smooth dip, not an alternating pattern).
