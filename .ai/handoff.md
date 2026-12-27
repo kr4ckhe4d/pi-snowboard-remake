@@ -1,58 +1,62 @@
 # Handoff
 
-## Current state (session 403 end)
+## Current state (session 404 end)
 
-**T89b (the foot clause) is [x] DONE with FOOT-ONLY corrections (no tops compensation) and `check`
-is 69/69 exit 0 with every gate identical to the session-start baseline. The parent T89 is left
-[~] ONLY as a bookkeeping artifact (one tick per session) - it has NOTHING left: tick it [x] next
-session. T93 (S14/S15 tree heights + feet) is then the next open task, then T90, T91, T92, T22.**
+**T93 (S14/S15 tree heights + feet) is [x] DONE and `check` is 69/69 exit 0 with every gate identical
+to the session-start baseline (out/check-t93-final.log vs out/check-t93-base.log: backdrop 18/359,
+forest 0.73, skyline all-14, pines 2/15, stay 2, trees all-13). T89 was ticked [x] (confirm-only).
+THE NEXT OPEN TASK IS T90 (the S02 close-up: place + head), then T91, T92, T22.**
 
 What landed this session (commit after this handoff):
-- **T89b foot clause, foot-only.** Measured the tree TOPS first (out/t89-s401/probe-top.mjs): at f327
-  our topmost tree top is ~205 px on BOTH sides - the tops already sit on the original's, only the
-  FOOT is low. Since tan(top) of the tallest tree is foot-independent (the k(f) contract), raising the
-  foot alone fixes the tree height; the handoff's suggested `tops` compensation would push the
-  already-correct tops UP and break them, so it was NOT done (the s401 foot-only bumps that passed
-  69/69 at f189/f388 were foot-only too). FOOT_FIX in scripts/gen-background2.mjs re-typed per frame
-  (degrees added to the json foot track, 0 at shot edges): S04 [[114,0],[118,0.772],[119,0]],
-  S06 [[146,0],[150,0.781],[154,0]], S09 [[260,0],[264,0.714],[268,0]],
-  S10 [[273,0],[285,0],[300,0.88],[303,0.85],[327,1.45],[360,0]]; S07/S11 bumps kept. Two s401
-  entries REMOVED: the S05 bump was DEAD CODE (f150 is S06 135-169, not S05 120-134, so it never
-  applied and S06 had no fix) and the S13 -0.76 bump OVER-corrected f463 (removing it lands f463 at
-  ~-1.7). src/background-data2.js regenerated through the script only.
-- **Verification.** out/t89-s401/sweep.mjs (loops the 15 frames, projects every bg instance foot,
-  plus a +50-world-unit sensitivity probe) reproduces s402's R exactly and after the fix puts every
-  Done-when frame within +/-3 px (f118 1.0, f150 1.5, f264 1.1, f300 1.1, f303 1.1, f327 2.2,
-  f463 -0.4; the untouched passing frames keep their old -11..+3; f459 left at the json foot, ~+6 on
-  a grid read, within 12). `check` 69/69 exit 0 (out/check-t89b-s403.log); backdrop 18/359, forest
-  0.73, skyline all-14, pines 2/15, stay 2 - ALL identical to out/check-t89b-base.log. compare S10
-  sheets (S10-2 309-327, S10-3 333-345) looked at: the band stands on the snow edge in both, slide
-  smooth, no seam.
-- **CAVEAT (important for any future visual re-check).** The grid.py foot crops at f118/f327 are
-  CONFOUNDED: the big dark foliage at the bottom of those crops is a FOREGROUND decor tree, not the
-  BG2 band, so reading a "pillow bottom" off them does not measure the band foot. The corrections
-  target the eval rig (feet3/sweep = measurement of record) aligned to the s402 grid-parity O
-  reference. A grid.py visual pass alone can neither confirm nor refute them - do not "fix" the band
-  back from a confounded crop.
+- **T93 via three generator override tables** in scripts/gen-background2.mjs (reference/ is
+  read-only; src/background-data2.js regenerated through the script only): FOOT_KEYS_FIX.S14
+  (foot keys [464,-0.62],[466,-1.35],[467,-1],[470,0.9],[473,1.6],[476,-0.69],[481,-0.9],
+  [484,0.36],[487,0.36]), TOPS_FIX.S14 ([[464,60],[466,60],[471,5],[481,0],[484,80],[487,97]]),
+  TREE_TOP_FIX.S14 {12: 3.4} (tree 12 top 4.09 -> 3.4). k(f) separates the two knobs: the foot
+  keys move the foot line only, the tops keys scale the heights only.
+- **Measured with out/t93/probe.mjs** (NEW instrument: projects every bg tree instance foot/top/
+  screen width per frame, `node tools/film.mjs eval "$(cat out/t93/probe.mjs)" --t 15.0`): before,
+  f484 left cluster 1.4-1.5x the original's heights with the foot +42 low and f466 foot -15 high;
+  after, f484 left cluster {171,202,202,98,146} vs original tip-to-pillow-bottom {177,217,211,104,149}
+  = 0.93-0.98, foot 251 vs the s402 O reference 257 (-6); f466 foot 521.7 vs grid read 520-525;
+  f459 360 (+6), f463 395 (-1.7), f505 621 (+3), f522 486.5 (-11) all unchanged and within 12.
+- **f470 grid crop proved the json foot swing 470-476 correct** (band foot ~407 vs ~405, heights
+  within ~5% at the json k) - only 466 and 481-487 were re-typed. f483 stack (out/t93/f483-stack.png)
+  matches foot AND tops, so the 481->484 tops ramp tracks the original and does not pop.
+- **S15 deliberately untouched**: f505/f522 feet +3/-11 on the s402 record; at f522 the 2027 banner
+  hides the tree tops in BOTH pictures, so judge S15 bands by visible mass + foot (original
+  pillow-bottom foot 497 vs ours 486.5, visible mass ~0.95). A leaf-bottom read of the original
+  (what made f466 look 30% too tall) is the trap - read tip-to-PILLOW-BOTTOM (+~9 px).
+- **f484 band stack looked at** (out/t89-s401/f484-band.png): heights and foot now on the original's.
+  Remaining f484 differences are placement/dressing, NOT T93: our left cluster sits ~60-80 px left of
+  the original's, the original's mid-band trees (x 330-460) land on our domes, and the right-edge
+  foreground snow tree is dressing we lack (s396 family). Do not "fix" these by moving tree dirs -
+  that is a turn/dir re-fit, a different job, and the gates pass as they are.
 
 ## Next session's order
 
-0. **Tick T89 [x]** - its foot clause (T89b) is done and nothing else is open in it (it was left
-   [~] only so one task is ticked per session).
-1. **T93** (S14/S15 tree heights + feet at f459/f466/f484 - coupled: at f484 the left-cluster trees
-   stand ~285 px where the original's ~215 and read thinner, foot +42 low, ~-20 at f466; re-type
-   per-tree `top`/`half` AND the foot track together in scripts/gen-background2.mjs).
-2. Then T90, T91, T92, T22 in order.
+1. **T90** (S02 close-up frames 32-49: place per reference/start.json `scene2.pose`, the finer head
+   `head` part, `colours.scene2` painting, `scene2.glint` sparkle). Done-when: sheets f32 f34 f36 f39
+   f42 f45 f48 f49 (figure + head at 3x, x 40-400 y 60-420) with hood thick edge, shaded face, T
+   muzzle, eye dash, strap, lit ring, both ears, ten-rayed sparkle within 8 px; nothing of the old
+   head shows; f31 f50 f57 f123 f250 unchanged; check 69/69. Traps: never set mesh.material per
+   picture; head.userData.goggles/face + head box meshes must belong to the NEW head only in 32-49.
+2. Then T91 (early body S01/S02), T92 (S01/S02 surroundings), T22 (final review).
 
 ## Carry-forward gotchas (still apply)
 
-- **s403: the foot clause is FOOT-ONLY (no tops compensation) - the tops already match the original
-  and tan(top) is foot-independent. The s403 grid.py crops are confounded by foreground decor trees;
-  the eval rig (sweep.mjs/feet3.mjs) + the s402 O table is the record of the foot, not a grid visual.**
-- **s402: the foot-clause measurement of record = feet3.mjs/sweep.mjs (my side, exact) + the s402
-  grid-parity O table. The s401 profile.py/foot.py reads and out/t89-s401/measure.py's foot detector
-  are frame-dependent - retired. The bg group ORIGIN projects to infinity (it sits at the camera XZ);
-  the exact foot is the INSTANCE feet or the foot plane height camY + D tan(foot).**
+- **s404: k(f) separates the knobs - foot keys move the foot line only, tops keys scale heights only
+  (k = 1 - (tops/fpx + tan foot - footRefT)/(topMaxT - footRefT)). Per-shot track/tree overrides live
+  in scripts/gen-background2.mjs (FOOT_KEYS_FIX/TOPS_FIX/TREE_TOP_FIX/FOOT_FIX/HILL_FROMTO_FIX);
+  reference/background2.json is READ-ONLY. footRef/topMax are recomputed from the overridden tracks
+  by the generator - never hand-edit src/background-data2.js.**
+- **s404: read original tree heights tip-to-PILLOW-BOTTOM (+~9 px over a leaf-bottom read); at f505/
+  f522 the 2027 banner hides the tops in both pictures - judge S15 by visible mass + foot.**
+- **s404: out/t93/probe.mjs is the per-tree instrument (foot/top/width per instance, vis flag);
+  sweep.mjs/feet3.mjs give the foot mean (measurement of record for the foot clause).**
+- **s403: the foot clause is FOOT-ONLY (no tops compensation) for S04/S06/S09/S10/S11; the s403
+  grid.py crops are confounded by foreground decor trees; the eval rig + the s402 O table is the
+  record of the foot, not a grid visual.**
 - **s402: laden fringe must emerge BELOW the pad underside (rooted at tier height inside the pad
   body, steep down); a base pillow covers the wood stub. The laden "0.215 wide at its foot" is a
   RADIUS (stubby cap).**
@@ -61,13 +65,11 @@ What landed this session (commit after this handoff):
   band stays rigid. NOTE a footFix track is clamped outside its keys - keep 0 keys at the shot edges
   or the whole shot gets the bump.**
 - **s400: BG2's `*Lin` triples are the unlit linear colours (T88 inversion); never feed the 0-255
-  picture colours to a material. src/background-data2.js is GENERATED by scripts/gen-background2.mjs
-  - regenerate only through the script. The old src/background-data.js (BG) is still imported by
+  picture colours to a material. The old src/background-data.js (BG) is still imported by
   background.js as the fallback path; S01/S02 keep s0102bg.js.**
 - **s400: k(f) for the band stretch MUST include the foot term: k = 1 - (tops/fpx + tan foot -
   tan footRef)/(tan topMax - tan footRef). tan(topMax tree top) = tan topMax - tops/fpx is
-  foot-independent, so a foot fix moves every tree's foot but NOT the tallest top - compensate tops
-  ONLY if you want the tops to move with the foot (T89b chose NOT to).**
+  foot-independent, so a foot fix moves every tree's foot but NOT the tallest top.**
 - **s400: the small variant's `lumpW` numbers are pillow RADII, not full widths. The laden tree's
   `light` part is empty - skip empty parts in any instancing loop.**
 - **s400: the ground trim is verified to touch only y 266-325 at f484; the flat pale foreground in
@@ -148,20 +150,22 @@ What landed this session (commit after this handoff):
   the firs/pines detectors want lab L < 60 with a < -5 (or L < 46, |a| < 16) - the x0.52 shade
   needles stayed detectable (pines S13/S14 unchanged).**
 - **The `skyline` gate compares keys.json `sky` columns per key frame (mean <= 7% of the picture
-  height per shot, <= 1 shot may miss) - passes with the foot corrections (all 14 shots).**
+  height per shot, <= 1 shot may miss) - passes with the S14 re-type (all 14 shots).**
 
 ## Still open
 
-- **T93**: S14/S15 tree top/half + foot re-typing at f459/f466/f484 (heights ~285 vs 215 px, aspect
-  2.9 vs 2.15; json broad left-cluster trees 0-5 project off-screen left at x -480..-230). Coupled
-  with the foot (fixing the foot alone clips the tips).
-- **T90, T91, T92, T22** after T93.
+- **T90** (next): S02 close-up place + head, from reference/start.json `scene2`/`head`/`colours`.
+- **T91, T92** after it, then **T22**.
 - **T83**: the hard mauve rectangle on the snow at (45-85, 762-777) in S13 f455-463; PRE-EXISTING.
 - **T85**: the ground/track field-ndc question (gcoord A/B) and the ring-vs-ground field-factor
   mismatch - unexplained.
 
 ## Residuals accepted, not tasks
 
+- s404: f484 cluster x-offset (~60-80 px left), dome placement vs the original's mid-band trees,
+  the missing right-edge foreground snow tree, spikier pillows than the original's (tree model);
+  f466 middle trees read ~20-30% tall on a leaf-bottom read but match at f470 and f483 (the read
+  itself is the unreliable part); S14 tops ramp 481->484 verified at f483 only.
 - s403: f459 foot left at the json foot (~+6 on a grid read, within 12, never cleanly measured);
   the grid.py foot crops are confounded by foreground decor trees so a visual grid pass cannot
   re-confirm the band foot (the eval rig is the record).
@@ -173,10 +177,10 @@ What landed this session (commit after this handoff):
 - s398 (T88): cloud puffs in a few places where the original has clear sky.
 - s397 (T87): the rider reads a shade bigger/closer/more upright at 497/498/519; the lit-digit
   glow at 524/525 a touch wider than the original's tight halo.
-- s396: tree rows read bigger/closer at 123 129 189 200 250 252 268 467 469 484 494-496 (T93
-  family); S14 far dressing at 467/469/484 and S07 189/200 far slivers; S15 494/495 the receding
-  carve rut weaker; S09 268 right arm; S07 200 crouch; S15 503/509 digits a shade wider/brighter;
-  the f522 mid-ground balls read bigger and glossier than the original's (S15 dressing family).
+- s396: tree rows read bigger/closer at 123 129 189 200 250 252 268 494-496 (467/469/484 were the
+  T93 family, now done); S14 far dressing at 467/469 and S07 189/200 far slivers; S15 494/495 the
+  receding carve rut weaker; S09 268 right arm; S07 200 crouch; S15 503/509 digits a shade
+  wider/brighter; the f522 mid-ground balls read bigger and glossier than the original's.
 - s395/s394/s393/s392: S14 far dressing at 472/480/482/485; the f464-467 lines a shade wider/
   softer; fit residuals up to 7 px at non-probe targets; left-edge task points off by design;
   the S07 stocking hidden before 186; the pose gate's 3 misses.
@@ -193,22 +197,23 @@ are the side chain's receding far end; do not "fix" them by shrinking the side c
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- **out/t89-s401/**: **sweep.mjs (loops frames, projects every bg instance foot + a +50-unit
-  sensitivity probe - the foot measurement of record, run via `node tools/film.mjs eval
-  "$(cat out/t89-s401/sweep.mjs)" --t 4.0`)**, **probe-top.mjs (projects each tree instance top;
-  the tallest = min y)**, **grid.py (gridded parity crops - CONFOUNDED by foreground decor at the
-  foot, see caveat)**, stack.py (band/full sheets), feet3.mjs (single-frame feet), profile.py/
-  foot.py/measure.py/footband.py (UNRELIABLE foot detectors - retired), the f484/f522/f57/f484-grid
-  sheets, sweep-base.json / sweep-fix1.json (this session's before/after).
+- **out/t93/probe.mjs**: per-tree bg instance projection (i, look, x, footY, topY, h, w, vis) at
+  459/463/466/484/505/522 via `node tools/film.mjs eval "$(cat out/t93/probe.mjs)" --t 15.0`;
+  probe-base.json / probe-fix1.json / probe-fix2.json are this session's before/after.
+- **out/t89-s401/**: sweep.mjs (foot mean + sensitivity, the foot-clause record), feet3.mjs,
+  stack.py (--band sheets), grid.py (gridded parity crops - CONFOUNDED by foreground decor at the
+  foot, see caveat), probe-top.mjs, profile.py/foot.py/measure.py/footband.py (UNRELIABLE foot
+  detectors - retired).
+- **out/t93/**: f483-stack.png (the 481->484 ramp check), f481-top.png/f483-top.png.
 - **out/t89/**: s10-band.png (rigidity evidence), tree-compare.png, f484 crops.
 - **scripts/sky-delta.py** - T88 done-when rig. **out/t86-full.py** - full-frame side-by-side.
 - Probe recipe: `node tools/film.mjs eval "<js>" --t T` (window.__dbg has { decorCache, bgCache,
   scene, camera, THREE, film, renderer, uTrim, uTrimCol }; window.__fx the effects handle).
   seek() is ASYNC; await it. The bg group's per-frame handles live in bgCache.get(id).userData
-  ({bg2:{D,footRefT,topMaxT,farSnowLin}, foot, tops, turn, footFix, ims, hills2, wall}); D ~ 90 in
-  S10. To find the current bg group: scene.traverse for userData.foot && userData.bg2 && visible.
-  An eval script passed as `"$(cat file)"` must avoid backticks and bare `$` (bash); the tool wraps
-  it as `(async () => (expr))()`.
+  ({bg2:{D,footRefT,topMaxT,farSnowLin}, foot, tops, turn, footFix, ims, hills2, wall}); D ~ 90-110
+  in S13-S15. To find the current bg group: scene.traverse for userData.foot && userData.bg2 &&
+  visible. An eval script passed as `"$(cat file)"` must avoid backticks and bare `$` (bash); the
+  tool wraps it as `(async () => (expr))()`.
 - `still fN --samples N` (check uses 4), `compare Sxx`, `object <name>`, `check` ~2 min,
   timeout 300, write out/check-*.log. Reference crops: reference/frames/NNN.jpg.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.

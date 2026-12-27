@@ -73,6 +73,21 @@ const FOOT_FIX = {
   S11: [[384, 0], [388, 0.81], [392, 0]],
 };
 const HILL_FROMTO_FIX = { S03: [0.0, 0.45] };
+// s404 (T93): the S14 band stands too tall with its foot too low. Measured with out/t93/probe.mjs
+// (per-tree foot/top/width projection) against gridded crops of the original (out/t89-s401/grid.py):
+// at f484 our left-cluster trees stand 1.4-1.5x the original's heights with the foot ~45 px low;
+// at f466 the foot is ~15 px high. k(f) separates the two knobs - the foot keys move the foot
+// line, the tops keys scale the heights - so both tracks are re-typed per frame here; tree 12's
+// top is lowered so the thin left-cluster tree matches the original's small one. S15 needs
+// nothing: f505/f522 feet are +3/-11 px (within 12) and the visible left-cluster masses match
+// (the tree tops hide behind the 2027 banner in both pictures at f522).
+const FOOT_KEYS_FIX = {
+  S14: [[464, -0.62], [466, -1.35], [467, -1], [470, 0.9], [473, 1.6], [476, -0.69], [481, -0.9], [484, 0.36], [487, 0.36]],
+};
+const TOPS_FIX = {
+  S14: [[464, 60], [466, 60], [471, 5], [481, 0], [484, 80], [487, 97]],
+};
+const TREE_TOP_FIX = { S14: { 12: 3.4 } };
 const num = v => (typeof v === "string" ? JSON.stringify(v) : Number.isInteger(v) ? String(v) : String(Math.round(v * 10000) / 10000));
 const vec = v => `[${v.map(num).join(", ")}]`;
 const list = l => `[${l.map(vec).join(", ")}]`;
@@ -111,8 +126,12 @@ export const BG2 = {
 for (const id of order) {
   const s = src[id];
   if (!s) { console.error(`${id} missing from background2.json`); process.exit(1); }
-  const footRef = s.foot.reduce((t, p) => t + p[1], 0) / s.foot.length;
-  const topMax = Math.max(...s.trees.map(t => t[1]));
+  const footTrack = FOOT_KEYS_FIX[id] ?? s.foot;
+  const topsTrack = TOPS_FIX[id] ?? s.tops;
+  const trees = s.trees.map((t, i) =>
+    TREE_TOP_FIX[id] && TREE_TOP_FIX[id][i] != null ? [t[0], TREE_TOP_FIX[id][i], t[2], t[3]] : t);
+  const footRef = footTrack.reduce((t, p) => t + p[1], 0) / footTrack.length;
+  const topMax = Math.max(...trees.map(t => t[1]));
   const fromTo = HILL_FROMTO_FIX[id] ?? s.hillFromTo;
   const far = check(`${id} farSnow`, s.farSnow);
   const hl = check(`${id} hillLight`, s.hillLight);
@@ -120,8 +139,8 @@ for (const id of order) {
   out += `  ${id}: {\n`;
   out += `    distance: ${num(s.distance)},\n`;
   out += `    turn: ${list(s.turn)},\n`;
-  out += `    foot: ${list(s.foot)},\n`;
-  out += `    tops: ${list(s.tops)},\n`;
+  out += `    foot: ${list(footTrack)},\n`;
+  out += `    tops: ${list(topsTrack)},\n`;
   out += `    footRef: ${num(Math.round(footRef * 10000) / 10000)},\n`;
   out += `    topMax: ${num(topMax)},\n`;
   out += `    small: ${num(s.small)},\n`;
@@ -131,7 +150,7 @@ for (const id of order) {
   out += `    hillLight: ${vec(s.hillLight)}, hillLightLin: ${lin(s.hillLight)},\n`;
   out += `    hillShade: ${vec(s.hillShade)}, hillShadeLin: ${lin(s.hillShade)},\n`;
   out += `    hills: ${list(s.hills)},\n`;
-  out += `    trees: ${list(s.trees)},\n`;
+  out += `    trees: ${list(trees)},\n`;
   out += `  },\n`;
   void far; void hl; void hs;
 }
@@ -141,5 +160,6 @@ console.log(`wrote src/background-data2.js: ${order.length} shots; worst colour 
 for (const id of order) {
   const s = src[id];
   const balls = s.hills.filter(h => h[2] < h[1]).length;
-  console.log(`  ${id}: ${s.trees.length} trees (${s.trees.filter(t => t[3] === "shade").length} shade, ${s.trees.filter(t => t[3] === "laden").length} laden), ${s.hills.length} hills (${balls} balls), footRef ${(s.foot.reduce((t, p) => t + p[1], 0) / s.foot.length).toFixed(2)}`);
+  const ft = FOOT_KEYS_FIX[id] ?? s.foot;
+  console.log(`  ${id}: ${s.trees.length} trees (${s.trees.filter(t => t[3] === "shade").length} shade, ${s.trees.filter(t => t[3] === "laden").length} laden), ${s.hills.length} hills (${balls} balls), footRef ${(ft.reduce((t, p) => t + p[1], 0) / ft.length).toFixed(2)}`);
 }

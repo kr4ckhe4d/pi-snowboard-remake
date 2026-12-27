@@ -7708,3 +7708,29 @@ original's sun-lit ball, colour gate 7.1 passes.
   record) aligned to the s402 grid-parity O reference is what the corrections target; a grid.py visual
   pass alone cannot confirm or refute them. check 69/69 and skyline/trees/forest/stay/backdrop all
   identical to the session-start baseline (out/check-t89b-s403.log vs out/check-t89b-base.log).
+
+## s404 (T93): the S14 band heights and feet, measured with a per-tree probe
+
+- out/t93/probe.mjs projects EVERY bg tree instance (foot, top, screen width) per frame via
+  window.__dbg - the per-tree instrument for height/foot work (sweep.mjs only gives the foot mean).
+  At f484 our left cluster stood 1.4-1.5x the original's heights with the foot +42 low; at f466 the
+  foot was ~15 high. k(f) separates the knobs (foot keys move the foot line only, tops keys scale
+  the heights only), so both S14 tracks were re-typed as generator override tables
+  (FOOT_KEYS_FIX / TOPS_FIX / TREE_TOP_FIX in scripts/gen-background2.mjs; reference/ is read-only):
+  foot keys [466,-1.35] added and the tail re-shaped [481,-0.9],[484,0.36],[487,0.36]; tops keys
+  [464,60],[466,60],[471,5],[481,0],[484,80],[487,97]; tree 12's top 4.09 -> 3.4 (the thin
+  left-cluster tree). After: left cluster 0.93-0.98 of the original's heights, foot 251 vs the
+  s402 O reference 257 (-6); f466 foot 521.7 vs the grid read 520-525.
+- The json foot swing at 470-476 (+0.9/+1.6) was KEPT: a f470 grid crop shows the band already
+  matching there (foot ~407 vs ~405, heights within ~5%) at the json k - only 466 and 481-487 were
+  wrong. The tops ramp 481->484 was checked at f483 (stack): foot AND tops land on the original's.
+- READ ORIGINAL TREE HEIGHTS AS TIP-TO-PILLOW-BOTTOM (+~9 px over a leaf-bottom read). Reading
+  leaf-bottoms alone made our band look 10-30% too tall at f466/f522 and would have mis-corrected.
+- S15 needed NOTHING: f505/f522 feet are +3/-11 on the s402 record (within 12), and at f522 the
+  2027 banner hides the tree tops in BOTH pictures - the visible left-cluster mass is ~0.95 of the
+  original's (original pillow-bottom foot 497 vs ours 486.5). With pillow-bottom reads f522 passes.
+- Accepted residuals at f484 (placement/dressing, NOT T93): our left cluster sits ~60-80 px left of
+  the original's and the original's mid-band trees (x 330-460) land on our domes; the right-edge
+  foreground snow tree is dressing the original has and we lack (s396 family); our tree model's
+  pillows read spikier than the original's soft ones. check 69/69, every bg gate identical to the
+  session-start baseline (backdrop 18, forest 0.73, skyline all-14, pines 2/15, stay 2).

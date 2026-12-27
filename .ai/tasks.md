@@ -4271,7 +4271,9 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   3. Blend the CUBE ROOTS of these linear colours: straight lines across the picture (left to middle, middle to right), straight lines downwards (y 0 to 224 to 448; below 448 the last row goes on), straight lines in time between two key frames; then take the third power. In the shader that is one multiplication more; hand it the cube roots.
   4. The old warm glow at the horizon stays off where these colours are used (they contain it). The clouds, the low sun of scene 2 and the flakes stay on top as they are.
   Done when: a small script of yours compares your picture with the original's frame at open-sky points (sky in both pictures, both softened by 3 pixels) at frames 57 84 105 142 160 222 252 285 306 327 345 372 395 459 485 505 and the mean difference over all of them is at most 4 (mine 2.4; yours now 10.4), no single frame above 7; you have looked at f40, f57, f80, f105, f150, f222, f285, f372 and f459 beside the original and the sky no longer jumps at a cut between scenes more than the original's does; `check` passes everything it passed before.
-- [~] **T89 The hills, the far edge of the snow and the feet of the trees, scenes 3 to 15.**
+- [x] **T89 The hills, the far edge of the snow and the feet of the trees, scenes 3 to 15.**
+  NOTE session 404 - ticked [x]: confirmed, nothing was left open in it (foot clause done in s403 via
+  T89b, check 69/69). The S14/S15 heights+feet fault that T89's notes left over is T93, done in s404.
   NOTE session 403 - the last open clause (the foot clause) was met this session via T89b (foot-only
   corrections, all Done-when frames within 12 px on the eval rig, check 69/69). The visual clauses
   (domes, laden, no-jump, gates) were met and looked at in s402. NOTHING is left: tick [x] next
@@ -4339,7 +4341,17 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   src/background-data2.js only through the script. Done when: on f118 f150 f189 f222 f264 f285
   f303 f327 f388 f459 f463 f466 f505 f522 the grid-parity foot error is within 12 px everywhere,
   the skyline gate still passes, and `check` keeps all 69.
-- [ ] **T93 The background trees of scenes 14 and 15 stand at the original's heights and feet.**
+- [x] **T93 The background trees of scenes 14 and 15 stand at the original's heights and feet.**
+  NOTE session 404 DONE - S14 re-typed through generator override tables (FOOT_KEYS_FIX/TOPS_FIX/
+  TREE_TOP_FIX in scripts/gen-background2.mjs; reference/ read-only): foot keys [466,-1.35] + tail
+  [481,-0.9],[484,0.36],[487,0.36]; tops keys [464,60],[466,60],[471,5],[481,0],[484,80],[487,97];
+  tree 12 top 4.09->3.4. k(f) separates the knobs (foot moves the foot line, tops scale heights).
+  After: f484 left cluster 0.93-0.98 of the original's heights (tip-to-pillow-bottom reads), foot
+  251 vs O 257; f466 foot 521.7 vs grid 520-525; f483 stack matches foot+tops; the json foot swing
+  470-476 kept (f470 grid crop already matched). S15 untouched on purpose: f505/f522 feet +3/-11
+  within 12 and at f522 the banner hides the tops in both pictures (visible mass ~0.95). check 69/69
+  (out/check-t93-final.log), every bg gate identical to baseline. Residuals (cluster x-offset at
+  f484, domes, right-edge foreground dressing) are placement/dressing, not T93.
   (added from outside the loop by the session-401 agent; measured in out/t89-s401/profiles.txt)
   At f484 the remake's visible left-cluster trees stand ~285 px tall where the original's stand
   ~215 px and read thinner (the json's per-tree `top`/`half` angles give aspect ~2.9 where the
