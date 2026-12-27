@@ -846,6 +846,15 @@ let sprigTex = null, baseTex = null;
 // dark foot in (0 none, 1 full); applyTreeShot writes it per shot.
 export const TREE_FOOT_K = { value: 1 };
 const TREE_FOOT_LOOKS = new Set(["snowy", "shade", "dark", "laden"]);
+// the value noise, shared by the fragment tail and the vertex rim (s471)
+const T99N_FN = "float t99n(float v) {\n"
+  + "  float i = floor(v);\n"
+  + "  float f = v - i;\n"
+  + "  float a = fract(sin(i * 127.1) * 43758.5453);\n"
+  + "  float b = fract(sin((i + 1.0) * 127.1) * 43758.5453);\n"
+  + "  float u = f * f * (3.0 - 2.0 * f);\n"
+  + "  return mix(a, b, u);\n"
+  + "}\n";
 const TREE_FOOT_D = {
   fir: [0.46, 0.43, 0.47], snow: [0.46, 0.43, 0.47],
   firIn: [0.34, 0.28, 0.31], wood: [0.26, 0.26, 0.32],
@@ -861,9 +870,11 @@ function patchTreeFeet(look, mats) {
     m.onBeforeCompile = sh => {
       sh.uniforms.uT99K = TREE_FOOT_K;
       sh.vertexShader = sh.vertexShader
-        .replace("#include <common>", "#include <common>\nvarying float vT99H;\nvarying float vT99A;")
+        .replace("#include <common>", "#include <common>\nvarying float vT99H;\nvarying float vT99A;\n" + T99N_FN)
         .replace("#include <begin_vertex>", "#include <begin_vertex>\nvT99H = position.y;\nvT99A = atan(position.z, position.x);"
-          + (p === "firIn" ? "\ntransformed.y = position.y < 0.13 ? 0.0 : position.y;" : ""));
+          // s471: the dropped corners get a wavy rim (0.02..0.09 above the snow) instead of one
+          // flat y=0 disc: the flat disc read as a straight black cut edge under the tree.
+          + (p === "firIn" ? "\ntransformed.y = position.y < 0.13 ? 0.02 + 0.07 * t99n(5.0 * vT99A + 2.3) : position.y;" : ""));
       let tail = "";
       if (ragged) {
         tail += "if (vT99H < -0.01 + 0.055 * t99n(2.2 * vT99A + 7.0) + 0.05 * t99n(9.0 * vT99A + 3.0)) discard;\n";
@@ -875,6 +886,11 @@ function patchTreeFeet(look, mats) {
         tail += "float t99s = clamp((vT99H - 0.08 * (t99n(5.0 * vT99A) - 0.5)) / 0.30, 0.0, 1.0);\n"
           + "t99s = t99s * t99s * (3.0 - 2.0 * t99s);\n"
           + "gl_FragColor.rgb *= mix(vec3(1.0), vec3(" + D[0] + ", " + D[1] + ", " + D[2] + "), uT99K * (1.0 - t99s));\n";
+        // s471: the firIn albedo is near black, so D alone left the rim at L 1-9 where the
+        // original's foot rim reads L 30-49; a floor keeps the foot dark but not a hole.
+        if (p === "firIn") {
+          tail += "gl_FragColor.rgb = max(gl_FragColor.rgb, vec3(0.0018, 0.0016, 0.0019) * (uT99K * (1.0 - t99s)));\n";
+        }
       }
       sh.fragmentShader = sh.fragmentShader
         .replace("#include <common>", "#include <common>\nvarying float vT99H;\nvarying float vT99A;\nuniform float uT99K;\n"

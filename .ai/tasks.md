@@ -5244,7 +5244,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   residuals, and the spec's rows/picture/wall formulas are the contract - nothing re-tuned. No
   code changed in s469; check 69/69 exit 0 (out/check-t99o-s469.log, run before the look pass and
   still the tree's state).
-- [~] **T99p The feet of the background trees, and the far presents during the first jump.** (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only. After T99o, before T22.) In scenes 3 to 15 the trees of src/background.js end in one straight line on the snow, like a cut hedge; in the original each stands on a trunk, is dark under its lowest boughs and has a soft shade on the snow in front of it. And from f170 to f179 the little gate, the snowman and the gift behind the jump are missing.
+- [x] **T99p The feet of the background trees, and the far presents during the first jump.** (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only. After T99o, before T22.) In scenes 3 to 15 the trees of src/background.js end in one straight line on the snow, like a cut hedge; in the original each stands on a trunk, is dark under its lowest boughs and has a soft shade on the snow in front of it. And from f170 to f179 the little gate, the snowman and the gift behind the jump are missing.
   1. src/models/tree.js, `lookMaterials`, the looks snowy, shade, dark and laden. Heights are the tree's own (0 at the foot, 2.02 at the tip), taken from the vertex before the instance matrix; the angle is that of z and x round the trunk. Add this to the materials' shaders with `onBeforeCompile`, every part its own `customProgramCacheKey`; n(v) is a smooth value noise from 0 to 1 along the angle, cells of length 1:
      - needles (`fir`) and snow (`snow`): leave out every point below -.01 + .055 n(2.2 angle + 7) + .05 n(9 angle + 3): an uneven lower edge.
      - the closed inner body (`firIn`): its lowest corners (height under .13) go down to height 0, so no light shows under the tree.
@@ -5262,6 +5262,18 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   -1; s07.js scenery rows 170-184 + s06.js snowman row 169); the page renders (smoke still f58
   looked at). NOT done: the full check re-run and every done-when sheet made and looked at - the
   next session does those (handoff Next step 1).
+  NOTE session 471: DONE - check 69/69 twice (out/check-t99p-s471.log before the fix, -s471b.log
+  after); all 22 done-when pairs made with out/t99p-sheet.py and looked at (14 tree-feet 290 px
+  wide with the foot line in the middle, 8 presents x0-480 y560-900). The sheets showed one gross
+  miss: the firIn flat disc at y=0 read as a straight BLACK cut edge (rim L 1-9 where the original
+  reads L 30-49) under every big tree; fixed in src/models/tree.js - the dropped firIn corners now
+  get a wavy rim 0.02+0.07*t99n(5A+2.3) (T99N_FN shared with the vertex shader) and firIn's dark
+  foot gets a luminance floor vec3(0.0018,0.0016,0.0019)*K*(1-t99s); the feet now show uneven
+  dark edges, trunk patches and snow notches like the original's, no sky under a tree. Residuals
+  accepted: the snowman sliver at 172-174 stays hidden behind my left tree (the original shows a
+  0-30 px sliver), the gate at 178 sits behind my rider (lower in picture than the original's at
+  that instant), the far banner cloth reads shorter than the original's at 178-184, and the things
+  line gained a 5th entry (the trunk foot's dark plum inside the bauble box, 7%, gate still PASS).
 - [ ] **T99q Scene 10: far presents, tree line and track; the gate of scene 3, the plume of scene 12, the falling banner of scene 16.** (added from outside the loop by Claude, 27 December; measured in the original and tried out, all 69 checks passed. Words and numbers only. After T99p, before T22.) The checks look at key frames only, so these slipped through. All numbers: `reference/far-things.json` (read only; type them into your own files).
   1. Scene 10 (src/shots/s10.js), f298 to f345: the small far gate falls apart, its cloth hangs in the air above its posts, and the gift floats. Reason: `scale` shrinks a gate's cloth about its own middle and leaves the posts. Take banner2026, gift, snowman and stocking out of `place` and out of `scale` (they stay in the cast) and give them and the bauble rows in a `scenery` block like the one of scene 7: file, "scene10" (natural width w, rows [frame, foot x, foot y, width in px]).
   2. The tree line stands 18 to 54 px too high between the key frames of scenes 4, 6 and 10 and wrong in 11 and 13. `FOOT_FIX` in scripts/gen-background2.mjs: take S04, S06 and S10 out (the measured foot rows alone are right); S11 becomes [[369, 0], [373, .6], [392, .6]]; new: S13 [[455, -.5], [463, -.5]]; S07 and S09 stay. Then write src/background-data2.js again with the script; only the foot rows of these five scenes may change in it.

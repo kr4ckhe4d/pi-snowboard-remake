@@ -8982,3 +8982,20 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   every scene the table does not list (S01, S02, S12, S16, S17) and for the stage (applyTreeShot
   id null), per the task's "other scenes 1". The strips are raw ShaderMaterials writing linear
   colour (film.js renders every film frame into the half-float sceneRT, never to screen).
+
+- s471 (T99p done): the done-when sheets showed the firIn plug's flat disc at y=0 reading as a
+  straight BLACK cut edge under every tree that fills the frame (rim L 1-9 vs the original's
+  L 30-49, measured on the f84 foot band). Two changes in src/models/tree.js patchTreeFeet: the
+  dropped firIn corners get a wavy rim (transformed.y = 0.02 + 0.07*t99n(5A+2.3), T99N_FN now also
+  pasted into the vertex shader) so the tree/snow boundary is uneven and never below the snow (no
+  sky show-through), and firIn's dark foot gets a luminance floor vec3(0.0018,0.0016,0.0019)*
+  uT99K*(1-t99s) because firIn's albedo is near black and D alone left a hole; 0.016 first tried
+  read L 101 (too bright), 0.0018 lands the rim in the original's 30-50 band. The task's D values
+  and the 0.30 ramp stay as typed; the floor only stops the product from going below the
+  original's measured rim luminance. Accepted residuals: the snowman sliver at f172-174 stays
+  hidden behind my left-edge tree (the original shows a 0-30 px sliver there), the gate at f178
+  sits behind my rider (my rider is lower in picture than the original's at that instant - jump
+  framing family), the far banner2026 cloth reads shorter than the original's at 178-184 (banner
+  aspect is T13/T16 family, verified close-up), and the things gate gained a 5th entry (the
+  trunk foot's dark plum, now visible through the wavy rim, inside the bauble box at 7%; the line
+  still PASSes at cap 12).

@@ -1,77 +1,60 @@
 # Handoff
 
-## Current state (session 470 end)
+## Current state (session 471 end)
 
-**T99p is [~] PARTIAL. All THREE code items are typed in and the page renders (smoke: `still f58
---samples 2` -> shots/still/0058.jpg looked at: trees stand on dark uneven feet, a soft shade
-band lies on the snow in front of them, no crash, no magenta). NOT done: the full `check` has NOT
-been re-run since the edits, and NONE of the done-when sheets have been made or looked at.**
-What the code does (this session's commits):
-- src/models/tree.js (T99p item 1): `TREE_FOOT_K = { value: 1 }` shared uniform + `TREE_FOOT_D`
-  (fir/snow (.46,.43,.47), firIn (.34,.28,.31), wood (.26,.26,.32)) + `patchTreeFeet(look, mats)`
-  called from `lookMaterials` for the looks snowy/shade/dark/laden only. Per part:
-  customProgramCacheKey "t99p|<look>|<part>"; vertex `#include <common>` gains
-  `varying float vT99H; varying float vT99A;`, `#include <begin_vertex>` gains
-  `vT99H = position.y; vT99A = atan(position.z, position.x);` and for firIn additionally
-  `transformed.y = position.y < 0.13 ? 0.0 : position.y;`. Fragment `#include <common>` gains the
-  varyings, `uniform float uT99K;` and the value-noise `t99n(v)` (floor/smoothstep between
-  fract(sin(i*127.1)*43758.5453) hashes, cells of length 1). Before `#include
-  <tonemapping_fragment>`: fir/snow `discard` below `-0.01 + 0.055*t99n(2.2*A+7) +
-  0.05*t99n(9*A+3)`; bauble/light `discard` below 0.11; fir/firIn/snow/wood multiply
-  `gl_FragColor.rgb *= mix(vec3(1.0), vec3(D), uT99K * (1.0 - t99s))` with
-  `t99s = smoothstep(clamp((vT99H - 0.08*(t99n(5*A)-0.5))/0.30))`. `TREE_FOOT = {S03 1, S04 1,
-  S05 .9, S06 .35, S07 .1, S08 .1, S09 .9, S10 .8, S11 .6, S13 .9, S14 .9, S15 .8}`;
-  `applyTreeShot` sets `TREE_FOOT_K.value = TREE_FOOT[id] ?? 1` (id null = stage -> 1).
-- src/background.js (item 2): the flat shade-ellipse InstancedMesh and `shadeEllipseTexture` are
-  GONE. New `STRIP_K` (S03 .9, S04 .8, S05 .6, S06 .2, S07 0, S08 0, S09 .8, S10 .45, S11 .35,
-  S13 .7, S14 .6, S15 .45 - scenes not listed get NO strips; S12 has no BG2 entry so none either)
-  + module-level `STRIP_GEO` (PlaneGeometry 1x1), `STRIP_VS`/`STRIP_FS` (raw ShaderMaterial:
-  `ypx = (0.7428571 - vUv.y)*35` px below the foot line; below: `exp(-ypx*ypx/98)*(1-smoothstep
-  (15.6,26,ypx))`, above: `1-smoothstep(0,9,-ypx)`; times `1-smoothstep(.45,1,|2uv.x-1|)`;
-  `col = mix(vec3(1), vec3(.50,.49,.55), e*uK)`). build2: trees entries gain `d` and `hw`
-  (laden .5 else .48); `g.traverse(o => o.renderOrder = -1)` BEFORE the strips; strips are Meshes
-  with `renderOrder -0.5`, `rotation.y = atan2(-x,-z)`, material ShaderMaterial transparent:false,
-  depthTest/Write false, CustomBlending ZeroFactor/SrcColorFactor, toneMapped false, nofill.
-  updateBackground: per frame `upx = e.d / fpx; m.scale.set(1.2*2*e.hw*|e.wx|, 35*upx, 1);
-  m.position.set(e.x, -8.5*upx, e.z)`. The fallback `build()` path (S12 hill + old BG) also gets
-  the `traverse renderOrder -1`.
-- src/scene.js: `ground.renderOrder = -1` (next to the ground mesh creation).
-- src/shots/s07.js (item 3): the three scenery tables now start at the task's 170-184 rows and
-  keep the old 186+ rows (banner2026 13 rows, snowman 13, gift 13 - typed exactly as the task).
-- src/shots/s06.js: snowman table gains the last row [169, 54, 793, 58].
-Verified so far: only the f58 smoke still (samples 2). Baseline BEFORE the edits: 69/69 exit 0
-(out/check-t99p-base.log).
+**T99p is [x] DONE.** `node tools/film.mjs check` 69/69 exit 0 (out/check-t99p-s471b.log; the
+first run of the session, out/check-t99p-s471.log, was also 69/69 and its gate lines differ from
+the session-start baseline out/check-t99p-base.log only inside PASS margins). All 22 done-when
+pairs were made with out/t99p-sheet.py (14 tree-feet pairs, 290 px wide windows with the foot
+line in the middle, at f58 84 96 115 140 196 244 268 300 354 456 466 492 520; 8 presents pairs
+x 0-480 y 560-900 at f168 170 172 174 176 178 182 184) and EVERY one was looked at with the read
+tool, original above mine.
+
+What the sheets showed and what this session fixed (commit after the baseline check):
+- The firIn plug's flat disc at y=0 (the s470 vertex line `transformed.y = position.y < 0.13 ?
+  0.0 : position.y`) read as a straight BLACK cut edge under every tree that fills the frame
+  (foot rim L 1-9 where the original reads L 30-49, measured row means on the f84 band). Now the
+  dropped corners get a wavy rim `0.02 + 0.07 * t99n(5.0 * vT99A + 2.3)` (T99N_FN is pasted into
+  the VERTEX shader too now) and firIn's dark foot gets a luminance floor
+  `max(rgb, vec3(0.0018, 0.0016, 0.0019) * (uT99K * (1.0 - t99s)))`. 0.016 was tried first and
+  read L 101 (too bright); 0.0018 lands the rim in the original's band. The feet now show uneven
+  dark edges, brown trunk patches and snow-pillow notches like the original's, no sky under a
+  tree, at all 14 frames.
+- Everything else from s470 (tree.js foot shader + TREE_FOOT_K table, background.js strips with
+  STRIP_K + renderOrder -1/-0.5, scene.js ground -1, s07 scenery rows 170-184, s06 snowman row
+  169) stayed as typed and passed: the strips exist and face the camera (probe at f84: 7 meshes,
+  renderOrder -0.5, uK 0.8 = S04), but they hang on the BG2 trees only; the near decor trees have
+  no strip and the original shows no band under them either (f84 snow right below the rim reads
+  L 183-220), so nothing is missing there.
+- Stills were re-rendered after the fix at 12 samples (out/stills-t99p-feet2.log, -gift2.log);
+  the sheets on disk are post-fix.
 
 ## Next step (in order)
 
-1. **Finish T99p in its OWN session.** (a) `node tools/film.mjs check > out/check-t99p-s471.log
-   2>&1; tail -3 out/check-t99p-s471.log` (foreground, timeout 240). Gates to WATCH (they read the
-   trees/foot region the task changes): `trees` (dark fir green share), `pines` (needle lightness
-   deciles - the dark foot darkens the darkest tenth), `shade`/`soft` (the new snow shade at the
-   feet vs the original's), `stay` (the strips are >0.8 m meshes re-placed every frame - the gate
-   compensates the band turn, see STAY in tools/film.mjs:355, so they should NOT trip it; cap is
-   2 and S16 537/543 already use it), `backdrop`/`colour` (snow samples near tree feet),
-   `streaks` (S02 snow, cap 1.25, was 0.84), `spruce` (the stage tree wears the patch at K=1).
-   (b) The done-when sheets: tree-feet pairs (290 px wide, foot line in the middle, original
-   above mine) at f58 84 96 115 140 196 244 268 300 354 456 466 492 520 - uneven dark feet, no
-   straight cut edge, no sky under a tree; presents pairs (x 0-480, y 560-900) at f168 170 172
-   174 176 178 182 184 - gate, snowman, gift where the original has them. Render the stills first
-   (`still f58 f84 ... --samples 12`, several frames in ONE call), then crop with out/t99n-crop.py
-   (`python3 out/t99n-crop.py FRAME x0 y0 x1 y1`, 4x, original above remake) or a new out/ script;
-   LOOK at every sheet with the read tool. The foot line sits near the image middle in these shots
-   (the foot track is ~0 deg) - find its row from the still, e.g. f58 still above.
-   (c) Fix only what a sheet shows gross; re-run check; tick T99p [x]; rewrite this handoff;
-   commit; task_complete.
-2. **T99q** next (read its text in tasks.md; reference/far-things.json is the numbers source).
-3. **T22** final review last (README, credits, render --samples 48 --side, every acceptance check,
-   then goal_complete).
+1. **T99q** (read its text in .ai/tasks.md; `reference/far-things.json` is the numbers source -
+   read only, type into my own files): scene 10 far presents, tree line and track; scene 3 gate;
+   scene 12 plume; scene 16 falling banner. Finish its Done-when, run check, tick, handoff,
+   commit, task_complete.
+2. **T22** final review last (README, credits, `render --samples 48 --side`, every acceptance
+   check in .ai/project.md, then goal_complete).
 
 ## Carry-forward gotchas (still apply)
 
+- **s471: the firIn rim is wavy (0.02..0.09 above the snow) and firIn's foot carries the luminance
+  floor 0.0018 - do not raise the floor (0.016 read L 101, the rim then reads grey not dark) and
+  do not flatten the rim back to 0.0 (that is the straight black cut edge the sheets failed).**
+- **s471: T99N_FN (the t99n value noise) lives at the top of the T99p block in src/models/tree.js
+  and is pasted into BOTH the vertex and the fragment common; the vertex shader of every patched
+  part now carries it. No backticks / ${ } inside (s375).**
+- **s471: out/t99p-sheet.py makes the done-when pairs (`feet FRAME XC YFOOT` = 290 px window,
+  foot line in the middle, 3x, original above; `gift FRAME` = x0-480 y560-900, 3x). The foot-line
+  rows used for the 14 frames are in the commands of out/stills-t99p-feet2.log's sibling calls:
+  58 575 570 / 84 145 620 / 96 430 610 / 115 200 540 / 140 550 532 / 196 145 540 / 244 445 490 /
+  268 400 415 / 300 290 450 / 354 300 805 / 456 370 285 / 466 300 525 / 492 380 615 / 520 230 545.**
 - **s470: the tree-foot patch and the shade strips are NEW systems - when judging a tree frame,
-  the dark band under a tree may now be the STRIP (a vertical quad multiplying the snow and the
+  the dark band under a tree may be the STRIP (a vertical quad multiplying the snow and the
   tree's own bottom 9 px) and not a missing shade; the strips are skipped entirely where STRIP_K
-  is 0 (S07/S08) or absent (S12, S16, S17, S01, S02).**
+  is 0 (S07/S08) or absent (S12, S16, S17, S01, S02) and hang on the BG2 trees only.**
 - **s470: the strip material is a RAW ShaderMaterial (no three chunks): it writes LINEAR colour
   into the half-float sceneRT (film.js renders every frame there, never straight to screen for
   the film), has no fog/tone-mapping chunks by design. Do not "fix" its colour space or add
@@ -154,7 +137,8 @@ Verified so far: only the f58 smoke still (samples 2). Baseline BEFORE the edits
   are still valid. Re-render anything you judge after a solve-snow run. The 21 T99j stills
   (0003-0342 subset) were rendered AFTER the T99j code change. The 31 T99o done-when stills
   (0052-0513 subset) were rendered at 12 SAMPLES in s468 (0222 re-rendered at 24 in s469) - tone
-  is converged at 12; re-render at 48 only if a judgement ever needs it.**
+  is converged at 12; re-render at 48 only if a judgement ever needs it. The T99p done-when
+  stills (the 14 feet + 8 gift frames) were re-rendered at 12 samples AFTER the s471 rim fix.**
 - **s459: the strip end fades live in thingShadeB.z (end fade, metres) / .w (start ramp, metres,
   > 0 only for the ninth strip = the rider's body); the loop cuts at t > 1 (no tail past B).
   The ninth strip's A/B/k are written per frame in main.js next to the rider's (slot 7). The
@@ -171,9 +155,8 @@ Verified so far: only the f58 smoke still (samples 2). Baseline BEFORE the edits
   A future change to the laden top or to the `ly` turn must re-run check and look at
   f472/f484/f488 sheets again; the forest/skyline gates are the ones it touches.**
 - **s458: the laden turn lives in TWO places: build2 (the `ly` field on each BG2 tree entry) and
-  updateBackground (the per-frame tmpE line reads t.ly). The shade-ellipse block in build2 still
-  uses treeYaw on purpose.** (s470: that ellipse block is GONE - the strips carry their own
-  facing; `ly` still lives in both places.)
+  updateBackground (the per-frame tmpE line reads t.ly). (s470: the shade-ellipse block that also
+  read treeYaw is GONE - the strips carry their own facing; `ly` still lives in both places.)**
 - **s457: the band's k-stretch couples tops to foot: k = 1 - (tops/fpx + tan foot - tan footRef)/
   (tan topMax - tan footRef). Changing a foot track moves footRef (its mean) AND every top.
   Re-measure tops after any foot change.**
@@ -204,8 +187,8 @@ Verified so far: only the f58 smoke still (samples 2). Baseline BEFORE the edits
   reading the board's placed place must sit below it; a ray from the camera is
   point = camera.position + dir * t.**
 - **s453: the touch gate's "dark patch BESIDE the board" list carries 60 13, 144 21, 315 14,
-  392 16, 444 11, 483 16, 487 11 and the missing-dark-line list now 84, 204, 309, 315, 342,
-  498 (s461: was 13 misses including 0/9/21/31/32/211/339 - the T99j rows fixed seven of them);
+  392 16, 444 11, 483 16, 487 11 and the missing-dark-line list now 84, 204, 309, 315, 342, 498
+  (s461: was 13 misses including 0/9/21/31/32/211/339 - the T99j rows fixed seven of them);
   do not weaken the rider shadow to fix a gate miss.**
 - **s452: withLabel's 5th argument `quiet` zeroes the halo sprite and skips the shared labelLight;
   the sparkle grains orbit 0.16-0.36 m from the label - do not zero them for quiet labels.
@@ -292,8 +275,16 @@ Verified so far: only the f58 smoke still (samples 2). Baseline BEFORE the edits
 
 ## Residuals accepted, not tasks
 
-- s470 -> T99p partial: nothing judged yet (no sheets looked at); the f58 smoke still is the only
-  evidence. The gate risks named in Next step 1(a) are open questions, not findings.
+- s471 -> T99p done: (a) the snowman sliver at f172-174 stays hidden behind my left-edge tree
+  where the original shows a 0-30 px sliver (the rows are the task's measurements; my foreground
+  tree occludes the few visible px); (b) the gate at f178 sits behind my rider, lower in picture
+  than the original's at that instant (jump framing family); (c) the far banner2026 cloth reads
+  shorter than the original's at 178-184 (banner aspect = T13/T16 family, verified close-up);
+  (d) the things gate now carries a 5th entry (the trunk foot's dark plum inside the bauble box,
+  7%, line PASSes at cap 12) - the trunk foot is what the original shows, only darker.
+- s470 -> T99p (superseded by s471: the items are judged and fixed): the strips hang on the BG2
+  trees only and the near decor trees carry no snow band - the original carries none under its
+  near trees either (f84 snow below the rim L 183-220), accepted.
 - s469 -> T99o done: (a) the original's underside carries its own rim highlight and soft spatial
   gradient that the unlit spec model does not reproduce; (b) at f60 my deck reads ~+15 brighter in
   the red-mask mean and my rim line is pinker/thinner than the original's tan line; (c) the hat's
@@ -311,8 +302,7 @@ Verified so far: only the f58 smoke still (samples 2). Baseline BEFORE the edits
 - s462 -> T99j done: (a) the shade under the board is softer and thinner in a few frames;
   (b) the wreath's needles read spikier and brighter; (c) f40 snow grains read a shade rounder.
 - s460 -> T99i done: the S13 churn reads fluffier/whiter; the house reads larger at 429-463.
-- s458 -> T99h done: the laden green reads a shade darker; needles crisper; the laden trees' shade
-  ellipses kept treeYaw (the ellipses are now GONE - the strips carry their own facing).
+- s458 -> T99h done: the laden green reads a shade darker; needles crisper.
 - s457 -> T99g done: the f478 half-exited wreath sliver is absent; silhouette-top runs of +-30-150
   px at f474 and f482-487; behind still 12 of 62.
 - s455 -> T99f done: needle tones +-10-21 per-shot light families; needles crisper everywhere.
@@ -334,7 +324,8 @@ Verified so far: only the f58 smoke still (samples 2). Baseline BEFORE the edits
 - s439 -> at f150 (S06) the remake's board/boot yaw turns the strapped instep away from the
   camera; at f66/f225 the pads read stubbier and the boot smaller.
 - s438 -> at f350-352 the original's fountain column is soft out-of-focus blobs.
-- s436 -> the S12 (<418) boots read saturated navy; the remake's S12 pull-back starts ~4 frames later.
+- s436 -> the S12 (<418) boots read saturated navy; the remake's S12 pull-back starts ~4 frames
+  later.
 - s435 -> the soleDarkMat #241a1a renders a mid-brown slab; at some angles the trouser reads as one
   fused mass; the feet gate passes with 6 bad of 88: 211, 426, 435, 444, 483, 516.
 - s434 -> the ankle pad's 2.1-rad arc is centred on the toe; from rear-side frames only its
@@ -360,9 +351,12 @@ do not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- **s470: shots/still/0058.jpg (the f58 smoke still, samples 2, looked at - the tree feet and the
-  snow shade render; the foot line sits near the image middle). out/check-t99p-base.log (69/69
-  BEFORE the edits - the baseline).**
+- **s471: out/t99p-sheet.py (the done-when pair maker), out/t99p-feet-*.jpg, out/t99p-gift-*.jpg
+  (all looked at), out/check-t99p-s471.log and -s471b.log (69/69), out/check-t99p-base.log
+  (69/69 before the session's edits), out/stills-t99p-{feet2,gift2}.log, out/t99p-band84-{ref,
+  mine,mine2}.jpg (the f84 foot band at 6x), out/t99p-probe1.js (the strip-mesh probe: traverses
+  for renderOrder -0.5 meshes).**
+- **s470: shots/still/0058.jpg (the f58 smoke still). out/check-t99p-base.log.**
 - **s469: out/t99o-green222.js, out/t99o-mat222.js, out/t99o-pw222.js, out/t99o-tail222.jpg,
   out/check-t99o-s469.log (69/69).**
 - **s468: out/t99o-sheet.py (usage: python3 out/t99o-sheet.py board|hat FRAMES...; box + 25 px,
