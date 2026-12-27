@@ -18,6 +18,7 @@ const W = 720, H = 1280, CX = W / 2, CY = H / 2;
 const D2R = Math.PI / 180;
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
+const ss = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 // linear between the rows, held outside (the rows carry their frame in column 0)
 function keysAt(k, tf) {
@@ -30,7 +31,7 @@ function keysAt(k, tf) {
   return out;
 }
 
-// a soft round puff into a canvas context at (x, y) with radius r
+// a soft round puff into a canvas context at (x, y) with radius r (the cloud still uses it)
 function puff(g, x, y, r, col, a) {
   const gr = g.createRadialGradient(x, y, 0, x, y, r);
   gr.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},${a})`);
@@ -42,23 +43,43 @@ function puff(g, x, y, r, col, a) {
   g.fill();
 }
 
-// the powder fan of scene 1: ~45 soft puffs, narrow at the board and wide at the shoulders,
-// drawn ONCE into one picture (the table's half width/height scale the plane per frame)
+// smooth value noise from an integer hash: cells cu wide in u, cv in v
+const vhash = (i, j) => { const h = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return h - Math.floor(h); };
+function vnoise(u, v, cu, cv) {
+  const x = u / cu, y = v / cv;
+  const i = Math.floor(x), j = Math.floor(y);
+  const fx = x - i, fy = y - j;
+  const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+  const a = vhash(i, j), b = vhash(i + 1, j), c = vhash(i, j + 1), d = vhash(i + 1, j + 1);
+  return lerp(lerp(a, b, sx), lerp(c, d, sx), sy);
+}
+
+// T99m: the powder of scene 1 is ONE soft veil, painted pixel by pixel (u -1 to 1 across, v 0 at
+// the bottom to 1 at the top): a value-noise edge, an opacity that fades at the top and at the
+// sides, a shade weaker on the left. Drawn ONCE into one picture (the table's half width/height
+// scale the plane per frame)
 function powderCanvas() {
   const S = 256, c = document.createElement("canvas");
   c.width = S; c.height = S;
   const g = c.getContext("2d");
   const col = T92.powder.colour;
-  let s = 91;
-  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < 45; i++) {
-    const v = rnd();                       // 0 at the board, 1 at the shoulders
-    const spread = 0.26 + 0.62 * v;        // the fan: narrow low, wide high
-    const x = S / 2 + (rnd() * 2 - 1) * spread * S * 0.46;
-    const y = S * (0.94 - 0.88 * v) + (rnd() * 2 - 1) * S * 0.05;
-    const r = S * (0.075 + 0.085 * rnd()) * (0.75 + 0.5 * v);
-    puff(g, x, y, r, col, 0.5 + 0.3 * rnd());
+  const img = g.createImageData(S, S);
+  for (let py = 0; py < S; py++) {
+    const v = 1 - (py + 0.5) / S;
+    for (let px = 0; px < S; px++) {
+      const u = (px + 0.5) / S * 2 - 1;
+      const b = 0.30 + 0.60 * ss(0, 0.65, v);
+      const n = 0.6 * vnoise(u, v, 0.25, 0.2) + 0.4 * vnoise(u, v, 0.11, 0.1) - 0.5;
+      let op = 0.9 * ss(0, 0.15, v)
+        * (1 - ss(0.58, 0.88, v + 0.10 * n))
+        * (1 - ss(0.45, 1, Math.abs(u) / b + 0.25 * n));
+      if (u < 0) op *= 1 - 0.15 * ss(0, -0.3, u);
+      const o = (py * S + px) * 4;
+      img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2];
+      img.data[o + 3] = Math.round(clamp01(op) * 255);
+    }
   }
+  g.putImageData(img, 0, 0);
   return c;
 }
 

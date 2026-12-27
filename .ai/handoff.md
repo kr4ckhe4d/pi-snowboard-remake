@@ -1,44 +1,59 @@
 # Handoff
 
-## Current state (session 465 end)
+## Current state (session 466 end)
 
-**T99k is [x] DONE: the four typed items landed in src/models/body2.js (makePad now maps its grid
-onto the superellipse p 2.6 at 1.08 of the half sizes - m the larger of |u| and |v|, p the 2.6th
-root of |u|^2.6+|v|^2.6, point at u m/p and v m/p; seam ss(.86,.92,m)*(1-ss(.95,1,m)) 22 % darker;
-ridge fade 1-ss(.72,.88,m); brightness .94 + .09 crest - .05 valley; the 19 sole notches carry
-mul .45 as well as the .0035 inset; DECK2.stripes.cream = [[0.36,[190,128,98]],[0.43,[222,172,140]]])
-and src/main.js (GLINT.S02 = 0). The centre grid point needed a p>0 guard (0/0 = NaN killed the
-geometry; the still render's console-error line caught it). Done-when looked at with the read tool:
-out/t99k-sheet-{033,036,041,046,048}.jpg (original above mine, 2x, x 40-680 y 480-980) show round
-knee pads with a thin seam, dark tread bars in the soles, the tan rim up to the nose tip and no
-round white dots in all five; out/t99k-mine-010.jpg / -024.jpg show scene 1 wearing the same pads
-and soles (crop out/t99k-mine24crop.jpg beside reference crop out/t99k-ref-024.jpg). check 69/69
-exit 0 (out/check-t99k.log) with EVERY gate line identical to the baseline (out/check-t99k-base.log,
-diff empty). T99k ticked with a NOTE; s465 line in .ai/decisions.md; committed d03bb1a; working
-tree clean. Remaining unchecked tasks: T99m, T99n, T99o, T99p, T22.**
+**T99m is [x] DONE: scene 1's own firs and the powder veil landed. New src/models/openingtree.js
+carries the typed tables of reference/opening-trees.json (inside/colourPairs/body/tip lines, the
+three trees' track/wide/lightFrom/needles/tip/pads) plus OPENING_BALLS, and makes ONE painted
+geometry per tree on an unlit two-sided no-fog vertexColour material: the dark inside (body line at
+.84, .02-1.72), needle tufts on the camera half (rows .05-1.66 by .062, R*3.46/.062 tufts of at
+least 4 over -1.75..+1.75 rad, 60 needles each, colours mixed after invert with the frost add),
+the closed 30x20 pads (hanging-end pull, picture-plane tilt, turn .75 of the sitting angle, behind
+pads unturned at z -.06, shade from -(n . lightFrom) because the grid winds inward) and the uneven
+24-face white top. src/s0102bg.js places them upright in the picture from the track (lower end at
+the foot's picture height, upper at the track top y, both at the foot's depth; basis from the
+camera right made square to the tree up; matrix decomposed onto the group), drops T92.middleTree
+and the lean, and hangs the baubles at treeD - 1.3 (treeD - 2.1 below picture y 300) with
+OPENING_BALLS paint. src/opening.js powderCanvas is ONE 256px value-noise veil (b = .30+.60 ss(0,.65,v),
+n = .6 vn(.25,.2) + .4 vn(.11,.1) - .5, the three opacity factors and the left .85 fall). The nine
+done-when sheets were looked at with the read tool (out/t99m-whole-{000,006,012,018,026,031}.jpg at
+0.5 and out/t99m-zoom-{000,012,031}.jpg at 1.5, original above mine): three dense dark green firs
+with rows of pads, the middle upright with its top bauble in front of it, no brown cubes, no needle
+fans, one soft veil behind him. check 69/69 exit 0 (out/check-t99m.log); diff of the gate lines
+against the baseline (out/check-t99m-base.log) is the player timing noise plus S01 colour 6.4 -> 5.3
+and structure 0.62 -> 0.68. T99m ticked with a NOTE; s466 line in .ai/decisions.md; working tree
+clean at commit time. Remaining unchecked tasks: T99n, T99o, T99p, T22.**
 
 ## Next step (in order)
 
-1. **T99m** in its OWN session (scene 1's own firs + the powder veil): new src/models/openingtree.js
-   per the typed spec (dark inside, needle tufts on the camera half, closed pad surfaces, white top),
-   upright in the picture, baubles 1.3 m in front (2.1 m below picture y 300), powderCanvas in
-   src/opening.js becomes ONE value-noise veil; done-when sheets f0 f6 f12 f18 f26 f31 whole
-   (x 0-720, y 0-1000) + f0 f12 f31 at 1.5x (x 0-440, y 0-440); check 69/69.
-   reference/opening-trees.json is READ-ONLY numbers. T92.middleTree and its lean no longer used.
-2. **T99n** (flake size law in src/snow.js: the 3-6 m flakes read as 2-4 px specks, not 8-15 px
-   discs, at f424/f436, without moving the far flakes or the white fields); check 69/69; the spray
-   gate's three-over budget is exactly used by f345/f512/f514.
-3. **T99o** (the board's painted underside + picture, the light line on the rim, the deck reds, the
+1. **T99n** in its OWN session (the flake size law in src/snow.js): the 3-6 m flakes read as 8-15 px
+   round soft discs at f424/f436 while the original's are 2-4 px specks; a smaller size law (or a
+   size cap in metres) must make them specks WITHOUT moving the far flakes or adding/removing white
+   fields; the spray gate's three-over budget is exactly used by f345/f512/f514 and the snow gate
+   reads the front texture, so re-run check and look at f424/f436/f455 sheets beside the original.
+   Done when: the f424/f436 crops show specks, not discs; no gate line that passes now fails;
+   check 69/69.
+2. **T99o** (the board's painted underside + picture, the light line on the rim, the deck reds, the
    powder washes, the hat's wool TONE/brim/pompom, the S11 ridge rows); done-when = board-box +
    25 px pairs at 27 frames and hat-box pairs at 7 frames; check 69/69.
    reference/board-colours.json is READ-ONLY.
-4. **T99p** (the background trees' feet: dark uneven trunks + soft shade on the snow in scenes 3-15;
-   the far presents f170-f179 during the first jump); done-when per the task text; check 69/69.
-5. **T22** final review last (README, credits, render --samples 48 --side, every acceptance check,
+3. **T99p** (the background trees' feet: dark uneven trunks + soft shade on the snow in scenes
+   3-15; the far presents f170-f179 during the first jump); done-when per the task text;
+   check 69/69.
+4. **T22** final review last (README, credits, render --samples 48 --side, every acceptance check,
    then goal_complete).
 
 ## Carry-forward gotchas (still apply)
 
+- **s466: the opening pad grid (theta round, polar down) winds INWARD: the outward normal is -n and
+  the pad shade reads -(n . lightFrom); with +n every pad stays at the dark share and reads as flat
+  grey-lavender slabs. The tuft frost is the RAW amount above .6 (fr-.6), not normalised.**
+- **s466: S01's trees are ONE vertexColour mesh per tree in a group whose matrix is decomposed from
+  makeBasis(right*sx, up*D/2, out*sx) each frame; the yaw/lean loop skips S01; the shade ovals
+  still read t.sx and t.foot. Scene 2 keeps the old spruce + cap + yaw. The baubles' distance is
+  treeD - (py > 300 ? 2.1 : 1.3) in S01, treeD - 1 in S02; the gold cap rides on top as before.**
+- **s466: the powder veil is one 256 canvas painted pixel by pixel (v = 1 - row/S); the placement
+  rows T92.powder.rows still scale the plane and the old puff() helper survives only for cloudCanvas.**
 - **s465: makePad's new mapping divides by p = (|u|^2.6+|v|^2.6)^(1/2.6); the centre grid point
   (u=v=0) is 0/0 - keep the `p > 0 ? m/p : 0` guard or the geometry goes NaN (the still render
   prints it as a console.error, exit 1, and shots/still still gets written).**
@@ -197,6 +212,11 @@ tree clean. Remaining unchecked tasks: T99m, T99n, T99o, T99p, T22.**
 
 ## Residuals accepted, not tasks
 
+- s466 -> T99m done: (a) the needle mass reads darker and crisper than the original's soft DoF
+  sage masses and the dark inside shows between the whorls (s455 model family); (b) the white top
+  reads as a cleaner spire than the original's soft snow bullet at f12/f26/f31; (c) the pads are a
+  shade flatter and their rows sparser than the original's overlapping pillows; (d) the right
+  tree's pads hug the picture's right edge where the original's column sits a few px left of it.
 - s465 -> T99k done: (a) the pad's quilt ridges read softer and wider than the original's crisp
   thin lines (the spec's own .09/.05 brightness over the .0045-wide ridge); (b) the sole's 19 dark
   bars read finer than the original's chunkier lugs; (c) the strap/buckle family and the trouser
@@ -276,6 +296,10 @@ do not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s466: out/t99m-sheet.py (the nine done-when sheets: whole at 0.5 x 360x1000 stacked, zoom at
+  1.5 x 660x1320 stacked, original above mine), out/t99m-whole-{000,006,012,018,026,031}.jpg,
+  out/t99m-zoom-{000,012,031}.jpg, out/check-t99m-base.log and out/check-t99m.log (69/69 both,
+  gate lines identical apart from player noise and S01 colour/structure).**
 - **s465: out/t99k-sheet.py (2x stacked original/remake crops x 40-680 y 480-980 + the two scene-1
   pictures), out/t99k-sheet-{033,036,041,046,048}.jpg, out/t99k-s1-{010,024}.jpg,
   out/t99k-mine-010.jpg / -024.jpg / -mine24crop.jpg / -ref-010.jpg / -ref-024.jpg,

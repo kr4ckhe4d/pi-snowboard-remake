@@ -12,6 +12,7 @@
 // oval under each tree, written every frame through the scene's shade handles.
 import * as THREE from "three";
 import { treeGeometry, lookMaterials, treeYaw, PARTS } from "./models/tree.js";
+import { openingTreeGeometry, openingTreeMaterial, OPENING, OPENING_BALLS } from "./models/openingtree.js";
 import { shadeFill } from "./shadefill.js";
 import { paintMat } from "./models/body2.js";
 import { T92 } from "./t92data.js";
@@ -19,13 +20,14 @@ import { T92 } from "./t92data.js";
 const W = 720, H = 1280, CX = W / 2, CY = H / 2;
 
 // ---- the tables (picture pixels; [frame, ...])
-// TREES: frame: x of the foot, y of the top, width of the skirt (the model is 0.96 wide, 2 high)
-// and, for the tree behind him in scene 1 (T92 middleTree), the lean to the right in degrees
+// TREES: frame: x of the foot, y of the top, width of the skirt (the model is 0.96 wide, 2 high).
+// T99m: scene 1's three trees are the opening's own firs (src/models/openingtree.js): the track
+// rows are the measured table of reference/opening-trees.json, upright in the picture, no lean
 const TREES = {
   S01: [
-    { d: 29, k: T92.middleTree },
-    { d: 27, k: [[0, -13, -268, 400], [9, 20, -226, 370], [21, 21, -182, 350], [31, 45, -50, 300]] },
-    { d: 31, k: [[0, 812, -270, 420], [9, 785, -250, 390], [21, 752, -200, 370], [31, 735, -110, 330]] },
+    { d: 29, name: "middle", k: OPENING.trees.middle.track },
+    { d: 27, name: "left", k: OPENING.trees.left.track },
+    { d: 31, name: "right", k: OPENING.trees.right.track },
   ],
   S02: [
     { d: 38, k: [[32, 88, 27, 235], [39, 100, 46, 235], [49, 125, 40, 245]] },
@@ -123,26 +125,17 @@ function keysAt(k, tf) {
 }
 
 const cache = new Map();
+const _m4 = new THREE.Matrix4();
 
 // one shot's backdrop; built once, placed every frame
 function build(id, scene) {
   const g = new THREE.Group();
   g.name = `s0102-${id}`;
   const s01 = id === "S01";
-  // the trees' materials: S01 a copy of the dark look with colours of its own, S02 the snowy
-  let mats;
-  if (s01) {
-    const base = lookMaterials("dark");
-    mats = {};
-    for (const p of PARTS) mats[p] = base[p].clone();
-    mats.fir.color.set("#58665d");
-    mats.fir.userData.fillCol = "#55645b";
-    mats.firIn.color.set("#87958d");
-    mats.snow.color.set("#767a8e");
-  } else {
-    mats = lookMaterials("snowy");
-  }
-  const capGeo = new THREE.LatheGeometry(CAP.map(([r, y]) => new THREE.Vector2(r, y)), 28);
+  // T99m: scene 1's trees are the opening firs with their own vertex colours; scene 2 keeps the
+  // model's spruce under the snowy look with its snow cap
+  const mats = s01 ? null : lookMaterials("snowy");
+  const capGeo = s01 ? null : new THREE.LatheGeometry(CAP.map(([r, y]) => new THREE.Vector2(r, y)), 28);
   const ballGeo = new THREE.SphereGeometry(1, 14, 10);
   // T92: the paint shader reads baked aMul/aMask; a raw primitive would read them as 0 (s417)
   {
@@ -154,7 +147,7 @@ function build(id, scene) {
   const gold = new THREE.MeshStandardMaterial({ color: "#c9a243", metalness: 0.85, roughness: 0.35 });
   // T92: the balls are PAINTED, dark crimson, no glow (T90 point 3): the two tones by the table's
   // light direction, the edge colour on the right and the top of the silhouette
-  const bspec = s01 ? T92.balls1 : T92.balls2;
+  const bspec = s01 ? OPENING_BALLS : T92.balls2;
   const ballMat = paintMat({
     dark: bspec.dark, light: bspec.light, edge: bspec.edge, lightFrom: bspec.lightFrom,
     from: bspec.from, to: bspec.to,
@@ -163,20 +156,27 @@ function build(id, scene) {
   });
   const trees = TREES[id].map((e, i) => {
     const grp = new THREE.Group();
-    const geos = treeGeometry(i % 2);
-    for (const p of PARTS) {
-      const m = new THREE.Mesh(geos[p], mats[p]);
-      m.castShadow = false; // no cast shadows in the opening
-      m.receiveShadow = true;
-      if (p === "bauble" || p === "light") m.visible = false; // the table's balls replace the model's
-      if (!s01 && p === "fir") m.layers.enable(2);
+    if (s01) {
+      const m = new THREE.Mesh(openingTreeGeometry(OPENING.trees[e.name], i), openingTreeMaterial());
+      m.castShadow = false;
+      m.receiveShadow = false;
       grp.add(m);
+    } else {
+      const geos = treeGeometry(i % 2);
+      for (const p of PARTS) {
+        const m = new THREE.Mesh(geos[p], mats[p]);
+        m.castShadow = false; // no cast shadows in the opening
+        m.receiveShadow = true;
+        if (p === "bauble" || p === "light") m.visible = false; // the table's balls replace the model's
+        if (p === "fir") m.layers.enable(2);
+        grp.add(m);
+      }
+      const cap = new THREE.Mesh(capGeo, mats.snow);
+      cap.castShadow = false;
+      cap.receiveShadow = true;
+      grp.add(cap);
+      grp.rotation.y = treeYaw(i);
     }
-    const cap = new THREE.Mesh(capGeo, mats.snow);
-    cap.castShadow = false;
-    cap.receiveShadow = true;
-    grp.add(cap);
-    grp.rotation.y = treeYaw(i);
     g.add(grp);
     return { e, grp, foot: new THREE.Vector3(), sx: 1, yaw: treeYaw(i) };
   });
@@ -283,17 +283,49 @@ function place(S, camera, tf, api) {
     const L = Math.sqrt(Math.max(0.01, t.e.d * t.e.d - cam.y * cam.y));
     t.foot.set(cam.x + hx * L, 0, cam.z + hz * L);
     const dc = (t.foot.x - cam.x) * fw[0] + (t.foot.y - cam.y) * fw[1] + (t.foot.z - cam.z) * fw[2];
-    const a = (t.foot.x - cam.x) * up[0] + (t.foot.y - cam.y) * up[1] + (t.foot.z - cam.z) * up[2];
-    const b = dc;
-    const hgt = heightFor(t.foot, pyTop, a, b);
     t.sx = pw * Math.max(dc, 1) / (f * 0.96);
-    t.grp.position.copy(t.foot);
-    t.grp.scale.set(t.sx, hgt / 2, t.sx);
+    if (S.id === "S01") {
+      // T99m: upright in the picture - the lower end is the point at the track's x at the foot's
+      // picture height, the upper end the point at the same x at the track's top y, both at the
+      // foot's depth along the view; the tree's up runs from one to the other
+      const yFoot = yOf([t.foot.x, 0, t.foot.z]);
+      const at = (yy) => {
+        const dd = [0, 0, 0];
+        dirOf(px, yy, dd);
+        const dl = dd[0] * fw[0] + dd[1] * fw[1] + dd[2] * fw[2] || 1e-6;
+        const t2 = dc / dl;
+        return [cam.x + dd[0] * t2, cam.y + dd[1] * t2, cam.z + dd[2] * t2];
+      };
+      const P0 = at(yFoot), P1 = at(pyTop);
+      const ux = P1[0] - P0[0], uy = P1[1] - P0[1], uz = P1[2] - P0[2];
+      const D = Math.hypot(ux, uy, uz) || 1e-6;
+      const u0 = ux / D, u1 = uy / D, u2 = uz / D;
+      // across: the camera's right made square to the tree's up
+      let rxr = rx[0] - u0 * (rx[0] * u0 + rx[1] * u0 + rx[2] * u0);
+      let ryr = rx[1] - u1 * (rx[0] * u0 + rx[1] * u0 + rx[2] * u0);
+      let rzr = rx[2] - u2 * (rx[0] * u0 + rx[1] * u0 + rx[2] * u0);
+      const rl = Math.hypot(rxr, ryr, rzr) || 1;
+      rxr /= rl; ryr /= rl; rzr /= rl;
+      const ox = ryr * u2 - rzr * u1, oy = rzr * u0 - rxr * u2, oz = rxr * u1 - ryr * u0;
+      _m4.makeBasis(
+        new THREE.Vector3(rxr * t.sx, ryr * t.sx, rzr * t.sx),
+        new THREE.Vector3(u0 * D / 2, u1 * D / 2, u2 * D / 2),
+        new THREE.Vector3(ox * t.sx, oy * t.sx, oz * t.sx));
+      _m4.setPosition(P0[0], P0[1], P0[2]);
+      _m4.decompose(t.grp.position, t.grp.quaternion, t.grp.scale);
+    } else {
+      const a = (t.foot.x - cam.x) * up[0] + (t.foot.y - cam.y) * up[1] + (t.foot.z - cam.z) * up[2];
+      const b = dc;
+      const hgt = heightFor(t.foot, pyTop, a, b);
+      t.grp.position.copy(t.foot);
+      t.grp.scale.set(t.sx, hgt / 2, t.sx);
+    }
   }
-  // the balls hang one metre in front of their tree, at their picture place
+  // the balls hang in front of their tree, at their picture place: T99m 1.3 m in front, and
+  // 2.1 m for those below picture y 300 (at 1.3 they stuck in the branches)
   for (const bl of S.balls) {
     const [px, py, pr] = keysAt(bl.b.k, tf);
-    const d = TREES[S.id][bl.b.t].d - 1;
+    const d = TREES[S.id][bl.b.t].d - (S.id === "S01" ? (py > 300 ? 2.1 : 1.3) : 1);
     dirOf(px, py, tmp);
     bl.cg.position.set(cam.x + tmp[0] * d, cam.y + tmp[1] * d, cam.z + tmp[2] * d);
     const r = pr * d / f;
@@ -303,10 +335,11 @@ function place(S, camera, tf, api) {
     bl.cg.children[1].scale.setScalar(r);
   }
   // T92: the tree behind him leans to the right by the table's degrees - about the axis across
-  // the view, so the top walks to picture-right whatever way the camera looks
+  // the view, so the top walks to picture-right whatever way the camera looks. T99m: scene 1's
+  // trees are upright in the picture now (their matrix is set above), so only scene 2 leans
   const _qy = new THREE.Quaternion(), _qy2 = new THREE.Quaternion();
   const _yl = new THREE.Vector3(0, 1, 0), _axis = new THREE.Vector3();
-  for (const t of S.trees) {
+  for (const t of (S.id === "S01" ? [] : S.trees)) {
     const out = keysAt(t.e.k, tf);
     const lean = out[3] || 0;
     _qy.setFromAxisAngle(_yl, t.yaw);

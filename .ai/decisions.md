@@ -8924,3 +8924,14 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   console-error line). Done-when sheets f33/36/41/46/48 + f10/f24 pictures looked at; check 69/69
   with gate lines identical to baseline. Residuals accepted: the pad ridges read softer/wider than
   the original's crisp lines (the spec's .09/.05), the sole bars finer than the original's lugs.
+- s466 (T99m done): four calls made inside the session. (1) The pad grid (theta round, polar down)
+  winds INWARD, so the outward normal is -n and the pad shade reads -(n . lightFrom); with +n every
+  pad stayed at the dark share and read as flat grey-lavender slabs. (2) The tuft frost is the raw
+  amount above .6 (fr-.6, max .4) times (.4+|sin ang|); normalising it to 0..1 made the frost add
+  ~2.5x and the needles read whitened. (3) "those below picture y 300" is read as py > 300 -> the
+  lower baubles hang 2.1 m in front (at 1.3 they stuck in the branches), the upper 1.3 m. (4) The
+  needle mass reading darker and crisper than the original's soft DoF sage masses, the dark inside
+  showing between the whorls and the white top reading as a cleaner spire are accepted as the s455
+  model family: the spec fixes the tuft/needle counts and the share law, and pixel probes show the
+  pads already match the original's measured pairs ((165,163,176) vs (162,160,174)), so no further
+  colour tuning was done.
