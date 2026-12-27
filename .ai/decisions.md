@@ -6671,3 +6671,26 @@ Rubric for S01-S06 scored >=4 on every line; scores written in the handoff.
   f198 -), which is the rule's intent ("away from us").
 - S15 leap rows replace 510/513/519/525 with six rows 510..525; hemtrack gains 512/514/516; the
   new pose rows make 512/516 keys, so the `hands`/`there` gates now measure them.
+
+## s354 (T74 finish): the boot cloth regression was a HUE error, fixed in the albedo, not the factor table
+
+- The s353 base failed `cloth` only via `alike` (stocking); after f4601cc wired the T74 drivers,
+  `alike` passed but `cloth` failed: boots #434b91 vs #314371 (16 Lab, limit 13). Claude's per-shot
+  factor table (S07 2.4 / S08 2.1 / S09 2.1 / S10 1.52 / S14 1.55 / S15 1.45 ...) was tuned on the OLD
+  slipper boots; on the new T74 boots it over-brightened them.
+- Diagnosis with out/t74/measure.py (replays the gate's dots()->pct(.5)->lab() on the 19 cloth frames;
+  it reproduced the check's numbers to the digit): the pooled median's error was R+9, G-3, B+13 - a
+  HUE shift (too blue, not enough green), not a brightness one. A per-material SCALAR factor scales
+  R,G,B together, so no factor table can fix a hue error; every scalar reduction I tried lowered G
+  (already the weak channel) and made the pooled distance WORSE (flat 11.4 -> reduced 12.4).
+- The fix is the base albedo in capybara.js: (0.011,0.018,0.058) -> (0.011,0.020,0.040) - G up, B down
+  - which moves the rendered hue toward the original's. With FLAT factors (table kept, all 1.0) the
+  pooled boot median is 6.5 Lab (baseline 10.3, the fail was 16) and S08/S10 land within 2-6 of their
+  per-shot targets. G/R = 1.8 > 1.4, so the warm-sun red-brown gotcha does not apply.
+- Per-shot medians still off (S06 11.3, S12 12.8) are hue/contamination residuals a scalar cannot fix;
+  S09/S15 boot dots are partly snow/banner (the gate's boot points are noisy, the s347 gotcha). The
+  gate is the POOLED median, which is 6.5; the done-when 3x sheets (f60/204/309/354/459/501 + leap
+  512/516) all read like the original (closed boot + shaft, trousers into it, fat flakes, rider as
+  large/right in the leap), so the table stays flat.
+- Full check after the change: ALL 69 PASS / 0 FAIL (better than the s353 base's 68/1 - `alike` now
+  passes via the s353 stocking fillCol #4c0022, `cloth` via the albedo), colour mean 6.0 worst 13.6.

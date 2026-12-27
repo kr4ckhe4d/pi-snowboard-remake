@@ -457,12 +457,12 @@ export function makeCapybara() {
   // T74 PART 1: upper and shaft in the measured blue (linear light), fill #3a4170; the dark
   // parts (the sole) #1f2445
   const shortUpMat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide });
-  shortUpMat.color.setRGB(0.011, 0.018, 0.058);
+  shortUpMat.color.setRGB(0.011, 0.020, 0.040);
   shortUpMat.userData.noCut = true;
   shortUpMat.userData.fillT = 0.030;
   shortUpMat.userData.fillCol = "#3a4170";
   const shaftMat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide });
-  shaftMat.color.setRGB(0.011, 0.018, 0.058);
+  shaftMat.color.setRGB(0.011, 0.020, 0.040);
   shaftMat.userData.noCut = true;
   shaftMat.userData.fillT = 0.030;
   shaftMat.userData.fillCol = "#3a4170";
