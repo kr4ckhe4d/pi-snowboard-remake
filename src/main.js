@@ -12,7 +12,7 @@ import { makeTrail, trailShare, MAP_BUMPS, MAP_PATCHES } from "./trail.js";
 import { makeMapShadows } from "./mapshadow.js";
 import { makeMapThings, placeMapThings, setShown, MAP_NAMES } from "./models/mapthings.js";
 import { makeGreeting } from "./greeting.js";
-import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_Y, bridgeLegs, unifyRider, aimHands, riderCentres, TROUSER_MG, trouserClipPlane, setBootStyle } from "./models/capybara.js";
+import { makeCapybara, HIP_Y, LEG_LEN, BODY_CEN, CROUCH_DROP, CROUCH_FOLD, HEAD_Y, bridgeLegs, unifyRider, aimHands, riderCentres, TROUSER_MG, trouserClipPlane, setBootStyle, setBoardStyle } from "./models/capybara.js";
 import { poseAt } from "./pose.js";
 import { chestAt, handsAt, hiddenShare } from "./riderdata.js";
 import { calmAt } from "./headcalm.js";
@@ -118,6 +118,30 @@ const T73_F = {
   S14: [1.07, 1.15, 1.04], S15: [1.18, 1.17, 1.08],
 };
 const T73_ONE = [1, 1, 1];
+// ---- T74 PART 1: the boots' per-shot factors on colour AND fill of upper, shaft and soleDark,
+// and the sole's light line. The shade-filled bases are saved once at init (userData.t74), the
+// same pattern as the t73 bases; S12 and S15 carry a step inside the shot (the white toe's window)
+const T74_ONE3 = [1, 1, 1];
+const T74_BOOT_F = {
+  S04: [0.88, 0.9, 0.8], S05: [0.55, 0.45, 0.65], S06: [0.68, 0.92, 0.86],
+  S07: [2.4, 1.9, 1.25], S08: [2.1, 1.85, 1.15], S09: [2.1, 1.6, 0.85],
+  S10: [1.52, 1.35, 0.95], S11: [0.85, 1.05, 0.85], S13: [0.7, 0.85, 1.0],
+  S14: [1.55, 1.65, 1.1],
+};
+// the shots where the light line round the sole is seen (elsewhere its colour and fill go x 0.06)
+const T74_LINE = new Set(["S03", "S08", "S09", "S10", "S13", "S14", "S15"]);
+function t74BootF(id, tf) {
+  if (id === "S12") return tf >= 418 ? [1.7, 1.38, 0.95] : [0.7, 0.76, 0.58];
+  if (id === "S15") return tf > 508 ? [0.6, 0.42, 0.62] : [1.45, 1.4, 0.9];
+  return T74_BOOT_F[id] || T74_ONE3;
+}
+// T74 PART 1: the shaft's height by frame - the shortest (0.55) in the white toe's first window
+// 418-454, low shoes (0.82) in 312-345, 414-417 and 455-508, full height everywhere else
+function t74ShaftK(tf) {
+  if (tf >= 418 && tf <= 454) return 0.55;
+  if ((tf >= 312 && tf <= 345) || (tf >= 414 && tf <= 417) || (tf >= 455 && tf <= 508)) return 0.82;
+  return 1;
+}
 // PART 5: the painted brow shade's strength, indexed by shot (a single value holds across the
 // shot, interior keys ramp within it)
 const T73_BROW = {
@@ -775,6 +799,10 @@ for (const root of [rider.root, ...Object.values(objects), ...Object.values(extr
 for (const m of [rider.jacketMat, rider.hoodMat, rider.hoodRollMat, rider.neckMat])
   m.userData.t73 = { color: m.color.clone(), fillEm: m.userData.fillEm ? m.userData.fillEm.clone() : null };
 rider.earT73 = { color: rider.earSkinMat.color.clone(), fillEm: rider.earSkinMat.userData.fillEm ? rider.earSkinMat.userData.fillEm.clone() : null };
+// T74: the boot materials' shade-filled bases (PART 1's factors multiply colour AND fill of the
+// upper, the shaft, the soleDark and the sole's light line), saved once so seeks stay pure
+for (const m of [rider.bootMats.up, rider.bootMats.shaft, rider.bootMats.dark, rider.bootMats.line])
+  m.userData.t74 = { color: m.color.clone(), fillEm: m.userData.fillEm ? m.userData.fillEm.clone() : null };
 // T18a step 7: the haze (scene.fog 25..900) is for the trees and the hills only; everything
 // that exists here (ground, sky, things, rider) opts out of it once and for all
 scene.traverse(o => {
@@ -1085,6 +1113,26 @@ function applyRiderT73(mod, tf) {
   if (e.fillEm) rider.earSkinMat.emissive.setRGB(e.fillEm.r * er, e.fillEm.g * k, e.fillEm.b * k);
 }
 
+// T74 PART 1: the boots' per-shot factors on colour AND fill of the upper, the shaft and the
+// soleDark, and the sole's light line (seen only in seven shots, x 0.06 elsewhere); the bases
+// were saved once at init after shadeFill (userData.t74), the same pattern as the t73 bases
+function applyRiderT74(mod, tf) {
+  const f = t74BootF(mod.id, tf);
+  const mats = [rider.bootMats.up, rider.bootMats.shaft, rider.bootMats.dark];
+  for (let i = 0; i < 3; i++) {
+    const m = mats[i], b = m.userData.t74;
+    if (!b) continue;
+    m.color.copy(b.color).multiplyScalar(f[i]);
+    if (b.fillEm) m.emissive.copy(b.fillEm).multiplyScalar(f[i]);
+  }
+  const fl = T74_LINE.has(mod.id) ? 1 : 0.06;
+  const ml = rider.bootMats.line, bl = ml.userData.t74;
+  if (bl) {
+    ml.color.copy(bl.color).multiplyScalar(fl);
+    if (bl.fillEm) ml.emissive.copy(bl.fillEm).multiplyScalar(fl);
+  }
+}
+
 function applyShot(mod, t) {
   const cam = mod.cam;
   const tf0 = t * FPS;
@@ -1338,7 +1386,15 @@ function applyShot(mod, t) {
   // S01+S02 (f < 50), the white toe cap only f455-508; the legs are thicker in S01 (1.3) / S02
   // (1.15) while the tall boots are on
   const tall = tf < 50;
-  setBootStyle(rider, tall, tf >= 455 && tf <= 508);
+  // T74: the white toe's window moved to 418-508, and the spin's white piping is f346-360
+  setBootStyle(rider, tall, tf >= 418 && tf <= 508, tf >= 346 && tf <= 360);
+  // T74 PART 1: the shaft and its ring scale in height per frame (low shoes in 312-345, 414-417
+  // and 455-508; the shortest 418-454); the group's origin sits at the shaft's bottom
+  const shaftK = t74ShaftK(tf);
+  rider.boots.bootL.userData.shaft.scale.y = shaftK;
+  rider.boots.bootR.userData.shaft.scale.y = shaftK;
+  // T74 PART 3: the board's deck print by shot and frame (dashes, the lit underside, S15)
+  setBoardStyle(rider, mod.id, tf);
   // T45: the visor spark only f49-134; the dash eyes swap to the happy arches f502-525
   const hu = rider.head.userData;
   if (hu.spark) hu.spark.visible = tf >= 49 && tf <= 134;
@@ -1467,10 +1523,11 @@ function applyShot(mod, t) {
     rider.head.position.copy(rider.body.worldToLocal(_pv)).sub(rider.root.userData.cHead);
     rider.root.updateMatrixWorld(true);
   }
-  // T36: the trouser margin above the boot top on the long legs is per shot (0.012 in S02/S05
-  // where the snow showed between trouser and boot, the fitted 0.05 elsewhere)
-  const mgLong = TROUSER_MG[mod.id] ?? 0.05;
-  bridgeLegs(rider, false, mgLong, thick);
+  // T74 PART 2: bridgeLegs' third argument is now the BIG AIR's lean (0..1), not the trouser
+  // margin (the margin is 0 now - the leg runs INTO the shaft); hemAt's third column is the
+  // lean-away angle in degrees, at most 1 over 30
+  const lean = Math.min(1, Math.max(0, (hemAt(tf) || [0, 0, 0])[2] / 30));
+  bridgeLegs(rider, false, lean, thick);
   // T15k: the body is derived from the board - boots on the board, head on its line of sight, the
   // jacket's axis along the way from the boots to the head - so the rider is one piece in every
   // frame (the legs gate); the legs are bridged again in the new body frame after it
@@ -1510,9 +1567,35 @@ function applyShot(mod, t) {
       }
     }
   }
+  // T74 PART 1: seen from the side - the chest's angle beyond 52 degrees, fully from 70 on - the
+  // boot that stands FARTHER from the camera turns 1.15 rad away from us (the sign from the toe's
+  // cross with the camera direction), so one sees its back and not two boots in step
+  const chest74 = chestAt(mod.id, tf);
+  if (chest74 !== null && chest74 !== undefined) {
+    let ang74 = ((chest74 % 360) + 360) % 360;
+    if (ang74 > 180) ang74 -= 360;
+    const k74 = smooth01((Math.abs(ang74) - 52) / 18);
+    if (k74 > 0) {
+      rider.root.updateMatrixWorld(true);
+      let far = null, farD = -1;
+      for (const name of ["bootL", "bootR"]) {
+        rider.boots[name].getWorldPosition(_pv2);
+        const d = _pv2.distanceToSquared(camera.position);
+        if (d > farD) { farD = d; far = name; }
+      }
+      if (far) {
+        const boot = rider.boots[far];
+        boot.getWorldPosition(_pv2);
+        _pv.set(0, 0, 1).transformDirection(boot.matrixWorld);
+        _pv3.subVectors(camera.position, _pv2).normalize();
+        _pv4.crossVectors(_pv, _pv3);
+        boot.rotation.y += -Math.sign(_pv4.y) * 1.15 * k74;
+      }
+    }
+  }
   // T15m: the legs keep the boot-line frame the body had before the chest turned it - the jacket,
   // arms and head turn over the hips, the trouser anchors stay on the boots (the legs gate)
-  bridgeLegs(rider, true, mgLong, thick);
+  bridgeLegs(rider, true, lean, thick);
   // T15m: each mitten aims at its place in the original (the hands gate), mapped through the
   // head box the gate reads; a shot or frame without a target keeps the arm channels' pose
   if (rider.root.visible) {
@@ -1549,10 +1632,11 @@ function applyShot(mod, t) {
     // T15b: at the take-off and landing keys the typed nose-up pitch digs the tail under the
     // snow; the trick's target never goes below the take-off budget (-0.06) so the board reads
     // as leaving the snow, not sinking into it (the scale is about the camera: the picture holds)
-    // T26: the board digs into the snow - the target is 0.04 BELOW the surface on the snow
-    // (the ground gate wants 0.015..0.1 below), fading out to nothing inside the jumps (w=1)
-    let a = w * h - 0.04 * (1 - w);
-    if (a < -0.06) a = -0.06;
+    // T74 PART 3: the board lies ON the snow, not in it and not over it - the target is 0.018
+    // BELOW the surface on the snow (the ground gate wants 0.015..0.1 below), never lower, fading
+    // out to nothing inside the jumps (w=1)
+    let a = w * h - 0.018 * (1 - w);
+    if (a < -0.018) a = -0.018;
     // T25: the contact patch is gone at 0.45 of height above the snow; a is the post-trick
     // lowest point (0 on the snow), so the patch is full where the board really touches
     contactFade = Math.max(0, Math.min(1, 1 - a / 0.45));
@@ -1706,6 +1790,7 @@ function applyShot(mod, t) {
   }
   applyGlow(t);
   applyRiderT73(mod, tf);
+  applyRiderT74(mod, tf);
   // T39: the map's digits are matt gold #ac9970 until f534, fading to today's gold by f554;
   // applyGlow rewrites the colour every frame (to the unlit value at g = 0), so this runs after it
   if (mod.map) for (const name of ["banner2026", "banner2027"]) {

@@ -220,7 +220,7 @@ export function makeStocking() {
     const m = new THREE.MeshStandardMaterial({ map: knit, bumpMap: vTex, bumpScale: 0.6, roughness: 0.9 });
     m.userData.noCut = true;
     m.userData.fillT = 0.014;
-    m.userData.fillCol = "#66002e";
+    m.userData.fillCol = "#4c0022";
     return m;
   };
   const wool = woolMat();
