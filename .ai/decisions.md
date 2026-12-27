@@ -6742,3 +6742,20 @@ Rubric for S01-S06 scored >=4 on every line; scores written in the handoff.
   NOT fixed this session (context ran out); the fix needs a constant internal factor on PART
   (0.8124) AND corrected s04 scale track (observed/track is not constant: .841/.777/.77). Handed
   to the next session as T75 step 1.
+
+## Session 358 (T75 finish): snowman size - internal factor, not S04-only track scaling
+The snowman read size x0.74-0.77 at f96/102/108/114 (done-when fail). Probe out/t75/snowprobe.js
+(replicates the gate's MEASURE walk + a scale sweep in-page) showed: (1) a CONSTANT internal factor
+m~1.33 fixes size at ALL four frames (the handoff's "observed/track not constant" was width noise -
+our box is ~5% narrow vs the original's, height ratio ~.77 everywhere is the reliable signal);
+(2) thingH.snowman = .9293 while the visible model is only .8739 tall - the hidden map-child
+contaminates the init Box3 (s356 gotcha) and sinks the snowman ~6% deeper than it should.
+DECISION: PART .8124 -> 1.08 in snowman.js (the model's absolute height becomes ~1.197 units,
+matching the original's ~1.15-1.21 measured from its boxes; at PART 1.08 the visible model beats
+the map child so thingH becomes the honest visible height and the sink needs no code change),
+S04's task tracks stay EXACTLY as typed, and the older fitted snowman tracks are divided by 1.33
+so their renders do not move: s05 scale .75 -> .564, s09 1.2 -> .902, s10 .615/.692/.608 ->
+.462/.520/.457. Scenery S06/S07/S08 (w .80) self-compensate (rendered size = w_px x mpp,
+independent of natural width). The sits share stays ~6% (< .085) - it is scale invariant.
+Rejected: scaling only S04's track x1.33 (same pixels, but leaves the model 25% under the
+original everywhere else and the tracks contradicting the task's numbers).
