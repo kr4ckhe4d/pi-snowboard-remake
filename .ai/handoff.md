@@ -1,60 +1,42 @@
 # Handoff
 
-## Current state (session 386 end)
+## Current state (session 387 end)
 
-**T47 is [x] DONE. The ring gate was never broken - s385's "true 0.93" elevation sine was
-mis-computed; the fix was the thresholds, plus two look knobs.**
+**T72 is [x] DONE - ticked with NO new work.** The map-tree tops/fringe work was finished and
+verified in s345 (commit aca3565, "T72 done (s345)", its NOTE says DONE with check 69/69) but the
+checkbox was left `[ ]`. s387 re-verified the Done-when on the current code and ticked it:
+- baseline `node tools/film.mjs check` 69/69 exit 0 (out/check-t72-s387-base.log) - identical to
+  the s386 baseline, nothing regressed;
+- fresh 48-sample stills f560/f594 (shots/still/0560.jpg, 0594.jpg) and four 4x side-by-side
+  crops (out/t72/crop2.py -> out/t72/v-560-Ltop.png, v-560-Rtop.png, v-594-Ltop.png,
+  v-594-Rtop.png; original LEFT / remake RIGHT): apexes read as round dome lumps and the olive
+  fringe hugs every rim as a tight band - the same judgement s345 recorded;
+- `git log aca3565..HEAD -- src/shots/map-trees.js src/models/mapthings.js` is EMPTY, so s345's
+  verdict transfers to the current code unchanged.
+- decisions.md carries the s387 entry (why a tick-without-work is legitimate here: AGENTS.md says
+  the first `[ ]` task is the session's task; the one-tick-per-session guard allows it).
 
-What s386 proved and changed (all verified, check 69/69 exit 0, out/check-t47-s386-final.log):
-- **The miscalculation**: at f444 the camera is at (-1.18, 4.54, -9.75) and the house ring at
-  (-1.84, 0.01, -20.37) - 10.6 m of HORIZONTAL distance, so the true fragment-to-camera
-  elevation sine is 0.391, not 0.93 (s385 took 4.526/4.87 from the height drop alone). The gate
-  expression `normalize(cameraPosition - vWPos).y` read the truth all along; s385's thresholds
-  (0.35, 0.7) sat above every real value, so smoothstep read ~0.04 and neither the field fade nor
-  the vColor mix ever fired from S12's camera. The shader string chain was verified correct by
-  out/t47-sim/sim.mjs (runs the REAL scene.js OBC + the ring wrapper sliced verbatim out of
-  main.js against the real r187 meshphysical chunks, resolves includes, prints the patched
-  regions) - the s384 "inert wrapper" and s385 "broken gate" hunts were chasing a measured
-  expectation, not the code. (The second `varying float vFo` count in that sim is a false
-  positive: `vFogDepth` contains `vFo` as a prefix.)
-- **Measured per-ring-vertex elevation sines for 25 frames** (out/t47-rawy.js, one eval):
-  S12 house foot f426/f435/f444 = 0.37-0.39 (the grey-slab frames), f454 = 0.29-0.32, f455/f463/
-  f477 house <= 0.20, low-camera rings <= 0.25 (S03 gift 0.09-0.17, S09/S10 bell 0.09-0.21, S11
-  beanie 0.14-0.17, f393 beanie <= 0.25), f410 beanie 0.34 (true top-down). Final gate
-  **smoothstep(0.32, 0.36, y)** in fragment (vWPos) and vertex (t47wp, bank sink): f426/435/444
-  fully ON, f454 OFF on purpose, all low cameras OFF.
-- **f454 OFF is deliberate**: with the gate ON there the wide flat skirt decal read as a huge
-  white wing at the grazing angle (first t47-foot-454.png this session); with it OFF the raised
-  bank's own white band matches the reference. f455+ and f410-beanie partial are fine (small /
-  top-down).
-- **f060 and f285 are BIT-IDENTICAL to the pre-fix stills** (out/t47-s385-060-before.jpg /
-  -285-before.jpg, max abs diff 0) - the low-camera look is untouched by the whole wrapper.
-- **Skirt look knobs**: house ring width 0.11 -> 0.15 and pile peak 0.16 -> 0.24 (f435 read as
-  thin white tabs before; after, a continuous band like the reference's). f435/f444/f454 foot
-  crops (out/t47-foot-*.png, HB boxes below) and compare S12 (house box 0.8% off) looked at.
-- **The grey wedge in front of the door at f444 is the house ct contact spot**, not the ring, not
-  a shadow: raycast (out/t47-ray3.js) hits the ground CircleGeometry at the wedge and the ring
-  BufferGeometry at (260,702)/(320,704); house castShadow off and ground receiveShadow off left
-  it unchanged; killing the house spot (temp nospot flag) lifted (270,710) 143 -> 158. The
-  reference's own step there reads 140 - the spot's LEVEL is right, only its SHAPE (an angular
-  lens clipped by skirt + wall) differs at 7x. A ct fade gated by elevation was implemented and
-  REVERTED (it moved f444 away from the reference: 158 vs 140); the accepted shape residual is
-  commented at the ct mix in src/scene.js.
-- Temporary bisect knobs (housecast0 / norecv / nospot query flags) were all REMOVED before the
-  commit; the only query flag left in the code is the s384 `noring`.
+**No src/ file changed this session.** The tree on disk is exactly the s386 end state: T47's ring
+gate (T47W smoothstep(0.32, 0.36, y) in main.js, house ring width 0.15, pile peak 0.24), scene.js
+ct mix with the s386 decision comment, and everything before. check 69/69 exit 0.
 
-State on disk: gate band (0.32, 0.36) in main.js (T47W constant + vertex t47wv), w 0.15,
-peak 0.24, comments updated; scene.js ct mix unchanged from s385 with the s386 decision comment.
-check 69/69 exit 0 twice this session (out/check-t47-s386-base.log at session start, -final.log
-at the end). Baseline at session start was 69/69 (out/check-t47-s385-base.log).
+## What the next session picks
+
+The remaining open tasks, in the order this handoff has always listed them: **T84** (house foot
+lumps -> continuous soft skirt; the chain recipe + material knobs are in the task text), **T85**
+(ground/track field-ndc question), **T83** (hard mauve rectangle S13 f455-463), **T22** (final
+review) LAST. NOTE for the picker: in tasks.md FILE ORDER T22 sits above T83/T84/T85, but T22's
+Done-when needs every task [x] and every acceptance check - do NOT pick it while T83/T84/T85 are
+open; take the first of T84/T85/T83 whose dependencies are met (they have none between them).
+T47 follow-ups below are polish knobs, not tasks.
 
 ## T47 follow-ups (optional polish, NOT tasks yet)
 
 - The f435/f454 skirt is thinner/softer-edged than the reference's at 7x; the next lever if
   anyone asks: pile peak 0.24 -> 0.30 or a softer outer fade (0.55, 0.98) -> (0.45, 0.90), one
   still per change. Do not widen w further (the f454 wing came from width + grazing angle).
-- The wedge shape residual (above) and the corner cotton lumps (T84) are the two visible foot
-  residuals at f444.
+- The wedge shape residual (house ct spot's clipped lens at the f444 door step; level matches the
+  reference 143 vs 140) and the corner cotton lumps (T84) are the two visible foot residuals.
 
 ## Still open
 
@@ -72,6 +54,11 @@ at the end). Baseline at session start was 69/69 (out/check-t47-s385-base.log).
 
 ## Carry-forward gotchas (still apply)
 
+- **s387: a task whose work is DONE and committed but whose box is `[ ]` is still "the first [ ]
+  task" - verify its Done-when on CURRENT code (fresh stills + check) and tick it; do not invent
+  new work for it. out/t72/crop2.py <frame> <x0> <y0> <x1> <y1> <tag> makes 4x side-by-side
+  crops for exactly this kind of re-verification; the old crop4x.py sheets are too tall to judge
+  through the read tool (it downscales a 3548-px-tall sheet to 2000).**
 - **s386: before bisecting a shader gate with markers, MEASURE its input in JS first - the s384/
   s385 "broken gate" hunt cost two sessions chasing a miscalculated expectation (elevation sine
   0.93 vs true 0.391; the camera's horizontal distance was forgotten). out/t47-rawy.js prints
@@ -195,6 +182,11 @@ at the end). Baseline at session start was 69/69 (out/check-t47-s385-base.log).
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **out/t72/crop2.py** - 4x side-by-side crop (original LEFT / remake RIGHT): `python3
+  out/t72/crop2.py <frame> <x0> <y0> <x1> <y1> <tag>` -> out/t72/v-<frame>-<tag>.png. Use it for
+  any "does this still look right at 4x" re-verification; keep crops <= ~150x150 px so the read
+  tool shows them at full size.
+- **out/t72/crop4x.py** - the old tall L/R window sheets (too tall to judge through the read tool).
 - **out/t47-sim/sim.mjs + loader.mjs** - offline OBC string verification (no Chrome): runs the
   real scene.js ground OBC + the ring wrapper sliced verbatim from main.js on the real r187
   chunks; prints the patched vertex/fragment regions and counts. Needs the canvas stub + loader.
@@ -230,6 +222,10 @@ at the end). Baseline at session start was 69/69 (out/check-t47-s385-base.log).
 
 ## Residuals accepted, not tasks
 
+- s387: T72 re-verified at 4x and re-logged: the map trees' bodies read as regular rows of
+  discrete lobes with crease lines where the original's lumps fuse softer; the rim fringe green is
+  a shade more saturated than the original's dark olive; a tree can carry one brighter gold-ish
+  glint - all T69/T71 lobe-lineage residuals, NOT T72's tops/fringe. Do not re-open T71/T69 for them.
 - s386: the f444 door-step wedge is the ct spot's clipped lens shape (level matches the
   reference step 143 vs 140; shape differs at 7x only); the f435/f454 skirt is a shade thinner/
   harder-edged than the reference's soft band; the f454 gate is OFF so its skirt is the raised
@@ -241,9 +237,9 @@ at the end). Baseline at session start was 69/69 (out/check-t47-s385-base.log).
   where the original's posts sit just outside; S14 tree band at the top 476-481 (fix C accept);
   the S12/S13 house cream walls + white lattice roof (T82); S12 merged tree-shade region;
   map things ~15% small/high on the S16 climb leg.
-- s381: S14 bauble text side at 483; S14 tree row denser than the original's at 464-471;
-  S15 f525 digits-zone colour 7.8; S16 f528 things ~15% small/high and one wide groove vs two
-  ruts; S17 left tree column sparser at 560 and names a shade brighter.
+- s381: S14 bauble text side at 483; S14 tree row denser than the original's at 464-471; S15 f525
+  digits-zone colour 7.8; S16 f528 things ~15% small/high and one wide groove vs two ruts; S17
+  left tree column sparser at 560 and names a shade brighter.
 - s380: bell gold one step lighter/more saturated yellow than the original's deeper copper-gold,
   with soft (not crisp) reflection bands; bow loops a shade angular; tails narrower than the
   original's; name text proportionally larger; f291's name unlit where the original's is lit
