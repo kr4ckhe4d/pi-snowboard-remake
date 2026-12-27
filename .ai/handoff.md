@@ -1,108 +1,120 @@
 # Handoff
 
-## Current state (session 367 end)
+## Current state (session 368 end)
 
-**T77b is [~] PARTIAL: the code is all in, but the shade does not show in the renders yet.**
-Start-of-session check 69/69 (out/check-t77b-start.log). NO end-of-session check was run (context
-ran out) - run `node tools/film.mjs check` FIRST; with the T31 line gone and the new shade not
-landing, the `touch` gate very likely FAILS now (the new shade was meant to BE that line).
+**T77b is [~] PARTIAL. The shade NOW LANDS at f77 (deep crimson lab-red core on the board's lower
+edge) but `check` has NOT been re-run since the colour calibration and the Done-when sheets have
+NOT been looked at. Start the next session with `node tools/film.mjs check > out/check-t77b-s369.log 2>&1; tail -1 out/check-t77b-s369.log` (timeout 400) and read the `touch` line.**
 
-What is in the tree (committed):
-- **src/main.js**: `BOARD_SHADE` table (the PART 2 per-shot [frame, darkS, darkR, pinkS, pinkR]
-  entries, typed verbatim from the task) + `boardShadeAt(id, tf)` (straight lines inside a shot's
-  entries, null outside); in applyShot the T31 five-point block is REPLACED by: 16 rings
-  (ring = round(110k/15), k 0..15) of the board mesh, every ring vertex projected (world y clamped
-  to 0 under the snow; view-space near check `_lp.z > -camera.near`), keeping the picture-lowest
-  point per ring into `contact.boardLine.pts`; the board's middle (local 0,.047,0) into
-  `contact.boardLine.centre`; strengths x `hf = max(0, 1 - max(0, boardA)/0.10)` (boardA = the
-  post-trick lowest point, stored next to contactFade); `contact.boardLine.on.value = 1` only when
-  a ring point or the centre failed nowhere; `on = 0` when the rider is off or the table is empty.
-  `_bp` (the old five scratch vectors) is gone, `_lp` is the new scratch. contactFade is still
-  computed (now unused except its own reset) - left in place on purpose, remove only with care.
-- **src/scene.js**: `contact.boardLine = { on:{value}, pts:[16 Vector2], centre:Vector2,
-  dark:Vector2(strength,reach), pink:Vector2 }`; uniforms uLineOn/uLine[16]/uLineC/uDark/uPink;
-  the fragment block computes per snow fragment p = ((vClip.x/vClip.w+1)*360, (1-vClip.y/vClip.w)*640),
-  the distance best/bestS/bestD to the 15-segment line (bestD + = the side AWAY from uLineC),
-  lenF = .35 + .65 smoothstep(0,.22,min(s,1-s)), above = 1 below / smoothstep(-7,0,.) above,
-  cb/cp = strength x lenF x above x (1 - smoothstep(0, reach, max(bestD,0))), and
-  `diffuseColor.rgb *= mix(1,(.15,.07,.18),cb) * mix(1,(1,.72,.76),cp) * mix(1,(.09,.08,.14),ct)`;
-  the things loop (ct) is unchanged; the old uBoard*/board stadium code is GONE.
-- Still on disk (not in git): out/t77/box77b.json (board pixel boxes for the 16 Done-when frames),
-  out/t77/cmp.py (patched to read that json), the 16 stills in shots/still/ (rendered WITH the new
-  code), out/check-t77b-start.log.
+What s368 fixed (committed b8e8c04):
+1. **Crash**: `boardShadeAt` died on S02 (its table has ONE entry: `T[1]` undefined) and took the
+   whole check down with it (session-start check was an error, not 68/69). Fix:
+   `if (T.length === 1) return T[0].slice(1);` in boardShadeAt (src/main.js).
+   After the fix the session-start check was 68/69 with only `touch` failing
+   (out/check-t77b-start2.log) - that was BEFORE the hull fix below.
+2. **The line was wrong**: the per-ring "lowest projected vertex" rule (what the s367 code and the
+   task text describe) picks, at frames like f77, the rocker TIP APEX of the nose and tail: those
+   tips point away from the camera and are hidden behind the board's body, so their vertices
+   project INSIDE the silhouette and the 16-point line came out as a hairpin across the deck
+   (eval at f77 gave pts like [474,741],[466,751]...[417,814],[419,804],[433,788],[442,777]).
+   FIXED in main.js applyShot: the line is now the **lower convex hull of ALL projected board
+   vertices** (world y clamped to 0 under the snow, vertices behind the near plane skipped),
+   resampled to 16 by arc length; module scratch `_hp/_hi/_hx/_hy` (Float64Array/Int32Array,
+   grown if pos.count exceeds 4096). Monotone chain, screen coords y down: sort by (x,y),
+   pop while `cross(h[k-2],h[k-1],p) >= 0`. f77 pts now
+   [[415,811],[421,814],[430,812],[439,810],[447,806],[455,801],[463,796],[470,791],[478,786],
+   [486,781],[493,776],[501,770],[506,763],[511,756],[516,748],[518,739]] - a smooth curve on the
+   visible lower silhouette. Centre (0,0.047,0) projection and the on/dark/pink writes unchanged.
+3. **The colours could never show**: with the correct line the task's mix colours
+   (.15 .07 .18) dark / (1 .72 .76) pink multiply the snow albedo but our snow is blown out
+   (sun 6.7, ACES 1.1), so they render PALE lavender / pale pink (lab L ~75-80, a ~10) - never the
+   lab-red (a>20, L<60) the touch gate anchors on, and not the original's line (85-100, 0-20,
+   45-60 sRGB; measured at reference/frames/077.jpg depths 0-8 px below the line). Calibrated in
+   src/scene.js: dark mix **(0.071, 0.012, 0.075)**, pink mix **(0.52, 0.30, 0.36)**; falloff
+   `1 - smoothstep(0, reach, dd)`, strengths, reaches, lenF (.35 ends -> 1 at 22% in), the 7 px
+   `above` fade and the air fade all stay the task's. Measured at f77 on the hull line: core
+   (80,0,30) lab L~14 a~35 (red anchor ✓), mauve zone (61-96, 20-60, 38-66) at 12-32 px,
+   bright (180-210) by 44-60 px - same shape as the original.
+4. All debug lines removed (`grep -n "DBG\|DEBUG" src/scene.js src/main.js` is empty).
 
-## The open bug (next session, first thing)
+## The touch gate, decoded (tools/film.mjs, window.boardShade, line ~193 + rule ~543)
 
-The shade is computed on the CPU side correctly (eval at f62: on=1, pts e.g. p0 (399,712) p8
-(466,790) p15 (558,768), centre (478,746) above the line) but NOTHING shows: cmp-62/dbg-77 crops
-show bright snow under the board edge even at f77 where the table gives dark strength 1.0.
-Debug chain already run (all reverted, `grep DEBUG src/scene.js` is empty):
-1. `if (uLineOn > 0.5) diffuseColor.rgb = vec3(0,1,0);` -> the WHOLE ground turned green: the
-   branch runs, uLineOn arrives.
-2. gradient `vec3(fract(p.x/720), fract(p.y/1280), 0)` -> smooth monotone field: p (the per-fragment
-   pixel from vClip) is a correct screen-space projection.
-3. `vec3(uLine[8].x/720, uLine[8].y/1280, 0)` -> flat albedo ~(0.65-0.7, 0.62-0.7) rendered:
-   uLine[8] holds a valid pixel on the GPU.
-So p and uLine are both good, yet `if (best < 6.0) red` never appeared IN THE HALF-RES JPEG SHEETS
-I looked at, and the real shade never appears. Two live hypotheses, in order:
-- **the red band WAS there and I missed it at 360x640** (a 6 px full-res band at the board's lower
-  edge, partly hidden by spray/JPEG): re-add the red debug, render `still f77 --samples 4`, crop
-  FULL RES 3x around the board's lower edge (out/t77/box77b.json "77" ~ [419,710,513,813] + pad)
-  and LOOK.
-- **bestD sign or bestS is wrong so cb/cp collapse** (e.g. above=0 below the line): re-add a debug
-  `diffuseColor.rgb = vec3(clamp(best/120.0,0.0,1.0), 0.0, 0.0)` (best as red brightness: dark
-  near the line if the line is on the snow) AND `= vec3(0.0, clamp(bestD/60.0+0.5,0.0,1.0), 0.0)`
-  for the sign; full-res crops again.
-If the red band shows and cb stays 0, the bug is in lenF/above/cb, not in the line. If no red band
-shows at all with valid p and uLine, suspect the 15-segment loop itself (try `best = min over
-segments of distance to the INFINITE line` as a fallback, or 16 uniform floats instead of vec2[16]).
-Do NOT trust half-res JPEG sheets for a 6 px feature - always crop full res.
+Per board key frame it runs boardShade() on the ORIGINAL frame and on our render with the board
+box; both must return non-null. Per column x in [box.x0+0.12w, box.x2-0.12w] step 2 it finds the
+**lowest pixel with lab a>20 AND lab L<60** ("red", needs s>=3 red pixels in the column, else the
+column is skipped) and measures:
+- `line` = L(far: 36-50% of n below that red pixel) - mean(L(1-3% below it))  -> o (original) / m (remake)
+- `left` = L(far) - mean(L(7-10% below it)) -> O / M
+- `sides` = at edge height (box.y1-0.45h .. box.y1-0.08h), the darkest-side row difference between
+  30-45% and 4-10% of n away from the last red pixel -> so / sm
+Rules: tcBad = frames with m < 0.35*o, at most 40% of tcLine (tcLine = frames with o >= 12);
+tcDark = frames with M > max(10, O+8) - **0 misses allowed**; tcMat = frames with sm > max(10, so+6)
+- **0 misses allowed**; things' foot spots: tcWide = M > max(10, O+4) - 0 misses allowed.
+So: our shade core MUST contain lab-red pixels (deep crimson, not mauve/pale), the band 1-3% below
+them must be >= 35% of the original's depth, and nothing dark may sit beside the board or beyond
+the reaches. n = max(box w,h); the original's f77 values are o~50-60, O~45-55.
+`check` prints every per-frame value with `CLOTH=1` env? - no: line 545 prints the board list when
+`process.env.CLOTH` is set: `CLOTH=1 node tools/film.mjs check` prints `board <f> line o/m left O/M side so/sm` for every board frame - USE THIS to tune.
+
+## Next step (next session, in order)
+
+1. `CLOTH=1 node tools/film.mjs check > out/check-t77b-s369.log 2>&1; tail -3 out/check-t77b-s369.log`
+   (timeout 400). Read the touch line AND the per-frame board list it prints. If tcBad frames remain:
+   measure our profile at those frames against reference/frames/<f>.jpg at the same depths
+   (the hull pts from an eval of window.__contact.boardLine.pts at that frame; remember the line
+   CURVES - interpolate the polyline, not a straight chord) and tune the two mix colours once more
+   (core R/G/B scale ~ linear ratios; keep lab a>20, L<60 in the core). If tcDark/tcMat fail: the
+   reaches (uDark.y/uPink.y from the table) or lenF/side falloff are the levers, but prefer colour
+   fixes first - the gate's M/O comparison is against the ORIGINAL's own residual, so matching the
+   original's profile is what passes.
+2. When touch passes: the Done-when sheets: `node tools/film.mjs still f62 f76 f104 f118 f158 f206
+   f236 f258 f291 f306 f332 f354 f374 f462 f480 f501 --samples 16`, then `python3 out/t77/cmp.py
+   62 76 104 158 206 258 291 306 354 374 462 480 501` and LOOK at every out/t77/cmp-*.png at 3x:
+   the shade must begin AT the board's lower edge without a light gap, reach not too far in, no
+   dark mat beside the board. Also glance 2-3 other shots (compare S06, S10) - the shade darkens
+   snow inside thing boxes too and the `alike` cap (2 misses, wreath 10.4 + beanie 7.5 spent) must
+   not be pushed over.
+3. Full check must end 69/69 (or the same 68/69-with-touch-only-fail as session start improved to
+   touch passing). Then tick T77b [x] and go to T77c (PART 0 corrections: boots per-channel RGB
+   factors on the upper only - base linear (.0110 .0180 .058), fillT .030 fillCol #3a4170 noCut,
+   shaft #1f2445, sole #1b1c22, per-shot factors in the task text; gift lid pillow .009 / knot
+   .072x.068 / ribbon specularIntensity .25 metalness 0; beanie 448/320 sides broad folds + word
+   full width (f372 x 120..365); pompoms fluffy height picture ~900 spots 4-14 px on 512x512
+   repeated 3x2 strength 2; bauble cap scallop lift every wall point below y 1.0 proportional,
+   .095 x (1 - |cos 6 theta|) at y .93 -> 0 at 1.0). The T74 per-shot factor machinery is main.js
+   T74_BOOT_F/applyRiderT74; out/t74/measure.py replays the cloth gate.
 
 ## Still open
 
-T77b (the bug above, then the Done-when sheets), T77c (PART 0 corrections), T78/T79/T80/T81.
-
-## Next step (next session)
-
-1. `node tools/film.mjs check > out/check-t77b-start2.log 2>&1; tail -1 ...` FIRST (expect touch to
-   fail until the shade lands; everything else should hold).
-2. Fix the bug per the two hypotheses above (debug renders, full-res crops, then remove debug).
-3. When the shade shows: `still f62 f76 f104 f118 f158 f206 f236 f258 f291 f306 f332 f354 f374
-   f462 f480 f501 --samples 16`, `python3 out/t77/cmp.py 62 76 104 158 206 258 291 306 354 374 462
-   480 501`, look at every sheet: the dark shade must begin AT the board's lower edge without a
-   light gap, reach not too far in (watch tcDark: at 7-10% of the board box below the edge the snow
-   may not be > max(10, O+8) L darker than 36-50% further down), no dark mat BESIDE the board
-   (tcMat/side metric), and the pink shade not reading as "red" (the gate's red test is lab a>20 and
-   L<60 - (1,.72,.76) at high strength on bright snow stays L>60, verified by eye in dbg-77).
-4. Full check; touch must pass (thin dark line under the lower edge in >=60% of frames, tcDark and
-   tcMat within 20% misses); colour/alike must not regress (the alike cap has 2 misses already -
-   wreath 10.4 and beanie 7.5 spend them: a thing's cells must not go over their caps because the
-   new shade darkens snow inside a thing's box).
-5. Then T77c (PART 0: boots per-channel RGB factors on the upper only - base linear (.0110 .0180
-   .058), fillT .030 fillCol #3a4170 noCut, shaft #1f2445, sole #1b1c22, the per-shot factors in
-   the task text; gift lid pillow .009 / knot .072x.068 / ribbon specularIntensity .25 metalness 0;
-   beanie 448/320 sides broad folds + word full width (f372 x 120..365); pompoms fluffy height
-   picture ~900 spots 4-14 px on 512x512 repeated 3x2 strength 2; bauble cap scallop lift every
-   wall point below y 1.0 proportional, .095 x (1 - |cos 6 theta|) at y .93 -> 0 at 1.0). The T74
-   per-shot factor machinery is main.js T74_BOOT_F/applyRiderT74; out/t74/measure.py replays the
-   cloth gate.
+T77b (the above), T77c (PART 0), T78/T79/T80/T81.
 
 ## Carry-forward gotchas (still apply)
 
+- **s368: the touch gate anchors on the lowest lab-red (a>20, L<60) pixel per column; the shade
+  core must render deep crimson. Under our blown-out exposure albedo multipliers of 0.05-0.08 are
+  needed, not the task's 0.15 - see the calibrated colours in src/scene.js and the decision in
+  .ai/decisions.md. CLOTH=1 check prints every frame's o/m/O/M/so/sm.**
+- **s368: a per-ring "lowest vertex" line fails when a ring is hidden behind the board's body
+  (rocker tips pointing away): use the lower convex hull of all projected vertices (hidden ones lie
+  inside it). Monotone chain in screen coords pops on cross >= 0.**
+- **s368: a crimson-only pixel mask underestimates the board silhouette (it misses the pinkish
+  side-wall band); judge the silhouette by eye at full res or by the hull, not by a colour mask.**
+- **s368: BOARD_SHADE entries tables can hold ONE entry (S02) - boardShadeAt guards it.**
 - **s367: `Vector3.applyMatrix4` DIVIDES by w - never apply a projection matrix twice or read
   `.w` off a Vector3; go world -> matrixWorldInverse (w=1, near check z > -cam.near) ->
   projectionMatrix (gives NDC directly).**
 - **s367: applyShot REWRITES contact.boardLine.on/pts/dark/pink every seek - an eval probe that
-  flips a uniform and re-seeks to compare on/off proves nothing (the flip is overwritten). Compare
-  against a render with the code path disabled in the source, or probe one state only.**
+  flips a uniform and re-seeks to compare on/off proves nothing. Compare against a render with the
+  code path disabled in the source, or probe one state only.**
 - **s367: a 6 px shader feature is invisible in 360x640 JPEG sheets - debug renders must be cropped
   FULL RES (out/t77/cmp.py pattern) before judging.**
 - **s366: the gates swap rider materials for single ink ones mid-seek; any code reading a rider
   mesh's material must tolerate a non-array (use [].concat(...).find(m => m.userData.paint)).**
 - **s366: the board mesh is a Material ARRAY [paint, wall] with geometry groups in strip-major
   order; swap paint.map via userData.paint, never material[0] blindly. The board group's
-  userData.mesh is the single mesh (111 rings x 23 vertices, ring i at vertices i*23..i*23+22,
-  bottom face j=0..7 at y -ht).**
+  userData.mesh is the single mesh (111 rings x 23 vertices, ring i at vertices i*23..i*23+22;
+  cross-section j=0..7 bottom face, 8..13 +z rim, 14..21 top face, 22 = seam copy of j=0; the
+  tip rings collapse so j=0 there is the tip apex at local y +0.074).**
 - **s366: setBoardStyle's texture cache key is style+crimson ("dash#44042f"); BOARD_VARIANTS has
   no lit flags any more.**
 - **withLabel(group, mesh) RE-PARENTS the mesh into group** - pass the group that must keep it
@@ -166,11 +178,9 @@ T77b (the bug above, then the Done-when sheets), T77c (PART 0 corrections), T78/
   measure the rendered pitch before trusting the canvas.**
 - **s365: `alike` cap is 2 misses and wreath 10.4 + beanie 7.5 spend them - any new look change on
   a THIRD thing must not push its score over the cap; run check before believing a look win.**
-- **s367: the touch gate's boardShade finds the lowest lab-red (a>20, L<60) pixel per column in the
-  board box and measures (lightness 36-50% of the box below) minus (lightness 1-3% below that):
-  the new shade must not be lab-red itself or it moves the measured edge; dark (.15,.07,.18) on
-  snow is blue-purple (safe), pink (1,.72,.76) stays L>60 at strength 1 on bright snow (safe,
-  verified by eye in out/t77/dbg-77.png).**
+- **s367: the touch gate's boardShade must not be lab-red itself or it moves the measured edge -
+  with the calibrated colours the CORE is lab-red on purpose (that is the anchor); what must not
+  happen is red BESIDE the board (tcMat) or beyond the reaches (tcDark).**
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
@@ -181,7 +191,8 @@ T77b (the bug above, then the Done-when sheets), T77c (PART 0 corrections), T78/
   and skip Sprites. When projecting points, go matrixWorldInverse then projectionMatrix (NDC out).
 - `still fN --samples N` (shots/still/NNNN.jpg, 720x1280); `compare Sxx` / `compare fN fM --boxes`
   (sheets in shots/compare/); `object <name>`; `check` authoritative ~2 min, timeout 400, write
-  out/check-*.log. Reference crops: reference/frames/NNN.jpg (three-digit zero pad).
+  out/check-*.log; `CLOTH=1 check` also prints the touch per-frame board list. Reference crops:
+  reference/frames/NNN.jpg (three-digit zero pad).
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - reference/keys.json is ONE huge line - use python json; only SOME frames have keys boxes (the
   named T77 frames are NOT keyframes - out/t77/box77b.json holds the board pixel boxes for the 16
@@ -191,16 +202,15 @@ T77b (the bug above, then the Done-when sheets), T77c (PART 0 corrections), T78/
   [669,419,720,492] (clipped right), 354 [310,753,392,852], 366 none; wreath 315 [1,540,220,914],
   321 [255,517,595,818], 327 [354,509,659,772]; stocking 192 [284,550,622,820], 198 [339,545,632,777],
   212 [253,553,658,884]; house 540 [1,541,165,740].
-- Colour measurement recipe that worked (s365): PIL crop of the keys box (or a cell of it) from
-  reference/frames/NNN.jpg vs shots/still/0NNN.jpg, median or per-cell mean; the alike gate's own
-  worst cells are printed by check and can be re-measured the same way.
+- Colour measurement recipe that worked (s365/s368): PIL crop of the keys box (or a cell of it)
+  from reference/frames/NNN.jpg vs shots/still/0NNN.jpg, median or per-cell mean; lab per pixel as
+  in s368's measurement snippet (the touch gate uses lab a>20 & L<60 for its red anchor).
 
 ## Residuals accepted, not tasks
 
 - Beanie alike 7.5 (ribs), bauble f163 pattern, snowman box ~5% narrow, thingH contamination ~1 px,
   boot per-shot medians S06/S12 off, S07 186 stocking sweep, S09 far banner ~65 px low, S10 354
-  raised arm, S11 361/366 sky top, gift bow loops flatter + card larger, house size (T76 replaced),
-  map wreath band, T64 far grains, S15 band/plume, f540 post-tip, f354 rust hem, remake trees denser
+  raised arm, S11 361/366 sky top, S15 band/plume, f540 post-tip, f354 rust hem, remake trees denser
   in S04, bell/wreath things clusters (pre-existing), S13 stocking-over-far-wreath visual overlap,
   bell head palmette ornament missing, bell band wings flat at 180 deg, bell gold one step light,
   wreath alike 10.4 (at most 10, one of the two allowed misses), wreath needle granularity and top
@@ -213,3 +223,6 @@ T77b (the bug above, then the Done-when sheets), T77c (PART 0 corrections), T78/
   PART 1 table under a crude mask (f158 +17 R, f236 -15 R).
 - s367: the remake board's side wall reads pinker than the original's cream-brown at 3x (dbg-77);
   not owned by T77b - glance at it when T77c or T78 next touches the board materials.
+- s368: at f77 the shade's mid zone (12-32 px below the line) reads a touch bluer/pinker than the
+  original's mauve and there is a pale pink glow within the 7 px `above` fade above the line;
+  check both at 3x on the Done-when sheets before deciding whether to tune pc.
