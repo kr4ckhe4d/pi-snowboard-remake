@@ -1,17 +1,22 @@
-// T18b: where the trees and hills stand - they turn with the camera. The original has ONE set
+// T18b/T89: where the trees and hills stand - they turn with the camera. The original has ONE set
 // of trees and hills per shot, far away, and its camera TURNS; the remake's camera does not, so
-// the shot's group of trees and hills hangs on the camera: it stands on the ground right under
-// it (its x and z, y 0) in every frame and turns as one piece, group rotation = turn(frame) -
-// the camera's own heading atan2(-e[8], e[10]). A tree in direction b at distance D has its foot
-// at (D sin b, 0, -D cos b) of the group, its top at the camera's height + D tan(top), its half
-// width D tan(half); D is the shot's distance (hills 1.35 times as far, trees 0 to 5% apart so
-// that they do not cut each other). The shot's own decor trees and hills are thrown away
-// (src/background-data.js holds the measured lists); S01, S02, S16 and S17 stay as they were.
-// No cast shadows from these far ones - the shade on the snow comes from the shade spots.
+// the shot's group of trees and hills hangs on the camera and turns as one piece.
+//
+// T89: for scenes 3 to 11 and 13 to 15 the placement is the new one (src/background-data2.js,
+// reference/background2.json): the band of trees and hills is ONE RIGID piece whose feet stand
+// at the far edge of the snow (the `foot` track, degrees below the horizontal through the camera)
+// and which slides up and down with that edge; `tops` stretches it ONLY upwards (never sideways:
+// `stay` measures that) so that the tallest tree's top stands `tops` pixels lower than its
+// listed height. Behind the trees stands a low round wall (radius 1.09 D, the unlit `farSnow`)
+// whose upper edge is exactly that foot line; the hills are domes or balls (48 x 32 fields) with
+// the task's unlit vertex shading (`hillLight`/`hillShade`); every tree wears a soft dark shade
+// ellipse on the snow. S12 keeps its hill path; S01/S02/S16/S17 keep s0102bg.js; the old
+// src/background-data.js path stays as the fallback for any shot BG2 does not cover.
 import * as THREE from "three";
 import { BG } from "./background-data.js";
+import { BG2 } from "./background-data2.js";
 import { HILL_TREES, HILL_DOMES, updateHillDecor, hillTreeQuats } from "./hillview.js";
-import { PARTS, treeGeometry, lookMaterials, treeYaw } from "./models/tree.js";
+import { PARTS, treeGeometry, ladenTreeGeometry, lookMaterials, treeYaw } from "./models/tree.js";
 import { shadeFill } from "./shadefill.js";
 import { SHOTS, track } from "./timeline.js";
 import { hash1 } from "./rng.js";
@@ -22,7 +27,29 @@ export const bgCache = new Map();
 const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler();
 const tmpV = new THREE.Vector3(), tmpS = new THREE.Vector3();
 
-// one instanced tree per (look, variant); the far ones cast no shadow
+// T89: the small variant's part table (the task's numbers): 8 bough layers instead of 12, snow
+// lumps 0.124 wide at the foot and 0.068 at the top, balls 0.080, no hanging lamps
+const SMALL_OPT = { rings: 8, lumpW: [0.124, 0.068], ballR: 0.080, noLamps: true };
+
+// T89: the soft radial-alpha disc of the shade ellipses - one 64 px canvas, built once, every
+// ellipse fades out to all sides
+let shadeTex = null;
+function shadeEllipseTexture() {
+  if (shadeTex) return shadeTex;
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = 64;
+  const ctx = cv.getContext("2d");
+  const gr = ctx.createRadialGradient(32, 32, 2, 32, 32, 32);
+  gr.addColorStop(0, "rgba(255,255,255,1)");
+  gr.addColorStop(0.55, "rgba(255,255,255,0.72)");
+  gr.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = gr;
+  ctx.fillRect(0, 0, 64, 64);
+  shadeTex = new THREE.CanvasTexture(cv);
+  return shadeTex;
+}
+
+// one instanced tree per (look, variant); the far ones cast no shadow (the old BG fallback path)
 function instanceTrees(g, entries) {
   const byKey = new Map();
   entries.forEach((e, k) => {
@@ -54,7 +81,147 @@ function instanceTrees(g, entries) {
   }
 }
 
+// T89: the BG2 build - the rigid band (trees + hills + wall + shade ellipses) hung on the camera
+function build2(mod, scene, spec) {
+  const g = new THREE.Group();
+  const D = spec.distance;
+  const footRefT = Math.tan(spec.footRef * DEG);
+  g.userData.turn = track(spec.turn);
+  g.userData.foot = track(spec.foot);
+  g.userData.tops = track(spec.tops);
+  g.userData.bg2 = { D, footRefT, topMaxT: Math.tan(spec.topMax * DEG), farSnowLin: spec.farSnowLin };
+
+  // ---- the trees: one instanced set per (look, small, variant); every matrix is recomposed
+  // every frame (the band stretches vertically with `tops`, never sideways)
+  const trees = [];
+  spec.trees.forEach((t, i) => {
+    const [b, top, half] = t;
+    const kind = typeof t[3] === "string" ? t[3] : "";
+    const laden = kind === "laden";
+    // trees 0 to 5% apart so that they do not cut each other
+    const d = D * (1 + 0.05 * hash1(i * 13 + 7));
+    trees.push({
+      i, x: d * Math.sin(b * DEG), z: -d * Math.cos(b * DEG),
+      wx: (d * Math.tan(half * DEG)) / (laden ? 0.5 : 0.48),
+      h0: d * (Math.tan(top * DEG) - footRefT),
+      small: !laden && top - spec.footRef < spec.small,
+      look: laden ? "laden" : kind === "shade" ? "shade" : kind === "dark" ? "dark" : "snowy",
+    });
+  });
+  const byKey = new Map();
+  for (const e of trees) {
+    const key = `${e.look}|${e.small ? 1 : 0}|${e.i % 2}`;
+    if (!byKey.has(key)) byKey.set(key, []);
+    byKey.get(key).push(e);
+  }
+  const ims = [];
+  for (const [key, list] of byKey) {
+    const [look, sm, v] = key.split("|");
+    const geos = look === "laden" ? ladenTreeGeometry(+v)
+      : sm === "1" ? treeGeometry(+v, false, 1, SMALL_OPT)
+      : treeGeometry(+v);
+    const mats = lookMaterials(look);
+    for (const p of PARTS) {
+      const geo = geos[p];
+      if (!geo || geo.getAttribute("position").count === 0) continue; // the laden tree has no lamps
+      const im = new THREE.InstancedMesh(geo, mats[p], list.length);
+      im.castShadow = false; // the far ones cast no shadow
+      im.receiveShadow = true;
+      // T15s4: only the snowy-look fir sees the canopy bounce light (layer 2, scene.js)
+      if (p === "fir" && look === "snowy") im.layers.enable(2);
+      im.frustumCulled = false;
+      g.add(im);
+      ims.push({ im, list });
+    }
+  }
+  g.userData.ims = ims;
+
+  // ---- the hills: unlit vertex-coloured spheres (the task's shading), placed every frame.
+  // The light value of every corner is worked out ONCE at build: the group only turns, and the
+  // value is read in the group's own frame (x right, y up, z towards the camera)
+  const hills = [];
+  for (const h of spec.hills) {
+    const [b, top, half] = h;
+    const d = 1.35 * D;
+    const m = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 48, 32),
+      new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })
+    );
+    m.material.userData.nofill = true;
+    const pos = m.geometry.getAttribute("position");
+    const col = new Float32Array(pos.count * 3);
+    const [lo, hi] = spec.hillFromTo;
+    const sh = spec.hillShadeLin, li = spec.hillLightLin;
+    const v = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i); // the unit sphere: the normal
+      const val = -0.62 * v.x + 0.78 * v.y + 0.08 * v.z;
+      let t = (val - lo) / (hi - lo);
+      t = t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); // the soft S-curve
+      col[i * 3] = sh[0] + (li[0] - sh[0]) * t;
+      col[i * 3 + 1] = sh[1] + (li[1] - sh[1]) * t;
+      col[i * 3 + 2] = sh[2] + (li[2] - sh[2]) * t;
+    }
+    m.geometry.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    m.frustumCulled = false;
+    g.add(m);
+    hills.push({
+      m, ball: half < top,
+      x: d * Math.sin(b * DEG), z: -d * Math.cos(b * DEG),
+      r: d * Math.tan(half * DEG),          // the ball's radius
+      s: d * Math.tan(half * DEG),          // the dome's half width
+      hh: d * (Math.tan(top * DEG) - footRefT), // the top above the foot line at footRef
+    });
+  }
+  g.userData.hills2 = hills;
+
+  // ---- the far snow wall: an open-ended cylinder, radius 1.09 D, its upper edge exactly the
+  // foot line at every frame (top local y = 0.09 D tan foot); it hides the hills' and the
+  // trimmed ground's lower parts
+  const wall = new THREE.Mesh(
+    new THREE.CylinderGeometry(1, 1, 1, 64, 1, true),
+    new THREE.MeshBasicMaterial({
+      color: new THREE.Color().setRGB(spec.farSnowLin[0], spec.farSnowLin[1], spec.farSnowLin[2]),
+      side: THREE.BackSide, fog: false,
+    })
+  );
+  wall.material.userData.nofill = true;
+  wall.frustumCulled = false;
+  g.add(wall);
+  g.userData.wall = wall;
+
+  // ---- the shade ellipses: one flat soft dark disc at every tree's foot (1.12 times as wide
+  // as the tree, 0.05 of its height deep); under 0.8 m high, so `stay` never tracks them
+  if (trees.length) {
+    const em = new THREE.InstancedMesh(
+      new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({
+        color: "#2b242c", map: shadeEllipseTexture(), transparent: true, opacity: 0.8,
+        depthWrite: false, fog: false,
+      }),
+      trees.length
+    );
+    em.material.userData.nofill = true;
+    em.frustumCulled = false;
+    trees.forEach((e, k) => {
+      const w = 1.12 * 2 * Math.abs(e.wx) * 0.48; // the tree's own width (0.48 is its native half width)
+      tmpE.set(0, treeYaw(e.i), 0);
+      tmpQ.setFromEuler(tmpE);
+      tmpM.compose(tmpV.set(e.x, 0.015, e.z), tmpQ, tmpS.set(w, 1, 0.05 * e.h0));
+      em.setMatrixAt(k, tmpM);
+    });
+    em.instanceMatrix.needsUpdate = true;
+    g.add(em);
+  }
+
+  shadeFill(g); // the trees get the shade fill too; the wall, the hills and the ellipses are nofill
+  g.userData.win = [];
+  scene.add(g);
+  return g;
+}
+
 function build(mod, scene, snowColor) {
+  if (BG2[mod.id]) return build2(mod, scene, BG2[mod.id]);
   const g = new THREE.Group();
   const entries = [];
   if (mod.id === "S12") {
@@ -138,7 +305,7 @@ function build(mod, scene, snowColor) {
 }
 
 export function backgroundGroup(mod, scene, snowColor) {
-  if (!BG[mod.id] && mod.id !== "S12") return null;
+  if (!BG[mod.id] && !BG2[mod.id] && mod.id !== "S12") return null;
   if (bgCache.has(mod.id)) return bgCache.get(mod.id);
   const g = build(mod, scene, snowColor);
   bgCache.set(mod.id, g);
@@ -149,6 +316,13 @@ export function backgroundGroup(mod, scene, snowColor) {
 // read from its matrix (e = camera.matrixWorld.elements): heading = atan2(-e[8], e[10]), the
 // azimuth of the view direction; turn runs smoothly through its points and stands still before
 // the first and after the last (track() clamps). S12's list is placed in the world: no turn.
+//
+// T89: the BG2 band additionally SLIDES vertically with the foot edge and stretches upwards by
+// k so that the tallest tree's top stands `tops` pixels below its listed height:
+//   tan(topActual) = tan(foot) + k (tan topMax - tan footRef)
+//   tops = fpx (tan topMax - tan(topActual))   =>   k = 1 - (tops/fpx + tan foot - tan footRef)
+//     / (tan topMax - tan footRef)
+// fpx is 640/tan(fov/2) - pixels of the 1280-wide picture (the compare sheets are that wide).
 export function updateBackground(mod, camera, tf) {
   const g = bgCache.get(mod.id);
   if (!g) return;
@@ -156,5 +330,39 @@ export function updateBackground(mod, camera, tf) {
   if (g.userData.hill) { updateHillDecor(g, tf, camera); return; }
   const e = camera.matrixWorld.elements;
   g.rotation.y = g.userData.turn(tf) * DEG - Math.atan2(-e[8], e[10]);
-  g.position.set(camera.position.x, 0, camera.position.z);
+  if (!g.userData.bg2) { g.position.set(camera.position.x, 0, camera.position.z); return; }
+  const { D, footRefT, topMaxT } = g.userData.bg2;
+  const foot = g.userData.foot(tf);
+  const tops = g.userData.tops(tf);
+  const camY = camera.position.y;
+  const fpx = 640 / Math.tan(camera.fov * Math.PI / 360);
+  const k = 1 - (tops / fpx + Math.tan(foot * DEG) - footRefT) / (topMaxT - footRefT);
+  g.position.set(camera.position.x, camY + D * Math.tan(foot * DEG), camera.position.z);
+  // the trees: vertical stretch only, never sideways
+  for (const { im, list } of g.userData.ims) {
+    list.forEach((t, j) => {
+      tmpE.set(0, treeYaw(t.i), 0);
+      tmpQ.setFromEuler(tmpE);
+      tmpM.compose(tmpV.set(t.x, 0, t.z), tmpQ, tmpS.set(t.wx, (k * t.h0) / 2.02, t.wx));
+      im.setMatrixAt(j, tmpM);
+    });
+    im.instanceMatrix.needsUpdate = true;
+  }
+  // the hills: the foot line at their distance is 0.35 D tan foot above the group origin
+  const base = 0.35 * D * Math.tan(foot * DEG);
+  for (const h of g.userData.hills2) {
+    if (h.ball) {
+      h.m.scale.set(h.r, h.r * k, h.r * 0.8);
+      h.m.position.set(h.x, base + k * h.hh - h.r * k, h.z);
+    } else {
+      const sy = (base + k * h.hh) / (0.7 * h.s);
+      h.m.scale.set(h.s, h.s * sy, h.s * 0.8);
+      h.m.position.set(h.x, -0.3 * h.s * sy, h.z);
+    }
+  }
+  // the wall: its upper edge is exactly the foot line at every frame
+  const top = 0.09 * D * Math.tan(foot * DEG);
+  const bottom = -0.15 * D;
+  g.userData.wall.scale.set(1.09 * D, top - bottom, 1.09 * D);
+  g.userData.wall.position.y = (top + bottom) / 2;
 }

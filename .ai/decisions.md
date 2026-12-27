@@ -7627,3 +7627,20 @@ original's sun-lit ball, colour gate 7.1 passes.
   faded to uTrimCol across the band then discarded beyond - "the wall behind goes on in nearly
   the same tone" is why a flat fade is safe. Amount ramps 0 at foot >= -0.05 deg so shots and
   frames without a low foot never change.
+
+## s400 (T89, partial)
+
+- T89 k(f): the handoff's formula k = 1 - tops/(fpx (tan topMax - tan footRef)) ignores the
+  band's slide and contradicted its own rigidity evidence (S10 f273/309/327 would stretch +-14%).
+  The task's sentence pins the tallest top at `tops` px below its LISTED height, so k =
+  1 - (tops/fpx + tan foot - tan footRef)/(tan topMax - tan footRef); at those three frames the
+  sizes then vary only ~7%, matching out/t89/s10-band.png. Implemented in background.js.
+- T89 small variant: the task's "lumps .124 wide / .068 top" read as FULL widths gave sparse
+  vertical streaks (out/t89 tree-compare.png right). Read as the pillow RADIUS (so bottom lumps
+  0.25 wide vs the near tree's 0.23 = "fewer AND BIGGER parts", balls .080 > .060) the lumps
+  match the original's measured lump/tree ratio (~0.1-0.125, out/t89/f484-orig-small.png) and the
+  band reads dense. Implemented in tree.js (treeGeometry opt.lumpW as radius).
+- T89 ground trim: bisected at f484 (out/t89-f484-notrim.jpg vs -trim.jpg): the trim changes only
+  y 266-325 (the noise band at the foot line) - the flat pale foreground there is the shot's
+  pre-existing skin look, NOT a trim fault; the uniform values probe correct ((40.75, 74.09, 1)
+  at f484, L = 0.97 camY / tan(-foot) = 74 m). uTrim/uTrimCol are on window.__dbg now.

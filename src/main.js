@@ -57,7 +57,7 @@ renderer.setSize(W, H, false);
 renderer.localClippingEnabled = true;
 if (filmMode) document.body.classList.add("film");
 
-const { scene, sun, sky, hemi, fill, amb, ground, rim, contact, groundCut, setShade, setShadeOvals, setShadeLine, snowFx, forest } = buildScene();
+const { scene, sun, sky, hemi, fill, amb, ground, rim, contact, groundCut, uTrim, uTrimCol, setShade, setShadeOvals, setShadeLine, snowFx, forest } = buildScene();
 // T37: the per-shot strength of the snow's lumps and the density of its glints (the task's
 // tables); S16/S17 carry no field and no lumps until T38 gives the map its own light
 const LUMP = { S01: 1, S02: 0.8, S03: 1.1, S04: 0.8, S05: 0.5, S06: 1.1, S07: 0.7, S08: 1.1, S09: 0.3, S10: 1.2, S11: 1.6, S12: 0.6, S13: 0, S14: 0.5, S15: 1.3, S16: 0, S17: 0 };
@@ -2009,6 +2009,26 @@ function applyShot(mod, t) {
   if (!new URLSearchParams(location.search).has('notrees')) applyTreeShot(scene, mod.id);
   const bg = backgroundGroup(mod, scene, SNOW_COLOR);
   if (bg) { bg.visible = true; updateBackground(mod, camera, tf0); }
+  // T89: the ground trim - where the foot line lies below our snow's horizon the field ends
+  // earlier (0.55 L to L by fine noise) and fades to the far snow's tone; the wall behind goes
+  // on in nearly the same tone. Shots without a BG2 entry keep amount 0
+  {
+    const b2 = bg && bg.userData.bg2;
+    if (b2) {
+      const foot = bg.userData.foot(tf0);
+      const w = Math.min(1, Math.max(0, (-foot - 0.05) / 0.2));
+      const ws = w * w * (3 - 2 * w);
+      if (ws > 0.001) {
+        const L = 0.97 * camera.position.y / Math.tan(-foot * Math.PI / 180);
+        uTrim.value.set(380 + (Math.min(0.55 * L, 395) - 380) * ws, 390 + (Math.min(L, 395) - 390) * ws, ws);
+        uTrimCol.value.fromArray(b2.farSnowLin);
+      } else {
+        uTrim.value.z = 0;
+      }
+    } else {
+      uTrim.value.z = 0;
+    }
+  }
   snowAir.update(t, camera);
   trail.update(tf0, camera, ground.material.color);
   // T16: the map trees' garlands brighten with the trail's light schedule (the original's
@@ -2509,7 +2529,7 @@ const mapBaseP = {};
   window.__film.ready = true;
   // T15n2 s161: debug handle - raycast which decor tree covers a picture point (backdrop work)
   // T88: renderer added so a debug eval can render mask passes (sky dome on/off) offscreen
-  window.__dbg = { decorCache, bgCache, scene, camera, THREE, film, renderer };
+  window.__dbg = { decorCache, bgCache, scene, camera, THREE, film, renderer, uTrim, uTrimCol };
 })().catch(e => console.error("init failed:", e));
 
 function startPlayerIfPlayer() {

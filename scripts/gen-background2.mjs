@@ -51,7 +51,7 @@ function forward(L) {
 
 const src = JSON.parse(readFileSync(new URL("../reference/background2.json", import.meta.url), "utf8"));
 const order = ["S03", "S04", "S05", "S06", "S07", "S08", "S09", "S10", "S11", "S13", "S14", "S15"];
-const num = v => (Number.isInteger(v) ? String(v) : String(Math.round(v * 10000) / 10000));
+const num = v => (typeof v === "string" ? JSON.stringify(v) : Number.isInteger(v) ? String(v) : String(Math.round(v * 10000) / 10000));
 const vec = v => `[${v.map(num).join(", ")}]`;
 const list = l => `[${l.map(vec).join(", ")}]`;
 const lin = c => `[${invert(c).map(v => v.toFixed(5)).join(", ")}]`;
