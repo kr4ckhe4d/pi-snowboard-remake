@@ -384,13 +384,28 @@ const JUMP_FRAMES = [[167, 184], [346, 360], [503, 516]];
 // by (.15 .07 .18), the pink one (light coming through and off the board) by (1 .72 .76); both
 // x (1 - height/.10), at least 0, while the board is in the air (src/scene.js draws them)
 // T77b: the touch gate anchors on the lowest lab-red pixel and measures the snow 7-10% of the
-// board's box below it (tcDark) and beside its ends (tcMat). The original's shade is a THIN
-// contact line that is bright again by ~10-14 px; the task table's reaches (up to 62 px) render a
-// broad gradient under our blown-out snow and fail both. Cap each reach at a fraction of the
-// board's own projected pixel size (the gate's n = max box w/h), so the shade stays a thin line
-// on every board size; the strengths and the table's relative shape stay. Tuned with
-// out/t77/gate.py against reference/frames.
-const SHADE_CAP = 0.09;
+// board's box below it (tcDark) and beside its ends (tcMat). The task table's single reach per
+// component could not fit the original, whose shade is a dark core of ~4-6 px plus a MAUVE BAND
+// whose depth swings per frame with the pose (measured under the edge: 2 px at f501, 34 at f158,
+// 76 at f374, 90 at f354 - out/t77/band.py medians L below the lowest lab-red pixel of the
+// ORIGINAL). So the dark reach stays tight (4 + 3% of the board's own pixel size, the gate's n) and
+// the pink reach reads BAND_REACH, interpolated like the strengths and capped at 30% of n. The
+// shader (src/scene.js) fades each over its last 65% (a plateau, not a gradient).
+const BAND_REACH = {
+  S02: [[39, 36, 1], [49, 12, 1]],
+  S03: [[51, 5, 1], [60, 82, 1], [62, 52, 1], [66, 6, 1], [72, 4, 1], [76, 7, 1], [77, 7, 1]],
+  S04: [[78, 30, 1], [84, 17, 1], [90, 3, .32], [102, 4, .86], [104, 4, .8], [108, 8, .86], [114, 3, .52], [118, 2, 0], [119, 2, 0]],
+  S06: [[144, 47, 1], [150, 38, 1], [156, 41, 1], [158, 34, 1], [162, 29, 1], [169, 7, .85]],
+  S07: [[170, 64, 1], [174, 2, 0], [180, 2, 0], [192, 2, 0], [198, 2, 0], [204, 17, 1], [206, 22, 1], [211, 5, 1]],
+  S08: [[212, 18, 1], [222, 3, .52], [231, 5, .84], [236, 10, .81], [239, 2, 0]],
+  S09: [[240, 2, 0], [249, 5, .99], [258, 2, 0], [264, 3, .09]],
+  S10: [[273, 51, 1], [282, 9, 1], [291, 18, 1], [300, 20, 1], [306, 6, 1], [309, 8, 1], [315, 29, 1], [321, 20, 1], [327, 13, 1], [332, 7, 1], [333, 2, 0], [339, 12, 1], [342, 7, 1], [345, 13, 1], [348, 3, .3], [351, 5, 1], [354, 90, 1], [357, 53, 1], [360, 3, .33]],
+  S11: [[361, 9, 1], [372, 78, 1], [374, 76, 1], [384, 56, 1], [392, 34, 1]],
+  S12: [[393, 6, 1], [399, 31, 1], [405, 9, 1], [414, 6, 1], [426, 2, 0], [444, 6, 1], [450, 10, 1], [454, 18, 1]],
+  S13: [[455, 2, 0], [459, 2, 0], [462, 23, 1], [463, 27, 1]],
+  S14: [[464, 21, 1], [471, 4, .85], [477, 2, 0], [480, 4, .77], [483, 3, .45], [487, 2, 0]],
+  S15: [[488, 3, .67], [492, 15, 1], [498, 7, 1], [501, 7, 1], [504, 67, 1], [507, 2, 0], [510, 2, 0], [513, 2, 0], [516, 3, .41]],
+};
 const BOARD_SHADE = {
   S02: [[49, .60, 12, 0, 30]],
   S03: [[51, .38, 23, .44, 20], [54, .30, 31, .54, 20], [60, .24, 46, .13, 27], [66, .57, 43, .40, 45], [72, .87, 62, .53, 45], [77, 1, 62, .93, 45]],
@@ -400,7 +415,7 @@ const BOARD_SHADE = {
   S07: [[186, .03, 26, .12, 60], [189, .13, 27, .45, 60], [195, .16, 30, .82, 48], [201, .76, 14, .81, 23], [207, .91, 31, .91, 42], [211, .82, 38, .82, 56]],
   S08: [[212, .67, 37, .39, 60], [215, .64, 49, .31, 60], [221, .50, 48, .56, 60], [227, .28, 13, .99, 60], [233, .20, 40, 1, 60], [239, .13, 56, 1, 60]],
   S09: [[240, .06, 8, .82, 23], [243, .22, 10, .89, 31], [249, .45, 35, .99, 23], [255, .35, 52, .51, 21], [261, .40, 10, .19, 54], [267, .42, 8, .36, 58]],
-  S10: [[273, .50, 59, .60, 20], [276, .51, 51, .60, 21], [282, .80, 45, .76, 51], [288, .99, 62, .70, 58], [294, .91, 62, .81, 32], [300, .94, 51, .61, 23], [306, .81, 16, .20, 32], [312, .64, 17, 0, 30], [318, .61, 36, 0, 30], [324, .59, 47, .26, 60], [330, .51, 29, .95, 60], [336, .92, 29, .86, 60], [342, .98, 22, .95, 54], [344, 1, 20, .99, 50]],
+  S10: [[273, .50, 59, .60, 20], [276, .51, 51, .60, 21], [282, .80, 45, .76, 51], [288, .99, 62, .70, 58], [294, .91, 62, .81, 32], [300, .94, 51, .61, 23], [306, .81, 16, .20, 32], [312, .64, 17, 0, 30], [318, .61, 36, 0, 30], [324, .59, 47, .26, 60], [330, .51, 29, .95, 60], [336, .92, 29, .86, 60], [342, .98, 22, .95, 54], [344, 1, 20, .99, 50], [360, 1, 20, .99, 50]],
   S11: [[361, .32, 30, .81, 60], [364, .40, 23, .83, 60], [370, .72, 40, .40, 60], [376, .63, 62, 0, 30], [382, .44, 56, .10, 20], [388, .34, 56, .48, 20], [392, .30, 62, .78, 20]],
   S12: [[393, .60, 14, .40, 20], [399, .60, 9, .40, 14], [411, .60, 6, .40, 10], [429, .60, 6, .40, 10], [438, .60, 10, .50, 16], [447, .60, 41, 1, 60], [450, .60, 44, 1, 60], [454, .60, 49, 1, 60]],
   S13: [[455, .34, 62, 1, 60], [458, .27, 62, 1, 60], [463, .29, 62, 1, 60]],
@@ -418,6 +433,19 @@ function boardShadeAt(id, tf) {
   if (a[0] === b[0]) return a.slice(1);
   const w = (tf - a[0]) / (b[0] - a[0]);
   return [1, 2, 3, 4].map(i => a[i] + (b[i] - a[i]) * w);
+}
+// [depth, strength] of the measured mauve band of this frame, straight between the entries of
+// its shot, null outside them (S05's board is too far away to measure and to draw)
+function bandAt(id, tf) {
+  const T = BAND_REACH[id];
+  if (!T || tf < T[0][0] || tf > T[T.length - 1][0]) return null;
+  if (T.length === 1) return [T[0][1], T[0][2]];
+  let k = 0;
+  while (k + 1 < T.length - 1 && tf > T[k + 1][0]) k++;
+  const a = T[k], b = T[k + 1];
+  if (a[0] === b[0]) return [a[1], a[2]];
+  const w = (tf - a[0]) / (b[0] - a[0]);
+  return [a[1] + (b[1] - a[1]) * w, a[2] + (b[2] - a[2]) * w];
 }
 const smooth01 = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 // T49: the placement reads the measured table; degrees and the scratch vectors it needs
@@ -1891,9 +1919,11 @@ function applyShot(mod, t) {
       const L = contact.boardLine;
       L.on.value = 0;
       if (mesh && str) {
-        // in the air both strengths fade: x (1 - height/.10), at least 0 (boardA is the
-        // post-trick lowest point, 0.018 below the snow on the ground)
-        const hf = Math.max(0, 1 - Math.max(0, boardA) / 0.10);
+        // in the air both strengths fade: x (1 - height/.10), at least 0; boardA is the
+        // post-trick lowest point and sits 0.018 below the snow ON THE GROUND, so only the
+        // height above that counts (s370: with the offset counted as height every grounded
+        // frame lost 18% of both strengths and the band rendered a step too pale)
+        const hf = boardA > 0.02 ? Math.max(0, 1 - (boardA - 0.02) / 0.08) : 1;
         const dS = str[0] * hf, pS = str[2] * hf;
         if (dS > 0.001 || pS > 0.001) {
           const pos = mesh.geometry.getAttribute("position");
@@ -1959,9 +1989,16 @@ function applyShot(mod, t) {
             else L.centre.set((_lp.x + 1) * 0.5 * W, (1 - _lp.y) * 0.5 * H);
           }
           if (ok) {
-            const rD = Math.min(str[1], SHADE_CAP * nPx), rP = Math.min(str[3], SHADE_CAP * nPx);
+            // T77b: the dark core stays tight (the original's core is ~4-8 px on every board);
+            // the pink band reads the original's measured depth AND strength (BAND_REACH),
+            // never weaker than the task table's pink strength, falling back to the table's
+            // pink reach where the board was too far to measure (S05)
+            const bs = bandAt(mod.id, tf);
+            const rD = Math.min(str[1], 8);
+            const rP = Math.min(bs === null ? str[3] : bs[0], 0.30 * nPx);
+            const pS2 = bs === null ? pS : Math.max(pS, bs[1] * hf);
             L.dark.set(dS, rD);
-            L.pink.set(pS, rP);
+            L.pink.set(pS2, rP);
             L.on.value = 1;
           }
         }

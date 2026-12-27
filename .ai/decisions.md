@@ -6941,3 +6941,29 @@ original's sun-lit ball, colour gate 7.1 passes.
   f414 have small reaches so their side dark is likely the board's shadow or a nearby thing, not
   the reach); the 9 tcBad (mostly S01 f0-39 which has NO board shade by the task's table, plus
   f60/f315/f384 weak-shade frames); wreath 455 tcWide.
+
+## s370 (T77b done)
+
+- The handoff's plan was "raise SHADE_CAP if the thin shade reads too thin". It read too thin AND
+  too bright: measured against the original (out/t77/band.py), its shade is a dark core of ~4-8 px
+  (L~30-55) PLUS a mauve band whose DEPTH swings per frame (2 px at f501, 7 at f501/498, 18 at
+  f291, 34 at f158, 52 at f62, 76 at f374, 90 at f354) and whose darkness (far - band L) is ~20-34
+  L. No single cap fits that, so the cap is gone: BAND_REACH in main.js holds [frame, depth,
+  strength] measured on the ORIGINAL for every board key frame plus the 16 Done-when frames,
+  interpolated like the strengths; the dark core stays tight (min(table, 8 px)); the shader fades
+  each over its last 65% (plateau). Strengths: pink = max(table, measured), so the table never
+  weakens a frame the original shades strongly (f374 table .13 vs measured 1).
+- The mix colours were re-read against the same profile: the s368 dark (0.071 .012 .075) rendered
+  the core L~20 where the original holds L~30-55, and the s369 pink (0.52 .30 .36) rendered the
+  band L~70 where the original holds L~57-66; now (0.16 .03 .13) and (0.38 .22 .28). The core is
+  still lab-red (a>20, L<60) so the touch gate keeps its anchor.
+- hf (the in-the-air fade) counted the 0.018 ground offset as height and took 18% off every
+  grounded frame; it now fades only above 0.02. (In the end hf was already 1 on the ground - the
+  probe showed pink .95 - so this changed nothing; kept because the code now says what it means.)
+- S10's strength table ended at f344, so f354 (a Done-when frame, mid-jump over the wide mauve
+  patch) had no shade at all; the last entry is repeated at f360 so 345-360 interpolate. The
+  measured BAND_REACH for 345-360 (13, 3, 5, 90, 53, 3) comes from the original.
+- Accepted residuals: the band renders a step paler and pinker than the original's grey-mauve on
+  some frames (f158 64-77 vs 57-62); at f158 the T49 spray cloud covers the band's middle; the
+  remake lacks the original's left-side spray at f104/f118. All spray/colour notes belong to
+  T78/T79 or the board-material glance, not to T77b.

@@ -426,8 +426,12 @@ float ghash(vec2 c) {
       }
       float lenF = 0.35 + 0.65 * smoothstep(0.0, 0.22, min(bestS, 1.0 - bestS));
       float above = bestD >= 0.0 ? 1.0 : smoothstep(-7.0, 0.0, bestD);
-      cb = uDark.x * lenF * above * (1.0 - smoothstep(0.0, max(uDark.y, 0.5), max(bestD, 0.0)));
-      cp = uPink.x * lenF * above * (1.0 - smoothstep(0.0, max(uPink.y, 0.5), max(bestD, 0.0)));
+      // T77b: a PLATEAU, not a gradient - the original's shade is full strength right at the
+      // edge and stays so over the inner third of its reach, then fades (out/t77/band.py: the
+      // original's L holds its band value over the inner reach and only brightens at the end).
+      float rD = max(uDark.y, 0.5), rP = max(uPink.y, 0.5);
+      cb = uDark.x * lenF * above * (1.0 - smoothstep(0.35 * rD, rD, max(bestD, 0.0)));
+      cp = uPink.x * lenF * above * (1.0 - smoothstep(0.35 * rP, rP, max(bestD, 0.0)));
     }
     for (int i = 0; i < 8; i++) {
       vec4 th = uThings[i];
@@ -436,14 +440,18 @@ float ghash(vec2 c) {
       if (dd > 3.0 * th.z) continue;
       ct = max(ct, 0.6 * exp(-dd / (0.45 * th.z)));
     }
-    // T77b: the two mix colours are calibrated against the original's measured profile (f77:
-    // the line (85-100, 0-20, 45-60) sRGB, mauve (88-104, 38-66, 75-108) at 12-32 px, bright by
-    // 44-60) UNDER OUR EXPOSURE: the snow is blown out (sun 6.7, ACES 1.1), so the task's
-    // (.15 .07 .18) / (1 .72 .76) multiplied into the albedo still render pale lavender-pink and
-    // never reach the lab-red (a>20, L<60) the touch gate anchors on; these do (measured f77)
+    // T77b: the two mix colours are calibrated against the original's measured profile UNDER OUR
+    // EXPOSURE: the snow is blown out (sun 6.7, ACES 1.1), so the task's (.15 .07 .18) /
+    // (1 .72 .76) multiplied into the albedo render pale lavender-pink and never reach the
+    // lab-red (a>20, L<60) the touch gate anchors on. s370 read the original's profile per frame
+    // (out/t77/band.py): its core holds L~30-55 (not near-black) and its mauve band L~57-66, so
+    // the dark mix is (0.16 .03 .13) (lab-red, L~35-45) and the pink (0.38 .22 .28)
+    // T77b: the pink mix was darkened once more (0.52 0.30 0.36 -> 0.42 0.24 0.30) once the band
+    // depth and strength were measured per frame (BAND_REACH): at full strength the old colour
+    // rendered the band L~70 while the original's band holds L~57-66 under the edge
     if (cb > 0.0 || cp > 0.0 || ct > 0.0)
-      diffuseColor.rgb *= mix(vec3(1.0), vec3(0.071, 0.012, 0.075), cb)
-                         * mix(vec3(1.0), vec3(0.52, 0.30, 0.36), cp)
+      diffuseColor.rgb *= mix(vec3(1.0), vec3(0.16, 0.03, 0.13), cb)
+                         * mix(vec3(1.0), vec3(0.38, 0.22, 0.28), cp)
                          * mix(vec3(1.0), vec3(0.09, 0.08, 0.14), ct);
       }
   // T15n: the soft shade patches of the original's snow. Each blob is an ellipse on the
