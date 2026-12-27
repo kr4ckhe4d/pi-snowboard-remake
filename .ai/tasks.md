@@ -4072,7 +4072,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   door at f444 is the house ct spot's angular lens where the skirt and wall clip it - its LEVEL
   matches the reference step (143 vs 140) and fading it moved the pixel away from the reference
   (158), so it stays: accepted shape residual. The corner cotton lumps are T84.
-- [~] **T86 His pose in scenes 5, 14 and 15 and the things' places in scenes 5, 7, 9 and 14, frame by frame.** (added from outside the loop by Claude, 27 December; every number here was measured in enlarged frames of the original and tried out, all 69 checks pass with them. Words and numbers only: the code is yours. Do this task before T22.)
+- [x] **T86 His pose in scenes 5, 14 and 15 and the things' places in scenes 5, 7, 9 and 14, frame by frame.** (added from outside the loop by Claude, 27 December; every number here was measured in enlarged frames of the original and tried out, all 69 checks pass with them. Words and numbers only: the code is yours. Do this task before T22.)
   The key frames alone hid these faults: between them he turned, swung or slid somewhere else than in the original. Type the rows as they are, do not smooth or optimise them.
   **1. Pose rows** (src/pose.js, the columns you know: frame, head x, head y, head scale, board x, board y, board scale, turn, slope along the board, tilt across it). They REPLACE the present rows of these three scenes.
     Scene 5, POSE_S05 (now he rides towards us and swings to the right, on a board that shows its deck; use for the deck of scene 5 the picture with the dashes, the same as in the scenes that already have it):
@@ -4211,6 +4211,20 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   478 480 482 485; stills 464-485 are FRESH as of the new rows), ONE full check, removing the
   three temp query flags in effects.js (nogroove/redgroove/flatgroove), the generator overrides
   in scripts/make-t49-data.mjs / make-t15m-data.mjs, and the Done-when sheets.
+  NOTE session 396 DONE - the last Done-when item: every remaining frame looked at on full-frame
+  original<->remake stacks (out/t86-fullNNN.png via out/t86-full.py; stills re-rendered at
+  --samples 4). S05 123/129, S07 189/200, S09 250/252/268, S14 467/469/484, and ALL of S15: the
+  compare sheets S15-1..3 sample 488/492/498/501/504/507/510/513/516/522/525 (the s395 handoff
+  wrongly claimed they cover 503/509/514/519 - they do not), so those four got their own stacks;
+  the task's three singles 494/495/496 looked at one by one - the left swing and crouch move
+  continuously (head ~60,560 at all three, 495 and 496 alike as the task's duplicated rows say),
+  no jump. Rider and the T86 things stand where the original has them at every Done-when frame,
+  within ~10-20 px; the residuals seen are all in logged families (tree rows bigger/closer =
+  T06/T89; S14 far dressing at 467/469/484 and S07 189/200 far slivers = the s395 residual;
+  S15 494/495 the original's receding carve rut weaker in the remake = effects family; S09 268
+  arm a few degrees higher, S07 200 crouch a shade more upright = pose-gate family). Session-start
+  check 69/69 exit 0 (out/check-t86-s396-base.log); src untouched this session, so that log is
+  the Done-when's "check passes everything it passed before".
 - [ ] **T87 The 2027 gate as the original has it, and the sky and far balls of scene 15.** (added from outside the loop by Claude, 27 December; measured in enlarged frames f497 to f525 and tried out: all 69 checks pass with these numbers. Words and numbers only: the code is yours. Do this task before T22.)
   Now the gate is a flat red board with four pairs of studs, wide yellow haze round the digits and dull balls. In the original it is a CLOTH drawn round two posts. All lengths in the gate's own units (cloth 1.81 wide, .42 high, middle at y 1.36); |x| means the distance from the middle to either side.
   **1. The cloth** (both gates have it; on the closing map they stay plain as they are). A finely divided box, about 160 fields across and 16 high, so that it can bend. Its back lies flat .020 behind the middle plane. Its front:

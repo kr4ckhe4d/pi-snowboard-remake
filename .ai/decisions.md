@@ -7510,3 +7510,31 @@ original's sun-lit ball, colour gate 7.1 passes.
    T86_HANDS + T86_S10) applied AFTER the keys.json generation, and each re-run reproduces src
    byte-for-byte (md5 stable across t15m -> t49 -> t15m). The riderdata header note grew two
    lines to say so; that comment is the only src diff vs the typed HEAD besides effects.js.
+
+## Session 396 - T86 closed: the Done-when sheets, last item
+
+1. **The s395 handoff's claim that the S15 compare sheets cover 503/509/514/519 is WRONG**:
+   shots/compare/S15-1..3.jpg sample 488/492/498/501/504/507/510/513/516/522/525. The four
+   Done-when frames off-sheet got their own single-still stacks (still + out/t86-full.py), like
+   f123 f129 f189 f200 f250 f252 f268 f467 f469 f484. f200 and f467 were added because the
+   Done-when list names them and no sheet sampled them. out/t86-full.py = full-frame
+   original-left/remake-right side-by-side (1446x1280), the judging tool for "stands where the
+   original has him".
+2. **Every Done-when frame looked at; all residuals in logged families, no code change**: tree
+   rows read bigger/closer in the remake (T06/T89 family, seen at 123/129/189/200/250/252/268/
+   467/469/484/494-496); S14 far dressing at 467 (wreath ~30 px left, far baubles absent) and
+   484 (banner+posts+wreath+bauble where the original shows baubles) = the s395-logged residual
+   extended to those frames; S07 189/200 far snowman/gift slivers where the original shows only
+   sign slivers (<1% of screen, `extra` silent); S15 494/495 the original's receding carve rut
+   behind the rider (y~695-745) is much weaker in the remake - effects/spray family, NOT T86
+   (the groove windows are S14-only by design); S09 268 right arm a few degrees higher and S07
+   200 crouch a shade more upright = pose-gate family. The T86 things themselves (S05 snowman,
+   S07 stocking, S09 stocking/bell/far snowman/gift/baubles, S14 house) and the rider stand where
+   the original has them at every frame checked, within ~10-20 px.
+3. **No jump at the S15 swing**: 494/495/496 looked at one by one as the task insists - head
+   ~60,560 at all three with the same crouch and board placement, 495 and 496 alike (the task's
+   rows repeat), and the check's steady/stay/ground gates pass 69/69.
+4. **Session-start check re-run as the final evidence too**: out/check-t86-s396-base.log 69/69
+   exit 0 on the committed code; src untouched this session (only .ai docs and out/ artifacts),
+   so that log is both the starting state and the Done-when's "check passes everything it passed
+   before".
