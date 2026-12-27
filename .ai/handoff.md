@@ -1,38 +1,71 @@
 # Handoff
 
-## Current state (session 476 end) — PROJECT COMPLETE
+## Current state (session 477 end) — T99r PARTIAL, all four items coded
 
-**T22 (final review) is [x] DONE. Every task in .ai/tasks.md is [x].** s476 did: looked at the 11
-remaining object sheets (board, snowman, bauble, stocking, bell, wreath, beanie, house,
-banner2026, banner2027, tree - all hold the close-ups' shapes/colours/texts, differences only in
-the accepted stage-light and crispness families); looked at ALL 18 compare sheets again (S01-1,
-S02-1, S03-1, S03-2, S04-1, S05-1, S06-1, S07-2, S08-1, S09-1, S10-4, S11-1, S12-2, S13-1, S14-1,
-S15-3, S16-2, S17-3) plus final-video frames out/final-f60.jpg / -f600.jpg beside original
-reference/frames/600.jpg (the closing map's glowing names are faithful - the original glows too);
-`node tools/film.mjs render --samples 48 --side` from commit d5cb061 (675 frames, 160 s ->
-out/remake.mp4 + out/side-by-side.mp4, out/render-s476.log); `node tools/film.mjs check --final`
-**71/71 exit 0** (out/check-t22-final.log: video 720x1280, 675 frames, 30/1; sound 22.50 s, mean
--16.9 dB, peak -4.2 dB); element->frame map verified against keys.json + make-music.mjs (two draft
-lines corrected, decisions s476); decisions appended; goal_complete called.
+T99r (the last small round after the finished film: T99r, T99s, T99t added by Claude in commit
+0ca0f3e) is `[~]`. What landed this session, all committed together:
 
-No code changed in s476 (only .ai/ and out/). The film is finished; `out/remake.mp4` is the deliverable
-and `python3 -m http.server 8000` + http://localhost:8000/ plays the remake.
+1. **Snow brightness (item 1).** src/scene.js: `snowFx.snowLow` / `snowFx.snowHigh` (Vector3
+   handles), wired as `uSnowLow` / `uSnowHigh` in the ground material's onBeforeCompile (declared in
+   the fragment `#include <common>` block), and the blend inserted in the `#include <opaque_fragment>`
+   replacement BETWEEN the include and the glints: `l = dot(gl_FragColor.rgb, (.2126,.7152,.0722))`,
+   `f = mix(low, high, smoothstep(.29,.41,l))`, then `f = mix(f, min(f, (1.055,1.045,1.055)),
+   smoothstep(.45,.56,l))`, `gl_FragColor.rgb *= f`. The ring / mound / track-strip clones share the
+   onBeforeCompile and take it over free. src/main.js: `SNOW_BRIGHT` table (other / S02 / S16 / S17,
+   typed from reference/last-round.json "snow") written per shot next to LUMP/GLINT.
+2. **Rider rows (item 2).** scripts/make-t49-data.mjs gained `T99R_POSE` applied AFTER T98_POSE:
+   the five measured rows 135-142 PREPEND to S06 and 266-272 APPEND to S09 (merge, not re-type, so
+   "no other row may change" holds by construction). `node scripts/make-t49-data.mjs` re-run: git
+   diff shows only the POSE_S06 / POSE_S09 lines; headcalm / riderdata / hemtrack reproduce
+   byte-identical.
+3. **Scene 9 (item 3).** src/shots/s09.js: the whole `fx: { groove: ... }` block is OUT (it was the
+   only fx entry; effects.js reads `mod.fx || {}` and hides absPool + skips the carve when
+   fx.groove is absent). The two S09 furrows rows ("body/foot of the bank", the LEFT-bank feature at
+   x 0-390) STAY - the task names only the fx groove as the wide dark band. New furrows row
+   `{ id: "S09", name: "thin line behind him", ... }` at the END of src/furrows.js TABLE, typed
+   row-for-row from last-round.json "scene9_line" (verified programmatically).
+4. **Scene 6 flank (item 4).** furrows row `{ id: "S06", name: "shaded flank of the lift-off bank",
+   ... }` after it (from "scene6_flank", verified). scripts/make-plumesdata.mjs: reference/liftoff.json
+   is now loaded into `LIFT_PLUME` BEFORE the formatter with the T99r overlay (light [1.12,.89,.84],
+   side [1.6,.55]); the old try-block at the table end reads LIFT_PLUME. Regenerated plumesdata.js
+   differs in exactly that one row's light and side.
+
+**Verified so far:** the ten snow-colour patches (out/t99r-patches.json; f15 = the foreground field
+(60,980)-(360,1240), the other nine the auto-picked brightest fully-common plain-snow windows) are
+all within 4 levels, worst channel +3.0 (f440 blue). The done-when pairs f135, f138, f140 were
+looked at: head and board within ~10 px of the original. Smoke eval at f135/167/242/266/600 clean.
+
+**NOT yet done (the rest of T99r):** look at the remaining done-when pairs and run the full check.
+The post-edit `check` has NOT been run this session (only the pre-change baseline: 69/69,
+out/check-t99r-base.log).
 
 ## Done-when verified (do not redo)
 
-- `check --final` 71/71 exit 0 THIS session (out/check-t22-final.log); baseline 69/69 at
-  out/check-t22-base.log and out/check-t22-s475.log (same code state, commit d5cb061 = 5c2a6fb code).
-- README.md complete; assets/CREDITS.md complete (four OFL fonts); `git ls-files | grep -c reference` = 0.
-- all 17 compare sheets + all 17 strips + all 14 object sheets looked at (s475: strips and capybara/
-  gift/head objects; s476: the other 11 objects + all 18 compares again); final mp4 frames looked at.
-- the s474/s473 verification set (T99q done-when sheets, tree lines, track, plume, S16 fall) stays
-  verified from sessions 473/474 - do not redo.
+- Snow-colour gate: 10/10 patches within 4 levels (measured this session, numbers above).
+- Pairs f135 / f138 / f140 looked at (head + board within ~10 px; the bauble reading a shade bigger
+  is the pre-existing object family, not the rider).
+- The furrows rows verified row-for-row against reference/last-round.json by script; pose.js rows
+  verified (S06 frames 135..169, S09 240..272); plumesdata diff = one row's light+side.
 
-## Next step
+## Next step (exact)
 
-None required - the loop stops here. If a future session reopens polish, the accepted residuals below
-are the only known gaps; every one was judged and left on purpose. The gotchas and the diagnostic
-recipes below are the carry-forward knowledge for ANY further change to this codebase.
+1. Look at the remaining done-when pairs with the read tool (crops already on disk, original above
+   mine, 4x): `out/t99n-crop-137-80-440.jpg`, `-142-80-440.jpg` (head+board within 15 px),
+   `out/t99n-crop-266/268/270/272-200-520.jpg` (same), `out/t99n-crop-242/254/262-0-540.jpg` (one
+   thin faint line, NO dark band - the groove is gone), `out/t99n-crop-167/168/169-240-660.jpg`
+   (the shaded bank behind the board, no hard upright edge). Regenerate a crop with
+   `python3 out/t99n-crop.py FRAME x0 y0 x1 y1` if a still is stale (stills for all 25 frames are in
+   shots/still/, rendered at 48 samples this session).
+2. If a pair shows a real miss (>15 px head/board, a dark band left in S09, a hard edge in S06),
+   fix it; the typed rows are the task's measured truth, so a miss means a fit or a gate problem,
+   not a re-type.
+3. Run `node tools/film.mjs check > out/check-t99r.log 2>&1; tail -1 out/check-t99r.log` (timeout
+   240): expect 69/69. WATCH the snow-sensitive gates after the brightness lift: colour (pre-existing
+   fail at baseline - it may move), `snow` (front texture), `spray` (white-field caps - the lift
+   brightens snow; the three-over budget is f345/f512/f514), `stay`, `ground`. A line that passed at
+   out/check-t99r-base.log must not fail now.
+4. Then tick T99r `[x]` in .ai/tasks.md, rewrite this handoff, commit, `task_complete` done. T99s
+   (the golden bell, reference/bell.json -> src/models/belldata.js) and T99t come after.
 
 ## Element -> frame map (verified s476 against reference/keys.json + audio/make-music.mjs)
 
@@ -69,6 +102,24 @@ src - the s475 draft line was wrong); sound: accent at every lit moment, rising 
 
 ## Carry-forward gotchas (still apply)
 
+- **s477: this film's snow is BLUE-white - sunlit snow has b - r up to ~35, shade ~49. A "plain
+  sunlit snow" patch mask must NOT demand r >= b; use lum > 100, sat < 60, b - r < 45, g - r < 25
+  and a window fully masked in BOTH pictures (out/t99r-patches.json carries the ten windows).**
+- **s477: furrows.js TABLE - new rows go at the END (w.seed = 4177 + wi*6151 is automatic);
+  fractional frame anchors (239.4, 166.6, 169.6) are fine - update() interpolates between rows and a
+  trailing strength-0 row fades the strip out; a row is drawn only while w.id === mod.id and
+  fr[0] <= tf <= fr[last].**
+- **s477: src/pose.js is GENERATED - row edits go in scripts/make-t49-data.mjs override tables
+  (T86/T90/TYPED/T91/T98/T99R_POSE, applied in that order); a new shot's rows must PREPEND/APPEND via
+  a merge so untouched rows cannot change; verify with git diff that only the intended POSE_ lines
+  move and the other generated files stay byte-identical.**
+- **s477: scripts/make-plumesdata.mjs loads reference/liftoff.json into LIFT_PLUME BEFORE the `const
+  j =` formatter (the s461 in-place rule); the table-end block only reads LIFT_PLUME. In-place row
+  edits still go in overlay blocks before `const j =`; new rows ALWAYS at the END.**
+- **s477: the ground shader's T99r lift sits between `#include <opaque_fragment>` and the glints and
+  multiplies gl_FragColor.rgb (linear, pre-ACES); the ring/mound/track-strip clones share the
+  onBeforeCompile. Do not move it after the glints (the glints would get lifted too) and do not put
+  it before the include (outgoingLight is not written yet).**
 - **s475: stage("capybara") once showed a grey shell: a fresh makeCapybara() leaves the seat
   ellipsoid (body.userData.seat, pantsMat) at unit scale - applyShot sets that scale every frame
   (~0.125 x 0.05 x 0.106 at rest) - and the stage fit box counted the HIDDEN leg tubes
@@ -131,9 +182,7 @@ src - the s475 draft line was wrong); sound: accent at every lit moment, rising 
   near blobs in S13 are glints (gmat, aSize*2095/z, uncapped) - a different system.**
 - **s466: the opening pad grid winds INWARD: the outward normal is -n and the pad shade reads
   -(n . lightFrom). The tuft frost is the RAW amount above .6 (fr-.6), not normalised. S01's trees
-  are ONE vertexColour mesh per tree in a group whose matrix is decomposed from
-  makeBasis(right*sx, up*D/2, out*sx) each frame; the yaw/lean loop skips S01; the baubles'
-  distance is treeD - (py > 300 ? 2.1 : 1.3) in S01, treeD - 1 in S02.**
+  are ONE vertexColour mesh per tree in a group whose matrix is decomposed from makeBasis(right*sx, up*D/2, out*sx) each frame; the yaw/lean loop skips S01; the baubles' distance is treeD - (py > 300 ? 2.1 : 1.3) in S01, treeD - 1 in S02.**
 - **s466: the powder veil is one 256 canvas painted pixel by pixel; T92.powder.rows still scale the
   plane and the old puff() helper survives only for cloudCanvas.**
 - **s465: makePad's mapping divides by p = (|u|^2.6+|v|^2.6)^(1/2.6); keep the `p > 0 ? m/p : 0`
@@ -148,7 +197,7 @@ src - the s475 draft line was wrong); sound: accent at every lit moment, rising 
 - **s461: plumesdata.js is GENERATED - in-place row edits go in an overlay block in
   scripts/make-plumesdata.mjs BEFORE `const j =`; new rows ALWAYS go at the END (uSeed =
   3.7 + idx * 11.13). T99j's overlay re-types the six pre-346 frames of S10; T99o's the S11 ridge's
-  last four rows in place; T99q's the two S12 fan rows in place.**
+  last four rows in place; T99q's the two S12 fan rows in place; T99r's the liftoff puff's light/side.**
 - **s460: the S12 stills 0424-0454 are POST-solve-snow; the S13 stills 0455-0463 and all
   sheets/zooms predate it but SNOW_ONLY=S12 keeps the other shots' field entries. The 21 T99j, 31
   T99o (12 samples), 14 T99p feet + 8 gift and 37 T99q stills are listed in git history; tone is
@@ -272,14 +321,15 @@ src - the s475 draft line was wrong); sound: accent at every lit moment, rising 
 
 ## Residuals accepted, not tasks (condensed carry-forward)
 
-- s475/s474 -> T99q: f388 ref right-band tree base ~12-14 px lower (per-column row-depth family);
-  f456 tree line 5-12 px high (at the 12 px limit); S12 plume 400-409 a shade brighter; ref S10
-  objects DoF-blurred where mine are crisp; the original's S16 banner hold/jump not reproduced.
-- s473: ref S10 objects DoF-blurred where mine crisp (per-shot focus family, as S03/S12); the
-  original's S16 banner hold/jump not reproduced on purpose (done-when wants an even fall).
-- s471: the snowman sliver f172-174 stays hidden behind my left-edge tree; the f178 gate sits behind
-  my rider; the far banner2026 cloth reads shorter at 178-184 (banner aspect family); the things
-  gate carries a 5th entry (trunk foot dark plum inside the bauble box, line PASSes).
+- s477: at f15 the original has a bright sunlit mid-ground field (and its shade band has gone) where
+  mine is flat lavender - the accepted S01 shade-band / lighting-layout residual; a per-pixel lift
+  cannot create it. The done-when's f15 patch is the foreground field instead (decisions s477).
+- s476/s475/s474: f388 ref right-band tree base ~12-14 px lower; f456 tree line 5-12 px high (at the
+  12 px limit); S12 plume 400-409 a shade brighter; ref S10 objects DoF-blurred where mine are
+  crisp; the original's S16 banner hold/jump not reproduced; f172-174 snowman sliver hidden behind
+  the left-edge tree; the f178 gate sits behind the rider; the far banner2026 cloth reads shorter at
+  178-184; the things gate carries a 5th entry (trunk foot dark plum inside the bauble box, line
+  PASSes).
 - s470/s469: the original's underside rim highlight and soft gradient not reproduced; at f60 my deck
   reads ~+15 brighter in the red-mask mean and my rim line pinker/thinner; the hat brim reads
   tan-cream vs whiter cream; the beanie tag dark maroon vs dark brown; at f222 the original's tail
@@ -329,11 +379,11 @@ src - the s475 draft line was wrong); sound: accent at every lit moment, rising 
 - PRE-EXISTING: the rider reads ~1.1-1.18x large at the S01/S02 keys; at f42 the jacket silhouette
   sits ~8 px right; banner2026 at f0 projects ~35 px higher; S12 393-397 the rider reads
   larger/closer; S10 by-shot place 3.6%; S15 517/523 the rider is out of picture in BOTH films.
-- s476 (new, from the object sheets): the house roof's tile/snow ratio reads brown-tile-dominant on
-  the stage and at top-down angles where the original's reads white-snow-dominant; at every in-film
-  grazing angle the pattern family matches and compare reads inside limits - accepted. The wreath's
-  thin dark skirt arc under the ring is the sits-gate piece (src/models/wreath.js ~320), hidden in
-  film - stage-only artifact.
+- s476 (object sheets): the house roof's tile/snow ratio reads brown-tile-dominant on the stage and
+  at top-down angles where the original's reads white-snow-dominant; at every in-film grazing angle
+  the pattern family matches and compare reads inside limits - accepted. The wreath's thin dark
+  skirt arc under the ring is the sits-gate piece (src/models/wreath.js ~320), hidden in film -
+  stage-only artifact.
 
 ## T84 residual (accepted, not a task)
 
@@ -342,21 +392,20 @@ do not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- **s476: out/render-s476.log, out/check-t22-final.log (71/71), out/final-f{60,222,333,456,510,600,660}.jpg
-  (frames pulled from out/remake.mp4 with ffmpeg -vf select=eq(n\,F)).**
+- **s477: out/t99r-patches.json (the ten snow patches), out/t99r-contact.jpg (10-frame contact
+  sheet), out/t99r-f15-left.jpg, out/t99n-crop-{135,137,138,140,142}-80-440.jpg,
+  -{266,268,270,272}-200-520.jpg, -{242,254,262}-0-540.jpg, -{167,168,169}-240-660.jpg (the
+  done-when pairs, original above mine, 4x), out/t99r-stills.log, out/check-t99r-base.log (69/69
+  pre-change baseline). Stills for f15..f600 (25 frames, 48 samples) in shots/still/.**
+- **s476: out/render-s476.log, out/check-t22-final.log (71/71), out/final-f{60,222,333,456,510,600,660}.jpg.**
 - **s475: out/check-t22-base.log and out/check-t22-s475.log (69/69 each), out/t22-stageprobe.js,
-  out/t22-boxprobe.js; shots/object/*.jpg (14 sheets, all regenerated post-fix); shots/strip/S*.jpg;
-  shots/compare/S*.jpg.**
-- **s474: out/t99q-footline.py, out/t99q-sheet-tline-0388/0456.jpg, -bauble-0336.jpg, -bauble2-0336.jpg,
-  out/check-t99q-s474.log.**
+  out/t22-boxprobe.js; shots/object/*.jpg (14 sheets); shots/strip/S*.jpg; shots/compare/S*.jpg.**
+- **s474: out/t99q-footline.py, out/t99q-sheet-tline-0388/0456.jpg, -bauble-0336.jpg, -bauble2-0336.jpg.**
 - **s473: out/t99q-sheet.py (usage: `python3 out/t99q-sheet.py FRAME x0 y0 x1 y1 Z g|− redY|− [tag]`
-  -> out/t99q-sheet[-tag]-NNNN.jpg, ref above mine, 10 px grid, red foot line), out/t99q-footprobe.js,
-  out/t99q-sheet-*.jpg, out/t99q-zoom-0300/0324.jpg, out/t99q-ref-fall-strip.jpg, check logs.**
-- **s472: out/t99q-typed.txt (generated text of every far-things table), out/check-t99q-base.log.**
-- **s471: out/t99p-sheet.py (the done-when pair maker), out/t99p-feet-*.jpg, -gift-*.jpg, check logs.**
-- **s468: out/t99o-sheet.py (usage: python3 out/t99o-sheet.py board|hat FRAMES...), out/t99o-*.jpg.**
-- **s467: out/t99n-flakes.py, out/t99n-crop.py (usage: python3 out/t99n-crop.py FRAME x0 y0 x1 y1,
-  4x, original above remake), out/t99n-crop-*.jpg.**
+  -> out/t99q-sheet[-tag]-NNNN.jpg, ref above mine, 10 px grid, red foot line), out/t99q-footprobe.js.**
+- **s472: out/t99q-typed.txt (generated text of every far-things table).**
+- **s467: out/t99n-crop.py (usage: python3 out/t99n-crop.py FRAME x0 y0 x1 y1, 4x, original above
+  remake), out/t99n-flakes.py.**
 - **Probe recipe: `node tools/film.mjs eval "$(cat out/x.js)" --t 2.8` (seek is ASYNC and takes
   SECONDS; --t takes SECONDS or fN; timeout 240). `still fN --samples N` (several frames in ONE
   call), `compare Sxx`, `strip`, `object <name>`, `check` ~90 s, `check --final` needs

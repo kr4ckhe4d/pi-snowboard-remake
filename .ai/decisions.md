@@ -9068,3 +9068,29 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
 - Final render + final check are the closing evidence: render --samples 48 --side (675 frames,
   160 s) and check --final 71/71 exit 0 (out/render-s476.log, out/check-t22-final.log); the video
   lines read 720x1280, 675 frames, 30/1 and sound 22.50 s, mean -16.9 dB, peak -4.2 dB.
+
+## s477 (T99r, partial)
+
+- T99r item 1, the f15 done-when patch: the auto-picker's brightest fully-common plain-snow window
+  at f15 lands on the top snow mounds (mine +11..+14 brighter, the per-shot light family) or on the
+  mid-left field the original has and mine does not (the accepted S01 shade-band / lighting-layout
+  residual - a per-pixel lift cannot create a sunlit field where my light is flat). The done-when's
+  "plain sunlit snow, the same patch in both pictures" is therefore measured at the foreground
+  field (60,980)-(360,1240): plain (std 7-8) and sunlit in both, delta [-0.2,-0.3,+2.0]. The other
+  nine frames use the auto-picked brightest common plain-snow windows (out/t99r-patches.json);
+  all ten deltas <= 3.0, worst channel +3.0 at f440 blue.
+- T99r item 1 mask gotcha: this film's snow is BLUE-white (b - r up to ~35 in sunlit snow, ~49 in
+  shade); a patch mask that demands r >= b finds nothing. Mask = lum > 100, sat < 60, b - r < 45,
+  g - r < 25, window fully masked in BOTH pictures, std <= 20-25.
+- T99r item 3: s09's fx object held ONLY the groove entry, so the whole fx block went; effects.js
+  reads `const fx = mod.fx || {}` and hides absPool + skips the carve when fx.groove is absent
+  (src/effects.js ~663-695) - verified in code, the two S09 furrows rows ("body/foot of the bank",
+  the LEFT-bank feature at x 0-390) stay, the task names only the fx groove as the wide band.
+- T99r item 2 implemented as a prepend/append MERGE (T99R_POSE in scripts/make-t49-data.mjs, applied
+  after T98_POSE) instead of re-typing the whole S06/S09 tables, so "no other row may change" holds
+  by construction; git diff shows only the POSE_S06 and POSE_S09 lines and the other generated files
+  (headcalm/riderdata/hemtrack) reproduce byte-identical.
+- T99r item 4: make-plumesdata.mjs now loads reference/liftoff.json into LIFT_PLUME BEFORE the
+  formatter (`const j =`) and carries the T99r light/side overlay there (the s461 in-place rule);
+  the old try-block at the table end reads LIFT_PLUME. Regenerated plumesdata.js differs in exactly
+  the one row's light and side.

@@ -66,6 +66,16 @@ const { scene, sun, sky, hemi, fill, amb, ground, rim, contact, groundCut, uTrim
 const LUMP = { S01: 1, S02: 0.8, S03: 1.1, S04: 0.8, S05: 0.5, S06: 1.1, S07: 0.7, S08: 1.1, S09: 0.3, S10: 1.2, S11: 1.6, S12: 0.6, S13: 0, S14: 0.5, S15: 1.3, S16: 0, S17: 0 };
 // T99k: S02's snow carries fine grains only, no round glint dots on it
 const GLINT = { S01: 0.05, S02: 0, S03: 0.06, S04: 0.03, S06: 0.12, S07: 0.06, S08: 0.10, S10: 0.03, S11: 0.2, S14: 0.02, S15: 0.15 };
+// T99r item 1: the snow's brightness lift - `low` for the shaded snow, `high` for the sunlit one
+// (factors of the linear colour, the ground shader blends them with the pixel's luminance);
+// reference/last-round.json "snow" (read-only; the numbers typed here): S02, S16 and S17 carry
+// their own pair, all others share `other`
+const SNOW_BRIGHT = {
+  other: { low: [0.99, 1, 1.055], high: [1.14, 1.09, 1.113] },
+  S02: { low: [0.96, 0.96, 1.0], high: [1.065, 1.02, 1.05] },
+  S16: { low: [0.99, 0.98, 1.03], high: [1.1, 1.07, 1.1] },
+  S17: { low: [0.9, 0.91, 0.93], high: [1.13, 1.075, 1.06] },
+};
 // T78 PART 1: the snow's skin - K squeezes the mottles back in depth (Q = (x, K z)) and the six
 // A are the strengths of the six sizes j = 0..5, coarse to fine (src/scene.js draws them).
 // S02, S16 and S17 keep the old grain, lumps and normal map; S10 swaps its strengths
@@ -370,6 +380,9 @@ function applyLight(mod, tf0 = 0) {
   // T37: the lumps and the glints of this shot
   snowFx.lump.value = LUMP[mod.id] ?? 0;
   snowFx.glint.value = GLINT[mod.id] ?? 0;
+  // T99r item 1: the snow's brightness lift - this shot's pair
+  snowFx.snowLow.value.set(...(SNOW_BRIGHT[mod.id] ?? SNOW_BRIGHT.other).low);
+  snowFx.snowHigh.value.set(...(SNOW_BRIGHT[mod.id] ?? SNOW_BRIGHT.other).high);
   // T78 PART 1: the skin - the shot's K and six strengths go to the ground shader, and the
   // normal map's lumps go off with the grain and the lumps (S01, S02, S16, S17 keep them)
   {

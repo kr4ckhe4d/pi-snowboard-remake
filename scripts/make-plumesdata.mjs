@@ -48,6 +48,23 @@ const d = JSON.parse(readFileSync("reference/plumes.json", "utf8"));
   fan.frames = p0;
   foot.frames = p1;
 }
+// T99r item 4: the S06 "puff at the lift-off" row (reference/liftoff.json, read-only; the
+// numbers only) gets the task's light and side - the bank he throws up at the lift-off keeps a
+// warmer light and a stronger side asymmetry, so its right flank reads in the shade like the
+// original's; everything else in the row stays. In place: the row sits at the END of the table
+// and its noise comes from its place (s461), so the rows above keep theirs
+let LIFT_PLUME = null;
+try {
+  const L = JSON.parse(readFileSync("reference/liftoff.json", "utf8"));
+  if (L.plume) {
+    const p = L.plume;
+    if (p.shot === "S06" && p.name === "puff at the lift-off") {
+      p.light = [1.12, 0.89, 0.84];
+      p.side = [1.6, 0.55];
+    }
+    LIFT_PLUME = p;
+  }
+} catch { /* no liftoff.json: the plumes.json rows only */ }
 const j = v => (Array.isArray(v) ? "[" + v.map(j).join(", ") + "]"
   : typeof v === "number" && Number.isInteger(v) ? String(v) : JSON.stringify(v));
 const rowOf = r => {
@@ -73,10 +90,8 @@ const out = [
 for (const r of d.plumes) out.push(...rowOf(r));
 // T98: the puff at the lift-off sits at the END of the table - a row's noise comes from its
 // place in the table (uSeed = 3.7 + idx * 11.13), so the rows above keep the noise they had
-try {
-  const L = JSON.parse(readFileSync("reference/liftoff.json", "utf8"));
-  if (L.plume && L.plume.frames) { out.push(...rowOf(L.plume)); console.log("liftoff.json plume appended"); }
-} catch { /* no liftoff.json: the plumes.json rows only */ }
+// (the row itself and the T99r item 4 overlay are loaded above, before the formatter)
+if (LIFT_PLUME && LIFT_PLUME.frames) { out.push(...rowOf(LIFT_PLUME)); console.log("liftoff.json plume appended"); }
 // T99i: the two S13 banks and the five S12 rows go at the END of the table - a row's noise comes
 // from its place in the table (uSeed = 3.7 + idx * 11.13), so the rows above keep the noise they had
 {

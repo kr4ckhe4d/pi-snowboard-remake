@@ -72,7 +72,7 @@ export const PLUMES = [
     frames: [[455, 46, 649, 56, 79, 0.5], [458, 19, 687, 61, 61, 0.35], [461, 18, 714, 63, 42, 0.2], [464, 27, 719, 66, 37, 0.1]] },
   { shot: "S13", name: "under the board", front: -0.08, light: "#756f7c", shade: "#5a5561", bright: 0, low: 0.35, side: [0, 0.55], crumbs: 0.3, core: null, spots: 0.1, soft: 0.5, grainScale: 1, drift: [0, 0],
     frames: [[455, 140, 754, 34, 9, 0.55, 0.18], [458, 128, 760, 42, 10, 0.55, 0.12], [461, 104, 766, 60, 13, 0.75, 0.08], [464, 70, 779, 106, 16, 0.85, 0.05]] },
-  { shot: "S06", name: "puff at the lift-off", front: -0.1, light: [1.22, 1.02, 1.04], shade: [0.5, 0.45, 0.55], bright: 0.35, low: 0.35, side: [0.45, 0.55], crumbs: 0.5, core: 0.05, spots: 0.1, soft: 1, grainScale: 1, drift: [0, 0],
+  { shot: "S06", name: "puff at the lift-off", front: -0.1, light: [1.12, 0.89, 0.84], shade: [0.5, 0.45, 0.55], bright: 0.35, low: 0.35, side: [1.6, 0.55], crumbs: 0.5, core: 0.05, spots: 0.1, soft: 1, grainScale: 1, drift: [0, 0],
     frames: [[166.6, 520, 848, 120, 8, 0], [167, 530, 842, 150, 18, 0.75], [168, 520, 844, 165, 26, 0.72], [169, 525, 850, 165, 38, 0.58], [169.9, 525, 852, 165, 44, 0.5]] },
   { shot: "S13", name: "bank, left", front: -0.06, light: "#afa6b0", shade: "#7b7482", bright: 0.05, low: 0.35, side: [-0.1, 0.6], crumbs: 1.62, core: 0, spots: 0.3, soft: 0, grainScale: 1, drift: [0, 0],
     frames: [[455, 122, 734, 66, 26, 0.9, 0.36], [457, 124, 738, 68, 26, 0.9, 0.32], [459, 126, 740, 72, 25, 0.85, 0.28], [461, 124, 744, 72, 19, 0.7, 0.26], [464, 130, 748, 60, 10, 0.35, 0.24]] },

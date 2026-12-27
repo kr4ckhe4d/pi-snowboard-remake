@@ -8,25 +8,9 @@ import { track, trackLinear } from "../timeline.js";
 export default {
   id: "S09",
   cast: ["rider", "stocking", "bell", "gift", "snowman", "bauble", "banner2026"],
-  // T15z-a: the track he has left - one smooth world curve through the places he passed (the
-  // unprojected track places of keys f258/f264), a wide curve from the things down to him.
-  // dips() needs a screen-horizontal band at each gate: the 258 row and the 264 point force
-  // contradictory orientations in one curve (scripts/t15za-fit.py), so the 264 place gets its
-  // own short dash that cross-fades in under the main curve's left end
-  fx: {
-    groove: {
-      abs: [
-        {
-          f0: 240, f1: 272, w: 0.8, op: 0.8,
-          p: [[-2.352, -7.409], [-1.563, -3.911], [0.142, -4.347], [3.333, -4.678], [6.032, -6.634], [8.774, -7.847]],
-        },
-        {
-          f0: 262, f1: 268, xf: 2, w: 0.8, op: 0.8,
-          p: [[-3.542, -10.501], [-2.538, -9.119], [-0.328, -9.035]],
-        },
-      ],
-    },
-  },
+  // T99r item 3: the fx.groove entry (T15z-a's authored track curves, a wide dark band across
+  // the snow) is OUT - the original has no such band here, only one thin faint line; the line is
+  // the furrows row "thin line behind him" at the END of src/furrows.js
   fov: 40,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)

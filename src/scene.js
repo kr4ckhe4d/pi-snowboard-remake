@@ -122,6 +122,11 @@ export function buildScene() {
     // T96b: the skin's slope part weakened (comb) and soft clumps added (clump) - S11 only
     skinComb: { value: 1 },
     skinClump: { value: 0 },
+    // T99r item 1: the brightness lift of the snow - `low` for the shaded snow, `high` for the
+    // sunlit one (three numbers each, factors of the linear colour); main.js writes the shot's
+    // pair every shot (S02, S16 and S17 carry their own, all others share one)
+    snowLow: { value: new THREE.Vector3(0.99, 1, 1.055) },
+    snowHigh: { value: new THREE.Vector3(1.14, 1.09, 1.113) },
   };
   // T18a step 7: the far haze - trees and hills only (their materials carry userData.fogKeep;
   // main.js turns fog off on everything else once, at init)
@@ -308,6 +313,10 @@ export function buildScene() {
     sh.uniforms.uSkinA = { value: snowFx.skinA.value };
     sh.uniforms.uSkinComb = snowFx.skinComb;
     sh.uniforms.uSkinClump = snowFx.skinClump;
+    // T99r item 1: the snow's brightness lift (the ring, mound and track-strip clones share this
+    // onBeforeCompile and take the handles over for free)
+    sh.uniforms.uSnowLow = snowFx.snowLow;
+    sh.uniforms.uSnowHigh = snowFx.snowHigh;
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nvarying vec4 vClip;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos = (modelMatrix * vec4(position, 1.0)).xyz;")
@@ -362,6 +371,8 @@ uniform float uSkinK;
 uniform float uSkinA[6];
 uniform float uSkinComb;
 uniform float uSkinClump;
+uniform vec3 uSnowLow;
+uniform vec3 uSnowHigh;
 float h21(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -691,6 +702,15 @@ float ghash(vec2 c) {
       // at. Added after opaque_fragment: the scene target is linear HDR (the renderer does no
       // tone mapping; compose() does ACES)
       .replace("#include <opaque_fragment>", `#include <opaque_fragment>
+// T99r item 1: the sunlit snow measured ~5 levels too dark in every scene against the original
+// (mean over all frames, ours minus theirs: red -5, green -4, blue -5) while the shade is right.
+// The linear colour's luminance says which it is: the factor runs from uSnowLow to uSnowHigh
+// while l goes .29 -> .41, then while l goes .45 -> .56 it runs on to the smaller of itself and
+// (1.055, 1.045, 1.055), so the brightest snow does not turn white
+float lT99r = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+vec3 fT99r = mix(uSnowLow, uSnowHigh, smoothstep(0.29, 0.41, lT99r));
+fT99r = mix(fT99r, min(fT99r, vec3(1.055, 1.045, 1.055)), smoothstep(0.45, 0.56, lT99r));
+gl_FragColor.rgb *= fT99r;
 if (uGlintD > 0.0) {
   // s248 (Claude): the pixel THIS fragment is being drawn at in THIS lens sample - the shifted
   // projection vClip divided by w per pixel - while only the GLINT's world point goes through
