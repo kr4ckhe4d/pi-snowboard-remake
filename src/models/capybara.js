@@ -583,14 +583,14 @@ export function makeCapybara() {
   // (half width .0122 across the boot, .007 proud above the surface, the inner half hidden inside)
   // swept over the arc [tA, tB] of the half circle; the ends round over the first 34 % of the arc
   const padBand = (z0, tA, tB) => {
-    const [hw, h] = shortHW(z0);
     const N = 24, rings = [];
     for (let i = 0; i <= N; i++) {
       const u = i / N;
       const taper = ss01(Math.min(1, Math.min(u, 1 - u) / 0.34));
-      const t = (tA + (tB - tA) * u) * Math.PI;
-      const [px, py] = shortArc(h, t);
-      const [nx, ny] = shortN(h, t);
+      // T95c s435: the task's arcs .215-.488 / .512-.785 are RADIANS of the cross-section
+      // (12-28 and 29-45 deg: the two stacked bands on the SIDE of the shoe, as the reference's
+      // ovals sit); times PI they landed on the instep top under the trouser (s434's slabs)
+      const t = tA + (tB - tA) * u;
       const ring = [];
       for (let j = 0; j < 10; j++) {
         // T95c: the section runs the other way round - with the forward order the pad's faces
@@ -598,7 +598,15 @@ export function makeCapybara() {
         const ph = (1 - j / 10) * Math.PI * 2;
         const cz = Math.cos(ph) * 0.0122 * taper;
         const cn = Math.sin(ph) * 0.007 * taper;
-        ring.push([px * hw + nx * cn, py + ny * cn, z0 + cz]);
+        // T95c s435: the shoe's height falls .02 over the pad's .024 of length (rows z .040 .110
+        // to z .072 .089), as much as the .007 proud: with one section height at z0 the pad sank
+        // into the slope and read as a jagged strip at the toe top. Every ring point now stands
+        // on the surface at ITS OWN z (shortHW/shortArc there, normal there), proud by .007
+        const z = z0 + cz;
+        const [hw2, h2] = shortHW(z);
+        const [px, py] = shortArc(h2, t);
+        const [nx, ny] = shortN(h2, t);
+        ring.push([px * hw2 + nx * cn, py + ny * cn, z]);
       }
       rings.push(ring);
     }

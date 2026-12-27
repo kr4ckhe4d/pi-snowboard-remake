@@ -8388,3 +8388,16 @@ original's sun-lit ball, colour gate 7.1 passes.
   f78/211/315) where the tube is a spike and the old lathes were puffy stubs; 339/426/435/444/516
   also failed at base. Next session: make short-L legs puffy stubs (widthF floor and/or a stub
   ball), re-run check until feet >= 81/88.
+
+- s435: T95c feet gate - the s434 sink (min .06) lifted the trouser rim above the collar on
+  carved/airborne frames, leaving a hem-to-collar gap the gate counted as no trouser (measured
+  f240 rim .298 vs collar .257). The rim now tucks .02 (min(0.02, max(0.008, L*0.25))) so the
+  trouser meets the collar like the reference, and widthF's base rose .88 -> .98 (the reference's
+  down trousers are puffier than the spec table; ref-084-legs2.jpg). check went 19 fails -> 7
+  (<= 7.04 allowed) and then the pad fix kept it at 69/69.
+- s435: T95c padBand - the task's arcs .215-.488 / .512-.785 are RADIANS of the cross-section
+  (12-28 and 29-45 deg: the two stacked side bands where the reference's ovals sit); times PI
+  they landed on the instep top under the trouser (invisible, slivers at the toe top). Each ring
+  point also stands on the surface at its OWN z (shortHW(z)), because the shoe's height falls
+  .02 over the pad's .024 length - as much as the .007 proud - so a single section height sank
+  the pad into the slope (the jagged strip at f84).
