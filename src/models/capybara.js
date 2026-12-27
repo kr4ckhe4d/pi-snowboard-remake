@@ -2761,8 +2761,9 @@ export function bridgeLegs(rider, useBase, lean = 0, thick = 1) {
 // factor). The length is no longer cut off above; the smallest stretch stays .12. The trouser is
 // a tube rebuilt at the TRUE length: its outline goes by the true distance d from the lower end
 // through the task's table (the smooth curve), over the last .050 at the hip it closes round like
-// a ball, and the lower ball stays round; strongly folded legs read a little slimmer
-// (width x .88 + .12 x a smooth step of ((stretch - .30) / .35)).
+// a ball, and the lower ball stays round; the whole outline is a little puffier than the table
+// (x .98 folded to x1.10 straight, s435: the reference's down trousers are wider); the rim tucks
+// .02 into the collar so the trouser meets the boot with no gap (s435).
 const LEG3_PTS = [[0, 0.0575], [0.020, 0.0600], [0.050, 0.0690], [0.080, 0.0725], [0.110, 0.0710],
   [0.140, 0.0672], [0.170, 0.0692], [0.210, 0.0755], [0.260, 0.0780], [0.330, 0.0765], [0.480, 0.0760]];
 const LEG3_CURVE = smoothCurve(LEG3_PTS, 97, 0, 0.480);
@@ -2810,14 +2811,20 @@ export function bridgeLegs3(rider, useBase, lean, thick, shaftK) {
     lg.position.copy(_ba);
     lg.quaternion.setFromUnitVectors(_DOWN, _bd.multiplyScalar(1 / L));
     const stretch = Math.max(0.12, L / LEG_LEN);
-    const widthF = (0.88 + 0.12 * ss01((stretch - 0.30) / 0.35)) * thick;
+    // T95c s435: the reference's down trousers are puffier than the spec's table at the same
+    // frames (out/t95c/ref-084-legs2.jpg beside s434-084-ab.jpg): the base rises .88 -> .98 so a
+    // folded leg keeps ~x1.1 of the table's radius and a straight one x1.10
+    const widthF = (0.98 + 0.12 * ss01((stretch - 0.30) / 0.35)) * thick;
     const { tube, ball, R, M } = lg.userData;
     const pos = tube.geometry.attributes.position;
-    // T95c: the aim height sits ~.02 ABOVE the collar top (measured f84: .1486 vs .1248), so a
-    // tube whose open rim and closing ball stop at the aim leave half a ball over the collar -
-    // the cream mass on the instep. Sink the rim into the boot: the visible trouser then ends at
-    // the collar like the reference's, the ball still closes the tube's end, now hidden inside.
-    const L2 = L - Math.min(0.06, Math.max(0.02, L * 0.75));
+    // T95c s435: the sink s434 added (min .06) lifted the tube's rim and closing ball ABOVE the
+    // collar top on every carved/airborne frame (measured f240: rim .298 vs collar .257, f516
+    // .559 vs .490): a gap between hem and boots where the feet gate sees no trouser at all.
+    // The rim now sits at the collar (the spec's aim is collar + .02..04 in boot space, so a
+    // tuck of .02 lands it on the collar): the trouser meets the boot like the reference's and
+    // the ball reads as the trouser bulging over the collar opening (ref-084, ref-396), not as a
+    // cream mass on the instep. A tiny floor keeps very short legs from spiking.
+    const L2 = L - Math.min(0.02, Math.max(0.008, L * 0.25));
     const capW = Math.min(0.05, L2 * 0.5);
     const capStart = Math.min(Math.max(L2 - capW, 0), 0.480);
     const rCap = leg3R(capStart);
