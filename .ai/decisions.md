@@ -8814,3 +8814,22 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   spikes until T99h gives it the measured top - expected, T99h's numbers.
 - Order after T99f (HEAD moved mid-session: T99i added, T83/T85 re-scoped to "after T99i"):
   T99g -> T99h -> T99i -> T83 look -> T85 look -> T22.
+
+## Session 456 (T99g partial)
+
+- The keys.json `far` boxes labelled "gift" (S13 455/459/463), "snowman" (S14 471/477) and
+  "bauble" (S14 483/487) sit EXACTLY on the passing-things.json ball rows (ball1/ball2/ballA foot
+  and width to the pixel) - they are mislabeled balls, like the three wreath-ball "bell" boxes of
+  T03d2. With the balls as props (no F.objects name for the probe), those far boxes become `behind`
+  misses by design; budget 12 of 62 (cap 15). Not chased.
+- S14 banner2026 at 483/487 reads x0.5 as large under the task's table (just under the size
+  floor): the table's widths are what they are; accepted, logged in the handoff.
+- footRef is the generator's mean-of-foot-track rule; typing the task's foot rows moves it
+  (S13 0.106 -> 0.632, S14 -0.1489 -> 1.0338) and with it every tree height anchor. The task gives
+  only foot rows, so footRef follows by the designed coupling; S14 tree 19 (laden) skips the
+  `small` test, S13's classification is unchanged (verified by the numbers in the handoff).
+- T99f's S11 laden marks were hand-typed into the GENERATED background-data2.js and were wiped by
+  the first regeneration; they now live in the generator (TREE_KIND_FIX). Rule: the data file is
+  regenerated, never hand-edited (this settles the open question in the s404 gotcha for T99g).
+- The scenery emitter writes ONE LINE per table entry: a wrapped literal without the comma at the
+  wrap parses as a member access (row -> undefined) while node --check still passes.

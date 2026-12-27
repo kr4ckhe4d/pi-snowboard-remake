@@ -81,13 +81,28 @@ const HILL_FROMTO_FIX = { S03: [0.0, 0.45] };
 // top is lowered so the thin left-cluster tree matches the original's small one. S15 needs
 // nothing: f505/f522 feet are +3/-11 px (within 12) and the visible left-cluster masses match
 // (the tree tops hide behind the 2027 banner in both pictures at f522).
-const FOOT_KEYS_FIX = {
-  S14: [[464, -0.62], [466, -1.35], [467, -1], [470, 0.9], [473, 1.6], [476, -0.69], [481, -0.9], [484, 0.36], [487, 0.36]],
-};
+const FOOT_KEYS_FIX = {};
+// T99g: the tree line was up to 130 pixels too low in the fast turn - the task's measured foot
+// rows (frame, degrees) replace the json tracks for S13 and S14 (the foot is where ALL the tree
+// feet stand and the whole band slides with it; footRef is re-derived as the mean, as always).
+// S14's s404 rows are superseded by the task's per-frame track.
+FOOT_KEYS_FIX.S13 = [[455, 0.99], [457, 0.62], [459, 0.35], [461, 0.58], [463, 0.62]];
+FOOT_KEYS_FIX.S14 = [[464, -0.56], [466, -1.38], [467, -1.12], [468, -0.15], [469, 0.9], [470, 1.3],
+  [471, 1.53], [472, 2.25], [473, 2.67], [474, 2.09], [475, 1.11], [476, 0.35], [477, 0.56],
+  [478, 2.37], [480, 4.7], [482, 2.1], [483, 0.86], [484, 0.3], [485, -0.04], [486, 0.65], [487, 1.22]];
 const TOPS_FIX = {
   S14: [[464, 60], [466, 60], [471, 5], [481, 0], [484, 80], [487, 97]],
 };
 const TREE_TOP_FIX = { S14: { 12: 3.4 } };
+// T99g: T99f typed the four snow-laden firs of S11 (the trees that begin 9.75 / 2.71 / 3.55 /
+// 6.17) into the GENERATED file by hand; regenerating for T99g wiped them. They live here now so
+// the marks survive every regeneration (the json is read-only and carries no kind for them).
+const TREE_KIND_FIX = { S11: { 0: "laden", 5: "laden", 6: "laden", 8: "laden" } };
+const fixedTrees = (id, s) => s.trees.map((t, i) => {
+  const top = TREE_TOP_FIX[id] && TREE_TOP_FIX[id][i] != null ? TREE_TOP_FIX[id][i] : t[1];
+  const kind = TREE_KIND_FIX[id] && TREE_KIND_FIX[id][i] != null ? TREE_KIND_FIX[id][i] : t[3];
+  return kind === undefined ? [t[0], top, t[2]] : [t[0], top, t[2], kind];
+});
 const num = v => (typeof v === "string" ? JSON.stringify(v) : Number.isInteger(v) ? String(v) : String(Math.round(v * 10000) / 10000));
 const vec = v => `[${v.map(num).join(", ")}]`;
 const list = l => `[${l.map(vec).join(", ")}]`;
@@ -128,8 +143,7 @@ for (const id of order) {
   if (!s) { console.error(`${id} missing from background2.json`); process.exit(1); }
   const footTrack = FOOT_KEYS_FIX[id] ?? s.foot;
   const topsTrack = TOPS_FIX[id] ?? s.tops;
-  const trees = s.trees.map((t, i) =>
-    TREE_TOP_FIX[id] && TREE_TOP_FIX[id][i] != null ? [t[0], TREE_TOP_FIX[id][i], t[2], t[3]] : t);
+  const trees = fixedTrees(id, s);
   const footRef = footTrack.reduce((t, p) => t + p[1], 0) / footTrack.length;
   const topMax = Math.max(...trees.map(t => t[1]));
   const fromTo = HILL_FROMTO_FIX[id] ?? s.hillFromTo;
@@ -160,6 +174,7 @@ console.log(`wrote src/background-data2.js: ${order.length} shots; worst colour 
 for (const id of order) {
   const s = src[id];
   const balls = s.hills.filter(h => h[2] < h[1]).length;
+  const trees = fixedTrees(id, s);
   const ft = FOOT_KEYS_FIX[id] ?? s.foot;
-  console.log(`  ${id}: ${s.trees.length} trees (${s.trees.filter(t => t[3] === "shade").length} shade, ${s.trees.filter(t => t[3] === "laden").length} laden), ${s.hills.length} hills (${balls} balls), footRef ${(ft.reduce((t, p) => t + p[1], 0) / ft.length).toFixed(2)}`);
+  console.log(`  ${id}: ${trees.length} trees (${trees.filter(t => t[3] === "shade").length} shade, ${trees.filter(t => t[3] === "laden").length} laden), ${s.hills.length} hills (${balls} balls), footRef ${(ft.reduce((t, p) => t + p[1], 0) / ft.length).toFixed(2)}`);
 }

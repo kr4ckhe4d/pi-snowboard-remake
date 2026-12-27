@@ -5055,7 +5055,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   (out/check-t99f-s455.log vs -base.log): colour 4.6->4.5, S12 by-shot 3.2->3.1, sharp x0.65->x0.69,
   labels x0.56; touch 7->8 of 68 (new f315, cap 13.6), things 3->4 (wreath hue, cap 12), track 4->5 (cap 8)
   - small luminance/sharpness shifts absorbed with margin, not regressions; player 60, errors none.
-- [ ] **T99g Scenes 13 and 14: the things that go by behind him, and the plain red ball.** (added from outside the loop by Claude, 27 December; measured frame by frame and tried out. Words and numbers only. After T99f, before T22.)
+- [~] **T99g Scenes 13 and 14: the things that go by behind him, and the plain red ball.** (added from outside the loop by Claude, 27 December; measured frame by frame and tried out. Words and numbers only. After T99f, before T22.)
   In ours the cloth of the 2026 gate hangs in the air apart from its posts in both scenes, in scene 13 a post stands right through the wreath and the stocking in front of it, in scene 14 a wreath stands in the picture from f480 on where the original has none, and the line of the trees is up to 130 pixels too low in the fast turn.
   1. The new read-only file reference/passing-things.json holds a `scenery` table for S13 and for S14: name, w (natural width), cap where one is given, and rows of frame, foot x, foot y, width in pixels. Type them into src/shots/s13.js and s14.js (a small script may do it). The `cast` of both scenes is then rider, wreath, house, banner2026 and stocking (the last two stay, `check` measures them by name; the snowman and the balls are props of their own). The old rows for banner2026, gift, stocking, bauble and snowman in `place` and `scale` go.
   2. `cap` is new: the greatest distance at which `sceneryAt` may put this thing, instead of its 24 m. It keeps the stocking, the snowman, the gate and the far ball of scene 13 behind the wreath.
@@ -5063,6 +5063,25 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   4. The line of the trees, `foot` in src/background-data2.js (frame, degrees). S13: 455 .99, 457 .62, 459 .35, 461 .58, 463 .62. S14: 464 -.56, 466 -1.38, 467 -1.12, 468 -.15, 469 .9, 470 1.3, 471 1.53, 472 2.25, 473 2.67, 474 2.09, 475 1.11, 476 .35, 477 .56, 478 2.37, 480 4.7, 482 2.1, 483 .86, 484 .3, 485 -.04, 486 .65, 487 1.22.
   5. The plain red ball (`makeSceneryBall` in src/scenery.js, also in scene 15): its gold cap hovers above it and its band is hidden inside. New shape at natural width 1: a turned body with these radii at these heights: .40 at -.03, .445 at .06, .482 at .18, .5 at .34, .492 at .48, .455 at .62, .385 at .74, .27 at .85, .13 at .905, 0 at .92, smooth in between. The cream band: .15 high, its middle at .32, radius .507 at its upper edge and .500 at its lower. The cap: a small cylinder, radius .085 at the top and .10 at the bottom, .15 high, its middle at .965. Colours stay.
   Done when: sheets of the original above yours, the upper half of the picture, f455, f457, f459, f461, f463, f464, f468, f470, f472, f474, f476, f478, f480, f482, f483, f485, f487: every thing stands where the original has it, wreath in front of stocking, stocking in front of snowman, the gate whole on its posts; no wreath from f479 on; the line of the trees within 25 pixels of the original's; one large picture of the ball from scene 15; `check` passes all 69.
+  NOTE session 456 PARTIAL - all five items typed and the page runs: (1) the S13/S14 scenery
+  tables from reference/passing-things.json are in s13.js/s14.js (row counts verified against the
+  json: 9/9/9/9/2 and 19/23/22/10/9/7), casts are rider/wreath/house/banner2026/stocking, the old
+  place/scale rows for banner2026/gift/stocking (S13) and banner2026/bauble/snowman/stocking (S14)
+  are gone; (2) `cap` lives in sceneryAt (spec.cap replaces the 24 m); (3) S14 wreath scaleRoot
+  1 up to 477.4, .0001 from 477.6 (function form, main.js already calls it); (4) the foot rows are
+  typed into scripts/gen-background2.mjs (FOOT_KEYS_FIX.S13/.S14) and background-data2.js
+  REGENERATED - footRef re-derived 0.632/1.0338; the regeneration first WIPED T99f's hand-typed S11
+  laden marks, now they live in the generator (TREE_KIND_FIX S11 indices 0/5/6/8) - do not retype
+  them by hand; (5) makeSceneryBall rebuilt on the task's turned profile (SplineCurve + Lathe;
+  bbox verified: x/z +-0.507 band, y -0.03..1.04 cap top). check 69/69 exit 0
+  (out/check-t99g-s456.log): colour 4.5 worst 11.2, place/size/shape/sits/stay (2, S16 only)
+  unchanged; behind 3 -> 12 of 62 (cap 15): the 7 new misses are exactly the far boxes whose keys
+  labels are mislabeled balls (S13 gift x3 = ball1's position, S14 snowman x2 = ball2, S14 bauble
+  x2 = ballA - positions match the tables to the pixel) + S14 banner2026 at 483/487 x0.5 as large
+  (just under the size floor; the task's numbers are what they are). NOT DONE: the done-when LOOK -
+  the 17 upper-half sheets (f455-f487), the wreath/stocking/snowman order, the gate whole on its
+  posts, no wreath from f479, the tree line within 25 px, and the large S15 ball picture. Also
+  unverified: S14 tree 19 ([25.48, 10.02]) now classifies `small` under the new footRef (8.99 < 9).
 - [ ] **T99h The tops of the snow-laden firs.** (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only. After T99g, before T22.)
   T99c's tiers are right, but the tops now stand there as big smooth white spikes, nearly half the height of the tree. In the original (f484 to f491, look at a crop 320 pixels wide) only the upper fifth of the tree is plain white. Below that lie lumps of snow, and on the side away from the sun, the right one, green needles show between them; the top is also wider. (So the needles of the top must be seen, not turned away.)
   All of it in `ladenTreeGeometry` (src/models/tree.js) from height 1.0 to 2.02; u is the distance below the tip in the tree's own units; the needle side is the tree's own +x direction, called the middle below:

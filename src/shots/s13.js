@@ -6,7 +6,11 @@ import { track, trackLinear } from "../timeline.js";
 // camera continues the path (house covered there). House and wreath stay at their S12 worlds.
 export default {
   id: "S13",
-  cast: ["rider", "wreath", "house", "banner2026", "gift", "stocking"],
+  // T99g: the cast is rider, wreath, house, banner2026 and stocking - the gate and the stocking
+  // stay the NAMED objects (the `behind` gate measures their far boxes at 455/459/463) and the
+  // scenery block places and scales them; the snowman and the balls are props of their own.
+  // The gift is gone from the cast (the original's "gift" box at 455/459/463 is the far ball's).
+  cast: ["rider", "wreath", "house", "banner2026", "stocking"],
   fov: 34,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
@@ -31,19 +35,25 @@ export default {
       [463, [-0.982, 0, -19.265]],
     ]),
     wreath: track([[455, [0.18, 0, -42.3]], [459, [-0.53, 0, -39.0]], [463, [0.02, 0, -40.5]]]),
-    // T15z-b2: the passed things at their `far` boxes (scripts/t15zb-place.py); the whole shot
-    // is their window (all three far frames are the shot's keys)
-    banner2026: track([[455, [0.0, 0, -38.0]], [459, [-0.31, 0, -35.66]], [463, [0.69, 0, -36.97]]]),
-    gift: track([[455, [4.0, 0, -60.0]], [459, [3.0, 0, -63.0]], [463, [3.0, 0, -57.0]]]),
-    stocking: track([[455, [0.0, 0, -38.0]], [459, [0.0, 0, -38.0]], [463, [1.0, 0, -38.0]]]),
+    // T76: the house is .93 in S13 - the house's own place track stays; the gate, the gift and
+    // the stocking left `place` with T99g (the scenery block places them now)
   },
   scale: {
-    // T15z-b2: passed things across the whole shot (the cut in and out)
-    banner2026: trackLinear([[455, 0.4], [459, 0.4], [463, 0.49]]),
-    gift: trackLinear([[455, 0.6], [459, 0.7], [463, 0.6]]),
-    stocking: trackLinear([[455, 0.6], [459, 0.5], [463, 0.6]]),
     // T76: the house is .93 in S13
     house: 0.93,
+  },
+  // T99g: the things that go by behind him (the task's table in reference/passing-things.json:
+  // frame, foot x, foot y, width in px of 720x1280). `cap` is the greatest distance at which
+  // sceneryAt may put this thing instead of its 24 m - it keeps the stocking, the snowman, the
+  // gate and the far ball BEHIND the wreath (the old place rows had them floating in the air
+  // apart from the ground; the gate's cloth hung from nothing). The snowman and the balls are
+  // props of their own; the gate and the stocking are the shot's named objects.
+  scenery: {
+    banner2026: { w: 1.81, cap: 48, table: [[455, 533, 286, 59], [456, 533, 286, 59], [457, 504, 322, 59], [458, 479, 351, 58], [459, 479, 351, 58], [460, 463, 366, 58], [461, 463, 366, 58], [462, 443, 386, 57], [463, 437, 388, 57]] },
+    snowman: { w: 0.8, cap: 44, table: [[455, 526, 308, 24], [456, 526, 308, 24], [457, 500, 341, 24], [458, 475, 370, 24], [459, 475, 370, 24], [460, 459, 384, 24], [461, 459, 384, 24], [462, 440, 404, 24], [463, 432, 405, 24]] },
+    stocking: { w: 0.62, cap: 38, table: [[455, 517, 344, 37], [456, 517, 344, 37], [457, 491, 377, 37], [458, 467, 402, 37], [459, 467, 402, 37], [460, 452, 417, 37], [461, 452, 417, 37], [462, 433, 436, 37], [463, 426, 437, 36]] },
+    ball1: { w: 1, cap: 46, table: [[455, 617, 302, 22], [456, 617, 302, 22], [457, 588, 335, 22], [458, 562, 365, 22], [459, 562, 365, 22], [460, 545, 379, 22], [461, 545, 379, 22], [462, 527, 400, 22], [463, 519, 401, 22]] },
+    ballA: { w: 1, table: [[462, 726, 417, 46], [463, 717, 418, 46]] },
   },
   // rider tracks from scripts/fit-t02.mjs (yaw locked to the sheet, y 0)
   rider: {

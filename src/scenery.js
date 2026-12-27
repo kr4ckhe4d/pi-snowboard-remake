@@ -22,40 +22,41 @@ export const SCENERY_W = { banner2026: 1.81, banner2027: 1.81, snowman: 0.80, gi
 
 const v = new THREE.Vector3(), r = new THREE.Vector3(), u = new THREE.Vector3(), dir = new THREE.Vector3();
 
-// T44: the balls of S15 - glossy dark red with one cream band (reference frame 495: a maroon
-// sphere with a specular glint and a cream stripe low round the body). Natural width 1 (the
-// diameter); the group's origin is the foot, the ball sunk 0.03 into the snow the way the named
-// things are, so the table's foot lands on the snow and nothing hovers.
+// T44: the balls of S15 (and from T99g the far balls of S13/S14) - glossy dark red with one
+// cream band (reference frame 495: a maroon sphere with a specular glint and a cream stripe low
+// round the body). Natural width 1 (the diameter); the group's origin is the foot, the ball sunk
+// 0.03 into the snow the way the named things are, so the table's foot lands on the snow and
+// nothing hovers.
 export function makeSceneryBall() {
   const g = new THREE.Group();
-  // T87: glossy crimson domes standing flat on the snow (the near bauble's crimson), widest a
-  // little above the foot, one cream band low round the body and a small golden cap on top.
-  // Built at natural width 1 (the table's unit): .70 wide x .625 high -> scaled by 1/0.70.
-  const K = 1 / 0.70;
-  const W = 1.0, Hh = 0.625 * K;           // width 1, height .893
+  // T99g: the plain red ball, rebuilt from the task's turned profile - the old one was a sphere
+  // whose gold cap hovered above it and whose cream band hid INSIDE the body. The turned body
+  // (these radii at these heights, smooth in between) is widest (.5) at .34 and closes at .92;
+  // the foot is the origin and the body starts at -.03, sunk into the snow as before.
   const ballMat = new THREE.MeshStandardMaterial({ color: "#4c0526", roughness: 0.22, metalness: 0 });
   ballMat.userData.fillT = 0.004;
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 16), ballMat);
-  ball.scale.set(1, Hh, 1);
-  ball.position.y = Hh - 0.5;              // equator (widest) a little above the foot
-  ball.castShadow = true;
-  g.add(ball);
-  // the cream band hugs the sphere at .205 above the foot
-  const bandY = 0.205 * K;
-  const rr = Math.sqrt(Math.max(0.0001, 0.25 - Math.pow((bandY - (Hh - 0.5)) / Hh, 2))) * 1.0;
+  const prof = [[0.40, -0.03], [0.445, 0.06], [0.482, 0.18], [0.5, 0.34], [0.492, 0.48],
+    [0.455, 0.62], [0.385, 0.74], [0.27, 0.85], [0.13, 0.905], [0, 0.92]];
+  const curve = new THREE.SplineCurve(prof.map(([r, y]) => new THREE.Vector2(r, y)));
+  const body = new THREE.Mesh(new THREE.LatheGeometry(curve.getPoints(48), 24), ballMat);
+  body.castShadow = true;
+  g.add(body);
+  // the cream band: .15 high, its middle at .32, radius .507 at its upper edge and .500 at its
+  // lower - just OUTSIDE the body there (the body is .494-.497 at those heights), so it wraps
+  // the body and shows instead of hiding inside it
   const band = new THREE.Mesh(
-    new THREE.CylinderGeometry(rr * 0.98, rr * 0.92, 0.085 * K, 24, 1, true),
+    new THREE.CylinderGeometry(0.507, 0.500, 0.15, 24, 1, true),
     new THREE.MeshStandardMaterial({ color: "#b39a70", roughness: 0.5, side: THREE.DoubleSide }),
   );
-  band.position.y = bandY;
+  band.position.y = 0.32;
   g.add(band);
-  // the small golden cap on top (up to .73)
+  // the cap: a small cylinder, radius .085 at the top and .10 at the bottom, .15 high, its middle
+  // at .965 - it SEATS on the body's shoulder (the body is ~.17 wide at .89) instead of hovering
   const cap = new THREE.Mesh(
-    new THREE.SphereGeometry(0.10 * K, 12, 8),
+    new THREE.CylinderGeometry(0.085, 0.10, 0.15, 12),
     new THREE.MeshStandardMaterial({ color: "#a89878", roughness: 0.34, metalness: 0.6 }),
   );
-  cap.position.y = 0.73 * K - 0.02;
-  cap.scale.set(1, 0.7, 1);
+  cap.position.y = 0.965;
   g.add(cap);
   return g;
 }
@@ -87,14 +88,17 @@ export function sceneryAt(spec, f, camera, naturalW) {
   const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
   const aspect = W / H;
   dir.copy(camera.getWorldDirection(v)).addScaledVector(r, ((fx - W / 2) / (W / 2)) * tan * aspect).addScaledVector(u, ((H / 2 - fy) / (H / 2)) * tan).normalize();
-  // where it meets the snow, at most MAX_D out. T40: a foot at or above the horizon (the S06
-  // gate stands on a far rise in the original) never meets the snow within the cap; flattening
-  // such a foot to y 0 lands the whole gate behind the rider's head instead of where the
-  // original shows it, so a capped ray keeps the height it has at the cap - at the horizon that
-  // is a far rise, and the foot's own snow heap reads as the rise it stands on.
-  let d = MAX_D;
-  if (dir.y < -1e-4) d = Math.min(-camera.position.y / dir.y, MAX_D);
-  const fy0 = dir.y < -1e-4 && -camera.position.y / dir.y <= MAX_D ? 0 : camera.position.y + dir.y * d;
+  // where it meets the snow, at most MAX_D out - or the spec's own `cap` (T99g: the greatest
+  // distance at which THIS thing may be placed instead of 24 m; the caps keep the stocking, the
+  // snowman, the gate and the far ball of S13 behind the wreath). T40: a foot at or above the
+  // horizon (the S06 gate stands on a far rise in the original) never meets the snow within the
+  // cap; flattening such a foot to y 0 lands the whole gate behind the rider's head instead of
+  // where the original shows it, so a capped ray keeps the height it has at the cap - at the
+  // horizon that is a far rise, and the foot's own snow heap reads as the rise it stands on.
+  const cap = Array.isArray(spec) ? MAX_D : (spec.cap ?? MAX_D);
+  let d = cap;
+  if (dir.y < -1e-4) d = Math.min(-camera.position.y / dir.y, cap);
+  const fy0 = dir.y < -1e-4 && -camera.position.y / dir.y <= cap ? 0 : camera.position.y + dir.y * d;
   const p = [camera.position.x + dir.x * d, fy0, camera.position.z + dir.z * d];
   // metres per pixel at that depth
   const mpp = d * 2 * tan / H;

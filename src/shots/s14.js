@@ -6,7 +6,11 @@ import { track, trackLinear } from "../timeline.js";
 // 464-477 (wreath world carried from S12/S13), 483/487 by eye (no still things measured).
 export default {
   id: "S14",
-  cast: ["rider", "wreath", "house", "banner2026", "bauble", "snowman", "stocking"],
+  // T99g: the cast is rider, wreath, house, banner2026 and stocking - the gate and the stocking
+  // stay the NAMED objects (the `behind` gate measures their far boxes at 471/477/483/487) and
+  // the scenery block places and scales them; the snowman and the balls are props of their own.
+  // The bauble is gone from the cast (the original's "bauble" box at 483/487 is the far ball's).
+  cast: ["rider", "wreath", "house", "banner2026", "stocking"],
   // T86: the far track - the original shows ONE thin, soft, greyish-lilac line there, not two
   // dark blue ones. Its picture points are NOT one static world curve under our (verified)
   // camera (decisions s391/s393): the reference line steps at (nearly) every frame (466/467
@@ -85,23 +89,32 @@ export default {
     // (track() clamps after the last row)
     house: track([[464, [-4.60, 0, -14.00]], [466, [-4.60, 0, -14.00]], [467, [-3.50, 0, -15.00]], [468, [-4.04, 0, -17.00]], [469, [-7.57, 0, -17.50]], [471, [-14.00, 0, -17.00]]]),
     wreath: track([[464, [-0.06, 0, -37.46]], [471, [0.08, 0, -44.07]], [477, [-0.52, 0, -43.71]]]),
-    // T15z-b2: the passed things at their `far` boxes (scripts/t15zb-place.py); the scale
-    // windows hide them outside their frames (483/487 bauble, 471/477 snowman+stocking)
-    banner2026: track([[471, [3.0, 0, -26.0]], [477, [9.0, 0, -46.0]], [483, [3.0, 0, -31.0]], [487, [1.0, 0, -31.0]]]),
-    bauble: track([[483, [4.0, 0, -29.0]], [487, [2.0, 0, -28.0]]]),
-    snowman: track([[471, [9.0, 0, -80.0]], [477, [11.0, 0, -80.0]]]),
-    stocking: track([[471, [6.0, 0, -80.0]], [477, [6.0, 0, -80.0]]]),
+    // T99g: the house's own place track stays; the gate, the bauble, the snowman and the
+    // stocking left `place` (the scenery block places them now)
   },
+  // T99g: the wreath is gone from f478 on (the original has none there). It does not listen to
+  // `scale` - main.js ignores a wreath's scale entry - but to `scaleRoot`: 1 up to f477.4,
+  // .0001 from f477.6 to the end (the two keys leave a tenth of a frame between them)
+  scaleRoot: { wreath: (tf) => (tf <= 477.4 ? 1 : tf >= 477.6 ? 0.0001 : 1 - ((tf - 477.4) / 0.2) * 0.9999) },
   scale: {
     // T86: the house height above the snow (H / thingH, thingH 0.7987): 1.00 at 464/466,
     // 0.87 from 467 on; the tail key at 487 keeps the track inside its range (trackLinear
     // returns 1 outside it - without the tail the house would pop to scale 1 at f470)
     house: trackLinear([[464, 1.2520], [466, 1.2520], [467, 1.0892], [487, 1.0892]]),
-    // T15z-b2: passed things only around their far frames; snowman over BASE_SCALE 1.3
-    banner2026: trackLinear([[464, 0], [469, 0], [471, 0.5], [477, 0.8], [483, 0.5], [487, 0.5]]),
-    bauble: trackLinear([[464, 0], [481, 0], [483, 1.1], [487, 0.8]]),
-    snowman: trackLinear([[464, 0], [469, 0], [471, 1.0], [477, 1.154], [479, 0], [487, 0]]),
-    stocking: trackLinear([[464, 0], [469, 0], [471, 1.4], [477, 1.5], [479, 0], [487, 0]]),
+    // T99g: the gate, the bauble, the snowman and the stocking left `scale` (the scenery block
+    // scales them now)
+  },
+  // T99g: the things that go by behind him (the task's table in reference/passing-things.json:
+  // frame, foot x, foot y, width in px of 720x1280; no caps here - the 24 m default holds them).
+  // The stocking and the gate are the shot's named objects; the four balls are props of their
+  // own. The balls come in from f478 on, as the camera turns past them.
+  scenery: {
+    stocking: { w: 0.62, table: [[464, 594, 535, 27], [466, 594, 535, 27], [467, 591, 520, 26], [468, 566, 477, 26], [469, 552, 447, 27], [470, 540, 418, 27], [471, 535, 400, 27], [472, 530, 371, 28], [473, 497, 279, 30], [474, 482, 226, 30], [475, 464, 188, 30], [476, 452, 168, 30], [477, 436, 133, 30], [478, 326, 58, 32], [479, 258, 60, 31], [480, 205, 72, 30], [481, 165, 88, 30], [482, 125, 106, 29], [483, -60, 240, 29]] },
+    ball2: { w: 1, table: [[464, 639, 525, 22], [466, 640, 525, 22], [467, 640, 513, 20], [468, 633, 467, 20], [469, 628, 433, 24], [470, 622, 405, 25], [471, 620, 385, 25], [472, 620, 351, 23], [473, 608, 254, 24], [474, 601, 199, 24], [475, 592, 164, 24], [476, 586, 144, 24], [477, 581, 102, 24], [478, 497, 19, 25], [479, 435, 30, 25], [480, 388, 40, 24], [481, 346, 56, 24], [482, 305, 74, 24], [483, 168, 207, 27], [484, 99, 280, 26], [485, 9, 361, 26], [486, -32, 405, 26], [487, -70, 440, 26]] },
+    banner2026: { w: 1.81, table: [[464, 680, 515, 47], [466, 680, 515, 47], [467, 681, 502, 51], [468, 684, 455, 47], [469, 685, 423, 50], [470, 683, 397, 52], [471, 684, 375, 52], [472, 690, 334, 54], [473, 690, 242, 54], [474, 692, 180, 55], [475, 692, 145, 56], [476, 691, 118, 57], [477, 690, 80, 57], [478, 640, -20, 55], [480, 530, -20, 48], [481, 490, 40, 46], [482, 449, 94, 45], [483, 310, 193, 45], [484, 239, 264, 44], [485, 154, 348, 43], [486, 113, 391, 44], [487, 81, 425, 45]] },
+    ball3: { w: 1, table: [[478, 686, 45, 27], [479, 612, 50, 27], [480, 560, 58, 26], [481, 512, 78, 26], [482, 466, 101, 25], [483, 305, 205, 21], [484, 231, 274, 20], [485, 148, 359, 20], [486, 106, 402, 19], [487, 73, 436, 18]] },
+    ball1: { w: 1, table: [[479, 700, 108, 42], [480, 632, 114, 41], [481, 574, 134, 40], [482, 521, 154, 40], [483, 337, 242, 32], [484, 255, 308, 31], [485, 168, 386, 29], [486, 124, 424, 28], [487, 90, 455, 28]] },
+    ballA: { w: 1, table: [[481, 735, 225, 74], [482, 643, 264, 74], [483, 412, 335, 68], [484, 313, 384, 67], [485, 208, 440, 66], [486, 166, 474, 65], [487, 128, 501, 64]] },
   },
   // rider tracks from scripts/fit-t02.mjs (yaw locked to the sheet, y 0)
   rider: {
