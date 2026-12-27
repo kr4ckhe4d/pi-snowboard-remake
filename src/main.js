@@ -67,8 +67,9 @@ const LUMP = { S01: 1, S02: 0.8, S03: 1.1, S04: 0.8, S05: 0.5, S06: 1.1, S07: 0.
 const GLINT = { S01: 0.05, S02: 0.05, S03: 0.06, S04: 0.03, S06: 0.12, S07: 0.06, S08: 0.10, S10: 0.03, S11: 0.2, S14: 0.02, S15: 0.15 };
 // T78 PART 1: the snow's skin - K squeezes the mottles back in depth (Q = (x, K z)) and the six
 // A are the strengths of the six sizes j = 0..5, coarse to fine (src/scene.js draws them).
-// S01, S02, S12, S16 and S17 keep the old grain, lumps and normal map; S10 swaps its strengths
-// at f301
+// S01, S02, S16 and S17 keep the old grain, lumps and normal map; S10 swaps its strengths
+// at f301; T99i item 4: S12 gets its own calm row - the original's snow there is calm and ours
+// had 2 to 5 times its grain (the normal-map lumps and the bandSlope went with the skin)
 const SKIN = {
   S03: { K: 0.29, A: [0.16, 0.12, 0.17, 0.17, 0.16, 0.17] },
   S04: { K: 0.29, A: [0.12, 0.15, 0.10, 0.19, 0.26, 0.16] },
@@ -79,6 +80,7 @@ const SKIN = {
   S09: { K: 0.40, A: [0.13, 0.10, 0.07, 0.14, 0.17, 0.06] },
   S10: { K: 0.32, A: [0.35, 0.27, 0.25, 0.50, 0.49, 0.15], A2: [0.06, 0.05, 0.07, 0.21, 0.31, 0.13], swap: 301 },
   S11: { K: 0.29, A: [0.46, 0.40, 0.36, 0.39, 0.38, 0.18], comb: 0.45, clump: 0.75 },
+  S12: { K: 0.55, A: [0.10, 0.08, 0.06, 0.06, 0.06, 0.05], comb: 0.5, clump: 0.11 },
   S13: { K: 0.36, A: [0.15, 0.16, 0.14, 0.12, 0.12, 0.16] },
   S14: { K: 0.36, A: [0.02, 0.02, 0.03, 0.02, 0.01, 0.01] },
   S15: { K: 0.33, A: [0.00, 0.00, 0.11, 0.19, 0.10, 0.08] },
@@ -348,6 +350,14 @@ function applyLight(mod, tf0 = 0) {
   if (ringMat) ringMat.color.copy(ground.material.color);
   // T37: the gate-post mounds wear a clone of the ground's material too
   if (moundMat) moundMat.color.copy(ground.material.color);
+  // T99i item 2a: the track strip's clone followed the snow's colour once, when it was built,
+  // while the ground's colour is set anew for every scene - 7 percent too light in scene 12 while
+  // the ring and the mound follow it here. It follows in every frame now, and keeps the ground's
+  // map (the large warm/cool patches) with it
+  if (trackBand) {
+    trackBand.mesh.material.color.copy(ground.material.color);
+    trackBand.mesh.material.map = ground.material.map;
+  }
   // T37: the shadow strengths per shot - the brown stain of the jumps (f169, f512) is the sky
   // light's shadow where its blue is missing, so S01-S15 keep it at 0; S16/S17 keep 1 until T38
   // T78 PART 2: S09's ground takes no shadow from the sun at all (the original's shade falls
@@ -358,7 +368,7 @@ function applyLight(mod, tf0 = 0) {
   snowFx.lump.value = LUMP[mod.id] ?? 0;
   snowFx.glint.value = GLINT[mod.id] ?? 0;
   // T78 PART 1: the skin - the shot's K and six strengths go to the ground shader, and the
-  // normal map's lumps go off with the grain and the lumps (S01, S02, S12, S16, S17 keep them)
+  // normal map's lumps go off with the grain and the lumps (S01, S02, S16, S17 keep them)
   {
     const sk = SKIN[mod.id];
     if (sk) {
@@ -481,8 +491,8 @@ const BAND_REACH = {
   S09: [[240, 2, 0], [249, 5, .99], [258, 2, 0], [264, 3, .09]],
   S10: [[273, 51, 1], [282, 9, 1], [291, 18, 1], [300, 20, 1], [306, 6, 1], [309, 8, 1], [315, 29, 1], [321, 20, 1], [327, 13, 1], [332, 7, 1], [333, 2, 0], [339, 12, 1], [342, 7, 1], [345, 13, 1], [348, 3, .3], [351, 5, 1], [354, 90, 1], [357, 53, 1], [360, 3, .33]],
   S11: [[361, 9, 1], [372, 78, 1], [374, 76, 1], [384, 56, 1], [392, 34, 1]],
-  S12: [[393, 6, 1], [399, 31, 1], [405, 9, 1], [414, 6, 1], [426, 2, 0], [444, 6, 1], [450, 10, 1], [454, 18, 1]],
-  S13: [[455, 2, 0], [459, 2, 0], [462, 23, 1], [463, 27, 1]],
+  S12: [[393, 6, 1], [399, 31, 1], [405, 9, 1], [414, 6, 1], [426, 6, 0.5], [436, 16, 0.5], [444, 30, 0.45], [450, 38, 0.45], [454, 42, 0.45]],
+  S13: [[455, 24, 0.9], [459, 24, 0.9], [462, 24, 1], [463, 27, 1]],
   S14: [[464, 21, 1], [471, 4, .85], [477, 2, 0], [480, 4, .77], [483, 3, .45], [487, 2, 0]],
   S15: [[488, 3, .67], [492, 15, 1], [498, 7, 1], [501, 7, 1], [504, 67, 1], [507, 2, 0], [510, 2, 0], [513, 2, 0], [516, 3, .41]],
 };
@@ -497,7 +507,7 @@ const BOARD_SHADE = {
   S09: [[240, .06, 8, .82, 23], [243, .22, 10, .89, 31], [249, .45, 35, .99, 23], [255, .35, 52, .51, 21], [261, .40, 10, .19, 54], [267, .42, 8, .36, 58]],
   S10: [[273, .50, 59, .60, 20], [276, .51, 51, .60, 21], [282, .80, 45, .76, 51], [288, .99, 62, .70, 58], [294, .91, 62, .81, 32], [300, .94, 51, .61, 23], [306, .81, 16, .20, 32], [312, .64, 17, 0, 30], [318, .61, 36, 0, 30], [324, .59, 47, .26, 60], [330, .51, 29, .95, 60], [336, .92, 29, .86, 60], [342, .98, 22, .95, 54], [344, 1, 20, .99, 50], [360, 1, 20, .99, 50]],
   S11: [[361, .32, 30, .81, 60], [364, .40, 23, .83, 60], [370, .72, 40, .40, 60], [376, .63, 62, 0, 30], [382, .44, 56, .10, 20], [388, .34, 56, .48, 20], [392, .30, 62, .78, 20]],
-  S12: [[393, .60, 14, .40, 20], [399, .60, 9, .40, 14], [411, .60, 6, .40, 10], [429, .60, 6, .40, 10], [438, .60, 10, .50, 16], [447, .60, 41, 1, 60], [450, .60, 44, 1, 60], [454, .60, 49, 1, 60]],
+  S12: [[393, .60, 14, .40, 20], [399, .60, 9, .40, 14], [411, .60, 6, .40, 10], [429, .60, 6, .40, 10], [438, .50, 10, .45, 16], [447, .40, 41, .8, 60], [450, .40, 44, .8, 60], [454, .40, 49, .8, 60]],
   S13: [[455, .34, 62, 1, 60], [458, .27, 62, 1, 60], [463, .29, 62, 1, 60]],
   S14: [[464, .40, 44, 1, 59], [467, .44, 29, 1, 53], [473, .45, 13, .75, 27], [479, .48, 8, .25, 53], [485, .57, 8, .06, 60], [487, .59, 8, .02, 60]],
   S15: [[488, .93, 47, 1, 56], [491, .97, 29, .98, 49], [497, .92, 50, .31, 59], [503, .58, 44, .56, 60], [504, .52, 49, .51, 60]],
@@ -782,75 +792,15 @@ let moundMat = null;
   ringMat = ground.material.clone();
   ringMat.onBeforeCompile = ground.material.onBeforeCompile;
   ringMat.vertexColors = true;
-  // T47: the contact ring seen from a HIGH camera. From above, the ring's dark inner
-  // vertex-colour contact line spreads across the whole top band into a flat grey-blue plate,
-  // and the field's picture-space grade darkens that band a second time (measured at f444:
-  // (260,702) 142 against 202 for the snow beside it), while the height wave's crests catch
-  // the sun as discrete white cotton blobs; the original shows one continuous soft white
-  // skirt. Both darkeners fade with how top-down the view is - smoothstep(0.32, 0.36, the
-  // fragment-to-camera direction's y, the elevation sine) - so a low camera still sees the
-  // thin dark line and the grade. s386: the thresholds are MEASURED, not guessed - the ring
-  // vertices' raw elevation sine (out/t47-rawy.js): S12's grey-slab frames f426-f444 read
-  // 0.37-0.39, f454 reads 0.29-0.32, every low-camera ring reads <= 0.25 (S03 gift 0.09-0.17,
-  // S09/S10 bell 0.09-0.21, S11 beanie 0.14-0.17, S12 f393 beanie <= 0.25, S13/S14 house
-  // <= 0.20), f410's beanie 0.34 is a true top-down view and lifts with the house. The band
-  // 0.32-0.36 keeps f454 OFF on purpose: with the gate on there the wide flat skirt decal
-  // read as a huge white wing at the grazing angle (out/t47-foot-454.png first attempt); with
-  // it off f454 keeps the raised bank's own white skirt band and matches the reference. s385
-  // had set 0.35-0.7 against an elevation sine of 0.93 that was mis-computed from the camera's
-  // height alone, forgetting the 10.6 m of horizontal distance to the house foot (camera at
-  // (-1.18, 4.54, -9.75), ring at (-1.84, 0.01, -20.37) at f444): the gate expression was
-  // right all along and simply never reached its threshold from S12's camera.
-  // s385: what replaces them is not plain snow but the skirt PROFILE of the original's foot
-  // (row means over the foot at f444: contact L118-127 at the wall, pile top L143-148, open
-  // snow L150+): a thin soft contact line at the inner edge (x0.82), a white pile band just
-  // outside it (peak x1.24 at vFo ~0.4, s386: 0.16 -> 0.24 after the gate started firing)
-  // fading to plain snow by the outer edge - continuous
-  // round the foot, so the band reads as the edge of a snow skirt instead of a grey slab or
-  // nothing at all. The house's bank is also flatter and a little lower (below) so its crests
-  // stop reading as blobs from above. NOTE the vColor mix enters through #include <color_fragment>
-  // (see below): the chunk body is not present at onBeforeCompile time in r187.
-  {
-    const gOBCr = ground.material.onBeforeCompile;
-    // s386: the gate is the world elevation sine of the fragment-to-camera direction; the
-    // thresholds 0.32/0.36 sit above f454's 0.29-0.32 (the wing) and below f426-f444's
-    // 0.37-0.39 (the grey slab) - see the block comment above
-    const T47W = "smoothstep(0.32, 0.36, normalize(cameraPosition - vWPos).y)";
-    ringMat.onBeforeCompile = sh => {
-      gOBCr(sh);
-
-      sh.fragmentShader = sh.fragmentShader
-        .replace("#include <common>", "#include <common>\nvarying float vFo;")
-        .replace(
-          "diffuseColor.rgb *= mix(vec3(1.0), exp(logs), uFieldAmt);",
-          `diffuseColor.rgb *= mix(vec3(1.0), exp(logs), uFieldAmt * (1.0 - ${T47W}));`)
-        // s385: r187's color_fragment chunk is "diffuseColor *= vColor;" inside an #if and is
-        // only resolved AFTER onBeforeCompile, so the chunk's BODY cannot be a replace target -
-        // the include itself is, with the body expanded here (a dead target left the dark inner
-        // vertex colour in place from every camera, s383-s384)
-        .replace("#include <color_fragment>", `#if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
-  diffuseColor.rgb *= mix(vColor.rgb, vec3(
-    1.0
-    - 0.18 * (1.0 - smoothstep(0.02, 0.16, vFo))
-    + 0.24 * smoothstep(0.08, 0.38, vFo) * (1.0 - smoothstep(0.55, 0.98, vFo))
-  ), ${T47W});
-#endif`);
-      sh.vertexShader = sh.vertexShader
-        .replace("#include <common>", "#include <common>\nattribute float aFo;\nvarying float vFo;")
-        .replace("#include <begin_vertex>", `#include <begin_vertex>
-  // T47: from a high camera the bank sinks into the snow (12% of its height) and the ring
-  // becomes the flat soft skirt decal the vertex-colour mix paints; a low camera keeps the
-  // raised bank and its contact line
-  vec4 t47wp = modelMatrix * vec4( position, 1.0 );
-  float t47wv = smoothstep(0.32, 0.36, normalize(cameraPosition - t47wp.xyz).y);
-  transformed.y *= mix(1.0, 0.12, t47wv);
-  vFo = aFo;`);
-    };
-  }
-  // s385: three caches the compiled program in a GLOBAL map under a cache key computed BEFORE
-  // onBeforeCompile, so two materials with the same parameters share one program and the first
-  // one's shader wins; the ring gets its own key so its patched shader cannot be replaced
-  ringMat.customProgramCacheKey = () => "t47ring";
+  // T47 -> T99i item 5: the view-dependent correction T47W (weight smoothstep(0.32, 0.36, the
+  // elevation sine) - the field's grade cut in the fragment part, the skirt's vertex-colour mix,
+  // the bank's sink in the vertex part) is gone from BOTH parts: the pale ring round the house
+  // from f426 on WAS that correction (the field darkens the ground and not the ring, and the
+  // skirt profile brightens the ring a second time). The ring takes the same colour as the
+  // ground now - its vertex colours and the field as they are, the bank raised as it was built,
+  // and the clone's colour follows the ground's per shot (applyLight above). The measured
+  // elevations of s386 (S12's grey-slab frames f426-f444 read 0.37-0.39, f454 reads 0.29-0.32,
+  // every low-camera ring reads <= 0.25) and the s385 skirt profile live in git history.
   const rng = makeRng(4187);
   const NA = 96, NR = 8;
   const v = new THREE.Vector3();
@@ -987,7 +937,9 @@ let moundMat = null;
 const TRACK_END = trackLinear([
   [393, 20.4], [396, 20.52], [399, 20.58], [402, 20.68], [405, 20.71], [408, 20.83],
   [411, 21.33], [414, 21.76], [417, 22.51], [420, 23.03], [423, 23.69], [426, 24.24],
-  [429, 24.46], [432, 24.66], [438, 24.78], [444, 24.87], [450, 24.92], [454, 24.92],
+  [429, 24.46], [432, 24.66], [438, 24.78],
+  // T99i item 2e: the furrow reaches the rider - the end stops 0.08 short of 25.0
+  [441, 24.86], [444, 24.94], [450, 25.0], [454, 25.0],
 ]);
 // T42: the powder's blue shade on the snow: in from f389 to f395, 0.3 of it from f405 to f412,
 // gone at f422
@@ -997,6 +949,10 @@ const POWDER_SHADE = trackLinear([[389, 0], [395, 1], [405, 1], [412, 0.3], [422
 const RIDER_SHADE = trackLinear([
   [393, 0], [402, 0], [406, 1], [432, 1], [437, 0], [454, 0],
 ]);
+// T99i item 3: the house's shadow strip - k .35 up to f428, .55 from f440 on, evenly in between
+// (S12 runs f393-f454; trackLinear reads 1 outside its keys and the strip is only drawn under
+// uForestOn, which S12 owns)
+const HOUSE_SHADE_K = trackLinear([[393, 0.35], [428, 0.35], [440, 0.55], [454, 0.55]]);
 let trackBand = null;
 {
   const data = buildTrackData();
@@ -1020,7 +976,14 @@ let trackBand = null;
     gOBC(sh);
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nattribute vec2 aTan;\nattribute float aStr;\nattribute vec2 aCen;\nattribute float aEnd;\nvarying vec2 vTan;\nvarying float vStr;\nvarying vec2 vCen;\nvarying float vEnd;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvTan = aTan;\nvStr = aStr;\nvCen = aCen;\nvEnd = aEnd;");
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvTan = aTan;\nvStr = aStr;\nvCen = aCen;\nvEnd = aEnd;")
+      .replace("#include <uv_vertex>", `#include <uv_vertex>
+#ifdef USE_MAP
+  // T99i item 2a: the map's uv comes from the world position at the ground's own place,
+  // through the texture's own transform (mapTransform carries its repeat)
+  vec4 t99iW = modelMatrix * vec4( position, 1.0 );
+  vMapUv = ( mapTransform * vec3( vec2( t99iW.x / 800.0 + 0.5, 0.5 - t99iW.z / 800.0 ), 1.0 ) ).xy;
+#endif`);
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", "#include <common>\nvarying vec2 vTan;\nvarying float vStr;\nvarying vec2 vCen;\nvarying float vEnd;\nfloat t42h(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }")
       .replace("#include <color_fragment>", `#include <color_fragment>
@@ -1072,7 +1035,11 @@ let trackBand = null;
   }`);
   };
   mat.vertexColors = true;
-  mat.map = null;
+  // T99i item 2a: the strip keeps the ground's map (the large warm/cool patches) and reads it at
+  // the same place as the ground - u = x / 800 + .5, v = .5 - z / 800, through the texture's own
+  // transform. The vertices move every frame (the rule's homography), so the uv is taken from
+  // the world position in the vertex shader below, not from an attribute
+  mat.map = ground.material.map;
   mat.normalMap = null;
   mat.polygonOffset = true;
   mat.polygonOffsetFactor = -2;
@@ -2189,9 +2156,13 @@ function applyShot(mod, t) {
   // through the board's middle, met with the snow y 0, sent to the hill with forestMatrix. Not
   // the point straight below the board - in scene 12 the board is not exactly on the ground plane
   // and at f414 and f429 the shadow would lie beside it. A is that point plus (.03 -.012), B
-  // plus (.40 -.075); w .06, k by RIDER_SHADE. Read AFTER the ground trick above: before it the
-  // board still hangs at the pose table's height and the ray lands tens of metres away
+  // plus (.42 -.079) (T99i item 3); w .06, k by RIDER_SHADE. Read AFTER the ground trick above:
+  // before it the board still hangs at the pose table's height and the ray lands tens of metres
+  // away. Slot 8, the rider's body, rides along (T99i item 3)
   if (mod.hillView) {
+    // T99i item 3: the house's strip - A and B fixed, its strength k .35 up to f428 and .55
+    // from f440 on (the table in scene.js carries A/B/w)
+    thingShade.a[6].set(-2.06, 20.365, 0.12, HOUSE_SHADE_K(tf0));
     const bmesh = rider.board.userData.mesh;
     if (bmesh) {
       _bbT.setFromObject(bmesh);
@@ -2208,7 +2179,12 @@ function applyShot(mod, t) {
           const hx = w0 / w2, hz = w1 / w2;
           const k = RIDER_SHADE(tf0);
           thingShade.a[7].set(hx + 0.03, hz - 0.012, 0.06, k);
-          thingShade.b[7].set(hx + 0.4, hz - 0.075, 0, 0);
+          // T99i item 3: B is the ground point plus (.42, -.079); the end fade is .10 long
+          thingShade.b[7].set(hx + 0.42, hz - 0.079, 0.1, 0);
+          // T99i item 3: the ninth strip, the rider's body - .75 of the rider's strength,
+          // 0 at both ends and smoothly full .06 inside (B.z/B.w carry the two fade lengths)
+          thingShade.a[8].set(hx + 0.13, hz - 0.026, 0.085, 0.75 * k);
+          thingShade.b[8].set(hx + 0.32, hz - 0.06, 0.06, 0.06);
         }
       }
     }

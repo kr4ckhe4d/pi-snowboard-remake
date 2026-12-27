@@ -223,7 +223,12 @@ export const TRACK_SPOTS = [
   [-1.6, 17.75], [-1.85, 17.87], [-1.96, 18.01], [-1.95, 18.17], [-1.78, 18.33], [-1.41, 18.46],
   [-0.87, 18.59], [0.04, 18.75], [0.77, 18.87], [1.35, 18.98], [1.62, 19.07], [1.77, 19.17],
   [1.82, 19.29], [1.76, 19.42], [1.6, 19.53], [1.31, 19.65], [0.77, 19.8], [0.04, 19.88],
-  [-0.6, 19.96], [-1.34, 20.05], [-1.74, 20.12], [-2.02, 20.24], [-2.22, 20.42], [-2.31, 20.6],
+  [-0.6, 19.96], [-1.34, 20.05],
+  // T99i item 2b: the last leg re-measured on the original's ground plan - the furrow reaches
+  // the rider instead of stopping 22 px short beside the house
+  [-1.57, 20.045], [-1.69, 20.065], [-1.78, 20.1], [-1.865, 20.138], [-1.95, 20.168],
+  [-2.02, 20.195], [-2.12, 20.24], [-2.22, 20.3], [-2.285, 20.38], [-2.35, 20.49],
+  [-2.42, 20.64], [-2.52, 20.92],
 ];
 // T99e: the twelve columns are no longer symmetric about 0 - the cross-section sits a little to
 // one side of the middle and the sideways shift table below moves the whole of it
@@ -237,10 +242,13 @@ const TRACK_KIND_AT = [
   [9.15, "C"], [9.3, "D"], [9.8, "D"], [10.4, "E"], [11.9, "E"], [12.3, "B"], [12.8, "B"],
   [13.1, "A"], [15.55, "A"], [15.75, "C"], [16.3, "C"], [16.45, "D"], [17, "D"], [17.6, "E"],
   [19.98, "E"], [20.34, "B"], [20.82, "B"], [21.23, "F"],
+  // T99i item 2d: F to the end of the re-measured leg, then the new kind G under the board
+  [23.85, "F"], [24.15, "G"],
 ];
-// the factor on the snow across the twelve columns, per kind. T99e: every number then times
-// .965 (this takes the light band away), applied once to the table below; the vertex colour cap
-// in main.js's band shader went with it from 1.2 to 1.3
+// the factor on the snow across the twelve columns, per kind. T99i item 2a: the .965 the whole
+// table was multiplied by in T99e is gone - the strip's colour follows the ground's in every
+// frame now, which was the real cause of the pale band; the vertex colour cap in main.js's band
+// shader went from 1.2 to 1.3 in T99e and stays
 const TRACK_FAC = {
   A: [1, 0.985, 0.88, 0.72, 0.56, 0.47, 0.46, 0.56, 0.85, 1.02, 1, 1],
   B: [1, 1, 0.93, 0.82, 0.67, 0.58, 0.54, 0.65, 0.9, 1, 1, 1],
@@ -248,17 +256,19 @@ const TRACK_FAC = {
   D: [1, 1.02, 1.04, 1.04, 1.04, 1.08, 1.2, 1.3, 1.3, 1.25, 1.08, 1],
   E: [1, 1, 1, 1, 1, 0.97, 0.97, 1, 1, 1, 1, 1],
   F: [1, 1, 0.97, 0.8, 0.6, 0.5, 0.52, 0.74, 1.08, 1.12, 1.04, 1],
+  // T99i item 2d: the new kind G under the board
+  G: [1, 1.02, 1.06, 0.9, 0.72, 0.64, 0.57, 0.48, 1.02, 1.1, 1.03, 1],
 };
-for (const kk of Object.keys(TRACK_FAC)) TRACK_FAC[kk] = TRACK_FAC[kk].map(v => v * 0.965);
-// T99e: F's crumbs are the mildest of the six
-const TRACK_CRUMB = { A: 0.1, B: 0.06, C: 0.05, D: 0.1, E: 0.16, F: 0.08 };
+// T99e: F's crumbs are the mildest of the six; T99i: G carries F's
+const TRACK_CRUMB = { A: 0.1, B: 0.06, C: 0.05, D: 0.1, E: 0.16, F: 0.08, G: 0.1 };
 // T99e: the whole cross-section moves sideways - the same amount added to every column - by the
 // length along the curve, linear in between; the last value and on
 const TRACK_SHIFT_AT = [
   [0, 0], [5.9, 0.05], [6.6, 0.02], [7.5, 0.012], [8.3, 0.005], [8.8, -0.02], [9.4, 0],
   [11.9, 0.05], [12.3, 0.06], [12.8, 0.045], [13.3, 0.005], [14.5, 0], [15.3, -0.015],
   [15.8, -0.03], [16.3, -0.02], [16.7, 0], [20.9, 0], [21.5, 0.02], [22, -0.02], [22.4, -0.02],
-  [23, -0.06], [23.6, -0.055], [24, -0.03], [24.3, -0.015], [24.6, -0.03],
+  // T99i item 2c: the sideways table from 23 on, re-measured; 0 from 24.05 on
+  [23, -0.06], [23.6, -0.052], [23.82, -0.045], [24.05, 0],
 ];
 function trackShiftAt(L) {
   const last = TRACK_SHIFT_AT[TRACK_SHIFT_AT.length - 1];
@@ -309,7 +319,7 @@ export function buildTrackData() {
       const [la, ka] = TRACK_KIND_AT[i], [lb, kb] = TRACK_KIND_AT[i + 1];
       if (Lr >= la && Lr <= lb) { k1 = ka; k2 = kb; ft = lb > la ? (Lr - la) / (lb - la) : 0; break; }
     }
-    if (Lr >= TRACK_KIND_AT[TRACK_KIND_AT.length - 1][0]) { k1 = k2 = "F"; ft = 0; }
+    if (Lr >= TRACK_KIND_AT[TRACK_KIND_AT.length - 1][0]) { k1 = k2 = TRACK_KIND_AT[TRACK_KIND_AT.length - 1][1]; ft = 0; }
     const FA = TRACK_FAC[k1], FB = TRACK_FAC[k2];
     const s1 = TRACK_CRUMB[k1], s2 = TRACK_CRUMB[k2];
     for (let c = 0; c < cols; c++) {
@@ -366,8 +376,10 @@ export function updateTrackBand(mesh, data, f, camera, bandEnd) {
       }
     }
     pos[i * 3] = X; pos[i * 3 + 1] = Y; pos[i * 3 + 2] = Z;
-    // T42: the band's moving end fades into plain snow over the last 0.25 of the curve
-    aEnd.array[i] = data.len[i] <= bandEnd ? Math.max(0, Math.min(1, (bandEnd - data.len[i]) / 0.25)) : 0;
+    // T42: the band's moving end fades into plain snow; T99i item 2e: the fade is 0.25 long
+    // before f434 and 0.08 long from f434 on (vEnd from updateTrackBand)
+    const fadeLen = f < 434 ? 0.25 : 0.08;
+    aEnd.array[i] = data.len[i] <= bandEnd ? Math.max(0, Math.min(1, (bandEnd - data.len[i]) / fadeLen)) : 0;
   }
   // second pass: a quad between a visible row and a (0, -50, 0) row is a sliver that shoots
   // across the picture as a stray bright line; collapse every hidden row onto the NEXT visible

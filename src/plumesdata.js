@@ -1,6 +1,7 @@
 // plumesdata.js: T96b - the 31 plume rows of the original, typed from
 // reference/plumes.json, plus T98's lift-off puff of scene 6 from
-// reference/liftoff.json (read-only reference; the numbers only). One row per
+// reference/liftoff.json, plus T99i's S13 banks and the S12 snow thrown at the end of
+// scene 12 (read-only reference; the numbers only). One row per
 // picture-space plume: shot, name, front (metres: + in front of the board's
 // middle, - behind), light/shade colours (hex sRGB or three numbers in linear
 // light), bright, low, side (light asymmetry, picture ellipse units, y down),
@@ -69,8 +70,22 @@ export const PLUMES = [
     frames: [[367, 580, 717, 32, 32, 0], [370, 579, 687, 55, 61, 0.65], [374, 577, 679, 58, 58, 0.7], [382, 569, 667, 68, 75, 0.8], [393, 578, 651, 78, 85, 0.85]] },
   { shot: "S13", name: "left", front: -0.45, light: "#cbbcc0", shade: "#7f7888", bright: 0, low: 0.35, side: [0, 0.55], crumbs: 0.62, core: null, spots: 0.1, soft: 0, grainScale: 1, drift: [0, 0],
     frames: [[455, 46, 649, 56, 79, 0.5], [458, 19, 687, 61, 61, 0.35], [461, 18, 714, 63, 42, 0.2], [464, 27, 719, 66, 37, 0.1]] },
-  { shot: "S13", name: "under the board", front: -0.08, light: "#a293a4", shade: "#5b4e5c", bright: 0.15, low: 0.35, side: [0, 0.55], crumbs: 1, core: null, spots: 0.2, soft: 0, grainScale: 1, drift: [0, 0],
-    frames: [[455, 145, 748, 49, 33, 0.6], [458, 113, 744, 84, 50, 0.7], [461, 88, 749, 74, 46, 0.6], [464, 86, 744, 77, 44, 0.5]] },
+  { shot: "S13", name: "under the board", front: -0.08, light: "#756f7c", shade: "#5a5561", bright: 0, low: 0.35, side: [0, 0.55], crumbs: 0.3, core: null, spots: 0.1, soft: 0.5, grainScale: 1, drift: [0, 0],
+    frames: [[455, 140, 754, 34, 9, 0.55, 0.18], [458, 128, 760, 42, 10, 0.55, 0.12], [461, 104, 766, 60, 13, 0.75, 0.08], [464, 70, 779, 106, 16, 0.85, 0.05]] },
   { shot: "S06", name: "puff at the lift-off", front: -0.1, light: [1.22, 1.02, 1.04], shade: [0.5, 0.45, 0.55], bright: 0.35, low: 0.35, side: [0.45, 0.55], crumbs: 0.5, core: 0.05, spots: 0.1, soft: 1, grainScale: 1, drift: [0, 0],
     frames: [[166.6, 520, 848, 120, 8, 0], [167, 530, 842, 150, 18, 0.75], [168, 520, 844, 165, 26, 0.72], [169, 525, 850, 165, 38, 0.58], [169.9, 525, 852, 165, 44, 0.5]] },
+  { shot: "S13", name: "bank, left", front: -0.06, light: "#afa6b0", shade: "#7b7482", bright: 0.05, low: 0.35, side: [-0.1, 0.6], crumbs: 1.62, core: 0, spots: 0.3, soft: 0, grainScale: 1, drift: [0, 0],
+    frames: [[455, 122, 734, 66, 26, 0.9, 0.36], [457, 124, 738, 68, 26, 0.9, 0.32], [459, 126, 740, 72, 25, 0.85, 0.28], [461, 124, 744, 72, 19, 0.7, 0.26], [464, 130, 748, 60, 10, 0.35, 0.24]] },
+  { shot: "S13", name: "bank, right", front: -0.05, light: "#b096a8", shade: "#7a5c74", bright: 0, low: 0.35, side: [-0.1, 0.6], crumbs: 1.62, core: 0, spots: 0.2, soft: 0, grainScale: 1, drift: [0, 0],
+    frames: [[455, 200, 764, 52, 17, 0.8, 0.32], [457, 210, 766, 56, 17, 0.8, 0.28], [459, 218, 767, 60, 16, 0.75, 0.24], [461, 222, 768, 58, 12, 0.6, 0.22], [464, 226, 768, 56, 8, 0.3, 0.2]] },
+  { shot: "S12", name: "streak behind the head", front: -0.12, light: [1.5, 1.36, 1.3], shade: [1.05, 0.95, 0.98], bright: 0.6, low: 0.35, side: [-0.6, 0.2], crumbs: 0.6, core: 0, spots: 0.25, soft: 1, grainScale: 1, drift: [0, 0],
+    frames: [[442, 230, 604, 5, 20, 0], [444, 225, 594, 8, 32, 0.6], [447, 219, 600, 10, 36, 0.65], [448.4, 215, 604, 11, 38, 0.65], [449, 200, 620, 12, 34, 0]] },
+  { shot: "S12", name: "crescent, top", front: -0.32, light: [1.5, 1.36, 1.3], shade: [1.05, 0.95, 0.98], bright: 0.6, low: 0.35, side: [-0.6, 0.2], crumbs: 0.6, core: 0, spots: 0.25, soft: 1, grainScale: 1, drift: [0, 0],
+    frames: [[448.5, 152, 624, 8, 18, 0], [449, 144, 622, 11, 30, 0.55], [451, 118, 604, 13, 32, 0.65], [454, 86, 616, 14, 34, 0.7]] },
+  { shot: "S12", name: "crescent, middle", front: -0.32, light: [1.5, 1.36, 1.3], shade: [1.05, 0.95, 0.98], bright: 0.6, low: 0.35, side: [-0.6, 0.2], crumbs: 0.6, core: 0, spots: 0.25, soft: 1, grainScale: 1, drift: [0, 0],
+    frames: [[448.5, 150, 650, 9, 20, 0], [449, 142, 650, 12, 30, 0.55], [451, 114, 636, 14, 34, 0.65], [454, 80, 652, 15, 36, 0.7]] },
+  { shot: "S12", name: "crescent, foot", front: -0.32, light: [1.5, 1.36, 1.3], shade: [1.05, 0.95, 0.98], bright: 0.6, low: 0.35, side: [-0.6, 0.2], crumbs: 0.6, core: 0, spots: 0.25, soft: 1, grainScale: 1, drift: [0, 0],
+    frames: [[448.5, 160, 680, 9, 18, 0], [449, 153, 680, 13, 26, 0.55], [451, 134, 672, 16, 28, 0.65], [454, 101, 690, 18, 32, 0.7]] },
+  { shot: "S12", name: "crescent, haze", front: -0.32, light: [1.3, 1.18, 1.16], shade: [1, 0.92, 0.96], bright: 0.6, low: 0.35, side: [0, 0.4], crumbs: 0.2, core: 0, spots: 0, soft: 1, grainScale: 1, drift: [0, 0],
+    frames: [[448.5, 165, 648, 20, 40, 0], [449, 158, 650, 30, 60, 0.3], [451, 134, 636, 36, 66, 0.38], [454, 106, 652, 40, 72, 0.4]] },
 ];

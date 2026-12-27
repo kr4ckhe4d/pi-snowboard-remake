@@ -8863,3 +8863,13 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   treeYaw. The task scopes the -b-.45+.35 sin(2.7 i) turn to "src/background.js, where the trees
   are turned every frame" (the updateBackground BG2 loop); the ellipses are not turned every frame
   and read as soft near-round puddles whose orientation was random per tree anyway.
+- s459 (T99i item 3): the strip end fades ".04 / .10 / .06" are read as METRES along the strip
+  (the A/B/w numbers beside them are hill metres), not fractions of the normalised t: the fades
+  are encoded in thingShadeB.z (end fade length, m) and .w (start ramp, m, > 0 only for the
+  ninth strip) and converted with Ls = length(B - A) in the shader. The t reading would give
+  1-4 cm fades that alias; 4/10/6 cm match the original's soft DoF shadow edges.
+- s459 (T99i item 2a): "keeps the ground's map (it is null now)" is read as the STRIP's map
+  being null today (mat.map = null in main.js) - the ground's map is the warm/cool patch
+  CanvasTexture (surf.map, repeat 9), so the strip now carries it and reads it at
+  u = x/800 + .5, v = .5 - z/800 through mapTransform, from the world position (the vertices
+  move every frame, so no uv attribute).

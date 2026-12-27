@@ -187,20 +187,27 @@ export function buildScene() {
   // shrinks evenly to .65 w at B; the strip is full up to .65 of its half width and gone at 1.3
   // of it, smooth in between; its strength is k at A and falls evenly to .7 k at B. The snow is
   // multiplied by (.30 .37 .49) at strength 1; where two strips meet the stronger one counts.
-  // Slot 7 is the rider's, written by main.js every frame of S12 (k 0 outside its window)
+  // T99i item 3: every strip ENDS AT B, straight across - the two-strip-length tail past B is
+  // gone; the strength goes to 0 smoothly over the last B.z metres before B (the rider's over
+  // the last .10). B.w > 0 (the ninth strip, the rider's body): it fades in over the first B.w
+  // metres from A too and keeps no along fall - 0 at both ends, smoothly full .06 inside.
+  // Slot 7 is the rider's and slot 8 his body, both written by main.js every frame of S12
+  // (k 0 outside their window); the house's k is written per frame too (.35 to f428, .55 from
+  // f440 on)
   const THING_SHADE = [
-    // ax az bx bz w k
-    [-1.35, 15.34, -1.04, 15.285, 0.045, 0.95], // stocking
-    [-1.72, 18.01, -1.45, 17.955, 0.036, 0.95], // wreath
-    [1.16, 16.72, 1.35, 16.69, 0.085, 0.95], // bell
-    [0.62, 13.93, 0.77, 13.89, 0.1, 0.95], // bauble
-    [0.06, 10.86, 0.26, 10.78, 0.09, 0.8], // gift
-    [-0.95, 12.38, -0.72, 12.36, 0.08, 0.7], // snowman
-    [-2.0, 20.35, -1.8, 20.32, 0.12, 0.4], // house
-    [0, 12, 0.4, 12, 0.06, 0], // the rider, per frame
+    // ax az bx bz w k fadeEnd fadeStart
+    [-1.35, 15.34, -1.04, 15.285, 0.045, 0.95, 0.04, 0], // stocking
+    [-1.72, 18.01, -1.45, 17.955, 0.036, 0.95, 0.04, 0], // wreath
+    [1.16, 16.72, 1.35, 16.69, 0.085, 0.95, 0.04, 0], // bell
+    [0.62, 13.93, 0.77, 13.89, 0.1, 0.95, 0.04, 0], // bauble
+    [0.06, 10.86, 0.26, 10.78, 0.09, 0.8, 0.04, 0], // gift
+    [-0.95, 12.38, -0.72, 12.36, 0.08, 0.7, 0.04, 0], // snowman
+    [-2.06, 20.365, -1.74, 20.34, 0.12, 0.35, 0.04, 0], // house (k per frame, main.js)
+    [0, 12, 0.4, 12, 0.06, 0, 0.1, 0], // the rider, per frame
+    [0, 12, 0.3, 12, 0.085, 0, 0.06, 0.06], // the rider's body, per frame
   ];
   const thingShadeA = THING_SHADE.map(s => new THREE.Vector4(s[0], s[1], s[4], s[5]));
-  const thingShadeB = THING_SHADE.map(s => new THREE.Vector4(s[2], s[3], 0, 0));
+  const thingShadeB = THING_SHADE.map(s => new THREE.Vector4(s[2], s[3], s[6], s[7]));
   const thingShade = { a: thingShadeA, b: thingShadeB };
   // T15n: the soft violet shade of the original's snow - per shot a list of soft ellipses
   // (src/shades.js, fitted by scripts/solve-shade.mjs); setShade(id) fills the uniforms
@@ -348,8 +355,8 @@ uniform mat3 uForestH;
 uniform float uForestOn;
 uniform float uPowderShade;
 uniform sampler2D uShadeTex;
-uniform vec4 uThingShadeA[8];
-uniform vec4 uThingShadeB[8];
+uniform vec4 uThingShadeA[9];
+uniform vec4 uThingShadeB[9];
 uniform float uSkinOn;
 uniform float uSkinK;
 uniform float uSkinA[6];
@@ -625,8 +632,11 @@ float ghash(vec2 c) {
     // T99e: the shadows of the things and of the rider - strips from A to B on the hill's ground
     // plan; half width w at A to .65 w at B, full up to .65 of it and gone at 1.3 of it; strength
     // k at A to .7 k at B; where two meet the stronger one counts (the max of the strengths)
+    // T99i item 3: every strip ends at B, straight across, its strength going to 0 smoothly
+    // over the last B.z metres before B; B.w > 0 fades it in over the first B.w metres from A
+    // and drops the along fall (the ninth strip, the rider's body)
     float bestS = 0.0;
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 9; i++) {
       vec4 A = uThingShadeA[i], B = uThingShadeB[i];
       if (A.w <= 0.0) continue;
       vec2 ab = B.xy - A.xy;
@@ -634,14 +644,16 @@ float ghash(vec2 c) {
       if (ab2 < 1e-9) continue;
       vec2 rel0 = hill - A.xy;
       float t = dot(rel0, ab) / ab2;
-      if (t < 0.0 || t > 3.0) continue;
+      if (t < 0.0 || t > 1.0) continue;
       float hw = A.z * (1.0 - 0.35 * t);
       vec2 rel = rel0 - ab * t;
       float prof = 1.0 - smoothstep(0.65 * hw, 1.3 * hw, length(rel));
-      // s454: the task gives k at A and .7 k at B and says nothing past B; a cut at B read as a
-      // hard grey stripe, so the strength fades on over two more strip lengths (untouched inside A..B)
-      float tail = 1.0 - smoothstep(0.0, 2.0, t - 1.0);
-      bestS = max(bestS, A.w * (1.0 - 0.3 * t) * prof * tail);
+      float Ls = sqrt(ab2);
+      float sAlong = t * Ls;
+      float endFade = 1.0 - smoothstep(Ls - B.z, Ls, sAlong);
+      float startFade = B.w > 1e-6 ? smoothstep(0.0, B.w, sAlong) : 1.0;
+      float along = B.w > 1e-6 ? 1.0 : (1.0 - 0.3 * t);
+      bestS = max(bestS, A.w * along * prof * endFade * startFade);
     }
     if (bestS > 0.0) diffuseColor.rgb *= mix(vec3(1.0), vec3(0.30, 0.37, 0.49), bestS);
   }

@@ -33,7 +33,9 @@ export function makeSnow() {
         p.x += sin(uTime * 0.4 + aPhase) * 0.35;   // drift
         vec3 hb = uBox * 0.5;
         p = mod(p - uCam + hb, uBox) - hb + uCam;
-        vA = 0.55 * smoothstep(0.4, 2.6, length(p - uCam));
+        // T99i item 8: the near flakes fade in between 3 and 6 metres from the camera (were
+        // 0.4 to 2.6); at f424/f435 the original's near flakes are big soft white discs
+        vA = 0.55 * smoothstep(3.0, 6.0, length(p - uCam));
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         // T15n: the original has no snowflake much closer than a few metres; a flake at 0.5 m
         // used to draw a ~90 px white blob across the sky (S07 f196-202): fade the near ones
