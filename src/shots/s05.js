@@ -36,8 +36,9 @@ export default {
   // 7.5 m was 414: scale 0.75 about the base brings it to ~310. The sweep keys are denser so
   // the smoothstep legs stay linear in frame: centre x ~155 at 124, ~92 at 126, off-frame left
   // by 129 (the original's is gone by 128)
+  // s358: the model grew x1.33 (PART 1.08), the track divides by it - the render holds
   place: { snowman: track([[120, [0.5, 0, -7.5]], [124, [-0.91, 0, -7.5]], [126, [-0.97, 0, -7.5]], [128, [-1.5, 0, -7.5]], [134, [-2.4, 0, -7.5]]]) },
-  scale: { snowman: 0.75 },
+  scale: { snowman: 0.564 },
   // T44: the gift and the 2026 gate small in the background at 126-132 (the task's table: frame,
   // foot x, foot y, width in px); props of their own - S05 casts neither, and keys.json gives them
   // no box here, so no gate measures them (the `extra` line counts only drawn objects)

@@ -126,7 +126,8 @@ export default {
   scale: {
     // T15z-b2: the row visible only around its far frames (258, and the bauble also 264);
     // snowman scale is over its BASE_SCALE 1.3 (the solver's s was on the unit box)
-    snowman: trackLinear([[240, 0], [256, 0], [258, 1.2], [260, 0], [272, 0]]),
+    // s358: the model grew x1.33 (PART 1.08), 1.2 -> .902 keeps the 258 render
+    snowman: trackLinear([[240, 0], [256, 0], [258, 0.902], [260, 0], [272, 0]]),
     bell: trackLinear([[240, 0], [260, 0], [262, 1.05], [264, 1.027], [272, 1.051]]),
     stocking: trackLinear([[240, 1], [250, 1], [252, 0], [272, 0]]),
     banner2026: trackLinear([[240, 0], [256, 0], [258, 2.58], [260, 0], [272, 0]]),

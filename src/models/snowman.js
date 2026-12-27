@@ -2,15 +2,18 @@
 // head, a knitted crimson hat tilted back with two wavy stripes of snow and a lumpy pompom, a
 // knitted scarf with a fringed end hanging over his belly, coal eyes/smile/buttons, a carrot nose
 // and dark twig arms: "Qwen3.6" in gold on the scarf. All numbers are parts of his height above
-// the snow: 1 part = .8124 units and the model is raised by .0929 parts; the whole figure is
-// turned .19 to the viewer's left.
+// the snow and the model is raised by .0929 parts; the whole figure is turned .19 to the viewer's
+// left. s358: the task's 1 part = .8124 units rendered him x0.74-0.77 of the original's size at
+// S04 (probe out/t75/snowprobe.js); 1 part = 1.08 units (the task's x1.33) makes his ~1.197 units
+// stand, the original's ~1.15-1.21, and the S04 size tracks read x1 at every frame. The older
+// fitted tracks (s05 .75, s09 1.2, s10 .615/.692/.608) are divided by 1.33 so those renders hold.
 import * as THREE from "three";
 import { TEXTS } from "../labels.js";
 import { withLabel } from "./props.js";
 import { TURNED, knitTexture, mottleTexture } from "./kit.js";
 import { makeCanvas, toTexture, textCanvas, drawSnowflake } from "./canvas.js";
 
-const PART = 0.8124;
+const PART = 1.08;
 
 // a swept band of rectangular section along a path (the scarf's hanging end): width along W,
 // thickness along N, closed ends, winding fixed by its own signed volume
