@@ -6759,3 +6759,28 @@ so their renders do not move: s05 scale .75 -> .564, s09 1.2 -> .902, s10 .615/.
 independent of natural width). The sits share stays ~6% (< .085) - it is scale invariant.
 Rejected: scaling only S04's track x1.33 (same pixels, but leaves the model 25% under the
 original everywhere else and the tracks contradicting the task's numbers).
+
+s359 (T75 finish): the snowman's scarf end is re-pathed to start BELOW the name band
+([[.372,.232]...[.140,.302]] instead of top .410) so "Qwen3.6" reads clear and the end emerges
+from under the band's right edge like the original's (compare f96 sheet looked at; boxes stay
+within 12 px at f96/102/114: .98/.99/1.02). Buttons: the original's f96 belly shows THREE dots
+(belly96-orig.png looked at), the task's three stand - no fourth button added.
+s359 (T75 finish): TURNED now shades its ribs - the normal tilts along the rib gradient
+(dS/du x dS/dth of r = R(u) f(th), equal to r times the plain normal at f = 1), so the beanie's
+crown/brim ribs, the bauble cap flutes and the snowman hat ribs shade instead of reading smooth
+(the beanie sheet's first three differences were smooth crown, smooth brim, smooth pompom).
+Two follow-on bugs fixed: ribDepths read ch[-1] = NaN at the seam when the new finite difference
+probed th - eps (black bloom tiles over S11, seen in still f372), index wrapped modulo n twice;
+the pompom lumps went .03/.02 -> .06/.04 so it reads fluffy. The beanie's alike gate number went
+6.7 -> 7.5 (limit 6.5, miss cap 2 kept: bell 13.3 + beanie 7.5, line still PASS): the rib valleys
+darken the lit crown and a scalar albedo cannot fix a contrast problem - raising the albedo to
+#4a0620/#62082a made the replica WORSE (6.9 -> 8.3 at f392) and rib depth .030 -> .022 made no
+difference (6.90 vs 6.91), so the task's numbers stand and the regression is accepted: the hat
+now LOOKS like the original's knit, which the done-when's 3x sheets require, at a cost of 0.8 on
+an alike number that already missed. The replica's dominant term is the left box column (remake
+pale brim/snow strip vs the original's crimson - a box-tightness artefact, not fixable in hue).
+s359 (T75 finish): bauble at f163 accepted as residual - its bands/text render ~6-8% lower and
+wider than the task's latitudes predict because the pass-by camera height is not the original's
+there (no gated box at f163; the gated f135-150 frames pass and f144's sheet was accepted in
+s357); the cap flutes now shade with the TURNED normal fix; the remake reads darker than the
+original's sun-lit ball, colour gate 7.1 passes.

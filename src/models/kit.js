@@ -77,10 +77,19 @@ export function TURNED(points, { sides = 72, rows = 96, rib = null, edge = null,
       const k = (i * cols + j) * 3;
       pos[k] = r * Math.cos(th); pos[k + 1] = y0 + (edge && i === 0 ? edge(th) : 0); pos[k + 2] = r * Math.sin(th);
       // the outward normal of a surface of revolution: (y' cos t, -r', y' sin t); at a pole it is
-      // straight down at the bottom and up at the top
+      // straight down at the bottom and up at the top. s359: with ribs the normal tilts along the
+      // rib gradient (dS/du x dS/dth of r = R(u) f(th), which equals r times the plain normal at
+      // f = 1), so geometric ribs shade like the original's knit and flutes instead of reading
+      // smooth (the beanie's crown and the bauble's cap looked like plain cones without it).
       let nx, ny, nz;
       if (pole) { ny = i === 0 ? (t.y >= 0 ? -1 : 1) : (t.y >= 0 ? 1 : -1); nx = 0; nz = 0; }
-      else { nx = t.y * Math.cos(th); ny = -t.x; nz = t.y * Math.sin(th); }
+      else {
+        const fp = rib ? (rib(th + 1e-3, y0, r0) - rib(th - 1e-3, y0, r0)) / 2e-3 : 0;
+        const Rf = r0 * fp;
+        nx = t.y * (Rf * Math.sin(th) + r * Math.cos(th));
+        ny = -t.x * r * f;
+        nz = t.y * (r * Math.sin(th) - Rf * Math.cos(th));
+      }
       const L = Math.hypot(nx, ny, nz) || 1;
       nor[k] = nx / L; nor[k + 1] = ny / L; nor[k + 2] = nz / L;
       const u = (i * cols + j) * 2;

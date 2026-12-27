@@ -15,7 +15,10 @@ const B = 0.352;
 function ribDepths(n, depth, seed) {
   const rng = makeRng(seed);
   const ch = Array.from({ length: n }, () => rng.range(0.5, 1.4));
-  return th => 1 - depth * ch[Math.floor(th / (Math.PI * 2 / n)) % n] * (0.5 + 0.5 * Math.cos(n * th));
+  // s359: the index wraps - at the seam a finite-difference probe calls rib(th - eps) with
+  // th < 0 and floor gives -1, which read ch[-1] = undefined and put NaN normals in the mesh
+  // (black bloom tiles over S11). The modulo is applied twice so -1 becomes n - 1.
+  return th => 1 - depth * ch[((Math.floor(th / (Math.PI * 2 / n)) % n) + n) % n] * (0.5 + 0.5 * Math.cos(n * th));
 }
 
 export function makeBeanie() {
@@ -74,7 +77,8 @@ export function makeBeanie() {
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
       const th = Math.atan2(z, x), ph = Math.atan2(y, Math.hypot(x, z));
-      const f = 1 + 0.03 * Math.sin(4 * th + 1) * Math.sin(3 * ph + 0.4) + 0.02 * Math.sin(7 * th + 2 * ph);
+      // s359: lumps raised - the original's pompom reads fluffy, the 3 % version rendered smooth
+      const f = 1 + 0.06 * Math.sin(4 * th + 1) * Math.sin(3 * ph + 0.4) + 0.04 * Math.sin(7 * th + 2 * ph);
       p.setXYZ(i, x * f, y * f, z * f);
     }
     p.needsUpdate = true;

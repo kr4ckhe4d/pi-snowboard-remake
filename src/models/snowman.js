@@ -175,8 +175,11 @@ export function makeSnowman() {
   withLabel(scarf, tag, "#e6c79a");
   g.userData.label = scarf.userData.label;
 
-  // the end hangs .62 to his left over the belly, with eight tassels and one faint snowflake
-  const endPath = [[.410, .222], [.375, .243], [.330, .268], [.27, .290], [.20, .300], [.145, .302]];
+  // the end hangs .62 to his left over the belly, with eight tassels and one faint snowflake.
+  // s358: the top sits BELOW the name band (scarf y .383-.533, its right edge ~.35) so the end
+  // emerges from under the band's right edge like the original's and clears the glyphs; the old
+  // top .410 covered the right third of "Qwen3.6".
+  const endPath = [[.372, .232], [.340, .248], [.300, .268], [.245, .290], [.185, .300], [.140, .302]];
   const end = new THREE.Mesh(sweepBand(endPath, 0.184, 0.013, new THREE.Vector3(0.862, 0, -0.507)), knit);
   fig.add(end);
   const twigMat = new THREE.MeshStandardMaterial({ color: "#281114", roughness: 0.9 });
