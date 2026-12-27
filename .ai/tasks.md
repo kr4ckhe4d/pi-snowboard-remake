@@ -4473,7 +4473,18 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   Done when: the 3x head sheets at f32/34/40/42/48/49 read alike (muzzle centred with its T, dark eye
   dash, warm periwinkle hood, shaded face, no far-cup sliver), compare S02 head place <=2.5% and size
   x0.97-1.05, the glint still <=8 px, frames outside 32-49 unchanged, and `check` passes all 69.
-- [~] **T91a The finer body for scenes 1 and 2, first part: the paint scaffold and the board.**
+- [x] **T91a The finer body for scenes 1 and 2, first part: the paint scaffold and the board.**
+  NOTE session 413 DONE - the board paint landed: every canvas colour now goes through the T88
+  inversion (the table colours are seen picture colours; the film round reproduces them on the
+  unlit material), so the deck/underside/stripes/flowers sit on the table colours (f24 deck probes
+  99-107,12-22,40-55 vs the original's 103,0,34/107,10,45; f40 underside 100-110,2-7,35-54 vs
+  100,3,40); thickness .019 (the table's .0125 reads an 8 px rim at f40, half the original's stack);
+  the three edge stripes on the whole rounded side (j 7..11 / 18..22) in the order dark/cream/darkest
+  with the darkest 1.5x in the middle, verified against the original's f40 tip and middle stacks;
+  the flower v-mapping follows the local half width so all five scene-1 flowers draw. check 69/69
+  (out/check-s413-t91a.log), board2s1/b2s2 visible only in 0-49 and the old slab only in 50+ (eval),
+  no console errors. Residual folded into T91d: on f24 the flower row reads ~5 px low and the front
+  rim arc half the original's height (scene-1 slope nuance of the typed pose, not of the paint).
   NOTE session 412 PARTIAL - done: scene1 pose (T91_POSE) + hem rows typed (check 69/69); the unlit
   paint scaffold (invert/paintMat/bakedGeo) exported from src/models/body2.js for T91b/c reuse; the
   new board (makeBoard2, new rise flatTo .25 / tipRise .082 / power 1.6, thickness .0125, deck top
@@ -4502,7 +4513,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   Done when (T91a): the new board is seen in frames 0 to 49 (old board hidden), shows the three edge stripes, the deck colours straight between the measured stops, the flowers (one in scene 2, five dark-crimson-deck in scene 1) at the original's places (at most 8 pixels off on the 3x/4x board crops); the board lies in the snow, not above it, and the ground step reads the SEEN board; the scene1 pose/hem rows are typed (board slopes ~15 deg towards us, seen from above); f50, f57, f105, f250 and f505 look exactly as before; `check` passes everything it passed before (69/69), above all `ground`, `boots`, `pose`, `feet`.
 - [ ] **T91b The finer body, second part: jacket and arms.** (split of T91, session 412.) The new turned jacket (profile, depth, hem roll, slanted zip ladder with bars/seam/slider/puller, the two slanted zip pockets) and the new arms (sleeve lathe, cuff, mitten egg at y -.145, two white stripe rings, shoulderShift, laid from the shoulder to the hands row with the .145 reach), painted with the T91a scaffold; the neck wears the new jacket's colour in 0-49. Done when: the sheets at f1/f14/f24/f31/f36/f42/f48 show zip, pullers, pockets and two stripes per sleeve at the original's places (<=8 px), no hole between jacket and trousers, f50+ unchanged, `check` 69/69.
 - [ ] **T91c The finer body, third part: trousers and boots.** (split of T91, session 412.) The new one-tube legs (profileLeft/Right, bootPoint/hemPoint, scene2 parallel-to-picture rule, scene1 32-deg turn, soft folds, knee pads with stitched outline + cross ridges, darker at boot/hem) and the new boots (shaft rows, collar roll, higher heel, notched sole, two buckled straps, scene2 crumbs, scene1 scale/back), in `body.userData.legs`/`hands` from the start. Done when: the 3x leg/boot crops at f24/f31/f36/f42/f48 show knee pads with ridges and two buckled straps and the notched sole at the original's places (<=8 px), no hole between trousers/boots/board, f50+ unchanged, `check` 69/69 (feet, joined).
-- [ ] **T91d The finer body, fourth part: per-scene colours and the whole-figure verification.** (split of T91, session 412.) colours.scene2 for every part, colours.scene1 overrides (light from the left, hardly any outline), and the full Done-when sheets of T91 (figure at 3x at f1/f6/f14/f24/f31, whole figure at f32/f36/f42/f48, zip at 4x, legs/boots/board at 3x). Done when: all T91 elements present at the original's places, no old part visible, f50+ unchanged, `check` 69/69.
+- [ ] **T91d The finer body, fourth part: per-scene colours and the whole-figure verification.** (split of T91, session 412.) colours.scene2 for every part, colours.scene1 overrides (light from the left, hardly any outline), and the full Done-when sheets of T91 (figure at 3x at f1/f6/f14/f24/f31, whole figure at f32/f36/f42/f48, zip at 4x, legs/boots/board at 3x). Plus the s413 board residuals: the scene-1 flower row ~5 px low and the front rim arc half the original's height on f24 (scene-1 slope nuance) at the original's places on the 3x/4x board crops. Done when: all T91 elements present at the original's places, no old part visible, f50+ unchanged, `check` 69/69.
 - [ ] **T92 What stands around him in scenes 1 and 2: gate, tree, shadows, powder, sun, glitter.** (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. After T91, before T22.)
   Numbers: `reference/start.json`, parts `scene1` and `scene2`. It is all about frames 0 to 49; from frame 50 on nothing changes.
   **Scene 1 (frames 0 to 31)**

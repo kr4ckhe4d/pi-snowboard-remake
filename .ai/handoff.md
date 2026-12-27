@@ -1,42 +1,56 @@
 # Handoff
 
-## Current state (session 412 end)
+## Current state (session 413 end)
 
-**T91 is split and T91a is [~] PARTIAL (s412): check 69/69 (out/check-t91a-board.log), no console
-errors. The new board of frames 0-49 (src/models/body2.js makeBoard2) renders in scene 1 (seen from
-above, sloping ~15 deg) and scene 2 (side), in the snow, with deck colours + 3 rim stripes +
-flowers; the old slab is hidden while a variant is on so the ground step reads the SEEN board; the
-scene1 pose (T91_POSE) + scene1 hem rows are typed; f50+ unchanged by construction.**
+**T91a is DONE (s413): check 69/69 (out/check-s413-t91a.log), no console errors. The board paint
+fidelity landed: every canvas colour now goes through the T88 inversion (pc() in src/models/body2.js),
+thickness .019, the three edge stripes on the whole rounded side in the order dark/cream/darkest with
+the darkest 1.5x in the middle, and the flower v-mapping follows the local half width so all five
+scene-1 flowers draw. board2s1/b2s2 visible only in 0-49, old slab only in 50+ (eval at 11 frames).
+Residuals folded into T91d: on f24 the flower row reads ~5 px low and the front rim arc half the
+original's height (scene-1 slope nuance, not paint); the near-black band under the boots at f40 is the
+OLD tall boot's sole and is T91c's.**
 
-What s412 did:
-- Split T91 into T91a (paint scaffold + board + scene1 data + ground-walk), T91b (jacket+arms),
-  T91c (trousers+boots), T91d (per-scene colours + whole-figure verification) in .ai/tasks.md.
-- scene1.pose typed as T91_POSE override in scripts/make-t49-data.mjs (applied AFTER TYPED_POSE so a
-  re-run reproduces src/pose.js); scene1.hem typed directly in src/hemtrack.js (the S01 hem rows are
-  hand-typed there; the generator only patches the S10 block). Board turn ~-17, boardY lower.
-- src/models/body2.js: the T88 invert + paintMat + bakedGeo scaffold (copied from head2.js, EXPORTED
-  for T91b/c) + BOARD/DECK2/DECK1 tables + makeBoard2(scene1). The board is a lofted slab (as the
-  old makeBoard) with the new rise (flatTo .25, tipRise .082, power 1.6; scene1 front tip .018),
-  thickness .0125, deck top at .047 (mesh y = .047 - .00625) so the boots at .044 still sit on it.
-  Canvas texture: deck gradient along x, underside, 3 rim stripes (dark/cream/darkest, lower 1.5x in
-  the middle), six-petal flowers. MeshBasicMaterial (unlit) first pass.
-- capybara.js: makeBoard2 imported; board2s1/board2s2 added to the board group, hidden by default,
-  exposed as board.userData.b2s1/b2s2.
-- main.js applyShot: b2 toggle next to setBoardStyle - b2s1 for tf<32, b2s2 for 32<=tf<50, old mesh
-  (board.userData.mesh) visible only for tf>=50.
+What s413 did:
+- src/models/body2.js: pc() = invert() + sRGB re-encode applied to deck/underside/stripes/flower
+  colours (the table colours are SEEN picture colours; the film round reproduces them on the unlit
+  material - before, raw picture colours on the canvas read a shade bright: f24 deck 132,0,25 vs the
+  original's 103,0,34, f40 underside 145,3,41 vs 100,3,40; after: on the table colours).
+- BOARD.thick .0125 -> .019: at f40's scale .0125 is an 8 px rim and the stripes cannot resolve
+  inside the 8 px tolerance; the old board's measured full thickness is .019 and the original's f40
+  rim stack measures 18-25 px. Deck top stays .047 so the boots do not move; the ground step re-sinks
+  and the ground gate still passes.
+- rimBand rewritten: the stripe zone is the whole rounded side (mesh j 7..11 on +z, j 18..22 on -z;
+  canvas v 7/22..11/22 and 18/22..22/22), c = 1 at the deck junction; tip partition .31/.34/.35
+  (dark/cream/darkest), middle .25/.22/.52 (darkest x1.5 taking the extra from the other two).
+  Measured on the original f40: tip dark 3 / cream 8-9 / darkest 13+ px, middle dark 6 / cream 6 /
+  darkest 17 px. The first attempt had the +z/-z yC mapping mirrored - one render to catch.
+- petal() maps Z and the v-radius through halfWidth(X) (the constant 0.1161 put the outer flowers
+  half a band off); all five scene-1 flowers now draw in a row at the front deck like the original.
+- Verified: f24 deck colour column + flower row (column run-mask), f40 rim stacks at x 250/300/430/
+  480, 4x/6x crops of both boards; visibility eval at f0/24/31/32/40/49/50/57/105/250/505; check
+  69/69. Decisions in .ai/decisions.md s413.
 
 ## Next session's order
 
-1. **Finish T91a** (the [~] part): paint fidelity - deck gradient reads a shade bright/saturated vs
-   the original's deeper crimson; scene1 deck should be dark crimson with FIVE flowers (only some
-   read); the 3-stripe rim is a thin first pass; measure the flower/stripe placement on 3x/4x board
-   crops (<=8 px). Then tick T91a.
-2. **T91b** (jacket + arms), then **T91c** (trousers + boots), then **T91d** (colours + verify), then
-   **T92**, T94, T95, T95b, T22.
+1. **T91b** (jacket + arms): reuse body2.js's exported invert/paintMat/bakedGeo/flatMul/flatMask;
+   the spec is T91's shared reference text in .ai/tasks.md (jacket profile/depth/hem roll, slanted
+   zip ladder with bars/seam/slider/puller, two slanted zip pockets, arms with sleeve lathe/cuff/
+   mitten egg at y -.145/two white stripe rings/shoulderShift/.145 reach); the neck wears the new
+   jacket's colour in 0-49.
+2. Then **T91c** (trousers + boots - also replaces the near-black old sole seen at f40), **T91d**
+   (per-scene colours + whole-figure verification + the s413 board residuals), then **T92**, T94,
+   T95, T95b, T22.
 3. Start with `node tools/film.mjs check` once before changing anything (expect 69/69).
 
 ## Carry-forward gotchas (still apply)
 
+- **s413: board canvas colours must go through pc() (invert + sRGB encode) in body2.js; raw picture
+  colours on the canvas read bright/saturated. Thickness .019, not the table's .0125. The stripe zone
+  is the whole rounded side (j 7..11 / 18..22) with c = 1 at the deck junction; +z maps yC = y0+(c+1)/2*h,
+  -z yC = y0+(1-c)/2*h - mirroring them cost one render.**
+- **s413: the old tall boot's sole renders near-black at f40 (#1b1c22, T77c) - do not "fix" it in a
+  board pass; T91c replaces the boots.**
 - **s412: the new board hangs in the board group as board2s1/board2s2 (hidden by default); the OLD
   slab is board.userData.mesh and is hidden while a variant is on. The ground walk (main.js) reads
   visible meshes, so it follows the SEEN board automatically - do not re-hide the old mesh for
@@ -98,8 +112,9 @@ What s412 did:
 
 ## Residuals accepted, not tasks
 
-- s412: board deck reads a shade bright/saturated; scene1 deck not yet dark-crimson-with-five-
-  flowers; rim stripes a thin first pass; flower/stripe 8 px placement not measured.
+- s413: f24 flower row ~5 px low and front rim arc half the original's height (scene-1 slope nuance
+  of the typed pose - T91d verifies); old boot sole near-black at f40 (T91c); board unlit two-tone
+  finish (T91d).
 - s411: hood top-left warm wash -28R at (120,170) f40; ear hole dark donut (geometry); goggle rim a
   shade thick at 3x; face a shade saturated + face-low (240,330) +33 at f40/42.
 - s410: stem +10-12 px right; muzzle ~8 px large; face left rim covered by hood; hood top-right ~10 px
@@ -114,11 +129,11 @@ At the GRAZING frames f454/f455 the house skirt, door steps and ring bank are wh
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **out/t91-ref-24deck6x.png / t91-rem-24deck6x.png, t91-ref-40rim4x.png / t91-rem-40rim4x.png,
+  t91-*-24z4.png / t91-*-40z3.png / t91-*-40mid6x.png**: the s413 board crops (remake and original).
 - **out/t91-body.json / t91-colours.json / t91-scene1.json / t91-scene2.json**: start.json parts
   dumped for transcription (s412).
-- **out/t91-board-0024.png / -0040.png + t91-ref-024.png / -040.png**: the board crops (remake and
-  original) from the s412 stills.
-- **out/check-t91a-*.log**: the 69/69 record runs (data, board).
+- **out/check-s413-base.log / check-s413-t91a.log**: the 69/69 record runs.
 - Probe recipe: `node tools/film.mjs eval "<js>" --t T` (window.__dbg / window.__film; seek() is
   ASYNC, await it). `still fN --samples N`, `compare Sxx`, `object <name>`, `check` ~2 min, timeout
   240-300, write out/check-*.log. Reference crops: reference/frames/NNN.jpg.

@@ -130,7 +130,10 @@ export const flatMask = n => new Array(n).fill(1);
 // ---------------------------------------------------------------- the board (T91 part 5)
 const BOARD = {
   halfLength: 0.44, tipRise: 0.082, flatTo: 0.25, power: 1.6, scene1FrontTipRise: 0.018,
-  top: 0.047, thick: 0.0125, lowerStripeThicker: 1.5,
+  // s413: the table's .0125 reads an 8 px rim at f40's scale, half the original's stack (the old
+  // board's measured full thickness is .019 and the f40 rim measures 18-25 px); .019 it is, the
+  // deck top staying at .047 so the boots do not move
+  top: 0.047, thick: 0.019, lowerStripeThicker: 1.5,
   edgeStripes: [[1, 0.38, "dark"], [0.38, -0.3, "cream"], [-0.3, -1, "darkest"]],
   flowerScene2: [[0.268, -0.012, 0.026]],
   flowersScene1: [[0.335, -0.052, 0.024], [0.33, 0.05, 0.026], [0.372, 0.074, 0.013], [0.36, 0.002, 0.009], [0.366, -0.08, 0.01]],
@@ -176,6 +179,12 @@ function sectionHalf(w, ht) {
 
 // the board's canvas: deck gradient + flowers on top, underside below, the three stripes on the
 // rim bands. u runs along the board (-0.44..0.44 -> 0..512), v around the section (j/22 -> 0..256).
+// The colours in the tables are the SEEN picture colours, so every one goes through the T88
+// inversion and back to sRGB for the canvas: the film round (exposure, ACES, contrast, sat,
+// sRGB) then reproduces the table colour on the unlit material (s413: the raw picture colours
+// read a shade bright and saturated).
+const encSrgb = v => (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
+const pc = pix => invert(pix).map(v => Math.round(clamp(encSrgb(v), 0, 1) * 255));
 function boardTex(scene1) {
   const cv = document.createElement("canvas");
   cv.width = 512; cv.height = 256;
@@ -205,44 +214,54 @@ function boardTex(scene1) {
   const botH = (7 / 22) * 256;
   for (let i = 0; i < 512; i++) {
     const x = (i / 512) * 0.88 - 0.44;
-    const dc = deck(x);
-    cx.fillStyle = `rgb(${dc[0] | 0},${dc[1] | 0},${dc[2] | 0})`;
+    const dc = pc(deck(x));
+    cx.fillStyle = `rgb(${dc[0]},${dc[1]},${dc[2]})`;
     cx.fillRect(i, topY, 1, topH);
-    const uc = scene1 ? deck(x) : lerpStops(DECK2.under, Math.abs(x));
-    cx.fillStyle = `rgb(${uc[0] | 0},${uc[1] | 0},${uc[2] | 0})`;
+    const uc = pc(scene1 ? deck(x) : lerpStops(DECK2.under, Math.abs(x)));
+    cx.fillStyle = `rgb(${uc[0]},${uc[1]},${uc[2]})`;
     cx.fillRect(i, 0, 1, botH);
   }
-  // the rim bands (right v 8/22..10/22, left v 19/22..21/22): three stripes stacked in v, the
-  // lower (darkest) 1.5x as thick in the middle part of the board
-  const rimBand = (v0, v1) => {
-    const y0 = v0 * 256, h = (v1 - v0) * 256;
-    // within the band, the rim's own position runs bottom(v0)..top(v1); stripes by fraction
-    const dark = DECK2.stripes.dark, dk = DECK2.stripes.darkest;
-    const creamStops = DECK2.stripes.cream;
+  // the rim stripes. The spec's coordinate runs 1 at the deck junction to -1 at the underside
+  // junction over the whole rounded side (j 7..11 on +z, j 18..22 on -z): dark on the top roll,
+  // cream on the side wall, darkest on the bottom roll; the bottom roll 1.5x as thick in the
+  // middle part (s413: measured on the original f40 tip - dark 3 px, cream 8 px, dark 2 px).
+  const dark = pc(DECK2.stripes.dark), dk = pc(DECK2.stripes.darkest);
+  const creamStops = DECK2.stripes.cream;
+  const rimBand = (vTop, vBot, flip) => {
+    // vTop = deck junction (c = 1), vBot = underside junction (c = -1); flip mirrors the -z side
+    const y0 = vTop * 256, h = (vBot - vTop) * 256;
+    // +z side: canvas y grows from the underside junction (v 7/22) up to the deck junction
+    // (v 11/22), so c = 1 lands at y0 + h; -z side runs the other way round (v 18/22 deck to 1)
+    const yC = c => (flip ? y0 + (1 - c) / 2 * h : y0 + (c + 1) / 2 * h);
     for (let i = 0; i < 512; i++) {
-      const mid = Math.abs((i / 512) * 0.88 - 0.44) < 0.25;
-      const lowK = mid ? BOARD.lowerStripeThicker : 1;
-      // fractions of the band height: darkest (bottom) then cream then dark (top)
-      const fLow = 0.3 * lowK / (1 + 0.3 * (lowK - 1));
-      const fCream = 0.68 / (1 + 0.3 * (lowK - 1));
-      const yLow = y0 + h * (1 - fLow);
-      cx.fillStyle = `rgb(${dk[0]},${dk[1]},${dk[2]})`;
-      cx.fillRect(i, yLow, 1, y0 + h - yLow);
-      const cc = lerpStops(creamStops, Math.abs((i / 512) * 0.88 - 0.44));
-      cx.fillStyle = `rgb(${cc[0] | 0},${cc[1] | 0},${cc[2] | 0})`;
-      const yCr = yLow - h * fCream;
-      cx.fillRect(i, yCr, 1, yLow - yCr);
-      cx.fillStyle = `rgb(${dark[0]},${dark[1]},${dark[2]})`;
-      cx.fillRect(i, y0, 1, yCr - y0);
+      const ax = Math.abs((i / 512) * 0.88 - 0.44);
+      const mid = ax < 0.25;
+      // the spec's breaks are the tip partition (dark .62, cream .68, darkest .70 of the c span
+      // of 2); in the middle the darkest is 1.5x as thick and takes the extra from the other two
+      const cD = mid ? 0.498 : 0.38, cL = mid ? 0.05 : -0.3;
+      const band = (ca, cb, col) => {
+        const y1 = yC(cb), y2 = yC(ca);
+        cx.fillStyle = col;
+        cx.fillRect(i, Math.min(y1, y2), 1, Math.abs(y1 - y2) + 0.5);
+      };
+      const cc = pc(lerpStops(creamStops, ax));
+      band(cD, 1, `rgb(${dark[0]},${dark[1]},${dark[2]})`);
+      band(cL, cD, `rgb(${cc[0]},${cc[1]},${cc[2]})`);
+      band(-1, cL, `rgb(${dk[0]},${dk[1]},${dk[2]})`);
     }
   };
-  rimBand(8 / 22, 10 / 22);
-  rimBand(19 / 22, 21 / 22);
-  // the flowers: six white petals each
+  rimBand(7 / 22, 11 / 22, false);
+  rimBand(18 / 22, 22 / 22, true);
+  // the flowers: six white petals each; the top band spans z +-0.86 w(x), so a flower's v place
+  // and its radius in v follow the local half width (s413: the constant 0.1161 put the outer
+  // flowers half a band off)
   const petal = (X, Z, r) => {
-    cx.save(); cx.translate(px(X), topY + (0.1161 - Z) * (topH / (1.72 * 0.1161)));
-    cx.scale((512 / 0.88) * r, (topH / (1.72 * 0.1161)) * r);
-    cx.fillStyle = `rgb(${DECK2.flower[0]},${DECK2.flower[1]},${DECK2.flower[2]})`;
+    const w = halfWidth(X);
+    const yC = topY + (0.86 * w - Z) / (1.72 * w) * topH;
+    cx.save(); cx.translate(px(X), yC);
+    cx.scale((512 / 0.88) * r, (topH / (1.72 * w)) * r);
+    const fc = pc(DECK2.flower);
+    cx.fillStyle = `rgb(${fc[0]},${fc[1]},${fc[2]})`;
     for (let k = 0; k < 6; k++) {
       cx.save(); cx.rotate((k / 6) * Math.PI * 2);
       cx.beginPath(); cx.moveTo(0, 0);

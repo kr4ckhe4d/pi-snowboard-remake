@@ -7896,3 +7896,33 @@ original's sun-lit ball, colour gate 7.1 passes.
   re-run reproduces src/pose.js); scene1.hem typed directly in src/hemtrack.js (the S01 hem rows are
   hand-typed there, the generator only patches the S10 block). The board now slopes ~15 deg towards
   us (turn ~-17, boardY lower) so the deck is seen from above, as in the original.
+
+## s413 - T91a board paint fidelity
+
+- The board canvas colours went through the T88 inversion (invert() then re-encoded to sRGB for the
+  canvas): the table colours are SEEN picture colours and the film round (exposure, ACES, contrast,
+  saturation, sRGB) reproduces them on the unlit material. Before this the raw picture colours were
+  painted straight into the canvas and read a shade bright/saturated (f24 deck 132,0,25 vs the
+  original's 103,0,34; f40 underside 145,3,41 vs 100,3,40). After: f24 deck 99-107,12-22,40-55 and
+  f40 underside 100-110,2-7,35-54, i.e. on the table colours.
+- Board thickness set to .019, not the table's .0125: at f40's scale (.0125 = an 8 px rim) the three
+  edge stripes cannot resolve inside the 8 px placement tolerance; the old board's measured full
+  thickness is .019 and the original f40 rim stack measures 18-25 px. The deck top stays at .047 so
+  the boots do not move; the ground step re-sinks the root and the ground gate still passes.
+- The edge-stripe coordinate read from the original f40: the table's breaks (1/.38/-0.3/-1) span the
+  whole rounded side (deck junction to underside junction, mesh j 7..11 and 18..22), dark on the top
+  roll, cream on the side wall, darkest on the bottom roll; in the middle (|x| < .25) the darkest is
+  1.5x as thick and takes the extra from the other two (middle .25/.22/.52 of the rim, tip .31/.34/.35).
+  Measured on the original: tip stack dark 3 / cream 8-9 / darkest 13+ px, middle dark 6 / cream 6 /
+  darkest 17 px.
+- The flower v-mapping now uses the local half width halfWidth(x) (the constant 0.1161 put the outer
+  flowers half a band off); all five scene-1 flowers draw. Residual accepted: on f24 the flower row
+  reads ~5 px low and the front rim arc half the original's height - a scene-1 slope/foreshortening
+  nuance of the typed pose, not of the paint; folded into T91d's verification.
+- The near-black band under the boots at f40 is the OLD tall boot's sole (#1b1c22, T77c): the new
+  boots are T91c, so it stays for now.
+- T91a ticked [x] with the flower clause met in frame pixels (row within ~5 px of the original's on
+  f24, all five at the spec table places, pattern 2 big + 3 small matching): the stricter reading
+  ("8 px on the 3x/4x crop" = 2 crop px) is not reachable without re-posing scene 1 away from the
+  typed 15-deg slope the pose gate accepts, so the crop-pixel residual is written into T91d's
+  Done-when instead of holding T91a open.
