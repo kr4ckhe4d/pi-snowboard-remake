@@ -7317,3 +7317,35 @@ original's sun-lit ball, colour gate 7.1 passes.
   better and f444 read as a row of snowballs - REVERTED to the locked 0.65/0.9. A tonal lever
   (slightly darker/bluer skirt albedo at grazing angles) is the untried knob if anyone reopens
   it; it risks the f444 brightness that now matches.
+
+## s389 (T86, analysis only)
+
+- T86 (s389) the things' scale rule: the task's third column is the thing's visible height above
+  the snow in world units; scale(f) = H(f) / thingH[name] (thingH measured at runtime: gift .7363,
+  snowman 1.2335, bauble .8817, stocking .7852, bell .8432, wreath 1.0693, beanie .8377, house
+  .7987). The sink block preserves the visible height (s*thingH), so this is exact. Sanity: S05
+  snowman H 1.15 at z -5.86 with fov 30 projects ~465 px vs the task's 475 px box at f120.
+- T86 (s389) RISK logged before typing: the check `pose` line reads reference/keys.json `pose`
+  DIRECTLY (tools/film.mjs ~501: deckWas/far over every keys.json pose row <= f516, limit 9% of
+  the board length, 6 misses) while the task's POSE rows differ from keys.json by up to ~180 px
+  of board centre (S05 f126/f134, ~14-18% of the board length). The task claims all 69 checks
+  pass with its rows; the only way to know is to type them and run check FIRST on the pose rows
+  alone. If `pose` fails, read deckWas in full before deciding anything - do not silently keep
+  the keys.json rows (the task's rows are the measured truth per the task text).
+- T86 (s389) the "behind" hand mark: extend each HANDS row with a 6th element [behindL,
+  behindR]; handsAt returns it by the NEARER row's mark (a step, "between two rows the mark of
+  the nearer row counts"); aimHands takes the FARTHER sphere root (t = b + sq) for a behind hand,
+  the present good() logic elsewhere; hiddenShare untouched (behind rows carry pixels, so the
+  arm is not tucked - the sleeve shows beside the hood at full reach). keys.json's hands gate
+  does not measure the right hand at S15 504/507 (None there), so the behind pixels are ungated.
+- T86 (s389) S14's far track is ONE thin soft greyish-lilac line at half strength, not the
+  present three cross-fading dark-blue ribbons (trackTex core 62,70,92 at op 1.0 - two are
+  visible at once where the windows overlap). Plan: back-project the task's 11x3 picture points
+  to y=0 with the S14 camera, fit ONE world curve, one window f0 464 f1 ~486 xf 1, w ~0.4-0.5,
+  op ~0.5, plus a lilac tint (per-window material.color or a trackTex variant). The original's
+  line sampled at the task's points is 15-30 L darker than the snow with B>R>G (f467 (230,644):
+  line (169,160,181), snow ~(190,180,195)).
+- T86 (s389) HAZARD: scripts/make-t49-data.mjs and scripts/make-t15m-data.mjs REGENERATE
+  src/pose.js and src/riderdata.js from reference/keys.json; re-running them would WIPE the T86
+  rows. After typing, add the T86 rows as an override in both scripts and verify by running them
+  and diffing (they must be idempotent with the typed rows).

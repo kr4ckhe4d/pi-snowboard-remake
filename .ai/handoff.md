@@ -1,172 +1,246 @@
 # Handoff
 
-## Current state (session 388 end)
+## Current state (session 389 end)
 
-**T84 is [x] DONE.** The nine discrete snow lumps at the house foot are replaced by ONE
-continuous soft skirt in `src/models/house.js`: a dense chain of overlapping flat spheres along
-all four walls (front `chainX(D, -0.5, -0.16..0.14..0.5, 3+3)` stopping at the door posts, back
-`n=7`, sides `chainZ n=7`, r 0.095, flat 0.65, scale (1.25|0.65, 0.65, 0.65|1.25), sink .02) plus
-four corner mounds (r 0.085, flat 0.9, scale 1.05, sink .028). The mounds carry the `sits` share:
-measured 6.8% at f450/454/455/459 with `out/t84-sits.js` (gate 3%, cap 20%; the s384 chain's
-0.42 caps had left ~2.9%). Height was set by MEASURING the reference band (0.041 m at f444):
-chain top +0.030, mounds +0.036. `check` 69/69 exit 0 twice (out/check-t84-s388-final.log,
--final2.log); compare S12 house 0.9% / size 0.94 as baseline, S13 unchanged. 4x and stacked
-sheets looked at: out/t72/v-444-final.png, v-435-final.png, out/t84/sbs444.png, sbs454.png,
-sbs455.png, h444-435.png. The s388 look iterations and the two attribution findings are in
-decisions.md (wings = ring, not mounds; grazing blend accepted).
+**T86 is [~] PARTIAL - analysis only, NOTHING typed.** src/ is byte-identical to the s388 end
+state (the one temporary edit this session - a `window.__thingH` export in main.js for the
+measurement below - was reverted; `git diff` after the commit touches .ai/ only). Baseline
+`node tools/film.mjs check` = 69/69 exit 0 (out/check-t86-s389-base.log).
 
-Only `src/models/house.js` changed this session. Everything else on disk is the s387 end state
-(T47's ring gate, T47W smoothstep(0.32, 0.36, y), house ring width 0.15, pile peak 0.24).
+What was done for T86 (all in .ai/decisions.md s389 + the NOTE in tasks.md):
+1. Measured the runtime `thingH` (each thing's height at scale 1, the value the sink block uses):
+   gift 0.7363, snowman 1.2335, bauble 0.8817, stocking 0.7852, bell 0.8432, wreath 1.0693,
+   beanie 0.8377, house 0.7987. (Method: temporary `window.__thingH = thingH` export after the
+   thingH loop in main.js ~line 1141, one eval, reverted.)
+2. Scale rule settled: the task's third column IS the thing's visible height above the snow in
+   world units; **scale(f) = H(f) / thingH[name]** (the sink block preserves the visible height,
+   so this is exact). Sanity-checked against the task's picture boxes (S05 snowman H 1.15 at
+   z -5.86, fov 30 -> ~465 px vs the task's 475 px box at f120).
+3. Computed every scale value (table below).
+4. Identified the POSE-GATE RISK (biggest unknown - see "First step" below).
+5. Sampled the original's S14 far-track colour at the task's picture points (lilac-grey smear,
+   15-30 L darker than the snow, B>R>G; e.g. f467 (230,644) line (169,160,181) vs snow
+   ~(190,180,195)).
+6. Settled the behind-mark design, the groove one-window design, and the generator hazard.
 
 ## What the next session picks
 
-Open tasks in tasks.md FILE ORDER (the picker rule): **T86** (rider pose S05/S14/S15 + things'
-places S05/S07/S09/S14, frame by frame; added from outside the loop by Claude, commit 0347366),
-**T87** (the 2027 gate as cloth round two posts + S15 cloud and far balls; commit b27a1fc),
-**T83** (hard mauve rectangle S13 f455-463), **T85** (ground/track field-ndc question), **T22**
-(final review) LAST. NOTE for the picker: T86/T87 appeared MID-SESSION (s388) from an outside
-process - both commits touched .ai/tasks.md only, no src - and both say "before T22"; they have
-no dependencies between them or on T83/T85, so the file order stands: T86 first. T22's Done-when
-needs every task [x] and every acceptance check - never pick it while anything above it is open.
-Both new tasks carry their own measured numbers and a Done-when inside tasks.md; read them in
-full before starting (T87 is long: cloth profile, cords, rivets, flat digits, lit switch f507->
-f508, posts/balls, gate placement table, S15 cloud ellipses, far crimson domes, lens .007).
+**T86 again** (it is the first open task; T87/T83/T85/T22 stand as in the s388 handoff - file
+order, T22 last). The complete recipe is below; the raw rows to type are in tasks.md under T86
+(copy them verbatim - "type the rows as they are, do not smooth or optimise them").
+
+### First step (before anything else): the pose rows and the `pose` gate
+
+The check `pose` line (tools/film.mjs ~line 501) reads **reference/keys.json `pose` directly**
+(`poseRows = Object.values(KEYS.pose).flat().filter(r => r[0] <= 516)`), seeks to every one of
+those frames, measures the rendered board deck points (`DECKNOW`) and compares them to the
+keys.json row via `deckWas(r, fp)` + `far(...)` (limit 0.09 = 9% of the board length per deck
+point, at most 6 misses). The task's POSE_S05/S14/S15 rows DIFFER from keys.json - up to ~180 px
+of board centre at S05 f126 (364->508) and f134 (488->668), ~14-18% of the board length, and
+roll changes of 14-25 deg. The task claims "all 69 checks pass with them", but that has NOT been
+verified here. **So: type the three POSE rows into src/pose.js FIRST, run check, and read the
+`pose` line.** If it passes, continue. If it fails: read `deckWas`/`far` in film.mjs in full
+(before line 501) to understand exactly what is compared (it tries 5 deck reference points and a
+reflected set, takes the min); the task's rows are the measured truth per the task text - do NOT
+silently keep the keys.json rows; the fallback is to type the rows and report the pose line's
+exact failures in the handoff (the task's Done-when requires check to pass everything it passed
+before, so a genuine conflict must be surfaced, not patched around by reverting to keys.json).
+
+### The typing plan (in order)
+
+1. **src/pose.js** - replace POSE_S05, POSE_S14, POSE_S15 with the task's rows verbatim (S05
+   gains frame 129; S14 gains 466-470/471 head-scale changes; S15 gains 493-497, 502-509, 512,
+   517-519 and changes 512/519/525). The file header says GENERATED by scripts/make-t49-data.mjs
+   - update the header to note the three tables are T86 hand-typed and override keys.json.
+2. **src/riderdata.js** - replace HANDS_S05/S14/S15 with the task's rows; add the behind mark:
+   extend each row with a 6th element `[behindL, behindR]` (0/1; omit on rows without behind).
+   `handsAt` returns `b: [bl, br]` - the mark of the NEARER row (a step: for f between two rows
+   take the flag of the row with the smaller |f - rowFrame|; tie -> the earlier row). CHEST rows
+   are NOT given by the task - leave them. Update the generated-file header likewise.
+3. **src/models/capybara.js aimHands** (~line 1690): for a behind hand take the FARTHER sphere
+   root `t = Math.max(0, b + sq)` instead of the present near-default + good() choice; everywhere
+   else keep the present logic. hiddenShare stays as is (behind rows carry pixels, so the arm is
+   NOT tucked - full reach, mitten behind the head, sleeve beside the hood).
+4. **src/shots/s05.js** - snowman: place track = the 7 task rows (x/z, y 0): [[120,[0.84,0,
+   -5.86]],[121,[0.54,0,-6.21]],[123,[-0.25,0,-7.11]],[126,[-0.96,0,-8.36]],[128,[-1.86,0,
+   -9.11]],[130,[-2.91,0,-9.80]],[134,[-4.50,0,-10.50]]]; scale = const 0.9323 (H 1.15 /
+   thingH 1.2335) as trackLinear [[120,0.9323],[134,0.9323]]. Replace the old place/scale.
+5. **src/shots/s07.js** - stocking: place = the 13 task rows (184..211, y 0); scale trackLinear
+   = H/0.7852 per row: 184 1.2099, 186 1.1207, 187 1.0698, 188 1.0188, 189 1.0061, 191 0.9552,
+   192 0.9424, 194 0.9297, 198 0.9170, 200 0.9042, 204 0.9042, 209 0.8788, 211 0.8660.
+6. **src/shots/s09.js** - five things (keep banner2026's far row AS IS - the task does not give
+   it). All place tracks y 0, track(); all scale tracks trackLinear and MUST span [240,272]
+   (trackLinear returns 1 outside its key range - a 0 key at both ends is mandatory):
+   - stocking: place rows 240 [0.01,-0.24], 246 [0.09,-0.39], 248 [-0.09,-0.47], 250 [-0.60,
+     -0.95], 251 [-0.62,-0.98], 252 [-0.88,-1.27], 253 [-1.20,-1.52], 254 [-1.85,-1.69];
+     scale const 0.9679 (H 0.76), "gone from f255.5 on": [[240,0.9679],[255,0.9679],[256,0],
+     [272,0]].
+   - bell ("not in the picture before f262.5"): place rows 263 [4.10,1.50], 264 [3.51,1.28],
+     265 [2.97,1.07], 266 [2.94,0.89], 267 [2.89,0.48], 268 [2.72,0.14], 269 [2.52,-0.25],
+     270 [2.19,-0.53], 271 [2.19,-0.76], 272 [2.21,-1.30]; scale = H/0.8432: 263 1.1385,
+     264 1.1741, 265 1.2334, 266 1.2690, 267 1.3045, 268 1.3401, 269 1.3638, 270 1.3994,
+     271 1.4706, 272 1.5417; window [[240,0],[262,0],<rows>].
+   - far snowman (seen f249.5-260.5): place 250 [6.29,-19.76], 252 [5.35,-18.56], 254 [3.08,
+     -19.69], 256 [0.43,-19.18], 258 [-2.81,-20.04], 260 [-6.20,-20.90]; scale = H/1.2335:
+     250 1.1755, 252 1.1512, 254/256/258 1.1593, 260 1.1188; window [[240,0],[249,0],<rows>,
+     [261,0],[272,0]].
+   - far gift (seen f253.5-262.5): place 254 [12.36,-32.52], 256 [8.27,-34.52], 258 [3.60,
+     -37.12], 260 [-4.60,-39.92], 262 [-13.00,-42.00]; scale = H/0.7363: 254 1.7656, 256/258
+     1.7792, 260 1.9693, 262 2.0236; window [[240,0],[253,0],<rows>,[263,0],[272,0]].
+   - bauble (seen f255.5-266.5): place 256 [8.00,-7.00], 258 [4.72,-8.70], 260 [1.63,-10.60],
+     262 [0.84,-12.23], 264 [-1.73,-13.66], 266 [-4.60,-15.20]; scale = H/0.8817: 256 1.1001,
+     258 1.2135, 260 1.3496, 262 1.4630, 264 1.4857, 266 1.4403; window [[240,0],[255,0],
+     <rows>,[267,0],[272,0]].
+   (The half-frame seen-edges: ramp the scale over the frame straddling the edge, e.g. 0 at 249
+   -> full at 250 crosses 249.5 at half; that is the intended reading.)
+7. **src/shots/s14.js** - house: place rows 464 [-4.60,-14.00], 466 [-4.60,-14.00], 467 [-3.50,
+   -15.00], 468 [-4.04,-17.00], 469 [-7.57,-17.50], 471 [-14.00,-17.00] ("then away to the
+   left"; track() clamps after 471); scale trackLinear = H/0.7987: 464/466 1.2520, 467/468/469
+   1.0892, EXTENDED to 487 at 1.0892 (trackLinear returns 1 outside the range - without the
+   tail the house pops to scale 1 at f470). Replace the old house place track; the old s14 has
+   NO house scale entry.
+8. **S14 far track (the groove)** - the task wants ONE thin, soft, greyish-lilac line at about
+   half the present strength, through 11 frames x 3 picture points (listed in tasks.md), instead
+   of the present three cross-fading dark-blue ribbons (the 2-mesh absPool shows TWO at once
+   where windows overlap; trackTex core is dark blue 62,70,92 at op 1.0). Plan:
+   a) Back-project every picture point to the snow plane y=0 with the S14 camera. Node can import
+      src/shots/s14.js directly (pure data; timeline.js is pure math): build the camera per frame
+      (pos/look tracks, fov 36, aspect 720/1280, no roll), ray through the pixel, intersect y=0.
+      Write a scratch script in out/ (e.g. out/t86-groove.mjs).
+   b) The back-projected points from all frames are samples of ONE static world curve; check
+      their scatter, order them along the curve, and fit a polyline for the window's `p`
+      (curveCenters Catmull-Roms it). If the scatter is large the camera model is off - report it.
+   c) Type ONE window in s14.js fx.groove.abs: {f0: 464, f1: ~486, xf: 1, w: thin (start 0.45;
+      present w 0.8-1.2 - "thin"), op: ~0.5 ("half of the present lines"), p: <curve>}. One
+      window = one ribbon = no double line. Delete the three old windows.
+   d) Colour: the original's line is greyish-lilac, not dark blue. Either add per-window tint
+      support in the effects.js abs loop (~line 707: `mesh.material.color.set(sg.col ??
+      "#ffffff")` - MeshBasicMaterial multiplies the map, so a lilac tint also tints the white
+      lip/crumbs, acceptable for "soft greyish-lilac") or build a lilac trackTex variant.
+      Target from the samples: line 15-30 L darker than the snow, B>R>G (f467 (230,644) line
+      (169,160,181) vs snow ~(190,180,195)). Verify by stilling f464-f484 and cropping the line
+      (out/t72/crop2.py) against the original at the task's points.
+9. **Generator hazard** - scripts/make-t49-data.mjs (rewrites src/pose.js from keys.json) and
+   scripts/make-t15m-data.mjs (rewrites src/riderdata.js) would WIPE the T86 rows on a re-run.
+   After typing: add the T86 rows as an explicit override table in both scripts (applied after
+   the keys.json generation), then run each and `git diff` - the output must be identical to the
+   typed files (idempotent). If a script also patches other files (headcalm.js, hemtrack.js,
+   CHEST/HANDS_S10), revert any unintended change.
+
+### Then the Done-when (tasks.md T86)
+
+Sheets at f120, f123, f126, f129, f134, f186, f189, f200, f211, f240, f250, f252, f264, f268,
+f272, f464, f467, f469, f477, f484, f492, f494, f496, f498, f503, f509, f514, f519 beside the
+original (compare/still; f494/f495/f496 one by one); he and the things stand where the original
+has them; no frame-to-frame jumps; full `check` passes everything the baseline passed
+(out/check-t86-s389-base.log = 69/69). The task's picture boxes (snowman f120/f123/f126,
+stocking f186/f189/f192/f200/f211 + S09 f240/f246/f250/f252, bell f264/f267/f270/f272, house
+right edge x 148 at f464 / x 140 at f467) are the look targets - check them on the sheets.
 
 ## T84 residual (accepted, not a task)
 
 At the GRAZING frames f454/f455 (elevation sine 0.29-0.32) the house skirt, the door steps and
 the ring bank are all white-on-white and the foot reads as wall meeting snow; the original's foot
 there is a terrain drift whose shape comes from soft shading gradients our flat ground does not
-reproduce. Raising the skirt above the ring-bank crest (flat 1.0/1.3, top +0.049) was tried and
-REVERTED: f454 no better, f444 read as a row of snowballs. The untried knob is TONAL (a slightly
-darker/bluer skirt albedo, or a grazing-angle shade term on the skirt mat) - it risks the f444
-brightness that now matches the original, so it is a look call, not a gate fix. The small white
-bumps at the wall EDGES at f454/f455 are the side chain's receding far end (the lean lifts the
-back of the house ~4.5 cm) peeking past the silhouette - the original's drift wraps those corners
-the same way; do not "fix" them by shrinking the side chains.
+reproduce. Raising the skirt above the ring-bank crest was tried and REVERTED. The untried knob
+is TONAL (a slightly darker/bluer skirt albedo, or a grazing-angle shade term) - a look call, not
+a gate fix. The small white bumps at the wall EDGES at f454/f455 are the side chain's receding
+far end (the lean lifts the back of the house ~4.5 cm); do not "fix" them by shrinking the side
+chains.
 
 ## T47 follow-ups (optional polish, NOT tasks yet)
 
 - The f435/f454 skirt is thinner/softer-edged than the reference's at 7x; the next lever if
-  anyone asks: pile peak 0.24 -> 0.30 or a softer outer fade (0.55, 0.98) -> (0.45, 0.90), one
-  still per change. Do not widen w further (the f454 wing came from width + grazing angle).
-- The wedge shape residual (house ct spot's clipped lens at the f444 door step; level matches the
-  reference 143 vs 140) is the one visible foot residual left next to T84's corner lumps (now a
-  continuous skirt).
+  anyone asks: pile peak 0.24 -> 0.30 or a softer outer fade, one still per change. Do not widen
+  w further.
+- The wedge shape residual (house ct spot's clipped lens at the f444 door step; level matches
+  the reference 143 vs 140) is the one visible foot residual left next to T84's corner lumps.
 
 ## Still open
 
-- **T86**: rider pose in S05/S14/S15 and things' places in S05/S07/S09/S14, frame by frame, with
-  the outside-measured numbers in tasks.md (commit 0347366 reworded it: his right arm goes up
-  behind his head at 503-507).
-- **T87**: the 2027 gate as cloth round two posts (flat board + 8 studs today), S15 cloud and far
-  crimson domes, lens .007 - full recipe in tasks.md (commit b27a1fc).
-- **T85**: the ground/track field-ndc question (gcoord A/B) and the ring-vs-ground field-factor
-  mismatch - unexplained; the ring's field now fades with T47W, the ground's does not.
+- **T86** (this session's [~], recipe above): rider pose S05/S14/S15 + things' places S05/S07/
+  S09/S14 + the S14 far track, frame by frame.
+- **T87**: the 2027 gate as cloth round two posts (flat board + 8 studs today), S15 cloud and
+  far crimson domes, lens .007 - full recipe in tasks.md (commit b27a1fc). Long task.
 - **T83**: the hard mauve rectangle on the snow at (45-85, 762-777) in S13 f455-463; PRE-EXISTING;
   find the caster and remove it without moving sits/touch/alike.
+- **T85**: the ground/track field-ndc question (gcoord A/B) and the ring-vs-ground field-factor
+  mismatch - unexplained; the ring's field now fades with T47W, the ground's does not.
 - **T22**: final review - README.md, credits, `render --samples 48 --side` from the last commit,
   every acceptance check of project.md, all shots and models looked at once more, then
-  goal_complete.
+  goal_complete. Needs every task [x].
 
 ## Carry-forward gotchas (still apply)
 
-- **s388: judge a foot/skirt look with MEASURED heights, not eyes at 3x - six look passes flipped
-  both ways until the reference band was measured in metres (0.041 at f444); out/t72/crop2.py (4x
-  side-by-side) and stacked sheets (out/t84/sbsNNN.png, ref top / remake bottom) are the judging
-  tools; a 3x compare sheet hides a 4 px band.**
-- **s388: attribute a blob with a temporary CODE gate + raycast before resizing anything: the
-  f444 side "wings" were the RING's bank/decal plus the side chain's receding end, not the corner
-  mounds (out/t84-ray.js tags hits RING/HOUSE/OTHER); shrinking mounds for them would have been
-  wrong.**
+- **s389: the check `pose` gate reads reference/keys.json `pose` DIRECTLY (film.mjs ~501) and
+  compares the rendered deck - the task's POSE rows differ from keys.json; verify the pose line
+  empirically before trusting the rest of T86 (see First step).**
+- **s389: trackLinear returns 1 OUTSIDE its key range (`if (t < keys[0][0] || t > keys[n-1][0])
+  return 1`) - every scale track must span the whole shot (0 key at the first frame where the
+  thing is hidden, and a tail key at the shot's last frame) or the thing pops in at scale 1.**
+- **s389: scripts/make-t49-data.mjs / make-t15m-data.mjs REGENERATE src/pose.js / src/riderdata.js
+  from keys.json - they wipe hand-typed rows; carry the T86 rows as overrides in them.**
+- **s389: thingH values measured (gift .7363, snowman 1.2335, bauble .8817, stocking .7852, bell
+  .8432, wreath 1.0693, beanie .8377, house .7987); the sink block preserves the visible height
+  (s*thingH), so scale = H/thingH is exact for "stands that high above the snow".**
+- **s389: keys.json `hands` is what the hands gate measures (S15 504/507 right hand = None, S05
+  126/134 right = None, S14 464 left = None); the task's extra hand pixels there are ungated -
+  the behind mark is safe to type.**
+- **s388: judge a foot/skirt look with MEASURED heights, not eyes at 3x; out/t72/crop2.py (4x
+  side-by-side) and stacked sheets are the judging tools; a 3x compare sheet hides a 4 px band.**
+- **s388: attribute a blob with a temporary CODE gate + raycast before resizing anything.**
 - **s388: out/t84-sits.js prints the sits ratio AND the mesh owning the lowest vertex at
-  450/454/455/459 in one eval - use it before and after any foot-geometry change (the gate reads
-  min world y over sampled visible vertices; sunk geometry counts, place/size clamp at y 0).**
-- **s388: at grazing elevation (sine 0.29-0.32) white skirt + steps + ring bank + ground all
-  blend into one white; the original's separation comes from soft shading gradients, so a height
-  fix cannot win there - see the T84 residual.**
+  450/454/455/459 in one eval - use it before and after any foot-geometry change.**
+- **s388: at grazing elevation white skirt + steps + ring bank + ground all blend into one white.**
 - **s387: a task whose work is DONE and committed but whose box is `[ ]` is still "the first [ ]
-  task" - verify its Done-when on CURRENT code (fresh stills + check) and tick it; do not invent
-  new work for it.**
-- **s386: before bisecting a shader gate with markers, MEASURE its input in JS first - the s384/
-  s385 "broken gate" hunt cost two sessions chasing a miscalculated expectation (elevation sine
-  0.93 vs true 0.391; the camera's horizontal distance was forgotten). out/t47-rawy.js prints
-  per-ring-vertex elevation sines for any frame list in one eval.**
-- **s386: out/t47-sim/sim.mjs runs the real scene.js OBC + the ring wrapper sliced out of main.js
-  against the real r187 chunks with a canvas stub and a "three" loader hook - use it to verify any
-  OBC string patch without Chrome (register("./loader.mjs") for the bare specifier).**
+  task" - verify its Done-when on CURRENT code and tick it; do not invent new work for it.**
+- **s386: before bisecting a shader gate with markers, MEASURE its input in JS first.**
+- **s386: out/t47-sim/sim.mjs runs the real scene.js OBC + the ring wrapper against the real r187
+  chunks with a canvas stub and a "three" loader hook - use it to verify any OBC string patch
+  without Chrome.**
 - **s386: a flat skirt decal gated on at a grazing camera reads as a white wing; gate bands must
-  be checked at EVERY frame of the shot, not only the frame that motivated them (f454 0.29-0.32
-  vs f444 0.37-0.39).**
-- **s385: r187's color_fragment chunk is `#if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
-  diffuseColor *= vColor; #endif` and is resolved AFTER onBeforeCompile - patch the
-  `#include <color_fragment>` NAME with the body expanded; a replace on the chunk BODY never
-  matches (that is what made the s384 wrapper inert).**
-- **s385: r187 calls onBeforeCompile(parameters) where parameters.fragmentShader/vertexShader are
-  the unresolved shader strings; the program cache key is computed BEFORE that call and
-  acquireProgram caches in a GLOBAL programsMap under it - two materials with identical parameters
-  share one program and the first compile wins; customProgramCacheKey differentiates (ringMat
-  now carries "t47ring").**
-- **s385: to prove a fragment patch reaches the draw, mix to vec3(3,0,0) with factor 1.0 and scan
-  the still for pure red (g<45, b<45, r>100); crimson/brown need the tight mask. Canvas drawImage
-  readback in eval returns [0,0,0] - use stills, not eval pixels.**
-- **s384: `--query noring=1` hides EVERY lips group (applyShot reads location.search) - the clean
-  way to attribute ring pixels without code edits. (s388 used the same trick in reverse with a
-  `nomound` search flag in house.js, since removed.)**
-- **s384: the ring's uv is the thing's LOCAL frame (pos/800), so every ring samples one 7x7 corner
-  texel of the 256 normal map (repeat 70): a real latent quirk, PROVEN not the cause of the S12
-  grey (maps off changed nothing); maps stay on.**
-- **s383: patching src with python/sed replacements once left a dangling tail
-  (`}; plain material`) -> SyntaxError before any render ("The page has errors and never set
-  window.__film.ready"); after every debug edit, read the patched region back.**
-- **s382: compare's banner2027 box is NOT the whole visible-mesh projection of objects.banner2027;
-  trust compare/check for the gate, use the probe only for RELATIVE deltas (two probes, Jacobian).**
+  be checked at EVERY frame of the shot.**
+- **s385: r187's color_fragment chunk resolves AFTER onBeforeCompile - patch the `#include
+  <color_fragment>` NAME with the body expanded; two materials with identical parameters share
+  one program (customProgramCacheKey differentiates).**
+- **s385: to prove a fragment patch reaches the draw, mix to vec3(3,0,0) and scan the still for
+  pure red; Canvas drawImage readback in eval returns [0,0,0] - use stills, not eval pixels.**
+- **s384: `--query noring=1` hides EVERY lips group; the clean way to attribute ring pixels.**
+- **s384: the ring's uv is the thing's LOCAL frame (pos/800) - a real latent quirk, PROVEN not
+  the cause of the S12 grey; maps stay on.**
+- **s383: patching src with python/sed replacements once left a dangling tail -> SyntaxError
+  before any render; after every debug edit, read the patched region back.**
+- **s382: compare's banner2027 box is NOT the whole visible-mesh projection; trust compare/check
+  for the gate, use the probe only for RELATIVE deltas.**
 - **s381: a pose/occlusion flag read on a compare sheet (0.625 scale) can be false - verify on a
   full-res still or an eval projection.**
-- **s380: the gold env mirror patches r187 by replacing the exact fragment string
-  `vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;` in meshphysical;
-  varyings go in at `#include <common>` and `#include <fog_vertex>`; a raw texture2D() on an
-  SRGB-tagged CanvasTexture is hardware-decoded (WebGL2), so linear values come out.**
-- **s380: bell boxes are measured with the eval projection snippet (traverse visible meshes,
-  project every 7th vertex, px = (ndc*.5+.5)*720/1280); `compare` only prints a %.**
-- **s379: the remake's clouds read sparser/patchier than the original's dense plumes at f150 f246
-  f291 f294 f332 - the spray gate's budget owns it; do not raise cloud gains without re-running
-  check. The spray gate counts 20 px cells below horizon+45 where the remake is > 4 L brighter than
-  the original (outside the thing boxes); S15 authored powder owns frames 512/514.**
-- **s379: attribute a suspicious blob with a temporary CODE edit + `still` (e.g. group.visible =
-  false), never an in-page toggle.**
-- **s378: THREE.MultiplyBlending requires material.premultipliedAlpha = true in r187 (a
-  console.error otherwise - zero errors is a hard rule).**
-- **s378: a strip's 73 samples sit ~4 px apart on the long windows; any per-sample noise of a
-  period under ~8 px aliases into a sawtooth on a shader edge - low-pass it (1-2-1 pass) or
-  stretch it.**
-- **s378: eval's canvas drawImage reads a STALE buffer within one task; to bisect "what draws
-  this pixel", use a temporary CODE edit plus `still`, or stash/unstash - never in-page toggles.**
+- **s380: the gold env mirror patches r187 by replacing the exact fragment string in
+  meshphysical; a raw texture2D() on an SRGB-tagged CanvasTexture is hardware-decoded.**
+- **s380: bell boxes are measured with the eval projection snippet; `compare` only prints a %.**
+- **s379: the remake's clouds read sparser than the original's - the spray gate's budget owns it;
+  do not raise cloud gains without re-running check.**
+- **s379: attribute a suspicious blob with a temporary CODE edit + `still`, never an in-page
+  toggle.**
+- **s378: THREE.MultiplyBlending requires material.premultipliedAlpha = true in r187.**
+- **s378: a strip's 73 samples sit ~4 px apart on the long windows; low-pass per-sample noise of
+  period under ~8 px.**
 - **s378: the f458 rectangle (45-85, 762-777) is pre-existing geometry (T83); do not blame the
-  furrows for it and do not "fix" it inside furrows.js.**
-- **s377: re-render shots/still/NNNN.jpg after ANY code change before cropping with cmp79.py -
-  stale stills made healthy clouds look absent for a whole sub-session.**
-- **s376: clouds.js scratch regions are BASE = [0, 3000, 6000] per class in ONE set of Float32Arrays.**
-- **s376: the cloud point sizes are PIXELS and the colours go into the linear scene buffer as-is
-  (hex via THREE.Color = sRGB->linear, then x1.3 for the hex lights); compose() applies exposure
-  + ACES + sRGB afterwards. No lighting, no fog on the cloud material.**
-- **s376: a puff's ray ALWAYS stops at its snow hit (y .015) when the ray runs down into the snow.**
-- **s375: the GLSL in src/scene.js (and clouds.js, furrows.js, bell.js onBeforeCompile strings)
-  lives inside JS strings - a backtick anywhere in a shader comment terminates the template and
-  the page dies with a SyntaxError before any render.**
-- **s375: the board-shade line fade in src/scene.js uLineOn uses the TRUE distance `best` to the
-  nearest of the 16 points (not the perpendicular bestD); do not revert - that is the string fault.**
-- **s374: scripts/solve-snow.mjs is FAST (~61 s) - run it in the foreground as the LAST step of
-  any snow-skin/oval change.**
+  furrows for it.**
+- **s377: re-render shots/still/NNNN.jpg after ANY code change before cropping with cmp79.py.**
+- **s376: clouds.js scratch regions are BASE = [0, 3000, 6000] per class in ONE set of
+  Float32Arrays; cloud point sizes are PIXELS; colours go into the linear scene buffer as-is.**
+- **s375: the GLSL in src/scene.js (and clouds.js, furrows.js, bell.js) lives inside JS strings -
+  a backtick anywhere in a shader comment terminates the template and the page dies.**
+- **s374: scripts/solve-snow.mjs is FAST (~61 s) - run it as the LAST step of any snow-skin/oval
+  change.**
 - **s373: T78 ovals are written at the END of applyShot and ONLY for shots in T78_OVALS.**
 - **s372: roundedBox(w,h,d,r,bev) = ExtrudeGeometry whose bevel grows the shape plane: solid is
-  (w+2bev, h+2bev, d). ExtrudeGeometry bevelSize grows the slab OUTWARD.**
+  (w+2bev, h+2bev, d).**
 - **s372: the S15 keys cloth dots sample our wide silver strap torus - per-shot S15 keys-dot
   medians are meaningless; use blue-filter region medians.**
-- **s366: objects.beanie (and every thing group) carries a HIDDEN map-model subtree with
-  MeshBasicMaterial meshes at absurd coordinates - any traverse probe must filter .visible along
-  the parent chain and skip Sprites. (s388's skirt probe hit exactly that: a 117-vertex sphere at
-  y 58 scale 9; filter or you will read it as a vertex.)**
+- **s366: objects.<thing> carries a HIDDEN map-model subtree with MeshBasicMaterial meshes at
+  absurd coordinates - any traverse probe must filter .visible along the parent chain and skip
+  Sprites.**
 - **withLabel(group, mesh) RE-PARENTS the mesh into group - pass the group that must keep it.**
 - **s360: the map-things child reset re-shows every direct child of every object from its init
   visibility; any new near/far variant pair must set userData.nearFar on both.**
@@ -179,13 +253,14 @@ the same way; do not "fix" them by shrinking the side chains.
   block at the end of applyShot enlarges by 1/(1-share) about the base and lowers by
   (k-1)*thingH*s.**
 - **s354: `seek(t)` takes SECONDS at FPS=30 - frame N is t = N/30.**
-- **s352: trouser cut is a BODY-SPACE shader discard; updateTrouserCut runs after the rider is placed.**
+- **s352: trouser cut is a BODY-SPACE shader discard; updateTrouserCut runs after the rider is
+  placed.**
 - **s344: wreath tube RADIUS 8.6 = TorusGeometry TUBE radius. paint() applies bg() itself.**
 - **Under the warm sun (R/G ~1.39) albedos with G/R below ~1.4 render red-brown; needles GREEN.**
 - **shadefill: every standard material under a root gets emissive fill + albedo cut; fillT 0 kills
   fill; userData.nofill skips; noCut keeps the full albedo; materials that already have emissive
   are SKIPPED entirely. A mapped material's fill colour is frozen at init from the first map.
-  clone() may NOT carry userData (moundMat sets nofill explicitly); ringMat has no nofill tag.**
+  clone() may NOT carry userData; ringMat has no nofill tag.**
 - **The `stay` gate: visible mesh > 0.8 m that appears/disappears/jumps > 1 m mid-shot in frame
   is a miss (cap 2).**
 - **withLabel halo is sized from the mesh boundingBox; the labels gate projects userData.label
@@ -193,8 +268,7 @@ the same way; do not "fix" them by shrinking the side chains.
 - **Bisect trick that works (s362): Object.defineProperty(obj, "visible", {get:()=>false,
   set:()=>{}}) survives applyShot's per-frame visibility resets; re-seek inside the same eval.**
 - **s363: `sits` measures -a/(b-a) of ALL visible vertices; place/size boxes clamp v.y at 0 for
-  the eight close things (NOT the wreath). calibrate px/m before converting a px box error to
-  model units.**
+  the eight close things (NOT the wreath). calibrate px/m before converting a px box error.**
 - **s363: `compare` and `still` take f-PREFIXED frames; `still` writes shots/still/NNNN.jpg. The
   compare sheet file is moments-<zoom>-1.jpg and OVERWRITTEN by the next compare; `compare Sxx`
   writes shots/compare/Sxx-1..3.jpg.**
@@ -207,92 +281,65 @@ the same way; do not "fix" them by shrinking the side chains.
 - **s367: `Vector3.applyMatrix4` DIVIDES by w - go world -> matrixWorldInverse -> projectionMatrix
   for NDC. applyShot REWRITES contact.boardLine every seek - judge by stills, not canvas copies.**
 - **s367: a 6 px shader feature is invisible in 360x640 JPEG sheets - debug renders must be
-  cropped FULL RES (out/t79/cmp79.py, or NEAREST 6-7x) before judging.**
+  cropped FULL RES before judging.**
 - **s366: the gates swap rider materials for single ink ones mid-seek - any code reading a rider
   mesh's material must tolerate a non-array. The board mesh is a Material ARRAY [paint, wall].**
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
 - **out/t84-sits.js** - eval: sits ratio + lowest-vertex owner at 450/454/455/459 in one run.
-- **out/t84-ray.js / out/t84-ray454.js** - eval raycast tagging first visible hit RING/HOUSE/
-  OTHER at given pixels (f444 / f454); the attribution that settled the wings.
-- **out/t84/sbsNNN.png, h444-NNN.png, remNNN-foot.png, refNNN-foot.png, spikeL/R.png** - stacked
-  ref-top/remake-bottom sheets and 6x crops of the f444/f454/f455 foot.
+- **out/t84-ray.js / out/t84-ray454.js** - eval raycast tagging first visible hit at given pixels.
+- **out/t84/sbsNNN.png, h444-NNN.png, remNNN-foot.png, refNNN-foot.png** - stacked and 6x crops
+  of the house foot.
 - **out/t72/crop2.py** - 4x side-by-side crop (original LEFT / remake RIGHT): `python3
   out/t72/crop2.py <frame> <x0> <y0> <x1> <y1> <tag>` -> out/t72/v-<frame>-<tag>.png. Keep crops
   <= ~160x75 px so the read tool shows them at full size.
-- **out/t72/crop4x.py** - the old tall L/R window sheets (too tall to judge through the read tool).
-- **out/t47-sim/sim.mjs + loader.mjs** - offline OBC string verification (no Chrome): runs the
-  real scene.js ground OBC + the ring wrapper sliced verbatim from main.js on the real r187
-  chunks; prints the patched vertex/fragment regions and counts. Needs the canvas stub + loader.
-- **out/t47-rawy.js** - eval: per-ring-vertex raw elevation sines (min/med/max) for a frame list;
-  the gate-threshold table.
-- **out/t47-gateprobe.js** - eval: camera position, lips transform, nearest ring vertex to a
-  pixel with its true gate value (the probe that exposed the 0.93 miscalculation).
-- **out/t47-ray3.js** - eval raycast: first visible mesh hit at pixels (uuid + geometry type),
-  distinguishes ring vs ground vs house at a pixel.
-- **out/t47-foot.py** - `HB=x1,y1,x2,y2 python3 out/t47-foot.py <frame> <zoom>`: 7x crop of the
-  house foot, remake top / reference bottom -> out/t47-foot-<frame>.png.
-- **out/t47-housebox.js** - eval projecting the house group's visible meshes to a screen box at
-  --t; boxes at f435/f444/f454: [189,589,280,689] / [230,558,365,708] / [261,523,462,735]; the
-  foot crops use HB 187,626,300,706 / 228,645,385,725 / 259,672,482,752 at zoom 7/7/6. NOTE s388:
-  at f454/f455 the remake's foot sits ~10-20 px off the reference's window - crop a TALLER window
-  (y 620-780) or the remake's foot falls out of the crop.
-- **out/t47-px.py** - prints RGB of 10 fixed pixels from any still(s).
-- **out/t47-s385-444-noring.jpg** - f444 with the lips hidden (the (260,702) 202 reference).
-- **out/t47-s385-060-before.jpg / -285-before.jpg** - pre-gate-fix low/other stills; the
-  bit-identity check for "low cameras untouched".
-- **out/t47-wide-444.png, out/t47-nospot-444.png** - 3x/5x remake-vs-reference crops of the foot.
-- **out/t79/cmp79.py** - 3x NEAREST crop-compare: `python3 out/t79/cmp79.py <frame> <x> <y> <w> <h>`
-  writes out/t79/c79-<frame>.png (original left / remake right). ONE file per frame. RE-RENDER
-  THE STILL FIRST.
-- **out/t79/lab.py** - Lab L/A/B of boxes in reference vs still. **out/t78/cropsnow.py** - snow crops.
+- **out/t47-sim/sim.mjs + loader.mjs** - offline OBC string verification (no Chrome).
+- **out/t47-rawy.js, out/t47-gateprobe.js, out/t47-ray3.js, out/t47-foot.py, out/t47-housebox.js,
+  out/t47-px.py** - the T47 ring/foot probe set (see s386-s388 notes above).
+- **out/t79/cmp79.py** - 3x NEAREST crop-compare (original left / remake right); RE-RENDER THE
+  STILL FIRST. **out/t79/lab.py** - Lab L/A/B of boxes. **out/t78/cropsnow.py** - snow crops.
 - Probe recipe: `node tools/film.mjs eval "<js>" --t T` (t is SECONDS at FPS=30; the js must be
-  ONE word - `(() => { ... })()`; async IIFE works); remember the stale-buffer trap for pixel reads
-  (s378). window.__dbg is ONLY an error array now - the old {scene,camera,THREE} handle is gone;
-  walk `F.objects.house` parents for the scene and `await import("three")` for the classes.
+  ONE word - `(() => { ... })()`; async IIFE works); remember the stale-buffer trap for pixel
+  reads (s378). window.__dbg is ONLY an error array; walk `F.objects.house` parents for the
+  scene and `await import("three")` for the classes.
 - `still fN --samples N [--query "a=1&b=2"]` (shots/still/NNNN.jpg, 720x1280); `compare Sxx` /
-  `compare fN fM --boxes`; `object <name>`; `check` authoritative ~2 min, timeout 400, write
+  `compare fN fM --boxes`; `object <name>`; `check` authoritative ~2 min, timeout 300, write
   out/check-*.log. Reference crops: reference/frames/NNN.jpg (THREE digits).
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - reference/keys.json is ONE huge line - use python json. shots/ and reference/frames/ NOT in git.
 
 ## Residuals accepted, not tasks
 
+- s389: T86 nothing typed yet - no new residuals; the pose-gate risk is the open question.
 - s388: T84 - the grazing f454/f455 foot blends white-on-white (see T84 residual above); the f444
   skirt band reads a shade brighter/lobed-er than the original's soft band at 4x; the door-step
   grey wedge is the ct spot (s386); the side-chain end bumps at the wall edges are the lean's
   lifted back (see T84 residual).
-- s387: T72 re-verified at 4x and re-logged: the map trees' bodies read as regular rows of
-  discrete lobes with crease lines where the original's lumps fuse softer; the rim fringe green is
-  a shade more saturated than the original's dark olive; a tree can carry one brighter gold-ish
-  glint - all T69/T71 lobe-lineage residuals, NOT T72's tops/fringe. Do not re-open T71/T69 for them.
-- s386: the f444 door-step wedge is the ct spot's clipped lens shape (level matches the reference
-  step 143 vs 140; shape differs at 7x only); the f435/f454 skirt is a shade thinner/
-  harder-edged than the reference's soft band; the f454 gate is OFF so its skirt is the raised
-  bank's band, not the decal profile.
-- s385: none new beyond the open tasks (the ring skirt profile is in and gated correctly now).
-- s384: (superseded - the wrapper is live and gated).
-- s383: cotton blobs at the house wall corners are T84 (now fixed by the continuous skirt).
-- s382: S16 f531 right post + gold ball peek at the frame edge (worst cell 22.2 at x680 y760)
-  where the original's posts sit just outside; S14 tree band at the top 476-481 (fix C accept);
-  the S12/S13 house cream walls + white lattice roof (T82); S12 merged tree-shade region;
-  map things ~15% small/high on the S16 climb leg.
+- s387: T72 re-verified at 4x: the map trees' bodies read as regular rows of discrete lobes with
+  crease lines where the original's lumps fuse softer; the rim fringe green is a shade more
+  saturated than the original's dark olive; a tree can carry one brighter gold-ish glint - all
+  T69/T71/T72 lobe-lineage residuals. Do not re-open T71/T69 for them.
+- s386: the f444 door-step wedge is the ct spot's clipped lens shape; the f435/f454 skirt is a
+  shade thinner/harder-edged than the reference's soft band; the f454 gate is OFF so its skirt is
+  the raised bank's band, not the decal profile.
+- s382: S16 f531 right post + gold ball peek at the frame edge (worst cell 22.2 at x680 y760);
+  S14 tree band at the top 476-481 (fix C accept); the S12/S13 house cream walls + white lattice
+  roof (T82); S12 merged tree-shade region; map things ~15% small/high on the S16 climb leg.
 - s381: S14 bauble text side at 483; S14 tree row denser than the original's at 464-471; S15 f525
   digits-zone colour 7.8; S16 f528 things ~15% small/high and one wide groove vs two ruts; S17
   left tree column sparser at 560 and names a shade brighter.
 - s380: bell gold one step lighter/more saturated yellow than the original's deeper copper-gold,
-  with soft (not crisp) reflection bands; bow loops a shade angular; tails narrower than the
-  original's; name text proportionally larger; f291's name unlit where the original's is lit
-  (pre-existing lit window); no embossed little-bell row (task removed it); the red streak on the
-  right is the intended env-patch reflection.
+  with soft reflection bands; bow loops a shade angular; tails narrower; name text proportionally
+  larger; f291's name unlit where the original's is lit (pre-existing lit window); no embossed
+  little-bell row; the red streak on the right is the intended env-patch reflection.
 - s380: stocking cuff whiter/stucco-coarser than the original's soft pink fleece, hard grey right
   side; f189 framing residual (pre-existing, gates PASS).
-- s380: wreath band end tabs blockier than the original's notched flags, band a shade higher/wider;
-  f327 lit halo stronger (pre-existing T14b); needles feathery-darker (pre-existing).
+- s380: wreath band end tabs blockier than the original's notched flags, band a shade higher/
+  wider; f327 lit halo stronger (pre-existing T14b); needles feathery-darker (pre-existing).
 - s380: far bell one step lighter, knob lacks the dark copper core, rim copper a touch orange.
-- s379: clouds sparser/patchier than the original at f150 f246 f291 f294 f332 (spray gate budget);
-  the f110 dark smudge is a cloud shade puff; f338 furrow band tighter, f357 top smoother.
+- s379: clouds sparser/patchier than the original at f150 f246 f291 f294 f332 (spray gate
+  budget); the f110 dark smudge is a cloud shade puff; f338 furrow band tighter, f357 top smoother.
 - s378: furrow bands a touch bumpier/grainier at 3x on f172 f348 (DoF look call); the f458 hard
   mauve rectangle is T83.
 - s377: f285/f328 clouds weaker (budget); the two hard white dots at f66 are snow.js flakes.
