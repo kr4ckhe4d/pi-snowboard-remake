@@ -56,11 +56,18 @@ const DISC_FRAG = `
 uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uR; varying vec2 vUv;
 void main() {
   vec2 p = vUv / uTexel;
-  float mA = smoothstep(294.0, 302.0, p.x) * (1.0 - smoothstep(379.0, 387.0, p.x))
-           * smoothstep(1063.0, 1071.0, p.y) * (1.0 - smoothstep(1075.0, 1083.0, p.y));
-  float mB = smoothstep(294.0, 302.0, p.x) * (1.0 - smoothstep(379.0, 387.0, p.x))
-           * smoothstep(135.5, 143.5, p.y) * (1.0 - smoothstep(147.5, 155.5, p.y));
-  float R = uR * (1.0 - 0.6667 * min(1.0, mA + mB));
+  // T94: the zones count y from the TOP of the picture while vUv counts from the BOTTOM, so
+  // they were converted here (y_bottom = 1280 - y_top); the edges are soft over 4 px and the
+  // radius inside is .22 of the outside. 2027 cloth x 289-390 y_top 1059-1084 with its posts
+  // (14 px round x 297.5 and x 382) down to y_top 1100; 2026 cloth y_top 131-158, posts to 172
+  float mx = smoothstep(289.0, 293.0, p.x) * (1.0 - smoothstep(386.0, 390.0, p.x));
+  float px1 = smoothstep(290.5, 294.5, p.x) * (1.0 - smoothstep(300.5, 304.5, p.x));
+  float px2 = smoothstep(375.0, 379.0, p.x) * (1.0 - smoothstep(385.0, 389.0, p.x));
+  float mA = mx * smoothstep(196.0, 200.0, p.y) * (1.0 - smoothstep(217.0, 221.0, p.y))
+           + (px1 + px2) * smoothstep(180.0, 184.0, p.y) * (1.0 - smoothstep(217.0, 221.0, p.y));
+  float mB = mx * smoothstep(1122.0, 1126.0, p.y) * (1.0 - smoothstep(1145.0, 1149.0, p.y))
+           + (px1 + px2) * smoothstep(1108.0, 1112.0, p.y) * (1.0 - smoothstep(1145.0, 1149.0, p.y));
+  float R = uR * (1.0 - 0.78 * min(1.0, mA + mB));
   vec3 c = vec3(0.0);
   for (int i = 0; i < 160; i++) {
     float fi = float(i);
@@ -291,5 +298,7 @@ export function makeFilm(renderer, scene, camera, { sun, sky, getFocus }) {
     pass(compMat, null);
   }
 
-  return { jitter, lens, begin, draw, compose, compMat, brightMat };
+  // T94: the half-float average (pre-bloom) is exposed for the white-ball probe: no pixel of
+  // scene 12 may rise above 12 in it at 12 samples
+  return { jitter, lens, begin, draw, compose, compMat, brightMat, accum, W, H };
 }

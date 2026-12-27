@@ -1334,7 +1334,8 @@ const BUILD = {
   banner2026: () => {
     const m = gateModel(2026, {
       y0: 18, hw0: 43, y1: 33.5, hw1: 45.5, postX0: 40.5, postX1: 44.3, postR: 1.5, ballR: 2.2, ballX: 43.7,
-      ...SMALL_COLS, digit: [232, 160, 158],
+      // T94: the small gates' digits are pale pink in the original, not gold
+      ...SMALL_COLS, digit: [238, 190, 192],
     });
     m.big = bigGateModel(BIG2026);
     return m;
@@ -1342,7 +1343,7 @@ const BUILD = {
   banner2027: () => {
     const m = gateModel(2027, {
       y0: 17, hw0: 41, y1: 34.2, hw1: 45.6, postX0: 39.2, postX1: 44.4, postR: 1.9, ballR: 2.7, ballX: 43.8,
-      ...SMALL_COLS, digit: [226, 168, 118],
+      ...SMALL_COLS, digit: [238, 190, 190],
     });
     m.big = bigGateModel(BIG2027);
     return m;

@@ -55,8 +55,10 @@ const DOTS = [[480, 591, 6.3], [645.5, 630.5, 7.3]];
 const SUB = { text: "New year. New peaks.", box: [173, 679, 543, 714], color: "#1f6848" };
 // the white glow behind both: strength .96 x exp(-((x-352)/318)^4) x exp(-((y-640)/72)^2)
 const GLOW = { box: [10, 500, 700, 764], color: [241, 236, 237], cx: 352, cy: 640, sx: 318, sy: 72 };
-// opacity by frame, linear between the keys
-const RAMP_GREET = [[635.5, 0], [636, 0.12], [637, 0.35], [638, 0.58], [639, 0.62], [641, 0.8], [643, 1]];
+// opacity by frame, linear between the keys (T94: the letters come in pinker and a little
+// later - 0 until f635.2)
+const RAMP_GREET = [[635.2, 0], [636, 0.11], [637, 0.36], [638, 0.57], [639, 0.62], [640, 0.64],
+  [641, 0.81], [642, 0.955], [643, 1]];
 const RAMP_SUB = [[635.5, 0], [637, 0.2], [638, 0.35], [639, 0.35], [641, 0.5], [643, 0.8], [645, 1]];
 const RAMP_GLOW = [[636, 0], [638, 0.4], [639, 0.47], [641, 0.8], [643, 1]];
 
@@ -299,6 +301,10 @@ export function makeGreeting() {
     const vis = tf >= RAMP_GLOW[0][0];
     group.visible = vis;
     if (!vis) return;
+    // T94: while the letters come in their blue is stronger: the linear colour times
+    // (1.12, 1, b) with b = 3.0 until f640, then 3.0 - 1.88 ((f - 640)/10)^.45, 1.12 from f650
+    const bb = tf <= 640 ? 3.0 : Math.max(1.12, 3.0 - 1.88 * Math.pow((tf - 640) / 10, 0.45));
+    planes.greet.material.color.setRGB(1.12, 1.0, bb);
     planes.glow.material.opacity = ramp(RAMP_GLOW, tf);
     planes.greet.material.opacity = ramp(RAMP_GREET, tf);
     planes.sub.material.opacity = ramp(RAMP_SUB, tf);

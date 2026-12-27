@@ -1008,16 +1008,24 @@ let trackBand = null;
     float mask = clamp(1.0 - abs(fc) / 2.833, 0.0, 1.0);
     // T42: the moving end fades out over the last 0.25 of the curve (vEnd from updateTrackBand):
     // vColor is divided out and mixed back in, so the end cap never reads as a bright stick
-    float ef = vEnd;
+    // T94: the band's moving end collapses its tail rows onto one place; the zero-area
+    // triangles make the card interpolate the varyings BEYOND their corners and one pixel of
+    // one sample flashed as a white ball. Every value that comes in from the corners is
+    // limited before it is used: the end fade 0 to 1, the strength 0 to 1, the vertex colour
+    // .05 to 1.2 wherever it multiplies or divides, the share of the division 0 to 1 and the
+    // whole factor that multiplies the colour not below 0
+    float ef = clamp(vEnd, 0.0, 1.0);
+    float vs = clamp(vStr, 0.0, 1.0);
     // T42 s267: far away the twelve columns squeeze into a few pixels and the groove's dark
     // columns read as one dark stripe; the original's far track is a faint white crumbly ridge,
     // so the darkening fades out with distance from the shot camera (the crumbs stay: they are
     // the ridge). Near the board the groove keeps its full strength
     float fadeDark = clamp((60.0 - distance(vWPos, cameraPosition)) / 35.0, 0.0, 1.0);
-    vec3 snow = diffuseColor.rgb / max(vColor.rgb, vec3(0.05));
-    vec3 vc = mix(vec3(1.0), vColor.rgb, ef * fadeDark);
+    vec3 vc0 = clamp(vColor.rgb, vec3(0.05), vec3(1.2));
+    vec3 snow = clamp(diffuseColor.rgb / vc0, vec3(0.0), vec3(1.0));
+    vec3 vc = mix(vec3(1.0), vc0, ef * fadeDark);
     diffuseColor.rgb = snow * vc;
-    diffuseColor.rgb *= 1.0 + vStr * ef * c * mask;
+    diffuseColor.rgb *= max(0.0, 1.0 + vs * ef * c * mask);
   }`);
   };
   mat.vertexColors = true;

@@ -14,6 +14,7 @@ import * as THREE from "three";
 import { TRAIL_PX } from "./trailPath.js";
 import { makeRng } from "./rng.js";
 import { FONT_SANS } from "./text.js";
+import { T94_LIGHTS } from "./lightsdata.js";
 
 const W = 720, H = 1280;
 // the resting map camera (S17, and where S16 ends): pos/look/fov from src/shots/s17.js
@@ -728,12 +729,13 @@ const STRING_GROUPS = [
 ];
 const STR_VERT = `
 attribute float aFrom; attribute float aU; attribute float aSize;
-uniform float uFrame; uniform float uFocal; uniform float uK;
+uniform float uFrame; uniform float uFocal; uniform float uOut;
 varying float vA;
 void main() {
-  vA = smoothstep(aFrom - 0.5, aFrom + 1.5, uFrame);
+  // T94: the strings go out with 1 - k and no longer swell; the lens's points take over
+  vA = smoothstep(aFrom - 0.5, aFrom + 1.5, uFrame) * uOut;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  gl_PointSize = uFocal * aSize * (1.0 + 1.3 * uK * aU) / max(0.1, -mv.z);
+  gl_PointSize = uFocal * aSize / max(0.1, -mv.z);
   gl_Position = projectionMatrix * mv;
 }
 `;
@@ -775,12 +777,69 @@ function buildStringLights() {
   g.setAttribute("aSize", new THREE.Float32BufferAttribute(SZ, 1));
   const mat = new THREE.ShaderMaterial({
     vertexShader: STR_VERT, fragmentShader: STR_FRAG,
-    uniforms: { uFrame: { value: 0 }, uFocal: { value: 1719 }, uK: { value: 0 }, uColor: { value: new THREE.Color(1, 0.84, 0.80).multiplyScalar(3.0) } },
+    uniforms: { uFrame: { value: 0 }, uFocal: { value: 1719 }, uOut: { value: 1 }, uColor: { value: new THREE.Color(1, 0.84, 0.80).multiplyScalar(3.0) } },
     transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
   });
   const pts = new THREE.Points(g, mat);
   pts.frustumCulled = false;
   pts.renderOrder = 7;
+  return pts;
+}
+
+// T94: the lights of the trees at the end. Every light of the table is a point only 3 pixels
+// wide in the resting picture, standing on the snow under its pixel (x + .5, y + .5), drawn
+// over everything and added to what is behind; its light is the table's times 25 (the area of
+// the disc of radius 7.5 over the area of the point), so the defocus disc already in the film
+// spreads each into the original's golden disc of about 15 px. The points do NOT grow: the
+// strings and the sparks go out with 1 - k while the points come in with k; the ones the table
+// marks 1 (they only show in the blur) also carry a second factor from f636 to f640
+const TL_VERT = `
+attribute vec3 aCol; attribute float aFlag; attribute float aSize;
+uniform float uK; uniform float uK2; uniform float uFocal;
+varying vec3 vC; varying float vA;
+void main() {
+  vC = aCol;
+  vA = uK * mix(1.0, uK2, aFlag);
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  gl_PointSize = uFocal * aSize / max(0.1, -mv.z);
+  gl_Position = projectionMatrix * mv;
+}
+`;
+const TL_FRAG = `
+varying vec3 vC; varying float vA;
+void main() {
+  if (vA < 0.004) discard;
+  float r = length(gl_PointCoord - 0.5) * 2.0;
+  if (r > 1.0) discard;
+  gl_FragColor = vec4(vC * vA, 1.0);
+}
+`;
+
+function buildTreeLights() {
+  const cam = restCamera();
+  const focal = (H / 2) / Math.tan((CAM_FOV * Math.PI) / 360);
+  const P = [], C = [], F = [], SZ = [];
+  for (const [x, y, r, g, b, f] of T94_LIGHTS) {
+    const w = unprojectSnow(cam, x + 0.5, y + 0.5);
+    const dist = Math.hypot(w.x - CAM_POS[0], w.y - CAM_POS[1], w.z - CAM_POS[2]);
+    P.push(w.x, 0.06, w.z);
+    C.push(r * 25, g * 25, b * 25);
+    F.push(f);
+    SZ.push((3 * dist) / focal);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute("aCol", new THREE.Float32BufferAttribute(C, 3));
+  g.setAttribute("aFlag", new THREE.Float32BufferAttribute(F, 1));
+  g.setAttribute("aSize", new THREE.Float32BufferAttribute(SZ, 1));
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: TL_VERT, fragmentShader: TL_FRAG,
+    uniforms: { uK: { value: 0 }, uK2: { value: 0 }, uFocal: { value: 1719 } },
+    transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+  });
+  const pts = new THREE.Points(g, mat);
+  pts.frustumCulled = false;
+  pts.renderOrder = 8;
   return pts;
 }
 
@@ -984,7 +1043,8 @@ export function makeTrail() {
   const beads = buildBeads(gpath);
   const stars = buildStars();
   const strings = buildStringLights();
-  group.add(groove.strip, groove.copy, groove.crumbs, core, glow, wide, sparks, beads, stars, strings);
+  const treeLights = buildTreeLights();
+  group.add(groove.strip, groove.copy, groove.crumbs, core, glow, wide, sparks, beads, stars, strings, treeLights);
   group.visible = false;
   let labels = null;
   let crumbBuild = -1;
@@ -1013,6 +1073,10 @@ export function makeTrail() {
     // T55: k rises 0 to 1 over 634-640: the core cools, the glow dims, the beads rise, the
     // sparks and the string lights swell in the defocus
     const kb = Math.min(1, Math.max(0, (tf - 634) / 6));
+    // T94: k rises 0 at f634 to 1 at f638; the strings and the sparks go out with 1 - k and no
+    // longer swell, the lens's points come in with k (the flag-1 ones with a second factor to 640)
+    const k = Math.min(1, Math.max(0, (tf - 634) / 4));
+    const k2 = Math.min(1, Math.max(0, (tf - 636) / 4));
     for (const m of [core, glow, wide, beads]) {
       m.material.uniforms.uShare.value = share;
       m.material.uniforms.uEndZ.value = lightEnd;
@@ -1043,14 +1107,19 @@ export function makeTrail() {
     // ~0.4/255 mean - the original's sparse mid-distance grains (probe4 W1/W2 far comps n=7/3,
     // peak 235-236) stay under the base+18 probe threshold because they are limited by base
     // alpha/density, not this scalar; the far grains are accepted as a residual (handoff option)
-    sparks.material.uniforms.uBlurK.value.set(1 + 3.4 * kb, 1 + 2.4 * kb, 1 + 1.3 * kb);
-    sparks.material.uniforms.uOffK.value = 1 - 0.65 * kb;
-    sparks.material.uniforms.uSizeK.value = 1 - 0.25 * kb;
-    sparks.material.uniforms.uGain.value = 1 - 0.25 * kb;
-    sparks.material.uniforms.uSoftK.value = 0.5 * kb;
+    // T94: the sparks go out with 1 - k and no longer swell or lift; their blur levers stay at
+    // the resting values (the points carry the look from f638 on)
+    sparks.material.uniforms.uBlurK.value.set(1, 1, 1);
+    sparks.material.uniforms.uOffK.value = 1;
+    sparks.material.uniforms.uSizeK.value = 1;
+    sparks.material.uniforms.uGain.value = 1 - k;
+    sparks.material.uniforms.uSoftK.value = 0;
     strings.material.uniforms.uFrame.value = tf;
     strings.material.uniforms.uFocal.value = focal;
-    strings.material.uniforms.uK.value = kb;
+    strings.material.uniforms.uOut.value = 1 - k;
+    treeLights.material.uniforms.uK.value = k;
+    treeLights.material.uniforms.uK2.value = k2;
+    treeLights.material.uniforms.uFocal.value = focal;
     stars.material.uniforms.uFrame.value = tf;
     stars.material.uniforms.uFocal.value = focal;
     if (!labels) {

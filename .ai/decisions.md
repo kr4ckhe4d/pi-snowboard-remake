@@ -8164,3 +8164,24 @@ original's sun-lit ball, colour gate 7.1 passes.
 - check 69/69 exit 0 (out/check-s424-final.log); sheets out/t92-O1/O2/O3 (f32-f49 half-size
   stacks) and out/t92-P-glitter.png (1x crops) looked at: the glitter reads as the original's fine
   warm sparkle, shade band clean, sun/trees/shadows/patch untouched.
+
+## s425 (T94 partial)
+- T94 item 1: the white balls reproduce on THIS card (one pixel per frame, 21-1364 pre-bloom at
+  12 samples, f395-453); the corner clamps in the T42 band fragment (main.js) remove them all
+  (max 3.5). The clamp list is the task's own: vEnd 0-1, vStr 0-1, vColor .05-1.2 at multiply and
+  divide, the division's share 0-1, the colour factor >= 0. snow = diffuse/clamp(vColor) stays a
+  no-op in normal operation because the ground albedo is ~0.9 < 1.
+- T94 item 2: "the sparks round the path" read as buildSparks only - the beads (on the line) and
+  the three ribbons keep their T64/T55 kb behaviour; the task names only strings and sparks.
+  The sparks' blur levers (uBlurK/uOffK/uSizeK/uSoftK) freeze at their resting values and
+  uGain = 1-k; the strings lose the (1 + 1.3 uK aU) swell and carry uOut = 1-k.
+- T94 item 2: the lights list's flag-0 lights sit exactly on the 79 string points (+2 px y), so
+  the crossfade strings-out/points-in is 1:1; flag-1 (115 lights) get k * k2 (k2 = 0 at f636 to 1
+  at f640). k = (tf-634)/4 per the task (the ribbons' kb stays (tf-634)/6).
+- T94 item 4: the DISC zone y's were converted with y_bottom = 1280 - y_top (the task's numbers
+  are from the TOP); posts and cloth are separate rects per gate (4 px soft edges), inside radius
+  .22 of outside (the old .3367 factor is gone).
+- T94 item 6: only the f543-on GATES stand-ins change (offsets -.545/+.428 and -.700/+.553,
+  radius .034); GATES_EARLY (f526-542, the standing gates) keeps its own places and .027.
+- T94 item 5: the pale-pink digits went into the SMALL gate models (BUILD banner2026/2027 digit
+  colour); the standing gates' BIG2026 face colours were already pink and stay.

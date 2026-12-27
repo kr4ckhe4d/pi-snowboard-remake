@@ -41,9 +41,12 @@ const THINGS = [
 // the two gates' posts and cloth strips, from f543 on: posts of radius .024, .80 high at
 // x -.747 and .226 z 24.03 (2027) and .92 high at x -.959 and .294 z 10.10 (2026); the cloth's
 // shadow is light and soft, so it lies as strips .036 high with gaps between
+// T94: the old task's post places were places IN THE WORLD and the code added them to the
+// gate's place once more (20 px too far left); measured from the gate's middle (x -.2605 and
+// -.3325) the posts are at -.545 and .428 (2027) and -.700 and .553 (2026), radius .034
 const GATES = [
-  { x: -0.2605, z: 24.03, posts: [[-0.747, 0.80], [0.226, 0.80]], strips: [[0.54, 0.973], [0.60, 0.973], [0.66, 0.973], [0.72, 0.973], [0.78, 0.973]] },
-  { x: -0.3325, z: 10.10, posts: [[-0.959, 0.92], [0.294, 0.92]], strips: [[0.80, 1.253]] },
+  { x: -0.2605, z: 24.03, posts: [[-0.545, 0.80], [0.428, 0.80]], strips: [[0.54, 0.973], [0.60, 0.973], [0.66, 0.973], [0.72, 0.973], [0.78, 0.973]] },
+  { x: -0.3325, z: 10.10, posts: [[-0.700, 0.92], [0.553, 0.92]], strips: [[0.80, 1.253]] },
 ];
 
 // T66a: the upright stand-ins that cast the gates' shadows UNTIL f542, at the standing gates'
@@ -145,7 +148,7 @@ export function makeMapShadows() {
     return sub;
   };
   for (const gt of GATES) {
-    const sub = buildGate(gt, 0.024);
+    const sub = buildGate(gt, 0.034);
     gateG.add(sub);
     gateSubs.push(sub);
   }

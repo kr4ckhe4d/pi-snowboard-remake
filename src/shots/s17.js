@@ -53,7 +53,9 @@ export default {
     ambInt: 0.148, ambColor: "#9ed2ff",
     sunShadow: 0.95, skyShadow: 0.30,
   },
-  sunWobble: 0.18,
+  // T94: the tree shadows are broad clean wedges in the original; the old wobble combed them
+  // like hair, so it halves here (the light line itself stays)
+  sunWobble: 0.07,
   // T15r2 s169: the original's map snow is rose (#d8cccc), the world's neutral #ded5d7 read
   // +5 b (yellow) on the map cells where the original's reads b -1..+3. S16 ramps to this by f550
   snowTint: "#cfc3c1",
@@ -65,7 +67,9 @@ export default {
   sky: { top: "#6f8b9c" },
   // T55: the true lens defocus of the closing map: the disc radius R in px per frame, 0
   // until 634, 7.5 from 642 on (the gates' cloths keep a third of it, film.js)
-  bokeh: track([[634, 0], [635, 1], [636, 2], [637, 4], [638, 6], [639, 6.6], [640, 7.2], [642, 7.5]]),
+  // T94: the blur comes later and faster - 0 until f636, 4 at f637, 6 at f638 (the original's
+  // f636 is still sharp), then as it was
+  bokeh: track([[636, 0], [637, 4], [638, 6], [639, 6.6], [640, 7.2], [642, 7.5]]),
   // T39: the resting camera - the same one S16's 554 key lands on (no cut between the two)
   cam: {
     pos: track([[555, [0, 22.15, 26.5]], [674, [0, 22.15, 26.5]]]),
