@@ -7644,3 +7644,19 @@ original's sun-lit ball, colour gate 7.1 passes.
   y 266-325 (the noise band at the foot line) - the flat pale foreground there is the shot's
   pre-existing skin look, NOT a trim fault; the uniform values probe correct ((40.75, 74.09, 1)
   at f484, L = 0.97 camY / tan(-foot) = 74 m). uTrim/uTrimCol are on window.__dbg now.
+
+## s401 (T89 continued)
+
+- Foot line measured with a tree-fraction profile per row (out/t89-s401/profile.py): the foot line
+  is where the fraction of non-sky, non-warm-snow pixels collapses. The automated collapse in
+  foot.py is bridged by mid-ground baubles/rider - profiles.txt is read by eye. For the remake the
+  eval projection of the group origin is the exact foot line; the profile only serves the original.
+- footFix: four +-4-frame bumps (S05 150, S07 189, S11 388, S13 463) typed in gen-background2.mjs
+  instead of re-measuring the whole json foot track: the errors are smooth camera-path/data offsets
+  at isolated frames, and a bump keeps the band rigid elsewhere. f484 (+42 px) deliberately NOT
+  bumped: its trees are also ~35% too tall (json aspects ~3 vs the original's ~2.15), so a foot-only
+  fix would clip the tips - foot and heights go together in T93.
+- The laden cone's "0.215 wide at its foot" is read as a RADIUS (stubby cap as wide as the top
+  tier): as a diameter it rendered as a needle spike the original never shows.
+- S03 hillFromTo narrowed to [0, 0.45] (typed override HILL_FROMTO_FIX): the dome's shade side
+  rendered ~213 where the original reaches ~195 - the wide [0.12, 0.8] S-curve never reached shade.

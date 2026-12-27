@@ -4282,6 +4282,15 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   between-frames f97 111 303 330 466 493) have not been looked at yet, and three visual faults
   are open (tree height/thinness at f484, laden trees reading as floating discs, vertical smear
   on the f484 band) - see .ai/handoff.md.
+  NOTE session 401 PARTIAL - foot-line measurement rig built (out/t89-s401/: profile.py,
+  foot.py, stack.py, profiles.txt) and the foot clause measured on every Done-when frame:
+  mine-low px at f150 +14, f189 +30, f388 +28, f484 +42, mine-high at f463 -26; within 12 px at
+  f118 f222 f264 f303 f505 f522; f459/f466 unclean. Typed footFix bumps (gen script FOOT_FIX)
+  for S05/S07/S11/S13, laden tree rebuilt (stubby cone, tucked fringe, wider pads), S03
+  hillFromTo [0,0.45] for the dome contrast; check 69/69 exit 0 (out/check-t89-s401.log).
+  NOT done: the fixed frames and the laden/dome sheets not yet LOOKED at; the remaining
+  Done-when sheets not looked at; f484's foot+height fault (json tree tops/halves too tall and
+  thin, wide left-cluster trees project off-screen left) is T93.
   NOTE session 399 PARTIAL - step 1 done: scripts/gen-background2.mjs writes src/background-data2.js (new module, baseline untouched, colour round-trip lossless, footRef/topMax anchors typed); the geometry reading and the whole implementation plan are in .ai/handoff.md and .ai/decisions.md (s399). NOT done: the src/background.js rewrite (foot slide, rigid band, k(f) stretch, wall, shade ellipses, ball/dome hills with unlit vertex shading), the ground trim in src/scene.js + main.js, the tree.js `shade`/`laden`/`small` kinds; no check re-run yet (baseline 69/69, out/check-t89-base.log).
   New file `reference/background2.json` (as always not loaded by the film: your generator turns it into `src/background-data.js`). It takes the place of `background.json` for scenes 3 to 11 and 13 to 15. New in it, and why:
   **1. The hills are DOMES, not plateaus.** Your hills are up to four times too wide, so they fill the picture behind the trees like one white wall. `hills`: direction, height of the top, half width (degrees), as before, but where the half width is smaller than the height of the top, the hill is a BALL: radius = distance times tan(half width), its top at the given height, the rest hangs down and is half hidden behind the edge of the snow (depth .8 of the radius). Only where the half width is larger than the height is it a flat dome as now. Scene 9 has a hill more than before, scene 11 has three instead of one, scenes 13 to 15 have rows of balls. Give them at least 48 by 32 fields so that the outline is round.
@@ -4294,6 +4303,18 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   **5. The kinds of trees** (fourth entry in `trees`): none = your normal tree. `shade` = the same tree in the shadow of the wood: needles .52 times as bright, its snow .78 times (a little bluer). `laden` = a tree under heavy snow, only at the right of scenes 14 and 15 and different from all others: at height 2.02 it has six tiers of branches (height above the foot, radius): .17 .50 | .36 .46 | .54 .405 | .71 .34 | .86 .275 | 1.00 .215. On every tier lie broad flat pads of snow side by side (half width a third of the tier's radius, half to three quarters as high as wide), out to the ends of the branches, with a fringe of olive-green needles hanging out below them all round (#7f8a58, the inside dark #2c3320); the whole upper half, from 1.04 to 2.02, is one smooth white slightly wavy cone of snow, .215 wide at its foot, with no needles. One red ball at most.
   - `small`: trees less high than this many degrees above their foot are seen small. For them use fewer and bigger parts than for the near ones: 8 rings instead of 12, lumps of snow .124 wide at the bottom and .068 at the top, balls of radius .080 (tree 2.02 high), no hanging little lamps larger than a pixel. Otherwise they look like popcorn and glitter when they move.
   Done when: sheets at 3x of the background at f57, f80, f118, f150, f189, f222, f264, f285, f327, f388, f459, f463, f484, f505 and f522 lie beside the original: the hills are separate round domes that stand out from the sky, every tree has a visible foot on the edge of the snow at the original's height (at most 12 pixels off), the laden trees at the right of f484 and f522 are recognizable as such; between the key frames (f97, f111, f303, f330, f466, f493) nothing jumps and no sky is seen under a hill or a tree; `backdrop`, `trees`, `forest`, `skyline`, `pines`, `stay` and everything else in `check` pass as before (my trial passes all 69).
+- [ ] **T93 The background trees of scenes 14 and 15 stand at the original's heights and feet.**
+  (added from outside the loop by the session-401 agent; measured in out/t89-s401/profiles.txt)
+  At f484 the remake's visible left-cluster trees stand ~285 px tall where the original's stand
+  ~215 px and read thinner (the json's per-tree `top`/`half` angles give aspect ~2.9 where the
+  original's left cluster is ~2.15, and the json's broad left-cluster trees 0-5 project off-screen
+  left at x -480..-230); the foot line is +42 px low there and ~-20 at f466. Fixing the foot alone
+  clips the tree tips out of the frame, so the two go together: re-type per-tree `top`/`half` (and
+  the foot track at f459/f466/f484) for S14/S15 in scripts/gen-background2.mjs against the
+  original's frames, keeping the `tops`/`footRef`/`topMax` contract and the gates.
+  Done when: on the f484 and f522 bands (out/t89-s401/stack.py --band) my left-cluster tree heights
+  are within 15% of the original's and every tree foot is within 12 px of the original's at f459
+  f463 f466 f484 f505 f522; `check` keeps all 69.
 - [ ] **T90 The close-up of scene 2 (frames 32 to 49), first part: where he is and his head.** (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. Do T90, T91 and T92 in this order, after T89 and before T22.)
   This is the only big close-up of the film, his head fills half of the picture's width, and it still shows the early model: a square dark block for the ear hole, a flat hood without a thick edge, goggles that end in the air, no strap, a face without shading. He also stands 10 to 30 pixels off between the three old key frames. The head below is seen ONLY in frames 32 to 49. All other scenes keep their head exactly as it is.
   All numbers are in the new file `reference/start.json` (as always not loaded by the film: a script of yours turns them into a source file). Parts of it for this task: `scene2`, `head`, `colours`.

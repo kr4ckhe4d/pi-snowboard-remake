@@ -89,6 +89,9 @@ function build2(mod, scene, spec) {
   g.userData.turn = track(spec.turn);
   g.userData.foot = track(spec.foot);
   g.userData.tops = track(spec.tops);
+  // s401: the typed foot bumps (generator FOOT_FIX): a narrow correction where the measured
+  // foot line of the original sat more than 12 px off the json track
+  g.userData.footFix = spec.footFix ? track(spec.footFix) : null;
   g.userData.bg2 = { D, footRefT, topMaxT: Math.tan(spec.topMax * DEG), farSnowLin: spec.farSnowLin };
 
   // ---- the trees: one instanced set per (look, small, variant); every matrix is recomposed
@@ -332,7 +335,7 @@ export function updateBackground(mod, camera, tf) {
   g.rotation.y = g.userData.turn(tf) * DEG - Math.atan2(-e[8], e[10]);
   if (!g.userData.bg2) { g.position.set(camera.position.x, 0, camera.position.z); return; }
   const { D, footRefT, topMaxT } = g.userData.bg2;
-  const foot = g.userData.foot(tf);
+  const foot = g.userData.foot(tf) + (g.userData.footFix ? g.userData.footFix(tf) : 0);
   const tops = g.userData.tops(tf);
   const camY = camera.position.y;
   const fpx = 640 / Math.tan(camera.fov * Math.PI / 360);

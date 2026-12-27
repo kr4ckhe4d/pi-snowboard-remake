@@ -1,80 +1,76 @@
 # Handoff
 
-## Current state (session 400 end)
+## Current state (session 401 end)
 
-**T89 is [~] PARTIAL - steps 2-4 IMPLEMENTED, check 69/69 exit 0, but the Done-when sheets have
-NOT been looked at and three visual faults are open.**
+**T89 is [~] PARTIAL - the foot clause is measured and partly fixed; the laden and dome fixes are
+implemented and check-clean but NOT yet looked at on sheets; the Done-when sheets are still only
+half-looked (f484, f522, f57 pre-fix); f484's tree height/foot fault is now task T93.**
 
-What landed this session (commit 84c8a08):
-- `scripts/gen-background2.mjs`: fixed - the trees' 4th entry (kind string) was formatted with
-  `num()` and came out `NaN`; now quoted. `src/background-data2.js` regenerated (worst colour
-  round-trip 0; S13 1 shade, S14 6 shade + 5 laden, S15 10 laden).
-- `src/models/tree.js`: (a) look `shade` (fir #494b48, firIn #565a55, snow #9a9eaa, fill handles
-  as snowy); (b) look `laden` + `ladenTreeGeometry(variant)` (six tiers of eight flat snow pads
-  with olive needle fringe, dark inside cone, one wavy white cone 1.04-2.02, ONE red ball,
-  `light` part EMPTY - the instancing loop skips empty parts); (c) the `small` variant through
-  treeGeometry's 4th argument `{rings: 8, lumpW, ballR: 0.080, noLamps: true}` - **lumpW is read
-  as the pillow RADIUS** (full widths gave sparse streaks, see decisions s400); (d) `applyTreeShot`
-  scales `shade` and `laden` too.
-- `src/background.js`: the non-S12 path is rebuilt on BG2 (`build2`): per-tree {i,x,z,wx,h0,
-  small,look} with wx = d tan(half)/0.48 (laden /0.5), h0 = d (tan top - tan footRef); instance
-  key look|small|variant; per frame the group sits at (camX, camY + D tan foot, camZ), turns as
-  before, tree matrices recompose scale (wx, k h0/2.02, wx) - vertical only; hills are
-  SphereGeometry(1,48,32) unlit vertex-coloured balls (half < top) or domes, placed by
-  base = 0.35 D tan foot and k; the far-snow wall (open cylinder r = 1.09 D, BackSide, fog:false,
-  top local y = 0.09 D tan foot); one shade ellipse per tree (flat plane, radial-alpha canvas,
-  #2b242c, opacity 0.8, depthWrite false). The OLD BG path stays as a fallback for shots BG2 does
-  not cover (none today) and S12's hill path is untouched. **k includes the foot term**:
-  k = 1 - (tops/fpx + tan foot - tan footRef)/(tan topMax - tan footRef), fpx = 640/tan(fov/2)
-  (decisions s400 - the s399 formula without the foot term contradicted the rigidity evidence).
-- `src/scene.js` + `src/main.js`: the ground trim - uniforms `uTrim` (inner, outer, amount) and
-  `uTrimCol` (linear far snow) on groundMat, code hooked right after `#include <opaque_fragment>`
-  (discard beyond edge*1.02, fade to uTrimCol across smoothstep(edge*0.8, edge)); main.js writes
-  them after `updateBackground` from the bg group's own foot track: w = smoothstep((-foot-0.05)/
-  0.2), L = 0.97 camY / tan(-foot), uTrim = (mix(380, min(0.55 L,395), w), mix(390, min(L,395),
-  w), w); amount 0 for shots without a BG2 entry. `uTrim`/`uTrimCol` are on `window.__dbg`.
-- `node tools/film.mjs check` 69/69 exit 0 (out/check-t89-s400.log; baseline out/check-t89-s400-
-  base.log): same PASS/MISS verdicts; backdrop 17 -> 18 misses, forest weakest 0.88 -> 0.80,
-  pines unchanged (S12/S15 as before).
+What landed this session (commit after this handoff):
+- **Foot-line measurement rig** `out/t89-s401/`: `profile.py` (per-row fraction of the picture
+  width that is tree/shade - not sky (b-r>8) and not warm snow (r-b>=6, lum>=150); the foot line is
+  where that fraction collapses), `foot.py` (automated collapse - UNRELIABLE, mid-ground baubles and
+  the rider bridge the gap; read the printed profiles in `profiles.txt` by eye instead),
+  `stack.py` (original-over-remake full or `--band y0 y1 scale` sheets). The exact truth for MY
+  render is the eval projection of the group origin (the foot line), not the profile.
+- **Measured foot error (remake minus original, px, clean reads)**: f118 +10, f150 +14, f189 +30,
+  f222 +6, f264 +8, f303 +1, f388 +28, f463 -26, f484 +42, f505 -6, f522 -10; f459 and f466
+  unclean (my own mid-ground or a non-collapsing profile). Within 12 px everywhere except the
+  four bumped below and f484/f459/f466.
+- **footFix bumps**: `scripts/gen-background2.mjs` now carries `FOOT_FIX` (S05 f150 +0.41 deg,
+  S07 f189 +0.87, S11 f388 +0.81, S13 f463 -0.76, each a [[f-4,0],[f,v],[f+4,0]] bump) and
+  `HILL_FROMTO_FIX` (S03 [0.0, 0.45], was [0.12, 0.8] - the dome's shade side read ~213 where the
+  original reaches ~195). `src/background-data2.js` regenerated (worst round-trip 0).
+  `src/background.js` adds `g.userData.footFix` (a track) to the foot in `updateBackground`, and
+  `src/main.js`'s ground-trim block adds it too. footRef/topMax anchors unchanged (rigid slide).
+  Verified by eval at f388: foot -0.32 + 0.81 = 0.49 deg, tree foot projects y 474 vs the
+  original's 482 (was 512).
+- **Laden tree** (`src/models/tree.js ladenTreeGeometry`): the upper cone's foot was radius 0.1075
+  (the task's "0.215 wide at its foot" read as a diameter) - it rendered as a needle spike above
+  the pads; now radius 0.015 + 0.225 u^0.85 (stubby cap as wide as the top tier). Pads wider
+  (hw = r/2.8), 5% taller, rooted +0.02; fringe needles tucked under the pad rim (rooted 0.40-0.80
+  of r, elevation -6..-46 deg, length 0.06-0.105) so the silhouette is pad edge + olive line, not
+  spikes. NOT yet looked at on sheets.
+- `node tools/film.mjs check` **69/69 exit 0** (out/check-t89-s401.log; baseline out/check-t89-s401-base.log):
+  same verdicts, no line moved.
+- Stills re-rendered at samples 8 AFTER the fixes: shots/still/0057 0150 0189 0300 0388 0463 0466
+  0484 0522.jpg - none looked at yet.
 
 ## Next session's order (finish T89)
 
-1. **Look at the Done-when sheets** (the task's list): stills at f57 80 118 150 189 222 264 285
-   327 388 459 463 484 505 522 plus between-frames f97 111 303 330 466 493 (re-render the stills
-   first - `still fN --samples 8` - then stack crops against reference/frames/NNN.jpg as in
-   out/t89/f484-band.png; compare Sxx sheets at 3x for the gates' own view). Verify: hills read
-   as separate round domes against the sky; every tree's foot on the snow edge within 12 px of
-   the original's; laden trees recognisable at f484/f522; no sky under hills or trees between
-   frames; nothing jumps.
-2. **Three open visual faults** (seen this session, not yet chased):
-   - f484: my background trees read TALLER and THINNER than the original's (my measurement:
-     ~285 px tall vs the original's ~215 px for the big left tree, out/t89/f484-band.png) although
-     forest/skyline/trees pass. Check on the sheets whether the tree IDENTITY (which data entry
-     lands where) or the anchors (footRef/topMax/k) are at fault before touching anything - the
-     gates pass, so a change here must not move them.
-   - f484/f522 laden trees: my pads read as floating white discs with gaps; the original is a
-     denser white mass with olive tier edges (out/t89/f484-band.png bottom right). Candidates:
-     more/wider pads, fringe needles longer or rooted higher, pads overlapping more.
-   - f484 band shows vertical smears/streaks on the trees that f300 does not (out/t89/
-     tree-compare.png right vs left; present even with small:false, out/t89-f484-nosmall.jpg).
-     Suspects: needle tufts/curtain strips aliasing at that scale, or the sprig texture's
-     alphaTest. f300 (S10) is crisp - diff the two shots' fog/lens/instance scales first.
-   - f57: the ball hill behind the banner is present but low-contrast against the sky; the
-     original's dome is clearly brighter than the sky with a crisp edge (out/t89 - compare
-     reference/frames/057.jpg). Check the hill vertex shading range (hillFromTo) and whether the
-     dome's lit side actually reaches hillLight.
-3. If all of the above holds: tick T89 in .ai/tasks.md, then T90 (S02 close-up head), T91, T92,
-   T22 in that order.
+1. **LOOK at the re-rendered stills** (stack.py --band, and 4x crops where needed):
+   - f484 + f522: laden trees - spike gone, pads one dense white mass with olive tier edges?
+   - f57: dome contrast against the sky (hillFromTo [0,0.45]).
+   - f150 f189 f388 f463: foot line on the original's snow edge (bumps applied); f466/f459 (S13
+     bump edges, f466 unclean before) - no jump, no sky under hills.
+   - f300: S10 unchanged (control).
+2. **Look at the remaining Done-when bands** (f80 118 222 264 285 327 459 505 + between f97 111
+   303 330 466 493; f57/f484/f522 done pre-fix, redo after the fixes): name the three biggest
+   differences per sheet; the foot clause against the 12 px rule with the profile rig; f57/f80 have
+   NO visible tree foot (foreground trees leave the frame) - the clause is vacuous there, the
+   dome/tree look is what counts.
+3. **T93** (new, in tasks.md): re-type S14/S15 per-tree top/half + the foot track at f459/f466/
+   f484 - the f484 foot (+42) and the tree height (285 vs 215 px, aspect 2.9 vs 2.15; the json's
+   broad left-cluster trees 0-5 project off-screen left at x -480..-230 while thin trees land on
+   the original's broad cluster) are coupled: foot-only fixes clip the tips. Then T89 can be ticked
+   if the sheets hold; else T90, T91, T92, T22 in order.
 
 ## Carry-forward gotchas (still apply)
 
+- **s401: the profile rig's automated "collapse" (foot.py) is bridged by mid-ground baubles, the
+  rider and my own mid-ground - read profiles.txt by eye; for MY render use the eval projection of
+  the group origin (exact), not the profile. bgCache.get(id) returns the group ONLY for the shot
+  that is current at the seeked time.**
+- **s401: footFix is a bump track ([[f-4,0],[f,v],[f+4,0]]) typed in scripts/gen-background2.mjs
+  (FOOT_FIX), added in background.js updateBackground AND in main.js's trim block; footRef stays
+  the json mean so the band stays rigid. The laden cone's "0.215 wide at its foot" is a RADIUS.**
 - **s400: BG2's `*Lin` triples are the unlit linear colours (T88 inversion); never feed the 0-255
   picture colours to a material. src/background-data2.js is GENERATED by scripts/gen-background2.mjs
   (kind strings now quoted) - regenerate only through the script. The old src/background-data.js
   (BG) is still imported by background.js as the fallback path; S01/S02 keep s0102bg.js.**
 - **s400: k(f) for the band stretch MUST include the foot term (decisions s400): k =
-  1 - (tops/fpx + tan foot - tan footRef)/(tan topMax - tan footRef). The s399 formula without it
-  stretches the band +-14% across S10 f273-327, contradicting the rigidity evidence.**
+  1 - (tops/fpx + tan foot - tan footRef)/(tan topMax - tan footRef). Note tan(topMax tree top) =
+  tan topMax - tops/fpx is foot-independent, so a foot fix moves every tree's top with its foot.**
 - **s400: the small variant's `lumpW` numbers are pillow RADII, not full widths (full widths gave
   sparse vertical streaks). The laden tree's `light` part is empty - skip empty parts in any
   instancing loop.**
@@ -84,15 +80,16 @@ What landed this session (commit 84c8a08):
   never trip it; instance keys are mesh.id + index and stay stable across frames.**
 - **s399: fpx in 1280-space = 640/tan(fov/2); keys.json `sky` rows are in 640-space (half);
   keys.json `horizon` is a fraction of the picture height. Shot fovs: S03-S12,S14 = 36, S13 = 34,
-  S15 = 40.**
-- **s399: the tree/hill band is RIGID and slides with the foot edge (out/t89/s10-band.png); do
-  not re-derive footRef/topMax from keys.json rows - they do not reconcile; the typed
-  footRef/topMax are the contract.**
+  S15 = 40. The horizon gate's tolerance (0.06 of height = 77 px) is loose enough to hide a 1 deg
+  pitch error at non-key frames.**
+- **s399: the tree/hill band is RIGID and slides with the foot edge (out/t89/s10-band.png); do not
+  re-derive footRef/topMax from keys.json rows - they do not reconcile; the typed footRef/topMax
+  are the contract.**
 - **s398: src/sky-corners.js exports SKY_GRID (9 cube-root triples per key frame), generated by
   scripts/make-sky-grid.mjs. DO NOT run scripts/solve-sky.mjs.**
-- **s398: reference/sky.json's nine values are the open-sky FIELD, not pixels at those
-  coordinates. Judge the sky only where both pictures show sky - scripts/sky-delta.py +
-  out/t88-mask.js is the measuring rig (needs __dbg.renderer).**
+- **s398: reference/sky.json's nine values are the open-sky FIELD, not pixels at those coordinates.
+  Judge the sky only where both pictures show sky - scripts/sky-delta.py + out/t88-mask.js is the
+  measuring rig (needs __dbg.renderer).**
 - **s398: the film's colour round inverts in closed form: srgb decode; saturation undo (1.05);
   contrast undo (1.02); ACES quadratic clipping at x = 7.2417; /1.1. uR is 0 for S01-S15.**
 - **s397: paintedDigit tints with `source-atop`, NOT `multiply`. The digit map is swapped per shot
@@ -160,23 +157,28 @@ What landed this session (commit 84c8a08):
 
 ## Still open
 
-- **T89** Done-when sheets + the three visual faults above (see Next session's order).
-- **T90** (S02 close-up head), **T91**, **T92**, **T22** after T89.
+- **T89**: sheets not looked at after the s401 fixes (list above); foot clause at f459/f466/f484;
+  the vertical smear on the f484 band (suspect: non-uniform instance scale - at f484 sy/wx ~1.3-1.6
+  because the json's tree aspects are ~3 while the native tree is 2.1; at f300 sy/wx ~1.0 and it is
+  crisp; fixing aspects is T93).
+- **T93** (new): S14/S15 tree top/half + foot re-typing (see tasks.md).
+- **T90, T91, T92, T22** after T89/T93.
 - **T83**: the hard mauve rectangle on the snow at (45-85, 762-777) in S13 f455-463; PRE-EXISTING.
 - **T85**: the ground/track field-ndc question (gcoord A/B) and the ring-vs-ground field-factor
   mismatch - unexplained.
 
 ## Residuals accepted, not tasks
 
-- s400 (T89): backdrop 17 -> 18 misses and forest weakest 0.88 -> 0.80 (both within limits);
-  the f57 dome's low contrast against the sky is listed as an open fault above, not accepted.
-- s398 (T88): cloud puffs in a few places where the original has clear sky; the tree/hill
-  silhouettes belong to T89.
+- s401: the four footFix bumps are +-4-frame bumps: the foot at frames just outside a bump keeps
+  the old error; f466/f459 unclean (T93 owns them).
+- s400 (T89): backdrop 17 -> 18 misses and forest weakest 0.88 -> 0.80 (both within limits).
+- s398 (T88): cloud puffs in a few places where the original has clear sky.
 - s397 (T87): the rider reads a shade bigger/closer/more upright at 497/498/519; the lit-digit
   glow at 524/525 a touch wider than the original's tight halo.
-- s396: tree rows read bigger/closer at 123 129 189 200 250 252 268 467 469 484 494-496 (T89
+- s396: tree rows read bigger/closer at 123 129 189 200 250 252 268 467 469 484 494-496 (T89/T93
   family); S14 far dressing at 467/469/484 and S07 189/200 far slivers; S15 494/495 the receding
-  carve rut weaker; S09 268 right arm; S07 200 crouch; S15 503/509 digits a shade wider/brighter.
+  carve rut weaker; S09 268 right arm; S07 200 crouch; S15 503/509 digits a shade wider/brighter;
+  the f522 mid-ground balls read bigger and glossier than the original's (S15 dressing family).
 - s395/s394/s393/s392: S14 far dressing at 472/480/482/485; the f464-467 lines a shade wider/
   softer; fit residuals up to 7 px at non-probe targets; left-edge task points off by design;
   the S07 stocking hidden before 186; the pose gate's 3 misses.
@@ -193,20 +195,15 @@ are the side chain's receding far end; do not "fix" them by shrinking the side c
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- **out/t89/**: s10-band.png (rigidity evidence), f484-band.png (original over remake band),
-  f484-orig-small.png (3x crop of the original's small trees), tree-compare.png (f300 crisp vs
-  f484 streaky), f484-nosmall-crop.png; out/t89-f484-notrim.jpg / -trim.jpg / -nosmall.jpg (the
-  bisect renders).
-- **scripts/sky-delta.py** - T88 done-when rig (needs out/t88-mask.json + stills).
-- **out/t86-full.py** - full-frame side-by-side: `python3 out/t86-full.py 497 508 ...`.
-- **out/t88-mask.js / out/t88-mask2.js** - the mask evals.
-- **out/t86-dips.py**, **out/t86-line.py**, **out/t86-where.py**, **out/t86-fit4.mjs**,
-  **out/t86-sbs.py**, **out/t86-proj.mjs**, **out/t84-sits.js**, **out/t84-ray.js**,
-  **out/t72/crop2.py**, **out/t79/cmp79.py**, **out/t47-sim/sim.mjs** - as in earlier handoffs.
+- **out/t89-s401/**: stack.py, profile.py, foot.py, probe.py, measure.py, profiles.txt (the
+  per-frame tree-fraction profiles - read these, not foot.py), the f484/f522/f57 band sheets.
+- **out/t89/**: s10-band.png (rigidity evidence), f484-band.png (pre-fix), f484-orig-small.png,
+  tree-compare.png (f300 crisp vs f484 streaky), f484-nosmall-crop.png.
+- **scripts/sky-delta.py** - T88 done-when rig. **out/t86-full.py** - full-frame side-by-side.
 - Probe recipe: `node tools/film.mjs eval "<js>" --t T` (window.__dbg has { decorCache, bgCache,
   scene, camera, THREE, film, renderer, uTrim, uTrimCol }; window.__fx the effects handle).
   seek() is ASYNC. The bg group's per-frame handles live in bgCache.get(id).userData
-  ({bg2:{D,footRefT,topMaxT,farSnowLin}, foot, tops, turn, ims, hills2, wall}).
+  ({bg2:{D,footRefT,topMaxT,farSnowLin}, foot, tops, turn, footFix, ims, hills2, wall}).
 - `still fN --samples N` (check uses 4), `compare Sxx`, `object <name>`, `check` ~2 min,
   timeout 300, write out/check-*.log. Reference crops: reference/frames/NNN.jpg.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.

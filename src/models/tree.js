@@ -616,13 +616,14 @@ export function ladenTreeGeometry(variant = 0) {
   for (const [h, r] of LADEN_TIERS) {
     const NP = 8;
     const ph = rng.next() * TAU;
-    const hw = r / 3;                        // the pad's half width
-    const rad = r * 0.42;                    // the pad's half length (radially)
+    const hw = r / 2.8;                      // the pad's half width (s401: wider, the pads
+    // overlapped into one mass instead of reading as separate discs)
+    const rad = r * 0.40;                    // the pad's half length (radially)
     for (let k = 0; k < NP; k++) {
       const a = ph + (k / NP) * TAU + rng.range(-0.1, 0.1);
       const ca = Math.cos(a), sa = Math.sin(a);
       const rc = r - rad;                    // the outer edge reaches the branch end
-      const hh = (0.5 + 0.25 * rng.next()) * 2 * hw; // the pad's full height
+      const hh = (0.55 + 0.25 * rng.next()) * 2 * hw; // the pad's full height
       const g = new THREE.SphereGeometry(1, 12, 8);
       const p = g.getAttribute("position");
       const v = new THREE.Vector3();
@@ -638,18 +639,20 @@ export function ladenTreeGeometry(variant = 0) {
       Q.setFromEuler(E);
       M.compose(V.set(0, 0, 0), Q, S.set(rad, hh / 2, hw));
       g.applyMatrix4(M);
-      put("snow", g, ca * rc, h + 0.015 + rng.range(-0.015, 0.02), sa * rc, 1, 1, 1);
+      put("snow", g, ca * rc, h + 0.02 + rng.range(-0.015, 0.02), sa * rc, 1, 1, 1);
     }
     // the fringe: needles rooted under the pad's rim, looking out and down
     const nn = Math.round(520 * r);
     const npos = [], ncol = [], nnor = [];
     for (let j = 0; j < nn; j++) {
       const aa = rng.next() * TAU;
-      const rr = r * rng.range(0.52, 0.94);
-      const ry = h - rng.range(0.01, 0.085);
+      // s401: the fringe hangs UNDER the pad rim (rooted further in, steeper, shorter) so the
+      // silhouette is the pad edge with an olive line below it, not needles sticking out
+      const rr = r * rng.range(0.40, 0.80);
+      const ry = h - rng.range(0.02, 0.09);
       const az = aa + rng.range(-0.35, 0.35);
-      const el = (8 - 46 * Math.pow(rng.next(), 1.3)) * Math.PI / 180;
-      const len = rng.range(0.085, 0.155) * (0.55 + r);
+      const el = (-6 - 40 * Math.pow(rng.next(), 1.3)) * Math.PI / 180;
+      const len = rng.range(0.06, 0.105) * (0.55 + r);
       const kk = rng.range(0.85, 1.15);
       const px = Math.cos(aa) * rr, pz = Math.sin(aa) * rr;
       const wx = -Math.sin(az) * 0.010, wz = Math.cos(az) * 0.010;
@@ -674,7 +677,9 @@ export function ladenTreeGeometry(variant = 0) {
     for (let i = 0; i <= N; i++) {
       const y = 1.04 + 0.98 * i / N;
       const u = (2.02 - y) / 0.98;
-      const r = 0.1075 * Math.pow(u, 0.92) * (1 + 0.05 * Math.sin(y * 8.5 + variant * 2.3));
+      // s401: the cone's foot is as wide as the top tier (0.215 as RADIUS, as the original's cap
+      // reads): 0.1075 gave a needle spike above the pads
+      const r = (0.015 + 0.225 * Math.pow(u, 0.85)) * (1 + 0.05 * Math.sin(y * 8.5 + variant * 2.3));
       pts.push(new THREE.Vector2(Math.max(0.003, r), y));
     }
     const g = new THREE.LatheGeometry(pts, 22);

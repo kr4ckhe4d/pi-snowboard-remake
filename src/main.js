@@ -2015,7 +2015,7 @@ function applyShot(mod, t) {
   {
     const b2 = bg && bg.userData.bg2;
     if (b2) {
-      const foot = bg.userData.foot(tf0);
+      const foot = bg.userData.foot(tf0) + (bg.userData.footFix ? bg.userData.footFix(tf0) : 0);
       const w = Math.min(1, Math.max(0, (-foot - 0.05) / 0.2));
       const ws = w * w * (3 - 2 * w);
       if (ws > 0.001) {

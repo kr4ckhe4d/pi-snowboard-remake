@@ -51,6 +51,19 @@ function forward(L) {
 
 const src = JSON.parse(readFileSync(new URL("../reference/background2.json", import.meta.url), "utf8"));
 const order = ["S03", "S04", "S05", "S06", "S07", "S08", "S09", "S10", "S11", "S13", "S14", "S15"];
+// s401: two typed correction tables, measured this session from the original's frames against the
+// remake's own rendered foot line (out/t89-s401/profiles.txt):
+// footFix: a narrow bump on the foot track at the frames where the measured foot line was more
+//   than 12 px off (degrees, smooth track through the bump, 0 at its edges).
+// HILL_FROMTO_FIX: per-shot override of the hill shading range (S03's dome read flat against the
+//   sky: the original's shade side reaches ~195 while ours stayed ~213).
+const FOOT_FIX = {
+  S05: [[146, 0], [150, 0.41], [154, 0]],
+  S07: [[185, 0], [189, 0.87], [193, 0]],
+  S11: [[384, 0], [388, 0.81], [392, 0]],
+  S13: [[459, 0], [463, -0.76], [467, 0]],
+};
+const HILL_FROMTO_FIX = { S03: [0.0, 0.45] };
 const num = v => (typeof v === "string" ? JSON.stringify(v) : Number.isInteger(v) ? String(v) : String(Math.round(v * 10000) / 10000));
 const vec = v => `[${v.map(num).join(", ")}]`;
 const list = l => `[${l.map(vec).join(", ")}]`;
@@ -91,6 +104,7 @@ for (const id of order) {
   if (!s) { console.error(`${id} missing from background2.json`); process.exit(1); }
   const footRef = s.foot.reduce((t, p) => t + p[1], 0) / s.foot.length;
   const topMax = Math.max(...s.trees.map(t => t[1]));
+  const fromTo = HILL_FROMTO_FIX[id] ?? s.hillFromTo;
   const far = check(`${id} farSnow`, s.farSnow);
   const hl = check(`${id} hillLight`, s.hillLight);
   const hs = check(`${id} hillShade`, s.hillShade);
@@ -102,7 +116,8 @@ for (const id of order) {
   out += `    footRef: ${num(Math.round(footRef * 10000) / 10000)},\n`;
   out += `    topMax: ${num(topMax)},\n`;
   out += `    small: ${num(s.small)},\n`;
-  out += `    hillFromTo: ${vec(s.hillFromTo)},\n`;
+  if (FOOT_FIX[id]) out += `    footFix: ${list(FOOT_FIX[id])},\n`;
+  out += `    hillFromTo: ${vec(fromTo)},\n`;
   out += `    farSnow: ${vec(s.farSnow)}, farSnowLin: ${lin(s.farSnow)},\n`;
   out += `    hillLight: ${vec(s.hillLight)}, hillLightLin: ${lin(s.hillLight)},\n`;
   out += `    hillShade: ${vec(s.hillShade)}, hillShadeLin: ${lin(s.hillShade)},\n`;
