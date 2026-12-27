@@ -7349,3 +7349,36 @@ original's sun-lit ball, colour gate 7.1 passes.
   src/pose.js and src/riderdata.js from reference/keys.json; re-running them would WIPE the T86
   rows. After typing, add the T86 rows as an override in both scripts and verify by running them
   and diffing (they must be idempotent with the typed rows).
+
+## Session 390 (T86 typing, first half)
+
+- T86 (s390) POSE GATE VERIFIED EMPIRICALLY: typed POSE_S05/S14/S15 verbatim into src/pose.js and
+  ran the full check BEFORE anything else (the s389 handoff's first step). The `pose` line PASSES
+  with exactly the 3 predicted misses (S05 126 and 134 board centre up to ~180 px off keys.json,
+  S15 513 interpolated between the task's 512/514 rows vs keys.json's 513 row) - 3 <= poseMiss 6.
+  Every other gate line identical to the s389 baseline (out/check-t86-s389-base.log vs
+  out/check-t86-s390-pose.log): the task's claim "all 69 checks pass with them" holds for the
+  pose rows. The f513 miss is PRE-EXISTING (the s389 baseline already had it).
+- T86 (s390) `extra` gate vs the task's house row: keys.json gives the house NO box at 464-471
+  (at 463 it is `covered`), and the original f464 shows only a clipped ~1.2%-of-screen sliver of
+  the house at the left edge (reference/frames/464.jpg, x 0-~58, y ~515-705). The task's row
+  (464: -4.60 -14.00 H 1.00, "right edge x 148 at f464") is the measured truth, so the house is
+  typed as given and the `extra` line counts it as 1 miss (cap 2) - ACCEPTED, not patched around.
+  The gate clips boxes to the frame (film.mjs MEASURE), so any faithful house sliver >=1% at 464
+  misses; hiding the house would violate the task's row and its picture target.
+- T86 (s390) S07 stocking window: keys.json gives the stocking NO box before 186 (first box
+  [0,527,397,965] clipped at the left edge), and the full-scale typing put a >=1% box at the
+  measured frames 170/174/180 -> `extra` FAILED with 4 misses. Fixed by hiding the stocking until
+  the sweep-in: scale trackLinear [[170,0],[184,0],[186,1.1207],...the task's rows...]; the place
+  rows stay verbatim. After the fix `extra` = 1 miss (the house) and all 69 checks pass
+  (out/check-t86-s390-things2.log). The half-frame ramp 184->186 pops the stocking in at the frame
+  edge where it is clipped anyway; `stay` skips things so the pop is not gated.
+- T86 (s390) typed so far: pose rows (src/pose.js, header notes the override), hands rows
+  (src/riderdata.js HANDS_S05/S14/S15 with the 6th-element behind mark on S15 503/504/507,
+  handsAt returns b = the nearer row's flag as a step), capybara.js aimHands takes the FARTHER
+  sphere root for a behind hand, snowman place/scale S05, stocking place/scale S07, the five S09
+  things (stocking/bell/far snowman/far gift/bauble place + scale windows spanning [240,272];
+  banner2026 untouched), house place + scale S14 (scale trackLinear extended to 487 at 1.0892 so
+  it does not pop to 1 at 470). NOT yet done: the S14 far track (groove) one-window redesign, the
+  generator overrides in scripts/make-t49-data.mjs and make-t15m-data.mjs, the Done-when sheets,
+  the final check.

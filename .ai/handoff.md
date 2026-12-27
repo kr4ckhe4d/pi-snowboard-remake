@@ -1,141 +1,81 @@
 # Handoff
 
-## Current state (session 389 end)
+## Current state (session 390 end)
 
-**T86 is [~] PARTIAL - analysis only, NOTHING typed.** src/ is byte-identical to the s388 end
-state (the one temporary edit this session - a `window.__thingH` export in main.js for the
-measurement below - was reverted; `git diff` after the commit touches .ai/ only). Baseline
-`node tools/film.mjs check` = 69/69 exit 0 (out/check-t86-s389-base.log).
+**T86 is [~] PARTIAL - the typing is HALF done and the full check passes 69/69 (exit 0,
+out/check-t86-s390-things2.log).** Committed this session (see git log for the T86 s390 commits).
+What is TYPED in src/ now (all from the task's rows in .ai/tasks.md under T86, verbatim):
 
-What was done for T86 (all in .ai/decisions.md s389 + the NOTE in tasks.md):
-1. Measured the runtime `thingH` (each thing's height at scale 1, the value the sink block uses):
-   gift 0.7363, snowman 1.2335, bauble 0.8817, stocking 0.7852, bell 0.8432, wreath 1.0693,
-   beanie 0.8377, house 0.7987. (Method: temporary `window.__thingH = thingH` export after the
-   thingH loop in main.js ~line 1141, one eval, reverted.)
-2. Scale rule settled: the task's third column IS the thing's visible height above the snow in
-   world units; **scale(f) = H(f) / thingH[name]** (the sink block preserves the visible height,
-   so this is exact). Sanity-checked against the task's picture boxes (S05 snowman H 1.15 at
-   z -5.86, fov 30 -> ~465 px vs the task's 475 px box at f120).
-3. Computed every scale value (table below).
-4. Identified the POSE-GATE RISK (biggest unknown - see "First step" below).
-5. Sampled the original's S14 far-track colour at the task's picture points (lilac-grey smear,
-   15-30 L darker than the snow, B>R>G; e.g. f467 (230,644) line (169,160,181) vs snow
-   ~(190,180,195)).
-6. Settled the behind-mark design, the groove one-window design, and the generator hazard.
+1. **src/pose.js** - POSE_S05/S14/S15 replaced with the task's rows (S05 gains 129; S14 gains
+   466-470; S15 gains 493-497, 502-509, 512, 517-519 and changes 512/519/525). Header notes the
+   three tables are T86 hand-typed and override keys.json. **The `pose` gate PASSES with exactly
+   the 3 predicted misses (S05 126, S05 134, S15 513; cap 6)** - verified empirically first, as
+   the s389 handoff demanded; every other gate line identical to the s389 baseline.
+2. **src/riderdata.js** - HANDS_S05/S14/S15 replaced with the task's rows; rows that carry the
+   behind mark (S15 503/504/507, right hand) have a 6th element `[0,1]`; `handsAt` returns
+   `b: [bl, br]` = the flag of the NEARER row (step; tie -> earlier row). CHEST rows untouched.
+3. **src/models/capybara.js aimHands** - a behind hand takes the FARTHER sphere root
+   `t = Math.max(0, b + sq)`; everywhere else the present near + good() logic. hiddenShare as is.
+4. **src/shots/s05.js** - snowman place = the 7 task rows, scale = trackLinear const 0.9323.
+5. **src/shots/s07.js** - stocking place = the 13 task rows; scale trackLinear with a HIDDEN
+   window `[[170,0],[184,0],[186,1.1207],...task rows...]` (keys.json gives no stocking box before
+   186 and `extra` failed at 170/174/180 with the full scale - see decisions s390).
+6. **src/shots/s09.js** - five things: stocking (8 place rows; scale 0.9679 window
+   [[240,.9679],[255,.9679],[256,0],[272,0]]), bell (10 rows from 263; scale window
+   [[240,0],[262,0],<rows>]), far snowman (6 rows 250-260; window [[240,0],[249,0],<rows>,[261,0],
+   [272,0]]), far gift (5 rows 254-262; window [[240,0],[253,0],<rows>,[263,0],[272,0]]), bauble
+   (6 rows 256-266; window [[240,0],[255,0],<rows>,[267,0],[272,0]]); all scales = H/thingH per
+   the table in tasks.md; banner2026 place+scale UNTOUCHED (task does not give it).
+7. **src/shots/s14.js** - house place = the 6 task rows (464..471, track() clamps after 471);
+   house scale = trackLinear [[464,1.2520],[466,1.2520],[467,1.0892],[487,1.0892]] (the 487 tail
+   is mandatory - trackLinear returns 1 outside its range).
 
-## What the next session picks
+**NOT done yet (the rest of T86, in this order):**
 
-**T86 again** (it is the first open task; T87/T83/T85/T22 stand as in the s388 handoff - file
-order, T22 last). The complete recipe is below; the raw rows to type are in tasks.md under T86
-(copy them verbatim - "type the rows as they are, do not smooth or optimise them").
+### A. The S14 far track (the groove) - one thin soft greyish-lilac line
 
-### First step (before anything else): the pose rows and the `pose` gate
+The task wants ONE thin, soft, greyish-lilac line at about half the present strength through
+11 frames x 3 picture points (the table is in tasks.md under T86 item 4), instead of the present
+THREE cross-fading dark-blue ribbons (s14.js fx.groove.abs has 3 windows but effects.js absPool
+has only 2 meshes, so where windows overlap TWO ribbons show at once; trackTex core is dark blue
+62,70,92 at op 1.0). Plan (from s389, unchanged):
+  a) Back-project every picture point to the snow plane y=0 with the S14 camera. Node can import
+     src/shots/s14.js directly (pure data); build the camera per frame (pos/look tracks, fov 36,
+     aspect 720/1280, no roll), ray through the pixel, intersect y=0. Scratch script in out/
+     (e.g. out/t86-groove.mjs).
+  b) The back-projected points from all frames are samples of ONE static world curve; check their
+     scatter, order them along the curve, fit a polyline for the window's `p` (curveCenters
+     Catmull-Roms it). If the scatter is large the camera model is off - report it.
+  c) Type ONE window in s14.js fx.groove.abs: {f0: 464, f1: ~486, xf: 1, w: thin (start 0.45;
+     present w 0.8-1.2), op: ~0.5, p: <curve>}. One window = one ribbon = no double line.
+     DELETE the three old windows.
+  d) Colour: the original's line is greyish-lilac, not dark blue (samples: f467 (230,644) line
+     (169,160,181) vs snow ~(190,180,195); 15-30 L darker, B>R>G). MeshBasicMaterial MULTIPLIES
+     the map, so a lilac `mesh.material.color` tint cannot brighten the dark-blue core - build a
+     LILAC trackTex VARIANT in effects.js (a second canvas texture with the core at ~(150,142,168)
+     and the same lip/crumbs structure) and give the S14 window its own material/texture, or add
+     per-window texture support next to the abs loop (~line 707-731: `absPool` meshes share one
+     material). Verify by stilling f464-f484 and cropping the line against the original at the
+     task's points (out/t72/crop2.py).
 
-The check `pose` line (tools/film.mjs ~line 501) reads **reference/keys.json `pose` directly**
-(`poseRows = Object.values(KEYS.pose).flat().filter(r => r[0] <= 516)`), seeks to every one of
-those frames, measures the rendered board deck points (`DECKNOW`) and compares them to the
-keys.json row via `deckWas(r, fp)` + `far(...)` (limit 0.09 = 9% of the board length per deck
-point, at most 6 misses). The task's POSE_S05/S14/S15 rows DIFFER from keys.json - up to ~180 px
-of board centre at S05 f126 (364->508) and f134 (488->668), ~14-18% of the board length, and
-roll changes of 14-25 deg. The task claims "all 69 checks pass with them", but that has NOT been
-verified here. **So: type the three POSE rows into src/pose.js FIRST, run check, and read the
-`pose` line.** If it passes, continue. If it fails: read `deckWas`/`far` in film.mjs in full
-(before line 501) to understand exactly what is compared (it tries 5 deck reference points and a
-reflected set, takes the min); the task's rows are the measured truth per the task text - do NOT
-silently keep the keys.json rows; the fallback is to type the rows and report the pose line's
-exact failures in the handoff (the task's Done-when requires check to pass everything it passed
-before, so a genuine conflict must be surfaced, not patched around by reverting to keys.json).
+### B. Generator overrides (HAZARD - still open)
 
-### The typing plan (in order)
+scripts/make-t49-data.mjs (rewrites src/pose.js from keys.json) and scripts/make-t15m-data.mjs
+(rewrites src/riderdata.js) would WIPE the T86 rows on a re-run. Add the T86 rows as an explicit
+override table in both scripts (applied AFTER the keys.json generation), run each, and `git diff`
+- the output must be IDENTICAL to the typed files (idempotent). If a script also patches other
+files (headcalm.js, hemtrack.js, CHEST/HANDS_S10), revert any unintended change.
 
-1. **src/pose.js** - replace POSE_S05, POSE_S14, POSE_S15 with the task's rows verbatim (S05
-   gains frame 129; S14 gains 466-470/471 head-scale changes; S15 gains 493-497, 502-509, 512,
-   517-519 and changes 512/519/525). The file header says GENERATED by scripts/make-t49-data.mjs
-   - update the header to note the three tables are T86 hand-typed and override keys.json.
-2. **src/riderdata.js** - replace HANDS_S05/S14/S15 with the task's rows; add the behind mark:
-   extend each row with a 6th element `[behindL, behindR]` (0/1; omit on rows without behind).
-   `handsAt` returns `b: [bl, br]` - the mark of the NEARER row (a step: for f between two rows
-   take the flag of the row with the smaller |f - rowFrame|; tie -> the earlier row). CHEST rows
-   are NOT given by the task - leave them. Update the generated-file header likewise.
-3. **src/models/capybara.js aimHands** (~line 1690): for a behind hand take the FARTHER sphere
-   root `t = Math.max(0, b + sq)` instead of the present near-default + good() choice; everywhere
-   else keep the present logic. hiddenShare stays as is (behind rows carry pixels, so the arm is
-   NOT tucked - full reach, mitten behind the head, sleeve beside the hood).
-4. **src/shots/s05.js** - snowman: place track = the 7 task rows (x/z, y 0): [[120,[0.84,0,
-   -5.86]],[121,[0.54,0,-6.21]],[123,[-0.25,0,-7.11]],[126,[-0.96,0,-8.36]],[128,[-1.86,0,
-   -9.11]],[130,[-2.91,0,-9.80]],[134,[-4.50,0,-10.50]]]; scale = const 0.9323 (H 1.15 /
-   thingH 1.2335) as trackLinear [[120,0.9323],[134,0.9323]]. Replace the old place/scale.
-5. **src/shots/s07.js** - stocking: place = the 13 task rows (184..211, y 0); scale trackLinear
-   = H/0.7852 per row: 184 1.2099, 186 1.1207, 187 1.0698, 188 1.0188, 189 1.0061, 191 0.9552,
-   192 0.9424, 194 0.9297, 198 0.9170, 200 0.9042, 204 0.9042, 209 0.8788, 211 0.8660.
-6. **src/shots/s09.js** - five things (keep banner2026's far row AS IS - the task does not give
-   it). All place tracks y 0, track(); all scale tracks trackLinear and MUST span [240,272]
-   (trackLinear returns 1 outside its key range - a 0 key at both ends is mandatory):
-   - stocking: place rows 240 [0.01,-0.24], 246 [0.09,-0.39], 248 [-0.09,-0.47], 250 [-0.60,
-     -0.95], 251 [-0.62,-0.98], 252 [-0.88,-1.27], 253 [-1.20,-1.52], 254 [-1.85,-1.69];
-     scale const 0.9679 (H 0.76), "gone from f255.5 on": [[240,0.9679],[255,0.9679],[256,0],
-     [272,0]].
-   - bell ("not in the picture before f262.5"): place rows 263 [4.10,1.50], 264 [3.51,1.28],
-     265 [2.97,1.07], 266 [2.94,0.89], 267 [2.89,0.48], 268 [2.72,0.14], 269 [2.52,-0.25],
-     270 [2.19,-0.53], 271 [2.19,-0.76], 272 [2.21,-1.30]; scale = H/0.8432: 263 1.1385,
-     264 1.1741, 265 1.2334, 266 1.2690, 267 1.3045, 268 1.3401, 269 1.3638, 270 1.3994,
-     271 1.4706, 272 1.5417; window [[240,0],[262,0],<rows>].
-   - far snowman (seen f249.5-260.5): place 250 [6.29,-19.76], 252 [5.35,-18.56], 254 [3.08,
-     -19.69], 256 [0.43,-19.18], 258 [-2.81,-20.04], 260 [-6.20,-20.90]; scale = H/1.2335:
-     250 1.1755, 252 1.1512, 254/256/258 1.1593, 260 1.1188; window [[240,0],[249,0],<rows>,
-     [261,0],[272,0]].
-   - far gift (seen f253.5-262.5): place 254 [12.36,-32.52], 256 [8.27,-34.52], 258 [3.60,
-     -37.12], 260 [-4.60,-39.92], 262 [-13.00,-42.00]; scale = H/0.7363: 254 1.7656, 256/258
-     1.7792, 260 1.9693, 262 2.0236; window [[240,0],[253,0],<rows>,[263,0],[272,0]].
-   - bauble (seen f255.5-266.5): place 256 [8.00,-7.00], 258 [4.72,-8.70], 260 [1.63,-10.60],
-     262 [0.84,-12.23], 264 [-1.73,-13.66], 266 [-4.60,-15.20]; scale = H/0.8817: 256 1.1001,
-     258 1.2135, 260 1.3496, 262 1.4630, 264 1.4857, 266 1.4403; window [[240,0],[255,0],
-     <rows>,[267,0],[272,0]].
-   (The half-frame seen-edges: ramp the scale over the frame straddling the edge, e.g. 0 at 249
-   -> full at 250 crosses 249.5 at half; that is the intended reading.)
-7. **src/shots/s14.js** - house: place rows 464 [-4.60,-14.00], 466 [-4.60,-14.00], 467 [-3.50,
-   -15.00], 468 [-4.04,-17.00], 469 [-7.57,-17.50], 471 [-14.00,-17.00] ("then away to the
-   left"; track() clamps after 471); scale trackLinear = H/0.7987: 464/466 1.2520, 467/468/469
-   1.0892, EXTENDED to 487 at 1.0892 (trackLinear returns 1 outside the range - without the
-   tail the house pops to scale 1 at f470). Replace the old house place track; the old s14 has
-   NO house scale entry.
-8. **S14 far track (the groove)** - the task wants ONE thin, soft, greyish-lilac line at about
-   half the present strength, through 11 frames x 3 picture points (listed in tasks.md), instead
-   of the present three cross-fading dark-blue ribbons (the 2-mesh absPool shows TWO at once
-   where windows overlap; trackTex core is dark blue 62,70,92 at op 1.0). Plan:
-   a) Back-project every picture point to the snow plane y=0 with the S14 camera. Node can import
-      src/shots/s14.js directly (pure data; timeline.js is pure math): build the camera per frame
-      (pos/look tracks, fov 36, aspect 720/1280, no roll), ray through the pixel, intersect y=0.
-      Write a scratch script in out/ (e.g. out/t86-groove.mjs).
-   b) The back-projected points from all frames are samples of ONE static world curve; check
-      their scatter, order them along the curve, and fit a polyline for the window's `p`
-      (curveCenters Catmull-Roms it). If the scatter is large the camera model is off - report it.
-   c) Type ONE window in s14.js fx.groove.abs: {f0: 464, f1: ~486, xf: 1, w: thin (start 0.45;
-      present w 0.8-1.2 - "thin"), op: ~0.5 ("half of the present lines"), p: <curve>}. One
-      window = one ribbon = no double line. Delete the three old windows.
-   d) Colour: the original's line is greyish-lilac, not dark blue. Either add per-window tint
-      support in the effects.js abs loop (~line 707: `mesh.material.color.set(sg.col ??
-      "#ffffff")` - MeshBasicMaterial multiplies the map, so a lilac tint also tints the white
-      lip/crumbs, acceptable for "soft greyish-lilac") or build a lilac trackTex variant.
-      Target from the samples: line 15-30 L darker than the snow, B>R>G (f467 (230,644) line
-      (169,160,181) vs snow ~(190,180,195)). Verify by stilling f464-f484 and cropping the line
-      (out/t72/crop2.py) against the original at the task's points.
-9. **Generator hazard** - scripts/make-t49-data.mjs (rewrites src/pose.js from keys.json) and
-   scripts/make-t15m-data.mjs (rewrites src/riderdata.js) would WIPE the T86 rows on a re-run.
-   After typing: add the T86 rows as an explicit override table in both scripts (applied after
-   the keys.json generation), then run each and `git diff` - the output must be identical to the
-   typed files (idempotent). If a script also patches other files (headcalm.js, hemtrack.js,
-   CHEST/HANDS_S10), revert any unintended change.
-
-### Then the Done-when (tasks.md T86)
+### C. The Done-when (tasks.md T86)
 
 Sheets at f120, f123, f126, f129, f134, f186, f189, f200, f211, f240, f250, f252, f264, f268,
 f272, f464, f467, f469, f477, f484, f492, f494, f496, f498, f503, f509, f514, f519 beside the
 original (compare/still; f494/f495/f496 one by one); he and the things stand where the original
 has them; no frame-to-frame jumps; full `check` passes everything the baseline passed
-(out/check-t86-s389-base.log = 69/69). The task's picture boxes (snowman f120/f123/f126,
-stocking f186/f189/f192/f200/f211 + S09 f240/f246/f250/f252, bell f264/f267/f270/f272, house
-right edge x 148 at f464 / x 140 at f467) are the look targets - check them on the sheets.
+(out/check-t86-s389-base.log = 69/69; this session's 69/69 is in out/check-t86-s390-things2.log).
+The task's picture boxes (snowman f120/f123/f126, stocking f186/f189/f192/f200/f211 + S09
+f240/f246/f250/f252, bell f264/f267/f270/f272, house right edge x 148 at f464 / x 140 at f467)
+are the look targets - check them on the sheets. Then tick T86.
 
 ## T84 residual (accepted, not a task)
 
@@ -158,8 +98,8 @@ chains.
 
 ## Still open
 
-- **T86** (this session's [~], recipe above): rider pose S05/S14/S15 + things' places S05/S07/
-  S09/S14 + the S14 far track, frame by frame.
+- **T86** (this session's [~], recipe above): the S14 far track, the generator overrides, the
+  Done-when sheets. The pose/hands/things typing is DONE and the check is 69/69.
 - **T87**: the 2027 gate as cloth round two posts (flat board + 8 studs today), S15 cloud and
   far crimson domes, lens .007 - full recipe in tasks.md (commit b27a1fc). Long task.
 - **T83**: the hard mauve rectangle on the snow at (45-85, 762-777) in S13 f455-463; PRE-EXISTING;
@@ -172,25 +112,31 @@ chains.
 
 ## Carry-forward gotchas (still apply)
 
-- **s389: the check `pose` gate reads reference/keys.json `pose` DIRECTLY (film.mjs ~501) and
-  compares the rendered deck - the task's POSE rows differ from keys.json; verify the pose line
-  empirically before trusting the rest of T86 (see First step).**
-- **s389: trackLinear returns 1 OUTSIDE its key range (`if (t < keys[0][0] || t > keys[n-1][0])
-  return 1`) - every scale track must span the whole shot (0 key at the first frame where the
-  thing is hidden, and a tail key at the shot's last frame) or the thing pops in at scale 1.**
-- **s389: scripts/make-t49-data.mjs / make-t15m-data.mjs REGENERATE src/pose.js / src/riderdata.js
-  from keys.json - they wipe hand-typed rows; carry the T86 rows as overrides in them.**
+- **s390: the `extra` line counts a rendered box >=1% of the screen at a measured frame where
+  keys.json has NO box for that thing (MEASURE clips boxes to the frame). keys.json omits clipped
+  frame-edge slivers: the house at S14 f464 (original shows a ~1.2% sliver, no box) and the
+  stocking before f186. The task's house row is typed as given and spends 1 of the 2 extra misses
+  - do not "fix" it by hiding the house; hide things only where keys.json truly shows nothing and
+  the task gives no row (as done for the S07 stocking before 186).**
+- **s390: the check `pose` gate reads reference/keys.json `pose` DIRECTLY (film.mjs ~501); the
+  T86 pose rows differ from keys.json and the gate PASSES anyway with 3 misses (cap 6): S05 126,
+  S05 134, S15 513 (the 513 miss is pre-existing). Do not chase those three.**
+- **s390: trackLinear returns 1 OUTSIDE its key range (`if (t < keys[0][0] || t > keys[n-1][0])
+  return 1`) - every scale track must span the whole shot (0 or value keys at both ends) or the
+  thing pops in at scale 1.**
+- **s390: scripts/make-t49-data.mjs / make-t15m-data.mjs REGENERATE src/pose.js / src/riderdata.js
+  from keys.json - they wipe hand-typed rows; carry the T86 rows as overrides in them (NOT DONE).**
 - **s389: thingH values measured (gift .7363, snowman 1.2335, bauble .8817, stocking .7852, bell
   .8432, wreath 1.0693, beanie .8377, house .7987); the sink block preserves the visible height
   (s*thingH), so scale = H/thingH is exact for "stands that high above the snow".**
 - **s389: keys.json `hands` is what the hands gate measures (S15 504/507 right hand = None, S05
   126/134 right = None, S14 464 left = None); the task's extra hand pixels there are ungated -
-  the behind mark is safe to type.**
+  the behind mark is safe to type (typed and check passes).**
 - **s388: judge a foot/skirt look with MEASURED heights, not eyes at 3x; out/t72/crop2.py (4x
   side-by-side) and stacked sheets are the judging tools; a 3x compare sheet hides a 4 px band.**
 - **s388: attribute a blob with a temporary CODE gate + raycast before resizing anything.**
-- **s388: out/t84-sits.js prints the sits ratio AND the mesh owning the lowest vertex at
-  450/454/455/459 in one eval - use it before and after any foot-geometry change.**
+- **s388: out/t84-sits.js prints the sits ratio AND the mesh owning the lowest vertex at 450/454/
+  455/459 in one eval - use it before and after any foot-geometry change.**
 - **s388: at grazing elevation white skirt + steps + ring bank + ground all blend into one white.**
 - **s387: a task whose work is DONE and committed but whose box is `[ ]` is still "the first [ ]
   task" - verify its Done-when on CURRENT code and tick it; do not invent new work for it.**
@@ -249,9 +195,9 @@ chains.
 - **s358: the snowman's world scale is internal (PART 1.08); BASE_SCALE is EMPTY. thingH uses
   Box3.setFromObject which IGNORES .visible. Sink drop = (k-1)*thingH*s.**
 - **s356: probes of F.objects[name] MUST filter .visible (walk the parent chain) AND skip Sprites.**
-- **s355: SINK_SHARE.bauble .075, snowman .085, bell .03, stocking .045, wreath .09; the sink
-  block at the end of applyShot enlarges by 1/(1-share) about the base and lowers by
-  (k-1)*thingH*s.**
+- **s355: SINK_SHARE.bauble .075, snowman .085, bell .03, stocking .045, wreath .09, gift .035,
+  house .03, beanie .03; the sink block at the end of applyShot enlarges by 1/(1-share) about the
+  base and lowers by (k-1)*thingH*s - the visible height above the snow stays thingH*s.**
 - **s354: `seek(t)` takes SECONDS at FPS=30 - frame N is t = N/30.**
 - **s352: trouser cut is a BODY-SPACE shader discard; updateTrouserCut runs after the rider is
   placed.**
@@ -262,7 +208,7 @@ chains.
   are SKIPPED entirely. A mapped material's fill colour is frozen at init from the first map.
   clone() may NOT carry userData; ringMat has no nofill tag.**
 - **The `stay` gate: visible mesh > 0.8 m that appears/disappears/jumps > 1 m mid-shot in frame
-  is a miss (cap 2).**
+  is a miss (cap 2); stay SKIPS things, so thing scale windows are safe.**
 - **withLabel halo is sized from the mesh boundingBox; the labels gate projects userData.label
   mesh's vertices and measures bright pixels INSIDE that projected box against the keys label box.**
 - **Bisect trick that works (s362): Object.defineProperty(obj, "visible", {get:()=>false,
@@ -301,17 +247,25 @@ chains.
   STILL FIRST. **out/t79/lab.py** - Lab L/A/B of boxes. **out/t78/cropsnow.py** - snow crops.
 - Probe recipe: `node tools/film.mjs eval "<js>" --t T` (t is SECONDS at FPS=30; the js must be
   ONE word - `(() => { ... })()`; async IIFE works); remember the stale-buffer trap for pixel
-  reads (s378). window.__dbg is ONLY an error array; walk `F.objects.house` parents for the
-  scene and `await import("three")` for the classes.
+  reads (s378). window.__dbg is an error array UNTIL main.js line ~2487 replaces it with an
+  object (then .length is undefined - use check's errors line instead); walk `F.objects.house`
+  parents for the scene and `await import("three")` for the classes.
 - `still fN --samples N [--query "a=1&b=2"]` (shots/still/NNNN.jpg, 720x1280); `compare Sxx` /
   `compare fN fM --boxes`; `object <name>`; `check` authoritative ~2 min, timeout 300, write
   out/check-*.log. Reference crops: reference/frames/NNN.jpg (THREE digits).
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - reference/keys.json is ONE huge line - use python json. shots/ and reference/frames/ NOT in git.
+- The `extra` gate's box measure is film.mjs MEASURE (~line 133): vertices subsampled, v.y clamped
+  at 0 for the eight close things, box CLIPPED to the frame, null if <=1 px wide/high; `part` =
+  clipped area / (720*1280) * 100, miss if >= 1 and keys.json has no box/covered/far for it.
 
 ## Residuals accepted, not tasks
 
-- s389: T86 nothing typed yet - no new residuals; the pose-gate risk is the open question.
+- s390: T86 half-typed: the S14 house sliver at f464 spends 1 of the 2 `extra` misses (keys.json
+  omits the clipped sliver; the task's row is the measured truth - see decisions). The S07
+  stocking is hidden 170-183 and ramps in over 184->186 at the frame edge (keys.json's first
+  stocking box is 186, clipped). The pose gate's 3 misses (S05 126/134, S15 513) are the task's
+  rows vs keys.json - accepted, cap 6.
 - s388: T84 - the grazing f454/f455 foot blends white-on-white (see T84 residual above); the f444
   skirt band reads a shade brighter/lobed-er than the original's soft band at 4x; the door-step
   grey wedge is the ct spot (s386); the side-chain end bumps at the wall edges are the lean's

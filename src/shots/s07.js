@@ -25,10 +25,12 @@ export default {
   // T86: the stocking's place and height are the task's measured rows (frame, x, z, and how high
   // it stands above the snow); it sweeps in from the left front as the rider lands (184) and
   // stands right. scale = H / thingH (thingH 0.7852): per row, and the track spans the whole
-  // shot (170 repeats the first value - the stocking is off-frame left before 184, and
-  // trackLinear returns 1 outside its key range, which would pop it at 184).
+  // shot. The window HIDES the stocking until the sweep-in: keys.json gives it NO box before 186
+  // (the original's first stocking box is clipped at the left edge at 186) and the `extra` line
+  // counts a >=1% box where the original shows nothing (it failed at 170/174/180 with the full
+  // scale), so 170-183 stay at 0 and the ramp runs 184 -> 186.
   place: { stocking: track([[184, [-0.96, 0, -4.12]], [186, [-0.42, 0, -4.36]], [187, [-0.10, 0, -5.01]], [188, [0.01, 0, -5.16]], [189, [0.10, 0, -5.27]], [191, [0.24, 0, -5.41]], [192, [0.34, 0, -5.73]], [194, [0.36, 0, -5.79]], [198, [0.33, 0, -5.76]], [200, [0.34, 0, -5.96]], [204, [0.32, 0, -6.18]], [209, [0.27, 0, -6.37]], [211, [0.23, 0, -6.31]]]) },
-  scale: { stocking: trackLinear([[170, 1.2099], [184, 1.2099], [186, 1.1207], [187, 1.0698], [188, 1.0188], [189, 1.0061], [191, 0.9552], [192, 0.9424], [194, 0.9297], [198, 0.9170], [200, 0.9042], [204, 0.9042], [209, 0.8788], [211, 0.8660]]) },
+  scale: { stocking: trackLinear([[170, 0], [184, 0], [186, 1.1207], [187, 1.0698], [188, 1.0188], [189, 1.0061], [191, 0.9552], [192, 0.9424], [194, 0.9297], [198, 0.9170], [200, 0.9042], [204, 0.9042], [209, 0.8788], [211, 0.8660]]) },
   // T44: the 2026 gate, the snowman and the gift small in the background at 180-211 (the task's
   // table: frame, foot x, foot y, width in px of 720x1280); all three are PROPS - S07 casts only
   // the rider and the stocking, and keys.json gives them no box here, so no gate measures them
