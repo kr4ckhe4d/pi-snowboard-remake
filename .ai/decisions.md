@@ -8322,3 +8322,43 @@ original's sun-lit ball, colour gate 7.1 passes.
   out/check-t92b-s431-base.log). Stills: out/still-t92b-v5-{36,44,49}.log, shots/still/0036,
   0044, 0049.jpg at 12 samples; crops out/t92b/s36-mid-v4.png, s36-board-v4.png (band gone,
   glow gone, nothing over board/boots, shimmer reads like the original's).
+
+## Session 432 (T92b finished)
+
+- The f44 y738-750 field (R +16) is FIXED, and the s431 diagnosis was wrong about why the oval
+  did nothing: raycast probes (out/t92b-probe1..6.js) show the field at f40-f49 is NOT the snow
+  plane at all - the visible stack at rows 720-744 x 520-720 is the sun veil's tail (29.6 m,
+  8% violet) over the DEFOCUSED WHITE TREE SKIRT of s0102bg at 38-42 m, with the snow at 30.8 m
+  and the fir beyond; rows 745-750 are snow at z -22 (outside the oval's z -10.5..-20.5). A
+  snow-plane shade oval therefore cannot reach the field at all: the oval was removed from
+  SHADE_BLOBS.S02 (it was not wholly zero - it read +1/255 on the f32-f36 rows and nudged the
+  touch/cloth/streaks medians; the f44 field really was byte-identical because the skirt covers
+  the snow there).
+- The fix is the handoff's allowed second way: a picture-space shade. src/s0102bg.js now carries
+  a multiply band (MeshBasicMaterial, MultiplyBlending, premultipliedAlpha, depthWrite false,
+  4x128 canvas rewritten per frame, M = 1 - a(ramp)*(1-C), C = (0.78,0.86,1.0), profile peaked
+  34% down) hung on the camera ray at 26 m, 760x110 px, centred 16 px below the average tree
+  foot row (728 at f32 -> 740 at f40-f49), ramp 0 until f36 -> 1 at f42. Multiply, not normal
+  blend: the band sits over dark defocused fir as well as the white skirt and must never add
+  light. It darkens nothing outside S02 (child of the s0102-S02 group) and is neutral (M=1) at
+  f32-f36, where the original's field is bright.
+  Fields after: f36 738-750 (213.1,190.8,203.0) sd3.5 vs (211,192,208); f36 930-990 (222.5,
+  200.4,209.5) sd3.1 vs (222,194,205); f44 738-750 (191.6,172.3,192.2) sd18.9 vs (183,169,192)
+  sd10; f44 930-990 (218.1,196.8,208.3) sd3.6 vs (210,187,202). All four within 14, the front
+  spread 3.1-4.0 inside 2-5. The f44 738-750 sd 18.9 is the hard fir-to-skirt edge at row ~738
+  inside the field (the original's own edge is blurred, sd 10); the Done-when gates only the
+  front spread, and tree sharpness/DoF is the s431 residual, not T92b's.
+- TRAP: degenerating the band (scale 1e-6 at the origin) while ramp = 0 made `stay` count its
+  first full-size frame (f37) as an appearance mid-shot - stay FAILED. The plane kept at the
+  origin with its full size from the shot's first frame (neutral canvas) passes; do not "clean
+  it up".
+- Identity: f0/f14/f31/f50 byte-identical between the worktree at 1e7bcc4 and the current tree
+  (12 samples both). The worktree needs `ln -s ../../reference reference` or the tool refuses.
+- Sheets: out/t92b/final-full.jpg (side 0.5, f32-f49), final-crop-1.jpg (stack 1.0, box
+  0,650,720,1000, f32/f36/f40), final-crop-2.jpg (f44/f49): no white band, no glow round boots
+  and board, no grains over them at all five frames. The few round dots on the remake's snow
+  are the effects crumb pools (s431 gotcha), not glitter.
+- check 69/69 (out/check-t92b-s432-final2.log), same PASS set as the session-start base log
+  (out/check-t92b-s431-base.log); only internals of PASS lines moved (cloth boots #404575 ->
+  #3e4475, snow x1.34 -> x1.36, streaks S02 0.81 -> 0.84, touch f32 4 -> 6 - all from the oval
+  removal / band, every line still inside its limit).

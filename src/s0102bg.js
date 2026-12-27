@@ -199,9 +199,49 @@ function build(id, scene) {
     g.add(m);
     return { m, geo };
   });
+  // T92b: the soft bleed under the tree line of scene 2 - a picture-space MULTIPLY band hung on
+  // the camera's ray at 26 m, in front of the trees (38-42 m) and the snow behind them but
+  // behind the foreground snow and the rider. MULTIPLY, not a normal blend: the s431 raycast
+  // stack at the field x 560-700 y 738-750 at f44 is the defocused white tree skirt with the
+  // fir above it and the sun veil's tail over both, so a snow-plane shade oval cannot reach it
+  // and a normal-blend tint lighter than the dark fir would ADD light there. Multiply only
+  // ever darkens: row value M = 1 - a (1 - C) is the share of the light let through.
+  let band = null;
+  if (id === "S02") {
+    const cv = document.createElement("canvas");
+    cv.width = 4; cv.height = 128;
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.NoColorSpace; // the rows are multiply factors, not colours
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(1, 1),
+      new THREE.MeshBasicMaterial({
+        map: tex, transparent: true, blending: THREE.MultiplyBlending, premultipliedAlpha: true,
+        depthWrite: false, fog: false,
+      }),
+    );
+    m.frustumCulled = false;
+    g.add(m);
+    const ctx = cv.getContext("2d");
+    const img = ctx.createImageData(4, 128);
+    for (let o = 0; o < img.data.length; o += 4) { img.data[o] = 255; img.data[o + 1] = 255; img.data[o + 2] = 255; img.data[o + 3] = 255; }
+    ctx.putImageData(img, 0, 0);
+    band = { cv, ctx, tex, m, img };
+  }
   shadeFill(g); // the S01 copies carry their own fill; the basic hills are left alone
   scene.add(g);
-  return { id, g, trees, balls, hills, mats };
+  return { id, g, trees, balls, hills, mats, band };
+}
+
+// T92b: the band's vertical profile (share of the tint at full ramp), 0 at both edges, strongest
+// a third down from the top - the bleed lies under the fir and over the skirt, fading below it
+const BAND_STOPS = [[0, 0], [0.16, 0.55], [0.34, 1], [0.6, 0.75], [0.85, 0.2], [1, 0]];
+const BAND_C = [0.78, 0.86, 1.0];
+function bandProfile(t) {
+  let i = 0;
+  while (i + 1 < BAND_STOPS.length && BAND_STOPS[i + 1][0] <= t) i++;
+  const a = BAND_STOPS[i], b = BAND_STOPS[Math.min(i + 1, BAND_STOPS.length - 1)];
+  const u = b[0] === a[0] ? 0 : (t - a[0]) / (b[0] - a[0]);
+  return a[1] + (b[1] - a[1]) * u;
 }
 
 // place one frame. camera: the exact-moment camera; api: the scene's shade handles
@@ -337,6 +377,41 @@ function place(S, camera, tf, api) {
     api.setShadeOvals(ovals);
   } else {
     api.setShadeLine(0, 1, 0, 1);
+    // T92b: the bleed band of scene 2. Present from the shot's first frame (a neutral M = 1
+    // canvas changes no pixel), ramped in over f37-f42 like the original's field, which goes
+    // 214/211/198/183/180 over f32-f49 while ours stays bright without it. Centred a little
+    // below the trees' feet (the average foot row), 760 x 110 px of the picture at 26 m
+    if (S.band) {
+      let fr = 0;
+      for (const t of S.trees) fr += yOf([t.foot.x, 0, t.foot.z]);
+      fr /= S.trees.length;
+      const ramp = tf <= 36 ? 0 : tf >= 42 ? 1 : ((tf - 36) / 6) ** 2 * (3 - 2 * ((tf - 36) / 6));
+      // the plane keeps its place and size from the shot's first frame (a neutral M = 1 canvas
+      // changes no pixel) - degenerating it and growing it at f37 made `stay` count the band as
+      // an appearance mid-shot (s432); placed at the origin meanwhile it is outside the lens'
+      // view and stays untracked either way
+      if (ramp > 0) {
+        const d = [0, 0, 0];
+        dirOf(CX, fr + 16, d);
+        const m = S.band.m;
+        m.position.set(cam.x + d[0] * 26, cam.y + d[1] * 26, cam.z + d[2] * 26);
+        m.quaternion.copy(camera.quaternion);
+        m.scale.set(760 * 26 / f, 110 * 26 / f, 1);
+        const img = S.band.img;
+        for (let r = 0; r < 128; r++) {
+          const a = bandProfile(r / 127) * ramp;
+          const R = Math.round((1 - a * (1 - BAND_C[0])) * 255);
+          const G = Math.round((1 - a * (1 - BAND_C[1])) * 255);
+          const B = Math.round((1 - a * (1 - BAND_C[2])) * 255);
+          for (let c = 0; c < 4; c++) {
+            const o = (r * 4 + c) * 4;
+            img.data[o] = R; img.data[o + 1] = G; img.data[o + 2] = B; img.data[o + 3] = 255;
+          }
+        }
+        S.band.ctx.putImageData(img, 0, 0);
+        S.band.tex.needsUpdate = true;
+      }
+    }
   }
 }
 

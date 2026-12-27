@@ -26,11 +26,9 @@ export const SHADE_BLOBS = {
     [0.24, -3.85, 95, 1.0, 0.17, 0.9],
     [-0.26, -4.28, 54, 0.66, 0.15, 0.85],
     [0, -0.6, 0, 4.0, 1.75, 0.6],
-    // T92b: the soft bleed under the S02 trees' feet. The original's snow right below the tree
-    // line reads dark at f40-f49 (183-198 in the field x 560-700 y 738-750) and bright at
-    // f32-f36 (211-214): the push-in moves the row-to-depth mapping by ~3 m across the shot
-    // (row 745 is z -11 at f32 but z -14 at f44), so one oval at the trees' depth darkens the
-    // field late in the shot and leaves it bright early, like the original's bleed.
-    [2.0, -15.5, 0, 1.0, 5.0, 0.18],
+    // T92b: the tree-base bleed is NOT a shade oval here - at f40-f49 the field x 560-700
+    // y 738-750 is the defocused tree skirt at 38-42 m (in front of the snow at 31 m+ and under
+    // the sun veil's tail), so a snow-plane oval cannot touch it; it is the picture-space
+    // multiply band in src/s0102bg.js instead (s431 probe: raycast stack at those rows).
   ],
 };

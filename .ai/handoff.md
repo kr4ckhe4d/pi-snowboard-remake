@@ -1,65 +1,58 @@
 # Handoff
 
-## Current state (session 431 end)
+## Current state (session 432 end)
 
-**T92b is [~] partial.** The scene-2 glitter is reworked as the task says and three of the four
-Done-when fields pass; one number (f44 y738-750, R +16) and the verification list are left.
+**T92b is [x] DONE.** All four Done-when fields pass, the five sheets were looked at, the identity
+frames are byte-identical to 1e7bcc4, and `check` is 69/69 (out/check-t92b-s432-final2.log).
 
-What is DONE and verified by eye and by numbers this session:
-
-- `src/snow.js` grains: no longer a ground ribbon. Each grain carries a picture position
-  (row 800-1280 uniform, column uniform); the vertex shader unprojects it onto the snow plane
-  (y = 0.008) with a per-frame `uInvVP` (= matrixWorld * inverse(projectionMatrix)), gates it by
-  light^2 of the shot's shade ovals (first 8 blobs as uniform arrays) and fades it
-  smoothstep(800, 880) on picture row; strength .05 + .30 r^5 (T92b overrides the s424
-  "do not restore" gotcha), radius 1.7-3.2 px, flat-top soft-rim profile, colour (1,.90,.84),
-  additive, depth-tested. N = 14000 is the density dial (3600 read as sparse dots; the original
-  is a broad soft field: rows 850-1050 high-pass rms 2.78 / p95 4.7 / frac>3 0.129 vs the
-  original's 2.49 / 5.0 / 0.131 at f36; rows 1050-1250 1.17/2.3/0.012 vs 0.95/2.0/0.007).
-  A grain whose ray meets the snow behind rider/board loses the depth test - nothing draws over
-  them (2x crop out/t92b/s36-board-v4.png looked at).
-- The white band along the horizon, the glow round boots and board and the foreground dots are
-  GONE: out/t92b/s36-mid-v4.png and s36-board-v4.png (original above remake) show smooth snow
-  with a fine warm shimmer like the original's.
-- Fields (12-sample stills, shots/still/0036, 0044, 0049.jpg): f36 y738-750 (212,190,202) sd3.3
-  vs (211,192,208) sd4 PASS; f36 y930-990 (223,200,209) sd3.0 vs (223,194,205) sd3 PASS;
-  f44 y930-990 (218,197,208) sd3.5 vs (210,187,203) sd4 PASS (spread rule 2-5 met everywhere).
-  f44 y738-750 (199,177,191) vs (183,169,192): R +16 FAIL - the open item.
-- `src/shades.js`: one oval added to SHADE_BLOBS.S02, [2.0, -15.5, 0, 1.0, 5.0, 0.18], as the
-  bet that the push-in moves the row-to-depth mapping ~3 m across the shot (row 745 = z -11 at
-  f32 but z -14 at f44) and so darkens the field late and not early, like the original's
-  tree-base bleed (its field goes 214/211/198/183/180 over f32-f49). It had ZERO effect on the
-  f44 field (byte-identical) - the mapping or the ground extent is wrong; see Next step.
-- check 69/69 with the current code (out/check-t92b-s431.log; session-start base
-  out/check-t92b-s431-base.log, also 69/69). No page errors in any still.
+- The f44 y738-750 field (the s431 open number, R +16) is fixed. The raycast stack at rows
+  720-744, x 520-720 at f40-f49 is NOT the snow plane: it is the sun veil's tail (29.6 m, ~8%
+  violet) over the DEFOCUSED WHITE TREE SKIRT of s0102bg at 38-42 m, with the snow at 30.8 m and
+  the fir beyond; rows 745-750 are snow at z -22. A snow-plane shade oval cannot reach it, so the
+  blind oval was removed from SHADE_BLOBS.S02 (it read +1/255 on the f32-f36 rows; the f44 field
+  really was byte-identical because the skirt covers the snow there) and replaced by the
+  handoff-allowed picture-space shade: a multiply band in src/s0102bg.js (MeshBasicMaterial,
+  MultiplyBlending + premultipliedAlpha, depthWrite false, 4x128 canvas rewritten per frame,
+  M = 1 - a(ramp)(1-C), C = (0.78,0.86,1.0), profile peaked 34% down) hung on the camera ray at
+  26 m, 760x110 px, centred 16 px below the average tree foot row, ramp 0 until f36 -> 1 at f42.
+  Multiply because the band also covers dark fir and must never add light.
+- Fields (12-sample stills): f36 738-750 (213.1,190.8,203.0) sd3.5 vs (211,192,208); f36 930-990
+  (222.5,200.4,209.5) sd3.1 vs (222,194,205); f44 738-750 (191.6,172.3,192.2) sd18.9 vs
+  (183,169,192) sd10; f44 930-990 (218.1,196.8,208.3) sd3.6 vs (210,187,202). All within 14;
+  the front spread 3.1-4.0 is inside 2-5 (f40 3.0, f49 4.0 too).
+- Sheets: out/t92b/final-full.jpg (side 0.5, f32/f36/f40/f44/f49), final-crop-1.jpg (stack 1.0,
+  box 0,650,720,1000, f32/f36/f40), final-crop-2.jpg (f44/f49) - no white band, no glow round
+  boots and board, no grains over them at any of the five. The round dots on the remake's snow
+  are the effects crumb pools (s431 gotcha), not glitter.
+- Identity: f0/f14/f31/f50 byte-identical between a worktree at 1e7bcc4 and the current tree
+  (12 samples both). The worktree needs `ln -s ../../reference reference` inside it or the tool
+  refuses to start.
+- check 69/69 with the same PASS set as the session-start base (out/check-t92b-s431-base.log);
+  only internals of PASS lines moved (cloth boots #404575 -> #3e4475, snow x1.34 -> x1.36,
+  streaks S02 0.81 -> 0.84, touch f32 4 -> 6), all from the oval removal / the band, every line
+  still inside its limit.
 
 ## Next step
 
-Finish T92b, in this order:
-
-1. The f44 y738-750 field (the only open number). It is scene-own, not glitter (no grains
-   above row 800): the original's dark zone under its tree line reaches those rows at f40-f49
-   but not f32-f36. Diagnose WHY the shade oval did nothing, cheaply first: probe where picture
-   rows 738-750 actually land on the snow (eval raycast with `window.__dbg`, or read the ground
-   shader's groundCut for S02 - the far edge of the snow may discard the ground before z -10),
-   then either move the oval's z / strength empirically (one still per attempt, 12 samples) or,
-   if the ground is cut there, fix the read another way (a picture-space shade like the
-   sunVeil trick, or accept with a measurement behind it and log it). Do NOT leave a second
-   blind oval in the code.
-2. The five Done-when sheets: original above remake at f32, f36, f40, f44, f49, whole picture
-   AND the crop x 0-720, y 650-1000 large (recipe: out/t92-sheet.py or the PIL stacks in
-   out/t92b/). Look for: no white band, no glow round boots and board, no grains over them.
-3. f31, f50 and scene 1 look exactly as before: worktree identity recipe (gotcha s417/s428)
-   against the commit before this session's snow.js/shades.js edits (1e7bcc4), 12 samples both
-   trees, f31 + f50 + a scene-1 frame or two (f0/f14).
-4. `node tools/film.mjs check` again (expect 69/69), tick T92b [x], then T95c (trousers and
-   boots) is next (T96/T96b/T97/T98 all sit behind it): its block in tasks.md items 1-5; the leg/boot geometry lives in capybara.js +
-   body2.js (makeLeg2/makeBoot2/trouserPaint/placeLegs2, gotcha s412) and the pose bridge in
-   main.js applyShot (gotchas s416/s419/s420); f10/f20 (tf < 32) show the OLD legs, so a
-   variant gate or per-frame drivers like T95a's head gate.
+T95c (trousers and boots, the third part of the rider) is next - T96/T96b/T97/T98 all sit behind
+it. Its block in .ai/tasks.md carries items 1-5 (hips inside the hem, puffy trouser outline by
+true distance, one blue boot with oval strap pads, the white toe and ankle pad windows, shaft
+height factors). The leg/boot geometry lives in capybara.js + body2.js (makeLeg2/makeBoot2/
+trouserPaint/placeLegs2, gotcha s412) and the pose bridge in main.js applyShot (gotchas
+s416/s419/s420); f10/f20 (tf < 32) show the OLD legs, so a variant gate or per-frame drivers like
+T95a's head gate (gotcha s427: headNew gated at tf>=50) is the pattern. Start by running the
+session-start check once, then reading reference/frames of the Done-when list and the T95a sheet
+recipe (out/t95a-sheet.py) for the hem-to-board crops.
 
 ## Carry-forward gotchas (still apply)
 
+- **s432: degenerating the S02 bleed band (scale 1e-6) while its ramp is 0 makes `stay` count its
+  first full-size frame (f37) as a mid-shot appearance - stay FAILED. Keep the plane at full size
+  from the shot's first frame with its neutral M = 1 canvas; it passes.**
+- **s432: the S02 field x 560-700 y 738-750 at f40-f49 is the sun veil's tail over the defocused
+  white tree skirt (38-42 m), not the snow plane - probe with a visible-chain raycast filtering
+  isMesh before blaming the ground shader or the shade ovals.**
+- **s432: a worktree for the identity recipe needs `ln -s ../../reference reference` inside it.**
 - **s431: GLSL ES rejects vec4(vec2, float) - only three components; write vec4(ndc, z, 1.0).**
 - **s431: inverse(projection * view) = matrixWorld * inverse(projection); the other order makes
   every unprojected ray miss and the draw call emits NOTHING with no console error. When a
@@ -67,10 +60,9 @@ Finish T92b, in this order:
 - **s431: the s424 gotcha "do not restore .05 + .30 r^5" is OVERRIDDEN by T92b (measured in the
   original: .60 + .50 was the bug). The pipeline lesson stays: per-grain strength .05-.35 reads
   +1-5/255, so DENSITY is the dial (N = 14000), not strength.**
-- **s431: SHADE_BLOBS.S02 now carries 9 ovals (the 9th is the T92b tree-base bleed, zero
-  measured effect so far). SHADE_MAX is 16; the grain shader in snow.js reads only the first 8
-  (slice(0, 8)) - harmless today (oval at z -10.5..-20.5, grains at z -0.7..-5.5) but bump the
-  shader arrays if a new oval ever sits where grains live.**
+- **s431: SHADE_BLOBS.S02 carries 8 ovals again (the T92b tree-base oval is gone); SHADE_MAX is
+  16 and the grain shader in snow.js reads only the first 8 - bump the shader arrays if a new
+  oval ever sits where grains live (grains at z -0.7..-5.5).**
 - **s431: the ~8 soft dots that stay on the snow in front of the board with grains hidden are
   the effects system (crumb/spray pools), not glitter; the clumps at the boot/sole junctions
   match the original's snow-on-deck. Do not chase them as glitter.**
@@ -79,10 +71,7 @@ Finish T92b, in this order:
   snow/glitter Points otherwise take the first hits. Reference frames are reference/frames/NNN.jpg
   (3 digits), 720x1280 like the render.**
 - **s430: an outside-loop process may commit tasks.md mid-session; `git log` before trusting HEAD,
-  and check `git show --stat` of your own commit before believing it contains only your work.
-  T92b/T96/T96b/T97/T98 all arrived that way (fe9d196, b5ed13a, 97ab06c, 2b18210, 59c9206 -
-  T98, "the board stays on the snow until frame 166" in scene 6, sits AFTER T96b and before
-  T22, so it is not next).**
+  and check `git show --stat` of your own commit before believing it contains only your work.**
 - **s429: three r187's `Box3.setFromObject`/`expandByObject` does NOT skip invisible nodes - any
   new head geometry must be added after the HEAD_LIFT box measurement (or hung outside headIn);
   the custom walks (centreLocal, headVerts, the tool's MEASURE) DO skip invisible chains.**
@@ -207,12 +196,13 @@ Finish T92b, in this order:
 
 ## Residuals accepted, not tasks
 
-- s431 -> f44 y738-750 reads (199,177,191) vs the original's (183,169,192) (R +16): the
-  original's tree-base bleed reaches those rows at f40-f49 but not f32-f36; the remake's
-  background tree base sits ~10 px lower and sharper (s0102bg trees + DoF, not glitter). The
-  static oval tried for it does nothing yet - see Next step 1.
+- s432 -> the f44 y738-750 field's spread reads sd 18.9 against the wanted 10: the field straddles
+  the hard fir-to-skirt edge at row ~738 (the original's own edge is blurred). The Done-when
+  gates the FRONT spread only (3.1-4.0, pass); fixing the edge is the s431 tree-sharpness/DoF
+  residual below.
 - s431 -> the remake's S02 background trees read sharper than the original's "strongly blurred"
-  masses (s44-band crop): model detail + DoF, colour gate passes at 6.8; not owned by T92b.
+  masses (s44-band crop): model detail + DoF, colour gate passes at 6.8; the tree foot line sits
+  ~10 px lower than the original's; not owned by T92b.
 - s430 -> the dark crescent beside the muzzle on strong-yaw frames: proven to be the original's
   own muzzle-side shading + the s429 T-relief residual; left.
 - s429 -> the headphone ring glows cyan at f58/f66/f125 where the original's cups read unlit
@@ -241,10 +231,17 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s432: out/t92b-probe1..6.js (the visible-chain raycast stack at the S02 field; probe6 also
+  prints each s0102 tree's foot row per frame), out/t92b/final-full.jpg + final-crop-1/2.jpg
+  (the five Done-when sheets), out/t92b/pre/ (the step-5 stills, byte-identical to final),
+  out/check-t92b-s432-final2.log (69/69), out/check-t92b-s432.log / -s432-final.log (the stay
+  fail of the degenerate band, kept as the warning).**
 - **s431: out/t92b/ (s36-mid-v4.png, s36-board-v4.png, s44-band.png, o-band-frames.png,
   *-nograin.png), out/still-t92b-v1..v5-*.log, out/check-t92b-s431-base.log / -s431.log
   (69/69). The grain shader lives in src/snow.js between the "T92/T92b" comment and
-  `const grains = new THREE.Points(...)`; the density dial is `const GRAINS = 14000`.**
+  `const grains = new THREE.Points(...)`; the density dial is `const GRAINS = 14000`. The
+  bleed band lives in src/s0102bg.js (BAND_STOPS / BAND_C / bandProfile + the S02 branch of
+  place()).**
 - **s430: out/t95a-sheet.py + out/t95a-headbox.js + out/t95a-fNN.png (the 24 Done-when sheets),
   out/t95a-s430-probe.js (raycast over the visible chain), out/t95a-s430-285-crop.png.**
 - **s428: out/t95-s428-hem-0399.png / -0402.png, shots/compare/b2-* b3-* b4-* a1-* S12-rider-*.jpg,
