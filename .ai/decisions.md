@@ -6857,3 +6857,19 @@ original's sun-lit ball, colour gate 7.1 passes.
   stays 0.02; withLabel re-parents the tag, so the tilted cuff group must be the group passed to it.
 - Stocking knit: the boot UVs tiled the knit 3x6, ~3 px columns mip-averaged into vinyl; 1x2 tiles
   give the original's ~2.4 cm stitch pitch.
+
+## s365 (T76 finished)
+- House roof picture: brown-dominant shingles (brown base + thin wavy white seams), rows stacking
+  along the slope. Isolated ovals on white cannot reach the original's density at any radius - the
+  coverage of staggered ellipses caps near 78% and the original reads ~85%+.
+- House sign #30040f and door #26120f: shadeFill's k = FILL_T/lum clamps the albedo cut to 1 for
+  them (their linear luminances are ~0.006-0.009), so they rendered as flat crimson/brown
+  emissive plates; userData.fillT .012/.010 restores a dark maroon in shade and lit.
+- House snow rolls a third over the task radii (.068/.060/.072 vs .052/.047/.057): at 3x the
+  original's rolls are plump tubes, the task radii read as slim bands. The look gate owns it.
+- Far bell bronze: deepened stops + emissive .15 + metal .35 tried three times and REVERTED to
+  the session-start values; the shade-side cells the alike gate reads at f354 collapse without a
+  sky reflection the rig cannot give (no env map), and every shade-side lift over-lifts the lit
+  side. Kept only the knob sides 32 / rows 24 and roughness .40 (bead-aliasing softener).
+  T80 owns the env-reflection fix; T81 owns the S16 f540 y+13..+19 jitter (one camera key, all
+  three map props at once; place gate passes; not a T76-named frame).

@@ -156,6 +156,10 @@ function bronzeStrip() {
   const c = makeCanvas(16, 256);
   const g = c.getContext("2d");
   const gr = g.createLinearGradient(0, 0, 0, 256);
+  // s365: the task's stops, kept. A deeper/warmer strip was tried and made the far bell's SHADE
+  // side collapse (the `alike` cells at f354 read 88,57,46 against the original's 163,133,108):
+  // the original's shade-side bronze is bright because a metal reflects the sky, and this rig has
+  // no env map, so any lift of the shade side also lifts the sunlit side past the original.
   const stops = [[-.02, "#8a5a48"], [.045, "#a07560"], [.085, "#96806e"], [.15, "#6e5e56"],
     [.21, "#8d7a6c"], [.29, "#b3a08e"], [.38, "#b3a18e"], [.45, "#827a6c"], [.56, "#786f60"],
     [.63, "#a88a6e"], [.812, "#c0a27c"]];
@@ -336,12 +340,14 @@ export function makeBell() {
 
   // ---- the far (bronze) bell: rounder, a knob, no dress ----
   const strip = bronzeStrip();
+  // s365: metalness .60 at roughness .30 aliased the little knob into orange dot-beads (sub-pixel
+  // facet glints); roughness .40 softens them without moving the brightness the alike gate reads
   const bronze = new THREE.MeshStandardMaterial({
     map: strip, emissive: "#ffffff", emissiveMap: strip, emissiveIntensity: 0.45,
-    metalness: 0.60, roughness: 0.30,
+    metalness: 0.60, roughness: 0.40,
   });
-  bronze.userData.fillT = 0.30;
-  bronze.userData.fillCol = "#ffffff";
+  bronze.userData.fillT = 0.10;
+  bronze.userData.fillCol = "#7a5a40";
   far.add(new THREE.Mesh(uvByHeight(TURNED([
     [0, -.040], [.330, -.020], [.388, .010], [.396, .045], [.372, .085], [.318, .130],
     [.290, .185], [.282, .260], [.280, .360], [.272, .450], [.246, .540], [.196, .610],
@@ -349,7 +355,7 @@ export function makeBell() {
   ], { sides: 80, rows: 100 }), -.020, .812), bronze));
   far.add(new THREE.Mesh(uvByHeight(TURNED([
     [0, .640], [.085, .650], [.066, .690], [.060, .730], [.066, .765], [.050, .800], [0, .812],
-  ], { sides: 48, rows: 40 }), -.020, .812), bronze));
+  ], { sides: 32, rows: 24 }), -.020, .812), bronze));
 
   g.userData.near = near;
   g.userData.far = far;
