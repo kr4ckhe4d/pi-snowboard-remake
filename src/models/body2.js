@@ -339,9 +339,13 @@ const JACKET = {
   depth: 0.86,
   zip: {
     xAtY: [-0.0174, 0.177, 0.0947],
-    barsFrom: 0.187, barsTo: 0.404, every: 0.0063, barHalf: [0.0056, 0.0021],
+    barsFrom: 0.187, barsTo: 0.388, every: 0.0063, barHalf: [0.0056, 0.0021],
     seam: 0.0305,
     endBlock: { y: 0.1775, half: [0.0078, 0.0062] },
+    // s415: the slider does NOT follow the ladder's linear y map - raising slider.y buries it
+    // in the neck curve instead (two renders tried: +0.02 and +0.028 both moved the visible
+    // body DOWN). s414's y puts the body top 5 px from the original on f36; keep it. Only the
+    // ladder top was mine to fix: barsTo 0.404 put it 8 px high (4x crops, original 467)
     slider: { y: 0.458, half: [0.0098, 0.013] },
     puller: { y: 0.4215, halfHeight: 0.023, halfWidthTop: 0.007, halfWidthBottom: 0.0112, hole: [0.0076, 0.0052, -0.0135] },
   },
@@ -353,17 +357,23 @@ const JACKET = {
   furrow: 0.0016, furrowSigma: 0.0075,
 };
 const ARM = {
+  // s415: radii x1.25 - on f36 the original's sleeve reads ~77 px thick across where mine
+  // read ~53 (top silhouette 12-14 px too low, band tops 17 px too low); the mittens stay
+  // (the build gate's mittHw is measured at f12 and is zero-tolerance)
   profile: [
-    [0.03, -0.128], [0.0345, -0.1265], [0.0362, -0.12], [0.0366, -0.11], [0.035, -0.1025],
-    [0.0338, -0.099], [0.0372, -0.0995], [0.0392, -0.096], [0.0402, -0.089], [0.0396, -0.082],
-    [0.0416, -0.072], [0.044, -0.045], [0.0464, -0.012], [0.0475, 0.02], [0.047, 0.05],
-    [0.038, 0.075], [0.001, 0.085],
+    // s415: the sleeve end must end INSIDE the mitten egg (the old -0.128 end was fatter than
+    // the egg and showed a hard rim 25 px before the cuff); the taper now sinks into the egg
+    [0.02, -0.15], [0.03, -0.14], [0.042, -0.125], [0.0458, -0.11], [0.0438, -0.1025],
+    [0.0423, -0.099], [0.0465, -0.0995], [0.049, -0.096], [0.0503, -0.089], [0.0495, -0.082],
+    [0.052, -0.072], [0.055, -0.045], [0.058, -0.012], [0.0594, 0.02], [0.0588, 0.05],
+    [0.0475, 0.075], [0.001, 0.085],
   ],
   mitten: { y: -0.145, half: [0.0325, 0.037, 0.0325] },
   // s414: the table's y [0.001, -0.0125] puts the rings INSIDE the jacket at the sheet frames
   // (measured on the original f36: the bands cross the visible sleeve 43 px and 31 px out along
   // the arm from the shoulder, 13-14 px apart); the rings sit that far out along the arm here
-  stripes: { y: [-0.035, -0.0525], width: 0.0088, out: 0.0009 },
+  // s415: width 0.0062 - the original's bands are 6-7 px fine at 1x, mine read 10
+  stripes: { y: [-0.035, -0.0525], width: 0.0062, out: 0.0009 },
   shoulderShift: { left: [0.004, 0.026], right: [-0.01, 0.002] },
   reach: 0.145,
 };
