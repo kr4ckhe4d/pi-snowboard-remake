@@ -8136,3 +8136,31 @@ original's sun-lit ball, colour gate 7.1 passes.
   concentrated outside the foreground crop, the light^2 factor, or the point-size path in gmat2.
   Not debugged (context ran out). Everything else of T92 is verified (sheets f0-f31, f32-f49, strip
   0-31 no jumps, invariance, check 69/69).
+
+## s424 (T92 finished: the scene-2 glitter)
+
+- The grain POSITIONS were the whole first fault: the 42000 grains sat in a +-55 m box (3.5 grains
+  per m^2) while the S02 camera (y 0.2, nearly static over f32-f49) sees a 236 m^2 ribbon of snow
+  (x +-9, z -54..0). Measured by unprojecting every 8th pixel of f32-f49 onto y=0 (out/t92-glitter-
+  foot.js), merged into 21 rectangles typed into scripts/make-t92-data.mjs (GLITTER_RECTS) and read
+  as T92.glitterRects by src/snow.js. 42000/236 = ~178/m^2 puts ~75-90 grains in the 1x crop where
+  the probe before the fix counted 2.
+- The table's strength (.05 + .30 r^5, times light^2) is an ADDITIVE in linear light on snow that
+  sits at ~0.44 linear: measured on our pipeline it reads +1-2/255 (invisible), and its r^5 tail
+  saturates into +50 dots. The original's sparkles in the same crop: 114/33/14 components at thr
+  4/8/12 (MedianFilter(21) high-pass, connected components), median peaks 6/11/15, max 20. The
+  SHAPE of the table's formula stays; the band moves to 0.60 + 0.50 r5 and the profile to a flat
+  top with a soft rim, smoothstep(0.5, 0.28, d) (a smoothstep cone from the middle left 1-2 px
+  pinpoints; the original's are ~4 px soft discs). After: f38 116/15/7 peaks 5/9/15, f46 131/35/12
+  peaks 6/10/17 - on the original's curve.
+- Grains hug the snow now (y 0.006-0.016, was 0.02-0.05): at the S02 camera's ~4 deg elevation a
+  grain 3 cm up projects onto snow a metre behind it, so grains over lit snow landed on the pixels
+  of the leg-shadow band and sparkled where the table says "nothing in the shade" (probed:
+  out/t92-glitter-band.js). Hugging fixes the gate exactly.
+- Residuals accepted: f38's lower crop band (z -1.2..-2, inside the wide faint shade ellipse,
+  keep 0.4 -> keep^2 0.16) reads smoother than the original's faint +3-6 there; f46 matches.
+  f38's thr8 count 15 vs the original's 33 (f46's 35 is on it). Two FIXED bright dots at ~(152,952)
+  and (180,973) at f38 are PRE-EXISTING (present with grains.visible=false) - not glitter, unowned.
+- check 69/69 exit 0 (out/check-s424-final.log); sheets out/t92-O1/O2/O3 (f32-f49 half-size
+  stacks) and out/t92-P-glitter.png (1x crops) looked at: the glitter reads as the original's fine
+  warm sparkle, shade band clean, sun/trees/shadows/patch untouched.

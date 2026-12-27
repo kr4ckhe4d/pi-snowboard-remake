@@ -4633,7 +4633,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   unchanged. Residuals: the f42 right gradient/hem salmon ~1.3x stronger and ~12 px wide vs the
   original's ~8 px, the cream rim 1-2 px vs the original's 2 px, egg centre still left of the
   original's (known).
-- [~] **T92 What stands around him in scenes 1 and 2: gate, tree, shadows, powder, sun, glitter.**
+- [x] **T92 What stands around him in scenes 1 and 2: gate, tree, shadows, powder, sun, glitter.**
   NOTE session 422 PARTIAL - all eleven items coded (src/opening.js gate/powder/cloud/sun, src/t92data.js
   from scripts/make-t92-data.mjs, s0102bg tree lean + painted balls + hisShadow ovals on the board nose,
   shades.js S02 table, sky.js narrowed glow, snow.js 42k grains + no flakes in S02, s01/s02 lenses);
@@ -4648,9 +4648,16 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   0-31 no jumps, f50/f57/f540/f600 pixel-identical to pre-T92 (worktree vs 4c50f21), check 69/69.
   Fixed on the way: sun glow recalibrated down (sky lobes + core + veil summed +34 over the
   original), and opening.js's non-S01 reset narrowed to rotation.z (the quaternion reset erased the
-  S16 map lean, 89 px at f540). LEFT: the glitter reads as ~2 discrete dots per 1x crop where the
-  original shows a fine continuous sparkle (42000 grains coded per the table) - probe the grain
-  positions/strengths/point-size path in src/snow.js before touching anything. (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. After T91, before T22.)
+  S16 map lean, 89 px at f540).
+  NOTE session 424 DONE - the glitter: the grains sat in a +-55 m box (3.5/m^2) while the S02 camera
+  sees a 236 m^2 snow ribbon; the footprint is measured by unprojecting f32-f49 (out/t92-glitter-foot.
+  js) and typed as GLITTER_RECTS in scripts/make-t92-data.mjs -> T92.glitterRects; the table's
+  strength shape is remapped into the band our ACES pipeline reads at the original's amplitude
+  (0.60 + 0.50 r^5, flat-top profile smoothstep(0.5, 0.28, d), grains hugging the snow y 0.006-0.016
+  so the shade gate lands on the shadow band): crop (100,900)-(500,1200) now 116/15/7 components at
+  thr 4/8/12 with median peaks 5/9/15 against the original's 114/33/14 and 6/11/15 (f46 131/35/12).
+  Sheets f32-f49 and the 1x crops looked at; check 69/69 (out/check-s424-final.log). Residuals in
+  decisions.md s424 (f38 lower band a touch smooth; two pre-existing fixed dots at f38). (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. After T91, before T22.)
   Numbers: `reference/start.json`, parts `scene1` and `scene2`. It is all about frames 0 to 49; from frame 50 on nothing changes.
   **Scene 1 (frames 0 to 31)**
   1. The picture is sharp from front to back: `lens` .008 (yours .045 blurs gate, trees and hills).

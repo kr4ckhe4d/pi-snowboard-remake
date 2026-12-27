@@ -1,57 +1,44 @@
 # Handoff
 
-## Current state (session 423 end)
+## Current state (session 424 end)
 
-**T92 is PARTIAL ([~]) - one item left: the scene-2 glitter density.** Everything else of T92 is
-coded AND verified this session:
+**T92 is DONE ([x]).** The last open item - the scene-2 glitter - was fixed and verified this session:
 
-- **Gate height question CLOSED, no code change**: the s422 "9% over" was a probe misread. The
-  table's `gate` width and `clothHeight` are the cloth FACE dimensions; the original's own f0 cloth
-  bbox (strict crimson mask on reference/frames/000.jpg) is x[112,572] y[450,560] = 461x111, whose
-  height includes the same tilt spread (451*sin(1.07 deg) ~ 8.4 px) mine has. Full-vertex probe
-  (out/t92-cloth-probe.js): face 451.2 x 102.0 vs table 451 x 101.7, centre <= 0.3 px, bbox height
-  110.9 vs the original's 111; at f31 (tilt 0) the original's bbox h 75-77 matches clothHeight 76.9.
-  The 8-corner bbox probe (out/t92-gate-probe.js) over-reads because of the cloth's z-curve; use the
-  full-vertex one.
-- **Sheets looked at**: scene 1 f0 f5 f10 f14 f20 f26 f31 (out/t92-A..E: gate place/width/height,
-  shadow attached to the board, tree, powder fan, cloud all present and matching; powder reads
-  clumpier and the trees darker/greener than the original's soft white - both pre-existing looks,
-  not T92). Scene 2 f32 f34 f38 f42 f46 f49 (out/t92-B, G, G2, H, I): sun disc + warm glow in place,
-  trees beside it keep their colours and red balls, both leg shadows to the lower left, the patch
-  under the tip, glitter present. Strip f0-f31 (shots/strip/f0-f31.jpg): nothing jumps.
-- **Sun glow recalibrated** (the sum of sky lobes + veil + core was +34/255 over the original at
-  100 px): src/sky.js wide lobes now pow900*0.09 + pow160*0.022 (disc lobe pow6000*2.6 = the table's);
-  src/opening.js core scalar = sunCoreTimes*0.35, veil material.opacity = 0.6. After: same-pixel
-  diff peak +16.7 at 120 px, +6-11 at 160-320 px, centre -13..-3. Accepted as close as the table's
-  decomposition allows on top of my sky + bloom; do not chase the last few points.
-- **opening.js non-S01 reset NARROWED to rotation.z + mound scales**: main.js's map-lean block
-  (~line 1604) writes the banner rotation.x/y absolutely every frame and updateOpening runs after it
-  (~line 2097); the old quaternion.identity() erased the S16 lean (89 px at f540, proven by worktree
-  diff vs 4c50f21). f50/f57/f540/f600 are now PIXEL-IDENTICAL to pre-T92 (worktree, 4 samples,
-  max diff 0).
-- **check 69/69** at session start (out/check-s423-base.log) and after all edits (out/check-s423-final.log).
+- **Positions were the first fault**: the 42000 grains sat in a +-55 m box (~3.5 grains/m^2) while
+  the S02 camera (y 0.2, moves 0.45 m over f32-f49) sees a 236 m^2 ribbon of snow. Footprint
+  measured by unprojecting every 8th pixel of f32-f49 onto y=0 (out/t92-glitter-foot.js, rays
+  0.25-60 m), merged into 21 rectangles typed as GLITTER_RECTS in scripts/make-t92-data.mjs and
+  read as T92.glitterRects by src/snow.js. 42000/236 = ~178/m^2 -> ~75-90 grains in the 1x crop
+  (the probe before the fix counted 2).
+- **Amplitude/profile were the second fault**: the table's .05 + .30 r^5 is an additive in linear
+  light on ~0.44-linear snow; in our ACES pipeline it reads +1-2/255 (invisible) and its tail
+  saturates to +50 dots. The original's crop carries 114/33/14 components at thr 4/8/12 with median
+  peaks 6/11/15, max 20. Kept the formula's SHAPE: strength band 0.60 + 0.50 r^5, flat-top profile
+  smoothstep(0.5, 0.28, d) (a cone left 1-2 px pinpoints; the original's are ~4 px soft discs).
+  After: f38 116/15/7 peaks 5/9/15, f46 131/35/12 peaks 6/10/17 - on the original's curve.
+- **Grains hug the snow** (y 0.006-0.016, was 0.02-0.05): at the ~4 deg camera elevation a grain
+  3 cm up projects onto snow a metre behind it, so grains over lit snow sparkled on the leg-shadow
+  band where the table says nothing in shade (out/t92-glitter-band.js). Hugging fixes the gate.
+- **Verified**: 1x crop sheet out/t92-P-glitter.png and half-size stacks out/t92-O1/O2/O3
+  (f32 f34 f38 f42 f46 f49) looked at: fine warm sparkle on the lit snow, shade band clean, sun disc
+  + glow, tree colours, leg shadows and tip patch untouched. check 69/69 exit 0
+  (out/check-s424-final.log). Snow is shared but the grains only draw in S02 (grains.visible = s2).
 
-**LEFT (the only open T92 item)**: the glitter. At 1x (out/t92-J-glitter.png, box (100,900)-(500,1200)
-at f38/f46) the original's lit snow carries a fine continuous sparkle; the remake shows ~2 discrete
-dots per crop although 42000 grains are coded per the table. Suspects, in order: (1) the grain
-POSITIVE positions (gpos2 in src/snow.js ~lines 96-150) may not cover the foreground the crop sits
-in; (2) the light^2 keep-factor (precomputed from SHADE_BLOBS.S02) may be ~0 where it should be 1;
-(3) the point-size path in gmat2 (constant screen radius 1.7-3.2 px) may mis-size most grains.
-Probe first: find the Points object with 42000 vertices in window.__dbg.scene, project gpos2 with
-the f38 camera, count how many land in the crop and histogram gstr/grad; read the shader's point
-size line. Fix only what the probe shows; the table's numbers (radius, colour, strength formula,
-count) stay.
-
-## Next session's order
-
-1. Finish the glitter probe + fix above (one task session if needed); re-render f38/f46 stills and
-   the 1x crop sheet; then a full `check` (69 lines) because snow.js is shared.
-2. Then tick T92 [x] if the sheet shows the glitter, else keep [~] with a note.
-3. Then T94, T95, T95b; T83 and T85 are old optional residuals that sit after T22 in the file -
-   do them before T22 (the final review), not after.
+**Next in order**: T94 (white balls in scene 12; lights/letters/gates/shadows of the closing
+picture), then T95, T95b. T83 and T85 are old optional residuals that sit after T22 in the file -
+do them before T22 (the final review), not after.
 
 ## Carry-forward gotchas (still apply)
 
+- **s424: glitter grains must hug the snow (y <= 0.016)**: at S02's ~4 deg elevation a grain 3 cm up
+  projects onto snow a metre behind it and the light^2 shade gate then misses the shadow band.
+- **s424: sparkle measurement recipe**: MedianFilter(21) high-pass + connected components at thr
+  4/8/12 + median peaks (python, out/ scripts inline); shots/still/*.jpg is JPEG and DOES keep +4/
+  255 dots. Two FIXED +50 dots at f38 (~152,952) and (~180,973) are PRE-EXISTING, not glitter -
+  prove any dot question with a grains.visible=false render before chasing it.
+- **s424: the table's glitter strength values do not survive our pipeline** (ACES on 0.44 linear
+  snow): the band 0.60 + 0.50 r^5 + flat-top profile in src/snow.js is calibrated against the
+  reference crop; do not "restore" .05 + .30 r^5 without re-measuring the crop components.
 - **s423: the gate table's width/clothHeight are FACE dims; measure the cloth with a FULL-VERTEX
   projection (out/t92-cloth-probe.js), never the 8 bbox corners (the z-curved ends over-read) and
   never compare a bbox height against clothHeight.**
@@ -81,8 +68,8 @@ count) stay.
 - **s417: paintMat reads baked aMul/aMask; raw primitives render BLACK. ss(a,b) without x returns
   NaN and kills the mesh silently. The boot collar torus sits at the shaft cross-section centre.**
 - **s417: f50+ invariance proof recipe: `git worktree add out/wt9b <baseline>`, symlink
-  `ln -s ../../reference out/wt9b/reference`, `mkdir -p out/wt9b/shots/still`, same-sample stills in
-  both trees, PIL max-diff, `git worktree remove out/wt9b --force`.**
+  `ln -s ../../reference out/wt9b/reference`, `mkdir -p out/wt9b/shots/still`, same-sample stills
+  in both trees, PIL max-diff, `git worktree remove out/wt9b --force`.**
 - **s416: the T91c visibility block in applyShot must stay AFTER the pose block; boots hide per MESH
   and per GROUP; the leg tube's origin is the boot point.**
 - **s414: body.userData.hands must name the VISIBLE variant's mittens; only visibility flags and
@@ -145,14 +132,18 @@ count) stay.
 
 ## Residuals accepted, not tasks
 
-- s423 -> OPEN (IN T92): glitter density (see above).
+- s424 -> accepted: f38's lower glitter-crop band (z -1.2..-2, inside the wide faint shade ellipse,
+  keep 0.4 -> keep^2 0.16) reads smoother than the original's faint +3-6 sparkle there; f46 matches.
+  f38's thr8 component count 15 vs the original's 33 (f46's 35 is on it).
+- s424 -> PRE-EXISTING, unowned: two fixed bright dots at ~(152,952) and ~(180,973) at f38 (present
+  with grains.visible=false; +44-51/255). Not glitter; not chased this session.
 - s423 -> accepted: the sun glow keeps +16/255 at 80-140 px and +6-11 at 160-320 px over the
   original's profile and the disc centre reads -13; the table's decomposition cannot be made exact
   on top of my sky+bloom without leaving its typed numbers.
 - s423 -> accepted: scene-1 powder fan reads clumpier (discrete puffs) than the original's smooth
   mist, and slightly narrower at f20-f31; scene-1/2 trees read darker/greener than the original's
   soft white pillows (T06 look family).
-- s422 -> in T92, now closed: gate height (probe misread).
+- s422 -> closed (gate height was a probe misread; face dims, full-vertex probe).
 - s421 -> open nuance (no task): at f42 the right gradient / hem-roll salmon reads ~1.3x stronger
   and ~12 px wide where the original's is ~8 px; the egg centre stays ~6 px left (known).
 - s420: the mid-chain ladder sits 4-8 px right of the original's at f36.
@@ -180,19 +171,20 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- **out/t92-cloth-probe.js** (full-vertex cloth box vs table), **out/t92-cloth-why.js** (centre vs
-  end columns, g0, depths), **out/t92-gate-probe.js** (8-corner, over-reads - do not trust heights),
-  **out/t92-sheet.py** (original/remake sheets), **out/t92-sundir.js** (sunDir projection).
-- **out/t92-A..J-*.png**: the s423 Done-when sheets (A/B full side-by-side, C/D/E gate crops,
-  F shadow crops, G/G2/H sun, I legs, J glitter 1x).
-- **out/check-s423-base.log / -final.log**: 69/69 at s423 start and end.
+- **out/t92-glitter-probe.js** (project the grains with the frame camera, count in the crop,
+  histogram aStr), **out/t92-glitter-foot.js** (the visible-snow footprint + greedy rectangles),
+  **out/t92-glitter-band.js** (which grains land on the shadow-band pixels),
+  **out/t92-cloth-probe.js**, **out/t92-cloth-why.js**, **out/t92-gate-probe.js** (over-reads),
+  **out/t92-sheet.py** (original/remake sheets), **out/t92-sundir.js**.
+- **out/t92-P-glitter.png** (1x glitter crops f38/f46), **out/t92-O1/O2/O3.png** (half-size stacks
+  f32-f49), **out/t92-N38-3x.png** (3x remake crop), **out/t92-g38-near/mid.png** (original crops).
+- **out/check-s424-final.log**: 69/69 at session end; **out/check-s423-base.log / -final.log**: 69/69.
 - **out/t91e-crop.py**, **out/t91d-sheet.py**: older crop/sheet helpers.
 - Probe recipe: `node tools/film.mjs eval "$(cat out/x.js)" --t f36` (seek is ASYNC, await it;
   --t takes SECONDS or fN). window.__film.objects: head/body/board/bootL/bootR/banner2026...;
   window.__dbg: scene/camera/THREE for raycasts. `still fN --samples N`, `compare Sxx`, `strip`,
   `object <name>`, `check` ~75 s, timeout 240-400, write out/check-*.log.
 - Pixel probes: classify per row over a TIGHT box; a 3x LANCZOS sheet over-reads both. For glow,
-  same-pixel luma diffs along two rays from the centre (see decisions s423). For the glitter, count
-  projected grains in the crop before changing anything.
+  same-pixel luma diffs along two rays from the centre. For sparkle, the component recipe above.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - reference/keys.json is ONE huge line - use python json. shots/ and reference/frames NOT in git.

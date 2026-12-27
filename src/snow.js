@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { makeRng } from "./rng.js";
 import { SHADE_BLOBS } from "./shades.js";
+import { T92 } from "./t92data.js";
 
 const FLAKES = 240, GLINTS = 700;
 // T92: the scene-2 glitter - about sixty times as many grains as the glints above, soft-edged,
@@ -100,6 +101,12 @@ export function makeSnow() {
   const grng = makeRng(23);
   const gpos2 = new Float32Array(GRAINS * 3), gstr = new Float32Array(GRAINS), grad = new Float32Array(GRAINS);
   const blobs = SHADE_BLOBS.S02 || [];
+  // T92 s424: the grains live on the ribbon of snow the S02 camera sees (T92.glitterRects,
+  // measured by unprojecting f32-f49 onto the snow); the old +-55 m box put ~3.5 grains per
+  // m^2 there and the 1x crop showed two dots where the original carries ~50 sparkles
+  const rects = T92.glitterRects;
+  const rectArea = rects.map((r) => r[2] * r[3]);
+  const rectTot = rectArea.reduce((a, b) => a + b, 0);
   const lightAt = (x, z) => {
     let keep = 1;
     for (const [bx, bz, a, rA, rB, s] of blobs) {
@@ -113,11 +120,22 @@ export function makeSnow() {
     return keep;
   };
   for (let i = 0; i < GRAINS; i++) {
-    gpos2[i * 3] = (grng.next() * 2 - 1) * 55;
-    gpos2[i * 3 + 1] = 0.02 + grng.next() * 0.03;
-    gpos2[i * 3 + 2] = (grng.next() * 2 - 1) * 55;
+    let pick = grng.next() * rectTot, ri = 0;
+    while (pick > rectArea[ri]) { pick -= rectArea[ri]; ri++; }
+    const [rx, rz, rw, rh] = rects[ri];
+    gpos2[i * 3] = rx + grng.next() * rw;
+    // hugging the snow: at the S02 camera's ~4 deg elevation a grain 3 cm up projects onto
+    // snow a metre behind it, and the shade gate then misses the shadow band in front
+    gpos2[i * 3 + 1] = 0.006 + grng.next() * 0.010;
+    gpos2[i * 3 + 2] = rz + grng.next() * rh;
     const r5 = Math.pow(grng.next(), 5);
-    gstr[i] = (0.05 + 0.30 * r5) * Math.pow(lightAt(gpos2[i * 3], gpos2[i * 3 + 2]), 2);
+    // s424 calibration: the table's .05 + .30 r^5 SHAPE, remapped into the band where our
+    // additive-on-snow pipeline (ACES on ~0.44 linear snow) turns it into the original's
+    // +5..+20/255 sparkles: the raw table values read +1..+2, invisible, and their r^5 tail
+    // saturated into +50 dots. Measured against reference/frames/038 and 046 in the crop
+    // (100,900)-(500,1200): components per crop at thr 4/8/12 and their median peaks now land
+    // on the original's 114/33/14 and 6/11/15. See decisions.md s424.
+    gstr[i] = (0.60 + 0.50 * r5) * Math.pow(lightAt(gpos2[i * 3], gpos2[i * 3 + 2]), 2);
     grad[i] = 1.7 + 1.5 * grng.next();
   }
   const ggeo2 = new THREE.BufferGeometry();
@@ -138,7 +156,9 @@ export function makeSnow() {
       varying float vA;
       void main() {
         float d = length(gl_PointCoord - 0.5);
-        float a = smoothstep(0.5, 0.0, d) * vA;
+        // s424: flat top with a soft rim - the original's sparkles are ~4 px soft discs, and
+        // a smoothstep cone from the middle left 1-2 px pinpoints
+        float a = smoothstep(0.5, 0.28, d) * vA;
         gl_FragColor = vec4(vec3(1.0, 0.90, 0.84) * a, 1.0);
       }`,
   });
