@@ -107,7 +107,10 @@ export function makeBauble() {
     {
       sides: 72, rows: 64,
       rib: th => 1 - 0.045 * (0.5 + 0.5 * Math.cos(12 * th)),
-      edge: th => 0.095 * (0.5 - 0.5 * Math.cos(12 * th)),
+      // T77c PART 0: the scallop lifts EVERY wall point below y 1.0 in proportion - the whole
+      // .095 x (1 - |cos 6 theta|) at y .93, nothing at 1.0 (lifting only the first row folded
+      // the scallops inside)
+      edge: (th, y) => (y < 1.0 ? 0.095 * (1 - Math.abs(Math.cos(6 * th))) * Math.min(1, Math.max(0, (1.0 - y) / 0.07)) : 0),
     },
   ), brass);
   u.add(cap);

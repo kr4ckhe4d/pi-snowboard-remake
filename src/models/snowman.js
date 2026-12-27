@@ -10,7 +10,7 @@
 import * as THREE from "three";
 import { TEXTS } from "../labels.js";
 import { withLabel } from "./props.js";
-import { TURNED, knitTexture, mottleTexture } from "./kit.js";
+import { TURNED, knitTexture, mottleTexture, fluffyTexture } from "./kit.js";
 import { makeCanvas, toTexture, textCanvas, drawSnowflake } from "./canvas.js";
 
 const PART = 1.08;
@@ -140,18 +140,12 @@ export function makeSnowman() {
     }
     hat.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sp, true), 96, tube, 6, true), white));
   }
-  // the pompom: a slightly lumpy ball
-  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.071, 20, 16), white);
-  {
-    const p = pom.geometry.getAttribute("position");
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      const th = Math.atan2(z, x), ph = Math.atan2(y, Math.hypot(x, z));
-      const f = 1 + 0.04 * Math.sin(4 * th + 1) * Math.sin(3 * ph + 0.4);
-      p.setXYZ(i, x * f, y * f, z * f);
-    }
-    p.needsUpdate = true;
-  }
+  // the pompom: a smooth ball, fluffy by the height picture (T77c PART 0)
+  const pomMat = new THREE.MeshStandardMaterial({ color: "#cfc4c8", roughness: 0.9 });
+  pomMat.userData.fillT = 0.12;
+  pomMat.bumpMap = fluffyTexture(78);
+  pomMat.bumpScale = 2;
+  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.071, 24, 18), pomMat);
   pom.position.y = 0.352;
   hat.add(pom);
 

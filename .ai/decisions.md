@@ -6967,3 +6967,24 @@ original's sun-lit ball, colour gate 7.1 passes.
   some frames (f158 64-77 vs 57-62); at f158 the T49 spray cloud covers the band's middle; the
   remake lacks the original's left-side spray at f104/f118. All spray/colour notes belong to
   T78/T79 or the board-material glance, not to T77b.
+
+## s371 (T77c PART 0, partial: code in, verification not run)
+- T77c is too big for the remaining context of s371 once the beanie word width was solved
+  (three probes); the five PART 0 corrections are coded but UNVERIFIED (no check, no sheets).
+- Boots: "the shaft stays #1f2445, the dark sole stays #1b1c22" read as the FINAL values (the
+  task's explicit numbers win over its verb): shaftMat set to #1f2445, soleDarkMat to #1b1c22;
+  the RGB factors touch the upper's colour AND fill only. If the pooled cloth median or the four
+  upper medians miss, re-read the shaft/sole first.
+- Beanie word: span 245 px + "fills the whole width" + cap height are over-constrained on a tag
+  glued to the brim (probe f(theta): 0.6->165.6, 0.8->208.6, 1.0->242.1, 1.05->248.8, 1.3->272;
+  w96("Qwen4-Max", 800 96px) = 533.5; height-limited regime makes theta e = 1.0584 x fill). Chosen
+  fill 0.96, widthShare 0.99, thetaLength 2.06 (thetaStart -1.03, aspect (1.028*2.06)/0.392):
+  span ~245 and ~99% width fill; the cap renders ~54 px vs the original's ~45-49 - accepted, the
+  task gives no cap number; if the f372 sheet reads too tall, lower fill and accept a shorter span.
+- Pompoms: "strength 2" read as bumpScale 2 (the codebase's other bumpScales are 0.012-0.02 on
+  coarse pictures; the pompom picture is fine-grained on purpose). fluffyTexture in kit.js: 900
+  spots, 4-14 px, 512x512, repeat 3x2, alpha 0.5 soft spots.
+- Gift lid: the .009 pillow removed entirely (flat faces) - the two crossing bands on the lid top
+  stand 0.003 proud of the flat face and are seen crossing there (original f54 confirms).
+- TURNED edge now takes (theta, y) and lifts EVERY row when given a 2-arg function; only the
+  bauble cap uses it (verified by grep), the 1-arg form keeps the old first-row-only behaviour.

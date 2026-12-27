@@ -122,27 +122,25 @@ const T73_ONE = [1, 1, 1];
 // and the sole's light line. The shade-filled bases are saved once at init (userData.t74), the
 // same pattern as the t73 bases; S12 and S15 carry a step inside the shot (the white toe's window)
 const T74_ONE3 = [1, 1, 1];
-// s354 RECALIBRATION: Claude's per-shot table (S07 2.4 / S08 2.1 / S09 2.1 / S10 1.52 / S14 1.55 /
-// S15 1.45 ...) was tuned on the OLD slipper boots; on the new T74 boots it over-brightened them and
-// pushed the cloth gate's pooled boot median to 16 Lab (fail). Measured on the new boots: the real
-// error was a HUE one - the base albedo (0.011,0.018,0.058) rendered too blue (pooled B +13, G -3),
-// which a per-material SCALAR factor cannot fix (it scales R,G,B together). The fix is the albedo in
-// capybara.js (0.011,0.020,0.040 - G up, B down); with it, FLAT factors put the pooled median at 6.5
-// Lab (baseline 10.3) and land S08/S10 within 2-6 of their per-shot targets. The table is kept (all
-// 1.0) so a single shot can still be nudged if its 3x sheet demands it; out/t74/measure.py replays
-// the gate's dots()/pct()/lab() on the 19 cloth frames for fast iteration.
+// T74 PART 1 / T77c PART 0: the per-shot numbers are RED/GREEN/BLUE factors on the boot UPPER's
+// colour AND fill only (the shaft keeps #1f2445, the dark sole #1b1c22, both factor-free). The
+// upper's base is linear (.0110 .0180 .058), fillT .030, fillCol #3a4170, no cut (capybara.js).
+// The shade-filled bases are saved once at init (userData.t74), the same pattern as the t73 bases;
+// S12 and S15 carry a step inside the shot. out/t74/measure.py replays the gate's dots()/pct()/lab()
+// on the 19 cloth frames for fast iteration; the upper medians to reach: S07 97 109 148,
+// S08 76 80 130, S10 61 63 109, S15 55 68 111.
 const T74_BOOT_F = {
-  S04: [1, 1, 1], S05: [1, 1, 1], S06: [1, 1, 1],
-  S07: [1, 1, 1], S08: [1, 1, 1], S09: [1, 1, 1],
-  S10: [1, 1, 1], S11: [1, 1, 1], S13: [1, 1, 1],
-  S14: [1, 1, 1],
+  S04: [0.88, 0.90, 0.80], S05: [0.55, 0.45, 0.65], S06: [0.68, 0.92, 0.86],
+  S07: [2.4, 1.9, 1.25], S08: [2.1, 1.85, 1.15], S09: [2.1, 1.6, 0.85],
+  S10: [1.52, 1.35, 0.95], S11: [0.85, 1.05, 0.85],
+  S13: [0.70, 0.85, 1.0], S14: [1.55, 1.65, 1.10],
 };
 // the shots where the light line round the sole is seen (elsewhere its colour and fill go x 0.06)
 const T74_LINE = new Set(["S03", "S08", "S09", "S10", "S13", "S14", "S15"]);
 function t74BootF(id, tf) {
-  // s354: the S12/S15 in-shot steps (white-toe window) were part of the over-bright table; flat now
-  if (id === "S12") return T74_ONE3;
-  if (id === "S15") return T74_ONE3;
+  // T77c: the two in-shot steps are part of the table again
+  if (id === "S12") return tf >= 418 ? [1.70, 1.38, 0.95] : [0.70, 0.76, 0.58];
+  if (id === "S15") return tf > 508 ? [0.60, 0.42, 0.62] : [1.45, 1.40, 0.90];
   return T74_BOOT_F[id] || T74_ONE3;
 }
 // T74 PART 1: the shaft's height by frame - the shortest (0.55) in the white toe's first window
@@ -1196,17 +1194,15 @@ function applyRiderT73(mod, tf) {
   if (e.fillEm) rider.earSkinMat.emissive.setRGB(e.fillEm.r * er, e.fillEm.g * k, e.fillEm.b * k);
 }
 
-// T74 PART 1: the boots' per-shot factors on colour AND fill of the upper, the shaft and the
-// soleDark, and the sole's light line (seen only in seven shots, x 0.06 elsewhere); the bases
-// were saved once at init after shadeFill (userData.t74), the same pattern as the t73 bases
+// T74 PART 1 / T77c PART 0: the boots' per-shot RED/GREEN/BLUE factors on the UPPER's colour AND
+// fill only; the shaft and the dark sole keep their bases (userData.t74), and the sole's light
+// line still follows the seven-shot rule
 function applyRiderT74(mod, tf) {
   const f = t74BootF(mod.id, tf);
-  const mats = [rider.bootMats.up, rider.bootMats.shaft, rider.bootMats.dark];
-  for (let i = 0; i < 3; i++) {
-    const m = mats[i], b = m.userData.t74;
-    if (!b) continue;
-    m.color.copy(b.color).multiplyScalar(f[i]);
-    if (b.fillEm) m.emissive.copy(b.fillEm).multiplyScalar(f[i]);
+  const m = rider.bootMats.up, b = m.userData.t74;
+  if (b) {
+    m.color.set(b.color.r * f[0], b.color.g * f[1], b.color.b * f[2]);
+    if (b.fillEm) m.emissive.set(b.fillEm.r * f[0], b.fillEm.g * f[1], b.fillEm.b * f[2]);
   }
   const fl = T74_LINE.has(mod.id) ? 1 : 0.06;
   const ml = rider.bootMats.line, bl = ml.userData.t74;

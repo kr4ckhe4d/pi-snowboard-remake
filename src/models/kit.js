@@ -54,6 +54,9 @@ function flip(g) {
 // `rows` samples along the outline, `rib(theta, y, r)` multiplies the radius (ribs and unevenness),
 // `edge(theta)` lifts the first row (a scalloped lower edge). Poles close at r = 0; the seam is
 // one column of shared normals.
+// `edge(theta, y)` lifts the wall: T77c - the bauble cap's scallop lifts EVERY point below y 1.0
+// in proportion (the whole at y .93, nothing at 1.0), not only the first row (which folded the
+// scallops inside). `edge(theta)` alone still lifts the first row only.
 export function TURNED(points, { sides = 72, rows = 96, rib = null, edge = null, closed = null } = {}) {
   const loop = closed ?? (points.length > 1 && Math.abs(points[0][0] - points[points.length - 1][0]) < 1e-9 && Math.abs(points[0][1] - points[points.length - 1][1]) < 1e-9);
   const pts = points.map(([r, y]) => V(r, y, 0));
@@ -77,7 +80,7 @@ export function TURNED(points, { sides = 72, rows = 96, rib = null, edge = null,
       const f = rib ? rib(th, y0, r0) : 1;
       const r = r0 * f + (pole ? 0 : 0);
       const k = (i * cols + j) * 3;
-      pos[k] = r * Math.cos(th); pos[k + 1] = y0 + (edge && i === 0 ? edge(th) : 0); pos[k + 2] = r * Math.sin(th);
+      pos[k] = r * Math.cos(th); pos[k + 1] = y0 + (edge ? (edge.length > 1 ? edge(th, y0) : i === 0 ? edge(th) : 0) : 0); pos[k + 2] = r * Math.sin(th);
       // the outward normal of a surface of revolution: (y' cos t, -r', y' sin t); at a pole it is
       // straight down at the bottom and up at the top. s359: with ribs the normal tilts along the
       // rib gradient (dS/du x dS/dth of r = R(u) f(th), which equals r times the plain normal at
@@ -205,6 +208,32 @@ export function knitTexture(seed = 7, ribs = 14, size = 256) {
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+// T77c PART 0: the pompoms' fluff - a height picture of about 900 soft light and dark spots of 4
+// to 14 pixels on 512 x 512, repeated 3 x 2, for `bumpMap` on the smooth ball
+export function fluffyTexture(seed = 77, spots = 900, size = 512, rLo = 4, rHi = 14) {
+  const c = makeCanvas(size, size);
+  const g = c.getContext("2d");
+  const rng = makeRng(seed);
+  g.fillStyle = "#808080";
+  g.fillRect(0, 0, size, size);
+  for (let i = 0; i < spots; i++) {
+    const x = rng.range(0, size), y = rng.range(0, size), r = rng.range(rLo, rHi);
+    const light = rng.next() > 0.5;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    const edge = light ? "rgba(255,255,255,0.5)" : "rgba(0,0,0,0.5)";
+    gr.addColorStop(0, edge);
+    gr.addColorStop(1, "rgba(128,128,128,0)");
+    g.fillStyle = gr;
+    g.beginPath();
+    g.arc(x, y, r, 0, 7);
+    g.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 2);
   return tex;
 }
 

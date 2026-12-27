@@ -83,7 +83,9 @@ export function makeGift() {
   };
   const box = new THREE.Mesh(roundedBox(0.66, 0.455, 0.60, 0.012, 0.012), paper("#94836e"));
   box.position.y = 0.2075;
-  const lid = new THREE.Mesh(pillow(roundedBox(0.712, 0.116, 0.652, 0.012, 0.012), 0.712, 0.116, 0.652, 0.009), paper("#80705e"));
+  // T77c PART 0: the lid's faces are FLAT - the .009 pillow swallowed the two ribbon bands that
+  // cross the lid's top, and they must be seen crossing there
+  const lid = new THREE.Mesh(roundedBox(0.712, 0.116, 0.652, 0.012, 0.012), paper("#80705e"));
   lid.position.y = 0.492;
   model.add(box, lid);
 
@@ -111,7 +113,9 @@ export function makeGift() {
 
   // the ribbon: #460530, .094 wide, flat on box and lid (.003 proud) on all four sides, crossing
   // on the lid
-  const rib = new THREE.MeshStandardMaterial({ color: "#460530", roughness: 0.6, metalness: 0.25 });
+  // T77c PART 0: the ribbon's .25 is the specularIntensity of a physical material, metalness 0
+  // (the metalness made the right tail glare pink)
+  const rib = new THREE.MeshPhysicalMaterial({ color: "#460530", roughness: 0.6, metalness: 0, specularIntensity: 0.25 });
   rib.userData.fillT = 0.016;
   rib.userData.fillCol = "#7a0034";
   const band = (w, h, d, x, y, z) => {
@@ -135,7 +139,7 @@ export function makeGift() {
   const bow = new THREE.Group();
   bow.position.set(0.004, 0.586, 0.020);
   model.add(bow);
-  const silk = new THREE.MeshStandardMaterial({ color: "#460530", roughness: 0.44, metalness: 0.30, side: THREE.DoubleSide });
+  const silk = new THREE.MeshPhysicalMaterial({ color: "#460530", roughness: 0.44, metalness: 0, specularIntensity: 0.30, side: THREE.DoubleSide });
   silk.userData.fillT = 0.016;
   silk.userData.fillCol = "#7a0034";
   const loopPath = [[.012, .010, 0], [.055, .034, .004], [.112, .076, .006], [.164, .094, .006], [.200, .076, .006], [.200, .040, .006], [.160, .016, .006], [.095, .008, .004], [.012, .004, .002]];
@@ -147,7 +151,8 @@ export function makeGift() {
   for (const ps of [tailPath, mir(tailPath)]) {
     bow.add(new THREE.Mesh(RIBBON(ps, 0.105, 1.15, { kind: "tail" }), silk));
   }
-  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.018, 20, 14), silk);
+  // T77c PART 0: the knot is .072 wide and .068 high (the .036/.034 were half sizes)
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.036, 20, 14), silk);
   knot.scale.set(1, 0.944, 0.888);
   {
     const p = knot.geometry.getAttribute("position");

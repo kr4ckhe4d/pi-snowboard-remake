@@ -478,17 +478,19 @@ export function makeCapybara() {
   const boots = {};
   // T74 PART 1: upper and shaft in the measured blue (linear light), fill #3a4170; the dark
   // parts (the sole) #1f2445
+  // T77c PART 0: the upper back to the measured base linear (.0110 .0180 .058); the per-shot
+  // T74 numbers are RED/GREEN/BLUE factors on THIS material only (main.js applyRiderT74)
   const shortUpMat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide });
-  shortUpMat.color.setRGB(0.011, 0.020, 0.040);
+  shortUpMat.color.setRGB(0.011, 0.018, 0.058);
   shortUpMat.userData.noCut = true;
   shortUpMat.userData.fillT = 0.030;
   shortUpMat.userData.fillCol = "#3a4170";
   const shaftMat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide });
-  shaftMat.color.setRGB(0.011, 0.020, 0.040);
+  shaftMat.color.set("#1f2445"); // T77c: the shaft keeps its own dark blue, no factors
   shaftMat.userData.noCut = true;
   shaftMat.userData.fillT = 0.030;
   shaftMat.userData.fillCol = "#3a4170";
-  const soleDarkMat = mat("#1f2445", 0.9);
+  const soleDarkMat = mat("#1b1c22", 0.9); // T77c: the dark sole reads near-black
   const soleLineMat = mat("#989ba8", 0.8);
   // T74: the two instep straps are soft pills of #878a9c (the tongue roll and the buckle cubes go)
   const strapMat = mat("#878a9c", 0.55);
