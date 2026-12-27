@@ -733,6 +733,9 @@ if (uTrim.z > 0.001) {
   const ground = new THREE.Mesh(new THREE.CircleGeometry(400, 64), groundMat);
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
+  // T99p item 2: the ground draws first (with the background group at -1) so the trees' shade
+  // strips (-0.5) multiply over it and the rider, presents and spray draw over the strips
+  ground.renderOrder = -1;
   scene.add(ground);
 
   // T15n: fill the shade uniforms for one shot (main.js calls this from applyLight).

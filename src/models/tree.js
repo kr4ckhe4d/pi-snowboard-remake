@@ -834,6 +834,63 @@ export function ladenTreeGeometry(variant = 0) {
 // dark needle mass and the sun cannot stripe it.
 const MAT_CACHE = new Map();
 let sprigTex = null, baseTex = null;
+// T99p item 1: the feet of the background trees. In the original every tree stands on a dark
+// uneven foot: the needles and the snow end in a ragged edge instead of one straight cut, the
+// closed inner body reaches the snow so no light shows under the tree, the balls and lamps lie
+// in the snow, and the whole foot is darker than the crown - a factor D at height 0 rising
+// smoothly to 1 at height .30, the height shifted by .08 (n(5 angle) - .5). Heights are the
+// tree's own (0 at the foot, 2.02 at the tip), taken from the vertex BEFORE the instance
+// matrix; the angle is that of z and x round the trunk. The patch lives in the materials'
+// shaders (onBeforeCompile, every part its own customProgramCacheKey); n(v) is a smooth value
+// noise from 0 to 1 along the angle, cells of length 1. One shared uniform uT99K blends the
+// dark foot in (0 none, 1 full); applyTreeShot writes it per shot.
+export const TREE_FOOT_K = { value: 1 };
+const TREE_FOOT_LOOKS = new Set(["snowy", "shade", "dark", "laden"]);
+const TREE_FOOT_D = {
+  fir: [0.46, 0.43, 0.47], snow: [0.46, 0.43, 0.47],
+  firIn: [0.34, 0.28, 0.31], wood: [0.26, 0.26, 0.32],
+};
+function patchTreeFeet(look, mats) {
+  for (const p of ["fir", "firIn", "snow", "wood", "bauble", "light"]) {
+    const m = mats[p];
+    if (!m) continue;
+    m.customProgramCacheKey = () => "t99p|" + look + "|" + p;
+    const D = TREE_FOOT_D[p];
+    const ragged = p === "fir" || p === "snow";
+    const sunk = p === "bauble" || p === "light";
+    m.onBeforeCompile = sh => {
+      sh.uniforms.uT99K = TREE_FOOT_K;
+      sh.vertexShader = sh.vertexShader
+        .replace("#include <common>", "#include <common>\nvarying float vT99H;\nvarying float vT99A;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvT99H = position.y;\nvT99A = atan(position.z, position.x);"
+          + (p === "firIn" ? "\ntransformed.y = position.y < 0.13 ? 0.0 : position.y;" : ""));
+      let tail = "";
+      if (ragged) {
+        tail += "if (vT99H < -0.01 + 0.055 * t99n(2.2 * vT99A + 7.0) + 0.05 * t99n(9.0 * vT99A + 3.0)) discard;\n";
+      }
+      if (sunk) {
+        tail += "if (vT99H < 0.11) discard;\n";
+      }
+      if (D) {
+        tail += "float t99s = clamp((vT99H - 0.08 * (t99n(5.0 * vT99A) - 0.5)) / 0.30, 0.0, 1.0);\n"
+          + "t99s = t99s * t99s * (3.0 - 2.0 * t99s);\n"
+          + "gl_FragColor.rgb *= mix(vec3(1.0), vec3(" + D[0] + ", " + D[1] + ", " + D[2] + "), uT99K * (1.0 - t99s));\n";
+      }
+      sh.fragmentShader = sh.fragmentShader
+        .replace("#include <common>", "#include <common>\nvarying float vT99H;\nvarying float vT99A;\nuniform float uT99K;\n"
+          + "float t99n(float v) {\n"
+          + "  float i = floor(v);\n"
+          + "  float f = v - i;\n"
+          + "  float a = fract(sin(i * 127.1) * 43758.5453);\n"
+          + "  float b = fract(sin((i + 1.0) * 127.1) * 43758.5453);\n"
+          + "  float u = f * f * (3.0 - 2.0 * f);\n"
+          + "  return mix(a, b, u);\n"
+          + "}\n")
+        .replace("#include <tonemapping_fragment>", tail + "#include <tonemapping_fragment>");
+    };
+  }
+}
+
 export function lookMaterials(look) {
   if (MAT_CACHE.has(look)) return MAT_CACHE.get(look);
   if (!sprigTex) sprigTex = tex(sprigCanvas(), 1, 1);
@@ -986,6 +1043,8 @@ export function lookMaterials(look) {
   // the half-ball shade now lands on its own)
   mats.snow.userData.fillT = look === "dark" ? 0.02 : look === "map" ? 0.028 : 0.05;
   mats.snow.userData.fillCol = look === "map" ? "#b4a294" : "#9a9793";
+  // T99p item 1: the dark uneven feet, on the looks the task lists
+  if (TREE_FOOT_LOOKS.has(look)) patchTreeFeet(look, mats);
   MAT_CACHE.set(look, mats);
   return mats;
 }
@@ -1513,12 +1572,20 @@ export const TREE_SHOT = {
   S09: [25, 900, 0.85], S10: [12, 480, 0.8], S11: [18, 700, 1.12],
   S12: [25, 900, 0.7], S13: [25, 900, 0.8], S14: [25, 900, 0.8],
 };
+// T99p: how dark the trees' feet are, per shot (the task's table); the scenes it does not list
+// (S01, S02, S12, S16, S17 and the stage) keep 1
+const TREE_FOOT = {
+  S03: 1, S04: 1, S05: 0.9, S06: 0.35, S07: 0.1, S08: 0.1,
+  S09: 0.9, S10: 0.8, S11: 0.6, S13: 0.9, S14: 0.9, S15: 0.8,
+};
 // idempotent: the fir colour moves by the ratio of the new factor to the last one applied, so a
 // shadefill albedo cut in between is not undone; stage() resets with id null to keep the spruce
 // gate on the filled base colours whatever shot was last on screen.
 export function applyTreeShot(scene, id) {
   const [nf, ff, k] = TREE_SHOT[id] || [25, 900, 1];
   if (scene && scene.fog) { scene.fog.near = nf; scene.fog.far = ff; }
+  // T99p: the shared foot-darkening uniform (id null = the stage, an unlisted scene: 1)
+  TREE_FOOT_K.value = TREE_FOOT[id] !== undefined ? TREE_FOOT[id] : 1;
   for (const look of ["snowy", "dark", "glow", "lit", "shade", "laden"]) {
     const m = lookMaterials(look);
     const last = m.fir.userData.treeK === undefined ? 1 : m.fir.userData.treeK;

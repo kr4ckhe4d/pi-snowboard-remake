@@ -53,7 +53,8 @@ export default {
   scenery: {
     banner2026: { w: 1.81, table: [[135, 355, 566, 106], [138, 348, 556, 100], [144, 319, 538, 102], [150, 302, 514, 97], [156, 371, 537, 98], [159, 456, 579, 99], [162, 490, 632, 100], [165, 492, 730, 100]] },
     gift: { w: 0.68, table: [[147, 285, 532, 44], [150, 278, 531, 44], [156, 347, 552, 44]] },
-    snowman: { w: 0.80, table: [[159, 1, 602, 58], [162, 113, 660, 58], [165, 143, 736, 58], [168, 82, 783, 58]] },
+    // T99p item 3: one more row at the end (the task's measured one), the snowman carried into 169
+    snowman: { w: 0.80, table: [[159, 1, 602, 58], [162, 113, 660, 58], [165, 143, 736, 58], [168, 82, 783, 58], [169, 54, 793, 58]] },
   },
   rider: {
     // T15p: headLift - the derived head place (unifyRider puts the head middle on the

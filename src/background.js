@@ -31,23 +31,41 @@ const tmpV = new THREE.Vector3(), tmpS = new THREE.Vector3();
 // lumps 0.124 wide at the foot and 0.068 at the top, balls 0.080, no hanging lamps
 const SMALL_OPT = { rings: 8, lumpW: [0.124, 0.068], ballR: 0.080, noLamps: true };
 
-// T89: the soft radial-alpha disc of the shade ellipses - one 64 px canvas, built once, every
-// ellipse fades out to all sides
-let shadeTex = null;
-function shadeEllipseTexture() {
-  if (shadeTex) return shadeTex;
-  const cv = document.createElement("canvas");
-  cv.width = cv.height = 64;
-  const ctx = cv.getContext("2d");
-  const gr = ctx.createRadialGradient(32, 32, 2, 32, 32, 32);
-  gr.addColorStop(0, "rgba(255,255,255,1)");
-  gr.addColorStop(0.55, "rgba(255,255,255,0.72)");
-  gr.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.fillStyle = gr;
-  ctx.fillRect(0, 0, 64, 64);
-  shadeTex = new THREE.CanvasTexture(cv);
-  return shadeTex;
-}
+// T99p item 2: the shade on the snow at the trees' feet. The old flat discs lay so flat that
+// nobody saw them - they are out. Instead one upright strip per tree, facing the camera, at the
+// tree's own distance, 1.2 times as wide as the tree, reaching from 26 px below the foot line to
+// 9 px above it (px of the 1280-high picture: distance divided by the `fpx` of updateBackground),
+// placed again in every frame. It MULTIPLIES what is behind it (CustomBlending, source factor
+// zero, destination factor source colour), no depth test, no depth write, no tone mapping.
+// Its colour is white blended towards (.50,.49,.55) by e times k, with k per scene below; the
+// ground (src/scene.js) and everything in the background group draw at renderOrder -1 and the
+// strips at -0.5, so rider, presents and spray draw over them.
+const STRIP_K = {
+  S03: 0.9, S04: 0.8, S05: 0.6, S06: 0.2, S07: 0, S08: 0,
+  S09: 0.8, S10: 0.45, S11: 0.35, S13: 0.7, S14: 0.6, S15: 0.45,
+};
+const STRIP_GEO = new THREE.PlaneGeometry(1, 1);
+const STRIP_VS = `varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+const STRIP_FS = `uniform float uK;
+varying vec2 vUv;
+void main() {
+  // the foot line sits 26/35 of the way up the strip (26 px below it, 9 px above)
+  float ypx = (0.7428571 - vUv.y) * 35.0;
+  float e;
+  if (ypx >= 0.0) {
+    e = exp(-ypx * ypx / 98.0) * (1.0 - smoothstep(15.6, 26.0, ypx));
+  } else {
+    e = 1.0 - smoothstep(0.0, 9.0, -ypx);
+  }
+  float u = abs(vUv.x * 2.0 - 1.0);
+  e *= 1.0 - smoothstep(0.45, 1.0, u);
+  vec3 col = mix(vec3(1.0), vec3(0.50, 0.49, 0.55), e * uK);
+  gl_FragColor = vec4(col, 1.0);
+}`;
 
 // one instanced tree per (look, variant); the far ones cast no shadow (the old BG fallback path)
 function instanceTrees(g, entries) {
@@ -105,12 +123,15 @@ function build2(mod, scene, spec) {
     const d = D * (1 + 0.05 * hash1(i * 13 + 7));
     const x = d * Math.sin(b * DEG), z = -d * Math.cos(b * DEG);
     trees.push({
-      i, x, z,
+      i, x, z, d,
       // T99h: a laden tree's needle side (+x, the middle) points to the camera's right and a
       // little towards it: turned by -b - .45 + .35 sin(2.7 i), b the bearing in the group's
       // frame (atan2 of x and -z); all other trees keep treeYaw
       ly: laden ? (-Math.atan2(x, -z) - 0.45 + 0.35 * Math.sin(2.7 * i)) : null,
       wx: (d * Math.tan(half * DEG)) / (laden ? 0.5 : 0.48),
+      // T99p: the tree's own native half width (the laden tree's crown is wider than the
+      // spruce's) - the shade strip is 1.2 times the tree's width
+      hw: laden ? 0.5 : 0.48,
       h0: d * (Math.tan(top * DEG) - footRefT),
       small: !laden && top - spec.footRef < spec.small,
       look: laden ? "laden" : kind === "shade" ? "shade" : kind === "dark" ? "dark" : "snowy",
@@ -198,31 +219,40 @@ function build2(mod, scene, spec) {
   g.add(wall);
   g.userData.wall = wall;
 
-  // ---- the shade ellipses: one flat soft dark disc at every tree's foot (1.12 times as wide
-  // as the tree, 0.05 of its height deep); under 0.8 m high, so `stay` never tracks them
-  if (trees.length) {
-    const em = new THREE.InstancedMesh(
-      new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({
-        color: "#2b242c", map: shadeEllipseTexture(), transparent: true, opacity: 0.8,
-        depthWrite: false, fog: false,
-      }),
-      trees.length
-    );
-    em.material.userData.nofill = true;
-    em.frustumCulled = false;
-    trees.forEach((e, k) => {
-      const w = 1.12 * 2 * Math.abs(e.wx) * 0.48; // the tree's own width (0.48 is its native half width)
-      tmpE.set(0, treeYaw(e.i), 0);
-      tmpQ.setFromEuler(tmpE);
-      tmpM.compose(tmpV.set(e.x, 0.015, e.z), tmpQ, tmpS.set(w, 1, 0.05 * e.h0));
-      em.setMatrixAt(k, tmpM);
+  // T99p item 2: the ground and everything in the background group draw first (renderOrder -1)
+  // so the shade strips (-0.5, added below) multiply over them; S12 keeps its hill path with no
+  // strips
+  g.traverse(o => { o.renderOrder = -1; });
+  const stripK = STRIP_K[mod.id] ?? 0;
+  if (trees.length && stripK > 0) {
+    const stripMat = new THREE.ShaderMaterial({
+      uniforms: { uK: { value: stripK } },
+      vertexShader: STRIP_VS,
+      fragmentShader: STRIP_FS,
+      transparent: false,
+      depthTest: false,
+      depthWrite: false,
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.ZeroFactor,
+      blendDst: THREE.SrcColorFactor,
+      toneMapped: false,
     });
-    em.instanceMatrix.needsUpdate = true;
-    g.add(em);
+    stripMat.userData.nofill = true;
+    const strips = [];
+    for (const e of trees) {
+      const m = new THREE.Mesh(STRIP_GEO, stripMat);
+      m.renderOrder = -0.5;
+      m.frustumCulled = false;
+      // upright, facing the camera: the group stands over the camera's own x/z, so the strip's
+      // normal points from the tree towards the group's origin
+      m.rotation.y = Math.atan2(-e.x, -e.z);
+      g.add(m);
+      strips.push({ m, e });
+    }
+    g.userData.strips = strips;
   }
 
-  shadeFill(g); // the trees get the shade fill too; the wall, the hills and the ellipses are nofill
+  shadeFill(g); // the trees get the shade fill too; the wall, the hills and the strips are nofill
   g.userData.win = [];
   scene.add(g);
   return g;
@@ -306,6 +336,9 @@ function build(mod, scene, snowColor) {
     }
   }
   instanceTrees(g, entries);
+  // T99p item 2: the ground and the background group draw first (renderOrder -1) so the strips
+  // of build2 multiply over them; this path (S12's hill and the old fallback) carries no strips
+  g.traverse(o => { o.renderOrder = -1; });
   shadeFill(g); // the shot's trees get the shade fill too (hills are snow: nofill)
   g.userData.win = [];
   scene.add(g);
@@ -373,4 +406,15 @@ export function updateBackground(mod, camera, tf) {
   const bottom = -0.15 * D;
   g.userData.wall.scale.set(1.09 * D, top - bottom, 1.09 * D);
   g.userData.wall.position.y = (top + bottom) / 2;
+  // T99p item 2: the shade strips stand at the trees' feet again every frame. The foot line is
+  // the trees' own local y 0; the strip reaches 26 px below it and 9 px above (px of the 1280-high
+  // picture: one pixel at the tree's own distance is d / fpx world units), 1.2 times as wide as
+  // the tree
+  if (g.userData.strips) {
+    for (const { m, e } of g.userData.strips) {
+      const upx = e.d / fpx;
+      m.scale.set(1.2 * 2 * e.hw * Math.abs(e.wx), 35 * upx, 1);
+      m.position.set(e.x, -8.5 * upx, e.z);
+    }
+  }
 }

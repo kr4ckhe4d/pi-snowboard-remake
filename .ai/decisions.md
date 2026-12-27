@@ -8973,3 +8973,12 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   rows/picture/wall formulas are the contract and were tried out by their author; re-tuning them
   by eye is forbidden, so only gross misses (wrong picture variant, missing flake, missing rim
   line, wrong deck-red window) would have been fixed - there were none.
+- s470 T99p: the foot-height shift sign is h = vH - 0.08*(n(5 angle) - 0.5) and the angle is
+  atan(z, x) - the task says "the angle is that of z and x" and "shifted by .08 (n - .5)" without
+  a sign; either sign reads the same ragged foot, the contract is the magnitude. Strips are
+  SKIPPED where STRIP_K is 0 (S07/S08) instead of drawn at k 0 (a white multiply-blend quad is a
+  no-op, so skipping is identical and cheaper); S12 is absent from the k table on purpose (its
+  background is the hill path with no BG2 entry and no foot line to hang strips on). K = 1 for
+  every scene the table does not list (S01, S02, S12, S16, S17) and for the stage (applyTreeShot
+  id null), per the task's "other scenes 1". The strips are raw ShaderMaterials writing linear
+  colour (film.js renders every film frame into the half-float sceneRT, never to screen).
