@@ -10,7 +10,9 @@
 // at 503-507). A row may carry a 6th element [behindL, behindR] (0/1): that arm goes up BEHIND
 // the head there (the head hides the mitten; aimHands takes the FARTHER sphere root). scripts/
 // make-t15m-data.mjs carries these rows as an explicit override table so a re-run reproduces
-// this file. CHEST rows are NOT given by the task and stay as generated.
+// this file. CHEST rows are NOT given by the task; CHEST_S10 / HANDS_S10 carry the jump rows
+// make-t49-data.mjs patches on (keys.json jump) and are held as an override table too, so a
+// single run of this script reproduces the typed file as well.
 export const CHEST_S01 = [[0,-40],[9,-40],[21,-40],[31,-45]];
 export const HANDS_S01 = [[0,[285,629],[370,656],[320.5,588.5],99],[9,[277,632],[371,658],[315,577],112],[21,[253,634],[384,649],[303.5,554.5],145],[31,[243,631],[391,631],[298.5,536.5],155]];
 export const CHEST_S02 = [[32,0],[39,0],[49,0]];

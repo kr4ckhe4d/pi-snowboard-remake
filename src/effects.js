@@ -735,10 +735,9 @@ export function makeEffects() {
 
     // ---- the groove
     const G = fx.groove;
-    const NOGROOVE = typeof location !== "undefined" && location.search.includes("nogroove"); // T86 s393 TEMP bisect
     // T15z-a: the authored track curves (G.abs) first - they are the track he has left, one
     // smooth world curve per window; the samplePath groove below is the carve behind the board
-    const segs = NOGROOVE ? null : G && G.abs;
+    const segs = G && G.abs;
     let absActive = false;
     if (segs) {
       let used = 0;
@@ -758,8 +757,8 @@ export function makeEffects() {
         // T86: each pool mesh owns its material, so the per-window map swap (the soft lilac
         // S14 far track vs the dark furrow) needs no recompile - both textures are present
         mesh.material.map = sg.lilac ? lmap : tmap;
-        if (typeof location !== "undefined" && location.search.includes("redgroove")) { mesh.material.map = null; mesh.material.color.setRGB(1, 0, 0); mesh.material.needsUpdate = true; } else { mesh.material.color.setRGB(1, 1, 1); } // T86 s393 TEMP bisect
-        mesh.material.depthTest = typeof location !== "undefined" && location.search.includes("flatgroove") ? false : true; // T86 s394 TEMP bisect
+        mesh.material.color.setRGB(1, 1, 1);
+        mesh.material.depthTest = true;
         ribbonVerts(mesh.geometry.attributes.position.array, ctr, M + 1, sg.w ?? 0.22);
         mesh.geometry.attributes.position.needsUpdate = true;
         mesh.geometry.setDrawRange(0, M * 6);
@@ -770,7 +769,7 @@ export function makeEffects() {
     } else for (const m of absPool) m.visible = false;
     // the carve groove behind the board yields to an authored track while one is on screen
     // (S15's track window 497-506 ends before its carve starts at 507, so both survive)
-    if (riderVisible && G && !NOGROOVE && !(G.abs && absActive) && samplePath && tf >= (G.f0 ?? -1e9) && tf <= (G.f1 ?? 1e9)
+    if (riderVisible && G && !(G.abs && absActive) && samplePath && tf >= (G.f0 ?? -1e9) && tf <= (G.f1 ?? 1e9)
       && !(G.off && tf >= G.off[0] && tf <= G.off[1])) {
       // a sample behind the camera plane would stretch its ribbon segment across the whole
       // screen (S12's high dive looks back along the path), so stop at the camera

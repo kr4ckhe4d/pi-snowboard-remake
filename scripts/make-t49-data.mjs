@@ -27,8 +27,36 @@ for (const rows of Object.values(POSE)) {
   }
 }
 
+// T86: the task's measured pose rows are the truth and override keys.json for these three shots;
+// the table below is applied AFTER the keys.json generation so a re-run reproduces src/pose.js
+// byte for byte (the header of that file says the same).
+const T86_POSE = {
+  S05: [[120,370,596,1046,331,1197,1000,300,-6.2,-15],[126,366,612,1060,508,1308,1090,308.5,-6,-6.3],[129,362,604,1060,605,1270,1130,308,-6,11.5],[134,354,597,1060,668,1226,1120,306,-6.2,18]],
+  S14: [[464,90,524,343,103.2,727.9,303.1,323.4,-7.7,-25.5],[466,90,524,343,103.2,727.9,303.1,323.4,-7.7,-25.5],[467,152,517,346,162.3,734.7,335,321.3,-8.3,-20.7],[468,227,514,357,245,745,388,315,-9.2,-6],[469,249,517,357,272,752,400,312,-9.8,-1],[470,260,521,359,295.3,760.6,409.1,309.3,-10.1,3.5],[471,262,522,359,295.3,760.6,409.1,309.3,-10.1,3.5],[477,250,537,342,322.4,743.3,391.1,309.3,-17.7,34.4],[483,362,569,400,498.5,769.3,438.7,321.1,-13,47.1],[487,468,547,408,607.5,792.4,417.9,318.9,-8.6,34.2]],
+  S15: [[488,576,538,344,655.4,782.3,359.2,245,-2.1,30],[492,504,564,341,570.1,794,354.5,204.9,-3.8,30.8],[493,131,573,342,180,813,370,207,-6,28],[494,66,578,343,114,818,378,213,-6.5,22],[495,43,577,344,74,823,384,221,-6.5,14],[496,43,577,344,74,823,384,221,-6.5,14],[497,137,575,346,176,833,408,250,-6.5,3],[498,272,571,387,337.2,896.4,434.5,271.8,-0.7,-0.3],[501,264,606,483,352.9,932,521.1,273.6,-7.9,1.7],[503,328,553,480,362,866,484,302,-4,-5],[504,332,532,478,363.3,849.3,469.9,310.3,-2,-8.4],[507,369,504,489,422.4,835.3,483.4,325.6,1.5,-15],[508,452,467,504,500,823,486,338,7,-17.5],[509,486,457,513,520,824,487,341.5,8.5,-18],[510,516,452,522,537.2,825,486.9,343.2,9,-18],[512,602,436,540,606,828,505,343.2,9,-18],[514,744,414,610,743,867,570,343.2,3,-16],[516,836,400,655,830,900,610,343.2,0,-12],[517,928,392,670,917,930,625,343.2,0,-11],[518,1065,386,685,1050,950,640,343.2,0,-10],[519,1200,380,700,1180,960,650,343.2,0,-10],[525,1500,380,720,1470,980,670,343.2,2.1,-8]],
+};
+for (const [id, rows] of Object.entries(T86_POSE)) POSE[id] = rows.map(r => r.slice());
+
+// s395: the rows of these six shots in src/pose.js differ from keys.json - hand-typed
+// refinements made after T49 (they are the truth the film runs with, the pose/compare gates
+// pass on them); like the T86 rows above they override keys.json so a re-run reproduces the file.
+const TYPED_POSE = {
+  S01: [[0,320,587,211,341.1,780.2,239.4,268.4,-3,-4.1],[9,315,572,272,340.5,795,287.9,271,-8,1],[21,304,552,324,343.6,835,362.8,270.5,-7.9,0.8],[31,302,534,360,348.1,837,408.9,270.3,-8.8,6.4]],
+  S04: [[78,394,540,339,452,751.3,348.7,220.4,-4.2,34],[84,372,522,354,391.7,769.1,369.9,190.2,-2.2,8],[90,276,514,336,300.3,757.6,354.8,191.3,-2.1,-23.3],[102,320,583,355,187.5,728.9,347.1,265.9,0.8,-34.9],[108,364,588,318,215.4,727.2,313.5,273.8,0,-34.2],[114,391,591,307,251.1,714.3,321.6,303.7,-4.1,-33.7],[119,352,540,318,275.8,736.9,326,343.6,-5.1,-27.9]],
+  S06: [[144,344,540,357,483.5,765.5,370.4,295,-6.6,38.2],[150,359,540,333,485,777.7,349.8,262.5,-2.9,36.4],[156,414,531,341,464.4,774.3,353.9,224.8,-8.2,34.1],[162,447,539,358,434.6,810.5,391.7,186.2,-1.4,14],[169,386,441,423,392.1,714.2,427.9,200.5,20.7,21.8]],
+  S07: [[170,334,378,390,365.3,660,411.7,202.7,35.6,23.9],[174,269,360,460,322.6,626.3,448.3,226.9,34.8,7.1],[180,195,482,439,229.9,756.7,436.2,216.9,-3.2,-25.9],[192,96,545,362,223.3,732,338.3,145.1,-14.7,-12],[194,142,530,323,225,726.8,297.6,131.4,-21.1,8.4],[196,215,528,303,222.9,720.3,307.2,103.8,-18,20.1],[198,264,527,294,208,714.1,294,65.2,-19.6,-16.7],[201,285,537,335,205.4,721,310,19.5,-20.1,-13.3],[204,304,546,345,231.7,736.9,419.4,-24.2,-7.5,-13.3],[211,284,528,376,239.2,746.6,394.1,-31.3,-6.6,-27.1]],
+  S10: [[273,324,568,362,493.7,734.7,361.8,315.8,-4.2,36.8],[282,316,594,315,521.7,734.9,327.5,262.1,-0.1,37],[291,397,590,297,491.1,718.7,307,216.6,-7.3,34.4],[300,417,528,283,447.3,742.4,326,199.2,-6,18.9],[305,349,525,308,370,758,336,197.8,-6,-9],[309,296,522,329,308.7,746.9,342.8,196.7,-6.1,-27.1],[315,206,536,349,225.5,735,362.4,210.2,-2.9,-39.4],[321,210,536,359,178.1,747.9,382.2,244.2,-5.9,-39.9],[327,240,526,357,199.2,766,354.3,275.7,0.2,-36.3],[333,261,572,422,190.7,769.9,435.9,319,-5.6,-32.3],[339,226,626,490,179,817.9,469.3,368,-4.2,-12.3],[342,203,615,508,211.3,843.8,456.6,368.6,1,-3.7],[345,202,587,518,235,853.7,481.9,369.9,-0.4,-3.6],[346,205,445,535,266,768,505,367,10,-4],[347,233,388,560,290,722,538,389,14,-3],[348,300,357,614,305,689,508,395,17,-8],[350,376,341,615,314.7,679.6,618,434,11.8,-3.6],[351,454,342,567,351,676.8,560,471,4,-1.2],[352,494,394,500,367,664,589,520,7,3],[353,455,420,500,376,661,569,542,10,-1],[354,410,428,449,396,656.9,524,565.5,13.5,4.8],[356,386,433,432,429.1,650.5,492,595,14.2,7.2],[357,340,428,385,472,637.2,393.5,654.8,5.3,-26.2],[358,350,424,385,498,654,427,668,8,-1],[360,398,487,471,567.6,741.4,470.5,687.7,-1.8,24.3]],
+  S12: [[393,436,556,338,557.2,759.4,368.7,262.3,-13.6,36.2],[399,466,546,238,532.3,713.9,292.5,247.8,-16.8,32.9],[405,468,569,121,487.1,652.8,142.4,228.5,-21.1,15.9],[414,413,595,89,418.6,654.5,94.9,218.3,-18.9,-16.5],[426,230,597,80,240.7,636.6,92,206.4,-13.5,-42],[444,177,588,144,184.1,655.6,178.2,245.1,-18.6,-44.7],[450,170,570,238,165.3,704,224,279,-10.7,-34.9],[454,164,558,264,157.9,703.5,274.5,294.8,-18,-29.1]],
+};
+for (const [id, rows] of Object.entries(TYPED_POSE)) POSE[id] = rows.map(r => r.slice());
+
 let poseSrc = `// pose.js (GENERATED by scripts/make-t49-data.mjs from reference/keys.json - do not edit
 // by hand): T49 - the measured place, size and turning of the rider's head and board, per shot.
+// T86 (s390): POSE_S05, POSE_S14 and POSE_S15 below are HAND-TYPED from the task's measured
+// rows (they differ from keys.json: S05 f126/f134 board centre up to ~180 px, S14 gains the
+// 466-470 approach, S15 gains the 493-497 left swing and the 503-519 fly-past); the task's rows
+// are the measured truth and override keys.json. scripts/make-t49-data.mjs carries them as an
+// explicit override table so a re-run reproduces this file.
 // Rows of [frame, headX, headY, headScale, boardX, boardY, boardScale, turn, pitch, roll]: x and
 // y are pixels of the 720 x 1280 picture (y down); the head's point is its middle, the board's
 // the middle of the deck; a scale is how many pixels one unit of the rider's model (before its
@@ -102,13 +130,23 @@ if (!mBlock) throw new Error("CALM block not found");
 for (const m of mBlock[3].matchAll(/^  (\d+): \[([^\]]+)\],$/gm)) old[+m[1]] = m[2];
 const merged = { ...old };
 for (const [f, q] of Object.entries(newCalm)) merged[f] = q.map(String).join(", ");
+// s395: these seven CALM anchors in src/headcalm.js are hand-typed after T49 (rounded values,
+// and 358 takes the other quaternion branch); they are the truth the film runs with and
+// override keys.json, so a re-run reproduces the file. The T49 block comment the generator
+// used to insert is not in the typed file and is not re-inserted.
+const TYPED_CALM = {
+  169: [-0.067, -0.297, 0.039, 0.952],
+  170: [-0.051, -0.349, 0.04, 0.935],
+  174: [-0.096, -0.305, -0.012, 0.947],
+  192: [0.086, -0.659, 0.038, 0.746],
+  204: [0.097, 0.785, -0.105, 0.602],
+  211: [0.04, 0.475, -0.064, 0.877],
+  358: [-0.09, -0.124, 0.076, 0.985],
+};
+for (const [f, q] of Object.entries(TYPED_CALM)) merged[f] = q.join(", ");
 const lines = Object.keys(merged).map(Number).sort((a, b) => a - b)
   .map(f => `  ${f}: [${merged[f]}],`);
-const headNote = `  // T49: the frames 169 170 174 192 194 196 198 201 203 204 211 (keys.json heads) and the jump
-  // rows 346 347 348 350 351 352 353 354 356 357 358 360 (keys.json jump face) are the ORIGINAL's
-  // measured head direction, as Euler(nod, turn, tilt, "YXZ") relative to the camera - they
-  // replace the captured anchors of the same frames and add the ones the capture never had.`;
-calm = calm.replace(blockRe, `$1$2${headNote}\n${lines.join("\n")}$4`);
+calm = calm.replace(blockRe, `$1$2${lines.join("\n")}$4`);
 // the half-frame room bug: a time like 31.000000000000004 is later than the shot's last frame 31
 calm = calm.replaceAll("SHOTS.find(s => f >= s.from && f <= s.to)",
   "SHOTS.find(s => f >= s.from - 0.5 && f <= s.to + 0.5)");
@@ -137,10 +175,20 @@ let hem = readFileSync(hemPath, "utf8");
 const hemBlockRe = /(  \/\/ S10 \(273-360\)\n)([\s\S]*?)(  \/\/ S11 \(361-392\))/;
 const mHem = hem.match(hemBlockRe);
 if (!mHem) throw new Error("HEM S10 block not found");
+// s395: rows 350-358 of the typed file carry a 4th column (the big air's lean-away angle a,
+// T73 PART 10) under a comment line; keys.json has only three columns, so the typed 4th
+// columns and the comment are carried through as overrides and a re-run reproduces the file.
 const hemOld = [];
-for (const m of mHem[2].matchAll(/^  \[(\d+), ([-\d.]+), ([-\d.]+)\],$/gm)) hemOld.push([+m[1], +m[2], +m[3]]);
-const hemNew = hemOld.filter(r => r[0] < 346).concat(KEYS.jump.map(j => [j.f, j.hem[0], j.hem[1]]));
-const hemLines = hemNew.map(r => `  [${r[0]}, ${r[1]}, ${r[2]}],`).join("\n");
-hem = hem.replace(hemBlockRe, `$1${hemLines}\n$3`);
+for (const m of mHem[2].matchAll(/^  \[(\d+), ([-\d.]+), ([-\d.]+)(?:, ([-\d.]+))?\],$/gm)) hemOld.push([+m[1], +m[2], +m[3], m[4] === undefined ? null : +m[4]]);
+const hemExtra = {};
+for (const r of hemOld) if (r[3] !== null) hemExtra[r[0]] = r[3];
+const hemNew = hemOld.filter(r => r[0] < 346).concat(KEYS.jump.map(j => [j.f, j.hem[0], j.hem[1], hemExtra[j.f] ?? null]));
+const hemLines = [];
+let hemNoteDone = false;
+for (const r of hemNew) {
+  if (r[3] !== null && !hemNoteDone) { hemLines.push("  // the big air's lean-away angle a (degrees, T73 PART 10); every other row is 0"); hemNoteDone = true; }
+  hemLines.push(r[3] === null ? `  [${r[0]}, ${r[1]}, ${r[2]}],` : `  [${r[0]}, ${r[1]}, ${r[2]}, ${r[3]}],`);
+}
+hem = hem.replace(hemBlockRe, `$1${hemLines.join("\n")}\n$3`);
 writeFileSync(hemPath, hem);
 console.log("src/hemtrack.js patched (HEM S10)");
