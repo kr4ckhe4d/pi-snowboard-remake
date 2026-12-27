@@ -1,86 +1,99 @@
 # Handoff
 
-## Current state (session 382 end)
+## Current state (session 383 end)
 
-**T21 is [x] DONE.** Fixes A and B landed this session, C accepted as a residual, the rubric
-reviewed and scored in the section below, and `check` is 69/69 exit 0 (out/check-t21-s382.log;
-the s381 baseline out/check-t21-base.log was 69/69 too - per-shot diff: S12 colour 4.1 -> 4.2,
-S16 5.1 -> 4.5, nothing else moved). What the session did:
-1. Fix A (S16 f531 banner 80 px low): the 530/532 camera keys of src/shots/s16.js dip 15 cm in
-   y (pos 1.58/2.44 -> 1.43/2.29) and 3 cm in look y (-2.84/-2.89 -> -2.87/-2.92), solved from a
-   two-probe Jacobian at t 17.7 with out/probe531.js (it projects the visible meshes of
-   objects.banner2027 plus snowman/gift/wreath as controls). f531 now 0.3% off (x-3 y+3),
-   colour 12.1 -> 6.4, worst cell 58.3 -> 22.2; 526 (1.3%, x+0 y-16) and 534 (1.9%, x-10 y-22)
-   untouched; the compare sheet S16-1.jpg re-looked at all four frames of the leg. Comment in
-   s16.js above `cam:`. REJECTED levers (decisions.md): banner z-slide (shrinks the cloth out of
-   edge-to-edge), scaleRoot bump (moves box y and size at once), place-x bump (compare already
-   x-3), hiding the balls (the original shows them at 534).
-2. Fix B (S12 furrow ~3 px thin): src/hillview.js TRACK_FAC dark core widened from columns 4-6
-   to 3-8 (~0.11 m) for kinds A/B/C/F with soft shoulders at column 2 and 8-9; edge columns,
-   kinds D and E, TRACK_ROW and the crumb strengths untouched. Full-res stills f426/f444/f454
-   looked at beside reference/frames: the recent furrow and the older band now read as soft
-   ~8-10 px crumbly bands like the original's (out/t21-s382-cmp426-fixB.png, -cmp444-fixB.png,
-   -cmp454-fixB.png, stacked original-over-remake).
-3. Fix C (S14 tree band at the top 476-481) ACCEPTED as a residual, no code: the band spans
-   y0-130 at f479 (out/t21-479-top.png), so a pitch dip that clears it shifts every pixel ~130 px
-   - the rider between the 477/483 keys would move far more than "a few px", and the
-   horizon/place/there gates ride that leg. This is the s381 handoff's accept branch.
-4. Rubric review S12-S17 scored below (the Done-when).
+**T47 is [~] PARTIAL - diagnosis only, no src change.** src/main.js is byte-identical to the s382
+baseline (git clean at commit df16274); the baseline `check` is 69/69 exit 0 (out/check-t47-base.log).
+What the session did: ran the whole attribution chain for the S12 house-foot ring as temporary
+CODE edits + `still f444 --samples 48`, then reverted everything:
 
-**Open after T21: T47 (grey slab ring at the house foot in S12), T83 (mauve rectangle f455-463),
-T22 (final review).** T47 and T83 are independent bug hunts; T22 closes the project (README,
-credits, render --samples 48 --side, all acceptance checks, goal_complete).
+1. The s263 symptom named in T47 (flat grey-blue plate at (360,696) vs snow (188,181,193)) is
+   **GONE**: at f444 that pixel (and (350,696)) renders identically with the ring hidden
+   (`--query noring=1`) and is grey-blue in reference/frames/444.jpg too - it is the ground's own
+   shadow band, not the ring. T42's wall-footprint re-cut of the house ring (rx .28 rz .24) removed
+   the old slab.
+2. What REMAINS (the real Done-when work): from S12's high camera the ring's top band reads as a
+   flat grey-blue seam with discrete white cotton blobs at the house foot, where the original shows
+   a continuous soft white snow skirt. Sheet out/t47-tri444.png = ring | noring | reference at 7x
+   of (228,645)-(385,725). House ring = the vertexColors mesh with 873 verts, ring6 in out/t47-probe.js,
+   screen box (238,666)-(360,709) at f444.
+3. Attribution at f444 (260,702) - ring surface world (-1.837,-20.380,0.014), ground behind it
+   (-1.837,-20.388,0.010) (out/t47-ray.js): ring grey (144,142,166), noring ground bright
+   (202,186,197), reference (140,128,152). The grey SURVIVES: white vertex colours, flat-up normals,
+   ringMat.map/normalMap = null, receiveShadow = false; it LIFTS a little (144->156) when the
+   contact spot `ct` is killed on the ring only. With a PLAIN MeshStandardMaterial (onBeforeCompile
+   = noop) the ring renders BRIGHT (206-226). So a block of the SHARED ground onBeforeCompile
+   darkens the ring but not the ground at the same pixel, and no static reading of scene.js explains
+   it (every block reads vWPos / vClip / shared uniform handles). The bisect is NOT finished: next
+   step below.
+4. The map-null change (ring's local-frame uv samples one 7x7 corner texel of the 256 normal map,
+   repeat 70 - a real latent quirk) was PROVEN not the cause and was REVERTED; maps stay on.
 
-## Rubric review S12-S17 (T21 Done-when)
+**Open after T47: T83 (mauve rectangle f455-463), T22 (final review).** T83 is an independent bug
+hunt; T22 closes the project (README, credits, render --samples 48 --side, all acceptance checks,
+goal_complete).
 
-Scores for the six reviewed shots, each line >= 4; one sentence on what keeps it below 5.
+## T47 next step (the bisect, exact strings)
 
-- **Capybara 4.** At f426-f507 the rider is the same character from the high camera and the
-  fly-past (hood, ears, goggle glow 450-463, jacket, mittens on the keys); below 5 because at
-  the S12 high camera the rider is small and the face reads soft, and the S13 body box reads a
-  shade wide at f455-463.
-- **Things 4.** House, banner, wreath, stocking, bell, beanie and gift all read with their names
-  in S12-S17 and the 2027 gate is edge-to-edge cloth at 526-531 and a full post-and-ball gate at
-  534-554; below 5 because the S12/S13 house reads cream walls with a white lattice roof where
-  the original is brown with tiled roof (T82 left the house alone).
-- **Snow and landscape 4.** The recent furrow is now a soft ~10 px crumbly band at f426-454 and
-  the older S-curve matches, with round hills and shade pillows at every key; below 5 because the
-  S12 tree shade merges into one region where the original shows distinct diagonal bands, and the
-  S14 tree band sits at the top of 476-481 (both accepted residuals).
-- **Light and colour 4.** Per-key colour reads 3.9-6.4 across S12-S17 with the f531 outlier fixed
-  (12.1 -> 6.4) and the sunlit/shade snow in the original's blue-grey and warm white; below 5
-  because of the S15 f525 digit-zone cell (7.8) and the S16 f531 post/ball sliver at the frame
-  edge.
-- **Motion and camera 4.** The climb 526-554 and the S14 rise read like the original's, the cut
-  to S17 is seamless and the f531 banner now sits on the original's box mid-climb; below 5 because
-  the S14 camera keeps the tree band between 477 and 483 where the original dips it out, and the
-  S16 526-534 leg is an ungated interpolation.
-- **Effects 4.** The hop spray and powder at 504-513, the cyan goggle/headphone glow 450-463 and
-  the lit banner digits all read at full res; below 5 because the spray is sparser than the
-  original's plumes under the spray-gate budget.
-- **Closing map and greeting 4.** S16/S17 place 0.6/0.1% with both banners, the eight names in
-  order and the lit trail reading like the original's map; below 5 because the map things read
-  ~15% small/high on the climb leg and the S17 names are a shade bright.
-- **Sound 4.** The tune carries the accents on the label lights and the closing chord over the
-  map in the reviewed window; below 5 because the full aural pass is T22's and was not re-listened
-  frame-aligned this session.
+Wrapper pattern (trackBand at src/main.js ~898 is the precedent): right after
+`ringMat.vertexColors = true;` (main.js ~746) put
+
+    const gOBC2 = ground.material.onBeforeCompile;
+    ringMat.onBeforeCompile = sh => {
+      gOBC2(sh);
+      sh.fragmentShader = sh.fragmentShader.replace(KILL_A, "").replace(KILL_B, "");
+    };
+
+and `still f444 --samples 48`, sampling y702 x260-340 step 20 (bright ~200+ = killed block owns
+the grey). Kill strings, all in src/scene.js inside the ground fragment:
+
+- grain:  `diffuseColor.rgb *= 1.0 + g;`
+- skin:   `diffuseColor.rgb *= e > 0.0 ? 1.0 + e * vec3(1.0, 1.0, 0.93) : 1.0 + e * vec3(1.06, 1.0, 0.84);`
+- lumps:  `diffuseColor.rgb *= e > 0.0 ? 1.0 + e * vec3(0.45, 0.45, 0.42) : 1.0 + e * vec3(1.05, 1.02, 0.86);`
+- forest: `diffuseColor.rgb *= mix(vec3(1.0), vec3(0.32, 0.42, 0.58), fk * uForestOn);`
+- powder: `diffuseColor.rgb *= mix(vec3(1.0), vec3(0.36, 0.43, 0.62), pk);`
+- field:  `diffuseColor.rgb *= mix(vec3(1.0), exp(logs), uFieldAmt);`
+- ovals:  `if (sh > 0.0) diffuseColor.rgb *= mix(vec3(1.0), uShadeCol, sh);`
+- contact (done, partial lift 144->156): `ct = max(ct, 0.6 * exp(-dd / (0.45 * th.z)));`
+- glints live in the `#include <opaque_fragment>` replacement (screen space) - kill those too if
+  kill-all still leaves grey.
+
+Plan: kill ALL of them on the ring at once -> expect bright -> then halve the list (3-4 renders) to
+the owner. THEN the fix itself: the ring's top face must read as a soft white skirt from high
+cameras (and keep its thin dark contact line from low ones). Options to weigh: a ring-only uniform
+that lifts the ring's albedo where the owning block's strength is high; a view-dependent fade of the
+ring's vertex colour in a ring-only wrapper (fade vColor toward 1 when dot(view,normal) is high, so
+low cameras keep the contact line); or geometry (flatter/whiter band). Whatever lands must not move
+sits/touch/alike: touch for things only flags TOO-WIDE dark (tcWide), so a brighter skirt is safe
+there; the ring is outside every measured group. Verify with stills f435/f444/f454 + `compare S12`
+(look at the sheets), then a FULL check (69 lines; nothing that passes may fail). Revert every debug
+edit before the check; `git status` must show only out/ + .ai/.
 
 ## Still open
 
-- **T47**: the contact ring (`lips` in src/main.js, vertex-coloured clone of the ground material)
-  reads as a flat grey-blue plate flanking the house foot in S12 (f444 still (360,696) reads
-  (119,122,146) vs snow (188,181,193)); not a shadow, not any shader block; the ring geometry and
-  material are shared by every shot and sits/touch/alike ride them.
+- **T47**: see above - bisect + fix the grey seam / cotton blobs at the house foot from S12's high
+  camera; Done when: `compare S12` and stills f435/f444/f454 show a white snow skirt at the house
+  foot like the original's, and `check` still passes all 69 lines.
 - **T83**: the hard mauve rectangle on the snow at (45-85, 762-777) in S13 f455-463; PRE-EXISTING
   (present with furrows.js stashed and with sun shadows off; not the furrow strip); find the
   caster (contact/lips quad, T78 shade oval edge, board-shade end cap, shadow-casting mesh near
   the tail) and remove it without moving sits/touch/alike.
 - **T22**: final review - README.md, credits, `render --samples 48 --side` from the last commit,
-  every acceptance check of project.md, all shots and models looked at once more, then
-  goal_complete.
+  every acceptance check of project.md, all shots and models looked at once more, then goal_complete.
 
 ## Carry-forward gotchas (still apply)
 
+- **s383: `--query noring=1` hides EVERY lips group (applyShot reads location.search) - the clean
+  way to attribute ring pixels without code edits; used for all ring-vs-ground diffs.**
+- **s383: the ring's uv is the thing's LOCAL frame (pos/800, +-0.03 at the foot), so every ring
+  samples one 7x7 corner texel of the 256 normal map (repeat 70): a real latent quirk, PROVEN not
+  the cause of the S12 grey (maps off changed nothing); maps stay on.**
+- **s383: patching src with python/sed replacements once left a dangling tail (`}; plain material`)
+  -> SyntaxError before any render ("The page has errors and never set window.__film.ready"); after
+  every debug edit, read the patched region back.**
+- **s383: the ring's grey from high cameras survives white vertex colours, flat-up normals, no maps
+  and receiveShadow=false, but a PLAIN material (onBeforeCompile noop) renders bright: a shared
+  ground-OBC block owns it; bisect with a ring-only wrapper, strings above.**
 - **s382: compare's banner2027 box is NOT the whole visible-mesh projection of objects.banner2027
   (out/probe531.js with step 5 read centre 322 at f531 where compare said x-3 of 360): trust
   compare/check for the gate, use the probe only for RELATIVE deltas (two probes, Jacobian).**
@@ -155,7 +168,9 @@ Scores for the six reviewed shots, each line >= 4; one sentence on what keeps it
 - **Under the warm sun (R/G ~1.39) albedos with G/R below ~1.4 render red-brown; needles GREEN.**
 - **shadefill: every standard material under a root gets emissive fill + albedo cut; fillT 0 kills
   fill; userData.nofill skips; noCut keeps the full albedo; materials that already have emissive
-  are SKIPPED entirely. A mapped material's fill colour is frozen at init from the first map.**
+  are SKIPPED entirely. A mapped material's fill colour is frozen at init from the first map.
+  clone() may NOT carry userData (moundMat sets nofill explicitly at main.js ~981); ringMat has
+  no nofill tag - if a fill ever matters for it, that is where to look.**
 - **The `stay` gate: visible mesh > 0.8 m that appears/disappears/jumps > 1 m mid-shot in frame
   is a miss (cap 2).**
 - **withLabel halo is sized from the mesh boundingBox; the labels gate projects userData.label
@@ -182,10 +197,18 @@ Scores for the six reviewed shots, each line >= 4; one sentence on what keeps it
 - **s375: `node tools/film.mjs eval "<js>"` wraps words[0] in `(async () => (EXPR))()` - words[0]
   must be ONE expression; write statements as `(() => { ...; return x; })()`. THREE from
   window.__dbg.THREE; window.__dbg.{scene,camera,film}; F.objects.<name>; window.__rig.rider;
-  window.__contact; window.__clouds; window.__furrows.**
+  window.__contact; window.__clouds; window.__furrows. NOTE: THREE.Vector3.project takes the
+  CAMERA, not its projectionMatrix (passing the matrix dies with "reading 'elements'").**
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **out/t47-probe.js** - projects every ring mesh (vertexColors && 873 verts) to screen at any t;
+  house ring = ring6 (world (-1.58,0,-20.67), screen box (238,666)-(360,709) at f444).
+- **out/t47-ray.js** - raycasts given pixels, returns the first hits' world xz/y and material tag
+  ('vc' = ring, 'plain' = ground): the ring-vs-ground world coords behind one pixel.
+- **out/t47-tri444.png** - ring | noring | reference at 7x of (228,645)-(385,725), f444.
+- **out/t47-444-{ring,noring,white,flatn,fixed}.png** - the attribution renders (coloured, ring
+  hidden, white vertex colours, flat-up normals, maps off).
 - **out/probe531.js** - the s382 banner/control pixel-box probe (one expression, JSON out);
   copy it for any per-object box at any t with `--t N/30`.
 - **out/t79/cmp79.py** - 3x NEAREST crop-compare: `python3 out/t79/cmp79.py <frame> <x> <y> <w> <h>`
@@ -197,14 +220,15 @@ Scores for the six reviewed shots, each line >= 4; one sentence on what keeps it
   and the s382 stacked compare crops (cmp531-cloth, cmp426-fixB, cmp444-fixB, cmp454-fixB).
 - Probe recipe: `node tools/film.mjs eval "<js>" --t T` (t is SECONDS at FPS=30; the js must be
   ONE word - `(() => { ... })()`); remember the stale-buffer trap for pixel reads (s378).
-- `still fN --samples N` (shots/still/NNNN.jpg, 720x1280); `compare Sxx` / `compare fN fM --boxes`;
-  `object <name>`; `check` authoritative ~2 min, timeout 400, write out/check-*.log.
-  Reference crops: reference/frames/NNN.jpg (THREE digits).
+- `still fN --samples N [--query noring=1]` (shots/still/NNNN.jpg, 720x1280); `compare Sxx` /
+  `compare fN fM --boxes`; `object <name>`; `check` authoritative ~2 min, timeout 400, write
+  out/check-*.log. Reference crops: reference/frames/NNN.jpg (THREE digits).
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - reference/keys.json is ONE huge line - use python json. shots/ and reference/frames/ NOT in git.
 
 ## Residuals accepted, not tasks
 
+- s383: none new (no src change); the T47 grey seam and cotton blobs are the open task, not a residual.
 - s382: S16 f531 right post + gold ball peek at the frame edge (worst cell 22.2 at x680 y760)
   where the original's posts sit just outside; S14 tree band at the top 476-481 (fix C accept);
   the S12/S13 house cream walls + white lattice roof (T82); S12 merged tree-shade region;
