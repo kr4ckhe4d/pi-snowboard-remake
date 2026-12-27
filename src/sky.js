@@ -71,6 +71,9 @@ export function makeSky() {
       varying vec3 vDir;
       varying vec2 vNdc;
       float blob(vec3 d, vec3 c, float r) { return smoothstep(r, r * 0.3, distance(d, c)); }
+      // T87: one ellipse's angular metric (soft over its outer half) plus a little waviness
+      float ellq(vec2 off, vec2 o, vec2 h, float wav) { return length((off - o) / h) + wav; }
+      float ellc(float q, float s) { return s * smoothstep(1.0, 0.5, q); }
       void main() {
         vec3 d = normalize(vDir);
         vec3 col = mix(uHor, uTop, smoothstep(0.0, uReach, d.y));
@@ -88,10 +91,22 @@ export function makeSky() {
         cl += blob(d, c1 + vec3(0.10, 0.04, 0.0), 0.065) * 0.35;
         cl += blob(d, c2 + vec3(-0.09, 0.03, 0.0), 0.055) * 0.3;
         col = mix(col, uCloud, clamp(cl, 0.0, 1.0) * uCloudAmt * smoothstep(0.0, 0.12, d.y));
-        // T51: the upper-left cloud of S15, from f501 on
-        vec3 c4 = normalize(vec3(-0.24, 0.52, -0.82));
-        float cl4 = blob(d, c4, 0.085) * 0.9 + blob(d, c4 + vec3(0.07, 0.03, 0.0), 0.06) * 0.5;
-        col = mix(col, uCloud, clamp(cl4, 0.0, 1.0) * uC4 * smoothstep(0.0, 0.12, d.y));
+        // T87: the S15 cotton cloud at the upper left - a small pinkish-white cloud of four soft
+        // ellipses about a centre .179 rad left and .2945 rad above the horizon, not a wide haze
+        vec3 c4d = normalize(vec3(-0.170, 0.290, -0.942));
+        vec3 c4r = normalize(cross(vec3(0.0, 1.0, 0.0), c4d));
+        vec3 c4u = cross(c4d, c4r);
+        float zc4 = max(dot(d, c4d), 1e-3);
+        vec2 off4 = vec2(dot(d, c4r), dot(d, c4u)) / zc4;
+        float wav4 = 0.0035 * sin(off4.x * 240.0) * sin(off4.y * 200.0);
+        float q0 = ellq(off4, vec2(0.0, -0.004), vec2(0.0255, 0.0440), wav4);
+        float q1 = ellq(off4, vec2(-0.0230, 0.010), vec2(0.0230, 0.0300), wav4);
+        float q2 = ellq(off4, vec2(0.0170, 0.022), vec2(0.0170, 0.0200), wav4);
+        float q3 = ellq(off4, vec2(0.0390, -0.014), vec2(0.0180, 0.0130), wav4);
+        float cl4 = max(max(ellc(q0, 0.95), ellc(q1, 0.95)), max(ellc(q2, 0.80), ellc(q3, 0.50)));
+        float in4 = smoothstep(0.7, 0.15, q0);
+        vec3 c4col = mix(vec3(0.330, 0.285, 0.375), vec3(0.600, 0.520, 0.545), in4);
+        col = mix(col, c4col, clamp(cl4, 0.0, 1.0) * 0.86 * uC4 * smoothstep(0.0, 0.12, d.y));
         float s = max(dot(d, normalize(uSunDir)), 0.0);
         // T05 session 21: the wide halo term pow(s,5) washed the whole top of S02 to white
         // (top-left corner read (215,209,215) vs the original's (112,133,170)): the original's

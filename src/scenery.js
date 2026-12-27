@@ -28,21 +28,35 @@ const v = new THREE.Vector3(), r = new THREE.Vector3(), u = new THREE.Vector3(),
 // things are, so the table's foot lands on the snow and nothing hovers.
 export function makeSceneryBall() {
   const g = new THREE.Group();
-  // T62: the far balls read bright red before; the original's are dark crimson with one white
-  // glint, about (110,10,30) - colour #36040f with a near-zero fill floor
-  const ballMat = new THREE.MeshStandardMaterial({ color: "#36040f", roughness: 0.22, metalness: 0 });
+  // T87: glossy crimson domes standing flat on the snow (the near bauble's crimson), widest a
+  // little above the foot, one cream band low round the body and a small golden cap on top.
+  // Built at natural width 1 (the table's unit): .70 wide x .625 high -> scaled by 1/0.70.
+  const K = 1 / 0.70;
+  const W = 1.0, Hh = 0.625 * K;           // width 1, height .893
+  const ballMat = new THREE.MeshStandardMaterial({ color: "#4c0526", roughness: 0.22, metalness: 0 });
   ballMat.userData.fillT = 0.004;
   const ball = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 16), ballMat);
-  ball.position.y = 0.47;
+  ball.scale.set(1, Hh, 1);
+  ball.position.y = Hh - 0.5;              // equator (widest) a little above the foot
   ball.castShadow = true;
   g.add(ball);
-  // the band hugs the sphere: its radius follows the section at the band's top and bottom
+  // the cream band hugs the sphere at .205 above the foot
+  const bandY = 0.205 * K;
+  const rr = Math.sqrt(Math.max(0.0001, 0.25 - Math.pow((bandY - (Hh - 0.5)) / Hh, 2))) * 1.0;
   const band = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.44, 0.36, 0.1, 24, 1, true),
-    new THREE.MeshStandardMaterial({ color: "#e8d7c3", roughness: 0.5, side: THREE.DoubleSide }),
+    new THREE.CylinderGeometry(rr * 0.98, rr * 0.92, 0.085 * K, 24, 1, true),
+    new THREE.MeshStandardMaterial({ color: "#b39a70", roughness: 0.5, side: THREE.DoubleSide }),
   );
-  band.position.y = 0.17;
+  band.position.y = bandY;
   g.add(band);
+  // the small golden cap on top (up to .73)
+  const cap = new THREE.Mesh(
+    new THREE.SphereGeometry(0.10 * K, 12, 8),
+    new THREE.MeshStandardMaterial({ color: "#a89878", roughness: 0.34, metalness: 0.6 }),
+  );
+  cap.position.y = 0.73 * K - 0.02;
+  cap.scale.set(1, 0.7, 1);
+  g.add(cap);
   return g;
 }
 
