@@ -7268,3 +7268,18 @@ original's sun-lit ball, colour gate 7.1 passes.
   vWPos).y (fragment) and the same on the vertex world position (bank sink). Marker renders
   proved the fragment patch reaches the draw (constant red shows on the ring band) but the new
   gate still does not lift (260,702) - cause open, bisect with markers next session.
+- T47 (s386) the s385 "true elevation sin 0.93" was WRONG and the gate was never broken: the
+  camera at f444 is (-1.18, 4.54, -9.75) and the house ring (-1.84, 0.01, -20.37), so the
+  fragment-to-camera elevation sine is 0.391 - s385 divided the height drop by a 3D distance
+  that forgot 10.6 m of horizontal distance. Measured per-ring-vertex sines for 25 frames
+  (out/t47-rawy.js) and set T47W = smoothstep(0.32, 0.36, y): f426/f435/f444 (0.37-0.39) ON,
+  f454 (0.29-0.32) OFF on purpose (ON there the wide flat decal read as a white wing at the
+  grazing angle; OFF, the raised bank matches the reference), low cameras (<= 0.25) OFF and
+  bit-identical (f060/f285 max diff 0). The seam pixel (260,702) lifts 145 -> 203 vs noring 202.
+- T47 (s386) skirt look: house ring width 0.11 -> 0.15 and pile peak 0.16 -> 0.24 (f435 read as
+  thin tabs before); accepted that f454's skirt is the raised bank's band, not the decal.
+- T47 (s386) the grey wedge in front of the f444 door is the house ct contact spot's angular
+  lens (raycast: ground hit; house castShadow off and receiveShadow off unchanged; killing the
+  spot 143 -> 158). The reference's own step there reads 140, so the spot LEVEL is right and an
+  elevation-gated ct fade (implemented, then reverted) moved the pixel AWAY from the reference;
+  the shape residual is accepted and commented at the ct mix in scene.js.

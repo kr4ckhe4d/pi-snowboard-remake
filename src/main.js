@@ -749,22 +749,35 @@ let moundMat = null;
   // and the field's picture-space grade darkens that band a second time (measured at f444:
   // (260,702) 142 against 202 for the snow beside it), while the height wave's crests catch
   // the sun as discrete white cotton blobs; the original shows one continuous soft white
-  // skirt. Both darkeners fade with how top-down the view is - smoothstep(0.35, 0.7, the view
-  // ray's dot with world up) - so a low camera still sees the thin dark line and the grade.
+  // skirt. Both darkeners fade with how top-down the view is - smoothstep(0.32, 0.36, the
+  // fragment-to-camera direction's y, the elevation sine) - so a low camera still sees the
+  // thin dark line and the grade. s386: the thresholds are MEASURED, not guessed - the ring
+  // vertices' raw elevation sine (out/t47-rawy.js): S12's grey-slab frames f426-f444 read
+  // 0.37-0.39, f454 reads 0.29-0.32, every low-camera ring reads <= 0.25 (S03 gift 0.09-0.17,
+  // S09/S10 bell 0.09-0.21, S11 beanie 0.14-0.17, S12 f393 beanie <= 0.25, S13/S14 house
+  // <= 0.20), f410's beanie 0.34 is a true top-down view and lifts with the house. The band
+  // 0.32-0.36 keeps f454 OFF on purpose: with the gate on there the wide flat skirt decal
+  // read as a huge white wing at the grazing angle (out/t47-foot-454.png first attempt); with
+  // it off f454 keeps the raised bank's own white skirt band and matches the reference. s385
+  // had set 0.35-0.7 against an elevation sine of 0.93 that was mis-computed from the camera's
+  // height alone, forgetting the 10.6 m of horizontal distance to the house foot (camera at
+  // (-1.18, 4.54, -9.75), ring at (-1.84, 0.01, -20.37) at f444): the gate expression was
+  // right all along and simply never reached its threshold from S12's camera.
   // s385: what replaces them is not plain snow but the skirt PROFILE of the original's foot
   // (row means over the foot at f444: contact L118-127 at the wall, pile top L143-148, open
   // snow L150+): a thin soft contact line at the inner edge (x0.82), a white pile band just
-  // outside it (peak x1.16 at vFo ~0.4) fading to plain snow by the outer edge - continuous
+  // outside it (peak x1.24 at vFo ~0.4, s386: 0.16 -> 0.24 after the gate started firing)
+  // fading to plain snow by the outer edge - continuous
   // round the foot, so the band reads as the edge of a snow skirt instead of a grey slab or
   // nothing at all. The house's bank is also flatter and a little lower (below) so its crests
   // stop reading as blobs from above. NOTE the vColor mix enters through #include <color_fragment>
   // (see below): the chunk body is not present at onBeforeCompile time in r187.
   {
     const gOBCr = ground.material.onBeforeCompile;
-    // s385: the view-ray dot with world up read ~0.4 in the fragment at f444 where the true
-    // elevation sin is 0.93 (cause not found), so the gate is taken from the world
-    // elevation itself: the fragment-to-camera direction's y
-    const T47W = "smoothstep(0.35, 0.7, normalize(cameraPosition - vWPos).y)";
+    // s386: the gate is the world elevation sine of the fragment-to-camera direction; the
+    // thresholds 0.32/0.36 sit above f454's 0.29-0.32 (the wing) and below f426-f444's
+    // 0.37-0.39 (the grey slab) - see the block comment above
+    const T47W = "smoothstep(0.32, 0.36, normalize(cameraPosition - vWPos).y)";
     ringMat.onBeforeCompile = sh => {
       gOBCr(sh);
 
@@ -781,7 +794,7 @@ let moundMat = null;
   diffuseColor.rgb *= mix(vColor.rgb, vec3(
     1.0
     - 0.18 * (1.0 - smoothstep(0.02, 0.16, vFo))
-    + 0.16 * smoothstep(0.08, 0.38, vFo) * (1.0 - smoothstep(0.55, 0.98, vFo))
+    + 0.24 * smoothstep(0.08, 0.38, vFo) * (1.0 - smoothstep(0.55, 0.98, vFo))
   ), ${T47W});
 #endif`);
       sh.vertexShader = sh.vertexShader
@@ -791,7 +804,7 @@ let moundMat = null;
   // becomes the flat soft skirt decal the vertex-colour mix paints; a low camera keeps the
   // raised bank and its contact line
   vec4 t47wp = modelMatrix * vec4( position, 1.0 );
-  float t47wv = smoothstep(0.35, 0.7, normalize(cameraPosition - t47wp.xyz).y);
+  float t47wv = smoothstep(0.32, 0.36, normalize(cameraPosition - t47wp.xyz).y);
   transformed.y *= mix(1.0, 0.12, t47wv);
   vFo = aFo;`);
     };
@@ -877,8 +890,11 @@ let moundMat = null;
         const dx = ox / dl, dz = oz / dl;
         // T47: the house's bank is uniform round the ring - the 3/7/13-bump wave on width and
         // height read as discrete cotton blobs from S12's high camera, the original's skirt is
-        // one continuous soft band; the other things keep their wave
-        const w = name === "house" ? 0.11 : 0.12 * (0.6 + 0.8 * w1(t));
+        // one continuous soft band; the other things keep their wave. s386: the house band is
+        // 0.15 wide, not 0.11 - at f435/f454 the 0.11 band read as thin tabs where the original
+        // carries a continuous skirt (out/t47-foot-435.png); sits reads the ring's centre and
+        // crest only, and the crest (h) is untouched by w
+        const w = name === "house" ? 0.15 : 0.12 * (0.6 + 0.8 * w1(t));
         const h = hBase * (name === "house" ? 1.0 : 0.55 + 0.9 * w2(t)) * fall;
         pos.push(cx + ox * 0.97 + dx * w * fo, h, cz + oz * 0.97 + dz * w * fo);
         col.push(br, br, 1 - 0.86 * (1 - br));

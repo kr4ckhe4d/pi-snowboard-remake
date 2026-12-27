@@ -499,6 +499,12 @@ float ghash(vec2 c) {
     if (cb > 0.0 || cp > 0.0 || ct > 0.0)
       diffuseColor.rgb *= mix(vec3(1.0), vec3(0.16, 0.03, 0.13), cb)
                          * mix(vec3(1.0), vec3(0.38, 0.22, 0.28), cp)
+                         // T47 s386: the spot stays at every camera - the original has its own
+                         // dark step in front of the door at S12's high camera (f444 (270,710)
+                         // ref 140, spot on 143, spot faded 158): the grey wedge that reads as a
+                         // slab is the spot's SHAPE (an angular lens where the skirt band and the
+                         // wall clip it), not its level; fading it moved the pixel away from the
+                         // reference and the shape residual is accepted (handoff, T47)
                          * mix(vec3(1.0), vec3(0.09, 0.08, 0.14), ct);
       }
   // T15n: the soft shade patches of the original's snow. Each blob is an ellipse on the

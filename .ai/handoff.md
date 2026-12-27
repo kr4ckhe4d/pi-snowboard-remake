@@ -1,86 +1,87 @@
 # Handoff
 
-## Current state (session 385 end)
+## Current state (session 386 end)
 
-**T47 is [~] PARTIAL. The s384 ring wrapper was INERT and is now half-rebuilt; the gate still misbehaves and needs a marker bisect.**
+**T47 is [x] DONE. The ring gate was never broken - s385's "true 0.93" elevation sine was
+mis-computed; the fix was the thresholds, plus two look knobs.**
 
-What was proven this session (all with temporary marker renders, since reverted except the fix):
-- The grey seam at f444 (260,702) was NEVER fixed by s384: ring on = (145,148,167), ring off
-  (`--query noring=1`, out/t47-s385-444-noring.jpg) = (202,186,197). The s384 vColor patch
-  targeted `diffuseColor.rgb *= vColor;` - the BODY of r187's color_fragment chunk - which only
-  exists AFTER three resolves `#include`s, i.e. after onBeforeCompile; and in r187 the body is
-  `diffuseColor *= vColor;` inside an `#if` anyway. The replace was a silent no-op from day one.
-  The field-grade fade in the same wrapper DID match (that line is a literal in scene.js's OBC
-  chunk at src/scene.js:571) but fading the field alone leaves the dark inner vertex colour.
-- The fragment patch DOES reach the draw: a constant-red mix (`mix(vColor.rgb, vec3(3,0,0), 1.0)`)
-  paints the ring band red at f444 y698-706 (scan for pure red with g<45 and b<45 and r>100;
-  crimson sign/walls are false positives of a looser mask).
-- The GATE is the remaining fault: the raw factor `dot(normalize(vViewPosition), viewMatrix[1].xyz)`
-  used as the mix factor gives pink pixels => the fragment reads d ~ 0.35-0.5 where the true
-  fragment-to-camera elevation sin at f444 is 0.93 (JS: cam y 4.54, foot (-1.837,-20.380,0.014)).
-  With the gate in place (old form AND the new world-elevation form) the ring band does not lift:
-  (260,702) stays ~145. So some piece of BOTH gate expressions reads wrong inside the ring's
-  compiled fragment. Suspect the `vWPos` varying in the ring fragment (gOBCr writes it in the
-  vertex at `#include <begin_vertex>`); not proven.
+What s386 proved and changed (all verified, check 69/69 exit 0, out/check-t47-s386-final.log):
+- **The miscalculation**: at f444 the camera is at (-1.18, 4.54, -9.75) and the house ring at
+  (-1.84, 0.01, -20.37) - 10.6 m of HORIZONTAL distance, so the true fragment-to-camera
+  elevation sine is 0.391, not 0.93 (s385 took 4.526/4.87 from the height drop alone). The gate
+  expression `normalize(cameraPosition - vWPos).y` read the truth all along; s385's thresholds
+  (0.35, 0.7) sat above every real value, so smoothstep read ~0.04 and neither the field fade nor
+  the vColor mix ever fired from S12's camera. The shader string chain was verified correct by
+  out/t47-sim/sim.mjs (runs the REAL scene.js OBC + the ring wrapper sliced verbatim out of
+  main.js against the real r187 meshphysical chunks, resolves includes, prints the patched
+  regions) - the s384 "inert wrapper" and s385 "broken gate" hunts were chasing a measured
+  expectation, not the code. (The second `varying float vFo` count in that sim is a false
+  positive: `vFogDepth` contains `vFo` as a prefix.)
+- **Measured per-ring-vertex elevation sines for 25 frames** (out/t47-rawy.js, one eval):
+  S12 house foot f426/f435/f444 = 0.37-0.39 (the grey-slab frames), f454 = 0.29-0.32, f455/f463/
+  f477 house <= 0.20, low-camera rings <= 0.25 (S03 gift 0.09-0.17, S09/S10 bell 0.09-0.21, S11
+  beanie 0.14-0.17, f393 beanie <= 0.25), f410 beanie 0.34 (true top-down). Final gate
+  **smoothstep(0.32, 0.36, y)** in fragment (vWPos) and vertex (t47wp, bank sink): f426/435/444
+  fully ON, f454 OFF on purpose, all low cameras OFF.
+- **f454 OFF is deliberate**: with the gate ON there the wide flat skirt decal read as a huge
+  white wing at the grazing angle (first t47-foot-454.png this session); with it OFF the raised
+  bank's own white band matches the reference. f455+ and f410-beanie partial are fine (small /
+  top-down).
+- **f060 and f285 are BIT-IDENTICAL to the pre-fix stills** (out/t47-s385-060-before.jpg /
+  -285-before.jpg, max abs diff 0) - the low-camera look is untouched by the whole wrapper.
+- **Skirt look knobs**: house ring width 0.11 -> 0.15 and pile peak 0.16 -> 0.24 (f435 read as
+  thin white tabs before; after, a continuous band like the reference's). f435/f444/f454 foot
+  crops (out/t47-foot-*.png, HB boxes below) and compare S12 (house box 0.8% off) looked at.
+- **The grey wedge in front of the door at f444 is the house ct contact spot**, not the ring, not
+  a shadow: raycast (out/t47-ray3.js) hits the ground CircleGeometry at the wedge and the ring
+  BufferGeometry at (260,702)/(320,704); house castShadow off and ground receiveShadow off left
+  it unchanged; killing the house spot (temp nospot flag) lifted (270,710) 143 -> 158. The
+  reference's own step there reads 140 - the spot's LEVEL is right, only its SHAPE (an angular
+  lens clipped by skirt + wall) differs at 7x. A ct fade gated by elevation was implemented and
+  REVERTED (it moved f444 away from the reference: 158 vs 140); the accepted shape residual is
+  commented at the ct mix in src/scene.js.
+- Temporary bisect knobs (housecast0 / norecv / nospot query flags) were all REMOVED before the
+  commit; the only query flag left in the code is the s384 `noring`.
 
-What is IN src/main.js now (commit 6cf74ee):
-- ring wrapper block (~line 747-800): T47W = `smoothstep(0.35, 0.7, normalize(cameraPosition - vWPos).y)`
-  used for (a) the field fade `uFieldAmt * (1.0 - T47W)` and (b) the vColor mix, now patched at
-  `#include <color_fragment>` with the chunk body expanded:
-  `diffuseColor.rgb *= mix(vColor.rgb, vec3(1.0 - 0.18*(1.0-smoothstep(0.02,0.16,vFo))
-  + 0.16*smoothstep(0.08,0.38,vFo)*(1.0-smoothstep(0.55,0.98,vFo))), T47W);`
-  (skirt profile: contact x0.82 inner, pile x1.16 at vFo ~0.4, neutral outer - the original foot
-  reads contact-dark / white pile / open snow: row means at f444 L118-127 / L143-148 / L150+).
-- vertex: bank sink gate now `vec4 t47wp = modelMatrix * vec4(position,1.0); float t47wv =
-  smoothstep(0.35, 0.7, normalize(cameraPosition - t47wp.xyz).y); transformed.y *= mix(1.0, 0.12, t47wv);`
-- `ringMat.customProgramCacheKey = () => "t47ring";` before the ring geometry loop (~line 852):
-  r187's acquireProgram caches in a GLOBAL programsMap under a key computed BEFORE onBeforeCompile,
-  so identical-parameter materials share one program and the first compile wins. The unique key
-  makes the ring's own program unavoidable. Kept although the collision was NOT this bug's cause.
-- No debug red left in the file; comments updated (s385 notes).
+State on disk: gate band (0.32, 0.36) in main.js (T47W constant + vertex t47wv), w 0.15,
+peak 0.24, comments updated; scene.js ct mix unchanged from s385 with the s386 decision comment.
+check 69/69 exit 0 twice this session (out/check-t47-s386-base.log at session start, -final.log
+at the end). Baseline at session start was 69/69 (out/check-t47-s385-base.log).
 
-Baseline state at session start: check 69/69 exit 0 (out/check-t47-s385-base.log). f060 (S03, low
-camera) rendered BIT-IDENTICAL before and after every wrapper edit so far (out/t47-s385-060-before.jpg
-vs shots/still/0060.jpg, max abs diff 0.0) - the low cameras are untouched by the wrapper as long
-as the gate stays 0 there; re-verify after the gate fix.
+## T47 follow-ups (optional polish, NOT tasks yet)
 
-## T47 next step (exact)
-
-1. Bisect the gate with visible markers (one still per marker, `still f444 --samples 4`, read
-   pixels; ALSO render a low-camera frame e.g. f060 with the same marker to see it read 0):
-   a. replace the profile mix with `diffuseColor.rgb = vec3(smoothstep(0.35, 0.7, normalize(cameraPosition - vWPos).y), 0.4, 0.4);`
-      and read (260,702): R/G ratio = the gate value lit; if G,B dominate => gate ~0 => the
-      expression reads wrong;
-   b. same with `normalize(cameraPosition - vWPos).y` raw (no smoothstep) as R and 0.4 G/B;
-   c. same with the old view-ray dot form; and d. with `vViewPosition` replaced by a varying you
-      write yourself in the vertex from `modelMatrix * position` (rule out the vWPos varying).
-   Whichever expression reads 0.93 at f444 and ~0.1-0.2 at f060 becomes T47W (fragment) and the
-   vertex sink gate.
-2. With the gate fixed: re-render stills f435 f444 f454 f285 f060 (--samples 48), foot crops with
-   `HB=<box> python3 out/t47-foot.py <frame> <zoom>` (remake top / reference bottom; boxes: f435
-   187,626,300,706 zoom 7; f444 228,645,385,725 zoom 7; f454 259,672,482,752 zoom 6 - house screen
-   boxes from out/t47-housebox.js eval, rule x1-2, y2-63, x2+20, y2+17), ring-band crops
-   (out/t47-foot-444-band.png recipe), f285 bell foot, and confirm (260,702) lifts toward ~200 with
-   a soft contact line below it. The cotton lumps at the wall corners are T84's - judge the ring.
-3. `compare S12` sheet + `check` (69 lines, timeout 240, out/check-t47-s385-*.log). Then tick T47.
-4. If the skirt reads too subtle once the gate works: raise the pile peak 0.16 -> 0.24 or widen the
-   contact fade 0.16 -> 0.22 - one still per change, look, then compare + check.
+- The f435/f454 skirt is thinner/softer-edged than the reference's at 7x; the next lever if
+  anyone asks: pile peak 0.24 -> 0.30 or a softer outer fade (0.55, 0.98) -> (0.45, 0.90), one
+  still per change. Do not widen w further (the f454 wing came from width + grazing angle).
+- The wedge shape residual (above) and the corner cotton lumps (T84) are the two visible foot
+  residuals at f444.
 
 ## Still open
 
-- **T47**: above.
 - **T84**: house foot lumps -> continuous soft skirt, sits-safe (chain recipe + material knobs in
   the task text; the chain FAILED sits at flat 0.42: house needs >= 3% of vertices under y 0 at
-  450/454/455/459; nofill #cfcfda too dark in shade; ROOF_SNOW+fill blows to ~240 vs original ~200-215).
+  450/454/455/459; nofill #cfcfda too dark in shade; ROOF_SNOW+fill blows to ~240 vs original
+  ~200-215).
 - **T85**: the ground/track field-ndc question (gcoord A/B) and the ring-vs-ground field-factor
-  mismatch - unexplained; note the ring's field now fades with T47W, the ground's does not.
+  mismatch - unexplained; the ring's field now fades with T47W, the ground's does not.
 - **T83**: the hard mauve rectangle on the snow at (45-85, 762-777) in S13 f455-463; PRE-EXISTING;
   find the caster and remove it without moving sits/touch/alike.
 - **T22**: final review - README.md, credits, `render --samples 48 --side` from the last commit,
-  every acceptance check of project.md, all shots and models looked at once more, then goal_complete.
+  every acceptance check of project.md, all shots and models looked at once more, then
+  goal_complete.
 
 ## Carry-forward gotchas (still apply)
 
+- **s386: before bisecting a shader gate with markers, MEASURE its input in JS first - the s384/
+  s385 "broken gate" hunt cost two sessions chasing a miscalculated expectation (elevation sine
+  0.93 vs true 0.391; the camera's horizontal distance was forgotten). out/t47-rawy.js prints
+  per-ring-vertex elevation sines for any frame list in one eval.**
+- **s386: out/t47-sim/sim.mjs runs the real scene.js OBC + the ring wrapper sliced out of
+  main.js against the real r187 chunks with a canvas stub and a "three" loader hook - use it to
+  verify any OBC string patch without Chrome (register("./loader.mjs") for the bare specifier).**
+- **s386: a flat skirt decal gated on at a grazing camera reads as a white wing; gate bands must
+  be checked at EVERY frame of the shot, not only the frame that motivated them (f454 0.29-0.32
+  vs f444 0.37-0.39).**
 - **s385: r187's color_fragment chunk is `#if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
   diffuseColor *= vColor; #endif` and is resolved AFTER onBeforeCompile - patch the
   `#include <color_fragment>` NAME with the body expanded; a replace on the chunk BODY never
@@ -93,8 +94,6 @@ as the gate stays 0 there; re-verify after the gate fix.
 - **s385: to prove a fragment patch reaches the draw, mix to vec3(3,0,0) with factor 1.0 and scan
   the still for pure red (g<45, b<45, r>100); crimson/brown need the tight mask. Canvas drawImage
   readback in eval returns [0,0,0] - use stills, not eval pixels.**
-- **s385: the view-ray dot gate and the vWPos gate both read wrong in the ring fragment at f444
-  (raw ~0.4 vs true 0.93); do not trust either until the marker bisect says so.**
 - **s384: `--query noring=1` hides EVERY lips group (applyShot reads location.search) - the clean
   way to attribute ring pixels without code edits.**
 - **s384: the ring's uv is the thing's LOCAL frame (pos/800), so every ring samples one 7x7 corner
@@ -196,36 +195,48 @@ as the gate stays 0 there; re-verify after the gate fix.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **out/t47-sim/sim.mjs + loader.mjs** - offline OBC string verification (no Chrome): runs the
+  real scene.js ground OBC + the ring wrapper sliced verbatim from main.js on the real r187
+  chunks; prints the patched vertex/fragment regions and counts. Needs the canvas stub + loader.
+- **out/t47-rawy.js** - eval: per-ring-vertex raw elevation sines (min/med/max) for a frame list;
+  the gate-threshold table.
+- **out/t47-gateprobe.js** - eval: camera position, lips transform, nearest ring vertex to a
+  pixel with its true gate value (the probe that exposed the 0.93 miscalculation).
+- **out/t47-ray3.js** - eval raycast: first visible mesh hit at pixels (uuid + geometry type),
+  distinguishes ring vs ground vs house at a pixel.
 - **out/t47-foot.py** - `HB=x1,y1,x2,y2 python3 out/t47-foot.py <frame> <zoom>`: 7x crop of the
   house foot, remake top / reference bottom -> out/t47-foot-<frame>.png.
-- **out/t47-housebox.js** - eval (pass with "$(cat ...)") projecting the house group's visible
-  meshes to a screen box at --t; boxes at f435/f444/f454: [189,589,280,689] / [230,558,365,708] /
-  [261,523,462,735].
+- **out/t47-housebox.js** - eval projecting the house group's visible meshes to a screen box at
+  --t; boxes at f435/f444/f454: [189,589,280,689] / [230,558,365,708] / [261,523,462,735]; the
+  foot crops use HB 187,626,300,706 / 228,645,385,725 / 259,672,482,752 at zoom 7/7/6.
 - **out/t47-px.py** - prints RGB of 10 fixed pixels from any still(s).
 - **out/t47-s385-444-noring.jpg** - f444 with the lips hidden (the (260,702) 202 reference).
-- **out/t47-s385-060-before.jpg / -285-before.jpg** - pre-gate-fix low/other stills for diffs.
-- **out/t47-probe.js / out/t47-ray.js** - ring projection probe / raycast hits with material tag.
-- **out/probe531.js** - the s382 banner/control pixel-box probe (one expression, JSON out).
+- **out/t47-s385-060-before.jpg / -285-before.jpg** - pre-gate-fix low/other stills; the
+  bit-identity check for "low cameras untouched".
+- **out/t47-wide-444.png, out/t47-nospot-444.png** - 3x/5x remake-vs-reference crops of the foot.
 - **out/t79/cmp79.py** - 3x NEAREST crop-compare: `python3 out/t79/cmp79.py <frame> <x> <y> <w> <h>`
   writes out/t79/c79-<frame>.png (original left / remake right). ONE file per frame. RE-RENDER
   THE STILL FIRST.
 - **out/t79/lab.py** - Lab L/A/B of boxes in reference vs still. **out/t78/cropsnow.py** - snow crops.
 - Probe recipe: `node tools/film.mjs eval "<js>" --t T` (t is SECONDS at FPS=30; the js must be
-  ONE word - `(() => { ... })()`); remember the stale-buffer trap for pixel reads (s378).
+  ONE word - `(() => { ... })()`; async IIFE works); remember the stale-buffer trap for pixel reads
+  (s378). window.__dbg is ONLY an error array now - the old {scene,camera,THREE} handle is gone;
+  walk `F.objects.house` parents for the scene and `await import("three")` for the classes.
 - `still fN --samples N [--query "a=1&b=2"]` (shots/still/NNNN.jpg, 720x1280); `compare Sxx` /
   `compare fN fM --boxes`; `object <name>`; `check` authoritative ~2 min, timeout 400, write
   out/check-*.log. Reference crops: reference/frames/NNN.jpg (THREE digits).
-- Chrome only through tools/film.mjs; never kill by name; leave nothing running (two parallel
-  film.mjs runs worked once at 12:59 but do not rely on it).
+- Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - reference/keys.json is ONE huge line - use python json. shots/ and reference/frames/ NOT in git.
 
 ## Residuals accepted, not tasks
 
-- s385: none new beyond the open tasks (the ring skirt profile is in but not yet visible until
-  the gate bisect lands; the house cotton lumps are T84, the field-ndc question T85).
-- s384: the ring skirt at f444 read soft and continuous but a shade brighter than the original's
-  crest band - inside the look call (superseded: the wrapper was inert, so this note is moot).
-- s383: the T47 grey seam (still open) and cotton blobs (now T84).
+- s386: the f444 door-step wedge is the ct spot's clipped lens shape (level matches the
+  reference step 143 vs 140; shape differs at 7x only); the f435/f454 skirt is a shade thinner/
+  harder-edged than the reference's soft band; the f454 gate is OFF so its skirt is the raised
+  bank's band, not the decal profile.
+- s385: none new beyond the open tasks (the ring skirt profile is in and gated correctly now).
+- s384: (superseded - the wrapper is live and gated).
+- s383: cotton blobs at the house wall corners are T84.
 - s382: S16 f531 right post + gold ball peek at the frame edge (worst cell 22.2 at x680 y760)
   where the original's posts sit just outside; S14 tree band at the top 476-481 (fix C accept);
   the S12/S13 house cream walls + white lattice roof (T82); S12 merged tree-shade region;
