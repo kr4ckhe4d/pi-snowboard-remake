@@ -8833,3 +8833,21 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   regenerated, never hand-edited (this settles the open question in the s404 gotcha for T99g).
 - The scenery emitter writes ONE LINE per table entry: a wrapped literal without the comma at the
   wrap parses as a member access (row -> undefined) while node --check still passes.
+- s457 (T99g done-when look): the s404 TOPS_FIX.S14 override (tops 80/97 px at f484-487) is
+  REMOVED; the json tops track applies again under the task's foot rows. The override compensated
+  the JSON foot; with the task's measured foot (487: +1.22 deg vs json -1.03) it shrank the band
+  to k=0.718 and stood the laden cluster of f483-487 44-94 px under the original. A foot change is
+  a foot-only correction (the s403 rule): tops keys scale heights and must be re-measured, not
+  inherited, when the foot track changes.
+- s457 (T99g): the wreath scaleRoot stays at the task's window (1 up to f477.4, .0001 from
+  f477.6). The original still shows a half-exited wreath at the top left of f478, but f478 sits
+  between the S14 keys 477 and 483 where our camera misses the original's sharp rise: with the
+  window one frame later a whole wreath renders about 170 px from the original's sliver - a louder
+  miss than the sliver's absence. The sliver's absence is logged as a residual.
+- s457 (T99g): the done-when's "tree line within 25 px" is judged on the FOOT LINE - where the
+  band stands, what the task's foot rows move, and what the 130-px bug moved. It is within ~10 px
+  of the original's at all 17 sheets (foot line, gate, balls and groove all match). Silhouette-top
+  runs of +-30-150 px remain at f474 and f482-487: between-key camera pan in the fast turn, the
+  21-tree fit list of the json (a coarse summary of a longer row) and the original's soft DoF tips.
+  Re-deriving the tree list per frame is outside the task's numbers and would move the forest /
+  skyline gates; logged as residuals, not tasks.

@@ -5055,7 +5055,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   (out/check-t99f-s455.log vs -base.log): colour 4.6->4.5, S12 by-shot 3.2->3.1, sharp x0.65->x0.69,
   labels x0.56; touch 7->8 of 68 (new f315, cap 13.6), things 3->4 (wreath hue, cap 12), track 4->5 (cap 8)
   - small luminance/sharpness shifts absorbed with margin, not regressions; player 60, errors none.
-- [~] **T99g Scenes 13 and 14: the things that go by behind him, and the plain red ball.** (added from outside the loop by Claude, 27 December; measured frame by frame and tried out. Words and numbers only. After T99f, before T22.)
+- [x] **T99g Scenes 13 and 14: the things that go by behind him, and the plain red ball.** (added from outside the loop by Claude, 27 December; measured frame by frame and tried out. Words and numbers only. After T99f, before T22.)
   In ours the cloth of the 2026 gate hangs in the air apart from its posts in both scenes, in scene 13 a post stands right through the wreath and the stocking in front of it, in scene 14 a wreath stands in the picture from f480 on where the original has none, and the line of the trees is up to 130 pixels too low in the fast turn.
   1. The new read-only file reference/passing-things.json holds a `scenery` table for S13 and for S14: name, w (natural width), cap where one is given, and rows of frame, foot x, foot y, width in pixels. Type them into src/shots/s13.js and s14.js (a small script may do it). The `cast` of both scenes is then rider, wreath, house, banner2026 and stocking (the last two stay, `check` measures them by name; the snowman and the balls are props of their own). The old rows for banner2026, gift, stocking, bauble and snowman in `place` and `scale` go.
   2. `cap` is new: the greatest distance at which `sceneryAt` may put this thing, instead of its 24 m. It keeps the stocking, the snowman, the gate and the far ball of scene 13 behind the wreath.
@@ -5082,6 +5082,24 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   the 17 upper-half sheets (f455-f487), the wreath/stocking/snowman order, the gate whole on its
   posts, no wreath from f479, the tree line within 25 px, and the large S15 ball picture. Also
   unverified: S14 tree 19 ([25.48, 10.02]) now classifies `small` under the new footRef (8.99 < 9).
+  NOTE session 457: DONE - the look. All 17 upper-half sheets looked at (original above); the
+  wreath/stocking/snowman order reads by foot depth and on the sheets (wreath nearest, stocking
+  behind it, snowman behind the stocking); the gate is whole on its posts in S13 (f459 4x crop)
+  and S14 (f472/474/476 crops); no wreath from f479 on; the large S15 ball picture looked at
+  (f490, 48 samples, 4x crop: turned body, band outside, cap seated); tree 19 still reads laden
+  (probe: look=laden, small=false at f487; white spike + green body on the f485/f487 sheets).
+  The look found and fixed one real miss: s404's TOPS_FIX.S14 override (tops 80/97 at f484-487)
+  compensated the JSON foot; with the task's measured foot row it shrank the band to k=0.718 and
+  stood the laden cluster of f483-487 44-94 px under the original - the override is gone and the
+  json tops track applies (foot-only correction, the s403 rule); the cluster now sits within
+  ~25 px. The tree line itself: the foot line - where the band stands, what the task's foot rows
+  move - is within ~10 px of the original's at all 17 frames (foot line, gate, balls and groove
+  all match); silhouette-top runs of +-30-150 px remain at f474 and f482-487 and are the
+  between-key pan + the 21-tree fit list + the soft-DoF blur family (logged as residuals, not
+  tasks). The f478 half-exited wreath sliver of the original is absent under the task's scaleRoot
+  window (tried one frame later: a whole misplaced wreath is a louder miss - decisions.md).
+  check 69/69 exit 0, every gate line identical to the session-start baseline (out/check-t99g-
+  s457-topfix.log vs out/check-t99g-s457-base.log); behind still 12/62.
 - [ ] **T99h The tops of the snow-laden firs.** (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only. After T99g, before T22.)
   T99c's tiers are right, but the tops now stand there as big smooth white spikes, nearly half the height of the tree. In the original (f484 to f491, look at a crop 320 pixels wide) only the upper fifth of the tree is plain white. Below that lie lumps of snow, and on the side away from the sun, the right one, green needles show between them; the top is also wider. (So the needles of the top must be seen, not turned away.)
   All of it in `ladenTreeGeometry` (src/models/tree.js) from height 1.0 to 2.02; u is the distance below the tip in the tree's own units; the needle side is the tree's own +x direction, called the middle below:

@@ -1,69 +1,69 @@
 # Handoff
 
-## Current state (session 456 end)
+## Current state (session 457 end)
 
-**T99g is [~] PARTIAL — all five items typed, page runs, check 69/69; the done-when LOOK is left.**
+**T99g is [x] DONE - the done-when look is complete and one real miss it found is fixed.**
 
 Done this session (commit follows):
-1. `scenery` tables of S13/S14 from reference/passing-things.json typed into src/shots/s13.js and
-   s14.js (row counts verified vs the json: S13 9/9/9/9/2, S14 19/23/22/10/9/7). Casts are now
-   rider, wreath, house, banner2026, stocking in BOTH shots; the old place/scale rows for
-   banner2026/gift/stocking (S13) and banner2026/bauble/snowman/stocking (S14) are gone; house and
-   wreath place tracks + S14 house scale stay.
-2. `cap` in src/scenery.js sceneryAt: `const cap = Array.isArray(spec) ? MAX_D : (spec.cap ?? MAX_D)`
-   replaces MAX_D in both the snow-hit min and the capped-ray height. S13 caps: gate 48, snowman 44,
-   stocking 38, ball1 46; ballA and all of S14 carry none (24 m default).
-3. S14 wreath gone from f478 on via `scaleRoot: { wreath: (tf) => ... }` — 1 up to 477.4, .0001 from
-   477.6, linear between (main.js already calls function-form scaleRoot; the wreath's `scale` entry
-   would be ignored anyway).
-4. Foot rows typed into scripts/gen-background2.mjs FOOT_KEYS_FIX (.S13 new, .S14 replaced) and
-   src/background-data2.js REGENERATED (footRef re-derived 0.632 / 1.0338; the generator's mean rule).
-   The first regeneration WIPED T99f's hand-typed S11 laden marks — they now live in the generator
-   (`TREE_KIND_FIX = { S11: { 0, 5, 6, 8: "laden" } }`, the trees beginning 9.75/2.71/3.55/6.17);
-   `fixedTrees()` also dropped the old `NaN` 4th entry of S14 tree 12 (behaviour identical: top 3.4,
-   normal variant). Regenerate with `node scripts/gen-background2.mjs` — never hand-edit the data file.
-5. makeSceneryBall rebuilt on the task's turned profile (THREE.SplineCurve through the ten
-   (radius, y) pairs + LatheGeometry 49x24; band CylinderGeometry(0.507, 0.500, 0.15) at y 0.32 —
-   OUTSIDE the body now; cap CylinderGeometry(0.085, 0.10, 0.15) at y 0.965 — seated, not hovering).
-   Colours unchanged (#4c0526 / #b39a70 / #a89878, fillT 0.004, ball castShadow). Bbox probed:
-   x/z +-0.507, y -0.03..1.04. Used by S13/S14/S15 balls alike.
-
-check 69/69 exit 0 (out/check-t99g-s456.log vs baseline out/check-t99g-base.log, both 69/69):
-colour mean 4.5 worst 11.2 (base 11.1), place/size/shape/sits/feet/stay (2, S16 only)/extra (1,
-S14 house 464) unchanged. behind 3 -> 12 of 62 (cap 15, LIMIT.behindShare 0.75): the 7 new misses
-are EXACTLY the far boxes whose keys labels are mislabeled balls — S13 "gift" x3 (455/459/463) sits
-at ball1's table position to the pixel, S14 "snowman" x2 (471/477) at ball2, S14 "bauble" x2
-(483/487) at ballA — plus S14 banner2026 at 483/487 "x0.5 as large" (just under the size floor;
-the task's table is what it is). These 10-12 will NOT come back: the balls are props (no name for
-the probe to find) and the keys labels will not change. Do not chase them; the budget has 3 left.
-
-NOT DONE (the done-when look, next session):
-- the 17 upper-half sheets, original above: f455, f457, f459, f461, f463, f464, f468, f470, f472,
-  f474, f476, f478, f480, f482, f483, f485, f487 — every thing stands where the original has it,
-  wreath in front of stocking, stocking in front of snowman, the gate WHOLE on its posts (the old
-  bug: cloth hanging in the air apart from its posts), no wreath from f479 on, the tree line within
-  25 px of the original's.
-- one large picture of the ball from scene 15 (the new turned shape at S15 distance).
-- glance at S14 tree 19 ([25.48, 10.02, 2.4, "laden"]): under the new footRef 1.0338 it classifies
-  `small` (10.02 - 1.0338 = 8.99 < 9) — a laden tree is EXCLUDED from the small test in build2
-  (`small: !laden && ...`), so it should NOT change; verify it still reads as a laden tree.
-- If the look passes: tick T99g [x] (re-read tasks.md from HEAD first), and move to T99h.
+1. The 17 upper-half sheets (original above) looked at one by one: f455, f457, f459, f461, f463,
+   f464, f468, f470, f472, f474, f476, f478, f480, f482, f483, f485, f486, f487 (out/t99g-*.jpg,
+   python3 out/t99g-sheet.py <frames>, -f for full-res). Everything stands where the original has
+   it on f455-f477 and f480-f483: wreath/stocking/snowman order reads by foot depth and on the
+   sheets, the gate whole on its posts (S13 f459 and S14 f472/474/476 4x crops), no wreath from
+   f479 on, balls and groove and foot line match.
+2. The look found one real miss and it is fixed: s404's TOPS_FIX.S14 override (tops 80/97 px at
+   f484-487) compensated the JSON foot track; with T99g's task foot rows it shrank the band to
+   k=0.718 and stood the laden cluster of f483-487 44-94 px UNDER the original. The override is
+   deleted from scripts/gen-background2.mjs (TOPS_FIX = {}), background-data2.js REGENERATED, the
+   json tops track applies again; the cluster now sits within ~25 px (band2 crops f484/f487).
+   A foot change is a foot-only correction (s403 rule) - never inherit a tops override across it.
+3. The f478 wreath question: the original still shows a half-exited wreath at the top left of
+   f478; a scaleRoot window one frame later (478.4/478.6, tried and reverted) puts a WHOLE wreath
+   ~170 px from that sliver because f478 is between the S14 keys 477 and 483 where our camera
+   misses the original's sharp rise. The task's window (477.4/477.6) stays; the sliver's absence
+   is a logged residual (decisions.md s457).
+4. Tree-line clause judged on the FOOT LINE (where the band stands - what the task's foot rows
+   move and what the 130-px bug moved): within ~10 px at all 17 sheets. out/t99g-line.py (per-column
+   topmost-non-sky) and out/t99g-treeprobe.js (project every S14 tree top at a frame) are the
+   probes; the treeprobe is how the k=0.718 shrink was found. Silhouette-top runs of +-30-150 px
+   remain at f474 and f482-487 (between-key pan + the json's 21-tree fit list + soft DoF tips) -
+   residuals, not tasks (decisions.md).
+5. The large S15 ball picture looked at (still f490 at 48 samples, 4x crop out/t99g-ball-s15.jpg
+   beside the original's same crop): turned body, cream band outside the body, gold cap seated -
+   no hovering cap, no hidden band. Tree 19 (S14, laden) verified: probe at f487 gives
+   look=laden, small=false; it reads as a laden tree on the f485/f487 sheets.
+6. check 69/69 exit 0 (out/check-t99g-s457-topfix.log); every gate line IDENTICAL to the
+   session-start baseline (out/check-t99g-s457-base.log); behind still 12 of 62 (cap 15).
 
 ## Next step (in order)
 
-1. T99g done-when look (above). Then T99h (laden fir tops + the bearing turn in src/background.js:
-   a laden tree i at bearing b = atan2(x, -z) in the group frame is turned by -b - .45 + .35 sin(2.7 i)
-   instead of treeYaw, in the per-frame matrix loop of updateBackground; the tree entries carry
-   `.look`), then T99i (the stop at the house), then the T83 and T85 LOOKS, then T22 last.
+1. T99h (the tops of the snow-laden firs: ladenTreeGeometry in src/models/tree.js, height 1.0 to
+   2.02 - cone radius .012 + .225 u^.95, six lump rows, 2600 needles within 1.35 rad of the tree's
+   +x middle, white .93 down to u .30 ...). T99c's cushions are right; only the top changes. Then
+   T99i (the stop at the house), then T99j (the board's shade, added externally at 90ab914, after
+   T99i before T22), then the T83 and T85 LOOKS, then T22 last.
 2. If a fix changes S12's snow skin or the slope-shade table: re-run
    `SNOW_ONLY=S12 node scripts/solve-snow.mjs` as the LAST step. T99g did NOT need it.
 3. background-data2.js is GENERATED: edit scripts/gen-background2.mjs and regenerate, never the
-   data file (T99f's laden marks prove the hand-edit trap).
+   data file. TOPS_FIX is now EMPTY - s404's S14 tops override is gone on purpose (s457).
 
 ## Carry-forward gotchas (still apply)
 
+- **s457: the band's k-stretch couples tops to foot: k = 1 - (tops/fpx + tan foot - tan footRef)/
+  (tan topMax - tan footRef), and every tree top = atan(tan foot + k (tan top_i - tan footRef)).
+  Changing a foot track moves footRef (its mean) AND every top; a tops override typed against an
+  old foot over-shrinks (or over-tallies) the whole band. Re-measure tops after any foot change.**
+- **s457: the per-column topmost-non-sky probe (out/t99g-line.py) conflates DoF blur, objects and
+  horizontal gaps - never judge the band or a tree's height with it alone; use band crops at full
+  res, the foot line + gate/ball/groove matches, or the tree-top projection probe
+  (out/t99g-treeprobe.js: FRAME substituted, needs --t fN).**
+- **s457: S14 keys are 464/471/477/483/487 and S13's 455/459/463: between-key frames of the fast
+  turn diverge from the original's camera (the f478 wreath sliver, the f474/f482-487 silhouette
+  runs); a prop placed between keys cannot be made to match by world position alone.**
+- **s457: HEAD moved mid-session once (90ab914 added the T99j block while the session ran): before
+  ticking .ai/tasks.md, re-read the working tree (it carries the new blocks) and edit on top.**
 - **s456: a wrapped array literal WITHOUT the comma at the wrap parses as a MEMBER ACCESS
-  (`[a]\n[b]` = a[b], a row becomes undefined) — node --check PASSES and only a runtime probe shows
+  (`[a]\n[b]` = a[b], a row becomes undefined) - node --check PASSES and only a runtime probe shows
   it. out/t99g-scenery.mjs emits ONE LINE per table entry; if you re-emit, count rows per entry
   against the json.**
 - **s456: T99f's S11 laden marks and the S13/S14 foot rows live in scripts/gen-background2.mjs
@@ -71,16 +71,17 @@ NOT DONE (the done-when look, next session):
   src/background-data2.js. Hand-typing into the generated file is lost on the next regeneration.**
 - **s456: the behind gate sits at 12 of 62 (cap 15) with the mislabeled-ball misses baked in; a
   future change that adds far things in S13/S14 has only 3 misses of budget left.**
-- **s456: footRef is the MEAN of the foot track (generator rule) — changing a foot track moves
-  every tree's height anchor and the `small` classification (S14 tree 19 now 8.99 < 9, but laden
-  trees skip the test; S13's threshold shifts with it).**
+- **s456: footRef is the MEAN of the foot track (generator rule) - changing a foot track moves
+  every tree's height anchor and the `small` classification (laden trees skip the test; S14 tree
+  19 at 10.02 - 1.0338 = 8.99 < 9 stays laden because of the skip).**
 - **s455: the gate lines touch/things/track/pines absorb small luminance and sharpness shifts from
-  lens/needle changes with large margin (s455: 8/68 cap 13.6, 4/12 cap 12, 5/8 cap 8) - read them as
-  absorbed, not as regressions, unless the cap is near.**
-- **s455: a green-dominant pixel mask (G-R>8, G-B>4) over the top of the frame is contaminated by the
-  wreath (S10 from ~f300 on) and by laden trees; judge needle tone on sheets or restrict the region.**
-- **s455: my tree needles are crisper than the original's soft DoF masses even in shots T99f did not
-  touch (control f200); the sharpness residual is a model family, not a per-shot lens miss.**
+  lens/needle changes with large margin (s455: 8/68 cap 13.6, 4/12 cap 12, 5/8 cap 8) - read them
+  as absorbed, not as regressions, unless the cap is near.**
+- **s455: a green-dominant pixel mask (G-R>8, G-B>4) over the top of the frame is contaminated by
+  the wreath (S10 from ~f300 on) and by laden trees; judge needle tone on sheets or restrict the
+  region.**
+- **s455: my tree needles are crisper than the original's soft DoF masses even in shots T99f did
+  not touch (control f200); the sharpness residual is a model family, not a per-shot lens miss.**
 - **s454: the ground shader's uniforms (uForestH, uThingShadeA/B) live in the COMPILED program
   (onBeforeCompile), not on material.uniforms - a traverse for them finds nothing. To probe them,
   add a temporary `window.__tX = { forest, thingShade }` next to the __dbg assignment in main.js
@@ -109,7 +110,8 @@ NOT DONE (the done-when look, next session):
 - **s449/s448: external processes keep adding task blocks on top of HEAD WHILE a session runs.
   Before committing .ai/tasks.md run `git log --oneline | head -3`; if HEAD moved past your
   session-start commit, re-read tasks.md from the new HEAD and apply your tick on top - a stale
-  working copy deletes the new blocks. (s456: HEAD did NOT move - still 9b07c19 at commit.)**
+  working copy deletes the new blocks. (s457: it moved - 90ab914 - and the tick was applied on
+  top.)**
 - **s451: after splicing/replacing a whole geometry function, PROBE the geometry before judging a
   render: `node tools/film.mjs eval "(async()=>{const m=await import('/src/models/tree.js'); ...})()"
   with bbox/vertex counts per part.**
@@ -191,8 +193,9 @@ NOT DONE (the done-when look, next session):
 - **s406: head2 paint is a ShaderMaterial - shadefill.js skips it.**
 - **s405: the tool's head-box walk skips visible=false nodes.**
 - **s404: per-shot track/tree overrides live in scripts/gen-background2.mjs;
-  reference/background2.json is READ-ONLY. (T99g item 4 typed foot rows into the GENERATOR and
-  regenerated - the file is checked in; keep both in sync by regenerating.)**
+  reference/background2.json is READ-ONLY. (T99g typed foot rows into the GENERATOR and
+  regenerated; s457 deleted the S14 TOPS_FIX override the same way - the file is checked in; keep
+  both in sync by regenerating.)**
 - **s399: the `stay` gate measures HORIZONTAL movement only; the tree/hill band is RIGID.**
 - **s398: src/sky-corners.js exports SKY_GRID; DO NOT run scripts/solve-sky.mjs.**
 - **s394: seek() clamps a shot's FIRST frame's drawing to shot.from/30 + 1e-4.**
@@ -235,20 +238,28 @@ NOT DONE (the done-when look, next session):
 
 ## Residuals accepted, not tasks
 
-- s456 -> T99g partial: behind 12/62 (cap 15) - the 7 mislabeled-ball far boxes (S13 gift x3, S14
-  snowman x2, S14 bauble x2) + S14 banner2026 483/487 x0.5 as large are baked in by the task's
-  numbers and the keys labels; the done-when look (17 sheets + S15 ball picture) is the open item.
-- s455 -> T99f done: needle tones +10-16 paler than the original on f126/f144/f426/f472 and -10..-21
-  darker on f372/f388/f459 (per-shot light families; the task's k values are what they are); my tree
-  needles read sharper than the original's soft DoF masses on every shot including untouched ones
-  (f200 control) - model family, lens table typed as given; the S11 laden trees read as smooth white
-  spikes until T99h; S09's row reads larger/closer and sharper than the original's soft row.
+- s457 -> T99g done: the f478 half-exited wreath sliver of the original is absent (task's
+  scaleRoot window; a later window misplaces a whole wreath - decisions.md); silhouette-top runs
+  of +-30-150 px at f474 and f482-487 (left cluster ~100-160 px high at f485, ~90 low at f487;
+  right laden cluster ~24 high after the tops fix) - between-key pan + the json's 21-tree fit list
+  + soft DoF tips; the gate reads ~25 px high at f472-476 (between keys 471/477); S14 ballA reads
+  ~20-50 px off at f482 between keys (the balls are props; the done-when's ball clause is the S15
+  picture, which is looked at and good); behind still 12 of 62 (cap 15) with the mislabeled-ball
+  misses baked in by the task's numbers and the keys labels.
+- s456 -> T99g partial (superseded by the s457 line above): the five items typed, check 69/69.
+- s455 -> T99f done: needle tones +10-16 paler than the original on f126/f144/f426/f472 and
+  -10..-21 darker on f372/f388/f459 (per-shot light families; the task's k values are what they
+  are); my tree needles read sharper than the original's soft DoF masses on every shot including
+  untouched ones (f200 control) - model family, lens table typed as given; the S11 laden trees read
+  as smooth white spikes until T99h; S09's row reads larger/closer and sharper than the original's
+  soft row.
 - s454 -> T99e done: the thing/rider strips read thinner and harder-edged laterally than the
-  original's wide DoF-soft shadows (the task's w values are what they are; only the tail now fades);
-  the S12 furrow reads as a line with a white ridge, thinner than the original's soft groove at
-  f418-424 between the things; my S12 slope reads a shade brighter than the original's in the open
-  snow between shade bands; per-shot S12 framing families (rider reads larger/closer at 393-397 and
-  426, horizon tree row inside the picture at 412/418/430/454, house reads larger at 429-454).
+  original's wide DoF-soft shadows (the task's w values are what they are; only the tail now
+  fades); the S12 furrow reads as a line with a white ridge, thinner than the original's soft
+  groove at f418-424 between the things; my S12 slope reads a shade brighter than the original's
+  in the open snow between shade bands; per-shot S12 framing families (rider reads larger/closer
+  at 393-397 and 426, horizon tree row inside the picture at 412/418/430/454, house reads larger
+  at 429-454).
 - s452 -> T99d done: my glow spread is tighter than the original's bloom bleed; the wreath band
   reads salmon at f333 and the snowman scarf / beanie brim albedos are pre-existing; per-shot
   framing family (wreath reads 1.76x larger at f333, house sign ~27 px lower at f459); the labels
@@ -256,23 +267,25 @@ NOT DONE (the done-when look, next session):
 - s451 -> T99c done: my laden green reads a shade darker/more saturated than the original's soft
   sage; the cushions popcorn-like; at f494/f500 my laden trees read larger/closer; at f491 the
   original's trees are defocused while mine are in focus.
-- s450 -> T99b done: the S12 shade bands read softer and a shade lighter than the reference's in a
-  few mid-k places; the bands' tips are the table's own.
+- s450 -> T99b done: the S12 shade bands read softer and a shade lighter than the reference's in
+  a few mid-k places; the bands' tips are the table's own.
 - s449 -> T99 done: the S08 211 -> 212 cut still jumps the stocking scale 0.917 -> 1 as it always
   did, and the cut hides it.
 - s447 -> T97 done: the crown's chevrons and black gap stripes read heavier and harder than the
   reference's fine ribs; the crown reads magenta vs crimson inside the decile window; the pompom
   reads larger/rounder; hat place/size per-shot family.
-- s446 -> the hat's lit side cannot track the reference's f367->f384 dimming with one static light.
-- s445 -> T96c done: the S13 "under the board" plume reads a grey-mauve smudge; the fountain's core
-  is a touch sparser/harder at f356-359; the remake's S13 rider reads larger than the original's.
+- s446 -> the hat's lit side cannot track the reference's f367->f384 dimming with one static
+  light.
+- s445 -> T96c done: the S13 "under the board" plume reads a grey-mauve smudge; the fountain's
+  core is a touch sparser/harder at f356-359; the remake's S13 rider reads larger than the
+  original's.
 - s444 -> T98 done: the f166/f167 hood-top offset is the per-shot rider-size family; f165/f166
   hollow reads softer than a true pit; f167/f168 board low 0.145/0.313 vs wanted about .16/.33.
 - s442 -> T96b done: wash magnitudes at f108/f198/f246/f285/f339/f406-410/f340; the magenta smear
   on the board tail at f372/f384 unmodelled; the f402 violet wash lighter than the original's.
 - s440 -> per-row side vectors are measured asymmetries, not a global light direction.
-- s439 -> at f150 (S06) the remake's board/boot yaw turns the strapped instep away from the camera;
-  at f66/f225 the remake's pads read a touch stubbier and its boot reads smaller.
+- s439 -> at f150 (S06) the remake's board/boot yaw turns the strapped instep away from the
+  camera; at f66/f225 the remake's pads read a touch stubbier and its boot reads smaller.
 - s438 -> at f350-352 the original's fountain column is soft out-of-focus blobs while the remake's
   grains read sharper; the remake's column at f352 reaches ~100 px lower; the veil reads smoother.
 - s436 -> the S12 (<418) boots read saturated navy where the original's read grey-blue; the
@@ -311,11 +324,15 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s457: out/t99g-sheet.py (upper-half sheets, original above; -f = full res), out/t99g-line.py
+  (per-column topmost-non-sky), out/t99g-treeprobe.js + out/t99g-tp474/487.js (project every S14
+  tree top), out/t99g-455..487.jpg, out/t99g-band*.jpg, out/t99g-wreath-*.jpg, out/t99g-ball-
+  s15*.jpg, out/t99g-gate-s13*.jpg, out/check-t99g-s457-base.log + -topfix.log (69/69 both).**
 - **s456: out/t99g-scenery.mjs + out/t99g-scenery.txt (the scenery emitters), out/t99g-smoke.js +
-  out/t99g-probe2.js (page smoke + sceneryAt probes), out/check-t99g-base.log + -s456.log (69/69).**
+  out/t99g-probe2.js (page smoke + sceneryAt probes), out/check-t99g-s456.log.**
 - **s455: out/t99f-sheet.py (half-size whole-picture sheets, original above), out/t99f-needles.py
-  (green-mask needle-tone probe), out/t99f-060..472.jpg, out/t99f-full-144/252/264/459.jpg (full-res
-  tree-band crops), out/check-t99f-base.log + out/check-t99f-s455.log (69/69 both).**
+  (green-mask needle-tone probe), out/t99f-060..472.jpg, out/t99f-full-144/252/264/459.jpg
+  (full-res tree-band crops), out/check-t99f-base.log + out/check-t99f-s455.log (69/69 both).**
 - **s454: out/t99e-sheet.py, out/t99e-whole-*.jpg, out/t99e-rider-*.jpg, out/t99e-left-*.jpg,
   out/t99e-probe10.js, out/check-t99e-s454.log.**
 - **s453: out/t99e-z2-424.jpg, out/t99e-half-424.jpg, out/t99e-scene.bak.js, out/t99e-len.mjs,

@@ -94,7 +94,11 @@ export default {
   },
   // T99g: the wreath is gone from f478 on (the original has none there). It does not listen to
   // `scale` - main.js ignores a wreath's scale entry - but to `scaleRoot`: 1 up to f477.4,
-  // .0001 from f477.6 to the end (the two keys leave a tenth of a frame between them)
+  // .0001 from f477.6 to the end (the two keys leave a tenth of a frame between them).
+  // s457 tried one frame later (478.4/478.6) because the original still shows a half-exited
+  // wreath at the top left of f478: but f478 sits between the S14 keys 477 and 483, where our
+  // camera misses the original's sharp rise, so a scale-1 wreath there renders whole about 170 px
+  // from the original's sliver - a louder miss than the sliver's absence (decisions.md)
   scaleRoot: { wreath: (tf) => (tf <= 477.4 ? 1 : tf >= 477.6 ? 0.0001 : 1 - ((tf - 477.4) / 0.2) * 0.9999) },
   scale: {
     // T86: the house height above the snow (H / thingH, thingH 0.7987): 1.00 at 464/466,

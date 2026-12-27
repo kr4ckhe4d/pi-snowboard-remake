@@ -90,9 +90,12 @@ FOOT_KEYS_FIX.S13 = [[455, 0.99], [457, 0.62], [459, 0.35], [461, 0.58], [463, 0
 FOOT_KEYS_FIX.S14 = [[464, -0.56], [466, -1.38], [467, -1.12], [468, -0.15], [469, 0.9], [470, 1.3],
   [471, 1.53], [472, 2.25], [473, 2.67], [474, 2.09], [475, 1.11], [476, 0.35], [477, 0.56],
   [478, 2.37], [480, 4.7], [482, 2.1], [483, 0.86], [484, 0.3], [485, -0.04], [486, 0.65], [487, 1.22]];
-const TOPS_FIX = {
-  S14: [[464, 60], [466, 60], [471, 5], [481, 0], [484, 80], [487, 97]],
-};
+// s404 re-typed S14's tops to compensate ITS foot (json's, up to 2.25 deg below the task's at
+// f487). T99g replaced the foot with the task's measured row - a foot-only correction, the s403
+// rule - so the s404 tops keys now over-shrink the band (k 0.718 at f487: the laden cluster of
+// f483-487 stood 44-94 px under the original's). The json tops track applies again; verified on
+// the f483-487 bands (out/t99g-band-*.jpg) and by the tree-top probe (out/t99g-treeprobe.js).
+const TOPS_FIX = {};
 const TREE_TOP_FIX = { S14: { 12: 3.4 } };
 // T99g: T99f typed the four snow-laden firs of S11 (the trees that begin 9.75 / 2.71 / 3.55 /
 // 6.17) into the GENERATED file by hand; regenerating for T99g wiped them. They live here now so
