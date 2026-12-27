@@ -113,6 +113,12 @@ export function buildScene() {
     patchB: { value: Array.from({ length: 17 }, () => new THREE.Vector4(0, 0, 0, 0)) },
     // T42: the powder's blue shade on the hill snow, 0 outside S12
     powderShade: { value: 0 },
+    // T78 PART 1: the snow's skin - six sizes of soft round mottles (main.js writes the shot's
+    // K and the six strengths; S01, S02, S12, S16 and S17 keep the old grain, lumps and
+    // normal map and carry skinOn 0)
+    skinOn: { value: 0 },
+    skinK: { value: 0.3 },
+    skinA: { value: [0, 0, 0, 0, 0, 0] },
   };
   // T18a step 7: the far haze - trees and hills only (their materials carry userData.fogKeep;
   // main.js turns fog off on everything else once, at init)
@@ -236,6 +242,10 @@ export function buildScene() {
     sh.uniforms.uForestOn = forest.on;
     sh.uniforms.uForestEW = forest.ew;
     sh.uniforms.uPowderShade = snowFx.powderShade;
+    // T78 PART 1: the skin's handles
+    sh.uniforms.uSkinOn = snowFx.skinOn;
+    sh.uniforms.uSkinK = snowFx.skinK;
+    sh.uniforms.uSkinA = { value: snowFx.skinA.value };
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nvarying vec4 vClip;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos = (modelMatrix * vec4(position, 1.0)).xyz;")
@@ -280,6 +290,9 @@ uniform mat3 uForestH;
 uniform float uForestOn;
 uniform float uPowderShade;
 uniform vec2 uForestEW[56];
+uniform float uSkinOn;
+uniform float uSkinK;
+uniform float uSkinA[6];
 float h21(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -342,9 +355,36 @@ float ghash(vec2 c) {
             + (vnoise(vWPos.xz * 11.0) - 0.5) * 0.08 * (1.0 - smoothstep(10.0, 40.0, d))
             + (vnoise(vWPos.xz * 3.1) - 0.5) * 0.06 * (1.0 - smoothstep(18.0, 60.0, d));
     // T53 s292: on the closing map the close snow read as sugar dots at f528 while the original's
-    // map snow is smooth with soft bumps; the grain fades out with the map's bump amount
-    g *= 1.0 - 0.65 * uBumpAmt;
+    // map snow is smooth with soft bumps; the grain fades out with the map's bump amount.
+    // T78 PART 1: the skin shots switch the grain off (it is the streaks and the net)
+    g *= (1.0 - uSkinOn) * (1.0 - 0.65 * uBumpAmt);
     diffuseColor.rgb *= 1.0 + g;
+  }
+  // T78 PART 1: the snow's skin - soft round mottles of six sizes, lit from the left. A pattern
+  // that is round on the ground is seen flat from the side, so it is squeezed in depth in the
+  // picture; the place on the snow is taken as Q = (x, K z) with the shot's own K, so a mottle
+  // looks as high as it is wide. Six sizes j: f = 5 x 2.05^j cells per metre; Q turned by
+  // .7 + 1.9 j radians, x f, + 37.3 j is q; the light and dark are the slope of value noise
+  // towards the light, e += A_j x v x (noise(q + d) - noise(q - d)) with d a quarter of a cell
+  // in (-.86, .5) turned by the same angle; v fades a size out where its cells get too small in
+  // the picture, px = 1758 x the camera's height / (K x f x distance squared). The snow's colour
+  // x (1 + e x (1 1 .93)) above 0, x (1 + e x (1.06 1 .84)) below
+  if (uSkinOn > 0.5) {
+    float dcam = length(cameraPosition - vWPos);
+    vec2 Q = vec2(vWPos.x, uSkinK * vWPos.z);
+    float e = 0.0;
+    for (int j = 0; j < 6; j++) {
+      float fj = 5.0 * pow(2.05, float(j));
+      float ang = 0.7 + 1.9 * float(j);
+      float c = cos(ang), s = sin(ang);
+      vec2 q = vec2(Q.x * c - Q.y * s, Q.x * s + Q.y * c) * fj + 37.3 * float(j);
+      vec2 d = vec2(-0.86451, 0.50262);
+      d = vec2(d.x * c - d.y * s, d.x * s + d.y * c) * 0.25;
+      float px = 1758.0 * cameraPosition.y / (uSkinK * fj * dcam * dcam);
+      float v = smoothstep(1.5, 3.5, px);
+      e += uSkinA[j] * v * (vnoise(q + d) - vnoise(q - d));
+    }
+    diffuseColor.rgb *= e > 0.0 ? 1.0 + e * vec3(1.0, 1.0, 0.93) : 1.0 + e * vec3(1.06, 1.0, 0.84);
   }
   // T18e: the map snow is not flat - soft bumps brighter on the side of the sun (x (0.7 0.7 0.62))
   // and darker on the other (x (1.25 1.15 0.85)), plus a faint wave of 0.03 over all (wavelengths
@@ -527,7 +567,8 @@ float ghash(vec2 c) {
   // low sun becomes dark blue). The point (x, 0.62 z), shifted by 0.05 x noise of 9.1 per metre,
   // then slopes of value noise in the direction (-0.86, 0.5) at four sizes, each faded out with
   // the distance from the camera; the sum x the shot's strength, at most +-0.35
-  if (uLump > 0.0) {
+  // T78 PART 1: the skin shots switch the lumps off too (the old uLump bandSlope)
+  if (uLump > 0.0 && uSkinOn < 0.5) {
     vec2 P = vec2(vWPos.x, 0.62 * vWPos.z);
     P += 0.1 * (vec2(vnoise(P * 9.1), vnoise(P * 9.1 + vec2(31.7, 11.3))) - 0.5);
     float dcam = length(cameraPosition - vWPos);

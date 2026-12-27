@@ -7002,3 +7002,29 @@ original's sun-lit ball, colour gate 7.1 passes.
 - s372: the S15 keys cloth dots sample our wide silver strap torus, not the upper (the original's
   straps are thinner), so the per-shot S15 keys-dot median is meaningless - use blue-filter or
   hand-placed dots on blue for S15.
+
+## s373 (T78 PART 1+2 coded, PART 3 not run)
+
+- T78 PART 1 skin: implemented verbatim in src/scene.js (uSkinOn/uSkinK/uSkinA uniforms, six
+  sizes, Q=(x,K z), px fade 1758*camH/(K*f*d^2)); grain and uLump gated by uSkinOn;
+  normalScale set to 0 per shot in main.js applyLight (three.js copies material.normalScale
+  to uniforms every frame, verified in vendor build line ~14961, so no recompile).
+- T78 PART 2 ovals: T78_OVALS table + t78Ovals() in main.js, called at the END of applyShot
+  (board matrixWorld fresh from the riderOn block); overlap crossfade = linear over the overlap
+  span; b ovals lerp dx dz over the window and add the board's world x/z. Shots WITHOUT a table
+  keep their shade (the call is skipped, so S01/S02 s0102bg ovals and S15 shadeFrame survive).
+- S09 "all times the thing's size": DECIDED the offset, length and width scale by the thing's
+  mod.scale value (stocking 1, bell ~1.14); strength NOT scaled (a share, not a size). "to the
+  right of the foot" = world +x (S09 camera looks -z, so screen-right = +x), angle 0 (long axis
+  along x, the shade lies flat to the right). "only while it is seen" = mod.scale track > 0.01.
+- S09 "the ground takes no shadow from the sun": sun.shadow.intensity = 0 for S09 in applyLight
+  (no recompile, removes sun shadow everywhere in S09; S09 already had skyShadow 0).
+- Texture check after PART 1+2: snow-region texture std ratios original/remake f76 1.29, f258
+  1.12, f375 1.09, f108 0.74 - inside the snow gate's 0.4-2.5, so the skin's amplitude is fine
+  as typed; the f375 "too fine" read at 3x is the j=4/5 sizes at close range (v=1 there per the
+  task's own fade formula) - left as typed per "tried with exactly these numbers".
+- check after PART 1+2 (out/check-t78-p12.log): shade FAILS (4 of 15 shots: S04 S05 S07 S13) and
+  soft FAILS (15 of 90 frames) - the STALE picture-space field does not compensate the new
+  ovals' darkness. PART 3 (scripts/solve-snow.mjs refit) is exactly what pulls them back; not
+  run yet. Everything else passed at session start still passed in that run? NOT VERIFIED line
+  by line - only shade and soft grepped as FAIL; read out/check-t78-p12.log next session.

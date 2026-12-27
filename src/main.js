@@ -60,6 +60,24 @@ const { scene, sun, sky, hemi, fill, amb, ground, rim, contact, groundCut, setSh
 // tables); S16/S17 carry no field and no lumps until T38 gives the map its own light
 const LUMP = { S01: 1, S02: 0.8, S03: 1.1, S04: 0.8, S05: 0.5, S06: 1.1, S07: 0.7, S08: 1.1, S09: 0.3, S10: 1.2, S11: 1.6, S12: 0.6, S13: 0, S14: 0.5, S15: 1.3, S16: 0, S17: 0 };
 const GLINT = { S01: 0.05, S02: 0.05, S03: 0.06, S04: 0.03, S06: 0.12, S07: 0.06, S08: 0.10, S10: 0.03, S11: 0.2, S14: 0.02, S15: 0.15 };
+// T78 PART 1: the snow's skin - K squeezes the mottles back in depth (Q = (x, K z)) and the six
+// A are the strengths of the six sizes j = 0..5, coarse to fine (src/scene.js draws them).
+// S01, S02, S12, S16 and S17 keep the old grain, lumps and normal map; S10 swaps its strengths
+// at f301
+const SKIN = {
+  S03: { K: 0.29, A: [0.16, 0.12, 0.17, 0.17, 0.16, 0.17] },
+  S04: { K: 0.29, A: [0.12, 0.15, 0.10, 0.19, 0.26, 0.16] },
+  S05: { K: 0.21, A: [0.40, 0.31, 0.25, 0.07, 0.08, 0.17] },
+  S06: { K: 0.31, A: [0.17, 0.14, 0.20, 0.21, 0.30, 0.22] },
+  S07: { K: 0.30, A: [0.05, 0.07, 0.10, 0.12, 0.13, 0.08] },
+  S08: { K: 0.27, A: [0.05, 0.12, 0.19, 0.28, 0.35, 0.25] },
+  S09: { K: 0.40, A: [0.13, 0.10, 0.07, 0.14, 0.17, 0.06] },
+  S10: { K: 0.32, A: [0.35, 0.27, 0.25, 0.50, 0.49, 0.15], A2: [0.06, 0.05, 0.07, 0.21, 0.31, 0.13], swap: 301 },
+  S11: { K: 0.29, A: [0.46, 0.40, 0.36, 0.39, 0.38, 0.18] },
+  S13: { K: 0.36, A: [0.15, 0.16, 0.14, 0.12, 0.12, 0.16] },
+  S14: { K: 0.36, A: [0.02, 0.02, 0.03, 0.02, 0.01, 0.01] },
+  S15: { K: 0.33, A: [0.00, 0.00, 0.11, 0.19, 0.10, 0.08] },
+};
 // T37: one DataTexture per shot's colour field: width 6 (the control points across), height
 // 15 * keys (the rows down, one block of 15 per key), RGBA float, nearest. The data of
 // snow-field.js is key -> col(6) -> row(15) -> ch(3); the texture is row-major over (row, col)
@@ -290,11 +308,28 @@ function applyLight(mod, tf0 = 0) {
   if (moundMat) moundMat.color.copy(ground.material.color);
   // T37: the shadow strengths per shot - the brown stain of the jumps (f169, f512) is the sky
   // light's shadow where its blue is missing, so S01-S15 keep it at 0; S16/S17 keep 1 until T38
-  sun.shadow.intensity = tr(L.sunShadow, 0.5);
+  // T78 PART 2: S09's ground takes no shadow from the sun at all (the original's shade falls
+  // flat to the right there, ours would fall away from us); the shot's shade ovals replace it
+  sun.shadow.intensity = mod.id === "S09" ? 0 : tr(L.sunShadow, 0.5);
   sky.shadow.intensity = L.skyShadow ?? 1;
   // T37: the lumps and the glints of this shot
   snowFx.lump.value = LUMP[mod.id] ?? 0;
   snowFx.glint.value = GLINT[mod.id] ?? 0;
+  // T78 PART 1: the skin - the shot's K and six strengths go to the ground shader, and the
+  // normal map's lumps go off with the grain and the lumps (S01, S02, S12, S16, S17 keep them)
+  {
+    const sk = SKIN[mod.id];
+    if (sk) {
+      snowFx.skinOn.value = 1;
+      snowFx.skinK.value = sk.K;
+      const A = sk.A2 && tf0 >= sk.swap ? sk.A2 : sk.A;
+      for (let i = 0; i < 6; i++) snowFx.skinA.value[i] = A[i];
+      ground.material.normalScale.set(0, 0);
+    } else {
+      snowFx.skinOn.value = 0;
+      ground.material.normalScale.set(0.55, 0.55);
+    }
+  }
   // T18e: the map snow's bumps and faint wave only in S16 and S17
   snowFx.bumpAmt.value = mod.id === "S16" || mod.id === "S17" ? 1 : 0;
   // T67: the dug-up snow and the mottling only in S16 and S17
@@ -444,6 +479,102 @@ function bandAt(id, tf) {
   if (a[0] === b[0]) return [a[1], a[2]];
   const w = (tf - a[0]) / (b[0] - a[0]);
   return [a[1] + (b[1] - a[1]) * w, a[2] + (b[2] - a[2]) * w];
+}
+// T78 PART 2: the shot's soft shade ovals - the wide soft patches of the original's snow, where
+// ours had thin blue stripes. Each window covers frames f0-f1 and holds its ovals; an oval
+// marked w lies fixed in the world (x z angle length width strength, metres and degrees on the
+// snow plane); one marked b goes with the board (dx dz ... and the dx dz at the window's last
+// frame, straight between the two, added to the board's own place). Where two windows of a shot
+// overlap, one fades out while the other fades in. Shots without a window here keep the shade
+// they have (S01/S02 s0102bg.js, S15 its shadeFrame, S12 its powder). S09's ground takes no
+// shadow from the sun (applyLight); its stocking's and the bell's ovals are added below while
+// the thing is seen (all its numbers x the thing's size).
+const T78_OVALS = {
+  S03: [
+    { f0: 50, f1: 60, o: [["w", 0.39, -6.15, -77, 1.27, 0.56, 0.7], ["w", -1.04, -12.57, 1, 0.25, 3, 0.65], ["w", 0.43, -5.83, -42, 0.63, 0.24, 0.8], ["w", -0.33, -9.13, 55, 1.97, 0.84, 0.51], ["b", 1.34, -0.8, -59, 2.27, 0.67, 0.68, 0.28, -0.06]] },
+    { f0: 58, f1: 77, o: [["w", -1.81, 0.95, -55, 4.2, 1.19, 0.8], ["w", 0.49, -6.97, -53, 2.34, 1.16, 0.56], ["w", 0.22, -6.05, 25, 0.92, 0.65, 0.64], ["b", 0.4, 0.2, 1, 0.26, 1.04, 0.8, 0.21, -0.2], ["b", 0.37, -0.55, -56, 1.59, 0.7, 0.8, 0.81, -1.91], ["b", -1.95, 5.79, -31, 2.06, 0.46, 0.8, -1.68, 3.76]] },
+  ],
+  S04: [
+    { f0: 78, f1: 94, o: [["b", 3.85, 0.71, 17, 4.23, 0.59, 0.77, 2.7, 0.82], ["b", 10.46, 1.84, 2, 5.67, 0.14, 0.31, 0.69, 2.69], ["b", -4.81, 2.1, 15, 1.11, 0.55, 0.8, 0.7, 2.33], ["b", 0.42, -0.17, -53, 1.31, 0.52, 0.44, -0.13, -2.04], ["b", 3.48, -3.02, -8, 2.46, 0.34, 0.78, 0.21, -2.61], ["b", 0.77, -0.63, -12, 0.39, 0.23, 0.51, 1.23, -0.39]] },
+    { f0: 92, f1: 106, o: [["w", -4.46, -0.76, -34, 6.27, 0.8, 0.3], ["w", 1.36, -8.61, -76, 2.27, 0.78, 0.4], ["b", -7.37, -2.08, 47, 5.05, 0.63, 0.8, 1.25, 7.1], ["b", -2.02, 4.05, 25, 1.64, 0.55, 0.79, -0.16, 4.44], ["b", -1, 2.12, 12, 5.58, 0.55, 0.56, -7.89, 0.58], ["b", -0.92, 6.61, -7, 0.7, 0.38, 0.36, 1.39, 4.37]] },
+    { f0: 102, f1: 119, o: [["w", -1.05, -1.25, 18, 1.55, 0.62, 0.74], ["w", -1.54, -2.69, -9, 1.33, 0.77, 0.73], ["b", -0.48, 4.61, 14, 2.07, 0.69, 0.6, -0.66, 3.75], ["b", 0.42, 6.08, 12, 0.55, 0.5, 0.66, 0.4, 5.97], ["b", 2.81, -0.33, 10, 3.54, 1.11, 0.63, 3.15, -0.51], ["b", -0.02, 5.74, 0, 0.61, 0.26, 0.59, 0.3, 5.25]] },
+  ],
+  S05: [
+    { f0: 120, f1: 134, o: [["w", -1.13, -10.15, -2, 1.11, 0.14, 0.39], ["b", 0.54, -0.02, -26, 0.27, 0.57, 0.72, 0.34, 1.5], ["b", -0.54, -0.36, 52, 1.16, 0.14, 0.13, -0.44, -0.33], ["b", 0.29, -3.56, 44, 1.36, 0.81, 0.63, 4.55, -4.93]] },
+  ],
+  S06: [
+    { f0: 135, f1: 158, o: [["w", 0.65, -5.17, -30, 1.27, 0.95, 0.65], ["w", 0.45, -4.66, -1, 0.68, 0.57, 0.8], ["b", 0.3, -0.26, -57, 1.35, 0.52, 0.75, 0.6, -0.57], ["b", 0.21, -0.95, -4, 0.33, 2.22, 0.36, 0.51, -2.9], ["b", 0.74, 0.63, -87, 0.42, 0.26, 0.72, 0.02, 0.37]] },
+    { f0: 154, f1: 169, o: [["w", -2.04, -2.7, 75, 5.82, 1.83, 0.08], ["b", 1.75, -1.19, -24, 3.42, 1.07, 0.8, 4, -0.66], ["b", -0.31, -8.24, -6, 0.4, 2.54, 0.4, -0.61, 1.3], ["b", 0.14, 0.51, -6, 0.27, 0.17, 0.75, -0.14, 0.32], ["b", 0.06, 0.2, 78, 0.37, 0.24, 0.08, -0.11, 0.9]] },
+  ],
+  S07: [
+    { f0: 178, f1: 189, o: [["w", 0.75, -8.21, -68, 1.72, 0.88, 0.58], ["w", -1.52, -0.97, -64, 2.43, 1.48, 0.24], ["b", -1.31, 4.85, -43, 1.37, 0.69, 0.71, 2, -2.13], ["b", 4.09, 1.87, -27, 1.85, 0.9, 0.72, 1.07, 1.71], ["b", 5.09, 9.01, -65, 7, 2.93, 0.13, 0.33, 8.37], ["b", -4.56, 3.45, -22, 1.91, 0.4, 0.5, 6.2, -0.7]] },
+    { f0: 186, f1: 211, o: [["w", 0.11, -0.08, -11, 6.39, 2.66, 0.72], ["w", 1.05, -6.44, -63, 1.23, 0.39, 0.62], ["b", 5.74, 6.48, 11, 4.72, 3, 0.58, 2.5, 4.54], ["b", -0.86, 7.06, 7, 5.61, 1.38, 0.8, 2.94, 4.04], ["b", 0.89, -0.84, -66, 1.44, 0.93, 0.59, 1.19, -1.09], ["b", 0.97, 1.93, -33, 1.52, 0.69, 0.76, 6.85, -1.47]] },
+  ],
+  S08: [
+    { f0: 212, f1: 239, o: [["w", 0.85, -6.33, 33, 0.43, 1.04, 0.8], ["b", 1.25, -0.95, -11, 1.64, 0.87, 0.77, 1.25, -1.05], ["b", -2.98, 6.16, -41, 5.84, 1.86, 0.49, -3.07, 5.44], ["b", 1.2, -3.03, -52, 2.18, 0.42, 0.38, 1.17, -3.42], ["b", 0.15, -0.09, -79, 0.96, 0.14, 0.38, 0.45, -0.07]] },
+  ],
+  S09: [
+    { f0: 240, f1: 251, o: [["w", -1.34, 8.54, -52, 2.53, 0.86, 0.61], ["w", 1.75, 6.84, -52, 1.57, 0.36, 0.29], ["b", -0.88, 7.64, 5, 4.9, 0.93, 0.8, -1.06, 5.43], ["b", 0.98, 2.96, 12, 5.05, 1.63, 0.75, -0.44, 0.8], ["b", -2.42, 5.03, 10, 3.19, 0.97, 0.8, -3.13, 2.93], ["b", 0.99, -0.35, 45, 1.23, 0.97, 0.44, 0.97, 0.54]] },
+    { f0: 249, f1: 262, o: [["w", -0.72, 7.15, 74, 1.13, 0.73, 0.76], ["b", 1.45, 6.09, 7, 7, 0.77, 0.76, -6.65, 2.56], ["b", -5.73, 5.63, -5, 7, 0.73, 0.74, -3.63, 4.29], ["b", 0.92, 1.33, 7, 5.47, 1.77, 0.72, -7.72, -2.41], ["b", 0.87, 0.28, -3, 1.24, 0.48, 0.57, 0.53, -0.21], ["b", -4.44, 4.29, -1, 4.92, 1.03, 0.11, 1.1, 4.25]] },
+    { f0: 260, f1: 272, o: [["b", -3.07, 4.38, -8, 5.42, 0.75, 0.8, -6.82, 5.46], ["b", 0.7, -0.15, -27, 0.74, 0.41, 0.76, 1.09, -0.45], ["b", -4.53, 3.86, 11, 4.43, 0.92, 0.56, -5.3, 4.81], ["b", 0.35, -0.6, -57, 0.96, 1.39, 0.28, 0.71, 0.69], ["b", 0.34, 3.51, 0, 1.7, 0.4, 0.12, -2.71, 4.39], ["b", -3.06, 4.83, -25, 2.43, 0.49, 0.28, -2.77, 5.38]] },
+  ],
+  S10: [
+    { f0: 273, f1: 302, o: [["w", -0.03, 5.49, 18, 1.02, 2.67, 0.08], ["w", -0.09, 2.2, -76, 0.8, 0.26, 0.16], ["w", 0.53, 6.27, -67, 2.75, 0.32, 0.16], ["b", -0.54, -0.02, 61, 1.85, 1.42, 0.54, 0.88, -1.13], ["b", 0.51, 0.7, 10, 0.38, 1, 0.62, -0.04, -0.26], ["b", -1.21, 4.75, -71, 1.15, 0.18, 0.08, -0.44, 2.85], ["b", 3.4, 3.6, -58, 2.65, 0.32, 0.55, 1.17, 2.62]] },
+    { f0: 299, f1: 344, o: [["w", 0.56, 2.06, -42, 0.47, 0.95, 0.32], ["b", 5.97, 13.37, 58, 4.58, 2.71, 0.8, -3.19, 0.77], ["b", -4.08, 0.63, -34, 1.19, 3, 0.78, 1.89, 5.1], ["b", 2.88, 3.41, 47, 4.51, 0.54, 0.8, 3.29, 1.96], ["b", 0.8, 0.37, -31, 0.52, 0.88, 0.55, 0.38, -0.41], ["b", 1.62, 2.65, 0, 0.95, 0.81, 0.08, 0, 2.27], ["b", 0.8, -0.5, -82, 1.04, 0.54, 0.25, 1.76, 0]] },
+    { f0: 340, f1: 360, o: [["b", 0.36, -0.51, -20, 0.8, 0.66, 0.66, 2.52, -0.51], ["b", -1.62, 3.63, -50, 3.32, 1.9, 0.39, -1.16, 5.71], ["b", -0.64, -2.72, -73, 0.84, 0.61, 0.13, -0.71, -0.85], ["b", 0.81, -1.1, -74, 0.6, 0.3, 0.33, 1.53, -1.51]] },
+  ],
+  S11: [
+    { f0: 361, f1: 392, o: [["w", -0.32, 0.07, 4, 0.56, 0.17, 0.35], ["w", -0.76, -0.08, 2, 0.19, 0.45, 0.32], ["b", 1.34, 1.63, -25, 1.84, 0.71, 0.78, 0.08, -0.01], ["b", 0.39, -2.2, 90, 1.24, 0.3, 0.65, 0.64, -1.88], ["b", 1.17, 0.22, 40, 0.86, 1.2, 0.8, 0.23, 0.36], ["b", 0.67, 1.87, 59, 1.05, 0.64, 0.8, -1.06, -0.01]] },
+  ],
+  S13: [
+    { f0: 455, f1: 463, o: [["w", -1.34, -21.01, 83, 6.23, 1.82, 0.38], ["w", -3.6, -14.7, 10, 4.47, 3, 0.77], ["w", -3.38, -25.49, -15, 7, 3, 0.7], ["w", -2.72, -17.73, 72, 2.88, 1.34, 0.56], ["b", 0.53, 0.92, -62, 3.26, 1.06, 0.64, 0.66, -0.5]] },
+  ],
+  S14: [
+    { f0: 464, f1: 487, o: [["w", -3.8, -19.22, -83, 6.15, 3, 0.65], ["w", -5.33, -14.02, 25, 4.84, 3, 0.59], ["b", 1.09, -0.11, 6, 1.12, 0.66, 0.77, 0.6, -0.12], ["b", -1.05, 4.85, -12, 2.86, 3, 0.29, -3.3, 9.48]] },
+  ],
+};
+// the list of ovals of this frame (setShadeOvals' format), null for a shot without a table
+function t78Ovals(mod, tf0, bx, bz) {
+  const wins = T78_OVALS[mod.id];
+  if (!wins) return null;
+  const list = [];
+  for (let i = 0; i < wins.length; i++) {
+    const win = wins[i];
+    if (tf0 < win.f0 || tf0 > win.f1) continue;
+    // where two windows overlap, one fades out while the other fades in
+    let s = 1;
+    const prev = wins[i - 1], next = wins[i + 1];
+    if (prev && prev.f1 > win.f0) {
+      const o0 = Math.max(win.f0, prev.f0), o1 = Math.min(win.f1, prev.f1);
+      if (o1 > o0) s = Math.min(s, (tf0 - o0) / (o1 - o0));
+    }
+    if (next && next.f0 < win.f1) {
+      const o0 = Math.max(win.f0, next.f0), o1 = Math.min(win.f1, next.f1);
+      if (o1 > o0) s = Math.min(s, 1 - (tf0 - o0) / (o1 - o0));
+    }
+    s = Math.max(0, Math.min(1, s));
+    if (s <= 0) continue;
+    const u = win.f1 > win.f0 ? Math.max(0, Math.min(1, (tf0 - win.f0) / (win.f1 - win.f0))) : 0;
+    for (const o of win.o) {
+      if (o[0] === "w") list.push([o[1], o[2], o[3], o[4], o[5], o[6] * s]);
+      else if (bx !== null) list.push([bx + o[1] + (o[7] - o[1]) * u, bz + o[2] + (o[8] - o[2]) * u, o[3], o[4], o[5], o[6] * s]);
+    }
+  }
+  // S09: the stocking's and the bell's own shade where the sun's shadow no longer falls: the
+  // middle this far to the RIGHT of the thing's foot (the original's shade lies flat to the
+  // right), all its numbers x the thing's size, only while the thing is seen
+  if (mod.id === "S09") {
+    const scl = mod.scale || {};
+    for (const [name, off, L, W, st] of [["stocking", 0.95, 0.85, 0.085, 0.6], ["bell", 0.75, 0.75, 0.15, 0.4]]) {
+      const raw = scl[name];
+      const sz = typeof raw === "function" ? raw(tf0) : (raw ?? 1);
+      if (sz <= 0.01) continue;
+      const g = objects[name];
+      if (!g || !g.visible) continue;
+      list.push([g.position.x + off * sz, g.position.z, 0, L * sz, W * sz, st]);
+    }
+  }
+  return list;
 }
 const smooth01 = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 // T49: the placement reads the measured table; degrees and the scratch vectors it needs
@@ -2018,6 +2149,21 @@ function applyShot(mod, t) {
     rightV.y = 0;
     if (rightV.lengthSq() < 1e-8) rightV.set(1, 0, 0); else rightV.normalize();
     effects.update({ tf, mod, camera, anchor, vel, samplePath, labels: labelSlots, riderVisible: riderOn, goggle, pathAt, right: rightV, jumps: JUMP_FRAMES, edgeAt: fk => poseBoardEdge(mod, fk) });
+  }
+  // T78 PART 2: the shot's soft shade ovals (the board's own place feeds the b ovals; the board's
+  // matrixWorld is fresh from the riderOn block above). Shots without a table keep the shade
+  // they have - S01/S02 write theirs in updateS0102, S15 its shadeFrame in applyLight
+  {
+    const wins = T78_OVALS[mod.id];
+    if (wins) {
+      let bx = null, bz = null;
+      if (rider.root.visible) {
+        rider.board.updateWorldMatrix(true, false);
+        bx = rider.board.matrixWorld.elements[12];
+        bz = rider.board.matrixWorld.elements[14];
+      }
+      setShadeOvals(t78Ovals(mod, tf, bx, bz));
+    }
   }
 }
 const _vel = new THREE.Vector3();
