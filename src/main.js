@@ -60,7 +60,7 @@ renderer.setSize(W, H, false);
 renderer.localClippingEnabled = true;
 if (filmMode) document.body.classList.add("film");
 
-const { scene, sun, sky, hemi, fill, amb, ground, rim, contact, groundCut, uTrim, uTrimCol, setShade, setShadeOvals, setShadeLine, snowFx, forest } = buildScene();
+const { scene, sun, sky, hemi, fill, amb, ground, rim, contact, groundCut, uTrim, uTrimCol, setShade, setShadeOvals, setShadeLine, snowFx, forest, thingShade } = buildScene();
 // T37: the per-shot strength of the snow's lumps and the density of its glints (the task's
 // tables); S16/S17 carry no field and no lumps until T38 gives the map its own light
 const LUMP = { S01: 1, S02: 0.8, S03: 1.1, S04: 0.8, S05: 0.5, S06: 1.1, S07: 0.7, S08: 1.1, S09: 0.3, S10: 1.2, S11: 1.6, S12: 0.6, S13: 0, S14: 0.5, S15: 1.3, S16: 0, S17: 0 };
@@ -627,6 +627,7 @@ const smooth01 = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 // T49: the placement reads the measured table; degrees and the scratch vectors it needs
 const DEG = Math.PI / 180;
 const _pq = new THREE.Quaternion(), _peq = new THREE.Quaternion(), _pe = new THREE.Euler(), _pv = new THREE.Vector3(), _pv2 = new THREE.Vector3(), _pv3 = new THREE.Vector3(), _pv4 = new THREE.Vector3(), _bi2 = new THREE.Matrix4();
+const _bbT = new THREE.Box3();
 const _clipUp = new THREE.Vector3(), _clipP = new THREE.Vector3(); // T50: the trouser clip plane
 const spareCam = new THREE.PerspectiveCamera();
 // T49: the frames whose white blobs in front of the board's underside come from the board's
@@ -991,6 +992,11 @@ const TRACK_END = trackLinear([
 // T42: the powder's blue shade on the snow: in from f389 to f395, 0.3 of it from f405 to f412,
 // gone at f422
 const POWDER_SHADE = trackLinear([[389, 0], [395, 1], [405, 1], [412, 0.3], [422, 0]]);
+// T99e: the rider's shadow strip - 0 at f402, 1 from f406 to f432, 0 again at f437; the shot's
+// two ends carry explicit 0 keys (trackLinear reads 1 outside its keys)
+const RIDER_SHADE = trackLinear([
+  [393, 0], [402, 0], [406, 1], [432, 1], [437, 0], [454, 0],
+]);
 let trackBand = null;
 {
   const data = buildTrackData();
@@ -1055,8 +1061,10 @@ let trackBand = null;
     // columns read as one dark stripe; the original's far track is a faint white crumbly ridge,
     // so the darkening fades out with distance from the shot camera (the crumbs stay: they are
     // the ridge). Near the board the groove keeps its full strength
-    float fadeDark = clamp((60.0 - distance(vWPos, cameraPosition)) / 35.0, 0.0, 1.0);
-    vec3 vc0 = clamp(vColor.rgb, vec3(0.05), vec3(1.2));
+    // T99e: fadeDark is 1 everywhere now - the furrow keeps its full strength at any distance;
+    // the vertex colour cap goes with it from 1.2 to 1.3 (the new TRACK_FAC peaks at 1.2535)
+    float fadeDark = 1.0;
+    vec3 vc0 = clamp(vColor.rgb, vec3(0.05), vec3(1.3));
     vec3 snow = clamp(diffuseColor.rgb / vc0, vec3(0.0), vec3(1.0));
     vec3 vc = mix(vec3(1.0), vc0, ef * fadeDark);
     diffuseColor.rgb = snow * vc;
@@ -1536,7 +1544,7 @@ function applyShot(mod, t) {
   // off for the frames above 345.5 and below 351 only, and back on afterwards; pure in tf, so a
   // jump between frames is safe (the furrows row "his shadow as he lifts off" draws it there)
   {
-    const shadowOff = tf0 > 345.5 && tf0 < 351;
+    const shadowOff = (tf0 > 345.5 && tf0 < 351) || (tf0 > 403.5 && tf0 < 437);
     rider.root.traverse(o => { if (o.isMesh) o.castShadow = o.userData.castBase !== false && !shadowOff; });
   }
 
@@ -2175,6 +2183,35 @@ function applyShot(mod, t) {
   if (rider.root.visible) {
     rider.root.updateMatrixWorld(true);
     if (rider.body.userData.updateTrouserCut) rider.body.userData.updateTrouserCut();
+  }
+  // T99e: the rider's shadow - one more strip of the things' kind (scene.js THING_SHADE, slot 7),
+  // starting at the ground point SEEN BEHIND the middle of the board: the ray from the camera
+  // through the board's middle, met with the snow y 0, sent to the hill with forestMatrix. Not
+  // the point straight below the board - in scene 12 the board is not exactly on the ground plane
+  // and at f414 and f429 the shadow would lie beside it. A is that point plus (.03 -.012), B
+  // plus (.40 -.075); w .06, k by RIDER_SHADE. Read AFTER the ground trick above: before it the
+  // board still hangs at the pose table's height and the ray lands tens of metres away
+  if (mod.hillView) {
+    const bmesh = rider.board.userData.mesh;
+    if (bmesh) {
+      _bbT.setFromObject(bmesh);
+      _bbT.getCenter(_pv3);
+      _pv4.copy(_pv3).sub(camera.position);
+      if (_pv4.y < -1e-4) {
+        const tg = -camera.position.y / _pv4.y;
+        _pv3.copy(camera.position).addScaledVector(_pv4, tg);
+        const e = forest.h.value.elements; // row r = [e[r], e[3+r], e[6+r]]
+        const w0 = e[0] * _pv3.x + e[3] * _pv3.z + e[6];
+        const w1 = e[1] * _pv3.x + e[4] * _pv3.z + e[7];
+        const w2 = e[2] * _pv3.x + e[5] * _pv3.z + e[8];
+        if (Math.abs(w2) > 1e-6) {
+          const hx = w0 / w2, hz = w1 / w2;
+          const k = RIDER_SHADE(tf0);
+          thingShade.a[7].set(hx + 0.03, hz - 0.012, 0.06, k);
+          thingShade.b[7].set(hx + 0.4, hz - 0.075, 0, 0);
+        }
+      }
+    }
   }
   applyLight(mod, tf0);
   for (const [id, g] of decorCache) g.visible = id === mod.id;

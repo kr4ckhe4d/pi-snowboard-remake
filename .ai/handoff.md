@@ -1,63 +1,60 @@
 # Handoff
 
-## Current state (session 452 end)
+## Current state (session 453 end)
 
-**T99d is [x] DONE.** The eight lit name colours are typed as the `lit` argument handed to
-`withLabel` AS WRITTEN (final linear = x2.4 through applyGlow's 1 + 1.4 g): gift and stocking
-(.92,.74,.31), hat (1.33,.96,.31), house (1.33,.98,.45), bauble/bell/snowman/wreath
-(1.12,.77,.26); the 2027 gate untouched. `withLabel` gained a 5th `quiet` argument (src/models/props.js)
-and `applyGlow` (src/main.js) zeroes the halo opacity and skips the shared labelLight for quiet
-labels - gift and stocking only; all others keep halo + light. The sparkles (labelSlots) are
-untouched: their grains orbit 0.16-0.36 m from the label, far outside the 5 px card ring.
+**T99e is [~] PARTIAL - the code is all in and check is 69/69; the done-when LOOK is half looked at.**
+What landed (all three parts of the task's numbers, typed as written):
+1. src/hillview.js: TRACK_COLS [-.15,-.075,-.055,-.04,-.022,-.005,.012,.027,.042,.06,.1,.15];
+   TRACK_KIND_AT the task's 34 stops; TRACK_FAC the task's six rows with every number times .965
+   (applied once at module load over the table); TRACK_CRUMB.F .08; TRACK_SHIFT_AT the task's 25
+   stops ("and on" = hold the last value; the curve L = 25.0026 so the tail stops do bite) added to
+   every column in buildTrackData. src/main.js band shader: fadeDark = 1.0 everywhere, vertex cap
+   1.2 -> 1.3.
+2. src/scene.js: THING_SHADE (the seven things' A/B/w/k plus slot 7 for the rider), uThingShadeA/B
+   vec4[8] uniforms, the strip loop inside the uForestOn block (half width w -> .65 w, full to .65,
+   gone at 1.3, smooth between; strength k -> .7 k; max of the strips wins; snow x (.30,.37,.49)).
+   thingShade returned from buildScene and destructured in main.js.
+3. src/main.js: RIDER_SHADE trackLinear([[393,0],[402,0],[406,1],[432,1],[437,0],[454,0]]) (explicit
+   0 keys - trackLinear reads 1 outside its keys); shadowOff extended to (403.5, 437); the rider's
+   strip block AFTER the ground trick (T10b ground, ~line 2141) and the pose block: board bbox
+   centre -> ray from camera.position (t = -cam.y/dir.y, point = camera.position + dir*t) -> ground
+   y 0 -> forestMatrix -> hill; A = +( .03,-.012), B = +(.40,-.075), w .06, k by RIDER_SHADE.
+Two bugs found by bisect and fixed (both were the "floating hard band" at f424 (256-328,319-327)):
+(a) the block first sat right after the pose block, where the board still hangs ~4 m up (the ground
+trick lowers it later) so the ray landed 41 m away; (b) the ray added dir*t to the CENTRE instead of
+to camera.position. Verified at f424: hx hz (-1.458, 20.013), matching an independent recomputation.
 
-Two readings ruled out with arithmetic and the render (decisions s452): (1) the numbers are NOT
-wanted FINAL linear colours - reading the hat's (1.33,.96,.31) as a final renders the letters near
-(240,230,183), MORE yellow (the task's own complaint) and outside its window; as the withLabel
-argument the final is (3.19,2.30,0.74) and the letter core measures (252,249,226). The gift read as
-a final would be (231,221,183), under the bloom threshold - no glow at all. The carry-forward
-"pass L/2.4" gotcha applies only when L is a wanted FINAL colour. (2) house.js draws its sign text
-in NAME (#f3dfc0), not white like every other name, so the lit letters are NAME-tinted x lit x 2.4;
-the task's house number measured in THIS code lands the letter blue at ~199 - exactly the task's
-"house: blue down to 198" relaxation - so the task's trial ran against this tinted texture and the
-texture stays as it is (whitening it would change the UNlit sign look for nothing).
-
-Done-when, verified this session: nine sheets out/t99d/sheet-066/074/222/108/150/291/333/384/459.jpg
-(original above, name >= 400 px wide) all looked at - warm white letters everywhere, no bluish-white
-gift/stocking haze, no washed card, no flat yellow on the dark grounds or the hat. Letter interiors
-on the SAME absolute bright-pixel mask on both films (R>245, G>235, B>210; house B>195): f66
-(250,246,224), f74 (250,245,222), f222 (250,246,226), f108 (253,246,214), f150 (252,247,219), f291
-(252,247,215), f333 (252,247,215), f384 (252,249,226), f459 (254,242,199) - all within 8 of
-(253,249,222), house blue >= 198. Gift card ring 3-7 px from the letters: p90 (228,211,185) at f66
-and (228,210,184) at f74, inside the (230,212,186) cap. check 69/69 at start
-(out/check-t99d-base.log) and end (out/check-t99d-s452.log); labels weakest x0.57 (baseline x0.61,
-limit 0.5, all 14 measured frames readable), colour 4.6 / worst 11.1 unchanged, player 60 fps.
-
-What changed this session: src/models/props.js (quiet argument), src/main.js (applyGlow quiet),
-src/models/{gift,stocking,beanie,house,bauble,bell,snowman,wreath}.js (lit colours),
-.ai/tasks.md (T99d tick + NOTE), .ai/decisions.md (s452), .ai/handoff.md (this file), out/ artifacts.
+Verified: check 69/69 at start (out/check-t99e-base.log) and now (out/check-t99e-wip.log); S12
+colour 3.3 -> 3.2, worst 11.1 unchanged, touch gate 6 -> 7 "dark patch beside the board" misses at
+f414 (cap 13.6 - the original HAS a shadow there, expected), player 60 fps. Rider strip measured at
+f414 along its projected line A(427,648) B(533,630): core (131,125,143)..(151,147,165) = 0.60-0.70
+of the clean snow (217,208,209) against the original's 0.71-0.79 - as dark as the original.
+LOOKED at: out/t99e-whole-412/424/442.jpg (original above), out/t99e-rider-414.jpg, 2x crops
+out/t99e-z2b-424.jpg: shadows right of wreath/rider/house present and blue-grey; the furrow reads as
+a line with a white ridge but thinner than the original's soft wide groove; the wreath/rider strips
+read as thin hard-edged bands where the original's shadows are wide and soft (DoF) - the task's w
+values are what they are; judge whether that reads acceptably on the sheets.
 
 ## Next step (in order)
 
-1. **T99e** (tasks.md ~line 4990, added externally mid-session at 7e3c957): the S12 slope - the
-   furrow cross-section (TRACK_COLS / TRACK_FAC A-F rows / TRACK_KIND_AT stops / the sideways shift
-   table / F crumbs .08), `fadeDark` 1 everywhere, the vertex-colour cap 1.2 -> 1.3 in the hill
-   shader, then the things' shadows as strips on the hill ground plan (S12 only, (0.30,0.37,0.49)
-   multiply, half width w -> .65 w, full to .65 w, gone at 1.3 w, strength k -> .7 k) and the
-   rider's shadow (the pale streak off the board tail at a wrong angle is the worst of the three -
-   the board must read as standing on the snow). Read the whole block first; its numbers are the
-   task's. Beware: the S12 snow field was re-solved for T99b's shade table - if you change the
-   geometric shade of S12 you MUST re-run `SNOW_ONLY=S12 node scripts/solve-snow.mjs` afterwards.
-2. **T83** (open, found s378): hard mauve rectangle on the snow left of the board in S13
-   f455-463 at (45-85, 762-777). PRE-EXISTING. After T96c the S13 cloud no longer covers that area -
-   re-check whether the rectangle is still visible at f455-463 before chasing it (stills first; it
-   may read clean now and become a no-op).
-3. **T85** (open, found s384): snow field's picture-space placement suspicion (ground field ndc
-   from gl_FragCoord vs vClip; ring x0.5 vs ground x1.0 at one f444 pixel).
-4. **T22** last: README, credits, render --samples 48 --side, every acceptance check,
-   goal_complete only when every task is [x] and all checks pass in-session.
+1. Finish T99e's done-when LOOK: the rider 300 px crops f407 f410 f418 f422 f425 f429 and the whole
+   pictures f418 f430 f454. Stills are already rendered in shots/still/NNNN.jpg (f407,410,412,414,
+   418,422,424,425,429,430,442,454 at 24 samples); `python3 out/t99e-sheet.py rider 1 f407 ...` and
+   `... whole 0.5 f418 ...` rebuild the sheets. Look, name the three biggest differences on each,
+   fix only what the task's numbers do not already dictate, re-render, then tick T99e [x].
+2. If a fix changes S12's snow skin or shade blocks: re-run `SNOW_ONLY=S12 node scripts/solve-snow.mjs`
+   (fast) as the LAST step and re-check. The strips/track themselves did NOT need it (decisions s453).
+3. T83 (mauve rectangle S13 f455-463): re-check first whether it still shows after T96c (stills).
+4. T85 (snow field picture-space placement), then T22 last.
 
 ## Carry-forward gotchas (still apply)
 
+- **s453: in applyShot the board's world matrix is only final AFTER the ground trick (T10b ground,
+  ~line 2141) - anything reading the board's placed place (shadows, rays, contact) must sit below
+  it; and a ray from the camera is point = camera.position + dir * t, never centre + dir * t.**
+- **s453: the touch gate's "dark patch BESIDE the board" list now carries S12 f414 (and will carry
+  other S12 rider-shadow frames if it trips again) - the original has a shadow there; cap 13.6,
+  currently 7. Do not "fix" the gate miss by weakening the rider shadow.**
 - **s452: T99d's lit colours are the withLabel `lit` argument AS WRITTEN (applyGlow multiplies by
   1 + 1.4 g, so final = x2.4); the "pass L/2.4" rule below applies only when L is a wanted FINAL
   linear colour. house.js draws its sign text in NAME (#f3dfc0), not white - the lit letters are
@@ -65,91 +62,64 @@ src/models/{gift,stocking,beanie,house,bauble,bell,snowman,wreath}.js (lit colou
   texture.**
 - **s452: letter-interior measurement for a done-when like T99d's uses an absolute bright-pixel
   mask (R>245, G>235, B>210; house B>195) on BOTH films; the check gate's L* high-pass mask includes
-  stroke edges and background texture and misreads warm letters on dark/printed grounds (it "failed"
-  wreath/house/snowman this session while the letters were correct).**
+  stroke edges and background texture and misreads warm letters on dark/printed grounds.**
 - **s452: withLabel's 5th argument `quiet` zeroes the halo sprite and skips the shared labelLight
   (gift/stocking). The sparkle grains orbit 0.16-0.36 m from the label - outside a 5 px card ring;
   do not zero the sparkles for quiet labels.**
-- **s449/s448: external processes keep adding task blocks on top of HEAD WHILE a session runs
-  (T99e landed mid-session this one). Before committing .ai/tasks.md run `git log --oneline | head -3`;
+- **s449/s448: external processes keep adding task blocks on top of HEAD WHILE a session runs (four
+  landed during s453: T99e..T99h). Before committing .ai/tasks.md run `git log --oneline | head -3`;
   if HEAD moved past your session-start commit, re-read tasks.md from the new HEAD and apply your
   tick on top - a stale working copy deletes the new blocks.**
 - **s451: after splicing/replacing a whole geometry function, PROBE the geometry before judging a
   render: `node tools/film.mjs eval "(async()=>{const m=await import('/src/models/tree.js'); ...})()"
-  with bbox/vertex counts per part. A loop condition shadowed by an array variable (k < NC) ran
-  zero times and looked like a look problem for four render rounds.**
-- **s451: the dark firIn cone (#2c3320) PASSES the done-when's green test (g > b+12 and g > r-4);
-  any green-share measurement of a laden tree that looks impossibly high is probably counting the
-  interior cone, not needles. Mask the green pixels (out/t99c/v5-mask488.jpg recipe) to see which
-  surface is counted.**
+  with bbox/vertex counts per part.**
+- **s451: the dark firIn cone (#2c3320) PASSES the done-when's green test; mask the green pixels
+  (out/t99c/v5-mask488.jpg recipe) to see which surface is counted.**
 - **s451: the laden needle root height and the top-needle side are the two tuned levers of
-  ladenTreeGeometry (root h+.005-.10u+-0.035; a0 away from the S14/S15 cameras, dark brightness).
-  The cushion count/sizes and the needle counts/brightness law are the task's numbers - do not
-  re-tune them before the root/aim, they were never the problem.**
-- **s450: the S12 forest shade is the slope-shade TABLE (src/slopeshadedata.js -> R8
-  DataTexture uShadeTex in the ground shader), not an edge table; SHADE_EW is gone. If you ever
-  change the geometric shade of S12 you MUST re-run `SNOW_ONLY=S12 node scripts/solve-snow.mjs`
-  afterwards or the field double-counts it.**
+  ladenTreeGeometry; the cushion/needle counts and brightness law are the task's numbers.**
+- **s450: the S12 forest shade is the slope-shade TABLE (src/slopeshadedata.js -> R8 DataTexture
+  uShadeTex in the ground shader). If you change the geometric shade of S12 you MUST re-run
+  `SNOW_ONLY=S12 node scripts/solve-snow.mjs` afterwards or the field double-counts it.**
 - **s450: the T99b bands are soft violet gradients; on a 0.5-scale stacked sheet (JPEG) they read
   as "no shadow" even when the numbers match. Judge them at FULL resolution or by per-row
-  luminance profiles / the projected-k image, or ask for a full-size render; never by a
-  half-scale sheet alone.**
-- **s449: out/t97/dec.py's f384 "my" box (80,610,160,740) is misaligned ~40 px LEFT of my hat
-  (my hat reads +20-40 px right of the reference at f384, the per-shot size family) and
-  fakes a +21/+28 crownL colour fail; the hat-aligned box is (120,610,200,740). And the unlit first cell
-  of out/t97/flick-378-390.jpg is f376 (pre-ramp), not f378.**
-- **s448: the uTrim far-edge trim is noise-free now (edge = uTrim.y, fade uTrim.x -> uTrim.y);
-  do not re-add per-patch noise.**
-- **s448: trackLinear returns 1 OUTSIDE its key range and track clamps to the first/last key; a
-  "hidden until frame N" state must be anchored with explicit 0 keys. Paired equal frames are two
-  equal keys, not one spanning key.**
-- **s447: the labels gate (`letters` in tools/film.mjs) high-passes L* inside the label box and
-  fails when my dark = -(max 8th pct of each half) exceeds max(15, 2 x the reference's dark).
-  Near-black rib gaps inside the box fail it; the fix is a softer gap multiplier on the brim.**
-- **s447: the CROWN's stitch contrast is pinned by its deciles - do not soften the crown's V groove
-  or gap. The brim's is not.**
-- **s447: the tool's LABELBOX maps ndc with (v.x+1)*W/2, (1-v.y)*H/2 - that IS 720x1280 space.**
-- **s447: out/t97/sheet.py's red-crown mask must take the largest connected component and zero
-  y < 350.**
-- **s446: the film's con step zeroes post-aces channels below ~.0098 - any linear colour channel
-  under ~.01 vanishes to 0 in the picture. Calibrate wool/label colours by measuring deciles
-  (out/t97/dec.py), never by hand-computing the pipeline.**
+  luminance profiles, never by a half-scale sheet alone.**
+- **s449: out/t97/dec.py's f384 "my" box (80,610,160,740) is misaligned ~40 px LEFT of my hat; the
+  hat-aligned box is (120,610,200,740). The unlit first cell of out/t97/flick-378-390.jpg is f376.**
+- **s448: the uTrim far-edge trim is noise-free now; do not re-add per-patch noise.**
+- **s448: trackLinear returns 1 OUTSIDE its key range; a "hidden until frame N" state must be
+  anchored with explicit 0 keys.**
+- **s447: the labels gate high-passes L* inside the label box; near-black rib gaps inside the box
+  fail it - the fix is a softer gap multiplier on the brim. The CROWN's stitch contrast is pinned
+  by its deciles; the brim's is not. The tool's LABELBOX maps ndc as 720x1280. out/t97/sheet.py's
+  red-crown mask must take the largest connected component and zero y < 350.**
+- **s446: the film's con step zeroes post-aces channels below ~.0098; calibrate by measuring
+  deciles (out/t97/dec.py), never by hand-computing the pipeline.**
 - **s446: withLabel(group, mesh, ...) ADDS the mesh to the group. applyGlow multiplies the label
-  colour by (1 + 1.4 g); a wanted lit linear colour L must be passed to withLabel as L / 2.4.
-  glowAt's ramp: LIT[0] is where g reaches 1.**
-- **s445: gl_FragDepth is UNUSABLE in this GL. Per-pixel depth must go through geometry.**
-- **s445: window.__film.seek(t) takes SECONDS (frame 461 = 15.37 s); tools/film.mjs eval --t fN is
-  the frame form. seek() IS ASYNC.**
-- **s445: clouds.js S_SCALE trims "S04|behind the tail" to x0.62 over f107-113 - do not remove it
-  without re-running the spray gate.**
+  colour by (1 + 1.4 g); a wanted lit linear colour L must be passed to withLabel as L / 2.4.**
+- **s445: gl_FragDepth is UNUSABLE in this GL. window.__film.seek(t) takes SECONDS (frame 461 =
+  15.37 s) and IS ASYNC; tools/film.mjs eval --t fN is the frame form. seek() clamps the shot's
+  FIRST frame drawing to shot.from/30 + 1e-4.**
+- **s445: clouds.js S_SCALE trims "S04|behind the tail" to x0.62 over f107-113.**
 - **s443: the ground trick's jump window w = min(smooth01(tf-164.5), 1-smooth01(tf-185.5)) for
-  [167,184]; from f166 the board's lowest point is the pose row's NATURAL height. Re-tune S06
-  lift-off by measuring with out/t98-low.js, never by eye.**
-- **s443: make-t49-data.mjs is idempotent for headcalm/riderdata/hemtrack; the S06 rows live in
-  its T98_POSE table. make-plumesdata.mjs appends at the END of PLUMES (uSeed = 3.7 + idx*11.13).**
-- **s442: the spray gate's three-over budget is exactly used by f345/f512/f514; `seen` counts the
-  burst veil at 342 (1/259, cap 10); `touch` beside-board misses are at 10/68. Any new white field
+  [167,184]; re-tune S06 lift-off by measuring with out/t98-low.js, never by eye.**
+- **s443: make-t49-data.mjs is idempotent; make-plumesdata.mjs appends at the END of PLUMES.**
+- **s442: the spray gate's three-over budget is exactly used by f345/f512/f514; any new white field
   or veil frame needs a check re-run against these caps.**
 - **s441: the plume quad's world position is uCamPos + rd*uDepth; uInvVP = matrixWorld *
-  projectionMatrixInverse; uSeed must stay small. The plume sheets are MESHES with .01x.01
-  geometry - the `stay` gate skips meshes under F.objects; do not "fix" stay by moving the meshes.**
-- **s440: identity baselines must be a worktree at the CURRENT HEAD commit
-  (`git worktree add out/wt-head <commit>`, `ln -s ../../reference reference` inside, run the
-  worktree's own tools/film.mjs, remove with `--force` after).**
+  projectionMatrixInverse; the plume sheets are MESHES with .01x.01 geometry.**
+- **s440: identity baselines must be a worktree at the CURRENT HEAD commit.**
 - **s439: padBand's taper is a circular plan-cap, 34 % at the free side end and 6 % at the top end.**
-- **s438: out/t96-grid.py OUT SCALE [Y0 Y1] f1 f2 ... = 3-column grid, ORIGINAL left / REMAKE
-  right per panel, frames row-major; remake read from shots/still/NNNN.jpg (re-render first).**
-- **s438: the fountain's veil/grain counts: veil 2409 slots first, grains after; the grain cap is
-  36000 and the grains' q lattice extends 220 px LEFT of the sheet for the drift.**
+- **s438: out/t96-grid.py OUT SCALE [Y0 Y1] f1 f2 ... = 3-column grid, ORIGINAL left / REMAKE right.**
+- **s438: the fountain's veil/grain counts: veil 2409 slots first, grains after; grain cap 36000.**
 - **s437: __dbg carries scene/camera/THREE/renderer/film handles - JSON.stringify of its entries
   hangs the page. A cold Chrome can take > 120 s: give eval calls timeout 240.**
 - **s436: bridgeLegs3's rim tuck is min(0.02, max(0.008, L*0.25)).**
-- **s435: a standalone FEET-mimicking probe reported DIFFERENT trousers numbers from the check's
-  own FEET. Trust `check`'s feet line.**
+- **s435: a standalone FEET-mimicking probe reported DIFFERENT trousers numbers from the check's own
+  FEET. Trust `check`'s feet line.**
 - **s434: padBand's section multiplies shortArc's px by hw and runs in reverse; tubeRings' `closed`
-  flag wraps the section - only the pads pass it. Probe winding with out/t95c-padprobe.mjs.**
-- **s434: the old lathes (rider.legs.legL/R) are hidden in BOTH windows; legs2 = tf<50,
-  legs3 = tf>=50. bridgeLegs3 replaces bridgeLegs at tf>=50 for BOTH calls.**
+  flag wraps the section - only the pads pass it.**
+- **s434: the old lathes (rider.legs.legL/R) are hidden in BOTH windows; bridgeLegs3 replaces
+  bridgeLegs at tf>=50 for BOTH calls.**
 - **s432: degenerating the S02 bleed band while its ramp is 0 makes `stay` count its first
   full-size frame as a mid-shot appearance.**
 - **s431: GLSL ES rejects vec4(vec2, float). inverse(projection * view) = matrixWorld *
@@ -157,13 +127,12 @@ src/models/{gift,stocking,beanie,house,bauble,bell,snowman,wreath}.js (lit colou
 - **s430: an A/B with a per-vertex shade ZEROED in the source is the cheapest way to own a dark
   band; pair it with a raycast probe that filters `h.object.isMesh` AND walks the visible chain.**
 - **s429: three r187's `Box3.setFromObject`/`expandByObject` does NOT skip invisible nodes.**
-- **s428: `compare <frames> --zoom rider` writes shots/compare/Sxx-rider-N.jpg and OVERWRITES it -
-  rename after each batch.**
-- **s427: the old rider BODY parts (jacketOld, arms, old board slab) are hidden at tf<50; the HEAD
-  (headIn) IS visible at tf<32 and again at tf>=50.**
+- **s428: `compare <frames> --zoom rider` writes shots/compare/Sxx-rider-N.jpg and OVERWRITES it.**
+- **s427: the old rider BODY parts are hidden at tf<50; the HEAD (headIn) IS visible at tf<32 and
+  again at tf>=50.**
 - **s426: stills are 4-digit shots/still/NNNN.jpg, reference frames 3-digit NNN.jpg.**
-- **s425: the T42 band's tail collapse makes zero-area triangles; the card interpolates the
-  varyings BEYOND their corners - clamp every corner input in the fragment.**
+- **s425: the T42 band's tail collapse makes zero-area triangles; clamp every corner input in the
+  fragment.**
 - **s424: glitter grains must hug the snow (y <= 0.016) at S02's ~4 deg elevation.**
 - **s423: the gate table's width/clothHeight are FACE dims; measure the cloth with a FULL-VERTEX
   projection.**
@@ -217,49 +186,39 @@ src/models/{gift,stocking,beanie,house,bauble,bell,snowman,wreath}.js (lit colou
   `(async () => { ... })()`. window.__dbg carries scene/camera/THREE/renderer/film for probes;
   window.__film has seek/objects/rings; window.__rig carries {modules, rider}; window.__fountain
   and window.__clouds / __furrows are debug handles. A Raycaster over the scene needs
-  `rc.camera = camera`. To get a PNG out of an eval: OffscreenCanvas + convertToBlob + btoa.
-  To read the composed picture inside an eval: d.renderer.getContext().readPixels(x, H-y, 1, 1,
-  gl.RGBA, gl.UNSIGNED_BYTE, px) right after seek. Dynamic `import("/src/<mod>.js")` in an eval
-  gives the live module (s451).**
-- **out/t92-sheet.py: `python3 out/t92-sheet.py OUT stack|side SCALE [X0 Y0 X1 Y1] f1 f2 ...` -
-  original above/left, remake below/right; remake read from shots/still/NNNN.jpg (re-render first).**
+  `rc.camera = camera`. Dynamic `import("/src/<mod>.js")` in an eval gives the live module (s451).
+  To read the composed picture inside an eval: d.renderer.getContext().readPixels(...).**
 
 ## Residuals accepted, not tasks
 
-- s452 -> T99d done: my glow spread is tighter than the original's bloom bleed (the original's
-  letters bleed warm onto the card/brim at f66/f222/f384, mine stay crisp with a 1-2 px edge);
-  the wreath band reads salmon at f333 and the snowman scarf / beanie brim albedos are
-  pre-existing; per-shot framing family (wreath reads 1.76x larger at f333, house sign ~27 px
-  lower at f459); the labels gate weakest x0.57 vs baseline x0.61 (the gift/stocking letters sit a
-  little lower in L* than the old bluish-white, all 14 frames readable).
+- s453 -> T99e partial: the thing/rider strips read as thin hard-edged bands where the original's
+  shadows are wide and soft (the original's blur is DoF; the task's w values are small); the S12
+  furrow reads thinner than the original's soft groove at f418-424 between the things; my S12 slope
+  reads a shade brighter than the original's in the open snow between shade bands.
+- s452 -> T99d done: my glow spread is tighter than the original's bloom bleed; the wreath band
+  reads salmon at f333 and the snowman scarf / beanie brim albedos are pre-existing; per-shot
+  framing family (wreath reads 1.76x larger at f333, house sign ~27 px lower at f459); the labels
+  gate weakest x0.57 vs baseline x0.61.
 - s451 -> T99c done: my laden green reads a shade darker/more saturated than the original's soft
-  sage and the cushions popcorn-like (the 1-3 lumps read as separate blobs at f488-f510); at
-  f494/f500 my laden trees read larger/closer than the original's row (per-shot placement
-  family); at f491 the original's trees are defocused (DoF) while mine are in focus; the top cone's 7%/10%
-  lumps read as faint vertical shading streaks at 2x.
-- s450 -> T99b done: the S12 shade bands read softer and a shade lighter than the reference's in
-  a few mid-k places (f426 row profiles: my 109-141 left edge vs the original's 95-136 at y 340;
-  f426 (200,700) 170 vs 148) - within the colour gate and the sheet look; the bands' tips are the
-  table's own.
-- s449 -> T99 done: no new residual seen on the done-when sheets; the only carried-over note is
-  that the S08 211 -> 212 cut still jumps the stocking scale 0.917 -> 1 (S08 carries no stocking
-  scale entry) as it always did, and the cut hides it.
+  sage; the cushions popcorn-like; at f494/f500 my laden trees read larger/closer; at f491 the
+  original's trees are defocused while mine are in focus.
+- s450 -> T99b done: the S12 shade bands read softer and a shade lighter than the reference's in a
+  few mid-k places; the bands' tips are the table's own.
+- s449 -> T99 done: the S08 211 -> 212 cut still jumps the stocking scale 0.917 -> 1 as it always
+  did, and the cut hides it.
 - s447 -> T97 done: the crown's chevrons and black gap stripes read heavier and harder than the
-  reference's fine ribs (their softness is DoF); the crown reads magenta vs the reference's
-  crimson inside the decile window; the pompom reads larger/rounder; hat place/size per-shot
-  family (my hat +20-40 px right of the reference at f384).
-- s446 -> the hat's lit side cannot track the reference's f367->f384 dimming with one static light
-  and no per-frame material changes.
-- s445 -> T96c done: the S13 "under the board" plume reads a grey-mauve smudge where the
-  original's reads whiter; the fountain's core is a touch sparser/harder at f356-359; the remake's
-  S13 rider reads larger than the original's at the same camera.
+  reference's fine ribs; the crown reads magenta vs crimson inside the decile window; the pompom
+  reads larger/rounder; hat place/size per-shot family.
+- s446 -> the hat's lit side cannot track the reference's f367->f384 dimming with one static light.
+- s445 -> T96c done: the S13 "under the board" plume reads a grey-mauve smudge; the fountain's core
+  is a touch sparser/harder at f356-359; the remake's S13 rider reads larger than the original's.
 - s444 -> T98 done: the f166/f167 hood-top offset is the per-shot rider-size family; f165/f166
   hollow reads softer than a true pit; f167/f168 board low 0.145/0.313 vs wanted about .16/.33.
 - s442 -> T96b done: wash magnitudes at f108/f198/f246/f285/f339/f406-410/f340; the magenta smear
   on the board tail at f372/f384 unmodelled; the f402 violet wash lighter than the original's.
 - s440 -> per-row side vectors are measured asymmetries, not a global light direction.
-- s439 -> at f150 (S06) the remake's board/boot yaw turns the strapped instep away from the
-  camera; at f66/f225 the remake's pads read a touch stubbier and its boot reads smaller.
+- s439 -> at f150 (S06) the remake's board/boot yaw turns the strapped instep away from the camera;
+  at f66/f225 the remake's pads read a touch stubbier and its boot reads smaller.
 - s438 -> at f350-352 the original's fountain column is soft out-of-focus blobs while the remake's
   grains read sharper; the remake's column at f352 reaches ~100 px lower; the veil reads smoother.
 - s436 -> the S12 (<418) boots read saturated navy where the original's read grey-blue; the
@@ -281,8 +240,7 @@ src/models/{gift,stocking,beanie,house,bauble,bell,snowman,wreath}.js (lit colou
 - s428 -> the original keeps a brighter teal goggle/hood rim at f470 than the spec .30.
 - s427 -> the old jacket keeps its two drawcords and the zip puller; the f129 toothed zip.
 - s426 -> the old string dots sit over the snow.
-- s424 -> f38's lower glitter-crop band reads smoother; two pre-existing fixed bright dots at f38
-  (~152,952)/(~180,973).
+- s424 -> f38's lower glitter-crop band reads smoother; two pre-existing fixed bright dots at f38.
 - s423 -> the sun glow keeps +16/255 at 80-140 px; scene-1 powder fan clumpier; scene-1/2 trees
   darker/greener.
 - s421 -> at f42 the right gradient / hem-roll salmon reads ~1.3x stronger.
@@ -299,30 +257,24 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- **s452: out/t99d/ - measure.py (letter/ring measurement on the same bright-pixel mask on both
-  films + the >= 400 px sheet builder), boxes.js (eval probe: projected label boxes + quiet/halo/lit
-  reads), myboxes.json (the nine projected label boxes), sheet-066/074/108/150/222/291/333/384/459.jpg
-  (the nine done-when sheets), check-t99d-base.log + -s452.log (69/69 both).**
-- **s451: out/t99c/ - newfn.js (the spliced laden function source), tree.bak.js (pre-bisect
-  backup), probe1.js (the geometry probe: import + per-part bbox/vertex counts), v1..v6-tree488.jpg
-  and v6-tree491.jpg (2x original/remake crops), v1/v5-mask488.jpg (green-pixel masks),
-  v4-nofir-tree488.jpg (the tier-needles-off bisect), v6-right.jpg (the six done-when right-half
-  sheets), base-right.jpg / v1-right.jpg (earlier rounds); out/check-t99c-base.log +
-  -s451.log (69/69 both).**
-- **s450: out/t99b-sheet.py (per-frame original-above/remake sheet at a scale; writes
-  out/t99b-sheet-<f>.jpg), out/t99b-sheet-418..454.jpg (the seven done-when sheets),
-  out/t99b-grid417-425.jpg, out/t99b-allsenes.jpg, out/t99b-kproj426.png, out/t99b-proj.js +
-  .json, out/t99b-table.png, out/t99b-crop426.jpg, out/t99b-solve.log,
-  out/check-t99b-base.log + -s450.log (69/69 both).**
+- **s453: out/t99e-sheet.py (whole/rider done-when sheets; rider = 300 px round the board from
+  POSE_S12 rows), out/t99e-whole-412/418/424/430/442/454.jpg, out/t99e-rider-*.jpg, out/t99e-z2-424.jpg,
+  out/t99e-z2b-418/424.jpg (2x original above / remake below), out/t99e-half-424.jpg,
+  out/t99e-base-424.jpg (HEAD baseline render), out/t99e-scene.bak.js / -main.bak.js (pre-bisect
+  backups), out/t99e-probe*.js (ray/project/uniform probes), out/t99e-len.mjs (curve length 25.0026),
+  out/check-t99e-base.log + -wip.log (69/69 both).**
+- **s452: out/t99d/ - measure.py, boxes.js, myboxes.json, sheet-066/074/108/150/222/291/333/384/459.jpg,
+  check-t99d-base.log + -s452.log.**
+- **s451: out/t99c/ - newfn.js, tree.bak.js, probe1.js, v1..v6 sheets, masks, check logs.**
+- **s450: out/t99b-sheet.py, out/t99b-*.jpg/.png, out/t99b-proj.js + .json, out/check-t99b-*.log.**
 - **s449: out/t97/ramp-376-379.jpg, out/check-t97-s449.log.**
 - **s448: out/t99/ - fix-153/163/165/285-my3x.jpg, base-*.jpg, stockA/B.jpg, s04slide.jpg;
   check-t99-base.log + -s448.log.**
-- **s447: out/t97/ - sheet.py, letters.py, probe-labelbox.js, dec.py (f384 my-box misaligned, see
-  gotchas), dw-362..418.jpg, flick-378-390.jpg, smallhat.jpg, ref-glow-ramp.jpg, my-glow-377/378.jpg,
-  box-my384.jpg / box-ref384.jpg, contact.jpg, my-367-hat.jpg / my-384-hat.jpg, beanie.bak.js,
-  check-t97-base.log, check-t97-s447.log + -final.log.**
-- **s446: out/t97/dec.py boxes and masks; my-367.jpg / ref-367.jpg / my-384.jpg / ref-384.jpg;
-  my-brim-367.jpg / ref-brim-367.jpg; my-glyph-6x.jpg; probe1-5.js.**
+- **s447: out/t97/ - sheet.py, letters.py, probe-labelbox.js, dec.py, dw-362..418.jpg,
+  flick-378-390.jpg, smallhat.jpg, ref-glow-ramp.jpg, my-glow-377/378.jpg, box-my384.jpg /
+  box-ref384.jpg, contact.jpg, my-367-hat.jpg / my-384-hat.jpg, beanie.bak.js, check logs.**
+- **s446: out/t97/dec.py boxes and masks; my/ref-367/384.jpg; my-brim-367.jpg / ref-brim-367.jpg;
+  my-glyph-6x.jpg; probe1-5.js.**
 - **s445: out/t96c/ - cmp-*.jpg, fix-*.jpg, z2/z3-*.jpg, cl-*.jpg, clouds4.jpg, f48-356..359.jpg,
   ab2-*.jpg, spray-110*.jpg, probe1/2/4/5.js, clouds.bak.js, check-t96c-*.log.**
 - **s444: out/t98-frames.txt, out/t98-centers.js + .json, out/t98-grid.py, out/t98-headprobe.py,

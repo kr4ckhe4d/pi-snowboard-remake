@@ -225,30 +225,51 @@ export const TRACK_SPOTS = [
   [1.82, 19.29], [1.76, 19.42], [1.6, 19.53], [1.31, 19.65], [0.77, 19.8], [0.04, 19.88],
   [-0.6, 19.96], [-1.34, 20.05], [-1.74, 20.12], [-2.02, 20.24], [-2.22, 20.42], [-2.31, 20.6],
 ];
-export const TRACK_COLS = [-0.13, -0.085, -0.062, -0.045, -0.022, 0, 0.022, 0.045, 0.062, 0.085, 0.11, 0.15];
+// T99e: the twelve columns are no longer symmetric about 0 - the cross-section sits a little to
+// one side of the middle and the sideways shift table below moves the whole of it
+export const TRACK_COLS = [-0.15, -0.075, -0.055, -0.04, -0.022, -0.005, 0.012, 0.027, 0.042, 0.06, 0.1, 0.15];
 const TRACK_ROW = 0.015;
 // the kind of piece by length along the curve, mixed evenly in between; F to the end
+// T99e: the stops re-measured on the original's ground plan
 const TRACK_KIND_AT = [
   [0, "E"], [0.36, "B"], [1.14, "B"], [1.44, "A"], [2.7, "A"], [3, "C"], [3.4, "C"], [3.68, "D"],
-  [4, "D"], [4.7, "E"], [5.5, "E"], [5.94, "B"], [6.3, "B"], [6.8, "A"], [8.5, "A"], [8.85, "C"],
-  [9.2, "C"], [9.48, "D"], [9.8, "D"], [10.6, "E"], [11.9, "E"], [12.3, "B"], [12.8, "B"],
-  [13.2, "A"], [15.8, "A"], [16.15, "C"], [16.42, "C"], [16.66, "D"], [17, "D"], [17.8, "E"],
+  [4, "D"], [4.7, "E"], [5.5, "E"], [5.94, "B"], [6.6, "B"], [7, "A"], [8.3, "A"], [8.5, "C"],
+  [9.15, "C"], [9.3, "D"], [9.8, "D"], [10.4, "E"], [11.9, "E"], [12.3, "B"], [12.8, "B"],
+  [13.1, "A"], [15.55, "A"], [15.75, "C"], [16.3, "C"], [16.45, "D"], [17, "D"], [17.6, "E"],
   [19.98, "E"], [20.34, "B"], [20.82, "B"], [21.23, "F"],
 ];
-// the factor on the snow across the twelve columns, per kind
-// T21 fix B (s382): the dark core was columns 4-6 (0.044 m across) and read as a ~3 px hard
-// line at f426-454 where the original is a soft ~10 px crumbly furrow; the core now spans
-// columns 3-8 (~0.11 m) with soft shoulders at 2/8-9, edges still 1.0, D and E untouched (the
-// older faint stretches match as they were), crumb strengths unchanged
+// the factor on the snow across the twelve columns, per kind. T99e: every number then times
+// .965 (this takes the light band away), applied once to the table below; the vertex colour cap
+// in main.js's band shader went with it from 1.2 to 1.3
 const TRACK_FAC = {
-  A: [1, 1, 0.97, 0.82, 0.64, 0.55, 0.6, 0.74, 0.92, 1, 1, 1],
-  B: [1, 1, 0.97, 0.8, 0.6, 0.5, 0.58, 0.76, 0.98, 1.02, 1, 1],
-  C: [1, 1, 0.93, 0.7, 0.47, 0.5, 0.7, 0.92, 1.08, 1.1, 1.03, 1],
-  D: [1, 1, 1, 1, 1, 1.04, 1.1, 1.14, 1.12, 1.06, 1, 1],
-  E: [1, 1, 1, 0.98, 0.95, 0.98, 1.03, 1.03, 1, 1, 1, 1],
-  F: [1, 0.92, 0.78, 0.68, 0.62, 0.66, 0.76, 0.9, 1, 1, 1, 1],
+  A: [1, 0.985, 0.88, 0.72, 0.56, 0.47, 0.46, 0.56, 0.85, 1.02, 1, 1],
+  B: [1, 1, 0.93, 0.82, 0.67, 0.58, 0.54, 0.65, 0.9, 1, 1, 1],
+  C: [1.02, 0.95, 0.78, 0.56, 0.42, 0.4, 0.64, 1.1, 1.3, 1.28, 1.12, 1],
+  D: [1, 1.02, 1.04, 1.04, 1.04, 1.08, 1.2, 1.3, 1.3, 1.25, 1.08, 1],
+  E: [1, 1, 1, 1, 1, 0.97, 0.97, 1, 1, 1, 1, 1],
+  F: [1, 1, 0.97, 0.8, 0.6, 0.5, 0.52, 0.74, 1.08, 1.12, 1.04, 1],
 };
-const TRACK_CRUMB = { A: 0.1, B: 0.06, C: 0.05, D: 0.1, E: 0.16, F: 0.2 };
+for (const kk of Object.keys(TRACK_FAC)) TRACK_FAC[kk] = TRACK_FAC[kk].map(v => v * 0.965);
+// T99e: F's crumbs are the mildest of the six
+const TRACK_CRUMB = { A: 0.1, B: 0.06, C: 0.05, D: 0.1, E: 0.16, F: 0.08 };
+// T99e: the whole cross-section moves sideways - the same amount added to every column - by the
+// length along the curve, linear in between; the last value and on
+const TRACK_SHIFT_AT = [
+  [0, 0], [5.9, 0.05], [6.6, 0.02], [7.5, 0.012], [8.3, 0.005], [8.8, -0.02], [9.4, 0],
+  [11.9, 0.05], [12.3, 0.06], [12.8, 0.045], [13.3, 0.005], [14.5, 0], [15.3, -0.015],
+  [15.8, -0.03], [16.3, -0.02], [16.7, 0], [20.9, 0], [21.5, 0.02], [22, -0.02], [22.4, -0.02],
+  [23, -0.06], [23.6, -0.055], [24, -0.03], [24.3, -0.015], [24.6, -0.03],
+];
+function trackShiftAt(L) {
+  const last = TRACK_SHIFT_AT[TRACK_SHIFT_AT.length - 1];
+  if (L <= TRACK_SHIFT_AT[0][0]) return TRACK_SHIFT_AT[0][1];
+  if (L >= last[0]) return last[1];
+  for (let i = 0; i < TRACK_SHIFT_AT.length - 1; i++) {
+    const [la, va] = TRACK_SHIFT_AT[i], [lb, vb] = TRACK_SHIFT_AT[i + 1];
+    if (L >= la && L <= lb) return va + (vb - va) * (L - la) / (lb - la);
+  }
+  return last[1];
+}
 
 // the grid once, in hill space: position (x z), lateral offset, arc length, tangent, crumb
 // strength and the vertex colour of the factor (a q below 1 -> q, q^1.04, q^0.86)
@@ -280,8 +301,9 @@ export function buildTrackData() {
   for (let r = 0; r <= rows; r++) {
     const Lr = Math.min(L, r * TRACK_ROW);
     const { p, t } = at(Lr);
-    // left of the way down: up x dir = (dz, -dx)
+    // left of the way down: up x dir = (dz, -dx); T99e: the sideways shift rides every column
     const px = t.z, pz = -t.x;
+    const shf = trackShiftAt(Lr);
     let k1 = TRACK_KIND_AT[0][1], k2 = k1, ft = 0;
     for (let i = 0; i < TRACK_KIND_AT.length - 1; i++) {
       const [la, ka] = TRACK_KIND_AT[i], [lb, kb] = TRACK_KIND_AT[i + 1];
@@ -291,7 +313,7 @@ export function buildTrackData() {
     const FA = TRACK_FAC[k1], FB = TRACK_FAC[k2];
     const s1 = TRACK_CRUMB[k1], s2 = TRACK_CRUMB[k2];
     for (let c = 0; c < cols; c++) {
-      const off = TRACK_COLS[c];
+      const off = TRACK_COLS[c] + shf;
       hill[vi * 2] = p.x + px * off; hill[vi * 2 + 1] = p.z + pz * off;
       cen[vi * 2] = p.x; cen[vi * 2 + 1] = p.z;
       lat[vi] = off; lenA[vi] = Lr;

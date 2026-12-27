@@ -4993,7 +4993,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   the wreath band reads salmon at f333 and the snowman scarf / beanie brim albedos are
   pre-existing; per-shot framing family (wreath reads 1.76x larger at f333, house sign ~27 px
   lower at f459).
-- [ ] **T99e The slope of scene 12: a furrow that shows, and shadows under the rider and the things.** (added from outside the loop by Claude, 27 December; measured on the slope's ground plan in the original and tried out. Words and numbers only. After T99d, before T22.)
+- [~] **T99e The slope of scene 12: a furrow that shows, and shadows under the rider and the things.** (added from outside the loop by Claude, 27 December; measured on the slope's ground plan in the original and tried out. Words and numbers only. After T99d, before T22.)
   Look at f410 to f454 beside the original. His track is nearly invisible in ours (at most 13 percent darker than the snow, and gone far away, because `fadeDark` in src/main.js fades it with the distance; the whole band is also 4 percent too light). The things on the slope cast no shadow at all. The rider's own shadow is a pale streak off the tail of the board at a wrong angle, so the board looks as if it hovered: that is the worst of the three, the film must show the board standing on the snow.
   1. The track band (src/hillview.js, src/main.js). TRACK_COLS: -.15, -.075, -.055, -.04, -.022, -.005, .012, .027, .042, .06, .10, .15. TRACK_FAC, every number then times .965 (this takes the light band away):
      A: 1, .985, .88, .72, .56, .47, .46, .56, .85, 1.02, 1, 1.
@@ -5014,6 +5014,20 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
      snowman: A -.95, 12.38; B -.72, 12.36; w .08; k .7.
      house: A -2.0, 20.35; B -1.8, 20.32; w .12; k .4.
   3. The rider's shadow is one more strip of the same kind, w .06, k 1. It starts at the ground point SEEN BEHIND the middle of the board: the ray from the camera through the middle of the board, met with the ground y 0, and sent to the hill with forestMatrix. (Not the point straight below the board: in scene 12 the board is not exactly on the ground plane, and at f414 and f429 the shadow would lie beside it.) A is that point plus (.03, -.012), B is that point plus (.40, -.075). Its strength is 0 at f402, 1 from f406 to f432 and 0 again at f437. From f403.5 to f437 the rider's own cast shadow is off, the way `shadowOff` already does it at the take-off.
+  NOTE s453 PARTIAL - all three parts implemented and check 69/69 (out/check-t99e-wip.log;
+  baseline out/check-t99e-base.log): (1) TRACK_COLS/KIND_AT/FAC (x .965)/CRUMB F .08/shift table in
+  src/hillview.js, fadeDark 1 and vertex cap 1.3 in the band shader (src/main.js); (2) the seven
+  things' strips in src/scene.js (THING_SHADE, uThingShadeA/B, max-strength multiply (.30,.37,.49)
+  inside the uForestOn block); (3) the rider's strip slot 7, w .06 k by RIDER_SHADE, written in
+  main.js AFTER the ground trick and the pose (two bugs fixed there: read-before-ground-trick and
+  ray origin at the centre instead of the camera). Rider strip measured at f414: core ~0.60 of the
+  clean snow against the original's ~0.71-0.79 (as dark as the original), starting behind the board
+  centre and lying to its right. LOOKED at: whole-412/424/442, rider-414 (out/t99e-*.jpg): shadows
+  right of wreath/rider/house present, furrow present but reads thinner than the original's soft
+  groove. LEFT: look at the remaining done-when sheets (rider crops f407 f410 f418 f422 f425 f429,
+  whole f418 f430 f454 - stills are in shots/still/NNNN.jpg, out/t99e-sheet.py rebuilds them),
+  then tick. Bisect backups out/t99e-scene.bak.js / -main.bak.js (scene.js already restored from
+  the former; main.js debug line removed).
   Done when: sheets of the original above yours: whole pictures f412, f418, f424, f430, f442, f454, and pictures 300 pixels wide round the rider f407, f410, f414, f418, f422, f425, f429. The track reads as one clear furrow from the gate down to the rider; every thing has its blue shadow to the right; the rider's shadow begins under the board and lies to its right, as dark as in the original; `check` passes all 69.
 - [ ] **T99f Needle brightness and background blur, scene by scene.** (added from outside the loop by Claude, 27 December; measured in all key frames and tried out. Only numbers change. After T99e, before T22.)
   The needles of the background trees are far too dark in some scenes and too light in others, and in eight scenes the background is much more blurred than in the original.

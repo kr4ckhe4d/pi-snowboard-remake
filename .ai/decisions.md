@@ -8765,3 +8765,18 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
    weakest x0.57 (baseline x0.61, limit 0.5) - the gift/stocking letters sit a little lower in L*
    than the old bluish-white, all 14 measured frames stay readable; colour 4.6 / worst 11.1
    unchanged; player 60 fps.
+
+## s453 (T99e)
+- The rider-shadow strip is read AFTER the ground trick (T10b ground, main.js ~line 2141): before it
+  the board still hangs at the pose table's height (~4 m up in S12) and the camera ray through the
+  board's middle meets the snow tens of metres away - the strip then landed as a hard grey band at
+  hill (-2.1, 17.3) with nothing standing there (the "floating band" at f424 (256-328, 319-327)).
+- The ray itself: point = camera.position + dir * t with t = -cam.y / dir.y (dir = centre - cam).
+  The first attempt added dir*t to the CENTRE; that is the wrong origin and was the second bug.
+- solve-snow.mjs NOT re-run for T99e: the handoff warning covers changing S12's GEOMETRIC shade
+  (the forest shade table / slopeshadedata.js); T99e adds strips and re-shapes the track band, and
+  the colour gate improved without a re-solve (S12 3.3 -> 3.2). If a later session changes
+  slopeshadedata.js or the shade blocks of S12, re-run SNOW_ONLY=S12.
+- The touch gate counts the new rider shadow at f414 as one of its "dark patch BESIDE the board"
+  misses (6 -> 7 of 68; cap 0.2*68 = 13.6) - the original HAS a shadow there, so the gate's miss
+  list is expected to carry S12 frames now; margin is large.

@@ -182,6 +182,26 @@ export function buildScene() {
     on: { value: 0 },
     tex: { value: forestTex },
   };
+  // T99e: the shadows of the things on the hill's ground plan (hill x, hill z), only S12, in the
+  // same place as the forest's shade. Each is a strip from A to B: its half width is w at A and
+  // shrinks evenly to .65 w at B; the strip is full up to .65 of its half width and gone at 1.3
+  // of it, smooth in between; its strength is k at A and falls evenly to .7 k at B. The snow is
+  // multiplied by (.30 .37 .49) at strength 1; where two strips meet the stronger one counts.
+  // Slot 7 is the rider's, written by main.js every frame of S12 (k 0 outside its window)
+  const THING_SHADE = [
+    // ax az bx bz w k
+    [-1.35, 15.34, -1.04, 15.285, 0.045, 0.95], // stocking
+    [-1.72, 18.01, -1.45, 17.955, 0.036, 0.95], // wreath
+    [1.16, 16.72, 1.35, 16.69, 0.085, 0.95], // bell
+    [0.62, 13.93, 0.77, 13.89, 0.1, 0.95], // bauble
+    [0.06, 10.86, 0.26, 10.78, 0.09, 0.8], // gift
+    [-0.95, 12.38, -0.72, 12.36, 0.08, 0.7], // snowman
+    [-2.0, 20.35, -1.8, 20.32, 0.12, 0.4], // house
+    [0, 12, 0.4, 12, 0.06, 0], // the rider, per frame
+  ];
+  const thingShadeA = THING_SHADE.map(s => new THREE.Vector4(s[0], s[1], s[4], s[5]));
+  const thingShadeB = THING_SHADE.map(s => new THREE.Vector4(s[2], s[3], 0, 0));
+  const thingShade = { a: thingShadeA, b: thingShadeB };
   // T15n: the soft violet shade of the original's snow - per shot a list of soft ellipses
   // (src/shades.js, fitted by scripts/solve-shade.mjs); setShade(id) fills the uniforms
   const SHADE_MAX = 16;
@@ -271,6 +291,9 @@ export function buildScene() {
     sh.uniforms.uForestH = forest.h;
     sh.uniforms.uForestOn = forest.on;
     sh.uniforms.uShadeTex = forest.tex;
+    // T99e: the things' and the rider's shadow strips on the hill's ground plan
+    sh.uniforms.uThingShadeA = { value: thingShadeA };
+    sh.uniforms.uThingShadeB = { value: thingShadeB };
     sh.uniforms.uPowderShade = snowFx.powderShade;
     // T78 PART 1: the skin's handles
     sh.uniforms.uSkinOn = snowFx.skinOn;
@@ -325,6 +348,8 @@ uniform mat3 uForestH;
 uniform float uForestOn;
 uniform float uPowderShade;
 uniform sampler2D uShadeTex;
+uniform vec4 uThingShadeA[8];
+uniform vec4 uThingShadeB[8];
 uniform float uSkinOn;
 uniform float uSkinK;
 uniform float uSkinA[6];
@@ -597,6 +622,25 @@ float ghash(vec2 c) {
     float pq = length(vec2((hill.x - 2.10) / 0.25, ((hill.y + 0.15 * (hill.x - 2.10)) - 19.30) / 0.14));
     float pk = (1.0 - smoothstep(0.45, 1.25, pq)) * uPowderShade;
     diffuseColor.rgb *= mix(vec3(1.0), vec3(0.36, 0.43, 0.62), pk);
+    // T99e: the shadows of the things and of the rider - strips from A to B on the hill's ground
+    // plan; half width w at A to .65 w at B, full up to .65 of it and gone at 1.3 of it; strength
+    // k at A to .7 k at B; where two meet the stronger one counts (the max of the strengths)
+    float bestS = 0.0;
+    for (int i = 0; i < 8; i++) {
+      vec4 A = uThingShadeA[i], B = uThingShadeB[i];
+      if (A.w <= 0.0) continue;
+      vec2 ab = B.xy - A.xy;
+      float ab2 = dot(ab, ab);
+      if (ab2 < 1e-9) continue;
+      vec2 rel0 = hill - A.xy;
+      float t = dot(rel0, ab) / ab2;
+      if (t < 0.0 || t > 1.0) continue;
+      float hw = A.z * (1.0 - 0.35 * t);
+      vec2 rel = rel0 - ab * t;
+      float prof = 1.0 - smoothstep(0.65 * hw, 1.3 * hw, length(rel));
+      bestS = max(bestS, A.w * (1.0 - 0.3 * t) * prof);
+    }
+    if (bestS > 0.0) diffuseColor.rgb *= mix(vec3(1.0), vec3(0.30, 0.37, 0.49), bestS);
   }
   // T37: the picture-space colour field on top of everything above (S02 keeps its hand-typed
   // ellipses and the field comes on them); the solver fits it, all-1 until then
@@ -723,5 +767,5 @@ if (uTrim.z > 0.001) {
     shadeLine.value.set(z, soft, strength, side);
   }
 
-  return { scene, sun, hemi, sky, fill, amb, ground, rim, canopy, contact, groundCut, uTrim, uTrimCol, setShade, setShadeOvals, setShadeLine, snowFx, forest };
+  return { scene, sun, hemi, sky, fill, amb, ground, rim, canopy, contact, groundCut, uTrim, uTrimCol, setShade, setShadeOvals, setShadeLine, snowFx, forest, thingShade };
 }
