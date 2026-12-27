@@ -8086,3 +8086,25 @@ original's sun-lit ball, colour gate 7.1 passes.
   0-31 only lose the old <=0.15-weight mauve edge band: the scene-1 sheets keep their structure
   (looked at f14/f24/f31) but are NOT pixel-identical to s420 - accepted, the done-when asks for
   structure there, and f50+ IS pixel-identical (worktree proof f50/f57/f123 maxdiff 0).
+
+## s422 (T92 partial)
+- The gate's vertical layout is NOT the banner model's: the original's cloth centre sits at 0.58 of
+  its width above the feet, the model's at 0.75. Decision: the cloth keeps its own proportions
+  (clothHeight is its natural picture height) and the POSTS carry the stretch (postTop = cloth top +
+  0.02 s, extras scale.y = postTop/1.58, mounds un-squashed by 1.58/postTop). The task's "stretched
+  in height ... must not squash the cloth" reads this way; the numbers (clothHeight == natural
+  0.42 s f/dc) confirm it.
+- nearness = a homothety about the camera (position lerped to n of the way, scales times n): the
+  picture does not move, the gate stands in front of the rider in depth. Implemented in opening.js.
+- hisShadow: the z-squeeze by hisShadowDepth multiplies the offset from N only, the oval radii stay
+  as typed (the table gives one oval set, no per-frame radii).
+- Powder REPLACES the T15/T29 mist (fx.mist removed from s01.js): the task's fan (45 puffs, one
+  canvas, plane parallel to the picture above the board's middle and 0.5 m behind) is the same
+  effect, measured.
+- Grains (scene 2): constant screen radius 1.7-3.2 px (gl_PointSize = 2 r, no distance attenuation),
+  static (the table gives no time term), strength .05+.30 r^5 times the square of the shade keep
+  product of SHADE_BLOBS.S02 precomputed in JS; additive with alpha 1 so the strength lands once;
+  the old glints and the falling flakes hide in S02 only.
+- Balls: the paint shader's side factor cannot express the task's (x + .35 y); the edge lands on
+  the right silhouette (edgeStrength2 + sideX 1) and on the top (uEdge with topW 1), both at the
+  table's edgeStrength 0.3.

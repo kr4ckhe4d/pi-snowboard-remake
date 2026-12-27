@@ -4633,7 +4633,14 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   unchanged. Residuals: the f42 right gradient/hem salmon ~1.3x stronger and ~12 px wide vs the
   original's ~8 px, the cream rim 1-2 px vs the original's 2 px, egg centre still left of the
   original's (known).
-- [ ] **T92 What stands around him in scenes 1 and 2: gate, tree, shadows, powder, sun, glitter.** (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. After T91, before T22.)
+- [~] **T92 What stands around him in scenes 1 and 2: gate, tree, shadows, powder, sun, glitter.**
+  NOTE session 422 PARTIAL - all eleven items coded (src/opening.js gate/powder/cloud/sun, src/t92data.js
+  from scripts/make-t92-data.mjs, s0102bg tree lean + painted balls + hisShadow ovals on the board nose,
+  shades.js S02 table, sky.js narrowed glow, snow.js 42k grains + no flakes in S02, s01/s02 lenses);
+  gate cloth box probed at f0/5/10/14/20/26/31: x and y within 1.6 px, width within 4 px, but the
+  projected height reads ~9% over the table at f0/f5 (111.3 vs 101.7) although the solve is exact in
+  world units - open. NOT done: no sheet looked at except the f5 gate, no strip, no check since the
+  edits, powder/cloud/sun/grains/shadows/tree/balls unverified by eye. (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. After T91, before T22.)
   Numbers: `reference/start.json`, parts `scene1` and `scene2`. It is all about frames 0 to 49; from frame 50 on nothing changes.
   **Scene 1 (frames 0 to 31)**
   1. The picture is sharp from front to back: `lens` .008 (yours .045 blurs gate, trees and hills).
