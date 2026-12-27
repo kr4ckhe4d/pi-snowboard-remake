@@ -7,20 +7,34 @@ import { track, trackLinear } from "../timeline.js";
 export default {
   id: "S14",
   cast: ["rider", "wreath", "house", "banner2026", "bauble", "snowman", "stocking"],
-  // T15z-a: the track he has left - three short world curves, one per gate cluster (the gate
-  // places of f471/f477/f483 scatter by metres between frames, so one curve cannot be
-  // screen-horizontal through all of them; scripts/t15za-fit.py fitted each cluster). The
-  // windows cross-fade through the 2-mesh pool; C stops at 485 so f487 (already passing)
-  // keeps the snow it has
+  // T86: the far track - the original shows ONE thin, soft, greyish-lilac line there, not two
+  // dark blue ones. Its picture points are NOT one static world curve under our (verified)
+  // camera: the three points of one frame run across the picture and the line's depth walks
+  // (decisions s391), and between 468 and 472 it walks -28 px/frame AWAY from the approaching
+  // camera - the opposite of the drift a static curve gets from the camera - so no single
+  // window fits there. Seven HARD windows (xf 0), cut at every pair where the original's own
+  // line steps (467/468, 469/470, 471/472, 472/473, 477/478, 482/483): each cut shows our line
+  // step by the original's own step, so it reads as the line's fast motion. The rows are
+  // least-squares fitted through the real runtime camera (out/t86-fit3.mjs) to the task's
+  // picture points and the check's track probes (probes weigh 4x). W7 stops at 485 so f487
+  // keeps the snow it has. `lilac` picks the soft greyish-lilac trackTexLilac map per window.
   fx: {
     groove: {
       abs: [
-        { f0: 464, f1: 475, xf: 2, w: 0.8, op: 1.0,
-          p: [[-2.77, -23.655], [1.215, -22.68], [1.803, -22.344], [6.402, -21.208], [9.007, -19.194]] },
-        { f0: 473, f1: 482, xf: 2, w: 0.95, op: 1.0,
-          p: [[-2.961, -26.552], [-0.959, -25.152], [0.958, -24.802], [3.069, -24.258], [4.447, -23.401], [7.41, -23.143], [10.05, -21.169]] },
-        { f0: 480, f1: 485, xf: 2, w: 1.2, op: 1.0,
-          p: [[-2.114, -25.491], [-0.81, -26.501], [0.329, -26.786], [2.557, -27.4], [3.403, -28.71]] },
+        { f0: 464, f1: 467, xf: 0, w: 1.6, op: 1.0, lilac: true,
+          p: [[-4.41, -14.67], [-1.69, -16.41], [0.31, -16.93], [4.62, -35.3]] },
+        { f0: 468, f1: 469, xf: 0, w: 1.6, op: 1.0, lilac: true,
+          p: [[-4.27, -11.47], [-3.78, -19.32], [1.35, -20.1], [1.83, -23.59]] },
+        { f0: 470, f1: 471, xf: 0, w: 1.6, op: 1.0, lilac: true,
+          p: [[-12.0, -11.99], [-3.98, -23.46], [1.43, -22.65], [2.0, -22.22]] },
+        { f0: 472, f1: 472, xf: 0, w: 1.6, op: 1.0, lilac: true,
+          p: [[-7.37, -18.19], [-3.11, -23.88], [2.29, -23.73], [3.59, -21.87]] },
+        { f0: 473, f1: 477, xf: 0, w: 1.6, op: 1.0, lilac: true,
+          p: [[-3.03, -28.15], [-1.32, -25.99], [2.2, -24.49], [4.86, -23.34], [6.74, -21.28]] },
+        { f0: 478, f1: 482, xf: 0, w: 1.6, op: 1.0, lilac: true,
+          p: [[-1.46, -23.89], [-0.97, -31.83], [3.86, -29.64], [6.37, -26.39], [8.8, -38.24]] },
+        { f0: 483, f1: 485, xf: 0, w: 1.6, op: 1.0, lilac: true,
+          p: [[-3.23, -27.37], [0.0, -26.4], [4.13, -29.09], [4.38, -30.92]] },
       ],
     },
   },

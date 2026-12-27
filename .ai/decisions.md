@@ -7416,3 +7416,29 @@ original's sun-lit ball, colour gate 7.1 passes.
   and f482's right point stay ~15-40 px off (they are the mutually-inconsistent ones); f487's gate
   probe (180,502, original dip 14) stays a miss (our curve cannot reach 49 m); track gate expected
   at 4 misses (f300, f459, f463, f487) vs baseline 6 - the f477 x2 misses become passes.
+
+## s392 - T86 item 4: the settled 3-window rows FAIL when measured; seven hard windows, fitted
+
+- Typed the s391 design first and MEASURED it (out/t86-dips.py, a calibrated python replica of
+  film.mjs window.dips + the track rule): all eight S14 probes MISSED - f471 +60 px off (the
+  rows were never fitted to the probe frame) and f483 -26 px (changing C's p[0..1] moved the
+  Catmull-Rom tangent near p[2..4]), and every line 4-6x too weak (dips 0.3-6.6 vs 12-15): a
+  10%-of-ribbon core arrives through the ~6 px lens disc as a ~2 L smear. The s391 EXPECT
+  ("f471/f483 stay passes") was a guess and is false; the row-profile searches that "confirmed"
+  -7/+7/-10 at 464/467/469 were artifacts (the search windows did not bracket the line).
+- The reference line is a per-frame 2D element whose walk OPPOSES the static curve's camera
+  drift in 468-472 (-28 px/frame away from the approaching camera): no single window fits there.
+  DECISION: seven hard xf-0 windows, cut at every pair where the original's own line steps
+  (467/468, 469/470, 471/472, 472/473, 477/478, 482/483), each cut showing our line step by the
+  original's step. Rows least-squares fitted through the REAL runtime camera (out/t86-fit3.mjs,
+  LM, numeric Jacobian, probes weigh 4x, shape guards: monotone-x, z > -12, W6 straightness 0.7)
+  to the task's picture points + the gate probes; fit residuals <= 16 px.
+- Look: trackTexLilac core WIDE (v 0.32-0.68, alpha 0.9, colour (143,136,164)), no crumbs, no
+  bright lip, NO tail fade (the f477 x600 probe sits at u ~0.9 on W5 and a u-fade would put it
+  in the ramp); w 1.6, op 1.0. Result: all seven S14 probes pass with b/a 0.50-1.38 (gate
+  [0.4, 2.5]); the f477 strip reads like the original's soft greyish-lilac band. Expected track
+  misses film-wide: 4 (f300, f459, f463, f487) vs baseline 6.
+- OPEN: the f464 and f469 strips show the W1/W2 lines faint or tilted versus the original's
+  clear band (the fitters hit the target x's but the mid-span look is unverified); W3's x-12
+  left hook, W6's z wobble and W7's tail hook unverified on the in-between frames. Full check
+  NOT run yet this session; generator overrides and the Done-when sheets untouched.

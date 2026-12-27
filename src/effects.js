@@ -174,6 +174,35 @@ function trackTex() {
   return t;
 }
 
+// T86: the S14 far track - the original shows ONE thin, soft, greyish-lilac line there, not the
+// dark blue furrow of trackTex: a SMOOTH vertical gradient (alpha 0 at v 0.06, 0.9 at v 0.32,
+// held to v 0.68, 0 at v 0.94) in greyish lilac (143,136,164 - the blend maths: out = snow +
+// A*(tex-snow), A = texAlpha*op, lands the core near the original's measured (186,176,185) on
+// snow (215,205,207)), NO crumbs and NO bright lip. The core is WIDE (a third of the ribbon):
+// the lens defocuses the track by a ~6 px disc, and a narrow core arrives as a 2 L smear - the
+// s391 rows with a 10% core measured dips 0.3-2.6 against the original's 12-15. NO tail fade:
+// the fitted curves end off-screen or at the line's own end, and a u-fade put the f477 x600
+// probe (u ~0.9) in its ramp. Chosen per window by the `lilac` flag (s14.js fx.groove.abs);
+// each pool mesh owns its material, so a per-window map swap needs no recompile.
+function trackTexLilac() {
+  const w = 512, h = 128;
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  const grad = g.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, "rgba(143,136,164,0)");
+  grad.addColorStop(0.06, "rgba(143,136,164,0)");
+  grad.addColorStop(0.32, "rgba(143,136,164,0.9)");
+  grad.addColorStop(0.68, "rgba(143,136,164,0.9)");
+  grad.addColorStop(0.94, "rgba(143,136,164,0)");
+  grad.addColorStop(1, "rgba(143,136,164,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 // T15h2: the lit trail - a thin warm line (core ~6 px at the S12 distances) with a soft warm
 // glow and the shadow side of the groove, fading towards the tail like the groove
 function warmTrailTex() {
@@ -310,6 +339,7 @@ export function makeEffects() {
   ggeo.setDrawRange(0, 0);
   const gmap = grooveTex();
   const tmap = trackTex();
+  const lmap = trackTexLilac();
   const wmap = warmTrailTex();
   const gmesh = new THREE.Mesh(ggeo, new THREE.MeshBasicMaterial({
     map: gmap, transparent: true, depthWrite: false, side: THREE.DoubleSide,
@@ -721,6 +751,9 @@ export function makeEffects() {
         absActive = true;
         const ctr = curveCenters(sg.p, M + 1);
         const mesh = absPool[used++];
+        // T86: each pool mesh owns its material, so the per-window map swap (the soft lilac
+        // S14 far track vs the dark furrow) needs no recompile - both textures are present
+        mesh.material.map = sg.lilac ? lmap : tmap;
         ribbonVerts(mesh.geometry.attributes.position.array, ctr, M + 1, sg.w ?? 0.22);
         mesh.geometry.attributes.position.needsUpdate = true;
         mesh.geometry.setDrawRange(0, M * 6);
