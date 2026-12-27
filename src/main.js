@@ -378,6 +378,38 @@ const _v = new THREE.Vector3(), _d = new THREE.Vector3();
 // T10b ground: the three jumps of the clip (tools/film.mjs); outside them the board lies on the
 // snow, inside them it keeps the height its own track gives it
 const JUMP_FRAMES = [[167, 184], [346, 360], [503, 516]];
+// T77b (PART 2 of T77): the board's shade that ties it to the snow - per shot a table of
+// [frame, strength and reach (px) of the dark one, strength and reach of the pink one]; straight
+// lines between the entries of a shot, nothing outside them. The dark shade multiplies the snow
+// by (.15 .07 .18), the pink one (light coming through and off the board) by (1 .72 .76); both
+// x (1 - height/.10), at least 0, while the board is in the air (src/scene.js draws them)
+const BOARD_SHADE = {
+  S02: [[49, .60, 12, 0, 30]],
+  S03: [[51, .38, 23, .44, 20], [54, .30, 31, .54, 20], [60, .24, 46, .13, 27], [66, .57, 43, .40, 45], [72, .87, 62, .53, 45], [77, 1, 62, .93, 45]],
+  S04: [[78, .39, 48, .62, 43], [81, .36, 41, .65, 39], [87, .28, 11, .09, 32], [93, .18, 9, .15, 46], [99, .69, 14, .26, 52], [105, .46, 17, .83, 38], [111, .36, 33, .80, 40], [117, .46, 20, .80, 37], [119, .68, 12, .80, 41]],
+  S05: [[120, 0, 20, 0, 30], [123, 0, 20, 0, 30], [129, 0, 20, .34, 32], [134, 0, 20, .75, 32]],
+  S06: [[135, .01, 20, .09, 59], [138, .06, 62, .38, 54], [144, .38, 56, .95, 25], [150, .89, 61, .81, 54], [156, .98, 62, .98, 59], [162, .89, 48, .89, 39], [165, .96, 37, .96, 34]],
+  S07: [[186, .03, 26, .12, 60], [189, .13, 27, .45, 60], [195, .16, 30, .82, 48], [201, .76, 14, .81, 23], [207, .91, 31, .91, 42], [211, .82, 38, .82, 56]],
+  S08: [[212, .67, 37, .39, 60], [215, .64, 49, .31, 60], [221, .50, 48, .56, 60], [227, .28, 13, .99, 60], [233, .20, 40, 1, 60], [239, .13, 56, 1, 60]],
+  S09: [[240, .06, 8, .82, 23], [243, .22, 10, .89, 31], [249, .45, 35, .99, 23], [255, .35, 52, .51, 21], [261, .40, 10, .19, 54], [267, .42, 8, .36, 58]],
+  S10: [[273, .50, 59, .60, 20], [276, .51, 51, .60, 21], [282, .80, 45, .76, 51], [288, .99, 62, .70, 58], [294, .91, 62, .81, 32], [300, .94, 51, .61, 23], [306, .81, 16, .20, 32], [312, .64, 17, 0, 30], [318, .61, 36, 0, 30], [324, .59, 47, .26, 60], [330, .51, 29, .95, 60], [336, .92, 29, .86, 60], [342, .98, 22, .95, 54], [344, 1, 20, .99, 50]],
+  S11: [[361, .32, 30, .81, 60], [364, .40, 23, .83, 60], [370, .72, 40, .40, 60], [376, .63, 62, 0, 30], [382, .44, 56, .10, 20], [388, .34, 56, .48, 20], [392, .30, 62, .78, 20]],
+  S12: [[393, .60, 14, .40, 20], [399, .60, 9, .40, 14], [411, .60, 6, .40, 10], [429, .60, 6, .40, 10], [438, .60, 10, .50, 16], [447, .60, 41, 1, 60], [450, .60, 44, 1, 60], [454, .60, 49, 1, 60]],
+  S13: [[455, .34, 62, 1, 60], [458, .27, 62, 1, 60], [463, .29, 62, 1, 60]],
+  S14: [[464, .40, 44, 1, 59], [467, .44, 29, 1, 53], [473, .45, 13, .75, 27], [479, .48, 8, .25, 53], [485, .57, 8, .06, 60], [487, .59, 8, .02, 60]],
+  S15: [[488, .93, 47, 1, 56], [491, .97, 29, .98, 49], [497, .92, 50, .31, 59], [503, .58, 44, .56, 60], [504, .52, 49, .51, 60]],
+};
+// the four numbers of this frame, straight between the entries of its shot, nothing outside
+function boardShadeAt(id, tf) {
+  const T = BOARD_SHADE[id];
+  if (!T || tf < T[0][0] || tf > T[T.length - 1][0]) return null;
+  let k = 0;
+  while (k + 1 < T.length - 1 && tf > T[k + 1][0]) k++;
+  const a = T[k], b = T[k + 1];
+  if (a[0] === b[0]) return a.slice(1);
+  const w = (tf - a[0]) / (b[0] - a[0]);
+  return [1, 2, 3, 4].map(i => a[i] + (b[i] - a[i]) * w);
+}
 const smooth01 = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 // T49: the placement reads the measured table; degrees and the scratch vectors it needs
 const DEG = Math.PI / 180;
@@ -856,7 +888,10 @@ for (const n of THING_NAMES) {
 }
 // T25: the board's contact patch fades with the ground trick's target height (1 on the snow,
 // gone at 0.45 in a jump); written every applyShot, 0 while the rider is out of the shot
+// T25: the contact patch is gone at 0.45 of height above the snow (contactFade); T77b: boardA is
+// the post-trick lowest point of the board, the height the board's shade fades with in the air
 let contactFade = 0;
+let boardA = 0;
 
 // ---- backdrop per shot: cone trees and sphere hills at the places the sheets show them.
 // T06 replaces these with real spruces; for now they give every shot its skyline.
@@ -1657,6 +1692,8 @@ function applyShot(mod, t) {
     // T25: the contact patch is gone at 0.45 of height above the snow; a is the post-trick
     // lowest point (0 on the snow), so the patch is full where the board really touches
     contactFade = Math.max(0, Math.min(1, 1 - a / 0.45));
+    // T77b: the board's shade fades with this same height in the air
+    boardA = a;
     let k = (H - a) / (H - h);
     if (!(k > 0.3) || k > 3) k = 1;
     if (k !== 1) {
@@ -1834,41 +1871,56 @@ function applyShot(mod, t) {
         const e2 = rider.board.localToWorld(_anchor2.set(0, 0.03, 0.13));
         anchor = e1.y <= e2.y ? e1 : e2;
       }
-      // T31: the board's shade is a thin soft line at its lower edge, not a mat. Take the world
-      // positions of five points of the underside after the trick and derive the outline (centre,
-      // along/across axes, half length/width), the edge heights (middle, slopes, tip start) and
-      // the camera reach; the ground shader draws the line from them
+      // T77b (PART 2 of T77): the board's shade is the line of its LOWER EDGE IN THE PICTURE.
+      // 16 rings along the board; of each ring every point is projected (a point under the snow
+      // counts at height 0) and the one lying lowest in the picture is kept; the 16 places in
+      // pixels of the 720 x 1280 picture, the board's middle pixel and the per-frame strengths
+      // go to the snow shader (src/scene.js). The T31 line under the footprint is gone
       const bw = rider.board;
-      const p0 = bw.localToWorld(_bp[0].set(0, 0.015, 0));
-      const pL = bw.localToWorld(_bp[1].set(0.24, 0.015, 0));
-      const pM = bw.localToWorld(_bp[2].set(-0.24, 0.015, 0));
-      const pC = bw.localToWorld(_bp[3].set(0, 0.015, 0.11));
-      const pD = bw.localToWorld(_bp[4].set(0, 0.015, -0.11));
-      let alx = pL.x - pM.x, alz = pL.z - pM.z;
-      const al = Math.hypot(alx, alz);
-      if (al > 1e-5) { alx /= al; alz /= al; } else { alx = 1; alz = 0; }
-      let acx = pC.x - pD.x, acz = pC.z - pD.z;
-      const ac = Math.hypot(acx, acz);
-      if (ac > 1e-5) { acx /= ac; acz /= ac; } else { acx = 0; acz = 1; }
-      const HL = 0.44 * al / 0.48;
-      const HW = Math.max(0.03, 0.5 * ac);
-      const h0 = p0.y, sl = (pL.y - pM.y) / al, sc = (pC.y - pD.y) / ac;
-      const tip = 0.26 * (HL / 0.44);
-      const Cc = camera.position;
-      const level = Math.hypot(Cc.x - p0.x, Cc.z - p0.z);
-      const reachC = Math.min(0.45, Math.max(0.08, 0.030 * level / Math.max(0.05, Cc.y)));
-      contact.board.set(p0.x, p0.z, alx, alz);
-      contact.boardTL.set(acx, acz, HL, HW);
-      contact.boardTH.set(h0, sl, sc, tip);
-      contact.boardCam.set(Cc.x, Cc.z, reachC, 0.05);
-      // T26: the patch grew with the sunk board; z is the jump fade, w the active flag
-      contact.boardRect.set(0.46, 0.20, contactFade, 1);
+      const mesh = bw.userData.mesh;
+      const str = boardShadeAt(mod.id, tf);
+      const L = contact.boardLine;
+      L.on.value = 0;
+      if (mesh && str) {
+        // in the air both strengths fade: x (1 - height/.10), at least 0 (boardA is the
+        // post-trick lowest point, 0.018 below the snow on the ground)
+        const hf = Math.max(0, 1 - Math.max(0, boardA) / 0.10);
+        const dS = str[0] * hf, pS = str[2] * hf;
+        if (dS > 0.001 || pS > 0.001) {
+          const pos = mesh.geometry.getAttribute("position");
+          const M = mesh.matrixWorld;
+          let ok = true;
+          for (let k = 0; k < 16 && ok; k++) {
+            const ring = Math.round((110 * k) / 15);
+            let lowY = -1e9;
+            for (let j = 0; j < 23; j++) {
+              _lp.fromBufferAttribute(pos, ring * 23 + j).applyMatrix4(M);
+              if (_lp.y < 0) _lp.y = 0;
+              _lp.applyMatrix4(camera.matrixWorldInverse);   // view space (its w is 1)
+              if (_lp.z > -camera.near) { ok = false; break; }
+              _lp.applyMatrix4(camera.projectionMatrix);     // NDC (applyMatrix4 divides by w)
+              const py = (1 - _lp.y) * 0.5 * H;
+              if (py > lowY) { lowY = py; L.pts[k].set((_lp.x + 1) * 0.5 * W, py); }
+            }
+          }
+          if (ok) {
+            _lp.set(0, 0.047, 0).applyMatrix4(M).applyMatrix4(camera.matrixWorldInverse).applyMatrix4(camera.projectionMatrix);
+            if (!isFinite(_lp.x) || !isFinite(_lp.y)) ok = false;
+            else L.centre.set((_lp.x + 1) * 0.5 * W, (1 - _lp.y) * 0.5 * H);
+          }
+          if (ok) {
+            L.dark.set(dS, str[1]);
+            L.pink.set(pS, str[3]);
+            L.on.value = 1;
+          }
+        }
+      }
       // T49: the speed of the board at the cutting edge, from 1.5 frames before to 1.5 after
       const v0 = poseBoardEdge(mod, tf - 1.5), v1 = poseBoardEdge(mod, tf + 1.5);
       if (v0 && v1) vel.set((v1[0] - v0[0]) / 0.1, (v1[1] - v0[1]) / 0.1, (v1[2] - v0[2]) / 0.1);
       goggle = rider.head.localToWorld(_goggle.set(0.09, 0.03, 0.17));
     } else {
-      contact.boardRect.w = 0;
+      contact.boardLine.on.value = 0;
     }
     // T49: the furrow and the ground events read the same table-driven cutting edge; nothing
     // from 2 frames before to 2 frames after a jump (the board is in the air there)
@@ -1888,8 +1940,8 @@ const _vel = new THREE.Vector3();
 const _anchor = new THREE.Vector3();
 const _anchor2 = new THREE.Vector3();
 const _goggle = new THREE.Vector3();
-// T31: the five world points of the board's underside (middle, +-0.24 along, +-0.11 across)
-const _bp = Array.from({ length: 5 }, () => new THREE.Vector3());
+// T77b: the scratch for the board's ring points on their way to the picture
+const _lp = new THREE.Vector3();
 
 let lastT = 0;
 

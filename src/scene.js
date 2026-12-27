@@ -121,16 +121,19 @@ export function buildScene() {
   // main.js writes these every frame (the board from its post-trick world matrix, one slot per
   // visible thing); the ground shader multiplies the snow by a dark colour with the strength
   const contact = {
-    board: new THREE.Vector4(0, 0, 1, 0),              // cx, cz, length axis x, z
-    boardRect: new THREE.Vector4(0.46, 0.20, 0, 0),  // halfLen, halfW, jump fade, active (T26 grew it)
-    // T31: the board's shade is a thin soft line at its lower edge, not a mat. The outline is the
-    // board's own stadium as it lies over the snow (centre, along/across axes, half length/width);
-    // the heights (middle point, slopes along/across, tip start) lift the edge off the snow where
-    // the board is in the air or the tips are up; the camera reach keeps the line equally thick
-    // in the picture
-    boardTL: new THREE.Vector4(1, 0, 0.44, 0.11),      // across axis x, z, half length, half width
-    boardTH: new THREE.Vector4(0.015, 0, 0, 0.26),    // h0, slope along, slope across, tip start
-    boardCam: new THREE.Vector4(0, 0, 0.45, 0.05),    // camera x, z, reach towards camera, reach across
+    // T77b (PART 2 of T77): the board's shade is the line of its LOWER EDGE IN THE PICTURE - 16
+    // rings along the board, each ring's lowest point in the 720 x 1280 picture (a point under
+    // the snow counts at height 0); the board's middle pixel says which side of the line the
+    // board lies on, so the shade falls only below it. dark/pink are (strength, reach px) from
+    // the per-frame table, both x (1 - height/.10) in the air. The T31 line under the footprint
+    // (board/boardRect/boardTL/boardTH/boardCam) is gone
+    boardLine: {
+      on: { value: 0 },
+      pts: Array.from({ length: 16 }, () => new THREE.Vector2()),
+      centre: new THREE.Vector2(360, 640),
+      dark: new THREE.Vector2(0, 20),
+      pink: new THREE.Vector2(0, 30),
+    },
     things: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 1, 0)), // cx, cz, h, active
   };
   // T39: the closing map's end of the world - in S16 until f536 the snow stops at z 6.0 (nothing
@@ -199,11 +202,11 @@ export function buildScene() {
   // distance so nothing sparkles far away; a pure function of world position, so the film stays
   // a pure function of time
   groundMat.onBeforeCompile = sh => {
-    sh.uniforms.uBoard = { value: contact.board };
-    sh.uniforms.uBoardRect = { value: contact.boardRect };
-    sh.uniforms.uBoardTL = { value: contact.boardTL };
-    sh.uniforms.uBoardTH = { value: contact.boardTH };
-    sh.uniforms.uBoardCam = { value: contact.boardCam };
+    sh.uniforms.uLineOn = contact.boardLine.on;
+    sh.uniforms.uLine = { value: contact.boardLine.pts };
+    sh.uniforms.uLineC = { value: contact.boardLine.centre };
+    sh.uniforms.uDark = { value: contact.boardLine.dark };
+    sh.uniforms.uPink = { value: contact.boardLine.pink };
     sh.uniforms.uThings = { value: contact.things };
     sh.uniforms.uShadeA = { value: shadeA };
     sh.uniforms.uShadeB = { value: shadeB };
@@ -247,11 +250,11 @@ vClip = gl_Position;`);
       .replace("#include <common>", `#include <common>
 varying vec3 vWPos;
 varying vec4 vClip;
-uniform vec4 uBoard;
-uniform vec4 uBoardRect;
-uniform vec4 uBoardTL;
-uniform vec4 uBoardTH;
-uniform vec4 uBoardCam;
+uniform float uLineOn;
+uniform vec2 uLine[16];
+uniform vec2 uLineC;
+uniform vec2 uDark;
+uniform vec2 uPink;
 uniform vec4 uThings[8];
 uniform vec4 uShadeA[16];
 uniform vec4 uShadeB[16];
@@ -389,48 +392,42 @@ float ghash(vec2 c) {
             + 0.5 * (vnoise(P * 11.0) - 0.5);
     diffuseColor.rgb *= 1.0 + m * 0.085 * smoothstep(0.6, 3.2, rr);
   }
-  // T25: the contact shade. The board gets a rectangle of 0.8 of its length and 0.9 of its
-  // width at its place and direction - inside the snow is multiplied by a dark violet, outside
-  // that fades with the distance from the rectangle; in a jump the whole patch fades with the
-  // board's height (uBoardRect.z, 1 on the snow, gone at 0.45). Each thing gets one dark spot at
-  // its foot, strength 0.6 with ONE term of reach 0.45 h and no long tail (T30: the old 0.85 h
-  // core + 1.6 h tail left a patch as wide as the thing, which reads as the shadow of something
-  // that hovers; the thin dark line now lives on the ring's vertex colours, and this spot only
-  // shades the snow right at the foot). Both are a pure function of the world position, so the
-  // film stays a pure function of time
+  // T25/T77b: the contact shade. The board's shade is the line of its LOWER EDGE IN THE PICTURE
+  // (T77b PART 2): 16 pixels of the ring-lowest points go in as a line; a snow pixel measures dd,
+  // its distance in pixels to that line; the shade lies only below the line (above it ends within
+  // 7 px); .35 of the strength at the two ends of the line, rising to all of it 22% of the length
+  // further in. The dark one multiplies the snow by (.15 .07 .18), the pink one (light coming
+  // through and off the board) by (1 .72 .76), each mixed in by its strength
+  // (1 - smoothstep(0, reach, dd)). Each thing still gets one dark spot at its foot, strength
+  // 0.6 with ONE term of reach 0.45 h and no long tail (T30: the old 0.85 h core + 1.6 h tail
+  // left a patch as wide as the thing, which reads as the shadow of something that hovers; the
+  // thin dark line now lives on the ring's vertex colours, and this spot only shades the snow
+  // right at the foot). All are a pure function of the world position, so the film stays a pure
+  // function of time
   {
-    float cb = 0.0, ct = 0.0;
-    if (uBoardRect.w > 0.5) {
-      // T31: the outline is the board's own stadium as it lies over the snow (a straight part with
-      // a half circle at each end). For a snow point take the nearest point of the outline (inside:
-      // itself), split the way between them into the part towards the camera and the part across,
-      // divide each by its reach, d = the length of the two; the line is equally thick in the
-      // picture at the 5-15 degree viewing angle. The height of the lower edge (lift) removes the
-      // line where the edge is off the snow (jumps, bent tips)
-      vec2 C = uBoard.xy;
-      vec2 A = uBoard.zw;
-      vec2 B = uBoardTL.xy;
-      float HL = uBoardTL.z, HW = uBoardTL.w;
-      float straight = max(0.0, HL - HW);
-      vec2 rel = vWPos.xz - C;
-      float u = dot(rel, A), v = dot(rel, B);
-      vec2 capc = vec2(u < 0.0 ? -straight : straight, 0.0);
-      float inside = (abs(u) <= straight && abs(v) <= HW) || length(vec2(u, v) - capc) <= HW ? 1.0 : 0.0;
-      vec2 ql = inside > 0.5 ? vec2(u, v) : vec2(clamp(u, -straight, straight), clamp(v, -HW, HW));
-      vec2 Q = C + A * ql.x + B * ql.y;
-      vec2 w = inside > 0.5 ? vec2(0.0) : vWPos.xz - Q;
-      vec2 toCam = normalize(uBoardCam.xy - Q + vec2(1e-6, 0.0));
-      // T42: the way AWAY from the camera counts too, divided by 0.05: the old distance took
-      // only the part towards the camera, so behind the board - along its own axis, where the
-      // way away from us never faded - the contact line ran on across the whole picture
-      // (S12 f414-450). The length of all three parts together: towards, away, across
-      float dTow = max(dot(w, toCam), 0.0) / uBoardCam.z;
-      float dAway = max(-dot(w, toCam), 0.0) / 0.05;
-      float dCross = abs(dot(w, B)) / uBoardCam.w;
-      float d = length(vec3(dTow, dAway, dCross));
-      float lift = max(0.0, uBoardTH.x + uBoardTH.y * ql.x - abs(uBoardTH.z) * HW
-        + 0.53 * max(0.0, abs(ql.x) - uBoardTH.w));
-      cb = 0.90 * exp(-d) * exp(-lift / 0.06) * uBoardRect.z;
+    float cb = 0.0, cp = 0.0, ct = 0.0;
+    if (uLineOn > 0.5) {
+      vec2 p = vec2((vClip.x / vClip.w + 1.0) * 360.0, (1.0 - vClip.y / vClip.w) * 640.0);
+      float best = 1e9, bestS = 0.0, bestD = 0.0;
+      for (int i = 0; i < 15; i++) {
+        vec2 a = uLine[i], b = uLine[i + 1];
+        vec2 ab = b - a;
+        float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
+        vec2 q = a + ab * t;
+        float d = length(p - q);
+        if (d < best) {
+          best = d;
+          bestS = (float(i) + t) / 15.0;
+          vec2 nrm = vec2(-ab.y, ab.x) / max(length(ab), 1e-6);
+          // + is the side AWAY from the board's middle (uLineC sits above the line, on the board)
+          float sgn = dot(uLineC - q, nrm) > 0.0 ? -1.0 : 1.0;
+          bestD = sgn * dot(p - q, nrm);
+        }
+      }
+      float lenF = 0.35 + 0.65 * smoothstep(0.0, 0.22, min(bestS, 1.0 - bestS));
+      float above = bestD >= 0.0 ? 1.0 : smoothstep(-7.0, 0.0, bestD);
+      cb = uDark.x * lenF * above * (1.0 - smoothstep(0.0, max(uDark.y, 0.5), max(bestD, 0.0)));
+      cp = uPink.x * lenF * above * (1.0 - smoothstep(0.0, max(uPink.y, 0.5), max(bestD, 0.0)));
     }
     for (int i = 0; i < 8; i++) {
       vec4 th = uThings[i];
@@ -439,8 +436,10 @@ float ghash(vec2 c) {
       if (dd > 3.0 * th.z) continue;
       ct = max(ct, 0.6 * exp(-dd / (0.45 * th.z)));
     }
-    if (cb > 0.0 || ct > 0.0)
-      diffuseColor.rgb *= mix(vec3(1.0), vec3(0.16, 0.15, 0.24), cb) * mix(vec3(1.0), vec3(0.09, 0.08, 0.14), ct);
+    if (cb > 0.0 || cp > 0.0 || ct > 0.0)
+      diffuseColor.rgb *= mix(vec3(1.0), vec3(0.15, 0.07, 0.18), cb)
+                         * mix(vec3(1.0), vec3(1.0, 0.72, 0.76), cp)
+                         * mix(vec3(1.0), vec3(0.09, 0.08, 0.14), ct);
   }
   // T15n: the soft shade patches of the original's snow. Each blob is an ellipse on the
   // snow (centre, direction, two radii) with a strength; the edge fades over the whole radius

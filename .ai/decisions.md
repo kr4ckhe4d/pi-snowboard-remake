@@ -6884,3 +6884,18 @@ original's sun-lit ball, colour gate 7.1 passes.
   says "thinner", the factor is my call so the tip keeps a visible edge.
 - Paint fillCol #560435 constant (task-given), so the per-shot crimson map swap does not move the
   shade fill (shadeFill freezes the map average at init).
+
+## Session 367 (T77b partial)
+
+- T77b height factor: strength x max(0, 1 - max(0, boardA)/0.10) with boardA = the post-trick
+  lowest point of the board (0.018 below the snow on the ground) - clamped at 0 from below so the
+  shade is exactly the table strength on the snow, not 18% over; the task's "at least 0" is kept.
+- T77b ".35 of it at the two ends of the line, rising to all of it 22% of the length further in":
+  read as a length factor on the STRENGTH (0.35 at the line ends -> 1 at 22% in, smoothstep), not
+  on the reach - the handoff of s366 phrased it "ends at .35 rising to 1" and the touch gate cannot
+  tell the two apart.
+- T77b "nothing outside" the per-shot table = strength 0 outside each shot's entry range (no
+  clamping across shots): S01, S16, S17 and the gaps 50, 166-185, 268-272, 345-360, 505+ carry no
+  board shade.
+- T77b the shade's side ("only below the line") is the side AWAY from the board's middle pixel
+  (uLineC), per segment normal - robust for the slanted board lines, not just horizontal ones.
