@@ -4367,7 +4367,14 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   Done when: on the f484 and f522 bands (out/t89-s401/stack.py --band) my left-cluster tree heights
   are within 15% of the original's and every tree foot is within 12 px of the original's at f459
   f463 f466 f484 f505 f522; `check` keeps all 69.
-- [ ] **T90 The close-up of scene 2 (frames 32 to 49), first part: where he is and his head.** (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. Do T90, T91 and T92 in this order, after T89 and before T22.)
+- [~] **T90 The close-up of scene 2 (frames 32 to 49), first part: where he is and his head.**
+  NOTE session 405 PARTIAL - step 1 done: the S02 data is typed (pose 15 rows via T90_POSE,
+  headDirection via T90_CALM, hands 6 rows via T90_HANDS, hem row in hemtrack.js) and check is
+  69/69 (out/check-t90-data.log). NOT done: the new head model (src/models/head2.js), its
+  unlit two-tone painting shader, the glint rework, the main.js/capybara.js swap wiring
+  (headIn/h2 visibility, userData.goggles/face/neckBall, headScale .952 via Dh, tall tf<32).
+  The swap mechanism is decided in .ai/decisions.md s405; the head geometry/paint specs are in
+  reference/start.json parts head + colours.scene2 + scene2.glint. (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. Do T90, T91 and T92 in this order, after T89 and before T22.)
   This is the only big close-up of the film, his head fills half of the picture's width, and it still shows the early model: a square dark block for the ear hole, a flat hood without a thick edge, goggles that end in the air, no strap, a face without shading. He also stands 10 to 30 pixels off between the three old key frames. The head below is seen ONLY in frames 32 to 49. All other scenes keep their head exactly as it is.
   All numbers are in the new file `reference/start.json` (as always not loaded by the film: a script of yours turns them into a source file). Parts of it for this task: `scene2`, `head`, `colours`.
   **1. His place, frame by frame** (`scene2`): `pose` takes the place of the three rows of scene 2 (15 rows, same order of columns as in `src/pose.js`; the original repeats a picture at 35/36, 40/41 and 45/46, therefore rows at 35.5, 40.5 and 45.5; go straight between the rows). `headDirection` takes the place of the four entries 32, 39, 45, 49 in `src/headcalm.js`: he looks 44 degrees to the picture's right, nearly level, head tilted by 9 to 7 degrees. `hem` is the row of scene 2 for `src/hemtrack.js`, `hands` the rows for `src/riderdata.js`. The rider's head is drawn at `headScale` .952 in scene 2 only (the pose's head size includes the headphones). The extra long neck of scenes 1 and 2 ("tall") now ends with frame 31.

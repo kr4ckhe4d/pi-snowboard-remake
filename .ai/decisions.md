@@ -7734,3 +7734,23 @@ original's sun-lit ball, colour gate 7.1 passes.
   foreground snow tree is dressing the original has and we lack (s396 family); our tree model's
   pillows read spikier than the original's soft ones. check 69/69, every bg gate identical to the
   session-start baseline (backdrop 18, forest 0.73, skyline all-14, pines 2/15, stay 2).
+
+## s405 (T90 start)
+
+- T90 step 1 typed the S02 data through the generator override tables (re-runs reproduce):
+  T90_POSE (15 rows 32-49, half-frames 35.5/40.5/45.5) in scripts/make-t49-data.mjs,
+  T90_CALM (the four headDirection anchors) in the same script's CALM patch, T90_HANDS
+  (6 rows, both mittens visible at every key incl. 49) in scripts/make-t15m-data.mjs, and the
+  hem row [39, 0.22, 0.95] typed directly in src/hemtrack.js (that script only patches the S10
+  block, so a hand row there is safe). check 69/69 after (out/check-t90-data.log).
+- head2 swap mechanism DECIDED from reading tools/film.mjs MEASURE (line 139) and capybara.js:
+  the tool's head-box walk recurses with `if (!o.visible) return` on EVERY node (group included),
+  so headIn.visible=false DOES remove the old head from the tool's boxes; but centreLocal() and
+  headVertexCache() in capybara.js check only each MESH's own visible flag, so they would still
+  see hidden meshes. Fix: make both ancestor-aware (skip any node with an invisible parent) and
+  key the verts cache + cHead by variant; switch with two group flags (headIn.visible, h2group.visible)
+  plus head.userData.goggles/face and neckBall re-pointed per frame (pure function of tf).
+- headScale .952 for scene 2: apply by depth, Dh *= 1/0.952 in [32,49] (the pose headScale sets
+  the head's pixel size through Dh; scaling the group would move the box middle off the pose point).
+- "the extra long neck of scenes 1 and 2 ('tall') now ends with frame 31" = the only `tall` in the
+  codebase is the boot variant switch (main.js `const tall = tf < 50`): change to tf < 32.
