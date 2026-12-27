@@ -8873,3 +8873,18 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   CanvasTexture (surf.map, repeat 9), so the strip now carries it and reads it at
   u = x/800 + .5, v = .5 - z/800 through mapTransform, from the world position (the vertices
   move every frame, so no uv attribute).
+
+- s460 (T85 settled): with the strip following the ground's colour AND map every frame and the
+  ring's T47W correction gone (s459), the full-res crops of f430/f444/f454 (out/t99i-t85-*.jpg)
+  show no edge between ground, ring and strip - the pale band and the field-factor mismatch were
+  the strip's stale base colour, not the field's ndc source, so no new placement work is done.
+- s460 (T99i residuals judged at full res): (a) the S13 churn under the board reads white-pink
+  and fluffy against the original's smooth grey-mauve band - the row's colours are the task's and
+  the fluff is its crumbs/spots grains plus the rider reading larger; accepted as a texture
+  family, not re-typed. (b) the near flakes at 3-6 m read as ~8-15 px discs where the original
+  shows 2-4 px specks - item 8 only moved the fade window and the global size law
+  0.022*2095/z is out of the task's numbers; changing it moves every shot's flakes against the
+  spray/snow gate budgets, so it is a new polish task (T99n), not a fix here. (c) the house
+  reads larger/closer at 429-463 - pre-existing per-shot family (s454).
+- s460 (solve-snow order): SNOW_ONLY=S12 solve-snow ran AFTER the look (s374), S12 colour
+  3.1 -> 3.0, touch 444 overreach 27 -> 24, check 69/69 both before and after.
