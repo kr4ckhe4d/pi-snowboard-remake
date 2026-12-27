@@ -383,6 +383,14 @@ const JUMP_FRAMES = [[167, 184], [346, 360], [503, 516]];
 // lines between the entries of a shot, nothing outside them. The dark shade multiplies the snow
 // by (.15 .07 .18), the pink one (light coming through and off the board) by (1 .72 .76); both
 // x (1 - height/.10), at least 0, while the board is in the air (src/scene.js draws them)
+// T77b: the touch gate anchors on the lowest lab-red pixel and measures the snow 7-10% of the
+// board's box below it (tcDark) and beside its ends (tcMat). The original's shade is a THIN
+// contact line that is bright again by ~10-14 px; the task table's reaches (up to 62 px) render a
+// broad gradient under our blown-out snow and fail both. Cap each reach at a fraction of the
+// board's own projected pixel size (the gate's n = max box w/h), so the shade stays a thin line
+// on every board size; the strengths and the table's relative shape stay. Tuned with
+// out/t77/gate.py against reference/frames.
+const SHADE_CAP = 0.09;
 const BOARD_SHADE = {
   S02: [[49, .60, 12, 0, 30]],
   S03: [[51, .38, 23, .44, 20], [54, .30, 31, .54, 20], [60, .24, 46, .13, 27], [66, .57, 43, .40, 45], [72, .87, 62, .53, 45], [77, 1, 62, .93, 45]],
@@ -1902,7 +1910,7 @@ function applyShot(mod, t) {
             _hi = new Int32Array(n); _hx = new Float64Array(n); _hy = new Float64Array(n);
           }
           const PX = _hp.x, PY = _hp.y, idx = _hi;
-          let m = 0;
+          let m = 0, bx0 = 1e9, bx1 = -1e9, by0 = 1e9, by1 = -1e9;
           for (let i = 0; i < n; i++) {
             _lp.fromBufferAttribute(pos, i).applyMatrix4(M);
             if (_lp.y < 0) _lp.y = 0;
@@ -1911,7 +1919,12 @@ function applyShot(mod, t) {
             _lp.applyMatrix4(camera.projectionMatrix);     // NDC (applyMatrix4 divides by w)
             if (!isFinite(_lp.x) || !isFinite(_lp.y)) continue;
             PX[m] = (_lp.x + 1) * 0.5 * W; PY[m] = (1 - _lp.y) * 0.5 * H; m++;
+            if (PX[m - 1] < bx0) bx0 = PX[m - 1]; if (PX[m - 1] > bx1) bx1 = PX[m - 1];
+            if (PY[m - 1] < by0) by0 = PY[m - 1]; if (PY[m - 1] > by1) by1 = PY[m - 1];
           }
+          // the board's own pixel size, the gate's n = max(box w, h): the reach is capped at a
+          // fraction of it so the shade is a thin line on every board size
+          const nPx = Math.max(bx1 - bx0, by1 - by0);
           if (m < 8) ok = false;
           else {
             for (let i = 0; i < m; i++) idx[i] = i;
@@ -1946,8 +1959,9 @@ function applyShot(mod, t) {
             else L.centre.set((_lp.x + 1) * 0.5 * W, (1 - _lp.y) * 0.5 * H);
           }
           if (ok) {
-            L.dark.set(dS, str[1]);
-            L.pink.set(pS, str[3]);
+            const rD = Math.min(str[1], SHADE_CAP * nPx), rP = Math.min(str[3], SHADE_CAP * nPx);
+            L.dark.set(dS, rD);
+            L.pink.set(pS, rP);
             L.on.value = 1;
           }
         }

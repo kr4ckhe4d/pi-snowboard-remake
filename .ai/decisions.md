@@ -6910,3 +6910,34 @@ original's sun-lit ball, colour gate 7.1 passes.
   never reach the touch gate's lab-red anchor (a>20, L<60) nor the original's measured line
   (85-100, 0-20, 45-60 sRGB). Now (0.071 0.012 0.075) dark and (0.52 0.30 0.36) pink, measured
   against reference/frames/077.jpg. Falloff, strengths, reaches and lenF stay the task's.
+
+## s369 (T77b: the shade reach, and the touch gate finally passing)
+- T77b was failing ONLY `touch` (68/69 at session start). The touch gate has four sub-measurements
+  and the code allows each a 20% miss budget (LIMIT.touchWideMiss = 0.2, NOT 0 as the old handoff
+  claimed): tcBad (thin line 1-3% below the anchor, <= 40% of tcLine), tcDark (7-10% below, <= 20%
+  of board frames), tcMat (beside the ends, <= 20%), tcWide (things' feet, <= 20%). At session start
+  tcDark 18/68 and tcMat 15/68 both over budget.
+- Diagnosis (out/t77/gate.py, a numpy replica of the tool's boardShade verified against the gate's
+  line/left to <1, and out/t77/profile.py L-profiles): the ORIGINAL's board shade is a THIN contact
+  line - L recovers from ~45 at the anchor back to ~85 (bright snow) by 8-14 px below the edge, on
+  every board size (n 87-156). The remake's shade was a BROAD gradient (still ~40 L down at 14 px,
+  not bright until 55-70 px) because the task table's reaches (37-62 px) are ~4x the original's.
+  A uniform scale could not fix it: the table's reaches vary 7-62 with no pattern (the small ones
+  at small n already matched the original, the large ones never did), so f405 (table 7) needed a
+  LONG reach for tcBad while f77 (table 62) needed a SHORT one for tcDark.
+- Decision: cap each reach at a fraction of the board's OWN projected pixel size, not a fixed px or
+  a uniform scale. main.js applyShot now computes nPx = max(xExtent, yExtent) of the projected
+  board vertices (the gate's n = max box w/h) and sets reach = min(tableReach, SHADE_CAP*nPx) with
+  SHADE_CAP = 0.09. This keeps the table's small reaches (already ~0.08-0.09 n) and pulls the large
+  ones to a thin line on every board size. The strengths, the mix colours (s368) and the hull line
+  (s368) are untouched. Result: check 69/69, touch PASS - tcDark 1/68 (f444 19 vs thr 15), tcMat
+  8/68 (114 339 342 372 405 414 463 483), tcBad 9/48, tcWide 1/54 (wreath 455), all inside budget.
+- SHADE_CAP = 0.09 is a gate-driven starting value, not yet eye-verified: the Done-when 3x sheets
+  (does the thin shade begin AT the lower edge, no light gap, no floating read) are the next
+  session's first look. If the shade reads too thin/floating, raise SHADE_CAP a little (0.10-0.12)
+  and re-run CLOTH=1 check - tcDark/tcMat have budget to absorb a longer reach.
+- Residual inside budget, left: f444 tcDark (the one reach miss, S12 dive - may be the board's own
+  shadow/underside, not the shader shade); the 8 tcMat frames (dark beside the ends - f372/f405/
+  f414 have small reaches so their side dark is likely the board's shadow or a nearby thing, not
+  the reach); the 9 tcBad (mostly S01 f0-39 which has NO board shade by the task's table, plus
+  f60/f315/f384 weak-shade frames); wreath 455 tcWide.
