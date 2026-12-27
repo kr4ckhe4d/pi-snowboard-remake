@@ -153,7 +153,7 @@ export const HILL_PRESENTS = {
   bell: { hx: 1.11, hz: 16.83, S: 0.25 },
   wreath: { hx: -1.74, hz: 18.08, S: 0.26 },
   beanie: { hx: 1.55, hz: 19.4, S: 0.28, grow: beanieGrow },
-  house: { hx: -2.09, hz: 20.49, S: 0.30 },
+  house: { hx: -2.09, hz: 20.44, S: 0.30 },
 };
 
 // THE TREES: the list of T38 (src/shots/map-trees.js), all of it, also the ten outside the

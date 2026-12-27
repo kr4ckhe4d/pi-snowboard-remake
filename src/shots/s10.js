@@ -114,15 +114,26 @@ export default {
       // through the original box's bottom-centre pixel meets y 0 at (x, z) and the box height at
       // that distance gives the scale (out/solve in session 215); the screen boxes land within a
       // few px of the original's at every key
-      [273, [-0.01, 0, -0.75]], [282, [-0.05, 0, -1.1]], [291, [-0.03, 0, -1.2]],
+      // T76: the task's measured near-bell places at 273/282/291 (x z, rim y 0); 293..360 as before
+      [273, [-0.004, 0, -0.61]], [282, [-0.148, 0, -2.0]], [291, [-0.071, 0, -1.78]],
       [293, [-0.4, 0, -3.92]], [294, [-0.37, 0, -3.64]], [298, [-0.07, 0, -2.3]], [300, [0.39, 0, 0.16]],
       [315, [8, 0.3, 6]], [327, [9, 0, 4]],
       [333, [9, 0, 4]], [345, [4.31, 0, -20.68]], [348, [2.29, 0, -14.65]], [351, [3.8, 0, -44.5]],
       [354, [-0.88, 0, -31.17]], [357, [-2.61, 0, -78.62]], [360, [-1.51, 0, -18.05]],
     ]),
+    // T76: the task's wreath places measured frame by frame (it comes in at the left, passes in
+    // front of him, leaves again at the left BEHIND him); every frame typed, y 0
     wreath: track([
-      [309, [-6, 0, 6]], [313, [-2, 0, 4.5]], [315, [-0.74, 0, 3.62]], [321, [0.37, 0, 2.35]],
-      [327, [0.32, 0, 1.48]], [333, [0.32, 0, 1.48]], [339, [-0.2, 0, 1.48]], [345, [-4, 0, 3]],
+      [309, [-6, 0, 6]], [313, [-2, 0, 4.5]], [315, [-0.828, 0, 3.116]], [316, [-0.828, 0, 3.116]],
+      [317, [-0.372, 0, 2.714]], [318, [-0.14, 0, 2.518]], [319, [0.085, 0, 2.272]],
+      [320, [0.382, 0, 1.884]], [321, [0.382, 0, 1.884]], [322, [0.474, 0, 1.715]],
+      [323, [0.497, 0, 1.576]], [324, [0.482, 0, 1.415]], [325, [0.42, 0, 1.27]],
+      [326, [0.42, 0, 1.27]], [327, [0.335, 0, 1.11]], [328, [0.262, 0, 0.97]],
+      [329, [0.169, 0, 0.92]], [330, [-0.043, 0, 0.848]], [331, [-0.043, 0, 0.848]],
+      [332, [-0.242, 0, 0.675]], [333, [-0.407, 0, 0.479]], [334, [-0.541, 0, 0.36]],
+      [335, [-0.71, 0, 0.324]], [336, [-0.71, 0, 0.324]], [337, [-0.5, 0, 0.557]],
+      [338, [-0.54, 0, 0.674]], [339, [-0.87, 0, 0.654]], [340, [-1.103, 0, 0.669]],
+      [341, [-1.496, 0, 0.676]], [343, [-3, 0, 1.5]], [345, [-4, 0, 3]],
     ]),
     // T15z-b2: the passed things at their `far` boxes (scripts/t15zb-place.py): one solved
     // place+scale per far frame, the thing following its moving far boxes (my camera does not
@@ -198,7 +209,9 @@ export default {
     // during the spin keeps its old size and its windowed rises)
     // T18f: the far bell's new snow-plane solve distances (28.8-86.6 m) need their scales to keep
     // the screen size; the ramp starts at 342 so the 327/333 boxes (scale 1 today) do not move
-    bell: trackLinear([[273, 1.508], [282, 1.525], [291, 1.492], [293, 1.401], [294, 1.36], [298, 1.188], [300, 1.118], [315, 1], [342, 1], [345, 1.282], [348, 1.204], [351, 3.002], [354, 2.397], [357, 4.417], [360, 1.412]]),
+    // T76: every value x 0.95/0.874 = 1.08696 (the new bell model is x .874, the old was x .95);
+    // the task's 345-on sizes 1.39/1.31/3.26/2.60/4.80/1.535 are exactly old x 1.087
+    bell: trackLinear([[273, 1.639], [282, 1.658], [291, 1.622], [293, 1.523], [294, 1.478], [298, 1.291], [300, 1.215], [315, 1.087], [342, 1.087], [345, 1.393], [348, 1.309], [351, 3.263], [354, 2.605], [357, 4.801], [360, 1.535]]),
     // T15z-b2: passed things only around their far frames; snowman over BASE_SCALE 1.3
     // s358: the model grew x1.33 (PART 1.08), the snowman track divided by it - renders hold
     banner2026: trackLinear([[273, 0], [298, 0], [300, 0.63], [309, 0.5], [321, 0.7], [333, 0.6], [342, 0.5], [344, 0], [360, 0]]),

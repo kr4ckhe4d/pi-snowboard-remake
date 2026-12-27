@@ -24,7 +24,12 @@ export default {
     look: track([[455, [-1.58, 0.54, -18.6]], [459, [-1.54, 0.52, -18.57]], [463, [-0.24, 0.43, -16.96]]]),
   },
   place: {
-    house: track([[455, [-1.6, 0, -20.2]], [459, [-1.6, 0, -20.2]], [463, [-1.6, 0, -20.2]]]),
+    // T76: the task's house places measured frame by frame (it goes to the left, behind him), y 0
+    house: track([
+      [455, [-1.598, 0, -20.378]], [457, [-1.591, 0, -20.416]], [459, [-1.604, 0, -20.414]],
+      [460, [-1.536, 0, -20.188]], [461, [-1.19, 0, -19.684]], [462, [-1.164, 0, -19.684]],
+      [463, [-0.982, 0, -19.265]],
+    ]),
     wreath: track([[455, [0.18, 0, -42.3]], [459, [-0.53, 0, -39.0]], [463, [0.02, 0, -40.5]]]),
     // T15z-b2: the passed things at their `far` boxes (scripts/t15zb-place.py); the whole shot
     // is their window (all three far frames are the shot's keys)
@@ -37,6 +42,8 @@ export default {
     banner2026: trackLinear([[455, 0.4], [459, 0.4], [463, 0.49]]),
     gift: trackLinear([[455, 0.6], [459, 0.7], [463, 0.6]]),
     stocking: trackLinear([[455, 0.6], [459, 0.5], [463, 0.6]]),
+    // T76: the house is .93 in S13
+    house: 0.93,
   },
   // rider tracks from scripts/fit-t02.mjs (yaw locked to the sheet, y 0)
   rider: {

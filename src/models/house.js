@@ -1,247 +1,263 @@
-// T13/T15t: the gingerbread house. T15t rebuilt it against reference/objects/house.jpg and the
-// recipe in tasks.md: the chimney at the LEFT (x13-31%) with snow on top; a thick snow layer over
-// fish-scale tiles with the ridge at ~y3% and the eaves at ~y40-50%; white scalloped icing along
-// the gable barge and under the sign; a round-arched gable window (x42-55 y29-45); the crimson
-// sign over the whole front (x8-90 y46-61) with the name x17-86; two arched windows y68-87 with
-// snow on their tops; the door x38-62 y64-100 with its own snowy gable and a wreath; white snow
-// at the base only. Envelope kept near the stand-in's (~0.70 wide, ~0.76 tall) so place/size hold.
+// T76 PART 4: the gingerbread house, rebuilt to the measured numbers. W = .557 is the front wall's
+// width; every other number is a part of W and y is from the snow. Wide shallow bowl of walls with
+// a gable, a tiled snowy roof (8 rows of oval brown tiles on white), thick rounded snow rolls, a
+// gingerbread board with scallops, a crimson name sign, two lit windows, a door with a wreath,
+// a brick chimney with a snowy cap and snow lumps at the foot. It leans .10 towards the camera
+// about its front foot (z .22), built in like the gift's.
 import * as THREE from "three";
 import { TEXTS } from "../labels.js";
 import { mat, withLabel } from "./props.js";
-
+import { mottleTexture } from "./kit.js";
 import { makeCanvas, toTexture } from "./canvas.js";
 import { textMesh, textTexture } from "../text.js";
 
-// T15t tones from the recipe and the reference. The film's light is strong: albedos here render
-// ~2x lighter, so the walls are a deep red-brown (the original's wall reads #845548 lit and
-// #52302c in the shade, the bottom band darker still), the sign a dark crimson, the windows a
-// muted warm light (the original's panes read #a5756f at f444, not white).
-const WALL = "#40282a";
-const GABLE = "#3d2527";
-const WALLD = "#281511"; // the shaded base band, y75-100% of the box
-const SNOW = "#8f8498"; // T18f s216: the original's in-box snow reads warm shadow mauve
-const ROOFSNOW = "#b9b0ba"; // T30: the roof's snow
-const BRICK = "#5a2c22";
-const SIGN = "#33060d"; // T30: the sign is a deep maroon
-const LITW = "#b07850";
-const TRIM = "#cfc4cc";
+const W = 0.557;
+const w = x => x * W;
 
-// T30: a rounded snow stick between two points (the ridge, eaves and front edges)
-function snowStick(a, b, r) {
+const WALL = "#3e2220";
+const ROOF_SNOW = "#a59cae";
+const TILE = "#5b3a34";
+const TILE_MID = "#74503f";
+const BOARD = "#4a2822";
+const ICING = "#b8a8a4";
+const SIGN = "#30040f";
+const NAME = "#f3dfc0";
+const FRAME = "#b4a8ac";
+const PANE = "#a88458";
+const DOOR = "#26120f";
+const BRICK = "#4e1e1a";
+
+// a rounded snow stick (roll) between two points
+function roll(a, b, r) {
   const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b);
   const dir = vb.clone().sub(va);
   const len = dir.length();
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), mat(ROOFSNOW, 0.95));
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), mat(ROOF_SNOW, 0.95));
   m.position.copy(va).addScaledVector(dir, 0.5);
   m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
   return m;
 }
 
-// fish-scale shingles in warm tan with a snow dusting, for the roof slopes
+// the roof slope picture: 8 rows of 6 and 5 oval brown tiles on white, a lighter middle
 function tileCanvas() {
   const c = makeCanvas(256, 256);
   const g = c.getContext("2d");
-  // T18f s216: the roof tiles stay mostly brown (the alike house cells at 444 are warm mauve
-  // #86717d, the old pale #c6bfcc base rendered a lit white slope #dacfd2)
-  // T30: snow #b9b0ba with oval red-brown tiles showing through, 5 x 6 to a picture, every
-  // other row shifted; the tile's lower half is a shade lighter
-  g.fillStyle = ROOFSNOW;
+  g.fillStyle = "#ffffff";
   g.fillRect(0, 0, 256, 256);
-  const cols = 5, rows = 6, cw = 256 / cols, ch = 256 / rows;
+  const rows = 8;
+  const ch = 256 / rows;
   for (let r = 0; r < rows; r++) {
-    for (let i = -1; i < cols + 1; i++) {
-      const x = i * cw + (r % 2 ? cw / 2 : 0) + cw / 2;
+    const cols = r % 2 === 0 ? 6 : 5;
+    const cw = 256 / cols;
+    for (let i = 0; i < cols; i++) {
+      const x = i * cw + cw / 2 + (r % 2 ? cw / 2 : 0);
       const y = r * ch + ch / 2;
       g.save();
-      g.translate(x, y);
+      g.translate(x % 256, y);
       g.beginPath();
-      g.ellipse(0, 0, cw * 0.40, ch * 0.40, 0, 0, 7);
-      g.clip();
-      g.fillStyle = "#6b3f38"; g.fillRect(-cw, -ch, 2 * cw, ch);
-      g.fillStyle = "#86564b"; g.fillRect(-cw, 0, 2 * cw, ch);
+      g.ellipse(0, 0, cw * 0.34, ch * 0.32, 0, 0, 7);
+      g.fillStyle = TILE;
+      g.fill();
+      g.beginPath();
+      g.ellipse(0, ch * 0.04, cw * 0.22, ch * 0.20, 0, 0, 7);
+      g.fillStyle = TILE_MID;
+      g.fill();
       g.restore();
     }
   }
   return c;
 }
 
-// a strip of white scallops (the gingerbread icing): a thin band at the top with half-circle
-// bumps hanging from it, transparent below - the reference's icing hangs off every edge
-function scallopCanvas(n = 8) {
-  const c = makeCanvas(256, 40);
-  const g = c.getContext("2d");
-  g.clearRect(0, 0, 256, 40);
-  g.fillStyle = "#d9d0da";
-  const w = 256 / n;
-  g.fillRect(0, 0, 256, 6);
-  for (let i = 0; i < n; i++) {
-    g.beginPath();
-    g.arc(i * w + w / 2, 5, w / 2 - 1, 0, Math.PI);
-    g.closePath();
-    g.fill();
-  }
-  return c;
-}
-
-function scallopStrip(n, len, hgt) {
-  const t = toTexture(scallopCanvas(n));
-  t.wrapS = THREE.RepeatWrapping;
-  const m = new THREE.Mesh(
-    new THREE.PlaneGeometry(len, hgt),
-    new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.45, color: "#b6abb6", roughness: 0.9, side: THREE.DoubleSide }),
-  );
-  return m;
-}
-
-function litWindow(w, h, paneCol = LITW, glow = 0.3) {
+// an arched window: frame with a cross and a warm pane; cap and sill snow optional
+function windowUnit(wd, ht) {
   const g = new THREE.Group();
-  // arched pane: rectangle with a half circle on top
   const shape = new THREE.Shape();
-  shape.moveTo(-w / 2, -h / 2);
-  shape.lineTo(w / 2, -h / 2);
-  shape.lineTo(w / 2, h / 2 - w / 2);
-  shape.absarc(0, h / 2 - w / 2, w / 2, 0, Math.PI, false);
-  shape.lineTo(-w / 2, -h / 2);
-  const frame = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(shape.getPoints(24).map(p => p.clone().multiplyScalar(1.16))), 24), mat(TRIM, 0.9));
+  shape.moveTo(-wd / 2, -ht / 2);
+  shape.lineTo(wd / 2, -ht / 2);
+  shape.lineTo(wd / 2, ht / 2 - wd / 2);
+  shape.absarc(0, ht / 2 - wd / 2, wd / 2, 0, Math.PI, false);
+  shape.lineTo(-wd / 2, -ht / 2);
+  const frame = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(shape.getPoints(24).map(p => p.clone().multiplyScalar(1.14))), 24), mat(FRAME, 0.9));
   frame.position.z = 0.004;
   const pane = new THREE.Mesh(new THREE.ShapeGeometry(shape, 24),
-    new THREE.MeshStandardMaterial({ color: paneCol, emissive: "#a05820", emissiveIntensity: glow }));
+    new THREE.MeshStandardMaterial({ color: PANE, emissive: "#c89a58", emissiveIntensity: 0.62 }));
   pane.position.z = 0.008;
-  const mv = new THREE.Mesh(new THREE.BoxGeometry(0.007, h, 0.006), mat(TRIM, 0.9));
-  mv.position.z = 0.012;
-  const mh = new THREE.Mesh(new THREE.BoxGeometry(w, 0.007, 0.006), mat(TRIM, 0.9));
-  mh.position.z = 0.012;
-  mh.position.y = 0.01;
+  const mv = new THREE.Mesh(new THREE.BoxGeometry(0.006, ht, 0.005), mat(FRAME, 0.9));
+  mv.position.z = 0.011;
+  const mh = new THREE.Mesh(new THREE.BoxGeometry(wd, 0.006, 0.005), mat(FRAME, 0.9));
+  mh.position.set(0, 0.008, 0.011);
   g.add(frame, pane, mv, mh);
   return g;
 }
 
-function FZ0() { return 0.235; }
-
 export function makeHouse() {
   const g = new THREE.Group();
-  const FZ = 0.22; // front wall z
+  // lean .10 towards the camera about the front foot (z .22), built in like the gift's
+  const lean = new THREE.Group();
+  lean.position.set(0, 0, 0.22);
+  lean.rotation.x = 0.10;
+  const upright = new THREE.Group();
+  upright.position.set(0, 0, -0.22);
+  const model = new THREE.Group();
+  lean.add(upright);
+  upright.add(model);
+  g.add(lean);
 
-  // walls: a little wider than before (the original reads wider against its height); the lower
-  // band (y75-100% of the box) is a darker box, the original's shaded wall base
-  const walls = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.40, 0.44), mat(WALL, 0.92));
-  walls.position.y = 0.20;
-  g.add(walls);
-  const base = new THREE.Mesh(new THREE.BoxGeometry(0.545, 0.16, 0.445), mat(WALLD, 0.92));
-  base.position.y = 0.08;
-  g.add(base);
-  // T15t s200: a dark foundation apron in front of the base - the original's box bottom is a
-  // dark brown band, my sunlit ground in front of the wall read as a bright tan stripe
-  const apron = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.13, 0.02), mat("#241412", 0.92));
-  apron.position.set(0, 0.065, FZ0());
-  g.add(apron);
+  const FZ = w(0.425); // front wall face
 
-  // gable prism, ridge at y 0.70
+  // walls: 1 wide, .85 deep, .66 high, gable to 1.055; faint MOTTLES
+  const wallMat = mat(WALL, 0.92);
+  wallMat.bumpMap = mottleTexture(21, 50, 256);
+  wallMat.bumpScale = 0.15;
+  const walls = new THREE.Mesh(new THREE.BoxGeometry(w(1), w(0.66), w(0.85)), wallMat);
+  walls.position.y = w(0.33);
+  model.add(walls);
+  // gable prism, ridge of the wall to y 1.055
   const tri = new THREE.Shape();
-  tri.moveTo(-0.27, 0); tri.lineTo(0.27, 0); tri.lineTo(0, 0.30); tri.closePath();
-  const gableGeo = new THREE.ExtrudeGeometry(tri, { depth: 0.44, bevelEnabled: false });
-  const gable = new THREE.Mesh(gableGeo, mat(GABLE, 0.92));
-  gable.position.set(0, 0.40, -0.22);
-  g.add(gable);
+  tri.moveTo(-w(0.5), 0); tri.lineTo(w(0.5), 0); tri.lineTo(0, w(1.055 - 0.66)); tri.closePath();
+  const gable = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: w(0.85), bevelEnabled: false }), mat(WALL, 0.92));
+  gable.position.set(0, w(0.66), -w(0.425));
+  model.add(gable);
 
-  // roof: fish-scale tiles with snow bands near the ridge and along the eaves
+  // roof: ridge y 1.135, eaves x .632 y .668; slabs 1.08 deep, .055 thick, tiled snowy picture
   const tileTex = toTexture(tileCanvas());
   tileTex.wrapS = tileTex.wrapT = THREE.RepeatWrapping;
-  tileTex.repeat.set(1.0, 0.8);
-  const slopeLen = 0.42;
-  const ang0 = Math.atan2(0.26, 0.30);
+  const slopeLen = Math.hypot(w(0.632), w(1.135 - 0.668));
+  const ang = Math.atan2(w(1.135 - 0.668), w(0.632));
   for (const s of [-1, 1]) {
-    const ang = ang0 * s;
     const slab = new THREE.Mesh(
-      new THREE.BoxGeometry(slopeLen, 0.024, 0.56),
-      new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.9, bumpMap: tileTex, bumpScale: 0.4 }),
+      new THREE.BoxGeometry(slopeLen, w(0.055), w(1.08)),
+      new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.9, bumpMap: tileTex, bumpScale: 0.3 }),
     );
-    slab.rotation.z = -ang;
-    slab.position.set(s * 0.15, 0.575, 0);
-    g.add(slab);
+    slab.rotation.z = -ang * s;
+    slab.position.set(s * w(0.316), w((1.135 + 0.668) / 2), 0);
+    model.add(slab);
   }
-  // T30: thick rounded snow along the ridge (0.036, closes the gap), the eaves (0.026) and the
-  // front edge of both slopes (0.024)
-  g.add(snowStick([0, 0.70, -0.29], [0, 0.70, 0.29], 0.036));
+
+  // thick rounded snow: ridge .052, eaves .047, front and back edges .057, slightly wavy
+  const rz = w(0.54);
+  model.add(roll([0, w(1.135), -rz], [0, w(1.135), rz], w(0.052)));
   for (const s of [-1, 1]) {
-    g.add(snowStick([s * 0.315, 0.425, -0.28], [s * 0.315, 0.425, 0.28], 0.026));
-    g.add(snowStick([0, 0.70, 0.28], [s * 0.315, 0.425, 0.28], 0.024));
+    model.add(roll([s * w(0.632), w(0.668), -rz], [s * w(0.632), w(0.668), rz], w(0.047)));
+    for (const e of [-1, 1]) {
+      model.add(roll([0, w(1.135), e * rz], [s * w(0.632), w(0.668), e * rz], w(0.057)));
+    }
   }
 
-  // front gable barge: scalloped icing along the two sloped edges, lying ON the slope
-  // (ridge (0,0.70) to eave (+-0.27,0.40): length 0.40, angle 0.84 rad)
-  for (const s of [-1, 1]) {
-    const row = scallopStrip(7, 0.40, 0.06);
-    row.position.set(s * 0.135, 0.55, FZ + 0.006);
-    row.rotation.z = s * -0.84;
-    g.add(row);
+  // gingerbread board under the front snow, .02 to .108 below the roof line, 6 scallops below
+  const board = new THREE.Mesh(new THREE.BoxGeometry(w(1), w(0.088), w(0.02)), mat(BOARD, 0.9));
+  board.position.set(0, w(0.668 - 0.064), FZ);
+  model.add(board);
+  for (let i = 0; i < 6; i++) {
+    const sc = new THREE.Mesh(new THREE.SphereGeometry(w(0.030), 12, 8), mat(BOARD, 0.9));
+    sc.scale.set(1, 0.55, 0.4);
+    sc.position.set(w(-0.42 + i * 0.168), w(0.668 - 0.108), FZ);
+    model.add(sc);
+  }
+  // thin wavy icing line below the board
+  const icing = new THREE.Mesh(new THREE.BoxGeometry(w(0.96), w(0.012), w(0.012)), mat(ICING, 0.9));
+  icing.position.set(0, w(0.668 - 0.125), FZ + 0.004);
+  model.add(icing);
+
+  // arched gable window .150 x .165 at y .705
+  const gw = windowUnit(w(0.150), w(0.165));
+  gw.position.set(0, w(0.705), FZ + 0.004);
+  model.add(gw);
+
+  // sign .995 x .205 at y .508, name .895 wide; icing lines at .620 and .398, lamps at .362
+  const sign = new THREE.Mesh(new THREE.BoxGeometry(w(0.995), w(0.205), w(0.02)), mat(SIGN, 0.6));
+  sign.position.set(0, w(0.508), FZ + 0.006);
+  model.add(sign);
+  const { aspect } = textTexture(TEXTS.house, { color: NAME });
+  const tag = textMesh(TEXTS.house, { color: NAME, size: w(0.895) / aspect });
+  tag.position.set(0, w(0.508), FZ + 0.02);
+  model.add(tag);
+  for (const y of [0.620, 0.398]) {
+    const il = new THREE.Mesh(new THREE.BoxGeometry(w(0.96), w(0.010), w(0.010)), mat(ICING, 0.9));
+    il.position.set(0, w(y), FZ + 0.004);
+    model.add(il);
+  }
+  const lampMat = new THREE.MeshStandardMaterial({ color: "#ffd9a0", emissive: "#ffb45e", emissiveIntensity: 1.2 });
+  for (let i = 0; i < 10; i++) {
+    const lp = new THREE.Mesh(new THREE.SphereGeometry(w(0.012), 8, 6), lampMat);
+    lp.position.set(w(-0.44 + i * 0.098), w(0.362), FZ + 0.008);
+    model.add(lp);
   }
 
-  // brick chimney with a snow cap, on the LEFT slope towards the back
-  const chim = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.18, 0.10), mat(BRICK, 0.9));
-  chim.position.set(-0.15, 0.61, -0.08);
-  const chimSnow = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.035, 0.12), mat(SNOW, 0.95));
-  chimSnow.position.set(-0.15, 0.715, -0.08);
-  g.add(chim, chimSnow);
-
-  // gable arched window (x42-55 y29-45 of the box)
-  const gw = litWindow(0.07, 0.09);
-  gw.position.set(0, 0.475, FZ + 0.005);
-  g.add(gw);
-
-  // T30: the two lower windows 0.078 x 0.105, panes #b9977c, half the glow
-  for (const s of [-1, 1]) {
-    const w = litWindow(0.078, 0.105, "#b9977c", 0.15);
-    w.position.set(s * 0.17, 0.17, FZ + 0.005);
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.018, 0.03), mat(SNOW, 0.95));
-    cap.position.set(s * 0.17, 0.245, FZ + 0.012);
-    const sill = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.018, 0.028), mat(TRIM, 0.9));
-    sill.position.set(s * 0.17, 0.098, FZ + 0.01);
-    g.add(w, cap, sill);
+  // two windows .172 x .205 at x -.33 / .335, y .205, snowy sill and cap
+  for (const x of [-0.33, 0.335]) {
+    const wn = windowUnit(w(0.172), w(0.205));
+    wn.position.set(w(x), w(0.205), FZ + 0.004);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(w(0.20), w(0.02), w(0.03)), mat(ROOF_SNOW, 0.95));
+    cap.position.set(w(x), w(0.205 + 0.115), FZ + 0.012);
+    const sill = new THREE.Mesh(new THREE.BoxGeometry(w(0.21), w(0.02), w(0.028)), mat(FRAME, 0.9));
+    sill.position.set(w(x), w(0.205 - 0.115), FZ + 0.01);
+    model.add(wn, cap, sill);
   }
 
-  // door (x38-62 y64-100): dark brown, white posts, its own snowy gable, a wreath
-  const trimL = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.26, 0.014), mat(TRIM, 0.9));
-  trimL.position.set(-0.075, 0.13, FZ + 0.006);
-  const trimR = trimL.clone();
-  trimR.position.x = 0.075;
-  const door = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.25, 0.02), mat("#38201a", 0.9));
-  door.position.set(0, 0.125, FZ + 0.01);
-  const wreath = new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.013, 8, 16), mat("#274a28", 0.95));
-  wreath.position.set(0, 0.15, FZ + 0.026);
-  const canopy = scallopStrip(5, 0.20, 0.07);
-  canopy.position.set(0, 0.27, FZ + 0.014);
-  const canopySnow = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.022, 0.05), mat(SNOW, 0.95));
-  canopySnow.position.set(0, 0.30, FZ + 0.014);
-  const step = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.016, 0.04), mat(SNOW, 0.95));
-  step.position.set(0, 0.008, FZ + 0.028);
-  g.add(trimL, trimR, door, wreath, canopy, canopySnow, step);
+  // door .215 x .345 with a middle line, posts, porch gable, snow roll, wreath, steps
+  const door = new THREE.Mesh(new THREE.BoxGeometry(w(0.215), w(0.345), w(0.02)), mat(DOOR, 0.9));
+  door.position.set(0, w(0.1725), FZ + 0.008);
+  const dline = new THREE.Mesh(new THREE.BoxGeometry(w(0.006), w(0.345), w(0.006)), mat("#160a08", 0.9));
+  dline.position.set(0, w(0.1725), FZ + 0.02);
+  model.add(door, dline);
+  for (const x of [-0.125, 0.125]) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(w(0.02), w(0.36), w(0.016)), mat(FRAME, 0.9));
+    post.position.set(w(x), w(0.18), FZ + 0.008);
+    model.add(post);
+  }
+  // porch gable, half width .172, top y .372, under a round snow roll .0265
+  const pg = new THREE.Shape();
+  pg.moveTo(-w(0.172), 0); pg.lineTo(w(0.172), 0); pg.lineTo(0, w(0.09)); pg.closePath();
+  const porch = new THREE.Mesh(new THREE.ExtrudeGeometry(pg, { depth: w(0.02), bevelEnabled: false }), mat(BOARD, 0.9));
+  porch.position.set(0, w(0.372 - 0.09), FZ + 0.006);
+  model.add(porch);
+  model.add(roll([-w(0.172), w(0.372), FZ + 0.016], [w(0.172), w(0.372), FZ + 0.016], w(0.0265)));
+  const wreath = new THREE.Mesh(new THREE.TorusGeometry(w(0.052), w(0.016), 8, 16), mat("#274a28", 0.95));
+  wreath.position.set(0, w(0.19), FZ + 0.024);
+  const bow = new THREE.Mesh(new THREE.SphereGeometry(w(0.016), 8, 6), mat("#8a0f22", 0.8));
+  bow.position.set(0, w(0.19 - 0.052), FZ + 0.03);
+  model.add(wreath, bow);
+  for (const [sw, sz2] of [[0.285, 0.05], [0.315, 0.07]]) {
+    const step = new THREE.Mesh(new THREE.BoxGeometry(w(sw), w(0.018), w(sz2)), mat(ROOF_SNOW, 0.95));
+    step.position.set(0, w(0.01), FZ + w(sz2 / 2));
+    model.add(step);
+  }
 
-  // crimson sign over the whole front (x8-90 y46-61) with scalloped icing above and below
-  const sign = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.115, 0.02), mat(SIGN, 0.6));
-  sign.position.set(0, 0.35, FZ + 0.01);
-  g.add(sign);
-  const icingTop = scallopStrip(10, 0.46, 0.05);
-  icingTop.position.set(0, 0.415, FZ + 0.016);
-  icingTop.rotation.z = Math.PI;
-  const icingBot = scallopStrip(10, 0.46, 0.05);
-  icingBot.position.set(0, 0.288, FZ + 0.016);
-  g.add(icingTop, icingBot);
-  // the name: width fitted to x17-86 of the box (~0.37 world), height from the font
-  const { aspect } = textTexture(TEXTS.house, { color: "#fff3dc" });
-  const tag = textMesh(TEXTS.house, { color: "#fff3dc", size: 0.455 / aspect });
-  tag.position.set(0, 0.35, FZ + 0.026);
+  // chimney .195 wide .20 deep at x -.305 up to y 1.17, brick with 5 dark lines, snowy cap
+  const chim = new THREE.Mesh(new THREE.BoxGeometry(w(0.195), w(0.5), w(0.20)), mat(BRICK, 0.9));
+  chim.position.set(w(-0.305), w(1.17 - 0.25), -w(0.15));
+  model.add(chim);
+  for (let i = 0; i < 5; i++) {
+    const ln = new THREE.Mesh(new THREE.BoxGeometry(w(0.195), w(0.008), w(0.006)), mat("#33110e", 0.9));
+    ln.position.set(w(-0.305), w(0.95 + i * 0.045), -w(0.15) + w(0.10));
+    model.add(ln);
+  }
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(w(0.235), w(0.085), w(0.235)), mat(ROOF_SNOW, 0.95));
+  cap.position.set(w(-0.305), w(1.17 + 0.042), -w(0.15));
+  const hollow = new THREE.Mesh(new THREE.CylinderGeometry(w(0.05), w(0.05), w(0.02), 12), mat("#5a4a52", 0.95));
+  hollow.position.set(w(-0.305), w(1.17 + 0.085), -w(0.15));
+  model.add(cap, hollow);
+  for (let i = 0; i < 4; i++) {
+    const drip = new THREE.Mesh(new THREE.SphereGeometry(w(0.016), 8, 6), mat(ROOF_SNOW, 0.95));
+    drip.scale.set(1, 1.6, 1);
+    drip.position.set(w(-0.305 - 0.08 + i * 0.053), w(1.17 + 0.01), -w(0.15) + w(0.115));
+    model.add(drip);
+  }
 
-  // white snow at the base: a thin skirt at the corners only - the original's box bottom is the
-  // brown wall/door, the snow sits at the extreme edges and low (the centre of the bottom band
-  // stays brown for the alike gate)
-  const mound = (x, z, r) => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), mat(SNOW, 0.96));
-    m.scale.set(1.5, 0.20, 1.0);
-    m.position.set(x, -0.014, z);
-    g.add(m);
+  // snow lumps along the foot of all four walls, flat, higher at the corners, none in front of the door
+  const lump = (x, z, r, flat) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(w(r), 12, 8), mat(ROOF_SNOW, 0.96));
+    m.scale.set(1.3, flat, 1.0);
+    m.position.set(w(x), -w(0.01), w(z));
+    model.add(m);
   };
-  mound(-0.28, 0.16, 0.06); mound(0.28, 0.16, 0.06); mound(-0.28, -0.18, 0.05); mound(0.28, -0.18, 0.05);
+  const D = 0.425;
+  lump(-0.5, D, 0.07, 0.55); lump(0.5, D, 0.07, 0.55);
+  lump(-0.5, -D, 0.07, 0.6); lump(0.5, -D, 0.07, 0.6);
+  lump(-0.5, 0, 0.07, 0.6); lump(0.5, 0, 0.07, 0.6);
+  lump(-0.25, -D, 0.07, 0.5); lump(0.25, -D, 0.07, 0.5);
+  lump(-0.42, D, 0.06, 0.5); lump(0.42, D, 0.06, 0.5);
 
-  return withLabel(g, tag, "#fff3dc");
+  return withLabel(g, tag, NAME);
 }

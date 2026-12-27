@@ -454,7 +454,7 @@ for (const [name, make] of Object.entries(factories)) {
 // in the picture under this shot's own light (probed and tuned against reference f504/f510)
 const T51_CLOTH = new THREE.Color("#1c001a");
 const T51_POST = new THREE.Color("#262d3a");
-const SINK_SHARE = { gift: 0.035, snowman: 0.085, bauble: 0.075, stocking: 0.045, bell: 0.04, beanie: 0.03, house: 0.03, wreath: 0.09 };
+const SINK_SHARE = { gift: 0.035, snowman: 0.085, bauble: 0.075, stocking: 0.045, bell: 0.03, beanie: 0.03, house: 0.03, wreath: 0.09 };
 // the banner posts and the wreath's loose snow balls are drawn with their thing but are not
 // part of the measured object
 const extras = {};

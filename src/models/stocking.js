@@ -9,9 +9,10 @@ import { textMesh, textTexture } from "../text.js";
 import { TEXTS } from "../labels.js";
 import { withLabel } from "./props.js";
 import { makeCanvas, toTexture, drawSnowflake, knitCanvas } from "./canvas.js";
+import { mottleTexture } from "./kit.js";
 
-const WOOL = "#2e001a";
-const CUFF = "#c6b6bc";
+const WOOL = "#26001a"; // T76: the wool a little darker
+const CUFF = "#b3a3a2"; // T76: the cuff's grey-tan
 
 // the task's boot outline, boot coordinates (toe to -x), to be shifted +0.057 in x
 const INNER = [
@@ -257,29 +258,21 @@ export function makeStocking() {
     inner.add(d);
   }
 
-  // the cuff: fleece slab 0.76 x 0.219 x 0.30, middle y 0.632, slightly lumpy
-  const curlTex = toTexture(curlCanvas());
-  curlTex.wrapS = curlTex.wrapT = THREE.RepeatWrapping;
-  const cuffMat = new THREE.MeshStandardMaterial({ color: CUFF, roughness: 0.92, bumpMap: curlTex, bumpScale: 0.5 });
+  // T76: the cuff is a box 0.76 x 0.219 x 0.30 with edges rounded 0.040 and faint soft MOTTLES
+  const mottleTex = mottleTexture(41, 70, 256);
+  const cuffMat = new THREE.MeshStandardMaterial({ color: CUFF, roughness: 0.92, bumpMap: mottleTex, bumpScale: 0.15 });
   cuffMat.userData.noCut = true;
-  cuffMat.userData.fillT = 0.012;
-  const cuff = new THREE.Mesh(softSlab(0.76, 0.219, 0.30, 0.035, 0.02), cuffMat);
+  cuffMat.userData.fillT = 0.06;
+  const cuff = new THREE.Mesh(softSlab(0.76, 0.219, 0.30, 0.040, 0.02), cuffMat);
   cuff.position.set(0, 0.632, 0);
-  const cp = cuff.geometry.attributes.position;
-  for (let i = 0; i < cp.count; i++) {
-    const x = cp.getX(i), y = cp.getY(i), z = cp.getZ(i);
-    const lump = 0.004 * Math.sin(x * 21 + 1.3) * Math.cos(z * 17 + y * 9) + 0.003 * Math.sin(x * 47 - z * 31);
-    cp.setZ(i, z + lump);
-  }
-  cuff.geometry.computeVertexNormals();
   inner.add(cuff);
 
-  // two sewn seams, 0.081 above and below the middle, each a dashed line
+  // T76: two seams of 30 short stitches 0.081 above and below the middle
   const dashMat = new THREE.MeshStandardMaterial({ color: "#8f7f7c", roughness: 0.9 });
   for (const dy of [0.081, -0.081]) {
-    for (let i = 0; i < 22; i++) {
-      const x = -0.33 + (i / 21) * 0.66;
-      const dash = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.0055, 0.005), dashMat);
+    for (let i = 0; i < 30; i++) {
+      const x = -0.34 + (i / 29) * 0.68;
+      const dash = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.0055, 0.005), dashMat);
       dash.position.set(x, 0.632 + dy, 0.148);
       inner.add(dash);
     }

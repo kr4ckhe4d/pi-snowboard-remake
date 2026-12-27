@@ -6790,3 +6790,15 @@ original's sun-lit ball, colour gate 7.1 passes.
   direct children (the map-things child-reset at main.js ~1787 had to skip them via
   userData.nearFar, or it re-showed the far variant every frame). House + stocking cuff + all
   shot tracks still on the old numbers: check NOT run since the model swap.
+
+## s361 (T76 continued)
+- s16/s17 bell sz NOT scaled x1.087 (handoff suggested it): the S16/S17 bell is the mapthings
+  bellModel (independent lathe in mapthings.js), unaffected by the bell.js rewrite, and
+  placeMapThings cancels objects.bell's own scale, so scaling its msz would only grow a box that
+  already passed. Verify by compare before/after if touched.
+- house.js "raised by .085" left UNAPPLIED as a float: built walls base at y 0 (snow) and let the
+  S13 place/fit absorb any vertical offset; the raise is ~14 px so re-check at f456 and add an
+  inner position.y if the box reads low/high.
+- f456 shows a BLACK RECTANGLE w/ coloured fringes in the sky (upper-right of the house) that is
+  NOT a house-child bbox in that region (probe) - isolate first next session (empty makeHouse
+  test, then bisect tag/lamps/tile texture).
