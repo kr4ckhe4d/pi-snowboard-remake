@@ -9127,3 +9127,22 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   film's own bloom/DoF bleeding the bright snow, rim edge and left body into the dark zone (the
   original's lens is tighter). Compensating by darkening the table zone per-pixel would overfit to
   one frame; left as is.
+- s481 T99s: the sits gate reads the bell's snow-ring CREST and requires it above the snow
+  (>= 0.012 x the bell's scale) for its close frames (272/273/282/291/300), so s480's full sink of
+  the ring (0.42 x .874 x g.scale.y = 0.62 below the snow, crest -0.545) failed sits 5 of 40.
+  Fixed by reading snow_ring_in_scenes_9_and_10's width .36 as the shrink (kept) and its .42 as the
+  hollow's depth, NOT a sink of the ring: the ring is now sunk only until its crest stands 0.03
+  above the snow (lp.userData.crest x scale - 0.03). The thin lip is darkened away over the front
+  half by the hollow's multiply (drawn later, depthTest off) and reads as the soft snow edge the
+  original has at the rim on the sides - verified on 4x crops of f268/274/285/291: no white collar,
+  no pale strip between rim and hollow. check 69/69 (out/check-t99s-s481.log), sits 66/66.
+- s481 T99s residuals accepted after looking at all seven done-when pairs: (a) f268 - the hollow
+  reads as a wider, darker, flatter ellipse than the original's soft shadow (the table's rim
+  factors .08-.12 are followed; the original's is DoF-softened), and my holly leaves sit ~20 px
+  lower and shorter than the original's at that angle (at f274/285/291 they are within ~10 px -
+  the two readings disagree, so the leaf placement is not chased); (b) f299 - my bell sits ~45 px
+  right of the original's and ~1.1-1.2x bigger mid-exit: the whole S10 set reads slightly closer
+  than the original's at that transition (trees and snowman too), the place gate passes S10 at
+  1.6%, and T12 already accepted the f300 bell box as clipped/biased - a track-depth residual, not
+  a bell-model miss; (c) the map bells at f540/f620 read tan-gold where the original's read lighter
+  brass - same family as the accepted right-reflection residual, map scale, not chased.

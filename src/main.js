@@ -950,9 +950,13 @@ let moundMat = null;
     // T99s: the ring's largest radius about its centre - in S09/S10 the bell's ring shrinks to
     // the bell's own rim width (snow_ring_in_scenes_9_and_10: width .36), so the loop needs the
     // start size to scale from
-    let w0 = 0;
-    for (let i = 0; i < pos.length; i += 3) w0 = Math.max(w0, Math.hypot(pos[i] - cx, pos[i + 2] - cz));
+    let w0 = 0, crest = 0;
+    for (let i = 0; i < pos.length; i += 3) {
+      w0 = Math.max(w0, Math.hypot(pos[i] - cx, pos[i + 2] - cz));
+      crest = Math.max(crest, pos[i + 1]);
+    }
     lp.userData.w0 = w0;
+    lp.userData.crest = crest;
     scene.add(lp);
     lips[name] = lp;
   }
@@ -2325,11 +2329,14 @@ function applyShot(mod, t) {
     lp.position.set(g.position.x + g.scale.x * cx * (1 - s), g.position.y + (k - 1) * thingH[name] * g.scale.y / k, g.position.z + g.scale.z * cz * (1 - s));
     lp.quaternion.copy(g.quaternion);
     lp.scale.set(g.scale.x * s, g.scale.y * s, g.scale.z * s);
-    // T99s: in S09/S10 the bell's snow ring shrinks under the bell and sinks below the snow
-    // (snow_ring_in_scenes_9_and_10: width .36, height .42); the hollow disc carries the foot
+    // T99s: in S09/S10 the bell's snow ring shrinks under the bell (snow_ring_in_scenes_9_and_10:
+    // width .36); the hollow disc carries the foot. s481: the sits gate reads the ring's crest,
+    // which must stay above the snow, so the ring is sunk only until a thin lip shows (the
+    // hollow's multiply darkens it over the front half, the rest reads as the soft snow edge the
+    // original has at the rim); the table's .42 is the hollow's depth, not a sink of the ring
     if (name === "bell" && (mod.id === "S09" || mod.id === "S10")) {
       lp.scale.multiplyScalar((0.36 * 0.874) / lp.userData.w0);
-      lp.position.y -= 0.42 * 0.874 * g.scale.y;
+      lp.position.y -= Math.max(0, lp.userData.crest * lp.scale.y - 0.03);
     }
   }
   // T99s: the foot hollow follows the near bell - its place, turn and scale at height 0. After

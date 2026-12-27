@@ -5463,8 +5463,18 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   bank behind the board with soft edges, no hard upright edge (the flank's left part hides under the
   original's own plume; accepted, decisions s478). Full `check` 69/69 exit 0 (out/check-t99r.log),
   no line that passed at out/check-t99r-base.log fails; snow gates hold.
-- [~] **T99s The golden bell of scenes 9 and 10, made again from measured shapes and colours.**
-  NOTE session 480: PARTIAL - main.js wiring DONE (makeBellHollow import + scene mesh; hollow
+- [x] **T99s The golden bell of scenes 9 and 10, made again from measured shapes and colours.**
+  NOTE session 481: DONE - the sits regression from s480's ring sink fixed (the gate reads the
+  ring's crest: the ring now shrinks to width .36 but is sunk only until its crest stands 0.03
+  above the snow; the hollow's multiply darkens the front half, the lip reads as the original's
+  soft snow edge at the rim - no collar, no pale strip). All seven done-when pairs re-rendered at
+  48 samples and looked at with out/t99n-crop.py (original above mine): f268/274/285/291 outlines
+  within a few px, brass bright left with the dark reflection right (accepted), ribbon cold dark
+  with pale letters at f274 and warm with a tight glow at f285/f291, no gap loops/knot; f299 the
+  bell mid-exit is the right model but ~45 px right and slightly big (S10 tail track depth, T12
+  accepted the f300 box as biased; logged); f540/f620 map bells right. Full check 69/69 exit 0
+  (out/check-t99s-s481.log; the sits line that failed at session start passes, nothing else moved).
+  Residuals logged in decisions s481. NOTE session 480: PARTIAL - main.js wiring DONE (makeBellHollow import + scene mesh; hollow
   follows the near bell in S09/S10 at height 0 with turn 5.8 deg and scale g.scale x .874, after
   the sink; lips.bell shrinks to (0.36*.874)/w0 and sinks 0.42*.874*g.scale.y in S09/S10 with
   lp.userData.w0 stored at build; the bell's contact spot off in S09/S10; glowU set from
