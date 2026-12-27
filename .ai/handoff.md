@@ -1,87 +1,81 @@
 # Handoff
 
-## Current state (session 390 end)
+## Current state (session 391 end)
 
-**T86 is [~] PARTIAL - the typing is HALF done and the full check passes 69/69 (exit 0,
-out/check-t86-s390-things2.log).** Committed this session (see git log for the T86 s390 commits).
-What is TYPED in src/ now (all from the task's rows in .ai/tasks.md under T86, verbatim):
+**T86 is [~] PARTIAL. src/ is UNTOUCHED this session - the pose/hands/things typing of s390 stands
+(check 69/69 exit 0 re-verified at session start: out/check-t86-s391-base.log). This session was
+ANALYSIS + DESIGN ONLY for T86 item 4 (the S14 far track): the back-projection, the scatter proof
+and the final window design, all in .ai/decisions.md (s391 entry) and below. Nothing is typed yet.**
 
-1. **src/pose.js** - POSE_S05/S14/S15 replaced with the task's rows (S05 gains 129; S14 gains
-   466-470; S15 gains 493-497, 502-509, 512, 517-519 and changes 512/519/525). Header notes the
-   three tables are T86 hand-typed and override keys.json. **The `pose` gate PASSES with exactly
-   the 3 predicted misses (S05 126, S05 134, S15 513; cap 6)** - verified empirically first, as
-   the s389 handoff demanded; every other gate line identical to the s389 baseline.
-2. **src/riderdata.js** - HANDS_S05/S14/S15 replaced with the task's rows; rows that carry the
-   behind mark (S15 503/504/507, right hand) have a 6th element `[0,1]`; `handsAt` returns
-   `b: [bl, br]` = the flag of the NEARER row (step; tie -> earlier row). CHEST rows untouched.
-3. **src/models/capybara.js aimHands** - a behind hand takes the FARTHER sphere root
-   `t = Math.max(0, b + sq)`; everywhere else the present near + good() logic. hiddenShare as is.
-4. **src/shots/s05.js** - snowman place = the 7 task rows, scale = trackLinear const 0.9323.
-5. **src/shots/s07.js** - stocking place = the 13 task rows; scale trackLinear with a HIDDEN
-   window `[[170,0],[184,0],[186,1.1207],...task rows...]` (keys.json gives no stocking box before
-   186 and `extra` failed at 170/174/180 with the full scale - see decisions s390).
-6. **src/shots/s09.js** - five things: stocking (8 place rows; scale 0.9679 window
-   [[240,.9679],[255,.9679],[256,0],[272,0]]), bell (10 rows from 263; scale window
-   [[240,0],[262,0],<rows>]), far snowman (6 rows 250-260; window [[240,0],[249,0],<rows>,[261,0],
-   [272,0]]), far gift (5 rows 254-262; window [[240,0],[253,0],<rows>,[263,0],[272,0]]), bauble
-   (6 rows 256-266; window [[240,0],[255,0],<rows>,[267,0],[272,0]]); all scales = H/thingH per
-   the table in tasks.md; banner2026 place+scale UNTOUCHED (task does not give it).
-7. **src/shots/s14.js** - house place = the 6 task rows (464..471, track() clamps after 471);
-   house scale = trackLinear [[464,1.2520],[466,1.2520],[467,1.0892],[487,1.0892]] (the 487 tail
-   is mandatory - trackLinear returns 1 outside its range).
+### The settled design for the S14 far track (TYPE THIS NEXT)
 
-**NOT done yet (the rest of T86, in this order):**
+The task wants ONE thin, soft, greyish-lilac line at about half the present strength through 11
+frames x 3 picture points. s391 PROVED no static world curve in our flat y=0 world collects those
+points under our (verified-correct) camera - see decisions s391. The old three xf-2 windows have
+the right geometry at the gate frames but the wrong LOOK (dark blue, hard, dips 30/38 vs original
+12/13 at f477), NO line at f464 (xf 2 fades in from 0 at the cut) and TWO simultaneous dark lines
+in the cross-fades. Design: THREE HARD (xf 0) contiguous windows, one line per frame, cuts where
+the original's own line moves 65-90 px/frame.
 
-### A. The S14 far track (the groove) - one thin soft greyish-lilac line
+1. **src/shots/s14.js** - REPLACE the three windows in `fx.groove.abs` with exactly:
+   ```js
+   abs: [
+     { f0: 464, f1: 472, xf: 0, w: 0.45, op: 0.65, lilac: true,
+       p: [[-4.3, -15.2], [-1.6, -16.2], [0.6, -20.9], [1.6, -22.7]] },
+     { f0: 473, f1: 477, xf: 0, w: 0.45, op: 0.65, lilac: true,
+       p: [[-3.4, -28.6], [-0.5, -26.2], [2.3, -24.6], [5.0, -23.4]] },
+     { f0: 478, f1: 485, xf: 0, w: 0.45, op: 0.65, lilac: true,
+       p: [[-1.6, -31.0], [-0.6, -29.5], [0.329, -26.786], [2.557, -27.4], [3.403, -28.71]] },
+   ],
+   ```
+   (C's p[2..4] are old C's unchanged so the f483 gate probes stay on the line; C's p[0..1] moved
+   out to the f480/482 back-projections. A's near end now lands y~650 at f464-467 where old A
+   rendered y~596. Keep the comment block honest: one line per frame, cuts at the original's
+   65-90 px/frame motion.)
+2. **src/effects.js** - (a) add `trackTexLilac()` next to `trackTex()` (~line 130): same 512x128
+   canvas structure but SMOOTH and greyish-lilac: vertical gradient with alpha 0 at v 0.15, 0.9 at
+   v 0.45, hold to v 0.55, 0 at v 0.85, colour ~(143,136,164) sRGB in the core (blend maths:
+   out = snow + A*(tex-snow), A = texAlpha*op; target line (169,160,181) on snow (190,180,195) at
+   A~0.6 gives tex ~(143,136,164)); NO crumbs, NO bright lip; tail fade destination-in starting at
+   u 0.75. (b) next to `const tmap = trackTex();` add `const lmap = trackTexLilac();`. (c) in the
+   abs loop (~line 723, `const mesh = absPool[used++];`) add
+   `mesh.material.map = sg.lilac ? lmap : tmap;` - each pool mesh owns its material, so a per-window
+   map swap needs no recompile (both textures present). Do NOT touch grooveTex/warmTrailTex.
+3. **Verify the track gate WITHOUT a full check first** - a python `dips` replica: for each probe
+   take the 40x92 box at (x-20,y-46) from still and reference, per-row mean Lab L over 8 px columns,
+   best = max over i in [23,68] of min(mean L rows i-21..i-7, i+8..i+22) - mean L rows i-2..i+3
+   (film.mjs ~line 199). Probes (TRACK, film.mjs ~line 321): f471 (560,560),(680,564); f477
+   (120,342),(300,350),(600,366); f483 (60,360),(200,355); f487 (180,502). Gate: b in [0.4a,2.5a]
+   else miss, misses <= 8 film-wide. BASELINE misses (6): f300 (200,598), f459 (660,430), f463
+   (640,450), f477 (300,350) 30v12, f477 (600,366) 38v13, f487 (180,502) 0v14. EXPECT after the
+   change: f477 x2 become passes (dips ~9-12 vs 12/13), f487 stays a miss (our curve cannot reach
+   the 49 m back-projection), total 4. If f471/483 probes fall below 0.4a, raise op (0.65 -> 0.8)
+   before touching p.
+4. **Then look**: `still f464 f467 f469 f471 f477 f483 f484 --samples 8` and the stacked strips
+   (recipe in out/t86-sbs*.png generation below); tune w (0.45 start; the original's core is 2-4 px)
+   and op until the line reads like the original's on the strips; then ONE full `check`.
 
-The task wants ONE thin, soft, greyish-lilac line at about half the present strength through
-11 frames x 3 picture points (the table is in tasks.md under T86 item 4), instead of the present
-THREE cross-fading dark-blue ribbons (s14.js fx.groove.abs has 3 windows but effects.js absPool
-has only 2 meshes, so where windows overlap TWO ribbons show at once; trackTex core is dark blue
-62,70,92 at op 1.0). Plan (from s389, unchanged):
-  a) Back-project every picture point to the snow plane y=0 with the S14 camera. Node can import
-     src/shots/s14.js directly (pure data); build the camera per frame (pos/look tracks, fov 36,
-     aspect 720/1280, no roll), ray through the pixel, intersect y=0. Scratch script in out/
-     (e.g. out/t86-groove.mjs).
-  b) The back-projected points from all frames are samples of ONE static world curve; check their
-     scatter, order them along the curve, fit a polyline for the window's `p` (curveCenters
-     Catmull-Roms it). If the scatter is large the camera model is off - report it.
-  c) Type ONE window in s14.js fx.groove.abs: {f0: 464, f1: ~486, xf: 1, w: thin (start 0.45;
-     present w 0.8-1.2), op: ~0.5, p: <curve>}. One window = one ribbon = no double line.
-     DELETE the three old windows.
-  d) Colour: the original's line is greyish-lilac, not dark blue (samples: f467 (230,644) line
-     (169,160,181) vs snow ~(190,180,195); 15-30 L darker, B>R>G). MeshBasicMaterial MULTIPLIES
-     the map, so a lilac `mesh.material.color` tint cannot brighten the dark-blue core - build a
-     LILAC trackTex VARIANT in effects.js (a second canvas texture with the core at ~(150,142,168)
-     and the same lip/crumbs structure) and give the S14 window its own material/texture, or add
-     per-window texture support next to the abs loop (~line 707-731: `absPool` meshes share one
-     material). Verify by stilling f464-f484 and cropping the line against the original at the
-     task's points (out/t72/crop2.py).
+### The rest of T86, in order
 
-### B. Generator overrides (HAZARD - still open)
+**B. Generator overrides (HAZARD - still open).** scripts/make-t49-data.mjs (rewrites src/pose.js
+from keys.json) and scripts/make-t15m-data.mjs (rewrites src/riderdata.js) would WIPE the T86 rows
+on a re-run. Add the T86 rows as an explicit override table in both scripts (applied AFTER the
+keys.json generation), run each, and `git diff` - the output must be IDENTICAL to the typed files
+(idempotent). If a script also patches other files, revert unintended changes.
 
-scripts/make-t49-data.mjs (rewrites src/pose.js from keys.json) and scripts/make-t15m-data.mjs
-(rewrites src/riderdata.js) would WIPE the T86 rows on a re-run. Add the T86 rows as an explicit
-override table in both scripts (applied AFTER the keys.json generation), run each, and `git diff`
-- the output must be IDENTICAL to the typed files (idempotent). If a script also patches other
-files (headcalm.js, hemtrack.js, CHEST/HANDS_S10), revert any unintended change.
-
-### C. The Done-when (tasks.md T86)
-
-Sheets at f120, f123, f126, f129, f134, f186, f189, f200, f211, f240, f250, f252, f264, f268,
-f272, f464, f467, f469, f477, f484, f492, f494, f496, f498, f503, f509, f514, f519 beside the
-original (compare/still; f494/f495/f496 one by one); he and the things stand where the original
-has them; no frame-to-frame jumps; full `check` passes everything the baseline passed
-(out/check-t86-s389-base.log = 69/69; this session's 69/69 is in out/check-t86-s390-things2.log).
-The task's picture boxes (snowman f120/f123/f126, stocking f186/f189/f192/f200/f211 + S09
-f240/f246/f250/f252, bell f264/f267/f270/f272, house right edge x 148 at f464 / x 140 at f467)
-are the look targets - check them on the sheets. Then tick T86.
+**C. The Done-when (tasks.md T86).** Sheets at f120, f123, f126, f129, f134, f186, f189, f200,
+f211, f240, f250, f252, f264, f268, f272, f464, f467, f469, f477, f484, f492, f494, f496, f498,
+f503, f509, f514, f519 beside the original (compare/still; f494/f495/f496 one by one); he and the
+things stand where the original has them; no frame-to-frame jumps; full `check` passes everything
+the baseline passed (69/69). The task's picture boxes (snowman f120/f123/f126, stocking f186/f189/
+f192/f200/f211 + S09 f240/f246/f250/f252, bell f264/f267/f270/f272, house right edge x 148 at f464
+/ x 140 at f467) are the look targets - check them on the sheets. Then tick T86.
 
 ## T84 residual (accepted, not a task)
 
-At the GRAZING frames f454/f455 (elevation sine 0.29-0.32) the house skirt, the door steps and
-the ring bank are all white-on-white and the foot reads as wall meeting snow; the original's foot
-there is a terrain drift whose shape comes from soft shading gradients our flat ground does not
+At the GRAZING frames f454/f455 (elevation sine 0.29-0.32) the house skirt, the door steps and the
+ring bank are all white-on-white and the foot reads as wall meeting snow; the original's foot there
+is a terrain drift whose shape comes from soft shading gradients our flat ground does not
 reproduce. Raising the skirt above the ring-bank crest was tried and REVERTED. The untried knob
 is TONAL (a slightly darker/bluer skirt albedo, or a grazing-angle shade term) - a look call, not
 a gate fix. The small white bumps at the wall EDGES at f454/f455 are the side chain's receding
@@ -98,11 +92,13 @@ chains.
 
 ## Still open
 
-- **T86** (this session's [~], recipe above): the S14 far track, the generator overrides, the
-  Done-when sheets. The pose/hands/things typing is DONE and the check is 69/69.
-- **T89** (new outside task, commit c0e459e, tasks.md line ~4193): the hills, the far edge of the
-  snow and the feet of the trees, scenes 3 to 15. NOT started, no analysis done; pick it after
-  T86/T87 in file order unless the loop picks T86 first (it is [~]).
+- **T86** (this session's [~]): the S14 far track typing + dips/look verification (recipe above),
+  the generator overrides, the Done-when sheets. The pose/hands/things typing is DONE (s390) and
+  the check is 69/69.
+- **T89** (outside task, commit c0e459e, tasks.md line ~4193): the hills, the far edge of the
+  snow and the feet of the trees, scenes 3 to 15. NOT started, no analysis done. NOTE s391: the
+  S14 groove scatter finding (the original's far line is a per-frame 2D element, and T89's "far
+  edge of the snow" is the same family of terrain features our flat ground lacks) may inform T89.
 - **T87**: the 2027 gate as cloth round two posts (flat board + 8 studs today), S15 cloud and
   far crimson domes, lens .007 - full recipe in tasks.md (commit b27a1fc). Long task.
 - **T83**: the hard mauve rectangle on the snow at (45-85, 762-777) in S13 f455-463; PRE-EXISTING;
@@ -115,6 +111,15 @@ chains.
 
 ## Carry-forward gotchas (still apply)
 
+- **s391: the S14 far line is NOT reproducible as one static world curve under our (verified)
+  camera - the three points of one frame run ACROSS the picture (6 m of x at constant z) and that
+  z walks -15 -> -33 over the shot; free or z-monotone Catmull-Rom fits fold (LM ctrl zigzag).
+  The settled fix is three HARD xf-0 windows (one line per frame), cuts at 472/473 and 477/478
+  where the original's own line jumps 65-90 px/frame. Do not re-litigate the single-curve fit;
+  do not "fix" the f487 probe (49 m back-projection) either.**
+- **s391: the check `track` gate (film.mjs ~621, TRACK ~321) measures a Lab-L dip at 22 fixed
+  probes, misses <= 8; baseline 6 misses (f300, f459, f463, f477 x2 too-dark, f487 absent).
+  A python dips replica on stills predicts it without a full check.**
 - **s390: the `extra` line counts a rendered box >=1% of the screen at a measured frame where
   keys.json has NO box for that thing (MEASURE clips boxes to the frame). keys.json omits clipped
   frame-edge slivers: the house at S14 f464 (original shows a ~1.2% sliver, no box) and the
@@ -236,16 +241,21 @@ chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **out/t86-groove.mjs** - back-projects the task's S14 groove points + the track probes through
+  the S14 camera onto y=0 and prints the scatter (the s391 proof).
+- **out/t86-fit.mjs / out/t86-fit2.mjs / out/t86-ctrl.json / out/t86-xs.json** - the (abandoned)
+  static-curve screen-space LM fitters; keep for the record, do not rerun as truth.
+- **out/t86-sbsNNN.png** - stacked strips (original top / remake bottom) around a frame's line:
+  `python3` crop (0,yc-70,720,yc+70) of reference/frames/NNN.jpg and shots/still/NNNN.jpg, 146 px
+  apart. RE-RENDER THE STILLS FIRST (s377).
+- **out/t86-refNNN-line.png / out/t86-fullNNN.png** - original crops of the line / half-size full
+  frames (464/471/472/477/482/484/487).
 - **out/t84-sits.js** - eval: sits ratio + lowest-vertex owner at 450/454/455/459 in one run.
 - **out/t84-ray.js / out/t84-ray454.js** - eval raycast tagging first visible hit at given pixels.
-- **out/t84/sbsNNN.png, h444-NNN.png, remNNN-foot.png, refNNN-foot.png** - stacked and 6x crops
-  of the house foot.
 - **out/t72/crop2.py** - 4x side-by-side crop (original LEFT / remake RIGHT): `python3
   out/t72/crop2.py <frame> <x0> <y0> <x1> <y1> <tag>` -> out/t72/v-<frame>-<tag>.png. Keep crops
   <= ~160x75 px so the read tool shows them at full size.
 - **out/t47-sim/sim.mjs + loader.mjs** - offline OBC string verification (no Chrome).
-- **out/t47-rawy.js, out/t47-gateprobe.js, out/t47-ray3.js, out/t47-foot.py, out/t47-housebox.js,
-  out/t47-px.py** - the T47 ring/foot probe set (see s386-s388 notes above).
 - **out/t79/cmp79.py** - 3x NEAREST crop-compare (original left / remake right); RE-RENDER THE
   STILL FIRST. **out/t79/lab.py** - Lab L/A/B of boxes. **out/t78/cropsnow.py** - snow crops.
 - Probe recipe: `node tools/film.mjs eval "<js>" --t T` (t is SECONDS at FPS=30; the js must be
@@ -264,6 +274,9 @@ chains.
 
 ## Residuals accepted, not tasks
 
+- s391: the S14 groove design's accepted offsets: left-edge task points (f469 x20, f473 x20, f475
+  x20, f478/480/482 x0) and f482's right point stay ~15-40 px off; f487's gate probe stays a miss;
+  the cut at 472/473 and 477/478 shows the line move in one step (the original does too).
 - s390: T86 half-typed: the S14 house sliver at f464 spends 1 of the 2 `extra` misses (keys.json
   omits the clipped sliver; the task's row is the measured truth - see decisions). The S07
   stocking is hidden 170-183 and ramps in over 184->186 at the frame edge (keys.json's first

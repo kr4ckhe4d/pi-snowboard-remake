@@ -7382,3 +7382,37 @@ original's sun-lit ball, colour gate 7.1 passes.
   it does not pop to 1 at 470). NOT yet done: the S14 far track (groove) one-window redesign, the
   generator overrides in scripts/make-t49-data.mjs and make-t15m-data.mjs, the Done-when sheets,
   the final check.
+
+## s391 - T86 item 4 (the S14 far track): the scatter is real, the design is three hard windows
+
+- Back-projected every task picture point AND every check `track` probe through the S14 camera
+  (out/t86-groove.mjs, out/t86-fit.mjs, out/t86-fit2.mjs). The camera itself is TRUSTWORTHY: it
+  reproduces the task's own house right edge (f464 x148 / f467 x140) and board centre (f464/467
+  within ~10 px) - so the scatter is in the LINE, not the camera.
+- Proof there is NO static world curve in our flat y=0 world through the task's points: the three
+  points of ONE frame span ~6 m in x at nearly constant z (the line runs ACROSS the picture), and
+  that z walks -15.4 (f464) -> -16.6 (f467) -> -21 (f469) -> -24 (f472) -> -27..-33 (f478-482):
+  overlapping x ranges at different z in consecutive frames. Free-Catmull-Rom LM fits kept folding
+  the curve back on itself (ctrl zigzag, rms 20-60 px); z-monotone fits cannot span x at one z.
+  The original's line is a per-frame 2D element / terrain-shadow edge we cannot reproduce as one
+  static ribbon. Recorded, per the s389 recipe ("if the scatter is large the camera model is off -
+  report it"; here the camera is right and the LINE is unreachable as a static curve).
+- What the old three windows get RIGHT: at the gate frames the geometry is close (f471/f483 probes
+  pass; f477 line lands within ~10 px of the original) - the faults are the LOOK (dark blue, hard,
+  2-3x too strong: dips 30/38 vs original 12/13), the missing line at f464 (window A xf 2 fades in
+  from 0 AT the cut frame), and TWO simultaneous dark lines in the xf 2 cross-fades (473-475,
+  480-482).
+- DESIGN SETTLED (exact rows in the handoff): THREE HARD windows xf 0, contiguous, non-overlapping
+  - A [464,472], B [473,477], C [478,485] - so exactly ONE line per frame (no double line ever),
+  and the two cuts (472/473, 477/478) fall where the ORIGINAL's own line moves 65-90 px in one
+  frame (camera rise), so the cut reads as the line's natural fast motion, not a pop. p rows
+  hand-placed on the per-frame back-projections (A fixes the near end to land y~650 at f464-467
+  where old A rendered y~596; C keeps old C's p[2..4] so the f483 gate probes stay on the line,
+  and moves p[0..1] out to (-1.6,-31)/(-0.6,-29.5) for f480-482). Look: w 0.45 (thin), op 0.65
+  (~half the present strength and close to the original's own dips), and a NEW soft greyish-lilac
+  trackTex variant (core ~(143,136,164) alpha 0.9, no crumbs, no bright lip) selected per window by
+  a `lilac: true` flag + `mesh.material.map` swap in the abs loop (each pool mesh owns its material).
+- Accepted residuals of the design: the left-edge task points (f469/473 x20, f475/478/480/482 x0)
+  and f482's right point stay ~15-40 px off (they are the mutually-inconsistent ones); f487's gate
+  probe (180,502, original dip 14) stays a miss (our curve cannot reach 49 m); track gate expected
+  at 4 misses (f300, f459, f463, f487) vs baseline 6 - the f477 x2 misses become passes.
