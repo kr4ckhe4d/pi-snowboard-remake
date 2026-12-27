@@ -1,54 +1,53 @@
 # Handoff
 
-## Current state (session 464 end)
+## Current state (session 465 end)
 
-**T85 is [x] DONE (look-only session): the three full-res crops out/t99i-t85-{430,444,454}.jpg were
-re-looked at with the read tool - in both stacked panels of each frame the house skirt, the house
-shadow band and the track strip melt into the snow field with soft DoF-blurred edges; no hard ring
-edge, no pale strip band, no ground/ring/strip boundary anywhere in the three. The decisions line
-stands in .ai/decisions.md s460. `check` re-run THIS session per AGENTS.md step 4: 69/69 exit 0
-(out/check-t85-s464.log, zero FAIL lines). HEAD moved mid-session to 87a13b8 (an external task-add
-process committed the T99p task text into .ai/tasks.md only); NO code changed since the s462 code
-state (last code commit 7d434ad). T85 ticked [x] with a NOTE; the s464 line added to
-.ai/decisions.md; working tree clean after this commit. Remaining unchecked tasks: T99k, T99m,
-T99n, T99o, T99p, T22.**
-
-What session 464 did:
-1. Looked at the three T85 crops with the read tool (stacked original/remake pairs). Verdict per
-   frame: ground, ring/skirt and strip all soft-edged; nothing to fix.
-2. Confirmed the s460 decisions line exists (.ai/decisions.md, "T85 settled").
-3. Ran `node tools/film.mjs check` once per AGENTS.md step 4: 69/69 exit 0 (out/check-t85-s464.log).
-4. Ticked T85 [x] with a NOTE; logged the s464 line in .ai/decisions.md; rewrote this handoff.
+**T99k is [x] DONE: the four typed items landed in src/models/body2.js (makePad now maps its grid
+onto the superellipse p 2.6 at 1.08 of the half sizes - m the larger of |u| and |v|, p the 2.6th
+root of |u|^2.6+|v|^2.6, point at u m/p and v m/p; seam ss(.86,.92,m)*(1-ss(.95,1,m)) 22 % darker;
+ridge fade 1-ss(.72,.88,m); brightness .94 + .09 crest - .05 valley; the 19 sole notches carry
+mul .45 as well as the .0035 inset; DECK2.stripes.cream = [[0.36,[190,128,98]],[0.43,[222,172,140]]])
+and src/main.js (GLINT.S02 = 0). The centre grid point needed a p>0 guard (0/0 = NaN killed the
+geometry; the still render's console-error line caught it). Done-when looked at with the read tool:
+out/t99k-sheet-{033,036,041,046,048}.jpg (original above mine, 2x, x 40-680 y 480-980) show round
+knee pads with a thin seam, dark tread bars in the soles, the tan rim up to the nose tip and no
+round white dots in all five; out/t99k-mine-010.jpg / -024.jpg show scene 1 wearing the same pads
+and soles (crop out/t99k-mine24crop.jpg beside reference crop out/t99k-ref-024.jpg). check 69/69
+exit 0 (out/check-t99k.log) with EVERY gate line identical to the baseline (out/check-t99k-base.log,
+diff empty). T99k ticked with a NOTE; s465 line in .ai/decisions.md; committed d03bb1a; working
+tree clean. Remaining unchecked tasks: T99m, T99n, T99o, T99p, T22.**
 
 ## Next step (in order)
 
-1. **T99k** in its OWN session (scene 2 close-up f32-49, src/models/body2.js makePad + soles +
-   DECK2 rim + GLINT S02): four typed items - (1) round the knee-pad grid (superellipse p=2.6,
-   1.08 half sizes, thin seam .86-.92 in / .95-1 out 22% darker, cross ridges fade .72-.88);
-   (2) sole notches .45 of sole brightness (19 notches as dark upright bars); (3) DECK2 rim cream
-   (190,128,98) to .36 and (222,172,140) from .43 on all round; (4) GLINT for S02 = 0. Done-when
-   sheets f33 f36 f41 f46 f48 at >=2x (x 40-680, y 480-980) + one picture each of f10 and f24;
-   check 69/69. reference has the measurements in the task text only - READ-ONLY.
-2. **T99m** (scene 1's own firs + the powder veil): new src/models/openingtree.js per the typed
-   spec (dark inside, needle tufts on the camera half, closed pad surfaces, white top), upright in
-   the picture, baubles 1.3 m in front (2.1 m below picture y 300), powderCanvas in src/opening.js
-   becomes ONE value-noise veil; done-when sheets f0 f6 f12 f18 f26 f31 whole (x 0-720, y 0-1000)
-   + f0 f12 f31 at 1.5x (x 0-440, y 0-440); check 69/69. reference/opening-trees.json is READ-ONLY
-   numbers. T92.middleTree and its lean no longer used.
-3. **T99n** (flake size law in src/snow.js: the 3-6 m flakes read as 2-4 px specks, not 8-15 px
+1. **T99m** in its OWN session (scene 1's own firs + the powder veil): new src/models/openingtree.js
+   per the typed spec (dark inside, needle tufts on the camera half, closed pad surfaces, white top),
+   upright in the picture, baubles 1.3 m in front (2.1 m below picture y 300), powderCanvas in
+   src/opening.js becomes ONE value-noise veil; done-when sheets f0 f6 f12 f18 f26 f31 whole
+   (x 0-720, y 0-1000) + f0 f12 f31 at 1.5x (x 0-440, y 0-440); check 69/69.
+   reference/opening-trees.json is READ-ONLY numbers. T92.middleTree and its lean no longer used.
+2. **T99n** (flake size law in src/snow.js: the 3-6 m flakes read as 2-4 px specks, not 8-15 px
    discs, at f424/f436, without moving the far flakes or the white fields); check 69/69; the spray
    gate's three-over budget is exactly used by f345/f512/f514.
-4. **T99o** (the board's painted underside + picture, the light line on the rim, the deck reds, the
+3. **T99o** (the board's painted underside + picture, the light line on the rim, the deck reds, the
    powder washes, the hat's wool TONE/brim/pompom, the S11 ridge rows); done-when = board-box +
-   25 px pairs at 27 frames and hat-box pairs at 7 frames; check 69/69. reference/board-colours.json
-   is READ-ONLY.
-5. **T99p** (the background trees' feet: dark uneven trunks + soft shade on the snow in scenes 3-15;
+   25 px pairs at 27 frames and hat-box pairs at 7 frames; check 69/69.
+   reference/board-colours.json is READ-ONLY.
+4. **T99p** (the background trees' feet: dark uneven trunks + soft shade on the snow in scenes 3-15;
    the far presents f170-f179 during the first jump); done-when per the task text; check 69/69.
-6. **T22** final review last (README, credits, render --samples 48 --side, every acceptance check,
+5. **T22** final review last (README, credits, render --samples 48 --side, every acceptance check,
    then goal_complete).
 
 ## Carry-forward gotchas (still apply)
 
+- **s465: makePad's new mapping divides by p = (|u|^2.6+|v|^2.6)^(1/2.6); the centre grid point
+  (u=v=0) is 0/0 - keep the `p > 0 ? m/p : 0` guard or the geometry goes NaN (the still render
+  prints it as a console.error, exit 1, and shots/still still gets written).**
+- **s465: GLINT.S02 = 0 turns the ground shader's round glint dots off in S02 (the `uGlintD > 0`
+  gate in src/scene.js); src/snow.js already hides the twinkling Points in S02 (`glints.visible =
+  !s2`), so the two together are the "fine grains only" of S02.**
+- **s465: the sole's dark notch bars share one `isNotch` flag with the .0035 geometric inset; the
+  bar mul is .45 on all three lower rows (the wall rows were 1, the y<0.004 row 0.8) so the bar is
+  one even dark bar; do not let the 0.8 bottom tint back into the notch rows.**
 - **s461: the T77b board-shade line reads the SHOWN board: `b2g = tf < 32 ? bw.userData.b2s1 :
   tf < 50 ? bw.userData.b2s2 : null; mesh = b2g ? b2g.userData.mesh : bw.userData.mesh`.
   makeBoard2 (src/models/body2.js) returns a GROUP whose mesh is in its userData.mesh; the old
@@ -188,7 +187,6 @@ What session 464 did:
   init.**
 - **The `stay` gate: visible mesh > 0.8 m that appears/disappears/jumps > 1 m mid-shot is a miss
   (cap 2); stay SKIPS things, so thing scale windows are safe.**
-- **withLabel halo is sized from the mesh boundingBox.**
 - **The `trees`/`forest`/`skyline` gates as in earlier handoffs.**
 - **tools/film.mjs eval takes ONE expression (wraps the argument in parens): probes as
   `(async () => { ... })()`. window.__dbg carries scene/camera/THREE/renderer/film; window.__film
@@ -199,6 +197,10 @@ What session 464 did:
 
 ## Residuals accepted, not tasks
 
+- s465 -> T99k done: (a) the pad's quilt ridges read softer and wider than the original's crisp
+  thin lines (the spec's own .09/.05 brightness over the .0045-wide ridge); (b) the sole's 19 dark
+  bars read finer than the original's chunkier lugs; (c) the strap/buckle family and the trouser
+  fold family as before.
 - s464 -> T85 done: no new residuals; the three crops read exactly as the s460/s461 NOTEs claimed.
 - s463 -> T83 done: no new residuals; the four crops read exactly as the s460/s461 NOTEs claimed.
 - s462 -> T99j done: (a) S04 f78/f90 and S07 f211 the shade under the board is softer and thinner
@@ -274,6 +276,11 @@ do not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s465: out/t99k-sheet.py (2x stacked original/remake crops x 40-680 y 480-980 + the two scene-1
+  pictures), out/t99k-sheet-{033,036,041,046,048}.jpg, out/t99k-s1-{010,024}.jpg,
+  out/t99k-mine-010.jpg / -024.jpg / -mine24crop.jpg / -ref-010.jpg / -ref-024.jpg,
+  out/stills-t99k.log, out/check-t99k-base.log and out/check-t99k.log (69/69 both, gate lines
+  identical).**
 - **s464: out/check-t85-s464.log (69/69, exit 0).**
 - **s463: out/check-t83-s463.log (69/69, exit 0).**
 - **s462: out/check-t99j-s462.log (69/69, exit 0) + out/t99j-f40-rim-my.jpg / -ref.jpg (full-res
