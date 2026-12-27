@@ -1957,7 +1957,7 @@ export function riderCentres(rider) {
   return ud;
 }
 
-export function unifyRider(rider, camPos, chestDeg, follow, calmQ, camQuat, hemXY) {
+export function unifyRider(rider, camPos, chestDeg, follow, calmQ, camQuat, hemXY, slimNeck = false) {
   const ud = riderCentres(rider);
   rider.root.updateMatrixWorld(true);
   // T15p: sW is the body's TRUE world scale - root.scale (RIDER_BASE * bd, the build channel) times
@@ -2125,7 +2125,7 @@ export function unifyRider(rider, camPos, chestDeg, follow, calmQ, camQuat, hemX
   rider.head.position.copy(rider.body.worldToLocal(_w3.copy(X)).sub(hp));
   rider.root.updateMatrixWorld(true);
   // T27: the neck tube's points, set anew in every frame
-  updateNeckTube(rider);
+  updateNeckTube(rider, slimNeck);
 }
 
 // T27: the neck tube - 10 rings of 32 points, written in body space. The upper ring sits on the
@@ -2141,7 +2141,7 @@ const _n7 = new THREE.Vector3(), _n8 = new THREE.Vector3(), _n9 = new THREE.Vect
 const _nU = Array.from({ length: 32 }, () => new THREE.Vector3());
 const _nL = Array.from({ length: 32 }, () => new THREE.Vector3());
 const _nF = Array.from({ length: 32 }, () => new THREE.Vector3());
-function updateNeckTube(rider) {
+function updateNeckTube(rider, slimNeck = false) {
   const tube = rider.body.userData.neckTube;
   if (!tube) return;
   const pos = tube.geometry.attributes.position;
@@ -2159,9 +2159,12 @@ function updateNeckTube(rider) {
     const a = i / 32 * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
     // T50/T60: in front (ca the cosine round the neck) the half axes draw in so the tube stops
     // hiding the zip's upper end, the puller and the cords; T73: half axes .150 across and .129 deep
+    // T91e: in frames 0-49 the tube's front ring sat ~2 cm IN FRONT of the new slimmer jacket's
+    // chest and hid the zip's slider and the top of the ladder behind a same-colour bulge; with
+    // the flag the front draws in past the jacket front (the slider then reads against the furrow)
     const frL = ss01((ca - 0.55) / 0.35);
     _nL[i].set((0.150 - 0.012 * frL) * sa * ts.x, HIP_Y + 0.147 * ts.y,
-      (0.129 - 0.016 * frL) * ca * ts.z + leanZ).applyMatrix4(body.matrixWorld);
+      (0.129 - (slimNeck ? 0.070 : 0.016) * frL) * ca * ts.z + leanZ).applyMatrix4(body.matrixWorld);
   }
   // the lower ring's middle (centroid) and the axis from the ball's middle to it
   // T90: the ball is the head variant's (the old hood ball 0.175, the close-up head2's 0.189);
@@ -2216,7 +2219,7 @@ function updateNeckTube(rider) {
         _n4.set(caz * e1.x + Math.sin(az) * e2.x, caz * e1.y + Math.sin(az) * e2.y, caz * e1.z + Math.sin(az) * e2.z);
         _n3.copy(P0).addScaledVector(down, L * 0.35);
         const frC = ss01((caz - 0.55) / 0.35);
-        _n6.copy(P3).addScaledVector(_n4, 0.012 - 0.030 * frC).addScaledVector(down, -0.055);
+        _n6.copy(P3).addScaledVector(_n4, 0.012 - (slimNeck ? 0.075 : 0.030) * frC).addScaledVector(down, -0.055);
         _n2.set(
           it * it * it * P0.x + 3 * it * it * t * _n3.x + 3 * it * t * t * _n6.x + t * t * t * P3.x,
           it * it * it * P0.y + 3 * it * it * t * _n3.y + 3 * it * t * t * _n6.y + t * t * t * P3.y,

@@ -353,10 +353,12 @@ const JACKET = {
     endBlock: { y: 0.1775, half: [0.0078, 0.0062] },
     // s415: the slider does NOT follow the ladder's linear y map - raising slider.y buries it
     // in the neck curve instead (two renders tried: +0.02 and +0.028 both moved the visible
-    // body DOWN). s414's y puts the body top 5 px from the original on f36; keep it. Only the
-    // ladder top was mine to fix: barsTo 0.404 put it 8 px high (4x crops, original 467)
-    slider: { y: 0.458, half: [0.0098, 0.013] },
-    puller: { y: 0.4215, halfHeight: 0.023, halfWidthTop: 0.007, halfWidthBottom: 0.0112, hole: [0.0076, 0.0052, -0.0135] },
+    // body DOWN). That curve was the neck tube's front bulge; s420 drew the tube in for 0-49
+    // (slimNeck), so the slider can sit at the original's place again and stand off the cloth
+    // (sunk in z it showed half its height): f36 original slider 424-444, tab 446-468,
+    // slot 460-467 at ~643 px per world unit
+    slider: { y: 0.4435, half: [0.0098, 0.0155] },
+    puller: { y: 0.410, halfHeight: 0.020, halfWidthTop: 0.008, halfWidthBottom: 0.0095, hole: [0.0076, 0.0052, -0.0155] },
   },
   pockets: [
     { pullerFrom: [-0.0875, 0.3515], pullerTo: [-0.1056, 0.3143], barsTo: [-0.1337, 0.2512] },
@@ -410,7 +412,8 @@ const COLS2 = {
   metal: { dark: [104, 86, 100], light: [206, 196, 200], edge: [236, 226, 228], from: -0.6, to: 0.9, lightFrom: [-0.3, 0.8, 0.5], edgeWidth: 0.45, edgeStrength: 0.3 },
   // s419: the ladder and pocket bars wear a shade darker metal (the white dashes read a shade
   // bright against the original's silver chain) and the puller its own bright metal
-  bar: { dark: [86, 72, 92], light: [186, 178, 186], edge: [216, 206, 212], from: -0.6, to: 0.9, lightFrom: [-0.3, 0.8, 0.5], edgeWidth: 0.45, edgeStrength: 0.3 },
+  // s420: the teeth read pale against the original's bright silver chain at 4x - light lifted
+  bar: { dark: [86, 72, 92], light: [206, 197, 204], edge: [232, 222, 228], from: -0.6, to: 0.9, lightFrom: [-0.3, 0.8, 0.5], edgeWidth: 0.45, edgeStrength: 0.3 },
   pull: { dark: [120, 108, 124], light: [242, 234, 240], edge: [250, 244, 248], from: -0.5, to: 0.8, lightFrom: [-0.3, 0.75, 0.6], edgeWidth: 0.45, edgeStrength: 0.35 },
   metalBack: { dark: [66, 50, 74], light: [82, 64, 88] },
   // T91c: the cream trousers, the blue boot, its dark sole, the light straps and the snow crumbs
@@ -524,7 +527,9 @@ export function makeJacket2(scene1) {
       }
       const r = r0 - JACKET.furrow * fac;
       pos.push(r * sn, y, r * cs * JACKET.depth);
-      mul.push(1 - 0.28 * fac);
+      // s420: the gaps between the bars read as bare cloth and the chain lost the original's
+      // dense silver band - the furrow shade deepens so the gaps read as the chain's shadow
+      mul.push(1 - 0.40 * fac);
     }
   }
   for (let i = 0; i < R - 1; i++) for (let j = 0; j < M; j++) {
@@ -570,7 +575,7 @@ export function makeJacket2(scene1) {
   eb.position.set(zipX(Z.endBlock.y), Z.endBlock.y, surf(zipX(Z.endBlock.y), Z.endBlock.y) - 0.0006);
   group.add(eb);
   const sl = new THREE.Mesh(paintFrom(new THREE.BoxGeometry(2 * Z.slider.half[0], 2 * Z.slider.half[1], 2 * 0.0016)), matM);
-  sl.position.set(zipX(Z.slider.y), Z.slider.y, surf(zipX(Z.slider.y), Z.slider.y) - 0.0008);
+  sl.position.set(zipX(Z.slider.y), Z.slider.y, surf(zipX(Z.slider.y), Z.slider.y) + 0.0035);
   group.add(sl);
   // the puller hanging from the slider: wider at the bottom, a dark slot near its lower end.
   // s419: the tab rendered dark (a flat face facing the camera reads mid-tone and the slot sat

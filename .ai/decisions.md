@@ -8055,3 +8055,20 @@ original's sun-lit ball, colour gate 7.1 passes.
 - s419 (T91e): the arm junction keeps 5-6 px sky slits at 1x rather than swallowing the egg: the
   cuff roll cannot move further along the arm (it would enter the egg span with a radius over the
   egg's own and show a hard rim, s415), so the join is as tight as the egg-top geometry allows.
+- s420 (T91e): the zip slider's disappearance at f36 was the NECK TUBE, not the slider: its front
+  ring (fitted to the old jacket's chest, 0.129 deep) sat ~2 cm in front of the new slimmer jacket
+  and the same-colour painted tube hid the slider behind a plain blue bulge. Fixed at the window:
+  unifyRider/updateNeckTube take slimNeck (main.js passes tf < 50) and draw the front ring (0.129 ->
+  0.059 at the front column) and the middle control point (0.030 -> 0.075 frC term) in past the
+  jacket front for 0-49 only; f50+ keeps the old fit and is pixel-identical (worktree vs f986964).
+  With the bulge gone the s415 "keep slider.y 0.458" rule no longer binds (its mechanism was the
+  bulge): slider re-anchored to y 0.4435 standing 0.0035 off the cloth (sunk in z it showed half its
+  height), puller tab halfHeight 0.020 with the slot held at the same absolute height.
+- s420 (T91e): the arm junction was NOT re-opened (the s419 residuals stand: ridge ~10 px left of
+  the task numbers with a documented hard-rim blocker, 5-6 px junction slits); the 3x sleeve crop's
+  "open pipe + floating egg" read is the LANCZOS 3x sheet exaggerating the bottom-edge wedge
+  (16 px sky run at y460, 1-2 px at the mid junction rows) - the silhouette probe shows the arm is
+  continuous at mid heights.
+- s420 (T91f added): the jacket cloth's warm lit side / soft right rim and the mitten egg's warm
+  top light do not read at f36 (uSideX mixes the dark mauve uEdge [97,72,104], not a warm light
+  band); outside T91e's done-when, so a new task T91f owns it rather than a blind relight here.

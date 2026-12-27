@@ -1943,7 +1943,10 @@ function applyShot(mod, t) {
   const follow = mod.id === "S10" && tf >= 346 && tf <= 360 ? 1 : 0;
   // T26: the calm head - the shot's anchor quaternion for this frame (null where the shot has
   // none); unifyRider writes it as the head's world rotation just before the head's place
-  if (rider.root.visible) unifyRider(rider, camera.position, chestAt(mod.id, tf), follow, calmAt(tf), camera.quaternion, hemAt(tf));
+  // T91e: the neck tube's front draws in past the new jacket's front in frames 0-49 (there the
+  // old fit bulged in front of the slimmer chest and hid the zip slider); from 50 on the old
+  // jacket and the old tube fit, so the flag is off and those frames are untouched
+  if (rider.root.visible) unifyRider(rider, camera.position, chestAt(mod.id, tf), follow, calmAt(tf), camera.quaternion, hemAt(tf), tf < 50 - 1e-6);
   // T49: the boots' toes point to the board's toe side (+z local); where that side faces away
   // from us (the table's turn cosine below -0.2, in full from -0.8, smooth in between) both
   // boots turn on the spot towards where the chest points, at most 100 degrees. A pure function
