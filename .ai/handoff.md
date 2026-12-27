@@ -17,7 +17,10 @@ y 350-1000) + stockB.jpg (f190/192/198/204 full) for item 2, out/t99/s04slide.jp
 gate line byte-identical to the session-start log (out/check-t99-base.log).
 
 Bookkeeping this session: T97's checkbox was left `[~]` by s447 although its NOTE/commit/handoff
-all say DONE - flipped to `[x]`. And an EXTERNAL process committed T99b ("Scene 12: the long
+all say DONE. I flipped it to `[x]` and the loop tool REFUSED two ticks in one session (its rule:
+one task per session), so T97 stands at `[~]` again with a NOTE saying the next session should
+re-verify its Done-when against the evidence on disk and tick it (bookkeeping only, no code work).
+And an EXTERNAL process committed T99b ("Scene 12: the long
 shadows of the forest on the slope", 50a90e8) on top of HEAD mid-session; my working tasks.md was
 based on the older HEAD, so I restored it from HEAD (`git checkout HEAD -- .ai/tasks.md`) and
 re-applied my T97 flip + T99 tick on top - the T99b block survives.
@@ -33,6 +36,8 @@ What changed this session in src/:
 
 ## Next step (in order)
 
+0. **T97** (the first `[~]`): bookkeeping only - its work was verified in s447 (out/t97/ evidence,
+   check-t97-s447-final.log 69/69); re-verify the Done-when and tick it. Then:
 1. **T99b** (open, added externally mid-s448): the S12 forest's long violet shadows f417-454.
    `reference/slope-shade.json` (read only) is a 146x46 table (hill z = 8 + .1*row, hill x =
    -5 + .1*col, k in percent) that replaces the SHADE_EW edge table's shift/softness: read k as a
