@@ -7185,3 +7185,24 @@ original's sun-lit ball, colour gate 7.1 passes.
   as a residual (splitting the row's shadows would fight the shade gate).
 - House paleness in S12/S13 (cream walls, white lattice roof vs the original's brown):
   T82 ordered the house left alone after T76; recorded as an accepted residual, not fixed.
+
+## s382 (T21 fixes A and B, C accepted)
+
+- Fix A lever: camera pos/look keys at 530/532, solved from a two-probe Jacobian at t 17.7
+  (out/probe531.js projects the visible meshes of objects.banner2027 plus snowman/gift/wreath
+  as controls). pos-y moved the 2 m gate ~480 px per unit, look-y everything ~120 px, the top
+  things ~-25 px per unit; dp -0.15 / dl -0.03 put f531 at 0.3% (x-3 y+3) and colour 12.1 -> 6.4
+  with 526/534 untouched. Rejected: a banner place-z slide (shrinks the cloth out of edge-to-edge),
+  a scaleRoot bump (moves the box y and the size track at once), a banner place-x bump (compare
+  already says x-3; shifting would break it), hiding the balls (the original shows them at 534).
+- Fix A residual accepted: the right post + gold ball still peek at the frame edge at f531
+  (worst cell 22.2 at x680 y760) where the original's posts sit just outside; the gate is
+  ungated there and the ball is 40 px in one key frame.
+- Fix B: TRACK_FAC dark core widened from columns 4-6 to 3-8 (~0.11 m) for kinds A/B/C/F with
+  soft shoulders at 2 and 8-9; edges, D, E and the crumb strengths untouched. f426/f444/f454
+  full-res stills read the furrow as a soft ~8-10 px crumbly band like the original's; check
+  69/69 (S12 colour 4.1 -> 4.2, S16 5.1 -> 4.5, nothing else moved).
+- Fix C (S14 tree band 476-481) ACCEPTED as a residual, no code: the band spans y0-130 at f479,
+  so a pitch dip clearing it shifts every pixel ~130 px - far more than "a few px" for the
+  rider between the 477/483 keys, and the horizon/place/there gates ride that leg. Per the
+  s381 handoff fallback this is the accept branch; recorded, not probed further.

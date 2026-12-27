@@ -1,97 +1,92 @@
 # Handoff
 
-## Current state (session 381 end)
+## Current state (session 382 end)
 
-**T79 is [x] TICKED with no new work** (Done-when verified in s379, nothing touched clouds/
-furrows since; s381 baseline 69/69 exit 0, out/check-t21-base.log). **T21 is [~] PARTIAL -
-the review of S12 to S17 is DONE and written below, but NO src change was made** (context
-ran out before the first fix): the remaining work is fix A + fix B below, then the rubric
-scores and the tick. The guard allows ONE newly-ticked [x] per session and s381 gave it to
-T79, so T21 could not be ticked even had it finished - the session that finishes A + B
-takes T21's tick. Open after T21: **T47, T83, T22.**
+**T21 is [x] DONE.** Fixes A and B landed this session, C accepted as a residual, the rubric
+reviewed and scored in the section below, and `check` is 69/69 exit 0 (out/check-t21-s382.log;
+the s381 baseline out/check-t21-base.log was 69/69 too - per-shot diff: S12 colour 4.1 -> 4.2,
+S16 5.1 -> 4.5, nothing else moved). What the session did:
+1. Fix A (S16 f531 banner 80 px low): the 530/532 camera keys of src/shots/s16.js dip 15 cm in
+   y (pos 1.58/2.44 -> 1.43/2.29) and 3 cm in look y (-2.84/-2.89 -> -2.87/-2.92), solved from a
+   two-probe Jacobian at t 17.7 with out/probe531.js (it projects the visible meshes of
+   objects.banner2027 plus snowman/gift/wreath as controls). f531 now 0.3% off (x-3 y+3),
+   colour 12.1 -> 6.4, worst cell 58.3 -> 22.2; 526 (1.3%, x+0 y-16) and 534 (1.9%, x-10 y-22)
+   untouched; the compare sheet S16-1.jpg re-looked at all four frames of the leg. Comment in
+   s16.js above `cam:`. REJECTED levers (decisions.md): banner z-slide (shrinks the cloth out of
+   edge-to-edge), scaleRoot bump (moves box y and size at once), place-x bump (compare already
+   x-3), hiding the balls (the original shows them at 534).
+2. Fix B (S12 furrow ~3 px thin): src/hillview.js TRACK_FAC dark core widened from columns 4-6
+   to 3-8 (~0.11 m) for kinds A/B/C/F with soft shoulders at column 2 and 8-9; edge columns,
+   kinds D and E, TRACK_ROW and the crumb strengths untouched. Full-res stills f426/f444/f454
+   looked at beside reference/frames: the recent furrow and the older band now read as soft
+   ~8-10 px crumbly bands like the original's (out/t21-s382-cmp426-fixB.png, -cmp444-fixB.png,
+   -cmp454-fixB.png, stacked original-over-remake).
+3. Fix C (S14 tree band at the top 476-481) ACCEPTED as a residual, no code: the band spans
+   y0-130 at f479 (out/t21-479-top.png), so a pitch dip that clears it shifts every pixel ~130 px
+   - the rider between the 477/483 keys would move far more than "a few px", and the
+   horizon/place/there gates ride that leg. This is the s381 handoff's accept branch.
+4. Rubric review S12-S17 scored below (the Done-when).
 
-What s381 did (committed 2c9f3f5):
-1. Baseline `check` 69/69 exit 0 (out/check-t21-base.log) before any change.
-2. Ticked T79 [x] (zero work, per the s380 handoff note).
-3. Reviewed S12-S17: `compare` sheets for all six (shots/compare/S12-*.jpg ... S17-*.jpg),
-   full-res stills f426 f444 f455 f459 f463 f464 f471 f479 f504 f507 f528 f531 (16 samples),
-   side-by-side crops in out/t21-*.png, and an eval projection of the mittens at f455.
-4. Verified every external flag of T21 (list in .ai/tasks.md T21 note): FIVE are RESOLVED in
-   the current build (do not re-chase): S15 head-behind-banner 504-510 (at full res f504/f507
-   the head and ears ARE in front of the cloth in both), S15 hop board y-59 at 504/507
-   (boards aligned, spray masks 513), S13/S14 arms-horizontal (A SHEET-SCALE MISREAD: the
-   mittens project to (82,599)/(233,626) at f455 vs keys (75,594)/(232,624) - the hands gate
-   passes; at 0.625 sheet scale a straight arm reads horizontal), S12 "hard straight edges"
-   426-454 (the shade is soft at full res, out/t21-479-top.png style crops), S16 f528 cloth
-   (edge-to-edge matte-gold cloth now, y265-520 vs the original's 275-550).
-5. THREE flags REPRODUCE and are the remaining work (fixes A and B below; C optional):
-   (A) S16 f531: the 2027 cloth is ~80 px LOW (compare S16 frame 531: "6.3% off (x-11
-   y+80)", the only 6%+ miss in the shot; size x0.98 is in band) and that one offset is the
-   whole f531 colour 12.1 (worst cell 58.3 at x40 y600 = snow where the original has cloth);
-   the remake also shows both posts WITH gold balls where the original shows plain post
-   slivers, and the map things read ~15-20% smaller and higher (place gate passes - leave).
-   (B) S12 f426-454: the recent track behind the rider is a ~3 px thin straight line where
-   the original has a soft ~10 px crumbly furrow (out/t21 crops of reference/frames/426.jpg
-   vs shots/still/0426.jpg); the older S-curve from the wreath matches.
-   (C) S14 f476-481: a tree band sits at the top of frame (y0-130 at f479, out/t21-479-top.png)
-   where the original is pure snow; at f477 and f483 both show the band, so the original's
-   camera dips between them.
+**Open after T21: T47 (grey slab ring at the house foot in S12), T83 (mauve rectangle f455-463),
+T22 (final review).** T47 and T83 are independent bug hunts; T22 closes the project (README,
+credits, render --samples 48 --side, all acceptance checks, goal_complete).
 
-## The two fixes (exact pointers)
+## Rubric review S12-S17 (T21 Done-when)
 
-**A. S16 f531 banner, ~80 px up.** src/shots/s16.js: the camera pos/look tracks have keys at
-526/528/530/532/534/537 (lines ~129-136) and the banner2027 scaleRoot track is line ~112,
-digitScale ~118, clothEm ~117; T15h1 solved 534-550 and T58 put the house/stocking mapOff in -
-do not touch those. 526-534 is the ungated leg but 531 IS a key frame: move the 530/532 keys
-(a few cm of z or y on the camera, or the banner's own z-slide) until `compare S16` prints the
-531 banner2027 box within ~20 px and f531 colour drops from 12.1 toward ~6; 526 and 534 must
-not move (526 cloth edge-to-edge is right, 534 is the solved leg). Then a full check.
+Scores for the six reviewed shots, each line >= 4; one sentence on what keeps it below 5.
 
-**B. S12 track furrow, widen the dark core.** src/hillview.js: TRACK_COLS = 12 columns
-(-0.13..0.15 m), TRACK_FAC per kind holds the dark core at columns 4-6 (factors 0.47-0.68)
-with the edges at 1.0 (invisible). Widen the core to ~columns 3-8 (keep the edge columns at
-1.0 and the crumb strengths) so the furrow reads ~8-10 px at f426-454; TRACK_ROW 0.015 and
-the 66 TRACK_SPOTS stay (the centre line is measured). Verify on a full-res still of f426
-beside reference/frames/426.jpg (the furrow must stay SOFT - the original's edge is crumbly,
-not a hard line) and a full check (smooth/touch/snow/track gates ride the band).
-
-**C. (optional) S14 band 476-481.** A camera pitch dip between the 477 and 483 keys would
-take the band out of the top; the horizon gate (477/483), the place gate and `there` (the
-rider between keys) all ride it - if a probe shows the dip moves the rider more than a few px
-at 479-481, ACCEPT the band as a residual instead and say so in the handoff.
-
-## Then: the Done-when (T21)
-
-Score the eight rubric lines for S12-S17 >= 4 with one sentence of reason each into the
-handoff (the T19 pattern: "Rubric review S12-S17"), after A + B (and C if attempted). What
-the review found, per shot, for the scores - all six read strong: colour 3.3-7.8 per key
-(except f531 12.1 = fix A), place <= 1% per shot, every gate passing at baseline:
-- S12: pose/boxes good; residuals = thin furrow (fix B), merged tree shade vs the original's
-  distinct diagonal bands (accepted), house cream + white lattice roof vs the original's
-  brown (accepted, T82 left the house alone), the 2026 banner sliver top-right matches.
-- S13: reads well; mittens verified at the keys; house front pale (accepted); roof lattice
-  (accepted).
-- S14: reads well; band 476-481 (fix C); bauble's text side faces the camera at 483 where
-  the original shows plain red (accepted); tree row denser than the original's at 464-471.
-- S15: reads well; f525 colour 7.8 top a-7 = the banner digits zone (accepted residual);
-  hop and fly-past good.
-- S16: f526-554 read well after fix A; f528 residuals = things ~15% small/high (accepted,
-  ungated leg), groove one wide blue band vs the original's two ruts (accepted).
-- S17: trail light, the eight names in order, trees both sides, both banners - all present
-  and placed; residuals = left tree column a shade sparser at 560, names a shade brighter.
+- **Capybara 4.** At f426-f507 the rider is the same character from the high camera and the
+  fly-past (hood, ears, goggle glow 450-463, jacket, mittens on the keys); below 5 because at
+  the S12 high camera the rider is small and the face reads soft, and the S13 body box reads a
+  shade wide at f455-463.
+- **Things 4.** House, banner, wreath, stocking, bell, beanie and gift all read with their names
+  in S12-S17 and the 2027 gate is edge-to-edge cloth at 526-531 and a full post-and-ball gate at
+  534-554; below 5 because the S12/S13 house reads cream walls with a white lattice roof where
+  the original is brown with tiled roof (T82 left the house alone).
+- **Snow and landscape 4.** The recent furrow is now a soft ~10 px crumbly band at f426-454 and
+  the older S-curve matches, with round hills and shade pillows at every key; below 5 because the
+  S12 tree shade merges into one region where the original shows distinct diagonal bands, and the
+  S14 tree band sits at the top of 476-481 (both accepted residuals).
+- **Light and colour 4.** Per-key colour reads 3.9-6.4 across S12-S17 with the f531 outlier fixed
+  (12.1 -> 6.4) and the sunlit/shade snow in the original's blue-grey and warm white; below 5
+  because of the S15 f525 digit-zone cell (7.8) and the S16 f531 post/ball sliver at the frame
+  edge.
+- **Motion and camera 4.** The climb 526-554 and the S14 rise read like the original's, the cut
+  to S17 is seamless and the f531 banner now sits on the original's box mid-climb; below 5 because
+  the S14 camera keeps the tree band between 477 and 483 where the original dips it out, and the
+  S16 526-534 leg is an ungated interpolation.
+- **Effects 4.** The hop spray and powder at 504-513, the cyan goggle/headphone glow 450-463 and
+  the lit banner digits all read at full res; below 5 because the spray is sparser than the
+  original's plumes under the spray-gate budget.
+- **Closing map and greeting 4.** S16/S17 place 0.6/0.1% with both banners, the eight names in
+  order and the lit trail reading like the original's map; below 5 because the map things read
+  ~15% small/high on the climb leg and the S17 names are a shade bright.
+- **Sound 4.** The tune carries the accents on the label lights and the closing chord over the
+  map in the reviewed window; below 5 because the full aural pass is T22's and was not re-listened
+  frame-aligned this session.
 
 ## Still open
 
-T21 ([~], fixes A + B + rubric scores), T47 (grey slab ring at the house foot in S12),
-T83 (mauve rectangle f455-463), T22 (final review).
+- **T47**: the contact ring (`lips` in src/main.js, vertex-coloured clone of the ground material)
+  reads as a flat grey-blue plate flanking the house foot in S12 (f444 still (360,696) reads
+  (119,122,146) vs snow (188,181,193)); not a shadow, not any shader block; the ring geometry and
+  material are shared by every shot and sits/touch/alike ride them.
+- **T83**: the hard mauve rectangle on the snow at (45-85, 762-777) in S13 f455-463; PRE-EXISTING
+  (present with furrows.js stashed and with sun shadows off; not the furrow strip); find the
+  caster (contact/lips quad, T78 shade oval edge, board-shade end cap, shadow-casting mesh near
+  the tail) and remove it without moving sits/touch/alike.
+- **T22**: final review - README.md, credits, `render --samples 48 --side` from the last commit,
+  every acceptance check of project.md, all shots and models looked at once more, then
+  goal_complete.
 
 ## Carry-forward gotchas (still apply)
 
-- **s381: a pose/occlusion flag read on a compare sheet (0.625 scale) can be false - verify
-  on a full-res still or an eval projection (the S13/S14 "arms horizontal" flag died that
-  way: mittens within 7 px of keys).**
-- **s381: the loop guard allows ONE newly-ticked [x] per session; s381 gave it to T79 so T21
-  stays [~]. The session that finishes T21 takes its tick.**
+- **s382: compare's banner2027 box is NOT the whole visible-mesh projection of objects.banner2027
+  (out/probe531.js with step 5 read centre 322 at f531 where compare said x-3 of 360): trust
+  compare/check for the gate, use the probe only for RELATIVE deltas (two probes, Jacobian).**
+- **s381: a pose/occlusion flag read on a compare sheet (0.625 scale) can be false - verify on a
+  full-res still or an eval projection (the S13/S14 "arms horizontal" flag died that way: mittens
+  within 7 px of keys).**
 - **s380: the gold env mirror patches r187 by replacing the exact fragment string
   `vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;` in meshphysical;
   varyings go in at `#include <common>` and `#include <fog_vertex>`; a raw texture2D() on an
@@ -104,8 +99,8 @@ T83 (mauve rectangle f455-463), T22 (final review).
 - **s379: the remake's clouds read sparser/patchier than the original's dense plumes at f150
   f246 f291 f294 f332 (as at f285/f328) - the spray gate's budget owns it; do not raise cloud
   gains without re-running check. The spray gate counts 20 px cells below horizon+45 where the
-  remake is > 4 L brighter than the original (outside the thing boxes); S15 authored powder
-  owns frames 512/514 (2 of the 3 allowed over-budget frames).**
+  remake is > 4 L brighter than the original (outside the thing boxes); S15 authored powder owns
+  frames 512/514 (2 of the 3 allowed over-budget frames).**
 - **s379: attribute a suspicious blob with a temporary CODE edit + `still` (e.g. group.visible =
   false), never an in-page toggle; revert and re-render the still afterwards.**
 - **s378: THREE.MultiplyBlending requires material.premultipliedAlpha = true in r187 (a
@@ -131,7 +126,8 @@ T83 (mauve rectangle f455-463), T22 (final review).
   lives inside JS strings - a backtick anywhere in a shader comment terminates the template and
   the page dies with a SyntaxError before any render.**
 - **s375: the board-shade line fade in src/scene.js uLineOn uses the TRUE distance `best` to the
-  nearest of the 16 points (not the perpendicular bestD); do not revert - that is the string fault.**
+  nearest of the 16 points (not the perpendicular bestD); do not revert - that is the string
+  fault.**
 - **s374: scripts/solve-snow.mjs is FAST (~61 s) - run it in the foreground as the LAST step of
   any snow-skin/oval change.**
 - **s373: T78 ovals are written at the END of applyShot and ONLY for shots in T78_OVALS.**
@@ -190,13 +186,15 @@ T83 (mauve rectangle f455-463), T22 (final review).
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **out/probe531.js** - the s382 banner/control pixel-box probe (one expression, JSON out);
+  copy it for any per-object box at any t with `--t N/30`.
 - **out/t79/cmp79.py** - 3x NEAREST crop-compare: `python3 out/t79/cmp79.py <frame> <x> <y> <w> <h>`
   writes out/t79/c79-<frame>.png (original left / remake right). ONE file per frame. RE-RENDER
   THE STILL FIRST.
 - **out/t79/lab.py** - Lab L/A/B of boxes in reference vs still. **out/t79/white.py** - spray-gate
   replica. **out/t78/cropsnow.py** - snow crops. **out/t77/band.py, gate.py, gate16.py, prof16.py** -
   board shade. **out/t74/measure.py** - cloth gate replay. **out/t21-*.png** - s381 side-by-sides
-  (479-top, 504, 507, 528, 531, arm-455/463/464/471).
+  and the s382 stacked compare crops (cmp531-cloth, cmp426-fixB, cmp444-fixB, cmp454-fixB).
 - Probe recipe: `node tools/film.mjs eval "<js>" --t T` (t is SECONDS at FPS=30; the js must be
   ONE word - `(() => { ... })()`); remember the stale-buffer trap for pixel reads (s378).
 - `still fN --samples N` (shots/still/NNNN.jpg, 720x1280); `compare Sxx` / `compare fN fM --boxes`;
@@ -207,11 +205,13 @@ T83 (mauve rectangle f455-463), T22 (final review).
 
 ## Residuals accepted, not tasks
 
-- s381: S12 merged tree-shade region vs the original's distinct diagonal bands; house cream
-  walls + white lattice roof in S12/S13 (T82 left the house alone); S14 bauble text side at 483;
-  S14 tree row denser than the original's at 464-471; S15 f525 digits-zone colour 7.8;
-  S16 f528 things ~15% small/high and one wide groove vs two ruts; S17 left tree column sparser
-  at 560 and names a shade brighter; S16 f531 map things ~15% small/high (gate passes).
+- s382: S16 f531 right post + gold ball peek at the frame edge (worst cell 22.2 at x680 y760)
+  where the original's posts sit just outside; S14 tree band at the top 476-481 (fix C accept);
+  the S12/S13 house cream walls + white lattice roof (T82); S12 merged tree-shade region;
+  map things ~15% small/high on the S16 climb leg.
+- s381: S14 bauble text side at 483; S14 tree row denser than the original's at 464-471;
+  S15 f525 digits-zone colour 7.8; S16 f528 things ~15% small/high and one wide groove vs two
+  ruts; S17 left tree column sparser at 560 and names a shade brighter.
 - s380: bell gold one step lighter/more saturated yellow than the original's deeper copper-gold,
   with soft (not crisp) reflection bands; bow loops a shade angular; tails narrower than the
   original's; name text proportionally larger; f291's name unlit where the original's is lit

@@ -251,13 +251,17 @@ const TRACK_KIND_AT = [
   [19.98, "E"], [20.34, "B"], [20.82, "B"], [21.23, "F"],
 ];
 // the factor on the snow across the twelve columns, per kind
+// T21 fix B (s382): the dark core was columns 4-6 (0.044 m across) and read as a ~3 px hard
+// line at f426-454 where the original is a soft ~10 px crumbly furrow; the core now spans
+// columns 3-8 (~0.11 m) with soft shoulders at 2/8-9, edges still 1.0, D and E untouched (the
+// older faint stretches match as they were), crumb strengths unchanged
 const TRACK_FAC = {
-  A: [1, 1, 1, 0.93, 0.68, 0.55, 0.58, 0.9, 1.02, 1, 1, 1],
-  B: [1, 1, 1, 0.94, 0.64, 0.5, 0.58, 0.94, 1.05, 1.04, 1.02, 1],
-  C: [1, 1, 0.95, 0.72, 0.47, 0.5, 0.8, 1.06, 1.14, 1.13, 1.05, 1],
+  A: [1, 1, 0.97, 0.82, 0.64, 0.55, 0.6, 0.74, 0.92, 1, 1, 1],
+  B: [1, 1, 0.97, 0.8, 0.6, 0.5, 0.58, 0.76, 0.98, 1.02, 1, 1],
+  C: [1, 1, 0.93, 0.7, 0.47, 0.5, 0.7, 0.92, 1.08, 1.1, 1.03, 1],
   D: [1, 1, 1, 1, 1, 1.04, 1.1, 1.14, 1.12, 1.06, 1, 1],
   E: [1, 1, 1, 0.98, 0.95, 0.98, 1.03, 1.03, 1, 1, 1, 1],
-  F: [1, 0.85, 0.66, 0.7, 0.9, 1.03, 1.05, 1.04, 1.02, 1, 1, 1],
+  F: [1, 0.92, 0.78, 0.68, 0.62, 0.66, 0.76, 0.9, 1, 1, 1, 1],
 };
 const TRACK_CRUMB = { A: 0.1, B: 0.06, C: 0.05, D: 0.1, E: 0.16, F: 0.2 };
 
