@@ -6583,3 +6583,29 @@ Rubric for S01-S06 scored >=4 on every line; scores written in the handoff.
   main.js (not yet wired).
 - PART 7: ear/tuft darkening scales colour AND fillEm by (k^.8,k,k) so the ear actually darkens in shade
   (colour-only would leave the fill bright); literal reading noted in handoff.
+
+## s350 (T73 main.js drivers - DONE)
+- S02 branch: the jacket's colour is set explicitly to #242955 (decisions s347: the base moved to
+  #1c2156) with emissive #34394e x .45 and specularIntensity 1; hood, neck AND the hood roll take
+  the same tone (the roll is a clone of the hood's cloth - before s348 it WAS hoodMat, so leaving
+  it out would regress S02's roll to the brighter base) + specularIntensity 1; the t33Base save
+  stays but the else branch no longer reads it (the t73 bases replace it and are saved at init,
+  before any shot's factor can leak into them).
+- The else branch restores specularIntensity 0.3 on all four cloth materials every frame (S02's 1
+  must not leak into the next shot) and applies the factor triple to colour AND fillEm with
+  emissiveIntensity 1; the roll follows the HOOD factor; factor-1 shots reproduce the t15n2 s161 /
+  T33 restore exactly.
+- applyRiderT73 runs right after applyGlow inside applyShot (after applyLight, so the roll's
+  glow term adds on top of the factor's write and never accumulates: applyLight rewrites the
+  emissive every frame). t73Row interpolates every column of a key table linearly, clamped.
+- Hidden mittens: arm.position.x = s*(.120 - .036*hid), arm.scale 1 - .22*hid, written every frame
+  inside the rider-visible gate just before handsAt; hd.hid passed into aimHands (it reads data.hid).
+- f354's rust-brown mass at the hem is the PART 8 lining cap (#24100f) catching the warm sun from
+  behind during the spin - the task's own number ("inside the jacket's lower end one sees dark
+  lining"); the original shows a dark sliver there too. Left as is.
+- f354's raised-arm white dotted band is the PART 9 sleeve stripe (two bands at -.072/-.0955) seen
+  edge-on at the spin's foreshortening; the stripe is the task's number. Left as is.
+- Full check out/check-t73-s350.log: 69 PASS / 0 FAIL exit 0; per-shot colour within +-0.4 of the
+  s347 baseline everywhere (S05 12.8 -> 12.4 pre-existing, owned by T09/T21); cloth jacket median
+  #3f3a72 -> #2e3172 vs original #2b2e6d; hands 3 -> 1 of 133 off; things 8 -> 6; portrait 7.9 ->
+  8.1 (PASS); repeat 0.19 -> 0.16; sharp x0.61 -> x0.65; skin hood #5e5289 -> #404089 vs #454684.
