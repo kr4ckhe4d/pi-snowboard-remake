@@ -43,10 +43,12 @@ const C = {
 // sub-groups of one `bs` (0.90 times as long, moved 0.026 towards the toe); applyShot toggles the
 // meshes by frame (the gates' box scans read each mesh's visible flag, not the group's).
 const SHORT_ROWS = [
-  [-0.121, 0.024, 0.062], [-0.116, 0.036, 0.077], [-0.100, 0.057, 0.100],
-  [-0.070, 0.066, 0.109], [-0.030, 0.069, 0.112], [0.005, 0.071, 0.106],
-  [0.040, 0.074, 0.093], [0.072, 0.073, 0.082], [0.100, 0.064, 0.072],
-  [0.120, 0.045, 0.059], [0.128, 0.026, 0.049], [0.131, 0.003, 0.034],
+  // T74 PART 1: the short boot's outline table (z, half width, height) as measured
+  [-0.1255, 0.003, 0.036], [-0.123, 0.024, 0.062], [-0.118, 0.040, 0.080],
+  [-0.102, 0.062, 0.108], [-0.070, 0.071, 0.124], [-0.030, 0.074, 0.130],
+  [0.005, 0.076, 0.126], [0.040, 0.078, 0.110], [0.072, 0.076, 0.089],
+  [0.100, 0.067, 0.070], [0.122, 0.047, 0.053], [0.132, 0.027, 0.043],
+  [0.136, 0.003, 0.032],
 ];
 // the short boot's cross-section at height h: cosine to the power 0.72 across, sine to the power
 // 0.74 up from y 0.030; t runs 0 (side, at the sole) over the top to pi (other side)
@@ -415,25 +417,29 @@ export function makeCapybara() {
   // the gates' box scans read each mesh's own visible flag, not the group's. The table is in the
   // exported group's units, so the inner group's old 0.632 y-scale is gone (BOOT_SCALE unused).
   const boots = {};
-  // short upper: near-black blue, linear colour, DoubleSide (open loft), dark fill
+  // T74 PART 1: upper and shaft in the measured blue (linear light), fill #3a4170; the dark
+  // parts (the sole) #1f2445
   const shortUpMat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide });
-  shortUpMat.color.setRGB(0.008, 0.016, 0.043);
+  shortUpMat.color.setRGB(0.011, 0.018, 0.058);
   shortUpMat.userData.noCut = true;
   shortUpMat.userData.fillT = 0.030;
-  shortUpMat.userData.fillCol = "#303f60";
-  const shaftMat = mat("#172139", 0.8);
+  shortUpMat.userData.fillCol = "#3a4170";
+  const shaftMat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide });
+  shaftMat.color.setRGB(0.011, 0.018, 0.058);
   shaftMat.userData.noCut = true;
   shaftMat.userData.fillT = 0.030;
-  shaftMat.userData.fillCol = "#303f60";
-  const soleDarkMat = mat("#1b1c22", 0.9);
+  shaftMat.userData.fillCol = "#3a4170";
+  const soleDarkMat = mat("#1f2445", 0.9);
   const soleLineMat = mat("#989ba8", 0.8);
-  const strapMat = mat(C.strap, 0.55);
-  const shortBuckleMat = mat("#4a4f5e", 0.6);
-  // white toe cap (f455-508), linear colour, DoubleSide
+  // T74: the two instep straps are soft pills of #878a9c (the tongue roll and the buckle cubes go)
+  const strapMat = mat("#878a9c", 0.55);
+  // T74: the white toe band (f418-508) and the white piping of the spin (f346-360)
   const capMat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide });
   capMat.color.setRGB(0.300, 0.310, 0.370);
   capMat.userData.noCut = true;
   capMat.userData.fillT = 0.030;
+  const pipeMat = mat("#c4bfd6", 0.8);
+  pipeMat.userData.noCut = true;
   // tall boot (S01/S02)
   const tallUpMat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide });
   tallUpMat.color.set("#171e48");
@@ -457,10 +463,11 @@ export function makeCapybara() {
     if (nx * px + ny * (py - 0.03) < 0) { nx = -nx; ny = -ny; }
     return [nx, ny];
   };
-  // a pale strap band over the short boot's instep: a closed rectangular-section tube swept along
-  // the top arc at z0, `proud` above the surface, 2*w wide in z
+  // T74: a pale strap band over the short boot's instep: a closed rectangular-section tube swept
+  // along the top arc at z0, `proud` above the surface, 2*w wide in z; the ends round over the
+  // last fifth of the band (the taper), so the strap reads as a soft pill and not a flat band
   const strapBand = (z0, w, proud, m) => {
-    const N = 10, rings = [];
+    const N = 12, rings = [];
     const pt = (t, z, nc) => {
       const [hw, h] = shortHW(z);
       const [px, py] = shortArc(h, t);
@@ -468,9 +475,11 @@ export function makeCapybara() {
       return [px * hw + nx * nc, py + ny * nc, z];
     };
     for (let i = 0; i <= N; i++) {
-      const t = (0.18 + 0.64 * i / N) * Math.PI;
+      const u = i / N;
+      const proud0 = proud * ss01(Math.min(1, Math.min(u, 1 - u) / 0.2));
+      const t = (0.165 + 0.67 * u) * Math.PI;
       rings.push([
-        pt(t, z0 - w, 0), pt(t, z0 - w, proud), pt(t, z0 + w, proud), pt(t, z0 + w, 0), pt(t, z0 - w, 0),
+        pt(t, z0 - w, 0), pt(t, z0 - w, proud0), pt(t, z0 + w, proud0), pt(t, z0 + w, 0), pt(t, z0 - w, 0),
       ]);
     }
     return tubeRings(rings, m);
@@ -483,8 +492,8 @@ export function makeCapybara() {
 
   for (const s of [-1, 1]) {
     const bgOuter = new THREE.Group();
-    // T60: the boots stand .12 to each side of the middle (was .16)
-    bgOuter.position.set(s * 0.12, 0.044, 0);
+    // T74 PART 1: the boots stand .112 to each side of the board's middle (was .12)
+    bgOuter.position.set(s * 0.112, 0.044, 0);
     const bg = new THREE.Group();
     bgOuter.add(bg);
     const bs = new THREE.Group();
@@ -497,8 +506,8 @@ export function makeCapybara() {
     bs.add(gShort, gTall, gCap);
 
     // ---- short boot (f >= 50): dark-blue upper lofted over the outline table, dark sole with a
-    // white line, heel shaft + padded collar, pale tongue roll, two pale instep straps with a
-    // small buckle on the outer side
+    // light line, a real shaft in the same blue with a soft ring round its top, two soft pill
+    // straps across the slope. T74: the tongue roll and the buckle cubes are gone
     {
       const rings = SHORT_ROWS.map(([z, hw, h]) => {
         const ring = [];
@@ -511,41 +520,68 @@ export function makeCapybara() {
       });
       gShort.add(tubeRings(rings, shortUpMat));
       gShort.add(soleWall(shortOutline(0), 0, 0.020, 0.030, soleDarkMat, soleLineMat));
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.044, 14), shaftMat);
-      shaft.position.set(0, 0.092, -0.040);
-      gShort.add(shaft);
-      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.050, 0.0125, 8, 16), shaftMat);
+      // T74: the shaft and the ring (and the spin's piping) in their own group, scaled in height
+      // per frame by main.js (bootShaftK); the group's origin sits at the shaft's bottom (y .046)
+      const gShaft = new THREE.Group();
+      gShaft.position.set(0, 0.046, 0);
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.072, 0.088, 28), shaftMat);
+      shaft.position.set(0, 0.044, -0.034);
+      shaft.rotation.x = -0.06;
+      shaft.scale.z = 1.08;
+      gShaft.add(shaft);
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.013, 12, 28), shaftMat);
       collar.rotation.x = Math.PI / 2;
-      collar.position.set(0, 0.115, -0.040);
-      gShort.add(collar);
-      const tongue = new THREE.Mesh(new THREE.CylinderGeometry(0.0145, 0.0145, 0.050, 10), strapMat);
-      tongue.rotation.z = Math.PI / 2;
-      tongue.position.set(0, 0.119, 0.016);
-      gShort.add(tongue);
-      for (const z0 of [0.008, 0.046]) {
-        gShort.add(strapBand(z0, 0.0112, 0.0068, strapMat));
-        const [hw] = shortHW(z0);
-        const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.014, 0.016), shortBuckleMat);
-        buckle.position.set(s * (hw + 0.008), 0.070, z0);
-        gShort.add(buckle);
+      collar.position.set(0, 0.088, -0.037);
+      gShaft.add(collar);
+      // T74: the white piping of the spin - two thin rings round the shaft, f346-360 only
+      const pipes = [];
+      for (const [pr, py] of [[0.069, 0.119], [0.0712, 0.093]]) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(pr, 0.0034, 8, 28), pipeMat);
+        ring.rotation.x = Math.PI / 2;
+        ring.scale.set(1, 1.08, 1);
+        ring.position.set(0, py - 0.046, -0.0355);
+        gShaft.add(ring);
+        pipes.push(ring);
       }
+      gShort.add(gShaft);
+      bgOuter.userData.shaft = gShaft;
+      bgOuter.userData.pipes = pipes;
+      for (const z0 of [0.054, 0.090]) gShort.add(strapBand(z0, 0.0125, 0.008, strapMat));
     }
-    // ---- white toe cap (f455-508 only): loft over the toe rows (z >= 0.063 plus a row at 0.063),
-    // sitting a hair proud of the upper so it reads as a cap over the toe
+    // ---- white toe (f418-508): a low band round the toe only, its upper edge at .036 at z .004
+    // rising to .062 at the tip, .0045 proud of the upper - not a cap over the whole toe. Where
+    // the edge passes the upper's own top (the last stretch) the band wraps the whole section
     {
-      const rows = SHORT_ROWS.filter(r => r[0] >= 0.063);
-      const all = [[0.063, 0.0733, 0.0851], ...rows];
-      const rings = all.map(([z, hw, h]) => {
-        const ring = [];
-        for (let j = 0; j < 15; j++) {
-          const t = (j / 14) * Math.PI;
+      const full = [], stripA = [], stripB = [];
+      for (const z of [0.004, 0.02, 0.04, 0.06, 0.08, 0.1, 0.112, 0.122, 0.132, 0.136]) {
+        const [hw, h] = shortHW(z);
+        const yEdge = 0.036 + 0.026 * (z - 0.004) / 0.132;
+        const q = Math.min(1, Math.max(0, (yEdge - 0.03) / Math.max(1e-6, h - 0.03))) ** (1 / 0.74);
+        const pt = t => {
           const [px, py] = shortArc(h, t);
           const [nx, ny] = shortN(h, t);
-          ring.push([px * hw + nx * 0.0025, py + ny * 0.0025, z]);
+          return [px * hw + nx * 0.0045, py + ny * 0.0045, z];
+        };
+        if (q >= 0.999) {
+          const ring = [];
+          for (let j = 0; j < 15; j++) ring.push(pt((j / 14) * Math.PI));
+          full.push(ring);
+        } else {
+          const t1 = Math.asin(q);
+          const ra = [], rb = [];
+          for (let j = 0; j < 6; j++) {
+            ra.push(pt((j / 5) * t1));
+            rb.push(pt(Math.PI - (j / 5) * t1));
+          }
+          stripA.push(ra);
+          stripB.push(rb);
         }
-        return ring;
-      });
-      gCap.add(tubeRings(rings, capMat));
+      }
+      if (full.length > 1) gCap.add(tubeRings(full, capMat));
+      if (stripA.length > 1) {
+        gCap.add(tubeRings(stripA, capMat));
+        gCap.add(tubeRings(stripB, capMat));
+      }
     }
     // ---- tall boot (S01/S02, f < 50): notched dark sole, dark-blue upper, thick padded collar,
     // two pale straps with a square metal buckle each
@@ -630,6 +666,8 @@ export function makeCapybara() {
 
     const collect = g => { const out = []; g.traverse(o => { if (o.isMesh) out.push(o); }); return out; };
     bgOuter.userData.variants = { short: collect(gShort), tall: collect(gTall), cap: collect(gCap) };
+    // the piping rings are part of gShort (hidden with the tall boot) but show on their own window
+    bgOuter.userData.variants.pipe = bgOuter.userData.pipes;
     board.add(bgOuter);
     boots[s < 0 ? "bootL" : "bootR"] = bgOuter;
   }
@@ -1949,13 +1987,14 @@ function updateNeckTube(rider) {
 export const TROUSER_MG = { S01: 0.020, S02: 0.040, S05: 0.012 };
 // T50: switch the boot variants per frame. The gates' box scans read each MESH's visible flag, so
 // write the flag on every mesh of each variant group (not on the group itself).
-export function setBootStyle(rider, tall, cap) {
+export function setBootStyle(rider, tall, cap, pipe) {
   for (const name of ["bootL", "bootR"]) {
     const v = rider.boots[name].userData.variants;
     if (!v) continue;
     for (const m of v.short) m.visible = !tall;
     for (const m of v.tall) m.visible = tall;
     for (const m of v.cap) m.visible = cap;
+    for (const m of v.pipe || []) m.visible = !!pipe;
   }
 }
 // useBase: place the hip anchors in the boot-line frame unifyRider stored (the legs stay with the

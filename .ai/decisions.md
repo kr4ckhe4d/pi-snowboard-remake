@@ -6609,3 +6609,24 @@ Rubric for S01-S06 scored >=4 on every line; scores written in the handoff.
   s347 baseline everywhere (S05 12.8 -> 12.4 pre-existing, owned by T09/T21); cloth jacket median
   #3f3a72 -> #2e3172 vs original #2b2e6d; hands 3 -> 1 of 133 off; things 8 -> 6; portrait 7.9 ->
   8.1 (PASS); repeat 0.19 -> 0.16; sharp x0.61 -> x0.65; skin hood #5e5289 -> #404089 vs #454684.
+
+## s351 (T74 partial)
+
+- T73 leftover (Claude): sleeve stripes 28 sides like the sleeve; mitten 28x20, thumb 12x9, folds
+  and wrist ring 12 round the tube / 32 round the ring; verified f162/f309 at 4x (two clean closed
+  white lines per sleeve). Commit 9a5e9bf.
+- T74 strap reach ".335 of a half round to either side of the top" read as t in [0.165pi, 0.835pi]
+  of the shortArc parameter (the half round being 0..pi over the top); ends taper proud->0 over the
+  last fifth of the band (ss01 ramp), N=12 rings.
+- T74 white toe read as a band on the upper loft (offset .0045 along the normal) from z .004 to the
+  tip, kept only where the surface y <= the edge curve .036->.062; where the edge passes the upper's
+  own top (last stretch, q>=1) the band wraps the whole section. Sole wall untouched (the dark sole
+  + light line stay under it).
+- T74 "S12 from f418 dashes and no big flakes" read as: no flakes at all in the deck print (the
+  four end petals AND the small/mid ones), dashes only.
+- T74 trousers cut "behind all five planes" read as: cut (discard) iff above the hem plane AND
+  |x|<.150 AND |z|<.128 in BODY space (a bent knee outside the box is kept); the old single world
+  hem plane (trouserClipPlane) is superseded by a body-space shader discard on the trouser cloth.
+- T74 side-turn rule: chest angle folded into (-180,180]; k = smooth01 over 52..70 deg; the boot
+  FARTHER from the camera turns 1.15*k rad with sign -sign(cross(toeWorld, camDir).y) so its back
+  faces us; added on top of the existing TOE_OUT / chest-away rule in main.js.
