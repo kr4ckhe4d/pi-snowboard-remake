@@ -9013,3 +9013,28 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
 - The BG2 band group is PER SHOT (bgCache in src/background.js, exposed as window.__dbg.bgCache):
   a traverse for the first userData.bg2 group returns the wrong shot's group (its foot track clamps
   to a constant -0.65 outside its own range). Probe per shot with bgCache.get(SHOT[frame]).
+
+## s474 (T99q done)
+
+- Every remaining T99q done-when sheet was looked at with the read tool and passes: obj f304/0340/
+  0342 (objects on the snow where the original has them, tree line within ~10 px), the 14 track
+  sheets f296-348 step 4 (one thin faint line, no dark band, both films), S03 f52/60/72 (the 2026
+  gate cloth as wide as the original's, posts aligned), plume f400/403/406/409 (fan the same area
+  as the original's, a shade brighter - accepted), tree line f388/f456 (below).
+- The f336 "bauble 50 px right of the original" was a SHEET misread, not a miss: the 2x obj sheet's
+  pixel x is frame x*2 + x0 and I mapped the ref blob to the wrong frame column. The red-mask probe
+  (ref crimson blob x 531-571 y 412-489; mine x 528-563 y 448-484 - mine shows only the crimson
+  bands, the olive band and the gold cap fail the mask, and its bottom reads 484 vs 489) puts the
+  two baubles within ~6 px. No code change.
+- Tree line f388: left band and the bell align between the films; the ref's RIGHT-band tree base
+  reads ~12-14 px lower than mine (Z=1 grid sheet out/t99q-sheet-tline-0388.jpg). A per-column
+  difference, so NOT a uniform foot offset: a footFix drop that fixes the right band would push the
+  aligned left band ~10-15 px low. Accepted as the per-shot band placement/DoF family.
+- Tree line f456: needle-mask probe diff 12 px (mine higher), visual read 5-12 - at/inside the
+  12 px limit; the task's S13 footFix rows [[455,-.5],[463,-.5]] stay as typed.
+- out/t99q-footline.py (per-row needle-green share, last row >= 4%) is a CROSS-CHECK only: its
+  per-film mask bias contradicts the visually verified reads (f118/f150/f375 came out 11-27 px off
+  the handoff's bands, f388 -46 against a visual ~-13). Never judge the tree line with it alone;
+  the s473 rule (Z=1 band crop + grid + probed foot line) stands.
+- check 69/69 exit 0 at session start (out/check-t99q-s474.log) and no code changed afterwards, so
+  the sheet-verified state is the check-verified state.

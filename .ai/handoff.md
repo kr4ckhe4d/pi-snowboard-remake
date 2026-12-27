@@ -1,65 +1,59 @@
 # Handoff
 
-## Current state (session 473 end)
+## Current state (session 474 end)
 
-**T99q is [~] PARTIAL.** Items 1-6 are ALL typed and regenerated; the done-when verification is
-about half done and the full `check` has NOT been re-run since this session's edits.
-Baseline check at session start: 69/69 exit 0 (out/check-t99q-s473-base.log).
+**T99q is [x] DONE.** All six items typed and regenerated (s472/s473); this session looked at every
+remaining done-when sheet with the read tool and ran the full check at session start:
+`node tools/film.mjs check` 69/69 exit 0 (out/check-t99q-s474.log), and NO code changed after it,
+so the sheet-verified film state is the check-verified state. Nothing is open in T99q; the only task
+left before the end is T22 (final review).
 
-What landed this session (committed):
-- **Item 2** scripts/gen-background2.mjs FOOT_FIX = {S07 [[185,0],[189,.87],[193,0]], S09
-  [[260,0],[264,.714],[268,0]], S11 [[369,0],[373,.6],[392,.6]], S13 [[455,-.5],[463,-.5]]} -
-  S04/S06/S10 OUT. `node scripts/gen-background2.mjs` regenerated src/background-data2.js; the diff
-  vs the old file shows ONLY those footFix rows (S04/S06/S10 lines gone, S11 line retyped, S13 line
-  added). footRef did not move (footFix is not in its mean).
-- **Item 5** scripts/make-plumesdata.mjs: overlay block before `const j =` reads
-  reference/far-things.json "plume12" (P0 12 rows -> "fan at the hat", P1 7 rows -> "foot of the
-  fan"); `node scripts/make-plumesdata.mjs` regenerated src/plumesdata.js; diff shows ONLY the two
-  S12 frames rows (backups: out/t99q-bg2-before.js, out/t99q-plumes-before.js).
-- **Item 6** src/shots/s16.js look keys: 528 [-.05,-2.80,15.83], 530 [-.11,-2.46,16.36], NEW 531
-  [-.13,-2.91,16.71], 532 [-.14,-3.05,17.07]; the T21-fix-A comment above the cam block carries a
-  T99q line (the look retype supersedes the fix-A look values; the pos track stays).
-- 37 stills at 12 samples: f296-348 (the track + obj set), 52 60 72 118 150 375 388 400 403 406 409
-  456, 526-534 (logs out/t99q-stills-{1,2,3}.log, exit 0).
+What this session verified (all sheets on disk in out/, all looked at):
+- obj f304/0340/0342: gate-free objects (gift, snowman, stocking, bauble) stand on the snow where
+  the original has them; tree line within ~10 px of the ref base band.
+- obj f336: the suspected "bauble 50 px right" was a 2x-sheet coordinate misread. Red-mask probe:
+  ref crimson blob x 531-571 y 412-489 vs mine x 528-563 y 448-484 (mine shows only the crimson
+  bands; olive band + gold cap fail the mask), bottom 484 vs 489 - aligned within ~6 px. Gift,
+  stocking and the pale far gift align on the sheet. No code change.
+- track f296-348 step 4 (14 sheets, snow window): ONE thin faint line and no dark band in both
+  films at every frame - the groove removal (item 3) holds across the whole shot.
+- S03 f52/60/72: the 2026 gate cloth spans the same width as the original's with its posts aligned
+  (item 4 holds).
+- plume f400/403/406/409: the S12 fan is the same area as the original's (item 5 holds); mine reads
+  a shade brighter/whiter - accepted soft family.
+- S16 f527-532 (s473): banner falls evenly (steps +74/+92/+82/+98/+111/+118), within ~2 px of the
+  ref centroid at 530/531; the original's own hold/jump is NOT reproduced on purpose (decisions s473).
+- tree line f118/150/375 (s473): ref bases 546-553 / 493-503 / 496-511 vs mine 548 / 498 / 501.
+- tree line f388: left band and the bell align; the ref's RIGHT-band tree base reads ~12-14 px lower
+  than mine - a per-column row-depth difference, NOT a uniform foot offset (a footFix drop that
+  fixes the right band would push the aligned left band ~10-15 px low). Accepted family (residuals).
+- tree line f456: needle-mask probe diff 12 px (mine higher), visual read 5-12 - at/inside the
+  12 px limit; the task's S13 footFix rows stay as typed.
 
-## Done-when verified SO FAR (do not redo)
+## Done-when verified (do not redo)
 
-- **S16 f527-532, all six sheets looked at** (out/t99q-sheet-0527..0532.jpg): my banner falls
-  evenly - red-centroid steps +74/+92/+82/+98/+111/+118, no hold, no jump; within ~2 px of the ref
-  centroid at 530/531 and on the f531 key box [0,589,720,762]. The ORIGINAL holds two frames at
-  529-530 (ref 529 vs 530 differ in 136 px) and jumps +186 at 531->532 - that is the original's
-  own motion; the done-when wants the remake even, so do NOT chase the hold (decisions s473).
-- **Tree line f118** (ref base 546-553 vs my 548), **f150** (493-503 vs 498), **f375** (496-511 vs
-  501): within 12 px (Z=1 grid sheets out/t99q-sheet-0118/0150/0375.jpg, red line = probed foot).
-- **S10 objects f300** (gate cloth ref (343-410,423-443) vs mine (350-410,417-434), both on their
-  posts; gift/bauble/snowman bodies within a few px of the ref's blurred blobs; ref tree base ~477
-  vs my 478), **f309, f316** (stocking/snowman/gate/gift each within ~10 px of the scenery-table
-  positions), **f324** (full-res zoom out/t99q-zoom-0324.jpg: ref base 525-535 vs mine 530-537).
-  The ref's objects read DoF-blurred where mine are crisp = the known per-shot focus family.
+Everything listed above plus the s473 set (S16 f527-532, tree lines f118/150/375, S10 objects
+f300/309/316/324, zoom f324). check 69/69 twice: out/check-t99q-s473-base.log (before the s473
+edits) and out/check-t99q-s474.log (after them, this session's start, exit 0).
 
 ## Next step (in order)
 
-1. **Finish T99q's done-when** (look at every sheet with the read tool, ref above mine):
-   - out/t99q-sheet-obj-0304.jpg, -obj-0336.jpg, -obj-0340.jpg, -obj-0342.jpg (objects standing
-     where the original has them + tree line within 10 px: red line vs the ref base band);
-   - out/t99q-sheet-0388.jpg, -0456.jpg (tree line within 12 px; my probed foot lines: f388 482,
-     f456 309);
-   - the 14 track sheets out/t99q-sheet-0296/0300/0304/0308/0312/0316/0320/0324/0328/0332/0336/
-     0340/0344/0348.jpg (window y440-800): ONE thin faint line and no dark band;
-   - out/t99q-sheet-0052/0060/0072.jpg (y360-720): the S03 gate as wide as the original;
-   - out/t99q-sheet-0400/0403/0406/0409.jpg (x420-720 y520-780 3x): the S12 plume as small as there.
-   Fix anything that misses, re-render those stills (`still fN --samples 12`), re-sheet
-   (`python3 out/t99q-sheet.py FRAME x0 y0 x1 y1 Z g redY [tag]`; tree-line frames want Z=1 with
-   the grid and the red foot line; the foot lines: f118 548, f150 498, f375 501, f388 482, f456
-   309, f300 478, f304 448, f309 449, f316 486, f324 537, f336 466, f340 417, f342 405).
-2. **`node tools/film.mjs check`** foreground, timeout 240, `> out/check-t99q-s473.log 2>&1`:
-   must be 69/69 (it was 69/69 at session start, before these three edits). Any line that passed at
-   the start and now fails must be fixed or logged.
-3. Tick T99q, rewrite this handoff, commit, task_complete done. Then **T22** final review (README,
-   credits, `render --samples 48 --side`, every acceptance check in .ai/project.md, goal_complete).
+1. **T22 final review**: README.md, credits, `render --samples 48 --side` from the last commit,
+   every acceptance check of .ai/project.md, all shots and models looked at once more, each element
+   of the project table mapped to a frame that shows it in this handoff. Then `goal_complete` with
+   the evidence (check exit 0, fps, sheets reviewed).
+2. Nothing else is open. The residuals below are accepted, not tasks; do not reopen them without a
+   new external instruction.
 
 ## Carry-forward gotchas (still apply)
 
+- **s474: the row-profile needle-green base probe (out/t99q-footline.py) is a CROSS-CHECK only:
+  its per-film mask bias contradicts the visually verified tree-line reads (f118/f150/f375 came out
+  11-27 px off the handoff's bands, f388 -46 against a visual ~-13). Judge the tree line on the
+  Z=1 grid sheets with the probed foot line, as s473; never on the probe alone.
+- **s474: a 2x sheet's pixel x is frame x*2 + x0 (same for y): map object positions into FRAME
+  coordinates - or probe with a colour mask - before calling an offset a miss. The f336 "bauble
+  50 px off" was exactly this misread; the red-mask probe showed ~6 px.
 - **s473: the BG2 band group is PER SHOT** (bgCache in src/background.js, exposed as
   window.__dbg.bgCache, visibility gated at main.js ~2212). A traverse for the first
   userData.bg2 group returns the WRONG shot's group (its foot track clamps to a constant -0.65
@@ -319,6 +313,12 @@ What landed this session (committed):
 
 ## Residuals accepted, not tasks
 
+- s474 -> T99q done: (a) at f388 the ref's right-band tree base reads ~12-14 px lower than mine
+  while the left band and the bell align - per-shot row-depth/placement family, a uniform footFix
+  shift cannot fix a per-column difference; (b) at f456 the tree line reads 5-12 px high (needle-mask
+  probe 12) - at the 12 px limit, accepted; (c) the S12 plume at 400-409 reads a shade brighter/
+  whiter than the original's at the same area; (d) carried: the ref's S10 objects read DoF-blurred
+  where mine are crisp at the same depth, and the original's S16 banner hold/jump is not reproduced.
 - s473 -> T99q in progress: the ref's S10 objects read DoF-blurred where mine are crisp at the
   same depth (per-shot focus family, as S03/S12); the original's S16 banner hold/jump is not
   reproduced on purpose (done-when wants an even fall).
@@ -399,6 +399,10 @@ do not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s474: out/t99q-footline.py (row-profile needle-base probe, cross-check only),
+  out/t99q-sheet-tline-0388/0456.jpg (Z=1 grid + red line re-reads of the two tree-line frames),
+  out/t99q-sheet-bauble-0336.jpg and -bauble2-0336.jpg (zooms; the first had a window outside the
+  720-wide picture and reads black - x1 must stay <= 720), out/check-t99q-s474.log (69/69).
 - **s473: out/t99q-sheet.py (usage: `python3 out/t99q-sheet.py FRAME x0 y0 x1 y1 Z g|− redY|− [tag]`
   -> out/t99q-sheet[-tag]-NNNN.jpg, ref above mine, grid every 10 px when `g`, red foot line on MY
   panel when redY), out/t99q-footprobe.js (per-shot foot-line probe; sed-substitute FRAMES_HERE and

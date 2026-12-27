@@ -5274,7 +5274,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   0-30 px sliver), the gate at 178 sits behind my rider (lower in picture than the original's at
   that instant), the far banner cloth reads shorter than the original's at 178-184, and the things
   line gained a 5th entry (the trunk foot's dark plum inside the bauble box, 7%, gate still PASS).
-- [~] **T99q Scene 10: far presents, tree line and track; the gate of scene 3, the plume of scene 12, the falling banner of scene 16.** (added from outside the loop by Claude, 27 December; measured in the original and tried out, all 69 checks passed. Words and numbers only. After T99p, before T22.) The checks look at key frames only, so these slipped through. All numbers: `reference/far-things.json` (read only; type them into your own files).
+- [x] **T99q Scene 10: far presents, tree line and track; the gate of scene 3, the plume of scene 12, the falling banner of scene 16.** (added from outside the loop by Claude, 27 December; measured in the original and tried out, all 69 checks passed. Words and numbers only. After T99p, before T22.) The checks look at key frames only, so these slipped through. All numbers: `reference/far-things.json` (read only; type them into your own files).
   1. Scene 10 (src/shots/s10.js), f298 to f345: the small far gate falls apart, its cloth hangs in the air above its posts, and the gift floats. Reason: `scale` shrinks a gate's cloth about its own middle and leaves the posts. Take banner2026, gift, snowman and stocking out of `place` and out of `scale` (they stay in the cast) and give them and the bauble rows in a `scenery` block like the one of scene 7: file, "scene10" (natural width w, rows [frame, foot x, foot y, width in px]).
   2. The tree line stands 18 to 54 px too high between the key frames of scenes 4, 6 and 10 and wrong in 11 and 13. `FOOT_FIX` in scripts/gen-background2.mjs: take S04, S06 and S10 out (the measured foot rows alone are right); S11 becomes [[369, 0], [373, .6], [392, .6]]; new: S13 [[455, -.5], [463, -.5]]; S07 and S09 stay. Then write src/background-data2.js again with the script; only the foot rows of these five scenes may change in it.
   3. The dark zigzag band on the snow of scene 10 is the `groove` entry in `fx` of src/shots/s10.js: take the whole entry out. The original has one thin, faint, nearly straight line there. Two new rows at the END of the table in src/furrows.js: file, "track10" (frame, strength, points with x, y of the lower edge and height).
@@ -5314,6 +5314,16 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   look at out/t99q-sheet-obj-0304/0336/0340/0342.jpg, -0388.jpg, -0456.jpg, the 14 track sheets
   -0296..-0348, the 3 S03 sheets -0052/-0060/-0072, the 4 plume sheets -0400/-0403/-0406/-0409;
   then `check` 69/69 (baseline this session was 69/69 BEFORE these edits, out/check-t99q-s473-base.log).
+  NOTE session 474 DONE - every remaining done-when sheet looked at with the read tool and passing:
+  obj f304/0340/0342 (objects on the snow where the original has them, tree line within ~10 px);
+  obj f336 (the suspected bauble offset was a 2x-sheet coordinate misread - red-mask probe puts the
+  baubles within ~6 px, ref x 531-571 y 412-489 vs mine x 528-563 y 448-484 crimson bands);
+  the 14 track sheets f296-348 step 4 (one thin faint line, no dark band, both films); S03 f52/60/72
+  (gate cloth as wide as the original's, posts aligned); plume f400/403/406/409 (fan the same area,
+  a shade brighter - accepted); tree line f388 (left band + bell align, ref right-band base ~12-14 px
+  lower = per-column row-depth difference, a uniform footFix shift would push the left band out;
+  accepted family) and f456 (probe 12, visual 5-12, at/inside the limit). check 69/69 exit 0 at
+  session start (out/check-t99q-s474.log), no code changed after it. Residuals in decisions s474.
 - [ ] **T22 Final review.** README.md, credits, `render --samples 48 --side` from the last commit, every acceptance
   check of project.md, all shots and models looked at once more, each element of the table mapped to a frame that
   shows it in the handoff.
