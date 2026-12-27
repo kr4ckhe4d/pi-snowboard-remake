@@ -6570,3 +6570,16 @@ Rubric for S01-S06 scored >=4 on every line; scores written in the handoff.
   AFTER makeCapybara and would overwrite receiveShadow) must honour userData.noRecv.
 - PART 6 (NOT yet coded): the face's painted visor line (VSH) must be rebuilt from the NEW VLO
   table reversed (the line follows the new lower outline, shifted 0.013 down as now).
+
+## s349 (T73 build side of parts 4-10)
+- PART 4: e2 = e1 x axis (NOT the handoff's "axis x e1"): with the axis pointing ball->ring (down), axis x e1
+  reverses the tube's winding against the lower ring's (sin,cos) azimuth; e1 x axis keeps it. A is per-point
+  (one correction pass from a 50deg estimate), flap A+10deg at .150, upper .171.
+- PART 8: neck tube is the DARK cloth #171948 (decisions s346 "dark = neck tube cloth"), not C.jacket; the
+  factor triple's third value applies to it.
+- PART 9: shoulder x base = s*.120 (.156 less the .036 the side takes), tucking a further .036*hidden; the
+  handoff's "NO: .156 - .036*side - .036*hidden" read literally is asymmetric and was rejected. hidden from
+  riderdata.hiddenShare; aimHands blends the direction (.80 down + .60 away); arm.scale 1-.22*hidden set in
+  main.js (not yet wired).
+- PART 7: ear/tuft darkening scales colour AND fillEm by (k^.8,k,k) so the ear actually darkens in shade
+  (colour-only would leave the fill bright); literal reading noted in handoff.
