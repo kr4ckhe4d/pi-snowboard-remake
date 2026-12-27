@@ -41,7 +41,7 @@ export default {
   fov: 36,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
-  lens: 0.022,
+  lens: 0.011, // T99f
   // T27: pin the focus to the baseline auto distances (see focusDist above)
   focus: tf => focusDist(tf),
   // T18c s229: the original's sky just above the hills is warm cream at f273-310 on the left of

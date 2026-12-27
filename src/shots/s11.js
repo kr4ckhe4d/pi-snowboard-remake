@@ -15,7 +15,7 @@ export default {
   fov: 34,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
-  lens: 0.02,
+  lens: 0.016, // T99f
   // T15g1: autofocus follows the rider's head; the pose refit moved the rider ~1 m back at
   // 384/392, so the beanie sat 1.2 m in front of the focal plane (0.27 m at baseline) and the
   // rib blur deepened the word's local-contrast ring until the labels gate read dark lettering.

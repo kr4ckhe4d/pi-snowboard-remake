@@ -20,7 +20,7 @@ export default {
   // subject stays sharp, large for the wide shots so the background goes soft (project.md).
   // The gift stands ~1.2 m nearer than the rider's head: focus between the two keeps both sharp
   // while the trees behind and the snow in front go soft, as in the original.
-  lens: 0.012,
+  lens: 0.0065, // T99f: the original's background is sharper here than .012 gave
   // T37: the sky light casts no shadow here (the brown stain of the
   // jumps was its shadow where the blue is missing); the field and the mounds
   // carry the snow's colour instead

@@ -8791,3 +8791,26 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   Not a bug; look at the whole frame before calling a band an artifact.
 - s454: task order after T99e follows tasks.md: T99f, T99g, T99h (each "after T99e, before T22"),
   then T83, T85, and T22 last as the old handoff had it.
+
+## s455 (T99f)
+- The task's numbers are typed EXACTLY as given (third TREE_SHOT numbers + new S08/S12/S13/S14 rows
+  25 900 x; lens S03 .0065 S06 .0115 S08 .014 S09 .020 S10 .011 S11 .016 S13 .0115 S14 .017; S11
+  laden marks on 9.75/2.71/3.55/6.17). No invented values: the task says "only numbers change" and
+  the numbers were "measured in all key frames and tried out" by its author.
+- Needle-tone probe (out/t99f-needles.py, green-dominant mask in the top 45%): matches within a few
+  units on f102/f200/f224/f252; paler +10-16 on f126/f144/f426/f472 and darker -10..-21 on
+  f372/f388/f459 stay as residuals (per-shot light/framing families; the mask mixes sunlit and shaded
+  needles differently per film and is wreath-contaminated at f285/f326 where the wreath sits in the
+  top band). Not a reason to deviate from the task's k.
+- Sharpness: the original's background trees are soft DoF masses (laplacian 2.5-4.5 in the tree band
+  at every S09 key) while mine carry crisp sprig texture (lap 6.5-14.6) - visible even at the UNTOUCHED
+  control frame f200 (S07), so it is a pre-existing model family, not a per-shot lens miss; the task's
+  lens table is the only sharpness lever in scope and is typed as given. Logged as residual.
+- Gate shifts absorbed with margin, NOT regressions: touch 7->8 of 68 (new f315 14; cap 13.6),
+  shade-too-far 5->6 (372 27), things 3->4 (wreath #925b6a 6% vs 14%, cap 12), track 4->5 (f300 x60,
+  cap 8), pines still 1 of 15 (S12 snow b -4 -> -5). Cause: lens/needle changes move snow luminance
+  near the board and the wreath's rendered sharpness. Do not chase them.
+- S11's four laden trees render with the T99c laden geometry; their tips read as big smooth white
+  spikes until T99h gives it the measured top - expected, T99h's numbers.
+- Order after T99f (HEAD moved mid-session: T99i added, T83/T85 re-scoped to "after T99i"):
+  T99g -> T99h -> T99i -> T83 look -> T85 look -> T22.

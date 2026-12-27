@@ -1463,11 +1463,13 @@ export function treeYaw(i) { return hash1(i * 7 + 3) * Math.PI * 2; }
 
 // T35: how dark the needles are differs from shot to shot in the original. Per shot: haze near,
 // haze far, factor on the colours of `fir` and `firIn` and on fir's emissiveIntensity; every
-// other shot keeps 25 900 1.
+// other shot keeps 25 900 1. T99f: the third numbers re-measured in all key frames (S03 .84,
+// S04 1.1, S05 1.0, S06 1.25, S09 .85, S11 1.12; S07/S10 stay), and S08/S12/S13/S14 get rows.
 export const TREE_SHOT = {
-  S03: [25, 900, 0.76], S04: [25, 900, 0.58], S05: [12, 420, 1.15],
-  S06: [25, 900, 0.95], S07: [14, 560, 1.1], S09: [25, 900, 0.9],
-  S10: [12, 480, 0.8], S11: [18, 700, 1.05],
+  S03: [25, 900, 0.84], S04: [25, 900, 1.1], S05: [12, 420, 1.0],
+  S06: [25, 900, 1.25], S07: [14, 560, 1.1], S08: [25, 900, 1.3],
+  S09: [25, 900, 0.85], S10: [12, 480, 0.8], S11: [18, 700, 1.12],
+  S12: [25, 900, 0.7], S13: [25, 900, 0.8], S14: [25, 900, 0.8],
 };
 // idempotent: the fir colour moves by the ratio of the new factor to the last one applied, so a
 // shadefill albedo cut in between is not undone; stage() resets with id null to keep the spruce

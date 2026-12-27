@@ -62,7 +62,7 @@ export default {
   fov: 36,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
-  lens: 0.022,
+  lens: 0.017, // T99f
   sky: { top: "#76909f" },
   // T05 session 21: sunlit snow read +11 L and the mid band +13 L over the original at f471
   // (keys snowLit #d3cdd1): weaker sun, a touch less albedo

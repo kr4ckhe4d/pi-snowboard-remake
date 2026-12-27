@@ -5038,12 +5038,23 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   clean snow vs the original's 0.71-0.79. check 69/69 (out/check-t99e-s454.log), S12 colour 3.2,
   touch 7 with the expected f414, player 60; no solve-snow re-run (strips-only).
   Done when: sheets of the original above yours: whole pictures f412, f418, f424, f430, f442, f454, and pictures 300 pixels wide round the rider f407, f410, f414, f418, f422, f425, f429. The track reads as one clear furrow from the gate down to the rider; every thing has its blue shadow to the right; the rider's shadow begins under the board and lies to its right, as dark as in the original; `check` passes all 69.
-- [ ] **T99f Needle brightness and background blur, scene by scene.** (added from outside the loop by Claude, 27 December; measured in all key frames and tried out. Only numbers change. After T99e, before T22.)
+- [x] **T99f Needle brightness and background blur, scene by scene.** (added from outside the loop by Claude, 27 December; measured in all key frames and tried out. Only numbers change. After T99e, before T22.)
   The needles of the background trees are far too dark in some scenes and too light in others, and in eight scenes the background is much more blurred than in the original.
   1. TREE_SHOT in src/models/tree.js, the third number: S03 .84, S04 1.1, S05 1.0, S06 1.25, S09 .85, S11 1.12; S07 and S10 stay. New rows with 25 and 900 as the first two numbers: S08 1.3, S12 .7, S13 .8, S14 .8.
   2. `lens` in src/shots: S03 .0065, S06 .0115, S08 .014, S09 .020, S10 .011, S11 .016, S13 .0115, S14 .017; the others stay.
   3. S11 in src/background-data2.js: the trees that begin with 9.75, 2.71, 3.55 and 6.17 get the mark "laden" (the snow-laden firs of T99c), like the trees of scene 15.
   Done when: sheets of the original above yours, whole pictures at half size, f60, f102, f126, f144, f200, f224, f252, f285, f326, f372, f388, f426, f459, f472: the needles are neither blacker nor paler than the original's and the trees are as sharp as there; `check` passes all 69.
+  NOTE session 455 DONE - all three numbers typed as given (TREE_SHOT third numbers + the new S08/S12/S13/S14
+  rows, the eight lens values, the four "laden" marks in S11); the 14 half-size sheets (out/t99f-NNN.jpg,
+  out/t99f-sheet.py) and full-res tree crops (out/t99f-full-144/252/264/459.jpg) looked at: needle tones
+  within a few units on f102/f200/f224/f252 (out/t99f-needles.py green-mask probe), residuals +10-16 paler on
+  f126/f144/f426/f472 and darker on f372/f388/f459 (per-shot light families; the probe's mask is wreath-
+  contaminated at f285/f326 and counts the new S11 laden trees); sharpness: my needle sprigs read sharper
+  than the original's soft DoF masses on every sheet INCLUDING the untouched control f200 - a pre-existing
+  family, the lens table is the only sharpness lever and is typed as given. check 69/69 exit 0
+  (out/check-t99f-s455.log vs -base.log): colour 4.6->4.5, S12 by-shot 3.2->3.1, sharp x0.65->x0.69,
+  labels x0.56; touch 7->8 of 68 (new f315, cap 13.6), things 3->4 (wreath hue, cap 12), track 4->5 (cap 8)
+  - small luminance/sharpness shifts absorbed with margin, not regressions; player 60, errors none.
 - [ ] **T99g Scenes 13 and 14: the things that go by behind him, and the plain red ball.** (added from outside the loop by Claude, 27 December; measured frame by frame and tried out. Words and numbers only. After T99f, before T22.)
   In ours the cloth of the 2026 gate hangs in the air apart from its posts in both scenes, in scene 13 a post stands right through the wreath and the stocking in front of it, in scene 14 a wreath stands in the picture from f480 on where the original has none, and the line of the trees is up to 130 pixels too low in the fast turn.
   1. The new read-only file reference/passing-things.json holds a `scenery` table for S13 and for S14: name, w (natural width), cap where one is given, and rows of frame, foot x, foot y, width in pixels. Type them into src/shots/s13.js and s14.js (a small script may do it). The `cast` of both scenes is then rider, wreath, house, banner2026 and stocking (the last two stay, `check` measures them by name; the snowman and the balls are props of their own). The old rows for banner2026, gift, stocking, bauble and snowman in `place` and `scale` go.
