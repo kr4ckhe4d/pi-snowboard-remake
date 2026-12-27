@@ -759,6 +759,7 @@ export function makeEffects() {
         // S14 far track vs the dark furrow) needs no recompile - both textures are present
         mesh.material.map = sg.lilac ? lmap : tmap;
         if (typeof location !== "undefined" && location.search.includes("redgroove")) { mesh.material.map = null; mesh.material.color.setRGB(1, 0, 0); mesh.material.needsUpdate = true; } else { mesh.material.color.setRGB(1, 1, 1); } // T86 s393 TEMP bisect
+        mesh.material.depthTest = typeof location !== "undefined" && location.search.includes("flatgroove") ? false : true; // T86 s394 TEMP bisect
         ribbonVerts(mesh.geometry.attributes.position.array, ctr, M + 1, sg.w ?? 0.22);
         mesh.geometry.attributes.position.needsUpdate = true;
         mesh.geometry.setDrawRange(0, M * 6);

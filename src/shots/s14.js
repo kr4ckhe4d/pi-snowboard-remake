@@ -23,10 +23,18 @@ export default {
   fx: {
     groove: {
       abs: [
-        { f0: 464, f1: 464, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-4.38, -14.70], [-2.20, -15.47], [4.80, -15.87], [12.00, -19.42]] },
-        { f0: 465, f1: 465, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-4.46, -14.92], [-1.62, -15.60], [0.26, -16.84], [5.25, -36.48]] },
-        { f0: 466, f1: 466, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-4.68, -15.04], [-1.39, -15.74], [0.32, -16.88], [4.66, -36.23]] },
-        { f0: 467, f1: 467, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-7.95, -15.23], [-1.04, -16.56], [0.31, -17.03], [3.14, -31.41]] },
+        // T86 s394: seek() clamps the drawing time into [shot.from/30 + 1e-4, ...] (never
+        // across a cut), so the FIRST frame of the shot is drawn at tf = 464.003, not 464.000;
+        // the [464,464] window missed it (zero pixels). f1 widened to 464.01 - still far clear
+        // of the 465 window, and it covers both 464.000 and 464.003.
+        { f0: 464, f1: 464.01, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-4.38, -14.70], [-2.20, -15.47], [4.80, -15.87], [12.00, -19.42]] },
+        // T86 s394: shallow tails - the old 465/466/467 tails receded 14-20 m from the camera and
+        // their far quads rasterised edge-on as a tall wedge at the right edge (the dip detector
+        // read d~0 there because the wedge filled its window); refit with a tail-recession guard
+        // (out/t86-fit4.mjs, log out/t86-fit6.log), cost 0.0, other 19 windows unchanged
+        { f0: 465, f1: 465, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-4.18, -14.93], [-1.76, -15.52], [1.08, -16.11], [12.00, -23.07]] },
+        { f0: 466, f1: 466, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-3.93, -15.12], [-1.52, -15.67], [1.01, -16.17], [10.03, -22.18]] },
+        { f0: 467, f1: 467, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-2.92, -16.18], [-0.36, -16.61], [3.89, -16.79], [4.39, -17.82]] },
         { f0: 468, f1: 468, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-3.80, -18.72], [-2.18, -18.92], [2.39, -18.66], [6.27, -14.39]] },
         { f0: 469, f1: 469, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-10.31, -18.14], [-2.79, -21.02], [2.18, -21.08], [3.47, -23.43]] },
         { f0: 470, f1: 470, xf: 0, w: 1.6, op: 1.0, lilac: true, p: [[-11.08, -22.25], [-4.25, -23.39], [0.50, -23.63], [4.34, -22.04]] },

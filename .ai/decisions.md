@@ -7458,3 +7458,29 @@ original's sun-lit ball, colour gate 7.1 passes.
 - OPEN at the checkpoint: at f464 the ribbon rasterizes ZERO pixels (redgroove=1 bisect: 274
   red px = house/board only; f477: 23933 px = the band). f467 loses its right end (x700).
   Mechanism unknown; next bisect: depthTest=false flag, then y-lift, then occluder hunt.
+
+## s394 (T86 continued): the f464/f467 rasterisation faults, both closed
+
+1. **f464 zero pixels was the seek clamp, not the scene.** `seek()` clamps each drawing time
+   into `[shot.from/30 + 1e-4, (shot.to+1)/30 - 1e-4]` ("never across a cut", main.js ~2288);
+   on a shot's FIRST frame `t == shot.from/30` exactly, so every drawing sits at `+1e-4 s`
+   = frame N+0.003 and a hard `[N,N] +-1e-6` window misses it. Proven: onBeforeRender hook
+   counts 0 calls at f464 and 1 at f465-485 on the same mesh; the state dump after seek reads
+   the hitting state because the FINAL `applyShot(mod, t)` (exact t) runs after the loop and
+   draws nothing. Fix: widen ONLY the 464 window to `f1: 464.01` (covers 464.000 and 464.003,
+   far clear of 465). The clamp itself is left alone - it guards every shot's first frame and
+   0.003 frames of camera drift is invisible everywhere else. Gotcha for any future hard
+   single-frame window at a shot's first frame.
+2. **f467's lost right end (and f465/f466's) was a receding tail, not occlusion.** The old
+   tails (p[3] 14-20 m deeper than p[2]) made the far quads rasterise edge-on: a tall wedge at
+   the right edge that FILLED the dip detector's window (hence d0.4 at f467 x700 while the
+   pixels were there - RGB 182,172,196). Proven by raycast (pixel (700,560) hits u 0.79 = the
+   far cross-sections) and by the redgroove still (blob rows 544-661 at x690-710). Fix: tail
+   -recession guard in out/t86-fit4.mjs (recession <= 0.5*lateral + 1.5 m, weight 3), refit,
+   rows for 465/466/467 typed (cost 0.0 each); the other 19 windows byte-identical to
+   out/t86-fit4.log.
+3. **The guard is window-conditional on purpose**: applied globally it fires at OTHER windows'
+   INITS (F482 init1 tail recedes 11.9 m) and derails their basins - the global-guard run moved
+   F482 to cost 1825 and F485 to a swapped left tail; the no-guard run reproduces t86-fit4.log
+   exactly (out/t86-fit4-noguard.log), the conditional one changes only 465/466/467
+   (out/t86-fit6.log). Do not globalise it.
