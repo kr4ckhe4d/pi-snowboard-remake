@@ -6726,3 +6726,19 @@ Rubric for S01-S06 scored >=4 on every line; scores written in the handoff.
   ~73-80 deg at these distances), so the side is invisible either way; logged, not gate-visible.
 - T75 s356: bauble ring "turned .2" read as rotation.y = 0.2 (yaw, the codebase's meaning of
   "turned"); a torus rotated about z is invisible (its own axis), so z was ruled out.
+- s357: beanie crown alike - noCut removed (the albedo cut darkens the shade toward the original's
+  #5c182a) + fillCol #580026 -> #580030; replica out/t75/alike.py d 6.7 -> 5.96 at f392. The lit
+  edge's residual (#902242 vs #a6113f) is mask/box-edge contamination (our box 25 px narrower),
+  not material: left. fillCol #58003a + albedo G=0 tried and REVERTED (d 8.66, the fill's blue
+  dominates the shade and G=0 changed nothing - the stray G is mask contamination too).
+- s357: bauble band albedo #10683c -> #255b44: the task's albedo renders (56,133,59), too
+  saturated/dark for the gate's #577549 cluster; #255b44 renders (72,117,70) at f144 vs the
+  original's (77,117,68). Band latitudes untouched (measured). #2d5544 tried, reverted. The band's
+  pixel COUNT stays ~half the original's - logged as a residual, the things gate passed anyway.
+- s357: gift 3x sheet (f54/60/72) accepted as looking like the original's: boxes <= 5 px, paper /
+  flakes / ribbon / card / lid / snow ring all read; bow loops flatter, card a touch larger and
+  more tilted, front ribbon band wider = residuals, not defects.
+- s357: snowman at f96/102/114 reads x0.74/0.75/0.77 and y+56/+41/+36 - a hard done-when fail,
+  NOT fixed this session (context ran out); the fix needs a constant internal factor on PART
+  (0.8124) AND corrected s04 scale track (observed/track is not constant: .841/.777/.77). Handed
+  to the next session as T75 step 1.

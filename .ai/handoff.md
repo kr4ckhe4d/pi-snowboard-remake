@@ -1,98 +1,80 @@
 # Handoff
 
-## Current state (session 356 end)
+## Current state (session 357 end)
 
-**T75 is [~] PARTIAL.** Done this session (two commits):
-- The gift's "unexplained second child" is SOLVED and was never a bug: `makeMapThings` parents the
-  S16/S17 map model under `objects[name]` (the 28.6 x 30.5 x 26.7 shell boxes and the nine
-  spheres are `giftModel()` in src/models/mapthings.js) and hides it in every non-map shot via
-  `userData.mapThing`. `Box3.setFromObject` ignores `.visible`, so the s355 probe saw it. Verified
-  by eval at f54: children[1].visible === false, mapThing === true. The check tool walks meshes
-  with visible filters everywhere, so no gate was ever affected. NO code change.
-- src/models/bauble.js REWRITTEN to PART 3: R = .349 ball centred at y = R; an inner group `u`
-  scaled by R holds cap/ring/name in parts of R above the centre (first version forgot the scale -
-  the ball read 1.83 wide); ball map = canvas (v = .5 + lat/pi, u = .25 at +z) with the two green
-  bands 31.7..14 and -23..-40.2 deg, gold edge lines .025, 20 motifs every 18 deg per band
-  (snowflake .112 / dot .045 in turn, snowflake at front), 20 twigs above (.185/.115 at 42/40.5)
-  and below (.11/.08 at -48.5), name-band flakes .17 at +/-74 and .10 at +96 (one side - invisible
-  past the silhouette either way, logged in decisions); every motif stretched 1/cos(lat) via a
-  context scale and drawn at the seam copies; cap TURNED open shell, 12 flutes 4.5 %, lower edge
-  scalloped .095 (its open bottom hides inside the ball); ring torus .160/.0145 at 1.352
-  rotation.y .2; name cylinder 1.012/.745/arc 1.94 at -.085 rotation.z = atan(.055/chord),
-  withLabel "#ecc9a0", halo x (0.62,0.4,1); material roughness .50 clearcoat .10 noCut
-  fillT .012 fillCol #4a2c34.
-- src/models/beanie.js REWRITTEN to PART 4: B = .352; lean .15 about z .33 built in (lean ->
-  upright -> part scaled B); brim TURNED CLOSED loop = the 10 given points + 3 invented inner-wall
-  points (.78,.45 / .775,.10 / .80,-.02), 56 ribs .020 x chance(.5-1.4) per rib (kit ribDepths);
-  crown TURNED open from y .60, radius .905(1-t^2.5)^.4545, 40 ribs .030 same way, open bottom
-  hidden inside the brim; pompom half sizes .335/.30 at y 1.88 lumpy 3 %; knit bumpMap from
-  kit.knitTexture (brim 24 ribs .012, crown 40 ribs .0132); name cylinder 1.028/.392/arc 2.42 at
-  y .375, withLabel "#4a2218" lit setRGB(1.45,1.36,.92).
-- ALL shot wiring landed: s03 place.gift = the 11-key measured track + scale.gift
-  trackLinear([[50,.96],[51,.96],[54,.96],[55,1],[56,1],[57,1.08],[58,1.09],[60,1.145],[77,1.145]]);
-  s04 place.snowman 16 keys + scale trackLinear([[78,.88],[96,.88],[98,.92],[100,.94],[102,.965],
-  [108,1],[119,1]]); s06 place.bauble 17 keys + scale [[135,1],[153,1],[156,1.03],[157,1.05],
-  [158,1.10],[159,1.13],[160,1.16],[169,1.16]]; s11 place.beanie 11 keys + scale [[361,1.12],
-  [367,1.12],[369,1.06],[372,1],[392,1]]; scenery w gift .68 / snowman .80 in s04/s06/s07/s08 and
-  in scenery.js SCENERY_W; main.js SINK_SHARE.bauble .075; BASE_SCALE = {} (the snowman's 1.3
-  removed - the new model carries its world scale internally).
-- Full check 69/69 PASS exit 0 (out/check-t75-s356.log; baseline out/check-t75-s356-base.log also
-  69/69). By-shot place: S03 1.0, S04 1.1, S06 0.8, S11 0.3. rightside/sits/labels/sharp PASS.
-  Versus baseline: bauble left the alike miss list (was 12.1); beanie ENTERED it at 6.7 vs the 6.5
-  limit (worst at 392, crown shade: mine #70141e/#8e1332 vs original #5c182a/#6e1429 - too light
-  and too red); things now reads "bauble: too little #577549 6% instead of 16%" (the green band
-  cluster) where the baseline read "too little #83162e 11% instead of 25%" (crimson - fixed).
-  alike miss count = 2 (bell 13.3 + beanie 6.7) = exactly the cap of 2: PASSES but zero margin.
+**T75 is [~] PARTIAL.** Committed this session (d6a31a1, on top of the outside-loop 3004ae9 which
+only edits T76's spec lines):
+- src/models/beanie.js: crownMat `noCut` REMOVED and fillCol "#580026" -> "#580030" (albedo stays
+  #3a031c, fillT .015). Verified with a Python replica of the `alike` gate (NEW tool:
+  out/t75/alike.py + out/t75/outline.json; usage `python3 out/t75/alike.py 392 "[68,542,308,828]"`
+  = frame + the remake's own 2D box, from the eval recipe in s356 handoff): d at f392 6.55 (noCut
+  off, old fillCol) -> 6.05 (#58002c) -> 5.96 (#580030, kept). The gate said 6.7 before; the two
+  worst quadrants at f392 are the crown's lit left edge (#902242 vs original #a6113f - our R 22
+  low, G 18 high; NOT fixable by material: it is mask/box-edge contamination, our box is 25 px
+  narrower) and the shade (#691020 vs #5c182a). Cycle log: fillCol #58003a + albedo G=0 made it
+  WORSE (d 8.66) - the fill's blue dominates the shade; do not repeat.
+- src/models/bauble.js: band fillStyle "#10683c" -> "#255b44" (measured: the task's albedo renders
+  the band (56,133,59) - too saturated for the gate's #577549 cluster (87,117,73); #255b44 renders
+  (72,117,70) at f144 vs original (77,117,68)). Tried #2d5544 (worse: G over-dropped, shareInC
+  4.8 -> 4.0) and reverted. The band's PIXEL COUNT is still ~half the original's (tight green share
+  10-13% vs 18-20%) and the gate's pooled share was 6% vs 16% at baseline; whether #255b44 lifts
+  the share over the .5x flag is UNVERIFIED (no full check since the edit). Band latitudes are the
+  task's measured ones - do NOT widen.
+- DONE-WHEN sheets looked at so far: gift f54/f60/f72 (moments-gift-1.jpg): reads like the original
+  (paper, flakes, ribbon, card, lid, snow ring all there; boxes 0.2-0.7% off, <= 5 px). Residuals
+  accepted: bow loops flatter than the original's plump ones, card a touch larger/more tilted,
+  front ribbon band wider. Snowman f96/f102/f114 (moments-snowman-1.jpg): NOT ok - see below.
+  Bauble f135/f144 zoom looked at (shape/colour/name all right). Beanie f392 box 0.2% off.
 
 ## NOT DONE (the rest of T75)
 
-The done-when's LOOK items: at f54, f60, f72, f96, f102, f114, f144, f163, f372, f384 the four
-beside the original at 3x with boxes within 12 px, and nothing jumping between f51-60, f91-102,
-f153-167, f363-372. No compare sheet or strip has been looked at yet this session.
-
-## NEXT STEP (session 357) - finish T75 in this order
-
-1. Beanie crown shade (the only line at its cap): try REMOVING `noCut` from crownMat in
-   src/models/beanie.js - shadeFill then cuts the albedo and the shade side darkens toward the
-   original's #5c182a; if alike still misses, darken the albedo instead (#3a031c -> ~#300216) or
-   drop fillT. Re-run check; alike must end with bell only, or 2 misses with beanie under 6.5.
-2. Bauble green band (things gate 6% vs 16%): look at `compare f144` (and f135) at 3x first. If
-   the band renders outside the #577549 cluster (87,117,73 - a desaturated green), the albedo
-   #10683c is too saturated/dark under this light: probe a rendered band pixel with eval at f144
-   and move the albedo toward the cluster the way T05b did for the other reds/golds. Do NOT widen
-   the bands (the task's latitudes are measured).
-3. The done-when sheets: `node tools/film.mjs compare f54 f60 f72 f96 f102 f114 f144 f163 f372
-   f384` (sheets in shots/compare/) and OPEN them with the read tool; name the three biggest
-   differences per sheet, fix, compare again. `compare fN --zoom gift|snowman|bauble|beanie` for
-   the close-ups (zoom names include the things; check `node tools/film.mjs` usage if not).
-4. The between-frame strips: `strip f51 f60`, `strip f91 f102`, `strip f153 f167`,
-   `strip f363 f372` (look at every frame: nothing jumps; the place tracks are Hermite through
-   dense keys and the scale tracks trackLinear, so jumps would show as snaps at the keys).
-5. Full check (~2 min, `node tools/film.mjs check > out/check-t75-s357.log 2>&1; tail -1 ...`,
-   timeout 400) at the end; no line that passed at session 356's start (69/69) may fail. Then tick
-   T75, rewrite handoff, commit, task_complete.
+1. **SNOWMAN TOO SMALL - the one hard fail of the done-when sheets.** compare f96 f102 f114
+   --zoom snowman (out/t75/cmp-snowman.log): snowman box y+56 px size x0.74 (f96), y+41 x0.75
+   (f102), y+36 x0.77 (f114) - boxes must be within 12 px and the size must read 1. Facts for the
+   fix: src/models/snowman.js has PART = 0.8124 (part.scale.setScalar(PART), position.y =
+   .0929*PART); s04 scale track trackLinear [[78,.88],[96,.88],[98,.92],[100,.94],[102,.965],
+   [108,1],[119,1]]; observed/track = .841/.777/.77 - NOT constant, so BOTH the internal scale and
+   the track are off: solve a constant internal factor m (PART * m) AND per-frame track corrections
+   so every S04 frame 90-119 reads size ~1 and y within 12 px (scaling about the base lifts the box
+   centre by (m-1)*H/2, which is what eats the y offset). The map snowman is a DIFFERENT model
+   (src/models/mapthings.js) - untouched. scenery w snowman .80 in s04/s06/s07/s08 is the thing's
+   own width, independent. Watch the sits gate (SINK_SHARE.snowman .085, share under snow is scale
+   invariant) and re-run compare f96 f102 f114 + strip S04 after.
+2. The remaining done-when sheets: `compare f372 f384 --zoom beanie`, `compare f163 --zoom bauble`
+   (f144 done), open them with the read tool, name the three biggest differences, fix, re-compare.
+3. The between-frame strips, every frame looked at: `strip f51 f60`, `strip f91 f102`,
+   `strip f153 f167`, `strip f363 f372`. Nothing may jump (place tracks are Hermite through dense
+   keys, scale tracks trackLinear - a snap would show AT the keys).
+4. Full check (~2 min, `node tools/film.mjs check > out/check-t75-s357.log 2>&1; tail -1`,
+   timeout 400). NO line that passed at the s357 baseline (69/69, out/check-t75-s357-base.log) may
+   fail. The beanie/bauble edits have NOT been through a full check yet - alike must keep bell +
+   beanie = 2 misses (cap) with beanie under 6.5 if possible, things must keep <= 12 misses.
+5. Then tick T75, rewrite this handoff, commit, task_complete.
 
 ## Carry-forward gotchas (still apply)
 
+- **s357: the alike gate can be replicated offline: out/t75/alike.py (24x24 masked grid, Lab shift
+  distance R=2, 4x4 quadrant means) + out/t75/outline.json; the remake's own 2D box comes from the
+  eval recipe below (project visible meshes, y<0 -> 0 for things). It reads ~0.1-0.2 below the
+  gate's number. Point samples of crown pixels LIE about the fill model (ACES + grading + mask
+  edges); trust the replica's quadrant means.**
 - **s356: probes of F.objects[name] MUST filter `.visible` themselves (walk the parent chain) AND
   skip Sprites: Box3.setFromObject ignores .visible, and expandByObject recurses into children
-  INCLUDING the label halo Sprite (it has geometry) - both gave garbage boxes in s355/s356. The
-  hidden map model is a CHILD of every objects[name] by design (makeMapThings); the check tool
-  walks visible meshes only.**
+  INCLUDING the label halo Sprite. The hidden map model is a CHILD of every objects[name] by design
+  (makeMapThings); the check tool walks visible meshes only.**
 - **s356: bauble parts are in parts of R inside a group scaled by R; beanie parts in parts of B
   inside `part` scaled by B; both leans (gift .09 about z .30, beanie .15 about z .33) are built
   into the models. Track functions: track() (Hermite, clamped) for place arrays; trackLinear ONLY
   for scalars and INSIDE its key range - it returns 1 outside.**
-- **s355: BASE_SCALE is now EMPTY; the snowman's world scale is internal (1 part = .8124).
-  SINK_SHARE.bauble .075.**
-- **s354: the cloth gate's boot median is a HUE-sensitive pooled median (index 76 of 152 dots). A
-  per-material SCALAR factor cannot fix a hue error; the albedo (capybara.js shortUpMat/shaftMat
-  setRGB) is the hue lever. Current calibrated state: albedo (0.011,0.020,0.040) + FLAT factors.
-  Do NOT re-inflate T74_BOOT_F without re-running out/t74/measure.py.**
+- **s355: BASE_SCALE is now EMPTY; the snowman's world scale is internal (PART .8124 - see the
+  snowman fail above). SINK_SHARE.bauble .075.**
+- **s354: the cloth gate's boot median is a HUE-sensitive pooled median; the albedo
+  (capybara.js shortUpMat/shaftMat setRGB) is the hue lever. Current calibrated state: albedo
+  (0.011,0.020,0.040) + FLAT factors. Do NOT re-inflate T74_BOOT_F without re-running
+  out/t74/measure.py.**
 - **s354: `seek(t)` takes SECONDS at FPS=30 - frame N is t = N/30. Boot factors are PER MATERIAL.**
-- **s354: the check's `alike` gate allows 2 misses of 8 things; the s356 state has exactly 2
-  (bell+beanie) = PASS at the cap. The stocking fillCol #4c0022 is what keeps stocking off the
-  miss list.**
+- **s354: the check's `alike` gate allows 2 misses of 8 things; the stocking fillCol #4c0022 keeps
+  stocking off the miss list.**
 - **s352: the trouser cut is a BODY-SPACE shader discard on pantsMat (uInvBody); updateTrouserCut
   runs from main.js after the rider is placed; bridgeLegs' 3rd arg is LEAN; the closing ball is
   lg.userData.ball scaled back in bridgeLegs.**
@@ -102,8 +84,8 @@ f153-167, f363-372. No compare sheet or strip has been looked at yet this sessio
   applyRiderT73/T74 must stay AFTER applyLight+applyGlow; t73/t74/earT73 bases saved at init.**
 - **s349: e2 = e1 x axis in updateNeckTube; neckMat #171948; shear group holds jacket/hem/collar/
   furn/arms; eyes renderOrder 2; noRecv honoured by init shadow loops.**
-- **s347: T73 factors = per-material scalar on colour AND fill; Boot CLOTH points in check.json
-  are noisy - verify boots by eye at 3x.**
+- **s347: T73 factors = per-material scalar on colour AND fill; Boot CLOTH points in check.json are
+  noisy - verify boots by eye at 3x.**
 - **s345: T72 cap is the seven-ball heap; do NOT revive MAP_CAP/lathe.**
 - **s344: wreath tube RADIUS 8.6 = TorusGeometry TUBE radius, carry T=17.2; mapthings colours are
   SEEN triples backgraded through bg(); paint() applies bg() itself.**
@@ -120,14 +102,13 @@ f153-167, f363-372. No compare sheet or strip has been looked at yet this sessio
 - **shadefill: every standard material under a root gets emissive fill + albedo cut; fillT 0 kills
   fill; userData.nofill skips; idempotent; MeshBasicMaterial not filled; shadeFill runs at init
   AFTER makeCapybara; userData.fillEm remembers the fill's emissive. shadeFill ALSO cuts albedo of
-  every new material unless noCut - the task's fillT/fillCol numbers assume it runs.**
+  every new material unless noCut.**
 - **The `stay` gate: visible mesh > 0.8 m that appears/disappears/jumps > 1 m mid-shot in frame is
   a miss (cap 2).**
 - **S12 forest wall CLOSED (s269); s262 shade calibration load-bearing.**
 - **withLabel(group, mesh, unlit, lit): lit is a THREE.Color; gift passes
   new THREE.Color().setRGB(1.18,1.10,.84), beanie setRGB(1.45,1.36,.92); the labels gate projects
-  userData.label.mesh's vertices - keep the mesh tight round the letters (beanie cylinder .392
-  high for .25 capitals).**
+  userData.label.mesh's vertices - keep the mesh tight round the letters.**
 
 ## The solvers - scripts/solve-snow.mjs / solve-sky.mjs
 
@@ -137,6 +118,8 @@ f153-167, f363-372. No compare sheet or strip has been looked at yet this sessio
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **out/t75/alike.py**: the alike-gate replica (see gotchas). out/t75/outline.json holds the
+  beanie/bauble polygons extracted from tools/film.mjs.
 - **out/t74/measure.py**: replays the cloth gate's dots()/pct(.5)/lab() on the 19 cloth frames;
   print per-frame boot dot classes, per-shot and pooled medians and pooled Lab distance (limit 13).
   Render the frames first with `still f21 f39 ... f510 --samples 4`. FAR faster than a full check.
@@ -159,7 +142,8 @@ f153-167, f363-372. No compare sheet or strip has been looked at yet this sessio
 - S16/S17 map trees, wreath bows/leaf fringe, S09 far banner ~65 px low, S09 snowman stubbier, S07
   186 stocking sweep, S07 170 head x1.17, S02 rider shadow side, S05 head tilt, S06 pop, S10 354
   raised arm length, S10 348 goggle lens hides, S11 361/366 sky top, dark-band floor, cap scallops,
-  bloom spike, gate-stand-in shadow, 2027 gate shadow, gift bow, house size, map wreath band, T64
+  bloom spike, gate-stand-in shadow, 2027 gate shadow, gift bow loops flatter + card slightly
+  larger/more tilted + front ribbon band wider (s357 sheet), house size, map wreath band, T64
   far grains, S15 band/plume residuals, f540 post-tip, f354 rust hem cap + dotted sleeve stripe,
   S07 f204 boots read bluer than the original's grey-blue at 1 frame, f531 S16 banner2027 6.3% off
   (baseline warning, unchanged), bell/wreath things clusters (pre-existing).
