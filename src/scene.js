@@ -469,9 +469,16 @@ float ghash(vec2 c) {
       // T77b: a PLATEAU, not a gradient - the original's shade is full strength right at the
       // edge and stays so over the inner third of its reach, then fades (out/t77/band.py: the
       // original's L holds its band value over the inner reach and only brightens at the end).
+      // s375 (Claude): the fade distance is the TRUE distance best to the nearest point of the
+      // line, not the perpendicular bestD. Past the first/last of the 16 points bestD is 0
+      // along the straight extension of the end piece, so the shade used to run on for ever as a
+      // thin string from each board tip to the picture edge (f118 f236 f291 f332 f462). The
+      // normal part now gives only the SIGN (which side of the line, in above/bestD >= 0);
+      // mid-line best == bestD so the band under the board is unchanged, and the ends get a
+      // rounded cap instead of the string.
       float rD = max(uDark.y, 0.5), rP = max(uPink.y, 0.5);
-      cb = uDark.x * lenF * above * (1.0 - smoothstep(0.35 * rD, rD, max(bestD, 0.0)));
-      cp = uPink.x * lenF * above * (1.0 - smoothstep(0.35 * rP, rP, max(bestD, 0.0)));
+      cb = uDark.x * lenF * above * (1.0 - smoothstep(0.35 * rD, rD, best));
+      cp = uPink.x * lenF * above * (1.0 - smoothstep(0.35 * rP, rP, best));
     }
     for (int i = 0; i < 8; i++) {
       vec4 th = uThings[i];

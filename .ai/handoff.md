@@ -1,60 +1,61 @@
 # Handoff
 
-## Current state (session 374 end)
+## Current state (session 375 end)
 
-**T78 is [x] DONE. T77 stays [~] - its three parts (T77a/b/c) are all [x] and verified, so the
-parent is READY to tick [x] in a future session that has no other task to close (the loop allows
-one tick per session; s374 spent it on T78). `node tools/film.mjs check` is 69/69, exit 0
-(out/check-t78-s374-p3.log). Nothing is partial except the two open tasks T79 and T82, both
-`[ ]`, plus the T77 parent tick.** Baseline at session start was 67/69
-(out/check-t78-s374-base.log: only `shade` and `soft` failing); the PART 3 refit fixed both and
-nothing that passed regressed.
+**T77 is [x] DONE (parent tick + Claude's one visible fault mended). `node tools/film.mjs check`
+is 69/69, exit 0 (out/check-t77fix-s375.log; session-start baseline out/check-t79-s375-base.log
+was also 69/69 - nothing that passed at start fails now).** Nothing is `[~]`. The open tasks are
+T79, T82, T21, T47, T22 - all `[ ]`.
 
-What s374 did (committed):
-1. **T78 PART 3, the picture-space field refit**: ran `node scripts/solve-snow.mjs` in the
-   foreground (3 rounds, 61 s total - the handoff's "~10 min" estimate was pessimistic; renders
-   are ~7 s per 108-frame pass at samples 4). It re-fitted the 6x15 B-spline colour field on top
-   of the new skin + ovals and rewrote `src/snow-field.js` (the only file it changes; out/
-   t37-orig.json was already cached and reused). Solver mean Lab distances of the ground cells
-   after round 3: S03 2.57 S04 2.63 S06 2.52 S07 1.95 S08 2.10 S09 2.14 S10 2.61 S11 2.82
-   S13 2.77 S14 1.78 S15 3.19 - all near the task's expected values (2.4/2.7/2.5/1.9/2.0/2.0/
-   2.4/2.7/2.6/1.7/3.2). Log: out/solve-snow-s374.log.
-2. **The Done-when snow sheets**: rendered the 14 stills (`still f57 f76 f92 f108 f148 f150 f184
-   f202 f246 f258 f291 f330 f375 f378 --samples 16`) and made 3x NEAREST crops (original left /
-   remake right) with the new out/t78/cropsnow.py -> out/t78/snow-<frame>.png. Looked at all 14.
-   At f57 f76 f92 f108 f148 f150 f184 f202 f246 f258 f291 the snow reads as soft round mottles,
-   no streaks, no net, and the wide soft shade lands where the original's lies (S09 f246's wide
-   bluish shade patch matches). At the three closest shots (f330 f375 f378, S10/S11) the mottle
-   reads a touch more directional (soft diagonal banding) than the original's rounder mottles -
-   the pre-accepted close-range skin residual (decisions.md s374): it is the skin's own K/A
-   numbers (the task fixed them), the j=4/5 sizes sit at v=1 close in per the task's fade formula,
-   the banding is SOFT (not the old hard streaks/net), texture std is inside the snow gate
-   (x1.31), and the field (6x15 B-spline, ~120 px features) cannot cause ~15-30 px streaks. Left
-   as typed; not worth risking the passing gates.
-3. **check 69/69 exit 0**: `shade` PASS (1 of 15, S05, budget 3), `soft` PASS (3 of 90, budget
-   10), `snow` PASS (x1.31, wanted 0.4-2.5), `backdrop`/`touch`/`alike`/`deck`/`feet`/`cloth`/
-   `ground`/`boots`/`place`/`size`/`slope`/`side`/`steady`/`horizon`/`glow`/`labels`/`texts`/
-   `cuts`/`repeat`/`errors`/`player` all PASS as baseline. Ticked T78 [x]. Tried to also tick the
-   parent T77 [x] (the handoff offered it) but the loop allows ONE tick per session - reverted
-   T77 to [~] with a note that it is ready to tick next session.
+What s375 did (committed):
+1. **Claude's string fault, fixed in src/scene.js (the uLineOn block).** Claude (outside the
+   loop) reported two thin straight pinkish-grey strings rising from both board tips to the
+   picture edges at f118 f236 f291 f332 f462 at 3x, above the board's tips. Cause as he named
+   it: the shade faded with `bestD`, the PERPENDICULAR distance to the nearest of the 16 line
+   pieces; beyond the first/last point `bestD` is 0 along the straight extension of the end
+   piece, so the shade ran on for ever. Fix as instructed: the fade now uses the TRUE distance
+   `best` to the nearest point (already computed in the same loop) and the normal component
+   only its SIGN (the side test `bestD >= 0` and its 7 px above-line fade are untouched).
+   Mid-line `best == bestD`, so the band under the board is unchanged by construction.
+2. **Verified with before/after 3x NEAREST crops**: out/t77fix/cmp.py renders the same five
+   frames from the stashed (buggy) code and the fixed code and stacks before-over-after around
+   the changed bbox (out/t77fix/cmp-0118/0236/0291/0332/0462.png, before/before.jpg after/):
+   at all five the strings are gone and the contact band under the board is intact. The
+   between frames f176 f263 f311 f397 were rendered after the fix (shots/still/) and looked
+   at: clean, no strings, band in place. Touch gate improved slightly: tcMat 7 -> 6, tcDark 7 /
+   tcBad 14 / tcWide 1 unchanged; shade/snow/soft/backdrop all PASS as baseline.
+3. **Ticked T77 [x]** (the handoff's "ready to tick" note; s375's one tick). Decision logged in
+   .ai/decisions.md s375, including the template-literal gotcha below.
 
 ## Next step (next session)
 
-T78 is closed. **First, if the session has no other task to close, tick the parent T77 [x]** (its
-parts T77a/b/c are all [x] and verified; check 69/69 with touch/deck/feet/cloth). Then the next
-real task is **T79** (the powder spray and furrows) - the first `[ ]` task whose dependencies are
-met. Read its full text in .ai/tasks.md (line ~3940) and .ai/shots.md for the named frames. It is
-large (TAKE AWAY + PART 1 CLOUDS + more parts below); if it does not fit one session, split it
-(T79a, T79b) in .ai/tasks.md and finish the first part. After T79, T82 (bell/wreath name band/
-stocking cuff/far bell corrections) is the other open task. Run `node tools/film.mjs check` once
-at session start to confirm the 69/69 baseline before changing anything.
+**T79 - the powder spray and the furrows** - the first `[ ]` task whose dependencies are met.
+Read its full text in .ai/tasks.md (line ~3940) and .ai/shots.md for the named frames; look at
+f66 f76 f104 f110 f154 f158 f198 f206 f230 f252 f261 f285 f294 f328 f345 f351 f357 f382 f458
+beside the original at 3x first. It is large (TAKE AWAY + PART 1 CLOUDS + PART 2 FURROWS); if it
+does not fit one session, split it (T79a, T79b) in .ai/tasks.md and finish the first part. The
+existing spray/burst/groove/glitter/powder windows live in src/effects.js, src/s15fx.js,
+src/trail.js and the shot files - TAKE AWAY removes the `spray`/`burst` windows of S03 S04 S06
+S07 S08 S10 S11 and the `groove` of S03 S04 S06 only; S10 `glitter`, S15 `powder` and every
+`groove` with curves of its own stay. After T79, T82 (bell/wreath name band/stocking cuff/far
+bell). T21/T47/T22 are the later review tasks. Run `node tools/film.mjs check` once at session
+start to confirm the 69/69 baseline before changing anything.
 
 ## Still open
 
-T79, T82, and the T77 parent tick (ready, see Next step). (T78 now [x].)
+T79, T82, T21, T47, T22 (all `[ ]`).
 
 ## Carry-forward gotchas (still apply)
 
+- **s375: the GLSL in src/scene.js lives inside JS TEMPLATE LITERALS - a backtick anywhere in a
+  shader comment (even prose like `best`) terminates the template and the page dies with
+  "SyntaxError: missing ) after argument list" before any render. `node -e
+  "import('./src/scene.js')..."` is the 1-second catch; `node tools/film.mjs eval` also fails
+  the same way and the message looks like a page problem, not your edit.**
+- **s375: the board-shade line fade in src/scene.js uLineOn uses the TRUE distance `best` to the
+  nearest of the 16 points (not the perpendicular bestD) so the shade cannot run on past the
+  line's ends; the normal component gives only the sign. Do not revert to bestD - that is the
+  string fault (f118 f236 f291 f332 f462).**
 - **s374: scripts/solve-snow.mjs is FAST (~61 s for all 3 rounds, renders ~7 s/108-frame pass at
   samples 4) - run it in the foreground, do not fear it. It only writes src/snow-field.js and
   reuses the cached out/t37-orig.json (the original never changes). Run it as the LAST step of
@@ -117,8 +118,7 @@ T79, T82, and the T77 parent tick (ready, see Next step). (T78 now [x].)
 - **s358: the snowman's world scale is internal (PART 1.08); BASE_SCALE is EMPTY. thingH uses
   Box3.setFromObject which IGNORES .visible - every thing's thingH is contaminated by its hidden
   map-child. Sink drop = (k-1)*thingH*s.**
-- **s356: probes of F.objects[name] MUST filter .visible (walk the parent chain) AND skip
-  Sprites.**
+- **s356: probes of F.objects[name] MUST filter .visible (walk the parent chain) AND skip Sprites.**
 - **s356: bauble parts in parts of R under a scaled group; beanie in parts of B; both leans are
   built into the models. track() (Hermite, clamped) for place arrays; trackLinear ONLY for
   scalars and INSIDE its key range.**
@@ -163,9 +163,17 @@ T79, T82, and the T77 parent tick (ready, see Next step). (T78 now [x].)
   on a THIRD thing must not push its score over the cap; run check before believing a look win.**
 - **s365: the touch gate's boardShade must not be lab-red itself or it moves the measured edge -
   with the calibrated colours the CORE is lab-red on purpose (that is the anchor).**
+- **s375: `node tools/film.mjs eval "<js>"` wraps words[0] in `(async () => (EXPR))()` - words[0]
+  must be ONE expression (a single quoted argv word may contain spaces, but no top-level `;`
+  or `return`): write statements as `(() => { ...; return x; })()`. A broken expression dies
+  with the same "SyntaxError: missing ) after argument list" as the template-literal trap.**
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **out/t77fix/cmp.py** - s375's before/after of the string fix: needs out/t77fix/before/ and
+  after/ JPEGs of the same frames; diffs them, crops the changed bbox at 3x NEAREST, before on
+  top / after below -> out/t77fix/cmp-<frame>.png. The string-fault proof.
+- **out/t77fix/cmp-*.png, before/, after/** - the five frames' before/after crops (s375).
 - **out/t78/cropsnow.py** - s374's 3x NEAREST snow crop-compare: `python3 out/t78/cropsnow.py
   <frame> <x> <y> <w> <h>` writes out/t78/snow-<frame>.png (original left / remake right) from
   reference/frames/NNN.jpg over shots/still/NNNN.jpg. The T78 Done-when look.
@@ -174,9 +182,9 @@ T79, T82, and the T77 parent tick (ready, see Next step). (T78 now [x].)
 - **out/t77/cmp.py** - crops original over remake at 3x from out/t77/box77b.json (board frames).
 - **out/t77/band.py, gate.py, gate16.py, prof16.py** - board shade measurement/replica/profile.
 - Probe recipe: `node tools/film.mjs eval "<js>" --t T` (ALWAYS seek first; t is SECONDS at
-  FPS=30; wrap in `(() => { ... })()`). THREE from window.__dbg.THREE; window.__dbg.
-  {scene,camera,film}; F.objects.<name>; window.__rig.rider; window.__contact. Raycaster:
-  filter to meshes and remember the hidden map-subtree trap.
+  FPS=30; the js must be ONE word - `(() => { ... })()`). THREE from window.__dbg.THREE;
+  window.__dbg.{scene,camera,film}; F.objects.<name>; window.__rig.rider; window.__contact.
+  Raycaster: filter to meshes and remember the hidden map-subtree trap.
 - `still fN --samples N` (shots/still/NNNN.jpg, 720x1280); `compare Sxx` / `compare fN fM
   --boxes`; `object <name>`; `check` authoritative ~2 min, timeout 400, write out/check-*.log.
   Reference crops: reference/frames/NNN.jpg (THREE digits: 375.jpg exists, 054.jpg does not).

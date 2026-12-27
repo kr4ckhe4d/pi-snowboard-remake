@@ -7049,3 +7049,22 @@ original's sun-lit ball, colour gate 7.1 passes.
 - Tried to tick parent T77 [x] too (its parts T77a/b/c were all [x] and verified in sessions
   366-372), but the loop allows ONE tick per session - reverted T77 to [~] with a note that it is
   ready to tick in a future session that has no other task to close. s374's one tick went to T78.
+
+## s375 (T77 parent tick + Claude's string fault mended)
+- Claude (outside the loop) reported one visible fault the check does not catch: two thin
+  straight pinkish-grey strings rising from both board tips to the picture edges (f118 f236
+  f291 f332 f462 at 3x). Cause as Claude named it: in the snow shader's uLineOn block (src/
+  scene.js) the shade faded with bestD, the PERPENDICULAR distance to the nearest line piece;
+  past the first/last of the 16 points bestD is 0 along the straight extension of the end
+  piece, so the shade ran on for ever. Fix as instructed: fade with the TRUE distance best to
+  the nearest point (already computed in the same loop) and take from the normal component
+  only its SIGN (the side test, bestD >= 0, and its 7 px above-line fade are unchanged).
+  Mid-line best == bestD so the band under the board is bit-identical in principle; verified
+  with before/after 3x NEAREST crops (out/t77fix/cmp.py, cmp-*.png): strings gone at all five
+  named frames, band intact; after-only stills of the between frames f176 f263 f311 f397
+  clean. check 69/69 exit 0 (out/check-t77fix-s375.log); touch tcMat 7->6 (improved), tcDark
+  7 / tcBad 14 / tcWide 1 unchanged from baseline. Ticked T77 [x] (its one-tick window).
+- GOTCHA found the hard way: the GLSL in src/scene.js lives inside JS TEMPLATE LITERALS -
+  backticks in a shader comment (even in prose like `best`) terminate the template and the
+  page dies with "SyntaxError: missing ) after argument list" before any render. node -e
+  import('./src/scene.js') is the 1-second way to catch it.
