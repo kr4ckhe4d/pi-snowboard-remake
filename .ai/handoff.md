@@ -1,93 +1,98 @@
 # Handoff
 
-## Current state (session 355 end)
+## Current state (session 356 end)
 
-**T75 is [~] PARTIAL.** Done this session (one commit): `src/models/kit.js` NEW (PART 0 helpers:
-TURNED = centripetal curve through (r,y) outline, 72 sides, shared seam normals, rib factor,
-edge scallop, self signed-volume flip so closed shells wind outside; RIBBON = width along
-(0,-sin tilt,cos tilt) square to the path, bulge .10 w, 3 lengthwise folds near the knot gone
-after 1/3, loop share .38+.62 sin(pi t)^.55, tail .42->full at 2/3 + notch .55 w in last fifth,
-DoubleSide film; knitTexture(seed,ribs) = KNIT bump picture; mottleTexture(seed,spots) = MOTTLES).
-`src/models/gift.js` REWRITTEN to the task's numbers (box .66x.455x.60 mid y .2075, pillow lid
-.712x.116x.652 mid y .492, whole x .955, lean .09 about z .30 built into the model, 17 flake
-decals .0015 proud at the given shares, ribbon bands .094 .003 proud on 4 sides + crossing on the
-lid, bow = 2 RIBBON loops .098 tilt .60 + 2 RIBBON tails .105 tilt 1.15 + knotted ball, card
-.498x.237x.010 at (.0075 .344 .340) roll .1468 lean -.05 with border+hole texture, name .172
-#5e0634 lit setRGB(1.18,1.10,.84), cord tube r .0036). `src/models/snowman.js` REWRITTEN (parts
-x .8124 raised .0929 parts, fig turned -.19 about y; one TURNED body uneven 1 %, head ellipsoid
-.197/.170/.190 at .636; hat group y .635 rot.x -.47 rot.z +.21: TURNED rim 44 ribs 1 %, dome
-from the (1-((y-.085)/.222)^2.15)^.49 formula 40 ribs .8 %, two wavy snow stripes, lumpy pompom;
-scarf group y .458 rot.x +.10 rot.z -.13: closed TURNED ring (9 given points + 3 invented inner
-wall points .10/.09/.115 so the shell closes), name cylinder r .2555 h .150 arc 1.74; hanging end
-= sweepBand rectangle .184x.013 (local helper in snowman.js) + 8 tassels + pink flake decal; coal
-eyes/mouth/buttons on the head/body surfaces, carrot cone, 8 twig segments). Page seeks clean at
-f51/f60/f96/f114 with NO exceptions.
+**T75 is [~] PARTIAL.** Done this session (two commits):
+- The gift's "unexplained second child" is SOLVED and was never a bug: `makeMapThings` parents the
+  S16/S17 map model under `objects[name]` (the 28.6 x 30.5 x 26.7 shell boxes and the nine
+  spheres are `giftModel()` in src/models/mapthings.js) and hides it in every non-map shot via
+  `userData.mapThing`. `Box3.setFromObject` ignores `.visible`, so the s355 probe saw it. Verified
+  by eval at f54: children[1].visible === false, mapThing === true. The check tool walks meshes
+  with visible filters everywhere, so no gate was ever affected. NO code change.
+- src/models/bauble.js REWRITTEN to PART 3: R = .349 ball centred at y = R; an inner group `u`
+  scaled by R holds cap/ring/name in parts of R above the centre (first version forgot the scale -
+  the ball read 1.83 wide); ball map = canvas (v = .5 + lat/pi, u = .25 at +z) with the two green
+  bands 31.7..14 and -23..-40.2 deg, gold edge lines .025, 20 motifs every 18 deg per band
+  (snowflake .112 / dot .045 in turn, snowflake at front), 20 twigs above (.185/.115 at 42/40.5)
+  and below (.11/.08 at -48.5), name-band flakes .17 at +/-74 and .10 at +96 (one side - invisible
+  past the silhouette either way, logged in decisions); every motif stretched 1/cos(lat) via a
+  context scale and drawn at the seam copies; cap TURNED open shell, 12 flutes 4.5 %, lower edge
+  scalloped .095 (its open bottom hides inside the ball); ring torus .160/.0145 at 1.352
+  rotation.y .2; name cylinder 1.012/.745/arc 1.94 at -.085 rotation.z = atan(.055/chord),
+  withLabel "#ecc9a0", halo x (0.62,0.4,1); material roughness .50 clearcoat .10 noCut
+  fillT .012 fillCol #4a2c34.
+- src/models/beanie.js REWRITTEN to PART 4: B = .352; lean .15 about z .33 built in (lean ->
+  upright -> part scaled B); brim TURNED CLOSED loop = the 10 given points + 3 invented inner-wall
+  points (.78,.45 / .775,.10 / .80,-.02), 56 ribs .020 x chance(.5-1.4) per rib (kit ribDepths);
+  crown TURNED open from y .60, radius .905(1-t^2.5)^.4545, 40 ribs .030 same way, open bottom
+  hidden inside the brim; pompom half sizes .335/.30 at y 1.88 lumpy 3 %; knit bumpMap from
+  kit.knitTexture (brim 24 ribs .012, crown 40 ribs .0132); name cylinder 1.028/.392/arc 2.42 at
+  y .375, withLabel "#4a2218" lit setRGB(1.45,1.36,.92).
+- ALL shot wiring landed: s03 place.gift = the 11-key measured track + scale.gift
+  trackLinear([[50,.96],[51,.96],[54,.96],[55,1],[56,1],[57,1.08],[58,1.09],[60,1.145],[77,1.145]]);
+  s04 place.snowman 16 keys + scale trackLinear([[78,.88],[96,.88],[98,.92],[100,.94],[102,.965],
+  [108,1],[119,1]]); s06 place.bauble 17 keys + scale [[135,1],[153,1],[156,1.03],[157,1.05],
+  [158,1.10],[159,1.13],[160,1.16],[169,1.16]]; s11 place.beanie 11 keys + scale [[361,1.12],
+  [367,1.12],[369,1.06],[372,1],[392,1]]; scenery w gift .68 / snowman .80 in s04/s06/s07/s08 and
+  in scenery.js SCENERY_W; main.js SINK_SHARE.bauble .075; BASE_SCALE = {} (the snowman's 1.3
+  removed - the new model carries its world scale internally).
+- Full check 69/69 PASS exit 0 (out/check-t75-s356.log; baseline out/check-t75-s356-base.log also
+  69/69). By-shot place: S03 1.0, S04 1.1, S06 0.8, S11 0.3. rightside/sits/labels/sharp PASS.
+  Versus baseline: bauble left the alike miss list (was 12.1); beanie ENTERED it at 6.7 vs the 6.5
+  limit (worst at 392, crown shade: mine #70141e/#8e1332 vs original #5c182a/#6e1429 - too light
+  and too red); things now reads "bauble: too little #577549 6% instead of 16%" (the green band
+  cluster) where the baseline read "too little #83162e 11% instead of 25%" (crimson - fixed).
+  alike miss count = 2 (bell 13.3 + beanie 6.7) = exactly the cap of 2: PASSES but zero margin.
 
-**NOT DONE (the whole rest of T75):** bauble.js and beanie.js are still the OLD models (exports
-untouched, they still load); NO shot wiring at all (s03/s04/s06/s11 place+scale tables, scenery w
-gift .68 / snowman .80 in s04/s06/s07/s08/s11, main.js SINK_SHARE.bauble .08->.075 and
-BASE_SCALE.snowman 1.3 REMOVED - with the new snowman's internal .8124 the 1.3 would double-scale
-it; the task's "1 part = .8124 units" is world scale); no compare sheets looked at; no check run.
+## NOT DONE (the rest of T75)
 
-## THE OPEN BUG - identify it before anything else
+The done-when's LOOK items: at f54, f60, f72, f96, f102, f114, f144, f163, f372, f384 the four
+beside the original at 3x with boxes within 12 px, and nothing jumping between f51-60, f91-102,
+f153-167, f363-372. No compare sheet or strip has been looked at yet this session.
 
-`F.objects.gift` (my new makeGift) has TWO children: [0] = the lean chain (correct), [1] = an
-unexplained Group(11) whose children are Group(7) + NINE white SphereGeometry(1,14,10)/(1,10,8)
-meshes at LOCAL y 33..44 + Group(3); Group(7) holds white ~30-unit shell boxes (walls .8 thick,
-BoxGeometry(28.6,30.5,26.7,segs 1,4,1) etc). Parentage verified by uuid (`c1.parent === g` true,
-chain Mesh->Group(7)->Group(11)->GIFT->SCENE). Box3.setFromObject(gift) is therefore ~40 units and
-every place/size/alike measurement of the gift is garbage until this is gone. It is NOT in gift.js
-(only one SphereGeometry there, the knot). Suspects not yet checked: who else parents to
-objects.gift at init or first seek (the lips/rings block, contact spots, mapshadow stand-ins,
-background/s0102bg groups, mapthings); and whether the OLD code shows the same (run the probe
-under `git stash` first - if pre-existing it is a probe artefact of __film.objects, not my bug).
-Probe recipe used: eval seek(2.0), then
-`F.objects.gift.children.map(c=>[c.type,c.children.length])` and the uuid chain; also
-`o.geometry.parameters` + `o.position` per child. Local y 40 with world scale 1.04 means the
-parent chain does NOT shrink it - so look for a group ADDED to the gift, not a scale.
+## NEXT STEP (session 357) - finish T75 in this order
 
-## NEXT STEP (session 356) - finish T75 in this order
-
-1. Kill the gift's second child (see above).
-2. PART 3 bauble.js + PART 4 beanie.js from tasks.md (numbers all there; notes: ball r R=.349
-   centred at y=R so its bottom sits on the snow, cap/name/ring y's are parts of R above the
-   CENTRE; cap 12 flutes 4.5 % + lower edge scalloped .095; ring torus .160/tube .0145 at 1.352
-   turned .2; bands 14..31.7 deg and -23..-40.2 deg with gold edge lines .025, 20 motifs every 18
-   deg alternating snowflake .112/dot .045, snowflake exactly in front (sphere u .25 = +z), twigs
-   above/below, name-band flakes .17 at +/-74 deg and .10 at 96 deg, all motifs wider by
-   1/cos(lat); material roughness .50 clearcoat .10 fillT .012 fillCol #4a2c34 noCut; beanie B =
-   .352: brim TURNED 56 ribs .020 x chance(.5-1.4) per rib, crown from y .60 h 1.10 radius
-   .905(1-t^2.5)^.4545 40 ribs .030, pompom halves .335/.30 at y 1.88 lumpy 3 %, name cylinder
-   r 1.028 h .392 arc 2.42 at y .375 TIGHT round the letters (capitals .25) - the labels gate
-   projects userData.label.mesh and dark cloth inside the box reads as lettering; lean .15 about
-   the front edge z .33 built into the model like the gift's).
-3. Wire: s03 place.gift = track through [51 .20 -3.85 | 52 .09 -3.96 | 53 -.01 -4.07 | 54 -.122
-   -4.23 | 55 -.35 -5.06 | 56 -.35 -5.20 | 57 -.437 -5.71 | 58 -.45 -5.80 | 59 -.445 -5.86 | 60
-   -.447 -5.90 | 77 -.455 -5.91] + scale trackLinear([[50,.96],[51,.96],[54,.96],[55,1],[56,1],
-   [57,1.08],[58,1.09],[60,1.145],[77,1.145]]); s04 snowman place + scale [[78,.88],[96,.88],
-   [98,.92],[100,.94],[102,.965],[108,1],[119,1]]; s06 bauble place + scale [[135,1],[153,1],
-   [156,1.03],[157,1.05],[158,1.10],[159,1.13],[160,1.16],[169,1.16]]; s11 beanie place + scale
-   [[361,1.12],[367,1.12],[369,1.06],[372,1],[392,1]] (full x z tables in tasks.md PART 1-4).
-   track() (Hermite, clamped) for place; trackLinear ONLY for scalars and INSIDE its key range -
-   it returns 1 outside. scenery w: gift .68, snowman .80 (and scenery.js SCENERY_W defaults).
-4. Probe the four boxes against keys.json at f54/60/96/144/372, then `compare` sheets at the
-   done-when frames at 3x and LOOK at them; fix shapes/poses; then full check (~2 min, log to
-   out/check-t75-s356.log).
+1. Beanie crown shade (the only line at its cap): try REMOVING `noCut` from crownMat in
+   src/models/beanie.js - shadeFill then cuts the albedo and the shade side darkens toward the
+   original's #5c182a; if alike still misses, darken the albedo instead (#3a031c -> ~#300216) or
+   drop fillT. Re-run check; alike must end with bell only, or 2 misses with beanie under 6.5.
+2. Bauble green band (things gate 6% vs 16%): look at `compare f144` (and f135) at 3x first. If
+   the band renders outside the #577549 cluster (87,117,73 - a desaturated green), the albedo
+   #10683c is too saturated/dark under this light: probe a rendered band pixel with eval at f144
+   and move the albedo toward the cluster the way T05b did for the other reds/golds. Do NOT widen
+   the bands (the task's latitudes are measured).
+3. The done-when sheets: `node tools/film.mjs compare f54 f60 f72 f96 f102 f114 f144 f163 f372
+   f384` (sheets in shots/compare/) and OPEN them with the read tool; name the three biggest
+   differences per sheet, fix, compare again. `compare fN --zoom gift|snowman|bauble|beanie` for
+   the close-ups (zoom names include the things; check `node tools/film.mjs` usage if not).
+4. The between-frame strips: `strip f51 f60`, `strip f91 f102`, `strip f153 f167`,
+   `strip f363 f372` (look at every frame: nothing jumps; the place tracks are Hermite through
+   dense keys and the scale tracks trackLinear, so jumps would show as snaps at the keys).
+5. Full check (~2 min, `node tools/film.mjs check > out/check-t75-s357.log 2>&1; tail -1 ...`,
+   timeout 400) at the end; no line that passed at session 356's start (69/69) may fail. Then tick
+   T75, rewrite handoff, commit, task_complete.
 
 ## Carry-forward gotchas (still apply)
 
-- **s355: the gift's second child bug above blocks every gift measurement. Do the probe before
-  tuning anything on the gift.**
-- **s355: BASE_SCALE.snowman 1.3 MUST go when the new snowman lands (internal .8124 = world scale
-  per part); SINK_SHARE.bauble .075. trackLinear returns 1 outside its key range - never use it
-  for place tracks (arrays) or outside-range scalars.**
+- **s356: probes of F.objects[name] MUST filter `.visible` themselves (walk the parent chain) AND
+  skip Sprites: Box3.setFromObject ignores .visible, and expandByObject recurses into children
+  INCLUDING the label halo Sprite (it has geometry) - both gave garbage boxes in s355/s356. The
+  hidden map model is a CHILD of every objects[name] by design (makeMapThings); the check tool
+  walks visible meshes only.**
+- **s356: bauble parts are in parts of R inside a group scaled by R; beanie parts in parts of B
+  inside `part` scaled by B; both leans (gift .09 about z .30, beanie .15 about z .33) are built
+  into the models. Track functions: track() (Hermite, clamped) for place arrays; trackLinear ONLY
+  for scalars and INSIDE its key range - it returns 1 outside.**
+- **s355: BASE_SCALE is now EMPTY; the snowman's world scale is internal (1 part = .8124).
+  SINK_SHARE.bauble .075.**
 - **s354: the cloth gate's boot median is a HUE-sensitive pooled median (index 76 of 152 dots). A
   per-material SCALAR factor cannot fix a hue error; the albedo (capybara.js shortUpMat/shaftMat
   setRGB) is the hue lever. Current calibrated state: albedo (0.011,0.020,0.040) + FLAT factors.
   Do NOT re-inflate T74_BOOT_F without re-running out/t74/measure.py.**
 - **s354: `seek(t)` takes SECONDS at FPS=30 - frame N is t = N/30. Boot factors are PER MATERIAL.**
-- **s354: the check's `alike` gate allows 2 misses of 8 things; the s354 state has exactly 2
-  (bauble+bell) = PASS. The stocking fillCol #4c0022 is what keeps stocking off the miss list.**
+- **s354: the check's `alike` gate allows 2 misses of 8 things; the s356 state has exactly 2
+  (bell+beanie) = PASS at the cap. The stocking fillCol #4c0022 is what keeps stocking off the
+  miss list.**
 - **s352: the trouser cut is a BODY-SPACE shader discard on pantsMat (uInvBody); updateTrouserCut
   runs from main.js after the rider is placed; bridgeLegs' 3rd arg is LEAN; the closing ball is
   lg.userData.ball scaled back in bridgeLegs.**
@@ -120,8 +125,9 @@ parent chain does NOT shrink it - so look for a group ADDED to the gift, not a s
   a miss (cap 2).**
 - **S12 forest wall CLOSED (s269); s262 shade calibration load-bearing.**
 - **withLabel(group, mesh, unlit, lit): lit is a THREE.Color; gift passes
-  new THREE.Color().setRGB(1.18,1.10,.84); the labels gate projects userData.label.mesh's vertices
-  - keep the mesh tight round the letters.**
+  new THREE.Color().setRGB(1.18,1.10,.84), beanie setRGB(1.45,1.36,.92); the labels gate projects
+  userData.label.mesh's vertices - keep the mesh tight round the letters (beanie cylinder .392
+  high for .25 capitals).**
 
 ## The solvers - scripts/solve-snow.mjs / solve-sky.mjs
 
@@ -137,10 +143,11 @@ parent chain does NOT shrink it - so look for a group ADDED to the gift, not a s
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(t,
   {samples:4}); ... })()" --t T` (ALWAYS seek first; t is SECONDS at FPS=30). THREE from
   window.__dbg.THREE; window.__dbg.{scene,camera,film}; F.objects.<name>; window.__rig.rider.
+  Filter visible meshes yourself and skip Sprites (see gotchas).
 - `still fN --samples N` (f-prefix REQUIRED); `compare Sxx [--zoom rider]` or
-  `compare f60 f204 ... --zoom rider` (sheets land in shots/compare/, not in git);
-  `compare f60 f66 --boxes`; `strip Sxx`; `object <name>`; `check` authoritative ~2 min, timeout
-  240-400, write out/check-*.log.
+  `compare f60 f66 --boxes` (sheets land in shots/compare/, not in git);
+  `compare fN fM --zoom <thing>`; `strip Sxx` or `strip f51 f60`; `object <name>`;
+  `check` authoritative ~2 min, timeout 400, write out/check-*.log.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - reference/keys.json is ONE huge line - never grep raw; use python json. shots/ and
   reference/frames/ NOT in git.
@@ -154,4 +161,5 @@ parent chain does NOT shrink it - so look for a group ADDED to the gift, not a s
   raised arm length, S10 348 goggle lens hides, S11 361/366 sky top, dark-band floor, cap scallops,
   bloom spike, gate-stand-in shadow, 2027 gate shadow, gift bow, house size, map wreath band, T64
   far grains, S15 band/plume residuals, f540 post-tip, f354 rust hem cap + dotted sleeve stripe,
-  S07 f204 boots read bluer than the original's grey-blue at 1 frame.
+  S07 f204 boots read bluer than the original's grey-blue at 1 frame, f531 S16 banner2027 6.3% off
+  (baseline warning, unchanged), bell/wreath things clusters (pre-existing).
