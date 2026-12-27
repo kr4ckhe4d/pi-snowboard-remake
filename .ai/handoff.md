@@ -1,58 +1,76 @@
 # Handoff
 
-## Current state (session 472 end)
+## Current state (session 473 end)
 
-**T99q is [~] PARTIAL.** Items 1, 3, 4 typed; items 2, 5, 6 and ALL done-when verification left.
-Baseline check at session start: 69/69 exit 0 (out/check-t99q-base.log). No check run since the
-edits (only an eval smoke at f300: page loads, banner2026 visible, no error).
+**T99q is [~] PARTIAL.** Items 1-6 are ALL typed and regenerated; the done-when verification is
+about half done and the full `check` has NOT been re-run since this session's edits.
+Baseline check at session start: 69/69 exit 0 (out/check-t99q-s473-base.log).
 
-What landed (uncommitted-at-risk-free, committed as "T99q partial"):
-- **s10.js (items 1 + 3):** `fx.groove` (the dark zigzag band, the T15z-a world curve) is OUT -
-  `fx: {}` now; banner2026/gift/snowman/stocking are OUT of `place` and OUT of `scale` (they STAY
-  in `cast`); a `scenery` block carries the five "scene10" tables (frame, foot x, foot y, width px;
-  natural widths banner2026 1.81, gift 0.68, snowman 0.72, stocking 0.84, bauble 0.64). Every row
-  verified row-for-row against reference/far-things.json with a script. The bauble is a PROP (not
-  cast); the four others are the named objects (the `behind` gate reads their `far` boxes at
-  300/309/321/333/342 - keys.json has those boxes; the scenery foot pixels come from the same
-  original measurement, so they should land).
-- **s03.js (item 4):** banner2026 OUT of `scale` (the old 0.92 about the cloth centre - a third
-  too wide from f52 to f77) and OUT of `place`; `scenery` block with the "scene3" table (8 rows,
-  f50-77). It stays in `cast`, so the place/size gates read its box at 51-77 (keys.json has
-  banner2026 boxes there; the table widths match the box widths exactly: 242/230/218/202/197/196/
-  194).
-- **furrows.js (item 3):** the two "thin track across the slope, first/later" rows (far-things
-  "track10": factor/bumps/soft/leftFade 26/rightFade 1/edgeRule 1, frames 293-318 and 319-352) at
-  the END of the TABLE (new noise seeds, rows above untouched); `node --check` OK.
+What landed this session (committed):
+- **Item 2** scripts/gen-background2.mjs FOOT_FIX = {S07 [[185,0],[189,.87],[193,0]], S09
+  [[260,0],[264,.714],[268,0]], S11 [[369,0],[373,.6],[392,.6]], S13 [[455,-.5],[463,-.5]]} -
+  S04/S06/S10 OUT. `node scripts/gen-background2.mjs` regenerated src/background-data2.js; the diff
+  vs the old file shows ONLY those footFix rows (S04/S06/S10 lines gone, S11 line retyped, S13 line
+  added). footRef did not move (footFix is not in its mean).
+- **Item 5** scripts/make-plumesdata.mjs: overlay block before `const j =` reads
+  reference/far-things.json "plume12" (P0 12 rows -> "fan at the hat", P1 7 rows -> "foot of the
+  fan"); `node scripts/make-plumesdata.mjs` regenerated src/plumesdata.js; diff shows ONLY the two
+  S12 frames rows (backups: out/t99q-bg2-before.js, out/t99q-plumes-before.js).
+- **Item 6** src/shots/s16.js look keys: 528 [-.05,-2.80,15.83], 530 [-.11,-2.46,16.36], NEW 531
+  [-.13,-2.91,16.71], 532 [-.14,-3.05,17.07]; the T21-fix-A comment above the cam block carries a
+  T99q line (the look retype supersedes the fix-A look values; the pos track stays).
+- 37 stills at 12 samples: f296-348 (the track + obj set), 52 60 72 118 150 375 388 400 403 406 409
+  456, 526-534 (logs out/t99q-stills-{1,2,3}.log, exit 0).
+
+## Done-when verified SO FAR (do not redo)
+
+- **S16 f527-532, all six sheets looked at** (out/t99q-sheet-0527..0532.jpg): my banner falls
+  evenly - red-centroid steps +74/+92/+82/+98/+111/+118, no hold, no jump; within ~2 px of the ref
+  centroid at 530/531 and on the f531 key box [0,589,720,762]. The ORIGINAL holds two frames at
+  529-530 (ref 529 vs 530 differ in 136 px) and jumps +186 at 531->532 - that is the original's
+  own motion; the done-when wants the remake even, so do NOT chase the hold (decisions s473).
+- **Tree line f118** (ref base 546-553 vs my 548), **f150** (493-503 vs 498), **f375** (496-511 vs
+  501): within 12 px (Z=1 grid sheets out/t99q-sheet-0118/0150/0375.jpg, red line = probed foot).
+- **S10 objects f300** (gate cloth ref (343-410,423-443) vs mine (350-410,417-434), both on their
+  posts; gift/bauble/snowman bodies within a few px of the ref's blurred blobs; ref tree base ~477
+  vs my 478), **f309, f316** (stocking/snowman/gate/gift each within ~10 px of the scenery-table
+  positions), **f324** (full-res zoom out/t99q-zoom-0324.jpg: ref base 525-535 vs mine 530-537).
+  The ref's objects read DoF-blurred where mine are crisp = the known per-shot focus family.
 
 ## Next step (in order)
 
-1. **Finish T99q** (read its NOTE in .ai/tasks.md for the exact left-over numbers):
-   - item 2: scripts/gen-background2.mjs FOOT_FIX - take S04, S06, S10 OUT; S11 becomes
-     [[369, 0], [373, .6], [392, .6]]; NEW S13 [[455, -.5], [463, -.5]] (a footFix on top of
-     T99g's FOOT_KEYS_FIX.S13, which stays); S07 and S09 stay. Then `node scripts/
-     gen-background2.mjs`; ONLY the foot rows (footFix lines) of S04/S06/S10/S11/S13 may change in
-     src/background-data2.js (diff it to prove). footRef does NOT move (footFix is not in the mean).
-   - item 5: scripts/make-plumesdata.mjs - an overlay block BEFORE `const j =`: the S12 rows
-     "fan at the hat" (begins 392) and "foot of the fan" (begins 398) get the frames of
-     far-things.json "plume12" (P0: 12 rows 392-412, P1: 7 rows 398-412; out/t99q-typed.txt has
-     them typed); everything else in the rows stays. Then `node scripts/make-plumesdata.mjs`.
-   - item 6: src/shots/s16.js look keys: 528 [-.05, -2.80, 15.83], 530 [-.11, -2.46, 16.36],
-     NEW 531 [-.13, -2.91, 16.71], 532 [-.14, -3.05, 17.07]; the other keys stay (update the
-     T21-fix-A comment that sits above the look track).
-   - Done-when (ALL of it, look at every sheet with the read tool, original above mine):
-     f300 304 309 316 324 336 340 342 (y 360-620) gate on its posts + the four presents and the
-     bauble standing on the snow + tree line within 10 px; f296-349 step 4 (y 440-800) one thin
-     faint line and no dark band; f52 60 72 (y 360-720) gate as wide as the original; f400 403
-     406 409 plume as small as there; f527-532 one by one the banner falls evenly; f118 150 375
-     388 456 tree line within 12 px; `check` 69/69. Sheet maker pattern: out/t99p-sheet.py (PIL,
-     ref above mine, Z=3); stills with `still fN --samples 12` (writes shots/still/NNNN.jpg);
-     tree-line judgement at FULL res band crops or out/t99g-treeprobe.js (--t fN), never the
-     topmost-non-sky probe alone (s457 gotcha).
-2. **T22** final review last (README, credits, `render --samples 48 --side`, every acceptance
-   check in .ai/project.md, then goal_complete).
+1. **Finish T99q's done-when** (look at every sheet with the read tool, ref above mine):
+   - out/t99q-sheet-obj-0304.jpg, -obj-0336.jpg, -obj-0340.jpg, -obj-0342.jpg (objects standing
+     where the original has them + tree line within 10 px: red line vs the ref base band);
+   - out/t99q-sheet-0388.jpg, -0456.jpg (tree line within 12 px; my probed foot lines: f388 482,
+     f456 309);
+   - the 14 track sheets out/t99q-sheet-0296/0300/0304/0308/0312/0316/0320/0324/0328/0332/0336/
+     0340/0344/0348.jpg (window y440-800): ONE thin faint line and no dark band;
+   - out/t99q-sheet-0052/0060/0072.jpg (y360-720): the S03 gate as wide as the original;
+   - out/t99q-sheet-0400/0403/0406/0409.jpg (x420-720 y520-780 3x): the S12 plume as small as there.
+   Fix anything that misses, re-render those stills (`still fN --samples 12`), re-sheet
+   (`python3 out/t99q-sheet.py FRAME x0 y0 x1 y1 Z g redY [tag]`; tree-line frames want Z=1 with
+   the grid and the red foot line; the foot lines: f118 548, f150 498, f375 501, f388 482, f456
+   309, f300 478, f304 448, f309 449, f316 486, f324 537, f336 466, f340 417, f342 405).
+2. **`node tools/film.mjs check`** foreground, timeout 240, `> out/check-t99q-s473.log 2>&1`:
+   must be 69/69 (it was 69/69 at session start, before these three edits). Any line that passed at
+   the start and now fails must be fixed or logged.
+3. Tick T99q, rewrite this handoff, commit, task_complete done. Then **T22** final review (README,
+   credits, `render --samples 48 --side`, every acceptance check in .ai/project.md, goal_complete).
 
 ## Carry-forward gotchas (still apply)
 
+- **s473: the BG2 band group is PER SHOT** (bgCache in src/background.js, exposed as
+  window.__dbg.bgCache, visibility gated at main.js ~2212). A traverse for the first
+  userData.bg2 group returns the WRONG shot's group (its foot track clamps to a constant -0.65
+  outside its own range). Probe per shot: bgCache.get(SHOT[frame]); out/t99q-footprobe.js carries a
+  FRAMES_HERE + SHOT map to sed-substitute.
+- **s473: the tree-line (foot) judgement is full-res only.** A dark-run column probe over both
+  films is contaminated by the white-pillow steps INSIDE the tree mass (f324 ref reads 413 inside
+  against its true base ~530) - the s457 family. Judge on Z=1 band crops with the 10 px grid plus
+  the probed foot line (out/t99q-sheet.py), never on the 2x sheets or a probe alone.
+- **s473: footFix is NOT in the footRef mean** (gen-background2.mjs), so FOOT_FIX rows move only
+  the footFix line of their shot; the foot/tops tracks and footRef stay.
 - **s472: the s10 scenery tables are typed with the FILE's natural widths (snowman 0.72 in
   scene10 - NOT the 0.80 of S06/S08/SCENERY_W; per-table w is the established pattern, S05 even
   types gift w 0.74). Do not "unify" them. BASE_SCALE is EMPTY (always 1) - the scenery scale is
@@ -149,8 +167,8 @@ What landed (uncommitted-at-risk-free, committed as "T99q partial"):
 - **s461: plumesdata.js is GENERATED - in-place row edits go in an overlay block in
   scripts/make-plumesdata.mjs BEFORE `const j =`; new rows ALWAYS go at the END (uSeed =
   3.7 + idx * 11.13). T99j's overlay re-types the six pre-346 frames of S10 "burst, on the snow";
-  T99o's re-types the S11 ridge's last four rows in place; T99q's will re-type the two S12 fan
-  rows in place.**
+  T99o's re-types the S11 ridge's last four rows in place; T99q's re-types the two S12 fan
+  rows in place (it reads reference/far-things.json plume12 directly).**
 - **s461: the S02 grains are now .9-1.8 px radius (src/snow.js grad) and the fifth SHADE_BLOBS.S02
   oval is the blue shade under the whole board; the grains read SHADE_BLOBS.S02 as uniforms, so
   the two changes couple. S01 now has an SKIN row (K .45, comb .5, clump .09) - S01/S02/S16/S17
@@ -161,7 +179,8 @@ What landed (uncommitted-at-risk-free, committed as "T99q partial"):
   (0003-0342 subset) were rendered AFTER the T99j code change. The 31 T99o done-when stills
   (0052-0513 subset) were rendered at 12 SAMPLES in s468 (0222 re-rendered at 24 in s469) - tone
   is converged at 12; re-render at 48 only if a judgement ever needs it. The T99p done-when
-  stills (the 14 feet + 8 gift frames) were re-rendered at 12 samples AFTER the s471 rim fix.**
+  stills (the 14 feet + 8 gift frames) were re-rendered at 12 samples AFTER the s471 rim fix.
+  The 37 T99q stills (this session's set) are at 12 samples AFTER the s473 edits.**
 - **s459: the strip end fades live in thingShadeB.z (end fade, metres) / .w (start ramp, metres,
   > 0 only for the ninth strip = the rider's body); the loop cuts at t > 1 (no tail past B). The
   ninth strip's A/B/k are written per frame in main.js next to the rider's (slot 7). The
@@ -182,7 +201,8 @@ What landed (uncommitted-at-risk-free, committed as "T99q partial"):
   read treeYaw is GONE - the strips carry their own facing; `ly` still lives in both places.)**
 - **s457: the band's k-stretch couples tops to foot: k = 1 - (tops/fpx + tan foot - tan footRef)/
   (tan topMax - tan footRef). Changing a foot track moves footRef (its mean) AND every top.
-  Re-measure tops after any foot change.**
+  Re-measure tops after any foot change. (s473: footFix rows are NOT in that mean - they move
+  only the rendered foot, not footRef/tops.)**
 - **s457: the per-column topmost-non-sky probe conflates DoF blur, objects and horizontal gaps -
   never judge the band or a tree's height with it alone; use band crops at full res or the
   tree-top projection probe (out/t99g-treeprobe.js, needs --t fN).**
@@ -291,15 +311,18 @@ What landed (uncommitted-at-risk-free, committed as "T99q partial"):
   the new S10 bauble prop carries it from the scenProps builder).**
 - **The `trees`/`forest`/`skyline` gates as in earlier handoffs.**
 - **tools/film.mjs eval takes ONE expression (wraps the argument in parens): probes as
-  `(async () => { ... })()`. window.__dbg carries scene/camera/THREE/renderer/film; window.__film
-  has seek/objects/rings; window.__rig carries {modules, rider}; __fountain/__clouds/__furrows/
-  __fx are debug handles. A Raycaster over the scene needs `rc.camera = camera`. Dynamic
-  `import("/src/<mod>.js")` in an eval gives the live module. The eval harness SEEKS to --t
-  before running - probe with --t 0 when a specific shot is broken.**
+  `(async () => { ... })()`. window.__dbg carries scene/camera/THREE/renderer/film/bgCache;
+  window.__film has seek/objects/rings; window.__rig carries {modules, rider};
+  __fountain/__clouds/__furrows/__fx are debug handles. A Raycaster over the scene needs
+  `rc.camera = camera`. Dynamic `import("/src/<mod>.js")` in an eval gives the live module. The
+  eval harness SEEKS to --t before running - probe with --t 0 when a specific shot is broken.**
 
 ## Residuals accepted, not tasks
 
-- s472 -> T99q in progress: nothing judged yet (no done-when sheets made this session).
+- s473 -> T99q in progress: the ref's S10 objects read DoF-blurred where mine are crisp at the
+  same depth (per-shot focus family, as S03/S12); the original's S16 banner hold/jump is not
+  reproduced on purpose (done-when wants an even fall).
+- s472 -> T99q: nothing judged beyond the above (no done-when sheets made in s472).
 - s471 -> T99p done: (a) the snowman sliver at f172-174 stays hidden behind my left-edge tree
   where the original shows a 0-30 px sliver (the rows are the task's measurements; my foreground
   tree occludes the few visible px); (b) the gate at f178 sits behind my rider, lower in picture
@@ -324,8 +347,8 @@ What landed (uncommitted-at-risk-free, committed as "T99q partial"):
   (d) the right tree's pads hug the picture's right edge.
 - s465 -> T99k done: (a) the pad's quilt ridges read softer and wider; (b) the sole's 19 dark bars
   read finer; (c) the strap/buckle and trouser fold families as before.
-- s462 -> T99j done: (a) the shade under the board is softer and thinner in a few frames;
-  (b) the wreath's needles read spikier and brighter; (c) f40 snow grains read a shade rounder.
+- s462 -> T99j done: (a) the shade under the board is softer and thinner in a few frames; (b) the
+  wreath's needles read spikier and brighter; (c) f40 snow grains read a shade rounder.
 - s460 -> T99i done: the S13 churn reads fluffier/whiter; the house reads larger at 429-463.
 - s458 -> T99h done: the laden green reads a shade darker; needles crisper.
 - s457 -> T99g done: the f478 half-exited wreath sliver is absent; silhouette-top runs of +-30-150
@@ -376,14 +399,18 @@ do not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s473: out/t99q-sheet.py (usage: `python3 out/t99q-sheet.py FRAME x0 y0 x1 y1 Z g|− redY|− [tag]`
+  -> out/t99q-sheet[-tag]-NNNN.jpg, ref above mine, grid every 10 px when `g`, red foot line on MY
+  panel when redY), out/t99q-footprobe.js (per-shot foot-line probe; sed-substitute FRAMES_HERE and
+  read the SHOT map), out/t99q-sheet-*.jpg + out/t99q-zoom-0300/0324.jpg (made + partly looked at),
+  out/t99q-ref-fall-strip.jpg (ref 526-534 banner strip), out/t99q-stills-{1,2,3}.log,
+  out/check-t99q-s473-base.log (69/69 at session start), out/t99q-bg2-before.js,
+  out/t99q-plumes-before.js (the pre-regeneration backups for the diffs).**
 - **s472: out/t99q-typed.txt (the generated text of every far-things table: five scene10 scenery
-  rows, the scene3 row, the two track10 rows, plume12 as P0/P1), out/check-t99q-base.log (69/69
-  at session start).**
+  rows, the scene3 row, the two track10 rows, plume12 as P0/P1), out/check-t99q-base.log.**
 - **s471: out/t99p-sheet.py (the done-when pair maker), out/t99p-feet-*.jpg, out/t99p-gift-*.jpg
-  (all looked at), out/check-t99p-s471.log and -s471b.log (69/69), out/check-t99p-base.log
-  (69/69 before the session's edits), out/stills-t99p-{feet2,gift2}.log, out/t99p-band84-{ref,
-  mine,mine2}.jpg (the f84 foot band at 6x), out/t99p-probe1.js (the strip-mesh probe: traverses
-  for renderOrder -0.5 meshes).**
+  (all looked at), out/check-t99p-s471.log and -s471b.log (69/69), out/t99p-band84-{ref,mine,
+  mine2}.jpg, out/t99p-probe1.js.**
 - **s470: shots/still/0058.jpg (the f58 smoke still). out/check-t99p-base.log.**
 - **s469: out/t99o-green222.js, out/t99o-mat222.js, out/t99o-pw222.js, out/t99o-tail222.jpg,
   out/check-t99o-s469.log (69/69).**

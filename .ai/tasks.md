@@ -5300,6 +5300,20 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   new 531 [-.13,-2.91,16.71], 532 [-.14,-3.05,17.07]); then the done-when sheets (40 pairs:
   f300 304 309 316 324 336 340 342 y360-620; f296-349 step 4 y440-800; f52 60 72 y360-720;
   f400 403 406 409; f527-532; tree line f118 150 375 388 456 within 12 px) and check 69/69.
+  NOTE session 473 PARTIAL - items 2, 5, 6 typed and regenerated: gen-background2.mjs FOOT_FIX now
+  {S07, S09, S11 [[369,0],[373,.6],[392,.6]], S13 [[455,-.5],[463,-.5]]} (S04/S06/S10 out; diff of
+  src/background-data2.js shows ONLY those footFix rows); make-plumesdata.mjs overlay reads
+  reference/far-things.json plume12 into the S12 "fan at the hat"/"foot of the fan" frames (diff of
+  src/plumesdata.js shows ONLY those two rows); s16.js look keys 528/530/531/532 retyped + comment.
+  37 stills at 12 samples rendered (296-348 step 2 subset + 52 60 72 118 150 375 388 400 403 406
+  409 456 526-534). DONE-WHEN VERIFIED SO FAR (sheets out/t99q-sheet-*.jpg, out/t99q-zoom-*.jpg):
+  S16 f527-532 all six looked at - banner falls evenly (steps +74/+92/+82/+98/+111/+118, no
+  hold/jump; ref itself holds 529-530 and jumps +186 at 532, decisions s473); tree line f118 (ref
+  546-553 vs 548), f150 (493-503 vs 498), f375 (496-511 vs 501) within 12; obj f300 (ref base ~477
+  vs 478), f309, f316, f324 (zoom: ref 525-535 vs 530-537) placed + tree line within 10. LEFT:
+  look at out/t99q-sheet-obj-0304/0336/0340/0342.jpg, -0388.jpg, -0456.jpg, the 14 track sheets
+  -0296..-0348, the 3 S03 sheets -0052/-0060/-0072, the 4 plume sheets -0400/-0403/-0406/-0409;
+  then `check` 69/69 (baseline this session was 69/69 BEFORE these edits, out/check-t99q-s473-base.log).
 - [ ] **T22 Final review.** README.md, credits, `render --samples 48 --side` from the last commit, every acceptance
   check of project.md, all shots and models looked at once more, each element of the table mapped to a frame that
   shows it in the handoff.

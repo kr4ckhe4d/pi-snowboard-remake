@@ -34,6 +34,20 @@ const d = JSON.parse(readFileSync("reference/plumes.json", "utf8"));
     .concat([[378, 470, 788, 94, 10, 0.95, 0.34], [384, 468, 790, 80, 11, 0.9, 0.4],
       [391, 464, 789, 70, 11, 0.8, 0.44], [392.9, 464, 789, 70, 11, 0.75, 0.44]]);
 }
+// T99q item 5: from f398 to f410 scene 12's plume covered two to three times the area it has in
+// the original and read almost twice as bright - the two S12 rows that begin at frame 392
+// ("fan at the hat") and at frame 398 ("foot of the fan") get the frames of
+// reference/far-things.json "plume12" (measured in the original); everything else in the rows
+// stays. In place: a row's noise seed is its place in the table, so the rows above keep theirs.
+{
+  const ft = JSON.parse(readFileSync("reference/far-things.json", "utf8"));
+  const [p0, p1] = ft.plume12;
+  const fan = d.plumes.find(r => r.shot === "S12" && r.name === "fan at the hat");
+  const foot = d.plumes.find(r => r.shot === "S12" && r.name === "foot of the fan");
+  if (!fan || !foot) throw new Error("T99q: the S12 fan rows are gone from plumes.json");
+  fan.frames = p0;
+  foot.frames = p1;
+}
 const j = v => (Array.isArray(v) ? "[" + v.map(j).join(", ") + "]"
   : typeof v === "number" && Number.isInteger(v) ? String(v) : JSON.stringify(v));
 const rowOf = r => {

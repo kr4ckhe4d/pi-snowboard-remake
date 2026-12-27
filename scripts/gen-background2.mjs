@@ -64,13 +64,17 @@ const order = ["S03", "S04", "S05", "S06", "S07", "S08", "S09", "S10", "S11", "S
 // tops up). Degrees added to the json foot track; positive = the foot edge moves UP. The s401
 // S05 bump (f146-154) was dead code (f150 is S06, not S05) and the S13 -0.76 bump over-corrected
 // f463, so both are gone; S06 now owns f150 and S13 keeps the json foot.
+// T99q item 2: the tree line stood 18 to 54 px too high BETWEEN the key frames of S04, S06 and
+// S10 - there the measured json foot rows alone are right, so those three bumps are out. S11's
+// bump moves to 369-392 (0.6 at both ends, the line low across the whole sweep); S13 gets a new
+// -0.5 dip at 455 and 463 ON TOP of T99g's FOOT_KEYS_FIX.S13 (which stays - that is the foot
+// track, not the json one). S07 and S09 stay. footRef does not move: it is the mean of the FOOT
+// track and footFix is not in that mean.
 const FOOT_FIX = {
-  S04: [[114, 0], [118, 0.772], [119, 0]],
-  S06: [[146, 0], [150, 0.781], [154, 0]],
   S07: [[185, 0], [189, 0.87], [193, 0]],
   S09: [[260, 0], [264, 0.714], [268, 0]],
-  S10: [[273, 0], [285, 0], [300, 0.88], [303, 0.85], [327, 1.45], [360, 0]],
-  S11: [[384, 0], [388, 0.81], [392, 0]],
+  S11: [[369, 0], [373, 0.6], [392, 0.6]],
+  S13: [[455, -0.5], [463, -0.5]],
 };
 const HILL_FROMTO_FIX = { S03: [0.0, 0.45] };
 // s404 (T93): the S14 band stands too tall with its foot too low. Measured with out/t93/probe.mjs

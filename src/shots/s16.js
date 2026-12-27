@@ -131,6 +131,9 @@ export default {
   // moves everything ~120 px, the top things ~ -25); f531 now 0.3% (x-3 y+3), colour 6.4.
   // 526 and 534 untouched; the right post + gold ball still peek at the frame edge where the
   // original's sit just outside (accepted, ungated leg).
+  // T99q item 6: the falling 2027 banner hesitated at f529 and then jumped - the look keys are
+  // re-measured per frame (528/530/532 retyped, a new key 531 between them) so the banner
+  // falls evenly over f527-532; this supersedes the fix-A look values, the pos track stays.
   cam: {
     pos: track([
       [526, [-0.21, 0.80, 25.05]], [528, [-0.21, 1.11, 25.07]], [530, [-0.21, 1.43, 25.33]],
@@ -139,10 +142,10 @@ export default {
       [550, [-0.03, 18.43, 26.48]], [554, [0, 22.15, 26.5]],
     ]),
     look: track([
-      [526, [0.02, -2.18, 15.51]], [528, [-0.05, -2.72, 15.83]], [530, [-0.11, -2.87, 16.36]],
-      [532, [-0.14, -2.92, 17.07]], [534, [-0.16, -2.72, 17.71]], [537, [-0.17, -1.62, 19.08]],
-      [540, [-0.15, 0.27, 20.20]], [543, [-0.12, 2.88, 21.16]], [546, [-0.07, 5.48, 21.76]],
-      [550, [-0.03, 9.31, 22.39]], [554, [0, 12.83, 22.88]],
+      [526, [0.02, -2.18, 15.51]], [528, [-0.05, -2.80, 15.83]], [530, [-0.11, -2.46, 16.36]],
+      [531, [-0.13, -2.91, 16.71]], [532, [-0.14, -3.05, 17.07]], [534, [-0.16, -2.72, 17.71]],
+      [537, [-0.17, -1.62, 19.08]], [540, [-0.15, 0.27, 20.20]], [543, [-0.12, 2.88, 21.16]],
+      [546, [-0.07, 5.48, 21.76]], [550, [-0.03, 9.31, 22.39]], [554, [0, 12.83, 22.88]],
     ]),
   },
   // T38 + T39: the map's own trees (top row windows in from f537) plus the end-of-world hills and

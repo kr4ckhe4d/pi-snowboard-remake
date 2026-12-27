@@ -8999,3 +8999,17 @@ that is the OLD field compensating, exactly what the task says to remove by re-s
   aspect is T13/T16 family, verified close-up), and the things gate gained a 5th entry (the
   trunk foot's dark plum, now visible through the wavy rim, inside the bauble box at 7%; the line
   still PASSes at cap 12).
+
+## s473 (T99q partial)
+
+- The original's falling 2027 banner HESITATES two frames (ref f529 vs f530 differ in 136 px) and
+  jumps +186 at 531->532; the task's done-when asks the REMAKE's banner to fall evenly, so the
+  T99q look keys (528/530/531/532) deliberately do not reproduce the hold. Mine now steps
+  +74/+92/+82/+98/+111/+118 over 527-532, within ~2 px of the ref centroid at 530/531 and on the
+  f531 key box. Do not "fix" the remake toward the original's hold.
+- The tree-line (foot) judgement is full-res only: a dark-run column probe over both films is
+  contaminated by the white-pillow steps inside the tree mass (f324 ref reads 413 inside against
+  its true base ~530). Judged on Z=1 band crops with a 10 px grid plus the probed foot line.
+- The BG2 band group is PER SHOT (bgCache in src/background.js, exposed as window.__dbg.bgCache):
+  a traverse for the first userData.bg2 group returns the wrong shot's group (its foot track clamps
+  to a constant -0.65 outside its own range). Probe per shot with bgCache.get(SHOT[frame]).
