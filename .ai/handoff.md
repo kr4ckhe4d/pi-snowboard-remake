@@ -1,75 +1,84 @@
 # Handoff
 
-## Current state (session 394 end)
+## Current state (session 395 end)
 
-**T86 is [~] and BOTH s393 open faults are CLOSED and committed (53c1773 + tasks note a23354b).
-src/shots/s14.js carries: the 464 window widened to `f1: 464.01`, and NEW shallow-tail rows for
-465/466/467 (guarded refit, cost 0.0; the other 19 windows byte-identical to out/t86-fit4.log).
-src/effects.js still carries THREE TEMP query flags that must be removed before the final commit:
-nogroove (~line 738), redgroove (~line 761), flatgroove (~line 762). Stills shots/still/0464-0485.jpg
-are FRESH (rendered after the new rows). Baseline check at session start: 69/69
-(out/check-t86-s394-base.log). NO full check has been run since the row change - that is the
-next verification step after the strips.**
+**T86 is [~]. Four of the five remaining order items are DONE and committed (22706e8 + a73ea98):
+the in-between strips, the ONE full check (69/69, exit 0, out/check-t86-s395.log, track line at
+exactly the 4 expected misses f300/f459/f463/f487), the temp-flag removal, and the generator
+overrides. The FIFTH item - the Done-when sheets - is HALF looked at. What is left is only that:
+look at the remaining frames, then tick T86.**
 
-### What was fixed this session (s394), with the proof
+src/shots/s14.js carries the 22 hard single-frame groove windows (464-485; 464 f1 464.01;
+465/466/467 the s394 tail-recession rows). src/effects.js NO LONGER has the temp flags
+(nogroove/redgroove/flatgroove removed this session; pixels proven byte-identical by re-rendering
+471/477/483 against out/t86-pre/ and 7/7 dips probes pass).
 
-1. **f464 zero pixels = seek()'s first-frame clamp, not the scene.** main.js seek() clamps each
-   drawing time into `[shot.from/30 + 1e-4, (shot.to+1)/30 - 1e-4]` ("never across a cut"); on a
-   shot's FIRST frame `t == shot.from/30` exactly, so every drawing sits at frame N+0.003 and a
-   hard `[N,N] +-1e-6` window misses it. Proven: an onBeforeRender hook (await the seek - it is
-   async!) counts 0 calls at f464, 1 at f465-485 on the same mesh; the post-seek state dump reads
-   the HITTING state because the final `applyShot(mod, t)` at exact t runs after the loop and
-   draws nothing. Fix: widen ONLY the 464 window to f1 464.01. The clamp is left alone (it guards
-   every shot; 0.003 frames of camera drift is invisible elsewhere). Verified: redgroove 14 ->
-   10061 red px; where.py dips on target at 464; sheet out/t86-464-fixedband.png looked at.
-2. **f467's lost right end (and f465/f466's) = a receding tail, not occlusion.** Old tails
-   (p[3] 14-20 m deeper than p[2]) made the far quads rasterise edge-on: a tall wedge at the
-   right edge that FILLED the dip detector's window - hence d0.4 at f467 x700 while the pixels
-   WERE there (lilac render RGB 182,172,196 at (700,560-655); raycast through (700,560) hits
-   u 0.79 = far cross-sections; redgroove blob rows 544-661 at x690-710). Fix: tail-recession
-   guard in out/t86-fit4.mjs (recession <= 0.5*lateral + 1.5 m, weight 3, **conditional on frames
-   465/466/467 only** - a global guard fires at other windows' INITS and derails their basins:
-   global run moved F482 to cost 1825, F485 to a swapped left tail; the no-guard run reproduces
-   out/t86-fit4.log exactly = out/t86-fit4-noguard.log; conditional run = out/t86-fit6.log with
-   only 465/466/467 changed). New rows typed in s14.js. Verified: f467 x700 d0.4 -> d9.1 at y638
-   (target 638), 465/466 x700 d8.3/d8.6; dips probes 471/477/483 all pass; sheets
-   out/t86-465667fixed.png and out/t86-467right4x.png looked at - thin lilac line at the
-   reference's height, wedge gone.
+### Done this session (s395), with the proof
 
-### The remaining order for T86 (unchanged shape, s393's list minus the closed faults)
+1. **Strips 465, 466, 467, 468, 470, 472, 473, 475, 478, 480, 482, 485 looked at**
+   (out/t86-sbsNNN.png, `python3 out/t86-sbs.py <frame> <yc>`): the remake's lilac line sits at
+   the reference's height at every probe x (where.py: e.g. 475 rem 380-408 vs ref 384-411), no
+   hooks, no stray bands, the far tails and the W3-style p[0] x -12 rows stay off-screen, and the
+   465/466/467 left ends are clean (the curve starts behind rider+house at screen x ~171).
+2. **S14 far dressing logged as a pre-existing residual, NOT T86's** (decisions s395): at
+   472/480/482/485 the remake shows the 2026 banner + its posts + a wreath + a bauble in frame
+   where the original shows only distant baubles (and at 472 the original's banner silhouette sits
+   higher/smaller at the right edge). keys.json has NO banner box for any S14 frame so nothing
+   gates it; same family as the s381 "S14 tree row denser / tree band at top" residuals. T86's S14
+   thing is the HOUSE only.
+3. **Temp flags removed BEFORE the check** (order deviated from the s394 list on purpose - the
+   flags are query-gated and default off, so the check verifies the committed code): stills 471/
+   477/483 byte-identical to the pre-removal copies; `python3 out/t86-dips.py still 471 477 483`
+   passes all seven probes.
+4. **ONE full check**: out/check-t86-s395.log, all 69 pass, exit 0, track misses exactly f300
+   (b/a 21/6), f459, f463, f487 (the accepted four).
+5. **Generators made faithful** (the hazard was bigger than "T86 rows": a re-run also wiped six
+   post-T49 hand-typed pose shots, seven hand-typed CALM anchors, the hemtrack lean-away 4th
+   column + its comment, and make-t15m's template lacked hiddenShare + the behind-mark handsAt and
+   regenerates S10 chest/hands from the keys frames instead of the jump rows). make-t49-data.mjs
+   now carries T86_POSE (S05/S14/S15) + TYPED_POSE (S01/S04/S06/S07/S10/S12, spliced verbatim from
+   src/pose.js) + TYPED_CALM (169/170/174/192/204/211/358) + hemtrack extras/comment, applied
+   AFTER the keys.json generation; make-t15m-data.mjs carries T86_HANDS (S05/S14/S15) + T86_S10
+   (the CHEST_S10/HANDS_S10 jump variant) and its template now matches the typed file. Both
+   re-runs reproduce src byte-for-byte (md5 stable across t15m -> t49 -> t15m). The riderdata
+   header grew two lines to say so - that comment is the only src diff vs the typed HEAD besides
+   the effects.js flag removal.
+6. **Done-when sheets, half looked at**: compare S05/S07/S09/S14/S15 run (sheets in
+   shots/compare/). LOOKED AT: S05-1 (120/126/134 - rider + snowman where the original has them),
+   S07-1 (186), S07-2 (192/198/204/211 - stocking stands in the original's place at every one),
+   S09-1 (240/249/258/264), S09-2 (272 - bell same place/size), S14-1 (464/471/477/483).
+   House right edge measured remake-vs-original: f467 ~111 vs ~118 (within ~7 px); at f464 the
+   original's edge is hidden behind the rider (rider box x 17-192) while the remake shows it at
+   ~150. **The task's absolute numbers (house 148/140, and the snowman/stocking/bell picture boxes
+   like "525 483 to 879 958 at f120") match NEITHER image in any simple coordinate space - they
+   are the task author's trial-render/prediction numbers in an unknown space. Do NOT chase them;
+   the operational check is original<->remake parity, and the rows were typed as-is per the task's
+   own instruction.**
 
-1. **In-between strips** 465, 468, 470, 472, 473, 475, 478, 480, 482, 485
-   (`python3 out/t86-sbs.py <frame> <yc>` -> out/t86-sbsNNN.png, original top / remake bottom;
-   stills are fresh as of the new rows). Check for hooks or stray bands; the far tails and
-   W3-style p[0] x -12 rows should stay off-screen - verify by eye. The 465/466/467 rows are new:
-   give those three an extra look at the left end too (467's new p[0] is -2.92, the curve now
-   starts at screen x ~171, behind rider+house - confirm nothing pops at x 0-171).
-2. **ONE full `check`** (timeout 300, `node tools/film.mjs check > out/check-t86-s394.log 2>&1`):
-   expect 69/69 with the track line at 4 expected misses (f300, f459, f463, f487). The per-frame
-   windows cut 22 times mid-shot: watch the `stay` gate and the extra-line counts.
-3. **Remove the three temp flags** from src/effects.js (nogroove, redgroove, flatgroove - all
-   query-string gated, default pixels identical without them; re-run the dips replica once after
-   removing: `python3 out/t86-dips.py still 471 477 483`).
-4. **Generator overrides** (HAZARD, open): scripts/make-t49-data.mjs and scripts/make-t15m-data.mjs
-   rewrite src/pose.js / src/riderdata.js from keys.json and would WIPE the T86 rows on a re-run.
-   Add the T86 rows as an explicit override table applied AFTER the keys.json generation, run each,
-   `git diff` must be IDENTICAL to the typed files.
-5. **The Done-when sheets** (tasks.md T86): f120, f123, f126, f129, f134, f186, f189, f200, f211,
-   f240, f250, f252, f264, f268, f272, f464, f467, f469, f477, f484, f492, f494, f496, f498, f503,
-   f509, f514, f519 beside the original (compare/still; f494/f495/f496 one by one); he and the
-   things stand where the original has them; no frame-to-frame jumps; the task's picture boxes
-   (snowman f120/f123/f126, stocking f186/f189/f192/f200/f211 + S09 f240/f246/f250/f252, bell
-   f264/f267/f270/f272, house right edge x 148 at f464 / x 140 at f467). Then tick T86.
+### The remaining order for T86 (the only work left)
 
-### Typed and measured (carry-over, s393 - do NOT re-litigate)
+1. **Single-still stacks for the frames the compare sheets do not sample** (compare sheets sample
+   120/126/134, 170/174/180/186, 192/198/204/211, 240/249/258/264, 272, 464/471/477/483, ...):
+   f123, f129 (S05 snowman), f189 (S07 stocking), f250, f252, f268 (S09 stocking/bell), f469, f484
+   (S14 full frame). Recipe: `node tools/film.mjs still f123 f129 --samples 4` then stack
+   reference/frames/NNN.jpg over shots/still/NNNN.jpg with PIL (copy the out/t86-sbs.py pattern
+   with a taller crop, or full frame side by side).
+2. **S15**: look at shots/compare/S15-1..3.jpg (already on disk from this session's compare run)
+   for 492/498/503/509/514/519, then single-still stacks for f494, f495, f496 ONE BY ONE (the
+   left-swing + jump approach; the task insists on these three individually) - `still f494 f495
+   f496 --samples 4` first.
+3. **No frame-to-frame jumps**: the check's steady/stay/ground gates pass at 69/69; the f494/495/
+   496 singles are the visual half for the S15 swing.
+4. **Then tick T86** in .ai/tasks.md ([x]) and write the handoff for the next session (T89/T87/T88
+   or T22 per tasks.md order).
 
-src/shots/s14.js `fx.groove.abs` = 22 hard single-frame windows (464-485; 464 now f1 464.01;
-465/466/467 new rows), each `{ xf: 0, w: 1.6, op: 1.0, lilac: true, p: [...] }` from
-out/t86-fit4.mjs (log out/t86-fit6.log) against the reference line measured by out/t86-line.py +
-the task's picture points + the check's track probes at weight 4. Costs 0-107 (worst +-7 px at
-477 x400). 486/487 get no window (the reference's line is gone; f487's gate probe an accepted
-miss). The hard-window env in effects.js has the +-1e-6 epsilon (N/30*30 lands on N+4e-14 for
-some N).
+### Typed and measured (carry-over, s393/s394 - do NOT re-litigate)
+
+src/shots/s14.js `fx.groove.abs` = 22 hard single-frame windows (464-485), each
+`{ xf: 0, w: 1.6, op: 1.0, lilac: true, p: [...] }` from out/t86-fit4.mjs (log out/t86-fit6.log)
+against the reference line measured by out/t86-line.py + the task's picture points + the check's
+track probes at weight 4. Costs 0-107 (worst +-7 px at 477 x400). 486/487 get no window. The
+hard-window env in effects.js has the +-1e-6 epsilon.
 
 ## T84 residual (accepted, not a task)
 
@@ -82,13 +91,12 @@ not "fix" them by shrinking the side chains.
 
 ## Still open
 
-- **T86** (this session's [~]): the strips, ONE full check, the flag removal, the generator
-  overrides, the Done-when sheets (order above).
-- **T89** (outside task, commit c0e459e): the hills, the far edge of the snow and the feet of
-  the trees, scenes 3 to 15. NOT started. The S14 groove finding and T89's "far edge of the
-  snow" are the same family of terrain features our flat ground lacks.
-- **T87**: the 2027 gate as cloth round two posts (flat board + 8 studs today), S15 cloud and
-  far crimson domes, lens .007 - full recipe in tasks.md (commit b27a1fc). Long task.
+- **T86** (this session's [~]): only the remaining Done-when sheets above, then tick.
+- **T89** (outside task, commit c0e459e): the hills, the far edge of the snow and the feet of the
+  trees, scenes 3 to 15. NOT started. The S14 groove finding and T89's "far edge of the snow" are
+  the same family of terrain features our flat ground lacks.
+- **T87**: the 2027 gate as cloth round two posts (flat board + 8 studs today), S15 cloud and far
+  crimson domes, lens .007 - full recipe in tasks.md (commit b27a1fc). Long task.
 - **T88**: the nine-colour-per-frame sky (tasks.md). NOT started.
 - **T83**: the hard mauve rectangle on the snow at (45-85, 762-777) in S13 f455-463; PRE-EXISTING.
 - **T85**: the ground/track field-ndc question (gcoord A/B) and the ring-vs-ground field-factor
@@ -99,13 +107,21 @@ not "fix" them by shrinking the side chains.
 
 ## Carry-forward gotchas (still apply)
 
+- **s395: the task's picture-box numbers (snowman/stocking/bell boxes) and the house edge 148/140
+  match NEITHER the original nor the remake in any simple coordinate space - use original<->
+  remake parity as the operational check; do not chase the absolute numbers.**
+- **s395: compare sheets sample a SUBSET of each shot's frames; a Done-when frame that is not on
+  a sheet needs a single-still stack (`still fN --samples 4` + PIL stack against
+  reference/frames/NNN.jpg).**
+- **s395: the generators now carry override tables (T86_POSE/TYPED_POSE/TYPED_CALM in make-t49,
+  T86_HANDS/T86_S10 in make-t15m). Any NEW hand-typed row in src/pose.js / src/riderdata.js must
+  also go into the matching override table or a re-run wipes it.**
 - **s394: seek() clamps a shot's FIRST frame's drawing to shot.from/30 + 1e-4 s (= frame N+0.003):
   any hard [N,N] window at a shot's first frame must be widened (464 uses f1 464.01) or it
-  silently misses. Proven with an onBeforeRender hook - and seek() IS async: await it inside eval
-  or the hook reads 0.**
+  silently misses. seek() IS async: await it inside eval or an onBeforeRender hook reads 0.**
 - **s394: a dip detector whose search window is FILLED by a wide band reads d~0 while the pixels
-  are there - judge absence by RGB, not by the dip depth alone. A curve tail that RECEDES from
-  the camera rasterises its far quads edge-on as a tall wedge at the picture edge; keep tail
+  are there - judge absence by RGB, not by the dip depth alone. A curve tail that RECEDES from the
+  camera rasterises its far quads edge-on as a tall wedge at the picture edge; keep tail
   recession <= 0.5*lateral + 1.5 m (guard in out/t86-fit4.mjs, conditional on 465/466/467 -
   globalising it derails other windows' LM basins).**
 - **s393: N/30*30 lands on N or N+4e-14 depending on N - any hard [N,N] window needs the +-1e-6
@@ -123,29 +139,25 @@ not "fix" them by shrinking the side chains.
   ~6 px lens disc turns a narrow core into a ~2 L smear. NO tail fade on trackTexLilac.**
 - **s392: out/t86-fit4.mjs (per-frame) supersedes fit3.mjs (seven windows); both import the real
   camera and use LM with numeric Jacobian, probes w4, guards monotone-x, z > -12, W6 straightness.
-  Extend INITS when a window lands in a bad basin. My first t86-proj.mjs had a Catmull-Rom sign
-  typo (- p3 instead of + p3) that produced nonsense projections - the renderer/fit3/fit4 share
-  the correct `+ p3[0]) * u3`.**
+  Extend INITS when a window lands in a bad basin. The renderer/fit3/fit4 share the correct
+  `+ p3[0]) * u3`.**
 - **s391/s390: trackLinear returns 1 OUTSIDE its key range - every scale track must span the whole
   shot. The check `track` gate measures a Lab-L dip at 22 fixed probes, misses <= 8; baseline 6,
-  s393/s394 expect 4. The `pose` gate reads keys.json `pose` DIRECTLY and passes with 3 misses
+  s393-s395 expect 4. The `pose` gate reads keys.json `pose` DIRECTLY and passes with 3 misses
   (S05 126/134, S15 513), cap 6 - do not chase them. The `extra` line counts a rendered box
   >=1% of the screen where keys.json has no box; the house sliver at S14 f464 spends 1 of 2.**
-- **s390: scripts/make-t49-data.mjs / make-t15m-data.mjs REGENERATE src/pose.js / src/riderdata.js
-  from keys.json - they wipe hand-typed rows; carry the T86 rows as overrides in them (NOT DONE).**
 - **s389: thingH values measured (gift .7363, snowman 1.2335, bauble .8817, stocking .7852, bell
   .8432, wreath 1.0693, beanie .8377, house .7987); the sink block preserves the visible height,
   so scale = H/thingH is exact.**
 - **s388: judge a foot/skirt look with MEASURED heights, not eyes at 3x; out/t72/crop2.py (4x
   side-by-side) and stacked sheets are the judging tools. Attribute a blob with a temporary CODE
-  gate + raycast before resizing anything. out/t84-sits.js prints the sits ratio AND the mesh
-  owning the lowest vertex at 450/454/455/459 in one eval.**
+  gate + raycast before resizing anything.**
 - **s387: a task whose work is DONE and committed but whose box is `[ ]` is still "the first [ ]
   task" - verify its Done-when on CURRENT code and tick it; do not invent new work for it.**
 - **s386: before bisecting a shader gate with markers, MEASURE its input in JS first.
   out/t47-sim/sim.mjs runs the real scene.js OBC + the ring wrapper against the real r187 chunks
-  with a canvas stub - use it to verify any OBC string patch without Chrome. A flat skirt decal
-  gated on at a grazing camera reads as a white wing; gate bands must be checked at EVERY frame.**
+  with a canvas stub. A flat skirt decal gated on at a grazing camera reads as a white wing; gate
+  bands must be checked at EVERY frame.**
 - **s385: r187's color_fragment chunk resolves AFTER onBeforeCompile - patch the `#include
   <color_fragment>` NAME with the body expanded; two materials with identical parameters share
   one program. To prove a fragment patch reaches the draw, mix to vec3(3,0,0) and scan the still;
@@ -160,8 +172,8 @@ not "fix" them by shrinking the side chains.
   for the gate, use the probe only for RELATIVE deltas.**
 - **s381: a pose/occlusion flag read on a compare sheet (0.625 scale) can be false - verify on a
   full-res still or an eval projection.**
-- **s380: the gold env mirror patches r187 by replacing the exact fragment string in
-  meshphysical; a raw texture2D() on an SRGB-tagged CanvasTexture is hardware-decoded.**
+- **s380: the gold env mirror patches r187 by replacing the exact fragment string in meshphysical;
+  a raw texture2D() on an SRGB-tagged CanvasTexture is hardware-decoded.**
 - **s379: the remake's clouds read sparser than the original's - the spray gate's budget owns it.
   Attribute a suspicious blob with a temporary CODE edit + `still`, never an in-page toggle.**
 - **s378: THREE.MultiplyBlending requires material.premultipliedAlpha = true in r187. A strip's 73
@@ -228,24 +240,21 @@ not "fix" them by shrinking the side chains.
   local median): the quick "is the line there and how strong" check. WIN tables per frame.
   WARNING (s394): d~0 can mean the window is FILLED by a wide band, not absence - check RGB.
 - **out/t86-fit4.mjs + logs** - the per-frame LM fitter (22 windows, targets as typed in s14.js,
-  tail-recession guard conditional on 465/466/467). out/t86-fit4.log = the s393 rows (reproduced
-  exactly by out/t86-fit4-noguard.log), out/t86-fit5.log = the accidental GLOBAL guard,
-  out/t86-fit6.log = the conditional-guard rows now typed. out/t86-fit3.mjs = the old seven-window
-  fitter.
+  tail-recession guard conditional on 465/466/467). out/t86-fit4.log = the s393 rows,
+  out/t86-fit6.log = the conditional-guard rows now typed.
 - **out/t86-sbs.py** - stacked strip: `python3 out/t86-sbs.py <frame> <yc>` -> out/t86-sbsNNN.png
   (original top / remake bottom, crop yc+-70). RE-RENDER THE STILLS FIRST (s377).
 - **out/t86-proj.mjs** - projects a window's ribbon locus through the real camera per frame.
-  out/t86-groove.mjs - the s391 back-projection proof.
-- **out/t86-464-fixedband.jpg/.png, out/t86-465667fixed.png, out/t86-467right4x.png,
-  out/t86-467red.png, out/t86-refstack464.png** - the s394/s393 bisect and verification sheets.
-- **out/t84-sits.js**, **out/t84-ray.js**, **out/t84-ray454.js**, **out/t72/crop2.py** (4x
-  side-by-side), **out/t79/cmp79.py**, **out/t79/lab.py**, **out/t78/cropsnow.py**,
-  **out/t47-sim/sim.mjs + loader.mjs** - as in earlier handoffs.
+- **out/t86-pre/** - the pre-flag-removal stills 471/477/483 (pixel-identity proof).
+- **out/t86-gen-before.txt** - md5s of the four generated src files used to prove generator
+  stability.
+- **out/t84-sits.js**, **out/t84-ray.js**, **out/t72/crop2.py** (4x side-by-side),
+  **out/t79/cmp79.py**, **out/t79/lab.py**, **out/t78/cropsnow.py**, **out/t47-sim/sim.mjs** - as
+  in earlier handoffs.
 - Probe recipe: `node tools/film.mjs eval "<js>" --t T` (t is SECONDS at FPS=30; the js must be
   ONE word; window.__dbg = { decorCache, bgCache, scene, camera, THREE, film } after main.js
   ~2487; window.__fx = the effects handle, group.children = spray/.../gmesh/abs0/abs1/glint).
-  seek() is ASYNC - await it inside eval before reading post-draw state. Walk `F.objects.house`
-  parents for the scene; `await import("three")` for classes.
+  seek() is ASYNC - await it inside eval before reading post-draw state.
 - `still fN --samples N` (check uses 4), `compare Sxx`, `object <name>`, `check` ~2 min timeout
   300, write out/check-*.log. Reference crops: reference/frames/NNN.jpg (THREE digits).
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
@@ -256,9 +265,13 @@ not "fix" them by shrinking the side chains.
 
 ## Residuals accepted, not tasks
 
-- s394: f464/f465/f466/f467 lines read a shade WIDER/softler than the reference's thin streak
-  (the settled w 1.6 + wide lilac core of s392); f467's curve now starts at screen x ~171
-  (behind rider+house) instead of running under them.
+- s395: S14 far dressing at 472/480/482/485 (2026 banner + posts + wreath + bauble in frame where
+  the original shows only distant baubles; the original's 472 banner silhouette sits higher and
+  smaller at the right edge); the task's absolute picture-box/house-edge numbers match neither
+  image (coordinate-space ambiguity); S07 204/211 rider reads a shade larger/closer than the
+  original's (pose-gate family, not T86).
+- s394: f464-f467 lines read a shade WIDER/softler than the reference's thin streak (the settled
+  w 1.6 + wide lilac core of s392); f467's curve starts at screen x ~171 (behind rider+house).
 - s393: fit residuals up to 7 px at non-probe targets (477 x400 -7, 482 x700 +-5, 475 +-2);
   the 485 line is weak by design (the reference's own dip there is s6.5 and absent at x60).
 - s392/s391/s390: left-edge task points (f469 x20, f473 x20, f475 x20, f478/480/482 x0) and

@@ -4183,6 +4183,21 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   overrides, the Done-when sheets. NOTE shots/still/0464.jpg and 0477.jpg on disk are RED bisect
   renders - re-render before judging. Temp nogroove/redgroove query flags live in src/effects.js
   (remove before the final commit).
+  NOTE session 395 PARTIAL - in-between strips 465-485 all looked at (line at the reference's
+  height, no hooks/stray bands, 465/466/467 left ends clean behind rider+house; the S14 far
+  dressing - 2026 banner + posts + wreath + bauble at 472/480/482/485 - logged as the pre-existing
+  layout residual, decisions s395); the three temp groove flags REMOVED from src/effects.js with
+  byte-identical stills and 7/7 dips probes after; ONE full check 69/69 exit 0 with exactly the 4
+  expected track misses (out/check-t86-s395.log); generators made faithful (override tables
+  T86_POSE/TYPED_POSE/TYPED_CALM + hemtrack extras in make-t49, T86_HANDS/T86_S10 in make-t15m;
+  md5-stable across t15m->t49->t15m). DONE-WHEN SHEETS half-looked: S05 120/126/134, S07 186/192/
+  198/204/211, S09 240/249/258/264/272, S14 464/471/477/483 compared and stand where the original
+  has them; house right edge remake-vs-original within ~7 px at f467 (111 vs 118) and the f464
+  edge hidden behind the rider in the original (remake ~150); the task's absolute 148/140 and its
+  picture-box numbers match NEITHER image - coordinate-space ambiguity in the task text, rows
+  typed as-is per instruction. LEFT: the unsampled frames f123 f129 f189 f250 f252 f268 f469 f484
+  and all of S15 (492-519 incl. f494/f495/f496 one by one) on single-still stacks or the S15
+  compare sheets, then tick.
   NOTE session 394 PARTIAL - the two open s393 faults are CLOSED and committed (53c1773):
   f464's zero pixels was seek()'s first-frame clamp (the drawing sits at tf = 464.003, outside
   the [464,464] window - window widened to f1 464.01); f467's lost right end (and f465/f466's)
