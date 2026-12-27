@@ -4072,6 +4072,93 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   door at f444 is the house ct spot's angular lens where the skirt and wall clip it - its LEVEL
   matches the reference step (143 vs 140) and fading it moved the pixel away from the reference
   (158), so it stays: accepted shape residual. The corner cotton lumps are T84.
+- [ ] **T86 His pose in scenes 5, 14 and 15 and the things' places in scenes 5, 7, 9 and 14, frame by frame.** (added from outside the loop by Claude, 27 December; every number here was measured in enlarged frames of the original and tried out, all 69 checks pass with them. Words and numbers only: the code is yours. Do this task before T22.)
+  The key frames alone hid these faults: between them he turned, swung or slid somewhere else than in the original. Type the rows as they are, do not smooth or optimise them.
+  **1. Pose rows** (src/pose.js, the columns you know: frame, head x, head y, head scale, board x, board y, board scale, turn, slope along the board, tilt across it). They REPLACE the present rows of these three scenes.
+    Scene 5, POSE_S05 (now he rides towards us and swings to the right, on a board that shows its deck; use for the deck of scene 5 the picture with the dashes, the same as in the scenes that already have it):
+      120 370 596 1046 331 1197 1000 300 -6.2 -15
+      126 366 612 1060 508 1308 1090 308.5 -6 -6.3
+      129 362 604 1060 605 1270 1130 308 -6 11.5
+      134 354 597 1060 668 1226 1120 306 -6.2 18
+    Scene 14, POSE_S14 (the first seven frames differ: he comes from the far left, beside the house):
+      464 90 524 343 103.2 727.9 303.1 323.4 -7.7 -25.5
+      466 90 524 343 103.2 727.9 303.1 323.4 -7.7 -25.5
+      467 152 517 346 162.3 734.7 335 321.3 -8.3 -20.7
+      468 227 514 357 245 745 388 315 -9.2 -6
+      469 249 517 357 272 752 400 312 -9.8 -1
+      470 260 521 359 295.3 760.6 409.1 309.3 -10.1 3.5
+      471 262 522 359 295.3 760.6 409.1 309.3 -10.1 3.5
+      477 250 537 342 322.4 743.3 391.1 309.3 -17.7 34.4
+      483 362 569 400 498.5 769.3 438.7 321.1 -13 47.1
+      487 468 547 408 607.5 792.4 417.9 318.9 -8.6 34.2
+    Scene 15, POSE_S15 (at frames 493 to 497 he swings FAR to the left before he comes under the gate, then jumps):
+      488 576 538 344 655.4 782.3 359.2 245 -2.1 30
+      492 504 564 341 570.1 794 354.5 204.9 -3.8 30.8
+      493 131 573 342 180 813 370 207 -6 28
+      494 66 578 343 114 818 378 213 -6.5 22
+      495 43 577 344 74 823 384 221 -6.5 14
+      496 43 577 344 74 823 384 221 -6.5 14
+      497 137 575 346 176 833 408 250 -6.5 3
+      498 272 571 387 337.2 896.4 434.5 271.8 -0.7 -0.3
+      501 264 606 483 352.9 932 521.1 273.6 -7.9 1.7
+      503 328 553 480 362 866 484 302 -4 -5
+      504 332 532 478 363.3 849.3 469.9 310.3 -2 -8.4
+      507 369 504 489 422.4 835.3 483.4 325.6 1.5 -15
+      508 452 467 504 500 823 486 338 7 -17.5
+      509 486 457 513 520 824 487 341.5 8.5 -18
+      510 516 452 522 537.2 825 486.9 343.2 9 -18
+      512 602 436 540 606 828 505 343.2 9 -18
+      514 744 414 610 743 867 570 343.2 3 -16
+      516 836 400 655 830 900 610 343.2 0 -12
+      517 928 392 670 917 930 625 343.2 0 -11
+      518 1065 386 685 1050 950 640 343.2 0 -10
+      519 1200 380 700 1180 960 650 343.2 0 -10
+      525 1500 380 720 1470 980 670 343.2 2.1 -8
+  **2. Hand rows** (src/riderdata.js: frame | left hand x y | right hand x y | head centre x y | head width; "none" = not seen). They REPLACE the present rows.
+    HANDS_S05:
+      120 | 121 727 | 629 931 | 370.5 602 | 437
+      123 | 130 790 | 735 905 | 368 612 | 438
+      126 | 150 846 | 800 883 | 366.5 623 | 439
+      129 | 180 850 | 844 813 | 362 619 | 444
+      134 | 215 853 | 843 729 | 354.5 611.5 | 451
+    HANDS_S14:
+      464 | none | 182 606 | 90.5 526 | 153
+      466 | none | 182 606 | 90.5 526 | 153
+      467 | 64 602 | 240 596 | 152 519 | 154
+      468 | 130 612 | 322 608 | 227 516 | 159
+      469 | 156 616 | 345 610 | 249 519 | 159
+      471 | 178 610 | 371 610 | 261 524 | 160
+      477 | 191 602 | 354 618 | 249.5 541 | 151
+      483 | 313 650 | 514 628 | 361.5 574 | 173
+      487 | 407 656 | 612 582 | 469 550 | 172
+    HANDS_S15:
+      488 | 555 636 | 641 581 | 575 541.5 | 146
+      492 | 483 653 | 524 610 | 505 565 | 148
+      493 | none | 150 627 | 131 574 | 149
+      494 | none | 86 631 | 66 579 | 149
+      495 | none | 62 628 | 43 578 | 149
+      496 | none | 62 628 | 43 578 | 149
+      497 | 114 660 | 158 633 | 137 576 | 150
+      498 | 247 681 | 351 668 | 271 571.5 | 170
+      501 | none | 402 725 | 263 609.5 | 204
+      502 | 207 676 | 424 684 | 290 588 | 200
+      503 | 211 606 | 413 590 | 329 554 | 194
+      504 | 226 590 | 406 572 | 331 530 | 191
+      507 | 260 559 | 432 556 | 368 499.5 | 204
+      508 | 320 525 | 585 514 | 455 466 | 207
+      509 | 352 514 | 648 517 | 487 456 | 212
+      510 | 393 519 | 685 519 | 519.5 447.5 | 219
+      513 | 522 490 | 892 470 | 686 416 | 244
+      516 | 665 494 | 1010 470 | 844 408 | 268
+  **3. Things** (frame: world x, world z, and how HIGH the thing stands above the snow in world units; choose the scale of your own model so that it is that high; go straight from row to row).
+    Scene 5, the snowman behind him (he passes it, it leaves to the left): 120: 0.84 -5.86 1.15 | 121: 0.54 -6.21 1.15 | 123: -0.25 -7.11 1.15 | 126: -0.96 -8.36 1.15 | 128: -1.86 -9.11 1.15 | 130: -2.91 -9.80 1.15 | 134: -4.50 -10.50 1.15. In the picture it must fill 525 483 to 879 958 at f120, 134 507 to 416 898 at f123 and -35 524 to 201 855 at f126.
+    Scene 7, the stocking: 184: -0.96 -4.12 0.95 | 186: -0.42 -4.36 0.88 | 187: -0.10 -5.01 0.84 | 188: 0.01 -5.16 0.80 | 189: 0.10 -5.27 0.79 | 191: 0.24 -5.41 0.75 | 192: 0.34 -5.73 0.74 | 194: 0.36 -5.79 0.73 | 198: 0.33 -5.76 0.72 | 200: 0.34 -5.96 0.71 | 204: 0.32 -6.18 0.71 | 209: 0.27 -6.37 0.69 | 211: 0.23 -6.31 0.68. In the picture (left top right bottom): f186 . 527 397 965, f189 178 545 565 872, f192 284 550 622 820, f200 345 544 623 768, f211 321 538 572 741.
+    Scene 9, the stocking: 240: 0.01 -0.24 0.76 | 246: 0.09 -0.39 0.76 | 248: -0.09 -0.47 0.76 | 250: -0.60 -0.95 0.76 | 251: -0.62 -0.98 0.76 | 252: -0.88 -1.27 0.76 | 253: -1.20 -1.52 0.76 | 254: -1.85 -1.69 0.76; gone from f255.5 on. In the picture: f240 302 575 429 686, f246 274 563 399 672, f250 145 544 279 653, f252 99 538 222 646.
+    Scene 9, the bell that comes in from the right at the end (not in the picture before f262.5): 263: 4.10 1.50 .96 | 264: 3.51 1.28 0.99 | 265: 2.97 1.07 1.04 | 266: 2.94 0.89 1.07 | 267: 2.89 0.48 1.10 | 268: 2.72 0.14 1.13 | 269: 2.52 -0.25 1.15 | 270: 2.19 -0.53 1.18 | 271: 2.19 -0.76 1.24 | 272: 2.21 -1.30 1.30. In the picture: f264 675 553 . 753, f267 511 547 678 751, f270 367 545 525 750, f272 353 544 511 746.
+    Scene 9, the far snowman: 250: 6.29 -19.76 1.45 | 252: 5.35 -18.56 1.42 | 254: 3.08 -19.69 1.43 | 256: 0.43 -19.18 1.43 | 258: -2.81 -20.04 1.43 | 260: -6.20 -20.90 1.38, seen from f249.5 to f260.5. The far gift: 254: 12.36 -32.52 1.30 | 256: 8.27 -34.52 1.31 | 258: 3.60 -37.12 1.31 | 260: -4.60 -39.92 1.45 | 262: -13.00 -42.00 1.49, seen from f253.5 to f262.5. The bauble: 256: 8.00 -7.00 .97 | 258: 4.72 -8.70 1.07 | 260: 1.63 -10.60 1.19 | 262: 0.84 -12.23 1.29 | 264: -1.73 -13.66 1.31 | 266: -4.60 -15.20 1.27, seen from f255.5 to f266.5.
+    Scene 14, the house he has just passed: 464: -4.60 -14.00 1.00 | 466: -4.60 -14.00 1.00 | 467: -3.50 -15.00 0.87 | 468: -4.04 -17.00 0.87 | 469: -7.57 -17.50 0.87, then away to the left (471: -14.00 -17.00). In the picture its right edge is at x 148 at f464 and at x 140 at f467.
+  **4. The far track in scene 14.** The original shows ONE thin, soft, greyish-lilac line, not two dark blue ones. It goes through these points of the picture (x,y): f464 170,656 400,652 700,649 | f467 230,644 400,641 700,638 | f469 20,588 370,584 700,587 | f472 20,530 360,528 700,535 | f473 20,457 400,466 700,478 | f475 20,380 400,398 700,413 | f477 0,341 400,363 700,377 | f478 0,278 400,301 700,313 | f480 0,275 400,286 700,286 | f482 0,291 400,293 700,268 | f484 0,406 300,393 415,384. Its strength is about half of the present lines.
+  Done when: sheets of f120, f123, f126, f129, f134, f186, f189, f200, f211, f240, f250, f252, f264, f268, f272, f464, f467, f469, f477, f484, f492, f494, f496, f498, f503, f509, f514 and f519 lie beside the original and he and the things stand where the original has them, also in the frames between them (look at f494, f495 and f496 one by one); he never jumps from one frame to the next; `check` passes everything it passed before.
 - [ ] **T22 Final review.** README.md, credits, `render --samples 48 --side` from the last commit, every acceptance
   check of project.md, all shots and models looked at once more, each element of the table mapped to a frame that
   shows it in the handoff.
