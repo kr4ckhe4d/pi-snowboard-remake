@@ -8362,3 +8362,29 @@ original's sun-lit ball, colour gate 7.1 passes.
   (out/check-t92b-s431-base.log); only internals of PASS lines moved (cloth boots #404575 ->
   #3e4475, snow x1.34 -> x1.36, streaks S02 0.81 -> 0.84, touch f32 4 -> 6 - all from the oval
   removal / band, every line still inside its limit).
+
+## s434 (T95c debug round, partial)
+
+- padBand's section point used shortArc's unitless px without * hw: every strap pad was a 0.74-wide
+  slab (the rightside gate's "board BufferGeometry 0.742 x 0.025/0.020 x 0.024 #85889a" x8, and the
+  place/size regression). Fixed with px*hw; the section also ran the wrong way round (v=-0.067,
+  measured with out/t95c-padprobe.mjs) -> reversed; tubeRings gained a `closed` flag so the pad's
+  oval section has no seam slit (boot lofts keep the open strip, byte-identical).
+- The old trouser lathes (rider.legs.legL/R) stayed visible at tf>=50 while bridgeLegs stopped
+  being called: they sat in their build pose in front of the boots (the cream mass at f84) and
+  inflated every body box. Now hidden in BOTH windows (legs2 wears tf<50, legs3 tf>=50).
+- The leg tube's open rim + ball at the spec's aim height sat half a ball ABOVE the collar top
+  (measured f84: aim .1486 vs collar .1248; f396: .168 vs .147) -> the cream mass. The rim and ball
+  now sink into the boot (S = min(.06, max(.02, L*.75))); the visible trouser ends at the collar
+  like the reference. Cost: the feet gate lost the trouser band between collar and aim (see next).
+- soleDarkMat had no noCut/fillT: the shade fill's cut erased the brown-black albedo (darker than
+  the fill) and left the warm fill alone -> the sole read as a brown slab. Now noCut + fillT 0.
+- The ankle pad's ring at the spec's height .082 is inside the shoe's loft (only a dot showed at
+  f396); it now rides the shaft group at local y .088 (the collar cuff of the reference), and its
+  end balls were replaced by a section taper over the arc ends (the balls stood out of the shoe's
+  side as white knobs at f507).
+- OPEN: the feet gate fails at 19 of 88 key frames (base 7). The 12 marginal ones (trousers 0.06-
+  0.12 against the wanted 0.12) and 211/315 all have tiny leg lengths (probe: L 0.027-0.126 at
+  f78/211/315) where the tube is a spike and the old lathes were puffy stubs; 339/426/435/444/516
+  also failed at base. Next session: make short-L legs puffy stubs (widthF floor and/or a stub
+  ball), re-run check until feet >= 81/88.

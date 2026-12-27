@@ -1979,7 +1979,10 @@ function applyShot(mod, t) {
     rider.legs2.R.visible = j2on;
     rider.legs3.L.visible = !j2on;
     rider.legs3.R.visible = !j2on;
-    for (const o of [rider.legs.legL, rider.legs.legR]) o.visible = !j2on;
+    // T95c: the old lathes are hidden in BOTH windows - legs2 wears the close-ups (tf < 50) and
+    // bridgeLegs3's tubes the rest; left visible they sat in their build pose in front of the
+    // boots (the cream mass at f84) and inflated every measured body box
+    for (const o of [rider.legs.legL, rider.legs.legR]) o.visible = false;
     rider.seat.visible = !j2on;
     rider.seat2[0].visible = s1;
     rider.seat2[1].visible = j2on && !s1;

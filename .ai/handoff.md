@@ -1,93 +1,95 @@
 # Handoff
 
-## Current state (session 433 end)
+## Current state (session 434 end)
 
-**T95c is [~] PARTIAL.** All five items of the task are CODED (commits db03413 + 81c0dec), the page
-loads with no console errors (eval at t3.0), four stills were rendered (f84/f142/f396/f507, 12
-samples) - but NOTHING is verified yet: `check` has NOT been re-run since the change (the session-start
-base is 69/69, out/check-t95c-base.log), and the one look I took (out/t95c/new-0084-legs.jpg, the
-f84 hem-to-board crop) shows two faults: the trouser tube + its lower ball droop IN FRONT of the
-boots (a cream mass over the instep instead of the leg entering the collar), and the boots read as
-flat slabs. The strap pads, the white toe and the ankle pad were not readable at that crop.
-
-What is coded (all in the model of frames 50 to 525 only; frames 0-49 untouched):
+**T95c is [~] PARTIAL.** The s433 code plus this session's debug round is IN the tree and `check`
+runs **68/69** (out/check-t95c-s434.log): only **feet** fails (19 of 88 key frames, base 7). The
+three s433 fails (place, size, rightside) are FIXED and pass again. What this session changed
+(all in the model of frames 50 to 525 only; frames 0-49 untouched):
 
 - **src/models/capybara.js**
-  - `soleDarkMat` = mat("#241a1a", 0.9) (was #1b1c22). Its per-frame x .35 in S13/S15 lives in
-    main.js applyRiderT74 off `userData.t74.color` (saved at init after shadefill).
-  - `padBand(z0, tA, tB)` replaces `strapBand`: an elliptical section (half width .0122 across the
-    boot, .007 proud, inner half hidden inside) swept over the arc [tA,tB]x pi, 24 steps x 10
-    round, ends rounding over 34 % (ss01 taper), material strapMat. Two straps at z .052 and .084,
-    each TWO pads (arcs .215-.488 and .512-.785); no buckles.
-  - Shaft and collar: CylinderGeometry(.068,.072,.088,48) and TorusGeometry(.062,.013,12,48), both
-    in `shortUpMat` (the shoe's blue + cloth + per-shot T74 factors now ride them too).
-  - `gCap` (white toe) rebuilt: a chain from z .010 (interpolated hw) round the tip (0,.1385) and
-    back down the left side; plan normals away from (0,.02); top edge yTop(z) = min(.034,
-    .014+.046*(z/.136)^1.5); five height rows f = 0/.35/.75/.93/1 with plan offsets .0035/.0052/
-    .0056/.0036/-.002; one `tubeRings` strip, outward winding (rows ascending y, chain right->tip->
-    left gives (a,c,b) outward - same as the boot lofts).
-  - `gPad` (white ankle pad): custom sweep, ring radius .0710, tube .0165, arc 2.1 rad centred on
-    +z (phi from -1.05 to +1.05 measured from +z), 24x12, round ends = two spheres r .0165 at the
-    arc ends, in a group tilted rotation.x = .12 at (0, .082, -.036); material capMat.
-  - `bgOuter.userData.variants` gains `pad: collect(gPad)`; `setBootStyle(rider, tall, cap, pipe,
-    ankle)` writes the pad flags too.
-  - `legs3`: per side a holder group (child of body, hidden by default) with a 44-row x 48-round
-    BufferGeometry tube in `pantsMat` (frustumCulled = false - positions are rewritten per frame)
-    plus a SphereGeometry(.0575, 36, 24) ball. `body.userData.legs` now ends with legs3.L, legs3.R
-    (the FEET gate reads that list). makeCapybara returns `legs3`.
-  - `bridgeLegs3(rider, useBase, lean, thick, shaftK)` (exported, after bridgeLegs): hips at
-    +-0.046 along the boot line, height hy = HIP_Y + s*(-0.013 + 0.03*leanU/w) (s, w = torso
-    scale; leanU = root.userData.lean) - the jacket's own frame at .212 with the shear's lift;
-    aim = boot.localToWorld(0, .168 - .046*lean - .088*(1-shaftK), -0.004); the tube is rebuilt at
-    the TRUE length L (rows d = L*i/43 from the lower end, y = d - L, radius leg3R(min(d,.480)) x
-    widthF, the last .050 closing sqrt(1-u^2) from leg3R(capStart)); widthF = (.88 + .12*ss01((
-    stretch-.30)/.35)) * thick with stretch = max(.12, L/LEG_LEN); ball at (0,-L,0); no tuck, no
-    length cap; the seat scale is written from meanSy as before; ud.tuck = 0. LEG3_CURVE =
-    smoothCurve(LEG3_PTS, 97, 0, 0.480) over the task's (d, r) table; leg3R interpolates it.
+  - `padBand`: the section point was `px + nx*cn` with shortArc's UNITLESS px - every strap pad was
+    a 0.74-wide slab (the rightside gate's eight "board BufferGeometry 0.742 x 0.025/0.020 x
+    0.024 #85889a", and the place/size regression: the slabs inflated every body box). Now
+    `px * hw`; the section also ran the wrong way round (signed volume -0.067, measured with
+    out/t95c-padprobe.mjs) so `ph = (1 - j/10) * 2pi`; `tubeRings(rings, m, closed)` gained a
+    third flag - padBands pass `true` so the oval section has no seam slit; boot lofts keep the
+    open strip and are byte-identical.
+  - `soleDarkMat`: added `userData.noCut = true; userData.fillT = 0` - the shade fill's albedo cut
+    erased the brown-black (darker than the fill) and left the warm fill alone: the sole read as a
+    brown slab. applyRiderT74's x.35 in S13/S15 still works off the saved base.
+  - `bridgeLegs3`: the tube's open rim + ball at the spec's aim height sat half a ball ABOVE the
+    collar top (measured f84: ball .1486 vs collar .1248; f396: .168 vs .147) = the cream mass on
+    the instep. Now `L2 = L - min(0.06, max(0.02, L*0.75))`, rows/cap/ball all use L2 (hip cap
+    window `capW = min(0.05, L2*0.5)` so short legs do not spike to zero). The aim formula, the
+    stretch and widthF still use the spec's L.
+  - the ankle pad `gPad`: was a static group under `bs` at y .082 - inside the shoe's loft (only a
+    dot showed at f396). Now parented to `bgOuter.userData.shaft` (the shaft group) with the tilt
+    at local y .088: it rides the shaft (collar cuff at shaftK 1/.78, sunk into the shoe at .55
+    instead of floating). Its two round end BALLS were replaced by a section taper over the first
+    and last quarter of the arc (`taper = ss01(min(u,1-u)/0.25)`, floor 0.02) - the balls stood out
+    of the shoe's side as white knobs at f507. NOT yet re-rendered since this edit.
 - **src/main.js**
-  - imports bridgeLegs3. `t74ShaftK`: .55 in 346-360 and 418-454, 1 in 361-413, .78 otherwise.
-  - `T74_BOOT_F.S13` = [1.15, 1.10, 0.70] (was .70,.85,1.0).
-  - `t74LineOn(id, tf)` replaces the T74_LINE set: S03/S08/S09/S14 true; S10 except 330-345; S12
-    before 418; S15 up to 508; else false (factor 0.06 as before). `t95cCapOn(tf)`: 340-343,
-    346-348, 418-454, 464-508. `t95cAnkleOn(tf)`: cap or 393-417. setBootStyle gets both.
-  - applyRiderT74 also writes bootMats.dark = t74 base x .35 in S13/S15.
-  - T91c block: legs3.L/R visible = !j2on. The two bridgeLegs calls are gated: tf >= 50 ->
-    bridgeLegs3(rider, false/true, lean, thick, shaftK), else bridgeLegs as before (frames 0-49
-    byte-identical path).
+  - the T91c block's `for (const o of [rider.legs.legL, rider.legs.legR]) o.visible = !j2on;` is
+    now `= false`: the old lathes stayed visible at tf>=50 while bridgeLegs stopped being called,
+    so they sat in their BUILD pose in front of the boots (the cream mass at f84) and inflated
+    every measured body box. legs2 wears tf<50, legs3 tf>=50.
+
+Verified this session: page clean (eval, no console errors); stills f84/f142/f396/f507 rendered at
+12 samples and looked at as A/B crops (out/t95c/s434-*-ab.jpg): the droop is gone, boots read as
+boots, the sole is dark, the trouser enters the collar; f507's white knobs and f396's cuff are the
+two things the last edit (gPad taper) should have fixed but were NOT re-rendered after it.
 
 ## Next step (in order)
 
-1. `node tools/film.mjs check > out/check-t95c-s433.log 2>&1; tail -3 ...` (timeout 240) - the base
-   is out/check-t95c-base.log (69/69). Expect the gates feet/joined/build/rightside/stay to move:
-   read every changed line against the base before touching anything else.
-2. Debug the f84 droop (out/t95c/new-0084-legs.jpg vs reference/frames/084.jpg crop
-   out/t95c/ref-084-legs2.jpg): probe with eval where the leg ball and tube lower end land in world
-   (`window.__rig.rider.legs3.L`, holder position/quaternion, ball.position, boot matrixWorld) and
-   where the boot collar top is; the ball (r .0575) centred at the aim point likely stands proud of
-   the instep because the aim is LOW (shaftK .78 -> aimY .1486) and/or the tube axis leans forward.
-   Candidates: raise the aim back toward the collar (the task's formula is the spec - check the
-   ball radius vs the collar height first), or let the ball sit deeper (the old ball was .0565 at
-   the tube end inside a shaft whose collar was at .134; at .78 the collar is ~.115). Do not "fix"
-   by editing the task's numbers without measuring first.
-3. Then the puffy outline: at f84 the tube reads as ONE smooth mass, not two legs with a knee
-   bulge - check L per frame (eval leg3R + stretch), the widthF, and whether the hem discard
-   (pantsMat clip, body-space y > .185 box) cuts too much of the bulge; compare with
-   out/t95c/ref-084-legs2.jpg (thickest at the knee, two legs, dark gap between).
-4. Then the Done-when sheets: 31 frames (f57 ... f507, list in the task) hem-to-board crops >= 400 px
-   (the recipe: out/t95a-sheet.py is head-only; write a small legs sheet like out/t95c/ref-*.jpg
-   pairs), plus every frame of f340-f361 and f392-f418 as small pictures (nothing jumps), plus
-   f10/f20/f36/f44 pixel-identical to 8cd250a (worktree recipe, needs `ln -s ../../reference
-   reference` inside the worktree), plus the full check 69/69.
-5. Tick T95c, rewrite this handoff, commit, task_complete.
+1. **The feet gate (the only fail).** 19 of 88 frames fail; base failed 7 (204, 339, 426, 435,
+   444, 483, 516 - of which 204 and 483 now PASS). The gate: >=92% of 88 key frames must show >=65%
+   of both boots AND trousers of >=0.12 of the boots' area between hem and boots (no trousers
+   wanted at 198 201 204 208 333 336 339). Fails now: marginal 12 (78, 119, 120, 186, 239, 240,
+   291, 393, 399, 454, 459, 477 - trousers 0.06-0.12) plus 211 (0.06) and 315 (0.02); 339, 426,
+   435, 444, 516 also failed at base and may stay failing (5 fails + 211 + 315 = 7 -> 81/88 =
+   92.05% >= 92% PASSES only if the marginals flip). MEASURED cause (out/t95c-probe-hem.js): at
+   f78/211/315 the leg length L is TINY (0.027-0.126: hips nearly at the boots in carve/crouch) so
+   the tube is a stub/spike while the old lathes were puffy stubs under the hem; the sink also
+   removed the trouser band between collar top and aim that base's lathes counted. Candidates, in
+   order of trust: (a) raise widthF's base from .88 to ~1.06 (+18% radius, +40% area - the
+   reference's trousers ARE puffier than the spec table at these frames, compare
+   out/t95c/s434-084-ab.jpg); (b) make the short-L stub puffy: the ball at the rim is the stub at
+   small L - enlarge the stub (ball r or a min-radius floor on the tube) so a crouch reads as a
+   trouser bulge under the hem; (c) re-check the sink: the ball/rim could sit ~.02 lower instead of
+   .06 so a little trouser dome stays above the collar. After any change re-run `check` and read
+   the feet line against 81/88.
+2. Re-render stills f84/f142/f396/f507 (12 samples) and confirm: f507's white side knobs gone,
+   f396's ankle cuff reads as a band, sole dark, no droop. Crops recipe: box per frame from the
+   half-scale view (f84 (260,560,500,800), f142 (280,620,520,860), f396 (440,600,600,800), f507
+   (300,680,540,880)), original left remake right, LANCZOS to >=480 tall.
+3. The Done-when sheets: 31 frames (f57, f66, f84, f111, f118, f127, f142, f150, f178, f192, f204,
+   f225, f236, f264, f285, f312, f334, f341, f347, f354, f360, f372, f381, f396, f404, f441, f458,
+   f468, f480, f496, f507) hem-to-board crops >=400 px, original above remake (write a small legs
+   sheet script like out/t95a-sheet.py but for legs; boxes from the half-scale views); every frame
+   of f340-f361 and f392-f418 as small pictures (nothing jumps); f10/f20/f36/f44 pixel-identical
+   to 8cd250a (worktree recipe, needs `ln -s ../../reference reference` inside the worktree);
+   then the full check 69/69.
+4. Tick T95c, rewrite this handoff, commit, task_complete.
 
-Reference pictures already on disk: out/t95c/ref-084-legs2.jpg (the design target: puffy cream
-down trousers out of both sides of the hem, one-blue boots, two pale oval pads per strap, dark
-sole), ref-396-legs.jpg (white ankle ring at f396), ref-507-legs.jpg (white toe down to the board
-at f507), ref-347-legs.jpg (spin), ref-full-*.jpg. Remake crops: out/t95c/new-*.jpg (re-render the
-stills first - gotcha s377).
+Reference pictures on disk: out/t95c/ref-084-legs2.jpg (design target), ref-347/396/441/480/507-
+legs.jpg, ref-full-*.jpg, s434-*-ab.jpg (this session's A/B crops), s434-four-half.jpg.
+Remake stills: shots/still/NNNN.jpg (4-digit), reference frames NNN.jpg (3-digit).
 
 ## Carry-forward gotchas (still apply)
 
+- **s434: padBand's section must multiply shortArc's px by hw (unitless otherwise) and run the
+  section in reverse (ph = (1 - j/10)*2pi); tubeRings' `closed` flag wraps the section - only the
+  pads pass it. Probe winding with out/t95c-padprobe.mjs (signed volume), never by eye.**
+- **s434: the old lathes (rider.legs.legL/R) are hidden in BOTH windows now; legs2 = tf<50, legs3 =
+  tf>=50. If a trouser-area gate ever reads nothing, check which variant is visible first.**
+- **s434: bridgeLegs3's L2 (sunk rim) is what the tube rows, the hip cap window and the ball use;
+  stretch/widthF/seat still use the spec's L. The FEET gate's trousers area = legs3 pixels not
+  covered by body/boots: the sink and any width change move it directly.**
+- **s434: soleDarkMat needs noCut + fillT 0 or the shade fill turns the brown-black into a brown
+  slab (a material darker than the fill loses its whole albedo to the cut).**
+- **s434: the ankle pad rides the shaft group (local y .088) with tapered arc ends; static rings at
+  the spec's .082 are inside the shoe's loft and end balls knob out of the shoe's side.**
 - **s433: bridgeLegs3 replaces bridgeLegs at tf>=50 for BOTH calls; the old bridge's tuck (body
   position.y) must NOT run at tf>=50 - it is gated in main.js. Frames 0-49 keep the old path.**
 - **s433: the legs3 tube geometry is rewritten per frame (positions + computeVertexNormals); keep
@@ -247,6 +249,11 @@ stills first - gotcha s377).
 
 ## Residuals accepted, not tasks
 
+- s434 -> the ankle pad's 2.1-rad arc is centred on the toe, so from the rear-side frames only its
+  rounded ends read (the reference's cuff wraps more); the spec's arc is kept. The pad is not in
+  the Done-when sheet criteria.
+- s434 -> f396's crouch leg reads stubbier than the reference's (hip nearly at the boot at L
+  0.068); owned by the feet-gate fix above, not by a separate pose task.
 - s432 -> the f44 y738-750 field's spread reads sd 18.9 against the wanted 10: the field straddles
   the hard fir-to-skirt edge at row ~738 (the original's own edge is blurred). The Done-when
   gates the FRONT spread only (3.1-4.0, pass); fixing the edge is the s431 tree-sharpness/DoF
@@ -282,9 +289,14 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s434: out/t95c-padprobe.mjs (pad winding/volume replica), out/t95c-probe-legs.js (ball vs
+  collar in boot-local), out/t95c-probe-ray.js / -ray2.js (mesh identity at pixels),
+  out/t95c-probe-hem.js (hip/ball/L at f78/211/315), out/t95c/s434-*-ab.jpg (A/B crops),
+  out/t95c/s434-four-half.jpg, out/check-t95c-s434.log (68/69), out/check-t95c-base.log (69/69
+  base).**
 - **s433: out/t95c/ref-*.jpg (the original's legs/boots crops: 084 the design target, 347, 396,
   441, 480, 507, 111, 057), new-*.jpg (the remake's first stills, FAULTY - keep for the A/B),
-  ref-full-*.jpg, ref-084-grid.jpg; out/check-t95c-base.log (the 69/69 base).**
+  ref-full-*.jpg, ref-084-grid.jpg.**
 - **s432: out/t92b-probe1..6.js, out/t92b/final-full.jpg + final-crop-1/2.jpg, out/check-t92b-s432-final2.log.**
 - **s431: out/t92b/ (s36-mid-v4.png, s44-band.png, *-nograin.png), out/check-t92b-s431-base.log.**
 - **s430: out/t95a-sheet.py + out/t95a-headbox.js + out/t95a-fNN.png (the 24 head sheets).**
