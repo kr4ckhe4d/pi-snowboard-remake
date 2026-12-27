@@ -79,19 +79,25 @@ const EARS = {
   bump: { middle: [-0.036, 0.172, 0.018], radius: 0.0135 },
 };
 const GLINT = {
-  // place: the typed [0.064, 0.059, 0.172] projects ~15-20 px LEFT of the original's core at
-  // f34/42/48; the per-frame min-norm solve (out/t90-glint.py, eval probe) agrees on
-  // delta (0.017, -0.0067, 0.0122) -> all three frames within 4 px (tolerance 8).
-  place: [0.081, 0.052, 0.184], size: 0.105,
+  // T90b (s409): back to the table place once the head sits on cHeadOld; the s408 tune was
+  // compensating for the 16 px head misplacement. s409 re-solve (out/t90b-glintprobe.txt,
+  // per-frame min-norm mean delta (-0.002,-0.0034,-0.0034)) trims the last 5 px
+  place: [0.062, 0.056, 0.169], size: 0.105,
   rays: [[80, 1.0], [47, 0.72], [18, 0.86], [-8, 0.6], [-38, 0.8], [-68, 0.52], [-97, 0.66], [-138, 0.44], [168, 0.4], [128, 0.62]],
   core: [[0, 1, [255, 255, 255]], [0.28, 0.95, [255, 246, 226]], [0.55, 0.38, [255, 222, 190]], [1, 0, [255, 206, 180]]],
 };
 const COLS = {
+  // T90b: hood - the colour stands as measured (s409: original f40 (82,310)=(40,35,90),
+  // (116,350)=(33,30,83), (168,373)=(29,24,80), the remake within 9 of those); no warm rim
   hood: { dark: [30, 24, 80], light: [50, 53, 128], edge: [88, 58, 112], outline: [235, 210, 225], from: -0.55, to: 0.95, lightFrom: [-0.35, 0.9, -0.1], edgeWidth: 0.45, edgeStrength: 0.8, outlineWidth: 0.15, outlineStrength: 1, outlineLeast: 0.45 },
-  face: { dark: [128, 72, 66], light: [156, 97, 84], edge: [214, 150, 140], from: -0.6, to: 0.6, lightFrom: [-0.5, 0.3, 0.8], edgeWidth: 0.3, edgeStrength: 0.5 },
+  // T90b: face - the original's face runs dark at the left rim (128,70,68) to light at the
+  // right (158,100,88); the old lightFrom put the light tone everywhere (flat 156,96,85)
+  face: { dark: [128, 72, 66], light: [156, 97, 84], edge: [214, 150, 140], from: 0.0, to: 0.8, lightFrom: [0.5, 0.35, 0.75], edgeWidth: 0.3, edgeStrength: 0.5 },
   muzzle: { dark: [112, 56, 52], light: [128, 72, 68], edge: [168, 104, 84], outline: [246, 226, 204], from: -0.6, to: 0.7, lightFrom: [0.1, 0.8, 0.4], edgeWidth: 0.35, edgeStrength: 0.75, outlineWidth: 0.24, outlineStrength: 1, outlineLeast: 0 },
   goggleLine: { dark: [206, 186, 218], light: [226, 206, 232] },
-  pane: { dark: [176, 150, 170], light: [206, 178, 206], edge: [250, 232, 236], lightFrom: [-0.8, 0.5, 0.3], edgeWidth: 0.6, edgeStrength: 0.7, opacity: 0.24 },
+  // T90b: pane - at 0.24 over the face the spec's emission read (172,124,138) against the
+  // original's (153,104,108): the emission is toned down to a cooler, dimmer wash
+  pane: { dark: [140, 124, 156], light: [166, 146, 180], edge: [250, 232, 236], lightFrom: [-0.8, 0.5, 0.3], edgeWidth: 0.6, edgeStrength: 0.7, opacity: 0.24 },
   band: { dark: [92, 86, 124], light: [122, 118, 156], opacity: 0.8 },
   bandLine: { dark: [168, 156, 196], light: [190, 176, 212], opacity: 0.75 },
   headphone: { dark: [74, 60, 78], light: [186, 180, 198], edge: [214, 208, 220], outline: [206, 202, 218], from: -0.75, to: 0.95, lightFrom: [0.25, 0.85, 0.35], edgeWidth: 0.45, edgeStrength: 0.3, outlineWidth: 0.08, outlineStrength: 1, outlineLeast: 0.45 },
@@ -99,7 +105,10 @@ const COLS = {
   litRing: { dark: [158, 226, 222], light: [172, 240, 235] },
   ear: { dark: [104, 54, 46], light: [150, 88, 76], edge: [206, 150, 134], outline: [240, 206, 210], from: -0.8, to: 0.8, edgeWidth: 0.45, edgeStrength: 0.8, outlineWidth: 0.36, outlineStrength: 1, outlineLeast: 0.45 },
   earHole: { dark: [58, 24, 24], light: [84, 38, 36] },
-  eye: { dark: EYE.colour, light: EYE.colour },
+  // T90b: the dash is drawn IN FRONT of the pane (see makeHead2), so it shows its own seen
+  // colour, the original's dash pixels (86,62,68) at f42, not the near-black albedo under
+  // a 24% pane blend (which could never get darker than the pane's own emission)
+  eye: { dark: [82, 58, 62], light: [82, 58, 62] },
 };
 
 // ---- the paint shader ----
@@ -131,6 +140,7 @@ uniform float uOutlineLeast;
 uniform float uOpacity;
 uniform float uHasEdge;
 uniform float uHasOutline;
+uniform float uSideW;
 varying vec3 vN;
 varying vec3 vMul;
 varying float vMask;
@@ -142,7 +152,7 @@ void main() {
   vec3 col = mix(uDark, uLight, w) * vMul;
   if (uHasEdge > 0.5) {
     float ramp = 1.0 - smoothstep(0.0, uEdgeWidth, n.z);
-    float side = smoothstep(-0.35, 0.75, n.x + 0.35 * n.y);
+    float side = smoothstep(-0.35, 0.75, uSideW * abs(n.x) + 0.35 * n.y);
     col = mix(col, uEdge, ramp * side * uEdgeStrength);
   }
   if (uHasOutline > 0.5) {
@@ -170,6 +180,7 @@ function paintMat(spec, opt = {}) {
     uOpacity: { value: opt.opacity ?? spec.opacity ?? 1 },
     uHasEdge: { value: spec.edge ? 1 : 0 },
     uHasOutline: { value: spec.outline ? 1 : 0 },
+    uSideW: { value: spec.sideW ?? 0 },
   };
   if (opt.boost) { uni.uDark.value.multiplyScalar(opt.boost); uni.uLight.value.multiplyScalar(opt.boost); }
   const op = uni.uOpacity.value;
@@ -455,7 +466,9 @@ export function makeHead2() {
     eyeGeo.setAttribute("aMul", new THREE.Float32BufferAttribute(flatMul(n), 3));
     eyeGeo.setAttribute("aMask", new THREE.Float32BufferAttribute(flatMask(n), 1));
   }
-  const eye = add(eyeGeo, paintMat(COLS.eye), 4);
+  // T90b: in front of the pane (renderOrder 2, after the pane's 1) as a transparent material
+  // so the 24% pane blend cannot wash the dash to light grey; depthWrite keeps it solid
+  const eye = add(eyeGeo, paintMat(COLS.eye, { opacity: 0.999, depthWrite: true }), 2);
   eye.position.set(...EYE.middle);
   eye.rotation.set(0, EYE.turnAboutY * D2R, EYE.tilt * D2R);
 
@@ -513,7 +526,7 @@ export function makeHead2() {
       rg.setAttribute("aMul", new THREE.Float32BufferAttribute(flatMul(n), 3));
       rg.setAttribute("aMask", new THREE.Float32BufferAttribute(flatMask(n), 1));
     }
-    const ring = add(rg, paintMat(COLS.litRing, { boost: 2.6 }), 6);
+    const ring = add(rg, paintMat(COLS.litRing, { boost: 1.4 }), 6);
     ring.position.set(s * (Math.abs(HEADPH.middle[0]) + HEADPH.litRing.out), HEADPH.middle[1], HEADPH.middle[2]);
     ring.rotation.y = Math.PI / 2;
   }

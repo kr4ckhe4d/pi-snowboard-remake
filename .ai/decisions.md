@@ -7822,3 +7822,15 @@ original's sun-lit ball, colour gate 7.1 passes.
   saturated indigo than the original's warm periwinkle, flatter face shading, the far (+x) headphone
   cup sliver past the right silhouette - is split out as T90b so a fresh session does the careful
   head2 geometry/paint work.
+
+## s409 (T90b)
+
+- The author corrected T90: the pose rows place the OLD head's middle (cHeadOld), so riderCentres
+  now always uses cHeadOld for the new head too (place + torso); the head origin lands within
+  0.6 px of the author's targets at f32/36/40/44/48. The 16 px misplacement was the whole
+  "muzzle/T out of place" - my first-pass muzzle/T/headphone/hood edits were reverted to table
+  values per the correction.
+- Kept from this session: face two-tone re-aimed (lightFrom [0.5,0.35,0.75], from 0 to 0.8),
+  pane emission dimmed, eye dash lifted in front of the pane (transparent 0.999, renderOrder 2,
+  colour [82,58,62]), ring boost 2.6->1.4, GLINT.place [0.062,0.056,0.169] (table + min-norm trim,
+  glint <=6 px). Hood left as measured (author: within 9 already, do not warm it).

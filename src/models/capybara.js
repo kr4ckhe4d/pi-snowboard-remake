@@ -1844,9 +1844,9 @@ export function riderCentres(rider) {
     ud.cBL = centreLocal(rider.boots.bootL);
     ud.cBR = centreLocal(rider.boots.bootR);
   }
-  // T90: the head centre follows the variant applyShot switched in (cHeadOld/cHeadNew were
-  // computed once in makeCapybara); the hips-to-head length follows it
-  const want = rider.head.userData.headVariant === "new" ? "cHeadNew" : "cHeadOld";
+  // T90b: the pose rows place the OLD head's middle (cHeadOld); the close-up head is placed on
+  // the same point, or the whole head sits ~16 px left of the original (s409). Torso length follows.
+  const want = "cHeadOld";
   if (!ud[want]) ud[want] = centreLocal(rider.head);
   if (ud.cHeadKey !== want) {
     ud.cHead = ud[want];

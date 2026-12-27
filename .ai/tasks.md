@@ -4415,7 +4415,22 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   - The tool colours head and body by exchanging `mesh.material` for a moment. No code may set a mesh's material anew in every picture: do it only when the scene changes.
   - The tool finds the goggles by `head.userData.goggles`, the T by `head.userData.face`, the head's box by all visible meshes of `head`. In frames 32 to 49 they have to belong to the new head, before and after to the old one, also when one jumps straight from a frame of scene 2 to a frame of scene 9 and back.
   Done when: sheets of the original above yours at f32, f34, f36, f39, f42, f45, f48, f49 (whole figure, and the head alone at 3x: about x 40 to 400, y 60 to 420) show the hood with its thick edge, the shaded face, the round muzzle with the T, the dash of the eye, the strap running to the headphone, the lit ring, both ears and the ten-rayed sparkle at the original's places (at most 8 pixels off); nothing of the old head shows through; f31, f50, f57, f123 and f250 look exactly as before; `check` passes everything it passed before (mine passes all 69).
-- [ ] **T90b The close-up head's look (frames 32 to 49): the paint and the muzzle, refined.**
+- [~] **T90b The close-up head's look (frames 32 to 49): the paint and the muzzle, refined.**
+  NOTE s409 PARTIAL - the author's correction landed and is the big fix: the pose rows place the
+  OLD head's middle, so riderCentres now ALWAYS uses cHeadOld (capybara.js) and the head origin
+  projects within 0.6 px of the author's targets at f32/36/40/44/48 (out/t90b-origin.js). My first
+  pass's muzzle/T/headphone/hood edits were REVERTED per the correction ("that is the only reason
+  muzzle and T look out of place"); what stands from this session: face two-tone re-aimed
+  (lightFrom [0.5,0.35,0.75], from 0 to 0.8 - the f40 y293 face gradient x176-224 now within 4),
+  pane emission dimmed ([140,124,156]/[166,146,180]), eye dash lifted IN FRONT of the pane
+  (transparent 0.999 + depthWrite, renderOrder 2, colour [82,58,62] ~ the author's (84,60,68)),
+  ring boost 2.6 -> 1.4, GLINT.place [0.062,0.056,0.169] (table place + s409 min-norm trim ->
+  glint <=6 px at f34/40/42/48). Hood within 8 of the author's f40 points. check 69/69
+  (out/check-t90b-s409.log). LEFT: the 3x sheets not re-looked since; ring disc vs the author's
+  (153,151,165) not measured at boost 1.4; compare S02 head size x1.06 at two sampled frames
+  (tol 1.05) and y+16 px at one; f40 y293 muzzle row reads +9 bright and the stem dark at x320
+  is missing in ours; the bright outline at x344 (243,220,211) still lands a few px right of our
+  silhouette; far-cup sliver unverified.
   T90 met the contract (place, size, glint <=8 px, elements present, other frames unchanged, check
   69/69) but the one close-up still reads a shade off the original on the 3x sheets (out/t90-head.py).
   Fix, biggest first, re-sheeting after each: (1) the muzzle sits large and right with its T off-centre
