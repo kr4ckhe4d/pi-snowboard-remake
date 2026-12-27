@@ -2,7 +2,8 @@ import { track, trackLinear } from "../timeline.js";
 
 // S03 50-77: the gift sweeps in from the lower right, stands left; the rider leans ~40 deg towards
 // it with the board throwing spray at the lower right. The camera drifts right and back.
-const gift = track([[51, [0.26, 0, -4.2]], [54, [-0.1, 0, -4.0]], [57, [-0.44, 0, -5.47]], [77, [-0.44, 0, -5.47]]]);
+// T75: the measured gift track (frame x z) - it sweeps in from the lower right and stands left
+const gift = track([[51, [0.20, 0, -3.85]], [52, [0.09, 0, -3.96]], [53, [-0.01, 0, -4.07]], [54, [-0.122, 0, -4.23]], [55, [-0.35, 0, -5.06]], [56, [-0.35, 0, -5.20]], [57, [-0.437, 0, -5.71]], [58, [-0.45, 0, -5.80]], [59, [-0.445, 0, -5.86]], [60, [-0.447, 0, -5.90]], [77, [-0.455, 0, -5.91]]]);
 const riderPos = track([[51, [-0.32, 0.17, -7.99]], [54, [-0.60, 0.24, -11.28]], [60, [0.21, 0.17, -6.81]], [66, [0.37, 0.17, -6.06]], [72, [0.29, 0.06, -5.26]], [77, [0.49, 0.06, -4.17]]]);
 
 export default {
@@ -14,7 +15,8 @@ export default {
   },
   cast: ["rider", "gift", "banner2026"],
   // T03d2: the 2026 cloth reads x1.34 at 51; 0.92 about the cloth centre brings 51/77/102/108 in
-  scale: { banner2026: 0.92 },
+  // T75: the gift's measured size there, straight lines between the keys
+  scale: { banner2026: 0.92, gift: trackLinear([[50, 0.96], [51, 0.96], [54, 0.96], [55, 1], [56, 1], [57, 1.08], [58, 1.09], [60, 1.145], [77, 1.145]]) },
   fov: 36,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md).

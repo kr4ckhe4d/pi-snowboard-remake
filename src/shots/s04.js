@@ -29,15 +29,18 @@ export default {
     look: track([[78, [0.8, 0.35, -12.2]], [84, [0.8, 0.35, -12.2]], [90, [0.8, 0.37, -12.2]], [96, [0.8, 0.44, -12.2]], [102, [-0.13, 0.4, -10.28]], [108, [-0.37, 0.37, -9.09]], [114, [-0.3, 0.32, -8.43]], [119, [-0.3, 0.23, -8.42]]]),
   },
   place: {
-    snowman: track([[92, [-1.6, 0, -4.5]], [96, [0.55, 0, -7.48]], [119, [0.55, 0, -7.48]]]),
+    // T75: the measured snowman track (frame x z)
+    snowman: track([[90, [-0.52, 0, -7.18]], [91, [-0.318, 0, -7.23]], [92, [-0.107, 0, -7.30]], [93, [0.131, 0, -7.32]], [94, [0.362, 0, -7.36]], [95, [0.566, 0, -7.45]], [96, [0.566, 0, -7.45]], [97, [0.872, 0, -8.07]], [98, [0.879, 0, -8.20]], [99, [0.75, 0, -7.83]], [100, [0.636, 0, -7.65]], [101, [0.50, 0, -7.40]], [102, [0.55, 0, -7.45]], [108, [0.54, 0, -7.34]], [114, [0.558, 0, -7.48]], [119, [0.558, 0, -7.48]]]),
   },
+  // T75: the snowman's measured size (straight lines between the frames)
+  scale: { snowman: trackLinear([[78, 0.88], [96, 0.88], [98, 0.92], [100, 0.94], [102, 0.965], [108, 1], [119, 1]]) },
   // T44: the gift and the 2026 gate small in the background as the original shows them at 78-114
   // (the table: frame, foot x, foot y, width in px of 720x1280; src/scenery.js stands each on the
   // snow under this shot's own camera ray, at most 24 m deep, and sizes it from the width). The
   // old place tracks stood them picture-right of where the original has them and the gift's scale
   // window popped it out at 90 while the original still showed it at 174 px
   scenery: {
-    gift: { w: 0.74, table: [[78, 288, 735, 200], [80, 385, 732, 186], [82, 430, 727, 180], [84, 515, 725, 178], [86, 623, 722, 175], [88, 780, 722, 174]] },
+    gift: { w: 0.68, table: [[78, 288, 735, 200], [80, 385, 732, 186], [82, 430, 727, 180], [84, 515, 725, 178], [86, 623, 722, 175], [88, 780, 722, 174]] },
     banner2026: { w: 1.81, table: [[78, 340, 640, 229], [80, 357, 640, 225], [82, 376, 638, 222], [84, 417, 637, 217], [86, 478, 637, 215], [88, 577, 636, 211], [90, 682, 637, 211], [94, 784, 632, 212], [102, 770, 590, 190], [108, 688, 575, 178], [114, 578, 563, 164]] },
   },
   // fitLock keeps the orientation right in the two phases the fitter could not resolve on its own

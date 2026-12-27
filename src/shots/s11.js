@@ -47,11 +47,17 @@ export default {
     ]),
   },
   place: {
+    // T75: the measured beanie track (frame x z) - it sweeps in from picture-right and stands
+    // left of the rider
     beanie: track([
-      [361, [3, 0, 2]], [363, [1.5, 0, 2.5]], [366, [-0.49, 0, 0.05]], [372, [-1.1, 0, -0.18]],
-      [384, [-1.1, 0, -0.21]], [392, [-1.11, 0, -0.27]],
+      [361, [3, 0, -0.5]], [362, [2, 0, -0.5]], [363, [0.415, 0, -0.10]], [364, [-0.015, 0, 0.33]],
+      [365, [-0.026, 0, 0.43]], [366, [-0.503, 0, 0.185]], [367, [-0.656, 0, 0.064]],
+      [369, [-0.915, 0, -0.193]], [372, [-1.107, 0, -0.40]], [384, [-1.115, 0, -0.42]],
+      [392, [-1.12, 0, -0.42]],
     ]),
   },
+  // T75: the beanie's measured size (straight lines between the frames)
+  scale: { beanie: trackLinear([[361, 1.12], [367, 1.12], [369, 1.06], [372, 1], [392, 1]]) },
   // T44: the 2026 gate, the bell and the gift small in the background at 361-392 (the task's
   // table: frame, foot x, foot y, width in px of 720x1280). The gate and the bell stay the
   // NAMED objects (S11 casts them; the `behind` gate measures their far boxes at 372/384) and

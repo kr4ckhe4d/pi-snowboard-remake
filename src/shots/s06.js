@@ -40,8 +40,12 @@ export default {
   // T18f s216: the leg also pushed the bauble back (z -5.5..-5.6) so its left bulge cannot poke
   // in front of the rider's right arm (the front gate read 20-37% hide at 158/160)
   place: {
-    bauble: track([[135, [-0.3, 0, -4.85]], [156, [-0.3, 0, -4.85]], [157, [0.5, 0, -5.5]], [160, [0.9, 0, -5.6]], [162, [1.25, 0, -5.4]], [166, [2.6, 0, -4.6]]]),
+    // T75: the measured bauble track (frame x z) - it stands left of the rider, passes behind
+    // him and leaves at the right
+    bauble: track([[135, [-0.305, 0, -5.04]], [144, [-0.309, 0, -5.05]], [150, [-0.316, 0, -5.06]], [153, [-0.262, 0, -5.32]], [156, [-0.065, 0, -5.83]], [157, [0.014, 0, -6.09]], [158, [0.226, 0, -6.38]], [159, [0.402, 0, -6.72]], [160, [0.840, 0, -7.34]], [161, [0.88, 0, -7.45]], [162, [1.372, 0, -7.96]], [163, [1.492, 0, -8.12]], [164, [1.751, 0, -8.27]], [165, [2.50, 0, -9.23]], [166, [2.52, 0, -9.35]], [167, [3.10, 0, -10.8]], [169, [4.3, 0, -10.8]]]),
   },
+  // T75: the bauble's measured size (straight lines between the frames)
+  scale: { bauble: trackLinear([[135, 1], [153, 1], [156, 1.03], [157, 1.05], [158, 1.10], [159, 1.13], [160, 1.16], [169, 1.16]]) },
   // T40: the 2026 gate small in the mid-ground ahead, as the original shows it at 135-165 (the
   // measured table is T44's S06 row: frame, foot x, foot y, width in px). src/scenery.js stands
   // it on the snow under this shot's own camera ray through the foot (at most 24 m deep, so the
@@ -53,8 +57,8 @@ export default {
   // T44: with the gift and the snowman of the same tables (props - S06 casts neither)
   scenery: {
     banner2026: { w: 1.81, table: [[135, 355, 566, 106], [138, 348, 556, 100], [144, 319, 538, 102], [150, 302, 514, 97], [156, 371, 537, 98], [159, 456, 579, 99], [162, 490, 632, 100], [165, 492, 730, 100]] },
-    gift: { w: 0.74, table: [[147, 285, 532, 44], [150, 278, 531, 44], [156, 347, 552, 44]] },
-    snowman: { w: 0.86, table: [[159, 1, 602, 58], [162, 113, 660, 58], [165, 143, 736, 58], [168, 82, 783, 58]] },
+    gift: { w: 0.68, table: [[147, 285, 532, 44], [150, 278, 531, 44], [156, 347, 552, 44]] },
+    snowman: { w: 0.80, table: [[159, 1, 602, 58], [162, 113, 660, 58], [165, 143, 736, 58], [168, 82, 783, 58]] },
   },
   rider: {
     // T15p: headLift - the derived head place (unifyRider puts the head middle on the

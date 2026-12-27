@@ -454,7 +454,7 @@ for (const [name, make] of Object.entries(factories)) {
 // in the picture under this shot's own light (probed and tuned against reference f504/f510)
 const T51_CLOTH = new THREE.Color("#1c001a");
 const T51_POST = new THREE.Color("#262d3a");
-const SINK_SHARE = { gift: 0.035, snowman: 0.085, bauble: 0.08, stocking: 0.045, bell: 0.04, beanie: 0.03, house: 0.03, wreath: 0.09 };
+const SINK_SHARE = { gift: 0.035, snowman: 0.085, bauble: 0.075, stocking: 0.045, bell: 0.04, beanie: 0.03, house: 0.03, wreath: 0.09 };
 // the banner posts and the wreath's loose snow balls are drawn with their thing but are not
 // part of the measured object
 const extras = {};
@@ -841,9 +841,10 @@ function getFocus(out) {
 }
 const film = makeFilm(renderer, scene, camera, { sun, sky, getFocus });
 
-// T03d: the snowman stand-in reads 1.3 of the measured box in the world shots; main.js owns the
-// base scale so a shot's `scale` field can multiply it (the original is not one consistent world).
-const BASE_SCALE = { snowman: 1.3 };
+// T03d: main.js owns the base scale of each thing so a shot's `scale` field can multiply it.
+// T75: the snowman's 1.3 is GONE - the new model carries its world scale internally (1 part =
+// .8124 units), so a base scale would double it; the table stays empty but the hook remains
+const BASE_SCALE = {};
 
 // T25: the eight things that get a contact shade (the banners stand on posts, not on the snow)
 // and the height of each at scale 1, for the shade radius and the little sink into the snow

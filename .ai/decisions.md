@@ -6721,3 +6721,8 @@ Rubric for S01-S06 scored >=4 on every line; scores written in the handoff.
   false, mapThing === true). Box3.setFromObject ignores .visible, so the s355 probe saw it.
   NOT a bug; no code change. Probe recipe from now on: traverse with a visible filter (or use
   the check tool's own walk). Pre-existing since T54, not caused by the s355 rewrite.
+- T75 s356: bauble name-band snowflake "one of .10 at 96 deg" placed on ONE side (+96 deg): at
+  96 deg longitude the point is past the silhouette for every front camera (tangent longitude
+  ~73-80 deg at these distances), so the side is invisible either way; logged, not gate-visible.
+- T75 s356: bauble ring "turned .2" read as rotation.y = 0.2 (yaw, the codebase's meaning of
+  "turned"); a torus rotated about z is invisible (its own axis), so z was ruled out.

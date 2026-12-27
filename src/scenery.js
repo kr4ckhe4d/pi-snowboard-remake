@@ -18,7 +18,7 @@ import * as THREE from "three";
 const H = 1280, W = 720, MAX_D = 24;
 
 // natural widths of the things in the table (the gate's cloth is the measured 1.81 wide)
-export const SCENERY_W = { banner2026: 1.81, banner2027: 1.81, snowman: 0.86, gift: 0.74, bell: 0.7, ball: 1 };
+export const SCENERY_W = { banner2026: 1.81, banner2027: 1.81, snowman: 0.80, gift: 0.68, bell: 0.7, ball: 1 };
 
 const v = new THREE.Vector3(), r = new THREE.Vector3(), u = new THREE.Vector3(), dir = new THREE.Vector3();
 

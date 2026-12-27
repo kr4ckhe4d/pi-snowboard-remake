@@ -1,80 +1,95 @@
-// T13: the beanie - a red rib-knit hat the size of the rider's chest: a thick white ribbed
-// brim carrying "Qwen4-Max" in dark brown, a ribbed crimson crown and a fluffy white pompom.
-// Envelope kept at the old stand-in (~0.70 wide, ~0.78 tall) so the place/size gates do not move.
+// T75 PART 4: the hat - a plain cone-like ribbed crimson crown rising out of a thick white
+// ribbed brim that carries "Qwen4-Max" in dark brown, and a fluffy white pompom on top.
+// B = .352 is half the brim's width; every other number is a part of B. In S11 the whole thing
+// leans .15 towards the camera, turned about its front edge (z .33), built into the model.
 import * as THREE from "three";
 import { TEXTS } from "../labels.js";
-import { mat, withLabel } from "./props.js";
-import { knitCanvas, textCanvas, toTexture } from "./canvas.js";
+import { withLabel } from "./props.js";
+import { TURNED, knitTexture } from "./kit.js";
+import { makeRng } from "../rng.js";
+import { toTexture, textCanvas } from "./canvas.js";
 
-// T15d: albedo retune (things gate + labels contrast): the crown/brim were too light and the
-// glyphs need a clearly darker background; tempered rho (beanie G=0.407 was very strong)
-// T15d round 6: beanie still reads a touch too light at the gate (#81484f vs #812c40); all four
-// knit colours darkened rho (0.95,0.85,0.95) in linear (G channel does most of the work)
-// T15j batch 2: the crown rendered one bright cluster #9f0411 against the original's dark
-// #560017 + lit #880021; a darker base + deeper rib shadows (ribs 1.3 -> 1.6) give the tonal
-// spread the gate reads as two crimson clusters.
-// T15j: a medium crimson so the sunlit side reaches the original's #890023 while noCut+low fill
-// keeps the shaded side dark (#570017); the old #2a0006 was too dark for either cluster.
-const RED = "#480016";
-// T15j: the brim and the pompom are CREAM in the original (#e4d4cb rendered) - they were crimson
-// here, so the gate never saw the cream cluster; the crown knit gets a red rib highlight so the
-// shade fill stays crimson (a white highlight lifts the map mean and reads pink).
-const CREAM = "#cfc4b8";
-const BROWN = "#4a2a18";
+const B = 0.352;
+
+// the chance depth of each rib (.5 to 1.4 of the given depth), one per rib
+function ribDepths(n, depth, seed) {
+  const rng = makeRng(seed);
+  const ch = Array.from({ length: n }, () => rng.range(0.5, 1.4));
+  return th => 1 - depth * ch[Math.floor(th / (Math.PI * 2 / n)) % n] * (0.5 + 0.5 * Math.cos(n * th));
+}
 
 export function makeBeanie() {
   const g = new THREE.Group();
+  // the lean: about the front edge (z .33) towards the camera, then the model in parts of B
+  const lean = new THREE.Group();
+  lean.position.set(0, 0, 0.33);
+  lean.rotation.x = 0.15;
+  const upright = new THREE.Group();
+  upright.position.set(0, 0, -0.33);
+  const part = new THREE.Group();
+  part.scale.setScalar(B);
+  lean.add(upright);
+  upright.add(part);
+  g.add(lean);
 
-  // the thick white ribbed brim, sitting on the snow. T14b: the brim is a shade warmer/darker
-  // than pure white and the ribs deeper, so the glowing letters read against it (the original's
-  // brim sits in soft shadow); a blinding white brim swallows the glow.
-  // T18f s216: the brim stays at the s214 #c2b2a8 - the lighter #cfc8bd pushed alike (6.6 vs
-  // 6.5, the #eae4d9 cell) and the labels (beanie 392 x0.49) over the line
-  const brimTex = toTexture(knitCanvas(11, { base: "#c2b2a8", ribs: 1.4 }));
-  const brimMat = new THREE.MeshStandardMaterial({
-    map: brimTex, roughness: 0.96, bumpMap: brimTex, bumpScale: 0.6,
-  });
-  // the original's cuff stays pale cream on its shaded side too: a higher fill floor
-  brimMat.userData.fillT = 0.17;
-  brimMat.userData.fillCol = "#d8c8bc";
-  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.335, 0.35, 0.26, 30, 1, false), brimMat);
-  brim.position.y = 0.13;
-  g.add(brim);
-  // rounded rims top and bottom so the brim reads as a soft rolled band
+  // the brim: a closed turned ring, 56 round ribs of .020 times a chance from .5 to 1.4
+  const brimMat = new THREE.MeshStandardMaterial({ color: "#a2968d", roughness: 0.95 });
+  brimMat.userData.fillT = 0.095;
+  brimMat.userData.fillCol = "#c4b6ac";
+  const brimBump = knitTexture(41, 24);
+  brimMat.bumpMap = brimBump;
+  brimMat.bumpScale = 0.012;
+  const brim = new THREE.Mesh(TURNED(
+    [[.86, -.02], [.93, -.01], [.975, .03], [.995, .12], [1.0, .32], [.995, .52], [.975, .62], [.93, .672], [.86, .68], [.80, .64], [.78, .45], [.775, .10], [.80, -.02]],
+    { sides: 72, rows: 72, closed: true, rib: ribDepths(56, 0.020, 57) },
+  ), brimMat);
+  part.add(brim);
 
-  // the ribbed crimson crown: a soft dome rising out of the brim
-  const crownTex = toTexture(knitCanvas(12, { base: RED, ribs: 1.6, hi: "220,40,70" }));
-  // T15j: lowered fill floor + kept albedo so the crown shows a dark shaded side and a lit side
-  // (the original's #560017 + #880021) instead of one bright fill cluster.
-  const crownMat = new THREE.MeshStandardMaterial({ map: crownTex, roughness: 0.95, bumpMap: crownTex, bumpScale: 0.6 });
+  // the crown: from y .60, 1.10 high, radius .905 x (1 - t^2.5)^.4545, 40 ribs of .030 the same
+  // way; its open bottom hides inside the brim
+  const crownMat = new THREE.MeshStandardMaterial({ color: "#3a031c", roughness: 0.95 });
   crownMat.userData.noCut = true;
-  crownMat.userData.fillT = 0.012;
-  // the original's shaded crown is a blue-red (#570018); a warm fill left mine red-black
-  crownMat.userData.fillCol = "#401828";
-  const crown = new THREE.Mesh(
-    new THREE.SphereGeometry(0.325, 30, 18, 0, Math.PI * 2, 0, Math.PI / 2),
-    crownMat,
-  );
-  crown.scale.set(1, 1.32, 1);
-  crown.position.y = 0.24;
-  g.add(crown);
+  crownMat.userData.fillT = 0.015;
+  crownMat.userData.fillCol = "#580026";
+  const crownBump = knitTexture(43, 40);
+  crownMat.bumpMap = crownBump;
+  crownMat.bumpScale = 0.0132;
+  const prof = [];
+  for (let i = 0; i <= 32; i++) {
+    const t = i / 32;
+    prof.push([i === 32 ? 0 : 0.905 * Math.pow(Math.max(0, 1 - Math.pow(t, 2.5)), 0.4545), 0.60 + 1.10 * t]);
+  }
+  const crown = new THREE.Mesh(TURNED(prof, { sides: 72, rows: 64, rib: ribDepths(40, 0.030, 59) }), crownMat);
+  part.add(crown);
 
-  // fluffy white pompom on top (a slightly squashed, rough ball)
-  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), mat("#e0d7cf", 1.0));
-  pom.scale.set(1.05, 0.92, 1.05);
-  pom.position.y = 0.68;
-  g.add(pom);
+  // the pompom: fluffy by lumps of 3 %, half sizes .335 wide and .30 high at y 1.88
+  const pomMat = new THREE.MeshStandardMaterial({ color: "#c4b8b4", roughness: 1 });
+  pomMat.userData.fillT = 0.12;
+  const pom = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), pomMat);
+  {
+    const p = pom.geometry.getAttribute("position");
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      const th = Math.atan2(z, x), ph = Math.atan2(y, Math.hypot(x, z));
+      const f = 1 + 0.03 * Math.sin(4 * th + 1) * Math.sin(3 * ph + 0.4) + 0.02 * Math.sin(7 * th + 2 * ph);
+      p.setXYZ(i, x * f, y * f, z * f);
+    }
+    p.needsUpdate = true;
+  }
+  pom.scale.set(0.335, 0.30, 0.335);
+  pom.position.y = 1.88;
+  part.add(pom);
 
-  // "Qwen4-Max" wrapped round the front of the brim. T14b: the glyph texture must be WHITE so
-  // applyGlow's lit colour (multiplied by the material colour) can actually make it glow; the
-  // dark-brown unlit look comes from withLabel's unlit colour, not from the texture.
+  // "Qwen4-Max" tight round the letters: a cylinder of 1.028, only .392 high (the capitals are
+  // .25), 2.42 wide, at y .375
   const tagMat = new THREE.MeshBasicMaterial({
-    map: toTexture(textCanvas(TEXTS.beanie, { aspect: (0.35 * 1.7) / 0.15, color: "#ffffff", weight: 800 })),
+    map: toTexture(textCanvas(TEXTS.beanie, { aspect: (1.028 * 2.42) / 0.392, color: "#ffffff", weight: 800 })),
     transparent: true, toneMapped: false, depthWrite: false, side: THREE.FrontSide,
   });
-  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.352, 0.362, 0.20, 28, 1, true, -0.85, 1.7), tagMat);
-  tag.position.y = 0.13;
-  g.add(tag);
-
-  return withLabel(g, tag, BROWN);
+  const tag = new THREE.Mesh(new THREE.CylinderGeometry(1.028, 1.028, 0.392, 48, 1, true, -1.21, 2.42), tagMat);
+  tag.position.y = 0.375;
+  part.add(tag);
+  withLabel(part, tag, "#4a2218", new THREE.Color().setRGB(1.45, 1.36, 0.92));
+  g.userData.label = part.userData.label;
+  return g;
 }
