@@ -1756,25 +1756,8 @@ function applyShot(mod, t) {
       ? (s1 ? [rider.arms2.armL.userData.s1.userData.mitten, rider.arms2.armR.userData.s1.userData.mitten]
         : [rider.arms2.armL.userData.s2.userData.mitten, rider.arms2.armR.userData.s2.userData.mitten])
       : rider.handsOld;
-    // T91c: the new trousers and boots of the same window: the old legs and the old seat hide
-    // while the new ones show. The boots hide PER MESH, not per group: the tool's contact and
-    // build walks read each mesh's own visible flag and descend through hidden groups, so a
-    // group flag alone would still feed the old boots to the deck measurement. The old boots
-    // themselves are left to setBootStyle from frame 50 on (it rewrites every mesh flag there).
-    const setMeshVis = (o, v) => o.traverse(m => { if (m.isMesh) m.visible = v; });
-    rider.legs2.L.visible = j2on;
-    rider.legs2.R.visible = j2on;
-    for (const o of [rider.legs.legL, rider.legs.legR]) o.visible = !j2on;
-    rider.seat.visible = !j2on;
-    rider.seat2[0].visible = s1;
-    rider.seat2[1].visible = j2on && !s1;
-    for (const n of ["bootL", "bootR"]) {
-      const h = rider.boots2[n];
-      setMeshVis(h.userData.v1, s1);
-      setMeshVis(h.userData.v2, j2on && !s1);
-      if (j2on) setMeshVis(rider.boots[n], false);
-    }
-    ud.bootPtr = { bootL: s1 ? rider.boots2.bootL.userData.v1 : rider.boots2.bootL.userData.v2, bootR: s1 ? rider.boots2.bootR.userData.v1 : rider.boots2.bootR.userData.v2 };
+    // T91c: the boot pointer and the new parts' visibility are set BELOW the pose block, after
+    // riderCentres has cached the boot centres from the old boots' meshes
   }
   // T45: the visor spark only f49-134; the dash eyes swap to the happy arches f502-525
   const hu = rider.head.userData;
@@ -1915,6 +1898,34 @@ function applyShot(mod, t) {
     camera.localToWorld(_pv);
     rider.head.position.copy(rider.body.worldToLocal(_pv)).sub(rider.root.userData.cHead);
     rider.root.updateMatrixWorld(true);
+  }
+  // T91c: the new trousers and boots of frames 0 to 49: the old legs and the old seat hide while
+  // the new ones show. AFTER the pose block above, which runs riderCentres the first time and
+  // caches the boot centres from the old boots' MESHES - hiding them earlier would cache a NaN
+  // centre and poison every frame. The boots hide PER MESH, not per group: the tool's contact and
+  // build walks read each mesh's own visible flag and descend through hidden groups, so a group
+  // flag alone would still feed the old boots to the deck measurement. The old boots themselves
+  // are left to setBootStyle from frame 50 on (it rewrites every mesh flag there).
+  {
+    const j2on = tf < 50 - 1e-6;
+    const s1 = j2on && tf < 32 - 1e-6;
+    const setMeshVis = (o, v) => o.traverse(m => { if (m.isMesh) m.visible = v; });
+    rider.legs2.L.visible = j2on;
+    rider.legs2.R.visible = j2on;
+    for (const o of [rider.legs.legL, rider.legs.legR]) o.visible = !j2on;
+    rider.seat.visible = !j2on;
+    rider.seat2[0].visible = s1;
+    rider.seat2[1].visible = j2on && !s1;
+    for (const n of ["bootL", "bootR"]) {
+      const h = rider.boots2[n];
+      h.visible = j2on;
+      h.userData.v1.visible = s1;
+      h.userData.v2.visible = j2on && !s1;
+      setMeshVis(h.userData.v1, s1);
+      setMeshVis(h.userData.v2, j2on && !s1);
+      if (j2on) setMeshVis(rider.boots[n], false);
+    }
+    rider.body.userData.bootPtr = { bootL: s1 ? rider.boots2.bootL.userData.v1 : rider.boots2.bootL.userData.v2, bootR: s1 ? rider.boots2.bootR.userData.v1 : rider.boots2.bootR.userData.v2 };
   }
   // T74 PART 2: bridgeLegs' third argument is now the BIG AIR's lean (0..1), not the trouser
   // margin (the margin is 0 now - the leg runs INTO the shaft); hemAt's third column is the

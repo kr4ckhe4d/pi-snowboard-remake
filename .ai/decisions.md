@@ -7972,3 +7972,18 @@ original's sun-lit ball, colour gate 7.1 passes.
   taller than the original's key box ([117,390,586,531] vs [110,451,575,559]); the place gate's
   median/p90 absorbs the single 3.5% box. Pre-existing since T02, not a rider part - left for a
   prop polish pass, listed in the handoff residuals.
+
+## s416 (T91c partial)
+
+- T91c split: build+wire landed this session (look polish left open).
+- The new leg tube's group origin is the BOOT point (s=0 at bootPoint, aim +y at hemPoint,
+  scale.y = L): first pass had it at the hem and the tube floated in front of the jacket.
+- centreLocal caches the boot centres ONCE (first riderCentres call): hiding the old boots'
+  meshes before that caches a NaN centre and poisons every frame. The T91c visibility block
+  sits AFTER the pose block in applyShot for this reason; do not move it up into the T91b block.
+- Boots hide PER MESH (the tool's contact/build walks read each mesh's own visible flag and
+  descend through hidden groups); the variant GROUPS also need their visible flags set (the
+  renderer honours ancestors) - first pass set only the mesh flags and the boots never drew.
+- Scene 1 leg turn: yawNode gets -turnAboutItsOwnAxis (= +32 deg) so the knee pad reads nearly
+  front-on at f24 as the original does; the table's around (-39/-19) is then measured from that
+  turned front. Verify on the 3x sheet before trusting it.

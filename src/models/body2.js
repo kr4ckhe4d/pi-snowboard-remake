@@ -972,7 +972,8 @@ export function placeLegs2(rider, camera, tf) {
     rider.body.worldToLocal(Bb);
     const d = _pv3.copy(Hb).sub(Bb);
     const L = d.length() || 1e-6;
-    v.position.copy(Hb);
+    // the tube's s=0 is the BOOT point: the group stands there and aims up at the hem
+    v.position.copy(Bb);
     _pq1.setFromUnitVectors(UP, d.multiplyScalar(1 / L));
     v.quaternion.copy(_pq1);
     // the front looks at the camera: the direction to the camera in body space, turned into the
