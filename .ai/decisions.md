@@ -7484,3 +7484,29 @@ original's sun-lit ball, colour gate 7.1 passes.
    F482 to cost 1825 and F485 to a swapped left tail; the no-guard run reproduces t86-fit4.log
    exactly (out/t86-fit4-noguard.log), the conditional one changes only 465/466/467
    (out/t86-fit6.log). Do not globalise it.
+
+## session 395 (T86 continued)
+
+1. **Temp groove flags removed BEFORE the one full check** (handoff order was check-then-remove):
+   the flags are query-string gated and default off, so removing them first makes the 69/69 check
+   (out/check-t86-s395.log) verify the exact code that gets committed. Pixel identity proven by
+   re-rendering 471/477/483 after removal: byte-identical to the pre-removal copies
+   (out/t86-pre/), and the dips replica passes on all seven probes.
+2. **S14 far dressing at 472/480/482/485 is a pre-existing layout residual, not T86's**: the
+   remake shows the 2026 banner + its posts + a wreath + a bauble in frame where the original
+   shows only two distant baubles (and at 472 the original's banner silhouette sits higher and
+   smaller at the right edge). keys.json has NO banner box for any S14 frame, so nothing gates
+   it; it is the same family as the s381 "S14 tree row denser / tree band at top" residuals.
+   T86's S14 thing is the HOUSE only; the groove line (the task's part 4) is verified on the
+   strips at 465-485 (line at the reference's height at every probe x, no hooks, no stray bands,
+   far tails and the W3 p[0] x -12 rows off-screen, 465/466/467 left ends clean behind rider+house).
+3. **The generators were older than the typed src, not just missing the T86 rows**: a re-run of
+   make-t49-data.mjs also wiped six post-T49 hand-typed pose shots (S01/S04/S06/S07/S10/S12),
+   seven hand-typed CALM anchors (169/170/174/192/204/211/358 - 358 takes the other quaternion
+   branch), the hemtrack lean-away 4th column + its comment, and the CALM block comment it
+   re-inserts; make-t15m-data.mjs's template lacked hiddenShare and the behind-mark handsAt and
+   regenerates S10 chest/hands from the keys frames instead of the jump rows. Both scripts now
+   carry explicit override tables (T86_POSE + TYPED_POSE + TYPED_CALM + hemtrack extras;
+   T86_HANDS + T86_S10) applied AFTER the keys.json generation, and each re-run reproduces src
+   byte-for-byte (md5 stable across t15m -> t49 -> t15m). The riderdata header note grew two
+   lines to say so; that comment is the only src diff vs the typed HEAD besides effects.js.
