@@ -173,14 +173,16 @@ export function knitCanvas(seed, { base = "#2e0215", stripes = [], cables = [], 
 // A text on a canvas whose aspect is chosen by the caller (for text that wraps around a curved
 // surface, where a PlaneGeometry from text.js would stretch it). The font size follows the
 // aspect so the text fills ~88% of the width.
-export function textCanvas(text, { aspect = 3, color = "#ffffff", weight = 800, height = 176, fill = 0.62 } = {}) {
+export function textCanvas(text, { aspect = 3, color = "#ffffff", weight = 800, height = 176, fill = 0.62, widthShare = 0.88 } = {}) {
   const c = makeCanvas(Math.round(height * aspect), height);
   const g = c.getContext("2d");
   g.font = `${weight} 96px ${FONT_NAME}`;
   const w96 = g.measureText(text).width;
   // T15h4: fill = the glyph's share of the canvas height (the banner digits need ~0.75 to fill
   // their taller cloth like the reference; the other labels keep the old 0.62)
-  const px = Math.min((96 * c.width * 0.88) / w96, height * fill);
+  // T76: widthShare = the glyph span's share of the canvas width (the wreath's name fills its
+  // strip edge to edge like the original's, which 0.88 left short)
+  const px = Math.min((96 * c.width * widthShare) / w96, height * fill);
   g.font = `${weight} ${px}px ${FONT_NAME}`;
   g.textAlign = "center";
   g.textBaseline = "middle";

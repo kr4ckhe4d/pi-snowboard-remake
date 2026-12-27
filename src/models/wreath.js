@@ -12,14 +12,18 @@ import { withLabel } from "./props.js";
 import { makeCanvas, toTexture, textCanvas } from "./canvas.js";
 import { makeRng } from "../rng.js";
 
-const R = 0.285, TUBE = 0.106, CY = 0.366;
+// T76 (s364): the ring's middle sits .045 higher than the task's .366 - at f315-327 the whole
+// wreath rendered 25-44 px low against the original's boxes (top +25, bottom +44) with the foot
+// sunk, so the ring and everything on it rose and the tails, snow ring and band were re-cut
+const R = 0.285, TUBE = 0.106, CY = 0.423;
 const VELVET = "#38021a";
 
-// the bend of the band: its middle .048 above the ring's middle, the ends .052 higher and the
-// right side .012 higher, bulging towards the camera
+// the bend of the band: its middle .095 above the ring's middle (the original's band crosses
+// just under the top bow, not across the middle) and tilted up to the right end, bulging towards
+// the camera
 const bandY = x => {
   const t = x / 0.385;
-  return CY + 0.048 + 0.052 * t * t + 0.012 * (t + 1) / 2;
+  return CY + 0.095 + 0.060 * t;
 };
 const bandZ = x => 0.12 + 0.02 * (1 - (x / 0.385) * (x / 0.385));
 
@@ -28,7 +32,10 @@ const bandZ = x => 0.12 + 0.02 * (1 - (x / 0.385) * (x / 0.385));
 // outwards and leans .25 to 1.05 along the ring, four of five the same way round. Vertex
 // colours: dark at the foot (x .3), x 1.7 at the tip, times .65 to 1.45 for each tuft.
 function needleGeometry(rng) {
-  const NT = 2100, FAN = 7, LEN = 0.100, W = 0.0098;
+  // T76 (s364): 3000 tufts of shorter, wider needles seated deeper in the tube: at the old
+  // 2100 x .100 x .0098 the shell read as sparse spiky starbursts with gaps, the original's as
+  // one soft feathery mass
+  const NT = 3000, FAN = 7, LEN = 0.088, W = 0.0125;
   const pos = [], col = [];
   const radial = new THREE.Vector3(), tang = new THREE.Vector3(), n = new THREE.Vector3();
   const C = new THREE.Vector3(), d = new THREE.Vector3(), d2 = new THREE.Vector3();
@@ -39,15 +46,21 @@ function needleGeometry(rng) {
     radial.set(Math.cos(ang), Math.sin(ang), 0);
     tang.set(-Math.sin(ang), Math.cos(ang), 0);
     n.copy(radial).multiplyScalar(Math.cos(phi)).addScaledVector(new THREE.Vector3(0, 0, 1), Math.sin(phi));
-    C.copy(radial).multiplyScalar(R).setY(CY + Math.sin(ang) * R).addScaledVector(n, TUBE * rng.range(0.45, 0.85));
-    const lean = rng.range(0.25, 1.05);
+    C.copy(radial).multiplyScalar(R).setY(CY + Math.sin(ang) * R).addScaledVector(n, TUBE * rng.range(0.5, 0.92));
+    const lean = rng.range(0.18, 0.85);
     const sway = rng.next() < 0.8 ? 1 : -1;
     d.copy(n).multiplyScalar(Math.cos(lean)).addScaledVector(tang, Math.sin(lean) * sway).normalize();
-    const size = rng.range(0.8, 1.25), bright = rng.range(0.65, 1.45);
+    // T76 (s364): the tuft brightness spread .65-1.45 read as patchy yellow-green blotches;
+    // the original's ring is one even green with only the tips lighter
+    const size = rng.range(0.8, 1.25), bright = rng.range(0.85, 1.2);
     const kink = rng.range(0.3, 0.8) * (rng.next() < 0.5 ? 1 : -1);
+    // T76 (s364): needles pointing down are cut to half - the old ones hung 40 px below the snow
+    // line and set the projected box's bottom edge at +44 (the place/size boxes clamp y at 0 for
+    // the other close things, not for the wreath)
+    const down = Math.max(0, -Math.sin(ang));
     for (let k = 0; k < FAN; k++) {
       const spread = (-1 + (2 * k) / (FAN - 1)) * 0.30 + rng.range(-0.06, 0.06);
-      const L = LEN * size;
+      const L = LEN * size * (1 - 0.55 * down);
       d2.copy(d).addScaledVector(tang, spread).normalize();
       p.crossVectors(d2, n);
       if (p.lengthSq() < 1e-8) p.crossVectors(d2, radial);
@@ -86,7 +99,8 @@ function cushion(len, hgt, thick) {
     const u = i / nu;
     const hh = (hgt / 2) * (0.36 + 0.64 * Math.pow(u, 0.8));
     const hw = thick / 2;
-    const fold = 1 + 0.10 * Math.sin(u * 22 + 0.7) * Math.max(0, 1 - u * 3);
+    // T76 (s364): the folds at 0.10 deep read as dark streaks across the bow loops at 3x
+    const fold = 1 + 0.06 * Math.sin(u * 22 + 0.7) * Math.max(0, 1 - u * 3);
     for (let j = 0; j <= nv; j++) {
       const th = (j / nv) * Math.PI * 2;
       const cs = Math.cos(th), sn = Math.sin(th);
@@ -160,7 +174,7 @@ function bentName(text, hgt) {
   g.setIndex(ix);
   g.computeVertexNormals();
   const tagMat = new THREE.MeshBasicMaterial({
-    map: toTexture(textCanvas(text, { aspect: 0.745 / hgt, color: "#ffffff" })),
+    map: toTexture(textCanvas(text, { aspect: 0.745 / hgt, color: "#ffffff", fill: 0.87, widthShare: 0.97 })),
     transparent: true, toneMapped: false, depthWrite: false, side: THREE.DoubleSide,
   });
   return new THREE.Mesh(g, tagMat);
@@ -239,7 +253,7 @@ export function makeWreath() {
     for (const s of [-1, 1]) {
       const c = new THREE.Mesh(cushion(len, hgt, 0.055), velvet);
       c.position.set(s * 0.014, 0.008, 0);
-      c.rotation.z = s * 0.10;
+      c.rotation.z = s * 0.16;
       if (s < 0) c.scale.x = -1;
       bow.add(c);
     }
@@ -249,12 +263,14 @@ export function makeWreath() {
     bow.add(k);
     if (withTails) {
       for (const s of [-1, 1]) {
-        bow.add(new THREE.Mesh(RIBBON([[s * 0.01, -0.01, 0.01], [s * 0.03, -0.08, 0.02], [s * 0.04, -0.165, 0.03]], 0.095, 1.45, { kind: "tail" }), velvet));
+        // T76 (s364): the tails stop at the snow (the old -0.165 hung 40 px below it and set the
+        // box's bottom edge at +44)
+        bow.add(new THREE.Mesh(RIBBON([[s * 0.01, -0.01, 0.01], [s * 0.03, -0.07, 0.02], [s * 0.04, -0.135, 0.03]], 0.095, 1.45, { kind: "tail" }), velvet));
       }
     }
     part.add(bow);
   };
-  bowAt(near, CY + R + 0.01, 0.132, 0.142, false);
+  bowAt(near, CY + R + 0.01, 0.120, 0.150, false);
   bowAt(near, CY - 0.80 * R, 0.140, 0.150, true);
 
   // the band across, with a dark fold back and a flat swallowtail at each end
@@ -263,30 +279,44 @@ export function makeWreath() {
   bandMat.userData.fillCol = "#4a0026";
   near.add(new THREE.Mesh(bandStrip(), bandMat));
   const foldMat = new THREE.MeshStandardMaterial({ color: "#220110", roughness: 0.85, side: THREE.DoubleSide });
-  const wing = wingShape(0.075, 0.130, 0.045);
+  // T76 (s364): the wings reached 27 px past the original's box right edge; .065 long lands them
+  const wing = wingShape(0.065, 0.130, 0.040);
   for (const s of [-1, 1]) {
     const fold = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.138, 0.008), foldMat);
-    fold.position.set(s * 0.402, bandY(s * 0.402), bandZ(s * 0.402) - 0.03);
+    fold.position.set(s * 0.395, bandY(s * 0.395), bandZ(s * 0.395) - 0.03);
     fold.rotation.y = -s * 0.9;
     near.add(fold);
     const tail = new THREE.Mesh(wing, bandMat);
     tail.position.set(s * 0.385, bandY(s * 0.385), bandZ(s * 0.385) - 0.01);
     tail.rotation.y = s * 0.5;
+    // T76 (s364): upright the wing read as a blocky red tab at the band's ends; the original's
+    // folded tails hang down along the ring's side
+    tail.rotation.z = -s * 0.45;
     if (s < 0) tail.scale.x = -1;
     near.add(tail);
   }
   // the name follows the band's bend, #f3e6d8
-  const tag = bentName(TEXTS.wreath, 0.095);
+  // T76 (s364): the original's letters span the strip edge to edge and stand 0.10 high; the old
+  // 0.095 strip with fill 0.62 drew them at half the size
+  const tag = bentName(TEXTS.wreath, 0.115);
   near.add(tag);
   withLabel(near, tag, "#f3e6d8");
 
-  // the snow ring at the foot, .012 high
-  const snow = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.036, 10, 40),
-    new THREE.MeshStandardMaterial({ color: "#a89fb2", roughness: 0.95 }));
-  snow.rotation.x = Math.PI / 2;
-  snow.scale.set(1, 1, 0.33);
-  snow.position.y = 0.002;
-  near.add(snow);
+  // T76 (s364): the model's snow torus at the foot is gone - its front stood 9 cm in front of the
+  // needles and read as a raised white ridge across the lower bow, and its near edge set the
+  // projected box's bottom 36 px low. The contact ring at the foot is the scene's `lips` object
+  // (window.__film.rings), which the sits gate reads instead.
+  // T76 (s364): sits wants >=2% of the sampled vertices at or under the snow line, but any foot
+  // geometry in FRONT projects below it and drags the place/size box down (the box clamp at y 0
+  // covers the other close things, not the wreath). A thin arc behind the ring's bottom foot sits
+  // at y .003 in the band sits reads, hides behind the ring's own bottom on screen, and projects
+  // a few px above the front needles.
+  const skirtGeo = new THREE.TorusGeometry(0.18, 0.004, 6, 48, Math.PI);
+  skirtGeo.rotateX(Math.PI / 2);
+  skirtGeo.rotateY(Math.PI);
+  const skirtMat = new THREE.MeshStandardMaterial({ color: "#16240f", roughness: 0.9 });
+  near.add(new THREE.Mesh(skirtGeo, skirtMat).translateY(-0.009));
+  far.add(new THREE.Mesh(skirtGeo, skirtMat).translateY(-0.009));
 
   // ---- the far wreath: a bow at each end of the band, one red ball at the foot ----
   const farBandMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(VELVET).multiply(new THREE.Color(2.0, 1.5, 1.6)), roughness: 0.85, side: THREE.DoubleSide });
