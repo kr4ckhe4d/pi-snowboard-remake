@@ -205,8 +205,9 @@ const T73_GOG = [
   [477, 0.35, 0.90, 0.2], [483, 0.22, 0.60, 0], [488, 0.22, 0.60, 0], [495, 0.30, 0.70, 0],
   [498, 0.55, 0.95, 0], [506, 0.70, 0.90, 0], [525, 0.70, 0.90, 0],
 ];
-// PART 6: the goggle light's share on the hood's roll
-const T73_ROLL = [[440, 0], [446, 0.35], [450, 0.70], [454, 1], [463, 1], [464, 0.60], [471, 0.50], [477, 0.20], [483, 0.05], [488, 0]];
+// PART 6: the goggle light's share on the hood's roll. T95b item 12: the scene-14 teal is too
+// strong - it falls away faster: f463 1, f464 .45, f470 .30, f476 0, f488 0
+const T73_ROLL = [[440, 0], [446, 0.35], [450, 0.70], [454, 1], [463, 1], [464, 0.45], [470, 0.30], [476, 0], [488, 0]];
 // PART 7: the ears' and tuft's darkening share (red x k^.8, green and blue x k, linear light)
 const T73_EAR = [
   [0, 0.8], [211, 0.8], [212, 0.45], [239, 0.45], [240, 0.32], [272, 0.32], [273, 0.80],
@@ -303,6 +304,14 @@ function applyLight(mod, tf0 = 0) {
     cloth(rider.hoodMat, f[1]);
     cloth(rider.hoodRollMat, f[1]);
     cloth(rider.neckMat, f[2]);
+  }
+  // T95b item 7: the cloth of jacket and hood shines softly at its edges like fleece - sheen 1,
+  // sheen roughness .38, sheen colour .050 .038 .058 (linear light). Gated at frame 50: the hood
+  // of frames 0-49 (visible in f10/f20) must not change
+  for (const m of [rider.jacketMat, rider.hoodMat, rider.hoodRollMat]) {
+    m.sheen = tf0 >= 50 - 1e-6 ? 1 : 0;
+    m.sheenRoughness = 0.38;
+    m.sheenColor.setRGB(0.050, 0.038, 0.058);
   }
   // T05: the original's snow reads different bright in different shots (keys.json snowLit runs
   // from 185 in S13 to 229 in S16), so each shot may scale the snow albedo

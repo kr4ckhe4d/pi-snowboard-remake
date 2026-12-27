@@ -1,51 +1,78 @@
 # Handoff
 
-## Current state (session 426 end)
+## Current state (session 427 end)
 
-**T94 is DONE ([x])**. All eight items were coded in s425 (commit 9d3b237) and verified; this
-session finished the look-list and closed it:
+**T95 was SPLIT** (recorded in `.ai/decisions.md`): T95a = the head (old T95 items 1-6), T95b = the
+body (old items 7-12: jacket, sleeves, board, hem, roll light), T95c = the old T95b (trousers and
+boots). This session coded **all of T95b** and verified it partly:
 
-1. **f520/f540/f554 as-before look** (Done-when): `still f520 f540 f554 --samples 12` + side
-   sheets 0.5 (out/t94-s426-520.png) read as the originals apart from the shadow edges
-   (sunWobble .07, intended) and the known residuals (tree pillows, house sign, small-gate
-   digits). Nothing moved that should not have.
-2. **Full-res tree-shadow wedges**: f600 re-rendered at 48 samples, 2x crops of both banks
-   (left x0-260 y300-700 = out/t94-s426-wedgeL.png, right x460-720 = wedgeR.png) show broad
-   clean soft wedges with bright bays and NO comb pattern at full res.
-3. **Strings warmed** (the s425 open nuance): the old strings measured NEUTRAL at f634 (arc-dot
-   median R-B +3, original +19) because uColor (1,.84,.80)x3.0 sits on the ACES white shoulder.
-   src/trail.js buildStringLights now uses (1,.68,.46)x2.4; the dots read warm gold at f634/f636
-   (out/t94-s426-str634b.png / str636b.png). Residual kept: our dots sit over the snow where the
-   original's hug the dark tree edges, so they stay a touch softer - placement, not colour; the
-   new 3 px points take over from f638 anyway.
-4. **check 69/69** before (out/check-t94-s426-base.log) and after the string change
-   (out/check-t94-s426.log). The pre-bloom sweep (max 3.5, 0 pixels over 12, f393-454) and the
-   letter/gate measurements were verified in s425 and nothing since touches them.
+1. **Sheen (item 7)**: main.js applyLight writes `sheen = tf0 >= 50 ? 1 : 0`, sheenRoughness .38,
+   sheenColor (.050,.038,.058) linear on jacketMat/hoodMat/hoodRollMat EVERY frame - the gate is
+   needed because the hood (headIn) shows in f10/f20.
+2. **Sleeves (item 8)**: capybara.js arm loop - the two fold tori and the wrist torus are gone; the
+   sleeve is a 96-row x 48-round LatheGeometry over `sleeveR(y) + puff`, puff = .0022 w
+   (|sin(pi(y+.104)/.0425)|^.7 - .5), w = ss01((y+.232)/.018)*(1-ss01((y+.118)/.014)); stripes now
+   48 round; a cuff taper `(1 - .12*(1-ss01((y+.232)/.017)))` hides the open tube edge inside the
+   mitten (without it f129 showed a ring at the cuff - fixed and gone in out/t95-s427-cuff.png).
+3. **Jacket (item 9)**: the four seam rings gone from the jprof groove list; the .217 hem groove
+   .0035 deep; zip = plain band .0115 #9d8b95 (y .175..462, 24 rows) + middle line .0022 #7b6c78,
+   no teeth, base z = max(surf, rollZ) with rollZ = .1234 + .0146*sqrt(1-((y-.192)/.017)^2) inside
+   .175..209 so it rides OVER the hem roll; the puller is kept (not named by the task); pocket
+   strips .0105 #b9b2bd without pullers; liningMat #12142c with userData.fillT .012. strip() now
+   takes an optional base-z function (5th argument).
+4. **Hemtrack (item 10)**: hemtrack.js S12 rows replaced by f393 (.47,.93), f396 (.42,.94),
+   f399 (.36,.95), f402 (.29,.95), f405 (.24,.93).
+5. **Board (item 11)**: capybara.js boardTexture rewritten - canvas 1024x512 (flipY false: canvas
+   row = v*H); the two old cream rim bands are gone; pale line bands #8e5656 at v 9.2-10 and 19-19.8
+   of 22; petals replaced by slimFlake (six arms, twigs (.50,0)->(.72,±.22), lineWidth .075 r PX,
+   round caps); the wall material is white with the SAME canvas map (userData.wall, setBoardStyle
+   sets both maps), fillT .045; BOARD_VARIANTS gains `tip`; setBoardStyle: S11 and S14 -> "tip"
+   (five small tip flakes + (-.335,-.018,.048) tail flake + three kept inboard flakes + three short
+   dashes .0095 at .226/.248/.270 + the three LONG tail dashes; the (.262,.020) flake gone there).
+6. **Roll light (item 12)**: T73_ROLL = [[440,0],[446,.35],[450,.70],[454,1],[463,1],[464,.45],
+   [470,.30],[476,0],[488,0]].
 
-Sheets looked at this session: out/t94-s426-520.png (f520/540/554 side 0.5), wedgeL/wedgeR (f600
-2x), full634/full636 (0.5 side), str634/str634b/str636b (string band 2x).
+Verified so far: eval smoke clean (t2.0, t12.9); `still f58 f84 f129 f372 f396 f470 f507
+--samples 12`; f84 (full frame), f129 (full frame + 2x cuff crop) and f372 (full frame) LOOKED at:
+seams gone, plain zip with middle line to the hem, pocket lines, smooth puffed sleeves, slim
+flakes, tip print on the S11 deck. Baseline check 69/69 at session start:
+**out/check-t95-s427-base.log**.
 
 ## Next step
 
-T95 (rider of scenes 3-15 part 1: face, goggles, hood, jacket, board) is the first `[ ]` task;
-then T95b (trousers and boots); then the residuals T83/T85 BEFORE T22 (see tasks.md).
-
-T95 is large and measured to the model's units; its "was" values are today's code values, so
-start by opening the cited places (capybara.js head/muzzle/eyes/ears, the sleeve/jacket paint in
-body2.js or main.js applyRiderT73, the board canvas in body2.js) and work item by item, sheeting
-with big cut-outs (his head and jacket at least 500 px high) at the listed frames. f10/f20/f36/
-f44 (scene 1-2 close-ups) must stay pixel-identical: the scene gate is tf < 50; prove invariance
-with the worktree recipe (gotcha s417).
+Finish T95b's Done-when, then T95a:
+1. Look at the already-rendered stills f58, f396, f470, f507 (shots/still/NNNN.jpg) and at two or
+   three `compare Sxx --zoom rider` sheets (S04, S12, S14) for the board wall line (pale only on the
+   upper half), the hem lining (dark blue, not brown) and the S14 roll light fall-away; fix what the
+   sheets show wrong.
+2. Prove f10/f20/f36/f44 pixel-identical with the worktree recipe (gotcha s417): worktree at the
+   baseline commit c0c7e98, symlink reference, same-sample stills in both trees, PIL max-diff = 0.
+   The body parts are hidden at tf<50 and the sheen is gated, so the diff SHOULD be zero - if it is
+   not, the gate leaks.
+3. Full `node tools/film.mjs check` (foreground, timeout 240, out/check-t95-s427.log): must stay
+   69/69. Then tick T95b [x] with a NOTE and hand off.
+4. T95a (the head): headIn is SEEN at f10/f20, so items 1-6 need per-frame VARIANTS (old geometry
+   for tf<32, new for tf>=50, head2 stays for 32-49) or per-frame driver gates - see the note in
+   the T95a block. The face vertex-colour driver in applyRiderT73 (rider.face.geometry) and the
+   .42->.30 brow change must follow the visible variant; HEAD_LIFT/cHeadOld/vertsOld are measured
+   from headIn with the old variant visible so f10/f20 keep their pixels.
 
 ## Carry-forward gotchas (still apply)
 
+- **s427: the old rider BODY parts (jacketOld, arms, old board slab) are hidden at tf<50, so capybara
+  body changes cannot touch f10/f20/f36/f44; the HEAD (headIn) IS visible at tf<32 - head changes
+  need variants/gates. Sheen on hoodMat/hoodRollMat/jacketMat is written per frame in applyLight,
+  0 below f50.**
+- **s427: the old board canvas is flipY=false (canvas row = v*H, v = strip/22); the wall material
+  shares the deck canvas (userData.wall) so both maps are set together in setBoardStyle; the hem
+  roll front stands at z .1234+.0146 over y .175-.209 - the zip rides it via rollZ.**
 - **s426: the old strings' uColor is (1,.68,.46)x2.4 (warm gold); do not revert to the x3.0
   (1,.84,.80) white - it sat on the ACES shoulder. Stills are 4-digit shots/still/NNNN.jpg,
   reference frames 3-digit NNN.jpg; out/t92-sheet.py wants f-PREFIXED frame args.**
-- **s425: the T42 band's tail collapse makes zero-area triangles; the card interpolates the
-  varyings BEYOND their corners - every corner input must be clamped in the fragment (main.js
-  T94 block). The pre-bloom sweep probe is out/t94-ball.js (film.accum exposed, half-float
-  decoded; y from the BOTTOM).**
+- **s425: the T42 band's tail collapse makes zero-area triangles; the card interpolates the varyings
+  BEYOND their corners - every corner input must be clamped in the fragment (main.js T94 block). The
+  pre-bloom sweep probe is out/t94-ball.js (film.accum exposed, half-float decoded; y from the
+  BOTTOM).**
 - **s425: the lights-list flag-0 lights sit on the 79 string points (+2 px y); flag-1 = 115 new
   blur-only lights. k = (tf-634)/4 for the handover; the ribbons/beads keep kb = (tf-634)/6.**
 - **s425: film.js DISC zone y's are BOTTOM-up; the task's zone numbers are TOP-down - convert.**
@@ -138,9 +165,11 @@ with the worktree recipe (gotcha s417).
 
 ## Residuals accepted, not tasks
 
+- s427 -> the old jacket keeps its two drawcords and the zip puller (the task names neither; only
+  teeth and the pocket pullers go). The reference f129 shows a toothed zip chain at 1x but the task
+  text is the spec: plain band, no teeth.
 - s426 -> the old string dots sit over the snow (original's hug the dark tree edges) so they read
   a touch softer/paler even when warm; the 3 px points take over from f638. Accepted.
-- s425 -> (the strings' white-dot nuance is FIXED in s426; what remains is the line above.)
 - s424 -> accepted: f38's lower glitter-crop band reads smoother than the original's faint
   sparkle there; f38's thr8 component count 15 vs the original's 33.
 - s424 -> PRE-EXISTING, unowned: two fixed bright dots at ~(152,952) and ~(180,973) at f38.
@@ -163,14 +192,10 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- **out/t94-ball.js** (pre-bloom accum sweep: half-float decode, max + count over 12 per frame;
-  edit the frames list in the file), **out/t94-ball-before.json / -after.json**.
-- **out/t94-s426-*.png** (this session's sheets: 520 side 0.5, wedgeL/R, full634/636,
-  str634/634b/636b), **out/t94-A..G.png** (s425 sheets).
-- **out/t92-glitter-probe.js, out/t92-glitter-foot.js, out/t92-glitter-band.js, out/t92-cloth-probe.js,
+- **out/t95-s427-cuff.png** (this session's 2x cuff crop of f129 after the taper), **out/check-t95-s427-base.log**
+  (69/69 at session start), **out/t94-ball.js** (pre-bloom accum sweep), **out/t94-s426-*.png**,
+  **out/t92-glitter-probe.js, out/t92-glitter-foot.js, out/t92-glitter-band.js, out/t92-cloth-probe.js,
   out/t92-cloth-why.js, out/t92-gate-probe.js, out/t92-sheet.py, out/t92-sundir.js.**
-- **out/check-t94-s426-base.log / out/check-t94-s426.log**: 69/69 at session end; **out/check-t94-s425.log**:
-  69/69 at s425 end; **out/check-t94-base.log**: 69/69 at s425 start.
 - Probe recipe: `node tools/film.mjs eval "$(cat out/x.js)" --t f36` (seek is ASYNC, await it;
   --t takes SECONDS or fN). `still fN --samples N`, `compare Sxx`, `strip`, `object <name>`,
   `check` ~75 s, timeout 240-400, write out/check-*.log.

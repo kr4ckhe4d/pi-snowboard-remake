@@ -285,8 +285,11 @@ function makeBoard() {
   paint.userData.fillT = 0.016;
   paint.userData.fillCol = "#560435";
   paint.userData.noCut = true;
-  const wall = new THREE.MeshPhysicalMaterial({ color: "#a87070", roughness: 0.6, specularIntensity: 0.3 });
-  wall.userData.fillT = 0.07;
+  const wall = new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.6, specularIntensity: 0.3 });
+  // T95b: the side wall carries the same picture as the deck (crimson below, the pale line in the
+  // two bands of strips 9/19), shade fill .045 (was #a87070, .07)
+  wall.userData.wall = true;
+  wall.userData.fillT = 0.045;
   wall.userData.noCut = true;
   const m = new THREE.Mesh(g, [paint, wall]);
   m.position.y = 0.0375;                       // the deck's top at .047 in the board's space
@@ -303,6 +306,8 @@ const BOARD_VARIANTS = {
   dash: { bigFlakes: 4, smallFlakes: 4, dashes: true, underFlakes: false },
   nodes: { bigFlakes: 0, smallFlakes: 4, dashes: true, underFlakes: false },
   s15: { bigFlakes: 4, smallFlakes: 4, dashes: true, underFlakes: true },
+  // T95b: the tip print of scene 11 (all) and scene 14
+  tip: { tip: true },
 };
 const boardTexCache = {};
 function boardVariantTex(name) {
@@ -319,8 +324,9 @@ export function setBoardStyle(rider, id, tf) {
   let style = "base";
   if (id === "S15") style = "s15";
   else if (id === "S12") style = tf >= 418 ? "nodes" : "dash";
-  else if (id === "S05" || id === "S14") style = "dash";
-  else if (id === "S11") style = tf <= 368 ? "dash" : "base";
+  else if (id === "S05") style = "dash";
+  // T95b: the tip print in all of scene 11 and in scene 14
+  else if (id === "S11" || id === "S14") style = "tip";
   else if (id === "S10") style = tf >= 346 ? "dash" : "base";
   let crimson = "#4c0433";
   if (id === "S03") crimson = "#330329";
@@ -334,75 +340,101 @@ export function setBoardStyle(rider, id, tf) {
   if (!paint) return;
   const tex = boardVariantTex(style + crimson);
   if (paint.map !== tex) { paint.map = tex; paint.needsUpdate = true; }
+  // T95b: the side wall reads the same picture (its pale line bands live in it)
+  const wall = [].concat(mesh.material).find(m => m && m.userData.wall);
+  if (wall && wall.map !== tex) { wall.map = tex; wall.needsUpdate = true; }
 }
 
-// T77 PART 1: the deck's canvas. The base fill is the shot's crimson; the snowflakes are six
-// fat closed petals each, #d9cfd8, not lines; three white dashes across at each boot's outer
-// side only where the variant asks; the side wall's cream runs in the two rim bands, wide enough
-// to cover the corner strips (rows 7/22..11/22 and 18/22..22/22). No golden lines on the deck's
-// edge, no lit underside; S15 carries a flake on the plain underside at either end.
+// T77 PART 1 / T95b: the deck's canvas, twice as fine (1024 by 512). The base fill is the shot's
+// crimson; the side wall's pale line lies only in the two bands 9.2-10 and 19-19.8 of the 22
+// strips (#8e5656), the rest of the wall is the crimson like the paint; the snowflakes are slim
+// six-armed stars with twigs, #d9cfd8, not fat petals; three white dashes across at each boot's
+// outer side only where the variant asks; S15 carries a flake on the plain underside at either
+// end; the tip variant (scene 11 and 14) carries the tip print.
 function boardTexture(opts, crimson) {
   const cv = document.createElement("canvas");
-  cv.width = 512; cv.height = 256;
+  cv.width = 1024; cv.height = 512;
   const cx = cv.getContext("2d");
-  cx.fillStyle = crimson; cx.fillRect(0, 0, 512, 256);
-  const topY = (11 / 22) * 256, topH = (7 / 22) * 256;
-  cx.fillStyle = "#a87070";
-  cx.fillRect(0, (7 / 22) * 256, 512, (4 / 22) * 256);
-  cx.fillRect(0, (18 / 22) * 256, 512, (4 / 22) * 256);
+  cx.fillStyle = crimson; cx.fillRect(0, 0, 1024, 512);
+  // T95b: the pale line on the UPPER half of the side wall only
+  cx.fillStyle = "#8e5656";
+  cx.fillRect(0, (9.2 / 22) * 512, 1024, (0.8 / 22) * 512);
+  cx.fillRect(0, (19 / 22) * 512, 1024, (0.8 / 22) * 512);
+  const topY = (11 / 22) * 512, topH = (7 / 22) * 512;
   // an explicit x/z -> px transform so the prints read round on the deck: PX px per unit of
-  // length (512 over 0.88), and the top band maps z +0.1161..-0.1161 onto topH px -> PZ
-  const PX = 512 / 0.88, PZ = topH / (1.72 * 0.1161);
+  // length (1024 over 0.88), and the top band maps z +0.1161..-0.1161 onto topH px -> PZ
+  const PX = 1024 / 0.88, PZ = topH / (1.72 * 0.1161);
   const px = x => (x + 0.44) * PX;
   const pz = z => topY + (0.1161 - z) * PZ;
-  // one six-petal flake: each petal a fat closed leaf from the centre out, drawn in unit space and
-  // scaled by (PX r, PZ r) so it reads round on the deck (the deck's x and z differ in px density)
-  const petalFlake = (X, Z, r, toY) => {
-    cx.save(); cx.translate(px(X), toY(Z)); cx.scale(PX * r, (toY === pz ? PZ : (7 / 22) * 256 / 0.2322) * r);
-    cx.fillStyle = "#d9cfd8";
+  const botH = (7 / 22) * 512;
+  const pzBot = Z => botH * 0.5 + (0 - Z) * (botH / 0.2322);
+  // T95b: one slim flake - six arms from the middle to a blunt end (half width at most .10 of its
+  // length, the line .075 of it), two twigs at each arm from .50 of its length outwards to (.72,
+  // .22 to each side). Drawn point by point in pixels so the width stays round on the deck's x/z
+  // density (the deck's x and z differ in px density)
+  const slimFlake = (X, Z, r, toY) => {
+    const x0 = px(X), y0 = toY(Z);
+    const ax = PX * r, az = (toY === pz ? PZ : botH / 0.2322) * r;
+    const pt = (u, v) => [x0 + ax * u, y0 - az * v];
+    cx.strokeStyle = "#d9cfd8";
+    cx.lineCap = "round";
+    cx.lineWidth = 0.075 * r * PX;
     for (let k = 0; k < 6; k++) {
-      cx.save(); cx.rotate((k / 6) * Math.PI * 2);
-      cx.beginPath();
-      cx.moveTo(0, 0);
-      cx.bezierCurveTo(0.32, -0.32, 0.82, -0.26, 1.0, 0);
-      cx.bezierCurveTo(0.82, 0.26, 0.32, 0.32, 0, 0);
-      cx.closePath();
-      cx.fill();
-      cx.restore();
+      const a = (k / 6) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+      const [ex, ey] = pt(ca, sa);
+      cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(ex, ey); cx.stroke();
+      for (const s of [1, -1]) {
+        const [tx, ty] = pt(0.72 * ca - 0.22 * s * sa, 0.72 * sa + 0.22 * s * ca);
+        const [sx2, sy2] = pt(0.50 * ca, 0.50 * sa);
+        cx.beginPath(); cx.moveTo(sx2, sy2); cx.lineTo(tx, ty); cx.stroke();
+      }
     }
-    cx.restore();
   };
-  // three white dashes straight across at each boot's outer side
-  const dashes = xs => {
-    cx.strokeStyle = C.white; cx.lineWidth = 0.0075 * PX; cx.lineCap = "round";
+  // three white dashes straight across at each boot's outer side; the long ones .0075 wide
+  const dashes = (xs, wdt) => {
+    cx.strokeStyle = C.white; cx.lineWidth = wdt * PX; cx.lineCap = "round";
     for (const x of xs) {
       cx.beginPath(); cx.moveTo(px(x), pz(-0.095)); cx.lineTo(px(x), pz(0.095)); cx.stroke();
     }
   };
-  // the deck's prints (model units): four big petals near the ends, four smaller inboard; the big
-  // ones drop in the S12-from-f418 "nodes" variant
-  if (opts.bigFlakes) {
-    petalFlake(-0.350, -0.050, 0.046, pz); petalFlake(-0.318, 0.058, 0.046, pz);
-    petalFlake(0.318, -0.058, 0.044, pz); petalFlake(0.350, 0.050, 0.044, pz);
-  }
-  if (opts.smallFlakes) {
-    petalFlake(0.262, 0.020, 0.024, pz); petalFlake(-0.255, -0.010, 0.022, pz);
-    petalFlake(0.006, 0.060, 0.030, pz); petalFlake(-0.014, -0.055, 0.026, pz);
-  }
-  if (opts.dashes) {
-    dashes([-0.272, -0.255, -0.238]);
-    dashes([0.238, 0.255, 0.272]);
+  // the tip print's three SHORT dashes .0095 wide near the toe side
+  const shortDashes = () => {
+    cx.strokeStyle = C.white; cx.lineWidth = 0.0095 * PX; cx.lineCap = "round";
+    for (const [x, z0, z1] of [[0.226, 0.020, 0.090], [0.248, 0.028, 0.098], [0.270, 0.060, 0.092]]) {
+      cx.beginPath(); cx.moveTo(px(x), pz(z0)); cx.lineTo(px(x), pz(z1)); cx.stroke();
+    }
+  };
+  if (opts.tip) {
+    // T95b: five small flakes on the tip half, three short dashes near the toe side; on the tail
+    // half ONE flake and the three long dashes as they are; the flake at (.262, .020) goes
+    for (const [X, Z, r] of [[0.272, -0.058, 0.021], [0.330, -0.066, 0.025], [0.300, -0.012, 0.017],
+      [0.352, -0.006, 0.026], [0.328, 0.056, 0.034], [-0.335, -0.018, 0.048]]) slimFlake(X, Z, r, pz);
+    for (const [X, Z, r] of [[-0.255, -0.010, 0.022], [0.006, 0.060, 0.030], [-0.014, -0.055, 0.026]]) slimFlake(X, Z, r, pz);
+    shortDashes();
+    dashes([-0.272, -0.255, -0.238], 0.0075);
+  } else {
+    // the deck's prints (model units): four big stars near the ends, four smaller inboard; the big
+    // ones drop in the S12-from-f418 "nodes" variant
+    if (opts.bigFlakes) {
+      slimFlake(-0.350, -0.050, 0.046, pz); slimFlake(-0.318, 0.058, 0.046, pz);
+      slimFlake(0.318, -0.058, 0.044, pz); slimFlake(0.350, 0.050, 0.044, pz);
+    }
+    if (opts.smallFlakes) {
+      slimFlake(0.262, 0.020, 0.024, pz); slimFlake(-0.255, -0.010, 0.022, pz);
+      slimFlake(0.006, 0.060, 0.030, pz); slimFlake(-0.014, -0.055, 0.026, pz);
+    }
+    if (opts.dashes) {
+      dashes([-0.272, -0.255, -0.238], 0.0075);
+      dashes([0.238, 0.255, 0.272], 0.0075);
+    }
   }
   // the underside: plain crimson; a flake at either end in S15.
-  // The bottom band is canvas rows 0..(7/22)*256 with flipY false
-  {
-    const botH = (7 / 22) * 256;
-    if (opts.underFlakes) { petalFlake(-0.35, 0, 0.040, Z => botH * 0.5 + (0 - Z) * (botH / 0.2322)); petalFlake(0.35, 0, 0.040, Z => botH * 0.5 + (0 - Z) * (botH / 0.2322)); }
-  }
+  // The bottom band is canvas rows 0..(7/22)*512 with flipY false
+  if (opts.underFlakes) { slimFlake(-0.35, 0, 0.040, pzBot); slimFlake(0.35, 0, 0.040, pzBot); }
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
-  // T10c: flipY false puts the drawn petal band back on the deck (the boots stand on it)
+  // T10c: flipY false puts the drawn band back on the deck (the boots stand on it)
   tex.flipY = false;
   return tex;
 }
@@ -827,8 +859,9 @@ export function makeCapybara() {
   // radius itself carries the grooves
   const jprof = smoothCurve(prof.map(p => [p.y, p.x]), 131, 0.186, 0.4995).map(([y, r]) => {
     let rr = r + 0.0010;
-    for (const [gy, gd, gw] of [[0.262, 0.0008, 0.0085], [0.310, 0.0008, 0.0085],
-      [0.358, 0.0008, 0.0085], [0.404, 0.0008, 0.0085], [0.217, 0.0050, 0.0055]]) {
+    // T95b: the four seam rings across the jacket are not in the original - gone; the groove
+    // above the hem stays, .0035 deep (was .0050)
+    for (const [gy, gd, gw] of [[0.217, 0.0035, 0.0055]]) {
       rr -= gd * Math.exp(-(((y - gy) / gw) ** 2));
     }
     return new THREE.Vector2(rr, y);
@@ -845,7 +878,9 @@ export function makeCapybara() {
   // T18g: the hem is closed all round - a rounded band closing the lathe's bottom so the trousers
   // cannot burst through the front as a white bag (f126); the two legs come out below it.
   // T73 PART 8: inside the jacket's lower end one sees the dark lining - its own material, no factor
-  const liningMat = mat("#24100f", 0.95);
+  // T95b: the lining inside the hem is dark blue, not brown (from below one looks into a hole)
+  const liningMat = mat("#12142c", 0.95);
+  liningMat.userData = { fillT: 0.012 };
   const hemCap = new THREE.Mesh(new THREE.SphereGeometry(0.147, 20, 12), liningMat);
   hemCap.scale.set(1, 0.16, 0.86);
   hemCap.position.y = 0.194;
@@ -888,7 +923,7 @@ export function makeCapybara() {
   // normal. strip() builds a ribbon of width w following a polyline (x, y) on the lathe surface.
   const furn = new THREE.Group();
   body.add(furn);
-  const strip = (pts, w, off, m) => {
+  const strip = (pts, w, off, m, zb) => {
     const pos = [], idx = [];
     pts.forEach(([x, y], i) => {
       const [px, py] = pts[Math.max(0, i - 1)], [nx, ny] = pts[Math.min(pts.length - 1, i + 1)];
@@ -896,7 +931,7 @@ export function makeCapybara() {
       const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
       for (const s of [-1, 1]) {
         const qx = x + ty * s * w / 2, qy = y - tx * s * w / 2;
-        pos.push(qx, qy, surf(qx, qy) + off);
+        pos.push(qx, qy, (zb || surf)(qx, qy) + off);
       }
       if (i) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     });
@@ -909,22 +944,16 @@ export function makeCapybara() {
     return mesh;
   };
   const vline = (x, y0, y1, n) => Array.from({ length: n }, (_, i) => [x, y0 + (y1 - y0) * i / (n - 1)]);
-  const zipMat = mat(C.zip, 0.8);
-  // T50: the zip is a flat band 0.0165 wide following the front from y 0.178 to 0.462, two rows of
-  // interlocking teeth, and a silver puller 0.0185 x 0.050 hanging from y 0.424
-  strip(vline(0, 0.178, 0.462, 14), 0.0165, 0.004, zipMat);
-  const toothMat = mat(C.teeth, 0.4);
-  // T60: teeth .0060 x .0030 x .003 at x -.0022 and +.0022, lifted .0048 off the cloth; the right
-  // row stands half a step (.0036) higher so the two rows mesh
-  const toothGeo = new THREE.BoxGeometry(0.0060, 0.0030, 0.003);
-  for (const s of [-1, 1]) {
-    const yOff = s > 0 ? 0.0036 : 0;
-    for (let y = 0.184; y <= 0.456; y += 0.0072) {
-      const tooth = new THREE.Mesh(toothGeo, toothMat);
-      tooth.position.set(s * 0.0022, y + yOff, surf(s * 0.0022, y + yOff) + 0.0048);
-      furn.add(tooth);
-    }
-  }
+  // T95b: the zip is a plain smooth band .0115 wide, #9d8b95, with a line .0022 wide in its
+  // middle, #7b6c78, no teeth; it runs on over the roll of the hem to the roll's lower edge - the
+  // roll (a torus at y .192, tube .017, z-radius .1234) stands ~.010 proud of the lathe there, so
+  // the band's base follows max(surf, roll front)
+  const rollZ = y => (y >= 0.175 && y <= 0.209
+    ? 0.1234 + 0.0146 * Math.sqrt(Math.max(0, 1 - ((y - 0.192) / 0.017) ** 2)) : -1e9);
+  const zipSurf = (x, y) => Math.max(surf(x, y), rollZ(y));
+  const zipMat = mat("#9d8b95", 0.8);
+  strip(vline(0, 0.175, 0.462, 24), 0.0115, 0.004, zipMat, zipSurf);
+  strip(vline(0, 0.175, 0.462, 24), 0.0022, 0.005, mat("#7b6c78", 0.8), zipSurf);
   const pull = new THREE.Group();
   const pullTab = new THREE.Mesh(new THREE.BoxGeometry(0.0185, 0.050, 0.005), mat(C.silver, 0.35));
   pullTab.position.y = -0.025;
@@ -944,11 +973,8 @@ export function makeCapybara() {
   for (const s of [-1, 1]) {
     const A = [s * 0.056, 0.303], B = [s * 0.104, 0.241];
     const pts = Array.from({ length: 8 }, (_, i) => [A[0] + (B[0] - A[0]) * i / 7, A[1] + (B[1] - A[1]) * i / 7]);
-    strip(pts, 0.0125, 0.004, zipMat);
-    const pp = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.020, 0.005), mat(C.silver, 0.35));
-    pp.position.set(A[0], A[1] + 0.004, surf(A[0], A[1]) + 0.006);
-    pp.rotation.z = s * 0.7;
-    furn.add(pp);
+    // T95b: the pockets are plain lines .0105 wide, #b9b2bd, no puller
+    strip(pts, 0.0105, 0.004, mat("#b9b2bd", 0.8));
   }
 
   // ---- arms (T08): shoulder ball keeps the joint closed when the arm turns; sleeve with two
@@ -983,31 +1009,31 @@ export function makeCapybara() {
     const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.066, 28, 20), jacketMat);
     shoulder.position.set(s * -0.01, 0.01, 0);
     arm.add(shoulder);
-    const sleeve = new THREE.Mesh(new THREE.LatheGeometry(sleeveProf, 28), jacketMat);
-    arm.add(sleeve);
-    // T73 PART 9: two folds, not four, tube .0062, ring radius .0045 less than the sleeve
-    // T74 (Claude): the folds and the wrist ring are 12 round the tube and 32 round the ring - at
-    // 6 x 14 their flat facets lay under the 28-sided sleeve and the rings read as polygons
-    for (const fy of [-0.134, -0.174]) {
-      const fold = new THREE.Mesh(new THREE.TorusGeometry(sleeveR(fy) - 0.0045, 0.0062, 12, 32), jacketMat);
-      fold.rotation.x = Math.PI / 2;
-      fold.position.y = fy;
-      arm.add(fold);
+    // T95b: away with the tubes laid round the sleeve - soft puffed rings lie in the sleeve's own
+    // outline between y -.232 and -.104 (96 rows, 48 round): radius plus .0022 w (|sin|^.7 - .5),
+    // w fading in over the lower .018 and out over the upper .014
+    const srows = [];
+    for (let i = 0; i < 96; i++) {
+      const y = -0.232 + (0.232 * i) / 95;
+      const w = ss01((y + 0.232) / 0.018) * (1 - ss01((y + 0.118) / 0.014));
+      const puff = 0.0022 * w * (Math.abs(Math.sin((Math.PI * (y + 0.104)) / 0.0425)) ** 0.7 - 0.5);
+      // T95b: taper the cuff end inside the mitten ball (r .052 at -.254, .047 at -.232) so the
+      // open tube edge does not read as a ring round the sleeve now the wrist torus is gone
+      const r = (sleeveR(y) + puff) * (1 - 0.12 * (1 - ss01((y + 0.232) / 0.017)));
+      srows.push(new THREE.Vector2(r, y));
     }
+    const sleeve = new THREE.Mesh(new THREE.LatheGeometry(srows, 48), jacketMat);
+    arm.add(sleeve);
     const bandMat = mat(C.band, 0.8);
     // T74 (Claude): the stripes 28 sides like the sleeve - at 12 the band's flat sides lay under
     // the cloth (the 12-gon's inscribed radius is .966 r, inside the sleeve) and showed as rows of
     // small triangles instead of two clean closed lines
     for (const by of [-0.072, -0.0955]) {
       const r = sleeveR(by) + 0.0012;
-      const band = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.0125, 28, 1, true), bandMat);
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.0125, 48, 1, true), bandMat);
       band.position.y = by;
       arm.add(band);
     }
-    const wrist = new THREE.Mesh(new THREE.TorusGeometry(0.0450, 0.0070, 12, 32), jacketMat);
-    wrist.rotation.x = Math.PI / 2;
-    wrist.position.y = -0.215;
-    arm.add(wrist);
     // T74 (Claude): the mitten 28 x 20 and the thumb 12 x 9 - the 12 x 10 and 8 x 6 spheres read
     // angular at close range
     const mitten = new THREE.Mesh(new THREE.SphereGeometry(0.052, 28, 20), jacketMat);

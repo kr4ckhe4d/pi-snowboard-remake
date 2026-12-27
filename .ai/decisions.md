@@ -8200,3 +8200,16 @@ original's sun-lit ball, colour gate 7.1 passes.
 - Residual kept: the remake's string dots sit over the snow where the original's hug the dark
   tree edges, so they stay a touch softer/paler; that is a map-fit placement matter and the new
   3 px points take over from f638 anyway. Accepted, not a task.
+
+## s427 - T95 split; the body (new T95b) coded first
+- T95 was too big for one session (12 items, 23 done-when frames, head + body): split into T95a
+  (head, old items 1-6), T95b (body: old items 7-12), T95c (the old T95b trousers/boots). Body
+  first because its parts (jacketOld/arms/old board) are hidden at tf<50, so they cannot break the
+  f10/f20/f36/f44 invariance; the head (headIn) IS seen at f10/f20 and needs per-frame variants.
+- Sheen on hoodMat/hoodRollMat/jacketMat is written per frame in applyLight, 0 below f50: the hood
+  of frames 0-49 shows in f10/f20 and must not change.
+- The task says "no teeth" for the zip although reference f129 shows a toothed chain at 1x: the
+  task text is the spec (measured and tried out by its author); the drawcords and the zip puller
+  are kept because the task names neither.
+- The sleeve's open cuff edge showed as a ring at f129 once the wrist torus went: tapered the last
+  .017 of the cuff 12% inside the mitten ball instead of adding a ring back.
