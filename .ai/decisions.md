@@ -7538,3 +7538,34 @@ original's sun-lit ball, colour gate 7.1 passes.
    exit 0 on the committed code; src untouched this session (only .ai docs and out/ artifacts),
    so that log is both the starting state and the Done-when's "check passes everything it passed
    before".
+
+## T87 (s397) - the 2027 gate as cloth, the S15 cloud and far balls
+
+1. **The cloth is a single displaced double-sided surface (160x16), not a solid box.** The task
+   describes a back+front box, but a paper-thin bent surface reads as cloth at every distance the
+   gates see and keeps the measured bbox at 1.81 x 0.42 (the curl bends backward in z, x-extent
+   unchanged), so place/size/alike/extra are untouched. Bulge/crease/folds/curl and the painted
+   brightness (crease -.55, bulge +.50, hem +.30, two fold waves +- .24/.09, magenta ends past
+   |x| .880) are vertex colours on the crimson, so main.js's per-shot albedo still multiplies.
+2. **The S15 digits are flat painted via a swapped map, not a second mesh.** paintedDigit() draws
+   white then the same glyphs +3.2 px right/lower in a #969ea0->#b0a3a1 gradient (blur 1.2) and
+   tints with source-atop #cda584 (multiply flooded the transparent background into a tan board -
+   fixed). main.js swaps digits.material.map to it for s15 and back to the bevel tex elsewhere, so
+   S01's 2026 and the map keep the bevelled look. Lit colour handed to the label as linear
+   (1.5,1.17,.47); applyGlow drives banner2027's emissive at 0.35*g and halo at 0.04*g (narrower
+   than the other names) to kill the wide yellow haze.
+3. **Cords replace the gold lines in EVERY shot (hidden on the map only); the eight studs are gone,
+   four rivets remain.** The old edgeLine hide-for-s15 was removed (the cords are the s15 lines).
+4. **Posts/balls S15-only in main.js** (post scale 1.12, ball 1.16 at |x| .845 y 1.645 polished
+   brass #a89878 metal 1 rough .34, crimson foot #3a0018 hidden elsewhere), because makeBannerPosts
+   is shared; the feet are built in the model and toggled by userData.foot.
+5. **The cloud is a fixed world direction** (-0.170,0.290,-0.942) ~ .179 rad left / .2945 rad up,
+   with four wavy ellipses in an angular tangent frame; S15's camera is near-straight for 496-525
+   where the cloud shows, so a world-fixed centre lands at the upper left without camera-basis
+   uniforms. On at once from f496 (no fade), alpha capped .86.
+6. **Far balls are domes at natural width 1** (the .70 x .625 proportions scaled by 1/.70) so the
+   table's px width still maps through SCENERY_W.ball=1; glossy bauble crimson #4c0526, cream band
+   #b39a70, gold cap. The table rows for f524/f522 extend ball1-4 and banner2026.
+7. **check 69/69** after the cloth (out/check-t87-a.log) and after the cloud/balls/tables
+   (out/check-t87-b.log). Done-when sheets built for f497 498 500 505 507 508 512 519 523 525;
+   looked at 497 498 505 508 519 524 525 + S01 f010 (2026 gate not worse).

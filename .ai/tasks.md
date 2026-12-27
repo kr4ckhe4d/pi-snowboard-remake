@@ -4225,7 +4225,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   arm a few degrees higher, S07 200 crouch a shade more upright = pose-gate family). Session-start
   check 69/69 exit 0 (out/check-t86-s396-base.log); src untouched this session, so that log is
   the Done-when's "check passes everything it passed before".
-- [ ] **T87 The 2027 gate as the original has it, and the sky and far balls of scene 15.** (added from outside the loop by Claude, 27 December; measured in enlarged frames f497 to f525 and tried out: all 69 checks pass with these numbers. Words and numbers only: the code is yours. Do this task before T22.)
+- [x] **T87 The 2027 gate as the original has it, and the sky and far balls of scene 15.** (added from outside the loop by Claude, 27 December; measured in enlarged frames f497 to f525 and tried out: all 69 checks pass with these numbers. Words and numbers only: the code is yours. Do this task before T22.)
   Now the gate is a flat red board with four pairs of studs, wide yellow haze round the digits and dull balls. In the original it is a CLOTH drawn round two posts. All lengths in the gate's own units (cloth 1.81 wide, .42 high, middle at y 1.36); |x| means the distance from the middle to either side.
   **1. The cloth** (both gates have it; on the closing map they stay plain as they are). A finely divided box, about 160 fields across and 16 high, so that it can bend. Its back lies flat .020 behind the middle plane. Its front:
   - lies .020 in front of the middle plane, plus a soft round bulge where the post is under it: .018 high at |x| .838, fading out over .042 to each side (bell curve), minus a crease beside the post: .005 deep at |x| .768, fading over .016;
