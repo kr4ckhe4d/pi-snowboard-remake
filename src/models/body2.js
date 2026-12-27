@@ -379,14 +379,16 @@ const ARM = {
   // The taper between the cuff and the egg stays inside the egg (s415: a fatter end shows a hard
   // rim): egg centre -0.19, half .037, so the sleeve tip at -0.19 (r .030) hides inside it.
   profile: [
-    // s419: the cuff roll sits right before the egg (its first try at -0.132 left a thin waist
-    // between roll and egg top -0.153 that read as a gap); the roll at -0.138..-0.146 flows into
-    // the egg like the original f36
-    [0.03, -0.19], [0.022, -0.168], [0.016, -0.156], [0.038, -0.146], [0.046, -0.138],
-    [0.042, -0.13], [0.048, -0.116], [0.052, -0.072], [0.055, -0.045], [0.058, -0.012],
-    [0.0594, 0.02], [0.0588, 0.05], [0.0475, 0.075], [0.001, 0.085],
+    // s419: the cuff roll's hand-side edge reaches the egg top (-0.153) so sleeve, roll and egg
+    // join with no neck and no sky gap (two earlier tries left a waist between roll and egg);
+    // inside the egg span the radius stays under the egg's own (0.019 at -0.16, .0325 at -0.19)
+    [0.03, -0.19], [0.02, -0.168], [0.016, -0.158], [0.03, -0.15], [0.05, -0.142],
+    [0.046, -0.132], [0.05, -0.118], [0.052, -0.072], [0.055, -0.045],
+    [0.058, -0.012], [0.0594, 0.02], [0.0588, 0.05], [0.0475, 0.075], [0.001, 0.085],
   ],
-  mitten: { y: -0.19, half: [0.0325, 0.037, 0.0325] },
+  // s419: the egg sits 0.006 back towards the shoulder so its left silhouette overlaps the cuff
+  // roll (on the axis alone the two left a 2-12 px sky slit at the junction)
+  mitten: { y: -0.184, half: [0.0325, 0.037, 0.0325] },
   // s414: the table's y [0.001, -0.0125] puts the rings INSIDE the jacket at the sheet frames
   // (measured on the original f36: the bands cross the visible sleeve 43 px and 31 px out along
   // the arm from the shoulder, 13-14 px apart); the rings sit that far out along the arm here

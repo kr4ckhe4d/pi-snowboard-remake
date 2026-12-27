@@ -4572,7 +4572,23 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   37 px with the arc at the top - a pose-slope re-fit, not paint; tipRise 0.034/0.045 gave no
   thickening and was reverted to the table's 0.018. f50/f57/f123 pixel-identical to 02740c5
   (worktree diff max 0); check 69/69 twice (out/check-s418-start.log, out/check-s418-final.log).
-- [ ] **T91e Jacket and arms look polish (T91b residuals).** The puller tab renders dark at f36 (its place is right, 450-470 vs the original's 448-465; the original's tab catches the light - give the puller its own brighter metal paint or tilt the tab); the scene-2 cuff ridge and mitten egg sit ~25 px towards the shoulder (mine cuff 410-442 + egg 442-475, original ridge 435-460 + egg 465-495 - move the cuff bulge along the arm and/or the reach until they land); the zip bars read a shade bright/thick against the original's fine ladder (barHalf/every); the pocket bar rows read as dashes (pocketEvery/pocketBarHalf); the jacket cloth lacks the original's warm lit side + soft right rim (COLS2.jacket lightFrom/edgeStrength); the stripe band tops are 8 px low at f36 (sleeve radius nuance). Done when: 4x crops of the f36 zip/puller/pockets and a 3x sleeve crop show a bright metal puller with its slot, the cuff ridge and mitten egg at the original's places (<=8 px) and bars as fine as the original's; the scene-1 sheets f1/f14/f24/f31 keep their structure; f50+ unchanged; `check` 69/69.
+- [~] **T91e Jacket and arms look polish (T91b residuals).** The puller tab renders dark at f36 (its place is right, 450-470 vs the original's 448-465; the original's tab catches the light - give the puller its own brighter metal paint or tilt the tab); the scene-2 cuff ridge and mitten egg sit ~25 px towards the shoulder (mine cuff 410-442 + egg 442-475, original ridge 435-460 + egg 465-495 - move the cuff bulge along the arm and/or the reach until they land); the zip bars read a shade bright/thick against the original's fine ladder (barHalf/every); the pocket bar rows read as dashes (pocketEvery/pocketBarHalf); the jacket cloth lacks the original's warm lit side + soft right rim (COLS2.jacket lightFrom/edgeStrength); the stripe band tops are 8 px low at f36 (sleeve radius nuance). Done when: 4x crops of the f36 zip/puller/pockets and a 3x sleeve crop show a bright metal puller with its slot, the cuff ridge and mitten egg at the original's places (<=8 px) and bars as fine as the original's; the scene-1 sheets f1/f14/f24/f31 keep their structure; f50+ unchanged; `check` 69/69.
+  NOTE session 419 PARTIAL - done: the scene-2 aim shortfall is fixed at its root (the camera ray
+  through the hand pixel passed 0.25-0.29 from the shoulder while the .145 reach sphere only
+  reached 0.20-0.23, so aimHands fell to its nearest-point branch and the egg sat 20-40 px short):
+  ARM.reach .145 -> .19 with the egg (mitten.y -0.184) and the cuff roll moved out along the arm,
+  the taper kept inside the egg; zip + pocket bars finer on a new darker COLS2.bar/COLS1.bar; the
+  puller + pocket tabs on a new bright COLS2.pull/COLS1.pull, the puller hung in a subgroup tilted
+  0.30 rad about x with its slot standing proud (it was coplanar and invisible); the shader gained
+  a signed side-rim uniform uSideX (default 0 = old behaviour) and COLS2.jacket took
+  lightFrom [-0.55,0.72,0.42] + edgeStrength .85 + sideX .9; the stripe pair moved 0.009 towards
+  the shoulder; S02 second-hand rows 36-49 nudged (6,20) through a new T91E_HANDS table in
+  scripts/make-t15m-data.mjs (regenerate, never hand-edit riderdata.js). f36 measured: egg right
+  edge 494-495 at y435-445 vs the original's 497-499, egg centre ~(472,437) vs the blob's
+  (478,440-445); junction slits 5-6 px at 1x remain (residual). LEFT: the zip/puller/pocket 4x
+  crops and the 3x sleeve crop not yet looked at after these edits; scene-1 sheets f1/f14/f24/f31
+  not re-looked (the arm geometry changed); f50+ invariance and `check` not re-run since; stripe
+  band tops and the jacket cloth warm side / right rim not yet verified.
 - [ ] **T92 What stands around him in scenes 1 and 2: gate, tree, shadows, powder, sun, glitter.** (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. After T91, before T22.)
   Numbers: `reference/start.json`, parts `scene1` and `scene2`. It is all about frames 0 to 49; from frame 50 on nothing changes.
   **Scene 1 (frames 0 to 31)**

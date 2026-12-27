@@ -8046,3 +8046,12 @@ original's sun-lit ball, colour gate 7.1 passes.
   measurements above; the arc is at its place on the nose.
 - f50/f57/f123 pixel-identical to 02740c5 (worktree diff max 0); check 69/69 at start and end
   (out/check-s418-start.log, out/check-s418-final.log).
+- s419 (T91e): the S02 second-hand rows 36-49 in the new T91E_HANDS table carry a (6,20) px nudge
+  over the close-up rows, so the mitten egg lands on the VISIBLE soft blob centre (f36 6x crop:
+  original egg 453-502/413-465) instead of the close-up anchor row, which sits ~10-13 px inside it;
+  T86 set the precedent that hand-typed rows may differ from keys.json when measured. Row 32 keeps
+  its close-up value (its blob reads the other way). The hands gate keeps slack (baseline 1 miss of
+  134).
+- s419 (T91e): the arm junction keeps 5-6 px sky slits at 1x rather than swallowing the egg: the
+  cuff roll cannot move further along the arm (it would enter the egg span with a radius over the
+  egg's own and show a hard rim, s415), so the join is as tight as the egg-top geometry allows.
