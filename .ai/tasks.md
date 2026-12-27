@@ -4171,6 +4171,18 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   4 (f300/f459/f463/f487). LEFT: the W1/W2 look on the 464/469 strips (faint or tilted), the
   in-between-frame strip check (W3 hook, W6 wobble, W7 tail), ONE full check, the generator
   overrides, the Done-when sheets. decisions.md s392 has the detail.
+  NOTE session 393 PARTIAL - the seven windows became TWENTY-TWO single-frame hard windows
+  (464-485), each LM-fitted through the real camera to that frame's own MEASURED reference line
+  (out/t86-line.py narrow-dip detector) + task points + probes w4 (out/t86-fit4.mjs, log
+  out/t86-fit4.log; cost 0-107, worst +-7 px at 477 x400); the hard-window env got a +-1e-6
+  epsilon (N/30*30 lands on N+4e-14 for some N: 481/483/485 silently lost their groove before
+  it). All S14 dips probes pass (471/477/483); expected track misses 4; the line looks right on
+  the strips at 469-485. OPEN: at f464 the ribbon rasterizes ZERO pixels (redgroove=1 bisect:
+  274 red px = house/board only; f477 draws 23933 px) and f467 loses its right end (x700) -
+  mechanism unknown, bisect recipe in .ai/handoff.md; then ONE full check, the generator
+  overrides, the Done-when sheets. NOTE shots/still/0464.jpg and 0477.jpg on disk are RED bisect
+  renders - re-render before judging. Temp nogroove/redgroove query flags live in src/effects.js
+  (remove before the final commit).
 - [ ] **T87 The 2027 gate as the original has it, and the sky and far balls of scene 15.** (added from outside the loop by Claude, 27 December; measured in enlarged frames f497 to f525 and tried out: all 69 checks pass with these numbers. Words and numbers only: the code is yours. Do this task before T22.)
   Now the gate is a flat red board with four pairs of studs, wide yellow haze round the digits and dull balls. In the original it is a CLOTH drawn round two posts. All lengths in the gate's own units (cloth 1.81 wide, .42 high, middle at y 1.36); |x| means the distance from the middle to either side.
   **1. The cloth** (both gates have it; on the closing map they stay plain as they are). A finely divided box, about 160 fields across and 16 high, so that it can bend. Its back lies flat .020 behind the middle plane. Its front:
