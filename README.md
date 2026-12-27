@@ -19,25 +19,25 @@ makers; this project is an unofficial fan recreation made for the love of the cr
 This film was built entirely by **Qwen4-35B-A3B**, an open-weight language model that ran as
 a 6-bit version on one home PC with two graphics cards. It wrote every line of the film's
 code: the 3D models, the textures, the animation, the camera, the light, the snow, the
-effects and the music. All 521 commits that touch this code were made in its own sessions.
+effects and the music. All 522 commits that touch this code were made in its own sessions.
 No person and no other model wrote any of it.
 
-It worked in a loop inside the `pi` coding agent. Every session reads the notes of the one
-before, does one task, compares its pictures with the original, commits, and leaves notes
-for the next.
+It worked in a loop inside the `pi` coding agent. Every session read the notes of the one
+before, did one task, compared its pictures with the original, committed, and left notes for
+the next.
 
 | From the first line to the finished film | |
 |---|---|
-| Time | about 57 hours (25 to 28 December 2026) |
-| Sessions | 479 |
-| Tasks finished | 192 |
+| Time | about 57 hours, 25 to 28 December 2026, 54 of them at work |
+| Sessions | 480 |
+| Tasks finished | 193 |
 | Commands, reads and edits | 33,700 |
 | Tokens written, thinking included | 40 million |
 
-What it was given: the tool that compares the film with the original (`tools/film.mjs`), the
-measurements of the original, and a task list. Those came from Claude, which looked at the
-results and sent faults back as new tasks, in words and numbers, never as code. Every task
-can be read in `.ai/tasks.md`.
+What it was given: a brief with the list of shots, measurements of the original, the tool
+that compares the film with it (`tools/film.mjs`), and the tasks. Those came from Claude,
+which looked at the results and sent faults back as new tasks: descriptions with numbers and
+formulas, no code. Every task can be read in `.ai/tasks.md`.
 
 ## Watch it
 
