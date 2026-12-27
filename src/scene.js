@@ -151,13 +151,14 @@ export function buildScene() {
   // drawn beyond it), so the sky begins right behind the trees; -1e9 everywhere else. main.js
   // writes it every frame; the ground shader discards what lies beyond it
   const groundCut = { value: -1e9 };
-  // T89: the far edge of the snow - where the foot line (src/background-data2.js) lies BELOW our
-  // snow's horizon the field would cover the feet of the background trees, so it ends earlier:
-  // fine noise between 0.55 L and 1.0 L of L (L = 0.97 camY / tan(-foot)) and a fade to the far
-  // snow's tone across the band; the wall behind (src/background.js) goes on in nearly the same
-  // tone. uTrim = (inner, outer, amount), uTrimCol the linear far-snow colour; main.js writes
-  // both every frame, amount 0 outside the BG2 shots. The clones (ring, mound) share this
-  // onBeforeCompile, so they pick the handles up for free
+  // T89/T99: the far edge of the snow - where the foot line (src/background-data2.js) lies BELOW
+  // our snow's horizon the field would cover the feet of the background trees, so it ends
+  // earlier: at L everywhere (L = 0.97 camY / tan(-foot)) with a smooth fade to the far snow's
+  // tone from 0.55 L to L; the wall behind (src/background.js) goes on in nearly the same tone.
+  // T99: the old per-patch noise (edge jumping 0.55 L..L in 3 m cells) read as dark and white
+  // dashes along the tree feet at f153/f163/f165/f285. uTrim = (inner, outer, amount), uTrimCol
+  // the linear far-snow colour; main.js writes both every frame, amount 0 outside the BG2 shots.
+  // The clones (ring, mound) share this onBeforeCompile, so they pick the handles up for free
   const uTrim = { value: new THREE.Vector3(380, 390, 0) };
   const uTrimCol = { value: new THREE.Vector3(1, 1, 1) };
   // T41: the forest shade of the map's hill - one 3x3 homography per frame (scene snow -> hill),
@@ -665,15 +666,13 @@ if (uGlintD > 0.0) {
   }
   gl_FragColor.rgb += add;
 }
-// T89: the far edge of the snow - the field ends earlier where the foot line lies below our
-// horizon (fine noise between 0.55 L and L) and fades to the far snow's tone across the band;
-// beyond the edge nothing is drawn (the wall behind goes on in nearly the same tone)
+// T89/T99: the far edge of the snow - the field ends at L everywhere and fades smoothly to the
+// far snow's tone from 0.55 L to L; beyond the edge nothing is drawn (the wall behind goes on in
+// nearly the same tone)
 if (uTrim.z > 0.001) {
   float dc = distance(vWPos.xz, cameraPosition.xz);
-  float n = 0.65 * ghash(floor(vWPos.xz * 0.35)) + 0.35 * ghash(floor(vWPos.xz * 1.3));
-  float edge = mix(uTrim.x, uTrim.y, n);
-  if (dc > edge * 1.02) discard;
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, uTrimCol, smoothstep(edge * 0.8, edge, dc) * 0.85 * uTrim.z);
+  if (dc > uTrim.y * 1.02) discard;
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, uTrimCol, smoothstep(uTrim.x, uTrim.y, dc) * 0.85 * uTrim.z);
 }`);
   };
   const ground = new THREE.Mesh(new THREE.CircleGeometry(400, 64), groundMat);

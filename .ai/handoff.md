@@ -1,44 +1,67 @@
 # Handoff
 
-## Current state (session 447 end)
+## Current state (session 448 end)
 
-**T97 is [x] DONE.** The wool hat is complete: fuzz shells, per-part stitch canvases, the per-corner
-wool shader, calibrated colours, the lit text until f426 - and this session the looks pass, the ten
-done-when sheets, the flicker grid, the small-hat frames and two full checks (69/69:
-out/check-t97-s447.log mid-session, out/check-t97-s447-final.log after the labels change; the
-session-START check was 68/69 because the s446 rewrite had never been checked and the labels gate
-failed at f384/f392).
+**T99 is [x] DONE.** The three faults are fixed with the task's own numbers: (1) the torn snow edge
+at the tree feet - the uTrim shader's per-patch noise is GONE (src/scene.js: the field ends at
+`uTrim.y * 1.02` everywhere, the fade to the far-snow tone runs `uTrim.x -> uTrim.y` with the same
+0.85 strength; the ring/mound clones share the same onBeforeCompile and pick it up); (2) the S07
+stocking sweeps in from the left edge at FULL size (s07.js place+scale are the task's rows: hidden
+to f182 via the [170,0],[182,0] anchors, 1.30 outside the picture at f183, no ramp ever seen;
+paired frames 185/186 and 190/191 typed as two equal keys); (3) the S04 snowman and the 2026 gate
+slide behind the rider at f115-119 (s04.js tail rows; the gate's scenery window used to end at
+114+0.6, which WAS the "gate is gone after f114" fault). Done-when sheets: out/t99/fix-{153,163,
+165,285}-my3x.jpg (item 1, 3x, dashes gone), out/t99/stockA.jpg (f183/184/185/187/188, crop
+y 350-1000) + stockB.jpg (f190/192/198/204 full) for item 2, out/t99/s04slide.jpg (f112/114/115/
+117/118/119, crop y 380-760) for item 3. check 69/69 exit 0 (out/check-t99-s448.log) with EVERY
+gate line byte-identical to the session-start log (out/check-t99-base.log).
+
+Bookkeeping this session: T97's checkbox was left `[~]` by s447 although its NOTE/commit/handoff
+all say DONE - flipped to `[x]`. And an EXTERNAL process committed T99b ("Scene 12: the long
+shadows of the forest on the slope", 50a90e8) on top of HEAD mid-session; my working tasks.md was
+based on the older HEAD, so I restored it from HEAD (`git checkout HEAD -- .ai/tasks.md`) and
+re-applied my T97 flip + T99 tick on top - the T99b block survives.
 
 What changed this session in src/:
-- `src/models/beanie.js`: `stitchCanvas(ribs, rows, seed, gap, groove, lwV)` - the gap, the V groove
-  and its line width are now per part. BRIM: gap .60, groove .82, lw .10 (the reference's brim gaps
-  are soft warm shadows, ~.6 of the face; the brief's .30 gap on the brim rendered near-black
-  stripes and failed the labels gate's dark high-pass). CROWN: gap .30, groove .72, lw .15 kept (the
-  crown's dark decile IS its stitch contrast - softening it lifted every crown decile out of 20),
-  but the pale crown stroke above each V dropped 1.0 -> .90 so each stitch row reads as one dark
-  line. Pompom `hairW` .34 -> .45 (the f384 fuzz read sparse/smooth).
-- `src/labels.js`: `LIT.beanie` [380, 426] -> [378, 426]. The reference's own frames switch between
-  f376 (dark maroon) and f378 (fully gold); with the 2-frame ramp a 380 start left the text dark on
-  the f378 done-when sheet. keys.json's 380 is the first fully-lit measured key frame. End 426 per
-  the task (the hat has left the picture; at f418-422 neither film shows the hat any more).
-
-Measurements that hold (out/t97/dec.py, letters.py at samples 24): f367 within 20 on EVERY channel
-of crownL/M/R, brim and pompom (worst +19); f384 crownL within 20 with the hat-aligned box
-(-18..+5); labels gate dark 10.8 (f384) / 13.9 (f392) vs thresholds 15.2 / 16.3, clear .89/.82.
+- `src/scene.js`: the T89 uTrim block lost its two `ghash(floor(vWPos.xz * ...))` noise terms and
+  the `mix(uTrim.x, uTrim.y, n)` edge; comments updated (T89/T99).
+- `src/main.js`: only the uTrim comment (the writes at ~2215 are unchanged - inner/outer/amount
+  still mean 0.55 L / L / ws).
+- `src/shots/s07.js`: stocking place+scale replaced by the task's rows, T86 comment replaced.
+- `src/shots/s04.js`: snowman place tail rows (112-119) and banner2026 scenery tail rows
+  (115-119) added, T75/T99 comments.
 
 ## Next step (in order)
 
-1. **T83** (open, found s378): hard mauve rectangle on the snow left of the board in S13 f455-463 at
-   (45-85, 762-777). PRE-EXISTING. After T96c the S13 cloud no longer covers that area - re-check
-   whether the rectangle is still visible at f455-463 before chasing it (stills first; it may read
-   clean now and become a no-op).
-2. **T85** (open, found s384): snow field's picture-space placement suspicion (ground field ndc
+1. **T99b** (open, added externally mid-s448): the S12 forest's long violet shadows f417-454.
+   `reference/slope-shade.json` (read only) is a 146x46 table (hill z = 8 + .1*row, hill x =
+   -5 + .1*col, k in percent) that replaces the SHADE_EW edge table's shift/softness: read k as a
+   small texture smooth between the numbers, border values outside, none right of hill x -.5;
+   multiply the snow by 1 at k 0 and by (.14,.22,.36) at k 1 (was .32,.42,.58); THEN re-solve the
+   S12 colour field (`SNOW_ONLY=S12 node scripts/solve-snow.mjs`, ~25 s, the author's run ended at
+   mean 1.8). Done when: whole-picture sheets at f418/426/432/438/444/450/454 show the same
+   shadows with the same tips; f417-425 one by one (move with the slope, no steps/hard edges);
+   f396, f405 and one frame of every other scene as before; check 69/69 (shade, colour, steady).
+2. **T83** (open, found s378): hard mauve rectangle on the snow left of the board in S13
+   f455-463 at (45-85, 762-777). PRE-EXISTING. After T96c the S13 cloud no longer covers that
+   area - re-check whether the rectangle is still visible at f455-463 before chasing it (stills
+   first; it may read clean now and become a no-op).
+3. **T85** (open, found s384): snow field's picture-space placement suspicion (ground field ndc
    from gl_FragCoord vs vClip; ring x0.5 vs ground x1.0 at one f444 pixel).
-3. **T22** last: README, credits, render --samples 48 --side, every acceptance check,
+4. **T22** last: README, credits, render --samples 48 --side, every acceptance check,
    goal_complete only when every task is [x] and all checks pass in-session.
 
 ## Carry-forward gotchas (still apply)
 
+- **s448: an external "Claude" process can commit new tasks (e.g. T99b) on top of HEAD WHILE a
+  session runs. Before committing .ai/tasks.md, `git log --oneline | head -3`: if HEAD moved past
+  the commit your session started on, restore tasks.md from HEAD and re-apply your tick(s) -
+  committing a stale working copy deletes the new task block.**
+- **s448: the uTrim far-edge trim is noise-free now (edge = uTrim.y, fade uTrim.x -> uTrim.y);
+  do not re-add per-patch noise - the 3 m cells read as dark/white dashes along the tree feet.**
+- **s448: trackLinear returns 1 OUTSIDE its key range and track clamps to the first/last key; a
+  "hidden until frame N" state must be anchored with explicit 0 keys (s07 stocking: [170,0],
+  [182,0]). Paired equal frames are two equal keys, not one spanning key.**
 - **s447: the labels gate (`letters` in tools/film.mjs) high-passes L* inside the label box and
   fails when my dark = -(max 8th pct of each half) exceeds max(15, 2 x the reference's dark). Near-
   black rib gaps inside the box fail it; the fix is a softer gap multiplier on the brim, not a
@@ -98,8 +121,8 @@ of crownL/M/R, brim and pompom (worst +19); f384 crownL within 20 with the hat-a
   hangs the page. Read named fields only. And a cold Chrome can take > 120 s: give eval calls
   timeout 240.**
 - **s436: bridgeLegs3's rim tuck is min(0.02, max(0.008, L*0.25)) - NOT s434's .06 sink.**
-- **s435: a standalone FEET-mimicking probe reported DIFFERENT trousers numbers from the check's own
-  FEET. Trust `check`'s feet line.**
+- **s435: a standalone FEET-mimicking probe reported DIFFERENT trousers numbers from the check's
+  own FEET. Trust `check`'s feet line.**
 - **s434: padBand's section multiplies shortArc's px by hw and runs in reverse; tubeRings' `closed`
   flag wraps the section - only the pads pass it. Probe winding with out/t95c-padprobe.mjs (signed
   volume), never by eye.**
@@ -188,6 +211,9 @@ of crownL/M/R, brim and pompom (worst +19); f384 crownL within 20 with the hat-a
 
 ## Residuals accepted, not tasks
 
+- s448 -> T99 done: no new residual seen on the done-when sheets; the only carried-over note is
+  that the S08 211 -> 212 cut still jumps the stocking scale 0.917 -> 1 (S08 carries no stocking
+  scale entry) as it always did (0.866 -> 1 before), and the cut hides it.
 - s447 -> T97 done: the crown's chevrons and black gap stripes read heavier and harder than the
   reference's fine ribs (their softness is DoF - the reference's hat is slightly out of focus at
   f367-390, mine in focus); the crown reads magenta vs the reference's crimson inside the decile
@@ -244,6 +270,10 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s448: out/t99/ - fix-153/163/165/285-my3x.jpg (the torn-edge frames after the uTrim fix, 3x),
+  base-153-ref/my3x.jpg + base-163/165/285-my3x.jpg (the BEFORE crops), stockA.jpg / stockB.jpg
+  (stocking done-when sheets), s04slide.jpg (snowman+gate slide sheet), strip-base.jpg (unused
+  first attempt). check-t99-base.log + check-t99-s448.log (69/69, gates identical).**
 - **s447: out/t97/ - sheet.py (done-when sheets: largest-red-component hat box, union, original
   above remake, hat 560 px), letters.py (replica of the gate's letters() high-pass: ref/my dark
   and clear per frame), probe-labelbox.js (my tag's projected box), dec.py (decile comparer),

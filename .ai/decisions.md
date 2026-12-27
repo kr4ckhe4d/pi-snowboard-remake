@@ -8624,3 +8624,32 @@ original's sun-lit ball, colour gate 7.1 passes.
   the reference's hat is slightly out of focus there, mine is in focus); the crown reads magenta vs
   the reference's crimson inside the decile window (crownL m g -13, l g -19, within 20); the pompom
   reads larger/rounder; hat place/size per-shot family. check 69/69 (out/check-t97-s447-final.log).
+
+## session 448 (T99)
+
+(1) T97's checkbox in tasks.md was left `[~]` by session 447 although its NOTE and commit say DONE
+and the handoff says "[x] DONE" - flipped to `[x]` as bookkeeping; no code touched for it.
+(2) Task choice: the handoff's "Next step" listed T83, T85, T22 and omitted T99 (added two minutes
+before the s447 commit, "After T97, before T22"). With T97 done, T99 is the first open task whose
+dependencies are [x] in tasks.md order, so T99 is this session's task; T83/T85/T22 stay next.
+(3) T99 item 1 (torn snow edge): the uTrim shader's per-patch noise (edge jumping 0.55 L..L in
+2.86 m cells) is gone per the task - the field now ends at uTrim.y*1.02 everywhere and fades
+smoothly uTrim.x -> uTrim.y with the same 0.85 strength. The dark/white dashes at the tree feet
+(f153/f163/f165/f285, worst at f285 right side y 570-585) are gone in 3x crops; every gate line of
+`check` is byte-identical to the session-start log, so no other shot felt it (uTrim only runs in
+the BG2 shots and the fade band widened from 0.44-0.8 L..L to 0.55 L..L as the task asks).
+(4) T99 item 2 (stocking): the task's rows typed as-is into s07.js place+scale. Decisions inside
+the typing: the scale table keeps [170, 0], [182, 0] anchors so the stocking stays hidden from the
+shot's first frame and the only ramp is 182 -> 183 (f183 is outside the picture at full size 1.30,
+so no growth is ever seen); the paired frames (185/186, 190/191) are typed as two equal keys each,
+not one key spanning them, so the Hermite track is flat inside the pair. The old T86 comment (the
+184 -> 186 ramp rationale) is replaced by the T99 note. S08 has no stocking scale entry (s = 1),
+so the 211 -> 212 cut jumps 0.917 -> 1 as it always did (0.866 -> 1 before); the cut hides it.
+(5) T99 item 3 (S04 slide): the snowman's tail rows (112-119) and the gate's tail rows (115-119)
+typed as given; the gate's scenery window now runs to 119.6 instead of ending at 114 + 0.6, which
+is exactly the "gate is gone after f114" fault. Verified on the six-frame sheet: snowman and gate
+slide left behind the rider in both films at f115-119.
+(6) Done-when sheets: out/t99/fix-153/163/165/285-my3x.jpg (item 1, 3x), out/t99/stockA.jpg
+(f183/184/185/187/188, crop y 350-1000) + stockB.jpg (f190/192/198/204 full) for item 2,
+out/t99/s04slide.jpg (f112/114/115/117/118/119, crop y 380-760) for item 3; check 69/69 exit 0
+(out/check-t99-s448.log), gates identical to out/check-t99-base.log.

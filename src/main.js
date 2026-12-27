@@ -2201,9 +2201,9 @@ function applyShot(mod, t) {
   if (!new URLSearchParams(location.search).has('notrees')) applyTreeShot(scene, mod.id);
   const bg = backgroundGroup(mod, scene, SNOW_COLOR);
   if (bg) { bg.visible = true; updateBackground(mod, camera, tf0); }
-  // T89: the ground trim - where the foot line lies below our snow's horizon the field ends
-  // earlier (0.55 L to L by fine noise) and fades to the far snow's tone; the wall behind goes
-  // on in nearly the same tone. Shots without a BG2 entry keep amount 0
+  // T89/T99: the ground trim - where the foot line lies below our snow's horizon the field ends
+  // at L and fades smoothly to the far snow's tone from 0.55 L; the wall behind goes on in nearly
+  // the same tone. Shots without a BG2 entry keep amount 0
   {
     const b2 = bg && bg.userData.bg2;
     if (b2) {
