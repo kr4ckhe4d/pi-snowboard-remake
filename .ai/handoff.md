@@ -2,9 +2,11 @@
 
 ## Current state (session 460 end)
 
-**T99i, T83 and T85 are all [x] DONE this session. `check` is 69/69 twice: before the snow solve
-(out/check-t99i-s460.log) and after it (out/check-t99i-s460b.log = the new baseline). Working tree
-clean after this commit; nothing is half-typed.**
+**T99i is [x] DONE this session (the only tick: the harness refuses two). `check` is 69/69 twice:
+before the snow solve (out/check-t99i-s460.log) and after it (out/check-t99i-s460b.log = the new
+baseline). T83 and T85 have their Done-whens VERIFIED (crops in out/, line in decisions.md s460)
+but stay [ ] - the one-task-per-session rule; tick them first next session after a one-glance
+re-look at out/t99i-t83-*.jpg and out/t99i-t85-*.jpg. Working tree clean after this commit.**
 
 What session 460 did (all eight T99i items were already typed in s459, commit 1f6c0d8):
 1. `check` run first: 69/69, gate lines identical to the s459 baseline except improvements
@@ -29,10 +31,12 @@ What session 460 did (all eight T99i items were already typed in s459, commit 1f
 
 ## Next step (in order)
 
-1. **T99j** - the next `[ ]` task (board shade in scenes 1/2/4/7/10, calm snow of scene 1, the
+1. Tick **T83** and **T85** (their NOTEs say what was verified; re-look at the four t83 crops and
+   the three t85 crops, then tick both in one commit - they are look-only tasks, no code change).
+2. **T99j** - the next `[ ]` task (board shade in scenes 1/2/4/7/10, calm snow of scene 1, the
    wreath's name). Read its block in .ai/tasks.md in full; its numbers are typed as given.
    Baseline for "no line that passed may fail": out/check-t99i-s460b.log (69/69).
-2. Then T99k, then T99m, then T99n, then T22 last.
+3. Then T99k, then T99m, then T99n, then T22 last.
 3. Reminder for any task that touches S12 snow or SKIN: solve-snow (SNOW_ONLY=S12) runs LAST,
    then re-render the S12 stills and re-check (s374).
 

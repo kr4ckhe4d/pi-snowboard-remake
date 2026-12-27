@@ -5213,7 +5213,8 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   outside the loop by Claude, 27 December: the cause is found, it was the plume row S13 "under the
   board", and T99i replaces that row. Nothing is left to search here.)
   Done when, after T99i: stills at f455 f458 f461 f463 show clean snow there like the original's at 3x and
-  `check` passes everything it passed before. NOTE session 460: DONE - the T99i row replaced the cause; 4x crops of (20,700)-(160,830) at f455/458/461/463 (out/t99i-t83-*.jpg) show soft white powder and grey-mauve churn left of the tail like the original's, no hard-edged mauve parallelogram in any of the four; check 69/69 (out/check-t99i-s460b.log).
+  `check` passes everything it passed before. NOTE session 460: verified, left untick-ed by the
+  one-task-per-session rule (T99i was this session's task): the T99i row replaced the cause; 4x crops of (20,700)-(160,830) at f455/458/461/463 (out/t99i-t83-*.jpg) show soft white powder and grey-mauve churn left of the tail like the original's, no hard-edged mauve parallelogram in any of the four; check 69/69 (out/check-t99i-s460b.log).
 
 - [x] **T84 The house foot: nine discrete snow lumps read as cotton balls; the original shows one
   continuous soft skirt.** (split out of T47, s384: the lumps proved to be the house model's, not
@@ -5241,7 +5242,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   foot there is a terrain drift with soft shading gradients); raising the skirt over the bank
   crest was tried and reverted (worse at f444); a tonal lever is the untried knob - logged in
   decisions.md and the handoff as an accepted residual.
-- [x] **T85 The snow field's picture-space placement is suspect on the ground.** (found in the T47
+- [ ] **T85 The snow field's picture-space placement is suspect on the ground.** (found in the T47
   bisect, s384) A render with the ground's field ndc taken from gl_FragCoord instead of vClip moved
   567k pixels at f444 (mean 22/255) - but that wrapper also caught the trackBand/mound/s15fx clones
   (they capture ground.material.onBeforeCompile after main.js wraps), so the diff may be the track,
@@ -5252,7 +5253,9 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   paler than the ground: its base colour was never set anew per scene. The snow's colours are checked in
   every scene and pass. So no new placement work.) Done when, after T99i: stills of f430 f444 f454 show no
   edge between ground, ring and strip, one line about it stands in .ai/decisions.md, and `check` passes
-  all 69 lines. NOTE session 460: DONE - full-res crops of f430/f444/f454 (out/t99i-t85-*.jpg) show no
-  edge between ground, ring and strip (skirt, house shadow band and track all soft); the line stands in
-  .ai/decisions.md s460; check 69/69. The field's ndc source is untouched - the mismatch was the strip's
-  stale base colour, fixed by s459's per-frame colour+map follow.
+  all 69 lines. NOTE session 460: Done-when VERIFIED but left untick-ed by the one-task-per-session
+  rule (T99i was this session's task): full-res crops of f430/f444/f454 (out/t99i-t85-*.jpg) show no
+  edge between ground, ring and strip (skirt, house shadow band and track all soft); the line stands
+  in .ai/decisions.md s460; check 69/69. The field's ndc source is untouched - the mismatch was the
+  strip's stale base colour, fixed by s459's per-frame colour+map follow. TICK NEXT SESSION after a
+  glance at those three crops.
