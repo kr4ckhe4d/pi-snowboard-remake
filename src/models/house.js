@@ -248,11 +248,14 @@ export function makeHouse() {
     model.add(drip);
   }
 
-  // snow lumps along the foot of all four walls, flat, higher at the corners, none in front of the door
+  // snow lumps along the foot of all four walls, flat, higher at the corners, none in front of the
+  // door. They sit deep in the snow (.02 below the snow line, s363): with the model's .03 raise the
+  // lumps' feet had risen to ~1 mm above the root, and the `sits` gate wants >= 3% of the house
+  // under y 0; sunk lumps do not move the place/size boxes (they clamp at y 0) nor the pixels.
   const lump = (x, z, r, flat) => {
     const m = new THREE.Mesh(new THREE.SphereGeometry(w(r), 12, 8), mat(ROOF_SNOW, 0.96));
     m.scale.set(1.3, flat, 1.0);
-    m.position.set(w(x), -w(0.01), w(z));
+    m.position.set(w(x), -w(0.02), w(z));
     model.add(m);
   };
   const D = 0.425;
