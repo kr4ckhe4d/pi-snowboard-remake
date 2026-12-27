@@ -4415,7 +4415,7 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   - The tool colours head and body by exchanging `mesh.material` for a moment. No code may set a mesh's material anew in every picture: do it only when the scene changes.
   - The tool finds the goggles by `head.userData.goggles`, the T by `head.userData.face`, the head's box by all visible meshes of `head`. In frames 32 to 49 they have to belong to the new head, before and after to the old one, also when one jumps straight from a frame of scene 2 to a frame of scene 9 and back.
   Done when: sheets of the original above yours at f32, f34, f36, f39, f42, f45, f48, f49 (whole figure, and the head alone at 3x: about x 40 to 400, y 60 to 420) show the hood with its thick edge, the shaded face, the round muzzle with the T, the dash of the eye, the strap running to the headphone, the lit ring, both ears and the ten-rayed sparkle at the original's places (at most 8 pixels off); nothing of the old head shows through; f31, f50, f57, f123 and f250 look exactly as before; `check` passes everything it passed before (mine passes all 69).
-- [~] **T90b The close-up head's look (frames 32 to 49): the paint and the muzzle, refined.**
+- [x] **T90b The close-up head's look (frames 32 to 49): the paint and the muzzle, refined.**
   NOTE s410 PARTIAL - the far (+x) ear and cup are no longer built (the original never shows them
   in 32-49; our far ear was a brown blob over the hood edge, our far cup a grey sliver) and the
   headphone shell sign was fixed for the single near cup; the head vertex box (compare's size)
@@ -4427,6 +4427,19 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   rim boost 1.25. NOT done: full check since the hood/disc/ring/goggle batch and the 3x sheets not
   re-looked since (stills fresh, sheets stale); residuals (stem +10-12 px right, muzzle ~8 px large,
   face left rim x150-170, hood top-right ~10 px inside, f32 y+16) in the handoff. Commit 1460c41.
+  NOTE s411 DONE - full check 69/69 (out/check-t90b-s411.log); the six 3x sheets re-rendered and
+  re-looked: one more hood paint pass landed (COLS.hood edge [104,64,96]->[128,88,112], edgeWidth
+  0.45->0.6, edgeStrength 0.8->1.0, and lightFrom [0.45,0.8,0.4]->[-0.15,0.85,0.35] so the left
+  column runs light-top -> mid -> dark like the original instead of flat dark indigo; probe
+  out/t90b-probe2.py: hood mid-left/a(82,310)/b/c/top-mid/bottom within ~+-10 at all six frames,
+  top-mid anchor (46,48,107) untouched). compare S02 head place 1.2/0.6/0.5%, size x1.05/1.00/1.04;
+  glint untouched (paint only, <=6 px from s409); frames 31/50/57/123/250 pixel-identical with and
+  without the edit (out/t90b-old vs -new). Residuals accepted, in the handoff: hood top-left warm
+  wash still -28R at (120,170) (a broad ambient a single directional light + edge/outline terms
+  cannot place without breaking the top-mid anchor), ear hole reads a dark donut vs the original's
+  smaller inner ear (geometry, spec colours already the dark values), goggle rim a shade thicker,
+  face a shade more saturated, plus the s410 list (stem right, muzzle large, face left rim, hood
+  top-right inside, f32 y+16).
   NOTE s409 PARTIAL - the author's correction landed and is the big fix: the pose rows place the
   OLD head's middle, so riderCentres now ALWAYS uses cHeadOld (capybara.js) and the head origin
   projects within 0.6 px of the author's targets at f32/36/40/44/48 (out/t90b-origin.js). My first

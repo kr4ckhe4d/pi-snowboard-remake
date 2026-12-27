@@ -7862,3 +7862,25 @@ original's sun-lit ball, colour gate 7.1 passes.
 - Ring disc [168,160,178]->[156,150,168] light: renders (157,150,168) vs the original's
   (160,158,172); ring boost 1.4 -> 1.2; goggle rim paintMat boost 1.25 so the thin line blooms like
   the original's soft band (NOT verified on a sheet yet - the sheets predate this batch).
+
+## s411 (T90b finish)
+
+- T90b finished: check 69/69 (out/check-t90b-s411.log), six 3x sheets re-looked, compare S02 head
+  place 1.2/0.6/0.5% size x1.05/1.00/1.04, glint untouched, frames 31/50/57/123/250 pixel-identical
+  with and without the edit (out/t90b-old vs out/t90b-new - the on-disk baselines from 14:17/15:45
+  were STALE, an old-code render is the correct "before" reference for a paint-only change).
+- Hood paint pass 2: COLS.hood lightFrom [0.45,0.8,0.4] -> [-0.15,0.85,0.35] (more UP, slightly
+  left). The s410 top-right aim left the whole left column in the dark tone (flat 31,26,82) while
+  the original runs (79,71,110) top-left -> (40,43,88) mid-left -> (27,22,78) bottom. With the new
+  aim the left-mid reads w~0.7, the top-mid anchor (46,48,107) and the dark bottom anchors stay;
+  the top-right warm outline survives (sun dot still +). Edge widened/warmed (edgeWidth 0.6,
+  strength 1.0, edge [128,88,112]) for the silhouette wash; NOTE the shader's side factor is
+  ss(-.35,.75, uSideW*|n.x| + .35 n.y) with uSideW=0 for the hood - the edge is driven by n.y ONLY
+  (a top wash on both silhouettes), not by the spec's signed (x + .35 y); the top-left interior
+  warm wash of the original (-28R at (120,170)) is NOT reachable with one directional light plus
+  edge/outline without breaking the top-mid anchor - accepted as residual.
+- Ear hole left alone: the spec's own earHole colours ARE the dark values ([58,24,24]/[84,38,36]);
+  our hole reads a big donut because of geometry (radius/scale), and T90b's fix loop is paint-only -
+  accepted as residual.
+- Goggle rim boost stays 1.25: the 3x sheet reads a shade thick but the original's rim is also a
+  visible white line at f32/f34, and s407 warns the 3x LANCZOS sheets lie about thin parts.

@@ -95,7 +95,17 @@ const COLS = {
   // and the right rim dark indigo; the original's lit side and warm rim are top-RIGHT ((300,160)
   // (203,179,205) at f40) and its mid-left is a dim cool grey ((80,260) (40,43,88)), so the light
   // re-aims right and the light tone loses some blue
-  hood: { dark: [30, 24, 80], light: [46, 48, 110], edge: [104, 64, 96], outline: [235, 210, 225], from: -0.55, to: 0.95, lightFrom: [0.45, 0.8, 0.4], edgeWidth: 0.45, edgeStrength: 0.8, outlineWidth: 0.15, outlineStrength: 1, outlineLeast: 0.45 },
+  // T90b s411: the original's hood carries a warm lavender wash along the whole left/top-left
+  // silhouette ((120,170) f40 (79,71,110), (82,310) f34 (53,43,93)) - our top-right light aim left
+  // it dark indigo. The wash is the edge term (side factor is |n.x| based, so it lands on both
+  // silhouettes); a wider, warmer, stronger edge reproduces it. The bottom anchors (n.y < 0)
+  // stay dark: side = ss(-.35,.75, .35 n.y) kills the wash there.
+  // T90b s411: lightFrom more UP and slightly left ([-0.15,0.85,0.35]): the original's left
+  // column runs light at top (79,71,110) -> mid (40,43,88) -> dark (27,22,78) at the bottom;
+  // a top-RIGHT light left the whole left column in the dark tone (flat 31,26,82). With this aim
+  // the left-mid reads w~0.7 (41,41,99), the top-mid stays the light tone (46,48,110) and the
+  // bottom stays dark; the top-right silhouette keeps its warm outline (sun dot still +).
+  hood: { dark: [30, 24, 80], light: [46, 48, 110], edge: [128, 88, 112], outline: [235, 210, 225], from: -0.55, to: 0.95, lightFrom: [-0.15, 0.85, 0.35], edgeWidth: 0.6, edgeStrength: 1.0, outlineWidth: 0.15, outlineStrength: 1, outlineLeast: 0.45 },
   // T90b: face - the original's face runs dark at the left rim (128,70,68) to light at the
   // right (158,100,88); the old lightFrom put the light tone everywhere (flat 156,96,85)
   face: { dark: [128, 72, 66], light: [156, 97, 84], edge: [214, 150, 140], from: 0.0, to: 0.8, lightFrom: [0.5, 0.35, 0.75], edgeWidth: 0.3, edgeStrength: 0.5 },

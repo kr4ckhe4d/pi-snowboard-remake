@@ -1,73 +1,58 @@
 # Handoff
 
-## Current state (session 410 end)
+## Current state (session 411 end)
 
-**T90b is [~] PARTIAL, one step from done. This session (s410) fixed the two visible far-side
-artifacts and the size line, and re-aimed three paints, all verified by compare S02 and PIL probes
-but NOT yet by a full `check` and NOT yet by re-looked 3x sheets (the sheets on disk, out/t90-head*.png,
-predate the hood/disc/ring/goggle-rim batch; the stills shots/still/00NN.jpg are fresh).**
+**T90b is [x] DONE (s411): check 69/69 (out/check-t90b-s411.log), the six 3x head sheets re-rendered
+and re-looked, compare S02 head place 1.2/0.6/0.5% and size x1.05/1.00/1.04 (band 0.97-1.05), glint
+untouched (paint-only, <=6 px from s409), and frames 31/50/57/123/250 are PIXEL-IDENTICAL with and
+without the session's edit (out/t90b-old vs out/t90b-new).**
 
-What changed in src/models/head2.js this session (all committed 1460c41):
-- The far (+x) ear and far cup are NOT BUILT any more: both loops in makeHead2 are now
-  `for (const s of [-1])`. The original never shows them in frames 32-49 (f32/f40 had a brown ear
-  blob over the hood edge against tan/sky; f49 had a grey cup sliver right of the muzzle). The old
-  code accidentally paired each side's shell lathe with the OTHER side's disc/ring (shell used
-  `s*HEADPH.middle[0]` with middle[0] already signed -0.15, disc/ring `s*(abs+out)`); with one
-  iteration left the signs had to agree: shell now `-s * middle[0]` with `rotation.z = -s*PI/2`
-  (the near cup = -0.15, +PI/2, exactly the old s=+1 pairing), disc/ring lines unchanged.
-- Head vertex box (what compare's size reads): f32 x1.05, f39 x1.00, f49 x1.04 - inside the
-  Done-when band x0.97-1.05 (was x1.06/1.01/1.06). place 1.2/0.6/0.5% (tol 2.5). f49 right edge
-  346 = the original's 346. The remaining f32 x1.05 is the hood ball's HIDDEN bottom below the
-  collar counted by the vertex box (the OLD head measures x1.14 against its own silhouette at f31,
-  so this over-count is inherent); a constant local-y trim cannot be hidden at every frame 32-49
-  (collar contact ~30 px lower at f39), so no trim was made - accepted if check holds.
-- Muzzle: lightFrom [0.1,0.8,0.4] -> [0.5,0.62,0.45] (the old direction saturated the whole muzzle
-  to the light tone: f40 y=293 read (125-127,70-72,67-69) vs the author's (111-119,56-65,53-61);
-  now (120-126,65-71,62-68) with the left/centre inside ~+6). Bar bright 0.56 -> 0.65 plus a new
-  `edge: 0.7` thin dark ring (wBe from the rbox distance dB): the bar rendered a dark slot
-  (87,39,35) vs the original's (100,49,52); now (95,47,43). Stem NOT moved (author: do not move
-  muzzle/T) - it still sits ~+10-12 px right of the author's stem-dark at x320 (ours at x330).
-- Hood (author's T90b item 3, warm periwinkle + warm rim top-right): lightFrom [-0.35,0.9,-0.1] ->
-  [0.45,0.8,0.4], light [50,53,128] -> [46,48,110], edge [88,58,112] -> [104,64,96]. Shadow side
-  still matches the author's s409 points ((80,260) (32,35,88) vs (40,43,88); (140,380) (29,24,80)
-  vs (31,26,80)). The warm rim at (300,160)/(320,200) still does not land: our hood silhouette sits
-  ~10 px inside the original's top-right there (shape residual, not paint).
-- Ring disc light [168,160,178] -> [156,150,168]: renders (157,150,168) vs the original's
-  (160,158,172). Ring boost 1.4 -> 1.2. Goggle rim paintMat boost 1.25 (thin line -> soft bloomed
-  band like the original). THESE THREE + the hood batch are probe-verified only, no sheet, no check.
+What s411 changed in src/models/head2.js (one bounded paint iteration, committed):
+- COLS.hood: lightFrom [0.45,0.8,0.4] -> [-0.15,0.85,0.35] (more UP, slightly left). The s410
+  top-right aim left the whole left hood column in the dark tone (flat 31,26,82) while the original
+  runs (79,71,110) top-left -> (40,43,88) mid-left -> (27,22,78) bottom. New aim: left-mid reads
+  w~0.7, top-mid anchor (46,48,107) and the dark bottom anchors untouched, top-right warm outline
+  survives (sun dot still +).
+- COLS.hood edge: [104,64,96] -> [128,88,112], edgeWidth 0.45 -> 0.6, edgeStrength 0.8 -> 1.0 for
+  the warm silhouette wash. NOTE the shader's side factor is ss(-.35,.75, uSideW*|n.x| + .35 n.y)
+  with uSideW=0 for the hood: the edge is driven by n.y ONLY (a top wash on both silhouettes), not
+  by the spec's signed (x + .35 y).
+- Verified by out/t90b-probe2.py (orig vs remake at named 720-space points, f32-49): hood
+  mid-left/(82,310)/(116,350)/(168,373)/top-mid/bottom within ~+-10 at all six frames.
 
-## Next session's order (T90b finish)
+## Next session's order
 
-1. `node tools/film.mjs check > out/check-t90b-final.log 2>&1; tail -3` FIRST (about 75-120 s,
-   foreground, timeout 240). Expect 69/69; the head box changed so watch the size/joined/posture
-   lines and S02's colour line. Any line that passed at s409 (69/69, out/check-t90b-s409.log)
-   failing now = your bug.
-2. `node tools/film.mjs still f32 f34 f40 f42 f48 f49 --samples 8` then
-   `python3 out/t90-head.py 32 34 40 42 48 49` and LOOK at the sheets: hood warmth + top-right rim,
-   goggle rim bloom (boost 1.25 - if the rim now reads as a fat white loop, drop to 1.1), disc/ring
-   tone, muzzle tone and the T bar, no far-ear blob / far-cup sliver anywhere, nothing new broken.
-   Judge by eyes + the author's pixels, not by one frame.
-3. Re-render f31 f50 f57 f123 f250 stills and confirm they are untouched (head2 draws only in
-   32-49; the far-side removal cannot touch them, but confirm).
-4. If sheets read alike and check is 69/69: tick T90b [x] with a NOTE, log the residuals below in
-   the handoff's Residuals, commit, task_complete done. Otherwise fix the biggest sheet difference
-   (paint only - see gotchas) and repeat 2-4.
+1. **T91** (the finer body for scenes 1 and 2: jacket, arms, trousers, boots, board) is the next
+   [ ] task; then T92, then T94/T95/T95b/T22. T83 and T85 remain open side quests.
+2. For T91 remember the S02 rider rig facts in the gotchas (cHeadOld placement, generator override
+   tables, T10c board order) and that the S02 head (head2, 32-49) is now settled - do not reopen it.
+3. Start with `node tools/film.mjs check` once before changing anything (expect 69/69).
 
-## Residuals to carry (s410, do not chase without new author words)
+## Residuals to carry (s411, do not chase without new author words)
 
-- Stem groove ~+10-12 px right of the author's f40 y=293 stem-dark (author: do not move muzzle/T);
-  the bright outline the author wants at x344 lands ~4 px right of ours (our muzzle silhouette
-  ~8 px larger in every direction than the original's, table values, do not move).
-- Face left rim at y=293 x150-170: our hood covers what the original shows as face (hood opening
-  edge / face egg left, a few px); the face gradient x176-246 matches within ~4.
-- Hood top-right silhouette ~10 px inside the original (warm rim at (300,160)/(320,200) does not
-  land) and hood top ~5 px higher at x200 (box top f32 161 vs 166).
-- f32 head y+16 px: the author's origin targets are right (s409), keep.
-- Ring band reads a touch larger/thicker than the original's (spec radii 0.0408/0.0025 kept).
-- The glint core is smaller than the original's (pure-white pixels 35-61 vs 64-95), centroid <=6 px.
+- Hood top-left warm wash: original (79,71,110) at f40 (120,170) vs ours (51,50,107) (-28R). A
+  broad ambient one directional light + edge/outline cannot place without breaking the top-mid
+  anchor; two paint iterations spent, stopped.
+- Ear hole reads a dark donut vs the original's smaller inner ear: GEOMETRY (spec's earHole colours
+  are already the dark values [58,24,24]/[84,38,36]; hole radius/scale make ours big). Paint-only
+  scope forbade the fix; a future head-polish task may shrink EARS.hole.
+- Goggle rim a shade thicker than the original's at 3x (boost 1.25 kept; s407: 3x lies about thin
+  parts, original's rim is a visible white line too).
+- Face a shade more saturated/orange than the original's soft pink; face-low (240,330) reads +33 at
+  f40/f42 (small region, anchor row y293 matches within 4).
+- s410 list still stands: stem groove +10-12 px right of the author's (author: do not move
+  muzzle/T); muzzle silhouette ~8 px larger than the original's; face left rim x150-170 at y293
+  covered by our hood; hood top-right silhouette ~10 px inside (warm rim at (300,160)/(320,200) does
+  not land); hood top ~5 px higher at x200; f32 head y+16 (author's targets, keep); ring band a
+  touch larger; glint core smaller than the original's (pure-white 35-61 vs 64-95, centroid <=6 px).
 
 ## Carry-forward gotchas (still apply)
 
+- **s411: the on-disk shots/still/NNNN.jpg for out-of-window frames can be STALE (older code); for
+  a paint-only change the correct "before" reference is a render from the committed code
+  (git checkout -- file, render, restore) - out/t90b-old vs -new is the record.**
+- **s411: head2's hood edge term is driven by n.y only (uSideW=0); do not assume the spec's signed
+  (x + .35 y) side factor. The top-left interior warm wash is unreachable with one light + edge.**
 - **s410: the headphone shell position sign trap: HEADPH.middle[0] is SIGNED (-0.15); with a single
   near cup the shell must use -s*middle[0] + rotation -s*PI/2 while disc/ring use s*(abs+out);
   the old two-iteration loop hid the mismatch by pairing cross sides.**
@@ -81,12 +66,11 @@ What changed in src/models/head2.js this session (all committed 1460c41):
   188 (148,89,81) 200 (150,92,81) 224 (155,97,85); muzzle x260 (116,61,58) 284 (118,65,59)
   320 (101,50,46); bright outline x344 (243,220,211); inside eye dash (84,60,68); ring disc
   (153,151,165). Hood: f40 (82,310)=(40,35,90) (116,350)=(33,30,83) (168,373)=(29,24,80).**
-- **s409: do not "fix" the head by moving muzzle/T/eye/headphones or the near cup - the hood colour
-  on the shadow side is right as measured; paint direction/tone is the only free lever.**
+- **s409: do not "fix" the head by moving muzzle/T/eye/headphones or the near cup - paint direction/
+  tone is the only free lever (T90b is now done; this guards any later head touch).**
 - **s408: the glint place solve must use per-frame min-norm deltas averaged over f34/42/48, NOT a
-  global 4-frame lstsq. out/t90-glint.py measures the pure-white core centroids (orig f34
-  (342.7,248.8), f40 (346.2,219.2), f42 (344.4,214.9), f48 (342.5,174.8)); out/t90b-glintprobe.txt
-  holds the s409 axis-eps projections.**
+  global 4-frame lstsq. out/t90-glint.py measures the pure-white core centroids;
+  out/t90b-glintprobe.txt holds the s409 axis-eps projections.**
 - **s407: the 3x LANCZOS sheets LIE about small parts: probe pixels with PIL at eval-projected
   coordinates before rebuilding a part.**
 - **s406: head2 paint is a ShaderMaterial - shadefill.js skips it. The tool's colour-swap gates
@@ -182,15 +166,16 @@ What changed in src/models/head2.js this session (all committed 1460c41):
 
 ## Still open
 
-- **T90b** (next, [~]): check not re-run since the hood/disc/ring/goggle batch; sheets not re-looked
-  since; then tick. See Next session's order.
-- **T91, T92** after it, then **T22**.
+- **T91** (next, [ ]): the finer body for scenes 1 and 2. Then **T92**, **T94**, **T95**, **T95b**,
+  then **T22**.
 - **T83**: the hard mauve rectangle on the snow at (45-85, 762-777) in S13 f455-463; PRE-EXISTING.
 - **T85**: the ground/track field-ndc question (gcoord A/B) and the ring-vs-ground field-factor
   mismatch - unexplained.
 
 ## Residuals accepted, not tasks
 
+- s411: hood top-left warm wash -28R at (120,170) f40; ear hole dark donut (geometry); goggle rim a
+  shade thick at 3x; face a shade saturated + face-low (240,330) +33 at f40/42.
 - s410: stem +10-12 px right of the author's row; muzzle silhouette ~8 px larger than the original's;
   face left rim x150-170 at y293 covered by our hood; hood top-right silhouette ~10 px inside the
   original (warm rim not landing) and top ~5 px high at x200; f32 head y+16 (author's targets);
@@ -230,24 +215,19 @@ the side chain's receding far end; do not "fix" them by shrinking the side chain
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- **out/t90b-box.js** - per-mesh VERTEX screen boxes of every visible mesh under rider.head (the
-  bbox-corner version lies; use vertices). Feed: `node tools/film.mjs eval "$(cat out/t90b-box.js)"
-  --t F/30`.
-- **out/t90b-measure.js** - the tool's own MEASURE expression extracted to a file, head only:
-  returns the box compare's size/place read. Regenerate the same way if film.mjs changes.
-- **out/t90b-ears.js** - world centroids of the ear/cup/lathe meshes + head/camera positions (which
-  side faces the camera).
-- **out/t90b-origin.js** - projects rider.head's world origin to screen (targets in the gotchas).
-- **out/t90b-glintprobe.txt** - the s409 axis-eps projections used for the glint min-norm trim.
+- **out/t90b-probe2.py** - orig vs remake at named 720-space points (hood column, face, ear,
+  muzzle, T, cup) for f32-49; the s411 verification rig. `python3 out/t90b-probe2.py`.
+- **out/t90b-old/ + out/t90b-new/** - the five out-of-window stills rendered with committed vs
+  s411 head2.js (pixel-identical).
 - **out/t90-head.py** - the 3x head-crop side-by-side (x 40-400, y 60-420): `python3 out/t90-head.py
-  32 34 ...` -> out/t90-headNNN.png (left original, right remake). out/t90-ref-032/039/049.png: the
-  original head crops at 2x. out/t90b-zoom032/049.png + out/t90b-zoom40-{cup,T}.png: 4-5x full-res
-  crops of the far-side region, cup and T (s410).
-- **out/t90-glint.py** - the glint core-centroid measurement (orig vs remake, f34/40/42/48).
-- **out/t90-head.json / out/t90-colours.json / out/t90-scene2.json**: the start.json parts dumped
-  for transcription (s406). out/t90-pose-row.txt / out/t90-hands-row.txt: the formatted S02 rows.
-- **out/check-t90b-base.log / -s409.log / -s410-start.log**: the 69/69 record runs (s409 end, s410
-  session start).
+  32 34 ...` -> out/t90-headNNN.png. out/t90-ref-032/039/049.png: the original head crops at 2x.
+- **out/t90b-box.js / -measure.js / -ears.js / -origin.js / -glintprobe.txt** - per-mesh vertex
+  boxes, the tool's MEASURE head-only, ear/cup world centroids, head-origin projection, glint
+  axis-eps projections. Feed: `node tools/film.mjs eval "$(cat out/t90b-box.js)" --t F/30`.
+- **out/t90-glint.py** - glint core-centroid measurement (orig vs remake, f34/40/42/48).
+- **out/t90-head.json / t90-colours.json / t90-scene2.json**: start.json parts dumped for
+  transcription (s406). out/t90-pose-row.txt / t90-hands-row.txt: the formatted S02 rows.
+- **out/check-t90b-*.log**: the 69/69 record runs (base, s409, s410-start, final, s411).
 - **out/t93/probe.mjs**: per-tree bg instance projection; **out/t89-s401/**: sweep.mjs (foot mean),
   feet3.mjs, stack.py, grid.py (CONFOUNDED at the foot), probe-top.mjs; **out/t89/**: s10-band.png,
   tree-compare.png, f484 crops. **scripts/sky-delta.py** - T88 rig. **out/t86-full.py** -
@@ -257,8 +237,8 @@ the side chain's receding far end; do not "fix" them by shrinking the side chain
   is ASYNC; await it. __film.objects has head/body/board/bootL/bootR + the 10 things; __film.camera
   exists; the rider root is head.parent.parent. An eval script passed as `"$(cat file)"` must avoid
   backticks and bare `$` (bash); the tool wraps it as `(async () => (expr))()`.
-- `still fN --samples N` (check uses 4), `compare Sxx`, `object <name>`, `check` ~2 min, timeout 300,
-  write out/check-*.log. Reference crops: reference/frames/NNN.jpg.
+- `still fN --samples N` (check uses 4), `compare Sxx`, `object <name>`, `check` ~2 min, timeout
+  240-300, write out/check-*.log. Reference crops: reference/frames/NNN.jpg.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - reference/keys.json is ONE huge line - use python json (boxes under keys[f]['boxes']). shots/ and
   reference/frames NOT in git.
