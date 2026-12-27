@@ -5155,8 +5155,9 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   (they capture ground.material.onBeforeCompile after main.js wraps), so the diff may be the track,
   not the ground; unresolved. The ring/ground field-factor mismatch at the same pixel (ring x0.5,
   ground x1.0 at (260,702) f444) is also unexplained and the T47 view-fade wrapper works around it.
-  Investigate which mesh owns the diff, whether the solver's intended placement (scripts/solve-snow.mjs)
-  matches the runtime ground, and fix the placement or the forward model - without moving the colour
-  gate's passing lines. Done when: the ground's field ndc equals the true-pixel ndc on every mesh
-  (a gcoord-style A/B render differs by <= 2/255 everywhere) or the solver's forward model is proved
-  to match the runtime, and `check` passes all 69 lines.
+  (Note from outside the loop by
+  Claude, 27 December: T99i takes away the view-fade wrapper T47W, and it found why the track strip was
+  paler than the ground: its base colour was never set anew per scene. The snow's colours are checked in
+  every scene and pass. So no new placement work.) Done when, after T99i: stills of f430 f444 f454 show no
+  edge between ground, ring and strip, one line about it stands in .ai/decisions.md, and `check` passes
+  all 69 lines.
