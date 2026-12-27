@@ -8535,3 +8535,19 @@ original's sun-lit ball, colour gate 7.1 passes.
   passes; the numbers that moved are inside their caps (seen 1/259 = the burst veil at 342,
   spray 3/20 = the allowed three over, f345/512/514; touch 10/68 beside-board within 20%;
   backdrop 17/359). colour PASS 4.7/11.2 on both baseline and now.
+
+## s443 (T98 wip)
+
+- T98 camera rows f163-168: the new rows keep x/z at the f162/f169 values (pos [0.26, y, 1.49],
+  look [0.26, y, -8.51]); the current look-z drift -8.51 -> -8.48 over 162-169 is within 9 mm of
+  this choice, sub-pixel in the picture. "their x and z stay as they are" read this way.
+- T98 BOARD_SHADE: the task's "its last row is valid until 166.9" read as changing the S06 last
+  row's frame from 165 to 166.9; the airborne fade is already handled by hf (boardA > 0.10 makes
+  it 0 from f167), so nothing is drawn over the snow after the lift-off.
+- T98 board lowest point f167/f168 measures 0.145/0.313 against the task's "about .16/.33": the
+  typed rows are the reference's own measured numbers; the 0.015-0.017 shortfall is rig geometry
+  (board rocker/length), accepted. The fault itself (f165/f166 hanging at 0.146/0.394) is gone:
+  -0.017/-0.017, inside the wanted -0.02..-0.01 and inside the ground gate's -0.1..-0.015.
+- T98 the generator scripts are kept reproducible: T98_POSE override table in make-t49-data.mjs
+  (re-run verified: pose.js identical to the hand edit, the other three files idempotent) and
+  make-plumesdata.mjs now appends reference/liftoff.json's plume at the END of PLUMES.
