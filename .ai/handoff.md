@@ -22,7 +22,17 @@ shots/compare/moments-rider-{1,2}.jpg): closed boot + shaft, trousers running in
 petal flakes, side-turn showing the far boot's back, and in the leap (f512/f516) the rider as large
 and as far right as the original. Reasoning in .ai/decisions.md s354.
 
-## NEXT STEP (session 355) - T21 Review S12 to S17, then T47, then T22, in order; do not start early
+## NEXT STEP (session 355) - T75, then T76, then T21, T47, T22, in file order; do not start early
+
+NOTE: T75/T76 were added from outside the loop DURING session 354 and sit BEFORE T21 in tasks.md, so
+the loop's "first [ ] task" is T75. The s353 handoff's "T21 next" predates them.
+
+T75 Gift, snowman, bauble and hat up close as measured (tasks.md line ~3811): rebuild the four models
+new, each in its own file, keep the exported function names and `userData.label`; the old parts go.
+Look first at f54 f60 f72 f96 f102 f114 f144 f163 f372 f384 beside the original at 3x (gift lid is a
+pillow, snowman flat, bauble thin bands, hat a plain cone). T76 (line ~3830) follows and reuses T75's
+helpers (TURNED, RIBBON, KNIT, MOTTLES): bell, wreath, stocking cuff, house new, at f273 f282 f291
+f200 f315 f321 f327 f345 f366 f444 f454 f459.
 
 T21 (as T19: look at the compare/strip sheets shot by shot and fix what they show). Carried notes:
 - f504-f510 the original's head is IN FRONT of the 2027 banner, ours hidden behind it; S15 f503-507
