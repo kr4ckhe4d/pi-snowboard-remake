@@ -6899,3 +6899,14 @@ original's sun-lit ball, colour gate 7.1 passes.
   board shade.
 - T77b the shade's side ("only below the line") is the side AWAY from the board's middle pixel
   (uLineC), per segment normal - robust for the slanted board lines, not just horizontal ones.
+
+- s368 (T77b): the shade LINE is now the lower convex hull of all projected board vertices, not
+  the per-ring lowest vertex the task text describes: at f77 the nose and tail rocker tips point
+  away from the camera and are hidden behind the board's body, so their lowest vertices project
+  INSIDE the silhouette and dragged the line across the deck (hairpin). Hidden vertices lie
+  inside the hull; the hull bottom is the visible lower edge. Same 16 points, same shader.
+- s368 (T77b): the two mix colours are calibrated, not the task's (.15 .07 .18)/(1 .72 .76): our
+  snow is blown out (sun 6.7, ACES 1.1) so those albedo multipliers render pale lavender-pink and
+  never reach the touch gate's lab-red anchor (a>20, L<60) nor the original's measured line
+  (85-100, 0-20, 45-60 sRGB). Now (0.071 0.012 0.075) dark and (0.52 0.30 0.36) pink, measured
+  against reference/frames/077.jpg. Falloff, strengths, reaches and lenF stay the task's.

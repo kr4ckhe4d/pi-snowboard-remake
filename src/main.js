@@ -403,6 +403,7 @@ const BOARD_SHADE = {
 function boardShadeAt(id, tf) {
   const T = BOARD_SHADE[id];
   if (!T || tf < T[0][0] || tf > T[T.length - 1][0]) return null;
+  if (T.length === 1) return T[0].slice(1);
   let k = 0;
   while (k + 1 < T.length - 1 && tf > T[k + 1][0]) k++;
   const a = T[k], b = T[k + 1];
@@ -1890,17 +1891,53 @@ function applyShot(mod, t) {
           const pos = mesh.geometry.getAttribute("position");
           const M = mesh.matrixWorld;
           let ok = true;
-          for (let k = 0; k < 16 && ok; k++) {
-            const ring = Math.round((110 * k) / 15);
-            let lowY = -1e9;
-            for (let j = 0; j < 23; j++) {
-              _lp.fromBufferAttribute(pos, ring * 23 + j).applyMatrix4(M);
-              if (_lp.y < 0) _lp.y = 0;
-              _lp.applyMatrix4(camera.matrixWorldInverse);   // view space (its w is 1)
-              if (_lp.z > -camera.near) { ok = false; break; }
-              _lp.applyMatrix4(camera.projectionMatrix);     // NDC (applyMatrix4 divides by w)
-              const py = (1 - _lp.y) * 0.5 * H;
-              if (py > lowY) { lowY = py; L.pts[k].set((_lp.x + 1) * 0.5 * W, py); }
+          // T77b: the line is the board's LOWER SILHOUETTE in the picture - the lower convex
+          // hull of every projected vertex (points under the snow count at height 0), resampled
+          // to 16 places by arc length. A vertex hidden behind the board's body (a rocker tip
+          // pointing away from the camera, as at f77) lies INSIDE the hull and cannot drag the
+          // line into the deck the way a per-ring lowest vertex did
+          const n = pos.count;
+          if (n > _hp.x.length) {
+            _hp.x = new Float64Array(n); _hp.y = new Float64Array(n);
+            _hi = new Int32Array(n); _hx = new Float64Array(n); _hy = new Float64Array(n);
+          }
+          const PX = _hp.x, PY = _hp.y, idx = _hi;
+          let m = 0;
+          for (let i = 0; i < n; i++) {
+            _lp.fromBufferAttribute(pos, i).applyMatrix4(M);
+            if (_lp.y < 0) _lp.y = 0;
+            _lp.applyMatrix4(camera.matrixWorldInverse);   // view space (its w is 1)
+            if (_lp.z > -camera.near) continue;            // behind the camera: out of the hull
+            _lp.applyMatrix4(camera.projectionMatrix);     // NDC (applyMatrix4 divides by w)
+            if (!isFinite(_lp.x) || !isFinite(_lp.y)) continue;
+            PX[m] = (_lp.x + 1) * 0.5 * W; PY[m] = (1 - _lp.y) * 0.5 * H; m++;
+          }
+          if (m < 8) ok = false;
+          else {
+            for (let i = 0; i < m; i++) idx[i] = i;
+            const sub = idx.subarray(0, m);
+            sub.sort((a, b) => PX[a] - PX[b] || PY[a] - PY[b]);
+            const hx = _hx, hy = _hy;
+            let k = 0;
+            for (let s = 0; s < m; s++) {
+              const i = sub[s], x = PX[i], y = PY[i];
+              // screen y is down: the picture-lower hull pops on cross >= 0
+              while (k >= 2 && (hx[k - 1] - hx[k - 2]) * (y - hy[k - 2]) - (hy[k - 1] - hy[k - 2]) * (x - hx[k - 2]) >= 0) k--;
+              hx[k] = x; hy[k] = y; k++;
+            }
+            const segLen = i => Math.hypot(hx[i + 1] - hx[i], hy[i + 1] - hy[i]);
+            let total = 0;
+            for (let i = 1; i < k; i++) total += segLen(i - 1);
+            if (total < 1e-6) ok = false;
+            else {
+              let acc = 0, seg = 0;
+              for (let t = 0; t < 16; t++) {
+                const target = total * t / 15;
+                while (seg < k - 2 && acc + segLen(seg) < target) { acc += segLen(seg); seg++; }
+                const d = segLen(seg);
+                const f = d > 1e-9 ? (target - acc) / d : 0;
+                L.pts[t].set(hx[seg] + (hx[seg + 1] - hx[seg]) * f, hy[seg] + (hy[seg + 1] - hy[seg]) * f);
+              }
             }
           }
           if (ok) {
@@ -1940,8 +1977,11 @@ const _vel = new THREE.Vector3();
 const _anchor = new THREE.Vector3();
 const _anchor2 = new THREE.Vector3();
 const _goggle = new THREE.Vector3();
-// T77b: the scratch for the board's ring points on their way to the picture
+// T77b: the scratch for the board's vertices on their way to the picture and the lower hull
 const _lp = new THREE.Vector3();
+const _hp = { x: new Float64Array(4096), y: new Float64Array(4096) };
+let _hi = new Int32Array(4096);
+const _hx = new Float64Array(4096), _hy = new Float64Array(4096);
 
 let lastT = 0;
 

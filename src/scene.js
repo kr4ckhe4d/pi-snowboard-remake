@@ -436,11 +436,16 @@ float ghash(vec2 c) {
       if (dd > 3.0 * th.z) continue;
       ct = max(ct, 0.6 * exp(-dd / (0.45 * th.z)));
     }
+    // T77b: the two mix colours are calibrated against the original's measured profile (f77:
+    // the line (85-100, 0-20, 45-60) sRGB, mauve (88-104, 38-66, 75-108) at 12-32 px, bright by
+    // 44-60) UNDER OUR EXPOSURE: the snow is blown out (sun 6.7, ACES 1.1), so the task's
+    // (.15 .07 .18) / (1 .72 .76) multiplied into the albedo still render pale lavender-pink and
+    // never reach the lab-red (a>20, L<60) the touch gate anchors on; these do (measured f77)
     if (cb > 0.0 || cp > 0.0 || ct > 0.0)
-      diffuseColor.rgb *= mix(vec3(1.0), vec3(0.15, 0.07, 0.18), cb)
-                         * mix(vec3(1.0), vec3(1.0, 0.72, 0.76), cp)
+      diffuseColor.rgb *= mix(vec3(1.0), vec3(0.071, 0.012, 0.075), cb)
+                         * mix(vec3(1.0), vec3(0.52, 0.30, 0.36), cp)
                          * mix(vec3(1.0), vec3(0.09, 0.08, 0.14), ct);
-  }
+      }
   // T15n: the soft shade patches of the original's snow. Each blob is an ellipse on the
   // snow (centre, direction, two radii) with a strength; the edge fades over the whole radius
   // (1 - smoothstep(0,1,q)). T18c: overlapping blobs MELT together - 1 - product of (1 - s f),
