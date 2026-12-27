@@ -13,14 +13,17 @@
 import * as THREE from "three";
 import { treeGeometry, lookMaterials, treeYaw, PARTS } from "./models/tree.js";
 import { shadeFill } from "./shadefill.js";
+import { paintMat } from "./models/body2.js";
+import { T92 } from "./t92data.js";
 
 const W = 720, H = 1280, CX = W / 2, CY = H / 2;
 
 // ---- the tables (picture pixels; [frame, ...])
 // TREES: frame: x of the foot, y of the top, width of the skirt (the model is 0.96 wide, 2 high)
+// and, for the tree behind him in scene 1 (T92 middleTree), the lean to the right in degrees
 const TREES = {
   S01: [
-    { d: 29, k: [[0, 300, -125, 285], [9, 322, -104, 262], [21, 305, -55, 245], [31, 278, 50, 205]] },
+    { d: 29, k: T92.middleTree },
     { d: 27, k: [[0, -13, -268, 400], [9, 20, -226, 370], [21, 21, -182, 350], [31, 45, -50, 300]] },
     { d: 31, k: [[0, 812, -270, 420], [9, 785, -250, 390], [21, 752, -200, 370], [31, 735, -110, 330]] },
   ],
@@ -62,11 +65,38 @@ const HILLS = {
   ],
 };
 // SHADE on the snow of S01, colour (.155 .30 .46): (a) a line across the picture - everything
-// farther away than it is shaded; (b) his broad shadow to the right, an oval laid on TWICE
+// farther away than it is shaded; (b) his shadow, attached to the board (T92 hisShadow, placed
+// from the snow point N under the board's nose and squeezed in z as he comes nearer)
 const SHADE_LINE = { k: [[0, -13, 0.9, 0.98], [9, -17.4, 2.2, 0.97], [21, -26, 6, 0.85], [31, -16.2, 2.2, 0.85]] };
-const SHADE_OVAL = { k: [[0, 1.75, -11.2, 5, 2.4, 1.25, 0.8], [9, 1.75, -8.75, 6, 2.0, 1.15, 0.85], [21, 1.35, -5.95, 6, 1.6, 0.62, 0.85], [31, 1.3, -3.85, 8, 1.5, 0.5, 0.85]] };
 // (c) under each tree: 1.25 half skirts long, 0.95 wide, middle a quarter half skirt in front
 const TREE_OVAL_S = 0.85;
+
+// T92: the point N of the snow that lies on the camera's ray through the board's nose (the middle
+// of the front tip): the nearest visible board vertex to the camera, its ray met with the snow
+const _bv = new THREE.Vector3();
+function boardNose(api, cam) {
+  const b = api.rider && api.rider.board;
+  if (!b || !b.visible) return null;
+  let best = Infinity;
+  const bp = new THREE.Vector3();
+  let found = false;
+  b.traverse(o => {
+    if (!o.isMesh || !o.visible || !o.geometry) return;
+    const pos = o.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      _bv.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+      const d2 = _bv.distanceToSquared(cam);
+      if (d2 < best) { best = d2; bp.copy(_bv); found = true; }
+    }
+  });
+  if (!found) return null;
+  const dir = bp.sub(cam);
+  const l = dir.length() || 1e-6;
+  dir.multiplyScalar(1 / l);
+  if (dir.y > -1e-4) return null;
+  const t = cam.y / -dir.y;
+  return new THREE.Vector3(cam.x + dir.x * t, 0, cam.z + dir.z * t);
+}
 
 // the cap of snow on top of each tree (model units): radius at height. T60: listed from the
 // BOTTOM to the TOP - a LatheGeometry's profile runs bottom to top, and the old top-to-bottom
@@ -114,13 +144,22 @@ function build(id, scene) {
   }
   const capGeo = new THREE.LatheGeometry(CAP.map(([r, y]) => new THREE.Vector2(r, y)), 28);
   const ballGeo = new THREE.SphereGeometry(1, 14, 10);
+  // T92: the paint shader reads baked aMul/aMask; a raw primitive would read them as 0 (s417)
+  {
+    const n = ballGeo.attributes.position.count;
+    ballGeo.setAttribute("aMul", new THREE.Float32BufferAttribute(new Float32Array(n * 3).fill(1), 3));
+    ballGeo.setAttribute("aMask", new THREE.Float32BufferAttribute(new Float32Array(n).fill(1), 1));
+  }
   const capBallGeo = new THREE.CylinderGeometry(0.24, 0.32, 0.34, 10);
   const gold = new THREE.MeshStandardMaterial({ color: "#c9a243", metalness: 0.85, roughness: 0.35 });
-  // the opening's balls read as saturated crimson discs in the original even on the shaded side
-  // of their tree (the dark wine albedo alone sinks to a smear there): their own material with
-  // an emissive of the same hue keeps them there
-  const ballMat = new THREE.MeshStandardMaterial({
-    color: "#5e0020", roughness: 0.35, emissive: new THREE.Color("#c00038"), emissiveIntensity: 0.5,
+  // T92: the balls are PAINTED, dark crimson, no glow (T90 point 3): the two tones by the table's
+  // light direction, the edge colour on the right and the top of the silhouette
+  const bspec = s01 ? T92.balls1 : T92.balls2;
+  const ballMat = paintMat({
+    dark: bspec.dark, light: bspec.light, edge: bspec.edge, lightFrom: bspec.lightFrom,
+    from: bspec.from, to: bspec.to,
+    edgeStrength: bspec.edgeStrength, edgeStrength2: bspec.edgeStrength,
+    topW: 1, sideX: 1,
   });
   const trees = TREES[id].map((e, i) => {
     const grp = new THREE.Group();
@@ -139,7 +178,7 @@ function build(id, scene) {
     grp.add(cap);
     grp.rotation.y = treeYaw(i);
     g.add(grp);
-    return { e, grp, foot: new THREE.Vector3(), sx: 1 };
+    return { e, grp, foot: new THREE.Vector3(), sx: 1, yaw: treeYaw(i) };
   });
   const balls = BALLS[id].map(b => {
     const m = new THREE.Mesh(ballGeo, ballMat);
@@ -223,6 +262,23 @@ function place(S, camera, tf, api) {
     bl.cg.children[1].position.set(0, r * 0.98, 0);
     bl.cg.children[1].scale.setScalar(r);
   }
+  // T92: the tree behind him leans to the right by the table's degrees - about the axis across
+  // the view, so the top walks to picture-right whatever way the camera looks
+  const _qy = new THREE.Quaternion(), _qy2 = new THREE.Quaternion();
+  const _yl = new THREE.Vector3(0, 1, 0), _axis = new THREE.Vector3();
+  for (const t of S.trees) {
+    const out = keysAt(t.e.k, tf);
+    const lean = out[3] || 0;
+    _qy.setFromAxisAngle(_yl, t.yaw);
+    if (lean) {
+      _axis.crossVectors(_yl, new THREE.Vector3(rx[0], rx[1], rx[2])).normalize();
+      _qy2.setFromAxisAngle(_axis, lean * Math.PI / 180);
+      _qy2.multiply(_qy);
+      t.grp.quaternion.copy(_qy2);
+    } else {
+      t.grp.quaternion.copy(_qy);
+    }
+  }
   // the hills: middle on y 0, half width at the foot, top on the given y, painted in view space
   const paint = HILL_PAINT[S.id];
   const nL = paint.L;
@@ -261,8 +317,16 @@ function place(S, camera, tf, api) {
     const [zl, soft, str] = keysAt(SHADE_LINE.k, tf);
     api.setShadeLine(zl, soft, str, -1);
     const ovals = [];
-    const [ox, oz, oa, ra, rb, os] = keysAt(SHADE_OVAL.k, tf);
-    ovals.push([ox, oz, oa, ra, rb, os], [ox, oz, oa, ra, rb, os]);
+    // T92: his shadow attached to the board; the first oval stands twice on purpose (a flat middle
+    // and a clear edge) and the negative strength lifts the light patch between his legs back
+    const N = boardNose(api, cam);
+    if (N) {
+      const depth = keysAt(T92.hisShadowDepth, tf)[0];
+      T92.hisShadow.forEach((r, i) => {
+        ovals.push([N.x + r[0], N.z + r[1] * depth, r[2], r[3], r[4], r[5]]);
+        if (i === 0) ovals.push([N.x + r[0], N.z + r[1] * depth, r[2], r[3], r[4], r[5]]);
+      });
+    }
     for (const t of S.trees) {
       const hs = 0.48 * t.sx;
       let tx = cam.x - t.foot.x, tz = cam.z - t.foot.z;

@@ -15,15 +15,16 @@ export const SHADE_BLOBS = {
   // band without touching the sunlit snow in front (y >= 640) or the white pocket at x 300-380.
   // T52: S01's shade is the task's own (src/s0102bg.js: the line mask, his broad shadow laid on
   // twice and an oval under each tree, written every frame); the old fitted band is gone
-  S02: [ // T33 HAND-TYPED: the two long blue leg shadows to the lower left (three blobs per
-    // leg, direction 95/89 deg from +x towards +z) plus the darker snow in front; the solver
-    // must leave this list alone (its fit chased the gate's violet cells)
-    [-0.135, -3.3, 95, 1.0, 0.105, 1],
-    [-0.21, -2.5, 95, 1.0, 0.1, 1],
-    [-0.285, -1.7, 95, 0.9, 0.09, 1],
-    [-0.48, -3.9, 89, 0.9, 0.1, 1],
-    [-0.46, -3.1, 89, 0.9, 0.09, 1],
-    [-0.44, -2.4, 89, 0.7, 0.08, 1],
+  S02: [ // T33 HAND-TYPED, T92 re-typed from reference/start.json scene2.shades: two broad soft
+    // shadows run from his legs to the lower left (two ovals each) and a patch lies under the
+    // front tip; the wide faint one of T33 stays. The solver must leave this list alone
+    [-0.105, -3.75, 95, 0.95, 0.14, 0.9],
+    [-0.2, -2.7, 95, 1.55, 0.135, 0.92],
+    [-0.56, -4.5, 91, 0.95, 0.135, 0.85],
+    [-0.52, -3.0, 91, 1.55, 0.13, 0.85],
+    [0.24, -3.85, 95, 1.03, 0.175, 0.85],
+    [0.24, -3.85, 95, 1.0, 0.17, 0.9],
+    [-0.26, -4.28, 54, 0.66, 0.15, 0.85],
     [0, -0.6, 0, 4.0, 1.75, 0.6],
   ],
 };

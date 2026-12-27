@@ -141,7 +141,9 @@ export function makeSky() {
         // the narrow wash; together they keep the glow within ~30 deg of the sun
         // T52: S02's sun is smaller and warmer than the wide halo: a tight disc, a mid lobe and
         // a narrow wash (2.5 pow 1500 + 0.40 pow 420 + 0.05 pow 90)
-        col += uSunCol * uSunAmt * (pow(s, 1500.0) * 2.5 + pow(s, 420.0) * 0.40 + pow(s, 90.0) * 0.05);
+        // T92: the glow narrowed - the powers 1500/420/90 become 6000/900/160 and the strengths
+        // 2.5/0.40/0.05 become 2.6/0.20/0.07 (the old wide white haze washed the trees beside it)
+        col += uSunCol * uSunAmt * (pow(s, 6000.0) * 2.6 + pow(s, 900.0) * 0.20 + pow(s, 160.0) * 0.07);
         // T18c: the warm cream glow low at one azimuth - full within ~4 deg of uWarmDir, gone
         // by ~14, and only below d.y 0.3 so the sky-high keeps its top colour
         float ang = degrees(acos(clamp(dot(normalize(vec3(d.x, 0.0, d.z)), normalize(uWarmDir)), -1.0, 1.0)));

@@ -12,7 +12,8 @@ export default {
   fov: 30,
   // T04: lens radius in world units at the focused plane: small for the close shots so the
   // subject stays sharp, large for the wide shots so the background goes soft (project.md)
-  lens: 0.03,
+  // T92: .014 (was .03): the original keeps the close-up and its trees sharp
+  lens: 0.014,
   // T05 session 21: top left read (126,129,161) vs the original's (135,147,180) once the wide
   // halo was narrowed: the top colour goes a shade lighter and bluer
   // T15d: the sun itself stands in the picture, right of the rider, behind the backlit tree
@@ -34,7 +35,8 @@ export default {
   // at the lower edge) - mine was violet all over; and the shot's own shade colour for the
   // leg shadows (a deep blue, not the global violet)
   snowTint: "#ece2dc",
-  shadeCol: [0.06, 0.18, 0.36],
+  // T92: the task's shade colour for the leg shadows (was the deeper blue of T33)
+  shadeCol: [0.17, 0.33, 0.49],
   // T05: the sunset shot: the sun stands low right, behind a tree; pink and purple everywhere.
   // The original's snow reads (185,165,186) and its sky (154,156,184): the pink lives around the
   // glow, the rest stays blue-purple, so the fill/ambient are lavender, not rose.

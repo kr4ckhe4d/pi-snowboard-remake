@@ -5,15 +5,14 @@ import { track, trackLinear } from "../timeline.js";
 // World: the camera looks along -z, picture-right is +x, the snow is y = 0 (src/solve.js).
 export default {
   id: "S01",
-  // T15: powder mist behind the rider as it comes out of the gate
-  // T29: was size 0.8 / op 0.12 - 200-800 px soft discs over the whole lower picture (the spray
-  // gate counted 33-44 white fields at f24/28/30). Now a thin see-through haze of small puffs
-  fx: { mist: [{ f0: -6, f1: 31, n: 90, life: 30, size: 0.16, op: 0.035, rise: 0.3, seed: 11 }] },
+  // T92: the powder mist of T15/T29 is replaced by the table's powder fan (src/opening.js):
+  // ~45 soft puffs narrow at the board and wide at the shoulders, drawn once into one picture
+  fx: {},
   cast: ["rider", "banner2026"],
   fov: 34,
-  // T04: lens radius in world units at the focused plane: small for the close shots so the
-  // subject stays sharp, large for the wide shots so the background goes soft (project.md)
-  lens: 0.045,
+  // T92: the original is sharp from front to back here - the lens radius .008 (was .045, which
+  // blurred gate, trees and hills)
+  lens: 0.008,
   // T37: the sky light casts no shadow here (the brown stain of the
   // jumps was its shadow where the blue is missing); the field and the mounds
   // carry the snow's colour instead

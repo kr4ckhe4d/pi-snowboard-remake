@@ -39,6 +39,7 @@ import { shadeFill } from "./shadefill.js";
 import { SNOW_FIELD } from "./snow-field.js";
 import { backgroundGroup, updateBackground, bgCache } from "./background.js";
 import { updateS0102 } from "./s0102bg.js";
+import { updateOpening } from "./opening.js";
 import { sceneryAt, makeSceneryBall } from "./scenery.js";
 import { HILL_PRESENTS, rulePlace, forestMatrix, projectHill, buildTrackData, updateTrackBand } from "./hillview.js";
 import SHOT_MODULES from "./shots/index.js";
@@ -2091,7 +2092,9 @@ function applyShot(mod, t) {
   dec.visible = true;
   // T52: the opening's own backdrop (shots 1 and 2): trees, hills, balls and shade hung at a
   // fixed distance from the camera; a no-op for every other shot (it resets the line mask)
-  updateS0102(mod.id, camera, tf0, scene, { setShadeOvals, setShadeLine });
+  updateS0102(mod.id, camera, tf0, scene, { setShadeOvals, setShadeLine, rider, objects, extras });
+  // T92: the opening's own furniture (the gate re-placed per frame, powder, cloud, sun pictures)
+  updateOpening(mod.id, tf0, camera, { scene, rider, objects, extras });
   // T38: the map's trees lean with the pitch of the camera (the lean grows 0 -> 1 over
   // 30 -> 68.8 deg in the S16 climb; S17's resting camera holds it full)
   {
@@ -2124,7 +2127,7 @@ function applyShot(mod, t) {
       uTrim.value.z = 0;
     }
   }
-  snowAir.update(t, camera);
+  snowAir.update(t, camera, mod.id);
   trail.update(tf0, camera, ground.material.color);
   // T16: the map trees' garlands brighten with the trail's light schedule (the original's
   // tree dots are faint at 560 and strung bright by 618): k lifts the "lit" look's dots from
