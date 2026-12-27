@@ -8675,3 +8675,34 @@ fresh in-session check 69/69 (out/check-t97-s449.log). External commits landed m
 (3c8a366 T99c, da0ff82 T99d) on top of the session-start HEAD; tasks.md was edited from the
 current HEAD copy so the new blocks survive (the s448 gotcha). Next open tasks in order:
 T99b, T99c, T99d, then T83, T85, T22 last.
+
+## session 450 (T99b)
+
+(1) T99b done with the task's own numbers: reference/slope-shade.json typed into
+src/slopeshadedata.js by scripts/make-slopeshade.mjs (row-major 146x46 k percents), read by the
+ground shader as a 46x146 R8 DataTexture (LinearFilter both ways, ClampToEdgeWrapping so the
+border values go on beyond the left/upper/lower border and the all-zero last column makes the
+shade stop at hill x -0.5); the snow multiplier is mix(vec3(1), vec3(.14,.22,.36), k), linear in
+k, replacing the SHADE_EW edge table, its -1.6 shift and its smoothstep softness (both deleted
+from src/hillview.js and src/scene.js; uForestH/uForestOn stay). The homography uForestH and the
+hill plane of src/hillview.js are untouched - the table is measured on that plane, so the bands
+move with the slope by construction.
+(2) The S12 colour field re-solved after the swap (SNOW_ONLY=S12 node scripts/solve-snow.mjs,
+22 s, three IRLS rounds, ended at mean Lab 1.80 - the author's 1.8): the old field had learned a
+picture-space copy of the missing shadows and would have double-counted them; the field is a
+6x15 B-spline (240 px control spacing) and cannot reproduce the bands itself, so the geometric
+table owns them and the field only the residuals.
+(3) TRAP: the T99b bands are SOFT violet gradients; on a 0.5-scale stacked sheet (original above
+remake, JPEG q90) they read as "no shadow" even when the numbers match. Verified three ways
+besides the eyes before accepting: per-row luminance profiles across a band at f426 (original
+[95,122,136,158,175,192,204,212,...] vs remake [109,131,141,161,171,189,201,206,...] - same
+gradient, same tip at the same x), the table projected through uForestH into picture space
+(out/t99b-kproj426.png, corr -0.84 with the original's luminance - same diagonal bands and
+tips), and an external full-size render of the working tree (f418/426/438/450: "the same
+shadows with the same tips as the original"). Judge these bands at FULL resolution or by
+profile, never by a half-scale sheet alone.
+(4) The pre-solve render (table in, old field still) measures 15-30/255 too dark at mid-k points:
+that is the OLD field compensating, exactly what the task says to remove by re-solving; do not
+"fix" the multiplier against those numbers.
+(5) check 69/69 at start and end (out/check-t99b-base.log / -s450.log); shade gate 1/15 miss
+(S05, unchanged from baseline), colour 4.7 -> 4.6, steady/forest/labels byte-identical.

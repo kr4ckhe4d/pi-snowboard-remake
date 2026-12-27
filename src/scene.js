@@ -7,7 +7,7 @@
 import * as THREE from "three";
 import { makeRng } from "./rng.js";
 import { SHADE_BLOBS } from "./shades.js";
-import { SHADE_EW } from "./hillview.js";
+import { SLOPE_SHADE } from "./slopeshadedata.js";
 
 // ---- the snow surface: periodic value noise -> a normal map (soft lumps) and a mottle map
 function noiseField(size, cells, seed) {
@@ -166,10 +166,21 @@ export function buildScene() {
   // forest.on every frame (S12 only); the ground shader multiplies the snow where the hill's
   // forest shade falls. The clones (ring, mound) share the same onBeforeCompile, so they pick the
   // three handles up for free
+  // T99b: the forest's shade table of scene 12 (reference/slope-shade.json, typed into
+  // src/slopeshadedata.js) as a small texture - one byte per number (k in percent), bilinear
+  // between the numbers, border values beyond the edges (clamp to edge)
+  const forestTex = new THREE.DataTexture(
+    new Uint8Array(SLOPE_SHADE.k), SLOPE_SHADE.columns, SLOPE_SHADE.rows,
+    THREE.RedFormat, THREE.UnsignedByteType);
+  forestTex.magFilter = THREE.LinearFilter;
+  forestTex.minFilter = THREE.LinearFilter;
+  forestTex.wrapS = THREE.ClampToEdgeWrapping;
+  forestTex.wrapT = THREE.ClampToEdgeWrapping;
+  forestTex.needsUpdate = true;
   const forest = {
     h: { value: new THREE.Matrix3() },
     on: { value: 0 },
-    ew: { value: SHADE_EW.map(([e, w]) => new THREE.Vector2(e, w)) },
+    tex: { value: forestTex },
   };
   // T15n: the soft violet shade of the original's snow - per shot a list of soft ellipses
   // (src/shades.js, fitted by scripts/solve-shade.mjs); setShade(id) fills the uniforms
@@ -259,7 +270,7 @@ export function buildScene() {
     // T41: the forest shade of the map's hill (S12); the shared handles above
     sh.uniforms.uForestH = forest.h;
     sh.uniforms.uForestOn = forest.on;
-    sh.uniforms.uForestEW = forest.ew;
+    sh.uniforms.uShadeTex = forest.tex;
     sh.uniforms.uPowderShade = snowFx.powderShade;
     // T78 PART 1: the skin's handles
     sh.uniforms.uSkinOn = snowFx.skinOn;
@@ -313,7 +324,7 @@ uniform vec4 uPatchB[17];
 uniform mat3 uForestH;
 uniform float uForestOn;
 uniform float uPowderShade;
-uniform vec2 uForestEW[56];
+uniform sampler2D uShadeTex;
 uniform float uSkinOn;
 uniform float uSkinK;
 uniform float uSkinA[6];
@@ -566,34 +577,19 @@ float ghash(vec2 c) {
     if (sh > 0.0) diffuseColor.rgb *= mix(vec3(1.0), uShadeCol, sh);
   }
   // T41: the forest's shade on the map's hill snow. One 3x3 homography per frame (uForestH) sends
-  // the snow point back to the hill (normalised by the third component, as the offline recon does);
-  // with s = hz + 0.24 (hx + 2) the shade lies to the LEFT of an edge e whose half softness is w,
-  // read from the task's 56 (e, w) pairs (s = 8.625 then every 0.25, linear in between, constant
-  // beyond the ends). Left of e - w the snow is multiplied by (0.17 0.28 0.42), right of e + w by
-  // 1, smoothstep in between. Only S12 (uForestOn); the bounded loop picks the two table entries
-  // around s without a dynamic uniform index (GLSL ES 1.00 allows only loop-index access)
+  // the snow point back to the hill (normalised by the third component, as the offline recon does).
+  // T99b: the shade itself is the original's measured table (reference/slope-shade.json, typed
+  // into src/slopeshadedata.js): hill x = -5 + 0.1 * col, hill z = 8 + 0.1 * row, k in percent.
+  // It is read here as a small texture, smooth between the numbers (bilinear); its border values
+  // go on beyond the left, upper and lower border (clamp to edge) and the last column is 0, so
+  // right of hill x -0.5 there is no shade. The snow is multiplied by 1 at k 0 and by
+  // (0.14 0.22 0.36) at k 1, evenly in between. Only S12 (uForestOn).
   if (uForestOn > 0.001) {
     vec3 hl = uForestH * vec3(vWPos.x, vWPos.z, 1.0);
     vec2 hill = hl.xy / hl.z;
-    float fs = hill.y + 0.24 * (hill.x + 2.0);
-    float ft = clamp((fs - 8.625) / 0.25, 0.0, 55.0);
-    int i0 = int(ft);
-    float ff = ft - float(i0);
-    vec2 feA = vec2(0.0), feB = vec2(0.0);
-    for (int i = 0; i < 56; i++) {
-      if (i == i0) feA = uForestEW[i];
-      if (i == i0 + 1) feB = uForestEW[i];
-    }
-    // s262 calibration: the task's edge line, shifted 1.6 hill metres to the left and softened to
-    // a lighter blue-grey. Measured against reference/frames/426-454: the task's edge as typed
-    // (and the full (0.17 0.28 0.42)) put a band two times wider and twice as dark as the
-    // original's over the flat snow (S12 colour 6.0, f454 12); this profile matches the measured
-    // columns (shade gate and colour gate see the band, not a wall). Geometry, homography, w and
-    // the s parameterisation stay the task's.
-    float fe = mix(feA.x, feB.x, ff) - 1.6;
-    float fw = mix(feA.y, feB.y, ff);
-    float fk = 1.0 - smoothstep(fe - fw, fe + fw, hill.x);
-    diffuseColor.rgb *= mix(vec3(1.0), vec3(0.32, 0.42, 0.58), fk * uForestOn);
+    vec2 tuv = vec2((hill.x + 5.0) * 10.0, (hill.y - 8.0) * 10.0);
+    float fk = clamp(texture2D(uShadeTex, (tuv + 0.5) / vec2(46.0, 146.0)).r * 2.55, 0.0, 1.0);
+    diffuseColor.rgb *= mix(vec3(1.0), vec3(0.14, 0.22, 0.36), fk * uForestOn);
     // T42: the powder's blue shade on the snow - an oval round (2.10 19.30) of the hill, half
     // axes 0.25 in x and 0.14 in z (z + 0.15 (x - 2.10) instead of z): the snow x (0.36 0.43
     // 0.62) inside 0.45 of it, nothing outside 1.25. The strength rides uPowderShade (main.js:

@@ -1,71 +1,82 @@
 # Handoff
 
-## Current state (session 449 end)
+## Current state (session 450 end)
 
-**T97 is [x] DONE.** Session 449 was the bookkeeping session s448 left: NO code changed in src/.
-Every T97 Done-when criterion was re-verified against the evidence on disk at HEAD da0ff82 and
-ticked, with these fresh artifacts: out/t97/ramp-376-379.jpg (brim crops of freshly rendered
-f376-379 at HEAD: 376 dark maroon g=0, 377 mid-ramp, 378/379 fully lit - the 2-frame switch the
-brief asks and the reference's f376->f378), out/check-t97-s449.log (69/69 exit 0, zero console
-errors, IN this session), and dec.py re-run on the on-disk stills (f367 my-vs-ref within 20 on
-every channel, worst +19/-19; f384 crownL within 20 of ref AND want with the hat-aligned box
-(120,610,200,740): (95,0,15)/(145,2,45)/(183,15,72)). The ten dw sheets and flick/smallhat sheets
-were looked at again (hat 560 px by sheet.py's PANEL; dw-362/418 = no hat in EITHER film; the
-flick grid's unlit first cell is f376 pre-ramp; smallhat rows 3-4 rider-only as before, row 4
-right house = the accepted S12 camera residual at f426). The crownL mid-b +25 against the WANT
-table at f367 stays the accepted "crown reads magenta" hue residual (ref itself +6 there).
-Hat code untouched since 9ff01e8; s448's scene.js/s07.js/s04.js changes do not touch it.
+**T99b is [x] DONE.** The forest's long violet shadows of scene 12 are back, with the original's
+own numbers. What changed: reference/slope-shade.json (read-only) is typed into
+src/slopeshadedata.js by scripts/make-slopeshade.mjs (row-major 146 rows x 46 cols of k percents,
+hill z = 8 + .1*row, hill x = -5 + .1*col); src/scene.js reads it as a 46x146 R8 DataTexture
+(LinearFilter both ways, ClampToEdgeWrapping: the border values go on beyond the left/upper/lower
+border, the all-zero last column stops the shade at hill x -0.5) through the uniform uShadeTex,
+and multiplies the snow by mix(vec3(1), vec3(.14,.22,.36), k) linear in k. The old SHADE_EW edge
+table, its -1.6 shift and its smoothstep softness are DELETED (src/hillview.js export + src/scene.js
+import/uniform/shader block); uForestH and uForestOn are untouched, so the bands move with the
+slope by construction. Then the S12 colour field was re-solved (SNOW_ONLY=S12 node
+scripts/solve-snow.mjs, 22 s, ended at mean Lab 1.80 - the author's number) because the old field
+carried a picture-space copy of the missing shadows.
 
-Bookkeeping: external processes committed TWO new task blocks on top of the session-start HEAD
-mid-session (3c8a366 "T99c the trees under heavy snow", da0ff82 "T99d one warm light for the
-names"); my tasks.md edit was made from the current HEAD copy so both blocks survive (the s448
-gotcha applied again). decisions.md s449 records the decile-criterion reading and the two sheet
-traps. shots/still/0376-0379.jpg are freshly rendered at HEAD.
+Done-when, verified this session: the seven whole-picture sheets (out/t99b-sheet-418/426/432/438/
+444/450/454.jpg, original above remake) show the same shadows with the same tips; because the
+bands are SOFT, they were also verified by per-row luminance profiles of f426 (orig
+[95,122,136,158,175,192,204,212,...] vs my [109,131,141,161,171,189,201,206,...]: same gradient,
+tip at the same x), by projecting the table through uForestH into picture space
+(out/t99b-kproj426.png, corr -0.84 with the original's luminance: same diagonal bands and tips)
+and by an external full-size render of the working tree at f418/426/438/450 ("the same shadows
+with the same tips as the original" - Claude, outside the loop, mid-session). f417-f425 in a 3x3
+grid (out/t99b-grid417-425.jpg): the shade moves with the slope, no steps, no hard edges. f396,
+f405 and one frame of every other scene (out/t99b-allsenes.jpg): as before. check 69/69 exit 0 at
+the end (out/check-t99b-s450.log) and at the start (out/check-t99b-base.log): shade 1/15 miss
+(S05, as at baseline), colour 4.7 -> 4.6, worst 525 11.2, steady/forest/labels byte-identical.
 
-What changed this session: only .ai/tasks.md (T97 tick + NOTE), .ai/decisions.md (s449),
-.ai/handoff.md (this file), and out/ artifacts (ramp-376-379.jpg, check-t97-s449.log, stills
-0376-0379). No src/, scripts/ or tools/ change.
+Bookkeeping: HEAD was f050e2e at session start and did not move (the s448/s449 gotcha checked).
+An external "Claude" process added a note mid-session confirming the full-size look; its advice
+(re-render the seven stills, look whole pictures at half size, look f417-425, run check) is what
+this session did.
+
+What changed this session: src/scene.js (texture uniform + shader block), src/hillview.js (SHADE_EW
+deleted), src/slopeshadedata.js + scripts/make-slopeshade.mjs (new), src/snow-field.js (S12
+re-solved), .ai/tasks.md (T99b tick + NOTE), .ai/decisions.md (s450), .ai/handoff.md (this file),
+out/ artifacts.
 
 ## Next step (in order)
 
-1. **T99b** (the first `[ ]`): the S12 forest's long violet shadows f417-454. Read the task block
-   (tasks.md ~line 4903) for the numbers: `reference/slope-shade.json` (READ ONLY; make your own
-   data file in src from it) is a 146x46 table (hill z = 8 + .1*row from 0, hill x = -5 + .1*col,
-   k in percent) replacing the SHADE_EW edge table's shift/softness - read k as a small smooth
-   texture, border values outside, none right of hill x -.5; multiply the snow by 1 at k 0 and by
-   (.14,.22,.36) at k 1 (was .32,.42,.58); THEN re-solve the S12 colour field
-   (`SNOW_ONLY=S12 node scripts/solve-snow.mjs`, ~25 s, the author's run ended at mean 1.8).
-   Done when: whole-picture sheets f418/426/432/438/444/450/454 show the same shadows with the
-   same tips; f417-425 one by one (move with the slope, no steps/hard edges); f396, f405 and one
-   frame of every other scene as before; check 69/69 (shade, colour, steady above all).
-2. **T99c** (external, tasks.md ~line 4910): the laden trees at the right of S14/S15 f484-510 -
-   all in `ladenTreeGeometry` (src/models/tree.js); the five numbered items are the author's
-   measured numbers (cushions 5/tier with ellipsoid sizes, 7000 r needles/tier with the root disc
-   and brightness law, 3000 foot needles, the white top 1.02-2.02 with 420 side needles, laden
-   colours fir #5b6a44 fillT .012, one red ball). Done when: right-half sheets f484/488/491/494/
-   500/510 (green firs with lumpy snow, white only at top, no sky below), the green-pixel share
-   of the (480,330)-(720,560) crops of f488/f491 at .25-.35 (original .35/.30), check 69/69.
-3. **T99d** (external, tasks.md ~line 4919): one warm light for the glowing names - the per-label
-   lit colours to give withLabel (gift/stocking (.92,.74,.31), hat (1.33,.96,.31), house
+1. **T99c** (tasks.md ~line 4928): the laden trees at the right of S14/S15 f484-510 - all in
+   `ladenTreeGeometry` (src/models/tree.js); the five numbered items are the author's measured
+   numbers (cushions 5/tier with ellipsoid sizes, 7000 r needles/tier with the root disc and
+   brightness law, 3000 foot needles, the white top 1.02-2.02 with 420 side needles, laden colours
+   fir #5b6a44 fillT .012, one red ball). Done when: right-half sheets f484/488/491/494/500/510
+   (green firs with lumpy snow, white only at top, no sky below), the green-pixel share of the
+   (480,330)-(720,560) crops of f488/f491 at .25-.35 (original .35/.30), check 69/69.
+2. **T99d** (tasks.md ~line 4937): one warm light for the glowing names - the per-label lit
+   colours to give withLabel (gift/stocking (.92,.74,.31), hat (1.33,.96,.31), house
    (1.33,.98,.45), bauble/bell/snowman/wreath (1.12,.77,.26); 2027 gate unchanged) and halo +
    label point light ZERO for gift and stocking only. Done when: name sheets >=400 px wide at
    f66/74/222/108/150/291/333/384/459 (letter interiors within 8 of (253,249,222), house blue
    down to 198; gift card 5 px beside a letter no lighter than (230,212,186)), check 69/69 above
    all labels.
-4. **T83** (open, found s378): hard mauve rectangle on the snow left of the board in S13
+3. **T83** (open, found s378): hard mauve rectangle on the snow left of the board in S13
    f455-463 at (45-85, 762-777). PRE-EXISTING. After T96c the S13 cloud no longer covers that
    area - re-check whether the rectangle is still visible at f455-463 before chasing it (stills
    first; it may read clean now and become a no-op).
-5. **T85** (open, found s384): snow field's picture-space placement suspicion (ground field ndc
+4. **T85** (open, found s384): snow field's picture-space placement suspicion (ground field ndc
    from gl_FragCoord vs vClip; ring x0.5 vs ground x1.0 at one f444 pixel).
-6. **T22** last: README, credits, render --samples 48 --side, every acceptance check,
+5. **T22** last: README, credits, render --samples 48 --side, every acceptance check,
    goal_complete only when every task is [x] and all checks pass in-session.
 
 ## Carry-forward gotchas (still apply)
 
+- **s450: the S12 forest shade is now the slope-shade TABLE (src/slopeshadedata.js -> R8
+  DataTexture uShadeTex in the ground shader), not an edge table; SHADE_EW is gone. If you ever
+  change the geometric shade of S12 you MUST re-run `SNOW_ONLY=S12 node scripts/solve-snow.mjs`
+  afterwards or the field double-counts it (the pre-solve render read 15-30/255 too dark at mid-k
+  points - that is the old field, not the multiplier).**
+- **s450: the T99b bands are soft violet gradients; on a 0.5-scale stacked sheet (JPEG) they read
+  as "no shadow" even when the numbers match. Judge them at FULL resolution or by per-row
+  luminance profiles / the projected-k image (out/t99b-kproj426.png), or ask for a full-size
+  render; never by a half-scale sheet alone.**
 - **s449: out/t97/dec.py's f384 "my" box (80,610,160,740) is misaligned ~40 px LEFT of my hat
-  (my hat reads +20-40 px right of the reference at f384, the per-shot size family) and fakes a
-  +21/+28 crownL colour fail; the hat-aligned box is (120,610,200,740). And the unlit first cell
+  (my hat reads +20-40 px right of the reference at f384, the per-shot size family) and
+  fakes a +21/+28 crownL colour fail; the hat-aligned box is (120,610,200,740). And the unlit first cell
   of out/t97/flick-378-390.jpg is f376 (pre-ramp), not f378 - at HEAD the ramp runs 376 dark /
   377 mid / 378 lit (out/t97/ramp-376-379.jpg).**
 - **s449: external processes keep adding task blocks on top of HEAD WHILE a session runs (T99c
@@ -73,8 +84,8 @@ What changed this session: only .ai/tasks.md (T97 tick + NOTE), .ai/decisions.md
   `git log --oneline | head -3`; if HEAD moved past your session-start commit, re-read tasks.md
   from the new HEAD and apply your tick on top - a stale working copy deletes the new blocks.**
 - **s448: an external "Claude" process can commit new tasks (e.g. T99b) on top of HEAD WHILE a
-  session runs. Before committing .ai/tasks.md, `git log --oneline | head -3`: if HEAD moved past
-  the commit your session started on, restore tasks.md from HEAD and re-apply your tick(s) -
+  session runs. Before committing .ai/tasks.md, `git log --oneline | head -3`: if HEAD moved
+  past the commit your session started on, restore tasks.md from HEAD and re-apply your tick(s) -
   committing a stale working copy deletes the new task block.**
 - **s448: the uTrim far-edge trim is noise-free now (edge = uTrim.y, fade uTrim.x -> uTrim.y);
   do not re-add per-patch noise - the 3 m cells read as dark/white dashes along the tree feet.**
@@ -182,7 +193,8 @@ What changed this session: only .ai/tasks.md (T97 tick + NOTE), .ai/decisions.md
 - **s409: riderCentres must keep using cHeadOld for the new head too.**
 - **s407: the 3x LANCZOS sheets LIE about small parts: probe pixels with PIL at eval-projected
   coordinates before rebuilding a part. (s444: the same lie produced the false "head 30-50 px
-  higher" read - judge head heights at FULL res.)**
+  higher" read - judge head heights at FULL res.) (s450: the same lie at 0.5 scale hides the
+  soft S12 shade bands.)**
 - **s406: head2 paint is a ShaderMaterial - shadefill.js skips it (shadefill patches only
   isMeshStandardMaterial/isMeshPhysicalMaterial, main.js/shadefill.js:70).**
 - **s405: the tool's head-box walk skips visible=false nodes.**
@@ -230,7 +242,11 @@ What changed this session: only .ai/tasks.md (T97 tick + NOTE), .ai/decisions.md
 
 ## Residuals accepted, not tasks
 
-- s448 -> T99 done: no new residual seen on the done-when sheets; the only carried-over note is
+- s450 -> T99b done: the S12 shade bands read softer and a shade lighter than the reference's in
+  a few mid-k places (f426 row profiles: my 109-141 left edge vs the original's 95-136 at y 340;
+  f426 (200,700) 170 vs 148) - within the colour gate and the sheet look; the bands' tips are the
+  table's own.
+- s449 -> T99 done: no new residual seen on the done-when sheets; the only carried-over note is
   that the S08 211 -> 212 cut still jumps the stocking scale 0.917 -> 1 (S08 carries no stocking
   scale entry) as it always did (0.866 -> 1 before), and the cut hides it.
 - s447 -> T97 done: the crown's chevrons and black gap stripes read heavier and harder than the
@@ -290,6 +306,14 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s450: out/t99b-sheet.py (per-frame original-above/remake sheet at a scale; writes
+  out/t99b-sheet-<f>.jpg), out/t99b-sheet-418..454.jpg (the seven done-when sheets),
+  out/t99b-grid417-425.jpg (3x3 grid of f417-425, frame order), out/t99b-allsenes.jpg (18-frame
+  contact grid f396/f405 + one frame of S01-S17), out/t99b-kproj426.png (the slope-shade table
+  projected through uForestH into the f426 picture - the bands and tips), out/t99b-proj.js +
+  out/t99b-proj.json (the per-pixel hill-coordinate probe), out/t99b-table.png (the k table as an
+  image), out/t99b-crop426.jpg (full-res 720x600 crop pair), out/t99b-solve.log (the S12 field
+  re-solve, mean 1.80), out/check-t99b-base.log + out/check-t99b-s450.log (69/69 both).**
 - **s449: out/t97/ramp-376-379.jpg (brim-tag crops of freshly rendered f376-379 at HEAD: the
   glow ramp), out/check-t97-s449.log (69/69 in-session), shots/still/0376-0379.jpg re-rendered.**
 - **s448: out/t99/ - fix-153/163/165/285-my3x.jpg (the torn-edge frames after the uTrim fix, 3x),
