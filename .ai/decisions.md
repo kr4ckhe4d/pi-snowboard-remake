@@ -7686,3 +7686,25 @@ original's sun-lit ball, colour gate 7.1 passes.
 - Dome contrast (hillFromTo [0,0.45]) verified by patch means at f57: dome-mid R (228,220,218) vs
   O (220,213,215); the "faint dome" impression was dome-vs-SNOW edge softness, not dome-vs-sky:
   both stand out from the sky (sky ~135). Accepted as done.
+
+## s403 (T89b - the foot clause)
+
+- FOOT-ONLY corrections, NO tops compensation. Measured the tree TOPS first (out/t89-s401/probe-top.mjs):
+  at f327 our topmost tree top is ~205 px on BOTH sides - the tops already sit on the original's,
+  only the FOOT is low. tan(top) of the tallest tree is foot-independent (the k(f) contract), so
+  raising the foot alone fixes the tree height; compensating `tops` (the handoff's suggestion) would
+  push the already-correct tops UP by the same pixels and break them. The s401 foot-only bumps that
+  passed 69/69 at f189/f388 were foot-only too. So: footFix bumps only, tops tracks untouched.
+- Re-typed FOOT_FIX per frame from the grid-parity table (sweep.mjs reproduces s402's R exactly):
+  S04 f118 +0.772, S06 f150 +0.781, S09 f264 +0.714, S10 f300 +0.88 / f303 +0.85 / f327 +1.45
+  (f285 stays 0), degrees added to the json foot track, 0 at the shot edges. Two s401 entries
+  REMOVED: the S05 bump (f146-154) was DEAD CODE - f150 is S06 (135-169), not S05 (120-134), so it
+  never applied and S06 had no fix; the S13 -0.76 bump OVER-corrected f463 (removing it lands f463
+  at ~-1.7). S07/S11 bumps kept (they work). After: every Done-when frame within +/-3 px on the eval
+  rig (f459 left at the json foot, ~+6 on a grid read, within 12).
+- CAVEAT for future visual review: the grid.py foot crops at f118/f327 are CONFOUNDED - the big dark
+  foliage at the bottom of those crops is a FOREGROUND decor tree, not the BG2 band, so reading the
+  "pillow bottom" off them does not measure the band foot. The eval rig (feet3/sweep = measurement of
+  record) aligned to the s402 grid-parity O reference is what the corrections target; a grid.py visual
+  pass alone cannot confirm or refute them. check 69/69 and skyline/trees/forest/stay/backdrop all
+  identical to the session-start baseline (out/check-t89b-s403.log vs out/check-t89b-base.log).

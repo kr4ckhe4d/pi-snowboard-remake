@@ -4271,7 +4271,10 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   3. Blend the CUBE ROOTS of these linear colours: straight lines across the picture (left to middle, middle to right), straight lines downwards (y 0 to 224 to 448; below 448 the last row goes on), straight lines in time between two key frames; then take the third power. In the shader that is one multiplication more; hand it the cube roots.
   4. The old warm glow at the horizon stays off where these colours are used (they contain it). The clouds, the low sun of scene 2 and the flakes stay on top as they are.
   Done when: a small script of yours compares your picture with the original's frame at open-sky points (sky in both pictures, both softened by 3 pixels) at frames 57 84 105 142 160 222 252 285 306 327 345 372 395 459 485 505 and the mean difference over all of them is at most 4 (mine 2.4; yours now 10.4), no single frame above 7; you have looked at f40, f57, f80, f105, f150, f222, f285, f372 and f459 beside the original and the sky no longer jumps at a cut between scenes more than the original's does; `check` passes everything it passed before.
-- [~] **T89 The hills, the far edge of the snow and the feet of the trees, scenes 3 to 15.** (added from outside the loop by Claude, 27 December; measured and tried out. Words and numbers only: the code is yours. Do this task before T22. Scenes 1, 2 and 12 keep their own background.)
+- [x] **T89 The hills, the far edge of the snow and the feet of the trees, scenes 3 to 15.**
+  NOTE session 403 DONE - the last open clause was the foot clause, now met by T89b (foot-only
+  corrections, all Done-when frames within 12 px on the eval rig, check 69/69). The visual clauses
+  (domes, laden, no-jump, gates) were met and looked at in s402. (added from outside the loop by Claude, 27 December; measured and tried out. Words and numbers only: the code is yours. Do this task before T22. Scenes 1, 2 and 12 keep their own background.)
   NOTE session 400 PARTIAL - steps 2-4 IMPLEMENTED and check 69/69 exit 0 (out/check-t89-s400.log,
   baseline out/check-t89-s400-base.log; same verdicts, backdrop 17->18 misses, forest weakest
   0.88->0.80): src/background.js now builds the BG2 band (foot slide, k(f) upward stretch,
@@ -4313,7 +4316,16 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   **5. The kinds of trees** (fourth entry in `trees`): none = your normal tree. `shade` = the same tree in the shadow of the wood: needles .52 times as bright, its snow .78 times (a little bluer). `laden` = a tree under heavy snow, only at the right of scenes 14 and 15 and different from all others: at height 2.02 it has six tiers of branches (height above the foot, radius): .17 .50 | .36 .46 | .54 .405 | .71 .34 | .86 .275 | 1.00 .215. On every tier lie broad flat pads of snow side by side (half width a third of the tier's radius, half to three quarters as high as wide), out to the ends of the branches, with a fringe of olive-green needles hanging out below them all round (#7f8a58, the inside dark #2c3320); the whole upper half, from 1.04 to 2.02, is one smooth white slightly wavy cone of snow, .215 wide at its foot, with no needles. One red ball at most.
   - `small`: trees less high than this many degrees above their foot are seen small. For them use fewer and bigger parts than for the near ones: 8 rings instead of 12, lumps of snow .124 wide at the bottom and .068 at the top, balls of radius .080 (tree 2.02 high), no hanging little lamps larger than a pixel. Otherwise they look like popcorn and glitter when they move.
   Done when: sheets at 3x of the background at f57, f80, f118, f150, f189, f222, f264, f285, f327, f388, f459, f463, f484, f505 and f522 lie beside the original: the hills are separate round domes that stand out from the sky, every tree has a visible foot on the edge of the snow at the original's height (at most 12 pixels off), the laden trees at the right of f484 and f522 are recognizable as such; between the key frames (f97, f111, f303, f330, f466, f493) nothing jumps and no sky is seen under a hill or a tree; `backdrop`, `trees`, `forest`, `skyline`, `pines`, `stay` and everything else in `check` pass as before (my trial passes all 69).
-- [ ] **T89b The feet of the background trees sit on the original's snow edge, per frame (the foot clause of T89).**
+- [x] **T89b The feet of the background trees sit on the original's snow edge, per frame (the foot clause of T89).**
+  NOTE session 403 DONE - foot-only corrections (NO tops compensation: the tree tops already sit on
+  the original's at f327, both ~205 px, and tan(top) is foot-independent, so raising the foot alone
+  fixes the height; a tops bump would push the correct tops up). FOOT_FIX re-typed per frame in
+  gen-background2.mjs: S04 f118 +0.772, S06 f150 +0.781, S09 f264 +0.714, S10 f300 +0.88/f303 +0.85/
+  f327 +1.45; the dead S05 bump (f150 is S06, not S05) and the over-correcting S13 -0.76 bump removed.
+  sweep.mjs (reproduces s402 R exactly) now puts every Done-when frame within +/-3 px (f459 ~+6 on a
+  grid read); skyline passes; check 69/69 with every gate identical to the session-start baseline
+  (out/check-t89b-s403.log). Caveat in decisions.md: grid.py foot crops are confounded by foreground
+  decor trees, so the eval rig + s402 O reference is the record, not a grid visual pass.
   The s401 profile rig gave frame-dependent errors (a bump typed from it still missed at f150/f463),
   so the measurement of record is now: MY foot = out/t89-s401/feet3.mjs (eval projection of every
   bg instance foot, exact); the ORIGINAL foot = pillow-bottom on gridded crops (out/t89-s401/grid.py).
