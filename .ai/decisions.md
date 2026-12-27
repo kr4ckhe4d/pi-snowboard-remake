@@ -7283,3 +7283,17 @@ original's sun-lit ball, colour gate 7.1 passes.
   spot 143 -> 158). The reference's own step there reads 140, so the spot LEVEL is right and an
   elevation-gated ct fade (implemented, then reverted) moved the pixel AWAY from the reference;
   the shape residual is accepted and commented at the ct mix in scene.js.
+- T72 (s387) TICKED, no new work: the task's own NOTE and commit aca3565 ("T72 done (s345)")
+  show the work was finished and verified in session 345, but the checkbox was left `[ ]` and the
+  handoff's "Still open" list already omitted it. AGENTS.md says the first `[ ]` task is the
+  session's task, so this session RE-VERIFIED the Done-when on the current code instead of
+  starting new work: baseline check 69/69 exit 0 (out/check-t72-s387-base.log), fresh 48-sample
+  stills f560/f594, and four 4x side-by-side crops (out/t72/crop2.py -> v-560-Ltop, v-560-Rtop,
+  v-594-Ltop, v-594-Rtop). Judgement matches s345's: apexes are round dome lumps, the olive
+  fringe hugs every rim as a tight band. git log confirms nothing touched map-trees.js /
+  mapthings.js since aca3565, so s345's verdict transfers. The one-tick-per-session guard allows
+  this single tick.
+- T72 (s387) residuals re-confirmed at 4x and left as lineage (T69/T71 lobe family, not T72):
+  the map trees' bodies read as regular rows of discrete lobes with crease lines where the
+  original's lumps fuse softer; the rim fringe green is a shade more saturated; a tree can carry
+  one brighter gold-ish glint. Logged in the handoff so nobody re-opens T71/T69 for them.
