@@ -6630,3 +6630,31 @@ Rubric for S01-S06 scored >=4 on every line; scores written in the handoff.
 - T74 side-turn rule: chest angle folded into (-180,180]; k = smooth01 over 52..70 deg; the boot
   FARTHER from the camera turns 1.15*k rad with sign -sign(cross(toeWorld, camDir).y) so its back
   faces us; added on top of the existing TOE_OUT / chest-away rule in main.js.
+
+## Session 352 (T74 PART 2/3 build side)
+
+- T74 trouser cut: the task's "plane of the hem AND four planes" is implemented as the handoff's
+  body-space BOX discard (y>.185 & |x|<.150 & |z|<.128 in body space) - a point is discarded only
+  inside that box, so a bent knee outside it survives; this is the intersection-of-half-spaces the
+  task describes, written as one shader discard on pantsMat (onBeforeCompile, uInvBody uniform).
+  Chosen over five GPU clip planes because the box is exactly the task's region and one discard is
+  cheaper; the old world trouserClipPlane is now unused (export left in place, inert).
+- T74 trouser-cut first-frame: the shader program compiles on the first draw, AFTER applyShot's
+  updateTrouserCut has run (shader not yet built). Fixed by keeping trouserInvBody (a Matrix4) that
+  updateTrouserCut writes every frame and seeding the uniform from it in onBeforeCompile, so the
+  very first draw already has the body inverse - no identity/world-space first frame. Verified:
+  after two seeks the leg material's shader has a non-identity uInvBody.
+- T74 board variants: the task lists eight petal flakes but only "big" vs the rest; read the four
+  r=.044-.046 end flakes as "big" (dropped in the S12-from-f418 "nodes" variant, which keeps the
+  four inboard flakes + dashes). Dash color taken as C.white. Lit underside = bottom canvas band
+  filled #a83658. setBoardStyle picks base/dash/nodes/litBase/litDash/s15 by (id, tf); S15 is always
+  "s15" (dashes + under-flakes, never lit - the task lists lit undersides for S04/S06/S10 only).
+- T74 board petal geometry: each flake is six closed bezier leaves drawn in unit space and scaled
+  by (PX*r, PZ*r) under a per-petal rotate, which reads round on the deck (the deck's x and z px
+  densities differ); this is the same anamorphic trick the old line-snowflakes used.
+- T74 bridgeLegs: hip anchors moved to 0.85*HIP_X / HIP_Y-0.028 and the aim point to boot-local
+  (0, 0.168-0.046*lean, -0.004) with margin 0, per the task; the closing ball (r .0565) is a child
+  of each leg scaled (1/sxz,1/sy,1/sxz) in bridgeLegs so it stays round while the leg folds; the
+  seat ellipsoid's half sizes are written at the end of bridgeLegs from lean and meanSy (stored on
+  rider.root.userData.meanSy). NOTE: main.js still passes the OLD mgLong as the 3rd arg (now read
+  as lean) - the next session must pass the real lean = clamp(hemAt(tf)[2]/30, 0, 1).
