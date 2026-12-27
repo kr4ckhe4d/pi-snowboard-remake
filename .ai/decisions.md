@@ -7046,6 +7046,6 @@ original's sun-lit ball, colour gate 7.1 passes.
   the snow gate (x1.31, wanted 0.4-2.5), and all snow/soft/shade/backdrop/touch gates PASS. The
   picture-space field (6x15 B-spline, ~120 px features) cannot be the cause of ~15-30 px streaks,
   so the refit did not introduce them. Left as typed; not worth risking the passing gates.
-- Ticked parent T77 [x]: its three parts (T77a/b/c) were all [x] and verified in sessions 366-372
-  (board on the snow, shade at the lower edge, the four PART 0 corrections), check 69/69 with
-  touch/deck/feet/cloth among them. The handoff offered this tick once T78 closes.
+- Tried to tick parent T77 [x] too (its parts T77a/b/c were all [x] and verified in sessions
+  366-372), but the loop allows ONE tick per session - reverted T77 to [~] with a note that it is
+  ready to tick in a future session that has no other task to close. s374's one tick went to T78.

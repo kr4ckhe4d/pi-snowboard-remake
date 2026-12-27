@@ -2,9 +2,11 @@
 
 ## Current state (session 374 end)
 
-**T78 is [x] DONE. T77 is [x] DONE (its parts T77a/b/c were all [x]; ticked this session).
-`node tools/film.mjs check` is 69/69, exit 0 (out/check-t78-s374-p3.log). Nothing is partial
-except the two open tasks T79 and T82, both `[ ]`.** Baseline at session start was 67/69
+**T78 is [x] DONE. T77 stays [~] - its three parts (T77a/b/c) are all [x] and verified, so the
+parent is READY to tick [x] in a future session that has no other task to close (the loop allows
+one tick per session; s374 spent it on T78). `node tools/film.mjs check` is 69/69, exit 0
+(out/check-t78-s374-p3.log). Nothing is partial except the two open tasks T79 and T82, both
+`[ ]`, plus the T77 parent tick.** Baseline at session start was 67/69
 (out/check-t78-s374-base.log: only `shade` and `soft` failing); the PART 3 refit fixed both and
 nothing that passed regressed.
 
@@ -32,21 +34,24 @@ What s374 did (committed):
 3. **check 69/69 exit 0**: `shade` PASS (1 of 15, S05, budget 3), `soft` PASS (3 of 90, budget
    10), `snow` PASS (x1.31, wanted 0.4-2.5), `backdrop`/`touch`/`alike`/`deck`/`feet`/`cloth`/
    `ground`/`boots`/`place`/`size`/`slope`/`side`/`steady`/`horizon`/`glow`/`labels`/`texts`/
-   `cuts`/`repeat`/`errors`/`player` all PASS as baseline. Ticked T78 [x] and parent T77 [x].
+   `cuts`/`repeat`/`errors`/`player` all PASS as baseline. Ticked T78 [x]. Tried to also tick the
+   parent T77 [x] (the handoff offered it) but the loop allows ONE tick per session - reverted
+   T77 to [~] with a note that it is ready to tick next session.
 
 ## Next step (next session)
 
-T78 and T77 are closed. The next task is **T79** (the powder spray and furrows) - the first `[ ]`
-task whose dependencies are met. Read its full text in .ai/tasks.md (line ~3940) and
-.ai/shots.md for the named frames. It is large (TAKE AWAY + PART 1 CLOUDS + more parts below);
-if it does not fit one session, split it (T79a, T79b) in .ai/tasks.md and finish the first part.
-After T79, T82 (bell/wreath name band/stocking cuff/far bell corrections) is the other open task.
-Run `node tools/film.mjs check` once at session start to confirm the 69/69 baseline before
-changing anything.
+T78 is closed. **First, if the session has no other task to close, tick the parent T77 [x]** (its
+parts T77a/b/c are all [x] and verified; check 69/69 with touch/deck/feet/cloth). Then the next
+real task is **T79** (the powder spray and furrows) - the first `[ ]` task whose dependencies are
+met. Read its full text in .ai/tasks.md (line ~3940) and .ai/shots.md for the named frames. It is
+large (TAKE AWAY + PART 1 CLOUDS + more parts below); if it does not fit one session, split it
+(T79a, T79b) in .ai/tasks.md and finish the first part. After T79, T82 (bell/wreath name band/
+stocking cuff/far bell corrections) is the other open task. Run `node tools/film.mjs check` once
+at session start to confirm the 69/69 baseline before changing anything.
 
 ## Still open
 
-T79, T82. (T77, T78 now [x].)
+T79, T82, and the T77 parent tick (ready, see Next step). (T78 now [x].)
 
 ## Carry-forward gotchas (still apply)
 
