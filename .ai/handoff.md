@@ -1,58 +1,49 @@
 # Handoff
 
-## Current state (session 443 end)
+## Current state (session 444 end)
 
-**T98 is [~] PARTIAL - the fault is fixed and verified; two looks remain before the tick.**
-All four items coded from `reference/liftoff.json` (read-only; the numbers only), commit 59d7e4d:
-six pose rows f163-168 in `src/pose.js` (via the new `T98_POSE` override table in
-`scripts/make-t49-data.mjs` - re-running the generator reproduces the file byte for byte and leaves
-headcalm/riderdata/hemtrack idempotent); six camera rows f163-168 in `src/shots/s06.js` (pos y
-.7/.63/.47/.47/.5/.55, look y .583/.543/.659/.659/.781/.915, x/z kept at the f162/f169 values);
-`BOARD_SHADE` S06 last row 165 -> 166.9 in `src/main.js`; two furrows rows ("hollow under the
-tail, lift" f158-166.9, "mark he leaves" f166.9-169.9) at the END of `src/furrows.js` TABLE;
-plume "puff at the lift-off" appended at the END of `PLUMES` by `scripts/make-plumesdata.mjs`
-(which now also reads reference/liftoff.json).
-
-Measured board lowest point (probe `out/t98-low.js`, walks the board meshes skipping bootL/bootR):
-f150-164 -0.018, f165/f166 **-0.017/-0.017** (was 0.146/0.394 - the fault is gone), f167/168/169
-**0.145/0.313/0.653** (wanted about .16/.33/.65; the 0.015-0.017 shortfall is rig geometry - the
-rows are the reference's own numbers; accepted, decisions s443). f170+ identical to baseline (S07
-has its own rows/camera). Done-when sheets looked at: `out/t98-a.jpg` (f160-164) and `out/t98-b.jpg`
-(f165-169), crop x180-720 y440-960, original above remake: the board lies in its hollow until f166
-and air is under it from f167 on, in both. Full check **69/69 exit 0** (out/check-t98-wip.log):
-ground 242/242, side 46/46, slope 84/84, steady, seen 1/259, touch 10/68, colour/spray/etc as
-baseline (baseline out/check-t98-base.log also 69/69).
-
-LEFT before the tick (in .ai/tasks.md's T98 NOTE):
-1. the small-picture look at every other scene's ride frames (board never hangs over the snow
-   outside f167-185 / f346-360). ground 242/242 covers it numerically; a grid of small stills
-   (e.g. `still` every ~6 frames of the on-snow stretches, 1 column per shot) still wanted.
-2. at f168/f169 the remake's head reads ~30-50 px higher in the crop than the original's (top of
-   hood cut at y440) although the pose rows are the original's measured headY 467/441. The s443
-   PIL head-blob probe was too noisy (the indigo mask caught blue trees at x<100 - the blob spans
-   x0-719). Re-probe restricted to the rider's x range (x 150-500) at full res, compare the hood
-   top row orig vs remake at f166-169, and judge: if the remake's head MODEL is simply taller at
-   the measured headScale, it is the known per-shot rider-size residual family (handoff Residuals)
-   - accept and note; do not retype the reference rows for it.
-3. then tick T98 [x] and continue with the next task below.
-
-NOTE: tasks.md gained a NEW external task **T96c** (fountain woven grid f356-359 + clouds lying
-over the board in S13/S04, "Before T97") between T98 and T97 during s443 - it is [ ] and comes
-after T98 in file order; T98 was and remains this session's task.
+**T98 is [x] DONE.** The fault (board hanging in the air at f165/f166) was fixed and verified in
+s443 (six pose rows f163-168 via T98_POSE in scripts/make-t49-data.mjs, six camera rows f163-168
+in s06.js, BOARD_SHADE S06 last row 166.9, two furrows rows at the END of TABLE, plume appended at
+the END of PLUMES); s444 added the two remaining looks and ticked:
+(a) 82 on-snow ride frames sampled every ~6-8 frames over S01-S15 (out/t98-frames.txt), stills
+re-rendered (--samples 4), board screen centres probed (out/t98-centers.js -> out/t98-centers.json),
+two grids out/t98-grid-0.jpg / out/t98-grid-1.jpg (original left / remake right per panel, 480 px
+crops at 1/3 scale, frame labels) looked at one by one: the remake's board lies on the snow in
+every panel with the original's tilt; the only rider-less panels (f517/f523, S15 fly-past) are out
+of picture in the ORIGINAL too (out/t98-ref-517-523.jpg). ground 242/242 covers the in-between
+frames numerically.
+(b) full-res hood-top probe out/t98-headprobe.py (indigo mask, x 150-500, y 250-800): ORIG/RMK top
+f166 485/382, f167 436/402, f168 396/394, f169 366/365. The s443 "head ~30-50 px higher at
+f168/f169" was the y440-crop/sheet-scale artefact (s407 gotcha) - at full res the tops MATCH within
+1-2 px there. The real offset (f166/f167, 103/34 px) is the per-shot rider-size family:
+out/t98-full-166.jpg shows the remake's rider uniformly larger (head, body, board) at the same
+camera; the size gate passes (all S06 boxes x0.75-1.33); pose/camera rows are the reference's own.
+Accepted and noted in decisions s444; rows NOT re-typed (the task's own rule).
+No src/ change in s444: session-start check 69/69 exit 0 (out/check-t98-s444-base.log) is the
+current state. Board-low measurements (s443, out/t98-low.js): f150-164 -0.018, f165/166 -0.017,
+f167-169 0.145/0.313/0.653 (wanted about .16/.33/.65; the 0.015-0.017 shortfall is rig geometry,
+decisions s443).
 
 ## Next step (in order)
 
-1. **Finish T98** (the two looks above), tick, commit.
-2. **T96c** (new, external): fountain grain jitter + 36000 grain cap + veil disc jitter; clouds.js
-   per-pixel depth (min of board-minus-front and ray .03 above the snow) for front<0 rows.
-3. **T97**: the S11/S12 beanie is wool (fuzz shells, painted stitches, its own soft light, lit text
+1. **T96c** (next, external, before T97): (i) src/fountain.js f356-359 woven grid: move every grain
+   by its own random step up to .4 of the cell each way, raise the grain cap 9000 -> 36000 (six
+   layers together need ~31000; the finest layer was starving the five coarser ones in dense
+   frames), move the veil's soft discs by up to .4 of their step. (ii) src/clouds.js per-pixel
+   depth for rows with `front` < 0: along the pixel's own ray take the SMALLER of (distance of the
+   board minus `front`) and (distance where the ray is .03 above the snow), write it as the pixel's
+   own depth; rows with `front` > 0 stay in front as now. Fixes the cloud covering board+boots in
+   S13 f455-463 and the low streak covering the board edge in S04 f110-119. Watch the s441 gotchas
+   below (plume/sheet geometry, uSeed small, stay gate reads only named F.objects boxes > 0.8 m).
+2. **T97**: S11/S12 beanie is wool (fuzz shells, painted stitches, its own soft light, lit text
    until f426). Shape/size/place/text stay. Traps: no per-frame materials, no new shells per frame.
-4. **T83** (open, found s378): the hard mauve rectangle on the snow left of the board in S13
-   f455-463. PRE-EXISTING (survives stashing furrows and sun.shadow.intensity 0). Find the caster,
-   remove without moving sits/touch/alike.
-5. **T85** (open, found s384): the snow field's picture-space placement suspicion (ground field ndc
+3. **T83** (open, found s378): hard mauve rectangle on the snow left of the board in S13 f455-463.
+   PRE-EXISTING (survives stashing furrows and sun.shadow.intensity 0). Find the caster, remove
+   without moving sits/touch/alike.
+4. **T85** (open, found s384): snow field's picture-space placement suspicion (ground field ndc
    from gl_FragCoord vs vClip; ring x0.5 vs ground x1.0 at one f444 pixel).
-6. **T22** last: README, credits, render --samples 48 --side, every acceptance check, goal_complete
+5. **T22** last: README, credits, render --samples 48 --side, every acceptance check, goal_complete
    only when every task is [x] and all checks pass in-session.
 
 ## Carry-forward gotchas (still apply)
@@ -83,6 +74,7 @@ after T98 in file order; T98 was and remains this session's task.
   right per panel, frames row-major; remake read from shots/still/NNNN.jpg (re-render first).**
 - **s438: the fountain's veil/grain counts: veil 2409 slots first, grains after, MAX 9000 caps the
   grains (peak emission ~5k). The grains' q lattice must extend 220 px LEFT of the sheet.**
+  (T96c raises the grain cap to 36000 and jitters grains/veil - re-check this budget then.)
 - **s437: __dbg carries scene/camera/THREE/renderer/film handles - JSON.stringify of its entries
   hangs the page. Read named fields only. And a cold Chrome can take > 120 s: give eval calls
   timeout 240.**
@@ -128,7 +120,8 @@ after T98 in file order; T98 was and remains this session's task.
   jacketPaint/ARM/makeLeg2/makeBoot2/trouserPaint/placeLegs2 - reuse them.**
 - **s409: riderCentres must keep using cHeadOld for the new head too.**
 - **s407: the 3x LANCZOS sheets LIE about small parts: probe pixels with PIL at eval-projected
-  coordinates before rebuilding a part.**
+  coordinates before rebuilding a part. (s444: the same lie produced the false "head 30-50 px
+  higher" read - judge head heights at FULL res.)**
 - **s406: head2 paint is a ShaderMaterial - shadefill.js skips it.**
 - **s405: the tool's head-box walk skips visible=false nodes.**
 - **s404: per-shot track/tree overrides live in scripts/gen-background2.mjs;
@@ -173,10 +166,13 @@ after T98 in file order; T98 was and remains this session's task.
 
 ## Residuals accepted, not tasks
 
-- s443 -> T98: f167/f168 board low 0.145/0.313 vs the wanted about .16/.33 (rig geometry); the
-  remake's head reads ~30-50 px higher than the original's at f168/f169 in the y440 crop (to be
-  judged against the rider-size family, see Next step 2); the f165/f166 hollow reads softer than a
-  true pit (the furrows row multiplies the snow, it is not geometry).
+- s444 -> T98 done: the f166/f167 hood-top offset (103/34 px) is the per-shot rider-size family
+  (remake reads uniformly larger at the same camera; out/t98-full-166.jpg); f168/f169 hood tops
+  match within 1-2 px at full res; f165/f166 hollow reads softer than a true pit (the furrows row
+  multiplies the snow, it is not geometry); f167/f168 board low 0.145/0.313 vs wanted about
+  .16/.33 (rig geometry, decisions s443).
+- s443: (superseded by s444 for the head item; keep for history) the f165/f166 hollow reads softer
+  than a true pit.
 - s442 -> T96b done: wash magnitudes (f108/f198/f246/f285 thinner or brighter than the original's
   diffuse wash, f339 streak a thin line vs the original's soft band, f406-410 fan a touch larger,
   f340 burst core hotter - the [2.5,2.45,2.9] light is the reference data's); crumbs crisper at
@@ -221,7 +217,7 @@ after T98 in file order; T98 was and remains this session's task.
 - PRE-EXISTING: the rider reads ~1.1-1.18x large at the S01/S02 keys; at f42 the jacket silhouette
   sits ~8 px right; banner2026 at f0 projects ~35 px higher and ~33 px taller; S12 393-397 the
   rider reads larger/closer than the original's mid-pull-back; S10 by-shot place 3.6% (bell out of
-  picture at 327/333).
+  picture at 327/333); S15 517/523 the rider is out of picture (fly-past) in BOTH films.
 
 ## T84 residual (accepted, not a task)
 
@@ -230,6 +226,10 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s444: out/t98-frames.txt (82 sampled on-snow frames), out/t98-centers.js + .json (board screen
+  centres), out/t98-grid.py (2-sheet grid, original left / remake right), out/t98-grid-0/1.jpg,
+  out/t98-headprobe.py (hood-top probe), out/t98-full-166/167.jpg, out/t98-head-166..169.jpg,
+  out/t98-ref-517-523.jpg, out/check-t98-s444-base.log (69/69).**
 - **s443: out/t98-low.js (board-lowest-point probe, f-range hardcoded 150-175 - edit the loop for
   other ranges), out/t98-sheet.py OUT f1..f5 (Done-when sheets, crop x180-720 y440-960, original
   above remake), out/t98-a.jpg / out/t98-b.jpg, out/check-t98-base.log + out/check-t98-wip.log.**

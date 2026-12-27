@@ -8551,3 +8551,22 @@ original's sun-lit ball, colour gate 7.1 passes.
 - T98 the generator scripts are kept reproducible: T98_POSE override table in make-t49-data.mjs
   (re-run verified: pose.js identical to the hand edit, the other three files idempotent) and
   make-plumesdata.mjs now appends reference/liftoff.json's plume at the END of PLUMES.
+
+## s444 (T98 finish)
+
+- T98 look (a) DONE: 82 on-snow ride frames sampled every ~6-8 frames over S01-S15 (out/t98-
+  frames.txt), stills re-rendered (--samples 4), board screen centres probed (out/t98-centers.js),
+  two grids out/t98-grid-0/1.jpg (original left / remake right, 480 px crops, 1/3 scale) looked at
+  one by one: the remake's board lies on the snow in every panel, matching the original's tilt;
+  the only frames without the rider in picture (f517/f523, S15 fly-past) are out of picture in the
+  ORIGINAL too (out/t98-ref-517-523.jpg) - framing residual, not a float. ground 242/242 already
+  covers the in-between frames numerically.
+- T98 look (b) DONE, head probe out/t98-headprobe.py (indigo mask, x 150-500, full res): hood top
+  ORIG vs RMK f166 485/382, f167 436/402, f168 396/394, f169 366/365. The s443 "30-50 px higher at
+  f168/f169" was a y440-crop/sheet-scale artefact (s407): at full res the hood tops MATCH within
+  1-2 px there. The real offset is f166/f167 (103/34 px) and it is the per-shot rider-size family:
+  out/t98-full-166.jpg shows the remake's rider uniformly larger (head, body, board) at the same
+  camera, so the head tops out higher; the size gate passes (all S06 boxes x0.75-1.33) and the
+  pose/camera rows are the reference's own. ACCEPTED and noted, NOT re-typed (the task's own rule).
+- No src/ change this session: the 69/69 exit-0 check of the session start (out/check-t98-s444-
+  base.log) is the current state; T98 ticked [x].
