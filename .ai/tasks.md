@@ -4973,6 +4973,28 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   1. The lit colour given to `withLabel`, in linear light, before applyGlow's factor 1 + 1.4 g: gift and stocking (.92, .74, .31); hat (1.33, .96, .31); house (1.33, .98, .45); bauble, bell, snowman and wreath (1.12, .77, .26). The 2027 gate stays as it is.
   2. For gift and stocking the halo sprite and the label's own point light are 0 (they only lighten the card); all others keep them.
   Done when: sheets of the original above yours, names at least 400 pixels wide, f66, f74, f222, f108, f150, f291, f333, f384, f459: the inside of the letters is within 8 of (253,249,222) (house: blue down to 198), the gift's card 5 pixels beside a letter is no lighter than (230,212,186); `check` passes all 69, above all labels.
+- [ ] **T99e The slope of scene 12: a furrow that shows, and shadows under the rider and the things.** (added from outside the loop by Claude, 27 December; measured on the slope's ground plan in the original and tried out. Words and numbers only. After T99d, before T22.)
+  Look at f410 to f454 beside the original. His track is nearly invisible in ours (at most 13 percent darker than the snow, and gone far away, because `fadeDark` in src/main.js fades it with the distance; the whole band is also 4 percent too light). The things on the slope cast no shadow at all. The rider's own shadow is a pale streak off the tail of the board at a wrong angle, so the board looks as if it hovered: that is the worst of the three, the film must show the board standing on the snow.
+  1. The track band (src/hillview.js, src/main.js). TRACK_COLS: -.15, -.075, -.055, -.04, -.022, -.005, .012, .027, .042, .06, .10, .15. TRACK_FAC, every number then times .965 (this takes the light band away):
+     A: 1, .985, .88, .72, .56, .47, .46, .56, .85, 1.02, 1, 1.
+     B: 1, 1, .93, .82, .67, .58, .54, .65, .90, 1, 1, 1.
+     C: 1.02, .95, .78, .56, .42, .40, .64, 1.10, 1.30, 1.28, 1.12, 1.
+     D: 1, 1.02, 1.04, 1.04, 1.04, 1.08, 1.20, 1.30, 1.30, 1.25, 1.08, 1.
+     E: 1, 1, 1, 1, 1, .97, .97, 1, 1, 1, 1, 1.
+     F: 1, 1, .97, .80, .60, .50, .52, .74, 1.08, 1.12, 1.04, 1.
+     TRACK_KIND_AT: 0 E, .36 B, 1.14 B, 1.44 A, 2.7 A, 3 C, 3.4 C, 3.68 D, 4 D, 4.7 E, 5.5 E, 5.94 B, 6.6 B, 7 A, 8.3 A, 8.5 C, 9.15 C, 9.3 D, 9.8 D, 10.4 E, 11.9 E, 12.3 B, 12.8 B, 13.1 A, 15.55 A, 15.75 C, 16.3 C, 16.45 D, 17 D, 17.6 E, 19.98 E, 20.34 B, 20.82 B, 21.23 F.
+     The crumbs of F .08 instead of .2, the others stay. The whole cross-section moves sideways, the same amount added to every column, by the length along the curve, linear in between: 0: 0; 5.9: .05; 6.6: .02; 7.5: .012; 8.3: .005; 8.8: -.02; 9.4: 0; 11.9: .05; 12.3: .06; 12.8: .045; 13.3: .005; 14.5: 0; 15.3: -.015; 15.8: -.03; 16.3: -.02; 16.7: 0; 20.9: 0; 21.5: .02; 22: -.02; 22.4: -.02; 23: -.06; 23.6: -.055; 24: -.03; 24.3: -.015; 24.6: -.03 and on.
+     `fadeDark` is 1 everywhere; the limit of the vertex colour in that shader goes from 1.2 to 1.3.
+  2. Shadows of the things, on the hill's ground plan (hill x, hill z), in the same place as the forest's shade and only in scene 12. Each is a strip from a point A to a point B. Its half width is w at A and shrinks evenly to .65 w at B; the strip is full up to .65 of its half width and gone at 1.3 of it, smooth in between. Its strength is k at A and falls evenly to .7 k at B. The snow is multiplied by (.30, .37, .49) at strength 1; where two strips meet the stronger one counts.
+     stocking: A -1.35, 15.34; B -1.04, 15.285; w .045; k .95.
+     wreath: A -1.72, 18.01; B -1.45, 17.955; w .036; k .95.
+     bell: A 1.16, 16.72; B 1.35, 16.69; w .085; k .95.
+     bauble: A .62, 13.93; B .77, 13.89; w .10; k .95.
+     gift: A .06, 10.86; B .26, 10.78; w .09; k .8.
+     snowman: A -.95, 12.38; B -.72, 12.36; w .08; k .7.
+     house: A -2.0, 20.35; B -1.8, 20.32; w .12; k .4.
+  3. The rider's shadow is one more strip of the same kind, w .06, k 1. It starts at the ground point SEEN BEHIND the middle of the board: the ray from the camera through the middle of the board, met with the ground y 0, and sent to the hill with forestMatrix. (Not the point straight below the board: in scene 12 the board is not exactly on the ground plane, and at f414 and f429 the shadow would lie beside it.) A is that point plus (.03, -.012), B is that point plus (.40, -.075). Its strength is 0 at f402, 1 from f406 to f432 and 0 again at f437. From f403.5 to f437 the rider's own cast shadow is off, the way `shadowOff` already does it at the take-off.
+  Done when: sheets of the original above yours: whole pictures f412, f418, f424, f430, f442, f454, and pictures 300 pixels wide round the rider f407, f410, f414, f418, f422, f425, f429. The track reads as one clear furrow from the gate down to the rider; every thing has its blue shadow to the right; the rider's shadow begins under the board and lies to its right, as dark as in the original; `check` passes all 69.
 - [ ] **T22 Final review.** README.md, credits, `render --samples 48 --side` from the last commit, every acceptance
   check of project.md, all shots and models looked at once more, each element of the table mapped to a frame that
   shows it in the handoff.
