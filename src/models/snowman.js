@@ -1,154 +1,241 @@
-// T11: the snowman - ONE turned body (no middle ball), a knitted crimson hat with two wavy snow
-// stripes and a white pompom, carrot nose, coal eyes/smile/buttons, twig arms, and a knitted
-// crimson scarf with a fringed end: "Qwen3.6" in gold curving round the wrap. T30: the body is a
-// single smooth turned shape and the whole thing is slimmer (a quarter narrower than before).
-// Local envelope about 0.66 wide (arms out), 1.05 tall; main.js multiplies by BASE_SCALE 1.3.
+// T75 PART 2: the snowman - ONE turned body (a single smooth shape, no three balls), a round
+// head, a knitted crimson hat tilted back with two wavy stripes of snow and a lumpy pompom, a
+// knitted scarf with a fringed end hanging over his belly, coal eyes/smile/buttons, a carrot nose
+// and dark twig arms: "Qwen3.6" in gold on the scarf. All numbers are parts of his height above
+// the snow: 1 part = .8124 units and the model is raised by .0929 parts; the whole figure is
+// turned .19 to the viewer's left.
 import * as THREE from "three";
 import { TEXTS } from "../labels.js";
-import { mat, withLabel } from "./props.js";
-import { makeCanvas, toTexture, knitCanvas, textCanvas } from "./canvas.js";
+import { withLabel } from "./props.js";
+import { TURNED, knitTexture, mottleTexture } from "./kit.js";
+import { makeCanvas, toTexture, textCanvas, drawSnowflake } from "./canvas.js";
 
-const COAL = "#191512";
-// T18f: the original's arms are thin DARK twigs
-const WOOD = "#2e2018";
-// T30: the knit is a darker crimson than before, highlight 190,20,50
-const KNIT = "#5e2036";
+const PART = 0.8124;
 
-function coalBall(r) {
-  return new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), mat(COAL, 0.45));
+// a swept band of rectangular section along a path (the scarf's hanging end): width along W,
+// thickness along N, closed ends, winding fixed by its own signed volume
+function sweepBand(path, width, thick, widthDir) {
+  const pts = path.map(([y, z]) => new THREE.Vector3(path[0] ? 0.16 : 0, y, z));
+  const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal", 0.5);
+  const steps = 32;
+  const pos = [], ix = [];
+  const P = new THREE.Vector3(), T = new THREE.Vector3(), W = new THREE.Vector3(), N = new THREE.Vector3();
+  const rings = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    curve.getPoint(t, P);
+    curve.getTangent(t, T);
+    W.copy(widthDir).addScaledVector(T, -widthDir.dot(T)).normalize();
+    N.crossVectors(T, W).normalize();
+    if (N.dot(new THREE.Vector3(P.x, 0, P.z)) < 0) N.negate();
+    const ring = [];
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      ring.push(new THREE.Vector3(
+        P.x + W.x * a * width / 2 + N.x * b * thick / 2,
+        P.y + W.y * a * width / 2 + N.y * b * thick / 2,
+        P.z + W.z * a * width / 2 + N.z * b * thick / 2,
+      ));
+    }
+    rings.push(ring);
+  }
+  for (const r of rings) for (const v of r) pos.push(v.x, v.y, v.z);
+  for (let i = 0; i < steps; i++) for (let j = 0; j < 4; j++) {
+    const a = i * 4 + j, b = i * 4 + (j + 1) % 4, c = b + 4, d = a + 4;
+    ix.push(a, b, c, a, c, d);
+  }
+  // end caps
+  const cap = (ring, flipIt) => {
+    const base = pos.length / 3;
+    for (const v of ring) pos.push(v.x, v.y, v.z);
+    if (flipIt) ix.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    else ix.push(base, base + 2, base + 1, base, base + 3, base + 2);
+  };
+  cap(rings[0], true);
+  cap(rings[steps], false);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(ix);
+  g.computeVertexNormals();
+  return g;
 }
 
-function twig(side) {
-  const a = new THREE.Group();
-  const wood = mat(WOOD, 0.9);
-  const main = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.012, 0.26, 6), wood);
-  main.position.y = 0.13;
-  a.add(main);
-  // three short fingers
-  const forks = [[0.012, 0.24, 0.62, 0.05], [-0.014, 0.255, -0.5, 0.065], [0.0, 0.26, 0.1, 0.045]];
-  for (const [x, y, rz, len] of forks) {
-    const f = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.004, len, 6), wood);
-    f.position.set(x, y + len * 0.4, 0);
-    f.rotation.z = rz;
-    a.add(f);
+// the snow's own surface at a height of the turned body (the buttons sit on it)
+function bodyRadius(y, prof) {
+  for (let i = 0; i < prof.length - 1; i++) {
+    const [r0, y0] = prof[i], [r1, y1] = prof[i + 1];
+    if (y >= y0 && y <= y1) return r0 + (r1 - r0) * (y - y0) / (y1 - y0);
   }
-  a.position.set(side * 0.25, 0.41, 0.04);
-  a.rotation.z = -side * 0.85;
-  a.rotation.x = -0.12;
-  return a;
-}
-
-// a wavy ring of snow on the hat: radius r0 at height y, seven waves of amplitude 0.010
-function snowStripe(r0, y, tube) {
-  const pts = [];
-  for (let i = 0; i <= 64; i++) {
-    const t = (i / 64) * Math.PI * 2;
-    pts.push(new THREE.Vector3(Math.cos(t) * r0, y + 0.010 * Math.sin(7 * t), Math.sin(t) * r0));
-  }
-  const curve = new THREE.CatmullRomCurve3(pts, true);
-  return new THREE.Mesh(new THREE.TubeGeometry(curve, 96, tube, 6, true), mat("#f0ece8", 1));
+  return 0;
 }
 
 export function makeSnowman() {
   const g = new THREE.Group();
-  const p = new THREE.Group();
-  p.scale.setScalar(0.80);
-  g.add(p);
-  const snow = mat("#aca0ae", 0.93);
+  const part = new THREE.Group();
+  part.scale.setScalar(PART);
+  part.position.y = 0.0929 * PART;
+  const fig = new THREE.Group();
+  fig.rotation.y = -0.19;
+  part.add(fig);
+  g.add(part);
 
-  // T30: ONE turned body through a smooth curve, radius at height, closed at 0.56; no middle ball
-  const prof = [
-    [0.222, -0.033], [0.261, 0], [0.305, 0.089], [0.322, 0.20], [0.316, 0.289], [0.291, 0.377],
-    [0.255, 0.45], [0.18, 0.515], [0, 0.56],
-  ].map(([r, y]) => new THREE.Vector2(r, y));
-  const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 26), snow);
-  p.add(body);
+  const snow = new THREE.MeshStandardMaterial({ color: "#a298aa", roughness: 0.93 });
+  snow.userData.fillT = 0.15;
+  snow.userData.fillCol = "#b0a8b8";
+  snow.userData.noCut = true;
+  const mottle = mottleTexture(21, 70);
+  snow.bumpMap = mottle;
+  snow.bumpScale = 0.02;
 
-  // head: half axes 0.216 0.183 0.212 at y 0.69
-  const head = new THREE.Mesh(new THREE.SphereGeometry(1, 22, 16), snow);
-  head.scale.set(0.216, 0.183, 0.212);
-  head.position.y = 0.69;
-  p.add(head, twig(1), twig(-1));
+  // the body: one turned shape, uneven by 1 %
+  const prof = [[0, -.06], [.12, -.058], [.165, -.035], [.205, 0], [.248, .035], [.280, .09], [.292, .17], [.287, .24], [.270, .29], [.241, .348], [.20, .40], [.13, .45], [0, .47]];
+  const body = new THREE.Mesh(TURNED(prof, {
+    sides: 72, rows: 96,
+    rib: (th, y) => 1 + 0.01 * (0.5 * Math.sin(3 * th + 0.7) + 0.3 * Math.sin(7 * th + y * 11) + 0.2 * Math.sin(13 * th + 2.1)),
+  }), snow);
+  fig.add(body);
 
-  // hat: rolled rim (a lathe through the radius table), a dome, two wavy snow stripes, a pompom
-  const snowKnit = (map, extra) => {
-    const m = new THREE.MeshStandardMaterial(Object.assign({ map, roughness: 0.92 }, extra));
-    m.userData.noCut = true;
-    m.userData.fillT = 0.012;
-    return m;
-  };
-  const knitMat = () => snowKnit(toTexture(knitCanvas(31, { base: KNIT, hi: "190,20,50" })));
-  const rimProf = [
-    [0.196, 0.765], [0.222, 0.772], [0.233, 0.795], [0.234, 0.83], [0.226, 0.86], [0.205, 0.875],
-  ].map(([r, y]) => new THREE.Vector2(r, y));
-  const rim = new THREE.Mesh(new THREE.LatheGeometry(rimProf, 26), knitMat());
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), knitMat());
-  dome.scale.set(0.208, 0.184, 0.208);
-  dome.position.y = 0.868;
-  p.add(rim, dome);
-  // T30: two wavy stripes of snow, no flecks
-  p.add(snowStripe(0.204, 0.918, 0.0125), snowStripe(0.170, 0.981, 0.0125));
-  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.074, 14, 12), mat("#e0d7cf", 1));
-  pom.position.y = 1.066;
-  pom.scale.set(1, 0.9, 1);
-  p.add(pom);
+  // the head
+  const head = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), snow);
+  head.scale.set(0.197, 0.170, 0.190);
+  head.position.y = 0.636;
+  fig.add(head);
+  const headZ = (x, y) => 0.190 * Math.sqrt(Math.max(0, 1 - (x / 0.197) ** 2 - ((y - 0.636) / 0.170) ** 2));
 
-  // scarf: ring 0.182, tube 0.083, at y 0.508
-  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.182, 0.083, 12, 28), knitMat());
-  scarf.rotation.x = Math.PI / 2;
-  scarf.position.y = 0.508;
-  p.add(scarf);
+  // the knitted hat: a group at y .635, tilted back .47, its right side .09 lower
+  const knitTex = knitTexture(31, 26);
+  const knit = new THREE.MeshStandardMaterial({ color: "#3a0318", roughness: 0.92 });
+  knit.userData.noCut = true;
+  knit.userData.fillT = 0.012;
+  knit.userData.fillCol = "#5a0028";
+  knit.bumpMap = knitTex;
+  knit.bumpScale = 0.012;
+  const hat = new THREE.Group();
+  hat.position.y = 0.635;
+  hat.rotation.set(-0.47, 0, 0.21);
+  fig.add(hat);
+  const rim = new THREE.Mesh(TURNED(
+    [[.192, -.012], [.206, -.004], [.216, .022], [.217, .062], [.210, .095], [.197, .108]],
+    { sides: 72, rows: 40, rib: th => 1 + 0.01 * Math.sin(44 * th) },
+  ), knit);
+  const domeR = y => 0.199 * Math.pow(Math.max(0, 1 - Math.pow(Math.max(0, (y - 0.085) / 0.222), 2.15)), 0.49);
+  const domeProf = [];
+  for (let i = 0; i <= 24; i++) {
+    const y = 0.085 + (0.307 - 0.085) * (i / 24);
+    domeProf.push([i === 24 ? 0 : domeR(y), y]);
+  }
+  const dome = new THREE.Mesh(TURNED(domeProf, { sides: 72, rows: 48, rib: th => 1 + 0.008 * Math.sin(40 * th + 0.5) }), knit);
+  hat.add(rim, dome);
+  // two thin uneven stripes of snow round the dome, waving .0035
+  const white = new THREE.MeshStandardMaterial({ color: "#cfc4c8", roughness: 0.9 });
+  white.userData.fillT = 0.12;
+  for (const [sy, tube, ph] of [[0.126, 0.0072, 0.4], [0.194, 0.0066, 2.2]]) {
+    const sp = [];
+    const r0 = domeR(sy) + 0.001;
+    for (let i = 0; i < 64; i++) {
+      const th = (i / 64) * Math.PI * 2;
+      sp.push(new THREE.Vector3(Math.cos(th) * r0, sy + 0.0035 * Math.sin(7 * th + ph), Math.sin(th) * r0));
+    }
+    hat.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sp, true), 96, tube, 6, true), white));
+  }
+  // the pompom: a slightly lumpy ball
+  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.071, 20, 16), white);
+  {
+    const p = pom.geometry.getAttribute("position");
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      const th = Math.atan2(z, x), ph = Math.atan2(y, Math.hypot(x, z));
+      const f = 1 + 0.04 * Math.sin(4 * th + 1) * Math.sin(3 * ph + 0.4);
+      p.setXYZ(i, x * f, y * f, z * f);
+    }
+    p.needsUpdate = true;
+  }
+  pom.position.y = 0.352;
+  hat.add(pom);
 
-  // the word on a cylinder of radius 0.270, 0.147 high over 1.75 rad (was stretched 1.6x wide)
+  // the scarf: a turned ring at y .458, leaning forward .10, its right side up .065
+  const scarf = new THREE.Group();
+  scarf.position.y = 0.458;
+  scarf.rotation.set(0.10, 0, -0.13);
+  fig.add(scarf);
+  const ring = new THREE.Mesh(TURNED(
+    [[.165, -.080], [.205, -.090], [.234, -.072], [.244, -.026], [.243, .020], [.232, .054], [.205, .075], [.150, .080], [.120, .060], [.100, .030], [.090, -.020], [.115, -.060]],
+    { sides: 72, rows: 72, closed: true },
+  ), knit);
+  scarf.add(ring);
+  // the name lies on the scarf: a cylinder of radius .2555, .150 high, 1.74 wide
   const tagMat = new THREE.MeshBasicMaterial({
-    map: toTexture(textCanvas(TEXTS.snowman, { aspect: 3.21, color: "#ffffff" })),
+    map: toTexture(textCanvas(TEXTS.snowman, { aspect: (0.2555 * 1.74) / 0.150, color: "#ffffff" })),
     transparent: true, toneMapped: false, depthWrite: false, side: THREE.FrontSide,
   });
-  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.270, 0.270, 0.147, 24, 1, true, -0.875, 1.75), tagMat);
-  tag.position.y = 0.508;
-  p.add(tag);
+  const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.2555, 0.2555, 0.150, 28, 1, true, -0.87, 1.74), tagMat);
+  scarf.add(tag);
+  withLabel(scarf, tag, "#e6c79a");
+  g.userData.label = scarf.userData.label;
 
-  // the end hangs UNDER the scarf on his left, turned 0.5 rad about y, seven fringes
-  const tc = makeCanvas(128, 256);
-  const tg = tc.getContext("2d");
-  tg.drawImage(knitCanvas(31, { base: KNIT, hi: "190,20,50" }), 0, 0);
-  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.30, 0.03), snowKnit(toTexture(tc)));
-  tail.position.set(0.168, 0.292, 0.297);
-  tail.rotation.set(-0.1, 0.5, 0.06);
-  p.add(tail);
-  for (let i = 0; i < 7; i++) {
-    const f = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.06, 0.012), knitMat());
-    f.position.set(-0.075 + i * 0.025, -0.17, 0);
-    tail.add(f);
+  // the end hangs .62 to his left over the belly, with eight tassels and one faint snowflake
+  const endPath = [[.410, .222], [.375, .243], [.330, .268], [.27, .290], [.20, .300], [.145, .302]];
+  const end = new THREE.Mesh(sweepBand(endPath, 0.184, 0.013, new THREE.Vector3(0.862, 0, -0.507)), knit);
+  fig.add(end);
+  const twigMat = new THREE.MeshStandardMaterial({ color: "#281114", roughness: 0.9 });
+  for (let i = 0; i < 8; i++) {
+    const o = (i / 7 - 0.5) * 0.16;
+    const x = 0.16 + 0.862 * o, z = 0.302 - 0.507 * o;
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.0065, 0.0085, 0.050, 6), knit);
+    t.position.set(x, 0.125, z);
+    fig.add(t);
   }
+  const fc = makeCanvas(128, 128);
+  const fg = fc.getContext("2d");
+  fg.globalAlpha = 0.5;
+  drawSnowflake(fg, 64, 64, 52, "#e8b8c8", 0.3);
+  const flake = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.11, 0.11),
+    new THREE.MeshStandardMaterial({ map: toTexture(fc), transparent: true, roughness: 0.9, depthWrite: false }),
+  );
+  flake.position.set(0.16 + 0.862 * 0.01, 0.288, 0.291 - 0.507 * 0.01);
+  flake.lookAt(flake.position.x + 0.5, 0.288, flake.position.z + 0.86);
+  fig.add(flake);
 
-  // face: coal eyes, carrot nose, six-dot smile, three buttons
+  // the face: coal eyes, a six-dot smile, the carrot nose, three buttons
+  const coal = new THREE.MeshStandardMaterial({ color: "#0c0a0c", roughness: 0.4 });
+  coal.userData.fillT = 0.004;
   for (const s of [-1, 1]) {
-    const e = coalBall(0.023);
-    e.position.set(s * 0.078, 0.722, 0.193);
-    p.add(e);
+    const e = new THREE.Mesh(new THREE.SphereGeometry(0.0195, 12, 10), coal);
+    e.position.set(s * 0.070, 0.662, headZ(s * 0.070, 0.662) - 0.006);
+    fig.add(e);
   }
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.030, 0.10, 10), mat("#b8401c", 0.7));
+  for (const [x, y] of [[-.085, .588], [-.056, .560], [-.022, .545], [.022, .545], [.056, .561], [.083, .589]]) {
+    const d = new THREE.Mesh(new THREE.SphereGeometry(0.0105, 10, 8), coal);
+    d.position.set(x, y, headZ(x, y) - 0.004);
+    fig.add(d);
+  }
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.027, 0.060, 12), new THREE.MeshStandardMaterial({ color: "#b0664a", roughness: 0.7 }));
   nose.rotation.x = Math.PI / 2;
-  nose.position.set(0, 0.684, 0.235);
-  p.add(nose);
-  const smile = [
-    [-0.098, 0.676, 0.186], [-0.066, 0.652, 0.196], [-0.024, 0.637, 0.203],
-    [0.024, 0.637, 0.203], [0.066, 0.652, 0.196], [0.098, 0.676, 0.186],
-  ];
-  for (const [x, y, z] of smile) {
-    const d = coalBall(0.0125);
-    d.position.set(x, y, z);
-    p.add(d);
-  }
-  const buttons = [[0, 0.372], [0, 0.255], [0, 0.133]];
-  for (const [x, y] of buttons) {
-    const b = coalBall(0.026);
-    b.position.set(x, y, 0.30 - (y - 0.2) * 0.1);
-    p.add(b);
+  nose.position.set(0, 0.614, headZ(0, 0.614) + 0.020);
+  fig.add(nose);
+  for (const y of [0.320, 0.219, 0.110]) {
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.0235, 12, 10), coal);
+    b.position.set(0, y, bodyRadius(y, prof) - 0.008);
+    fig.add(b);
   }
 
-  withLabel(p, tag, "#eac57e");
-  g.userData.label = p.userData.label;
+  // the arms: dark twigs at z .03, three fingers each
+  const seg = (a, b, r1, r2) => {
+    const va = new THREE.Vector3(a[0], a[1], 0.03), vb = new THREE.Vector3(b[0], b[1], 0.03);
+    const dir = vb.clone().sub(va);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, dir.length(), 8), twigMat);
+    m.position.copy(va).addScaledVector(dir, 0.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    fig.add(m);
+  };
+  seg([-0.215, 0.335], [-0.318, 0.443], 0.0115, 0.0085);
+  seg([-0.318, 0.443], [-0.327, 0.522], 0.0078, 0.0058);
+  seg([-0.318, 0.443], [-0.378, 0.500], 0.0078, 0.0058);
+  seg([-0.318, 0.443], [-0.374, 0.446], 0.0078, 0.0058);
+  seg([0.200, 0.355], [0.300, 0.450], 0.0115, 0.0085);
+  seg([0.300, 0.450], [0.305, 0.508], 0.0078, 0.0058);
+  seg([0.300, 0.450], [0.371, 0.502], 0.0078, 0.0058);
+  seg([0.300, 0.450], [0.367, 0.446], 0.0078, 0.0058);
+
   return g;
 }

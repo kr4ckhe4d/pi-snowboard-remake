@@ -1,76 +1,104 @@
 # Handoff
 
-## Current state (session 354 end)
+## Current state (session 355 end)
 
-**T74 is [x] DONE.** Full check: **ALL 69 PASS / 0 FAIL** (out/check-t74-s354.log), no console errors.
-That beats the s353 base (68/1): `alike` passes (2 of 8 misses = bauble+bell, the tolerated baseline;
-the s353 stocking fillCol #4c0022 fixed its third miss) AND `cloth` passes (boots #3b4177 vs #314371).
-Colour mean 6.0 / worst 13.6.
+**T75 is [~] PARTIAL.** Done this session (one commit): `src/models/kit.js` NEW (PART 0 helpers:
+TURNED = centripetal curve through (r,y) outline, 72 sides, shared seam normals, rib factor,
+edge scallop, self signed-volume flip so closed shells wind outside; RIBBON = width along
+(0,-sin tilt,cos tilt) square to the path, bulge .10 w, 3 lengthwise folds near the knot gone
+after 1/3, loop share .38+.62 sin(pi t)^.55, tail .42->full at 2/3 + notch .55 w in last fifth,
+DoubleSide film; knitTexture(seed,ribs) = KNIT bump picture; mottleTexture(seed,spots) = MOTTLES).
+`src/models/gift.js` REWRITTEN to the task's numbers (box .66x.455x.60 mid y .2075, pillow lid
+.712x.116x.652 mid y .492, whole x .955, lean .09 about z .30 built into the model, 17 flake
+decals .0015 proud at the given shares, ribbon bands .094 .003 proud on 4 sides + crossing on the
+lid, bow = 2 RIBBON loops .098 tilt .60 + 2 RIBBON tails .105 tilt 1.15 + knotted ball, card
+.498x.237x.010 at (.0075 .344 .340) roll .1468 lean -.05 with border+hole texture, name .172
+#5e0634 lit setRGB(1.18,1.10,.84), cord tube r .0036). `src/models/snowman.js` REWRITTEN (parts
+x .8124 raised .0929 parts, fig turned -.19 about y; one TURNED body uneven 1 %, head ellipsoid
+.197/.170/.190 at .636; hat group y .635 rot.x -.47 rot.z +.21: TURNED rim 44 ribs 1 %, dome
+from the (1-((y-.085)/.222)^2.15)^.49 formula 40 ribs .8 %, two wavy snow stripes, lumpy pompom;
+scarf group y .458 rot.x +.10 rot.z -.13: closed TURNED ring (9 given points + 3 invented inner
+wall points .10/.09/.115 so the shell closes), name cylinder r .2555 h .150 arc 1.74; hanging end
+= sweepBand rectangle .184x.013 (local helper in snowman.js) + 8 tassels + pink flake decal; coal
+eyes/mouth/buttons on the head/body surfaces, carrot cone, 8 twig segments). Page seeks clean at
+f51/f60/f96/f114 with NO exceptions.
 
-What this session did (one commit on top of f4601cc): the boot cloth regression was a **HUE** error,
-not brightness. Claude's per-shot factor table (S07 2.4 / S08 2.1 / S09 2.1 / S10 1.52 / S14 1.55 /
-S15 1.45 ...) was tuned on the OLD slipper boots; on the new T74 boots it over-brightened them (pooled
-boot median 16 Lab, fail). Measured with out/t74/measure.py (replays the gate's dots()->pct(.5)->lab()
-on the 19 cloth frames; it reproduced the check to the digit): the pooled error was R+9, G-3, B+13 -
-a hue shift. A per-material SCALAR factor scales R,G,B together and cannot fix hue; every scalar cut I
-tried lowered G (the weak channel) and made it worse (flat 11.4 -> reduced 12.4). The fix is the base
-albedo in capybara.js: shortUpMat + shaftMat setRGB (0.011,0.018,0.058) -> **(0.011,0.020,0.040)**
-(G up, B down). With **FLAT factors** (T74_BOOT_F kept, all 1.0; t74BootF's S12/S15 steps return
-T74_ONE3) the pooled median is **6.5 Lab** and S08/S10 land within 2-6 of their per-shot targets.
-Done-when 3x sheets looked at (compare f60 f204 f309 f354 f459 f501 f512 f516 --zoom rider ->
-shots/compare/moments-rider-{1,2}.jpg): closed boot + shaft, trousers running into it, fat white
-petal flakes, side-turn showing the far boot's back, and in the leap (f512/f516) the rider as large
-and as far right as the original. Reasoning in .ai/decisions.md s354.
+**NOT DONE (the whole rest of T75):** bauble.js and beanie.js are still the OLD models (exports
+untouched, they still load); NO shot wiring at all (s03/s04/s06/s11 place+scale tables, scenery w
+gift .68 / snowman .80 in s04/s06/s07/s08/s11, main.js SINK_SHARE.bauble .08->.075 and
+BASE_SCALE.snowman 1.3 REMOVED - with the new snowman's internal .8124 the 1.3 would double-scale
+it; the task's "1 part = .8124 units" is world scale); no compare sheets looked at; no check run.
 
-## NEXT STEP (session 355) - T75, then T76, then T21, T47, T22, in file order; do not start early
+## THE OPEN BUG - identify it before anything else
 
-NOTE: T75/T76 were added from outside the loop DURING session 354 and sit BEFORE T21 in tasks.md, so
-the loop's "first [ ] task" is T75. The s353 handoff's "T21 next" predates them.
+`F.objects.gift` (my new makeGift) has TWO children: [0] = the lean chain (correct), [1] = an
+unexplained Group(11) whose children are Group(7) + NINE white SphereGeometry(1,14,10)/(1,10,8)
+meshes at LOCAL y 33..44 + Group(3); Group(7) holds white ~30-unit shell boxes (walls .8 thick,
+BoxGeometry(28.6,30.5,26.7,segs 1,4,1) etc). Parentage verified by uuid (`c1.parent === g` true,
+chain Mesh->Group(7)->Group(11)->GIFT->SCENE). Box3.setFromObject(gift) is therefore ~40 units and
+every place/size/alike measurement of the gift is garbage until this is gone. It is NOT in gift.js
+(only one SphereGeometry there, the knot). Suspects not yet checked: who else parents to
+objects.gift at init or first seek (the lips/rings block, contact spots, mapshadow stand-ins,
+background/s0102bg groups, mapthings); and whether the OLD code shows the same (run the probe
+under `git stash` first - if pre-existing it is a probe artefact of __film.objects, not my bug).
+Probe recipe used: eval seek(2.0), then
+`F.objects.gift.children.map(c=>[c.type,c.children.length])` and the uuid chain; also
+`o.geometry.parameters` + `o.position` per child. Local y 40 with world scale 1.04 means the
+parent chain does NOT shrink it - so look for a group ADDED to the gift, not a scale.
 
-T75 Gift, snowman, bauble and hat up close as measured (tasks.md line ~3811): rebuild the four models
-new, each in its own file, keep the exported function names and `userData.label`; the old parts go.
-Look first at f54 f60 f72 f96 f102 f114 f144 f163 f372 f384 beside the original at 3x (gift lid is a
-pillow, snowman flat, bauble thin bands, hat a plain cone). T76 (line ~3830) follows and reuses T75's
-helpers (TURNED, RIBBON, KNIT, MOTTLES): bell, wreath, stocking cuff, house new, at f273 f282 f291
-f200 f315 f321 f327 f345 f366 f444 f454 f459.
+## NEXT STEP (session 356) - finish T75 in this order
 
-T21 (as T19: look at the compare/strip sheets shot by shot and fix what they show). Carried notes:
-- f504-f510 the original's head is IN FRONT of the 2027 banner, ours hidden behind it; S15 f503-507
-  head behind the banner too (the banner is further away in the original).
-- S14 476-481 the tree-row band sits at the top of the picture where the original is pure snow.
-- S13 arms read horizontal where the original hangs them ~45 deg lower.
-- S15 hop board y-59..-65 at 504/507 and the 513 board-off-feet stay until T15's spray masks them.
-- S12 f426-454 the grey area has a hard straight edge (original: soft tree-shadow bands); S12 f426 a
-  pale thin V line runs from him down-right (his track leaves a 10 px furrow).
-- S16 f528 the cloth should reach edge-to-edge y 280-552 with matt gold letters and presents above;
-  ours lies higher y 128-379 with white letters; from f534 on the two agree.
-Do NOT re-open T74's boots/board: the albedo + flat-factor state is calibrated (pooled 6.5). If a
-later change moves cloth, run out/t74/measure.py first - it is far faster than a full check.
+1. Kill the gift's second child (see above).
+2. PART 3 bauble.js + PART 4 beanie.js from tasks.md (numbers all there; notes: ball r R=.349
+   centred at y=R so its bottom sits on the snow, cap/name/ring y's are parts of R above the
+   CENTRE; cap 12 flutes 4.5 % + lower edge scalloped .095; ring torus .160/tube .0145 at 1.352
+   turned .2; bands 14..31.7 deg and -23..-40.2 deg with gold edge lines .025, 20 motifs every 18
+   deg alternating snowflake .112/dot .045, snowflake exactly in front (sphere u .25 = +z), twigs
+   above/below, name-band flakes .17 at +/-74 deg and .10 at 96 deg, all motifs wider by
+   1/cos(lat); material roughness .50 clearcoat .10 fillT .012 fillCol #4a2c34 noCut; beanie B =
+   .352: brim TURNED 56 ribs .020 x chance(.5-1.4) per rib, crown from y .60 h 1.10 radius
+   .905(1-t^2.5)^.4545 40 ribs .030, pompom halves .335/.30 at y 1.88 lumpy 3 %, name cylinder
+   r 1.028 h .392 arc 2.42 at y .375 TIGHT round the letters (capitals .25) - the labels gate
+   projects userData.label.mesh and dark cloth inside the box reads as lettering; lean .15 about
+   the front edge z .33 built into the model like the gift's).
+3. Wire: s03 place.gift = track through [51 .20 -3.85 | 52 .09 -3.96 | 53 -.01 -4.07 | 54 -.122
+   -4.23 | 55 -.35 -5.06 | 56 -.35 -5.20 | 57 -.437 -5.71 | 58 -.45 -5.80 | 59 -.445 -5.86 | 60
+   -.447 -5.90 | 77 -.455 -5.91] + scale trackLinear([[50,.96],[51,.96],[54,.96],[55,1],[56,1],
+   [57,1.08],[58,1.09],[60,1.145],[77,1.145]]); s04 snowman place + scale [[78,.88],[96,.88],
+   [98,.92],[100,.94],[102,.965],[108,1],[119,1]]; s06 bauble place + scale [[135,1],[153,1],
+   [156,1.03],[157,1.05],[158,1.10],[159,1.13],[160,1.16],[169,1.16]]; s11 beanie place + scale
+   [[361,1.12],[367,1.12],[369,1.06],[372,1],[392,1]] (full x z tables in tasks.md PART 1-4).
+   track() (Hermite, clamped) for place; trackLinear ONLY for scalars and INSIDE its key range -
+   it returns 1 outside. scenery w: gift .68, snowman .80 (and scenery.js SCENERY_W defaults).
+4. Probe the four boxes against keys.json at f54/60/96/144/372, then `compare` sheets at the
+   done-when frames at 3x and LOOK at them; fix shapes/poses; then full check (~2 min, log to
+   out/check-t75-s356.log).
 
 ## Carry-forward gotchas (still apply)
 
+- **s355: the gift's second child bug above blocks every gift measurement. Do the probe before
+  tuning anything on the gift.**
+- **s355: BASE_SCALE.snowman 1.3 MUST go when the new snowman lands (internal .8124 = world scale
+  per part); SINK_SHARE.bauble .075. trackLinear returns 1 outside its key range - never use it
+  for place tracks (arrays) or outside-range scalars.**
 - **s354: the cloth gate's boot median is a HUE-sensitive pooled median (index 76 of 152 dots). A
   per-material SCALAR factor cannot fix a hue error; the albedo (capybara.js shortUpMat/shaftMat
   setRGB) is the hue lever. Current calibrated state: albedo (0.011,0.020,0.040) + FLAT factors.
   Do NOT re-inflate T74_BOOT_F without re-running out/t74/measure.py.**
-- **s354: `seek(t)` takes SECONDS at FPS=30 - frame N is t = N/30 (probe with F.seek(N/30)). Boot
-  factors are PER MATERIAL (up/shaft/dark), not per channel. The side-turn's far-boot test is world
-  distance to camera.position; its sign flips with geometry (f174 +1.15, f198 -1.15) - both correct.**
+- **s354: `seek(t)` takes SECONDS at FPS=30 - frame N is t = N/30. Boot factors are PER MATERIAL.**
 - **s354: the check's `alike` gate allows 2 misses of 8 things; the s354 state has exactly 2
   (bauble+bell) = PASS. The stocking fillCol #4c0022 is what keeps stocking off the miss list.**
-- **s352: the trouser cut is a BODY-SPACE shader discard on pantsMat (uInvBody), not the world
-  trouserClipPlane - the plane is inert; updateTrouserCut is called from main.js after the rider is
-  placed. Shadows are NOT clipped by the discard. bridgeLegs' 3rd arg is LEAN (hemAt[2]/30 clamped).
-  The closing ball at each leg's lower end is `lg.userData.ball`, scaled back in bridgeLegs.**
-- **s351: white toe band strips use shortN/shortArc of SHORT_ROWS; the shaft group scales in y only
-  (origin at the shaft's bottom, boot-local y 0.046), piping rings carry scale.set(1, 1.08, 1).**
+- **s352: the trouser cut is a BODY-SPACE shader discard on pantsMat (uInvBody); updateTrouserCut
+  runs from main.js after the rider is placed; bridgeLegs' 3rd arg is LEAN; the closing ball is
+  lg.userData.ball scaled back in bridgeLegs.**
+- **s351: white toe band strips use shortN/shortArc of SHORT_ROWS; the shaft group scales in y
+  only; piping rings carry scale.set(1, 1.08, 1).**
 - **s350: applyLight's else branch resets specularIntensity to .3 on the four cloth materials;
-  applyRiderT73/T74 must stay AFTER applyLight+applyGlow; t73/t74/earT73 bases saved at init before
-  any factor runs.**
+  applyRiderT73/T74 must stay AFTER applyLight+applyGlow; t73/t74/earT73 bases saved at init.**
 - **s349: e2 = e1 x axis in updateNeckTube; neckMat #171948; shear group holds jacket/hem/collar/
   furn/arms; eyes renderOrder 2; noRecv honoured by init shadow loops.**
-- **s347: T73 factors = per-material scalar on colour AND fill; Boot CLOTH points in check.json are
-  noisy - verify boots by eye at 3x.**
+- **s347: T73 factors = per-material scalar on colour AND fill; Boot CLOTH points in check.json
+  are noisy - verify boots by eye at 3x.**
 - **s345: T72 cap is the seven-ball heap; do NOT revive MAP_CAP/lathe.**
 - **s344: wreath tube RADIUS 8.6 = TorusGeometry TUBE radius, carry T=17.2; mapthings colours are
   SEEN triples backgraded through bg(); paint() applies bg() itself.**
@@ -83,14 +111,17 @@ later change moves cloth, run out/t74/measure.py first - it is far faster than a
 - **s338: T64 levers in trail.js update() behind kb; uOffK DEAD.**
 - **s337: defocus disc ~15 px; `flat` is a reserved GLSL keyword.**
 - **s332: paint() applies bg() itself - callbacks return DISPLAY 0-255.**
-- **Under the warm sun (R/G ~1.39) albedos with G/R below ~1.4 render red-brown; needles GREEN.
-  (The s354 boot albedo G/R = 1.8, safely above.)**
+- **Under the warm sun (R/G ~1.39) albedos with G/R below ~1.4 render red-brown; needles GREEN.**
 - **shadefill: every standard material under a root gets emissive fill + albedo cut; fillT 0 kills
   fill; userData.nofill skips; idempotent; MeshBasicMaterial not filled; shadeFill runs at init
-  AFTER makeCapybara; userData.fillEm remembers the fill's emissive for per-shot restores.**
+  AFTER makeCapybara; userData.fillEm remembers the fill's emissive. shadeFill ALSO cuts albedo of
+  every new material unless noCut - the task's fillT/fillCol numbers assume it runs.**
 - **The `stay` gate: visible mesh > 0.8 m that appears/disappears/jumps > 1 m mid-shot in frame is
   a miss (cap 2).**
 - **S12 forest wall CLOSED (s269); s262 shade calibration load-bearing.**
+- **withLabel(group, mesh, unlit, lit): lit is a THREE.Color; gift passes
+  new THREE.Color().setRGB(1.18,1.10,.84); the labels gate projects userData.label.mesh's vertices
+  - keep the mesh tight round the letters.**
 
 ## The solvers - scripts/solve-snow.mjs / solve-sky.mjs
 
@@ -100,23 +131,19 @@ later change moves cloth, run out/t74/measure.py first - it is far faster than a
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- **out/t74/measure.py**: replays the cloth gate's dots()/pct(.5)/lab() on the 19 cloth frames from
-  shots/still/*.jpg; prints per-frame boot dot classes (boot/snow/dark), per-shot and pooled medians
-  and the pooled Lab distance (limit 13). Render the frames first with
-  `still f21 f39 ... f510 --samples 4`. FAR faster than a full check for cloth iteration.
+- **out/t74/measure.py**: replays the cloth gate's dots()/pct(.5)/lab() on the 19 cloth frames;
+  print per-frame boot dot classes, per-shot and pooled medians and pooled Lab distance (limit 13).
+  Render the frames first with `still f21 f39 ... f510 --samples 4`. FAR faster than a full check.
 - Probe recipe: `node tools/film.mjs eval "(async () => { const F = window.__film; await F.seek(t,
   {samples:4}); ... })()" --t T` (ALWAYS seek first; t is SECONDS at FPS=30). THREE from
-  window.__dbg.THREE; window.__dbg.{scene,camera,film}; F.objects.<name>; window.__rig.rider is the
-  rider handle.
+  window.__dbg.THREE; window.__dbg.{scene,camera,film}; F.objects.<name>; window.__rig.rider.
 - `still fN --samples N` (f-prefix REQUIRED); `compare Sxx [--zoom rider]` or
-  `compare f60 f204 ... --zoom rider` (sheets land in shots/compare/, not in git); `compare f60 f66
-  --boxes`; `strip Sxx`; `object <name>`; `check` authoritative ~2 min, timeout 240-400, write
-  out/check-*.log. Cloth-gate replica: out/t74/measure.py (this session) / scripts/t15n2-cloth.py.
-- out/t74/: reference crops refz-{204,354,435,459,501,512,516}.png and ref-*.png (bottom halves) -
-  the T74 look targets; measure.py + main.js.bak-s354 also live here.
+  `compare f60 f204 ... --zoom rider` (sheets land in shots/compare/, not in git);
+  `compare f60 f66 --boxes`; `strip Sxx`; `object <name>`; `check` authoritative ~2 min, timeout
+  240-400, write out/check-*.log.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
-- reference/keys.json is ONE huge line - never grep raw; use python json. shots/ and reference/frames/
-  NOT in git.
+- reference/keys.json is ONE huge line - never grep raw; use python json. shots/ and
+  reference/frames/ NOT in git.
 
 ## Residuals accepted, not tasks
 

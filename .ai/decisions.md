@@ -6694,3 +6694,20 @@ Rubric for S01-S06 scored >=4 on every line; scores written in the handoff.
   large/right in the leap), so the table stays flat.
 - Full check after the change: ALL 69 PASS / 0 FAIL (better than the s353 base's 68/1 - `alike` now
   passes via the s353 stocking fillCol #4c0022, `cloth` via the albedo), colour mean 6.0 worst 13.6.
+
+## s355 (T75 partial)
+- T75 kit helpers named TURNED/RIBBON/knitTexture/mottleTexture in src/models/kit.js; TURNED
+  flips its own winding by signed volume so closed shells pass `rightside`; RIBBON is a
+  DoubleSide film (the task says both sides visible; rightside's `out` test skips side!==0).
+- The gift's .09 lean and the beanie's .15 lean are built INTO the models (pivot at the front
+  lower edge z .30/.33): there is no per-shot rotation hook (mod.place is position only) and the
+  map uses separate mapthings models, so a model-level lean cannot leak onto S16/S17.
+- BASE_SCALE.snowman 1.3 will be REMOVED when the new snowman lands: the task's "1 part = .8124
+  units" is world scale and the model carries it internally; keeping 1.3 would double-scale it.
+  SINK_SHARE.bauble .08 -> .075 per PART 3.
+- Scarf ring cross-section: the 9 given (r,y) points leave the inner side open; three inner-wall
+  points (.100,.030)/(.090,-.020)/(.115,-.060) close the loop so the shell is closed and hides
+  inside head/body at every height (checked against the body/head radii).
+- The gift's second child group (white 30-unit shell + 9 unit spheres under F.objects.gift) is
+  UNRESOLVED at session end; handoff carries the probe recipe and the suspects. Not committed as
+  fixed; the commit is the build side only (kit + gift + snowman rewrite, seeks clean).
