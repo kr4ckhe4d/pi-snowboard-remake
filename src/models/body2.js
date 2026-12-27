@@ -136,7 +136,9 @@ const BOARD = {
   top: 0.047, thick: 0.019, lowerStripeThicker: 1.5,
   edgeStripes: [[1, 0.38, "dark"], [0.38, -0.3, "cream"], [-0.3, -1, "darkest"]],
   flowerScene2: [[0.268, -0.012, 0.026]],
-  flowersScene1: [[0.335, -0.052, 0.024], [0.33, 0.05, 0.026], [0.372, 0.074, 0.013], [0.36, 0.002, 0.009], [0.366, -0.08, 0.01]],
+  // s418: the table's x puts the row ~5 px LOW on the f24 deck (the deck foreshortens more
+  // than the table assumed); pulled toward the middle the row lands at the original's rows
+flowersScene1: [[0.295, -0.052, 0.024], [0.29, 0.05, 0.026], [0.327, 0.074, 0.013], [0.317, 0.002, 0.009], [0.322, -0.08, 0.01]],
 };
 const DECK2 = {
   toRight: [[0.27, [226, 172, 168]], [0.4, [160, 84, 122]]],
@@ -237,8 +239,11 @@ function boardTex(scene1) {
       const ax = Math.abs((i / 512) * 0.88 - 0.44);
       const mid = ax < 0.25;
       // the spec's breaks are the tip partition (dark .62, cream .68, darkest .70 of the c span
-      // of 2); in the middle the darkest is 1.5x as thick and takes the extra from the other two
-      const cD = mid ? 0.498 : 0.38, cL = mid ? 0.05 : -0.3;
+      // of 2); in the middle the darkest is 1.5x as thick and takes the extra from the other two.
+      // s418: in scene 1 the board slopes towards us and the original f24 shows a TALL tan arc on
+      // the nose roll (~10 px) where the spec breaks read ~4 px; the scene-1 tip cream is widened
+      // to ~51 % of the roll (scene 2 keeps the spec breaks, verified at f40 in s413)
+      const cD = mid ? 0.498 : (scene1 ? 0.5 : 0.38), cL = mid ? 0.05 : (scene1 ? -0.52 : -0.3);
       const band = (ca, cb, col) => {
         const y1 = yC(cb), y2 = yC(ca);
         cx.fillStyle = col;
@@ -739,9 +744,19 @@ function makePad(P, side, mat) {
         if (dy * dy < 9) z += 0.0018 * Math.exp(-dy * dy) * xt;
       }
       pos.push(xf, yf, z);
-      // the panel a shade warmer inside its stitched outline, as the original's reads
-      const mm = (1 - 0.16 * ring) * (1 - 0.1 * (1 - ss(0.75, 0.95, edge)));
-      mul.push(mm, mm, mm);
+      // s418: the original's quilt reads as a LIT pad - bright crests, dark valleys between the
+      // ridges, a darker stitched border. Unlit paint has no AO, so the contrast lives in aMul:
+      // per-vertex mul from the ridge height field (warm cream crests ~1.04, valleys ~0.80),
+      // the ring pressed a shade darker, the outside of the pad the cloth itself
+      let crest = 0;
+      for (const ry of rows) {
+        const dy = (py - ry) / 0.0045;
+        crest = Math.max(crest, Math.exp(-dy * dy));
+      }
+      const inPanel = 1 - ss(0.78, 0.9, edge);
+      const quilt = 0.90 + 0.14 * crest - 0.10 * (1 - crest);
+      const mm0 = (1 - 0.18 * ring) * (1 - inPanel + inPanel * quilt);
+      mul.push(mm0 * 1.04, mm0, mm0 * 0.96);
     }
   }
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
@@ -1017,7 +1032,10 @@ export function placeLegs2(rider, camera, tf) {
     rider.body.worldToLocal(cw);
     cw.sub(Bb);
     cw.applyQuaternion(_pq1.clone().invert());
-    v.userData.yaw.rotation.y = Math.atan2(cw.x, cw.z) + (s1 ? -LEG.scene1.turnAboutItsOwnAxis * D2R : 0);
+    // s418: the turn must send the knee pad to the LEFT of the picture (the original f24/f31 show
+    // the pad on the front leg facing left); the old -turnAboutItsOwnAxis sign swung it to the
+    // camera/right (probe f24: pad facing dot 0.88 at screen x right of the boot)
+    v.userData.yaw.rotation.y = Math.atan2(cw.x, cw.z) + (s1 ? LEG.scene1.turnAboutItsOwnAxis * D2R : 0);
     v.userData.scaleN.scale.set(1, L, 1);
     v.userData.padH.position.y = v.userData.padS * L;
     v.userData.padH.rotation.y = v.userData.padAround * D2R;

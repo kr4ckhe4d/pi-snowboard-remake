@@ -4554,7 +4554,24 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   feet/joined/legs/boots/build/cloth pass, errors none. Residuals to T91d: pad channels read fainter
   than the original's lit quilt (unlit paint has no AO), board side pale pink at f36/f42, hem roll
   thinner than the original's round one.
-- [ ] **T91d The finer body, fourth part: per-scene colours and the whole-figure verification.** (split of T91, session 412.) colours.scene2 for every part, colours.scene1 overrides (light from the left, hardly any outline), and the full Done-when sheets of T91 (figure at 3x at f1/f6/f14/f24/f31, whole figure at f32/f36/f42/f48, zip at 4x, legs/boots/board at 3x). Plus the s413 board residuals: the scene-1 flower row ~5 px low and the front rim arc half the original's height on f24 (scene-1 slope nuance) at the original's places on the 3x/4x board crops. Done when: all T91 elements present at the original's places, no old part visible, f50+ unchanged, `check` 69/69.
+- [x] **T91d The finer body, fourth part: per-scene colours and the whole-figure verification.** (split of T91, session 412.) colours.scene2 for every part, colours.scene1 overrides (light from the left, hardly any outline), and the full Done-when sheets of T91 (figure at 3x at f1/f6/f14/f24/f31, whole figure at f32/f36/f42/f48, zip at 4x, legs/boots/board at 3x). Plus the s413 board residuals: the scene-1 flower row ~5 px low and the front rim arc half the original's height on f24 (scene-1 slope nuance) at the original's places on the 3x/4x board crops. Done when: all T91 elements present at the original's places, no old part visible, f50+ unchanged, `check` 69/69.
+  NOTE session 418 DONE - colours: COLS2/COLS1/DECK2/DECK1 diffed field-by-field against
+  reference/start.json colours.scene2/scene1 and body.board: zero differences (the head2.js parts
+  keep their s409-s411 render calibration, T90b's). Whole-figure sheets looked at one by one
+  (out/t91d-fig-f*.png): f1/f14/f24/f31 scene 1 and f32/f36/f42/f48 scene 2 show zip ladder+slider+
+  puller, pockets, two sleeve stripes, quilted pads, buckled straps, notched soles, crumbs, board
+  stripes and flowers; 4x zip crop f36 (out/t91d-zip-f36-4x.png) and 3x legs f24/f36
+  (out/t91d-pad-f*.png). Fixed: (a) the scene-1 leg turn sign (was +32 deg, pads swung to the camera/
+  right; now -32 deg so the front-leg pad faces picture-left as the original f24/f31 show - probe
+  pad facing dot 0.88 -> -44 deg); (b) pad quilt reads lit: per-channel aMul crest 1.04 warm / valley
+  0.80 / ring 0.18 darker (the "mul contrast is the only lever" residual); (c) the scene-1 flower row
+  pulled 12% toward the deck middle lands at 837-841 vs the original's 835-840 (<=2 px, was ~5 low);
+  (d) the scene-1 nose rim arc widened (tip cream ~51% of the roll, scene 2 untouched) from a
+  hairline to a distinct tan band. Residual accepted: the arc is still shorter than the original's
+  ~10-12 px (mine ~7) because my scene-1 deck foreshortens 37 px flower->bottom vs the original's
+  37 px with the arc at the top - a pose-slope re-fit, not paint; tipRise 0.034/0.045 gave no
+  thickening and was reverted to the table's 0.018. f50/f57/f123 pixel-identical to 02740c5
+  (worktree diff max 0); check 69/69 twice (out/check-s418-start.log, out/check-s418-final.log).
 - [ ] **T91e Jacket and arms look polish (T91b residuals).** The puller tab renders dark at f36 (its place is right, 450-470 vs the original's 448-465; the original's tab catches the light - give the puller its own brighter metal paint or tilt the tab); the scene-2 cuff ridge and mitten egg sit ~25 px towards the shoulder (mine cuff 410-442 + egg 442-475, original ridge 435-460 + egg 465-495 - move the cuff bulge along the arm and/or the reach until they land); the zip bars read a shade bright/thick against the original's fine ladder (barHalf/every); the pocket bar rows read as dashes (pocketEvery/pocketBarHalf); the jacket cloth lacks the original's warm lit side + soft right rim (COLS2.jacket lightFrom/edgeStrength); the stripe band tops are 8 px low at f36 (sleeve radius nuance). Done when: 4x crops of the f36 zip/puller/pockets and a 3x sleeve crop show a bright metal puller with its slot, the cuff ridge and mitten egg at the original's places (<=8 px) and bars as fine as the original's; the scene-1 sheets f1/f14/f24/f31 keep their structure; f50+ unchanged; `check` 69/69.
 - [ ] **T92 What stands around him in scenes 1 and 2: gate, tree, shadows, powder, sun, glitter.** (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. After T91, before T22.)
   Numbers: `reference/start.json`, parts `scene1` and `scene2`. It is all about frames 0 to 49; from frame 50 on nothing changes.

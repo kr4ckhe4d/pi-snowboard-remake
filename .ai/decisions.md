@@ -8017,3 +8017,32 @@ original's sun-lit ball, colour gate 7.1 passes.
   f42): absolute crop alignment on f24/f31/f42/f48 is bounded by the pre-existing read of the rider
   ~1.1-1.18x large in frame at S01/S02 (banner and props match; the size gate passes at 99%), which
   is a camera/scale residual of earlier tasks, not a trouser part.
+
+## s418 (T91d): per-scene colours verified, scene-1 pad turn flipped, pad quilt and board nose polish
+
+- The transcribed colour tables in body2.js (COLS2/COLS1) and DECK2/DECK1 were diffed field by
+  field against reference/start.json colours.scene2/scene1 and body.board: ZERO differences, so
+  T91d's "colours for every part + scene1 overrides" needed no new numbers. The head2.js parts
+  (pane, disc, hood, muzzle, face) keep their s409-s411 render-calibrated values, not the table's
+  raw ones - that is T90b's verified calibration, left alone.
+- Scene-1 knee-pad turn: placeLegs2 added -turnAboutItsOwnAxis*D2R (= +32 deg) to the leg yaw, which
+  swung both pads to the camera/right; probe f24 showed the front-leg pad facing dot 0.88 at screen
+  x right of its boot while the original's f24/f31 pad faces picture-left on the front leg. The sign
+  is now +turnAboutItsOwnAxis*D2R (= -32 deg): pad at -44 deg (front leg, facing left, as the
+  original) and -59 deg (rear leg, grazing, hidden). Scene 2 keeps yaw 0 (both pads face the camera,
+  as verified at f36/f42/f48).
+- Pad quilt contrast lives in aMul per channel (the handoff's "unlit paint has no AO" lever):
+  crest warm 1.04/1.00/0.96, valley 0.80, stitched ring 0.18 darker, outside the pad the cloth.
+  The f36 3x crop now shows lit cream ridges instead of a flat grey outline.
+- Scene-1 flower row: the table's x puts the row ~5 px LOW on the f24 deck (row probe 841-849 vs
+  the original's 835-840); pulled 12% toward the deck middle the row lands at 837-841 (<=2 px).
+  The table's x stays in the comment for the record.
+- Scene-1 nose rim arc: the original f24 shows a ~10-12 px tan arc on the nose roll plus a crimson
+  underside band (~37 px from flower row to board bottom); mine projected 16 px with a hairline
+  arc. tipRise 0.018->0.034->0.045 gave NO visible thickening (reverted to the table's 0.018);
+  widening the scene-1 tip cream to ~51% of the roll (c -0.52..0.5, scene 2 keeps the spec breaks
+  verified at f40) turned the hairline into a distinct band (~7 px). The remaining height gap is the
+  deck foreshortening of the typed scene-1 slope (a pose re-fit), accepted as a residual with the
+  measurements above; the arc is at its place on the nose.
+- f50/f57/f123 pixel-identical to 02740c5 (worktree diff max 0); check 69/69 at start and end
+  (out/check-s418-start.log, out/check-s418-final.log).

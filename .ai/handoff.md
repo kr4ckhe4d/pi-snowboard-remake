@@ -1,50 +1,61 @@
 # Handoff
 
-## Current state (session 417 end)
+## Current state (session 418 end)
 
-**T91c is DONE (s417).** The new trousers and boots of frames 0-49 are built, wired AND polished:
-`makeLeg2/makeBoot2/placeLegs2/trouserPaint` in src/models/body2.js, holders in capybara.js,
-visibility + bootPtr + seat2 mirror in main.js (the visibility block stays AFTER the pose block).
-s417's polish: knee pads rebuilt as a patch warped ONTO the tube (stitched outline + four cross
-ridges as bumps of the same mesh, tilt folded in-plane, base 0.0036 above the nominal radius so the
-0.0026 folds never swallow it); the black band under the hem was **seat2** - a raw SphereGeometry
-under paintMat reads aMul/aMask as 0 and renders black - baked now and shrunk to 0.7/0.8 inside the
-baggier tubes, and the jacket's lining cap shrank (its old front z 0.1075 poked through the crotch
-as a dark wedge); tube radii at 1.22x with 0.0026 folds + a feathered dark thigh-crease ribbon
-aimed at the other leg every frame by placeLegs2; the boot shaft keeps full width to its top and
-the collar roll sits at the shaft cross-section centre (z 0.0415 - the ring at z 0 stuck out behind
-as a tab); straps thinner with a square buckle and one prong; left pad raised to 0.5.
-Verified: 2x sbs sheets at f24/f31/f36/f42/f48 (out/t91c-sbs-*.png) + a 3x pair at f36
-(out/t91c-3x-036.png): pads with ridges, two buckled straps, notched sole at the original's places
-(landmark-relative ~5 px at 1x); no hole trousers/boots/board; f50/f57/f123 pixel-identical to
-9b4d016 (worktree diff, max 0); `check` 69/69 twice (out/check-s417.log, out/check-s417-final.log),
-feet/joined/legs/boots/build/cloth pass, errors none, player 60.
+**T91d is DONE (s418).** Per-scene colours verified and the whole-figure verification done:
+- The transcribed colour tables in src/models/body2.js (COLS2 / COLS1 / DECK2 / DECK1) were diffed
+  field by field against reference/start.json `colours.scene2` / `colours.scene1` and `body.board`:
+  ZERO differences, so no new numbers were needed for "colours for every part + scene1 overrides".
+  The head2.js parts (pane, disc, hood, muzzle, face) keep their s409-s411 render-calibrated values
+  instead of the table's raw ones - that is T90b's verified calibration, do not "restore" the table.
+- Whole-figure sheets looked at one by one (out/t91d-fig-f01/06/14/24/31/32/36/42/48.png): zip
+  ladder + slider + puller, pockets, two sleeve stripes, quilted knee pads, buckled straps, notched
+  soles, crumbs, board stripes and flowers all present in 0-49, no old part visible; 4x zip crop
+  (out/t91d-zip-f36-4x.png) and 3x leg crops (out/t91d-pad-f24.png, out/t91d-pad-f36.png).
+- Fixed this session (all in src/models/body2.js):
+  (a) **scene-1 leg turn sign** in placeLegs2: it added -turnAboutItsOwnAxis*D2R (= +32 deg), swinging
+  both knee pads to the camera/right; the original f24/f31 show the front-leg pad facing picture-left.
+  Now +turnAboutItsOwnAxis*D2R (= -32 deg): front-leg pad at -44 deg facing left, rear pad grazing.
+  Scene 2 keeps yaw 0 (both pads face the camera, verified f36/f42/f48).
+  (b) **pad quilt contrast** in makePad: per-channel aMul - crest warm (1.04, 1.00, 0.96), valley
+  0.80, stitched ring 0.18 darker, outside the pad the cloth (the "unlit paint has no AO, mul
+  contrast per channel is the only lever" residual). Pads read as lit cream quilt now.
+  (c) **scene-1 flower row** pulled 12% toward the deck middle (table x kept in the comment): the f24
+  row lands at 837-841 vs the original's 835-840 (was ~5 px low).
+  (d) **scene-1 nose rim arc**: tip cream widened to ~51% of the roll (c -0.52..0.5; scene 2 keeps
+  the spec breaks verified at f40 in s413) - the hairline became a distinct tan band.
+- Verified: f50/f57/f123 pixel-identical to 02740c5 (worktree diff max 0, out/s418-new/);
+  `check` 69/69 at start and end (out/check-s418-start.log, out/check-s418-final.log).
 
 ## Next session's order
 
-1. **T91d** (per-scene colours + whole-figure verification) - now the first open task. Its list:
-   colours.scene2 for every part + colours.scene1 overrides; the whole Done-when sheets of T91
-   (figure at 3x at f1/f6/f14/f24/f31, whole figure f32/f36/f42/f48, zip at 4x, legs/boots/board at
-   3x); the s413 board residuals (scene-1 flower row ~5 px low, front rim arc half the original's
-   height on f24) and the s417 residuals (pad channels fainter than the original's lit quilt -
-   unlit paint has no AO, so a mul contrast per channel is the only lever; board side pale pink at
-   f36/f42 vs the original's crimson; hem roll thinner than the original's round one).
-2. Then T91e, T92, T94, T95, T95b, T22.
+1. **T91e** (jacket and arms look polish) - the first open task: puller tab dark at f36 (give it its
+   own brighter metal paint or tilt the tab); scene-2 cuff ridge + mitten egg ~25 px towards the
+   shoulder (move the cuff bulge along the arm and/or the reach); zip bars a shade bright/thick
+   (barHalf/every) and pocket bar rows read as dashes (pocketEvery/pocketBarHalf); jacket cloth lacks
+   the original's warm lit side + soft right rim (COLS2.jacket lightFrom/edgeStrength); stripe band
+   tops 8 px low at f36.
+2. Then T92, T94, T95, T95b, T22.
 
 ## Carry-forward gotchas (still apply)
 
+- **s418: the scene-1 leg yaw turn is +turnAboutItsOwnAxis*D2R (-32 deg) - flipping it back to the
+  minus sign swings the knee pads to the camera/right, away from the original's picture-left pad.
+  Scene 2 must stay at yaw 0.**
+- **s418: the pad patch base (0.0036) must stay above the tube fold peaks (0.0026); when changing
+  the fold amplitude, re-check the pad base or the cloth swallows the pad. The pad's quilt contrast
+  lives in aMul (crest 1.04 / valley 0.80 / ring 0.18), not in geometry.**
 - **s417: paintMat reads the baked aMul/aMask; ANY geometry under it must go through bakedGeo/
   paintFrom - a raw primitive reads them as 0 and renders BLACK (the seat2 band under the hem).**
-- **s417: the pad patch base (0.0036) must stay above the tube fold peaks (0.0026); when changing
-  the fold amplitude, re-check the pad base or the cloth swallows the pad.**
 - **s417: ss(a, b) without its x argument returns NaN and kills the mesh silently (only a console
   error when something computes bounds); NaN geometry simply does not draw.**
 - **s417: the boot collar torus sits at the shaft cross-section centre (z ~0.0415 at y 0.1245); a
   ring at z 0 protrudes behind the shaft as a tab. The shaft's inward top curl is gone - do not
   re-add it, the collar caps a neck then.**
-- **s417: f50+ invariance proof recipe: `git worktree add out/wt9b 9b4d016`, symlink
-  `ln -s ../../reference out/wt9b/reference` (the tool refuses without reference/), still f50 f57
-  f123 --samples 4 in both trees, PIL max-diff, `git worktree remove out/wt9b --force`.**
+- **s417: f50+ invariance proof recipe: `git worktree add out/wt9b <baseline>`, symlink
+  `ln -s ../../reference out/wt9b/reference` (the tool refuses without reference/),
+  `mkdir -p out/wt9b/shots/still`, still f50 f57 f123 --samples 4 in both trees, PIL max-diff,
+  `git worktree remove out/wt9b --force`.**
 - **s416: the T91c visibility block in applyShot must stay AFTER the pose block** (riderCentres
   caches the boot centres from the old boots' meshes on its first call; hide them earlier and the
   cache goes NaN and the neck tube + body matrices die for every frame).
@@ -141,22 +152,28 @@ feet/joined/legs/boots/build/cloth pass, errors none, player 60.
 
 ## Residuals accepted, not tasks
 
-- s417 -> T91d: pad channels read fainter than the original's lit quilt (unlit paint: mul contrast
-  per channel is the only lever); board side pale pink at f36/f42 vs the original's crimson; hem
-  roll thinner than the original's round roll; right boot's collar shows a small step at f48.
-- PRE-EXISTING, not a rider-part fault: at the S01/S02 keys the rider reads ~1.1-1.18x large in
-  frame (banner and props match; size gate 99%) - a camera/scale read of T03d2/T03d3; it bounds how
-  tight any part-vs-original crop comparison can get on those frames.
-- s416 -> T91c (closed): pads/legs/boots polished as above.
+- s418 -> (none new for T91d; the nose-arc height gap is listed below): the scene-1 front rim arc
+  is a distinct tan band ~7 px where the original's is ~10-12 px plus a crimson underside band
+  (my flower->board-bottom stack is 16 px, the original's 37 px with the arc at its top): the
+  scene-1 deck foreshortens more than the original's - a pose-slope re-fit, not paint; tipRise
+  0.018->0.034->0.045 gave no thickening (reverted). The scene-1 tip cream is widened (c -0.52..0.5)
+  for this; scene 2 keeps the spec breaks.
+- s417 -> T91d (closed): pad channels read fainter (fixed by the s418 aMul quilt).
+- s417 -> unowned nuance (no task yet, candidate for a board-polish pass): the board side reads
+  pale pink at f36/f42 vs the original's crimson (rim stripes thin/pale at 1x, same family as the
+  nose arc); hem roll thinner than the original's round one; right boot's collar shows a small
+  step at f48. None moves a gate; do not spend a session on them alone.
 - s415 -> T91e: puller tab dark at f36 (place right); scene-2 cuff ridge + mitten egg ~25 px
   towards the shoulder; zip bars a shade bright/thick; pocket bar rows read as dashes; jacket
   cloth lacks the original's warm lit side + soft right rim; stripe band tops 8 px low at f36.
+- PRE-EXISTING, not a rider-part fault: at the S01/S02 keys the rider reads ~1.1-1.18x large in
+  frame (banner and props match; size gate 99%) - a camera/scale read of T03d2/T03d3; it bounds how
+  tight any part-vs-original crop comparison can get on those frames (pad sizes at f24 are grazing-
+  view compressed, cos 44 deg).
 - s415: banner2026 at f0 projects ~35 px higher and ~33 px taller than the original's key box;
   the place gate's median/p90 absorbs it; pre-existing since T02, a prop polish item, NOT a
   rider part.
 - s414: hem-bottom cream outline left as it is (1-2 px at 1x).
-- s413: f24 flower row ~5 px low and front rim arc half the original's height (T91d verifies);
-  board unlit two-tone finish (T91d).
 - s411: hood top-left warm wash -28R at (120,170) f40; ear hole dark donut; goggle rim a shade
   thick at 3x; face a shade saturated + face-low at f40/42.
 - s410: stem +10-12 px right; muzzle ~8 px large; face left rim covered by hood; hood top-right
@@ -171,15 +188,18 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- **out/t91c-sbs-{0024,0031,0036,0042,0048}.png**: original 2x leg crop (top) over my 2x crop of
-  the same box (100,520,560,880) (bottom). **out/t91c-3x-036.png**: 3x pair (box 150,560,410,740).
-  **out/t91c-legs-{024,031,036,042,048}.png**: the ORIGINAL's 2x crops (the comparison target).
-- **out/check-s417.log / out/check-s417-final.log**: 69/69 after the s417 polish (the start log of
-  s416 was out/check-s416-t91c-start.log, also 69/69).
+- **out/t91d-sheet.py**: whole-figure sbs sheets (scene-1 frames 3x, scene-2 1.8x) ->
+  out/t91d-fig-fNN.png. **out/t91d-pad-f24.png / -f36.png**: 4x/3x leg crops. **out/t91d-zip-f36-4x.png**:
+  4x zip crop. **out/t91d-board-f24-6x*.png**: 6x NEAREST nose crops. **out/t91c-sbs-*.png**,
+  **out/t91c-3x-036.png**, **out/t91c-legs-*.png**: the s417 leg/boot sheets.
+- **out/check-s418-start.log / out/check-s418-final.log**: 69/69 before and after the s418 edits.
 - Probe recipe: `node tools/film.mjs eval "$(cat out/x.js)" --t f36` (seek is ASYNC, await it;
   --t takes SECONDS or fN). window.__film.objects: head/body/board/bootL/bootR; window.__dbg:
   scene/camera/THREE for raycasts; body.children hold legs2 holders (userData.v1/v2 + crease),
-  board.children hold the boots2 holders. `still fN --samples N`, `compare Sxx`, `object <name>`,
-  `check` ~2 min, timeout 240-400, write out/check-*.log.
+  board.children hold the boots2 holders. Pad probes: legs2 holder v1/v2 -> userData.padH ->
+  Box3 center projected; facing dot = padH world +z . toCamera. `still fN --samples N`,
+  `compare Sxx`, `object <name>`, `check` ~2 min, timeout 240-400, write out/check-*.log.
+- Pixel probes: flower/cream rows with numpy masks in the board box (285,800,405,880) at f24 -
+  the snow background pollutes a full-frame white mask, keep the crop tight.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - reference/keys.json is ONE huge line - use python json. shots/ and reference/frames NOT in git.
