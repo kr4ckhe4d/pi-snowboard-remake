@@ -8284,3 +8284,41 @@ original's sun-lit ball, colour gate 7.1 passes.
 - T95a ticked [x]: the Done-when's 24 sheets all looked at, muzzle smaller/higher with the T under
   the goggles and the eyes whole on the face at every one, f10/f20/f36/f44 identical to e97d23b
   (s429 worktree proof, code unchanged since), check 69/69 at session start and end.
+
+## Session 431 - T92b (scene-2 glitter), PARTIAL
+
+- Picked T92b over T95c: T92b was committed into tasks.md (fe9d196) nine seconds AFTER the s430
+  handoff, so the handoff's "T95c next" could not know it; T92b's own header says "Before T95c"
+  and it is the first [ ] task in file order whose dependencies (T92's glitter, [x]) are done.
+- The white band: T92's grains lay evenly on a GROUND ribbon (T92.glitterRects, z -7..0 included)
+  with strength .60 + .50 r^5; at the S02 camera's grazing angle the far grains fell on the same
+  few picture rows (rows 700-780) and added up to pure white that bloomed over boots and board.
+  Reworked per T92b: grains are now spread evenly over the PICTURE (rows 800-1280 uniform,
+  unprojected onto the snow plane y=0.008 in the vertex shader from a per-frame uInvVP), faded
+  smoothstep(800,880) on picture row, strength .05 + .30 r^5 (the table's intent, per T92b -
+  this OVERRIDES the s424 gotcha "do not restore .05 + .30 r^5": T92b measured the original and
+  says .60 + .50 was the bug), times light^2 of the shot's shade ovals, radius 1.7-3.2 px,
+  flat-top soft-rim profile kept, colour (1,.90,.84), additive, depth-tested so nothing draws
+  over the board or boots.
+- Two bugs found on the way: GLSL ES rejects vec4(vec2, float) (3 components) - use
+  vec4(ndc, z, 1.0); and inverse(projection*view) is matrixWorld*inverse(projection), NOT
+  inverse(projection)*matrixWorld - the wrong order made every ray miss and the grains draw
+  NOTHING (three stills byte-identical to grains hidden gave it away).
+- Count is the density dial: N=14000 (from 3600) so the grains overlap into one surface.
+  Measured vs original at f36, rows 850-1050: rms 2.78 / p95 4.7 / frac>3 0.129 against the
+  original's 2.49 / 5.0 / 0.131; rows 1050-1250 1.17/2.3/0.012 against 0.95/2.0/0.007.
+  Fields: f36 y738-750 (212,190,202) sd3.3 vs (211,192,208) sd4 OK; f36 y930-990 (223,200,209)
+  sd3.0 vs (223,194,205) sd3 OK; f44 y930-990 (218,197,208) sd3.5 vs (210,187,203) sd4 OK.
+- f44 y738-750 still (199,177,191) vs (183,169,192): R +16, the one open Done-when number.
+  It is scene-own, not glitter (no grains above row 800): the original's tree-base bleed covers
+  those rows at f40-f49 but not f32-f36 (its field goes 214/211/198/183/180 over the shot).
+  Tried one static shade oval [2.0,-15.5,0,1.0,5.0,0.18] in SHADE_BLOBS.S02 betting on the
+  push-in moving the row-to-depth mapping ~3 m across the shot (row 745 = z -11 at f32 but
+  z -14 at f44): ZERO effect on the field (f44 byte-identical), so the mapping or the ground
+  extent is wrong - next session probe where rows 738-750 actually land (eval raycast or move
+  the oval's z empirically) or check groundCut discards the ground there. The oval is in the
+  code and check is 69/69 with it; keep or remove it only with a measurement behind you.
+- check 69/69 with the rework (out/check-t92b-s431.log; session-start base
+  out/check-t92b-s431-base.log). Stills: out/still-t92b-v5-{36,44,49}.log, shots/still/0036,
+  0044, 0049.jpg at 12 samples; crops out/t92b/s36-mid-v4.png, s36-board-v4.png (band gone,
+  glow gone, nothing over board/boots, shimmer reads like the original's).

@@ -4,12 +4,8 @@
 import * as THREE from "three";
 import { makeRng } from "./rng.js";
 import { SHADE_BLOBS } from "./shades.js";
-import { T92 } from "./t92data.js";
 
 const FLAKES = 240, GLINTS = 700;
-// T92: the scene-2 glitter - about sixty times as many grains as the glints above, soft-edged,
-// warm, and only where the snow gets light
-const GRAINS = 42000;
 const BOX = new THREE.Vector3(26, 9, 26); // the flake box around the camera
 
 export function makeSnow() {
@@ -94,77 +90,95 @@ export function makeSnow() {
   const glints = new THREE.Points(ggeo, gmat);
   glints.frustumCulled = false;
 
-  // ---- T92: the grains of scene 2. Radius 1.7 to 3.2 pixels on the picture (a constant point
-  // size, not distance-attenuated), colour 1 .90 .84, strength .05 plus .30 times a random
-  // number to the fifth power, times the square of how much light the snow gets there (1 = no
-  // shade) - the shade ovals of the shot, the same product the ground shader melts
+  // ---- T92/T92b: the grains of scene 2. The original's scene-2 snow carries a fine warm
+  // shimmer that one hardly notices in the light and nothing in the shade. T92's grains lay
+  // evenly on a ribbon of GROUND (T92.glitterRects) with strength .60 + .50 r^5, so at the S02
+  // camera's grazing angle the far grains fell on the same few picture rows and added up to a
+  // pure white band along the horizon that bloomed over the boots and the board. T92b: the
+  // grains are spread evenly over the PICTURE of the snow instead - one picture position per
+  // grain, unprojected onto the snow plane every frame in the vertex shader - faded towards
+  // the horizon (none above picture row 800, full from row 880 of 1280), soft-edged as in T92,
+  // radius 1.7 to 3.2 pixels (a constant point size, not distance-attenuated), colour 1 .90
+  // .84, strength .05 plus .30 times a random number to the fifth power (.05 to .35), times
+  // the square of how much light the snow gets there (the shot's shade ovals, 1 = no shade).
+  // A grain whose ray meets the snow behind the rider or the board loses the depth test and
+  // never draws over them. The count is the density dial: the original's shimmer is a broad
+  // soft field (high-pass rms 2.5, 13% of its pixels over 3 in rows 850-1050 at f36), not
+  // distinct dots, so the grains have to overlap into one surface.
+  const GRAINS = 14000;
   const grng = makeRng(23);
-  const gpos2 = new Float32Array(GRAINS * 3), gstr = new Float32Array(GRAINS), grad = new Float32Array(GRAINS);
-  const blobs = SHADE_BLOBS.S02 || [];
-  // T92 s424: the grains live on the ribbon of snow the S02 camera sees (T92.glitterRects,
-  // measured by unprojecting f32-f49 onto the snow); the old +-55 m box put ~3.5 grains per
-  // m^2 there and the 1x crop showed two dots where the original carries ~50 sparkles
-  const rects = T92.glitterRects;
-  const rectArea = rects.map((r) => r[2] * r[3]);
-  const rectTot = rectArea.reduce((a, b) => a + b, 0);
-  const lightAt = (x, z) => {
-    let keep = 1;
-    for (const [bx, bz, a, rA, rB, s] of blobs) {
-      const dx = x - bx, dz = z - bz;
-      const ca = Math.cos(a * Math.PI / 180), sa = Math.sin(a * Math.PI / 180);
-      const ux = dx * ca + dz * sa, uy = -dx * sa + dz * ca;
-      const q = (ux * ux) / (rA * rA) + (uy * uy) / (rB * rB);
-      if (q >= 1) continue;
-      keep *= 1 - s * (1 - q * q * (3 - 2 * q));
-    }
-    return keep;
-  };
+  const gscr = new Float32Array(GRAINS * 2), gstr = new Float32Array(GRAINS), grad = new Float32Array(GRAINS);
   for (let i = 0; i < GRAINS; i++) {
-    let pick = grng.next() * rectTot, ri = 0;
-    while (pick > rectArea[ri]) { pick -= rectArea[ri]; ri++; }
-    const [rx, rz, rw, rh] = rects[ri];
-    gpos2[i * 3] = rx + grng.next() * rw;
-    // hugging the snow: at the S02 camera's ~4 deg elevation a grain 3 cm up projects onto
-    // snow a metre behind it, and the shade gate then misses the shadow band in front
-    gpos2[i * 3 + 1] = 0.006 + grng.next() * 0.010;
-    gpos2[i * 3 + 2] = rz + grng.next() * rh;
-    const r5 = Math.pow(grng.next(), 5);
-    // s424 calibration: the table's .05 + .30 r^5 SHAPE, remapped into the band where our
-    // additive-on-snow pipeline (ACES on ~0.44 linear snow) turns it into the original's
-    // +5..+20/255 sparkles: the raw table values read +1..+2, invisible, and their r^5 tail
-    // saturated into +50 dots. Measured against reference/frames/038 and 046 in the crop
-    // (100,900)-(500,1200): components per crop at thr 4/8/12 and their median peaks now land
-    // on the original's 114/33/14 and 6/11/15. See decisions.md s424.
-    gstr[i] = (0.60 + 0.50 * r5) * Math.pow(lightAt(gpos2[i * 3], gpos2[i * 3 + 2]), 2);
+    gscr[i * 2] = grng.next();                          // picture column over 720
+    gscr[i * 2 + 1] = (800 + grng.next() * 480) / 1280; // picture rows 800-1280, even
+    gstr[i] = 0.05 + 0.30 * Math.pow(grng.next(), 5);
     grad[i] = 1.7 + 1.5 * grng.next();
   }
   const ggeo2 = new THREE.BufferGeometry();
-  ggeo2.setAttribute("position", new THREE.BufferAttribute(gpos2, 3));
+  ggeo2.setAttribute("position", new THREE.BufferAttribute(new Float32Array(GRAINS * 3), 3));
+  ggeo2.setAttribute("aScr", new THREE.BufferAttribute(gscr, 2));
   ggeo2.setAttribute("aStr", new THREE.BufferAttribute(gstr, 1));
   ggeo2.setAttribute("aRad", new THREE.BufferAttribute(grad, 1));
+  // the shade ovals of the shot as uniforms: A = (x, z, radiusAlong, radiusAcross),
+  // B = (angle in radians, strength, 0, 0) - the same product the ground shader melts
+  const blobs = (SHADE_BLOBS.S02 || []).slice(0, 8);
+  while (blobs.length < 8) blobs.push([0, 0, 0, 1, 1, 0]);
   const gmat2 = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: {
+      uInvVP: { value: new THREE.Matrix4() },
+      uBlobA: { value: blobs.map((b) => new THREE.Vector4(b[0], b[1], b[3], b[4])) },
+      uBlobB: { value: blobs.map((b) => new THREE.Vector4((b[2] * Math.PI) / 180, b[5], 0, 0)) },
+    },
     vertexShader: `
+      attribute vec2 aScr;
       attribute float aStr, aRad;
+      uniform mat4 uInvVP;
+      uniform vec4 uBlobA[8];
+      uniform vec4 uBlobB[8];
       varying float vA;
       void main() {
-        vA = aStr;
+        vec2 ndc = vec2(aScr.x * 2.0 - 1.0, 1.0 - aScr.y * 2.0);
+        vec4 p0 = uInvVP * vec4(ndc, -1.0, 1.0);
+        vec4 p1 = uInvVP * vec4(ndc, 1.0, 1.0);
+        p0.xyz /= p0.w; p1.xyz /= p1.w;
+        vec3 ray = p1.xyz - p0.xyz;
+        float a = 0.0;
+        vec3 wp = vec3(0.0, -10.0, 0.0);
+        if (ray.y < -1e-5) {
+          float t = (0.008 - p0.y) / ray.y;
+          wp = p0.xyz + ray * t;
+          float keep = 1.0;
+          for (int i = 0; i < 8; i++) {
+            vec2 d = wp.xz - uBlobA[i].xy;
+            float ca = cos(uBlobB[i].x), sa = sin(uBlobB[i].x);
+            vec2 u = vec2(d.x * ca + d.y * sa, -d.x * sa + d.y * ca);
+            float q = (u.x * u.x) / (uBlobA[i].z * uBlobA[i].z)
+                    + (u.y * u.y) / (uBlobA[i].w * uBlobA[i].w);
+            if (q < 1.0) keep *= 1.0 - uBlobB[i].y * (1.0 - q * q * (3.0 - 2.0 * q));
+          }
+          a = aStr * keep * keep * smoothstep(800.0, 880.0, aScr.y * 1280.0);
+        }
+        vA = a;
         gl_PointSize = aRad * 2.0;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+        if (a <= 0.0) gl_Position = vec4(4.0, 4.0, 4.0, 1.0);
       }`,
     fragmentShader: `
       varying float vA;
       void main() {
         float d = length(gl_PointCoord - 0.5);
-        // s424: flat top with a soft rim - the original's sparkles are ~4 px soft discs, and
-        // a smoothstep cone from the middle left 1-2 px pinpoints
+        // s424/T92: flat top with a soft rim - the original's sparkles are ~4 px soft discs,
+        // and a smoothstep cone from the middle left 1-2 px pinpoints
         float a = smoothstep(0.5, 0.28, d) * vA;
+        if (a < 0.003) discard;
         gl_FragColor = vec4(vec3(1.0, 0.90, 0.84) * a, 1.0);
       }`,
   });
   const grains = new THREE.Points(ggeo2, gmat2);
   grains.frustumCulled = false;
   grains.visible = false;
+  const gInvP = new THREE.Matrix4();
 
   const group = new THREE.Group();
   group.add(glints, flakes, grains);
@@ -179,6 +193,13 @@ export function makeSnow() {
       flakes.visible = !s2;
       glints.visible = !s2;
       grains.visible = s2;
+      if (s2) {
+        // T92b: the grains' picture positions are unprojected with this frame's camera;
+        // inverse(projection * view) is matrixWorld * inverse(projection), in that order
+        camera.updateMatrixWorld();
+        gInvP.copy(camera.projectionMatrix).invert();
+        gmat2.uniforms.uInvVP.value.multiplyMatrices(camera.matrixWorld, gInvP);
+      }
     },
   };
 }

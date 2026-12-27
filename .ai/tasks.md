@@ -4741,10 +4741,23 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   f10/f20/f36/f44 pixel-identical to c0c7e98 (worktree recipe, max diff 0 on all four, 12 samples
   in both trees); check 69/69 (out/check-t95-s428.log; start out/check-t95-s428-base.log).
   Done when: sheets of the original above yours, cut out large (his jacket at least 500 pixels high), at f58, f66, f84, f104, f118, f127, f142, f150, f166, f178, f225, f236, f285, f312, f334, f354, f372, f396, f458, f468, f480, f496, f507, f516 show smooth sleeves without tubes, a jacket without seams with a plain zip down to its lower edge, slim flakes, and the pale line only along the upper edge of the board; f10, f20, f36, f44 look exactly as before; `check` passes everything it passed before.
-- [ ] **T92b A fault to remove: the glitter of scene 2 is a glowing white band behind his boots.** (added from outside the loop by Claude, 27 December; measured in the original. Words and numbers only: the code is yours. Before T95c.)
+- [~] **T92b A fault to remove: the glitter of scene 2 is a glowing white band behind his boots.** (added from outside the loop by Claude, 27 December; measured in the original. Words and numbers only: the code is yours. Before T95c.)
   In frames 32 to 49 the glitter you finished in T92 adds up to pure white along the horizon and shines over the board and round the boots. Two causes. The strength became .60 plus .50 times (random number to the fifth power); it was meant to be .05 plus .30 times that. And the grains lie evenly on the GROUND, so far away thousands of them fall on the same few rows of the picture. Spread them evenly over the PICTURE of the snow instead, let them fade out towards the horizon (none above y 800, full from y 880 of the 1280), soft-edged as in T92, strength .05 to .35, times the square of how much light the snow gets there.
   Wanted, mean colour and spread of brightness (standard deviation) of the picture in the field x 560 to 700: f36, y 738 to 750: (211,192,208), spread 4 (yours is (255,255,255), spread 0); f36, y 930 to 990: (222,194,205), spread 3; f44, y 738 to 750: (183,169,192), spread 10 (yours (254,254,254)); f44, y 930 to 990: (210,187,202), spread 3. In front of him it is a fine warm shimmer that one hardly notices, no dots.
   Done when: these four fields are within 14 of the wanted colours and the spread in front is between 2 and 5; sheets of the original above yours at f32, f36, f40, f44, f49 (whole picture, and x 0 to 720, y 650 to 1000 large) show no white band, no glow round boots and board, and no grains over them; f31, f50 and scene 1 look exactly as before; `check` passes all 69.
+  NOTE session 431: PARTIAL - the grains are reworked as T92b says: spread evenly over the
+  PICTURE (rows 800-1280, unprojected onto the snow in the vertex shader from a per-frame
+  uInvVP), faded smoothstep(800,880), strength .05 + .30 r^5 times light^2 of the shade ovals,
+  N = 14000 (density dial; rows 850-1050 high-pass rms 2.78 / frac>3 0.129 vs the original's
+  2.49 / 0.131 at f36). The white band, the glow round boots and board and the foreground dots
+  are gone (out/t92b/s36-mid-v4.png, s36-board-v4.png looked at); three of the four fields pass
+  (f36 both, f44 in front, sd 3.0-3.5). LEFT: f44 y738-750 reads (199,177,191) vs (183,169,192),
+  R +16 - scene-own (the original's tree-base bleed), not glitter; the static shade oval tried
+  for it ([2.0,-15.5,0,1.0,5.0,0.18] in SHADE_BLOBS.S02, betting on the push-in moving the
+  row-to-depth mapping ~3 m across the shot) had ZERO effect - probe where rows 738-750 land or
+  check groundCut. Also left: the five Done-when sheets (f32/f36/f40/f44/f49 whole + the
+  (0,650)-(720,1000) crops), the f31/f50 + scene-1 identity proof (worktree recipe), and a
+  final check (69/69 at out/check-t92b-s431.log with the current code).
 - [ ] **T95c The rider of scenes 3 to 15, third part: trousers and boots.** (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. After T95, before T22.)
   Again only the model of frames 50 to 525; the tall boots and the close-up legs of frames 0 to 49 stay as they are.
   1. **The legs do not come out of the jacket**: today the hips stand still in the body while the jacket leans, so the legs start beside or in front of the hem. Both hips stand INSIDE the hem of the jacket as it stands in that frame: in the jacket's own frame at height .212, .046 to each side of its axis along the line from boot to boot. The leg ends in the collar of the boot: aim height .168 minus .046 times the lean, minus .088 times (1 minus the height factor of the shaft). The length of a leg is no longer cut off above; its smallest stretch stays .12.
