@@ -819,15 +819,17 @@ export function makeCapybara() {
   // ---- arms (T08): shoulder ball keeps the joint closed when the arm turns; sleeve with two
   // white stripes, cuff and a rounded mitten
   const arms = {};
-  // T50: the sleeve in the jacket's own cloth, shoulders at x +-0.146: radius 0.058 at the
-  // shoulder narrowing to 0.041 from 0.18 below it on, four soft folds, two flat pale bands, a
-  // soft wrist ring, the mitten a ball of 0.0465 at 0.232 below with a thumb of 0.0165
+  // T73 PART 9: the sleeve in the jacket's own cloth (sleeves, mittens, thumbs and wrist rings are
+  // the jacket's cloth), shoulders at y .438 and x +-0.120 (.156 less the .036 the side takes, and
+  // a further .036 while that mitten is hidden - main.js writes x per frame): radius .060 at the
+  // shoulder to .049 at the cuff, two soft folds, two flat pale bands, a wrist ring, the mitten a
+  // ball of .052 at .254 below with a thumb of .0215
   const sleeveProf = [
-    [0.041, -0.21], [0.041, -0.18], [0.044, -0.15], [0.050, -0.09], [0.056, -0.03], [0.058, 0],
+    [0.049, -0.232], [0.051, -0.202], [0.054, -0.172], [0.058, -0.110], [0.061, -0.05], [0.060, 0],
   ].map(p => new THREE.Vector2(p[0], p[1]));
   // T60: the table RISES in y; the old search expected a falling one so it never matched and
-  // always returned the last value (0.041), hiding the white stripes and the folds inside the
-  // sleeve. Search the rising table instead.
+  // always returned the last value, hiding the white stripes and the folds inside the sleeve.
+  // Search the rising table instead.
   const sleeveR = y => {
     const P = sleeveProf;
     if (y <= P[0].y) return P[0].x;
@@ -842,37 +844,38 @@ export function makeCapybara() {
   };
   for (const [name, s] of [["armL", -1], ["armR", 1]]) {
     const arm = new THREE.Group();
-    arm.position.set(s * 0.146, 0.405, 0);
-    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.066, 14, 12), jacketMat);
+    arm.position.set(s * 0.120, 0.438, 0);
+    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.066, 28, 20), jacketMat);
     shoulder.position.set(s * -0.01, 0.01, 0);
     arm.add(shoulder);
-    const sleeve = new THREE.Mesh(new THREE.LatheGeometry(sleeveProf, 12), jacketMat);
+    const sleeve = new THREE.Mesh(new THREE.LatheGeometry(sleeveProf, 28), jacketMat);
     arm.add(sleeve);
-    for (const fy of [-0.024, -0.108, -0.142, -0.172]) {
-      const fold = new THREE.Mesh(new THREE.TorusGeometry(sleeveR(fy) - 0.0026, 0.00375, 6, 14), jacketMat);
+    // T73 PART 9: two folds, not four, tube .0062, ring radius .0045 less than the sleeve
+    for (const fy of [-0.134, -0.174]) {
+      const fold = new THREE.Mesh(new THREE.TorusGeometry(sleeveR(fy) - 0.0045, 0.0062, 6, 14), jacketMat);
       fold.rotation.x = Math.PI / 2;
       fold.position.y = fy;
       arm.add(fold);
     }
     const bandMat = mat(C.band, 0.8);
-    for (const by of [-0.052, -0.0755]) {
+    for (const by of [-0.072, -0.0955]) {
       const r = sleeveR(by) + 0.0012;
       const band = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.0125, 12, 1, true), bandMat);
       band.position.y = by;
       arm.add(band);
     }
-    const wrist = new THREE.Mesh(new THREE.TorusGeometry(0.0385, 0.006, 6, 14), mat(C.jacketDark, 0.85));
+    const wrist = new THREE.Mesh(new THREE.TorusGeometry(0.0450, 0.0070, 6, 14), jacketMat);
     wrist.rotation.x = Math.PI / 2;
-    wrist.position.y = -0.193;
+    wrist.position.y = -0.215;
     arm.add(wrist);
-    const mitten = new THREE.Mesh(new THREE.SphereGeometry(0.0465, 12, 10), mat(C.jacketDark, 0.8));
-    mitten.position.y = -0.232;
+    const mitten = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), jacketMat);
+    mitten.position.y = -0.254;
     arm.add(mitten);
     // T15m: the hands gate projects body.userData.hands - the two mittens, first the one on the
     // body's -x side (armL); the mesh origin IS the mitten's centre
     arm.userData.mitten = mitten;
-    const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.0165, 8, 6), mat(C.jacketDark, 0.8));
-    thumb.position.set(s * 0.030, -0.222, 0.018);
+    const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.0215, 8, 6), jacketMat);
+    thumb.position.set(s * 0.038, -0.242, 0.024);
     arm.add(thumb);
     arm.rotation.z = s * 0.16; // arms hang close to the body, as in the clip
     body.add(arm);
@@ -888,10 +891,18 @@ export function makeCapybara() {
   const torso = new THREE.Group();
   torso.position.y = HIP_Y;
   body.add(torso);
-  for (const part of [jacket, hem, hemMark, collar, furn, arms.armL, arms.armR]) {
+  // T73 PART 10: the jacket shear - a group inside the torso whose matrix is a shear along the
+  // body's +z by (height above y .195) x lean, composed per frame in unifyRider (lean from the
+  // chest angle); the head hangs on the body and never shears. The hem's roll and the lining cap
+  // sit at the shear's anchor (y .195) and stay on the body; the hem mark is the legs gate's.
+  const shear = new THREE.Group();
+  shear.matrixAutoUpdate = false;
+  torso.add(shear);
+  for (const part of [jacket, hem, collar, furn, arms.armL, arms.armR]) {
     part.position.y -= HIP_Y;
-    torso.add(part);
+    shear.add(part);
   }
+  torso.userData.shear = shear;
   const neckMark = new THREE.Object3D();
   neckMark.position.set(0, 0.45 - HIP_Y, 0);
   torso.add(neckMark);
@@ -918,7 +929,20 @@ export function makeCapybara() {
     }
     neckGeo.setIndex(idx);
   }
-  const neckMat = new THREE.MeshPhysicalMaterial({ color: C.jacket, roughness: 0.85, side: THREE.DoubleSide });
+  // T73 PART 4: the crease lies in the shade - vertex colours by row, flap to shoulder
+  {
+    const ROWC = [0.42, 0.42, 0.50, 0.62, 0.75, 0.87, 0.95, 1, 1, 1];
+    const col = new Float32Array(NECK_ROWS * NECK_SEGS * 3);
+    for (let r = 0; r < NECK_ROWS; r++) for (let c = 0; c < NECK_SEGS; c++) {
+      const v = ROWC[r], o = (r * NECK_SEGS + c) * 3;
+      col[o] = v; col[o + 1] = v; col[o + 2] = v;
+    }
+    neckGeo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  }
+  // T73 PART 8: the neck tube is the DARK cloth (#171948), not the jacket's tone
+  const neckMat = new THREE.MeshPhysicalMaterial({ color: "#171948", roughness: 0.85, side: THREE.DoubleSide });
+  // T73 PART 4: the crease reads in the vertex colours
+  neckMat.vertexColors = true;
   // T73 PART 8: the neck cloth takes the jacket's tone, reflections .3 and the fill's colour
   neckMat.specularIntensity = 0.3;
   // T60: one cloth with the jacket and the hood
@@ -1114,16 +1138,15 @@ export function makeCapybara() {
       p.setX(i, x * f); p.setY(i, y * f);
     }
     const col = new Float32Array(p.count * 3);
-    const VSH = [[0.163, 0.036], [0.158, 0.002], [0.136, -0.026], [0.105, -0.032], [0.070, -0.016], [0.035, 0.010], [0, 0.021]];
+    const wbArr = new Float32Array(p.count), wsArr = new Float32Array(p.count);
+    // T73 PART 5/6: the painted visor line follows the NEW lower outline (VLO) reversed
+    const VSH = [[0.151, 0.046], [0.146, 0.012], [0.126, -0.012], [0.097, -0.018], [0.065, -0.003], [0.033, 0.020], [0, 0.029]];
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      let cr = 1, cg = 1, cb = 1;
+      let wb = 0, ws = 0;
       if (z > 0.02) {
         const hy = y - 0.005; // head-local y
-        const wb = sm(-0.02, 0.08, hy);
-        // the original's brow (T61): factors 1 - .86 w, 1 - .89 w, 1 - .82 w - the old .62 .67 .15
-        // rendered too light and too violet beside the measured (98,51,58)
-        cr = 1 - wb * 0.86; cg = 1 - wb * 0.89; cb = 1 - wb * 0.82;
+        wb = sm(-0.02, 0.08, hy);
         // distance in (x, y) to the visor's lower edge shifted 0.013 down, mirrored by |x|
         let best = 1e9;
         for (let s = 1; s < VSH.length; s++) {
@@ -1132,17 +1155,23 @@ export function makeCapybara() {
           const tt = Math.min(1, Math.max(0, L ? ((x - ax) * dx + (y - ay) * dy) / L : 0));
           best = Math.min(best, Math.hypot(x - (ax + dx * tt), y - (ay + dy * tt)));
         }
-        const ws = 1 - sm(0.003, 0.010, best);
-        cr *= 1 - 0.42 * ws; cg *= 1 - 0.42 * ws; cb *= 1 - 0.42 * ws;
+        ws = 1 - sm(0.003, 0.010, best);
       }
+      wbArr[i] = wb; wsArr[i] = ws;
+      // T73 PART 5: the brow shade is no longer always full - main.js rewrites the colour per
+      // frame from these masks and the brow table; the initial value is strength 1
+      const cr = (1 - 0.86 * wb) * (1 - 0.42 * ws), cg = (1 - 0.89 * wb) * (1 - 0.42 * ws), cb = (1 - 0.82 * wb) * (1 - 0.42 * ws);
       col[i * 3] = cr; col[i * 3 + 1] = cg; col[i * 3 + 2] = cb;
     }
     faceGeo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    faceGeo.userData = { wb: wbArr, ws: wsArr };
   }
   const faceMat = mat(C.face, 0.9);
   faceMat.vertexColors = true;
   const face = new THREE.Mesh(faceGeo, faceMat);
   face.position.set(0, -0.005, 0.055);
+  // T73 PART 5: face and muzzle receive no cast shadows (main.js's init shadow loop honours this)
+  face.userData.noRecv = true;
   headIn.add(face);
 
   // the muzzle: a pear at (0, -0.08, 0.15), half width .071 x (1 - .16 s + .10 (1 - s x s)) (T61),
@@ -1164,8 +1193,9 @@ export function makeCapybara() {
     const col = new Float32Array(p.count * 3);
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      // T61: the T thinner - bar half sizes .030 x .0068 at y -.034, stem .0068 x .040 middle -.074
-      const d = Math.min(rbox(x, y - 0.08, 0, -0.034, 0.030, 0.0068), rbox(x, y - 0.08, 0, -0.074, 0.0068, 0.040));
+      // T73 PART 5: the T thinner - bar half sizes .0265 x .0060 at y -.034, stem .0052 x .038
+      // middle -.072; the relief frame offset follows the muzzle's new place (-.074)
+      const d = Math.min(rbox(x, y - 0.074, 0, -0.034, 0.0265, 0.0060), rbox(x, y - 0.074, 0, -0.072, 0.0052, 0.038));
       let gw = 1 - Math.min(1, Math.max(0, d / 0.008));
       gw = gw * gw * (3 - 2 * gw);
       if (gw > 0) {
@@ -1183,7 +1213,7 @@ export function makeCapybara() {
   // in the picture, not in linear light. The emissive map is a SEPARATE white-based picture of
   // the T: with the dark albedo as emissiveMap the shade fill (emissive * emissiveMap) multiplied
   // down to nothing and the muzzle's shaded side rendered black (session 284 probe)
-  const MZ = [0x4a, 0x29, 0x27];
+  const MZ = [0x46, 0x2a, 0x29];
   const muzCanvas = (base) => {
     const W = 512, H = 384;
     const cv = document.createElement("canvas");
@@ -1194,11 +1224,11 @@ export function makeCapybara() {
       const th = (py / H) * Math.PI, ph = (px / W) * 2 * Math.PI;
       const sx = -Math.cos(ph) * Math.sin(th), sy = Math.cos(th);
       const hx = sx * 0.071 * (1 - 0.16 * sy + 0.10 * (1 - sy * sy));
-      const hy = (sy >= 0 ? 0.112 : 0.083) * sy - 0.08;
-      // the same sizes in the relief and in the painted picture; floor x .82 .78 .80, edge .0035
+      const hy = (sy >= 0 ? 0.112 : 0.083) * sy - 0.074;
+      // the same sizes in the relief and in the painted picture; inside x .90 .87 .88, edge .0028
       // wide x .70 .66 .70
-      const d = Math.min(rbox(hx, hy, 0, -0.034, 0.030, 0.0068), rbox(hx, hy, 0, -0.074, 0.0068, 0.040));
-      const f = d < 0 ? [0.82, 0.78, 0.80] : d < 0.0035 ? [0.70, 0.66, 0.70] : null;
+      const d = Math.min(rbox(hx, hy, 0, -0.034, 0.0265, 0.0060), rbox(hx, hy, 0, -0.072, 0.0052, 0.038));
+      const f = d < 0 ? [0.90, 0.87, 0.88] : d < 0.0028 ? [0.70, 0.66, 0.70] : null;
       const o = (py * W + px) * 4;
       for (let k = 0; k < 3; k++) img.data[o + k] = Math.round(base[k] * (f ? f[k] : 1));
       img.data[o + 3] = 255;
@@ -1214,7 +1244,8 @@ export function makeCapybara() {
   muzzleMat.vertexColors = true;
   muzzleMat.userData = { noCut: true, fillT: 0.036, fillCol: "#744a50" };
   const muzzle = new THREE.Mesh(muzGeo, muzzleMat);
-  muzzle.position.set(0, -0.08, 0.15);
+  muzzle.position.set(0, -0.074, 0.15);
+  muzzle.userData.noRecv = true;
   headIn.add(muzzle);
 
   // the goggles (T45): one bent clear shell over the outline, z = 0.2 sqrt(1 - (x/0.205)^2) +
@@ -1222,9 +1253,10 @@ export function makeCapybara() {
   // in a per-vertex colour with alpha (the material colour stays white so the glow lerp in
   // main.js only tints). A strap of the same stuff runs from each end to the headphone cup; the
   // rim is one thin pale line; a small white spark stands at the upper left end until f134.
-  const VZ = x => 0.2 * Math.sqrt(Math.max(0, 1 - (x / 0.205) ** 2)) + 0.004;
-  const VUP = [[0, 0.058], [0.045, 0.064], [0.095, 0.085], [0.125, 0.088], [0.150, 0.072], [0.163, 0.036]];
-  const VLO = [[0, 0.021], [0.035, 0.010], [0.070, -0.016], [0.105, -0.032], [0.136, -0.026], [0.158, 0.002], [0.163, 0.036]];
+  const VZ = x => 0.2 * Math.sqrt(Math.max(0, 1 - (x / 0.185) ** 2)) + 0.004;
+  // T73 PART 6: the outline wraps round the face, its ends on the temples
+  const VUP = [[0, 0.071], [0.042, 0.076], [0.088, 0.092], [0.115, 0.095], [0.139, 0.080], [0.151, 0.046]];
+  const VLO = [[0, 0.029], [0.033, 0.020], [0.065, -0.003], [0.097, -0.018], [0.126, -0.012], [0.146, 0.012], [0.151, 0.046]];
   const goggleMat = new THREE.MeshBasicMaterial({
     color: "#ffffff", vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide,
   });
@@ -1253,18 +1285,19 @@ export function makeCapybara() {
     for (const [x] of VLO) { set.add(x); set.add(-x); }
     const XS = [...set].sort((a, b) => a - b);
     // the tint hues of the task, but the alpha much lower: the original's lens is nearly clear,
-    // a faint veil that thickens to the ends
-    const cA = new THREE.Color("#6e5f85"), cB = new THREE.Color("#8a839d");
+    // a faint veil that thickens to the ends. T73 PART 6: #9095b2 middle to #9a9cbc outside,
+    // alpha .105 + .18 x (x/.151)
+    const cA = new THREE.Color("#9095b2"), cB = new THREE.Color("#9a9cbc");
     const pos = [], col = [], idx = [];
     const R = 3; // rows: lower edge, middle, upper edge
     for (let i = 0; i < XS.length; i++) {
       const x = XS[i], ax = Math.abs(x);
       const yl = yAt(VLO, ax), yu = yAt(VUP, ax), z = VZ(x);
-      const t = ax / 0.163;
+      const t = ax / 0.151;
       for (let r = 0; r < R; r++) {
         const y = r === 0 ? yl : r === 1 ? (yl + yu) / 2 : yu;
         pos.push(x, y, z);
-        col.push(cA.r + (cB.r - cA.r) * t, cA.g + (cB.g - cA.g) * t, cA.b + (cB.b - cA.b) * t, 0.12 + 0.18 * t);
+        col.push(cA.r + (cB.r - cA.r) * t, cA.g + (cB.g - cA.g) * t, cA.b + (cB.b - cA.b) * t, 0.105 + 0.18 * t);
       }
     }
     for (let i = 0; i < XS.length - 1; i++) for (let r = 0; r < R - 1; r++) {
@@ -1279,16 +1312,28 @@ export function makeCapybara() {
     headIn.add(new THREE.Mesh(g, goggleMat));
   }
   // the rim: one thin pale line along the closed outline, 0.001 in front of the shell
+  let goggleGlowMat = null;
   {
     const right = VUP.concat(VLO.slice().reverse().slice(1));
     const outline = right.concat(right.slice(1, -1).reverse().map(([x, y]) => [-x, y]));
     const rimPts = outline.map(([x, y]) => new THREE.Vector3(x, y, VZ(x) + 0.001));
     const gRim = new THREE.Mesh(
-      // T61: the rim's radius .0015 (was .0024), 160 segments
-      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPts, true, "centripetal"), 160, 0.0015, 8, true),
+      // T61: the rim's radius, T73 PART 6: .0018, 160 segments
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPts, true, "centripetal"), 160, 0.0018, 8, true),
       goggleRimMat);
     headIn.add(gRim);
     head.userData.goggles = gRim;
+    // T73 PART 6: a SECOND additive tube .0034 round the same outline, its own mesh under headIn
+    // (NOT a child of the rim - the GOGGLES probe traverses userData.goggles), additive, no depth
+    // writing, no shade fill; only its material is kept (userData + returned), main.js drives it
+    goggleGlowMat = new THREE.MeshBasicMaterial({
+      color: "#000000", blending: THREE.AdditiveBlending, depthWrite: false, transparent: true,
+    });
+    goggleGlowMat.userData.nofill = true;
+    const gGlow = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPts, true, "centripetal"), 160, 0.0034, 8, true),
+      goggleGlowMat);
+    headIn.add(gGlow);
   }
   // the straps: ribbons 0.06 high from each outline end to the headphone cup
   const visorStrapMat = new THREE.MeshBasicMaterial({
@@ -1296,7 +1341,7 @@ export function makeCapybara() {
   });
   for (const s of [-1, 1]) {
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(s * 0.155, 0.030, 0.100),
+      new THREE.Vector3(s * 0.145, 0.042, 0.112),
       new THREE.Vector3(s * 0.170, 0.028, 0.065),
       new THREE.Vector3(s * 0.178, 0.024, 0.020),
     ]);
@@ -1324,67 +1369,87 @@ export function makeCapybara() {
   head.userData.spark = spark;
 
   // T45: the eyes - dark dashes, outer ends 11 degrees higher; from f502 to f525 the happy arches
-  // T61: eyes #1c1a1a, fillT .006, capsules of radius .0078 and length .034
-  const eyeMat = mat("#1c1a1a", 0.8);
-  eyeMat.userData.fillT = 0.006;
+  // T73 PART 5: flat dark bars with square corners (a rounded-rect extrusion, .005 deep) in an
+  // UNLIT material drawn AFTER the lens (the lens is depthWrite false, renderOrder 0, so an opaque
+  // eye would be tinted blue by it): transparent opacity 1, renderOrder 2
+  const eyeMat = new THREE.MeshBasicMaterial({ color: "#4a3e40", transparent: true, opacity: 1 });
+  const eyeShape = new THREE.Shape();
+  {
+    const hx = 0.0205, hy = 0.0082, r = 0.0022;
+    eyeShape.moveTo(-hx + r, -hy);
+    eyeShape.lineTo(hx - r, -hy);
+    eyeShape.quadraticCurveTo(hx, -hy, hx, -hy + r);
+    eyeShape.lineTo(hx, hy - r);
+    eyeShape.quadraticCurveTo(hx, hy, hx - r, hy);
+    eyeShape.lineTo(-hx + r, hy);
+    eyeShape.quadraticCurveTo(-hx, hy, -hx, hy - r);
+    eyeShape.lineTo(-hx, -hy + r);
+    eyeShape.quadraticCurveTo(-hx, -hy, -hx + r, -hy);
+  }
+  const eyeGeo = new THREE.ExtrudeGeometry(eyeShape, { depth: 0.005, bevelEnabled: false });
+  eyeGeo.translate(0, 0, -0.0025);
   const eyeDash = [], eyeArch = [];
   for (const s of [-1, 1]) {
-    const eye = new THREE.Mesh(new THREE.CapsuleGeometry(0.0078, 0.034, 4, 8), eyeMat);
-    eye.rotation.z = Math.PI / 2 + s * 0.192;
-    eye.position.set(s * 0.090, 0.032, 0.156);
+    const eye = new THREE.Mesh(eyeGeo, eyeMat);
+    eye.rotation.y = s * 0.50;
+    eye.rotation.z = s * 0.21;
+    eye.position.set(s * 0.090, 0.034, 0.1535);
+    eye.renderOrder = 2;
     headIn.add(eye);
     eyeDash.push(eye);
     const arch = new THREE.Mesh(new THREE.TorusGeometry(0.0165, 0.0052, 8, 16, Math.PI), eyeMat);
     arch.position.set(s * 0.090, 0.030, 0.156);
     arch.visible = false;
+    arch.renderOrder = 2;
     headIn.add(arch);
     eyeArch.push(arch);
   }
   head.userData.eyeDash = eyeDash;
   head.userData.eyeArch = eyeArch;
 
-  // ears: dish of #6a4438 with a thick rim and a dark hollow in front; tuft: three fingers
+  // T73 PART 7: ears = a group (ball behind, ring, dark hollow in front) tilted -.3 about x; tuft
+  // = TWO short plump sprouts; ears and tuft one shared cloth that main.js darkens per frame
+  const earSkinMat = mat("#765650", 0.8);
+  const earHollowMat = mat("#1d0c0b", 0.9);
   for (const s of [-1, 1]) {
-    const earMat = mat("#6a4438", 0.9);
-    const dish = new THREE.Mesh(new THREE.SphereGeometry(0.026, 16, 12), earMat);
-    dish.scale.set(1, 1, 0.55);
-    dish.rotation.x = -0.3;
-    dish.position.set(s * 0.121, 0.143, -0.02);
-    headIn.add(dish);
-    // T61: ring of radius .0255, tube .0064, 12 x 28 segments; in it a flat ball of radius .0205,
-    // #3a1d1c, depth x .32, tilted by -.3 like the ring, at z -.0095 (was a dot of .011)
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.0255, 0.0064, 12, 28), earMat);
-    rim.rotation.x = -0.3;
-    rim.position.set(s * 0.121, 0.143, -0.02);
-    headIn.add(rim);
-    const hollow = new THREE.Mesh(new THREE.SphereGeometry(0.0205, 16, 12), mat("#3a1d1c", 0.9));
-    hollow.scale.set(1, 1, 0.32);
-    hollow.rotation.x = -0.3;
-    hollow.position.set(s * 0.121, 0.143, -0.0095);
-    headIn.add(hollow);
+    const ear = new THREE.Group();
+    ear.position.set(s * 0.126, 0.137, -0.012);
+    ear.rotation.x = -0.3;
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.0265, 16, 12), earSkinMat);
+    ball.scale.set(1, 1, 0.5);
+    ball.position.z = -0.010;
+    ear.add(ball);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0235, 0.0088, 12, 28), earSkinMat);
+    ear.add(ring);
+    const hollow = new THREE.Mesh(new THREE.SphereGeometry(0.0190, 16, 12), earHollowMat);
+    hollow.scale.set(1, 1, 0.25);
+    hollow.position.z = 0.002;
+    ear.add(hollow);
+    headIn.add(ear);
   }
-  for (const [dx, dy, dz, rz] of [[-0.020, 0.191, -0.026, 0.5], [0, 0.195, -0.040, 0], [0.021, 0.192, -0.026, -0.5]]) {
-    const t = new THREE.Mesh(new THREE.CapsuleGeometry(0.0108, 0.028, 4, 8), mat("#6a4438", 0.9));
+  for (const [dx, dy, dz, rz, r, l] of [[-0.019, 0.190, -0.030, 0.80, 0.0150, 0.013], [0.018, 0.193, -0.032, -0.66, 0.0138, 0.021]]) {
+    const t = new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 4, 8), earSkinMat);
     t.position.set(dx, dy, dz);
     t.rotation.z = rz;
     headIn.add(t);
   }
 
-  // headphones: thick round shells, an outside disc and a ring that always glows a little
+  // headphones: thick round shells, an outside disc and a ring that always glows a little.
+  // T73 PART 7: .012 further forward (z +.007), disc #cfc6c2
   const shellMat = mat("#a6abb6", 0.4);
-  const discMat = mat("#8d95a3", 0.5);
+  const discMat = mat("#cfc6c2", 0.5);
   for (const s of [-1, 1]) {
     const shell = new THREE.Mesh(new THREE.SphereGeometry(0.0575, 20, 16), shellMat);
     shell.scale.set(0.313, 1, 1);
-    shell.position.set(s * 0.172, 0, -0.005);
+    shell.position.set(s * 0.172, 0, 0.002);
     headIn.add(shell);
     const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.0385, 0.0385, 0.006, 20), discMat);
     disc.rotation.z = Math.PI / 2;
-    disc.position.set(s * 0.190, 0, -0.005);
+    disc.position.set(s * 0.190, 0, 0.002);
     headIn.add(disc);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0405, 0.005, 8, 24), ringMat);
     ring.rotation.y = Math.PI / 2;
-    ring.position.set(s * 0.192, 0, -0.005);
+    ring.position.set(s * 0.192, 0, 0.002);
     headIn.add(ring);
   }
 
@@ -1404,7 +1469,8 @@ export function makeCapybara() {
   headIn.position.y = HEAD_LIFT;
   // T33: hoodMat and neckMat exported so applyLight can give the hood and the neck tube the
   // jacket's tone in S02 (they shone bright blue beside the dark jacket)
-  return { root, head, body, board, arms, boots, legs, torso, goggleMat, goggleRimMat, ringMat, jacketMat, hoodMat, neckMat };
+  // T73: face (brow/visor masks), the goggle glow material and the ear/tuft cloth exported too
+  return { root, head, body, board, arms, boots, legs, torso, goggleMat, goggleRimMat, ringMat, jacketMat, hoodMat, hoodRollMat, neckMat, face, goggleGlowMat, earSkinMat };
 }
 
 // ---- T15m: the hands. The arm has a fixed length from the shoulder to the mitten (the mitten
@@ -1414,8 +1480,9 @@ export function makeCapybara() {
 // of it nearest the ray. The head box the target is mapped through is the tool's MEASURE walk of
 // the head, replicated here over a cached list of the head's own vertices (stride 1 under 4000
 // vertices, like the walk), so the aim matches the gate at every key frame.
-export const ARM_REACH = 0.235;
+export const ARM_REACH = 0.257; // T73 PART 9 (was 0.235)
 const _av = new THREE.Vector3(), _ad = new THREE.Vector3(), _ao = new THREE.Vector3(), _as = new THREE.Vector3(), _am = new THREE.Vector3(), _at = new THREE.Vector3(), _af = new THREE.Vector3(), _az = new THREE.Vector3();
+const _ah1 = new THREE.Vector3(), _ah2 = new THREE.Vector3(), _ah3 = new THREE.Vector3(), _ahq = new THREE.Quaternion(), _ahq2 = new THREE.Quaternion();
 const A_DOWN = new THREE.Vector3(0, -1, 0), A_FLIP = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
 // T15m fix 2: the same half turn as a matrix - boardPre = boardPost * FLIP_M undoes the flip the
 // chest rule applied to the board (Ry(180) is its own inverse, and the board's scale is uniform)
@@ -1518,7 +1585,20 @@ export function aimHands(rider, cam, data) {
     arm.parent.worldToLocal(_ad);
     _ad.sub(arm.position);
     if (_ad.lengthSq() < 1e-12) continue;
-    arm.quaternion.setFromUnitVectors(A_DOWN, _ad.normalize());
+    _ad.normalize();
+    // T73 PART 9: a hidden mitten (behind the body) pulls the arm over, by that share, to .80
+    // down along the body and .60 away from the camera
+    const hid = data.hid ? data.hid[name === "armL" ? 0 : 1] : 0;
+    if (hid > 0) {
+      _ah1.set(0, -1, 0).applyQuaternion(_ahq.setFromRotationMatrix(bm)); // down along the body
+      _ah2.setFromMatrixPosition(bm).sub(cam.position).normalize(); // away from the camera
+      _ah1.addScaledVector(_ah2, 0.75).normalize(); // 0.8 down + 0.6 away, as one direction
+      arm.parent.getWorldQuaternion(_ahq2).invert();
+      _ah1.applyQuaternion(_ahq2);
+      _ah3.copy(_ah1).multiplyScalar(hid).addScaledVector(_ad, 1 - hid).normalize();
+      _ad.copy(_ah3);
+    }
+    arm.quaternion.setFromUnitVectors(A_DOWN, _ad);
   }
   rider.root.updateMatrixWorld(true);
 }
@@ -1594,6 +1674,11 @@ export function unifyRider(rider, camPos, chestDeg, follow, calmQ, camQuat, hemX
   // is RIDER_BASE * bd at this point (the ground trick's k is applied after unifyRider and cancels
   // in reach()[3] anyway), so this is scale-consistent and identical to the old value at bd = 1.
   const sW = rider.root.scale.x * rider.body.scale.x;
+  // T73 PART 10: the jacket's lean (shear) - side from the chest angle (0 up to |sin| .5, smooth
+  // to 1 at .95); lean such that at the height of the head's middle the shift is -.03 + .115 side
+  const side = chestDeg === undefined || chestDeg === null ? 0 : ss01((Math.abs(Math.sin(chestDeg * Math.PI / 180)) - 0.5) / 0.45);
+  const lean = (-0.03 + 0.115 * side) / (HEAD_Y - 0.195);
+  rider.root.userData.lean = lean;
   const midL = _w1.copy(ud.cBL); rider.boots.bootL.localToWorld(midL);
   const midR = _w2.copy(ud.cBR); rider.boots.bootR.localToWorld(midR);
   const M = _w3.addVectors(midL, midR).multiplyScalar(0.5);
@@ -1621,6 +1706,20 @@ export function unifyRider(rider, camPos, chestDeg, follow, calmQ, camQuat, hemX
     const right = _w13.set(1, 0, 0).applyQuaternion(camQuat);
     const up = _w14.set(0, 1, 0).applyQuaternion(camQuat);
     const H = _w15.copy(X).addScaledVector(right, hemXY[0] * hw).addScaledVector(up, -hemXY[1] * hw);
+    // T73 PART 10: the big air's lean-away - head and hem move away from the camera along their
+    // lines of sight (the screen places do not move, the axis tilts away); d = hem-to-head in the
+    // picture plane (the hw units x the head width)
+    const aDeg = hemXY[2] || 0;
+    if (aDeg) {
+      const d = hw * Math.hypot(hemXY[0], hemXY[1]);
+      const tanA = Math.tan(aDeg * Math.PI / 180);
+      const l1 = _w16.subVectors(X, camPos);
+      const dl = l1.length() || 1;
+      X.addScaledVector(l1.multiplyScalar(1 / dl), 1.15 * d * tanA);
+      const l2 = _w17.subVectors(H, camPos);
+      const hl = l2.length() || 1;
+      H.addScaledVector(l2.multiplyScalar(1 / hl), 0.15 * d * tanA);
+    }
     u = _w8.subVectors(X, H);
     s = Math.min(1.12, Math.max(0.5, (u.length() / sW - 0.193) / 0.255));
     u.normalize();
@@ -1633,6 +1732,14 @@ export function unifyRider(rider, camPos, chestDeg, follow, calmQ, camQuat, hemX
   // T27: the jacket group scales about the hips - by s along its axis, across it a little wider
   // where it is shorter
   rider.torso.scale.set(1 + 0.03 * (1 - s), s, 1 + 0.03 * (1 - s));
+  // T73 PART 10: the shear group's matrix - a shear along the body's +z by (height above y .195)
+  // x lean, in torso space (the head is outside it and never shears)
+  const sh = rider.torso.userData.shear;
+  if (sh) {
+    const w = rider.torso.scale.x, sv = rider.torso.scale.y;
+    sh.matrix.set(1, 0, 0, 0, 0, 1, 0, 0, 0, lean * sv / w, 1, 0, 0, lean * 0.03 / w, 0, 1);
+    sh.matrixWorldNeedsUpdate = true;
+  }
   // the jacket's left-right axis along the boot line, perpendicular to the jacket's axis
   const x = _w9.subVectors(midR, midL);
   x.addScaledVector(u, -x.dot(u));
@@ -1735,8 +1842,9 @@ export function unifyRider(rider, camPos, chestDeg, follow, calmQ, camQuat, hemX
 // back, moved and scaled with the torso. Between them 8 rows on a cubic curve per point that
 // leaves the hood straight downwards and meets the shoulders downwards and a little outwards
 // (0.3 of the radius). Both rings start at the front (+z), or the tube twists.
-const _nq = new THREE.Quaternion(), _ni = new THREE.Matrix4();
+const _nq = new THREE.Quaternion(), _ni = new THREE.Matrix4(), _nqq = new THREE.Quaternion();
 const _n0 = new THREE.Vector3(), _n1 = new THREE.Vector3(), _n2 = new THREE.Vector3(), _n3 = new THREE.Vector3(), _n4 = new THREE.Vector3(), _n5 = new THREE.Vector3(), _n6 = new THREE.Vector3();
+const _n7 = new THREE.Vector3(), _n8 = new THREE.Vector3(), _n9 = new THREE.Vector3(), _n10 = new THREE.Vector3(), _n11 = new THREE.Vector3(), _n12 = new THREE.Vector3();
 const _nU = Array.from({ length: 32 }, () => new THREE.Vector3());
 const _nL = Array.from({ length: 32 }, () => new THREE.Vector3());
 const _nF = Array.from({ length: 32 }, () => new THREE.Vector3());
@@ -1749,28 +1857,52 @@ function updateNeckTube(rider) {
   body.getWorldQuaternion(_nq);
   _ni.copy(body.matrixWorld).invert();
   const down = _n5.set(0, -1, 0); // world down
+  // T73 PART 4: the axis runs from the middle of the hood ball to the middle of the lower ring
+  // (no longer straight down). The lower ring comes first (it does not depend on the axis); the
+  // jacket's shear (PART 10) shifts it along the body's +z by the height above y .195 x lean.
+  const lean = rider.root.userData.lean || 0;
+  const leanZ = lean * (HIP_Y + 0.147 * ts.y - 0.195);
   for (let i = 0; i < 32; i++) {
     const a = i / 32 * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
-    // upper ring: on the hood ball, a touch higher than the old -0.085 - 0.06 cos(a) and pushed
-    // 0.012 out along the ball's normal, so the cloth overlaps the hood from every angle (T18g:
-    // the joined probe found 1-2 px see-through slits between muzzle/face and the tube at the
-    // folded poses of S07/S10 when the ring sat exactly on the ball)
-    const y = -0.070 - 0.055 * ca + HEAD_LIFT, dy = y - (0.005 + HEAD_LIFT);
-    const rad = Math.sqrt(Math.max(0, 0.175 * 0.175 - dy * dy)) + 0.012;
-    _nU[i].set(rad * sa, y, -0.03 + rad * ca).applyMatrix4(head.matrixWorld);
-    // T18g: a flap row ABOVE the ring, hugging the hood ball 0.006 proud, so the cloth overlaps
-    // the hood's lower ball from every angle (the joined probe found 1-2 px see-through slits
-    // between head and collar at the folded poses of S07 f194-204 and S10 f316-354)
-    const yF = -0.045 - 0.035 * ca + HEAD_LIFT, dyF = yF - (0.005 + HEAD_LIFT);
-    const radF = Math.sqrt(Math.max(0, 0.175 * 0.175 - dyF * dyF)) + 0.006;
-    _nF[i].set(radF * sa, yF, -0.03 + radF * ca).applyMatrix4(head.matrixWorld);
-    // lower ring: on the jacket (body space; the torso's own scale is in ts). T50: the task's
-    // 0.159 / 0.137 (was 0.180 / 0.166) - with the slimmer jacket the old ring stuck out of it
-    // as blue spikes at the armpits. T60: in front (c the cosine round the neck, 1 at the front)
-    // the half axes draw in by .020 / .024 so the tube stops hiding the zip's upper end, the
-    // puller and the cords
+    // T50/T60: in front (ca the cosine round the neck) the half axes draw in so the tube stops
+    // hiding the zip's upper end, the puller and the cords; T73: half axes .150 across and .129 deep
     const frL = ss01((ca - 0.55) / 0.35);
-    _nL[i].set((0.159 - 0.020 * frL) * sa * ts.x, HIP_Y + 0.147 * ts.y, (0.137 - 0.024 * frL) * ca * ts.z).applyMatrix4(body.matrixWorld);
+    _nL[i].set((0.150 - 0.012 * frL) * sa * ts.x, HIP_Y + 0.147 * ts.y,
+      (0.129 - 0.016 * frL) * ca * ts.z + leanZ).applyMatrix4(body.matrixWorld);
+  }
+  // the lower ring's middle (centroid) and the axis from the ball's middle to it
+  const ballW = _n7.set(0, 0.005 + HEAD_LIFT, -0.03).applyMatrix4(head.matrixWorld);
+  const lowC = _n8.set(0, 0, 0);
+  for (let i = 0; i < 32; i++) lowC.add(_nL[i]);
+  lowC.multiplyScalar(1 / 32);
+  const axis = _n9.subVectors(lowC, ballW);
+  if (axis.lengthSq() < 1e-10) axis.set(0, -1, 0); else axis.normalize();
+  // the azimuth frame: e1 = the body's front projected perpendicular to the axis, e2 = e1 x axis
+  // (azimuth 0 at the front, running the same way as the lower ring's, so the tube does not twist)
+  const bf = _n10.setFromMatrixColumn(body.matrixWorld, 2).normalize();
+  const e1 = _n11.copy(bf).addScaledVector(axis, -bf.dot(axis));
+  if (e1.lengthSq() < 1e-9) e1.set(0, 0, 1); else e1.normalize();
+  const e2 = _n12.crossVectors(e1, axis);
+  // the face direction (the head's +z) for the per-point angle correction
+  const ff = _n0.set(0, 0, 1).applyQuaternion(head.getWorldQuaternion(_nqq)).normalize();
+  const A0 = 50 * Math.PI / 180, D5 = 5 * Math.PI / 180, D22 = 22 * Math.PI / 180, D10 = 10 * Math.PI / 180;
+  for (let i = 0; i < 32; i++) {
+    const az = i / 32 * Math.PI * 2, caz = Math.cos(az), saz = Math.sin(az);
+    const rx = caz * e1.x + saz * e2.x, ry = caz * e1.y + saz * e2.y, rz = caz * e1.z + saz * e2.z;
+    // one correction pass: read the cosines at a 50deg estimate, then rebuild at the corrected angle
+    const dx = Math.cos(A0) * axis.x + Math.sin(A0) * rx;
+    const dy = Math.cos(A0) * axis.y + Math.sin(A0) * ry;
+    const dz = Math.cos(A0) * axis.z + Math.sin(A0) * rz;
+    const cosBF = dx * bf.x + dy * bf.y + dz * bf.z;
+    const cosFF = dx * ff.x + dy * ff.y + dz * ff.z;
+    const A = A0 + D5 * Math.min(0, cosBF) - D22 * Math.max(0, cosFF) ** 2;
+    const cA = Math.cos(A), sA = Math.sin(A);
+    _nU[i].set(ballW.x + 0.171 * (cA * axis.x + sA * rx), ballW.y + 0.171 * (cA * axis.y + sA * ry),
+      ballW.z + 0.171 * (cA * axis.z + sA * rz));
+    // T18g: a flap row 10deg further out at .150, hugging the ball, so the cloth overlaps it
+    const AF = A + D10, cF = Math.cos(AF), sF = Math.sin(AF);
+    _nF[i].set(ballW.x + 0.150 * (cF * axis.x + sF * rx), ballW.y + 0.150 * (cF * axis.y + sF * ry),
+      ballW.z + 0.150 * (cF * axis.z + sF * rz));
   }
   for (let r = 0; r < 10; r++) {
     for (let i = 0; i < 32; i++) {
@@ -1778,26 +1910,22 @@ function updateNeckTube(rider) {
       else if (r === 1) _n2.copy(_nU[i]);
       else if (r === 9) _n2.copy(_nL[i]);
       else {
-        // cubic per point in world space: out of the hood straight downwards (L/2), then into
-        // the shoulders a little OUTSIDE the lower ring and above it (T50: the tube is the collar
-        // between hood and jacket - the old control point pulled 0.45 L inwards and the cloth
-        // pinched at the neck, the joined gate read 0.59 there with the slimmer jacket)
+        // cubic per point in world space: out of the hood downwards (.35 L), then into the
+        // shoulders a little OUTSIDE the lower ring and above it; the front control point draws in
         const t = (r - 1) / 8, it = 1 - t;
         const P0 = _nU[i], P3 = _nL[i];
         const L = P0.distanceTo(P3);
-        _n4.set(Math.sin(i / 32 * Math.PI * 2), 0, Math.cos(i / 32 * Math.PI * 2)).applyQuaternion(_nq);
-        _n3.copy(P0).addScaledVector(down, L * 0.5);
-        // T60: the middle control point's outward offset draws in at the front (.012 - .030) so
-        // the tube's front clears the zip, the puller and the cords
-        const frC = ss01((Math.cos(i / 32 * Math.PI * 2) - 0.55) / 0.35);
+        const az = i / 32 * Math.PI * 2, caz = Math.cos(az);
+        _n4.set(caz * e1.x + Math.sin(az) * e2.x, caz * e1.y + Math.sin(az) * e2.y, caz * e1.z + Math.sin(az) * e2.z);
+        _n3.copy(P0).addScaledVector(down, L * 0.35);
+        const frC = ss01((caz - 0.55) / 0.35);
         _n6.copy(P3).addScaledVector(_n4, 0.012 - 0.030 * frC).addScaledVector(down, -0.055);
         _n2.set(
           it * it * it * P0.x + 3 * it * it * t * _n3.x + 3 * it * t * t * _n6.x + t * t * t * P3.x,
           it * it * it * P0.y + 3 * it * it * t * _n3.y + 3 * it * t * t * _n6.y + t * t * t * P3.y,
           it * it * it * P0.z + 3 * it * it * t * _n3.z + 3 * it * t * t * _n6.z + t * t * t * P3.z);
-        _n2.applyMatrix4(_ni);
       }
-      if (r >= 2 && r <= 8) { /* already in body space */ } else _n2.applyMatrix4(_ni);
+      _n2.applyMatrix4(_ni);
       pos.setXYZ(r * 32 + i, _n2.x, _n2.y, _n2.z);
     }
   }

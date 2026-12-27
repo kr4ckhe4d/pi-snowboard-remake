@@ -54,6 +54,27 @@ export function chestAt(id, f) {
   return lin(CHEST[id] || [], f);
 }
 
+// T73 PART 9: the share of each mitten that is HIDDEN (behind the body): 1 at a key where the hand
+// is null, 0 at a key that shows it, linear between, clamped at the ends
+export function hiddenShare(id, f) {
+  const H = HANDS[id];
+  if (!H || !H.length) return [0, 0];
+  const hs = i => {
+    const n = H.length;
+    if (f <= H[0][0]) return H[0][i + 1] ? 0 : 1;
+    if (f >= H[n - 1][0]) return H[n - 1][i + 1] ? 0 : 1;
+    for (let j = 0; j < n - 1; j++) {
+      if (f >= H[j][0] && f <= H[j + 1][0]) {
+        const a = H[j][i + 1] ? 0 : 1, b = H[j + 1][i + 1] ? 0 : 1;
+        if (a === b) return a;
+        return a + (b - a) * (f - H[j][0]) / (H[j + 1][0] - H[j][0]);
+      }
+    }
+    return 0;
+  };
+  return [hs(0), hs(1)];
+}
+
 // the two original mitten pixels for frame f of shot id, plus the original head box centre and
 // width to map them through; a hand hidden (null) in the surrounding keys keeps the direction of
 // its neighbours (the interpolation between the nearest keys where it is not hidden)
