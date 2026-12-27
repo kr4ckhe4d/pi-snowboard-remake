@@ -100,6 +100,9 @@ chains.
 
 - **T86** (this session's [~], recipe above): the S14 far track, the generator overrides, the
   Done-when sheets. The pose/hands/things typing is DONE and the check is 69/69.
+- **T89** (new outside task, commit c0e459e, tasks.md line ~4193): the hills, the far edge of the
+  snow and the feet of the trees, scenes 3 to 15. NOT started, no analysis done; pick it after
+  T86/T87 in file order unless the loop picks T86 first (it is [~]).
 - **T87**: the 2027 gate as cloth round two posts (flat board + 8 studs today), S15 cloud and
   far crimson domes, lens .007 - full recipe in tasks.md (commit b27a1fc). Long task.
 - **T83**: the hard mauve rectangle on the snow at (45-85, 762-777) in S13 f455-463; PRE-EXISTING;
