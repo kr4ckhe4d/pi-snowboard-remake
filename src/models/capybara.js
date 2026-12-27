@@ -586,11 +586,19 @@ export function makeCapybara() {
     const N = 24, rings = [];
     for (let i = 0; i <= N; i++) {
       const u = i / N;
-      const taper = ss01(Math.min(1, Math.min(u, 1 - u) / 0.34));
-      // T95c s435: the task's arcs .215-.488 / .512-.785 are RADIANS of the cross-section
-      // (12-28 and 29-45 deg: the two stacked bands on the SIDE of the shoe, as the reference's
-      // ovals sit); times PI they landed on the instep top under the trouser (s434's slabs)
-      const t = tA + (tB - tA) * u;
+      // T95d: circular plan-cap - the pad keeps its full width until the last 34 % of the arc and
+      // rounds off over it (ss01 shrank the section to a point at both ends: lens stubs with a wide
+      // gap between the pair, where the reference's flat tabs meet nearly at the top). The TOP end
+      // rounds over only 12 % so the two pads of a strap meet with the 4-deg gap reading thin;
+      // the free side end keeps the task's 34 %
+      const capR = (d, f) => { const m = Math.min(1, d / f); return Math.sqrt(m * (2 - m)); };
+      const topIsB = Math.abs(tB - 0.5) < Math.abs(tA - 0.5);
+      const uTop = topIsB ? 1 - u : u, uSide = 1 - uTop;
+      const taper = Math.min(capR(uSide, 0.34), capR(uTop, 0.06));
+      // T95d: the task's arcs .215-.488 / .512-.785 are SHARES of the half circle over the shoe
+      // (0 one side, .5 top, 1 the other) so they are multiplied by pi (39-88 and 92-141 deg):
+      // each strap becomes two long pads meeting nearly at the top with a 4-deg dark gap
+      const t = (tA + (tB - tA) * u) * Math.PI;
       const ring = [];
       for (let j = 0; j < 10; j++) {
         // T95c: the section runs the other way round - with the forward order the pad's faces

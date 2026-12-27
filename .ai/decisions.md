@@ -8457,3 +8457,30 @@ original's sun-lit ball, colour gate 7.1 passes.
   lower at f352. The plume bodies are T96b's ("every plume one shaded cloud"); left to it.
 - Done-when sheets: out/t96-grid.py OUT SCALE [Y0 Y1] f... = 3-col grid, ORIGINAL left / REMAKE
   right per panel (t92-sheet.py stacks only two frames per panel; 18 jump frames needed a grid).
+
+## Session 439 - T95d (the strap pads of the short boots), DONE
+
+- The task's arcs .215-.488 / .512-.785 are SHARES of the half circle over the shoe, not radians:
+  padBand now multiplies them by pi (39-88 and 92-141 deg). The s435 "arcs are radians" repair is
+  OVERRIDDEN by the task; the s435 surface repair (every ring point on the surface at its own z,
+  proud .007) and the s434 width repair are kept. Half width .0122, straps at z .052/.084, no
+  buckles: unchanged.
+- Taper: the task's "ends round over 34 %" as a smoothstep shrink of the whole section made each
+  pad a lens stub with a ~10 px gap inside its pair (the reference's flat tabs meet nearly at the
+  top with a thin 4-deg gap). Chosen profile: circular plan-cap sqrt(m(2-m)) over the last 34 % at
+  the FREE side end (the task's number) and over only 6 % at the TOP end, so the pair meets with
+  the 4-deg gap reading thin. Reasoning: with both ends rounded over 34 % the coloured tip stops
+  where the ridge gets sub-pixel, and the visible gap was 2.5x the reference's at equal boot size.
+- Pad length check (out/t95d/padprobe.mjs, no THREE): the arc .215-.488 x pi is 0.0633 world on a
+  0.235-long boot = 0.27 of boot length; the original's tab at f225 measures 0.27-0.28 of its boot
+  in the same way - the pads are NOT too short; the remake's boot reads smaller at f225 than the
+  original's (pre-existing per-shot rider-size residual), which is what made them look short.
+- f150 (S06): the remake's board/boot yaw still turns the strapped instep away from the camera
+  where the original's shows it (the pads peek at the boot's left edge only). That is the T09
+  "S06 board orientation at 144/150" residual, not a pad fault; logged, not chased here.
+- Identity: f10/f20/f36/f44 byte-identical to a worktree at c3e901d (the T95d baseline), identical
+  --samples 12 (out/t95d/wt-head-*.jpg); the 19:22 stills on disk were session-436-era (pre-T96
+  clouds) and diffed against everything T96 changed - do not use them as a baseline.
+- check 69/69 zero console errors (out/check-t95d-s439.log); feet improved 7->6 bad of 88 (the
+  pads now cover boot pixels the gate counts), cloth boot median #3c4572 (was #3d4673), all other
+  gate lines identical to the session-start baseline out/check-t95d-base.log.

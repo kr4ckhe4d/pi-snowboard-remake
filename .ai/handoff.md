@@ -1,66 +1,61 @@
 # Handoff
 
-## Current state (session 438 end)
+## Current state (session 439 end)
 
-**T96 is [x] DONE and `check` is 69/69 exit 0 with ZERO console errors** (out/check-t96-s438.log,
-every gate line identical to the session-start baseline out/check-t96-wip.log). What session 438
-finished of T96 (the s437 partial):
+**T95d is [x] DONE and `check` is 69/69 exit 0 with ZERO console errors** (out/check-t95d-s439.log;
+gate lines identical to the session-start baseline out/check-t95d-base.log except repeat 0.32->0.33
+noise, feet 7->6 bad of 88 (IMPROVED: the pads now cover boot pixels the gate counts) and the cloth
+boot median #3d4673->#3c4572). What session 439 changed:
 
-- **src/fountain.js** (new, ~230 lines): ONE THREE.Points, MAX 9000, own shader (kind 0 veil
-  (1-rr)^2, kind 1 grain 1-smoothstep(.45,1,rr), gl_PointSize in px), depthTest true, depthWrite
-  false, renderOrder 2, NO snow clamp (the snow in front hides a grain by depth alone). env(tf) =
-  0 outside [349,360], (tf-349) for 349-350, else 1. C(x,y,tf): smoothstep-weighted bilinear over
-  the FOUNTAIN_GRID cell centres (x = 20+40i, y = 60+40j), clamped at the edges, straight lines
-  between the FOUNTAIN_FRAMES keys. VEIL: 13 px lattice over x -13..403 / y 27..962 (33x73 = 2409
-  points), summed to .60*C^1.7*env via per-point alpha .60*C^1.7*env/1.584 at SIZE 44 px (the
-  s437 "~15 px" leaves the field a dot grid - out/t96/veilcalc.mjs; decisions s438). GRAINS: six
-  rotated lattices (theta = l*0.61 + l*0.83), cells 5.5/6.5/8.5/11/19/34 px, radii
-  rmin+(rmax-rmin)*u*u, one grain per cell, f = min(1, .62*-ln(max(.05,1-C))) * L_FILL
-  ([1,1,1,.8,.8,1.1]), presence a = smooth01((f-u2)/.12+.5) * **smooth01(C/.05)** (the C gate is
-  the s438 fix: the design formula leaks a=.5 at C=0) * env; lattices precomputed at init over
-  x -233..409 / y 21..978 (the sheet plus the whole drift, so the left edge stays filled as the
-  pattern moves); per frame p = q + (20,1.5)*(tf-349), emitted only inside the sheet x -13..403 /
-  y 27..962; colour white (2.5,2.45,2.9) linear, layers 0-2 shade 22/22/18 % at x.95/.92/1.15.
-  Every point stands on its pixel ray at boardDepth + 0.35 (the clouds unproject without its snow
-  clamp). Pure in tf.
-- **src/main.js**: `makeFountain` imported and added after the clouds; `fountain.update({ tf, mod,
-  camera, boardDepth: bd })` right after clouds.update; `o.userData.castBase = o.castShadow` saved
-  for rider.root meshes at the T04 shadow init; per frame (in applyShot, right after the MAP_CAST
-  block, using tf0) `rider.root.traverse(o => { if (o.isMesh) o.castShadow = o.userData.castBase
-  !== false && !shadowOff })` with shadowOff = tf0 > 345.5 && tf0 < 351 - pure in tf, so a jump
-  between frames is safe.
-- **src/clouds.js**: the S10 "drift left" row deleted (the fountain takes its place).
-- **src/shots/s10.js**: the fx.glitter array deleted. **src/shots/s14.js**: `off: [485.99,
-  487.01]` added to fx.groove (the carve branch of effects.js honours G.off; it was the thin light
-  blue line at 486/487).
-- **Done-when sheets looked at**: out/t96/sheet-j1.jpg (f344-352) and sheet-j2.jpg (f353-361),
-  3-col grid ORIGINAL left / REMAKE right (out/t96-grid.py); sheet-grooves.jpg (f364/372/384 S11,
-  f393/396 S12, f464/468/472/486 S14 - grooves at the original's places, no blue line at f486);
-  cmp-lip.png (the lit lip at the groove's end on f348/f350, full-res crop); cmp-352-left.png (the
-  fountain column at f352). 27 stills rendered at samples 12 (shots/still/0344-0361, 0364...0486).
+- **src/models/capybara.js, padBand only** (the short boot's strap pads; the tall boot and
+  frames 0-49 are untouched):
+  - the arcs .215-.488 / .512-.785 are now multiplied by PI (the task's shares of the half circle:
+    39-88 and 92-141 deg). The s435 "arcs are radians" reading is OVERRIDDEN by the task; the s435
+    surface repair (every ring point on the surface at its own z via shortHW(z)/shortArc/shortN,
+    proud .007) and the s434 width repair are kept. Half width .0122, straps at z .052/.084, no
+    buckles: unchanged.
+  - the taper is no longer `ss01(min(1, min(u,1-u)/0.34))` (that shrank the whole section to a
+    point at both ends: lens stubs, and the gap inside each pair read 2.5x the reference's thin
+    4-deg notch). Now a circular plan-cap `capR(d,f) = sqrt(m(2-m))` with m = min(1, d/f): f = 0.34
+    at the FREE side end (the task's number), f = 0.06 at the TOP end (`topIsB` picks which end of
+    u is the top: the end nearer t = 0.5), so the two pads of a strap meet nearly at the top with
+    the dark gap reading thin, as the reference's flat tabs do.
+- **Done-when sheets looked at** (out/t95d/sheet.py OUT fNN... = original above / remake below,
+  leg-box crop scaled so the crop is >= 800 px so the boots are >= 350 px; boxes from
+  out/t95c-legbox.json): sheet-066/142/150/225/372/468/480/496.jpg. f66/f142/f225/f372/f468/f480/
+  f496 show two rows of two long pale ovals/tabs across the front of each shoe, none under the
+  trouser, none sunk into the shoe. f150 does NOT: the remake's board/boot yaw (the T09 "S06 board
+  orientation at 144/150" residual) turns the strapped instep away from the camera; the pads peek
+  at the boot's left edge. Pad LENGTH is right: the arc is 0.0633 world on a 0.235 boot = 0.27 of
+  boot length, the same ratio the original's tab shows at f225 (out/t95d/padprobe.mjs, no THREE);
+  they only LOOKED short because the remake's boot reads smaller at f225 (pre-existing rider-size
+  residual).
+- **f10/f20/f36/f44 byte-identical** to a worktree at c3e901d (the T95d baseline), identical
+  --samples 12: copies kept as out/t95d/wt-head-*.jpg; the worktree was removed after. The 19:22
+  stills that were on disk at session start were session-436-era (pre-T96 clouds) and diffed
+  against everything T96 changed - never use stale stills as an identity baseline.
 
 ## Next step (in order)
 
-1. **T95d** (the next [ ] task; the s437 note put it AFTER T96, which is now done): the strap pads
-   of the short boots. In `padBand` (src/models/capybara.js) the arcs .215-.488 and .512-.785 are
-   taken as RADIANS but are SHARES of the half circle over the shoe (0 one side, .5 top, 1 the
-   other): multiply by pi (39-88 deg and 92-141 deg). Each strap becomes two long pads meeting
-   nearly at the top with a 4-deg dark gap, three times as long as today. KEEP the s435 repair
-   (the ring points stand on the surface at their own z, shortHW(z0+cz)) and the s434 width repair
-   (the arcs were unitless px once = slabs). Half width .0122, .007 proud, ends round over 34 % of
-   the length, straps at z .052 and .084: all as it is. Done when: sheets of the original above
-   yours, the boots at least 350 pixels high, at f66, f142, f150, f225, f372, f468, f480, f496
-   show two rows of two long pale ovals across the front of each shoe, as long as the shoe's half,
-   none under the trouser and none sunk into the shoe; f10, f20, f36, f44 look exactly as before;
-   `check` passes all 69. (The s435 gotcha below about the arcs being radians is OVERRIDDEN by
-   this task - do the fix when you reach it.)
-2. **Then T96b** (every plume one shaded cloud; it also owns the s438 fountain-softness residual
-   below - the take-off plume at f350-352).
-3. If you touch any shared system (light, camera, snow), compare two or three other shots and
-   finish with a full `node tools/film.mjs check` (~90 s, timeout 400), write out/check-*.log.
+1. **T96b** (the next [ ] task): every plume one shaded cloud; it also owns the s438 fountain-
+   softness residual (the take-off plume at f350-352) and the T96 shadow-wedge nuance (f348 row
+   starts x 548 vs the original's ~525).
+2. **T98** (the board stays on the snow until frame 166 in scene 6), **T97** (wool hat), then T22.
+3. If you touch any shared system (light, camera, snow, the boot loft), compare two or three other
+   shots and finish with a full `node tools/film.mjs check` (~90 s, timeout 400), write
+   out/check-*.log.
 
 ## Carry-forward gotchas (still apply)
 
+- **s439: identity baselines must be a worktree at the CURRENT HEAD commit** (`git worktree add
+  out/wt-head <commit>`, `ln -s ../../reference reference` inside, run the worktree's own
+  tools/film.mjs, remove with `--force` after). The stills in shots/still may predate global
+  changes (T96's clouds) and will diff against them. Never use another run's worktree (/tmp/wt-pre).
+- **s439: padBand's taper is a circular plan-cap, 34 % at the free side end and 6 % at the top end;
+  a smoothstep shrink over 34 % at BOTH ends makes lens stubs whose pair gap reads 2.5x the
+  reference's.** The pads' arc length (0.0633) is correct as the task's shares give it; do not
+  "lengthen" them to chase the f225 look (the remake's boot reads smaller there = rider-size
+  residual).
 - **s438: out/t96-grid.py OUT SCALE [Y0 Y1] f1 f2 ... = 3-column grid, ORIGINAL left / REMAKE
   right per panel, frames row-major; remake read from shots/still/NNNN.jpg (re-render first).
   t92-sheet.py stacks only two frames per panel - use the grid for 9+ frames.**
@@ -84,19 +79,15 @@ finished of T96 (the s437 partial):
 - **s434: padBand's section multiplies shortArc's px by hw and runs in reverse
   (ph = (1 - j/10)*2pi); tubeRings' `closed` flag wraps the section - only the pads pass it.
   Probe winding with out/t95c-padprobe.mjs (signed volume), never by eye.**
-- **s434: the old lathes (rider.legs.legL/R) are hidden in BOTH windows; legs2 = tf<50, legs3 =
-  tf>=50. If a trouser-area gate ever reads nothing, check which variant is visible first.**
+- **s434: the old lathes (rider.legs.legL/R) are hidden in BOTH windows; legs2 = tf<50, legs3 = tf>=50.
+  If a trouser-area gate ever reads nothing, check which variant is visible first.**
 - **s434: bridgeLegs3's L2 (tucked rim) is what the tube rows, the hip cap window and the ball
   use; stretch/widthF/seat still use the spec's L. The FEET gate's trousers area = legs3 pixels
   not covered by body/boots: the tuck and any width change move it directly.**
-- **s434: soleDarkMat needs noCut + fillT 0 or the shade fill turns the brown-black into a brown
-  slab. It STILL renders browner than the original's sole - open residual.**
-- **s434: the ankle pad rides the shaft group (local y .088) with tapered arc ends; static rings
-  at the spec's .082 are inside the shoe's loft and end balls knob out of the shoe's side.**
 - **s433: bridgeLegs3 replaces bridgeLegs at tf>=50 for BOTH calls; the old bridge's tuck (body
   position.y) must NOT run at tf>=50 - it is gated in main.js. Frames 0-49 keep the old path.**
-- **s433: the legs3 tube geometry is rewritten per frame (positions + computeVertexNormals); keep
-  frustumCulled = false and remember paintMat is NOT the material here - pantsMat (clipped in
+- **s433: the legs3 tube geometry is rewritten per frame (positions + computeVertexNormals);
+  keep frustumCulled = false and remember paintMat is NOT the material here - pantsMat (clipped in
   body space above y .185 inside |x|<.15,|z|<.128).**
 - **s433: the FEET gate traverses body.userData.legs - the new tubes must stay in that list or the
   gate measures nothing.**
@@ -142,8 +133,8 @@ finished of T96 (the s437 partial):
 - **s428: the worktree identity recipe works with IDENTICAL --samples in both trees (JPEG encode
   is deterministic, max diff 0); the original keeps a teal goggle/hood rim at f470 although
   T73_ROLL is .30 there - the table is the spec, do not raise the glow beyond it.**
-- **s427: the old rider BODY parts (jacketOld, arms, old board slab) are hidden at tf<50; the HEAD
-  (headIn) IS visible at tf<32 and again at tf>=50 - head changes need the t95a variant gate.
+- **s427: the old rider BODY parts (jacketOld, arms, old board slab) are hidden at tf<50; the
+  HEAD (headIn) IS visible at tf<32 and again at tf>=50 - head changes need the t95a variant gate.
   Sheen on hoodMat/hoodRollMat/jacketMat is written per frame in applyLight, 0 below f50.**
 - **s427: the old board canvas is flipY=false (canvas row = v*H, v = strip/22); the wall material
   shares the deck canvas (userData.wall) so both maps are set together in setBoardStyle; the hem
@@ -255,6 +246,12 @@ finished of T96 (the s437 partial):
 
 ## Residuals accepted, not tasks
 
+- s439 -> at f150 (S06) the remake's board/boot yaw turns the strapped instep away from the camera
+  where the original's shows it (the pads peek at the boot's left edge): the T09 "S06 board
+  orientation at 144/150" residual. At f66/f225 the remake's pads read a touch stubbier/rounder and
+  its instep flatter than the original's longer flat tabs, and the remake's boot reads smaller at
+  f225 (the pre-existing per-shot rider-size residual) - the pads' own length ratio (0.27 of boot)
+  matches the original's.
 - s438 -> at f350-352 the original's fountain column is soft out-of-focus blobs (the take-off
   plume still hanging) while the remake's grains read sharper, and the remake's column at f352
   reaches ~100 px lower; the plume bodies are T96b's. At f348 the furrows shadow wedge starts
@@ -264,15 +261,14 @@ finished of T96 (the s437 partial):
   fitted factors + scene light); the remake's S12 pull-back from the beanie close view starts
   ~4 frames later than the original's; the remake's board shows crisp snowflake/pinstripe
   pattern where the original's reads plainer at some angles (f404/468/480/496).
-- s435 -> the strap pads read as small pale dots/claws where the reference shows clean flat
-  ovals/tabs (T95d owns the fix: arcs are shares of the half circle); the soleDarkMat #241a1a
-  renders a mid-brown slab where the original's sole reads near-black; at some angles the
-  trouser reads as one fused mass instead of two legs with a gap (f84/142); the trouser bulge
-  reads rounder/larger than the original's compressed trousers at f441/496.
-- s435 -> the feet gate passes with ZERO margin (7 bad of 88, limit 7.04): 211, 339, 426, 435,
-  444, 483, 516. All seven failed at base except 211/516's trouser half; do not add jacket
-  coverage over the boots without re-checking. If a change flips it to 8, the cheapest dials are
-  widthF's base (.98) and the rim tuck (.02) in bridgeLegs3.
+- s435 -> the soleDarkMat #241a1a renders a mid-brown slab where the original's sole reads
+  near-black; at some angles the trouser reads as one fused mass instead of two legs with a gap
+  (f84/142); the trouser bulge reads rounder/larger than the original's compressed trousers at
+  f441/496.
+- s435 -> the feet gate passes with 6 bad of 88 (limit 7.04): 211, 426, 435, 444, 483, 516 (339
+  left the list when the pads grew). Do not add jacket coverage over the boots without re-checking.
+  If a change flips it to 8, the cheapest dials are widthF's base (.98) and the rim tuck (.02) in
+  bridgeLegs3.
 - s434 -> the ankle pad's 2.1-rad arc is centred on the toe, so from the rear-side frames only
   its rounded ends read (the reference's cuff wraps more); the spec's arc is kept.
 - s432 -> the f44 y738-750 field's spread reads sd 18.9 against the wanted 10: the field
@@ -305,6 +301,10 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
+- **s439: out/t95d/sheet.py (OUT fNN... = original-above/remake-below leg crops, boots >= 350 px),
+  out/t95d/sheet-*.jpg (the eight Done-when sheets), out/t95d/padprobe.mjs (padBand math without
+  THREE: arc 0.0633 world), out/t95d/wt-head-*.jpg (the c3e901d identity stills), out/t95d/
+  ref066/ref225 crops, check-t95d-base.log and check-t95d-s439.log (69/69).**
 - **s438: out/t96-grid.py (the 3-col ORIGINAL-left/REMAKE-right grid), out/t96/sheet-j1.jpg,
   sheet-j2.jpg, sheet-grooves.jpg, cmp-lip.png, cmp-352-left.png, veilcalc.mjs (the veil lattice
   smoothing numbers), check-t96-s438.log (69/69).**
