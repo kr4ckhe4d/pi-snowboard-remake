@@ -5117,10 +5117,10 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   original has clean bright snow; it is PRE-EXISTING (present with src/furrows.js stashed and with
   sun.shadow.intensity = 0; a red-factor render of the S13 furrow window leaves it mauve, so it is
   NOT the furrow strip; the strip's own hollow beside it turns red in that test). It reads as a
-  broken quad or a stray shade patch and sits inside the T79b Done-when region. Find the caster
-  (candidates: a contact/lips quad, a T78 shade oval edge, a board-shade end cap, a shadow-casting
-  mesh near the tail) and remove it without moving sits/touch/alike.
-  Done when: stills at f455 f458 f461 f463 show clean snow there like the original's at 3x and
+  broken quad or a stray shade patch and sits inside the T79b Done-when region. (Note from
+  outside the loop by Claude, 27 December: the cause is found, it was the plume row S13 "under the
+  board", and T99i replaces that row. Nothing is left to search here.)
+  Done when, after T99i: stills at f455 f458 f461 f463 show clean snow there like the original's at 3x and
   `check` passes everything it passed before.
 
 - [x] **T84 The house foot: nine discrete snow lumps read as cotton balls; the original shows one
