@@ -8603,3 +8603,24 @@ original's sun-lit ball, colour gate 7.1 passes.
   .40/.72 read +8..+12 hot). Lit text = wanted linear / 2.4 because applyGlow multiplies by 1+1.4 g.
   f384 decile boxes must follow my hat (it reads +20-40 px right of the reference there, per-shot
   size family) or the compare fakes a +23 fail.
+
+- s447 T97 DONE: the looks round of the wool hat. (1) The labels gate failed at f384/f392 after the
+  s446 rewrite ("dark lettering"): the gate high-passes L* inside the label box and fails when
+  my dark = -(8th pct of each half) exceeds max(15, 2 x the reference's dark) (ref 7.6/8.2, mine was
+  18.5/19.6). The dark feature was the brim's rib gaps: the brief's .30 gap on the brim's dark base
+  rendered near-black stripes plus the .72 chevrons. Fix: the stitch canvas takes the gap, the V
+  groove and its line width per part - the brim gets gap .60 / groove .82 / lw .10 (the reference's
+  brim gaps are soft warm shadows, ~.6 of the face), which brought dark to 10.8/13.9 and the brim
+  deciles stayed within 20. (2) The same softening on the CROWN broke its deciles (crownL d r +26,
+  m b +29 vs the reference): the crown's dark decile IS its stitch contrast, so the crown keeps the
+  s446 stitches (.72 / .15 / .30) and only the pale crown stroke above each V dropped 1.0 -> .90
+  (one dark line per stitch like the reference); f367 then measured within 20 on EVERY channel of
+  every region (worst +19) and f384 crownL within 20 with the hat-aligned box (-18..+5).
+  (3) Pompom fuzz hairW .34 -> .45 (the f384 fuzz read sparse/smooth). (4) LIT.beanie start 380 ->
+  378: the reference's own frames switch between f376 (dark maroon) and f378 (fully gold); keys.json's
+  380 is the first fully-lit measured key, and with the 2-frame ramp 380 left the text dark on the
+  f378 done-when sheet. End stays 426 per the task. (5) Residuals accepted: the crown's chevrons and
+  black gap stripes still read heavier/harder than the reference's fine ribs (their softness is DoF -
+  the reference's hat is slightly out of focus there, mine is in focus); the crown reads magenta vs
+  the reference's crimson inside the decile window (crownL m g -13, l g -19, within 20); the pompom
+  reads larger/rounder; hat place/size per-shot family. check 69/69 (out/check-t97-s447-final.log).

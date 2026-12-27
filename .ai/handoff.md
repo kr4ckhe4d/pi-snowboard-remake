@@ -1,62 +1,63 @@
 # Handoff
 
-## Current state (session 446 end)
+## Current state (session 447 end)
 
-**T97 is [~] PARTIAL - the wool hat has landed and is colour-calibrated; the looks, the sheets and
-the check are NOT done.** src/models/beanie.js was rebuilt: crown/brim/pompom each carry a stack of
-fuzz shells (14 / 10 / 18) stand-off along their own normals by (i+1)/N of .050 / .030 / .080 part
-units, each shell showing only hairs whose length gate (per-cell hash, density .85/.85/.90) is still
-above its height; pompom hairs in cells 230x116, curl .95. Stitch canvases 2048x512 (crown 40x26,
-brim 56x30, V stitches, gaps .30, pale loose fibres) multiply an unlit ShaderMaterial family whose
-vertex shader works k = a + b*max(0,dot(N,L))^p ONCE PER MESH CORNER (no scene lamps, no fog, no
-shadefill - it is a ShaderMaterial, s406). Hair-to-hair brightness var: crown .75-1.50, pompom
-.62-1.16, brim 1.0. No shell or material is new per frame (the task's trap). labels.js LIT.beanie
-is now [380, 426]; the tag's lit colour is the wanted linear (1.60,1.08,0.44) DIVIDED BY 2.4 because
-applyGlow multiplies by 1+1.4 g.
+**T97 is [x] DONE.** The wool hat is complete: fuzz shells, per-part stitch canvases, the per-corner
+wool shader, calibrated colours, the lit text until f426 - and this session the looks pass, the ten
+done-when sheets, the flicker grid, the small-hat frames and two full checks (69/69:
+out/check-t97-s447.log mid-session, out/check-t97-s447-final.log after the labels change; the
+session-START check was 68/69 because the s446 rewrite had never been checked and the labels gate
+failed at f384/f392).
 
-**The colour round (half the task).** The film's contrast step ((c-.5)*1.02+.5, film.js COMP_FRAG)
-ZEROES any channel whose post-aces value falls below ~.0098, so the brief's crown g formula
-(.002+.022k+.05k^2, max .0275) renders g = 0 across the whole crown while the reference keeps
-g 10-37: the decile table is the acceptance criterion, not the formula. Calibrated empirically
-against the reference's OWN deciles (my ref column in out/t97/dec.py matches the brief's table
-where the boxes agree): crown g = .002+.045*d^2.5+.05k^2 with d = ((k-a)/b)^(1/p) inverted in the
-fragment, b = .010+.190k, a .098, p 1.7; brim = mode-2 cream k*3.2*(1,.955,.84) (the reference's
-brim deciles 163..234 need a gain, the brief's k alone gives ~half that); pompom a .34 b .68.
-Measured at samples 24 (out/t97/dec.py): f367 crownL/crownM/crownR/brim/pompon all within 20
-EXCEPT crownL mid b +21 (one over - nudge b .190 -> .180 if a cycle allows); f384 crownL is within
-20 ONCE THE BOX IS ALIGNED TO MY HAT (my hat reads ~+20-40 px right of the reference at f384, the
-per-shot size family: my box (120,610,200,740) vs ref (60,600,140,740) gives
-(96,0,16)/(147,2,46)/(186,16,75) vs ref (113,0,22)/(149,0,40)/(183,10,76)). Session-start baseline
-check 69/69 (out/check-t97-base.log); **check has NOT been run since the rewrite**.
+What changed this session in src/:
+- `src/models/beanie.js`: `stitchCanvas(ribs, rows, seed, gap, groove, lwV)` - the gap, the V groove
+  and its line width are now per part. BRIM: gap .60, groove .82, lw .10 (the reference's brim gaps
+  are soft warm shadows, ~.6 of the face; the brief's .30 gap on the brim rendered near-black
+  stripes and failed the labels gate's dark high-pass). CROWN: gap .30, groove .72, lw .15 kept (the
+  crown's dark decile IS its stitch contrast - softening it lifted every crown decile out of 20),
+  but the pale crown stroke above each V dropped 1.0 -> .90 so each stitch row reads as one dark
+  line. Pompom `hairW` .34 -> .45 (the f384 fuzz read sparse/smooth).
+- `src/labels.js`: `LIT.beanie` [380, 426] -> [378, 426]. The reference's own frames switch between
+  f376 (dark maroon) and f378 (fully gold); with the 2-frame ramp a 380 start left the text dark on
+  the f378 done-when sheet. keys.json's 380 is the first fully-lit measured key frame. End 426 per
+  the task (the hat has left the picture; at f418-422 neither film shows the hat any more).
+
+Measurements that hold (out/t97/dec.py, letters.py at samples 24): f367 within 20 on EVERY channel
+of crownL/M/R, brim and pompom (worst +19); f384 crownL within 20 with the hat-aligned box
+(-18..+5); labels gate dark 10.8 (f384) / 13.9 (f392) vs thresholds 15.2 / 16.3, clear .89/.82.
 
 ## Next step (in order)
 
-1. **T97 looks pass**: crown stitch chevrons read heavier/wider than the reference's fine ribs
-   (stitchCanvas: V stroke lineWidth rw*0.15 at .72 grey + rib-face random .88-1.0 + gap .16 rw -
-   soften toward the reference: thinner/lighter V, narrower gap is NOT allowed (spec says .30 gaps)
-   but the V groove can go .72 -> .82 and lw .15 -> .10); the pompom fuzz reads too sparse/smooth at
-   f384 (raise uHairW .34 -> .45 for the pompon and/or shell alpha); brim ribs too chevron-y (same
-   stitch softening). Then the ten done-when sheets (original above, hat >= 500 px high) at f362,
-   f367, f372, f378, f384, f390, f396, f402, f410, f418; the flicker grid f378-390; the small-hat
-   frames f393-426 as before; then the full `check` (must stay 69/69, baseline out/check-t97-base.log).
-2. **T83** (open, found s378): hard mauve rectangle on the snow left of the board in S13 f455-463 at
+1. **T83** (open, found s378): hard mauve rectangle on the snow left of the board in S13 f455-463 at
    (45-85, 762-777). PRE-EXISTING. After T96c the S13 cloud no longer covers that area - re-check
    whether the rectangle is still visible at f455-463 before chasing it (stills first; it may read
    clean now and become a no-op).
-3. **T85** (open, found s384): snow field's picture-space placement suspicion (ground field ndc
+2. **T85** (open, found s384): snow field's picture-space placement suspicion (ground field ndc
    from gl_FragCoord vs vClip; ring x0.5 vs ground x1.0 at one f444 pixel).
-4. **T22** last: README, credits, render --samples 48 --side, every acceptance check,
+3. **T22** last: README, credits, render --samples 48 --side, every acceptance check,
    goal_complete only when every task is [x] and all checks pass in-session.
 
 ## Carry-forward gotchas (still apply)
 
+- **s447: the labels gate (`letters` in tools/film.mjs) high-passes L* inside the label box and
+  fails when my dark = -(max 8th pct of each half) exceeds max(15, 2 x the reference's dark). Near-
+  black rib gaps inside the box fail it; the fix is a softer gap multiplier on the brim, not a
+  brighter brim (the brim deciles have no headroom: m/l g/b are already at or above the reference).**
+- **s447: the CROWN's stitch contrast is pinned by its deciles - do not soften the crown's V groove
+  or gap (measured: .82/.10 lifts crownL d r +26 and m b +29 over the reference). The brim's is not.**
+- **s447: the tool's LABELBOX maps ndc with (v.x+1)*W/2, (1-v.y)*H/2 - that IS 720x1280 space; a
+  probe that multiplies again by 2 reports the tag a thousand pixels below the frame.**
+- **s447: out/t97/sheet.py's red-crown mask must take the largest connected component and zero
+  y < 350 - the crimson 2026 banner and the baubles otherwise out-grow the crown and the box spans
+  the frame. At f362 and f418 NEITHER film shows the hat (rider only); the sheets record that.**
 - **s446: the film's con step zeroes post-aces channels below ~.0098 - any linear colour channel
   under ~.01 vanishes to 0 in the picture. Calibrate wool/label colours by measuring deciles
   (out/t97/dec.py), never by hand-computing the pipeline.**
 - **s446: withLabel(group, mesh, ...) ADDS the mesh to the group - a bisect that removes your own
   part.add(mesh) does not remove the mesh.**
 - **s446: applyGlow multiplies the label colour by (1 + 1.4 g); a wanted lit linear colour L must
-  be passed to withLabel as L / 2.4.**
+  be passed to withLabel as L / 2.4. glowAt's ramp: LIT[0] is where g reaches 1 (the 2-frame ramp
+  runs LIT[0]-2 .. LIT[0]).**
 - **s446: decile boxes must follow MY hat, not the reference's: at f384 my hat reads ~+20-40 px
   right of the reference (per-shot size family) and unaligned boxes fake a +23 colour fail.**
 - **s445: gl_FragDepth is UNUSABLE in this GL - a written depth passes the depth test only at
@@ -187,44 +188,32 @@ check 69/69 (out/check-t97-base.log); **check has NOT been run since the rewrite
 
 ## Residuals accepted, not tasks
 
-- s446 -> T97 partial: f367 crownL mid b +21 (one over the 20); the hat's lit side cannot track the
-  reference's f367->f384 dimming with one static light and no per-frame material changes (the
-  task's trap forbids per-frame uniforms); f384 crownL matches within 20 once the decile box
-  follows my hat (per-shot size family offset).
+- s447 -> T97 done: the crown's chevrons and black gap stripes read heavier and harder than the
+  reference's fine ribs (their softness is DoF - the reference's hat is slightly out of focus at
+  f367-390, mine in focus); the crown reads magenta vs the reference's crimson inside the decile
+  window (crownL m g -13, l g -19, both within 20); the pompom reads larger/rounder than the
+  reference's; hat place/size per-shot family (my hat +20-40 px right of the reference at f384).
+- s446 -> the hat's lit side cannot track the reference's f367->f384 dimming with one static light
+  and no per-frame material changes (the task's trap forbids per-frame uniforms).
 - s445 -> T96c done: the S13 "under the board" plume reads a grey-mauve smudge where the
-  original's reads whiter (the row's measured light/shade colours, kept); the fountain's core is
-  a touch sparser/harder than the original's soft mass at f356-359 (the measured C grid + the
-  design's fill curve, kept); the remake's S13 rider reads larger than the original's at the same
-  camera (per-shot rider-size family, gates pass).
-- s444 -> T98 done: the f166/f167 hood-top offset (103/34 px) is the per-shot rider-size family
-  (remake reads uniformly larger at the same camera; out/t98-full-166.jpg); f168/f169 hood tops
-  match within 1-2 px at full res; f165/f166 hollow reads softer than a true pit (the furrows row
-  multiplies the snow, it is not geometry); f167/f168 board low 0.145/0.313 vs wanted about
-  .16/.33 (rig geometry, decisions s443).
-- s442 -> T96b done: wash magnitudes (f108/f198/f246/f285 thinner or brighter than the original's
-  diffuse wash, f339 streak a thin line vs the original's soft band, f406-410 fan a touch larger,
-  f340 burst core hotter - the [2.5,2.45,2.9] light is the reference data's); crumbs crisper at
-  f347-349/f458; the original's magenta smear on the board TAIL and snow behind the ridge at
-  f372/f384 is unmodelled (s441's uPinkTip gate keeps the pink near the picture-right end, measured
-  361-392); the f402 violet wash is lighter than the original's (the original's dark slate is the
-  plume's cast shadow on the snow, unmodelled); the remake's S12 pull-back and rider-size residuals
-  below stand.
-- s440 -> per-row side vectors are measured asymmetries, not a global light direction (row 0 lights
-  upper-right under this convention - trust the sheet).
-- s439 -> at f150 (S06) the remake's board/boot yaw turns the strapped instep away from the camera
-  where the original's shows it; at f66/f225 the remake's pads read a touch stubbier and its boot
-  reads smaller at f225 (per-shot rider-size residual).
+  original's reads whiter; the fountain's core is a touch sparser/harder at f356-359; the remake's
+  S13 rider reads larger than the original's at the same camera.
+- s444 -> T98 done: the f166/f167 hood-top offset is the per-shot rider-size family; f165/f166
+  hollow reads softer than a true pit; f167/f168 board low 0.145/0.313 vs wanted about .16/.33.
+- s442 -> T96b done: wash magnitudes at f108/f198/f246/f285/f339/f406-410/f340; the magenta smear
+  on the board tail at f372/f384 unmodelled; the f402 violet wash lighter than the original's.
+- s440 -> per-row side vectors are measured asymmetries, not a global light direction.
+- s439 -> at f150 (S06) the remake's board/boot yaw turns the strapped instep away from the camera;
+  at f66/f225 the remake's pads read a touch stubbier and its boot reads smaller.
 - s438 -> at f350-352 the original's fountain column is soft out-of-focus blobs while the remake's
-  grains read sharper; the remake's column at f352 reaches ~100 px lower; at f348 the furrows
-  shadow wedge starts ~20-70 px right of the original's; the veil reads smoother.
-- s436 -> the S12 (<418) boots read saturated navy where the original's read grey-blue; the
-  remake's S12 pull-back starts ~4 frames later; the remake's board shows crisp snowflake/
-  pinstripe pattern where the original's reads plainer at some angles.
+  grains read sharper; the remake's column at f352 reaches ~100 px lower; the veil reads smoother.
+- s436 -> the S12 (<418) boots read saturated navy where the original's read grey-blue; the remake's
+  S12 pull-back starts ~4 frames later; the board shows crisp pattern where the original's reads
+  plainer at some angles.
 - s435 -> the soleDarkMat #241a1a renders a mid-brown slab where the original's sole reads
   near-black; at some angles the trouser reads as one fused mass (f84/142); the trouser bulge reads
-  rounder/larger at f441/496.
-- s435 -> the feet gate passes with 6 bad of 88 (limit 7.04): 211, 426, 435, 444, 483, 516. Do not
-  add jacket coverage over the boots without re-checking.
+  rounder/larger at f441/496. The feet gate passes with 6 bad of 88 (limit 7.04): 211, 426, 435,
+  444, 483, 516 - do not add jacket coverage over the boots without re-checking.
 - s434 -> the ankle pad's 2.1-rad arc is centred on the toe, so from rear-side frames only its
   rounded ends read; the spec's arc is kept.
 - s432 -> the f44 y738-750 field's spread reads sd 18.9 against the wanted 10: the field straddles
@@ -244,8 +233,9 @@ check 69/69 (out/check-t97-base.log); **check has NOT been run since the rewrite
 - s421 -> at f42 the right gradient / hem-roll salmon reads ~1.3x stronger.
 - PRE-EXISTING: the rider reads ~1.1-1.18x large at the S01/S02 keys; at f42 the jacket silhouette
   sits ~8 px right; banner2026 at f0 projects ~35 px higher and ~33 px taller; S12 393-397 the
-  rider reads larger/closer than the original's mid-pull-back; S10 by-shot place 3.6% (bell out of
-  picture at 327/333); S15 517/523 the rider is out of picture (fly-past) in BOTH films.
+  rider reads larger/closer than the original's mid-pull-back (and at f426 my S12 camera shows the
+  house where the original shows only the rider); S10 by-shot place 3.6% (bell out of picture at
+  327/333); S15 517/523 the rider is out of picture (fly-past) in BOTH films.
 
 ## T84 residual (accepted, not a task)
 
@@ -254,23 +244,24 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- **s446: out/t97/ - dec.py (decile comparer: per-region boxes + colour masks, my vs ref vs the
-  brief's table; f367 full table, f384 crownL), my-367.jpg / ref-367.jpg / my-brim-367.jpg /
-  ref-brim-367.jpg / my-glyph-6x.jpg / my-brim-notag.jpg / my-384.jpg / ref-384.jpg, beanie.bak.js
-  (the pre-calibration backup), probe1-5.js (raycast + label + readPixels probes), check-t97-base.log
-  (69/69 baseline).**
-- **s445: out/t96c/ - cmp-*.jpg (before-fix pairs), fix-*.jpg / z2-*.jpg / z3-*.jpg / cl-*.jpg /
-  clouds4.jpg (cloud looks, orig left-above remake), f48-356..359.jpg (48-sample fountain grids),
-  ab2-*.jpg / ab4.jpg / ab4b.jpg (as-before frames), spray-110*.jpg, probe1/2/4/5.js (eval probes),
-  clouds.bak.js (pre-T96c backup of clouds.js), check-t96c-s445-base.log + -wip.log + -wip2.log.**
-- **s444: out/t98-frames.txt (82 sampled on-snow frames), out/t98-centers.js + .json (board screen
-  centres), out/t98-grid.py (2-sheet grid, original left / remake right), out/t98-grid-0/1.jpg,
-  out/t98-headprobe.py (hood-top probe), out/t98-full-166/167.jpg, out/t98-head-166..169.jpg,
-  out/t98-ref-517-523.jpg, out/check-t98-s444-base.log (69/69).**
-- **s443: out/t98-low.js (board-lowest-point probe, f-range hardcoded 150-175 - edit the loop for
-  other ranges), out/t98-sheet.py OUT f1..f5 (Done-when sheets, crop x180-720 y440-960, original
-  above remake), out/t98-a.jpg / out/t98-b.jpg, out/check-t98-base.log + out/check-t98-wip.log.**
-- **s442: out/check-t96b-s442.log (69/69), out/t96b/p-372-orig2x.jpg + p-372-board2x.jpg.**
+- **s447: out/t97/ - sheet.py (done-when sheets: largest-red-component hat box, union, original
+  above remake, hat 560 px), letters.py (replica of the gate's letters() high-pass: ref/my dark
+  and clear per frame), probe-labelbox.js (my tag's projected box), dec.py (decile comparer),
+  dw-362..418.jpg (the ten done-when sheets), flick-378-390.jpg, smallhat.jpg (f393/406/422/426
+  ref-left my-right at up to 4x), ref-glow-ramp.jpg (f370-378 ref text crops), my-glow-377/378.jpg,
+  box-my384.jpg / box-ref384.jpg (label boxes at 3x), contact.jpg (10-frame half-scale contact),
+  my-367-hat.jpg / my-384-hat.jpg (2-3x hat crops), beanie.bak.js (pre-s446 backup),
+  check-t97-base.log (68/69 session start), check-t97-s447.log + -final.log (69/69).**
+- **s446: out/t97/dec.py boxes and masks; my-367.jpg / ref-367.jpg / my-384.jpg / ref-384.jpg;
+  my-brim-367.jpg / ref-brim-367.jpg; my-glyph-6x.jpg; probe1-5.js.**
+- **s445: out/t96c/ - cmp-*.jpg, fix-*.jpg, z2/z3-*.jpg, cl-*.jpg, clouds4.jpg, f48-356..359.jpg,
+  ab2-*.jpg, spray-110*.jpg, probe1/2/4/5.js, clouds.bak.js, check-t96c-*.log.**
+- **s444: out/t98-frames.txt, out/t98-centers.js + .json, out/t98-grid.py, out/t98-headprobe.py,
+  out/t98-full-166/167.jpg, out/t98-head-166..169.jpg, out/t98-ref-517-523.jpg,
+  out/check-t98-s444-base.log.**
+- **s443: out/t98-low.js (board-lowest-point probe, f-range hardcoded 150-175), out/t98-sheet.py,
+  out/t98-a.jpg / out/t98-b.jpg, out/check-t98-*.log.**
+- **s442: out/check-t96b-s442.log, out/t96b/p-372-orig2x.jpg + p-372-board2x.jpg.**
 - **s441: out/t96b/mksheets.py, sheet.py, plumes.json, p-*.jpg, q-*.jpg, flick-*.jpg, probe1.js.**
 - **s440: out/t96b/ref-*.jpg; src/plumesdata.js + scripts/make-plumesdata.mjs (committed).**
 - **s439: out/t95d/sheet.py, sheet-*.jpg, padprobe.mjs, wt-head-*.jpg, check-t95d-*.log.**

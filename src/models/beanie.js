@@ -37,8 +37,15 @@ function ribDepths(n, depth, seed) {
 // ---- the stitch picture: 2048 x 512, `ribs` upright ribs of V stitches down `rows` rows.
 // The picture is a LINEAR multiplier on the wool colour (the texture stays in NoColorSpace, so
 // a byte is the multiplier straight): a rib face is .88 to 1.0 of the colour, the V groove of
-// every stitch .72, the gap between two ribs .30, and a few pale loose fibres lie over the gaps.
-function stitchCanvas(ribs, rows, seed) {
+// every stitch .82 (s447: the brief's .72 at lw .15 read as heavy chevrons, the reference's ribs
+// are fine), the gap between two ribs `gap` (the brief's .30 on the crown, which is what the
+// reference's crown reads; the brim's gaps are soft in the reference at .60 - a .30 gap on the
+// brim went near-black and failed the labels gate's dark high-pass in the text box), and a few
+// pale loose fibres lie over the gaps. The V groove and its line width are per part too:
+// s447 - softening the CROWN's stitches (.72 -> .82, lw .15 -> .10) lifted every crown decile
+// and broke crownL against the reference (d r +26, m b +29); the crown keeps its s446 stitches,
+// the brim (which the labels gate measures) gets the soft ones.
+function stitchCanvas(ribs, rows, seed, gap, groove, lwV) {
   const c = makeCanvas(2048, 512);
   const g = c.getContext("2d");
   const rng = makeRng(seed);
@@ -54,14 +61,17 @@ function stitchCanvas(ribs, rows, seed) {
     g.lineCap = "round";
     for (let r = 0; r < rows; r++) {
       const y0 = r * rh;
-      g.strokeStyle = `rgb(${v(0.72)},${v(0.72)},${v(0.72)})`;
-      g.lineWidth = rw * 0.15;
+      g.strokeStyle = `rgb(${v(groove)},${v(groove)},${v(groove)})`;
+      g.lineWidth = rw * lwV;
       g.beginPath();
       g.moveTo(x0 + rw * 0.20, y0 + rh * 0.16);
       g.lineTo(x0 + rw * 0.50, y0 + rh * 0.72);
       g.lineTo(x0 + rw * 0.80, y0 + rh * 0.16);
       g.stroke();
-      g.strokeStyle = `rgb(${v(1.0)},${v(1.0)},${v(1.0)})`;
+      // s447: the pale crown above the groove read as a second bright line per stitch and made
+      // the chevrons stand out; at .90 (the rib face's low end) each row is one dark line like
+      // the reference's
+      g.strokeStyle = `rgb(${v(0.90)},${v(0.90)},${v(0.90)})`;
       g.lineWidth = rw * 0.08;
       g.beginPath();
       g.moveTo(x0 + rw * 0.30, y0 + rh * 0.10);
@@ -70,8 +80,8 @@ function stitchCanvas(ribs, rows, seed) {
       g.stroke();
     }
   }
-  // the gaps between the ribs: .30 of the colour, full height
-  g.fillStyle = `rgb(${v(0.30)},${v(0.30)},${v(0.30)})`;
+  // the gaps between the ribs, full height
+  g.fillStyle = `rgb(${v(gap)},${v(gap)},${v(gap)})`;
   for (let i = 0; i < ribs; i++) {
     const x = (i + 1) * rw - rw * 0.08;
     g.fillRect(x, 0, rw * 0.16, H);
@@ -227,7 +237,7 @@ export function makeBeanie() {
     [.86, -.02], [.93, -.01], [.975, .03], [.995, .12], [1.0, .32], [.995, .52], [.975, .62],
     [.93, .672], [.86, .68], [.80, .64], [.78, .45], [.775, .10], [.80, -.02],
   ];
-  const brimTex = toTexture(stitchCanvas(56, 30, 71));
+  const brimTex = toTexture(stitchCanvas(56, 30, 71, 0.60, 0.82, 0.10));
   // T97: the brim's cream is far brighter than the crown's k alone gives (the reference's brim
   // deciles run 163..234 where the crown's run 123..206): a gain of 2.8 on k puts it there
   const brimBase = {
@@ -246,7 +256,7 @@ export function makeBeanie() {
     const t = i / 32;
     prof.push([i === 32 ? 0 : 0.905 * Math.pow(Math.max(0, 1 - Math.pow(t, 2.5)), 0.4545), 0.60 + 1.10 * t]);
   }
-  const crownTex = toTexture(stitchCanvas(40, 26, 73));
+  const crownTex = toTexture(stitchCanvas(40, 26, 73, 0.30, 0.72, 0.15));
   const crownBase = {
     tex: crownTex, light: RED_LIGHT, a: RED_A, b: RED_B, p: RED_P,
     varLo: 0.75, varHi: 1.50, cells: [200, 72], density: 0.85, curl: 0.5, mode: 0,
@@ -262,7 +272,7 @@ export function makeBeanie() {
   pomGeo0.computeVertexNormals();
   const pomBase = {
     tex: null, light: POM_LIGHT, a: POM_A, b: POM_B, p: POM_P,
-    varLo: 0.62, varHi: 1.16, cells: [230, 116], density: 0.90, curl: 0.95, hairW: 0.34,
+    varLo: 0.62, varHi: 1.16, cells: [230, 116], density: 0.90, curl: 0.95, hairW: 0.45,
     mode: 1, shellAlpha: 0.95,
   };
   const pom = new THREE.Mesh(pomGeo0, woolMaterial(pomBase));

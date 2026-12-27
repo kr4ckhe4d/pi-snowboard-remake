@@ -4863,6 +4863,21 @@ re-seat on a taller windowed rise (variant in handoff). `snow`: the fine texture
   chevron-y), the ten done-when sheets at >=500 px, the flicker grid f378-390, the small-hat
   frames f393-426, and the full check (baseline this session 69/69, out/check-t97-base.log;
   check NOT yet run since the rewrite).
+  NOTE session 447 DONE - the session-start check was 68/69 (the labels gate failed at f384/f392 on
+  the unverified rewrite: the brim's .30 rib gaps rendered near-black and the gate's dark high-pass
+  in the text box was 18.5/19.6 vs the reference's 7.6/8.2). Fixed with per-part stitch parameters:
+  the brim gets gap .60 / V groove .82 / lw .10 (the reference's brim gaps are soft) -> dark 10.8/
+  13.9, clear .89/.82; the crown KEEPS the s446 stitches (.72/.15/.30) because softening them lifts
+  every crown decile out of 20 (crownL d r +26, m b +29) - only its pale crown stroke dropped to
+  .90. Pompom fuzz hairW .34 -> .45. LIT.beanie [378,426] (the reference switches f376->f378).
+  f367 deciles now within 20 on every channel of every region (worst +19); f384 crownL within 20
+  with the hat-aligned box. The ten done-when sheets (out/t97/dw-*.jpg, hat >= 500 px, original
+  above; f362 and f418 have no hat in EITHER film), the flicker grid f378-390 (consecutive MAD
+  monotonic 16.9->5.8, only the designed glow ramp), the small-hat frames f393-426 (out/t97/
+  smallhat.jpg, no shell artifacts) and two full checks (69/69: out/check-t97-s447.log and
+  -final.log) all pass. Residuals: the crown's chevrons/black gap stripes read heavier and harder
+  than the reference's fine ribs (their softness is DoF), the crown reads magenta vs crimson inside
+  the decile window, the pompom reads larger - decisions s447.
 - [ ] **T99 Three faults to remove: the torn snow edge at the trees, the stocking's way in, the snowman's way out.** (added from outside the loop by Claude, 27 December; measured in the original and tried out. Words and numbers only: the code is yours. After T97, before T22.)
   1. **The snow is torn into strips at the feet of the trees** (look at f153, f163, f165, f285 at 48 samples: dark and white dashes along the edge). The cause is the end of the snow field in src/scene.js (the `uTrim` part): the edge jumps between .55 L and L in patches 3 m wide, and seen this flat the patches become strips. Leave the noise out: the field ends at L everywhere (`uTrim.y`, still times 1.02), and the fade to the far snow's colour runs smoothly from .55 L to L with the strength it has now.
   2. **Scene 7: the stocking sweeps in from the left edge, large** (today f185 shows a tiny one low at the edge, because its size grows from 0 at f184). No growing: before f183 it is hidden, at f183 it stands outside the picture on the left, and from there it moves. Its rows (frame: x, z, size in the units of your two tables `place` and `scale`, y stays 0): 183: -1.6, -3.5, 1.30. 184: -.943, -3.955, 1.283. 185 and 186 (the same picture in the original): -.432, -4.528, 1.216. 187: -.115, -5.121, 1.147. 188: .002, -5.252, 1.109. 189: .095, -5.377, 1.076. 190 and 191: .239, -5.555, 1.032. 192: .328, -5.755, .992. 194: .357, -5.907, .981. 198: .319, -5.786, .957. 200: .313, -6.06, .942. 204: .302, -6.357, .950. 209: .25, -6.35, .930. 211: .204, -6.284, .917.
