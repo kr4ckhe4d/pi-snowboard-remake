@@ -2007,7 +2007,9 @@ function applyShot(mod, t) {
     placeLegs2(rider, camera, tf);
     for (const n of ["bootL", "bootR"]) rider.boots2[n].rotation.copy(rider.boots[n].rotation);
     const seat = rider.body.userData.seat;
-    for (const s of rider.seat2) { s.position.copy(seat.position); s.scale.copy(seat.scale); }
+    // s417: the new tubes are baggier than the old legs, so the seat shrinks inside them - at the
+    // old seat's size it read as a smooth diaper bulge in front of the trousers
+    for (const s of rider.seat2) { s.position.copy(seat.position); s.scale.copy(seat.scale); s.scale.x *= 0.7; s.scale.y *= 0.8; s.scale.z *= 0.7; }
   }
   // T15m: each mitten aims at its place in the original (the hands gate), mapped through the
   // head box the gate reads; a shot or frame without a target keeps the arm channels' pose

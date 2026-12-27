@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { makeHead2 } from "./head2.js";
 // T91a/b: the finer body of frames 0-49 (body2.js) - the new board, jacket and arms, swapped in
 // by applyShot
-import { makeBoard2, makeJacket2, makeArm2, jacketPaint, makeLeg2, makeBoot2, trouserPaint, ARM } from "./body2.js";
+import { makeBoard2, makeJacket2, makeArm2, jacketPaint, makeLeg2, makeBoot2, trouserPaint, ARM, bakedGeo, flatMul, flatMask } from "./body2.js";
 
 const C = {
   // T05b: the finished picture reads these albedos through sun + ACES; the originals of every
@@ -1076,8 +1076,17 @@ export function makeCapybara() {
     boots2[name] = holder;
   }
   // T91c: the seat under the hem in the new trousers' cloth, mirroring the old seat every frame
+  // the seat's cloth wears the paint shader, which reads the baked aMul/aMask: a raw sphere would
+  // read them as 0 and render black (the band under the hem at f36)
+  const seatGeo = (() => {
+    const sg = new THREE.SphereGeometry(1, 18, 12);
+    const n = sg.attributes.position.count;
+    const bg = bakedGeo(Array.from(sg.attributes.position.array), Array.from(sg.index.array), flatMul(n), flatMask(n));
+    sg.dispose();
+    return bg;
+  })();
   const seat2 = [trouserPaint(true, { side: THREE.DoubleSide }), trouserPaint(false, { side: THREE.DoubleSide })]
-    .map(m => { const s = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), m); s.visible = false; body.add(s); return s; });
+    .map(m => { const s = new THREE.Mesh(seatGeo, m); s.visible = false; body.add(s); return s; });
 
   // T15y: everything in the body except the head and the legs goes into one group that scales
   // about the hips, so a crouch can shorten the jacket along its own axis (unifyRider writes its

@@ -1,61 +1,55 @@
 # Handoff
 
-## Current state (session 416 end)
+## Current state (session 417 end)
 
-**T91c is PARTIAL (s416).** The new trousers and boots are BUILT and WIRED and render in frames
-0-49 (commit 9b4d016): `makeLeg2/makeBoot2/placeLegs2/trouserPaint` in src/models/body2.js,
-`legs2/boots2/seat2` holders in capybara.js (body.userData.legs names old+new legs from the
-start), main.js switches visibility in a block AFTER the pose block, sets `bootPtr` for
-`__film.objects.bootL/bootR`, mirrors the old boots' turn onto boots2 and mirrors the old seat
-into seat2. Stills f24/f36 show the cream legs and the blue two-strap boots on the board.
-The look is NOT yet at the original: pads, leg thickness, the hem gap and the boot shafts are
-listed below. `check` has NOT been re-run since any T91c code (session start was 69/69, log
-out/check-s416-t91c-start.log).
-
-What s416 learned (all in .ai/decisions.md):
-- The leg tube's group origin is the BOOT point: placeLegs2 puts v at bootPoint (body space),
-  aims +y at hemPoint, scaleN.scale = (1, L, 1); padH.position.y = padS * L.
-- centreLocal caches cBL/cBR ONCE at the first riderCentres call: the old boots' meshes must
-  still be visible then, or the cache goes NaN and every frame dies (neck tube NaN first).
-  The T91c visibility block therefore sits AFTER the pose block in applyShot - do not move it.
-- The tool's contact/build walks read each MESH's own visible flag and descend through hidden
-  groups: boots hide per mesh AND their variant groups need visible flags (renderer honours
-  ancestors). First pass set only mesh flags and the boots never drew.
+**T91c is DONE (s417).** The new trousers and boots of frames 0-49 are built, wired AND polished:
+`makeLeg2/makeBoot2/placeLegs2/trouserPaint` in src/models/body2.js, holders in capybara.js,
+visibility + bootPtr + seat2 mirror in main.js (the visibility block stays AFTER the pose block).
+s417's polish: knee pads rebuilt as a patch warped ONTO the tube (stitched outline + four cross
+ridges as bumps of the same mesh, tilt folded in-plane, base 0.0036 above the nominal radius so the
+0.0026 folds never swallow it); the black band under the hem was **seat2** - a raw SphereGeometry
+under paintMat reads aMul/aMask as 0 and renders black - baked now and shrunk to 0.7/0.8 inside the
+baggier tubes, and the jacket's lining cap shrank (its old front z 0.1075 poked through the crotch
+as a dark wedge); tube radii at 1.22x with 0.0026 folds + a feathered dark thigh-crease ribbon
+aimed at the other leg every frame by placeLegs2; the boot shaft keeps full width to its top and
+the collar roll sits at the shaft cross-section centre (z 0.0415 - the ring at z 0 stuck out behind
+as a tab); straps thinner with a square buckle and one prong; left pad raised to 0.5.
+Verified: 2x sbs sheets at f24/f31/f36/f42/f48 (out/t91c-sbs-*.png) + a 3x pair at f36
+(out/t91c-3x-036.png): pads with ridges, two buckled straps, notched sole at the original's places
+(landmark-relative ~5 px at 1x); no hole trousers/boots/board; f50/f57/f123 pixel-identical to
+9b4d016 (worktree diff, max 0); `check` 69/69 twice (out/check-s417.log, out/check-s417-final.log),
+feet/joined/legs/boots/build/cloth pass, errors none, player 60.
 
 ## Next session's order
 
-1. **Finish T91c look polish**, biggest first, re-stilling after each:
-   a. **Knee pads**: at f24/f36 the pads read as floating white rung bars - the pad plate is
-      sunk inside the tube and only the ridge capsules poke out, mis-oriented. Re-seat: pad
-      base at tube radius + 0.0022 (makePad's dome is 0.0032 high and sunk 0.001 - check the
-      sign), ridges lie ACROSS the pad (capsule along the pad's local x, which is what the
-      code does - but the pad group's z offset uses profR(P, padS) of the UNSCALED radius while
-      the tube's folds add +-0.0009; more likely the pad's rotation.z tilt or the padH yaw puts
-      it edge-on). Probe with a 4x crop of f36 before rebuilding (out/t91c-legs-036.png is the
-      ORIGINAL's 2x crop for comparison; out/t91c-new-0036.png / out/t91c-full36.png are ours).
-   b. **Black band between jacket hem and tube tops** at f36: the tube's top (s=1.5) ends below
-      the hem roll or the dark lining cap (jacket2's cap at y .176, mul .45) shows through the
-      gap between the two tubes. Raise the tube's top extension or shrink the cap; verify no
-      hole at the crotch either (the tubes overlap at the top by design).
-   c. **Leg thickness/length**: the original's trousers are baggy (at f36 each leg reads ~55 px
-      wide at 1x where mine read ~35); compare 3x crops and scale the profile radii or the
-      fold amplitude if needed - but the build gate's legHw [0.6,0.85] reads hem-to-soles, not
-      width, so radii are free.
-   d. **Boot shafts small under the collar**: the collar torus (R .0645 tube .0145 at y .1125)
-      reads proud of a shaft that stops too low; the original's shaft is tall and the collar
-      hugs its top. Compare out/t91c-legs-036.png (original) with a 2x crop of ours.
-   e. Then the Done-when: 3x leg/boot crops at f24/f31/f36/f42/f48 vs the original (knee pads
-      with ridges, two buckled straps, notched sole at the original's places <=8 px), no hole
-      trousers/boots/board, f50+ unchanged (still f50/f57/f123/f250 vs 9b4d016), check 69/69.
-2. Then T91d, T91e, T92, T94, T95, T95b, T22.
+1. **T91d** (per-scene colours + whole-figure verification) - now the first open task. Its list:
+   colours.scene2 for every part + colours.scene1 overrides; the whole Done-when sheets of T91
+   (figure at 3x at f1/f6/f14/f24/f31, whole figure f32/f36/f42/f48, zip at 4x, legs/boots/board at
+   3x); the s413 board residuals (scene-1 flower row ~5 px low, front rim arc half the original's
+   height on f24) and the s417 residuals (pad channels fainter than the original's lit quilt -
+   unlit paint has no AO, so a mul contrast per channel is the only lever; board side pale pink at
+   f36/f42 vs the original's crimson; hem roll thinner than the original's round one).
+2. Then T91e, T92, T94, T95, T95b, T22.
 
 ## Carry-forward gotchas (still apply)
 
+- **s417: paintMat reads the baked aMul/aMask; ANY geometry under it must go through bakedGeo/
+  paintFrom - a raw primitive reads them as 0 and renders BLACK (the seat2 band under the hem).**
+- **s417: the pad patch base (0.0036) must stay above the tube fold peaks (0.0026); when changing
+  the fold amplitude, re-check the pad base or the cloth swallows the pad.**
+- **s417: ss(a, b) without its x argument returns NaN and kills the mesh silently (only a console
+  error when something computes bounds); NaN geometry simply does not draw.**
+- **s417: the boot collar torus sits at the shaft cross-section centre (z ~0.0415 at y 0.1245); a
+  ring at z 0 protrudes behind the shaft as a tab. The shaft's inward top curl is gone - do not
+  re-add it, the collar caps a neck then.**
+- **s417: f50+ invariance proof recipe: `git worktree add out/wt9b 9b4d016`, symlink
+  `ln -s ../../reference out/wt9b/reference` (the tool refuses without reference/), still f50 f57
+  f123 --samples 4 in both trees, PIL max-diff, `git worktree remove out/wt9b --force`.**
 - **s416: the T91c visibility block in applyShot must stay AFTER the pose block** (riderCentres
-  caches the boot centres from the old boots' meshes on its first call; hide them earlier and
-  the cache goes NaN and the neck tube + body matrices die for every frame).
-- **s416: boots hide per MESH and per GROUP** (the tool's walks read mesh.visible only; the
-  renderer honours ancestors - both flags are needed for the swap).
+  caches the boot centres from the old boots' meshes on its first call; hide them earlier and the
+  cache goes NaN and the neck tube + body matrices die for every frame).
+- **s416: boots hide per MESH and per GROUP** (the tool's walks read mesh.visible only; the renderer
+  honours ancestors - both flags are needed for the swap).
 - **s416: the leg tube's origin is the boot point** (s=0 boot, s=1 hem, scale.y = L; pad at
   padS*L). Do not "fix" it by moving the group to the hem.
 - **s415: JACKET.zip.slider.y does not follow the ladder's linear y map - raising it buries the
@@ -81,7 +75,7 @@ What s416 learned (all in .ai/decisions.md):
   stripe zone is the whole rounded side (j 7..11 / 18..22) with c = 1 at the deck junction; +z
   maps yC = y0+(c+1)/2*h, -z yC = y0+(1-c)/2*h - mirroring them cost one render.**
 - **s413: the old tall boot's sole renders near-black at f40 (#1b1c22, T77c) - do not "fix" it in
-  a board pass; T91c replaces the boots (done for 0-49 now).**
+  a board pass; T91c replaced the boots for 0-49 (done).**
 - **s412: the new board hangs in the board group as board2s1/board2s2 (hidden by default); the
   OLD slab is board.userData.mesh and is hidden while a variant is on. The ground walk (main.js)
   reads visible meshes, so it follows the SEEN board automatically - do not re-hide the old mesh
@@ -142,12 +136,18 @@ What s416 learned (all in .ai/decisions.md):
 - **withLabel halo is sized from the mesh boundingBox.**
 - **The `trees`/`forest`/`skyline` gates as in earlier handoffs.**
 - **tools/film.mjs eval takes ONE expression (it wraps the argument in parens): write probes as
-  `(async () => { ... })()`, never as a statement list.**
+  `(async () => { ... })()`, never as a statement list. window.__dbg carries scene/camera/THREE/
+  renderer for raycast probes (window.__film has no scene).**
 
 ## Residuals accepted, not tasks
 
-- s416 -> T91c (this task, open): pads read as floating rungs; black band at the hem; legs thin;
-  boot shafts small under the collar; see Next session's order above.
+- s417 -> T91d: pad channels read fainter than the original's lit quilt (unlit paint: mul contrast
+  per channel is the only lever); board side pale pink at f36/f42 vs the original's crimson; hem
+  roll thinner than the original's round roll; right boot's collar shows a small step at f48.
+- PRE-EXISTING, not a rider-part fault: at the S01/S02 keys the rider reads ~1.1-1.18x large in
+  frame (banner and props match; size gate 99%) - a camera/scale read of T03d2/T03d3; it bounds how
+  tight any part-vs-original crop comparison can get on those frames.
+- s416 -> T91c (closed): pads/legs/boots polished as above.
 - s415 -> T91e: puller tab dark at f36 (place right); scene-2 cuff ridge + mitten egg ~25 px
   towards the shoulder; zip bars a shade bright/thick; pocket bar rows read as dashes; jacket
   cloth lacks the original's warm lit side + soft right rim; stripe band tops 8 px low at f36.
@@ -171,17 +171,15 @@ not "fix" by shrinking the side chains.
 
 ## Diagnostic tools (in out/, git-ignored but ON DISK)
 
-- **out/s415-sheet-f{1,14,24,31,36,42,48}.png**: absolute-coordinate side-by-side rider sheets
-  (out/s415-sheet.py). **out/s415-rblend{,2,3,4}-f*.png**: 50% blends original+remake.
-- **out/t91c-legs-{024,031,036,042,048}.png**: the ORIGINAL's leg/boot crops at 2x (crop
-  (100,520,560,880)) - the T91c comparison target. **out/t91c-full{24,36}.png /
-  out/t91c-full-036.png**: our whole frames at f24/f36 after s416's wiring.
-  **out/t91c-new-0036.png**: our leg crop (stale - predates the boot-point fix; re-render).
-- **out/check-s416-t91c-start.log**: 69/69 at session start (before any T91c code).
-- Probe recipe: `node tools/film.mjs eval "(async () => { ... })()" --t 1.2` (seek is ASYNC,
-  await it; --t takes SECONDS or fN). window.__film.objects: head/body/board/bootL/bootR; the
-  new parts: body.children hold legs2 holders (userData.v1/v2) and body.children[13] is the
-  torso; board.children hold the boots2 holders. `still fN --samples N`, `compare Sxx`,
-  `object <name>`, `check` ~2 min, timeout 240-400, write out/check-*.log.
+- **out/t91c-sbs-{0024,0031,0036,0042,0048}.png**: original 2x leg crop (top) over my 2x crop of
+  the same box (100,520,560,880) (bottom). **out/t91c-3x-036.png**: 3x pair (box 150,560,410,740).
+  **out/t91c-legs-{024,031,036,042,048}.png**: the ORIGINAL's 2x crops (the comparison target).
+- **out/check-s417.log / out/check-s417-final.log**: 69/69 after the s417 polish (the start log of
+  s416 was out/check-s416-t91c-start.log, also 69/69).
+- Probe recipe: `node tools/film.mjs eval "$(cat out/x.js)" --t f36` (seek is ASYNC, await it;
+  --t takes SECONDS or fN). window.__film.objects: head/body/board/bootL/bootR; window.__dbg:
+  scene/camera/THREE for raycasts; body.children hold legs2 holders (userData.v1/v2 + crease),
+  board.children hold the boots2 holders. `still fN --samples N`, `compare Sxx`, `object <name>`,
+  `check` ~2 min, timeout 240-400, write out/check-*.log.
 - Chrome only through tools/film.mjs; never kill by name; leave nothing running.
 - reference/keys.json is ONE huge line - use python json. shots/ and reference/frames NOT in git.

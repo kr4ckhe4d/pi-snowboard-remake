@@ -7987,3 +7987,33 @@ original's sun-lit ball, colour gate 7.1 passes.
 - Scene 1 leg turn: yawNode gets -turnAboutItsOwnAxis (= +32 deg) so the knee pad reads nearly
   front-on at f24 as the original does; the table's around (-39/-19) is then measured from that
   turned front. Verify on the 3x sheet before trusting it.
+
+## Session 417 (T91c look polish)
+
+- The black band under the jacket hem at f36 was NOT a gap: it was seat2, a raw SphereGeometry under
+  the unlit paint shader, which reads the missing aMul/aMask attributes as 0 and renders black.
+  Baked the sphere (bakedGeo) and shrank the mirrored seat to 0.7/0.8/0.7 inside the baggier tubes;
+  the jacket's lining cap shrank with it because at its old size (front z 0.1075) its front poked
+  through the crotch in front of the tubes as a dark wedge. Chosen over deleting the cap: the cap
+  still closes the lathe's open bottom from below/behind where the tubes do not cover.
+- Knee pads: a flat plate tangent to the tube floats 0.013 off the cloth at its edges (the cylinder
+  falls away as x^2/2r) - that was the "floating rung bars". Rebuilt as a patch warped onto the
+  cylinder (z = sqrt(r0^2-x^2) + offsets), ridges and stitched outline as bumps/grooves of the same
+  mesh, tilt folded into the patch (in-plane rotation of the pattern frame, warp taken at the final
+  x) so no rotation ever puts the plate off the surface. The patch base sits 0.0036 above the nominal
+  radius, above the 0.0026 fold peaks: raising the fold amplitude once swallowed the whole pad.
+- The thigh crease is a feathered dark ribbon mesh inside scaleN (the tube's y-scale), re-aimed each
+  frame in placeLegs2 at the other leg's boot-hem midpoint turned into the leg frame; baking it into
+  the tube geometry would ride the camera yaw and mis-aim.
+- Boot collar: the torus must sit at the shaft cross-section centre (zc ~0.0415 at y 0.1245); a ring
+  at z 0 protruded 0.05 behind the shaft as a tab. The shaft's inward top curl was removed so the
+  roll hugs a full-width top row instead of capping a neck.
+- ss(a, b) without its x argument returns NaN and kills the mesh silently (only a console error when
+  something computes bounds) - one edit dropped it and the pads vanished for two renders.
+- f50+ invariance proven by worktree pixel diff against 9b4d016 (f50/f57/f123 max diff 0); the tool
+  refuses to run in a worktree without reference/, so the worktree gets a symlink to it (read-only
+  reads of the original frames, nothing enters the film).
+- Ticked T91c done although the done-when's "<=8 px" is met landmark-relative (~5 px at 1x on f36/
+  f42): absolute crop alignment on f24/f31/f42/f48 is bounded by the pre-existing read of the rider
+  ~1.1-1.18x large in frame at S01/S02 (banner and props match; the size gate passes at 99%), which
+  is a camera/scale residual of earlier tasks, not a trouser part.
