@@ -6509,3 +6509,32 @@ Rubric for S01-S06 scored >=4 on every line; scores written in the handoff.
 - Verified the task's per-shot jacket targets ARE the original's medians at the cloth gate's
   own frames (f21 orig (20,29,88) vs target S01 (23,30,87) etc.), and that the remake's S01
   jacket renders (103,92,142) - far over - so the factors correct a real per-shot spread.
+
+## s347 (T73)
+- T73 PART 1 DONE first (the cheap data table): the 56 CALM rows typed verbatim (3-decimal
+  values are exact enough - a quaternion's rotation is scale-invariant, so the ~0.9995 norms
+  change nothing); out/t73-calm.mjs transformed the file (3 added: 45 262 330; 53 replaced;
+  113 rows; all other rows kept verbatim). Page seeks clean after the change.
+- T73 PART 8 spec readings (from reading vendor/three r187 + the gates this session):
+  * "reflections .3 (specularIntensity)" only takes effect on MeshPhysicalMaterial in r187
+    (the shader's USE_SPECULAR is under #ifdef PHYSICAL); jacket/hood/neck become physical
+    materials with specularIntensity 0.3 (defaults render like standard otherwise). S02 keeps
+    reflections 1. S02's jacket colour must be set explicitly to #242955 now (the base moved
+    to #1c2156) to keep the special case verbatim.
+  * the collar (hood-coloured torus at the neck) moves onto hoodMat so it carries the hood's
+    per-shot factor; the lining cap (hemCap, #24100f rough .95) is its own material and takes
+    NO factor (it is not one of the three).
+- T73 PART 6 spec readings: the additive glow tube is a SEPARATE mesh under headIn - NOT a
+  child of the rim mesh (the GOGGLES probe traverses userData.goggles; a child would widen
+  the measured rim box) - and only its MATERIAL is kept in userData (returned from
+  makeCapybara like goggleRimMat). Material: MeshBasicMaterial, additive, depthWrite false,
+  no shade fill (basic is skipped by shadefill anyway). k/c/g and the rim opacity .5->.8 and
+  the brow/ear tables interpolate LINEARLY between keys, clamped at the ends.
+- T73 PART 5 spec readings: "drawn AFTER the lens" needs the eyes TRANSPARENT (opacity 1) +
+  a renderOrder above the lens - an opaque eye draws in the opaque pass and the transparent
+  lens (depthWrite false) then tints it blue. The brow shade becomes per-vertex masks (brow wb
+  + visor line ws cached at build) rewritten per frame:
+  col = [(1-.86 s wb)(1-.42 ws), (1-.89 s wb)(1-.42 ws), (1-.82 s wb)(1-.42 ws)].
+- T73 PART 10: hemAt grows a third column a (degrees); unifyRider reads hemXY[2] and moves the
+  head 1.15 d tan a and the hem 0.15 d tan a AWAY from the camera, d = hem-to-head distance in
+  the picture plane (the gate's hw units x the head width).
