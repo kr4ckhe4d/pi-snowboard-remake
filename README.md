@@ -14,6 +14,12 @@ clip are used by the film.
 **This is a remake of a holiday clip posted on X. Its characters and idea belong to their
 makers; this project is an unofficial fan recreation made for the love of the craft.**
 
+[![The original clip on the left, the remake on the right](docs/side-by-side.webp)](docs/side-by-side.mp4)
+
+*Original left, remake right. The preview is silent; [open the video](docs/side-by-side.mp4) to
+watch it with the remake's music. The left half shows the original clip for comparison only; the
+film itself uses nothing from it.*
+
 ## Made by Qwen4
 
 This film was built entirely by **Qwen4-35B-A3B**, an open-weight language model that ran as
